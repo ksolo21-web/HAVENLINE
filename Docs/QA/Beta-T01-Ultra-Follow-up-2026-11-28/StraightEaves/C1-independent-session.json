@@ -1,0 +1,186 @@
+{
+  "transport_kind": "external_independent_review_v1",
+  "reviewer": {
+    "kind": "agent_model",
+    "identity": "/root/capture",
+    "independent": true,
+    "provider": "OpenAI",
+    "model": "GPT-6-based Codex",
+    "request_or_run_id": "/root/capture"
+  },
+  "review": {
+    "task_id": "T01",
+    "critic_id": "C1",
+    "candidate_hash": "6782dc2226790687e28cef878b18e57c4271083b",
+    "input_manifest_hash": "33cfec07ec2ab938d32cf1518f2b61b7deefae0b81b0096e90800a68151541ec",
+    "complete_evidence_index_sha256": "e1f0bcbeb25ac57596701955dcaedcdd433c892d866d4561e97fde29979a4561",
+    "reference_acceptance": {
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "phase": "final",
+      "scores_unrounded": true,
+      "score_averaging_used": false
+    },
+    "reference_sensitive_dimensions": [
+      "reference_fidelity",
+      "visual_language",
+      "cross_view_consistency"
+    ],
+    "reviewed_evidence": [
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Reference/Locked-A5-B2-forest.webp",
+        "sha256": "25b0e78c93f13ddadb8b815e7e19daf68485471d2be3fed0dd99bde8d00c48af",
+        "kind": "image",
+        "category": "reference",
+        "description": "Locked canopy clips from A at 5 seconds and B at 2 seconds",
+        "role": "reference",
+        "reference_id": "A"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Reference/Locked-B-006.00.png",
+        "sha256": "fd59dfe77a27d0e690954e473f680b62e7ee5c496dcd0e6fab3cacb1692b16ea",
+        "kind": "image",
+        "category": "reference",
+        "description": "B founding scene at 6 seconds",
+        "role": "reference",
+        "reference_id": "B"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Reference/B-camp-purchase.mp4",
+        "sha256": "140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760",
+        "kind": "video",
+        "category": "reference",
+        "description": "Archived 13-sample B founding excerpt at 5.4\u20136.6 seconds",
+        "role": "reference",
+        "reference_id": "B"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Reference/forest-lake.png",
+        "sha256": "3a50f68dc23339d36fd8d7c1690e91ac71ba7c0afff7bda0fdd6df5f6056fbbf",
+        "kind": "image",
+        "category": "reference",
+        "description": "Owner forest and lake concept pinned at a868ae89",
+        "role": "reference"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Reference/wood.png",
+        "sha256": "3b528ed8c5485f4c7433cb82223c7eb8081e5858bf5f90f7222778106719641b",
+        "kind": "image",
+        "category": "reference",
+        "description": "Owner wood visual pinned at a868ae89",
+        "role": "reference"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/Founding-clearing.jpg",
+        "sha256": "4778662cfeecd20d8b8d2ba603b978e7e86785c076e51503ac53914b297566cd",
+        "kind": "image",
+        "category": "stills",
+        "description": "Founding clearing at 1\u00d7 with hearth plot one bundle short",
+        "role": "candidate",
+        "camera": "native-founding"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/Founding-camp-built.jpg",
+        "sha256": "01d015c3a753a62a484bab27bce4c398166d51d6d39f3e5ef868c88733c57751",
+        "kind": "image",
+        "category": "stills",
+        "description": "Founding transition through the live buy action",
+        "role": "candidate",
+        "camera": "native-founding-built"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/00-entry.jpg",
+        "sha256": "97b60013636e308f6d4155a57cd29027395027b031c28bebc301df5d06d86cb2",
+        "kind": "image",
+        "category": "stills",
+        "description": "Actual touch departure through the south gate at Ultra, native 4K",
+        "role": "candidate",
+        "camera": "south-paid-gate"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/01-forest-edge.jpg",
+        "sha256": "65db588a2168799a8cc84e5fe4e1e5db2f470d0440e2992f5888246e618c1ef4",
+        "kind": "image",
+        "category": "stills",
+        "description": "West bank approach at normal zoom, native 4K",
+        "role": "candidate",
+        "camera": "west-bank-1x"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/02-forest-edge-pinch.jpg",
+        "sha256": "9c55c80680267723054db4b0359d61581d15cbe6a389cbe88d645433e63043b6",
+        "kind": "image",
+        "category": "stills",
+        "description": "Player and bank inspection after real pinch to 2\u00d7, native 4K",
+        "role": "candidate",
+        "camera": "west-bank-2x"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/West-source-depleted.jpg",
+        "sha256": "4abf67c6fea67bf2da8edd3096fb742e40d7833367958ae8ecfa8049daed85d4",
+        "kind": "image",
+        "category": "stills",
+        "description": "Trees and material after an actual orbit harvest, native 4K",
+        "role": "candidate",
+        "camera": "west-depleted"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/West-source-recovered-away.jpg",
+        "sha256": "9e60a5b68a8d4a506f29172c23dbc76b5b89df8ac06edb7d0c72e8da6022ba42",
+        "kind": "image",
+        "category": "stills",
+        "description": "Forest and restored distant proxy, native 4K",
+        "role": "candidate",
+        "camera": "west-away"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/West-source-return.jpg",
+        "sha256": "d407384b11da950747432339d3491df2a8eefafa7df6411f56a2154aed4cfb23",
+        "kind": "image",
+        "category": "stills",
+        "description": "Live bank source and player on return, native 4K",
+        "role": "candidate",
+        "camera": "west-return"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/East-bank-crowd.jpg",
+        "sha256": "8408ea437b009a664b8cf373b476b4b1ffe7c10c59d57d6e5f085f7480890977",
+        "kind": "image",
+        "category": "stills",
+        "description": "East bank with staged active threat wave at normal scale",
+        "role": "candidate",
+        "camera": "native-east-crowd"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Stills/East-clearing-exit.jpg",
+        "sha256": "a8c5b79beb4236edee089b3e168a603dff194cf49b2dd503ffcf9769e1aee39b",
+        "kind": "image",
+        "category": "stills",
+        "description": "Continued movement out of the east bank",
+        "role": "candidate",
+        "camera": "native-east-exit"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/StraightEaves/Traces/witness.json",
+        "sha256": "0b4e0236b9053450f9e5e710ceeb6a728bea597e085d3cf8c15f3d3e943d3c7b",
+        "kind": "json",
+        "category": "traces",
+        "description": "Touch movement and collection/regrowth receipt"
+      }
+    ],
+    "pixel_review_complete": true,
+    "independent_runtime": true,
+    "scores": {
+      "reference_fidelity": 10,
+      "visual_language": 10,
+      "cross_view_consistency": 10
+    },
+    "defects": [],
+    "coverage_complete": true,
+    "confidence": "high",
+    "passed": true,
+    "status": "PASS",
+    "approval_allowed": true,
+    "coverage_notes": "Reviewed the frozen 6782dc22 source and all 16 evidence entries, including each of ten distinct 3840\u00d72160 gameplay plates, a true 2\u00d7 touch pinch, locked A5/B2 and B6, thirteen ordered B purchase samples, both owner images and west witness. The 855 tracked files present in the active capture checkout match exact Git blobs. Native close views of the founding bank and near-left west pinch now show long, straighter cut ends at unequal heights under pale, sloping upper faces. The middle tier retains a broader slate-blue shoulder. At ordinary viewing distance the adjacent trees read as an overlapping triangular bank. Their outlines frame the green purchase field, preserved during the warm reveal, without closing its approach. The same branch family is coherent across west and east, standing, depleted and revisited after recovery. Wood bundles preserve the owner timber identity. Dark edge marks on projecting tips stay localized to the notches, comparable to the narrow dark undersides visible on the right of A5. The supplemental same-position shadow controls retain them with both shadow receiving and the sunlight shadows disabled, so cast shadows do not explain them. They introduce no visible break across the canopy face in these stills. This fresh score covers standing reference art in C1; moving geometry needs its own C2 review."
+  }
+}

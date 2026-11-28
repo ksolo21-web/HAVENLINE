@@ -1,0 +1,137 @@
+{
+  "candidate_commit": "6782dc2226790687e28cef878b18e57c4271083b",
+  "metrics": {
+    "candidate_commit": "6782dc2226790687e28cef878b18e57c4271083b",
+    "cpu_frame_ms": 819.201029,
+    "storage_download_mb": 298.749186,
+    "gpu_frame_ms_where_measurable": null,
+    "visible_triangles": 708148,
+    "draw_calls": 488,
+    "materials_visible": 84,
+    "texture_gpu_memory_mb": 829.728246688843,
+    "process_memory_mb": 2362.703125,
+    "physics_active_bodies": 5.0,
+    "animated_rigs_active": 7,
+    "npc_companion_active_population": 4
+  },
+  "scene_summaries": {
+    "east_crowd": {
+      "main_ms_p95": 498.801295,
+      "all_threads_ms_p95": 14064.297713,
+      "all_non_llvmpipe_ms_p95": 669.624112,
+      "llvmpipe_workers_ms_p95": 13394.673601,
+      "wall_ms_p95": 6786.13,
+      "main_outside_viewport_submission_ms_p95": 7.29446999999999,
+      "main_viewport_submission_ms_p95": 492.950332,
+      "sample_count": 4,
+      "peak_draws": 488,
+      "peak_primitives": 654274,
+      "peak_texture_mib": 829.728246688843,
+      "rss_high_water_mib": 2223.87890625
+    },
+    "founding_clearing": {
+      "main_ms_p95": 819.201029,
+      "all_threads_ms_p95": 16354.478848,
+      "all_non_llvmpipe_ms_p95": 959.360347,
+      "llvmpipe_workers_ms_p95": 15803.908556,
+      "wall_ms_p95": 7981.789,
+      "main_outside_viewport_submission_ms_p95": 14.951224,
+      "main_viewport_submission_ms_p95": 804.296802,
+      "sample_count": 4,
+      "peak_draws": 347,
+      "peak_primitives": 568730,
+      "peak_texture_mib": 828.547878265381,
+      "rss_high_water_mib": 2096.26953125
+    },
+    "south_gate": {
+      "main_ms_p95": 635.540672,
+      "all_threads_ms_p95": 10395.659227,
+      "all_non_llvmpipe_ms_p95": 790.624864,
+      "llvmpipe_workers_ms_p95": 9628.788595,
+      "wall_ms_p95": 4921.404,
+      "main_outside_viewport_submission_ms_p95": 5.73673000000002,
+      "main_viewport_submission_ms_p95": 630.203234,
+      "sample_count": 4,
+      "peak_draws": 428,
+      "peak_primitives": 708148,
+      "peak_texture_mib": 829.728246688843,
+      "rss_high_water_mib": 2362.703125
+    },
+    "west_forest": {
+      "main_ms_p95": 325.439591,
+      "all_threads_ms_p95": 16874.327619,
+      "all_non_llvmpipe_ms_p95": 509.343459,
+      "llvmpipe_workers_ms_p95": 16364.98416,
+      "wall_ms_p95": 8271.87,
+      "main_outside_viewport_submission_ms_p95": 6.29791499999999,
+      "main_viewport_submission_ms_p95": 319.141676,
+      "sample_count": 4,
+      "peak_draws": 336,
+      "peak_primitives": 548278,
+      "peak_texture_mib": 828.547878265381,
+      "rss_high_water_mib": 2188.4921875
+    }
+  },
+  "populations": {
+    "east_crowd": {
+      "active_3d_physics_bodies": 5.0,
+      "active_character_bodies_upper_bound": 0,
+      "active_worker": 0,
+      "all_physics_bodies_upper_bound": 32,
+      "customers": 0,
+      "unoccluded_tree_material_upper_bound": 84,
+      "visible_owl": 0,
+      "visible_tree_rigs_upper_bound": 7,
+      "wolves": 4
+    },
+    "founding_clearing": {
+      "active_3d_physics_bodies": 3.0,
+      "active_character_bodies_upper_bound": 0,
+      "active_worker": 0,
+      "all_physics_bodies_upper_bound": 30,
+      "customers": 0,
+      "unoccluded_tree_material_upper_bound": 60,
+      "visible_owl": 0,
+      "visible_tree_rigs_upper_bound": 5,
+      "wolves": 2
+    },
+    "south_gate": {
+      "active_3d_physics_bodies": 3.0,
+      "active_character_bodies_upper_bound": 0,
+      "active_worker": 0,
+      "all_physics_bodies_upper_bound": 32,
+      "customers": 0,
+      "unoccluded_tree_material_upper_bound": 76,
+      "visible_owl": 0,
+      "visible_tree_rigs_upper_bound": 7,
+      "wolves": 4
+    },
+    "west_forest": {
+      "active_3d_physics_bodies": 3.0,
+      "active_character_bodies_upper_bound": 0,
+      "active_worker": 0,
+      "all_physics_bodies_upper_bound": 30,
+      "customers": 0,
+      "unoccluded_tree_material_upper_bound": 71,
+      "visible_owl": 0,
+      "visible_tree_rigs_upper_bound": 5,
+      "wolves": 2
+    }
+  },
+  "raster": [
+    3840,
+    2160
+  ],
+  "scale_3d": 1.0,
+  "preset": "Ultra",
+  "msaa": 2,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "method": "Maximum of per-scene nearest-rank p95 Linux scheduler CPU on the Godot main thread during complete ordinary rendered frame intervals. Godot rendering runs automatically and there is no forced draw or synchronization in the measured window. Each sample spans exactly one physics tick, one process frame and actual positive render work. Engine and software-driver calls executed on main are included. Aggregate CPU and CPU outside viewport submission on the same native frames are reported separately. GPU is unmeasurable on llvmpipe.",
+  "sampler": "/proc/self/task/<tid>/schedstat (nanoseconds actually running); main TID equals Godot process ID. Native render signal markers bracket the viewport submission phase, with TID validation on both. Wall and ancillary thread metrics are not used for the primary CPU result. Snapshot overhead is included.",
+  "raw_log_sha256": "f1305f87c7f399ca848252f93f05c2ed72d64db6790d765b4533fb00fb415757",
+  "download_receipt_sha256": "bcb759d4aecd458b2c4db513e07fd78c3d9a5e0e5a3811e4d4049386ccef9aed",
+  "source_samples": {
+    "sightline_sha256": "ef802e4604876fe7f11ccadf97f5cb1af9dacf18d1afc4e66d165f907bd20cde",
+    "middle_pine_glb_sha256": "d28e16857cf457b8632efa5a3ff2199bb92aa7f5da2233694dc6f952ed9ca642"
+  }
+}
