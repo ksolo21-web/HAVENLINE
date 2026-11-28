@@ -3,7 +3,11 @@ extends RefCounted
 ## leave the character's sightline. Distant grove MultiMeshes stay batched.
 const CUTAWAY := preload("res://assets/field_world/resource_sightline.gdshader")
 var materials := {}
+const SIGHTLINE := 1
+const FALLING_CROWN := 2
 var opened := {}
+var override_modes := {}
+var two_sided := {}
 var last_feet := Vector3.INF
 var last_eye := Vector3.INF
 var last_ultra := true
@@ -30,6 +34,7 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		var surface_name := source.resource_name.to_lower()
 		paint.set_shader_parameter("canopy",surface_name in ["crown","lip"])
 		paint.set_shader_parameter("pine_bark",surface_name == "trunk")
+		paint.set_shader_parameter("show_back_faces",source.cull_mode == BaseMaterial3D.CULL_DISABLED)
 		_apply_worker(paint)
 		materials[source] = paint
 	return materials[source]
@@ -78,22 +83,38 @@ func update(world: Node3D) -> void:
 		if not source.has_meta("field_source_id"):
 			continue
 		var part: MeshInstance3D = world.surfaces[source][0]
-		var clear_worker: bool=source.get_meta("resource_kind","")=="wood" and worker_feet.is_finite() and _near_sightline(part,worker_feet,eye)
-		if not clear_worker and not _near_sightline(part, feet, eye):
-			if opened.has(part):
-				_restore(part, opened[part])
-				opened.erase(part)
+		var is_pine: bool = source.get_meta("resource_kind", "") == "wood"
+		var clear_worker := is_pine and worker_feet.is_finite() and _near_sightline(part, worker_feet, eye)
+		var need_sightline := clear_worker or _near_sightline(part, feet, eye)
+		var falling: bool = is_pine and source.phase in ["falling", "ready_to_credit"] and part.is_visible_in_tree()
+		var mode := (SIGHTLINE if need_sightline else 0) | (FALLING_CROWN if falling else 0)
+		if mode == override_modes.get(part, 0):
 			continue
-		if not opened.has(part):
-			world.graphics.configure_mesh(part)
-			var originals := []
-			for i in part.mesh.get_surface_count():
-				originals.append(part.get_surface_override_material(i))
-				var material := part.get_active_material(i) as BaseMaterial3D
-				if material:
-					part.set_surface_override_material(i, _cutaway(material))
-			opened[part] = originals
+		if opened.has(part):
+			_restore(part, opened[part])
+			opened.erase(part)
+			override_modes.erase(part)
+		if mode == 0:
+			continue
+
+		world.graphics.configure_mesh(part)
+		var originals := []
+		for i in part.mesh.get_surface_count():
+			originals.append(part.get_surface_override_material(i))
+			var material := part.get_active_material(i) as BaseMaterial3D
+			if not material:
+				continue
+			if falling and material.resource_name.to_lower() in ["crown", "lip"]:
+				if not two_sided.has(material):
+					var underside := material.duplicate() as BaseMaterial3D
+					underside.cull_mode = BaseMaterial3D.CULL_DISABLED
+					two_sided[material] = world.graphics.filtered(underside)
+				material = two_sided[material]
+			part.set_surface_override_material(i, _cutaway(material) if need_sightline else material)
+		opened[part] = originals
+		override_modes[part] = mode
 	# Streamed-out sources can disappear between two render frames.
 	for part in opened.keys():
 		if not is_instance_valid(part):
 			opened.erase(part)
+			override_modes.erase(part)

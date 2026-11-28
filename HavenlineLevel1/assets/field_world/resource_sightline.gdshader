@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode diffuse_burley, specular_schlick_ggx, depth_prepass_alpha;
+render_mode diffuse_burley, specular_schlick_ggx, depth_prepass_alpha, cull_disabled;
 #include "res://assets/field_world/character_sightline.gdshaderinc"
 
 uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_enable;
@@ -18,6 +18,7 @@ uniform bool vertex_paint;
 uniform bool ultra_filter;
 uniform bool canopy;
 uniform bool pine_bark;
+uniform bool show_back_faces;
 uniform bool worker_in_view;
 uniform vec3 worker_origin;
 varying vec3 world_position;
@@ -41,6 +42,9 @@ float pine_occlusion(vec3 feet, vec3 eye) {
 }
 
 void fragment() {
+	if (!FRONT_FACING && !show_back_faces) {
+		discard;
+	}
 	vec3 eye = INV_VIEW_MATRIX[2].xyz;
 	bool main_view = dot(eye, field_player_eye) > 0.999;
 	float opacity = 1.0;
