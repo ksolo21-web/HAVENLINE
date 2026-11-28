@@ -42,7 +42,7 @@ const CUES := {
 	"owl_equip": [1,.40,-2,3], "rescue_answer": [1,.4,-2,3],
 	"roast_ready": [1,.22,-2.4,2], "tower_fire": [1,.25,-6.0,2], "tower_hit": [1,.16,-4.8,2]
 }
-const ALIASES := {"attack":"enemy_attack","wolf_attack":"enemy_attack",
+const ALIASES := {"pry_fuel":"gate_latch", "drop_fuel":"drop_stone", "deposit_fuel":"deposit_stone", "attack":"enemy_attack","wolf_attack":"enemy_attack",
 	"survivor_rescued":"rescue_answer", "worker_pickup":"carry", "worker_delivery":"deposit_wood",
 	"cooker_start":"cook_griddle", "meal_ready":"roast_ready", "meal_served":"service_cash_paper",
 	"level_complete":"victory", "next_level":"reveal", "process_wood":"saw_work", "process_stone":"drill_work", "process_done":"plank_out"}

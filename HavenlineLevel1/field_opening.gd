@@ -45,6 +45,7 @@ var field_save := FieldSave.new()
 var enemy: FieldEnemy
 var enemies: Array[FieldEnemy] = []
 var trees: Array[Node3D] = []
+var fuel_salvage := preload("res://field_fuel_salvage.gd").new()
 var forest := preload("res://field_forest.gd").new()
 var trunk_cache := {}
 var drops: Dictionary = {}
@@ -96,6 +97,7 @@ func create_opening_hud() -> OpeningHUD:
 func set_player_character(number: int) -> bool:
 	if not field_ready or not player_wardrobe.choose(number):return false
 	context.reset()
+	fuel_salvage.cancel()
 	character_motion.cancel()
 	gait_motor.field_launch_enabled = player_wardrobe.number == 1
 	gait_motor.launch_remaining = 0.
@@ -203,6 +205,8 @@ func _ready() -> void:
 	_disable_worn_shadow(hero_model)
 	_disable_worn_shadow(carry.rack)
 	last_good = inventory.snapshot()
+	add_child(fuel_salvage)
+	fuel_salvage.install(self)
 	lifecycle.register("starter-wood","wood",resource_tree)
 	lifecycle.register("starter-stone","stone",resource_rock)
 	field_env.perimeter_changed.connect(_site_starter_quarry)
@@ -547,7 +551,7 @@ func _collect_wood_source(_source: String) -> bool:
 func fund_opening_receiver(_receiver_id: Variant = null, _material_id: Variant = null) -> bool:
 	return false
 
-func _make_drops(kind: String, origin: Vector3, amount: int) -> void:
+func _make_drops(kind: String, origin: Vector3, amount: int, announce := true) -> void:
 	var width := float(FieldArt.GROUND_WIDTHS[kind])
 	var spread := maxf(.48, width*.98) if amount > 1 else .48
 	if amount > 5:
@@ -561,7 +565,7 @@ func _make_drops(kind: String, origin: Vector3, amount: int) -> void:
 		var angle := float(i) * TAU / amount + .7
 		var end := origin+Vector3(cos(angle),0,sin(angle))*(spread+.15*float(i%2))
 		_place_drop(token,kind,origin+Vector3.UP*.29,end,angle*.75,0)
-	_event("drop_"+kind,origin)
+	if announce: _event("drop_"+kind,origin)
 
 func loose_clearance(kind: String) -> float:
 	# A resting piece needs room for its actual model on the snow and for its
@@ -757,12 +761,14 @@ func toggle_nearest_gate() -> void:
 func _physics_process(dt: float) -> void:
 	if not field_ready: return
 	character_motion.clear_pose()
+	fuel_salvage.clear_pose()
 	gait_motor.clear_hit_pose(hero_model)
 	simulation_time += dt
 	if not persist_blocked: lifecycle.advance(dt)
 	forest.advance(dt)
 	var last_turn: int = character_kit.turn_id
 	if reset_time > 0:
+		fuel_salvage.cancel()
 		context.reset()
 		if owl:owl.advance(dt)
 		if not persist_blocked: settlement_loop.advance_unattended(dt)
@@ -829,7 +835,7 @@ func _physics_process(dt: float) -> void:
 			_apply_hearth(true,true)
 			_event("reveal", Vector3.ZERO)
 	settlement_loop.advance(dt)
-	_step_character_motion(dt)
+	if not fuel_salvage.advance(dt): _step_character_motion(dt)
 	sound.set_hearth_proximity(clampf(1.0-actor.global_position.distance_to(field_env.hearth_footprint.global_position)/7.0,0.0,1.0) if camp_active else 0.0)
 	var music := "camp" if inside else ("threat" if danger else "field")
 	if current_music != music:
@@ -1072,7 +1078,7 @@ func _keep_gate_travelers_apart() -> void:
 		return
 
 func orbit_permitted_at(world_position: Vector3) -> bool:
-	return not snow_truck.mounted and not field_env.is_inside_camp(world_position)
+	return not snow_truck.mounted and not field_env.is_inside_camp(world_position) and not fuel_salvage.blocks_orbit(world_position)
 
 func _step_receivers(action_id: Variant = null) -> void:
 	if action_id == null:

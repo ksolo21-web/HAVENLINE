@@ -116,8 +116,13 @@ func _candidates(world, feet: Vector3, rows: Array) -> void:
 	var loop = world.settlement_loop
 	var inside: bool = world.field_env.is_inside_camp(feet)
 	var limit: float = world.character_kit.maximum_radius()
-	if world.orbit_permitted_at(feet):
-		_field_candidates(world,feet,limit,rows)
+	if not inside:
+		var source: Vector3 = world.fuel_salvage.working_face(feet)
+		# A deliberate, close approach to the cache outranks trunks within
+		# the large orbit sweep. Hostile interruptions keep their priority.
+		_field_candidates(world,feet,limit,rows,source.is_finite())
+		if source.is_finite():
+			_add(rows,"gather",world.fuel_salvage.ID,source,world.fuel_salvage.WORK_REACH)
 	if world.survivor.at_rescue(feet) and world.survivor.actor.is_visible_in_tree():
 		_add(rows,"rescue","survivor",world.survivor.actor.global_position,1.46)
 	if inside and world.counter.at_service(feet) and _counter_ready(world):
@@ -165,8 +170,9 @@ func _candidates(world, feet: Vector3, rows: Array) -> void:
 		if is_instance_valid(sites.repair_pad) and world.Reach.plot_distance(sites.repair_pad,feet)<=.06 and sites._nearby_repair_valid(repair_id,sites.director.repair_bill(repair_id)):
 			_add(rows,"defense_repair","repair:"+repair_id,sites.repair_position(repair_id),1.95)
 
-func _field_candidates(world, feet: Vector3, limit: float, rows: Array) -> void:
-	for group: Array in [world.enemies,world.trees,world.rocks]:
+func _field_candidates(world, feet: Vector3, limit: float, rows: Array, cache_reached: bool) -> void:
+	var groups := [world.enemies] if cache_reached else [world.enemies,world.trees,world.rocks]
+	for group: Array in groups:
 		for target: Node3D in group:
 			if not is_instance_valid(target) or not target.is_visible_in_tree():continue
 			if feet.distance_squared_to(target.global_position)>pow(limit+1.7,2.):continue
@@ -194,6 +200,7 @@ func feedback(world) -> String:
 		activity = {"wood":"Use the saw","stone":"Use the drill","meat":"Use the cooker","survivor_plot":"Fund the rescue"}.get(work,"Fund the roost")
 	elif id=="shelf":activity="Collect from the shelf"
 	elif kind=="enemy":return "Defending"
+	elif id == world.fuel_salvage.ID: activity = "Salvage fuel"
 	elif kind=="gather":return "Gathering"
 	elif kind=="rescue":activity="Rescue survivor"
 	elif kind=="defense_repair":activity="Repair"

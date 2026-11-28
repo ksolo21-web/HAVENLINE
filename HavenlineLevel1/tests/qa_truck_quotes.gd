@@ -55,10 +55,9 @@ func _initialize() -> void:
 	for kind: String in tender:
 		issue(old,kind,tender[kind])
 		assert(old.payment(Progress.TRUCK,kind,false,tender[kind]))
-	saved = old.snapshot()
-	saved.version = 12
+	saved = quote_legacy_save(old)
 	var migrated := read(saved)
-	check("old pending truck refunds every material once and opens the new raw quote",migrated and migrated.remaining(Progress.TRUCK)==AUTOMATED and migrated.offer_open(Progress.TRUCK) and migrated.carried=={"wood":50,"stone":14,"meat":0,"coal":2,"slate":0,"metal":9})
+	check("old pending truck refunds every material once and opens the new raw quote",migrated and migrated.remaining(Progress.TRUCK)==AUTOMATED and migrated.offer_open(Progress.TRUCK) and migrated.carried=={"wood":50,"stone":14,"meat":0,"coal":2,"slate":0,"metal":9,"fuel":0})
 	check("reopening a migrated save does not refund a second time",migrated and read(migrated.snapshot()) and read(migrated.snapshot()).carried==migrated.carried)
 	var invalid := saved.duplicate(true)
 	invalid.paid.snow_truck.metal=27
@@ -66,8 +65,7 @@ func _initialize() -> void:
 	buy(old,Progress.TRUCK)
 	old.vehicle_state().purchases = 1
 	old.vehicle_state().hp = 80
-	saved = old.snapshot()
-	saved.version = 12
+	saved = quote_legacy_save(old)
 	migrated = read(saved)
 	check("completed legacy vehicle keeps its exact receipt and state",migrated and migrated.complete(Progress.TRUCK) and migrated.paid.snow_truck==OLD_AUTOMATED and migrated.vehicle_state().hp==80 and read(migrated.snapshot()))
 	check("legacy truck can be wrecked",migrated and migrated.vehicle_wreck(false))
@@ -80,6 +78,14 @@ func _initialize() -> void:
 		check("legacy truck replacement finalizes on reload",read(migrated.snapshot()) and read(migrated.snapshot()).vehicle_state().purchases==2)
 	print("TRUCK_QUOTE ",JSON.stringify(checks))
 	quit(1 if false in checks.values() else 0)
+
+func quote_legacy_save(ledger: Inventory) -> Dictionary:
+	var saved := ledger.snapshot()
+	saved.version = 12
+	saved.carried.erase("fuel")
+	saved.stored.erase("fuel")
+	saved.settlement.worker_load.erase("fuel")
+	return saved
 
 func check(label: String, valid: bool) -> void:
 	checks[label] = valid

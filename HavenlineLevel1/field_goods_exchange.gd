@@ -17,9 +17,9 @@ const BAY_EDGE={
 	"wood":Vector2(-.68,.50),"planks":Vector2(-.68,.13),
 	"stone":Vector2(-.72,-.09),"blocks":Vector2(-.71,-.31),
 	"slate":Vector2(-.44,-.31),"meat":Vector2(-.15,-.31),"meal":Vector2(.14,-.31),
-	"metal":Vector2(.42,-.31),"money":Vector2(.72,-.27),"coal":Vector2(.70,.32)
+	"metal":Vector2(.42,-.31),"money":Vector2(.72,-.27),"coal":Vector2(.70,.32),"fuel":Vector2(.44,.69)
 }
-const SAME_FACE={"wood":"planks","planks":"wood","stone":"blocks","blocks":"stone","meat":"meal","meal":"meat"}
+const SAME_FACE={"coal":"fuel","fuel":"coal","wood":"planks","planks":"wood","stone":"blocks","blocks":"stone","meat":"meal","meal":"meat"}
 const STOP_SECONDS:=.17
 var sampled_bay:=""
 var still_seconds:=0.

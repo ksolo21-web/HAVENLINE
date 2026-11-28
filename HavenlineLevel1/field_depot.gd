@@ -108,7 +108,7 @@ func refresh(active: bool) -> void:
 	for kind: String in bins:
 		bins[kind].visible = active and ledger.storage_open(kind)
 		var label: Label3D = labels[kind]
-		label.text = shelf_quantity(Rules.units(ledger.stored[kind]))
+		label.text = shelf_quantity(ledger.display_units(kind,ledger.stored[kind]))
 		label.pixel_size = BALANCE_PIXEL_SIZE * minf(1.0, 3.25 / label.text.length())
 	_update_interior()
 

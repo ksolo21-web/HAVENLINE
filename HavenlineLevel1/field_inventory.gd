@@ -11,11 +11,13 @@ var legacy_axes := false
 var legacy_level2 := false
 var world_state := {}
 
+const SAVE_VERSION := 14
 const ORIGINAL_KINDS := ["wood", "stone", "meat"]
 const MINERALS := ["coal", "slate", "metal"]
-const KINDS := ["wood", "stone", "meat", "coal", "slate", "metal"]
-const EMPTY := {"wood":0, "stone":0, "meat":0, "coal":0, "slate":0, "metal":0}
-const TITLES := {"wood":"Wood", "stone":"Stone", "meat":"Meat", "coal":"Coal", "slate":"Slate", "metal":"Metal ore"}
+const PRE_SALVAGE_KINDS := ["wood", "stone", "meat", "coal", "slate", "metal"]
+const KINDS := ["wood", "stone", "meat", "coal", "slate", "metal", "fuel"]
+const EMPTY := {"wood":0, "stone":0, "meat":0, "coal":0, "slate":0, "metal":0, "fuel":0}
+const TITLES := {"wood":"Wood", "stone":"Stone", "meat":"Meat", "coal":"Coal", "slate":"Slate", "metal":"Metal ore", "fuel":"Fuel"}
 const TRUCK_AUTOMATION_INCREMENT := {"wood":6, "stone":4, "metal":2}
 const LEGACY_TRUCK_BILL := {"wood":44,"stone":34,"metal":24,"coal":12}
 const LEGACY_GARAGE_BILL := {"planks":24,"blocks":20}
@@ -31,6 +33,9 @@ var paid := {}
 var collected := {}
 var carried := EMPTY.duplicate()
 var stored := EMPTY.duplicate()
+
+static func display_units(kind: String, amount: int) -> int:
+	return amount if kind == "fuel" else Progress.units(amount)
 
 func configure(offers: Dictionary) -> bool:
 	if not costs.is_empty() or offers.is_empty():
@@ -217,6 +222,7 @@ func storage_open(kind: String) -> bool:
 	# The starter shell already has a dedicated FOOD shelf. Historical saves
 	# can own the old meat plot independently, so retain that entitlement too.
 	if kind == "meat": return not staged or complete("storage_wood") or complete("storage_meat")
+	if kind == "fuel": return not staged or complete("storage_wood")
 	return not staged or complete("storage_stone" if kind in MINERALS else "storage_" + kind)
 
 func is_machine_owned(kind: String) -> bool:
@@ -251,7 +257,7 @@ func complete(id: String) -> bool:
 func snapshot() -> Dictionary:
 	var state := {"version": 1, "collected": collected.duplicate(), "carried": carried.duplicate(), "stored": stored.duplicate(), "paid": paid.duplicate(true)}
 	if staged:
-		state.version = 13
+		state.version = SAVE_VERSION
 		state.legacy_level2 = legacy_level2
 		state.legacy_prices = legacy_prices.duplicate()
 		state.build_order = build_order.duplicate()
@@ -334,7 +340,7 @@ func restore(data: Variant) -> bool:
 	var old: bool = data.get("version") == 1
 	if not _natural(data.get("version")): return false
 	var version:=int(data.version)
-	var current:bool = version in [6,7,8,9,10,11,12,13]
+	var current:bool = version in [6,7,8,9,10,11,12,13,SAVE_VERSION]
 	var has_settlement: bool = current or data.get("version") == 4 or data.get("version") == 5
 	if old:
 		if data.size() != 5: return false
@@ -381,6 +387,8 @@ func restore(data: Variant) -> bool:
 	# Older field saves contain exactly three balances. Expand both tables
 	# together, after validating their original keys and conservation.
 	var types: Array = KINDS
+	if (staged and version < SAVE_VERSION) or (old and data.carried.size() == PRE_SALVAGE_KINDS.size()):
+		types = PRE_SALVAGE_KINDS
 	if data.version==2 or (old and data.carried.size()==ORIGINAL_KINDS.size()):
 		types=ORIGINAL_KINDS
 	var balances := EMPTY.duplicate()
@@ -455,6 +463,9 @@ func restore(data: Variant) -> bool:
 	if staged and next_settlement is Dictionary:
 		next_settlement = next_settlement.duplicate()
 		next_settlement.truck_quote = truck_quote
+		if version < SAVE_VERSION and next_settlement.get("worker_load") is Dictionary and next_settlement.worker_load.size() == PRE_SALVAGE_KINDS.size() and not next_settlement.worker_load.has("fuel"):
+			next_settlement.worker_load = next_settlement.worker_load.duplicate()
+			next_settlement.worker_load.fuel = 0
 	var old_preview := false
 	if current and version >= 7:
 		if not data.get("legacy_level2") is bool: return false

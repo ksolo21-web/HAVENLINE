@@ -12,7 +12,9 @@ const CAPTIONS := {
 	"player_hurt":"You took damage",
 	"player_fall":"Returning to safety",
 	"reset":"Returned to safety at full health",
-	"purchase":"Purchase complete"
+	"purchase":"Purchase complete",
+	"pry_fuel":"Fuel salvaged",
+	"deposit_fuel":"Fuel stored"
 }
 var values: Dictionary = OPTIONS.duplicate()
 

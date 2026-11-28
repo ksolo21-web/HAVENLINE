@@ -34,7 +34,7 @@ func run() -> void:
 	var book: Inventory = world.inventory
 	var earn := "--earn" in OS.get_cmdline_user_args()
 	if earn:
-		# Start one bundle below 1,000 on all six lanes. The next two entries
+		# Cross 100 bundles on each independent lane. The next two entries
 		# go through the same pickup, animation, HUD and save calls as play.
 		for kind: String in Inventory.KINDS:
 			for index in 99: book.collect("%s-%d" % [kind,index],kind)
@@ -44,13 +44,13 @@ func run() -> void:
 			for index in [99,100]:
 				crossed = world.carry.pickup("%s-%d" % [kind,index],kind,world.actor.global_position) and crossed
 				world.carry.advance(1.)
-			checks[kind + " crosses 1,000 on the HUD"] = crossed and world.opening_hud.numbers[kind].text == "1010"
+			checks[kind + " crosses 100 bundles in the live HUD"] = crossed and world.opening_hud.numbers[kind].text == str(Inventory.display_units(kind,101))
 			for index in range(101, STRESS_BUNDLES):
 				book.collect("%s-%d" % [kind,index],kind)
 		world._inventory_changed()
 		checks["large pack saved"] = not world.persist_blocked
 	for kind: String in Inventory.KINDS:
-		checks[kind + " exact balance"] = int(book.carried[kind]) == STRESS_BUNDLES and world.opening_hud.numbers[kind].text == str(Inventory.Progress.units(STRESS_BUNDLES))
+		checks[kind + " exact balance"] = int(book.carried[kind]) == STRESS_BUNDLES and world.opening_hud.numbers[kind].text == str(Inventory.display_units(kind,STRESS_BUNDLES))
 		checks[kind + " replay ignored"] = not book.collect("%s-100" % kind,kind)
 	checks["compressed marked slot"] = FileAccess.get_file_as_bytes(world.field_save.directory.path_join(Store.PRIMARY)).slice(0,4).get_string_from_ascii() == "GCPF"
 	var passed := not checks.values().has(false)

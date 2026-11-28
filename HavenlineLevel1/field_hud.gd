@@ -11,6 +11,7 @@ const PORTRAITS = {
 const FRAME = preload("res://assets/field_ui/portrait_medallion.gdshader")
 const TYPE = preload("res://assets/field_ui/type/BarlowSemiCondensed-SemiBold.ttf")
 const MATERIAL_ICONS := {
+	"fuel": preload("res://assets/fuel_salvage/fuel_icon.svg"),
 	"wood": preload("res://assets/field_ui/wood.png"),
 	"stone": preload("res://assets/field_ui/stone.png"),
 	"meat": preload("res://assets/field_ui/meat.png"),
@@ -161,7 +162,12 @@ func _place_event_caption() -> void:
 	var width:=minf(safe.size.x-8.,maxf(210.,event_caption.get_minimum_size().x+30.))
 	event_caption.size=Vector2(width,48.)
 	var dock_height:float=camp_dock.touch_height(safe) if camp_dock else 76.
-	event_caption.position=Vector2(safe.get_center().x-width*.5,safe.end.y-maxf(195.,dock_height+128.))
+	var spot := Vector2(safe.get_center().x-width*.5,safe.end.y-maxf(195.,dock_height+128.))
+	if camp_dock and camp_dock.sheet.visible:
+		var panel: Rect2 = camp_dock.sheet.get_rect()
+		if Rect2(spot,event_caption.size).intersects(panel):
+			spot.y = maxf(safe.position.y, panel.position.y-event_caption.size.y-10.)
+	event_caption.position=spot
 
 
 func set_character_portrait(number:int)->void:
@@ -294,7 +300,8 @@ func _ready() -> void:
 	health_fill.set_corner_radius_all(4)
 	health_bar.add_theme_stylebox_override("fill",health_fill)
 	row=_material_row(Ledger.ORIGINAL_KINDS)
-	mineral_row=_material_row(Ledger.MINERALS)
+	mineral_row=_material_row(Ledger.MINERALS + ["fuel"])
+	cells.fuel.hide()
 	mineral_row.name="CarriedMinerals"
 	mineral_row.hide()
 	objective.name="ObjectiveStrip"
@@ -402,7 +409,7 @@ func field_status(counts:Dictionary,message:String) -> void:
 	var changed:=false
 	for kind:String in numbers:
 		var amount:Label=numbers[kind]
-		var next:=str(Ledger.Progress.units(counts.get(kind,0)))
+		var next:=str(Ledger.display_units(kind,counts.get(kind,0)))
 		if amount.text!=next:
 			if int(next)>int(amount.text) and not reduced_motion:
 				if pulses.has(kind): (pulses[kind] as Tween).kill()
@@ -415,7 +422,11 @@ func field_status(counts:Dictionary,message:String) -> void:
 			cells[kind].accessibility_name="%s %s"%[Ledger.TITLES[kind],next]
 			cells[kind].measure()
 			changed=true
-	var show_minerals:=Ledger.MINERALS.any(func(k):return counts.get(k,0)>0)
+	var show_fuel: bool = counts.get("fuel",0) > 0
+	if cells.fuel.visible != show_fuel:
+		cells.fuel.visible = show_fuel
+		changed = true
+	var show_minerals:=show_fuel or Ledger.MINERALS.any(func(k):return counts.get(k,0)>0)
 	if mineral_row.visible!=show_minerals:
 		mineral_row.visible=show_minerals
 		changed=true
@@ -642,5 +653,5 @@ func reflow() -> void:
 	level_continue.position=safe.end-Vector2(level_continue.size.x,maxf(167.,dock_height+level_continue.size.y+9.))
 	if is_instance_valid(quality):
 		_place_quality(safe)
-	_place_event_caption()
-	if is_instance_valid(camp_dock):camp_dock.reflow()
+	if is_instance_valid(camp_dock): camp_dock.reflow()
+	else: _place_event_caption()

@@ -1,6 +1,8 @@
 extends RefCounted
 
 const PATHS := {
+	"fuel": "res://assets/fuel_salvage/field_canister.glb",
+	"fuel_donor": "res://assets/station_kit/cargo_crate.glb",
 	"money": "res://assets/customer_counter/banded_notes.glb",
 	"meal": "res://assets/customer_counter/cooked_game_meat.glb",
 	"planks": "res://assets/shore_workshops/finished_planks.glb",
@@ -15,8 +17,8 @@ const PATHS := {
 }
 # Compact item sizing from the owner's R4 core and selected raw/processed sheets.
 # Normalize the longest horizontal side once in model space.
-const WIDTHS := {"money": .44, "meal": .46, "planks": .48, "blocks": .48, "wood": .46, "stone": .50, "meat": .45, "wolf": 2.4, "coal": .53, "metal": .51, "slate": .59}
-const GROUND_WIDTHS := {"wood": WIDTHS.wood, "stone": WIDTHS.stone, "meat": WIDTHS.meat, "coal": WIDTHS.coal, "metal": WIDTHS.metal, "slate": WIDTHS.slate}
+const WIDTHS := {"money": .44, "meal": .46, "planks": .48, "blocks": .48, "wood": .46, "stone": .50, "meat": .45, "wolf": 2.4, "coal": .53, "metal": .51, "slate": .59, "fuel": .39, "fuel_donor": 1.34}
+const GROUND_WIDTHS := {"wood": WIDTHS.wood, "stone": WIDTHS.stone, "meat": WIDTHS.meat, "coal": WIDTHS.coal, "metal": WIDTHS.metal, "slate": WIDTHS.slate, "fuel": WIDTHS.fuel}
 static var source_bounds := {}
 static var source_scenes := {}
 

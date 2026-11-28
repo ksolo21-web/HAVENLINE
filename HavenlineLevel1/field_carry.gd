@@ -13,8 +13,8 @@ const WIDTH := FieldArt.GROUND_WIDTHS
 # Permanent bays keep unlike resources off one another even when a neighboring
 # bay empties. The wide timber bay has two side-by-side, bark-outward packets
 # per course; the other five bays each hold one vertical stack.
-const BAY_X := {"wood": 0., "slate": -.80, "coal": .78, "metal": -.56, "meat": 0., "stone": .53}
-const OUTER_ROW := ["metal", "meat", "stone"]
+const BAY_X := {"wood": 0., "slate": -.80, "coal": .78, "metal": -.56, "meat": 0., "stone": .53, "fuel": .99}
+const OUTER_ROW := ["metal", "meat", "stone", "fuel"]
 const INNER_Z := -.585
 const OUTER_Z := -1.085
 const PACK_BASE := .91
@@ -84,7 +84,7 @@ var worksite_land: Callable
 var _landing_at_worksite := {}
 var worksite_goal: Callable
 var travel_clear: Callable
-var tier_height := {"wood":.13, "stone":.11, "meat":.145, "coal":.15, "slate":.12, "metal":.16}
+var tier_height := {"wood":.13, "stone":.11, "meat":.145, "coal":.15, "slate":.12, "metal":.16, "fuel":.49}
 
 func setup(ledger: Inventory, character: Node3D, item_factory: Callable, objective: Control = null, status: Control = null) -> void:
 	objective_card = objective

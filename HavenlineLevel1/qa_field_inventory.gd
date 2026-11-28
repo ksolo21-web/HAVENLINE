@@ -37,10 +37,11 @@ func stress_flights(carry: Carry, inventory: Ledger) -> void:
 			check(carry.pickup(token,kind, Vector3(2,0,2)), "accept overloaded pickup " + token)
 			pickup_requests += 1
 	var incoming := carry.flights.size() - departure_requests
-	check(incoming == 18 and carry._outstanding("wood", carry.HAND, false) == 12,
-		"72 pickups coalesce into 18 typed arrivals at exact quantities")
+	var reserved := Ledger.KINDS.size() * carry.PICKUP_PIECES_PER_KIND
+	check(pickup_requests == Ledger.KINDS.size() * 12 and incoming == reserved and carry._outstanding("wood", carry.HAND, false) == 12,
+		"overlapping pickups coalesce into each typed arrival lane without losing cargo")
 	check(not carry.pickup("stress-wood-0", "stone", Vector3.ZERO), "coalesced pickup receipt cannot replay")
-	check(departure_requests == 30 and carry.flights.size() == carry.MAX_ACTIVE_FLIGHTS,
+	check(departure_requests == carry.MAX_ACTIVE_FLIGHTS - reserved and carry.flights.size() == carry.MAX_ACTIVE_FLIGHTS,
 		"overlapping pickup and deposit requests cap active flights at 48")
 	var active_snapshot := inventory.snapshot()
 	carry.cancel_transfers()

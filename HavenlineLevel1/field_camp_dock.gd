@@ -191,7 +191,7 @@ func refresh()->void:
 			var counts:=PackedStringArray()
 			for kind:String in book.KINDS:
 				if not kind in book.ORIGINAL_KINDS and int(book.carried[kind])==0:continue
-				counts.append("%d %s"%[P.units(book.carried[kind]),str(book.TITLES[kind]).to_lower()])
+				counts.append("%d %s"%[book.display_units(kind,book.carried[kind]),str(book.TITLES[kind]).to_lower()])
 				if counts.size()==3:
 					lines.append("   ·   ".join(counts))
 					counts.clear()
@@ -257,6 +257,7 @@ func refresh()->void:
 			title.text=["Storage house","Starter storehouse","Reinforced storehouse","Advanced storehouse"][clampi(tier,0,3)]
 			if tier:
 				description="%d wood   ·   %d stone   ·   %d meat"%[P.units(book.stored.wood),P.units(book.stored.stone),P.units(book.stored.meat)]
+				if book.stored.fuel > 0: description+="\n%d fuel" % book.stored.fuel
 				var stock:Dictionary=book.house_goods()
 				description+="\n%d planks   ·   %d blocks   ·   %d meals   ·   $%d"%[stock.planks,stock.blocks,stock.meal,stock.money]
 				description+="\nStop beside a stocked shelf to collect."
@@ -492,7 +493,9 @@ func reflow()->void:
 	build_art.position=Vector2(0, y-1.-build.position.y)
 	build_art.size=Vector2(build_w,h+2.)
 	pack_button.size.y=target
-	if not sheet.visible:return
+	if not sheet.visible:
+		hud._place_event_caption()
+		return
 	var panel_w:=minf(465.,safe.size.x-8.)
 	var head_height:=maxf(63.,target)
 	var desc_height:=0.
@@ -513,6 +516,7 @@ func reflow()->void:
 	for entry in commands:entry[0].custom_minimum_size.y=row_height
 	actions.position=Vector2(14,head_height+desc_height)
 	actions.size=Vector2(panel_w-28.,maxf(1.,height-head_height-desc_height-12.))
+	hud._place_event_caption()
 
 func _process(dt:float)->void:
 	if not world or not world.get("field_ready"):return
