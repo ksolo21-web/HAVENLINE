@@ -92,7 +92,7 @@ const FOREST_UNDERSTORY := [
 	Vector2(9.49,9.69), Vector2(10.52,8.79),
 	Vector2(3.58,13.89), Vector2(5.57,11.84),
 ]
-const BANK_PINE_PROPORTIONS := Vector3(1.13,.81,1.13)
+const BANK_PINE_PROPORTIONS := Vector3(1.05,.95,1.05)
 const BANK_CONIFERS := [
 	preload("res://assets/reference_forest/bank_pine_1.glb"),
 	preload("res://assets/reference_forest/bank_pine_2.glb"),
@@ -510,6 +510,23 @@ func clear_hearth_footprint(at: Vector3) -> Vector3:
 	var outward := offset.normalized() if not offset.is_zero_approx() else Vector2.DOWN
 	return Vector3(center.x + outward.x*radius,at.y,center.z + outward.y*radius)
 
+var bank_snow_fill: ImageTexture
+
+func _bank_snow_fill() -> ImageTexture:
+	if bank_snow_fill == null:
+		var image := Image.create_empty(4,192,false,Image.FORMAT_RGB8)
+		# The crown map assigns one third of its V axis to each tier.
+		var tier_light := [Color("7499c4"), Color("91afd2"), Color("eff9ff")]
+		for y in image.get_height():
+			var tier := floori(float(y)/64.0)
+			var across_tier := (float(y%64)+.5)/64.0
+			var exposed_shoulder := smoothstep(.68 if tier == 0 else .79,.95,across_tier)
+			var fill: Color = tier_light[tier] if tier == 2 else tier_light[tier] * lerpf(.71,1.0,exposed_shoulder)
+			for x in image.get_width():
+				image.set_pixel(x,y,fill)
+		bank_snow_fill = ImageTexture.create_from_image(image)
+	return bank_snow_fill
+
 func canopy_ink(material: Material) -> Material:
 	if not material is BaseMaterial3D or material.has_meta(&"snow_pine_tinted") or material.resource_name.to_lower() not in ["crown","lip"]:
 		return material
@@ -518,13 +535,15 @@ func canopy_ink(material: Material) -> Material:
 		var skirt := material.resource_name.to_lower() == "lip"
 		var bank := material.resource_path.begins_with("res://assets/reference_forest/bank_pine_")
 		if bank:
-			# Keep the original maps while softening relief and cooling the dense snow banks.
-			shaded.normal_scale = .16
+			# Preserve the near pines’ snow colors and retain a little more
+			# contrast under the broader overhanging shelves.
+			shaded.normal_scale = .23
 			shaded.metallic_specular = .04
 			shaded.roughness = 1.0
-			shaded.albedo_color *= Color(.57,.63,.73) if skirt else Color(.72,.74,.80)
-			shaded.emission = Color("87a6c8")
-			shaded.emission_energy_multiplier = .22 if skirt else .34
+			shaded.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+			shaded.albedo_color *= Color(.44,.51,.66) if skirt else Color(.62,.68,.77)
+			shaded.emission = Color("486996") if skirt else Color("7499c5")
+			shaded.emission_energy_multiplier = .24 if skirt else .64
 		else:
 			shaded.albedo_color *= Color(.44,.51,.66) if skirt else Color(.62,.63,.72)
 			shaded.emission = Color("4973b0") if skirt else Color("4c79bc")
@@ -532,6 +551,9 @@ func canopy_ink(material: Material) -> Material:
 		shaded.emission_enabled = true
 		shaded.emission_texture = null
 		shaded.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+		if bank and not skirt:
+			shaded.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			shaded.emission_texture = _bank_snow_fill()
 		shaded.set_meta(&"snow_pine_tinted",true)
 		canopy_materials[material] = shaded
 	return canopy_materials[material]
