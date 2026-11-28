@@ -1,0 +1,87 @@
+--- a/HavenlineLevel1/field_environment.gd
++++ b/HavenlineLevel1/field_environment.gd
+@@ -44,6 +44,7 @@
+ var canopy_materials := {}
+ var pine_shapes: Array[Vector2] = []
+ var pine_scenes: Array[PackedScene] = []
++var foliage_light_mask: ImageTexture
+ var resource_sightline := preload("res://field_resource_sightline.gd").new()
+ var seasonal_pines: Array[Node3D] = []
+ var grove_source_aliases: Dictionary[Vector2i,String] = {}
+@@ -92,7 +93,7 @@
+ 	Vector2(9.49,9.69), Vector2(10.52,8.79),
+ 	Vector2(3.58,13.89), Vector2(5.57,11.84),
+ ]
+-const BANK_PINE_PROPORTIONS := Vector3(1.13,.81,1.13)
++const BANK_PINE_PROPORTIONS := Vector3(1.09,.865,1.09)
+ const BANK_CONIFERS := [
+ 	preload("res://assets/reference_forest/bank_pine_1.glb"),
+ 	preload("res://assets/reference_forest/bank_pine_2.glb"),
+@@ -510,6 +511,19 @@
+ 	var outward := offset.normalized() if not offset.is_zero_approx() else Vector2.DOWN
+ 	return Vector3(center.x + outward.x*radius,at.y,center.z + outward.y*radius)
+ 
++func bank_light_mask() -> ImageTexture:
++	if foliage_light_mask == null:
++		var image := Image.create_empty(4,192,false,Image.FORMAT_L8)
++		# Each third of the crown UVs belongs to one tier. The light fades
++		# into the recessed shelf while the broad snow face stays matte.
++		for y in image.get_height():
++			var phase := fmod(float(y) + .5,64.0)/64.0
++			var fill := lerpf(1.0,.51,smoothstep(.72,.98,phase))
++			for x in image.get_width():
++				image.set_pixel(x,y,Color(fill,fill,fill))
++		foliage_light_mask=ImageTexture.create_from_image(image)
++	return foliage_light_mask
++
+ func canopy_ink(material: Material) -> Material:
+ 	if not material is BaseMaterial3D or material.has_meta(&"snow_pine_tinted") or material.resource_name.to_lower() not in ["crown","lip"]:
+ 		return material
+@@ -519,12 +533,13 @@
+ 		var bank := material.resource_path.begins_with("res://assets/reference_forest/bank_pine_")
+ 		if bank:
+ 			# Keep the original maps while softening relief and cooling the dense snow banks.
+-			shaded.normal_scale = .16
++			shaded.normal_scale = .09
++			shaded.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+ 			shaded.metallic_specular = .04
+ 			shaded.roughness = 1.0
+-			shaded.albedo_color *= Color(.57,.63,.73) if skirt else Color(.72,.74,.80)
+-			shaded.emission = Color("87a6c8")
+-			shaded.emission_energy_multiplier = .22 if skirt else .34
++			shaded.albedo_color *= Color(.57,.63,.73) if skirt else Color(.79,.83,.92)
++			shaded.emission = Color("a1b9d1")
++			shaded.emission_energy_multiplier = .20 if skirt else .50
+ 		else:
+ 			shaded.albedo_color *= Color(.44,.51,.66) if skirt else Color(.62,.63,.72)
+ 			shaded.emission = Color("4973b0") if skirt else Color("4c79bc")
+@@ -532,6 +547,9 @@
+ 		shaded.emission_enabled = true
+ 		shaded.emission_texture = null
+ 		shaded.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
++		if bank and not skirt:
++			shaded.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
++			shaded.emission_texture = bank_light_mask()
+ 		shaded.set_meta(&"snow_pine_tinted",true)
+ 		canopy_materials[material] = shaded
+ 	return canopy_materials[material]
+@@ -633,6 +651,8 @@
+ 			var along := (float(column) - 4.5) * 1.7 + float(row % 2) * .77
+ 			var depth := float(row) * 1.64 + sin(float(column) * 1.73 + float(row)) * .24
+ 			positions.append(Vector2(-12.8,-13.6) + Vector2(.84,-.54) * along + Vector2(-.54,-.84) * depth)
++	positions.append_array([Vector2(-2.6,-11.8), Vector2(-.9,-13.2), Vector2(-3.9,-13.1), Vector2(-.28,-11.4), Vector2(-3.4,-10.75)])
++	positions.append_array([Vector2(-3.96,-10.28), Vector2(-1.72,-12.38), Vector2(-3.27,-15.01)])
+ 	for i in positions.size():
+ 		var at: Vector2 = positions[i]
+ 		# New roots keep their source IDs across reloads and moving enemy spawns.
+--- a/HavenlineLevel1/field_resource_sightline.gd
++++ b/HavenlineLevel1/field_resource_sightline.gd
+@@ -30,6 +30,8 @@
+ 		paint.set_shader_parameter("relief_ultra", source.normal_texture)
+ 		paint.set_shader_parameter("relief_depth", source.normal_scale)
+ 		paint.set_shader_parameter("emission", source.emission)
++		if source.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY:
++			paint.set_shader_parameter("emission_mask", source.emission_texture)
+ 		paint.set_shader_parameter("emission_energy", source.emission_energy_multiplier if source.emission_enabled else 0.0)
+ 		var surface_name := source.resource_name.to_lower()
+ 		paint.set_shader_parameter("canopy",surface_name in ["crown","lip"])
