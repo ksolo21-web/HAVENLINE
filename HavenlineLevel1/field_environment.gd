@@ -519,12 +519,12 @@ func canopy_ink(material: Material) -> Material:
 		var bank := material.resource_path.begins_with("res://assets/reference_forest/bank_pine_")
 		if bank:
 			# Keep the original maps while softening relief and cooling the dense snow banks.
-			shaded.normal_scale = .30
+			shaded.normal_scale = .16
 			shaded.metallic_specular = .04
 			shaded.roughness = 1.0
-			shaded.albedo_color *= Color(.58,.61,.66) if skirt else Color(.76,.75,.74)
-			shaded.emission = Color("a0b5cf")
-			shaded.emission_energy_multiplier = .30 if skirt else .42
+			shaded.albedo_color *= Color(.57,.63,.73) if skirt else Color(.72,.74,.80)
+			shaded.emission = Color("87a6c8")
+			shaded.emission_energy_multiplier = .22 if skirt else .34
 		else:
 			shaded.albedo_color *= Color(.44,.51,.66) if skirt else Color(.62,.63,.72)
 			shaded.emission = Color("4973b0") if skirt else Color("4c79bc")
@@ -625,6 +625,14 @@ func install_woods() -> void:
 	positions.append_array(FOREST_BANKS)
 	var understory_start := positions.size()
 	positions.append_array(FOREST_UNDERSTORY)
+	var far_bank_start := positions.size()
+	# Continue the northwestern grove into the background of the founding
+	# clearing. Append roots so existing save IDs and seeded variants stay put.
+	for row in range(-2, 4):
+		for column in 10:
+			var along := (float(column) - 4.5) * 1.7 + float(row % 2) * .77
+			var depth := float(row) * 1.64 + sin(float(column) * 1.73 + float(row)) * .24
+			positions.append(Vector2(-12.8,-13.6) + Vector2(.84,-.54) * along + Vector2(-.54,-.84) * depth)
 	for i in positions.size():
 		var at: Vector2 = positions[i]
 		# New roots keep their source IDs across reloads and moving enemy spawns.
@@ -639,7 +647,9 @@ func install_woods() -> void:
 			at = QUARRY_EDGE[quarry_tree]
 			quarry_tree += 1
 		var scale_factor := (.72+.19*fposmod(i*.618,1)) if i<initial else (.48+.19*fposmod(i*.414,1))
-		if i >= understory_start:
+		if i >= far_bank_start:
+			scale_factor = .76 + .14*fposmod(i*.618,1)
+		elif i >= understory_start:
 			scale_factor = .63 + .10*fposmod(i*.618,1)
 		elif i >= existing_count:
 			scale_factor = .75 + .15*fposmod(i*.618,1)
