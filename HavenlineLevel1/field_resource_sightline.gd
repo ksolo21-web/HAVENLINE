@@ -107,6 +107,7 @@ func update(world: Node3D) -> void:
 			if falling and material.resource_name.to_lower() in ["crown", "lip"]:
 				if not two_sided.has(material):
 					var underside := material.duplicate() as BaseMaterial3D
+					underside.texture_filter = world.graphics.originals.get(material, material.texture_filter)
 					underside.cull_mode = BaseMaterial3D.CULL_DISABLED
 					two_sided[material] = world.graphics.filtered(underside)
 				material = two_sided[material]
