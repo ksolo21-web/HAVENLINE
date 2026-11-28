@@ -16,8 +16,8 @@ const SNOW_STONE = ResourceRockScript.STONE_BANK
 var surfaces := {}
 var contacts: Array[Dictionary] = []
 
-func model(resource: PackedScene, parent: Node3D, height: float) -> Node3D:
-	return super.model(FRESH_HERO if parent == actor and resource == HERO else resource, parent, height)
+func opening_character_scene() -> PackedScene:
+	return FRESH_HERO
 
 func create_opening_hud() -> OpeningHUD:
 	return preload("res://orbit_hud.gd").new()

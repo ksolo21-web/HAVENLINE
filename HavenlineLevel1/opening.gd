@@ -10,7 +10,6 @@ const WoodStockScript = preload("res://wood_stock_view.gd")
 const ResourceTreeScript = preload("res://resource_tree.gd")
 const ResourceRockScript = preload("res://resource_rock.gd")
 const CharacterKit = preload("res://character_kit.gd")
-const HERO = preload("res://assets/characters/Character1.glb")
 const HEARTH = preload("res://assets/studio/hearth_trial_02.glb")
 const CONIFERS := [
 	preload("res://assets/reference_forest/pine_1.glb"),
@@ -122,6 +121,9 @@ func constrain_private_snow_travel() -> void:
 func create_opening_hud() -> OpeningHUD:
 	return OpeningHUD.new()
 
+func opening_character_scene() -> PackedScene:
+	return load("res://assets/characters/Character1.glb") as PackedScene
+
 func _ready() -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
 	var world_light := DirectionalLight3D.new()
@@ -153,7 +155,7 @@ func _ready() -> void:
 	shape.position.y = capsule.height * 0.5 + 0.035
 	shape.shape = capsule
 	actor.add_child(shape)
-	var hero_visual := model(HERO, actor, float(layout.actor_height))
+	var hero_visual := model(opening_character_scene(), actor, float(layout.actor_height))
 	wood_stock_view = WoodStockScript.new()
 	wood_stock_view.name = "TechnicalPublishedWoodStockView"
 	actor.add_child(wood_stock_view)
