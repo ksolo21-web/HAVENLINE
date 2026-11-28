@@ -309,12 +309,18 @@ func _available(kind: String, where: String) -> int:
 	return maxi(0, int(counts[kind]) - _outstanding(kind, where, true) - pending_pickups)
 
 func _departure_room() -> int:
-	# Keep pickup capacity available for every material during a deposit stream.
 	var occupied := 0
+	var incoming_kinds := {}
 	for flight in flights:
-		if flight.to != HAND:
+		if flight.to == HAND:
+			incoming_kinds[flight.kind] = true
+		else:
 			occupied += 1
-	return MAX_ACTIVE_FLIGHTS - Inventory.KINDS.size() * PICKUP_PIECES_PER_KIND - occupied
+	# Keep a path available for a material that hasn't entered the stream yet.
+	var missing_kinds := Inventory.KINDS.size() - incoming_kinds.size()
+	var room := MAX_ACTIVE_FLIGHTS - flights.size() - missing_kinds
+	var outbound_room := MAX_ACTIVE_FLIGHTS - Inventory.KINDS.size() * PICKUP_PIECES_PER_KIND - occupied
+	return mini(room,outbound_room)
 
 func _take_flight(kind: String) -> Node3D:
 	var spare: Array = spare_flights.get(kind, [])
@@ -464,15 +470,18 @@ func pickup_nearby(candidates: Array) -> Array[String]:
 		if not families.has(kind): families[kind] = []
 		families[kind].append(item)
 	var accepted: Array[String] = []
+	var arrivals := {}
+	for flight in flights:
+		if flight.to != HAND: continue
+		if not arrivals.has(flight.kind): arrivals[flight.kind] = []
+		arrivals[flight.kind].append(flight)
 	for kind: String in families:
 		var items: Array = families[kind]
 		var group_size := ceili(float(items.size())/PICKUP_PIECES_PER_KIND)
-		var incoming: Array[Dictionary] = []
-		for flight in flights:
-			if flight.kind == kind and flight.to == HAND:
-				incoming.append(flight)
+		var incoming: Array = arrivals.get(kind, [])
+		var reserved := Inventory.KINDS.size() - arrivals.size() - int(incoming.is_empty())
 		for offset in range(0,items.size(),group_size):
-			var visual := _take_flight(kind) if incoming.size() < PICKUP_PIECES_PER_KIND else null
+			var visual := _take_flight(kind) if flights.size() + reserved < MAX_ACTIVE_FLIGHTS else null
 			if not visual and incoming.is_empty(): continue
 			var count := 0
 			var first: Dictionary = items[offset]
@@ -488,10 +497,11 @@ func pickup_nearby(candidates: Array) -> Array[String]:
 				var idx := int(inventory.carried[kind])-count-_outstanding(kind,HAND,true)
 				_start(visual,kind,"",HAND,first.at,idx,PICKUP_TIME,first.yaw,count,false)
 				incoming.append(flights.back())
+				arrivals[kind] = incoming
 			else:
 				# The ledger already owns these tokens. Continue their visible
 				# arrival in an airborne packet of the same material.
-				var packet := incoming[floori(float(offset)/group_size) % incoming.size()]
+				var packet: Dictionary = incoming[floori(float(offset)/group_size) % incoming.size()]
 				packet.units += count
 	if not accepted.is_empty(): sync(true)
 	return accepted

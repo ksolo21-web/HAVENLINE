@@ -16,16 +16,12 @@ func check(result: bool, label: String) -> void:
 		push_error(label)
 
 func stress_flights(carry: Carry, inventory: Ledger) -> void:
-	var pickup_requests := 0
-	for kind: String in Ledger.KINDS:
-		for i in 12:
-			var token := "stress-%s-%d" % [kind,i]
-			check(carry.pickup(token,kind, Vector3(2,0,2)), "accept overloaded pickup " + token)
-			pickup_requests += 1
-	var incoming := carry.flights.size()
-	check(incoming == 18 and carry._outstanding("wood", carry.HAND, false) == 12,
-		"72 pickups coalesce into 18 typed arrivals at exact quantities")
-	check(not carry.pickup("stress-wood-0", "stone", Vector3.ZERO), "coalesced pickup receipt cannot replay")
+	for i in 6:
+		var origin := Vector3(1.0 + i * .2,0,2)
+		check(carry.pickup("distinct-source-%d" % i,"wood",origin),"accept a separate pickup origin")
+		check(carry.flights.size()==i+1 and carry.flights.back().start.is_equal_approx(origin),
+			"separate pickup origins retain separate paths below the flight limit")
+	carry.advance(.35)
 	for i in 52:
 		check(inventory.collect("stress-departure-%d" % i,"wood"),"supply independent outbound stock")
 	carry.sync()
@@ -34,6 +30,16 @@ func stress_flights(carry: Carry, inventory: Ledger) -> void:
 	for i in 52:
 		if carry._send("wood",carry.HAND,carry.STOCK,stored_at_start+i):
 			departure_requests += 1
+	var pickup_requests := 0
+	for kind: String in Ledger.KINDS:
+		for i in 12:
+			var token := "stress-%s-%d" % [kind,i]
+			check(carry.pickup(token,kind, Vector3(2,0,2)), "accept overloaded pickup " + token)
+			pickup_requests += 1
+	var incoming := carry.flights.size() - departure_requests
+	check(incoming == 18 and carry._outstanding("wood", carry.HAND, false) == 12,
+		"72 pickups coalesce into 18 typed arrivals at exact quantities")
+	check(not carry.pickup("stress-wood-0", "stone", Vector3.ZERO), "coalesced pickup receipt cannot replay")
 	check(departure_requests == 30 and carry.flights.size() == carry.MAX_ACTIVE_FLIGHTS,
 		"overlapping pickup and deposit requests cap active flights at 48")
 	var active_snapshot := inventory.snapshot()
