@@ -6,7 +6,13 @@ const PORTRAITS := {
 	"customer_male_01": preload("res://assets/settlement_people/customer_male_01.glb")
 }
 const CHOP_SECONDS := 1.55
+const EQUIP_SECONDS := .38
+const STOW_SECONDS := .34
+const PARKED_TOOL := Basis(Vector3.FORWARD, Vector3.LEFT, Vector3.UP)
+const RESTING_GLOVE := Basis(Vector3.LEFT, Vector3.DOWN, Vector3.BACK)
+const RESTING_SLEEVE := .27
 const ApprovedTools := preload("res://weapon_orbit.gd")
+const HarvestPose := preload("res://forester_harvest_pose.gd")
 const WorkSwing := preload("res://forester_work_swing.gd")
 const ToolContacts := preload("res://orbit_head_contacts.gd")
 var skeleton: Skeleton3D
@@ -21,6 +27,12 @@ var identity := ""
 var forester_gait: RefCounted
 var work_strike_point := Vector3.INF
 var tool_pose: Callable
+var harvest_transition := ""
+var harvest_from: Array[Transform3D]
+var harvest_to: Array[Transform3D]
+var harvest_from_origin: Vector3
+var harvest_to_origin: Vector3
+var harvest_ready_gear: Transform3D
 
 func configure(id: String) -> void:
 	if not PORTRAITS.has(id) or skeleton: return
@@ -79,16 +91,86 @@ func travel_pose(phase: float, pace: float, loaded: bool) -> void:
 		var sign_x := 1. if side == "L" else -1.
 		var sweep := stride*sign_x
 		var arm_swing := lerpf(.32,.72,run)*(.78 if loaded else 1.)
-		_bend("UpperArm."+side,arm_swing*sweep*power,-.035*sign_x,-.06*sign_x)
+		var rest_roll := -.06 if tool_pose.is_valid() else RESTING_SLEEVE
+		_bend("UpperArm."+side, arm_swing*sweep*power, -.035*sign_x, lerpf(rest_roll, -.06, power)*sign_x)
 		var elbow := cos(u-.27)*sign_x
-		_bend("Forearm."+side,-.21-run*.50+.16*elbow*power)
-	forester_gait.update(phase,pace > .035,pace)
+		var rest_flex := -.21 if tool_pose.is_valid() else -.13
+		_bend("Forearm."+side, lerpf(rest_flex, -.21, power) - run*.50 + .16*elbow*power)
+	# Start from the planted work stance. At low speed a full stride would
+	# teleport both boots to their walk-cycle positions on the first tick.
+	var stride_weight := 1. if tool_pose.is_valid() else smoothstep(.035, 1.05, pace)
+	forester_gait.update(phase, pace > .035, pace, stride_weight)
+	if not tool_pose.is_valid() and power < 1.:
+		_relax_right_glove(1. - power)
 
 func _bend(bone: String, x: float, y: float = 0, z: float = 0) -> void:
 	skeleton.set_bone_pose_rotation(bones[bone],Quaternion.from_euler(Vector3(x,y,z)))
 
-func pose(action: String, phase: float) -> void:
+func _relax_right_glove(weight: float) -> void:
+	var right: int = bones["Palm.R"]
+	var hand := skeleton.get_bone_global_pose(right)
+	hand.basis = hand.basis.orthonormalized().slerp(RESTING_GLOVE, weight)
+	skeleton.set_bone_global_pose(right, hand)
+
+func _harvest_bone_poses() -> Array[Transform3D]:
+	var joints: Array[Transform3D] = []
+	for joint in skeleton.get_bone_count():
+		joints.append(skeleton.get_bone_pose(joint))
+	return joints
+
+func change_harvesting_grip(mining: bool, drawing: bool, amount: float) -> void:
+	var action := "mine" if mining else "chop"
+	var held := mining_tool if mining else tool
+	var transition := action if drawing else "stow"
+	if harvest_transition != transition:
+		harvest_from = _harvest_bone_poses()
+		harvest_from_origin = skeleton.position
+		harvest_ready_gear = held.transform
+		pose(action if drawing else "idle", 0., drawing)
+		if drawing:
+			harvest_ready_gear = held.transform
+		harvest_to = _harvest_bone_poses()
+		harvest_to_origin = skeleton.position
+		harvest_transition = transition
+
+	var progress := smoothstep(0., 1., amount)
+	skeleton.position = harvest_from_origin.lerp(harvest_to_origin, progress)
+	for joint in skeleton.get_bone_count():
+		skeleton.set_bone_pose(joint, harvest_from[joint].interpolate_with(harvest_to[joint], progress))
+
+	# The rear hand carries the shaft between the side of the coat and the
+	# working guard. The leading hand joins as the tool reaches the guard.
+	var active := progress if drawing else 1. - progress
+	var right := int(bones["Palm.R"])
+	var ready := harvest_ready_gear.basis.orthonormalized()
+	var facing := Basis(PARKED_TOOL.get_rotation_quaternion().slerp(ready.get_rotation_quaternion(), active))
+	var right_pose := skeleton.get_bone_global_pose(right)
+	var grip_basis := Basis(facing.y, -facing.z, -facing.x)
+	var wrist_roll: float = HarvestPose.PICK_HANDS[0].w if mining else HarvestPose.AXE_HANDS[0].w
+	grip_basis *= Basis(Vector3.RIGHT, lerpf(0., wrist_roll, active))
+	var gloves := HarvestPose.PICK_GLOVES if mining else HarvestPose.AXE_GLOVES
+	var grips := HarvestPose.PICK_GRIPS if mining else HarvestPose.AXE_GRIPS
+	right_pose.basis = grip_basis
+	skeleton.set_bone_global_pose(right, right_pose)
+	var tool_basis := facing.scaled(harvest_ready_gear.basis.get_scale())
+	var grip_center: Vector3 = gloves[1]
+	if mining:
+		grip_center += Vector3(.005, .014, .016) * (1. - active)
+	var attachment: Vector3 = skeleton.position + right_pose.origin + grip_basis * grip_center
+	var shaft: Vector3 = grips[1]
+	if mining:
+		shaft.y = lerpf(-.93, shaft.y, active)
+	else:
+		# Draw the axe short of the bark before extending the working grip.
+		shaft.y += .31 * smoothstep(.46, .73, active) * (1. - smoothstep(.93, 1., active))
+	held.transform = Transform3D(tool_basis, attachment - tool_basis * shaft)
+	held.visible = drawing or amount < 1.
+	if amount >= 1.:
+		pose(action if drawing else "idle", 0., drawing)
+
+func pose(action: String, phase: float, harvesting := false) -> void:
 	if not skeleton: return
+	harvest_transition = ""
 	pose_progress = phase
 	if action != mode:
 		skeleton.reset_bone_poses()
@@ -99,10 +181,14 @@ func pose(action: String, phase: float) -> void:
 	var angle := fposmod(phase,1.0)*TAU
 	if mode in ["chop","mine"]:
 		if not forester_gait: return
-		var target := to_local(work_strike_point) if work_strike_point.is_finite() else Vector3(0,.96,.64)
-		var held := mining_tool if mode == "mine" else tool
-		WorkSwing.drive(self,held,phase,mode=="mine",target)
-		if tool_pose.is_valid(): tool_pose.call(held, mode == "mine", phase)
+		var mining := mode == "mine"
+		var held := mining_tool if mining else tool
+		if harvesting and not tool_pose.is_valid():
+			HarvestPose.drive(self, held, phase, mining)
+		else:
+			var target := to_local(work_strike_point) if work_strike_point.is_finite() else Vector3(0, .96, .64)
+			WorkSwing.drive(self, held, phase, mining, target)
+			if tool_pose.is_valid(): tool_pose.call(held, mining, phase)
 		return
 	if mode == "receive":
 		var reach := sin(clampf(phase,0.,1.)*PI)
@@ -134,11 +220,14 @@ func pose(action: String, phase: float) -> void:
 			_bend("UpperArm."+side,-.68,.06*sign_x,-.22*sign_x)
 			_bend("Forearm."+side,-.79,-.60*sign_x,.24*sign_x)
 		else:
-			_bend("UpperArm."+side,.34*step,-.03*sign_x,-.015*sign_x)
+			var resting_sleeve := RESTING_SLEEVE if forester_gait and mode == "idle" and not tool_pose.is_valid() else -.015
+			_bend("UpperArm."+side,.34*step,-.03*sign_x,resting_sleeve*sign_x)
 			_bend("Forearm."+side,-.13-.17*maxf(-step,0.))
 
 	if forester_gait:
 		forester_gait.update(phase,moving)
+		if mode == "idle" and not tool_pose.is_valid():
+			_relax_right_glove(1.)
 		if mode == "carry":
 			_hold_bundle()
 

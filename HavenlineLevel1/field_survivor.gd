@@ -178,7 +178,14 @@ func set_core_appearance(enabled: bool) -> bool:
 	if world.tracks.living.has(actor):
 		world.tracks.living[actor].sole_sample = Callable(core_motion.gait, "snow_contact_points") if enabled else Callable()
 		world.tracks.reset_actor(actor)
-	if phase in ["mining", "mining_approach"] and is_instance_valid(assigned_bank):
+	if phase in ["to_tree", "work_ready"] or (phase == "chopping" and not swing_landed):
+		# The two rigs have different reach. Find a fresh approach after an
+		# appearance change while preserving any already committed tree cuts.
+		actor.work_strike_point = Vector3.INF
+		actor.pose("idle", 0.)
+		if not _begin_outbound():
+			_go_home_bulk()
+	elif phase in ["mining", "mining_approach"] and is_instance_valid(assigned_bank):
 		# Re-enter the working stance for the new body. An accepted strike
 		# remains on the bank and its existing receipt is never issued again.
 		actor.work_strike_point = Vector3.INF
@@ -917,6 +924,7 @@ func _advance_tasks(dt: float) -> void:
 			if not _working_tree():
 				_go_home_bulk()
 			elif tree.cooldown <= 0.:
+				if not core_motion and actor.forester_gait.turn_towards(actor, _harvest_heading(tree, false), dt, true): return
 				drop_floor = world.drop_id
 				_begin_swing()
 		"chopping":
@@ -985,12 +993,15 @@ func _begin_swing() -> void:
 		_defer_source(tree)
 		_go_home_bulk()
 		return
-	_face_site(tree)
-	actor.rotation.y-=.14
+	actor.rotation.y = _harvest_heading(tree, false)
 	actor.work_strike_point=aim
-	swing_time = 0.
+	if not core_motion: travel_speed = 0.
+	swing_time = -Human.EQUIP_SECONDS if not core_motion and actor.mode != "chop" else 0.
 	swing_landed = false
-	actor.pose("chop",0)
+	if swing_time < 0.:
+		actor.change_harvesting_grip(false, true, 0.)
+	else:
+		actor.pose("chop", 0., true)
 	phase = "chopping"
 
 func _step_swing(dt: float) -> void:
@@ -1004,9 +1015,19 @@ func _step_swing(dt: float) -> void:
 	if tree.phase=="rooted" and not actor.work_strike_point.is_finite():
 		_begin_swing()
 		return
+	if swing_time < 0.:
+		swing_time = minf(0., swing_time + dt)
+		actor.change_harvesting_grip(false, true, 1. + swing_time/Human.EQUIP_SECONDS)
+		return
+	if not core_motion and swing_time >= Human.CHOP_SECONDS and tree.phase != "rooted" and swing_landed:
+		swing_time += dt
+		var progress := (swing_time - Human.CHOP_SECONDS)/Human.STOW_SECONDS
+		actor.change_harvesting_grip(false, false, clampf(progress, 0., 1.))
+		if progress < 1.: return
 	var before: PackedVector3Array = actor.blade_points()
 	swing_time += dt
-	actor.pose("chop",swing_time/Human.CHOP_SECONDS)
+	if core_motion or (swing_time <= Human.CHOP_SECONDS + dt and actor.mode == "chop"):
+		actor.pose("chop", swing_time/Human.CHOP_SECONDS, true)
 	if not swing_landed and swing_time>=.53 and swing_time<=1.14:
 		var after: PackedVector3Array = actor.blade_points()
 		var contact := _swept_contact(tree,before,after)
@@ -1020,6 +1041,8 @@ func _step_swing(dt: float) -> void:
 				world.lifecycle.record_strike(tree)
 				world._event("impact_wood",hit)
 				world._record_field_event("survivor_chop_contact",hit)
+	if not core_motion and swing_time >= Human.CHOP_SECONDS and swing_time < Human.CHOP_SECONDS + Human.STOW_SECONDS and tree.phase != "rooted" and swing_landed:
+		return
 	if swing_time >= Human.CHOP_SECONDS:
 		actor.work_strike_point=Vector3.INF
 		failed_swings=0 if swing_landed else failed_swings+1
@@ -1221,6 +1244,13 @@ func _face_site(site: Node3D) -> void:
 	var toward: Vector3 = site.global_position-actor.global_position
 	actor.rotation.y=atan2(toward.x,toward.z)
 
+func _harvest_heading(site: Node3D, mining: bool) -> float:
+	var toward := site.global_position - actor.global_position
+	var offset := Human.HarvestPose.PICK_HEADING if mining else Human.HarvestPose.AXE_HEADING
+	if core_motion:
+		offset = -.74 if mining else -.14
+	return atan2(toward.x, toward.z) + offset
+
 func _work_face(site: Node3D, feet: Vector3, mining: bool) -> Vector3:
 	if not is_instance_valid(site) or not world.surfaces.has(site): return Vector3.INF
 	var geometry: MeshInstance3D=world.surfaces[site][0]
@@ -1265,16 +1295,17 @@ func _choose_tree(origin: Vector3, look_beyond_live := true) -> bool:
 		if score>=best: continue
 		var proposed: Array[Vector3]=[]
 		var outward: Vector3=pine.global_position.direction_to(origin)
-		if id=="survivor-work-pine" and _work_face(pine,STANCE,false).is_finite():
-			proposed=_outdoor_path(origin,STANCE)
-			if first and not proposed.is_empty() and _clear_outdoor_leg(Vector2(PINE_APPROACH.x,PINE_APPROACH.z),Vector2(STANCE.x,STANCE.z)):
+		var practice_stance: Vector3 = STANCE if core_motion else pine.global_position + pine.global_position.direction_to(STANCE) * .936
+		if id=="survivor-work-pine" and _work_face(pine,practice_stance,false).is_finite():
+			proposed=_outdoor_path(origin,practice_stance)
+			if first and not proposed.is_empty() and _clear_outdoor_leg(Vector2(PINE_APPROACH.x,PINE_APPROACH.z),Vector2(practice_stance.x,practice_stance.z)):
 				var visible_path := _outdoor_path(origin,PINE_APPROACH)
 				if not visible_path.is_empty():
 					proposed=visible_path
-					proposed.append(STANCE)
+					proposed.append(practice_stance)
 		if proposed.is_empty():
 			for octant:int in [0,1,-1,2,-2,3,-3,4]:
-				var stance: Vector3=pine.global_position+outward.rotated(Vector3.UP,octant*PI/4.0)*.72
+				var stance: Vector3=pine.global_position+outward.rotated(Vector3.UP,octant*PI/4.0)*(.72 if core_motion else .936)
 				if not _in_work_area(stance) or not _work_face(pine,stance,false).is_finite(): continue
 				proposed=_outdoor_path(origin,stance)
 				if not proposed.is_empty(): break
@@ -1309,7 +1340,7 @@ func _choose_bank(origin: Vector3) -> Node3D:
 func _bank_path(bank: Node3D, origin: Vector3) -> Array[Vector3]:
 	var from_bank := bank.global_position.direction_to(origin).slide(Vector3.UP).normalized()
 	if from_bank.is_zero_approx(): from_bank = Vector3.BACK
-	var radii := [1.66, 1.60, 1.54, 1.48, 1.39] if core_motion else [1.39, 1.33, 1.26, 1.14, .97]
+	var radii := [1.66, 1.60, 1.54, 1.48, 1.39] if core_motion else [1.52, 1.45, 1.39, 1.33, 1.26, 1.14, .97]
 	outdoor_route.update(world, Vector2(origin.x, origin.z))
 	var blocked_side: Rect2 = outdoor_route.fence.grow(-outdoor_route.CLEARANCE + .39)
 	for radius: float in radii:
@@ -1427,9 +1458,7 @@ func _work_field(dt: float) -> void:
 			if not _source_available(assigned_bank,"seated"):
 				_go_home_bulk()
 			elif _walk_route(dt,false):
-				if core_motion:
-					var facing := actor.global_position.direction_to(assigned_bank.global_position)
-					if actor.forester_gait.turn_towards(actor, atan2(facing.x, facing.z) - .74, dt, true): return
+				if actor.forester_gait.turn_towards(actor, _harvest_heading(assigned_bank, true), dt, true): return
 				failed_swings=0
 				_begin_mining()
 		"mining":
@@ -1447,15 +1476,16 @@ func _begin_mining() -> void:
 		_defer_source(assigned_bank)
 		_go_home_bulk()
 		return
-	_face_site(assigned_bank)
-	# A slight working flank lets the full pick travel beside his head while
-	# both boots stay planted and the cutting point still reaches the bank.
-	actor.rotation.y -= .74 if core_motion else .35
+	actor.rotation.y = _harvest_heading(assigned_bank, true)
 	actor.work_strike_point=aim
-	bank_swing=0.0
-	bank_hit=false
-	actor.pose("mine",0)
-	phase="mining"
+	if not core_motion: travel_speed = 0.
+	bank_swing = -Human.EQUIP_SECONDS if not core_motion and actor.mode != "mine" else 0.
+	bank_hit = false
+	if bank_swing < 0.:
+		actor.change_harvesting_grip(true, true, 0.)
+	else:
+		actor.pose("mine", 0., true)
+	phase = "mining"
 
 func _step_mining(dt: float) -> void:
 	if not is_instance_valid(assigned_bank) or not world.surfaces.has(assigned_bank):
@@ -1464,9 +1494,19 @@ func _step_mining(dt: float) -> void:
 	if assigned_bank.phase=="seated" and not actor.work_strike_point.is_finite():
 		_begin_mining()
 		return
-	var before: PackedVector3Array=actor.blade_points()
-	bank_swing+=dt
-	actor.pose("mine",bank_swing/Human.CHOP_SECONDS)
+	if bank_swing < 0.:
+		bank_swing = minf(0., bank_swing + dt)
+		actor.change_harvesting_grip(true, true, 1. + bank_swing/Human.EQUIP_SECONDS)
+		return
+	if not core_motion and bank_swing >= Human.CHOP_SECONDS and assigned_bank.phase != "seated" and bank_hit:
+		bank_swing += dt
+		var progress := (bank_swing - Human.CHOP_SECONDS)/Human.STOW_SECONDS
+		actor.change_harvesting_grip(true, false, clampf(progress, 0., 1.))
+		if progress < 1.: return
+	var before: PackedVector3Array = actor.blade_points()
+	bank_swing += dt
+	if core_motion or (bank_swing <= Human.CHOP_SECONDS + dt and actor.mode == "mine"):
+		actor.pose("mine", bank_swing/Human.CHOP_SECONDS, true)
 	if not bank_hit and bank_swing>=.53 and bank_swing<=1.14 and assigned_bank.phase=="seated":
 		var contact:=_swept_contact(assigned_bank,before,actor.blade_points())
 		if not contact.is_empty():
@@ -1480,7 +1520,9 @@ func _step_mining(dt: float) -> void:
 				if assigned_bank.phase=="mined":
 					previous_bank=String(assigned_bank.get_meta("field_source_id"))
 					world.lifecycle.finish_harvest(assigned_bank)
-	if bank_swing<Human.CHOP_SECONDS: return
+	if bank_swing < Human.CHOP_SECONDS: return
+	if not core_motion and bank_swing < Human.CHOP_SECONDS + Human.STOW_SECONDS and assigned_bank.phase != "seated" and bank_hit:
+		return
 	actor.work_strike_point=Vector3.INF
 	if assigned_bank.phase!="seated":
 		var kind:String=assigned_bank.get_meta("resource_kind")

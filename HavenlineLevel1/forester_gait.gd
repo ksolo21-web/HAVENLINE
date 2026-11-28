@@ -196,21 +196,21 @@ func _seat_leg(ids: Array, ankle: Vector3, pitch: float, toe_pitch: float) -> vo
 	skeleton.set_bone_global_pose(ids[2],Transform3D(Basis(Vector3.RIGHT,pitch),ankle))
 	skeleton.set_bone_pose_rotation(ids[3],Quaternion(Vector3.RIGHT,toe_pitch))
 
-func update(phase: float, moving: bool, pace := 1.8) -> void:
+func update(phase: float, moving: bool, pace := 1.8, stride_weight := 1.) -> void:
 	move_phase=phase
 	move_pace=pace if moving else 0.
 	var targets := []
 	var angles := []
 	var position := Vector3.ZERO
-	if moving: position.x=.009*cos(phase*TAU)
+	if moving: position.x=.009*cos(phase*TAU)*stride_weight
 	var u := fposmod(phase*2.,1.)
 	var run := smoothstep(.70,2.65,pace) if moving else 0.
 	# Compress at weight acceptance and extend through push-off.
 	var lowest := lerpf(-.012,-.023,run)*pow(sin(PI*clampf(u/.53,0.,1.)),2.) if moving else 0.
-	lowest+=.065*run
+	lowest=(lowest+.065*run)*stride_weight
 	for side in 2:
 		var ids: Array = legs[side]
-		var p := _pitches(fposmod(phase+side*.5,1.),pace) if moving else Vector4.ZERO
+		var p := _pitches(fposmod(phase+side*.5,1.),pace)*stride_weight if moving else Vector4.ZERO
 		var ankle := skeleton.get_bone_global_rest(ids[2]).origin
 		ankle.z+=p.x
 		ankle.y=_sole_drop(side,p.z,p.w)+p.y
