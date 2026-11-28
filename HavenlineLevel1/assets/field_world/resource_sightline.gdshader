@@ -9,6 +9,9 @@ uniform sampler2D relief_ultra : hint_normal, filter_linear_mipmap_anisotropic, 
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec4 emission : source_color;
 uniform float emission_energy;
+uniform sampler2D emission_map : source_color, filter_linear, repeat_enable;
+uniform bool has_emission_map;
+uniform bool multiply_emission;
 uniform float roughness = 1.0;
 uniform float metalness;
 uniform float specular = 0.5;
@@ -73,7 +76,12 @@ void fragment() {
 	ROUGHNESS = roughness;
 	METALLIC = metalness;
 	SPECULAR = specular;
-	EMISSION = emission.rgb * emission_energy;
+	vec3 fill = emission.rgb;
+	if (has_emission_map) {
+		vec3 mapped = texture(emission_map, UV).rgb;
+		fill = multiply_emission ? fill * mapped : fill + mapped;
+	}
+	EMISSION = fill * emission_energy;
 	if (has_relief) {
 		NORMAL_MAP = ultra_filter ? texture(relief_ultra, UV).rgb : texture(relief, UV).rgb;
 		NORMAL_MAP_DEPTH = relief_depth;

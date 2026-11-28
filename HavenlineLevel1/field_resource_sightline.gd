@@ -31,6 +31,11 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		paint.set_shader_parameter("relief_depth", source.normal_scale)
 		paint.set_shader_parameter("emission", source.emission)
 		paint.set_shader_parameter("emission_energy", source.emission_energy_multiplier if source.emission_enabled else 0.0)
+		var emission_map: Texture2D = source.emission_texture if source.emission_enabled else null
+		paint.set_shader_parameter("has_emission_map", emission_map != null)
+		if emission_map != null:
+			paint.set_shader_parameter("emission_map", emission_map)
+			paint.set_shader_parameter("multiply_emission", source.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY)
 		var surface_name := source.resource_name.to_lower()
 		paint.set_shader_parameter("canopy",surface_name in ["crown","lip"])
 		paint.set_shader_parameter("pine_bark",surface_name == "trunk")
