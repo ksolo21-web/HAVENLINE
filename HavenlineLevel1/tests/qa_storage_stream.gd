@@ -76,7 +76,7 @@ func drive(dest:String, at:Vector3, measure:Callable, expected:int) -> void:
   field.settlement_loop.works.advance(1./60.)
   if not field.carry.flights.is_empty() and launch<0: launch=frame
   peak=maxi(peak,field.carry.flights.size())
-  for packet in field.carry.flights: launches[packet.mesh.get_instance_id()]=true
+  for packet in field.carry.flights: launches[packet.sequence]=true
   field.carry.advance(1./60.)
   if measure.call()>initial and first<0: first=frame+1
   if measure.call()==expected:
@@ -131,7 +131,7 @@ func transactions() -> void:
  var durable := true
  for i in 70:
   field._step_receivers()
-  for packet in field.carry.flights: counts[packet.mesh.get_instance_id()]=true
+  for packet in field.carry.flights: counts[packet.sequence]=true
   var previous:int=inv.stored.slate+inv.stored.metal
   field.carry.advance(1./60.)
   if previous<inv.stored.slate+inv.stored.metal:

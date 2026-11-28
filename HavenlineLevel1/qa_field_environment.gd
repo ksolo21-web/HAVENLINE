@@ -20,6 +20,24 @@ func pay(id: String) -> void:
 			world.inventory.payment(id,kind,false)
 	world._finish_purchase(id)
 
+func _stock_fits(counts: Dictionary) -> bool:
+	for kind: String in world.Inventory.KINDS:
+		var pool: Array = world.carry.pieces["storage/" + kind]
+		var height: float = world.FieldArt.unit_extents(kind).y
+		var expected := mini(counts[kind], maxi(1,floori(.46 / height)))
+		if pool.size() != expected or world.inventory.stored[kind] != counts[kind]:
+			return false
+		for index in pool.size():
+			var unit: Node3D = pool[index]
+			var meshes: Array[AABB] = []
+			world.carry._sample_bounds(unit, Transform3D.IDENTITY, meshes)
+			if not unit.visible or unit.get_parent() != world.depot.bins[kind] or meshes.is_empty():
+				return false
+			for box in meshes:
+				if box.position.y < -.001 or box.end.y > .461:
+					return false
+	return true
+
 func run() -> void:
 	world = Scene.instantiate()
 	root.add_child(world)
@@ -77,7 +95,7 @@ func run() -> void:
 	world.inventory.stored.merge(counts,true)
 	world.depot.refresh(true)
 	world.carry.sync()
-	checks["a million wood and overflow stone and meat stay inside bounded bins"] = world.carry.pieces["storage/wood"].size()==1 and world.carry.pieces["storage/stone"].size()==2 and world.carry.pieces["storage/meat"].size()==7
+	checks["overflow stock uses the full shelf height without clipping its header or changing the balance"] = _stock_fits(counts)
 	# The ledger counts bundles, while both stock readouts show raw material units.
 	checks["bay labels show the largest supported balance without rounding up"] = world.depot.labels.wood.text=="10000k" and world.depot.labels.stone.text=="1000k+" and world.depot.labels.coal.text=="11k+"
 	var hint:String=world.depot.hint()

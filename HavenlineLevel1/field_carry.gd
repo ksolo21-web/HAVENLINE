@@ -55,6 +55,8 @@ var planned_counts := {}
 var display_clearance := {}
 var pieces := {}
 var flights: Array[Dictionary] = []
+var spare_flights := {}
+var flight_sequence := 0
 var cooldown := 0.0
 var measured := {}
 # A visit plans logical receipts separately from its bounded visual flights.
@@ -67,6 +69,7 @@ const MAX_BATCH_PIECES := 64
 const LARGE_LOAD_PIECES := 12
 const BULK_SHELF_WAVE := 3
 const PICKUP_PIECES_PER_KIND := 3
+const MAX_ACTIVE_FLIGHTS := 48
 # Raw stock withdrawn by hand remains packed until the runner leaves the house.
 var storage_protected := {}
 var clock := 0.0
@@ -305,6 +308,32 @@ func _available(kind: String, where: String) -> int:
 	var pending_pickups := _outstanding(kind, HAND, false) if where == HAND else 0
 	return maxi(0, int(counts[kind]) - _outstanding(kind, where, true) - pending_pickups)
 
+func _departure_room() -> int:
+	# Keep pickup capacity available for every material during a deposit stream.
+	var occupied := 0
+	for flight in flights:
+		if flight.to != HAND:
+			occupied += 1
+	return MAX_ACTIVE_FLIGHTS - Inventory.KINDS.size() * PICKUP_PIECES_PER_KIND - occupied
+
+func _take_flight(kind: String) -> Node3D:
+	var spare: Array = spare_flights.get(kind, [])
+	if not spare.is_empty():
+		return spare.pop_back() as Node3D
+	return _piece(kind)
+
+func _release_flight(kind: String, unit: Node3D) -> void:
+	unit.hide()
+	if not spare_flights.has(kind):
+		spare_flights[kind] = []
+	var spare: Array = spare_flights[kind]
+	if spare.size() < PICKUP_PIECES_PER_KIND:
+		if unit.get_parent() == null:
+			add_child(unit)
+		spare.append(unit)
+	else:
+		unit.queue_free()
+
 func _piece(kind: String) -> Node3D:
 	var node: Node3D = factory.call(kind, float(WIDTH[kind]))
 	if node:
@@ -438,9 +467,13 @@ func pickup_nearby(candidates: Array) -> Array[String]:
 	for kind: String in families:
 		var items: Array = families[kind]
 		var group_size := ceili(float(items.size())/PICKUP_PIECES_PER_KIND)
+		var incoming: Array[Dictionary] = []
+		for flight in flights:
+			if flight.kind == kind and flight.to == HAND:
+				incoming.append(flight)
 		for offset in range(0,items.size(),group_size):
-			var visual := _piece(kind)
-			if not visual: continue
+			var visual := _take_flight(kind) if incoming.size() < PICKUP_PIECES_PER_KIND else null
+			if not visual and incoming.is_empty(): continue
 			var count := 0
 			var first: Dictionary = items[offset]
 			for i in range(offset,mini(offset+group_size,items.size())):
@@ -449,10 +482,17 @@ func pickup_nearby(candidates: Array) -> Array[String]:
 					accepted.append(token)
 					count += 1
 			if count == 0:
-				visual.free()
+				if visual: _release_flight(kind,visual)
 				continue
-			var idx := int(inventory.carried[kind])-count-_outstanding(kind,HAND,true)
-			_start(visual,kind,"",HAND,first.at,idx,PICKUP_TIME,first.yaw,count,false)
+			if visual:
+				var idx := int(inventory.carried[kind])-count-_outstanding(kind,HAND,true)
+				_start(visual,kind,"",HAND,first.at,idx,PICKUP_TIME,first.yaw,count,false)
+				incoming.append(flights.back())
+			else:
+				# The ledger already owns these tokens. Continue their visible
+				# arrival in an airborne packet of the same material.
+				var packet := incoming[floori(float(offset)/group_size) % incoming.size()]
+				packet.units += count
 	if not accepted.is_empty(): sync(true)
 	return accepted
 
@@ -477,7 +517,8 @@ func contribute(id: String) -> bool:
 	return false
 
 func _send(kind: String, source: String, dest: String, dest_index: int, amount := 1) -> bool:
-	var unit := _piece(kind)
+	if _departure_room() <= 0: return false
+	var unit := _take_flight(kind)
 	if not unit:
 		return false
 	# Gameplay or an older save may credit the ledger before a visual sync.
@@ -493,7 +534,7 @@ func _send(kind: String, source: String, dest: String, dest_index: int, amount :
 		start = carried_unit.global_position
 		start_yaw = carried_unit.global_rotation.y
 	if not _clear_segment(start, _place(dest,kind,dest_index), kind):
-		unit.free()
+		_release_flight(kind,unit)
 		return false
 	cooldown = INTERVAL if dest == STOCK else PAYMENT_INTERVAL
 	var duration := HOPPER_FLIGHT if dest in ["work:wood", "work:stone", "work:meat"] else SEND_TIME
@@ -501,16 +542,19 @@ func _send(kind: String, source: String, dest: String, dest_index: int, amount :
 	return true
 
 func _start(unit: Node3D, kind: String, source: String, dest: String, start: Vector3, index: int, duration: float, start_yaw: float, amount := 1, refresh := true) -> void:
-	add_child(unit)
+	if unit.get_parent() == null:
+		add_child(unit)
 	unit.global_position = start
 	unit.global_rotation.y = start_yaw
-	flights.append({"units":amount,"mesh":unit, "kind":kind, "from":source, "to":dest, "start":start, "index":index, "t":0.0, "duration":duration, "start_yaw":start_yaw})
+	unit.show()
+	flight_sequence += 1
+	flights.append({"sequence":flight_sequence,"units":amount,"mesh":unit, "kind":kind, "from":source, "to":dest, "start":start, "index":index, "t":0.0, "duration":duration, "start_yaw":start_yaw})
 	if refresh: sync(true)
 
 func cancel_transfers() -> void:
 	stop_visit(visit_target)
 	for flight in flights:
-		(flight.mesh as Node3D).queue_free()
+		_release_flight(flight.kind,flight.mesh)
 	flights.clear()
 	cooldown = 0
 	sync()
@@ -555,7 +599,7 @@ func advance(delta: float) -> void:
 			# Outgoing receipts remain at their source until landing. Pickups
 			# already belong to the pack and settle into its existing lane.
 			flights.erase(flight)
-			unit.queue_free()
+			_release_flight(flight.kind,unit)
 			sync(true)
 			continue
 		unit.global_position = next
@@ -563,7 +607,7 @@ func advance(delta: float) -> void:
 		if t >= 1.0:
 			if flight.to == HAND or flight.to == STOCK:
 				flights.erase(flight)
-				unit.queue_free()
+				_release_flight(flight.kind,unit)
 				rack_changed = true
 				if flight.to == STOCK:
 					if not inventory.deposit(flight.kind,flight.units): continue
@@ -581,7 +625,7 @@ func _land(flight: Dictionary) -> void:
 	var kind: String = flight.kind
 	var dest: String = flight.to
 	flights.erase(flight)
-	(flight.mesh as Node3D).queue_free()
+	_release_flight(kind,flight.mesh)
 	if dest.begins_with("work:"):
 		sync(true)
 		_landing_at_worksite = flight
@@ -616,7 +660,7 @@ func cancel_worksite(site: String) -> void:
 	for flight in flights.duplicate():
 		if flight.to != dest: continue
 		flights.erase(flight)
-		flight.mesh.queue_free()
+		_release_flight(flight.kind,flight.mesh)
 		changed = true
 	if changed: sync(true)
 
@@ -640,6 +684,7 @@ func visit(dest: String) -> void:
 	if release_group == 1: interval = minf(.10,interval)
 	if dest in ["work:wood", "work:stone", "work:meat"]: interval = HOPPER_SPACING
 	while next_piece < scheduled.size():
+		if _departure_room() <= 0: break
 		var wave := floori(float(next_piece)/release_group)
 		if clock-visit_started+.00001 < wave*interval: break
 		var row := scheduled[next_piece]

@@ -15,6 +15,43 @@ func check(result: bool, label: String) -> void:
 		failures.append(label)
 		push_error(label)
 
+func stress_flights(carry: Carry, inventory: Ledger) -> void:
+	var pickup_requests := 0
+	for kind: String in Ledger.KINDS:
+		for i in 12:
+			var token := "stress-%s-%d" % [kind,i]
+			check(carry.pickup(token,kind, Vector3(2,0,2)), "accept overloaded pickup " + token)
+			pickup_requests += 1
+	var incoming := carry.flights.size()
+	check(incoming == 18 and carry._outstanding("wood", carry.HAND, false) == 12,
+		"72 pickups coalesce into 18 typed arrivals at exact quantities")
+	check(not carry.pickup("stress-wood-0", "stone", Vector3.ZERO), "coalesced pickup receipt cannot replay")
+	for i in 52:
+		check(inventory.collect("stress-departure-%d" % i,"wood"),"supply independent outbound stock")
+	carry.sync()
+	var stored_at_start: int = inventory.stored.wood
+	var departure_requests := 0
+	for i in 52:
+		if carry._send("wood",carry.HAND,carry.STOCK,stored_at_start+i):
+			departure_requests += 1
+	check(departure_requests == 30 and carry.flights.size() == carry.MAX_ACTIVE_FLIGHTS,
+		"overlapping pickup and deposit requests cap active flights at 48")
+	var active_snapshot := inventory.snapshot()
+	carry.cancel_transfers()
+	check(carry.flights.is_empty() and inventory.snapshot() == active_snapshot,
+		"cancellation settles pickups and keeps unlanded departures in their original custody")
+	var spare_ids: Array[int] = []
+	for node: Node3D in carry.spare_flights.wood:
+		spare_ids.append(node.get_instance_id())
+	check(carry.deposit_storage("wood") and carry.flights[0].mesh.get_instance_id() in spare_ids,
+		"next transfer reuses a hidden flight mesh")
+	carry.advance(.35)
+	check(inventory.stored.wood == stored_at_start + 1 and inventory.carried.wood == active_snapshot.carried.wood - 1,
+		"resumed transfer changes ownership once on arrival")
+	print("T08_OVERLAP ", JSON.stringify({"pickups":pickup_requests,"incoming_flights":incoming,
+		"departures":departure_requests,"requested_departures":52,
+		"peak_active":incoming+departure_requests,"cache_wood":spare_ids.size()}))
+
 func run() -> void:
 	var offers := {"buy":{"wood":2, "stone":1, "meat":1}}
 	var inventory := Ledger.new()
@@ -83,5 +120,6 @@ func run() -> void:
 	check(grants==["buy"] and inventory.complete("buy"), "final arrival emits exactly one purchase")
 	check(not carry.contribute("buy") and inventory.stored.wood==1 and inventory.carried.stone==1, "surplus retained and repeat denied")
 	check(restored.restore(inventory.snapshot()) and restored.complete("buy"), "completed receipt survives restore")
+	stress_flights(carry,inventory)
 	print(JSON.stringify({"failures":failures, "mesh_extents":carry.measured,"grants":grants,"arrivals":arrivals,"final":inventory.snapshot()}))
 	quit(1 if not failures.is_empty() else 0)
