@@ -1,0 +1,11 @@
+# T09 forester harvesting checkpoint
+
+The forester draws, swings and stows both approved tools with a planted stance. Real axe and pick contacts lead to a single harvest credit. The worker can leave either worksite without the boot jump found in the earlier review. **The independent C5 review remains open at 8/10.** Both shafts still cross the painted fur immediately above the mittens. The solid sleeve, head and torso checks cleared, and the material-level review identified the fur contact. [Independent review](Independent-review.md) · [Painted fur detail](Painted-cuff-contacts.jpg)
+
+The verified runtime used the existing forester and both approved Meshy GLBs. The fitted scales are 0.45 for the axe and 0.50 for the pickaxe, compared with 0.48 and 0.54 previously. The new pose applies only to the default worker while gathering. Choosing Character 1 as a companion refreshes the approach for that rig’s reach and preserves committed work. The alternate appearance, two real tools, grounded pivots and cold reload passed their native fixture. [Candidate](Candidate.json) · [Verification](Verification.json)
+
+The parked-player replay earned three axe and three pick credits. Each first unrestricted surface contact matched the credited frame at 0.9833 seconds into the axe stroke and 0.8500 seconds into the pick stroke. The longer route exercised three tree identities, recurring mining and warehouse delivery. All four lead characters passed the touch fuel route. The resource and accessibility fixtures passed 41/41 and 95/95 checks. [Verification](Verification.json)
+
+The independent footage covers normal and touch-operated 2× framing and six simultaneous review angles. Its survivor controller precedes the appearance-switch compatibility adjustment. That added branch is exercised in the separate alternate-rig regression. The default worker poses, source assets and contact implementation in the footage match the runtime. [Normal and pinch playback](Worksite-normal-and-pinch.mp4) · [Six views](Six-angles.mp4) · [Frame index](Native-playback.json)
+
+T09 remains a functional review checkpoint pending the exact C5 gate. Combined performance testing and the test app remain scheduled after T10.

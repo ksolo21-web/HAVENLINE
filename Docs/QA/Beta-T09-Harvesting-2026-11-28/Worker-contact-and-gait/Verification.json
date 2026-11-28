@@ -1,0 +1,2471 @@
+{
+  "runtime": "c024793db8fb8f8c683079b41e63f7b78fc134c3",
+  "project_tree": "ca68d86b8b4e85f5374ba061452b82569853b679",
+  "autonomous_wood_and_rock": {
+    "cameras": [],
+    "checks": [
+      "paid helper physically rescued",
+      "hired survivor holds the same approved Meshy meshes as the player",
+      "real axe edge contacts on at least two different trees",
+      "real pick head contacts repeat across at least two stone-bank cycles",
+      "autonomous worker delivered recurring timber and stone to the warehouse",
+      "parked player supplied neither tool contact nor wallet receipts",
+      "worker stays live and transfers are valid",
+      "a cold ledger conserves the repeated work"
+    ],
+    "failures": [],
+    "first_chop": 298,
+    "first_mine": 3117,
+    "last_frame": 6428,
+    "stone_contacts": {
+      "starter-stone": 6
+    },
+    "stone_deposits": 6,
+    "tools": {
+      "axe": "res://assets/tools/axe-field-grip.glb",
+      "pickaxe": "res://assets/tools/pickaxe-meshy.glb"
+    },
+    "trace": [
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 0
+        },
+        "phase": "to_tree",
+        "site": "survivor-work-pine",
+        "tick": 0,
+        "worker": "(-5.1, 0.0, 9.9)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 2
+        },
+        "phase": "bin_delivery",
+        "site": "",
+        "tick": 980,
+        "worker": "(-3.044924, 0.0, -1.173285)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 0
+        },
+        "phase": "mining_approach",
+        "site": "starter-stone",
+        "tick": 2767,
+        "worker": "(-3.059017, 0.0, -1.183651)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 6,
+          "wood": 0
+        },
+        "phase": "to_tree",
+        "site": "pine@-5400,13500",
+        "tick": 3422,
+        "worker": "(-2.213418, 0.0, 11.26691)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 6,
+          "wood": 3
+        },
+        "phase": "bulk_return",
+        "site": "",
+        "tick": 3863,
+        "worker": "(-5.182498, 0.0, 13.01398)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 6,
+          "wood": 3
+        },
+        "phase": "bin_delivery",
+        "site": "",
+        "tick": 4303,
+        "worker": "(-3.047031, 0.0, -1.176068)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 0
+        },
+        "phase": "to_tree",
+        "site": "starter-wood",
+        "tick": 5346,
+        "worker": "(-3.06202, 0.0, -1.174603)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 3
+        },
+        "phase": "mining_approach",
+        "site": "starter-stone",
+        "tick": 6043,
+        "worker": "(-2.086051, 0.0, 7.315019)"
+      }
+    ],
+    "viewport": "(64, 64)",
+    "wood_contacts": {
+      "pine@-5400,13500": 3,
+      "starter-wood": 3,
+      "survivor-work-pine": 3
+    },
+    "wood_deposits": 5,
+    "work_motion": {
+      "Chop": [
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.106760531663895,
+          "lowest_sole_m": 2.98023223876953e-08,
+          "phase": 0.032258064516129,
+          "tip": "(0.535582, 0.607875, 0.563764)",
+          "tip_error_m": 0.259296447038651,
+          "tool_position": "(-4.047717, 0.781884, 9.197435)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.106760449707508,
+          "lowest_sole_m": 0.0,
+          "phase": 0.161290322580645,
+          "tip": "(0.506279, 0.586532, 0.557796)",
+          "tip_error_m": 0.28674528002739,
+          "tool_position": "(-4.063707, 0.776745, 9.211691)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.106760464608669,
+          "lowest_sole_m": 7.45058059692383e-09,
+          "phase": 0.268817204301075,
+          "tip": "(0.462038, 0.572458, 0.584942)",
+          "tip_error_m": 0.302341610193253,
+          "tool_position": "(-4.077856, 0.778159, 9.235245)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.108430236577988,
+          "lowest_sole_m": -2.23517417907715e-08,
+          "phase": 0.354838709677419,
+          "tip": "(0.506756, 0.632221, 0.583563)",
+          "tip_error_m": 0.236350387334824,
+          "tool_position": "(-4.066458, 0.79398, 9.22008)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.110033541917801,
+          "lowest_sole_m": 7.45058059692383e-09,
+          "phase": 0.46236559139785,
+          "tip": "(0.601917, 0.834916, 0.535313)",
+          "tip_error_m": 0.155830666422844,
+          "tool_position": "(-4.044223, 0.841738, 9.175659)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.109268814325333,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.559139784946237,
+          "tip": "(0.617466, 0.822489, 0.600111)",
+          "tip_error_m": 0.0970078259706497,
+          "tool_position": "(-3.988183, 0.790206, 9.205843)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.106311485171318,
+          "lowest_sole_m": -2.98023223876953e-08,
+          "phase": 0.623655913978496,
+          "tip": "(0.623493, 0.78983, 0.62106)",
+          "tip_error_m": 0.090183436870575,
+          "tool_position": "(-3.974844, 0.762356, 9.207221)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.104138053953648,
+          "lowest_sole_m": -2.23517417907715e-08,
+          "phase": 0.709677419354839,
+          "tip": "(0.62184, 0.758033, 0.664269)",
+          "tip_error_m": 0.0866093412041664,
+          "tool_position": "(-3.957853, 0.760556, 9.217113)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.105246558785439,
+          "lowest_sole_m": -7.45058059692383e-09,
+          "phase": 0.795698924731183,
+          "tip": "(0.618923, 0.657764, 0.624569)",
+          "tip_error_m": 0.188008531928062,
+          "tool_position": "(-3.971084, 0.753381, 9.197701)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.106760308146477,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.89247311827957,
+          "tip": "(0.558725, 0.573642, 0.513005)",
+          "tip_error_m": 0.312103986740112,
+          "tool_position": "(-4.042821, 0.76113, 9.172582)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.106760896742344,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.989247311827957,
+          "tip": "(0.540698, 0.609729, 0.56327)",
+          "tip_error_m": 0.257102757692337,
+          "tool_position": "(-4.044723, 0.781855, 9.195063)"
+        }
+      ],
+      "Mine": [
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.113087370991707,
+          "lowest_sole_m": 2.98023223876953e-08,
+          "phase": 0.032258064516129,
+          "tip": "(0.393383, 0.375693, 0.433189)",
+          "tip_error_m": 0.436167418956757,
+          "tool_position": "(-1.799187, 0.754753, 10.74555)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.115784592926502,
+          "lowest_sole_m": 0.0,
+          "phase": 0.161290322580645,
+          "tip": "(0.373232, 0.38851, 0.452185)",
+          "tip_error_m": 0.415297955274582,
+          "tool_position": "(-1.811256, 0.768308, 10.7324)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.11561232060194,
+          "lowest_sole_m": 7.45058059692383e-09,
+          "phase": 0.268817204301075,
+          "tip": "(0.331168, 0.385153, 0.479633)",
+          "tip_error_m": 0.400964081287384,
+          "tool_position": "(-1.826599, 0.773031, 10.71132)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.114522308111191,
+          "lowest_sole_m": -2.23517417907715e-08,
+          "phase": 0.354838709677419,
+          "tip": "(0.362482, 0.408675, 0.505124)",
+          "tip_error_m": 0.361447721719742,
+          "tool_position": "(-1.822975, 0.779293, 10.72457)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.112239181995392,
+          "lowest_sole_m": 7.45058059692383e-09,
+          "phase": 0.46236559139785,
+          "tip": "(0.490011, 0.491036, 0.536146)",
+          "tip_error_m": 0.300645530223846,
+          "tool_position": "(-1.801532, 0.797026, 10.7855)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.112007223069668,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.559139784946237,
+          "tip": "(0.513209, 0.46184, 0.618998)",
+          "tip_error_m": 0.248683422803879,
+          "tool_position": "(-1.844184, 0.771927, 10.8481)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.112007886171341,
+          "lowest_sole_m": -2.98023223876953e-08,
+          "phase": 0.623655913978496,
+          "tip": "(0.509113, 0.433523, 0.641052)",
+          "tip_error_m": 0.247295185923576,
+          "tool_position": "(-1.850689, 0.750566, 10.85945)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.112006798386574,
+          "lowest_sole_m": -2.23517417907715e-08,
+          "phase": 0.709677419354839,
+          "tip": "(0.510074, 0.433607, 0.665243)",
+          "tip_error_m": 0.231543496251106,
+          "tool_position": "(-1.855567, 0.740148, 10.86118)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.11286373436451,
+          "lowest_sole_m": -7.45058059692383e-09,
+          "phase": 0.795698924731183,
+          "tip": "(0.475389, 0.384379, 0.572293)",
+          "tip_error_m": 0.320137321949005,
+          "tool_position": "(-1.837353, 0.724096, 10.82376)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.113809168338776,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.89247311827957,
+          "tip": "(0.416938, 0.368078, 0.414008)",
+          "tip_error_m": 0.455670207738876,
+          "tool_position": "(-1.794368, 0.740269, 10.75869)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.11308865249157,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.989247311827957,
+          "tip": "(0.397368, 0.37383, 0.430492)",
+          "tip_error_m": 0.439176678657532,
+          "tool_position": "(-1.797913, 0.752466, 10.74851)"
+        }
+      ]
+    }
+  },
+  "alternate_character": {
+    "checks": [
+      "paid helper physically rescued",
+      "old saves keep the original forester",
+      "Character 1 cannot occupy both roles",
+      "alternate player character is available",
+      "Character 1 can join the paid survivor slot",
+      "companion uses the immutable Character 1 mesh",
+      "appearance changes no actor, cargo, payment or work records",
+      "visible companion runs, works both real tools and deposits",
+      "companion gloves stay on approved tools with planted boots",
+      "live pivots preserve one planted boot",
+      "lead switch restores forester while remembering choice",
+      "returning to a different lead restores the same hire",
+      "cold reload restores the chosen lead and companion",
+      "reload conserves paid companion cargo and receipts",
+      "forester can be explicitly reselected"
+    ],
+    "failures": [],
+    "grip_error_m": {
+      "chop": 0.0157698672264814,
+      "mine": 2.0405343548191e-06
+    },
+    "pivot_gap_m": 0.000953980139456689,
+    "pivot_samples": 1088,
+    "pivot_slip_m": 0.000289910851279274,
+    "sole_penetration_m": 0.000129007792565972,
+    "work_contacts": {
+      "survivor_chop_contact": 18,
+      "survivor_mine_contact": 3
+    }
+  },
+  "survivor_hunt": {
+    "beats": [
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "to_tree",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 2,
+        "tick": 0,
+        "worker": "(-5.1, 0.0, 9.9)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "work_ready",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 2,
+        "tick": 167,
+        "worker": "(-4.528916, 0.0, 9.027967)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "chopping",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 2,
+        "tick": 216,
+        "worker": "(-4.528916, 0.0, 9.027967)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "falling",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 2,
+        "tick": 541,
+        "worker": "(-4.528916, 0.0, 9.027967)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "pickup",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 2,
+        "tick": 542,
+        "worker": "(-4.528916, 0.0, 9.027967)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "carrying",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 2,
+        "tick": 562,
+        "worker": "(-4.240891, 0.0, 9.273103)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "unload",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 2,
+        "tick": 963,
+        "worker": "(-3.044924, 0.0, -1.173285)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "bin_delivery",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 2,
+        "tick": 980,
+        "worker": "(-3.044924, 0.0, -1.173285)"
+      },
+      {
+        "aboard": 1,
+        "hp": 3,
+        "phase": "supply_out",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 998,
+        "worker": "(-3.044924, 0.0, -1.173285)"
+      },
+      {
+        "aboard": 1,
+        "hp": 3,
+        "phase": "supply_unload",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 1188,
+        "worker": "(-0.392116, 0.0, -5.031061)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_back",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 1208,
+        "worker": "(-0.392116, 0.0, -5.031061)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "meal_collect",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 1399,
+        "worker": "(-3.040212, 0.0, -1.18399)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "meal_serve",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 1577,
+        "worker": "(1.487753, 0.0, -5.037355)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_pickup",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 1683,
+        "worker": "(2.797002, 0.0, -7.447407)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_out",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 1902,
+        "worker": "(-3.048753, 0.0, -1.180508)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_unload",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 2075,
+        "worker": "(-7.09496, 0.0, -5.372983)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_back",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 2085,
+        "worker": "(-7.09496, 0.0, -5.372983)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "collect_output",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 2313,
+        "worker": "(-3.061438, 0.0, -1.184668)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_pickup",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 2540,
+        "worker": "(-7.094563, 0.0, -5.372443)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "mining_approach",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 2767,
+        "worker": "(-3.059017, 0.0, -1.183651)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "mining",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 3043,
+        "worker": "(-1.505528, 0.0, 10.43733)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "foraging",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 3368,
+        "worker": "(-1.505528, 0.0, 10.43733)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "to_tree",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 3422,
+        "worker": "(-2.213418, 0.0, 11.26691)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "work_ready",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 3495,
+        "worker": "(-4.6262, 0.0, 12.95774)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "chopping",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 3512,
+        "worker": "(-4.6262, 0.0, 12.95774)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "falling",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 3837,
+        "worker": "(-4.6262, 0.0, 12.95774)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "pickup",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 3839,
+        "worker": "(-4.6262, 0.0, 12.95774)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "bulk_return",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 3863,
+        "worker": "(-5.182498, 0.0, 13.01398)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "bin_delivery",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 4303,
+        "worker": "(-3.047031, 0.0, -1.176068)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "meal_serve",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 4344,
+        "worker": "(-3.047031, 0.0, -1.176068)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_pickup",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 4565,
+        "worker": "(2.798913, 0.0, -7.455421)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_out",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 4814,
+        "worker": "(-3.04223, 0.0, -1.18318)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_unload",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 4910,
+        "worker": "(-6.745424, 0.0, 0.178931)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_back",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 4920,
+        "worker": "(-6.745424, 0.0, 0.178931)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "collect_output",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 5058,
+        "worker": "(-3.060435, 0.0, -1.175335)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_pickup",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 5197,
+        "worker": "(-6.748226, 0.0, 0.179584)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "to_tree",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 5346,
+        "worker": "(-3.06202, 0.0, -1.174603)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "work_ready",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 5666,
+        "worker": "(-1.780078, 0.0, 7.319145)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "chopping",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 5683,
+        "worker": "(-1.780078, 0.0, 7.319145)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "falling",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 6008,
+        "worker": "(-1.780078, 0.0, 7.319145)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "pickup",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 6010,
+        "worker": "(-1.780078, 0.0, 7.319145)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "mining_approach",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 6043,
+        "worker": "(-2.086051, 0.0, 7.315019)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "mining",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 6169,
+        "worker": "(-2.226418, 0.0, 10.22472)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "foraging",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 6494,
+        "worker": "(-2.226418, 0.0, 10.22472)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "bulk_return",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 6548,
+        "worker": "(-2.214063, 0.0, 11.26319)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "bin_delivery",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 6918,
+        "worker": "(-3.046565, 0.0, -1.175451)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_out",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 6959,
+        "worker": "(-3.046565, 0.0, -1.175451)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_unload",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 7154,
+        "worker": "(-7.094927, 0.0, -5.372937)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_back",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 7164,
+        "worker": "(-7.094927, 0.0, -5.372937)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "collect_output",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 7376,
+        "worker": "(-3.061439, 0.0, -1.184669)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "supply_pickup",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 7587,
+        "worker": "(-7.094563, 0.0, -5.372443)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "hunt_approach",
+        "stag": "(4.55, 0.0, 12.8)",
+        "stored": 0,
+        "tick": 7814,
+        "worker": "(-3.059017, 0.0, -1.183651)"
+      },
+      {
+        "aboard": 0,
+        "hp": 3,
+        "phase": "hunt_strike",
+        "stag": "(6.087912, 0.0, 14.44235)",
+        "stored": 0,
+        "tick": 8163,
+        "worker": "(5.403983, 0.0, 13.71201)"
+      },
+      {
+        "aboard": 0,
+        "hp": 0,
+        "phase": "hunt_pickup",
+        "stag": "(5.416296, 0.0, 14.31634)",
+        "stored": 0,
+        "tick": 8389,
+        "worker": "(5.403983, 0.0, 13.71201)"
+      },
+      {
+        "aboard": 4,
+        "hp": 0,
+        "phase": "bulk_return",
+        "stag": "(5.416296, 0.0, 14.31634)",
+        "stored": 0,
+        "tick": 8439,
+        "worker": "(5.416131, 0.0, 14.30828)"
+      },
+      {
+        "aboard": 4,
+        "hp": 0,
+        "phase": "bin_delivery",
+        "stag": "(5.416296, 0.0, 14.31634)",
+        "stored": 0,
+        "tick": 8902,
+        "worker": "(-3.044273, 0.0, -1.172429)"
+      },
+      {
+        "aboard": 3,
+        "hp": 0,
+        "phase": "supply_out",
+        "stag": "(5.416296, 0.0, 14.31634)",
+        "stored": 0,
+        "tick": 8926,
+        "worker": "(-3.044273, 0.0, -1.172429)"
+      }
+    ],
+    "camera": {},
+    "checks": [
+      "paid helper physically rescued",
+      "paid survivor proactively routes to prey",
+      "native carried axe sweep hits after proactive pursuit",
+      "defeated stag produces one four-bundle meat reward",
+      "real pickup packs the entire yield on its meat shelf",
+      "same native worker returns and stocks exactly four meat bundles",
+      "worker hunt credited no material to the distant player",
+      "actual moving stag sampled four rig hooves and left cloven prints",
+      "actual post-hunt save migration and conservation accept",
+      "cold state records the prey cooldown",
+      "native wildlife cooldown returned the same single prey alive"
+    ],
+    "errors": [],
+    "first_hit": 8205,
+    "hoof_count": 4,
+    "hoof_max": 0.119231730699539,
+    "hoof_min": -0.0282735526561737,
+    "hoof_peak": 13,
+    "kill": 8389,
+    "landing": 8926,
+    "meat_peak": 4,
+    "proactive": 7814,
+    "transport": 8439,
+    "warehouse_count": 4
+  },
+  "worker_jobs": "Worker jobs jobs 9 checks; failures []",
+  "player_natural_sources": {
+    "checks": {
+      "coal accepted impacts have matching surface cues": true,
+      "coal all distinct tokens use the real carried pickup": true,
+      "coal completes with its exact yield and becomes unharvestable": true,
+      "coal depleted receipt cannot pay twice": true,
+      "coal preserves exact source and actor balances on cold read": true,
+      "coal requires three physical orbit contacts with the approved axe": true,
+      "coal returns only after five played seconds": true,
+      "coal same identity restores the live undamaged mesh": true,
+      "metal accepted impacts have matching surface cues": true,
+      "metal all distinct tokens use the real carried pickup": true,
+      "metal completes with its exact yield and becomes unharvestable": true,
+      "metal depleted receipt cannot pay twice": true,
+      "metal preserves exact source and actor balances on cold read": true,
+      "metal requires three physical orbit contacts with the approved axe": true,
+      "metal returns only after five played seconds": true,
+      "metal same identity restores the live undamaged mesh": true,
+      "slate accepted impacts have matching surface cues": true,
+      "slate all distinct tokens use the real carried pickup": true,
+      "slate completes with its exact yield and becomes unharvestable": true,
+      "slate depleted receipt cannot pay twice": true,
+      "slate preserves exact source and actor balances on cold read": true,
+      "slate requires three physical orbit contacts with the approved axe": true,
+      "slate returns only after five played seconds": true,
+      "slate same identity restores the live undamaged mesh": true,
+      "stone accepted impacts have matching surface cues": true,
+      "stone all distinct tokens use the real carried pickup": true,
+      "stone completes with its exact yield and becomes unharvestable": true,
+      "stone depleted receipt cannot pay twice": true,
+      "stone preserves exact source and actor balances on cold read": true,
+      "stone requires three physical orbit contacts with the approved axe": true,
+      "stone returns only after five played seconds": true,
+      "stone same identity restores the live undamaged mesh": true,
+      "whole field keeps a writable coherent lease": true,
+      "wood accepted impacts have matching surface cues": true,
+      "wood all distinct tokens use the real carried pickup": true,
+      "wood completes with its exact yield and becomes unharvestable": true,
+      "wood depleted receipt cannot pay twice": true,
+      "wood preserves exact source and actor balances on cold read": true,
+      "wood requires three physical orbit contacts with the approved axe": true,
+      "wood returns only after five played seconds": true,
+      "wood same identity restores the live undamaged mesh": true
+    },
+    "sources": {
+      "coal": {
+        "contacts": [
+          {
+            "distance_from_pivot": 1.12430906295776,
+            "point": [
+              68.0001678466797,
+              0.291050940752029,
+              20.4864482879639
+            ],
+            "surface_audio_cue": true,
+            "tick": 24,
+            "turn": 15
+          },
+          {
+            "distance_from_pivot": 1.11104202270508,
+            "point": [
+              67.9460754394531,
+              0.291050940752029,
+              20.4174575805664
+            ],
+            "surface_audio_cue": true,
+            "tick": 78,
+            "turn": 16
+          },
+          {
+            "distance_from_pivot": 1.11433458328247,
+            "point": [
+              67.9588165283203,
+              0.291050940752029,
+              20.432186126709
+            ],
+            "surface_audio_cue": true,
+            "tick": 131,
+            "turn": 17
+          }
+        ],
+        "depleted_tick": 131,
+        "tool": "axe",
+        "yield": 9
+      },
+      "metal": {
+        "contacts": [
+          {
+            "distance_from_pivot": 1.02267384529114,
+            "point": [
+              59.9450378417969,
+              0.291050940752029,
+              20.6091480255127
+            ],
+            "surface_audio_cue": true,
+            "tick": 26,
+            "turn": 12
+          },
+          {
+            "distance_from_pivot": 1.02965414524078,
+            "point": [
+              59.956127166748,
+              0.291050940752029,
+              20.6178894042969
+            ],
+            "surface_audio_cue": true,
+            "tick": 79,
+            "turn": 13
+          },
+          {
+            "distance_from_pivot": 1.03442108631134,
+            "point": [
+              59.9622497558594,
+              0.291050940752029,
+              20.6203918457031
+            ],
+            "surface_audio_cue": true,
+            "tick": 133,
+            "turn": 14
+          }
+        ],
+        "depleted_tick": 133,
+        "tool": "axe",
+        "yield": 8
+      },
+      "slate": {
+        "contacts": [
+          {
+            "distance_from_pivot": 1.18705570697784,
+            "point": [
+              52.0497741699219,
+              0.291050940752029,
+              20.4458560943604
+            ],
+            "surface_audio_cue": true,
+            "tick": 23,
+            "turn": 9
+          },
+          {
+            "distance_from_pivot": 1.18975031375885,
+            "point": [
+              52.0571594238281,
+              0.291050940752029,
+              20.4541797637939
+            ],
+            "surface_audio_cue": true,
+            "tick": 76,
+            "turn": 10
+          },
+          {
+            "distance_from_pivot": 1.19165182113647,
+            "point": [
+              52.0662727355957,
+              0.291050940752029,
+              20.4679317474365
+            ],
+            "surface_audio_cue": true,
+            "tick": 130,
+            "turn": 11
+          }
+        ],
+        "depleted_tick": 130,
+        "tool": "axe",
+        "yield": 7
+      },
+      "stone": {
+        "contacts": [
+          {
+            "distance_from_pivot": 0.732722997665405,
+            "point": [
+              43.0715293884277,
+              0.291050940752029,
+              20.2707767486572
+            ],
+            "surface_audio_cue": true,
+            "tick": 29,
+            "turn": 6
+          },
+          {
+            "distance_from_pivot": 0.737158596515656,
+            "point": [
+              43.0857276916504,
+              0.291050940752029,
+              20.26784324646
+            ],
+            "surface_audio_cue": true,
+            "tick": 83,
+            "turn": 7
+          },
+          {
+            "distance_from_pivot": 0.690691113471985,
+            "point": [
+              43.493049621582,
+              0.291050940752029,
+              20.5163097381592
+            ],
+            "surface_audio_cue": true,
+            "tick": 136,
+            "turn": 8
+          }
+        ],
+        "depleted_tick": 136,
+        "tool": "axe",
+        "yield": 6
+      },
+      "wood": {
+        "contacts": [
+          {
+            "distance_from_pivot": 0.0654426217079163,
+            "point": [
+              34.9384384155273,
+              0.901050925254822,
+              20.9777984619141
+            ],
+            "surface_audio_cue": true,
+            "tick": 34,
+            "turn": 2
+          },
+          {
+            "distance_from_pivot": 0.0663648769259453,
+            "point": [
+              34.9423065185547,
+              0.901050925254822,
+              20.9672012329102
+            ],
+            "surface_audio_cue": true,
+            "tick": 87,
+            "turn": 3
+          },
+          {
+            "distance_from_pivot": 0.0654400661587715,
+            "point": [
+              34.950813293457,
+              0.901050925254822,
+              20.9568367004395
+            ],
+            "surface_audio_cue": true,
+            "tick": 141,
+            "turn": 4
+          }
+        ],
+        "depleted_tick": 192,
+        "tool": "axe",
+        "yield": 3
+      }
+    }
+  },
+  "player_fuel_routes": {
+    "1": {
+      "Accepted tool impacts satisfy exact world model contact tolerance": true,
+      "Chosen role loads its original visible body": true,
+      "Cold ledger reload keeps all ten fuel receipts and the empty donor": true,
+      "Every adjacent commit is 0.70 played seconds apart": true,
+      "Facing away retains ordinary orbit": true,
+      "Fuel and coal remain separate": true,
+      "Fuel can be withdrawn from its shelf with standard proximity controls": true,
+      "Fuel captions and sounds are registered": true,
+      "Fuel donor replenishes to ten at 90 played seconds": true,
+      "Fuel remains empty through 89.99 played seconds": true,
+      "Invalid and forged donor cooldown/count pairs reject": true,
+      "Moving away before contact grants no can and restores the orbit": true,
+      "Ordinary touch approach starts a right-hand pry": true,
+      "Salvage is above dry snow outside all camp perimeters": true,
+      "Standard loading apron stores all fuel with its typed transfer": true,
+      "Starter house purchase opens a dedicated fuel shelf": true,
+      "Ten pry cycles release exactly ten fuel cans": true
+    },
+    "2": {
+      "Accepted tool impacts satisfy exact world model contact tolerance": true,
+      "Chosen role loads its original visible body": true,
+      "Cold ledger reload keeps all ten fuel receipts and the empty donor": true,
+      "Every adjacent commit is 0.70 played seconds apart": true,
+      "Facing away retains ordinary orbit": true,
+      "Fuel and coal remain separate": true,
+      "Fuel can be withdrawn from its shelf with standard proximity controls": true,
+      "Fuel captions and sounds are registered": true,
+      "Fuel donor replenishes to ten at 90 played seconds": true,
+      "Fuel remains empty through 89.99 played seconds": true,
+      "Invalid and forged donor cooldown/count pairs reject": true,
+      "Moving away before contact grants no can and restores the orbit": true,
+      "Ordinary touch approach starts a right-hand pry": true,
+      "Salvage is above dry snow outside all camp perimeters": true,
+      "Standard loading apron stores all fuel with its typed transfer": true,
+      "Starter house purchase opens a dedicated fuel shelf": true,
+      "Ten pry cycles release exactly ten fuel cans": true
+    },
+    "3": {
+      "Accepted tool impacts satisfy exact world model contact tolerance": true,
+      "Chosen role loads its original visible body": true,
+      "Cold ledger reload keeps all ten fuel receipts and the empty donor": true,
+      "Every adjacent commit is 0.70 played seconds apart": true,
+      "Facing away retains ordinary orbit": true,
+      "Fuel and coal remain separate": true,
+      "Fuel can be withdrawn from its shelf with standard proximity controls": true,
+      "Fuel captions and sounds are registered": true,
+      "Fuel donor replenishes to ten at 90 played seconds": true,
+      "Fuel remains empty through 89.99 played seconds": true,
+      "Invalid and forged donor cooldown/count pairs reject": true,
+      "Moving away before contact grants no can and restores the orbit": true,
+      "Ordinary touch approach starts a right-hand pry": true,
+      "Salvage is above dry snow outside all camp perimeters": true,
+      "Standard loading apron stores all fuel with its typed transfer": true,
+      "Starter house purchase opens a dedicated fuel shelf": true,
+      "Ten pry cycles release exactly ten fuel cans": true
+    },
+    "4": {
+      "Accepted tool impacts satisfy exact world model contact tolerance": true,
+      "Chosen role loads its original visible body": true,
+      "Cold ledger reload keeps all ten fuel receipts and the empty donor": true,
+      "Every adjacent commit is 0.70 played seconds apart": true,
+      "Facing away retains ordinary orbit": true,
+      "Fuel and coal remain separate": true,
+      "Fuel can be withdrawn from its shelf with standard proximity controls": true,
+      "Fuel captions and sounds are registered": true,
+      "Fuel donor replenishes to ten at 90 played seconds": true,
+      "Fuel remains empty through 89.99 played seconds": true,
+      "Invalid and forged donor cooldown/count pairs reject": true,
+      "Moving away before contact grants no can and restores the orbit": true,
+      "Ordinary touch approach starts a right-hand pry": true,
+      "Salvage is above dry snow outside all camp perimeters": true,
+      "Standard loading apron stores all fuel with its typed transfer": true,
+      "Starter house purchase opens a dedicated fuel shelf": true,
+      "Ten pry cycles release exactly ten fuel cans": true
+    }
+  },
+  "accessibility": {
+    "checks": {
+      "Done closes placement with touch": true,
+      "High sampling and render scale step 1": true,
+      "Low sampling and render scale step 2": true,
+      "Move equipment opens layout with a reachable Done button": true,
+      "Ultra sampling and render scale step 0": true,
+      "Ultra sampling and render scale step 3": true,
+      "actual right-thumb movement starts and releases cleanly": true,
+      "configured resting stick is reachable on the right": true,
+      "damage remains clear without strobe": true,
+      "damaged gate available for repair fixture": true,
+      "foldable_inner can close the Accessibility sheet": true,
+      "foldable_inner large HUD changes actual stretch scale": true,
+      "foldable_inner menu and HUD fit the tested safe canvas": true,
+      "foldable_inner no compass covers Accessibility": true,
+      "foldable_inner open Accessibility with touch": true,
+      "foldable_inner open Camp with touch": true,
+      "foldable_inner restore standard HUD": true,
+      "foldable_inner visible touch targets meet the design 48 dp": true,
+      "foldable_inner_large menu and HUD fit the tested safe canvas": true,
+      "foldable_inner_large visible touch targets meet the design 48 dp": true,
+      "foldable_outer can close the Accessibility sheet": true,
+      "foldable_outer large HUD changes actual stretch scale": true,
+      "foldable_outer menu and HUD fit the tested safe canvas": true,
+      "foldable_outer no compass covers Accessibility": true,
+      "foldable_outer open Accessibility with touch": true,
+      "foldable_outer open Camp with touch": true,
+      "foldable_outer restore standard HUD": true,
+      "foldable_outer visible touch targets meet the design 48 dp": true,
+      "foldable_outer_large menu and HUD fit the tested safe canvas": true,
+      "foldable_outer_large visible touch targets meet the design 48 dp": true,
+      "gear selects High step 1": true,
+      "gear selects Low step 2": true,
+      "gear selects Ultra step 0": true,
+      "gear selects Ultra step 3": true,
+      "live repair is visible and funded": true,
+      "outside the repair target has no charge": true,
+      "phone_16_9 can close the Accessibility sheet": true,
+      "phone_16_9 large HUD changes actual stretch scale": true,
+      "phone_16_9 menu and HUD fit the tested safe canvas": true,
+      "phone_16_9 no compass covers Accessibility": true,
+      "phone_16_9 open Accessibility with touch": true,
+      "phone_16_9 open Camp with touch": true,
+      "phone_16_9 restore standard HUD": true,
+      "phone_16_9 visible touch targets meet the design 48 dp": true,
+      "phone_16_9_large menu and HUD fit the tested safe canvas": true,
+      "phone_16_9_large visible touch targets meet the design 48 dp": true,
+      "phone_20_9 can close the Accessibility sheet": true,
+      "phone_20_9 large HUD changes actual stretch scale": true,
+      "phone_20_9 menu and HUD fit the tested safe canvas": true,
+      "phone_20_9 no compass covers Accessibility": true,
+      "phone_20_9 open Accessibility with touch": true,
+      "phone_20_9 open Camp with touch": true,
+      "phone_20_9 restore standard HUD": true,
+      "phone_20_9 visible touch targets meet the design 48 dp": true,
+      "phone_20_9_large menu and HUD fit the tested safe canvas": true,
+      "phone_20_9_large visible touch targets meet the design 48 dp": true,
+      "portrait_cover can close the Accessibility sheet": true,
+      "portrait_cover large HUD changes actual stretch scale": true,
+      "portrait_cover menu and HUD fit the tested safe canvas": true,
+      "portrait_cover no compass covers Accessibility": true,
+      "portrait_cover open Accessibility with touch": true,
+      "portrait_cover open Camp with touch": true,
+      "portrait_cover restore standard HUD": true,
+      "portrait_cover visible touch targets meet the design 48 dp": true,
+      "portrait_cover_large menu and HUD fit the tested safe canvas": true,
+      "portrait_cover_large visible touch targets meet the design 48 dp": true,
+      "preferences reload independently of camp save": true,
+      "raid caption visible with sound muted": true,
+      "reduced-motion build can be funded": true,
+      "reduced-motion reveals hearth without optional tween": true,
+      "repair touch target meets 48 dp and clears dock": true,
+      "tablet_16_10 can close the Accessibility sheet": true,
+      "tablet_16_10 large HUD changes actual stretch scale": true,
+      "tablet_16_10 menu and HUD fit the tested safe canvas": true,
+      "tablet_16_10 no compass covers Accessibility": true,
+      "tablet_16_10 open Accessibility with touch": true,
+      "tablet_16_10 open Camp with touch": true,
+      "tablet_16_10 restore standard HUD": true,
+      "tablet_16_10 visible touch targets meet the design 48 dp": true,
+      "tablet_16_10_large menu and HUD fit the tested safe canvas": true,
+      "tablet_16_10_large visible touch targets meet the design 48 dp": true,
+      "tablet_4_3 can close the Accessibility sheet": true,
+      "tablet_4_3 large HUD changes actual stretch scale": true,
+      "tablet_4_3 menu and HUD fit the tested safe canvas": true,
+      "tablet_4_3 no compass covers Accessibility": true,
+      "tablet_4_3 open Accessibility with touch": true,
+      "tablet_4_3 open Camp with touch": true,
+      "tablet_4_3 restore standard HUD": true,
+      "tablet_4_3 visible touch targets meet the design 48 dp": true,
+      "tablet_4_3_large menu and HUD fit the tested safe canvas": true,
+      "tablet_4_3_large visible touch targets meet the design 48 dp": true,
+      "the repair accepts touch near the top edge and consumes the exact bill": true,
+      "toggled captions through visible menu": true,
+      "toggled reduced_motion through visible menu": true,
+      "toggled right_stick through visible menu": true
+    },
+    "layouts": {
+      "foldable_inner": {
+        "canvas_scale": "(2.456062, 2.455555)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 2.5,
+        "hud_contained": true,
+        "min_target_dp": 74.6488800048828,
+        "raster": [
+          2208,
+          1768
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            193.537704467773,
+            74.6488800048828
+          ],
+          "Camp": [
+            176.394393920898,
+            74.6488800048828
+          ],
+          "Close details": [
+            74.6642913818359,
+            74.6488800048828
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            429.319671630859,
+            74.6488800048828
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            94.3127899169922,
+            94.293327331543
+          ],
+          "HUD size  \u00b7  Standard": [
+            429.319671630859,
+            74.6488800048828
+          ],
+          "Joystick side  \u00b7  Left": [
+            429.319671630859,
+            74.6488800048828
+          ],
+          "Reduced motion  \u00b7  Off": [
+            429.319671630859,
+            74.6488800048828
+          ],
+          "Storage": [
+            207.340789794922,
+            74.6488800048828
+          ],
+          "Survivors": [
+            235.192535400391,
+            74.6488800048828
+          ],
+          "View carried resources and workshop stock": [
+            249.535934448242,
+            74.6488800048828
+          ]
+        },
+        "viewport": "(899.0, 720.0)"
+      },
+      "foldable_inner_large": {
+        "actual_canvas_scale": "(2.824472, 2.823889)",
+        "canvas_scale": "(2.824472, 2.823889)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 2.5,
+        "hud_contained": true,
+        "min_target_dp": 85.8462142944336,
+        "raster": [
+          2208,
+          1768
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            199.056015014648,
+            85.8462142944336
+          ],
+          "Camp": [
+            180.169525146484,
+            85.8462142944336
+          ],
+          "Close details": [
+            85.8639373779297,
+            85.8462142944336
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            493.717681884766,
+            85.8462142944336
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            108.459716796875,
+            108.43733215332
+          ],
+          "HUD size  \u00b7  Large": [
+            493.717681884766,
+            85.8462142944336
+          ],
+          "Joystick side  \u00b7  Left": [
+            493.717681884766,
+            85.8462142944336
+          ],
+          "Reduced motion  \u00b7  Off": [
+            493.717681884766,
+            85.8462142944336
+          ],
+          "Storage": [
+            211.778198242188,
+            85.8462142944336
+          ],
+          "Survivors": [
+            240.225997924805,
+            85.8462142944336
+          ],
+          "View carried resources and workshop stock": [
+            286.966339111328,
+            85.8462142944336
+          ]
+        },
+        "viewport": "(781.7391, 626.087)"
+      },
+      "foldable_outer": {
+        "canvas_scale": "(1.5, 1.5)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 3.0,
+        "hud_contained": true,
+        "min_target_dp": 48.0,
+        "raster": [
+          2520,
+          1080
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            98.5,
+            48.0
+          ],
+          "Camp": [
+            89.7750015258789,
+            48.0
+          ],
+          "Close details": [
+            48.0,
+            48.0
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            218.5,
+            48.0
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            48.0,
+            48.0
+          ],
+          "HUD size  \u00b7  Standard": [
+            218.5,
+            48.0
+          ],
+          "Joystick side  \u00b7  Left": [
+            218.5,
+            48.0
+          ],
+          "Reduced motion  \u00b7  Off": [
+            218.5,
+            48.0
+          ],
+          "Storage": [
+            105.525001525879,
+            48.0
+          ],
+          "Survivors": [
+            119.699989318848,
+            48.0
+          ],
+          "View carried resources and workshop stock": [
+            127.0,
+            48.0
+          ]
+        },
+        "viewport": "(1680.0, 720.0)"
+      },
+      "foldable_outer_large": {
+        "actual_canvas_scale": "(1.725, 1.725)",
+        "canvas_scale": "(1.725, 1.725)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 3.0,
+        "hud_contained": true,
+        "min_target_dp": 48.0,
+        "raster": [
+          2520,
+          1080
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            113.274993896484,
+            48.0000038146973
+          ],
+          "Camp": [
+            103.241241455078,
+            48.0
+          ],
+          "Close details": [
+            48.0000038146973,
+            48.0
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            251.274978637695,
+            48.2999992370605
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            55.1999969482422,
+            55.1999969482422
+          ],
+          "HUD size  \u00b7  Large": [
+            251.274978637695,
+            48.2999992370605
+          ],
+          "Joystick side  \u00b7  Left": [
+            251.274978637695,
+            48.2999992370605
+          ],
+          "Reduced motion  \u00b7  Off": [
+            251.274978637695,
+            48.2999992370605
+          ],
+          "Storage": [
+            121.35375213623,
+            48.0
+          ],
+          "Survivors": [
+            137.654983520508,
+            48.0
+          ],
+          "View carried resources and workshop stock": [
+            146.049987792969,
+            48.0
+          ]
+        },
+        "viewport": "(1460.87, 626.087)"
+      },
+      "phone_16_9": {
+        "canvas_scale": "(1.5, 1.5)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 2.5,
+        "hud_contained": true,
+        "min_target_dp": 48.0,
+        "raster": [
+          1920,
+          1080
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            118.199996948242,
+            48.0
+          ],
+          "Camp": [
+            107.730003356934,
+            48.0
+          ],
+          "Close details": [
+            48.0,
+            48.0
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            262.200012207031,
+            48.0
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            57.5999984741211,
+            57.5999984741211
+          ],
+          "HUD size  \u00b7  Standard": [
+            262.200012207031,
+            48.0
+          ],
+          "Joystick side  \u00b7  Left": [
+            262.200012207031,
+            48.0
+          ],
+          "Reduced motion  \u00b7  Off": [
+            262.200012207031,
+            48.0
+          ],
+          "Storage": [
+            126.630004882812,
+            48.0
+          ],
+          "Survivors": [
+            143.639984130859,
+            48.0
+          ],
+          "View carried resources and workshop stock": [
+            152.399993896484,
+            48.0
+          ]
+        },
+        "viewport": "(1280.0, 720.0)"
+      },
+      "phone_16_9_large": {
+        "actual_canvas_scale": "(1.725, 1.725)",
+        "canvas_scale": "(1.725, 1.725)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 2.5,
+        "hud_contained": true,
+        "min_target_dp": 52.4399948120117,
+        "raster": [
+          1920,
+          1080
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            135.93000793457,
+            52.4399948120117
+          ],
+          "Camp": [
+            123.889503479004,
+            52.4399948120117
+          ],
+          "Close details": [
+            52.4400024414062,
+            52.4399948120117
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            301.529998779297,
+            52.4399948120117
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            66.2400054931641,
+            66.2399978637695
+          ],
+          "HUD size  \u00b7  Large": [
+            301.529998779297,
+            52.4399948120117
+          ],
+          "Joystick side  \u00b7  Left": [
+            301.529998779297,
+            52.4399948120117
+          ],
+          "Reduced motion  \u00b7  Off": [
+            301.529998779297,
+            52.4399948120117
+          ],
+          "Storage": [
+            145.624496459961,
+            52.4399948120117
+          ],
+          "Survivors": [
+            165.186004638672,
+            52.4399948120117
+          ],
+          "View carried resources and workshop stock": [
+            175.259994506836,
+            52.4399948120117
+          ]
+        },
+        "viewport": "(1113.043, 626.087)"
+      },
+      "phone_20_9": {
+        "canvas_scale": "(1.5, 1.5)",
+        "emulated_insets": "(94.0, 30.0, 38.0, 24.0)",
+        "emulated_pixels_per_dp": 3.0,
+        "hud_contained": true,
+        "min_target_dp": 48.0,
+        "raster": [
+          2400,
+          1080
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            98.5,
+            48.0
+          ],
+          "Camp": [
+            89.7750015258789,
+            48.0
+          ],
+          "Close details": [
+            48.0,
+            48.0
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            218.5,
+            48.0
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            48.0,
+            48.0
+          ],
+          "HUD size  \u00b7  Standard": [
+            218.5,
+            48.0
+          ],
+          "Joystick side  \u00b7  Left": [
+            218.5,
+            48.0
+          ],
+          "Reduced motion  \u00b7  Off": [
+            218.5,
+            48.0
+          ],
+          "Storage": [
+            105.525001525879,
+            48.0
+          ],
+          "Survivors": [
+            119.699989318848,
+            48.0
+          ],
+          "View carried resources and workshop stock": [
+            127.0,
+            48.0
+          ]
+        },
+        "viewport": "(1600.0, 720.0)"
+      },
+      "phone_20_9_large": {
+        "actual_canvas_scale": "(1.725, 1.725)",
+        "canvas_scale": "(1.725, 1.725)",
+        "emulated_insets": "(94.0, 30.0, 38.0, 24.0)",
+        "emulated_pixels_per_dp": 3.0,
+        "hud_contained": true,
+        "min_target_dp": 48.0,
+        "raster": [
+          2400,
+          1080
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            113.275001525879,
+            48.0000038146973
+          ],
+          "Camp": [
+            103.241249084473,
+            48.0
+          ],
+          "Close details": [
+            48.0000038146973,
+            48.0
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            251.275009155273,
+            48.2999992370605
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            55.2000007629395,
+            55.1999931335449
+          ],
+          "HUD size  \u00b7  Large": [
+            251.275009155273,
+            48.2999992370605
+          ],
+          "Joystick side  \u00b7  Left": [
+            251.275009155273,
+            48.2999992370605
+          ],
+          "Reduced motion  \u00b7  Off": [
+            251.275009155273,
+            48.2999992370605
+          ],
+          "Storage": [
+            121.35375213623,
+            48.0
+          ],
+          "Survivors": [
+            137.654998779297,
+            48.0
+          ],
+          "View carried resources and workshop stock": [
+            146.050003051758,
+            48.0
+          ]
+        },
+        "viewport": "(1391.304, 626.087)"
+      },
+      "portrait_cover": {
+        "canvas_scale": "(0.75, 0.75)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 1.5,
+        "hud_contained": true,
+        "min_target_dp": 48.0,
+        "raster": [
+          540,
+          1260
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            80.8399963378906,
+            48.0
+          ],
+          "Camp": [
+            73.0055999755859,
+            48.0
+          ],
+          "Close details": [
+            48.0,
+            48.0
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            218.5,
+            48.0
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            48.0,
+            48.0
+          ],
+          "HUD size  \u00b7  Standard": [
+            218.5,
+            48.0
+          ],
+          "Joystick side  \u00b7  Left": [
+            218.5,
+            48.0
+          ],
+          "Reduced motion  \u00b7  Off": [
+            218.5,
+            48.0
+          ],
+          "Storage": [
+            85.8135986328125,
+            48.0
+          ],
+          "Survivors": [
+            97.3407974243164,
+            48.0
+          ],
+          "View carried resources and workshop stock": [
+            127.0,
+            48.0
+          ]
+        },
+        "viewport": "(720.0, 1680.0)"
+      },
+      "portrait_cover_large": {
+        "actual_canvas_scale": "(0.8625, 0.8625)",
+        "canvas_scale": "(0.8625, 0.8625)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 1.5,
+        "hud_contained": true,
+        "min_target_dp": 55.1999969482422,
+        "raster": [
+          540,
+          1260
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            80.2760009765625,
+            55.1999969482422
+          ],
+          "Camp": [
+            72.1830902099609,
+            55.1999969482422
+          ],
+          "Close details": [
+            55.1999969482422,
+            55.1999969482422
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            251.274978637695,
+            55.1999969482422
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            55.1999969482422,
+            55.1999969482422
+          ],
+          "HUD size  \u00b7  Large": [
+            251.274978637695,
+            55.1999969482422
+          ],
+          "Joystick side  \u00b7  Left": [
+            251.274978637695,
+            55.1999969482422
+          ],
+          "Reduced motion  \u00b7  Off": [
+            251.274978637695,
+            55.1999969482422
+          ],
+          "Storage": [
+            84.846794128418,
+            55.1999969482422
+          ],
+          "Survivors": [
+            96.2441329956055,
+            55.1999969482422
+          ],
+          "View carried resources and workshop stock": [
+            146.049987792969,
+            55.1999969482422
+          ]
+        },
+        "viewport": "(626.087, 1460.87)"
+      },
+      "tablet_16_10": {
+        "canvas_scale": "(2.222222, 2.222222)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 2.0,
+        "hud_contained": true,
+        "min_target_dp": 84.444450378418,
+        "raster": [
+          2560,
+          1600
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            218.888900756836,
+            84.444450378418
+          ],
+          "Camp": [
+            199.500015258789,
+            84.444450378418
+          ],
+          "Close details": [
+            84.444450378418,
+            84.444450378418
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            485.555572509766,
+            84.444450378418
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            106.66667175293,
+            106.66667175293
+          ],
+          "HUD size  \u00b7  Standard": [
+            485.555572509766,
+            84.444450378418
+          ],
+          "Joystick side  \u00b7  Left": [
+            485.555572509766,
+            84.444450378418
+          ],
+          "Reduced motion  \u00b7  Off": [
+            485.555572509766,
+            84.444450378418
+          ],
+          "Storage": [
+            234.500015258789,
+            84.444450378418
+          ],
+          "Survivors": [
+            266.0,
+            84.444450378418
+          ],
+          "View carried resources and workshop stock": [
+            282.222229003906,
+            84.444450378418
+          ]
+        },
+        "viewport": "(1152.0, 720.0)"
+      },
+      "tablet_16_10_large": {
+        "actual_canvas_scale": "(2.555556, 2.555556)",
+        "canvas_scale": "(2.555556, 2.555556)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 2.0,
+        "hud_contained": true,
+        "min_target_dp": 97.1111145019531,
+        "raster": [
+          2560,
+          1600
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            251.722229003906,
+            97.1111145019531
+          ],
+          "Camp": [
+            229.425003051758,
+            97.1111145019531
+          ],
+          "Close details": [
+            97.1111145019531,
+            97.1111145019531
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            558.388916015625,
+            97.1111145019531
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            122.66667175293,
+            122.66667175293
+          ],
+          "HUD size  \u00b7  Large": [
+            558.388916015625,
+            97.1111145019531
+          ],
+          "Joystick side  \u00b7  Left": [
+            558.388916015625,
+            97.1111145019531
+          ],
+          "Reduced motion  \u00b7  Off": [
+            558.388916015625,
+            97.1111145019531
+          ],
+          "Storage": [
+            269.675018310547,
+            97.1111145019531
+          ],
+          "Survivors": [
+            305.899993896484,
+            97.1111145019531
+          ],
+          "View carried resources and workshop stock": [
+            324.555572509766,
+            97.1111145019531
+          ]
+        },
+        "viewport": "(1001.739, 626.087)"
+      },
+      "tablet_4_3": {
+        "canvas_scale": "(2.845833, 2.844445)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 2.0,
+        "hud_contained": true,
+        "min_target_dp": 108.088890075684,
+        "raster": [
+          2732,
+          2048
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            280.314575195312,
+            108.088890075684
+          ],
+          "Camp": [
+            255.48469543457,
+            108.088890075684
+          ],
+          "Close details": [
+            108.141662597656,
+            108.088890075684
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            621.814575195312,
+            108.088890075684
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            136.600006103516,
+            136.533340454102
+          ],
+          "HUD size  \u00b7  Standard": [
+            621.814575195312,
+            108.088890075684
+          ],
+          "Joystick side  \u00b7  Left": [
+            621.814575195312,
+            108.088890075684
+          ],
+          "Reduced motion  \u00b7  Off": [
+            621.814575195312,
+            108.088890075684
+          ],
+          "Storage": [
+            300.306549072266,
+            108.088890075684
+          ],
+          "Survivors": [
+            340.646240234375,
+            108.088890075684
+          ],
+          "View carried resources and workshop stock": [
+            361.420837402344,
+            108.088890075684
+          ]
+        },
+        "viewport": "(960.0, 720.0)"
+      },
+      "tablet_4_3_large": {
+        "actual_canvas_scale": "(3.272708, 3.271111)",
+        "canvas_scale": "(3.272708, 3.271111)",
+        "emulated_insets": "(0.0, 0.0, 0.0, 0.0)",
+        "emulated_pixels_per_dp": 2.0,
+        "hud_contained": true,
+        "min_target_dp": 124.302215576172,
+        "raster": [
+          2732,
+          2048
+        ],
+        "safe_targets": true,
+        "targets": {
+          "Build. View available plots and camp equipment.": [
+            308.704620361328,
+            124.302215576172
+          ],
+          "Camp": [
+            279.876586914062,
+            124.302215576172
+          ],
+          "Close details": [
+            124.362907409668,
+            124.302215576172
+          ],
+          "Gameplay captions  \u00b7  Off": [
+            715.086730957031,
+            124.302215576172
+          ],
+          "Graphics quality, Ultra. Tap to switch.": [
+            157.089996337891,
+            157.013336181641
+          ],
+          "HUD size  \u00b7  Large": [
+            715.086730957031,
+            124.302215576172
+          ],
+          "Joystick side  \u00b7  Left": [
+            715.086730957031,
+            124.302215576172
+          ],
+          "Reduced motion  \u00b7  Off": [
+            715.086730957031,
+            124.302215576172
+          ],
+          "Storage": [
+            328.977722167969,
+            124.302215576172
+          ],
+          "Survivors": [
+            373.168792724609,
+            124.302215576172
+          ],
+          "View carried resources and workshop stock": [
+            415.633941650391,
+            124.302215576172
+          ]
+        },
+        "viewport": "(834.7827, 626.087)"
+      }
+    },
+    "scope": {
+      "controller": "The Level 1 trial targets touch and keyboard",
+      "physical_certification": false,
+      "raster_emulation": true
+    }
+  },
+  "surface_scan": {
+    "poses": 546,
+    "draw_per_tool": 46,
+    "swing_per_tool": 186,
+    "stow_per_tool": 41,
+    "actual_grasp_is_whitelisted": true,
+    "body_and_grips": {
+      "axe": {
+        "tool_head": [
+          0,
+          0
+        ],
+        "tool_coat": [
+          0,
+          0
+        ],
+        "tool_ForearmL": [
+          0,
+          0
+        ],
+        "tool_PalmL": [
+          200,
+          424
+        ],
+        "tool_ForearmR": [
+          0,
+          0
+        ],
+        "tool_PalmR": [
+          273,
+          481
+        ],
+        "ForearmL_coat": [
+          0,
+          0
+        ],
+        "ForearmL_head": [
+          0,
+          0
+        ],
+        "PalmL_coat": [
+          0,
+          0
+        ],
+        "PalmL_head": [
+          0,
+          0
+        ],
+        "ForearmR_coat": [
+          0,
+          0
+        ],
+        "ForearmR_head": [
+          0,
+          0
+        ],
+        "PalmR_coat": [
+          0,
+          0
+        ],
+        "PalmR_head": [
+          0,
+          0
+        ],
+        "forearms": [
+          0,
+          0
+        ],
+        "palms": [
+          0,
+          0
+        ]
+      },
+      "pick": {
+        "tool_head": [
+          0,
+          0
+        ],
+        "tool_coat": [
+          0,
+          0
+        ],
+        "tool_ForearmL": [
+          0,
+          0
+        ],
+        "tool_PalmL": [
+          199,
+          357
+        ],
+        "tool_ForearmR": [
+          0,
+          0
+        ],
+        "tool_PalmR": [
+          273,
+          370
+        ],
+        "ForearmL_coat": [
+          0,
+          0
+        ],
+        "ForearmL_head": [
+          0,
+          0
+        ],
+        "PalmL_coat": [
+          0,
+          0
+        ],
+        "PalmL_head": [
+          0,
+          0
+        ],
+        "ForearmR_coat": [
+          0,
+          0
+        ],
+        "ForearmR_head": [
+          0,
+          0
+        ],
+        "PalmR_coat": [
+          0,
+          0
+        ],
+        "PalmR_head": [
+          0,
+          0
+        ],
+        "forearms": [
+          0,
+          0
+        ],
+        "palms": [
+          0,
+          0
+        ]
+      }
+    },
+    "upper_and_lower_extremities": {
+      "axe": {
+        "tool_UpperArmL": [
+          0,
+          0
+        ],
+        "tool_ThighL": [
+          0,
+          0
+        ],
+        "tool_ShinL": [
+          0,
+          0
+        ],
+        "tool_FootL": [
+          0,
+          0
+        ],
+        "tool_ToeL": [
+          0,
+          0
+        ],
+        "tool_UpperArmR": [
+          0,
+          0
+        ],
+        "tool_ThighR": [
+          0,
+          0
+        ],
+        "tool_ShinR": [
+          0,
+          0
+        ],
+        "tool_FootR": [
+          0,
+          0
+        ],
+        "tool_ToeR": [
+          0,
+          0
+        ]
+      },
+      "pick": {
+        "tool_UpperArmL": [
+          0,
+          0
+        ],
+        "tool_ThighL": [
+          0,
+          0
+        ],
+        "tool_ShinL": [
+          0,
+          0
+        ],
+        "tool_FootL": [
+          0,
+          0
+        ],
+        "tool_ToeL": [
+          0,
+          0
+        ],
+        "tool_UpperArmR": [
+          0,
+          0
+        ],
+        "tool_ThighR": [
+          0,
+          0
+        ],
+        "tool_ShinR": [
+          0,
+          0
+        ],
+        "tool_FootR": [
+          0,
+          0
+        ],
+        "tool_ToeR": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "distinct_worksite_contacts": {
+    "chopping": [
+      {
+        "cycle": 1,
+        "first_real_surface_contact_tick": 298,
+        "work_time_seconds": 0.983333333333335,
+        "credit": "survivor_chop_contact"
+      },
+      {
+        "cycle": 2,
+        "first_real_surface_contact_tick": 392,
+        "work_time_seconds": 0.983333333333335,
+        "credit": "survivor_chop_contact"
+      },
+      {
+        "cycle": 3,
+        "first_real_surface_contact_tick": 486,
+        "work_time_seconds": 0.983333333333335,
+        "credit": "survivor_chop_contact"
+      }
+    ],
+    "mining": [
+      {
+        "cycle": 1,
+        "first_real_surface_contact_tick": 3117,
+        "work_time_seconds": 0.850000000000001,
+        "credit": "survivor_mine_contact"
+      },
+      {
+        "cycle": 2,
+        "first_real_surface_contact_tick": 3211,
+        "work_time_seconds": 0.850000000000001,
+        "credit": "survivor_mine_contact"
+      },
+      {
+        "cycle": 3,
+        "first_real_surface_contact_tick": 3305,
+        "work_time_seconds": 0.850000000000001,
+        "credit": "survivor_mine_contact"
+      }
+    ]
+  }
+}
