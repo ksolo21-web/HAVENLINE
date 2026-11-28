@@ -20,6 +20,12 @@ Read the [pet combos, navigation map and automatic screen-fit requirements](Docs
 
 The addendum preserves the current **10 worlds × 50 local levels**, World 1 first, and multiple useful pets/survivors. It maps the added requirements to existing tasks and records implementation/evidence as unverified. It changes no gameplay source/owner, task activation, dependency graph, assets or workflow. Existing packet/checker automation has not yet been wired to this addendum; old landscape-only checks cannot certify these features. See the addendum for exact precedence, source identities and next implementation steps.
 
+## Weapon speed progression — November 28, 2026
+
+Read the [weapon speed progression requirement](Docs/Production/WEAPON_SPEED_PROGRESSION.md) and [acceptance contract](Docs/Production/WEAPON_SPEED_PROGRESSION.json). T21 owns actual rotation-speed increases at the standard lead's designated paid weapon upgrades/unlocks; T09 covers shared gathering contacts, T10 the transaction, T11 compatible upgrade presentation, and T14 durable ownership. Preserve the standard lead's orbiting axes under the newer T06 exception, survivors' two-handed tools, distinct playable-lead kits, all seven pet combos and Tumbler's three-second Launch cooldown. This is a profile-specific upgrade, not a global time multiplier or an automatic bonus from every camp plot.
+
+The reference audit separates rotation speed from added axes, reach and hit cadence. Original recording timestamps establish apparent motion only; edited/occluded footage and repeated identical axes do not establish exact native speed tiers. Numeric tier tuning, runtime implementation, actual playback/contact tests and final acceptance remain open. Keep current task IDs, lifecycle states, graph edges, active ownership and historical receipts intact.
+
 ## Current acceptance instruction
 
 For new reviews, changed candidates and reapprovals, read `Docs/Production/REFERENCE_ACCEPTANCE_STANDARD.md` and use `REFERENCE_ACCEPTANCE_POLICY.json`. Reference-sensitive final dimensions must be >=9.9 unrounded; preserve all existing exact-10 visual requirements. A reference-sensitive 9.5 result is an interim checkpoint and cannot approve a task. Run the current forward gates on the exact candidate; preserve historical receipts, rejected evidence and active invalidations. This instruction authorizes no gameplay ownership change or archived-workflow activation.

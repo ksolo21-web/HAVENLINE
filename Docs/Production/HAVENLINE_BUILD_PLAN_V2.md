@@ -2,6 +2,12 @@
 
 Before starting or resuming a task, follow the [GitHub pre-task check](../../AGENTS.md#check-github-before-starting-a-task).
 
+## Weapon speed progression — November 28, 2026
+
+**T21 — Visible hostiles, hunting and weapon progression** owns the required speed-up at designated paid weapon upgrades/unlocks. Read the [weapon speed progression requirement and implementation sequence](WEAPON_SPEED_PROGRESSION.md), [acceptance contract](WEAPON_SPEED_PROGRESSION.json), and [original-video timing audit](WeaponSpeed/2026-11-28/reference/README.md). The standard lead's rotating weapons must actually turn faster at the authored speed tiers; additional axes, greater reach and stronger damage remain separately defined. T09 verifies shared harvesting contacts, T10 exact-once upgrade transactions, T11 compatible upgrade presentation, and T14 saved ownership. This extends existing tasks without renumbering or changing dependency edges.
+
+The owner requirement is recorded. Exact native tier timings, runtime integration and reference/playback approval remain unproved; the recorded-video audit must not be promoted into an exact game-time or percentage-match claim. The newer T06 standard-lead orbit exception controls conflicting blanket removal wording. Preserve all other approved actor, pet and vehicle action contracts.
+
 ## Latest owner additions — Aurora and a living winter world
 
 Read the [Aurora, wildlife, day/night and natural-movement plan](LIVING_WORLD_UI_PLAN.md) and [30-row contract](LIVING_WORLD_UI_PLAN.json) before conflicting older control/roster guidance. Aurora Light/Dark and touch-anywhere movement are selected; the latest owner correction allows a visible joystick without requiring movement to start on it. Add distinct enemy roles, nonaggressive huntable winter wildlife, different day/night populations, more aggressive night hostiles and natural animal/survivor movement. Dark UI does not set world time. Keep all seven attacking/useful pets, multiple pets/survivors and the current 10×50 World 1-first scope.
@@ -76,7 +82,7 @@ Human helpers and rescued survivors may gather, carry, deposit, build, repair, g
 
 All seven animal companion tasks require species-appropriate motion and real useful attacks alongside their specialties. Every species, including fox and owl, requires authoritative contact/damage, miss, interruption, recall, recovery and return-to-job evidence. Animals do not silently use human tools. T27 additionally requires authored owl flight, takeoff, landing, wing-clearance, aerial navigation and dive-attack proof.
 
-The existing orbiting/swiveling placeholder gather/attack presentation is explicitly non-final: T09 owns removal/replacement of the gathering-side presentation, while T21 owns removal/replacement of the combat-side presentation and weapon progression. T06 and T59-T61 prove character-specific tool/weapon contact and motion compatibility.
+The newer [T06 playable-roster addendum](T06/PLAYABLE_ROSTER_AND_VEHICLES.md) and [weapon speed requirement](WEAPON_SPEED_PROGRESSION.md) preserve the standard lead's orbiting axes and require actual upgrade-driven angular speed. T09 owns compatible gathering contacts; T21 owns the rotating-weapon progression and combat contacts. Earlier blanket orbit-removal wording does not remove that named profile. Other placeholder actions still require their authored actor-specific replacement, including survivors' two-handed tools. T06 and T59-T61 prove character-specific attachment, tool/weapon contact and motion compatibility; no static render approves runtime motion.
 
 This contract is fail-closed in task-packet generation and candidate closure. C5 Motion/Rigging remains mandatory for T09, T16, T19, T21, T23 and all seven pet attacks. For T44–T52 it is also required whenever evaluated resource action profiles require regional contact/use-state review, including approved-clip reuse, or a new action/profile is introduced. The current evaluator derives actual profile coverage and reruns at closure; a stored passing receipt cannot waive a current failure. See the forward standard for the phase-safe T23 deferral.
 
@@ -147,7 +153,7 @@ The forward critic harness, specialist runner, closure and visual/style checks u
 | T18 | Mechanized fishing, conveyors and helpers | LOCKED | [T18 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t18) |
 | T19 | Wheat/additional food production | LOCKED | [T19 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t19) |
 | T20 | Road and vehicle customer service | LOCKED | [T20 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t20) |
-| T21 | Visible hostiles, hunting and weapon progression | LOCKED | [T21 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t21) |
+| T21 | Visible hostiles, hunting and weapon progression | LOCKED | [T21 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t21) · [Required weapon speed progression](WEAPON_SPEED_PROGRESSION.md) |
 | T22 | Working defensive structures | LOCKED | [T22 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t22) |
 | T23 | Survivor rescue and basic survivor identity | LOCKED | [T23 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t23) |
 | T24 | Guardian dog | LOCKED | [T24 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t24) |

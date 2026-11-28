@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "id": "havenline-weapon-speed-progression-2026-11-28",
+  "effective_date": "2026-11-28",
+  "authority": {
+    "owner": "Kaleb",
+    "instruction": "We need to add that speed up then too. we need that speed up. Look at the reference videos to get it 100% accurate. Where would this fall on the task plan?",
+    "requirement_authorized": true
+  },
+  "primary_task": "T21",
+  "task_title": "Visible hostiles, hunting and weapon progression",
+  "preserved_direct_dependencies": [
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T13"
+  ],
+  "preserved_task_state": "LOCKED",
+  "task_ids_or_dependency_edges_changed": false,
+  "runtime_changed": false,
+  "runtime_approval_allowed": false,
+  "active_ownership_reassigned": false,
+  "status": "OWNER_REQUIREMENT_RECORDED_RUNTIME_PENDING",
+  "numeric_tuning": {
+    "status": "UNRESOLVED_NATIVE_TARGETS",
+    "baseline_runtime_seconds_per_revolution": 0.89,
+    "baseline_runtime_source_commit": "fad3af0a45e94262737077ae513827b5042adb41",
+    "approved_native_speed_tiers": null,
+    "all_plots_grant_speed": false,
+    "apply_to": "Standard lead designated rotating-weapon upgrade profiles only",
+    "source_of_final_targets_required": true,
+    "recording_time_equals_native_game_time_claimed": false
+  },
+  "reference_evidence": "Docs/Production/WeaponSpeed/2026-11-28/reference/measurements.json",
+  "source_bindings": "Docs/Production/WeaponSpeed/2026-11-28/source-bindings.json",
+  "implementation_request": "Docs/Production/ChangeRequests/T21_WEAPON_SPEED_PROGRESSION_2026-11-28.json",
+  "requirements": [
+    {
+      "id": "WS01",
+      "primary_task": "T21",
+      "title": "Actual earned spin speed",
+      "requirement": "Each designated speed-upgrade tier increases the standard lead rotating profile angular velocity in authoritative game time. Prove a shorter full-revolution period for the same weapon identity; extra axes or reach alone cannot pass.",
+      "evidence_required": [
+        "Baseline and every authored tier full-cycle timing trace",
+        "Committed upgrade transition"
+      ],
+      "linked_tasks": [
+        "T12",
+        "T13",
+        "T32"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS02",
+      "primary_task": "T21",
+      "title": "Reference and tier provenance",
+      "requirement": "Bind original video hashes and decoded presentation timestamps. Resolve exact plot/tier mapping and target period provenance before freezing constants. Track identifiable axe phase, distinguish repeated multi-axe patterns and declare edit/occlusion/aliasing uncertainty; native timing cannot be asserted from apparent video timing.",
+      "evidence_required": [
+        "Source-bound measurements and fit inputs",
+        "Explicit observed-versus-authored target table"
+      ],
+      "linked_tasks": [],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS03",
+      "primary_task": "T21",
+      "title": "Separate progression attributes",
+      "requirement": "Define speed, count, reach and damage separately. Do not multiply all actions or grant speed for unrelated camp purchases. Preserve current prices and prerequisites unless a separately identified approved change replaces them.",
+      "evidence_required": [
+        "Profile/config review",
+        "Unrelated-plot regression"
+      ],
+      "linked_tasks": [
+        "T10",
+        "T11",
+        "T33"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS04",
+      "primary_task": "T21",
+      "title": "Single effective orbit clock",
+      "requirement": "Pose, swept angular travel/start phase, caller time splitting and revolution rollover share one effective period. Check normal varied frame rates, bounded long frames, multiple turns, zero/boundary time steps and standalone callers; no non-progressing loop.",
+      "evidence_required": [
+        "Focused time-step tests",
+        "Integrated revolution/phase trace"
+      ],
+      "linked_tasks": [
+        "T09",
+        "T56"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS05",
+      "primary_task": "T21",
+      "title": "Continuous upgrade transition",
+      "requirement": "Preserve normalized phase when a rate changes midturn. Retain existing accepted-hit guards and monotonic turn IDs; applying/reapplying a profile must not invent a hit or a completed revolution.",
+      "evidence_required": [
+        "Midturn and near-boundary upgrade tests",
+        "Idempotent profile reapplication tests"
+      ],
+      "linked_tasks": [
+        "T06",
+        "T09"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS06",
+      "primary_task": "T21",
+      "title": "Visible-tool contact",
+      "requirement": "Sweep the actual tool continuously at every speed. Preserve target-surface intersection, misses, reach limits, fences/gates, safe poses, tool switches and warp/respawn discontinuity protection.",
+      "evidence_required": [
+        "Axe and pickaxe small-target/edge/miss cases",
+        "Blocked contact and relocation cases",
+        "Normal-camera contact playback"
+      ],
+      "linked_tasks": [
+        "T09",
+        "T07"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS07",
+      "primary_task": "T21",
+      "title": "Exactly-once hit policy",
+      "requirement": "Preserve one accepted hit per target per revolution across all slots, resource cooldowns and hostile turn-ID checks unless separately changed and reviewed. Speed is not an assumed equal multiplier of DPS or harvest output.",
+      "evidence_required": [
+        "Per-target per-turn hit logs",
+        "Repeated contacts, overlapping slots and resource cooldown tests"
+      ],
+      "linked_tasks": [
+        "T09",
+        "T13",
+        "T33"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS08",
+      "primary_task": "T10",
+      "title": "Paid upgrade boundary",
+      "requirement": "Grant once after the validated committed equipment receipt. Insufficient/partial/interrupted purchases and failed persistence grant no unearned speed; duplicate/stale completion cannot stack or double-charge. Cover player and authorized survivor-assisted purchases.",
+      "evidence_required": [
+        "Affordable, insufficient, partial, completed, repeated and interrupted transaction tests",
+        "Save-failure rollback and delegated-payment tests"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T11",
+        "T14"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS09",
+      "primary_task": "T14",
+      "title": "Durable ownership",
+      "requirement": "Load the speed profile idempotently from validated paid equipment ownership. Preserve legacy paid axes with old prerequisites, reload, rest/death/recovery and crash interruption. Keep transient angular phase separate from ownership.",
+      "evidence_required": [
+        "Current and legacy save/reload/migration cases",
+        "Death/rest/recovery and interrupted-save cases"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T10"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS10",
+      "primary_task": "T09",
+      "title": "Shared harvesting behavior",
+      "requirement": "Where the rotating action gathers, preserve registered eligibility, contextual axe/pickaxe selection, yield, depletion, drops and cargo conservation at each tier. No new attack control is required.",
+      "evidence_required": [
+        "Integrated axe/tree and pickaxe/rock routes",
+        "Yield/drop/depletion and input ownership checks"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T07",
+        "T08"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS11",
+      "primary_task": "T21",
+      "title": "Actor and vehicle boundaries",
+      "requirement": "Preserve the standard lead orbit exception, survivor two-handed tools, distinct Midnight Man/Briar Vale kits, all seven useful attacking pet combos and Tumbler explicit Launch/three-second cooldown. No global time or action-speed multiplier.",
+      "evidence_required": [
+        "Profile-specific integration review",
+        "Affected actor/vehicle regression"
+      ],
+      "linked_tasks": [
+        "T06",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T29",
+        "T30",
+        "T31",
+        "T59",
+        "T60",
+        "T61"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS12",
+      "primary_task": "T11",
+      "title": "Truthful upgrade feedback",
+      "requirement": "The existing upgrade presentation accurately communicates speed and any separately granted count/range benefit. Review trails, target readability and bounded audio/effects at the maximum authored tier.",
+      "evidence_required": [
+        "Before/during/after purchase playback",
+        "Upgrade description and highest-tier readability review"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T54",
+        "T55"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS13",
+      "primary_task": "T21",
+      "title": "Full motion and listening evidence",
+      "requirement": "Inspect source-bound normal-camera complete cycles and transitions, meaningful additional angles and contact/gear closeups at real and slow playback. Review feet/toes/knees and clipping where motion is affected; listen to swing/impact cues. Static renders/contact sheets do not approve runtime motion or audio.",
+      "evidence_required": [
+        "Exact-candidate decoded playback ranges and independent reviewer record",
+        "Audio listening record"
+      ],
+      "linked_tasks": [
+        "T06",
+        "T54",
+        "T59",
+        "T60",
+        "T61"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS14",
+      "primary_task": "T21",
+      "title": "Task-level performance and accessibility",
+      "requirement": "After gameplay/critic repair and affected retests, run task-level performance/accessibility on the same candidate at maximum authored speed with representative enemies/pets/survivors. Cover supported quality modes, portrait/landscape/live resize, pause/resume and lifecycle; accessibility settings preserve gameplay speed and useful cues.",
+      "evidence_required": [
+        "Task-level performance/accessibility results",
+        "Device/lifecycle and quality-mode evidence"
+      ],
+      "linked_tasks": [
+        "T55",
+        "T56",
+        "T58"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS15",
+      "primary_task": "T21",
+      "title": "Current independent acceptance",
+      "requirement": "Apply the union of task/action/reference critics including mandatory C5. Every mandatory check passes; final reference-sensitive dimensions >=9.9 unrounded and stronger exact-10 gates remain. Fix and retest failures; missing evidence blocks runtime approval. Owner sign-off remains separate.",
+      "evidence_required": [
+        "Exact candidate/policy/evidence bindings",
+        "Independent critic raw findings and repair/retest receipts"
+      ],
+      "linked_tasks": [
+        "T67"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "WS16",
+      "primary_task": "T21",
+      "title": "Campaign and integration continuity",
+      "requirement": "Place designated upgrades in the current 10-world ×50-local-level, World 1-first route with meaningful spend-blind progression and an achievable F2P path. Preserve existing task IDs/states/dependencies and active ownership. Later campaign/economy/release tasks reconcile the integrated feature; cumulative performance replay and combined app follow each ten completed tasks.",
+      "evidence_required": [
+        "World 1 progression route and balance evidence",
+        "Integration regression and later campaign/device/release receipts"
+      ],
+      "linked_tasks": [
+        "T12",
+        "T13",
+        "T32",
+        "T33",
+        "T62",
+        "T63",
+        "T67",
+        "T68",
+        "T69",
+        "T70"
+      ],
+      "status": "PENDING_RUNTIME_EVIDENCE",
+      "approval_allowed": false
+    }
+  ],
+  "acceptance_policy": {
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "minimum_final_reference_dimension": 9.9,
+    "stronger_exact_10_preserved": true,
+    "all_mandatory_checks_required": true,
+    "no_averaging": true,
+    "action_critic_union": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+    ],
+    "additional_affected_specialists_required": true,
+    "missing_evidence": "BLOCKED_FOR_RUNTIME_APPROVAL"
+  },
+  "preserved_scope": [
+    "All seven attacking/useful pets and individual combos",
+    "Multiple useful pets and survivors; no new arbitrary population cap",
+    "Minimap expands to larger useful map",
+    "Automatic safe-area/window fit in portrait and landscape, fold/resize handling",
+    "Aurora Light/Dark independent from world time",
+    "Living-world 14-hostile/6-prey actor plan, day/night population and natural movement",
+    "Build13 targeting/retaliation, casualty/repurchase, breach/equipment terms and five-active-minute raid warning",
+    "Concurrent T06 new-lead and vehicle plans; existing four leads and T59–T61 identities",
+    "Historical receipts, rejected evidence, task IDs, graph states/edges, active gameplay ownership and absent operational .github"
+  ],
+  "checkpoint": "Docs/Production/WeaponSpeed/2026-11-28/CHECKPOINT.json"
+}

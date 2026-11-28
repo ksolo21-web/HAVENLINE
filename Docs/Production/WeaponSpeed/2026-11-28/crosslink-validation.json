@@ -1,0 +1,133 @@
+{
+  "scope": "Builder verification of three documentation crosslinks; no runtime or independent critic approval",
+  "base_head": "55587c587bd3f004c8abcb246c7df541729e2087",
+  "checks": {
+    "override_root_key_order_preserved": true,
+    "override_metadata_unchanged": true,
+    "override_task_key_order_preserved": true,
+    "only_T09_T21_override_entries_changed": true,
+    "all_historical_crosswalk_bytes_preserved_by_insertions_only": true,
+    "all_80_original_task_headings_identical": true,
+    "historical_score_paragraph_retained": true,
+    "forward_acceptance_precedence_separate": true,
+    "new_relative_links_resolve_in_final_repository": true,
+    "all_owned_files_single_final_newline": true,
+    "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md:designated_speed_tiers": true,
+    "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md:C5_union": true,
+    "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md:preserves_Tumbler_cooldown": true,
+    "Docs/Production/TASK_SCOPE_OVERRIDES.json:designated_speed_tiers": true,
+    "Docs/Production/TASK_SCOPE_OVERRIDES.json:C5_union": true,
+    "Docs/Production/TASK_SCOPE_OVERRIDES.json:preserves_Tumbler_cooldown": true,
+    "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md:designated_speed_tiers": true,
+    "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md:C5_union": true,
+    "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md:preserves_Tumbler_cooldown": true,
+    "scoped_whitespace_gate_passed": true
+  },
+  "passed": 20,
+  "required": 20,
+  "changed_override_tasks": [
+    "T09",
+    "T21"
+  ],
+  "historical_crosswalk_diff_operations": [
+    "insert",
+    "insert",
+    "insert"
+  ],
+  "new_relative_links": [
+    {
+      "source": "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md",
+      "target": "Docs/Production/T06/PLAYABLE_ROSTER_AND_VEHICLES.md",
+      "local": false,
+      "tracked_at_base": true,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md",
+      "target": "Docs/Production/WEAPON_SPEED_PROGRESSION.md",
+      "local": true,
+      "tracked_at_base": false,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md",
+      "target": "Docs/Production/WEAPON_SPEED_PROGRESSION.json",
+      "local": true,
+      "tracked_at_base": false,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md",
+      "target": "Docs/Production/REFERENCE_ACCEPTANCE_STANDARD.md",
+      "local": true,
+      "tracked_at_base": true,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+      "target": "Docs/Production/REFERENCE_ACCEPTANCE_STANDARD.md",
+      "local": true,
+      "tracked_at_base": true,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+      "target": "Docs/Production/WEAPON_SPEED_PROGRESSION.md",
+      "local": true,
+      "tracked_at_base": false,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+      "target": "Docs/Production/WEAPON_SPEED_PROGRESSION.json",
+      "local": true,
+      "tracked_at_base": false,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+      "target": "Docs/Production/T06/PLAYABLE_ROSTER_AND_VEHICLES.md",
+      "local": false,
+      "tracked_at_base": true,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+      "target": "Docs/Production/T06/PLAYABLE_ROSTER_AND_VEHICLES.md",
+      "local": false,
+      "tracked_at_base": true,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+      "target": "Docs/Production/WEAPON_SPEED_PROGRESSION.md",
+      "local": true,
+      "tracked_at_base": false,
+      "resolved": true
+    },
+    {
+      "source": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+      "target": "Docs/Production/WEAPON_SPEED_PROGRESSION.md",
+      "local": true,
+      "tracked_at_base": false,
+      "resolved": true
+    }
+  ],
+  "files": [
+    {
+      "path": "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md",
+      "sha256": "2fb0052c6f71449e2bcc853bfbce2b8bb2239fc748dfede36bc6578094b863df",
+      "bytes": 12362
+    },
+    {
+      "path": "Docs/Production/TASK_SCOPE_OVERRIDES.json",
+      "sha256": "752092a3ae2ad3cdb39aef3b6fa1bbfedb2bbc5f117571103c8ac6ebbe812450",
+      "bytes": 5037
+    },
+    {
+      "path": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+      "sha256": "b9331e0530060cf694c9ce505c7cfbc53d263df974c12e430a3fcb6f6588696f",
+      "bytes": 120866
+    }
+  ]
+}

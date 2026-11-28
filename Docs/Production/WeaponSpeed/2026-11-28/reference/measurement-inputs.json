@@ -1,0 +1,1053 @@
+{
+  "schema": "havenline-recording-orbit-inputs-v1",
+  "analysis_date": "2026-11-28",
+  "coordinate_system": {
+    "source_dimensions": [
+      1080,
+      2520
+    ],
+    "original_crop_xywh": [
+      170,
+      920,
+      740,
+      760
+    ],
+    "xy_origin": "top-left of cropped original frame; pixels",
+    "centroid_method": "Human-selected rectangular ROI; select pixels with max(R,G,B)-min(R,G,B)<42 and 40<mean(R,G,B)<175, then average selected pixel coordinates. Human visual review remains necessary; this mask also selects background objects."
+  },
+  "source_B": {
+    "filename": "Screen_Recording_20260817_124510_YouTube.mp4",
+    "sha256": "4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2",
+    "bytes": 74298526
+  },
+  "starter": [
+    {
+      "native_frame_number": 13,
+      "pts_s": 5.399144,
+      "roi_xyxy": [
+        530,
+        250,
+        615,
+        315
+      ],
+      "centroid_xy": [
+        574.2278949315576,
+        284.6403995560488
+      ],
+      "masked_pixels": 2703,
+      "source_decode_index": 310,
+      "pts_text": "5.399144",
+      "source_crop_sha256": "d9809f31c048184fddcd271609f68b62d6c8ae0ba4f6c6523e49c6a6c5cee879",
+      "sequence": "B-starter",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 22,
+      "pts_s": 5.666578,
+      "roi_xyxy": [
+        230,
+        155,
+        305,
+        220
+      ],
+      "centroid_xy": [
+        258.91008547008545,
+        189.5182905982906
+      ],
+      "masked_pixels": 2925,
+      "source_decode_index": 319,
+      "pts_text": "5.666578",
+      "source_crop_sha256": "712d961e7a0dfec73b128a8d588a9f9334489a13eb83eab134c283d82e87c343",
+      "sequence": "B-starter",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 25,
+      "pts_s": 5.732978,
+      "roi_xyxy": [
+        150,
+        190,
+        245,
+        260
+      ],
+      "centroid_xy": [
+        197.371456185567,
+        226.75740979381442
+      ],
+      "masked_pixels": 3104,
+      "source_decode_index": 322,
+      "pts_text": "5.732978",
+      "source_crop_sha256": "2571316463dc6860d4b03b08aff18393f350e9fcaefc9c61fbeb30f9d14ff338",
+      "sequence": "B-starter",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 28,
+      "pts_s": 5.833144,
+      "roi_xyxy": [
+        125,
+        280,
+        210,
+        350
+      ],
+      "centroid_xy": [
+        166.70954036307455,
+        327.1595210505987
+      ],
+      "masked_pixels": 2589,
+      "source_decode_index": 325,
+      "pts_text": "5.833144",
+      "source_crop_sha256": "808bb771ac19c90526cf03ba7e594f656fc6b33d53384b69924308113efa3cd9",
+      "sequence": "B-starter",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 31,
+      "pts_s": 5.933422,
+      "roi_xyxy": [
+        200,
+        390,
+        280,
+        450
+      ],
+      "centroid_xy": [
+        243.14864282636796,
+        423.9728565273589
+      ],
+      "masked_pixels": 2321,
+      "source_decode_index": 328,
+      "pts_text": "5.933422",
+      "source_crop_sha256": "5a32a535e1e24b96bf097610d07dd16a47f7966594737f428c652b40fc68d523",
+      "sequence": "B-starter",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 34,
+      "pts_s": 6.001989,
+      "roi_xyxy": [
+        320,
+        420,
+        410,
+        480
+      ],
+      "centroid_xy": [
+        363.4030756778632,
+        454.3747470659652
+      ],
+      "masked_pixels": 2471,
+      "source_decode_index": 331,
+      "pts_text": "6.001989",
+      "source_crop_sha256": "0060e72ea1117b381467136235d0e2b61a9334a37637877f076132800f2a2f25",
+      "sequence": "B-starter",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 37,
+      "pts_s": 6.125622,
+      "roi_xyxy": [
+        460,
+        380,
+        555,
+        450
+      ],
+      "centroid_xy": [
+        505.8674941294868,
+        413.94733310969474
+      ],
+      "masked_pixels": 2981,
+      "source_decode_index": 334,
+      "pts_text": "6.125622",
+      "source_crop_sha256": "0ace230e4b87822f23d82ef53ad8c17599340afc51646309e917982dfbc5f1d3",
+      "sequence": "B-starter",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 40,
+      "pts_s": 6.225911,
+      "roi_xyxy": [
+        530,
+        280,
+        625,
+        350
+      ],
+      "centroid_xy": [
+        601.781512605042,
+        334.8151260504202
+      ],
+      "masked_pixels": 238,
+      "source_decode_index": 337,
+      "pts_text": "6.225911",
+      "source_crop_sha256": "3bb784c70b523a1eff4b000ce6c85d306198ceb3657fe4e6374dd9595bda351b",
+      "sequence": "B-starter",
+      "accepted": false,
+      "exclusion_reason": "Head obscured; gray-pixel mask selected background rather than a reliable head centroid."
+    },
+    {
+      "native_frame_number": 49,
+      "pts_s": 6.526856,
+      "roi_xyxy": [
+        245,
+        125,
+        345,
+        210
+      ],
+      "centroid_xy": [
+        296.63011508951405,
+        170.60485933503836
+      ],
+      "masked_pixels": 3128,
+      "source_decode_index": 346,
+      "pts_text": "6.526856",
+      "source_crop_sha256": "e8b3ede486c34f9f5187dfe89c50f2f20403eb0007db538c2f93aa4f3ccd8739",
+      "sequence": "B-starter",
+      "accepted": true
+    }
+  ],
+  "short_post_same_head_hypothesis": [
+    {
+      "native_frame_number": 1,
+      "pts_s": 14.411867,
+      "roi_xyxy": [
+        550,
+        280,
+        620,
+        345
+      ],
+      "centroid_xy": [
+        585.6079516859587,
+        312.52893809763464
+      ],
+      "masked_pixels": 1987,
+      "source_decode_index": 582,
+      "pts_text": "14.411867",
+      "source_crop_sha256": "2e555a271c37ee4e88ecf9b1227edff80e80341b7c0e7c52f06fcdcd438af787",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 4,
+      "pts_s": 14.511311,
+      "roi_xyxy": [
+        510,
+        210,
+        585,
+        265
+      ],
+      "centroid_xy": [
+        556.319622012229,
+        235.16008893829905
+      ],
+      "masked_pixels": 1799,
+      "source_decode_index": 585,
+      "pts_text": "14.511311",
+      "source_crop_sha256": "0f0bbe1e579abb83ab19acbb70bd998a58d6f66bfa02a5b22d8c032706ee4ea4",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 7,
+      "pts_s": 14.6126,
+      "roi_xyxy": [
+        405,
+        125,
+        475,
+        185
+      ],
+      "centroid_xy": [
+        424.02883506343716,
+        160.37024221453288
+      ],
+      "masked_pixels": 867,
+      "source_decode_index": 588,
+      "pts_text": "14.612600",
+      "source_crop_sha256": "ea658bd250fab4964eef24c6065c1f1f190a8c2e38855b2a4216c10a7cff1999",
+      "sequence": "B-post-purchase",
+      "accepted": false,
+      "exclusion_reason": "Gate occludes the selected head."
+    },
+    {
+      "native_frame_number": 10,
+      "pts_s": 14.711522,
+      "roi_xyxy": [
+        245,
+        140,
+        325,
+        195
+      ],
+      "centroid_xy": [
+        283.66650694777195,
+        166.68854815524676
+      ],
+      "masked_pixels": 2087,
+      "source_decode_index": 591,
+      "pts_text": "14.711522",
+      "source_crop_sha256": "e7fd21b21859fbee230e2bb7b5cc4681b6ead816500303ea60913534688d4c85",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 13,
+      "pts_s": 14.812144,
+      "roi_xyxy": [
+        120,
+        220,
+        210,
+        290
+      ],
+      "centroid_xy": [
+        176.03740740740741,
+        247.85185185185185
+      ],
+      "masked_pixels": 2700,
+      "source_decode_index": 594,
+      "pts_text": "14.812144",
+      "source_crop_sha256": "c045050c1809ca7d8b7054a9673b4fa955fc8c2b9517e1d7b1c2ef162ac5236e",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 16,
+      "pts_s": 14.913067,
+      "roi_xyxy": [
+        120,
+        325,
+        205,
+        395
+      ],
+      "centroid_xy": [
+        168.875771287536,
+        359.12998765939943
+      ],
+      "masked_pixels": 2431,
+      "source_decode_index": 597,
+      "pts_text": "14.913067",
+      "source_crop_sha256": "3cb57f159c82e43b09000464fa16fa89b0dab0489115bb6d71e0185f7d3a357d",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 19,
+      "pts_s": 15.013467,
+      "roi_xyxy": [
+        240,
+        415,
+        325,
+        475
+      ],
+      "centroid_xy": [
+        281.7868098159509,
+        442.39263803680984
+      ],
+      "masked_pixels": 2608,
+      "source_decode_index": 600,
+      "pts_text": "15.013467",
+      "source_crop_sha256": "fa9e3cc010d65561d938c3f5668ecdc32197e2fb53d39a64ea5b5f33f0142b8d",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 22,
+      "pts_s": 15.113467,
+      "roi_xyxy": [
+        410,
+        415,
+        495,
+        490
+      ],
+      "centroid_xy": [
+        442.0248962655602,
+        443.88464730290457
+      ],
+      "masked_pixels": 1205,
+      "source_decode_index": 603,
+      "pts_text": "15.113467",
+      "source_crop_sha256": "0bef07bb8e1045eabaa6527ef5059b51fa7112f50191e9697bc7648c5d7fef2b",
+      "sequence": "B-post-purchase",
+      "accepted": false,
+      "exclusion_reason": "Gate occludes the selected head."
+    },
+    {
+      "native_frame_number": 25,
+      "pts_s": 15.213733,
+      "roi_xyxy": [
+        525,
+        335,
+        600,
+        405
+      ],
+      "centroid_xy": [
+        549.8387799564271,
+        364.77450980392155
+      ],
+      "masked_pixels": 918,
+      "source_decode_index": 606,
+      "pts_text": "15.213733",
+      "source_crop_sha256": "470b5c1a8931f9ceb2c717d24302d7991c0eff9661795844cb1520f69cd054a7",
+      "sequence": "B-post-purchase",
+      "accepted": false,
+      "exclusion_reason": "Head clipped/occluded by foreground tree or scene edge."
+    },
+    {
+      "native_frame_number": 28,
+      "pts_s": 15.3117,
+      "roi_xyxy": [
+        520,
+        250,
+        600,
+        310
+      ],
+      "centroid_xy": [
+        558.6163328197226,
+        276.5431432973806
+      ],
+      "masked_pixels": 1298,
+      "source_decode_index": 609,
+      "pts_text": "15.311700",
+      "source_crop_sha256": "7c38e1917151f1e5d4367a00d5941b3bbf76aaa98da52c6598763575693d47fd",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    }
+  ],
+  "long_post_threefold_pattern": [
+    {
+      "native_frame_number": 1,
+      "pts_s": 14.411867,
+      "roi_xyxy": [
+        550,
+        280,
+        620,
+        345
+      ],
+      "centroid_xy": [
+        585.6079516859587,
+        312.52893809763464
+      ],
+      "masked_pixels": 1987,
+      "source_decode_index": 582,
+      "pts_text": "14.411867",
+      "source_crop_sha256": "2e555a271c37ee4e88ecf9b1227edff80e80341b7c0e7c52f06fcdcd438af787",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 4,
+      "pts_s": 14.511311,
+      "roi_xyxy": [
+        510,
+        210,
+        585,
+        265
+      ],
+      "centroid_xy": [
+        556.319622012229,
+        235.16008893829905
+      ],
+      "masked_pixels": 1799,
+      "source_decode_index": 585,
+      "pts_text": "14.511311",
+      "source_crop_sha256": "0f0bbe1e579abb83ab19acbb70bd998a58d6f66bfa02a5b22d8c032706ee4ea4",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 7,
+      "pts_s": 14.6126,
+      "roi_xyxy": [
+        110,
+        280,
+        180,
+        355
+      ],
+      "centroid_xy": [
+        157.81301878549584,
+        326.05985146352117
+      ],
+      "masked_pixels": 2289,
+      "source_decode_index": 588,
+      "pts_text": "14.612600",
+      "source_crop_sha256": "ea658bd250fab4964eef24c6065c1f1f190a8c2e38855b2a4216c10a7cff1999",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 10,
+      "pts_s": 14.711522,
+      "roi_xyxy": [
+        245,
+        140,
+        325,
+        195
+      ],
+      "centroid_xy": [
+        283.66650694777195,
+        166.68854815524676
+      ],
+      "masked_pixels": 2087,
+      "source_decode_index": 591,
+      "pts_text": "14.711522",
+      "source_crop_sha256": "e7fd21b21859fbee230e2bb7b5cc4681b6ead816500303ea60913534688d4c85",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 13,
+      "pts_s": 14.812144,
+      "roi_xyxy": [
+        120,
+        220,
+        210,
+        290
+      ],
+      "centroid_xy": [
+        176.03740740740741,
+        247.85185185185185
+      ],
+      "masked_pixels": 2700,
+      "source_decode_index": 594,
+      "pts_text": "14.812144",
+      "source_crop_sha256": "c045050c1809ca7d8b7054a9673b4fa955fc8c2b9517e1d7b1c2ef162ac5236e",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 16,
+      "pts_s": 14.913067,
+      "roi_xyxy": [
+        120,
+        325,
+        205,
+        395
+      ],
+      "centroid_xy": [
+        168.875771287536,
+        359.12998765939943
+      ],
+      "masked_pixels": 2431,
+      "source_decode_index": 597,
+      "pts_text": "14.913067",
+      "source_crop_sha256": "3cb57f159c82e43b09000464fa16fa89b0dab0489115bb6d71e0185f7d3a357d",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 19,
+      "pts_s": 15.013467,
+      "roi_xyxy": [
+        240,
+        415,
+        325,
+        475
+      ],
+      "centroid_xy": [
+        281.7868098159509,
+        442.39263803680984
+      ],
+      "masked_pixels": 2608,
+      "source_decode_index": 600,
+      "pts_text": "15.013467",
+      "source_crop_sha256": "fa9e3cc010d65561d938c3f5668ecdc32197e2fb53d39a64ea5b5f33f0142b8d",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 22,
+      "pts_s": 15.113467,
+      "roi_xyxy": [
+        480,
+        160,
+        560,
+        230
+      ],
+      "centroid_xy": [
+        521.0698113207548,
+        201.19924528301885
+      ],
+      "masked_pixels": 2650,
+      "source_decode_index": 603,
+      "pts_text": "15.113467",
+      "source_crop_sha256": "0bef07bb8e1045eabaa6527ef5059b51fa7112f50191e9697bc7648c5d7fef2b",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 25,
+      "pts_s": 15.213733,
+      "roi_xyxy": [
+        350,
+        110,
+        420,
+        180
+      ],
+      "centroid_xy": [
+        378.33953331078794,
+        149.56476158268515
+      ],
+      "masked_pixels": 2957,
+      "source_decode_index": 606,
+      "pts_text": "15.213733",
+      "source_crop_sha256": "470b5c1a8931f9ceb2c717d24302d7991c0eff9661795844cb1520f69cd054a7",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 28,
+      "pts_s": 15.3117,
+      "roi_xyxy": [
+        520,
+        250,
+        600,
+        310
+      ],
+      "centroid_xy": [
+        558.6163328197226,
+        276.5431432973806
+      ],
+      "masked_pixels": 1298,
+      "source_decode_index": 609,
+      "pts_text": "15.311700",
+      "source_crop_sha256": "7c38e1917151f1e5d4367a00d5941b3bbf76aaa98da52c6598763575693d47fd",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 31,
+      "pts_s": 15.412933,
+      "roi_xyxy": [
+        440,
+        160,
+        535,
+        245
+      ],
+      "centroid_xy": [
+        478.8224651338108,
+        186.09159442140972
+      ],
+      "masked_pixels": 2653,
+      "source_decode_index": 612,
+      "pts_text": "15.412933",
+      "source_crop_sha256": "fe78665fdf59bca65c2ec0e8dacf78e5332d64587fd5d9580024dd414cc34f78",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 34,
+      "pts_s": 15.5136,
+      "roi_xyxy": [
+        465,
+        340,
+        555,
+        425
+      ],
+      "centroid_xy": [
+        525.4433456942728,
+        386.7231149567367
+      ],
+      "masked_pixels": 2427,
+      "source_decode_index": 615,
+      "pts_text": "15.513600",
+      "source_crop_sha256": "96fa2c0dfca94b65251c8d87dd63a721df0dea527584c97660b96ab9271eb7f5",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 37,
+      "pts_s": 15.615644,
+      "roi_xyxy": [
+        255,
+        415,
+        335,
+        485
+      ],
+      "centroid_xy": [
+        295.8358208955224,
+        450.4570895522388
+      ],
+      "masked_pixels": 2680,
+      "source_decode_index": 618,
+      "pts_text": "15.615644",
+      "source_crop_sha256": "cd692aa7b717f466da142b7b07248464e120669b53390a3979acbc065ea9c792",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 40,
+      "pts_s": 15.714611,
+      "roi_xyxy": [
+        490,
+        170,
+        570,
+        245
+      ],
+      "centroid_xy": [
+        520.0915898617511,
+        193.20218894009216
+      ],
+      "masked_pixels": 1736,
+      "source_decode_index": 621,
+      "pts_text": "15.714611",
+      "source_crop_sha256": "d39198b2f657a60a53eedd6b32d86e035d65063c546ff1cdd9470186a0e00dcd",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 43,
+      "pts_s": 15.814367,
+      "roi_xyxy": [
+        150,
+        355,
+        245,
+        440
+      ],
+      "centroid_xy": [
+        199.61140038366676,
+        399.15319265552205
+      ],
+      "masked_pixels": 3649,
+      "source_decode_index": 624,
+      "pts_text": "15.814367",
+      "source_crop_sha256": "bc5cc09fb369a3149541371536c8a300bec3544353fcfb41e2892af7c4cacf91",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 46,
+      "pts_s": 15.915178,
+      "roi_xyxy": [
+        300,
+        425,
+        390,
+        495
+      ],
+      "centroid_xy": [
+        344.33148588017946,
+        460.0921087358142
+      ],
+      "masked_pixels": 3789,
+      "source_decode_index": 627,
+      "pts_text": "15.915178",
+      "source_crop_sha256": "6a6cbb31bde053f58f6d2e111acaaccbf2c55a08db3351f0aae58a901a9fba8a",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 49,
+      "pts_s": 16.0156,
+      "roi_xyxy": [
+        125,
+        255,
+        210,
+        335
+      ],
+      "centroid_xy": [
+        165.93650793650795,
+        309.72074253430185
+      ],
+      "masked_pixels": 3717,
+      "source_decode_index": 630,
+      "pts_text": "16.015600",
+      "source_crop_sha256": "58dc0c99be684424b6a071624fd610a93af320ff53a570d632e51960a0f3ef7f",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 52,
+      "pts_s": 16.115333,
+      "roi_xyxy": [
+        530,
+        285,
+        620,
+        360
+      ],
+      "centroid_xy": [
+        579.7370961752692,
+        327.9847753434831
+      ],
+      "masked_pixels": 2693,
+      "source_decode_index": 633,
+      "pts_text": "16.115333",
+      "source_crop_sha256": "8f2ed98d9b7492360b68a1acad4890b9d553a85510cf4b71809e7aee2ed8e46b",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 55,
+      "pts_s": 16.214933,
+      "roi_xyxy": [
+        505,
+        170,
+        600,
+        250
+      ],
+      "centroid_xy": [
+        548.496062992126,
+        208.31791338582678
+      ],
+      "masked_pixels": 4064,
+      "source_decode_index": 636,
+      "pts_text": "16.214933",
+      "source_crop_sha256": "49cccffb346a1385362f5f7c0fb25cf201d5fe6f88dbc0ea9db2264af8d53da3",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 58,
+      "pts_s": 16.315156,
+      "roi_xyxy": [
+        450,
+        375,
+        575,
+        465
+      ],
+      "centroid_xy": [
+        517.2902401635156,
+        414.38579458354627
+      ],
+      "masked_pixels": 1957,
+      "source_decode_index": 639,
+      "pts_text": "16.315156",
+      "source_crop_sha256": "9c0a5ecfeb85e1babaa836fbd6f21e8cdaf1ff6fe99b3579a27d9b946e0dca96",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 61,
+      "pts_s": 16.4164,
+      "roi_xyxy": [
+        525,
+        280,
+        620,
+        360
+      ],
+      "centroid_xy": [
+        580.8160247592847,
+        315.77269601100414
+      ],
+      "masked_pixels": 2908,
+      "source_decode_index": 642,
+      "pts_text": "16.416400",
+      "source_crop_sha256": "d0ee01355c85dea0e7ae938413bb02ff115ca33c56e0ef4696f5c599f0b04e84",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 64,
+      "pts_s": 16.516922,
+      "roi_xyxy": [
+        510,
+        200,
+        610,
+        285
+      ],
+      "centroid_xy": [
+        559.6987752399867,
+        239.35120820920224
+      ],
+      "masked_pixels": 3021,
+      "source_decode_index": 645,
+      "pts_text": "16.516922",
+      "source_crop_sha256": "dc8c604c9ac5ebe9257642a167eb85021d824d8d38934f72ba836ebc8a9bef1b",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 67,
+      "pts_s": 16.617089,
+      "roi_xyxy": [
+        475,
+        370,
+        590,
+        460
+      ],
+      "centroid_xy": [
+        516.3296478296478,
+        418.26453726453724
+      ],
+      "masked_pixels": 2442,
+      "source_decode_index": 648,
+      "pts_text": "16.617089",
+      "source_crop_sha256": "79102c921c39298809df9e76dc30c16b703a3d30598b8d539520191e6a461a27",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 70,
+      "pts_s": 16.716533,
+      "roi_xyxy": [
+        530,
+        280,
+        620,
+        360
+      ],
+      "centroid_xy": [
+        582.9992322456814,
+        316.82418426103646
+      ],
+      "masked_pixels": 2605,
+      "source_decode_index": 651,
+      "pts_text": "16.716533",
+      "source_crop_sha256": "2892325144c7f746220c66e7407d8de79dafc218f30be5940d0e143e587b3165",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    },
+    {
+      "native_frame_number": 73,
+      "pts_s": 16.8162,
+      "roi_xyxy": [
+        140,
+        210,
+        215,
+        270
+      ],
+      "centroid_xy": [
+        181.9761652542373,
+        236.2012711864407
+      ],
+      "masked_pixels": 1888,
+      "source_decode_index": 654,
+      "pts_text": "16.816200",
+      "source_crop_sha256": "8682f69601bffb1db226924bfa62500aa45fafbb88c235aaeba6eca0b68074b3",
+      "sequence": "B-post-purchase",
+      "accepted": true
+    }
+  ],
+  "long_pattern_variants": [
+    {
+      "label": "baseline",
+      "cx": 370,
+      "cy": 310,
+      "rx": 230,
+      "ry": 150
+    },
+    {
+      "label": "center_up_10px",
+      "cx": 370,
+      "cy": 300,
+      "rx": 230,
+      "ry": 150
+    },
+    {
+      "label": "center_right_up_10px",
+      "cx": 380,
+      "cy": 300,
+      "rx": 230,
+      "ry": 150
+    },
+    {
+      "label": "narrower_flatter_correction",
+      "cx": 370,
+      "cy": 310,
+      "rx": 210,
+      "ry": 160
+    },
+    {
+      "label": "wider_steeper_correction",
+      "cx": 370,
+      "cy": 310,
+      "rx": 250,
+      "ry": 140
+    },
+    {
+      "label": "alias_stress_case_not_a_valid_period_estimate",
+      "cx": 360,
+      "cy": 320,
+      "rx": 230,
+      "ry": 150,
+      "exclude_from_period_summary": true
+    }
+  ],
+  "phase_assumptions": [
+    "Starter uses the only visible orbiting axe.",
+    "Short post fit is a continuity hypothesis for one of three identical heads; it is not a proven physical head identity through occlusion.",
+    "Long post fit uses any one visible head in each sampled frame. atan2 uses the stated projected ellipse. Multiply angle by three, unwrap, fit against original PTS, and divide angular rate by three.",
+    "Three roughly equally spaced heads, counter-clockwise image-space progression and no reversal are the observed continuity assumptions. A near-120-degree-equivalent pattern makes sparse measurements alias-sensitive.",
+    "The inspected consecutive 28-frame cycle supports direction/three-head pattern in the first cycle; it does not establish unique IDs for identical heads over the whole recording."
+  ],
+  "measurement_revision_history": [
+    {
+      "point_native_frame_number": 70,
+      "pts_s": 16.716533,
+      "source_decode_index": 651,
+      "rejected_original": {
+        "native_frame_number": 70,
+        "pts_s": 16.716533,
+        "roi_xyxy": [
+          175,
+          370,
+          285,
+          465
+        ],
+        "centroid_xy": [
+          231.63893480257116,
+          411.0284664830119
+        ],
+        "masked_pixels": 5445
+      },
+      "accepted_replacement": {
+        "native_frame_number": 70,
+        "pts_s": 16.716533,
+        "roi_xyxy": [
+          530,
+          280,
+          620,
+          360
+        ],
+        "centroid_xy": [
+          582.9992322456814,
+          316.82418426103646
+        ],
+        "masked_pixels": 2605
+      },
+      "reason": "Original ROI included foreground pad/handle/trail and could not isolate the head; replaced by the clearly visible right-side axe head."
+    },
+    {
+      "point_native_frame_number": 73,
+      "pts_s": 16.8162,
+      "source_decode_index": 654,
+      "rejected_original": {
+        "native_frame_number": 73,
+        "pts_s": 16.8162,
+        "roi_xyxy": [
+          125,
+          380,
+          240,
+          480
+        ],
+        "centroid_xy": [
+          184.52299476896252,
+          430.529860505667
+        ],
+        "masked_pixels": 9176
+      },
+      "accepted_replacement": {
+        "native_frame_number": 73,
+        "pts_s": 16.8162,
+        "roi_xyxy": [
+          140,
+          210,
+          215,
+          270
+        ],
+        "centroid_xy": [
+          181.9761652542373,
+          236.2012711864407
+        ],
+        "masked_pixels": 1888
+      },
+      "reason": "Original ROI selected a gray ground pad, not an axe head. Final replacement selects the actual upper-left axe head.",
+      "rejected_intermediate": {
+        "roi_xyxy": [
+          125,
+          100,
+          215,
+          190
+        ],
+        "centroid_xy": [
+          177.78191489361703,
+          162.7340425531915
+        ],
+        "masked_pixels": 188,
+        "reason": "Fresh close-up showed this intermediate ROI selected a blue-gray tree, not the axe. Rejected before final results."
+      }
+    }
+  ]
+}

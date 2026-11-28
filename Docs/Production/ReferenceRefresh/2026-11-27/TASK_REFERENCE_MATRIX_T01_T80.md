@@ -8,6 +8,26 @@ Updated 2026-11-27. **70 authentic definitions; 10 explicit missing-source rows.
 
 Resolve the existing owner and current candidate first. Use the union of mandatory critics from the graph, critic matrix and applicable resource/motion/style contracts. The ordinary current floor is ≥9.5 unrounded; claiming the requested 9.9 match additionally needs ≥9.9 in every applicable match dimension, while locked C1 reference fidelity and visual language remain exact 10. Missing evidence is unverified, never a numeric pass. Every player-facing state also receives a T54 cue/intentional-silence disposition.
 
+**Forward acceptance precedence:** The paragraph above is retained as dated research guidance. For new reviews, the [current acceptance policy](../../REFERENCE_ACCEPTANCE_STANDARD.md) requires every final reference-sensitive dimension to reach ≥9.9 unrounded; stronger exact-10 visual gates remain intact. Other mandatory specialist dimensions require at least 9.5 unless a stronger requirement applies. Historical audit conclusions, scores and receipts retain their original scope; they cannot approve changed work.
+
+## Forward owner addition — weapon speed progression (2026-11-28)
+
+Apply the [weapon-speed progression requirement](../../WEAPON_SPEED_PROGRESSION.md) and [machine-readable contract](../../WEAPON_SPEED_PROGRESSION.json) to the rows below. **T21 owns upgrade-driven weapon spin speed.** Relevant paid weapon plots or unlocks designated as speed-upgrade tiers must produce their defined angular-speed increase for the eligible standard-lead rotating weapon; this does not apply automatically to every purchased plot. Keep angular speed distinct from count, radius/range, damage and hit scheduling, and require reference-calibrated before/after evidence. No numeric speed tier is inferred by this crosslink.
+
+| Existing task | Forward responsibility |
+|---|---|
+| [T21](#t21) | Weapon progression, actual upgraded angular speed, authoritative target/contact/damage behavior and reference proof. |
+| [T09](#t09) | Conditional gathering proof when the same rotating action acquires registered resources; retain eligibility, yield/depletion and transfer conservation. |
+| [T06](#t06), [T07](#t07), [T59](#t59)–[T61](#t61) | Actor-specific contact/motion compatibility and automatic contextual selection/input. |
+| [T10](#t10), [T11](#t11) | Existing exact-once upgrade transaction boundary and compatible upgrade-state presentation; T21 retains combat ownership. |
+| [T12](#t12), [T13](#t13), [T14](#t14), [T32](#t32), [T33](#t33) | Current-campaign tier placement, spend-blind difficulty, durable upgrade state/migration, the World 1 route and economy/F2P reconciliation. |
+| [T54](#t54), [T55](#t55), [T56](#t56), [T58](#t58) | Authoritative feedback/audio, accessibility, performance modes and device/lifecycle proof. |
+| [T62](#t62), [T63](#t63), [T67](#t67)–[T70](#t70) | Carry the requirement into campaign/F2P/reference regression and later physical-device/release acceptance. |
+
+The [latest T06 addendum](../../T06/PLAYABLE_ROSTER_AND_VEHICLES.md) already preserves standard-lead orbiting axes and survivors' two-handed tools. Its scoped owner choice supersedes older blanket orbit/swivel-removal wording for that profile. Midnight Man/Briar Vale retain distinct kits, all seven pets retain their species-specific combos and useful specialties, and Tumbler retains explicit Launch input with its three-second volley cooldown. Preserve 10 worlds × 50 local levels, World 1 first, multiple pets/survivors, Aurora, maps and adaptive screen/orientation requirements.
+
+RF13's dated observation establishes paid-pad feedback with larger/more numerous axes; it does not establish numeric angular-speed tiers. Preserve that historical evidence and bind measured speed separately. This forward overlay changes no original task ID, status, owner or dependency edge, does not rewrite historical frozen scopes, and creates no T71–T80 definition. The applicable T21 action-review union includes C5; full motion playback, current per-task performance/accessibility checks and the stronger final acceptance policy remain required.
+
 ## T01
 
 **Reference snow-covered trees and forest framing**
@@ -211,6 +231,8 @@ Show mixed resource types in the owner-directed carry arrangement; preserve unli
 **Dependencies:** T06, T07, T08. **Planning responsibility:** T09 task owner.
 
 Record actual chop/mine counts and yields; axe for trees, pickaxe for minerals and registered salvage method for fuel. Two-handed direction and current orbit trial remain a documented scope conflict.
+
+**Forward owner resolution:** Preserve the historical conflict record above. The later [T06 direction](../../T06/PLAYABLE_ROSTER_AND_VEHICLES.md) retains standard-lead orbiting axes and survivors' two-handed tools. Under [weapon-speed progression](../../WEAPON_SPEED_PROGRESSION.md), T09 supplies gathering eligibility/contact/yield/depletion proof only where that rotating action gathers; T21 owns its weapon-speed progression.
 
 **Use these GitHub render groups:** [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions), [resources-2026-11-23](RENDER_CATALOGUE.md#resources-2026-11-23), [resources-2026-11-23-expansion](RENDER_CATALOGUE.md#resources-2026-11-23-expansion), [character1-supplied-18617](RENDER_CATALOGUE.md#character1-supplied-18617).
 
@@ -499,6 +521,8 @@ Separate pedestrian service from road/vehicle service; A shows a short assembler
 **Dependencies:** T06, T07, T08, T09, T13. **Planning responsibility:** T21 task owner.
 
 Distinguish source-observed hostiles, authored invader proposals, huntable animals and companions; the complete handheld weapon-upgrade roster remains unresolved.
+
+**Forward owner requirement:** [Upgrade-driven weapon spin speed](../../WEAPON_SPEED_PROGRESSION.md) belongs to T21. Designated speed-upgrade tiers on relevant paid weapon plots/unlocks must increase the eligible standard-lead weapon's actual angular speed, separately from count/range and other combat parameters. Bind reference-calibrated full-cycle before/after evidence, upgrade/save/interruption cases and the C1/C2/C3/C4/C5/C6 action-review union. Preserve the distinct actor/vehicle contracts and original dependency list.
 
 **Use these GitHub render groups:** [enemy-original](RENDER_CATALOGUE.md#enemy-original), [enemy-expanded](RENDER_CATALOGUE.md#enemy-expanded), [enemy-authored-proposals](RENDER_CATALOGUE.md#enemy-authored-proposals), [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions), [missing-source-coverage](RENDER_CATALOGUE.md#missing-source-coverage).
 

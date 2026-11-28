@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "reviewed_at_utc": "2026-11-28T16:40:42.941320+00:00",
+  "reviewer_agent": "/root/requirements_critic",
+  "independent_of_builders": true,
+  "scope": "Bounded documentation, reference-frame analysis, source audit and task-plan integration. Excludes native implementation, complete motion/playback/audio/device approval and remote publication.",
+  "verdict": "PASS_DOCUMENTATION_AND_REFERENCE_ANALYSIS_ONLY",
+  "score": 10,
+  "score_meaning": "Fully completed against this bounded planning/reference-analysis scope; not a mathematical percentage of fidelity or a runtime score.",
+  "dimensions": {
+    "owner_requirement_and_scope": 10,
+    "current_authority_and_actor_boundaries": 10,
+    "authentic_task_mapping_and_dependency_preservation": 10,
+    "rotation_contact_and_phase_requirements": 10,
+    "payment_save_and_legacy_requirements": 10,
+    "reference_observation_and_uncertainty": 10,
+    "measurement_reproducibility_and_custody": 10,
+    "future_acceptance_and_evidence_gates": 10,
+    "non_disruption_and_historical_preservation": 10,
+    "links_structured_data_and_source_identities": 10,
+    "status_honesty_and_resumption": 10
+  },
+  "all_mandatory_documentation_checks_passed": true,
+  "mandatory_checks": [
+    {
+      "id": "D01",
+      "status": "PASS",
+      "evidence": "Owner speed-up requirement recorded as actual per-weapon angular speed; count, reach and damage remain separate."
+    },
+    {
+      "id": "D02",
+      "status": "PASS",
+      "evidence": "Exact native tier values, designated tier mapping, runtime implementation and owner/runtime approval remain explicitly unresolved or pending."
+    },
+    {
+      "id": "D03",
+      "status": "PASS",
+      "evidence": "All 16 IDs WS01–WS16 are unique, ordered and explicitly PENDING_RUNTIME_EVIDENCE with approval_allowed=false."
+    },
+    {
+      "id": "D04",
+      "status": "PASS",
+      "evidence": "All 33 linked task IDs exist in the canonical graph; T21 remains LOCKED with T06/T07/T08/T09/T13 direct prerequisites."
+    },
+    {
+      "id": "D05",
+      "status": "PASS",
+      "evidence": "Newer T06 addendum was read from planning555: standard-lead orbit exception, distinct new lead kits, survivor tools and Tumbler Launch/3s cooldown are preserved."
+    },
+    {
+      "id": "D06",
+      "status": "PASS",
+      "evidence": "Shared clock, pose/sweep/substep/rollover coupling, phase continuity, monotonic turn IDs, accepted-hit guards, tool switches, fences/gates and relocation cases are captured."
+    },
+    {
+      "id": "D07",
+      "status": "PASS",
+      "evidence": "Committed equipment receipt, partial/failed/interrupted/duplicate payment, survivor-assisted payment, idempotent reload and legacy paid axes ownership are captured."
+    },
+    {
+      "id": "D08",
+      "status": "PASS",
+      "evidence": "Original A and B SHA-256 values independently computed from the actual files; both match the published identities."
+    },
+    {
+      "id": "D09",
+      "status": "PASS",
+      "evidence": "37 planning/runtime source bindings and 6 reference Git source bindings independently match exact blob and SHA-256 identities."
+    },
+    {
+      "id": "D10",
+      "status": "PASS",
+      "evidence": "135 cached frame SHA-256 identities checked; three independent original-B re-decodes at indices 298, 582 and 665 are pixel-identical to the bound crops."
+    },
+    {
+      "id": "D11",
+      "status": "PASS",
+      "evidence": "All 44 input rows over 34 distinct frames match original ffprobe PTS and crop hashes; independently recomputed ROI centroids have zero coordinate error."
+    },
+    {
+      "id": "D12",
+      "status": "PASS",
+      "evidence": "Final measurements.json exactly reproduced using the final script and inputs. Apparent model fits, sensitivity, alias stress and native timing uncertainty are honestly separated."
+    },
+    {
+      "id": "D13",
+      "status": "PASS",
+      "evidence": "Actual five published evidence images inspected, including all 28 consecutive displayed frames, accepted point sheets and preserved rejected/corrected selections. No continuous playback or listening approval claimed."
+    },
+    {
+      "id": "D14",
+      "status": "PASS",
+      "evidence": "All 13 copied reference files match staging bytes; all 12 payload entries in the reference manifest match length and SHA-256."
+    },
+    {
+      "id": "D15",
+      "status": "PASS",
+      "evidence": "Only T09/T21 override entries changed; metadata/key ordering preserved. Historical crosswalk content is preserved by exactly three insertions; all 80 original task headings remain unchanged."
+    },
+    {
+      "id": "D16",
+      "status": "PASS",
+      "evidence": "Five tracked document changes and 19 additions only, all under AGENTS.md/Docs/Production. No production runtime/workflow path changes or deletions; 12 named protected files unchanged; operational .github absent."
+    },
+    {
+      "id": "D17",
+      "status": "PASS",
+      "evidence": "All 12 changed/new JSON files parse; all 448 relative Markdown paths resolve in the final repository; git diff --check passes."
+    },
+    {
+      "id": "D18",
+      "status": "PASS",
+      "evidence": "Current acceptance policy hash matches; C5/action review, full motion/listening, performance/accessibility, device/release and independent fix/retest gates remain required at their proper stages."
+    },
+    {
+      "id": "D19",
+      "status": "PASS",
+      "evidence": "Checkpoint publication wording and frequency/period wording defects repaired and retested; pending-publication snapshot and live ownership boundary are explicit."
+    }
+  ],
+  "candidate": {
+    "worktree": "/workspace/scratch/d9b3074da1a3/HAVENLINE-weapon-speed-plan",
+    "planning_base": "55587c587bd3f004c8abcb246c7df541729e2087",
+    "runtime_source_read_only": "fad3af0a45e94262737077ae513827b5042adb41",
+    "payload_file_count": 24,
+    "modified_tracked_files": 5,
+    "added_files": 19,
+    "payload_manifest_encoding": "sha256 of UTF-8 json.dumps(files,sort_keys=True,separators=(comma,colon)); files sorted by path",
+    "payload_manifest_sha256": "dfe702728ddf2f76f765875026e3df4ef976a203fe20c7df60f05cf8beaa4ac2",
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "bytes": 8241,
+        "sha256": "c674ae98368f3554273eb31724a1016f6882ea7f9fc9db6e39c8be759df088c7"
+      },
+      {
+        "path": "Docs/Production/ChangeRequests/T21_WEAPON_SPEED_PROGRESSION_2026-11-28.json",
+        "bytes": 3017,
+        "sha256": "0be7892487bd103f88e018e835116c8f31ae2d866e403c3966ae48f97a44ff07"
+      },
+      {
+        "path": "Docs/Production/HAVENLINE_BUILD_PLAN_V2.md",
+        "bytes": 40032,
+        "sha256": "4ef226499a3285aca3a345b9029dc1ea99229fad96f98d787283a78e57d2cf7f"
+      },
+      {
+        "path": "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md",
+        "bytes": 12362,
+        "sha256": "2fb0052c6f71449e2bcc853bfbce2b8bb2239fc748dfede36bc6578094b863df"
+      },
+      {
+        "path": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+        "bytes": 120866,
+        "sha256": "b9331e0530060cf694c9ce505c7cfbc53d263df974c12e430a3fcb6f6588696f"
+      },
+      {
+        "path": "Docs/Production/TASK_SCOPE_OVERRIDES.json",
+        "bytes": 5037,
+        "sha256": "752092a3ae2ad3cdb39aef3b6fa1bbfedb2bbc5f117571103c8ac6ebbe812450"
+      },
+      {
+        "path": "Docs/Production/WEAPON_SPEED_PROGRESSION.json",
+        "bytes": 14220,
+        "sha256": "78655eaf1bb85446abc65ce9a9d1b241af9e698a965fdf066e2b21309404617b"
+      },
+      {
+        "path": "Docs/Production/WEAPON_SPEED_PROGRESSION.md",
+        "bytes": 12271,
+        "sha256": "c29b53bfe3b1b1b03560b68cdc5d3bc0205f5d86ecfcef489cc8678de108bc5d"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/CHECKPOINT.json",
+        "bytes": 2276,
+        "sha256": "b87c64047d5c1af8d9ed61c32712dc7b397b01c71c1ff3b517c51620c7389f8d"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/crosslink-validation.json",
+        "bytes": 5000,
+        "sha256": "3da8d2f9cfb4c2ca76aa7423bb57b1cbe075bd73963c18d95109967237695cec"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/README.md",
+        "bytes": 7173,
+        "sha256": "b1716e80ad942d5181cd42a2b1c85a7176a67b651d402bb360ce28e1ee269237"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/evidence-crops.json",
+        "bytes": 956,
+        "sha256": "2bc1f755b41643fb43f6578c0e0cef5382ee518cfda06d7d06e978ec595b86d9"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/manifest.json",
+        "bytes": 2086,
+        "sha256": "f351b811ec68502fdf9f1939a33e54f6ea7eabe37d6fc0f02f6e3c1dc09312ed"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/measurement-inputs.json",
+        "bytes": 26406,
+        "sha256": "f126c6ac1aeb92d90671c18646f8fd7d30aca85b796c234be569c9fffe7099d6"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/measurements.json",
+        "bytes": 22420,
+        "sha256": "770730111fb449142635c53aef0d15cdf1f592a6750219c53b753fc997ed3780"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/one-versus-three-heads.jpg",
+        "bytes": 40524,
+        "sha256": "35438c20419180db13d644e2f497dbede545e01998f9488782a2862bdd7dd996"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/point-revision-evidence.jpg",
+        "bytes": 142993,
+        "sha256": "f3af2db6f0134ecf54f810c50fa55cf8eee112e1a09497b164d17be452e1b613"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/post-upgrade-consecutive-cycle.jpg",
+        "bytes": 715069,
+        "sha256": "05e9c569f4f51dddbf93c7e4bedfcdf8c0f470ffea0c6b4a60d090f3ee225cf5"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/post-upgrade-measured-points.jpg",
+        "bytes": 652713,
+        "sha256": "4128b452eddbf6e03dcec3ba9bcd94e196ffa04e60306059d1eecfb917d447f7"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/reproduce.py",
+        "bytes": 9239,
+        "sha256": "bfae38f2032eea2eeebe695c77c0c064e1130b5266db3a9a66879d70503bbfbd"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/reproduction-check.json",
+        "bytes": 876,
+        "sha256": "3d7e93347438e36829aabb5029fdb54cac907ff1598a67dc6dd66394a1fefdd7"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/source-bindings.json",
+        "bytes": 3010,
+        "sha256": "1b666dc331dba5ed7e0397ca1e05fd81215502bd5fb146a47bfa6a5b8c47b288"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/starter-measured-points.jpg",
+        "bytes": 155919,
+        "sha256": "2b18b801e54613e6b5fc5bfe63fcb8efc41a3e96c78deb4ae2f9a9cc5e9e9a4b"
+      },
+      {
+        "path": "Docs/Production/WeaponSpeed/2026-11-28/source-bindings.json",
+        "bytes": 15895,
+        "sha256": "28af92b97c27804df9911b4c9b0cc01550ae81151c49f0dc88a4a281ba10677f"
+      }
+    ],
+    "review_self_reference": "This report and its Markdown counterpart are outside the reviewed product payload and excluded from their own manifest."
+  },
+  "policy": {
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "stronger_exact_10_preserved": true
+  },
+  "findings_and_retests": [
+    {
+      "id": "F01",
+      "found_by": "requirements_critic",
+      "path": "Docs/Production/WeaponSpeed/2026-11-28/CHECKPOINT.json",
+      "original_issue": "Completed item said the timing audit is published separately while publication was pending.",
+      "required_repair": "State reference evidence preparation/tracking without implying prior publication.",
+      "retest": "Actual final wording says both original videos are identified and timing evidence is tracked separately; publication_at_document_freeze retains PENDING and expected parent555.",
+      "status": "REPAIRED_AND_RETESTED"
+    },
+    {
+      "id": "F02",
+      "found_by": "root; independently verified by requirements_critic",
+      "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/source-bindings.json",
+      "original_issue": "REFERENCE_VIDEO_LOCK source was initially pinned to local-only art commit f863.",
+      "required_repair": "Use remotely published gameplay fad3 with the identical source blob.",
+      "retest": "Final binding is fad3af0a45e94262737077ae513827b5042adb41, blob3e6dca9e74916419024ec67a0aec63c8fa0b762d and SHA256e26c8b9eef9e403965d324fb32192f74ee9dc97dbdb1d1f202a163826cdae9b0, verified against exact Git bytes.",
+      "status": "REPAIRED_AND_RETESTED"
+    },
+    {
+      "id": "F03",
+      "found_by": "requirements_critic",
+      "path": "Docs/Production/WeaponSpeed/2026-11-28/reference/README.md",
+      "original_issue": "Pattern recurrence was said to be divided by head count, leaving period versus frequency ambiguous.",
+      "required_repair": "Specify repetition frequency divided by three and repetition period multiplied by three.",
+      "retest": "Final README states both unit-correct transformations. Its refreshed manifest hashes match. Numerical script/inputs/results did not change; numerical output reproduces exactly.",
+      "status": "REPAIRED_AND_RETESTED"
+    }
+  ],
+  "open_documentation_defects": [],
+  "unmet_checks_within_agreed_scope": [],
+  "actual_reference_observation": {
+    "source_A_sha256": "62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca",
+    "source_B_sha256": "4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2",
+    "B_decoded_frame_count": 1907,
+    "cache_frame_hash_checks": 135,
+    "original_redecode_indices": [
+      298,
+      582,
+      665
+    ],
+    "original_pts_input_rows": 44,
+    "distinct_input_frames": 34,
+    "roi_centroid_maximum_coordinate_error": 0,
+    "actual_image_review": [
+      "starter-measured-points.jpg",
+      "post-upgrade-measured-points.jpg",
+      "post-upgrade-consecutive-cycle.jpg",
+      "one-versus-three-heads.jpg",
+      "point-revision-evidence.jpg"
+    ],
+    "additional_local_inspection": "Original B starter/post-purchase strips, full-size post-purchase frame19, and A/B context probes were inspected before the final package. The published five image bytes are bound above.",
+    "starter_apparent_period_s": 0.8848981881933153,
+    "long_post_apparent_period_model_range_s": [
+      0.8565312107908761,
+      0.8613265539241284
+    ],
+    "interpretation": "Observed count1→3 and descriptive recording-time fits only. Physical head identity, causal native upgrade acceleration, exact native tiers and whole-reference fidelity remain unproved.",
+    "historical_rejected_points": "Frame70 and frame73 original/intermediate background-contaminated selections are preserved in published revision history; final replacements were visually inspected.",
+    "continuous_video_playback_reviewed": false,
+    "audio_listened": false
+  },
+  "runtime_score": null,
+  "runtime_approval": false,
+  "native_numeric_tiers_approved": false,
+  "task_activation_or_closure_approved": false,
+  "remote_publication_verified": false,
+  "main_merge_approved": false,
+  "future_gates": [
+    "Freeze designated equipment tiers and reference/explicitly-authored native period provenance.",
+    "Resolve live gameplay head and active path ownership before production changes.",
+    "Implement and test shared period, phase/sweep/hit boundaries and actual committed purchase/save/legacy cases.",
+    "Provide exact-candidate full motion playback and listening plus affected performance/accessibility/device evidence.",
+    "Run current independent critics, fix/retest and applicable owner/integration gates."
+  ],
+  "reviewer_mutation_scope": "Only these review artifacts were written; no production source, reviewed document content, images or external service was changed."
+}
