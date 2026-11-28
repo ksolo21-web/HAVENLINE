@@ -1,0 +1,133 @@
+{
+  "candidate_commit": "c8fb8be000a2d89c688fc41a297d0e47c993bf4d",
+  "presets": [
+    {
+      "failures": [],
+      "measurements": [
+        {
+          "draw_calls": 414,
+          "falling_trees": 3,
+          "renderer_texture_mib": 1023.47811222076,
+          "software_submission_ms": 7149.485,
+          "submitted_primitives": 969816,
+          "tick": 116,
+          "two_sided_surfaces": 4
+        },
+        {
+          "draw_calls": 414,
+          "falling_trees": 3,
+          "renderer_texture_mib": 1023.47811222076,
+          "software_submission_ms": 6124.399,
+          "submitted_primitives": 969818,
+          "tick": 121,
+          "two_sided_surfaces": 6
+        },
+        {
+          "draw_calls": 415,
+          "falling_trees": 3,
+          "renderer_texture_mib": 1023.47811222076,
+          "software_submission_ms": 6124.367,
+          "submitted_primitives": 969822,
+          "tick": 126,
+          "two_sided_surfaces": 6
+        }
+      ],
+      "msaa_enum": 2,
+      "profile": "Ultra",
+      "raster": [
+        3840,
+        2160
+      ],
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "scale": 1.0,
+      "shader": "d294240cbf2d143ee64f0cbbc8325d9f549f83a1c01abbdf97810cc3480adc86",
+      "sightline": "89c39feb7a6790114b20e1a874d295325deaaf2b6946ac3cae1216c7018431fd"
+    },
+    {
+      "failures": [],
+      "measurements": [
+        {
+          "draw_calls": 415,
+          "falling_trees": 3,
+          "renderer_texture_mib": 897.415612220764,
+          "software_submission_ms": 6303.718,
+          "submitted_primitives": 899216,
+          "tick": 116,
+          "two_sided_surfaces": 4
+        },
+        {
+          "draw_calls": 415,
+          "falling_trees": 3,
+          "renderer_texture_mib": 897.415612220764,
+          "software_submission_ms": 5708.409,
+          "submitted_primitives": 899218,
+          "tick": 121,
+          "two_sided_surfaces": 6
+        },
+        {
+          "draw_calls": 415,
+          "falling_trees": 3,
+          "renderer_texture_mib": 897.415612220764,
+          "software_submission_ms": 5680.264,
+          "submitted_primitives": 899220,
+          "tick": 126,
+          "two_sided_surfaces": 6
+        }
+      ],
+      "msaa_enum": 1,
+      "profile": "High",
+      "raster": [
+        3840,
+        2160
+      ],
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "scale": 1.0,
+      "shader": "d294240cbf2d143ee64f0cbbc8325d9f549f83a1c01abbdf97810cc3480adc86",
+      "sightline": "89c39feb7a6790114b20e1a874d295325deaaf2b6946ac3cae1216c7018431fd"
+    },
+    {
+      "failures": [],
+      "measurements": [
+        {
+          "draw_calls": 412,
+          "falling_trees": 3,
+          "renderer_texture_mib": 806.455666542053,
+          "software_submission_ms": 1939.248,
+          "submitted_primitives": 778517,
+          "tick": 116,
+          "two_sided_surfaces": 4
+        },
+        {
+          "draw_calls": 412,
+          "falling_trees": 3,
+          "renderer_texture_mib": 806.448815345764,
+          "software_submission_ms": 870.512,
+          "submitted_primitives": 778519,
+          "tick": 121,
+          "two_sided_surfaces": 6
+        },
+        {
+          "draw_calls": 412,
+          "falling_trees": 3,
+          "renderer_texture_mib": 806.448815345764,
+          "software_submission_ms": 838.492,
+          "submitted_primitives": 778521,
+          "tick": 126,
+          "two_sided_surfaces": 6
+        }
+      ],
+      "msaa_enum": 0,
+      "profile": "Low",
+      "raster": [
+        3840,
+        2160
+      ],
+      "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "scale": 0.75,
+      "shader": "d294240cbf2d143ee64f0cbbc8325d9f549f83a1c01abbdf97810cc3480adc86",
+      "sightline": "89c39feb7a6790114b20e1a874d295325deaaf2b6946ac3cae1216c7018431fd"
+    }
+  ],
+  "scope": "Native software renderer workload across matched fall samples at three simulation ticks per preset",
+  "whole_frame_cpu_gpu_and_export_measurements": "pending"
+}
