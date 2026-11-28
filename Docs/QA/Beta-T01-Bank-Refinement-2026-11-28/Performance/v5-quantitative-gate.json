@@ -1,0 +1,44 @@
+{
+  "critic_id": "C6",
+  "candidate": "8e7200e9c3f82f73052580422e833287327865a4",
+  "passed": false,
+  "errors": [
+    "cpu_frame_ms must be finite, nonnegative and <= 10.0"
+  ],
+  "measurement": {
+    "candidate_commit": "8e7200e9c3f82f73052580422e833287327865a4",
+    "cpu_frame_ms": 597.747682,
+    "storage_download_mb": 298.728706,
+    "gpu_frame_ms_where_measurable": null,
+    "visible_triangles": 706470,
+    "draw_calls": 487,
+    "materials_visible": 84,
+    "texture_gpu_memory_mb": 1021.72522830963,
+    "process_memory_mb": 2533.82421875,
+    "physics_active_bodies": 5.0,
+    "animated_rigs_active": 7,
+    "npc_companion_active_population": 4,
+    "resolution": [
+      3840,
+      2160
+    ],
+    "render_scale": 1.0,
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "scene_state": [
+      "east_crowd",
+      "founding_clearing",
+      "south_gate",
+      "west_forest"
+    ],
+    "measurement_method": "Maximum of per-scene nearest-rank p95 Linux scheduler CPU on the Godot main thread during complete ordinary rendered frame intervals. Godot rendering runs automatically and there is no forced draw or synchronization in the measured window. Each sample spans exactly one physics tick, one process frame and actual positive render work. Engine and software-driver calls executed on main are included. Aggregate CPU and CPU outside viewport submission on the same native frames are reported separately. GPU is unmeasurable on llvmpipe.",
+    "known_unmeasured_fields": [
+      "Hardware GPU frame duration. Godot GL Compatibility returned zero; CPU software raster is separately recorded.",
+      "Physical-phone refresh, GPU and thermal behavior."
+    ],
+    "storage_delta_bytes_vs_43707b": -548864,
+    "lab_replay_sha256": "d71c1a45607d9b68ecb22663ec4ecdc20422f7dd71234fa2a84871bcc01bb3b7",
+    "download_receipt_sha256": "20c32f7d3f19fbd770326d8750b6d4ec23f461413e0fa50dcb051b882db3dbd2",
+    "lineage_sha256": "0d7a7ff9c732b0efa432992562e478df66f3c6f232afbc509b75520820a6741a"
+  },
+  "note": "Quantitative specialist gate; not T68/T69 certification."
+}

@@ -1,0 +1,196 @@
+{
+  "transport_kind": "external_independent_review_v1",
+  "reviewer": {
+    "kind": "agent_model",
+    "identity": "/root/capture",
+    "independent": true,
+    "provider": "OpenAI",
+    "model": "GPT-6-based Codex",
+    "request_or_run_id": "/root/capture"
+  },
+  "review": {
+    "task_id": "T01",
+    "critic_id": "C1",
+    "candidate_hash": "8e7200e9c3f82f73052580422e833287327865a4",
+    "input_manifest_hash": "350a22fc6d9b5a9cfa72bfeb5529d66bf9e0c2cda33e6b657648af30449933be",
+    "complete_evidence_index_sha256": "03fc9931f2925b89f35f7c68900026874818e12426ebe3838c3d38b3b2f0751a",
+    "reference_acceptance": {
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "phase": "final",
+      "scores_unrounded": true,
+      "score_averaging_used": false
+    },
+    "reference_sensitive_dimensions": [
+      "reference_fidelity",
+      "visual_language",
+      "cross_view_consistency"
+    ],
+    "reviewed_evidence": [
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Reference/Locked-A5-B2-forest.webp",
+        "sha256": "25b0e78c93f13ddadb8b815e7e19daf68485471d2be3fed0dd99bde8d00c48af",
+        "kind": "image",
+        "category": "reference",
+        "description": "Locked canopy clips from A at 5 seconds and B at 2 seconds",
+        "role": "reference",
+        "reference_id": "A"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Reference/Locked-B-006.00.png",
+        "sha256": "fd59dfe77a27d0e690954e473f680b62e7ee5c496dcd0e6fab3cacb1692b16ea",
+        "kind": "image",
+        "category": "reference",
+        "description": "B founding scene at 6 seconds",
+        "role": "reference",
+        "reference_id": "B"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Reference/B-camp-purchase.mp4",
+        "sha256": "140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760",
+        "kind": "video",
+        "category": "reference",
+        "description": "Archived 13-sample B founding excerpt at 5.4\u20136.6 seconds",
+        "role": "reference",
+        "reference_id": "B"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Reference/forest-lake.png",
+        "sha256": "3a50f68dc23339d36fd8d7c1690e91ac71ba7c0afff7bda0fdd6df5f6056fbbf",
+        "kind": "image",
+        "category": "reference",
+        "description": "Owner forest and lake concept pinned at a868ae89",
+        "role": "reference"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Reference/wood.png",
+        "sha256": "3b528ed8c5485f4c7433cb82223c7eb8081e5858bf5f90f7222778106719641b",
+        "kind": "image",
+        "category": "reference",
+        "description": "Owner wood visual pinned at a868ae89",
+        "role": "reference"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/Founding-clearing.jpg",
+        "sha256": "0a27ee36dd5514f80104a9515e673be02686350ca1985488e24cad845c31fb91",
+        "kind": "image",
+        "category": "stills",
+        "description": "Founding clearing at 1\u00d7 with hearth plot one bundle short",
+        "role": "candidate",
+        "camera": "portrait-founding"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/Founding-camp-built.jpg",
+        "sha256": "674232180ee87b63ced5b2d4cb21311971ecc0405c778fc6f0b29b0ebf996dcc",
+        "kind": "image",
+        "category": "stills",
+        "description": "Founding transition through the live buy action",
+        "role": "candidate",
+        "camera": "portrait-founding-built"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/00-entry.jpg",
+        "sha256": "5a986abc57e6bd81a8ba8ed5f8b7bf74f378164b17d8b69b53471c5c9e295f9d",
+        "kind": "image",
+        "category": "stills",
+        "description": "Actual touch departure through the south gate at Ultra, native 4K",
+        "role": "candidate",
+        "camera": "south-paid-gate"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/01-forest-edge.jpg",
+        "sha256": "aa8a96704dff74f06545418af65f12c2b0326e3c52efbf37675d61ac5daabb00",
+        "kind": "image",
+        "category": "stills",
+        "description": "West bank approach at normal zoom, native 4K",
+        "role": "candidate",
+        "camera": "west-bank-1x"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/02-forest-edge-pinch.jpg",
+        "sha256": "f4fc3101b0324a98682d2867728a954c0f4e086abaaced594506127926baed5c",
+        "kind": "image",
+        "category": "stills",
+        "description": "Player and bank inspection after real pinch to 2\u00d7, native 4K",
+        "role": "candidate",
+        "camera": "west-bank-2x"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/West-source-depleted.jpg",
+        "sha256": "9fd9f2832cab5d36a83f74e7edc01fda28f00bc36ee14e7d05ca69b9d50fdead",
+        "kind": "image",
+        "category": "stills",
+        "description": "Trees and material after an actual orbit harvest, native 4K",
+        "role": "candidate",
+        "camera": "west-depleted"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/West-source-recovered-away.jpg",
+        "sha256": "11bbc91d83b71d3b8880b0d18cb33407b89b3f48560d918b70d3e93fedc22d67",
+        "kind": "image",
+        "category": "stills",
+        "description": "Forest and restored distant proxy, native 4K",
+        "role": "candidate",
+        "camera": "west-away"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/West-source-return.jpg",
+        "sha256": "f917a77bd510a52d301b1abe46fc6e67aeb1b0563ed61576e7f84f16e1fe90fb",
+        "kind": "image",
+        "category": "stills",
+        "description": "Live bank source and player on return, native 4K",
+        "role": "candidate",
+        "camera": "west-return"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/East-bank-crowd.jpg",
+        "sha256": "06f73292275ae83092060ccfeb54d17ad3079e1f6bfeed0ca14f51f1915bcd2a",
+        "kind": "image",
+        "category": "stills",
+        "description": "East bank with staged active threat wave at normal scale",
+        "role": "candidate",
+        "camera": "portrait-east-crowd"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Stills/East-clearing-exit.jpg",
+        "sha256": "c1d6f476d5defbb4cd3c689b2cbcf35f01ae4225f71ed488768f27ca1ee9c42d",
+        "kind": "image",
+        "category": "stills",
+        "description": "Continued movement out of the east bank",
+        "role": "candidate",
+        "camera": "portrait-east-exit"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Traces/witness.json",
+        "sha256": "6dc67699c924efa0285e8cb04d3ff96f07f37350cd770804f1278ebbdbf06677",
+        "kind": "json",
+        "category": "traces",
+        "description": "Touch movement and collection/regrowth receipt"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Bank-Refinement-2026-11-28/Traces/bank-audit.json",
+        "sha256": "e45dc6602512d5131d7cc9dec7e01b5c717add6979f5c7ba80edfaac96286d9b",
+        "kind": "json",
+        "category": "traces",
+        "description": "Closed welded contours, exact hashes and triangle counts"
+      }
+    ],
+    "pixel_review_complete": true,
+    "independent_runtime": true,
+    "scores": {
+      "reference_fidelity": 9.2,
+      "visual_language": 9.3,
+      "cross_view_consistency": 10.0
+    },
+    "defects": [
+      "In both founding views, the near lower bank reads as a row of rounded tiered domes. At true 2\u00d7 west pinch, the compact pale highlight lies on the crown face, while a broad dark triangular flank descends from the apex. The locked A5/B2 trees carry broad pale faces, a few asymmetric eave cuts and a distinct slate-blue underside. The different placement of the light and shadow remains conspicuous at normal gameplay size.",
+      "The repeated rounded eave produces a row of short scalloped tabs in the leading bank, visible in the upper and lower founding rows and amplified at west 2\u00d7. The selected owner forest/lake silhouette allows variation between trees; the repeated bell-shaped contour suppresses that variation and the sharper branch boundaries visible in the locked recordings."
+    ],
+    "coverage_complete": true,
+    "confidence": "high",
+    "passed": false,
+    "status": "FAIL",
+    "approval_allowed": false,
+    "coverage_notes": "Reviewed all 17 hash-verified manifest entries, comprising four reference stills, the decoded 13-frame B founding excerpt, ten candidate readbacks and both technical traces. The founded and unfounded clearing read clearly; the earlier broad right-side gap is reduced. Default, pinch, return and staged threat views preserve the same coherent camera and show the same bank surface behavior. No cross-view-specific discontinuity was apparent. The west trace reports eight arrived waypoints, pickup 7 to 13 and same-ID renewal after 5.000 seconds. The mesh audit reports closed welded surfaces, unchanged trunk/maps and 2,340 crown plus 540 lip triangles per tree. These properties do not address the observed C1 shape and shading mismatch. The supplied C1 candidate evidence is still imagery; no claim is made about motion, benchmark performance, owner approval or downstream C2."
+  }
+}
