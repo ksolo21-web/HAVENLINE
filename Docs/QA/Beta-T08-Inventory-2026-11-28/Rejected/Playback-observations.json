@@ -1,0 +1,164 @@
+{
+  "frames": 180,
+  "first": {
+    "deposit": 75,
+    "pickup": 29,
+    "stock": 91
+  },
+  "preset": "Ultra",
+  "window": [
+    960,
+    540
+  ],
+  "checks": {
+    "All source packets deposit": true,
+    "Encoder accepts frames": true,
+    "Encoder connected": true,
+    "Exact meat balance": true,
+    "Exact stone balance": true,
+    "Exact wood balance": true,
+    "Native isolated save can write": true,
+    "Ordered source, actor, and shelf": true,
+    "Touch reaches warehouse approach": true
+  },
+  "max_flights": 9,
+  "camera_stayed": true,
+  "routes": {
+    "->carry": {
+      "packets": 9,
+      "units": 18,
+      "kind_counts": {
+        "wood": 3,
+        "stone": 3,
+        "meat": 3
+      },
+      "first_launch": 29,
+      "last_launch": 33,
+      "launch_pattern": [
+        [
+          29,
+          2
+        ],
+        [
+          30,
+          2
+        ],
+        [
+          31,
+          2
+        ],
+        [
+          32,
+          2
+        ],
+        [
+          33,
+          1
+        ]
+      ],
+      "last_in_flight": 49
+    },
+    "carry->storage": {
+      "packets": 18,
+      "units": 18,
+      "kind_counts": {
+        "wood": 6,
+        "stone": 6,
+        "meat": 6
+      },
+      "first_launch": 75,
+      "last_launch": 111,
+      "launch_pattern": [
+        [
+          75,
+          1
+        ],
+        [
+          78,
+          1
+        ],
+        [
+          80,
+          1
+        ],
+        [
+          82,
+          1
+        ],
+        [
+          84,
+          1
+        ],
+        [
+          86,
+          1
+        ],
+        [
+          88,
+          1
+        ],
+        [
+          90,
+          1
+        ],
+        [
+          92,
+          1
+        ],
+        [
+          94,
+          1
+        ],
+        [
+          96,
+          1
+        ],
+        [
+          98,
+          1
+        ],
+        [
+          100,
+          1
+        ],
+        [
+          103,
+          1
+        ],
+        [
+          105,
+          1
+        ],
+        [
+          107,
+          1
+        ],
+        [
+          109,
+          1
+        ],
+        [
+          111,
+          1
+        ]
+      ],
+      "last_in_flight": 126
+    }
+  },
+  "final_carried": {
+    "coal": 0,
+    "meat": 0,
+    "metal": 0,
+    "slate": 0,
+    "stone": 0,
+    "wood": 0
+  },
+  "final_stored": {
+    "coal": 0,
+    "meat": 6,
+    "metal": 0,
+    "slate": 0,
+    "stone": 6,
+    "wood": 6
+  }
+}
