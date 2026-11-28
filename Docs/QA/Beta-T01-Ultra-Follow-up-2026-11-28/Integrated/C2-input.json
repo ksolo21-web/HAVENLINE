@@ -1,0 +1,221 @@
+{
+  "task_id": "T01",
+  "candidate_commit": "25200e87d70ae27a6025453af5386f1168f4e0bb",
+  "critic_id": "C2",
+  "builder_identity": "/root",
+  "independent_reviewer_identity": "/root/capture",
+  "reference_sensitive_dimensions": [
+    "geometry_contact",
+    "clipping_seams",
+    "intentional_gap_integrity",
+    "cross_view_integrity"
+  ],
+  "complete_evidence_index_sha256": "b7be247b619a9bed4a1fe01bc64129a4d7ed2642f438e40cfc7f1db66a7ebbd8",
+  "groups": [
+    {
+      "id": "selected-reference",
+      "items": [
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Reference/Locked-A5-B2-forest.webp",
+          "sha256": "25b0e78c93f13ddadb8b815e7e19daf68485471d2be3fed0dd99bde8d00c48af",
+          "kind": "image",
+          "category": "reference",
+          "description": "Locked canopy clips from A at 5 seconds and B at 2 seconds",
+          "role": "reference",
+          "reference_id": "A"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Reference/Locked-B-006.00.png",
+          "sha256": "fd59dfe77a27d0e690954e473f680b62e7ee5c496dcd0e6fab3cacb1692b16ea",
+          "kind": "image",
+          "category": "reference",
+          "description": "B founding scene at 6 seconds",
+          "role": "reference",
+          "reference_id": "B"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Reference/B-camp-purchase.mp4",
+          "sha256": "140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760",
+          "kind": "video",
+          "category": "reference",
+          "description": "Archived 13-sample B founding excerpt at 5.4\u20136.6 seconds",
+          "role": "reference",
+          "reference_id": "B"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Reference/forest-lake.png",
+          "sha256": "3a50f68dc23339d36fd8d7c1690e91ac71ba7c0afff7bda0fdd6df5f6056fbbf",
+          "kind": "image",
+          "category": "reference",
+          "description": "Owner forest and lake concept pinned at a868ae89",
+          "role": "reference"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Reference/wood.png",
+          "sha256": "3b528ed8c5485f4c7433cb82223c7eb8081e5858bf5f90f7222778106719641b",
+          "kind": "image",
+          "category": "reference",
+          "description": "Owner wood visual pinned at a868ae89",
+          "role": "reference"
+        }
+      ]
+    },
+    {
+      "id": "native-gameplay",
+      "items": [
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/Founding-clearing.jpg",
+          "sha256": "5faaf2a2dfd098ea84c06828e1b21e3330c4b560084b0a3ab71ab51ba2a62b9b",
+          "kind": "image",
+          "category": "stills",
+          "description": "Founding clearing at 1\u00d7 with hearth plot one bundle short",
+          "role": "candidate",
+          "camera": "native-founding"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/Founding-camp-built.jpg",
+          "sha256": "577287d2fe27a0a34a0bc9afe15f6d61aaacdd828bd1de0e86a8694786590b86",
+          "kind": "image",
+          "category": "stills",
+          "description": "Founding transition through the live buy action",
+          "role": "candidate",
+          "camera": "native-founding-built"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/00-entry.jpg",
+          "sha256": "cbe923940c0e37b97c3c775b123adde49fcced3d52bd73bf311d0416af4beeff",
+          "kind": "image",
+          "category": "stills",
+          "description": "Actual touch departure through the south gate at Ultra, native 4K",
+          "role": "candidate",
+          "camera": "south-paid-gate"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/01-forest-edge.jpg",
+          "sha256": "84e881081c2419703928554f12a5f30c56f27c32d0c76df5866501aafe24571e",
+          "kind": "image",
+          "category": "stills",
+          "description": "West bank approach at normal zoom, native 4K",
+          "role": "candidate",
+          "camera": "west-bank-1x"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/02-forest-edge-pinch.jpg",
+          "sha256": "950ff5227df03c75abec67c91b5d42f1df20b854f50333bb094c64436461c50d",
+          "kind": "image",
+          "category": "stills",
+          "description": "Player and bank inspection after real pinch to 2\u00d7, native 4K",
+          "role": "candidate",
+          "camera": "west-bank-2x"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/West-source-depleted.jpg",
+          "sha256": "11c63374fb172866ed094324fda080a7b0447f13c3fb4add6384c86c1e480be5",
+          "kind": "image",
+          "category": "stills",
+          "description": "Trees and material after an actual orbit harvest, native 4K",
+          "role": "candidate",
+          "camera": "west-depleted"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/West-source-recovered-away.jpg",
+          "sha256": "d0fef5f390b4eb7f8404cdfa73ffcefa6bd9cf9ffb39e0bd7737819850b29d04",
+          "kind": "image",
+          "category": "stills",
+          "description": "Forest and restored distant proxy, native 4K",
+          "role": "candidate",
+          "camera": "west-away"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/West-source-return.jpg",
+          "sha256": "44f11e8e8042dfc0c0250a3291f14d43ff61e37d1fd110d9fb8945635fcd0f0a",
+          "kind": "image",
+          "category": "stills",
+          "description": "Live bank source and player on return, native 4K",
+          "role": "candidate",
+          "camera": "west-return"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/East-bank-crowd.jpg",
+          "sha256": "a6760d42dbb4f0a03bc98491533a38be8e50d72b084487ea10522b5380314871",
+          "kind": "image",
+          "category": "stills",
+          "description": "East bank with staged active threat wave at normal scale",
+          "role": "candidate",
+          "camera": "native-east-crowd"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Stills/East-clearing-exit.jpg",
+          "sha256": "9d2f8f1de13f82e3228bc556d1fe6ff8215046694b48748a47986b79d8e45f15",
+          "kind": "image",
+          "category": "stills",
+          "description": "Continued movement out of the east bank",
+          "role": "candidate",
+          "camera": "native-east-exit"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Motion/Integrated-bank-fall.mp4",
+          "sha256": "5c5e8ed743cf99e643978b7d54de61708f82d23b1bd557699892c2e6b5628466",
+          "kind": "video",
+          "category": "motion",
+          "description": "Three seconds of actual 1280\u00d7720 frames at fixed 60 Hz simulation through a bank pine's complete fall",
+          "role": "candidate",
+          "camera": "west-bank-pine-harvest-motion"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/FallingControls/116-regular.jpg",
+          "sha256": "d8f14447da618f8d5e79cacdc96bda804feab484e0b2beed8f7f1442bcd0e131",
+          "kind": "image",
+          "category": "fallingcontrols",
+          "description": "Unmodified gameplay rendering at the formerly failing fall pose 116",
+          "role": "candidate",
+          "camera": "west-fall-pose-116"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/FallingControls/121-regular.jpg",
+          "sha256": "9daab247bb0c4e519e2587746e3b71f41c77f412e61662550a11f2b7ef0f1e1b",
+          "kind": "image",
+          "category": "fallingcontrols",
+          "description": "Unmodified gameplay rendering at the formerly failing fall pose 121",
+          "role": "candidate",
+          "camera": "west-fall-pose-121"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/FallingControls/126-regular.jpg",
+          "sha256": "735ff83ad6b3bb426e9e92c209dbca21368445d38d9262e6afcd2d5611731ef9",
+          "kind": "image",
+          "category": "fallingcontrols",
+          "description": "Unmodified gameplay rendering at the formerly failing fall pose 126",
+          "role": "candidate",
+          "camera": "west-fall-pose-126"
+        }
+      ]
+    },
+    {
+      "id": "technical-receipts",
+      "items": [
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Traces/witness.json",
+          "sha256": "92cc34ab43dbb1e8249f501d0f642f2bc2e24f63e75f3e9a29762b3e76882bc3",
+          "kind": "json",
+          "category": "traces",
+          "description": "Touch movement and collection/regrowth receipt"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Traces/motion-frame-trace.json",
+          "sha256": "bb8b584372556e757d91e10efa25380d20d889b8c04d7d3e90e2f3cc1701cf9e",
+          "kind": "json",
+          "category": "traces",
+          "description": "Actual frame phase counts, original source ID, native GLB hash and time step"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Ultra-Follow-up-2026-11-28/Integrated/Traces/fall-control.json",
+          "sha256": "bd514d56470654b001121aed73eb57c16bbc5382978ea6e7bb3f7ece52e33876",
+          "kind": "json",
+          "category": "traces",
+          "description": "Matched fall pose source IDs and measured state"
+        }
+      ]
+    }
+  ]
+}
