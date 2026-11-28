@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-28",
+  "reviewer_agent": "/root/pet_roster_audit",
+  "scope": "Bounded prepublication formatting retest only: one trailing LF removed from each of three galleries. No repeated pixel review, semantic edit or expanded scope.",
+  "disposition": "PASS_BOUNDED_FORMAT_RETEST",
+  "score": 10.0,
+  "minimum_required": 9.9,
+  "all_mandatory_checks_pass": true,
+  "changes": [
+    {
+      "path": "gallery/hostiles.md",
+      "original_sha256": "4d8c3135566d98126461d9ed6ecbc4491409ed785556150c18d326f37ee05f1b",
+      "original_bytes": 9731,
+      "current_sha256": "c8333bca34388b66506137113d72c60511be25f6758a2115d4101d9fe0ae9d1f",
+      "current_bytes": 9730,
+      "old_equals_current_plus_one_lf": true,
+      "ends_with_one_newline": true,
+      "staged_equals_current": true
+    },
+    {
+      "path": "gallery/pets.md",
+      "original_sha256": "d8e3b515cff5cf0cc47a829d7254f564ecf9ecbf198ca418f0ba693bd8fee3d0",
+      "original_bytes": 4518,
+      "current_sha256": "0fe59fcc1779d5e8aeffd7eaf549107affacfc5d7e3db8dbd14e7c86b4316eb0",
+      "current_bytes": 4517,
+      "old_equals_current_plus_one_lf": true,
+      "ends_with_one_newline": true,
+      "staged_equals_current": true
+    },
+    {
+      "path": "gallery/wildlife.md",
+      "original_sha256": "d156e75c19fe1a3e88f57c1e2a1a6eb905eac97253c699691e19c2565ad9350e",
+      "original_bytes": 2570,
+      "current_sha256": "c79c1e09553651b393a29e3ba6401c4c0275a38d5d4da9a5de7cd66c117ec6e6",
+      "current_bytes": 2569,
+      "old_equals_current_plus_one_lf": true,
+      "ends_with_one_newline": true,
+      "staged_equals_current": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "EXACT_FORMAT_DELTA_gallery/hostiles.md",
+      "pass": true,
+      "evidence": "Current file plus exactly one LF recreates the original reviewed hash and byte count; current/staged bytes match and end with one newline."
+    },
+    {
+      "id": "EXACT_FORMAT_DELTA_gallery/pets.md",
+      "pass": true,
+      "evidence": "Current file plus exactly one LF recreates the original reviewed hash and byte count; current/staged bytes match and end with one newline."
+    },
+    {
+      "id": "EXACT_FORMAT_DELTA_gallery/wildlife.md",
+      "pass": true,
+      "evidence": "Current file plus exactly one LF recreates the original reviewed hash and byte count; current/staged bytes match and end with one newline."
+    },
+    {
+      "id": "ALL_OTHER_CANDIDATE_FILES_UNCHANGED",
+      "pass": true,
+      "evidence": "Restoring only the three EOF bytes in memory reproduces the complete original 139-file reviewed freeze."
+    },
+    {
+      "id": "ORIGINAL_REVIEW_PAIR_UNCHANGED",
+      "pass": true,
+      "evidence": {
+        "package-review.json": "fe5e303b354b4e04426e83cd81f4dce7f71d4617b592e44e0b24558e80e5284c",
+        "package-review.md": "387407cfd39bde2c3108f13092d438c4686fe3f0fc29528e645d4c0ae50244c0"
+      }
+    },
+    {
+      "id": "STAGED_DIFF_CHECK",
+      "pass": true,
+      "evidence": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "SELECTED_MANIFEST_UNCHANGED",
+      "pass": true,
+      "evidence": "No image selection, source, score or review binding changed."
+    }
+  ],
+  "defects": [],
+  "original_package_review_json_sha256": "fe5e303b354b4e04426e83cd81f4dce7f71d4617b592e44e0b24558e80e5284c",
+  "original_package_review_md_sha256": "387407cfd39bde2c3108f13092d438c4686fe3f0fc29528e645d4c0ae50244c0",
+  "prior_candidate_freeze_sha256": "9aa4ac7ee264dbc14727143777484ebbc210186c5cc7fb144759d05e956ff7f8",
+  "current_candidate_freeze_sha256_excluding_review_pairs": "4ec6dada586051597ac95ec1090d63a32d1ec19ed057a235db510370158ffb3c",
+  "candidate_files_in_freeze": 139,
+  "existing_files_verified": 141,
+  "total_files_after_adding_this_retest_pair": 143,
+  "approval_boundary": {
+    "original_local_static_package_acceptance_preserved": true,
+    "superseded_fields": "Only gallery/hostiles.md, gallery/pets.md and gallery/wildlife.md file hashes/byte counts from the original review; image/source/review identities remain unchanged.",
+    "remote_publication_verified": false,
+    "remote_publication_approved": false,
+    "runtime_approval": false,
+    "geometry_rig_animation_or_shipping_approval": false
+  },
+  "next_action": "Stage this additive retest pair; parent may provide published commit/tree and remote readback evidence for the separate publication verification."
+}

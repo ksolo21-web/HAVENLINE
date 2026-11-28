@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/map_screen_design",
+  "independent_of_image_builder": true,
+  "reviewed_at_utc": "2026-11-28T15:43:55.688809+00:00",
+  "scope": "Reopened selection review for one preserved six-view atlas sheet versus current eight-heading actor requirement",
+  "archive_id": "rabbit",
+  "target_design_id": "snowshoe-hare",
+  "source": {
+    "id": "rabbit",
+    "path": "archive-alternatives/rabbit.png",
+    "source_path": "Docs/Design/MissingRenderCoverage/2026-11-27/coverage-completion-01/selected/atlas-rabbit-turnaround.png",
+    "source_commit": "a868ae89cdf2f120b478aa0a48fff35e09cc465c",
+    "sha256": "fe892010b10cec172a4d20bd93c4c5e96500bb85adbb58381185455c0acc7409",
+    "git_blob_sha": "c6ec5ad0de507fcf364c2bb50b6fd91af50eb0bc"
+  },
+  "requirements_sha256": "57a12c320867d715e7112ede6c0a5c5682397917575e17e5a68bcfdd35722569",
+  "status": "NOT_SELECTED_INCOMPLETE_EIGHT_HEADING_REFERENCE",
+  "score": 7.5,
+  "score_is_unrounded": true,
+  "required_minimum": 9.9,
+  "target": 10,
+  "score_basis": "Minimum mandatory dimension; six supplied views divided by eight required views yields 7.5 for coverage. No averaging over failed gates. This is task-fit, not a general artwork-quality rating.",
+  "headings_present_count": 6,
+  "headings_required_count": 8,
+  "missing_headings": [
+    "opposite front three-quarter",
+    "opposite rear three-quarter"
+  ],
+  "mandatory_checks": [
+    {
+      "id": "eight_headings",
+      "pass": false,
+      "score": 7.5,
+      "evidence": "Only six of eight required headings are supplied."
+    },
+    {
+      "id": "cardinal_and_opposite_views",
+      "pass": false,
+      "score": 7.5,
+      "evidence": "Cardinal and opposite side views are present, but the required complete three-quarter coverage is missing two headings."
+    },
+    {
+      "id": "design_and_anatomy_consistency",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "The six existing depictions maintain a coherent design; target-species fit is separately qualified."
+    },
+    {
+      "id": "limbs_feet_tail_and_special_anatomy",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Full sheets and front/rear/opposite-side closeups show readable limbs, paw contact, ears and tail."
+    },
+    {
+      "id": "complete_framing",
+      "pass": false,
+      "score": 7.5,
+      "evidence": "No physical cutoff in the six supplied views; fails the no-missing-heading portion of the mandatory framing/coverage requirement."
+    },
+    {
+      "id": "havenline_style",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Rounded stylized 3D reference treatment is compatible; a different board background or title style is not a failure."
+    },
+    {
+      "id": "independent_actual_visual_review",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "Reviewer inspected the original full sheet and two meaningful detail composites; did not generate either alternative."
+    }
+  ],
+  "all_mandatory_checks_pass": false,
+  "observations": [
+    "Full sheet has exactly six labeled views: FRONT, LEFT, REAR, RIGHT, FRONT THREE-QUARTER and REAR THREE-QUARTER.",
+    "The displayed front three-quarter and rear three-quarter occupy opposite halves of the rotation; their corresponding opposite three-quarter views are absent.",
+    "Front and rear are distinguishable; opposite side silhouettes are present; all six existing depictions remain fully framed.",
+    "Chunky rounded anatomy, readable paws/ears/tail and coherent coat coloration fit the existing Havenline reference vocabulary.",
+    "The eight-heading requirement cannot be satisfied by duplicating, mirroring or relabeling these six views."
+  ],
+  "species_design_fit": {
+    "status": "NOT_ESTABLISHED_AS_THE_CURRENT_WINTER_HARE_DESIGN",
+    "observation": "The archived sheet is titled Atlas Rabbit and depicts a brown coat with a pale face/chest and plain brown outer ears. The current new Snowshoe Hare candidate depicts a white winter coat, dark ear tips and enlarged hind feet. The archive alone does not establish that it is the same selected species/design; no taxonomic conclusion is inferred solely from its title or colors.",
+    "is_decisive_blocker": false
+  },
+  "blocking_defects": [
+    {
+      "id": "A01",
+      "description": "Two required three-quarter headings are absent.",
+      "evidence": "Original full-sheet layout has two rows of three views."
+    }
+  ],
+  "detail_evidence": [
+    {
+      "path": "review/archive-alternatives/evidence/rabbit-front-rear.png",
+      "sha256": "1ea230fb6845f34a8ff204f026586fa5313dc89ea54c002e072a280bad5a73c9",
+      "source_rectangles_xyxy": [
+        [
+          195,
+          90,
+          400,
+          457
+        ],
+        [
+          1135,
+          90,
+          1355,
+          457
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crop; whole-sheet framing judged from original, not from cropped details."
+    },
+    {
+      "path": "review/archive-alternatives/evidence/rabbit-opposite-sides.png",
+      "sha256": "359d75706578b7487ee1be71e92709f9e9d9ca3e22df1ffebd19f7aea3685af2",
+      "source_rectangles_xyxy": [
+        [
+          615,
+          90,
+          925,
+          457
+        ],
+        [
+          150,
+          520,
+          470,
+          905
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crop; whole-sheet framing judged from original, not from cropped details."
+    }
+  ],
+  "comparison": {
+    "new_candidate_path": "generated/snowshoe-hare-r1.png",
+    "new_candidate_sha256": "bfd431d853880df06e2bf825fef999bcd5526d81d4ebe3bb8f61b74507566e6a",
+    "existing_independent_review": "review/new-wildlife/snowshoe-hare-r1-review.json",
+    "existing_review_sha256": "ab6fce1dfe44f513db7aa03bf807edb70a3b32058bddf65127f74a9fec3fed45",
+    "new_candidate_status": "PASS_STATIC_REFERENCE",
+    "new_candidate_score": 9.9,
+    "new_candidate_has_eight_views": true
+  },
+  "recommendation": "Keep the current passing new candidate selected. Retain the archived sheet unchanged as a supplementary historical design reference; do not count it as complete eight-heading coverage.",
+  "prior_art_is_bad": false,
+  "original_images_changed": false,
+  "prior_reviews_changed": false,
+  "runtime_approval": false,
+  "geometry_or_rig_approval": false,
+  "owner_art_selection": "PENDING_OWNER_REVIEW_AFTER_DELIVERY"
+}

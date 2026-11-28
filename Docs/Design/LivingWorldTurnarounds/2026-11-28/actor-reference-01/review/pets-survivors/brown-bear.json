@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-28",
+  "reviewer_agent": "/root/pet_roster_audit",
+  "independence": "Separate critic; did not generate, select historically, or modify these source images.",
+  "review_scope": "Fresh visual review for reuse of an existing static eight-heading 360 design-reference sheet only.",
+  "requirements_binding": {
+    "path": "REQUIREMENTS.json",
+    "sha256": "57a12c320867d715e7112ede6c0a5c5682397917575e17e5a68bcfdd35722569"
+  },
+  "policy_binding": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43"
+  },
+  "source_binding_manifest": {
+    "path": "pet-survivor-source-bindings.json",
+    "sha256": "b5a5ac749f31b8070d6712878efe7c51d2c0643472907685cb393ee66a167a99"
+  },
+  "acceptance": {
+    "target": 10,
+    "minimum_reference_dimension": 9.9,
+    "exact_10_style_rules_preserved": true,
+    "averaging_used": false
+  },
+  "approval_boundary": {
+    "static_reference_reuse_eligible": true,
+    "runtime_approval": false,
+    "geometry_or_rig_approval": false,
+    "animation_or_playback_approval": false,
+    "production_task_closeout": false,
+    "new_owner_design_approval_claimed": false
+  },
+  "limitations": [
+    "This report judges the inspected raster reference sheets; it does not certify unseen geometry, animation, gameplay, combat combos, flight, equipment deformation, performance or in-game camera appearance.",
+    "Angle labels describe the intended eight headings. This is a concept reference rotation, not a measured native-model turntable.",
+    "Existing historical receipts retain their original scope; these scores come from this fresh inspection rather than from copied historical approval."
+  ],
+  "design_id": "brown-bear",
+  "source": {
+    "id": "brown-bear",
+    "source_commit": "a868ae89cdf2f120b478aa0a48fff35e09cc465c",
+    "source_path": "Docs/Design/RenderArchive/2026-11-23/selected/animal-companions/pet_bear_01.png",
+    "local_path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/brown-bear.png",
+    "sha256": "7fd1fcfb469d4772ba04222fc92cdbe12fe0bef265d26cc7688a0bb8465d96e6",
+    "git_blob_sha": "4c57fff1e26cfe7bd029ce6c684ee9aed4dbeed4",
+    "bytes": 2277617
+  },
+  "image_dimensions": [
+    1536,
+    1024
+  ],
+  "observed_heading_coverage": [
+    "front",
+    "front-left",
+    "left",
+    "rear-left",
+    "rear",
+    "rear-right",
+    "right",
+    "front-right"
+  ],
+  "full_sheet_inspected": true,
+  "closeup_evidence": {
+    "design_id": "brown-bear",
+    "source_path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/brown-bear.png",
+    "source_sha256": "7fd1fcfb469d4772ba04222fc92cdbe12fe0bef265d26cc7688a0bb8465d96e6",
+    "evidence_path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/evidence/brown-bear-cardinal-closeups.png",
+    "evidence_sha256": "6017791518a55d4661c2398cae1238e39c2268ad57b07eb03b9be2da3d814824",
+    "method": "Native-resolution pixel crops on a labeled contact sheet; no resampling or source alteration. Crops use observed panel boundaries, not equal divisions.",
+    "panel_indices": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "source_pixel_bounds": [
+      [
+        9,
+        73,
+        378,
+        501
+      ],
+      [
+        738,
+        73,
+        1160,
+        501
+      ],
+      [
+        9,
+        501,
+        378,
+        947
+      ],
+      [
+        738,
+        501,
+        1160,
+        947
+      ]
+    ]
+  },
+  "observations": [
+    "Heavy brown body, rounded ears, short tail, broad muzzle and thick forelimbs remain consistent.",
+    "The left-side rope, pouches and hanging lantern remain grouped together; the right view correctly exposes a simpler harness side.",
+    "Centered front/rear, opposing profiles and four quarter views provide complete static directional coverage.",
+    "Large paws/claws, hindquarters and tail attachment remain readable and fully framed; the lantern is visibly suspended rather than intersecting the leg."
+  ],
+  "mandatory_checks": [
+    {
+      "requirement": "All eight planned headings present: front, front-left, left, rear-left, rear, rear-right, right, front-right",
+      "status": "PASS",
+      "evidence": "All eight labeled panels visually inspected in the full sheet."
+    },
+    {
+      "requirement": "Actual cardinal front/back and distinct opposite sides; three-quarter views make a coherent rotation",
+      "status": "PASS",
+      "evidence": "Front/rear symmetry and distinct opposite profiles confirmed; quarter views inspected for coherent rotation."
+    },
+    {
+      "requirement": "Consistent design identity, silhouette, proportions, coloration, anatomy and accessories across angles",
+      "status": "PASS",
+      "evidence": "Actor-specific silhouette, colors and equipment compared across all eight views."
+    },
+    {
+      "requirement": "Clear anatomy and contact: limbs, feet, hooves/paws, ears, tail attachment, antlers/wings where applicable",
+      "status": "PASS",
+      "evidence": "Visible limbs, feet, ears, tail/wings or clothing contact inspected in the full sheet and cardinal closeups."
+    },
+    {
+      "requirement": "Readable complete framing with no cutoff, duplicate substitute view, missing panel or obscuring layout",
+      "status": "PASS",
+      "evidence": "Full-sheet border, panel coverage, extremities and labels inspected."
+    },
+    {
+      "requirement": "Match established chunky rounded stylized3D Havenline reference style",
+      "status": "PASS",
+      "evidence": "Existing selected source design retained exactly; chunky rounded proportions, rendered materials and winter palette match the established source set."
+    },
+    {
+      "requirement": "Separate critic inspects real full sheets and useful closeups; repair failures and retest",
+      "status": "PASS",
+      "evidence": "Separate critic /root/pet_roster_audit opened actual full images and native-resolution cardinal crop evidence."
+    }
+  ],
+  "scores": {
+    "eight_heading_coverage": 10.0,
+    "cardinal_and_quarter_view_coherence": 10.0,
+    "design_identity_and_cross_view_consistency": 10.0,
+    "visible_anatomy_and_contact": 10.0,
+    "framing_and_readability": 10.0,
+    "established_style_match": 10.0,
+    "evidence_and_source_binding": 10.0
+  },
+  "minimum_applicable_dimension_score": 10.0,
+  "all_mandatory_checks_pass": true,
+  "known_unapproved_deviations": [],
+  "required_repairs": [],
+  "disposition": "PASS_STATIC_REFERENCE_REUSE"
+}

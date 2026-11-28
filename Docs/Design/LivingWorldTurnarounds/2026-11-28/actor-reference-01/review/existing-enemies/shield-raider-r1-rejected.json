@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "design_id": "shield-raider",
+  "candidate_revision": "r1",
+  "reviewer_agent": "/root/requirements_critic",
+  "review_date": "2026-11-28",
+  "scope": "Actual static full-sheet and side/gear crop review; not native geometry or motion.",
+  "image": {
+    "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/shield-raider.png",
+    "sha256": "578177b4b6de9093c5df3b5655998b42a4aef17d1666c734b35fab64694eebd9",
+    "size_bytes": 1895612
+  },
+  "source_reference": {
+    "commit": "a868ae89cdf2f120b478aa0a48fff35e09cc465c",
+    "path": "Docs/Design/InvaderTurnarounds/2026-11-24/roster-expansion-02/selected/shield-raider-turnaround.png",
+    "sha256": "578177b4b6de9093c5df3b5655998b42a4aef17d1666c734b35fab64694eebd9"
+  },
+  "policy_binding": {
+    "commit": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "application": "Scoped static artwork comparison only; no task final closure, implementation, rig, motion, device or shipping approval. Stronger exact10 gates remain applicable to those later claims."
+  },
+  "verdict": "REJECT_STATIC_REFERENCE_REPAIR_REQUIRED",
+  "score": 9.2,
+  "minimum_required": 9.9,
+  "all_mandatory_checks_passed": false,
+  "scores": {
+    "eight_view_coverage": 10.0,
+    "cardinal_and_opposite_side_readability": 9.2,
+    "cross_view_design_identity": 9.2,
+    "visible_anatomy_or_mechanical_construction": 10.0,
+    "pose_and_prop_consistency": 9.2,
+    "stylized_form_material_and_palette": 10.0,
+    "complete_framing_and_readable_labels": 10.0,
+    "source_identity_and_honest_scope": 10.0
+  },
+  "mandatory_checks": {
+    "eight_views_present": true,
+    "framing_style_and_other_major_features": true,
+    "fixed_shield_plane_consistent_in_side_views": false
+  },
+  "defects": [
+    {
+      "id": "SHIELD01",
+      "location": "LEFT (90\u00b0) top-row third panel and RIGHT (270\u00b0) bottom-row third panel",
+      "description": "The left profile presents a broad nearly frontal shield face, while the opposite profile presents substantial inner-face exposure; these side projections do not preserve the shield orientation shown by the front/rear pose.",
+      "required_repair": "Keep the selected costume, shield design, hands and other six views; correct both side profiles to show the shield edge following one fixed shield-to-forearm/torso angle.",
+      "repaired_in": "shield-raider-r2.json",
+      "status_of_original_image": "REJECTED_UNCHANGED"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/shield-raider.png",
+      "sha256": "578177b4b6de9093c5df3b5655998b42a4aef17d1666c734b35fab64694eebd9",
+      "size_bytes": 1895612
+    },
+    {
+      "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/inspection-crops/shield-raider-gear-contact.png",
+      "sha256": "6eb63ab48a7f54d6676417fe8639ea3d4a670a61dcc34ef84d0bb88d948d2ab0",
+      "size_bytes": 468142
+    }
+  ],
+  "runtime_score": null,
+  "runtime_approval": false
+}

@@ -1,0 +1,350 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-28",
+  "reviewer_agent": "/root/pet_roster_audit",
+  "review_scope": "Final local static-reference package assembly and navigation, including the bounded rabbit/squirrel appendix. This is separate from image creation and package building; it reuses source-bound independent visual judgments without rescoring images.",
+  "disposition": "PASS_LOCAL_STATIC_REFERENCE_PACKAGE",
+  "minimum_required": 9.9,
+  "target": 10,
+  "scores": {
+    "scope_and_roster_completeness": 10.0,
+    "selection_source_and_review_identity": 10.0,
+    "gallery_navigation_and_category_mapping": 10.0,
+    "evidence_and_original_custody": 10.0,
+    "rejected_history_and_retest_binding": 10.0,
+    "bounded_archive_delta": 10.0,
+    "additive_change_isolation": 10.0,
+    "honest_approval_scope_and_resume_state": 10.0
+  },
+  "minimum_applicable_dimension_score": 10.0,
+  "all_mandatory_checks_pass": true,
+  "candidate_binding": {
+    "repository": "ksolo21-web/HAVENLINE",
+    "base_commit": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+    "frozen_plan_commit": "c9e21904fde02d20efdebf625451a1d4814695d5",
+    "package_prefix": "Docs/Design/LivingWorldTurnarounds/2026-11-28/actor-reference-01",
+    "selected_manifest_sha256": "33eb8fce463f043163b90a15b0cf7579d243dfc55dcc6a8dcd230e76c7dd82af",
+    "requirements_sha256": "57a12c320867d715e7112ede6c0a5c5682397917575e17e5a68bcfdd35722569",
+    "candidate_roster_sha256": "0bdca111d53a45bf5eaa5191bd9d18f307884dd5f0456c1ec2488978a0c699e4",
+    "reviewed_file_count_excluding_this_review": 139,
+    "reviewed_file_hash_manifest_sha256": "9aa4ac7ee264dbc14727143777484ebbc210186c5cc7fb144759d05e956ff7f8",
+    "self_review_files_excluded_from_freeze": [
+      "review/package/package-review.json",
+      "review/package/package-review.md"
+    ],
+    "freeze_reproduction": "Sort all package files by relative path, excluding this review JSON and Markdown; record path, sha256 and bytes. Hash UTF-8 JSON with sort_keys=True and separators=(comma,colon).",
+    "additional_bound_files": {
+      "README.md": "6f4c90424e008b6f5a60f10ee355856e8f9feac5f77549858df3b9a5cb65621c",
+      "source-map.json": "b00234d0237b182728a0044abf1a3bdd81e8542e82c3fd907c7a718d7b145120",
+      "evidence-manifest.json": "d6e008b106ba182d13ac01f8419bfdfb3af55ebb01f64e744d3c8f4664a8ffd3",
+      "CHECKPOINT.json": "e8cf454d519b2b2dac26cc59e6182d0f33308bcce106750fc170d564810f806d",
+      "review/README.md": "a63c45c5e626b4bb882f4596e7b8e3857703abc718eb93e00ba677900ec7f582",
+      "review/package/input-audit.json": "a32c3e40c213ebaf38304414979941ac833a76bf608458be674adb6964277bd3",
+      "review/package/root-verification.json": "57db45bd21ab30493a608465c750e62eceb21473377259c3af185d51dc48979f"
+    }
+  },
+  "counts": {
+    "selected_sheets": 29,
+    "labeled_views": 232,
+    "categories": {
+      "hostile": 14,
+      "peaceful_prey": 6,
+      "allied_pet": 7,
+      "survivor_reference": 2
+    },
+    "dispositions": {
+      "REUSED_UNCHANGED": 23,
+      "REPAIRED": 1,
+      "NEW": 5
+    },
+    "actual_evidence_images": 39,
+    "frozen_copies_verified": 127,
+    "preserved_original_candidate_bindings": 24,
+    "supplemental_archive_bindings": 2,
+    "gallery_files": 4,
+    "selected_visual_minimum_score": 9.9,
+    "selected_scores_unchanged": {
+      "10.0": 24,
+      "9.9": 5
+    }
+  },
+  "verifier": {
+    "command": "python scripts/verify_package.py",
+    "exit_code": 0,
+    "result": {
+      "status": "PASS_PACKAGE_INTEGRITY_AND_NAVIGATION",
+      "checks_passed": 687,
+      "selected_sheets": 29,
+      "labeled_views": 232,
+      "categories": {
+        "hostile": 14,
+        "peaceful_prey": 6,
+        "allied_pet": 7,
+        "survivor_reference": 2
+      },
+      "dispositions": {
+        "REUSED_UNCHANGED": 23,
+        "REPAIRED": 1,
+        "NEW": 5
+      },
+      "minimum_visual_review_score": 9.9,
+      "all_mandatory_visual_checks_pass": true,
+      "evidence_images": 39,
+      "selected_manifest_sha256": "33eb8fce463f043163b90a15b0cf7579d243dfc55dcc6a8dcd230e76c7dd82af",
+      "runtime_approval": false,
+      "native_mesh_or_animation_approval": false
+    },
+    "script": {
+      "path": "scripts/verify_package.py",
+      "sha256": "8a5e2f2e6ba7212eb708b0c4f82ba2f0d6a837bfaece425e681f5c489bc3f15d",
+      "bytes": 9048
+    }
+  },
+  "mandatory_checks": [
+    {
+      "id": "SELECTION_FREEZE_UNCHANGED",
+      "status": "PASS",
+      "evidence": "Selected manifest retains the parent-frozen hash after the archive appendix."
+    },
+    {
+      "id": "PACKAGE_VERIFIER",
+      "status": "PASS",
+      "evidence": {
+        "status": "PASS_PACKAGE_INTEGRITY_AND_NAVIGATION",
+        "checks_passed": 687,
+        "selected_sheets": 29,
+        "labeled_views": 232,
+        "categories": {
+          "hostile": 14,
+          "peaceful_prey": 6,
+          "allied_pet": 7,
+          "survivor_reference": 2
+        },
+        "dispositions": {
+          "REUSED_UNCHANGED": 23,
+          "REPAIRED": 1,
+          "NEW": 5
+        },
+        "minimum_visual_review_score": 9.9,
+        "all_mandatory_visual_checks_pass": true,
+        "evidence_images": 39,
+        "selected_manifest_sha256": "33eb8fce463f043163b90a15b0cf7579d243dfc55dcc6a8dcd230e76c7dd82af",
+        "runtime_approval": false,
+        "native_mesh_or_animation_approval": false
+      }
+    },
+    {
+      "id": "ROSTER_AND_CATEGORIES",
+      "status": "PASS",
+      "evidence": "29 identities: 14 hostile, 6 peaceful prey, 7 allied pets and 2 survivor references."
+    },
+    {
+      "id": "DISPOSITIONS",
+      "status": "PASS",
+      "evidence": "23 unchanged originals, 5 new wildlife, 1 repaired Shield Raider."
+    },
+    {
+      "id": "HONEST_SCORES",
+      "status": "PASS",
+      "evidence": "24 selected sheets remain 10/10; five new sheets remain 9.9/10. No reassignment or averaging."
+    },
+    {
+      "id": "ALL_SELECTED_IMAGE_AND_REVIEW_BINDINGS",
+      "status": "PASS",
+      "evidence": "All 29 packaged image SHA-256/Git blob identities and selected review paths/hashes match the normalized final selection in the unchanged input audit."
+    },
+    {
+      "id": "EXACT_FROZEN_COPY_CUSTODY",
+      "status": "PASS",
+      "evidence": {
+        "verified_copies": 127,
+        "differences": []
+      }
+    },
+    {
+      "id": "PINNED_ORIGINAL_PRESERVATION",
+      "status": "PASS",
+      "evidence": "All 24 original candidate sources match their pinned Git objects and unchanged base-tree bytes, including rejected Shield Raider r1."
+    },
+    {
+      "id": "LATE_ARCHIVE_DELTA",
+      "status": "PASS",
+      "evidence": "Both six-view alternatives remain supplemental. Their pinned originals, exact review copies and four evidence images are verified; no selected image changes."
+    },
+    {
+      "id": "EVIDENCE_COUNT",
+      "status": "PASS",
+      "evidence": "39 unique inspection PNGs: 34 final-image details, 1 rejected-shield detail, 4 archive-alternative details."
+    },
+    {
+      "id": "REJECTION_AND_REPAIR_HISTORY",
+      "status": "PASS",
+      "evidence": "R1 remains rejected; r2 closes SHIELD01 with fresh review evidence and is the sole selected shield image."
+    },
+    {
+      "id": "GALLERY_hostile",
+      "status": "PASS",
+      "evidence": {
+        "file": "gallery/hostiles.md",
+        "rendered_selected_sheets": 14,
+        "correct_category_and_back_link": true
+      }
+    },
+    {
+      "id": "GALLERY_peaceful_prey",
+      "status": "PASS",
+      "evidence": {
+        "file": "gallery/wildlife.md",
+        "rendered_selected_sheets": 6,
+        "correct_category_and_back_link": true
+      }
+    },
+    {
+      "id": "GALLERY_allied_pet",
+      "status": "PASS",
+      "evidence": {
+        "file": "gallery/pets.md",
+        "rendered_selected_sheets": 7,
+        "correct_category_and_back_link": true
+      }
+    },
+    {
+      "id": "GALLERY_survivor_reference",
+      "status": "PASS",
+      "evidence": {
+        "file": "gallery/survivors.md",
+        "rendered_selected_sheets": 2,
+        "correct_category_and_back_link": true
+      }
+    },
+    {
+      "id": "FOUR_GALLERIES_ONLY",
+      "status": "PASS",
+      "evidence": {
+        "hostiles.md": 14,
+        "wildlife.md": 6,
+        "pets.md": 7,
+        "survivors.md": 2
+      }
+    },
+    {
+      "id": "UPDATED_APPENDIX_NAVIGATION",
+      "status": "PASS",
+      "evidence": "README and portable review index link the appendix and report the final 39 evidence images."
+    },
+    {
+      "id": "SCOPE_AND_REMOTE_BOUNDARY",
+      "status": "PASS",
+      "evidence": "Static-only acceptance and pending owner art review are explicit. Remote commit/tree readback remains pending; no shipping or runtime claim."
+    },
+    {
+      "id": "ADDITIVE_PREFIX_ISOLATION",
+      "status": "PASS",
+      "evidence": {
+        "base_commit": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+        "local_head": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+        "local_branch": "art/living-world-turnarounds-local",
+        "new_files_before_review": 139,
+        "outside_prefix": [],
+        "tracked_files_modified_or_deleted": [],
+        "prefix_was_absent_in_base": true
+      }
+    },
+    {
+      "id": "ARCHIVED_WORKFLOW_BOUNDARY",
+      "status": "PASS",
+      "evidence": "Operational .github remains absent in the reviewed base; this package adds only the design prefix."
+    },
+    {
+      "id": "EXACT_CANDIDATE_STABLE",
+      "status": "PASS",
+      "evidence": "Every reviewed package file retains its start-of-review hash through the final checks."
+    },
+    {
+      "id": "ROOT_VERIFICATION_RECEIPT_MATCH",
+      "status": "PASS",
+      "evidence": "Saved root-verification.json equals the independent rerun result: 687 passing checks, 39 evidence PNGs, identical selected-manifest hash."
+    }
+  ],
+  "defects": [],
+  "gallery_files": [
+    {
+      "path": "gallery/hostiles.md",
+      "sha256": "4d8c3135566d98126461d9ed6ecbc4491409ed785556150c18d326f37ee05f1b",
+      "bytes": 9731
+    },
+    {
+      "path": "gallery/wildlife.md",
+      "sha256": "d156e75c19fe1a3e88f57c1e2a1a6eb905eac97253c699691e19c2565ad9350e",
+      "bytes": 2570
+    },
+    {
+      "path": "gallery/pets.md",
+      "sha256": "d8e3b515cff5cf0cc47a829d7254f564ecf9ecbf198ca418f0ba693bd8fee3d0",
+      "bytes": 4518
+    },
+    {
+      "path": "gallery/survivors.md",
+      "sha256": "33a51075e00730febaa88775aaf7b12bf8c7e908256fd46664ec79f3e578298d",
+      "bytes": 2752
+    }
+  ],
+  "bounded_archive_delta": [
+    {
+      "archive_id": "rabbit",
+      "source_commit": "a868ae89cdf2f120b478aa0a48fff35e09cc465c",
+      "repository_path": "Docs/Design/MissingRenderCoverage/2026-11-27/coverage-completion-01/selected/atlas-rabbit-turnaround.png",
+      "sha256": "fe892010b10cec172a4d20bd93c4c5e96500bb85adbb58381185455c0acc7409",
+      "git_blob_sha": "c6ec5ad0de507fcf364c2bb50b6fd91af50eb0bc",
+      "pinned_url": "https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/MissingRenderCoverage/2026-11-27/coverage-completion-01/selected/atlas-rabbit-turnaround.png",
+      "exists_in_base_tree": false,
+      "headings_present": 6,
+      "headings_required": 8,
+      "disposition": "NOT_SELECTED_INCOMPLETE_EIGHT_HEADING_REFERENCE",
+      "current_selected_design_id": "snowshoe-hare",
+      "current_selected_sha256": "bfd431d853880df06e2bf825fef999bcd5526d81d4ebe3bb8f61b74507566e6a",
+      "detail_images_verified": 2,
+      "pass": true
+    },
+    {
+      "archive_id": "squirrel",
+      "source_commit": "a868ae89cdf2f120b478aa0a48fff35e09cc465c",
+      "repository_path": "Docs/Design/MissingRenderCoverage/2026-11-27/coverage-completion-01/selected/atlas-squirrel-turnaround.png",
+      "sha256": "97f94960e79b97ae48e3b5bc70952efa50620693060ce71f2cf08b88f80fb5b8",
+      "git_blob_sha": "814ed8d7e159f96bf0b96f181d148483cfe91d6a",
+      "pinned_url": "https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/MissingRenderCoverage/2026-11-27/coverage-completion-01/selected/atlas-squirrel-turnaround.png",
+      "exists_in_base_tree": false,
+      "headings_present": 6,
+      "headings_required": 8,
+      "disposition": "NOT_SELECTED_INCOMPLETE_EIGHT_HEADING_REFERENCE",
+      "current_selected_design_id": "red-squirrel",
+      "current_selected_sha256": "eda4f1cafe3aa74b6fe21b224ba830046d83232a25e52c81905491699f56c6a3",
+      "detail_images_verified": 2,
+      "pass": true
+    }
+  ],
+  "notes": [
+    "All four actual Markdown gallery files, README, portable review index, manifests, checkpoint and verifier source were read. Navigation targets and pinned Git sources were resolved from exact repository objects.",
+    "The 24 original candidate image paths exist unchanged in the a4e643ae base. The two late supplemental originals are held at the separately pinned a868ae89 commit and resolve through source-map URLs; their paths do not exist in the base tree.",
+    "The 39 evidence images include all prior 35 plus the four late archive comparison crops. The input audit is retained unchanged with its accurate earlier 35-image scope.",
+    "All source images, earlier report bytes, rejection evidence and the original selected-manifest freeze are preserved. The appendix does not change the actor set or final image selection."
+  ],
+  "approval_boundary": {
+    "local_static_package_accepted": true,
+    "remote_publication_verified": false,
+    "remote_publication_approved": false,
+    "remote_readback_evidence": "NOT_YET_SUPPLIED",
+    "new_or_repaired_art_owner_selection": "PENDING_OWNER_REVIEW_AFTER_DELIVERY",
+    "native_mesh_approval": false,
+    "rig_or_animation_approval": false,
+    "runtime_approval": false,
+    "task_closeout_or_shipping_approval": false
+  },
+  "next_action": "Parent supplies the published commit/tree and exact remote readback receipt for a separate publication verification. No remote publication success is certified by this local review.",
+  "source_preservation_summary": {
+    "original_candidates_verified": 24,
+    "all_originals_unchanged_in_base": true,
+    "full_identity_records": "source-map.json and review/package/input-audit.json",
+    "source_commit": "a868ae89cdf2f120b478aa0a48fff35e09cc465c"
+  }
+}

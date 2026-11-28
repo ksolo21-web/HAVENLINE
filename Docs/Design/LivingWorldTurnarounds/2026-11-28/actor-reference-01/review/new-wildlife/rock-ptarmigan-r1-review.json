@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/map_screen_design",
+  "independent_of_image_builder": true,
+  "reviewed_at_utc": "2026-11-28T15:33:52.364087+00:00",
+  "scope": "Static eight-heading raster design reference only",
+  "design_id": "rock-ptarmigan",
+  "name": "Rock Ptarmigan",
+  "source": {
+    "path": "generated/rock-ptarmigan-r1.png",
+    "sha256": "c338b62e2875b57ae88352200630bd1fdedad0ef41e520316d62af1f55863956",
+    "git_blob_sha": "76530271d5abf0676010e52f775082b58a76275a",
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "requirements_sha256": "57a12c320867d715e7112ede6c0a5c5682397917575e17e5a68bcfdd35722569",
+  "status": "PASS_STATIC_REFERENCE",
+  "score": 9.9,
+  "score_is_unrounded": true,
+  "required_minimum": 9.9,
+  "target": 10,
+  "mandatory_checks": [
+    {
+      "id": "eight_headings",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "All eight planned panels visually inspected on the full sheet."
+    },
+    {
+      "id": "cardinal_and_opposite_views",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Front, rear, left, right and coherent intermediate directions are visually distinguishable; labels are not treated as measured native camera poses."
+    },
+    {
+      "id": "design_and_anatomy_consistency",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Identity, proportions, coloration and species-specific structures remain coherent in full-sheet and detail inspection."
+    },
+    {
+      "id": "limbs_feet_tail_and_special_anatomy",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Complementary crops and full views show readable anatomy and grounded contact at static reference resolution."
+    },
+    {
+      "id": "complete_framing",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "No missing panel, duplicated substitute heading or visible cutoff found."
+    },
+    {
+      "id": "havenline_style",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Chunky rounded stylized 3D treatment matches inspected existing Tundra Stag and Guardian Dog reference vocabulary."
+    },
+    {
+      "id": "independent_actual_visual_review",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "Reviewer did not generate these images; actual originals and useful detail crops were viewed."
+    }
+  ],
+  "all_mandatory_checks_pass": true,
+  "observations": [
+    "Eight distinct headings include direct front and rear and both true side silhouettes.",
+    "White rounded plumage, black eye marks, red brow marks, dark beak and dark tail band remain consistent through the rotation.",
+    "Folded wings, tail, feathered lower legs and foot contact are visible from complementary views; the rear view exposes a different wing/tail arrangement from the front.",
+    "No beak, wingtip, tail or toe is cropped; labels remain separate from the animal."
+  ],
+  "inspection_focus": "Folded wing layering, rear tail band, beak, feathered legs and feet.",
+  "full_sheet_viewed": true,
+  "detail_evidence": [
+    {
+      "path": "review/new-wildlife/evidence/rock-ptarmigan-r1-front-rear.png",
+      "sha256": "dbf1c37382e69a94c54645ea69a9e88e1b5cd5f5c9dd8a67ebeb07eed32b8c9d",
+      "source_rectangles_xyxy": [
+        [
+          78,
+          95,
+          286,
+          420
+        ],
+        [
+          78,
+          500,
+          286,
+          825
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    },
+    {
+      "path": "review/new-wildlife/evidence/rock-ptarmigan-r1-opposite-profiles.png",
+      "sha256": "8c9fbbc314d3219a7ab4d69c29e11c1ad6db3a92dd521d39338d381403aaae6d",
+      "source_rectangles_xyxy": [
+        [
+          730,
+          100,
+          1155,
+          420
+        ],
+        [
+          730,
+          500,
+          1155,
+          830
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    }
+  ],
+  "blocking_defects": [],
+  "nonblocking_limits": [
+    "Fine fur, feather or quill detail is pictorial; this review does not assert identical hidden topology across images.",
+    "A static raster sheet cannot certify native mesh, rig, animation, collisions, gait, combat, performance or runtime implementation."
+  ],
+  "geometry_or_rig_approval": false,
+  "runtime_approval": false,
+  "owner_art_selection": "PENDING_OWNER_REVIEW_AFTER_DELIVERY",
+  "next_action": "Eligible for inclusion as a passing static reference; retain exact original and provenance."
+}

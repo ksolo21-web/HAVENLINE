@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/map_screen_design",
+  "independent_of_image_builder": true,
+  "reviewed_at_utc": "2026-11-28T15:33:52.364087+00:00",
+  "scope": "Static eight-heading raster design reference only",
+  "design_id": "woodland-caribou",
+  "name": "Woodland Caribou",
+  "source": {
+    "path": "generated/woodland-caribou-r1.png",
+    "sha256": "1f2c920dc6572d551d44c8461477720e5afe0cb3f8006622379874b2051a0a3c",
+    "git_blob_sha": "38f3f1cf3587e29951f9e7cc4b2ae385aa442373",
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "requirements_sha256": "57a12c320867d715e7112ede6c0a5c5682397917575e17e5a68bcfdd35722569",
+  "status": "PASS_STATIC_REFERENCE",
+  "score": 9.9,
+  "score_is_unrounded": true,
+  "required_minimum": 9.9,
+  "target": 10,
+  "mandatory_checks": [
+    {
+      "id": "eight_headings",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "All eight planned panels visually inspected on the full sheet."
+    },
+    {
+      "id": "cardinal_and_opposite_views",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Front, rear, left, right and coherent intermediate directions are visually distinguishable; labels are not treated as measured native camera poses."
+    },
+    {
+      "id": "design_and_anatomy_consistency",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Identity, proportions, coloration and species-specific structures remain coherent in full-sheet and detail inspection."
+    },
+    {
+      "id": "limbs_feet_tail_and_special_anatomy",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Complementary crops and full views show readable anatomy and grounded contact at static reference resolution."
+    },
+    {
+      "id": "complete_framing",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "No missing panel, duplicated substitute heading or visible cutoff found."
+    },
+    {
+      "id": "havenline_style",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Chunky rounded stylized 3D treatment matches inspected existing Tundra Stag and Guardian Dog reference vocabulary."
+    },
+    {
+      "id": "independent_actual_visual_review",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "Reviewer did not generate these images; actual originals and useful detail crops were viewed."
+    }
+  ],
+  "all_mandatory_checks_pass": true,
+  "observations": [
+    "All eight headings are present and distinct, including direct front/rear and both full-length side profiles.",
+    "Stocky body, broad muzzle, cream neck ruff, darker lower legs and short pale tail remain consistent.",
+    "Paired antler bases and beam/tine silhouettes remain visually coherent across the inspected front, front-left and opposite-profile crops; no detached antler or visible head intersection was found. Profile overlap does not establish hidden native topology.",
+    "Split hooves, four-leg stance, hind-leg bends, tail attachment and ground contact are clear in complementary views.",
+    "Antler tips and hooves remain within the panels."
+  ],
+  "inspection_focus": "Antler bases and silhouettes, hoof splits, hind-leg bends and tail attachment.",
+  "full_sheet_viewed": true,
+  "detail_evidence": [
+    {
+      "path": "review/new-wildlife/evidence/woodland-caribou-r1-antlers.png",
+      "sha256": "6c9751614af34eac0af8bdc8f37720fd0602edc338e6f4aa1702d58507a281f8",
+      "source_rectangles_xyxy": [
+        [
+          95,
+          75,
+          275,
+          205
+        ],
+        [
+          390,
+          75,
+          595,
+          205
+        ],
+        [
+          755,
+          75,
+          945,
+          220
+        ],
+        [
+          945,
+          487,
+          1115,
+          620
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    },
+    {
+      "path": "review/new-wildlife/evidence/woodland-caribou-r1-feet-tail.png",
+      "sha256": "b7531b030ee808178416446965995ddb2600e9cc1df7bac6a98910d8b6e71b78",
+      "source_rectangles_xyxy": [
+        [
+          405,
+          290,
+          665,
+          415
+        ],
+        [
+          1180,
+          175,
+          1490,
+          420
+        ],
+        [
+          95,
+          585,
+          275,
+          830
+        ],
+        [
+          740,
+          585,
+          1135,
+          830
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    }
+  ],
+  "blocking_defects": [],
+  "nonblocking_limits": [
+    "Fine fur, feather or quill detail is pictorial; this review does not assert identical hidden topology across images.",
+    "A static raster sheet cannot certify native mesh, rig, animation, collisions, gait, combat, performance or runtime implementation."
+  ],
+  "geometry_or_rig_approval": false,
+  "runtime_approval": false,
+  "owner_art_selection": "PENDING_OWNER_REVIEW_AFTER_DELIVERY",
+  "next_action": "Eligible for inclusion as a passing static reference; retain exact original and provenance."
+}

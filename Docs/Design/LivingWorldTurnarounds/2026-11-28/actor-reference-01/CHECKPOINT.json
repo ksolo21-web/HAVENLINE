@@ -1,0 +1,35 @@
+{
+  "status": "VISUAL_REVIEW_COMPLETE_PUBLICATION_CANDIDATE",
+  "milestones": [
+    {
+      "name": "Bind roster and locate prior sheets",
+      "status": "COMPLETE",
+      "verified": "29/29 identities; 24 exact originals recovered"
+    },
+    {
+      "name": "Generate missing sheets",
+      "status": "COMPLETE",
+      "verified": "5/5 missing wildlife sheets generated"
+    },
+    {
+      "name": "Independent review, targeted repair and retest",
+      "status": "COMPLETE",
+      "verified": "29/29 final selections pass; 23 reused, 5 new, 1 repaired; original shield reject preserved"
+    },
+    {
+      "name": "Publish gallery and verify GitHub identities",
+      "status": "PENDING_REMOTE_RECEIPT",
+      "verified": "Package assembled for an isolated art branch; published commit and tree must be read back"
+    }
+  ],
+  "new_art_owner_review": "PENDING_OWNER_REVIEW_AFTER_DELIVERY",
+  "runtime_approved": false,
+  "publication_receipt_location": "The isolated art draft PR description records the published commit/tree and the subsequent remote readback. This checkpoint captures the pre-publication stage without a self-referential commit hash.",
+  "next_action": "Run package validation and separate package review, publish the isolated art branch, then verify exact remote tree and report the commit and draft PR receipt.",
+  "resume_files": [
+    "selected-manifest.json",
+    "source-map.json",
+    "evidence-manifest.json",
+    "review/README.md"
+  ]
+}
