@@ -7,15 +7,18 @@ const FLOOR := .585
 const CEILING := .888
 const DEPTH := -.72
 var ledger
+var transfer_incoming: Dictionary
 var support: MeshInstance3D
 var pools := {}
 var shown := {}
 var totals: Array[int] = [-1, -1, -1, -1]
+var seated: Array[int] = []
 var raw_frame_loaded := false
 var backpack_frame: Node3D
 
-func configure(inventory, frame:Node3D, shelf:MeshInstance3D)->void:
+func configure(inventory, frame:Node3D, shelf:MeshInstance3D,incoming:Dictionary)->void:
 	ledger=inventory
+	transfer_incoming=incoming
 	backpack_frame=frame
 	name="FinishedGoodsShelf"
 	support=MeshInstance3D.new()
@@ -25,16 +28,27 @@ func configure(inventory, frame:Node3D, shelf:MeshInstance3D)->void:
 	add_child(support)
 	refresh()
 
+func transfer_point(kind: String, amount: int) -> Vector3:
+	var height := maxf(.01, Art.unit_extents(kind).y)
+	var stack := clampi(floori((CEILING-FLOOR)/height),1,4)
+	var tier := clampi(amount-1,0,stack-1)
+	return to_global(Vector3(BAYS[kind],FLOOR+height*tier,DEPTH))
+
 func _physics_process(_dt:float)->void:
 	if ledger:refresh()
 
 func refresh()->void:
-	var journal:Dictionary=ledger.settlement
-	if totals[0]==journal.hand_products.planks and totals[1]==journal.hand_products.blocks and totals[2]==journal.held_meal and totals[3]==journal.pocket_cash:
+	var journal: Dictionary = ledger.settlement
+	if transfer_incoming.is_empty() and totals == seated and totals[0] == journal.hand_products.planks and totals[1] == journal.hand_products.blocks and totals[2] == journal.held_meal and totals[3] == journal.pocket_cash:
 		return
-	var amounts:Dictionary=ledger.hand_goods()
+	var amounts: Dictionary = ledger.hand_goods()
 	totals.assign([amounts.planks,amounts.blocks,amounts.meal,amounts.money])
-	visible=totals.max()>0
+	for kind: String in BAYS:
+		amounts[kind] = maxi(0,int(amounts[kind])-int(transfer_incoming.get(kind,0)))
+	var display: Array[int] = [amounts.planks,amounts.blocks,amounts.meal,amounts.money]
+	if display == seated: return
+	seated = display
+	visible=seated.max()>0
 	backpack_frame.visible=raw_frame_loaded or visible
 	var left:=-.075
 	var right := .075

@@ -72,6 +72,7 @@ const PICKUP_PIECES_PER_KIND := 3
 const MAX_ACTIVE_FLIGHTS := 48
 # Raw stock withdrawn by hand remains packed until the runner leaves the house.
 var storage_protected := {}
+var transfer_incoming := {}
 var clock := 0.0
 var visit_target := ""
 var visit_started := 0.0
@@ -126,7 +127,7 @@ func setup(ledger: Inventory, character: Node3D, item_factory: Callable, objecti
 				braces.append(brace)
 		donor.free()
 		rack.add_child(finished_goods)
-		finished_goods.configure(inventory,frame,shelves[0])
+		finished_goods.configure(inventory,frame,shelves[0],transfer_incoming)
 	sync()
 
 # Only the fixed packets on the actor receive a small head sightline.
@@ -420,6 +421,8 @@ func sync(_animate := false) -> void:
 					parent.add_child(first)
 					pool.append(first)
 			
+			if location == HAND:
+				n = maxi(0,n-int(transfer_incoming.get(kind,0)))
 			n = _visible_units(kind, n, location)
 			if location == HAND:
 				seated[kind] = n

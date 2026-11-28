@@ -444,7 +444,8 @@ func show_goods(journal: Dictionary) -> void:
 	for kind: String in Market.PRODUCTS:
 		var wide:bool=kind=="meal" and station!=null
 		var capacity:int=station.CAPACITY if wide else 4
-		var count := clampi(Market.available(journal,kind),0,capacity) if active else 0
+		var incoming: int = world.settlement_loop.exchange.incoming_at("counter",kind)
+		var count := clampi(Market.available(journal,kind)-incoming,0,capacity) if active else 0
 		var pile: Array = public_piles.get_or_add(kind,[])
 		# Index actual pieces by sale sequence. A customer removes exactly its
 		# piece; the stock behind it advances one row in that column.
@@ -473,6 +474,14 @@ func show_goods(journal: Dictionary) -> void:
 				piece.rotation.y=-PI*.5 if wide else 0.
 			piece.visible=visible_piece
 
+func _order_on_board(order: Dictionary) -> bool:
+	if order.is_empty(): return false
+	var ledger: Dictionary = world.inventory.settlement
+	for kind: String in order.goods:
+		var landing: int = world.settlement_loop.exchange.incoming_at("counter",kind)
+		if Market.available(ledger,kind)-landing < int(order.goods[kind]): return false
+	return true
+
 func advance(dt: float) -> void:
 	if not active:
 		return
@@ -484,5 +493,5 @@ func advance(dt: float) -> void:
 	var id := int(queue[0].order)
 	var order: Dictionary = freeze_order.call(id)
 	_show_order(queue[0].request,order)
-	if front_ready(id) and Market.can_fill(world.inventory.settlement,order):
+	if front_ready(id) and _order_on_board(order):
 		_prepare_sale(order)

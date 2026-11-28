@@ -185,8 +185,11 @@ func repair(id: String) -> bool:
 	var bill: Dictionary = director.repair_bill(id)
 	if not _nearby_repair_valid(id, bill):
 		return false
+	var target := repair_position(id)
 	if not _commit_repair(id,bill,world.inventory.carried): return false
-	world.present_character_contact(&"repair", repair_position(id))
+	for kind: String in bill:
+		world.settlement_loop.exchange._draw(kind,int(bill[kind]),target,false)
+	world.present_character_contact(&"repair",target)
 	return true
 
 func worker_repair(id: String) -> bool:
@@ -194,7 +197,11 @@ func worker_repair(id: String) -> bool:
 	var bill: Dictionary = director.repair_bill(id)
 	var stock: Dictionary = world.inventory.settlement.worker_load
 	if not _can_repair(id,bill,world.survivor.actor.global_position,stock): return false
-	return _commit_repair(id,bill,stock)
+	var target := repair_position(id)
+	if not _commit_repair(id,bill,stock): return false
+	for kind: String in bill:
+		world.settlement_loop.exchange.draw_worker_transfer(kind,int(bill[kind]),target,false)
+	return true
 
 func _commit_repair(id: String, bill: Dictionary, stock: Dictionary) -> bool:
 	var checkpoint: Dictionary = director.snapshot()

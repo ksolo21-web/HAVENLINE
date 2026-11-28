@@ -76,6 +76,7 @@ func sync() -> void:
 	world.opening_hud.reflow()
 
 func advance(dt: float) -> void:
+	exchange.advance(dt)
 	world.context.tick(world,dt)
 	var selected: String = world.context.selected()
 	world.context.dispatching = true
@@ -117,7 +118,9 @@ func sync_if_needed() -> void:
 func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
 	world._inventory_changed()
 	sync()
-	if world.persist_blocked: return false
+	if world.persist_blocked:
+		exchange.cancel_visuals()
+		return false
 	world.carry.sync(true)
 	if audio_id.is_empty():
 		world._event(cue,at)
@@ -135,10 +138,12 @@ func claim_worker_wood(token: String) -> bool:
 	if not can_transact() or not world.inventory.settlement.rescued or not world.inventory.storage_open("wood"): return false
 	if not world.inventory.settlement.worker_carry_token.is_empty() or not world.inventory.settlement.worker_supply.is_empty() or world.inventory.collected.has(token): return false
 	if not world.drops.has(token) or world.drops[token].kind != "wood" or not world.survivor.can_claim(token): return false
-	var position_: Vector3 = world.drops[token].at
+	var position_: Vector3 = world.drops[token].mesh.global_position
 	world._remove_drop(token)
 	world.inventory.settlement.worker_carry_token = token
-	return commit_receipt("worker_pickup",position_)
+	if not commit_receipt("worker_pickup",position_): return false
+	exchange.draw_worker_transfer("wood",1,position_,true)
+	return true
 
 func deliver_worker_wood() -> bool:
 	if not can_transact() or not world.inventory.storage_open("wood") or not world.survivor.at_wood_receiver(): return false
@@ -185,6 +190,7 @@ func _running(kind: String) -> bool:
 	return Rules.Logistics.rack(journal,kind)<Rules.Logistics.WORK_RACK
 
 func advance_unattended(dt: float) -> void:
+	exchange.advance(dt)
 	if not _simulation_active(): return
 	_advance_production(dt)
 	conveyors.advance(dt)
@@ -291,7 +297,7 @@ func worker_market_needs(kind: String) -> int:
 func market_worker_product_source() -> Vector3:
 	var journal: Dictionary = world.inventory.settlement
 	if not world.counter.active or worker_market_needs("meal") <= 0: return Vector3.INF
-	if int(journal.product_store.meal) > 0 and not conveyors.line_live("stored_meal"):
+	if exchange._shelf_amount("meal") > 0 and not conveyors.line_live("stored_meal"):
 		return world.depot.apron.global_position
 	if not conveyors.line_live("meal_to_store") and not conveyors.line_live("meal") and Rules.waiting_meals(journal) > 0:
 		return world.lakeshore.cooker_output.global_position
@@ -301,23 +307,25 @@ func collect_worker_meal() -> bool:
 	if not _worker_can_trade() or worker_market_needs("meal") <= 0: return false
 	var journal: Dictionary = world.inventory.settlement
 	var at: Vector3 = world.survivor.actor.global_position
-	var from_store: bool = world.depot.at_loading_area(at) and not conveyors.line_live("stored_meal")
+	var available_meals: int = exchange._shelf_amount("meal")
+	var from_store: bool = available_meals > 0 and world.depot.at_loading_area(at) and not conveyors.line_live("stored_meal")
 	var at_cooker: bool = world.lakeshore.at_output(at) and not conveyors.line_live("meal_to_store") and not conveyors.line_live("meal")
 	if not from_store and not at_cooker: return false
-	var supply: int = int(journal.product_store.meal) if from_store else Rules.waiting_meals(journal)
-	var moved := mini(supply,Rules.WORKER_PRODUCT_LIMIT - int(journal.worker_meal))
-	if moved <= 0: return false
-	if from_store: journal.product_store.meal -= moved
-	journal.worker_meal += moved
-	return commit_receipt("pickup_partial",at)
+	var supply: int = available_meals if from_store else Rules.waiting_meals(journal)
+	if supply <= 0: return false
+	var source: Vector3 = exchange._shelf("meal") if from_store else world.lakeshore.cooker_output.global_position
+	if from_store: journal.product_store.meal -= supply
+	journal.worker_meal += supply
+	if not commit_receipt("pickup_partial",source): return false
+	exchange.draw_worker_transfer("meal",supply,source,true)
+	return true
 
 func worker_finished_output(raw: String) -> int:
 	if raw not in ["wood","stone"] or not world.inventory.complete("storage_wood"): return 0
 	if not _producer_usable(raw): return 0
 	var product: String = Rules.Logistics.PRODUCT[raw]
 	if conveyors.line_live(product): return 0
-	return mini(Rules.Logistics.rack(world.inventory.settlement,raw),
-		Rules.WORKER_PRODUCT_LIMIT - Market.worker_stock(world.inventory.settlement,product))
+	return Rules.Logistics.rack(world.inventory.settlement,raw)
 
 func collect_worker_output(raw: String) -> bool:
 	if not _worker_can_trade(): return false
@@ -348,7 +356,7 @@ func worker_bank_cash() -> bool:
 	journal.market.worker_cash = 0
 	journal.house_cash += amount
 	if not commit_receipt("goods_stored",world.depot.apron.global_position,"deposit_wood"): return false
-	exchange.draw_worker_transfer("money",amount,exchange._shelf("money"),false)
+	exchange.draw_worker_transfer("money",amount,exchange._shelf("money"),false,"shelf")
 	return true
 
 func worker_bank_unrequested_goods() -> bool:
@@ -365,7 +373,7 @@ func worker_bank_unrequested_goods() -> bool:
 		moved[kind] = amount
 	if moved.is_empty() or not commit_receipt("goods_stored",at,"deposit_wood"): return false
 	for kind: String in moved:
-		exchange.draw_worker_transfer(kind,moved[kind],exchange._shelf(kind),false)
+		exchange.draw_worker_transfer(kind,moved[kind],exchange._shelf(kind),false,"shelf")
 	return true
 
 func _worker_can_trade() -> bool:

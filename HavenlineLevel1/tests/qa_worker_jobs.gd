@@ -60,7 +60,7 @@ func still(key: String) -> void:
 	scenes[key] = true
 	var game_camera: Camera3D = game.camera
 	observations[key] = {"player_position":str(game.actor.position),"worker_position":str(worker.actor.position),"worker_rotation_y":worker.actor.rotation.y,"zoom":game.get_zoom_ratio(),"viewport":str(root.size),"player_at_counter":game.counter.at_service(game.actor.position),"worker_stocking":game.counter.at_service(worker.actor.position),"served":game.inventory.settlement.served}
-	if key.begins_with("500-of-each"):
+	if key.begins_with("510-of-each"):
 		var top_y := INF
 		for group: Array in worker.pack.pieces.values():
 			for resource: Node3D in group:
@@ -101,43 +101,42 @@ func test_capacity() -> void:
 	for d: Dictionary in game.drops.values(): d.age=.5
 	worker._sweep_drops()
 	for kind: String in book.KINDS:
-		check(book.settlement.worker_load[kind]==50 and worker.worker_space(kind)==0,"500 raw "+kind+" cap")
+		check(book.settlement.worker_load[kind]==51,"both drops retained beyond the former "+kind+" limit")
 		var units: Array=worker.pack.pieces[worker.pack.HAND+"/"+kind]
 		check(not units.is_empty() and units[0].visible and units[0].get_meta("field_material") == kind,"own visible rack lane "+kind)
-	await still("500-of-each-gameplay")
+	await still("510-of-each-gameplay")
 	if recording:
 		var packed_lanes: Dictionary = worker.pack.presented.duplicate()
 		var away: Vector3 = -game.camera.global_basis.z
 		worker.actor.rotation.y=atan2(away.x,away.z)
 		worker.pack.sync()
-		await still("500-of-each-rear")
+		await still("510-of-each-rear")
 		game.actor.position = worker.actor.position + Vector3(-1.05,0,-1.40)
 		game.camera.position = game.actor.position + game.camera_follow_offset
 		game.set_zoom_ratio(2.0)
 		worker.pack.sync()
-		await still("500-of-each-pinch")
+		await still("510-of-each-pinch")
 		game.set_zoom_ratio(1.0)
 		# Walk a short flank approach with the real forester gait and pack attachment.
 		var side := worker.actor.global_basis.x as Vector3
 		var end:Vector3 = worker.actor.position+side*.68
 		for frame in 18: worker._walk(end,1./60.,true)
-		await still("500-of-each-flank-moving")
-		for pose in ["500-of-each-rear","500-of-each-pinch","500-of-each-flank-moving"]:
+		await still("510-of-each-flank-moving")
+		for pose in ["510-of-each-rear","510-of-each-pinch","510-of-each-flank-moving"]:
 			check(observations[pose].display_counts == packed_lanes,"all material rows retained across "+pose)
-	check(game.drops.size()==6,"one excess pickup of every family stays on snow")
+	check(game.drops.is_empty(),"no registered material is stranded at the former limit")
 	var copy=game.Inventory.new()
 	check(copy.configure(book.configured_costs) and copy.restore(book.snapshot()),"all six independent full loads conserve receipts")
 	var bad=book.snapshot()
 	bad.settlement.worker_load.meat+=1
-	bad.collected["invalid-overflow"]="meat"
-	check(not copy.restore(bad),"501+ units cannot restore as a valid load")
+	check(not copy.restore(bad),"an extra bundle without a matching source receipt cannot restore")
 	worker._begin_bin_delivery()
 	worker.actor.position=game.depot.APRON
 	var before: Dictionary=book.stored.duplicate()
 	for frame in 75: tick(1./60.)
 	for kind: String in book.KINDS:
 		var outbound := int(book.settlement.worker_load[kind]) + (1 if book.settlement.worker_supply == kind else 0)
-		check(book.stored[kind]+outbound == before[kind]+50 and (book.settlement.worker_load[kind]==0 or outbound>0),"bulk shelf delivery "+kind)
+		check(book.stored[kind]+outbound == before[kind]+51 and (book.settlement.worker_load[kind]==0 or outbound>0),"bulk shelf delivery "+kind)
 	check(copy.restore(book.snapshot()),"bulk transfer balanced after landing")
 
 func test_assistance() -> void:

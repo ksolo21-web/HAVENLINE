@@ -42,7 +42,7 @@ static func normalize(market: Dictionary) -> void:
 	for kind in market.order.goods:
 		market.order.goods[kind] = int(market.order.goods[kind])
 
-static func valid(journal: Dictionary, restored_cash: int, worker_limit: int) -> bool:
+static func valid(journal: Dictionary, restored_cash: int) -> bool:
 	var market: Variant = journal.get("market")
 	if not market is Dictionary or market.size() != EMPTY.size() or not market.has_all(EMPTY.keys()): return false
 	for column: String in ["counter_products", "worker_products", "construction_products", "sold"]:
@@ -50,7 +50,7 @@ static func valid(journal: Dictionary, restored_cash: int, worker_limit: int) ->
 		if not goods is Dictionary or goods.size() != EMPTY[column].size() or not goods.has_all(EMPTY[column].keys()): return false
 		for kind in goods:
 			if not count(goods[kind]): return false
-			if column == "worker_products" and (goods[kind] > worker_limit or goods[kind] > 0 and not journal.rescued): return false
+			if column == "worker_products" and goods[kind] > 0 and not journal.rescued: return false
 	for key: String in ["earned", "counter_cash", "worker_cash"]:
 		if not count(market[key]): return false
 	if market.worker_cash > 0 and not journal.rescued: return false

@@ -65,8 +65,7 @@ var next_packet := 0
 var dispatch_count := 0
 var outdoor_route = preload("res://field_home_route.gd").new()
 const PICKUP_REACH := 1.22
-# In a busy camp the worker checks back after a bounded field circuit.
-# A rich stand can fill one complete 500-unit stack first.
+# Check for waiting camp work after a bounded field circuit.
 const FIELD_SHIFT_SECONDS := 38.
 const WORK_WAIT_BUNDLES := 12
 var shift_seconds := 0.0
@@ -373,7 +372,7 @@ func _prepare_repair() -> bool:
 		var load := {}
 		for kind: String in bill:
 			var due: int = maxi(0,int(bill[kind])-int(book.settlement.worker_load.get(kind,0)))
-			if due > mini(worker_space(kind),world.carry.available_on_shelf(kind)): break
+			if due > world.carry.available_on_shelf(kind): break
 			load[kind] = due
 		if load.size() != bill.size(): continue
 		for kind: String in load:
@@ -382,8 +381,10 @@ func _prepare_repair() -> bool:
 		repair_job = id
 		route.assign([at])
 		phase = "repair_site"
-		_sync_pack()
-		world.settlement_loop.commit_receipt("worker_pickup",actor.global_position)
+		if world.settlement_loop.commit_receipt("worker_pickup",actor.global_position):
+			_sync_pack()
+			for kind: String in load:
+				_draw_shelf_pickup(kind,load[kind])
 		return true
 	return false
 
@@ -403,13 +404,18 @@ func _load_hopper_stock(kind: String) -> void:
 	dispatch_count = (SUPPLIES.find(kind)+1)%SUPPLIES.size()
 	var journal: Dictionary = world.inventory.settlement
 	var space := RAW_RULES.HOPPER_CAPACITY-int(journal.hoppers[kind])-int(journal.line_load[kind])-int(world.carry.incoming(kind,kind))
-	var amount := mini(_available_surplus(kind),mini(worker_space(kind),space))
+	var amount := mini(_available_surplus(kind),space)
 	if amount <= 0: return
 	world.inventory.stored[kind] -= amount
 	journal.worker_supply = kind
 	journal.worker_load[kind] += amount-1
 	if world.settlement_loop.commit_receipt("worker_pickup",actor.global_position):
 		_begin_supply_run(kind)
+		_draw_shelf_pickup(kind,amount)
+
+func _draw_shelf_pickup(kind: String, amount: int) -> void:
+	var exchange = world.settlement_loop.exchange
+	exchange.draw_worker_transfer(kind,amount,exchange._shelf(kind),true)
 
 func _advance_supply(dt: float) -> void:
 	var journal: Dictionary = world.inventory.settlement
@@ -477,10 +483,14 @@ func _advance_supply(dt: float) -> void:
 			var reached := _walk_route(dt,true)
 			actor.bundle.hide()
 			if reached:
-				world.inventory.stored[kind] += 1+int(journal.worker_load[kind])
+				var returning := 1+int(journal.worker_load[kind])
+				world.inventory.stored[kind] += returning
 				journal.worker_load[kind] = 0
 				journal.worker_supply = ""
-				if world.settlement_loop.commit_receipt("deposit_"+kind,actor.global_position):
+				var exchange = world.settlement_loop.exchange
+				var shelf: Vector3 = exchange._shelf(kind)
+				if world.settlement_loop.commit_receipt("deposit_"+kind,shelf):
+					exchange.draw_worker_transfer(kind,returning,shelf,false)
 					supply_model.queue_free()
 					_sync_pack()
 					_start_field_job()
@@ -734,7 +744,7 @@ func _defense_face() -> Vector3:
 	return Vector3.INF
 
 func _begin_hunt(origin: Vector3) -> bool:
-	if not wildlife.is_huntable() or worker_space("meat")<=0 or not world.inventory.storage_open("meat"):
+	if not wildlife.is_huntable() or not world.inventory.storage_open("meat"):
 		return false
 	if not _in_work_area(wildlife.global_position): return false
 	hunt_goal = wildlife.approach_from(origin)
@@ -933,9 +943,6 @@ func _advance_tasks(dt: float) -> void:
 			if phase == "pickup":
 				_walk(world.drops[pickup_token].at,dt)
 				if can_claim(pickup_token):
-					if worker_space("wood")==0:
-						_go_home_bulk()
-						return
 					if world.inventory.storage_open("wood") and journal.worker_carry_token.is_empty() and journal.worker_deliveries==0:
 						if not world.claim_worker_wood(pickup_token):return
 						_sync_pack()
@@ -1192,7 +1199,7 @@ func _closest_drop(origin: Vector3, material := "", source := Vector3.INF) -> St
 		if not material.is_empty() and item.kind!=material: continue
 		if source.is_finite() and source.distance_squared_to(item.from)>1.0: continue
 		if not _in_work_area(item.at): continue
-		if worker_space(item.kind) <= 0 or item.age < .30: continue
+		if item.kind not in RAW_RULES.WORKER_LOAD or item.age < .30: continue
 		var score := origin.distance_squared_to(item.at)
 		if item.kind == "meat": score *= .12
 		if score < best and not _outdoor_path(origin,item.at).is_empty():
@@ -1246,7 +1253,6 @@ func _swept_contact(site: Node3D, before: PackedVector3Array, after: PackedVecto
 	return {}
 
 func _choose_tree(origin: Vector3, look_beyond_live := true) -> bool:
-	if worker_space("wood")==0: return false
 	var selected: Node3D
 	var best := INF
 	var first: bool = world.inventory.settlement.worker_deliveries==0
@@ -1288,7 +1294,7 @@ func _choose_bank(origin: Vector3) -> Node3D:
 	for bank in world.rocks:
 		if not _source_available(bank,"seated"): continue
 		var kind: String = bank.get_meta("resource_kind")
-		if worker_space(kind) <= 0: continue
+		if kind not in RAW_RULES.WORKER_LOAD: continue
 		var score := origin.distance_squared_to(bank.position)+mini(100,int(world.inventory.stored[kind]))*5.
 		if kind!="stone": score+=80.0
 		if bank.get_meta("field_source_id")==previous_bank: score+=32.0
@@ -1315,38 +1321,37 @@ func _bank_path(bank: Node3D, origin: Vector3) -> Array[Vector3]:
 			if not path.is_empty(): return path
 	return []
 
-func worker_space(kind: String) -> int:
-	if kind not in RAW_RULES.WORKER_LOAD: return 0
+func _carried_bundles(kind: String) -> int:
 	var journal: Dictionary = world.inventory.settlement
 	var occupied := int(journal.worker_load[kind])
 	if kind == "wood" and journal.worker_carry_token != "": occupied += 1
 	if kind == journal.worker_supply: occupied += 1
-	return maxi(0,RAW_RULES.WORKER_LIMIT-occupied)
+	return occupied
 
 func _sweep_drops() -> void:
-	var changed := false
+	var pickups: Array[Dictionary] = []
 	for token: String in world.drops.keys():
 		var drop: Dictionary = world.drops[token]
 		if drop.age < .30 or actor.position.distance_squared_to(drop.at) > PICKUP_REACH*PICKUP_REACH: continue
 		var kind: String = drop.kind
-		if worker_space(kind) == 0: continue
+		if kind not in RAW_RULES.WORKER_LOAD: continue
 		if not _travel_clear(actor.position,drop.at,.035): continue
 		if world.inventory.collected.has(token): continue
 		world.inventory.collected[token] = kind
 		world.inventory.settlement.worker_load[kind] += 1
+		pickups.append({"kind":kind,"source":drop.mesh.global_position})
 		world._remove_drop(token)
-		changed = true
-	if changed:
+	if not pickups.is_empty() and world.settlement_loop.commit_receipt("worker_pickup",actor.position):
 		_sync_pack()
-		world.settlement_loop.commit_receipt("worker_pickup",actor.position)
+		for pickup in pickups:
+			world.settlement_loop.exchange.draw_worker_transfer(pickup.kind,1,pickup.source,true)
 
 func _continue_field_shift() -> bool:
 	var journal:Dictionary=world.inventory.settlement
 	if journal.worker_deliveries==0 or shift_seconds>=FIELD_SHIFT_SECONDS:return false
 	var packed:=0
 	for kind:String in RAW_RULES.WORKER_LOAD:
-		if worker_space(kind)==0:return false
-		packed+=RAW_RULES.WORKER_LIMIT-worker_space(kind)
+		packed += _carried_bundles(kind)
 	if packed>=WORK_WAIT_BUNDLES and _can_fetch_meal():return false
 	if journal.worker_load.wood>0 and journal.worker_load.stone>0 and packed>=5: return false
 	var loose:=_closest_drop(actor.position)
@@ -1412,7 +1417,7 @@ func _work_field(dt: float) -> void:
 			if world.drops.has(forage_token):
 				_walk(world.drops[forage_token].at,dt)
 				_sweep_drops()
-			if not world.drops.has(forage_token) or worker_space(world.drops[forage_token].kind) == 0:
+			if not world.drops.has(forage_token):
 				var other := _closest_drop(actor.position)
 				if other != "" and actor.position.distance_to(world.drops[other].at) < 4.5:
 					forage_token = other
@@ -1537,19 +1542,23 @@ func _prepare_assistance(use_shelf := true) -> bool:
 		var pad: Node3D = world.carry.receivers.get(id)
 		if not pad or not pad.is_visible_in_tree(): continue
 		var loaded := false
+		var picked_up := {}
 		for kind: String in book.remaining(id):
 			var due := _still_due(id,kind)
 			var carried := int(book.settlement.worker_load[kind])
 			var amount := 0
 			if use_shelf and book.storage_open(kind):
-				amount = mini(maxi(0,due-carried),mini(worker_space(kind),world.carry.available_on_shelf(kind)))
+				amount = mini(maxi(0,due-carried),world.carry.available_on_shelf(kind))
 			book.stored[kind] -= amount
 			book.settlement.worker_load[kind] += amount
+			if amount > 0: picked_up[kind] = amount
 			loaded = loaded or (due > 0 and amount+carried > 0)
 		if not loaded: continue
 		assisted_plot = id
 		_sync_pack()
 		if not world.settlement_loop.commit_receipt("worker_pickup",actor.position): return true
+		for kind: String in picked_up:
+			_draw_shelf_pickup(kind,picked_up[kind])
 		route.assign([pad.global_position])
 		phase = "assist_plot"
 		waiting = 0.

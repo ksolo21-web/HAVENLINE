@@ -179,7 +179,7 @@ func _launch(lane:String)->bool:
 	else:
 		if not _buffer_needs_meal(j):return false
 		if lane=="stored_meal":
-			if j.product_store.meal<1:return false
+			if loop.exchange._shelf_amount("meal")<1:return false
 			j.product_store.meal-=1
 		elif Rules.waiting_meals(j)<1:return false
 	j.line_load[lane]=1
@@ -235,4 +235,6 @@ func present()->void:
 	for product:String in SHELVES:
 		var bay:Node3D=shelf_items[product]
 		bay.visible=world.depot.house.is_interior_visible()
-		for i in bay.get_child_count():bay.get_child(i).visible=i<int(j.product_store[product])
+		var incoming: int = world.settlement_loop.exchange.incoming_at("shelf",product)
+		var landed := int(j.product_store[product])-incoming
+		for i in bay.get_child_count():bay.get_child(i).visible=i<landed

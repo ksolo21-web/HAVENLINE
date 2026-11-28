@@ -7,9 +7,6 @@ const Logistics=preload("res://field_logistics.gd")
 const LEGACY := {"survivor_paid":false, "survivor_wood":0, "processed_wood":0, "processed_stone":0, "owl_hits":0, "rescued":false, "worker_carry_token":"", "worker_deliveries":0, "worker_receipts":[], "cooked":0, "served":0, "level":1}
 const KINDS := ["wood", "stone", "meat"]
 const WORKER_LOAD := {"wood":0,"stone":0,"meat":0,"coal":0,"slate":0,"metal":0}
-# Balances use ten-unit physical bundles, exactly as the player's HUD does.
-const WORKER_LIMIT := 500 / preload("res://field_progression.gd").UNITS_PER_BUNDLE
-const WORKER_PRODUCT_LIMIT := 500
 const HOPPER_CAPACITY := 4
 const ROAST_RACK_CAPACITY := 4
 const COUNTER_RACK_CAPACITY := 2
@@ -175,20 +172,19 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 	for amount in state.hand_products.values():
 		if not _count(amount): return false
 	if not _count(state.get("pocket_cash")) or not _count(state.get("house_cash")): return false
-	if not Market.valid(state,int(state.pocket_cash)+int(state.house_cash)+vehicle_total(state,"money"),WORKER_PRODUCT_LIMIT): return false
+	if not Market.valid(state,int(state.pocket_cash)+int(state.house_cash)+vehicle_total(state,"money")): return false
 	if (state.market.counter_products.values().any(func(n): return n > 0) or not state.market.order.is_empty()) and "expansion_2" not in paid_order: return false
 	if not state.get("withdrawn") is Dictionary: return false
 	for kind in state.withdrawn:
 		if not (kind in WORKER_LOAD or kind in Logistics.STORE or kind=="money") or not _count(state.withdrawn[kind]): return false
 	if not Logistics.valid(state,paid_order): return false
 	if state.counter_stock>0 and not "expansion_2" in paid_order:return false
-	if (state.level != 1 and state.level != 2) or state.worker_meal > WORKER_PRODUCT_LIMIT or waiting_meals(state) < 0 or waiting_meals(state) > ROAST_RACK_CAPACITY:
+	if (state.level != 1 and state.level != 2) or waiting_meals(state) < 0 or waiting_meals(state) > ROAST_RACK_CAPACITY:
 		return false
 	if not state.get("worker_load") is Dictionary or state.worker_load.size() != WORKER_LOAD.size() or not state.worker_load.has_all(WORKER_LOAD.keys()): return false
 	for kind: String in WORKER_LOAD:
 		var bundles: Variant = state.worker_load[kind]
-		var single := (1 if state.worker_carry_token != "" and kind == "wood" else 0) + (1 if state.get("worker_supply") == kind else 0)
-		if not _count(bundles) or bundles+single > WORKER_LIMIT: return false
+		if not _count(bundles): return false
 		if bundles > 0 and not state.rescued: return false
 	if state.worker_meal > 0 and not state.rescued: return false
 	for column in ["hoppers","work_seconds"]:

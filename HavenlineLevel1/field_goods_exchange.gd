@@ -35,6 +35,11 @@ const MAX_PER_STREAM=6
 const MAX_FLYING=48
 var world
 var flights:Array[Dictionary]=[]
+var pending:Array[Dictionary]=[]
+var spare_meshes: Dictionary = {}
+var peak_flights := 0
+var changed_packs := {}
+var destination_incoming := {}
 
 func setup(host)->void:
 	world=host
@@ -46,7 +51,7 @@ func setup(host)->void:
 
 func present_cash()->void:
 	cash_bay.visible=world.depot.house.is_interior_visible()
-	var amount:=clampi(int(world.inventory.settlement.house_cash),0,MAX_SHELF_NOTES)
+	var amount:=clampi(int(world.inventory.settlement.house_cash)-incoming_at("shelf","money"),0,MAX_SHELF_NOTES)
 	if amount==last_shelf_count:return
 	last_shelf_count=amount
 	while shelf_notes.size()<amount:
@@ -59,45 +64,134 @@ func present_cash()->void:
 	for index in shelf_notes.size():
 		shelf_notes[index].visible=index<amount
 
-func _pack_point(actor: Node3D = null)->Vector3:
-	var owner: Node3D = actor if is_instance_valid(actor) else world.actor
-	return owner.to_global(Vector3(.02,1.10,-.22))
+func _pack_for(actor: Node3D):
+	return world.survivor.pack if actor == world.survivor.actor else world.carry
+
+func _pack_point(kind: String, actor: Node3D, amount: int = 0) -> Vector3:
+	var pack = _pack_for(actor)
+	if kind in GOODS:
+		if amount == 0:
+			amount = int(pack.inventory.hand_goods()[kind])
+		return pack.finished_goods.transfer_point(kind, amount)
+	if amount == 0:
+		amount = int(pack.inventory.carried[kind])
+	return pack._place(pack.HAND,kind,maxi(0,amount-1))
 
 func _shelf(kind:String)->Vector3:
 	if kind=="money":return cash_bay.global_position+Vector3.UP*.055
 	if kind in Logistics.STORE:return world.settlement_loop.conveyors.shelf_position(kind)
 	return world.depot.bins[kind].global_position
 
-func _draw(kind:String,amount:int,local_point:Vector3,to_pack:bool,actor:Node3D=null)->void:
-	var count:=mini(mini(amount,MAX_PER_STREAM),MAX_FLYING-flights.size())
+func _draw(kind: String, amount: int, point: Vector3, to_pack: bool, actor: Node3D = null, destination := "") -> void:
+	if amount <= 0: return
+	var carrier: Node3D = actor if is_instance_valid(actor) else world.actor
+	var start := point if to_pack else _pack_point(kind,carrier,amount)
+	var count := mini(amount,MAX_PER_STREAM)
+	var stream := {"kind":kind,"from":start,"dock":point,"to_pack":to_pack,"actor":carrier,"count":count,"amount":amount,"destination":destination}
+	_stage(stream,amount)
+	if flights.size()+count > MAX_FLYING or not pending.is_empty():
+		pending.append(stream)
+	else:
+		_launch(stream)
+
+func _launch(stream: Dictionary) -> void:
+	var kind: String = stream.kind
+	var count: int = stream.count
+	var spare: Array = spare_meshes.get(kind,[])
 	for i in count:
-		var mesh := Art.make(kind)
-		add_child(mesh)
+		var mesh: Node3D
+		if spare.is_empty():
+			mesh = Art.make(kind)
+			add_child(mesh)
+		else:
+			mesh = spare.pop_back()
 		mesh.hide()
-		var launch:Vector3=local_point if to_pack else _pack_point(actor)
-		var delay:=RELEASE_SECONDS*i/maxi(1,count-1)
-		flights.append({"mesh":mesh,"from":launch,"dock":local_point,"to_pack":to_pack,"actor":actor,"t":-delay})
-	set_process(not flights.is_empty())
+		var flight := stream.duplicate()
+		flight.mesh = mesh
+		flight.t = -RELEASE_SECONDS*i/maxi(1,count-1)
+		@warning_ignore("integer_division")
+		var units: int = int(stream.amount)/count
+		flight.amount = units + (1 if i < int(stream.amount)%count else 0)
+		flights.append(flight)
+	spare_meshes[kind] = spare
+	peak_flights = maxi(peak_flights,flights.size())
 
-func draw_worker_transfer(kind: String, amount: int, destination: Vector3, to_pack: bool) -> void:
-	_draw(kind,amount,destination,to_pack,world.survivor.actor)
+func draw_worker_transfer(kind: String, amount: int, point: Vector3, to_pack: bool, destination := "") -> void:
+	_draw(kind,amount,point,to_pack,world.survivor.actor,destination)
 
-func _process(dt:float)->void:
+func incoming_at(destination: String, kind: String) -> int:
+	return int(destination_incoming.get(destination+"/"+kind,0))
+
+func _recycle(kind: String, mesh: Node3D) -> void:
+	var spare: Array = spare_meshes.get(kind,[])
+	if spare.size() == MAX_PER_STREAM:
+		mesh.queue_free()
+		return
+	mesh.hide()
+	spare.append(mesh)
+	spare_meshes[kind] = spare
+
+func _stage(transfer: Dictionary, delta: int) -> void:
+	var counts := destination_incoming
+	var key: String = transfer.destination+"/"+transfer.kind
+	if transfer.to_pack:
+		if not is_instance_valid(transfer.actor): return
+		var pack = _pack_for(transfer.actor)
+		counts = pack.transfer_incoming
+		key = transfer.kind
+		changed_packs[pack] = true
+	elif transfer.destination.is_empty():
+		return
+	var remaining := maxi(0,int(counts.get(key,0))+delta)
+	if remaining == 0:
+		counts.erase(key)
+	else:
+		counts[key] = remaining
+
+func _refresh_packs() -> void:
+	for pack in changed_packs:
+		pack.sync()
+		pack.finished_goods.refresh()
+	changed_packs.clear()
+
+func cancel_visuals() -> void:
+	for flight: Dictionary in flights:
+		_stage(flight,-int(flight.amount))
+		_recycle(flight.kind,flight.mesh)
+	for stream: Dictionary in pending:
+		_stage(stream,-int(stream.amount))
+	flights.clear()
+	pending.clear()
+	_refresh_packs()
+
+func advance(dt: float) -> void:
+	if flights.is_empty() and pending.is_empty(): return
+	if world.persist_blocked:
+		cancel_visuals()
+		return
 	for i in range(flights.size()-1,-1,-1):
 		var f:=flights[i]
+		var unit:Node3D=f.mesh
+		if not is_instance_valid(f.actor) or not f.actor.is_visible_in_tree():
+			_stage(f,-int(f.amount))
+			_recycle(f.kind,unit)
+			flights.remove_at(i)
+			continue
 		f.t+=dt
 		if f.t<0.:continue
-		var unit:Node3D=f.mesh
 		unit.show()
 		var u:=clampf(float(f.t)/FLY_SECONDS,0.,1.)
-		var target:Vector3=_pack_point(f.actor) if f.to_pack else f.dock
+		var target:Vector3=_pack_point(f.kind,f.actor) if f.to_pack else f.dock
 		var start:Vector3=f.from
 		unit.global_position=start.lerp(target,smoothstep(0.,1.,u))+Vector3.UP*.95*u*(1.-u)
 		unit.rotation.y=.35+.7*u
 		if u>=1.:
-			unit.queue_free()
+			_stage(f,-int(f.amount))
+			_recycle(f.kind,unit)
 			flights.remove_at(i)
-	if flights.is_empty():set_process(false)
+	while not pending.is_empty() and flights.size()+int(pending[0].count)<=MAX_FLYING:
+		_launch(pending.pop_front())
+	_refresh_packs()
 
 func _change_hand(kind:String,delta:int)->void:
 	var j:Dictionary=world.inventory.settlement
@@ -130,7 +224,7 @@ func bay_at(at:Vector3)->String:
 func _shelf_amount(kind:String)->int:
 	if kind in world.inventory.KINDS:
 		return world.carry.available_on_shelf(kind) if world.inventory.storage_open(kind) else 0
-	return int(world.inventory.house_goods().get(kind,0))
+	return maxi(0,int(world.inventory.house_goods().get(kind,0))-incoming_at("shelf",kind))
 
 func _close_to_stock(kind:String)->bool:
 	var feet:Vector3=world.actor.global_position
@@ -146,6 +240,7 @@ func _walk_pickup(dt:float)->void:
 	if kind.is_empty() or responded:return
 	still_seconds+=dt
 	if still_seconds<STOP_SECONDS:return
+	if incoming_at("shelf",kind)>0 and _shelf_amount(kind)==0:return
 	responded=true
 	if world.inventory.settlement.withdrawn.has(kind):return
 	# If one tray on a shared face is empty, the occupant can naturally
@@ -237,7 +332,7 @@ func _deposit()->void:
 	if staged.is_empty():return
 	if not world.settlement_loop.commit_receipt("goods_stored",world.depot.apron.global_position,"deposit_wood"):return
 	world.present_character_contact(&"deposit", world.depot.apron.global_position)
-	for kind:String in staged:_draw(kind,staged[kind],_shelf(kind),false)
+	for kind:String in staged:_draw(kind,staged[kind],_shelf(kind),false,world.actor,"shelf")
 
 func withdraw(kind:String)->bool:
 	if not world.settlement_loop.can_transact() or not BAY_EDGE.has(kind) or not _close_to_stock(kind):return false
@@ -284,7 +379,7 @@ func visit_counter(worker: bool, at: Vector3) -> bool:
 	var carrier: Node3D = world.survivor.actor if worker else world.actor
 	if cash > 0: _draw("money",cash,counter.payment_rest.global_position,true,carrier)
 	for kind: String in delivered:
-		_draw(kind,int(delivered[kind]),counter.stock_position(kind),false,carrier)
+		_draw(kind,int(delivered[kind]),counter.stock_position(kind),false,carrier,"counter")
 	return true
 
 func collect_station(raw:String)->bool:
