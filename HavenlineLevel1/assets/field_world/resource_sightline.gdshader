@@ -21,6 +21,7 @@ uniform bool vertex_paint;
 uniform bool ultra_filter;
 uniform bool canopy;
 uniform bool pine_bark;
+uniform bool keep_working_trunk;
 uniform bool show_back_faces;
 uniform bool worker_in_view;
 uniform vec3 worker_origin;
@@ -59,6 +60,9 @@ void fragment() {
 			}
 			float fade = smoothstep(0.05, 0.70, obstruction);
 			opacity = mix(1.0, 0.022, fade);
+			if (pine_bark && keep_working_trunk) {
+				opacity = max(opacity, 0.82);
+			}
 			float body_distance = sqrt(field_player_sightline_offset_sq(world_position, eye));
 			opacity *= mix(1.0, smoothstep(0.23, 0.65, body_distance), fade);
 		} else if (covers_field_player(world_position, FRAGCOORD.xy, eye)) {

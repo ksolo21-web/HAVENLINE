@@ -2,9 +2,10 @@ extends RefCounted
 ## Live harvest meshes retain their original material overrides whenever they
 ## leave the character's sightline. Distant grove MultiMeshes stay batched.
 const CUTAWAY := preload("res://assets/field_world/resource_sightline.gdshader")
-var materials := {}
+var material_variants := {false:{}, true:{}}
 const SIGHTLINE := 1
 const FALLING_CROWN := 2
+const WORKING_TRUNK := 4
 var opened := {}
 var override_modes := {}
 var two_sided := {}
@@ -13,7 +14,8 @@ var last_eye := Vector3.INF
 var last_ultra := true
 var worker_feet := Vector3.INF
 
-func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
+func _cutaway(source: BaseMaterial3D, keep_working_trunk: bool) -> ShaderMaterial:
+	var materials: Dictionary = material_variants[keep_working_trunk]
 	if not materials.has(source):
 		var paint := ShaderMaterial.new()
 		paint.shader = CUTAWAY
@@ -39,6 +41,7 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		var surface_name := source.resource_name.to_lower()
 		paint.set_shader_parameter("canopy",surface_name in ["crown","lip"])
 		paint.set_shader_parameter("pine_bark",surface_name == "trunk")
+		paint.set_shader_parameter("keep_working_trunk",keep_working_trunk)
 		paint.set_shader_parameter("show_back_faces",source.cull_mode == BaseMaterial3D.CULL_DISABLED)
 		_apply_worker(paint)
 		materials[source] = paint
@@ -72,18 +75,23 @@ func update(world: Node3D) -> void:
 		RenderingServer.global_shader_parameter_set("field_player_eye", eye)
 		last_eye = eye
 	var visible_worker := Vector3.INF
+	var worksite: Node3D
 	var worker: Node3D = world.survivor
 	if is_instance_valid(worker) and worker.can_defend():
 		var at: Vector3 = worker.actor.global_position
-		if world.camera.is_position_in_frustum(at + Vector3.UP * .9): visible_worker = at
+		if world.camera.is_position_in_frustum(at + Vector3.UP * .9):
+			visible_worker = at
+			worksite = worker.active_worksite()
 	if visible_worker!=worker_feet:
 		worker_feet=visible_worker
-		for paint: ShaderMaterial in materials.values(): _apply_worker(paint)
+		for materials: Dictionary in material_variants.values():
+			for paint: ShaderMaterial in materials.values(): _apply_worker(paint)
 
 	if world.graphics.ultra != last_ultra:
 		last_ultra = world.graphics.ultra
-		for source: BaseMaterial3D in materials:
-			materials[source].set_shader_parameter("ultra_filter", source.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC)
+		for materials: Dictionary in material_variants.values():
+			for source: BaseMaterial3D in materials:
+				materials[source].set_shader_parameter("ultra_filter", source.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC)
 	for source in world.surfaces:
 		if not source.has_meta("field_source_id"):
 			continue
@@ -92,7 +100,8 @@ func update(world: Node3D) -> void:
 		var clear_worker := is_pine and worker_feet.is_finite() and _near_sightline(part, worker_feet, eye)
 		var need_sightline := clear_worker or _near_sightline(part, feet, eye)
 		var falling: bool = is_pine and source.phase in ["falling", "ready_to_credit"] and part.is_visible_in_tree()
-		var mode := (SIGHTLINE if need_sightline else 0) | (FALLING_CROWN if falling else 0)
+		var show_working_trunk: bool = is_pine and need_sightline and source == worksite
+		var mode := (SIGHTLINE if need_sightline else 0) | (FALLING_CROWN if falling else 0) | (WORKING_TRUNK if show_working_trunk else 0)
 		if mode == override_modes.get(part, 0):
 			continue
 		if opened.has(part):
@@ -116,7 +125,8 @@ func update(world: Node3D) -> void:
 					underside.cull_mode = BaseMaterial3D.CULL_DISABLED
 					two_sided[material] = world.graphics.filtered(underside)
 				material = two_sided[material]
-			part.set_surface_override_material(i, _cutaway(material) if need_sightline else material)
+			var keep_bark: bool = show_working_trunk and material.resource_name.to_lower() == "trunk"
+			part.set_surface_override_material(i, _cutaway(material,keep_bark) if need_sightline else material)
 		opened[part] = originals
 		override_modes[part] = mode
 	# Streamed-out sources can disappear between two render frames.
