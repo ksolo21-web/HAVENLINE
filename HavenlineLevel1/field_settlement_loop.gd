@@ -139,9 +139,9 @@ func claim_worker_wood(token: String) -> bool:
 	if not world.inventory.settlement.worker_carry_token.is_empty() or not world.inventory.settlement.worker_supply.is_empty() or world.inventory.collected.has(token): return false
 	if not world.drops.has(token) or world.drops[token].kind != "wood" or not world.survivor.can_claim(token): return false
 	var position_: Vector3 = world.drops[token].mesh.global_position
-	world._remove_drop(token)
 	world.inventory.settlement.worker_carry_token = token
 	if not commit_receipt("worker_pickup",position_): return false
+	world._remove_drop(token)
 	exchange.draw_worker_transfer("wood",1,position_,true)
 	return true
 

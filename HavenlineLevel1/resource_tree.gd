@@ -182,6 +182,22 @@ func restore_notches(count: int) -> void:
 	strikes = count
 	for i in _marks.size(): _marks[i].visible = i < count
 
+func pending_fall() -> Array:
+	return [falling_clock,minf(settle_clock,SETTLE_SECONDS),fall_direction.x,fall_direction.z]
+
+func restore_pending_fall(state: Array) -> void:
+	restore_notches(3)
+	falling_clock = float(state[0])
+	settle_clock = float(state[1])
+	fall_direction = Vector3(state[2],0.,state[3])
+	if safe_fall.is_valid():
+		var size := crown_size*TREE_SCALE*global_basis.get_scale().abs().x
+		fall_direction = safe_fall.call(global_position,fall_direction,size.y,size.x)
+	_pivot.show()
+	var progress := falling_clock/FALL_SECONDS
+	_pose(FALL_MAX*progress*progress)
+	phase = "ready_to_credit" if settle_clock >= SETTLE_SECONDS else "falling"
+
 func show_return(remaining: float) -> void:
 	if remaining > RETURN_SECONDS:
 		_pivot.hide()

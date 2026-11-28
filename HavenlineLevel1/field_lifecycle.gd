@@ -1,6 +1,7 @@
 extends RefCounted
 ## Timers use played simulation seconds. Cooling sources keep their IDs when streamed out.
-const WOOD_REGROW_SECONDS := preload("res://resource_tree.gd").REGROW_SECONDS
+const ResourceTree = preload("res://resource_tree.gd")
+const WOOD_REGROW_SECONDS := ResourceTree.REGROW_SECONDS
 const MiningResources = preload("res://mining_resources.gd")
 const Inventory = preload("res://field_inventory.gd")
 const HarvestYields = preload("res://field_harvest_yields.gd")
@@ -13,6 +14,7 @@ var world: Node3D
 var loaded := {}
 var cooling := {}
 var partial := {}
+var falling_timber := {}
 var availability_revision := 0
 
 func register(id: String, kind: String, node: Node3D) -> void:
@@ -23,6 +25,8 @@ func register(id: String, kind: String, node: Node3D) -> void:
 		cooling[id] = minf(cooling[id], wood_seconds if kind == "wood" else mining_seconds)
 		_set_available(node, false)
 		node.show_return(float(cooling[id]))
+	elif kind == "wood" and falling_timber.has(id):
+		node.restore_pending_fall(falling_timber[id])
 	elif partial.has(id):
 		_restore_strikes(node,partial[id])
 
@@ -34,13 +38,18 @@ func _restore_strikes(node: Node3D, count: int) -> void:
 
 func record_strike(node: Node3D) -> void:
 	var id: String = node.get_meta("field_source_id")
-	if node.strikes>0 and node.strikes<3: partial[id]=node.strikes
+	if node.strikes>0 and node.strikes<3:
+		partial[id] = node.strikes
+	elif node.get_meta("resource_kind") == "wood" and node.phase == "falling":
+		partial.erase(id)
+		falling_timber[id] = node.pending_fall()
 
 func deplete(node: Node3D) -> void:
 	var id: String = node.get_meta("field_source_id")
 	var kind: String = node.get_meta("resource_kind")
 	if cooling.has(id): return
 	partial.erase(id)
+	falling_timber.erase(id)
 	availability_revision += 1
 	cooling[id] = wood_seconds if kind == "wood" else mining_seconds
 	_set_available(node,false)
@@ -85,16 +94,24 @@ func advance(dt: float) -> void:
 
 func snapshot() -> Dictionary:
 	var ground: Array = []
+	var reserved: String = world.inventory.settlement.worker_carry_token
 	for id: String in world.drops:
-		if world.inventory.collected.has(id): continue
+		if id == reserved or world.inventory.collected.has(id): continue
 		var d: Dictionary = world.drops[id]
 		var at: Vector3 = d.at
 		ground.append([id,d.kind,at.x,at.z,maxf(0.0,DROP_LIFETIME_SECONDS-float(d.age))])
 	var player := {"x":world.actor.position.x,"z":world.actor.position.z,"yaw":world.actor.rotation.y,
 		"hp":world.player_hp,"camp_heal_elapsed":world.camp_heal_elapsed,"protection_left":world.player_invulnerability,"fall_left":world.reset_time}
-	return {"version":VERSION,"river_layout":world.river.LAYOUT_VERSION,"river_time":world.river.flow_time,
+	var state := {"version":VERSION,"river_layout":world.river.LAYOUT_VERSION,"river_time":world.river.flow_time,
 		"previous_kitchen_site":world.camp_layout != null and world.camp_layout.previous_kitchen_site,
 		"layout":world.camp_layout.snapshot() if world.camp_layout else {}, "player":player,"cooling":cooling.duplicate(),"partial":partial.duplicate(),"drops":ground,"serial":world.drop_id,"pack":world.encounters.snapshot()}
+	if not falling_timber.is_empty():
+		var falls := falling_timber.duplicate(true)
+		for id: String in falls:
+			var tree = loaded.get(id)
+			if is_instance_valid(tree): falls[id] = tree.pending_fall()
+		state["falling_timber"] = falls
+	return state
 
 static func _number(v: Variant) -> bool:
 	return (v is float or v is int) and is_finite(float(v))
@@ -172,6 +189,13 @@ func _saved_source_kind(id: String, node) -> String:
 	if id.begins_with("world1/"): return id.get_slice("/", 3)
 	return ""
 
+static func _valid_fall(row: Variant) -> bool:
+	if not row is Array or row.size() != 4 or not row.all(_number): return false
+	if row[0] < 0. or row[0] > ResourceTree.FALL_SECONDS or row[1] < 0. or row[1] > ResourceTree.SETTLE_SECONDS:
+		return false
+	if row[1] > 0. and not is_equal_approx(float(row[0]),ResourceTree.FALL_SECONDS): return false
+	return is_equal_approx(Vector2(row[2],row[3]).length_squared(),1.0)
+
 func restore(data: Dictionary) -> bool:
 	if data.is_empty(): return true
 	if (data.get("version") != 1 and data.get("version") != VERSION) or not data.get("cooling") is Dictionary or not data.get("drops") is Array or not data.get("pack") is Dictionary: return false
@@ -190,6 +214,11 @@ func restore(data: Dictionary) -> bool:
 	if not hits is Dictionary or hits.size()>8192: return false
 	for id in hits:
 		if not id is String or id.is_empty() or id in data.cooling or not _number(hits[id]) or hits[id]!=int(hits[id]) or int(hits[id]) not in [1,2]: return false
+	var falls: Variant = data.get("falling_timber",{})
+	if not falls is Dictionary or falls.size()>8192: return false
+	for id in falls:
+		if not id is String or id.is_empty() or id in hits or id in data.cooling: return false
+		if _saved_source_kind(id,loaded.get(id)) not in ["","wood"] or not _valid_fall(falls[id]): return false
 	if not world.encounters.restore(data.pack): return false
 	world.river.flow_time = float(river_time)
 	world.river.tick(0.0)
@@ -197,6 +226,12 @@ func restore(data: Dictionary) -> bool:
 		if is_instance_valid(loaded.get(id)): _set_available(loaded[id],true)
 	for id in partial:
 		if is_instance_valid(loaded.get(id)): _restore_strikes(loaded[id],0)
+	for id in falling_timber:
+		if is_instance_valid(loaded.get(id)): _set_available(loaded[id],true)
+	falling_timber = falls.duplicate(true)
+	for id: String in falling_timber:
+		var tree = loaded.get(id)
+		if is_instance_valid(tree): tree.restore_pending_fall(falling_timber[id])
 	partial = hits.duplicate()
 	for id in partial:
 		if is_instance_valid(loaded.get(id)): _restore_strikes(loaded[id],int(partial[id]))
@@ -218,7 +253,7 @@ func restore(data: Dictionary) -> bool:
 	_restore_actor(data.get("player"),int(data.version))
 	world.drop_id = int(data.serial)
 	for d in data.drops:
-		if world.inventory.collected.has(d[0]) or d[4]<=0: continue
+		if d[0] == world.inventory.settlement.worker_carry_token or world.inventory.collected.has(d[0]) or d[4]<=0: continue
 		var p := Vector3(d[2],0,d[3])
 		world._place_drop(d[0],d[1],p,p,0.0,maxf(.30,DROP_LIFETIME_SECONDS-float(d[4])))
 	return true

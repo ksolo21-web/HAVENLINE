@@ -466,6 +466,9 @@ func accept_contact(body: Node3D) -> bool:
 	if not field_ready or persist_blocked or reset_time > 0:
 		return false
 	if character_kit.equipped != "axe": return false
+	var impact := body.global_position
+	if surfaces.has(body) and character_kit.hit_geometry == surfaces[body][0] and character_kit.hit_position.is_finite():
+		impact = character_kit.hit_position
 	var landed := false
 	if body in trees:
 		tree_input_sequence += 1
@@ -484,13 +487,13 @@ func accept_contact(body: Node3D) -> bool:
 		return false
 	if body in trees:
 		lifecycle.record_strike(body)
-		_event("impact_wood",body.global_position)
-		present_character_contact(&"chop", body.global_position)
+		_event("impact_wood",impact)
+		present_character_contact(&"chop",impact)
 	elif body in rocks:
 		var kind: String = body.get_meta("resource_kind")
 		lifecycle.record_strike(body)
-		_event("impact_"+kind,body.global_position)
-		present_character_contact(&"mine", body.global_position)
+		_event("impact_"+kind,impact)
+		present_character_contact(&"mine",impact)
 		if body.phase == "mined": lifecycle.finish_harvest(body)
 	else:
 		_event("player_attack",body.global_position)

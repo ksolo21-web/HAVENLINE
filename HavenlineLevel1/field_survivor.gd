@@ -196,7 +196,7 @@ func _motion_contact(action: StringName, at: Vector3) -> void:
 func can_claim(token: String) -> bool:
 	if phase != "pickup" or token != pickup_token or not world.drops.has(token) or not is_instance_valid(tree): return false
 	var item: Dictionary = world.drops[token]
-	return item.kind == "wood" and item.at.distance_to(actor.global_position) <= .24 and item.from.distance_to(tree.global_position+Vector3.UP*.29) < .04 and item.age >= .41
+	return item.kind == "wood" and item.at.distance_to(actor.global_position) <= .24 and item.from.distance_to(tree.global_position+Vector3.UP*.29) < .04 and item.age >= .41 and _travel_clear(actor.global_position,item.at,.035)
 
 func at_wood_receiver() -> bool:
 	return phase == "unload" and actor.global_position.distance_to(_shelf_apron()) < .23
@@ -1339,11 +1339,11 @@ func _sweep_drops() -> void:
 		if world.inventory.collected.has(token): continue
 		world.inventory.collected[token] = kind
 		world.inventory.settlement.worker_load[kind] += 1
-		pickups.append({"kind":kind,"source":drop.mesh.global_position})
-		world._remove_drop(token)
+		pickups.append({"token":token,"kind":kind,"source":drop.mesh.global_position})
 	if not pickups.is_empty() and world.settlement_loop.commit_receipt("worker_pickup",actor.position):
 		_sync_pack()
 		for pickup in pickups:
+			world._remove_drop(pickup.token)
 			world.settlement_loop.exchange.draw_worker_transfer(pickup.kind,1,pickup.source,true)
 
 func _continue_field_shift() -> bool:

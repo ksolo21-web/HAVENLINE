@@ -474,13 +474,20 @@ func pickup_nearby(candidates: Array) -> Array[String]:
 		families[kind].append(item)
 	var accepted: Array[String] = []
 	var arrivals := {}
+	var slots_needed := 0
+	for kind: String in families:
+		slots_needed += families[kind].size()
 	for flight in flights:
 		if flight.to != HAND: continue
 		if not arrivals.has(flight.kind): arrivals[flight.kind] = []
 		arrivals[flight.kind].append(flight)
+	for kind: String in Inventory.KINDS:
+		if not families.has(kind) and not arrivals.has(kind):
+			slots_needed += 1
+	var individual_paths := flights.size()+slots_needed <= MAX_ACTIVE_FLIGHTS
 	for kind: String in families:
 		var items: Array = families[kind]
-		var group_size := ceili(float(items.size())/PICKUP_PIECES_PER_KIND)
+		var group_size := 1 if individual_paths else ceili(float(items.size())/PICKUP_PIECES_PER_KIND)
 		var incoming: Array = arrivals.get(kind, [])
 		var reserved := Inventory.KINDS.size() - arrivals.size() - int(incoming.is_empty())
 		for offset in range(0,items.size(),group_size):
