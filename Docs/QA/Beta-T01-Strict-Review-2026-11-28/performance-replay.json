@@ -1,0 +1,611 @@
+{
+  "candidate_commit": "f74c96f4f6dd27c5a728076377befaa0b81a4169",
+  "headless_cpu": {
+    "checks": {
+      "founding and first expansion purchased in the fixture": true
+    },
+    "msaa_enum": 2,
+    "native": false,
+    "profile": "Ultra",
+    "raster": [
+      64,
+      64
+    ],
+    "renderer": "",
+    "routes": {
+      "east_crowd": {
+        "active_3d_physics_bodies": 2.0,
+        "active_character_bodies_upper_bound": 0,
+        "actors": {
+          "customers": 0,
+          "owl": 0,
+          "rescued_survivor": false,
+          "survivor_phase": "waiting_rescue",
+          "wolves": 1
+        },
+        "all_physics_bodies_upper_bound": 29,
+        "gaps": 0,
+        "godot_physics_ms_p95": 21.85,
+        "godot_process_ms_p95": 1.079,
+        "headless_tick_wall_ms_p95": 8.795,
+        "position": [
+          15.3766422271729,
+          0.00799998175352812,
+          9.3626594543457
+        ],
+        "resident_process_mb": -1.0,
+        "ticks": 360,
+        "unoccluded_tree_material_upper_bound": 81,
+        "visible_tree_rigs_upper_bound": 4
+      },
+      "founding_clearing": {
+        "active_3d_physics_bodies": 1.0,
+        "active_character_bodies_upper_bound": 0,
+        "actors": {
+          "customers": 0,
+          "owl": 0,
+          "rescued_survivor": false,
+          "survivor_phase": "waiting_rescue",
+          "wolves": 2
+        },
+        "all_physics_bodies_upper_bound": 30,
+        "gaps": 0,
+        "godot_physics_ms_p95": 7855.281,
+        "godot_process_ms_p95": 2.727,
+        "headless_tick_wall_ms_p95": 6.225,
+        "position": [
+          1.66123473644257,
+          0.00800000037997961,
+          3.27389812469482
+        ],
+        "resident_process_mb": -1.0,
+        "ticks": 360,
+        "unoccluded_tree_material_upper_bound": 63,
+        "visible_tree_rigs_upper_bound": 5
+      },
+      "south_gate": {
+        "active_3d_physics_bodies": 5.0,
+        "active_character_bodies_upper_bound": 0,
+        "actors": {
+          "customers": 0,
+          "owl": 0,
+          "rescued_survivor": false,
+          "survivor_phase": "waiting_rescue",
+          "wolves": 4
+        },
+        "all_physics_bodies_upper_bound": 32,
+        "gaps": 0,
+        "godot_physics_ms_p95": 31.607,
+        "godot_process_ms_p95": 2.84,
+        "headless_tick_wall_ms_p95": 4.461,
+        "position": [
+          1.21270024776459,
+          0.00800000037997961,
+          4.3885645866394
+        ],
+        "resident_process_mb": -1.0,
+        "ticks": 360,
+        "unoccluded_tree_material_upper_bound": 81,
+        "visible_tree_rigs_upper_bound": 7
+      },
+      "west_forest": {
+        "active_3d_physics_bodies": 1.0,
+        "active_character_bodies_upper_bound": 0,
+        "actors": {
+          "customers": 0,
+          "owl": 0,
+          "rescued_survivor": false,
+          "survivor_phase": "waiting_rescue",
+          "wolves": 0
+        },
+        "all_physics_bodies_upper_bound": 28,
+        "gaps": 0,
+        "godot_physics_ms_p95": 64.581,
+        "godot_process_ms_p95": 4.096,
+        "headless_tick_wall_ms_p95": 4.509,
+        "position": [
+          -10.9387645721436,
+          0.00800000037997961,
+          12.8738994598389
+        ],
+        "resident_process_mb": -1.0,
+        "ticks": 360,
+        "unoccluded_tree_material_upper_bound": 81,
+        "visible_tree_rigs_upper_bound": 3
+      }
+    },
+    "scale_3d": 1.0,
+    "source": {
+      "canopy": "524e4e51f6889cd39d50f62f8bf45f175ecad75cbf47d71d8e6eff39abe12fb5",
+      "environment": "0a260c21558f4551804202156db435fae13026c7d135e8838aa4d7563dafa67e",
+      "field": "c50dd20cc06b52b7dc70de233ea153c857ab554a9c42fdf9af096beaf361f5ae"
+    },
+    "static_engine_mb": 835.884466171265
+  },
+  "native": {
+    "High": {
+      "native_peaks": {
+        "animated_rigs_active": 7,
+        "draw_calls": 481.0,
+        "materials_visible": 84,
+        "npc_companion_active_population": 4,
+        "physics_active_bodies": 5.0,
+        "process_memory_mb": 2462.06640625,
+        "texture_gpu_memory_mb": 895.662728309631,
+        "visible_triangles": 679883.0
+      },
+      "route_trace": {
+        "checks": {
+          "founding and first expansion purchased in the fixture": true
+        },
+        "msaa_enum": 1,
+        "native": true,
+        "profile": "High",
+        "raster": [
+          3840,
+          2160
+        ],
+        "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+        "routes": {
+          "east_crowd": {
+            "active_3d_physics_bodies": 5.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 4
+            },
+            "all_physics_bodies_upper_bound": 32,
+            "peak_draw_calls": 481.0,
+            "peak_renderer_texture_mb": 895.662728309631,
+            "peak_submitted_primitives": 632807.0,
+            "position": [
+              13.8999996185303,
+              0.00800000037997961,
+              10.5063886642456
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              13.8999996185303,
+              0.00800000037997961,
+              10.5063886642456
+            ],
+            "software_render_submission_ms_p95": 5577.504,
+            "unoccluded_tree_material_upper_bound": 84,
+            "visible_tree_rigs_upper_bound": 7
+          },
+          "founding_clearing": {
+            "active_3d_physics_bodies": 4.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 4
+            },
+            "all_physics_bodies_upper_bound": 32,
+            "peak_draw_calls": 380.0,
+            "peak_renderer_texture_mb": 894.496062278748,
+            "peak_submitted_primitives": 582837.0,
+            "position": [
+              0.0,
+              0.00800000037997961,
+              2.40638899803162
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              0.0,
+              0.00800000037997961,
+              2.40638899803162
+            ],
+            "software_render_submission_ms_p95": 10486.187,
+            "unoccluded_tree_material_upper_bound": 60,
+            "visible_tree_rigs_upper_bound": 7
+          },
+          "south_gate": {
+            "active_3d_physics_bodies": 3.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 4
+            },
+            "all_physics_bodies_upper_bound": 32,
+            "peak_draw_calls": 429.0,
+            "peak_renderer_texture_mb": 895.662728309631,
+            "peak_submitted_primitives": 679883.0,
+            "position": [
+              -1.0,
+              0.00800000037997961,
+              5.80638885498047
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              -1.0,
+              0.00800000037997961,
+              5.80638885498047
+            ],
+            "software_render_submission_ms_p95": 5892.407,
+            "unoccluded_tree_material_upper_bound": 76,
+            "visible_tree_rigs_upper_bound": 7
+          },
+          "west_forest": {
+            "active_3d_physics_bodies": 5.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 4
+            },
+            "all_physics_bodies_upper_bound": 32,
+            "peak_draw_calls": 354.0,
+            "peak_renderer_texture_mb": 894.496062278748,
+            "peak_submitted_primitives": 546476.0,
+            "position": [
+              -12.6000003814697,
+              0.00800000037997961,
+              12.0063886642456
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              -12.6000003814697,
+              0.00800000037997961,
+              12.0063886642456
+            ],
+            "software_render_submission_ms_p95": 8884.509,
+            "unoccluded_tree_material_upper_bound": 71,
+            "visible_tree_rigs_upper_bound": 7
+          }
+        },
+        "scale_3d": 1.0,
+        "source": {
+          "canopy": "524e4e51f6889cd39d50f62f8bf45f175ecad75cbf47d71d8e6eff39abe12fb5",
+          "environment": "0a260c21558f4551804202156db435fae13026c7d135e8838aa4d7563dafa67e",
+          "field": "c50dd20cc06b52b7dc70de233ea153c857ab554a9c42fdf9af096beaf361f5ae"
+        },
+        "static_engine_mb": 100.726922988892
+      },
+      "soft_budget_exceedances": {}
+    },
+    "Low": {
+      "native_peaks": {
+        "animated_rigs_active": 7,
+        "draw_calls": 477.0,
+        "materials_visible": 84,
+        "npc_companion_active_population": 4,
+        "physics_active_bodies": 5.0,
+        "process_memory_mb": 2133.0234375,
+        "texture_gpu_memory_mb": 804.695931434631,
+        "visible_triangles": 612349.0
+      },
+      "route_trace": {
+        "checks": {
+          "founding and first expansion purchased in the fixture": true
+        },
+        "msaa_enum": 0,
+        "native": true,
+        "profile": "Low",
+        "raster": [
+          3840,
+          2160
+        ],
+        "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+        "routes": {
+          "east_crowd": {
+            "active_3d_physics_bodies": 5.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 4
+            },
+            "all_physics_bodies_upper_bound": 32,
+            "peak_draw_calls": 477.0,
+            "peak_renderer_texture_mb": 804.695931434631,
+            "peak_submitted_primitives": 567874.0,
+            "position": [
+              13.8999996185303,
+              0.00800000037997961,
+              10.5063886642456
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              13.8999996185303,
+              0.00800000037997961,
+              10.5063886642456
+            ],
+            "software_render_submission_ms_p95": 866.066,
+            "unoccluded_tree_material_upper_bound": 84,
+            "visible_tree_rigs_upper_bound": 7
+          },
+          "founding_clearing": {
+            "active_3d_physics_bodies": 3.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 3
+            },
+            "all_physics_bodies_upper_bound": 31,
+            "peak_draw_calls": 343.0,
+            "peak_renderer_texture_mb": 803.522414207458,
+            "peak_submitted_primitives": 481437.0,
+            "position": [
+              0.0,
+              0.00800000037997961,
+              2.40638899803162
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              0.0,
+              0.00800000037997961,
+              2.40638899803162
+            ],
+            "software_render_submission_ms_p95": 919.56,
+            "unoccluded_tree_material_upper_bound": 60,
+            "visible_tree_rigs_upper_bound": 6
+          },
+          "south_gate": {
+            "active_3d_physics_bodies": 3.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 4
+            },
+            "all_physics_bodies_upper_bound": 32,
+            "peak_draw_calls": 425.0,
+            "peak_renderer_texture_mb": 804.695931434631,
+            "peak_submitted_primitives": 612349.0,
+            "position": [
+              -1.0,
+              0.00800000037997961,
+              5.80638885498047
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              -1.0,
+              0.00800000037997961,
+              5.80638885498047
+            ],
+            "software_render_submission_ms_p95": 1058.514,
+            "unoccluded_tree_material_upper_bound": 76,
+            "visible_tree_rigs_upper_bound": 7
+          },
+          "west_forest": {
+            "active_3d_physics_bodies": 4.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 3
+            },
+            "all_physics_bodies_upper_bound": 31,
+            "peak_draw_calls": 333.0,
+            "peak_renderer_texture_mb": 803.522414207458,
+            "peak_submitted_primitives": 467381.0,
+            "position": [
+              -12.6000003814697,
+              0.00800000037997961,
+              12.0063886642456
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              -12.6000003814697,
+              0.00800000037997961,
+              12.0063886642456
+            ],
+            "software_render_submission_ms_p95": 861.485,
+            "unoccluded_tree_material_upper_bound": 71,
+            "visible_tree_rigs_upper_bound": 6
+          }
+        },
+        "scale_3d": 0.75,
+        "source": {
+          "canopy": "524e4e51f6889cd39d50f62f8bf45f175ecad75cbf47d71d8e6eff39abe12fb5",
+          "environment": "0a260c21558f4551804202156db435fae13026c7d135e8838aa4d7563dafa67e",
+          "field": "c50dd20cc06b52b7dc70de233ea153c857ab554a9c42fdf9af096beaf361f5ae"
+        },
+        "static_engine_mb": 100.592156410217
+      },
+      "soft_budget_exceedances": {}
+    },
+    "Ultra": {
+      "native_peaks": {
+        "animated_rigs_active": 7,
+        "draw_calls": 480.0,
+        "materials_visible": 84,
+        "npc_companion_active_population": 4,
+        "physics_active_bodies": 5.0,
+        "process_memory_mb": 2600.2421875,
+        "texture_gpu_memory_mb": 1021.72522830963,
+        "visible_triangles": 735664.0
+      },
+      "route_trace": {
+        "checks": {
+          "founding and first expansion purchased in the fixture": true
+        },
+        "msaa_enum": 2,
+        "native": true,
+        "profile": "Ultra",
+        "raster": [
+          3840,
+          2160
+        ],
+        "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+        "routes": {
+          "east_crowd": {
+            "active_3d_physics_bodies": 5.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 4
+            },
+            "all_physics_bodies_upper_bound": 32,
+            "peak_draw_calls": 480.0,
+            "peak_renderer_texture_mb": 1021.72522830963,
+            "peak_submitted_primitives": 711486.0,
+            "position": [
+              13.8999996185303,
+              0.00800000037997961,
+              10.5063886642456
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              13.8999996185303,
+              0.00800000037997961,
+              10.5063886642456
+            ],
+            "software_render_submission_ms_p95": 9062.478,
+            "unoccluded_tree_material_upper_bound": 84,
+            "visible_tree_rigs_upper_bound": 7
+          },
+          "founding_clearing": {
+            "active_3d_physics_bodies": 3.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 2
+            },
+            "all_physics_bodies_upper_bound": 30,
+            "peak_draw_calls": 346.0,
+            "peak_renderer_texture_mb": 1020.54485988617,
+            "peak_submitted_primitives": 601676.0,
+            "position": [
+              0.0,
+              0.00800000037997961,
+              2.40638899803162
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              0.0,
+              0.00800000037997961,
+              2.40638899803162
+            ],
+            "software_render_submission_ms_p95": 9893.336,
+            "unoccluded_tree_material_upper_bound": 60,
+            "visible_tree_rigs_upper_bound": 5
+          },
+          "south_gate": {
+            "active_3d_physics_bodies": 3.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 4
+            },
+            "all_physics_bodies_upper_bound": 32,
+            "peak_draw_calls": 428.0,
+            "peak_renderer_texture_mb": 1021.72522830963,
+            "peak_submitted_primitives": 735664.0,
+            "position": [
+              -1.0,
+              0.00800000037997961,
+              5.80638885498047
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              -1.0,
+              0.00800000037997961,
+              5.80638885498047
+            ],
+            "software_render_submission_ms_p95": 7485.599,
+            "unoccluded_tree_material_upper_bound": 76,
+            "visible_tree_rigs_upper_bound": 7
+          },
+          "west_forest": {
+            "active_3d_physics_bodies": 3.0,
+            "active_character_bodies_upper_bound": 0,
+            "active_draw_frames": 4,
+            "actors": {
+              "customers": 0,
+              "owl": 0,
+              "rescued_survivor": false,
+              "survivor_phase": "waiting_rescue",
+              "wolves": 2
+            },
+            "all_physics_bodies_upper_bound": 30,
+            "peak_draw_calls": 318.0,
+            "peak_renderer_texture_mb": 1020.54485988617,
+            "peak_submitted_primitives": 565986.0,
+            "position": [
+              -12.6000003814697,
+              0.00800000037997961,
+              12.0063886642456
+            ],
+            "resident_process_mb": -1.0,
+            "sample_movement": [
+              -12.6000003814697,
+              0.00800000037997961,
+              12.0063886642456
+            ],
+            "software_render_submission_ms_p95": 10054.095,
+            "unoccluded_tree_material_upper_bound": 71,
+            "visible_tree_rigs_upper_bound": 5
+          }
+        },
+        "scale_3d": 1.0,
+        "source": {
+          "canopy": "524e4e51f6889cd39d50f62f8bf45f175ecad75cbf47d71d8e6eff39abe12fb5",
+          "environment": "0a260c21558f4551804202156db435fae13026c7d135e8838aa4d7563dafa67e",
+          "field": "c50dd20cc06b52b7dc70de233ea153c857ab554a9c42fdf9af096beaf361f5ae"
+        },
+        "static_engine_mb": 100.313515663147
+      },
+      "soft_budget_exceedances": {
+        "process_memory_mb": {
+          "limit": 2560,
+          "measured": 2600.2421875
+        }
+      }
+    }
+  },
+  "soft_budgets": {
+    "animated_rigs_active": 48,
+    "cpu_frame_ms": 10.0,
+    "cpu_gpu_total_headroom_note": "Keep >=20% scheduling/thermal headroom before final physical certification.",
+    "draw_calls": 650,
+    "gpu_frame_ms_where_measurable": 12.0,
+    "materials_visible": 220,
+    "npc_companion_active_population": 80,
+    "physics_active_bodies": 300,
+    "process_memory_mb": 2560,
+    "storage_download_mb": 1500,
+    "texture_gpu_memory_mb": 1024,
+    "visible_triangles": 2000000
+  }
+}

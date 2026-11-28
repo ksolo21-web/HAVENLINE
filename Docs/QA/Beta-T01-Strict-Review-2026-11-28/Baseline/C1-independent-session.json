@@ -1,0 +1,188 @@
+{
+  "transport_kind": "external_independent_review_v1",
+  "reviewer": {
+    "kind": "agent_model",
+    "identity": "/root/gameplay_review",
+    "independent": true,
+    "provider": "OpenAI",
+    "model": "GPT-6-based Codex",
+    "request_or_run_id": "/root/gameplay_review"
+  },
+  "review": {
+    "task_id": "T01",
+    "critic_id": "C1",
+    "candidate_hash": "434a4c97227ef7bd4726fd85a2c416d5a5c07657",
+    "input_manifest_hash": "8b325ae1960098a548c154bc9943bbbadd5e7e95184edbacd8d68db556f7c959",
+    "complete_evidence_index_sha256": "876010477abd62b9b7e8853d140fcdf3c4b2aa73a843acf63570ff8a498f218a",
+    "reference_acceptance": {
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "phase": "final",
+      "scores_unrounded": true,
+      "score_averaging_used": false
+    },
+    "reference_sensitive_dimensions": [
+      "reference_fidelity",
+      "visual_language",
+      "cross_view_consistency"
+    ],
+    "reviewed_evidence": [
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/SelectedReference/Locked-A5-B2-forest.webp",
+        "sha256": "25b0e78c93f13ddadb8b815e7e19daf68485471d2be3fed0dd99bde8d00c48af",
+        "kind": "image",
+        "category": "reference_pixels",
+        "description": "Locked A 5.000 s and B 2.000 s actual canopy crops from preserved recordings",
+        "role": "reference",
+        "reference_id": "A"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/SelectedReference/Locked-B-006.00.png",
+        "sha256": "fd59dfe77a27d0e690954e473f680b62e7ee5c496dcd0e6fab3cacb1692b16ea",
+        "kind": "image",
+        "category": "reference_pixels",
+        "description": "Locked B 6.000 s founding clearing at gameplay scale",
+        "role": "reference",
+        "reference_id": "B"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/SelectedReference/B-camp-purchase.mp4",
+        "sha256": "140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760",
+        "kind": "video",
+        "category": "reference_pixels",
+        "description": "Archived crop sequence of locked B 5.4\u20136.6 s, 13 original samples",
+        "role": "reference",
+        "reference_id": "B"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/SelectedReference/forest-lake.png",
+        "sha256": "3a50f68dc23339d36fd8d7c1690e91ac71ba7c0afff7bda0fdd6df5f6056fbbf",
+        "kind": "image",
+        "category": "owner_render",
+        "description": "Pinned Havenline forest and lake art intent",
+        "role": "reference"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/SelectedReference/wood.png",
+        "sha256": "3b528ed8c5485f4c7433cb82223c7eb8081e5858bf5f90f7222778106719641b",
+        "kind": "image",
+        "category": "owner_render",
+        "description": "Pinned Havenline wood and log contact reference",
+        "role": "reference"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/00-entry.jpg",
+        "sha256": "f6a1b08c6d7fab50f12c1ec8079ea62538420e1cf4eee1425b5f1da70e889d4a",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "South paid-camp gate approach, 1\u00d7",
+        "role": "candidate",
+        "camera": "south-gate-entry"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/01-forest-edge.jpg",
+        "sha256": "ecf1c235ab0eb066c4b9d236955e401e3bb2327623ac349a895976ffa8e21005",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "West woodland with orbit and live crown, 1\u00d7",
+        "role": "candidate",
+        "camera": "west-bank-1x"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/02-forest-edge-pinch.jpg",
+        "sha256": "18cd629d9da396b4af25526c7660da8728a8ee61a48079370729592226d93cf1",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Pinch detail of the same woodland encounter and actor contact, 2\u00d7",
+        "role": "candidate",
+        "camera": "west-bank-2x"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/West-source-depleted.jpg",
+        "sha256": "dea079c1ecbe3d26ccbf0816720cf1f1f14bbf7535d8e11b8966fb53633edaa6",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Actual harvesting, grounded stump and material pickup",
+        "role": "candidate",
+        "camera": "west-depleted"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/West-source-recovered-away.jpg",
+        "sha256": "978676932008623b19bd5feffd9f6de3f351bb1974fbc0c379d5b17d6a75678d",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Reappearing forest at ordinary camera scale while away",
+        "role": "candidate",
+        "camera": "west-return-distant"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/West-source-return.jpg",
+        "sha256": "3d7042ae556722e504edf985019deeb5f5b5e1d45d47fa1872c78f1c6c9fdb48",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Actual regrown source on the player's return",
+        "role": "candidate",
+        "camera": "west-return-live"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/Founding-clearing.jpg",
+        "sha256": "1d046cdb31692a060d7d44fcb7fd515897cbf227b0237d240bb29999cb24e2ac",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Portrait founding pad one bundle short, controlled neutral contrast",
+        "role": "candidate",
+        "camera": "portrait-founding"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/Founding-camp-built.jpg",
+        "sha256": "c5c7c504c91ba33bb07b7613d0b2ba14e8aaa0d97f02ee6e261f06240609dbdb",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Actual first buy and reveal from the portrait founding setup",
+        "role": "candidate",
+        "camera": "portrait-first-fence"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/East-bank-crowd.jpg",
+        "sha256": "5370a426253ac4253cdc7fd924d8a338f275b232920b909e3b027362d5ecad33",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Live east bank encounter with staged threats including a larger wolf",
+        "role": "candidate",
+        "camera": "portrait-east-crowd"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Stills/East-clearing-exit.jpg",
+        "sha256": "7bbc9f9eba45c19b9b14563dd82b42e9cd429ef1093dd355d9c8d3bb817c1ea5",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "East exit under movement and combat pressure",
+        "role": "candidate",
+        "camera": "portrait-east-exit"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Baseline/Traces/witness.json",
+        "sha256": "fde80b8db84dabe74d299e5bc6daad0132b0e44fad7780cca8ecd0aee68612cf",
+        "kind": "json",
+        "category": "functional_trace",
+        "description": "West touch route, camera, harvest and regrowth observations"
+      }
+    ],
+    "pixel_review_complete": true,
+    "independent_runtime": true,
+    "scores": {
+      "reference_fidelity": 9.7,
+      "visual_language": 9.8,
+      "cross_view_consistency": 10
+    },
+    "defects": [
+      "In the comparable one-bundle-short portrait founding view, the opening meadow is connected and the green pad readable, but the upper bank is separated from the top of the view by a broad exposed snow band and an isolated rear pine. B 6.000 shows denser staggered canopy overlap across that field edge. Aspect ratios differ, so this finding rests on the visible breaks in that bank rather than unmatched top-row occupancy percentages.",
+      "Against the broad matte light-blue caps, distinct dark-blue lower shelves and cut notches at A 5.000 and B 2.000, the pronounced rounded candidate bank has concentrated chalky highlights and soft scalloped shoulders, particularly on the leading lower founding and west banks. The material and tier separation read differently at normal gameplay size."
+    ],
+    "coverage_complete": true,
+    "confidence": "high",
+    "passed": false,
+    "status": "FAIL",
+    "coverage_notes": "Reviewed all frozen whole and close candidate views, locked A5/B2 canopy pixels, original B6 founding frame, two owner sheets, all 13 ordered samples of the archived B5.4\u20136.6 cropped sequence, and the route trace. The scores apply to the frozen T01 visual comparisons. Complete source B0\u20136 playback and a current candidate 4K60 motion proof are separate unavailable inputs. The wider shipping and motion gates remain open."
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "critic_id": "C2",
+  "candidate": "f74c96f4f6dd27c5a728076377befaa0b81a4169",
+  "passed": false,
+  "errors": [
+    "clipping_seams: must equal 10.0 exactly for final C2 visual acceptance",
+    "intentional_gap_integrity: must equal 10.0 exactly for final C2 visual acceptance",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "mandatory defects must be an explicit empty list",
+    "reviewer marked the record failed",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "bound final record requires explicit PASS and boolean passed=true",
+    "unresolved defects present",
+    "clipping_seams: must equal 10.0 exactly for final C2 visual acceptance",
+    "intentional_gap_integrity: must equal 10.0 exactly for final C2 visual acceptance",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "mandatory defects must be an explicit empty list",
+    "reviewer marked the record failed",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "bound final record requires explicit PASS and boolean passed=true",
+    "clipping_seams: must equal 10.0 exactly for final C2 visual acceptance",
+    "intentional_gap_integrity: must equal 10.0 exactly for final C2 visual acceptance",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "mandatory defects must be an explicit empty list",
+    "reviewer marked the record failed",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "bound final record requires explicit PASS and boolean passed=true",
+    "critic record marked failed"
+  ],
+  "record": {
+    "task_id": "T01",
+    "critic_id": "C2",
+    "candidate_hash": "f74c96f4f6dd27c5a728076377befaa0b81a4169",
+    "input_manifest_hash": "9ae9e9027ef41e55831d7b9bff59cf150c4edbeb682769111a99d88ac6a102d4",
+    "complete_evidence_index_sha256": "c3d2d888564993e3c3a73b2f9d9daf705fe1df1057a1d7d896c398db7cbf0cda",
+    "reference_acceptance": {
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "phase": "final",
+      "scores_unrounded": true,
+      "score_averaging_used": false
+    },
+    "reference_sensitive_dimensions": [
+      "geometry_contact",
+      "clipping_seams",
+      "intentional_gap_integrity",
+      "cross_view_integrity"
+    ],
+    "reviewed_evidence": [
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/Locked-A5-B2-forest.webp",
+        "sha256": "25b0e78c93f13ddadb8b815e7e19daf68485471d2be3fed0dd99bde8d00c48af",
+        "kind": "image",
+        "category": "reference_pixels",
+        "description": "Locked A 5.000 s and B 2.000 s actual canopy crops from preserved recordings",
+        "role": "reference",
+        "reference_id": "A"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/Locked-B-006.00.png",
+        "sha256": "fd59dfe77a27d0e690954e473f680b62e7ee5c496dcd0e6fab3cacb1692b16ea",
+        "kind": "image",
+        "category": "reference_pixels",
+        "description": "Locked B 6.000 s founding clearing at gameplay scale",
+        "role": "reference",
+        "reference_id": "B"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/B-camp-purchase.mp4",
+        "sha256": "140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760",
+        "kind": "video",
+        "category": "reference_pixels",
+        "description": "Archived crop sequence of locked B 5.4\u20136.6 s, 13 original samples",
+        "role": "reference",
+        "reference_id": "B"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/forest-lake.png",
+        "sha256": "3a50f68dc23339d36fd8d7c1690e91ac71ba7c0afff7bda0fdd6df5f6056fbbf",
+        "kind": "image",
+        "category": "owner_render",
+        "description": "Pinned Havenline forest and lake art intent",
+        "role": "reference"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/wood.png",
+        "sha256": "3b528ed8c5485f4c7433cb82223c7eb8081e5858bf5f90f7222778106719641b",
+        "kind": "image",
+        "category": "owner_render",
+        "description": "Pinned Havenline wood and log contact reference",
+        "role": "reference"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/00-entry.jpg",
+        "sha256": "404d7af690f5ed8b278074dc1326a592f57c2966717993d8664d44520c87394b",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "South paid-camp gate approach, 1\u00d7",
+        "role": "candidate",
+        "camera": "south-gate-entry"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/01-forest-edge.jpg",
+        "sha256": "0a3068f9b0c7723a9011e887583051db594cefa023e41386dbb63ab4492db6f8",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "West woodland with orbit and live crown, 1\u00d7",
+        "role": "candidate",
+        "camera": "west-bank-1x"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/02-forest-edge-pinch.jpg",
+        "sha256": "a54f8d71bc451934484a199caf547168136a7da433309236b2527c17426f1cf3",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Pinch detail of the same woodland encounter and actor contact, 2\u00d7",
+        "role": "candidate",
+        "camera": "west-bank-2x"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/West-source-depleted.jpg",
+        "sha256": "47d51b0d437f6e57cac5789e1eea7097940556a58a5d863bfedf12104098405b",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Actual harvesting, grounded stump and material pickup",
+        "role": "candidate",
+        "camera": "west-depleted"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/West-source-recovered-away.jpg",
+        "sha256": "540e27c638377fe83c71c7417cb2097826dd9d2be77911e3f14a9fed2cf968a8",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Reappearing forest at ordinary camera scale while away",
+        "role": "candidate",
+        "camera": "west-return-distant"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/West-source-return.jpg",
+        "sha256": "ab769bd2a1fa0c205cca0fb0381e420aaeaf546bae00c86eb5e7f72f1010fa4d",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Actual regrown source on the player's return",
+        "role": "candidate",
+        "camera": "west-return-live"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/Founding-clearing.jpg",
+        "sha256": "7320a66a26b7dedc12d42ad3e829df9caf3905fc684148b661e86b2f78f86a30",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Portrait founding pad one bundle short, controlled neutral contrast",
+        "role": "candidate",
+        "camera": "portrait-founding"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/Founding-camp-built.jpg",
+        "sha256": "71db48c4b71435baa682e2654360256f88027a61e3c28f79f84c407e71fb1620",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Actual first buy and reveal from the portrait founding setup",
+        "role": "candidate",
+        "camera": "portrait-first-fence"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/East-bank-crowd.jpg",
+        "sha256": "df1a393c606010842eb48b9aa108fab45aa0ab34c5c1935cca80231fd5da11be",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "Live east bank encounter with staged threats including a larger wolf",
+        "role": "candidate",
+        "camera": "portrait-east-crowd"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/East-clearing-exit.jpg",
+        "sha256": "80cf6628a731802733247a3eda8bc8383e6b7c444cafac038fc3d4fcb280d0ab",
+        "kind": "image",
+        "category": "gameplay_still",
+        "description": "East exit under movement and combat pressure",
+        "role": "candidate",
+        "camera": "portrait-east-exit"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Motion/West-live-canopy-60fps.mp4",
+        "sha256": "10435933831b11dd756e08804a7bf4a6748b70a456023a94a9d9d73f6deafd41",
+        "kind": "video",
+        "category": "gameplay_motion",
+        "description": "Actual 180 rendered Ultra 1280\u00d7720 frames at consecutive 1/60-second simulation steps",
+        "role": "candidate",
+        "camera": "west-canopy-approach-and-exit"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Motion/Partial-4K-west.mp4",
+        "sha256": "f07699c5c8cbe66e66cbbfea56e295360361790ede8bb214247a33cc75f13ca3",
+        "kind": "video",
+        "category": "gameplay_motion",
+        "description": "53-frame native 4K excerpt of the same west approach at fixed 60 Hz simulation",
+        "role": "candidate",
+        "camera": "west-approach-native-4k-excerpt"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Traces/witness.json",
+        "sha256": "ab873a2c5561fb6989dd6f97da29902996835e4f58d310eecc62ad2a24c2b29b",
+        "kind": "json",
+        "category": "functional_trace",
+        "description": "West touch route, camera, harvest and regrowth observations"
+      },
+      {
+        "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Traces/motion-frame-trace.json",
+        "sha256": "d2b5fdd540ed245ef3090ebae3699e37b2b19182a6d30620e746b046d6e387ea",
+        "kind": "json",
+        "category": "capture_timing",
+        "description": "Native frame size and original unrounded simulation step times"
+      }
+    ],
+    "pixel_review_complete": true,
+    "independent_runtime": true,
+    "scores": {
+      "geometry_contact": 10,
+      "clipping_seams": 9.9,
+      "intentional_gap_integrity": 9.8,
+      "cross_view_integrity": 10
+    },
+    "defects": [
+      "The original player-adjacent cutout crescent is resolved at normal and true pinch zoom and does not recur in the recorded west approach. A separate visible integration defect occurs in the larger tree's actual fall at frames 116\u2013126 of the retained 720p clip, approximately 1.93\u20132.10 seconds. Foreshortening exposes broad sawtooth radial wedges and snow-coloured gaps through the underside silhouette of multiple tiers. It reads like separated plates around a trunk at ordinary gameplay zoom instead of one continuous falling pine. These pixels establish the visible issue; they do not yet distinguish intact source geometry from material depth/culling or transparency."
+    ],
+    "coverage_complete": true,
+    "confidence": "high",
+    "passed": false,
+    "status": "FAIL",
+    "coverage_notes": "I inspected crop samples of entry, strongest canopy obstruction, exit, bark/tool approach, actual fall and wood pickup, with six additional consecutive-angle fall crops. The 53-frame native 4K excerpt independently confirms the removed opaque crescent in moving pixels. West stills and trace confirm receipt, distant proxy renewal and the same rooted source after 5.000 seconds, with preserved actor, gate and surrounding canopy registration. East crowded and camp/founding views preserve distinct clearances. This is a technical visual review of the represented T01 states, not a separate full animation-cycle approval or certification of sustained physical performance.",
+    "provider": "OpenAI",
+    "model": "GPT-6-based Codex",
+    "request_or_run_id": "/root/gameplay_review",
+    "input_manifest_path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/C2-input.json",
+    "raw_output_path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/C2-raw-review.json",
+    "raw_output_hash": "1a77186d190736b9ac42bfced959520b4a734440a9a50390e2e0bd98182e6056"
+  }
+}
