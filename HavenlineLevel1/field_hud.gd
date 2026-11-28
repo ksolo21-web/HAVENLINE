@@ -83,6 +83,7 @@ var chapter: Label
 const GOODS = {"cash":8,"planks":9,"blocks":10,"meals":11}
 var stock_row: HBoxContainer
 var outputs := {}
+var objective_icons := MATERIAL_ICONS.duplicate()
 var display_goods := {}
 var operation:=ProgressBar.new()
 var payment_track:=ProgressBar.new()
@@ -223,6 +224,7 @@ func _material_row(kinds:Array, finished:=false) -> HBoxContainer:
 			var side:=ObjectiveTicket.TILE
 			atlas.region=Rect2((index%4)*side,(index/4)*side,side,side)
 			icon.texture=atlas
+			objective_icons[kind]=atlas
 		else:
 			icon.texture=MATERIAL_ICONS[kind]
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -419,7 +421,7 @@ func field_status(counts:Dictionary,message:String) -> void:
 		changed=true
 	if prompt.text!=message:
 		prompt.text=message
-		ticket.set_message(message,MATERIAL_ICONS)
+		ticket.set_message(message,objective_icons)
 		var id=Ledger.Progress.TITLES.find_key(ticket.heading)
 		var world=get_parent().get_parent()
 		var fraction:=0.

@@ -40,6 +40,10 @@ var spare_meshes: Dictionary = {}
 var peak_flights := 0
 var changed_packs := {}
 var destination_incoming := {}
+const RECEIPT_LABELS := {"planks":"planks","blocks":"blocks","meal":"meals","money":"cash"}
+var stored_receipt := ""
+var stored_notice_left := 0.0
+var awaiting_shelf_receipt := false
 
 func setup(host)->void:
 	world=host
@@ -155,6 +159,8 @@ func _refresh_packs() -> void:
 	changed_packs.clear()
 
 func cancel_visuals() -> void:
+	awaiting_shelf_receipt = false
+	stored_notice_left = 0.
 	for flight: Dictionary in flights:
 		_stage(flight,-int(flight.amount))
 		_recycle(flight.kind,flight.mesh)
@@ -165,6 +171,10 @@ func cancel_visuals() -> void:
 	_refresh_packs()
 
 func advance(dt: float) -> void:
+	stored_notice_left = maxf(0.,stored_notice_left-dt)
+	if awaiting_shelf_receipt and GOODS.all(func(kind): return incoming_at("shelf",kind)==0):
+		awaiting_shelf_receipt = false
+		stored_notice_left = 2.4
 	if flights.is_empty() and pending.is_empty(): return
 	if world.persist_blocked:
 		cancel_visuals()
@@ -317,6 +327,9 @@ func _pickup_machine(raw:String)->bool:
 	_draw(product,quantity,outlet,true)
 	return true
 
+func storage_receipt() -> String:
+	return stored_receipt if stored_notice_left > 0. else ""
+
 func _deposit()->void:
 	var book=world.inventory
 	var j:Dictionary=book.settlement
@@ -332,7 +345,13 @@ func _deposit()->void:
 	if staged.is_empty():return
 	if not world.settlement_loop.commit_receipt("goods_stored",world.depot.apron.global_position,"deposit_wood"):return
 	world.present_character_contact(&"deposit", world.depot.apron.global_position)
-	for kind:String in staged:_draw(kind,staged[kind],_shelf(kind),false,world.actor,"shelf")
+	var entries := PackedStringArray()
+	for kind: String in staged:
+		_draw(kind,staged[kind],_shelf(kind),false,world.actor,"shelf")
+		entries.append("%d %s" % [staged[kind],RECEIPT_LABELS[kind]])
+	stored_receipt = "Stored · " + " · ".join(entries)
+	stored_notice_left = 0.
+	awaiting_shelf_receipt = true
 
 func withdraw(kind:String)->bool:
 	if not world.settlement_loop.can_transact() or not BAY_EDGE.has(kind) or not _close_to_stock(kind):return false

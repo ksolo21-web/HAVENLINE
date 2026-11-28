@@ -1164,6 +1164,9 @@ func _refresh_hud_field(danger: bool) -> void:
 		hint = settlement_loop.hint(hint,false)
 		var focus := context.feedback(self)
 		if not focus.is_empty(): hint = focus
+		if not danger and settlement_loop.exchange and depot.at_loading_area(actor.global_position):
+			var receipt: String = settlement_loop.exchange.storage_receipt()
+			if not receipt.is_empty(): hint = receipt
 	opening_hud.set_threat(danger and not persist_blocked and reset_time <= 0)
 	var notice := str(inventory.carried.values()) + hint
 	if notice == last_notice: return

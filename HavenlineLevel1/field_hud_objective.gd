@@ -40,7 +40,7 @@ var intro_tween: Tween
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	remaining.compile(r"^(\d+) (wood|stone|meat|coal|slate|metal(?: ore)?)(?: left)?$")
+	remaining.compile(r"^(\d+) (wood|stone|meat|coal|slate|metal(?: ore)?|planks|blocks|meals|cash)(?: left)?$")
 	route.compile(r"\s*([→↘↓↙←↖↑↗]\s*\d+\s*m)\s*$")
 
 
