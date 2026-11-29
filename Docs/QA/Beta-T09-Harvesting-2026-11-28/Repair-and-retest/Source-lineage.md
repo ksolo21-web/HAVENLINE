@@ -1,6 +1,6 @@
 # Which game each recording shows
 
-All recorded routes use the field opening scene in the T09 beta review branch. The final gameplay commit is `b7d888cf57a8f2373373f2804e6f39513dfea950`, with `HavenlineLevel1` tree `06d0830006bdd5f32adbcc81cd53b3547fcfa35e`. The reduced gameplay checkout matched GitHub on all 875 materialized tracked files. The ledger names each omitted path. [File verification](Final-gameplay-binding.json)
+All recorded routes use the field opening scene in the T09 beta review branch. The final gameplay commit is `b7d888cf57a8f2373373f2804e6f39513dfea950`, with `HavenlineLevel1` tree `06d0830006bdd5f32adbcc81cd53b3547fcfa35e`. The complete project then matched GitHub on all 976 tracked files, with zero omissions and zero mismatches. Earlier captures used 875 matching tracked files. Their original ledger names each omitted path. [Complete source verification](Full-project-verification.json) · [Earlier capture checkout](Final-gameplay-binding.json)
 
 | Recording | Gameplay commit | Subsequent changes relevant to that scene |
 | --- | --- | --- |
