@@ -1,0 +1,3289 @@
+{
+  "runtime": {
+    "baseline": "a820713324fc70e401fb847a8963197939395f2d",
+    "runtime_tree": "c079c2cc300cb7396154d3540d63d38cab0314fc",
+    "non_QA_tracked_files": 797,
+    "exact_local": 797,
+    "mismatches": []
+  },
+  "headless": {
+    "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+    "checks": {
+      "alternative independently retains both zooms and real native masks": true,
+      "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+      "candidate-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "candidate-zoom-2.0 native-sized caption and review labels do not overlap": true,
+      "grounded without shrinking the reinforced footprint": true,
+      "native world and exact synthetic journal remain unchanged": true,
+      "original-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "original-zoom-1.0 native-sized caption and review labels do not overlap": true,
+      "original-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "original-zoom-2.0 native-sized caption and review labels do not overlap": true,
+      "readback confirms real cold paid conveyor network": true,
+      "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+      "same reviewed site, actual native perimeter and external route admission": true,
+      "zoom-1.0 exterior closed leaf and stoop stay visually separate from player proxy": true,
+      "zoom-2.0 exterior closed leaf and stoop stay visually separate from player proxy": true
+    },
+    "geometry": {
+      "alternate_location_count": 5,
+      "candidate_site_strings": [
+        "(3.0, -2.0)",
+        "(3.0, -2.5)",
+        "(4.0, -3.0)",
+        "(4.5, -3.0)",
+        "(5.0, -3.0)"
+      ],
+      "door": {
+        "conservative_triangle_bounds_crossing": 0,
+        "door_box": "[P: (-0.3, -0.702, 0.7), S: (0.6, 0.733, 0.34)]",
+        "reinforcement_triangles": 16452
+      },
+      "fixed_starter_scale": 1.61130399462114,
+      "ground_delta": -0.0136146089062095,
+      "original_conflicts": [],
+      "original_paid_goals": {
+        "reachable_goals": {
+          "east_gate_inside": {
+            "before": 54,
+            "position": "(9.15, 0.0)",
+            "with_shell": 54
+          },
+          "native_cooker_output": {
+            "before": 50,
+            "position": "(1.55, -5.009999)",
+            "with_shell": 50
+          },
+          "native_counter": {
+            "before": 201,
+            "position": "(0.570001, -7.809999)",
+            "with_shell": 212
+          },
+          "native_meat": {
+            "before": 50,
+            "position": "(-0.41, -5.009999)",
+            "with_shell": 50
+          },
+          "native_stone": {
+            "before": 63,
+            "position": "(-6.849999, 0.17)",
+            "with_shell": 84
+          },
+          "native_store": {
+            "before": 36,
+            "position": "(-3.07, -1.23)",
+            "with_shell": 36
+          },
+          "native_wood": {
+            "before": 113,
+            "position": "(-8.53, -5.429999)",
+            "with_shell": 124
+          },
+          "south_gate_inside": {
+            "before": 20,
+            "position": "(0.0, 4.55)",
+            "with_shell": 20
+          }
+        },
+        "regressed_goals": []
+      },
+      "paid_neighbor_audit": {
+        "broad_phase_body": "[P: (-5.062968, 0.987192), S: (3.115547, 3.206738)]",
+        "door_approach": "[P: (-4.04, 4.39393), S: (1.08, 1.08)]",
+        "existing_network_local_external_segment_clear": true,
+        "external_grid_route_found": true,
+        "external_threshold": "(-3.5, 4.93393)",
+        "floor": "[P: (-10.0, -9.0), S: (20.0, 14.4)]",
+        "floor_with_32cm_clearance": true,
+        "full_door_approach_floor_fit": false,
+        "nearest_rail_reserved_gap": 0.688075125217438,
+        "path_point_count": 38,
+        "rail_overlaps": 0,
+        "routes": 8,
+        "south_floor_overrun": 0.0739302635192871,
+        "stand_to_body_gap": 0.687420845031738,
+        "view_path_points": 22
+      },
+      "passes_conservative_site_gate": false,
+      "reinforced_local": "[P: (-0.966528, -0.874364, -0.927491), S: (1.933557, 1.886173, 1.990151)]",
+      "same_site": "(-3.5, 0.0, 2.5)",
+      "scaled_footprint": "[P: (-1.562968, -1.512808), S: (3.115547, 3.206738)]",
+      "starter_local": "[P: (-0.921094, -0.865915, -0.927491), S: (1.849137, 1.737723, 1.877744)]"
+    },
+    "profile_sha": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+    "proposed_placement": {
+      "candidate_offset": "(0.0, -0.175)",
+      "closed_entry_geometry_only": true,
+      "distance_from_original_anchor": 0.174999952316284,
+      "door_camera_dot": 0.644831359386444,
+      "evaluated_exterior_proxy_model_space": "[P: (-0.49, -0.883, 0.64), S: (0.98, 1.283, 0.48)]",
+      "external_door_points": 38,
+      "external_stand_points": 47,
+      "lateral_doorway_camera_trials": {
+        "(-2.5, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (316.0622, 259.1671), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (395.8743, 387.9417), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-2.5, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 258.9118), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (394.84, 388.7345), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3153, 245.3795)]",
+          "player_rectangle": "[P: (355.2431, 371.2689), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3153, 245.3795)]",
+          "player_rectangle": "[P: (354.2089, 372.3168), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (353.1747, 373.3648), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3153, 245.3795)]",
+          "player_rectangle": "[P: (352.1404, 374.4129), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3153, 245.3795)]",
+          "player_rectangle": "[P: (351.1061, 375.4609), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (350.0718, 376.5089), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (314.6119, 354.5959), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (313.5776, 355.6439), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (316.0624, 259.1669), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (312.5436, 356.6918), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (311.5092, 357.7399), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (310.4749, 358.7879), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (309.4406, 359.836), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (280.5593, 337.9231), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (279.525, 338.971), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (278.4907, 340.019), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (277.4565, 341.067), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (276.4222, 342.1151), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (275.388, 343.1631), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (239.928, 321.2502), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (238.8939, 322.2981), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (237.8597, 323.3461), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (236.8254, 324.3941), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (235.7912, 325.4421), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (234.7567, 326.4903), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (235.865, 319.5828), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (234.8308, 320.6308), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (233.7964, 321.6788), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (232.7622, 322.7268), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (231.7279, 323.7748), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (230.6936, 324.823), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (231.8018, 317.9156), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (230.7676, 318.9636), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (229.7335, 320.0115), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (228.6992, 321.0595), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (227.6648, 322.1076), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (226.6305, 323.1557), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (227.7388, 316.2482), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (226.7045, 317.2962), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (225.6702, 318.3442), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (224.636, 319.3923), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (223.6017, 320.4403), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.7916259765625
+        },
+        "(-4.65, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (222.5674, 321.4884), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 1.825927734375
+        },
+        "(-4.7, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (223.6757, 314.5809), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.717681884765625
+        },
+        "(-4.7, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (222.6414, 315.6289), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 1.751953125
+        },
+        "(-4.7, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (221.6071, 316.677), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 2.7862548828125
+        },
+        "(-4.7, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (220.5729, 317.725), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 3.8204345703125
+        },
+        "(-4.7, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (219.5387, 318.773), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 4.85470581054688
+        },
+        "(-4.7, 4.53893)_1.0": {
+          "outer_rectangle": "[P: (358.9752, 229.0551), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.9069, 259.3821), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 2.94448852539062
+        },
+        "(-4.7, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (218.5043, 319.8211), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 5.8890380859375
+        },
+        "(-4.75, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (219.6125, 312.9136), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 4.78082275390625
+        },
+        "(-4.75, 4.45893)_1.0": {
+          "outer_rectangle": "[P: (358.9108, 231.3589), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.8795, 258.7562), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 2.90753173828125
+        },
+        "(-4.75, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (218.5783, 313.9616), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 5.81509399414062
+        },
+        "(-4.75, 4.47893)_1.0": {
+          "outer_rectangle": "[P: (359.3127, 230.9554), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.7643, 258.8767), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 3.42465209960938
+        },
+        "(-4.75, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (217.5441, 315.0096), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 6.84930419921875
+        },
+        "(-4.75, 4.49893)_1.0": {
+          "outer_rectangle": "[P: (359.7145, 230.552), S: (84.15768, 122.6897)]",
+          "player_rectangle": "[P: (306.649, 258.9973), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 3.94180297851562
+        },
+        "(-4.75, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (216.5098, 316.0576), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 7.88357543945312
+        },
+        "(-4.75, 4.51893)_1.0": {
+          "outer_rectangle": "[P: (360.1165, 230.1484), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.5338, 259.1177), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 4.45889282226562
+        },
+        "(-4.75, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (215.4755, 317.1057), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 8.91787719726562
+        },
+        "(-4.75, 4.53893)_1.0": {
+          "outer_rectangle": "[P: (360.5543, 229.697), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.4546, 259.1904), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 4.97601318359375
+        },
+        "(-4.75, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (214.4413, 318.1537), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 9.95211791992188
+        },
+        "(-4.8, 4.53893)_1.0": {
+          "outer_rectangle": "[P: (362.1332, 230.3394), S: (84.15765, 122.6898)]",
+          "player_rectangle": "[P: (306.0018, 258.9991), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 7.00762939453125
+        },
+        "(-4.8, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (210.378, 316.4865), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 14.0152587890625
+        }
+      },
+      "minimum_tread_margin_met_m": 0.1,
+      "native_padded_perimeter_clearance": true,
+      "reinforced_body": "[P: (-5.062968, 0.812192), S: (3.115547, 3.206738)]",
+      "reinforced_door_margin_m": 0.101069450378418,
+      "reinforced_door_pad": "[P: (-4.04, 4.21893), S: (1.08, 1.08)]",
+      "reinforced_goal_access": {
+        "reachable_goals": {
+          "east_gate_inside": {
+            "before": 54,
+            "position": "(9.15, 0.0)",
+            "with_shell": 54
+          },
+          "native_cooker_output": {
+            "before": 50,
+            "position": "(1.55, -5.009999)",
+            "with_shell": 50
+          },
+          "native_counter": {
+            "before": 201,
+            "position": "(0.570001, -7.809999)",
+            "with_shell": 210
+          },
+          "native_meat": {
+            "before": 50,
+            "position": "(-0.41, -5.009999)",
+            "with_shell": 50
+          },
+          "native_stone": {
+            "before": 63,
+            "position": "(-6.849999, 0.17)",
+            "with_shell": 82
+          },
+          "native_store": {
+            "before": 36,
+            "position": "(-3.07, -1.23)",
+            "with_shell": 36
+          },
+          "native_wood": {
+            "before": 113,
+            "position": "(-8.53, -5.429999)",
+            "with_shell": 122
+          },
+          "south_gate_inside": {
+            "before": 20,
+            "position": "(0.0, 4.55)",
+            "with_shell": 20
+          }
+        },
+        "regressed_goals": []
+      },
+      "same_site_both_tiers": true,
+      "site": "(-3.5, 2.325)",
+      "stand": "(-4.8, 4.53893)",
+      "standing_floor_edge_margin_m": 0.861069202423096,
+      "starter_body": "[P: (-4.989761, 0.812192), S: (2.979522, 3.025616)]",
+      "starter_door_margin_m": 0.282191276550293,
+      "starter_door_pad": "[P: (-4.04, 4.037808), S: (1.08, 1.08)]",
+      "starter_goal_access": {
+        "reachable_goals": {
+          "east_gate_inside": {
+            "before": 54,
+            "position": "(9.15, 0.0)",
+            "with_shell": 54
+          },
+          "native_cooker_output": {
+            "before": 50,
+            "position": "(1.55, -5.009999)",
+            "with_shell": 50
+          },
+          "native_counter": {
+            "before": 201,
+            "position": "(0.570001, -7.809999)",
+            "with_shell": 209
+          },
+          "native_meat": {
+            "before": 50,
+            "position": "(-0.41, -5.009999)",
+            "with_shell": 50
+          },
+          "native_stone": {
+            "before": 63,
+            "position": "(-6.849999, 0.17)",
+            "with_shell": 81
+          },
+          "native_store": {
+            "before": 36,
+            "position": "(-3.07, -1.23)",
+            "with_shell": 36
+          },
+          "native_wood": {
+            "before": 113,
+            "position": "(-8.53, -5.429999)",
+            "with_shell": 121
+          },
+          "south_gate_inside": {
+            "before": 20,
+            "position": "(0.0, 4.55)",
+            "with_shell": 20
+          }
+        },
+        "regressed_goals": []
+      },
+      "yaw": 0.0
+    },
+    "scope": "unpriced closed-leaf QA only, no shelter collision binding, doorway traversal, purchase, device or gameplay release proof",
+    "search_attempts": [
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.410347193479538,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.0)",
+        "reinforced_direct_reserve_overlap": true,
+        "reinforced_door_margin_m": 2.35999965667725,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.5)",
+        "starter_door_margin_m": 2.35999965667725,
+        "starter_valid": false,
+        "yaw": 90.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": -0.410347253084183,
+        "front_visible_hint": false,
+        "offset": "(0.0, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": 2.35999965667725,
+        "reinforced_valid": true,
+        "site": "(-3.5, 2.5)",
+        "starter_door_margin_m": 2.35999965667725,
+        "starter_valid": true,
+        "yaw": -90.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": -0.644831418991089,
+        "front_visible_hint": false,
+        "offset": "(0.0, 0.0)",
+        "reinforced_direct_reserve_overlap": true,
+        "reinforced_door_margin_m": 4.79392951726913,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.5)",
+        "starter_door_margin_m": 4.61280769109726,
+        "starter_valid": false,
+        "yaw": 180.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, -0.05)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.023930549621582,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.45)",
+        "starter_door_margin_m": 0.157191276550293,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(-0.05, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.55, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.05, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.45, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.05)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.123929977416992,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.55)",
+        "starter_door_margin_m": 0.0571918487548828,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, -0.075)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": 0.00107002258300781,
+        "reinforced_valid": true,
+        "site": "(-3.5, 2.425)",
+        "starter_door_margin_m": 0.182191848754883,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(-0.075, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.575, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.075, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.425, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.075)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.148930549621582,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.575)",
+        "starter_door_margin_m": 0.032191276550293,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, -0.085)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": 0.0110697746276855,
+        "reinforced_valid": true,
+        "site": "(-3.5, 2.415)",
+        "starter_door_margin_m": 0.192191600799561,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(-0.085, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.585, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.085, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.415, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.085)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.15893030166626,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.585)",
+        "starter_door_margin_m": 0.0221915245056152,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, -0.09)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": 0.0160694122314453,
+        "reinforced_valid": true,
+        "site": "(-3.5, 2.41)",
+        "starter_door_margin_m": 0.19719123840332,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(-0.09, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.59, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.09, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.41, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.09)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.16392993927002,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.59)",
+        "starter_door_margin_m": 0.0171918869018555,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, -0.1)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": 0.0260696411132812,
+        "reinforced_valid": true,
+        "site": "(-3.5, 2.4)",
+        "starter_door_margin_m": 0.207191467285156,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(-0.1, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.6, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.1, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.4, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.1)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.173930168151855,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.6)",
+        "starter_door_margin_m": 0.00719165802001953,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, -0.125)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": 0.0510697364807129,
+        "reinforced_valid": true,
+        "site": "(-3.5, 2.375)",
+        "starter_door_margin_m": 0.232191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(-0.125, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.625, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.125, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.375, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.125)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.198930263519287,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.625)",
+        "starter_door_margin_m": -0.0178084373474121,
+        "starter_valid": false,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, -0.15)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": 0.0760698318481445,
+        "reinforced_valid": true,
+        "site": "(-3.5, 2.35)",
+        "starter_door_margin_m": 0.25719165802002,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(-0.15, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.65, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.15, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.35, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.15)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.223930358886719,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.65)",
+        "starter_door_margin_m": -0.0428085327148438,
+        "starter_valid": false,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, -0.17)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": 0.0960698127746582,
+        "reinforced_valid": true,
+        "site": "(-3.5, 2.33)",
+        "starter_door_margin_m": 0.277191638946533,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(-0.17, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.67, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.17, 0.0)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.0739302635192871,
+        "reinforced_valid": false,
+        "site": "(-3.33, 2.5)",
+        "starter_door_margin_m": 0.107191562652588,
+        "starter_valid": true,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, 0.17)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": -0.243930339813232,
+        "reinforced_valid": false,
+        "site": "(-3.5, 2.67)",
+        "starter_door_margin_m": -0.0628085136413574,
+        "starter_valid": false,
+        "yaw": 0.0
+      },
+      {
+        "camera_points": [
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.5, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.5, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.5, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.5, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.5, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.5, 4.43893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.0, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.0, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.0, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.0, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.0, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-3.0, 4.43893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.0, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.0, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.0, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.0, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.0, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.0, 4.43893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-2.5, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-2.5, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-2.5, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-2.5, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-2.5, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-2.5, 4.43893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.5, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.5, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.5, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.5, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.5, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.5, 4.43893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.55, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.55, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.55, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.55, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.55, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.55, 4.43893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.6, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.6, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.6, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.6, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.6, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.6, 4.43893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.65, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.65, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.65, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.65, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.65, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.65, 4.43893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": true,
+            "stand": "(-4.7, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.7, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.7, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.7, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.7, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.7, 4.43893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": true,
+            "stand": "(-4.75, 4.53893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": true,
+            "stand": "(-4.75, 4.51893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": true,
+            "stand": "(-4.75, 4.49893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": true,
+            "stand": "(-4.75, 4.47893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": true,
+            "stand": "(-4.75, 4.45893)"
+          },
+          {
+            "fit_1x": false,
+            "fit_2x": false,
+            "stand": "(-4.75, 4.43893)"
+          },
+          {
+            "fit_1x": true,
+            "fit_2x": true,
+            "stand": "(-4.8, 4.53893)"
+          }
+        ],
+        "door_camera_dot": 0.644831359386444,
+        "front_visible_hint": true,
+        "offset": "(0.0, -0.175)",
+        "reinforced_direct_reserve_overlap": false,
+        "reinforced_door_margin_m": 0.101069450378418,
+        "reinforced_valid": true,
+        "site": "(-3.5, 2.325)",
+        "starter_door_margin_m": 0.282191276550293,
+        "starter_valid": true,
+        "yaw": 0.0
+      }
+    ],
+    "starter_sha": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+    "views": {
+      "candidate-zoom-1.0": {
+        "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+        "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+        "cue_fits": true,
+        "cue_overlap": false,
+        "doorway_player_screen_separation": {
+          "outer_rectangle": "[P: (361.6761, 230.8649), S: (84.15765, 122.6898)]",
+          "player_rectangle": "[P: (305.5448, 259.5246), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 7.00762939453125
+        },
+        "framed": true,
+        "mesh": "[P: (349.53, 144.6667), S: (181.5721, 200.1806)]",
+        "mesh_in_safe_canvas": true,
+        "native_mask_overlap": false,
+        "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+        "native_unproject_error_px": 0.000278446765150875,
+        "player": "[P: (305.5448, 259.5246), S: (49.12374, 74.29092)]",
+        "player_in_safe_canvas": true,
+        "rendered": false,
+        "window": "(2184, 1968)"
+      },
+      "candidate-zoom-2.0": {
+        "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+        "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+        "cue_fits": true,
+        "cue_overlap": false,
+        "doorway_player_screen_separation": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (210.378, 316.4865), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 14.0152587890625
+        },
+        "framed": true,
+        "mesh": "[P: (298.3488, 86.77048), S: (363.1439, 400.3613)]",
+        "mesh_in_safe_canvas": true,
+        "native_mask_overlap": false,
+        "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+        "native_unproject_error_px": 0.000193010113434866,
+        "player": "[P: (210.378, 316.4865), S: (98.24749, 148.5818)]",
+        "player_in_safe_canvas": true,
+        "rendered": false,
+        "window": "(2184, 1968)"
+      },
+      "doorway_diagnostics": {
+        "(-2.5, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (316.0622, 259.1671), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (395.8743, 387.9417), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-2.5, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 258.9118), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (394.84, 388.7345), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3153, 245.3795)]",
+          "player_rectangle": "[P: (355.2431, 371.2689), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3153, 245.3795)]",
+          "player_rectangle": "[P: (354.2089, 372.3168), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (353.1747, 373.3648), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3153, 245.3795)]",
+          "player_rectangle": "[P: (352.1404, 374.4129), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3153, 245.3795)]",
+          "player_rectangle": "[P: (351.1061, 375.4609), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.0, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (350.0718, 376.5089), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (314.6119, 354.5959), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (313.5776, 355.6439), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (316.0624, 259.1669), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (312.5436, 356.6918), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (311.5092, 357.7399), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (310.4749, 358.7879), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-3.5, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (316.0623, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (309.4406, 359.836), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (280.5593, 337.9231), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (279.525, 338.971), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (278.4907, 340.019), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (277.4565, 341.067), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (276.4222, 342.1151), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.0, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (275.388, 343.1631), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (239.928, 321.2502), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (238.8939, 322.2981), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (237.8597, 323.3461), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (236.8254, 324.3941), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (235.7912, 325.4421), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.5, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (234.7567, 326.4903), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (235.865, 319.5828), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (234.8308, 320.6308), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (233.7964, 321.6788), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (232.7622, 322.7268), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (231.7279, 323.7748), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.55, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (230.6936, 324.823), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (231.8018, 317.9156), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (230.7676, 318.9636), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (229.7335, 320.0115), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (228.6992, 321.0595), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (227.6648, 322.1076), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.6, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (226.6305, 323.1557), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (227.7388, 316.2482), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (226.7045, 317.2962), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (225.6702, 318.3442), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (224.636, 319.3923), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.0
+        },
+        "(-4.65, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (223.6017, 320.4403), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.7916259765625
+        },
+        "(-4.65, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (222.5674, 321.4884), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 1.825927734375
+        },
+        "(-4.7, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (223.6757, 314.5809), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 0.717681884765625
+        },
+        "(-4.7, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (222.6414, 315.6289), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 1.751953125
+        },
+        "(-4.7, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (221.6071, 316.677), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 2.7862548828125
+        },
+        "(-4.7, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (220.5729, 317.725), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 3.8204345703125
+        },
+        "(-4.7, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (219.5387, 318.773), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 4.85470581054688
+        },
+        "(-4.7, 4.53893)_1.0": {
+          "outer_rectangle": "[P: (358.9752, 229.0551), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.9069, 259.3821), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 2.94448852539062
+        },
+        "(-4.7, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (218.5043, 319.8211), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 5.8890380859375
+        },
+        "(-4.75, 4.43893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (219.6125, 312.9136), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 4.78082275390625
+        },
+        "(-4.75, 4.45893)_1.0": {
+          "outer_rectangle": "[P: (358.9108, 231.3589), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.8795, 258.7562), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 2.90753173828125
+        },
+        "(-4.75, 4.45893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (218.5783, 313.9616), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 5.81509399414062
+        },
+        "(-4.75, 4.47893)_1.0": {
+          "outer_rectangle": "[P: (359.3127, 230.9554), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.7643, 258.8767), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 3.42465209960938
+        },
+        "(-4.75, 4.47893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3796)]",
+          "player_rectangle": "[P: (217.5441, 315.0096), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 6.84930419921875
+        },
+        "(-4.75, 4.49893)_1.0": {
+          "outer_rectangle": "[P: (359.7145, 230.552), S: (84.15768, 122.6897)]",
+          "player_rectangle": "[P: (306.649, 258.9973), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 3.94180297851562
+        },
+        "(-4.75, 4.49893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (216.5098, 316.0576), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 7.88357543945312
+        },
+        "(-4.75, 4.51893)_1.0": {
+          "outer_rectangle": "[P: (360.1165, 230.1484), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.5338, 259.1177), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 4.45889282226562
+        },
+        "(-4.75, 4.51893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (215.4755, 317.1057), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 8.91787719726562
+        },
+        "(-4.75, 4.53893)_1.0": {
+          "outer_rectangle": "[P: (360.5543, 229.697), S: (84.15768, 122.6898)]",
+          "player_rectangle": "[P: (306.4546, 259.1904), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": false,
+          "screen_separation_logical_px": 4.97601318359375
+        },
+        "(-4.75, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6409, 259.1671), S: (168.3154, 245.3795)]",
+          "player_rectangle": "[P: (214.4413, 318.1537), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 9.95211791992188
+        },
+        "(-4.8, 4.53893)_1.0": {
+          "outer_rectangle": "[P: (362.1332, 230.3394), S: (84.15765, 122.6898)]",
+          "player_rectangle": "[P: (306.0018, 258.9991), S: (49.12374, 74.29092)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 7.00762939453125
+        },
+        "(-4.8, 4.53893)_2.0": {
+          "outer_rectangle": "[P: (322.6408, 259.1671), S: (168.3153, 245.3796)]",
+          "player_rectangle": "[P: (210.378, 316.4865), S: (98.24749, 148.5818)]",
+          "projected_surfaces_disjoint": true,
+          "screen_separation_logical_px": 14.0152587890625
+        }
+      },
+      "original-zoom-1.0": {
+        "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+        "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+        "cue_fits": true,
+        "cue_overlap": false,
+        "framed": true,
+        "mesh": "[P: (291.3849, 118.1267), S: (181.5721, 200.1806)]",
+        "mesh_in_safe_canvas": true,
+        "native_mask_overlap": false,
+        "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+        "native_unproject_error_px": 0.000308589922497049,
+        "player": "[P: (414.1137, 268.8228), S: (49.12374, 74.29092)]",
+        "player_in_safe_canvas": true,
+        "rendered": false,
+        "window": "(2184, 1968)"
+      },
+      "original-zoom-2.0": {
+        "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+        "cue": "[P: (21.0, 301.3162), S: (168.0, 126.0)]",
+        "cue_fits": true,
+        "cue_overlap": false,
+        "framed": false,
+        "mesh": "[P: (92.84668, -108.0454), S: (363.1439, 400.3615)]",
+        "mesh_in_safe_canvas": false,
+        "native_mask_overlap": true,
+        "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+        "native_unproject_error_px": 0.000290518684778363,
+        "player": "[P: (338.3037, 193.3471), S: (98.24749, 148.5818)]",
+        "player_in_safe_canvas": true,
+        "rendered": false,
+        "window": "(2184, 1968)"
+      }
+    }
+  },
+  "renderer": "Godot 4.7.2 X11 GL Compatibility Mesa llvmpipe (software)",
+  "scope": "pre-purchase common placement proposal; route grid and still evidence only, no live shelter, portal, traversal, mobile or full visual fidelity",
+  "x11": [
+    {
+      "zoom": "1.0",
+      "exit_code": 0,
+      "rendered": true,
+      "frame_sha256": "3db65e954b73ff98f7d3dd2788d6eaa1ec23c3689ee8931cccaad02dfbcb51d4",
+      "mode": "half-1.0",
+      "readback": {
+        "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+        "checks": {
+          "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+          "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+          "candidate-zoom-1.0 saves downsampled exact-HUD frame without replacing prior capture": true,
+          "grounded without shrinking the reinforced footprint": true,
+          "native world and exact synthetic journal remain unchanged": true,
+          "readback confirms real cold paid conveyor network": true,
+          "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+          "same reviewed site, actual native perimeter and external route admission": true,
+          "target zoom independently retains real native HUD masks": true,
+          "zoom-1.0 exterior closed leaf and stoop stay visually separate from player proxy": true
+        },
+        "geometry": {
+          "alternate_location_count": 5,
+          "candidate_site_strings": [
+            "(3.0, -2.0)",
+            "(3.0, -2.5)",
+            "(4.0, -3.0)",
+            "(4.5, -3.0)",
+            "(5.0, -3.0)"
+          ],
+          "door": {
+            "conservative_triangle_bounds_crossing": 0,
+            "door_box": "[P: (-0.3, -0.702, 0.7), S: (0.6, 0.733, 0.34)]",
+            "reinforcement_triangles": 16452
+          },
+          "fixed_starter_scale": 1.6113036630107,
+          "ground_delta": -0.0136139336973429,
+          "original_conflicts": [],
+          "original_paid_goals": {
+            "reachable_goals": {
+              "east_gate_inside": {
+                "before": 54,
+                "position": "(9.15, 0.0)",
+                "with_shell": 54
+              },
+              "native_cooker_output": {
+                "before": 50,
+                "position": "(1.55, -5.009999)",
+                "with_shell": 50
+              },
+              "native_counter": {
+                "before": 201,
+                "position": "(0.570001, -7.809999)",
+                "with_shell": 212
+              },
+              "native_meat": {
+                "before": 50,
+                "position": "(-0.41, -5.009999)",
+                "with_shell": 50
+              },
+              "native_stone": {
+                "before": 63,
+                "position": "(-6.849999, 0.17)",
+                "with_shell": 84
+              },
+              "native_store": {
+                "before": 36,
+                "position": "(-3.07, -1.23)",
+                "with_shell": 36
+              },
+              "native_wood": {
+                "before": 113,
+                "position": "(-8.53, -5.429999)",
+                "with_shell": 124
+              },
+              "south_gate_inside": {
+                "before": 20,
+                "position": "(0.0, 4.55)",
+                "with_shell": 20
+              }
+            },
+            "regressed_goals": []
+          },
+          "paid_neighbor_audit": {
+            "broad_phase_body": "[P: (-5.062969, 0.987192), S: (3.115547, 3.206738)]",
+            "door_approach": "[P: (-4.04, 4.39393), S: (1.08, 1.08)]",
+            "existing_network_local_external_segment_clear": true,
+            "external_grid_route_found": true,
+            "external_threshold": "(-3.5, 4.93393)",
+            "floor": "[P: (-10.0, -9.0), S: (20.0, 14.4)]",
+            "floor_with_32cm_clearance": true,
+            "full_door_approach_floor_fit": false,
+            "nearest_rail_reserved_gap": 0.688075542449951,
+            "path_point_count": 38,
+            "rail_overlaps": 0,
+            "routes": 8,
+            "south_floor_overrun": 0.0739302635192871,
+            "stand_to_body_gap": 0.687422513961792,
+            "view_path_points": 22
+          },
+          "passes_conservative_site_gate": false,
+          "reinforced_local": "[P: (-0.966528, -0.874364, -0.927491), S: (1.933557, 1.886173, 1.990151)]",
+          "same_site": "(-3.5, 0.0, 2.5)",
+          "scaled_footprint": "[P: (-1.562969, -1.512808), S: (3.115547, 3.206738)]",
+          "starter_local": "[P: (-0.921094, -0.865915, -0.927491), S: (1.849137, 1.737723, 1.877744)]"
+        },
+        "profile_sha": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+        "proposed_placement": {
+          "evaluated_exterior_proxy_model_space": "[P: (-0.49, -0.883, 0.64), S: (0.98, 1.283, 0.48)]",
+          "external_door_points": 38,
+          "external_stand_points": 47,
+          "lateral_doorway_camera_trials": {
+            "(-4.8, 4.53893)_1.0": {
+              "outer_rectangle": "[P: (362.1131, 230.3638), S: (84.15768, 122.6898)]",
+              "player_rectangle": "[P: (305.9818, 259.0236), S: (49.12374, 74.29092)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 7.007568359375
+            },
+            "(-4.8, 4.53893)_2.0": {
+              "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3795)]",
+              "player_rectangle": "[P: (210.3781, 316.4864), S: (98.24749, 148.5818)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 14.0152282714844
+            }
+          },
+          "mode": "exact point revalidated; not exploratory search",
+          "native_padded_perimeter_clearance": true,
+          "reinforced_door_margin_m": 0.101069927215576,
+          "reinforced_goals": {
+            "reachable_goals": {
+              "east_gate_inside": {
+                "before": 54,
+                "position": "(9.15, 0.0)",
+                "with_shell": 54
+              },
+              "native_cooker_output": {
+                "before": 50,
+                "position": "(1.55, -5.009999)",
+                "with_shell": 50
+              },
+              "native_counter": {
+                "before": 201,
+                "position": "(0.570001, -7.809999)",
+                "with_shell": 210
+              },
+              "native_meat": {
+                "before": 50,
+                "position": "(-0.41, -5.009999)",
+                "with_shell": 50
+              },
+              "native_stone": {
+                "before": 63,
+                "position": "(-6.849999, 0.17)",
+                "with_shell": 82
+              },
+              "native_store": {
+                "before": 36,
+                "position": "(-3.07, -1.23)",
+                "with_shell": 36
+              },
+              "native_wood": {
+                "before": 113,
+                "position": "(-8.53, -5.429999)",
+                "with_shell": 122
+              },
+              "south_gate_inside": {
+                "before": 20,
+                "position": "(0.0, 4.55)",
+                "with_shell": 20
+              }
+            },
+            "regressed_goals": []
+          },
+          "site": "(-3.5, 2.325)",
+          "stand": "(-4.8, 4.53893)",
+          "standing_floor_edge_margin_m": 0.861069679260254,
+          "starter_door_margin_m": 0.282192230224609,
+          "starter_goals": {
+            "reachable_goals": {
+              "east_gate_inside": {
+                "before": 54,
+                "position": "(9.15, 0.0)",
+                "with_shell": 54
+              },
+              "native_cooker_output": {
+                "before": 50,
+                "position": "(1.55, -5.009999)",
+                "with_shell": 50
+              },
+              "native_counter": {
+                "before": 201,
+                "position": "(0.570001, -7.809999)",
+                "with_shell": 209
+              },
+              "native_meat": {
+                "before": 50,
+                "position": "(-0.41, -5.009999)",
+                "with_shell": 50
+              },
+              "native_stone": {
+                "before": 63,
+                "position": "(-6.849999, 0.17)",
+                "with_shell": 81
+              },
+              "native_store": {
+                "before": 36,
+                "position": "(-3.07, -1.23)",
+                "with_shell": 36
+              },
+              "native_wood": {
+                "before": 113,
+                "position": "(-8.53, -5.429999)",
+                "with_shell": 121
+              },
+              "south_gate_inside": {
+                "before": 20,
+                "position": "(0.0, 4.55)",
+                "with_shell": 20
+              }
+            },
+            "regressed_goals": []
+          },
+          "yaw": 0.0
+        },
+        "scope": "unpriced closed-leaf QA only, no shelter collision binding, doorway traversal, purchase, device or gameplay release proof",
+        "search_attempts": [],
+        "starter_sha": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+        "views": {
+          "candidate-zoom-1.0": {
+            "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+            "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+            "cue_fits": true,
+            "cue_overlap": false,
+            "doorway_player_screen_separation": {
+              "outer_rectangle": "[P: (361.676, 230.8649), S: (84.15768, 122.6898)]",
+              "player_rectangle": "[P: (305.5447, 259.5246), S: (49.12374, 74.29092)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 7.00753784179688
+            },
+            "draw_source_resolution": "(1092, 984)",
+            "encoded_still_resolution": "(1092, 984)",
+            "framed": true,
+            "hud_content_scale_size": "(720, 720)",
+            "hud_final_transform": "[X: (1.571715, 0.0), Y: (0.0, 1.571667), O: (0.0, 0.0)]",
+            "hud_touch_rects_logical": [
+              "[P: (318.7826, 9.0), S: (268.0, 69.0)]",
+              "[P: (9.0, 9.0), S: (234.0, 92.0)]",
+              "[P: (9.0, 129.0), S: (158.0, 62.0)]",
+              "[P: (9.0, 538.087), S: (507.0287, 76.0)]",
+              "[P: (516.0287, 527.087), S: (169.7539, 90.0)]",
+              "[P: (18.0, 91.0), S: (120.0, 36.0)]",
+              "[P: (596.7826, 22.0), S: (68.0, 64.0)]"
+            ],
+            "mesh": "[P: (349.5302, 144.6666), S: (181.5719, 200.1807)]",
+            "mesh_in_safe_canvas": true,
+            "native_mask_overlap": false,
+            "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+            "native_unproject_error_px": 0.000102359066659119,
+            "player": "[P: (305.5447, 259.5246), S: (49.12374, 74.29092)]",
+            "player_in_safe_canvas": true,
+            "rendered": true,
+            "scale3d": 0.333333343267441,
+            "window": "(1092, 984)"
+          },
+          "doorway_diagnostics": {
+            "(-4.8, 4.53893)_1.0": {
+              "outer_rectangle": "[P: (362.1131, 230.3638), S: (84.15768, 122.6898)]",
+              "player_rectangle": "[P: (305.9818, 259.0236), S: (49.12374, 74.29092)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 7.007568359375
+            },
+            "(-4.8, 4.53893)_2.0": {
+              "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3795)]",
+              "player_rectangle": "[P: (210.3781, 316.4864), S: (98.24749, 148.5818)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 14.0152282714844
+            }
+          }
+        }
+      }
+    },
+    {
+      "zoom": "2.0",
+      "exit_code": 0,
+      "rendered": true,
+      "frame_sha256": "f2cfef43b989e91e6b570a0b7505dfb1bfd1c3ee29c959094257ae5fa8b5c5da",
+      "mode": "half-2.0",
+      "readback": {
+        "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+        "checks": {
+          "candidate-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+          "candidate-zoom-2.0 native-sized caption and review labels do not overlap": true,
+          "candidate-zoom-2.0 saves downsampled exact-HUD frame without replacing prior capture": true,
+          "grounded without shrinking the reinforced footprint": true,
+          "native world and exact synthetic journal remain unchanged": true,
+          "readback confirms real cold paid conveyor network": true,
+          "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+          "same reviewed site, actual native perimeter and external route admission": true,
+          "target zoom independently retains real native HUD masks": true,
+          "zoom-2.0 exterior closed leaf and stoop stay visually separate from player proxy": true
+        },
+        "geometry": {
+          "alternate_location_count": 5,
+          "candidate_site_strings": [
+            "(3.0, -2.0)",
+            "(3.0, -2.5)",
+            "(4.0, -3.0)",
+            "(4.5, -3.0)",
+            "(5.0, -3.0)"
+          ],
+          "door": {
+            "conservative_triangle_bounds_crossing": 0,
+            "door_box": "[P: (-0.3, -0.702, 0.7), S: (0.6, 0.733, 0.34)]",
+            "reinforcement_triangles": 16452
+          },
+          "fixed_starter_scale": 1.6113036630107,
+          "ground_delta": -0.0136139336973429,
+          "original_conflicts": [],
+          "original_paid_goals": {
+            "reachable_goals": {
+              "east_gate_inside": {
+                "before": 54,
+                "position": "(9.15, 0.0)",
+                "with_shell": 54
+              },
+              "native_cooker_output": {
+                "before": 50,
+                "position": "(1.55, -5.009999)",
+                "with_shell": 50
+              },
+              "native_counter": {
+                "before": 201,
+                "position": "(0.570001, -7.809999)",
+                "with_shell": 212
+              },
+              "native_meat": {
+                "before": 50,
+                "position": "(-0.41, -5.009999)",
+                "with_shell": 50
+              },
+              "native_stone": {
+                "before": 63,
+                "position": "(-6.849999, 0.17)",
+                "with_shell": 84
+              },
+              "native_store": {
+                "before": 36,
+                "position": "(-3.07, -1.23)",
+                "with_shell": 36
+              },
+              "native_wood": {
+                "before": 113,
+                "position": "(-8.53, -5.429999)",
+                "with_shell": 124
+              },
+              "south_gate_inside": {
+                "before": 20,
+                "position": "(0.0, 4.55)",
+                "with_shell": 20
+              }
+            },
+            "regressed_goals": []
+          },
+          "paid_neighbor_audit": {
+            "broad_phase_body": "[P: (-5.062969, 0.987192), S: (3.115547, 3.206738)]",
+            "door_approach": "[P: (-4.04, 4.39393), S: (1.08, 1.08)]",
+            "existing_network_local_external_segment_clear": true,
+            "external_grid_route_found": true,
+            "external_threshold": "(-3.5, 4.93393)",
+            "floor": "[P: (-10.0, -9.0), S: (20.0, 14.4)]",
+            "floor_with_32cm_clearance": true,
+            "full_door_approach_floor_fit": false,
+            "nearest_rail_reserved_gap": 0.688075542449951,
+            "path_point_count": 38,
+            "rail_overlaps": 0,
+            "routes": 8,
+            "south_floor_overrun": 0.0739302635192871,
+            "stand_to_body_gap": 0.687422513961792,
+            "view_path_points": 22
+          },
+          "passes_conservative_site_gate": false,
+          "reinforced_local": "[P: (-0.966528, -0.874364, -0.927491), S: (1.933557, 1.886173, 1.990151)]",
+          "same_site": "(-3.5, 0.0, 2.5)",
+          "scaled_footprint": "[P: (-1.562969, -1.512808), S: (3.115547, 3.206738)]",
+          "starter_local": "[P: (-0.921094, -0.865915, -0.927491), S: (1.849137, 1.737723, 1.877744)]"
+        },
+        "profile_sha": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+        "proposed_placement": {
+          "evaluated_exterior_proxy_model_space": "[P: (-0.49, -0.883, 0.64), S: (0.98, 1.283, 0.48)]",
+          "external_door_points": 38,
+          "external_stand_points": 47,
+          "lateral_doorway_camera_trials": {
+            "(-4.8, 4.53893)_1.0": {
+              "outer_rectangle": "[P: (362.1131, 230.3638), S: (84.15768, 122.6898)]",
+              "player_rectangle": "[P: (305.9818, 259.0236), S: (49.12374, 74.29092)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 7.007568359375
+            },
+            "(-4.8, 4.53893)_2.0": {
+              "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3795)]",
+              "player_rectangle": "[P: (210.3781, 316.4864), S: (98.24749, 148.5818)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 14.0152282714844
+            }
+          },
+          "mode": "exact point revalidated; not exploratory search",
+          "native_padded_perimeter_clearance": true,
+          "reinforced_door_margin_m": 0.101069927215576,
+          "reinforced_goals": {
+            "reachable_goals": {
+              "east_gate_inside": {
+                "before": 54,
+                "position": "(9.15, 0.0)",
+                "with_shell": 54
+              },
+              "native_cooker_output": {
+                "before": 50,
+                "position": "(1.55, -5.009999)",
+                "with_shell": 50
+              },
+              "native_counter": {
+                "before": 201,
+                "position": "(0.570001, -7.809999)",
+                "with_shell": 210
+              },
+              "native_meat": {
+                "before": 50,
+                "position": "(-0.41, -5.009999)",
+                "with_shell": 50
+              },
+              "native_stone": {
+                "before": 63,
+                "position": "(-6.849999, 0.17)",
+                "with_shell": 82
+              },
+              "native_store": {
+                "before": 36,
+                "position": "(-3.07, -1.23)",
+                "with_shell": 36
+              },
+              "native_wood": {
+                "before": 113,
+                "position": "(-8.53, -5.429999)",
+                "with_shell": 122
+              },
+              "south_gate_inside": {
+                "before": 20,
+                "position": "(0.0, 4.55)",
+                "with_shell": 20
+              }
+            },
+            "regressed_goals": []
+          },
+          "site": "(-3.5, 2.325)",
+          "stand": "(-4.8, 4.53893)",
+          "standing_floor_edge_margin_m": 0.861069679260254,
+          "starter_door_margin_m": 0.282192230224609,
+          "starter_goals": {
+            "reachable_goals": {
+              "east_gate_inside": {
+                "before": 54,
+                "position": "(9.15, 0.0)",
+                "with_shell": 54
+              },
+              "native_cooker_output": {
+                "before": 50,
+                "position": "(1.55, -5.009999)",
+                "with_shell": 50
+              },
+              "native_counter": {
+                "before": 201,
+                "position": "(0.570001, -7.809999)",
+                "with_shell": 209
+              },
+              "native_meat": {
+                "before": 50,
+                "position": "(-0.41, -5.009999)",
+                "with_shell": 50
+              },
+              "native_stone": {
+                "before": 63,
+                "position": "(-6.849999, 0.17)",
+                "with_shell": 81
+              },
+              "native_store": {
+                "before": 36,
+                "position": "(-3.07, -1.23)",
+                "with_shell": 36
+              },
+              "native_wood": {
+                "before": 113,
+                "position": "(-8.53, -5.429999)",
+                "with_shell": 121
+              },
+              "south_gate_inside": {
+                "before": 20,
+                "position": "(0.0, 4.55)",
+                "with_shell": 20
+              }
+            },
+            "regressed_goals": []
+          },
+          "yaw": 0.0
+        },
+        "scope": "unpriced closed-leaf QA only, no shelter collision binding, doorway traversal, purchase, device or gameplay release proof",
+        "search_attempts": [],
+        "starter_sha": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+        "views": {
+          "candidate-zoom-2.0": {
+            "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+            "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+            "cue_fits": true,
+            "cue_overlap": false,
+            "doorway_player_screen_separation": {
+              "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3795)]",
+              "player_rectangle": "[P: (210.3781, 316.4864), S: (98.24749, 148.5818)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 14.0152282714844
+            },
+            "draw_source_resolution": "(1092, 984)",
+            "encoded_still_resolution": "(1092, 984)",
+            "framed": true,
+            "hud_content_scale_size": "(720, 720)",
+            "hud_final_transform": "[X: (1.571715, 0.0), Y: (0.0, 1.571667), O: (0.0, 0.0)]",
+            "hud_touch_rects_logical": [
+              "[P: (318.7826, 9.0), S: (268.0, 69.0)]",
+              "[P: (9.0, 9.0), S: (234.0, 92.0)]",
+              "[P: (9.0, 129.0), S: (158.0, 62.0)]",
+              "[P: (9.0, 538.087), S: (507.0287, 76.0)]",
+              "[P: (516.0287, 527.087), S: (169.7539, 90.0)]",
+              "[P: (18.0, 91.0), S: (120.0, 36.0)]",
+              "[P: (596.7826, 22.0), S: (68.0, 64.0)]"
+            ],
+            "mesh": "[P: (298.3493, 86.77032), S: (363.1437, 400.3613)]",
+            "mesh_in_safe_canvas": true,
+            "native_mask_overlap": false,
+            "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+            "native_unproject_error_px": 0.000276453705737367,
+            "player": "[P: (210.3781, 316.4864), S: (98.24749, 148.5818)]",
+            "player_in_safe_canvas": true,
+            "rendered": true,
+            "scale3d": 0.333333343267441,
+            "window": "(1092, 984)"
+          },
+          "doorway_diagnostics": {
+            "(-4.8, 4.53893)_1.0": {
+              "outer_rectangle": "[P: (362.1131, 230.3638), S: (84.15768, 122.6898)]",
+              "player_rectangle": "[P: (305.9818, 259.0236), S: (49.12374, 74.29092)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 7.007568359375
+            },
+            "(-4.8, 4.53893)_2.0": {
+              "outer_rectangle": "[P: (322.6409, 259.167), S: (168.3154, 245.3795)]",
+              "player_rectangle": "[P: (210.3781, 316.4864), S: (98.24749, 148.5818)]",
+              "projected_surfaces_disjoint": true,
+              "screen_separation_logical_px": 14.0152282714844
+            }
+          }
+        }
+      }
+    }
+  ],
+  "source_sha256": {
+    "project/tests/qa_t11_reinforced_ingame_readback.gd": "e3ab5177970b3db181d1e10089147cf87679c4dd32602049b1a9811c72b5897d",
+    "project/tests/qa_t11_reinforced_shared_robust.gd": "d58d8d7962c755b497cca2631e22947c1178d1db709d6b79a098f48549da306b",
+    "project/tests/t11_combined_reinforced_group_camera.gd": "8ea04527f43c5dbc08dd8af41b8855a1c4a217e35c1bd051e795d2e2f81a4754",
+    "project/tests/qa_t11_reinforced_door_view.gd": "d0155a3bd852ffcf8e6f92c8b49e19f7fde73ca11b8acc1d25751a278e2052c7",
+    "run-readback.sh": "47a98e3af77cc67b9a694e6e0acba6b1e3d8085dce801100705e2822729eb9ef"
+  },
+  "separate_farther_candidate": {
+    "headless": {
+      "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+      "checks": {
+        "alternative independently retains both zooms and real native masks": true,
+        "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "candidate-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "grounded without shrinking the reinforced footprint": true,
+        "native world and exact synthetic journal remain unchanged": true,
+        "original-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "original-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "readback confirms real cold paid conveyor network": true,
+        "reinforcement triangles leave the closed-leaf external tread witness untouched": true
+      },
+      "geometry": {
+        "alternate_location_count": 5,
+        "candidate_site_strings": [
+          "(3.0, -2.0)",
+          "(3.0, -2.5)",
+          "(4.0, -3.0)",
+          "(4.5, -3.0)",
+          "(5.0, -3.0)"
+        ],
+        "door": {
+          "conservative_triangle_bounds_crossing": 0,
+          "door_box": "[P: (-0.3, -0.702, 0.7), S: (0.6, 0.733, 0.34)]",
+          "reinforcement_triangles": 16452
+        },
+        "fixed_starter_scale": 1.61130399462114,
+        "ground_delta": -0.0136146089062095,
+        "original_conflicts": [],
+        "original_paid_goals": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 212
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 84
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 124
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "paid_neighbor_audit": {
+          "broad_phase_body": "[P: (-5.062968, 0.987192), S: (3.115547, 3.206738)]",
+          "existing_network_local_external_segment_clear": true,
+          "external_grid_route_found": true,
+          "external_threshold": "(-3.5, 4.93393)",
+          "floor_with_32cm_clearance": true,
+          "nearest_rail_reserved_gap": 0.688075125217438,
+          "path_point_count": 38,
+          "rail_overlaps": 0,
+          "routes": 8,
+          "stand_to_body_gap": 0.687420845031738,
+          "view_path_points": 22
+        },
+        "passes_conservative_site_gate": false,
+        "reinforced_local": "[P: (-0.966528, -0.874364, -0.927491), S: (1.933557, 1.886173, 1.990151)]",
+        "same_site": "(-3.5, 0.0, 2.5)",
+        "scaled_footprint": "[P: (-1.562968, -1.512808), S: (3.115547, 3.206738)]",
+        "starter_local": "[P: (-0.921094, -0.865915, -0.927491), S: (1.849137, 1.737723, 1.877744)]"
+      },
+      "profile_sha": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+      "proposed_placement": {
+        "conflicts": [],
+        "distance_from_original_anchor": 7.90569400787354,
+        "paid_audit": {
+          "broad_phase_body": "[P: (1.437032, -3.512808), S: (3.115547, 3.206738)]",
+          "existing_network_local_external_segment_clear": true,
+          "external_grid_route_found": true,
+          "external_threshold": "(3.0, 0.43393)",
+          "floor_with_32cm_clearance": true,
+          "nearest_rail_reserved_gap": 1.71410131454468,
+          "path_point_count": 11,
+          "rail_overlaps": 0,
+          "routes": 8,
+          "stand_to_body_gap": 0.740000128746033,
+          "view_path_points": 11
+        },
+        "paid_goals": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 63
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 201
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 63
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 63
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 113
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "site": "(3.0, -2.0)",
+        "stand": "(3.0, 0.43393)"
+      },
+      "scope": "unpriced closed-leaf QA only, no shelter collision binding, doorway traversal, purchase, device or gameplay release proof",
+      "search_attempts": [
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.25, -0.36607)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.25, -0.01607)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.25, 0.43393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.25, 0.88393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.25, 1.23393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(4.9, 0.43393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(4.9, 0.88393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(4.9, 1.23393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.7, -0.36607)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.7, -0.01607)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.7, 0.43393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.7, 0.88393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(5.7, 1.23393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(0.75, 1.23393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(1.1, 0.43393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(1.1, 0.88393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(1.1, 1.23393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(0.3, 1.23393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(4.25, 0.43393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(4.25, 0.88393)"
+        },
+        {
+          "fit_1x": false,
+          "fit_2x": false,
+          "site": "(3.0, -2.0)",
+          "stand": "(4.25, 1.23393)"
+        },
+        {
+          "fit_1x": true,
+          "fit_2x": true,
+          "site": "(3.0, -2.0)",
+          "stand": "(3.0, 0.43393)"
+        }
+      ],
+      "starter_sha": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+      "views": {
+        "candidate-zoom-1.0": {
+          "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+          "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+          "cue_fits": true,
+          "cue_overlap": false,
+          "framed": true,
+          "mesh": "[P: (319.6828, 132.5753), S: (181.5719, 200.1807)]",
+          "mesh_in_safe_canvas": true,
+          "native_mask_overlap": false,
+          "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+          "native_unproject_error_px": 7.62939453125e-05,
+          "player": "[P: (322.8295, 274.8722), S: (49.12374, 74.29092)]",
+          "player_in_safe_canvas": true,
+          "rendered": false,
+          "window": "(2184, 1968)"
+        },
+        "candidate-zoom-2.0": {
+          "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+          "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+          "cue_fits": true,
+          "cue_overlap": false,
+          "framed": true,
+          "mesh": "[P: (291.9742, 86.77069), S: (363.1439, 400.3611)]",
+          "mesh_in_safe_canvas": true,
+          "native_mask_overlap": false,
+          "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+          "native_unproject_error_px": 0.00019073486328125,
+          "player": "[P: (298.2676, 371.3641), S: (98.24749, 148.5818)]",
+          "player_in_safe_canvas": true,
+          "rendered": false,
+          "window": "(2184, 1968)"
+        },
+        "original-zoom-1.0": {
+          "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+          "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+          "cue_fits": true,
+          "cue_overlap": false,
+          "framed": true,
+          "mesh": "[P: (291.3849, 118.1267), S: (181.5721, 200.1806)]",
+          "mesh_in_safe_canvas": true,
+          "native_mask_overlap": false,
+          "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+          "native_unproject_error_px": 0.000308589922497049,
+          "player": "[P: (414.1137, 268.8228), S: (49.12374, 74.29092)]",
+          "player_in_safe_canvas": true,
+          "rendered": false,
+          "window": "(2184, 1968)"
+        },
+        "original-zoom-2.0": {
+          "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+          "cue": "[P: (21.0, 301.3162), S: (168.0, 126.0)]",
+          "cue_fits": true,
+          "cue_overlap": false,
+          "framed": false,
+          "mesh": "[P: (92.84668, -108.0454), S: (363.1439, 400.3615)]",
+          "mesh_in_safe_canvas": false,
+          "native_mask_overlap": true,
+          "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+          "native_unproject_error_px": 0.000290518684778363,
+          "player": "[P: (338.3037, 193.3471), S: (98.24749, 148.5818)]",
+          "player_in_safe_canvas": true,
+          "rendered": false,
+          "window": "(2184, 1968)"
+        }
+      }
+    },
+    "failed_png_exit": 137,
+    "failed_png_partial_sha256": "7d4dcb47355fe3efc06caaa2d2beeae0a1d9ebf98a30396c763cba74a19e7487"
+  },
+  "separate_narrow_margin_rejected_visuals": {
+    "scope": "technical frames decode but visual rejects overlap of title/subtitle and actor near fence; not a visual pass",
+    "headless": {
+      "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+      "checks": {
+        "alternative independently retains both zooms and real native masks": true,
+        "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "candidate-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "grounded without shrinking the reinforced footprint": true,
+        "native world and exact synthetic journal remain unchanged": true,
+        "original-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "original-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "readback confirms real cold paid conveyor network": true,
+        "reinforcement triangles leave the closed-leaf external tread witness untouched": true
+      },
+      "geometry": {
+        "alternate_location_count": 5,
+        "candidate_site_strings": [
+          "(3.0, -2.0)",
+          "(3.0, -2.5)",
+          "(4.0, -3.0)",
+          "(4.5, -3.0)",
+          "(5.0, -3.0)"
+        ],
+        "door": {
+          "conservative_triangle_bounds_crossing": 0,
+          "door_box": "[P: (-0.3, -0.702, 0.7), S: (0.6, 0.733, 0.34)]",
+          "reinforcement_triangles": 16452
+        },
+        "fixed_starter_scale": 1.61130399462114,
+        "ground_delta": -0.0136146089062095,
+        "original_conflicts": [],
+        "original_paid_goals": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 212
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 84
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 124
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "paid_neighbor_audit": {
+          "broad_phase_body": "[P: (-5.062968, 0.987192), S: (3.115547, 3.206738)]",
+          "door_approach": "[P: (-4.04, 4.39393), S: (1.08, 1.08)]",
+          "existing_network_local_external_segment_clear": true,
+          "external_grid_route_found": true,
+          "external_threshold": "(-3.5, 4.93393)",
+          "floor": "[P: (-10.0, -9.0), S: (20.0, 14.4)]",
+          "floor_with_32cm_clearance": true,
+          "full_door_approach_floor_fit": false,
+          "nearest_rail_reserved_gap": 0.688075125217438,
+          "path_point_count": 38,
+          "rail_overlaps": 0,
+          "routes": 8,
+          "south_floor_overrun": 0.0739302635192871,
+          "stand_to_body_gap": 0.687420845031738,
+          "view_path_points": 22
+        },
+        "passes_conservative_site_gate": false,
+        "reinforced_local": "[P: (-0.966528, -0.874364, -0.927491), S: (1.933557, 1.886173, 1.990151)]",
+        "same_site": "(-3.5, 0.0, 2.5)",
+        "scaled_footprint": "[P: (-1.562968, -1.512808), S: (3.115547, 3.206738)]",
+        "starter_local": "[P: (-0.921094, -0.865915, -0.927491), S: (1.849137, 1.737723, 1.877744)]"
+      },
+      "profile_sha": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+      "proposed_placement": {
+        "candidate_offset": "(0.0, -0.085)",
+        "closed_entry_geometry_only": true,
+        "distance_from_original_anchor": 0.0850000381469727,
+        "door_camera_dot": 0.644831359386444,
+        "external_door_points": 38,
+        "external_stand_points": 38,
+        "reinforced_body": "[P: (-5.062968, 0.902192), S: (3.115547, 3.206738)]",
+        "reinforced_door_margin_m": 0.0110697746276855,
+        "reinforced_door_pad": "[P: (-4.04, 4.30893), S: (1.08, 1.08)]",
+        "reinforced_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 211
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 83
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 123
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "same_site_both_tiers": true,
+        "site": "(-3.5, 2.415)",
+        "stand": "(-3.5, 4.84893)",
+        "starter_body": "[P: (-4.989761, 0.902192), S: (2.979522, 3.025616)]",
+        "starter_door_margin_m": 0.192191600799561,
+        "starter_door_pad": "[P: (-4.04, 4.127808), S: (1.08, 1.08)]",
+        "starter_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 210
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 82
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 122
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "yaw": 0.0
+      },
+      "scope": "unpriced closed-leaf QA only, no shelter collision binding, doorway traversal, purchase, device or gameplay release proof",
+      "search_attempts": [
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(0.0, 0.0)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": -0.0739302635192871,
+          "reinforced_valid": false,
+          "site": "(-3.5, 2.5)",
+          "starter_door_margin_m": 0.107191562652588,
+          "starter_valid": true,
+          "yaw": 0.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.410347193479538,
+          "front_visible_hint": true,
+          "offset": "(0.0, 0.0)",
+          "reinforced_direct_reserve_overlap": true,
+          "reinforced_door_margin_m": 2.35999965667725,
+          "reinforced_valid": false,
+          "site": "(-3.5, 2.5)",
+          "starter_door_margin_m": 2.35999965667725,
+          "starter_valid": false,
+          "yaw": 90.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": -0.410347253084183,
+          "front_visible_hint": false,
+          "offset": "(0.0, 0.0)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": 2.35999965667725,
+          "reinforced_valid": true,
+          "site": "(-3.5, 2.5)",
+          "starter_door_margin_m": 2.35999965667725,
+          "starter_valid": true,
+          "yaw": -90.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": -0.644831418991089,
+          "front_visible_hint": false,
+          "offset": "(0.0, 0.0)",
+          "reinforced_direct_reserve_overlap": true,
+          "reinforced_door_margin_m": 4.79392951726913,
+          "reinforced_valid": false,
+          "site": "(-3.5, 2.5)",
+          "starter_door_margin_m": 4.61280769109726,
+          "starter_valid": false,
+          "yaw": 180.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(0.0, -0.05)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": -0.023930549621582,
+          "reinforced_valid": false,
+          "site": "(-3.5, 2.45)",
+          "starter_door_margin_m": 0.157191276550293,
+          "starter_valid": true,
+          "yaw": 0.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(-0.05, 0.0)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": -0.0739302635192871,
+          "reinforced_valid": false,
+          "site": "(-3.55, 2.5)",
+          "starter_door_margin_m": 0.107191562652588,
+          "starter_valid": true,
+          "yaw": 0.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(0.05, 0.0)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": -0.0739302635192871,
+          "reinforced_valid": false,
+          "site": "(-3.45, 2.5)",
+          "starter_door_margin_m": 0.107191562652588,
+          "starter_valid": true,
+          "yaw": 0.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(0.0, 0.05)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": -0.123929977416992,
+          "reinforced_valid": false,
+          "site": "(-3.5, 2.55)",
+          "starter_door_margin_m": 0.0571918487548828,
+          "starter_valid": true,
+          "yaw": 0.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(0.0, -0.075)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": 0.00107002258300781,
+          "reinforced_valid": true,
+          "site": "(-3.5, 2.425)",
+          "starter_door_margin_m": 0.182191848754883,
+          "starter_valid": true,
+          "yaw": 0.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(-0.075, 0.0)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": -0.0739302635192871,
+          "reinforced_valid": false,
+          "site": "(-3.575, 2.5)",
+          "starter_door_margin_m": 0.107191562652588,
+          "starter_valid": true,
+          "yaw": 0.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(0.075, 0.0)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": -0.0739302635192871,
+          "reinforced_valid": false,
+          "site": "(-3.425, 2.5)",
+          "starter_door_margin_m": 0.107191562652588,
+          "starter_valid": true,
+          "yaw": 0.0
+        },
+        {
+          "camera_points": [],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(0.0, 0.075)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": -0.148930549621582,
+          "reinforced_valid": false,
+          "site": "(-3.5, 2.575)",
+          "starter_door_margin_m": 0.032191276550293,
+          "starter_valid": true,
+          "yaw": 0.0
+        },
+        {
+          "camera_points": [
+            {
+              "fit_1x": true,
+              "fit_2x": true,
+              "stand": "(-3.5, 4.84893)"
+            }
+          ],
+          "door_camera_dot": 0.644831359386444,
+          "front_visible_hint": true,
+          "offset": "(0.0, -0.085)",
+          "reinforced_direct_reserve_overlap": false,
+          "reinforced_door_margin_m": 0.0110697746276855,
+          "reinforced_valid": true,
+          "site": "(-3.5, 2.415)",
+          "starter_door_margin_m": 0.192191600799561,
+          "starter_valid": true,
+          "yaw": 0.0
+        }
+      ],
+      "starter_sha": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+      "views": {
+        "candidate-zoom-1.0": {
+          "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+          "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+          "cue_fits": true,
+          "cue_overlap": false,
+          "framed": true,
+          "mesh": "[P: (312.7023, 124.0811), S: (181.5721, 200.1806)]",
+          "mesh_in_safe_canvas": true,
+          "native_mask_overlap": false,
+          "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+          "native_unproject_error_px": 0.000306697853375226,
+          "player": "[P: (315.8493, 266.3779), S: (49.12374, 74.29092)]",
+          "player_in_safe_canvas": true,
+          "rendered": false,
+          "window": "(2184, 1968)"
+        },
+        "candidate-zoom-2.0": {
+          "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+          "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+          "cue_fits": true,
+          "cue_overlap": false,
+          "framed": true,
+          "mesh": "[P: (291.7708, 86.77051), S: (363.1437, 400.3613)]",
+          "mesh_in_safe_canvas": true,
+          "native_mask_overlap": false,
+          "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+          "native_unproject_error_px": 0.00022438722953666,
+          "player": "[P: (298.064, 371.3641), S: (98.24749, 148.5818)]",
+          "player_in_safe_canvas": true,
+          "rendered": false,
+          "window": "(2184, 1968)"
+        },
+        "original-zoom-1.0": {
+          "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+          "cue": "[P: (21.0, 411.087), S: (168.0, 126.0)]",
+          "cue_fits": true,
+          "cue_overlap": false,
+          "framed": true,
+          "mesh": "[P: (291.3849, 118.1267), S: (181.5721, 200.1806)]",
+          "mesh_in_safe_canvas": true,
+          "native_mask_overlap": false,
+          "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+          "native_unproject_error_px": 0.000308589922497049,
+          "player": "[P: (414.1137, 268.8228), S: (49.12374, 74.29092)]",
+          "player_in_safe_canvas": true,
+          "rendered": false,
+          "window": "(2184, 1968)"
+        },
+        "original-zoom-2.0": {
+          "canvas": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+          "cue": "[P: (21.0, 301.3162), S: (168.0, 126.0)]",
+          "cue_fits": true,
+          "cue_overlap": false,
+          "framed": false,
+          "mesh": "[P: (92.84668, -108.0454), S: (363.1439, 400.3615)]",
+          "mesh_in_safe_canvas": false,
+          "native_mask_overlap": true,
+          "native_objective": "[P: (16.0, 136.0), S: (144.0, 48.0)]",
+          "native_unproject_error_px": 0.000290518684778363,
+          "player": "[P: (338.3037, 193.3471), S: (98.24749, 148.5818)]",
+          "player_in_safe_canvas": true,
+          "rendered": false,
+          "window": "(2184, 1968)"
+        }
+      }
+    },
+    "frames_sha256": {
+      "1.0": "ce2a90163496cd09c0ed5b3573402227eff14d1300e7b4efeda8c146ab8b3899",
+      "2.0": "cab839e88b66f38f7537eddf5511719405a0b31b03da5eba1bf5a3636cb48269"
+    },
+    "receipt_sha256": "3425a4346309b14c3f3fd216c9c225faf7506130cc5ad9b630ca88885854ea71"
+  },
+  "prior_centered_pair_rejected": {
+    "independent_score": 9.3,
+    "scope": "avatar covered visible door/left jamb and external step",
+    "prior_frame_sha": {
+      "1.0": "e3ec9e048f5796b455c12631e480f6ffc18297ae21a949cb5a743feb0e379d69",
+      "2.0": "e99e4da4b38fd4ee5b2b2764c2056c5c92b3111613d1190552c17af15ade7978"
+    }
+  },
+  "initial_nominal_x11_failure": {
+    "exit_code": 137,
+    "output_bytes": 0,
+    "log_sha256": "052211730d2e6bad1bb27d0ba1621ed54bb0ef792b898c4c8600ed8b3be20a67"
+  },
+  "failed_screen_fit_runs": {
+    "insufficient-first-pass.log": "de9b82ae161df1954b2c6dee3925f6676984ad7567ee6c25f10ed46491792550",
+    "insufficient-wide-grid.log": "bf80cb576e862c60dce2e656dec32ab3801bb9dfcebb9c2258ca7680c0688745"
+  },
+  "full_raster_downsample_failure": {
+    "exit": 137,
+    "log_sha256": "052211730d2e6bad1bb27d0ba1621ed54bb0ef792b898c4c8600ed8b3be20a67"
+  },
+  "proof_board_sha256": "65ede37f91d1a5142a2e540b71561f4de55cc2cc801ae5a4a47f086b1ccb9e49"
+}
