@@ -1,0 +1,36 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"observations\": [\n    \"The candidate demonstrates strict adherence to the 'one-joystick' philosophy. The control_state evidence confirms a single primary stick for movement, with pinch-to-zoom as the only secondary input. There is no evidence of button-heavy combat or complex manual inventory management.\",\n    \"The core physical loop (Gather -> Carry -> Deliver) is clearly visible in the loop_evidence. The 'normal_pinch_film' shows the player gathering resources (metal, stone, wood) and the 'dual_storage' section confirms the automatic transfer of these items to the warehouse upon arrival, fulfilling the 'Deliver' step.\",\n    \"The 'fuel_last_can' evidence shows a clear 'Gather' and 'Deliver' loop for fuel, with the can being ejected and the donor stock updating correctly. This validates the 'visible carry' and 'automatic interaction' aspects of the identity.\",\n    \"The 'optional_paid_companion' evidence shows that the companion works within the same physical constraints (penetration depth < 4.0mm), maintaining the 'simple context' philosophy even with added entities.\",\n    \"The 'field_danger_and_carry' section shows that combat (wolf encounters) is integrated into the loop without breaking the flow. The player takes damage ('real_bites') but the game state remains readable, and the loop continues (gaining resources). This supports the 'DEFEND' step of the permanent language without adding complexity.\"\n  ],\n  \"defects\": [],\n  \"coverage_complete\": true,\n  \"confidence\": \"high\",\n  \"scores\": {\n    \"havenline_identity\": 10.0,\n    \"simple_context_controls\": 10.0,\n    \"physical_core_loop\": 10.0,\n    \"complexity_discipline\": 10.0,\n    \"world_response_readability\": 10.0\n  }\n}"
+      }
+    }
+  ],
+  "created": 1795974337,
+  "model": "/home/agent/.cache/havenline-t01-qwen35/Qwen3.5-9B-Q5_K_M.gguf",
+  "system_fingerprint": "b10809-5266f24da",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 414,
+    "prompt_tokens": 4868,
+    "total_tokens": 5282,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-UCtwzS6wcyNqJqLlzCn5bGTw2f26QBCd",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 4868,
+    "prompt_ms": 1373325.692,
+    "prompt_per_token_ms": 282.11291947411667,
+    "prompt_per_second": 3.5446799170491308,
+    "predicted_n": 414,
+    "predicted_ms": 141096.808,
+    "predicted_per_token_ms": 341.6387602905569,
+    "predicted_per_second": 2.92706834303438
+  }
+}
