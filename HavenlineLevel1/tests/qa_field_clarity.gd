@@ -77,6 +77,10 @@ func run() -> void:
 	var length:float=compass.route.distance
 	for i in range(1,route.size()):length+=route[i-1].distance_to(route[i])
 	check("eligible loaded pack gives purpose before gate",compass.destination=="Storehouse" and compass.label.accessibility_name.begins_with("Storehouse via camp gate") and compass.meters==roundi(length))
+	var pinned:=String(field.build_hint("storage_stone"))
+	hud.field_status(field.inventory.carried,pinned)
+	compass.refresh()
+	check("cargo keeps real purchase and cost with one drawn and spoken bearing",not hud.ticket.bearing.is_empty() and not hud.ticket.shows_bearing() and not hud.objective.accessibility_name.contains(hud.ticket.bearing) and hud.objective.accessibility_name.contains("Reinforce storehouse") and hud.objective.accessibility_name.contains("wood"))
 	records["outdoor"]={"label":compass.label.text,"accessible":compass.label.accessibility_name,"route_metres":length,"gate":compass.route.gate_index,"intent":field.context.descriptor,"danger":hud.nearby_threat,"eligible":field.context.can_unload(field),"carried":field.inventory.carried.duplicate(),"tier":field.depot.house.tier}
 	var before_path:PackedVector2Array=compass.cargo_path
 	var costs:Array[int]=[]
@@ -121,9 +125,10 @@ func run() -> void:
 	apron=field.depot.apron.global_position
 	hud.set_threat(true);compass.refresh()
 	check("danger outside preserves existing safety route",compass.destination=="Camp gate")
+	check("pinned purchase bearing returns when cargo route clears",hud.ticket.shows_bearing() and hud.objective.accessibility_name==hud.objective_message)
 	hud.set_threat(false)
 	hud.camp_dock.tracking="home";hud.camp_dock.tracking_name="Camp center";compass.refresh()
-	check("explicit tracking wins",compass.label.text.begins_with("Camp center"))
+	check("explicit tracking wins",compass.label.text.begins_with("Camp center") and not hud.ticket.shows_bearing() and not hud.objective.accessibility_name.contains(hud.ticket.bearing))
 	hud.camp_dock.tracking=""
 	position_at(interior)
 	compass.refresh()
@@ -167,6 +172,16 @@ func run() -> void:
 		var span:float=compass.TYPE.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,compass.TYPE_SIZE).x
 		check("readable full cargo caption "+entry[1],compass.visible and span<=compass.label.size.x and hud._safe_rect().encloses(compass.get_global_rect()))
 		await shot("storehouse-"+entry[1])
+		if not field.access.values.large_ui:field.change_accessibility("large_ui")
+		for zoom in [1.,2.]:
+			field.set_zoom_ratio(zoom)
+			hud.reflow();compass.refresh()
+			var anchor:=Vector2(floorf(hud.counts_area.end.x-compass.size.x),ceilf(hud.counts_area.end.y+8.))
+			var possible:bool=anchor.x>=maxf(hud.plate.position.x+hud.plate.size.x,hud.objective.position.x+hud.objective.size.x)+8.
+			check("cargo lane large UI %.1fx "%zoom+entry[1],compass.visible and ((compass.position==anchor) if possible else compass.position.x==roundf(hud._safe_rect().position.x)) and not compass.get_global_rect().intersects(hud.objective.get_global_rect()))
+		await shot("storehouse-large-pinch-"+entry[1])
+		field.set_zoom_ratio(1.)
+		field.change_accessibility("large_ui")
 		hud.set_health(6,6)
 		hud.set_threat(true)
 		hud.set_health(5,6)

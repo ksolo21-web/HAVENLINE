@@ -102,6 +102,7 @@ var hit_tween: Tween
 var shown_hp:=-1
 var hp_capacity:=-1
 var nearby_threat:=false
+var objective_message := ""
 var shown_balances: Array[int] = []
 var shown_level:=-1
 var quality:Button
@@ -413,6 +414,21 @@ func set_threat(nearby:bool) -> void:
 		threat_chip.visible=threat_text.visible
 	if changed:reflow()
 
+func prioritize_compass(active:bool) -> bool:
+	if ticket.compass_has_priority==active:return false
+	ticket.compass_has_priority=active
+	_objective_copy()
+	ticket.queue_redraw()
+	reflow()
+	return true
+
+func _objective_copy() -> void:
+	var message:=objective_message
+	if ticket.compass_has_priority and not ticket.bearing.is_empty():
+		message=message.replace(ticket.bearing,"").replace(" \n","\n").strip_edges()
+	prompt.text=message
+	objective.accessibility_name=message
+
 func field_status(counts:Dictionary,message:String) -> void:
 	var changed:=false
 	for kind:String in numbers:
@@ -438,8 +454,8 @@ func field_status(counts:Dictionary,message:String) -> void:
 	if mineral_row.visible!=show_minerals:
 		mineral_row.visible=show_minerals
 		changed=true
-	if prompt.text!=message:
-		prompt.text=message
+	if objective_message!=message:
+		objective_message=message
 		ticket.set_message(message,objective_icons)
 		var id=Ledger.Progress.TITLES.find_key(ticket.heading)
 		var world=get_parent().get_parent()
@@ -454,7 +470,7 @@ func field_status(counts:Dictionary,message:String) -> void:
 		payment_track.value=fraction
 		payment_track.visible=fraction>0.
 		payment_track.accessibility_name="%d percent paid"%roundi(fraction*100)
-		objective.accessibility_name=message
+		_objective_copy()
 		prompt.visible=ticket.fallback
 		changed=true
 	if changed:reflow()

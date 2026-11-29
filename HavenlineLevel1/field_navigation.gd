@@ -74,9 +74,9 @@ func reflow() -> void:
 	var safe: Rect2 = hud._safe_rect()
 	var ticket_bottom:float=hud.objective.position.y+hud.objective.size.y
 	position=Vector2(roundf(safe.position.x),roundf(ticket_bottom+8.))
-	# At close zoom, keep the quarry and charging wolf below the HUD. The
-	# existing inventory rail gives the compass a consistent secondary row.
-	if world.field_ready and hud.nearby_threat and world.get_zoom_ratio()>1.0 and safe.size.x<safe.size.y*1.7:
+	# Keep returning players and nearby threats clear of the quarry at either zoom.
+	var chosen:bool=destination.is_empty() and not hud.camp_dock.tracking.is_empty()
+	if world.field_ready and (hud.nearby_threat or destination=="Storehouse" or chosen):
 		var right: Vector2 = hud.counts_area.end
 		var x := floorf(right.x-size.x)
 		if x >= maxf(hud.plate.position.x+hud.plate.size.x,hud.objective.position.x+hud.objective.size.x)+8.:
@@ -86,6 +86,12 @@ func _process(_dt: float) -> void:
 	refresh()
 
 func refresh() -> void:
+	_refresh_destination()
+	# A targeted route owns the bearing while the objective keeps its title and cost.
+	if hud.prioritize_compass(visible and (destination=="Storehouse" or destination.is_empty())):
+		reflow()
+
+func _refresh_destination() -> void:
 	if not world.field_ready or hud.camp_dock.tab=="Accessibility" or (world.camp_layout and world.camp_layout.active) or world.closing or world.persist_blocked or world.player_hp<=0 or world.reset_time>0:
 		hide()
 		return
@@ -210,7 +216,6 @@ func _point_to(feet:Vector3, aim:Vector3, distance:float, next_name:String, dire
 	var next_meters := maxi(1,roundi(distance))
 	var spoken:String=next_name if direction_name.is_empty() else direction_name
 	var next_octant := posmod(roundi(angle/(PI/4.)),8)
-	reflow()
 	if destination!=next_name or meters!=next_meters:
 		destination = next_name
 		meters = next_meters
@@ -222,4 +227,5 @@ func _point_to(feet:Vector3, aim:Vector3, distance:float, next_name:String, dire
 		octant=next_octant
 		spoken_destination=spoken
 		label.accessibility_name = "%s, %d metres, %s on screen"%[spoken,meters,OCTANTS[octant]]
+	reflow()
 	show()

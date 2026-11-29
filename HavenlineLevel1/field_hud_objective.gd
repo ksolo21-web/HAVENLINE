@@ -22,6 +22,7 @@ const ART := {
 	"Build quarry drill": 7
 }
 var guide_supplies_bearing := false
+var compass_has_priority := false
 const CAPTION_SIZE := 27
 const COST_SIZE := 22
 const PAD := 15.
@@ -146,7 +147,7 @@ func content_height(width: float) -> float:
 
 
 func shows_bearing() -> bool:
-	return not bearing.is_empty() and not (guide_supplies_bearing and heading == "Build hearth")
+	return not bearing.is_empty() and not compass_has_priority and not (guide_supplies_bearing and heading == "Build hearth")
 
 
 func _draw() -> void:
