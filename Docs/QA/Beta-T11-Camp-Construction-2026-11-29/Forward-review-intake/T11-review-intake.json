@@ -1,0 +1,246 @@
+{
+  "active_root_tree": "31263294a08d1157224e60277017dc635dfa943c",
+  "active_source_blobs": {
+    "field_carry.gd": "823996d08b641bc2e6c0b30a4cdb34d954e13532",
+    "field_conveyors.gd": "dc707c3b285e36ff45adb392ee228446b9b5e3f0",
+    "field_inventory.gd": "02ea8fb17ff724dbb870e336736731040fb77de6",
+    "field_opening.gd": "273aa4809edcc00c71ec67e27b724f7a63dffabf",
+    "field_opening.tscn": "202546f4fbc2b51b383a95ca1b2338e6e83c1702",
+    "field_save.gd": "96b886729aa50723a0bebfe85ce71ae85b4539d8",
+    "field_settlement_loop.gd": "5190085292f8bfe981b3498c6e4b388ca4f25bf5",
+    "project.godot": "93d049d9d842a97e1ce1b2f8d5ef54c8878979fd"
+  },
+  "baseline_status_not_a_candidate_approval": {
+    "T09": {
+      "active_holds": [
+        {
+          "audited_integration_source": "1083d82269e82c5aac678bb5c5c77312dde94099",
+          "discovered_at": "2026-09-22T16:51:00Z",
+          "family": "shipping_visual_primitive_violation",
+          "findings": [
+            {
+              "path": "HavenlineGodot/scripts/harvest_presentation.gd",
+              "tokens": [
+                "BoxMesh",
+                "PrismMesh",
+                "CylinderMesh",
+                "StandardMaterial3D",
+                "PrimitiveMesh"
+              ]
+            }
+          ],
+          "invalidates": [
+            "effective_approval",
+            "visual_evidence",
+            "C2",
+            "C3",
+            "C4",
+            "C6",
+            "closeout"
+          ],
+          "preserves_unless_blast_radius_changes": [
+            "C5 motion proof",
+            "harvest conservation tests",
+            "save/device matrices"
+          ],
+          "reason": "Approved T09 harvesting presentation still creates primitive BoxMesh/PrismMesh/CylinderMesh effects and StandardMaterial3D.",
+          "required_resolution": "Replace primitive presentation with authored production-quality assets/materials, recapture exact-source 4K60 visual evidence, rerun only invalidated critics/performance, obtain explicit user visual signoff.",
+          "status": "ACTIVE",
+          "task_id": "T09"
+        }
+      ],
+      "historical_graph": "APPROVED"
+    },
+    "T10": {
+      "active_holds": [
+        {
+          "audited_integration_source": "1083d82269e82c5aac678bb5c5c77312dde94099",
+          "discovered_at": "2026-09-22T16:51:00Z",
+          "family": "shipping_visual_primitive_violation",
+          "findings": [
+            {
+              "path": "HavenlineGodot/scripts/world_transform_view.gd",
+              "tokens": [
+                "CylinderMesh",
+                "BoxMesh",
+                "StandardMaterial3D"
+              ]
+            }
+          ],
+          "invalidates": [
+            "effective_approval",
+            "visual_evidence",
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C6",
+            "closeout"
+          ],
+          "preserves_unless_blast_radius_changes": [
+            "C7 progression/state proof",
+            "world-transaction deterministic semantics",
+            "save matrix"
+          ],
+          "reason": "Approved T10 world-transform presentation still uses primitive CylinderMesh/BoxMesh geometry and StandardMaterial3D.",
+          "required_resolution": "Replace primitive transform ring/ghost/materials with authored production-quality presentation, recapture exact-source 4K60 visual evidence, rerun invalidated visual/performance critics only, obtain explicit user visual signoff.",
+          "status": "ACTIVE",
+          "task_id": "T10"
+        }
+      ],
+      "historical_graph": "APPROVED"
+    },
+    "T11": {
+      "active_holds": [
+        {
+          "audited_integration_source": "1083d82269e82c5aac678bb5c5c77312dde94099",
+          "discovered_at": "2026-09-22T16:51:00Z",
+          "family": "shipping_visual_primitive_violation",
+          "findings": [
+            {
+              "path": "HavenlineGodot/assets/camp_construction_v1/camp_shelter_seed.tscn",
+              "tokens": [
+                "BoxMesh",
+                "StandardMaterial3D"
+              ]
+            },
+            {
+              "path": "HavenlineGodot/assets/camp_construction_v1/camp_shelter_foundation.tscn",
+              "tokens": [
+                "BoxMesh",
+                "StandardMaterial3D"
+              ]
+            },
+            {
+              "path": "HavenlineGodot/assets/camp_construction_v1/camp_shelter_reinforced.tscn",
+              "tokens": [
+                "BoxMesh",
+                "StandardMaterial3D"
+              ]
+            },
+            {
+              "path": "HavenlineGodot/scripts/camp_construction_view.gd",
+              "tokens": [
+                "BoxMesh",
+                "StandardMaterial3D"
+              ]
+            }
+          ],
+          "invalidates": [
+            "effective_approval",
+            "visual_evidence",
+            "C2",
+            "C3",
+            "C4",
+            "C6",
+            "closeout"
+          ],
+          "preserves_unless_blast_radius_changes": [
+            "594-check functional suites",
+            "T10 transaction semantics",
+            "unrelated deterministic tests"
+          ],
+          "reason": "Approved T11 shelter content and flow markers still use BoxMesh and StandardMaterial3D in shipping-visible content.",
+          "required_resolution": "Replace shelters/markers/materials with authored production-quality assets/materials matching the Havenline reference style, recapture exact-source 4K60 stills and motion, rerun invalidated critics/performance only, show the visual proof to the user, then obtain explicit user visual signoff before INTEGRATION_READY.",
+          "status": "ACTIVE",
+          "task_id": "T11"
+        }
+      ],
+      "historical_graph": "APPROVED"
+    }
+  },
+  "blocking_evidence": [
+    "New exact integrated runtime no longer merely prospective; owner and authorized route documented",
+    "Resolved current T10 transaction/recipe/target, all persisted states and no shadow authority",
+    "Approved recipe and catalogue, exact media ranges and all production asset hashes",
+    "Fresh independent playback, visual signoff, physical accessibility and task performance"
+  ],
+  "conditional_critics": [
+    "C1 for any material-affecting change",
+    "C5 for any new actor action or animation profile"
+  ],
+  "named_prospective_base_candidate": "ae0e4448426cdce04f08c7f90f8f4c0c0cd42c44",
+  "policy_binding_for_future_final_review": {
+    "phase": "final",
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "score_averaging_used": false,
+    "scores_unrounded": true
+  },
+  "policy_sha256_verified": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+  "prior_48_checks": {
+    "commit": "8ceba5a4c0d20adc6ec5e837540eed439ca94551",
+    "credit": "synthetic-payment flow only",
+    "final_review_credit": false
+  },
+  "production_approval_allowed": false,
+  "required_checks": [
+    "Locked, affordable, partial, paid, building, complete and upgraded states",
+    "Move/rotate reconnects typed ports without losing stock",
+    "Furnace center, two gates and service routes remain usable",
+    "Source-specific pad idle/active and one-shot/repeatable completion behavior; illustrative sheet prices are not approved balances"
+  ],
+  "required_critics": [
+    "C2",
+    "C3",
+    "C4",
+    "C6"
+  ],
+  "review_input_only": true,
+  "selected_render_starting_points_not_complete": [
+    {
+      "archive_id": "resources-2026-11-23-plots",
+      "git_blob_sha": "d848df19d226c60ca0aeae0c2bae347d7a2336e5",
+      "image_id": "buy_expansion",
+      "path": "Docs/Design/ResourceTurnarounds/2026-11-23-plots/reviewed-concepts/17-buy-expansion.png",
+      "sha256": "7d6448e12aaa64974e6f7cb81087223afb4106355b61667156ad93a74f184ec3",
+      "url": "https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/ResourceTurnarounds/2026-11-23-plots/reviewed-concepts/17-buy-expansion.png"
+    },
+    {
+      "archive_id": "resources-2026-11-23-plots",
+      "git_blob_sha": "ee6e4cf3545cafd811d36d662c44710804963ed2",
+      "image_id": "activation_construction",
+      "path": "Docs/Design/ResourceTurnarounds/2026-11-23-plots/reviewed-concepts/22-activation-construction.png",
+      "sha256": "794db3977e24bb02e655dbc46a7b737b3510acabb20fafbdf9090884768854e8",
+      "url": "https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/ResourceTurnarounds/2026-11-23-plots/reviewed-concepts/22-activation-construction.png"
+    },
+    {
+      "archive_id": "fence-gates-counters",
+      "git_blob_sha": "d8673ebf3b66b2416239c8701f10b88839f73623",
+      "image_id": "gates-states",
+      "path": "Docs/Design/StructureReferences/2026-11-25/selected/gates-states.png",
+      "sha256": "50a39e09f42b48e981bd739a383dfea3fce664d1e09aec5498542c940d8331da",
+      "url": "https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/StructureReferences/2026-11-25/selected/gates-states.png"
+    },
+    {
+      "archive_id": "upgradeable-storehouse",
+      "git_blob_sha": "e3e3a4e89f8afce2d2ba01347c83ff895552e53e",
+      "image_id": "storage-house-starter-r1",
+      "path": "Docs/Design/StructureReferences/2026-11-26/upgradeable-storage-house/selected/storage-house-starter.png",
+      "sha256": "62f78575b7d928c3f3425fb0252b526b8b8f9b3e89a4600650d2576736732baf",
+      "url": "https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/StructureReferences/2026-11-26/upgradeable-storage-house/selected/storage-house-starter.png"
+    },
+    {
+      "archive_id": "upgradeable-storehouse",
+      "git_blob_sha": "f42eae459faef9b281bbb3376e1dc29061863e0c",
+      "image_id": "storage-house-reinforced-r2",
+      "path": "Docs/Design/StructureReferences/2026-11-26/upgradeable-storage-house/selected/storage-house-reinforced.png",
+      "sha256": "d69a7e651ff3045d2a07eb4643f354e9798ddb2bd0e949dbff0504d614b2f285",
+      "url": "https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/StructureReferences/2026-11-26/upgradeable-storage-house/selected/storage-house-reinforced.png"
+    },
+    {
+      "archive_id": "upgradeable-storehouse",
+      "git_blob_sha": "7a7d7c915aac8863bbe0e3c41e46764e369b14a1",
+      "image_id": "storage-house-advanced-r1",
+      "path": "Docs/Design/StructureReferences/2026-11-26/upgradeable-storage-house/selected/storage-house-advanced.png",
+      "sha256": "bbcd88237359ac2d3a9f63ad3f422ceafdca1f8342c16e0c57cd5e99e4e8975b",
+      "url": "https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/StructureReferences/2026-11-26/upgradeable-storage-house/selected/storage-house-advanced.png"
+    }
+  ],
+  "source_scenario_ids_not_a_frozen_media_manifest": [
+    "RF02",
+    "RF06",
+    "RF13",
+    "RF15"
+  ]
+}
