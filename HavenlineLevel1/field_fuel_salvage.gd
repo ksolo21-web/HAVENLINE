@@ -46,6 +46,8 @@ const PRY_FITS := {
 const TIP := Vector3(.315, .43, 0.)
 const Art := preload("res://field_art.gd")
 const Pry := preload("res://assets/fuel_salvage/pry.glb")
+const PAINT := preload("res://assets/field_finishes/paint.gdshader")
+const CONTACT_GLINT := preload("res://assets/field_ui/upgrade_glint.svg")
 
 var world: Node3D
 var tool: Node3D
@@ -62,7 +64,7 @@ var last_contact_error := INF
 var header := Label3D.new()
 var feedback_left := 0.
 var alternative_motion := preload("res://field_character_motion.gd").new()
-var impact := MeshInstance3D.new()
+var impact := Sprite3D.new()
 
 func install(host: Node3D) -> void:
 	world = host
@@ -90,16 +92,9 @@ func install(host: Node3D) -> void:
 	add_child(tool)
 	tool.top_level = true
 	tool.hide()
-	var spark := SphereMesh.new()
-	spark.radius = .047
-	spark.height = .094
-	spark.radial_segments = 6
-	spark.rings = 3
-	impact.mesh = spark
-	var glow := StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Color("#ffd179")
-	impact.material_override = glow
+	impact.texture = CONTACT_GLINT
+	impact.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	impact.pixel_size = .0012
 	impact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(impact)
 	impact.top_level = true
@@ -114,11 +109,11 @@ func install(host: Node3D) -> void:
 	header.hide()
 
 func _use_vertex_paint(model: Node3D, metallic: float, roughness: float) -> void:
-	var paint := StandardMaterial3D.new()
-	paint.vertex_color_use_as_albedo = true
-	paint.vertex_color_is_srgb = true
-	paint.metallic = metallic
-	paint.roughness = roughness
+	var paint := ShaderMaterial.new()
+	paint.shader = PAINT
+	paint.set_shader_parameter("vertex_paint", true)
+	paint.set_shader_parameter("metalness", metallic)
+	paint.set_shader_parameter("roughness", roughness)
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = paint
 

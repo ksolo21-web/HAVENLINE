@@ -22,6 +22,7 @@ const PACK_BASE := .91
 const INNER_RISE := .10
 const TIMBER_PAIR_X := .249
 const MAX_LAYERS := 24
+const PAINT := preload("res://assets/field_finishes/paint.gdshader")
 const BEARER := preload("res://assets/field_pack/pack_bearer.tres")
 const SHELF_SCENE := preload("res://assets/field_pack/expedition_shelf.glb")
 const INTERVAL := 0.16
@@ -132,9 +133,10 @@ func setup(ledger: Inventory, character: Node3D, item_factory: Callable, objecti
 		fuel_bracket.name = "FuelBracket"
 		fuel_bracket.position = FUEL_MOUNT
 		rack.add_child(fuel_bracket)
-		var strap := StandardMaterial3D.new()
-		strap.albedo_color = Color("#674630")
-		strap.roughness = .90
+		var strap := ShaderMaterial.new()
+		strap.shader = PAINT
+		strap.set_shader_parameter("pigment", Color("#674630"))
+		strap.set_shader_parameter("roughness", .90)
 		_add_fuel_strap(Vector3(0., .22, -.112), Vector3(.45, .055, .024), strap)
 		for side in [-1., 1.]:
 			_add_fuel_strap(Vector3(side * .21, .22, .052), Vector3(.025, .055, .33), strap)
@@ -142,13 +144,13 @@ func setup(ledger: Inventory, character: Node3D, item_factory: Callable, objecti
 		finished_goods.configure(inventory,frame,shelves[0],transfer_incoming)
 	sync()
 
-func _add_fuel_strap(at: Vector3, dimensions: Vector3, strap: StandardMaterial3D) -> void:
+func _add_fuel_strap(at: Vector3, dimensions: Vector3, strap: ShaderMaterial) -> void:
 	var band := MeshInstance3D.new()
-	var shape := BoxMesh.new()
-	shape.size = dimensions
-	band.mesh = shape
+	var bounds := BEARER.get_aabb()
+	band.mesh = BEARER
+	band.scale = dimensions / bounds.size
 	band.material_override = strap
-	band.position = at
+	band.position = at - bounds.get_center() * band.scale
 	fuel_bracket.add_child(band)
 
 # Only the fixed packets on the actor receive a small head sightline.
