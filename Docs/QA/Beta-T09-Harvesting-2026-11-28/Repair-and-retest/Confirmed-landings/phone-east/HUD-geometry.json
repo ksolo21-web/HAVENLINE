@@ -1,0 +1,93 @@
+{
+  "scene": "res://field_opening.tscn",
+  "layout": {
+    "large_ui": false,
+    "raster": [
+      1080,
+      2400
+    ],
+    "right_stick": false,
+    "zoom": 1.0
+  },
+  "sample_count": 1236,
+  "interval_seconds": 0.03333333333333333,
+  "overlapping_intervals": [],
+  "critical_frames": {
+    "02a-Landed-pickup": {
+      "tick": 128,
+      "objective": "Build cooker \u00b7 50 stone  \u2190 141 m",
+      "warning": "Wolves nearby",
+      "feedback_header": "Pack +80 ore",
+      "compass_layout": {
+        "aligned_x": 337.0,
+        "compass_rect": "[P: (16.0, 216.0), S: (268.0, 47.0)]",
+        "logical_viewport": [
+          720.0,
+          1600.0
+        ],
+        "minimum_x": 338.0,
+        "objective_rect": "[P: (16.0, 105.0), S: (314.0, 103.0)]",
+        "overlap_area": 0.0,
+        "physical_pixels": [
+          1080,
+          2400
+        ],
+        "position": [
+          16.0,
+          216.0
+        ]
+      }
+    },
+    "06b-Shelves-filling": {
+      "tick": 2110,
+      "objective": "Unloading \u00b7 10 stone",
+      "warning": "Wolves nearby",
+      "feedback_header": "Camp  \u00b7  Level 1",
+      "compass_layout": {
+        "aligned_x": 337.0,
+        "compass_rect": "[P: (337.0, 79.0), S: (268.0, 47.0)]",
+        "logical_viewport": [
+          720.0,
+          1600.0
+        ],
+        "minimum_x": 244.0,
+        "objective_rect": "[P: (16.0, 105.0), S: (200.0, 97.0)]",
+        "overlap_area": 0.0,
+        "physical_pixels": [
+          1080,
+          2400
+        ],
+        "position": [
+          337.0,
+          79.0
+        ]
+      }
+    },
+    "06c-Shelves-delivered": {
+      "tick": 2146,
+      "objective": "Delivered \u00b7 60 stone \u00b7 80 metal ore \u00b7 1 fuel",
+      "warning": "Wolves nearby",
+      "feedback_header": "Camp  \u00b7  Level 1",
+      "compass_layout": {
+        "aligned_x": 337.0,
+        "compass_rect": "[P: (337.0, 79.0), S: (268.0, 47.0)]",
+        "logical_viewport": [
+          720.0,
+          1600.0
+        ],
+        "minimum_x": 247.0,
+        "objective_rect": "[P: (16.0, 105.0), S: (223.0, 97.0)]",
+        "overlap_area": 0.0,
+        "physical_pixels": [
+          1080,
+          2400
+        ],
+        "position": [
+          337.0,
+          79.0
+        ]
+      }
+    }
+  },
+  "passed": true
+}
