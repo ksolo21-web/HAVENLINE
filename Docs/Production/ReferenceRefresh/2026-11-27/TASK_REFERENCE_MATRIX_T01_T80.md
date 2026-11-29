@@ -8,6 +8,43 @@ Updated 2026-11-27. **70 authentic definitions; 10 explicit missing-source rows.
 
 Resolve the existing owner and current candidate first. Use the union of mandatory critics from the graph, critic matrix and applicable resource/motion/style contracts. The ordinary current floor is ≥9.5 unrounded; claiming the requested 9.9 match additionally needs ≥9.9 in every applicable match dimension, while locked C1 reference fidelity and visual language remain exact 10. Missing evidence is unverified, never a numeric pass. Every player-facing state also receives a T54 cue/intentional-silence disposition.
 
+**Forward acceptance precedence:** The paragraph above is retained as dated research guidance. For new reviews, the [current acceptance policy](../../REFERENCE_ACCEPTANCE_STANDARD.md) requires every final reference-sensitive dimension to reach ≥9.9 unrounded; stronger exact-10 visual gates remain intact. Other mandatory specialist dimensions require at least 9.5 unless a stronger requirement applies. Historical audit conclusions, scores and receipts retain their original scope; they cannot approve changed work.
+
+## Forward owner addition — weapon speed progression (2026-11-28)
+
+Apply the [weapon-speed progression requirement](../../WEAPON_SPEED_PROGRESSION.md) and [machine-readable contract](../../WEAPON_SPEED_PROGRESSION.json) to the rows below. **T21 owns upgrade-driven weapon spin speed.** Relevant paid weapon plots or unlocks designated as speed-upgrade tiers must produce their defined angular-speed increase for the eligible standard-lead rotating weapon; this does not apply automatically to every purchased plot. Keep angular speed distinct from count, radius/range, damage and hit scheduling, and require reference-calibrated before/after evidence. No numeric speed tier is inferred by this crosslink.
+
+| Existing task | Forward responsibility |
+|---|---|
+| [T21](#t21) | Weapon progression, actual upgraded angular speed, authoritative target/contact/damage behavior and reference proof. |
+| [T09](#t09) | Conditional gathering proof when the same rotating action acquires registered resources; retain eligibility, yield/depletion and transfer conservation. |
+| [T06](#t06), [T07](#t07), [T59](#t59)–[T61](#t61) | Actor-specific contact/motion compatibility and automatic contextual selection/input. |
+| [T10](#t10), [T11](#t11) | Existing exact-once upgrade transaction boundary and compatible upgrade-state presentation; T21 retains combat ownership. |
+| [T12](#t12), [T13](#t13), [T14](#t14), [T32](#t32), [T33](#t33) | Current-campaign tier placement, spend-blind difficulty, durable upgrade state/migration, the World 1 route and economy/F2P reconciliation. |
+| [T54](#t54), [T55](#t55), [T56](#t56), [T58](#t58) | Authoritative feedback/audio, accessibility, performance modes and device/lifecycle proof. |
+| [T62](#t62), [T63](#t63), [T67](#t67)–[T70](#t70) | Carry the requirement into campaign/F2P/reference regression and later physical-device/release acceptance. |
+
+The [latest T06 addendum](../../T06/PLAYABLE_ROSTER_AND_VEHICLES.md) already preserves standard-lead orbiting axes and survivors' two-handed tools. Its scoped owner choice supersedes older blanket orbit/swivel-removal wording for that profile. Midnight Man/Briar Vale retain distinct kits, all seven pets retain their species-specific combos and useful specialties, and Tumbler retains explicit Launch input with its three-second volley cooldown. Preserve 10 worlds × 50 local levels, World 1 first, multiple pets/survivors, Aurora, maps and adaptive screen/orientation requirements.
+
+RF13's dated observation establishes paid-pad feedback with larger/more numerous axes; it does not establish numeric angular-speed tiers. Preserve that historical evidence and bind measured speed separately. This forward overlay changes no original task ID, status, owner or dependency edge, does not rewrite historical frozen scopes, and creates no T71–T80 definition. The applicable T21 action-review union includes C5; full motion playback, current per-task performance/accessibility checks and the stronger final acceptance policy remain required.
+
+## Forward owner addition — survivor hunting tools and rigging (2026-11-29)
+
+Apply the [survivor hunting tools and rigging addendum](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) and [acceptance contract](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.json). Survivors need physically held/used hunting tools, complete 360° reference coverage, survivor-specific rig/contact proof and full hunting-to-carry/work animation. Equipment and ammunition proposals remain labeled proposals until selected; no still render establishes a native rig or runtime pass.
+
+| Existing task | Forward responsibility |
+|---|---|
+| [T21](#t21) | Selected hunting-tool/asset and meat-acquisition contracts, target eligibility, weapon/contact and damage/drop rules; preserve the separate standard-lead weapon-speed contract. |
+| [T23](#t23) | Survivor equipment fit/reference binding, rig fitting, sockets/IK, grip/release, full hunting cycles and transitions into carrying and useful work. |
+| [T31](#t31) | Integrate proven survivor hunts with pets, other workers, reservations, conserved meat custody, shared routes and interruption/resume behavior. |
+| [T07](#t07), [T08](#t08), [T14](#t14) | Existing contextual action, physical carrying/transfer and persistence interfaces. |
+| [T54](#t54), [T55](#t55), [T56](#t56), [T58](#t58) | Applicable sound/feedback, accessibility, performance and device evidence, without new backward dependency edges. |
+| [T32](#t32), [T62](#t62), [T67](#t67), [T70](#t70) | Carry introduced contracts into the current World 1 route and later integrated/regression/release proof. |
+
+T23 owns survivor-specific rig/motion proof; T59–T61 retain their named Character 2–4 reviews. Missing future tool assets follow the existing scoped owner/change-request process without reopening frozen T05 work. Reconcile the presently incomplete survivor-hunt/action/meat registries and packet/gate coverage before capability integration; this documentation does not modify those machine contracts. Preserve only existing explicit phase deferrals, resolve them at T23/applicable integration, and do not make an earlier producer depend on later T31 completion.
+
+Mandatory C5 reviews full actual playback, including hits/misses, grip/contact/release, feet/toes/knees, tool/body/cargo clipping, interrupted or blocked hunts and return-to-work transitions. Require current source bindings, appropriate listening, post-fix performance/accessibility checks and the current ≥9.9/stronger exact-10 acceptance gates. Preserve all original task IDs/states/dependencies, dated scores/receipts, the weapon-speed/orbit exception, other lead/vehicle/pet contracts and 10 worlds × 50 local levels, World 1 first. The original research rows below remain historical observations; new forward requirements do not relabel them as approval.
+
 ## T01
 
 **Reference snow-covered trees and forest framing**
@@ -137,6 +174,8 @@ Build from the selected cooker, saw, drill, furnace, counter and storehouse refe
 
 Use the latest supplied Character 1 design and preserve its approved scale; distinguish the reviewed regular run from the full motion set and tool grip.
 
+Forward T06 planning adds the new playable leads **Midnight Man** and **Briar Vale** with the **Tumbler** and **Winterbriar** rider pairings. Use the pinned design descriptions, render turnarounds and character-specific motion and contact requirements. The existing Character 1 approval covers its historical candidate. [T06 roster and vehicle addendum](../../T06/PLAYABLE_ROSTER_AND_VEHICLES.md)
+
 **Use these GitHub render groups:** [character1-supplied-18617](RENDER_CATALOGUE.md#character1-supplied-18617), [characters-1-4](RENDER_CATALOGUE.md#characters-1-4), [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions).
 
 **Start with these exact sheets:** [axe](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/RenderArchive/2026-11-23/selected/equipment/axe.png), [pickaxe](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/RenderArchive/2026-11-23/selected/equipment/pickaxe.png), [character-1-cardinal-r2](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/selected/character-1-cardinal.png), [character-1-oblique-r1](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/selected/character-1-oblique.png), [character-1-hands-r1](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/selected/character-1-hands.png). This shortlist is not a complete asset census.
@@ -209,6 +248,8 @@ Show mixed resource types in the owner-directed carry arrangement; preserve unli
 **Dependencies:** T06, T07, T08. **Planning responsibility:** T09 task owner.
 
 Record actual chop/mine counts and yields; axe for trees, pickaxe for minerals and registered salvage method for fuel. Two-handed direction and current orbit trial remain a documented scope conflict.
+
+**Forward owner resolution:** Preserve the historical conflict record above. The later [T06 direction](../../T06/PLAYABLE_ROSTER_AND_VEHICLES.md) retains standard-lead orbiting axes and survivors' two-handed tools. Under [weapon-speed progression](../../WEAPON_SPEED_PROGRESSION.md), T09 supplies gathering eligibility/contact/yield/depletion proof only where that rotating action gathers; T21 owns its weapon-speed progression.
 
 **Use these GitHub render groups:** [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions), [resources-2026-11-23](RENDER_CATALOGUE.md#resources-2026-11-23), [resources-2026-11-23-expansion](RENDER_CATALOGUE.md#resources-2026-11-23-expansion), [character1-supplied-18617](RENDER_CATALOGUE.md#character1-supplied-18617).
 
@@ -498,6 +539,10 @@ Separate pedestrian service from road/vehicle service; A shows a short assembler
 
 Distinguish source-observed hostiles, authored invader proposals, huntable animals and companions; the complete handheld weapon-upgrade roster remains unresolved.
 
+**Forward owner requirement:** [Upgrade-driven weapon spin speed](../../WEAPON_SPEED_PROGRESSION.md) belongs to T21. Designated speed-upgrade tiers on relevant paid weapon plots/unlocks must increase the eligible standard-lead weapon's actual angular speed, separately from count/range and other combat parameters. Bind reference-calibrated full-cycle before/after evidence, upgrade/save/interruption cases and the C1/C2/C3/C4/C5/C6 action-review union. Preserve the distinct actor/vehicle contracts and original dependency list.
+
+**Forward survivor-hunting crosslink:** Under the [survivor tools/rigging addendum](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md), T21 establishes hunting eligibility and authoritative weapon/contact/damage/drop rules. T23 proves the equipped survivor's own rig and complete hunting motion; T31 later integrates the combined job system. This introduces no backward dependency and does not replace the standard lead's separate weapon-speed requirement.
+
 **Use these GitHub render groups:** [enemy-original](RENDER_CATALOGUE.md#enemy-original), [enemy-expanded](RENDER_CATALOGUE.md#enemy-expanded), [enemy-authored-proposals](RENDER_CATALOGUE.md#enemy-authored-proposals), [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions), [missing-source-coverage](RENDER_CATALOGUE.md#missing-source-coverage).
 
 **Start with these exact sheets:** [hostile-wolf-turnaround-r1](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/InvaderTurnarounds/2026-11-24/selected/hostile-wolf-turnaround.png), [polar-bear-turnaround-r1](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/InvaderTurnarounds/2026-11-24/expansion/selected/polar-bear-turnaround.png), [rival-rifleman-turnaround-r2](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/InvaderTurnarounds/2026-11-24/expansion/selected/rival-rifleman-turnaround.png), [atlas-raider-pose](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/MissingRenderCoverage/2026-11-27/coverage-completion-01/selected/atlas-raider-pose.png), [atlas-raider-hands-gear](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/MissingRenderCoverage/2026-11-27/coverage-completion-01/selected/atlas-raider-hands-gear.png). This shortlist is not a complete asset census.
@@ -545,6 +590,8 @@ The Nov 27 defense-platform turnaround closes an old static-art gap; functional 
 **Dependencies:** T06, T07, T14, T21. **Planning responsibility:** T23 task owner.
 
 Use expanded survivor/NPC references; rescue and work roles need distinct identity, capability and authored motion.
+
+**Forward survivor-hunting requirement:** [T23 owns survivor equipment fit, 360° reference binding, rigs and hunting animations](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md). Bind each supported survivor and selected tool, including equipped/stowed and hand-contact views. Prove appropriate two-handed sockets/IK/grip/release, full-body/foot contact and clipping, complete hunt/hit/miss/recovery/interruption cycles, meat pickup/carry/deposit and return to useful work. Resolve the applicable survivor profile/registry gaps; mandatory C5 must inspect actual full playback. Static reference approval, proposed equipment choice and runtime approval remain separate.
 
 **Use these GitHub render groups:** [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions), [missing-source-coverage](RENDER_CATALOGUE.md#missing-source-coverage), [characters-1-4](RENDER_CATALOGUE.md#characters-1-4).
 
@@ -738,6 +785,8 @@ Brown bear needs its own heavy gait/hauling and approved obstacle-break behavior
 **Dependencies:** T15, T23, T24, T25, T26, T27, T28, T29, T30. **Planning responsibility:** T31 task owner.
 
 Integrate player, human workers, survivors and seven companions through explicit capability and job ownership.
+
+**Forward survivor-hunting integration:** Integrate the [T21/T23 hunting tool and motion contracts](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) with multiple useful survivors and all seven pets. Prove target/drop reservations, exact-once meat custody, equipped-to-carry transitions, route yielding, cancellation, threat response, save/resume and useful job recovery in a mixed-population shift. T31 does not postpone the introducing owner's local rig/contact proof; preserve the original dependency list and existing performance/accessibility obligations.
 
 **Use these GitHub render groups:** [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions), [missing-source-coverage](RENDER_CATALOGUE.md#missing-source-coverage), [characters-1-4](RENDER_CATALOGUE.md#characters-1-4).
 

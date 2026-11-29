@@ -1,0 +1,47 @@
+{
+  "requesting_task": "T21",
+  "target_path": "HavenlineLevel1/weapon_orbit.gd",
+  "related_paths": [
+    "HavenlineLevel1/orbit_opening.gd",
+    "HavenlineLevel1/field_opening.gd",
+    "HavenlineLevel1/field_progression.gd"
+  ],
+  "requested_change": "After freezing reference-bound speed-tier targets and resolving active path ownership, implement one effective orbit period/profile used by pose, swept contacts, caller substeps and rollover. Apply the earned profile idempotently after committed equipment receipts and on validated load; preserve phase/hit guards and make upgrade presentation truthful. Keep count, radius and damage independent.",
+  "reason": "Kaleb explicitly requires actual upgrade-driven weapon speed. Current source keeps a constant 0.89-second revolution while its paid equipment upgrade only changes count/radius. Coupled runtime paths must be changed together.",
+  "dependency": "Existing T21 prerequisites T06/T07/T08/T09/T13; T10 transaction, T11 presentation and T14 persistence contracts. No new graph edge or ownership assignment.",
+  "expected_behavior": "Every designated paid speed tier makes the standard lead rotating weapon actually turn faster in game time, with continuous visible phase, correct exactly-once contact and durable ownership. Unrelated plots/actors and Tumbler three-second Launch remain unaffected.",
+  "tests_required": [
+    "reference_target_provenance",
+    "baseline_and_each_tier_actual_period",
+    "varied_frame_steps_and_long_frame_rollover",
+    "midturn_upgrade_phase_and_hit_guard_continuity",
+    "continuous_axe_and_pickaxe_surface_sweep",
+    "target_miss_and_fence_gate_protection",
+    "warp_respawn_and_tool_switch",
+    "one_accepted_hit_per_target_per_turn",
+    "committed_partial_insufficient_interrupted_and_duplicate_payment",
+    "save_failure_rollback",
+    "current_and_legacy_paid_ownership_reload",
+    "survivor_assisted_payment",
+    "rest_death_and_recovery",
+    "whole_route_harvest_combat_conservation",
+    "normal_camera_full_cycle_transition_playback_and_listening",
+    "task_performance_accessibility_and_current_independent_critics"
+  ],
+  "status": "PENDING",
+  "integration_owner_disposition": null,
+  "source_commit": "fad3af0a45e94262737077ae513827b5042adb41",
+  "project": "HavenlineLevel1/project.godot",
+  "main_scene": "res://field_opening.tscn",
+  "numeric_targets": "UNRESOLVED; do not convert apparent video fits into approved native constants.",
+  "active_path_ownership": "Resolve again from live branch/workstream records before production editing. This request neither assigns nor activates a task.",
+  "requirement_contract": "Docs/Production/WEAPON_SPEED_PROGRESSION.json",
+  "do_not_change_without_separate_scope": [
+    "Prices and prerequisites",
+    "Existing paid/legacy receipt semantics",
+    "Other character/pet/survivor/vehicle action cadences",
+    "Global game time",
+    "Historical scopes, approvals and task graph states"
+  ],
+  "runtime_implementation_present_in_this_update": false
+}

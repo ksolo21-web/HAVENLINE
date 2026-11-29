@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "scope": "Weapon speed requirement, reference investigation and task-plan integration",
+  "planning_base": "55587c587bd3f004c8abcb246c7df541729e2087",
+  "selected_runtime_audited": "fad3af0a45e94262737077ae513827b5042adb41",
+  "completed": [
+    "Selected gameplay source traced: fixed 0.89-second period, 1-to-3 tools and 1.23 reach upgrade",
+    "Task ownership/dependency audit: T21 primary, linked existing tasks",
+    "Both original reference videos identified; timing evidence is tracked separately in the reference package.",
+    "Forward requirement and bounded runtime change request drafted",
+    "Forward T09/T21 orbit-removal conflicts reconciled in plan, override and resource standard",
+    "Existing task crosswalk updated without changing historical text, task IDs, states or dependency edges",
+    "Crosslink builder verification passed 20/20 checks"
+  ],
+  "not_completed": [
+    "Approved native numeric speed-tier table",
+    "Runtime speed implementation",
+    "Executable gameplay/contact/payment/save verification",
+    "Full runtime motion/audio/device acceptance",
+    "T21 activation/integration/owner sign-off"
+  ],
+  "next_action": "Resolve source-bound target periods and designated tiers; reconcile live gameplay ownership; implement the shared-period change and focused tests.",
+  "required_resume_inputs": [
+    "WEAPON_SPEED_PROGRESSION.md",
+    "WEAPON_SPEED_PROGRESSION.json",
+    "WeaponSpeed/2026-11-28/reference/README.md",
+    "WeaponSpeed/2026-11-28/source-bindings.json",
+    "ChangeRequests/T21_WEAPON_SPEED_PROGRESSION_2026-11-28.json"
+  ],
+  "runtime_or_task_approval": false,
+  "independent_planning_review": "INDEPENDENT_REVIEW.json records the final content review; no runtime approval is implied.",
+  "publication_at_document_freeze": {
+    "status": "PENDING",
+    "intended_branch": "docs/pet-combos-navigation-display-2026-11-28",
+    "existing_draft_pr": 109,
+    "expected_parent": "55587c587bd3f004c8abcb246c7df541729e2087",
+    "readback_required": true,
+    "current_publication_identity": "Use the enclosing published commit and live branch/PR readback; this field preserves the prepublication checkpoint."
+  },
+  "builder_verification": "crosslink-validation.json"
+}

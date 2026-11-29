@@ -62,11 +62,17 @@ T07 owns automatic contextual action selection.
 
 The player does not manually choose chop/mine/attack/rescue/deposit buttons. The Context Director selects the correct registered action/tool from proximity, target type, priority, facing, and hysteresis.
 
-The existing orbiting/swiveling placeholder gather/attack presentation is not an approved final visual.
+The current owner direction preserves the standard lead's orbiting axes as a selected action profile. Apply the [T06 lead/vehicle addendum](T06/PLAYABLE_ROSTER_AND_VEHICLES.md) and [weapon-speed progression requirement](WEAPON_SPEED_PROGRESSION.md), with its [machine-readable contract](WEAPON_SPEED_PROGRESSION.json). This scoped choice supersedes earlier blanket orbiting/swiveling-removal language for that profile. Historical frozen scopes and receipts retain their original meaning; unfinished presentation, missing contact or inconsistent outcomes remain defects.
 
-- T09 must replace the gathering side with a polished contextual tool/action presentation.
-- T21 must replace the combat side with polished weapon behavior and progression.
+- T09 owns registered resource acquisition and polished contextual gathering presentation, including the standard-lead rotating profile where that profile performs gathering. It proves source eligibility, authoritative impacts, yields, depletion and transfer conservation; T21 retains weapon progression ownership.
+- T21 owns polished combat weapon behavior and progression, including actual upgrade-driven angular speed for the eligible standard-lead rotating weapon.
 - T06/T59/T60/T61 prove character-specific contact, rigging and motion compatibility.
+
+Relevant paid weapon plots or unlocks designated as speed-upgrade tiers must grant their defined spin-speed increase when the upgrade commits. This mapping does not apply automatically to every purchased plot. Angular speed in game-time units is a separate property from weapon count, radius/range, damage and hit scheduling. Bind the applicable reference video, exact source/time windows and calibrated before/after evidence; record uncertainty and authored tuning separately. This requirement supplies no invented numeric speed tiers. Visual phase, contact/miss and exactly-once resource/damage outcomes must remain coherent across upgrades, frame rates, interruption and save/reload.
+
+T10 supplies the existing upgrade transaction boundary; T11 supplies compatible upgrade-state presentation. T14 owns durable upgrade-state/versioning integration; T12/T13/T32/T33 retain progression, spend-blind difficulty, the World 1 route and economy responsibilities. These are existing integration responsibilities, not new dependency edges or task activation.
+
+Midnight Man and Briar Vale retain their distinct T06 kits. Survivors retain two-handed tool interactions, all seven pets retain species-specific combos and useful specialties, and Tumbler retains explicit Launch input with its three-second volley cooldown. The rotating-weapon upgrade does not select a shared speed multiplier for those separate actions. Preserve the current 10 worlds × 50 local levels, World 1-first plan and existing Aurora, map, adaptive-display and multiple-companion requirements.
 
 A camera or evidence trick may not be used to hide an unresolved tool/weapon presentation defect.
 
@@ -85,6 +91,20 @@ All share the same authoritative gameplay impact beat so animation variety canno
 
 T23 owns survivor-specific work/combat animation requirements.
 T31 proves the combined population/companion system.
+
+## Survivor hunting tools, references and rigs — forward addition (2026-11-29)
+
+Apply the [survivor hunting tools and rigging addendum](SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) and its [acceptance contract](SURVIVOR_HUNTING_TOOLS_AND_RIGGING.json). **T23 owns survivor-specific equipment fit, rig and full hunting-animation proof.** T21 owns the selected hunting-tool/asset and meat-acquisition contracts, including target, weapon/contact, damage and drop rules; T31 later proves the combined population/job system. Each introducing owner proves its local contract without adding a backward dependency on later integration or delaying survivor rigging to the separate Character 2–4 reviews in T59–T61.
+
+Each supported survivor body/skin must physically hold, use and stow its selected hunting tools, with appropriate two-handed use. Bind complete 360° survivor/tool references and equipped, stowed and grip/contact detail views to exact source identities; reuse prior references only for the coverage they actually establish. A proposed hunting weapon or ammunition policy remains an authored proposal until its selection is recorded. This crosslink selects neither and authorizes no new model generation or changes to frozen T05 work; a later missing shared tool follows the existing owner/change-request process.
+
+Prove survivor-specific rig fitting, skin weights, hand/gear sockets, IK, grip closure and release, tool clearance and authoritative contact/release timing. Inspect full-body balance, shoulders/elbows/wrists, hips/knees/feet/toes, planted turns and clothing/tool/cargo clipping. Any shared skeleton or rig component still needs proof on each supported survivor; the player's orbiting axes and other leads' clips do not substitute for survivor motion.
+
+Review the complete hunt-to-work loop: acquire and reserve a valid prey target; approach, turn and ready the tool; perform its applicable aim/draw/strike/fire/release and recovery states; prove hits, misses, interruption, cancellation and any selected reload cycle; then safely stow/secure equipment, collect and visibly carry conserved meat, return/deposit and resume useful work. Blocked reach, a lost or unreachable target, cargo/tool incompatibility, threat response and save/resume must have truthful recovery with no duplicated damage, drops or custody transfers. Tool-specific states apply only to the recorded loadout.
+
+Before introducing this capability, the responsible owners must reconcile the actor/action/resource registries, task packets and forward gates with the selected hunt and meat contracts. The present survivor actor lacks an explicit `hunt` capability, `human_survivor_attack` remains `T23_REQUIRED`, and meat has no current resource-registry row. These gaps are not repaired by prose or static renders. Preserve the existing exact `survivor_animation_profile=T23_FREEZE_REQUIRED` early-phase deferral; do not extend it to other fields or use it to pass T23 or integrated survivor scopes. This planning update edits no registry, validator, lifecycle state or graph edge.
+
+Mandatory C5 and the applicable action/reference critic union must review actual complete cycles and transitions at normal speed and in slow review, from the gameplay camera, meaningful additional angles and useful hand/foot/contact close-ups. Listen to applicable cues; run task-level performance and accessibility checks after fixes. Static 360° approval is separate from native mesh, rig, animation and runtime approval. Apply the current final reference floor of at least 9.9 unrounded and all stronger exact-10 gates; missing mandatory evidence blocks the corresponding approval. Preserve the weapon-speed plan, standard-lead orbit exception, distinct lead/vehicle kits, all seven pet combos, multiple useful companions and the current 10 worlds × 50 local levels, World 1-first scope.
 
 ## Animal companion rule
 
@@ -126,10 +146,10 @@ The existing T01-T70 numbering remains unchanged. These requirements are mandato
 - T06: Character 1 tool/contact/motion foundation.
 - T07: automatic contextual action/tool selection.
 - T08: visible carrying and transfer presentation.
-- T09: resource registry closure for opening resources; harvesting/tool presentation; gathering-side orbiting-placeholder removal.
+- T09: resource registry closure for opening resources; harvesting/tool presentation and acquisition proof for the owner-selected standard-lead rotating profile where it gathers.
 - T16: fishing method/tool/animation contract.
 - T19: crop harvesting method/tool/animation contract.
-- T21: combat weapon system/progression; combat-side orbiting-placeholder removal; human attack profiles.
+- T21: combat weapon system/progression; reference-calibrated upgrade-driven angular speed for the owner-selected standard-lead rotating profile; distinct human attack profiles.
 - T23: survivor work, gather, guard, heal and attack animation/capability proof.
 - T24-T30: species-specific companion locomotion/work/attack proof.
 - T31: integrated helper/survivor/companion capability safety.
@@ -143,6 +163,8 @@ The existing T01-T70 numbering remains unchanged. These requirements are mandato
 C5 Motion/Rigging remains mandatory where already assigned.
 
 This standard additionally requires C5 for T09, T16, T19, T21 and T23, and preserves mandatory C5 for all seven pet attack tasks T24–T30.
+
+For the weapon-speed change, use the applicable C1/C2/C3/C4/C5/C6 action-review union even when an older task array omits C5. Capture full cycles and transitions at gameplay speed and in slow review, with normal-camera and useful contact/gear views. Run the current task-level performance and accessibility checks after gameplay/critic fixes. Apply the [current reference-acceptance policy](REFERENCE_ACCEPTANCE_STANDARD.md): final reference-sensitive dimensions must be at least 9.9 unrounded, stronger exact-10 gates remain intact, and every mandatory check needs current evidence.
 
 For T44–T52, C5 is mandatory for a new actor action/animation profile and whenever the current evaluator derives a non-placeholder resource action profile from evaluated required/upstream/ready, introduced or explicitly covered resources (`regional_resource_contact`). This is a deliberately stronger forward contact/use-state review for regional geometry, even if `animation_delta=false` or a previously approved clip is reused. Reuse does not require a new clip.
 

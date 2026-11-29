@@ -1,0 +1,76 @@
+{
+  "verification": "Local immutable git-object bytes read with git show; no fresh remote verification, branch mutation or runtime testing by this analyst.",
+  "repository": "ksolo21-web/HAVENLINE",
+  "git_sources": [
+    {
+      "commit": "fad3af0a45e94262737077ae513827b5042adb41",
+      "path": "HavenlineLevel1/weapon_orbit.gd",
+      "git_blob_sha": "e4f711c7cb5209b6ee74c4c4b618818733958c98",
+      "sha256": "e7706369c73907b772a7f29a013783ef2a7aeebc9dc1e7b68bd5031592f15600",
+      "bytes": 11308
+    },
+    {
+      "commit": "fad3af0a45e94262737077ae513827b5042adb41",
+      "path": "Docs/QA/World-One-2026-11-26/Orbit/Orbit-measurements.json",
+      "git_blob_sha": "423dbc6d01ad7058820bd8288a5c89e20908708a",
+      "sha256": "8d7a3ae7dab3c143cbc29516045ffc428c719c125068398c9acdedc3b3987cb6",
+      "bytes": 7321
+    },
+    {
+      "commit": "fad3af0a45e94262737077ae513827b5042adb41",
+      "path": "Docs/QA/World-One-2026-11-26/Orbit/Orbit-review.md",
+      "git_blob_sha": "b0d651a794864c72652c3c55d22c96f5ec10ba03",
+      "sha256": "69393785e44c59c896b9c55d378bd36cb281567d43696dc8b13fd2eab8954e2a",
+      "bytes": 8812
+    },
+    {
+      "commit": "fad3af0a45e94262737077ae513827b5042adb41",
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/source-ledger.json",
+      "git_blob_sha": "1a37a350d3d52eb350f61359003b9125d2c84a02",
+      "sha256": "1ce46d15dabe3299423701ffad93f5da1853084230e1cee1ca49a2aa05ea18c8",
+      "bytes": 21672
+    },
+    {
+      "commit": "fad3af0a45e94262737077ae513827b5042adb41",
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/README.md",
+      "git_blob_sha": "42b6098b85c44a0b517055b5306ddddc70c74a20",
+      "sha256": "ef4969f7fc294e249f25bb601a50d22040566ded86094f6176bc23cd0974df5c",
+      "bytes": 1572
+    },
+    {
+      "commit": "fad3af0a45e94262737077ae513827b5042adb41",
+      "path": "Docs/Design/ReferenceVideoLock/REFERENCE_VIDEO_LOCK.md",
+      "git_blob_sha": "3e6dca9e74916419024ec67a0aec63c8fa0b762d",
+      "sha256": "e26c8b9eef9e403965d324fb32192f74ee9dc97dbdb1d1f202a163826cdae9b0",
+      "bytes": 12711
+    }
+  ],
+  "original_recordings": [
+    {
+      "id": "A",
+      "filename": "Screen_Recording_20260817_124839_YouTube.mp4",
+      "sha256": "62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca",
+      "bytes": 74486197,
+      "duration_s": 62.551689,
+      "decoded_frames": 2024,
+      "dimensions": [
+        1080,
+        2520
+      ],
+      "scope": "Selected context probes only; no axe period inferred."
+    },
+    {
+      "id": "B",
+      "filename": "Screen_Recording_20260817_124510_YouTube.mp4",
+      "sha256": "4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2",
+      "bytes": 74298526,
+      "duration_s": 58.755567,
+      "decoded_frames": 1907,
+      "dimensions": [
+        1080,
+        2520
+      ],
+      "scope": "PTS measurement and cropped image sequences stated in measurements.json; audio unreviewed."
+    }
+  ]
+}

@@ -1,0 +1,729 @@
+{
+  "schema": "havenline-recording-orbit-measurements-v1",
+  "date": "2026-11-28",
+  "scope": "Frame-by-frame original-video timestamp analysis only. No continuous playback/audio approval, no runtime execution, no native speed tier certification.",
+  "timing_authority": "Decoded original source B best_effort_timestamp_time, not nominal frame rate or derived 10 Hz clip timing.",
+  "source_B": {
+    "filename": "Screen_Recording_20260817_124510_YouTube.mp4",
+    "sha256": "4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2",
+    "bytes": 74298526
+  },
+  "starter_constant_center": {
+    "method": "Least-squares sinusoidal projected orbit with constant center",
+    "period_s_per_revolution": 0.8848981881933153,
+    "revolutions_per_recording_second": 1.1300735082774738,
+    "degrees_per_recording_second": 406.82646297989055,
+    "radial_residual_rms_px": 10.32515999101572,
+    "accepted_points": 8,
+    "pts_range_s": [
+      5.399144,
+      6.526856
+    ],
+    "time_origin_s": 5.399144,
+    "coefficients_xy": [
+      [
+        376.8159043758894,
+        308.913831123483
+      ],
+      [
+        199.22225255580653,
+        -29.692404526637134
+      ],
+      [
+        -55.7640138486595,
+        -141.59712829550793
+      ]
+    ],
+    "residual_xy_px": [
+      [
+        -1.810262000138323,
+        5.418972959202904
+      ],
+      [
+        -0.9166568064232479,
+        5.07942599532322
+      ],
+      [
+        2.278406931481328,
+        -4.753320780944648
+      ],
+      [
+        -7.899099658908369,
+        -2.9036315654412874
+      ],
+      [
+        -9.15200345169174,
+        5.536829289547825
+      ],
+      [
+        19.34003697027856,
+        4.437575645576885
+      ],
+      [
+        -7.18478650683835,
+        -9.909716012829335
+      ],
+      [
+        5.344364522242245,
+        -2.9061355304336303
+      ]
+    ]
+  },
+  "starter_linear_center_drift": {
+    "method": "Least-squares sinusoidal projected orbit with linear center drift",
+    "period_s_per_revolution": 0.8772988411058048,
+    "revolutions_per_recording_second": 1.1398624426991544,
+    "degrees_per_recording_second": 410.3504793716956,
+    "radial_residual_rms_px": 9.608206790538903,
+    "accepted_points": 8,
+    "pts_range_s": [
+      5.399144,
+      6.526856
+    ],
+    "time_origin_s": 5.399144,
+    "coefficients_xy": [
+      [
+        370.1594677851221,
+        312.0961100328981
+      ],
+      [
+        13.19086921389615,
+        -8.30819733645591
+      ],
+      [
+        201.7244494536018,
+        -28.055371377139966
+      ],
+      [
+        -47.68679253120827,
+        -143.15018263919265
+      ]
+    ],
+    "residual_xy_px": [
+      [
+        2.3439776928336187,
+        0.5996609002907007
+      ],
+      [
+        -1.7546007872112455,
+        4.904084670471377
+      ],
+      [
+        2.8428404931457862,
+        -5.431454228037893
+      ],
+      [
+        -5.97451435171763,
+        -4.604773387470118
+      ],
+      [
+        -7.99099691561014,
+        4.032123697232805
+      ],
+      [
+        18.867876526266627,
+        4.359256432967527
+      ],
+      [
+        -10.984014380817825,
+        -5.158215679287366
+      ],
+      [
+        2.64943172311024,
+        1.299317593833507
+      ]
+    ]
+  },
+  "short_post_single_head_continuity_hypothesis_constant_center": {
+    "method": "Least-squares sinusoidal projected orbit with constant center",
+    "period_s_per_revolution": 0.8500454885103649,
+    "revolutions_per_recording_second": 1.1764076317285304,
+    "degrees_per_recording_second": 423.5067474222709,
+    "radial_residual_rms_px": 11.799729059030824,
+    "accepted_points": 7,
+    "pts_range_s": [
+      14.411867,
+      15.3117
+    ],
+    "time_origin_s": 14.411867,
+    "coefficients_xy": [
+      [
+        370.5049095006972,
+        302.2394057829805
+      ],
+      [
+        205.16035135049918,
+        25.34607755069254
+      ],
+      [
+        40.69425436939627,
+        -146.04534451944926
+      ]
+    ],
+    "residual_xy_px": [
+      [
+        9.942690834762402,
+        -15.056545236038403
+      ],
+      [
+        6.336671687219791,
+        12.060456004294792
+      ],
+      [
+        3.820908207752325,
+        -3.5492987301435335
+      ],
+      [
+        -0.1314986932961233,
+        -2.8997903734220927
+      ],
+      [
+        -6.41945304403896,
+        0.3668488813283375
+      ],
+      [
+        4.403306529528663,
+        5.882626953978843
+      ],
+      [
+        -17.95262552192662,
+        3.1957025000026533
+      ]
+    ]
+  },
+  "short_post_single_head_continuity_hypothesis_linear_center_drift": {
+    "method": "Least-squares sinusoidal projected orbit with linear center drift",
+    "period_s_per_revolution": 0.8288525063422352,
+    "revolutions_per_recording_second": 1.2064872728841065,
+    "degrees_per_recording_second": 434.3354182382784,
+    "radial_residual_rms_px": 7.262191234406833,
+    "accepted_points": 7,
+    "pts_range_s": [
+      14.411867,
+      15.3117
+    ],
+    "time_origin_s": 14.411867,
+    "coefficients_xy": [
+      [
+        379.3895585513266,
+        286.27879280071477
+      ],
+      [
+        -25.381924358351267,
+        35.73971352047586
+      ],
+      [
+        202.74926545249988,
+        36.09171692780184
+      ],
+      [
+        53.5346086168137,
+        -136.6503057589741
+      ]
+    ],
+    "residual_xy_px": [
+      [
+        3.469127682132239,
+        -9.841571630881958
+      ],
+      [
+        -5.00451045431555,
+        12.543790395492863
+      ],
+      [
+        1.6965697623294318,
+        -2.5791495464759464
+      ],
+      [
+        2.660659599322287,
+        -2.2194532068599813
+      ],
+      [
+        -4.618721999420217,
+        -0.04509387953203259
+      ],
+      [
+        1.2664669624220437,
+        4.9978539117526
+      ],
+      [
+        0.5304084475307036,
+        -2.8563760434955725
+      ]
+    ]
+  },
+  "long_post_threefold_pattern": {
+    "pts_range_s": [
+      14.411867,
+      16.8162
+    ],
+    "accepted_points": 25,
+    "method": "Angle of any visible one of three similar heads, corrected by stated projected ellipse; multiply angle by 3, unwrap, linear-fit against PTS, then divide fitted rate by 3. Physical head identity is not asserted.",
+    "variants": [
+      {
+        "label": "baseline",
+        "cx": 370,
+        "cy": 310,
+        "rx": 230,
+        "ry": 150,
+        "period_s_per_revolution": 0.8585049940058498,
+        "revolutions_per_recording_second": 1.164815588706041,
+        "per_head_angular_residual_rms_degrees": 6.255568839685934,
+        "phase3_radians": [
+          0.053949129059086436,
+          -1.6560893601270088,
+          -3.4882034971785494,
+          -5.835453742889773,
+          -8.054787641699745,
+          -10.499926744328096,
+          -12.907388615967218,
+          -15.071151850681483,
+          -17.177097190857385,
+          -19.646234586810138,
+          -22.001471785956106,
+          -23.18919273195159,
+          -25.70861035668858,
+          -27.75253239877922,
+          -30.302746331876847,
+          -32.653498811701574,
+          -34.551224175892344,
+          -37.306915513659916,
+          -39.853015255047126,
+          -41.50154721895873,
+          -43.85641101768657,
+          -45.53888709203775,
+          -47.720548385665694,
+          -50.11822356272029,
+          -51.7817870120657
+        ],
+        "per_head_phase_increment_degrees": [
+          -32.659329411763636,
+          -34.99080254643538,
+          -44.82917751343286,
+          -42.38615524404184,
+          -46.698716967669995,
+          -45.97913486119587,
+          -41.32483373823411,
+          -40.22059329244054,
+          -47.15705060867173,
+          -44.98171708775898,
+          -22.68379914827559,
+          -48.11733224276809,
+          -39.03603555518473,
+          -48.705498407317364,
+          -44.896065257956366,
+          -36.243884681019395,
+          -52.62982776494724,
+          -48.626923133612486,
+          -31.484641308182567,
+          -44.97458566508328,
+          -32.13292606402048,
+          -41.6666614839776,
+          -45.79222276283689,
+          -31.771721533239113
+        ],
+        "slope_phase3_radians_per_second": -21.95625657759461,
+        "intercept_phase3_radians": 0.47430310997149744,
+        "observed_phase_span_revolutions": 2.7499712118890725,
+        "monotone_observed_direction": true,
+        "included_in_descriptive_period_range": true
+      },
+      {
+        "label": "center_up_10px",
+        "cx": 370,
+        "cy": 300,
+        "rx": 230,
+        "ry": 150,
+        "period_s_per_revolution": 0.8604372946041801,
+        "revolutions_per_recording_second": 1.162199739912508,
+        "per_head_angular_residual_rms_degrees": 5.466271569519678,
+        "phase3_radians": [
+          0.2666011089360039,
+          -1.4705078647512213,
+          -3.7000042275955565,
+          -5.911267663547727,
+          -8.25171995329427,
+          -10.69532480290614,
+          -12.985249973682597,
+          -14.926775901698594,
+          -17.170345004982625,
+          -19.414838337561406,
+          -21.890347124300597,
+          -23.009776541262866,
+          -25.77042098998421,
+          -27.619474242585333,
+          -30.459939826314717,
+          -32.67415808320284,
+          -34.776255763070594,
+          -37.09369823906983,
+          -39.70046954349701,
+          -41.365499867955435,
+          -43.639635326251735,
+          -45.349684955176016,
+          -47.58996841539254,
+          -49.90390303450485,
+          -51.967860160368495
+        ],
+        "per_head_phase_increment_degrees": [
+          -33.17633758219333,
+          -42.58024401024934,
+          -42.23202075721879,
+          -44.69934611806887,
+          -46.66941489348678,
+          -43.734349228755114,
+          -37.08041383017903,
+          -42.849013554708556,
+          -42.86666503400572,
+          -47.278735209235535,
+          -21.37952701824283,
+          -52.72442521598427,
+          -35.3143158229939,
+          -54.24889659995247,
+          -42.288453680167805,
+          -40.14710839355491,
+          -44.25989104636794,
+          -49.78566463316318,
+          -31.799736784255337,
+          -43.432787933809074,
+          -32.65954216509129,
+          -42.78626239445703,
+          -44.19289591478234,
+          -39.41867746931284
+        ],
+        "slope_phase3_radians_per_second": -21.906948989478618,
+        "intercept_phase3_radians": 0.456957066796681,
+        "observed_phase_span_revolutions": 2.771124236917323,
+        "monotone_observed_direction": true,
+        "included_in_descriptive_period_range": true
+      },
+      {
+        "label": "center_right_up_10px",
+        "cx": 380,
+        "cy": 300,
+        "rx": 230,
+        "ry": 150,
+        "period_s_per_revolution": 0.8613265539241284,
+        "revolutions_per_recording_second": 1.1609998501080543,
+        "per_head_angular_residual_rms_degrees": 5.707067527432952,
+        "phase3_radians": [
+          0.27949440931255165,
+          -1.540286775104185,
+          -3.6754108642507504,
+          -6.033600030981294,
+          -8.303914133181,
+          -10.641663511780903,
+          -12.86903631202116,
+          -15.029416186357851,
+          -17.300354821335226,
+          -19.445680718682183,
+          -22.017265496255764,
+          -22.910800378602655,
+          -25.654090824667904,
+          -27.722118346824626,
+          -30.375264424750245,
+          -32.55383948643794,
+          -34.76607115028931,
+          -37.064264120737036,
+          -39.78506813467095,
+          -41.262336083900166,
+          -43.6227309935289,
+          -45.41495452399871,
+          -47.48703945868729,
+          -49.88627592600043,
+          -52.03055533025718
+        ],
+        "per_head_phase_increment_degrees": [
+          -34.75526050146572,
+          -40.77786634827077,
+          -45.03809551571085,
+          -43.35980540835859,
+          -44.64772431770177,
+          -42.539686952000835,
+          -41.260216314831844,
+          -43.37173310580127,
+          -40.972706532698915,
+          -49.113651471684896,
+          -17.065259202065146,
+          -52.392988179366576,
+          -39.49641631215918,
+          -50.671357565608474,
+          -41.60771879571923,
+          -42.25051254796244,
+          -43.89225257109628,
+          -51.96352896022231,
+          -28.213739566926808,
+          -45.080222101963216,
+          -34.22894807998544,
+          -39.57390718343221,
+          -45.82204121030669,
+          -40.952719986912754
+        ],
+        "slope_phase3_radians_per_second": -21.884331599509885,
+        "intercept_phase3_radians": 0.4280823357943822,
+        "observed_phase_span_revolutions": 2.775134329811812,
+        "monotone_observed_direction": true,
+        "included_in_descriptive_period_range": true
+      },
+      {
+        "label": "narrower_flatter_correction",
+        "cx": 370,
+        "cy": 310,
+        "rx": 210,
+        "ry": 160,
+        "period_s_per_revolution": 0.8565312107908761,
+        "revolutions_per_recording_second": 1.1674997798114704,
+        "per_head_angular_residual_rms_degrees": 5.872146805193194,
+        "phase3_radians": [
+          0.04618061226784107,
+          -1.4555062033076231,
+          -3.4386366918064404,
+          -6.003292632202392,
+          -8.230511705015756,
+          -10.355555574925345,
+          -12.727903650604636,
+          -14.838174554071076,
+          -17.16000866556504,
+          -19.53576798416274,
+          -21.792801283071274,
+          -23.408220675635178,
+          -25.556072037127578,
+          -27.52063186678969,
+          -30.07965789795354,
+          -32.59801360096179,
+          -34.55213079258428,
+          -37.3628894381423,
+          -39.62515367551725,
+          -41.73457461848194,
+          -43.874524452896075,
+          -45.34626243615593,
+          -47.953307504991905,
+          -50.13940498638519,
+          -51.97998859433972
+        ],
+        "per_head_phase_increment_degrees": [
+          -28.6801055609715,
+          -37.875002404899824,
+          -48.98132042928108,
+          -42.53675097441538,
+          -40.58534834198901,
+          -45.308510757468596,
+          -40.303205465962044,
+          -44.34376510603721,
+          -45.373660698174795,
+          -43.10616074931608,
+          -30.852237779166277,
+          -41.02093934498074,
+          -37.52032894685963,
+          -48.87379708326735,
+          -48.09705103169145,
+          -37.32088925130855,
+          -53.681535873460696,
+          -43.20606431498882,
+          -40.28697241612782,
+          -40.870031293883045,
+          -28.108124996628398,
+          -49.790893148231476,
+          -41.75138642933804,
+          -35.152557525585536
+        ],
+        "slope_phase3_radians_per_second": -22.006852387940498,
+        "intercept_phase3_radians": 0.5709842790665788,
+        "observed_phase_span_revolutions": 2.7600739997889816,
+        "monotone_observed_direction": true,
+        "included_in_descriptive_period_range": true
+      },
+      {
+        "label": "wider_steeper_correction",
+        "cx": 370,
+        "cy": 310,
+        "rx": 250,
+        "ry": 140,
+        "period_s_per_revolution": 0.8605386759148526,
+        "revolutions_per_recording_second": 1.1620628194739577,
+        "per_head_angular_residual_rms_degrees": 7.837757565343827,
+        "phase3_radians": [
+          0.06282654194723923,
+          -1.8666813405852234,
+          -3.5446179313396993,
+          -5.68848453168719,
+          -7.865672014271245,
+          -10.65875598893184,
+          -13.065781847811202,
+          -15.296037560317512,
+          -17.191456699852488,
+          -19.76981445373772,
+          -22.190699243827176,
+          -22.965435244206432,
+          -25.841039979689064,
+          -27.973790831120695,
+          -30.528745982385317,
+          -32.70028552838712,
+          -34.55018804394774,
+          -37.243282034503814,
+          -40.08095973022317,
+          -41.276063065664594,
+          -43.83572126497287,
+          -45.74293803357305,
+          -47.49678644316984,
+          -50.09403432275609,
+          -51.573112239459434
+        ],
+        "per_head_phase_increment_degrees": [
+          -36.8508860687781,
+          -32.046228313600494,
+          -40.944836012990415,
+          -41.58121798692625,
+          -53.34397452455904,
+          -45.97080763087984,
+          -42.59474652051794,
+          -36.1998390345574,
+          -49.243005790818145,
+          -46.23549371984668,
+          -14.796367686192381,
+          -54.92000496366277,
+          -40.732540846655105,
+          -48.79604900422389,
+          -41.47335034388606,
+          -35.33053555075258,
+          -51.434306496969235,
+          -54.1956518610426,
+          -22.82479240093369,
+          -48.88587060547339,
+          -36.4251571524564,
+          -33.49603725854262,
+          -49.60378061653143,
+          -28.248307399368024
+        ],
+        "slope_phase3_radians_per_second": -21.90436810001537,
+        "intercept_phase3_radians": 0.37757261608777615,
+        "observed_phase_span_revolutions": 2.7393716327504567,
+        "monotone_observed_direction": true,
+        "included_in_descriptive_period_range": true
+      },
+      {
+        "label": "alias_stress_case_not_a_valid_period_estimate",
+        "cx": 360,
+        "cy": 320,
+        "rx": 230,
+        "ry": 150,
+        "exclude_from_period_summary": true,
+        "period_s_per_revolution": 1.0053219624404297,
+        "revolutions_per_recording_second": 0.9947062109062945,
+        "per_head_angular_residual_rms_degrees": 31.254636637771107,
+        "phase3_radians": [
+          -0.15219939880670857,
+          -1.7556146290631367,
+          -3.279364716437197,
+          -5.654314565398552,
+          -7.800528256433497,
+          -10.337334803889306,
+          -12.952549862901027,
+          -15.106681871051334,
+          -17.068574385816486,
+          -19.8206275379951,
+          -21.98811147977821,
+          -23.471241953086693,
+          -25.772344539039974,
+          -27.778556801709925,
+          -30.21768576691876,
+          -32.76828377073111,
+          -34.314397602874614,
+          -31.24894504548502,
+          -33.62837636728935,
+          -35.46766056751976,
+          -37.78714900456945,
+          -39.362451662911866,
+          -41.681379676943195,
+          -44.04779706647028,
+          -45.24833621628869
+        ],
+        "per_head_phase_increment_degrees": [
+          -30.62297516689681,
+          -29.10148301307469,
+          -45.35820096690599,
+          -40.98966214316559,
+          -48.44943620345721,
+          -49.94692846680938,
+          -41.1408908603511,
+          -37.46938698478359,
+          -52.56034353850304,
+          -41.39589400885049,
+          -28.325705529272128,
+          -43.947822133920916,
+          -38.31583181945984,
+          -46.58393179819266,
+          -48.71283361764677,
+          -29.528599076207,
+          58.54583127866952,
+          -45.443790793540956,
+          -35.127740666099164,
+          -44.298966024114364,
+          -30.08606459291984,
+          -44.288262732882956,
+          -45.195242995422596,
+          -22.928608808272994
+        ],
+        "slope_phase3_radians_per_second": -18.749770347980125,
+        "intercept_phase3_radians": -1.4046699236415479,
+        "observed_phase_span_revolutions": 2.3924243629502238,
+        "monotone_observed_direction": false,
+        "included_in_descriptive_period_range": false
+      }
+    ],
+    "descriptive_valid_model_period_range_s": [
+      0.8565312107908761,
+      0.8613265539241284
+    ],
+    "baseline_recording_rate_ratio_to_starter": 1.0307432040253055,
+    "uncertainty": "Model sensitivity, not a statistical confidence interval. Ellipse/center, projected head-centroid shape changes, player/camera movement, occlusion, repeated video poses and source editing remain unbounded systematic risks. The stress case exhibits an unwrap alias and is excluded, not treated as another physical speed tier."
+  },
+  "count_observation": {
+    "before": 1,
+    "after_first_observed_axe_purchase": 3,
+    "proof": "one-versus-three-heads.jpg and post-upgrade-consecutive-cycle.jpg",
+    "purchase_window_context_s": [
+      13.0,
+      14.2
+    ],
+    "purchase_window_provenance": "Existing bound source-ledger.json / Locked-sequences README; this analyst did not freshly time the purchase trigger itself."
+  },
+  "historical_measurement_context": {
+    "period_s": 0.8863371772158762,
+    "radial_residual_rms_sheet_px": 6.792316930582085,
+    "timing_basis": "Existing B5.40\u20136.50 sampled reference sheet; distinct from fresh decoded PTS fit.",
+    "source": "source-bindings.json binds exact historical measurement object."
+  },
+  "current_native_source_observation": {
+    "commit": "fad3af0a45e94262737077ae513827b5042adb41",
+    "path": "HavenlineLevel1/weapon_orbit.gd",
+    "period_s": 0.89,
+    "upgraded_radius_ratio": 1.23,
+    "qualification": "Read-only source constants; no runtime test or new target approval."
+  },
+  "conclusion": "The first upgrade clearly adds heads (1 to 3). Fresh recording-time fits are roughly 0.885 s/rev before and 0.86 s/rev after. A modest apparent increase is compatible with the measured segment, but neither its exact amount nor an upgrade-caused native speed tier is established. Do not assign new native tier constants from these fits.",
+  "unresolved": [
+    "Exact native per-tier angular speeds and whether the first upgrade intentionally changes angular speed.",
+    "Later multi-head periods/counts outside this bounded first-upgrade measurement; higher-order pattern aliasing requires independent continuous evidence.",
+    "Source playback scaling/edits versus native game-clock time.",
+    "Native implementation fidelity across all supported character kits, devices and frame rates."
+  ],
+  "review_evidence": {
+    "starter_decoded_cache_frames": 51,
+    "starter_decoded_cache_pts_range_s": [
+      5.031744,
+      6.594956
+    ],
+    "post_decoded_cache_frames": 84,
+    "post_decoded_cache_pts_range_s": [
+      14.411867,
+      17.1844
+    ],
+    "published_consecutive_frames": 28,
+    "published_consecutive_pts_range_s": [
+      14.411867,
+      15.3117
+    ],
+    "frame_sequence_method": "Consecutive source frames arranged as timestamped contact sheets and selected close-ups; not a claim of uninterrupted video playback or audio listening.",
+    "excluded_or_corrected_points": "All retained in measurement-inputs.json, including frame70/73 revision history."
+  }
+}
