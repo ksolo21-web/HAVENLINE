@@ -2,6 +2,8 @@
 
 Read [the motion pilot](MOTION_PILOT.md), [the approved character design](README.md) and [the Raz benchmark at about 0:40](https://x.com/NickDevFE/status/2095497040205631919) before an assignment touching this character. Apply this briefing to the Midnight Man motion pilot only; it does not assign work, change Codex-owned branches or affect T11.
 
+The [roster-wide humanoid motion standard](../HUMANOID_MOTION_STANDARD.md) also applies to this pilot and guides separate assignments for every other playable lead and survivor. The cases below are the Midnight Man-specific calibration.
+
 **Rule everyone must know:** prove the motion before adding effects, and prove contact in the game before signing off. The first slice is Sweep: jab → cross → sweeping kick → recovery. It must read through the camera the player actually uses, not just close-up.
 
 | Role | Assignment briefing | Handoff |
