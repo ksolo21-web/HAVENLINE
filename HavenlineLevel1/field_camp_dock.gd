@@ -159,10 +159,14 @@ func configure(host,owner_hud)->void:
 	sheet.hide()
 	reflow()
 
-func dismiss()->void:
+func dismiss(offer_choice:=true)->void:
+	var leaving_pack:=tab=="Pack" and offer_choice
 	tab=""
 	sheet.hide()
 	reflow()
+	if leaving_pack:
+		var compass=hud.get_node_or_null("HomeCompass")
+		if compass and compass.can_offer_cargo_choice():compass.show_cargo_choice()
 
 func toggle(key:String)->void:
 	if tab==key:
@@ -202,10 +206,13 @@ func refresh()->void:
 	match tab:
 		"Pack":
 			title.text="Carried resources"
-			var lines:=_raw_balance_lines(book,book.carried)
+			var available_width:=minf(465.,hud._safe_rect().size.x-8.)-40.
+			var lines:=_raw_balance_lines(book,book.carried,available_width)
 			var hand:Dictionary=book.hand_goods()
 			lines.append("%d planks   ·   %d blocks"%[hand.planks,hand.blocks])
 			lines.append("%d cooked meat   ·   $%d"%[hand.meal,hand.money])
+			var compass=hud.get_node_or_null("HomeCompass")
+			if compass and compass.can_offer_cargo_choice():lines.append(compass.CARGO_CHOICE)
 			description="\n".join(lines)
 			list.append(_entry("Storage details","storage_details"))
 		"Accessibility":
@@ -338,10 +345,10 @@ func refresh()->void:
 	var state:=str([tab,title.text,description,list])
 	if sheet_key==state:return
 	sheet_key=state
-	if tab=="Storage":
+	if tab in ["Pack","Storage"]:
 		subtitle.size.x=minf(465.,safe.size.x-8.)-40.
 	subtitle.text=description
-	subtitle.accessibility_name=description if tab=="Storage" else ""
+	subtitle.accessibility_name=description if tab in ["Pack","Storage"] else ""
 	subtitle.visible=not description.is_empty()
 	for child in actions.get_children():
 		actions.remove_child(child)
@@ -418,7 +425,7 @@ func choose(id:String)->void:
 		if world.set_player_character(id.trim_prefix("character_").to_int()):
 			dismiss()
 		return
-	dismiss()
+	dismiss(false)
 	if id=="storage_details":
 		toggle("Storage")
 		return
@@ -512,6 +519,8 @@ func reflow()->void:
 	if subtitle.visible:
 		desc_height=30.*subtitle.text.split("\n").size()+7.
 		if subtitle.text.length()>45 and not subtitle.text.contains("\n"):desc_height+=24.
+	if subtitle.visible and tab in ["Pack","Storage"]:
+		desc_height=maxf(desc_height,subtitle.get_minimum_size().y+7.)
 	var row_height:=maxf(57.,target)
 	var height:=head_height+desc_height+commands.size()*(row_height+5.)+14.
 	height=minf(height,safe.size.y-target-12.)

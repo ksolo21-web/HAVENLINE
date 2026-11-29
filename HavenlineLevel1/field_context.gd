@@ -57,11 +57,11 @@ func _progress(world, id: String) -> float:
 		left += int(due[kind])
 	return 1. - float(left) / maxi(1,total)
 
-func can_unload(world) -> bool:
+func can_unload(world, include_incoming := true) -> bool:
 	var book: Dictionary = world.inventory.settlement
 	var cargo: Dictionary = world.inventory.hand_goods()
 	for kind: String in world.inventory.KINDS:
-		if world.inventory.storage_open(kind) and (world.carry.available_to_station(kind)>int(book.withdrawn.get(kind,0)) or world.carry.incoming(world.carry.STOCK,kind)>0):
+		if world.inventory.storage_open(kind) and (world.carry.available_to_station(kind)>int(book.withdrawn.get(kind,0)) or (include_incoming and world.carry.incoming(world.carry.STOCK,kind)>0)):
 			return true
 	for kind: String in cargo:
 		if int(cargo[kind])>int(book.withdrawn.get(kind,0)):return true

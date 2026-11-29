@@ -27,6 +27,8 @@ var cargo_gate := -2
 var cargo_revision := -1
 var cargo_build_count := -1
 const CARGO_REPLAN_DISTANCE := .16
+const CARGO_CHOICE := "Gather more or return to the storehouse."
+var cargo_choice_shown := false
 
 func install(host, owner_hud) -> void:
 	world = host
@@ -90,6 +92,11 @@ func _process(_dt: float) -> void:
 
 func refresh() -> void:
 	_refresh_destination()
+	if cargo_choice_shown and not world.context.can_unload(world,false):
+		cargo_choice_shown=false
+	if hud.event_caption and hud.event_caption.visible and hud.event_caption.accessibility_name==CARGO_CHOICE:
+		if hud.nearby_threat or not hud.camp_dock.tab.is_empty() or world.field_env.is_inside_camp(world.actor.global_position) or world.player_hp<=0 or not cargo_choice_shown:
+			hud.hide_event_caption()
 	# A targeted route owns the bearing while the objective keeps its title and cost.
 	if hud.prioritize_compass(visible and (destination=="Storehouse" or destination.is_empty())):
 		reflow()
@@ -181,6 +188,18 @@ func _show_warehouse_route(feet:Vector3, inside:bool) -> bool:
 	var focus:Dictionary=world.context.descriptor
 	if not String(focus.get("kind","")).is_empty():
 		if focus.kind!="gather" or focus.state not in ["blocked_range","blocked_movement"]:return false
+	if not _prepare_warehouse_path(feet,inside):return false
+	var origin := Vector2(feet.x,feet.z) if inside else cargo_origin
+	var distance:=origin.distance_to(cargo_path[1]) if inside else route.distance+origin.distance_to(cargo_path[1])
+	for i in range(2,cargo_path.size()):distance+=cargo_path[i-1].distance_to(cargo_path[i])
+	var waypoint:Vector2=cargo_path[1] if inside else route.direction_target
+	var aim:=Vector3(waypoint.x,feet.y,waypoint.y)
+	if not inside and not cargo_choice_shown and hud.camp_dock.tab.is_empty() and world.context.can_unload(world,false):
+		show_cargo_choice()
+	_point_to(feet,aim,distance,"Storehouse","Storehouse" if inside else "Storehouse via camp gate")
+	return true
+
+func _prepare_warehouse_path(feet:Vector3,inside:bool)->bool:
 	var start:=feet
 	if not inside:
 		if route.gate_index<0:return false
@@ -204,13 +223,20 @@ func _show_warehouse_route(feet:Vector3, inside:bool) -> bool:
 		cargo_gate=gate
 		cargo_revision=floor_plan.route_revision
 		cargo_build_count=world.inventory.build_order.size()
-	if cargo_path.size()<2:return false
-	var distance:=origin.distance_to(cargo_path[1]) if inside else route.distance+origin.distance_to(cargo_path[1])
-	for i in range(2,cargo_path.size()):distance+=cargo_path[i-1].distance_to(cargo_path[i])
-	var waypoint:Vector2=cargo_path[1] if inside else route.direction_target
-	var aim:=Vector3(waypoint.x,feet.y,waypoint.y)
-	_point_to(feet,aim,distance,"Storehouse","Storehouse" if inside else "Storehouse via camp gate")
-	return true
+	return cargo_path.size()>=2
+
+func can_offer_cargo_choice()->bool:
+	if not world.field_ready or not world.camp_active or not world.depot.house or world.depot.house.tier<1:return false
+	if hud.nearby_threat or world.player_hp<=0 or world.reset_time>0. or world.persist_blocked or world.closing or world.snow_truck.mounted:return false
+	var feet:Vector3=world.actor.global_position
+	if world.field_env.is_inside_camp(feet) or not world.context.can_unload(world,false):return false
+	return route.update(world,Vector2(feet.x,feet.z)) and _prepare_warehouse_path(feet,false)
+
+func show_cargo_choice()->void:
+	# Existing gameplay captions (notably incoming danger) retain priority.
+	if hud.event_caption and hud.event_caption.visible and hud.event_caption.accessibility_name!=CARGO_CHOICE:return
+	hud.show_event_caption("Gather more or store cargo",CARGO_CHOICE)
+	cargo_choice_shown=true
 
 func _point_to(feet:Vector3, aim:Vector3, distance:float, next_name:String, direction_name:="") -> void:
 	var camera: Camera3D = world.camera

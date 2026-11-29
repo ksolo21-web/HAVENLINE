@@ -83,6 +83,7 @@ var simulation_time := 0.0
 var last_notice := ""
 var next_project := ""
 var current_music := ""
+var camp_entry_until := -1.0
 var field_camera = preload("res://field_camera.gd").new()
 
 func follow_camera(dt: float) -> void:
@@ -773,6 +774,8 @@ func _physics_process(dt: float) -> void:
 	forest.advance(dt)
 	var last_turn: int = character_kit.turn_id
 	if reset_time > 0:
+		camp_entry_until=-1.
+		opening_hud.set_camp_entry(false)
 		fuel_salvage.cancel()
 		context.reset()
 		if owl:owl.advance(dt)
@@ -805,7 +808,8 @@ func _physics_process(dt: float) -> void:
 			_refresh_field()
 			_checkpoint_lifecycle()
 		return
-	previous_dry_position = actor.global_position
+	var pre_move:Vector3=actor.global_position
+	previous_dry_position = pre_move
 	var previous_tool: String = character_kit.equipped
 	super(dt)
 	if persist_blocked: return
@@ -822,6 +826,10 @@ func _physics_process(dt: float) -> void:
 		_event("swing",actor.position)
 	first_physics = false
 	var inside: bool = field_env.is_inside_camp(actor.global_position)
+	if inside and not field_env.is_inside_camp(pre_move):
+		camp_entry_until=simulation_time+2.4
+	if not inside:camp_entry_until=-1.
+	opening_hud.set_camp_entry(inside and simulation_time<camp_entry_until)
 	_advance_camp_heal(dt)
 	if persist_blocked: return
 	_step_foot_audio(inside)

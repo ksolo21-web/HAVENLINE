@@ -135,18 +135,21 @@ func min_touch_canvas() -> float:
 	var scale:=get_viewport().get_stretch_transform().get_scale().abs()
 	return 48.*_pixels_per_dp()/maxf(.01,minf(scale.x,scale.y))
 
-func show_event_caption(message: String) -> void:
+func show_event_caption(message: String, spoken: String = "") -> void:
 	if not event_caption:
 		event_caption=Label.new()
 		event_caption.name="GameplayCaption"
+		event_caption.accessibility_live=AccessibilityServer.LIVE_POLITE
+		event_caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		_type(event_caption,26,WHITE)
+		event_caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		event_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		event_caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		event_caption.add_theme_stylebox_override("normal",_skin(NAVY,ICE,11))
 		add_child(event_caption)
 	if caption_timer: caption_timer.kill()
 	event_caption.text=message
-	event_caption.accessibility_name=message
+	event_caption.accessibility_name=message if spoken.is_empty() else spoken
 	event_caption.show()
 	_place_event_caption()
 	caption_timer=create_tween()
@@ -160,10 +163,25 @@ func hide_event_caption() -> void:
 func _place_event_caption() -> void:
 	if not event_caption or not event_caption.visible: return
 	var safe:=_safe_rect()
-	var width:=minf(safe.size.x-8.,maxf(210.,event_caption.get_minimum_size().x+30.))
-	event_caption.size=Vector2(width,48.)
+	var font:=event_caption.get_theme_font("font")
+	var points:=event_caption.get_theme_font_size("font_size")
+	var line_width:=font.get_string_size(event_caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x
+	var width:=minf(safe.size.x-8.,maxf(210.,ceilf(line_width)+30.))
+	event_caption.size.x=width
+	event_caption.size.y=maxf(48.,event_caption.get_minimum_size().y)
 	var dock_height:float=camp_dock.touch_height(safe) if camp_dock else 76.
-	var spot := Vector2(safe.get_center().x-width*.5,safe.end.y-maxf(195.,dock_height+128.))
+	var spot := Vector2(safe.get_center().x-width*.5,safe.end.y-dock_height-event_caption.size.y-12.)
+	if thumbstick.is_visible_in_tree():
+		# Cover every displaced knob position and the outlined ring, including either handedness.
+		var radius:float=thumbstick.EDGE_MARGIN*thumbstick.scale.x+6.
+		var exclusion:=Rect2(thumbstick.position-Vector2.ONE*radius,Vector2.ONE*2.*radius)
+		if Rect2(spot,event_caption.size).intersects(exclusion):
+			if exclusion.end.x+width<=safe.end.x:
+				spot.x=exclusion.end.x
+			elif exclusion.position.x-width>=safe.position.x:
+				spot.x=exclusion.position.x-width
+			else:
+				spot.y=maxf(safe.position.y,exclusion.position.y-event_caption.size.y)
 	if camp_dock and camp_dock.sheet.visible:
 		var panel: Rect2 = camp_dock.sheet.get_rect()
 		if Rect2(spot,event_caption.size).intersects(panel):
@@ -263,6 +281,8 @@ func _ready() -> void:
 	thumbstick.install(get_parent().get_parent())
 	add_child(thumbstick)
 	move_child(thumbstick,0)
+	thumbstick.item_rect_changed.connect(_place_event_caption)
+	thumbstick.visibility_changed.connect(_place_event_caption)
 	portrait.name="CharacterPortrait"
 	portrait.texture=FACE
 	portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -273,6 +293,7 @@ func _ready() -> void:
 	add_child(portrait)
 	chapter=_label(29,INK)
 	chapter.text="HAVENLINE"
+	chapter.accessibility_live=AccessibilityServer.LIVE_POLITE
 	_type(chapter_detail,17,Color("#5a5a65"))
 	chapter_detail.text="Camp  ·  Level 1"
 	add_child(chapter_detail)
@@ -405,6 +426,13 @@ func _finish_damage_notice() -> void:
 	if damage_text.visible:
 		damage_text.hide()
 		reflow()
+
+func set_camp_entry(active:bool)->void:
+	# Change the existing status title without moving the health bar or compass.
+	var title:="IN CAMP" if active else "HAVENLINE"
+	if chapter.text==title:return
+	chapter.text=title
+	chapter.accessibility_name="Entered camp" if active else title
 
 func set_threat(nearby:bool) -> void:
 	var changed:=nearby_threat!=nearby
