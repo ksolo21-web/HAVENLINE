@@ -94,7 +94,9 @@ func install(host: Node3D) -> void:
 	tool.hide()
 	impact.texture = CONTACT_GLINT
 	impact.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	impact.pixel_size = .0012
+	# The tip lands on the donor surface. Keep its brief contact cue visible from the gameplay camera.
+	impact.no_depth_test = true
+	impact.pixel_size = .0022
 	impact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(impact)
 	impact.top_level = true
