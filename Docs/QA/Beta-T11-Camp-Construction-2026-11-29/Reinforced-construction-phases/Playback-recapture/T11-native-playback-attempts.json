@@ -1,0 +1,61 @@
+{
+  "attempts": [
+    {
+      "attempt": "x11",
+      "exit_code": 137,
+      "raster": [
+        728,
+        656
+      ],
+      "frames": [
+        {
+          "file": "x11/frame-000.jpg",
+          "sha256": "cb9f808e8da694980e18d10abbc3cffd2a9181c69eec128c6ed058d1d3b619f9",
+          "fixed_game_tick": -8,
+          "stage": "PENDING"
+        }
+      ],
+      "clip_made": false
+    },
+    {
+      "attempt": "x11-low",
+      "exit_code": 137,
+      "raster": [
+        364,
+        328
+      ],
+      "frames": [
+        {
+          "file": "x11-low/frame-000.jpg",
+          "sha256": "fc92946b517ad2ad950c3b9e4deddb0cc1afd104db5ceac295d7a7d0e0f77f91",
+          "fixed_game_tick": -8,
+          "stage": "PENDING"
+        },
+        {
+          "file": "x11-low/frame-001.jpg",
+          "sha256": "772635ecb9c4cc920f73f78f217570d6ffddf23b035b29fa0989f91359a0f328",
+          "fixed_game_tick": -4,
+          "stage": "PENDING"
+        },
+        {
+          "file": "x11-low/frame-002.jpg",
+          "sha256": "2f62e4bacc40e12778a2394da28866ab0e1a2e8ef6ad973ffe5692d28864d4a3",
+          "fixed_game_tick": 0,
+          "stage": "MASONRY"
+        },
+        {
+          "file": "x11-low/frame-003.jpg",
+          "sha256": "50bc527f5247d3292340a9296d08fe616e01f423cc8903c59f88a6b1de04b23e",
+          "fixed_game_tick": 4,
+          "stage": "MASONRY"
+        }
+      ],
+      "clip_made": false
+    }
+  ],
+  "preflight_checks": [
+    26,
+    27
+  ],
+  "scope": "All partial JPEGs decoded; neither native attempt completed. Exit 137 is consistent with process/resource termination, exact cause not asserted. No audio, movie, independent playback or device-performance evidence."
+}
