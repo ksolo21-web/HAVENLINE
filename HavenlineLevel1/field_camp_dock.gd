@@ -35,6 +35,7 @@ var actions:=VBoxContainer.new()
 var tabs:Dictionary={}
 var commands:Array=[]
 var finger:=-2
+var suppressed_ui_touches:Dictionary={}
 var sheet_key:=""
 var list_page := 0
 var poll_time:=0.
@@ -524,6 +525,7 @@ func _process(dt:float)->void:
 	visible=enabled
 	if not enabled:
 		finger=-2
+		suppressed_ui_touches.clear()
 		if not tab.is_empty():dismiss()
 		return
 	poll_time-=dt
@@ -534,6 +536,14 @@ func _process(dt:float)->void:
 func _notification(what:int)->void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		finger=-2
+		suppressed_ui_touches.clear()
+
+func _owns_surface(point:Vector2)->bool:
+	if sheet.visible and sheet.get_global_rect().has_point(point):return true
+	if pack_button.get_global_rect().has_point(point) or build.get_global_rect().has_point(point):return true
+	for tab_button:Control in tabs.values():
+		if tab_button.get_global_rect().has_point(point):return true
+	return false
 
 func handle(event:InputEvent)->bool:
 	if not visible or world.camp_layout.active:return false
@@ -544,6 +554,10 @@ func handle(event:InputEvent)->bool:
 	if event.device==InputEvent.DEVICE_ID_EMULATION:return false
 	if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT:return false
 	var idx:int=event.index if event is InputEventScreenTouch or event is InputEventScreenDrag else -1
+	if suppressed_ui_touches.has(idx):
+		if event is InputEventScreenTouch and (event.canceled or not event.pressed):
+			suppressed_ui_touches.erase(idx)
+		return true
 	if event is InputEventScreenTouch and event.canceled:
 		if idx!=finger:return false
 		finger=-2
@@ -551,8 +565,15 @@ func handle(event:InputEvent)->bool:
 	if idx==finger:
 		if not event is InputEventScreenDrag and not event.pressed:finger=-2
 		return true
-	if event is InputEventScreenDrag or not event.pressed or finger!=-2:return false
+	if event is InputEventScreenDrag or not event.pressed:return false
 	var pt:Vector2=event.position
+	if finger!=-2:
+		# A second finger starting on the dock may not activate controls or
+		# become a movement/pinch gesture, even after the first releases.
+		if event is InputEventScreenTouch and _owns_surface(pt):
+			suppressed_ui_touches[idx]=true
+			return true
+		return false
 	if sheet.visible and sheet.get_global_rect().has_point(pt):
 		finger=idx
 		if close.get_global_rect().has_point(pt):dismiss();return true
