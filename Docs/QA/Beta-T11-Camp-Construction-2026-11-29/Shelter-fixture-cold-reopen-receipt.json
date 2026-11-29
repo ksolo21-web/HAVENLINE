@@ -1,0 +1,99 @@
+{
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "source_git_blob": "f97996643bc0378bab876e2d7cfd16d1bf81a4f5",
+  "processes": [
+    {
+      "checks": {
+        "exact starter site still passes the saved paid camp fixture": true,
+        "fully validated stage exists without a primary": true,
+        "native ledger and camp layout did not change": true,
+        "native save bytes stayed identical during the receipt scenario": true,
+        "pending uses the authored mesh with its pending overlay": true,
+        "preview is available": true,
+        "seeded native save file exists and is hashable": true,
+        "staging alone creates no completion": true
+      },
+      "fixture_primary_authoritative": false,
+      "fixture_stage_exists": true,
+      "mode": "interrupt",
+      "native_save_sha256": "7263474e1ba14a4a982a6445660266f8c8298cf32a2b32317f66fe87daf3375d",
+      "phase": "COMMITTING",
+      "pid": 12,
+      "qa_only": true,
+      "receipt": {},
+      "rendered_pixels": false,
+      "reveal_count": 0
+    },
+    {
+      "checks": {
+        "cannot replace published fixture receipt": true,
+        "cold reopen after interruption has no installed mesh": true,
+        "cold startup left native save bytes unchanged": true,
+        "exact starter site still passes the saved paid camp fixture": true,
+        "installed shell uses original authored materials": true,
+        "native ledger and camp layout did not change": true,
+        "native save bytes stayed identical during the receipt scenario": true,
+        "only the primary can rehydrate": true,
+        "published receipt is exact before presentation accepts it": true,
+        "repeat durable acceptance does not replay reveal": true,
+        "retry creates a different generation": true,
+        "retry enters preview": true,
+        "retry process sees the interrupted stage on disk": true,
+        "retry reveals exactly once after fixture promotion": true,
+        "retry stage replaces interrupted stage and remains pending": true,
+        "seeded native save file exists and is hashable": true,
+        "stale in-memory acceptance is rejected while retry is pending": true,
+        "the interrupted run never fired reveal": true,
+        "verified fixture primary is atomically promoted": true
+      },
+      "fixture_primary_authoritative": true,
+      "fixture_stage_exists": false,
+      "mode": "retry",
+      "native_save_sha256": "7263474e1ba14a4a982a6445660266f8c8298cf32a2b32317f66fe87daf3375d",
+      "phase": "COMPLETE",
+      "pid": 27,
+      "qa_only": true,
+      "receipt": {
+        "generation": 2,
+        "kind": "t11-qa-only-v1",
+        "sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+        "site": "(-3.5, 2.5)",
+        "tier": "starter"
+      },
+      "rendered_pixels": false,
+      "reveal_count": 1
+    },
+    {
+      "checks": {
+        "cold process reads exact promoted receipt": true,
+        "cold process sees installed authored mesh": true,
+        "cold startup left native save bytes unchanged": true,
+        "exact starter site still passes the saved paid camp fixture": true,
+        "native ledger and camp layout did not change": true,
+        "native save bytes stayed identical during the receipt scenario": true,
+        "primary rehydrates without input from stage or presentation process": true,
+        "rehydration replays no reveal and accepts no duplicate": true,
+        "repeat rehydrate still does not create a reveal": true,
+        "seeded native save file exists and is hashable": true
+      },
+      "fixture_primary_authoritative": true,
+      "fixture_stage_exists": false,
+      "mode": "reopen",
+      "native_save_sha256": "7263474e1ba14a4a982a6445660266f8c8298cf32a2b32317f66fe87daf3375d",
+      "phase": "COMPLETE",
+      "pid": 42,
+      "qa_only": true,
+      "receipt": {
+        "generation": 2,
+        "kind": "t11-qa-only-v1",
+        "sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+        "site": "(-3.5, 2.5)",
+        "tier": "starter"
+      },
+      "rendered_pixels": false,
+      "reveal_count": 0
+    }
+  ],
+  "assertions": 37,
+  "identical_native_save_across_three_processes": true
+}
