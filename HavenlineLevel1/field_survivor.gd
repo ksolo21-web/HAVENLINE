@@ -86,6 +86,8 @@ var fallen_elapsed := .7
 var health_label: Label3D
 # Clear both open leaves before turning laterally on either side of the gate.
 const GATE_LANDING := 2.55
+const UNLOAD_WEST := Vector3(-1.38, 0, 1.34)
+const UNLOAD_EAST := Vector3(1.88, 0, .65)
 const RAW_RULES = preload("res://field_settlement.gd")
 
 func make_customer(id: String) -> Node3D:
@@ -1456,12 +1458,17 @@ func _shared_unload_position(landing: Vector3) -> Vector3:
 	unload_apron = landing
 	unload_lane = Vector3.ZERO
 	var side := 1.0 if player.x <= landing.x else -1.0
-	var candidate := landing + Vector3(side * 1.38, 0, -side * .25)
-	if not world.depot.at_loading_area(candidate) or not _travel_clear(landing, candidate, FOOT_RADIUS):
-		return landing
+	# Work from the outer shoulder of the loading mat. The worker turns across
+	# the threshold, with the pack on the shelf side and the doorway free.
 	var network = _paid_walkways()
-	var accessible: bool = network.pedestrian_clear(landing, candidate, FOOT_RADIUS) if network else world.camp_layout.next_waypoint(landing, candidate, FOOT_RADIUS).is_equal_approx(candidate)
-	if accessible: unload_lane = candidate - landing
+	var shoulder := UNLOAD_EAST if side > 0.0 else UNLOAD_WEST
+	for offset: Vector3 in [shoulder, Vector3(side * 1.38, 0, -side * .25)]:
+		var candidate := landing + offset
+		if not world.depot.at_loading_area(candidate) or not _travel_clear(landing, candidate, FOOT_RADIUS): continue
+		var accessible: bool = network.pedestrian_clear(landing, candidate, FOOT_RADIUS) if network else world.camp_layout.next_waypoint(landing, candidate, FOOT_RADIUS).is_equal_approx(candidate)
+		if accessible:
+			unload_lane = candidate - landing
+			break
 	return landing + unload_lane
 
 func _work_field(dt: float) -> void:
@@ -1491,6 +1498,11 @@ func _work_field(dt: float) -> void:
 			if _walk_route(dt,true): _begin_bin_delivery()
 		"bin_delivery":
 			if not _walk_route(dt,false): return
+			if next_packet == 0 and not unload_lane.is_zero_approx():
+				# Present the loaded side of the rack along the shared work edge.
+				# A worker coming from behind the house plants a turn before dispatch.
+				var edge := (UNLOAD_EAST - UNLOAD_WEST) * signf(unload_lane.x)
+				if actor.forester_gait.turn_towards(actor, atan2(edge.x,edge.z), dt, true): return
 			_unload_stream(dt)
 
 func _begin_mining() -> void:

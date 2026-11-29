@@ -66,6 +66,13 @@ func reflow() -> void:
 	var safe: Rect2 = hud._safe_rect()
 	var ticket_bottom:float=hud.objective.position.y+hud.objective.size.y
 	position=Vector2(roundf(safe.position.x),roundf(ticket_bottom+8.))
+	# At close zoom, keep the quarry and charging wolf below the HUD. The
+	# existing inventory rail gives the compass a consistent secondary row.
+	if world.field_ready and hud.nearby_threat and world.get_zoom_ratio()>1.0 and safe.size.x<safe.size.y*1.5:
+		var right: Vector2 = hud.counts_area.end
+		var x := floorf(right.x-size.x)
+		if x >= maxf(hud.plate.position.x+hud.plate.size.x,hud.objective.position.x+hud.objective.size.x)+8.:
+			position=Vector2(x,ceilf(right.y+8.))
 
 func _process(_dt: float) -> void:
 	refresh()

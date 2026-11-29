@@ -167,7 +167,7 @@ func update_pose(dt: float) -> void:
 	for chain: Array in arms:
 		if -1 not in chain:
 			var forward_wrist := .414 if number==3 else (.405 if number==2 and chain==arms[1] else 0.)
-			preload("res://field_glove_clearance.gd").solve(target,world.actor,chain,.79,forward_wrist)
+			preload("res://field_glove_clearance.gd").solve(target,world.actor,chain,.79,forward_wrist,false)
 	visual.position=bind_offset
 	var boots: Vector2 = world.gait_motor._heights()
 	var points: PackedVector3Array = tread.points()

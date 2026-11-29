@@ -10,6 +10,9 @@ const SFX := "Field Effects"
 const NO_SOURCE := Vector3.INF
 const VOICES := 8
 const RESERVED := 2
+# Keep the player's own approach sensor at full volume on either gate leaf.
+const GATE_NEAR := 3.5
+const GATE_AUDIBLE := 12.0
 
 # [variation count, minimum interval, playback gain in dB, importance]
 # Tier 3 events can use the two reserved voices; routine Foley leaves them free.
@@ -243,6 +246,13 @@ func emit_event(requested: String, world_position := NO_SOURCE) -> bool:
 		return false
 	if not _ready_to_play or _muted or not _focused or get_tree().paused or float(_levels.sfx)<=0:
 		return false
+	var delta := world_position-_listener if world_position.is_finite() else Vector3.ZERO
+	var distance := delta.length()
+	var gate_gain_db := 0.0
+	if cue in ["gate","gate_latch"]:
+		# Hardware on the far side of camp cannot claim a local voice or its cooldown.
+		if distance >= GATE_AUDIBLE: return false
+		gate_gain_db = linear_to_db(maxf(.001,1.0-smoothstep(GATE_NEAR,GATE_AUDIBLE,distance)))
 	var params: Array = CUES[cue]
 	if _clock-float(_last.get(cue,-100.0)) < float(params[1]): return false
 	var slot := _available_voice(int(params[3]))
@@ -253,12 +263,11 @@ func emit_event(requested: String, world_position := NO_SOURCE) -> bool:
 	voice.stream = variants[serial % variants.size()]
 	var ore_pitch: float = ORE_PITCH.get(kind, 1.0)
 	voice.pitch_scale = ore_pitch * ([1.0,.968,1.026][serial%3] if int(params[3]) < 3 else 1.0)
-	var delta := world_position-_listener if world_position.is_finite() else Vector3.ZERO
 	var screen := get_viewport().get_visible_rect().size
 	var camera := get_viewport().get_camera_3d()
 	var lateral := delta.dot(camera.global_basis.x) if camera else delta.x
 	voice.position = screen*.5 + Vector2(clampf(lateral/12.0,-.75,.75)*screen.x*.5,0)
-	voice.volume_db = float(params[2])-minf(28.0,maxf(0,delta.length()-5.0)*.65)
+	voice.volume_db = float(params[2])+gate_gain_db-minf(28.0,maxf(0,distance-5.0)*.65)
 	voice.play()
 	_last[cue] = _clock
 	_counts[cue] = serial+1

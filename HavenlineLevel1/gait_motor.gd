@@ -800,7 +800,7 @@ func _settle_support() -> void:
 			arm.basis=Basis(forward,-sign_x*close)*arm.basis
 			preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton,upper_arms[side],arm.basis)
 	for chain: Array in glove_chains:
-		preload("res://field_glove_clearance.gd").solve(skeleton,contact_world.actor,chain)
+		preload("res://field_glove_clearance.gd").solve(skeleton,contact_world.actor,chain,1.0,0.0,false)
 	if special.is_empty() and not bridge and not floor_pending and launch_remaining <= 0. and ground_grade.is_zero_approx():
 		return
 	# IK repositions and rotates the legs. Preserve the sampled local scales:

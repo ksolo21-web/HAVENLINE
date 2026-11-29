@@ -40,7 +40,7 @@ var intro_tween: Tween
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	remaining.compile(r"^(\d+) (wood|stone|meat|coal|slate|metal(?: ore)?|planks|blocks|meals|cash)(?: left)?$")
+	remaining.compile(r"^(\d+) (wood|stone|meat|coal|slate|fuel|metal(?: ore)?|planks|blocks|meals|cash)(?: left)?$")
 	route.compile(r"\s*([→↘↓↙←↖↑↗]\s*\d+\s*m)\s*$")
 
 
@@ -71,9 +71,13 @@ func set_message(message: String, artwork: Dictionary) -> void:
 		if not entry:
 			fallback = true
 			break
+		# The storage dock has every balance. The loading ticket only needs occupied shelves.
+		if heading == "Stored" and entry.get_string(1) == "0": continue
 		costs.append(
 			{"amount": entry.get_string(1), "kind": entry.get_string(2).trim_suffix(" ore")}
 		)
+	if heading == "Stored" and costs.is_empty() and not fallback:
+		heading = "Storehouse empty"
 	if fallback:
 		heading = raw
 		costs.clear()
@@ -101,6 +105,9 @@ func natural_width() -> float:
 	var cost_width := 0.
 	for item in costs:
 		cost_width += 33. + text_width(item.amount, COST_SIZE) + 11.
+	if heading == "Stored":
+		# Additional occupied bays wrap below the first row, clear of the loading aisle.
+		cost_width = minf(cost_width, 255.0)
 	var illustration := art_width()
 	var route_width := text_width(bearing, 19) + 18. if shows_bearing() else 0.
 	return (

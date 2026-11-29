@@ -14,7 +14,7 @@ static func set_joint_rotation(rig: Skeleton3D, joint: int, basis: Basis) -> voi
 	rig.set_bone_pose_rotation(joint,local.get_rotation_quaternion().normalized())
 	rig.set_bone_pose_scale(joint,Vector3.ONE)
 
-static func solve(rig: Skeleton3D, actor: Node3D, ids: Array, body_width := 1., forward_wrist := 0.) -> void:
+static func solve(rig: Skeleton3D, actor: Node3D, ids: Array, body_width := 1., forward_wrist := 0., preserve_grip := true) -> void:
 	var upper:=rig.get_bone_global_pose(ids[0])
 	var lower:=rig.get_bone_global_pose(ids[1])
 	var hand:=rig.get_bone_global_pose(ids[2])
@@ -62,4 +62,7 @@ static func solve(rig: Skeleton3D, actor: Node3D, ids: Array, body_width := 1., 
 	hand.origin=end
 	set_joint_rotation(rig,ids[0],upper.basis)
 	set_joint_rotation(rig,ids[1],lower.basis)
-	set_joint_rotation(rig,ids[2],hand.basis)
+	# An active grip maintains its world frame; a freely swinging mitten
+	# keeps the authored wrist rotation relative to its moving forearm.
+	if preserve_grip:
+		set_joint_rotation(rig,ids[2],hand.basis)

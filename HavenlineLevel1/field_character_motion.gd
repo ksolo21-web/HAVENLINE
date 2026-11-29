@@ -236,7 +236,7 @@ func pose(state: Dictionary, weight := 1., at := Vector3.INF, prior := {}, fit_p
 			keys[5] = lerpf(float(old[5]), float(keys[5]), mix)
 		window += old_weight
 	if window < .001: return
-	var crouch := window * (1. - smoothstep(.15, 1.65, float(state.speed)))
+	var crouch := window * float(state.get("support_weight", 1.0)) * (1. - smoothstep(.15, 1.65, float(state.speed)))
 	if crouch > .001 and support_motor and support_motor.skeleton == rig and not support_motor.procedural_steps_active:
 		support_base = support_motor.support_action(actor.global_basis * Vector3(keys[3]) * crouch)
 	var chest: Vector3 = keys[2]
@@ -427,11 +427,12 @@ func fit_pry(tool: Node3D, tip: Vector3, at: Vector3, phase: float, grip_weight:
 	var ready_palm := actor.to_global(Vector3(-.53, .77, .26))
 	var draw := smoothstep(0., .24, phase) * (1. - smoothstep(.78, 1., phase))
 	var contact := smoothstep(.21, .59, phase) * (1. - smoothstep(.63, .91, phase))
-	var target_palm := palm.lerp(ready_palm, draw).lerp(strike_palm, contact)
-	target_palm += actor.global_basis * Vector3(-.07, 0., .056) * (1. - contact)
-	# Lower the relaxed grip clear of this coat as the pry returns.
-	var rest_palm_offset: Vector3 = fit.get("rest_palm_offset", Vector3.ZERO)
-	target_palm += actor.global_basis * rest_palm_offset * ((1. - draw) * grip_weight)
+	# The held guard has its own fit for each coat, independent of the palm's
+	# free locomotion roll. Ease from the animated hand while equipping.
+	var rest_grip := actor.to_global(fit.rest_grip as Vector3)
+	var rest_palm := palm.lerp(rest_grip, grip_weight)
+	var guard_lift := actor.global_basis * Vector3(-.07, 0., .056)
+	var target_palm := rest_palm.lerp(ready_palm + guard_lift, draw).lerp(strike_palm, contact)
 	var ready := (actor.global_basis.z * .88 + Vector3.UP * .32).normalized()
 	var axis := ready.slerp(strike_axis, contact).normalized()
 	var orientation := _pry_orientation(tool_vector, axis, fit.tool_roll)
@@ -439,7 +440,14 @@ func fit_pry(tool: Node3D, tip: Vector3, at: Vector3, phase: float, grip_weight:
 	var frame := hand.basis.orthonormalized().slerp(grasp, grip_weight)
 	var elbow_hint := axes * (fit.elbow as Vector3)
 	var wrist_goal := rig.to_local(target_palm) - frame * palm_offset
+	var shoulder_in := rig.get_bone_pose_rotation(chain[0])
+	var elbow_in := rig.get_bone_pose_rotation(chain[1])
 	_solve_arm(chain, wrist_goal, elbow_hint, 1., -axes.x, fit.sleeve_roll, true)
+	if grip_weight < 1.0:
+		# Reach the handle from the current sleeve pose during the draw.
+		# At full grip the fitted shoulder, elbow and wrist own the tool.
+		rig.set_bone_pose_rotation(chain[0], shoulder_in.slerp(rig.get_bone_pose_rotation(chain[0]), grip_weight))
+		rig.set_bone_pose_rotation(chain[1], elbow_in.slerp(rig.get_bone_pose_rotation(chain[1]), grip_weight))
 	_rotate(chain[2], frame)
 	hand = rig.get_bone_global_pose(chain[2])
 	palm = rig.to_global(hand * palm_offset)

@@ -816,7 +816,6 @@ func _physics_process(dt: float) -> void:
 	if not access.values.reduced_motion:
 		gait_motor.apply_hit_pose(hero_model, impact_lean.y*.30*recoil+.18*smoothstep(0,.32,rescue_time), -impact_lean.x*.33*recoil)
 	player_wardrobe.update_pose(dt)
-	sound.set_listener_position(actor.position)
 	if character_kit.active and character_kit.turn_id != last_turn and not first_physics:
 		_event("swing",actor.position)
 	first_physics = false
@@ -938,6 +937,7 @@ func _event(id: String, at: Vector3, audio_id := "") -> void:
 	_record_field_event(id,at)
 	if access.values.captions and access.CAPTIONS.has(id):
 		opening_hud.show_event_caption(access.CAPTIONS[id])
+	sound.set_listener_position(actor.global_position)
 	sound.emit_event(id if audio_id.is_empty() else audio_id,at)
 
 func _record_field_event(id: String, at: Vector3) -> void:

@@ -15,7 +15,7 @@ const QUERY_LAYER := 1 << 17
 # shaft through its glove and leaves room for the sleeve at the donor.
 const PRY_FITS := {
 	1: {
-		"fork_roll": deg_to_rad(-157.5),
+		"fork_roll": deg_to_rad(-157.5), "rest_grip": Vector3(-0.4993, 0.8282, 0.1977),
 		"grip": Vector3(0.0, -0.266, 0.0), "palm": Vector3(-0.067, 0.138, 0.014),
 		"hand_frame": Basis(Vector3.UP, deg_to_rad(218.432)) *
 			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -0.354),
@@ -23,7 +23,7 @@ const PRY_FITS := {
 		"elbow": Vector3(-0.896, 0.627, -0.280), "tool_roll": -0.534, "sleeve_roll": 0.359,
 	},
 	2: {
-		"fork_roll": deg_to_rad(120.0),
+		"fork_roll": deg_to_rad(120.0), "rest_grip": Vector3(-0.5158, 0.8235, 0.2152),
 		"grip": Vector3(0.0, -0.384, 0.0), "palm": Vector3(-0.068, 0.146, -0.126),
 		"hand_frame": Basis(Vector3.UP, deg_to_rad(115.323)) *
 			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -1.134),
@@ -31,7 +31,7 @@ const PRY_FITS := {
 		"elbow": Vector3(-0.171, -1.056, 0.472), "tool_roll": 0.490, "sleeve_roll": -0.076,
 	},
 	3: {
-		"fork_roll": deg_to_rad(-27.0),
+		"fork_roll": deg_to_rad(-27.0), "rest_grip": Vector3(-0.5593, 0.8063, 0.2887),
 		"grip": Vector3(0.0, -0.333, 0.0), "palm": Vector3(-0.039, 0.140, -0.100),
 		"hand_frame": Basis(Vector3.UP, deg_to_rad(98.891)) *
 			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -0.616),
@@ -39,7 +39,7 @@ const PRY_FITS := {
 		"elbow": Vector3(-0.254, -0.805, 0.544), "tool_roll": 0.682, "sleeve_roll": 0.099,
 	},
 	4: {
-		"fork_roll": deg_to_rad(-38.0), "rest_palm_offset": Vector3(0.0, -.025, 0.0),
+		"fork_roll": deg_to_rad(-38.0), "rest_grip": Vector3(-0.4715, 0.8413, 0.2661),
 		"grip": Vector3(0.0, -0.349, 0.0), "palm": Vector3(-0.088, 0.163, -0.062),
 		"hand_frame": Basis(Vector3.UP, deg_to_rad(110.645)) *
 			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -0.977),
@@ -62,6 +62,7 @@ var supply := MAX_STOCK
 var return_left := 0.
 var elapsed := 0.
 var handoff := 0.
+var planted_time := 0.0
 const RELEASE_SECONDS := .19
 const ARM_JOINTS := [&"Spine", &"Chest", &"Neck", &"Clavicle.L", &"UpperArm.L", &"Forearm.L", &"Hand.L", &"Clavicle.R", &"UpperArm.R", &"Forearm.R", &"Hand.R"]
 var release_left := 0.0
@@ -212,6 +213,7 @@ func cancel() -> void:
 	release_left = 0.0
 	working = false
 	handoff = 0.
+	planted_time = 0.0
 	contact_spent = false
 	elapsed = 0.
 	if is_instance_valid(tool): tool.hide()
@@ -248,7 +250,12 @@ func advance(dt: float) -> bool:
 	elapsed = minf(CYCLE, elapsed + dt)
 	var phase := elapsed / CYCLE
 	var motion = world.character_motion
-	motion.pose(motion.select(0., world.actor.rotation.y, world.actor.rotation.y, &"dismantle", phase, motion.LEAD), .94, at, {}, true)
+	# The braking leg owns the hips until its last support beat ends.
+	# Settle into the donor reach from the actual handoff frame.
+	planted_time = 0.0 if world.gait_motor.procedural_steps_active else minf(.12, planted_time + dt)
+	var pose: Dictionary = motion.select(0., world.actor.rotation.y, world.actor.rotation.y, &"dismantle", phase, motion.LEAD)
+	pose["support_weight"] = smoothstep(0.0, .12, planted_time)
+	motion.pose(pose, .94, at, {}, true)
 	if world.player_character() != 1:
 		var wardrobe = world.player_wardrobe
 		wardrobe.update_pose(0.)

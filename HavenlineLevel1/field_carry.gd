@@ -306,8 +306,13 @@ func _layout_pack(counts: Dictionary) -> void:
 func _hand_slot(kind: String, logical_index: int) -> int:
 	return clampi(logical_index, 0, maxi(0, int(presented.get(kind, 0)) - 1))
 
+func _shelf_packet_height(kind: String) -> float:
+	# A worker can supply the first packet before this carry display has seen its mesh.
+	if measured.has(kind): return measured[kind].y
+	return FieldArt.unit_extents(kind).y
+
 func _stock_capacity(kind: String) -> int:
-	return maxi(1, floori(.46 / float(measured[kind].y)))
+	return maxi(1, floori(.46 / maxf(.02, _shelf_packet_height(kind))))
 
 func _visible_units(kind: String, count: int, location: String) -> int:
 	if count <= 0:
@@ -324,7 +329,7 @@ func _floor_position(kind: String, index: int) -> Vector3:
 	if storage_layout.is_valid():
 		return storage_layout.call(kind, slot)
 	var anchor: Node3D = storage_anchors[kind]
-	return anchor.to_global(Vector3.UP * slot * float(measured[kind].y))
+	return anchor.to_global(Vector3.UP * slot * _shelf_packet_height(kind))
 
 func _outstanding(kind: String, endpoint: String, outgoing: bool) -> int:
 	var n := 0
