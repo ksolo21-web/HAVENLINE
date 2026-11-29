@@ -1,0 +1,82 @@
+{
+  "display": "headless",
+  "engine": "4.7.2-stable (official)",
+  "failures": [],
+  "fixed_fps": 60,
+  "overlay": true,
+  "ordinary_touch_routes": 8,
+  "source": "local root combined plus published d01c9194 aisle overlay, not a full checkout",
+  "source_sha256": {
+    "field_conveyor_aisles.gd": "fa303ee6482100e42c0965caca0247fbdf71200844876d184a3bb9f260edc7af",
+    "field_conveyor_network.gd": "5bf5c9fdbf85ca0308ec7a80be4b230376a999d7507c1459ba0bc0596c8e8ee4",
+    "field_camp_layout.gd": "96b948e13354d4231a06e5d8b33cc29ca6dba5f219fe50dabb8cf6fc51c79968",
+    "field_opening.gd": "b6e316bfbd73f18575ce6f8c803b1af04fe5be51bad4b3ca8b28e94fbd039261"
+  },
+  "active_aisle_sha256": "7fd3280227eda1c42f9393bfa7fde17f54235a50190aaa9c1df93336a903927a",
+  "fixture_sha256": "a880de58c98ebb1fa74fce344af0b8fafe38e06ae3c833d102fa635367a2fcfe",
+  "test_sha256": "6fb2c6ea43bcc5d2a2417cc0493f42349c3c4a8816808a28506a574526753412",
+  "touch_confirm_us": {
+    "min": 2999,
+    "median": 3391.0,
+    "max": 4251,
+    "all": [
+      3201,
+      3388,
+      3394,
+      3252,
+      2999,
+      3544,
+      4251,
+      3745
+    ]
+  },
+  "first_process_after_confirm_us": {
+    "min": 94344,
+    "median": 96254.5,
+    "max": 100568,
+    "all": [
+      95644,
+      96887,
+      100568,
+      94344,
+      96865,
+      95317,
+      98745,
+      94604
+    ]
+  },
+  "touch_done_us": {
+    "min": 112,
+    "median": 117.0,
+    "max": 243,
+    "all": [
+      169,
+      228,
+      117,
+      116,
+      117,
+      114,
+      243,
+      112
+    ]
+  },
+  "resumed_max_intermark_gap_us": {
+    "min": 2142,
+    "median": 2827.0,
+    "max": 6400,
+    "all": [
+      3084,
+      2142,
+      2565,
+      2481,
+      6400,
+      2711,
+      6062,
+      2943
+    ]
+  },
+  "confirm_invalidates_and_leaves_old_world_endpoint": 8,
+  "signature_and_port_update_before_done": 8,
+  "done_leaves_new_signature_and_exits_move": 8,
+  "task_performance_gate": "OPEN; ordinary paid editing triggers synchronous physics rebuild, not device/renderer measurement"
+}
