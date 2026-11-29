@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: 'res://assets/fuel_salvage/field_canister.glb': In external resource #0, invalid UID: 'uid://qamr52v6xeqj' - using text path instead: 'res://assets/fuel_salvage/field_canister_0.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] make (res://field_art.gd:49)
+         [1] install (res://field_fuel_salvage.gd:52)
+         [2] _ready (res://field_opening.gd:209)
+         [3] run (/run/codex-docker/user/havenline-t09-closure/t09-role-proof/pry_pose_probe.gd:160)
+PRY_ROLE 1 {"checks":{"complete_cycle":true,"interrupted_before_contact":true,"one_contact":true,"returned_to_orbit":true},"measurement":{"contact_samples":4,"max_contact_error_m":0.00722545012831688,"max_palm_error_m":0.0000000596046447753906,"palm_samples":102}}
+PRY_ROLE 2 {"checks":{"complete_cycle":true,"interrupted_before_contact":true,"one_contact":true,"returned_to_orbit":true},"measurement":{"contact_samples":4,"max_contact_error_m":0.0074275117367506,"max_palm_error_m":0.00000095367431640625,"palm_samples":102}}
+PRY_ROLE 3 {"checks":{"complete_cycle":true,"interrupted_before_contact":true,"one_contact":true,"returned_to_orbit":true},"measurement":{"contact_samples":4,"max_contact_error_m":0.00755027122795582,"max_palm_error_m":0.00000095367431640625,"palm_samples":102}}
+PRY_ROLE 4 {"checks":{"complete_cycle":true,"interrupted_before_contact":true,"one_contact":true,"returned_to_orbit":true},"measurement":{"contact_samples":4,"max_contact_error_m":0.00775747653096914,"max_palm_error_m":0.00000134869912926661,"palm_samples":102}}
+PRY_PLAYBACK {"checks":{"1":{"complete_cycle":true,"interrupted_before_contact":true,"one_contact":true,"returned_to_orbit":true},"2":{"complete_cycle":true,"interrupted_before_contact":true,"one_contact":true,"returned_to_orbit":true},"3":{"complete_cycle":true,"interrupted_before_contact":true,"one_contact":true,"returned_to_orbit":true},"4":{"complete_cycle":true,"interrupted_before_contact":true,"one_contact":true,"returned_to_orbit":true}},"frames":0}
