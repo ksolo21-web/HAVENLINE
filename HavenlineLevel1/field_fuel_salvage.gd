@@ -11,7 +11,38 @@ const CONTACT_PHASE := .60
 const WORK_REACH := 1.12
 const CONTACT_TOLERANCE := .055
 const QUERY_LAYER := 1 << 17
-const GRIP := Vector3(0., -.38, 0.)
+# The same pry is held by four different meshes. Each fit places the
+# shaft through its glove and leaves room for the sleeve at the donor.
+const PRY_FITS := {
+	1: {
+		"grip": Vector3(0.0, -0.266, 0.0), "palm": Vector3(-0.067, 0.138, 0.014),
+		"hand_frame": Basis(Vector3.UP, deg_to_rad(218.432)) *
+			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -0.354),
+		"contact_side": Vector2(0.589, 0.878),
+		"elbow": Vector3(-0.896, 0.627, -0.280), "tool_roll": -0.534, "sleeve_roll": 0.359,
+	},
+	2: {
+		"grip": Vector3(0.0, -0.384, 0.0), "palm": Vector3(-0.068, 0.146, -0.126),
+		"hand_frame": Basis(Vector3.UP, deg_to_rad(115.323)) *
+			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -1.134),
+		"contact_side": Vector2(0.559, 0.824),
+		"elbow": Vector3(-0.171, -1.056, 0.472), "tool_roll": 0.490, "sleeve_roll": -0.076,
+	},
+	3: {
+		"grip": Vector3(0.0, -0.333, 0.0), "palm": Vector3(-0.039, 0.140, -0.100),
+		"hand_frame": Basis(Vector3.UP, deg_to_rad(98.891)) *
+			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -0.616),
+		"contact_side": Vector2(0.571, 0.769),
+		"elbow": Vector3(-0.254, -0.805, 0.544), "tool_roll": 0.682, "sleeve_roll": 0.099,
+	},
+	4: {
+		"grip": Vector3(0.0, -0.349, 0.0), "palm": Vector3(-0.088, 0.163, -0.062),
+		"hand_frame": Basis(Vector3.UP, deg_to_rad(110.645)) *
+			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -0.977),
+		"contact_side": Vector2(0.533, 0.811),
+		"elbow": Vector3(-0.087, -0.294, 0.293), "tool_roll": 1.018, "sleeve_roll": 0.261,
+	},
+}
 const TIP := Vector3(.315, .43, 0.)
 const Art := preload("res://field_art.gd")
 const Pry := preload("res://assets/fuel_salvage/pry.glb")
@@ -184,7 +215,8 @@ func advance(dt: float) -> bool:
 				cancel()
 				return false
 		motion = alternative_motion
-	last_contact_error = motion.fit_pry(tool, GRIP, TIP, at, phase, smoothstep(0., .10, handoff))
+	var fit: Dictionary = PRY_FITS[world.player_character()]
+	last_contact_error = motion.fit_pry(tool, TIP, at, phase, smoothstep(0., .10, handoff), fit)
 	tool.visible = handoff >= .10
 	if not contact_spent and previous < CYCLE * CONTACT_PHASE and phase >= CONTACT_PHASE:
 		contact_spent = true

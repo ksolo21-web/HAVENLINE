@@ -405,21 +405,24 @@ func _palm(side: int) -> Vector3:
 	var wrist := rig.get_bone_global_pose(arms[side][2])
 	return rig.to_global(wrist * Vector3(0., .050, 0.))
 
-func fit_pry(tool: Node3D, grip: Vector3, tip: Vector3, at: Vector3, phase: float, grip_weight: float) -> float:
+func fit_pry(tool: Node3D, tip: Vector3, at: Vector3, phase: float, grip_weight: float, fit: Dictionary) -> float:
 	var chain: Array = arms[1]
+	var grip: Vector3 = fit.grip
+	var palm_offset: Vector3 = fit.palm
+	var contact_side: Vector2 = fit.contact_side
 	var hand := rig.get_bone_global_pose(chain[2])
-	var palm := rig.to_global(hand * PRY_PALM)
+	var palm := rig.to_global(hand * palm_offset)
 	var axes := (rig.global_basis.inverse() * actor.global_basis).orthonormalized()
 	var tool_vector := tip - grip
 	var target := actor.to_local(at)
 	# Keep the hand forward and lateral of the coat throughout the wind-up
 	# and withdrawal. At impact, solve the shaft geometry from the tip back
 	# to a comfortable right-hand point on its reach sphere.
-	var side_rise := Vector2(target.x + .63, target.y - .70).limit_length(tool_vector.length() * .90)
+	var side_rise := Vector2(target.x + contact_side.x, target.y - contact_side.y).limit_length(tool_vector.length() * .90)
 	var depth := sqrt(maxf(.001, tool_vector.length_squared() - side_rise.length_squared()))
 	var strike_palm := actor.to_global(target - Vector3(side_rise.x, side_rise.y, depth))
 	var strike_axis := (at - strike_palm).normalized()
-	strike_axis = _fit_pry_strike(chain, at, strike_axis, tool_vector)
+	strike_axis = _fit_pry_strike(chain, at, strike_axis, tool_vector, fit)
 	strike_palm = at - strike_axis * tool_vector.length()
 	var ready_palm := actor.to_global(Vector3(-.53, .77, .26))
 	var draw := smoothstep(0., .24, phase) * (1. - smoothstep(.78, 1., phase))
@@ -428,39 +431,33 @@ func fit_pry(tool: Node3D, grip: Vector3, tip: Vector3, at: Vector3, phase: floa
 	target_palm += actor.global_basis * Vector3(-.07, 0., .056) * (1. - contact)
 	var ready := (actor.global_basis.z * .88 + Vector3.UP * .32).normalized()
 	var axis := ready.slerp(strike_axis, contact).normalized()
-	var orientation := _pry_orientation(tool_vector, axis)
-	var grasp := (rig.global_basis.inverse() * orientation * PRY_GRASP).orthonormalized()
+	var orientation := _pry_orientation(tool_vector, axis, fit.tool_roll)
+	var grasp := (rig.global_basis.inverse() * orientation * (fit.hand_frame as Basis)).orthonormalized()
 	var frame := hand.basis.orthonormalized().slerp(grasp, grip_weight)
-	var cuff_clearance := 1. - smoothstep(.10, .25, minf(phase, 1. - phase))
-	var elbow_hint := axes * Vector3(-1. - cuff_clearance * .98, -.28 + cuff_clearance * .28, .35)
-	var wrist_goal := rig.to_local(target_palm) - frame * PRY_PALM
-	_solve_arm(chain, wrist_goal, elbow_hint, 1., -axes.x, 0., true)
+	var elbow_hint := axes * (fit.elbow as Vector3)
+	var wrist_goal := rig.to_local(target_palm) - frame * palm_offset
+	_solve_arm(chain, wrist_goal, elbow_hint, 1., -axes.x, fit.sleeve_roll, true)
 	_rotate(chain[2], frame)
 	hand = rig.get_bone_global_pose(chain[2])
-	palm = rig.to_global(hand * PRY_PALM)
+	palm = rig.to_global(hand * palm_offset)
 	tool.global_transform = Transform3D(orientation, palm - orientation * grip)
 	return tool.to_global(tip).distance_to(at)
 
-# Both the wrist and the model use this one handle-relative frame, including
-# over the repeat seam. The pose blends only as the tool first comes out.
-const PRY_GRASP := Basis(Vector3.UP, 140. * PI / 180.) * Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT)
-const PRY_PALM := Vector3(-.01, .11, -.02)
-const PRY_ROLL := PI / 6.
-
-func _pry_orientation(tool_vector: Vector3, axis: Vector3) -> Basis:
+func _pry_orientation(tool_vector: Vector3, axis: Vector3, roll: float) -> Basis:
 	var heading := actor.global_basis.orthonormalized()
 	var local_axis := heading.transposed() * axis
 	var chord := tool_vector.normalized()
-	return heading * Basis(Quaternion(chord, local_axis)) * Basis(chord, PRY_ROLL)
+	return heading * Basis(Quaternion(chord, local_axis)) * Basis(chord, roll)
 
-func _fit_pry_strike(chain: Array, at: Vector3, wanted: Vector3, tool_vector: Vector3) -> Vector3:
+func _fit_pry_strike(chain: Array, at: Vector3, wanted: Vector3, tool_vector: Vector3, fit: Dictionary) -> Vector3:
 	var length := tool_vector.length()
 	var shoulder := rig.to_global(rig.get_bone_global_pose(chain[0]).origin)
 	var elbow := rig.to_global(rig.get_bone_global_pose(chain[1]).origin)
 	var wrist := rig.to_global(rig.get_bone_global_pose(chain[2]).origin)
 	var arm_length := shoulder.distance_to(elbow) + elbow.distance_to(wrist)
-	var hand_offset := rig.global_basis.y.length() * PRY_PALM.length()
-	var grip_up := (_pry_orientation(tool_vector, wanted) * PRY_GRASP) * PRY_PALM.normalized()
+	var palm_offset: Vector3 = fit.palm
+	var hand_offset := rig.global_basis.y.length() * palm_offset.length()
+	var grip_up := (_pry_orientation(tool_vector, wanted, fit.tool_roll) * (fit.hand_frame as Basis)) * palm_offset.normalized()
 	var target := at - wanted * length - grip_up * hand_offset
 	if shoulder.distance_to(target) < arm_length - .003:
 		return wanted
