@@ -31,6 +31,7 @@ func _skin(fill:Color, rim:Color, curve:int) -> StyleBoxFlat:
 
 func _button(node:Button,title:String,primary:=false) -> void:
 	node.text=title
+	node.accessibility_name=title
 	node.focus_mode=Control.FOCUS_NONE
 	node.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	node.add_theme_font_override("font",TYPE)
@@ -102,13 +103,14 @@ func sync() -> void:
 	caption.size=rail.size-Vector2(30,0)
 	done.size=Vector2(maxf(88.,target),maxf(53.,target))
 	done.position=Vector2(safe.end.x-done.size.x,safe.position.y)
-	var label:="Select a building to move"
+	var label:="Tap a building, or Tab to select"
 	if selected:
-		label="Tap or drag to a new spot"
+		label="Use arrows to move, Tab to reselect" if layout.keyboard_layout else "Tap, drag, or use arrow keys"
 		if layout.chosen==layout.COUNTER: label="Choose a spot on the north fence"
 		if layout.preview_set:
-			label="Ready to place" if layout.candidate_reason.is_empty() else layout.candidate_reason
+			label=("Enter to place, Esc to exit" if layout.keyboard_layout else "Ready to place") if layout.candidate_reason.is_empty() else layout.candidate_reason
 	hint.text=label
+	hint.accessibility_name=label
 	hint.add_theme_color_override("font_color",Color("#9a3e2d") if layout.preview_set and not layout.candidate_reason.is_empty() else INK)
 	back.size=Vector2(maxf(111.,target),maxf(54.,target))
 	place.size=Vector2(maxf(135.,target),maxf(54.,target))
