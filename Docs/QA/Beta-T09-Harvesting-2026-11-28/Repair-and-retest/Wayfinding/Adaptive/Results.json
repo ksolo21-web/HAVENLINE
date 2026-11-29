@@ -1,0 +1,3822 @@
+{
+  "review_time_utc": "2026-11-29T21:42:51.134741+00:00",
+  "unique_cases": [
+    {
+      "id": "phone-16x9",
+      "raster": [
+        1920,
+        1080
+      ],
+      "ratio": 1.7777778
+    },
+    {
+      "id": "phone-20x9",
+      "raster": [
+        2400,
+        1080
+      ],
+      "ratio": 2.2222222
+    },
+    {
+      "id": "tablet-16x10",
+      "raster": [
+        2560,
+        1600
+      ],
+      "ratio": 1.6
+    },
+    {
+      "id": "tablet-4x3",
+      "raster": [
+        2732,
+        2048
+      ],
+      "ratio": 1.3339844
+    },
+    {
+      "id": "legacy-fold-inner",
+      "raster": [
+        2208,
+        1768
+      ],
+      "ratio": 1.2488688
+    },
+    {
+      "id": "fold7-cover",
+      "raster": [
+        2520,
+        1080
+      ],
+      "ratio": 2.3333333
+    },
+    {
+      "id": "fold7-inner",
+      "raster": [
+        2184,
+        1968
+      ],
+      "ratio": 1.1097561
+    },
+    {
+      "id": "fold7-cover-portrait",
+      "raster": [
+        1080,
+        2520
+      ],
+      "ratio": 0.4285714
+    },
+    {
+      "id": "fold7-inner-portrait",
+      "raster": [
+        1968,
+        2184
+      ],
+      "ratio": 0.9010989
+    },
+    {
+      "id": "phone-20x9-portrait",
+      "raster": [
+        1080,
+        2400
+      ],
+      "ratio": 0.45
+    }
+  ],
+  "distinct_oriented_world_rects": 10,
+  "distinct_unoriented_ratios": 7,
+  "result": {
+    "damage_and_threat": 60,
+    "damage_visible": 60,
+    "threat_visible": 60,
+    "compass_ink_fits": 60,
+    "mismatched_balances": 0,
+    "resource_glyph_clips": 0,
+    "resource_icon_over_text": 0,
+    "unsafe": 0,
+    "overlap": 0,
+    "subjects_outside": 7,
+    "compass_over_original_rock_impact": 0,
+    "view_count": 60,
+    "largest_quarry_pct_under_compass": 0.0
+  },
+  "fixture_scope": "Authentic paid store save copied to an isolated XDG profile, registered resource bags, one witness quarry / wolf placed at controlled starting positions. Touch steers the actor and operates real storage guidance and pinch. Physics runs during all ten viewport measurements. Large UI, captions and reduced motion are read from game. Screenshots use the native game camera with Mesa on desktop. These are simulated phone layouts and orientations. No Android device, display density, notch or hinge hardware was tested. Compass pixels are compared to actual projected triangles of the registered quarry contact mesh. Wolf/actor UI checks use their reported center landmarks.",
+  "prior_raster_qualification": "The earlier seven-row profile mislabeled a duplicate 2400\u00d71080 entry and also carried a real 1920\u00d71080 entry. New cases retain six distinct legacy rasters and add 2184\u00d71968 for the Fold7 and separate portrait rotations.",
+  "replays": {
+    "normal-standard": {
+      "harm_tick": 42,
+      "before_hp": 30,
+      "final_hp": 28,
+      "actual_harm_events": [
+        {
+          "event": "impact_stone",
+          "source_id": "clarity-route-quarry",
+          "t": 0.65,
+          "x": 34.55,
+          "z": 33.12
+        },
+        {
+          "event": "enemy_attack",
+          "t": 0.867,
+          "x": 39.1,
+          "z": 33.85
+        },
+        {
+          "event": "player_hurt",
+          "t": 1.05,
+          "x": 38.36,
+          "z": 33.72
+        }
+      ],
+      "combat_contact": [
+        {
+          "seconds": 0.483333333333333,
+          "target": "HarvestStone",
+          "turn": 1
+        }
+      ],
+      "rotation_after_damage": {
+        "from": [
+          1080,
+          2520
+        ],
+        "kept_zoom": true,
+        "movement_m": 0.229998052120209,
+        "moving_before": 0,
+        "new_pointer": 0,
+        "old_pointer_after_resize": -1,
+        "released_after": -1,
+        "to": [
+          2520,
+          1080
+        ]
+      },
+      "route_states": [
+        {
+          "carried": {
+            "coal": 3,
+            "fuel": 1,
+            "meat": 3,
+            "metal": 2,
+            "slate": 5,
+            "stone": 9,
+            "wood": 30
+          },
+          "depot": true,
+          "home": true,
+          "phase": "outside-with-earned-cargo",
+          "value": "Camp gate  45 m",
+          "visible": true
+        },
+        {
+          "button": "Guide to loading apron   \u203a",
+          "phase": "menu-choice"
+        },
+        {
+          "phase": "explicit-storage",
+          "tracking": "depot",
+          "value": "Storehouse  45 m"
+        }
+      ],
+      "manifest": {
+        "engine": {
+          "build": "official",
+          "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+          "hex": 263938,
+          "major": 4,
+          "minor": 7,
+          "patch": 2,
+          "status": "stable",
+          "string": "4.7.2-stable (official)",
+          "timestamp": 0
+        },
+        "large_option": "0",
+        "lens_option": "1",
+        "prefs": {
+          "captions": true,
+          "large_ui": false,
+          "reduced_motion": true,
+          "right_stick": false
+        },
+        "renderer": "gl_compatibility",
+        "test_device": "software display window resize with game touch and camera"
+      },
+      "file_sha256": {
+        "fixture": "14b164b87d215b8276e4e97f69f5c22d29b33082f916d7f6a60b6d853cb602de",
+        "paid_snapshot": "2cadebd924325a57f06c833996fbcc2e102ad97ceab6b9b69bdfdaa51fefd103",
+        "field_opening.gd": "987529e06fead9b9d5924a92bc5ca3f6193a317ca35231ef900a4b41e4c2da45",
+        "field_camera.gd": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969",
+        "field_hud.gd": "930d9738fc50b90bbdd7754c9f394019ae01994ba0e5bb172ff5708450218b45",
+        "field_hud_objective.gd": "e424803210f584f0c3f1550d8a7d082e9797c6d73b71601e8eee0f7171f0cfff",
+        "field_navigation.gd": "b933cdd03dc6aaa763782e13a91e42d483aa9528b562e40bc4901b701ac1b243",
+        "field_camp_dock.gd": "9ed85ea0b8b1357c5780bf877e63e869227269f835a879562e292659caa67a6c",
+        "field_accessibility.gd": "f0ca77737dbca99f1da4549a7629ba2c864dedf5ab8c22169ed58dfa79d60c09",
+        "field_context.gd": "e2b992bb4b42a626f6c896fdf639319ff524b6bd08dc07ddca7959424d5a33c9",
+        "field_depot.gd": "22f1f07dcca80eb2b4cd80f1f40ee147bca38125431f348715e777e62e6f47c5",
+        "field_camp_layout.gd": "95fa21d58030855eb4dc908579d30efb9d42b4917f45442521f8d56a039a8676",
+        "field_survivor.gd": "18c134b6a8d18c3f9bb38e201b8bbc503ac1e8b6a748fa2055541767b5fa9127",
+        "project.godot": "c8a12b96cc7c2580b60d896965d77ac0c69dfeec1adcf8e2963710018b878137"
+      },
+      "start_utc": "2026-11-29T21:41:01.989872+00:00",
+      "end_utc": "2026-11-29T21:41:10.745145+00:00",
+      "display": "Godot headless software-window metrics"
+    },
+    "pinched-standard": {
+      "harm_tick": 42,
+      "before_hp": 30,
+      "final_hp": 28,
+      "actual_harm_events": [
+        {
+          "event": "impact_stone",
+          "source_id": "clarity-route-quarry",
+          "t": 0.65,
+          "x": 34.55,
+          "z": 33.12
+        },
+        {
+          "event": "enemy_attack",
+          "t": 0.867,
+          "x": 39.1,
+          "z": 33.85
+        },
+        {
+          "event": "player_hurt",
+          "t": 1.05,
+          "x": 38.36,
+          "z": 33.72
+        }
+      ],
+      "combat_contact": [
+        {
+          "seconds": 0.483333333333333,
+          "target": "HarvestStone",
+          "turn": 1
+        }
+      ],
+      "rotation_after_damage": {
+        "from": [
+          1080,
+          2520
+        ],
+        "kept_zoom": true,
+        "movement_m": 0.229998052120209,
+        "moving_before": 0,
+        "new_pointer": 0,
+        "old_pointer_after_resize": -1,
+        "released_after": -1,
+        "to": [
+          2520,
+          1080
+        ]
+      },
+      "route_states": [
+        {
+          "carried": {
+            "coal": 3,
+            "fuel": 1,
+            "meat": 3,
+            "metal": 2,
+            "slate": 5,
+            "stone": 9,
+            "wood": 30
+          },
+          "depot": true,
+          "home": true,
+          "phase": "outside-with-earned-cargo",
+          "value": "Camp gate  45 m",
+          "visible": true
+        },
+        {
+          "button": "Guide to loading apron   \u203a",
+          "phase": "menu-choice"
+        },
+        {
+          "phase": "explicit-storage",
+          "tracking": "depot",
+          "value": "Storehouse  45 m"
+        }
+      ],
+      "manifest": {
+        "engine": {
+          "build": "official",
+          "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+          "hex": 263938,
+          "major": 4,
+          "minor": 7,
+          "patch": 2,
+          "status": "stable",
+          "string": "4.7.2-stable (official)",
+          "timestamp": 0
+        },
+        "large_option": "0",
+        "lens_option": "2",
+        "prefs": {
+          "captions": true,
+          "large_ui": false,
+          "reduced_motion": true,
+          "right_stick": false
+        },
+        "renderer": "gl_compatibility",
+        "test_device": "software display window resize with game touch and camera"
+      },
+      "file_sha256": {
+        "fixture": "14b164b87d215b8276e4e97f69f5c22d29b33082f916d7f6a60b6d853cb602de",
+        "paid_snapshot": "2cadebd924325a57f06c833996fbcc2e102ad97ceab6b9b69bdfdaa51fefd103",
+        "field_opening.gd": "987529e06fead9b9d5924a92bc5ca3f6193a317ca35231ef900a4b41e4c2da45",
+        "field_camera.gd": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969",
+        "field_hud.gd": "930d9738fc50b90bbdd7754c9f394019ae01994ba0e5bb172ff5708450218b45",
+        "field_hud_objective.gd": "e424803210f584f0c3f1550d8a7d082e9797c6d73b71601e8eee0f7171f0cfff",
+        "field_navigation.gd": "b933cdd03dc6aaa763782e13a91e42d483aa9528b562e40bc4901b701ac1b243",
+        "field_camp_dock.gd": "9ed85ea0b8b1357c5780bf877e63e869227269f835a879562e292659caa67a6c",
+        "field_accessibility.gd": "f0ca77737dbca99f1da4549a7629ba2c864dedf5ab8c22169ed58dfa79d60c09",
+        "field_context.gd": "e2b992bb4b42a626f6c896fdf639319ff524b6bd08dc07ddca7959424d5a33c9",
+        "field_depot.gd": "22f1f07dcca80eb2b4cd80f1f40ee147bca38125431f348715e777e62e6f47c5",
+        "field_camp_layout.gd": "95fa21d58030855eb4dc908579d30efb9d42b4917f45442521f8d56a039a8676",
+        "field_survivor.gd": "18c134b6a8d18c3f9bb38e201b8bbc503ac1e8b6a748fa2055541767b5fa9127",
+        "project.godot": "c8a12b96cc7c2580b60d896965d77ac0c69dfeec1adcf8e2963710018b878137"
+      },
+      "start_utc": "2026-11-29T21:41:10.858353+00:00",
+      "end_utc": "2026-11-29T21:41:19.544455+00:00",
+      "display": "Godot headless software-window metrics"
+    },
+    "normal-near": {
+      "harm_tick": 42,
+      "before_hp": 30,
+      "final_hp": 28,
+      "actual_harm_events": [
+        {
+          "event": "impact_stone",
+          "source_id": "clarity-route-quarry",
+          "t": 0.65,
+          "x": 34.52,
+          "z": 33.11
+        },
+        {
+          "event": "enemy_attack",
+          "t": 0.867,
+          "x": 38.53,
+          "z": 34.13
+        },
+        {
+          "event": "player_hurt",
+          "t": 1.05,
+          "x": 36.45,
+          "z": 34.5
+        }
+      ],
+      "combat_contact": [
+        {
+          "seconds": 0.483333333333333,
+          "target": "HarvestStone",
+          "turn": 1
+        }
+      ],
+      "rotation_after_damage": {
+        "from": [
+          1080,
+          2520
+        ],
+        "kept_zoom": true,
+        "movement_m": 0.0,
+        "moving_before": 0,
+        "new_pointer": 0,
+        "old_pointer_after_resize": -1,
+        "released_after": -1,
+        "to": [
+          2520,
+          1080
+        ]
+      },
+      "route_states": [
+        {
+          "carried": {
+            "coal": 3,
+            "fuel": 1,
+            "meat": 3,
+            "metal": 2,
+            "slate": 5,
+            "stone": 9,
+            "wood": 30
+          },
+          "depot": true,
+          "home": true,
+          "phase": "outside-with-earned-cargo",
+          "value": "Camp gate  45 m",
+          "visible": true
+        },
+        {
+          "button": "Guide to loading apron   \u203a",
+          "phase": "menu-choice"
+        },
+        {
+          "phase": "explicit-storage",
+          "tracking": "depot",
+          "value": "Storehouse  45 m"
+        }
+      ],
+      "manifest": {
+        "engine": {
+          "build": "official",
+          "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+          "hex": 263938,
+          "major": 4,
+          "minor": 7,
+          "patch": 2,
+          "status": "stable",
+          "string": "4.7.2-stable (official)",
+          "timestamp": 0
+        },
+        "large_option": "1",
+        "lens_option": "1",
+        "prefs": {
+          "captions": true,
+          "large_ui": true,
+          "reduced_motion": true,
+          "right_stick": false
+        },
+        "renderer": "gl_compatibility",
+        "test_device": "software display window resize with game touch and camera"
+      },
+      "file_sha256": {
+        "fixture": "14b164b87d215b8276e4e97f69f5c22d29b33082f916d7f6a60b6d853cb602de",
+        "paid_snapshot": "2cadebd924325a57f06c833996fbcc2e102ad97ceab6b9b69bdfdaa51fefd103",
+        "field_opening.gd": "987529e06fead9b9d5924a92bc5ca3f6193a317ca35231ef900a4b41e4c2da45",
+        "field_camera.gd": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969",
+        "field_hud.gd": "930d9738fc50b90bbdd7754c9f394019ae01994ba0e5bb172ff5708450218b45",
+        "field_hud_objective.gd": "e424803210f584f0c3f1550d8a7d082e9797c6d73b71601e8eee0f7171f0cfff",
+        "field_navigation.gd": "b933cdd03dc6aaa763782e13a91e42d483aa9528b562e40bc4901b701ac1b243",
+        "field_camp_dock.gd": "9ed85ea0b8b1357c5780bf877e63e869227269f835a879562e292659caa67a6c",
+        "field_accessibility.gd": "f0ca77737dbca99f1da4549a7629ba2c864dedf5ab8c22169ed58dfa79d60c09",
+        "field_context.gd": "e2b992bb4b42a626f6c896fdf639319ff524b6bd08dc07ddca7959424d5a33c9",
+        "field_depot.gd": "22f1f07dcca80eb2b4cd80f1f40ee147bca38125431f348715e777e62e6f47c5",
+        "field_camp_layout.gd": "95fa21d58030855eb4dc908579d30efb9d42b4917f45442521f8d56a039a8676",
+        "field_survivor.gd": "18c134b6a8d18c3f9bb38e201b8bbc503ac1e8b6a748fa2055541767b5fa9127",
+        "project.godot": "c8a12b96cc7c2580b60d896965d77ac0c69dfeec1adcf8e2963710018b878137"
+      },
+      "start_utc": "2026-11-29T21:41:19.626177+00:00",
+      "end_utc": "2026-11-29T21:41:27.802205+00:00",
+      "display": "Godot headless software-window metrics"
+    },
+    "pinched-near": {
+      "harm_tick": 42,
+      "before_hp": 30,
+      "final_hp": 28,
+      "actual_harm_events": [
+        {
+          "event": "impact_stone",
+          "source_id": "clarity-route-quarry",
+          "t": 0.65,
+          "x": 34.52,
+          "z": 33.11
+        },
+        {
+          "event": "enemy_attack",
+          "t": 0.867,
+          "x": 38.53,
+          "z": 34.13
+        },
+        {
+          "event": "player_hurt",
+          "t": 1.05,
+          "x": 36.45,
+          "z": 34.5
+        }
+      ],
+      "combat_contact": [
+        {
+          "seconds": 0.483333333333333,
+          "target": "HarvestStone",
+          "turn": 1
+        }
+      ],
+      "rotation_after_damage": {
+        "from": [
+          1080,
+          2520
+        ],
+        "kept_zoom": true,
+        "movement_m": 0.0,
+        "moving_before": 0,
+        "new_pointer": 0,
+        "old_pointer_after_resize": -1,
+        "released_after": -1,
+        "to": [
+          2520,
+          1080
+        ]
+      },
+      "route_states": [
+        {
+          "carried": {
+            "coal": 3,
+            "fuel": 1,
+            "meat": 3,
+            "metal": 2,
+            "slate": 5,
+            "stone": 9,
+            "wood": 30
+          },
+          "depot": true,
+          "home": true,
+          "phase": "outside-with-earned-cargo",
+          "value": "Camp gate  45 m",
+          "visible": true
+        },
+        {
+          "button": "Guide to loading apron   \u203a",
+          "phase": "menu-choice"
+        },
+        {
+          "phase": "explicit-storage",
+          "tracking": "depot",
+          "value": "Storehouse  45 m"
+        }
+      ],
+      "manifest": {
+        "engine": {
+          "build": "official",
+          "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+          "hex": 263938,
+          "major": 4,
+          "minor": 7,
+          "patch": 2,
+          "status": "stable",
+          "string": "4.7.2-stable (official)",
+          "timestamp": 0
+        },
+        "large_option": "1",
+        "lens_option": "2",
+        "prefs": {
+          "captions": true,
+          "large_ui": true,
+          "reduced_motion": true,
+          "right_stick": false
+        },
+        "renderer": "gl_compatibility",
+        "test_device": "software display window resize with game touch and camera"
+      },
+      "file_sha256": {
+        "fixture": "14b164b87d215b8276e4e97f69f5c22d29b33082f916d7f6a60b6d853cb602de",
+        "paid_snapshot": "2cadebd924325a57f06c833996fbcc2e102ad97ceab6b9b69bdfdaa51fefd103",
+        "field_opening.gd": "987529e06fead9b9d5924a92bc5ca3f6193a317ca35231ef900a4b41e4c2da45",
+        "field_camera.gd": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969",
+        "field_hud.gd": "930d9738fc50b90bbdd7754c9f394019ae01994ba0e5bb172ff5708450218b45",
+        "field_hud_objective.gd": "e424803210f584f0c3f1550d8a7d082e9797c6d73b71601e8eee0f7171f0cfff",
+        "field_navigation.gd": "b933cdd03dc6aaa763782e13a91e42d483aa9528b562e40bc4901b701ac1b243",
+        "field_camp_dock.gd": "9ed85ea0b8b1357c5780bf877e63e869227269f835a879562e292659caa67a6c",
+        "field_accessibility.gd": "f0ca77737dbca99f1da4549a7629ba2c864dedf5ab8c22169ed58dfa79d60c09",
+        "field_context.gd": "e2b992bb4b42a626f6c896fdf639319ff524b6bd08dc07ddca7959424d5a33c9",
+        "field_depot.gd": "22f1f07dcca80eb2b4cd80f1f40ee147bca38125431f348715e777e62e6f47c5",
+        "field_camp_layout.gd": "95fa21d58030855eb4dc908579d30efb9d42b4917f45442521f8d56a039a8676",
+        "field_survivor.gd": "18c134b6a8d18c3f9bb38e201b8bbc503ac1e8b6a748fa2055541767b5fa9127",
+        "project.godot": "c8a12b96cc7c2580b60d896965d77ac0c69dfeec1adcf8e2963710018b878137"
+      },
+      "start_utc": "2026-11-29T21:41:27.891731+00:00",
+      "end_utc": "2026-11-29T21:41:35.036858+00:00",
+      "display": "Godot headless software-window metrics"
+    },
+    "native-normal": {
+      "harm_tick": 42,
+      "before_hp": 30,
+      "final_hp": 28,
+      "actual_harm_events": [
+        {
+          "event": "impact_stone",
+          "source_id": "clarity-route-quarry",
+          "t": 0.65,
+          "x": 34.55,
+          "z": 33.12
+        },
+        {
+          "event": "enemy_attack",
+          "t": 0.867,
+          "x": 39.1,
+          "z": 33.85
+        },
+        {
+          "event": "player_hurt",
+          "t": 1.05,
+          "x": 38.36,
+          "z": 33.72
+        }
+      ],
+      "combat_contact": [
+        {
+          "seconds": 0.483333333333333,
+          "target": "HarvestStone",
+          "turn": 1
+        }
+      ],
+      "rotation_after_damage": {
+        "from": [
+          1080,
+          2520
+        ],
+        "kept_zoom": true,
+        "movement_m": 0.229998052120209,
+        "moving_before": 0,
+        "new_pointer": 0,
+        "old_pointer_after_resize": -1,
+        "released_after": -1,
+        "to": [
+          2520,
+          1080
+        ]
+      },
+      "route_states": [
+        {
+          "carried": {
+            "coal": 3,
+            "fuel": 1,
+            "meat": 3,
+            "metal": 2,
+            "slate": 5,
+            "stone": 9,
+            "wood": 30
+          },
+          "depot": true,
+          "home": true,
+          "phase": "outside-with-earned-cargo",
+          "value": "Camp gate  45 m",
+          "visible": true
+        },
+        {
+          "button": "Guide to loading apron   \u203a",
+          "phase": "menu-choice"
+        },
+        {
+          "phase": "explicit-storage",
+          "tracking": "depot",
+          "value": "Storehouse  45 m"
+        }
+      ],
+      "manifest": {
+        "engine": {
+          "build": "official",
+          "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+          "hex": 263938,
+          "major": 4,
+          "minor": 7,
+          "patch": 2,
+          "status": "stable",
+          "string": "4.7.2-stable (official)",
+          "timestamp": 0
+        },
+        "large_option": "1",
+        "lens_option": "1",
+        "prefs": {
+          "captions": true,
+          "large_ui": true,
+          "reduced_motion": true,
+          "right_stick": false
+        },
+        "renderer": "gl_compatibility",
+        "test_device": "software display window resize with game touch and camera"
+      },
+      "file_sha256": {
+        "fixture": "14b164b87d215b8276e4e97f69f5c22d29b33082f916d7f6a60b6d853cb602de",
+        "paid_snapshot": "2cadebd924325a57f06c833996fbcc2e102ad97ceab6b9b69bdfdaa51fefd103",
+        "field_opening.gd": "987529e06fead9b9d5924a92bc5ca3f6193a317ca35231ef900a4b41e4c2da45",
+        "field_camera.gd": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969",
+        "field_hud.gd": "930d9738fc50b90bbdd7754c9f394019ae01994ba0e5bb172ff5708450218b45",
+        "field_hud_objective.gd": "e424803210f584f0c3f1550d8a7d082e9797c6d73b71601e8eee0f7171f0cfff",
+        "field_navigation.gd": "b933cdd03dc6aaa763782e13a91e42d483aa9528b562e40bc4901b701ac1b243",
+        "field_camp_dock.gd": "9ed85ea0b8b1357c5780bf877e63e869227269f835a879562e292659caa67a6c",
+        "field_accessibility.gd": "f0ca77737dbca99f1da4549a7629ba2c864dedf5ab8c22169ed58dfa79d60c09",
+        "field_context.gd": "e2b992bb4b42a626f6c896fdf639319ff524b6bd08dc07ddca7959424d5a33c9",
+        "field_depot.gd": "22f1f07dcca80eb2b4cd80f1f40ee147bca38125431f348715e777e62e6f47c5",
+        "field_camp_layout.gd": "95fa21d58030855eb4dc908579d30efb9d42b4917f45442521f8d56a039a8676",
+        "field_survivor.gd": "18c134b6a8d18c3f9bb38e201b8bbc503ac1e8b6a748fa2055541767b5fa9127",
+        "project.godot": "c8a12b96cc7c2580b60d896965d77ac0c69dfeec1adcf8e2963710018b878137"
+      },
+      "start_utc": "2026-11-29T21:41:35.189087+00:00",
+      "end_utc": "2026-11-29T21:42:17.652168+00:00",
+      "display": "llvmpipe X11 software"
+    },
+    "native-pinched": {
+      "harm_tick": 42,
+      "before_hp": 30,
+      "final_hp": 28,
+      "actual_harm_events": [
+        {
+          "event": "impact_stone",
+          "source_id": "clarity-route-quarry",
+          "t": 0.65,
+          "x": 34.52,
+          "z": 33.11
+        },
+        {
+          "event": "enemy_attack",
+          "t": 0.867,
+          "x": 38.53,
+          "z": 34.13
+        },
+        {
+          "event": "player_hurt",
+          "t": 1.05,
+          "x": 36.45,
+          "z": 34.5
+        }
+      ],
+      "combat_contact": [
+        {
+          "seconds": 0.483333333333333,
+          "target": "HarvestStone",
+          "turn": 1
+        }
+      ],
+      "rotation_after_damage": {
+        "from": [
+          1080,
+          2520
+        ],
+        "kept_zoom": true,
+        "movement_m": 0.0,
+        "moving_before": 0,
+        "new_pointer": 0,
+        "old_pointer_after_resize": -1,
+        "released_after": -1,
+        "to": [
+          2520,
+          1080
+        ]
+      },
+      "route_states": [
+        {
+          "carried": {
+            "coal": 3,
+            "fuel": 1,
+            "meat": 3,
+            "metal": 2,
+            "slate": 5,
+            "stone": 9,
+            "wood": 30
+          },
+          "depot": true,
+          "home": true,
+          "phase": "outside-with-earned-cargo",
+          "value": "Camp gate  45 m",
+          "visible": true
+        },
+        {
+          "button": "Guide to loading apron   \u203a",
+          "phase": "menu-choice"
+        },
+        {
+          "phase": "explicit-storage",
+          "tracking": "depot",
+          "value": "Storehouse  45 m"
+        }
+      ],
+      "manifest": {
+        "engine": {
+          "build": "official",
+          "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+          "hex": 263938,
+          "major": 4,
+          "minor": 7,
+          "patch": 2,
+          "status": "stable",
+          "string": "4.7.2-stable (official)",
+          "timestamp": 0
+        },
+        "large_option": "1",
+        "lens_option": "2",
+        "prefs": {
+          "captions": true,
+          "large_ui": true,
+          "reduced_motion": true,
+          "right_stick": false
+        },
+        "renderer": "gl_compatibility",
+        "test_device": "software display window resize with game touch and camera"
+      },
+      "file_sha256": {
+        "fixture": "14b164b87d215b8276e4e97f69f5c22d29b33082f916d7f6a60b6d853cb602de",
+        "paid_snapshot": "2cadebd924325a57f06c833996fbcc2e102ad97ceab6b9b69bdfdaa51fefd103",
+        "field_opening.gd": "987529e06fead9b9d5924a92bc5ca3f6193a317ca35231ef900a4b41e4c2da45",
+        "field_camera.gd": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969",
+        "field_hud.gd": "930d9738fc50b90bbdd7754c9f394019ae01994ba0e5bb172ff5708450218b45",
+        "field_hud_objective.gd": "e424803210f584f0c3f1550d8a7d082e9797c6d73b71601e8eee0f7171f0cfff",
+        "field_navigation.gd": "b933cdd03dc6aaa763782e13a91e42d483aa9528b562e40bc4901b701ac1b243",
+        "field_camp_dock.gd": "9ed85ea0b8b1357c5780bf877e63e869227269f835a879562e292659caa67a6c",
+        "field_accessibility.gd": "f0ca77737dbca99f1da4549a7629ba2c864dedf5ab8c22169ed58dfa79d60c09",
+        "field_context.gd": "e2b992bb4b42a626f6c896fdf639319ff524b6bd08dc07ddca7959424d5a33c9",
+        "field_depot.gd": "22f1f07dcca80eb2b4cd80f1f40ee147bca38125431f348715e777e62e6f47c5",
+        "field_camp_layout.gd": "95fa21d58030855eb4dc908579d30efb9d42b4917f45442521f8d56a039a8676",
+        "field_survivor.gd": "18c134b6a8d18c3f9bb38e201b8bbc503ac1e8b6a748fa2055541767b5fa9127",
+        "project.godot": "c8a12b96cc7c2580b60d896965d77ac0c69dfeec1adcf8e2963710018b878137"
+      },
+      "start_utc": "2026-11-29T21:42:17.772284+00:00",
+      "end_utc": "2026-11-29T21:42:49.109653+00:00",
+      "display": "llvmpipe X11 software"
+    }
+  },
+  "rows": [
+    {
+      "run": "normal-standard",
+      "device": "phone-16x9",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "reported_aspect": 1.7777778,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12350,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-standard",
+      "device": "phone-20x9",
+      "pixels": [
+        2400,
+        1080
+      ],
+      "reported_aspect": 2.2222222,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12323,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-standard",
+      "device": "tablet-16x10",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "reported_aspect": 1.6,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 55.56,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 26882,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-standard",
+      "device": "tablet-4x3",
+      "pixels": [
+        2732,
+        2048
+      ],
+      "reported_aspect": 1.3339844,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 63.61,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 44056,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-standard",
+      "device": "legacy-fold-inner",
+      "pixels": [
+        2208,
+        1768
+      ],
+      "reported_aspect": 1.2488688,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 61.39,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 32820,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-standard",
+      "device": "fold7-cover",
+      "pixels": [
+        2520,
+        1080
+      ],
+      "reported_aspect": 2.3333333,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12288,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-standard",
+      "device": "fold7-inner",
+      "pixels": [
+        2184,
+        1968
+      ],
+      "reported_aspect": 1.1097561,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 68.33,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 40633,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-standard",
+      "device": "fold7-cover-portrait",
+      "pixels": [
+        1080,
+        2520
+      ],
+      "reported_aspect": 0.4285714,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12316,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-standard",
+      "device": "fold7-inner-portrait",
+      "pixels": [
+        1968,
+        2184
+      ],
+      "reported_aspect": 0.9010989,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 68.34,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 40667,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-standard",
+      "device": "phone-20x9-portrait",
+      "pixels": [
+        1080,
+        2400
+      ],
+      "reported_aspect": 0.45,
+      "zoom": 1.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12351,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "phone-16x9",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "reported_aspect": 1.7777778,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [
+          "objective"
+        ],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48864,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "phone-20x9",
+      "pixels": [
+        2400,
+        1080
+      ],
+      "reported_aspect": 2.2222222,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48919,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "tablet-16x10",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "reported_aspect": 1.6,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 55.56,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [
+        "quarry"
+      ],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 59080,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "tablet-4x3",
+      "pixels": [
+        2732,
+        2048
+      ],
+      "reported_aspect": 1.3339844,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 63.61,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [
+        "quarry"
+      ],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 2517,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "legacy-fold-inner",
+      "pixels": [
+        2208,
+        1768
+      ],
+      "reported_aspect": 1.2488688,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 61.39,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [
+        "quarry"
+      ],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 0,
+      "percent_quarry_under_compass": null,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "fold7-cover",
+      "pixels": [
+        2520,
+        1080
+      ],
+      "reported_aspect": 2.3333333,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48912,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "fold7-inner",
+      "pixels": [
+        2184,
+        1968
+      ],
+      "reported_aspect": 1.1097561,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 68.33,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [
+        "quarry"
+      ],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 0,
+      "percent_quarry_under_compass": null,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "fold7-cover-portrait",
+      "pixels": [
+        1080,
+        2520
+      ],
+      "reported_aspect": 0.4285714,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [
+        "quarry"
+      ],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 0,
+      "percent_quarry_under_compass": null,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "fold7-inner-portrait",
+      "pixels": [
+        1968,
+        2184
+      ],
+      "reported_aspect": 0.9010989,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 68.34,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [
+        "quarry"
+      ],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 0,
+      "percent_quarry_under_compass": null,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-standard",
+      "device": "phone-20x9-portrait",
+      "pixels": [
+        1080,
+        2400
+      ],
+      "reported_aspect": 0.45,
+      "zoom": 2.0,
+      "accessibility_scale": 1.0,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 37.5,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [
+        "quarry"
+      ],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 0,
+      "percent_quarry_under_compass": null,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "phone-16x9",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "reported_aspect": 1.7777778,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12331,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "phone-20x9",
+      "pixels": [
+        2400,
+        1080
+      ],
+      "reported_aspect": 2.2222222,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12327,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "tablet-16x10",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "reported_aspect": 1.6,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 61.11,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 26920,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "tablet-4x3",
+      "pixels": [
+        2732,
+        2048
+      ],
+      "reported_aspect": 1.3339844,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 81.78,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 43976,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "legacy-fold-inner",
+      "pixels": [
+        2208,
+        1768
+      ],
+      "reported_aspect": 1.2488688,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 70.6,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 32846,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "fold7-cover",
+      "pixels": [
+        2520,
+        1080
+      ],
+      "reported_aspect": 2.3333333,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12286,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "fold7-inner",
+      "pixels": [
+        2184,
+        1968
+      ],
+      "reported_aspect": 1.1097561,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 73.84,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 40638,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "fold7-cover-portrait",
+      "pixels": [
+        1080,
+        2520
+      ],
+      "reported_aspect": 0.4285714,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 30.71,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12348,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "fold7-inner-portrait",
+      "pixels": [
+        1968,
+        2184
+      ],
+      "reported_aspect": 0.9010989,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 55.97,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 40608,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "normal-near",
+      "device": "phone-20x9-portrait",
+      "pixels": [
+        1080,
+        2400
+      ],
+      "reported_aspect": 0.45,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 30.71,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12319,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "phone-16x9",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "reported_aspect": 1.7777778,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48859,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "phone-20x9",
+      "pixels": [
+        2400,
+        1080
+      ],
+      "reported_aspect": 2.2222222,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48886,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "tablet-16x10",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "reported_aspect": 1.6,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 61.11,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 107012,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "tablet-4x3",
+      "pixels": [
+        2732,
+        2048
+      ],
+      "reported_aspect": 1.3339844,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 81.78,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 175276,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "legacy-fold-inner",
+      "pixels": [
+        2208,
+        1768
+      ],
+      "reported_aspect": 1.2488688,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 70.6,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 130680,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "fold7-cover",
+      "pixels": [
+        2520,
+        1080
+      ],
+      "reported_aspect": 2.3333333,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48903,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "fold7-inner",
+      "pixels": [
+        2184,
+        1968
+      ],
+      "reported_aspect": 1.1097561,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 73.84,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [
+          "objective"
+        ],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 161767,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "fold7-cover-portrait",
+      "pixels": [
+        1080,
+        2520
+      ],
+      "reported_aspect": 0.4285714,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 30.71,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48834,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "fold7-inner-portrait",
+      "pixels": [
+        1968,
+        2184
+      ],
+      "reported_aspect": 0.9010989,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 55.97,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 161750,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "pinched-near",
+      "device": "phone-20x9-portrait",
+      "pixels": [
+        1080,
+        2400
+      ],
+      "reported_aspect": 0.45,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 30.71,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48909,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-normal",
+      "device": "phone-16x9",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "reported_aspect": 1.7777778,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12347,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-normal",
+      "device": "phone-20x9",
+      "pixels": [
+        2400,
+        1080
+      ],
+      "reported_aspect": 2.2222222,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12325,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-normal",
+      "device": "tablet-16x10",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "reported_aspect": 1.6,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 61.11,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 26898,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-normal",
+      "device": "tablet-4x3",
+      "pixels": [
+        2732,
+        2048
+      ],
+      "reported_aspect": 1.3339844,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 81.78,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 44056,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-normal",
+      "device": "legacy-fold-inner",
+      "pixels": [
+        2208,
+        1768
+      ],
+      "reported_aspect": 1.2488688,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 70.6,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 32799,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-normal",
+      "device": "fold7-cover",
+      "pixels": [
+        2520,
+        1080
+      ],
+      "reported_aspect": 2.3333333,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12280,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-normal",
+      "device": "fold7-inner",
+      "pixels": [
+        2184,
+        1968
+      ],
+      "reported_aspect": 1.1097561,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 73.84,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 40636,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "fold7-inner.jpg",
+      "original_frame_size": [
+        2184,
+        1968
+      ],
+      "native_pixel_sha256": "04dc971080cdc6016456e0ebac7b1ae8f2257cad6e715f0767678080011d7f9b",
+      "jpeg_sha256": "bb03fbce1ea0358e776bf33e2254580ba4dd94996a087d026b97840c1eb8fc2c"
+    },
+    {
+      "run": "native-normal",
+      "device": "fold7-cover-portrait",
+      "pixels": [
+        1080,
+        2520
+      ],
+      "reported_aspect": 0.4285714,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 30.71,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12312,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-normal",
+      "device": "fold7-inner-portrait",
+      "pixels": [
+        1968,
+        2184
+      ],
+      "reported_aspect": 0.9010989,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 55.97,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 40664,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-normal",
+      "device": "phone-20x9-portrait",
+      "pixels": [
+        1080,
+        2400
+      ],
+      "reported_aspect": 0.45,
+      "zoom": 1.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  46 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 30.71,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 12350,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-pinched",
+      "device": "phone-16x9",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "reported_aspect": 1.7777778,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48870,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-pinched",
+      "device": "phone-20x9",
+      "pixels": [
+        2400,
+        1080
+      ],
+      "reported_aspect": 2.2222222,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48892,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-pinched",
+      "device": "tablet-16x10",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "reported_aspect": 1.6,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 61.11,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 107039,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-pinched",
+      "device": "tablet-4x3",
+      "pixels": [
+        2732,
+        2048
+      ],
+      "reported_aspect": 1.3339844,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 81.78,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 175258,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-pinched",
+      "device": "legacy-fold-inner",
+      "pixels": [
+        2208,
+        1768
+      ],
+      "reported_aspect": 1.2488688,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 70.6,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 130675,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-pinched",
+      "device": "fold7-cover",
+      "pixels": [
+        2520,
+        1080
+      ],
+      "reported_aspect": 2.3333333,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "coal": "30",
+        "fuel": "1",
+        "meat": "30",
+        "metal": "20",
+        "slate": "50",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 43.12,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48904,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-pinched",
+      "device": "fold7-inner",
+      "pixels": [
+        2184,
+        1968
+      ],
+      "reported_aspect": 1.1097561,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 73.84,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [
+          "objective"
+        ],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 161767,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-pinched",
+      "device": "fold7-cover-portrait",
+      "pixels": [
+        1080,
+        2520
+      ],
+      "reported_aspect": 0.4285714,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 30.71,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48832,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    },
+    {
+      "run": "native-pinched",
+      "device": "fold7-inner-portrait",
+      "pixels": [
+        1968,
+        2184
+      ],
+      "reported_aspect": 0.9010989,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 55.97,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 161732,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "fold7-inner-portrait.jpg",
+      "original_frame_size": [
+        1968,
+        2184
+      ],
+      "native_pixel_sha256": "59ed7a1fdcf41cffca936e7b9a902f2ad9613633cf0f42a77341fa07ac453062",
+      "jpeg_sha256": "f4d357515e0466e6a98588b66fd412c1960908cf6b447e8fa4f31da75d9c9f45"
+    },
+    {
+      "run": "native-pinched",
+      "device": "phone-20x9-portrait",
+      "pixels": [
+        1080,
+        2400
+      ],
+      "reported_aspect": 0.45,
+      "zoom": 2.0,
+      "accessibility_scale": 1.14999997615814,
+      "hp": 28,
+      "nearby": true,
+      "damage_and_threat": true,
+      "damage_visible": true,
+      "threat_visible": true,
+      "objective": "Defending",
+      "damage_text": "\u22122",
+      "hp_text": "28 / 30",
+      "compass": "Storehouse  45 m",
+      "compass_ink_fits": true,
+      "resource_true_balances": {
+        "meat": "30",
+        "stone": "90",
+        "wood": "300"
+      },
+      "mismatched_balances": [],
+      "resource_glyph_clips": [],
+      "resource_icon_over_text": [],
+      "resource_min_projected_font_px_estimate": 30.71,
+      "unsafe": [],
+      "overlap": [],
+      "subjects_behind_controls": {
+        "lead": [],
+        "quarry": [],
+        "wolf": []
+      },
+      "subjects_outside": [],
+      "compass_over_original_rock_impact": false,
+      "covered_rock_pixels": 0,
+      "rock_pixels": 48909,
+      "percent_quarry_under_compass": 0.0,
+      "frame": "",
+      "original_frame_size": [
+        0,
+        0
+      ],
+      "native_pixel_sha256": ""
+    }
+  ]
+}
