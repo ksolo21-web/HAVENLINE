@@ -1,0 +1,199 @@
+{
+  "builder_identity": "/root",
+  "candidate_commit": "e5c35e7016299fb186a90b8b63fde63acfd25a30",
+  "complete_evidence_index_path": "Review/C5-evidence-index.json",
+  "complete_evidence_index_sha256": "834f7933d9590969ae4bd7c81039c180f40abe6b60e026e99de1136f009c4247",
+  "critic_id": "C5",
+  "groups": [
+    {
+      "id": "exact-native-observation",
+      "items": [
+        {
+          "camera": "side in native six-view capture",
+          "category": "motion_cycle",
+          "description": "Live real replay at source pose. Independently assessed every consecutive rendered side frame, with the six-camera source and 120 Hz exact joints.",
+          "kind": "motion_video",
+          "path": "Evidence/Hero-1-real.mp4",
+          "role": "candidate",
+          "sha256": "1583de0172508a22d34700c63191f1f7528bdc4945f43a53c51f2c335b17d454"
+        },
+        {
+          "camera": "side in native six-view capture",
+          "category": "motion_transition",
+          "description": "Live half replay at source pose. Independently assessed every consecutive rendered side frame, with the six-camera source and 120 Hz exact joints.",
+          "kind": "motion_video",
+          "path": "Evidence/Hero-1-half.mp4",
+          "role": "candidate",
+          "sha256": "d983e58dd8a094febe6a292bfe83016f8b11d91b83953923fff2a92de50a8008"
+        },
+        {
+          "camera": "side in native six-view capture",
+          "category": "motion_cycle",
+          "description": "Live real replay at source pose. Independently assessed every consecutive rendered side frame, with the six-camera source and 120 Hz exact joints.",
+          "kind": "motion_video",
+          "path": "Evidence/Hero-2-real.mp4",
+          "role": "candidate",
+          "sha256": "0d5603edadb3bfa65fe417e5cbfafa4ede2d5c7f4f6fbad9bdb42102aa377f9a"
+        },
+        {
+          "camera": "side in native six-view capture",
+          "category": "motion_transition",
+          "description": "Live half replay at source pose. Independently assessed every consecutive rendered side frame, with the six-camera source and 120 Hz exact joints.",
+          "kind": "motion_video",
+          "path": "Evidence/Hero-2-half.mp4",
+          "role": "candidate",
+          "sha256": "a1d6df83eb8e81625bd97a90cf0bd291f1c1ecddbf9aa2593ad05a750fde9dfc"
+        },
+        {
+          "camera": "side in native six-view capture",
+          "category": "motion_cycle",
+          "description": "Live real replay at source pose. Independently assessed every consecutive rendered side frame, with the six-camera source and 120 Hz exact joints.",
+          "kind": "motion_video",
+          "path": "Evidence/Hero-3-real.mp4",
+          "role": "candidate",
+          "sha256": "e2357726fbc88059f6de27d1aeeedd9bb458243ada34fe6c1d7da28b77428aca"
+        },
+        {
+          "camera": "side in native six-view capture",
+          "category": "motion_transition",
+          "description": "Live half replay at source pose. Independently assessed every consecutive rendered side frame, with the six-camera source and 120 Hz exact joints.",
+          "kind": "motion_video",
+          "path": "Evidence/Hero-3-half.mp4",
+          "role": "candidate",
+          "sha256": "0b23a67f235b11351f5754d5317fc33737f0c63f36e4918cb47df95a7188b7e5"
+        },
+        {
+          "camera": "side in native six-view capture",
+          "category": "motion_cycle",
+          "description": "Live real replay at source pose. Independently assessed every consecutive rendered side frame, with the six-camera source and 120 Hz exact joints.",
+          "kind": "motion_video",
+          "path": "Evidence/Hero-4-real.mp4",
+          "role": "candidate",
+          "sha256": "88b76f1e6407cdc07b9da5ffb31dfb753a4e25dd49f99c4bc7039b85952302a3"
+        },
+        {
+          "camera": "side in native six-view capture",
+          "category": "motion_transition",
+          "description": "Live half replay at source pose. Independently assessed every consecutive rendered side frame, with the six-camera source and 120 Hz exact joints.",
+          "kind": "motion_video",
+          "path": "Evidence/Hero-4-half.mp4",
+          "role": "candidate",
+          "sha256": "b8f48eebb802994a2b52490aa5197e7cdb3d06218c32bbb9c4a333cf6b7a939d"
+        },
+        {
+          "camera": "front native camera",
+          "category": "motion_transition",
+          "description": "Actual independent front camera of native take, isolated from the complete multi-view film. Every frame visually inspected.",
+          "kind": "motion_video",
+          "path": "Evidence/Hero-1-front-real.mp4",
+          "role": "candidate",
+          "sha256": "24a17bd03dbb53f589a4035bbad8a5d09cc032874b13dbe91cbd4bea7e790604"
+        },
+        {
+          "camera": "working-grip-oblique",
+          "category": "contact_detail",
+          "description": "Native close grip and donor contact detail.",
+          "kind": "image",
+          "path": "Evidence/Hero-1-working-grip.jpg",
+          "role": "candidate",
+          "sha256": "1c18de3e0352a8f620dd26de92b4a811ec587b2e5e64a3276842360d6bc322ab"
+        },
+        {
+          "camera": "vertical-overhead",
+          "category": "contact_detail",
+          "description": "Direct overhead actual mechanic contact.",
+          "kind": "image",
+          "path": "Evidence/Hero-2-overhead-grip.jpg",
+          "role": "candidate",
+          "sha256": "6f10953fc0910aed7cccfe9a458eb9b1abb5cb700570c020ad976428da7c0647"
+        },
+        {
+          "category": "contact_detail",
+          "description": "Actual comparable cuff before and after native pixel inspection.",
+          "kind": "image",
+          "path": "Evidence/Cuff-before-and-after.jpg",
+          "role": "analysis",
+          "sha256": "2dcbbdf2d281ba9a090bc512ffd4fd31ee05eeca52f960d04b27af4f3c2a7e44"
+        },
+        {
+          "category": "motion_trace",
+          "description": "Original decoded per-frame content hashes and exact real/half playback time bounds.",
+          "kind": "json",
+          "path": "Evidence/Native-and-half-ledger.json",
+          "role": "analysis",
+          "sha256": "25e47d9612fb9dc03b3f856ed6d800e59a5b506e53d76b78afd5d4ad642247a5"
+        },
+        {
+          "category": "motion_trace",
+          "description": "Faststart transport remuxes preserve every decoded frame, timestamp and order. Original and transport hashes are both retained.",
+          "kind": "json",
+          "path": "Evidence/Video-transport-verification.json",
+          "role": "analysis",
+          "sha256": "c8b469035985e6200b08ce01de5b2ac03e7e81c59b969402568aa6a1af51499c"
+        },
+        {
+          "category": "motion_trace",
+          "description": "Fresh independent decoding of all 736 normal and half-view frames, paired pixels and frame timestamps.",
+          "kind": "json",
+          "path": "Evidence/Current-real-half-decode.json",
+          "role": "analysis",
+          "sha256": "a705eacceecb2f7243f59fec580947d9df45562f1d7056aee1f4d68a186d91b1"
+        },
+        {
+          "category": "motion_trace",
+          "description": "Complete archived native pose and solid contact coverage for all four leads.",
+          "kind": "json",
+          "path": "Evidence/Current-physical-pry.json",
+          "role": "analysis",
+          "sha256": "0381b8f7df3fe335490be65597ce23e440d191c35be1a9230d00435782e69e20"
+        },
+        {
+          "category": "source_binding",
+          "description": "All 979 exact runtime blobs and 51 unchanged rig/art/scene dependencies plus one checked feedback-only change to carry landing independently verified.",
+          "kind": "json",
+          "path": "Evidence/Independent-runtime-dependencies.json",
+          "role": "analysis",
+          "sha256": "b9e50dd362d8c9d0916f5f919b94295f1472e02c23fdccd0fa718e1a5d074c89"
+        },
+        {
+          "camera": "current field camera",
+          "category": "contact_detail",
+          "description": "New exact runtime action view with the altered HUD, reviewed for contact and silhouette readability.",
+          "kind": "image",
+          "path": "Evidence/Current-field-visibility.jpg",
+          "role": "candidate",
+          "sha256": "da5612a79fa293019c0635882f52a72ab33eef3abd4e7704136bd1f9ae93abd9"
+        },
+        {
+          "category": "source_binding",
+          "description": "Exact native context and accepted-contact capture timing.",
+          "kind": "json",
+          "path": "Evidence/Current-field-visibility-source.json",
+          "role": "analysis",
+          "sha256": "dff515297801115d9cea2963da9d6988e58e5ecc7d854fb162c264f1af2a1b2d"
+        },
+        {
+          "category": "review_trace",
+          "description": "Independent contemporaneous frame-by-frame observations, source samples and defect history.",
+          "kind": "text",
+          "path": "Evidence/Independent-narrative.md",
+          "role": "analysis",
+          "sha256": "9cd78bf9a4e0cf4128469ca785ca7b581aa982cc1eddf6f209dd67342d0b7faa"
+        }
+      ]
+    }
+  ],
+  "independent_reviewer_identity": "/root/readiness_review",
+  "reference_sensitive_dimensions": [
+    "full_cycle",
+    "foot_contact",
+    "lower_body_mechanics",
+    "upper_body_mechanics",
+    "weight_transfer",
+    "transitions",
+    "clipping",
+    "secondary_motion_contact"
+  ],
+  "schema_version": 1,
+  "task_id": "T09"
+}
