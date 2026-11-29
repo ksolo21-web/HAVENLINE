@@ -1,0 +1,724 @@
+{
+  "canonical_runtime": {
+    "commit": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+    "tree": "06d0830006bdd5f32adbcc81cd53b3547fcfa35e",
+    "verified_blobs": 976,
+    "scene": "res://field_opening.tscn"
+  },
+  "scope": "Visible gathering, physical resource handoff, cooldown and nearby-wolf notification. Role 1, ordinary rendering. Frame sample rates describe the recordings.",
+  "harvest_film": {
+    "recorded_runtime": "9bd3b7b56ff6bd1a3cb1fc1b888c333e6308d42f",
+    "published_in_commit": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+    "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Final-harvest/Harvest.mp4",
+    "file": "Harvest.mp4",
+    "bytes": 750444,
+    "sha256": "dc92b048360241cfdf661460f1cfd9d07770a8947756fb88488252713a53abec",
+    "git_blob": "3c7af9973694e53e7f788a3d32c5d84dc5394281",
+    "frames": 475,
+    "rate_fps": 15,
+    "width_height": [
+      640,
+      360
+    ],
+    "source_receipt": {
+      "file": "Harvest.json",
+      "bytes": 7070,
+      "sha256": "1f2e37a0c93e512b0315d722ac28b94f5c549e8283326350aa2a22972b92f07b",
+      "git_blob": "5331800da2cb72b7185eb9439d8a501da6cf2f42",
+      "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Final-harvest/Harvest.json"
+    },
+    "fixture": "interrupted_harvesting.gd",
+    "fixture_sha256": "8077cca55e2cfdd6b76d59c333e0da229f6fa6c1e1c502d066d9b1a1e21e696e",
+    "fixture_setup": "Authored sources instantiated through their production API in a controlled forest. The fixture places the lead at each starting point, steers through the ordinary movement input, withdraws and returns from another flank. No direct inventory edits. It suppresses incidental enemies for these two isolated source cycles.",
+    "equivalence": {
+      "files_compared_in_each_project": 976,
+      "changed_files": [
+        "assets/audio/drop_fuel.wav",
+        "assets/characters/Character1Fresh.glb",
+        "field_character_motion.gd",
+        "field_companion_motion.gd"
+      ],
+      "matching_source_files": [
+        {
+          "file": "field_lifecycle.gd",
+          "bytes": 12571,
+          "sha256": "8a94def15617c9c122e3f9d981a0bb5c8b260def968486bfee58650ab847232d",
+          "git_blob": "a814e6b9f19c376a6a29362e47325a87d9526c20",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_lifecycle.gd"
+        },
+        {
+          "file": "resource_tree.gd",
+          "bytes": 9605,
+          "sha256": "ba45362120d803745a3866449564d32fcf760100e380753543710f77c4419aa2",
+          "git_blob": "fedc7e775edcac4119b828e36d5d4b4d96ca3b56",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/resource_tree.gd"
+        },
+        {
+          "file": "mining_resources.gd",
+          "bytes": 462,
+          "sha256": "f854eb0f6b78b00a54c52e7d56be1d176a375ccd419b898f3bbcfcd35b6cbee2",
+          "git_blob": "4fdb2db0c1ebb04f1304cb4ca473b417989fd0e7",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/mining_resources.gd"
+        },
+        {
+          "file": "resource_rock.gd",
+          "bytes": 3243,
+          "sha256": "f70949af47db0d3c5639c4c687c3e413cd3852dee26e195d1516df158fdc1089",
+          "git_blob": "72a4fd4dbba7befae9c2cc69fd1a2884c0144370",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/resource_rock.gd"
+        },
+        {
+          "file": "field_opening.gd",
+          "bytes": 52481,
+          "sha256": "503c514e8a3d59318b4fbbbe18acc2e37ec7f46266d403f4b4c635838ddfa01d",
+          "git_blob": "375c8974d63c441296dd2ae416a860d27e17a145",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_opening.gd"
+        },
+        {
+          "file": "field_harvest_yields.gd",
+          "bytes": 303,
+          "sha256": "087bfe36f28310857b0df384347a7dbad5f60a71be0478b9bb091579ab9fefc4",
+          "git_blob": "2bf5b14fe6655170bd9d3041838ebd562f492ca5",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_harvest_yields.gd"
+        },
+        {
+          "file": "field_inventory.gd",
+          "bytes": 25510,
+          "sha256": "55e410fdc8c927986c7cb7012e5c553ded7cac1becac3d551b1b776c4840e49f",
+          "git_blob": "02ea8fb17ff724dbb870e336736731040fb77de6",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_inventory.gd"
+        },
+        {
+          "file": "field_progression.gd",
+          "bytes": 4543,
+          "sha256": "d2835a2763f5df3b1af8972febb8d329765cbc749cbab77ea61767ebfa1ccad4",
+          "git_blob": "e71fd28df30b02b5a115ef1be0b7e9b505a897ff",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_progression.gd"
+        },
+        {
+          "file": "field_context.gd",
+          "bytes": 10789,
+          "sha256": "37b49f867afa63ac1d0cfdd59b31409e64745fd84daeec798495f843d2f367b0",
+          "git_blob": "a9aa0bce9fab52a7ef2ea342fd643794657d9067",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_context.gd"
+        },
+        {
+          "file": "field_hud.gd",
+          "bytes": 24894,
+          "sha256": "a322e29ef81a7e350d40c486e22c1a2e1922bb2e72d32663cf26e4babfb27b0e",
+          "git_blob": "21383504a7217ecf198bb3cd6a0c5b78a2fd8aca",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_hud.gd"
+        },
+        {
+          "file": "field_camera.gd",
+          "bytes": 9871,
+          "sha256": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969",
+          "git_blob": "5c907143febfedbaa9b63c2aa31f76cfc5608881",
+          "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_camera.gd"
+        }
+      ],
+      "qualification": "The two harvest cycles were filmed on the prior assembled build. The final source changes character/companion motion, the Character 1 cuff mesh and one fuel sound. All listed harvesting, regrowth, camera, HUD and inventory sources are byte-identical."
+    }
+  },
+  "resource_cycles": {
+    "wood": {
+      "target": "HarvestPine15",
+      "source_id": "t09-reentry-wood",
+      "panels": [
+        {
+          "frame_zero_based": 0,
+          "video_seconds": 0.0,
+          "native_crop_ltrb": [
+            0,
+            0,
+            640,
+            360
+          ],
+          "phase": "Approach",
+          "observed": "Camp compass reads 43 m. The objective reads Gathering.",
+          "full_decoded_rgb_sha256": "8447d81c23d0af05584356e2f6225ff31604cb2250cd676212b0b51966699eab"
+        },
+        {
+          "frame_zero_based": 9,
+          "video_seconds": 0.6,
+          "native_crop_ltrb": [
+            152,
+            65,
+            492,
+            255
+          ],
+          "phase": "First accepted hit",
+          "observed": "The tree recoils at the first registered contact.",
+          "full_decoded_rgb_sha256": "6025ed031203e5fce63bd019c94f40990d33eab45fa995680e7ca5c473f1f199"
+        },
+        {
+          "frame_zero_based": 87,
+          "video_seconds": 5.8,
+          "native_crop_ltrb": [
+            210,
+            100,
+            410,
+            233
+          ],
+          "phase": "Depletion and loose wood",
+          "observed": "After three contacts, loose timber appears beside the lead.",
+          "full_decoded_rgb_sha256": "ef983806bdf6af0ca085ad7f738804b4baed988ad4666cb00267b1b088aa6abc"
+        },
+        {
+          "frame_zero_based": 95,
+          "video_seconds": 6.3333,
+          "native_crop_ltrb": [
+            190,
+            81,
+            475,
+            261
+          ],
+          "phase": "Collection and carry",
+          "observed": "Pickup was recorded at f092. Timber rises onto the pack.",
+          "full_decoded_rgb_sha256": "339a148d6f788bb80ef3cf01c47f81f4f1473c7f2ed20cf0ae193c59ef09be1b"
+        },
+        {
+          "frame_zero_based": 151,
+          "video_seconds": 10.0667,
+          "native_crop_ltrb": [
+            128,
+            0,
+            396,
+            132
+          ],
+          "phase": "Empty location during cooldown",
+          "observed": "The opening behind the lead remains clear.",
+          "full_decoded_rgb_sha256": "4d67aafc35d7cdd822d89c12f37f5367d8b37e329ffe18fec467f72dca8752f2"
+        },
+        {
+          "frame_zero_based": 162,
+          "video_seconds": 10.8,
+          "native_crop_ltrb": [
+            128,
+            0,
+            396,
+            132
+          ],
+          "phase": "Same tree available again",
+          "observed": "The pine returns at the same location after 300 physics ticks.",
+          "full_decoded_rgb_sha256": "90b60414d6e2216b8f4c3dc04c81917644d78b733978c647dcae259e4fd1fe4d"
+        }
+      ],
+      "native_script_markers": [
+        {
+          "action": "initial approach",
+          "frame": 0,
+          "kind": "wood",
+          "phase_tick": 0,
+          "record": {
+            "target": "HarvestPine15",
+            "zoom": 1.0
+          }
+        },
+        {
+          "action": "first impact",
+          "frame": 9,
+          "kind": "wood",
+          "phase_tick": 35,
+          "record": {
+            "at": "(36.05657, 0.0, 20.88206)",
+            "hits": 1
+          }
+        },
+        {
+          "action": "out of reach",
+          "frame": 27,
+          "kind": "wood",
+          "phase_tick": 107,
+          "record": {
+            "at": "(39.37894, 0.0, 24.1439)",
+            "hits": 1,
+            "orbit_envelope": 2.71,
+            "source_edge_distance": 4.28882360458374
+          }
+        },
+        {
+          "action": "pause complete",
+          "frame": 45,
+          "kind": "wood",
+          "phase_tick": 177,
+          "record": {
+            "hits": 1,
+            "no_ghost_hit": true
+          }
+        },
+        {
+          "action": "different flank and pinch",
+          "frame": 45,
+          "kind": "wood",
+          "phase_tick": 177,
+          "record": {
+            "zoom": 2.0
+          }
+        },
+        {
+          "action": "depleted",
+          "frame": 87,
+          "kind": "wood",
+          "phase_tick": 348,
+          "record": {
+            "actually_depleted": true,
+            "hits": 3
+          }
+        },
+        {
+          "action": "picked up",
+          "frame": 92,
+          "kind": "wood",
+          "phase_tick": 365,
+          "record": {
+            "units": 3
+          }
+        },
+        {
+          "action": "returned",
+          "frame": 162,
+          "kind": "wood",
+          "phase_tick": 648,
+          "record": {
+            "present": true
+          }
+        }
+      ],
+      "checks": {
+        "approached": true,
+        "contacts": [
+          {
+            "seconds": 0.6,
+            "target": "HarvestPine15",
+            "turn": 2
+          },
+          {
+            "seconds": 0.490000000000004,
+            "target": "HarvestPine15",
+            "turn": 6
+          },
+          {
+            "seconds": 0.5,
+            "target": "HarvestPine15",
+            "turn": 7
+          }
+        ],
+        "depleted": true,
+        "expected": 3,
+        "hits_before_exit": 1,
+        "hits_during_pause": 1,
+        "no_ghost_hit": true,
+        "pass": true,
+        "quantity": 3,
+        "resumed": true,
+        "returned": true,
+        "stable_zoom": true,
+        "withdrew": true
+      },
+      "depleted_to_available_ticks": 300,
+      "physics_hz": 60,
+      "depleted_to_available_seconds": 5.0,
+      "display_units_for_credited_bundles": 30
+    },
+    "stone": {
+      "target": "HarvestStone2",
+      "source_id": "t09-reentry-stone",
+      "panels": [
+        {
+          "frame_zero_based": 167,
+          "video_seconds": 11.1333,
+          "native_crop_ltrb": [
+            0,
+            0,
+            640,
+            360
+          ],
+          "phase": "Approach",
+          "observed": "Camp compass reads 50 m. The lead closes on the quarry.",
+          "full_decoded_rgb_sha256": "12790ce8a3df1ed967e522c3bc50e82717ebad2b464de8b3935d1af86f726bb6"
+        },
+        {
+          "frame_zero_based": 178,
+          "video_seconds": 11.8667,
+          "native_crop_ltrb": [
+            196,
+            65,
+            494,
+            243
+          ],
+          "phase": "First accepted hit",
+          "observed": "First of three contacts recorded against HarvestStone2.",
+          "full_decoded_rgb_sha256": "fabb5934f0d302d16df72bff648144890ee68f2a170e187ba3599e1586522157"
+        },
+        {
+          "frame_zero_based": 245,
+          "video_seconds": 16.3333,
+          "native_crop_ltrb": [
+            216,
+            112,
+            397,
+            225
+          ],
+          "phase": "Depletion and loose stone",
+          "observed": "The quarry fragments after recorded depletion at f243.",
+          "full_decoded_rgb_sha256": "d7990d858fbf5f559e8a0986bbca24d3406220c6cb40bac54aa056cc2dd7a05e"
+        },
+        {
+          "frame_zero_based": 253,
+          "video_seconds": 16.8667,
+          "native_crop_ltrb": [
+            199,
+            105,
+            438,
+            237
+          ],
+          "phase": "Collection and carry",
+          "observed": "Pickup was recorded at f247. Stone travels with the lead.",
+          "full_decoded_rgb_sha256": "c3fbcaa91461044c71ed260d0177151a2ba1e3c3993fce8c6c567761a11a9bfe"
+        },
+        {
+          "frame_zero_based": 308,
+          "video_seconds": 20.5333,
+          "native_crop_ltrb": [
+            166,
+            111,
+            361,
+            258
+          ],
+          "phase": "Empty location during cooldown",
+          "observed": "The snow below the neighboring quarry is clear.",
+          "full_decoded_rgb_sha256": "66bee0135dd220c4cccc34194ffb91aed5ea6c82dbfa15b650600ae2b0a181ef"
+        },
+        {
+          "frame_zero_based": 318,
+          "video_seconds": 21.2,
+          "native_crop_ltrb": [
+            166,
+            111,
+            361,
+            258
+          ],
+          "phase": "Same quarry available again",
+          "observed": "The quarry returns below its neighbor after 300 physics ticks.",
+          "full_decoded_rgb_sha256": "71b33ca4cc7659ba8c48dd335f3a62454644c76db398c88014052300fbd8a207"
+        }
+      ],
+      "native_script_markers": [
+        {
+          "action": "initial approach",
+          "frame": 167,
+          "kind": "stone",
+          "phase_tick": 0,
+          "record": {
+            "target": "HarvestStone2",
+            "zoom": 2.0
+          }
+        },
+        {
+          "action": "first impact",
+          "frame": 178,
+          "kind": "stone",
+          "phase_tick": 43,
+          "record": {
+            "at": "(44.33763, 0.0, 21.01888)",
+            "hits": 1
+          }
+        },
+        {
+          "action": "out of reach",
+          "frame": 198,
+          "kind": "stone",
+          "phase_tick": 121,
+          "record": {
+            "at": "(47.38232, 0.0, 17.8637)",
+            "hits": 1,
+            "orbit_envelope": 2.71,
+            "source_edge_distance": 4.08773708343506
+          }
+        },
+        {
+          "action": "pause complete",
+          "frame": 215,
+          "kind": "stone",
+          "phase_tick": 191,
+          "record": {
+            "hits": 1,
+            "no_ghost_hit": true
+          }
+        },
+        {
+          "action": "different flank and pinch",
+          "frame": 215,
+          "kind": "stone",
+          "phase_tick": 191,
+          "record": {
+            "zoom": 1.0
+          }
+        },
+        {
+          "action": "depleted",
+          "frame": 243,
+          "kind": "stone",
+          "phase_tick": 303,
+          "record": {
+            "actually_depleted": true,
+            "hits": 3
+          }
+        },
+        {
+          "action": "picked up",
+          "frame": 247,
+          "kind": "stone",
+          "phase_tick": 320,
+          "record": {
+            "units": 6
+          }
+        },
+        {
+          "action": "returned",
+          "frame": 318,
+          "kind": "stone",
+          "phase_tick": 603,
+          "record": {
+            "present": true
+          }
+        }
+      ],
+      "checks": {
+        "approached": true,
+        "contacts": [
+          {
+            "seconds": 0.516666666666667,
+            "target": "HarvestStone2",
+            "turn": 15
+          },
+          {
+            "seconds": 0.590000000000005,
+            "target": "HarvestStone2",
+            "turn": 19
+          },
+          {
+            "seconds": 0.6,
+            "target": "HarvestStone2",
+            "turn": 20
+          }
+        ],
+        "depleted": true,
+        "expected": 6,
+        "hits_before_exit": 1,
+        "hits_during_pause": 1,
+        "no_ghost_hit": true,
+        "pass": true,
+        "quantity": 6,
+        "resumed": true,
+        "returned": true,
+        "stable_zoom": true,
+        "withdrew": true
+      },
+      "depleted_to_available_ticks": 300,
+      "physics_hz": 60,
+      "depleted_to_available_seconds": 5.0,
+      "display_units_for_credited_bundles": 60
+    }
+  },
+  "target_signals": {
+    "rendered_gathering_label": "Gathering",
+    "rendered_navigation_target": "Camp plot and distance-to-camp",
+    "target_validation": "Each physical strike was matched to the named tree or quarry in the native run. The footage shows a generic gathering objective and a compass pointing to camp. It does not establish a resource-specific world marker.",
+    "display_currency": "10 displayed units per nonfuel inventory bundle. Additional nearby resources may affect the complete displayed total after the tagged pickup."
+  },
+  "wolf_clip": {
+    "recorded_runtime": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+    "full_scene_files_verified": 976,
+    "source_path": "quarry/Quarry-and-wolf.mp4",
+    "source_file": {
+      "file": "Quarry-and-wolf.mp4",
+      "bytes": 3129392,
+      "sha256": "4dbb84c24c5898e2adf902e0810952bb661f0bdfa53465c3cca9c3c04019733d",
+      "git_blob": "534f47f298613e5f9d7f2e48d79655dee21fc5a5"
+    },
+    "gameplay_receipt": {
+      "file": "Gameplay.json",
+      "bytes": 78145,
+      "sha256": "04f954bc922189d6f86869ff253154b85666d29b1602fc25c1703ed1bbc566cf",
+      "git_blob": "135d768449e81aabc28a006d8162f4dc6726d6f4"
+    },
+    "media_receipt": {
+      "file": "Media-verification.json",
+      "bytes": 2561,
+      "sha256": "1af9aa25f05b7bbfb80e027e558b80621da226e5615fa5466fff7337c4feef71",
+      "git_blob": "79752859c986a4c69bf355ae674db2107c74dbe4"
+    },
+    "scope": "Controlled encounter starting near the authentic source. Ordinary screen stick, unmodified production camera, live 60 Hz mechanics, default music and effects. Deterministic 30 fps movie writing on X11 llvmpipe, not measured device FPS.",
+    "fixture_setup": "Production quarry; QA positions the lead and adds a live wolf within sight. Production AI controls brace, lunge, damage and defeat. This fixture covers encounter visibility, not spontaneous spawn timing.",
+    "fps": 30,
+    "source_range": {
+      "first_frame_inclusive": 6,
+      "end_exclusive": 170,
+      "first_stereo_sample_frame": 9600,
+      "end_stereo_sample_frame_exclusive": 272000
+    },
+    "panels": [
+      {
+        "frame_zero_based": 0,
+        "video_seconds": 0.0,
+        "native_frame_rgb_sha256": "fa3f648151c0328502cc31b5935e395764b5352a6724922d53e957f700570a3c",
+        "two_ui_crops_ltrb": [
+          [
+            7,
+            6,
+            278,
+            213
+          ],
+          [
+            17,
+            83,
+            231,
+            131
+          ]
+        ],
+        "observed": "Gathering objective; the nearby-threat warning is already visible."
+      },
+      {
+        "frame_zero_based": 20,
+        "video_seconds": 0.6667,
+        "native_frame_rgb_sha256": "19d386409252247c724d7697bb281a5ebb57430aeef7dbfd1796d380530f3a9d",
+        "two_ui_crops_ltrb": [
+          [
+            7,
+            6,
+            278,
+            213
+          ],
+          [
+            17,
+            83,
+            231,
+            131
+          ]
+        ],
+        "observed": "Defending objective; the warning and character HP remain visible."
+      },
+      {
+        "frame_zero_based": 40,
+        "video_seconds": 1.3333,
+        "native_frame_rgb_sha256": "a0c828328eed32a9d8d266e9e59e06eb7cbcbae17a5936ed6e90802c244d2b9c",
+        "two_ui_crops_ltrb": [
+          [
+            7,
+            6,
+            278,
+            213
+          ],
+          [
+            17,
+            83,
+            231,
+            131
+          ]
+        ],
+        "observed": "The damage notice replaces the warning. HP falls from 30 to 28."
+      },
+      {
+        "frame_zero_based": 118,
+        "video_seconds": 3.9333,
+        "native_frame_rgb_sha256": "a8ec82ef3f204eaa4cfc4dfe904e873a762456bc74011ed2695317aabe319952",
+        "two_ui_crops_ltrb": [
+          [
+            7,
+            6,
+            278,
+            213
+          ],
+          [
+            17,
+            83,
+            231,
+            131
+          ]
+        ],
+        "observed": "Gathering resumes after the wolf is defeated. HP reads 26/30."
+      }
+    ],
+    "physics_event_clock": [
+      {
+        "t": 0.733,
+        "event": "impact_stone"
+      },
+      {
+        "t": 0.95,
+        "event": "wolf_brace"
+      },
+      {
+        "t": 1.45,
+        "event": "player_hurt"
+      },
+      {
+        "t": 1.633,
+        "event": "impact_stone"
+      },
+      {
+        "t": 2.2,
+        "event": "wolf_brace"
+      },
+      {
+        "t": 2.517,
+        "event": "impact_stone"
+      },
+      {
+        "t": 2.517,
+        "event": "deplete_stone"
+      },
+      {
+        "t": 2.517,
+        "event": "drop_stone"
+      },
+      {
+        "t": 2.7,
+        "event": "player_hurt"
+      },
+      {
+        "t": 2.983,
+        "event": "defeat"
+      }
+    ],
+    "movie_clock": "Decoded indices count from the cropped MP4 start. Engine event seconds measure the separate simulation clock.",
+    "api_evidence": [
+      {
+        "file": "field_hud.gd",
+        "bytes": 24894,
+        "sha256": "a322e29ef81a7e350d40c486e22c1a2e1922bb2e72d32663cf26e4babfb27b0e",
+        "git_blob": "21383504a7217ecf198bb3cd6a0c5b78a2fd8aca",
+        "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_hud.gd"
+      },
+      {
+        "file": "field_context.gd",
+        "bytes": 10789,
+        "sha256": "37b49f867afa63ac1d0cfdd59b31409e64745fd84daeec798495f843d2f367b0",
+        "git_blob": "a9aa0bce9fab52a7ef2ea342fd643794657d9067",
+        "url": "https://github.com/ksolo21-web/HAVENLINE/blob/b7d888cf57a8f2373373f2804e6f39513dfea950/HavenlineLevel1/field_context.gd"
+      }
+    ]
+  },
+  "boards": [
+    {
+      "file": "Quarry-and-wolf-alert.jpg",
+      "bytes": 291688,
+      "sha256": "0bdd3bff03b2450d088cf47c9c40dbaf993ab91e57b32a9e845a86884d33e2ec",
+      "git_blob": "be9d7f692afe59455b5f981b6f0999544afcd5f1"
+    },
+    {
+      "file": "Stone-cycle.jpg",
+      "bytes": 205449,
+      "sha256": "79cb889b30e9cef58b036448406c13b92aa35e6b54ed673da60acb646956536b",
+      "git_blob": "977fa65dca6d1b154a44be0c45cc738dbe2c5322"
+    },
+    {
+      "file": "Wood-cycle.jpg",
+      "bytes": 207545,
+      "sha256": "78a55aac48a31885b71d61a5bf0d5f74fdba4ad560e4826c668788854935ef8c",
+      "git_blob": "94d1beb9c742475d8e19656de61c5cb0bd1b9697"
+    }
+  ]
+}
