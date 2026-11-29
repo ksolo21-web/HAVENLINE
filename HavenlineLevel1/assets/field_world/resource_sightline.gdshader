@@ -40,7 +40,9 @@ float pine_occlusion(vec3 feet, vec3 eye) {
 	vec3 offset = crown_center - feet - vec3(0.0, 0.78, 0.0);
 	float depth = dot(offset, eye);
 	vec3 projected = offset - eye * depth;
-	float foreground = smoothstep(-0.03, 0.18, depth) * (1.0 - smoothstep(4.15, 4.4, depth));
+	// The near-facing skirt can still cover the player when the crown
+	// center is alongside them. Uncover that shared depth gradually.
+	float foreground = smoothstep(-0.32, 0.07, depth) * (1.0 - smoothstep(4.15, 4.4, depth));
 	float center_weight = 1.0 - smoothstep(0.57, 1.30, length(projected));
 	return foreground * center_weight;
 }
