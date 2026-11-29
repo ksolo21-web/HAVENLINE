@@ -1,8 +1,8 @@
 # T09 harvesting, combat and collection review
 
-**Gameplay candidate** [b7d888cf](https://github.com/ksolo21-web/HAVENLINE/commit/b7d888cf57a8f2373373f2804e6f39513dfea950). This review applies to the field-opening scene on the T09 beta branch. [Source lineage for each recording](Source-lineage.md)
+**Gameplay candidate** [df0bfdbd](https://github.com/ksolo21-web/HAVENLINE/commit/df0bfdbd8fd3c2dcac606ca81f4db54d00979114). This review applies to the field-opening scene on the T09 beta branch. [Source lineage for each recording](Source-lineage.md)
 
-C2 geometry, C3 gameplay and C5 motion passed all 17 mandatory dimensions at 10/10. C4 scored 8/10 on each of six dimensions and marked temporal coverage incomplete. The review calls for continuous evidence from field pickup through camp entry to warehouse delivery. [C2](Critic-review/C2-harness.json) · [C3](Critic-review/C3-harness.json) · [C4 observations and scores](Critic-review/C4-first-scored/critic-record.json) · [C5](Critic-review/C5-harness.json)
+The new gameplay candidate is in independent review. The last fully scored predecessor, b7d888cf, reached exact 10 on 17 of 23 mandatory dimensions. C4 scored 8 on each of its six dimensions. The new candidate repairs wrong resource quantities, hidden threat feedback, competing directions and obscured quarry contact. The earlier scores apply to their original candidate. [Original scored review](Critic-review/C4-first-scored/critic-record.json) · [Inventory corrections](Storage-and-context/README.md) · [Field HUD and target labels](Field-feedback/Readback.md) · [Quarry and threat readback](Field-feedback/Continuous-pursuit/README.md)
 
 | What to inspect | Evidence |
 | --- | --- |
