@@ -1,0 +1,151 @@
+{
+  "tested_baseline": "0b8c488e3cbb1a916306d6f99bcd1de7bf6653a8",
+  "godot": "4.7.2-stable (official)",
+  "renderer": "headless",
+  "check_count": 85,
+  "passed": 85,
+  "source_file_hashes": {
+    "project/tests/t11_baked_shelter_camera.gd": {
+      "sha256": "23e4211d7530c6f2b9ec021237e54aa7b5d3cef69b8e69ab3529f9a2f49a07e5",
+      "git_blob": "acdce003571726b5ff8641f2711bb295f6cbe1a2"
+    },
+    "project/tests/qa_t11_baked_shelter_projection.gd": {
+      "sha256": "a06e29a08989acd46e62ba825d0c39b6058b213d21b9dbca7d6550c13394d473",
+      "git_blob": "961fee49d46ceefdaecdeb47c170986e1365a703"
+    },
+    "project/tests/qa_t11_bake_projection_supports.gd": {
+      "sha256": "07969cfb030f0b003d687910c461a9043f32cee62c4699cb6e3bcc396f3d44b2",
+      "git_blob": "4de497eb3fec89f0a221b6df2934bb0104418c5c"
+    },
+    "project/tests/qa_t11_export_projection_vertices.gd": {
+      "sha256": "6f2ae5011ecd367e808d11855e57bf47225859dc1fd304408a7596f9461659f1",
+      "git_blob": "358c147018b07dacb5992c2ea9e03fc166762000"
+    },
+    "project/tests/fixtures/t11_shelter/starter_projection_supports.json": {
+      "sha256": "9668f2712d6c4d3b3e77b6335eb012172885fce6c176dafed54452a0c1f6ce0a",
+      "git_blob": "632b368b1a16050bd4ec13d2766a00fa5f49ddfb"
+    },
+    "staged/bake_t11_starter_hull.py": {
+      "sha256": "70ce37a6fda7c663d6e1fc8e1eafeb0ff153fdcb542fb355d3dae6016dbfbe34",
+      "git_blob": "319b6148f8ec3e38d97c89effd0877176a03d2bb"
+    }
+  },
+  "asset_manifest": {
+    "asset_sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+    "imported_vertex_sha256": "2215bae6853b7561ae330c2639c6d52a644ca6175d40913b45f10b795e90f830",
+    "authored_vertex_count": 83571,
+    "hull_vertex_count": 326,
+    "maximum_plane_residual": 4.440892098500626e-16
+  },
+  "world_control_raster_cases": [
+    "(1080, 2520)/Large UI",
+    "(1080, 2520)/standard",
+    "(2184, 1968)/Large UI",
+    "(2184, 1968)/standard"
+  ],
+  "scope_exclusions": [
+    "production authority",
+    "native mobile frame rate",
+    "graphics quality",
+    "real reinforced asset"
+  ],
+  "probe": {
+    "fallback_builds": 3,
+    "fixed_support_builds": 1,
+    "hull_support_builds": 7,
+    "scope": "headless test only; not player-frame performance",
+    "single_call_us": {
+      "oracle": 24943,
+      "supports": 12
+    },
+    "source_sha": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+    "vertices_visited": 85905
+  },
+  "checks": {
+    "(1080, 2520)/Large UI OS-style interruption closes inspection, prevents reopen, clears captured touch": true,
+    "(1080, 2520)/Large UI applied 2x camera fits shelter and player outside real HUD": true,
+    "(1080, 2520)/Large UI back-to-back approach reenters through normal movement": true,
+    "(1080, 2520)/Large UI collapse restores fit": true,
+    "(1080, 2520)/Large UI departing after interruption permits fresh inspection": true,
+    "(1080, 2520)/Large UI first setup has ordinary camera and Compact is dormant": true,
+    "(1080, 2520)/Large UI fixed model and camera basis build exact projection once": true,
+    "(1080, 2520)/Large UI movement exit restores ordinary HUD and camera at unchanged zoom": true,
+    "(1080, 2520)/Large UI objective ticket is reachable and expanded": true,
+    "(1080, 2520)/Large UI ordinary movement approaches and enters inspection": true,
+    "(1080, 2520)/standard OS-style interruption closes inspection, prevents reopen, clears captured touch": true,
+    "(1080, 2520)/standard applied 2x camera fits shelter and player outside real HUD": true,
+    "(1080, 2520)/standard back-to-back approach reenters through normal movement": true,
+    "(1080, 2520)/standard collapse restores fit": true,
+    "(1080, 2520)/standard departing after interruption permits fresh inspection": true,
+    "(1080, 2520)/standard first setup has ordinary camera and Compact is dormant": true,
+    "(1080, 2520)/standard fixed model and camera basis build exact projection once": true,
+    "(1080, 2520)/standard movement exit restores ordinary HUD and camera at unchanged zoom": true,
+    "(1080, 2520)/standard objective ticket is reachable and expanded": true,
+    "(1080, 2520)/standard ordinary movement approaches and enters inspection": true,
+    "(2184, 1968)/Large UI OS-style interruption closes inspection, prevents reopen, clears captured touch": true,
+    "(2184, 1968)/Large UI applied 2x camera fits shelter and player outside real HUD": true,
+    "(2184, 1968)/Large UI back-to-back approach reenters through normal movement": true,
+    "(2184, 1968)/Large UI collapse restores fit": true,
+    "(2184, 1968)/Large UI departing after interruption permits fresh inspection": true,
+    "(2184, 1968)/Large UI expanded inner does not mislabel ordinary fallback as framed": true,
+    "(2184, 1968)/Large UI first setup has ordinary camera and Compact is dormant": true,
+    "(2184, 1968)/Large UI fixed model and camera basis build exact projection once": true,
+    "(2184, 1968)/Large UI movement exit restores ordinary HUD and camera at unchanged zoom": true,
+    "(2184, 1968)/Large UI objective ticket is reachable and expanded": true,
+    "(2184, 1968)/Large UI ordinary movement approaches and enters inspection": true,
+    "(2184, 1968)/standard OS-style interruption closes inspection, prevents reopen, clears captured touch": true,
+    "(2184, 1968)/standard applied 2x camera fits shelter and player outside real HUD": true,
+    "(2184, 1968)/standard back-to-back approach reenters through normal movement": true,
+    "(2184, 1968)/standard collapse restores fit": true,
+    "(2184, 1968)/standard departing after interruption permits fresh inspection": true,
+    "(2184, 1968)/standard expanded inner does not mislabel ordinary fallback as framed": true,
+    "(2184, 1968)/standard first setup has ordinary camera and Compact is dormant": true,
+    "(2184, 1968)/standard fixed model and camera basis build exact projection once": true,
+    "(2184, 1968)/standard movement exit restores ordinary HUD and camera at unchanged zoom": true,
+    "(2184, 1968)/standard objective ticket is reachable and expanded": true,
+    "(2184, 1968)/standard ordinary movement approaches and enters inspection": true,
+    "all four whole-scene 2x demonstrations use four baked support points": true,
+    "all_existing_offers: camp built": true,
+    "alternate camera basis uses the exact offline convex hull": true,
+    "alternate mesh scale keeps oracle parity without full scan": true,
+    "arbitrary translations never rescan starter vertices": true,
+    "baked rectangle matches independent 83,571-vertex oracle": true,
+    "baseline mesh fits at (1080, 2520) at 1.0x": true,
+    "baseline mesh fits at (2184, 1968) at 1.0x": true,
+    "bind exact source-approved starter": true,
+    "camera probe starts inside the camp": true,
+    "distinct same-position mesh invalidates and uses exact witness bounds": true,
+    "exact imported starter binds": true,
+    "first_expansion: camp built": true,
+    "focus trial avoids modeled HUD panels at (1080, 2520) at 1.6x": true,
+    "focus trial avoids modeled HUD panels at (1080, 2520) at 2.0x": true,
+    "focus trial avoids modeled HUD panels at (2184, 1968) at 1.6x": true,
+    "focus trial keeps both subject envelopes inside safe view at (1080, 2520) at 1.6x": true,
+    "focus trial keeps both subject envelopes inside safe view at (1080, 2520) at 2.0x": true,
+    "focus trial keeps both subject envelopes inside safe view at (2184, 1968) at 1.6x": true,
+    "focus trial keeps mesh in frame at (1080, 2520) at 1.6x": true,
+    "focus trial keeps mesh in frame at (1080, 2520) at 2.0x": true,
+    "focus trial keeps mesh in frame at (2184, 1968) at 1.6x": true,
+    "furnace_camp: camp built": true,
+    "in-place witness change invalidates current mesh cache": true,
+    "inspection neither funds nor debits an offer": true,
+    "isolated placement debits nothing and adds no saved layout": true,
+    "isolated start and approach are playable field positions": true,
+    "large inner objective chip projection can fit without removing other modeled HUD": true,
+    "late fixture has all eight paid conveyor routes": true,
+    "mesh envelope ground aligned at provisional height": true,
+    "mesh installed in isolated Level 1 scene": true,
+    "one imported authored mesh": true,
+    "original resource rebound after witness restores authored bounds": true,
+    "resource mutation notification discards staged bake": true,
+    "second expansion shares a stable site with the paid camp": true,
+    "second-expansion candidate available": true,
+    "second_expansion: camp built": true,
+    "standard inner objective chip projection can fit without removing other modeled HUD": true,
+    "translated authored rectangle (-4.5, 0.0, 3.2)": true,
+    "translated authored rectangle (0.31, 0.22, 0.48)": true,
+    "translated authored rectangle (18.5, -2.0, -4.0)": true,
+    "unchanged instance, basis and pose reuses cache": true,
+    "unknown digest never binds the starter manifest": true
+  }
+}
