@@ -49,6 +49,8 @@ var phase := Phase.LOCKED
 var site_eligible := false
 var token := 0
 var reveal_count := 0
+var raster_samples := {}
+var capture_stage := "starter-complete"
 var capture_directory := ""
 var capture_resolution := Vector2i(540, 1260)
 var captured: Array[String] = []
@@ -245,7 +247,7 @@ func verify_display(label: String, expected: int, visible_now: bool, overlay: Ma
 
 func capture(label: String) -> void:
 	# Resource-limited paid-camp diagnostic captures only the installed pair.
-	if (not capture_directory.is_empty() or "--t11-complete-only" in OS.get_cmdline_user_args()) and label != "starter-complete":
+	if (not capture_directory.is_empty() or "--t11-complete-only" in OS.get_cmdline_user_args()) and label != capture_stage:
 		return
 	if capture_directory.is_empty() and not visual_fit_probes:
 		return
@@ -275,6 +277,12 @@ func capture(label: String) -> void:
 		verify("%s at %.1fx cue avoids scene and HUD" % [label, zoom], verify_cue("%s at %.1fx" % [label, zoom]))
 		if capture_directory.is_empty():
 			continue
+		var previous_scale := root.scaling_3d_scale
+		if "--t11-independent-3d" in OS.get_cmdline_user_args():
+			root.scaling_3d_scale = 1.0 / 6.0
+		var metrics := {"window": str(root.size), "logical_view": str(root.get_visible_rect()), "content_scale_size": str(root.content_scale_size), "content_scale_factor": root.content_scale_factor, "3d_scale_before": previous_scale, "3d_scale_at_draw": root.scaling_3d_scale, "interactive_hud_rects": visible_hud_rects().map(func(r): return str(r))}
+		raster_samples[sample] = metrics
+		print("T11_RASTER_AT_DRAW " + JSON.stringify(metrics))
 		RenderingServer.force_draw()
 		var pixels := root.get_texture().get_image()
 		var file_name := "%s-at-%sx.png" % [label, zoom]
@@ -292,6 +300,15 @@ func run() -> void:
 	if "--t11-software-low-shadow" in args:
 		capture_resolution = Vector2i(364, 328)
 		RenderingServer.directional_shadow_atlas_set_size(1024,true)
+	for arg in args:
+		if arg.begins_with("--t11-stage="):
+			capture_stage = arg.trim_prefix("--t11-stage=")
+	if capture_stage not in ["starter-eligible", "starter-preview", "starter-pending", "starter-cancelled", "starter-complete"]:
+		push_error("Unsupported presentation stage.")
+		quit(2)
+		return
+	if "--t11-independent-3d" in args:
+		capture_resolution = Vector2i(2184, 1968)
 	if not profile.configure(args):
 		push_error("An isolated, marked /tmp profile is required.")
 		quit(2)
@@ -433,6 +450,7 @@ func run() -> void:
 	verify("only matching accepted witness completes", accepted_token > rejected_token and settle(accepted_token, true))
 	verify_display("completed shelter uses the original materials", Phase.COMPLETE, true, null)
 	await capture("starter-complete")
+	if not capture_directory.is_empty(): verify("exactly one requested phase captured", captured == ["%s-at-2.0x.png" % capture_stage])
 	verify("completed asset hash is exact and reveal count is one", witness.sha256 == ASSET_SHA and witness.generation == accepted_token and reveal_count == 1)
 	verify("authored geometry ground-aligned at rehearsal scale", absf((authored.global_transform * authored.get_aabb()).position.y) < .001)
 	verify("duplicate acceptance cannot reveal again", not settle(accepted_token, true) and reveal_count == 1)
@@ -459,5 +477,5 @@ func run() -> void:
 	combined = null
 	field.queue_free()
 	await process_frame
-	print("T11_SHELTER_PRESENTATION " + JSON.stringify({"checks": checks, "qa_only": true, "device": DisplayServer.get_name(), "captures": captured, "cue_bounds": cue_bounds, "applied_framing": framing, "cold_paid": cold_paid, "large_ui": large, "simulated_fold_inner": inner, "reduced_motion_and_muted": quiet, "witness": witness, "reveal_count": reveal_count, "site": str(SITE), "save_sha256": save_before, "native_purchase_or_layout_changed_by_rehearsal": false, "scope": "Unpriced rehearsal; no production transaction, actual durability, rendering verdict, reinforced catalogue, animation or device approval."}))
+	print("T11_SHELTER_PRESENTATION " + JSON.stringify({"checks": checks, "qa_only": true, "device": DisplayServer.get_name(), "captures": captured, "raster_samples": raster_samples, "cue_bounds": cue_bounds, "applied_framing": framing, "cold_paid": cold_paid, "large_ui": large, "simulated_fold_inner": inner, "reduced_motion_and_muted": quiet, "witness": witness, "reveal_count": reveal_count, "site": str(SITE), "save_sha256": save_before, "native_purchase_or_layout_changed_by_rehearsal": false, "scope": "Unpriced rehearsal; no production transaction, actual durability, rendering verdict, reinforced catalogue, animation or device approval."}))
 	quit(1 if checks.values().has(false) else 0)
