@@ -177,7 +177,9 @@ func run() -> void:
 			field.set_zoom_ratio(zoom)
 			hud.reflow();compass.refresh()
 			var anchor:=Vector2(floorf(hud.counts_area.end.x-compass.size.x),ceilf(hud.counts_area.end.y+8.))
-			var possible:bool=anchor.x>=maxf(hud.plate.position.x+hud.plate.size.x,hud.objective.position.x+hud.objective.size.x)+8.
+			var minimum_x:=ceilf(maxf(hud.plate.position.x+hud.plate.size.x,hud.objective.position.x+hud.objective.size.x)+8.)
+			var possible:bool=minimum_x<=ceilf(hud.counts_area.end.x-compass.size.x) and maxf(minimum_x,anchor.x)+compass.size.x<=hud._safe_rect().end.x
+			anchor.x=maxf(anchor.x,minimum_x)
 			check("cargo lane large UI %.1fx "%zoom+entry[1],compass.visible and ((compass.position==anchor) if possible else compass.position.x==roundf(hud._safe_rect().position.x)) and not compass.get_global_rect().intersects(hud.objective.get_global_rect()))
 		await shot("storehouse-large-pinch-"+entry[1])
 		field.set_zoom_ratio(1.)
@@ -193,6 +195,28 @@ func run() -> void:
 		check("second hit keeps threat "+entry[1],hud.threat_chip.visible and hud.damage_text.accessibility_name=="2 damage received")
 		records[entry[1]]={"threat_rect":str(a),"damage_rect":str(b),"screen":str(root.size)}
 		await shot("threat-damage-"+entry[1])
+	# This open Fold portrait has a 243.09 px rail anchor and needs 244 px to clear the identity.
+	root.size=Vector2i(1968,2184)
+	if not field.access.values.large_ui:field.change_accessibility("large_ui")
+	await process_frame
+	await process_frame
+	hud.camp_dock.tracking="depot"
+	hud.camp_dock.tracking_name="Storehouse"
+	for zoom in [1.,2.]:
+		field.set_zoom_ratio(zoom)
+		hud.field_status(field.inventory.carried,"Defending")
+		hud.set_threat(true)
+		hud.reflow()
+		compass.refresh()
+		var panel:Rect2=compass.get_global_rect()
+		var wanted_y:=ceilf(hud.counts_area.end.y+8.)
+		var rail:float=hud.counts_area.end.x-compass.size.x
+		check("Fold7 inner portrait Large %.1fx clears physical contact lane"%zoom,compass.visible and compass.label.text.begins_with("Storehouse") and floori(rail)==243 and panel.position==Vector2(244.,wanted_y) and panel.position.x-hud.plate.get_global_rect().end.x>=8. and hud._safe_rect().encloses(panel) and not panel.intersects(hud.objective.get_global_rect()) and not panel.intersects(hud.counts_area))
+		records["fold7_inner_large_%.1f"%zoom]={"panel":str(panel),"objective":str(hud.objective.get_global_rect()),"rail_x":rail,"identity":str(hud.plate.get_global_rect()),"canvas":str(root.get_visible_rect().size)}
+	# A wider genuine tracked name cannot fit below this rail and retains the left lane.
+	hud.camp_dock.tracking_name="Reinforced storage house loading apron"
+	compass.refresh()
+	check("wide tracked name preserves safe left fallback",compass.visible and compass.position.x==roundf(hud._safe_rect().position.x) and compass.position.y>=hud.objective.get_global_rect().end.y+7.5 and hud._safe_rect().encloses(compass.get_global_rect()))
 	print("FIELD_CLARITY ",JSON.stringify({"checks":passed,"observed":records}))
 	await Session.drain_field_audio(self,field)
 	field.queue_free()

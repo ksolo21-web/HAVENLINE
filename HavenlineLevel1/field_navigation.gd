@@ -78,8 +78,11 @@ func reflow() -> void:
 	var chosen:bool=destination.is_empty() and not hud.camp_dock.tracking.is_empty()
 	if world.field_ready and (hud.nearby_threat or destination=="Storehouse" or chosen):
 		var right: Vector2 = hud.counts_area.end
-		var x := floorf(right.x-size.x)
-		if x >= maxf(hud.plate.position.x+hud.plate.size.x,hud.objective.position.x+hud.objective.size.x)+8.:
+		var aligned_x := right.x-size.x
+		var minimum_x := ceilf(maxf(hud.plate.position.x+hud.plate.size.x,hud.objective.position.x+hud.objective.size.x)+8.)
+		# Round inward at a fractional rail edge when that preserves the eight-pixel gutter.
+		var x := maxf(floorf(aligned_x),minimum_x)
+		if x<=ceilf(aligned_x) and x+size.x<=safe.end.x:
 			position=Vector2(x,ceilf(right.y+8.))
 
 func _process(_dt: float) -> void:

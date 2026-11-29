@@ -96,11 +96,17 @@ func live() -> void:
 	field._persist_world()
 	await photograph("00-cooker-unpaid")
 	verify("Unowned cooker cannot be placed",not layout.relocate(COOKER,Vector2(4.75,2.75)))
-	var target=field.offer_floors[COOKER].global_position+Vector3(0,0,1.36)
-	await walk_to(target)
+	var plot: Node3D = field.offer_floors[COOKER]
+	# The runner can overshoot a point. Release the joystick upon reaching the printed edge.
+	for i in 200:
+		if field.Reach.plot_distance(plot, field.actor.global_position) <= .10:
+			break
+		move_to([plot.global_position.x, plot.global_position.z], .18)
+		await physics_frame
 	steer(Vector2.ZERO)
+	verify("Joystick reaches the cooker plot before payment", field.Reach.plot_distance(plot, field.actor.global_position) <= .10)
 	for i in 128: await physics_frame
-	verify("Cooker paid normally with the exact 120 wood and 80 stone",field.inventory.complete(COOKER) and field.inventory.build_order.count(COOKER)==1 and field.lakeshore.available)
+	verify("Cooker paid normally with the exact 120 wood and 80 stone",field.inventory.complete(COOKER) and field.inventory.paid[COOKER]=={"wood":12,"stone":8} and field.inventory.build_order.count(COOKER)==1 and field.lakeshore.available)
 	if not field.inventory.complete(COOKER): print("MISSING RECEIPT ",field.actor.position," ",field.inventory.paid[COOKER])
 	await photograph("01-cooker-paid-gameplay")
 	recording=not film_dir.is_empty()
