@@ -2,7 +2,7 @@
 
 **Gameplay candidate** [b7d888cf](https://github.com/ksolo21-web/HAVENLINE/commit/b7d888cf57a8f2373373f2804e6f39513dfea950). This review applies to the field-opening scene on the T09 beta branch. [Source lineage for each recording](Source-lineage.md)
 
-**C2, C3 and C5 passed every mandatory dimension at 10/10.** C4 is reviewing the complete natural-resource cycles, threat cues and warehouse transfer. [C2 geometry](Critic-review/C2-harness.json) · [C3 gameplay](Critic-review/C3-harness.json) · [C5 motion](Critic-review/C5-harness.json)
+C2 geometry, C3 gameplay and C5 motion passed all 17 mandatory dimensions at 10/10. C4 scored 8/10 on each of six dimensions and marked temporal coverage incomplete. The review calls for continuous evidence from field pickup through camp entry to warehouse delivery. [C2](Critic-review/C2-harness.json) · [C3](Critic-review/C3-harness.json) · [C4 observations and scores](Critic-review/C4-first-scored/critic-record.json) · [C5](Critic-review/C5-harness.json)
 
 | What to inspect | Evidence |
 | --- | --- |

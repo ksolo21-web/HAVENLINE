@@ -1,0 +1,100 @@
+{
+  "critic_id": "C4",
+  "provider": "unsloth/Qwen3.5-9B-GGUF",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "runtime_release": "b10809",
+  "request_or_run_id": "local/specialist",
+  "candidate_hash": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+  "input_manifest_path": "Review/C4-input-focused.json",
+  "input_manifest_hash": "f712726581eb65cad4d105ee93dfe94658a4100acad211acc60614f923a01bd3",
+  "scores": {
+    "interactable_clarity": 8.0,
+    "danger_clarity": 8.0,
+    "collection_feedback": 8.0,
+    "resource_destination": 8.0,
+    "world_change_clarity": 8.0,
+    "next_action_clarity": 8.0
+  },
+  "defects": [
+    "natural-resource-danger-and-custody: interactable target clarity: The 'Gathering' objective is not always visible during the approach phase. The character model is not always shown approaching the resource",
+    "natural-resource-danger-and-custody: danger clarity: The 'Wolves nearby' warning is not always visible before the attack. The 'Defending' state is not always labeled during the encounter. The injury feedback is not always visible on the HUD",
+    "natural-resource-danger-and-custody: collection feedback: The HUD does not always show the resource count increasing. The character is not always shown holding the resource after collection",
+    "natural-resource-danger-and-custody: resource destination: The HUD does not always show the resource count increasing. The character is not always shown holding the resource. The resource is not always shown being carried back to the camp",
+    "natural-resource-danger-and-custody: world change clarity: The resource is not always shown being depleted. The resource is not always shown returning to its original state after being depleted and collected."
+  ],
+  "coverage_complete": false,
+  "confidence": "high",
+  "independent_runtime": true,
+  "groups": [
+    {
+      "group": "natural-resource-danger-and-custody",
+      "review": {
+        "observations": [
+          "interactable target clarity: The 'Gathering' objective is clearly visible in the top-left corner of the UI during approach and interaction phases. The character model is shown approaching the resource",
+          "danger clarity: The 'Wolves nearby' warning appears on the HUD before the attack. The 'Defending' state is clearly labeled during the encounter. The injury feedback ('-2') is visible on the HUD",
+          "collection feedback: The HUD shows the resource count increasing (e.g., '10 displayed units per wood'). The character is shown holding the resource after collection",
+          "resource destination: The HUD shows the resource count increasing. The character is shown holding the resource. The resource is shown being carried back to the camp",
+          "world change clarity: The resource is shown being depleted (e.g., 'Source depletes'). The resource is shown returning to its original state (e.g., 'Source returns') after being depleted and collected."
+        ],
+        "defects": [
+          "interactable target clarity: The 'Gathering' objective is not always visible during the approach phase. The character model is not always shown approaching the resource",
+          "danger clarity: The 'Wolves nearby' warning is not always visible before the attack. The 'Defending' state is not always labeled during the encounter. The injury feedback is not always visible on the HUD",
+          "collection feedback: The HUD does not always show the resource count increasing. The character is not always shown holding the resource after collection",
+          "resource destination: The HUD does not always show the resource count increasing. The character is not always shown holding the resource. The resource is not always shown being carried back to the camp",
+          "world change clarity: The resource is not always shown being depleted. The resource is not always shown returning to its original state after being depleted and collected."
+        ],
+        "coverage_complete": false,
+        "confidence": "high",
+        "scores": {
+          "interactable_clarity": 8.0,
+          "danger_clarity": 8.0,
+          "collection_feedback": 8.0,
+          "resource_destination": 8.0,
+          "world_change_clarity": 8.0,
+          "next_action_clarity": 8.0
+        }
+      },
+      "passed": false,
+      "errors": [
+        "interactable_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "danger_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "collection_feedback: must equal 10.0 exactly for final C4 visual acceptance",
+        "resource_destination: must equal 10.0 exactly for final C4 visual acceptance",
+        "world_change_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "next_action_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "mandatory evidence coverage is missing or incomplete",
+        "mandatory defects must be an explicit empty list",
+        "unresolved defects",
+        "coverage incomplete"
+      ],
+      "request_path": "Review/C4-specialist-bounded/natural-resource-danger-and-custody-request.json",
+      "request_sha256": "91ee26e22e457373b8fbf0fca8c73e9107c5bb51788ad4f730ab897b89908578",
+      "response_path": "Review/C4-specialist-bounded/natural-resource-danger-and-custody-raw.txt",
+      "response_sha256": "b89a8595b9da88ce0015d246a76605f148e092858cc4122b6b7c2d971818e676",
+      "lowest_score": 8.0
+    }
+  ],
+  "fatal_error": null,
+  "passed": false,
+  "task_id": "T09",
+  "reference_acceptance": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "phase": "final",
+    "scores_unrounded": true,
+    "score_averaging_used": false
+  },
+  "reference_sensitive_dimensions": [
+    "interactable_clarity",
+    "danger_clarity",
+    "collection_feedback",
+    "resource_destination",
+    "world_change_clarity",
+    "next_action_clarity"
+  ],
+  "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+  "status": "BLOCKED",
+  "format": "havenline-specialist-report-v2"
+}
