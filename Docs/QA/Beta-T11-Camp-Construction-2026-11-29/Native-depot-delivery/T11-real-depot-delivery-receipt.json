@@ -1,0 +1,315 @@
+{
+  "base": "49a58f76e8907424de1682a355c25de02cb7e721",
+  "check_count": 24,
+  "cold": {
+    "anchor": [
+      -3.5,
+      2.32500004768372
+    ],
+    "asset_sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+    "checks": {
+      "cold body hydration leaves bytes and admission untouched": true,
+      "cold exact full authored shell hydrated at shared anchor without reveal": true,
+      "cold journal restores one valid completed receipt and exact carried/stored": true,
+      "exact native field scene cold boots its configured journal": true,
+      "exactly one test stage selected": true,
+      "private project and disposable profile positively marked": true
+    },
+    "cold_pid": 36,
+    "completed_primary": "4f1e90fed03d8f185da2110b4930f4f204aed16ea510ca79e8b9ffbd9fb6ba76",
+    "count": 6,
+    "max_single_tick_motion_m": 0.0,
+    "movement": [],
+    "optional_reveal": false,
+    "passed": true,
+    "qa_only": true,
+    "stage": "cold",
+    "total_motion_m": 0.0,
+    "total_physics_samples": 0
+  },
+  "engine": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+  "files_sha256": {
+    "cold.log": "79151a33be12ecc6f3a659da9b12f7f7e6684699a4a4e1924c1518bb532a9e07",
+    "private-depot-step-review.patch": "468e67bdb6d375d70868ba0dfc05c0c3c7cbf56a62849ed94437c219be85401f",
+    "project/qa_t11_delivery/real_depot_delivery.gd": "0d3c109ad189c085ef98c134ed022cb312b15e02cab8fd2d3fc35e2e06cb7f1a",
+    "run-depot-delivery.sh": "a840402a2c76847a6c7a3f6d52a0ef3f91f3d90c567d71a7e9bf62ea36169fd8",
+    "stage-depot-only.py": "1efeba43650ee416d1283edf6ef455bcb3822da2093e9f71cffe48fbc3cad4ac",
+    "writer.log": "568e0c56bbf351e915acf89fb86458b9adf28095e9cf7da812bd09d68af2a2c3"
+  },
+  "passed": true,
+  "scope": "private synthetic native QA, actual Godot touch and physical transfer with surrounding autonomous demand and ambient disk commits isolated; no production",
+  "writer": {
+    "admission_reason": "complete",
+    "automatic_work_stepping_isolated": true,
+    "checks": {
+      "actual field landed callback records correct 2 wood and 1 stone game events": true,
+      "actual touch locomotion navigates native rail aisles to storehouse loading apron": true,
+      "actual touch locomotion travels from depot apron to exterior construction arrival": true,
+      "carry holds exact synthetic recipe; native storage empty before normal movement": true,
+      "eligible stationary exterior admission uses only physically landed store stock once": true,
+      "exact native field scene cold boots its configured journal": true,
+      "exactly one test stage selected": true,
+      "native typed landing callbacks conserve all seeded goods exactly once": true,
+      "normal receiver queues and animates native carry-to-storage packets": true,
+      "one spare carried wood added outside depot for custody separation": true,
+      "only carried materials fixture-seeded": true,
+      "physical deposits did not alias a shelter completion or write the profile": true,
+      "private marker, explicit native receiver step, and synthetic writer selected": true,
+      "private project and disposable profile positively marked": true,
+      "same standing cannot write twice; exact native journal snapshot records delivered debit": true,
+      "unchanged loaded spawn and native gate route real touch": true,
+      "writer explicitly authorizes only the synthetic arrival test": true,
+      "writer opens byte-exact synthetic fixture": true
+    },
+    "completed_primary": "4f1e90fed03d8f185da2110b4930f4f204aed16ea510ca79e8b9ffbd9fb6ba76",
+    "count": 18,
+    "credited_delivery": {
+      "carried": {
+        "stone": 0,
+        "wood": 0
+      },
+      "stored": {
+        "stone": 1,
+        "wood": 2
+      }
+    },
+    "deposit_events": {
+      "stone": 1,
+      "wood": 2
+    },
+    "launch_custody": [
+      {
+        "has_depot_selection": true,
+        "progress": 0.0595238095238095,
+        "seq": 1,
+        "stock": {
+          "carried": {
+            "stone": 1,
+            "wood": 2
+          },
+          "stored": {
+            "stone": 0,
+            "wood": 0
+          }
+        },
+        "tick": 138
+      },
+      {
+        "has_depot_selection": true,
+        "progress": 0.0595238095238095,
+        "seq": 2,
+        "stock": {
+          "carried": {
+            "stone": 1,
+            "wood": 2
+          },
+          "stored": {
+            "stone": 0,
+            "wood": 0
+          }
+        },
+        "tick": 144
+      },
+      {
+        "has_depot_selection": true,
+        "progress": 0.0595238095238095,
+        "seq": 3,
+        "stock": {
+          "carried": {
+            "stone": 1,
+            "wood": 2
+          },
+          "stored": {
+            "stone": 0,
+            "wood": 0
+          }
+        },
+        "tick": 150
+      }
+    ],
+    "max_single_tick_motion_m": 0.104166880249977,
+    "movement": [
+      {
+        "closest_m": 0.300774574279785,
+        "crossed_exterior_arrival": false,
+        "from": [
+          0.0,
+          6.03500032424927
+        ],
+        "goal": [
+          0.0,
+          4.25
+        ],
+        "leg": "south gate",
+        "max_step_m": 0.104166880249977,
+        "passed": true,
+        "ticks": 40,
+        "to": [
+          0.0862168595194817,
+          4.44020175933838
+        ]
+      },
+      {
+        "closest_m": 0.287838041782379,
+        "crossed_exterior_arrival": false,
+        "from": [
+          0.0862168595194817,
+          4.44020175933838
+        ],
+        "goal": [
+          -2.29999995231628,
+          4.25
+        ],
+        "leg": "south inner",
+        "max_step_m": 0.104166828095913,
+        "passed": true,
+        "ticks": 23,
+        "to": [
+          -2.11544179916382,
+          4.18432950973511
+        ]
+      },
+      {
+        "closest_m": 0.217910274863243,
+        "from": "(-2.115442, 4.18433)",
+        "leg": "native route to depot apron",
+        "max_tick_m": 0.104166768491268,
+        "passed": true,
+        "samples": [
+          {
+            "at": "(-2.193465, 4.200703)",
+            "suggested": "(-3.05, 0.0, -1.18)"
+          },
+          {
+            "at": "(-3.001195, 2.683436)",
+            "suggested": "(-3.05, 0.0, -1.18)"
+          },
+          {
+            "at": "(-3.027511, 0.600268)",
+            "suggested": "(-3.05, 0.0, -1.18)"
+          }
+        ],
+        "target": "(-3.05, -1.18)",
+        "ticks": 56,
+        "to": "(-3.048409, -1.054044)"
+      },
+      {
+        "closest_m": 0.236648455262184,
+        "from": "(-3.052216, -1.355409)",
+        "leg": "depot back to exterior shelter arrival",
+        "max_tick_m": 0.104166731238365,
+        "passed": true,
+        "samples": [
+          {
+            "at": "(-3.052216, -1.355409)",
+            "suggested": "(-3.5, 0.0, 4.53893)"
+          },
+          {
+            "at": "(-3.159728, -1.346747)",
+            "suggested": "(-3.5, 0.0, 4.53893)"
+          },
+          {
+            "at": "(-3.296389, -0.881429)",
+            "suggested": "(-3.5, 0.0, 4.53893)"
+          },
+          {
+            "at": "(-3.358171, 0.763276)",
+            "suggested": "(-3.5, 0.0, 4.53893)"
+          },
+          {
+            "at": "(-3.436374, 2.845142)",
+            "suggested": "(-3.5, 0.0, 4.53893)"
+          }
+        ],
+        "target": "(-3.5, 4.53893)",
+        "ticks": 95,
+        "to": "(-3.494568, 4.394328)"
+      }
+    ],
+    "native_carry_flights": {
+      "1": {
+        "greatest_motion_m": 2.47771739959717,
+        "kind": "wood",
+        "last": "(-4.156848, 0.847324, -3.084158)",
+        "peak_t": 0.952380952380952,
+        "qty": 1,
+        "start": "(-3.293806, 1.01, -0.767311)",
+        "start_tick": 138,
+        "visible": true
+      },
+      "2": {
+        "greatest_motion_m": 3.61877822875977,
+        "kind": "stone",
+        "last": "(-4.169927, 0.842562, -3.83161)",
+        "peak_t": 0.952380952380952,
+        "qty": 1,
+        "start": "(-3.568468, 0.91, -0.263802)",
+        "start_tick": 144,
+        "visible": true
+      },
+      "3": {
+        "greatest_motion_m": 2.67485690116882,
+        "kind": "wood",
+        "last": "(-4.133135, 0.847324, -3.084457)",
+        "peak_t": 0.952380952380952,
+        "qty": 1,
+        "start": "(-2.795846, 1.01, -0.773601)",
+        "start_tick": 150,
+        "visible": true
+      }
+    },
+    "native_typed_landings": [
+      {
+        "destination": "storage",
+        "kind": "wood",
+        "stock_at_callback": {
+          "carried": {
+            "stone": 1,
+            "wood": 1
+          },
+          "stored": {
+            "stone": 0,
+            "wood": 1
+          }
+        },
+        "tick": 153
+      },
+      {
+        "destination": "storage",
+        "kind": "stone",
+        "stock_at_callback": {
+          "carried": {
+            "stone": 0,
+            "wood": 1
+          },
+          "stored": {
+            "stone": 1,
+            "wood": 1
+          }
+        },
+        "tick": 159
+      },
+      {
+        "destination": "storage",
+        "kind": "wood",
+        "stock_at_callback": {
+          "carried": {
+            "stone": 0,
+            "wood": 0
+          },
+          "stored": {
+            "stone": 1,
+            "wood": 2
+          }
+        },
+        "tick": 165
+      }
+    ],
+    "passed": true,
+    "qa_only": true,
+    "stage": "delivery",
+    "total_motion_m": 16.7233738262048,
+    "total_physics_samples": 351,
+    "writer_pid": 21
+  }
+}
