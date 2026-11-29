@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: 'res://assets/fuel_salvage/field_canister.glb': In external resource #0, invalid UID: 'uid://qamr52v6xeqj' - using text path instead: 'res://assets/fuel_salvage/field_canister_0.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] make (res://field_art.gd:49)
+         [1] unit_extents (res://field_art.gd:27)
+         [2] run (res://qa_field_stock_limits.gd:43)
+{"arrivals":1680,"failures":[],"full_visual_instances":{"coal":1,"fuel":1,"meat":2,"metal":1,"slate":2,"stone":1,"wood":1},"max_balance_tested":1000000}
