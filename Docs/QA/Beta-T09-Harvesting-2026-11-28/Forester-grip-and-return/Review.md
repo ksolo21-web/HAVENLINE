@@ -1,0 +1,12 @@
+# T09 forester grip and recovery
+
+Independent review passed **all eight C5 motion criteria at 10/10** for the default forester’s two-handed axe and pickaxe work on runtime `9a7846a01c47dc484ebfcebfc17f28ce4fe4a7ab`. The reviewer also verified visible tool-to-target contact and worksite readability at 1× and 2× within this scope. [Independent review](Independent-review.md)
+
+The forester draws and stows the approved tools with separate paths for the axe and pickaxe. The working gloves stay on the shafts as the arms turn, and the recovery clears the coat. The revised axe timing spreads the two former wrist corrections through adjoining frames. It preserves the first working contact. The earlier review scored 8.8/10 for upper-body motion and identified the two specific wrist snaps. [Previous review](Previous-rejection.md) · [Before](Prior-axe-wrist-failure.mp4) · [After](Exact-six-axe.mp4) · [Return to guard](Exact-axe-return.mp4)
+
+- All six autonomous strikes were credited on the first sampled physical contact. Three axe strikes landed at 0.9833 seconds and three pick strikes at 0.8500 seconds. Each stroke earned one credit.
+- All 546 visible poses cleared the reported body and painted-cuff intersection checks. The driving mitten touched the shaft in every visible sample. Both mittens touched their grips in all 372 working samples.
+- The native run passed 95 accessibility checks and 41 natural-resource checks. Fuel passed 17 checks for each of the four playable characters and 10 custody checks. The survivor harvesting, jobs, companion and hunt regressions passed. The effects bus carried two accepted pry impacts and their two drop cues. [Verification](Verification.json)
+- The approved survivor and tool assets remain the comparison inputs. The exact gameplay recording uses Godot 4.7.2 at 800 × 450. The pinch uses the game’s two-pointer input. The gameplay and diagnostic movies are silent. [Gameplay](Worksite-normal-and-pinch.mp4) · [Capture index](Native-playback.json) · [Git and media bindings](EvidenceBindings.json)
+
+This evidence closes the forester repair scope. The full T09 review remains open for full-task reference and approval evidence, including all applicable C2–C5 scenarios beyond this scope. The combined performance test and app remain scheduled after T10. [Forward reference acceptance standard](https://github.com/ksolo21-web/HAVENLINE/blob/a4e643aeb563b6f9cfda8b840c0651d13326eec8/Docs/Production/REFERENCE_ACCEPTANCE_STANDARD.md)
