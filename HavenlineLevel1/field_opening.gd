@@ -195,6 +195,7 @@ func _ready() -> void:
 	carry.inventory_changed.connect(_inventory_changed)
 	carry.purchase_completed.connect(_finish_player_purchase)
 	carry.unit_landed.connect(_landed)
+	carry.raw_landed.connect(_raw_landed)
 	add_child(sound)
 	flash = ColorRect.new()
 	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -957,6 +958,13 @@ func _record_field_event(id: String, at: Vector3, source: Node3D = null) -> void
 	events.append(record)
 	if events.size()>1024: events.pop_front()
 
+func _raw_landed(kind:String,destination:String,bundles:int,sequence:int)->void:
+	if persist_blocked:return
+	if destination==carry.HAND:opening_hud.show_pack_landing(kind,bundles)
+	elif destination==carry.STOCK:
+		depot.record_delivery(kind,bundles,sequence)
+		if field_ready:_refresh_hud_field(opening_hud.nearby_threat)
+
 func _landed(kind: String, dest: String) -> void:
 	if persist_blocked: return
 	match dest:
@@ -1196,7 +1204,11 @@ func _refresh_hud_field(danger: bool) -> void:
 		if not danger and settlement_loop.exchange and depot.at_loading_area(actor.global_position):
 			var receipt: String = settlement_loop.exchange.storage_receipt()
 			if not receipt.is_empty(): hint = receipt
-	opening_hud.set_threat(danger and not persist_blocked and reset_time <= 0)
+			var raw_receipt:String=depot.delivery_feedback()
+			if not raw_receipt.is_empty():hint=raw_receipt
+	var attacking:=danger and enemies.any(func(wolf):
+		return is_instance_valid(wolf) and wolf.hp>0 and wolf.aim_role=="player" and wolf.state in ["windup","lunge"])
+	opening_hud.set_threat(danger and not persist_blocked and reset_time <= 0,attacking)
 	var notice := str(inventory.carried.values()) + hint
 	if notice == last_notice: return
 	last_notice = notice

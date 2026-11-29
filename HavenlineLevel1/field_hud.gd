@@ -93,6 +93,8 @@ var damage_text: Label
 var threat_text: Label
 var health_fill:=StyleBoxFlat.new()
 var threat_chip := Panel.new()
+var nearby_face:StyleBoxFlat
+var attack_face:StyleBoxFlat
 var quality_help := Label.new()
 var quality_fade: Tween
 var quality_initialized := false
@@ -110,6 +112,10 @@ var display_mark:=DisplayMark.new()
 var reduced_motion:=false
 var event_caption: Label
 var caption_timer: Tween
+var caption_in_header := false
+var arrival_timer: Tween
+var recent_pickups:Dictionary={}
+var last_pickup_tick:=-1000
 
 func set_reduced_motion(enabled: bool) -> void:
 	reduced_motion=enabled
@@ -135,7 +141,7 @@ func min_touch_canvas() -> float:
 	var scale:=get_viewport().get_stretch_transform().get_scale().abs()
 	return 48.*_pixels_per_dp()/maxf(.01,minf(scale.x,scale.y))
 
-func show_event_caption(message: String, spoken: String = "") -> void:
+func show_event_caption(message: String, spoken: String = "", in_header := false) -> void:
 	if not event_caption:
 		event_caption=Label.new()
 		event_caption.name="GameplayCaption"
@@ -147,10 +153,18 @@ func show_event_caption(message: String, spoken: String = "") -> void:
 		event_caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		event_caption.add_theme_stylebox_override("normal",_skin(NAVY,ICE,11))
 		add_child(event_caption)
+		event_caption.visibility_changed.connect(_refresh_caption_header)
+	caption_in_header=in_header
+	event_caption.add_theme_stylebox_override("normal",StyleBoxEmpty.new() if in_header else _skin(NAVY,ICE,11))
+	event_caption.add_theme_color_override("font_color",INK if in_header else WHITE)
+	event_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT if in_header else HORIZONTAL_ALIGNMENT_CENTER
+	event_caption.autowrap_mode=TextServer.AUTOWRAP_OFF if in_header else TextServer.AUTOWRAP_WORD_SMART
+	event_caption.add_theme_font_size_override("font_size",17 if in_header else 26)
 	if caption_timer: caption_timer.kill()
 	event_caption.text=message
 	event_caption.accessibility_name=message if spoken.is_empty() else spoken
 	event_caption.show()
+	_refresh_caption_header()
 	_place_event_caption()
 	caption_timer=create_tween()
 	caption_timer.tween_interval(2.2)
@@ -160,8 +174,52 @@ func hide_event_caption() -> void:
 	if caption_timer: caption_timer.kill()
 	if event_caption: event_caption.hide()
 
+func _refresh_caption_header() -> void:
+	objective_caption.visible=not (caption_in_header and event_caption and event_caption.visible)
+
+func show_pack_landing(kind:String,bundles:int)->void:
+	# Use the existing level line so an incoming packet and the choice header can be read together.
+	if arrival_timer:arrival_timer.kill()
+	var tick:=Engine.get_physics_frames()
+	if tick-last_pickup_tick>roundi(.45*Engine.physics_ticks_per_second):recent_pickups.clear()
+	last_pickup_tick=tick
+	recent_pickups[kind]=int(recent_pickups.get(kind,0))+Ledger.display_units(kind,bundles)
+	var parts:=PackedStringArray()
+	for resource:String in Ledger.KINDS:
+		if recent_pickups.has(resource):parts.append("+%d %s"%[recent_pickups[resource],str(Ledger.TITLES[resource]).to_lower()])
+	var spoken:="Pack "+" / ".join(parts)
+	var fit:=spoken.replace("metal ore","ore")
+	var width:=plate.size.x-86.
+	var points:=17
+	while points>14 and TYPE.get_string_size(fit,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x>width:points-=1
+	if TYPE.get_string_size(fit,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x>width:fit="Pack +%d types"%parts.size() if parts.size()>1 else "Pack received "+str(Ledger.TITLES[kind]).to_lower()
+	chapter_detail.add_theme_font_size_override("font_size",points)
+	chapter_detail.text=fit
+	chapter_detail.accessibility_name=spoken
+	chapter_detail.size=chapter_detail.get_minimum_size()
+	arrival_timer=create_tween()
+	arrival_timer.tween_interval(1.35)
+	arrival_timer.tween_callback(_finish_pack_landing)
+
+func _finish_pack_landing()->void:
+	recent_pickups.clear()
+	chapter_detail.add_theme_font_size_override("font_size",17)
+	chapter_detail.text="Camp  ·  Level %d"%maxi(1,shown_level)
+	chapter_detail.accessibility_name=chapter_detail.text
+	chapter_detail.size=chapter_detail.get_minimum_size()
+
 func _place_event_caption() -> void:
 	if not event_caption or not event_caption.visible: return
+	if caption_in_header:
+		# Borrow the already opaque header, leaving the wolf, tools and controls unobstructed.
+		var area:=objective_caption.get_global_rect()
+		var text_size:=17
+		while text_size>12 and TYPE.get_string_size(event_caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,text_size).x>area.size.x:
+			text_size-=1
+		event_caption.add_theme_font_size_override("font_size",text_size)
+		event_caption.position=area.position
+		event_caption.size=area.size
+		return
 	var safe:=_safe_rect()
 	var font:=event_caption.get_theme_font("font")
 	var points:=event_caption.get_theme_font_size("font_size")
@@ -296,14 +354,17 @@ func _ready() -> void:
 	chapter.accessibility_live=AccessibilityServer.LIVE_POLITE
 	_type(chapter_detail,17,Color("#5a5a65"))
 	chapter_detail.text="Camp  ·  Level 1"
+	chapter_detail.accessibility_live=AccessibilityServer.LIVE_POLITE
 	add_child(chapter_detail)
 	health_text=_label(15,INK)
 	threat_text=_label(16,Color("#ffbd9f"))
 	threat_text.text="Wolves nearby"
 	threat_text.accessibility_name=threat_text.text
+	threat_text.accessibility_live=AccessibilityServer.LIVE_ASSERTIVE
 	threat_chip.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var threat_style:=_skin(Color("#753b35f6"),Color("#e7b67e"),9)
-	threat_chip.add_theme_stylebox_override("panel",threat_style)
+	nearby_face=_skin(Color("#753b35f6"),Color("#e7b67e"),9)
+	attack_face=_skin(Color("#8c222a"),Color("#ffe5a3"),9)
+	threat_chip.add_theme_stylebox_override("panel",nearby_face)
 	add_child(threat_chip)
 	move_child(threat_text,-1)
 	threat_chip.hide()
@@ -434,13 +495,18 @@ func set_camp_entry(active:bool)->void:
 	chapter.text=title
 	chapter.accessibility_name="Entered camp" if active else title
 
-func set_threat(nearby:bool) -> void:
-	var changed:=nearby_threat!=nearby
+func set_threat(nearby:bool,attacking:=false) -> void:
+	var warning:="Wolf attacking" if attacking else "Wolves nearby"
+	var changed:=nearby_threat!=nearby or (threat_text and threat_text.text!=warning)
 	nearby_threat=nearby
 	if threat_text:
+		threat_text.text=warning
+		threat_text.accessibility_name=warning
 		threat_text.visible=nearby
 		threat_chip.visible=threat_text.visible
-	if changed:reflow()
+	if changed:
+		threat_chip.add_theme_stylebox_override("panel",attack_face if attacking else nearby_face)
+		reflow()
 
 func prioritize_compass(active:bool) -> bool:
 	if ticket.compass_has_priority==active:return false
@@ -514,7 +580,9 @@ func settlement_status(journal:Dictionary,activity:float) -> void:
 	shown_level=int(journal.level)
 	var heading:="Camp  ·  Level 2" if shown_level==2 else "Camp  ·  Level 1"
 	var quantity:={"cash":totals[0],"planks":totals[1],"blocks":totals[2],"meals":totals[3]}
-	chapter_detail.text=heading
+	if recent_pickups.is_empty():
+		chapter_detail.text=heading
+		chapter_detail.accessibility_name=heading
 	stock_row.visible=totals.max()>0
 	for kind: String in quantity:
 		var amount: int=quantity[kind]

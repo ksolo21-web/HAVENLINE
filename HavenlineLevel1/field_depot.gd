@@ -17,6 +17,11 @@ var paused_on_upgrade := false
 var shelves := Node3D.new()
 var bins := {}
 var labels := {}
+# Raw landing deltas belong to this stop, distinct from the lifetime stock displayed by hint().
+var delivery_units:Dictionary={}
+var last_delivery:=-INF
+var first_visit_flight:=0
+var watching_delivery:=false
 var visit := ""
 var offer := ""
 var world
@@ -125,6 +130,12 @@ func pause_purchase(at: Vector3, paid_pad: Node3D = null) -> void:
 	paused_on_upgrade = paid_pad == upgrade_mark if paid_pad else on_upgrade_side(at)
 
 func step(at: Vector3, selected: String = "") -> void:
+	if selected==world.carry.STOCK:
+		watching_delivery=true
+	elif watching_delivery and not at_loading_area(at):
+		delivery_units.clear()
+		first_visit_flight=world.carry.flight_sequence+1
+		watching_delivery=false
 	if visit == "done":
 		# Only an exit from the paid footprint arms its next tier.
 		var paid_pad: Node3D = upgrade_mark if paused_on_upgrade else apron
@@ -137,6 +148,27 @@ func step(at: Vector3, selected: String = "") -> void:
 		return
 	visit = "load" if selected == world.carry.STOCK else selected
 	world.carry.visit(selected)
+
+func record_delivery(kind:String,bundles:int,sequence:int)->void:
+	if sequence<first_visit_flight or not at_loading_area(world.actor.global_position):return
+	if world.simulation_time-last_delivery>2.4:delivery_units.clear()
+	delivery_units[kind]=int(delivery_units.get(kind,0))+bundles
+	last_delivery=world.simulation_time
+
+func delivery_feedback()->String:
+	var pending:bool=world.carry.flights.any(func(flight):return flight.to==world.carry.STOCK and flight.sequence>=first_visit_flight)
+	if not pending and delivery_units.is_empty():return ""
+	for kind:String in world.inventory.KINDS:
+		if visit=="load" and world.carry.storage_anchors.has(kind) and world.inventory.storage_open(kind) and world.carry.available_to_station(kind)>int(world.carry.storage_protected.get(kind,0)):
+			pending=true
+			break
+	if not pending and (delivery_units.is_empty() or world.simulation_time-last_delivery>2.4):return ""
+	var exchange=world.settlement_loop.exchange
+	var parts:=PackedStringArray(["Unloading" if pending or exchange.awaiting_shelf_receipt else "Delivered"])
+	for kind:String in world.inventory.KINDS:
+		if delivery_units.has(kind):
+			parts.append("%d %s"%[world.inventory.display_units(kind,delivery_units[kind]),str(world.inventory.TITLES[kind]).to_lower()])
+	return " · ".join(parts)
 
 static func shelf_quantity(amount: int) -> String:
 	if amount < 1000:

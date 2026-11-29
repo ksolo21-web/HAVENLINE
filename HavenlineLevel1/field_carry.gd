@@ -3,6 +3,7 @@ extends Node3D
 signal inventory_changed
 signal purchase_completed(plot_id: String)
 signal unit_landed(kind: String, destination: String)
+signal raw_landed(kind:String,destination:String,bundles:int,sequence:int)
 
 const Inventory = preload("res://field_inventory.gd")
 const FieldArt = preload("res://field_art.gd")
@@ -630,7 +631,7 @@ func advance(delta: float) -> void:
 				break
 	cooldown = maxf(0.0, cooldown - delta)
 	var rack_changed := false
-	var shelf_landings := PackedStringArray()
+	var shelf_landings: Array[Dictionary] = []
 	for flight in flights.duplicate():
 		if not flights.has(flight):
 			continue
@@ -666,15 +667,18 @@ func advance(delta: float) -> void:
 				rack_changed = true
 				if flight.to == STOCK:
 					if not inventory.deposit(flight.kind,flight.units): continue
-					shelf_landings.append(flight.kind)
+					shelf_landings.append({"kind":flight.kind,"units":flight.units,"sequence":flight.sequence})
 				else:
 					unit_landed.emit(flight.kind,HAND)
+					raw_landed.emit(flight.kind,HAND,int(flight.units),flight.sequence)
 			else:
 				_land(flight)
 	if rack_changed: sync(true)
 	if not shelf_landings.is_empty():
 		inventory_changed.emit()
-		for kind in shelf_landings: unit_landed.emit(kind,STOCK)
+		for arrival in shelf_landings:
+			unit_landed.emit(arrival.kind,STOCK)
+			raw_landed.emit(arrival.kind,STOCK,arrival.units,arrival.sequence)
 
 func _land(flight: Dictionary) -> void:
 	var kind: String = flight.kind

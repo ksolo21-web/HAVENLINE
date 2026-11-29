@@ -235,7 +235,7 @@ func can_offer_cargo_choice()->bool:
 func show_cargo_choice()->void:
 	# Existing gameplay captions (notably incoming danger) retain priority.
 	if hud.event_caption and hud.event_caption.visible and hud.event_caption.accessibility_name!=CARGO_CHOICE:return
-	hud.show_event_caption("Gather more or store cargo",CARGO_CHOICE)
+	hud.show_event_caption("Gather more or store cargo",CARGO_CHOICE,true)
 	cargo_choice_shown=true
 
 func _point_to(feet:Vector3, aim:Vector3, distance:float, next_name:String, direction_name:="") -> void:

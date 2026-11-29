@@ -106,7 +106,7 @@ func natural_width() -> float:
 	var cost_width := 0.
 	for item in costs:
 		cost_width += 33. + text_width(item.amount, COST_SIZE) + 11.
-	if heading == "Stored":
+	if heading in ["Stored","Unloading","Delivered"]:
 		# Additional occupied bays wrap below the first row, clear of the loading aisle.
 		cost_width = minf(cost_width, 255.0)
 	var illustration := art_width()
