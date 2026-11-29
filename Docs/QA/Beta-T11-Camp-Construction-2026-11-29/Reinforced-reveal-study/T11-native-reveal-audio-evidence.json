@@ -1,0 +1,109 @@
+{
+  "T11_REINFORCEMENT_NATIVE_AUDIO": {
+    "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+    "audible_onset_frame_threshold_.006": {
+      "build": 12463,
+      "reveal": 73999
+    },
+    "build": {
+      "frames": 14818,
+      "peak_dbfs": -16.1040624448449,
+      "rms_dbfs": -32.0605518504834
+    },
+    "capture_frames": 126976,
+    "capture_kind": "software Dummy audio-driver Master stereo capture; not same run as stills, no visually synchronized motion, subjective listening not assessed",
+    "discarded_frames": 0,
+    "mix_rate": 44100,
+    "observed_events": [
+      {
+        "capture_t_s": 0.278639455782313,
+        "captured_frame": 12288,
+        "cue": "build",
+        "mixer_time": 0.149999999999999,
+        "voice": 0,
+        "wall_from_measure_start_s": 0.216907
+      },
+      {
+        "capture_t_s": 1.67183673469388,
+        "captured_frame": 73728,
+        "cue": "reveal",
+        "mixer_time": 1.60757166666667,
+        "voice": 0,
+        "wall_from_measure_start_s": 1.68329
+      }
+    ],
+    "owned_wavs": {
+      "build": "3bd7b162b259d5a571f02142836f052a745d015d728cc5332d5093e3433c46cb",
+      "reveal": "4a521b9029bea107f6c4417015f86394b564819d94b73b88ddad0cdcdb075dbe"
+    },
+    "pcm_duration_s": 2.87927437641723,
+    "pre": {
+      "frames": 10524,
+      "peak_dbfs": -140.0,
+      "rms_dbfs": -140.0
+    },
+    "quiet": {
+      "frames": 24576,
+      "peak_dbfs": -140.0,
+      "rms_dbfs": -140.0
+    },
+    "reveal": {
+      "frames": 14818,
+      "peak_dbfs": -18.4097240478429,
+      "rms_dbfs": -29.0497690330898
+    },
+    "sample_stats": {
+      "frames": 126976,
+      "peak_dbfs": -15.4839256646191,
+      "rms_dbfs": -34.2310932659161
+    },
+    "silent_gap": {
+      "frames": 12489,
+      "peak_dbfs": -140.0,
+      "rms_dbfs": -140.0
+    },
+    "site": "(-3.5, 2.325)",
+    "unchanged_save": true,
+    "wall_cue_separation_s": 1.466383
+  },
+  "T11_REINFORCED_GAME_READBACK": {
+    "checks": {
+      "actual Master samples contain both clear cue windows and silent separated windows": true,
+      "actual isolated capture does not change native camp inventory or fixture bytes": true,
+      "actual muted completion is silent and retains text": true,
+      "actual sourced owned build and reveal assets are pinned": true,
+      "alternative independently retains both zooms and real native masks": true,
+      "audio-only run accepts a single QA receipt": true,
+      "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+      "candidate-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "candidate-zoom-2.0 native-sized caption and review labels do not overlap": true,
+      "exact native mix decoded to playable stereo PCM16 WAV": true,
+      "exact two-mesh presenter connected to native field mixer": true,
+      "field mixer signalled only build then reveal with no rejected duplicate": true,
+      "grounded without shrinking the reinforced footprint": true,
+      "native world and exact synthetic journal remain unchanged": true,
+      "observed cue spacing follows unchanged 1.45s presentation": true,
+      "original-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "original-zoom-1.0 native-sized caption and review labels do not overlap": true,
+      "original-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "original-zoom-2.0 native-sized caption and review labels do not overlap": true,
+      "quiet phase uses same authored asset and completion receipt without FX": true,
+      "readback confirms real cold paid conveyor network": true,
+      "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+      "same shared occupied-camp anchor and robust framing": true,
+      "unclipped stereo capture with zero overflow/discards": true
+    },
+    "profile_sha": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e"
+  },
+  "audio_file_sha256": {
+    "T11-reinforced-native-mix.ogg": "91c86f39ec7b34097a1158d835282a40fe306331888c2173699049eeae50e2f7",
+    "T11-reinforced-native-mix.wav": "6411348a27795753f6998edf0718ca8fdd9610f46476baa98a04aa8d99711488"
+  },
+  "wav_decode": {
+    "frames": 126976,
+    "channels": 2,
+    "bits": 16,
+    "mix_rate": 44100
+  }
+}

@@ -1,0 +1,1229 @@
+{
+  "headless": {
+    "result": {
+      "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+      "audio_capture": false,
+      "captures": [],
+      "checkpoints": [
+        {
+          "clipping_y": 0.460907302825973,
+          "elapsed": 0.366666666666667,
+          "phase": "base",
+          "position_unchanged": true,
+          "status": "Building\nshelter"
+        },
+        {
+          "clipping_y": 2.29148762915006,
+          "elapsed": 0.983333333333335,
+          "phase": "gable",
+          "position_unchanged": true,
+          "status": "Building\nshelter"
+        },
+        {
+          "clipping_y": 3.04058279037476,
+          "elapsed": 1.45,
+          "phase": "complete",
+          "position_unchanged": true,
+          "status": "Shelter\nready"
+        }
+      ],
+      "duration_s": 1.45,
+      "fixed_anchor": true,
+      "native_audio_cue_results": [
+        true,
+        true
+      ],
+      "native_audio_events": [
+        "build",
+        "reveal"
+      ],
+      "quiet": {
+        "accessible_ready": "Reinforced shelter: construction complete.",
+        "emitted": [],
+        "immediate": true
+      },
+      "saved_game_unchanged": true,
+      "scope": "Exact authored base-up QA visual effect on a synthetic witness. No live construction or transaction, no native physics activation, no audio recording.",
+      "site": "(-3.5, 2.325)",
+      "timing_kind": "60 simulated samples per second; not device timing",
+      "wav_sha": {
+        "build": "3bd7b162b259d5a571f02142836f052a745d015d728cc5332d5093e3433c46cb",
+        "reveal": "4a521b9029bea107f6c4417015f86394b564819d94b73b88ddad0cdcdb075dbe"
+      }
+    },
+    "checks": {
+      "alternative independently retains both zooms and real native masks": true,
+      "bad tick leaves visual state unchanged": true,
+      "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+      "candidate-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "candidate-zoom-2.0 native-sized caption and review labels do not overlap": true,
+      "completion restores every original PBR slot and fixed geometry": true,
+      "duplicate buffered receipt cannot replay visibility or cue": true,
+      "duplicate quiet receipt cannot introduce visual or audio repeats": true,
+      "exact owned native build and reveal WAVs present": true,
+      "exact twelve geometry surfaces configured": true,
+      "grounded without shrinking the reinforced footprint": true,
+      "muted, reduced-motion presentation skips sweep with same spoken-ready and readable state": true,
+      "native world and exact synthetic journal remain unchanged": true,
+      "opaque reveal progresses floor upward over 1.45 simulation seconds": true,
+      "original-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "original-zoom-1.0 native-sized caption and review labels do not overlap": true,
+      "original-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+      "original-zoom-2.0 native-sized caption and review labels do not overlap": true,
+      "quiet case uses same authored surfaces and native reduced-motion flag": true,
+      "readback confirms real cold paid conveyor network": true,
+      "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+      "same fixed world anchor accepts one exact test witness": true,
+      "supplemental original native mixer voices exactly one start and one finish": true,
+      "unaccepted or wrong receipt cannot voice cue, reveal or install": true,
+      "uses previously proved front-readable shared site before starting visual test": true,
+      "visual timeline and mute never modify native camp journal or file": true
+    },
+    "proposed_placement": {
+      "candidate_offset": "(0.0, -0.175)",
+      "closed_entry_geometry_only": true,
+      "distance_from_original_anchor": 0.174999952316284,
+      "door_camera_dot": 0.644831359386444,
+      "external_door_points": 38,
+      "external_stand_points": 38,
+      "minimum_tread_margin_met_m": 0.1,
+      "native_padded_perimeter_clearance": true,
+      "reinforced_body": "[P: (-5.062968, 0.812192), S: (3.115547, 3.206738)]",
+      "reinforced_door_margin_m": 0.101069450378418,
+      "reinforced_door_pad": "[P: (-4.04, 4.21893), S: (1.08, 1.08)]",
+      "reinforced_goal_access": {
+        "reachable_goals": {
+          "east_gate_inside": {
+            "before": 54,
+            "position": "(9.15, 0.0)",
+            "with_shell": 54
+          },
+          "native_cooker_output": {
+            "before": 50,
+            "position": "(1.55, -5.009999)",
+            "with_shell": 50
+          },
+          "native_counter": {
+            "before": 201,
+            "position": "(0.570001, -7.809999)",
+            "with_shell": 210
+          },
+          "native_meat": {
+            "before": 50,
+            "position": "(-0.41, -5.009999)",
+            "with_shell": 50
+          },
+          "native_stone": {
+            "before": 63,
+            "position": "(-6.849999, 0.17)",
+            "with_shell": 82
+          },
+          "native_store": {
+            "before": 36,
+            "position": "(-3.07, -1.23)",
+            "with_shell": 36
+          },
+          "native_wood": {
+            "before": 113,
+            "position": "(-8.53, -5.429999)",
+            "with_shell": 122
+          },
+          "south_gate_inside": {
+            "before": 20,
+            "position": "(0.0, 4.55)",
+            "with_shell": 20
+          }
+        },
+        "regressed_goals": []
+      },
+      "same_site_both_tiers": true,
+      "site": "(-3.5, 2.325)",
+      "stand": "(-3.5, 4.53893)",
+      "standing_floor_edge_margin_m": 0.861069202423096,
+      "starter_body": "[P: (-4.989761, 0.812192), S: (2.979522, 3.025616)]",
+      "starter_door_margin_m": 0.282191276550293,
+      "starter_door_pad": "[P: (-4.04, 4.037808), S: (1.08, 1.08)]",
+      "starter_goal_access": {
+        "reachable_goals": {
+          "east_gate_inside": {
+            "before": 54,
+            "position": "(9.15, 0.0)",
+            "with_shell": 54
+          },
+          "native_cooker_output": {
+            "before": 50,
+            "position": "(1.55, -5.009999)",
+            "with_shell": 50
+          },
+          "native_counter": {
+            "before": 201,
+            "position": "(0.570001, -7.809999)",
+            "with_shell": 209
+          },
+          "native_meat": {
+            "before": 50,
+            "position": "(-0.41, -5.009999)",
+            "with_shell": 50
+          },
+          "native_stone": {
+            "before": 63,
+            "position": "(-6.849999, 0.17)",
+            "with_shell": 81
+          },
+          "native_store": {
+            "before": 36,
+            "position": "(-3.07, -1.23)",
+            "with_shell": 36
+          },
+          "native_wood": {
+            "before": 113,
+            "position": "(-8.53, -5.429999)",
+            "with_shell": 121
+          },
+          "south_gate_inside": {
+            "before": 20,
+            "position": "(0.0, 4.55)",
+            "with_shell": 20
+          }
+        },
+        "regressed_goals": []
+      },
+      "yaw": 0.0
+    }
+  },
+  "stills": {
+    "pending": {
+      "sha256": "b0a243fce0ec6eb86a7d1c7abe0c1e6ccee9e946102276e66889a536d58c8cc5",
+      "width": 1092,
+      "height": 984,
+      "result": {
+        "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+        "audio_capture": false,
+        "capture_raster": [
+          {
+            "cut_world_y": null,
+            "logical_view": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+            "render_scale_3d": 0.333333343267441,
+            "stage": "pending",
+            "stretch": "(720, 720)",
+            "window": "(1092, 984)"
+          }
+        ],
+        "captures": [
+          "T11-reveal-pending.jpg"
+        ],
+        "checkpoints": [
+          {
+            "clipping_y": 0.460907929050925,
+            "elapsed": 0.366666666666667,
+            "phase": "base",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 2.29148781099545,
+            "elapsed": 0.983333333333335,
+            "phase": "gable",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 3.04058279037476,
+            "elapsed": 1.45,
+            "phase": "complete",
+            "position_unchanged": true,
+            "status": "Shelter\nready"
+          }
+        ],
+        "duration_s": 1.45,
+        "fixed_anchor": true,
+        "native_audio_cue_results": [
+          true,
+          true
+        ],
+        "native_audio_events": [
+          "build",
+          "reveal"
+        ],
+        "quiet": {
+          "accessible_ready": "Reinforced shelter: construction complete.",
+          "emitted": [],
+          "immediate": true
+        },
+        "saved_game_unchanged": true,
+        "scope": "Exact authored base-up QA visual effect on a synthetic witness. No live construction or transaction, no native physics activation, no audio recording.",
+        "site": "(-3.5, 2.325)",
+        "timing_kind": "60 simulated samples per second; not device timing",
+        "wav_sha": {
+          "build": "3bd7b162b259d5a571f02142836f052a745d015d728cc5332d5093e3433c46cb",
+          "reveal": "4a521b9029bea107f6c4417015f86394b564819d94b73b88ddad0cdcdb075dbe"
+        }
+      },
+      "checks": {
+        "bad tick leaves visual state unchanged": true,
+        "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+        "completion restores every original PBR slot and fixed geometry": true,
+        "duplicate buffered receipt cannot replay visibility or cue": true,
+        "duplicate quiet receipt cannot introduce visual or audio repeats": true,
+        "exact owned native build and reveal WAVs present": true,
+        "exact twelve geometry surfaces configured": true,
+        "grounded without shrinking the reinforced footprint": true,
+        "isolated actual rendered stage pending": true,
+        "muted, reduced-motion presentation skips sweep with same spoken-ready and readable state": true,
+        "native world and exact synthetic journal remain unchanged": true,
+        "one exact phase frame captured": true,
+        "one recognized graphical phase requested": true,
+        "opaque reveal progresses floor upward over 1.45 simulation seconds": true,
+        "quiet case uses same authored surfaces and native reduced-motion flag": true,
+        "readback confirms real cold paid conveyor network": true,
+        "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+        "same fixed world anchor accepts one exact test witness": true,
+        "supplemental original native mixer voices exactly one start and one finish": true,
+        "target zoom independently retains real native HUD masks": true,
+        "unaccepted or wrong receipt cannot voice cue, reveal or install": true,
+        "uses previously proved front-readable shared site before starting visual test": true,
+        "visual timeline and mute never modify native camp journal or file": true
+      },
+      "proposed_placement": {
+        "candidate_offset": "(0.0, -0.175)",
+        "closed_entry_geometry_only": true,
+        "distance_from_original_anchor": 0.174999952316284,
+        "door_camera_dot": 0.644831359386444,
+        "external_door_points": 38,
+        "external_stand_points": 38,
+        "minimum_tread_margin_met_m": 0.1,
+        "native_padded_perimeter_clearance": true,
+        "reinforced_body": "[P: (-5.062969, 0.812192), S: (3.115547, 3.206738)]",
+        "reinforced_door_margin_m": 0.101069927215576,
+        "reinforced_door_pad": "[P: (-4.04, 4.21893), S: (1.08, 1.08)]",
+        "reinforced_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 210
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 82
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 122
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "same_site_both_tiers": true,
+        "site": "(-3.5, 2.325)",
+        "stand": "(-3.5, 4.53893)",
+        "standing_floor_edge_margin_m": 0.861069679260254,
+        "starter_body": "[P: (-4.989761, 0.812192), S: (2.979522, 3.025615)]",
+        "starter_door_margin_m": 0.282192230224609,
+        "starter_door_pad": "[P: (-4.04, 4.037807), S: (1.08, 1.08)]",
+        "starter_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 209
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 81
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 121
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "yaw": 0.0
+      }
+    },
+    "base": {
+      "sha256": "693281668965a238b785b8493d1e87d68fb04eb3e5d5cdb4cda479335645bb87",
+      "width": 1092,
+      "height": 984,
+      "result": {
+        "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+        "audio_capture": false,
+        "capture_raster": [
+          {
+            "cut_world_y": 0.460907929050925,
+            "logical_view": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+            "render_scale_3d": 0.333333343267441,
+            "stage": "base",
+            "stretch": "(720, 720)",
+            "window": "(1092, 984)"
+          }
+        ],
+        "captures": [
+          "T11-reveal-base.jpg"
+        ],
+        "checkpoints": [
+          {
+            "clipping_y": 0.460907929050925,
+            "elapsed": 0.366666666666667,
+            "phase": "base",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 2.29148781099545,
+            "elapsed": 0.983333333333335,
+            "phase": "gable",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 3.04058279037476,
+            "elapsed": 1.45,
+            "phase": "complete",
+            "position_unchanged": true,
+            "status": "Shelter\nready"
+          }
+        ],
+        "duration_s": 1.45,
+        "fixed_anchor": true,
+        "native_audio_cue_results": [
+          true,
+          true
+        ],
+        "native_audio_events": [
+          "build",
+          "reveal"
+        ],
+        "quiet": {
+          "accessible_ready": "Reinforced shelter: construction complete.",
+          "emitted": [],
+          "immediate": true
+        },
+        "saved_game_unchanged": true,
+        "scope": "Exact authored base-up QA visual effect on a synthetic witness. No live construction or transaction, no native physics activation, no audio recording.",
+        "site": "(-3.5, 2.325)",
+        "timing_kind": "60 simulated samples per second; not device timing",
+        "wav_sha": {
+          "build": "3bd7b162b259d5a571f02142836f052a745d015d728cc5332d5093e3433c46cb",
+          "reveal": "4a521b9029bea107f6c4417015f86394b564819d94b73b88ddad0cdcdb075dbe"
+        }
+      },
+      "checks": {
+        "bad tick leaves visual state unchanged": true,
+        "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+        "completion restores every original PBR slot and fixed geometry": true,
+        "duplicate buffered receipt cannot replay visibility or cue": true,
+        "duplicate quiet receipt cannot introduce visual or audio repeats": true,
+        "exact owned native build and reveal WAVs present": true,
+        "exact twelve geometry surfaces configured": true,
+        "grounded without shrinking the reinforced footprint": true,
+        "isolated actual rendered stage base": true,
+        "muted, reduced-motion presentation skips sweep with same spoken-ready and readable state": true,
+        "native world and exact synthetic journal remain unchanged": true,
+        "one exact phase frame captured": true,
+        "one recognized graphical phase requested": true,
+        "opaque reveal progresses floor upward over 1.45 simulation seconds": true,
+        "quiet case uses same authored surfaces and native reduced-motion flag": true,
+        "readback confirms real cold paid conveyor network": true,
+        "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+        "same fixed world anchor accepts one exact test witness": true,
+        "supplemental original native mixer voices exactly one start and one finish": true,
+        "target zoom independently retains real native HUD masks": true,
+        "unaccepted or wrong receipt cannot voice cue, reveal or install": true,
+        "uses previously proved front-readable shared site before starting visual test": true,
+        "visual timeline and mute never modify native camp journal or file": true
+      },
+      "proposed_placement": {
+        "candidate_offset": "(0.0, -0.175)",
+        "closed_entry_geometry_only": true,
+        "distance_from_original_anchor": 0.174999952316284,
+        "door_camera_dot": 0.644831359386444,
+        "external_door_points": 38,
+        "external_stand_points": 38,
+        "minimum_tread_margin_met_m": 0.1,
+        "native_padded_perimeter_clearance": true,
+        "reinforced_body": "[P: (-5.062969, 0.812192), S: (3.115547, 3.206738)]",
+        "reinforced_door_margin_m": 0.101069927215576,
+        "reinforced_door_pad": "[P: (-4.04, 4.21893), S: (1.08, 1.08)]",
+        "reinforced_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 210
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 82
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 122
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "same_site_both_tiers": true,
+        "site": "(-3.5, 2.325)",
+        "stand": "(-3.5, 4.53893)",
+        "standing_floor_edge_margin_m": 0.861069679260254,
+        "starter_body": "[P: (-4.989761, 0.812192), S: (2.979522, 3.025615)]",
+        "starter_door_margin_m": 0.282192230224609,
+        "starter_door_pad": "[P: (-4.04, 4.037807), S: (1.08, 1.08)]",
+        "starter_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 209
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 81
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 121
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "yaw": 0.0
+      }
+    },
+    "gable": {
+      "sha256": "63bdb351cabd371f60b0c7b707b1f6ecaea158d11331c916b4bf318ca84252ef",
+      "width": 1092,
+      "height": 984,
+      "result": {
+        "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+        "audio_capture": false,
+        "capture_raster": [
+          {
+            "cut_world_y": 2.29148781099545,
+            "logical_view": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+            "render_scale_3d": 0.333333343267441,
+            "stage": "gable",
+            "stretch": "(720, 720)",
+            "window": "(1092, 984)"
+          }
+        ],
+        "captures": [
+          "T11-reveal-gable.jpg"
+        ],
+        "checkpoints": [
+          {
+            "clipping_y": 0.460907929050925,
+            "elapsed": 0.366666666666667,
+            "phase": "base",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 2.29148781099545,
+            "elapsed": 0.983333333333335,
+            "phase": "gable",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 3.04058279037476,
+            "elapsed": 1.45,
+            "phase": "complete",
+            "position_unchanged": true,
+            "status": "Shelter\nready"
+          }
+        ],
+        "duration_s": 1.45,
+        "fixed_anchor": true,
+        "native_audio_cue_results": [
+          true,
+          true
+        ],
+        "native_audio_events": [
+          "build",
+          "reveal"
+        ],
+        "quiet": {
+          "accessible_ready": "Reinforced shelter: construction complete.",
+          "emitted": [],
+          "immediate": true
+        },
+        "saved_game_unchanged": true,
+        "scope": "Exact authored base-up QA visual effect on a synthetic witness. No live construction or transaction, no native physics activation, no audio recording.",
+        "site": "(-3.5, 2.325)",
+        "timing_kind": "60 simulated samples per second; not device timing",
+        "wav_sha": {
+          "build": "3bd7b162b259d5a571f02142836f052a745d015d728cc5332d5093e3433c46cb",
+          "reveal": "4a521b9029bea107f6c4417015f86394b564819d94b73b88ddad0cdcdb075dbe"
+        }
+      },
+      "checks": {
+        "bad tick leaves visual state unchanged": true,
+        "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+        "completion restores every original PBR slot and fixed geometry": true,
+        "duplicate buffered receipt cannot replay visibility or cue": true,
+        "duplicate quiet receipt cannot introduce visual or audio repeats": true,
+        "exact owned native build and reveal WAVs present": true,
+        "exact twelve geometry surfaces configured": true,
+        "grounded without shrinking the reinforced footprint": true,
+        "isolated actual rendered stage gable": true,
+        "muted, reduced-motion presentation skips sweep with same spoken-ready and readable state": true,
+        "native world and exact synthetic journal remain unchanged": true,
+        "one exact phase frame captured": true,
+        "one recognized graphical phase requested": true,
+        "opaque reveal progresses floor upward over 1.45 simulation seconds": true,
+        "quiet case uses same authored surfaces and native reduced-motion flag": true,
+        "readback confirms real cold paid conveyor network": true,
+        "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+        "same fixed world anchor accepts one exact test witness": true,
+        "supplemental original native mixer voices exactly one start and one finish": true,
+        "target zoom independently retains real native HUD masks": true,
+        "unaccepted or wrong receipt cannot voice cue, reveal or install": true,
+        "uses previously proved front-readable shared site before starting visual test": true,
+        "visual timeline and mute never modify native camp journal or file": true
+      },
+      "proposed_placement": {
+        "candidate_offset": "(0.0, -0.175)",
+        "closed_entry_geometry_only": true,
+        "distance_from_original_anchor": 0.174999952316284,
+        "door_camera_dot": 0.644831359386444,
+        "external_door_points": 38,
+        "external_stand_points": 38,
+        "minimum_tread_margin_met_m": 0.1,
+        "native_padded_perimeter_clearance": true,
+        "reinforced_body": "[P: (-5.062969, 0.812192), S: (3.115547, 3.206738)]",
+        "reinforced_door_margin_m": 0.101069927215576,
+        "reinforced_door_pad": "[P: (-4.04, 4.21893), S: (1.08, 1.08)]",
+        "reinforced_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 210
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 82
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 122
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "same_site_both_tiers": true,
+        "site": "(-3.5, 2.325)",
+        "stand": "(-3.5, 4.53893)",
+        "standing_floor_edge_margin_m": 0.861069679260254,
+        "starter_body": "[P: (-4.989761, 0.812192), S: (2.979522, 3.025615)]",
+        "starter_door_margin_m": 0.282192230224609,
+        "starter_door_pad": "[P: (-4.04, 4.037807), S: (1.08, 1.08)]",
+        "starter_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 209
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 81
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 121
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "yaw": 0.0
+      }
+    },
+    "complete": {
+      "sha256": "a5b455fd5644ad958e8366257ca9f43c937f7c56c2f3774a17e2dc2cacdeb17f",
+      "width": 1092,
+      "height": 984,
+      "result": {
+        "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+        "audio_capture": false,
+        "capture_raster": [
+          {
+            "cut_world_y": 3.04058279037476,
+            "logical_view": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+            "render_scale_3d": 0.333333343267441,
+            "stage": "complete",
+            "stretch": "(720, 720)",
+            "window": "(1092, 984)"
+          }
+        ],
+        "captures": [
+          "T11-reveal-complete.jpg"
+        ],
+        "checkpoints": [
+          {
+            "clipping_y": 0.460907929050925,
+            "elapsed": 0.366666666666667,
+            "phase": "base",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 2.29148781099545,
+            "elapsed": 0.983333333333335,
+            "phase": "gable",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 3.04058279037476,
+            "elapsed": 1.45,
+            "phase": "complete",
+            "position_unchanged": true,
+            "status": "Shelter\nready"
+          }
+        ],
+        "duration_s": 1.45,
+        "fixed_anchor": true,
+        "native_audio_cue_results": [
+          true,
+          true
+        ],
+        "native_audio_events": [
+          "build",
+          "reveal"
+        ],
+        "quiet": {
+          "accessible_ready": "Reinforced shelter: construction complete.",
+          "emitted": [],
+          "immediate": true
+        },
+        "saved_game_unchanged": true,
+        "scope": "Exact authored base-up QA visual effect on a synthetic witness. No live construction or transaction, no native physics activation, no audio recording.",
+        "site": "(-3.5, 2.325)",
+        "timing_kind": "60 simulated samples per second; not device timing",
+        "wav_sha": {
+          "build": "3bd7b162b259d5a571f02142836f052a745d015d728cc5332d5093e3433c46cb",
+          "reveal": "4a521b9029bea107f6c4417015f86394b564819d94b73b88ddad0cdcdb075dbe"
+        }
+      },
+      "checks": {
+        "bad tick leaves visual state unchanged": true,
+        "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+        "completion restores every original PBR slot and fixed geometry": true,
+        "duplicate buffered receipt cannot replay visibility or cue": true,
+        "duplicate quiet receipt cannot introduce visual or audio repeats": true,
+        "exact owned native build and reveal WAVs present": true,
+        "exact twelve geometry surfaces configured": true,
+        "grounded without shrinking the reinforced footprint": true,
+        "isolated actual rendered stage complete": true,
+        "muted, reduced-motion presentation skips sweep with same spoken-ready and readable state": true,
+        "native world and exact synthetic journal remain unchanged": true,
+        "one exact phase frame captured": true,
+        "one recognized graphical phase requested": true,
+        "opaque reveal progresses floor upward over 1.45 simulation seconds": true,
+        "quiet case uses same authored surfaces and native reduced-motion flag": true,
+        "readback confirms real cold paid conveyor network": true,
+        "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+        "same fixed world anchor accepts one exact test witness": true,
+        "supplemental original native mixer voices exactly one start and one finish": true,
+        "target zoom independently retains real native HUD masks": true,
+        "unaccepted or wrong receipt cannot voice cue, reveal or install": true,
+        "uses previously proved front-readable shared site before starting visual test": true,
+        "visual timeline and mute never modify native camp journal or file": true
+      },
+      "proposed_placement": {
+        "candidate_offset": "(0.0, -0.175)",
+        "closed_entry_geometry_only": true,
+        "distance_from_original_anchor": 0.174999952316284,
+        "door_camera_dot": 0.644831359386444,
+        "external_door_points": 38,
+        "external_stand_points": 38,
+        "minimum_tread_margin_met_m": 0.1,
+        "native_padded_perimeter_clearance": true,
+        "reinforced_body": "[P: (-5.062969, 0.812192), S: (3.115547, 3.206738)]",
+        "reinforced_door_margin_m": 0.101069927215576,
+        "reinforced_door_pad": "[P: (-4.04, 4.21893), S: (1.08, 1.08)]",
+        "reinforced_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 210
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 82
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 122
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "same_site_both_tiers": true,
+        "site": "(-3.5, 2.325)",
+        "stand": "(-3.5, 4.53893)",
+        "standing_floor_edge_margin_m": 0.861069679260254,
+        "starter_body": "[P: (-4.989761, 0.812192), S: (2.979522, 3.025615)]",
+        "starter_door_margin_m": 0.282192230224609,
+        "starter_door_pad": "[P: (-4.04, 4.037807), S: (1.08, 1.08)]",
+        "starter_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 209
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 81
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 121
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "yaw": 0.0
+      }
+    },
+    "quiet": {
+      "sha256": "60003c4e4f589e978638fcf3e7c6483298f598bf5af3775317d3b5c793653ce8",
+      "width": 1092,
+      "height": 984,
+      "result": {
+        "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+        "audio_capture": false,
+        "capture_raster": [
+          {
+            "cut_world_y": null,
+            "logical_view": "[P: (0.0, 0.0), S: (694.7826, 626.087)]",
+            "render_scale_3d": 0.333333343267441,
+            "stage": "quiet",
+            "stretch": "(720, 720)",
+            "window": "(1092, 984)"
+          }
+        ],
+        "captures": [
+          "T11-reveal-quiet.jpg"
+        ],
+        "checkpoints": [
+          {
+            "clipping_y": 0.460907929050925,
+            "elapsed": 0.366666666666667,
+            "phase": "base",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 2.29148781099545,
+            "elapsed": 0.983333333333335,
+            "phase": "gable",
+            "position_unchanged": true,
+            "status": "Building\nshelter"
+          },
+          {
+            "clipping_y": 3.04058279037476,
+            "elapsed": 1.45,
+            "phase": "complete",
+            "position_unchanged": true,
+            "status": "Shelter\nready"
+          }
+        ],
+        "duration_s": 1.45,
+        "fixed_anchor": true,
+        "native_audio_cue_results": [
+          true,
+          true
+        ],
+        "native_audio_events": [
+          "build",
+          "reveal"
+        ],
+        "quiet": {
+          "accessible_ready": "Reinforced shelter: construction complete.",
+          "emitted": [],
+          "immediate": true
+        },
+        "saved_game_unchanged": true,
+        "scope": "Exact authored base-up QA visual effect on a synthetic witness. No live construction or transaction, no native physics activation, no audio recording.",
+        "site": "(-3.5, 2.325)",
+        "timing_kind": "60 simulated samples per second; not device timing",
+        "wav_sha": {
+          "build": "3bd7b162b259d5a571f02142836f052a745d015d728cc5332d5093e3433c46cb",
+          "reveal": "4a521b9029bea107f6c4417015f86394b564819d94b73b88ddad0cdcdb075dbe"
+        }
+      },
+      "checks": {
+        "bad tick leaves visual state unchanged": true,
+        "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+        "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+        "completion restores every original PBR slot and fixed geometry": true,
+        "duplicate buffered receipt cannot replay visibility or cue": true,
+        "duplicate quiet receipt cannot introduce visual or audio repeats": true,
+        "exact owned native build and reveal WAVs present": true,
+        "exact twelve geometry surfaces configured": true,
+        "grounded without shrinking the reinforced footprint": true,
+        "isolated actual rendered stage quiet": true,
+        "muted, reduced-motion presentation skips sweep with same spoken-ready and readable state": true,
+        "native world and exact synthetic journal remain unchanged": true,
+        "one exact phase frame captured": true,
+        "one recognized graphical phase requested": true,
+        "opaque reveal progresses floor upward over 1.45 simulation seconds": true,
+        "quiet case uses same authored surfaces and native reduced-motion flag": true,
+        "readback confirms real cold paid conveyor network": true,
+        "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+        "same fixed world anchor accepts one exact test witness": true,
+        "supplemental original native mixer voices exactly one start and one finish": true,
+        "target zoom independently retains real native HUD masks": true,
+        "unaccepted or wrong receipt cannot voice cue, reveal or install": true,
+        "uses previously proved front-readable shared site before starting visual test": true,
+        "visual timeline and mute never modify native camp journal or file": true
+      },
+      "proposed_placement": {
+        "candidate_offset": "(0.0, -0.175)",
+        "closed_entry_geometry_only": true,
+        "distance_from_original_anchor": 0.174999952316284,
+        "door_camera_dot": 0.644831359386444,
+        "external_door_points": 38,
+        "external_stand_points": 38,
+        "minimum_tread_margin_met_m": 0.1,
+        "native_padded_perimeter_clearance": true,
+        "reinforced_body": "[P: (-5.062969, 0.812192), S: (3.115547, 3.206738)]",
+        "reinforced_door_margin_m": 0.101069927215576,
+        "reinforced_door_pad": "[P: (-4.04, 4.21893), S: (1.08, 1.08)]",
+        "reinforced_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 210
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 82
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 122
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "same_site_both_tiers": true,
+        "site": "(-3.5, 2.325)",
+        "stand": "(-3.5, 4.53893)",
+        "standing_floor_edge_margin_m": 0.861069679260254,
+        "starter_body": "[P: (-4.989761, 0.812192), S: (2.979522, 3.025615)]",
+        "starter_door_margin_m": 0.282192230224609,
+        "starter_door_pad": "[P: (-4.04, 4.037807), S: (1.08, 1.08)]",
+        "starter_goal_access": {
+          "reachable_goals": {
+            "east_gate_inside": {
+              "before": 54,
+              "position": "(9.15, 0.0)",
+              "with_shell": 54
+            },
+            "native_cooker_output": {
+              "before": 50,
+              "position": "(1.55, -5.009999)",
+              "with_shell": 50
+            },
+            "native_counter": {
+              "before": 201,
+              "position": "(0.570001, -7.809999)",
+              "with_shell": 209
+            },
+            "native_meat": {
+              "before": 50,
+              "position": "(-0.41, -5.009999)",
+              "with_shell": 50
+            },
+            "native_stone": {
+              "before": 63,
+              "position": "(-6.849999, 0.17)",
+              "with_shell": 81
+            },
+            "native_store": {
+              "before": 36,
+              "position": "(-3.07, -1.23)",
+              "with_shell": 36
+            },
+            "native_wood": {
+              "before": 113,
+              "position": "(-8.53, -5.429999)",
+              "with_shell": 121
+            },
+            "south_gate_inside": {
+              "before": 20,
+              "position": "(0.0, 4.55)",
+              "with_shell": 20
+            }
+          },
+          "regressed_goals": []
+        },
+        "yaw": 0.0
+      }
+    }
+  },
+  "scope": "Isolated QA replay. Stills are not a continuous capture, device, native transaction, or audio recording.",
+  "files": {
+    "t11_reinforcement_reveal.gd": "bbc4143fbc70782b89ff446b3a999885d238ecc2276bf6e9953be1c4ea604017",
+    "qa_t11_reinforced_reveal.gd": "1a66d92905ffe03425563d7eebe91d7177ce184297aaea66318f9c5178584af9",
+    "t11_reinforcement_reveal.gdshader": "a900527fceff4813194ffb4074caf34bdcea7f32a49424a77935987f4be69f13"
+  },
+  "board_sha256": "369bd99d84713f16d600ce0faee6b548f9ab23f2f94ea1ab7da44e1623705921"
+}

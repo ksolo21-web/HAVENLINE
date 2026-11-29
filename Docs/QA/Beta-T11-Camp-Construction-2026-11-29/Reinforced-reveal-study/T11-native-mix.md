@@ -1,0 +1,6 @@
+# Isolated native shelter mixer sample
+The exact rehearsal controller triggered the existing locally owned FieldAudio build and reveal effects into a captured stereo Master output, using a realtime software audio driver. This was an audio-only run, not synchronized imagery and not a live purchase. Music/ambience were isolated for measurement and the exact cue assets are pinned in the machine receipt.
+
+25/25 checks passed: 126,976 stereo frames at 44.1 kHz, zero discarded; two non-silent cue windows; silent lead-in and gap; measured mute case silent with completion still represented in text. Source PCM lasted 2.879 seconds and peaked at −15.48 dBFS. The actual two cue dispatch events were 1.466 seconds apart by wall clock; buffered sample times are tracked separately. The exported Ogg was independently decoded with FFmpeg (44.1 kHz, stereo, about 2.879 seconds), with decoded peak about −15.7 dBFS. This is not independent subjective listening, sound-design approval, or synchronized playback evidence.
+
+[Listen to the mixer export](T11-reinforced-native-mix.ogg) · [Exact audio receipt](T11-native-reveal-audio-evidence.json). This result does not redeem the separate visual rejection; recheck timing on the accepted authored assembly.
