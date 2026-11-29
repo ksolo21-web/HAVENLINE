@@ -1,0 +1,127 @@
+{
+  "reviewed_commit": "e4572b1f8b44c6c8da5bd528591b8621841a3823",
+  "verified_tree": "9b9252bdfdd4dc848cdda078ecc2b58600f8299d",
+  "active_source_files_matched": 875,
+  "source_mismatches": [],
+  "captures": {
+    "Field": {
+      "ogg_sha256": "5b9adbd508c411f5424fb7cbad4f295751518e3be115fb28ca665243655a8bf5",
+      "duration_seconds": 24.991188,
+      "cue_count": 114,
+      "master_file": "Field-gameplay.ogg",
+      "lossless_recording": "Field-stems/Output.flac",
+      "reference_pcm_sha256": "aa7bcc57d483b0d2449fe8cad2254d4efe3ff38d1da69b609265000be2cc8bcb",
+      "fixture_sha256": "7362cc6e81129e6084b5fe25223a62382f8f64aa4999e7435d27a1887e275f30"
+    },
+    "Fuel": {
+      "ogg_sha256": "0a7636ff6c533477d67197c0c29f90fb2d8db168e23457026ea21f1e53356cd4",
+      "duration_seconds": 5.672188,
+      "cue_count": 17,
+      "master_file": "Fuel-gameplay.ogg",
+      "lossless_recording": "Fuel-stems/Output.flac",
+      "reference_pcm_sha256": "74f2db3be93aac1a2e6a2d3ecdb01c7672bbfd4cbd569910a44026d2443e2be0",
+      "fixture_sha256": "3126ff405369b9253c263330502fc6471b9d4b339a020c854aaa7fa58df50829"
+    }
+  },
+  "harvest": {
+    "stone": {
+      "actual_registered_hits": 3,
+      "depleted": true,
+      "collected_bundles": 6,
+      "registered_yield": 6,
+      "regrew": true
+    },
+    "wood": {
+      "actual_registered_hits": 3,
+      "depleted": true,
+      "collected_bundles": 3,
+      "registered_yield": 3,
+      "regrew": true
+    }
+  },
+  "combat": {
+    "character": 1,
+    "enemy": "RidgeWolf841",
+    "enemy_source": "Fixture places one normal field wolf, then only drives the player joystick. The field executes its ordinary damage, drops and pickup.",
+    "three_registered_orbit_contacts": 3,
+    "enemy_attacks": 2,
+    "player_damage_feedbacks_emitted": 2,
+    "enemy_defeats": 1,
+    "meat_collected": 2,
+    "meat_expected": 2,
+    "normal_health_ratio_in_source": "Keeper max HP = 10 \u00d7 ordinary wolf maximum.",
+    "initial_player_hp": 30,
+    "player_hp_changes": [
+      {
+        "after": 28,
+        "before": 30,
+        "tick": 41
+      },
+      {
+        "after": 26,
+        "before": 28,
+        "tick": 121
+      }
+    ],
+    "initial_enemy_hp": 3,
+    "enemy_hp_changes": [
+      {
+        "after": 2,
+        "before": 3,
+        "tick": 33
+      },
+      {
+        "after": 1,
+        "before": 2,
+        "tick": 80
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "tick": 136
+      }
+    ]
+  },
+  "fuel_events": {
+    "pry_fuel": 1,
+    "drop_fuel": 1,
+    "deposit_fuel": 1
+  },
+  "music_and_action": {
+    "signed_field_foreground_vs_music_ambience_db": {
+      "impact_wood": 6.91,
+      "impact_stone": 3.59,
+      "pickup_full": 4.29,
+      "player_hurt": 6.02
+    },
+    "phone_band_fuel_vs_other_db_350_to_4500": {
+      "pry_fuel": 9.209,
+      "drop_fuel": 1.162,
+      "deposit_fuel": -0.495
+    },
+    "field_bus_reconstruction_r": 0.9999999999995296,
+    "fuel_bus_reconstruction_r": 0.9999999999994373,
+    "all_capture_lost_frames": 0,
+    "native_bus_inputs": "Output, music, ambience and effects sampled under one AudioServer lock, with isolated cues sent to unity monitors. The authored output limiter is downstream."
+  },
+  "reproduce": {
+    "project": "/dev/shm/t09-fuel-audio/can-onset/project",
+    "driver": "Godot 4.7.2 --headless --audio-driver Dummy --fixed-fps 60",
+    "fixture": "Each field/fuel fixture starts with its own XDG save and streams mixer samples to the Python capture runner.",
+    "entrypoint": "python d1_audio_health.py e4572b1f8b44c6c8da5bd528591b8621841a3823 /dev/shm/t09-fix-package/onset-receipt.json /dev/shm/t09-fuel-audio/can-onset/project"
+  },
+  "listening": {
+    "tested_source": "9bd3b7b56ff6bd1a3cb1fc1b888c333e6308d42f",
+    "model": "Qwen2.5-Omni-3B, blind, mono 16kHz",
+    "recordings": "The reviewer recognized rhythmic score/ambient texture and no harshness. It did not reliably identify actual tool/landing/delivery events.",
+    "paired_trial": "The reviewer called all four paired windows neither, including the same-bed null and all three genuine added foley events.",
+    "order_control": "Answer first in both opposite positions of a dry can click against literal silence, correct in only one. The trial does not support an event-identification score.",
+    "source_refs": {
+      "final-9bd3.json": "a1ff6ceec9f08d72948b1dc4bcaa351aba7d45ad614cb1d754ad4f9a92d05fcb",
+      "paired-listening.json": "16f958734ed6835d5a7112f319d433117e21605e350b0497a120397810838415",
+      "foley-positive-controls.json": "930493148f4d301eb982e5ed4177253d8232238c914c1f01ee79bb57b23913a0"
+    },
+    "current_revision": "The final cue changes the original contact onset only. That full mix is supplied for listening; no event-identification score has been established for this revision."
+  },
+  "landing_change_report": "Native-landing-change.json"
+}
