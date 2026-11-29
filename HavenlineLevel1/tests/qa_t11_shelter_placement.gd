@@ -154,7 +154,7 @@ func mesh_screen(mesh:MeshInstance3D) -> Rect2:
  return bounds
 
 func nearest_camera_fit(player:Rect2, shell:Rect2, view:Rect2, panels:Array[Rect2], wish:Vector2) -> Dictionary:
- var valid:=CampCamera._limits(player.merge(shell),view)
+ var valid:=CampCamera._limits(player.merge(shell),view).grow(-.001)
  if not valid.has_area():return {"fits":false,"reason":"player and shelter envelopes exceed safe viewport"}
  var x_bounds:Array[float]=[valid.position.x,valid.end.x,clampf(wish.x,valid.position.x,valid.end.x)]
  var y_bounds:Array[float]=[valid.position.y,valid.end.y,clampf(wish.y,valid.position.y,valid.end.y)]
@@ -281,6 +281,13 @@ func approach_grid(mesh:MeshInstance3D, at:Vector2, shell:Rect2) -> Dictionary:
  field.actor.global_position=original
  return alternatives
 
+# Hooks keep opt-in HUD interaction evidence out of the geometry-only route.
+func placement_context_ready() -> void:
+ pass
+
+func extra_projection_trials(_mesh:MeshInstance3D) -> void:
+ pass
+
 func run() -> void:
  var guard:=Profile.new()
  if not guard.configure(OS.get_cmdline_user_args()):
@@ -305,6 +312,7 @@ func run() -> void:
  current_scene=field
  layout=field.camp_layout
  await physics_frame
+ await placement_context_ready()
  var room:=Node3D.new()
  room.name="QA_T11_Starter_Shelter"
  field.add_child(room)
@@ -371,6 +379,7 @@ func run() -> void:
   var inner:Dictionary=scenes.screen_projection["(2184, 1968) at 2.0x"].camera_focus_trial
   verify("standard inner objective chip projection can fit without removing other modeled HUD",inner.reflow_probes.get("objective_144x48",{}).get("fit",false))
   verify("large inner objective chip projection can fit without removing other modeled HUD",scenes.large_ui_inner_max.reflow_probes.get("objective_144x48",{}).get("fit",false))
+  await extra_projection_trials(mesh)
   field.access.values.large_ui=false
   field._apply_hud_scale()
   scenes["inner_max_focus_feasible_at_probe"]=inner.mesh_fits_view and inner.both_subject_envelopes_fit_safe_view and not inner.hud_panel_envelope_overlap

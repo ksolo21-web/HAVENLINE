@@ -94,11 +94,14 @@ static func quality_plate(button: Button) -> Rect2:
 	return rect.grow(4.0)
 
 static func _panel_rects(hud, canvas: Rect2, span: Vector2) -> Array[Rect2]:
-	var controls := [hud.plate,hud.objective,hud.camp_dock.nav,hud.camp_dock.build,
+	var controls := [hud.plate,hud.objective if not hud.objective_inspection else null,hud.camp_dock.nav,hud.camp_dock.build,
 		hud.level_continue,hud.get_node_or_null("HomeCompass")]
 	var result: Array[Rect2] = [_screen_rect(hud.counts_area.grow(7.0),canvas,span)]
-	for control in controls:
-		if is_instance_valid(control) and control.visible:
+	for index in controls.size():
+		var control=controls[index]
+		if index==1 and hud.objective_inspection:
+			result.append(_screen_rect(hud.objective_screen_bounds().grow(7.0),canvas,span))
+		elif is_instance_valid(control) and control.visible:
 			result.append(_screen_rect(control.get_global_rect().grow(7.0),canvas,span))
 	if is_instance_valid(hud.quality) and hud.quality.visible:
 		result.append(_screen_rect(quality_plate(hud.quality),canvas,span))

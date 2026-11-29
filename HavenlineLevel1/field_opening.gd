@@ -291,6 +291,7 @@ func _release_field_gestures() -> void:
 	settlement_loop.finger = -1
 	snow_truck.held_buttons.clear()
 	opening_hud.camp_dock.finger=-2
+	opening_hud.interrupt_objective_gesture()
 	if is_instance_valid(camp_layout): camp_layout.interrupt_gesture()
 	var notice: Control = encounters.raids.sites.notice
 	if is_instance_valid(notice): notice.repair_finger=-1
@@ -416,6 +417,9 @@ func _configure_stem(tree: ResourceTreeScript) -> void:
 	tree._marks.clear()
 
 func _input(event: InputEvent) -> void:
+	if field_ready and opening_hud.handle_objective_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if field_ready and opening_hud.camp_dock.tab=="Accessibility":
 		if opening_hud.camp_dock.handle(event) or event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouse or event is InputEventKey:
 			get_viewport().set_input_as_handled()

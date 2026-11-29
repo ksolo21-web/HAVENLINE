@@ -70,6 +70,12 @@ var overflow:=Label.new()
 var counts_area:=Rect2()
 var group_rule:=ColorRect.new()
 var objective:=Panel.new()
+# Inactive unless an inspection controller explicitly enters the trial.
+var objective_inspection:=false
+var objective_compact:=false
+var objective_toggle:Button
+var objective_pointers:Dictionary={}
+var objective_primary:=-2
 var ticket := ObjectiveTicket.new()
 var thumbstick := MovementStick.new()
 var row: HBoxContainer
@@ -451,6 +457,77 @@ func field_status(counts:Dictionary,message:String) -> void:
 		changed=true
 	if changed:reflow()
 
+func set_objective_inspection(enabled:bool) -> void:
+	if enabled==objective_inspection:return
+	objective_inspection=enabled
+	objective_compact=enabled
+	if enabled and not is_instance_valid(objective_toggle):
+		objective_toggle=Button.new()
+		objective_toggle.name="ObjectiveDetails"
+		objective_toggle.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		objective_toggle.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+		objective_toggle.add_theme_font_override("font",ObjectiveTicket.TYPE)
+		objective_toggle.add_theme_font_size_override("font_size",19)
+		objective_toggle.pressed.connect(_toggle_objective)
+		add_child(objective_toggle)
+	if not enabled:
+		objective_primary=-2
+		objective_toggle.release_focus()
+	reflow()
+
+func _toggle_objective() -> void:
+	if not objective_inspection:return
+	objective_compact=not objective_compact
+	reflow()
+
+func interrupt_objective_gesture() -> void:
+	# Cancel activation, but keep captured pointers quarantined until an up
+	# or a fresh down after the OS silently discarded that finger.
+	objective_primary=-2
+
+func handle_objective_input(event:InputEvent) -> bool:
+	if not objective_inspection and objective_pointers.is_empty():return false
+	var modal:bool=camp_dock.tab=="Accessibility" or get_parent().get_parent().camp_layout.active
+	if event is InputEventKey:
+		if objective_inspection and not modal and not objective_compact and camp_dock.tab.is_empty() and event.is_pressed() and not event.is_echo() and event.keycode==KEY_ESCAPE:
+			_toggle_objective()
+			return true
+		return false
+	if not (event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton or event is InputEventMouseMotion):return false
+	if event.device==InputEvent.DEVICE_ID_EMULATION:return false
+	if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT:return false
+	var idx:int=-1 if event is InputEventMouse else event.index
+	if event is InputEventScreenDrag or event is InputEventMouseMotion:
+		if not objective_pointers.has(idx):return false
+		if idx==objective_primary and not objective_toggle.get_global_rect().has_point(event.position):
+			objective_primary=-2
+		return true
+	var canceled:bool=event is InputEventScreenTouch and event.canceled
+	if not event.pressed or canceled:
+		if not objective_pointers.has(idx):return false
+		objective_pointers.erase(idx)
+		if idx==objective_primary:
+			objective_primary=-2
+			if not canceled and objective_inspection and not modal and objective_toggle.get_global_rect().has_point(event.position):
+				_toggle_objective()
+		return true
+	# A new press can reuse an identifier whose interrupted up never arrived.
+	if objective_pointers.has(idx):
+		objective_pointers.erase(idx)
+		if idx==objective_primary:objective_primary=-2
+	if not objective_inspection or modal or not objective_toggle.get_global_rect().has_point(event.position):return false
+	objective_pointers[idx]=true
+	if objective_primary==-2 and camp_dock.finger==-2:
+		objective_primary=idx
+	return true
+
+func objective_screen_bounds() -> Rect2:
+	var result:=objective.get_global_rect() if objective.visible else Rect2()
+	for control in [prompt,payment_track,objective_toggle]:
+		if is_instance_valid(control) and control.visible:
+			result=result.merge(control.get_global_rect()) if result.has_area() else control.get_global_rect()
+	return result
+
 func settlement_status(journal:Dictionary,activity:float) -> void:
 	if not chapter:return
 	var totals: Array[int] = [int(journal.pocket_cash), int(journal.hand_products.planks),
@@ -617,6 +694,10 @@ func reflow() -> void:
 	var resource_end:=top.y+rail_height
 	operation.position=Vector2(rail_right-87.,resource_end+2.)
 	operation.size=Vector2(87.,5.)
+	if is_instance_valid(objective_toggle):
+		prompt.visible=ticket.fallback and not objective_compact
+		payment_track.visible=payment_track.value>0. and not objective_compact
+		objective.visible=not objective_compact
 	var available:=minf(width-100.,500.)
 	var card_width:=clampf(ticket.natural_width(),190.,available)
 	var card_height:=ticket.content_height(card_width)
@@ -629,21 +710,36 @@ func reflow() -> void:
 	var notice_offset:=31. if nearby_threat or damage_text.visible else 0.
 	var objective_y:=top.y+89.+notice_offset
 	var base_height:=card_height
-	card_height+=27.
+	var header:=27.
+	var touch:=maxf(48.,min_touch_canvas())
+	if objective_inspection and not objective_compact:header=maxf(header,touch+6.)
+	card_height+=header
 	objective_y=maxf(objective_y,resource_end+6.)
 	objective.size=Vector2(card_width+10.,card_height)
 	objective.position=Vector2(top.x,objective_y)
 	objective_caption.position=Vector2(18,5)
-	objective_caption.size=Vector2(card_width-28,23)
+	objective_caption.size=Vector2(card_width-28-(touch if objective_inspection and not objective_compact else 0.),23)
 	accent.position=Vector2(5,9)
 	accent.size=Vector2(4,card_height-18.)
-	ticket.position=Vector2(7,25)
+	ticket.position=Vector2(7,header-2.)
 	ticket.size=Vector2(card_width,base_height-(6. if payment_track.visible else 0.))
 	ticket.queue_redraw()
-	prompt.position=objective.position+Vector2(19.,30.)
+	prompt.position=objective.position+Vector2(19.,header+3.)
 	payment_track.position=objective.position+Vector2(15.,card_height-8.)
 	payment_track.size=Vector2(card_width-24.,4.)
-	gate.position=Vector2(top.x,objective.position.y+objective.size.y+56.)
+	if is_instance_valid(objective_toggle):
+		objective_toggle.visible=objective_inspection
+		if objective_inspection:
+			var fraction:=int(round(payment_track.value*100.))
+			objective_toggle.accessibility_name=("Show camp objective. "+prompt.text+(" · %d percent paid"%fraction if fraction>0 else "")) if objective_compact else "Hide camp objective details"
+			objective_toggle.text=("Objective" if fraction==0 else "Objective %d%%"%fraction) if objective_compact else "Hide"
+			if objective_compact:
+				objective_toggle.position=objective.position
+				objective_toggle.size=Vector2(maxf(144.,touch),touch)
+			else:
+				objective_toggle.size=Vector2(maxf(52.,touch),touch)
+				objective_toggle.position=objective.position+Vector2(objective.size.x-objective_toggle.size.x-5.,3.)
+	gate.position=Vector2(top.x,(objective_screen_bounds().end.y if objective_inspection else objective.position.y+objective.size.y)+56.)
 	gate.size=Vector2(200,54)
 	tree.position=gate.position+Vector2(0,60)
 	tree.size=gate.size
