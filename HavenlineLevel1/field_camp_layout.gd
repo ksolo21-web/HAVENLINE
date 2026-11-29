@@ -33,6 +33,7 @@ var pointer := -2
 var start_pointer := Vector2.ZERO
 var dragging := false
 var on_button := false
+var pending_place := false
 var graph_rects: Array[Rect2] = []
 var graph := AStar2D.new()
 var route_radius := -1.
@@ -57,7 +58,7 @@ func install(host) -> void:
 	world.opening_hud.get_parent().add_child(overlay)
 	overlay.install(self)
 	world.get_viewport().size_changed.connect(_fit_map)
-	world.get_window().focus_exited.connect(cancel_gesture)
+	world.get_window().focus_exited.connect(interrupt_gesture)
 	world.field_env.perimeter_changed.connect(_invalidate_routes)
 
 static func xz(at:Vector3) -> Vector2:
@@ -515,6 +516,16 @@ func cancel_gesture() -> void:
 	pointer=-2
 	dragging=false
 	on_button=false
+	pending_place=false
+
+func interrupt_gesture() -> void:
+	cancel_gesture()
+	if not active or not preview_set: return
+	preview_set=false
+	candidate_reason=""
+	if not chosen.is_empty(): candidate=center(chosen)
+	_update_ghost()
+	overlay.sync()
 
 func handle_input(event:InputEvent) -> bool:
 	if not overlay: return false
@@ -523,7 +534,7 @@ func handle_input(event:InputEvent) -> bool:
 			close()
 			return true
 		if active and event.physical_keycode==KEY_ENTER:
-			confirm()
+			if pointer==-2: confirm()
 			return true
 		if event.physical_keycode==KEY_M and world.camp_active:
 			if active: close()
@@ -535,7 +546,7 @@ func handle_input(event:InputEvent) -> bool:
 	if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT: return active
 	var idx:int = event.index if event is InputEventScreenTouch or event is InputEventScreenDrag else -1
 	if event is InputEventScreenTouch and event.canceled:
-		if idx==pointer: cancel_gesture()
+		if idx==pointer: interrupt_gesture()
 		return active
 	if event is InputEventScreenDrag or event is InputEventMouseMotion:
 		if active and idx==pointer and not on_button and not chosen.is_empty() and event.position.distance_to(start_pointer)>12.:
@@ -545,7 +556,9 @@ func handle_input(event:InputEvent) -> bool:
 	if not event.pressed:
 		if idx!=pointer: return active
 		if active and dragging and not on_button: preview(event.position)
+		var place: bool = active and pending_place and overlay.place.visible and overlay.place.get_global_rect().has_point(event.position)
 		cancel_gesture()
+		if place: confirm()
 		return true
 	if pointer!=-2: return active
 	var point:Vector2 = event.position
@@ -559,7 +572,8 @@ func handle_input(event:InputEvent) -> bool:
 	start_pointer=point
 	on_button=true
 	if overlay.done.get_global_rect().has_point(point): close()
-	elif overlay.place.visible and overlay.place.get_global_rect().has_point(point): confirm()
+	elif overlay.place.visible and overlay.place.get_global_rect().has_point(point):
+		pending_place=not overlay.place.disabled
 	elif overlay.back.visible and overlay.back.get_global_rect().has_point(point):
 		chosen=""
 		ghost.hide()

@@ -291,6 +291,7 @@ func _release_field_gestures() -> void:
 	settlement_loop.finger = -1
 	snow_truck.held_buttons.clear()
 	opening_hud.camp_dock.finger=-2
+	if is_instance_valid(camp_layout): camp_layout.interrupt_gesture()
 	var notice: Control = encounters.raids.sites.notice
 	if is_instance_valid(notice): notice.repair_finger=-1
 

@@ -82,6 +82,63 @@ func outlet_markers(id:String) -> Array:
 			var kind:String="wood" if id=="saw_bench" else "stone"
 			return [field.processors.input_position(kind),field.processors.output_position(kind),field.processors.apron_position(kind),field.processors.guards[kind].global_position]
 
+func construction_ledger() -> Dictionary:
+	var state: Dictionary=field.inventory.snapshot()
+	state.erase("world")
+	return state
+
+func interrupt_place() -> void:
+	# Seed already-paid predecessors and the cooker; this fixture tests moving,
+	# not buying, so the purchase route cannot invalidate the gesture assertions.
+	for id in ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2",COOKER]:
+		open_site(id)
+	field.actor.global_position=Vector3(.65,0,-3.20)
+	for i in 30: await physics_frame
+	verify("Cooker fixture owns the cooker",layout.owned(COOKER))
+	await open_layout()
+	verify("Camp Move opens through the dock",layout.active)
+	await select_building(COOKER)
+	var home:Vector2=layout.center(COOKER)
+	var dest:=Vector2(4.75,2.75)
+	await tap(layout.map_camera.unproject_position(layout.on_ground(dest)))
+	verify("Valid cooker preview does not change inventory or layout",layout.preview_set and layout.candidate_reason.is_empty() and layout.center(COOKER)==home)
+	var ledger_before: Dictionary=construction_ledger()
+	var place_button: Vector2=layout.overlay.place.get_global_rect().get_center()
+	touch(7,place_button,true)
+	verify("Place press alone does not move the cooker",layout.center(COOKER)==home)
+	var canceled:=InputEventScreenTouch.new()
+	canceled.index=7
+	canceled.position=place_button
+	canceled.canceled=true
+	root.push_input(canceled,true)
+	await physics_frame
+	verify("Canceled place touch preserves original layout and ledger",layout.center(COOKER)==home and layout.snapshot().is_empty() and construction_ledger()==ledger_before)
+	# An unrelated finger cannot commit a pending press; releasing off the control cannot either.
+	await tap(layout.map_camera.unproject_position(layout.on_ground(dest)))
+	touch(7,place_button,true)
+	touch(8,place_button,false)
+	verify("An unrelated finger cannot confirm the move",layout.center(COOKER)==home and layout.pointer==7)
+	touch(7,place_button-Vector2(0,100),false)
+	verify("Releasing off Place here leaves a preview only",layout.center(COOKER)==home and layout.preview_set and layout.pointer==-2)
+	# The OS may send focus loss without a release; a late release must not commit.
+	touch(7,place_button,true)
+	field.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	touch(7,place_button,false)
+	await physics_frame
+	verify("Focus loss cancels pending place and releases the layout pointer",layout.center(COOKER)==home and layout.pointer==-2 and not layout.preview_set and construction_ledger()==ledger_before)
+	# Stop the red run here if its premature transaction already moved the cooker.
+	if layout.center(COOKER)!=home:
+		log_entries.append(layout.snapshot())
+		return
+	await place_at(COOKER,dest)
+	verify("Deliberate placement preserves the existing resource ledger",construction_ledger()==ledger_before)
+	field._persist_world()
+	log_entries.append(layout.snapshot())
+
+func interrupt_cold() -> void:
+	verify("New process restores the one deliberately confirmed cooker move",layout.center(COOKER)==Vector2(4.75,2.75) and field.inventory.build_order.count(COOKER)==1 and not field.persist_blocked)
+	log_entries.append(layout.snapshot())
+
 func live() -> void:
 	# Seed only predecessors and gathered inputs. Buy the subject cooker through the game's
 	# normal approach, visible spending, receipt, and completion sequence.
@@ -252,7 +309,9 @@ func run() -> void:
 	camera=field.camera
 	layout=field.camp_layout
 	await physics_frame
-	if "--layout-cold" in OS.get_cmdline_user_args(): await cold()
+	if "--layout-interrupt" in OS.get_cmdline_user_args(): await interrupt_place()
+	elif "--layout-interrupt-cold" in OS.get_cmdline_user_args(): interrupt_cold()
+	elif "--layout-cold" in OS.get_cmdline_user_args(): await cold()
 	elif "--layout-tier" in OS.get_cmdline_user_args(): await upgrade()
 	else: await live()
 	field.set_physics_process(false)

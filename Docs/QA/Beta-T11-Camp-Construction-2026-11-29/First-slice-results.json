@@ -1,0 +1,162 @@
+{
+  "coverage": "scoped headless real-scene input and functional regression; not independent approval",
+  "owner_approval": false,
+  "baseline": "eed0c820f8dcdd5539f24d80a345909e7997d18c",
+  "baseline_scene_tree": "ada64caed25efd4c801e0a3c30904e2830ae9f36",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "fixed_fps": 60,
+  "files_sha256": {
+    "HavenlineLevel1/field_camp_layout.gd": "0434504e00f930569261e7d2fe5c28cbc999d7761c8170bd311ac26bc2cfc270",
+    "HavenlineLevel1/field_opening.gd": "8b8ec9618405a90c410cbfb0ebb2b06caff6ec85776568fab4aadf964dacdef6",
+    "HavenlineLevel1/tests/qa_camp_layout.gd": "d33af98182dfc93397d57449ba21295b941bf6ad103fdeeaa5cded13728f6d83"
+  },
+  "results": {
+    "focused_on_baseline": {
+      "checks": {
+        "An unrelated finger cannot confirm the move": false,
+        "Camp Move opens through the dock": true,
+        "Canceled place touch preserves original layout and ledger": false,
+        "Cooker fixture owns the cooker": true,
+        "Focus loss cancels pending place and releases the layout pointer": false,
+        "Place press alone does not move the cooker": false,
+        "Releasing off Place here leaves a preview only": false,
+        "Valid cooker preview does not change inventory or layout": true,
+        "camp_cooker picked by tapping its actual artwork": true
+      },
+      "placements": [
+        {
+          "camp_cooker": [
+            4.75,
+            2.75
+          ]
+        }
+      ]
+    },
+    "focused_repair": {
+      "checks": {
+        "An unrelated finger cannot confirm the move": true,
+        "Camp Move opens through the dock": true,
+        "Canceled place touch preserves original layout and ledger": true,
+        "Cooker fixture owns the cooker": true,
+        "Deliberate placement preserves the existing resource ledger": true,
+        "Focus loss cancels pending place and releases the layout pointer": true,
+        "Place press alone does not move the cooker": true,
+        "Releasing off Place here leaves a preview only": true,
+        "Valid cooker preview does not change inventory or layout": true,
+        "camp_cooker committed by confirmation": true,
+        "camp_cooker picked by tapping its actual artwork": true,
+        "camp_cooker previews its physical destination": true
+      },
+      "placements": [
+        {
+          "camp_cooker": [
+            4.75,
+            2.75
+          ]
+        }
+      ]
+    },
+    "cold_reopen": {
+      "checks": {
+        "New process restores the one deliberately confirmed cooker move": true
+      },
+      "placements": [
+        {
+          "camp_cooker": [
+            4.75,
+            2.75
+          ]
+        }
+      ]
+    },
+    "storehouse_upgrade": {
+      "checks": {
+        "Storehouse tier grows at the moved site through the moved upgrade plot": true,
+        "storage_wood committed by confirmation": true,
+        "storage_wood picked by tapping its actual artwork": true,
+        "storage_wood previews its physical destination": true
+      },
+      "placements": [
+        {
+          "storage_wood": [
+            -3.5,
+            -3.0
+          ]
+        }
+      ]
+    },
+    "conveyor_relocation": {
+      "checks": {
+        "a real player step cannot tunnel through the raised cabinet": true,
+        "actual saved bay carries its stock deck, both food paths and six usable stations": true,
+        "all eight lines restored at original positions": true,
+        "both bought networks expose all eight compatible routes": true,
+        "both food lines end at the separate self-service pickup": true,
+        "cold room keeps its matching narrow socket": true,
+        "default dock lips have continuous forward travel without folding back": true,
+        "default exterior cargo decks are all above the working floor": true,
+        "eight unique places in four real rows and two columns": true,
+        "meal travels through its own high mouth then the common stock platform": true,
+        "meat cargo clears the standard warehouse throat": true,
+        "moved saw receives its material at its own new socket": true,
+        "new outer rail blocks pedestrian movement beyond the old footprint": true,
+        "normal paid counter mounts the industrial receiver": true,
+        "open aisle from public courtyard to east gate": true,
+        "open aisle from south gate across public courtyard": true,
+        "open runs fit broad visible Meshy rollers": true,
+        "owned counter can move along its north fence": true,
+        "owned saw can move with a valid service footprint": true,
+        "reachable public floor at cooker_output": true,
+        "reachable public floor at counter": true,
+        "reachable public floor at meat": true,
+        "reachable public floor at stone": true,
+        "reachable public floor at store": true,
+        "reachable public floor at wood": true,
+        "relocated dock lips have continuous forward travel without folding back": true,
+        "relocated exterior cargo decks are all above the working floor": true,
+        "saw and quarry share the storehouse utility wing": true,
+        "saw can return to its original footprint": true,
+        "stock 0 is grounded in its own actual queue cell": true,
+        "stock 1 is grounded in its own actual queue cell": true,
+        "stock 2 is grounded in its own actual queue cell": true,
+        "stock 3 is grounded in its own actual queue cell": true,
+        "stock 4 is grounded in its own actual queue cell": true,
+        "stock 5 is grounded in its own actual queue cell": true,
+        "stock 6 is grounded in its own actual queue cell": true,
+        "stock 7 is grounded in its own actual queue cell": true,
+        "stock guard is wider than two metres and reserves its true floor": true,
+        "stone cargo clears the standard warehouse throat": true,
+        "stored_meal travels through its own high mouth then the common stock platform": true,
+        "the same roast size clears the full conveyor and appears on the warehouse shelf": true,
+        "two individually driven D01 heads lead to one descending D01 bed": true,
+        "two people fit through the front kitchen approach": true,
+        "wood cargo clears the standard warehouse throat": true
+      }
+    }
+  },
+  "existing_broad_layout_suite": {
+    "baseline_candidate_outcomes_identical": true,
+    "passed": 30,
+    "total": 47,
+    "failed_checks": [
+      "A customer pays for the real roast across the relocated fence",
+      "Cooker paid normally with the exact 120 wood and 80 stone",
+      "Meat handed off at relocated cooker produces a real meal",
+      "Model, guard, hopper, outfeed and both worker aprons move as a unit",
+      "Overlap rejected before it can persist",
+      "Warehouse owns the relocated cooker's entire delivered lot",
+      "camp_cooker committed by confirmation",
+      "camp_cooker picked by tapping its actual artwork",
+      "camp_cooker previews its physical destination",
+      "quarry_drill committed by confirmation",
+      "quarry_drill inputs, outputs and guard follow",
+      "quarry_drill picked by tapping its actual artwork",
+      "quarry_drill previews its physical destination",
+      "saw_bench committed by confirmation",
+      "saw_bench inputs, outputs and guard follow",
+      "saw_bench picked by tapping its actual artwork",
+      "saw_bench previews its physical destination"
+    ],
+    "first_failure": "Cooker receipt stayed at zero paid wood and stone in the existing approach fixture."
+  }
+}
