@@ -15,6 +15,7 @@ const QUERY_LAYER := 1 << 17
 # shaft through its glove and leaves room for the sleeve at the donor.
 const PRY_FITS := {
 	1: {
+		"fork_roll": deg_to_rad(-157.5),
 		"grip": Vector3(0.0, -0.266, 0.0), "palm": Vector3(-0.067, 0.138, 0.014),
 		"hand_frame": Basis(Vector3.UP, deg_to_rad(218.432)) *
 			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -0.354),
@@ -22,6 +23,7 @@ const PRY_FITS := {
 		"elbow": Vector3(-0.896, 0.627, -0.280), "tool_roll": -0.534, "sleeve_roll": 0.359,
 	},
 	2: {
+		"fork_roll": deg_to_rad(120.0),
 		"grip": Vector3(0.0, -0.384, 0.0), "palm": Vector3(-0.068, 0.146, -0.126),
 		"hand_frame": Basis(Vector3.UP, deg_to_rad(115.323)) *
 			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -1.134),
@@ -29,6 +31,7 @@ const PRY_FITS := {
 		"elbow": Vector3(-0.171, -1.056, 0.472), "tool_roll": 0.490, "sleeve_roll": -0.076,
 	},
 	3: {
+		"fork_roll": deg_to_rad(-27.0),
 		"grip": Vector3(0.0, -0.333, 0.0), "palm": Vector3(-0.039, 0.140, -0.100),
 		"hand_frame": Basis(Vector3.UP, deg_to_rad(98.891)) *
 			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -0.616),
@@ -36,6 +39,7 @@ const PRY_FITS := {
 		"elbow": Vector3(-0.254, -0.805, 0.544), "tool_roll": 0.682, "sleeve_roll": 0.099,
 	},
 	4: {
+		"fork_roll": deg_to_rad(-38.0), "rest_palm_offset": Vector3(0.0, -.025, 0.0),
 		"grip": Vector3(0.0, -0.349, 0.0), "palm": Vector3(-0.088, 0.163, -0.062),
 		"hand_frame": Basis(Vector3.UP, deg_to_rad(110.645)) *
 			Basis(Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT) * Basis(Vector3.UP, -0.977),
@@ -58,6 +62,12 @@ var supply := MAX_STOCK
 var return_left := 0.
 var elapsed := 0.
 var handoff := 0.
+const RELEASE_SECONDS := .19
+const ARM_JOINTS := [&"Spine", &"Chest", &"Neck", &"Clavicle.L", &"UpperArm.L", &"Forearm.L", &"Hand.L", &"Clavicle.R", &"UpperArm.R", &"Forearm.R", &"Hand.R"]
+var release_left := 0.0
+var held_rotations := {}
+var held_hips := Vector3.ZERO
+var held_rig: Skeleton3D
 var working := false
 var contact_spent := false
 var last_contact_error := INF
@@ -88,7 +98,6 @@ func install(host: Node3D) -> void:
 		can.rotation.y = side * .32
 		stock_display.append(can)
 	tool = Pry.instantiate()
-	_use_vertex_paint(tool, .18, .42)
 	add_child(tool)
 	tool.top_level = true
 	tool.hide()
@@ -165,7 +174,42 @@ func blocks_orbit(feet: Vector3) -> bool:
 func clear_pose() -> void:
 	if is_instance_valid(alternative_motion.rig): alternative_motion.clear_pose()
 
+func _remember_pose(motion) -> void:
+	held_rig = motion.rig
+	for name_: StringName in ARM_JOINTS:
+		var joint := held_rig.find_bone(name_)
+		held_rotations[joint] = held_rig.get_bone_pose_rotation(joint)
+	var source = world.character_motion
+	var pelvis: int = world.gait_motor.pelvis_index
+	held_hips = Vector3.ZERO
+	if source.support_base.has(pelvis):
+		var bind: Transform3D = source.support_base[pelvis]
+		var offset: Vector3 = source.rig.get_bone_pose_position(pelvis) - bind.origin
+		var parent: int = source.rig.get_bone_parent(pelvis)
+		held_hips = source.rig.global_basis * source.rig.get_bone_global_pose(parent).basis * offset
+
+func _release_pose(dt: float) -> bool:
+	var visible_rig: Skeleton3D = world.character_motion.rig if world.player_character() == 1 else world.player_wardrobe.target
+	if release_left <= 0.0 or not _actor_available() or not is_instance_valid(held_rig) or held_rig != visible_rig:
+		release_left = 0.0
+		return false
+	var gain := smoothstep(0.0, 1.0, release_left / RELEASE_SECONDS)
+	var motion = world.character_motion
+	# Keep both boot contacts while the weight from the donor returns to the hips.
+	if not held_hips.is_zero_approx():
+		motion.support_base = world.gait_motor.support_action(held_hips * gain)
+	if world.player_character() != 1:
+		world.player_wardrobe.update_pose(0.0)
+		motion = alternative_motion
+	for joint: int in held_rotations:
+		var animated := held_rig.get_bone_pose_rotation(joint)
+		motion.original_rotations[joint] = animated
+		held_rig.set_bone_pose_rotation(joint, animated.slerp(held_rotations[joint], gain))
+	release_left = maxf(0.0, release_left - dt)
+	return true
+
 func cancel() -> void:
+	release_left = 0.0
 	working = false
 	handoff = 0.
 	contact_spent = false
@@ -191,8 +235,10 @@ func advance(dt: float) -> bool:
 	if selected == false and working and contact_spent and supply == 0 and not world.runner_requested_motion and _actor_available():
 		at = impact.global_position
 	if not at.is_finite():
-		cancel()
-		return false
+		if working:
+			cancel()
+			release_left = RELEASE_SECONDS
+		return _release_pose(dt)
 	if not working:
 		world.character_motion.cancel()
 		world.character_kit.rest()
@@ -214,6 +260,7 @@ func advance(dt: float) -> bool:
 		motion = alternative_motion
 	var fit: Dictionary = PRY_FITS[world.player_character()]
 	last_contact_error = motion.fit_pry(tool, TIP, at, phase, smoothstep(0., .10, handoff), fit)
+	_remember_pose(motion)
 	tool.visible = handoff >= .10
 	if not contact_spent and previous < CYCLE * CONTACT_PHASE and phase >= CONTACT_PHASE:
 		contact_spent = true
@@ -244,4 +291,3 @@ func _commit(at: Vector3, feet: Vector3) -> void:
 	impact.global_position = at
 	feedback_left = 0. if world.access.values.reduced_motion else .10
 	world._event("pry_fuel", at)
-	world._event("drop_fuel", ejection)

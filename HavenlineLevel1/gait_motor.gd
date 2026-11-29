@@ -41,6 +41,7 @@ var beat_duration := 0.17
 var support := 0
 var planted_tread := -1
 var planted_at := Vector3.ZERO
+var brake_hip_offset := Vector3.ZERO
 var neutral_ankles: Array[Transform3D] = []
 var boot_from: Array[Transform3D] = []
 var toe_from: Array[Transform3D] = []
@@ -103,6 +104,8 @@ func _toe_relative(side: int) -> Transform3D:
 
 
 func _prepare_steps(mode: String, heading: float) -> void:
+	if mode == "brake" and special != "brake":
+		brake_hip_offset = Vector3.ZERO
 	launch_remaining = 0.0
 	action_elapsed = 0.0 if not procedural_steps_active else .08
 	bridge = false
@@ -432,11 +435,17 @@ func _play_steps(dt: float) -> void:
 		thigh_position.distance_to(knee_position) + knee_position.distance_to(ankle_position) - .006
 	)
 	var reach_gap := maxf(0, thigh_position.distance_to(target) - reach)
-	pelvis.origin += (
-		skeleton.global_basis.inverse()
-		* (target - thigh_position).normalized()
-		* minf(.17, reach_gap)
-	)
+	var reach_axis := thigh_position.direction_to(target)
+	var reach_shift := reach_axis * minf(.17, reach_gap)
+	if top_speed == MAX_SPEED and special == "brake":
+		# On the second braking step the new ankle can already be within reach.
+		# Let the loaded hips rise out of the previous crouch over the step.
+		brake_hip_offset = brake_hip_offset.move_toward(reach_shift, dt * 1.10)
+		var shortfall := reach_shift.dot(reach_axis) - brake_hip_offset.dot(reach_axis)
+		if shortfall > 0.0:
+			brake_hip_offset += reach_axis * shortfall
+		reach_shift = brake_hip_offset
+	pelvis.origin += skeleton.global_basis.inverse() * reach_shift
 	var transfer := sin(PI * t)
 	pelvis.origin += (
 		skeleton.global_basis.inverse() * (toward * .027 - Vector3.UP * .045) * transfer
