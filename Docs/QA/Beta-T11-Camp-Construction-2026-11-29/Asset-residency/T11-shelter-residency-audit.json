@@ -1,0 +1,3434 @@
+{
+  "scope": "fresh-process cold Godot GLTFDocument; OS cache not dropped, no booted game, E/S or render/GPU/device metric",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "raw": [
+    {
+      "geometry": {
+        "starter": {
+          "nodes": 1,
+          "surfaces": 1,
+          "triangles": 107996,
+          "vertices": 83571
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.026,
+          "generate_ms": 10.516,
+          "parse_ms": 247.706,
+          "preexisting_roles": [],
+          "role": "starter",
+          "rss_immediately_kib": 123468,
+          "total_ms": 258.248
+        }
+      ],
+      "mode": "starter",
+      "releases": [
+        {
+          "checked_resource_refs": 5,
+          "remaining_resource_refs": [],
+          "role": "starter",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63136
+        },
+        {
+          "live_assets": [
+            "starter"
+          ],
+          "objects": 1495.0,
+          "point": "starter_resident",
+          "resources": 1.0,
+          "rss_kib": 112124
+        },
+        {
+          "live_assets": [],
+          "objects": 1492.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 75404
+        }
+      ],
+      "round": 0,
+      "peak_rss_kib": 137768,
+      "wall_process_ms": 788.6282050021691,
+      "user_cpu_seconds": 0.619787,
+      "sys_cpu_seconds": 0.13749699999999998,
+      "raw_log": "00-starter.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.024,
+          "generate_ms": 11.209,
+          "parse_ms": 236.309,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 137180,
+          "total_ms": 247.542
+        }
+      ],
+      "mode": "final",
+      "releases": [
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63124
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125040
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76052
+        }
+      ],
+      "round": 0,
+      "peak_rss_kib": 151488,
+      "wall_process_ms": 799.3665339890867,
+      "user_cpu_seconds": 0.635185,
+      "sys_cpu_seconds": 0.129122,
+      "raw_log": "00-final.log"
+    },
+    {
+      "geometry": {},
+      "imports": [],
+      "mode": "idle",
+      "releases": [],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63132
+        },
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 63172
+        }
+      ],
+      "round": 0,
+      "peak_rss_kib": 64256,
+      "wall_process_ms": 605.7666859996971,
+      "user_cpu_seconds": 0.454229,
+      "sys_cpu_seconds": 0.109016,
+      "raw_log": "00-idle.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.019,
+          "generate_ms": 1.344,
+          "parse_ms": 5.482,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64656,
+          "total_ms": 6.845
+        },
+        {
+          "attach_ms": 0.014,
+          "generate_ms": 11.435,
+          "parse_ms": 266.687,
+          "preexisting_roles": [
+            "phase"
+          ],
+          "role": "final",
+          "rss_immediately_kib": 138276,
+          "total_ms": 278.136
+        }
+      ],
+      "mode": "overlap",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63104
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64680
+        },
+        {
+          "live_assets": [
+            "phase",
+            "final"
+          ],
+          "objects": 1561.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 126112
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1552.0,
+          "point": "phase_dropped_after_final",
+          "resources": 1.0,
+          "rss_kib": 126256
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 77092
+        }
+      ],
+      "round": 0,
+      "peak_rss_kib": 153092,
+      "wall_process_ms": 921.0404949990334,
+      "user_cpu_seconds": 0.684562,
+      "sys_cpu_seconds": 0.152586,
+      "raw_log": "00-overlap.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.02,
+          "generate_ms": 1.582,
+          "parse_ms": 5.23,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64632,
+          "total_ms": 6.832
+        },
+        {
+          "attach_ms": 0.013,
+          "generate_ms": 11.736,
+          "parse_ms": 259.113,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 137928,
+          "total_ms": 270.862
+        }
+      ],
+      "mode": "retire",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63104
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64656
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "phase_dropped_before_final",
+          "resources": 1.0,
+          "rss_kib": 64872
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125764
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76596
+        }
+      ],
+      "round": 0,
+      "peak_rss_kib": 152716,
+      "wall_process_ms": 893.2060770021053,
+      "user_cpu_seconds": 0.623088,
+      "sys_cpu_seconds": 0.171978,
+      "raw_log": "00-retire.log"
+    },
+    {
+      "geometry": {
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.018,
+          "generate_ms": 1.364,
+          "parse_ms": 5.53,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64652,
+          "total_ms": 6.912
+        }
+      ],
+      "mode": "phase",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63120
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64712
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 64892
+        }
+      ],
+      "round": 0,
+      "peak_rss_kib": 65976,
+      "wall_process_ms": 604.4497569964733,
+      "user_cpu_seconds": 0.417915,
+      "sys_cpu_seconds": 0.093607,
+      "raw_log": "00-phase.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.019,
+          "generate_ms": 1.362,
+          "parse_ms": 5.407,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64716,
+          "total_ms": 6.788
+        },
+        {
+          "attach_ms": 0.014,
+          "generate_ms": 11.421,
+          "parse_ms": 247.132,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 138068,
+          "total_ms": 258.567
+        }
+      ],
+      "mode": "retire",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63188
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64740
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "phase_dropped_before_final",
+          "resources": 1.0,
+          "rss_kib": 64920
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125904
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76736
+        }
+      ],
+      "round": 1,
+      "peak_rss_kib": 152764,
+      "wall_process_ms": 781.8004240107257,
+      "user_cpu_seconds": 0.661675,
+      "sys_cpu_seconds": 0.109647,
+      "raw_log": "01-retire.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.303,
+          "generate_ms": 20.127,
+          "parse_ms": 227.966,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 137128,
+          "total_ms": 248.396
+        }
+      ],
+      "mode": "final",
+      "releases": [
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63080
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 124988
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76000
+        }
+      ],
+      "round": 1,
+      "peak_rss_kib": 151444,
+      "wall_process_ms": 783.7047369976062,
+      "user_cpu_seconds": 0.646596,
+      "sys_cpu_seconds": 0.09876199999999999,
+      "raw_log": "01-final.log"
+    },
+    {
+      "geometry": {
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.018,
+          "generate_ms": 1.393,
+          "parse_ms": 5.133,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64672,
+          "total_ms": 6.544
+        }
+      ],
+      "mode": "phase",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63144
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64696
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 64876
+        }
+      ],
+      "round": 1,
+      "peak_rss_kib": 65936,
+      "wall_process_ms": 508.26432699977886,
+      "user_cpu_seconds": 0.435469,
+      "sys_cpu_seconds": 0.064641,
+      "raw_log": "01-phase.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.018,
+          "generate_ms": 1.383,
+          "parse_ms": 5.291,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64720,
+          "total_ms": 6.692
+        },
+        {
+          "attach_ms": 0.013,
+          "generate_ms": 11.171,
+          "parse_ms": 228.945,
+          "preexisting_roles": [
+            "phase"
+          ],
+          "role": "final",
+          "rss_immediately_kib": 138308,
+          "total_ms": 240.129
+        }
+      ],
+      "mode": "overlap",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63180
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64744
+        },
+        {
+          "live_assets": [
+            "phase",
+            "final"
+          ],
+          "objects": 1561.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 126144
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1552.0,
+          "point": "phase_dropped_after_final",
+          "resources": 1.0,
+          "rss_kib": 126288
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 77124
+        }
+      ],
+      "round": 1,
+      "peak_rss_kib": 153064,
+      "wall_process_ms": 771.5864809870254,
+      "user_cpu_seconds": 0.62703,
+      "sys_cpu_seconds": 0.11018299999999999,
+      "raw_log": "01-overlap.log"
+    },
+    {
+      "geometry": {
+        "starter": {
+          "nodes": 1,
+          "surfaces": 1,
+          "triangles": 107996,
+          "vertices": 83571
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.068,
+          "generate_ms": 11.153,
+          "parse_ms": 272.785,
+          "preexisting_roles": [],
+          "role": "starter",
+          "rss_immediately_kib": 123540,
+          "total_ms": 284.006
+        }
+      ],
+      "mode": "starter",
+      "releases": [
+        {
+          "checked_resource_refs": 5,
+          "remaining_resource_refs": [],
+          "role": "starter",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63208
+        },
+        {
+          "live_assets": [
+            "starter"
+          ],
+          "objects": 1495.0,
+          "point": "starter_resident",
+          "resources": 1.0,
+          "rss_kib": 112196
+        },
+        {
+          "live_assets": [],
+          "objects": 1492.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 75476
+        }
+      ],
+      "round": 1,
+      "peak_rss_kib": 137840,
+      "wall_process_ms": 782.2451340034604,
+      "user_cpu_seconds": 0.650839,
+      "sys_cpu_seconds": 0.122429,
+      "raw_log": "01-starter.log"
+    },
+    {
+      "geometry": {},
+      "imports": [],
+      "mode": "idle",
+      "releases": [],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63160
+        },
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 63200
+        }
+      ],
+      "round": 1,
+      "peak_rss_kib": 64284,
+      "wall_process_ms": 507.90100000449456,
+      "user_cpu_seconds": 0.421546,
+      "sys_cpu_seconds": 0.067273,
+      "raw_log": "01-idle.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.02,
+          "generate_ms": 1.775,
+          "parse_ms": 5.594,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64624,
+          "total_ms": 7.389
+        },
+        {
+          "attach_ms": 0.01,
+          "generate_ms": 11.752,
+          "parse_ms": 239.905,
+          "preexisting_roles": [
+            "phase"
+          ],
+          "role": "final",
+          "rss_immediately_kib": 138216,
+          "total_ms": 251.667
+        }
+      ],
+      "mode": "overlap",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63104
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64648
+        },
+        {
+          "live_assets": [
+            "phase",
+            "final"
+          ],
+          "objects": 1561.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 126052
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1552.0,
+          "point": "phase_dropped_after_final",
+          "resources": 1.0,
+          "rss_kib": 126196
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 77032
+        }
+      ],
+      "round": 2,
+      "peak_rss_kib": 152968,
+      "wall_process_ms": 782.028187008109,
+      "user_cpu_seconds": 0.63984,
+      "sys_cpu_seconds": 0.119224,
+      "raw_log": "02-overlap.log"
+    },
+    {
+      "geometry": {},
+      "imports": [],
+      "mode": "idle",
+      "releases": [],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63128
+        },
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 63168
+        }
+      ],
+      "round": 2,
+      "peak_rss_kib": 64288,
+      "wall_process_ms": 488.01241800538264,
+      "user_cpu_seconds": 0.407647,
+      "sys_cpu_seconds": 0.063555,
+      "raw_log": "02-idle.log"
+    },
+    {
+      "geometry": {
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.019,
+          "generate_ms": 1.469,
+          "parse_ms": 5.335,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64712,
+          "total_ms": 6.823
+        }
+      ],
+      "mode": "phase",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63188
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64736
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 64952
+        }
+      ],
+      "round": 2,
+      "peak_rss_kib": 66016,
+      "wall_process_ms": 623.5815760010155,
+      "user_cpu_seconds": 0.44077,
+      "sys_cpu_seconds": 0.08605499999999999,
+      "raw_log": "02-phase.log"
+    },
+    {
+      "geometry": {
+        "starter": {
+          "nodes": 1,
+          "surfaces": 1,
+          "triangles": 107996,
+          "vertices": 83571
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.025,
+          "generate_ms": 10.154,
+          "parse_ms": 287.015,
+          "preexisting_roles": [],
+          "role": "starter",
+          "rss_immediately_kib": 123432,
+          "total_ms": 297.194
+        }
+      ],
+      "mode": "starter",
+      "releases": [
+        {
+          "checked_resource_refs": 5,
+          "remaining_resource_refs": [],
+          "role": "starter",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63100
+        },
+        {
+          "live_assets": [
+            "starter"
+          ],
+          "objects": 1495.0,
+          "point": "starter_resident",
+          "resources": 1.0,
+          "rss_kib": 112088
+        },
+        {
+          "live_assets": [],
+          "objects": 1492.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 75368
+        }
+      ],
+      "round": 2,
+      "peak_rss_kib": 137732,
+      "wall_process_ms": 892.2921459889039,
+      "user_cpu_seconds": 0.621795,
+      "sys_cpu_seconds": 0.191764,
+      "raw_log": "02-starter.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.259,
+          "generate_ms": 14.649,
+          "parse_ms": 327.023,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 137364,
+          "total_ms": 341.931
+        }
+      ],
+      "mode": "final",
+      "releases": [
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63304
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125224
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76236
+        }
+      ],
+      "round": 2,
+      "peak_rss_kib": 151540,
+      "wall_process_ms": 892.1221159980632,
+      "user_cpu_seconds": 0.686774,
+      "sys_cpu_seconds": 0.174875,
+      "raw_log": "02-final.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.02,
+          "generate_ms": 1.357,
+          "parse_ms": 5.713,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64564,
+          "total_ms": 7.09
+        },
+        {
+          "attach_ms": 0.011,
+          "generate_ms": 13.33,
+          "parse_ms": 233.413,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 137944,
+          "total_ms": 246.754
+        }
+      ],
+      "mode": "retire",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63056
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64588
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "phase_dropped_before_final",
+          "resources": 1.0,
+          "rss_kib": 64804
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125780
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76612
+        }
+      ],
+      "round": 2,
+      "peak_rss_kib": 152648,
+      "wall_process_ms": 779.0259199973661,
+      "user_cpu_seconds": 0.6357929999999999,
+      "sys_cpu_seconds": 0.120002,
+      "raw_log": "02-retire.log"
+    },
+    {
+      "geometry": {},
+      "imports": [],
+      "mode": "idle",
+      "releases": [],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63140
+        },
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 63180
+        }
+      ],
+      "round": 3,
+      "peak_rss_kib": 64300,
+      "wall_process_ms": 495.0681229965994,
+      "user_cpu_seconds": 0.406205,
+      "sys_cpu_seconds": 0.067177,
+      "raw_log": "03-idle.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.024,
+          "generate_ms": 12.05,
+          "parse_ms": 444.087,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 137172,
+          "total_ms": 456.161
+        }
+      ],
+      "mode": "final",
+      "releases": [
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63148
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125032
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76044
+        }
+      ],
+      "round": 3,
+      "peak_rss_kib": 151348,
+      "wall_process_ms": 1049.7818769945297,
+      "user_cpu_seconds": 0.621618,
+      "sys_cpu_seconds": 0.32798299999999997,
+      "raw_log": "03-final.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.019,
+          "generate_ms": 1.357,
+          "parse_ms": 6.451,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64596,
+          "total_ms": 7.827
+        },
+        {
+          "attach_ms": 0.012,
+          "generate_ms": 11.553,
+          "parse_ms": 416.819,
+          "preexisting_roles": [
+            "phase"
+          ],
+          "role": "final",
+          "rss_immediately_kib": 138264,
+          "total_ms": 428.384
+        }
+      ],
+      "mode": "overlap",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63084
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64620
+        },
+        {
+          "live_assets": [
+            "phase",
+            "final"
+          ],
+          "objects": 1561.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 126100
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1552.0,
+          "point": "phase_dropped_after_final",
+          "resources": 1.0,
+          "rss_kib": 126244
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 77080
+        }
+      ],
+      "round": 3,
+      "peak_rss_kib": 153068,
+      "wall_process_ms": 968.5793080134317,
+      "user_cpu_seconds": 0.6554639999999999,
+      "sys_cpu_seconds": 0.281177,
+      "raw_log": "03-overlap.log"
+    },
+    {
+      "geometry": {
+        "starter": {
+          "nodes": 1,
+          "surfaces": 1,
+          "triangles": 107996,
+          "vertices": 83571
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.023,
+          "generate_ms": 10.447,
+          "parse_ms": 245.703,
+          "preexisting_roles": [],
+          "role": "starter",
+          "rss_immediately_kib": 123512,
+          "total_ms": 256.173
+        }
+      ],
+      "mode": "starter",
+      "releases": [
+        {
+          "checked_resource_refs": 5,
+          "remaining_resource_refs": [],
+          "role": "starter",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63208
+        },
+        {
+          "live_assets": [
+            "starter"
+          ],
+          "objects": 1495.0,
+          "point": "starter_resident",
+          "resources": 1.0,
+          "rss_kib": 112168
+        },
+        {
+          "live_assets": [],
+          "objects": 1492.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 75448
+        }
+      ],
+      "round": 3,
+      "peak_rss_kib": 137804,
+      "wall_process_ms": 779.1682940005558,
+      "user_cpu_seconds": 0.6179979999999999,
+      "sys_cpu_seconds": 0.12252199999999999,
+      "raw_log": "03-starter.log"
+    },
+    {
+      "geometry": {
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.018,
+          "generate_ms": 1.634,
+          "parse_ms": 5.851,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64816,
+          "total_ms": 7.503
+        }
+      ],
+      "mode": "phase",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63296
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64840
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 65020
+        }
+      ],
+      "round": 3,
+      "peak_rss_kib": 65740,
+      "wall_process_ms": 607.0789279910969,
+      "user_cpu_seconds": 0.43474799999999997,
+      "sys_cpu_seconds": 0.072435,
+      "raw_log": "03-phase.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.019,
+          "generate_ms": 1.419,
+          "parse_ms": 5.282,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64684,
+          "total_ms": 6.72
+        },
+        {
+          "attach_ms": 0.011,
+          "generate_ms": 10.968,
+          "parse_ms": 372.931,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 138292,
+          "total_ms": 383.91
+        }
+      ],
+      "mode": "retire",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63144
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64708
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "phase_dropped_before_final",
+          "resources": 1.0,
+          "rss_kib": 64888
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 126128
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76960
+        }
+      ],
+      "round": 3,
+      "peak_rss_kib": 152988,
+      "wall_process_ms": 959.1610160132404,
+      "user_cpu_seconds": 0.604233,
+      "sys_cpu_seconds": 0.27906,
+      "raw_log": "03-retire.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.021,
+          "generate_ms": 2.086,
+          "parse_ms": 5.521,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64652,
+          "total_ms": 7.628
+        },
+        {
+          "attach_ms": 0.014,
+          "generate_ms": 12.117,
+          "parse_ms": 318.728,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 138016,
+          "total_ms": 330.859
+        }
+      ],
+      "mode": "retire",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63136
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64676
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "phase_dropped_before_final",
+          "resources": 1.0,
+          "rss_kib": 64856
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125852
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76684
+        }
+      ],
+      "round": 4,
+      "peak_rss_kib": 152812,
+      "wall_process_ms": 953.100272003212,
+      "user_cpu_seconds": 0.64344,
+      "sys_cpu_seconds": 0.291947,
+      "raw_log": "04-retire.log"
+    },
+    {
+      "geometry": {},
+      "imports": [],
+      "mode": "idle",
+      "releases": [],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63104
+        },
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 63144
+        }
+      ],
+      "round": 4,
+      "peak_rss_kib": 64268,
+      "wall_process_ms": 505.50277400179766,
+      "user_cpu_seconds": 0.427128,
+      "sys_cpu_seconds": 0.053467,
+      "raw_log": "04-idle.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.021,
+          "generate_ms": 12.09,
+          "parse_ms": 232.615,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 137124,
+          "total_ms": 244.726
+        }
+      ],
+      "mode": "final",
+      "releases": [
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63068
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 124984
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 75996
+        }
+      ],
+      "round": 4,
+      "peak_rss_kib": 151432,
+      "wall_process_ms": 777.4510040035238,
+      "user_cpu_seconds": 0.6227809999999999,
+      "sys_cpu_seconds": 0.105614,
+      "raw_log": "04-final.log"
+    },
+    {
+      "geometry": {
+        "starter": {
+          "nodes": 1,
+          "surfaces": 1,
+          "triangles": 107996,
+          "vertices": 83571
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.03,
+          "generate_ms": 10.541,
+          "parse_ms": 225.724,
+          "preexisting_roles": [],
+          "role": "starter",
+          "rss_immediately_kib": 123548,
+          "total_ms": 236.295
+        }
+      ],
+      "mode": "starter",
+      "releases": [
+        {
+          "checked_resource_refs": 5,
+          "remaining_resource_refs": [],
+          "role": "starter",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63212
+        },
+        {
+          "live_assets": [
+            "starter"
+          ],
+          "objects": 1495.0,
+          "point": "starter_resident",
+          "resources": 1.0,
+          "rss_kib": 112204
+        },
+        {
+          "live_assets": [],
+          "objects": 1492.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 75484
+        }
+      ],
+      "round": 4,
+      "peak_rss_kib": 137844,
+      "wall_process_ms": 903.019614997902,
+      "user_cpu_seconds": 0.70189,
+      "sys_cpu_seconds": 0.155278,
+      "raw_log": "04-starter.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.019,
+          "generate_ms": 1.488,
+          "parse_ms": 7.1,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64712,
+          "total_ms": 8.607
+        },
+        {
+          "attach_ms": 0.013,
+          "generate_ms": 11.062,
+          "parse_ms": 271.96,
+          "preexisting_roles": [
+            "phase"
+          ],
+          "role": "final",
+          "rss_immediately_kib": 138272,
+          "total_ms": 283.035
+        }
+      ],
+      "mode": "overlap",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63172
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64736
+        },
+        {
+          "live_assets": [
+            "phase",
+            "final"
+          ],
+          "objects": 1561.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 126108
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1552.0,
+          "point": "phase_dropped_after_final",
+          "resources": 1.0,
+          "rss_kib": 126252
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 77088
+        }
+      ],
+      "round": 4,
+      "peak_rss_kib": 153020,
+      "wall_process_ms": 944.4553360081045,
+      "user_cpu_seconds": 0.6938559999999999,
+      "sys_cpu_seconds": 0.202539,
+      "raw_log": "04-overlap.log"
+    },
+    {
+      "geometry": {
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.021,
+          "generate_ms": 1.655,
+          "parse_ms": 5.337,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64620,
+          "total_ms": 7.013
+        }
+      ],
+      "mode": "phase",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63096
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64680
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 64860
+        }
+      ],
+      "round": 4,
+      "peak_rss_kib": 65760,
+      "wall_process_ms": 643.3906000020215,
+      "user_cpu_seconds": 0.438451,
+      "sys_cpu_seconds": 0.107653,
+      "raw_log": "04-phase.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.019,
+          "generate_ms": 1.379,
+          "parse_ms": 5.193,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64612,
+          "total_ms": 6.591
+        },
+        {
+          "attach_ms": 0.016,
+          "generate_ms": 12.068,
+          "parse_ms": 298.718,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 138244,
+          "total_ms": 310.802
+        }
+      ],
+      "mode": "retire",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63092
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64636
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "phase_dropped_before_final",
+          "resources": 1.0,
+          "rss_kib": 64816
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 126080
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76912
+        }
+      ],
+      "round": 5,
+      "peak_rss_kib": 152952,
+      "wall_process_ms": 878.5676000115927,
+      "user_cpu_seconds": 0.656628,
+      "sys_cpu_seconds": 0.16596999999999998,
+      "raw_log": "05-retire.log"
+    },
+    {
+      "geometry": {
+        "starter": {
+          "nodes": 1,
+          "surfaces": 1,
+          "triangles": 107996,
+          "vertices": 83571
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.023,
+          "generate_ms": 10.898,
+          "parse_ms": 205.075,
+          "preexisting_roles": [],
+          "role": "starter",
+          "rss_immediately_kib": 123436,
+          "total_ms": 215.996
+        }
+      ],
+      "mode": "starter",
+      "releases": [
+        {
+          "checked_resource_refs": 5,
+          "remaining_resource_refs": [],
+          "role": "starter",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63104
+        },
+        {
+          "live_assets": [
+            "starter"
+          ],
+          "objects": 1495.0,
+          "point": "starter_resident",
+          "resources": 1.0,
+          "rss_kib": 112092
+        },
+        {
+          "live_assets": [],
+          "objects": 1492.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 75372
+        }
+      ],
+      "round": 5,
+      "peak_rss_kib": 137736,
+      "wall_process_ms": 788.7665820016991,
+      "user_cpu_seconds": 0.6121679999999999,
+      "sys_cpu_seconds": 0.10883,
+      "raw_log": "05-starter.log"
+    },
+    {
+      "geometry": {},
+      "imports": [],
+      "mode": "idle",
+      "releases": [],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63244
+        },
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 63320
+        }
+      ],
+      "round": 5,
+      "peak_rss_kib": 64404,
+      "wall_process_ms": 676.9784920033999,
+      "user_cpu_seconds": 0.464099,
+      "sys_cpu_seconds": 0.11345899999999999,
+      "raw_log": "05-idle.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.019,
+          "generate_ms": 1.538,
+          "parse_ms": 5.336,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64560,
+          "total_ms": 6.893
+        },
+        {
+          "attach_ms": 0.016,
+          "generate_ms": 11.364,
+          "parse_ms": 363.392,
+          "preexisting_roles": [
+            "phase"
+          ],
+          "role": "final",
+          "rss_immediately_kib": 138140,
+          "total_ms": 374.772
+        }
+      ],
+      "mode": "overlap",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63024
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64584
+        },
+        {
+          "live_assets": [
+            "phase",
+            "final"
+          ],
+          "objects": 1561.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125976
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1552.0,
+          "point": "phase_dropped_after_final",
+          "resources": 1.0,
+          "rss_kib": 126120
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76956
+        }
+      ],
+      "round": 5,
+      "peak_rss_kib": 152904,
+      "wall_process_ms": 963.4221820015227,
+      "user_cpu_seconds": 0.622815,
+      "sys_cpu_seconds": 0.25590799999999997,
+      "raw_log": "05-overlap.log"
+    },
+    {
+      "geometry": {
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.018,
+          "generate_ms": 1.522,
+          "parse_ms": 6.383,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64716,
+          "total_ms": 7.923
+        }
+      ],
+      "mode": "phase",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63152
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64740
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 64920
+        }
+      ],
+      "round": 5,
+      "peak_rss_kib": 65948,
+      "wall_process_ms": 588.470046990551,
+      "user_cpu_seconds": 0.42230599999999996,
+      "sys_cpu_seconds": 0.091123,
+      "raw_log": "05-phase.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.023,
+          "generate_ms": 12.455,
+          "parse_ms": 254.757,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 136984,
+          "total_ms": 267.235
+        }
+      ],
+      "mode": "final",
+      "releases": [
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 62932
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 124844
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 75856
+        }
+      ],
+      "round": 5,
+      "peak_rss_kib": 151296,
+      "wall_process_ms": 798.9892839977983,
+      "user_cpu_seconds": 0.672917,
+      "sys_cpu_seconds": 0.104651,
+      "raw_log": "05-final.log"
+    },
+    {
+      "geometry": {
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.02,
+          "generate_ms": 1.541,
+          "parse_ms": 5.474,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64760,
+          "total_ms": 7.035
+        }
+      ],
+      "mode": "phase",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63240
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64784
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 65000
+        }
+      ],
+      "round": 6,
+      "peak_rss_kib": 66072,
+      "wall_process_ms": 588.7220180011354,
+      "user_cpu_seconds": 0.414857,
+      "sys_cpu_seconds": 0.082467,
+      "raw_log": "06-phase.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.022,
+          "generate_ms": 1.34,
+          "parse_ms": 5.578,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64664,
+          "total_ms": 6.94
+        },
+        {
+          "attach_ms": 0.383,
+          "generate_ms": 13.815,
+          "parse_ms": 395.674,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 137936,
+          "total_ms": 409.872
+        }
+      ],
+      "mode": "retire",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63108
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64688
+        },
+        {
+          "live_assets": [],
+          "objects": 1505.0,
+          "point": "phase_dropped_before_final",
+          "resources": 1.0,
+          "rss_kib": 64868
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125772
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76604
+        }
+      ],
+      "round": 6,
+      "peak_rss_kib": 152588,
+      "wall_process_ms": 984.8148390010465,
+      "user_cpu_seconds": 0.656534,
+      "sys_cpu_seconds": 0.29952,
+      "raw_log": "06-retire.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        },
+        "phase": {
+          "nodes": 2,
+          "surfaces": 8,
+          "triangles": 10092,
+          "vertices": 7298
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.018,
+          "generate_ms": 1.359,
+          "parse_ms": 5.22,
+          "preexisting_roles": [],
+          "role": "phase",
+          "rss_immediately_kib": 64460,
+          "total_ms": 6.597
+        },
+        {
+          "attach_ms": 0.012,
+          "generate_ms": 11.511,
+          "parse_ms": 240.022,
+          "preexisting_roles": [
+            "phase"
+          ],
+          "role": "final",
+          "rss_immediately_kib": 138080,
+          "total_ms": 251.545
+        }
+      ],
+      "mode": "overlap",
+      "releases": [
+        {
+          "checked_resource_refs": 18,
+          "remaining_resource_refs": [],
+          "role": "phase",
+          "scene_dead": true
+        },
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 62932
+        },
+        {
+          "live_assets": [
+            "phase"
+          ],
+          "objects": 1514.0,
+          "point": "phase_resident",
+          "resources": 1.0,
+          "rss_kib": 64484
+        },
+        {
+          "live_assets": [
+            "phase",
+            "final"
+          ],
+          "objects": 1561.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125916
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1552.0,
+          "point": "phase_dropped_after_final",
+          "resources": 1.0,
+          "rss_kib": 126060
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76896
+        }
+      ],
+      "round": 6,
+      "peak_rss_kib": 152900,
+      "wall_process_ms": 791.7263070121408,
+      "user_cpu_seconds": 0.634644,
+      "sys_cpu_seconds": 0.133056,
+      "raw_log": "06-overlap.log"
+    },
+    {
+      "geometry": {
+        "final": {
+          "nodes": 2,
+          "surfaces": 12,
+          "triangles": 124440,
+          "vertices": 95461
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.024,
+          "generate_ms": 12.044,
+          "parse_ms": 236.358,
+          "preexisting_roles": [],
+          "role": "final",
+          "rss_immediately_kib": 137152,
+          "total_ms": 248.426
+        }
+      ],
+      "mode": "final",
+      "releases": [
+        {
+          "checked_resource_refs": 29,
+          "remaining_resource_refs": [],
+          "role": "final",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63096
+        },
+        {
+          "live_assets": [
+            "final"
+          ],
+          "objects": 1532.0,
+          "point": "final_resident",
+          "resources": 1.0,
+          "rss_kib": 125012
+        },
+        {
+          "live_assets": [],
+          "objects": 1516.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 76024
+        }
+      ],
+      "round": 6,
+      "peak_rss_kib": 151432,
+      "wall_process_ms": 792.1144070132868,
+      "user_cpu_seconds": 0.6245809999999999,
+      "sys_cpu_seconds": 0.119263,
+      "raw_log": "06-final.log"
+    },
+    {
+      "geometry": {
+        "starter": {
+          "nodes": 1,
+          "surfaces": 1,
+          "triangles": 107996,
+          "vertices": 83571
+        }
+      },
+      "imports": [
+        {
+          "attach_ms": 0.023,
+          "generate_ms": 10.36,
+          "parse_ms": 222.305,
+          "preexisting_roles": [],
+          "role": "starter",
+          "rss_immediately_kib": 123440,
+          "total_ms": 232.688
+        }
+      ],
+      "mode": "starter",
+      "releases": [
+        {
+          "checked_resource_refs": 5,
+          "remaining_resource_refs": [],
+          "role": "starter",
+          "scene_dead": true
+        }
+      ],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63100
+        },
+        {
+          "live_assets": [
+            "starter"
+          ],
+          "objects": 1495.0,
+          "point": "starter_resident",
+          "resources": 1.0,
+          "rss_kib": 112096
+        },
+        {
+          "live_assets": [],
+          "objects": 1492.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 75376
+        }
+      ],
+      "round": 6,
+      "peak_rss_kib": 137732,
+      "wall_process_ms": 796.2146859936183,
+      "user_cpu_seconds": 0.585133,
+      "sys_cpu_seconds": 0.15068099999999998,
+      "raw_log": "06-starter.log"
+    },
+    {
+      "geometry": {},
+      "imports": [],
+      "mode": "idle",
+      "releases": [],
+      "snapshots": [
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "baseline",
+          "resources": 1.0,
+          "rss_kib": 63124
+        },
+        {
+          "live_assets": [],
+          "objects": 1485.0,
+          "point": "all_released",
+          "resources": 1.0,
+          "rss_kib": 63164
+        }
+      ],
+      "round": 6,
+      "peak_rss_kib": 64284,
+      "wall_process_ms": 499.9829389998922,
+      "user_cpu_seconds": 0.414557,
+      "sys_cpu_seconds": 0.069591,
+      "raw_log": "06-idle.log"
+    }
+  ],
+  "summary": {
+    "idle": {
+      "peak_rss_kib": {
+        "n": 7,
+        "p50": 64284,
+        "p95_nearest_rank": 64404,
+        "min": 64256,
+        "max": 64404
+      },
+      "retained_delta_kib": {
+        "baseline": {
+          "n": 7,
+          "p50": 0,
+          "p95_nearest_rank": 0,
+          "min": 0,
+          "max": 0,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        },
+        "all_released": {
+          "n": 7,
+          "p50": 40,
+          "p95_nearest_rank": 76,
+          "min": 40,
+          "max": 76,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        }
+      },
+      "imports_ms": {}
+    },
+    "starter": {
+      "peak_rss_kib": {
+        "n": 7,
+        "p50": 137768,
+        "p95_nearest_rank": 137844,
+        "min": 137732,
+        "max": 137844
+      },
+      "retained_delta_kib": {
+        "baseline": {
+          "n": 7,
+          "p50": 0,
+          "p95_nearest_rank": 0,
+          "min": 0,
+          "max": 0,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        },
+        "starter_resident": {
+          "n": 7,
+          "p50": 48988,
+          "p95_nearest_rank": 48996,
+          "min": 48960,
+          "max": 48996,
+          "live_bytes": 11640796,
+          "live_triangles": 107996,
+          "live_assets": [
+            "starter"
+          ]
+        },
+        "all_released": {
+          "n": 7,
+          "p50": 12268,
+          "p95_nearest_rank": 12276,
+          "min": 12240,
+          "max": 12276,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        }
+      },
+      "imports_ms": {
+        "starter": {
+          "parse_ms": {
+            "n": 7,
+            "p50": 245.703,
+            "p95_nearest_rank": 287.015,
+            "min": 205.075,
+            "max": 287.015
+          },
+          "generate_ms": {
+            "n": 7,
+            "p50": 10.516,
+            "p95_nearest_rank": 11.153,
+            "min": 10.154,
+            "max": 11.153
+          },
+          "attach_ms": {
+            "n": 7,
+            "p50": 0.025,
+            "p95_nearest_rank": 0.068,
+            "min": 0.023,
+            "max": 0.068
+          },
+          "total_ms": {
+            "n": 7,
+            "p50": 256.173,
+            "p95_nearest_rank": 297.194,
+            "min": 215.996,
+            "max": 297.194
+          }
+        }
+      }
+    },
+    "final": {
+      "peak_rss_kib": {
+        "n": 7,
+        "p50": 151432,
+        "p95_nearest_rank": 151540,
+        "min": 151296,
+        "max": 151540
+      },
+      "retained_delta_kib": {
+        "baseline": {
+          "n": 7,
+          "p50": 0,
+          "p95_nearest_rank": 0,
+          "min": 0,
+          "max": 0,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        },
+        "final_resident": {
+          "n": 7,
+          "p50": 61916,
+          "p95_nearest_rank": 61920,
+          "min": 61884,
+          "max": 61920,
+          "live_bytes": 12466252,
+          "live_triangles": 124440,
+          "live_assets": [
+            "final"
+          ]
+        },
+        "all_released": {
+          "n": 7,
+          "p50": 12928,
+          "p95_nearest_rank": 12932,
+          "min": 12896,
+          "max": 12932,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        }
+      },
+      "imports_ms": {
+        "final": {
+          "parse_ms": {
+            "n": 7,
+            "p50": 236.358,
+            "p95_nearest_rank": 444.087,
+            "min": 227.966,
+            "max": 444.087
+          },
+          "generate_ms": {
+            "n": 7,
+            "p50": 12.09,
+            "p95_nearest_rank": 20.127,
+            "min": 11.209,
+            "max": 20.127
+          },
+          "attach_ms": {
+            "n": 7,
+            "p50": 0.024,
+            "p95_nearest_rank": 0.303,
+            "min": 0.021,
+            "max": 0.303
+          },
+          "total_ms": {
+            "n": 7,
+            "p50": 248.426,
+            "p95_nearest_rank": 456.161,
+            "min": 244.726,
+            "max": 456.161
+          }
+        }
+      }
+    },
+    "phase": {
+      "peak_rss_kib": {
+        "n": 7,
+        "p50": 65948,
+        "p95_nearest_rank": 66072,
+        "min": 65740,
+        "max": 66072
+      },
+      "retained_delta_kib": {
+        "baseline": {
+          "n": 7,
+          "p50": 0,
+          "p95_nearest_rank": 0,
+          "min": 0,
+          "max": 0,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        },
+        "phase_resident": {
+          "n": 7,
+          "p50": 1552,
+          "p95_nearest_rank": 1592,
+          "min": 1544,
+          "max": 1592,
+          "live_bytes": 468848,
+          "live_triangles": 10092,
+          "live_assets": [
+            "phase"
+          ]
+        },
+        "all_released": {
+          "n": 7,
+          "p50": 1764,
+          "p95_nearest_rank": 1772,
+          "min": 1724,
+          "max": 1772,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        }
+      },
+      "imports_ms": {
+        "phase": {
+          "parse_ms": {
+            "n": 7,
+            "p50": 5.474,
+            "p95_nearest_rank": 6.383,
+            "min": 5.133,
+            "max": 6.383
+          },
+          "generate_ms": {
+            "n": 7,
+            "p50": 1.522,
+            "p95_nearest_rank": 1.655,
+            "min": 1.364,
+            "max": 1.655
+          },
+          "attach_ms": {
+            "n": 7,
+            "p50": 0.018,
+            "p95_nearest_rank": 0.021,
+            "min": 0.018,
+            "max": 0.021
+          },
+          "total_ms": {
+            "n": 7,
+            "p50": 7.013,
+            "p95_nearest_rank": 7.923,
+            "min": 6.544,
+            "max": 7.923
+          }
+        }
+      }
+    },
+    "overlap": {
+      "peak_rss_kib": {
+        "n": 7,
+        "p50": 153020,
+        "p95_nearest_rank": 153092,
+        "min": 152900,
+        "max": 153092
+      },
+      "retained_delta_kib": {
+        "baseline": {
+          "n": 7,
+          "p50": 0,
+          "p95_nearest_rank": 0,
+          "min": 0,
+          "max": 0,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        },
+        "phase_resident": {
+          "n": 7,
+          "p50": 1560,
+          "p95_nearest_rank": 1576,
+          "min": 1536,
+          "max": 1576,
+          "live_bytes": 468848,
+          "live_triangles": 10092,
+          "live_assets": [
+            "phase"
+          ]
+        },
+        "final_resident": {
+          "n": 7,
+          "p50": 62964,
+          "p95_nearest_rank": 63016,
+          "min": 62936,
+          "max": 63016,
+          "live_bytes": 12935100,
+          "live_triangles": 134532,
+          "live_assets": [
+            "phase",
+            "final"
+          ]
+        },
+        "phase_dropped_after_final": {
+          "n": 7,
+          "p50": 63108,
+          "p95_nearest_rank": 63160,
+          "min": 63080,
+          "max": 63160,
+          "live_bytes": 12466252,
+          "live_triangles": 124440,
+          "live_assets": [
+            "final"
+          ]
+        },
+        "all_released": {
+          "n": 7,
+          "p50": 13944,
+          "p95_nearest_rank": 13996,
+          "min": 13916,
+          "max": 13996,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        }
+      },
+      "imports_ms": {
+        "phase": {
+          "parse_ms": {
+            "n": 7,
+            "p50": 5.482,
+            "p95_nearest_rank": 7.1,
+            "min": 5.22,
+            "max": 7.1
+          },
+          "generate_ms": {
+            "n": 7,
+            "p50": 1.383,
+            "p95_nearest_rank": 1.775,
+            "min": 1.344,
+            "max": 1.775
+          },
+          "attach_ms": {
+            "n": 7,
+            "p50": 0.019,
+            "p95_nearest_rank": 0.02,
+            "min": 0.018,
+            "max": 0.02
+          },
+          "total_ms": {
+            "n": 7,
+            "p50": 6.893,
+            "p95_nearest_rank": 8.607,
+            "min": 6.597,
+            "max": 8.607
+          }
+        },
+        "final": {
+          "parse_ms": {
+            "n": 7,
+            "p50": 266.687,
+            "p95_nearest_rank": 416.819,
+            "min": 228.945,
+            "max": 416.819
+          },
+          "generate_ms": {
+            "n": 7,
+            "p50": 11.435,
+            "p95_nearest_rank": 11.752,
+            "min": 11.062,
+            "max": 11.752
+          },
+          "attach_ms": {
+            "n": 7,
+            "p50": 0.013,
+            "p95_nearest_rank": 0.016,
+            "min": 0.01,
+            "max": 0.016
+          },
+          "total_ms": {
+            "n": 7,
+            "p50": 278.136,
+            "p95_nearest_rank": 428.384,
+            "min": 240.129,
+            "max": 428.384
+          }
+        }
+      }
+    },
+    "retire": {
+      "peak_rss_kib": {
+        "n": 7,
+        "p50": 152764,
+        "p95_nearest_rank": 152988,
+        "min": 152588,
+        "max": 152988
+      },
+      "retained_delta_kib": {
+        "baseline": {
+          "n": 7,
+          "p50": 0,
+          "p95_nearest_rank": 0,
+          "min": 0,
+          "max": 0,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        },
+        "phase_resident": {
+          "n": 7,
+          "p50": 1552,
+          "p95_nearest_rank": 1580,
+          "min": 1532,
+          "max": 1580,
+          "live_bytes": 468848,
+          "live_triangles": 10092,
+          "live_assets": [
+            "phase"
+          ]
+        },
+        "phase_dropped_before_final": {
+          "n": 7,
+          "p50": 1744,
+          "p95_nearest_rank": 1768,
+          "min": 1720,
+          "max": 1768,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        },
+        "final_resident": {
+          "n": 7,
+          "p50": 62716,
+          "p95_nearest_rank": 62988,
+          "min": 62660,
+          "max": 62988,
+          "live_bytes": 12466252,
+          "live_triangles": 124440,
+          "live_assets": [
+            "final"
+          ]
+        },
+        "all_released": {
+          "n": 7,
+          "p50": 13548,
+          "p95_nearest_rank": 13820,
+          "min": 13492,
+          "max": 13820,
+          "live_bytes": 0,
+          "live_triangles": 0,
+          "live_assets": []
+        }
+      },
+      "imports_ms": {
+        "phase": {
+          "parse_ms": {
+            "n": 7,
+            "p50": 5.407,
+            "p95_nearest_rank": 5.713,
+            "min": 5.193,
+            "max": 5.713
+          },
+          "generate_ms": {
+            "n": 7,
+            "p50": 1.379,
+            "p95_nearest_rank": 2.086,
+            "min": 1.34,
+            "max": 2.086
+          },
+          "attach_ms": {
+            "n": 7,
+            "p50": 0.02,
+            "p95_nearest_rank": 0.022,
+            "min": 0.019,
+            "max": 0.022
+          },
+          "total_ms": {
+            "n": 7,
+            "p50": 6.832,
+            "p95_nearest_rank": 7.628,
+            "min": 6.591,
+            "max": 7.628
+          }
+        },
+        "final": {
+          "parse_ms": {
+            "n": 7,
+            "p50": 298.718,
+            "p95_nearest_rank": 395.674,
+            "min": 233.413,
+            "max": 395.674
+          },
+          "generate_ms": {
+            "n": 7,
+            "p50": 12.068,
+            "p95_nearest_rank": 13.815,
+            "min": 10.968,
+            "max": 13.815
+          },
+          "attach_ms": {
+            "n": 7,
+            "p50": 0.014,
+            "p95_nearest_rank": 0.383,
+            "min": 0.011,
+            "max": 0.383
+          },
+          "total_ms": {
+            "n": 7,
+            "p50": 310.802,
+            "p95_nearest_rank": 409.872,
+            "min": 246.754,
+            "max": 409.872
+          }
+        }
+      }
+    }
+  },
+  "assets": {
+    "starter": {
+      "file": "Havenline-T11-Starter-Shelter-Detail.glb",
+      "sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+      "bytes": 11640796,
+      "triangles": 107996,
+      "images": 3,
+      "mesh_primitives": 1
+    },
+    "final": {
+      "file": "Havenline-T11-Reinforced-Shelter-Review.glb",
+      "sha256": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+      "bytes": 12466252,
+      "triangles": 124440,
+      "images": 15,
+      "mesh_primitives": 12
+    },
+    "phase": {
+      "file": "T11-reinforcement-construction-stages.glb",
+      "sha256": "0e899988cbbd58f733f036b40c88a54590eb9f0cc4ac67633a3df198e9b1bb1f",
+      "bytes": 468848,
+      "triangles": 10092,
+      "images": 8,
+      "mesh_primitives": 8
+    }
+  },
+  "probe_sha": "62c99ea5f26d3067333fef0aa27615a598dfbd2d3ac96407bcfc8ff7ee845811"
+}
