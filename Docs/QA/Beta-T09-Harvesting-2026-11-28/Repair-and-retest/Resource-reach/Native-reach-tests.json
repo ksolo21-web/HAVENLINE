@@ -1,0 +1,383 @@
+{
+  "checks": {
+    "chosen second lead's live skinned material resolves its own normal map": true,
+    "edge-ore-west leaving the source clears accumulated waiting time": true,
+    "edge-ore-west one-turn contact tolerance avoids label flicker between consecutive strikes": true,
+    "edge-ore-west recent contact is retained briefly then yields to the proved miss": true,
+    "edge-ore-west repeated stationary misses have stable visible and accessible guidance": true,
+    "edge-ore-west selected edge has neutral then range guidance after a complete orbit": true,
+    "edge-ore-west two real strikes immediately publish the correct working label": true,
+    "edge-pine leaving the source clears accumulated waiting time": true,
+    "edge-pine one-turn contact tolerance avoids label flicker between consecutive strikes": true,
+    "edge-pine recent contact is retained briefly then yields to the proved miss": true,
+    "edge-pine repeated stationary misses have stable visible and accessible guidance": true,
+    "edge-pine selected edge has neutral then range guidance after a complete orbit": true,
+    "edge-pine two real strikes immediately publish the correct working label": true,
+    "edge-stone-east leaving the source clears accumulated waiting time": true,
+    "edge-stone-east one-turn contact tolerance avoids label flicker between consecutive strikes": true,
+    "edge-stone-east recent contact is retained briefly then yields to the proved miss": true,
+    "edge-stone-east repeated stationary misses have stable visible and accessible guidance": true,
+    "edge-stone-east selected edge has neutral then range guidance after a complete orbit": true,
+    "edge-stone-east two real strikes immediately publish the correct working label": true,
+    "enemy priority suppresses gathering throughout a defended encounter": true,
+    "fast-ore leaving the source clears accumulated waiting time": true,
+    "fast-ore one-turn contact tolerance avoids label flicker between consecutive strikes": true,
+    "fast-ore recent contact is retained briefly then yields to the proved miss": true,
+    "fast-ore repeated stationary misses have stable visible and accessible guidance": true,
+    "fast-ore selected edge has neutral then range guidance after a complete orbit": true,
+    "fast-ore two real strikes immediately publish the correct working label": true,
+    "leaving defense reacquires the real material without a stale turn": true,
+    "purchased-count rig uses the fast ten-tool period": true,
+    "swapping the selected lead clears the previous lead's recent hit": true,
+    "teleporting back to a recently struck bank starts a new approach": true,
+    "the unstruck neighbor supplies its own true material and neutral cue": true,
+    "two adjacent banks attribute only the real initial strike": true
+  },
+  "measurements": {
+    "edge-ore-west": {
+      "direction": "(-0.96, 0.0, 0.28)",
+      "edge_position": "(68.286, 0.0, 69.692)",
+      "edge_radius": 3.90000000000001,
+      "end": [
+        "Move closer to mine metal ore",
+        "Move closer to mine metal ore"
+      ],
+      "first_hint": 60,
+      "first_neutral": 0,
+      "flicker": [],
+      "hits": [
+        [
+          25,
+          [
+            "Mining metal ore",
+            "Mining metal ore"
+          ],
+          "edge-ore-west"
+        ],
+        [
+          78,
+          [
+            "Mining metal ore",
+            "Mining metal ore"
+          ],
+          "edge-ore-west"
+        ]
+      ],
+      "old_contact_targets": [],
+      "old_contacts": 0,
+      "period": 0.89,
+      "selected": {
+        "action_token": 1,
+        "actionable": true,
+        "activation_credit_seconds": 0.0,
+        "cancel_reason": "",
+        "cancelled": false,
+        "emits_gameplay_event": false,
+        "id": "edge-ore-west",
+        "identity": "gather:edge-ore-west",
+        "kind": "gather",
+        "metrics": {
+          "duplicate_identities": [],
+          "eligible_capped": false,
+          "eligible_count": 1,
+          "eligible_input_count": 1,
+          "input_count": 1,
+          "input_overflow": false,
+          "inspected_count": 1,
+          "invalid_count": 0,
+          "materialized_rank_count": 1,
+          "switch_count": 1
+        },
+        "position": "(70.93, 69.35201)",
+        "progress": 0.0,
+        "rank": {
+          "declared": 0.0,
+          "distance": 2.66577553749084,
+          "distance_score": 0.0163189898557768,
+          "facing_score": -0.127541244029999,
+          "priority": 300,
+          "score": 30000000163.0624,
+          "target_relevance": 0.0
+        },
+        "reason": "focus_stable",
+        "role": "player_lead",
+        "simulation_authoritative": true,
+        "state": "active"
+      },
+      "source_name": "HarvestMetal",
+      "working_radius": 3.16000000000001
+    },
+    "edge-pine": {
+      "direction": "(0.943545, 0.0, 0.331245)",
+      "edge_position": "(37.47394, 0.0, 34.80904)",
+      "edge_radius": 3.65000000000001,
+      "end": [
+        "Move closer to chop wood",
+        "Move closer to chop wood"
+      ],
+      "first_hint": 60,
+      "first_neutral": 0,
+      "flicker": [],
+      "hits": [
+        [
+          24,
+          [
+            "Chopping wood",
+            "Chopping wood"
+          ],
+          "edge-pine"
+        ],
+        [
+          78,
+          [
+            "Chopping wood",
+            "Chopping wood"
+          ],
+          "edge-pine"
+        ]
+      ],
+      "old_contact_targets": [],
+      "old_contacts": 0,
+      "period": 0.89,
+      "selected": {
+        "action_token": 1,
+        "actionable": true,
+        "activation_credit_seconds": 0.0,
+        "cancel_reason": "",
+        "cancelled": false,
+        "emits_gameplay_event": false,
+        "id": "edge-pine",
+        "identity": "gather:edge-pine",
+        "kind": "gather",
+        "metrics": {
+          "duplicate_identities": [],
+          "eligible_capped": false,
+          "eligible_count": 1,
+          "eligible_input_count": 1,
+          "input_count": 1,
+          "input_overflow": false,
+          "inspected_count": 1,
+          "invalid_count": 0,
+          "materialized_rank_count": 1,
+          "switch_count": 1
+        },
+        "position": "(34.79929, 34.42776)",
+        "progress": 0.0,
+        "rank": {
+          "declared": 0.0,
+          "distance": 2.70168471336365,
+          "distance_score": 0.00306837145252858,
+          "facing_score": -0.141127794981003,
+          "priority": 300,
+          "score": 30000000030.5426,
+          "target_relevance": 0.0
+        },
+        "reason": "focus_stable",
+        "role": "player_lead",
+        "simulation_authoritative": true,
+        "state": "active"
+      },
+      "source_name": "HarvestPine15",
+      "working_radius": 2.06
+    },
+    "edge-stone-east": {
+      "direction": "(0.943545, 0.0, 0.331245)",
+      "edge_position": "(37.61547, 0.0, 34.85873)",
+      "edge_radius": 3.80000000000001,
+      "end": [
+        "Move closer to mine stone",
+        "Move closer to mine stone"
+      ],
+      "first_hint": 60,
+      "first_neutral": 0,
+      "flicker": [],
+      "hits": [
+        [
+          43,
+          [
+            "Mining stone",
+            "Mining stone"
+          ],
+          "edge-stone-east"
+        ],
+        [
+          97,
+          [
+            "Mining stone",
+            "Mining stone"
+          ],
+          "edge-stone-east"
+        ]
+      ],
+      "old_contact_targets": [],
+      "old_contacts": 0,
+      "period": 0.89,
+      "selected": {
+        "action_token": 1,
+        "actionable": true,
+        "activation_credit_seconds": 0.0,
+        "cancel_reason": "",
+        "cancelled": false,
+        "emits_gameplay_event": false,
+        "id": "edge-stone-east",
+        "identity": "gather:edge-stone-east",
+        "kind": "gather",
+        "metrics": {
+          "duplicate_identities": [],
+          "eligible_capped": false,
+          "eligible_count": 1,
+          "eligible_input_count": 1,
+          "input_count": 1,
+          "input_overflow": false,
+          "inspected_count": 1,
+          "invalid_count": 0,
+          "materialized_rank_count": 1,
+          "switch_count": 1
+        },
+        "position": "(34.95013, 34.50113)",
+        "progress": 0.0,
+        "rank": {
+          "declared": 0.0,
+          "distance": 2.68922257423401,
+          "distance_score": 0.00766694677711854,
+          "facing_score": -0.132975667715073,
+          "priority": 300,
+          "score": 30000000076.5365,
+          "target_relevance": 0.0
+        },
+        "reason": "focus_stable",
+        "role": "player_lead",
+        "simulation_authoritative": true,
+        "state": "active"
+      },
+      "source_name": "HarvestStone",
+      "working_radius": 3.06000000000001
+    },
+    "fast-ore": {
+      "direction": "(-0.96, 0.0, 0.28)",
+      "edge_position": "(118.0, 0.0, 98.0)",
+      "edge_radius": 4.50000000000001,
+      "end": [
+        "Move closer to mine metal ore",
+        "Move closer to mine metal ore"
+      ],
+      "first_hint": 42,
+      "first_neutral": 0,
+      "flicker": [],
+      "hits": [
+        [
+          0,
+          [
+            "Mining metal ore",
+            "Mining metal ore"
+          ],
+          "fast-ore"
+        ],
+        [
+          21,
+          [
+            "Mining metal ore",
+            "Mining metal ore"
+          ],
+          "fast-ore"
+        ]
+      ],
+      "old_contact_targets": [],
+      "old_contacts": 0,
+      "period": 0.6,
+      "selected": {
+        "action_token": 1,
+        "actionable": true,
+        "activation_credit_seconds": 0.0,
+        "cancel_reason": "",
+        "cancelled": false,
+        "emits_gameplay_event": false,
+        "id": "fast-ore",
+        "identity": "gather:fast-ore",
+        "kind": "gather",
+        "metrics": {
+          "duplicate_identities": [],
+          "eligible_capped": false,
+          "eligible_count": 1,
+          "eligible_input_count": 1,
+          "input_count": 1,
+          "input_overflow": false,
+          "inspected_count": 1,
+          "invalid_count": 0,
+          "materialized_rank_count": 1,
+          "switch_count": 1
+        },
+        "position": "(121.22, 97.492)",
+        "progress": 0.0,
+        "rank": {
+          "declared": 0.0,
+          "distance": 3.25982642173767,
+          "distance_score": 0.00487623733510256,
+          "facing_score": -0.155835166573524,
+          "priority": 300,
+          "score": 30000000048.6065,
+          "target_relevance": 0.0
+        },
+        "reason": "focus_stable",
+        "role": "player_lead",
+        "simulation_authoritative": true,
+        "state": "active"
+      },
+      "source_name": "HarvestMetal",
+      "working_radius": 3.76000000000001
+    },
+    "roster": {
+      "labels": [
+        "Mine stone",
+        "Mine stone"
+      ],
+      "lead": 2,
+      "live_skin": true,
+      "normal_maps": [
+        "res://assets/characters/Character2Compact_2.png"
+      ],
+      "now": 18.3166666666669,
+      "old_receipt": 18.3000000000002,
+      "physical_receipt": 18.3000000000002,
+      "selected": {
+        "action_token": 1,
+        "actionable": false,
+        "activation_credit_seconds": 0.0,
+        "cancel_reason": "",
+        "cancelled": false,
+        "emits_gameplay_event": false,
+        "id": "adjacent-stone",
+        "identity": "gather:adjacent-stone",
+        "kind": "gather",
+        "metrics": {
+          "duplicate_identities": [],
+          "eligible_capped": false,
+          "eligible_count": 1,
+          "eligible_input_count": 1,
+          "input_count": 1,
+          "input_overflow": false,
+          "inspected_count": 1,
+          "invalid_count": 0,
+          "materialized_rank_count": 1,
+          "switch_count": 1
+        },
+        "position": "(34.95013, 34.46124)",
+        "progress": 0.0,
+        "rank": {
+          "declared": 0.0,
+          "distance": 1.53308486938477,
+          "distance_score": 0.434286026057282,
+          "facing_score": 0.0,
+          "priority": 300,
+          "score": 30000004342.8603,
+          "target_relevance": 0.0
+        },
+        "reason": "acquire_dwell",
+        "role": "player_lead",
+        "simulation_authoritative": true,
+        "state": "acquiring"
+      },
+      "swapped": true
+    }
+  }
+}
