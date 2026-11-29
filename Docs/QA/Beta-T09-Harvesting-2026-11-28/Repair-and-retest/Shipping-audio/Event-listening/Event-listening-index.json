@@ -1,0 +1,108 @@
+{
+  "game_commit": "e4572b1f8b44c6c8da5bd528591b8621841a3823",
+  "git_tree": "9b9252bdfdd4dc848cdda078ecc2b58600f8299d",
+  "listener": "Google YAMNet, MediaPipe TFLite, AudioSet 521",
+  "scope": "Blind, fixed generic impact classifier and null controls. A correct event side is a detectability result in this clip only. Three placements share the same underlying event. No subjective grade or proof of human detectability.",
+  "model_url": "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite",
+  "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+  "criteria_sha256": "820192ab0068a5bec9489da8b1ad6f81e9d13e3c54fbcaa2ccae32257ba3fca2",
+  "actual_in_mix": {
+    "correct": 1,
+    "total": 5,
+    "correct_events": [
+      "deposit_fuel"
+    ],
+    "inconclusive": [
+      "pry_fuel",
+      "impact_wood",
+      "impact_stone"
+    ],
+    "preferred_event_removed": [
+      "drop_fuel"
+    ]
+  },
+  "dry_vs_silent": {
+    "correct": 3,
+    "total": 5,
+    "correct_events": [
+      "pry_fuel",
+      "deposit_fuel",
+      "impact_stone"
+    ],
+    "inconclusive": [
+      "drop_fuel",
+      "impact_wood"
+    ]
+  },
+  "identical_pairs": {
+    "correct": 7,
+    "total": 7,
+    "note": "One unchanged bed per named cue plus one exact silence pair in each of the two routes."
+  },
+  "limitation": "The generic detector missed two of five isolated real sounds. Failure in a music-backed clip does not establish an inaudible cue. Threshold and targets were selected prior to running this model on the final samples.",
+  "controls": "Raw sampled master versus master minus the original, latency-aligned cue. Both windows contain identical music and unaltered coincident voices. Dry and null playbacks retain the original gain.",
+  "runs": {
+    "fuel": {
+      "peak_measured_rss_mib": 132.3,
+      "master_sha256": "74f2db3be93aac1a2e6a2d3ecdb01c7672bbfd4cbd569910a44026d2443e2be0"
+    },
+    "field": {
+      "peak_measured_rss_mib": 163.8,
+      "master_sha256": "aa7bcc57d483b0d2449fe8cad2254d4efe3ff38d1da69b609265000be2cc8bcb"
+    }
+  },
+  "natural_files": {
+    "pry_fuel": {
+      "master_frame_at_onset": 98789,
+      "seconds": 2.2401,
+      "source_stem_sha256": "2bbd3f6ab47fce41f45ae469fffa3daf650d4fcbd5fa0bfd6ab86566fe8b0cf2",
+      "natural_filename": "pry_fuel-natural.wav",
+      "natural_sha256": "2e162e7e6e0ce163fa87e9f3023d924ecd5de488ffedd017ee427208eea54af6",
+      "excerpt_onset_seconds": 0.42
+    },
+    "drop_fuel": {
+      "master_frame_at_onset": 115205,
+      "seconds": 2.6124,
+      "source_stem_sha256": "354faa4676bd038b1464cdce7eb84a4fa60f4dc0fb5c5c9a3a25009b3d8f504a",
+      "natural_filename": "drop_fuel-natural.wav",
+      "natural_sha256": "888b1dacf00707d544ef015dd7bd45d65ae7a023333d56b6dbbb843f731207ba",
+      "excerpt_onset_seconds": 0.42
+    },
+    "deposit_fuel": {
+      "master_frame_at_onset": 225444,
+      "seconds": 5.1121,
+      "source_stem_sha256": "1b6abc48f9c602fb700aafd3932a208ce2217d75781f7fee65ffcc035204e2f2",
+      "natural_filename": "deposit_fuel-natural.wav",
+      "natural_sha256": "410523369317d15e7f2f612d5ccb13891eb8648feb8ad30d60a7463c5f3627ac",
+      "excerpt_onset_seconds": 0.42
+    },
+    "impact_wood": {
+      "event_seconds": 0.7466,
+      "natural_filename": "impact_wood-natural.wav",
+      "sha256": "839dbd461d15e7fac737de5bf89c3524e2b81b1b6d67cac9ae53755bc05f2c1d",
+      "excerpt_onset_seconds": 0.42,
+      "isolated_action_window_frames": [
+        32746,
+        44716
+      ],
+      "other_key_actions_in_window": 0,
+      "first_cue_marker_frame": 31232,
+      "onset_template_correlation": 0.99939,
+      "removed_stem": "b0a2c4975ef9791f6c3ad75d5a5cf3a40ddd7a10586d077a50767c61bc24652c"
+    },
+    "impact_stone": {
+      "event_seconds": 11.242,
+      "natural_filename": "impact_stone-natural.wav",
+      "sha256": "a94b6aeefa65d9da42d963951b57ea0da35e9ea7ca932973438979b40054fd89",
+      "excerpt_onset_seconds": 0.42,
+      "isolated_action_window_frames": [
+        495593,
+        510633
+      ],
+      "other_key_actions_in_window": 0,
+      "first_cue_marker_frame": 495616,
+      "onset_template_correlation": 0.99658,
+      "removed_stem": "b0a2c4975ef9791f6c3ad75d5a5cf3a40ddd7a10586d077a50767c61bc24652c"
+    }
+  }
+}

@@ -1,0 +1,335 @@
+{
+  "native_source": "qualified-e4572b1f",
+  "manifest": "source-binding.json",
+  "all_scores_preregistered": "820192ab0068a5bec9489da8b1ad6f81e9d13e3c54fbcaa2ccae32257ba3fca2",
+  "classifier": "Official Google YAMNet TFLite in MediaPipe AudioClassifier export, AudioSet 521 labels",
+  "url": "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite",
+  "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+  "tflite_runtime": "ai-edge-litert 2.4.1; 1 CPU (affinity mask 3); CPU XNNPACK",
+  "source_master_sha256": "aa7bcc57d483b0d2449fe8cad2254d4efe3ff38d1da69b609265000be2cc8bcb",
+  "classifier_cpu_process_peak_rss_mib": 163.8,
+  "summary": {
+    "-real": 0,
+    "-dry-positive": 1,
+    "-sham": 3
+  },
+  "events": [
+    {
+      "case": "impact_wood-dry-positive",
+      "correct": "left",
+      "source": 32924,
+      "pair_id": "fcf5a3cde7ad",
+      "model_called": "neither",
+      "correct_call": false,
+      "left_score": 0.003906,
+      "right_score": 0.0,
+      "absolute_margin": 0.003906,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.52865
+        ],
+        [
+          "Silence",
+          0.04427
+        ]
+      ],
+      "right_top2": [
+        [
+          "Silence",
+          0.80078
+        ],
+        [
+          "Sound effect",
+          0.00781
+        ]
+      ]
+    },
+    {
+      "case": "impact_wood-sham",
+      "correct": "neither",
+      "source": 32924,
+      "pair_id": "37aecebf6eed",
+      "model_called": "neither",
+      "correct_call": true,
+      "left_score": 0.0,
+      "right_score": 0.0,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Thunk"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Thunk"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.47135
+        ],
+        [
+          "Electronic music",
+          0.02214
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.47135
+        ],
+        [
+          "Electronic music",
+          0.02214
+        ]
+      ]
+    },
+    {
+      "case": "impact_stone-dry-positive",
+      "correct": "right",
+      "source": 495771,
+      "pair_id": "6931a9b06fb8",
+      "model_called": "right",
+      "correct_call": true,
+      "left_score": 0.0,
+      "right_score": 0.03125,
+      "absolute_margin": 0.03125,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Clang",
+        "Clang",
+        "Clang"
+      ],
+      "left_top2": [
+        [
+          "Silence",
+          0.80078
+        ],
+        [
+          "Sound effect",
+          0.00781
+        ]
+      ],
+      "right_top2": [
+        [
+          "Ding",
+          0.15625
+        ],
+        [
+          "Music",
+          0.15234
+        ]
+      ]
+    },
+    {
+      "case": "impact_stone-real",
+      "correct": "left",
+      "source": 495771,
+      "pair_id": "8d2b2aedfe1b",
+      "model_called": "neither",
+      "correct_call": false,
+      "left_score": 0.0,
+      "right_score": 0.0,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.92188
+        ],
+        [
+          "Electronic music",
+          0.02344
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.58464
+        ],
+        [
+          "Hum",
+          0.03125
+        ]
+      ]
+    },
+    {
+      "case": "impact_wood-real",
+      "correct": "right",
+      "source": 32924,
+      "pair_id": "3e5fdca5aa40",
+      "model_called": "neither",
+      "correct_call": false,
+      "left_score": 0.0,
+      "right_score": 0.0,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Thunk"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.47135
+        ],
+        [
+          "Electronic music",
+          0.02214
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.6276
+        ],
+        [
+          "Electronic music",
+          0.02344
+        ]
+      ]
+    },
+    {
+      "case": "silence-sham",
+      "correct": "neither",
+      "source": 550912,
+      "pair_id": "ec459daaedc5",
+      "model_called": "neither",
+      "correct_call": true,
+      "left_score": 0.0,
+      "right_score": 0.0,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Silence",
+          0.80078
+        ],
+        [
+          "Sound effect",
+          0.00781
+        ]
+      ],
+      "right_top2": [
+        [
+          "Silence",
+          0.80078
+        ],
+        [
+          "Sound effect",
+          0.00781
+        ]
+      ]
+    },
+    {
+      "case": "impact_stone-sham",
+      "correct": "neither",
+      "source": 495771,
+      "pair_id": "562c19f25c06",
+      "model_called": "neither",
+      "correct_call": true,
+      "left_score": 0.0,
+      "right_score": 0.0,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.58464
+        ],
+        [
+          "Hum",
+          0.03125
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.58464
+        ],
+        [
+          "Hum",
+          0.03125
+        ]
+      ]
+    }
+  ],
+  "clip_index": {
+    "impact_wood": {
+      "event_seconds": 0.7466,
+      "natural_filename": "impact_wood-natural.wav",
+      "sha256": "839dbd461d15e7fac737de5bf89c3524e2b81b1b6d67cac9ae53755bc05f2c1d",
+      "excerpt_onset_seconds": 0.42,
+      "isolated_action_window_frames": [
+        32746,
+        44716
+      ],
+      "other_key_actions_in_window": 0,
+      "first_cue_marker_frame": 31232,
+      "onset_template_correlation": 0.99939,
+      "removed_stem": "b0a2c4975ef9791f6c3ad75d5a5cf3a40ddd7a10586d077a50767c61bc24652c"
+    },
+    "impact_stone": {
+      "event_seconds": 11.242,
+      "natural_filename": "impact_stone-natural.wav",
+      "sha256": "a94b6aeefa65d9da42d963951b57ea0da35e9ea7ca932973438979b40054fd89",
+      "excerpt_onset_seconds": 0.42,
+      "isolated_action_window_frames": [
+        495593,
+        510633
+      ],
+      "other_key_actions_in_window": 0,
+      "first_cue_marker_frame": 495616,
+      "onset_template_correlation": 0.99658,
+      "removed_stem": "b0a2c4975ef9791f6c3ad75d5a5cf3a40ddd7a10586d077a50767c61bc24652c"
+    }
+  }
+}
