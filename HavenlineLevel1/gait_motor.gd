@@ -39,6 +39,8 @@ var beat := 0
 var beat_time := 0.0
 var beat_duration := 0.17
 var support := 0
+var planted_tread := -1
+var planted_at := Vector3.ZERO
 var neutral_ankles: Array[Transform3D] = []
 var boot_from: Array[Transform3D] = []
 var toe_from: Array[Transform3D] = []
@@ -144,7 +146,36 @@ func _prepare_steps(mode: String, heading: float) -> void:
 	_brief_targets()
 
 
+func _remember_support_tread() -> void:
+	planted_tread = -1
+	if top_speed != MAX_SPEED:
+		return
+	var points := _contacts()
+	for i in points.size():
+		if int(Vector3(samples[i][0]).x < 0) != support:
+			continue
+		if planted_tread == -1 or points[i].y < points[planted_tread].y:
+			planted_tread = i
+	if planted_tread >= 0:
+		planted_at = points[planted_tread]
+
+
+func _hold_support_tread(side: int) -> void:
+	if planted_tread < 0:
+		return
+	# A winter boot can pivot on the snow. An ankle hinge above the tread
+	# would otherwise sweep the entire sole across the floor as the hip turns.
+	var tread := _contacts()[planted_tread]
+	var drift := (planted_at - tread).slide(Vector3.UP)
+	if drift.length_squared() < .00000025:
+		return
+	var ankle := _boot_world(side)
+	ankle.origin += drift.limit_length(.16)
+	_place_boot(side, ankle, _toe_relative(side), false)
+
+
 func _brief_targets() -> void:
+	_remember_support_tread()
 	var body: CharacterBody3D = contact_world.actor
 	var endpoint := body.global_transform
 	var speed := body.velocity.slide(Vector3.UP).length()
@@ -201,6 +232,33 @@ func _heights(on_grade := true) -> Vector2:
 	return h
 
 
+func _orient_planted_leg(side: int, shin: Transform3D, boot: Transform3D) -> Transform3D:
+	var weight := 0.0
+	if special == "pivot" and side == support:
+		var progress := clampf(beat_time / beat_duration, 0.0, 1.0)
+		weight = smoothstep(0.0, .23, progress) * (1.0 - smoothstep(.69, 1.0, progress))
+	elif bridge and side == bridge_side:
+		weight = 1.0 - smoothstep(0.0, maxf(.06, landing_time * .75), bridge_time)
+	if weight <= .001:
+		return shin
+	# The hip leads the turn as the pressure stays on one boot. Share the
+	# rotation along the femur and tibia, then ease it off before toe-off.
+	var axis := shin.origin.direction_to(boot.origin)
+	var leg_right := shin.basis.x.slide(axis).normalized()
+	var aimed_right := boot.basis.x.slide(axis).normalized()
+	if leg_right.is_zero_approx() or aimed_right.is_zero_approx():
+		return shin
+	var angle := leg_right.signed_angle_to(aimed_right, axis) * weight
+	var chain: Array = leg_chains[side]
+	var thigh := skeleton.get_bone_global_pose(chain[0])
+	var femur := thigh.origin.direction_to(shin.origin)
+	thigh.basis = Basis(femur, clampf(angle, -.88, .88)) * thigh.basis
+	shin.basis = Basis(axis, clampf(angle, -1.04, 1.04)) * shin.basis
+	skeleton.set_bone_global_pose(chain[0], thigh)
+	skeleton.set_bone_global_pose(chain[1], shin)
+	return shin
+
+
 func _place_boot(side: int, target: Transform3D, toe: Transform3D, limit_ankle := true) -> void:
 	var current := _boot_world(side)
 	_adjust_leg(leg_chains[side], target.origin - current.origin, 0.0, target.basis * toe.origin)
@@ -210,9 +268,14 @@ func _place_boot(side: int, target: Transform3D, toe: Transform3D, limit_ankle :
 		# A planted winter boot can roll onto the heel or toe. Preserve the
 		# FieldRun ankle envelope as the hips pass over it during a fast turn.
 		var shin := skeleton.get_bone_global_pose(leg_chains[side][1])
+		shin = _orient_planted_leg(side, shin, boot)
 		var relative := shin.basis.inverse() * boot.basis
 		var angles := relative.orthonormalized().get_euler(EULER_ORDER_ZYX)
-		angles.x = clampf(angles.x, deg_to_rad(-124.), deg_to_rad(-38.))
+		# Measure the hinge on the arc centered on the neutral winter boot.
+		# A quaternion decomposed at ±180° must retain the same end stop.
+		var neutral_pitch := deg_to_rad(-81.)
+		var pitch := neutral_pitch + angle_difference(neutral_pitch, angles.x)
+		angles.x = clampf(pitch, deg_to_rad(-124.), deg_to_rad(-38.))
 		angles.y = clampf(angles.y, deg_to_rad(-8.), deg_to_rad(8.))
 		angles.z = clampf(angles.z, deg_to_rad(-10.), deg_to_rad(10.))
 		boot.basis = shin.basis * Basis.from_euler(angles, EULER_ORDER_ZYX).scaled_local(relative.get_scale())
@@ -412,6 +475,7 @@ func _play_steps(dt: float) -> void:
 		var held := _boot_world(support)
 		held.origin.y += correction
 		_place_boot(support, held, toe_from[support])
+	_hold_support_tread(support)
 	# A newly braked swing can arrive below the floor before the first beat.
 	if special == "brake":
 		var clearance: float = _heights()[swing] - contact_world.actor.global_position.y
@@ -455,6 +519,7 @@ func _release_last_foot(dt: float) -> void:
 		else:
 			bridge_wait += dt
 			_place_boot(bridge_side, bridge_origin, bridge_toe)
+			_hold_support_tread(bridge_side)
 			return
 	if landing_time < 0.0:
 		var body: CharacterBody3D = contact_world.actor

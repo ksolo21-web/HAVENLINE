@@ -843,7 +843,7 @@ func _advance_tasks(dt: float) -> void:
 			return
 	if phase in ["carrying","bulk_return","supply_pickup","supply_return","supply_back","bin_delivery"] and world.inventory.storage_open("wood"):
 		var door := _shelf_apron()
-		if phase == "bin_delivery" and door.is_equal_approx(unload_apron): door += unload_lane
+		if phase == "bin_delivery": door = _shared_unload_position(door)
 		if not route.is_empty(): route[-1] = door
 		elif actor.global_position.distance_to(door) > .20: route.assign([door])
 	match phase:
@@ -1440,21 +1440,29 @@ func _begin_bin_delivery(after_wood_receipt:=false) -> void:
 	if unload_packets.is_empty():
 		_start_field_job()
 		return
-	# Reserve a side of the door when the player is arriving with another load.
-	var landing := _shelf_apron()
-	unload_apron = landing
+	unload_apron = Vector3.INF
 	unload_lane = Vector3.ZERO
-	var player: Vector3 = world.actor.global_position
-	if player.distance_to(landing) < 3.5:
-		var side := 1.0 if player.x <= landing.x else -1.0
-		var candidate := landing + Vector3(side * 1.38, 0, -side * .25)
-		var network = _paid_walkways()
-		if world.depot.at_loading_area(candidate) and _travel_clear(landing, candidate, FOOT_RADIUS):
-			var accessible: bool = network.pedestrian_clear(landing, candidate, FOOT_RADIUS) if network else world.camp_layout.next_waypoint(landing, candidate, FOOT_RADIUS).is_equal_approx(candidate)
-			if accessible: unload_lane = candidate - landing
-	route.assign([landing + unload_lane])
+	route.assign([_shelf_apron()])
 	phase = "bin_delivery"
 	waiting = 0.0
+
+func _shared_unload_position(landing: Vector3) -> Vector3:
+	if landing.is_equal_approx(unload_apron): return landing + unload_lane
+	# Reserve once on approach. The restored camp layout is now available, and
+	# a moving conveyor endpoint will naturally acquire its own reservation.
+	var player: Vector3 = world.actor.global_position
+	if next_packet > 0 or not world.camp_layout or player.distance_to(landing) >= 3.5 or actor.position.distance_to(landing) >= 3.5:
+		return landing
+	unload_apron = landing
+	unload_lane = Vector3.ZERO
+	var side := 1.0 if player.x <= landing.x else -1.0
+	var candidate := landing + Vector3(side * 1.38, 0, -side * .25)
+	if not world.depot.at_loading_area(candidate) or not _travel_clear(landing, candidate, FOOT_RADIUS):
+		return landing
+	var network = _paid_walkways()
+	var accessible: bool = network.pedestrian_clear(landing, candidate, FOOT_RADIUS) if network else world.camp_layout.next_waypoint(landing, candidate, FOOT_RADIUS).is_equal_approx(candidate)
+	if accessible: unload_lane = candidate - landing
+	return landing + unload_lane
 
 func _work_field(dt: float) -> void:
 	match phase:
