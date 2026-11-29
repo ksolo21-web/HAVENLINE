@@ -1,0 +1,7 @@
+# Cooking, controls and accessible layouts
+
+The player approached the cooker plot with one joystick gesture. Native input dispatch recorded one touch, 18 drags and one release on the same pointer. The plot accepted 120 wood and 80 stone, granted one cooker and left the in-game cash balance at zero. The administrative building placement checks begin after that transaction. The fixture supplies the predecessor camp and required materials before the approach. [Original input events](Cooker/Cooker-input-events.json) · [Custody at entry and completion](Cooker/Cooker-custody.json) · [Before](Cooker/00-cooker-unpaid.jpg) · [After](Cooker/01-cooker-paid-gameplay.jpg)
+
+The cooker converted two meat into meals and customers paid in game. The live simulation passed 48 checks. A second, cold process passed four save and restoration checks. [Runtime results](Cooker/Checks.json) · [Serving at the relocated counter](Cooker/05b-service-at-relocated-north-counter.jpg)
+
+The six adaptive runs covered 60 view and gameplay conditions. A threat and numeric damage stayed visible in every case. Every measured compass label fit. The compass covered zero projected pixels of the contacted quarry. Seven off-camera subject landmarks are recorded individually. The native renders used Mesa software rendering. [All observations](Adaptive/successor-review.json) · [Actual layouts and reproduction scripts](Adaptive/Native-layouts.zip)
