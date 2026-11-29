@@ -1,0 +1,194 @@
+{
+  "candidate_revision": "ee5fe880c98ff830e9152e191f4b8c70c34e4014",
+  "cases": {
+    "all_carried": {
+      "carried": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 4,
+        "wood": 8
+      },
+      "combined": {
+        "stone": 4,
+        "wood": 8
+      },
+      "preview": {
+        "costs": {
+          "stone": 4,
+          "wood": 8
+        },
+        "errors": [
+          "insufficient_resources"
+        ],
+        "inverse_recipe_id": "",
+        "mutated": false,
+        "passed": false,
+        "presentation_key": "framework_foundation",
+        "progression_tags": [
+          "opening_transform"
+        ],
+        "recipe_id": "framework_anchor_seed_to_foundation",
+        "reversible": false,
+        "shortfalls": {
+          "stone": 4,
+          "wood": 8
+        },
+        "source_state": "seed",
+        "target_id": "parity-only-anchor",
+        "target_revision": 0,
+        "target_state": "foundation"
+      },
+      "repeats": 9,
+      "stored": {
+        "fuel": 0,
+        "metal": 0,
+        "stone": 0,
+        "wood": 0
+      }
+    },
+    "both_deposited": {
+      "carried": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "combined": {
+        "stone": 4,
+        "wood": 8
+      },
+      "preview": {
+        "costs": {
+          "stone": 4,
+          "wood": 8
+        },
+        "errors": [],
+        "inverse_recipe_id": "",
+        "mutated": false,
+        "passed": true,
+        "presentation_key": "framework_foundation",
+        "progression_tags": [
+          "opening_transform"
+        ],
+        "recipe_id": "framework_anchor_seed_to_foundation",
+        "reversible": false,
+        "shortfalls": {},
+        "source_state": "seed",
+        "target_id": "parity-only-anchor",
+        "target_revision": 0,
+        "target_state": "foundation"
+      },
+      "repeats": 9,
+      "stored": {
+        "fuel": 0,
+        "metal": 0,
+        "stone": 4,
+        "wood": 8
+      }
+    },
+    "wood_deposited_stone_carried": {
+      "carried": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 4,
+        "wood": 0
+      },
+      "combined": {
+        "stone": 4,
+        "wood": 8
+      },
+      "preview": {
+        "costs": {
+          "stone": 4,
+          "wood": 8
+        },
+        "errors": [
+          "insufficient_resources"
+        ],
+        "inverse_recipe_id": "",
+        "mutated": false,
+        "passed": false,
+        "presentation_key": "framework_foundation",
+        "progression_tags": [
+          "opening_transform"
+        ],
+        "recipe_id": "framework_anchor_seed_to_foundation",
+        "reversible": false,
+        "shortfalls": {
+          "stone": 4
+        },
+        "source_state": "seed",
+        "target_id": "parity-only-anchor",
+        "target_revision": 0,
+        "target_state": "foundation"
+      },
+      "repeats": 9,
+      "stored": {
+        "fuel": 0,
+        "metal": 0,
+        "stone": 0,
+        "wood": 8
+      }
+    }
+  },
+  "check_count": 36,
+  "checks": {
+    "active Level1 cold boots paid camp in exact marked profile": true,
+    "active scene loaded its native field script": true,
+    "all_carried: exact eligibility, shortfalls and no mutation flag": true,
+    "all_carried: inventory unchanged": true,
+    "all_carried: layout unchanged": true,
+    "all_carried: no framework target, prepared-intent or receipt mutation": true,
+    "all_carried: no save, staging, or commit-journal mutation": true,
+    "all_carried: repeated preview stable": true,
+    "all_carried: same combined wood/stone": true,
+    "both_deposited: exact eligibility, shortfalls and no mutation flag": true,
+    "both_deposited: inventory unchanged": true,
+    "both_deposited: layout unchanged": true,
+    "both_deposited: no framework target, prepared-intent or receipt mutation": true,
+    "both_deposited: no save, staging, or commit-journal mutation": true,
+    "both_deposited: repeated preview stable": true,
+    "both_deposited: same combined wood/stone": true,
+    "cold boot leaves synthetic fixture untouched": true,
+    "entire run leaves paid layout, journal, and complete disposable directory unchanged": true,
+    "exact synthetic fully paid save": true,
+    "final storage exact and no carried wood or stone": true,
+    "fresh seed target registered": true,
+    "historical catalogue marked nonshipping with exact recipe": true,
+    "negative control proves merged balances would incorrectly look eligible": true,
+    "only marked disposable profile accepted": true,
+    "pinned historical scripts and catalogue bytes": true,
+    "real active inventory deposits stone in memory": true,
+    "real active inventory deposits wood in memory": true,
+    "teardown leaves synthetic fixture and complete directory unchanged": true,
+    "test uses exactly the historical wood and stone bundle": true,
+    "wood_deposited_stone_carried: exact eligibility, shortfalls and no mutation flag": true,
+    "wood_deposited_stone_carried: inventory unchanged": true,
+    "wood_deposited_stone_carried: layout unchanged": true,
+    "wood_deposited_stone_carried: no framework target, prepared-intent or receipt mutation": true,
+    "wood_deposited_stone_carried: no save, staging, or commit-journal mutation": true,
+    "wood_deposited_stone_carried: repeated preview stable": true,
+    "wood_deposited_stone_carried: same combined wood/stone": true
+  },
+  "failed": 0,
+  "fixture_save_sha256": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+  "godot_engine": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+  "passed": true,
+  "runtime_provenance": {
+    "commit": "ee5fe880c98ff830e9152e191f4b8c70c34e4014",
+    "excluded": "historical QA tests are not loaded; private generated import cache/sidecars copied from local staging",
+    "tree": "65e330d8f14accd3f2f488e6e99f50415285ff8e",
+    "verified_runtime_blobs": 797
+  },
+  "scope": "historical recipe and read-only fixture preview; no shipping binding, debit, or authoritative receipt",
+  "script_sha256": "c1d7ee2433a932828c109715cb59e909ba4c2ddb2e4fc37223d0b510176a5ea1"
+}
