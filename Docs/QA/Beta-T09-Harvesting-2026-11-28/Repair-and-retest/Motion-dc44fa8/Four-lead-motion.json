@@ -1,0 +1,928 @@
+{
+  "candidate_git_commit": "dc44fa812697ed3dce3eb306e75b2f61e3b0fcc1",
+  "project_tree": "764fc7f7532b82243a902e2e4295d30037aa8a67",
+  "scene": "HavenlineLevel1/field_opening.tscn",
+  "runtime_sha256": {
+    "field_fuel_salvage.gd": "a464e8cf65bf1ecb1eb5d7b8d788201e23b3e22d2e1447e2c08ab7e0947a9641",
+    "field_character_motion.gd": "7cf631aac431eaed36831f58a1e52fbf646ac4c847bdb21a933ee57c2a17f633",
+    "field_opening.gd": "968700ae9234b2c0042544d47768cc28972887ae97fafda8112b9852f430971b",
+    "orbit_locomotion.gd": "ff9eeadfcb506c6e0e630936543e3c4f2b8ee4fddfc716a0ad2a125d8907414d",
+    "gait_motor.gd": "fab1d80875d0b172f7a5c692c4807c9556149d54062ef8a1a7e7ce20179981a5",
+    "assets/fuel_salvage/pry.glb": "0c3c99f48009837bb34bd1295d693e53ae150afa42a33fa84fc2005fd7383412"
+  },
+  "capture": {
+    "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+    "physics_fps": 60,
+    "video_fps": 15,
+    "source_pixels_per_view": [
+      240,
+      208
+    ],
+    "video_size": [
+      720,
+      416
+    ],
+    "views_degrees": [
+      0,
+      -90,
+      -145,
+      180,
+      90,
+      45
+    ],
+    "playback": "Each frame is actually rendered. The camera follows the actor on a diagnostic stage and the screen-relative angles stay fixed around the actor. The gameplay camera and HUD are recorded separately by the field-capture team."
+  },
+  "roles": {
+    "Character-1": {
+      "movie": "Character-1-six-views.mp4",
+      "movie_sha256": "60753a8165e47a639f42a1bef189c4fa012c69ec51d8bfcafee3685360ad82b4",
+      "movie_frames": 92,
+      "checks": {
+        "complete_cycle": true,
+        "interrupted_before_contact": true,
+        "one_contact": true,
+        "returned_to_orbit": true
+      },
+      "earned_pry_fit": {
+        "contact_samples": 4,
+        "max_contact_error_m": 0.00663207890465856,
+        "max_palm_error_m": 5.96046447753906e-08,
+        "palm_samples": 102
+      },
+      "samples_per_second": 120,
+      "ticks_field": 734,
+      "ticks_depot": 550,
+      "joint_names": 64,
+      "measured_tread_vertices": 47,
+      "withdrawal_hand_position_m_rotation_deg": {
+        "Hand.L": [
+          0.0,
+          0.0
+        ],
+        "Hand.R": [
+          0.0,
+          0.0
+        ],
+        "Pelvis": [
+          0.0,
+          0.0
+        ]
+      },
+      "approach_first_12_ticks_hand_R_peak_m": 0.0142,
+      "approach_first_12_ticks_boot_R_peak_m": 0.028,
+      "withdrawal_worst_same_vertex_central_patch_m": {
+        "L": 3.932099843950709e-06,
+        "R": 0.0006419503479264677
+      },
+      "locomotion_work": {
+        "work": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.0768,
+            0.07474,
+            0.05229
+          ],
+          "knee_flex_deg": {
+            "L": [
+              24.9942,
+              101.64956
+            ],
+            "R": [
+              7.3303,
+              86.18288
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 0.06,
+            "R": 0.189
+          }
+        },
+        "leave_before_contact": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.07705,
+            0.12159,
+            0.02606
+          ],
+          "knee_flex_deg": {
+            "L": [
+              7.33014,
+              103.56964
+            ],
+            "R": [
+              7.32981,
+              96.81215
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 15.704,
+            "R": 0.0
+          }
+        },
+        "loaded_cruise_run": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.06376,
+            0.09097,
+            0.01134
+          ],
+          "knee_flex_deg": {
+            "L": [
+              12.97474,
+              118.77419
+            ],
+            "R": [
+              13.01682,
+              118.73009
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 16.017,
+            "R": 16.048
+          }
+        }
+      },
+      "stored_site_tier": 1,
+      "stockroom_walk_distance_m": 4.07519,
+      "stockroom_carried_slate": 4,
+      "model_sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+      "weighted_digit_joints": 14,
+      "digit_joints": 28,
+      "loaded_accessory_joint_count": 14,
+      "pack_relative_excursion": {
+        "settled": {
+          "chest_to_rack_range_m": [
+            0.91,
+            0.91
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "approach": {
+          "chest_to_rack_range_m": [
+            0.8704,
+            0.9604
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.079,
+            0.083,
+            0.308
+          ]
+        },
+        "work": {
+          "chest_to_rack_range_m": [
+            0.8338,
+            0.91
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.169,
+            0.1,
+            0.236
+          ]
+        },
+        "second_anticipation": {
+          "chest_to_rack_range_m": [
+            0.8774,
+            0.9099
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.026,
+            0.037,
+            0.084
+          ]
+        },
+        "leave_before_contact": {
+          "chest_to_rack_range_m": [
+            0.8438,
+            0.9611
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.109,
+            0.079,
+            0.318
+          ]
+        },
+        "ordinary_orbit": {
+          "chest_to_rack_range_m": [
+            0.7555,
+            0.9094
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.106,
+            0.212,
+            0.332
+          ]
+        },
+        "loaded_launch_run": {
+          "chest_to_rack_range_m": [
+            0.8715,
+            0.9622
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.156,
+            0.09,
+            0.309
+          ]
+        },
+        "loaded_cruise_run": {
+          "chest_to_rack_range_m": [
+            0.8716,
+            0.9618
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.156,
+            0.083,
+            0.082
+          ]
+        },
+        "loaded_stop": {
+          "chest_to_rack_range_m": [
+            0.8346,
+            0.91
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.098,
+            0.093,
+            0.24
+          ]
+        }
+      }
+    },
+    "Character-2": {
+      "movie": "Character-2-six-views.mp4",
+      "movie_sha256": "0e98c1d05b0699205e6d516a23804f3a3b51457265b0fd43741c5e1043a8386d",
+      "movie_frames": 92,
+      "checks": {
+        "complete_cycle": true,
+        "interrupted_before_contact": true,
+        "one_contact": true,
+        "returned_to_orbit": true
+      },
+      "earned_pry_fit": {
+        "contact_samples": 4,
+        "max_contact_error_m": 0.00731652695685625,
+        "max_palm_error_m": 9.5367431640625e-07,
+        "palm_samples": 102
+      },
+      "samples_per_second": 120,
+      "ticks_field": 734,
+      "ticks_depot": 550,
+      "joint_names": 64,
+      "measured_tread_vertices": 66,
+      "withdrawal_hand_position_m_rotation_deg": {
+        "Hand.L": [
+          0.0,
+          0.0
+        ],
+        "Hand.R": [
+          0.0,
+          0.0
+        ],
+        "Pelvis": [
+          0.0,
+          0.0
+        ]
+      },
+      "approach_first_12_ticks_hand_R_peak_m": 0.0118,
+      "approach_first_12_ticks_boot_R_peak_m": 0.0301,
+      "withdrawal_worst_same_vertex_central_patch_m": {
+        "L": 1.3486991292666062e-06,
+        "R": 0.021949201822280884
+      },
+      "locomotion_work": {
+        "work": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.0768,
+            0.08128,
+            0.05229
+          ],
+          "knee_flex_deg": {
+            "L": [
+              24.93348,
+              101.05722
+            ],
+            "R": [
+              12.89511,
+              85.83465
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 0.06,
+            "R": 0.189
+          }
+        },
+        "leave_before_contact": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.07705,
+            0.1262,
+            0.05221
+          ],
+          "knee_flex_deg": {
+            "L": [
+              7.33023,
+              102.95431
+            ],
+            "R": [
+              7.08942,
+              96.6288
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 15.704,
+            "R": 0.0
+          }
+        },
+        "loaded_cruise_run": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.06376,
+            0.08439,
+            0.01134
+          ],
+          "knee_flex_deg": {
+            "L": [
+              13.0281,
+              117.9708
+            ],
+            "R": [
+              11.46456,
+              117.92313
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 16.017,
+            "R": 16.048
+          }
+        }
+      },
+      "stored_site_tier": 1,
+      "stockroom_walk_distance_m": 4.07519,
+      "stockroom_carried_slate": 4,
+      "model_sha256": "6db93b6848b0b55090347e4679086e76efc36056ff164a5b0fe5d653b2b7d640",
+      "weighted_digit_joints": 14,
+      "digit_joints": 28,
+      "loaded_accessory_joint_count": 6,
+      "pack_relative_excursion": {
+        "settled": {
+          "chest_to_rack_range_m": [
+            0.9101,
+            0.9101
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "approach": {
+          "chest_to_rack_range_m": [
+            0.8684,
+            0.9516
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.078,
+            0.082,
+            0.304
+          ]
+        },
+        "work": {
+          "chest_to_rack_range_m": [
+            0.8274,
+            0.9101
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.164,
+            0.103,
+            0.236
+          ]
+        },
+        "second_anticipation": {
+          "chest_to_rack_range_m": [
+            0.8768,
+            0.9099
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.027,
+            0.036,
+            0.084
+          ]
+        },
+        "leave_before_contact": {
+          "chest_to_rack_range_m": [
+            0.8415,
+            0.9631
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.111,
+            0.092,
+            0.319
+          ]
+        },
+        "ordinary_orbit": {
+          "chest_to_rack_range_m": [
+            0.7297,
+            0.8976
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.104,
+            0.231,
+            0.326
+          ]
+        },
+        "loaded_launch_run": {
+          "chest_to_rack_range_m": [
+            0.8643,
+            0.9533
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.156,
+            0.084,
+            0.306
+          ]
+        },
+        "loaded_cruise_run": {
+          "chest_to_rack_range_m": [
+            0.8695,
+            0.953
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.156,
+            0.077,
+            0.078
+          ]
+        },
+        "loaded_stop": {
+          "chest_to_rack_range_m": [
+            0.8321,
+            0.9105
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.1,
+            0.094,
+            0.24
+          ]
+        }
+      }
+    },
+    "Character-3": {
+      "movie": "Character-3-six-views.mp4",
+      "movie_sha256": "e04c62ee9aa42e370485b839f8801a45c7018f72aa5754e88579d573835d5450",
+      "movie_frames": 92,
+      "checks": {
+        "complete_cycle": true,
+        "interrupted_before_contact": true,
+        "one_contact": true,
+        "returned_to_orbit": true
+      },
+      "earned_pry_fit": {
+        "contact_samples": 4,
+        "max_contact_error_m": 0.00695743132382631,
+        "max_palm_error_m": 9.5367431640625e-07,
+        "palm_samples": 102
+      },
+      "samples_per_second": 120,
+      "ticks_field": 734,
+      "ticks_depot": 550,
+      "joint_names": 64,
+      "measured_tread_vertices": 78,
+      "withdrawal_hand_position_m_rotation_deg": {
+        "Hand.L": [
+          0.0,
+          0.0
+        ],
+        "Hand.R": [
+          0.0,
+          0.0
+        ],
+        "Pelvis": [
+          0.0,
+          0.0
+        ]
+      },
+      "approach_first_12_ticks_hand_R_peak_m": 0.0117,
+      "approach_first_12_ticks_boot_R_peak_m": 0.0304,
+      "withdrawal_worst_same_vertex_central_patch_m": {
+        "L": 3.0157830224197824e-06,
+        "R": 0.030176734551787376
+      },
+      "locomotion_work": {
+        "work": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.0768,
+            0.08067,
+            0.05229
+          ],
+          "knee_flex_deg": {
+            "L": [
+              24.93971,
+              101.1243
+            ],
+            "R": [
+              14.99951,
+              85.87125
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 0.06,
+            "R": 0.189
+          }
+        },
+        "leave_before_contact": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.07705,
+            0.14323,
+            0.07596
+          ],
+          "knee_flex_deg": {
+            "L": [
+              7.34028,
+              103.02168
+            ],
+            "R": [
+              7.15994,
+              96.66614
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 15.704,
+            "R": 0.0
+          }
+        },
+        "loaded_cruise_run": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.06376,
+            0.11148,
+            0.01134
+          ],
+          "knee_flex_deg": {
+            "L": [
+              13.0346,
+              118.05777
+            ],
+            "R": [
+              11.46456,
+              118.0103
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 16.017,
+            "R": 16.048
+          }
+        }
+      },
+      "stored_site_tier": 1,
+      "stockroom_walk_distance_m": 4.07519,
+      "stockroom_carried_slate": 4,
+      "model_sha256": "07334aec518f0edec55eb8b87bdc7564cd7cb59f0376a3bd6259d2e195c3ed82",
+      "weighted_digit_joints": 14,
+      "digit_joints": 28,
+      "loaded_accessory_joint_count": 6,
+      "pack_relative_excursion": {
+        "settled": {
+          "chest_to_rack_range_m": [
+            0.9126,
+            0.9126
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "approach": {
+          "chest_to_rack_range_m": [
+            0.8755,
+            0.9848
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.079,
+            0.099,
+            0.321
+          ]
+        },
+        "work": {
+          "chest_to_rack_range_m": [
+            0.8312,
+            0.9131
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.141,
+            0.092,
+            0.24
+          ]
+        },
+        "second_anticipation": {
+          "chest_to_rack_range_m": [
+            0.8815,
+            0.9125
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.032,
+            0.029,
+            0.085
+          ]
+        },
+        "leave_before_contact": {
+          "chest_to_rack_range_m": [
+            0.845,
+            0.9851
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.126,
+            0.109,
+            0.324
+          ]
+        },
+        "ordinary_orbit": {
+          "chest_to_rack_range_m": [
+            0.7527,
+            0.9316
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.114,
+            0.202,
+            0.336
+          ]
+        },
+        "loaded_launch_run": {
+          "chest_to_rack_range_m": [
+            0.8705,
+            0.986
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.162,
+            0.108,
+            0.323
+          ]
+        },
+        "loaded_cruise_run": {
+          "chest_to_rack_range_m": [
+            0.8761,
+            0.9857
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.163,
+            0.103,
+            0.089
+          ]
+        },
+        "loaded_stop": {
+          "chest_to_rack_range_m": [
+            0.8365,
+            0.9129
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.108,
+            0.08,
+            0.243
+          ]
+        }
+      }
+    },
+    "Character-4": {
+      "movie": "Character-4-six-views.mp4",
+      "movie_sha256": "eb5dd4bb1ec6c7d22629d402f3ab16c8627b5b3e44a16aa00d0be5555060e964",
+      "movie_frames": 92,
+      "checks": {
+        "complete_cycle": true,
+        "interrupted_before_contact": true,
+        "one_contact": true,
+        "returned_to_orbit": true
+      },
+      "earned_pry_fit": {
+        "contact_samples": 4,
+        "max_contact_error_m": 0.00706909224390984,
+        "max_palm_error_m": 9.5367431640625e-07,
+        "palm_samples": 102
+      },
+      "samples_per_second": 120,
+      "ticks_field": 734,
+      "ticks_depot": 550,
+      "joint_names": 64,
+      "measured_tread_vertices": 152,
+      "withdrawal_hand_position_m_rotation_deg": {
+        "Hand.L": [
+          0.0,
+          0.0
+        ],
+        "Hand.R": [
+          0.0,
+          0.0
+        ],
+        "Pelvis": [
+          0.0,
+          0.0
+        ]
+      },
+      "approach_first_12_ticks_hand_R_peak_m": 0.0098,
+      "approach_first_12_ticks_boot_R_peak_m": 0.0297,
+      "withdrawal_worst_same_vertex_central_patch_m": {
+        "L": 1.9073486328125e-06,
+        "R": 0.0006166940438561141
+      },
+      "locomotion_work": {
+        "work": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.0768,
+            0.08349,
+            0.05229
+          ],
+          "knee_flex_deg": {
+            "L": [
+              24.93621,
+              101.14508
+            ],
+            "R": [
+              11.46464,
+              85.8907
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 0.06,
+            "R": 0.189
+          }
+        },
+        "leave_before_contact": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.07705,
+            0.13985,
+            0.05756
+          ],
+          "knee_flex_deg": {
+            "L": [
+              7.30985,
+              103.04786
+            ],
+            "R": [
+              7.01981,
+              96.6559
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 15.704,
+            "R": 0.0
+          }
+        },
+        "loaded_cruise_run": {
+          "relative_pelvis_excursion_xyz_m": [
+            0.06376,
+            0.11118,
+            0.01134
+          ],
+          "knee_flex_deg": {
+            "L": [
+              13.00657,
+              118.09401
+            ],
+            "R": [
+              11.46429,
+              118.04634
+            ]
+          },
+          "toe_relative_excursion_deg": {
+            "L": 16.017,
+            "R": 16.048
+          }
+        }
+      },
+      "stored_site_tier": 1,
+      "stockroom_walk_distance_m": 4.07519,
+      "stockroom_carried_slate": 4,
+      "model_sha256": "a6d1e9ce727d60513211606e8208c5ebdc4b4793e383ccdade1464e9d681ea2f",
+      "weighted_digit_joints": 14,
+      "digit_joints": 28,
+      "loaded_accessory_joint_count": 6,
+      "pack_relative_excursion": {
+        "settled": {
+          "chest_to_rack_range_m": [
+            0.914,
+            0.914
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "approach": {
+          "chest_to_rack_range_m": [
+            0.8751,
+            0.9832
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.079,
+            0.098,
+            0.321
+          ]
+        },
+        "work": {
+          "chest_to_rack_range_m": [
+            0.83,
+            0.9147
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.134,
+            0.093,
+            0.24
+          ]
+        },
+        "second_anticipation": {
+          "chest_to_rack_range_m": [
+            0.8835,
+            0.9138
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.034,
+            0.027,
+            0.085
+          ]
+        },
+        "leave_before_contact": {
+          "chest_to_rack_range_m": [
+            0.8467,
+            0.9836
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.129,
+            0.11,
+            0.324
+          ]
+        },
+        "ordinary_orbit": {
+          "chest_to_rack_range_m": [
+            0.7486,
+            0.9305
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.116,
+            0.203,
+            0.336
+          ]
+        },
+        "loaded_launch_run": {
+          "chest_to_rack_range_m": [
+            0.8702,
+            0.9844
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.165,
+            0.107,
+            0.323
+          ]
+        },
+        "loaded_cruise_run": {
+          "chest_to_rack_range_m": [
+            0.8757,
+            0.9846
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.165,
+            0.102,
+            0.089
+          ]
+        },
+        "loaded_stop": {
+          "chest_to_rack_range_m": [
+            0.8362,
+            0.9143
+          ],
+          "chest_frame_rack_x_y_z_extent_m": [
+            0.11,
+            0.079,
+            0.243
+          ]
+        }
+      }
+    }
+  },
+  "direct_pivot_pressure": {
+    "2": {
+      "ticks": [
+        226,
+        236
+      ],
+      "marker": [
+        54
+      ],
+      "vertical_height_range_m": [
+        0.0009992,
+        0.0010248
+      ],
+      "maximum_horizontal_pressure_anchor_error_m": 0.0
+    },
+    "3": {
+      "ticks": [
+        226,
+        236
+      ],
+      "marker": [
+        6
+      ],
+      "vertical_height_range_m": [
+        0.0012498,
+        0.0018567
+      ],
+      "maximum_horizontal_pressure_anchor_error_m": 9.536743998950215e-07
+    }
+  },
+  "support_method": "Same authored mesh point, continuously at most 3 mm above floor for at least eight 120 Hz ticks. Reported maximum point-to-point excursion in the middle half of each qualifying window. Direct pressure marker observations distinguish planted from remote tread rolling."
+}
