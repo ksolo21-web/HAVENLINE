@@ -91,7 +91,9 @@ func advance(dt: float, job: String, landed: bool) -> void:
 		gait.launch_remaining = 0.
 	var working: bool = actor.mode in ["chop", "mine"]
 	speed = measured if working or measured > .04 else move_toward(speed, 0., 16. * dt)
-	gait.floor_pending = speed > .035
+	# The movement blend is still settling when the worker stops to swing.
+	# Ground the sampled pose before loading the hips and fitting both tool grips.
+	gait.floor_pending = working or speed > .035
 	locomotion.observe(speed, true, dt)
 	previous_feet = at
 	var steer = actor.forester_gait

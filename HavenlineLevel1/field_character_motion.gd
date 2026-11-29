@@ -1,7 +1,7 @@
 extends RefCounted
 ## Character 1 upper-body actions over the grounded field gait. Actor-local +Z
 ## is forward. The caller owns movement, actions, collision, and every receipt.
-const MODEL_SHA256 := "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4"
+const MODEL_SHA256 := "5f035024f31d1a9f6beb60dc0dba8dd3ccfd2a0a4dfc262035d2a15656bacb69"
 const GloveClearance = preload("res://field_glove_clearance.gd")
 const LEAD := &"player_lead"
 const COMPANION := &"core_human_companion"
