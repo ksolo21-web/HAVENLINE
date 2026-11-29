@@ -1,0 +1,51 @@
+--- reference/field_inventory.gd
++++ disposable-qa/field_inventory.gd
+@@ -1,4 +1,7 @@
+ extends RefCounted
++# Experimental recipe receipt, QA-only patch in a disposable copy.
++const QA_SINGLE = preload("res://qa_t11_single/synthetic_contract.gd")
++var qa_single_completed: Dictionary = {}
+ 
+ const Progress = preload("res://field_progression.gd")
+ const Settlement = preload("res://field_settlement.gd")
+@@ -264,6 +267,8 @@
+ 		state.legacy_axes = legacy_axes
+ 		state.world = world_state.duplicate(true)
+ 		state.settlement = settlement.duplicate(true)
++	if not qa_single_completed.is_empty():
++		state[QA_SINGLE.FIELD] = qa_single_completed.duplicate(true)
+ 	return state
+ 
+ static func _natural(value: Variant) -> bool:
+@@ -337,6 +342,13 @@
+ 
+ func restore(data: Variant) -> bool:
+ 	if not data is Dictionary: return false
++	var qa_receipt := {}
++	if data.has(QA_SINGLE.FIELD):
++		if data.get("version") != SAVE_VERSION or not QA_SINGLE.valid_receipt(data[QA_SINGLE.FIELD]):
++			return false
++		qa_receipt = QA_SINGLE.expected_receipt()
++		data = data.duplicate()
++		data.erase(QA_SINGLE.FIELD)
+ 	var old: bool = data.get("version") == 1
+ 	if not _natural(data.get("version")): return false
+ 	var version:=int(data.version)
+@@ -496,6 +508,10 @@
+ 	balances.meat -= int(next_settlement.cooked) + int(next_settlement.owl_meat) + int(next_settlement.owl_replacements)*Crew.OWL_MEAT + int(next_settlement.owl_replacement_meat)
+ 	balances.wood -= int(next_settlement.survivor_wood) + int(next_settlement.processed_wood) + int(next_settlement.survivor_replacements)*survivor_due + int(next_settlement.survivor_replacement_wood)
+ 	balances.stone -= int(next_settlement.processed_stone)
++	# Explicit new raw resource sink; never touch existing sinks or prices.
++	if not qa_receipt.is_empty():
++		for kind: String in qa_receipt.debits:
++			balances[kind] -= int(qa_receipt.debits[kind])
+ 	if balances.values().any(func(n): return n != 0):
+ 		return false
+ 	if staged:
+@@ -563,4 +579,5 @@
+ 		paid[id] = {}
+ 		for kind in costs[id]:
+ 			paid[id][kind] = int(incoming[id][kind])
+-	return true
++	qa_single_completed = qa_receipt
++	return true
