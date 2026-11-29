@@ -13,8 +13,9 @@ const WIDTH := FieldArt.GROUND_WIDTHS
 # Permanent bays keep unlike resources off one another even when a neighboring
 # bay empties. The wide timber bay has two side-by-side, bark-outward packets
 # per course; the other five bays each hold one vertical stack.
-const BAY_X := {"wood": 0., "slate": -.80, "coal": .78, "metal": -.56, "meat": 0., "stone": .53, "fuel": .99}
-const OUTER_ROW := ["metal", "meat", "stone", "fuel"]
+const BAY_X := {"wood": 0., "slate": -.80, "coal": .78, "metal": -.56, "meat": 0., "stone": .53}
+const OUTER_ROW := ["metal", "meat", "stone"]
+const FUEL_MOUNT := Vector3(0.0, .51, -.68)
 const INNER_Z := -.585
 const OUTER_Z := -1.085
 const PACK_BASE := .91
@@ -46,6 +47,7 @@ var storage_anchors := {}
 var receivers := {}
 var rack: Node3D
 var frame: Node3D
+var fuel_bracket: Node3D
 var finished_goods = preload("res://field_goods_pack.gd").new()
 var worn_materials := {}
 var braces: Array[MeshInstance3D] = []
@@ -84,7 +86,7 @@ var worksite_land: Callable
 var _landing_at_worksite := {}
 var worksite_goal: Callable
 var travel_clear: Callable
-var tier_height := {"wood":.13, "stone":.11, "meat":.145, "coal":.15, "slate":.12, "metal":.16, "fuel":.49}
+var tier_height := {"wood":.13, "stone":.11, "meat":.145, "coal":.15, "slate":.12, "metal":.16}
 
 func setup(ledger: Inventory, character: Node3D, item_factory: Callable, objective: Control = null, status: Control = null) -> void:
 	objective_card = objective
@@ -126,9 +128,28 @@ func setup(ledger: Inventory, character: Node3D, item_factory: Callable, objecti
 				rack.add_child(brace)
 				braces.append(brace)
 		donor.free()
+		fuel_bracket = Node3D.new()
+		fuel_bracket.name = "FuelBracket"
+		fuel_bracket.position = FUEL_MOUNT
+		rack.add_child(fuel_bracket)
+		var strap := StandardMaterial3D.new()
+		strap.albedo_color = Color("#674630")
+		strap.roughness = .90
+		_add_fuel_strap(Vector3(0., .22, -.112), Vector3(.45, .055, .024), strap)
+		for side in [-1., 1.]:
+			_add_fuel_strap(Vector3(side * .21, .22, .052), Vector3(.025, .055, .33), strap)
 		rack.add_child(finished_goods)
 		finished_goods.configure(inventory,frame,shelves[0],transfer_incoming)
 	sync()
+
+func _add_fuel_strap(at: Vector3, dimensions: Vector3, strap: StandardMaterial3D) -> void:
+	var band := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = dimensions
+	band.mesh = shape
+	band.material_override = strap
+	band.position = at
+	fuel_bracket.add_child(band)
 
 # Only the fixed packets on the actor receive a small head sightline.
 # Loose drops, stock, processors, transfers and the frame use their own paint.
@@ -169,6 +190,8 @@ func set_storage_layout(layout: Callable) -> void:
 	sync()
 
 func _pack_position(kind: String, index: int) -> Vector3:
+	if kind == "fuel":
+		return FUEL_MOUNT
 	var outer := kind in OUTER_ROW
 	var x := float(BAY_X[kind])
 	if kind == "wood":
@@ -177,12 +200,13 @@ func _pack_position(kind: String, index: int) -> Vector3:
 	return Vector3(x, PACK_BASE + (0.0 if outer else INNER_RISE) + index * float(tier_height[kind]), OUTER_Z if outer else INNER_Z)
 
 func _fit_shelves(counts: Dictionary) -> void:
+	fuel_bracket.visible = counts["fuel"] > 0
 	for row in shelves.size():
 		var left := INF
 		var right := -INF
 		var depth := 0.0
 		for kind: String in Inventory.KINDS:
-			if counts[kind] <= 0 or (kind in OUTER_ROW) != (row == 1):
+			if kind == "fuel" or counts[kind] <= 0 or (kind in OUTER_ROW) != (row == 1):
 				continue
 			var unit: Vector3 = measured[kind]
 			var first := _pack_position(kind, 0).x
@@ -259,6 +283,10 @@ func _headroom_bucket(kind: String) -> int:
 func _layout_pack(counts: Dictionary) -> void:
 	display_clearance.clear()
 	for kind: String in Inventory.KINDS:
+		if kind == "fuel":
+			# One can represents the bay while the inventory tracks the full load.
+			presented[kind] = mini(1, counts[kind])
+			continue
 		if counts[kind] <= 0:
 			presented[kind] = 0
 			continue
