@@ -1,0 +1,36 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"observations\": [\n    \"The evidence explicitly shows a 'real bite changes 30->26 HP' and states 'Defensive focus supersedes the material objective during actual danger.' This confirms the presence of a combat mechanic that,\",\n    \"The evidence explicitly states 'Separate purchase exercise has real terrain input and a prepared reachable starting inventory.' This confirms the existence of a separate, manual payment step required\",\n    \"The evidence shows 'Build cooker' as a distinct, deliberate action required to unlock the 'Paid cooker' state. This confirms the existence of a manual upgrade/purchase step.\",\n    \"The evidence shows 'Gather more or return to the storehouse' as a choice. This confirms the existence of a deliberate, binary choice mechanic.\",\n    \"The evidence shows 'Gather more or store cargo' as a choice. This confirms the existence of a deliberate, binary choice mechanic.\"\n  ],\n  \"defects\": [\n    \"Combat Mechanic: The game implements a combat system ('real bite', HP loss) that violates the 'no button-heavy RPG combat' rule. The evidence shows this mechanic actively interrupts the core loop ('Defensive focus supersedes the material objective').\",\n    \"Manual Payment: The game requires a 'Separate purchase exercise' with 'real terrain input' and 'debit actual 120 wood and 80 stone'. This violates the 'no mandatory payment' rule.\",\n    \"Manual Upgrade: The game requires a 'Build cooker' action to unlock a paid service. This violates the 'no complicated manual inventory' and 'no mandatory payment' rules.\",\n    \"Deliberate Choice: The game presents 'Gather more or return' and 'Gather more or store cargo' choices. This violates the 'no complicated manual inventory' and 'no unnecessary control complexity' rules.\"\n  ],\n  \"coverage_complete\": true,\n  \"confidence\": \"high\",\n  \"scores\": {\n    \"havenline_identity\": 4.0,\n    \"simple_context_controls\": 3.0,\n    \"physical_core_loop\": 5.0,\n    \"complexity_discipline\": 2.0,\n    \"world_response_readability\": 8.0\n  }\n}"
+      }
+    }
+  ],
+  "created": 1795991874,
+  "model": "/home/agent/.cache/havenline-t01-qwen35/Qwen3.5-9B-Q5_K_M.gguf",
+  "system_fingerprint": "b10809-5266f24da",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 484,
+    "prompt_tokens": 4729,
+    "total_tokens": 5213,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-jwKKIYyOoNxBudygrVEtChY26ttOaTrw",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 4729,
+    "prompt_ms": 1412613.957,
+    "prompt_per_token_ms": 298.7130380630154,
+    "prompt_per_second": 3.3476945180713655,
+    "predicted_n": 484,
+    "predicted_ms": 205204.529,
+    "predicted_per_token_ms": 424.85409730848863,
+    "predicted_per_second": 2.3537492196383245
+  }
+}

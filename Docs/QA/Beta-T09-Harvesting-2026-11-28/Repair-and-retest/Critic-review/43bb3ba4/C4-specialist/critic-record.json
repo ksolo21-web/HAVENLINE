@@ -1,0 +1,102 @@
+{
+  "critic_id": "C4",
+  "provider": "unsloth/Qwen3.5-9B-GGUF",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "runtime_release": "b10809",
+  "request_or_run_id": "local/specialist",
+  "candidate_hash": "43bb3ba45977c79d8ef5c45f04ae8574529125ba",
+  "input_manifest_path": "Review/C4-input.json",
+  "input_manifest_hash": "e3a901fcdea9c4a2bc0570a2384e2f6858c9d908a3865bb86f1760da506f0de1",
+  "scores": {
+    "interactable_clarity": 8.0,
+    "danger_clarity": 9.0,
+    "collection_feedback": 9.0,
+    "resource_destination": 9.0,
+    "world_change_clarity": 9.0,
+    "next_action_clarity": 9.0
+  },
+  "defects": [
+    "current-t09-c4-field-camp-and-receipts: interactable_target_clarity: 8.0 (Button overlay obscures character model in control evidence)",
+    "current-t09-c4-field-camp-and-receipts: danger_clarity: 9.0 (Threats are visible but lack immediate visual distinction from environmental elements)",
+    "current-t09-c4-field-camp-and-receipts: collection_feedback: 9.0 (Resource depletion is visible but lacks immediate visual confirmation of successful collection)",
+    "current-t09-c4-field-camp-and-receipts: resource_destination: 9.0 (Destination is clear but lacks immediate visual confirmation of successful delivery)",
+    "current-t09-c4-field-camp-and-receipts: world_change_clarity: 9.0 (World changes are clear but lack immediate visual confirmation of successful interaction)"
+  ],
+  "coverage_complete": false,
+  "confidence": "high",
+  "independent_runtime": true,
+  "groups": [
+    {
+      "group": "current-t09-c4-field-camp-and-receipts",
+      "review": {
+        "observations": [
+          "The 'interactable target clarity' is compromised by the 'Gather more or store cargo' button overlaying the character model in the 'Left thumbstick' and 'Right thumbstick' evidence. This obscures the '",
+          " + ",
+          " + ",
+          " + ",
+          " + "
+        ],
+        "defects": [
+          "interactable_target_clarity: 8.0 (Button overlay obscures character model in control evidence)",
+          "danger_clarity: 9.0 (Threats are visible but lack immediate visual distinction from environmental elements)",
+          "collection_feedback: 9.0 (Resource depletion is visible but lacks immediate visual confirmation of successful collection)",
+          "resource_destination: 9.0 (Destination is clear but lacks immediate visual confirmation of successful delivery)",
+          "world_change_clarity: 9.0 (World changes are clear but lack immediate visual confirmation of successful interaction)"
+        ],
+        "coverage_complete": false,
+        "confidence": "high",
+        "scores": {
+          "interactable_clarity": 8.0,
+          "danger_clarity": 9.0,
+          "collection_feedback": 9.0,
+          "resource_destination": 9.0,
+          "world_change_clarity": 9.0,
+          "next_action_clarity": 9.0
+        }
+      },
+      "passed": false,
+      "errors": [
+        "interactable_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "danger_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "collection_feedback: must equal 10.0 exactly for final C4 visual acceptance",
+        "resource_destination: must equal 10.0 exactly for final C4 visual acceptance",
+        "world_change_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "next_action_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "mandatory evidence coverage is missing or incomplete",
+        "mandatory defects must be an explicit empty list",
+        "unresolved defects",
+        "coverage incomplete"
+      ],
+      "request_path": "Review/C4-specialist/current-t09-c4-field-camp-and-receipts-request.json",
+      "request_sha256": "2736eae8bde9b0e025ebc1c524cdfb918a9869934b00cec44d75440a3aa2d117",
+      "response_path": "Review/C4-specialist/current-t09-c4-field-camp-and-receipts-raw.txt",
+      "response_sha256": "c23a6bdab54141a9359660208b47ff1e2edbab01bf88318581d5ccfcc7d23bf8",
+      "lowest_score": 8.0
+    }
+  ],
+  "fatal_error": null,
+  "passed": false,
+  "task_id": "T09",
+  "reference_acceptance": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "phase": "final",
+    "scores_unrounded": true,
+    "score_averaging_used": false
+  },
+  "reference_sensitive_dimensions": [
+    "interactable_clarity",
+    "danger_clarity",
+    "collection_feedback",
+    "resource_destination",
+    "world_change_clarity",
+    "next_action_clarity"
+  ],
+  "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+  "status": "BLOCKED",
+  "raw_output_path": "Review/C4-specialist/raw-output.json",
+  "raw_output_hash": "a2623c243caad920d29d132fcad54a4d9ddd17f34559ff9ba975712943bb2803",
+  "approval_authority_granted": false
+}

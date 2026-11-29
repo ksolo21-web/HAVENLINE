@@ -1,12 +1,20 @@
 # T09 harvesting, combat and collection review
 
-**Gameplay candidate** [c9f14d26](https://github.com/ksolo21-web/HAVENLINE/commit/c9f14d268c480e4f07e519877b90e1c7fa20768f). This review applies to the field-opening scene on the T09 beta branch. [Source lineage for each recording](Source-lineage.md)
+**Gameplay candidate** [43bb3ba4](https://github.com/ksolo21-web/HAVENLINE/commit/43bb3ba45977c79d8ef5c45f04ae8574529125ba).
 
-C2 and C5 passed all 12 mandatory dimensions at exact 10. C4 scored four dimensions at 9.5 and two at 8.5. Its two findings concern camp entry and the choice between continued gathering and returning cargo. C3 returned incomplete output at its token limit and has no score on this candidate. [Original verdicts](Critic-review/c9f14d26/Current-review-results.json) · [Reproduce the reviews](Critic-review/c9f14d26/Replay-archive.md)
+The four independent reviews returned exact 10 on **12 of 23 mandatory dimensions**. The mandatory comparisons are still open where the original critic records show a shortfall. [Original scores and findings](Critic-review/43bb3ba4/Current-review-results.json) · [Replay archive](Critic-review/43bb3ba4/Replay-archive.md)
 
-Both continuous journeys reached their assigned shelves. The eastern trip delivered ore and fuel. The southern trip delivered wood and stone during a trip with a live alpha attack. All 50 gameplay assertions passed. [Watch both journeys](Continuous-routes/Gameplay-routes.md) · [HUD at maximum tested Fold zoom](Final-field-readability/README.md)
+C3 rejected combat, a plot purchase and the gathering prompt. The two runs use automatic axes, earn and spend in-game resources by proximity, and accept either movement direction after the optional readout. All C3 scores remain recorded as returned.
 
-The new candidate repairs wrong resource quantities, hidden threat feedback, competing directions and obscured quarry contact. A selected quarry now says “Mine stone” on approach. It says “Mining stone” after a registered hit, and “Move closer to mine stone” after a stationary orbit misses. The change passed 32 new working-range checks. The earlier critic scores apply to their original candidate. [Stationary edge, real strikes and playable-character changes](Resource-reach/Readback.md) · [Sixty Fold and device layout tests](Field-feedback/df0bfdbd-Fold-and-pursuit/README.md). [Original scored review](Critic-review/C4-first-scored/critic-record.json) · [Inventory corrections](Storage-and-context/README.md) · [Field HUD and target labels](Field-feedback/Readback.md) · [Quarry and threat readback](Field-feedback/Continuous-pursuit/README.md)
+The native frame readback found the choice hint covers part of a defeated wolf at maximum zoom. The route ledgers also show a storage confirmation while cargo is still in transit. [C4 frame and transaction findings](Critic-review/43bb3ba4/C4-native-readback.md)
+
+Both continuous routes passed their 70 gameplay checks. On the southern route the player took damage, kept gathering after checking the pack and returned through the south gate with wood and stone. On the eastern route the player chose to return through the east gate with ore and fuel. The camp-entry cue appeared and the axes parked on both crossings. [Full recordings and checkpoints](Wayfinding/Routes/Gameplay-routes.md)
+
+All 60 adaptive cases passed. Native phone and Fold captures cover active dragging on both sides, the pack hint and joystick clearance at enlarged text sizes. A paid cooker converted meat to two meals and customers paid cash. [Captures and checks](Wayfinding/Readme.md)
+
+## Earlier supporting evidence
+
+Each earlier recording below retains its own source date and identity. [Source lineage](Source-lineage.md) · [Previous review and findings](Critic-review/c9f14d26/Current-review-results.json)
 
 | What to inspect | Evidence |
 | --- | --- |
@@ -23,6 +31,6 @@ The new candidate repairs wrong resource quantities, hidden threat feedback, com
 
 ## Listening
 
-The audio-capable reviewer heard both complete mixes. Another independent audio model correctly located the shelf sound in the full mix and three of five isolated sounds. It missed the isolated can landing. The five-cue results and identical-pair controls are preserved. Direct listening is complete. These listeners do not establish human recognition of every cue. [Blind listening](Shipping-audio/Listening.md) · [Event model and controls](Shipping-audio/Event-listening/Event-listening-index.json)
+An audio-capable model independently heard both complete route recordings and described rhythms and percussion. The focused listening review identified the shelf cue and three of five isolated sounds. The can landing remained ambiguous. [Two final stereo masters and verbatim listening notes](Wayfinding/Listening/Listening.md) · [Five focused cues](Shipping-audio/Event-listening/Event-listening-index.json)
 
-The GitHub reference lock and sampled sequences supplied the visual baseline. The authenticated repository LFS service returned an object-level 404 for the original Reference B hash. Exact soundtrack parity remains unverified. The combined T01–T10 app and physical performance checkpoint remains separate. The Ultra clip demonstrates native detail across 220 frames, recorded at a fixed 60 Hz simulation step. [Reference custody](References/GitHub-reference-custody.md) · [Native capture settings](Final-Ultra/Fuel-art-native-4K60.json)
+Exact soundtrack parity with Reference B remains unverified. Its original audio was unavailable from the authenticated GitHub reference archive. The combined app and performance review is scheduled after T10. [Reference custody](References/GitHub-reference-custody.md)
