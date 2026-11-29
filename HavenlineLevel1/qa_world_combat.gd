@@ -65,10 +65,16 @@ func run() -> void:
 		check(phase+"_directional_hero_recoil_and_hit_flash",Vector2(scene.hero_model.rotation.x,scene.hero_model.rotation.z).length()>.12 and scene.flash.color.a>.12)
 		while wolf.state=="lunge": scene.encounters.advance(1.0/60)
 		check(phase+"_uncommitted_wolf_has_animated_damage",wolf.take_swirl_hit(101) and wolf.state=="stagger" and wolf.animator.current_animation=="Hurt")
+		var engaged_guards := 0
+		var lost_threat := false
 		for tick in 2400:
 			scene.player_invulnerability=maxf(0.0,scene.player_invulnerability-1.0/60)
-			scene.encounters.advance(1.0/60)
+			var danger: bool = scene.encounters.advance(1.0/60)
+			if wolf.state == "guard" and wolf.pursuing:
+				engaged_guards += 1
+				lost_threat = lost_threat or not danger
 			if scene.reset_time>0: break
+		check(phase+"_engaged_guard_preserves_threat_between_attacks", engaged_guards > 0 and not lost_threat)
 		check(phase+"_zero_hp_disarms_and_changes_hud",scene.player_hp==0 and not scene.character_kit.active and hud.health_bar.value==0)
 		for tick in 33: scene._physics_process(1.0/60)
 		check(phase+"_visible_fall_before_reset",absf(scene.hero_model.rotation.z)>1.2 and scene.player_hp==0)

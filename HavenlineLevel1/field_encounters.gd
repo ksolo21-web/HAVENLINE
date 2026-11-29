@@ -218,7 +218,9 @@ func advance(dt: float) -> bool:
 		var gate_axis := _gate_flank(wolf,pos) if wolf.aim_role == "player" else Vector3.ZERO
 		wolf.advance(dt,can_walk.bind(wolf),allowed,_steer,gate_axis)
 		_observe_transition(wolf, prev)
-		danger = danger or wolf.state in ["stalk","windup","lunge","recover","stagger"]
+		# Guard is the one-tick handoff out of stagger/recovery during an ongoing pursuit.
+		var engaged_guard: bool = wolf.state == "guard" and wolf.pursuing and allowed
+		danger = danger or engaged_guard or wolf.state in ["stalk","windup","lunge","recover","stagger"]
 	remaining=maxf(0.0,remaining-dt)
 	if remaining<=0.0:
 		if launch(): world._checkpoint_lifecycle()
