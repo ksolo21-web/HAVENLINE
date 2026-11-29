@@ -10,9 +10,16 @@ var depot_target := ""
 var dispatching := false
 var focused_plot: Node3D
 var focused_hearth: Node3D
+var gather_source := 0
+var gather_since := INF
+var gather_feet := Vector3.ZERO
+var stationary_turns := 0.0
+const LAST_GATHER_HIT := &"last_player_gather_hit"
 
 func reset() -> void:
 	director.reset()
+	gather_source=0
+	stationary_turns=0.
 	descriptor.clear()
 	depot_target = ""
 	_set_plot_focus(null,null)
@@ -76,6 +83,8 @@ func tick(world, dt: float) -> void:
 	var present := is_instance_valid(player) and player.is_visible_in_tree() and is_instance_valid(display) and display.is_visible_in_tree()
 	if not present:
 		descriptor = director.advance(dt,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,PLAYER,rows,false,false)
+		gather_source=0
+		stationary_turns=0.
 		_set_plot_focus(null,null)
 		return
 	if ready and present:
@@ -85,7 +94,25 @@ func tick(world, dt: float) -> void:
 	# four transfer waves keep their full timing. It is still a single focus.
 	descriptor = director.advance(dt,_flat(player.global_position),_flat(player.global_basis.z),move,_flat(player.velocity),PLAYER,rows,present,ready,"deposit:pad:"+world.carry.STOCK)
 
+	_update_gather_watch(world,dt)
 	_preview_plot(world)
+
+func _update_gather_watch(world, dt:float) -> void:
+	var source:Node3D
+	if descriptor.get("kind")=="gather" and world.character_kit.active:
+		source=world.lifecycle.loaded.get(descriptor.id)
+	var current:int=source.get_instance_id() if is_instance_valid(source) else 0
+	var feet:Vector3=world.actor.global_position
+	if current!=gather_source or world.character_kit.discontinuous(gather_feet,feet,dt):
+		gather_since=world.simulation_time
+		stationary_turns=0.
+	gather_source=current
+	gather_feet=feet
+	if current==0 or descriptor.get("state")!="active":
+		stationary_turns=0.
+	else:
+		# Only stationary time on the same physical source counts as a missed orbit.
+		stationary_turns=minf(1.,stationary_turns+dt/world.character_kit.duration)
 
 func _preview_plot(world) -> void:
 	var plot: Node3D
@@ -205,10 +232,18 @@ func feedback(world) -> String:
 		var source:Node3D=world.lifecycle.loaded.get(id)
 		if not is_instance_valid(source) or source.get_meta("field_source_id","")!=id:return ""
 		var material:String=source.get_meta("resource_kind","")
-		if material=="wood":return "Chopping wood"
-		if material in world.lifecycle.MiningResources.KINDS:
-			return "Mining "+String(world.inventory.TITLES[material]).to_lower()
-		return ""
+		if material!="wood" and not material in world.lifecycle.MiningResources.KINDS:return ""
+		var title:String=world.inventory.TITLES[material].to_lower()
+		var action:="Chop wood" if material=="wood" else "Mine "+title
+		var hit_time:float=source.get_meta(LAST_GATHER_HIT,-INF)
+		var since_hit:float=world.simulation_time-hit_time
+		# Allow two simulation ticks for the naturally varying contact phase between sweeps.
+		var fresh:float=world.character_kit.duration+2./Engine.physics_ticks_per_second
+		if gather_source==source.get_instance_id() and hit_time>=gather_since and since_hit>=0. and since_hit<=fresh:
+			return "Chopping wood" if material=="wood" else "Mining "+title
+		if state=="blocked_range" or (gather_source==source.get_instance_id() and stationary_turns>=1.):
+			return "Move closer to "+action.to_lower()
+		return action
 	elif kind=="rescue":activity="Rescue survivor"
 	elif kind=="defense_repair":activity="Repair"
 	elif kind=="customer_service":activity="Serve the counter"

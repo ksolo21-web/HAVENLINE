@@ -489,6 +489,8 @@ func accept_contact(body: Node3D) -> bool:
 		landed = super(body)
 	if not landed:
 		return false
+	if body.has_meta("resource_kind"):
+		body.set_meta(context.LAST_GATHER_HIT,simulation_time)
 	if body in trees:
 		lifecycle.record_strike(body)
 		_event("impact_wood",impact,"",body)
