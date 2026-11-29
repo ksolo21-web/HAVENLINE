@@ -1,0 +1,13 @@
+--- reference/field_settlement_loop.gd
++++ disposable-qa/field_settlement_loop.gd
+@@ -76,6 +76,10 @@
+ 	world.opening_hud.reflow()
+ 
+ func advance(dt: float) -> void:
++	# QA stage only: stop autonomous consumption without removing actual rails,
++	# collision, native touch handlers, motion, gate or HUD controls.
++	if OS.get_cmdline_user_args().has("--t11-freeze-fixture-work") and FileAccess.get_file_as_string("res://QA_SINGLE_LEDGER_TOUCH_MARK")=="T11-SINGLE-LEDGER-TOUCH-DISPOSABLE\n":
++		return
+ 	exchange.advance(dt)
+ 	world.context.tick(world,dt)
+ 	var selected: String = world.context.selected()

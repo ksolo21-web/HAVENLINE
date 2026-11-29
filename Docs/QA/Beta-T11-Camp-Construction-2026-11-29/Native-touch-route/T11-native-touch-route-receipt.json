@@ -1,0 +1,384 @@
+{
+  "base": "49a58f76e8907424de1682a355c25de02cb7e721",
+  "files_sha256": {
+    "failed-unpaused-autofeeder.log": "5fc0c2dea5148e5f3de1f4b128271dc729d38e1701cd065410dd6a4a2a53c77c",
+    "private-ambient-work-pause.patch": "fdf42fb89ea96f0ca7217fc7801ea9de581c1a588e2c04e70f79fb78d1dc120f",
+    "project/qa_t11_touch/ambient_competition.gd": "c409176ec891edb8f5cfc71a3f2391226511d18593c3611e9aba3ce85ef1ae91",
+    "project/qa_t11_touch/arrival_admission.gd": "8ef243dbf62594f7becf5a3fb4b4cbac0e0d0b75182e3a289528967efde67094",
+    "project/qa_t11_touch/native_touch_route.gd": "e7847a1eb56900b4f8df05a0c8e55164234bb736af98a925c5a74a137ac6a3fd",
+    "run-ambient.sh": "4a3ff49ad8cbbf821cb7f2c95accf1089440f9babbe4031457aeb87d9419ccee",
+    "run-touch.sh": "953b67d2526919cdc27128cf0a8c11d99e7a401ed57af8481df73f0ce6c9093b",
+    "stage-touch-pause.py": "87fd27f0d72c5b09142bc2c55d0925ba1a137010d9f63d0d744449c3db5b28f6"
+  },
+  "guarded_cold": {
+    "anchor": [
+      -3.5,
+      2.32500004768372
+    ],
+    "asset_sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+    "checks": {
+      "cold body hydration leaves bytes and admission untouched": true,
+      "cold exact full authored shell hydrated at shared anchor without reveal": true,
+      "cold journal restores one valid completed receipt and exact carried/stored": true,
+      "exact native field scene cold boots its configured journal": true,
+      "exactly one test stage selected": true,
+      "private project and disposable profile positively marked": true
+    },
+    "cold_pid": 37,
+    "completed_primary": "57856eb2934a3749b9f38f48a4d4c64ab5b63b09be6321620d10357dc51ebaf7",
+    "count": 6,
+    "max_single_tick_motion_m": 0.0,
+    "movement": [],
+    "optional_reveal": false,
+    "passed": true,
+    "qa_only": true,
+    "stage": "cold",
+    "total_motion_m": 0.0,
+    "total_physics_samples": 0
+  },
+  "guarded_pass_count": 29,
+  "guarded_writer": {
+    "admission_reason": "complete",
+    "anchor": [
+      -3.5,
+      2.32500004768372
+    ],
+    "arrival": [
+      -3.5,
+      4.53892993927002
+    ],
+    "checks": {
+      "actual native Build control owns input and blocks construction dwell": true,
+      "actual native HUD close returns ownership": true,
+      "actual native touch walks back to exterior arrival": true,
+      "actual short route reaches exterior shelter arrival": true,
+      "actual touch drives native actor through the west approach lane": true,
+      "carried-only standing produces no debit or save": true,
+      "continued standing creates no second debit, commit or save": true,
+      "deliver complete synthetic bundle into real native stored custody via fixture API": true,
+      "exact native field scene cold boots its configured journal": true,
+      "exactly one test stage selected": true,
+      "fixture starts naturally outside the exterior arrival": true,
+      "funded actor reaches and immediately steps away without a dwell": true,
+      "genuine step-away never opens a write while fully funded": true,
+      "isolated test carry seeded as native inventory only": true,
+      "native Build HUD interaction writes nothing": true,
+      "native offer bills, chronology and save hash prove only synthetic row installed": true,
+      "native touch leaves exterior arrival": true,
+      "private project and disposable profile positively marked": true,
+      "route uses real native controlled physics, continuity-bounded motion": true,
+      "standing at exterior arrival publishes exactly one durable stored-only commit": true,
+      "standing with carried-only stock is a real stored shortage": true,
+      "writer explicitly authorizes only the synthetic arrival test": true,
+      "writer opens byte-exact synthetic fixture": true
+    },
+    "completed_primary": "57856eb2934a3749b9f38f48a4d4c64ab5b63b09be6321620d10357dc51ebaf7",
+    "count": 23,
+    "dwell_ticks": 36,
+    "final_store": {
+      "coal": 0,
+      "fuel": 0,
+      "meat": 0,
+      "metal": 0,
+      "slate": 0,
+      "stone": 0,
+      "wood": 0
+    },
+    "fixture_work_paused": true,
+    "max_single_tick_motion_m": 0.104166887700558,
+    "movement": [
+      {
+        "closest_m": 0.300774574279785,
+        "crossed_exterior_arrival": false,
+        "from": [
+          0.0,
+          6.03500032424927
+        ],
+        "goal": [
+          0.0,
+          4.25
+        ],
+        "leg": "south approach",
+        "max_step_m": 0.104166880249977,
+        "passed": true,
+        "ticks": 40,
+        "to": [
+          0.0862168595194817,
+          4.44020175933838
+        ]
+      },
+      {
+        "closest_m": 0.287838041782379,
+        "crossed_exterior_arrival": false,
+        "from": [
+          0.0862168595194817,
+          4.44020175933838
+        ],
+        "goal": [
+          -2.29999995231628,
+          4.25
+        ],
+        "leg": "south inner lane",
+        "max_step_m": 0.104166828095913,
+        "passed": true,
+        "ticks": 23,
+        "to": [
+          -2.11544179916382,
+          4.18432950973511
+        ]
+      },
+      {
+        "closest_m": 0.185079365968704,
+        "crossed_exterior_arrival": true,
+        "from": [
+          -2.11544179916382,
+          4.18432950973511
+        ],
+        "goal": [
+          -3.5,
+          4.53892993927002
+        ],
+        "leg": "short exterior arrival",
+        "max_step_m": 0.104166634380817,
+        "passed": true,
+        "ticks": 12,
+        "to": [
+          -3.40977692604065,
+          4.51582336425781
+        ]
+      },
+      {
+        "closest_m": 0.296167522668839,
+        "crossed_exterior_arrival": true,
+        "from": [
+          -3.70174264907837,
+          4.59059906005859
+        ],
+        "goal": [
+          -2.20000004768372,
+          4.30000019073486
+        ],
+        "leg": "leave before funded",
+        "max_step_m": 0.104166731238365,
+        "passed": true,
+        "ticks": 36,
+        "to": [
+          -2.36832737922668,
+          4.41564178466797
+        ]
+      },
+      {
+        "closest_m": 0.302164494991302,
+        "crossed_exterior_arrival": true,
+        "from": [
+          -2.36832737922668,
+          4.41564178466797
+        ],
+        "goal": [
+          -3.5,
+          4.53892993927002
+        ],
+        "leg": "funded near arrival",
+        "max_step_m": 0.104166887700558,
+        "passed": true,
+        "ticks": 30,
+        "to": [
+          -3.58784055709839,
+          4.33996200561523
+        ]
+      },
+      {
+        "closest_m": 0.310347378253937,
+        "crossed_exterior_arrival": true,
+        "from": [
+          -3.58784055709839,
+          4.33996200561523
+        ],
+        "goal": [
+          -2.20000004768372,
+          4.30000019073486
+        ],
+        "leg": "funded step-away",
+        "max_step_m": 0.104166716337204,
+        "passed": true,
+        "ticks": 17,
+        "to": [
+          -2.23028993606567,
+          4.53621196746826
+        ]
+      },
+      {
+        "closest_m": 0.152915567159653,
+        "crossed_exterior_arrival": true,
+        "from": [
+          -1.99289214611053,
+          4.35053062438965
+        ],
+        "goal": [
+          -3.5,
+          4.53892993927002
+        ],
+        "leg": "final exterior return",
+        "max_step_m": 0.104166813194752,
+        "passed": true,
+        "ticks": 35,
+        "to": [
+          -3.46322584152222,
+          4.49029731750488
+        ]
+      }
+    ],
+    "native_root": "(1000, 910)",
+    "optional_reveal": false,
+    "passed": true,
+    "qa_only": true,
+    "stage": "writer",
+    "total_motion_m": 14.5783215366391,
+    "total_physics_samples": 481,
+    "writer_pid": 22
+  },
+  "initial_unpaused_full_positive_run_failed": true,
+  "scope": "native headless touch exterior arrival in marked private QA, no production changes; automation-paused writer/cold separate from unpaused competition observation",
+  "unpaused_negative_observation_pass_count": 10,
+  "unpaused_observer": {
+    "admission_reason": "stored shortage",
+    "checks": {
+      "actual native route enters exterior arrival": true,
+      "exact native field scene cold boots its configured journal": true,
+      "exactly one test stage selected": true,
+      "native feeder launches stored stock into a typed line before first arrival": true,
+      "private project and disposable profile positively marked": true,
+      "same named synthetic bundle enters native stored via external fixture API": true,
+      "stationary QA shelter remains unavailable, no debit or file change": true,
+      "unpaused observer reaches native gate and inner lane via actual pointers": true,
+      "writer explicitly authorizes only the synthetic arrival test": true,
+      "writer opens byte-exact synthetic fixture": true
+    },
+    "completed_primary": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+    "count": 10,
+    "first_arrival_occupancy_tick": 82,
+    "fixture_work_paused": false,
+    "max_single_tick_motion_m": 0.104166880249977,
+    "movement": [
+      {
+        "closest_m": 0.300774574279785,
+        "crossed_exterior_arrival": false,
+        "from": [
+          0.0,
+          6.03500032424927
+        ],
+        "goal": [
+          0.0,
+          4.25
+        ],
+        "leg": "south approach",
+        "max_step_m": 0.104166880249977,
+        "passed": true,
+        "ticks": 40,
+        "to": [
+          0.0862168595194817,
+          4.44020175933838
+        ]
+      },
+      {
+        "closest_m": 0.287838041782379,
+        "crossed_exterior_arrival": false,
+        "from": [
+          0.0862168595194817,
+          4.44020175933838
+        ],
+        "goal": [
+          -2.29999995231628,
+          4.25
+        ],
+        "leg": "south inner lane",
+        "max_step_m": 0.104166828095913,
+        "passed": true,
+        "ticks": 23,
+        "to": [
+          -2.11544179916382,
+          4.18432950973511
+        ]
+      },
+      {
+        "closest_m": 0.185079365968704,
+        "crossed_exterior_arrival": true,
+        "from": [
+          -2.11544179916382,
+          4.18432950973511
+        ],
+        "goal": [
+          -3.5,
+          4.53892993927002
+        ],
+        "leg": "unpaused exterior arrival",
+        "max_step_m": 0.104166634380817,
+        "passed": true,
+        "ticks": 12,
+        "to": [
+          -3.40977692604065,
+          4.51582336425781
+        ]
+      }
+    ],
+    "passed": true,
+    "qa_only": true,
+    "stage": "ambient",
+    "stock_transitions": [
+      {
+        "pos": "(-2.115442, 4.18433)",
+        "state": {
+          "carry": {
+            "stone": 0,
+            "wood": 0
+          },
+          "hopper": {
+            "stone": 0,
+            "wood": 0
+          },
+          "line": {
+            "stone": 0,
+            "wood": 0
+          },
+          "processed": {
+            "stone": 0,
+            "wood": 0
+          },
+          "stored": {
+            "stone": 1,
+            "wood": 2
+          }
+        },
+        "tick": 73
+      },
+      {
+        "pos": "(-2.210701, 4.208726)",
+        "state": {
+          "carry": {
+            "stone": 0,
+            "wood": 0
+          },
+          "hopper": {
+            "stone": 0,
+            "wood": 0
+          },
+          "line": {
+            "stone": 0,
+            "wood": 1
+          },
+          "processed": {
+            "stone": 0,
+            "wood": 0
+          },
+          "stored": {
+            "stone": 1,
+            "wood": 1
+          }
+        },
+        "tick": 74
+      }
+    ],
+    "total_motion_m": 6.03180950951355,
+    "total_physics_samples": 162
+  }
+}
