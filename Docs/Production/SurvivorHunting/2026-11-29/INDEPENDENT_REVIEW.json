@@ -1,0 +1,530 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/requirements_critic",
+  "independent": true,
+  "reviewed_at_utc": "2026-11-29T14:59:52.425096+00:00",
+  "scope": "Survivor hunting tools, 360-degree reference coverage and rigging task-plan documentation plus bounded source/static-reference audit only",
+  "verdict": "PASS_DOCUMENTATION_AND_REFERENCE_AUDIT_ONLY",
+  "score": 10.0,
+  "mandatory_dimensions_passed": 14,
+  "mandatory_dimensions_required": 14,
+  "minimum_applicable_dimension_score": 10.0,
+  "applicable_policy": {
+    "reference_minimum_unrounded": 9.9,
+    "stronger_exact_10_preserved": true,
+    "generic_skill_floor_overrides_repository": false,
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43"
+  },
+  "planning_base": "4bce3d6f5faeb9258e26f0fc810bc85773d47d36",
+  "gameplay_source": "fad3af0a45e94262737077ae513827b5042adb41",
+  "art_reference_source": "d90befebc213c80162fd6025605656c395650870",
+  "main_source": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+  "github_pre_task_readback": {
+    "pr109_head": "4bce3d6f5faeb9258e26f0fc810bc85773d47d36",
+    "draft": true,
+    "state": "open",
+    "base_main": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+    "gameplay_head": "fad3af0a45e94262737077ae513827b5042adb41"
+  },
+  "github_new_publication_verified": false,
+  "checks": [
+    {
+      "id": "SHC01",
+      "dimension": "Owner intent and proposal authority",
+      "acceptance": "Survivor hunting/tool/360-reference/rigging work is recorded. Weapon/ammunition/kit choices without verified owner direction are labeled authored proposals, with no invented approval or video claim.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "SH01; main plan: Concrete starter-kit proposal; ASSET_AUDIT.md",
+      "finding": "Owner requested the task-plan addition. The bow/arrow/quiver kit is consistently authored and conditional; final kit and ammunition remain open. No owner or video selection is invented."
+    },
+    {
+      "id": "SHC02",
+      "dimension": "Task ownership and dependencies",
+      "acceptance": "T21 owns hunting/combat outcomes; T23 owns survivor-specific actions, identity and rigging, using real upstream contracts. Preserve task IDs, recorded states/dependencies, phase safety and path ownership.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "preserved_tasks; SH01/SH02/SH12/SH15; five entrypoint diffs",
+      "finding": "T21 owns tools/contact, T23 the equipped survivor rig/action and T31 population integration. All three task records match the exact base graph; all 30 JSON-linked task IDs exist. No IDs, states, edges or path ownership changed."
+    },
+    {
+      "id": "SHC03",
+      "dimension": "Registry closure",
+      "acceptance": "Expose current missing meat resource/hunting-profile coverage; require introducing-task registration and exact hashes before integration. Resolve T23_FREEZE_REQUIRED survivor fields at T23/applicable integration without creating a backward T09 dependency.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "SH02; registry_reconciliation; RESOURCE_TOOL_ACTOR_STANDARD.md addition; resource_actor_contract.py at base",
+      "finding": "Missing meat row, explicit survivor hunt capability and dedicated hunting profile are exposed. The exact early survivor_animation_profile=T23_FREEZE_REQUIRED deferral is retained; ready/introduced/covered/upstream-required closure is required at T23 without future fish/wheat backward dependencies."
+    },
+    {
+      "id": "SHC04",
+      "dimension": "Complete natural hunting loop",
+      "acceptance": "Require source-bound search/navigation/approach, equip/ready, attack anticipation/contact/miss/recovery, target-loss/blocked/interruption, collection, carrying, deposit and return-to-job states and transitions with authoritative once-only outcomes.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "SH08–SH14; main plan: Full hunting motion and transition coverage",
+      "finding": "The full automatic equip/search/approach/settle/aim/attack/recover/miss/interrupt/stow/pickup/carry/deposit/resume lifecycle is required, with genuine misses and authoritative once-only outcomes."
+    },
+    {
+      "id": "SHC05",
+      "dimension": "Target and world rules",
+      "acceptance": "Keep passive prey nonaggressive including night, distinguish hostile threats/pets/friendlies, respect current targeting/retaliation/casualty/repurchase rules and preserve all six prey/all seven pets and current10x50 World1-first scope.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "SH12/SH14/SH15; unchanged LIVING_WORLD_UI_PLAN and prior pet/map/display contracts",
+      "finding": "Passive prey remain nonaggressive at night. Friendlies, pets and non-meat machines are excluded from hunting prey. Current casualty/recovery, day/night, six-prey/seven-pet and 10-world-by-50-level World-1-first contracts remain intact."
+    },
+    {
+      "id": "SHC06",
+      "dimension": "Tool and ammunition behavior",
+      "acceptance": "Specify grip/attachment/stow/carry compatibility, appropriate weapon use and method-specific states conditionally. Any ammunition, reload, recovery, range, price or tier detail remains proposed/open until frozen and cannot silently affect unrelated actors.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "kit_proposal; SH01/SH05/SH08/SH11/SH13",
+      "finding": "Grip, nock, release, stow, mount and cargo compatibility are explicit. Weapon-specific states are conditional; ammo/replenishment/economy/tuning are unresolved rather than invented. No new logical carry cap, slot system or global lead speed multiplier is introduced."
+    },
+    {
+      "id": "SHC07",
+      "dimension": "Static reference coverage",
+      "acceptance": "Require consistent full eight-angle/cardinal/opposite-side tool references with grip/functional-detail/use-state evidence and source identities; reuse only source-bound reviewed references. A turnaround is not a native3D asset or rig proof.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "render_deliverables; SH03–SH05; ASSET_AUDIT.md/json and seven inspected evidence images",
+      "finding": "Eight consistent headings per selected prop and appearance-changing tier plus functional/equipped/cargo detail are required. Proposed three-prop/24-view coverage is conditional. The floor icon and two-view enemy gear are accurately distinguished from missing survivor tool turnarounds."
+    },
+    {
+      "id": "SHC08",
+      "dimension": "Native asset and rig custody",
+      "acceptance": "Require exact model/export hashes, dimensions, pivots/axes, attachment interfaces, skeleton/skin/clip inventory and preserved approved geometry/material/identity. Validate actual target-engine import/export and distinguish in-place from root motion.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "SH06–SH08; main plan: Native asset and rigging sequence; source/native bindings",
+      "finding": "Clean geometry/material/scale/pivot, editable and export identities, skeleton/skin/attachment inventory and actual Godot import are required. Rigid arrows need no artificial rig; in-place approval is separate from traveling motion. The male 18-joint skin is described without a quality claim."
+    },
+    {
+      "id": "SHC09",
+      "dimension": "Full rig evidence",
+      "acceptance": "Require part x clip x transforms/deformation/clearance/temporal ledger, both sides and all attachments, full cycles/extrema/transitions and loop pose/velocity continuity. Dense between-key/120Hz scans apply where supported; unsupported required checks remain UNTESTED.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "SH07/SH10/SH17; main plan: Rig and animation acceptance",
+      "finding": "The whole part-by-clip-by-check ledger, full cycles/transitions, extrema, eight phases, loop pose/velocity and between-key/120-Hz checks where supported are required. Procedural action ranges/drivers are included; missing mandatory evidence remains untested. Shared changes reopen affected earlier actions."
+    },
+    {
+      "id": "SHC10",
+      "dimension": "Feet and grip quality",
+      "acceptance": "Require grounded support/heel/toe transfer, both knees/ankles/toes/boots, natural forefoot flex when applicable, no skating/floating/collapse, stable two-hand grips and no garment/tool/cargo clipping; review real normal-speed and slow playback from meaningful angles.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "SH08–SH10; main plan: lower-limb/hand acceptance paragraphs",
+      "finding": "Both feet/knees/ankles/toes, support, heel/toe roll and applicable forefoot flex are covered from front/rear/both sides, together with grip, hand/tool, garments and cargo. Normal and slow full playback is required; no bone-name or minimum-height shortcut passes."
+    },
+    {
+      "id": "SHC11",
+      "dimension": "Technical and population integration",
+      "acceptance": "Require authoritative hunting/contact and typed loot/carry/deposit conservation, multi-actor target/job safety, obstacle/slope/turn handling, save/interruption and recovery without duplicate state or unearned outcomes.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "SH11–SH14; T31 crosslinks",
+      "finding": "Contact/projectile ownership, target reservations, obstacles/replanning, moving/unreachable prey, multiple hunters/player/pets, meat custody, full storage, visible loads, save/interruption and job recovery are explicit. No duplicate damage, drops or transfers are permitted."
+    },
+    {
+      "id": "SHC12",
+      "dimension": "Current acceptance gates",
+      "acceptance": "Preserve >=9.9 reference minimum and stronger exact10 rules, mandatory C5/action critic union, actual listening for audio, per-task performance/accessibility and later cumulative ten-task/device gates.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "acceptance_policy; SH16/SH17; current REFERENCE_ACCEPTANCE_POLICY hash; AGENTS/buildplan",
+      "finding": "Current unrounded >=9.9 and stronger exact-10 rules are preserved, with mandatory C5/applicable critic union, real listening, post-fix task performance/accessibility and cumulative combined-app replay after ten completed tasks."
+    },
+    {
+      "id": "SHC13",
+      "dimension": "Status and scope honesty",
+      "acceptance": "No new image/model/rig/animation/gameplay completion claim from documentation. Separate required future evidence and current reference inventory, source review, local content approval and remote publication.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "all 17 requirement statuses; checkpoint; asset audit boundaries",
+      "finding": "Production rows remain pending with approval_allowed=false. Existing hunt and procedural motion are source observations, not fresh runtime approval. No new tool artwork, mesh, rig or animation is claimed; static, native, motion, owner and runtime approvals stay separate."
+    },
+    {
+      "id": "SHC14",
+      "dimension": "Integrity and resumption",
+      "acceptance": "Exact source/candidate bindings, valid JSON/links, preserved historical records and protected files, clear next action/blocked decisions, independent findings/repairs/retests and resumable checkpoint.",
+      "mandatory": true,
+      "status": "PASS_DOCUMENTATION_SCOPE",
+      "score": 10.0,
+      "evidence": "SOURCE_BINDINGS; asset manifests; PLAN_VALIDATION; CHECKPOINT; 25-file payload below",
+      "finding": "Exact hashes and source objects match; JSON and content links pass; prior history and protected files are preserved. Remaining production decisions/evidence and next action are explicit. The two independent review files are a prescribed later copy into the publication package, not a source change."
+    }
+  ],
+  "mechanical_verification": [
+    {
+      "check": "Planning HEAD equals exact base",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "check": "Payload is five scoped modified entrypoints plus twenty new plan/evidence files; no runtime/workflow/native edits",
+      "result": "PASS",
+      "count": 25
+    },
+    {
+      "check": "All changed/new JSON files parse",
+      "result": "PASS",
+      "count": 12
+    },
+    {
+      "check": "Core source commit/path/bytes/Git-blob/SHA-256 identities",
+      "result": "PASS",
+      "count": 22
+    },
+    {
+      "check": "Rigging guidance file sizes/SHA-256 identities",
+      "result": "PASS",
+      "count": 3
+    },
+    {
+      "check": "Asset source image/native/document Git identities and byte hashes",
+      "result": "PASS",
+      "count": 33,
+      "breakdown": {
+        "images": 15,
+        "native_and_source": 10,
+        "documents": 8
+      }
+    },
+    {
+      "check": "Compact asset package byte-identical to audited staging publication package",
+      "result": "PASS",
+      "count": 15,
+      "bytes": 2271406
+    },
+    {
+      "check": "Asset manifest hashes/sizes; manifest itself deliberately excluded",
+      "result": "PASS",
+      "count": 14
+    },
+    {
+      "check": "Actual seven viewed overview/detail images match the packaged bytes",
+      "result": "PASS",
+      "count": 7
+    },
+    {
+      "check": "Actual male GLB parsed as one skin/eighteen joints with skin attributes and zero embedded clips; procedural source separately inspected",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "check": "All machine-readable requirement IDs SH01–SH17 unique and all production approvals false",
+      "result": "PASS",
+      "count": 17
+    },
+    {
+      "check": "All task IDs referenced by machine contract exist",
+      "result": "PASS",
+      "count": 30
+    },
+    {
+      "check": "T21/T23/T31 preserved task records exactly match graph",
+      "result": "PASS",
+      "count": 3
+    },
+    {
+      "check": "Protected contracts/registries/graph/policy/weapon sources retain exact bytes",
+      "result": "PASS",
+      "count": 16
+    },
+    {
+      "check": "AGENTS, resource standard and reference matrix retain original text through insertions only",
+      "result": "PASS",
+      "count": 3
+    },
+    {
+      "check": "Buildplan changes limited to new header and T21/T23/T31 appended links with original statuses/text retained",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "check": "Only T21/T23/T31 override arrays append; all prior strings, metadata and keys retain order",
+      "result": "PASS",
+      "count": 3
+    },
+    {
+      "check": "Content-relative links resolve against candidate or tracked base; review handoff link handled separately",
+      "result": "PASS"
+    },
+    {
+      "check": "Git diff whitespace gate",
+      "result": "PASS"
+    }
+  ],
+  "actual_visual_review": {
+    "purpose": "Verify limited reuse/gap and fit-risk statements, not regrade source art or certify a new hunting asset",
+    "source_sheets_visible_in_contact_views": 15,
+    "inspected_files": [
+      {
+        "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/archer-reference.jpg",
+        "bytes": 194462,
+        "sha256": "30bfdb38e4b6acadd5960f45884df14e5898da5913095b6eae5033f22cfc118a",
+        "git_blob_sha": "ff9ff491186d650378362a1a2b25ead96b408c41"
+      },
+      {
+        "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/bow-quiver-front-rear.png",
+        "bytes": 539517,
+        "sha256": "31503e343b23e0f9544cdece8e91184ec3833295ed44038280ab8e7b0347c50e",
+        "git_blob_sha": "667514fd34fd8f3ef7ab42d666c86d0ea155c947"
+      },
+      {
+        "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/bow-spear.jpg",
+        "bytes": 304537,
+        "sha256": "518d382cba0cc738c95b88c6640232b3baf52d2a02c68602da8e1953fbf79ba8",
+        "git_blob_sha": "c96b85386b0ad58de5918e1563344258cb6b66a4"
+      },
+      {
+        "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/ranged-hostile-tools.jpg",
+        "bytes": 479780,
+        "sha256": "71e1044f6df2917ae3c838f139013c9e03d2eec622aeab8d3e38ddf67c314101",
+        "git_blob_sha": "6a312be7b8bb6560c16b6d8d5026f4bdafcea7b0"
+      },
+      {
+        "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/rear-clearance-comparison.jpg",
+        "bytes": 109388,
+        "sha256": "4862255eaab8d28af27586ca7a5fcd16bf58a883ad5c17123450d15aec2dc43f",
+        "git_blob_sha": "ebd62c2d5da8076253bdcd9d1f3090f4a0dc715c"
+      },
+      {
+        "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/survivor-bodies.jpg",
+        "bytes": 225688,
+        "sha256": "7112bb9d1a9eddc940a08dfe73e0d60c5d313d49a4ec2bb20eaa49b4073eb3c5",
+        "git_blob_sha": "bd86e12933d91f4ec9b0eddabd81697b6ac125bb"
+      },
+      {
+        "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/survivor-supplements.jpg",
+        "bytes": 346511,
+        "sha256": "24294acf49c5c1e9ea87b6c05a1264fd1921c6cb2723c0bf07a429aa0db6d7ff",
+        "git_blob_sha": "1fb76763eeff0d3a5494d5ebe29fcd1e7501f081"
+      }
+    ],
+    "closeups": [
+      "Bow/quiver front and rear",
+      "Male satchel/female backpack versus archer rear mount"
+    ],
+    "new_artwork_quality_score": null
+  },
+  "review_history": [
+    {
+      "id": "CR01",
+      "type": "Source clarification incorporated before final freeze",
+      "observation": "Existing gameplay already hunts using axe/chop and actual blade sweeps; procedural drivers mean zero embedded GLB clips does not mean no animation.",
+      "resolution": "Main plan, SH07/SH10 and asset audit accurately preserve the foundation and require new selected hunting action proof.",
+      "retest": "Actual final text, pinned field_survivor/field_human/forester sources and male GLB structure inspected; PASS."
+    },
+    {
+      "id": "CR02",
+      "type": "Pre-final completeness requests incorporated",
+      "observation": "Make night prey passivity and regression of affected existing shared-rig actions explicit.",
+      "resolution": "SH12 states passive prey remain nonaggressive at night; SH10 and the main acceptance section reopen affected idle/gather/mine/carry/locomotion evidence.",
+      "retest": "Actual final 17-row contract and MD inspected; PASS."
+    },
+    {
+      "id": "CR03",
+      "type": "Source identity clarification verified",
+      "observation": "Selected survivor pickaxe is pickaxe-meshy.glb, while pickaxe.glb is an alternate; historical static scores do not recertify equipment.",
+      "resolution": "Source/native bindings, main plan and audit retain active/alternate and historical/current-scope distinctions.",
+      "retest": "Exact Git identity and current source binding checked; PASS."
+    }
+  ],
+  "open_documentation_defects": [],
+  "remaining_production": [
+    "Select/freeze final kit, supported variants, hand/mount and ammunition/action/economy parameters.",
+    "Complete the selected tools eight-angle/functional sheets and actual per-survivor equipped/stowed/cargo views under current static-art gates.",
+    "Prepare/fit exact native assets, controls/skin/attachments and complete hunting plus affected existing motion.",
+    "Resolve ready/introduced survivor-hunt/meat registry, runtime profile, current task packet and checker obligations.",
+    "Run actual full-cycle/transition multi-angle playback, surface/contact checks, listening and integrated hit/miss/carry/save/population/device/performance/accessibility validation.",
+    "Obtain native/rig/motion/runtime critic approvals and separate owner sign-off; none are issued here."
+  ],
+  "not_approved": {
+    "new_tool_render_quality": null,
+    "native_asset_quality": null,
+    "rig_quality": null,
+    "animation_quality": null,
+    "runtime_quality": null,
+    "native_runtime_approval": false,
+    "owner_kit_selection": false,
+    "task_activation": false,
+    "main_merge": false
+  },
+  "publication_handoff": {
+    "status": "PENDING_ROOT_COPY_AND_REMOTE_PUBLICATION",
+    "required": "Copy this MD/JSON unchanged into Docs/Production/SurvivorHunting/2026-11-29/ before publication; compare all 25 reviewed payload hashes. Remote branch/tree/PR readback is a separate gate.",
+    "review_files_excluded_from_payload_self_reference": true
+  },
+  "payload_manifest_encoding": "UTF-8 json.dumps(payload_files, sort_keys=True, separators=(comma,colon)) with no final newline",
+  "payload_manifest_sha256": "d3ade5f5fa44ee6f72df9c6f8e3a8ee43a374122fb8b65f731b18788c197e530",
+  "payload_file_count": 25,
+  "payload_files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 9459,
+      "sha256": "62a261cfd80166733a43a540f9513d389ae999a7b962baf4cf07066643f777c0",
+      "git_blob_sha": "006280ba7c669445632767d9feea97926845ea90"
+    },
+    {
+      "path": "Docs/Production/HAVENLINE_BUILD_PLAN_V2.md",
+      "bytes": 41465,
+      "sha256": "ba08ffa1b01945ed6003fd9d9c998409bef07269c0401e860e74821cde7e246a",
+      "git_blob_sha": "c90d8baa07b052a95c98d3b1c9b2e4f17ce9d031"
+    },
+    {
+      "path": "Docs/Production/RESOURCE_TOOL_ACTOR_STANDARD.md",
+      "bytes": 16226,
+      "sha256": "8f17e7ec1b50aa6861ad36acb344fa7b1cd6091f82e25d5a0762dad46c95f392",
+      "git_blob_sha": "dc7e4d1d0bcbf13a69b2e1d4c24fe474ef0967ae"
+    },
+    {
+      "path": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md",
+      "bytes": 125363,
+      "sha256": "17d3dad96965a5fcf35cb1a881a4f6263ce134efeb32b9ff01ceb8928fb2d66e",
+      "git_blob_sha": "ee661335ed553186791d1c05fd962661106117f6"
+    },
+    {
+      "path": "Docs/Production/SURVIVOR_HUNTING_TOOLS_AND_RIGGING.json",
+      "bytes": 18231,
+      "sha256": "44ee05efcdacac3a6397f0376d955716cd3d91fabb0d21f4ae049dc7f07046d8",
+      "git_blob_sha": "1923f3aa426b2993b4eda74d419d87e25588bc3c"
+    },
+    {
+      "path": "Docs/Production/SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md",
+      "bytes": 19010,
+      "sha256": "44da31cdf9e49fe1742185b2fe02c491e199fab138f54b2603086f8a88477f01",
+      "git_blob_sha": "a99882d6bab15a38078ecddd53bc6b37e2a9cf68"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/ASSET_AUDIT.json",
+      "bytes": 13141,
+      "sha256": "bfd3372aa10e4e4c0fa2960e93a6aac10c1c77bd6d21f325fe7eb70c374f20c7",
+      "git_blob_sha": "0bda27aff3d7416eb51322c4d2a31e91bc51abc7"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/ASSET_AUDIT.md",
+      "bytes": 10051,
+      "sha256": "a2e15825bbf7ac98a1830d5c9f6260e7a2989a162a5924e941da8c2e8e1626d6",
+      "git_blob_sha": "de5a534eeef6e169b6ba49c81ae4b2c2bd6f0743"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/ASSET_AUDIT_MANIFEST.json",
+      "bytes": 2635,
+      "sha256": "72caf0b5108e6a50a7f4dda6fc6b84d4459a7d3cd0429b1ed39a1bd6e5fb83d0",
+      "git_blob_sha": "59e0a1555b39d5e25f7cd6272fd99bfb4bc391da"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/CHECKPOINT.json",
+      "bytes": 1787,
+      "sha256": "d1edabc4210ab1a6e55c6922846b40bb91941583e1764ff8d6357eeb5308fc2a",
+      "git_blob_sha": "e0a824fc3ae43b7096d6b70563ae62b68217e862"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/PLAN_VALIDATION.json",
+      "bytes": 779,
+      "sha256": "0e05ac5c1375a8fe67c709493522d23a708bc22aa0daa55ac2b74333bae755c6",
+      "git_blob_sha": "83f1bf13ed39a320d5174ef2dc3a08563c59fda7"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/SOURCE_BINDINGS.json",
+      "bytes": 11354,
+      "sha256": "dcffe282e955bb8949eb5235e35d13a74aa648e539be6cbda706ae8f94a474c8",
+      "git_blob_sha": "0dfbd8bdd48c45003fa6c2223b3119f73733958a"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/asset-document-bindings.json",
+      "bytes": 3928,
+      "sha256": "58a77e69fc51e09db09b92066a3701d2a2a61300c50b7bd0462230ab8bc64e52",
+      "git_blob_sha": "2eb57e0ed120bb57bc8e519c77a08fd0a7e3e1e3"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/asset-evidence-bindings.json",
+      "bytes": 18091,
+      "sha256": "78a5a70190c57a93561046b8ca66680fcaac8dd2d971587383d9fc5d39f922fe",
+      "git_blob_sha": "f7b2d4df33248196b730029bed356d18084f3746"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/asset-image-bindings.json",
+      "bytes": 15454,
+      "sha256": "17ce922f6ddc982b8a899cfaa866f08bae3480ac397ca21c97d9c48598b8bd55",
+      "git_blob_sha": "c6f1da75c6410a80e3fc5e8db7bcff012498cbf4"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/asset-native-bindings.json",
+      "bytes": 6312,
+      "sha256": "94c119e4a78305344d96a7964e19ee138e409e0db03a9b7dbb16a3d78353de59",
+      "git_blob_sha": "bccabb54d60384c1f096fb8a45e7983ffdeb63b4"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/asset-native-path-scan.json",
+      "bytes": 1911,
+      "sha256": "7edd9f49d6bee50894d0707ec1cc06161d883f16f235f7bd93673323c4011066",
+      "git_blob_sha": "7fcca9da71548a20115a13f2ee74b2ce678f0652"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/archer-reference.jpg",
+      "bytes": 194462,
+      "sha256": "30bfdb38e4b6acadd5960f45884df14e5898da5913095b6eae5033f22cfc118a",
+      "git_blob_sha": "ff9ff491186d650378362a1a2b25ead96b408c41"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/bow-quiver-front-rear.png",
+      "bytes": 539517,
+      "sha256": "31503e343b23e0f9544cdece8e91184ec3833295ed44038280ab8e7b0347c50e",
+      "git_blob_sha": "667514fd34fd8f3ef7ab42d666c86d0ea155c947"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/bow-spear.jpg",
+      "bytes": 304537,
+      "sha256": "518d382cba0cc738c95b88c6640232b3baf52d2a02c68602da8e1953fbf79ba8",
+      "git_blob_sha": "c96b85386b0ad58de5918e1563344258cb6b66a4"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/ranged-hostile-tools.jpg",
+      "bytes": 479780,
+      "sha256": "71e1044f6df2917ae3c838f139013c9e03d2eec622aeab8d3e38ddf67c314101",
+      "git_blob_sha": "6a312be7b8bb6560c16b6d8d5026f4bdafcea7b0"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/rear-clearance-comparison.jpg",
+      "bytes": 109388,
+      "sha256": "4862255eaab8d28af27586ca7a5fcd16bf58a883ad5c17123450d15aec2dc43f",
+      "git_blob_sha": "ebd62c2d5da8076253bdcd9d1f3090f4a0dc715c"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/survivor-bodies.jpg",
+      "bytes": 225688,
+      "sha256": "7112bb9d1a9eddc940a08dfe73e0d60c5d313d49a4ec2bb20eaa49b4073eb3c5",
+      "git_blob_sha": "bd86e12933d91f4ec9b0eddabd81697b6ac125bb"
+    },
+    {
+      "path": "Docs/Production/SurvivorHunting/2026-11-29/inspection/survivor-supplements.jpg",
+      "bytes": 346511,
+      "sha256": "24294acf49c5c1e9ea87b6c05a1264fd1921c6cb2723c0bf07a429aa0db6d7ff",
+      "git_blob_sha": "1fb76763eeff0d3a5494d5ebe29fcd1e7501f081"
+    },
+    {
+      "path": "Docs/Production/TASK_SCOPE_OVERRIDES.json",
+      "bytes": 7213,
+      "sha256": "c8709bc55edc61d1441fcde1f2739e018773d8c91b64fa611a35cd76801036d3",
+      "git_blob_sha": "2200bd833ac87ea2da0c687a2f499c3b34817e00"
+    }
+  ],
+  "critic_actions": "Read-only candidate/source inspection and report writes in separate critic staging only. No candidate edits, image generation, native execution or external mutation."
+}

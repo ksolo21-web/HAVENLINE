@@ -8,6 +8,12 @@ Before starting or resuming any Havenline task, check GitHub for relevant change
 
 Run each task’s gameplay and independent critic review under the current reference-acceptance rules. Fix mandatory findings and rerun affected checks on the exact candidate. Then run task-level performance and accessibility checks and retain the results with that candidate. Run the cumulative performance replay and produce the combined playable test app after each ten completed tasks. Record the owner’s sign-off separately.
 
+## Survivor hunting tools and rigging — November 29, 2026
+
+Read the [survivor hunting-tool, 360° reference and rigging plan](Docs/Production/SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) and [acceptance contract](Docs/Production/SURVIVOR_HUNTING_TOOLS_AND_RIGGING.json). T21 owns the hunting tool/action/contact contract; T23 owns survivor-specific equipment fit, rigs and full hunting/collection/carry transitions; T31 integrates multiple hunters and ordinary jobs. Require consistent eight-angle tool references, held/stowed/use-state details, actual native assets and complete independent motion review. Static 360° art is not a rig or animation approval.
+
+The current survivor hunt reuses a forestry-axe chopping action. A dedicated bow/arrow/quiver starter kit is an authored proposal for the new work, not a previously selected or approved loadout. Resolve the kit, ammunition policy and registry/profile mappings before implementation acceptance. Preserve survivor forestry/mining actions, the standard lead's orbit and speed progression, other lead/pet/vehicle kits, current campaign scope and historical receipts. This planning update grants no task activation, production ownership change or runtime approval.
+
 ## Latest owner additions — Aurora and a living winter world
 
 Read the [Aurora, wildlife, day/night and natural-movement plan](Docs/Production/LIVING_WORLD_UI_PLAN.md) and [30-row contract](Docs/Production/LIVING_WORLD_UI_PLAN.json) before conflicting older control/roster guidance. Aurora Light/Dark and touch-anywhere movement are selected; the latest owner correction allows a visible joystick without requiring movement to start on it. Add distinct enemy roles, nonaggressive huntable winter wildlife, different day/night populations, more aggressive night hostiles and natural animal/survivor movement. Dark UI does not set world time. Keep all seven attacking/useful pets, multiple pets/survivors and the current 10×50 World 1-first scope.

@@ -2,6 +2,12 @@
 
 Before starting or resuming a task, follow the [GitHub pre-task check](../../AGENTS.md#check-github-before-starting-a-task).
 
+## Survivor hunting tools, 360° references and rigging — November 29, 2026
+
+Add the [survivor hunting equipment and motion plan](SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) and [acceptance contract](SURVIVOR_HUNTING_TOOLS_AND_RIGGING.json) to forward T21/T23/T31 work. **T21** owns the hunting tool/action and contact contract, **T23** the survivor-specific rig and complete hunting/collection/carry transitions, and **T31** integrated hunter/job coordination. Each selected hunting tool needs consistent eight-angle references plus grip, stow and use-state details before its native asset/rig work. Every hunting-capable survivor variant needs actual full-cycle and transition review with that equipment.
+
+The current source has a hunting loop and survivor skeleton but uses a forestry axe/chopping action. The dedicated bow/arrow/quiver starter kit is a clearly labeled authored proposal; it is not a completed render set or a prior owner selection. Native assets, animation, ammunition/economy choices, registry reconciliation and runtime evidence remain pending. Existing task IDs, states, dependencies, historical scopes and current gameplay ownership are preserved.
+
 ## Weapon speed progression — November 28, 2026
 
 **T21 — Visible hostiles, hunting and weapon progression** owns the required speed-up at designated paid weapon upgrades/unlocks. Read the [weapon speed progression requirement and implementation sequence](WEAPON_SPEED_PROGRESSION.md), [acceptance contract](WEAPON_SPEED_PROGRESSION.json), and [original-video timing audit](WeaponSpeed/2026-11-28/reference/README.md). The standard lead's rotating weapons must actually turn faster at the authored speed tiers; additional axes, greater reach and stronger damage remain separately defined. T09 verifies shared harvesting contacts, T10 exact-once upgrade transactions, T11 compatible upgrade presentation, and T14 saved ownership. This extends existing tasks without renumbering or changing dependency edges.
@@ -153,9 +159,9 @@ The forward critic harness, specialist runner, closure and visual/style checks u
 | T18 | Mechanized fishing, conveyors and helpers | LOCKED | [T18 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t18) |
 | T19 | Wheat/additional food production | LOCKED | [T19 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t19) |
 | T20 | Road and vehicle customer service | LOCKED | [T20 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t20) |
-| T21 | Visible hostiles, hunting and weapon progression | LOCKED | [T21 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t21) · [Required weapon speed progression](WEAPON_SPEED_PROGRESSION.md) |
+| T21 | Visible hostiles, hunting and weapon progression | LOCKED | [T21 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t21) · [Required weapon speed progression](WEAPON_SPEED_PROGRESSION.md) · [Survivor hunting tools/contact](SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) |
 | T22 | Working defensive structures | LOCKED | [T22 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t22) |
-| T23 | Survivor rescue and basic survivor identity | LOCKED | [T23 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t23) |
+| T23 | Survivor rescue and basic survivor identity | LOCKED | [T23 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t23) · [Hunting equipment fit, rigs and full action cycles](SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) |
 | T24 | Guardian dog | LOCKED | [T24 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t24) |
 | T25 | Gray wolf | LOCKED | [T25 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t25) |
 | T26 | Fox | LOCKED | [T26 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t26) |
@@ -163,7 +169,7 @@ The forward critic harness, specialist runner, closure and visual/style checks u
 | T28 | Male lion | LOCKED | [T28 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t28) |
 | T29 | White tiger | LOCKED | [T29 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t29) |
 | T30 | Brown bear | LOCKED | [T30 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t30) |
-| T31 | Integrated companion jobs and population safety | LOCKED | [T31 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t31) |
+| T31 | Integrated companion jobs and population safety | LOCKED | [T31 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t31) · [Integrated hunter, equipment and cargo behavior](SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) |
 | T32 | Complete frozen-region Level 1–10 production progression | LOCKED | [T32 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t32) |
 | T33 | Core economy & F2P progression model | LOCKED | [T33 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t33) |
 | T34 | Server-authoritative premium economy | LOCKED | [T34 requirements](ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.md#t34) |

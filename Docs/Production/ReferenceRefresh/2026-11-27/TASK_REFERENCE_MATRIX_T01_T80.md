@@ -28,6 +28,23 @@ The [latest T06 addendum](../../T06/PLAYABLE_ROSTER_AND_VEHICLES.md) already pre
 
 RF13's dated observation establishes paid-pad feedback with larger/more numerous axes; it does not establish numeric angular-speed tiers. Preserve that historical evidence and bind measured speed separately. This forward overlay changes no original task ID, status, owner or dependency edge, does not rewrite historical frozen scopes, and creates no T71–T80 definition. The applicable T21 action-review union includes C5; full motion playback, current per-task performance/accessibility checks and the stronger final acceptance policy remain required.
 
+## Forward owner addition — survivor hunting tools and rigging (2026-11-29)
+
+Apply the [survivor hunting tools and rigging addendum](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) and [acceptance contract](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.json). Survivors need physically held/used hunting tools, complete 360° reference coverage, survivor-specific rig/contact proof and full hunting-to-carry/work animation. Equipment and ammunition proposals remain labeled proposals until selected; no still render establishes a native rig or runtime pass.
+
+| Existing task | Forward responsibility |
+|---|---|
+| [T21](#t21) | Selected hunting-tool/asset and meat-acquisition contracts, target eligibility, weapon/contact and damage/drop rules; preserve the separate standard-lead weapon-speed contract. |
+| [T23](#t23) | Survivor equipment fit/reference binding, rig fitting, sockets/IK, grip/release, full hunting cycles and transitions into carrying and useful work. |
+| [T31](#t31) | Integrate proven survivor hunts with pets, other workers, reservations, conserved meat custody, shared routes and interruption/resume behavior. |
+| [T07](#t07), [T08](#t08), [T14](#t14) | Existing contextual action, physical carrying/transfer and persistence interfaces. |
+| [T54](#t54), [T55](#t55), [T56](#t56), [T58](#t58) | Applicable sound/feedback, accessibility, performance and device evidence, without new backward dependency edges. |
+| [T32](#t32), [T62](#t62), [T67](#t67), [T70](#t70) | Carry introduced contracts into the current World 1 route and later integrated/regression/release proof. |
+
+T23 owns survivor-specific rig/motion proof; T59–T61 retain their named Character 2–4 reviews. Missing future tool assets follow the existing scoped owner/change-request process without reopening frozen T05 work. Reconcile the presently incomplete survivor-hunt/action/meat registries and packet/gate coverage before capability integration; this documentation does not modify those machine contracts. Preserve only existing explicit phase deferrals, resolve them at T23/applicable integration, and do not make an earlier producer depend on later T31 completion.
+
+Mandatory C5 reviews full actual playback, including hits/misses, grip/contact/release, feet/toes/knees, tool/body/cargo clipping, interrupted or blocked hunts and return-to-work transitions. Require current source bindings, appropriate listening, post-fix performance/accessibility checks and the current ≥9.9/stronger exact-10 acceptance gates. Preserve all original task IDs/states/dependencies, dated scores/receipts, the weapon-speed/orbit exception, other lead/vehicle/pet contracts and 10 worlds × 50 local levels, World 1 first. The original research rows below remain historical observations; new forward requirements do not relabel them as approval.
+
 ## T01
 
 **Reference snow-covered trees and forest framing**
@@ -524,6 +541,8 @@ Distinguish source-observed hostiles, authored invader proposals, huntable anima
 
 **Forward owner requirement:** [Upgrade-driven weapon spin speed](../../WEAPON_SPEED_PROGRESSION.md) belongs to T21. Designated speed-upgrade tiers on relevant paid weapon plots/unlocks must increase the eligible standard-lead weapon's actual angular speed, separately from count/range and other combat parameters. Bind reference-calibrated full-cycle before/after evidence, upgrade/save/interruption cases and the C1/C2/C3/C4/C5/C6 action-review union. Preserve the distinct actor/vehicle contracts and original dependency list.
 
+**Forward survivor-hunting crosslink:** Under the [survivor tools/rigging addendum](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md), T21 establishes hunting eligibility and authoritative weapon/contact/damage/drop rules. T23 proves the equipped survivor's own rig and complete hunting motion; T31 later integrates the combined job system. This introduces no backward dependency and does not replace the standard lead's separate weapon-speed requirement.
+
 **Use these GitHub render groups:** [enemy-original](RENDER_CATALOGUE.md#enemy-original), [enemy-expanded](RENDER_CATALOGUE.md#enemy-expanded), [enemy-authored-proposals](RENDER_CATALOGUE.md#enemy-authored-proposals), [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions), [missing-source-coverage](RENDER_CATALOGUE.md#missing-source-coverage).
 
 **Start with these exact sheets:** [hostile-wolf-turnaround-r1](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/InvaderTurnarounds/2026-11-24/selected/hostile-wolf-turnaround.png), [polar-bear-turnaround-r1](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/InvaderTurnarounds/2026-11-24/expansion/selected/polar-bear-turnaround.png), [rival-rifleman-turnaround-r2](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/InvaderTurnarounds/2026-11-24/expansion/selected/rival-rifleman-turnaround.png), [atlas-raider-pose](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/MissingRenderCoverage/2026-11-27/coverage-completion-01/selected/atlas-raider-pose.png), [atlas-raider-hands-gear](https://github.com/ksolo21-web/HAVENLINE/blob/a868ae89cdf2f120b478aa0a48fff35e09cc465c/Docs/Design/MissingRenderCoverage/2026-11-27/coverage-completion-01/selected/atlas-raider-hands-gear.png). This shortlist is not a complete asset census.
@@ -571,6 +590,8 @@ The Nov 27 defense-platform turnaround closes an old static-art gap; functional 
 **Dependencies:** T06, T07, T14, T21. **Planning responsibility:** T23 task owner.
 
 Use expanded survivor/NPC references; rescue and work roles need distinct identity, capability and authored motion.
+
+**Forward survivor-hunting requirement:** [T23 owns survivor equipment fit, 360° reference binding, rigs and hunting animations](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md). Bind each supported survivor and selected tool, including equipped/stowed and hand-contact views. Prove appropriate two-handed sockets/IK/grip/release, full-body/foot contact and clipping, complete hunt/hit/miss/recovery/interruption cycles, meat pickup/carry/deposit and return to useful work. Resolve the applicable survivor profile/registry gaps; mandatory C5 must inspect actual full playback. Static reference approval, proposed equipment choice and runtime approval remain separate.
 
 **Use these GitHub render groups:** [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions), [missing-source-coverage](RENDER_CATALOGUE.md#missing-source-coverage), [characters-1-4](RENDER_CATALOGUE.md#characters-1-4).
 
@@ -764,6 +785,8 @@ Brown bear needs its own heavy gait/hauling and approved obstacle-break behavior
 **Dependencies:** T15, T23, T24, T25, T26, T27, T28, T29, T30. **Planning responsibility:** T31 task owner.
 
 Integrate player, human workers, survivors and seven companions through explicit capability and job ownership.
+
+**Forward survivor-hunting integration:** Integrate the [T21/T23 hunting tool and motion contracts](../../SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) with multiple useful survivors and all seven pets. Prove target/drop reservations, exact-once meat custody, equipped-to-carry transitions, route yielding, cancellation, threat response, save/resume and useful job recovery in a mixed-population shift. T31 does not postpone the introducing owner's local rig/contact proof; preserve the original dependency list and existing performance/accessibility obligations.
 
 **Use these GitHub render groups:** [baseline-equipment-cast-companions](RENDER_CATALOGUE.md#baseline-equipment-cast-companions), [missing-source-coverage](RENDER_CATALOGUE.md#missing-source-coverage), [characters-1-4](RENDER_CATALOGUE.md#characters-1-4).
 

@@ -92,6 +92,20 @@ All share the same authoritative gameplay impact beat so animation variety canno
 T23 owns survivor-specific work/combat animation requirements.
 T31 proves the combined population/companion system.
 
+## Survivor hunting tools, references and rigs — forward addition (2026-11-29)
+
+Apply the [survivor hunting tools and rigging addendum](SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md) and its [acceptance contract](SURVIVOR_HUNTING_TOOLS_AND_RIGGING.json). **T23 owns survivor-specific equipment fit, rig and full hunting-animation proof.** T21 owns the selected hunting-tool/asset and meat-acquisition contracts, including target, weapon/contact, damage and drop rules; T31 later proves the combined population/job system. Each introducing owner proves its local contract without adding a backward dependency on later integration or delaying survivor rigging to the separate Character 2–4 reviews in T59–T61.
+
+Each supported survivor body/skin must physically hold, use and stow its selected hunting tools, with appropriate two-handed use. Bind complete 360° survivor/tool references and equipped, stowed and grip/contact detail views to exact source identities; reuse prior references only for the coverage they actually establish. A proposed hunting weapon or ammunition policy remains an authored proposal until its selection is recorded. This crosslink selects neither and authorizes no new model generation or changes to frozen T05 work; a later missing shared tool follows the existing owner/change-request process.
+
+Prove survivor-specific rig fitting, skin weights, hand/gear sockets, IK, grip closure and release, tool clearance and authoritative contact/release timing. Inspect full-body balance, shoulders/elbows/wrists, hips/knees/feet/toes, planted turns and clothing/tool/cargo clipping. Any shared skeleton or rig component still needs proof on each supported survivor; the player's orbiting axes and other leads' clips do not substitute for survivor motion.
+
+Review the complete hunt-to-work loop: acquire and reserve a valid prey target; approach, turn and ready the tool; perform its applicable aim/draw/strike/fire/release and recovery states; prove hits, misses, interruption, cancellation and any selected reload cycle; then safely stow/secure equipment, collect and visibly carry conserved meat, return/deposit and resume useful work. Blocked reach, a lost or unreachable target, cargo/tool incompatibility, threat response and save/resume must have truthful recovery with no duplicated damage, drops or custody transfers. Tool-specific states apply only to the recorded loadout.
+
+Before introducing this capability, the responsible owners must reconcile the actor/action/resource registries, task packets and forward gates with the selected hunt and meat contracts. The present survivor actor lacks an explicit `hunt` capability, `human_survivor_attack` remains `T23_REQUIRED`, and meat has no current resource-registry row. These gaps are not repaired by prose or static renders. Preserve the existing exact `survivor_animation_profile=T23_FREEZE_REQUIRED` early-phase deferral; do not extend it to other fields or use it to pass T23 or integrated survivor scopes. This planning update edits no registry, validator, lifecycle state or graph edge.
+
+Mandatory C5 and the applicable action/reference critic union must review actual complete cycles and transitions at normal speed and in slow review, from the gameplay camera, meaningful additional angles and useful hand/foot/contact close-ups. Listen to applicable cues; run task-level performance and accessibility checks after fixes. Static 360° approval is separate from native mesh, rig, animation and runtime approval. Apply the current final reference floor of at least 9.9 unrounded and all stronger exact-10 gates; missing mandatory evidence blocks the corresponding approval. Preserve the weapon-speed plan, standard-lead orbit exception, distinct lead/vehicle kits, all seven pet combos, multiple useful companions and the current 10 worlds × 50 local levels, World 1-first scope.
+
 ## Animal companion rule
 
 Assigned production tasks:

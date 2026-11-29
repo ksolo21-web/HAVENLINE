@@ -1,0 +1,221 @@
+{
+  "schema": "havenline-survivor-hunting-asset-audit-v1",
+  "date": "2026-11-29",
+  "mode": "Read-only inventory and visual reference review; no image generation, asset edits, runtime tests, branch changes or publication.",
+  "refs": {
+    "planning_base": "4bce3d6f5faeb9258e26f0fc810bc85773d47d36",
+    "main_parent_supplied": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+    "gameplay": "fad3af0a45e94262737077ae513827b5042adb41",
+    "art_pr110": "d90befebc213c80162fd6025605656c395650870",
+    "catalog_image_pin": "a868ae89cdf2f120b478aa0a48fff35e09cc465c"
+  },
+  "verification_boundary": "Parent supplied current live refs. This analyst verified immutable local git objects and SHA-256s; no independent new remote-head verification is claimed.",
+  "scanned_scope": [
+    "Pinned293-record selected render catalog and associated15 relevant original image files.",
+    "PR110 actor-reference selected manifest, README and survivor gallery.",
+    "Selected gameplay HavenlineLevel1 filenames for model/scene/script/resource/JSON extensions; assets/tools and assets/settlement_people inventory.",
+    "Bounded source read of field_survivor, field_human, forester_work_swing, forester_gait, weapon_orbit, survivor provenance; binary glTF structure for survivor, axe and pickaxe."
+  ],
+  "limitations": [
+    "No repository-wide claim that an asset is absent outside these searched scopes.",
+    "Static headings are raster reference labels, not measured native camera transforms.",
+    "Existing and newly reviewed static scores do not certify meshes, skinning, constraints, full animation or gameplay.",
+    "No explicitly owner-selected survivor hunting weapon/ammunition was established; starter proposal is authored, not an approval."
+  ],
+  "visual_inspection": {
+    "full_sheets_inspected": 15,
+    "overview_images": [
+      "inspection/survivor-bodies.jpg",
+      "inspection/survivor-supplements.jpg",
+      "inspection/bow-spear.jpg",
+      "inspection/ranged-hostile-tools.jpg",
+      "inspection/archer-reference.jpg"
+    ],
+    "meaningful_closeups": [
+      "inspection/bow-quiver-front-rear.png",
+      "inspection/rear-clearance-comparison.jpg"
+    ],
+    "image_identity_matches_catalog": true
+  },
+  "pr110_selected_scope": [
+    {
+      "design_id": "rival-rifleman",
+      "disposition": "REUSED_UNCHANGED",
+      "repository_path": "Docs/Design/InvaderTurnarounds/2026-11-24/expansion/selected/rival-rifleman-turnaround.png",
+      "sha256": "764c806cba10cf0c018c55a5949429ac7c6a7a88bcc276d8da59c934588c2591",
+      "git_blob_sha": "ff38c2a7a01b0c2edda33f120ce503986d60b8d6",
+      "minimum_applicable_dimension_score": 10.0,
+      "verdict": "PASS_STATIC_REFERENCE",
+      "static_reference_selected": true,
+      "runtime_approval": false,
+      "owner_new_art_selection": "EXISTING_DESIGN_PRESERVED"
+    },
+    {
+      "design_id": "harpoon-hunter",
+      "disposition": "REUSED_UNCHANGED",
+      "repository_path": "Docs/Design/InvaderTurnarounds/2026-11-24/roster-expansion-02/selected/harpoon-hunter-turnaround.png",
+      "sha256": "1e25e1b578a0631f5de0d4c44dfc180415991f72bc577d7e7f5fbd7e83428fc3",
+      "git_blob_sha": "e0bb1a4250bed36267f65bec9170a2838dafd5ec",
+      "minimum_applicable_dimension_score": 10.0,
+      "verdict": "PASS_STATIC_REFERENCE",
+      "static_reference_selected": true,
+      "runtime_approval": false,
+      "owner_new_art_selection": "EXISTING_DESIGN_PRESERVED"
+    },
+    {
+      "design_id": "survivor-male-01",
+      "disposition": "REUSED_UNCHANGED",
+      "repository_path": "Docs/Design/RenderArchive/2026-11-23/selected/characters-survivors-npcs/survivor_male_01.png",
+      "sha256": "03a84c4c781047b66f6c9f197f687010b4de52087f53027328cf8a45570cd27e",
+      "git_blob_sha": "3759a2450bcc1a9a8c61d114abaf462bd0b7ec1b",
+      "minimum_applicable_dimension_score": 10.0,
+      "verdict": "PASS_STATIC_REFERENCE_REUSE",
+      "static_reference_selected": true,
+      "runtime_approval": false,
+      "owner_new_art_selection": "EXISTING_DESIGN_PRESERVED"
+    },
+    {
+      "design_id": "survivor-female-01",
+      "disposition": "REUSED_UNCHANGED",
+      "repository_path": "Docs/Design/RenderArchive/2026-11-23/selected/characters-survivors-npcs/survivor_female_01.png",
+      "sha256": "2c372b4de97428bcca3e3830e2e9de6d79fa1db3a6cbf7a142b8abd6b5a88cf1",
+      "git_blob_sha": "017cf2e6774525361b8ec8a86baaab431020df3e",
+      "minimum_applicable_dimension_score": 10.0,
+      "verdict": "PASS_STATIC_REFERENCE_REUSE",
+      "static_reference_selected": true,
+      "runtime_approval": false,
+      "owner_new_art_selection": "EXISTING_DESIGN_PRESERVED"
+    }
+  ],
+  "reuse_gap_table": [
+    {
+      "item": "Survivor Male 01 and Female 01",
+      "evidence_ids": [
+        "survivor_male_01",
+        "survivor_female_01"
+      ],
+      "reuse": "Preserve selected body/clothing/face/glove/bag identities and eight headings unchanged as reference targets.",
+      "approval_scope": "PR110 exact unchanged sheets passed static reference reuse at10/10; no native/rig/runtime approval.",
+      "gap": "Unarmed neutral stance; no bow-equipped eight-angle sheet, grip/draw/release/stow/loaded hunting states. Male has side satchel/crossbody strap; female has rear backpack and braids."
+    },
+    {
+      "item": "Survivor pose and hand supplements",
+      "evidence_ids": [
+        "survivor-male-01-pose",
+        "survivor-male-01-hands",
+        "survivor-female-01-pose",
+        "survivor-female-01-hands"
+      ],
+      "reuse": "Body cardinal spread-arm pose and left/right palm/back glove references for modeling and contact planning.",
+      "approval_scope": "Historical static supplementary references; recorded9.6/9.7, not regraded to current9.9/stronger gates by this audit.",
+      "gap": "Spread-hand sheets are not curled bow grips, actual skin/weights, draw-hand string contact or full motion proof."
+    },
+    {
+      "item": "Atlas Bandit Archer bow and quiver",
+      "evidence_ids": [
+        "atlas-bandit-archer-pose",
+        "atlas-bandit-archer-hands-gear"
+      ],
+      "reuse": "Primary candidate design basis: warm wooden strung bow, wrapped grip, leather stitched quiver, visible fletching and rear mounting concept. Adapt proportions and mounting to survivors while preserving survivor identity.",
+      "approval_scope": "Historical selected static reference, pose9.6 and hands/gear9.5. Not an owner-selected survivor kit or approved native prop.",
+      "gap": "Only front/rear isolated gear; no eight-heading physical-tool set, standalone full arrow/tip/nock, draw/relaxed bow geometry states or equipped survivor use-state evidence."
+    },
+    {
+      "item": "Bow defense purchase plot",
+      "evidence_ids": [
+        "buy_defense_bow"
+      ],
+      "reuse": "Bow/arrow icon vocabulary or future matching purchase UI only.",
+      "approval_scope": "Historical9.4 concept of the floor purchase tile, not a handheld bow.",
+      "gap": "Eight views rotate the floor tile; they do not establish physical bow, arrows, quiver, rig or action geometry."
+    },
+    {
+      "item": "Atlas Spear Raider",
+      "evidence_ids": [
+        "atlas-spear-raider-pose",
+        "atlas-spear-raider-hands-gear"
+      ],
+      "reuse": "Reserve spear design reference: isolated front/rear spear plus four-view armored body and hand details.",
+      "approval_scope": "Historical selected static9.6 references; not a selected survivor hunting loadout.",
+      "gap": "No full prop turnaround/equipped survivor grip/strike/recovery/native hunting proof. Not needed for proposed starter bow kit."
+    },
+    {
+      "item": "Rival Rifleman",
+      "evidence_ids": [
+        "rival-rifleman-turnaround-r2",
+        "rival-rifleman-details-r1"
+      ],
+      "reuse": "Reserve style/held-weapon reference: eight actor views, rifle hold/aim/advance/recover static poses.",
+      "approval_scope": "PR110 re-reviewed unchanged actor turnaround at10/10; details retain historical9.6 static scope. Hostile actor approval does not select survivor firearm use.",
+      "gap": "Actor hides parts of rifle in rear views; no isolated eight-view rifle or survivor-specific grip, reload, recoil/contact/native proof. Outside starter scope."
+    },
+    {
+      "item": "Harpoon Hunter",
+      "evidence_ids": [
+        "harpoon-hunter-turnaround-r1",
+        "harpoon-hunter-details-r2"
+      ],
+      "reuse": "Reserve polearm/tether design: eight actor views and grip/coil/ready/aim/recover stills.",
+      "approval_scope": "PR110 re-reviewed unchanged actor turnaround at10/10; details retain historical9.8 static scope. Distinct hostile family.",
+      "gap": "No survivor-specific equipment/throw/retrieval/rope-contact native proof. Tether mechanics are additional scope, not required for starter kit."
+    },
+    {
+      "item": "Current male-survivor native body and tools",
+      "evidence_ids": [
+        "HavenlineLevel1/assets/settlement_people/survivor_male_01.glb",
+        "HavenlineLevel1/field_human.gd",
+        "HavenlineLevel1/field_survivor.gd"
+      ],
+      "reuse": "Skinned18-joint survivor foundation, procedural locomotion/work drivers, existing two-handed axe/pickaxe and hunt route/contact/reward flow.",
+      "approval_scope": "Local source/GLB-structure audit only, no runtime replay or new rig approval.",
+      "gap": "Hunt currently calls chop and blade sweeps; no proper bow action profile is established. GLB has no embedded animation clips or finger joint names; procedural motion exists separately. Female-survivor native model not located in bounded settlement_people inventory."
+    }
+  ],
+  "authored_starting_kit_proposal": {
+    "status": "PROPOSED_NOT_OWNER_SELECTED_NOT_ASSET_APPROVED",
+    "components": [
+      "one stylized hunting bow",
+      "one arrow/projectile design",
+      "one quiver with mount/strap"
+    ],
+    "basis": "Atlas Bandit Archer bow/quiver visual vocabulary, adapted to the two current survivor identities and future hunt-capable variants.",
+    "economy": "No consumable ammunition inventory, costs, recovery rate, refill station, firearm ammunition, new resource family or numerical balance is assumed.",
+    "mount_rule": "Do not blindly copy archer back mount. Resolve quiver side/back socket and reachable draw path against male satchel strap, female backpack/braids, tools and actual full cargo; preserve existing bags/design."
+  },
+  "minimum_new_evidence": [
+    "Bind a selected compatible kit and hand/grip orientation; preserve source references and reviewed substitutions explicitly.",
+    "Physical bow/arrow/quiver eight-heading source views plus string/nock/grip/arrow-tip/mount detail; show relaxed and drawn bow states.",
+    "Both survivor identities equipped in useful front/rear/side/three-quarter views: stowed, ready, nock/draw, aim, release/recovery, abort, moving/turning, pickup and maximum supported mixed cargo. Extend to every later hunt-capable variant.",
+    "Native compatible skeleton/skin/weights and hand/string/arrow sockets or equivalent controls; bow deformation, release ownership and quiver attachments verified through full cycles. Existing18-joint body is a foundation, not automatic hunting proof.",
+    "Actual full animation cycles/transitions at normal/slow playback; no sliding feet, elbow/wrist collapse, string/face/coat clipping, floating grips, cargo overlap or automatic forestry-chop substitution.",
+    "Gameplay eligible-target/range/line-of-sight, flee/replan, hit/miss/cancel, multiple hunters, exactly-once damage/meat/pickup, interruption and save/reload proof under existing task gates."
+  ],
+  "active_native_tool_bindings": {
+    "preloader": "HavenlineLevel1/weapon_orbit.gd",
+    "consumer": "HavenlineLevel1/field_human.gd",
+    "AXE": "HavenlineLevel1/assets/tools/axe-field-grip.glb",
+    "PICK": "HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+    "alternate_only": "HavenlineLevel1/assets/tools/pickaxe.glb was structurally inspected as an alternate, not the active selected PICK."
+  },
+  "publication_package": {
+    "scope": "Packaging of the finished read-only audit only; findings, source identities, actual inspection images and approval boundaries preserved.",
+    "original_images_included": false,
+    "original_source_links": "asset-image-bindings.json provides exact pinned URLs, paths, Git blobs and SHA-256 values for all15 originals.",
+    "local_path_qualification": "Any local_analysis_only path records historical analysis provenance, not a shipped file.",
+    "image_bindings": "asset-image-bindings.json",
+    "native_bindings": "asset-native-bindings.json",
+    "document_bindings": "asset-document-bindings.json",
+    "native_path_scan": "asset-native-path-scan.json",
+    "evidence_bindings": "asset-evidence-bindings.json",
+    "inspection_files": [
+      "inspection/survivor-bodies.jpg",
+      "inspection/survivor-supplements.jpg",
+      "inspection/bow-spear.jpg",
+      "inspection/ranged-hostile-tools.jpg",
+      "inspection/archer-reference.jpg",
+      "inspection/bow-quiver-front-rear.png",
+      "inspection/rear-clearance-comparison.jpg"
+    ],
+    "new_artwork_or_reapproval": false
+  }
+}

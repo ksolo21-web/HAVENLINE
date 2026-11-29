@@ -1,0 +1,452 @@
+{
+  "schema_version": 1,
+  "id": "havenline-survivor-hunting-tools-rigging-2026-11-29",
+  "date": "2026-11-29",
+  "authority": {
+    "owner": "Kaleb",
+    "instruction": "actually, since the survivors can hunt now, we need proper hunting tools 360 view renders and proper rigging added to the task plan",
+    "requirement_authorized": true
+  },
+  "status": "OWNER_REQUIREMENT_RECORDED_PRODUCTION_PENDING",
+  "primary_owners": {
+    "hunting_tools_actions_contacts": "T21",
+    "survivor_equipment_rigs_motion": "T23",
+    "integrated_hunter_jobs": "T31"
+  },
+  "preserved_tasks": {
+    "T21": {
+      "name": "Visible hostiles, hunting and weapon progression",
+      "dependencies": [
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T13"
+      ],
+      "status": "LOCKED",
+      "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
+      "critics": [
+        "C2",
+        "C3",
+        "C4",
+        "C6",
+        "C1"
+      ]
+    },
+    "T23": {
+      "name": "Survivor rescue and basic survivor identity",
+      "dependencies": [
+        "T06",
+        "T07",
+        "T14",
+        "T21"
+      ],
+      "status": "LOCKED",
+      "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
+      "critics": [
+        "C2",
+        "C3",
+        "C4",
+        "C6",
+        "C1"
+      ]
+    },
+    "T31": {
+      "name": "Integrated companion jobs and population safety",
+      "dependencies": [
+        "T15",
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T29",
+        "T30"
+      ],
+      "status": "LOCKED",
+      "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
+      "critics": [
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ]
+    }
+  },
+  "existing_runtime_observation": {
+    "commit": "fad3af0a45e94262737077ae513827b5042adb41",
+    "hunt_loop_present": true,
+    "survivor_skeleton_present": true,
+    "current_hunt_action": "Forestry axe/chop with swept blade contact",
+    "runtime_executed_in_this_update": false
+  },
+  "kit_proposal": {
+    "status": "AUTHORED_PROPOSAL_NOT_OWNER_SELECTED",
+    "items": [
+      "stylized_hunting_bow",
+      "arrow_projectile",
+      "quiver_and_mount"
+    ],
+    "base_design_reference": "Existing Atlas Bandit Archer bow/quiver front/rear details; exact pinned sources in ASSET_AUDIT.json",
+    "not_selected_as_starter": [
+      "spear",
+      "rifle",
+      "harpoon"
+    ],
+    "ammunition_policy": "OPEN; visual projectiles do not imply a new consumable resource or unlimited ammunition",
+    "numeric_tuning": "OPEN; costs/unlocks/stock/range/damage/cadence require explicit selection and evidence"
+  },
+  "render_deliverables": {
+    "angles_degrees": [
+      0,
+      45,
+      90,
+      135,
+      180,
+      225,
+      270,
+      315
+    ],
+    "proposed_starter_prop_sheets": 3,
+    "proposed_starter_directional_views": 24,
+    "conditional_on_kit_selection": true,
+    "functional_detail_and_survivor_fit_boards_required": true,
+    "all_introduced_hunting_survivor_variants_required": true,
+    "appearance_changing_upgrade_coverage_required": true,
+    "new_render_files_created": 0
+  },
+  "requirements": [
+    {
+      "id": "SH01",
+      "primary_task": "T21",
+      "title": "Freeze the selected hunting kit",
+      "requirement": "Record tool family, supported hunter variants, handedness, mount, eligible prey, release/contact rules and explicit ammunition/replenishment policy. Bow/arrow/quiver is an authored starter proposal, not a prior owner selection or completed asset. Freeze numerical tuning with evidence.",
+      "evidence_required": [
+        "Selected kit and observed/authored decision record",
+        "Tool/action/ammunition contract"
+      ],
+      "linked_tasks": [
+        "T23",
+        "T12",
+        "T32",
+        "T33"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH02",
+      "primary_task": "T21",
+      "title": "Register the hunting and meat contracts",
+      "requirement": "Reconcile actual runtime profiles with RESOURCE_ACTION_REGISTRY, ACTOR_CAPABILITY_MATRIX, ANIMATION_ACTION_MATRIX and current task packets/checkers. Register meat/hunting and explicit rescued-survivor hunt capability. T23 freezes applicable survivor profiles for ready, introduced/covered or upstream-required resources. Preserve exact early T23_FREEZE_REQUIRED deferral and historical receipts; no future fish/wheat backward dependency.",
+      "evidence_required": [
+        "Exact schema/profile/action bindings",
+        "Affected current packet and closure checks"
+      ],
+      "linked_tasks": [
+        "T23",
+        "T09",
+        "T14"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH03",
+      "primary_task": "T21",
+      "title": "Reuse with source and scope proof",
+      "requirement": "Pin existing survivor and tool images/models by commit/path/hash and actually inspect relevant views before reuse. Distinguish a floor purchase icon, enemy gear detail, full prop turnaround and native asset. Complete missing angles/states and label authored adaptations.",
+      "evidence_required": [
+        "Reuse/gap matrix",
+        "Actual source and candidate comparison"
+      ],
+      "linked_tasks": [
+        "T23"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH04",
+      "primary_task": "T21",
+      "title": "Complete tool turnarounds",
+      "requirement": "For every selected hunting-tool asset and appearance-changing tier, provide consistent 0/45/90/135/180/225/270/315-degree views with fixed scale/framing and preserved asymmetry. Add necessary top/underside and construction closeups. Proposed three-prop starter has 24 directional views; no new renders are claimed in this plan.",
+      "evidence_required": [
+        "Eight-angle sheets per selected asset/tier",
+        "Static independent review and repaired findings"
+      ],
+      "linked_tasks": [
+        "T23",
+        "T12",
+        "T32"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH05",
+      "primary_task": "T23",
+      "title": "Held stowed and functional fit",
+      "requirement": "Show correct grip/nock/string/release path, quiver opening/mount, undrawn/full-draw bow and held/ready/aim/stowed/full mixed-load states on every introduced hunting-capable survivor variant. Preserve male/female reference identities, bags/braids/coat and large cargo without creating a logical carry cap.",
+      "evidence_required": [
+        "Tool functional detail boards",
+        "Per-survivor held/stowed/cargo fit sheets",
+        "Normal gameplay camera views"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T08"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH06",
+      "primary_task": "T23",
+      "title": "Native assets and export identity",
+      "requirement": "Clean and inspect geometry, topology, normals, materials, scale, pivots and moving pieces before rigging. Preserve approved design, retain editable source, bind native GLB and imported runtime identities. Rigid arrows need no artificial skeletal rig. A static art pass cannot approve a native asset.",
+      "evidence_required": [
+        "Source/mesh/export manifests",
+        "Native import and comparison evidence"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T06"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH07",
+      "primary_task": "T23",
+      "title": "Complete actual rig and action inventory",
+      "requirement": "Inventory every real joint/control, left/right body part, garment and attachment. Supply part×clip×transforms/deformation/clearance/temporal ledger plus global/export/contact/loop checks. For procedural animation, inventory equivalent named action states/ranges, driver versions and parameters and inspect actual runtime posed surfaces. Zero embedded clips does not waive motion coverage.",
+      "evidence_required": [
+        "Whole-rig/action ledger",
+        "Exact imported/procedural action inventory"
+      ],
+      "linked_tasks": [
+        "T06",
+        "T21"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH08",
+      "primary_task": "T23",
+      "title": "Correct hands and hunting-tool controls",
+      "requirement": "Prove stable appropriate two-hand or hand/string contact, shoulder/elbow/wrist alignment, required thumb/finger or glove function, bow limb/string response, arrow nock/release and quiver access. No hand drift, pole flips, duplicated projectile or sleeve/cuff/body intersections. Explicitly resolve missing controls required by the selected action.",
+      "evidence_required": [
+        "Full hunting cycles and hand/tool closeups",
+        "Attachment and projectile handoff traces"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T07"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH09",
+      "primary_task": "T23",
+      "title": "Natural lower-body and loaded motion",
+      "requirement": "Prove supported starts/stops/turns, grounded stride/travel matching, stable knee/ankle tracking, heel/toe roll and functional forefoot flex where required. Inspect both legs from front/rear and both sides with a ground reference; no skating, floating, penetration, inward collapse or rigid whole-body turning.",
+      "evidence_required": [
+        "Full unloaded/tool-ready/loaded cycles",
+        "Lower-limb closeups and contact evidence"
+      ],
+      "linked_tasks": [
+        "T06",
+        "T08",
+        "T31"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH10",
+      "primary_task": "T23",
+      "title": "Full hunting lifecycle and shared-motion regression",
+      "requirement": "Cover equip/search/approach/settle/aim/draw-or-windup/release-or-contact/follow-through/recovery, miss/obstruction/cancel/recall/hit/defeat as applicable, stow/pickup/carry/deposit/resume. Inspect loop pose and velocity, real/slow playback, extrema and intervals between keys; 120 Hz surface checks where supported. Shared rig/weight/pivot/driver changes require retesting affected existing idle/gather/mine/carry/locomotion states.",
+      "evidence_required": [
+        "All required full-cycle/transition recordings",
+        "Affected earlier-state regression",
+        "Unsupported-check dispositions"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T31"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH11",
+      "primary_task": "T21",
+      "title": "Authoritative hunting contact",
+      "requirement": "Bind visible release or melee contact, projectile ownership/flight, hit/miss, damage and sound to one authoritative event. Validate eligibility/reach/line of sight as appropriate, obstacles and moving targets. Preserve real misses; no timed invisible damage when the visual action misses.",
+      "evidence_required": [
+        "Target/contact/projectile tests",
+        "Normal-camera hit/miss/blocked playback"
+      ],
+      "linked_tasks": [
+        "T23",
+        "T54"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH12",
+      "primary_task": "T31",
+      "title": "Natural purposeful hunting and populations",
+      "requirement": "Use feasible bounded approach/replan, target/drop reservations, spacing and job switching for multiple hunters/player/pets. Abort unreachable flying/climbing prey honestly. Preserve day/night population rules; passive prey remain nonaggressive at night. Friendly actors/pets and non-meat machines are not hunting prey.",
+      "evidence_required": [
+        "Mixed population and day/night scenarios",
+        "Blocked-route/target-loss/interruption checks"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T23",
+        "T03"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH13",
+      "primary_task": "T23",
+      "title": "Meat and equipment custody through carrying",
+      "requirement": "Secure/stow the tool, collect the actual meat drop, visibly carry it and deposit once into the correct existing storage/processing route. Preserve mixed resource balances and large logical survivor carrying. Check full storage and a fully loaded visual stack without inventing a carry cap or extra equipment slots.",
+      "evidence_required": [
+        "Defeat→drop→pickup→carry→deposit trace",
+        "Concurrent pickup and conservation checks",
+        "Gear/cargo clearance playback"
+      ],
+      "linked_tasks": [
+        "T08",
+        "T21",
+        "T31"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH14",
+      "primary_task": "T14",
+      "title": "Save interruption and recovery",
+      "requirement": "Persist hunter/equipment/target/drop ownership and relevant committed outcomes across save/reload, interrupted contact, collection/deposit and current loss/recovery rules. Prevent duplicated projectiles/rewards/payments or stale attachment state. No new casualty compensation or ammunition economy is silently invented.",
+      "evidence_required": [
+        "Save/rollback/reload and duplicate-event tests",
+        "Existing recovery-policy compatibility"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T23",
+        "T31"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH15",
+      "primary_task": "T23",
+      "title": "Scope and actor preservation",
+      "requirement": "Preserve ordinary survivor axe/pickaxe work, standard-lead orbit/speed progression, all other lead kits, seven pet combos/specialties, Tumbler Launch/three-second cooldown, current controls/Aurora/maps/display rules and 10 worlds × 50 local levels, World 1 first. T59–T61 remain named Character 2–4 reviews; historical Character1 approval cannot approve survivors.",
+      "evidence_required": [
+        "Affected-source/contract comparison",
+        "Regression on shared actions"
+      ],
+      "linked_tasks": [
+        "T06",
+        "T07",
+        "T21",
+        "T24",
+        "T25",
+        "T26",
+        "T27",
+        "T28",
+        "T29",
+        "T30",
+        "T59",
+        "T60",
+        "T61"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH16",
+      "primary_task": "T23",
+      "title": "Audio accessibility and performance",
+      "requirement": "Listen to tool/footstep/impact/projectile/collection cues and verify muted equivalents. After gameplay/critic fixes and retests, run current task-level performance/accessibility with representative hunter/pet/survivor/prey load, portrait/landscape, lifecycle and quality modes. Preserve gameplay outcomes across presentation settings.",
+      "evidence_required": [
+        "Audio listening and accessible feedback record",
+        "Exact-candidate task-level performance/device evidence"
+      ],
+      "linked_tasks": [
+        "T54",
+        "T55",
+        "T56",
+        "T58"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    },
+    {
+      "id": "SH17",
+      "primary_task": "T23",
+      "title": "Independent rig and integration acceptance",
+      "requirement": "Separate static design, native rig, imported/procedural motion and runtime approvals. A genuinely separate critic reviews normal gameplay plus front/back/both-sides/front-and-rear-three-quarter views, closeups, full cycles/transitions and actual listening. Apply C5 plus all applicable critics/current 9.9 and stronger exact-10 policy. Every required check passes; missing/unsupported evidence stays untested. Fix/retest and keep owner sign-off separate.",
+      "evidence_required": [
+        "Independent raw reviews with exact source/evidence hashes",
+        "Repair/retest receipts",
+        "Integrated current-policy gate results"
+      ],
+      "linked_tasks": [
+        "T21",
+        "T31",
+        "T67",
+        "T68",
+        "T69",
+        "T70"
+      ],
+      "status": "PENDING_PRODUCTION_EVIDENCE",
+      "approval_allowed": false
+    }
+  ],
+  "acceptance_policy": {
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "final_reference_minimum": 9.9,
+    "stronger_exact_10_preserved": true,
+    "required_motion_critic": "C5",
+    "all_applicable_critics_required": true,
+    "all_mandatory_checks_pass": true,
+    "missing_or_unsupported_evidence": "UNTESTED_BLOCKS_AFFECTED_APPROVAL",
+    "generic_skill_lower_floor_may_override": false
+  },
+  "registry_reconciliation": {
+    "resource_registry_meat_row_present_at_base": false,
+    "explicit_rescued_survivor_hunt_capability_present_at_base": false,
+    "dedicated_survivor_hunting_animation_profile_present_at_base": false,
+    "generic_survivor_attack_profile": "human_survivor_attack",
+    "machine_registries_changed_by_update": false,
+    "forward_task_packet_checker_wiring_completed": false,
+    "phase_safe_deferral_preserved": true,
+    "ready_introduced_covered_or_actual_upstream_required_resources_only": true
+  },
+  "source_bindings": "Docs/Production/SurvivorHunting/2026-11-29/SOURCE_BINDINGS.json",
+  "asset_audit": "Docs/Production/SurvivorHunting/2026-11-29/ASSET_AUDIT.json",
+  "checkpoint": "Docs/Production/SurvivorHunting/2026-11-29/CHECKPOINT.json",
+  "task_activation": false,
+  "dependency_graph_changed": false,
+  "active_path_ownership_changed": false,
+  "runtime_approval": false,
+  "native_asset_or_rig_approval": false,
+  "new_native_assets_or_animations_created": 0
+}
