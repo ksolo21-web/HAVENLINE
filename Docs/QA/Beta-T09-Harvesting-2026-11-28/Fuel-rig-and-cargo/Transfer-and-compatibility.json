@@ -1,0 +1,522 @@
+{
+  "runtime": "cb3783a0240206f363c54912d88fa96c3545384f",
+  "pry_runtime": "7294d6e23c9c6b03409523f0fb993e21663b9c2a",
+  "compact_mixed": {
+    "checks": {
+      "An emptied fuel bracket hides and stone stays visible": true,
+      "Authored can is compact and centered behind the pack": true,
+      "Fuel does not overlap the occupied wood meat or stone bays": true,
+      "Normal touch reaches the current loading apron": true,
+      "Seventeen fuel and the mixed stock transfer once": true,
+      "Seventeen fuel retain full custody behind one physical can": true
+    },
+    "measures": {
+      "final": {
+        "carried": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 4,
+          "wood": 0
+        },
+        "stored": {
+          "coal": 0,
+          "fuel": 17,
+          "meat": 20,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 10
+        }
+      },
+      "loaded": {
+        "fuel_bounds": "[P: (-0.198307, 0.51, -0.784919), S: (0.396615, 0.482754, 0.209837)]",
+        "logical_fuel": 17,
+        "meat_bounds": "[P: (-0.229314, 0.91, -1.220304), S: (0.458627, 0.229561, 0.270609)]",
+        "stone_bounds": "[P: (0.27333, 0.91, -1.289083), S: (0.513339, 0.32359, 0.408165)]",
+        "wood_bounds": "[P: (-0.479, 1.01, -0.766053), S: (0.958, 0.304207, 0.362106)]"
+      }
+    }
+  },
+  "existing_transfers": {
+    "checks": {
+      "52 mixed commits the exact target": true,
+      "Each bulk wave is independently durable inside the reference window": true,
+      "Every bundle in the gameplay-sized stack has an individual flight": true,
+      "Large legacy load conserves each type within the visual budget": true,
+      "Large typed load follows the locked end time": true,
+      "Purchase consumed the right shelf totals": true,
+      "Simultaneous large stream preserves each resource": true,
+      "Site cannot invent a meat receipt": true,
+      "Site cannot invent a stone receipt": true,
+      "Site cannot invent a wood receipt": true,
+      "Survivor payment persisted exactly once": true,
+      "hopper-meat commits the exact target": true,
+      "hopper-meat streams a short overlapping load": true,
+      "hopper-stone commits the exact target": true,
+      "hopper-stone streams a short overlapping load": true,
+      "hopper-wood commits the exact target": true,
+      "hopper-wood streams a short overlapping load": true,
+      "meat fills its own hopper without consuming stored stock": true,
+      "plot commits the exact target": true,
+      "plot finishes in the measured plot window": true,
+      "stone fills its own hopper without consuming stored stock": true,
+      "survivor commits the exact target": true,
+      "survivor finishes in the measured plot window": true,
+      "wood fills its own hopper without consuming stored stock": true
+    },
+    "measures": {
+      "273 legacy bundles": {
+        "durable_landing_frames": [
+          17,
+          29,
+          41,
+          53
+        ],
+        "stored_metal": 68,
+        "stored_slate": 205,
+        "visual_packets": 12
+      },
+      "52 mixed": {
+        "end": 53,
+        "first": 17,
+        "launch": 0,
+        "launched_packets": 52,
+        "max_simultaneous": 25,
+        "seconds": 0.883333333333333
+      },
+      "hopper-meat": {
+        "end": 13,
+        "first": 9,
+        "launch": 0,
+        "launched_packets": 3,
+        "max_simultaneous": 3,
+        "seconds": 0.216666666666667
+      },
+      "hopper-stone": {
+        "end": 13,
+        "first": 9,
+        "launch": 0,
+        "launched_packets": 3,
+        "max_simultaneous": 3,
+        "seconds": 0.216666666666667
+      },
+      "hopper-wood": {
+        "end": 13,
+        "first": 9,
+        "launch": 0,
+        "launched_packets": 3,
+        "max_simultaneous": 3,
+        "seconds": 0.216666666666667
+      },
+      "plot": {
+        "end": 46,
+        "first": 24,
+        "launch": 7,
+        "launched_packets": 22,
+        "max_simultaneous": 17,
+        "seconds": 0.65
+      },
+      "survivor": {
+        "end": 39,
+        "first": 17,
+        "launch": 0,
+        "launched_packets": 8,
+        "max_simultaneous": 6,
+        "seconds": 0.65
+      }
+    }
+  },
+  "survivor": {
+    "cameras": [],
+    "checks": [
+      "paid helper physically rescued",
+      "hired survivor holds the same approved Meshy meshes as the player",
+      "real axe edge contacts on at least two different trees",
+      "real pick head contacts repeat across at least two stone-bank cycles",
+      "autonomous worker delivered recurring timber and stone to the warehouse",
+      "parked player supplied neither tool contact nor wallet receipts",
+      "worker stays live and transfers are valid",
+      "a cold ledger conserves the repeated work"
+    ],
+    "failures": [],
+    "first_chop": 308,
+    "first_mine": 3157,
+    "last_frame": 6499,
+    "stone_contacts": {
+      "starter-stone": 6
+    },
+    "stone_deposits": 6,
+    "tools": {
+      "axe": "res://assets/tools/axe-field-grip.glb",
+      "pickaxe": "res://assets/tools/pickaxe-meshy.glb"
+    },
+    "trace": [
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 0
+        },
+        "phase": "to_tree",
+        "site": "survivor-work-pine",
+        "tick": 0,
+        "worker": "(-5.1, 0.0, 9.9)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 2
+        },
+        "phase": "bin_delivery",
+        "site": "",
+        "tick": 994,
+        "worker": "(-3.044854, 0.0, -1.173192)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 0
+        },
+        "phase": "mining_approach",
+        "site": "starter-stone",
+        "tick": 2797,
+        "worker": "(-3.059017, 0.0, -1.183651)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 6,
+          "wood": 0
+        },
+        "phase": "to_tree",
+        "site": "pine@-5400,13500",
+        "tick": 3470,
+        "worker": "(-2.213418, 0.0, 11.26691)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 6,
+          "wood": 3
+        },
+        "phase": "bulk_return",
+        "site": "",
+        "tick": 3925,
+        "worker": "(-5.082822, 0.0, 13.0039)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 6,
+          "wood": 3
+        },
+        "phase": "bin_delivery",
+        "site": "",
+        "tick": 4363,
+        "worker": "(-3.045546, 0.0, -1.174106)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 0
+        },
+        "phase": "to_tree",
+        "site": "starter-wood",
+        "tick": 5406,
+        "worker": "(-3.06202, 0.0, -1.174603)"
+      },
+      {
+        "load": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 3
+        },
+        "phase": "mining_approach",
+        "site": "starter-stone",
+        "tick": 6104,
+        "worker": "(-2.086051, 0.0, 7.315019)"
+      }
+    ],
+    "viewport": "(64, 64)",
+    "wood_contacts": {
+      "pine@-5400,13500": 3,
+      "starter-wood": 3,
+      "survivor-work-pine": 3
+    },
+    "wood_deposits": 5,
+    "work_motion": {
+      "Chop": [
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.149553894996643,
+          "lowest_sole_m": 7.45058059692383e-09,
+          "phase": 0.032258064516129,
+          "tip": "(0.530256, 0.602577, 0.561121)",
+          "tip_error_m": 0.266082495450974,
+          "tool_position": "(-4.050994, 0.780343, 9.19957)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.156032875180244,
+          "lowest_sole_m": 0.0,
+          "phase": 0.161290322580645,
+          "tip": "(0.462682, 0.581922, 0.592783)",
+          "tip_error_m": 0.291363179683685,
+          "tool_position": "(-4.076716, 0.781814, 9.23825)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.189085453748703,
+          "lowest_sole_m": 2.23517417907715e-08,
+          "phase": 0.268817204301075,
+          "tip": "(0.555841, 0.710126, 0.561628)",
+          "tip_error_m": 0.177152156829834,
+          "tool_position": "(-4.058108, 0.814885, 9.197074)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.184696421027184,
+          "lowest_sole_m": -1.49011611938477e-08,
+          "phase": 0.354838709677419,
+          "tip": "(0.560914, 0.720221, 0.558994)",
+          "tip_error_m": 0.171806380152702,
+          "tool_position": "(-4.057127, 0.817532, 9.194671)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.200599566102028,
+          "lowest_sole_m": -2.23517417907715e-08,
+          "phase": 0.46236559139785,
+          "tip": "(0.604462, 0.843456, 0.538185)",
+          "tip_error_m": 0.15386851131916,
+          "tool_position": "(-4.039682, 0.841197, 9.177081)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.210602104663849,
+          "lowest_sole_m": 1.49011611938477e-08,
+          "phase": 0.559139784946237,
+          "tip": "(0.608701, 0.851236, 0.553828)",
+          "tip_error_m": 0.140248283743858,
+          "tool_position": "(-4.024642, 0.832137, 9.185586)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.211505278944969,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.623655913978496,
+          "tip": "(0.623268, 0.791848, 0.619098)",
+          "tip_error_m": 0.0907129645347595,
+          "tool_position": "(-3.975677, 0.763455, 9.207119)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.183226823806763,
+          "lowest_sole_m": -7.45058059692383e-09,
+          "phase": 0.709677419354839,
+          "tip": "(0.621245, 0.671657, 0.635603)",
+          "tip_error_m": 0.172111228108406,
+          "tool_position": "(-3.966438, 0.754303, 9.201376)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.173561707139015,
+          "lowest_sole_m": 1.49011611938477e-08,
+          "phase": 0.795698924731183,
+          "tip": "(0.59813, 0.602138, 0.566367)",
+          "tip_error_m": 0.259643495082855,
+          "tool_position": "(-3.999362, 0.752315, 9.182048)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.171089887619019,
+          "lowest_sole_m": 0.0,
+          "phase": 0.89247311827957,
+          "tip": "(0.590959, 0.592097, 0.552148)",
+          "tip_error_m": 0.274960190057755,
+          "tool_position": "(-4.007668, 0.753055, 9.178889)"
+        },
+        {
+          "aim": "(0.580873, 0.83, 0.689637)",
+          "grip_error_m": 0.153522878885269,
+          "lowest_sole_m": -7.45058059692383e-09,
+          "phase": 0.989247311827957,
+          "tip": "(0.541384, 0.607012, 0.560122)",
+          "tip_error_m": 0.260878056287766,
+          "tool_position": "(-4.044739, 0.78063, 9.194)"
+        }
+      ],
+      "Mine": [
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.176291733980179,
+          "lowest_sole_m": 2.98023223876953e-08,
+          "phase": 0.032258064516129,
+          "tip": "(0.393383, 0.375693, 0.433189)",
+          "tip_error_m": 0.436167418956757,
+          "tool_position": "(-1.799187, 0.754753, 10.74555)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.169616386294365,
+          "lowest_sole_m": 0.0,
+          "phase": 0.161290322580645,
+          "tip": "(0.373232, 0.38851, 0.452185)",
+          "tip_error_m": 0.415297955274582,
+          "tool_position": "(-1.811256, 0.768308, 10.7324)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.180261835455894,
+          "lowest_sole_m": 7.45058059692383e-09,
+          "phase": 0.268817204301075,
+          "tip": "(0.331168, 0.385153, 0.479633)",
+          "tip_error_m": 0.400964081287384,
+          "tool_position": "(-1.826599, 0.773031, 10.71132)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.189697027206421,
+          "lowest_sole_m": -2.23517417907715e-08,
+          "phase": 0.354838709677419,
+          "tip": "(0.362482, 0.408675, 0.505124)",
+          "tip_error_m": 0.361447721719742,
+          "tool_position": "(-1.822975, 0.779293, 10.72457)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.203891530632973,
+          "lowest_sole_m": 7.45058059692383e-09,
+          "phase": 0.46236559139785,
+          "tip": "(0.490011, 0.491036, 0.536146)",
+          "tip_error_m": 0.300645530223846,
+          "tool_position": "(-1.801532, 0.797026, 10.7855)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.183183610439301,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.559139784946237,
+          "tip": "(0.513209, 0.46184, 0.618998)",
+          "tip_error_m": 0.248683422803879,
+          "tool_position": "(-1.844184, 0.771927, 10.8481)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.158964261412621,
+          "lowest_sole_m": -2.98023223876953e-08,
+          "phase": 0.623655913978496,
+          "tip": "(0.509113, 0.433523, 0.641052)",
+          "tip_error_m": 0.247295185923576,
+          "tool_position": "(-1.850689, 0.750566, 10.85945)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.175247520208359,
+          "lowest_sole_m": -2.23517417907715e-08,
+          "phase": 0.709677419354839,
+          "tip": "(0.510074, 0.433607, 0.665243)",
+          "tip_error_m": 0.231543496251106,
+          "tool_position": "(-1.855567, 0.740148, 10.86118)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.189978167414665,
+          "lowest_sole_m": -7.45058059692383e-09,
+          "phase": 0.795698924731183,
+          "tip": "(0.475389, 0.384379, 0.572293)",
+          "tip_error_m": 0.320137321949005,
+          "tool_position": "(-1.837353, 0.724096, 10.82376)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.17544974386692,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.89247311827957,
+          "tip": "(0.416938, 0.368078, 0.414008)",
+          "tip_error_m": 0.455670207738876,
+          "tool_position": "(-1.794368, 0.740269, 10.75869)"
+        },
+        {
+          "aim": "(0.422709, 0.59, 0.811945)",
+          "grip_error_m": 0.177552133798599,
+          "lowest_sole_m": -3.72529029846191e-08,
+          "phase": 0.989247311827957,
+          "tip": "(0.397368, 0.37383, 0.430492)",
+          "tip_error_m": 0.439176678657532,
+          "tool_position": "(-1.797913, 0.752466, 10.74851)"
+        }
+      ]
+    }
+  },
+  "survivor_appearance_boundary": {
+    "checks": [
+      "paid helper physically rescued",
+      "old saves keep the original forester",
+      "Character 1 cannot occupy both roles",
+      "alternate player character is available",
+      "Character 1 can join the paid survivor slot",
+      "companion uses the immutable Character 1 mesh",
+      "appearance changes no actor, cargo, payment or work records",
+      "visible companion runs, works both real tools and deposits",
+      "companion gloves stay on approved tools with planted boots",
+      "live pivots preserve one planted boot",
+      "lead switch restores forester while remembering choice",
+      "returning to a different lead restores the same hire",
+      "cold reload restores the chosen lead and companion",
+      "reload conserves paid companion cargo and receipts",
+      "forester can be explicitly reselected"
+    ],
+    "failures": [],
+    "grip_error_m": {
+      "chop": 0.0157698672264814,
+      "mine": 2.0405343548191e-06
+    },
+    "pivot_gap_m": 0.000953980139456689,
+    "pivot_samples": 1088,
+    "pivot_slip_m": 0.000289910851279274,
+    "sole_penetration_m": 0.000129007792565972,
+    "work_contacts": {
+      "survivor_chop_contact": 18,
+      "survivor_mine_contact": 3
+    }
+  }
+}
