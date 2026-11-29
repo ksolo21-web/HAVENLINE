@@ -15,6 +15,8 @@ const RESERVED := 2
 # Tier 3 events can use the two reserved voices; routine Foley leaves them free.
 const CUES := {
 	"step_snow": [3, .095, -9, 0], "step_camp": [3, .095, -10, 0],
+	"pry_fuel": [1, .14, -5.5, 2], "drop_fuel": [1, .09, -7, 1],
+	"deposit_fuel": [1, .09, -5.5, 2],
 	"swing": [2, .14, -13, 0], "impact_wood": [2, .10, -3.8, 2],
 	"impact_stone": [2, .10, -4.4, 2], "deplete_wood": [1, .35, -3, 2],
 	"deplete_stone": [1, .35, -3, 2], "drop_wood": [1, .09, -6, 1],
@@ -42,7 +44,7 @@ const CUES := {
 	"owl_equip": [1,.40,-2,3], "rescue_answer": [1,.4,-2,3],
 	"roast_ready": [1,.22,-2.4,2], "tower_fire": [1,.25,-6.0,2], "tower_hit": [1,.16,-4.8,2]
 }
-const ALIASES := {"pry_fuel":"gate_latch", "drop_fuel":"drop_stone", "deposit_fuel":"deposit_stone", "attack":"enemy_attack","wolf_attack":"enemy_attack",
+const ALIASES := {"attack":"enemy_attack","wolf_attack":"enemy_attack",
 	"survivor_rescued":"rescue_answer", "worker_pickup":"carry", "worker_delivery":"deposit_wood",
 	"cooker_start":"cook_griddle", "meal_ready":"roast_ready", "meal_served":"service_cash_paper",
 	"level_complete":"victory", "next_level":"reveal", "process_wood":"saw_work", "process_stone":"drill_work", "process_done":"plank_out"}

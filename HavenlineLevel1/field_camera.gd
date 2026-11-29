@@ -55,6 +55,13 @@ func _context(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
 					waiting.append(guest)
 			result.append_array(waiting)
 			return result
+	# Keep a working tool's subject in frame before fitting an unrelated camp marker.
+	var focus: Dictionary = world.context.descriptor
+	if focus.get("kind", "") in ["gather", "enemy"] and focus.has("position"):
+		var point: Vector2 = focus.position
+		var target := Vector3(point.x, feet.y + .67, point.y)
+		if Vector2(feet.x, feet.z).distance_to(point) <= TARGET_RANGE:
+			return [_box(target, feet, basis, Vector2(.78, .59))]
 	var project: Node3D = world.carry.receivers.get(world.next_project)
 	if is_instance_valid(project) and project.is_visible_in_tree() and feet.distance_to(project.global_position) <= TARGET_RANGE:
 		var center := screen_offset(project.global_position-feet,basis)
