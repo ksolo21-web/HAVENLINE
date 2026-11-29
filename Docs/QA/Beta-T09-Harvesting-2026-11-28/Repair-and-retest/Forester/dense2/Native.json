@@ -1,0 +1,84 @@
+{
+  "body": "res://assets/settlement_people/survivor_male_01.glb",
+  "bones": [
+    "Root",
+    "Pelvis",
+    "Chest",
+    "Head",
+    "UpperArm.L",
+    "Forearm.L",
+    "Palm.L",
+    "UpperArm.R",
+    "Forearm.R",
+    "Palm.R",
+    "Thigh.L",
+    "Shin.L",
+    "Foot.L",
+    "Toe.L",
+    "Thigh.R",
+    "Shin.R",
+    "Foot.R",
+    "Toe.R"
+  ],
+  "checks": [
+    "paid helper physically rescued",
+    "default paid forester visibly working",
+    "chop visible harvesting tool",
+    "mine visible harvesting tool",
+    "both authored tool heads actually hit assigned sources",
+    "120 Hz near-complete swing sampled both jobs"
+  ],
+  "contact_events": {
+    "chop": [
+      {
+        "event": "survivor_chop_contact",
+        "t": 0.017,
+        "x": -3.68,
+        "z": 9.09
+      },
+      {
+        "event": "survivor_chop_contact",
+        "t": 0.017,
+        "x": -3.68,
+        "z": 9.09
+      },
+      {
+        "event": "survivor_chop_contact",
+        "t": 0.017,
+        "x": -3.68,
+        "z": 9.09
+      }
+    ],
+    "mine": [
+      {
+        "event": "survivor_mine_contact",
+        "t": 0.017,
+        "x": -1.75,
+        "z": 11.23
+      }
+    ]
+  },
+  "failures": [],
+  "game_scene": "res://field_opening.tscn",
+  "phase_spans": [
+    [
+      0.0,
+      0.999999999999998
+    ],
+    [
+      0.0,
+      0.999999999999998
+    ]
+  ],
+  "photos": false,
+  "renderer": "",
+  "samples": {
+    "chop": 187,
+    "mine": 187
+  },
+  "tool_sources": {
+    "chop": "res://assets/tools/axe-field-grip.glb",
+    "mine": "res://assets/tools/pickaxe-meshy.glb"
+  },
+  "viewport": "(720, 450)"
+}
