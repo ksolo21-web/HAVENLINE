@@ -153,7 +153,34 @@ func mesh_screen(mesh:MeshInstance3D) -> Rect2:
   else:bounds=bounds.expand(pixel)
  return bounds
 
-func trial_focus(mesh:MeshInstance3D) -> Dictionary:
+func nearest_camera_fit(player:Rect2, shell:Rect2, view:Rect2, panels:Array[Rect2], wish:Vector2) -> Dictionary:
+ var valid:=CampCamera._limits(player.merge(shell),view)
+ if not valid.has_area():return {"fits":false,"reason":"player and shelter envelopes exceed safe viewport"}
+ var x_bounds:Array[float]=[valid.position.x,valid.end.x,clampf(wish.x,valid.position.x,valid.end.x)]
+ var y_bounds:Array[float]=[valid.position.y,valid.end.y,clampf(wish.y,valid.position.y,valid.end.y)]
+ var forbidden:Array[Rect2]=[]
+ # The overlap of two screen-aligned rectangles maps to an excluded camera shift rectangle.
+ for panel:Rect2 in panels:
+  for subject in [player,shell]:
+   var block:=Rect2(subject.position-panel.end,subject.size+panel.size)
+   forbidden.append(block)
+   for x:float in [block.position.x-.002,block.end.x+.002]:
+    if x>=valid.position.x and x<=valid.end.x:x_bounds.append(x)
+   for y:float in [block.position.y-.002,block.end.y+.002]:
+    if y>=valid.position.y and y<=valid.end.y:y_bounds.append(y)
+ var best:=Vector2.INF
+ var score:=INF
+ for x in x_bounds:
+  for y in y_bounds:
+   var p:=Vector2(x,y)
+   var d:=p.distance_squared_to(wish)
+   if d<score and not forbidden.any(func(r:Rect2):return r.has_point(p)):
+    best=p
+    score=d
+ if not best.is_finite():return {"fits":false,"reason":"no full-envelope translation avoids all modeled HUD rectangles"}
+ return {"fits":true,"shift":best}
+
+func trial_focus(mesh:MeshInstance3D, probe_panels:=false) -> Dictionary:
  var camera:Camera3D=field.camera
  var feet:Vector3=field.actor.global_position
  var basis:=camera.global_basis
@@ -170,14 +197,52 @@ func trial_focus(mesh:MeshInstance3D) -> Dictionary:
  var wish:=CampCamera.screen_offset(prev-base,basis)
  var hull:=CampCamera._screen_rect(mesh_screen(mesh),canvas,span)
  hull.position+=wish
- var desired:=CampCamera._compose([player,hull],view,panels,wish)
+ var strict:=nearest_camera_fit(player,hull,view,panels,wish)
+ var panel_probes:={}
+ if probe_panels:
+  var names:Array[String]=["counts"]
+  var controls:Dictionary={"plate":hud.plate,"objective":hud.objective,"dock_navigation":hud.camp_dock.nav,"dock_build":hud.camp_dock.build,"level_continue":hud.level_continue,"compass":hud.get_node_or_null("HomeCompass"),"quality":hud.quality}
+  for name:String in controls:
+   if is_instance_valid(controls[name]) and controls[name].visible:names.append(name)
+  if names.size()==panels.size():
+   for idx in panels.size():
+    var mask:=panels.duplicate()
+    mask.remove_at(idx)
+    panel_probes[names[idx]]=nearest_camera_fit(player,hull,view,mask,wish).fits
+  if "objective" in names and names.size()==panels.size():
+   var idx:=names.find("objective")
+   var box:Rect2=hud.objective.get_global_rect()
+   # Simulate a tap target, not removal: existing header anchor with space for a label.
+   for width:float in [112.,144.,176.]:
+    var short:=Rect2(box.position,Vector2(width,48.))
+    var mask:=panels.duplicate()
+    mask[idx]=CampCamera._screen_rect(short.grow(7.),canvas,span)
+    var compact:=nearest_camera_fit(player,hull,view,mask,wish)
+    panel_probes["objective_%dx48"%int(width)]={"fit":compact.fits,"logical_bounds":str(short)}
+   var retained:=panels.duplicate()
+   retained.remove_at(idx)
+   var other_panels:=retained.duplicate()
+   for x:float in [14.,canvas.size.x-158.]:
+    for y:float in [76.,120.,canvas.size.y-144.]:
+     var chip:=Rect2(x,y,144.,48.)
+     var in_world:=CampCamera._screen_rect(chip.grow(7.),canvas,span)
+     if other_panels.any(func(r:Rect2):return r.intersects(in_world)):continue
+     var mask:=retained.duplicate()
+     mask.append(in_world)
+     var placement:=nearest_camera_fit(player,hull,view,mask,wish)
+     if placement.fits:
+      panel_probes["relocated_144x48"]={"fit":true,"logical_bounds":str(chip)}
+      break
+    if panel_probes.has("relocated_144x48"):break
+  panel_probes["no_hud_diagnostic"]=nearest_camera_fit(player,hull,view,[],wish).fits
+ var desired:Vector2=strict.get("shift",CampCamera._compose([player,hull],view,panels,wish))
  camera.global_position=base+basis.x*desired.x-flat_up*(desired.y/flat_up.length_squared())
  var pixels:=mesh_screen(mesh)
  var p_screen:=Rect2(player.position-desired,player.size)
  var hull_screen:=Rect2(hull.position-desired,hull.size)
  var overlap:=panels.any(func(panel:Rect2):return panel.intersects(hull_screen) or panel.intersects(p_screen))
  camera.global_position=prev
- return {"mesh_bounds_px":str(pixels),"mesh_fits_view":canvas.encloses(pixels),"both_subject_envelopes_fit_safe_view":view.encloses(p_screen) and view.encloses(hull_screen),"hud_panel_envelope_overlap":overlap}
+ return {"mesh_bounds_px":str(pixels),"mesh_fits_view":canvas.encloses(pixels),"both_subject_envelopes_fit_safe_view":view.encloses(p_screen) and view.encloses(hull_screen),"hud_panel_envelope_overlap":overlap,"full_hud_translation_found":strict.fits,"fit_diagnostic":strict.get("reason","clear"),"reflow_probes":panel_probes}
 
 func frames_for(mesh:MeshInstance3D, at:Vector2, shell:Rect2) -> Dictionary:
  var result:={}
@@ -193,8 +258,28 @@ func frames_for(mesh:MeshInstance3D, at:Vector2, shell:Rect2) -> Dictionary:
    field.trial_camera.set_ratio(field.camera,zoom)
    for i in 28: await physics_frame
    var box:=mesh_screen(mesh)
-   result["%s at %sx"%[raster,zoom]]={"mesh_bounds_px":str(box),"canvas":str(root.get_visible_rect()),"within_view":root.get_visible_rect().encloses(box),"within_hud_safe_rect":field.opening_hud._safe_rect().encloses(box),"fractions":str(box.size/root.get_visible_rect().size),"camera_focus_trial":trial_focus(mesh)}
+   result["%s at %sx"%[raster,zoom]]={"mesh_bounds_px":str(box),"canvas":str(root.get_visible_rect()),"within_view":root.get_visible_rect().encloses(box),"within_hud_safe_rect":field.opening_hud._safe_rect().encloses(box),"fractions":str(box.size/root.get_visible_rect().size),"camera_focus_trial":trial_focus(mesh,zoom==2. and raster.x==2184)}
  return result
+
+func approach_grid(mesh:MeshInstance3D, at:Vector2, shell:Rect2) -> Dictionary:
+ var door:=doorstep(at,shell)
+ root.size=Vector2i(2184,1968)
+ field.trial_camera.set_ratio(field.camera,2.)
+ var alternatives:={}
+ var original:Vector3=field.actor.global_position
+ var inner:Rect2=layout.bounds().grow(-float(field.layout.actor_radius)-.10)
+ for ox:float in [-.52,-.26,0.,.26,.52]:
+  for oz:float in [-.28,0.,.20]:
+   var probe:=door+Vector2(ox,oz)
+   if not inner.has_point(probe):continue
+   # If a paid belt or machine blocks this input position, don't call it a viable camera probe.
+   if not field.settlement_loop.conveyors.network.pedestrian_clear(Vector3(probe.x,0,probe.y),Vector3(probe.x,0,probe.y)):continue
+   field.actor.global_position=Vector3(probe.x,original.y,probe.y)
+   for n in 24:await physics_frame
+   var result:=trial_focus(mesh)
+   alternatives[str(probe)]=result
+ field.actor.global_position=original
+ return alternatives
 
 func run() -> void:
  var guard:=Profile.new()
@@ -277,7 +362,17 @@ func run() -> void:
     verify("focus trial keeps mesh in frame at "+key,row.camera_focus_trial.mesh_fits_view)
     verify("focus trial keeps both subject envelopes inside safe view at "+key,row.camera_focus_trial.both_subject_envelopes_fit_safe_view)
     verify("focus trial avoids modeled HUD panels at "+key,not row.camera_focus_trial.hud_panel_envelope_overlap)
+  scenes["inner_max_approach_alternatives"]=await approach_grid(mesh,at,shell)
+  field.access.values.large_ui=true
+  field._apply_hud_scale()
+  field.opening_hud.reflow()
+  for i in 32:await physics_frame
+  scenes["large_ui_inner_max"]=trial_focus(mesh,true)
   var inner:Dictionary=scenes.screen_projection["(2184, 1968) at 2.0x"].camera_focus_trial
+  verify("standard inner objective chip projection can fit without removing other modeled HUD",inner.reflow_probes.get("objective_144x48",{}).get("fit",false))
+  verify("large inner objective chip projection can fit without removing other modeled HUD",scenes.large_ui_inner_max.reflow_probes.get("objective_144x48",{}).get("fit",false))
+  field.access.values.large_ui=false
+  field._apply_hud_scale()
   scenes["inner_max_focus_feasible_at_probe"]=inner.mesh_fits_view and inner.both_subject_envelopes_fit_safe_view and not inner.hud_panel_envelope_overlap
  await Session.drain_field_audio(self,field)
  field.queue_free()
