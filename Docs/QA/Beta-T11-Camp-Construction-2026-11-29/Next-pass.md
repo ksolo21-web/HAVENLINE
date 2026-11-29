@@ -1,0 +1,7 @@
+# T11 next-pass checkpoint
+
+Latest planning draft checked at 98cd3500942cb3884fa89907ce67128516e86d21. Its survivor-hunting additions do not change the shelter or T11 performance scope. Latest checked upstream beta caad125fcfbd9adff8794611e9993c3bc239b3dc did not change the Level 1 runtime from the preceding T11 input. The final cumulative performance test remains after T20.
+
+- A second isolated CPU optimization preserved full grid, service and path parity in 36 relocation states. Paid deck: 44/44. In the matched runs, rebuild p95 113.790 → 104.459 ms; median 109.944 → 93.702 ms. This is progress, not the near-frame-time threshold, and no GPU/phone or final combined claim. See [exact measurements and hashes](Public-floor-optimization.json).
+- Independent art review found the upper-left starter concept suitable for one single-angle mesh draft. Two eight-panel concept attempts were not accepted as turnarounds: front/rear gables and side/window placements repeated or changed. Keep the accepted proposal as an unbound single-angle draft; obtain exact eight-view renders by rotating a real mesh, not inventing separate sides. No Meshy create was submitted this pass.
+- See [binding admission](Shelter-binding-admission.md): do not borrow fixture prices or add another inventory ledger. Historical T10 atomic delivered-stock and live field staged payments are different modes. A shipping shelter needs an approved mode, exact receipt policy, references and actual case coverage. Content and independent visual approval are still open.

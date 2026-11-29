@@ -69,34 +69,7 @@ func install(host,routes:Dictionary,gauge) -> void:
 	_paint_solid_shapes(grid_segments)
 	var safe:=_free_cell(Vector2(1.72,1.8),false)
 	if safe==Vector2i(-999,-999):return
-	var todo:Array[Vector2i]=[safe]
-	public_cells[safe]=true
-	var best:Dictionary={}
-	for id:String in targets:best[id]=INF
-	var offset:=0
-	while offset<todo.size():
-		var at:=todo[offset]
-		offset+=1
-		var position:=_at(at)
-		for id:String in targets:
-			var closeness:float=position.distance_squared_to(targets[id])
-			if closeness>=best[id] or closeness>20.:continue
-			var p:=Vector3(position.x,0,position.y)
-			var accepts:=false
-			match id:
-				"store":accepts=world.depot.at_loading_area(p)
-				"wood","stone":accepts=world.processors.at_station(p)==id and not world.lakeshore.at_cooker(p)
-				"meat":accepts=world.lakeshore.at_cooker(p)
-				"cooker_output":accepts=world.lakeshore.at_output(p)
-				"counter":accepts=world.counter.at_service(p)
-			if accepts:
-				best[id]=closeness
-				services[id]=p
-		for dir:Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
-			var next:=at+dir
-			if public_cells.has(next) or not grid.region.has_point(next) or grid.is_point_solid(next):continue
-			public_cells[next]=true
-			todo.append(next)
+	_fill_public_floor(safe,targets)
 	ready=true
 
 # Paint only the grid cells within each shape's bounding region. The original
@@ -142,6 +115,93 @@ func _paint_solid_shapes(segments:Array[Array]) -> void:
 				var p:=_at(cell)
 				if p.distance_squared_to(_closest(p,first,second))<radius_sq:
 					grid.set_point_solid(cell)
+
+# Preserve exactly the original FIFO order (left, right, up, down), including
+# which service point wins when two valid floor cells have identical distance.
+func _fill_public_floor(safe:Vector2i,targets:Dictionary) -> void:
+	var width:=grid.region.size.x
+	var height:=grid.region.size.y
+	var total:=width*height
+	# 0 unseen, 1 discovered walkable, 2 known solid. Each cell is checked
+	# against AStarGrid2D at most once, and no Dictionary lookup is needed
+	# when traversing a neighbor. Keep the public Dictionary for consumers.
+	var seen:=PackedByteArray()
+	seen.resize(total)
+	var queue:=PackedInt32Array()
+	queue.resize(total)
+	var first:=safe.y*width+safe.x
+	queue[0]=first
+	seen[first]=1
+	var tail:=1
+	var cursor:=0
+	while cursor<tail:
+		var index:=queue[cursor]
+		cursor+=1
+		var column:=index%width
+		@warning_ignore("integer_division")
+		var row:=index/width
+		if column>0 and seen[index-1]==0:
+			if grid.is_point_solid(Vector2i(column-1,row)):seen[index-1]=2
+			else:
+				seen[index-1]=1
+				queue[tail]=index-1
+				tail+=1
+		if column<width-1 and seen[index+1]==0:
+			if grid.is_point_solid(Vector2i(column+1,row)):seen[index+1]=2
+			else:
+				seen[index+1]=1
+				queue[tail]=index+1
+				tail+=1
+		if row>0 and seen[index-width]==0:
+			if grid.is_point_solid(Vector2i(column,row-1)):seen[index-width]=2
+			else:
+				seen[index-width]=1
+				queue[tail]=index-width
+				tail+=1
+		if row<height-1 and seen[index+width]==0:
+			if grid.is_point_solid(Vector2i(column,row+1)):seen[index+width]=2
+			else:
+				seen[index+width]=1
+				queue[tail]=index+width
+				tail+=1
+	# Service candidates need only lie within the original 20 m² limit.
+	# Search each target's conservative grid window independently. Rank by
+	# squared distance then original BFS index; predicates remain unchanged.
+	var rank:=PackedInt32Array()
+	rank.resize(total)
+	for i in tail:
+		var index:=queue[i]
+		rank[index]=i+1
+		@warning_ignore("integer_division")
+		var row:=index/width
+		public_cells[Vector2i(index%width,row)]=true
+	for id:String in targets:
+		var target:Vector2=targets[id]
+		var relative:Vector2=(target-grid.offset)/STEP
+		var cells:=sqrt(20.)/STEP+1.
+		var low:=Vector2i((relative-Vector2.ONE*cells).floor()).max(Vector2i.ZERO)
+		var high:=Vector2i((relative+Vector2.ONE*cells).ceil()).min(grid.region.size-Vector2i.ONE)
+		var best:=INF
+		var best_rank:=total+1
+		for row in range(low.y,high.y+1):
+			for column in range(low.x,high.x+1):
+				var order:=rank[row*width+column]
+				if order==0:continue
+				var position:=_at(Vector2i(column,row))
+				var closeness:=position.distance_squared_to(target)
+				if closeness>20. or closeness>best or (closeness==best and order>=best_rank):continue
+				var p:=Vector3(position.x,0,position.y)
+				var accepts:=false
+				match id:
+					"store":accepts=world.depot.at_loading_area(p)
+					"wood","stone":accepts=world.processors.at_station(p)==id and not world.lakeshore.at_cooker(p)
+					"meat":accepts=world.lakeshore.at_cooker(p)
+					"cooker_output":accepts=world.lakeshore.at_output(p)
+					"counter":accepts=world.counter.at_service(p)
+				if accepts:
+					best=closeness
+					best_rank=order
+					services[id]=p
 
 func _body_clear(p:Vector2,margin:=.323) -> bool:
 	if p.distance_squared_to(hearth.get_center())<pow(hearth.size.x*.5+margin,2):return false
