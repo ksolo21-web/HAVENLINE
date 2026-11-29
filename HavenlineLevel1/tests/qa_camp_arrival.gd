@@ -76,7 +76,11 @@ func optional_choice()->void:
 	dock.dismiss()
 	verify("closing Pack leaves a temporary, touch-through and polite optional hint",field.opening_hud.event_caption.visible and field.opening_hud.event_caption.accessibility_name==compass.CARGO_CHOICE and field.opening_hud.event_caption.text=="Gather more or store cargo" and field.opening_hud.event_caption.accessibility_live==AccessibilityServer.LIVE_POLITE and field.opening_hud.event_caption.mouse_filter==Control.MOUSE_FILTER_IGNORE)
 	verify("optional choice remains within the existing opaque objective footprint",field.opening_hud.objective.get_global_rect().encloses(field.opening_hud.event_caption.get_global_rect()))
+	# A changed warning can move the objective between ordinary navigation updates.
+	# Begin with the stale card origin to exercise synchronous placement before redraw.
+	compass.position=field.opening_hud.objective.position
 	field.opening_hud.set_threat(true,true)
+	verify("the first attack warning places the compass outside the updated objective before the next frame",not compass.get_global_rect().intersects(field.opening_hud.objective.get_global_rect()))
 	verify("existing threat rail distinguishes a current attack",field.opening_hud.threat_text.text=="Wolf attacking" and field.opening_hud.threat_text.accessibility_name=="Wolf attacking" and field.opening_hud.threat_text.accessibility_live==AccessibilityServer.LIVE_ASSERTIVE)
 	field.opening_hud.set_threat(true)
 	verify("ordinary danger after a bite restores nearby text",field.opening_hud.threat_text.text=="Wolves nearby")

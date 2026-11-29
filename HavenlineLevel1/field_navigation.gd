@@ -65,7 +65,7 @@ func install(host, owner_hud) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(label)
 	hide()
-	get_viewport().size_changed.connect(reflow)
+	hud.layout_finished.connect(reflow)
 	reflow()
 
 func _draw() -> void:

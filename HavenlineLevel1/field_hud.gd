@@ -1,5 +1,7 @@
 extends "res://orbit_hud.gd"
 
+signal layout_finished
+
 const Ledger = preload("res://field_inventory.gd")
 const FACE = preload("res://assets/field_ui/camp_portrait.png")
 const PORTRAITS = {
@@ -774,3 +776,4 @@ func reflow() -> void:
 		_place_quality(safe)
 	if is_instance_valid(camp_dock): camp_dock.reflow()
 	else: _place_event_caption()
+	layout_finished.emit()
