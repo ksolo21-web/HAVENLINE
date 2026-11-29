@@ -1044,7 +1044,7 @@ func _step_swing(dt: float) -> void:
 				contacts+=1
 				contact_position=hit
 				world.lifecycle.record_strike(tree)
-				world._event("impact_wood",hit)
+				world._event("impact_wood",hit,"",tree)
 				world._record_field_event("survivor_chop_contact",hit)
 	if not core_motion and swing_time >= Human.CHOP_SECONDS and swing_time < Human.CHOP_SECONDS + Human.STOW_SECONDS and tree.phase != "rooted" and swing_landed:
 		return
@@ -1550,7 +1550,7 @@ func _step_mining(dt: float) -> void:
 			if bank_hit:
 				var kind: String=assigned_bank.get_meta("resource_kind")
 				world.lifecycle.record_strike(assigned_bank)
-				world._event("impact_"+kind,contact.position)
+				world._event("impact_"+kind,contact.position,"",assigned_bank)
 				world._record_field_event("survivor_mine_contact",contact.position)
 				if assigned_bank.phase=="mined":
 					previous_bank=String(assigned_bank.get_meta("field_source_id"))

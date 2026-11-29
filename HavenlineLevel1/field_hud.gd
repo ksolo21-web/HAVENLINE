@@ -278,6 +278,7 @@ func _ready() -> void:
 	health_text=_label(15,INK)
 	threat_text=_label(16,Color("#ffbd9f"))
 	threat_text.text="Wolves nearby"
+	threat_text.accessibility_name=threat_text.text
 	threat_chip.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var threat_style:=_skin(Color("#753b35f6"),Color("#e7b67e"),9)
 	threat_chip.add_theme_stylebox_override("panel",threat_style)
@@ -285,7 +286,13 @@ func _ready() -> void:
 	move_child(threat_text,-1)
 	threat_chip.hide()
 	threat_text.hide()
-	damage_text=_label(22,RUBY)
+	damage_text=_label(22,Color("#fff2df"))
+	var damage_style:=_skin(Color("#71342f"),Color("#efb386"),8)
+	damage_style.content_margin_left=7.
+	damage_style.content_margin_right=7.
+	damage_style.content_margin_top=0.
+	damage_style.content_margin_bottom=0.
+	damage_text.add_theme_stylebox_override("normal",damage_style)
 	damage_text.hide()
 	for bar in [health_trail,health_bar,operation,payment_track]:
 		bar.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -380,10 +387,11 @@ func set_health(amount:int,maximum:int) -> void:
 			health_tween.tween_property(health_trail,"value",float(amount),.43)
 		if hit_tween:hit_tween.kill()
 		damage_text.text="−%d"%(before-amount)
+		damage_text.accessibility_name="%d damage received"%(before-amount)
+		damage_text.size=damage_text.get_minimum_size()
 		damage_text.modulate.a=1.
 		damage_text.show()
-		threat_text.hide()
-		threat_chip.hide()
+		reflow()
 		hit_tween=create_tween()
 		hit_tween.tween_interval(.58)
 		hit_tween.tween_property(damage_text,"modulate:a",0.,.35)
@@ -393,15 +401,15 @@ func set_health(amount:int,maximum:int) -> void:
 		_finish_damage_notice()
 
 func _finish_damage_notice() -> void:
-	damage_text.hide()
-	threat_text.visible=nearby_threat
-	threat_chip.visible=nearby_threat
+	if damage_text.visible:
+		damage_text.hide()
+		reflow()
 
 func set_threat(nearby:bool) -> void:
 	var changed:=nearby_threat!=nearby
 	nearby_threat=nearby
 	if threat_text:
-		threat_text.visible=nearby and not damage_text.visible
+		threat_text.visible=nearby
 		threat_chip.visible=threat_text.visible
 	if changed:reflow()
 
@@ -568,9 +576,8 @@ func reflow() -> void:
 	threat_text.add_theme_color_override("font_color",Color("#ffddb0"))
 	threat_text.add_theme_color_override("font_outline_color",Color("#79363a"))
 	threat_text.add_theme_constant_override("outline_size",0)
-	damage_text.position=health_text.position+Vector2(0,23)
-	damage_text.add_theme_color_override("font_outline_color",Color("#542b28"))
-	damage_text.add_theme_constant_override("outline_size",4)
+	damage_text.position=top+Vector2(maxf(hero_width-62.,threat_chip.position.x-top.x+threat_chip.size.x+8.),80.)
+	damage_text.add_theme_constant_override("outline_size",0)
 	var resource_width:=maxf(120.,width-hero_width-106.)
 	var rail_right:=right-maxf(96.,min_touch_canvas())-3.
 	var groups:Array[HBoxContainer]=[row,stock_row,mineral_row]

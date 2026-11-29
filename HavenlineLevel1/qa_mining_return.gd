@@ -57,13 +57,16 @@ func approach(face:Vector3) -> void:
 	move_to(face+SIDE*2.50)
 	world.actor.rotation.y=atan2(-SIDE.x,-SIDE.z)+PI*.67
 
-func strike_until(id:String, kind:String, at:Vector3, hits:int) -> int:
-	var before:=observe_events("impact_"+kind,at)
+func credited_strikes(id: String, kind: String) -> int:
+	return world.events.filter(func(e): return e.event == "impact_"+kind and e.get("source_id") == id).size()
+
+func strike_until(id:String, kind:String, hits:int) -> int:
+	var before:=credited_strikes(id,kind)
 	for tick in 500:
 		await physics_frame
 		var face=working_face(id)
-		if face and face.strikes==hits and observe_events("impact_"+kind,at)>before:
-			return observe_events("impact_"+kind,at)-before
+		if face and face.strikes==hits and credited_strikes(id,kind)>before:
+			return credited_strikes(id,kind)-before
 	return -1
 
 func examine(row:Dictionary, streamed:bool) -> void:
@@ -74,7 +77,7 @@ func examine(row:Dictionary, streamed:bool) -> void:
 	var prefix:=id+" "
 	approach(at)
 	var old_drops:=nearby_drops(kind,at)
-	var hit_one:int=await strike_until(id,kind,at,1)
+	var hit_one:int=await strike_until(id,kind,1)
 	checks[prefix+"first pick contact"]=hit_one==1
 	if hit_one!=1: return
 	checks[prefix+"first contact leaves the yield in the bank"]=nearby_drops(kind,at)==old_drops and working_face(id)._mesh.is_visible_in_tree()
@@ -89,9 +92,9 @@ func examine(row:Dictionary, streamed:bool) -> void:
 	var face=working_face(id)
 	checks[prefix+"one strike restored on real face"]=face!=null and face.strikes==1
 	approach(at)
-	var next:int=await strike_until(id,kind,at,2)
+	var next:int=await strike_until(id,kind,2)
 	checks[prefix+"second contact leaves the yield in the bank"]=next==1 and nearby_drops(kind,at)==old_drops and working_face(id)._mesh.is_visible_in_tree()
-	var remaining:int=next+await strike_until(id,kind,at,3)
+	var remaining:int=next+await strike_until(id,kind,3)
 	checks[prefix+"two remaining pick contacts"]=remaining==2
 	if remaining!=2: return
 	var drops:=nearby_drops(kind,at)
@@ -141,7 +144,7 @@ func examine(row:Dictionary, streamed:bool) -> void:
 		# Walking back into mining range can already collect the first yield.
 		var start_amount:int=world.inventory.carried[kind]
 		approach(at)
-		var second:int=await strike_until(id,kind,at,3)
+		var second:int=await strike_until(id,kind,3)
 		var on_ground:=nearby_drops(kind,at)
 		second_yield=on_ground.filter(func(key):return not drops.has(key))
 		var original_accounted:=drops.all(func(key):return on_ground.has(key) or world.inventory.collected.get(key)==kind)

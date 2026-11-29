@@ -178,6 +178,21 @@ func toggle(key:String)->void:
 
 func _entry(label:String,id:String)->Array:return [label,id]
 
+func _raw_balance_lines(book,balances:Dictionary,width:=INF)->PackedStringArray:
+	var lines:=PackedStringArray()
+	var counts:=PackedStringArray()
+	var point_size:=subtitle.get_theme_font_size("font_size")
+	for kind:String in book.KINDS:
+		if kind not in book.ORIGINAL_KINDS and int(balances[kind])==0:continue
+		var entry:="%d %s"%[book.display_units(kind,balances[kind]),str(book.TITLES[kind]).to_lower()]
+		var row:="   ·   ".join(counts)+"   ·   "+entry
+		if not counts.is_empty() and (counts.size()==3 or TYPE.get_string_size(row,HORIZONTAL_ALIGNMENT_LEFT,-1,point_size).x>width):
+			lines.append("   ·   ".join(counts))
+			counts.clear()
+		counts.append(entry)
+	if not counts.is_empty():lines.append("   ·   ".join(counts))
+	return lines
+
 func refresh()->void:
 	if tab.is_empty() or not world.field_ready:return
 	var book=world.inventory
@@ -187,15 +202,7 @@ func refresh()->void:
 	match tab:
 		"Pack":
 			title.text="Carried resources"
-			var lines:=PackedStringArray()
-			var counts:=PackedStringArray()
-			for kind:String in book.KINDS:
-				if not kind in book.ORIGINAL_KINDS and int(book.carried[kind])==0:continue
-				counts.append("%d %s"%[book.display_units(kind,book.carried[kind]),str(book.TITLES[kind]).to_lower()])
-				if counts.size()==3:
-					lines.append("   ·   ".join(counts))
-					counts.clear()
-			if not counts.is_empty():lines.append("   ·   ".join(counts))
+			var lines:=_raw_balance_lines(book,book.carried)
 			var hand:Dictionary=book.hand_goods()
 			lines.append("%d planks   ·   %d blocks"%[hand.planks,hand.blocks])
 			lines.append("%d cooked meat   ·   $%d"%[hand.meal,hand.money])
@@ -256,8 +263,8 @@ func refresh()->void:
 			var tier:int=P.house_tier(book)
 			title.text=["Storage house","Starter storehouse","Reinforced storehouse","Advanced storehouse"][clampi(tier,0,3)]
 			if tier:
-				description="%d wood   ·   %d stone   ·   %d meat"%[P.units(book.stored.wood),P.units(book.stored.stone),P.units(book.stored.meat)]
-				if book.stored.fuel > 0: description+="\n%d fuel" % book.stored.fuel
+				var summary_width:=minf(465.,hud._safe_rect().size.x-8.)-40.
+				description="\n".join(_raw_balance_lines(book,book.stored,summary_width))
 				var stock:Dictionary=book.house_goods()
 				description+="\n%d planks   ·   %d blocks   ·   %d meals   ·   $%d"%[stock.planks,stock.blocks,stock.meal,stock.money]
 				description+="\nStop beside a stocked shelf to collect."
@@ -331,7 +338,10 @@ func refresh()->void:
 	var state:=str([tab,title.text,description,list])
 	if sheet_key==state:return
 	sheet_key=state
+	if tab=="Storage":
+		subtitle.size.x=minf(465.,safe.size.x-8.)-40.
 	subtitle.text=description
+	subtitle.accessibility_name=description if tab=="Storage" else ""
 	subtitle.visible=not description.is_empty()
 	for child in actions.get_children():
 		actions.remove_child(child)

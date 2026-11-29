@@ -150,7 +150,7 @@ func hint() -> String:
 	var stock := PackedStringArray()
 	for kind: String in world.Inventory.KINDS:
 		if world.inventory.storage_open(kind):
-			stock.append("%d %s" % [Rules.units(world.inventory.stored[kind]),world.Inventory.TITLES[kind].to_lower()])
+			stock.append("%d %s" % [world.inventory.display_units(kind,world.inventory.stored[kind]),world.Inventory.TITLES[kind].to_lower()])
 	var amounts := "Stored · " + " · ".join(stock) if not stock.is_empty() else ""
 	if house.tier == 0 or (upgrade_mark.visible and on_upgrade_side(world.actor.position)):
 		if visit == "done": return "Step off the plot to start the next upgrade."

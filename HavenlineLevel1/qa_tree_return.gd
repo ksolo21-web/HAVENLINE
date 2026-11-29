@@ -27,10 +27,13 @@ func still(label: String) -> void:
 func events_at(label: String, at: Vector3) -> Array:
 	return game.events.filter(func(e): return e.event == label and Vector2(e.x,e.z).distance_to(Vector2(at.x,at.z))<.03)
 
+func impact_count(id: String) -> int:
+	return game.events.filter(func(e): return e.event == "impact_wood" and e.get("source_id") == id).size()
+
 func harvest(id: String, at: Vector3, stream: bool) -> void:
 	target = at
 	var stored: Dictionary = game.inventory.stored.duplicate()
-	var hits_before := events_at("impact_wood",at).size()
+	var hits_before := impact_count(id)
 	var drop_before := events_at("deplete_wood",at).size()
 	var back_before := events_at("regrow_wood",at).size()
 	game.actor.position = at+Vector3(2.18,0,0)
@@ -90,7 +93,7 @@ func harvest(id: String, at: Vector3, stream: bool) -> void:
 	var measured := -1.
 	if depleted.size()>drop_before and regrown.size()>back_before:
 		measured=regrown[back_before].t-depleted[drop_before].t
-	var hit_count:=events_at("impact_wood",at).size()-hits_before
+	var hit_count:=impact_count(id)-hits_before
 	var loose_wood:=0
 	var carried_wood:=0
 	for token: String in yield_ids:
@@ -113,7 +116,7 @@ func stock_fixture() -> void:
 				ledger.payment(id,kind,false)
 		game._finish_purchase(id)
 	game._apply_hearth(true,false)
-	var stock := {"wood":7,"stone":4,"meat":3,"coal":2,"slate":5,"metal":6}
+	var stock := {"wood":7,"stone":4,"meat":3,"coal":2,"slate":5,"metal":6,"fuel":0}
 	for kind: String in stock:
 		for i in stock[kind]:
 			ledger.collect("tree-test-stored-%s-%d" % [kind,i],kind)

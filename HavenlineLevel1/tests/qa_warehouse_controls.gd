@@ -22,10 +22,19 @@ func tap(at:Vector2)->void:
 
 func pick(id:String)->bool:
 	await process_frame
-	for entry in dock.commands:
-		if entry[1]==id:
-			await tap(entry[0].get_global_rect().get_center())
-			return true
+	var visited := {}
+	while not visited.has(dock.list_page):
+		visited[dock.list_page] = true
+		var more: Button = null
+		for entry in dock.commands:
+			if entry[1] == id:
+				await tap(entry[0].get_global_rect().get_center())
+				return true
+			if entry[1] == "list_next":
+				more = entry[0]
+		if more == null: break
+		await tap(more.get_global_rect().get_center())
+		await process_frame
 	return false
 
 func photo(label:String)->void:

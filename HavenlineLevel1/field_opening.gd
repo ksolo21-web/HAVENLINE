@@ -491,12 +491,12 @@ func accept_contact(body: Node3D) -> bool:
 		return false
 	if body in trees:
 		lifecycle.record_strike(body)
-		_event("impact_wood",impact)
+		_event("impact_wood",impact,"",body)
 		present_character_contact(&"chop",impact)
 	elif body in rocks:
 		var kind: String = body.get_meta("resource_kind")
 		lifecycle.record_strike(body)
-		_event("impact_"+kind,impact)
+		_event("impact_"+kind,impact,"",body)
 		present_character_contact(&"mine",impact)
 		if body.phase == "mined": lifecycle.finish_harvest(body)
 	else:
@@ -511,14 +511,14 @@ func truck_contact(body:Node3D, origin:Vector3, hit:Vector3) -> bool:
 		tree_input_sequence = maxi(tree_input_sequence,int(body.last_sequence))+1
 		if not body.strike(ResourceTreeScript.TREE_ID,tree_input_sequence,origin,Vector3.ZERO,body.position-origin,hit,true):return false
 		lifecycle.record_strike(body)
-		_event("impact_wood",hit)
+		_event("impact_wood",hit,"",body)
 		return true
 	if body in rocks:
 		rock_input_sequence = maxi(rock_input_sequence,int(body.last_sequence))+1
 		if not body.strike(ResourceRockScript.ROCK_ID,rock_input_sequence,origin,Vector3.ZERO,true):return false
 		var kind: String = body.get_meta("resource_kind")
 		lifecycle.record_strike(body)
-		_event("impact_"+kind,hit)
+		_event("impact_"+kind,hit,"",body)
 		if body.phase=="mined": lifecycle.finish_harvest(body)
 		return true
 	if body is FieldEnemy and body in enemies and body.receive_hit(2,body.position-origin):
@@ -933,15 +933,18 @@ func change_accessibility(key: String) -> bool:
 	opening_hud.reflow()
 	return true
 
-func _event(id: String, at: Vector3, audio_id := "") -> void:
-	_record_field_event(id,at)
+func _event(id: String, at: Vector3, audio_id := "", source: Node3D = null) -> void:
+	_record_field_event(id,at,source)
 	if access.values.captions and access.CAPTIONS.has(id):
 		opening_hud.show_event_caption(access.CAPTIONS[id])
 	sound.set_listener_position(actor.global_position)
 	sound.emit_event(id if audio_id.is_empty() else audio_id,at)
 
-func _record_field_event(id: String, at: Vector3) -> void:
-	events.append({"event":id,"t":snappedf(simulation_time,.001),"x":snappedf(at.x,.01),"z":snappedf(at.z,.01)})
+func _record_field_event(id: String, at: Vector3, source: Node3D = null) -> void:
+	var record := {"event":id,"t":snappedf(simulation_time,.001),"x":snappedf(at.x,.01),"z":snappedf(at.z,.01)}
+	if source != null:
+		record["source_id"] = String(source.get_meta("field_source_id"))
+	events.append(record)
 	if events.size()>1024: events.pop_front()
 
 func _landed(kind: String, dest: String) -> void:

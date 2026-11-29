@@ -37,6 +37,7 @@ var graph_rects: Array[Rect2] = []
 var graph := AStar2D.new()
 var route_radius := -1.
 var route_stage := -1
+var route_revision := 0
 var access_cache := {}
 
 func install(host) -> void:
@@ -345,6 +346,7 @@ func obstacles() -> Array[Rect2]:
 	return bodies
 
 func _invalidate_routes() -> void:
+	route_revision += 1
 	access_cache.clear()
 	route_radius = -1.
 
@@ -378,13 +380,12 @@ func _prepare_graph(radius:float) -> void:
 		for j in i:
 			if _clear(graph.get_point_position(i),graph.get_point_position(j)): graph.connect_points(i,j)
 
-func next_waypoint(from:Vector3, to:Vector3, radius:=.26) -> Vector3:
-	if not world or not world.camp_active: return to
+func walking_path(from:Vector3, to:Vector3, radius:=.26) -> PackedVector2Array:
 	var a := xz(from)
 	var b := xz(to)
-	if not bounds().grow(.55).has_point(a) or not bounds().grow(.55).has_point(b): return to
+	if not world or not world.camp_active or not bounds().grow(.55).has_point(a) or not bounds().grow(.55).has_point(b):return PackedVector2Array([a,b])
 	if radius!=route_radius or route_stage!=world.inventory.build_order.size(): _prepare_graph(radius)
-	if _clear(a,b): return to
+	if _clear(a,b):return PackedVector2Array([a,b])
 	var start := graph.get_available_point_id()
 	graph.add_point(start,a)
 	var goal := graph.get_available_point_id()
@@ -397,8 +398,11 @@ func next_waypoint(from:Vector3, to:Vector3, radius:=.26) -> Vector3:
 	var path := graph.get_point_path(start,goal)
 	graph.remove_point(start)
 	graph.remove_point(goal)
-	if path.size()<2: return from
-	return Vector3(path[1].x,to.y,path[1].y)
+	return path
+
+func next_waypoint(from:Vector3, to:Vector3, radius:=.26) -> Vector3:
+	var path:=walking_path(from,to,radius)
+	return Vector3(path[1].x,to.y,path[1].y) if path.size()>=2 else from
 
 func _fit_map() -> void:
 	if not active or not is_inside_tree() or not map_camera.is_inside_tree() or not world.camera.is_inside_tree(): return

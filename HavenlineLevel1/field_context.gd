@@ -50,7 +50,7 @@ func _progress(world, id: String) -> float:
 		left += int(due[kind])
 	return 1. - float(left) / maxi(1,total)
 
-func _stock_ready(world) -> bool:
+func can_unload(world) -> bool:
 	var book: Dictionary = world.inventory.settlement
 	var cargo: Dictionary = world.inventory.hand_goods()
 	for kind: String in world.inventory.KINDS:
@@ -150,7 +150,7 @@ func _candidates(world, feet: Vector3, rows: Array) -> void:
 		var upgrade: bool = not selling and world.depot.on_upgrade_side(feet)
 		var anchor: Node3D = world.depot.upgrade_mark if upgrade else world.depot.apron
 		var distance: float = world.Reach.plot_distance(anchor,feet) if upgrade else world.depot.loading_distance(feet)
-		if (_stock_ready(world) if selling else _bill_available(world,depot_target)):
+		if (can_unload(world) if selling else _bill_available(world,depot_target)):
 			_add(rows,"deposit" if selling else "build","pad:"+depot_target,_edge(feet,anchor.global_position,distance),NEAR,0. if selling else _progress(world,depot_target))
 	for id: String in world.inventory.costs:
 		if id in world.Progress.STORAGE or (not world.exit_required.has(id) and not world.inventory.offer_open(id)):continue
@@ -201,7 +201,14 @@ func feedback(world) -> String:
 	elif id=="shelf":activity="Collect from the shelf"
 	elif kind=="enemy":return "Defending"
 	elif id == world.fuel_salvage.ID: activity = "Salvage fuel"
-	elif kind=="gather":return "Gathering"
+	elif kind=="gather":
+		var source:Node3D=world.lifecycle.loaded.get(id)
+		if not is_instance_valid(source) or source.get_meta("field_source_id","")!=id:return ""
+		var material:String=source.get_meta("resource_kind","")
+		if material=="wood":return "Chopping wood"
+		if material in world.lifecycle.MiningResources.KINDS:
+			return "Mining "+String(world.inventory.TITLES[material]).to_lower()
+		return ""
 	elif kind=="rescue":activity="Rescue survivor"
 	elif kind=="defense_repair":activity="Repair"
 	elif kind=="customer_service":activity="Serve the counter"

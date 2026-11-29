@@ -19,6 +19,14 @@ var meters := -1
 var destination := ""
 var octant := -1
 var at_plot := false
+var spoken_destination := ""
+var cargo_path := PackedVector2Array()
+var cargo_origin := Vector2.INF
+var cargo_apron := Vector2.INF
+var cargo_gate := -2
+var cargo_revision := -1
+var cargo_build_count := -1
+const CARGO_REPLAN_DISTANCE := .16
 
 func install(host, owner_hud) -> void:
 	world = host
@@ -29,7 +37,7 @@ func install(host, owner_hud) -> void:
 	# The covered and unfolded displays use the same logical font. Keep a stable
 	# width for every bearing, including the full unit after four-digit distances.
 	var longest := 0.
-	for title: String in ["Camp gate", "Camp plot", "Snow garage"]:
+	for title: String in ["Camp gate", "Camp plot", "Snow garage", "Storehouse"]:
 		for digit in 10:
 			var example := "%s  %s m" % [title,str(digit).repeat(4)]
 			longest = maxf(longest,TYPE.get_string_size(example,HORIZONTAL_ALIGNMENT_LEFT,-1,TYPE_SIZE).x)
@@ -125,7 +133,7 @@ func refresh() -> void:
 			show()
 			return
 	if world.field_env.is_inside_camp(feet):
-		hide()
+		if not _show_warehouse_route(feet,true): hide()
 		return
 	var flat := Vector2(feet.x,feet.z)
 	if not route.update(world,flat):
@@ -150,14 +158,57 @@ func refresh() -> void:
 	if hud.ticket.guide_supplies_bearing == world.camp_active:
 		hud.ticket.guide_supplies_bearing=not world.camp_active
 		hud.reflow()
-	_show_route(feet,"Camp gate" if world.camp_active else "Camp plot")
+	if not world.camp_active or not _show_warehouse_route(feet,false):
+		_show_route(feet,"Camp gate" if world.camp_active else "Camp plot")
 
 func _show_route(feet: Vector3, next_name: String) -> void:
 	var aim := Vector3(route.direction_target.x,feet.y,route.direction_target.y)
+	_point_to(feet,aim,route.distance,next_name)
+
+func _show_warehouse_route(feet:Vector3, inside:bool) -> bool:
+	if hud.nearby_threat or not world.depot.house or world.depot.house.tier<1:return false
+	if world.depot.at_loading_area(feet) or not world.context.can_unload(world):return false
+	# A local action retains its own instructions, including a nearby purchase.
+	var focus:Dictionary=world.context.descriptor
+	if not String(focus.get("kind","")).is_empty():
+		if focus.kind!="gather" or focus.state not in ["blocked_range","blocked_movement"]:return false
+	var start:=feet
+	if not inside:
+		if route.gate_index<0:return false
+		start=world.gates[route.gate_index].global_position
+	var apron:Vector3=world.depot.apron.global_position
+	var origin:=Vector2(start.x,start.z)
+	var gate:=-1 if inside else route.gate_index
+	var floor_plan=world.camp_layout
+	var current_map:bool=cargo_revision==floor_plan.route_revision and cargo_build_count==world.inventory.build_order.size()
+	var reuse:bool=current_map and gate==cargo_gate and Vector2(apron.x,apron.z)==cargo_apron
+	if reuse and not origin.is_equal_approx(cargo_origin):
+		# Move the readout with the player, but keep a valid next corner between replans.
+		reuse=inside and origin.distance_squared_to(cargo_origin)<CARGO_REPLAN_DISTANCE*CARGO_REPLAN_DISTANCE and cargo_path.size()>=2
+		if reuse:
+			var corner:=cargo_path[1]
+			reuse=(corner-origin).dot(corner-cargo_origin)>0. and is_equal_approx(floor_plan.route_radius,.26) and floor_plan._clear(origin,corner)
+	if not reuse:
+		cargo_path=floor_plan.walking_path(start,apron)
+		cargo_origin=origin
+		cargo_apron=Vector2(apron.x,apron.z)
+		cargo_gate=gate
+		cargo_revision=floor_plan.route_revision
+		cargo_build_count=world.inventory.build_order.size()
+	if cargo_path.size()<2:return false
+	var distance:=origin.distance_to(cargo_path[1]) if inside else route.distance+origin.distance_to(cargo_path[1])
+	for i in range(2,cargo_path.size()):distance+=cargo_path[i-1].distance_to(cargo_path[i])
+	var waypoint:Vector2=cargo_path[1] if inside else route.direction_target
+	var aim:=Vector3(waypoint.x,feet.y,waypoint.y)
+	_point_to(feet,aim,distance,"Storehouse","Storehouse" if inside else "Storehouse via camp gate")
+	return true
+
+func _point_to(feet:Vector3, aim:Vector3, distance:float, next_name:String, direction_name:="") -> void:
 	var camera: Camera3D = world.camera
 	var angle := (camera.unproject_position(aim)-camera.unproject_position(feet)).angle()
 	if absf(angle_difference(needle.rotation,angle))>.003: needle.rotation = angle
-	var next_meters := maxi(1,roundi(route.distance))
+	var next_meters := maxi(1,roundi(distance))
+	var spoken:String=next_name if direction_name.is_empty() else direction_name
 	var next_octant := posmod(roundi(angle/(PI/4.)),8)
 	reflow()
 	if destination!=next_name or meters!=next_meters:
@@ -167,7 +218,8 @@ func _show_route(feet: Vector3, next_name: String) -> void:
 		size.x = route_width
 		label.size.x = size.x-LABEL_LEFT-LABEL_RIGHT
 		octant = -1
-	if octant!=next_octant:
+	if octant!=next_octant or spoken_destination!=spoken:
 		octant=next_octant
-		label.accessibility_name = "%s, %d metres, %s on screen"%[destination,meters,OCTANTS[octant]]
+		spoken_destination=spoken
+		label.accessibility_name = "%s, %d metres, %s on screen"%[spoken,meters,OCTANTS[octant]]
 	show()
