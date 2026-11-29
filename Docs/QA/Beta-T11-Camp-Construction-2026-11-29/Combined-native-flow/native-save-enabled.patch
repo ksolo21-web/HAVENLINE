@@ -1,0 +1,14 @@
+--- old/qa_t11_touch/native_touch_route.gd
++++ new/qa_t11_touch/native_touch_route.gd
+@@ -150,11 +150,6 @@
+ 		world.field_ready and not world.persist_blocked and adapter.setup(world.inventory,world.field_save)):
+ 		done("boot")
+ 		return
+-	# Isolate file writes to the admission transaction; native controllers and
+-	# real player movement/gate physics stay enabled. Resource seeding/deposit
+-	# are explicit fixture operations, not claimed as a traversal interaction.
+-	world.persist_requested=false
+-	world.carry.set_physics_process(false)
+ 	admission.setup(world,adapter,writer and args.has("--t11-admit-synthetic-arrival"))
+ 	last_position=pos2()
+ 	safe_stick=root.get_visible_rect().get_center()
