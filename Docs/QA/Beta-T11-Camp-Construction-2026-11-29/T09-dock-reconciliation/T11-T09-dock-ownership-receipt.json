@@ -1,0 +1,805 @@
+{
+  "t09_runtime_commit": "43bb3ba45977c79d8ef5c45f04ae8574529125ba",
+  "t09_runtime_level1_tree": "ac8f59278809c34874e9b1e60195d45943e4034d",
+  "t09_wayfinding_evidence_commit": "9d2562455f38cacd1ecfdf8f9ce413d6586d43e8",
+  "t11_source_commit": "b58e274a5240b127b37fd5af710974f2ce57cb41",
+  "t11_dock_blob": "be67a5990e59bf1aa512de6dc212ee025bc9b10c",
+  "t09_dock_blob": "829a2ddfe2c1e6c352f4ff75aaa9408099aa0357",
+  "t09_opening_blob": "057d92dfdd52d6dc2d35c12c7a9433c8abba4591",
+  "baseline_tracked_entries": 979,
+  "runtime_files_changed": 2,
+  "source_hashes": {
+    "dock-candidate.gd": "2835358c52ff9dbb90559bb0227cc1f422e65313cdb76b9b0078d2f28ee82cfa",
+    "opening-candidate.gd": "749c91a5eda8acb21902670455a520dcb5384d870623c33f6dc2bfbe97b6612d",
+    "t09-dock-t11-ownership.patch": "dbdfbb3707e6d39e4d00910bacc2905578a241bfe5d59d2250fbc22f4b2b65cf",
+    "HavenlineLevel1/tests/qa_t09_second_pointer.gd": "7e977d19a15012bb98432f47d8ff9629bb997957fa8fdaf4fb9ff9eba8e2da14",
+    "rerun-touch.sh": "b25300d1cad3c242d80374ccb966ed121418aa082643c01c3a47e50bc1aafb45",
+    "run.sh": "b8798566307c097c5c9fb88bfe1e804a16d739adb21fc8cd2693c18c5ff8aaee"
+  },
+  "patch_git_stat": "22\t1\tHavenlineLevel1/field_camp_dock.gd\n1\t0\tHavenlineLevel1/field_opening.gd",
+  "suites": {
+    "green-wayfinding": {
+      "count": 35,
+      "passed": 35,
+      "failed": [],
+      "engine_exit": 0,
+      "log_sha256": "dbab89b6d06ae0cdd43086acd4a89680cd69e74218f530f8162aeb6cd7673f4e",
+      "readback": {
+        "checks": {
+          "Fold7-cover arrow and distance are accessible without color": true,
+          "Fold7-cover both complete labels fit at 1, 101, world limit and 9999 metres": true,
+          "Fold7-cover fits safe canvas and clears controls": true,
+          "Fold7-cover rotated arrow clears the distance in all eight directions": true,
+          "Fold7-cover uses real camera heading": true,
+          "Fold7-inner arrow and distance are accessible without color": true,
+          "Fold7-inner both complete labels fit at 1, 101, world limit and 9999 metres": true,
+          "Fold7-inner fits safe canvas and clears controls": true,
+          "Fold7-inner rotated arrow clears the distance in all eight directions": true,
+          "Fold7-inner uses real camera heading": true,
+          "Fold7-landscape arrow and distance are accessible without color": true,
+          "Fold7-landscape both complete labels fit at 1, 101, world limit and 9999 metres": true,
+          "Fold7-landscape fits safe canvas and clears controls": true,
+          "Fold7-landscape rotated arrow clears the distance in all eight directions": true,
+          "Fold7-landscape uses real camera heading": true,
+          "dead player has no guide": true,
+          "disabled gate reroutes to remaining real entrance": true,
+          "far corner has a reach distance": true,
+          "following displayed heading opens and enters physical gate 0": true,
+          "following displayed heading opens and enters physical gate 1": true,
+          "heading reacts to live camera yaw": true,
+          "home hides guide": true,
+          "no offered gate with both entrances unavailable": true,
+          "plot arrival hides marker": true,
+          "stage 1 all 7 outside routes stay dry and enter a real doorway": true,
+          "stage 1 gate 0 current position and distance": true,
+          "stage 1 gate 1 current position and distance": true,
+          "stage 2 all 7 outside routes stay dry and enter a real doorway": true,
+          "stage 2 gate 0 current position and distance": true,
+          "stage 2 gate 1 current position and distance": true,
+          "stage 3 all 7 outside routes stay dry and enter a real doorway": true,
+          "stage 3 gate 0 current position and distance": true,
+          "stage 3 gate 1 current position and distance": true,
+          "unpaid marker leads to exact first plot": true,
+          "unpaid route goes around west inlet": true
+        },
+        "samples": {
+          "Fold7-cover": {
+            "arrow_degrees": -108.500935909292,
+            "distance": 703.912602543831,
+            "font_max_advance": 180.0,
+            "gate": 1,
+            "label": "Camp gate  704 m",
+            "panel_width": 268.0,
+            "physical_window": "(360, 840)",
+            "visible": true,
+            "waypoint": "(6.12, 0.0)"
+          },
+          "Fold7-inner": {
+            "arrow_degrees": -108.500935909292,
+            "distance": 703.912602543831,
+            "font_max_advance": 180.0,
+            "gate": 1,
+            "label": "Camp gate  704 m",
+            "panel_width": 268.0,
+            "physical_window": "(492, 546)",
+            "visible": true,
+            "waypoint": "(6.12, 0.0)"
+          },
+          "Fold7-landscape": {
+            "arrow_degrees": -108.500935909292,
+            "distance": 703.912602543831,
+            "font_max_advance": 180.0,
+            "gate": 1,
+            "label": "Camp gate  704 m",
+            "panel_width": 268.0,
+            "physical_window": "(840, 360)",
+            "visible": true,
+            "waypoint": "(6.12, 0.0)"
+          },
+          "first-plot": {
+            "arrow_degrees": -45.3786840152975,
+            "distance": 60.5999984741211,
+            "gate": -1,
+            "label": "Camp plot  61 m",
+            "visible": true,
+            "waypoint": "(0.0, 2.4)"
+          },
+          "stage-1-gate-0": {
+            "arrow_degrees": -45.3786840152975,
+            "distance": 5.00000011920929,
+            "gate": 0,
+            "label": "Camp gate  5 m",
+            "visible": true,
+            "waypoint": "(0.0, 5.12)"
+          },
+          "stage-1-gate-1": {
+            "arrow_degrees": -157.689328688893,
+            "distance": 5.00000011920929,
+            "gate": 1,
+            "label": "Camp gate  5 m",
+            "visible": true,
+            "waypoint": "(6.12, 0.0)"
+          },
+          "stage-2-gate-0": {
+            "arrow_degrees": -45.3786771851083,
+            "distance": 5.00000011920929,
+            "gate": 0,
+            "label": "Camp gate  5 m",
+            "visible": true,
+            "waypoint": "(0.0, 6.12)"
+          },
+          "stage-2-gate-1": {
+            "arrow_degrees": -157.689328688893,
+            "distance": 5.00000011920929,
+            "gate": 1,
+            "label": "Camp gate  5 m",
+            "visible": true,
+            "waypoint": "(8.62, 0.0)"
+          },
+          "stage-3-gate-0": {
+            "arrow_degrees": -45.3786840152975,
+            "distance": 4.99999964237213,
+            "gate": 0,
+            "label": "Camp gate  5 m",
+            "visible": true,
+            "waypoint": "(0.0, 6.52)"
+          },
+          "stage-3-gate-1": {
+            "arrow_degrees": -157.689328688893,
+            "distance": 5.00000011920929,
+            "gate": 1,
+            "label": "Camp gate  5 m",
+            "visible": true,
+            "waypoint": "(11.12, 0.0)"
+          }
+        }
+      }
+    },
+    "green-camp-entry": {
+      "count": 20,
+      "passed": 20,
+      "failed": [],
+      "engine_exit": 0,
+      "log_sha256": "083d51a3867067c9be75bd48682da21a7ce707be389cbdf6748029da7568bdcd",
+      "readback": {
+        "Pack presents the choice below balances with identical accessible text": true,
+        "a locked bay or empty pack does not offer a return": true,
+        "absent passable entrances suppress the new return choice": true,
+        "actual held wood and a reachable wood bay give the option": true,
+        "already inside or loading does not offer a field return": true,
+        "camp without an earned storehouse never promises unloading": true,
+        "closing Pack leaves a temporary, touch-through and polite optional hint": true,
+        "gate 0 entry actual threshold and open leaf": true,
+        "gate 0 entry orbit changes with sanctuary on the crossing tick": true,
+        "gate 0 exit actual threshold and open leaf": true,
+        "gate 0 exit orbit changes with sanctuary on the crossing tick": true,
+        "gate 0 visible accessible entry clears immediately on exit": true,
+        "gate 1 entry actual threshold and open leaf": true,
+        "gate 1 entry orbit changes with sanctuary on the crossing tick": true,
+        "gate 1 exit actual threshold and open leaf": true,
+        "gate 1 exit orbit changes with sanctuary on the crossing tick": true,
+        "gate 1 visible accessible entry clears immediately on exit": true,
+        "paid spawn, placement or stationary perimeter change does not announce entry": true,
+        "threat suppresses both cargo choices without clearing the gate route": true,
+        "unpaid spawn and empty pack have no arrival or return prompt": true
+      }
+    },
+    "green-gate-routes": {
+      "count": 22,
+      "passed": 22,
+      "failed": [],
+      "engine_exit": 0,
+      "log_sha256": "e614f4b8522cfff7faffb5500ee514f02081ea586abbc339b936518f0c3b0365",
+      "readback": {
+        "checks": [
+          "paid helper physically rescued",
+          "gate-south inbound empty worker",
+          "gate-south outbound empty worker",
+          "gate-east inbound empty worker",
+          "gate-east outbound empty worker",
+          "gate-south inbound loaded worker",
+          "gate-south outbound loaded worker",
+          "gate-east inbound loaded worker",
+          "gate-east outbound loaded worker",
+          "gate-south opposing loaded worker from outside",
+          "gate-south opposing loaded worker from inside",
+          "gate-east opposing loaded worker from outside",
+          "gate-east opposing loaded worker from inside",
+          "legacy save beside wall 0 recovers to its own side -1.0",
+          "legacy save beside wall 0 recovers to its own side 1.0",
+          "legacy save beside wall 1 recovers to its own side -1.0",
+          "legacy save beside wall 1 recovers to its own side 1.0",
+          "legacy save beside wall 2 recovers to its own side -1.0",
+          "legacy save beside wall 2 recovers to its own side 1.0",
+          "legacy save beside wall 3 recovers to its own side -1.0",
+          "legacy save beside wall 3 recovers to its own side 1.0",
+          "congestion preserves the live mixed cargo ledger"
+        ],
+        "errors": [],
+        "transits": [
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "gate_local_finish": "(0.0, 0.0, -3.016998)",
+            "reached": true,
+            "routed_by_gate": true,
+            "test": "gate-south inbound empty worker",
+            "ticks": 175
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "gate_local_finish": "(0.0, 0.0, 3.016999)",
+            "reached": true,
+            "routed_by_gate": true,
+            "test": "gate-south outbound empty worker",
+            "ticks": 191
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "gate_local_finish": "(0.0, 0.0, -3.016996)",
+            "reached": true,
+            "routed_by_gate": true,
+            "test": "gate-east inbound empty worker",
+            "ticks": 159
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "gate_local_finish": "(0.0, 0.0, 3.016996)",
+            "reached": true,
+            "routed_by_gate": true,
+            "test": "gate-east outbound empty worker",
+            "ticks": 191
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 6,
+              "metal": 0,
+              "slate": 0,
+              "stone": 6,
+              "wood": 6
+            },
+            "gate_local_finish": "(0.0, 0.0, -3.01445)",
+            "reached": true,
+            "routed_by_gate": true,
+            "test": "gate-south inbound loaded worker",
+            "ticks": 178
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 6,
+              "metal": 0,
+              "slate": 0,
+              "stone": 6,
+              "wood": 6
+            },
+            "gate_local_finish": "(0.0, 0.0, 3.014451)",
+            "reached": true,
+            "routed_by_gate": true,
+            "test": "gate-south outbound loaded worker",
+            "ticks": 210
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 6,
+              "metal": 0,
+              "slate": 0,
+              "stone": 6,
+              "wood": 6
+            },
+            "gate_local_finish": "(0.0, 0.0, -3.014446)",
+            "reached": true,
+            "routed_by_gate": true,
+            "test": "gate-east inbound loaded worker",
+            "ticks": 194
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 6,
+              "metal": 0,
+              "slate": 0,
+              "stone": 6,
+              "wood": 6
+            },
+            "gate_local_finish": "(0.0, 0.0, 3.014447)",
+            "reached": true,
+            "routed_by_gate": true,
+            "test": "gate-east outbound loaded worker",
+            "ticks": 210
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 6,
+              "metal": 0,
+              "slate": 0,
+              "stone": 6,
+              "wood": 6
+            },
+            "min_spacing_m": 0.741717517375946,
+            "player_clear": true,
+            "test": "gate-south opposing loaded worker from outside",
+            "ticks": 253,
+            "worker_clear": true,
+            "worker_yielded": true
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 6,
+              "metal": 0,
+              "slate": 0,
+              "stone": 6,
+              "wood": 6
+            },
+            "min_spacing_m": 0.741054892539978,
+            "player_clear": true,
+            "test": "gate-south opposing loaded worker from inside",
+            "ticks": 221,
+            "worker_clear": true,
+            "worker_yielded": true
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 6,
+              "metal": 0,
+              "slate": 0,
+              "stone": 6,
+              "wood": 6
+            },
+            "min_spacing_m": 0.741723597049713,
+            "player_clear": true,
+            "test": "gate-east opposing loaded worker from outside",
+            "ticks": 253,
+            "worker_clear": true,
+            "worker_yielded": true
+          },
+          {
+            "cargo": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 6,
+              "metal": 0,
+              "slate": 0,
+              "stone": 6,
+              "wood": 6
+            },
+            "min_spacing_m": 0.740948557853699,
+            "player_clear": true,
+            "test": "gate-east opposing loaded worker from inside",
+            "ticks": 221,
+            "worker_clear": true,
+            "worker_yielded": true
+          }
+        ]
+      }
+    },
+    "green-touch-resume": {
+      "count": 9,
+      "passed": 9,
+      "failed": [],
+      "engine_exit": 0,
+      "log_sha256": "875bb643e1c14002c318bfa6ebf23c0d0e3a1fa6d458a532cfccd07d82730f8a",
+      "readback": {
+        "checks": {
+          "HUD holds its finger": true,
+          "background releases drag without Android up event": true,
+          "drag present before background": true,
+          "edge feedback leaves the drag origin and delta intact": true,
+          "edge feedback remains fully visible": true,
+          "fold releases both contacts": true,
+          "interrupted HUD accepts future touches": true,
+          "same Android finger ID can steer after resume": true,
+          "two fingers pinch before folding": true
+        },
+        "suite": "touch_resume"
+      }
+    },
+    "red-cover": {
+      "count": 10,
+      "passed": 8,
+      "failed": [
+        "second dock touch never hands off to field",
+        "second drag after first up never moves or pinches"
+      ],
+      "engine_exit": 1,
+      "log_sha256": "a7fcd81ce62f3888d6f98e49167d2d966850b66eea6646138f8eea2e2b152319",
+      "readback": {
+        "checks": {
+          "canceled second ID can steer again": true,
+          "first controlled Pack": true,
+          "fold clears first and second ownership": true,
+          "folded same ID can start a new field gesture": true,
+          "independent field finger can steer during dock hold": true,
+          "no transaction or second command": true,
+          "released ID can use Build normally": true,
+          "second dock touch never hands off to field": false,
+          "second drag after first up never moves or pinches": false,
+          "two genuine field fingers still pinch": true
+        },
+        "cover": true,
+        "safe": "[P: (16.0, 16.0), S: (688.0, 1564.0)]",
+        "samples": {
+          "first_released_second_dragged": {
+            "camera_touch_count": 1,
+            "dock": -2,
+            "movement": 13,
+            "pinch": false,
+            "tab": "Pack"
+          },
+          "second_down": {
+            "camera_touch_count": 1,
+            "dock": 12,
+            "movement": 13,
+            "pinch": false,
+            "tab": "Pack"
+          }
+        },
+        "viewport": "(720, 1596)"
+      }
+    },
+    "red-inner": {
+      "count": 10,
+      "passed": 5,
+      "failed": [
+        "canceled second ID can steer again",
+        "folded same ID can start a new field gesture",
+        "second dock touch never hands off to field",
+        "second drag after first up never moves or pinches",
+        "two genuine field fingers still pinch"
+      ],
+      "engine_exit": 1,
+      "log_sha256": "a70502761bc9215d0e266ab844456ed16529c0976c4e8eae4ecea283dd21af4d",
+      "readback": {
+        "checks": {
+          "canceled second ID can steer again": false,
+          "first controlled Pack": true,
+          "fold clears first and second ownership": true,
+          "folded same ID can start a new field gesture": false,
+          "independent field finger can steer during dock hold": true,
+          "no transaction or second command": true,
+          "released ID can use Build normally": true,
+          "second dock touch never hands off to field": false,
+          "second drag after first up never moves or pinches": false,
+          "two genuine field fingers still pinch": false
+        },
+        "cover": false,
+        "safe": "[P: (16.0, 16.0), S: (767.0, 688.0)]",
+        "samples": {
+          "first_released_second_dragged": {
+            "camera_touch_count": 1,
+            "dock": -2,
+            "movement": 13,
+            "pinch": false,
+            "tab": "Pack"
+          },
+          "second_down": {
+            "camera_touch_count": 1,
+            "dock": 12,
+            "movement": 13,
+            "pinch": false,
+            "tab": "Pack"
+          }
+        },
+        "viewport": "(1092, 984)"
+      }
+    },
+    "green-cover": {
+      "count": 10,
+      "passed": 10,
+      "failed": [],
+      "engine_exit": 0,
+      "log_sha256": "a0eaffe85e0edc5572f2025d562a3dd89b673777a70fdcf5293b29b91ec84d78",
+      "readback": {
+        "checks": {
+          "canceled second ID can steer again": true,
+          "first controlled Pack": true,
+          "fold clears first and second ownership": true,
+          "folded same ID can start a new field gesture": true,
+          "independent field finger can steer during dock hold": true,
+          "no transaction or second command": true,
+          "released ID can use Build normally": true,
+          "second dock touch never hands off to field": true,
+          "second drag after first up never moves or pinches": true,
+          "two genuine field fingers still pinch": true
+        },
+        "cover": true,
+        "safe": "[P: (16.0, 16.0), S: (688.0, 1564.0)]",
+        "samples": {
+          "first_released_second_dragged": {
+            "camera_touch_count": 0,
+            "dock": -2,
+            "movement": -1,
+            "pinch": false,
+            "tab": "Pack"
+          },
+          "second_down": {
+            "camera_touch_count": 0,
+            "dock": 12,
+            "movement": -1,
+            "pinch": false,
+            "tab": "Pack"
+          }
+        },
+        "viewport": "(720, 1596)"
+      }
+    },
+    "green-inner": {
+      "count": 10,
+      "passed": 7,
+      "failed": [
+        "canceled second ID can steer again",
+        "folded same ID can start a new field gesture",
+        "two genuine field fingers still pinch"
+      ],
+      "engine_exit": 1,
+      "log_sha256": "4b972c1353f5ad47a5149cd04db0e5400157a164c7a0f2712fea2f384c06fc80",
+      "readback": {
+        "checks": {
+          "canceled second ID can steer again": false,
+          "first controlled Pack": true,
+          "fold clears first and second ownership": true,
+          "folded same ID can start a new field gesture": false,
+          "independent field finger can steer during dock hold": true,
+          "no transaction or second command": true,
+          "released ID can use Build normally": true,
+          "second dock touch never hands off to field": true,
+          "second drag after first up never moves or pinches": true,
+          "two genuine field fingers still pinch": false
+        },
+        "cover": false,
+        "safe": "[P: (16.0, 16.0), S: (767.0, 688.0)]",
+        "samples": {
+          "first_released_second_dragged": {
+            "camera_touch_count": 0,
+            "dock": -2,
+            "movement": -1,
+            "pinch": false,
+            "tab": "Pack"
+          },
+          "second_down": {
+            "camera_touch_count": 0,
+            "dock": 12,
+            "movement": -1,
+            "pinch": false,
+            "tab": "Pack"
+          }
+        },
+        "viewport": "(1092, 984)"
+      }
+    },
+    "final-red-cover": {
+      "count": 14,
+      "passed": 12,
+      "failed": [
+        "second dock touch never hands off to field",
+        "second drag after first up never moves or pinches"
+      ],
+      "engine_exit": 1,
+      "log_sha256": "a6d3f09f6094e009e6dedf22a1660ff811d0a80f125ee3fe3a6a4582c7ae78e6",
+      "readback": {
+        "checks": {
+          "canceled second ID can steer again": true,
+          "first controlled Pack": true,
+          "fold clears first and second ownership": true,
+          "folded same ID can start a new field gesture": true,
+          "independent field finger can steer during dock hold": true,
+          "left accessibility preference places idle joystick on that safe side": true,
+          "left joystick setting preserves movement from opposite field side": true,
+          "no transaction or second command": true,
+          "released ID can use Build normally": true,
+          "right accessibility preference places idle joystick on that safe side": true,
+          "right joystick setting preserves movement from opposite field side": true,
+          "second dock touch never hands off to field": false,
+          "second drag after first up never moves or pinches": false,
+          "two genuine field fingers still pinch": true
+        },
+        "cover": true,
+        "safe": "[P: (16.0, 16.0), S: (688.0, 1564.0)]",
+        "samples": {
+          "first_released_second_dragged": {
+            "camera_touch_count": 1,
+            "dock": -2,
+            "movement": 13,
+            "pinch": false,
+            "tab": "Pack"
+          },
+          "left_stick_rest": "(81.64, 1426.0)",
+          "right_stick_rest": "(638.36, 1426.0)",
+          "second_down": {
+            "camera_touch_count": 1,
+            "dock": 12,
+            "movement": 13,
+            "pinch": false,
+            "tab": "Pack"
+          }
+        },
+        "viewport": "(720, 1596)"
+      }
+    },
+    "final-red-inner": {
+      "count": 14,
+      "passed": 12,
+      "failed": [
+        "second dock touch never hands off to field",
+        "second drag after first up never moves or pinches"
+      ],
+      "engine_exit": 1,
+      "log_sha256": "8adfb9e68ffbed48ffe2dabfce54d253f63b7ca7c13e7ebe8e386fe500c09161",
+      "readback": {
+        "checks": {
+          "canceled second ID can steer again": true,
+          "first controlled Pack": true,
+          "fold clears first and second ownership": true,
+          "folded same ID can start a new field gesture": true,
+          "independent field finger can steer during dock hold": true,
+          "left accessibility preference places idle joystick on that safe side": true,
+          "left joystick setting preserves movement from opposite field side": true,
+          "no transaction or second command": true,
+          "released ID can use Build normally": true,
+          "right accessibility preference places idle joystick on that safe side": true,
+          "right joystick setting preserves movement from opposite field side": true,
+          "second dock touch never hands off to field": false,
+          "second drag after first up never moves or pinches": false,
+          "two genuine field fingers still pinch": true
+        },
+        "cover": false,
+        "safe": "[P: (16.0, 16.0), S: (767.0, 688.0)]",
+        "samples": {
+          "first_released_second_dragged": {
+            "camera_touch_count": 1,
+            "dock": -2,
+            "movement": 13,
+            "pinch": false,
+            "tab": "Pack"
+          },
+          "left_stick_rest": "(81.64, 569.0)",
+          "right_stick_rest": "(717.36, 569.0)",
+          "second_down": {
+            "camera_touch_count": 1,
+            "dock": 12,
+            "movement": 13,
+            "pinch": false,
+            "tab": "Pack"
+          }
+        },
+        "viewport": "(1092, 984)"
+      }
+    },
+    "final-green-cover": {
+      "count": 14,
+      "passed": 14,
+      "failed": [],
+      "engine_exit": 0,
+      "log_sha256": "9076de9e91d8d36b2e91df32645368906d409956fa0b72b0f58891646b260235",
+      "readback": {
+        "checks": {
+          "canceled second ID can steer again": true,
+          "first controlled Pack": true,
+          "fold clears first and second ownership": true,
+          "folded same ID can start a new field gesture": true,
+          "independent field finger can steer during dock hold": true,
+          "left accessibility preference places idle joystick on that safe side": true,
+          "left joystick setting preserves movement from opposite field side": true,
+          "no transaction or second command": true,
+          "released ID can use Build normally": true,
+          "right accessibility preference places idle joystick on that safe side": true,
+          "right joystick setting preserves movement from opposite field side": true,
+          "second dock touch never hands off to field": true,
+          "second drag after first up never moves or pinches": true,
+          "two genuine field fingers still pinch": true
+        },
+        "cover": true,
+        "safe": "[P: (16.0, 16.0), S: (688.0, 1564.0)]",
+        "samples": {
+          "first_released_second_dragged": {
+            "camera_touch_count": 0,
+            "dock": -2,
+            "movement": -1,
+            "pinch": false,
+            "tab": "Pack"
+          },
+          "left_stick_rest": "(81.64, 1426.0)",
+          "right_stick_rest": "(638.36, 1426.0)",
+          "second_down": {
+            "camera_touch_count": 0,
+            "dock": 12,
+            "movement": -1,
+            "pinch": false,
+            "tab": "Pack"
+          }
+        },
+        "viewport": "(720, 1596)"
+      }
+    },
+    "final-green-inner": {
+      "count": 14,
+      "passed": 14,
+      "failed": [],
+      "engine_exit": 0,
+      "log_sha256": "34df8f753c772b06070c47cf8ae3d4db2be46a3fe7470926572d1ede799159a7",
+      "readback": {
+        "checks": {
+          "canceled second ID can steer again": true,
+          "first controlled Pack": true,
+          "fold clears first and second ownership": true,
+          "folded same ID can start a new field gesture": true,
+          "independent field finger can steer during dock hold": true,
+          "left accessibility preference places idle joystick on that safe side": true,
+          "left joystick setting preserves movement from opposite field side": true,
+          "no transaction or second command": true,
+          "released ID can use Build normally": true,
+          "right accessibility preference places idle joystick on that safe side": true,
+          "right joystick setting preserves movement from opposite field side": true,
+          "second dock touch never hands off to field": true,
+          "second drag after first up never moves or pinches": true,
+          "two genuine field fingers still pinch": true
+        },
+        "cover": false,
+        "safe": "[P: (16.0, 16.0), S: (767.0, 688.0)]",
+        "samples": {
+          "first_released_second_dragged": {
+            "camera_touch_count": 0,
+            "dock": -2,
+            "movement": -1,
+            "pinch": false,
+            "tab": "Pack"
+          },
+          "left_stick_rest": "(81.64, 569.0)",
+          "right_stick_rest": "(717.36, 569.0)",
+          "second_down": {
+            "camera_touch_count": 0,
+            "dock": 12,
+            "movement": -1,
+            "pinch": false,
+            "tab": "Pack"
+          }
+        },
+        "viewport": "(1092, 984)"
+      }
+    }
+  },
+  "boundary": "Godot 4.7.2 headless, engine-delivered synthetic inputs, disposable save profiles. No physical fold, rendering, installed app, production files, release approval, or funded sale claimed."
+}
