@@ -1,0 +1,250 @@
+{
+  "previous_commit": "583158e4206e0d1aaa481eb67dec2d7656c311ca",
+  "commit": "9bd3b7b56ff6bd1a3cb1fc1b888c333e6308d42f",
+  "isolated_fuel": {
+    "pry_fuel": {
+      "rate": 44100,
+      "matched_samples": 22050,
+      "start_sample_shift": 53248,
+      "aligned_r": 1.0,
+      "peak_absolute_difference": 0.0,
+      "rms_relative_error_db": -240.0
+    },
+    "drop_fuel": {
+      "rate": 44100,
+      "matched_samples": 22050,
+      "start_sample_shift": 57344,
+      "aligned_r": 0.9996610808040012,
+      "peak_absolute_difference": 0.018419981002807617,
+      "rms_relative_error_db": -25.694
+    },
+    "deposit_fuel": {
+      "rate": 44100,
+      "matched_samples": 22050,
+      "start_sample_shift": 98304,
+      "aligned_r": 1.0,
+      "peak_absolute_difference": 0.0,
+      "rms_relative_error_db": -240.0
+    }
+  },
+  "mixes": {
+    "Field": {
+      "ogg_sha256": "bd5255644a4e11f018115e8ccd888fd7184a89ff5ed523f156430ea61b57dd2f",
+      "different_whole_live_take": true,
+      "source_audio_blob_unchanged": true,
+      "game_events": 114,
+      "capture_frames_lost": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ogg_decoded_peak_dbfs": -4.56,
+      "ogg_full_scale_samples": 0,
+      "duration_s": "25.919979",
+      "same_take_full_bus_sum_correlation": 0.9999999999995333,
+      "same_take_resolved_masking": {
+        "defeat": {
+          "total": 1,
+          "isolated": 0,
+          "median_vs_music_db": 4.45,
+          "median_vs_bed_db": 3.39,
+          "median_vs_bed_350_4500_hz_db": 6.75,
+          "under_music": 0,
+          "under_bed": 0
+        },
+        "deplete_stone": {
+          "total": 2,
+          "isolated": 0,
+          "median_vs_music_db": 5.46,
+          "median_vs_bed_db": 3.96,
+          "median_vs_bed_350_4500_hz_db": 5.88,
+          "under_music": 0,
+          "under_bed": 0
+        },
+        "deplete_wood": {
+          "total": 4,
+          "isolated": 0,
+          "median_vs_music_db": 1.7,
+          "median_vs_bed_db": -0.02,
+          "median_vs_bed_350_4500_hz_db": -1.54,
+          "under_music": 1,
+          "under_bed": 2
+        },
+        "drop_stone": {
+          "total": 2,
+          "isolated": 0,
+          "median_vs_music_db": 5.46,
+          "median_vs_bed_db": 3.96,
+          "median_vs_bed_350_4500_hz_db": 5.88,
+          "under_music": 0,
+          "under_bed": 0
+        },
+        "drop_wood": {
+          "total": 5,
+          "isolated": 1,
+          "median_vs_music_db": 3.37,
+          "median_vs_bed_db": 2.11,
+          "median_vs_bed_350_4500_hz_db": 4.51,
+          "under_music": 0,
+          "under_bed": 0
+        },
+        "enemy_attack": {
+          "total": 2,
+          "isolated": 1,
+          "median_vs_music_db": 4.09,
+          "median_vs_bed_db": 0.54,
+          "median_vs_bed_350_4500_hz_db": 3.19,
+          "under_music": 0,
+          "under_bed": 0
+        },
+        "hit": {
+          "total": 3,
+          "isolated": 0,
+          "median_vs_music_db": 3.54,
+          "median_vs_bed_db": 1.75,
+          "median_vs_bed_350_4500_hz_db": 4.91,
+          "under_music": 0,
+          "under_bed": 1
+        },
+        "impact_stone": {
+          "total": 5,
+          "isolated": 4,
+          "median_vs_music_db": 4.67,
+          "median_vs_bed_db": 3.6,
+          "median_vs_bed_350_4500_hz_db": 6.86,
+          "under_music": 0,
+          "under_bed": 0
+        },
+        "impact_wood": {
+          "total": 14,
+          "isolated": 13,
+          "median_vs_music_db": 5.82,
+          "median_vs_bed_db": 5.05,
+          "median_vs_bed_350_4500_hz_db": 2.38,
+          "under_music": 0,
+          "under_bed": 1
+        },
+        "meat": {
+          "total": 1,
+          "isolated": 0,
+          "median_vs_music_db": 4.45,
+          "median_vs_bed_db": 3.39,
+          "median_vs_bed_350_4500_hz_db": 6.75,
+          "under_music": 0,
+          "under_bed": 0
+        },
+        "pickup_full": {
+          "total": 5,
+          "isolated": 0,
+          "median_vs_music_db": 6.46,
+          "median_vs_bed_db": 3.46,
+          "median_vs_bed_350_4500_hz_db": 8.33,
+          "under_music": 1,
+          "under_bed": 1
+        },
+        "pickup_partial": {
+          "total": 5,
+          "isolated": 0,
+          "median_vs_music_db": 6.46,
+          "median_vs_bed_db": 3.46,
+          "median_vs_bed_350_4500_hz_db": 8.33,
+          "under_music": 1,
+          "under_bed": 1
+        },
+        "player_attack": {
+          "total": 3,
+          "isolated": 0,
+          "median_vs_music_db": 3.54,
+          "median_vs_bed_db": 1.75,
+          "median_vs_bed_350_4500_hz_db": 4.91,
+          "under_music": 0,
+          "under_bed": 1
+        },
+        "player_hurt": {
+          "total": 2,
+          "isolated": 2,
+          "median_vs_music_db": 11.37,
+          "median_vs_bed_db": 9.43,
+          "median_vs_bed_350_4500_hz_db": 7.72,
+          "under_music": 0,
+          "under_bed": 0
+        },
+        "step_snow": {
+          "total": 25,
+          "isolated": 21,
+          "median_vs_music_db": -1.63,
+          "median_vs_bed_db": -3.69,
+          "median_vs_bed_350_4500_hz_db": -1.27,
+          "under_music": 17,
+          "under_bed": 18
+        },
+        "swing": {
+          "total": 23,
+          "isolated": 19,
+          "median_vs_music_db": -10.93,
+          "median_vs_bed_db": -11.66,
+          "median_vs_bed_350_4500_hz_db": -7.35,
+          "under_music": 18,
+          "under_bed": 18
+        }
+      }
+    },
+    "Fuel": {
+      "ogg_sha256": "44be644c83a47e111b2d6d4d26daae8240cda4ccadd463eda6f86211f142611d",
+      "different_whole_live_take": true,
+      "source_audio_blob_unchanged": true,
+      "game_events": 18,
+      "capture_frames_lost": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ogg_decoded_peak_dbfs": -8.096,
+      "ogg_full_scale_samples": 0,
+      "duration_s": "7.808417",
+      "same_take_full_bus_sum_correlation": 0.9999999999993432,
+      "same_take_resolved_masking": {
+        "pry_fuel": {
+          "cue_marker": 139264,
+          "signal_onset": 143755,
+          "onset_ms_from_marker": 101.8,
+          "cue_dbfs": -25.522,
+          "cue_vs_music_db": 3.486,
+          "cue_vs_bed_db": 2.37,
+          "cue_vs_bed_350_4500_hz_db": 7.499,
+          "cue_vs_rest_db": 2.37,
+          "cue_vs_rest_350_4500_hz_db": 7.499
+        },
+        "drop_fuel": {
+          "cue_marker": 163840,
+          "signal_onset": 164266,
+          "onset_ms_from_marker": 9.7,
+          "cue_dbfs": -25.075,
+          "cue_vs_music_db": 5.795,
+          "cue_vs_bed_db": 4.342,
+          "cue_vs_bed_350_4500_hz_db": 2.228,
+          "cue_vs_rest_db": 4.342,
+          "cue_vs_rest_350_4500_hz_db": 2.228
+        },
+        "deposit_fuel": {
+          "cue_marker": 315392,
+          "signal_onset": 315466,
+          "onset_ms_from_marker": 1.7,
+          "cue_dbfs": -23.131,
+          "cue_vs_music_db": 9.008,
+          "cue_vs_bed_db": 6.932,
+          "cue_vs_bed_350_4500_hz_db": 5.51,
+          "cue_vs_rest_db": 6.932,
+          "cue_vs_rest_350_4500_hz_db": 5.51
+        }
+      }
+    }
+  },
+  "claim": "Native full performances have separately scheduled mixer blocks, looping ambience and music start phase. Their master hashes differ. The source bank and cue gain rules are unchanged. Every isolated output below is measured directly from losslessly decoded PCM and independently correlated."
+}
