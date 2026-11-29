@@ -1,0 +1,115 @@
+{
+  "reviewed_scene": "res://field_opening.tscn",
+  "engine": "Godot 4.7.2 stable on Linux",
+  "mesh_generation": {
+    "job": "01a227a3-b170-7702-a103-823f7347f815",
+    "raw_sha256": "c9e3195cfbe7251eb5ca718ef24802a4b6974cf6cb729a1499542c002163581a",
+    "mesh_cleanup": "Existing Meshy result edited locally. One traceable input model; no later generation for the revisions."
+  },
+  "approved_art": {
+    "git_commit": "a868ae89cdf2f120b478aa0a48fff35e09cc465c",
+    "path": "Docs/Design/RenderArchive/2026-11-23/selected/equipment/salvage_pry_tool.png",
+    "sha256": "6f8cbd47fe15acd53626354be8f34b46d47f68239a74663dfa25fb8ecb9c239b"
+  },
+  "release_source_sha256": {
+    "field_fuel_salvage.gd": "840f81d153c2cd7a6bb2e285654397c7719691a2446b85fcaf67861314f99b57",
+    "field_character_motion.gd": "e6e83b705db19195753cab3edfaa3157cd40fec1f79d12f96cdccaa6cb084e85",
+    "gait_motor.gd": "a3937fc7b645949662ec103158feaa4f8a9eb4e61a32e06634fd6d84dc8ade89",
+    "field_glove_clearance.gd": "a111ead554469aa6a6f374df64117b060542419ae5cde7b45fdb4f35ecca4205",
+    "field_player_wardrobe.gd": "a382e6ab07d81ba7fd95af6bb6239d6fa9dcefaa7ba2d391eb864168a513f047",
+    "orbit_locomotion.gd": "ff9eeadfcb506c6e0e630936543e3c4f2b8ee4fddfc716a0ad2a125d8907414d",
+    "assets/fuel_salvage/pry.glb": "1da56cc25e36a6ffceb3c212aa657137b635a83ce0bda2fb620c54d816703f66",
+    "assets/fuel_salvage/pry.glb.import": "db1d64b693bcd916a97e26e514ef5773d9d38e67c3b20d31a261cd432105564f"
+  },
+  "native_imported_pry_scene_sha256": "08a2139b1d5fea8f27c2fc6ee01973f4bee11be7bb36046de73df5602601d40a",
+  "phy_summary": {
+    "cases": 20,
+    "visible_poses": 2040,
+    "orange_wrap_contact_poses": 2040,
+    "unexpected_non_gripping_surface_poses_summed_over_partitions": 0,
+    "fork_tip_hits_gripping_hand": 0,
+    "working_hook_hits_gripping_hand": 0,
+    "worst_grip_anchor_error_m": 9.55535142566077e-07,
+    "worst_real_working_hook_contact_error_m": 0.00763278268277645,
+    "all_original_route_checks": true
+  },
+  "independent_image_comparison": {
+    "method": "Orthographic 45-degree increments; complete world-fixed and consistent-light views. Raw 180-degree frame is front with brass/cyan.",
+    "reference_normalized_side_offset": [
+      -0.0121,
+      0.01628
+    ],
+    "native_normalized_side_offset": [
+      -0.01622,
+      0.01667
+    ],
+    "verified_upper_gap_width_over_height": [
+      0.03,
+      0.033
+    ],
+    "verified_distal_gap_width_over_height": [
+      0.033,
+      0.037
+    ],
+    "median_source_shaft_rgb_front_back": [
+      [
+        49,
+        89,
+        141
+      ],
+      [
+        48,
+        87,
+        137
+      ]
+    ],
+    "median_native_consistent_lighting_front_back": [
+      [
+        57,
+        93,
+        146
+      ],
+      [
+        58,
+        94,
+        147
+      ]
+    ]
+  },
+  "survivor_source_sha256": {
+    "field_human.gd": "1699009e036cb418b36c87cb41f8447587ee4af6e3706fde81de94dc509b2222",
+    "field_survivor.gd": "8d529b2e248b3e0cb2887c47c3584c043fae1410bdfa136df585eab74b8d64d2",
+    "forester_harvest_pose.gd": "5311597ffa16e3b5a2af41895abbd4cd86bc062afc5641e90df272d51017a47c",
+    "assets/tools/axe-field-grip.glb": "f168b18ad31bc500d39808e63a9fadf14a2e85b23090e6dea60ef64c3646cecc",
+    "assets/tools/pickaxe-meshy.glb": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623",
+    "assets/settlement_people/survivor_male_01.glb": "8768255badde45f66114c5fefbada73771873558ce117b8360bf4cea96acc88c"
+  },
+  "forester_samples_per_action": 187,
+  "forester_full_mesh_triangle_counts": {
+    "body": 29888,
+    "axe": 29753,
+    "pickaxe": 29555
+  },
+  "evidence": {
+    "Pry-integration.md": "e92bb1e6176621269d7afe72bec62696e1661cc4776adcb6f5df673aed446b9a",
+    "v2-reference-comparison.jpg": "4bdecd96f7610b1e18c129a2457733819abc7dee47cbb95f4fe91ea78625bd8c",
+    "v2-fixed-comparison.jpg": "88029a39df8a583196d62c901002b883214cf216008424c6f1cfec8f672588d7",
+    "Refined-geometry-v2.json": "dacc8445e15f8dd993f233905198ebd19e9030b966261f2ad8646b4decc6a72e",
+    "Assembled-pry-120Hz.json": "11307fdbc80e1d1ced0c0ab90f67a07855c9b72bc9eeccbf7163a0298964ebcb",
+    "Survivor/chop-gameplay-pose.jpg": "151ea913c7940344a64e70f4d026800c622f53fbebc1be28c5caffdaf6358050",
+    "Survivor/mine-gameplay-pose.jpg": "782b59b0f8cbdf0460a833144c998154ba3880617183100e871da195414eff1b",
+    "Survivor/Forester-gameplay.jpg": "13619f783e2d65bd861ce3db09dc8664d8ff64fbd0559efad50c9f2e45c13370",
+    "Survivor/dense2/Native.json": "31655a9c07ebc571512c2ed9e48821d0e617b49283205e1fb2f823c4dd0174a9",
+    "Survivor/dense2/Full-mesh-contact.json": "1440fa4081aecd439babb4967b7348eb5278bcc293b479612000601cb0ebcf0e",
+    "Survivor/lit/Pose-replay.json": "7276f48816fa0cc9b6380991ded4cfff0f775fb9c19f60e6c32a853fba04a76f"
+  },
+  "additional_native_trace_archive": {
+    "file": "Pry-native-traces.zip",
+    "bytes": 4630335,
+    "sha256": "3ffab983d14441b9359a271d6d65f9d3ac413144ddb13af9eda0eddc2b11695b"
+  },
+  "standalone_corrected_asset": {
+    "file": "Game/assets/fuel_salvage/pry.glb",
+    "sha256": "1da56cc25e36a6ffceb3c212aa657137b635a83ce0bda2fb620c54d816703f66"
+  }
+}
