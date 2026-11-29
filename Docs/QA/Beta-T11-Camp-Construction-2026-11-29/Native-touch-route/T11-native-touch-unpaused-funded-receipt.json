@@ -1,0 +1,261 @@
+{
+  "all_passed": true,
+  "base": "49a58f76e8907424de1682a355c25de02cb7e721",
+  "check_count": 23,
+  "cold": {
+    "anchor": [
+      -3.5,
+      2.32500004768372
+    ],
+    "asset_sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+    "checks": {
+      "cold body hydration leaves bytes and admission untouched": true,
+      "cold exact full authored shell hydrated at shared anchor without reveal": true,
+      "cold journal restores one valid completed receipt and exact carried/stored": true,
+      "cold native state restores unspent carried spare plus one typed conveyor wood alongside completed shelter": true,
+      "exact native field scene cold boots its configured journal": true,
+      "exactly one test stage selected": true,
+      "private project and disposable profile positively marked": true
+    },
+    "cold_pid": 36,
+    "completed_primary": "fd4dc3117f399a66745a5bc9b9e2ed17621b6156a8d2ae8dd09dd9b084555492",
+    "count": 7,
+    "max_single_tick_motion_m": 0.0,
+    "movement": [],
+    "optional_reveal": false,
+    "passed": true,
+    "qa_only": true,
+    "stage": "cold",
+    "total_motion_m": 0.0,
+    "total_physics_samples": 0
+  },
+  "commit_scope": "isolated synthetic fixture; native settlement work advances; ambient disk and carry isolation unchanged",
+  "engine": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+  "files_sha256": {
+    "T11-native-touch-route-receipt.json": "e93f55f913290024df4a6b81c5a6a3c95d4761b4ee78b47a751bb8b74d6f31a5",
+    "project/qa_t11_touch/unpaused_funded_route.gd": "5cb3cd123009165b249ef2aec6d800de1b8b39d4ef8a16b1a46d6f11cf420d14",
+    "run-unpaused-funded.sh": "50288b6e50948898bd18250ef7dac9928ffee8ccaa42066ac867cce72bf2dd7b",
+    "unpaused-funded-cold.log": "1ba0d9eb7b1723e3855d668c7582331d709208315a121ad0c025d5a4e94b406c",
+    "unpaused-funded-writer.log": "fe7dd1ff77e3e79de12be2158db46b0451eb563b357e0ea9a3e9a9e56fa884f7"
+  },
+  "writer": {
+    "after_commit": {
+      "carry": {
+        "stone": 0,
+        "wood": 1
+      },
+      "hopper": {
+        "stone": 0,
+        "wood": 0
+      },
+      "line": {
+        "stone": 0,
+        "wood": 1
+      },
+      "processed": {
+        "stone": 0,
+        "wood": 0
+      },
+      "stored": {
+        "stone": 0,
+        "wood": 0
+      }
+    },
+    "before_commit": {
+      "carry": {
+        "stone": 0,
+        "wood": 1
+      },
+      "hopper": {
+        "stone": 0,
+        "wood": 0
+      },
+      "line": {
+        "stone": 0,
+        "wood": 1
+      },
+      "processed": {
+        "stone": 0,
+        "wood": 0
+      },
+      "stored": {
+        "stone": 1,
+        "wood": 2
+      }
+    },
+    "checks": {
+      "atomic stored-only spend does not change carried or the typed cargo": true,
+      "conserve raw stock across stored, carried, native typed conveyor and new explicit sink": true,
+      "continued standing cannot make a second construction write without stopping the native work": true,
+      "exact native field scene cold boots its configured journal": true,
+      "exact recipe unchanged, fund extra wood with no reservation; leave carried spare": true,
+      "exactly one test stage selected": true,
+      "funded native buckets start at stored 3/1, carried 1/0, typed raw line empty": true,
+      "live residual suffices at observed admission, no priority or reservation": true,
+      "native automation claims wood before first occupancy and completed spend": true,
+      "native pointers traverse gate and inner lane from natural restored position": true,
+      "one native journal write captured actual typed load and completion together": true,
+      "private project and disposable profile positively marked": true,
+      "real movement reaches exterior arrival": true,
+      "settlement work unpaused: guarded freeze flag absent": true,
+      "writer explicitly authorizes only the synthetic arrival test": true,
+      "writer opens byte-exact synthetic fixture": true
+    },
+    "committed_tick": 129,
+    "completed_primary": "fd4dc3117f399a66745a5bc9b9e2ed17621b6156a8d2ae8dd09dd9b084555492",
+    "count": 16,
+    "first_arrival_tick": 82,
+    "first_typed_load_tick": 74,
+    "fixture_work_paused": false,
+    "max_single_tick_motion_m": 0.104166880249977,
+    "movement": [
+      {
+        "closest_m": 0.300774574279785,
+        "crossed_exterior_arrival": false,
+        "from": [
+          0.0,
+          6.03500032424927
+        ],
+        "goal": [
+          0.0,
+          4.25
+        ],
+        "leg": "south approach",
+        "max_step_m": 0.104166880249977,
+        "passed": true,
+        "ticks": 40,
+        "to": [
+          0.0862168595194817,
+          4.44020175933838
+        ]
+      },
+      {
+        "closest_m": 0.287838041782379,
+        "crossed_exterior_arrival": false,
+        "from": [
+          0.0862168595194817,
+          4.44020175933838
+        ],
+        "goal": [
+          -2.29999995231628,
+          4.25
+        ],
+        "leg": "south inner lane",
+        "max_step_m": 0.104166828095913,
+        "passed": true,
+        "ticks": 23,
+        "to": [
+          -2.11544179916382,
+          4.18432950973511
+        ]
+      },
+      {
+        "closest_m": 0.185079365968704,
+        "crossed_exterior_arrival": true,
+        "from": [
+          -2.11544179916382,
+          4.18432950973511
+        ],
+        "goal": [
+          -3.5,
+          4.53892993927002
+        ],
+        "leg": "unpaused funded exterior",
+        "max_step_m": 0.104166634380817,
+        "passed": true,
+        "ticks": 12,
+        "to": [
+          -3.40977692604065,
+          4.51582336425781
+        ]
+      }
+    ],
+    "native_typed_line_progress": 0.60336104084705,
+    "passed": true,
+    "qa_only": true,
+    "stage": "unpaused-funded",
+    "stock_transitions": [
+      {
+        "pos": "(-2.115442, 4.18433)",
+        "state": {
+          "carry": {
+            "stone": 0,
+            "wood": 1
+          },
+          "hopper": {
+            "stone": 0,
+            "wood": 0
+          },
+          "line": {
+            "stone": 0,
+            "wood": 0
+          },
+          "processed": {
+            "stone": 0,
+            "wood": 0
+          },
+          "stored": {
+            "stone": 1,
+            "wood": 3
+          }
+        },
+        "tick": 73
+      },
+      {
+        "pos": "(-2.210701, 4.208726)",
+        "state": {
+          "carry": {
+            "stone": 0,
+            "wood": 1
+          },
+          "hopper": {
+            "stone": 0,
+            "wood": 0
+          },
+          "line": {
+            "stone": 0,
+            "wood": 1
+          },
+          "processed": {
+            "stone": 0,
+            "wood": 0
+          },
+          "stored": {
+            "stone": 1,
+            "wood": 2
+          }
+        },
+        "tick": 74
+      },
+      {
+        "pos": "(-3.701743, 4.590599)",
+        "state": {
+          "carry": {
+            "stone": 0,
+            "wood": 1
+          },
+          "hopper": {
+            "stone": 0,
+            "wood": 0
+          },
+          "line": {
+            "stone": 0,
+            "wood": 1
+          },
+          "processed": {
+            "stone": 0,
+            "wood": 0
+          },
+          "stored": {
+            "stone": 0,
+            "wood": 0
+          }
+        },
+        "tick": 129
+      }
+    ],
+    "total_motion_m": 6.03180950951355,
+    "total_physics_samples": 141,
+    "writer_pid": 21
+  }
+}
