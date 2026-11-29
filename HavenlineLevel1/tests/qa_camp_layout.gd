@@ -126,6 +126,12 @@ func interrupt_place() -> void:
 	touch(7,place_button,false)
 	await physics_frame
 	verify("Focus loss cancels pending place and releases the layout pointer",layout.center(COOKER)==home and layout.pointer==-2 and not layout.preview_set and construction_ledger()==ledger_before)
+	await tap(layout.map_camera.unproject_position(layout.on_ground(dest)))
+	touch(7,place_button,true)
+	root.size_changed.emit()
+	touch(7,place_button,false)
+	await physics_frame
+	verify("Viewport change cancels an armed placement without closing Move",layout.active and layout.center(COOKER)==home and layout.pointer==-2 and not layout.preview_set and construction_ledger()==ledger_before)
 	# Stop the red run here if its premature transaction already moved the cooker.
 	if layout.center(COOKER)!=home:
 		log_entries.append(layout.snapshot())
@@ -147,13 +153,30 @@ func live() -> void:
 	field.camp_layout.overlay.sync()
 	field.actor.global_position=Vector3(.65,0,-3.20)
 	camera=field.camera
-	supply("wood",12)
-	supply("stone",8)
+	supply("wood",4)
 	field.carry.sync()
 	field._persist_world()
 	await photograph("00-cooker-unpaid")
 	verify("Unowned cooker cannot be placed",not layout.relocate(COOKER,Vector2(4.75,2.75)))
-	var target=field.offer_floors[COOKER].global_position+Vector3(0,0,1.36)
+	var plot: Node3D=field.offer_floors[COOKER]
+	var target: Vector3=plot.global_position+Vector3(0,0,.36)
+	# The original straight-line fixture stops at the edge of the hearth aisle,
+	# outside the actual pay range. Approach via the open west side instead.
+	verify("Cooker route clears the hearth aisle using ordinary touch",await walk_to(Vector3(-1.1,0,-3.5)))
+	verify("Cooker route reaches the western side of the live pad",await walk_to(Vector3(-1.1,0,target.z)))
+	await walk_to(target)
+	verify("Player reaches the live cooker payment range",field.Reach.plot_distance(plot,field.actor.global_position)<=field.Reach.NEAR)
+	steer(Vector2.ZERO)
+	for i in 85: await physics_frame
+	verify("Partial cooker payment does not reveal or operate the cooker",field.inventory.paid[COOKER]=={"wood":4,"stone":0} and not field.inventory.complete(COOKER) and not field.lakeshore.available)
+	var away:=Vector3(-1.75,0,target.z)
+	verify("Touch can leave the incomplete cooker plot",await walk_to(away))
+	steer(Vector2.ZERO)
+	supply("wood",8)
+	supply("stone",8)
+	field.carry.sync()
+	for i in 55: await physics_frame
+	verify("Leaving the cooker pad keeps its partial receipt and remaining resources",field.inventory.paid[COOKER]=={"wood":4,"stone":0} and field.inventory.carried.wood+field.inventory.stored.wood==8 and field.inventory.carried.stone+field.inventory.stored.stone==8)
 	await walk_to(target)
 	steer(Vector2.ZERO)
 	for i in 128: await physics_frame

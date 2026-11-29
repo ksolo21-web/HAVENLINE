@@ -1,0 +1,906 @@
+{
+  "status": "OPEN_NOT_T11_APPROVAL",
+  "upstream": "dc44fa812697ed3dce3eb306e75b2f61e3b0fcc1",
+  "upstream_level1_tree": "764fc7f7532b82243a902e2e4295d30037aa8a67",
+  "tested_level1_tree": "ef00557e56fc81e79875dd0ba65635a1079d5ca8",
+  "previous_t11": "953160a801652cc647e70edf3677a0cc271e3da0",
+  "plan_head": "4bce3d6f5faeb9258e26f0fc810bc85773d47d36",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "profile": "disposable headless; fixed fps 60; no physical Android or rendered pass",
+  "passed": 221,
+  "total": 222,
+  "files_sha256": {
+    "HavenlineLevel1/field_camp_layout.gd": "0434504e00f930569261e7d2fe5c28cbc999d7761c8170bd311ac26bc2cfc270",
+    "HavenlineLevel1/field_opening.gd": "b6e316bfbd73f18575ce6f8c803b1af04fe5be51bad4b3ca8b28e94fbd039261",
+    "HavenlineLevel1/tests/qa_camp_layout.gd": "83acd7bf404ef97ceafbf7cd99ae159d4e88d8f5d90d9946fc1ec733db3470b7",
+    "HavenlineLevel1/tests/qa_paid_conveyors.gd": "962bf5bf42c452291052905c05bf5715969f8936e23151857bf05809b794cc2b",
+    "HavenlineLevel1/tests/qa_receiving_table.gd": "a9e5d7b626ea3cc69c61332d779a298ee3a8353194a6a31e0dab9368b896ae7b",
+    "Docs/QA/Production-Floor-2026-11-27/Source/Fixtures/Build8-paid-workshops.json": "34de7ce67bf34d36745b3af94aec535454cece46ec8ab63aaa43df7d39e7e733",
+    "Docs/QA/Production-Floor-2026-11-27/Source/Fixtures/Before-customer-two.json": "70ef1acd6321d1e0388e09306981c79ef66c6bf347219f925b7d7efece43367a"
+  },
+  "results": {
+    "camp-cold": {
+      "result": {
+        "checks": {
+          "Cold process recovers moved furnace and defending tower": true,
+          "Cold process recovers relocated cooker, counter and storehouse": true,
+          "Cold process recovers saw and drill collision": true,
+          "Reloaded receipts and cooked meal survive relocation": true
+        },
+        "placements": [
+          {
+            "camp_cooker": [
+              4.75,
+              2.75
+            ],
+            "center_hearth": [
+              -2.75,
+              -2.5
+            ],
+            "north_counter": [
+              4.0,
+              -9.0
+            ],
+            "quarry_drill": [
+              7.75,
+              -6.25
+            ],
+            "saw_bench": [
+              -3.5,
+              2.5
+            ],
+            "storage_wood": [
+              4.5,
+              -2.5
+            ],
+            "watchtower": [
+              8.0,
+              3.5
+            ]
+          }
+        ]
+      },
+      "log_sha256": "d0cfa9639e8fbcbcbdfcbb0be7e333b25046b4bd13499866843eee781ac871cf"
+    },
+    "camp-live": {
+      "result": {
+        "checks": {
+          "A customer pays for the real roast across the relocated fence": true,
+          "Cooker paid normally with the exact 120 wood and 80 stone": true,
+          "Cooker route clears the hearth aisle using ordinary touch": true,
+          "Cooker route reaches the western side of the live pad": true,
+          "Entering the moved warehouse collects its actual roasts at the stocked shelf": true,
+          "Exit returns player's gameplay camera and controls": true,
+          "Gameplay pinch still works after moving": true,
+          "Invalid destination leaves all equipment untouched": true,
+          "Leaving the cooker pad keeps its partial receipt and remaining resources": true,
+          "Malformed layout restore rejected without partial mutation": true,
+          "Meat handed off at relocated cooker produces a real meal": true,
+          "Model, guard, hopper, outfeed and both worker aprons move as a unit": true,
+          "Mouse opens identical layout controls": true,
+          "Moving the counter preserves each paid note": true,
+          "Moving up to the relocated house stocks its real FOOD shelf": true,
+          "Overlap rejected before it can persist": true,
+          "Partial cooker payment does not reveal or operate the cooker": true,
+          "Player reaches the live cooker payment range": true,
+          "Relocated furnace light, art and solid footing stay together": true,
+          "Service point and queue meet across the relocated north fence bay": true,
+          "Spawn, defense side and gate are protected": true,
+          "Storehouse at new position accepts side loading": true,
+          "Touch can leave the incomplete cooker plot": true,
+          "Touch opens layout and liberates joystick": true,
+          "Tower's paid physical footings stay on the moved defense side": true,
+          "Unowned cooker cannot be placed": true,
+          "Warehouse owns the relocated cooker's entire delivered lot": true,
+          "Worker detours around the moved furnace without crossing its body": true,
+          "camp_cooker committed by confirmation": true,
+          "camp_cooker picked by tapping its actual artwork": true,
+          "camp_cooker previews its physical destination": true,
+          "center_hearth committed by confirmation": true,
+          "center_hearth picked by tapping its actual artwork": true,
+          "center_hearth previews its physical destination": true,
+          "north_counter committed by confirmation": true,
+          "north_counter inputs, outputs and guard follow": true,
+          "north_counter picked by tapping its actual artwork": true,
+          "north_counter previews its physical destination": true,
+          "quarry_drill committed by confirmation": true,
+          "quarry_drill inputs, outputs and guard follow": true,
+          "quarry_drill picked by tapping its actual artwork": true,
+          "quarry_drill previews its physical destination": true,
+          "saw_bench committed by confirmation": true,
+          "saw_bench inputs, outputs and guard follow": true,
+          "saw_bench picked by tapping its actual artwork": true,
+          "saw_bench previews its physical destination": true,
+          "storage_wood committed by confirmation": true,
+          "storage_wood inputs, outputs and guard follow": true,
+          "storage_wood picked by tapping its actual artwork": true,
+          "storage_wood previews its physical destination": true,
+          "watchtower committed by confirmation": true,
+          "watchtower picked by tapping its actual artwork": true,
+          "watchtower previews its physical destination": true
+        },
+        "placements": [
+          {
+            "camp_cooker": [
+              4.75,
+              2.75
+            ],
+            "center_hearth": [
+              -2.75,
+              -2.5
+            ],
+            "north_counter": [
+              4.0,
+              -9.0
+            ],
+            "quarry_drill": [
+              7.75,
+              -6.25
+            ],
+            "saw_bench": [
+              -3.5,
+              2.5
+            ],
+            "storage_wood": [
+              4.5,
+              -2.5
+            ],
+            "watchtower": [
+              8.0,
+              3.5
+            ]
+          }
+        ]
+      },
+      "log_sha256": "81fde72e8bd7352dcaea5515785c6f36f1439a8369ab9207412ba83bba60d56b"
+    },
+    "hud": {
+      "result": {
+        "checks": {
+          "cover alert legible over its own surface": true,
+          "cover all earned goods have distinct authored icons": true,
+          "cover bounds clear play and respect visible canvas": true,
+          "cover goal is clear of the graphics switch": true,
+          "cover graphics accessible without competing label": true,
+          "cover illustrations keep a gap before each quantity": true,
+          "cover keeps recovery message visible": true,
+          "cover last material clears next-upgrade caption during entrance": true,
+          "cover no blank stock when a worker is serving": true,
+          "cover purchase card has correct quantities and illustration": true,
+          "cover shows price and reference art for Build cooker": true,
+          "cover shows price and reference art for Build quarry drill": true,
+          "cover shows price and reference art for Build saw bench": true,
+          "cover six typed shelf balances and next upgrade remain readable": true,
+          "inner alert legible over its own surface": true,
+          "inner all earned goods have distinct authored icons": true,
+          "inner bounds clear play and respect visible canvas": true,
+          "inner goal is clear of the graphics switch": true,
+          "inner graphics accessible without competing label": true,
+          "inner illustrations keep a gap before each quantity": true,
+          "inner keeps recovery message visible": true,
+          "inner last material clears next-upgrade caption during entrance": true,
+          "inner no blank stock when a worker is serving": true,
+          "inner purchase card has correct quantities and illustration": true,
+          "inner shows price and reference art for Build cooker": true,
+          "inner shows price and reference art for Build quarry drill": true,
+          "inner shows price and reference art for Build saw bench": true,
+          "inner six typed shelf balances and next upgrade remain readable": true,
+          "landscape alert legible over its own surface": true,
+          "landscape all earned goods have distinct authored icons": true,
+          "landscape bounds clear play and respect visible canvas": true,
+          "landscape goal is clear of the graphics switch": true,
+          "landscape graphics accessible without competing label": true,
+          "landscape illustrations keep a gap before each quantity": true,
+          "landscape keeps recovery message visible": true,
+          "landscape last material clears next-upgrade caption during entrance": true,
+          "landscape no blank stock when a worker is serving": true,
+          "landscape purchase card has correct quantities and illustration": true,
+          "landscape shows price and reference art for Build cooker": true,
+          "landscape shows price and reference art for Build quarry drill": true,
+          "landscape shows price and reference art for Build saw bench": true,
+          "landscape six typed shelf balances and next upgrade remain readable": true,
+          "unearned finished goods hidden": true,
+          "worker and player-held meals stay off the tray count": true
+        }
+      },
+      "log_sha256": "6481180182c86b01602b419dc45a31fc458f4e17fbcf777d05475395870a754e"
+    },
+    "paid-cold": {
+      "result": {
+        "checks": {
+          "earned cash and both purchases survive restart": true,
+          "idle storehouse cannot create extra product": true,
+          "opened valid isolated save": true
+        },
+        "phase": "cold",
+        "receipts": []
+      },
+      "log_sha256": "4976dc61bbd43f2096069da5620c90cedf69a51d2ad4625538a605d583840b7f"
+    },
+    "paid-finish": {
+      "result": {
+        "checks": {
+          "entire path conserved all goods": true,
+          "failed landing can be retried from saved input": true,
+          "idle empty lines cannot pay twice": true,
+          "one purchased input meal per completed order": true,
+          "opened valid isolated save": true,
+          "wood, stone and meals finish offscreen and earn cash": true
+        },
+        "phase": "finish",
+        "receipts": [
+          {
+            "blocks": 3,
+            "cash": 7,
+            "cooked": 7,
+            "counter_stock": 0,
+            "hoppers": {
+              "meat": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "in_transit": {
+              "blocks": 0,
+              "meal": 0,
+              "meal_to_store": 0,
+              "meat": 0,
+              "planks": 0,
+              "stone": 0,
+              "stored_meal": 0,
+              "wood": 0
+            },
+            "planks": 3,
+            "product_store": {
+              "blocks": 3,
+              "meal": 0,
+              "planks": 3
+            },
+            "progress": {
+              "blocks": 0.0,
+              "meal": 0.0,
+              "meal_to_store": 0.0,
+              "meat": 0.0,
+              "planks": 0.0,
+              "stone": 0.0,
+              "stored_meal": 0.0,
+              "wood": 0.0
+            },
+            "rack": 0,
+            "stored": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 0,
+              "wood": 0
+            }
+          }
+        ]
+      },
+      "log_sha256": "e547aba58c73d4277ec7d26a0ae1d1f5854c5deb39152a8a510ebd18105c3382"
+    },
+    "paid-initial": {
+      "result": {
+        "checks": {
+          "base food purchase installs serial storage and request links": true,
+          "both purchases install all eight typed routes": true,
+          "food sale is a real paid counter exchange": true,
+          "meal service includes its own raw supply and leaves other workshops manual": true,
+          "meal_conveyor has a public payment edge beside the live tracks": true,
+          "meal_conveyor is a visible build action": true,
+          "meal_conveyor physically available": true,
+          "meal_conveyor purchased through actual plot": true,
+          "normalized partial paths persisted": true,
+          "opened valid isolated save": true,
+          "real roast reaches paying non-player customer": true,
+          "real v7 unlocked buildings and no gifted lines": true,
+          "side docks dispatch without swinging the pedestrian doors": true,
+          "supply_conveyors has a public payment edge beside the live tracks": true,
+          "supply_conveyors is a visible build action": true,
+          "supply_conveyors physically available": true,
+          "supply_conveyors purchased through actual plot": true,
+          "unpaid belts never move stock": true
+        },
+        "phase": "initial",
+        "receipts": [
+          {
+            "pack": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "paid": {
+              "stone": 6,
+              "wood": 10
+            },
+            "paying_floor": [
+              2.24555087089539,
+              -3.85848951339722
+            ],
+            "station": "meal_conveyor",
+            "touch_start": [
+              1.14999997615814,
+              0.899999976158142
+            ]
+          },
+          {
+            "pack": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "paid": {
+              "stone": 12,
+              "wood": 16
+            },
+            "paying_floor": [
+              1.13348257541656,
+              -2.36245465278625
+            ],
+            "station": "supply_conveyors",
+            "touch_start": [
+              1.14999997615814,
+              0.899999976158142
+            ]
+          },
+          {
+            "blocks": 0,
+            "cash": 1,
+            "cooked": 5,
+            "counter_stock": 0,
+            "hoppers": {
+              "meat": 1,
+              "stone": 0,
+              "wood": 1
+            },
+            "in_transit": {
+              "blocks": 0,
+              "meal": 0,
+              "meal_to_store": 1,
+              "meat": 1,
+              "planks": 0,
+              "stone": 1,
+              "stored_meal": 1,
+              "wood": 0
+            },
+            "planks": 0,
+            "product_store": {
+              "blocks": 0,
+              "meal": 1,
+              "planks": 0
+            },
+            "progress": {
+              "blocks": 0.0,
+              "meal": 0.0,
+              "meal_to_store": 0.669447711080348,
+              "meat": 0.28725145427618,
+              "planks": 0.0,
+              "stone": 0.042464417640592,
+              "stored_meal": 0.97598888222877,
+              "wood": 0.0
+            },
+            "rack": 1,
+            "stored": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 2,
+              "wood": 2
+            }
+          }
+        ]
+      },
+      "log_sha256": "d5ffc1a83f442fe4fe029da14c85c28fb865c1c1c7c5092aed7d43cc7ba0e2af"
+    },
+    "paid-interrupt": {
+      "result": {
+        "checks": {
+          "acquire competing lock": true,
+          "cold start restores moving load": true,
+          "opened valid isolated save": true,
+          "previous durable bytes stay intact": true,
+          "rejected landing pauses safely": true
+        },
+        "phase": "interrupt",
+        "receipts": []
+      },
+      "log_sha256": "3c035bcb6985f34c69628b89b0caccdf6b5eb1c42d405fa48fcaaf778d642bcc"
+    },
+    "placement": {
+      "result": {
+        "checks": {
+          "An unrelated finger cannot confirm the move": true,
+          "Camp Move opens through the dock": true,
+          "Canceled place touch preserves original layout and ledger": true,
+          "Cooker fixture owns the cooker": true,
+          "Deliberate placement preserves the existing resource ledger": true,
+          "Focus loss cancels pending place and releases the layout pointer": true,
+          "Place press alone does not move the cooker": true,
+          "Releasing off Place here leaves a preview only": true,
+          "Valid cooker preview does not change inventory or layout": true,
+          "Viewport change cancels an armed placement without closing Move": true,
+          "camp_cooker committed by confirmation": true,
+          "camp_cooker picked by tapping its actual artwork": true,
+          "camp_cooker previews its physical destination": true
+        },
+        "placements": [
+          {
+            "camp_cooker": [
+              4.75,
+              2.75
+            ]
+          }
+        ]
+      },
+      "log_sha256": "724941ef68afcca2b092065594b62e0faafa5b05d91eacfc9a27cdce628a58ff"
+    },
+    "receiver-cold": {
+      "result": {
+        "checks": {
+          "a full machine can be moved into a constrained paid counter bay": true,
+          "all staged and overflow servings cleared in the bounded run": false,
+          "all unsold cooked stock remains recoverable": true,
+          "cold reload restores the same eight occupied slots and warehouse overflow": true,
+          "every actual sale debited its exact meal count and paid once": true,
+          "loaded a real paid receiver with eight individual places": true,
+          "narrow bay keeps its two-place feeder and all pre-existing manually deep stock": true,
+          "original workshop bay can be restored": true,
+          "published journal remains valid and recoverable": true,
+          "return to the large receiver restores all eight physical positions": true,
+          "warehouse feed restarted when paid space opened": true
+        },
+        "readings": {
+          "cash_delta": 11,
+          "cold": true,
+          "meal_units_sold": 11,
+          "paid_receipts": {
+            "2": {
+              "goods": {
+                "meal": 1
+              },
+              "id": 2,
+              "price": 1
+            },
+            "3": {
+              "goods": {
+                "meal": 1
+              },
+              "id": 3,
+              "price": 1
+            },
+            "4": {
+              "goods": {
+                "meal": 1
+              },
+              "id": 4,
+              "price": 1
+            },
+            "5": {
+              "goods": {
+                "meal": 1
+              },
+              "id": 5,
+              "price": 1
+            },
+            "6": {
+              "goods": {
+                "meal": 1
+              },
+              "id": 6,
+              "price": 1
+            },
+            "7": {
+              "goods": {
+                "meal": 1
+              },
+              "id": 7,
+              "price": 1
+            },
+            "8": {
+              "goods": {
+                "meal": 1
+              },
+              "id": 8,
+              "price": 1
+            },
+            "9": {
+              "goods": {
+                "meal": 2
+              },
+              "id": 9,
+              "price": 2
+            },
+            "10": {
+              "goods": {
+                "meal": 1
+              },
+              "id": 10,
+              "price": 1
+            },
+            "11": {
+              "goods": {
+                "meal": 1
+              },
+              "id": 11,
+              "price": 1
+            }
+          },
+          "pending_order": {
+            "goods": {
+              "meal": 2
+            },
+            "id": 12,
+            "price": 2
+          },
+          "post_reload_cooked": 1,
+          "snapshot": {
+            "blocks": 3,
+            "cash": 11,
+            "cooked": 13,
+            "counter_stock": 1,
+            "hoppers": {
+              "meat": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "in_transit": {
+              "blocks": 0,
+              "meal": 0,
+              "meal_to_store": 0,
+              "meat": 0,
+              "planks": 0,
+              "stone": 0,
+              "stored_meal": 0,
+              "wood": 0
+            },
+            "planks": 3,
+            "product_store": {
+              "blocks": 3,
+              "meal": 0,
+              "planks": 3
+            },
+            "progress": {
+              "blocks": 0.0,
+              "meal": 0.0,
+              "meal_to_store": 0.0,
+              "meat": 0.0,
+              "planks": 0.0,
+              "stone": 0.0,
+              "stored_meal": 0.0,
+              "wood": 0.0
+            },
+            "rack": 0,
+            "stored": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 0,
+              "wood": 0
+            }
+          },
+          "starting_meals": 11
+        }
+      },
+      "log_sha256": "12f25b97eafa9ab6d88c806a567e7f970e04fe760defbc1fc753cc275f48b395"
+    },
+    "receiver-warm": {
+      "result": {
+        "checks": {
+          "all eight real arrivals end at their own stationary stock slot": true,
+          "collected actual field drops from a defeated wolf": true,
+          "eight earned servings accumulate without customers or a crew": true,
+          "loaded a real paid receiver with eight individual places": true,
+          "no source was fabricated and reserve plus table matches cooked less paid": true,
+          "published journal remains valid and recoverable": true,
+          "working gate holds the full rack and diverts further cooked stock into the house": true
+        },
+        "readings": {
+          "cold": false,
+          "minimum_last_transport_distance_m": {
+            "0": 0.0347070693969727,
+            "1": 0.0347070693969727,
+            "2": 0.0315151214599609,
+            "3": 0.0315151214599609,
+            "4": 0.0283246040344238,
+            "5": 0.0283246040344238,
+            "6": 0.0251340866088867,
+            "7": 0.0251340866088867
+          },
+          "missing_receipt": [],
+          "snapshot": {
+            "blocks": 3,
+            "cash": 1,
+            "cooked": 12,
+            "counter_stock": 8,
+            "hoppers": {
+              "meat": 1,
+              "stone": 0,
+              "wood": 0
+            },
+            "in_transit": {
+              "blocks": 0,
+              "meal": 0,
+              "meal_to_store": 0,
+              "meat": 0,
+              "planks": 0,
+              "stone": 0,
+              "stored_meal": 0,
+              "wood": 0
+            },
+            "planks": 3,
+            "product_store": {
+              "blocks": 3,
+              "meal": 2,
+              "planks": 3
+            },
+            "progress": {
+              "blocks": 0.0,
+              "meal": 0.0,
+              "meal_to_store": 0.0,
+              "meat": 0.0,
+              "planks": 0.0,
+              "stone": 0.0,
+              "stored_meal": 0.0,
+              "wood": 0.0
+            },
+            "rack": 1,
+            "stored": {
+              "coal": 0,
+              "fuel": 0,
+              "meat": 0,
+              "metal": 0,
+              "slate": 0,
+              "stone": 0,
+              "wood": 0
+            }
+          }
+        }
+      },
+      "log_sha256": "466245adcde36d150ceed3329f702747bfe358d6c37d159c3744b16c8a022ab1"
+    },
+    "reopen": {
+      "result": {
+        "checks": {
+          "New process restores the one deliberately confirmed cooker move": true
+        },
+        "placements": [
+          {
+            "camp_cooker": [
+              4.75,
+              2.75
+            ]
+          }
+        ]
+      },
+      "log_sha256": "cd808008e6d51440cbb1048592b092fa9c18d3d079a0163e75b0b3b4bc800cef"
+    },
+    "surface": {
+      "result": {
+        "checks": {
+          "a real player step cannot tunnel through the raised cabinet": true,
+          "actual saved bay carries its stock deck, both food paths and six usable stations": true,
+          "all eight lines restored at original positions": true,
+          "both bought networks expose all eight compatible routes": true,
+          "both food lines end at the separate self-service pickup": true,
+          "cold room keeps its matching narrow socket": true,
+          "default dock lips have continuous forward travel without folding back": true,
+          "default exterior cargo decks are all above the working floor": true,
+          "eight unique places in four real rows and two columns": true,
+          "meal travels through its own high mouth then the common stock platform": true,
+          "meat cargo clears the standard warehouse throat": true,
+          "moved saw receives its material at its own new socket": true,
+          "new outer rail blocks pedestrian movement beyond the old footprint": true,
+          "normal paid counter mounts the industrial receiver": true,
+          "open aisle from public courtyard to east gate": true,
+          "open aisle from south gate across public courtyard": true,
+          "open runs fit broad visible Meshy rollers": true,
+          "owned counter can move along its north fence": true,
+          "owned saw can move with a valid service footprint": true,
+          "reachable public floor at cooker_output": true,
+          "reachable public floor at counter": true,
+          "reachable public floor at meat": true,
+          "reachable public floor at stone": true,
+          "reachable public floor at store": true,
+          "reachable public floor at wood": true,
+          "relocated dock lips have continuous forward travel without folding back": true,
+          "relocated exterior cargo decks are all above the working floor": true,
+          "saw and quarry share the storehouse utility wing": true,
+          "saw can return to its original footprint": true,
+          "stock 0 is grounded in its own actual queue cell": true,
+          "stock 1 is grounded in its own actual queue cell": true,
+          "stock 2 is grounded in its own actual queue cell": true,
+          "stock 3 is grounded in its own actual queue cell": true,
+          "stock 4 is grounded in its own actual queue cell": true,
+          "stock 5 is grounded in its own actual queue cell": true,
+          "stock 6 is grounded in its own actual queue cell": true,
+          "stock 7 is grounded in its own actual queue cell": true,
+          "stock guard is wider than two metres and reserves its true floor": true,
+          "stone cargo clears the standard warehouse throat": true,
+          "stored_meal travels through its own high mouth then the common stock platform": true,
+          "the same roast size clears the full conveyor and appears on the warehouse shelf": true,
+          "two individually driven D01 heads lead to one descending D01 bed": true,
+          "two people fit through the front kitchen approach": true,
+          "wood cargo clears the standard warehouse throat": true
+        },
+        "readings": {
+          "default": {
+            "blocks": {
+              "bend_degrees": 270.000001110132,
+              "length": 5.72783627361059,
+              "minimum_heading_dot": 0.980782032012939,
+              "minimum_roller_height": 0.225000008940697
+            },
+            "meal": {
+              "bend_degrees": 187.042948408436,
+              "length": 6.63470680825412,
+              "minimum_heading_dot": 0.98078191280365,
+              "minimum_roller_height": 0.543999969959259
+            },
+            "meal_to_store": {
+              "bend_degrees": 269.999987876641,
+              "length": 9.17049905657768,
+              "minimum_heading_dot": 0.980784058570862,
+              "minimum_roller_height": 0.543999969959259
+            },
+            "meat": {
+              "bend_degrees": 539.999994109415,
+              "length": 4.5413918113336,
+              "minimum_heading_dot": 0.980764269828796,
+              "minimum_roller_height": 0.310000002384186
+            },
+            "planks": {
+              "bend_degrees": 89.9999961011758,
+              "length": 6.43163175135851,
+              "minimum_heading_dot": 0.980784058570862,
+              "minimum_roller_height": 0.215000003576279
+            },
+            "stone": {
+              "bend_degrees": 180.000002020749,
+              "length": 7.55868605524302,
+              "minimum_heading_dot": 0.980782330036163,
+              "minimum_roller_height": 0.284999996423721
+            },
+            "stored_meal": {
+              "bend_degrees": 198.565786637658,
+              "length": 14.438075222075,
+              "minimum_heading_dot": 0.583783686161041,
+              "minimum_roller_height": 0.660000026226044
+            },
+            "wood": {
+              "bend_degrees": 179.999999032541,
+              "length": 4.93367729708552,
+              "minimum_heading_dot": 0.980782389640808,
+              "minimum_roller_height": 0.409999996423721
+            }
+          },
+          "fixed meal extent": "(0.46, 0.280796, 0.24751)",
+          "industrial receiver": {
+            "intake_high_m": 1.33,
+            "intake_span_m": 1.18000030517578,
+            "length_m": 4.93,
+            "outer_m": 2.48,
+            "portion_m": 0.46,
+            "slots": 8,
+            "stock_y_m": 0.66
+          },
+          "meat cargo": {
+            "port_m": 0.484,
+            "width_across_deck_m": 0.255059421062469
+          },
+          "relocated": {
+            "blocks": {
+              "bend_degrees": 270.000001110132,
+              "length": 5.72783627361059,
+              "minimum_heading_dot": 0.980782032012939,
+              "minimum_roller_height": 0.225000008940697
+            },
+            "meal": {
+              "bend_degrees": 187.042948408436,
+              "length": 6.63470680825412,
+              "minimum_heading_dot": 0.98078191280365,
+              "minimum_roller_height": 0.543999969959259
+            },
+            "meal_to_store": {
+              "bend_degrees": 269.999987876641,
+              "length": 9.17049905657768,
+              "minimum_heading_dot": 0.980784058570862,
+              "minimum_roller_height": 0.543999969959259
+            },
+            "meat": {
+              "bend_degrees": 539.999994109415,
+              "length": 4.5413918113336,
+              "minimum_heading_dot": 0.980764269828796,
+              "minimum_roller_height": 0.310000002384186
+            },
+            "planks": {
+              "bend_degrees": 89.9999969549495,
+              "length": 7.03163152188063,
+              "minimum_heading_dot": 0.980783224105835,
+              "minimum_roller_height": 0.215000003576279
+            },
+            "stone": {
+              "bend_degrees": 180.000002020749,
+              "length": 7.55868605524302,
+              "minimum_heading_dot": 0.980782330036163,
+              "minimum_roller_height": 0.284999996423721
+            },
+            "stored_meal": {
+              "bend_degrees": 198.565786637658,
+              "length": 14.438075222075,
+              "minimum_heading_dot": 0.583783686161041,
+              "minimum_roller_height": 0.660000026226044
+            },
+            "wood": {
+              "bend_degrees": 179.99999647122,
+              "length": 5.53292034193873,
+              "minimum_heading_dot": 0.980782389640808,
+              "minimum_roller_height": 0.409999996423721
+            }
+          },
+          "rendered gauge": {
+            "max_width_m": 1.084,
+            "sections_at_least_0_78_m": 25
+          },
+          "stone cargo": {
+            "port_m": 0.484,
+            "width_across_deck_m": 0.390953481197357
+          },
+          "wood cargo": {
+            "port_m": 0.484,
+            "width_across_deck_m": 0.362105816602707
+          }
+        }
+      },
+      "log_sha256": "9f92948a016fa82f4d16b3e25959a6f0ab2243cf9873900019065c54b270486b"
+    },
+    "tier": {
+      "result": {
+        "checks": {
+          "Storehouse tier grows at the moved site through the moved upgrade plot": true,
+          "storage_wood committed by confirmation": true,
+          "storage_wood picked by tapping its actual artwork": true,
+          "storage_wood previews its physical destination": true
+        },
+        "placements": [
+          {
+            "storage_wood": [
+              -3.5,
+              -3.0
+            ]
+          }
+        ]
+      },
+      "log_sha256": "e5d211f3732909840ce57d8df397c23d6ac51a1c69ca674d4703d22bb65b19ba"
+    },
+    "touch": {
+      "result": {
+        "checks": {
+          "HUD holds its finger": true,
+          "background releases drag without Android up event": true,
+          "drag present before background": true,
+          "edge feedback leaves the drag origin and delta intact": true,
+          "edge feedback remains fully visible": true,
+          "fold releases both contacts": true,
+          "interrupted HUD accepts future touches": true,
+          "same Android finger ID can steer after resume": true,
+          "two fingers pinch before folding": true
+        },
+        "suite": "touch_resume"
+      },
+      "log_sha256": "875bb643e1c14002c318bfa6ebf23c0d0e3a1fa6d458a532cfccd07d82730f8a"
+    }
+  }
+}

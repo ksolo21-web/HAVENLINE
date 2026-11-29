@@ -98,7 +98,14 @@ func observe(planar_speed: float, grounded: bool, dt: float = -1.0) -> void:
 	# can briefly slow the feet as the player accelerates through the gait change.
 	var blend_hz := lerpf(BLEND_START / walk_stride, BLEND_END / run_stride, transition)
 	gait_weight = 1.0 if run_only else clampf(inverse_lerp(walk_stride, run_stride, speed / blend_hz), 0.0, 1.0)
-	moving_weight = smoothstep(0.025, 0.45, speed)
+	var amount := smoothstep(0.025, 0.45, speed)
+	# The capsule can stop in one tick. Ease the pose out over a short
+	# settle while the gait motor keeps the winter boots planted.
+	if run_only:
+		var transfer := .12 if amount > moving_weight else .095
+		moving_weight = move_toward(moving_weight, amount, dt / transfer)
+	else:
+		moving_weight = amount
 	stride_hz = speed / lerpf(walk_stride, run_stride, gait_weight)
 	tree.set("parameters/walk_rate/scale", stride_hz * walk_length)
 	tree.set("parameters/run_rate/scale", stride_hz * run_length)

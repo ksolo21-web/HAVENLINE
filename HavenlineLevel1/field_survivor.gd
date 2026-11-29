@@ -61,6 +61,8 @@ var delivery_stream: Array[Dictionary] = []
 var receipt_departure:=Vector3.ZERO
 var launch_window:=.58
 var unload_packets: Array[Dictionary] = []
+var unload_apron := Vector3.INF
+var unload_lane := Vector3.ZERO
 var next_packet := 0
 var dispatch_count := 0
 var outdoor_route = preload("res://field_home_route.gd").new()
@@ -841,6 +843,7 @@ func _advance_tasks(dt: float) -> void:
 			return
 	if phase in ["carrying","bulk_return","supply_pickup","supply_return","supply_back","bin_delivery"] and world.inventory.storage_open("wood"):
 		var door := _shelf_apron()
+		if phase == "bin_delivery": door = _shared_unload_position(door)
 		if not route.is_empty(): route[-1] = door
 		elif actor.global_position.distance_to(door) > .20: route.assign([door])
 	match phase:
@@ -972,7 +975,7 @@ func _advance_tasks(dt: float) -> void:
 				return
 			waiting += dt
 			var u := clampf(waiting/.28,0,1)
-			var target: Vector3 = world.depot.landing_position("wood",int(world.inventory.stored.wood))
+			var target: Vector3 = world.carry._floor_position("wood",int(world.inventory.stored.wood))
 			if not actor.bundle.visible:
 				receipt_departure=_rack_from("wood")
 				actor.bundle.show()
@@ -1437,9 +1440,29 @@ func _begin_bin_delivery(after_wood_receipt:=false) -> void:
 	if unload_packets.is_empty():
 		_start_field_job()
 		return
+	unload_apron = Vector3.INF
+	unload_lane = Vector3.ZERO
 	route.assign([_shelf_apron()])
 	phase = "bin_delivery"
 	waiting = 0.0
+
+func _shared_unload_position(landing: Vector3) -> Vector3:
+	if landing.is_equal_approx(unload_apron): return landing + unload_lane
+	# Reserve once on approach. The restored camp layout is now available, and
+	# a moving conveyor endpoint will naturally acquire its own reservation.
+	var player: Vector3 = world.actor.global_position
+	if next_packet > 0 or not world.camp_layout or player.distance_to(landing) >= 3.5 or actor.position.distance_to(landing) >= 3.5:
+		return landing
+	unload_apron = landing
+	unload_lane = Vector3.ZERO
+	var side := 1.0 if player.x <= landing.x else -1.0
+	var candidate := landing + Vector3(side * 1.38, 0, -side * .25)
+	if not world.depot.at_loading_area(candidate) or not _travel_clear(landing, candidate, FOOT_RADIUS):
+		return landing
+	var network = _paid_walkways()
+	var accessible: bool = network.pedestrian_clear(landing, candidate, FOOT_RADIUS) if network else world.camp_layout.next_waypoint(landing, candidate, FOOT_RADIUS).is_equal_approx(candidate)
+	if accessible: unload_lane = candidate - landing
+	return landing + unload_lane
 
 func _work_field(dt: float) -> void:
 	match phase:
@@ -1553,7 +1576,7 @@ func _unload_stream(dt: float) -> void:
 		transfer.age += dt
 		var t := clampf(transfer.age/.245,0,1)
 		var kind: String = transfer.kind
-		var target: Vector3 = world.depot.landing_position(kind,int(world.inventory.stored[kind]))
+		var target: Vector3 = world.carry._floor_position(kind,int(world.inventory.stored[kind]))
 		transfer.mesh.global_position = transfer.from.lerp(target,t)+Vector3.UP*.3*sin(PI*t)
 		if t < 1: continue
 		var amount := mini(int(transfer.amount),int(world.inventory.settlement.worker_load[kind]))

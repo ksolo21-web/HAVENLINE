@@ -429,6 +429,9 @@ func fit_pry(tool: Node3D, tip: Vector3, at: Vector3, phase: float, grip_weight:
 	var contact := smoothstep(.21, .59, phase) * (1. - smoothstep(.63, .91, phase))
 	var target_palm := palm.lerp(ready_palm, draw).lerp(strike_palm, contact)
 	target_palm += actor.global_basis * Vector3(-.07, 0., .056) * (1. - contact)
+	# Lower the relaxed grip clear of this coat as the pry returns.
+	var rest_palm_offset: Vector3 = fit.get("rest_palm_offset", Vector3.ZERO)
+	target_palm += actor.global_basis * rest_palm_offset * ((1. - draw) * grip_weight)
 	var ready := (actor.global_basis.z * .88 + Vector3.UP * .32).normalized()
 	var axis := ready.slerp(strike_axis, contact).normalized()
 	var orientation := _pry_orientation(tool_vector, axis, fit.tool_roll)
@@ -440,7 +443,10 @@ func fit_pry(tool: Node3D, tip: Vector3, at: Vector3, phase: float, grip_weight:
 	_rotate(chain[2], frame)
 	hand = rig.get_bone_global_pose(chain[2])
 	palm = rig.to_global(hand * palm_offset)
-	tool.global_transform = Transform3D(orientation, palm - orientation * grip)
+	# Roll the hooked head and fork about the line joining the grip and tip.
+	# Each coat needs its own clearance while the glove keeps its fitted pose.
+	var tool_basis := orientation * Basis(tool_vector.normalized(), float(fit.get("fork_roll", 0.0)))
+	tool.global_transform = Transform3D(tool_basis, palm - tool_basis * grip)
 	return tool.to_global(tip).distance_to(at)
 
 func _pry_orientation(tool_vector: Vector3, axis: Vector3, roll: float) -> Basis:

@@ -9,6 +9,9 @@ func _visible() -> Dictionary:
 	for unit:Node3D in field.counter.public_piles.meal:
 		if unit.visible:slots[str(unit.global_position.snapped(Vector3.ONE*.005))]=true
 	return slots
+func owned_meals() -> int:
+	return int(j.counter_stock)+int(j.product_store.meal)+Journal.waiting_meals(j)+int(j.line_load.meal)+int(j.line_load.stored_meal)+int(j.line_load.meal_to_store)+int(j.held_meal)+int(j.worker_meal)+int(j.vehicle.cargo.get("meal",0))+int(j.vehicle.salvage.get("meal",0))+int(j.vehicle.lost.get("meal",0))
+
 func run() -> void:
 	var profile=Store.Profile.new()
 	if not profile.configure(OS.get_cmdline_user_args()):quit(2);return
@@ -65,15 +68,17 @@ func run() -> void:
 		check("eight earned servings accumulate without customers or a crew",j.counter_stock==8 and j.served==1 and field.counter.queue.is_empty() and _visible().size()==8)
 		check("all eight real arrivals end at their own stationary stock slot",delivery_errors.is_empty())
 		check("working gate holds the full rack and diverts further cooked stock into the house",belts.network.red_lamp.visible and not belts.network.green_lamp.visible and j.product_store.meal>=2 and j.line_load.meal==0)
-		check("no source was fabricated and reserve plus table matches cooked less paid",j.counter_stock+j.product_store.meal+j.served==j.cooked)
+		check("no source was fabricated and reserve plus table matches cooked less paid",owned_meals()+int(j.market.sold.meal)==int(j.cooked))
 		observations["minimum_last_transport_distance_m"]=observed_rank
 		observations["missing_receipt"]=delivery_errors
 		field._checkpoint_lifecycle()
 	else:
 		field.counter.show_goods(j)
-		check("cold reload restores the same eight occupied slots and warehouse overflow",j.counter_stock==8 and j.product_store.meal>=2 and _visible().size()==8 and j.cooked==j.counter_stock+j.product_store.meal+j.served)
+		check("cold reload restores the same eight occupied slots and warehouse overflow",j.counter_stock==8 and j.product_store.meal>=2 and _visible().size()==8 and owned_meals()+int(j.market.sold.meal)==int(j.cooked))
 		var saved:Vector2=field.camp_layout.center("north_counter")
-		var total:int=j.counter_stock+j.product_store.meal
+		var total:int=owned_meals()
+		var start_cooked:int=j.cooked
+		var start_sold:int=j.market.sold.meal
 		check("a full machine can be moved into a constrained paid counter bay",field.camp_layout.relocate("north_counter",Vector2(-2.,saved.y)))
 		belts.refresh_paths()
 		check("narrow bay keeps its two-place feeder and all pre-existing manually deep stock",belts.buffer_capacity()==2 and j.counter_stock==8 and belts.network.routes.size()==8)
@@ -100,7 +105,11 @@ func run() -> void:
 			if field.counter.sale_committed and is_instance_valid(field.counter.cash) and is_instance_valid(field.counter.meal):observed_customer=true
 			if j.counter_stock==0 and j.market.sold.meal==j.cooked and j.product_store.meal==0:break
 		check("warehouse feed restarted when paid space opened",resumed)
-		check("every staged and overflow serving was sold and paid once",j.served==paid+sold_records.size() and meal_count==total and j.market.sold.meal==j.cooked and j.counter_stock==0 and j.product_store.meal==0 and field.inventory.till_balance()==credit+priced and observed_customer)
+		check("every actual sale debited its exact meal count and paid once",j.served==paid+sold_records.size() and meal_count==int(j.market.sold.meal)-start_sold and field.inventory.till_balance()==credit+priced and observed_customer)
+		check("all unsold cooked stock remains recoverable",owned_meals()==total+int(j.cooked)-start_cooked-meal_count)
+		check("all staged and overflow servings cleared in the bounded run",j.market.sold.meal==j.cooked and owned_meals()==0)
+		observations["pending_order"]=j.market.order.duplicate(true)
+		observations["post_reload_cooked"]=int(j.cooked)-start_cooked
 		observations["starting_meals"]=total;observations["meal_units_sold"]=meal_count;observations["paid_receipts"]=sold_records;observations["cash_delta"]=field.inventory.till_balance()-credit
 	check("published journal remains valid and recoverable",not field.persist_blocked and field.inventory.restore(field.inventory.snapshot()))
 	observations["cold"]=cold;observations["snapshot"]=snapshot_values()

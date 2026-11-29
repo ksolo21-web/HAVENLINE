@@ -15,8 +15,10 @@ const RESERVED := 2
 # Tier 3 events can use the two reserved voices; routine Foley leaves them free.
 const CUES := {
 	"step_snow": [3, .095, -9, 0], "step_camp": [3, .095, -10, 0],
-	"swing": [2, .14, -13, 0], "impact_wood": [2, .10, -3.8, 2],
-	"impact_stone": [2, .10, -4.4, 2], "deplete_wood": [1, .35, -3, 2],
+	"pry_fuel": [1, .14, -3.0, 2], "drop_fuel": [1, .09, -2.5, 2],
+	"deposit_fuel": [1, .09, -1.0, 2],
+	"swing": [2, .14, -13, 0], "impact_wood": [2, .10, .7, 2],
+	"impact_stone": [2, .10, -.9, 2], "deplete_wood": [1, .35, -3, 2],
 	"deplete_stone": [1, .35, -3, 2], "drop_wood": [1, .09, -6, 1],
 	"drop_stone": [1, .09, -7, 1], "drop_meat": [1, .09, -7, 1],
 	"pickup_partial": [1, .07, 1.0, 2], "pickup_full": [1, .17, -3.5, 2],
@@ -26,7 +28,7 @@ const CUES := {
 	"spend_meat": [1, .14, -5.5, 3], "purchase": [1, .35, .5, 3],
 	"build": [1, .35, -6, 2], "rise": [1, .38, -11, 1], "reveal": [1, .40, -5, 3],
 	"gate": [1, .29, -6.5, 1], "gate_latch": [1, .14, -8, 1],
-	"approach": [1, 1.05, -5, 2], "enemy_attack": [1, .24, -3.8, 2],
+	"approach": [1, 1.05, -5, 2], "enemy_attack": [1, .24, -2.5, 2],
 	"player_attack": [1, .17, -5, 2], "hit": [1, .11, -4, 2],
 	"player_hurt": [1, .24, -2, 3], "defeat": [1, .35, -3, 3],
 	"reset": [1, .55, -7, 3], "meat": [1, .12, -4, 2], "victory": [1, .75, -4, 3],
@@ -42,7 +44,7 @@ const CUES := {
 	"owl_equip": [1,.40,-2,3], "rescue_answer": [1,.4,-2,3],
 	"roast_ready": [1,.22,-2.4,2], "tower_fire": [1,.25,-6.0,2], "tower_hit": [1,.16,-4.8,2]
 }
-const ALIASES := {"pry_fuel":"gate_latch", "drop_fuel":"drop_stone", "deposit_fuel":"deposit_stone", "attack":"enemy_attack","wolf_attack":"enemy_attack",
+const ALIASES := {"attack":"enemy_attack","wolf_attack":"enemy_attack",
 	"survivor_rescued":"rescue_answer", "worker_pickup":"carry", "worker_delivery":"deposit_wood",
 	"cooker_start":"cook_griddle", "meal_ready":"roast_ready", "meal_served":"service_cash_paper",
 	"level_complete":"victory", "next_level":"reveal", "process_wood":"saw_work", "process_stone":"drill_work", "process_done":"plank_out"}
@@ -144,7 +146,8 @@ func _apply_levels() -> void:
 		if index >= 0:
 			var value: float = _levels[pair[0]]
 			AudioServer.set_bus_mute(index,value <= 0.0)
-			AudioServer.set_bus_volume_db(index,linear_to_db(maxf(.0001,value)))
+			var gain := linear_to_db(maxf(.0001,value))
+			AudioServer.set_bus_volume_db(index,gain+_duck_db if pair[0] == "music" else gain)
 
 func set_mix_levels(music: float, ambience: float, effects: float, save := true) -> void:
 	_levels = {"music":clampf(music,0,1),"ambience":clampf(ambience,0,1),"sfx":clampf(effects,0,1)}
@@ -198,12 +201,18 @@ func _process(dt: float) -> void:
 	_sync_silence()
 	if _muted or not _focused or get_tree().paused: return
 	_clock += dt
-	var target_duck := -3.4 if _clock < _duck_until else 0.0
-	_duck_db = move_toward(_duck_db,target_duck,dt*(55.0 if target_duck < _duck_db else 9.0))
+	# Apply event ducking to the music bus after the slower score crossfade.
+	# Short impacts can then clear the score before their transient ends.
+	var target_duck := -4.5 if _clock < _duck_until else 0.0
+	var next_duck := move_toward(_duck_db,target_duck,dt*(210.0 if target_duck < _duck_db else 15.0))
+	if not is_equal_approx(next_duck,_duck_db):
+		_duck_db = next_duck
+		var music_level := linear_to_db(maxf(.0001,float(_levels.music)))
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(MUSIC),music_level+_duck_db)
 	var target := {
-		"field_score":(-1.8 if _state=="field" else -4.2)+_duck_db,
-		"camp_score":-.8+_duck_db if _state=="camp" else -80.0,
-		"threat_score":-1.3+_duck_db if _state=="threat" else -80.0,
+		"field_score":-1.8 if _state=="field" else -4.2,
+		"camp_score":-.8 if _state=="camp" else -80.0,
+		"threat_score":-1.3 if _state=="threat" else -80.0,
 		"wind":-.7,
 		"conveyor_motor":linear_to_db(maxf(.0001,_conveyor_gain))-6.5+_duck_db,
 		"fire":linear_to_db(maxf(.0001,_hearth))-.4
@@ -256,7 +265,7 @@ func emit_event(requested: String, world_position := NO_SOURCE) -> bool:
 	_starts[slot] = _clock
 	_importance[slot] = int(params[3])
 	if int(params[3]) >= 2:
-		_duck_until = maxf(_duck_until,_clock+(.24 if int(params[3])>=3 else .11))
+		_duck_until = maxf(_duck_until,_clock+(.24 if int(params[3])>=3 else .14))
 	cue_started.emit(cue,_clock,slot)
 	return true
 

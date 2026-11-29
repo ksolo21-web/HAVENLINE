@@ -62,17 +62,9 @@ func buy(id:String) -> void:
  if id in P.LINES:
   park(Vector3(1.15,0,.9))
   await ticks(8)
-  var mark:Vector3=site.global_position
-  park(mark+Vector3.BACK*2.20)
   if not outdir.is_empty() and id==P.FOOD_LINE:await shot("Chosen-purchase-plot")
-  for i in 230:
-   if book.complete(id):break
-   move_to([mark.x,mark.z+.31],.12)
-   await physics_frame
-  steer(Vector2.ZERO)
-  park(Vector3(1.15,0,.9))
- else:
-  await walk_to_equipment_plot(id,site)
+ await walk_to_equipment_plot(id,site)
+ if id in P.LINES:park(Vector3(1.15,0,.9))
  check(id+" purchased through actual plot",book.complete(id) and not field.persist_blocked)
  await ticks(6)
 
@@ -81,11 +73,26 @@ func walk_to_equipment_plot(id:String,site:Node3D) -> void:
  var grid=network.aisles
  var goal:=Vector3.INF
  var nearest:=INF
- for cell:Vector2i in grid.public_cells:
-  var floor_xy:Vector2=grid._at(cell)
-  var point:=Vector3(floor_xy.x,0.,floor_xy.y)
+ var candidates: Array[Vector3]=[]
+ if grid:
+  for cell:Vector2i in grid.public_cells:
+   var floor_xy:Vector2=grid._at(cell)
+   var point:=Vector3(floor_xy.x,0.,floor_xy.y)
+   if network.pedestrian_clear(point,point,field.layout.actor_radius):candidates.append(point)
+ else:
+  # The first automation plot exists before any network floor grid.
+  var camp=field.camp_layout
+  var radius:float=field.layout.actor_radius
+  var solids:Array[Rect2]=camp.obstacles()
+  for x in range(-7,8):
+   for z in range(-7,8):
+    var point:=site.global_position+Vector3(x*.2,0,z*.2)
+    var floor_xy:=Vector2(point.x,point.z)
+    if not camp.bounds().grow(-radius).has_point(floor_xy):continue
+    if solids.any(func(rect):return rect.grow(radius+.05).has_point(floor_xy)):continue
+    candidates.append(point)
+ for point:Vector3 in candidates:
   if field.Reach.plot_distance(site,point)>.4:continue
-  if not network.pedestrian_clear(point,point,field.layout.actor_radius):continue
   var distance:float=field.actor.global_position.distance_to(point)
   if distance<nearest:
    nearest=distance
@@ -101,7 +108,7 @@ func walk_to_equipment_plot(id:String,site:Node3D) -> void:
    steer(Vector2.ZERO)
    if not received_at.is_finite():received_at=feet
   else:
-   var waypoint:Vector3=network.walker_waypoint(feet,goal)
+   var waypoint:Vector3=network.walker_waypoint(feet,goal) if grid else field.camp_layout.next_waypoint(feet,goal,field.layout.actor_radius)
    move_to([waypoint.x,waypoint.z],.038)
   await physics_frame
  steer(Vector2.ZERO)

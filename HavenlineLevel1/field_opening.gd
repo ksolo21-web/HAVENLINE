@@ -99,7 +99,7 @@ func set_player_character(number: int) -> bool:
 	context.reset()
 	fuel_salvage.cancel()
 	character_motion.cancel()
-	gait_motor.field_launch_enabled = player_wardrobe.number == 1
+	gait_motor.field_launch_enabled = true
 	gait_motor.launch_remaining = 0.
 	survivor.sync_core_appearance()
 	opening_hud.set_character_portrait(player_wardrobe.number)
@@ -261,7 +261,7 @@ func _ready() -> void:
 	camp_layout.place_vehicle_offers()
 	player_wardrobe.setup(self)
 	survivor.sync_core_appearance()
-	gait_motor.field_launch_enabled = player_wardrobe.number == 1
+	gait_motor.field_launch_enabled = true
 	opening_hud.set_character_portrait(player_wardrobe.number)
 	var home_compass := preload("res://field_navigation.gd").new()
 	opening_hud.add_child(home_compass)
@@ -598,6 +598,7 @@ func _step_drops(dt: float) -> void:
 	var nearby: Array[Dictionary] = []
 	for token: String in drops.keys():
 		var drop: Dictionary = drops[token]
+		var was_airborne: bool = drop.age < .3
 		drop.age += dt
 		if drop.age >= lifecycle.DROP_LIFETIME_SECONDS:
 			_remove_drop(token)
@@ -613,6 +614,8 @@ func _step_drops(dt: float) -> void:
 			drop.at = Vector3(drop.from.x,0.,drop.from.z)
 			next = drop.at
 		if unit.position != next: unit.position = next
+		if was_airborne and t>=1. and drop.kind == "fuel":
+			_event("drop_fuel",unit.global_position)
 		if t<1.0 or reset_time>0.:continue
 		var distance := snow_truck.pickup_distance_squared(unit.position) if snow_truck.mounted else actor.position.distance_squared_to(unit.position)
 		var pickup_limit := 1.05 if snow_truck.mounted else PICKUP_RADIUS
@@ -1092,7 +1095,11 @@ func _step_receivers(action_id: Variant = null) -> void:
 		carry.stop_visit(carry.visit_target)
 	# The completed loading visit stays visible until the runner actually
 	# leaves the apron. No new packet starts once the last bundle is loaded.
-	if not (selected.is_empty() and depot_target==carry.STOCK and depot.visit=="load"):
+	if action_id == "" and depot_target == carry.STOCK and depot.visit != "done":
+		# Keep the loading-area readout after a reload or empty delivery.
+		# The context selector still owns every inventory transfer.
+		depot.visit = "load"
+	else:
 		depot.step(actor.global_position,selected if selected == depot_target else "")
 	if not selected.is_empty() and selected != depot_target:
 		carry.visit(selected)
