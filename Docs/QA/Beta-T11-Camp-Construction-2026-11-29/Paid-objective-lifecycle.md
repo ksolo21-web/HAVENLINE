@@ -1,0 +1,8 @@
+# Paid Inner fixture: native Objective disclosure
+In the still-only harness, the native Objective content was suppressed to isolate shelter art. This test instead routes simulated screen touches through Godot's real main-window input handler and leaves native detail visibility under its actual HUD controller. It uses a generated cold save on the fully paid conveyor camp, with eight routes and no live shelter transaction.
+
+The expanded native Objective card occupies 510 × 135 logical units. At the tested angle and standing point, strict 2× inspection could not fit it, the complete shelter/player, and the separate shelter state together. The QA-only camera keeps the requested 2× zoom, finds a fit at 1.25× while details are open, and restores the effective 2× view on Hide or Escape. If no safe fit exists, it preserves the native Objective rather than hiding it. The pure camera override does not change the stored zoom preference.
+
+**62/62 headless checks.** Opened actual objective text, treated it as separate from shelter state, verified projected clearance and touch ownership, and exercised drag-away cancellation, modal entry, distance exit, stale touch cleanup and reused touch IDs. No movement, pinch, transaction, or fixture save change occurred during the Objective input cases. The harness directly ticks the same camera callback and pauses unrelated world physics while testing synthetic input ownership. This is not a rendered frame, ordinary gameplay movement or a physical-device accessibility, frame-pacing or animation pass.
+
+[Machine receipt](Paid-objective-lifecycle-receipt.json) · [Objective QA harness](../../../HavenlineLevel1/tests/qa_t11_combined_objective_lifecycle.gd)
