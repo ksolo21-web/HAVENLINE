@@ -6,12 +6,13 @@ const PORTRAITS := {
 	"customer_male_01": preload("res://assets/settlement_people/customer_male_01.glb")
 }
 const CHOP_SECONDS := 1.55
-const EQUIP_SECONDS := .38
-const STOW_SECONDS := .34
+const EQUIP_SECONDS := .54
+const STOW_SECONDS := .48
 const PARKED_TOOL := Basis(Vector3.FORWARD, Vector3.LEFT, Vector3.UP)
 const RESTING_GLOVE := Basis(Vector3.LEFT, Vector3.DOWN, Vector3.BACK)
 const RESTING_SLEEVE := .27
 const ApprovedTools := preload("res://weapon_orbit.gd")
+const ToolStaging := preload("res://forester_tool_staging.gd")
 const HarvestPose := preload("res://forester_harvest_pose.gd")
 const WorkSwing := preload("res://forester_work_swing.gd")
 const ToolContacts := preload("res://orbit_head_contacts.gd")
@@ -32,7 +33,6 @@ var harvest_from: Array[Transform3D]
 var harvest_to: Array[Transform3D]
 var harvest_from_origin: Vector3
 var harvest_to_origin: Vector3
-var harvest_ready_gear: Transform3D
 
 func configure(id: String) -> void:
 	if not PORTRAITS.has(id) or skeleton: return
@@ -125,46 +125,45 @@ func change_harvesting_grip(mining: bool, drawing: bool, amount: float) -> void:
 	if harvest_transition != transition:
 		harvest_from = _harvest_bone_poses()
 		harvest_from_origin = skeleton.position
-		harvest_ready_gear = held.transform
 		pose(action if drawing else "idle", 0., drawing)
-		if drawing:
-			harvest_ready_gear = held.transform
 		harvest_to = _harvest_bone_poses()
 		harvest_to_origin = skeleton.position
 		harvest_transition = transition
 
-	var progress := smoothstep(0., 1., amount)
+	var stage_edge := .16 / EQUIP_SECONDS if drawing else .34 / STOW_SECONDS
+	var stage := clampf(inverse_lerp(stage_edge, 1., amount), 0., 1.) if drawing else clampf(amount/stage_edge, 0., 1.)
+	var grasp_weight := smoothstep(0., stage_edge, amount) if drawing else 1. - smoothstep(stage_edge, 1., amount)
+	var progress := smoothstep(0., 1., stage)
 	skeleton.position = harvest_from_origin.lerp(harvest_to_origin, progress)
 	for joint in skeleton.get_bone_count():
 		skeleton.set_bone_pose(joint, harvest_from[joint].interpolate_with(harvest_to[joint], progress))
 
-	# The rear hand carries the shaft between the side of the coat and the
-	# working guard. The leading hand joins as the tool reaches the guard.
-	var active := progress if drawing else 1. - progress
-	var right := int(bones["Palm.R"])
-	var ready := harvest_ready_gear.basis.orthonormalized()
-	var facing := Basis(PARKED_TOOL.get_rotation_quaternion().slerp(ready.get_rotation_quaternion(), active))
-	var right_pose := skeleton.get_bone_global_pose(right)
-	var grip_basis := Basis(facing.y, -facing.z, -facing.x)
-	var wrist_roll: float = HarvestPose.PICK_HANDS[0].w if mining else HarvestPose.AXE_HANDS[0].w
-	grip_basis *= Basis(Vector3.RIGHT, lerpf(0., wrist_roll, active))
-	var gloves := HarvestPose.PICK_GLOVES if mining else HarvestPose.AXE_GLOVES
-	var grips := HarvestPose.PICK_GRIPS if mining else HarvestPose.AXE_GRIPS
-	right_pose.basis = grip_basis
-	skeleton.set_bone_global_pose(right, right_pose)
-	var tool_basis := facing.scaled(harvest_ready_gear.basis.get_scale())
-	var grip_center: Vector3 = gloves[1]
+	# Both tools move on their measured staging paths. The wrist follows
+	# the shaft, and eases into its grip while the tool is still parked.
+	var grip_pose := ToolStaging.at(stage, mining, drawing)
+	var tool_transform: Transform3D = grip_pose[0]
+	var gear_axis := tool_transform.basis.orthonormalized()
+	var turn: Vector3 = grip_pose[2]
+	var anchor: Vector3 = grip_pose[1]
+	var glove := Basis(gear_axis.y, -gear_axis.z, -gear_axis.x) * Basis(Vector3.RIGHT, turn.y)
+	var marker: Vector3 = HarvestPose.PICK_GRIPS[1] if mining else HarvestPose.AXE_GRIPS[1]
+	var engaged := smoothstep(0., 1., stage) if drawing else 1. - smoothstep(0., 1., stage)
 	if mining:
-		grip_center += Vector3(.005, .014, .016) * (1. - active)
-	var attachment: Vector3 = skeleton.position + right_pose.origin + grip_basis * grip_center
-	var shaft: Vector3 = grips[1]
-	if mining:
-		shaft.y = lerpf(-.93, shaft.y, active)
+		marker.y = lerpf(-.93, marker.y, engaged)
 	else:
-		# Draw the axe short of the bark before extending the working grip.
-		shaft.y += .31 * smoothstep(.46, .73, active) * (1. - smoothstep(.93, 1., active))
-	held.transform = Transform3D(tool_basis, attachment - tool_basis * shaft)
-	held.visible = drawing or amount < 1.
+		marker.y += .31 * smoothstep(.46, .73, engaged) * (1. - smoothstep(.93, 1., engaged))
+	marker.y += turn.z
+	var wrist := tool_transform * marker - skeleton.position - glove * anchor
+	var joints := [int(bones["UpperArm.R"]), int(bones["Forearm.R"]), int(bones["Palm.R"])]
+	var ordinary: Array[Transform3D] = []
+	for joint in joints:
+		ordinary.append(skeleton.get_bone_pose(joint))
+	HarvestPose._fit_arm(self, "R", wrist, glove, turn.x)
+	for i in joints.size():
+		var joint: int = joints[i]
+		skeleton.set_bone_pose(joint, ordinary[i].interpolate_with(skeleton.get_bone_pose(joint), grasp_weight))
+	held.transform = tool_transform
+	held.visible = amount >= stage_edge if drawing else amount < stage_edge
 	if amount >= 1.:
 		pose(action if drawing else "idle", 0., drawing)
 
