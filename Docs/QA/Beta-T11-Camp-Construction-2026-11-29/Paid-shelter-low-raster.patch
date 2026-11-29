@@ -1,0 +1,27 @@
+--- qa_t11_shelter_combined_visual.gd
++++ qa_t11_shelter_combined_paid_render.gd
+@@ -229,10 +229,13 @@
+ 	verify(label + ": actual status cue", verify_cue(label))
+ 
+ func capture(label: String) -> void:
++	# Resource-limited paid-camp diagnostic captures only the installed pair.
++	if not capture_directory.is_empty() and label != "starter-complete":
++		return
+ 	if capture_directory.is_empty() and not visual_fit_probes:
+ 		return
+ 	root.size = capture_resolution
+-	for zoom in [1.0, 2.0]:
++	for zoom in [2.0]:
+ 		field.trial_camera.set_ratio(field.camera, zoom)
+ 		for frame in 35:
+ 			await physics_frame
+@@ -271,6 +274,9 @@
+ 	var profile := Profile.new()
+ 	var args := OS.get_cmdline_user_args()
+ 	if inner: capture_resolution = Vector2i(728, 656)
++	if "--t11-software-low-shadow" in args:
++		capture_resolution = Vector2i(364, 328)
++		RenderingServer.directional_shadow_atlas_set_size(1024,true)
+ 	if not profile.configure(args):
+ 		push_error("An isolated, marked /tmp profile is required.")
+ 		quit(2)

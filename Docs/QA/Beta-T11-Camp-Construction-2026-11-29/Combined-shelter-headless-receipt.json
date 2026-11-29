@@ -1,0 +1,666 @@
+{
+  "source_blobs": {
+    "qa_t11_shelter_combined_visual.gd": "70bdb6fad5d4914b86815fcc938a60b76cf3f730",
+    "t11_combined_inspection_camera.gd": "461798759fd9a8cf7974970587f14e316c99316d"
+  },
+  "runs": {
+    "cover": {
+      "applied_framing": {
+        "starter-complete at 1.0x": {
+          "camera": "(9.019876, 17.8245, 19.88905)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (192.6999, 669.8995), S: (196.5166, 218.9873)]",
+          "player": "[P: (328.9557, 833.6507), S: (56.49231, 85.43456)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "status_overlap": false
+        },
+        "starter-complete at 2.0x": {
+          "camera": "(9.563619, 17.8245, 20.91978)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (35.88313, 416.835), S: (393.0333, 437.9747)]",
+          "player": "[P: (308.3948, 744.3375), S: (112.9846, 170.8691)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "status_overlap": false
+        },
+        "starter-pending at 1.0x": {
+          "camera": "(9.019844, 17.8245, 19.88901)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (192.7004, 669.9011), S: (196.5167, 218.9873)]",
+          "player": "[P: (328.9562, 833.6523), S: (56.49231, 85.43456)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "status_overlap": false
+        },
+        "starter-pending at 2.0x": {
+          "camera": "(9.563619, 17.8245, 20.91978)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (35.88313, 416.835), S: (393.0333, 437.9747)]",
+          "player": "[P: (308.3948, 744.3375), S: (112.9846, 170.8691)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "status_overlap": false
+        },
+        "starter-preview at 1.0x": {
+          "camera": "(9.020399, 17.8245, 19.88988)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (192.7004, 669.8642), S: (196.5167, 218.9874)]",
+          "player": "[P: (328.9562, 833.6154), S: (56.49231, 85.43456)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "status_overlap": false
+        },
+        "starter-preview at 2.0x": {
+          "camera": "(9.563622, 17.8245, 20.91979)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (35.88313, 416.8345), S: (393.0333, 437.9748)]",
+          "player": "[P: (308.3948, 744.3369), S: (112.9846, 170.8691)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "status_overlap": false
+        }
+      },
+      "captures": [],
+      "checks": {
+        "authored geometry ground-aligned at rehearsal scale": true,
+        "can retry preview": true,
+        "committing still shows the authored mesh with pending overlay": true,
+        "committing still shows the authored mesh with pending overlay: actual status cue": true,
+        "completed asset hash is exact and reveal count is one": true,
+        "completed fixture cannot create a second commit": true,
+        "completed shelter uses the original materials": true,
+        "completed shelter uses the original materials: actual status cue": true,
+        "distinct non-hue status for preview, pending and completion": true,
+        "duplicate acceptance cannot reveal again": true,
+        "eligible, no artwork yet": true,
+        "eligible, no artwork yet: actual status cue": true,
+        "fixture rehydration renders completion without a second reveal": true,
+        "fixture rehydration renders completion without a second reveal: actual status cue": true,
+        "fresh preview clears camera re-entry latch at the other test approach": true,
+        "interrupted preview returns to eligible": true,
+        "interrupted preview returns to eligible: actual status cue": true,
+        "isolated native save file bytes did not change": true,
+        "late receipt after interruption cannot reveal": true,
+        "locked refuses preview and commit": true,
+        "locked, no presentation": true,
+        "locked, no presentation: actual status cue": true,
+        "mismatched artwork receipt is not rehydrated": true,
+        "mismatched artwork receipt is not rehydrated: actual status cue": true,
+        "native fixture has an actual isolated save hash": true,
+        "native ledger and layout did not change": true,
+        "negative receipt returns cleanly": true,
+        "offset viewing spot stays inside this test camp": true,
+        "old receipt during a new attempt cannot reveal": true,
+        "only matching accepted witness completes": true,
+        "pending and duplicate submit grant nothing": true,
+        "preview uses the authored mesh with blue overlay": true,
+        "preview uses the authored mesh with blue overlay: actual status cue": true,
+        "reinforced is not substituted by starter or primitive": true,
+        "rejected build has no installed artwork": true,
+        "rejected build has no installed artwork: actual status cue": true,
+        "restoration without a live site or receipt stays locked": true,
+        "restoration without a live site or receipt stays locked: actual status cue": true,
+        "stable authored site belongs to the selected fixture": true,
+        "starter enters preview": true,
+        "starter-cancelled at 1.0x cue avoids scene and HUD": true,
+        "starter-cancelled at 2.0x cue avoids scene and HUD": true,
+        "starter-complete at 1.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-complete at 1.0x cue avoids scene and HUD": true,
+        "starter-complete at 2.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-complete at 2.0x cue avoids scene and HUD": true,
+        "starter-eligible at 1.0x cue avoids scene and HUD": true,
+        "starter-eligible at 2.0x cue avoids scene and HUD": true,
+        "starter-pending at 1.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-pending at 1.0x cue avoids scene and HUD": true,
+        "starter-pending at 2.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-pending at 2.0x cue avoids scene and HUD": true,
+        "starter-preview at 1.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-preview at 1.0x cue avoids scene and HUD": true,
+        "starter-preview at 2.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-preview at 2.0x cue avoids scene and HUD": true,
+        "status cue is static, not focusable and not a touch control": true,
+        "valid attempt enters preview": true
+      },
+      "cold_paid": false,
+      "cue_bounds": {
+        "committing still shows the authored mesh with pending overlay": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Build pending",
+          "visible_and_semantic": true
+        },
+        "completed shelter uses the original materials": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Construction complete",
+          "visible_and_semantic": true
+        },
+        "eligible, no artwork yet": {
+          "card": "[P: (21.0, 105.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "fixture rehydration renders completion without a second reveal": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Construction complete",
+          "visible_and_semantic": true
+        },
+        "interrupted preview returns to eligible": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "locked, no presentation": {
+          "card": "[P: (21.0, 105.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Site locked",
+          "visible_and_semantic": true
+        },
+        "mismatched artwork receipt is not rehydrated": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "preview uses the authored mesh with blue overlay": {
+          "card": "[P: (21.0, 105.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Placement preview",
+          "visible_and_semantic": true
+        },
+        "rejected build has no installed artwork": {
+          "card": "[P: (21.0, 105.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "restoration without a live site or receipt stays locked": {
+          "card": "[P: (21.0, 105.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Site locked",
+          "visible_and_semantic": true
+        },
+        "starter-cancelled at 1.0x": {
+          "card": "[P: (21.0, 105.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "starter-cancelled at 2.0x": {
+          "card": "[P: (21.0, 105.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "starter-complete at 1.0x": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Construction complete",
+          "visible_and_semantic": true
+        },
+        "starter-complete at 2.0x": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Construction complete",
+          "visible_and_semantic": true
+        },
+        "starter-eligible at 1.0x": {
+          "card": "[P: (21.0, 105.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "starter-eligible at 2.0x": {
+          "card": "[P: (21.0, 105.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "starter-pending at 1.0x": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Build pending",
+          "visible_and_semantic": true
+        },
+        "starter-pending at 2.0x": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Build pending",
+          "visible_and_semantic": true
+        },
+        "starter-preview at 1.0x": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Placement preview",
+          "visible_and_semantic": true
+        },
+        "starter-preview at 2.0x": {
+          "card": "[P: (21.0, 177.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Placement preview",
+          "visible_and_semantic": true
+        }
+      },
+      "device": "headless",
+      "large_ui": false,
+      "native_purchase_or_layout_changed_by_rehearsal": false,
+      "qa_only": true,
+      "reduced_motion_and_muted": false,
+      "reveal_count": 1,
+      "save_sha256": "82bc0f803b05982c41d54e99c9d69120e3234d244b2791f0e92a1b829dac6ce1",
+      "scope": "Unpriced rehearsal; no production transaction, actual durability, rendering verdict, reinforced catalogue, animation or device approval.",
+      "simulated_fold_inner": false,
+      "site": "(-3.5, 2.5)",
+      "witness": {
+        "generation": 3,
+        "sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+        "tier": "starter"
+      },
+      "errors": [],
+      "check_summary": [
+        58,
+        58
+      ]
+    },
+    "inner": {
+      "applied_framing": {
+        "starter-complete at 1.0x": {
+          "camera": "(3.658859, 11.20035, 15.58245)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (308.3852, 123.5107), S: (170.8841, 190.4238)]",
+          "player": "[P: (426.8687, 265.9031), S: (49.12374, 74.29092)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "status_overlap": false
+        },
+        "starter-complete at 2.0x": {
+          "camera": "(1.993125, 11.20035, 13.72661)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (308.7706, 86.77035), S: (341.7682, 380.8477)]",
+          "player": "[P: (545.7374, 371.5551), S: (98.24749, 148.5818)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "status_overlap": false
+        },
+        "starter-pending at 1.0x": {
+          "camera": "(3.658849, 11.20035, 15.58244)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (308.3852, 123.5113), S: (170.8841, 190.4238)]",
+          "player": "[P: (426.8686, 265.9037), S: (49.12374, 74.29092)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "status_overlap": false
+        },
+        "starter-pending at 2.0x": {
+          "camera": "(1.993125, 11.20035, 13.72661)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (308.7706, 86.77035), S: (341.7682, 380.8477)]",
+          "player": "[P: (545.7374, 371.5551), S: (98.24749, 148.5818)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "status_overlap": false
+        },
+        "starter-preview at 1.0x": {
+          "camera": "(3.659087, 11.20035, 15.58281)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (308.3853, 123.4976), S: (170.884, 190.4238)]",
+          "player": "[P: (426.8687, 265.89), S: (49.12374, 74.29092)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "status_overlap": false
+        },
+        "starter-preview at 2.0x": {
+          "camera": "(1.993125, 11.20035, 13.72661)",
+          "combined_live_compact": true,
+          "hud_overlap": false,
+          "mesh": "[P: (308.7706, 86.77035), S: (341.7682, 380.8477)]",
+          "player": "[P: (545.7374, 371.5551), S: (98.24749, 148.5818)]",
+          "projection_builds": 1,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "status_overlap": false
+        }
+      },
+      "captures": [],
+      "checks": {
+        "authored geometry ground-aligned at rehearsal scale": true,
+        "can retry preview": true,
+        "committing still shows the authored mesh with pending overlay": true,
+        "committing still shows the authored mesh with pending overlay: actual status cue": true,
+        "completed asset hash is exact and reveal count is one": true,
+        "completed fixture cannot create a second commit": true,
+        "completed shelter uses the original materials": true,
+        "completed shelter uses the original materials: actual status cue": true,
+        "distinct non-hue status for preview, pending and completion": true,
+        "duplicate acceptance cannot reveal again": true,
+        "eligible, no artwork yet": true,
+        "eligible, no artwork yet: actual status cue": true,
+        "fixture rehydration renders completion without a second reveal": true,
+        "fixture rehydration renders completion without a second reveal: actual status cue": true,
+        "fresh preview clears camera re-entry latch at the other test approach": true,
+        "interrupted preview returns to eligible": true,
+        "interrupted preview returns to eligible: actual status cue": true,
+        "isolated native save file bytes did not change": true,
+        "late receipt after interruption cannot reveal": true,
+        "locked refuses preview and commit": true,
+        "locked, no presentation": true,
+        "locked, no presentation: actual status cue": true,
+        "mismatched artwork receipt is not rehydrated": true,
+        "mismatched artwork receipt is not rehydrated: actual status cue": true,
+        "native fixture has an actual isolated save hash": true,
+        "native ledger and layout did not change": true,
+        "negative receipt returns cleanly": true,
+        "offset viewing spot stays inside this test camp": true,
+        "old receipt during a new attempt cannot reveal": true,
+        "only matching accepted witness completes": true,
+        "pending and duplicate submit grant nothing": true,
+        "preview uses the authored mesh with blue overlay": true,
+        "preview uses the authored mesh with blue overlay: actual status cue": true,
+        "quiet preferences really active during same status checks": true,
+        "reinforced is not substituted by starter or primitive": true,
+        "rejected build has no installed artwork": true,
+        "rejected build has no installed artwork: actual status cue": true,
+        "restoration without a live site or receipt stays locked": true,
+        "restoration without a live site or receipt stays locked: actual status cue": true,
+        "stable authored site belongs to the selected fixture": true,
+        "starter enters preview": true,
+        "starter-cancelled at 1.0x cue avoids scene and HUD": true,
+        "starter-cancelled at 2.0x cue avoids scene and HUD": true,
+        "starter-complete at 1.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-complete at 1.0x cue avoids scene and HUD": true,
+        "starter-complete at 2.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-complete at 2.0x cue avoids scene and HUD": true,
+        "starter-eligible at 1.0x cue avoids scene and HUD": true,
+        "starter-eligible at 2.0x cue avoids scene and HUD": true,
+        "starter-pending at 1.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-pending at 1.0x cue avoids scene and HUD": true,
+        "starter-pending at 2.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-pending at 2.0x cue avoids scene and HUD": true,
+        "starter-preview at 1.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-preview at 1.0x cue avoids scene and HUD": true,
+        "starter-preview at 2.0x applies compact camera and keeps roof/shell inside HUD-safe pixels": true,
+        "starter-preview at 2.0x cue avoids scene and HUD": true,
+        "status cue is static, not focusable and not a touch control": true,
+        "the completion status is still legible with motion and sound disabled": true,
+        "valid attempt enters preview": true
+      },
+      "cold_paid": false,
+      "cue_bounds": {
+        "committing still shows the authored mesh with pending overlay": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Build pending",
+          "visible_and_semantic": true
+        },
+        "completed shelter uses the original materials": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Construction complete",
+          "visible_and_semantic": true
+        },
+        "eligible, no artwork yet": {
+          "card": "[P: (21.0, 322.9016), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "fixture rehydration renders completion without a second reveal": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Construction complete",
+          "visible_and_semantic": true
+        },
+        "interrupted preview returns to eligible": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "locked, no presentation": {
+          "card": "[P: (21.0, 322.9016), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Site locked",
+          "visible_and_semantic": true
+        },
+        "mismatched artwork receipt is not rehydrated": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "preview uses the authored mesh with blue overlay": {
+          "card": "[P: (21.0, 292.9084), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Placement preview",
+          "visible_and_semantic": true
+        },
+        "rejected build has no installed artwork": {
+          "card": "[P: (21.0, 292.9073), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "restoration without a live site or receipt stays locked": {
+          "card": "[P: (21.0, 322.9016), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Site locked",
+          "visible_and_semantic": true
+        },
+        "starter-cancelled at 1.0x": {
+          "card": "[P: (21.0, 322.9352), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "starter-cancelled at 2.0x": {
+          "card": "[P: (21.0, 292.9073), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "starter-complete at 1.0x": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Construction complete",
+          "visible_and_semantic": true
+        },
+        "starter-complete at 2.0x": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Construction complete",
+          "visible_and_semantic": true
+        },
+        "starter-eligible at 1.0x": {
+          "card": "[P: (21.0, 323.0244), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "starter-eligible at 2.0x": {
+          "card": "[P: (21.0, 292.9084), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Ready to preview",
+          "visible_and_semantic": true
+        },
+        "starter-pending at 1.0x": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Build pending",
+          "visible_and_semantic": true
+        },
+        "starter-pending at 2.0x": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Build pending",
+          "visible_and_semantic": true
+        },
+        "starter-preview at 1.0x": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Placement preview",
+          "visible_and_semantic": true
+        },
+        "starter-preview at 2.0x": {
+          "card": "[P: (21.0, 161.0), S: (278.0, 75.0)]",
+          "competing_objective_hidden": true,
+          "safe": "[P: (16.0, 16.0), S: (662.7826, 594.087)]",
+          "shelter_overlap": false,
+          "sibling_overlap": false,
+          "state": "Placement preview",
+          "visible_and_semantic": true
+        }
+      },
+      "device": "headless",
+      "large_ui": true,
+      "native_purchase_or_layout_changed_by_rehearsal": false,
+      "qa_only": true,
+      "reduced_motion_and_muted": true,
+      "reveal_count": 1,
+      "save_sha256": "fd9e60d75233f7ab0e495ec1fcd540df8c145d4dcf3153190a66b95d1d57eec1",
+      "scope": "Unpriced rehearsal; no production transaction, actual durability, rendering verdict, reinforced catalogue, animation or device approval.",
+      "simulated_fold_inner": true,
+      "site": "(-3.5, 2.5)",
+      "witness": {
+        "generation": 3,
+        "sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+        "tier": "starter"
+      },
+      "errors": [],
+      "check_summary": [
+        60,
+        60
+      ]
+    }
+  }
+}
