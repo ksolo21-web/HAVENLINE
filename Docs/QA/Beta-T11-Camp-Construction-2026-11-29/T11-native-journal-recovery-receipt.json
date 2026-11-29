@@ -1,0 +1,137 @@
+{
+  "all_passed": true,
+  "check_count": 53,
+  "exact_ref": "49a58f76e8907424de1682a355c25de02cb7e721",
+  "fixture_sha256": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+  "godot_engine": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+  "intentional_sigkill_exit": 137,
+  "level1_tree": "b234111663a3cc09a2abf423e04e6389d84be3a9",
+  "scope": "QA composite envelope via real native journal; native conserved deposit separate from historical authority debit; process stop only after commit returned; acknowledgment-before-witness window untested",
+  "source_sha256": {
+    "project/qa_t11_recovery/experimental_save.gd": "ab46df5a91df5132030a9e1ab340776a618aca12142b7275ba204d86afd81f1e",
+    "project/qa_t11_recovery/native_recovery.gd": "58939d6f8934939f76723db56609f27ddd2f091c559d34c18691e2c0870a4c66",
+    "run-native-recovery.sh": "a8688ae2c7f2c54a1b56fa4b7c39d0869db894a71b92debc751f877e4c9e60a8"
+  },
+  "stages": [
+    {
+      "candidate": "49a58f76e8907424de1682a355c25de02cb7e721",
+      "check_count": 21,
+      "checks": {
+        "competing lock acquired exactly as native QA": true,
+        "competing lock rejects commit before encode": true,
+        "competing lock released": true,
+        "exact historical input res://data/reference-contract.json": true,
+        "exact historical input res://data/world_transform_recipes.json": true,
+        "exact historical input res://scripts/context_director.gd": true,
+        "exact historical input res://scripts/crew_work.gd": true,
+        "exact historical input res://scripts/simulation.gd": true,
+        "exact historical input res://scripts/world_transform.gd": true,
+        "exact pending retry returns OK after verified replacement and lock cleanup": true,
+        "exact synthetic paid input, no preexisting experimental receipt": true,
+        "experimental reader restores native journal": true,
+        "historical prebuild-only catalogue and target": true,
+        "isolated journal configured, native production path disabled": true,
+        "live-owner marker written": true,
+        "native book moves one legitimate new test unit from carried to stored": true,
+        "native offer book configured unchanged": true,
+        "only marker-verified disposable profile": true,
+        "post-commit writer has not accepted framework receipt or presented": true,
+        "rejection leaves exact primary/revision unchanged with no presentation": true,
+        "separate in-memory historical stored debit and one canonical receipt": true
+      },
+      "historical_spent": {
+        "stone": 4,
+        "wood": 8
+      },
+      "lock_rejection": 44,
+      "native_post_stored_wood": 1,
+      "native_prior_stored_wood": 0,
+      "passed": true,
+      "presentation_count": 0,
+      "primary_sha256": "f1daccd85d94bff2f5d312ddd3e7d46b94f8b6079d7971fa44c184add84489ef",
+      "qa_only": true,
+      "revision": "8eca43a147fe9c3d037acf4d6723add94cb3a94c813bbe29461f6ddde2b73a8f",
+      "stage": "writer-after-return"
+    },
+    {
+      "candidate": "49a58f76e8907424de1682a355c25de02cb7e721",
+      "check_count": 19,
+      "checks": {
+        "cold process presents once only after retained receipt is accepted": true,
+        "exact historical input res://data/reference-contract.json": true,
+        "exact historical input res://data/world_transform_recipes.json": true,
+        "exact historical input res://scripts/context_director.gd": true,
+        "exact historical input res://scripts/crew_work.gd": true,
+        "exact historical input res://scripts/simulation.gd": true,
+        "exact historical input res://scripts/world_transform.gd": true,
+        "exact historical intent replay does not debit stored or carried again": true,
+        "experimental reader restores native journal": true,
+        "fresh Godot PID cold opens exact writer bytes": true,
+        "historical authority ledger and still-prepared framework restored cold": true,
+        "isolated journal configured, native production path disabled": true,
+        "narrow adapter recovers one valid native snapshot and matching extension": true,
+        "native offer book configured unchanged": true,
+        "one experimental presentation ack commits without changing native balances or layout": true,
+        "only marker-verified disposable profile": true,
+        "presentation itself never rewrites acknowledged experimental primary": true,
+        "same-process duplicate neither debits nor triggers a second reveal": true,
+        "unmodified native loader explicitly rejects experimental envelope and leaves primary untouched": true
+      },
+      "historical_carried": {
+        "fuel": 0,
+        "metal": 0,
+        "stone": 4,
+        "wood": 8
+      },
+      "historical_stored": {
+        "fuel": 0,
+        "metal": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "passed": true,
+      "pending_primary_sha256": "f1daccd85d94bff2f5d312ddd3e7d46b94f8b6079d7971fa44c184add84489ef",
+      "presentation_count": 1,
+      "primary_sha256": "bdacb53c061b1d03a7231d9f0b64afd943073dfc3a2c4e1c2c4efb20fc239839",
+      "qa_only": true,
+      "recovered_native_stored_wood": 1,
+      "reopen_pid": 40,
+      "retry_simulation_replayed": true,
+      "stage": "reopen",
+      "writer_pid": 15.0
+    },
+    {
+      "audit_pid": 55,
+      "candidate": "49a58f76e8907424de1682a355c25de02cb7e721",
+      "check_count": 13,
+      "checks": {
+        "additional cold startup neither redebits nor re-reveals": true,
+        "default reader also refuses acknowledged private extension without a write": true,
+        "exact historical input res://data/reference-contract.json": true,
+        "exact historical input res://data/world_transform_recipes.json": true,
+        "exact historical input res://scripts/context_director.gd": true,
+        "exact historical input res://scripts/crew_work.gd": true,
+        "exact historical input res://scripts/simulation.gd": true,
+        "exact historical input res://scripts/world_transform.gd": true,
+        "experimental reader restores native journal": true,
+        "isolated journal configured, native production path disabled": true,
+        "native offer book configured unchanged": true,
+        "only marker-verified disposable profile": true,
+        "third process opens acknowledged extension and unchanged native books": true
+      },
+      "passed": true,
+      "presentation_count": 0,
+      "primary_sha256": "bdacb53c061b1d03a7231d9f0b64afd943073dfc3a2c4e1c2c4efb20fc239839",
+      "qa_only": true,
+      "stage": "audit"
+    }
+  ],
+  "stop_marker": {
+    "pid": 15,
+    "primary_sha256": "f1daccd85d94bff2f5d312ddd3e7d46b94f8b6079d7971fa44c184add84489ef",
+    "revision": "8eca43a147fe9c3d037acf4d6723add94cb3a94c813bbe29461f6ddde2b73a8f",
+    "stage": "after-commit-return-before-presentation"
+  },
+  "verified_additional_qa_blobs": 1,
+  "verified_runtime_blobs": 797
+}
