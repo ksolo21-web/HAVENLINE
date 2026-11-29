@@ -17,6 +17,9 @@ func photograph_actual(file_name:String) -> void:
 	if ok: captured.append(file_name)
 
 
+func inspection_instance():
+	return Inspection.new()
+
 func key_down(physical:Key, down:bool) -> void:
 	var e := InputEventKey.new()
 	e.keycode = physical
@@ -95,7 +98,7 @@ func extra_projection_trials(mesh:MeshInstance3D) -> void:
 			field.set_zoom_ratio(2.)
 			field.actor.global_position=Vector3(fixture.x,0,fixture.y)
 			for i in 18: await physics_frame
-			inspection=Inspection.new()
+			inspection=inspection_instance()
 			inspection.attach(field,mesh,anchor)
 			field.field_camera=inspection
 			origin=root.get_visible_rect().get_center()

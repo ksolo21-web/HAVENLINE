@@ -1,0 +1,133 @@
+{
+  "source_blobs": {
+    "qa_t11_live_shelter_inspection.gd": "ab1378f58246df0ac767dd074951512f54583e89",
+    "qa_t11_inspection_camera_perf.gd": "3c4c785982908bd65218d38ea8ee28f5cb19c8d7",
+    "t11_inspection_perf_probe.gd": "45bea3a9a5fe7e975bdc2bf7e42e6cad5a43aac3",
+    "t11_shelter_inspection_camera.gd": "9b0b925c0706b06ae7b243fb7ba4dae0d3c79f7e"
+  },
+  "scope": "isolated CPU function elapsed time with instrument overhead; no raster/device metrics",
+  "runs": {
+    "cold": {
+      "active_follow": {
+        "count": 314,
+        "first_us": 17657,
+        "max_us": 17658,
+        "p50_us": 136,
+        "p95_us": 330,
+        "p99_us": 17168
+      },
+      "attach": {
+        "count": 4,
+        "first_us": 27,
+        "max_us": 29,
+        "p50_us": 28,
+        "p95_us": 29,
+        "p99_us": 29
+      },
+      "cached_mesh": {
+        "count": 306,
+        "first_us": 3,
+        "max_us": 33,
+        "p50_us": 3,
+        "p95_us": 3,
+        "p99_us": 4
+      },
+      "cases": [
+        "(1080, 2520)/standard",
+        "(1080, 2520)/Large UI",
+        "(2184, 1968)/standard",
+        "(2184, 1968)/Large UI"
+      ],
+      "initial_exact_mesh": {
+        "count": 4,
+        "first_us": 16977,
+        "max_us": 17231,
+        "p50_us": 16977,
+        "p95_us": 17231,
+        "p99_us": 17231
+      },
+      "ordinary_follow_instrumented": {
+        "count": 547,
+        "first_us": 76,
+        "max_us": 281,
+        "p50_us": 83,
+        "p95_us": 134,
+        "p99_us": 234
+      },
+      "prewarm": false,
+      "scope": "headless Linux engine function wall-time, including timer and sampler overhead; not a mobile frame metric",
+      "strict_solver": {
+        "count": 310,
+        "first_us": 38,
+        "max_us": 137,
+        "p50_us": 32,
+        "p95_us": 60,
+        "p99_us": 90
+      },
+      "checks_passed": 69,
+      "checks_total": 69,
+      "error_lines": []
+    },
+    "prewarm": {
+      "active_follow": {
+        "count": 314,
+        "first_us": 735,
+        "max_us": 815,
+        "p50_us": 134,
+        "p95_us": 346,
+        "p99_us": 479
+      },
+      "attach": {
+        "count": 4,
+        "first_us": 17513,
+        "max_us": 17802,
+        "p50_us": 17513,
+        "p95_us": 17802,
+        "p99_us": 17802
+      },
+      "cached_mesh": {
+        "count": 310,
+        "first_us": 4,
+        "max_us": 57,
+        "p50_us": 3,
+        "p95_us": 3,
+        "p99_us": 4
+      },
+      "cases": [
+        "(1080, 2520)/standard",
+        "(1080, 2520)/Large UI",
+        "(2184, 1968)/standard",
+        "(2184, 1968)/Large UI"
+      ],
+      "initial_exact_mesh": {
+        "count": 4,
+        "first_us": 17455,
+        "max_us": 17768,
+        "p50_us": 17393,
+        "p95_us": 17768,
+        "p99_us": 17768
+      },
+      "ordinary_follow_instrumented": {
+        "count": 547,
+        "first_us": 81,
+        "max_us": 1726,
+        "p50_us": 85,
+        "p95_us": 141,
+        "p99_us": 237
+      },
+      "prewarm": true,
+      "scope": "headless Linux engine function wall-time, including timer and sampler overhead; not a mobile frame metric",
+      "strict_solver": {
+        "count": 310,
+        "first_us": 31,
+        "max_us": 127,
+        "p50_us": 32,
+        "p95_us": 70,
+        "p99_us": 91
+      },
+      "checks_passed": 69,
+      "checks_total": 69,
+      "error_lines": []
+    }
+  }
+}
