@@ -1,0 +1,360 @@
+{
+  "scope": "Tests-only alternate shelter inspection view; existing shelter site and native routes unchanged; doorway proxy is not graphical/fence/tree evidence",
+  "renderer": "headless",
+  "godot": "4.7.2-stable (official)",
+  "passed": 75,
+  "total": 75,
+  "checks": {
+    "(1080, 2520)/Large UI OS-style interruption closes inspection, prevents reopen, clears captured touch": true,
+    "(1080, 2520)/Large UI actor clears authored-front proxy when entering on normal controls": true,
+    "(1080, 2520)/Large UI applied 2x camera fits shelter and player outside real HUD": true,
+    "(1080, 2520)/Large UI back-to-back approach reenters through normal movement": true,
+    "(1080, 2520)/Large UI collapse restores fit": true,
+    "(1080, 2520)/Large UI departing after interruption permits fresh inspection": true,
+    "(1080, 2520)/Large UI first setup has ordinary camera and Compact is dormant": true,
+    "(1080, 2520)/Large UI fixed model and camera basis build exact projection once": true,
+    "(1080, 2520)/Large UI movement exit restores ordinary HUD and camera at unchanged zoom": true,
+    "(1080, 2520)/Large UI objective ticket is reachable and expanded": true,
+    "(1080, 2520)/Large UI ordinary movement approaches and enters inspection": true,
+    "(1080, 2520)/standard OS-style interruption closes inspection, prevents reopen, clears captured touch": true,
+    "(1080, 2520)/standard actor clears authored-front proxy when entering on normal controls": true,
+    "(1080, 2520)/standard applied 2x camera fits shelter and player outside real HUD": true,
+    "(1080, 2520)/standard back-to-back approach reenters through normal movement": true,
+    "(1080, 2520)/standard collapse restores fit": true,
+    "(1080, 2520)/standard departing after interruption permits fresh inspection": true,
+    "(1080, 2520)/standard first setup has ordinary camera and Compact is dormant": true,
+    "(1080, 2520)/standard fixed model and camera basis build exact projection once": true,
+    "(1080, 2520)/standard movement exit restores ordinary HUD and camera at unchanged zoom": true,
+    "(1080, 2520)/standard objective ticket is reachable and expanded": true,
+    "(1080, 2520)/standard ordinary movement approaches and enters inspection": true,
+    "(2184, 1968)/Large UI OS-style interruption closes inspection, prevents reopen, clears captured touch": true,
+    "(2184, 1968)/Large UI actor clears authored-front proxy when entering on normal controls": true,
+    "(2184, 1968)/Large UI applied 2x camera fits shelter and player outside real HUD": true,
+    "(2184, 1968)/Large UI back-to-back approach reenters through normal movement": true,
+    "(2184, 1968)/Large UI collapse restores fit": true,
+    "(2184, 1968)/Large UI departing after interruption permits fresh inspection": true,
+    "(2184, 1968)/Large UI expanded inner does not mislabel ordinary fallback as framed": true,
+    "(2184, 1968)/Large UI first setup has ordinary camera and Compact is dormant": true,
+    "(2184, 1968)/Large UI fixed model and camera basis build exact projection once": true,
+    "(2184, 1968)/Large UI movement exit restores ordinary HUD and camera at unchanged zoom": true,
+    "(2184, 1968)/Large UI objective ticket is reachable and expanded": true,
+    "(2184, 1968)/Large UI ordinary movement approaches and enters inspection": true,
+    "(2184, 1968)/standard OS-style interruption closes inspection, prevents reopen, clears captured touch": true,
+    "(2184, 1968)/standard actor clears authored-front proxy when entering on normal controls": true,
+    "(2184, 1968)/standard applied 2x camera fits shelter and player outside real HUD": true,
+    "(2184, 1968)/standard back-to-back approach reenters through normal movement": true,
+    "(2184, 1968)/standard collapse restores fit": true,
+    "(2184, 1968)/standard departing after interruption permits fresh inspection": true,
+    "(2184, 1968)/standard expanded inner does not mislabel ordinary fallback as framed": true,
+    "(2184, 1968)/standard first setup has ordinary camera and Compact is dormant": true,
+    "(2184, 1968)/standard fixed model and camera basis build exact projection once": true,
+    "(2184, 1968)/standard movement exit restores ordinary HUD and camera at unchanged zoom": true,
+    "(2184, 1968)/standard objective ticket is reachable and expanded": true,
+    "(2184, 1968)/standard ordinary movement approaches and enters inspection": true,
+    "all_existing_offers: camp built": true,
+    "baseline mesh fits at (1080, 2520) at 1.0x": true,
+    "baseline mesh fits at (2184, 1968) at 1.0x": true,
+    "camera probe starts inside the camp": true,
+    "centered entrance overlap reproduced geometrically": true,
+    "first_expansion: camp built": true,
+    "focus trial avoids modeled HUD panels at (1080, 2520) at 1.6x": true,
+    "focus trial avoids modeled HUD panels at (1080, 2520) at 2.0x": true,
+    "focus trial avoids modeled HUD panels at (2184, 1968) at 1.6x": true,
+    "focus trial keeps both subject envelopes inside safe view at (1080, 2520) at 1.6x": true,
+    "focus trial keeps both subject envelopes inside safe view at (1080, 2520) at 2.0x": true,
+    "focus trial keeps both subject envelopes inside safe view at (2184, 1968) at 1.6x": true,
+    "focus trial keeps mesh in frame at (1080, 2520) at 1.6x": true,
+    "focus trial keeps mesh in frame at (1080, 2520) at 2.0x": true,
+    "focus trial keeps mesh in frame at (2184, 1968) at 1.6x": true,
+    "furnace_camp: camp built": true,
+    "inspection neither funds nor debits an offer": true,
+    "isolated placement debits nothing and adds no saved layout": true,
+    "isolated start and approach are playable field positions": true,
+    "large inner objective chip projection can fit without removing other modeled HUD": true,
+    "late fixture has all eight paid conveyor routes": true,
+    "mesh envelope ground aligned at provisional height": true,
+    "mesh installed in isolated Level 1 scene": true,
+    "nearby unblocked alternate camera-facing approach exists": true,
+    "one imported authored mesh": true,
+    "second expansion shares a stable site with the paid camp": true,
+    "second-expansion candidate available": true,
+    "second_expansion: camp built": true,
+    "standard inner objective chip projection can fit without removing other modeled HUD": true
+  },
+  "doorway_candidate": {
+    "baseline": {
+      "actor_px": "[P: (298.581, 219.5289), S: (98.2475, 148.5818)]",
+      "door_proxy_px": "[P: (327.269, 169.6391), S: (134.0829, 165.4342)]",
+      "gap_px": -69.5594177246094,
+      "normal_separation_world": -0.72216197137805,
+      "overlap": true,
+      "vertical_gap_px": -115.544403076172
+    },
+    "candidates_count": 24,
+    "choice": "(-1.26, 3.829057)",
+    "entrance_proxy_caveat": "broad front opening projection; graphical proof required, does not measure trees/fence",
+    "old": "(-3.5, 4.789057)",
+    "top5": [
+      {
+        "at": "(-1.26, 3.829057)",
+        "door": {
+          "actor_px": "[P: (530.2527, 243.9189), S: (98.2475, 148.5818)]",
+          "door_proxy_px": "[P: (327.269, 169.6391), S: (134.0829, 165.4342)]",
+          "gap_px": 68.9006958007812,
+          "normal_separation_world": 0.715323157330109,
+          "overlap": false,
+          "vertical_gap_px": -91.1543884277344
+        },
+        "keyboard_start": "(0.089858, 2.970057)",
+        "path_cells": {
+          "door_zone": 38,
+          "offset_zone": 22
+        },
+        "score": 0.797804217835023
+      },
+      {
+        "at": "(-1.26, 3.949057)",
+        "door": {
+          "actor_px": "[P: (524.0471, 250.207), S: (98.2475, 148.5818)]",
+          "door_proxy_px": "[P: (327.269, 169.6391), S: (134.0829, 165.4342)]",
+          "gap_px": 62.6951293945312,
+          "normal_separation_world": 0.650897315135783,
+          "overlap": false,
+          "vertical_gap_px": -84.8662719726562
+        },
+        "keyboard_start": "(0.089858, 3.090056)",
+        "path_cells": {
+          "door_zone": 38,
+          "offset_zone": 22
+        },
+        "score": 0.712412133327311
+      },
+      {
+        "at": "(-1.4, 3.829057)",
+        "door": {
+          "actor_px": "[P: (518.876, 239.2505), S: (98.2475, 148.5818)]",
+          "door_proxy_px": "[P: (327.269, 169.6391), S: (134.0829, 165.4342)]",
+          "gap_px": 57.5239868164062,
+          "normal_separation_world": 0.59721080307669,
+          "overlap": false,
+          "vertical_gap_px": -95.8227844238281
+        },
+        "keyboard_start": "(-0.050142, 2.970057)",
+        "path_cells": {
+          "door_zone": 38,
+          "offset_zone": 23
+        },
+        "score": 0.684940763756698
+      },
+      {
+        "at": "(-1.26, 4.069057)",
+        "door": {
+          "actor_px": "[P: (517.8417, 256.4951), S: (98.2475, 148.5818)]",
+          "door_proxy_px": "[P: (327.269, 169.6391), S: (134.0829, 165.4342)]",
+          "gap_px": 56.4896850585938,
+          "normal_separation_world": 0.586472740268591,
+          "overlap": false,
+          "vertical_gap_px": -78.5781860351562
+        },
+        "keyboard_start": "(0.089858, 3.210057)",
+        "path_cells": {
+          "door_zone": 38,
+          "offset_zone": 22
+        },
+        "score": 0.626805011367682
+      },
+      {
+        "at": "(-1.4, 3.949057)",
+        "door": {
+          "actor_px": "[P: (512.6704, 245.5386), S: (98.2475, 148.5818)]",
+          "door_proxy_px": "[P: (327.269, 169.6391), S: (134.0829, 165.4342)]",
+          "gap_px": 51.3184204101562,
+          "normal_separation_world": 0.532784960882364,
+          "overlap": false,
+          "vertical_gap_px": -89.53466796875
+        },
+        "keyboard_start": "(-0.050142, 3.090056)",
+        "path_cells": {
+          "door_zone": 38,
+          "offset_zone": 23
+        },
+        "score": 0.599652413265405
+      }
+    ]
+  },
+  "live_inspection": {
+    "(1080, 2520)/Large UI": {
+      "applied": {
+        "camera_position": "(8.527166, 17.8245, 21.58853)",
+        "doorway": {
+          "actor_px": "[P: (359.3109, 646.7687), S: (98.2475, 148.5818)]",
+          "door_proxy_px": "[P: (183.9929, 572.4891), S: (134.0829, 165.4339)]",
+          "gap_px": 41.235107421875,
+          "normal_separation_world": 0.428100571279389,
+          "overlap": false,
+          "vertical_gap_px": -91.154296875
+        },
+        "hud_overlap": false,
+        "inside": true,
+        "player": "[P: (359.3109, 646.7687), S: (98.2475, 148.5818)]",
+        "ratio": 2.0,
+        "shelter": "[P: (150.0098, 361.984), S: (341.7682, 380.8475)]",
+        "view": "[P: (32.90435, 32.90435), S: (560.2783, 1395.061)]"
+      },
+      "approach": "(-1.26, 3.829057)",
+      "controls": "keyboard",
+      "exits_before_detach": 2,
+      "expanded": {
+        "camera_position": "(8.576333, 17.8245, 21.55724)",
+        "doorway": {
+          "actor_px": "[P: (353.6977, 646.7686), S: (98.2475, 148.5818)]",
+          "door_proxy_px": "[P: (178.3795, 572.4889), S: (134.083, 165.434)]",
+          "gap_px": 41.2351989746094,
+          "normal_separation_world": 0.42810152177474,
+          "overlap": false,
+          "vertical_gap_px": -91.154296875
+        },
+        "hud_overlap": false,
+        "inside": true,
+        "player": "[P: (353.6977, 646.7686), S: (98.2475, 148.5818)]",
+        "ratio": 2.0,
+        "shelter": "[P: (144.3964, 361.9839), S: (341.7681, 380.8475)]",
+        "view": "[P: (32.90435, 32.90435), S: (560.2783, 1395.061)]"
+      },
+      "fixture": "(0.089858, 2.970057)",
+      "projection_builds": 1,
+      "start_delta": "(-1.349858, 0.859001)",
+      "starts": 3
+    },
+    "(1080, 2520)/standard": {
+      "applied": {
+        "camera_position": "(8.690092, 17.8245, 21.72498)",
+        "doorway": {
+          "actor_px": "[P: (413.5703, 744.0211), S: (112.9846, 170.8691)]",
+          "door_proxy_px": "[P: (204.4812, 643.8915), S: (154.1952, 190.249)]",
+          "gap_px": 54.8938598632812,
+          "normal_separation_world": 0.495569555082068,
+          "overlap": false,
+          "vertical_gap_px": -90.119384765625
+        },
+        "hud_overlap": false,
+        "inside": true,
+        "player": "[P: (413.5703, 744.0211), S: (112.9846, 170.8691)]",
+        "ratio": 2.0,
+        "shelter": "[P: (165.4005, 401.8107), S: (393.0334, 437.9747)]",
+        "view": "[P: (35.44, 35.44), S: (649.12, 1609.12)]"
+      },
+      "approach": "(-1.26, 3.829057)",
+      "controls": "touch drag",
+      "exits_before_detach": 2,
+      "expanded": {
+        "camera_position": "(8.735624, 17.8245, 21.69046)",
+        "doorway": {
+          "actor_px": "[P: (407.2621, 744.3556), S: (112.9846, 170.8691)]",
+          "door_proxy_px": "[P: (198.1729, 644.2261), S: (154.1953, 190.249)]",
+          "gap_px": 54.8938598632812,
+          "normal_separation_world": 0.495569555082068,
+          "overlap": false,
+          "vertical_gap_px": -90.1194458007812
+        },
+        "hud_overlap": false,
+        "inside": true,
+        "player": "[P: (407.2621, 744.3556), S: (112.9846, 170.8691)]",
+        "ratio": 2.0,
+        "shelter": "[P: (159.0922, 402.1453), S: (393.0334, 437.9746)]",
+        "view": "[P: (35.44, 35.44), S: (649.12, 1609.12)]"
+      },
+      "fixture": "(0.089858, 2.970057)",
+      "projection_builds": 1,
+      "start_delta": "(-1.349858, 0.859001)",
+      "starts": 3
+    },
+    "(2184, 1968)/Large UI": {
+      "applied": {
+        "camera_position": "(2.6316, 11.20035, 13.47298)",
+        "doorway": {
+          "actor_px": "[P: (453.0718, 363.5551), S: (98.2475, 148.5818)]",
+          "door_proxy_px": "[P: (277.7537, 289.2754), S: (134.0829, 165.4342)]",
+          "gap_px": 41.2351379394531,
+          "normal_separation_world": 0.428100888111172,
+          "overlap": false,
+          "vertical_gap_px": -91.1543884277344
+        },
+        "hud_overlap": false,
+        "inside": true,
+        "player": "[P: (453.0718, 363.5551), S: (98.2475, 148.5818)]",
+        "ratio": 2.0,
+        "shelter": "[P: (243.7706, 78.77045), S: (341.7681, 380.8476)]",
+        "view": "[P: (32.90435, 32.90435), S: (628.9739, 560.2783)]"
+      },
+      "approach": "(-1.26, 3.829057)",
+      "controls": "keyboard",
+      "exits_before_detach": 2,
+      "expanded": {
+        "camera_position": "(4.62877, 11.20035, 15.35393)",
+        "doorway": {
+          "actor_px": "[P: (388.0456, 198.395), S: (98.2475, 148.5818)]",
+          "door_proxy_px": "[P: (212.7275, 124.1152), S: (134.083, 165.4341)]",
+          "gap_px": 41.235107421875,
+          "normal_separation_world": 0.428100571279389,
+          "overlap": false,
+          "vertical_gap_px": -91.1543579101562
+        },
+        "hud_overlap": true,
+        "inside": false,
+        "player": "[P: (388.0456, 198.395), S: (98.2475, 148.5818)]",
+        "ratio": 2.0,
+        "shelter": "[P: (178.7444, -86.38967), S: (341.7681, 380.8476)]",
+        "view": "[P: (32.90435, 32.90435), S: (628.9739, 560.2783)]"
+      },
+      "fixture": "(0.089858, 2.970057)",
+      "projection_builds": 1,
+      "start_delta": "(-1.349858, 0.859001)",
+      "starts": 3
+    },
+    "(2184, 1968)/standard": {
+      "applied": {
+        "camera_position": "(2.997159, 11.20035, 13.4345)",
+        "doorway": {
+          "actor_px": "[P: (484.5825, 406.3885), S: (112.9846, 170.8691)]",
+          "door_proxy_px": "[P: (282.9667, 320.9666), S: (154.1953, 190.2493)]",
+          "gap_px": 47.4204406738281,
+          "normal_separation_world": 0.42810121867291,
+          "overlap": false,
+          "vertical_gap_px": -104.827484130859
+        },
+        "hud_overlap": false,
+        "inside": true,
+        "player": "[P: (484.5825, 406.3885), S: (112.9846, 170.8691)]",
+        "ratio": 2.0,
+        "shelter": "[P: (243.8861, 78.886), S: (393.0333, 437.9748)]",
+        "view": "[P: (35.44, 35.44), S: (728.12, 649.12)]"
+      },
+      "approach": "(-1.26, 3.829057)",
+      "controls": "touch drag",
+      "exits_before_detach": 2,
+      "expanded": {
+        "camera_position": "(4.687648, 11.20035, 15.44645)",
+        "doorway": {
+          "actor_px": "[P: (446.2523, 220.321), S: (112.9846, 170.8691)]",
+          "door_proxy_px": "[P: (244.6366, 134.8992), S: (154.1953, 190.2493)]",
+          "gap_px": 47.4204406738281,
+          "normal_separation_world": 0.42810121867291,
+          "overlap": false,
+          "vertical_gap_px": -104.827484130859
+        },
+        "hud_overlap": true,
+        "inside": false,
+        "player": "[P: (446.2523, 220.321), S: (112.9846, 170.8691)]",
+        "ratio": 2.0,
+        "shelter": "[P: (205.556, -107.1814), S: (393.0333, 437.9747)]",
+        "view": "[P: (35.44, 35.44), S: (728.12, 649.12)]"
+      },
+      "fixture": "(0.089858, 2.970057)",
+      "projection_builds": 1,
+      "start_delta": "(-1.349858, 0.859001)",
+      "starts": 3
+    }
+  },
+  "asset_sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151"
+}
