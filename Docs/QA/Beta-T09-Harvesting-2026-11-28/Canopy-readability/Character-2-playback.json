@@ -1,0 +1,287 @@
+{
+  "checks": {
+    "stone": {
+      "accepted_target_contacts": [
+        {
+          "seconds": 0.5,
+          "target": "HarvestStone2",
+          "turn": 12
+        },
+        {
+          "seconds": 0.543333333333334,
+          "target": "HarvestStone2",
+          "turn": 13
+        },
+        {
+          "seconds": 0.536666666666669,
+          "target": "HarvestStone2",
+          "turn": 14
+        }
+      ],
+      "any_same_kind_cues": 6,
+      "contacts": 3,
+      "depleted": true,
+      "expected": 6,
+      "gathered": 6,
+      "pass": true,
+      "respawn": true,
+      "strikes": 3,
+      "target": "HarvestStone2"
+    },
+    "wood": {
+      "accepted_target_contacts": [
+        {
+          "seconds": 0.633333333333334,
+          "target": "HarvestPine15",
+          "turn": 2
+        },
+        {
+          "seconds": 0.526666666666668,
+          "target": "HarvestPine15",
+          "turn": 3
+        },
+        {
+          "seconds": 0.536666666666669,
+          "target": "HarvestPine15",
+          "turn": 4
+        }
+      ],
+      "any_same_kind_cues": 13,
+      "contacts": 3,
+      "depleted": true,
+      "expected": 3,
+      "gathered": 3,
+      "pass": true,
+      "respawn": true,
+      "strikes": 3,
+      "target": "HarvestPine15"
+    }
+  },
+  "combat": {
+    "actual_damage": 1,
+    "equipped": "axe",
+    "pass": true,
+    "player_attack_events": 1,
+    "registered_orbit_hits": [
+      {
+        "seconds": 0.566666666666667,
+        "target": "RidgeWolf841",
+        "turn": 21
+      }
+    ]
+  },
+  "frames": 124,
+  "markers": [
+    {
+      "action": "approach",
+      "frame": 0,
+      "kind": "wood",
+      "phase_tick": 0,
+      "record": {}
+    },
+    {
+      "action": "impact",
+      "frame": 18,
+      "kind": "wood",
+      "phase_tick": 71,
+      "record": {
+        "remaining": 1,
+        "tool": "axe"
+      }
+    },
+    {
+      "action": "impact",
+      "frame": 21,
+      "kind": "wood",
+      "phase_tick": 84,
+      "record": {
+        "remaining": 2,
+        "tool": "axe"
+      }
+    },
+    {
+      "action": "impact",
+      "frame": 35,
+      "kind": "wood",
+      "phase_tick": 138,
+      "record": {
+        "remaining": 3,
+        "tool": "axe"
+      }
+    },
+    {
+      "action": "depleted",
+      "frame": 48,
+      "kind": "wood",
+      "phase_tick": 190,
+      "record": {}
+    },
+    {
+      "action": "pickup",
+      "frame": 48,
+      "kind": "wood",
+      "phase_tick": 190,
+      "record": {
+        "actual": 3,
+        "expected": 3
+      }
+    },
+    {
+      "action": "returned",
+      "frame": 60,
+      "kind": "wood",
+      "phase_tick": 514,
+      "record": {
+        "accepted_target_contacts": [
+          {
+            "seconds": 0.633333333333334,
+            "target": "HarvestPine15",
+            "turn": 2
+          },
+          {
+            "seconds": 0.526666666666668,
+            "target": "HarvestPine15",
+            "turn": 3
+          },
+          {
+            "seconds": 0.536666666666669,
+            "target": "HarvestPine15",
+            "turn": 4
+          }
+        ],
+        "any_same_kind_cues": 13,
+        "contacts": 3,
+        "depleted": true,
+        "expected": 3,
+        "gathered": 3,
+        "pass": true,
+        "respawn": true,
+        "strikes": 3,
+        "target": "HarvestPine15"
+      }
+    },
+    {
+      "action": "approach",
+      "frame": 60,
+      "kind": "stone",
+      "phase_tick": 0,
+      "record": {}
+    },
+    {
+      "action": "impact",
+      "frame": 70,
+      "kind": "stone",
+      "phase_tick": 39,
+      "record": {
+        "remaining": 1,
+        "tool": "axe"
+      }
+    },
+    {
+      "action": "impact",
+      "frame": 82,
+      "kind": "stone",
+      "phase_tick": 86,
+      "record": {
+        "remaining": 2,
+        "tool": "axe"
+      }
+    },
+    {
+      "action": "impact",
+      "frame": 95,
+      "kind": "stone",
+      "phase_tick": 139,
+      "record": {
+        "remaining": 3,
+        "tool": "axe"
+      }
+    },
+    {
+      "action": "depleted",
+      "frame": 95,
+      "kind": "stone",
+      "phase_tick": 139,
+      "record": {}
+    },
+    {
+      "action": "pickup",
+      "frame": 99,
+      "kind": "stone",
+      "phase_tick": 156,
+      "record": {
+        "actual": 6,
+        "expected": 6
+      }
+    },
+    {
+      "action": "returned",
+      "frame": 111,
+      "kind": "stone",
+      "phase_tick": 463,
+      "record": {
+        "accepted_target_contacts": [
+          {
+            "seconds": 0.5,
+            "target": "HarvestStone2",
+            "turn": 12
+          },
+          {
+            "seconds": 0.543333333333334,
+            "target": "HarvestStone2",
+            "turn": 13
+          },
+          {
+            "seconds": 0.536666666666669,
+            "target": "HarvestStone2",
+            "turn": 14
+          }
+        ],
+        "any_same_kind_cues": 6,
+        "contacts": 3,
+        "depleted": true,
+        "expected": 6,
+        "gathered": 6,
+        "pass": true,
+        "respawn": true,
+        "strikes": 3,
+        "target": "HarvestStone2"
+      }
+    },
+    {
+      "action": "approach",
+      "frame": 111,
+      "kind": "enemy",
+      "phase_tick": 0,
+      "record": {}
+    }
+  ],
+  "role": 2,
+  "visible_player_rig": true,
+  "wrong_tool_ticks": 0,
+  "zoom_at_source": {
+    "stone": 2.0,
+    "wood": 1.0
+  },
+  "baseline_runtime": "9a7846a01c47dc484ebfcebfc17f28ce4fe4a7ab",
+  "shader_sha256": "c87769b4bf11e0f5ac2d93a469f464820ec747b3f7cd9b6febabd80ef555f7a7",
+  "source_sha256": {
+    "field_opening.gd": "45268ce964e5a2054c1b4a60dd338a517a4d7337395030ed82bab6c0a869c60b",
+    "field_player_wardrobe.gd": "97f6b726524734192df8294be9b7958acce5bd749ca1b00f6e16e7710fb09309",
+    "field_survivor.gd": "b4db50f1982229bd5ddbd23275c99993278da4510d8498019bc1e3a710dacb59",
+    "field_fuel_salvage.gd": "d407468de02231dd6e5f12ecbb79047d7a92e06e06c11560c0c6f4ac697b6ebf",
+    "weapon_orbit.gd": "2f8f2f399e010f537d9b6331e8136b71abca58768622c303b545e2c4647047a6",
+    "orbit_opening.gd": "9258ebda3aef546492b3e2dc046833fcf14e0270d381c92ac9545e45badac2ee",
+    "field_character_motion.gd": "46f3757b016944b2f3440eac6ab1ee43d8476308fe8f2634ab921762a8d7b966",
+    "field_context.gd": "37b49f867afa63ac1d0cfdd59b31409e64745fd84daeec798495f843d2f367b0"
+  },
+  "media": {
+    "width": 640,
+    "height": 360,
+    "r_frame_rate": "15/1",
+    "duration": "8.266667",
+    "nb_frames": "124"
+  },
+  "sha256": "d885b8146907841f28e218e65fdb741814fd2d6005aeddce5eb761365e0fafa2",
+  "runtime": "762ea57fd7b7376ea524977a6cd77ffb27e9f7b6"
+}
