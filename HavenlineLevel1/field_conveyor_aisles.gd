@@ -33,6 +33,7 @@ func install(host,routes:Dictionary,gauge) -> void:
 	if gauge.receiver:
 		stock_machine=gauge.receiver.shell
 		buildings.append(stock_machine)
+	var grid_segments:Array[Array]=[]
 	for path:PackedVector3Array in routes.values():
 		path=Walk.resample(path)
 		for i in range(1,path.size()):
@@ -46,6 +47,7 @@ func install(host,routes:Dictionary,gauge) -> void:
 			var low:=_bucket(first.min(second)-reach)
 			var high:=_bucket(first.max(second)+reach)
 			var record:=[first,second,half_width]
+			grid_segments.append(record)
 			for x in range(low.x,high.x+1):
 				for z in range(low.y,high.y+1):
 					var key:=Vector2i(x,z)
@@ -64,12 +66,7 @@ func install(host,routes:Dictionary,gauge) -> void:
 		"meat":Walk.flat(world.lakeshore.apron_position()),
 		"cooker_output":Walk.flat(world.lakeshore.output_apron_position()),
 		"counter":Walk.flat(world.counter.service_point.global_position)}
-	for y in grid.region.size.y:
-		for x in grid.region.size.x:
-			var cell:=Vector2i(x,y)
-			var p:=_at(cell)
-			if _body_clear(p,.36) and disc_clear(p,SOLE+.026):continue
-			grid.set_point_solid(cell)
+	_paint_solid_shapes(grid_segments)
 	var safe:=_free_cell(Vector2(1.72,1.8),false)
 	if safe==Vector2i(-999,-999):return
 	var todo:Array[Vector2i]=[safe]
@@ -101,6 +98,50 @@ func install(host,routes:Dictionary,gauge) -> void:
 			public_cells[next]=true
 			todo.append(next)
 	ready=true
+
+# Paint only the grid cells within each shape's bounding region. The original
+# closed-distance predicates still determine which candidates become solid.
+func _paint_bounds(low:Vector2,high:Vector2) -> Rect2i:
+	var u:=Vector2i(((low-grid.offset)/STEP).floor()).max(grid.region.position)
+	var v:=Vector2i(((high-grid.offset)/STEP).ceil()).min(grid.region.end-Vector2i.ONE)
+	return Rect2i(u,(v-u+Vector2i.ONE).max(Vector2i.ZERO))
+
+func _paint_solid_shapes(segments:Array[Array]) -> void:
+	var body_margin:=.36
+	var body_sq:=body_margin*body_margin
+	for box:Rect2 in buildings:
+		var ext:=box.grow(body_margin+.001)
+		var cells:=_paint_bounds(ext.position,ext.end)
+		for y in range(cells.position.y,cells.end.y):
+			for x in range(cells.position.x,cells.end.x):
+				var cell:=Vector2i(x,y)
+				var p:=_at(cell)
+				if p.distance_squared_to(p.clamp(box.position,box.end))<body_sq:
+					grid.set_point_solid(cell)
+	var center:=hearth.get_center()
+	var radius:=hearth.size.x*.5+body_margin
+	var ext:=Vector2.ONE*(radius+.001)
+	var hearth_cells:=_paint_bounds(center-ext,center+ext)
+	var hearth_sq:=pow(radius,2)
+	for y in range(hearth_cells.position.y,hearth_cells.end.y):
+		for x in range(hearth_cells.position.x,hearth_cells.end.x):
+			var cell:=Vector2i(x,y)
+			if _at(cell).distance_squared_to(center)<hearth_sq:
+				grid.set_point_solid(cell)
+	for seg:Array in segments:
+		var first:Vector2=seg[0]
+		var second:Vector2=seg[1]
+		radius=SOLE+.026+float(seg[2])
+		var radius_sq:=pow(radius,2)
+		ext=Vector2.ONE*(radius+.001)
+		var cells:=_paint_bounds(first.min(second)-ext,first.max(second)+ext)
+		for y in range(cells.position.y,cells.end.y):
+			for x in range(cells.position.x,cells.end.x):
+				var cell:=Vector2i(x,y)
+				if grid.is_point_solid(cell):continue
+				var p:=_at(cell)
+				if p.distance_squared_to(_closest(p,first,second))<radius_sq:
+					grid.set_point_solid(cell)
 
 func _body_clear(p:Vector2,margin:=.323) -> bool:
 	if p.distance_squared_to(hearth.get_center())<pow(hearth.size.x*.5+margin,2):return false
