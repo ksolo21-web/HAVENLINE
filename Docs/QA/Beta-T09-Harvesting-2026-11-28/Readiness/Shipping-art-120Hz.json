@@ -1,0 +1,891 @@
+{
+  "source_sha256": {
+    "field_character_motion.gd": "e20dd299c345d93a8bb84a4600dad440cfe7688d9cdf66e441ce43d83d8add4c",
+    "field_fuel_salvage.gd": "a5a8965045fda8b53fad5e892feb9b2e2ff0998e9e93e5ae4b075bbe20ac54d6",
+    "assets/field_world/resource_sightline.gdshader": "c87769b4bf11e0f5ac2d93a469f464820ec747b3f7cd9b6febabd80ef555f7a7",
+    "field_carry.gd": "8deb102514a8fda855cd70b5be1de061336d57915860b95276f581b97c9e9f43"
+  },
+  "poses_per_second": 120,
+  "approaches": [
+    {
+      "role": 1,
+      "bearing": 0,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00663231452926993,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character1Fresh",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 9666,
+          "trunk": 6106,
+          "legs": 971,
+          "left_arm_and_hand": 1744,
+          "right_upper_arm": 124,
+          "right_forearm": 852
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.0075977837785027955,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 1,
+      "bearing": -24,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.0069737103767693,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character1Fresh",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 9666,
+          "trunk": 6106,
+          "legs": 971,
+          "left_arm_and_hand": 1744,
+          "right_upper_arm": 124,
+          "right_forearm": 852
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.007597564109284304,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 1,
+      "bearing": 24,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00697351712733507,
+          "max_palm_error_m": 5.96046447753906e-08,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character1Fresh",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 9666,
+          "trunk": 6106,
+          "legs": 971,
+          "left_arm_and_hand": 1744,
+          "right_upper_arm": 124,
+          "right_forearm": 852
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.007597189546372392,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 1,
+      "bearing": 52,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00651755928993225,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character1Fresh",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 9666,
+          "trunk": 6106,
+          "legs": 971,
+          "left_arm_and_hand": 1744,
+          "right_upper_arm": 124,
+          "right_forearm": 852
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.0075976714212020804,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 1,
+      "bearing": -52,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00652027083560824,
+          "max_palm_error_m": 9.55535142566077e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character1Fresh",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 9666,
+          "trunk": 6106,
+          "legs": 971,
+          "left_arm_and_hand": 1744,
+          "right_upper_arm": 124,
+          "right_forearm": 852
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.007597379458620041,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 2,
+      "bearing": 0,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00731609435752034,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character2Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 11397,
+          "trunk": 3899,
+          "legs": 3723,
+          "left_arm_and_hand": 1348,
+          "right_upper_arm": 53,
+          "right_forearm": 660
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.08040893511215357,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 2,
+      "bearing": -24,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00763421878218651,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character2Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 11397,
+          "trunk": 3899,
+          "legs": 3723,
+          "left_arm_and_hand": 1348,
+          "right_upper_arm": 53,
+          "right_forearm": 660
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.08040936982895977,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 2,
+      "bearing": 24,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00763278268277645,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character2Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 11397,
+          "trunk": 3899,
+          "legs": 3723,
+          "left_arm_and_hand": 1348,
+          "right_upper_arm": 53,
+          "right_forearm": 660
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.08040905738666228,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 2,
+      "bearing": 52,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00721342209726572,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character2Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 11397,
+          "trunk": 3899,
+          "legs": 3723,
+          "left_arm_and_hand": 1348,
+          "right_upper_arm": 53,
+          "right_forearm": 660
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.08040902589675515,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 2,
+      "bearing": -52,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00721215317025781,
+          "max_palm_error_m": 5.96046447753906e-08,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character2Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 11397,
+          "trunk": 3899,
+          "legs": 3723,
+          "left_arm_and_hand": 1348,
+          "right_upper_arm": 53,
+          "right_forearm": 660
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.08040927955540893,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 3,
+      "bearing": 0,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.0069582792930305,
+          "max_palm_error_m": 0.0,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character3Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 14701,
+          "trunk": 2749,
+          "legs": 3344,
+          "left_arm_and_hand": 841,
+          "right_upper_arm": 17,
+          "right_forearm": 433
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.06841259803692826,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 3,
+      "bearing": -24,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00727144535630941,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character3Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 14701,
+          "trunk": 2749,
+          "legs": 3344,
+          "left_arm_and_hand": 841,
+          "right_upper_arm": 17,
+          "right_forearm": 433
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.06841275948806036,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 3,
+      "bearing": 24,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00727037852630019,
+          "max_palm_error_m": 0.0,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character3Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 14701,
+          "trunk": 2749,
+          "legs": 3344,
+          "left_arm_and_hand": 841,
+          "right_upper_arm": 17,
+          "right_forearm": 433
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.06841299227573364,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 3,
+      "bearing": 52,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00685639586299658,
+          "max_palm_error_m": 5.96046447753906e-08,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character3Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 14701,
+          "trunk": 2749,
+          "legs": 3344,
+          "left_arm_and_hand": 841,
+          "right_upper_arm": 17,
+          "right_forearm": 433
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.06841330498466548,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 3,
+      "bearing": -52,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00685658305883408,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character3Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 14701,
+          "trunk": 2749,
+          "legs": 3344,
+          "left_arm_and_hand": 841,
+          "right_upper_arm": 17,
+          "right_forearm": 433
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.06841277362800034,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 4,
+      "bearing": 0,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00706923613324761,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character4Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 15028,
+          "trunk": 2104,
+          "legs": 3394,
+          "left_arm_and_hand": 790,
+          "right_upper_arm": 31,
+          "right_forearm": 338
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.0713223522142568,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 4,
+      "bearing": -24,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00738189788535237,
+          "max_palm_error_m": 5.96046447753906e-08,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character4Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 15028,
+          "trunk": 2104,
+          "legs": 3394,
+          "left_arm_and_hand": 790,
+          "right_upper_arm": 31,
+          "right_forearm": 338
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.07132244970756582,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 4,
+      "bearing": 24,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00738160824403167,
+          "max_palm_error_m": 5.96046447753906e-08,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character4Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 15028,
+          "trunk": 2104,
+          "legs": 3394,
+          "left_arm_and_hand": 790,
+          "right_upper_arm": 31,
+          "right_forearm": 338
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.07132247681587679,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 4,
+      "bearing": 52,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.00696673104539514,
+          "max_palm_error_m": 9.5367431640625e-07,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character4Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 15028,
+          "trunk": 2104,
+          "legs": 3394,
+          "left_arm_and_hand": 790,
+          "right_upper_arm": 31,
+          "right_forearm": 338
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.07132220606984226,
+        "nonzero": []
+      },
+      "pass": true
+    },
+    {
+      "role": 4,
+      "bearing": -52,
+      "godot_exit": 0,
+      "gameplay": {
+        "checks": {
+          "complete_cycle": true,
+          "interrupted_before_contact": true,
+          "one_contact": true,
+          "returned_to_orbit": true
+        },
+        "measurement": {
+          "contact_samples": 4,
+          "max_contact_error_m": 0.0069661783054471,
+          "max_palm_error_m": 5.96046447753906e-08,
+          "palm_samples": 102
+        }
+      },
+      "mesh": {
+        "candidate_model": "Character4Compact",
+        "tick_hz": 120,
+        "samples": 102,
+        "triangles_by_part": {
+          "head": 15028,
+          "trunk": 2104,
+          "legs": 3394,
+          "left_arm_and_hand": 790,
+          "right_upper_arm": 31,
+          "right_forearm": 338
+        },
+        "samples_with_crossings": {
+          "head": 0,
+          "trunk": 0,
+          "legs": 0,
+          "left_arm_and_hand": 0,
+          "right_upper_arm": 0,
+          "right_forearm": 0
+        },
+        "grip_glove_mesh_contacts": 102,
+        "max_min_grip_axis_distance_m": 0.07132248360550562,
+        "nonzero": []
+      },
+      "pass": true
+    }
+  ]
+}
