@@ -2,6 +2,12 @@
 
 Prepared: 2026-09-16T00:00:00Z
 
+## Active beta role mapping
+
+For the latest Level 1 field build, the owner directed Characters 1–4 to use the orbiting axe for natural gathering and combat. The fuel cache uses the held salvage pry. The rescued forester uses a two-handed axe for wood and a two-handed pickaxe for stone and metal. Apply this actor-specific mapping to R01, R03, R04, R09 and R10. Review the visible orbit contact on a playable lead and both grip points on the forester. This amendment applies to the active beta review. The historical integration record below retains its original scope and verdict.
+
+The approved mapping binds the original resource and motion registries and the game asset files by SHA-256. Its own SHA-256 is `01a4c6de5c61b8c75c6f9249c764919468813862fd29ab45097e0330f796b2eb`. [Beta role and tool mapping](Beta-role-tools.json)
+
 ## Identity
 
 - Task ID: T09
