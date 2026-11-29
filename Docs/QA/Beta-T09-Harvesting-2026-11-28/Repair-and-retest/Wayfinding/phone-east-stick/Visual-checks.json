@@ -1,0 +1,246 @@
+{
+  "layout": {
+    "large_ui": false,
+    "raster": [
+      1080,
+      2400
+    ],
+    "right_stick": true,
+    "zoom": 1.0
+  },
+  "route": "east",
+  "checks_passed": 33,
+  "failed_checks": [],
+  "captions_shown": 89,
+  "clearance_unit": "logical canvas pixels beyond actual drawn ring radius 52 incl antialias, thumb radius 22 incl shadow",
+  "stick": {
+    "all": {
+      "samples": 88,
+      "minimum_ring_edge_gap": 72.3599853515625,
+      "minimum_thumb_edge_gap": 102.359985351562
+    },
+    "resting": {
+      "samples": 74,
+      "minimum_ring_edge_gap": 72.3599853515625,
+      "minimum_thumb_edge_gap": 102.359985351562
+    },
+    "actively_dragged": {
+      "samples": 14,
+      "minimum_ring_edge_gap": 298.127044677734,
+      "minimum_thumb_edge_gap": 336.319641113281
+    }
+  },
+  "native_pictures": {
+    "01-Outside": {
+      "pixels": [
+        1080,
+        2400
+      ],
+      "process": 109,
+      "render_tick": 6,
+      "tick": 6,
+      "sha256": "2e7880a7d6f754fcc1a8b6650b3134f96c6c229a66818a76d7e05f82ffe1fe2e",
+      "sample": {
+        "step": "Walk into the streamed eastern ore district",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-east",
+        "gate_angle": 0.0,
+        "pack_access": ""
+      }
+    },
+    "02-Carried-choice": {
+      "pixels": [
+        1080,
+        2400
+      ],
+      "process": 171,
+      "render_tick": 130,
+      "tick": 130,
+      "sha256": "7693277dfe03187e6d88cc49f2e11cb5d0887f4967aa51fb9569cb99472e308d",
+      "sample": {
+        "step": "Watch the empty world1/4/-1/metal/0 return",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-east",
+        "gate_angle": 0.0,
+        "pack_access": "",
+        "caption_layout": {
+          "buttons_clear": true,
+          "fits": true,
+          "lines": 1,
+          "rect": "[P: (206.0, 1428.0), S: (308.0, 48.0)]",
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1568.0)]",
+          "visible_lines": 1
+        },
+        "stick_clearance": {
+          "resting": true,
+          "right": true,
+          "ring_center": [
+            638.359985351562,
+            1430.0
+          ],
+          "ring_edge_gap": 72.3599853515625,
+          "thumb_center": [
+            638.359985351562,
+            1431.0
+          ],
+          "thumb_edge_gap": 102.359985351562,
+          "visible": true
+        }
+      }
+    },
+    "03-Pack": {
+      "pixels": [
+        1080,
+        2400
+      ],
+      "process": 1021,
+      "render_tick": 1830,
+      "tick": 1830,
+      "sha256": "222dae0b698fc87be95df1261e42bcd49132b9ca81a012b4bca8b2b78e98d6c9",
+      "sample": {
+        "step": "Read Pack quantities",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-east",
+        "gate_angle": 1.5707963267949,
+        "pack_access": "0 wood   \u00b7   60 stone   \u00b7   0 meat\n80 metal ore   \u00b7   1 fuel\n0 planks   \u00b7   0 blocks\n0 cooked meat   \u00b7   $0\nGather more or return to the storehouse.",
+        "pack_layout": {
+          "button_rect": "[P: (30.0, 1361.0), S: (437.0, 96.0)]",
+          "first_button_clear": true,
+          "fits_sheet": true,
+          "lines": 5,
+          "sheet_rect": "[P: (16.0, 1108.0), S: (465.0, 368.0)]",
+          "subtitle_rect": "[P: (36.0, 1198.0), S: (425.0, 157.0)]",
+          "visible_lines": 5
+        }
+      }
+    },
+    "04-After-Pack": {
+      "pixels": [
+        1080,
+        2400
+      ],
+      "process": 1059,
+      "render_tick": 1906,
+      "tick": 1906,
+      "sha256": "d440b2ffccaae0e95905e96bbf545a1de04d17cdbfe692ac9ae67550bea44319",
+      "sample": {
+        "step": "Read Pack quantities",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-east",
+        "gate_angle": 1.5707963267949,
+        "pack_access": "",
+        "caption_layout": {
+          "buttons_clear": true,
+          "fits": true,
+          "lines": 1,
+          "rect": "[P: (206.0, 1428.0), S: (308.0, 48.0)]",
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1568.0)]",
+          "visible_lines": 1
+        },
+        "stick_clearance": {
+          "resting": true,
+          "right": true,
+          "ring_center": [
+            638.359985351562,
+            1430.0
+          ],
+          "ring_edge_gap": 72.3599853515625,
+          "thumb_center": [
+            638.359985351562,
+            1431.0
+          ],
+          "thumb_edge_gap": 102.359985351562,
+          "visible": true
+        }
+      }
+    },
+    "05-Outside-gate": {
+      "pixels": [
+        1080,
+        2400
+      ],
+      "process": 1074,
+      "render_tick": 1936,
+      "tick": 1936,
+      "sha256": "236652df75e144f7bb56c549689dc5698b2db49f13d140d615aa7b6511314c6d",
+      "sample": {
+        "step": "Cross open gate-east into camp",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-east",
+        "gate_angle": 1.5707963267949,
+        "pack_access": "",
+        "caption_layout": {
+          "buttons_clear": true,
+          "fits": true,
+          "lines": 1,
+          "rect": "[P: (206.0, 1428.0), S: (308.0, 48.0)]",
+          "safe": "[P: (16.0, 16.0), S: (688.0, 1568.0)]",
+          "visible_lines": 1
+        },
+        "stick_clearance": {
+          "resting": true,
+          "right": true,
+          "ring_center": [
+            638.359985351562,
+            1430.0
+          ],
+          "ring_edge_gap": 72.3599853515625,
+          "thumb_center": [
+            638.359985351562,
+            1431.0
+          ],
+          "thumb_edge_gap": 102.359985351562,
+          "visible": true
+        }
+      }
+    },
+    "06-Entered-camp": {
+      "pixels": [
+        1080,
+        2400
+      ],
+      "process": 1082,
+      "render_tick": 1952,
+      "tick": 1952,
+      "sha256": "46cae3760758ef2d98885bf050e25037ebfc70e73eca487912497ba3796a405b",
+      "sample": {
+        "step": "Cross open gate-east into camp",
+        "area_cue": "IN CAMP",
+        "inside": true,
+        "orbit_active": false,
+        "gate": "gate-east",
+        "gate_angle": 1.5707963267949,
+        "pack_access": ""
+      }
+    },
+    "07-Stored": {
+      "pixels": [
+        1080,
+        2400
+      ],
+      "process": 1282,
+      "render_tick": 2352,
+      "tick": 2352,
+      "sha256": "e84810a62cfe2cc47e1523a0d29696385cf8e1d5002698402cb3252ebf9673fd",
+      "sample": {
+        "step": "Read Storage quantities",
+        "area_cue": "HAVENLINE",
+        "inside": true,
+        "orbit_active": false,
+        "gate": "gate-east",
+        "gate_angle": 0.0,
+        "pack_access": ""
+      }
+    }
+  }
+}

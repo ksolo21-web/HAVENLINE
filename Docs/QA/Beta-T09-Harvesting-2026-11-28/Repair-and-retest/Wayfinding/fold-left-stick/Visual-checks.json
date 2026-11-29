@@ -1,0 +1,318 @@
+{
+  "layout": {
+    "large_ui": true,
+    "raster": [
+      1968,
+      2184
+    ],
+    "right_stick": false,
+    "zoom": 2.0
+  },
+  "route": "south",
+  "checks_passed": 37,
+  "failed_checks": [],
+  "captions_shown": 157,
+  "clearance_unit": "logical canvas pixels beyond actual drawn ring radius 52 incl antialias, thumb radius 22 incl shadow",
+  "stick": {
+    "all": {
+      "samples": 156,
+      "minimum_ring_edge_gap": 25.4034881591797,
+      "minimum_thumb_edge_gap": 35.9076385498047
+    },
+    "resting": {
+      "samples": 83,
+      "minimum_ring_edge_gap": 25.4034881591797,
+      "minimum_thumb_edge_gap": 55.4034881591797
+    },
+    "actively_dragged": {
+      "samples": 73,
+      "minimum_ring_edge_gap": 48.3925094604492,
+      "minimum_thumb_edge_gap": 35.9076385498047
+    }
+  },
+  "native_pictures": {
+    "01-Outside": {
+      "pixels": [
+        1968,
+        2184
+      ],
+      "process": 109,
+      "render_tick": 6,
+      "tick": 6,
+      "sha256": "26101eff4841a057561ed2124f5de346d9829a0ef247923b7601967606a8319b",
+      "sample": {
+        "step": "Approach pine@-10800,10400",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-south",
+        "gate_angle": 0.0,
+        "pack_access": ""
+      }
+    },
+    "02-Carried-choice": {
+      "pixels": [
+        1968,
+        2184
+      ],
+      "process": 232,
+      "render_tick": 252,
+      "tick": 252,
+      "sha256": "7056c092903ece9fd9d3528decf731840935153db26b76ed573d79e8fd6b6f68",
+      "sample": {
+        "step": "Watch the empty pine@-10800,10400 return",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-south",
+        "gate_angle": 0.0,
+        "pack_access": "",
+        "caption_layout": {
+          "buttons_clear": true,
+          "fits": true,
+          "lines": 1,
+          "rect": "[P: (159.0435, 542.7826), S: (308.0, 48.0)]",
+          "safe": "[P: (16.0, 16.0), S: (594.087, 662.7826)]",
+          "visible_lines": 1
+        },
+        "choice_contact": {
+          "age_ticks": 3,
+          "obscured": false,
+          "on_screen": true,
+          "screen": [
+            293.390350341797,
+            186.661544799805
+          ],
+          "source_id": "pine@-11300,6300",
+          "world": [
+            -11.2661609649658,
+            0.841406524181366,
+            6.24123668670654
+          ]
+        },
+        "stick_clearance": {
+          "resting": true,
+          "right": false,
+          "ring_center": [
+            81.6399993896484,
+            543.782592773438
+          ],
+          "ring_edge_gap": 25.4034881591797,
+          "thumb_center": [
+            81.6399993896484,
+            544.782592773438
+          ],
+          "thumb_edge_gap": 55.4034881591797,
+          "visible": true
+        }
+      }
+    },
+    "02b-Choice-at-real-contact": {
+      "pixels": [
+        1968,
+        2184
+      ],
+      "process": 231,
+      "render_tick": 250,
+      "tick": 250,
+      "sha256": "b3dc85c12271465f7f304458e1500e63a9c1cc86d124b9be824862b3e34bc50a",
+      "sample": {
+        "step": "Watch the empty pine@-10800,10400 return",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-south",
+        "gate_angle": 0.0,
+        "pack_access": "",
+        "caption_layout": {
+          "buttons_clear": true,
+          "fits": true,
+          "lines": 1,
+          "rect": "[P: (159.0435, 542.7826), S: (308.0, 48.0)]",
+          "safe": "[P: (16.0, 16.0), S: (594.087, 662.7826)]",
+          "visible_lines": 1
+        },
+        "choice_contact": {
+          "age_ticks": 1,
+          "obscured": false,
+          "on_screen": true,
+          "screen": [
+            293.746032714844,
+            198.291580200195
+          ],
+          "source_id": "pine@-11300,6300",
+          "world": [
+            -11.2661609649658,
+            0.841406524181366,
+            6.24123668670654
+          ]
+        },
+        "stick_clearance": {
+          "resting": true,
+          "right": false,
+          "ring_center": [
+            81.6399993896484,
+            543.782592773438
+          ],
+          "ring_edge_gap": 25.4034881591797,
+          "thumb_center": [
+            81.6399993896484,
+            544.782592773438
+          ],
+          "thumb_edge_gap": 55.4034881591797,
+          "visible": true
+        }
+      }
+    },
+    "03-Pack": {
+      "pixels": [
+        1968,
+        2184
+      ],
+      "process": 330,
+      "render_tick": 448,
+      "tick": 448,
+      "sha256": "418f45543c3011d1126e31913ea2e1fc23a910d41c11c593cc64f386fa893863",
+      "sample": {
+        "step": "Read Pack before continuing to the quarry",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-south",
+        "gate_angle": 1.5707963267949,
+        "pack_access": "140 wood   \u00b7   0 stone   \u00b7   0 meat\n0 planks   \u00b7   0 blocks\n0 cooked meat   \u00b7   $0\nGather more or return to the storehouse.",
+        "pack_layout": {
+          "button_rect": "[P: (30.0, 495.7826), S: (437.0, 76.0)]",
+          "first_button_clear": true,
+          "fits_sheet": true,
+          "lines": 4,
+          "sheet_rect": "[P: (16.0, 292.7826), S: (465.0, 298.0)]",
+          "subtitle_rect": "[P: (36.0, 362.7826), S: (425.0, 127.0)]",
+          "visible_lines": 4
+        }
+      }
+    },
+    "04-After-Pack": {
+      "pixels": [
+        1968,
+        2184
+      ],
+      "process": 368,
+      "render_tick": 524,
+      "tick": 524,
+      "sha256": "43427a45d49146dfb32bdc4fce17e58ac45b0452700664abc28f00310b92dde7",
+      "sample": {
+        "step": "Read Pack before continuing to the quarry",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-south",
+        "gate_angle": 1.5707963267949,
+        "pack_access": "",
+        "caption_layout": {
+          "buttons_clear": true,
+          "fits": true,
+          "lines": 1,
+          "rect": "[P: (159.0435, 542.7826), S: (308.0, 48.0)]",
+          "safe": "[P: (16.0, 16.0), S: (594.087, 662.7826)]",
+          "visible_lines": 1
+        },
+        "stick_clearance": {
+          "resting": true,
+          "right": false,
+          "ring_center": [
+            81.6399993896484,
+            543.782592773438
+          ],
+          "ring_edge_gap": 25.4034881591797,
+          "thumb_center": [
+            81.6399993896484,
+            544.782592773438
+          ],
+          "thumb_edge_gap": 55.4034881591797,
+          "visible": true
+        }
+      }
+    },
+    "05-Outside-gate": {
+      "pixels": [
+        1968,
+        2184
+      ],
+      "process": 655,
+      "render_tick": 1098,
+      "tick": 1098,
+      "sha256": "14691900451ca6d576df957357b6b0724fc3def479f215311eb0f1a91a2e0545",
+      "sample": {
+        "step": "Cross open gate-south into camp",
+        "area_cue": "HAVENLINE",
+        "inside": false,
+        "orbit_active": true,
+        "gate": "gate-south",
+        "gate_angle": 1.5707963267949,
+        "pack_access": "",
+        "caption_layout": {
+          "buttons_clear": true,
+          "fits": true,
+          "lines": 1,
+          "rect": "[P: (178.0748, 542.7826), S: (308.0, 48.0)]",
+          "safe": "[P: (16.0, 16.0), S: (594.087, 662.7826)]",
+          "visible_lines": 1
+        },
+        "stick_clearance": {
+          "resting": false,
+          "right": false,
+          "ring_center": [
+            106.434783935547,
+            472.452178955078
+          ],
+          "ring_edge_gap": 48.3925094604492,
+          "thumb_center": [
+            128.406646728516,
+            437.907745361328
+          ],
+          "thumb_edge_gap": 94.041618347168,
+          "visible": true
+        }
+      }
+    },
+    "06-Entered-camp": {
+      "pixels": [
+        1968,
+        2184
+      ],
+      "process": 662,
+      "render_tick": 1112,
+      "tick": 1112,
+      "sha256": "7e9857479a138ee6f7942f1af0cbbffaf9b4645213f1c9835214907b2303ecb9",
+      "sample": {
+        "step": "Cross open gate-south into camp",
+        "area_cue": "IN CAMP",
+        "inside": true,
+        "orbit_active": false,
+        "gate": "gate-south",
+        "gate_angle": 1.5707963267949,
+        "pack_access": ""
+      }
+    },
+    "07-Stored": {
+      "pixels": [
+        1968,
+        2184
+      ],
+      "process": 838,
+      "render_tick": 1464,
+      "tick": 1464,
+      "sha256": "01cea74dcd1bffbad05916177c21cc6add9d079a54670fb5e1c9a54009e8b500",
+      "sample": {
+        "step": "Read Storage quantities",
+        "area_cue": "HAVENLINE",
+        "inside": true,
+        "orbit_active": false,
+        "gate": "gate-south",
+        "gate_angle": 0.0,
+        "pack_access": ""
+      }
+    }
+  }
+}
