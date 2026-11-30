@@ -3,6 +3,7 @@ extends RefCounted
 # Opt-in, isolated profile. The parent scene's opening save uses its own filename.
 const Profile = preload("res://opening_save.gd")
 const Inventory = preload("res://field_inventory.gd")
+const Progress = preload("res://field_progression.gd")
 const PRIMARY := "field-inventory-v1.json"
 const LOCK := "field-inventory-v1.lock"
 const COMPRESS_AT := 256 * 1024
@@ -16,6 +17,8 @@ var _verified_file_sha := ""
 var _verified_payload_revision := ""
 var _receipt_history := {}
 var _encoded_receipts := ""
+## True after load_into renamed a pre-v17 profile (Kaleb 30 Nov: reset, never migrate).
+var playground_reset := false
 
 func requested(args: PackedStringArray) -> bool:
 	return guard.requested(args)
@@ -51,6 +54,35 @@ func _safe() -> bool:
 		return false
 	var dir := DirAccess.open(directory)
 	return dir != null and not dir.is_link(PRIMARY) and not dir.is_link(LOCK)
+
+## Version field of the profile at path, or -1 when the file is not a valid
+## envelope (left to the normal corrupt-profile path).
+func _payload_version(path: String) -> int:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if not f: return -1
+	if f.get_buffer(4).get_string_from_ascii() == "GCPF":
+		f = FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+		if not f: return -1
+	else:
+		f.seek(0)
+	var envelope: Variant = JSON.parse_string(f.get_as_text())
+	if not envelope is Dictionary or envelope.get("format") != 1 or not envelope.get("payload") is String: return -1
+	if envelope.get("sha256") != String(envelope.payload).sha256_text(): return -1
+	var data: Variant = JSON.parse_string(envelope.payload)
+	if not data is Dictionary or not (data.get("version") is float or data.get("version") is int): return -1
+	return int(data.version)
+
+## A profile written before SAVE_VERSION 17 is moved aside (overwriting any
+## earlier backup) so the game starts exactly as if no profile existed.
+func _reset_stale(path: String) -> bool:
+	var version := _payload_version(path)
+	if version < 0 or version >= Inventory.SAVE_VERSION: return false
+	var dir := DirAccess.open(directory)
+	if not dir or dir.is_link(Progress.PLAYGROUND_RESET_BACKUP): return false
+	if dir.file_exists(Progress.PLAYGROUND_RESET_BACKUP) and dir.remove(Progress.PLAYGROUND_RESET_BACKUP) != OK: return false
+	if dir.rename(PRIMARY, Progress.PLAYGROUND_RESET_BACKUP) != OK: return false
+	playground_reset = true
+	return true
 
 func _read(inventory: Inventory, path: String, verified_revision := "") -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -88,7 +120,7 @@ func load_into(inventory: Inventory) -> Error:
 	if not _safe():
 		return ERR_UNAUTHORIZED
 	var path := directory.path_join(PRIMARY)
-	if not FileAccess.file_exists(path):
+	if not FileAccess.file_exists(path) or _reset_stale(path):
 		revision = ""
 		return ERR_FILE_NOT_FOUND
 	var current := _read(inventory, path)

@@ -9,12 +9,14 @@ var settlement: = Settlement.EMPTY.duplicate(true)
 var staged: = false
 var build_order: Array = []
 var legacy_axes: = false
-var legacy_full_orbit: = false
 var legacy_level2: = false
 var world_state: = {}
 var world_transform: Transform
 
-const SAVE_VERSION: = 16
+## 17 (0.10.8): axe ladder 1-3-5-7-9, no orbit_upgrade_10, no legacy_full_orbit.
+## field_save.load_into renames any older profile (Progress.PLAYGROUND_RESET_BACKUP)
+## and starts fresh, so staged restores accept only this version.
+const SAVE_VERSION: = 17
 const ORIGINAL_KINDS: = ["wood", "stone", "meat"]
 const MINERALS: = ["coal", "slate", "metal"]
 const PRE_SALVAGE_KINDS: = ["wood", "stone", "meat", "coal", "slate", "metal"]
@@ -252,16 +254,14 @@ func is_machine_owned(kind: String) -> bool:
 	return Progress.MACHINES.has(kind) and complete(Progress.MACHINES[kind])
 
 func equipped_axes() -> int:
-	if not complete(Progress.AXES): return 1
-	if legacy_full_orbit: return 10
-	var equipped: = 3
+	if not complete(Progress.AXES): return Progress.AXE_LADDER_START
+	var equipped: int = Progress.AXE_LADDER_START + Progress.AXE_LADDER_STEP
 	for id: String in Progress.ADDITIONAL_AXES:
 		if not complete(id): break
-		equipped = mini(equipped + 2, 10)
+		equipped = mini(equipped + Progress.AXE_LADDER_STEP, Progress.AXE_LADDER_MAX)
 	return equipped
 
 func offer_open(id: String) -> bool:
-	if legacy_full_orbit and id in Progress.ADDITIONAL_AXES: return false
 	if not costs.has(id) or complete(id): return false
 	if not staged: return true
 
@@ -295,7 +295,6 @@ func snapshot() -> Dictionary:
 		state.legacy_prices = legacy_prices.duplicate()
 		state.build_order = build_order.duplicate()
 		state.legacy_axes = legacy_axes
-		state.legacy_full_orbit = legacy_full_orbit
 		state.world = world_state.duplicate(true)
 		state.settlement = settlement.duplicate(true)
 	return state
@@ -374,11 +373,12 @@ func restore(data: Variant) -> bool:
 	var old: bool = data.get("version") == 1
 	if not _natural(data.get("version")): return false
 	var version: = int(data.version)
-	var current: bool = version in [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, SAVE_VERSION]
+	if staged and version != SAVE_VERSION: return false
+	var current: bool = version in [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, SAVE_VERSION]
 	var has_settlement: bool = current or data.get("version") == 4 or data.get("version") == 5
 	if old:
 		if data.size() != 5: return false
-	elif not staged or (version != 2 and version != 3 and not has_settlement) or data.size() != (12 if version >= 15 else (11 if current and version >= 7 else (10 if current else (9 if has_settlement else 8)))):
+	elif not staged or (version != 2 and version != 3 and not has_settlement) or data.size() != (11 if version >= SAVE_VERSION else (12 if version >= 15 else (11 if current and version >= 7 else (10 if current else (9 if has_settlement else 8))))):
 		return false
 	for key in ["collected", "carried", "stored", "paid"]:
 		if not data.get(key) is Dictionary:
@@ -387,7 +387,7 @@ func restore(data: Variant) -> bool:
 	var incoming: Dictionary = data.paid.duplicate(true)
 	var order: Array = []
 	var old_axes: = false
-	if version >= 15 and not data.get("legacy_full_orbit") is bool: return false
+	if version in [15, 16] and not data.get("legacy_full_orbit") is bool: return false
 	if staged and old:
 		if incoming.size() != 2 or not incoming.has(Progress.HEARTH) or not incoming.has(Progress.AXES): return false
 		for id in costs:
@@ -578,13 +578,9 @@ func restore(data: Variant) -> bool:
 			for previous in required:
 				if not finished.has(previous): return false
 		if old_axes and not funded.has(Progress.AXES): return false
-		var full_orbit: bool = data.legacy_full_orbit if version >= 15 else Progress.AXES in finished
-		if full_orbit and (Progress.AXES not in finished or funded.any( func(id): return id in Progress.ADDITIONAL_AXES)):
-			return false
 		var transform: = Transform.new()
 		if not transform.configure(restored_costs, incoming, order): return false
 		world_transform = transform
-		legacy_full_orbit = full_orbit
 		costs = restored_costs
 		legacy_prices = contracts
 		build_order = order

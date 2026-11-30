@@ -42,6 +42,7 @@ var carry: = Carry.new()
 var field_env: = FieldEnvironment.new()
 var sound: = FieldAudio.new()
 var field_save: = FieldSave.new()
+var playground_reset_time: = 0.0
 var enemy: FieldEnemy
 var enemies: Array[FieldEnemy] = []
 var trees: Array[Node3D] = []
@@ -180,6 +181,7 @@ func _ready() -> void :
 	else:
 		var result: = field_save.load_into(inventory)
 		persist_blocked = result != OK and result != ERR_FILE_NOT_FOUND
+		if field_save.playground_reset: playground_reset_time = Progress.PLAYGROUND_RESET_NOTICE_SECONDS
 		if persist_blocked:
 			persist_error = "Field profile could not be read."
 	for marker: Node3D in wood_visuals.values():
@@ -472,8 +474,6 @@ func _input(event: InputEvent) -> void :
 		get_viewport().set_input_as_handled()
 		return
 	if field_ready and settlement_loop.handle_input(event):
-		return
-	if event is InputEventKey and event.physical_keycode == KEY_U:
 		return
 	super (event)
 
@@ -820,6 +820,7 @@ func toggle_nearest_gate() -> void :
 	pass
 
 func _physics_process(dt: float) -> void :
+	playground_reset_time = maxf(0.0, playground_reset_time - dt)
 	if not field_ready: return
 	character_motion.clear_pose()
 	fuel_salvage.clear_pose()
@@ -1267,6 +1268,7 @@ func _refresh_hud_field(danger: bool) -> void :
 	opening_hud.set_health(player_hp, MAX_HP)
 	var hint: = ""
 	if persist_blocked: hint = persist_error
+	elif playground_reset_time > 0.0: hint = Progress.PLAYGROUND_RESET_NOTICE
 	elif reset_time > 0: hint = "Returning to camp…" if camp_active else "Returning to the hearth plot…"
 	else:
 		if not next_project.is_empty():
