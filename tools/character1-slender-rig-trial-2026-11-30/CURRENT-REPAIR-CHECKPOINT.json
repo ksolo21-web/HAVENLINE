@@ -1,0 +1,76 @@
+{
+  "status": "UNAPPROVED_REPAIR_CHECKPOINT",
+  "updated_utc": "2026-11-30T14:28:04.568460+00:00",
+  "milestones": {
+    "verified": 2,
+    "required": 4,
+    "complete": [
+      "exact_source_A_recovered",
+      "separate_custom_rig_built"
+    ],
+    "pending": [
+      "combined_motion_repair_and_independent_review",
+      "approved_delivery"
+    ]
+  },
+  "original_source_sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+  "last_export": {
+    "path": "local_rig/character1-slender-rig-v05.glb",
+    "sha256": "52898b634f51a273c98962fef30e7dfc6099b4b64e40ce1ab7eb697cd67bc838",
+    "approval": "REJECTED"
+  },
+  "provisional_repairs": {
+    "hip": {
+      "weights": "evidence/rig_v05/continuous_hip_field_v02/weights.npz",
+      "sha256": "fd727a8b6a470cc0315e85de06e17a1e83f730fd3bc756729995d5b3bd5ae8ad",
+      "status": "BOUNDED_INDEPENDENT_REVIEW_SUPPORTED_NOT_COMBINED_RIG",
+      "dense_poses": 482,
+      "new_contacts": 0,
+      "original_rest_pairs": [
+        [
+          84516,
+          85301
+        ],
+        [
+          84516,
+          86098
+        ],
+        [
+          84516,
+          86097
+        ]
+      ]
+    },
+    "right_ring": {
+      "weights_sha256": "5025582cecbbbb6696bb67ed867386841c9d72dd4f209232d59dbb34e3357463",
+      "status": "54_POSE_BUILDER_PROPOSAL_NOT_FULL_HAND_PASS"
+    },
+    "run": {
+      "trial_01": "evidence/rig_v05/moderate_run_fit/trial_01",
+      "status": "STYLE_SUPPORTED_SMALL_FOREFOOT_SLIP",
+      "trial_02": "evidence/rig_v05/moderate_run_fit/trial_02",
+      "trial_02_status": "ACTUAL_ROLLING_CONTACT_CORRECTION_UNDER_REVIEW"
+    },
+    "knees": "Half-angle support and separate115-degree probe; combined current-hash review pending",
+    "boots": "170mm shaft blend; loaded-forefoot support refinement in progress",
+    "arms": "Separate shoulder/elbow half-angle helper trials; not integrated",
+    "hands": "Topology-correct digit fields; functional thumb/target-finger opposition and cap clearance remain blocking"
+  },
+  "rejected_alternatives": {
+    "garment_layer_prototypes": "v02_closed andv03_closed both have static crossings; never use as approved geometry",
+    "old_high_thigh_Run": "Remains rejected. A moderate jog or115-degree low-thigh knee probe does not certify old high-thigh/deep-crouch clearance."
+  },
+  "preservation": "OriginalMeshyA andfrozenexportsunchanged; activegameunchanged; noMeshyhostedrigjob orpaidjob",
+  "required_next": [
+    "Freeze coherenthand andforefoot repair proposals",
+    "Resolvearm helper trial, combine into newpayload andnewGLB withoutoverwritingv05",
+    "Run sourceparity,whole-rigpart\u00d7clipledger,actualfullcycles,transitions,contact/strain andindependentcritic onexactnewbytes",
+    "Savecurrentdata andcode withresumable evidence; noqualityapprovaluntilallmandatorygatespass"
+  ],
+  "last_durable_base": {
+    "code_commit": "39fb2e11682bde0d0d844724c142776bb9a7432e",
+    "archive": "Slender-Character1-Checkpoint-v05-Unapproved.zip",
+    "library_file_id": "libfile_61f70f45f8248191b13174279840954b",
+    "archive_sha256": "0d2be4b1b8ccf39a05d82e93f74b72d69d07fda6a275c69560a5b353e23f662f"
+  }
+}

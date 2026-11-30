@@ -86,6 +86,10 @@ def shared_only(points, a, b):
 
 
 def narrow(vertices, faces, pairs, affected):
+    # GLB accessor storage is float32, while the documented geometric
+    # tolerances and narrowphase arithmetic require float64. Convert once at
+    # this public entry so a caller cannot silently use lower precision.
+    vertices = np.asarray(vertices, dtype=np.float64)
     a, b = vertices[faces[pairs[:,0]]], vertices[faces[pairs[:,1]]]
     na, nb = np.cross(a[:,1]-a[:,0], a[:,2]-a[:,0]), np.cross(b[:,1]-b[:,0], b[:,2]-b[:,0])
     la, lb = np.linalg.norm(na,axis=1), np.linalg.norm(nb,axis=1)

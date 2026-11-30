@@ -1,7 +1,7 @@
 {
   "source": "Recovered prior independent triangle-test implementation; only generic functions extracted. No legacy source hash, changed-joint mask, or CLI retained.",
   "source_file_sha256": "d4ed3b60583dbce4fce5e5a9f9132da2ebd3f325742cad1ac836d0bb64f3b62b",
-  "current_module_sha256": "5c4d8f153109afe72542aeb9a503c440532afcdbc920cf6d16ec3372163b181d",
+  "current_module_sha256": "9ea5a2502c3cbf290c3ef899e31f6c1b074cd311c6992462673d9a2622d78f9f",
   "function_ast_exact_equality": {
     "barycentric": true,
     "coplanar_polygon": true,
@@ -14,5 +14,67 @@
     "EPS": 1e-08,
     "BARY_EPS": 1e-08,
     "BVH_EPS": 2e-06
+  },
+  "entry_precision_guard": {
+    "function": "narrow",
+    "change": "Convert supplied vertex coordinates to float64 before unchanged narrowphase arithmetic",
+    "reason": "Float32 accessor storage caused spurious shared-edge events when supplied directly; epsilon contract is float64",
+    "algorithm_and_tolerances_unchanged": true,
+    "synthetic_checks": [
+      {
+        "case": "crossing",
+        "expected_intersection": true,
+        "passed": true,
+        "end_to_end_conservative_broadphase_passed": true
+      },
+      {
+        "case": "shared_vertex_with_interior_crossing",
+        "expected_intersection": true,
+        "passed": true,
+        "end_to_end_conservative_broadphase_passed": true
+      },
+      {
+        "case": "shared_vertex_contact_only",
+        "expected_intersection": false,
+        "passed": true,
+        "end_to_end_conservative_broadphase_passed": true
+      },
+      {
+        "case": "shared_edge",
+        "expected_intersection": false,
+        "passed": true,
+        "end_to_end_conservative_broadphase_passed": true
+      },
+      {
+        "case": "coplanar_overlap",
+        "expected_intersection": true,
+        "passed": true,
+        "end_to_end_conservative_broadphase_passed": true
+      },
+      {
+        "case": "coplanar_shared_edge",
+        "expected_intersection": false,
+        "passed": true,
+        "end_to_end_conservative_broadphase_passed": true
+      },
+      {
+        "case": "separated",
+        "expected_intersection": false,
+        "passed": true,
+        "end_to_end_conservative_broadphase_passed": true
+      },
+      {
+        "case": "duplicate_area",
+        "expected_intersection": true,
+        "passed": true,
+        "end_to_end_conservative_broadphase_passed": true
+      },
+      {
+        "case": "conservative_BVH_equals_brute_force_AABB",
+        "faces": 70,
+        "pairs": 1486,
+        "passed": true
+      }
+    ]
   }
 }

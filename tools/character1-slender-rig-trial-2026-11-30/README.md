@@ -57,3 +57,13 @@ Python needs NumPy, SciPy and Pillow; native PBR inspection uses Blender4.3.2 Ee
 The offline mixer tests Walk↔Run at phases0 and0.5, a0.20s smoothstep blend, shortest-arc local quaternion interpolation and independently advancing clocks. Raw and explicitly grounded results remain separate. Grounding is a declared common vertical translation and cannot repair relative collisions or strain. No arbitrary runtime blending or game integration is certified.
 
 No GLB, credential, device code, private URL, compiled library or live session data belongs in the code checkpoint. Preserve the original source and active game throughout this isolated work.
+
+## Post-v05 repair checkpoint
+
+See `CURRENT-REPAIR-CHECKPOINT.json` for the exact pending state. The latest exported GLB is still rejected v05; newer trials are not an approved replacement.
+
+A continuous source-space hip field now preserves the fused original coat without new intersections across 482 Run/Walk samples at 240 Hz. The independent review supports this bounded repair: the previous hard crotch boundary is smoothed, and the three remaining pairs are exact original-source fabric folds with no visible growth. The old high-thigh Run remains rejected; a more natural moderate jog and a separate 115-degree knee probe have distinct scopes.
+
+The Right Ring-only 40/24 mm profile clears its target in 54 sampled poses, while functional thumb opposition and neighboring root-cap clearance remain active hand blockers. Actual forefoot rolling contact is being repaired; shoulder/elbow helper trials are not integrated. Failed garment-separation prototypes are retained only as diagnostics. No new quality score, game replacement or release is implied.
+
+Current code includes explicit float64 coercion at the triangle narrowphase entry. Its arithmetic and tolerances are otherwise unchanged; all 9 synthetic and conservative-broadphase checks pass. The original extraction AST comparison predates that documented precision guard.
