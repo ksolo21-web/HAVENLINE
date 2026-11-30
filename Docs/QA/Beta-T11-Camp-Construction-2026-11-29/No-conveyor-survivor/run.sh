@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+d=$(cd -- "$(dirname -- "$0")" && pwd)
+base="${T11_LEVEL1_PROJECT:?exact Level 1 path required}"
+seed="${T11_EARNED_PROFILE:?earned marked disposable profile required}"
+[[ "$(cat "$seed/L1-DISPOSABLE")" == "HAVENLINE-ALFRED-V3-DISPOSABLE" ]]
+p=$(mktemp -d /tmp/havenline-l1-v3-t11-fallback-XXXXXXXX)
+cp -- "$seed/L1-DISPOSABLE" "$seed/field-inventory-v1.json" "$p/"
+export XDG_CONFIG_HOME="$p/config" XDG_DATA_HOME="$p/data" XDG_CACHE_HOME="$p/cache"
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+timeout 80 godot4 --headless --audio-driver Dummy --fixed-fps 60 --path "$base" --script "$d/qa_t11_fallback_worker.gd" -- "--l1-disposable-profile=$p" "$@"
