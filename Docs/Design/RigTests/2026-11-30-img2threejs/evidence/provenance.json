@@ -1,0 +1,52 @@
+{
+ "source": {
+  "meshy_web_task": "01a011c7-d13a-74a3-aff4-45e8890012d9",
+  "file": "Meshy_AI_Arctic_Aviator_20260817_texture.glb",
+  "bytes": 49634344,
+  "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+  "vertices": 100351,
+  "triangles": 180532
+ },
+ "rig_request": {
+  "endpoint": "POST /openapi/v1/rigging",
+  "input": "model_url as base64 data URI (66.2 MB)",
+  "animation_type": "biped",
+  "skeleton_template": "mixamo",
+  "include_fingers": true,
+  "height_meters": 1.901645004749298
+ },
+ "rig_task": {
+  "id": "01a22c82-7dc8-745d-8084-d108292cb428",
+  "status": "SUCCEEDED",
+  "consumed_credits": 5,
+  "balance_before": 6975,
+  "balance_after": 6970
+ },
+ "outputs_kept_on_box_only": {
+  "rigged.glb": {
+   "bytes": 51662320,
+   "sha256": "61679ed4d414938a63577af03d42a552b3e72640888b9a3175e53569965efe11"
+  },
+  "rigged.fbx": {
+   "bytes": 53966268,
+   "sha256": "8dc0bcc4d616b204085efa7af7c6da409165941d00ef10759e9878ba30247143"
+  },
+  "walking.glb": {
+   "bytes": 51812640,
+   "sha256": "826f68dfd14f0615b10451002ac9b2ab94c2f0005fad370e58469c2f50232254"
+  },
+  "walking_armature.glb": {
+   "bytes": 166600,
+   "sha256": "02eb341d2538213180935cd22371fb61eb5e92e644d1b41c778d8a3af47f3dec"
+  },
+  "running.glb": {
+   "bytes": 51781904,
+   "sha256": "3dd95faecfacbadf705af31a169b62508232cf620de90a8ddde491fa69681af0"
+  },
+  "running_armature.glb": {
+   "bytes": 135848,
+   "sha256": "e09f8d35e4649b2afdae6bdbedb8559ccae74b20852c1080dabaff8e9b827fb5"
+  }
+ },
+ "earlier_attempts_same_day": "two GitHub Actions runner attempts (runs 46420240753, 46420335523) submitted no chargeable job: source link expired (403) and 'Input task is not an API task' (400). 0 credits."
+}
