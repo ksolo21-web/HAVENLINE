@@ -1,0 +1,203 @@
+{
+  "runtime_layout": {
+    "large_ui": true,
+    "raster": [
+      1968,
+      2184
+    ],
+    "reduced_motion": true,
+    "right_stick": true,
+    "zoom": 2.0
+  },
+  "samples": 792,
+  "shots": {
+    "00a-Pursuing": {
+      "tick": 88,
+      "engine_frame": 150,
+      "health": 30,
+      "hud": "Wolves nearby",
+      "wolf": {
+        "bite_landed": false,
+        "center_px": [
+          836.146423339844,
+          1277.86181640625
+        ],
+        "half_px": 60.7477416992188,
+        "hp": 5,
+        "id": 854,
+        "mark": 1,
+        "pursuing": true,
+        "state": "stalk",
+        "target": "player",
+        "visible": true
+      },
+      "crop_xyxy": [
+        775,
+        1217,
+        897,
+        1339
+      ],
+      "projected_diameter_px": 121.4954833984376,
+      "luminance_p05": 0.01348913418379758,
+      "luminance_p90": 0.9310924174234942,
+      "rendered_local_contrast": 15.452918519620779,
+      "raw_dark_pixels": 4418,
+      "raw_light_pixels": 8081,
+      "projected_ink_and_paper": {
+        "dark_source_mask_pixels": 2436,
+        "light_source_mask_pixels": 2022,
+        "dark_median_luminance": 0.01348913418379758,
+        "light_median_luminance": 0.9310924174234942,
+        "contrast": 15.452918519620779
+      }
+    },
+    "01b-Active-attack": {
+      "tick": 12,
+      "engine_frame": 112,
+      "health": 30,
+      "hud": "Wolf attacking",
+      "wolf": {
+        "bite_landed": false,
+        "center_px": [
+          1093.4794921875,
+          957.650756835938
+        ],
+        "half_px": 60.7476806640625,
+        "hp": 7,
+        "id": 854,
+        "mark": 2,
+        "pursuing": true,
+        "state": "windup",
+        "target": "player",
+        "visible": true
+      },
+      "crop_xyxy": [
+        1033,
+        897,
+        1154,
+        1018
+      ],
+      "projected_diameter_px": 121.495361328125,
+      "luminance_p05": 0.009640328730265312,
+      "luminance_p90": 0.9167844142462246,
+      "rendered_local_contrast": 16.210246234870542,
+      "raw_dark_pixels": 4742,
+      "raw_light_pixels": 8656,
+      "projected_ink_and_paper": {
+        "dark_source_mask_pixels": 1913,
+        "light_source_mask_pixels": 843,
+        "dark_median_luminance": 0.01348913418379758,
+        "light_median_luminance": 0.9310924174234942,
+        "contrast": 15.452918519620779
+      }
+    },
+    "01c-Closing-jaws": {
+      "tick": 40,
+      "engine_frame": 126,
+      "health": 30,
+      "hud": "Wolf attacking",
+      "wolf": {
+        "bite_landed": false,
+        "center_px": [
+          1303.02258300781,
+          1556.85302734375
+        ],
+        "half_px": 60.7479248046875,
+        "hp": 6,
+        "id": 854,
+        "mark": 2,
+        "pursuing": true,
+        "state": "lunge",
+        "target": "player",
+        "visible": true
+      },
+      "crop_xyxy": [
+        1242,
+        1496,
+        1364,
+        1618
+      ],
+      "projected_diameter_px": 121.495849609375,
+      "luminance_p05": 0.01348913418379758,
+      "luminance_p90": 0.8150624050123312,
+      "rendered_local_contrast": 13.625361506868606,
+      "raw_dark_pixels": 11853,
+      "raw_light_pixels": 1727,
+      "projected_ink_and_paper": {
+        "dark_source_mask_pixels": 1927,
+        "light_source_mask_pixels": 881,
+        "dark_median_luminance": 0.01348913418379758,
+        "light_median_luminance": 0.9310924174234942,
+        "contrast": 15.452918519620779
+      }
+    },
+    "01d-Impact": {
+      "tick": 164,
+      "engine_frame": 188,
+      "health": 26,
+      "hud": "Wolf attacking",
+      "wolf": {
+        "bite_landed": true,
+        "center_px": [
+          1072.83837890625,
+          887.955627441406
+        ],
+        "half_px": 60.7476806640625,
+        "hp": 2,
+        "id": 854,
+        "mark": 1,
+        "pursuing": true,
+        "state": "lunge",
+        "target": "player",
+        "visible": true
+      },
+      "crop_xyxy": [
+        1012,
+        827,
+        1134,
+        949
+      ],
+      "projected_diameter_px": 121.495361328125,
+      "luminance_p05": 0.0035462094376163687,
+      "luminance_p90": 0.9310924174234942,
+      "rendered_local_contrast": 18.322350503008227,
+      "raw_dark_pixels": 10894,
+      "raw_light_pixels": 2462,
+      "projected_ink_and_paper": {
+        "dark_source_mask_pixels": 2444,
+        "light_source_mask_pixels": 2022,
+        "dark_median_luminance": 0.01348913418379758,
+        "light_median_luminance": 0.9310924174234942,
+        "contrast": 15.452918519620779
+      }
+    },
+    "02c-Defeated": {
+      "tick": 234,
+      "engine_frame": 223,
+      "health": 26,
+      "hud": "Wolves nearby",
+      "wolf": {
+        "bite_landed": true,
+        "center_px": [
+          779.716064453125,
+          1346.60144042969
+        ],
+        "half_px": 60.74755859375,
+        "hp": 0,
+        "id": 854,
+        "mark": 0,
+        "pursuing": true,
+        "state": "defeated",
+        "target": "player",
+        "visible": false
+      },
+      "crop_xyxy": [
+        719,
+        1286,
+        840,
+        1407
+      ]
+    }
+  },
+  "earliest_losing_hp": 164
+}
