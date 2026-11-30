@@ -1,0 +1,1199 @@
+{
+  "runtime": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "project_tree": "a47b0d91aa80277e4fa1c35cafd237aa2d980082",
+  "whole_normal_playback_source": "/dev/shm/t09-independent-3083f56e/Evidence/south/South-forest-to-warehouse.mp4",
+  "whole_normal_playback_sha256": "5684bd4fdb12f8461ed86bcaef210509e3a703a91c6fc6b5cb7eef2484bedd29",
+  "first_source_native_frame": 107,
+  "physics_ticks_per_second": 60,
+  "video_frames_per_second": 30,
+  "scope": "Each exact-source excerpt has unbroken frame order and decoded video/audio identity. Tick numbers are elapsed sample ordinals. No quality score is supplied.",
+  "same_wolf_two_attack_attempts": {
+    "Warning-through-missed-bite": {
+      "wolf_actor_id": 854,
+      "first_simulation_brace": {
+        "movie_process": 112,
+        "record": {
+          "event": "wolf_brace",
+          "t": 3.717,
+          "x": -4.8,
+          "z": 14.2
+        },
+        "tick": 12
+      },
+      "simulation_launch": {
+        "movie_process": 126,
+        "record": {
+          "event": "enemy_attack",
+          "t": 4.183,
+          "x": -4.8,
+          "z": 14.2
+        },
+        "tick": 40
+      },
+      "duration_brace_to_launch_ticks": 28,
+      "duration_brace_to_launch_seconds": 0.4666666666666667,
+      "first_displayed_warning": {
+        "tick": 12,
+        "native_frame": 112,
+        "playback_frame": 5,
+        "actor_hp": 30,
+        "actor_position_m": [
+          -6.96470260620117,
+          0.0,
+          13.1699724197388
+        ],
+        "wolf_phase": "windup",
+        "local_shape": 2,
+        "bite_landed": false,
+        "hud_warning": "Wolf attacking",
+        "hud_defending": "Defending",
+        "damage_text": ""
+      },
+      "last_contiguous_strike_sample": {
+        "tick": 52,
+        "native_frame": 132,
+        "playback_frame": 25,
+        "actor_hp": 30,
+        "actor_position_m": [
+          -9.4306058883667,
+          0.0,
+          10.9611482620239
+        ],
+        "wolf_phase": "lunge",
+        "local_shape": 2,
+        "bite_landed": false,
+        "hud_warning": "Wolf attacking",
+        "hud_defending": "Defending",
+        "damage_text": ""
+      },
+      "first_sample_with_strike_shape_cleared": {
+        "tick": 54,
+        "native_frame": 133,
+        "playback_frame": 26,
+        "actor_hp": 30,
+        "actor_position_m": [
+          -9.53704833984375,
+          0.0,
+          10.8999557495117
+        ],
+        "wolf_phase": "lunge",
+        "local_shape": 1,
+        "bite_landed": false,
+        "hud_warning": "Wolf attacking",
+        "hud_defending": "Defending",
+        "damage_text": ""
+      },
+      "first_recovery_sample": {
+        "tick": 60,
+        "native_frame": 136,
+        "playback_frame": 29,
+        "actor_hp": 30,
+        "actor_position_m": [
+          -9.62277984619141,
+          0.0,
+          10.8506698608398
+        ],
+        "wolf_phase": "recover",
+        "local_shape": 1,
+        "bite_landed": false,
+        "hud_warning": "Wolves nearby",
+        "hud_defending": "Defending",
+        "damage_text": ""
+      },
+      "actual_player_hurt": null,
+      "player_hp_before_after": [
+        30,
+        30
+      ],
+      "same_successful_bite_warning_to_hit_ticks": null,
+      "same_successful_bite_warning_to_hit_seconds": null,
+      "native_sample_stride_physics_ticks": 2,
+      "actor_travel_m": 3.8525,
+      "actor_end_to_end_displacement_m": 3.5277,
+      "actual_world_joystick_event_count": 22,
+      "input_pointer_indices": [
+        0
+      ],
+      "verified_samples": [
+        {
+          "tick": 12,
+          "native_frame": 112,
+          "playback_frame": 5,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -6.96470260620117,
+            0.0,
+            13.1699724197388
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 14,
+          "native_frame": 113,
+          "playback_frame": 6,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -6.9288969039917,
+            0.0,
+            13.1199645996094
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 16,
+          "native_frame": 114,
+          "playback_frame": 7,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -6.89370536804199,
+            0.0,
+            13.0403718948364
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 18,
+          "native_frame": 115,
+          "playback_frame": 8,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -6.87018966674805,
+            0.0,
+            12.9303092956543
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 20,
+          "native_frame": 116,
+          "playback_frame": 9,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -6.86958694458008,
+            0.0,
+            12.7922420501709
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 22,
+          "native_frame": 117,
+          "playback_frame": 10,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -6.9023962020874,
+            0.0,
+            12.6319761276245
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 24,
+          "native_frame": 118,
+          "playback_frame": 11,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -6.98565530776978,
+            0.0,
+            12.4623785018921
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 26,
+          "native_frame": 119,
+          "playback_frame": 12,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.12335014343262,
+            0.0,
+            12.3066692352295
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 28,
+          "native_frame": 120,
+          "playback_frame": 13,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.2966251373291,
+            0.0,
+            12.1916379928589
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 30,
+          "native_frame": 121,
+          "playback_frame": 14,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.47659778594971,
+            0.0,
+            12.0866956710815
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 32,
+          "native_frame": 122,
+          "playback_frame": 15,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.65657043457031,
+            0.0,
+            11.9817533493042
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 34,
+          "native_frame": 123,
+          "playback_frame": 16,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.83686399459839,
+            0.0,
+            11.877366065979
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 36,
+          "native_frame": 124,
+          "playback_frame": 17,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.01747894287109,
+            0.0,
+            11.773533821106
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 38,
+          "native_frame": 125,
+          "playback_frame": 18,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.19809341430664,
+            0.0,
+            11.6697015762329
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 40,
+          "native_frame": 126,
+          "playback_frame": 19,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.37870788574219,
+            0.0,
+            11.5658693313599
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 42,
+          "native_frame": 127,
+          "playback_frame": 20,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.55932235717773,
+            0.0,
+            11.4620370864868
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 44,
+          "native_frame": 128,
+          "playback_frame": 21,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.73993682861328,
+            0.0,
+            11.3582048416138
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 46,
+          "native_frame": 129,
+          "playback_frame": 22,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.92055130004883,
+            0.0,
+            11.2543725967407
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 48,
+          "native_frame": 130,
+          "playback_frame": 23,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -9.10116577148438,
+            0.0,
+            11.1505403518677
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 50,
+          "native_frame": 131,
+          "playback_frame": 24,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -9.28178024291992,
+            0.0,
+            11.0467071533203
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 52,
+          "native_frame": 132,
+          "playback_frame": 25,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -9.4306058883667,
+            0.0,
+            10.9611482620239
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 54,
+          "native_frame": 133,
+          "playback_frame": 26,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -9.53704833984375,
+            0.0,
+            10.8999557495117
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 1,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 56,
+          "native_frame": 134,
+          "playback_frame": 27,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -9.60110569000244,
+            0.0,
+            10.8631296157837
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 1,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 58,
+          "native_frame": 135,
+          "playback_frame": 28,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -9.62277984619141,
+            0.0,
+            10.8506698608398
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 1,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 60,
+          "native_frame": 136,
+          "playback_frame": 29,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -9.62277984619141,
+            0.0,
+            10.8506698608398
+          ],
+          "wolf_phase": "recover",
+          "local_shape": 1,
+          "bite_landed": false,
+          "hud_warning": "Wolves nearby",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        }
+      ],
+      "bound_unchanged_motion_clip": {
+        "path": "Warning-through-missed-bite.mkv",
+        "sha256": "e1607608a44dc592411fa41dcf64f53a82e4b77841a41a190dba8dbd1615266e",
+        "native_frame_range_inclusive": [
+          111,
+          144
+        ],
+        "source_playback_frame_range_inclusive": [
+          4,
+          37
+        ],
+        "source_start_seconds": 0.13333333333333333,
+        "source_end_seconds_exclusive": 1.2666666666666666,
+        "consecutive_frames": 34,
+        "decoded_source_frame_hashes": [
+          "9208a97bc28858dd8d2191c1900f3819",
+          "2434fb7a67e992b89b3b5c96f86c9089",
+          "6c0fe1d36c42fb3c07e532b35e42874f",
+          "4ed2b4caa6aabb1081530fd5a8881c9c",
+          "66099fdfda00073135c1b02eb94a20de",
+          "d96f2669428690a9d02b07efc8d4c466",
+          "97255e3bca7d38e384ee0803633191f8",
+          "69fb312580c337b86f0d14d7a3144d59",
+          "3169f982dcfe6d3e631a8cb0922c1407",
+          "ecb169d768b75c6d81d35e8a0424fa62",
+          "46252c385511fa3d04491417527c7178",
+          "3a359994eb02c7d713ecc7cdfde6874f",
+          "49f1e8537c88c9b94c0ea7c92e7698b8",
+          "ca0a7cef99c46f87cf68e447c63e6ec4",
+          "bd47f7c11a18d6ba1496baa694041d3b",
+          "7e1605e8b32ee642eb1d5a8533d1f9b3",
+          "6d94e9d66532b35cbbdd7cc6491f5d23",
+          "ab3b6b469253ec64015adbe4ea1ad2c9",
+          "708c899dfc071058260b56a7d504a4b8",
+          "76303fe8bc78173444c3a2b5f610d30a",
+          "af005d23faa1c4659fbd5de952abacd7",
+          "6a8979e34e44a2605f3b67cb68605267",
+          "c198f8b140415ebeef718b7ae4eb419e",
+          "83b23ca646586b266bdf68be226e0fd7",
+          "c75f13c4f185bded0d269d00fa829de9",
+          "e792c02600e64d61ad599da9de0f0fcc",
+          "c3e9833084476e0cdbeb371b62788394",
+          "012c9b6a18afd529636b736029ba74a6",
+          "b11ba9f49d5ef8441d79198cf8efd6fa",
+          "c90c383cccfaff07b2d272dbf5db8fae",
+          "4709b2ebcc618bc4eb8ccdb23ae48106",
+          "ff4d1664291491b7ec2c19d99479aa4b",
+          "22265ff698b09398e11aad99948991b9",
+          "3ccd438f30a3ed9dd3cc757fac74663f"
+        ],
+        "identical_decoded_stereo_sha256": "f325e018207afa2d153f4a58d0c0825e77cea26336452bf3e23ad023856ff875",
+        "retained_audio_samples_each_channel": 54400
+      }
+    },
+    "Warning-through-landed-bite": {
+      "wolf_actor_id": 854,
+      "first_simulation_brace": {
+        "movie_process": 168,
+        "record": {
+          "event": "wolf_brace",
+          "t": 5.567,
+          "x": -7.1,
+          "z": 12.48
+        },
+        "tick": 123
+      },
+      "simulation_launch": {
+        "movie_process": 182,
+        "record": {
+          "event": "enemy_attack",
+          "t": 6.033,
+          "x": -6.31,
+          "z": 13.4
+        },
+        "tick": 151
+      },
+      "duration_brace_to_launch_ticks": 28,
+      "duration_brace_to_launch_seconds": 0.4666666666666667,
+      "first_displayed_warning": {
+        "tick": 124,
+        "native_frame": 168,
+        "playback_frame": 61,
+        "actor_hp": 30,
+        "actor_position_m": [
+          -8.83275413513184,
+          0.0,
+          10.6511278152466
+        ],
+        "wolf_phase": "windup",
+        "local_shape": 2,
+        "bite_landed": false,
+        "hud_warning": "Wolf attacking",
+        "hud_defending": "Defending",
+        "damage_text": ""
+      },
+      "last_contiguous_strike_sample": {
+        "tick": 162,
+        "native_frame": 187,
+        "playback_frame": 80,
+        "actor_hp": 30,
+        "actor_position_m": [
+          -8.10679912567139,
+          0.0,
+          11.9044494628906
+        ],
+        "wolf_phase": "lunge",
+        "local_shape": 2,
+        "bite_landed": false,
+        "hud_warning": "Wolf attacking",
+        "hud_defending": "Defending",
+        "damage_text": ""
+      },
+      "first_sample_with_strike_shape_cleared": {
+        "tick": 164,
+        "native_frame": 188,
+        "playback_frame": 81,
+        "actor_hp": 26,
+        "actor_position_m": [
+          -8.27543640136719,
+          0.0,
+          11.8687896728516
+        ],
+        "wolf_phase": "lunge",
+        "local_shape": 1,
+        "bite_landed": true,
+        "hud_warning": "Wolf attacking",
+        "hud_defending": "Defending",
+        "damage_text": "−4"
+      },
+      "first_recovery_sample": {
+        "tick": 172,
+        "native_frame": 192,
+        "playback_frame": 85,
+        "actor_hp": 26,
+        "actor_position_m": [
+          -8.94280338287354,
+          0.0,
+          11.3937826156616
+        ],
+        "wolf_phase": "recover",
+        "local_shape": 1,
+        "bite_landed": true,
+        "hud_warning": "Wolves nearby",
+        "hud_defending": "Defending",
+        "damage_text": "−4"
+      },
+      "actual_player_hurt": {
+        "movie_process": 188,
+        "record": {
+          "event": "player_hurt",
+          "t": 6.25,
+          "x": -8.28,
+          "z": 11.87
+        },
+        "tick": 164
+      },
+      "player_hp_before_after": [
+        30,
+        26
+      ],
+      "same_successful_bite_warning_to_hit_ticks": 41,
+      "same_successful_bite_warning_to_hit_seconds": 0.6833333333333333,
+      "native_sample_stride_physics_ticks": 2,
+      "actor_travel_m": 3.0329,
+      "actor_end_to_end_displacement_m": 0.7508,
+      "actual_world_joystick_event_count": 25,
+      "input_pointer_indices": [
+        0
+      ],
+      "verified_samples": [
+        {
+          "tick": 124,
+          "native_frame": 168,
+          "playback_frame": 61,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.83275413513184,
+            0.0,
+            10.6511278152466
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 126,
+          "native_frame": 169,
+          "playback_frame": 62,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.66430950164795,
+            0.0,
+            10.7729120254517
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 128,
+          "native_frame": 170,
+          "playback_frame": 63,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.5123815536499,
+            0.0,
+            10.9154615402222
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 130,
+          "native_frame": 171,
+          "playback_frame": 64,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.36092090606689,
+            0.0,
+            11.0585069656372
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 132,
+          "native_frame": 172,
+          "playback_frame": 65,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.20992755889893,
+            0.0,
+            11.2020483016968
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 134,
+          "native_frame": 173,
+          "playback_frame": 66,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.05893421173096,
+            0.0,
+            11.3455896377563
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 136,
+          "native_frame": 174,
+          "playback_frame": 67,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.91679954528809,
+            0.0,
+            11.4807100296021
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 138,
+          "native_frame": 175,
+          "playback_frame": 68,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.81009817123413,
+            0.0,
+            11.5821447372437
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 140,
+          "native_frame": 176,
+          "playback_frame": 69,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.73882961273193,
+            0.0,
+            11.6498956680298
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 142,
+          "native_frame": 177,
+          "playback_frame": 70,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.70299386978149,
+            0.0,
+            11.6839628219604
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 144,
+          "native_frame": 178,
+          "playback_frame": 71,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.69836330413818,
+            0.0,
+            11.688364982605
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 146,
+          "native_frame": 179,
+          "playback_frame": 72,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.69836330413818,
+            0.0,
+            11.688364982605
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 148,
+          "native_frame": 180,
+          "playback_frame": 73,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.69836330413818,
+            0.0,
+            11.688364982605
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 150,
+          "native_frame": 181,
+          "playback_frame": 74,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.6983494758606,
+            0.0,
+            11.6885175704956
+          ],
+          "wolf_phase": "windup",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 152,
+          "native_frame": 182,
+          "playback_frame": 75,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.70179986953735,
+            0.0,
+            11.707594871521
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 154,
+          "native_frame": 183,
+          "playback_frame": 76,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.72076559066772,
+            0.0,
+            11.7482709884644
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 156,
+          "native_frame": 184,
+          "playback_frame": 77,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.76625490188599,
+            0.0,
+            11.8019714355469
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 158,
+          "native_frame": 185,
+          "playback_frame": 78,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.84540462493896,
+            0.0,
+            11.8560762405396
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 160,
+          "native_frame": 186,
+          "playback_frame": 79,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -7.96020555496216,
+            0.0,
+            11.8954706192017
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 162,
+          "native_frame": 187,
+          "playback_frame": 80,
+          "actor_hp": 30,
+          "actor_position_m": [
+            -8.10679912567139,
+            0.0,
+            11.9044494628906
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 2,
+          "bite_landed": false,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": ""
+        },
+        {
+          "tick": 164,
+          "native_frame": 188,
+          "playback_frame": 81,
+          "actor_hp": 26,
+          "actor_position_m": [
+            -8.27543640136719,
+            0.0,
+            11.8687896728516
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 1,
+          "bite_landed": true,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": "−4"
+        },
+        {
+          "tick": 166,
+          "native_frame": 189,
+          "playback_frame": 82,
+          "actor_hp": 26,
+          "actor_position_m": [
+            -8.45366191864014,
+            0.0,
+            11.7822237014771
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 1,
+          "bite_landed": true,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": "−4"
+        },
+        {
+          "tick": 168,
+          "native_frame": 190,
+          "playback_frame": 83,
+          "actor_hp": 26,
+          "actor_position_m": [
+            -8.62059879302979,
+            0.0,
+            11.6579694747925
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 1,
+          "bite_landed": true,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": "−4"
+        },
+        {
+          "tick": 170,
+          "native_frame": 191,
+          "playback_frame": 84,
+          "actor_hp": 26,
+          "actor_position_m": [
+            -8.78170108795166,
+            0.0,
+            11.5258760452271
+          ],
+          "wolf_phase": "lunge",
+          "local_shape": 1,
+          "bite_landed": true,
+          "hud_warning": "Wolf attacking",
+          "hud_defending": "Defending",
+          "damage_text": "−4"
+        },
+        {
+          "tick": 172,
+          "native_frame": 192,
+          "playback_frame": 85,
+          "actor_hp": 26,
+          "actor_position_m": [
+            -8.94280338287354,
+            0.0,
+            11.3937826156616
+          ],
+          "wolf_phase": "recover",
+          "local_shape": 1,
+          "bite_landed": true,
+          "hud_warning": "Wolves nearby",
+          "hud_defending": "Defending",
+          "damage_text": "−4"
+        }
+      ],
+      "bound_unchanged_motion_clip": {
+        "path": "Warning-through-landed-bite.mkv",
+        "sha256": "47da41a7feaee590ba11254ad808d84e66723ce265c21c6d0707cff7214ebc63",
+        "native_frame_range_inclusive": [
+          163,
+          200
+        ],
+        "source_playback_frame_range_inclusive": [
+          56,
+          93
+        ],
+        "source_start_seconds": 1.8666666666666667,
+        "source_end_seconds_exclusive": 3.1333333333333333,
+        "consecutive_frames": 38,
+        "decoded_source_frame_hashes": [
+          "72b8628d244f0cff7cbcdba3cde07b3f",
+          "857751c150d2e87b0b47e1c26f262f8e",
+          "7d8866511309eddf3116cb4aaccaf634",
+          "39b45ce17ffa54b260e17cfc02352c71",
+          "813d6b029cde6a6ef9043cfb7eb1b45f",
+          "669ef937c50c11246534822c78df98d5",
+          "0c0ed41916588f4e6ca6eb5c25259f70",
+          "7c2a22d93e82e558d04973e22700938a",
+          "18a549a2194f7dda84ab904ab37936b0",
+          "3c448d6a0b0727f01fb184265ac5161e",
+          "e0ca2450557411e0d31750c6685359ae",
+          "af16aa9d58696baa8d329b56b866dbca",
+          "2a6e60f858bdb092638ec6ad5cea8c37",
+          "0d006d45f6d2f5e7f21b5f26fe464d60",
+          "2c75d45ce2ac0f39d6b316b981770ada",
+          "0af3cb7ada901b4e315bd529354f2de0",
+          "66fe83f207b41012c8c7cb5775b91b50",
+          "17f2d159dbd8931433d44171a03cc3bb",
+          "1f076b2a6698520be7e4345b7af90857",
+          "c47808709f3920d7e0235355b29be9a6",
+          "2c577b761be2e3c972956c63f029f6c5",
+          "d9aefff137f103934c80d5672f555b77",
+          "360448e44419d96683ed199a30da1424",
+          "c01b3dbafd95702dad6a7cfd176f4a0a",
+          "fa14b1c4707802f8375060c332d5d3a6",
+          "57a7c257eb8f9f973fece202e96f1be2",
+          "43232a279050ca2da90314ee392e9c67",
+          "d462d01efc7faabea28e520a28e32a05",
+          "80bf10fc874ebd464714bf1990a8d55e",
+          "7aa37a290d81876b2d720d5b669f3cf5",
+          "f522cbca428c81f065643d0b7a9c0ba0",
+          "86c7ae97877165f88e079ae3c05f56b0",
+          "151fa37963d5cfd255f32fef71a5f677",
+          "53b4a40948e58854dfc5bb0e51e1801d",
+          "bbe87ffb86fb66c823733dd1ebd58712",
+          "2c9cd9636e19fe70adbd3031117180e6",
+          "b48a7387286fbfb416d7920a22ee6c86",
+          "1749056883c3986c8f128ebc4c09cd12"
+        ],
+        "identical_decoded_stereo_sha256": "45722a27d0d1b9e269c419a9e6e32c87da2b9b810d75e5ff5e48490196fd9bed",
+        "retained_audio_samples_each_channel": 60800
+      }
+    }
+  }
+}
