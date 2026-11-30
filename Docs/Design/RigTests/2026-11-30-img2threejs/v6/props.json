@@ -1,0 +1,218 @@
+{
+ "crate": {
+  "file": "res://assets/station_kit/cargo_crate.glb",
+  "pose": "crate2h_v5b",
+  "bone": "LeftHand",
+  "rel": [
+   [
+    -0.35634301417508707,
+    -0.20826206069440265,
+    0.07127503171923268,
+    0.2764722871790195
+   ],
+   [
+    -0.0015983448335897456,
+    0.13806703244176668,
+    0.39543456736822397,
+    0.14095769001381708
+   ],
+   [
+    -0.22011493778256458,
+    0.3361517357806104,
+    -0.11825800681788907,
+    0.011836311740284766
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "scale": 0.418848
+ },
+ "axemeshy_L": {
+  "file": "res://assets/tools/axe-meshy.glb",
+  "pose": "grip_axemeshy_L",
+  "bone": "LeftHand",
+  "rel": [
+   [
+    0.3246485037108667,
+    0.13823882621630132,
+    0.2738322610015123,
+    0.0637275359814864
+   ],
+   [
+    -0.14662124985356012,
+    -0.28028759216815374,
+    0.3153280525344713,
+    -0.06816788636187876
+   ],
+   [
+    0.2694371181831283,
+    -0.3190918537639906,
+    -0.15835039100277795,
+    -0.2712050501440647
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "scale": 0.446644,
+  "uniform_scale_note": "rel includes the uniform tool scale (all three axes equal); Compass tool-lengths 2026-11-30 @be2221bf",
+  "grip_params": {
+   "hand_centre_model_y": -0.728,
+   "finger_path_MCP_PIP_DIP_at_t1": "90,30,10",
+   "tilt_deg": -30.0,
+   "roll_deg": 90.0,
+   "palm_shift_m": 0.02,
+   "seat_set": "palm+thenar",
+   "seat_offset_mm": 137.13,
+   "distal_curl_extra_deg": {},
+   "thumb_opposition_extra_deg": {}
+  }
+ },
+ "axemeshy_R": {
+  "file": "res://assets/tools/axe-meshy.glb",
+  "pose": "grip_axemeshy_R",
+  "bone": "RightHand",
+  "rel": [
+   [
+    -0.20229872035597057,
+    -0.2588079075921978,
+    0.3026294353322374,
+    -0.09728814245565798
+   ],
+   [
+    0.014625458869807458,
+    -0.3440435145589443,
+    -0.2844482412745634,
+    0.0009066172609772938
+   ],
+   [
+    0.39793486074772527,
+    -0.11892570426750827,
+    0.16430260960147614,
+    -0.11395619938438684
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "scale": 0.446644,
+  "uniform_scale_note": "rel includes the uniform tool scale (all three axes equal); Compass tool-lengths 2026-11-30 @be2221bf",
+  "grip_params": {
+   "hand_centre_model_y": -0.28,
+   "finger_path_MCP_PIP_DIP_at_t1": "80,50,25",
+   "tilt_deg": 30.0,
+   "roll_deg": 90.0,
+   "palm_shift_m": -0.065,
+   "seat_set": "palm+thenar",
+   "seat_offset_mm": 86.94,
+   "distal_curl_extra_deg": {
+    "RightHandRing3": 31.97,
+    "RightHandPinky3": 27.0,
+    "RightHandThumb3": 0.09
+   },
+   "thumb_opposition_extra_deg": {
+    "RightHandThumb1:x": -12.0,
+    "RightHandThumb1:y": -18.0,
+    "RightHandThumb2:x": -6.0
+   }
+  }
+ },
+ "pickaxemeshy_L": {
+  "file": "res://assets/tools/pickaxe-meshy.glb",
+  "pose": "grip_pickaxemeshy_L",
+  "bone": "LeftHand",
+  "rel": [
+   [
+    -0.3069094007830264,
+    0.21140602060852504,
+    0.35546652382652677,
+    0.2634841268786441
+   ],
+   [
+    -0.37397141897257297,
+    -0.3308881842502669,
+    -0.12609793471056466,
+    -0.005607068530717019
+   ],
+   [
+    0.17661918312156769,
+    -0.3332608769030585,
+    0.3506926047871776,
+    -0.14552552122949158
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "scale": 0.515017,
+  "uniform_scale_note": "rel includes the uniform tool scale (all three axes equal); Compass tool-lengths 2026-11-30 @be2221bf",
+  "grip_params": {
+   "hand_centre_model_y": -0.505,
+   "finger_path_MCP_PIP_DIP_at_t1": "80,50,25",
+   "tilt_deg": -30.0,
+   "roll_deg": 0.0,
+   "palm_shift_m": 0.02,
+   "seat_set": "palm+thenar",
+   "seat_offset_mm": 107.93,
+   "distal_curl_extra_deg": {},
+   "thumb_opposition_extra_deg": {}
+  }
+ },
+ "pickaxemeshy_R": {
+  "file": "res://assets/tools/pickaxe-meshy.glb",
+  "pose": "grip_pickaxemeshy_R",
+  "bone": "RightHand",
+  "rel": [
+   [
+    -0.3471615026906396,
+    -0.182566973937498,
+    -0.33375249044421246,
+    -0.0004867503552214991
+   ],
+   [
+    0.33164546874979556,
+    -0.3665938348517458,
+    -0.14443844820315394,
+    0.025674065752206654
+   ],
+   [
+    -0.18636656832709927,
+    -0.3122829839479233,
+    0.3646769789914435,
+    0.08984340716847816
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "scale": 0.515017,
+  "uniform_scale_note": "rel includes the uniform tool scale (all three axes equal); Compass tool-lengths 2026-11-30 @be2221bf",
+  "grip_params": {
+   "hand_centre_model_y": 0.019,
+   "finger_path_MCP_PIP_DIP_at_t1": "80,50,25",
+   "tilt_deg": 30.0,
+   "roll_deg": 0.0,
+   "palm_shift_m": -0.05,
+   "seat_set": "palm+thenar",
+   "seat_offset_mm": 78.61,
+   "distal_curl_extra_deg": {},
+   "thumb_opposition_extra_deg": {}
+  }
+ }
+}
