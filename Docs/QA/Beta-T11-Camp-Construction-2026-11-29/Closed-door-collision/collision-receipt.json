@@ -1,0 +1,110 @@
+{
+  "checks": {
+    "alternative independently retains both zooms and real native masks": true,
+    "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+    "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+    "candidate-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+    "candidate-zoom-2.0 native-sized caption and review labels do not overlap": true,
+    "closed-shell closed_leaf_center clear in art-only fixture": true,
+    "closed-shell closed_leaf_center exact physical result": true,
+    "closed-shell closed_leaf_left clear in art-only fixture": true,
+    "closed-shell closed_leaf_left exact physical result": true,
+    "closed-shell closed_leaf_right clear in art-only fixture": true,
+    "closed-shell closed_leaf_right exact physical result": true,
+    "closed-shell front_tread_approach clear in art-only fixture": true,
+    "closed-shell front_tread_approach exact physical result": true,
+    "closed-shell lateral_tread_bypass clear in art-only fixture": true,
+    "closed-shell lateral_tread_bypass exact physical result": true,
+    "closed-shell preview removal restores clear route": true,
+    "grounded without shrinking the reinforced footprint": true,
+    "native world and exact synthetic journal remain unchanged": true,
+    "original-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+    "original-zoom-1.0 native-sized caption and review labels do not overlap": true,
+    "original-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+    "original-zoom-2.0 native-sized caption and review labels do not overlap": true,
+    "readback confirms real cold paid conveyor network": true,
+    "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+    "same reviewed site, actual native perimeter and external route admission": true,
+    "zoom-1.0 exterior closed leaf and stoop stay visually separate from player proxy": true,
+    "zoom-2.0 exterior closed leaf and stoop stay visually separate from player proxy": true
+  },
+  "checks_passed": 27,
+  "checks_total": 27,
+  "disposable_fixture_sha256": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+  "exit_code": 0,
+  "godot_project_commit": "a820713324fc70e401fb847a8963197939395f2d",
+  "godot_project_tree": "c079c2cc300cb7396154d3540d63d38cab0314fc",
+  "log_sha256": "6839480958a1a67b42e08bb3d3ef42304e2bed32c3064fb3dd5cdecd9c5b2784",
+  "physics": {
+    "actor_mask": 1,
+    "hull_m": "(2.78, 1.7, 2.54)",
+    "removed": {
+      "hit": false
+    },
+    "site_xz": "(-3.5, 2.325)",
+    "sweeps": {
+      "closed_leaf_center": {
+        "expected_blocked": true,
+        "with_hull": {
+          "collider": "QAClosedShelterHull",
+          "hit": true,
+          "travel": 0.436406314373016
+        },
+        "without_hull": {
+          "hit": false
+        }
+      },
+      "closed_leaf_left": {
+        "expected_blocked": true,
+        "with_hull": {
+          "collider": "QAClosedShelterHull",
+          "hit": true,
+          "travel": 0.436406314373016
+        },
+        "without_hull": {
+          "hit": false
+        }
+      },
+      "closed_leaf_right": {
+        "expected_blocked": true,
+        "with_hull": {
+          "collider": "QAClosedShelterHull",
+          "hit": true,
+          "travel": 0.436406314373016
+        },
+        "without_hull": {
+          "hit": false
+        }
+      },
+      "front_tread_approach": {
+        "expected_blocked": false,
+        "with_hull": {
+          "hit": false
+        },
+        "without_hull": {
+          "hit": false
+        }
+      },
+      "lateral_tread_bypass": {
+        "expected_blocked": false,
+        "with_hull": {
+          "hit": false
+        },
+        "without_hull": {
+          "hit": false
+        }
+      }
+    }
+  },
+  "reinforced_sha256": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+  "routes": {
+    "external_door_points": 38,
+    "external_stand_points": 47,
+    "native_padded_perimeter_clearance": true,
+    "reinforced_door_margin_m": 0.101069450378418
+  },
+  "scope": "QA-only closed-shell horizontal Godot actor-shape sweeps, not normal touch traversal or production collision",
+  "starter_sha256": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+  "tracked_differences_only_qa": 18,
+  "tracked_exact": 993
+}
