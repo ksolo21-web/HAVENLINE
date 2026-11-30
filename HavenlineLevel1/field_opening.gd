@@ -1108,9 +1108,15 @@ func _inventory_changed() -> void :
 			snow_truck.record_position()
 		if inventory.stored.crude_oil == 0: inventory.settlement.refinery.seconds = 0.0
 	if persist_requested and not persist_blocked:
-		# 0.10.8: mark dirty only. _service_saves() starts at most one worker
-		# commit per SaveScheduler.MIN_INTERVAL_MSEC; pause/close flush.
-		save_scheduler.request()
+		# Prefer correctness over coalescing: if a concurrent writer already
+		# published a newer journal, block and roll back immediately so a
+		# pending ground pickup stays on the ground (qa_ground_sweep).
+		if field_save.disk_revision_changed():
+			_save_outcome({"result": ERR_BUSY})
+		else:
+			# Mark dirty only. _service_saves() starts at most one worker
+			# commit per SaveScheduler.MIN_INTERVAL_MSEC; pause/close flush.
+			save_scheduler.request()
 	_refresh_field()
 
 func _apply_crowd_ranges() -> void :

@@ -75,11 +75,13 @@ func _payload_version(path: String) -> int:
 	if not data is Dictionary or not (data.get("version") is float or data.get("version") is int): return -1
 	return int(data.version)
 
-## A profile written before SAVE_VERSION 17 is moved aside (overwriting any
-## earlier backup) so the game starts exactly as if no profile existed.
+## A staged playground profile written before SAVE_VERSION 17 is moved aside
+## (overwriting any earlier backup) so the game starts exactly as if no profile
+## existed. Version 1 is the unstaged compact journal (qa_field_save); it is
+## not a playground profile and still loads through the normal path.
 func _reset_stale(path: String) -> bool:
 	var version := _payload_version(path)
-	if version < 0 or version >= Inventory.SAVE_VERSION: return false
+	if version < 2 or version >= Inventory.SAVE_VERSION: return false
 	var dir := DirAccess.open(directory)
 	if not dir or dir.is_link(Progress.PLAYGROUND_RESET_BACKUP): return false
 	if dir.file_exists(Progress.PLAYGROUND_RESET_BACKUP) and dir.remove(Progress.PLAYGROUND_RESET_BACKUP) != OK: return false
@@ -131,7 +133,22 @@ func load_into(inventory: Inventory) -> Error:
 	if current.is_empty() or not inventory.restore(current.state):
 		return ERR_FILE_CORRUPT
 	revision = current.revision
+	_verified_file_sha = FileAccess.get_sha256(path)
+	_verified_payload_revision = current.revision
 	return OK
+
+## True when another writer has replaced the journal since this store last
+## loaded or committed it. Checked on the main thread so a coalesced save
+## cannot credit a pickup and only discover ERR_BUSY 750 ms later.
+func disk_revision_changed() -> bool:
+	if not _safe() or revision.is_empty():
+		return false
+	var path := directory.path_join(PRIMARY)
+	if not FileAccess.file_exists(path):
+		return true
+	if _verified_file_sha.is_empty():
+		return false
+	return FileAccess.get_sha256(path) != _verified_file_sha
 
 func _claim(dir: DirAccess) -> bool:
 	var own := "owner-" + str(OS.get_process_id())
