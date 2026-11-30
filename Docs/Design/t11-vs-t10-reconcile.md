@@ -1,6 +1,6 @@
 # T11 camp construction vs T10 0.10.7 playground: design-side reconcile list
 
-Author: Compass (design). v1 written Mon 30 Nov 2026 about 13:50 ET; v2 about 14:20 ET with Kaleb's answers (decisions log below). Doc-only. No code was changed. Kaleb decides any merge to `main`.
+Author: Compass (design). v1 written Mon 30 Nov 2026 about 13:50 ET; v2 about 14:20 ET with Kaleb's answers; v3 about 14:55 ET with his gates/fences and softener answers (decisions log below). Doc-only. No code was changed. Kaleb decides any merge to `main`.
 
 ## Refs compared
 
@@ -35,6 +35,8 @@ Kaleb's words, verbatim, verified by the parent agent in Kaleb's answered card i
 | 2026-11-30 | Raid | "Raid-destroyed equipment must be rebought from level 1" | Row 22. |
 | 2026-11-30 | Raid (clarified) | "Only if the equipment is completely destroyed, not just damaged. damaged can be repaired" | Row 22 is a two-state rule: damaged = repair, keep level; destroyed = Level 1, rebuy. |
 | 2026-11-30 | Towers | "Add a guard tower upgrade ladder now" | Row 23, ladder below. |
+| 2026-11-30 | Gates and fences | "Gates and fences just get repaired, never rebought" | Gates and fences are never reset or rebought, at any HP. See "Gates and fences". |
+| 2026-11-30 | Raid softeners | He chose only "No World 1 raids before the watchtower exists" | Now a rule: "World 1 raid gate". The other two proposed softeners are removed. |
 | 2026-11-30 | Save version | Team's call (relayed by Alfred, no Kaleb quote needed) | Row 3: SAVE_VERSION 17, for Forge to confirm. |
 
 ## Reconcile table
@@ -104,7 +106,7 @@ Every raid target already has HP: gates 26, fences 30, furnace (hearth) 36, cook
 
 ### Which items are "equipment"
 - **Equipment** (two-state rule applies): guard tower, hearth/furnace, cooker, saw bench, quarry drill (`BUILDINGS`, L1@0108/field_raid_sites.gd:8) and the snow truck.
-- **Not equipment**: gates and fences. They keep today's repair path at any HP, including breached at 0 (field_raid_director.gd:85-86). This is my reading of "equipment"; Alfred can check it with Kaleb if he wants.
+- **Not equipment**: gates and fences. Kaleb: "Gates and fences just get repaired, never rebought". See "Gates and fences" below.
 - **Axes:** they have no HP and no raid can reach them (they orbit the player, not a raid site), so they can't be damaged or destroyed. No change.
 
 ### Damaged (HP 1 to max − 1): keep level, repair
@@ -144,15 +146,35 @@ Worked examples (current level cost C, max HP):
 - **R4 Free repair:** tower at 31/34 → repair costs 0 and completes on contact.
 - **R5 Truck:** truck at 1/80 → bill 9 wood + 6 stone, no metal. Truck at 0 → wreck, salvage, rebuy at 24 wood + 16 stone.
 - **R6 No paid path:** in both states, no screen offers money, gems or an ad to repair or restore. Repair and rebuy complete on the same frame as payment (no timer).
-- Gates and fences: a breached gate (0 HP) is repaired, not rebought.
+- **R7 Gates and fences:** see G1–G2 below.
+
+### Gates and fences (Kaleb, 2026-11-30)
+- **Rule:** gates and fences are **never reset or rebought**, even at 0 HP (breached). At any HP from 0 to max − 1 they are repaired through today's path: the repair pad or the survivor (L1@0108/field_raid_sites.gd:184-219), instant, wood and stone only.
+- **Repair bill: keep today's formula, unchanged.** wood = ceil(missing ÷ 4), stone = ceil(missing ÷ 12) (L1@0108/field_raid_director.gd:86-87). It is already proportional to missing HP, resources-only and instant, so nothing conflicts. The 35% formula needs a purchase price, and gates and fences have no offer of their own (they come with the camp expansions), so it can't apply cleanly. No free-repair threshold is added for them.
+- Examples: gate (max 26) at 0 HP = 7 wood + 3 stone; fence (max 30) at 0 HP = 8 wood + 3 stone; gate at 20/26 = 2 wood + 1 stone.
+- Breached at 0 HP, a gate or fence still lets wolves through until it is repaired, as today (field_raid_sites.gd:240, :264-270).
+
+Tests (Warden):
+- **G1** Gate at exactly 0 HP: the pad says "Repair" (not "Rebuild"), offers only 7 wood + 3 stone, and no rebuy or Level 1 offer appears. After paying, HP is 26 on the same frame and the gate is closed.
+- **G2** Fence at 0 HP and at 15/30: both repairable via today's bill (8 wood + 3 stone; 4 wood + 2 stone); no offer to rebuy; no money, ad or timer on the pad.
+
+### World 1 raid gate (Kaleb, 2026-11-30)
+- **Today:** the raid director's quiet-phase countdown only runs while `enabled` is true (L1@0108/field_raid_director.gd:33-35), starting from `FIRST_WARNING_AFTER 1200` s (:5, :22). `enabled` is `has_defenses` = perimeter stage ≥ 3 **and** (the watchtower offer is **open** or complete) (L1@0108/field_raid_wave.gd:104-107). So today raids can be scheduled once the tower offer appears, before the tower exists.
+- **Rule (chosen: the timer starts only once the watchtower exists):** in World 1 (`WORLD_ID "world_01"`, L1@0108/field_map_data.gd:3, the only world today), `has_defenses` requires the watchtower to have been built: drop `offer_open("watchtower")` at field_raid_wave.gd:105. The 1200 s first-warning countdown therefore starts on the frame the watchtower is completed, and the player gets the full 1200 s plus the 300 s warning after building it. I picked this over "hold a due raid until the tower exists" because it is one condition change, it never stacks a held raid that fires the moment the tower goes up, and it is easy to test.
+- "Exists" means **built at least once**. A raid that later destroys the tower does not pause the schedule (otherwise losing the tower would switch raids off). If the Level 1 reset in row 22 clears `complete("watchtower")`, Forge keeps a saved "watchtower ever built" flag for this check.
+- Owner: **Forge**.
+
+Tests (Warden):
+- **W1** Fresh v17 save, stage 3, watchtower offer open but unpaid, camp unattended for 1500 s of active time: the raid phase stays `quiet`, `seconds_left` stays 1200, and no warning fires.
+- **W2** Complete the watchtower at time t: the first `raid_warning` fires no earlier than t + 1200 s of active, unattended time, and the attack 300 s after that.
+- **W3** After the first raid, destroy the tower (HP 0): the raid schedule keeps running (next warning within the 2400–3300 s window), and save/reload keeps the "ever built" state.
+
 
 ### $0-completability risk in World 1 (two-state model)
 - **Lower than today for damage:** repair is capped at 35% of the current level price and drops metal.
-- **Main risk: destruction of an upgraded tower.** At L5 the player loses 46 wood + 54 stone of upgrades (proposed costs below) plus the L1 rebuild. Hearth destruction also stops all healing until 20 wood is paid.
+- **Main risk: destruction of an upgraded tower.** At L5 the player loses 46 wood + 54 stone of upgrades (proposed costs below) plus the L1 rebuild. Hearth destruction also stops all healing until 20 wood is paid. Gates and fences never add rebuy cost: they are only ever repaired.
 - Existing protections: a 300 s warning before each attack (field_raid_director.gd:4), the first warning no earlier than 1200 s of active time (:5), a warning only starting when the camp is unattended (:36), attacks lasting 105 s (:9), and 2400–3300 s between raids (:6-7).
-- **Proposal 1 (does not contradict Kaleb):** no raid in World 1 until the watchtower is built, so the camp always has a defender first.
-- **Proposal 2:** one raid can destroy at most one equipment item; further hits on other equipment stop at 1 HP (still damaged and repairable).
-- **Proposal 3:** the raid warning names which equipment is at risk, so the player can come back and defend.
+- **World 1 raid gate (Kaleb's choice, now a rule):** no raid is scheduled in World 1 until the watchtower is built, so the camp always has a defender before the first raid. Spec below.
 - Re-earn rates and World 1 time-to-complete at $0 are still **TBD** (Economy stub in the balance workbook), so this needs a playtest number before ship.
 
 ## Guard tower ladder (row 23)
@@ -206,9 +228,11 @@ Base: L1@0108 (`alfred/t10-0108-save-regress-2026-11-30` @301f835a). Line number
    - Truck: repair bill at field_snow_truck.gd:379 becomes the same 35% formula on 24 wood + 16 stone; wreck/rebuy (field_inventory.gd:144) unchanged.
    - Store a tower level that is reset to 1 on destruction and saved.
 4. **Guard tower ladder (row 23):** add `watchtower_2`…`watchtower_5` offers with the costs above and chained prerequisites; per-level damage/interval/reach constants next to `TOWER_BOLT_DAMAGE` / `TOWER_RELOAD_SECONDS` (field_progression.gd:42-43), read by field_defense_tower.gd:5, :8, :10, :91, :106.
-5. **Rows 2, 4–10, 12–13:** already in 0.10.8 or listed in the carry crate spec; keep them when porting T11.
-6. **T11 ports (rows 1, 11, 14–17):** port the T11 input, objective-card, accessibility and conveyor-paint changes onto L1@0108, not the other way. Do not port any shelter code or assets.
+5. **Gates and fences (row 22):** never reset or rebought at any HP. Keep `repair_bill()` for `gate`/`fence` ids unchanged (field_raid_director.gd:86-87) and keep the "Repair" verb for them at 0 HP (field_raid_sites.gd:177 already says "Rebuild" only for `BUILDINGS`); make sure the new Level 1 rebuy path in item 3 never applies to them.
+6. **World 1 raid gate:** at field_raid_wave.gd:105 change `has_defenses` to `stage >= 3 and <watchtower built at least once>` (drop `offer_open("watchtower")`), scoped to `WORLD_ID "world_01"` (field_map_data.gd:3). The countdown already pauses while disabled (field_raid_director.gd:33-35). Add a saved "ever built" flag if the row 22 reset clears `complete("watchtower")`.
+7. **Rows 2, 4–10, 12–13:** already in 0.10.8 or listed in the carry crate spec; keep them when porting T11.
+8. **T11 ports (rows 1, 11, 14–17):** port the T11 input, objective-card, accessibility and conveyor-paint changes onto L1@0108, not the other way. Do not port any shelter code or assets.
 
 ## Open questions
 
-None for Kaleb. For Alfred/Forge only: confirm SAVE_VERSION 17 (row 3) and whether gates/fences count as "equipment" (they are treated as not equipment here).
+None for Kaleb. For Forge only: confirm SAVE_VERSION 17 (row 3, unchanged).
