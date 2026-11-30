@@ -12,6 +12,7 @@ const FieldEnemy = preload("res://field_enemy.gd")
 const FieldAudio = preload("res://field_audio.gd")
 var access: = preload("res://field_accessibility.gd").new()
 const FieldSave = preload("res://field_save.gd")
+const SaveScheduler = preload("res://field_save_scheduler.gd")
 
 const HEARTH_OFFER: = "center_hearth"
 const UPGRADE_OFFER: = "orbit_upgrade"
@@ -42,6 +43,8 @@ var carry: = Carry.new()
 var field_env: = FieldEnvironment.new()
 var sound: = FieldAudio.new()
 var field_save: = FieldSave.new()
+# 0.10.8: saves are coalesced and written on a worker thread.
+var save_scheduler: = SaveScheduler.new()
 var enemy: FieldEnemy
 var enemies: Array[FieldEnemy] = []
 var trees: Array[Node3D] = []
@@ -178,6 +181,7 @@ func _ready() -> void :
 		persist_blocked = true
 		persist_error = "Field save directory unavailable."
 	else:
+		save_scheduler.configure(field_save)
 		var result: = field_save.load_into(inventory)
 		persist_blocked = result != OK and result != ERR_FILE_NOT_FOUND
 		if persist_blocked:
@@ -313,6 +317,10 @@ func _notification(what: int) -> void :
 		_release_field_gestures()
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		_persist_world()
+		flush_saves()
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_persist_world()
+		flush_saves()
 
 func _release_field_gestures() -> void :
 
@@ -328,6 +336,7 @@ func _close_field() -> void :
 	if closing: return
 	closing = true
 	_persist_world()
+	flush_saves()
 	set_physics_process(false)
 	sound.stop_playback()
 
@@ -337,6 +346,7 @@ func _close_field() -> void :
 	if is_inside_tree(): get_tree().quit()
 
 func _exit_tree() -> void :
+	if save_scheduler.busy() or save_scheduler.dirty: flush_saves()
 	if field_ready:
 		get_tree().auto_accept_quit = original_auto_quit
 
@@ -825,6 +835,7 @@ func _physics_process(dt: float) -> void :
 	fuel_salvage.clear_pose()
 	gait_motor.clear_hit_pose(hero_model)
 	simulation_time += dt
+	_service_saves()
 	if not persist_blocked: lifecycle.advance(dt)
 	forest.advance(dt)
 	var last_turn: int = character_kit.turn_id
@@ -1069,18 +1080,40 @@ func _inventory_changed() -> void :
 			if not truck_state.is_empty() and truck_state.purchases == 0: snow_truck.set_purchased()
 			snow_truck.record_position()
 		if inventory.stored.crude_oil == 0: inventory.settlement.refinery.seconds = 0.0
-		inventory.world_state = lifecycle.snapshot()
 	if persist_requested and not persist_blocked:
-		var result: = field_save.commit(inventory)
-		if result != OK:
-			persist_blocked = true
-			inventory.restore(last_good)
-			carry.set_physics_process(false)
-			carry.cancel_transfers()
-			persist_error = "Field progress paused. Save error %d." % result
-		else:
-			last_good = field_save.committed_state
+		# 0.10.8: mark dirty only. _service_saves() starts at most one worker
+		# commit per SaveScheduler.MIN_INTERVAL_MSEC; pause/close flush.
+		save_scheduler.request()
 	_refresh_field()
+
+func _capture_save() -> Dictionary:
+	if field_ready: inventory.world_state = lifecycle.snapshot()
+	return {"costs": inventory.configured_costs.duplicate(true), "state": inventory.snapshot().duplicate(true)}
+
+func _save_outcome(outcome: Dictionary) -> void :
+	if outcome.is_empty(): return
+	var result: int = outcome.result
+	if result != OK:
+		if persist_blocked: return
+		persist_blocked = true
+		inventory.restore(last_good)
+		carry.set_physics_process(false)
+		carry.cancel_transfers()
+		persist_error = "Field progress paused. Save error %d." % result
+		_refresh_field()
+	else:
+		last_good = outcome.state
+
+func _service_saves() -> void :
+	if not persist_requested: return
+	if persist_blocked and not save_scheduler.busy(): return
+	_save_outcome(save_scheduler.poll(_capture_save))
+
+## Finish any running commit and write the newest state now (pause, close, tests).
+func flush_saves() -> void :
+	if not persist_requested: return
+	if persist_blocked and not save_scheduler.busy(): return
+	_save_outcome(save_scheduler.flush(_capture_save))
 
 func _finish_player_purchase(id: String) -> void :
 	_finish_purchase(id, true)
