@@ -1,0 +1,202 @@
+{
+  "final": [
+    {
+      "attempts": [
+        [
+          [
+            8.0,
+            6.0
+          ],
+          "(7.969427, 0.0, 6.002419)",
+          true
+        ],
+        [
+          [
+            16.5,
+            6.0
+          ],
+          "(16.40695, 0.0, 6.000026)",
+          true
+        ],
+        [
+          [
+            16.5,
+            -12.1
+          ],
+          "(16.50277, 0.0, -12.02059)",
+          true
+        ],
+        [
+          "west approach",
+          "(14.90526, 0.0, -12.66959)",
+          true
+        ]
+      ],
+      "carried": 1,
+      "checks": {
+        "actual pickup carried one typed fuel without a vehicle or a warehouse": true,
+        "native on-foot pry yielded exactly one can": true,
+        "real touch route walked from initial spawn to donor approach": true,
+        "starts without camp, truck or fuel": true
+      },
+      "end": "(14.51416, 0.0, -12.84847)",
+      "events": [
+        {
+          "event": "pry_fuel",
+          "t": 6.75,
+          "x": 13.79,
+          "z": -12.37
+        },
+        {
+          "event": "drop_fuel",
+          "t": 7.05,
+          "x": 14.72,
+          "z": -12.29
+        }
+      ],
+      "pid": 12,
+      "preload_sha": "",
+      "sha": "db45513764221fb9ad98e59b4bb008672806182ea22c7b4e94d21c0247bf0011",
+      "start": "(0.0, 0.0, 6.0)",
+      "stock": 9
+    },
+    {
+      "attempts": [],
+      "carried": 1,
+      "checks": {
+        "cold restores untouched progression with exactly one loose typed fuel in pack": true
+      },
+      "end": "(14.51416, 0.0, -12.84847)",
+      "events": [],
+      "pid": 30,
+      "preload_sha": "db45513764221fb9ad98e59b4bb008672806182ea22c7b4e94d21c0247bf0011",
+      "sha": "db45513764221fb9ad98e59b4bb008672806182ea22c7b4e94d21c0247bf0011",
+      "start": "(14.51416, 0.0, -12.84847)",
+      "stock": 9
+    }
+  ],
+  "writer_exit_sha": "db45513764221fb9ad98e59b4bb008672806182ea22c7b4e94d21c0247bf0011",
+  "initial_success": [
+    {
+      "attempts": [
+        [
+          [
+            8.0,
+            6.0
+          ],
+          "(7.969427, 0.0, 6.002419)",
+          true
+        ],
+        [
+          [
+            16.5,
+            6.0
+          ],
+          "(16.40695, 0.0, 6.000026)",
+          true
+        ],
+        [
+          [
+            16.5,
+            -12.1
+          ],
+          "(16.50277, 0.0, -12.02059)",
+          true
+        ],
+        [
+          "west approach",
+          "(14.90526, 0.0, -12.66959)",
+          true
+        ]
+      ],
+      "carried": 1,
+      "checks": {
+        "actual pickup carried one typed fuel without a vehicle or a warehouse": true,
+        "native on-foot pry yielded exactly one can": true,
+        "real touch route walked from initial spawn to donor approach": true,
+        "starts without camp, truck or fuel": true
+      },
+      "end": "(14.51416, 0.0, -12.84847)",
+      "events": [
+        {
+          "event": "pry_fuel",
+          "t": 6.75,
+          "x": 13.79,
+          "z": -12.37
+        },
+        {
+          "event": "drop_fuel",
+          "t": 7.05,
+          "x": 14.72,
+          "z": -12.29
+        }
+      ],
+      "pid": 13,
+      "sha": "be72d60c03740fd05f59d9cf3b018c58e4d8809a7008029159158d3566df83d0",
+      "start": "(0.0, 0.0, 6.0)",
+      "stock": 9
+    },
+    {
+      "attempts": [],
+      "carried": 1,
+      "checks": {
+        "cold restores untouched progression with exactly one loose typed fuel in pack": true
+      },
+      "end": "(14.51416, 0.0, -12.84847)",
+      "events": [],
+      "pid": 28,
+      "sha": "125db5705c4ac8b8c5083068f1dca07c586251b9781210604f789c7c52686cf0",
+      "start": "(14.51416, 0.0, -12.84847)",
+      "stock": 9
+    }
+  ],
+  "oblique_negative": {
+    "attempts": [
+      [
+        [
+          8.0,
+          6.0
+        ],
+        "(7.96252, 0.0, 6.005484)",
+        true
+      ],
+      [
+        [
+          16.5,
+          6.0
+        ],
+        "(16.46839, 0.0, 6.006178)",
+        true
+      ],
+      [
+        [
+          16.5,
+          -12.1
+        ],
+        "(16.50175, 0.0, -12.04136)",
+        true
+      ],
+      [
+        [
+          14.6,
+          -12.1
+        ],
+        "(14.64723, 0.0, -12.12907)",
+        true
+      ]
+    ],
+    "carried": 0,
+    "checks": {
+      "actual pickup carried one typed fuel without a vehicle or a warehouse": false,
+      "native on-foot pry yielded exactly one can": false,
+      "real touch route walked from initial spawn to donor approach": true,
+      "starts without camp, truck or fuel": true
+    },
+    "end": "(14.53567, 0.0, -11.48139)",
+    "events": [],
+    "pid": 12,
+    "sha": "de8f60d7225979e9a06f0e038367968fd7505d0e6518435d0035ab0932a66c62",
+    "start": "(0.0, 0.0, 6.0)",
+    "stock": 10
+  }
+}
