@@ -1,8 +1,10 @@
 {
   "schema_version": 1,
-  "policy_id": "havenline-reference-acceptance-2026-11-27",
-  "effective_date": "2026-11-27",
-  "authority": "Kaleb approved tightening after the reference acceptance recommendation in this session.",
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "effective_date": "2026-11-30",
+  "supersedes_policy_id": "havenline-reference-acceptance-2026-11-27",
+  "supersession": "This revision supersedes havenline-reference-acceptance-2026-11-27 only once Kaleb merges it to main. Until that merge, the 2026-11-27 policy remains the authority on main. Kaleb decides whether this revision merges.",
+  "authority": "Kaleb approved tightening after the reference acceptance recommendation in the 2026-11-27 session. On 2026-11-30 he approved the character-height, contact-limited-fist, natural-seating grip, Meshy tool-model, and chin-based carry-crate rulings recorded in decisions and changelog.",
   "scope": "All new candidate reviews, reference-sensitive task completion, integration approval and reapprovals; applies across authentic T01-T70. T71-T80 remain undefined and cannot be approved.",
   "final_acceptance": {
     "minimum_dimension_score": 9.5,
@@ -80,6 +82,152 @@
     "conflicts_require_explicit_resolution": true,
     "unobserved_source_details_must_be_labeled_authored": true,
     "reference_selection_must_be_frozen_before_review": true
+  },
+  "canonical_character_heights": {
+    "player": {
+      "identity": "Character 1 / Coat A",
+      "height_m": 1.9,
+      "source_mesh_height_m": 1.901645,
+      "normalization_shrink_allowed": false,
+      "forbidden_scale_example": 0.920257,
+      "notes": "Use the source mesh at 1.901645 m. Do not shrink Coat A to 1.75 m."
+    },
+    "hired_survivors_and_companions_2_to_4": {
+      "height_m": 1.75,
+      "source": "layout.json actor_height",
+      "notes": "Only the player is 1.90 m."
+    },
+    "source": {
+      "date": "2026-11-30",
+      "kaleb_in_alfred_chat": "i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter",
+      "also": "Kaleb confirmed the 1.90 m player height to Warden directly the same day."
+    }
+  },
+  "hand_reference": {
+    "id": "fist_cf",
+    "name": "contact-limited fist",
+    "replaces": "strict full fist",
+    "definition": "Fingers close until first contact and stop.",
+    "pass_qualitative": [
+      "no finger-on-finger or finger-on-palm penetration",
+      "a near-zero gap at the contact",
+      "no stretch regression against the rest pose"
+    ],
+    "warden_expectation": "fingers stop at first contact with no penetration, a near-zero gap at the contact, and no stretch regression compared with the rest pose",
+    "source": "Kaleb confirmed the contact-limited fist to Warden directly, 2026-11-30.",
+    "measurement_method": {
+      "prior_standard_had_numeric_floors": false,
+      "reuse": [
+        "non-adjacent triangle-triangle intersection counts per hand (left and right)",
+        "penetration depth in millimetres at intersecting triangle pairs",
+        "stretch p99 of the deformed surface compared with the rest pose of the same mesh"
+      ],
+      "existing_tools": "Warden measure.py and the Coat A intersection / stretch tools. Do not invent a new measurement method. The fist_cf search tolerance used to generate a contact-limited pose is not itself a pass floor."
+    },
+    "proposed_numeric_pass_criteria": {
+      "status": "proposed, Warden to confirm",
+      "intersection_count": "0 for finger-on-finger and finger-on-palm contacts in fist_cf, except intersections already present in the rest pose of the same mesh (pre-existing source folds). Any intersection that appears only in the closed pose fails.",
+      "maximum_penetration_depth_mm": 0,
+      "contact_gap_mm": "not set; first-contact sites must be visually closed in the required close-ups, with no floating air gap. Warden should confirm a numeric maximum gap from the existing contact-distance measurement if a machine floor is needed.",
+      "stretch": "fist_cf stretch p99 is less than or equal to the rest-pose stretch p99 on the same mesh (no regression), using the same p99 method as the Coat A evidence."
+    }
+  },
+  "tool_grips": {
+    "scoring": "natural seating at contact",
+    "palm_and_fingers": "sit on the real handle and stop at contact",
+    "clipping_penetration_allowed": false,
+    "floating_visible_gap_allowed": false,
+    "full_wrap_required": false,
+    "source_date": "2026-11-30",
+    "source_quote": "The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly."
+  },
+  "tool_models": {
+    "authority": "Kaleb's Meshy tool models, exactly as authored",
+    "handle_thickness": "real authored thickness; never thin or re-thicken",
+    "model_binaries_in_public_repo": false,
+    "already_committed_runtime_tools": "not removed by this policy; new or replacement tool sources follow the Meshy originals and the no-thinning rule",
+    "source_quote": "do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy."
+  },
+  "carry_crate": {
+    "source_commit": "41e3494896614c16a4a0a36cec6745c5ba5677aa",
+    "source_path": "Docs/Design/carry-crate-spec.md",
+    "source_branch": "compass/carry-crate-spec-2026-11-30",
+    "asset": "cargo_crate.glb",
+    "isotropic_scale": 0.418848,
+    "size_cm": {
+      "x": 40.0,
+      "y": 20.5,
+      "z": 29.5
+    },
+    "pose": "two-handed at the chest",
+    "crate_top_rule_m": "measured chin - 0.06",
+    "pass_window_m": {
+      "low": "chin - 0.10",
+      "high": "chin - 0.03"
+    },
+    "no_face_occlusion": true,
+    "no_coat_or_hand_intersection": true,
+    "survivor_chins": "measured on each rig; never scaled from Coat A or another mesh",
+    "coat_a_player": {
+      "height_m": 1.9,
+      "chin_m": 1.565,
+      "crate_top_m": 1.505,
+      "hold_center_m": 1.4,
+      "pass_window_m": [
+        1.465,
+        1.535
+      ],
+      "chin_source": "Loom measurement, 2026-11-30. The earlier 1.68 m figure lands on the nose tip, not the chin."
+    },
+    "fail_examples": [
+      "A crate top of 1.30 m on Coat A fails. That placement is a belly carry, 26.5 cm below the measured chin, and outside the pass window."
+    ]
+  },
+  "decisions": [
+    {
+      "date": "2026-11-30",
+      "id": "character_heights",
+      "ruling": "Player (Character 1 / Coat A) is 1.90 m, using the source mesh at 1.901645 m with no normalization shrink. Hired survivors and companions 2-4 are 1.75 m (layout.json actor_height).",
+      "source": "Kaleb in Alfred's chat, 2026-11-30: \"i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter\". Kaleb also confirmed the 1.90 m height to Warden directly the same day."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "hand_reference_fist_cf",
+      "ruling": "The contact-limited fist (fist_cf), where the fingers close until first contact and stop, replaces the strict full fist. Pass: no finger-on-finger or finger-on-palm penetration, a near-zero gap at the contact, and no stretch regression against the rest pose.",
+      "source": "Kaleb confirmed it to Warden directly, 2026-11-30. Warden's stated expectation is quoted in hand_reference.warden_expectation. Numeric thresholds in hand_reference.proposed_numeric_pass_criteria are proposed, Warden to confirm."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "tool_grips_natural_seating",
+      "ruling": "Tool grips are scored on natural seating at contact. Palm and fingers sit on the real handle and stop at contact, with no clipping and no floating. A full wrap is not required.",
+      "source": "Kaleb, 2026-11-30: \"The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly.\""
+    },
+    {
+      "date": "2026-11-30",
+      "id": "tool_models_meshy_authored",
+      "ruling": "Use Kaleb's Meshy tool models exactly as he authored them, at their real handle thickness. Never thin or re-thicken the handles. Model binaries stay out of the public repo.",
+      "source": "Kaleb: \"do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy.\""
+    },
+    {
+      "date": "2026-11-30",
+      "id": "carry_crate_chin_based",
+      "ruling": "Crate top sits at measured chin - 0.06 m on each rig. Pass window is chin - 0.10 m to chin - 0.03 m. On Coat A, chin is 1.565 m, top 1.505 m, hold center 1.40 m, window 1.465-1.535 m. The crate is cargo_crate.glb at x0.418848, 40 x 20.5 x 29.5 cm. Survivor chins are measured on each rig, never scaled. No face occlusion and no coat or hand intersection. A 1.30 m placement fails.",
+      "source": "Commit 41e3494896614c16a4a0a36cec6745c5ba5677aa (Docs/Design/carry-crate-spec.md on compass/carry-crate-spec-2026-11-30)."
+    }
+  ],
+  "diff_summary": {
+    "changed": [
+      "policy_id is now havenline-reference-acceptance-2026-11-30; effective_date is 2026-11-30; authority text now also names the 2026-11-30 rulings.",
+      "Added supersedes_policy_id, supersession, canonical_character_heights, hand_reference, tool_grips, tool_models, carry_crate, decisions, and this diff_summary.",
+      "This revision supersedes havenline-reference-acceptance-2026-11-27 only once Kaleb merges it to main."
+    ],
+    "unchanged": [
+      "schema_version remains 1.",
+      "All score floors and exact-10 visual gates (final_acceptance, interim_review, interpretation, evidence_requirements, required_motion_critics).",
+      "reference_authority paths and rules.",
+      "historical_preservation receipts, candidate SHAs, and receipt SHA-256 values.",
+      "enforcement_boundary."
+    ]
   },
   "evidence_requirements": [
     "exact_candidate_commit",
