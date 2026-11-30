@@ -101,6 +101,7 @@ static func take(kind: String, width: float = 0.0) -> Node3D:
 	var made := make(kind, width)
 	if made:
 		made.set_meta(POOL_KEY, key)
+		_crowd_range(made)
 		pool_made += 1
 	return made
 
@@ -119,6 +120,13 @@ static func give(node: Node3D) -> void:
 	if node.get_parent(): node.get_parent().remove_child(node)
 	node.visible = false
 	spare.append(node)
+
+# Crowd culling for loose art (see field_warmup.gd); presets untouched.
+static func _crowd_range(node: Node) -> void:
+	if node is GeometryInstance3D and (node as GeometryInstance3D).visibility_range_end <= 0.0:
+		(node as GeometryInstance3D).visibility_range_end = 48.0
+		(node as GeometryInstance3D).visibility_range_end_margin = 4.0
+	for child in node.get_children(): _crowd_range(child)
 
 ## Free pooled models (scene teardown).
 static func drain_pool() -> void:

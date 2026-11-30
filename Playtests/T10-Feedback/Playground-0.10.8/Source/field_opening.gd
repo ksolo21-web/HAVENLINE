@@ -304,6 +304,11 @@ func _ready() -> void :
 	world_landscape = load("res://world_landscape.gd").new()
 	add_child(world_landscape)
 	world_landscape.install.call_deferred(self)
+	# 0.10.8: compile materials and prime the drop pool during the boot frames.
+	var warmup: = preload("res://field_warmup.gd").new()
+	add_child(warmup)
+	warmup.install(self)
+	_apply_crowd_ranges.call_deferred()
 
 func _notification(what: int) -> void :
 	if not field_ready or closing:
@@ -1086,6 +1091,11 @@ func _inventory_changed() -> void :
 		# commit per SaveScheduler.MIN_INTERVAL_MSEC; pause/close flush.
 		save_scheduler.request()
 	_refresh_field()
+
+func _apply_crowd_ranges() -> void :
+	for group: Array in [trees, rocks]:
+		for node in group:
+			if is_instance_valid(node): preload("res://field_warmup.gd").apply_crowd_range(node)
 
 func _capture_save() -> Dictionary:
 	if field_ready: inventory.world_state = lifecycle.snapshot()
