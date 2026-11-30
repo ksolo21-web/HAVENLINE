@@ -1,0 +1,1451 @@
+{
+ "rig": "mobile/c1_coatA_mobile_rigged_v6.glb",
+ "floors": "policy havenline-reference-acceptance-2026-11-30 on main f07bfef3 (sha256 642ec960); WARDEN_PROVISIONAL keys are not policy floors",
+ "binding": {
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "merge_commit": "f07bfef30e0fb6fbd160a6b817bc1a7e7742c7ee",
+  "files": {
+   "REFERENCE_ACCEPTANCE_POLICY.json": {
+    "sha256": "642ec9606d8f2d8da86d89bd09095c93d550fdd5a71eeeb8a5230144b1f4352d",
+    "expected": "642ec9606d8f2d8da86d89bd09095c93d550fdd5a71eeeb8a5230144b1f4352d",
+    "match": true
+   },
+   "REFERENCE_ACCEPTANCE_STANDARD.md": {
+    "sha256": "21a64346afe12b76b3db76f82329854c2e9d1d7036dde2705fdee11401cf8e05",
+    "expected": "21a64346afe12b76b3db76f82329854c2e9d1d7036dde2705fdee11401cf8e05",
+    "match": true
+   },
+   "FINAL_VISUAL_SIGNOFF_TEMPLATE.json": {
+    "sha256": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0",
+    "expected": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0",
+    "match": true
+   }
+  }
+ },
+ "height_bbox_top_m": 1.9016,
+ "fist_cf": {
+  "Left": {
+   "intersecting_pairs": 1,
+   "rest_pairs": 0,
+   "new_pairs_vs_rest": 1,
+   "preexisting_pairs": 0,
+   "new_pair_depth_mm_max": 0.09,
+   "new_pairs_list": [
+    [
+     13511,
+     24005
+    ]
+   ],
+   "preexisting_pairs_list": [],
+   "preexisting_deeper": [],
+   "uv_stretch_p99_rest": 6.7,
+   "uv_stretch_p99_pose": 9.0,
+   "hand_edge_stretch_p99": 2.229,
+   "fingers": {
+    "Thumb": {
+     "new_penetration_mm_max": 0.0,
+     "new_pairs_involving_finger": 0,
+     "signed_dist_inside_mm_INFO_unreliable": 29.1,
+     "contact_gap_mm": 9.3,
+     "gap_to_any_other_part_mm_INFO": 9.3,
+     "edge_stretch_p99": 1.6,
+     "edge_stretch_max": 2.498
+    },
+    "Index": {
+     "new_penetration_mm_max": 0.1,
+     "new_pairs_involving_finger": 1,
+     "signed_dist_inside_mm_INFO_unreliable": 11.3,
+     "contact_gap_mm": 0.0,
+     "gap_to_any_other_part_mm_INFO": 0.0,
+     "edge_stretch_p99": 2.375,
+     "edge_stretch_max": 2.862
+    },
+    "Middle": {
+     "new_penetration_mm_max": 0.0,
+     "new_pairs_involving_finger": 0,
+     "signed_dist_inside_mm_INFO_unreliable": 21.5,
+     "contact_gap_mm": 15.5,
+     "gap_to_any_other_part_mm_INFO": 7.5,
+     "edge_stretch_p99": 2.481,
+     "edge_stretch_max": 2.721
+    },
+    "Ring": {
+     "new_penetration_mm_max": 0.0,
+     "new_pairs_involving_finger": 0,
+     "signed_dist_inside_mm_INFO_unreliable": 25.4,
+     "contact_gap_mm": 39.0,
+     "gap_to_any_other_part_mm_INFO": 4.6,
+     "edge_stretch_p99": 2.154,
+     "edge_stretch_max": 2.65
+    },
+    "Pinky": {
+     "new_penetration_mm_max": 0.0,
+     "new_pairs_involving_finger": 0,
+     "signed_dist_inside_mm_INFO_unreliable": 29.6,
+     "contact_gap_mm": 29.1,
+     "gap_to_any_other_part_mm_INFO": 5.2,
+     "edge_stretch_p99": 2.7,
+     "edge_stretch_max": 3.035
+    }
+   }
+  },
+  "Right": {
+   "intersecting_pairs": 2,
+   "rest_pairs": 1,
+   "new_pairs_vs_rest": 1,
+   "preexisting_pairs": 1,
+   "new_pair_depth_mm_max": 0.07,
+   "new_pairs_list": [
+    [
+     16911,
+     24946
+    ]
+   ],
+   "preexisting_pairs_list": [
+    [
+     16824,
+     24828
+    ]
+   ],
+   "preexisting_deeper": [],
+   "uv_stretch_p99_rest": 7.4,
+   "uv_stretch_p99_pose": 8.9,
+   "hand_edge_stretch_p99": 2.022,
+   "fingers": {
+    "Thumb": {
+     "new_penetration_mm_max": 0.0,
+     "new_pairs_involving_finger": 0,
+     "signed_dist_inside_mm_INFO_unreliable": 25.3,
+     "contact_gap_mm": 5.2,
+     "gap_to_any_other_part_mm_INFO": 5.2,
+     "edge_stretch_p99": 1.355,
+     "edge_stretch_max": 1.953
+    },
+    "Index": {
+     "new_penetration_mm_max": 0.0,
+     "new_pairs_involving_finger": 0,
+     "signed_dist_inside_mm_INFO_unreliable": 29.0,
+     "contact_gap_mm": 0.0,
+     "gap_to_any_other_part_mm_INFO": 0.0,
+     "edge_stretch_p99": 2.141,
+     "edge_stretch_max": 2.493
+    },
+    "Middle": {
+     "new_penetration_mm_max": 0.0,
+     "new_pairs_involving_finger": 0,
+     "signed_dist_inside_mm_INFO_unreliable": 0.0,
+     "contact_gap_mm": 0.6,
+     "gap_to_any_other_part_mm_INFO": 0.6,
+     "edge_stretch_p99": 2.506,
+     "edge_stretch_max": 4.045
+    },
+    "Ring": {
+     "new_penetration_mm_max": 0.0,
+     "new_pairs_involving_finger": 0,
+     "signed_dist_inside_mm_INFO_unreliable": 25.2,
+     "contact_gap_mm": 41.3,
+     "gap_to_any_other_part_mm_INFO": 8.3,
+     "edge_stretch_p99": 1.883,
+     "edge_stretch_max": 2.107
+    },
+    "Pinky": {
+     "new_penetration_mm_max": 0.1,
+     "new_pairs_involving_finger": 1,
+     "signed_dist_inside_mm_INFO_unreliable": 17.6,
+     "contact_gap_mm": 39.6,
+     "gap_to_any_other_part_mm_INFO": 8.1,
+     "edge_stretch_p99": 1.93,
+     "edge_stretch_max": 2.772
+    }
+   }
+  }
+ },
+ "fist_cf_verdict": {
+  "Left": {
+   "PASS": false,
+   "fails": [
+    "1 new intersecting pairs",
+    "UV stretch p99 9.0 > rest 6.7",
+    "Thumb contact gap 9.3 mm",
+    "Index new penetration 0.1 mm",
+    "Middle contact gap 15.5 mm",
+    "Ring contact gap 39.0 mm",
+    "Pinky contact gap 29.1 mm"
+   ]
+  },
+  "Right": {
+   "PASS": false,
+   "fails": [
+    "1 new intersecting pairs",
+    "UV stretch p99 8.9 > rest 7.4",
+    "Thumb contact gap 5.2 mm",
+    "Ring contact gap 41.3 mm",
+    "Pinky new penetration 0.1 mm",
+    "Pinky contact gap 39.6 mm"
+   ]
+  }
+ },
+ "strict_fist_INFO_ONLY": {
+  "Left": {
+   "intersecting_pairs": 66,
+   "rest_pairs": 0,
+   "new_pairs_vs_rest": 66,
+   "preexisting_pairs": 0,
+   "new_pair_depth_mm_max": 4.47,
+   "new_pairs_list": [
+    [
+     11973,
+     13179
+    ],
+    [
+     11973,
+     13298
+    ],
+    [
+     11973,
+     13299
+    ],
+    [
+     11973,
+     13300
+    ],
+    [
+     11973,
+     13513
+    ],
+    [
+     11973,
+     13625
+    ],
+    [
+     11973,
+     13626
+    ],
+    [
+     12127,
+     13110
+    ],
+    [
+     12127,
+     13179
+    ],
+    [
+     12127,
+     13180
+    ],
+    [
+     12128,
+     13110
+    ],
+    [
+     12129,
+     13625
+    ],
+    [
+     12129,
+     13745
+    ],
+    [
+     12241,
+     13208
+    ],
+    [
+     12241,
+     13319
+    ],
+    [
+     12241,
+     13320
+    ],
+    [
+     12241,
+     13321
+    ],
+    [
+     12241,
+     13431
+    ],
+    [
+     12241,
+     13538
+    ],
+    [
+     12268,
+     13744
+    ],
+    [
+     12268,
+     13746
+    ],
+    [
+     12268,
+     13856
+    ],
+    [
+     12268,
+     13980
+    ],
+    [
+     12382,
+     13538
+    ],
+    [
+     12382,
+     13539
+    ],
+    [
+     12382,
+     13653
+    ],
+    [
+     12382,
+     13654
+    ],
+    [
+     12382,
+     13746
+    ],
+    [
+     12383,
+     13538
+    ],
+    [
+     12384,
+     13207
+    ],
+    [
+     12384,
+     13319
+    ],
+    [
+     12399,
+     13538
+    ],
+    [
+     12399,
+     13539
+    ],
+    [
+     12399,
+     13746
+    ],
+    [
+     12400,
+     13744
+    ],
+    [
+     12975,
+     14011
+    ],
+    [
+     12975,
+     14133
+    ],
+    [
+     13059,
+     14011
+    ],
+    [
+     13087,
+     14133
+    ],
+    [
+     13087,
+     14254
+    ],
+    [
+     13110,
+     23957
+    ],
+    [
+     13190,
+     14131
+    ],
+    [
+     13190,
+     14252
+    ],
+    [
+     13190,
+     14253
+    ],
+    [
+     13190,
+     14254
+    ],
+    [
+     13207,
+     23957
+    ],
+    [
+     13215,
+     23957
+    ],
+    [
+     13282,
+     14011
+    ],
+    [
+     13282,
+     14131
+    ],
+    [
+     13282,
+     14132
+    ],
+    [
+     13282,
+     24020
+    ],
+    [
+     13283,
+     14131
+    ],
+    [
+     13283,
+     14132
+    ],
+    [
+     13511,
+     24005
+    ],
+    [
+     13533,
+     24494
+    ],
+    [
+     13744,
+     23958
+    ],
+    [
+     13745,
+     23958
+    ],
+    [
+     13866,
+     24548
+    ],
+    [
+     13866,
+     24549
+    ],
+    [
+     14092,
+     24520
+    ],
+    [
+     14092,
+     24522
+    ],
+    [
+     14093,
+     24522
+    ],
+    [
+     14206,
+     24520
+    ],
+    [
+     14206,
+     24522
+    ],
+    [
+     14349,
+     24017
+    ],
+    [
+     14460,
+     24017
+    ]
+   ],
+   "preexisting_pairs_list": [],
+   "preexisting_deeper": [],
+   "uv_stretch_p99_rest": 6.7,
+   "uv_stretch_p99_pose": 10.4,
+   "hand_edge_stretch_p99": 2.432,
+   "fingers": {
+    "Thumb": {
+     "new_penetration_mm_max": 4.5,
+     "new_pairs_involving_finger": 40,
+     "signed_dist_inside_mm_INFO_unreliable": 29.9,
+     "contact_gap_mm": 13.7,
+     "gap_to_any_other_part_mm_INFO": 13.7,
+     "edge_stretch_p99": 2.08,
+     "edge_stretch_max": 5.048
+    },
+    "Index": {
+     "new_penetration_mm_max": 4.5,
+     "new_pairs_involving_finger": 41,
+     "signed_dist_inside_mm_INFO_unreliable": 25.0,
+     "contact_gap_mm": 0.0,
+     "gap_to_any_other_part_mm_INFO": 0.0,
+     "edge_stretch_p99": 2.392,
+     "edge_stretch_max": 2.865
+    },
+    "Middle": {
+     "new_penetration_mm_max": 0.2,
+     "new_pairs_involving_finger": 2,
+     "signed_dist_inside_mm_INFO_unreliable": 19.4,
+     "contact_gap_mm": 4.6,
+     "gap_to_any_other_part_mm_INFO": 4.6,
+     "edge_stretch_p99": 2.36,
+     "edge_stretch_max": 2.743
+    },
+    "Ring": {
+     "new_penetration_mm_max": 0.0,
+     "new_pairs_involving_finger": 0,
+     "signed_dist_inside_mm_INFO_unreliable": 16.8,
+     "contact_gap_mm": 1.7,
+     "gap_to_any_other_part_mm_INFO": 1.6,
+     "edge_stretch_p99": 2.507,
+     "edge_stretch_max": 3.678
+    },
+    "Pinky": {
+     "new_penetration_mm_max": 3.1,
+     "new_pairs_involving_finger": 23,
+     "signed_dist_inside_mm_INFO_unreliable": 27.9,
+     "contact_gap_mm": 0.1,
+     "gap_to_any_other_part_mm_INFO": 0.1,
+     "edge_stretch_p99": 3.072,
+     "edge_stretch_max": 3.43
+    }
+   }
+  },
+  "Right": {
+   "intersecting_pairs": 142,
+   "rest_pairs": 1,
+   "new_pairs_vs_rest": 142,
+   "preexisting_pairs": 0,
+   "new_pair_depth_mm_max": 6.35,
+   "new_pairs_list": [
+    [
+     14789,
+     14955
+    ],
+    [
+     14789,
+     24041
+    ],
+    [
+     14871,
+     14955
+    ],
+    [
+     14953,
+     14955
+    ],
+    [
+     15548,
+     17291
+    ],
+    [
+     15548,
+     17373
+    ],
+    [
+     15548,
+     17462
+    ],
+    [
+     15639,
+     17371
+    ],
+    [
+     15639,
+     17372
+    ],
+    [
+     15639,
+     17552
+    ],
+    [
+     15639,
+     17553
+    ],
+    [
+     15640,
+     17372
+    ],
+    [
+     15640,
+     17462
+    ],
+    [
+     15641,
+     17197
+    ],
+    [
+     15641,
+     17290
+    ],
+    [
+     15641,
+     17291
+    ],
+    [
+     15641,
+     17294
+    ],
+    [
+     15641,
+     17295
+    ],
+    [
+     15641,
+     17377
+    ],
+    [
+     15641,
+     17378
+    ],
+    [
+     15641,
+     17465
+    ],
+    [
+     15642,
+     17290
+    ],
+    [
+     15642,
+     17291
+    ],
+    [
+     15647,
+     17196
+    ],
+    [
+     15647,
+     17198
+    ],
+    [
+     15647,
+     17296
+    ],
+    [
+     15728,
+     17553
+    ],
+    [
+     15729,
+     17291
+    ],
+    [
+     15730,
+     17291
+    ],
+    [
+     15730,
+     17464
+    ],
+    [
+     15730,
+     17465
+    ],
+    [
+     15730,
+     17558
+    ],
+    [
+     15734,
+     17296
+    ],
+    [
+     15734,
+     17297
+    ],
+    [
+     15734,
+     17468
+    ],
+    [
+     15734,
+     24087
+    ],
+    [
+     15736,
+     17016
+    ],
+    [
+     15736,
+     17196
+    ],
+    [
+     15737,
+     17013
+    ],
+    [
+     15737,
+     17014
+    ],
+    [
+     15737,
+     17015
+    ],
+    [
+     15737,
+     17016
+    ],
+    [
+     15740,
+     17013
+    ],
+    [
+     15740,
+     17109
+    ],
+    [
+     15852,
+     17382
+    ],
+    [
+     15852,
+     17469
+    ],
+    [
+     15853,
+     17023
+    ],
+    [
+     15853,
+     17025
+    ],
+    [
+     15853,
+     24080
+    ],
+    [
+     15854,
+     17023
+    ],
+    [
+     15854,
+     17109
+    ],
+    [
+     15924,
+     17112
+    ],
+    [
+     15924,
+     17113
+    ],
+    [
+     15924,
+     17116
+    ],
+    [
+     15924,
+     17200
+    ],
+    [
+     15924,
+     17211
+    ],
+    [
+     15939,
+     17553
+    ],
+    [
+     15939,
+     17794
+    ],
+    [
+     15939,
+     17795
+    ],
+    [
+     15940,
+     17795
+    ],
+    [
+     15943,
+     17558
+    ],
+    [
+     15946,
+     17468
+    ],
+    [
+     15946,
+     17560
+    ],
+    [
+     15947,
+     17469
+    ],
+    [
+     15947,
+     17472
+    ],
+    [
+     15947,
+     17560
+    ],
+    [
+     15948,
+     17304
+    ],
+    [
+     15948,
+     17382
+    ],
+    [
+     16013,
+     17210
+    ],
+    [
+     16013,
+     17211
+    ],
+    [
+     16013,
+     17304
+    ],
+    [
+     16034,
+     17549
+    ],
+    [
+     16034,
+     17553
+    ],
+    [
+     16034,
+     17641
+    ],
+    [
+     16034,
+     17717
+    ],
+    [
+     16034,
+     17718
+    ],
+    [
+     16034,
+     17794
+    ],
+    [
+     16034,
+     24098
+    ],
+    [
+     16041,
+     17558
+    ],
+    [
+     16041,
+     17647
+    ],
+    [
+     16041,
+     17648
+    ],
+    [
+     16041,
+     17649
+    ],
+    [
+     16041,
+     17722
+    ],
+    [
+     16041,
+     17723
+    ],
+    [
+     16041,
+     24095
+    ],
+    [
+     16042,
+     17721
+    ],
+    [
+     16042,
+     24095
+    ],
+    [
+     16129,
+     17546
+    ],
+    [
+     16132,
+     17721
+    ],
+    [
+     16132,
+     17795
+    ],
+    [
+     16213,
+     17546
+    ],
+    [
+     16214,
+     17545
+    ],
+    [
+     16214,
+     17546
+    ],
+    [
+     16214,
+     17636
+    ],
+    [
+     16298,
+     17546
+    ],
+    [
+     16298,
+     17787
+    ],
+    [
+     16299,
+     17634
+    ],
+    [
+     16299,
+     17696
+    ],
+    [
+     16299,
+     17710
+    ],
+    [
+     16300,
+     17545
+    ],
+    [
+     16300,
+     17634
+    ],
+    [
+     16400,
+     17696
+    ],
+    [
+     16400,
+     17770
+    ],
+    [
+     16400,
+     17838
+    ],
+    [
+     16488,
+     17786
+    ],
+    [
+     16488,
+     17787
+    ],
+    [
+     16488,
+     17847
+    ],
+    [
+     16488,
+     24103
+    ],
+    [
+     16490,
+     17784
+    ],
+    [
+     16490,
+     17839
+    ],
+    [
+     16490,
+     17847
+    ],
+    [
+     16573,
+     17847
+    ],
+    [
+     16573,
+     24103
+    ],
+    [
+     16574,
+     17838
+    ],
+    [
+     16574,
+     17889
+    ],
+    [
+     16575,
+     17839
+    ],
+    [
+     16575,
+     17889
+    ],
+    [
+     16911,
+     24946
+    ],
+    [
+     17024,
+     24064
+    ],
+    [
+     17025,
+     24064
+    ],
+    [
+     17113,
+     24064
+    ],
+    [
+     17321,
+     24981
+    ],
+    [
+     17322,
+     24981
+    ],
+    [
+     17492,
+     17779
+    ],
+    [
+     17492,
+     17836
+    ],
+    [
+     17492,
+     17837
+    ],
+    [
+     17574,
+     17836
+    ],
+    [
+     17575,
+     17836
+    ],
+    [
+     17629,
+     24967
+    ],
+    [
+     17629,
+     24968
+    ],
+    [
+     17630,
+     24967
+    ],
+    [
+     17630,
+     24968
+    ],
+    [
+     17630,
+     24976
+    ],
+    [
+     17692,
+     24968
+    ],
+    [
+     17692,
+     24976
+    ],
+    [
+     17779,
+     24976
+    ],
+    [
+     17779,
+     24982
+    ],
+    [
+     17779,
+     24990
+    ],
+    [
+     17836,
+     24976
+    ],
+    [
+     17836,
+     24977
+    ],
+    [
+     17836,
+     24991
+    ],
+    [
+     17836,
+     24992
+    ]
+   ],
+   "preexisting_pairs_list": [],
+   "preexisting_deeper": [],
+   "uv_stretch_p99_rest": 7.4,
+   "uv_stretch_p99_pose": 9.9,
+   "hand_edge_stretch_p99": 2.455,
+   "fingers": {
+    "Thumb": {
+     "new_penetration_mm_max": 6.4,
+     "new_pairs_involving_finger": 35,
+     "signed_dist_inside_mm_INFO_unreliable": 28.3,
+     "contact_gap_mm": 6.4,
+     "gap_to_any_other_part_mm_INFO": 6.4,
+     "edge_stretch_p99": 2.457,
+     "edge_stretch_max": 4.138
+    },
+    "Index": {
+     "new_penetration_mm_max": 6.4,
+     "new_pairs_involving_finger": 40,
+     "signed_dist_inside_mm_INFO_unreliable": 25.1,
+     "contact_gap_mm": 0.9,
+     "gap_to_any_other_part_mm_INFO": 0.9,
+     "edge_stretch_p99": 2.214,
+     "edge_stretch_max": 2.567
+    },
+    "Middle": {
+     "new_penetration_mm_max": 5.5,
+     "new_pairs_involving_finger": 48,
+     "signed_dist_inside_mm_INFO_unreliable": 15.7,
+     "contact_gap_mm": 0.1,
+     "gap_to_any_other_part_mm_INFO": 0.1,
+     "edge_stretch_p99": 2.482,
+     "edge_stretch_max": 3.75
+    },
+    "Ring": {
+     "new_penetration_mm_max": 2.6,
+     "new_pairs_involving_finger": 47,
+     "signed_dist_inside_mm_INFO_unreliable": 5.6,
+     "contact_gap_mm": 0.7,
+     "gap_to_any_other_part_mm_INFO": 0.7,
+     "edge_stretch_p99": 2.516,
+     "edge_stretch_max": 2.85
+    },
+    "Pinky": {
+     "new_penetration_mm_max": 2.5,
+     "new_pairs_involving_finger": 22,
+     "signed_dist_inside_mm_INFO_unreliable": 21.7,
+     "contact_gap_mm": 0.3,
+     "gap_to_any_other_part_mm_INFO": 0.3,
+     "edge_stretch_p99": 2.561,
+     "edge_stretch_max": 3.91
+    }
+   }
+  }
+ },
+ "other_poses_INFO": {
+  "curl": {
+   "Left": {
+    "intersecting_pairs": 0,
+    "new_pairs_vs_rest": 0,
+    "uv_stretch_p99_rest": 6.7,
+    "uv_stretch_p99_pose": 8.9
+   },
+   "Right": {
+    "intersecting_pairs": 3,
+    "new_pairs_vs_rest": 3,
+    "uv_stretch_p99_rest": 7.4,
+    "uv_stretch_p99_pose": 8.4
+   }
+  },
+  "grip": {
+   "Left": {
+    "intersecting_pairs": 0,
+    "new_pairs_vs_rest": 0,
+    "uv_stretch_p99_rest": 6.7,
+    "uv_stretch_p99_pose": 7.4
+   },
+   "Right": {
+    "intersecting_pairs": 1,
+    "new_pairs_vs_rest": 0,
+    "uv_stretch_p99_rest": 7.4,
+    "uv_stretch_p99_pose": 8.0
+   }
+  },
+  "indexcurl": {
+   "Left": {
+    "intersecting_pairs": 0,
+    "new_pairs_vs_rest": 0,
+    "uv_stretch_p99_rest": 6.7,
+    "uv_stretch_p99_pose": 6.9
+   },
+   "Right": {
+    "intersecting_pairs": 1,
+    "new_pairs_vs_rest": 0,
+    "uv_stretch_p99_rest": 7.4,
+    "uv_stretch_p99_pose": 8.6
+   }
+  },
+  "alternate": {
+   "Left": {
+    "intersecting_pairs": 2,
+    "new_pairs_vs_rest": 2,
+    "uv_stretch_p99_rest": 6.7,
+    "uv_stretch_p99_pose": 8.2
+   },
+   "Right": {
+    "intersecting_pairs": 0,
+    "new_pairs_vs_rest": 0,
+    "uv_stretch_p99_rest": 7.4,
+    "uv_stretch_p99_pose": 8.9
+   }
+  },
+  "spread": {
+   "Left": {
+    "intersecting_pairs": 0,
+    "new_pairs_vs_rest": 0,
+    "uv_stretch_p99_rest": 6.7,
+    "uv_stretch_p99_pose": 6.7
+   },
+   "Right": {
+    "intersecting_pairs": 0,
+    "new_pairs_vs_rest": 0,
+    "uv_stretch_p99_rest": 7.4,
+    "uv_stretch_p99_pose": 7.4
+   }
+  }
+ },
+ "grips": {
+  "axemeshy_L": {
+   "tool": "res://assets/tools/axe-meshy.glb",
+   "tool_path": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/axe-meshy.glb",
+   "pose": "grip_axemeshy_L",
+   "Left": {
+    "penetration_mm_max": 0.0,
+    "verts_pen_ge_0p1mm": 0,
+    "palm_gap_mm": 0.2,
+    "pad_gap_mm": {
+     "Thumb": 0.0,
+     "Index": 0.2,
+     "Middle": 0.0,
+     "Ring": 0.1,
+     "Pinky": 0.0
+    }
+   },
+   "Right": {
+    "penetration_mm_max": 0.0,
+    "verts_pen_ge_0p1mm": 0,
+    "palm_gap_mm": null,
+    "pad_gap_mm": {
+     "Thumb": null,
+     "Index": null,
+     "Middle": null,
+     "Ring": null,
+     "Pinky": null
+    }
+   },
+   "verdict": {
+    "Left": {
+     "PASS": true,
+     "fails": []
+    },
+    "Right": {
+     "PASS": false,
+     "fails": [
+      "palm gap None mm",
+      "Thumb pad gap None mm",
+      "Index pad gap None mm",
+      "Middle pad gap None mm",
+      "Ring pad gap None mm",
+      "Pinky pad gap None mm"
+     ]
+    }
+   }
+  },
+  "axemeshy_R": {
+   "tool": "res://assets/tools/axe-meshy.glb",
+   "tool_path": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/axe-meshy.glb",
+   "pose": "grip_axemeshy_R",
+   "Left": {
+    "penetration_mm_max": 0.0,
+    "verts_pen_ge_0p1mm": 0,
+    "palm_gap_mm": null,
+    "pad_gap_mm": {
+     "Thumb": null,
+     "Index": null,
+     "Middle": null,
+     "Ring": null,
+     "Pinky": null
+    }
+   },
+   "Right": {
+    "penetration_mm_max": 0.0,
+    "verts_pen_ge_0p1mm": 0,
+    "palm_gap_mm": 0.0,
+    "pad_gap_mm": {
+     "Thumb": 0.7,
+     "Index": 0.1,
+     "Middle": 0.7,
+     "Ring": 0.8,
+     "Pinky": 0.4
+    }
+   },
+   "verdict": {
+    "Left": {
+     "PASS": false,
+     "fails": [
+      "palm gap None mm",
+      "Thumb pad gap None mm",
+      "Index pad gap None mm",
+      "Middle pad gap None mm",
+      "Ring pad gap None mm",
+      "Pinky pad gap None mm"
+     ]
+    },
+    "Right": {
+     "PASS": true,
+     "fails": []
+    }
+   }
+  },
+  "pickaxemeshy_L": {
+   "tool": "res://assets/tools/pickaxe-meshy.glb",
+   "tool_path": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+   "pose": "grip_pickaxemeshy_L",
+   "Left": {
+    "penetration_mm_max": 0.0,
+    "verts_pen_ge_0p1mm": 0,
+    "palm_gap_mm": 0.2,
+    "pad_gap_mm": {
+     "Thumb": 0.1,
+     "Index": 0.0,
+     "Middle": 0.1,
+     "Ring": 0.1,
+     "Pinky": 0.0
+    }
+   },
+   "Right": {
+    "penetration_mm_max": 0.0,
+    "verts_pen_ge_0p1mm": 0,
+    "palm_gap_mm": null,
+    "pad_gap_mm": {
+     "Thumb": null,
+     "Index": null,
+     "Middle": null,
+     "Ring": null,
+     "Pinky": null
+    }
+   },
+   "verdict": {
+    "Left": {
+     "PASS": true,
+     "fails": []
+    },
+    "Right": {
+     "PASS": false,
+     "fails": [
+      "palm gap None mm",
+      "Thumb pad gap None mm",
+      "Index pad gap None mm",
+      "Middle pad gap None mm",
+      "Ring pad gap None mm",
+      "Pinky pad gap None mm"
+     ]
+    }
+   }
+  },
+  "pickaxemeshy_R": {
+   "tool": "res://assets/tools/pickaxe-meshy.glb",
+   "tool_path": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+   "pose": "grip_pickaxemeshy_R",
+   "Left": {
+    "penetration_mm_max": 0.0,
+    "verts_pen_ge_0p1mm": 0,
+    "palm_gap_mm": null,
+    "pad_gap_mm": {
+     "Thumb": null,
+     "Index": null,
+     "Middle": null,
+     "Ring": null,
+     "Pinky": null
+    }
+   },
+   "Right": {
+    "penetration_mm_max": 0.0,
+    "verts_pen_ge_0p1mm": 0,
+    "palm_gap_mm": 0.0,
+    "pad_gap_mm": {
+     "Thumb": 0.1,
+     "Index": 0.1,
+     "Middle": 0.1,
+     "Ring": 0.1,
+     "Pinky": 0.3
+    }
+   },
+   "verdict": {
+    "Left": {
+     "PASS": false,
+     "fails": [
+      "palm gap None mm",
+      "Thumb pad gap None mm",
+      "Index pad gap None mm",
+      "Middle pad gap None mm",
+      "Ring pad gap None mm",
+      "Pinky pad gap None mm"
+     ]
+    },
+    "Right": {
+     "PASS": true,
+     "fails": []
+    }
+   }
+  }
+ },
+ "crate": {
+  "tool": "res://assets/station_kit/cargo_crate.glb",
+  "tool_path": "/workspace/hl-handfix/HavenlineLevel1/assets/station_kit/cargo_crate.glb",
+  "pose": "crate2h_v5b",
+  "Left": {
+   "penetration_mm_max": 0.0,
+   "verts_pen_ge_0p1mm": 0,
+   "palm_gap_mm": 0.5,
+   "pad_gap_mm": {
+    "Thumb": 42.6,
+    "Index": 30.2,
+    "Middle": 24.6,
+    "Ring": 20.1,
+    "Pinky": 17.5
+   },
+   "bbox_face_gap_mm_INFO": 11.2
+  },
+  "Right": {
+   "penetration_mm_max": 0.0,
+   "verts_pen_ge_0p1mm": 0,
+   "palm_gap_mm": 0.4,
+   "pad_gap_mm": {
+    "Thumb": 25.6,
+    "Index": 10.4,
+    "Middle": 4.8,
+    "Ring": 4.3,
+    "Pinky": 6.5
+   },
+   "bbox_face_gap_mm_INFO": 9.4
+  },
+  "crate_top_m": 1.505,
+  "crate_bottom_m": 1.3006,
+  "crate_target_m": 1.505,
+  "crate_window_m": [
+   1.465,
+   1.535
+  ],
+  "crate_top_in_window": true,
+  "verdict": {
+   "Left": {
+    "PASS": true,
+    "fails": []
+   },
+   "Right": {
+    "PASS": true,
+    "fails": []
+   }
+  }
+ }
+}

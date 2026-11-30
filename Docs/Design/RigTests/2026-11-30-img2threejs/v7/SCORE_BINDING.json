@@ -1,0 +1,30 @@
+{
+ "candidate_sha": null,
+ "branch": "alfred/c1-coatA-handfix-2026-11-30",
+ "base_leg_checkpoint": "bc56c9f9a5ee1aac559b7be55daf5ebe03eba31a",
+ "policy_id": "havenline-reference-acceptance-2026-11-30",
+ "policy_main_172d3b56": {
+  "POLICY": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "STANDARD": "6e0a65490d2516f754e096e63b5c4aad90c000f026c450282bf1ad7ee23ae41d",
+  "TEMPLATE": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+ },
+ "policy_f07bfef3_warden_prestage": {
+  "POLICY": "642ec9606d8f2d8da86d89bd09095c93d550fdd5a71eeeb8a5230144b1f4352d",
+  "STANDARD": "21a64346afe12b76b3db76f82329854c2e9d1d7036dde2705fdee11401cf8e05",
+  "TEMPLATE": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+ },
+ "scorer": "/workspace/warden-c1v4m/v6-prestage/run_prestage.sh (Loom-run pre-stage; Warden to run the formal gate)",
+ "prestage_summary": "pending (filled in the binding commit)",
+ "candidate_sha_note": "written in the commit after the candidate (a commit cannot contain its own SHA)",
+ "candidate": "v7 (hand mesh fix)",
+ "hero_glb": {
+  "name": "c1_coatA_mobile_rigged_v7.glb",
+  "sha256": "7217fecadae3ca2b8e96a95ec666401881195fedb375ac08210de3c83d42652e",
+  "bytes": 3687500
+ },
+ "rollback": {
+  "candidate": "a3420d98ae2e20fc8ee71a90f3e55757e602c54d",
+  "binding": "3bb9260f",
+  "hero_v6_sha256": "40372abd30cef9b323fc73f35d26a7ff1b06fdffce2eeece0da5ccd466e398cd"
+ }
+}

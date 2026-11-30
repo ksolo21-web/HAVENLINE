@@ -1,0 +1,285 @@
+{
+ "title": "Character 1 Coat A v7 candidate (hand mesh fix: fist_cf under the tightened scorer)",
+ "date": "2026-11-30",
+ "policy": {
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "current_main": {
+   "commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+   "note": "PR #115 merged; wording/tool-section revisions, fist/grip floors unchanged (diffed field by field)",
+   "REFERENCE_ACCEPTANCE_POLICY.json_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+   "REFERENCE_ACCEPTANCE_STANDARD.md_sha256": "6e0a65490d2516f754e096e63b5c4aad90c000f026c450282bf1ad7ee23ae41d",
+   "FINAL_VISUAL_SIGNOFF_TEMPLATE.json_sha256": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+  },
+  "warden_prestage_binding": {
+   "commit": "f07bfef30e0fb6fbd160a6b817bc1a7e7742c7ee",
+   "note": "hashes Warden v6-prestage (make_floors.py / repo_checks.py) still binds to",
+   "REFERENCE_ACCEPTANCE_POLICY.json_sha256": "642ec9606d8f2d8da86d89bd09095c93d550fdd5a71eeeb8a5230144b1f4352d",
+   "REFERENCE_ACCEPTANCE_STANDARD.md_sha256": "21a64346afe12b76b3db76f82329854c2e9d1d7036dde2705fdee11401cf8e05",
+   "FINAL_VISUAL_SIGNOFF_TEMPLATE.json_sha256": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+  }
+ },
+ "height": {
+  "coatA_player_m": 1.9016,
+  "shrink_0.920257_applied": false
+ },
+ "original_source": {
+  "path": "~/Downloads/Meshy_AI_Arctic_Aviator_20260817_texture.glb",
+  "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+  "bytes": 49634344,
+  "verified_unchanged": true,
+  "used": false,
+  "verified_2026_11_30_v7": {
+   "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+   "bytes": 49634344,
+   "modified": false
+  }
+ },
+ "glbs_off_repo": {
+  "c1_coatA_mobile_rigged_v7.glb": {
+   "path": "/home/box/havenline-private/c1-handmesh-2026-11-30/glb/c1_coatA_mobile_rigged_v7.glb",
+   "sha256": "7217fecadae3ca2b8e96a95ec666401881195fedb375ac08210de3c83d42652e",
+   "bytes": 3687500,
+   "role": "HERO v7: palm-side knuckle crease loops + crease weight smoothing + hand UV relax/re-bake (hand mesh fix)"
+  },
+  "c1_coatA_mobile_rigged_crowd_v6.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_rigged_crowd_v6.glb",
+   "sha256": "c5bbf1acc35ee9d61ec674b032977b6a850c745409208c4fac2c334c14af362f",
+   "bytes": 1069296,
+   "role": "crowd LOD (unchanged from v6; hand fix not applied to crowd, cleanup item)"
+  },
+  "c1_coatA_mobile_walking_crowd_v6.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_walking_crowd_v6.glb",
+   "sha256": "350a58c105fbe7934e608d97c9c58a1287bf7b23e0b327068be6ba058621552f",
+   "bytes": 1225664,
+   "role": "crowd LOD walk; leg fix NOT yet applied to the crowd LOD (cleanup item, queue step 4)"
+  },
+  "c1_coatA_mobile_running_crowd_v6.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_running_crowd_v6.glb",
+   "sha256": "a2a0335e7b701aa14df061d1e76925d114663d07083a2efe9ca08b714fd09b8a",
+   "bytes": 1194968,
+   "role": "crowd LOD run; leg fix NOT yet applied to the crowd LOD (cleanup item, queue step 4)"
+  },
+  "c1_coatA_mobile_walking_v7legs.glb": {
+   "path": "/home/box/havenline-private/c1-handmesh-2026-11-30/glb/c1_coatA_mobile_walking_v7legs.glb",
+   "sha256": "bafcfd34430e91a6f0bf50e2d1f7048b3964ba3bc5124049f1c98fcd653bf080",
+   "bytes": 3859848,
+   "role": "SHIPPED walk: v7 hero mesh re-skinned onto the leg-checkpoint clip; animation channels/nodes/IBMs byte-identical to walking_v6legs (bc56c9f9), no joint moves"
+  },
+  "c1_coatA_mobile_running_v7legs.glb": {
+   "path": "/home/box/havenline-private/c1-handmesh-2026-11-30/glb/c1_coatA_mobile_running_v7legs.glb",
+   "sha256": "63f245ad901cbeea0285b52e61f62a09bf54bf8dad6f36510af176c64340ebad",
+   "bytes": 3823768,
+   "role": "SHIPPED run: v7 hero mesh re-skinned onto the leg-checkpoint clip; animation channels/nodes/IBMs byte-identical to running_v6legs (bc56c9f9), no joint moves"
+  },
+  "c1_coatA_mobile_idle_v7legs.glb": {
+   "path": "/home/box/havenline-private/c1-handmesh-2026-11-30/glb/c1_coatA_mobile_idle_v7legs.glb",
+   "sha256": "7769e7fca496f3193296107d4bf6b90c20fb4360a1cd2d224ff72efa225a042b",
+   "bytes": 4074980,
+   "role": "SHIPPED idle: v7 hero mesh re-skinned onto the leg-checkpoint clip; animation channels/nodes/IBMs byte-identical to idle_v6legs (bc56c9f9), no joint moves"
+  }
+ },
+ "glb_note": "rigged_v7 = v6 mesh + hand-only topology/weight/UV/atlas changes. v7legs clips = v6legs clips with the mesh, skin weights and atlas swapped (write_v7.py); animations, nodes and inverse bind matrices are byte-identical (evidence/anim_identity_v7.json). Crowd files are the v6 crowd, unchanged.",
+ "tools_in_repo_unmodified": {
+  "axe-field-grip.glb": {
+   "path": "HavenlineLevel1/assets/tools/axe-field-grip.glb",
+   "sha256": "f168b18ad31bc500d39808e63a9fadf14a2e85b23090e6dea60ef64c3646cecc",
+   "bytes": 959572,
+   "role": "edited derivative of axe-meshy (same handle and UVs, head verts moved); used by weapon_orbit.gd; unmodified by Loom"
+  },
+  "axe-meshy.glb": {
+   "path": "HavenlineLevel1/assets/tools/axe-meshy.glb",
+   "sha256": "a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064",
+   "bytes": 8564520,
+   "meshy_task": "01a21601-1898-7299-b6d5-634e13ed2728",
+   "role": "Kaleb's Meshy axe; unmodified; grip evidence at uniform 0.446644"
+  },
+  "axe.glb": {
+   "path": "HavenlineLevel1/assets/tools/axe.glb",
+   "sha256": "79a3c9e4d31c609f0dc552b8810ab4061256def22e2eb9e4cefc3c1a33f3677e",
+   "bytes": 21912,
+   "role": "T09 generated (not Meshy); equipped by character_kit.gd"
+  },
+  "pickaxe-meshy.glb": {
+   "path": "HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+   "sha256": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623",
+   "bytes": 9007432,
+   "meshy_task": "01a21601-1254-714f-9a2b-ed492f320b80",
+   "role": "Kaleb's Meshy pickaxe; unmodified; used by weapon_orbit.gd; grip evidence at uniform 0.515017"
+  },
+  "pickaxe.glb": {
+   "path": "HavenlineLevel1/assets/tools/pickaxe.glb",
+   "sha256": "56494ab63e5b35257f619059af9038227b6350a9584bc2122315558e3de469c6",
+   "bytes": 23172,
+   "role": "T09 generated (not Meshy); equipped by character_kit.gd"
+  }
+ },
+ "removed_from_branch": {
+  "HavenlineLevel1/assets/tools/axe-thin-grip.glb": {
+   "sha256": "764ded17868c19ba9510d937c14c5d2513de60e43a28c0088aa97e025145b2c3",
+   "bytes": 22256,
+   "what": "Loom-derived thin-grip variant of the T09 generated axe.glb (79a3c9e4...), handle parts scaled radially to 32-38 mm by thin_axe.py; NOT Kaleb's Meshy axe; removed with git rm (stays in history of 6d35d68b)"
+  }
+ },
+ "build": {
+  "arrays": "mobile_work/arr_v5c.npz = arr_v5b + joint_smooth.py (K=12, MINW=0.005)",
+  "arr_v5b": "arr_b1s + thumbweb_smooth.py (K=8, GROW=1)",
+  "atlas": "mobile_work/atlas_v5b (atlas_fix.py)",
+  "crowd": "arr_crowd_v5b geometry/UV/atlas (crowd_bake.py) + weights copied from the v5c hero (crowd_reweight.py)",
+  "rig_edits": "mobile_work/rig_edits_b1.json"
+ },
+ "paid_apis_or_credits_used": false,
+ "tools_scale": {
+  "axe-meshy.glb": 0.446644,
+  "pickaxe-meshy.glb": 0.515017,
+  "uniform": true,
+  "source": "Compass tool-lengths-2026-11-30 @be2221bf",
+  "applies_to": "carry/gather and orbit attack (Kaleb 2026-11-30: attack tools same size as carried)"
+ },
+ "socket_offsets": "SOCKET_OFFSETS.md / socket_offsets.json",
+ "rollback": {
+  "to": "v6 candidate",
+  "commits": {
+   "candidate": "a3420d98ae2e20fc8ee71a90f3e55757e602c54d",
+   "binding": "3bb9260f"
+  },
+  "local_tag": "loom/rollback-pre-handmesh -> 3bb9260f (not pushed)",
+  "hero_v6": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_rigged_v6.glb",
+   "sha256": "40372abd30cef9b323fc73f35d26a7ff1b06fdffce2eeece0da5ccd466e398cd",
+   "bytes": 3666284
+  },
+  "v6_clips": {
+   "c1_coatA_mobile_walking_v6legs.glb": {
+    "path": "/home/box/havenline-private/c1-legs-2026-11-30/glb/c1_coatA_mobile_walking_v6legs.glb",
+    "sha256": "ba2e5e1fa27e478724aee4e0e7cc6ee9809d7298e87674c5b05df985686187bc",
+    "bytes": 3838732,
+    "role": "SHIPPED walk (leg checkpoint bc56c9f9, unchanged)"
+   },
+   "c1_coatA_mobile_running_v6legs.glb": {
+    "path": "/home/box/havenline-private/c1-legs-2026-11-30/glb/c1_coatA_mobile_running_v6legs.glb",
+    "sha256": "fdc30f22ba1cc92f785beb946e3dd28dedfc0a095f0f90acbd5d08fb421d074b",
+    "bytes": 3802652,
+    "role": "SHIPPED run (leg checkpoint bc56c9f9, unchanged; heel-then-ball roll kept per Kaleb)"
+   },
+   "c1_coatA_mobile_idle_v6legs.glb": {
+    "path": "/home/box/havenline-private/c1-legs-2026-11-30/glb/c1_coatA_mobile_idle_v6legs.glb",
+    "sha256": "9c5917e3c346cdc535dd2a4575e8bcb4c388bab7220de0e709f26baeb6eac8af",
+    "bytes": 4053864,
+    "role": "SHIPPED idle (leg checkpoint bc56c9f9, unchanged)"
+   }
+  }
+ },
+ "build_v7": {
+  "base": "mobile_work/arr_v5c.npz (v6 hero arrays)",
+  "loops": "tools/handmesh/meshops.py add_loops: palm-side planes at -4/0/+4 mm around MCP/PIP/DIP of Index/Middle/Ring/Pinky, palm-side cone 100 deg, radius 20 mm, crossings within 1.2 mm of an existing vertex skipped; collapse_short on new-vertex edges < 0.6 mm (arr_loops3)",
+  "weights": "new vertices interpolate parent-edge weights; targeted crease weight smoothing on crease-pair vertices (crease.py, cfix.py); local R pinky nudge, vertices 8357-8359 RightHandPinky1 = 0.5 (pinky_nudge.py, arrR_5 -> arrR_6)",
+  "uv": "free-boundary area-normalised gradient-domain relax per hand island (uvrelax.solve_free via uvfinal.py; tiny faces protected; fold-aware flip rule; line search), then per-island translate + uniform scale (0.80-0.98 for 8 islands) inside each island's own old area dilated 2 px or empty atlas (fit2.py; 0 overlap violations)",
+  "atlas": "rebake.py: base/mr/normal transferred from old UV to new UV per face; normal map rotated by per-face tangent frames; 4 px dilation; never writes other islands. Changed px: base 188,940, mr 27,720, nrm 61,483 (evidence/atlas_rebake_v7.json)",
+  "glb": "write_v7.py: swaps mesh + images into the v6 GLBs; JPEG q92 subsampling 0 / PNG optimize (reproduces v6 images byte-exactly when unchanged)",
+  "paid_apis_or_credits_used": false
+ },
+ "renders_off_repo": {
+  "dir": "/home/box/havenline-private/c1-handmesh-2026-11-30/media/",
+  "import": "default VRAM-compressed (compress/mode=2, s3tc) hero textures",
+  "game_camera": "orthographic size 13 (orbit_camera.gd NORMAL_SPAN, zoom 1), offset (7,11,11), 1920x1080; *_game6p5_maxzoom = size 6.5 (MAX_ZOOM 2); *_closeup_* = close-ups, NOT game camera (size 0.3-0.9 m)",
+  "spec": "tools/handmesh/render_spec_v7.json, render_spec_v6_before.json",
+  "files": {
+   "v6_fist_cf_L_closeup_gamedir.png": {
+    "sha256": "780e33d4e9483c6a33e5ee54849c0b3fac9d51f3ac48e3571bd77a5b17beedbd",
+    "bytes": 568266
+   },
+   "v6_fist_cf_L_closeup_palmside.png": {
+    "sha256": "aedb1fe1b18e6f0d9202e9626e7c02e02e8a227e42df30549bfd61dfc5884013",
+    "bytes": 444347
+   },
+   "v6_fist_cf_R_closeup_gamedir.png": {
+    "sha256": "5e07013ee8eb0129b2a38844a6761c500fc9c3e4f39e1db9ac7bd7e11b8b1f01",
+    "bytes": 513166
+   },
+   "v6_fist_cf_R_closeup_palmside.png": {
+    "sha256": "7af830c5d2e129e8f721b74a7615176dab19ed96d36d8198a3c340f07f21a6cb",
+    "bytes": 430600
+   },
+   "v6_fist_cf_game13.png": {
+    "sha256": "34e984e6e8efb2ae424836e951ed3bd4235457b8836f4d690adb6950074519b8",
+    "bytes": 29312
+   },
+   "v7_crate_front_closeup.png": {
+    "sha256": "fead4c35e47b6914b27bfa2736741e3de098331522191d5dd514ed84bb75de1e",
+    "bytes": 380472
+   },
+   "v7_crate_game13.png": {
+    "sha256": "61cf6327e11e5d17a41b5da583f7173d7473ce87ba6b58c4986b14402c6145b4",
+    "bytes": 27546
+   },
+   "v7_crate_game6p5_maxzoom.png": {
+    "sha256": "e2d44c6c684ff4f8c9cfe46992c6f7deb060e4f2ed2b493d4b82cef9abd7e419",
+    "bytes": 65381
+   },
+   "v7_crate_side_closeup.png": {
+    "sha256": "816b4ee711e639dd4af630ecf284a0ae0ec537ccfa065379f49dba0dc76cd377",
+    "bytes": 348371
+   },
+   "v7_fist_cf_L_closeup_gamedir.png": {
+    "sha256": "1fe65ff78e84c75c522f0d08446ee6b527410d723602b0581c46f920ed61e0fc",
+    "bytes": 536470
+   },
+   "v7_fist_cf_L_closeup_palmside.png": {
+    "sha256": "d90ae552c9d40f45f880ed8413361a503aeccfc5aed5cedaece8d38459d880d7",
+    "bytes": 429930
+   },
+   "v7_fist_cf_R_closeup_gamedir.png": {
+    "sha256": "cdc5e607dd4dbc68ea299362c69f3bcf624abd2299de68657dc609e08f010c69",
+    "bytes": 495241
+   },
+   "v7_fist_cf_R_closeup_palmside.png": {
+    "sha256": "62a327e6c45b05aa29496408c76ae54437bc55dec9f7951dc528ab465aa76830",
+    "bytes": 425398
+   },
+   "v7_fist_cf_game13.png": {
+    "sha256": "e0d02d032d774dcbf185b40d1c16a6ca72968d08d874fa6ba70e36de59045386",
+    "bytes": 29087
+   },
+   "v7_grip_axemeshy_L_closeup_gamedir.png": {
+    "sha256": "106c27d97663636f31b3c7e4f5c47a784f676e992ccc4f6cd797796cfe2c0ef4",
+    "bytes": 581536
+   },
+   "v7_grip_axemeshy_L_game13.png": {
+    "sha256": "a0c92ff72e4e1bf8b231652255dcedc078b30cfd22e155c6caf22d83df8a4b29",
+    "bytes": 31625
+   },
+   "v7_grip_axemeshy_R_closeup_gamedir.png": {
+    "sha256": "b3803aec9066addb55126376664249ff914a723719869885b5ea54643911b704",
+    "bytes": 644026
+   },
+   "v7_grip_axemeshy_R_game13.png": {
+    "sha256": "e138a9d7da000d8c7c0f564edca622bfb529996b43b666ecf1a9003a198b93b5",
+    "bytes": 32115
+   },
+   "v7_grip_pickaxemeshy_L_closeup_gamedir.png": {
+    "sha256": "c3d24060b7d986acda109d6250309ed8f072e0610ebb7772df5b3a64b15dac39",
+    "bytes": 731221
+   },
+   "v7_grip_pickaxemeshy_L_game13.png": {
+    "sha256": "36d17b359f9edece65dff741e1134627495d1aebe7d28dd1dbd17a3dbd2be9ef",
+    "bytes": 33378
+   },
+   "v7_grip_pickaxemeshy_R_closeup_gamedir.png": {
+    "sha256": "3dd04dc358c6e1cdeeb331267509e63c95b22de4db253e8dafe04c7bcb36e85b",
+    "bytes": 697217
+   },
+   "v7_grip_pickaxemeshy_R_game13.png": {
+    "sha256": "b53ab7e9d5af07d3f33733295ae1153a43c77d49f16c5604103e24ead5b98bc2",
+    "bytes": 32233
+   }
+  }
+ },
+ "budget_v7": {
+  "hero_tris": 26116,
+  "hero_verts": 20191,
+  "hero_tris_delta_vs_v6": 1118,
+  "hero_plus_48_crowd_tris": 433924,
+  "cap": 440000,
+  "headroom": 6076
+ }
+}
