@@ -1,0 +1,1216 @@
+{
+  "method": "Godot native headless main pack, fixed 60Hz physics, per-process disposable save; monotonic elapsed wall time on shared x86 host",
+  "files": {
+    "compiler/field_camp_layout.gd": "d6d1cecef420db9a0f06c5bda0938f02b5e305479652a64f09d905fba154ecad",
+    "compiler/field_conveyor_aisles.gd": "33b69442a57f3379954e09a1b326f0fdadb4944634b8696909846426053bf1da",
+    "compiler/field_conveyor_network.gd": "9f92c57efab2b9b72ec781f13682676bec39ad58c0fb12aa740e529b160911f4",
+    "fitted/left_corner.res": "87695d7fb0be21ef46d4fddec2354abefbc7d032027b2d0f4faba2b36dce34b6",
+    "fitted/straight.res": "dc0967190542a0fc3ba96bd7b672f2267072f5d1800368011e412fafbb811130",
+    "fitted/incline.res": "18c856cbae0881df5d8af423de4862ddaa9e46a1804671fefc562b89060c99f4",
+    "fitted/corner.res": "deefc20737b42826577fb34d082c006d20044c03ee16fb2273a1496e6a5bb766"
+  },
+  "geometry_key_order": [
+    "routes",
+    "solid grid cells",
+    "reachable flood discovery order",
+    "ordered service positions"
+  ],
+  "fitted_surface_validation": {
+    "source": "native unmodified fitter vs serialized mesh on separate process",
+    "arrays_shaders_uniforms_textures_equal": true,
+    "surfaces": 20
+  },
+  "raw": {
+    "source-purchase.log": {
+      "elapsed_to_playable_ms": null,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 868,
+          "conveyor_tick_us": 50,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8396,
+          "landing_us": 9270,
+          "remaining_world_tick_us": 16899,
+          "total_us": 26219
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 667,
+          "conveyor_tick_us": 944395,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 9625,
+          "landing_us": 10296,
+          "remaining_world_tick_us": 10692,
+          "total_us": 965383
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 942,
+          "conveyor_tick_us": 238833,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 11779,
+          "landing_us": 12727,
+          "remaining_world_tick_us": 2542,
+          "total_us": 254102
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 724,
+          "conveyor_tick_us": 259711,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 10569,
+          "landing_us": 11297,
+          "remaining_world_tick_us": 25732,
+          "total_us": 296740
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 11788,
+          "conveyor_tick_us": 325,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 9038,
+          "landing_us": 20832,
+          "remaining_world_tick_us": 2358,
+          "total_us": 23515
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 786,
+          "conveyor_tick_us": 302,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 12296,
+          "landing_us": 13086,
+          "remaining_world_tick_us": 2413,
+          "total_us": 15801
+        }
+      },
+      "geometry": {}
+    },
+    "next-control.log": {
+      "elapsed_to_playable_ms": null,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 643,
+          "conveyor_tick_us": 35,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 5895,
+          "landing_us": 6542,
+          "remaining_world_tick_us": 11444,
+          "total_us": 18021
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 637,
+          "conveyor_tick_us": 624443,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8286,
+          "landing_us": 8927,
+          "remaining_world_tick_us": 6197,
+          "total_us": 639567
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 554,
+          "conveyor_tick_us": 105950,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7427,
+          "landing_us": 7984,
+          "remaining_world_tick_us": 1771,
+          "total_us": 115705
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 488,
+          "conveyor_tick_us": 128344,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7298,
+          "landing_us": 7789,
+          "remaining_world_tick_us": 2401,
+          "total_us": 138534
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 17513,
+          "conveyor_tick_us": 227,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 4448,
+          "landing_us": 21964,
+          "remaining_world_tick_us": 1821,
+          "total_us": 24012
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 464,
+          "conveyor_tick_us": 379,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 9015,
+          "landing_us": 9483,
+          "remaining_world_tick_us": 3513,
+          "total_us": 13375
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          1412794221,
+          3366817011,
+          2389651920,
+          1841175714
+        ],
+        "saw_bench": [
+          1412794221,
+          2479374599,
+          2714701943,
+          3338609496
+        ],
+        "quarry_drill": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_garage": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_truck": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ]
+      }
+    },
+    "prebuilt-final.log": {
+      "elapsed_to_playable_ms": null,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 919,
+          "conveyor_tick_us": 82,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8300,
+          "landing_us": 9224,
+          "remaining_world_tick_us": 14762,
+          "total_us": 24068
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 746,
+          "conveyor_tick_us": 54586,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 10492,
+          "landing_us": 11242,
+          "remaining_world_tick_us": 7379,
+          "total_us": 73207
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 895,
+          "conveyor_tick_us": 58547,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 11386,
+          "landing_us": 12287,
+          "remaining_world_tick_us": 2199,
+          "total_us": 73033
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 719,
+          "conveyor_tick_us": 56785,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 10869,
+          "landing_us": 11592,
+          "remaining_world_tick_us": 2106,
+          "total_us": 70483
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 24305,
+          "conveyor_tick_us": 594,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6867,
+          "landing_us": 31177,
+          "remaining_world_tick_us": 2688,
+          "total_us": 34459
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 834,
+          "conveyor_tick_us": 339,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 12782,
+          "landing_us": 13622,
+          "remaining_world_tick_us": 2237,
+          "total_us": 16198
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          1412794221,
+          3366817011,
+          2389651920,
+          1841175714
+        ],
+        "saw_bench": [
+          1412794221,
+          2479374599,
+          2714701943,
+          3338609496
+        ],
+        "quarry_drill": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_garage": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_truck": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ]
+      }
+    },
+    "moved-control.log": {
+      "elapsed_to_playable_ms": 7530.4,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 540,
+          "conveyor_tick_us": 34,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 5221,
+          "landing_us": 5765,
+          "remaining_world_tick_us": 12178,
+          "total_us": 17977
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 642,
+          "conveyor_tick_us": 488989,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6869,
+          "landing_us": 7514,
+          "remaining_world_tick_us": 6669,
+          "total_us": 503172
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 586,
+          "conveyor_tick_us": 111076,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7750,
+          "landing_us": 8339,
+          "remaining_world_tick_us": 1638,
+          "total_us": 121053
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 853,
+          "conveyor_tick_us": 131901,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8751,
+          "landing_us": 9608,
+          "remaining_world_tick_us": 1934,
+          "total_us": 143443
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 17798,
+          "conveyor_tick_us": 194,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6649,
+          "landing_us": 24451,
+          "remaining_world_tick_us": 6247,
+          "total_us": 30892
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 425,
+          "conveyor_tick_us": 192,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6686,
+          "landing_us": 7114,
+          "remaining_world_tick_us": 1589,
+          "total_us": 8895
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          153387250,
+          3160476609,
+          817695901,
+          77683173
+        ],
+        "saw_bench": [
+          153387250,
+          2885134266,
+          1381915303,
+          1906109295
+        ],
+        "quarry_drill": [
+          153387250,
+          3003651660,
+          2377914595,
+          1585771593
+        ],
+        "snow_garage": [
+          153387250,
+          3003651660,
+          2377914595,
+          1585771593
+        ],
+        "snow_truck": [
+          153387250,
+          3003651660,
+          2377914595,
+          1585771593
+        ]
+      }
+    },
+    "moved-fast.log": {
+      "elapsed_to_playable_ms": 6001.0,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 875,
+          "conveyor_tick_us": 66,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 5311,
+          "landing_us": 6191,
+          "remaining_world_tick_us": 12402,
+          "total_us": 18659
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 519,
+          "conveyor_tick_us": 81005,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6325,
+          "landing_us": 6848,
+          "remaining_world_tick_us": 4913,
+          "total_us": 92766
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 692,
+          "conveyor_tick_us": 76727,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7272,
+          "landing_us": 7968,
+          "remaining_world_tick_us": 1745,
+          "total_us": 86440
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 591,
+          "conveyor_tick_us": 91186,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8461,
+          "landing_us": 9056,
+          "remaining_world_tick_us": 1700,
+          "total_us": 101942
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 12109,
+          "conveyor_tick_us": 200,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8026,
+          "landing_us": 20139,
+          "remaining_world_tick_us": 4599,
+          "total_us": 24938
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 584,
+          "conveyor_tick_us": 368,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6884,
+          "landing_us": 7472,
+          "remaining_world_tick_us": 1547,
+          "total_us": 9387
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          153387250,
+          3160476609,
+          817695901,
+          77683173
+        ],
+        "saw_bench": [
+          153387250,
+          2885134266,
+          1381915303,
+          1906109295
+        ],
+        "quarry_drill": [
+          153387250,
+          3003651660,
+          2377914595,
+          1585771593
+        ],
+        "snow_garage": [
+          153387250,
+          3003651660,
+          2377914595,
+          1585771593
+        ],
+        "snow_truck": [
+          153387250,
+          3003651660,
+          2377914595,
+          1585771593
+        ]
+      }
+    },
+    "final-purchase.log": {
+      "elapsed_to_playable_ms": 7215.0,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 533,
+          "conveyor_tick_us": 34,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 5382,
+          "landing_us": 5919,
+          "remaining_world_tick_us": 11924,
+          "total_us": 17877
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 505,
+          "conveyor_tick_us": 67384,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7379,
+          "landing_us": 7919,
+          "remaining_world_tick_us": 4487,
+          "total_us": 79790
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 498,
+          "conveyor_tick_us": 42095,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7270,
+          "landing_us": 7771,
+          "remaining_world_tick_us": 2140,
+          "total_us": 52006
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 480,
+          "conveyor_tick_us": 37196,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7248,
+          "landing_us": 7731,
+          "remaining_world_tick_us": 1577,
+          "total_us": 46504
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 22342,
+          "conveyor_tick_us": 318,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6411,
+          "landing_us": 28758,
+          "remaining_world_tick_us": 2011,
+          "total_us": 31087
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 726,
+          "conveyor_tick_us": 213,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8160,
+          "landing_us": 8891,
+          "remaining_world_tick_us": 1801,
+          "total_us": 10905
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          1412794221,
+          3366817011,
+          2389651920,
+          1841175714
+        ],
+        "saw_bench": [
+          1412794221,
+          2479374599,
+          2714701943,
+          3338609496
+        ],
+        "quarry_drill": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_garage": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_truck": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ]
+      }
+    },
+    "rep-control-1796016002246518452.log": {
+      "elapsed_to_playable_ms": 12835.0,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 918,
+          "conveyor_tick_us": 51,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8092,
+          "landing_us": 9015,
+          "remaining_world_tick_us": 16475,
+          "total_us": 25541
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 740,
+          "conveyor_tick_us": 1162237,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 24172,
+          "landing_us": 24916,
+          "remaining_world_tick_us": 8575,
+          "total_us": 1195728
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 746,
+          "conveyor_tick_us": 158886,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 10319,
+          "landing_us": 11070,
+          "remaining_world_tick_us": 2722,
+          "total_us": 172678
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 632,
+          "conveyor_tick_us": 133219,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 9722,
+          "landing_us": 10359,
+          "remaining_world_tick_us": 2688,
+          "total_us": 146266
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 20971,
+          "conveyor_tick_us": 328,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 4590,
+          "landing_us": 25565,
+          "remaining_world_tick_us": 1988,
+          "total_us": 27881
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 491,
+          "conveyor_tick_us": 201,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8348,
+          "landing_us": 8843,
+          "remaining_world_tick_us": 1725,
+          "total_us": 10769
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          1412794221,
+          3366817011,
+          2389651920,
+          1841175714
+        ],
+        "saw_bench": [
+          1412794221,
+          2479374599,
+          2714701943,
+          3338609496
+        ],
+        "quarry_drill": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_garage": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_truck": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ]
+      }
+    },
+    "rep-fast-1796016010432851978.log": {
+      "elapsed_to_playable_ms": 6963.4,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 695,
+          "conveyor_tick_us": 34,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 4923,
+          "landing_us": 5622,
+          "remaining_world_tick_us": 10706,
+          "total_us": 16362
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 508,
+          "conveyor_tick_us": 118248,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7154,
+          "landing_us": 7666,
+          "remaining_world_tick_us": 5305,
+          "total_us": 131219
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 490,
+          "conveyor_tick_us": 30519,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7072,
+          "landing_us": 7566,
+          "remaining_world_tick_us": 2216,
+          "total_us": 40301
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 866,
+          "conveyor_tick_us": 31794,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 9949,
+          "landing_us": 10820,
+          "remaining_world_tick_us": 1705,
+          "total_us": 44319
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 16417,
+          "conveyor_tick_us": 231,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6603,
+          "landing_us": 23024,
+          "remaining_world_tick_us": 2530,
+          "total_us": 25785
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 502,
+          "conveyor_tick_us": 397,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7398,
+          "landing_us": 7903,
+          "remaining_world_tick_us": 1543,
+          "total_us": 9843
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          1412794221,
+          3366817011,
+          2389651920,
+          1841175714
+        ],
+        "saw_bench": [
+          1412794221,
+          2479374599,
+          2714701943,
+          3338609496
+        ],
+        "quarry_drill": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_garage": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_truck": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ]
+      }
+    },
+    "rep-fast-1796016018270701487.log": {
+      "elapsed_to_playable_ms": 6636.6,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 868,
+          "conveyor_tick_us": 49,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 9818,
+          "landing_us": 10692,
+          "remaining_world_tick_us": 17470,
+          "total_us": 28211
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 861,
+          "conveyor_tick_us": 57057,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 10611,
+          "landing_us": 11477,
+          "remaining_world_tick_us": 8917,
+          "total_us": 77451
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 492,
+          "conveyor_tick_us": 39170,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 9103,
+          "landing_us": 9599,
+          "remaining_world_tick_us": 1567,
+          "total_us": 50336
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 729,
+          "conveyor_tick_us": 39110,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7532,
+          "landing_us": 8264,
+          "remaining_world_tick_us": 1722,
+          "total_us": 49096
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 13028,
+          "conveyor_tick_us": 219,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 4672,
+          "landing_us": 17703,
+          "remaining_world_tick_us": 1904,
+          "total_us": 19826
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 647,
+          "conveyor_tick_us": 272,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7479,
+          "landing_us": 8130,
+          "remaining_world_tick_us": 1720,
+          "total_us": 10122
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          1412794221,
+          3366817011,
+          2389651920,
+          1841175714
+        ],
+        "saw_bench": [
+          1412794221,
+          2479374599,
+          2714701943,
+          3338609496
+        ],
+        "quarry_drill": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_garage": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_truck": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ]
+      }
+    },
+    "rep-fast-1796016044857036227.log": {
+      "elapsed_to_playable_ms": 7778.1,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 854,
+          "conveyor_tick_us": 37,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 5766,
+          "landing_us": 6624,
+          "remaining_world_tick_us": 14039,
+          "total_us": 20700
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 597,
+          "conveyor_tick_us": 218847,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6583,
+          "landing_us": 7184,
+          "remaining_world_tick_us": 5808,
+          "total_us": 231839
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 501,
+          "conveyor_tick_us": 40522,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7509,
+          "landing_us": 8013,
+          "remaining_world_tick_us": 1802,
+          "total_us": 50337
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 556,
+          "conveyor_tick_us": 40563,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7726,
+          "landing_us": 8285,
+          "remaining_world_tick_us": 1782,
+          "total_us": 50630
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 12963,
+          "conveyor_tick_us": 237,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 4628,
+          "landing_us": 17594,
+          "remaining_world_tick_us": 1793,
+          "total_us": 19624
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 502,
+          "conveyor_tick_us": 202,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7265,
+          "landing_us": 7771,
+          "remaining_world_tick_us": 2192,
+          "total_us": 10165
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          1412794221,
+          3366817011,
+          2389651920,
+          1841175714
+        ],
+        "saw_bench": [
+          1412794221,
+          2479374599,
+          2714701943,
+          3338609496
+        ],
+        "quarry_drill": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_garage": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_truck": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ]
+      }
+    },
+    "rep-control-1796016035878994032.log": {
+      "elapsed_to_playable_ms": 7544.8,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 498,
+          "conveyor_tick_us": 32,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 5151,
+          "landing_us": 5652,
+          "remaining_world_tick_us": 9905,
+          "total_us": 15589
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 698,
+          "conveyor_tick_us": 657547,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8470,
+          "landing_us": 9172,
+          "remaining_world_tick_us": 17701,
+          "total_us": 684420
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 506,
+          "conveyor_tick_us": 104267,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7083,
+          "landing_us": 7592,
+          "remaining_world_tick_us": 1698,
+          "total_us": 113557
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 686,
+          "conveyor_tick_us": 121040,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7208,
+          "landing_us": 7898,
+          "remaining_world_tick_us": 1723,
+          "total_us": 130661
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 21604,
+          "conveyor_tick_us": 233,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 5358,
+          "landing_us": 26966,
+          "remaining_world_tick_us": 2243,
+          "total_us": 29442
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 485,
+          "conveyor_tick_us": 192,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7868,
+          "landing_us": 8356,
+          "remaining_world_tick_us": 1699,
+          "total_us": 10247
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          1412794221,
+          3366817011,
+          2389651920,
+          1841175714
+        ],
+        "saw_bench": [
+          1412794221,
+          2479374599,
+          2714701943,
+          3338609496
+        ],
+        "quarry_drill": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_garage": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_truck": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ]
+      }
+    },
+    "rep-control-1796016026501009228.log": {
+      "elapsed_to_playable_ms": 6441.9,
+      "wall_us": {
+        "camp_cooker": {
+          "aisles_replaced": false,
+          "completed_event_us": 506,
+          "conveyor_tick_us": 35,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 5051,
+          "landing_us": 5561,
+          "remaining_world_tick_us": 10822,
+          "total_us": 16418
+        },
+        "meal_conveyor": {
+          "aisles_replaced": true,
+          "completed_event_us": 528,
+          "conveyor_tick_us": 523141,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 6547,
+          "landing_us": 7079,
+          "remaining_world_tick_us": 6322,
+          "total_us": 536542
+        },
+        "quarry_drill": {
+          "aisles_replaced": true,
+          "completed_event_us": 518,
+          "conveyor_tick_us": 107840,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7031,
+          "landing_us": 7552,
+          "remaining_world_tick_us": 112438,
+          "total_us": 227830
+        },
+        "saw_bench": {
+          "aisles_replaced": true,
+          "completed_event_us": 503,
+          "conveyor_tick_us": 119305,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 7168,
+          "landing_us": 7674,
+          "remaining_world_tick_us": 1799,
+          "total_us": 128778
+        },
+        "snow_garage": {
+          "aisles_replaced": false,
+          "completed_event_us": 20250,
+          "conveyor_tick_us": 505,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 5370,
+          "landing_us": 25624,
+          "remaining_world_tick_us": 3951,
+          "total_us": 30080
+        },
+        "snow_truck": {
+          "aisles_replaced": false,
+          "completed_event_us": 663,
+          "conveyor_tick_us": 247,
+          "disk_complete": true,
+          "landing_through_save_and_hud_us": 8717,
+          "landing_us": 9384,
+          "remaining_world_tick_us": 1884,
+          "total_us": 11515
+        }
+      },
+      "geometry": {
+        "meal_conveyor": [
+          1412794221,
+          3366817011,
+          2389651920,
+          1841175714
+        ],
+        "saw_bench": [
+          1412794221,
+          2479374599,
+          2714701943,
+          3338609496
+        ],
+        "quarry_drill": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_garage": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ],
+        "snow_truck": [
+          1412794221,
+          993072323,
+          525898474,
+          3561486955
+        ]
+      }
+    }
+  },
+  "default_geometry_equal": true,
+  "custom_geometry_equal": true,
+  "typed_checks": {
+    "patched-truck.log": {
+      "passed": 62,
+      "total": 62,
+      "failed": [],
+      "raw_log_sha256": "afbb5a2535725721bc383ecd62852fd792b0a7e9f50a68714fcc3dd0df8c5c06"
+    },
+    "patched-diagonal.log": {
+      "passed": 13,
+      "total": 13,
+      "failed": [],
+      "raw_log_sha256": "0549e0dd76c78528c7ca0c8c4325a08b3291bac424ff30cab2ae67f3df68270e"
+    },
+    "patched-tower.log": {
+      "passed": 17,
+      "total": 17,
+      "failed": [],
+      "raw_log_sha256": "ac4c3337dcc6f22ac63f7a8886726a0ed99436a9e58260b9cd2d94feb5f41508"
+    },
+    "patched-lifecycle.log": {
+      "passed": 51,
+      "total": 51,
+      "failed": [],
+      "raw_log_sha256": "8940a07a8f76e609e8ca94912c97c872eae189324ed0f2aa5bb4bd239b08653d"
+    },
+    "next-truck.log": {
+      "passed": 62,
+      "total": 62,
+      "failed": [],
+      "raw_log_sha256": "afbb5a2535725721bc383ecd62852fd792b0a7e9f50a68714fcc3dd0df8c5c06"
+    },
+    "next-diagonal.log": {
+      "passed": 13,
+      "total": 13,
+      "failed": [],
+      "raw_log_sha256": "0549e0dd76c78528c7ca0c8c4325a08b3291bac424ff30cab2ae67f3df68270e"
+    },
+    "next-tower.log": {
+      "passed": 17,
+      "total": 17,
+      "failed": [],
+      "raw_log_sha256": "ac4c3337dcc6f22ac63f7a8886726a0ed99436a9e58260b9cd2d94feb5f41508"
+    },
+    "next-lifecycle.log": {
+      "passed": 51,
+      "total": 51,
+      "failed": [],
+      "raw_log_sha256": "8940a07a8f76e609e8ca94912c97c872eae189324ed0f2aa5bb4bd239b08653d"
+    },
+    "final-truck.log": {
+      "passed": 62,
+      "total": 62,
+      "failed": [],
+      "raw_log_sha256": "afbb5a2535725721bc383ecd62852fd792b0a7e9f50a68714fcc3dd0df8c5c06"
+    }
+  }
+}
