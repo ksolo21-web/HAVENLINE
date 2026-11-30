@@ -1,0 +1,7 @@
+# T11 | Restart with two freight loads mid-route
+
+Nine checks passed on the isolated review build. With the wood and meat objects still visible at 9.91% and 8.78% of their routes, the test staged the fixed shelter footprint without changing either conveyor path. The test then sent the native application-pause notification, which checkpointed both route cursors. A different process loaded the identical save, restored both positions within 1 mm, and delivered the two loads to their intended hoppers. There were zero new dispatches, one arrival for each load, and no raw units left in hand, on the shelf or in flight.
+
+This extends the [two-load handoff test](../Shelter-two-live-loads/T11-SHELTER-TWO-LIVE-LOADS.md). It uses the same empty synthetic eight-route fixture and a controlled pair of wood/meat tokens. The native transport and checkpoint are real; the shelter handoff is QA-only. The native cold path did not restore shelter ownership, and the test explicitly checks that. An OS process kill without a checkpoint, physical device lifecycle behavior, and changed rail geometry are not established by this test.
+
+Run the adjacent runner with `T11_LEVEL1_PROJECT` (native Level 1 `cec9ec89096b4e2bfb7494456f6b4a0c06da8980` plus isolated shelter-aware conveyor overlay) and `T11_PAID_FIXTURE` (synthetic fixture digest `dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e`). Writer and cold process shared save digest `4d16830d0b3584a074f47c9bc559d7ef794aeac0302bf83bc59e7162b7cbf4b8` at the restart boundary. No production changes.
