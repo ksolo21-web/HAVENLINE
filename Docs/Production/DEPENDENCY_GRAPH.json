@@ -1327,7 +1327,9 @@
       "Dec 31 counts as World 1 done; certify 4K/60 in a later build",
       "Ship the Ember and Spruce coats at $1.99, Aurora truck paint at $2.99 and Aurora garage paint at $0.99, no campfire flame",
       "Keep Play fully on hold and test billing with a fake stand-in until I publish",
-      "the tall characters 2-4 is what i want just without the backpacks"
+      "the tall characters 2-4 is what i want just without the backpacks",
+      "Nov 27 Meshy faces and outfits, built tall",
+      "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"
     ],
     "note_4k": "Kaleb 2026-11-30: \"Dec 31 counts as World 1 done; certify 4K/60 in a later build\". T68/T69 sustained native-4K/60 certification moves to a later build; it is not cut (native-4K assets stay). T70 (done) no longer waits on T68/T69; T67 regression still gates it. Superseded: Q6 \"Slip done until 4K/60 passes\".",
     "release_target": "T70 = World 1 Frozen Home Camp, local Levels 1-50, complete and verified on Kaleb's Galaxy Z Fold7 (APK from ksolo21-web/havenline-builds) with 4K certified (T67/T68/T69). Play release date: TBD by Kaleb.",
@@ -1589,8 +1591,47 @@
       }
     },
     "look_reference_targets": {
-      "character_1": "Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/ @74817145 (art/character-1-2026-11-26); 1.90 m",
-      "survivors": "Kaleb: \"Survivors follow my Nov 27 Meshy fronts\" + \"the tall characters 2-4 is what i want just without the backpacks\". C2-C4 from Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/{Derived-roster-fronts.png,C2,C3,C4/front.png} @301f835a, tall, backpacks removed.",
+      "character_1": {
+        "target": "18617-original.jpg at 1.90 m adult proportions (approved adaptation of its chibi silhouette)",
+        "sha256": "d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c",
+        "paths": [
+          "Docs/QA/Character-1-Fidelity-2026-11-26/References/18617-original.jpg @ alfred/c1-coatA-handfix-2026-11-30",
+          "Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg (added c983e2fe, art/character-1-2026-11-26)"
+        ],
+        "freeze": "pinned by sha256 in the upcoming reference freeze PR"
+      },
+      "survivors": {
+        "status": "DECIDED",
+        "owner_quotes": [
+          "Nov 27 Meshy faces and outfits, built tall",
+          "the tall characters 2-4 is what i want just without the backpacks"
+        ],
+        "face_hair_outfit": {
+          "C2": {
+            "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png",
+            "ref": "301f835a",
+            "sha256": "f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa"
+          },
+          "C3": {
+            "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png",
+            "ref": "301f835a",
+            "sha256": "f36afabcd187ca4091f3900f0802a12cb1a81cdfc9ec979a62d0cf4575d88b4d"
+          },
+          "C4": {
+            "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png",
+            "ref": "301f835a",
+            "sha256": "c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6"
+          }
+        },
+        "combined_sheet": {
+          "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png",
+          "ref": "301f835a",
+          "sha256": "942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b"
+        },
+        "proportions": "tall 1.75 m adult, on the Coat A rig/hand template",
+        "backpacks": "none, including the field wood/stone carry pack",
+        "nov24_sheets": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-2..4-* = proportion context only, not the target"
+      },
       "tools": "Docs/Design/tool-lengths-2026-11-30.md @be2221bf: axe 0.85 m S 0.446644, pickaxe 0.98 m S 0.515017, carried and attack tools the same size"
     },
     "decision_4k_removed_edges_2026_11_30": {

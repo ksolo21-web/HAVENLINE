@@ -264,15 +264,20 @@ Forge's 1 engineer-year estimate was for the full must-haves, so **Forge should 
     - `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/selected/character-1-oblique.png`
     - `README.md` (the same folder)
   - The same image, copied into QA on `alfred/t10-0108-save-regress-2026-11-30` @301f835a: `Docs/QA/Character-1-Fidelity-2026-11-26/References/18617-original.jpg`. The pin list is in `Docs/QA/Beta-T06-Character1-2026-11-28/Character-reference.json`.
-- **Survivors.** Kaleb: "Survivors follow my Nov 27 Meshy fronts", then "the tall characters 2-4 is what i want just without the backpacks". **Target: characters C2, C3 and C4 from the Nov 27 Meshy fronts, tall, with the backpacks removed.** On `alfred/t10-0108-save-regress-2026-11-30` @301f835a:
-  - `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png` (the combined owner fronts)
-  - `…/Owner-identity/Meshy/C2/front.png`, `…/C3/front.png`, `…/C4/front.png`
-  - `…/Owner-identity/Meshy/Generation-receipt.json` (dated 2026-11-27, "derived from the owner's current compact C2, C3 and C4 redesign sheets")
-  - `…/Owner-identity/Approved-characters-in-game.jpg` (C2–C4 game models; the field-camera crops show the wood/stone carry pack on their backs)
-  - **Notes for Loom (to confirm, not decided here):**
-    - The receipt calls these sheets "compact", and the front images have compact proportions. Kaleb's "tall" sets the in-game height, so these files are references for face, hair and outfit, not for proportions.
-    - The fronts show no backpack. "Without the backpacks" most likely means removing the carry pack seen on C2–C4 in the field (see `Docs/QA/Camp-Field-2026-11-27/Field/Pack/Raw-backpack.md`).
-  - These are references only. The Meshy `.glb` files in that folder are model binaries, and per Kaleb's security rule they are not to be copied into the public repo by this plan.
+- **Character 1 (pointer).** The target is `18617-original.jpg` (sha256 `d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c`) at **1.90 m adult proportions**, the approved adaptation of its chibi silhouette. The upcoming reference-freeze PR pins it by sha256. The same bytes are in two places:
+  - `Docs/QA/Character-1-Fidelity-2026-11-26/References/18617-original.jpg` on `alfred/c1-coatA-handfix-2026-11-30`
+  - `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg`, added in c983e2fe (on `art/character-1-2026-11-26`)
+- **Survivors C2–C4 — DECIDED.** Kaleb (answer card): "Nov 27 Meshy faces and outfits, built tall" (relayed by Alfred as "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"). This combines with his earlier "the tall characters 2-4 is what i want just without the backpacks".
+  - **Face, hair and outfit** come from the Nov 27 Meshy fronts on `alfred/t10-0108-save-regress-2026-11-30` @301f835a:
+    - C2: `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png`, sha256 `f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa`
+    - C3: `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png`, sha256 `f36afabcd187ca4091f3900f0802a12cb1a81cdfc9ec979a62d0cf4575d88b4d`
+    - C4: `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png`, sha256 `c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6`
+    - Combined sheet: `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png`, sha256 `942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b`
+    - Each front's sha256 matches its `input_sha256` in `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Generation-receipt.json`.
+  - **Built at tall 1.75 m adult proportions on the Coat A rig/hand template.** The fronts are not a proportion target.
+  - **No backpacks**, including the wood/stone carry pack worn in the field.
+  - **The Nov 24 sheets** (`Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-2/3/4-*` on main) are proportion context only, not the target.
+  - The Meshy `.glb` files in that folder are model binaries. Per Kaleb's security rule, they are cited, not copied into the public repo.
 - **Tools.** Kaleb: "Yes, make the attack tools the same size as the carried tools". The axe is **0.85 m at uniform S 0.446644** and the pickaxe is **0.98 m at uniform S 0.515017**, everywhere: hand, back and orbit/attack. The hit anchors are in model space, so reach doesn't change. The spec is `Docs/Design/tool-lengths-2026-11-30.md` on `compass/tool-lengths-2026-11-30` @be2221bf. The orbit-only alternative in that spec (0.7466 / 0.8375) is now withdrawn.
 - **Reference videos and lock:** `Docs/Design/ReferenceVideoLock/REFERENCE_VIDEO_LOCK.md` (on main and on 301f835a), plus the locked sequences in `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/` (`A-fishing-upgrade.mp4`, `B-axe-upgrade.mp4`, `B-camp-purchase.mp4`) on 301f835a. See also the schedule's Visual target list.
 
