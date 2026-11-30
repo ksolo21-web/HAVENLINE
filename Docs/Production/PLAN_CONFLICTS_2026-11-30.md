@@ -10,7 +10,7 @@ Kaleb: "No cosmetics at launch". T34 Gems, T36 VIP and T40 sales change from "po
 
 Kaleb: "im not posting to google immediately". T87 (Play Store and closed-test readiness), the closed test and the production application are **optional and on hold until Kaleb decides**. Their edges into T70 are removed (T70←T87). "Launch" (T70) now means **World 1 L1–50 complete and verified on Kaleb's Galaxy Z Fold7, with 4K certified**. Builds reach the Fold7 through the private repo `ksolo21-web/havenline-builds` ("Private signed Havenline APK builds for device testing. APKs only — no source, models, or signing keys."). The Play release date is TBD by Kaleb.
 
-**T82 PAD / AAB: optional prep, not blockers.** The Fold7 build is a sideloaded APK; 0.10.8 (295,260,632 bytes, release `v0.10.8-playground-vc18`) already installs that way. 4K packaging for the Fold7 build therefore does **not** need PAD or an AAB. The 100 MB APK cap and asset-pack limits apply only to Play uploads. The edges T68←T82, T69←T82 and T70←T82 are removed. The milestone dates (12-11, 12-18, 01-08, 01-15, 01-22) are unchanged; see [the schedule](WORLD1_SCHEDULE_2026-11-30.md).
+**T82 PAD / AAB: optional prep, not blockers.** The Fold7 build is a sideloaded APK; 0.10.8 (295,260,632 bytes, release `v0.10.8-playground-vc18`) already installs that way. 4K packaging for the Fold7 build therefore does **not** need PAD or an AAB. The 100 MB APK cap and asset-pack limits apply only to Play uploads. The edges T68←T82, T69←T82 and T70←T82 are removed. **Launch-definition date re-cut 2026-11-30:** Kaleb: "i will challenge the team to finish world 1 before 2027". "Launch" (World 1 complete, verified on Kaleb's Fold7, 4K certified) now targets **Thu 2026-12-31** (stretch), with sign-off by Wed 12-30 and 12-31 held as buffer. The bands are 12-11 / 12-15 / 12-19 / 12-23 / 12-27, replacing 12-11 / 12-18 / 01-08 / 01-15 / 01-22 and the Feb 12 gate, which are now the fallback. See [the schedule](WORLD1_SCHEDULE_2026-11-30.md#milestones--dec-31-re-cut).
 
 ## 3. CD11 "complete Level 100 ending" — Decided: no fixed World 1 ending (looping sandbox)
 
@@ -131,8 +131,15 @@ Kaleb: "the road to level 50 for the user will be a hard fought battle and take 
 
 **Store neutrality:** nothing in the store, under any Q4 option, changes these numbers. T64 (purchase-value and fairness) checks that.
 
+## 10. World 1 by Dec 31 — Decided target; schedule re-cut (Compass)
+
+Kaleb: "i will challenge the team to finish world 1 before 2027". The launch definition (World 1 L1–50 complete, verified on Kaleb's Fold7, 4K certified) now targets **Thu 2026-12-31**. The bands are L1–10 Fri 12-11, L11–20 Tue 12-15, L21–30 Sat 12-19, L31–40 Wed 12-23, Dec 24–25 holiday (no Kaleb gates), L41–50 Sun 12-27, done Wed 12-30, buffer Thu 12-31. "What must be true", the ranked risks with cut-lines (each drops a feature, never a level), and the accelerated $0 balance-sim plan are in [the schedule](WORLD1_SCHEDULE_2026-11-30.md#what-must-be-true-to-hit-dec-31). **Dec 31 is a stretch.** The 24–36 h $0 target is validated by sims and spot checks, not by repeated full human runs. Questions Q5–Q7 below need Kaleb.
+
 ## Open questions for Kaleb
 
 Q1–Q3 were answered on 2026-11-30 (quoted in §3 and §4).
 
 - **Q4 — Launch store with no cosmetics (T35):** What should the store offer at launch? (a) Build and test the store and billing, but keep it hidden until cosmetics ship *(recommended)*; (b) one "Supporter pack" tip with no gameplay effect; (c) a "no ad prompts" option (only if opt-in rewarded ads ship); (d) allow a few priced cosmetics at launch after all.
+- **Q5 — Dec 31 pacing proof:** For World 1 to count as done on Dec 31, is it OK that the 24–36 h $0 pacing is proven by automated balance sims plus your Fold7 spot checks, with full human $0 playthroughs continuing in January as data-only tuning? (a) Yes. (b) No, a full human $0 run must finish before Dec 31. *Recommended: (a). Answer (b) makes Dec 31 very unlikely.*
+- **Q6 — If native 4K/60 isn't certified by Dec 30:** (a) Slip "done" until 4K passes, with the fallback up to Feb 12. (b) Count World 1 done on Dec 31 and certify 4K in a follow-up build. *Recommended: (a), since 4K is part of launch per your ruling.*
+- **Q7 — Holiday Fold7 checks:** Which days can you check builds on your Fold7? (a) Dec 11, 15, 21, 23 and Dec 28–30 as planned. (b) Fewer, combining L31–40 and L41–50 into one check on Mon Dec 28. *Recommended: (a).*
