@@ -87,6 +87,8 @@ func install(host, routes: Dictionary, gauge, serving_guides: Array[PackedVector
 		for index in data[1]:
 			public_cells[Vector2i(index % columns, int(index / columns))] = public_cells.size()
 		services = data[2]
+		# 0.10.8: cached layouts predate the belt/fence clearance rule.
+		if _rasterize_belt_fence_pinches() > 0: _reflood_public()
 		ready = true
 		return
 	_rasterize_obstacles()
@@ -181,6 +183,64 @@ func _rasterize_obstacles() -> void:
 				var cell:= Vector2i(x, y)
 				var p:= _at(cell)
 				if p.distance_squared_to(_closest(p, a, b)) < reach * reach: grid.set_point_solid(cell)
+	_rasterize_belt_fence_pinches()
+
+# 0.10.8 (item 3): a lane between a belt and the fence narrower than
+# BELT_FENCE_CLEARANCE is not walkable floor, so routes, resumes and the
+# public flood fill never lead the player into a pocket they cannot leave.
+const BELT_FENCE_CLEARANCE:= preload("res://field_tuning.gd").BELT_FENCE_CLEARANCE
+func _fence_gap(p: Vector2, panels: Array = fence_panels) -> float:
+	var best:= INF
+	for panel: Rect2 in panels:
+		best = minf(best, p.distance_to(p.clamp(panel.position, panel.end)))
+	return best
+
+func _reflood_public() -> void:
+	var seed:= _free_cell(Vector2(1.72, 1.8), false)
+	public_cells.clear()
+	if seed == Vector2i(-999, -999): return
+	var todo: Array[Vector2i] = [seed]
+	public_cells[seed] = 0
+	var offset:= 0
+	while offset < todo.size():
+		var at:= todo[offset]
+		offset += 1
+		for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next:= at + dir
+			if public_cells.has(next) or not grid.region.has_point(next) or grid.is_point_solid(next): continue
+			public_cells[next] = todo.size()
+			todo.append(next)
+
+func _rasterize_belt_fence_pinches() -> int:
+	var changed:= 0
+	if fence_panels.is_empty(): return 0
+	for segment: Array in rail_segments:
+		var a: Vector2 = segment[0]
+		var b: Vector2 = segment[1]
+		var half: float = segment[2]
+		var reach:= Rect2(a, Vector2.ZERO).expand(b).grow(half + BELT_FENCE_CLEARANCE)
+		var near: Array = fence_panels.filter(func(panel: Rect2): return panel.grow(BELT_FENCE_CLEARANCE).intersects(reach))
+		if near.is_empty(): continue
+		var area:= _grid_bounds(reach)
+		for y in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				var cell:= Vector2i(x, y)
+				if grid.is_point_solid(cell): continue
+				var p:= _at(cell)
+				var belt_gap:= p.distance_to(_closest(p, a, b)) - half
+				if belt_gap < BELT_FENCE_CLEARANCE and belt_gap + _fence_gap(p, near) < BELT_FENCE_CLEARANCE:
+					grid.set_point_solid(cell)
+					changed += 1
+	return changed
+
+## True when the feet stand on (or step straight onto) floor connected to the
+## camp's public walkway, i.e. there is a walkable route out.
+func route_out_ok(at: Vector3, radius: float) -> bool:
+	if not ready: return true
+	var feet:= Walk.flat(at)
+	if not boundary.grow(0.001).has_point(feet): return true
+	var cell:= _free_cell(feet, true, radius)
+	return public_cells.has(cell) and _step_clear(feet, _at(cell))
 
 func _index_rail(a: Vector3, b: Vector3, half_width: float) -> void :
 	var first:= Walk.flat(a)
@@ -399,8 +459,7 @@ func resume_position(at: Vector3, radius: float) -> Vector3:
 	if _body_clear(feet, radius) and disc_clear(feet, radius) and _live_floor(feet, radius):
 
 
-		if not boundary.grow( - radius - 0.08).has_point(feet):
-			return at
+		# 0.10.8: no boundary-band shortcut; the fence band must connect too.
 		if public_cells.has(cell) and _step_clear(feet, _at(cell)):
 			return at
 	if not public_cells.has(cell):
