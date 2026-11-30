@@ -198,6 +198,12 @@ class Warmup extends Node3D:
 	var showing: Array = []
 	var finished := false
 	var warmed: Array[String] = []
+	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
+	# boot so a purchase never loads them from disk (cache hit).
+	const RESIDENT_DIRECTORIES := ["res://assets/paid_workshops", "res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/shore_workshops", "res://assets/storage_house"]
+	static var resident := {}
+	static func keeps_resident(path: String) -> bool:
+		return path.get_base_dir() in RESIDENT_DIRECTORIES
 
 	static func warm_paths() -> Array[String]:
 		var out: Array[String] = []
@@ -254,6 +260,7 @@ class Warmup extends Node3D:
 			pending.erase(path)
 			if status != ResourceLoader.THREAD_LOAD_LOADED: continue
 			var res := ResourceLoader.load_threaded_get(path)
+			if res and keeps_resident(path): resident[path] = res
 			var node: Node3D
 			if res is PackedScene:
 				node = (res as PackedScene).instantiate() as Node3D

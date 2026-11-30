@@ -20,6 +20,30 @@ var purchase_count:=-1
 var counter_was_open:=false
 var blocked_lane:String=""
 var network
+# Warden issue 7 (0.10.8): a purchase is detected on its own frame (building spawn,
+# rise, sparks, save request) and the network rebuild runs on a later frame,
+# coalescing purchases that land within MAX_REBUILD_DEFER_FRAMES.
+const MAX_REBUILD_DEFER_FRAMES:=2
+var rebuild_seen_frame:=-1
+var rebuild_first_seen_frame:=-1
+var rebuild_signature:=[]
+var frame_clock:Callable=Callable()
+func _frame()->int:
+	return int(frame_clock.call()) if frame_clock.is_valid() else Engine.get_physics_frames()
+## True when the rebuild should wait for a later frame.
+func _defer_rebuild(signature:Array)->bool:
+	if not world.field_ready:return false
+	var now:=_frame()
+	if signature!=rebuild_signature:
+		rebuild_signature=signature
+		rebuild_seen_frame=now
+		if rebuild_first_seen_frame<0:rebuild_first_seen_frame=now
+	if rebuild_first_seen_frame>=0 and now-rebuild_first_seen_frame>=MAX_REBUILD_DEFER_FRAMES:return false
+	return now==rebuild_seen_frame
+func _rebuild_done()->void:
+	rebuild_seen_frame=-1
+	rebuild_first_seen_frame=-1
+	rebuild_signature=[]
 var menu=preload("res://field_automation_menu.gd").new()
 signal route_changed(lane:String, world_points:PackedVector3Array)
 
@@ -69,6 +93,8 @@ func refresh_paths()->void:
 	if not layout.layout_changed.is_connected(_layout_changed):layout.layout_changed.connect(_layout_changed)
 	var count:int=world.inventory.build_order.size()
 	if purchase_count==count and counter_was_open==world.counter.active:return
+	if _defer_rebuild([count,world.counter.active]):return
+	_rebuild_done()
 	purchase_count=count
 	counter_was_open=world.counter.active
 	var live:Array[String]=[]
