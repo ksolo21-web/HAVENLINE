@@ -698,7 +698,7 @@ Use the complete source-bound resource ledger and actor scenarios under `Docs/Pr
 
 **Integrated companion jobs and population safety**
 
-Existing required dependencies: T15, T23, T24, T25, T26, T27, T28, T29, T30.
+Existing required dependencies: T15, T23, T24, T27.
 
 
 Forward requirements: `Docs/Production/GAMEPLAY_DEPTH_STANDARD.md` and `GAMEPLAY_DEPTH_CONTRACT.json`. This addendum does not reopen frozen historical scope, change dependencies/ownership, activate a task, or certify runtime behavior. Use the existing scope/change process for a changed approved component. Owner/consumer labels are responsibilities, not new dependency edges.
@@ -818,7 +818,7 @@ Use the complete source-bound resource ledger and actor scenarios under `Docs/Pr
 
 **Store, billing and entitlement system**
 
-Existing required dependencies: T34.
+Existing required dependencies: none.
 
 
 Forward requirements: `Docs/Production/GAMEPLAY_DEPTH_STANDARD.md` and `GAMEPLAY_DEPTH_CONTRACT.json`. This addendum does not reopen frozen historical scope, change dependencies/ownership, activate a task, or certify runtime behavior. Use the existing scope/change process for a changed approved component. Owner/consumer labels are responsibilities, not new dependency edges.
@@ -851,7 +851,7 @@ Use the complete source-bound resource ledger and actor scenarios under `Docs/Pr
 
 **LiveOps Director**
 
-Existing required dependencies: T12, T14, T33, T34.
+Existing required dependencies: T12, T14, T33.
 
 
 Forward requirements: `Docs/Production/GAMEPLAY_DEPTH_STANDARD.md` and `GAMEPLAY_DEPTH_CONTRACT.json`. This addendum does not reopen frozen historical scope, change dependencies/ownership, activate a task, or certify runtime behavior. Use the existing scope/change process for a changed approved component. Owner/consumer labels are responsibilities, not new dependency edges.
@@ -928,7 +928,7 @@ Use the complete source-bound resource ledger and actor scenarios under `Docs/Pr
 
 **Anti-cheat and economic-security foundation**
 
-Existing required dependencies: T14, T34, T35, T36, T37, T38.
+Existing required dependencies: T14, T35, T37, T38.
 
 
 Forward requirements: `Docs/Production/GAMEPLAY_DEPTH_STANDARD.md` and `GAMEPLAY_DEPTH_CONTRACT.json`. This addendum does not reopen frozen historical scope, change dependencies/ownership, activate a task, or certify runtime behavior. Use the existing scope/change process for a changed approved component. Owner/consumer labels are responsibilities, not new dependency edges.
@@ -1296,7 +1296,7 @@ Use the complete source-bound resource ledger and actor scenarios under `Docs/Pr
 
 **Day/night, weather, audio and final game feedback**
 
-Existing required dependencies: T32, T53.
+Existing required dependencies: T32.
 
 
 Forward requirements: `Docs/Production/GAMEPLAY_DEPTH_STANDARD.md` and `GAMEPLAY_DEPTH_CONTRACT.json`. This addendum does not reopen frozen historical scope, change dependencies/ownership, activate a task, or certify runtime behavior. Use the existing scope/change process for a changed approved component. Owner/consumer labels are responsibilities, not new dependency edges.
@@ -1449,7 +1449,7 @@ Use the complete source-bound resource ledger and actor scenarios under `Docs/Pr
 
 **Complete Level 1–100 progression acceptance**
 
-Existing required dependencies: T33, T36, T40, T43, T53, T54, T58, T59, T60, T61.
+Existing required dependencies: T33, T43, T54, T58, T63.
 
 
 Forward requirements: `Docs/Production/GAMEPLAY_DEPTH_STANDARD.md` and `GAMEPLAY_DEPTH_CONTRACT.json`. This addendum does not reopen frozen historical scope, change dependencies/ownership, activate a task, or certify runtime behavior. Use the existing scope/change process for a changed approved component. Owner/consumer labels are responsibilities, not new dependency edges.
@@ -1480,7 +1480,7 @@ Use the complete source-bound resource ledger and actor scenarios under `Docs/Pr
 
 **$0 lifelong-F2P player completion test**
 
-Existing required dependencies: T33, T62.
+Existing required dependencies: T12.
 
 
 Forward requirements: `Docs/Production/GAMEPLAY_DEPTH_STANDARD.md` and `GAMEPLAY_DEPTH_CONTRACT.json`. This addendum does not reopen frozen historical scope, change dependencies/ownership, activate a task, or certify runtime behavior. Use the existing scope/change process for a changed approved component. Owner/consumer labels are responsibilities, not new dependency edges.
@@ -1504,7 +1504,7 @@ Use the complete source-bound resource ledger and actor scenarios under `Docs/Pr
 
 **Purchase-value/fairness test**
 
-Existing required dependencies: T35, T36, T62, T63.
+Existing required dependencies: T35, T62, T63.
 
 
 Forward requirements: `Docs/Production/GAMEPLAY_DEPTH_STANDARD.md` and `GAMEPLAY_DEPTH_CONTRACT.json`. This addendum does not reopen frozen historical scope, change dependencies/ownership, activate a task, or certify runtime behavior. Use the existing scope/change process for a changed approved component. Owner/consumer labels are responsibilities, not new dependency edges.
@@ -1524,7 +1524,7 @@ Use the complete source-bound resource ledger and actor scenarios under `Docs/Pr
 
 **Full LiveOps launch rehearsal**
 
-Existing required dependencies: T39, T40, T62, T64.
+Existing required dependencies: T39, T62, T64.
 
 
 Forward requirements: `Docs/Production/GAMEPLAY_DEPTH_STANDARD.md` and `GAMEPLAY_DEPTH_CONTRACT.json`. This addendum does not reopen frozen historical scope, change dependencies/ownership, activate a task, or certify runtime behavior. Use the existing scope/change process for a changed approved component. Owner/consumer labels are responsibilities, not new dependency edges.

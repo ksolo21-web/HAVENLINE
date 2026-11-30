@@ -114,7 +114,7 @@
         "T33"
       ],
       "status": "SELECTED_FORWARD_DESIGN_IMPLEMENTATION_AND_TUNING_UNPROVED",
-      "selected_behavior": "Normal play protects owned inventory, earned cash, purchased items, levels, plots, rescued identities and pet upgrades. The permanent camp interior is a sanctuary. Outside it, enemies can hurt field actors and interrupt gathering, deliveries and exposed forward production. A disabled forward machine or route pauses its service until a free player/worker repair interaction completes; no plot de-level, stored-stock destruction, repair invoice, or loss while absent. The player avoids being driven back, an interrupted expedition, temporarily unavailable companions, and interrupted exposed operations. Threats are visibly warned and recoverable. Leaving a known encounter resets its unearned enemy progress; no kill/loot reward comes from a reset. First-time construction or reconstruction of an unowned derelict site has its declared project bill; repairing damage to an already owned working site does not charge materials or cash. Sanctuary interior actors cannot attack out while immune. A perimeter defense is eligible to engage its declared outside approach only within the exposed defense rules; customers wait safely when routes are disrupted.",
+      "selected_behavior": "[Superseded in part 2026-11-30 by Kaleb; see superseded_2026_11_30] Normal play protects owned inventory, earned cash, purchased items, levels, plots, rescued identities and pet upgrades. The permanent camp interior is a sanctuary. Outside it, enemies can hurt field actors and interrupt gathering, deliveries and exposed forward production. A disabled forward machine or route pauses its service until a free player/worker repair interaction completes; no plot de-level, stored-stock destruction, repair invoice, or loss while absent. The player avoids being driven back, an interrupted expedition, temporarily unavailable companions, and interrupted exposed operations. Threats are visibly warned and recoverable. Leaving a known encounter resets its unearned enemy progress; no kill/loot reward comes from a reset. First-time construction or reconstruction of an unowned derelict site has its declared project bill; repairing damage to an already owned working site does not charge materials or cash. Sanctuary interior actors cannot attack out while immune. A perimeter defense is eligible to engage its declared outside approach only within the exposed defense rules; customers wait safely when routes are disrupted.",
       "remaining_evidence_or_tuning": [
         "Enemy health/damage/cadence, warning windows and repair duration require owner tuning and repeated-failure playtests.",
         "Prove safe-boundary crossing, return routes and no safe-zone reward farming."
@@ -122,7 +122,26 @@
       "supersedes_prior_open_decisions": [
         "D01"
       ],
-      "runtime_approval_allowed": false
+      "runtime_approval_allowed": false,
+      "superseded_2026_11_30": {
+        "date": "2026-11-30",
+        "superseded_clauses": [
+          "no plot de-level",
+          "free player/worker repair interaction",
+          "no repair invoice",
+          "repairing damage to an already owned working site does not charge materials or cash"
+        ],
+        "owner_quotes": [
+          "Repairs cost wood and stone by damage, free for small damage",
+          "A destroyed snow truck is rebought from level 1",
+          "Raid-destroyed equipment must be rebought from level 1",
+          "Only if the equipment is completely destroyed, not just damaged. damaged can be repaired",
+          "Gates and fences just get repaired, never rebought",
+          "No World 1 raids before the watchtower exists"
+        ],
+        "current_behavior": "Damaged items keep their level. Repairs cost wood and stone scaled by damage and are free for small damage. Equipment that is completely destroyed (including the snow truck) is rebought from Level 1. Gates and fences are repair-only and never rebought. No World 1 raids happen before the watchtower has been built. All other CD01 clauses remain selected.",
+        "design_reference": "Docs/Design/t11-vs-t10-reconcile.md on compass/t11-t10-reconcile-2026-11-30 @190be1ac (proposed numbers: free at <=10% missing HP, otherwise ceil(0.35 x cost x missing/max); truck rebuy at L1 24 wood + 16 stone; gate/fence wood ceil(missing/4) + stone ceil(missing/12)); numeric tuning is not owner-approved"
+      }
     },
     {
       "id": "CD02",
@@ -133,7 +152,7 @@
         "T23"
       ],
       "status": "SELECTED_FORWARD_DESIGN_IMPLEMENTATION_AND_TUNING_UNPROVED",
-      "selected_behavior": "At zero health the player returns to the last restored safe camp, or the guaranteed safe arrival anchor before any camp is restored, at full current health with controls/camera restored and owned cargo/progression intact. Pets and survivors outside sanctuary visibly retreat when possible; if downed they are evacuated to that camp and temporarily unavailable for their task. A short free care interaction by the player or an available survivor restores them; if all helpers are unavailable the player can always perform it. No permanent death, roster deletion, paid revive, compulsory medicine, hunger, stamina, cold or oxygen meter. Preserve typed cargo in that actor's recovery custody and return it exactly once; do not duplicate it into world drops. Suspended jobs release transient reservations and revalidate after care.",
+      "selected_behavior": "[Superseded in part 2026-11-30 by Kaleb; see superseded_2026_11_30] At zero health the player returns to the last restored safe camp, or the guaranteed safe arrival anchor before any camp is restored, at full current health with controls/camera restored and owned cargo/progression intact. Pets and survivors outside sanctuary visibly retreat when possible; if downed they are evacuated to that camp and temporarily unavailable for their task. A short free care interaction by the player or an available survivor restores them; if all helpers are unavailable the player can always perform it. No permanent death, roster deletion, paid revive, compulsory medicine, hunger, stamina, cold or oxygen meter. Preserve typed cargo in that actor's recovery custody and return it exactly once; do not duplicate it into world drops. Suspended jobs release transient reservations and revalidate after care.",
       "remaining_evidence_or_tuning": [
         "Freeze non-punitive care time/health tuning and actor-specific retreat/evacuation presentation.",
         "Test all actors down, repeated failure, care interruption, reserved payment and full destination."
@@ -141,7 +160,18 @@
       "supersedes_prior_open_decisions": [
         "D01"
       ],
-      "runtime_approval_allowed": false
+      "runtime_approval_allowed": false,
+      "superseded_2026_11_30": {
+        "date": "2026-11-30",
+        "superseded_clauses": [
+          "A short free care interaction by the player or an available survivor restores them; if all helpers are unavailable the player can always perform it",
+          "Suspended jobs ... revalidate after care"
+        ],
+        "owner_quotes": [
+          "We dont need shelters for the survivors at all actually. they are healed by the camp fire like the user."
+        ],
+        "current_behavior": "Downed survivors (and pets) heal at the campfire, the same way the player does. There is no separate care interaction and no survivor shelters. Suspended jobs revalidate after campfire healing. Other CD02 clauses (no permanent death, no paid revive, cargo custody) remain selected."
+      }
     },
     {
       "id": "CD03",
