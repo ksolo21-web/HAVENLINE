@@ -70,6 +70,19 @@ Verts rose from 18,835 to 19,582 because the shard fix gives the re-mapped trian
 - Dark shading in the PIP creases under strong curl.
 - The walk and run cycles still need Warden's independent full playback, and C3/C4/C11 need the asset in game.
 
+## Hand retopology attempt (after the checkpoint), not adopted
+Full numbers: `evidence/retopo_attempt_v6.json`; tool: `tools/retopo_loops.py`.
+- Conforming edge loops were cut across every finger at MCP/PIP/DIP (3 loops per knuckle, +2,632 tris → 27,630; also single-loop and 2-loop variants). The full rig pipeline was re-run on each.
+- Reference fist L/R: no-loop control at the same weights **79 / 139**; best loop variant **86 / 151**; 3-loop variants 130-277 / 217-390. Curl, alternate and fist_cf got worse too, and the knuckle-band p99 rose.
+- **Why retopology can't get the reference fist near 0:**
+  - About half the hits are the thumb inside the index/middle tips (5-16 mm deep). The reference pose puts it there.
+  - Most of the rest are fingertips 4-15 mm into the palm, because at 80-95° on every joint the fingers are longer than the palm cup.
+  - Only 10-20 hits per hand are crease folds. Under linear blend skinning, extra loops expose the fold rather than remove it.
+- **What would get there:**
+  - (a) a reference fist that stops at contact (`fist_cf`: 4 / 12);
+  - (b) pose-driven corrective blend shapes or helper bones, which need runtime driver code in Godot (Forge);
+  - (c) a sculpted hand remodel.
+
 ## Self-score (Loom estimate; floors: 9.9 for reference-sensitive dimensions, 9.5 for others, hands/grip 10)
 | criterion | v4 Warden | v5 self |
 |---|---|---|

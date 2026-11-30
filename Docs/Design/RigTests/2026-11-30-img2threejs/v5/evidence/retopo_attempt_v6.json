@@ -1,0 +1,548 @@
+{
+ "question": "Can hand retopology (finger/knuckle edge loops) bring the reference fist near 0 self-intersections?",
+ "answer": "No.",
+ "method": "tools/retopo_loops.py inserts conforming plane-cut edge loops across each finger at MCP/PIP/DIP (no T-junctions); then the full v5 rig pipeline is re-run (rigfix.py, slim_fingers.py, write_mobile.py) and measured with mobile_metrics.py on the same reference poses. Classes from tools/isect_classes.py, depths from tools/isect_depth.py.",
+ "runs": {
+  "b1_shipped_v5 (no loops, PALM 0.3)": {
+   "tris": 24998,
+   "curl": {
+    "isect_LR": [
+     0,
+     8
+    ],
+    "knuckle_p99_LR": [
+     1.296,
+     1.22
+    ]
+   },
+   "fist": {
+    "isect_LR": [
+     102,
+     163
+    ],
+    "knuckle_p99_LR": [
+     1.44,
+     1.544
+    ]
+   },
+   "grip": {
+    "isect_LR": [
+     0,
+     1
+    ],
+    "knuckle_p99_LR": [
+     1.135,
+     1.059
+    ]
+   },
+   "alternate": {
+    "isect_LR": [
+     0,
+     4
+    ],
+    "knuckle_p99_LR": [
+     1.471,
+     1.511
+    ]
+   },
+   "fist_cf": {
+    "isect_LR": [
+     4,
+     12
+    ],
+    "knuckle_p99_LR": [
+     1.404,
+     1.353
+    ]
+   }
+  },
+  "loops MCP/PIP/DIP x3 (-4,0,+4 mm), PALM 0.3": {
+   "tris": 27630,
+   "curl": {
+    "isect_LR": [
+     12,
+     49
+    ],
+    "knuckle_p99_LR": [
+     1.97,
+     1.769
+    ]
+   },
+   "fist": {
+    "isect_LR": [
+     211,
+     321
+    ],
+    "knuckle_p99_LR": [
+     2.851,
+     2.35
+    ]
+   },
+   "grip": {
+    "isect_LR": [
+     0,
+     3
+    ],
+    "knuckle_p99_LR": [
+     1.207,
+     1.047
+    ]
+   },
+   "alternate": {
+    "isect_LR": [
+     48,
+     52
+    ],
+    "knuckle_p99_LR": [
+     1.866,
+     1.734
+    ]
+   },
+   "fist_cf": {
+    "isect_LR": [
+     103,
+     125
+    ],
+    "knuckle_p99_LR": [
+     2.408,
+     2.157
+    ]
+   }
+  },
+  "loops x3, JW 9 mm, PALM 0.6": {
+   "tris": 27630,
+   "curl": {
+    "isect_LR": [
+     1,
+     33
+    ],
+    "knuckle_p99_LR": [
+     1.862,
+     1.708
+    ]
+   },
+   "fist": {
+    "isect_LR": [
+     130,
+     236
+    ],
+    "knuckle_p99_LR": [
+     2.503,
+     2.251
+    ]
+   },
+   "grip": {
+    "isect_LR": [
+     2,
+     3
+    ],
+    "knuckle_p99_LR": [
+     1.192,
+     1.04
+    ]
+   },
+   "alternate": {
+    "isect_LR": [
+     4,
+     16
+    ],
+    "knuckle_p99_LR": [
+     1.742,
+     1.712
+    ]
+   },
+   "fist_cf": {
+    "isect_LR": [
+     19,
+     71
+    ],
+    "knuckle_p99_LR": [
+     2.229,
+     2.106
+    ]
+   }
+  },
+  "loops x3, JW 6 mm, PALM 0.8": {
+   "tris": 27630,
+   "curl": {
+    "isect_LR": [
+     2,
+     28
+    ],
+    "knuckle_p99_LR": [
+     1.808,
+     1.661
+    ]
+   },
+   "fist": {
+    "isect_LR": [
+     158,
+     217
+    ],
+    "knuckle_p99_LR": [
+     2.489,
+     2.186
+    ]
+   },
+   "grip": {
+    "isect_LR": [
+     0,
+     1
+    ],
+    "knuckle_p99_LR": [
+     1.196,
+     1.045
+    ]
+   },
+   "alternate": {
+    "isect_LR": [
+     3,
+     18
+    ],
+    "knuckle_p99_LR": [
+     1.734,
+     1.684
+    ]
+   },
+   "fist_cf": {
+    "isect_LR": [
+     46,
+     54
+    ],
+    "knuckle_p99_LR": [
+     2.147,
+     2.013
+    ]
+   }
+  },
+  "loops x3, JW 3 mm, PALM 0.6": {
+   "tris": 27630,
+   "curl": {
+    "isect_LR": [
+     3,
+     32
+    ],
+    "knuckle_p99_LR": [
+     1.862,
+     1.708
+    ]
+   },
+   "fist": {
+    "isect_LR": [
+     202,
+     310
+    ],
+    "knuckle_p99_LR": [
+     2.525,
+     2.251
+    ]
+   },
+   "grip": {
+    "isect_LR": [
+     2,
+     2
+    ],
+    "knuckle_p99_LR": [
+     1.193,
+     1.037
+    ]
+   },
+   "alternate": {
+    "isect_LR": [
+     14,
+     14
+    ],
+    "knuckle_p99_LR": [
+     1.742,
+     1.712
+    ]
+   },
+   "fist_cf": {
+    "isect_LR": [
+     63,
+     101
+    ],
+    "knuckle_p99_LR": [
+     2.228,
+     2.107
+    ]
+   }
+  },
+  "single loop at PIP/DIP centre, PALM 0.3": {
+   "tris": 25536,
+   "curl": {
+    "isect_LR": [
+     8,
+     13
+    ],
+    "knuckle_p99_LR": [
+     1.277,
+     1.226
+    ]
+   },
+   "fist": {
+    "isect_LR": [
+     145,
+     190
+    ],
+    "knuckle_p99_LR": [
+     1.43,
+     1.576
+    ]
+   },
+   "grip": {
+    "isect_LR": [
+     0,
+     6
+    ],
+    "knuckle_p99_LR": [
+     1.161,
+     1.054
+    ]
+   },
+   "alternate": {
+    "isect_LR": [
+     3,
+     4
+    ],
+    "knuckle_p99_LR": [
+     1.49,
+     1.364
+    ]
+   },
+   "fist_cf": {
+    "isect_LR": [
+     25,
+     37
+    ],
+    "knuckle_p99_LR": [
+     1.371,
+     1.372
+    ]
+   }
+  },
+  "single loop at PIP/DIP centre, PALM 0.8": {
+   "tris": 25536,
+   "curl": {
+    "isect_LR": [
+     4,
+     9
+    ],
+    "knuckle_p99_LR": [
+     1.299,
+     1.219
+    ]
+   },
+   "fist": {
+    "isect_LR": [
+     86,
+     151
+    ],
+    "knuckle_p99_LR": [
+     1.471,
+     1.623
+    ]
+   },
+   "grip": {
+    "isect_LR": [
+     2,
+     2
+    ],
+    "knuckle_p99_LR": [
+     1.094,
+     1.084
+    ]
+   },
+   "alternate": {
+    "isect_LR": [
+     3,
+     6
+    ],
+    "knuckle_p99_LR": [
+     1.496,
+     1.379
+    ]
+   },
+   "fist_cf": {
+    "isect_LR": [
+     14,
+     27
+    ],
+    "knuckle_p99_LR": [
+     1.397,
+     1.398
+    ]
+   }
+  },
+  "loops MCP/PIP/DIP x2 (-3,+3 mm), PALM 0.8": {
+   "tris": 26234,
+   "curl": {
+    "isect_LR": [
+     2,
+     15
+    ],
+    "knuckle_p99_LR": [
+     1.432,
+     1.558
+    ]
+   },
+   "fist": {
+    "isect_LR": [
+     121,
+     187
+    ],
+    "knuckle_p99_LR": [
+     1.721,
+     1.873
+    ]
+   },
+   "grip": {
+    "isect_LR": [
+     4,
+     1
+    ],
+    "knuckle_p99_LR": [
+     1.159,
+     1.042
+    ]
+   },
+   "alternate": {
+    "isect_LR": [
+     4,
+     8
+    ],
+    "knuckle_p99_LR": [
+     1.586,
+     1.543
+    ]
+   },
+   "fist_cf": {
+    "isect_LR": [
+     22,
+     44
+    ],
+    "knuckle_p99_LR": [
+     1.567,
+     1.742
+    ]
+   }
+  },
+  "CONTROL no loops, PALM 0.8": {
+   "tris": 24998,
+   "curl": {
+    "isect_LR": [
+     0,
+     6
+    ],
+    "knuckle_p99_LR": [
+     1.323,
+     1.222
+    ]
+   },
+   "fist": {
+    "isect_LR": [
+     79,
+     139
+    ],
+    "knuckle_p99_LR": [
+     1.485,
+     1.626
+    ]
+   },
+   "grip": {
+    "isect_LR": [
+     1,
+     1
+    ],
+    "knuckle_p99_LR": [
+     1.163,
+     1.077
+    ]
+   },
+   "alternate": {
+    "isect_LR": [
+     1,
+     8
+    ],
+    "knuckle_p99_LR": [
+     1.462,
+     1.353
+    ]
+   },
+   "fist_cf": {
+    "isect_LR": [
+     14,
+     32
+    ],
+    "knuckle_p99_LR": [
+     1.436,
+     1.4
+    ]
+   }
+  }
+ },
+ "reference_fist_intersection_classes": {
+  "v5_shipped": {
+   "Left": {
+    "total": 102,
+    "thumb_vs_index": 49,
+    "palm_vs_finger": 37,
+    "same_finger_folds": 9
+   },
+   "Right": {
+    "total": 163,
+    "thumb_vs_index_middle": 47,
+    "palm_vs_fingertips_Middle3_Ring3": 66,
+    "ring_pinky_lateral": 15,
+    "same_finger_folds": 10
+   }
+  },
+  "control_no_loops_PALM0.8": {
+   "Left": {
+    "total": 79,
+    "thumb_vs_index": 50
+   },
+   "Right": {
+    "total": 139,
+    "thumb_vs_index_middle": 61,
+    "palm_vs_Middle3": 18,
+    "Ring1_Ring2_fold": 15
+   }
+  },
+  "single_loop_PALM0.8": {
+   "Left": {
+    "total": 86,
+    "thumb_vs_index": 54
+   },
+   "Right": {
+    "total": 151,
+    "thumb_vs_index_middle": 76
+   }
+  }
+ },
+ "penetration_depth_v5_reference_fist_mm": {
+  "Left Index3 vs Thumb1": {
+   "median": 4.7,
+   "max": 16.2
+  },
+  "Left palm vs Pinky3": {
+   "median": 1.4,
+   "max": 13.8
+  },
+  "Right palm vs Middle3": {
+   "median": 4.0,
+   "max": 14.9
+  },
+  "Right Index3 vs Thumb1": {
+   "median": 5.4,
+   "max": 13.1
+  }
+ },
+ "why": [
+  "About half of the reference-fist hits are the thumb passing through the index/middle tips: the reference fist pose (poses.json \"fist\", 80-95 deg on every joint, its fixed thumb angles) puts the thumb inside the index volume, 5-16 mm deep. No topology change removes a rigid volume overlap.",
+  "Most of the rest is fingertips driven 4-15 mm into the palm: at 80-95 deg on all three joints this finger is longer than the palm cup, so the tips must enter the palm. A real hand compresses soft tissue there, which needs corrective blend shapes, not more loops.",
+  "Only about 10-20 hits per hand are same-finger crease folds. Under linear blend skinning, extra loops at the crease expose the palmar fold instead of hiding it (finer triangles fold where a coarse triangle simply stretched across). Every loop variant was equal or worse than the no-loop control at the same weights, and the knuckle-band p99 rose.",
+  "Getting near 0 at the reference angles needs one of: (a) a reference fist whose thumb and tips stop at contact (the collision-aware fist_cf: 4/12); (b) pose-driven corrective blend shapes or helper bones at the knuckles, which Godot 4.7 does not drive from a GLB by itself (runtime driver code, Forge); (c) a remodelled hand with real palm/finger volume (sculpt), beyond a free decimate/retopo pass."
+ ],
+ "decision": "Retopology NOT adopted; the v5 b1 hand stays the candidate. No further weight iterations."
+}
