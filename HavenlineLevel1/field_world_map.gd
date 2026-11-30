@@ -49,6 +49,11 @@ var elapsed: = 0.0
 var shore: = PackedVector2Array()
 var trees: = PackedVector2Array()
 var water: = PackedVector2Array()
+## 0.10.9 perf: the river outline has ~2350 points. Triangulating it on every
+## minimap redraw (every 0.28 s and on every HUD reflow, i.e. each pickup) cost
+## ~14 ms of main-thread CPU. The outline is fixed in world space and the map
+## only scales and offsets it, so triangulate once and reuse the indices.
+var fill_indices: = {}
 var cluster_centers: = {}
 var keyboard_reset: = false
 var previous_go_back: = true
@@ -372,11 +377,9 @@ func draw_plot(surface: Control, miniature: bool) -> void :
 		for i in range(ceili(span_m.y / step) + 2):
 			var y: = start.y + i * step * factor
 			surface.draw_line(Vector2(0, y), Vector2(area.x, y), colors.grid)
-	for shape in [water, shore]:
+	for shape: PackedVector2Array in [water, shore]:
 		if shape.size() < 3: continue
-		var polygon: = PackedVector2Array()
-		for p: Vector2 in shape: polygon.append(_as_point(area, p, origin, factor))
-		surface.draw_colored_polygon(polygon, colors.water)
+		_draw_fill(surface, shape, area * 0.5 - origin * factor, factor, colors.water)
 	var inside_plot: = Rect2(Vector2.ZERO, area)
 	if miniature or span < 140.0:
 		for p in trees:
@@ -429,6 +432,21 @@ func draw_plot(surface: Control, miniature: bool) -> void :
 		var ruler: = clampf(span * 0.18, 3.0, 100.0)
 		surface.draw_line(Vector2(12, area.y - 12), Vector2(12 + ruler * factor, area.y - 12), colors.ink, 2.0)
 		surface.draw_string(TYPE, Vector2(12, area.y - 18), "%d m" % roundi(ruler), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, colors.ink)
+
+## Same triangles draw_colored_polygon() would produce for the projected
+## outline (_as_point is a uniform scale plus offset, which keeps the
+## triangulation valid), drawn through a canvas transform.
+func _draw_fill(surface: Control, shape: PackedVector2Array, offset: Vector2, factor: float, color: Color) -> void :
+	var key: = [shape.size(), shape[0], shape[shape.size() - 1]]
+	var cached: Array = fill_indices.get(shape.size(), [])
+	if cached.is_empty() or cached[0] != key:
+		cached = [key, Geometry2D.triangulate_polygon(shape)]
+		fill_indices[shape.size()] = cached
+	var indices: PackedInt32Array = cached[1]
+	if indices.is_empty(): return
+	surface.draw_set_transform(offset, 0.0, Vector2(factor, factor))
+	RenderingServer.canvas_item_add_triangle_array(surface.get_canvas_item(), indices, shape, PackedColorArray([color]))
+	surface.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _draw_marker(surface: Control, p: Vector2, mark: Dictionary, id: String, cluster: int, small: bool) -> void :
 	var radius: = 8.0 if small else 13.0
