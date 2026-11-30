@@ -392,31 +392,35 @@
     ],
     [
      11,
-     20
+     21
     ],
     [
      20,
-     29
-    ],
-    [
-     21,
      31
     ],
     [
+     21,
+     33
+    ],
+    [
      30,
-     38.5
+     41
     ],
     [
      31,
-     39
+     41
     ],
     [
      40,
-     40
+     42
+    ],
+    [
+     41,
+     60
     ],
     [
      50,
-     40.5
+     70
     ]
    ],
    "gather_share": 0.62,
@@ -452,9 +456,6 @@
    "service_per_good_s": 2.5
   },
   "raid": {
-   "wolves_extra_from_level": 21,
-   "wolves_extra_every": 10,
-   "wolves_cap_w1": 7,
    "approach_s": 2.5,
    "bite_interval_s": 2.0,
    "bite_jitter": 0.25,
@@ -468,17 +469,55 @@
    "repeat_max_s": 3000,
    "unattended_wait_mean_s": 90.0,
    "gate_share": 0.7,
-   "_note": "repeat_min/max are a PROPOSED change from the code 2400/3300 (see doc, Tuning log)"
+   "_note": "repeat_min/max 2100/3000: Kaleb D2 'Raids every 35-50 min' (code today 2400/3300).",
+   "size_by_band": [
+    {
+     "from_level": 1,
+     "wolves": 4,
+     "alphas": 1
+    },
+    {
+     "from_level": 11,
+     "wolves": 5,
+     "alphas": 1
+    },
+    {
+     "from_level": 21,
+     "wolves": 6,
+     "alphas": 1
+    },
+    {
+     "from_level": 31,
+     "wolves": 7,
+     "alphas": 2
+    },
+    {
+     "from_level": 41,
+     "wolves": 8,
+     "alphas": 2
+    }
+   ],
+   "_size_note": "D3(A), Kaleb 'both A and B': bigger raids now. 'wolves' = total raiders incl. alphas. First raid stays 3 (code field_raid_wave.gd:91). Code today: WAVE_LIMIT 4, 1 alpha, 6 spawn lanes (field_raid_wave.gd:7-11) -> Forge F12."
   },
   "post_l50": {
    "hours": 10,
    "wolves_plus_every_h": 4,
-   "wolves_cap": 9,
+   "wolves_cap": 10,
    "demand_goods_plus_every_h": 5,
-   "demands_per_hour": 30
+   "demands_per_hour": 30,
+   "alphas_plus_every_h": 8,
+   "alphas_cap": 3
   },
   "fuel_sink_bph": 0.0,
-  "_fuel_note": "0.10.8 has no hearth or truck fuel burn (field_hearth_fire.gd has no consumption; field_snow_truck.gd has no fuel draw). Modelled as 0; TBD-F6."
+  "_fuel_note": "0.10.8 has no hearth or truck fuel burn (field_hearth_fire.gd has no consumption; field_snow_truck.gd has no fuel draw). Modelled as 0; TBD-F6.",
+  "equipment_level_hook": {
+   "enabled": false,
+   "_doc": "D3(B), Kaleb 'both A and B': later raids hurt more through equipment levels once T11 camp upgrades resume. All values TBD (Forge F13-F16, Compass COM-2). With enabled=false the sim uses today's rules.",
+   "equipment_level_by_level": null,
+   "upgrade_price_by_item_level": null,
+   "raid_strength_per_avg_equipment_level": null,
+   "max_raid_strength_multiplier": null
+  }
  },
  "targets": {
   "bands_h": {
@@ -496,18 +535,21 @@
    ],
    "L31-40": [
     6,
-    7.5
+    9
    ],
    "L41-50": [
-    6.5,
-    7.5
+    8,
+    12
    ]
   },
   "total_h": [
-   24,
-   36
+   30,
+   40
   ],
-  "max_levelup_gap_min": 45,
+  "max_levelup_gap_min": {
+   "L1-40": 45,
+   "L41-50": 75
+  },
   "max_pure_gather_min": 20,
   "max_level_vs_model": 2.0,
   "raids_per_hour": [
@@ -519,6 +561,12 @@
   "rebuy_minutes_target": 20,
   "rebuy_minutes_max": 30,
   "failed_raid_max_levels": 1.0,
-  "post_l50_repair_share_max": 0.15
+  "post_l50_repair_share_max": 0.15,
+  "raid_gap_s": [
+   2100,
+   3000
+  ],
+  "max_recovery_min": 30,
+  "max_band_fail_share": 0.25
  }
 }

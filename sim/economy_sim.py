@@ -182,6 +182,9 @@ class Run:
         self.raid_before_tower = False
         self.gathered = {}
         self.level = 1
+        self.recovery_open = None
+        self.recoveries = []
+        self.last_size, self.last_dmg, self.last_forced, self.last_wipe = (0, 0), 0.0, False, False
 
     def jitter(self, lo, hi):
         return (lo + hi) / 2 if self.det else self.rng.uniform(lo, hi)
@@ -200,25 +203,33 @@ class Run:
         self.streak = 0.0
 
     # ---- raids ----
-    def raid_wolves(self, L, post_h=0.0):
+    def raid_size(self, L, post_h=0.0):
+        """(total raiders incl. alphas, alphas). D3(A) band table; first raid = code 3 with 1 alpha."""
         rp, c = self.m.p["raid"], self.m.c
         if not self.raids:
-            return c["raid_wolves_first"]
-        n = c["raid_wolves_limit"]
-        if L >= rp["wolves_extra_from_level"]:
-            n += 1 + (L - rp["wolves_extra_from_level"]) // rp["wolves_extra_every"]
-        n = min(n, rp["wolves_cap_w1"])
+            return c["raid_wolves_first"], 1
+        n, a = c["raid_wolves_limit"], 1
+        for row in rp["size_by_band"]:
+            if L >= row["from_level"]:
+                n, a = row["wolves"], row["alphas"]
         if post_h > 0:
             pl = self.m.p["post_l50"]
             n = min(pl["wolves_cap"], n + int(post_h // pl["wolves_plus_every_h"]))
-        return n
+            a = min(pl["alphas_cap"], a + int(post_h // pl["alphas_plus_every_h"]))
+        hook = self.m.p.get("equipment_level_hook", {})
+        if hook.get("enabled"):
+            lvl = hook["equipment_level_by_level"][min(L, 50) - 1]
+            mult = min(hook["max_raid_strength_multiplier"], 1 + hook["raid_strength_per_avg_equipment_level"] * (lvl - 1))
+            n = max(n, round(n * mult))
+        return n, min(a, n)
 
     def resolve_raid(self, L, post_h=0.0):
         m, c, rp = self.m, self.m.c, self.m.p["raid"]
         st = m.state_at(L)
-        n = self.raid_wolves(L, post_h)
-        wolves = [c["alpha_hp"]] + [c["wolf_hp"]] * (n - 1)
-        bites = [c["alpha_bite"]] + [c["wolf_bite"]] * (n - 1)
+        n, na = self.raid_size(L, post_h)
+        wolves = [c["alpha_hp"]] * na + [c["wolf_hp"]] * (n - na)
+        bites = [c["alpha_bite"]] * na + [c["wolf_bite"]] * (n - na)
+        self.last_size = (n, na)
         tl = m.r["tower_ladder"][st["tower_level"] - 1]
         tower_ok = "tower" not in self.destroyed
         dps = (tl["damage"] / tl["interval"]) * rp["tower_uptime"] if tower_ok else 0.0
@@ -231,7 +242,7 @@ class Run:
             dps += rp["truck_blade_dps"]
         dps += rp["survivor_dps"] * st["survivors"]
         # kill order: plain wolves first (one bolt each), alpha last
-        order = list(range(1, n)) + [0]
+        order = list(range(na, n)) + list(range(na))
         hp = list(wolves)
         site_dmg = 0.0
         t, pool, idx = 0.0, 0.0, 0
@@ -249,6 +260,7 @@ class Run:
                     j = rp["bite_jitter"]
                     nextbite[i] += rp["bite_interval_s"] * (1 if self.det else self.rng.uniform(1 - j, 1 + j))
         forced = (self.failed_raid_level == L and not self.forced_done)
+        self.last_dmg, self.last_forced = site_dmg, forced
         return self.apply_damage(site_dmg, forced, st), (c["raid_attack_s"] if idx < n else t)
 
     def apply_damage(self, dmg, forced, st):
@@ -288,8 +300,14 @@ class Run:
                 rebuys.append((e, dict(m.r["rebuy_l1"][e])))
             elif missing / mx > m.r["repair_free_at_or_below"]:
                 price = m.tower_level_price(st["tower_level"]) if e == "tower" else m.r["rebuy_l1"][e]
+                hook = m.p.get("equipment_level_hook", {})
+                if hook.get("enabled") and e != "tower":
+                    lvl = hook["equipment_level_by_level"][min(self.level, 50) - 1]
+                    price = hook["upgrade_price_by_item_level"][e][lvl - 1]
                 f = m.r["repair_fraction"] * missing / mx
                 bills.append((e, {k: math.ceil(f * v) for k, v in price.items() if k in ("wood", "stone") and v}))
+        gone = {e for e, _ in rebuys}
+        self.last_wipe = bool(targets) and ({"hearth", "tower"} <= gone or gone >= set(targets))
         return {"failed": failed, "bills": bills, "rebuys": rebuys}
 
     # ---- main loop ----
@@ -327,11 +345,16 @@ class Run:
         self.raid_clock_warn = c["raid_warning_s"]
         res, spent = self.resolve_raid(L, post_h)
         self.raids.append({"t": self.t + c["raid_warning_s"], "level": L, "post_h": post_h, **res,
+                           "size": self.last_size, "site_dmg": self.last_dmg, "forced": self.last_forced,
+                           "wipe": self.last_wipe,
                            "repair": {k: sum(b.get(k, 0) for _, b in res["bills"]) for k in KINDS},
                            "rebuy": {k: sum(b.get(k, 0) for _, b in res["rebuys"]) for k in KINDS}})
         for e, b in res["rebuys"] + res["bills"]:
             self.repair_queue.append((e, b, (e, b) in res["rebuys"]))
         wait = c["raid_failed_wait_s"] if res["failed"] else self.jitter(rp["repeat_min_s"], rp["repeat_max_s"])
+        self.raids[-1]["repeat_wait"] = wait
+        if res["bills"] or res["rebuys"]:
+            self.recovery_open = self.recovery_open if self.recovery_open is not None else self.t
         self.raid_clock = c["raid_warning_s"] + spent + wait + self.wait_unattended()
         self.mark()
         return spent
@@ -347,6 +370,9 @@ class Run:
                     self.destroyed.discard(e)
                 self.repair_queue.pop(0)
                 paid = True
+                if not self.repair_queue and self.recovery_open is not None:
+                    self.recoveries.append(self.t - self.recovery_open)
+                    self.recovery_open = None
             else:
                 break
         if paid:
@@ -394,8 +420,9 @@ class Run:
                         busy = dm["service_s"] + dm["service_per_good_s"] * lv["goods"] - DT
                         self.mark()
                         continue
-                # pay the next build item (instant, partial payments allowed like plots)
-                if items:
+                # pay the next build item (instant, partial payments allowed like plots);
+                # repairs and rebuys come first, so build payments wait while any are queued
+                if items and not self.repair_queue:
                     b = items[0]
                     pay_any = False
                     for k in KINDS:
@@ -536,9 +563,13 @@ def main():
         check(f"BAND {b} p50 in {lo}-{hi} h", lo <= p50 <= hi, f"p50 {p50:.2f} h, p90 {p90:.2f} h, model {md:.2f} h")
     lo, hi = T["total_h"]
     check(f"TOTAL L1-50 p50 in {lo}-{hi} h", lo <= pct(tot, 50) <= hi, f"p50 {pct(tot,50):.2f} h, p90 {pct(tot,90):.2f} h")
+    gap = T["max_levelup_gap_min"]
+    for key, lim in gap.items():
+        a0, a1 = (int(x) for x in key[1:].split("-"))
+        sub = lv90[a0 - 1:a1]
+        w = max(sub)
+        check(f"G1 level-up gap p90 <= {lim} min ({key})", w <= lim, f"worst p90 {w:.1f} min at L{a0 + sub.index(w)}")
     worst90 = max(lv90)
-    check(f"G1 level-up gap p90 <= {T['max_levelup_gap_min']} min (every level)", worst90 <= T["max_levelup_gap_min"],
-          f"worst p90 {worst90:.1f} min at L{lv90.index(worst90)+1}")
     streaks = [r.max_streak / 60 for r in runs]
     check(f"G2 pure repeat gathering p90 <= {T['max_pure_gather_min']} min", pct(streaks, 90) <= T["max_pure_gather_min"],
           f"p90 of per-run max streak {pct(streaks,90):.1f} min, worst {max(streaks):.1f} min")
@@ -588,6 +619,41 @@ def main():
         rb_rows.append(f"{b} {mins:.1f} min")
     check(f"R3 one rebuy (truck 24w+16s) <= {T['rebuy_minutes_max']} min of band income (target {T['rebuy_minutes_target']})",
           worst_rebuy <= T["rebuy_minutes_max"], "; ".join(rb_rows))
+    nat = [x for r in runs for x in r.raids if not x["forced"]]
+    waits = [x["repeat_wait"] for x in nat if not x["failed"]]
+    g0, g1 = T["raid_gap_s"]
+    cfg = (m.p["raid"]["repeat_min_s"], m.p["raid"]["repeat_max_s"])
+    check(f"R5 raid gap {g0}-{g1} s (configured and every drawn gap)", cfg == (g0, g1) and min(waits) >= g0 and max(waits) <= g1,
+          f"configured {cfg[0]}-{cfg[1]} s; drawn {min(waits):.0f}-{max(waits):.0f} s; raid-to-raid incl. 300 s warning + attack + unattended wait: "
+          f"p10 {pct([b['t']-a['t'] for r in runs for a, b in zip(r.raids, r.raids[1:]) if not a['failed']],10)/60:.0f} / p90 {pct([b['t']-a['t'] for r in runs for a, b in zip(r.raids, r.raids[1:]) if not a['failed']],90)/60:.0f} min")
+    rows, ok6, prev = [], True, (0, 0)
+    band_dmg, band_fail = {}, {}
+    for b in T["bands_h"]:
+        lo_l = int(b[1:].split("-")[0])
+        rs = [x for x in nat if lo_l <= x["level"] <= lo_l + 9 and x["post_h"] == 0]
+        later = [x for x in rs if x["size"] != (m.c["raid_wolves_first"], 1)] or rs
+        sizes = sorted({x["size"] for x in later})
+        n_ = max(s_[0] for s_ in sizes)
+        hp_ = max(s_[1] * m.c["alpha_hp"] + (s_[0] - s_[1]) * m.c["wolf_hp"] for s_ in sizes)
+        ok6 = ok6 and n_ >= prev[0] and hp_ >= prev[1] and n_ <= 10
+        prev = (n_, hp_)
+        band_dmg[b] = statistics.mean(x["site_dmg"] for x in later)
+        band_fail[b] = sum(1 for x in rs if x["failed"]) / max(1, len(rs))
+        rows.append(f"{b} {'/'.join(f'{q}w({w}a)' for q, w in sizes)} raider HP {hp_} avg site dmg {band_dmg[b]:.0f} fail {band_fail[b]*100:.0f}%")
+    mid = statistics.mean([band_dmg["L11-20"], band_dmg["L21-30"]])
+    late = statistics.mean([band_dmg["L31-40"], band_dmg["L41-50"]])
+    ok6 = ok6 and late > mid
+    check("R6 raid size and raider HP never shrink by band (<= 10 raiders); L31-50 raids average more damage than L11-30",
+          ok6, "; ".join(rows) + f"; L11-30 avg {mid:.1f} vs L31-50 avg {late:.1f}")
+    wipes = sum(1 for x in nat if x["wipe"])
+    check("W1 no raid wipes the camp (hearth+tower both destroyed, or every owned machine) in any natural raid", wipes == 0,
+          f"{wipes} wipes in {len(nat)} raids")
+    recov = [v / 60 for r in runs for v in r.recoveries]
+    check(f"W2 after any raid the camp is fully repaired/rebought within {T['max_recovery_min']} min at $0 (worst case)",
+          bool(recov) and max(recov) <= T["max_recovery_min"], f"recovery p50 {pct(recov,50):.1f} min, p90 {pct(recov,90):.1f}, worst {max(recov):.1f} min")
+    worst_b = max(band_fail, key=band_fail.get)
+    check(f"W3 failed raids (a site at 0 HP) <= {T['max_band_fail_share']*100:.0f}% in every band",
+          band_fail[worst_b] <= T["max_band_fail_share"], f"worst {worst_b} {band_fail[worst_b]*100:.1f}%")
     fails = [x for r in runs for x in r.raids if x["failed"] and x["post_h"] == 0]
     total_raids = sum(len([x for x in r.raids if x["post_h"] == 0]) for r in runs)
     fail_note = f"natural failed raids: {len(fails)}/{total_raids} ({100*len(fails)/max(1,total_raids):.1f}%)"
