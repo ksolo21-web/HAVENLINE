@@ -4,7 +4,9 @@ const Art = preload("res://field_snow_truck_art.gd")
 const LooseArt = preload("res://field_art.gd")
 const Progress = preload("res://field_progression.gd")
 const FieldEnemy = preload("res://field_enemy.gd")
-const BLADE_HIT_INTERVAL := .28
+const Tuning = preload("res://field_progression.gd")
+const BLADE_HIT_INTERVAL := Tuning.TRUCK_BLADE_HIT_INTERVAL
+const BLADE_BOSS_HIT_INTERVAL := Tuning.TRUCK_BLADE_BOSS_HIT_INTERVAL
 const MAX_BLADE_LOAD_VISUALS := 9
 const ResourceRock = preload("res://resource_rock.gd")
 const MAX_HP := 80
@@ -18,11 +20,11 @@ const BACK := 1.48
 const BODY_FRONT := 1.67
 const HALF_WIDTH := 1.18
 const BOARDING_REACH := 1.40
-const BLADE_HALF_SPAN := .55
+const BLADE_HALF_SPAN := Tuning.TRUCK_BLADE_HALF_SPAN
 const BLADE_HEIGHT := .21
 const BLADE_DEPTH := -1.78
 const BLADE_RADIUS := .59
-const BLADE_DAMAGE := 5
+const BLADE_DAMAGE := Tuning.TRUCK_BLADE_DAMAGE
 const MAX_SPEED := 8.2
 const REVERSE_SPEED := 4.2
 const TRACK_SPACING := .61
@@ -62,6 +64,11 @@ var held_buttons: Dictionary = {}
 var collision_probe: PhysicsShapeQueryParameters3D
 var eject_probe: PhysicsShapeQueryParameters3D
 var vehicle_nonblocking_enemies: Dictionary = {}
+# 0.10.8: seated rock banks the mounted truck drives through (rid -> weakref).
+var vehicle_nonblocking_rocks: Dictionary = {}
+# 0.10.8: Park button / auto-dock near the open garage door.
+var auto_park := false
+var park_button: Button
 
 func install(host) -> void:
 	world = host
@@ -161,6 +168,14 @@ func _install_hud() -> void:
 	stow.text = "Load gear"
 	control.add_child(stow)
 	stow.pressed.connect(_secondary_action)
+	park_button = Button.new()
+	park_button.custom_minimum_size = Vector2(108,56)
+	_style_truck_button(park_button,Color("#2f6f55"),Color("#9fe0b8"),Color("#f2fff7"))
+	park_button.focus_mode = Control.FOCUS_NONE
+	park_button.text = "Park"
+	park_button.hide()
+	control.add_child(park_button)
+	park_button.pressed.connect(start_auto_park)
 
 func _style_truck_button(button:Button,fill:Color,edge:Color,ink:Color) -> void:
 	world.opening_hud._action(button,fill,edge,ink)
@@ -290,6 +305,9 @@ func _exit_position() -> Vector3:
 func _dismount() -> void:
 	if not mounted: return
 	mounted = false
+	auto_park = false
+	camp_glide = false
+	_restore_rock_collisions()
 	world.actor.collision_layer = actor_layer
 	world.actor.collision_mask = actor_mask
 	world.actor.position = _exit_position()
@@ -509,14 +527,177 @@ func _keep_enemies_from_pushing() -> void:
 			vehicle_nonblocking_enemies.erase(key)
 	collision_probe.exclude = exclude
 
+## 0.10.8: while mounted, seated rocks' layer-1 bank bodies never stop the
+## truck; the exceptions are removed on dismount.
+func _pass_through_rocks() -> void:
+	for rock in world.rocks:
+		if not is_instance_valid(rock) or not ("bank_body" in rock) or not is_instance_valid(rock.bank_body): continue
+		if rock.phase != "seated": continue
+		var key: RID = rock.bank_body.get_rid()
+		if vehicle_nonblocking_rocks.has(key): continue
+		body.add_collision_exception_with(rock.bank_body)
+		vehicle_nonblocking_rocks[key] = weakref(rock.bank_body)
+
+func _restore_rock_collisions() -> void:
+	for key in vehicle_nonblocking_rocks.keys():
+		var bank = vehicle_nonblocking_rocks[key].get_ref()
+		if is_instance_valid(bank): body.remove_collision_exception_with(bank)
+	vehicle_nonblocking_rocks.clear()
+
+## Warden issue 5 (truck): the bay guide (_dock_guidance) only engaged inside a
+## narrow cone in front of the door (|x| < 3.15 m, stick pointing >= .62
+## inward), so a truck driven at the door from the side or at a diagonal ran
+## into the jamb and never docked. Heading for the garage from anywhere
+## outside the fence within DOCK_ROUTE_RADIUS now routes to the staging point
+## in front of the door (around the garage walls when beside them), then hands
+## the existing centre/align/enter guide an inward stick.
+const DOCK_ROUTE_RADIUS := 10.0
+const DOCK_ROUTE_INTENT := .3
+const DOCK_STAGE_REACHED := .8
+const DOCK_SIDE_LANE := 2.16 + HALF_WIDTH + .9
+var dock_route_wish := Vector3.ZERO
+## Warden issue 5 (0.10.8): the door only opens to the outside, so a truck
+## that ends up inside the fence (beside or behind the garage) has no drivable
+## way back to the bay. Steering toward the garage, or pressing Park, glides it
+## into the parked pose (an assisted tow, not a physics drive) so docking
+## works from every heading.
+const CAMP_GLIDE_SPEED := 7.5
+const CAMP_GLIDE_TURN := 4.5
+var camp_glide := false
+
+func _camp_glide_ready() -> bool:
+	if not garage.visible or not ready_garage() or parked(): return false
+	if not world.field_env.is_inside_camp(body.position): return false
+	var at := garage.to_local(body.position)
+	if Vector2(at.x, at.z).length() > DOCK_ROUTE_RADIUS: return false
+	# The bay itself and its mouth keep the normal guided drive / exit.
+	return not (absf(at.x) < 2.3 and at.z < BAY_DEPTH + .5)
+
+func _camp_glide(wish: Vector3, requested: bool, dt: float) -> bool:
+	if not camp_glide:
+		if not requested or not _camp_glide_ready(): return false
+		var to_bay := (garage_return_park() - body.position).slide(Vector3.UP).normalized()
+		if wish.dot(to_bay) < DOCK_ROUTE_INTENT: return false
+		camp_glide = true
+	elif requested and wish.dot((garage_return_park() - body.position).slide(Vector3.UP).normalized()) < -.3:
+		camp_glide = false
+		return false
+	var goal := garage_return_park()
+	goal.y = 0.
+	var yaw := garage.global_rotation.y + PI
+	body.position = body.position.move_toward(goal, CAMP_GLIDE_SPEED * dt)
+	body.rotation.y = rotate_toward(body.rotation.y, yaw, CAMP_GLIDE_TURN * dt)
+	drive_speed = 0.
+	body.velocity = Vector3.ZERO
+	if body.position.distance_to(goal) < .01 and absf(angle_difference(body.rotation.y, yaw)) < .001:
+		body.position = goal
+		body.rotation.y = yaw
+		camp_glide = false
+	world.actor.position = body.position
+	world.actor.rotation.y = body.rotation.y + PI
+	return true
+
+const DOCK_ALIGNED_ENTER_SPEED := 4.2
+const DOCK_STALL_SECONDS := .05
+const DOCK_BACKOFF_SECONDS := .3
+var dock_stall := 0.0
+var dock_backoff := 0.0
+
+func _dock_route(at: Vector3, wish: Vector3, requested: bool) -> Vector3:
+	var engaged := dock_route_wish != Vector3.ZERO and requested and wish.dot(dock_route_wish) > .8
+	if not engaged: dock_route_wish = Vector3.ZERO
+	if not requested or not garage.visible or not ready_garage() or not mounted: return Vector3.ZERO
+	var inward := garage.global_basis.z
+	# In the mouth or the bay: an engaged route keeps pushing inward until the
+	# truck is parked; otherwise the existing guide (or free exit) rules.
+	if at.z > -.3 and absf(at.x) < HALF_DOOR + .2:
+		if engaged and not parked(): return inward
+		dock_route_wish = Vector3.ZERO
+		return Vector3.ZERO
+	if not engaged:
+		if Vector2(at.x, at.z).length() > DOCK_ROUTE_RADIUS: return Vector3.ZERO
+		# Behind the door line (inside the fence) the door cannot be reached.
+		if at.z > .3: return Vector3.ZERO
+		var door_at := garage.to_global(Vector3(0, 0, .2))
+		var to_door := (door_at - body.position).slide(Vector3.UP).normalized()
+		if wish.dot(to_door) < DOCK_ROUTE_INTENT: return Vector3.ZERO
+		var local_wish := garage.global_basis.inverse() * wish
+		if absf(at.x) < 3.15 and at.z > -9. and local_wish.z >= .62: return Vector3.ZERO
+		dock_route_wish = wish
+	var target := GARAGE_ALIGNMENT_POINT
+	# Beside the walls: first clear the front corner on the same side.
+	var beside := absf(at.x) > HALF_DOOR + .2 and at.z > -1.2
+	if beside and absf(at.x) < DOCK_SIDE_LANE:
+		target = Vector3(signf(at.x) * DOCK_SIDE_LANE, 0, -1.6)
+	elif beside:
+		target = Vector3(signf(at.x) * DOCK_SIDE_LANE, 0, minf(at.z, -1.6) - 1.0)
+	var stage := garage.to_global(target)
+	if target == GARAGE_ALIGNMENT_POINT and (body.position.distance_to(stage) < DOCK_STAGE_REACHED or bay_approach in ["align", "enter"]):
+		return inward
+	return (stage - body.position).slide(Vector3.UP).normalized()
+
+## Zone in front of / inside the garage mouth where docking is guided.
+func in_park_zone() -> bool:
+	if not garage.visible or not ready_garage(): return false
+	var at := garage.to_local(body.position)
+	return absf(at.x) < 2.3 and at.z > -5.0 and at.z < BAY_DEPTH
+
+func start_auto_park() -> void:
+	if mounted and _camp_glide_ready(): camp_glide = true
+	elif mounted and _park_reach() and not parked(): auto_park = true
+
+## Park works from the mouth zone and from anywhere outside the fence within
+## the dock route radius (the route then steers around the walls).
+func _park_reach() -> bool:
+	if in_park_zone(): return true
+	if not garage.visible or not ready_garage() or world.field_env.is_inside_camp(body.position): return false
+	var at := garage.to_local(body.position)
+	return at.z < .3 and Vector2(at.x, at.z).length() <= DOCK_ROUTE_RADIUS
+
+## Camera-space stick that points into the bay; _dock_guidance then centres,
+## aligns and enters exactly as for a player pushing inward.
+func park_input() -> Vector2:
+	var right: Vector3 = world.camera.global_basis.x
+	var depth := right.cross(Vector3.UP)
+	var inward := garage.global_basis.z
+	var at := garage.to_local(body.position)
+	if at.z < -.3 or absf(at.x) > HALF_DOOR:
+		# Outside the mouth: point at the door so _dock_route takes over.
+		inward = (garage.to_global(Vector3(0, 0, .2)) - body.position).slide(Vector3.UP).normalized()
+	return Vector2(inward.dot(right), inward.dot(depth)).normalized()
+
+func _auto_park_input(input: Vector2) -> Vector2:
+	if input.length() > .11:
+		auto_park = false
+		return input
+	# Auto-dock: releasing the stick while the guide is already lining up at
+	# the open door finishes the manoeuvre.
+	if not auto_park and bay_approach in ["center","align","enter"] and opening >= .94:
+		auto_park = true
+	# Releasing the stick during a routed approach (_dock_route) also finishes it.
+	if not auto_park and dock_route_wish != Vector3.ZERO and in_park_zone():
+		auto_park = true
+	if not auto_park: return input
+	if not _park_reach() or _inside_bay(_garage_hull(body.position,body.basis)):
+		auto_park = false
+		return Vector2.ZERO
+	return park_input()
+
 func drive(input:Vector2,dt:float) -> void:
 	_keep_enemies_from_pushing()
+	_pass_through_rocks()
+	input = _auto_park_input(input)
 	var right:Vector3 = world.camera.global_basis.x
 	var camera_depth := right.cross(Vector3.UP)
 	var wish := (right*input.x+camera_depth*input.y).normalized()
 	var requested := input.length()>.11
+	if _camp_glide(wish, requested, dt): return
 	var at := garage.to_local(body.position)
 	var local_wish := garage.global_basis.inverse()*wish
+	var routed := _dock_route(at,wish,requested)
+	if routed != Vector3.ZERO:
+		wish = routed
+		local_wish = garage.global_basis.inverse()*wish
 	wants_to_exit_bay = requested and local_wish.z < -.30
 	var guide := _dock_guidance(at,wish,requested)
 	if not guide.is_empty(): wish = guide.wish
@@ -525,8 +706,16 @@ func drive(input:Vector2,dt:float) -> void:
 	var backing_area := (absf(at.x)<2.15 and absf(at.z)<9.0) or turning_near_gate
 	var backwards := requested and backing_area and forward.dot(wish)<(-.48 if turning_near_gate else -.72)
 	if not guide.is_empty(): backwards = guide.reverse
+	# A routed approach jammed nose-first against a fence corner or wall
+	# backs straight off for a moment, then the route turns again.
+	dock_backoff = maxf(0.0, dock_backoff - dt)
+	if dock_backoff > 0.0 and routed != Vector3.ZERO:
+		# Back straight off while the nose swings toward the route.
+		wish = -forward
+		backwards = true
 	if requested:
 		var face := -wish if backwards else wish
+		if dock_backoff > 0.0 and routed != Vector3.ZERO: face = routed
 		var heading := atan2(-face.x,-face.z)
 		var trial := rotate_toward(body.rotation.y,heading,dt*2.85)
 		var basis := Basis(Vector3.UP,trial)
@@ -541,11 +730,21 @@ func drive(input:Vector2,dt:float) -> void:
 	if requested and not wish.is_zero_approx() and not guide.get("turn_only",false):
 		var alignment := maxf(0.0,(-body.global_basis.z).dot(wish)*(-1. if backwards else 1.))
 		target_speed = (-REVERSE_SPEED if backwards else MAX_SPEED)*input.length()*alignment
-		if absf(at.x)<2.0 and absf(at.z)<5.35: target_speed = clampf(target_speed,-3.45,3.45)
+		# Mouth speed cap; a truck already squared up on the centre line in the
+		# guided "enter" state may use full reverse speed (4.2) to roll in.
+		var mouth_cap := DOCK_ALIGNED_ENTER_SPEED if bay_approach=="enter" and absf(at.x)<.06 and absf(forward.dot(garage.global_basis.z))>.9999 else 3.45
+		if absf(at.x)<2.0 and absf(at.z)<5.35: target_speed = clampf(target_speed,-mouth_cap,mouth_cap)
 		var guidance_limit := float(guide.get("speed_limit",MAX_SPEED))
 		target_speed = clampf(target_speed,-guidance_limit,guidance_limit)
-	drive_speed = move_toward(drive_speed,target_speed, dt*(17.0 if requested else 22.0))
+	# Stick released with the hull already inside the bay: brake firmly so
+	# the truck settles in the bay instead of coasting toward the back wall.
+	var bay_brake := not requested and garage.visible and _inside_bay(_garage_hull(body.position,body.basis))
+	drive_speed = move_toward(drive_speed,target_speed, dt*(17.0 if requested else (100.0 if bay_brake else 22.0)))
 	var previous := body.position
+	# 0.10.8: cut first, so a target is felled before the chassis touches it.
+	if not _touches_camp():
+		blade_angle += dt*18.0
+		_sweep_blades(requested or absf(drive_speed) > .001, dt)
 	body.velocity = -body.global_basis.z*drive_speed
 	if absf(drive_speed)>.001: body.move_and_slide()
 	body.position.y = 0.
@@ -561,12 +760,16 @@ func drive(input:Vector2,dt:float) -> void:
 			var track_point := body.position.lerp(previous,clampf(track_distance/advanced,0.,1.))
 			world.tracks.stamp_truck_tracks(track_point,body.global_basis)
 	if body.get_slide_collision_count()>0 and advanced<.006 and absf(drive_speed)>.2 and requested: drive_speed = move_toward(drive_speed,0.,dt*28.)
+	if routed != Vector3.ZERO and dock_backoff <= 0.0 and absf(target_speed) > .5 and advanced < .002 and body.get_slide_collision_count() > 0:
+		dock_stall += dt
+		if dock_stall > DOCK_STALL_SECONDS:
+			dock_stall = 0.0
+			dock_backoff = DOCK_BACKOFF_SECONDS
+	else:
+		dock_stall = 0.0
 	world.actor.position = body.position
 	world.actor.rotation.y = body.rotation.y+PI
 	wheel_angle += signf(drive_speed)*advanced*2.3
-	if not _touches_camp():
-		blade_angle += dt*18.0
-		_sweep_blades(requested or absf(drive_speed) > .001, dt)
 	Art.set_motion(art,wheel_angle,blade_angle)
 
 func _touches_camp() -> bool:
@@ -642,7 +845,10 @@ func _blade_contact(node, now: float) -> void:
 	if center.distance_squared_to(point) > pow(BLADE_RADIUS + radius, 2.): return
 	if not world.field_env.travel_clear(center, point, .08): return
 	if world.truck_contact(node, center, point) and hostile:
-		blade_hits[node.get_instance_id()] = now + BLADE_HIT_INTERVAL
+		blade_hits[node.get_instance_id()] = now + blade_hit_interval(node)
+
+static func blade_hit_interval(enemy) -> float:
+	return BLADE_BOSS_HIT_INTERVAL if bool(enemy.get("is_boss")) else BLADE_HIT_INTERVAL
 
 func receive_damage(amount:int) -> bool:
 	if world.persist_blocked or not body.visible or damage_grace>0.: return false
@@ -752,6 +958,7 @@ func step(dt:float) -> void:
 	health.visible = wreck.is_empty()
 	action.text = "Exit truck" if mounted else ("Recover cargo" if recovering else ("Drive" if wreck.is_empty() else "Repurchase"))
 	action.visible = mounted or near or (near_bay and not wreck.is_empty())
+	park_button.visible = mounted and in_park_zone() and not parked() and not auto_park
 	stow.visible = near_bay and not mounted and (stationary or (not wreck.is_empty() and not recovering))
 	stow.text = "Repurchase" if not wreck.is_empty() else "Repair"
 	if stationary and int(v.get("hp",0))>=MAX_HP and wreck.is_empty():
@@ -762,10 +969,13 @@ func handle_input(event: InputEvent) -> bool:
 	if event is InputEventKey and event.physical_keycode==KEY_T and event.pressed and not event.echo:
 		_context_action()
 		return true
+	if event is InputEventKey and event.physical_keycode==KEY_P and event.pressed and not event.echo and park_button.visible:
+		start_auto_park()
+		return true
 	if event is InputEventScreenTouch:
 		if not event.pressed:
 			return held_buttons.erase(event.index)
-		for button: Button in [action,stow]:
+		for button: Button in [action,stow,park_button]:
 			if button.visible and button.get_global_rect().has_point(event.position):
 				held_buttons[event.index] = true
 				button.pressed.emit()

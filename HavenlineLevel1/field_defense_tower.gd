@@ -3,9 +3,11 @@ extends Node3D
 const EAST_SITE := Vector3(8.1,0,-2.4)
 const FOOTPRINT := Rect2(-.98,-.98,1.96,2.04)
 const REACH := 13.0
-const RELOAD := 1.65
+const Tuning = preload("res://field_progression.gd")
+# 0.10.8: Kaleb 2026-11-30 08:50 ET, 3 damage every 1.65 s (wolf 1 bolt, boss 3).
+const RELOAD := Tuning.TOWER_RELOAD_SECONDS
 const BOLT_SPEED := 13.0
-const BOLT_DAMAGE := 2
+const BOLT_DAMAGE := Tuning.TOWER_BOLT_DAMAGE
 var world: Node3D
 var guard := StaticBody3D.new()
 var art: Node3D

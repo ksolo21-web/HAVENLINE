@@ -13,6 +13,7 @@ const FieldAudio = preload("res://field_audio.gd")
 var access: = preload("res://field_accessibility.gd").new()
 const FieldSave = preload("res://field_save.gd")
 const SaveScheduler = FieldSave.SaveScheduler
+const Tuning = preload("res://field_progression.gd")
 
 const HEARTH_OFFER: = "center_hearth"
 const UPGRADE_OFFER: = "orbit_upgrade"
@@ -586,7 +587,11 @@ func roster_resource_contact(body: Node3D, origin: Vector3, hit: Vector3) -> boo
 func truck_contact(body: Node3D, origin: Vector3, hit: Vector3) -> bool:
 	if not snow_truck.mounted or persist_blocked: return false
 	if body in trees or body in rocks:
-		return _verified_resource_contact(body, origin, hit, 3, true)
+		if not _verified_resource_contact(body, origin, hit, Tuning.TRUCK_RESOURCE_STRENGTH, true): return false
+		# 0.10.8: a tree felled by the blades credits its wood to the truck
+		# bed when it lands (see _credit_tree), the same as rocks' stone.
+		if body in trees and body.phase in ["falling", "ready_to_credit"]: body.set_meta(TRUCK_FELLED_META, true)
+		return true
 	if body is FieldEnemy and body in enemies and body.receive_hit(snow_truck.BLADE_DAMAGE, origin):
 		_event("player_attack", hit)
 		return true
@@ -604,8 +609,16 @@ func step_tree(dt: float) -> void :
 		if tree.phase == "ready_to_credit":
 			_credit_tree(tree)
 
+const TRUCK_FELLED_META: = "truck_felled"
 func _credit_tree(tree: ResourceTreeScript) -> void :
-	lifecycle.finish_harvest(tree)
+	var truck_felled: bool = tree.get_meta(TRUCK_FELLED_META, false)
+	tree.remove_meta(TRUCK_FELLED_META)
+	# Dismounted or wrecked by now: the wood drops on the ground as before
+	# (vehicle_collect also refuses a wrecked truck).
+	if truck_felled and snow_truck.mounted:
+		lifecycle.finish_harvest(tree, Vector3.INF, true)
+	else:
+		lifecycle.finish_harvest(tree)
 
 func _checkpoint_lifecycle() -> void :
 	if field_ready and persist_requested and not persist_blocked and has_method("_persist_world"):
