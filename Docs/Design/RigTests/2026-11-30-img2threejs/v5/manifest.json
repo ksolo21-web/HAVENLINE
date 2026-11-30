@@ -1,0 +1,71 @@
+{
+ "title": "Character 1 Coat A v5 (Warden v4-mobile FAIL fixes) - checkpoint",
+ "date": "2026-11-30",
+ "repo_state_read": {
+  "origin_main": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+  "branch": "alfred/c1-coatA-handfix-2026-11-30",
+  "branch_head_before_commit": "38725d26140484644060f166cc3ae515fcd9bf32"
+ },
+ "height": {
+  "game_actor_m": 1.75,
+  "coatA_player_only_m": 1.9016,
+  "shrink_0.920257_applied": false
+ },
+ "original_source": {
+  "path": "~/Downloads/Meshy_AI_Arctic_Aviator_20260817_texture.glb",
+  "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+  "bytes": 49634344,
+  "verified_unchanged": true,
+  "used": false
+ },
+ "glbs_off_repo": {
+  "c1_coatA_mobile_rigged_v5.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_rigged_v5.glb",
+   "sha256": "aaaaec1551fcd5d7eedd1d2ccb1d983af00d319084cc07d4243133aaec9cc069",
+   "bytes": 3337148
+  },
+  "c1_coatA_mobile_walking_v5.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_walking_v5.glb",
+   "sha256": "931e123f7235b9293468c526728b7bdaa2828fa688d0eb30705c9c044866476a",
+   "bytes": 3493512
+  },
+  "c1_coatA_mobile_running_v5.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_running_v5.glb",
+   "sha256": "520ef4bea9586e4c3ba121e4b1747d126c9803ba58e4876b9ec3f782c643eb46",
+   "bytes": 3462816
+  },
+  "c1_coatA_mobile_rigged_crowd_v5.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_rigged_crowd_v5.glb",
+   "sha256": "b3b0c2a80cff75fe5609395304bbbb252328c90fa4a0290a53d517572bcb0a1a",
+   "bytes": 1015844
+  },
+  "c1_coatA_mobile_walking_crowd_v5.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_walking_crowd_v5.glb",
+   "sha256": "47aeed5ef9e5848b110d29ece0f589c715543ce67eb09efc74053646b7dda23d",
+   "bytes": 1172200
+  },
+  "c1_coatA_mobile_running_crowd_v5.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_running_crowd_v5.glb",
+   "sha256": "2d9dd6c3a12f384d024d8f75bb7a8a114b507d2de0827b1220ddd005c2485850",
+   "bytes": 1141500
+  }
+ },
+ "in_repo_binary": {
+  "HavenlineLevel1/assets/tools/axe-thin-grip.glb": {
+   "path": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/axe-thin-grip.glb",
+   "sha256": "764ded17868c19ba9510d937c14c5d2513de60e43a28c0088aa97e025145b2c3",
+   "bytes": 22256
+  }
+ },
+ "build": {
+  "arrays": "mobile_work/arr_b1s.npz (arr_b1 + shard_fix)",
+  "rig_edits": "mobile_work/rig_edits_b1.json",
+  "atlas": "recolor_v5 -> paint_faces -> paint_specks",
+  "crowd": "crowd_lod.py on arr_b1s, TEX_DOWN=2"
+ },
+ "renders_box": [
+  "/workspace/c1-rig-test/handfix-loom/renders/v5/main1024",
+  "/workspace/c1-rig-test/handfix-loom/renders/v5/main4k"
+ ],
+ "paid_apis_or_credits_used": false
+}

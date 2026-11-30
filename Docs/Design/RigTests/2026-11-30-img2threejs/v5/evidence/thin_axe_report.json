@@ -1,0 +1,63 @@
+{
+ "source": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/axe.glb",
+ "source_sha256": "79a3c9e4d31c609f0dc552b8810ab4061256def22e2eb9e4cefc3c1a33f3677e",
+ "parts": {
+  "shaft": {
+   "vertices": 30,
+   "y_range": [
+    -0.4300000071525574,
+    0.27000001072883606
+   ],
+   "diameter_before_mm": 110.0,
+   "diameter_after_mm": 32.0,
+   "xz_scale": 0.29091
+  },
+  "butt_sleeve": {
+   "vertices": 30,
+   "y_range": [
+    -0.4399999976158142,
+    -0.25999999046325684
+   ],
+   "diameter_before_mm": 138.0,
+   "diameter_after_mm": 35.0,
+   "xz_scale": 0.25362
+  },
+  "upper_band_orange": {
+   "vertices": 30,
+   "y_range": [
+    -0.15000000596046448,
+    -0.05000000074505806
+   ],
+   "diameter_before_mm": 142.0,
+   "diameter_after_mm": 36.0,
+   "xz_scale": 0.25352
+  },
+  "lower_wrap_blue": {
+   "vertices": 30,
+   "y_range": [
+    -0.3100000023841858,
+    -0.20999999344348907
+   ],
+   "diameter_before_mm": 146.0,
+   "diameter_after_mm": 38.0,
+   "xz_scale": 0.26027
+  }
+ },
+ "output": "axe_variant/axe-thin-grip.glb",
+ "output_sha256": "764ded17868c19ba9510d937c14c5d2513de60e43a28c0088aa97e025145b2c3",
+ "output_bytes": 22256,
+ "triangles": 512,
+ "vertices": 364,
+ "bbox_min": [
+  -0.15000000596046448,
+  -0.4399999976158142,
+  -0.0949999988079071
+ ],
+ "bbox_max": [
+  0.3100000023841858,
+  0.27000001072883606,
+  0.0949999988079071
+ ],
+ "overall_length_m": 0.71,
+ "unchanged": "all y values, head/blade/edge/eye parts, colours, normals, indices, material, node"
+}

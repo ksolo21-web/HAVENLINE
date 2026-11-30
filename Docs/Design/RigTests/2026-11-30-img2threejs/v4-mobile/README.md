@@ -47,7 +47,7 @@ Godot 4.7.2 runtime check: one actor, ortho 6.5 game camera, 1024×1024, opengl3
 | resolution | 1024×1024 render viewport (not native 4K) |
 | renderer | Godot 4.7.2, opengl3 (Compatibility), Mesa llvmpipe (software) |
 | draw_calls | 1 per actor (no shadow pass); v3 was 2 |
-| triangles_or_primitives | 24,998 per actor. Against the global soft budget of 2,000,000, 48 active rigs use about 1.2 M. |
+| triangles_or_primitives | 24,998 per actor. ~~48-rig claim withdrawn~~ (Warden v4 FAIL #7: 48 × 25k = 1.2 M is about 2.7× the ~440k character share, not a fit). Coat A is player-only; see ../v5/README.md for the crowd LOD (48 × 8,778 = 421k). |
 | materials | 1 (v3: 2) |
 | texture_memory_if_measurable | about 25 MB per unique character in Godot (VRAM-compressed import) |
 | cpu_frame_time_if_measurable | not measured (software renderer; meaningless) |
@@ -129,7 +129,7 @@ Both hands are posed with a fast arm-chain IK (`tools/ik_props.py`; report in `e
 | Body/face/belt silhouette vs v3 | 10 | 9.0 (25k; small face/teeth smears, belt zipper slightly jagged) |
 | Trim recolour (Kaleb: no orange) | n/a | 8.5 (faint orange fringe at buckle, pale pocket accents, thin red cuff line) |
 | Game camera (ortho 13 / 6.5) | 9 | 9 (no visible loss at gameplay size) |
-| Mobile budget | 3 | 9.5 (25k tris, 1 material, 1 draw call, ~25 MB textures) |
+| Mobile budget | 3 | 9.5 (25k tris, 1 material, 1 draw call, ~25 MB textures is the LOSSLESS import; VRAM-compressed is ~4.2-4.9 MB, see ../v5) |
 | Walk/run clips | 9 | 9 (unchanged clips; checked in `previews/walk_run.jpg`) |
 | **Hands overall** | **≈8.2** | **≈8.3** |
 
