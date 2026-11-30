@@ -1,10 +1,12 @@
 extends "res://tests/field_route.gd"
-## Replay a real prior paid camp, including its seven already-earned banked notes.
+## Replay a current (v17) paid camp with seven banked notes; a pre-v17 copy of it must reset.
 const Profile=preload("res://tests/lifecycle_test_profile.gd")
 const Save=preload("res://field_save.gd")
 const Guard=preload("res://opening_save.gd")
 const SELF="res://tests/qa_warehouse_controls.gd"
-const FIXTURE="res://tests/fixtures/storehouse-cash-build11.json"
+const FIXTURE="res://tests/fixtures/storehouse-cash-v17.json"
+const LEGACY_FIXTURE="res://tests/fixtures/storehouse-cash-build11.json"
+const Progress=preload("res://field_progression.gd")
 var dock
 var checks:Dictionary={}
 func check(label:String,value:bool)->void:
@@ -51,24 +53,43 @@ func walk_to(target:Vector3)->bool:
 	return false
 
 func run()->void:
-	if not "--warehouse-ui" in OS.get_cmdline_user_args():
+	var stage_args:=OS.get_cmdline_user_args()
+	if not ("--warehouse-ui" in stage_args or "--warehouse-reset" in stage_args):
 		var directory:=Profile.make_directory()
 		if directory.is_empty():quit(2);return
 		var file:=FileAccess.open(directory.path_join(Save.PRIMARY),FileAccess.WRITE)
 		file.store_buffer(FileAccess.get_file_as_bytes(FIXTURE))
 		file.close()
-		var code:=Profile.child(SELF,directory,"--warehouse-ui")
+		var code_v17:=Profile.child(SELF,directory,"--warehouse-ui")
 		Profile.remove_owned(directory)
-		quit(code)
+		# Second stage: the same camp as a pre-v17 (v9) save starts fresh with no cash.
+		var legacy:=FileAccess.get_file_as_bytes(LEGACY_FIXTURE)
+		var dir2:=Profile.make_directory()
+		if dir2.is_empty() or legacy.is_empty():quit(2);return
+		var old:=FileAccess.open(dir2.path_join(Save.PRIMARY),FileAccess.WRITE)
+		old.store_buffer(legacy)
+		old.close()
+		var code_reset:=Profile.child(SELF,dir2,"--warehouse-reset")
+		var backup:=dir2.path_join(Progress.PLAYGROUND_RESET_BACKUP)
+		var moved_aside:=FileAccess.file_exists(backup) and FileAccess.get_file_as_bytes(backup)==legacy
+		print("CAMP_WAREHOUSE_LEGACY ",JSON.stringify({"v9 save is moved aside byte-for-byte":moved_aside}))
+		if not moved_aside:
+			push_error("v9 save is moved aside byte-for-byte")
+			code_reset=maxi(code_reset,1)
+		Profile.remove_owned(dir2)
+		quit(maxi(code_v17,code_reset))
 		return
 	if not Guard.new().configure(OS.get_cmdline_user_args()):quit(2);return
+	if "--warehouse-reset" in OS.get_cmdline_user_args():
+		await reset_stage()
+		return
 	field=load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
 	current_scene=field
 	for i in 5:await physics_frame
 	dock=field.opening_hud.camp_dock
 	var book=field.inventory
-	check("old earned cash remains in the storehouse",book.house_goods().money==7 and book.hand_goods().money==0)
+	check("earned cash in a current save remains in the storehouse",book.house_goods().money==7 and book.hand_goods().money==0 and not field.field_save.playground_reset)
 	camera=field.camera
 	origin=root.get_visible_rect().size*Vector2(.29,.70)
 	field.actor.global_position=field.depot.apron.global_position
@@ -105,6 +126,24 @@ func run()->void:
 	await pick("character_open")
 	check("original model can be reselected",await pick("character_1") and field.player_character()==1)
 	print("CAMP_WAREHOUSE_CONTROLS ",JSON.stringify(checks))
+	await Profile.drain_field_audio(self,field)
+	field.queue_free()
+	await process_frame
+	await process_frame
+	quit(int(checks.values().has(false)))
+
+func reset_stage()->void:
+	field=load("res://field_opening.tscn").instantiate()
+	root.add_child(field)
+	current_scene=field
+	for i in 5:await physics_frame
+	var book=field.inventory
+	# Inventory.configure() seeds paid with every offer at zero, so "no payments"
+	# means every paid amount is 0.
+	var unpaid:bool=book.paid.values().all(func(cost:Dictionary):return cost.values().all(func(n):return int(n)==0))
+	check("v9 save starts fresh",field.field_save.playground_reset and book.build_order.is_empty() and unpaid)
+	check("no cash carried from the v9 save",book.house_goods().money==0 and book.hand_goods().money==0 and int(book.settlement.house_cash)==0 and int(book.settlement.pocket_cash)==0)
+	print("CAMP_WAREHOUSE_RESET ",JSON.stringify({"checks":checks,"playground_reset":field.field_save.playground_reset,"build_order":book.build_order,"paid":book.paid}))
 	await Profile.drain_field_audio(self,field)
 	field.queue_free()
 	await process_frame
