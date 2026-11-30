@@ -659,7 +659,8 @@ func collect_drops(rows:Array[Dictionary]) -> void:
 
 func show_blade_load(tokens: Array[String]) -> void:
 	for token in tokens:
-		var parcel: Node3D = world.drops[token].mesh
+		var drop: Dictionary = world.drops[token]
+		var parcel: Node3D = drop.mesh
 		if world.access.values.reduced_motion or blade_load_visuals >= MAX_BLADE_LOAD_VISUALS:
 			world._remove_drop(token)
 			continue
@@ -667,6 +668,15 @@ func show_blade_load(tokens: Array[String]) -> void:
 		blade_load_visuals += 1
 		var origin := parcel.global_position
 		var tween := create_tween()
+		var rest := float(drop.get("rest", 0.0))
+		if rest > 0.0:
+			# Issue 4: land on the ground (same 0.3 s arc as _step_drops), rest, then fly.
+			var ground: Vector3 = parcel.get_parent().to_global(drop.at)
+			tween.tween_method(func(t: float):
+				parcel.global_position = origin.lerp(ground, t) + Vector3.UP * .3 * sin(PI * t)
+			, 0., 1., .3)
+			tween.tween_interval(rest)
+			origin = ground
 		tween.tween_method(func(t: float):
 			var bed := body.to_global(Vector3(0., 1.42, .76))
 			parcel.global_position = origin.lerp(bed, smoothstep(0., 1., t)) + Vector3.UP * .5 * sin(PI * t)

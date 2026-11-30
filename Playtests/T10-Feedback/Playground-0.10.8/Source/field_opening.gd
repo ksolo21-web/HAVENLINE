@@ -691,7 +691,7 @@ func _step_drops(dt: float) -> void :
 		if unit.position != next: unit.position = next
 		if was_airborne and t >= 1.0 and drop.kind == "crude_oil":
 			_event("drop_crude_oil", unit.global_position, "drop_fuel")
-		if t < 1.0 or reset_time > 0.0: continue
+		if t < 1.0 or reset_time > 0.0 or float(drop.age) < 0.3 + float(drop.get("rest", 0.0)): continue
 		var distance: = snow_truck.pickup_distance_squared(unit.position) if snow_truck.mounted else actor.position.distance_squared_to(unit.position)
 		var pickup_limit: = 1.05 if snow_truck.mounted else PICKUP_RADIUS
 		if distance <= pickup_limit * pickup_limit and field_env.travel_clear(actor.position, unit.position, 0.06):
