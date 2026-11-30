@@ -1,0 +1,614 @@
+{
+  "candidate": "cec9ec89096b4e2bfb7494456f6b4a0c06da8980",
+  "prototype_patch_commit": "a95ce40897dd77178a86a38db858e83d44239866",
+  "four_phases": {
+    "sale": {
+      "carried": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 9,
+        "metal": 0,
+        "slate": 0,
+        "stone": 6,
+        "wood": 14
+      },
+      "checks": {
+        "advanced storehouse": true,
+        "authentic existing first storage": true,
+        "cooked real meat": true,
+        "crossed south gate to quarry": true,
+        "gathered native stone to cover three remaining bills": true,
+        "gathered timber for both tiers, east and cooker": true,
+        "had actual spare carried raw meat": true,
+        "left and re-entered upgrade floor": true,
+        "meal reached a genuine pickup or counter location": true,
+        "opened east with real gathered stock": true,
+        "paid cooker": true,
+        "paid order and one conserved coin": true,
+        "reached active pine": true,
+        "reached cooker purchase plot": true,
+        "reached customer service": true,
+        "reached input approach": true,
+        "reached output approach": true,
+        "reinforced storehouse": true,
+        "returned to storehouse upgrade site": true,
+        "walked around hearth to east plot": true
+      },
+      "order": [
+        "center_hearth",
+        "expansion_1",
+        "storage_wood",
+        "storage_stone",
+        "storage_meat",
+        "expansion_2",
+        "camp_cooker"
+      ],
+      "paid": {
+        "camp_cooker": {
+          "stone": 8,
+          "wood": 12
+        },
+        "center_hearth": {
+          "wood": 20
+        },
+        "expansion_1": {
+          "stone": 6,
+          "wood": 12
+        },
+        "expansion_2": {
+          "stone": 10,
+          "wood": 15
+        },
+        "meal_conveyor": {
+          "stone": 0,
+          "wood": 0
+        },
+        "orbit_upgrade": {
+          "meat": 0,
+          "stone": 0
+        },
+        "quarry_drill": {
+          "stone": 0,
+          "wood": 0
+        },
+        "saw_bench": {
+          "stone": 0,
+          "wood": 0
+        },
+        "snow_garage": {
+          "stone": 0,
+          "wood": 0
+        },
+        "snow_truck": {
+          "stone": 0,
+          "wood": 0
+        },
+        "storage_meat": {
+          "meat": 5,
+          "wood": 7
+        },
+        "storage_stone": {
+          "stone": 6,
+          "wood": 8
+        },
+        "storage_wood": {
+          "wood": 10
+        },
+        "supply_conveyors": {
+          "stone": 0,
+          "wood": 0
+        },
+        "watchtower": {
+          "stone": 0,
+          "wood": 0
+        }
+      },
+      "physics_ticks": 4319,
+      "route": [
+        {
+          "actual": "(-2.662332, 0.0, 2.635381)",
+          "reached": true,
+          "target": "(-2.52, 0.0, 2.65)",
+          "tick": 84
+        },
+        {
+          "actual": "(0.12134, 0.0, 3.206173)",
+          "reached": true,
+          "target": "(0.0, 0.0, 3.2)",
+          "tick": 135
+        },
+        {
+          "actual": "(-0.008417, 0.0, 7.10051)",
+          "reached": true,
+          "target": "(0.0, 0.0, 7.0)",
+          "tick": 189
+        },
+        {
+          "actual": "(-2.094919, 0.0, 8.039613)",
+          "reached": true,
+          "target": "(-2.0, 0.0, 8.0)",
+          "tick": 227
+        },
+        {
+          "actual": "(-2.30867, 0.0, 10.49791)",
+          "reached": true,
+          "target": "(-2.3, 0.0, 10.35)",
+          "tick": 267
+        },
+        {
+          "actual": "(-5.240252, 0.0, 9.091107)",
+          "reached": true,
+          "target": "(-5.17, 0.0, 9.15)",
+          "tick": 2088
+        },
+        {
+          "actual": "(-2.387573, 0.0, 7.375344)",
+          "reached": true,
+          "target": "(-2.5, 0.0, 7.4)",
+          "tick": 3308
+        },
+        {
+          "actual": "(0.09417, 0.0, 6.985196)",
+          "reached": true,
+          "target": "(0.0, 0.0, 7.0)",
+          "tick": 3348
+        },
+        {
+          "actual": "(-0.0059, 0.0, 2.444103)",
+          "reached": true,
+          "target": "(0.0, 0.0, 2.55)",
+          "tick": 3408
+        },
+        {
+          "actual": "(-2.329681, 0.0, 2.569117)",
+          "reached": true,
+          "target": "(-2.2, 0.0, 2.55)",
+          "tick": 3447
+        },
+        {
+          "actual": "(-2.147178, 0.0, 0.526797)",
+          "reached": true,
+          "target": "(-2.18, 0.0, 0.65)",
+          "tick": 3484
+        },
+        {
+          "actual": "(-2.460845, 0.0, 2.72081)",
+          "reached": true,
+          "target": "(-2.4, 0.0, 2.6)",
+          "tick": 3580
+        },
+        {
+          "actual": "(-2.134455, 0.0, 0.532128)",
+          "reached": true,
+          "target": "(-2.18, 0.0, 0.65)",
+          "tick": 3624
+        },
+        {
+          "actual": "(-2.26833, 0.0, 2.698551)",
+          "reached": true,
+          "target": "(-2.2, 0.0, 2.55)",
+          "tick": 3718
+        },
+        {
+          "actual": "(2.51176, 0.0, 2.530478)",
+          "reached": true,
+          "target": "(2.35, 0.0, 2.55)",
+          "tick": 3782
+        },
+        {
+          "actual": "(2.597711, 0.0, -1.178245)",
+          "reached": true,
+          "target": "(2.6, 0.0, -1.05)",
+          "tick": 3834
+        },
+        {
+          "actual": "(2.863322, 0.0, -3.885804)",
+          "reached": true,
+          "target": "(2.85, 0.0, -3.75)",
+          "tick": 3918
+        },
+        {
+          "actual": "(0.475025, 0.0, -5.136189)",
+          "reached": true,
+          "target": "(0.55, 0.0, -5.1)",
+          "tick": 3960
+        },
+        {
+          "actual": "(-0.342274, 0.0, -5.045635)",
+          "reached": true,
+          "target": "(-0.39, 0.0, -5.04)",
+          "tick": 4027
+        },
+        {
+          "actual": "(1.62653, 0.0, -5.101466)",
+          "reached": true,
+          "target": "(1.49, 0.0, -5.04)",
+          "tick": 4189
+        },
+        {
+          "actual": "(2.931147, 0.0, -4.242404)",
+          "reached": true,
+          "target": "(2.85, 0.0, -4.3)",
+          "tick": 4224
+        },
+        {
+          "actual": "(2.785257, 0.0, -7.543803)",
+          "reached": true,
+          "target": "(2.8, 0.0, -7.46)",
+          "tick": 4275
+        }
+      ],
+      "seconds": 71.9833333333333,
+      "settlement": {
+        "banked_cash": 0,
+        "cooked": 2,
+        "counter_stock": 0,
+        "pocket_cash": 0,
+        "served": 1,
+        "till": 1,
+        "worker_cash": 0,
+        "worker_deliveries": 1,
+        "worker_first_delivery_retained": true
+      },
+      "stored": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 4,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 14
+      },
+      "log_sha256": "59abfa75cb70a415ae2c2c15d8ca2ee6e1e6fbe0b9f19f511519fbc71cbd3b7d"
+    },
+    "till_reopen": {
+      "carried": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 9,
+        "metal": 0,
+        "slate": 0,
+        "stone": 6,
+        "wood": 14
+      },
+      "checks": {
+        "paid sale and exactly one coin restore": true
+      },
+      "order": [
+        "center_hearth",
+        "expansion_1",
+        "storage_wood",
+        "storage_stone",
+        "storage_meat",
+        "expansion_2",
+        "camp_cooker"
+      ],
+      "paid": {
+        "camp_cooker": {
+          "stone": 8,
+          "wood": 12
+        },
+        "center_hearth": {
+          "wood": 20
+        },
+        "expansion_1": {
+          "stone": 6,
+          "wood": 12
+        },
+        "expansion_2": {
+          "stone": 10,
+          "wood": 15
+        },
+        "meal_conveyor": {
+          "stone": 0,
+          "wood": 0
+        },
+        "orbit_upgrade": {
+          "meat": 0,
+          "stone": 0
+        },
+        "quarry_drill": {
+          "stone": 0,
+          "wood": 0
+        },
+        "saw_bench": {
+          "stone": 0,
+          "wood": 0
+        },
+        "snow_garage": {
+          "stone": 0,
+          "wood": 0
+        },
+        "snow_truck": {
+          "stone": 0,
+          "wood": 0
+        },
+        "storage_meat": {
+          "meat": 5,
+          "wood": 7
+        },
+        "storage_stone": {
+          "stone": 6,
+          "wood": 8
+        },
+        "storage_wood": {
+          "wood": 10
+        },
+        "supply_conveyors": {
+          "stone": 0,
+          "wood": 0
+        },
+        "watchtower": {
+          "stone": 0,
+          "wood": 0
+        }
+      },
+      "physics_ticks": 4,
+      "route": [],
+      "seconds": 0.0666666666666667,
+      "settlement": {
+        "banked_cash": 0,
+        "cooked": 2,
+        "counter_stock": 0,
+        "pocket_cash": 0,
+        "served": 1,
+        "till": 1,
+        "worker_cash": 0,
+        "worker_deliveries": 1,
+        "worker_first_delivery_retained": true
+      },
+      "stored": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 4,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 14
+      },
+      "log_sha256": "cd133c2ae84e7c9302d39bfd8234508d351fca66a0b001a2132dd5d59233520c"
+    },
+    "bank": {
+      "carried": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 9,
+        "metal": 0,
+        "slate": 0,
+        "stone": 6,
+        "wood": 14
+      },
+      "checks": {
+        "earned sale and rescue ready for banking": true,
+        "normal path to bank apron": true,
+        "one coin leaves till by genuine pickup": true,
+        "sole coin banked without double credit": true
+      },
+      "order": [
+        "center_hearth",
+        "expansion_1",
+        "storage_wood",
+        "storage_stone",
+        "storage_meat",
+        "expansion_2",
+        "camp_cooker"
+      ],
+      "paid": {
+        "camp_cooker": {
+          "stone": 8,
+          "wood": 12
+        },
+        "center_hearth": {
+          "wood": 20
+        },
+        "expansion_1": {
+          "stone": 6,
+          "wood": 12
+        },
+        "expansion_2": {
+          "stone": 10,
+          "wood": 15
+        },
+        "meal_conveyor": {
+          "stone": 0,
+          "wood": 0
+        },
+        "orbit_upgrade": {
+          "meat": 0,
+          "stone": 0
+        },
+        "quarry_drill": {
+          "stone": 0,
+          "wood": 0
+        },
+        "saw_bench": {
+          "stone": 0,
+          "wood": 0
+        },
+        "snow_garage": {
+          "stone": 0,
+          "wood": 0
+        },
+        "snow_truck": {
+          "stone": 0,
+          "wood": 0
+        },
+        "storage_meat": {
+          "meat": 5,
+          "wood": 7
+        },
+        "storage_stone": {
+          "stone": 6,
+          "wood": 8
+        },
+        "storage_wood": {
+          "wood": 10
+        },
+        "supply_conveyors": {
+          "stone": 0,
+          "wood": 0
+        },
+        "watchtower": {
+          "stone": 0,
+          "wood": 0
+        }
+      },
+      "physics_ticks": 275,
+      "route": [
+        {
+          "actual": "(2.886195, 0.0, -4.128689)",
+          "reached": true,
+          "target": "(2.85, 0.0, -4.3)",
+          "tick": 69
+        },
+        {
+          "actual": "(2.849143, 0.0, 2.758428)",
+          "reached": true,
+          "target": "(2.85, 0.0, 2.6)",
+          "tick": 151
+        },
+        {
+          "actual": "(-2.600071, 0.0, 2.589663)",
+          "reached": true,
+          "target": "(-2.45, 0.0, 2.6)",
+          "tick": 220
+        },
+        {
+          "actual": "(-3.608657, 0.0, -1.327121)",
+          "reached": true,
+          "target": "(-3.57, 0.0, -1.16)",
+          "tick": 275
+        }
+      ],
+      "seconds": 4.58333333333333,
+      "settlement": {
+        "banked_cash": 1,
+        "cooked": 4,
+        "counter_stock": 0,
+        "pocket_cash": 0,
+        "served": 1,
+        "till": 0,
+        "worker_cash": 0,
+        "worker_deliveries": 1,
+        "worker_first_delivery_retained": true
+      },
+      "stored": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 8,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 14
+      },
+      "log_sha256": "f6badd2369c183256841e35d8526630da0e1550dc37c40e8d31e013eb83d2b87"
+    },
+    "bank_reopen": {
+      "carried": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 9,
+        "metal": 0,
+        "slate": 0,
+        "stone": 6,
+        "wood": 14
+      },
+      "checks": {
+        "authentic rescue, first sale, and banked cash survive restart": true
+      },
+      "order": [
+        "center_hearth",
+        "expansion_1",
+        "storage_wood",
+        "storage_stone",
+        "storage_meat",
+        "expansion_2",
+        "camp_cooker"
+      ],
+      "paid": {
+        "camp_cooker": {
+          "stone": 8,
+          "wood": 12
+        },
+        "center_hearth": {
+          "wood": 20
+        },
+        "expansion_1": {
+          "stone": 6,
+          "wood": 12
+        },
+        "expansion_2": {
+          "stone": 10,
+          "wood": 15
+        },
+        "meal_conveyor": {
+          "stone": 0,
+          "wood": 0
+        },
+        "orbit_upgrade": {
+          "meat": 0,
+          "stone": 0
+        },
+        "quarry_drill": {
+          "stone": 0,
+          "wood": 0
+        },
+        "saw_bench": {
+          "stone": 0,
+          "wood": 0
+        },
+        "snow_garage": {
+          "stone": 0,
+          "wood": 0
+        },
+        "snow_truck": {
+          "stone": 0,
+          "wood": 0
+        },
+        "storage_meat": {
+          "meat": 5,
+          "wood": 7
+        },
+        "storage_stone": {
+          "stone": 6,
+          "wood": 8
+        },
+        "storage_wood": {
+          "wood": 10
+        },
+        "supply_conveyors": {
+          "stone": 0,
+          "wood": 0
+        },
+        "watchtower": {
+          "stone": 0,
+          "wood": 0
+        }
+      },
+      "physics_ticks": 4,
+      "route": [],
+      "seconds": 0.0666666666666667,
+      "settlement": {
+        "banked_cash": 1,
+        "cooked": 4,
+        "counter_stock": 0,
+        "pocket_cash": 0,
+        "served": 1,
+        "till": 0,
+        "worker_cash": 0,
+        "worker_deliveries": 1,
+        "worker_first_delivery_retained": true
+      },
+      "stored": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 8,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 14
+      },
+      "log_sha256": "6d47f4acb6068d3444d0d848c0e8b37b012d0304bfa30afcd8e5a510f7206ce4"
+    }
+  }
+}
