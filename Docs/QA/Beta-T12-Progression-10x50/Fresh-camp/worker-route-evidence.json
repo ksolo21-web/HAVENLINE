@@ -1,0 +1,282 @@
+{
+  "source": "cec9ec89096b4e2bfb7494456f6b4a0c06da8980",
+  "engine": "Godot 4.7.2 ed1daf0bf headless",
+  "source_overrides": [],
+  "normal_input": {
+    "carried": {
+      "coal": 0,
+      "fuel": 0,
+      "meat": 11,
+      "metal": 0,
+      "slate": 0,
+      "stone": 0,
+      "wood": 11
+    },
+    "checks": {
+      "actual worker delivery received": true,
+      "authentic storehouse save without rescue": true,
+      "earned enough carried wood via native contacts": true,
+      "moved clear of worker harvesting and delivery": true,
+      "one durable token credited as wood": true,
+      "paid actual rescue once and reached waiting survivor": true,
+      "paid rescue amount retained with worker alive": true,
+      "reached rescue floor through ordinary steering": true,
+      "through south gate to living pine": true
+    },
+    "order": [
+      "center_hearth",
+      "expansion_1",
+      "storage_wood"
+    ],
+    "paid": {
+      "camp_cooker": {
+        "stone": 0,
+        "wood": 0
+      },
+      "center_hearth": {
+        "wood": 20
+      },
+      "expansion_1": {
+        "stone": 6,
+        "wood": 12
+      },
+      "expansion_2": {
+        "stone": 0,
+        "wood": 0
+      },
+      "meal_conveyor": {
+        "stone": 0,
+        "wood": 0
+      },
+      "orbit_upgrade": {
+        "meat": 0,
+        "stone": 0
+      },
+      "quarry_drill": {
+        "stone": 0,
+        "wood": 0
+      },
+      "saw_bench": {
+        "stone": 0,
+        "wood": 0
+      },
+      "snow_garage": {
+        "stone": 0,
+        "wood": 0
+      },
+      "snow_truck": {
+        "stone": 0,
+        "wood": 0
+      },
+      "storage_meat": {
+        "meat": 0,
+        "wood": 0
+      },
+      "storage_stone": {
+        "stone": 0,
+        "wood": 0
+      },
+      "storage_wood": {
+        "wood": 10
+      },
+      "supply_conveyors": {
+        "stone": 0,
+        "wood": 0
+      },
+      "watchtower": {
+        "stone": 0,
+        "wood": 0
+      }
+    },
+    "physics_ticks": 1828,
+    "route": [
+      {
+        "actual": "(-2.463111, 0.0, 2.818099)",
+        "reached": true,
+        "target": "(-2.52, 0.0, 2.65)",
+        "tick": 89
+      },
+      {
+        "actual": "(0.105565, 0.0, 3.213465)",
+        "reached": true,
+        "target": "(0.0, 0.0, 3.2)",
+        "tick": 130
+      },
+      {
+        "actual": "(-0.008814, 0.0, 7.122765)",
+        "reached": true,
+        "target": "(0.0, 0.0, 7.0)",
+        "tick": 184
+      },
+      {
+        "actual": "(-2.586456, 0.0, 8.234882)",
+        "reached": true,
+        "target": "(-2.5, 0.0, 8.2)",
+        "tick": 227
+      },
+      {
+        "actual": "(-5.249079, 0.0, 9.178012)",
+        "reached": true,
+        "target": "(-5.17, 0.0, 9.15)",
+        "tick": 270
+      },
+      {
+        "actual": "(-5.347388, 0.0, 10.70142)",
+        "reached": true,
+        "target": "(-5.37, 0.0, 10.62)",
+        "tick": 985
+      },
+      {
+        "actual": "(-2.373725, 0.0, 8.087128)",
+        "reached": true,
+        "target": "(-2.45, 0.0, 8.17)",
+        "tick": 1041
+      },
+      {
+        "actual": "(0.099648, 0.0, 6.954452)",
+        "reached": true,
+        "target": "(0.0, 0.0, 7.0)",
+        "tick": 1083
+      },
+      {
+        "actual": "(-0.00685, 0.0, 2.382575)",
+        "reached": true,
+        "target": "(0.0, 0.0, 2.55)",
+        "tick": 1143
+      },
+      {
+        "actual": "(2.388732, 0.0, 2.566998)",
+        "reached": true,
+        "target": "(2.3, 0.0, 2.55)",
+        "tick": 1183
+      }
+    ],
+    "seconds": 30.4666666666667,
+    "stored": {
+      "coal": 0,
+      "fuel": 0,
+      "meat": 2,
+      "metal": 0,
+      "slate": 0,
+      "stone": 0,
+      "wood": 5
+    },
+    "worker": {
+      "actor": "(-3.04618, 0.0, -1.175238)",
+      "deliveries": 1,
+      "hp": 18,
+      "paid_wood": 8,
+      "phase": "bin_delivery",
+      "rescued": true,
+      "tokens": [
+        "wood-91"
+      ]
+    },
+    "engine_diagnostics": [],
+    "log_sha256": "d977fe8781c281f010117f9fca4e0b58f095bf416d339eec84bc873dc8fc4cb2"
+  },
+  "cold_reopen": {
+    "carried": {
+      "coal": 0,
+      "fuel": 0,
+      "meat": 11,
+      "metal": 0,
+      "slate": 0,
+      "stone": 0,
+      "wood": 11
+    },
+    "checks": {
+      "paid rescue and exactly one credited worker token survive restart": true
+    },
+    "order": [
+      "center_hearth",
+      "expansion_1",
+      "storage_wood"
+    ],
+    "paid": {
+      "camp_cooker": {
+        "stone": 0,
+        "wood": 0
+      },
+      "center_hearth": {
+        "wood": 20
+      },
+      "expansion_1": {
+        "stone": 6,
+        "wood": 12
+      },
+      "expansion_2": {
+        "stone": 0,
+        "wood": 0
+      },
+      "meal_conveyor": {
+        "stone": 0,
+        "wood": 0
+      },
+      "orbit_upgrade": {
+        "meat": 0,
+        "stone": 0
+      },
+      "quarry_drill": {
+        "stone": 0,
+        "wood": 0
+      },
+      "saw_bench": {
+        "stone": 0,
+        "wood": 0
+      },
+      "snow_garage": {
+        "stone": 0,
+        "wood": 0
+      },
+      "snow_truck": {
+        "stone": 0,
+        "wood": 0
+      },
+      "storage_meat": {
+        "meat": 0,
+        "wood": 0
+      },
+      "storage_stone": {
+        "stone": 0,
+        "wood": 0
+      },
+      "storage_wood": {
+        "wood": 10
+      },
+      "supply_conveyors": {
+        "stone": 0,
+        "wood": 0
+      },
+      "watchtower": {
+        "stone": 0,
+        "wood": 0
+      }
+    },
+    "physics_ticks": 4,
+    "route": [],
+    "seconds": 0.0666666666666667,
+    "stored": {
+      "coal": 0,
+      "fuel": 0,
+      "meat": 2,
+      "metal": 0,
+      "slate": 0,
+      "stone": 0,
+      "wood": 5
+    },
+    "worker": {
+      "actor": "(-2.7, 0.0, 1.72)",
+      "deliveries": 1,
+      "hp": 18,
+      "paid_wood": 8,
+      "phase": "bin_delivery",
+      "rescued": true,
+      "tokens": [
+        "wood-91"
+      ]
+    },
+    "engine_diagnostics": [],
+    "log_sha256": "caba9ffcb8c934142fdf2b2101bc88e49609df4557195a2de9250364cbafe476"
+  }
+}

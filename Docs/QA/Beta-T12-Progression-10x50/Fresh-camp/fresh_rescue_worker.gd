@@ -1,0 +1,99 @@
+extends SceneTree
+const QA = preload("res://tests/lifecycle_test_profile.gd")
+const HOME := Vector2(350, 440)
+const ID := 23
+var game
+var checks := {}
+var route := []
+var ticks := 0
+
+func _initialize() -> void: call_deferred("run")
+
+func sample(n: int) -> void:
+	for i in n:
+		await physics_frame
+		ticks += 1
+
+func touch(down: bool) -> void:
+	var ev := InputEventScreenTouch.new()
+	ev.index = ID
+	ev.position = HOME
+	ev.pressed = down
+	game._input(ev)
+
+func visit(to: Vector3) -> bool:
+	touch(true)
+	var reached := false
+	for i in 255:
+		var here: Vector3 = game.actor.global_position
+		var delta := to - here
+		delta.y = 0
+		if delta.length() < .32:
+			reached = true
+			break
+		var right: Vector3 = game.camera.global_basis.x
+		var toward := right.cross(Vector3.UP)
+		var stick := Vector2(delta.dot(right), delta.dot(toward)).normalized()
+		var ev := InputEventScreenDrag.new()
+		ev.index = ID
+		ev.position = HOME + stick * 75
+		game._input(ev)
+		await sample(1)
+	touch(false)
+	await sample(12)
+	route.append({"target":str(to),"reached":reached,"actual":str(game.actor.global_position),"tick":ticks})
+	return reached
+
+func until(condition: Callable, limit: int) -> bool:
+	for n in limit:
+		if condition.call(): return true
+		if game.persist_blocked: return false
+		await sample(1)
+	return condition.call()
+
+func walk_path(targets: Array[Vector3]) -> bool:
+	for point in targets:
+		if not await visit(point): return false
+	return true
+
+func rescue_route() -> void:
+	var ledger = game.inventory
+	checks["authentic storehouse save without rescue"] = not game.persist_blocked and ledger.build_order == ["center_hearth","expansion_1","storage_wood"] and not ledger.settlement.survivor_paid and not ledger.settlement.rescued and ledger.settlement.worker_deliveries==0
+	checks["through south gate to living pine"] = await walk_path([Vector3(-2.52,0,2.65),Vector3(0,0,3.2),Vector3(0,0,7.0),Vector3(-2.5,0,8.2),Vector3(-5.17,0,9.15)])
+	if not checks["through south gate to living pine"]: return
+	checks["earned enough carried wood via native contacts"] = await until(func():return ledger.carried.wood>=ledger.survivor_cost,5400)
+	if not checks["earned enough carried wood via native contacts"]: return
+	checks["reached rescue floor through ordinary steering"] = await visit(Vector3(-5.37,0,10.62))
+	checks["paid actual rescue once and reached waiting survivor"] = await until(func():return ledger.settlement.survivor_paid and ledger.settlement.rescued,1200)
+	if not checks["paid actual rescue once and reached waiting survivor"]: return
+	checks["moved clear of worker harvesting and delivery"] = await walk_path([Vector3(-2.45,0,8.17),Vector3(0,0,7.0),Vector3(0,0,2.55),Vector3(2.3,0,2.55)])
+	checks["actual worker delivery received"] = await until(func():return ledger.settlement.worker_deliveries>0,12000)
+	if checks["actual worker delivery received"]:
+		var ids: Array = ledger.settlement.worker_receipts
+		checks["one durable token credited as wood"] = ledger.settlement.worker_deliveries==1 and ids.size()==1 and ledger.collected.get(ids[0])=="wood" and ledger.settlement.worker_carry_token==""
+	checks["paid rescue amount retained with worker alive"] = ledger.settlement.survivor_wood==ledger.survivor_cost and ledger.settlement.survivor_hp>0 and not game.persist_blocked
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var guard = QA.Profile.new()
+	if not guard.configure(args):
+		quit(2)
+		return
+	if change_scene_to_file("res://field_opening.tscn") != OK:
+		quit(2)
+		return
+	await scene_changed
+	game = current_scene
+	await sample(4)
+	var ledger = game.inventory
+	if "--worker-reopen" in args:
+		var ids: Array = ledger.settlement.worker_receipts
+		checks["paid rescue and exactly one credited worker token survive restart"] = not game.persist_blocked and ledger.settlement.rescued and ledger.settlement.worker_deliveries==1 and ids.size()==1 and ledger.collected.get(ids[0])=="wood"
+	else:
+		await rescue_route()
+	var witness := {"checks":checks,"route":route,"physics_ticks":ticks,"seconds":ticks/60.0,"carried":ledger.carried,"stored":ledger.stored,"order":ledger.build_order,"paid":ledger.paid,"worker":{"phase":game.survivor.phase,"actor":str(game.survivor.actor.global_position),"rescued":ledger.settlement.rescued,"paid_wood":ledger.settlement.survivor_wood,"tokens":ledger.settlement.worker_receipts,"deliveries":ledger.settlement.worker_deliveries,"hp":ledger.settlement.survivor_hp}}
+	print("T12_OPENING ",JSON.stringify(witness))
+	await QA.drain_field_audio(self,game)
+	game.queue_free()
+	for i in 8: await process_frame
+	quit(1 if checks.values().has(false) else 0)
