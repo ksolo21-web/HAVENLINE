@@ -5,6 +5,7 @@ const WOOD_REGROW_SECONDS: = ResourceTree.REGROW_SECONDS
 const MiningResources = preload("res://mining_resources.gd")
 const Inventory = preload("res://field_inventory.gd")
 const HarvestYields = preload("res://field_harvest_yields.gd")
+const MiningBreak = preload("res://mining_break.gd")
 const DROP_LIFETIME_SECONDS: = 100.0
 const VERSION: = 3
 const V1_PLAYER_MAX_HP: = 4
@@ -64,6 +65,11 @@ func finish_harvest(node: Node3D, collector: = Vector3.INF, into_truck: = false)
 	deplete(node)
 	world._event("deplete_" + kind, node.global_position)
 	var tokens: Array[String] = world._make_drops(kind, node.global_position, amount, true, collector)
+	if kind != "wood":
+		# Issue 4: a broken rock's stones land and rest on the ground for
+		# BROKEN_STONE_REST_SECONDS before pickup or the flight into the truck.
+		for token in tokens:
+			if world.drops.has(token): world.drops[token]["rest"] = MiningBreak.BROKEN_STONE_REST_SECONDS
 	var loaded_tokens: Array[String] = []
 	if into_truck:
 		# The blade and its scoop encounter the material in the same tick.
