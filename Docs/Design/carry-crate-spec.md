@@ -3,7 +3,7 @@
 **For:** Loom (art), copy Alfred  
 **Author:** Compass (design)  
 **Date:** 30 Nov 2026, America/New_York  
-**Updated:** 30 Nov 2026, America/New_York — companions 2–4 stay at 1.75 m; every walk-through opening is at least 2.0 m clear  
+**Updated:** 30 Nov 2026, America/New_York — Coat A crate top follows Loom's measured 1.565 m chin; 1.75 m survivor chin is measure-on-rig  
 **Status:** Design decision. Doc only; no engine change in this work.  
 **Scope:** The carry prop for Coat A / Character 1 renders, plus a post-0.10.8 list for Forge. This does not change the 0.10.8 implementation.
 
@@ -24,6 +24,15 @@ Alfred, 2026-11-30, building on Kaleb's quote above, confirmed two further decis
 - **(a) Companions 2–4 use the survivor height of 1.75 m.** Only Coat A, the player, is 1.90 m. Compact skins 2–4 and companion motion (`field_player_wardrobe.gd:61`, `field_companion_motion.gd:24`) stay on the 1.75 m `actor_height` and must not follow the new player height.
 - **(b) Door, lintel and soffit clearance for every walk-through opening is at least 2.0 m.** That covers the storehouse doors, the roof soffit and the collision, and T11 shelters. A 1.90 m player capsule (top about 1.935 m) must pass through with at least 2.0 m clear and no collision contact.
 
+Compass, 2026-11-30, after Loom's measurement of Coat A's chin: Loom placed the crate per the earlier spec (×0.418848, top 1.30 m) on the 1.90 m Coat A and measured the real chin at **1.565 m**. The spec's **1.68 m** "chin" was scaled from a 1.55 m figure on the 1.75 m rig and lands on the nose tip. That 1.55 m figure was itself never measured on a survivor rig.
+
+**Decision:** the crate's top height comes from the measured chin of each rig, not from a height ratio.
+
+- Crate top = measured chin − 0.06 m. On Coat A that is **1.505 m**. With the crate height still 20.5 cm, the hold center is **1.40 m** (1.505 − 0.1025). The crate stays **40.0 × 20.5 × 29.5 cm** at ×0.418848.
+- Pose: two hands with palms on the end walls at about the crate's mid-height, elbows bent, forearms roughly level, and the crate face at least 5 cm in front of the chest.
+- **Pass** if the crate top is between chin − 0.10 m and chin − 0.03 m; no part of the crate covers the mouth or nose in the front and in-game camera views; and nothing intersects the coat or hands. On Coat A that window is **1.465–1.535 m**. **Fail** if the crate is left at the old **1.30 m** height — that is a belly carry, 26.5 cm below the measured Coat A chin, and outside the pass window.
+- For 1.75 m survivors, the chin is **measure on rig**. No number is given here. `survivor_male_01.glb` was inspected: it is the unscaled hired-worker mesh (AABB height **1.50 m**), the face and hood share one primitive, and there is a Head bone but no jaw or chin landmark. A chin cannot be reliably read from that mesh, and it must not be scaled to 1.75 m. Companions 2–4 use different GLBs; measure those chins on their own rigs too.
+
 ---
 
 ## 1. Verdict
@@ -41,14 +50,14 @@ What the shipping game shows on Character 1 is a **back-mounted pack**, not a cr
 
 Do not use ×0.199 on `cargo_crate.glb`. That shrinks the 95.5 cm source mesh to a 19 cm box.
 
-Chin limit and crate top, with the hold height scaled by **1.90/1.75** from the 1.75 m reference (crate height stays 20.5 cm):
+Chin and crate top now come from a **measured chin on each rig**, not from a 1.90/1.75 scale. Crate height stays 20.5 cm. Crate top = measured chin − 0.06 m. Hold center = crate top − 0.1025 m.
 
-| Character | Height | Chin limit | Hold center | Crate top |
-|---|---:|---:|---:|---:|
-| Player, Coat A | 1.90 m | **1.68 m** = 1.55 × 1.90/1.75 | 1.19 m = 1.10 × 1.90/1.75 | **1.30 m** |
-| Other survivors | 1.75 m | **1.55 m** | 1.10 m | **1.20 m** |
+| Character | Height | Measured chin | Hold center | Crate top |
+|---|---:|---|---:|---:|
+| Player, Coat A | 1.90 m | **1.565 m** (Loom, 2026-11-30). The old 1.68 m lands on the nose tip. | **1.40 m** | **1.505 m** |
+| Other survivors | 1.75 m | **measure on rig** — the old 1.55 m was never measured on a survivor rig | measure on rig | measure on rig (chin − 0.06 m) |
 
-Both crate tops stay well below the chin.
+On Coat A, a crate top of 1.505 m sits 6 cm below the measured chin, inside the 3–10 cm pass window. The old 1.30 m placement is a belly carry and fails.
 
 ---
 
@@ -115,7 +124,7 @@ Stacked resources, not the frame mesh, go from `PACK_BASE` 0.91 m up to `PACK_TO
 
 Against the two decided heights:
 
-- **1.90 m player:** `PACK_TOP` 1.86 m sits **4 cm below** the crown, and below the 1.68 m chin. That is closer to the "keeper's crown" comment than the current 1.75 m setup was.
+- **1.90 m player:** `PACK_TOP` 1.86 m sits **4 cm below** the crown. The pack is on the back, so it can sit above the measured 1.565 m chin without covering the face. That is closer to the "keeper's crown" comment than the current 1.75 m setup was.
 - **1.75 m character using the player pack:** `PACK_TOP` sits **11 cm above** the crown. Viewport fitting can still lower the visible stack.
 - The hired survivor already uses a different, much taller `visual_top`. `PACK_TOP` does not need to become a single shared number.
 
@@ -187,8 +196,8 @@ The 0.9 m garage/belt figure in the 0.10.7 fix spec is horizontal plot clearance
 - Other survivors, including companions 2–4: **1.75 m** (`layout.json` `actor_height`). Only the player is 1.90 m.
 - Every walk-through opening (storehouse doors, soffit and collision, T11 shelters, and any later doorway) is at least **2.0 m** clear.
 - Handheld crate stays **40.0 × 20.5 × 29.5 cm** (`cargo_crate.glb` × **0.418848**).
-- Chin limits: **1.55 m** on a 1.75 m character; **1.68 m** on a 1.90 m character (1.55 × 1.90/1.75).
-- Hold height scales with the character (1.90/1.75). Crate size does not. Crate top is **1.20 m** on a 1.75 m character and **1.30 m** on a 1.90 m character, both below the chin.
+- Crate top comes from the measured chin of each rig: top = chin − 0.06 m, and must stay between chin − 0.10 m and chin − 0.03 m. On Coat A the measured chin is **1.565 m**, so the crate top is **1.505 m** and the hold center is **1.40 m**. Do not use the old scaled figures (chin 1.68 m / top 1.30 m on Coat A, or chin 1.55 m / top 1.20 m on a 1.75 m survivor).
+- Crate size does not change with character height. For 1.75 m survivors, measure the chin on that rig before setting a crate top; no number is given here.
 
 ### D2. Canonical traveling carry is the FieldPack, on the back
 
@@ -206,10 +215,11 @@ Do not replace this pack with a crate in those shots.
 
 When a render holds the `preset:biped:carry` / `l1_actions/carry` pose and needs an object in the hands, use `res://assets/station_kit/cargo_crate.glb` (node `cargo_crate`) at scale **0.418848**, size **40.0 × 20.5 × 29.5 cm**.
 
-- Pose: **two-handed at the chest**. Not a shoulder carry.
-- Hands: `L_Hand` and `R_Hand` on the left and right end walls, palms at mid-crate height (about 10 cm up from the crate floor).
-- Crate center between the palms, in front of the sternum, at the hold heights in the table above.
-- Crate top below the matching chin limit (1.55 m or 1.68 m).
+- Pose: **two-handed at the chest**. Not a shoulder carry, and not a belly carry.
+- Hands: `L_Hand` and `R_Hand` with palms on the left and right end walls at about the crate's mid-height (about 10 cm up from the crate floor). Elbows bent, forearms roughly level.
+- Crate center between the palms. The crate face stays at least **5 cm** in front of the chest, with no intersection with the coat or hands.
+- On Coat A, crate top **1.505 m**, hold center **1.40 m**. On a 1.75 m survivor, set those heights from that rig's measured chin (top = chin − 0.06 m) once it has been measured.
+- The crate top must stay between chin − 0.10 m and chin − 0.03 m, and no part of the crate may cover the mouth or nose in the front or in-game camera views.
 - Do not also show the 88 cm floor crate, or the axe, in the arms.
 
 ### D4. What not to use
@@ -228,14 +238,14 @@ When a render holds the `preset:biped:carry` / `l1_actions/carry` pose and needs
 ### Coat A / player shots (1.90 m)
 
 1. **Pass** if the Coat A / Character 1 visual AABB in actor space has `size.y` within 1 cm of **1.90 m** (or the source 1.901645 m). **Fail** if the body is scaled by 0.920257 to 1.75 m.
-2. **Pass** if a handheld crate is `cargo_crate.glb` at uniform scale **0.418848** (world size 0.400 × 0.205 × 0.295 m, ±1 cm), its top is at about **1.30 m**, and that top is below chin height **1.68 m**. **Fail** if the scale is 0.199, 1.0, 0.9215, or 1.403, or if the top reaches the face.
+2. **Pass** if a handheld crate is `cargo_crate.glb` at uniform scale **0.418848** (world size 0.400 × 0.205 × 0.295 m, ±1 cm), its top is at about **1.505 m** (hold center about **1.40 m**), that top is between **1.465 m** and **1.535 m** (chin 1.565 m − 0.10 m to − 0.03 m), no part of the crate covers the mouth or nose in the front or in-game camera views, the crate face is at least 5 cm in front of the chest, and nothing intersects the coat or hands. **Fail** if the scale is 0.199, 1.0, 0.9215, or 1.403, if the top is at the old **1.30 m** placement (a belly carry), or if the crate covers the mouth or nose.
 3. **Pass** if `ExpeditionPackFrame` has local position `(0, 0.50, −0.36)` and scale `(0.76, 0.78, 0.78)`, mostly at negative Z, and any shown player stacks end at or below `PACK_TOP` 1.86 m.
 
 ### Other-survivor shots (1.75 m)
 
 4. **Pass** if a 1.75 m survivor visual AABB has `size.y` within 1 cm of 1.75 m (once that character is normalized; today's hired `survivor_male_01` mesh is still 1.50 m unscaled — see §7).
-5. **Pass** if the same 40.0 × 20.5 × 29.5 cm crate, when used in a two-handed still, has its top at about **1.20 m**, below chin height **1.55 m**.
-6. **Pass** if, in an orthogonal or playground-style oblique view, the head, both eyes, and the coat collar remain visible above the crate.
+5. **Pass** if the same 40.0 × 20.5 × 29.5 cm crate, when used in a two-handed still on a 1.75 m survivor, has its top at that rig's measured chin − 0.06 m, inside the chin − 0.10 m to chin − 0.03 m window, once that chin has been measured on the rig. Do not use the old 1.20 m top or 1.55 m chin. **Fail** if those old numbers are used, or if the crate covers the mouth or nose.
+6. **Pass** if, in an orthogonal or playground-style oblique view, and in the in-game camera view, the head, both eyes, mouth, and nose remain visible above the crate, and the crate does not intersect the coat or hands.
 
 ---
 
@@ -244,6 +254,7 @@ When a render holds the `preset:biped:carry` / `l1_actions/carry` pose and needs
 1. Coat A source bytes were recorded as absent on an earlier art-branch commit (`tools/character1-slender-rig-trial-2026-11-30/coat-a-source-blocker-manifest.json`). This spec uses the measured candidate-A height of 1.901645 m. If a later Coat A GLB arrives already at some other height, keep the player at 1.90 m and do not quietly shrink to 1.75 m.
 2. T11 camp-construction docs do not add a carry-crate scale. Floor `cargo_crate` at 88 cm remains the stock-module size if a storage-house still needs a crate on the ground.
 3. The hired worker's 4.3125 m pack cap is tied to a 1.50 m mesh and a "2.3 worker heights" look. If that worker is later presented at 1.75 m, Forge should revisit that formula rather than inherit `PACK_TOP` 1.86.
+4. The 1.75 m survivor chin is still **measure on rig**. `survivor_male_01.glb` has no reliable chin landmark (face and hood share one primitive; Head bone only). Companions 2–4 use different GLBs. Once Loom or Forge measures a chin on the intended 1.75 m rig, set crate top = chin − 0.06 m. Do not scale Coat A's 1.565 m chin, or any 1.50 m mesh height, by 1.75/1.90 or 1.75/1.50.
 
 ---
 
@@ -283,7 +294,7 @@ Do not fold these into the 0.10.8 playground fixes. Each item needs a repo citat
 
 **Today:** player `PACK_TOP` is **1.86 m**, capped in `_layout_pack` / `_headroom_bucket` (`field_carry.gd:33-41, :247-284, :286-305`), with a viewport shrink when `fit_to_viewport` is true. The hired survivor already has a separate `visual_top` of **4.3125 m** (`field_survivor.gd:124-125`).
 
-**Finding:** 1.86 m is **4 cm below** a 1.90 m player's crown and **11 cm above** a 1.75 m crown. It does **not** need to become a single shared value. **Decision:** keep `PACK_TOP` 1.86 m for the player — it now sits just under the new crown and under the 1.68 m chin. Do not raise it to 1.90 or 2.02 (1.86 × 1.90/1.75) without a fresh HUD/camera headroom test. Keep the worker pack on its own cap. Viewport fitting remains the camera-safety valve for the player (`TOP_MARGIN` 0.20).
+**Finding:** 1.86 m is **4 cm below** a 1.90 m player's crown and **11 cm above** a 1.75 m crown. It does **not** need to become a single shared value. **Decision:** keep `PACK_TOP` 1.86 m for the player — it now sits just under the new crown. The pack is on the back, so sitting above the measured 1.565 m chin is expected and is not a face-cover problem. Do not raise it to 1.90 or 2.02 (1.86 × 1.90/1.75) without a fresh HUD/camera headroom test. Keep the worker pack on its own cap. Viewport fitting remains the camera-safety valve for the player (`TOP_MARGIN` 0.20).
 
 **Pass** if a full player rack's visible mesh top is ≤ 1.86 m and below the 1.90 m crown, a 1.75 m survivor does not inherit a pack top that sticks 11 cm above that survivor's head unless a separate worker cap is still expressly authored, and `qa_field_pack_bounds` still holds for the player. **Fail** if one `PACK_TOP` is applied to both bodies and either clips the 1.90 m head-adjacent HUD or leaves an 11 cm tower on a 1.75 m survivor's player-style pack.
 
@@ -303,5 +314,5 @@ Do not fold these into the 0.10.8 playground fixes. Each item needs a repo citat
 2. Render Coat A at **1.90 m** (source 1.901645 m). Do not shrink it by ×0.920257.
 3. Other survivors, including companions 2–4, stay at **1.75 m**. Only Coat A is 1.90 m.
 4. Traveling carry: back pack `carry_frame.glb` at position `(0, 0.50, −0.36)` and scale `(0.76, 0.78, 0.78)`, in metres, unscaled.
-5. Two-handed carry stills only: `cargo_crate.glb` at scale **0.418848**, size **40.0 × 20.5 × 29.5 cm**, held at the chest. Crate top **1.30 m** (below chin **1.68 m**) on Coat A, or **1.20 m** (below chin **1.55 m**) on a 1.75 m survivor.
+5. Two-handed carry stills only: `cargo_crate.glb` at scale **0.418848**, size **40.0 × 20.5 × 29.5 cm**, held at the chest with palms on the end walls at mid-height, elbows bent, forearms roughly level, and the crate face at least 5 cm in front of the chest. On Coat A, crate top **1.505 m** (measured chin **1.565 m**, hold center **1.40 m**). The old 1.30 m top is a belly carry and fails. On a 1.75 m survivor, measure the chin on that rig, then set crate top = chin − 0.06 m; do not use 1.20 m / 1.55 m.
 6. The 88 cm `cargo_crate` stays a floor stock module.
