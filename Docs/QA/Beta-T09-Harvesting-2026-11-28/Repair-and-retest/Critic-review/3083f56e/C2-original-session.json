@@ -1,0 +1,174 @@
+{
+  "review": {
+    "candidate_hash": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+    "complete_evidence_index_sha256": "dc600c8d64bcb2a7d4373966fd705775b5d3ac599a3340c76c27a8d19149f365",
+    "confidence": "high",
+    "coverage_complete": true,
+    "critic_id": "C2",
+    "defects": [],
+    "independent_runtime": true,
+    "input_manifest_hash": "b5536eb565824e3f5aecd18766015be52bf9119610f8ce4bbeadf036ae9281ee",
+    "passed": true,
+    "pixel_review_complete": true,
+    "reference_acceptance": {
+      "phase": "final",
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "score_averaging_used": false,
+      "scores_unrounded": true
+    },
+    "reference_sensitive_dimensions": [
+      "geometry_contact",
+      "clipping_seams",
+      "intentional_gap_integrity",
+      "cross_view_integrity"
+    ],
+    "review_scope": "Canonical T09 critic dimension set. C6 integrated performance/T10 and shipping-owner approval are separate.",
+    "reviewed_evidence": [
+      {
+        "category": "locked_reference",
+        "description": "Exact original owner-selected pry turnaround, SHA-256 6f8cbd47.",
+        "kind": "image",
+        "path": "Evidence/Locked-selected-pry.png",
+        "role": "reference",
+        "sha256": "6f8cbd47fe15acd53626354be8f34b46d47f68239a74663dfa25fb8ecb9c239b"
+      },
+      {
+        "category": "geometry_comparison",
+        "description": "Original selected profiles beside final V2 native neutral and fixed light.",
+        "kind": "image",
+        "path": "Evidence/V2-pry-comparison.jpg",
+        "role": "analysis",
+        "sha256": "ea655e5f2790844338ded121e30265d6aafe2de872ade07494482d177618ae1b"
+      },
+      {
+        "camera": "work-grip-oblique",
+        "category": "contact_detail",
+        "description": "Exact revised player rig holding the native pry.",
+        "kind": "image",
+        "path": "Evidence/Hero-1-working-grip.jpg",
+        "role": "candidate",
+        "sha256": "1c18de3e0352a8f620dd26de92b4a811ec587b2e5e64a3276842360d6bc322ab"
+      },
+      {
+        "camera": "vertical-overhead",
+        "category": "contact_detail",
+        "description": "Direct upper grip in the live donor action.",
+        "kind": "image",
+        "path": "Evidence/Hero-2-overhead-grip.jpg",
+        "role": "candidate",
+        "sha256": "6f10953fc0910aed7cccfe9a458eb9b1abb5cb700570c020ad976428da7c0647"
+      },
+      {
+        "camera": "vertical-overhead",
+        "category": "contact_detail",
+        "description": "Direct upper grip for alternate lead 3.",
+        "kind": "image",
+        "path": "Evidence/Hero-3-overhead-grip.jpg",
+        "role": "candidate",
+        "sha256": "e3e4592f4accc63bb94cf59b032995946eada183949400f763cf9bbe6dc4be8f"
+      },
+      {
+        "camera": "vertical-overhead",
+        "category": "contact_detail",
+        "description": "Direct upper grip for alternate lead 4.",
+        "kind": "image",
+        "path": "Evidence/Hero-4-overhead-grip.jpg",
+        "role": "candidate",
+        "sha256": "1bbfe773fc0104b32378c73dbd37e4891e7ddadc5711ca0d6fa74d467162ed22"
+      },
+      {
+        "camera": "forester-axe-grip",
+        "category": "contact_detail",
+        "description": "Material-lit exact replay from the worker\u2019s native two-hand captured pose.",
+        "kind": "image",
+        "path": "Evidence/Forester-in-use-axe.jpg",
+        "role": "candidate",
+        "sha256": "eda59d0b6570865724eb8dba55c8ca6f8b39e5705e21526caa17d534209dbe21"
+      },
+      {
+        "camera": "forester-pick-overhead",
+        "category": "contact_detail",
+        "description": "Material-lit overhead from the worker\u2019s native two-hand captured pose.",
+        "kind": "image",
+        "path": "Evidence/Forester-in-use-pick.jpg",
+        "role": "candidate",
+        "sha256": "8dfadd9851421193dc50daf3182364edc566115594806427ed73117b2d94775a"
+      },
+      {
+        "category": "clipping_detail",
+        "description": "Precise real before and after Character 1 cuff topological correction.",
+        "kind": "image",
+        "path": "Evidence/Cuff-before-and-after.jpg",
+        "role": "analysis",
+        "sha256": "2dcbbdf2d281ba9a090bc512ffd4fd31ee05eeca52f960d04b27af4f3c2a7e44"
+      },
+      {
+        "category": "solid_geometry",
+        "description": "Exact dense physical triangle test for all four leads and five working bearings.",
+        "kind": "json",
+        "path": "Evidence/Current-physical-pry.json",
+        "role": "analysis",
+        "sha256": "0381b8f7df3fe335490be65597ce23e440d191c35be1a9230d00435782e69e20"
+      },
+      {
+        "category": "solid_geometry",
+        "description": "Native optional paid companion compatibility, both held tools, slip, sole height, and 15 actual checks.",
+        "kind": "json",
+        "path": "Evidence/Paid-companion-checks.json",
+        "role": "analysis",
+        "sha256": "a57b96187f777906678e236aef969e48ab3c5dff1b487bd2656130f3c6806ea4"
+      },
+      {
+        "category": "source_binding",
+        "description": "All 979 exact runtime blobs and 52 unchanged scoped rig/art/scene dependencies independently verified through exact source, plus a narrow wolf-label presentation change.",
+        "kind": "json",
+        "path": "Evidence/Independent-runtime-dependencies.json",
+        "role": "analysis",
+        "sha256": "a3bd6632c3a24bab373f788a2e19513fa8fdfe1a666b315d3045044c7d4b61c0"
+      },
+      {
+        "camera": "current field camera",
+        "category": "contact_detail",
+        "description": "New exact runtime action view with the altered HUD, reviewed for contact and silhouette readability.",
+        "kind": "image",
+        "path": "Evidence/Current-field-visibility.png",
+        "role": "candidate",
+        "sha256": "7e09a591b725e89c62af2e8e9e8d7afe4e9b7feac099838b123f829340f9a67b"
+      },
+      {
+        "category": "source_binding",
+        "description": "Exact ordinary camera, actor/source poses and committed wolf warning timing.",
+        "kind": "json",
+        "path": "Evidence/Current-field-visibility-source.json",
+        "role": "analysis",
+        "sha256": "afb138b4838688a7090bd3a10b0189d95ec5a87b82f7ff1aa59134bbc83f177e"
+      },
+      {
+        "category": "review_trace",
+        "description": "Independent contemporaneous frame-by-frame observations, source samples and defect history.",
+        "kind": "text",
+        "path": "Evidence/Independent-narrative.md",
+        "role": "analysis",
+        "sha256": "207ab4d916f31a8a9cb53592e4db727159431110d79336653116f046d14d8a9e"
+      }
+    ],
+    "scores": {
+      "clipping_seams": 10.0,
+      "cross_view_integrity": 10.0,
+      "geometry_contact": 10.0,
+      "intentional_gap_integrity": 10.0
+    },
+    "status": "PASS",
+    "task_id": "T09"
+  },
+  "reviewer": {
+    "identity": "/root/readiness_review",
+    "independent": true,
+    "kind": "agent_model",
+    "model": "GPT-6",
+    "provider": "OpenAI",
+    "request_or_run_id": "/root/readiness_review/3083f56e7a578038b0fa2c36a3ba404a65e930dd/C2"
+  },
+  "transport_kind": "external_independent_review_v1"
+}
