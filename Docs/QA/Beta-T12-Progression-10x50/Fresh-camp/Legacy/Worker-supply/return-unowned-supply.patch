@@ -1,0 +1,14 @@
+--- a/HavenlineLevel1/field_survivor.gd
++++ b/HavenlineLevel1/field_survivor.gd
+@@ -433,7 +433,10 @@
+ 	var kind: String = journal.worker_supply
+ 	# A connection may be bought while the porter is already on the way,
+ 	# or after this load was saved. Return that owned cargo to its own bay.
+-	if phase in ["supply_out","supply_unload"] and world.settlement_loop.conveyors.line_live(kind):
++	# Older camps could save an in-flight load before station purchases existed.
++	# A plot marker is not a valid input for raw stock; bring the load home.
++	var return_to_shelf: bool = not world.inventory.is_machine_owned(kind) or world.settlement_loop.conveyors.line_live(kind)
++	if phase in ["supply_out","supply_unload"] and return_to_shelf:
+ 		supply_model.hide()
+ 		_sync_pack()
+ 		route.assign([_shelf_apron()])

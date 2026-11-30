@@ -1,0 +1,97 @@
+{
+  "checks": {
+    "legacy preview and all eight prior purchases retained; no free saw": true,
+    "no saw input, no new supply, no debit to the player": true,
+    "old one-unit dispatch acknowledged once in its own shelf": false,
+    "seed owns exactly one held legacy wood and starts real porter's supply job": true
+  },
+  "disk_sha": "b8335edb862453d432e92fdf7c9e317e26ef72b50bed6cac1a5849a157b11db5",
+  "final": {
+    "cash": 1,
+    "deposits": 0,
+    "dispatch": "wood",
+    "level": 2,
+    "order": [
+      "center_hearth",
+      "expansion_1",
+      "storage_wood",
+      "storage_stone",
+      "storage_meat",
+      "expansion_2",
+      "orbit_upgrade",
+      "watchtower"
+    ],
+    "spends": 0,
+    "wood_hand": 41,
+    "wood_hopper": 0,
+    "wood_pack": 0,
+    "wood_processed": 1,
+    "wood_shelf": 20
+  },
+  "initial": {
+    "cash": 1,
+    "deposits": 0,
+    "dispatch": "wood",
+    "level": 2,
+    "order": [
+      "center_hearth",
+      "expansion_1",
+      "storage_wood",
+      "storage_stone",
+      "storage_meat",
+      "expansion_2",
+      "orbit_upgrade",
+      "watchtower"
+    ],
+    "spends": 0,
+    "wood_hand": 41,
+    "wood_hopper": 0,
+    "wood_pack": 0,
+    "wood_processed": 1,
+    "wood_shelf": 20
+  },
+  "phases": [
+    {
+      "phase": "supply_out",
+      "position": "(-3.05, 0.0, -1.18)",
+      "tick": 0
+    },
+    {
+      "phase": "supply_unload",
+      "position": "(-7.094925, 0.0, -5.37181)",
+      "tick": 167
+    },
+    {
+      "phase": "supply_out",
+      "position": "(-7.094925, 0.0, -5.37181)",
+      "tick": 168
+    },
+    {
+      "phase": "supply_unload",
+      "position": "(-7.094925, 0.0, -5.37181)",
+      "tick": 169
+    },
+    {
+      "phase": "supply_out",
+      "position": "(-7.094925, 0.0, -5.37181)",
+      "tick": 170
+    },
+    {
+      "phase": "supply_unload",
+      "position": "(-7.094925, 0.0, -5.37181)",
+      "tick": 171
+    },
+    {
+      "phase": "supply_out",
+      "position": "(-7.094925, 0.0, -5.37181)",
+      "tick": 718
+    },
+    {
+      "phase": "supply_unload",
+      "position": "(-7.094925, 0.0, -5.37181)",
+      "tick": 719
+    }
+  ],
+  "pid": 22,
+  "phase_transition_count": 554
+}
