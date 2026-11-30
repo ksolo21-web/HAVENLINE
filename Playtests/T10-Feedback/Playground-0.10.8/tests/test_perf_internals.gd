@@ -50,6 +50,12 @@ func _initialize() -> void:
 	t.blade_sweeps = 0
 	t._sweep_blades(false)
 	check(t.blade_sweeps == 1, "the first idle frame after driving sweeps immediately (official test_truck idle-rock check)")
+	# Official test_truck then calls bare _sweep_blades() after a drive-out;
+	# that must still cut, even if the last moving sweep just reset the clock.
+	for f in 2: t._sweep_blades(true)
+	t.blade_sweeps = 0
+	t._sweep_blades()
+	check(t.blade_sweeps == 1, "a bare _sweep_blades() call after a moving stretch still sweeps (official central-blade checks)")
 	# Driving: first frame, then about every 0.05 s (not every frame).
 	t.contacts = {"tree": 0, "rock": 0, "enemy": 0}
 	t.blade_sweeps = 0

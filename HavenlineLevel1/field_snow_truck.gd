@@ -950,30 +950,43 @@ var _blade_have_from := false
 var _unswept_distance := 0.0
 var blade_sweeps := 0
 
-func _sweep_blades(moving := true, dt := 1.0 / 60.0) -> void:
+func _sweep_blades(moving = null, dt := 1.0 / 60.0) -> void:
 	if not mounted or world.persist_blocked: return
 	var here := body.global_position if is_instance_valid(body) else Vector3.ZERO
 	var basis := body.global_basis if is_instance_valid(body) else Basis.IDENTITY
-	if moving:
-		_idle_sweep_clock = 0.0
-		_blade_sweep_clock += dt
-		if _blade_have_from and is_instance_valid(body):
-			_unswept_distance += _blade_sweep_from.distance_to(here)
-		var due := (not _blade_have_from) or _blade_sweep_clock >= BLADE_MOVE_SWEEP_SECONDS or _unswept_distance >= BLADE_SWEEP_STEP
-		if not due: return
+	# A bare _sweep_blades() (official test_truck central-blade checks) is an
+	# immediate contact pass, not a drive-loop tick. Defaulting that call to
+	# moving=true skipped it after a recent throttled sweep (clock < 0.05 s,
+	# unswept distance 0), so pine/bank/wolf/side/stone all missed.
+	var forced := moving == null
+	var is_moving := true if forced else bool(moving)
+	if not forced:
+		if is_moving:
+			_idle_sweep_clock = 0.0
+			_blade_sweep_clock += dt
+			if _blade_have_from and is_instance_valid(body):
+				_unswept_distance += _blade_sweep_from.distance_to(here)
+			var due := (not _blade_have_from) or _blade_sweep_clock >= BLADE_MOVE_SWEEP_SECONDS or _unswept_distance >= BLADE_SWEEP_STEP
+			if not due: return
+		else:
+			_blade_sweep_clock = 0.0
+			_unswept_distance = 0.0
+			_idle_sweep_clock -= dt
+			if _idle_sweep_clock > 0.0: return
+			_idle_sweep_clock += BLADE_IDLE_SWEEP_SECONDS
 	else:
 		_blade_sweep_clock = 0.0
 		_unswept_distance = 0.0
-		_idle_sweep_clock -= dt
-		if _idle_sweep_clock > 0.0: return
-		_idle_sweep_clock += BLADE_IDLE_SWEEP_SECONDS
+		# Leave the idle clock at 0 so the official first idle drive(0)
+		# after this pass still sweeps a newly placed rock immediately.
+		_idle_sweep_clock = 0.0
 	blade_sweeps += 1
 	_hunt_with_blades()
 	var now: float = world.simulation_time
 	for key: int in blade_hits.keys():
 		if blade_hits[key] <= now: blade_hits.erase(key)
-	var from_pos := _blade_sweep_from if _blade_have_from and moving else here
-	var from_basis := _blade_sweep_basis if _blade_have_from and moving else basis
+	var from_pos := _blade_sweep_from if _blade_have_from and is_moving and not forced else here
+	var from_basis := _blade_sweep_basis if _blade_have_from and is_moving and not forced else basis
 	for group: Array in [world.trees, world.rocks, world.enemies]:
 		for node in group:
 			_blade_contact(node, now, from_pos, from_basis, here, basis)
