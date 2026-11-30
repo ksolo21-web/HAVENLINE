@@ -172,10 +172,16 @@ func reflow() -> void :
 		x += lengths[i] + 5.0
 	var legend_y: = tool_y + tap + 3.0
 	var compact_legend: = w < 760.0
-	legend.text = COMPACT_LEGEND if compact_legend else FULL_LEGEND
-	legend.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if compact_legend else TextServer.OVERRUN_TRIM_ELLIPSIS
 	var legend_height: = 54.0 if compact_legend else 28.0
-	_place(legend, margin, legend_y, w, legend_height)
+	# 0.10.10: the legend's marker glyphs are not in TYPE, so every reshape asks
+	# the system for fallback fonts (~16-25 ms on desktop, not cached). Sizing the
+	# label forces that reshape, and a collapsed map reflowed with the HUD (for
+	# example the first "Wolves nearby" chip after the player can move). Only lay
+	# the legend out while the map is open; open_map() reflows first.
+	if expanded:
+		legend.text = COMPACT_LEGEND if compact_legend else FULL_LEGEND
+		legend.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if compact_legend else TextServer.OVERRUN_TRIM_ELLIPSIS
+		_place(legend, margin, legend_y, w, legend_height)
 	var top: = legend_y + legend_height + 3.0
 	var footer: = tap + 58.0
 	_place(map, margin, top, w, maxf(1.0, h - top - footer - margin))
@@ -218,6 +224,7 @@ func open_map() -> void :
 	hud.thumbstick.hide()
 	_recenter()
 	data.refresh()
+	reflow()
 	shade.show()
 	modal.show()
 	mini.hide()
