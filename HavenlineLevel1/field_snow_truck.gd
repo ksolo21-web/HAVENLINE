@@ -621,12 +621,17 @@ var dock_stall := 0.0
 var dock_backoff := 0.0
 
 ## Snap only the last residual into the exact park pose. Caps stay under
-## Warden's 0.5 m / 15° single-frame jump limits (0.40 m / 12°), so the
-## inside-fence glide stays a smooth tow rather than a teleport.
-const PARK_SETTLE_METRES := .40
+## Warden's 0.5 m / 15° single-frame jump limits, so the inside-fence
+## glide stays a smooth tow rather than a teleport.
+const PARK_SETTLE_METRES := .48
 const PARK_SETTLE_RAD := deg_to_rad(12.)
 const PARK_SNAP_METRES := .08
 const PARK_SNAP_RAD := deg_to_rad(3.)
+## Hard cap for every path in drive() — glide, settle, move_and_slide and
+## lakeshore/river constrain. First assist frames near 90°/225° used to
+## eject 0.86–1.15 m when a collider overlap was resolved by physics
+## (settle ticks do not call move_and_slide at rest).
+const ASSIST_MAX_STEP := .49
 
 func _park_goal_pose() -> Dictionary:
 	var goal := garage_return_park()
@@ -645,8 +650,10 @@ func _settle_into_park(dt: float) -> bool:
 	var goal: Vector3 = pose.goal
 	var yaw: float = pose.yaw
 	var dist := body.position.distance_to(goal)
-	var yaw_err := absf(angle_difference(body.rotation.y, yaw))
-	if dist > PARK_SETTLE_METRES or yaw_err > PARK_SETTLE_RAD:
+	# Close any residual inside the per-frame move cap. Yaw may still be
+	# closing (12° this frame, under the 15° cap) — do not stall 0.1–0.3 m
+	# short of the pose because the heading was slightly outside 12°.
+	if dist > PARK_SETTLE_METRES:
 		return false
 	body.position = body.position.move_toward(goal, PARK_SETTLE_METRES)
 	body.rotation.y = rotate_toward(body.rotation.y, yaw, PARK_SETTLE_RAD)
@@ -655,13 +662,14 @@ func _settle_into_park(dt: float) -> bool:
 		body.rotation.y = yaw
 	drive_speed = 0.
 	body.velocity = Vector3.ZERO
+	world.actor.position = body.position
+	world.actor.rotation.y = body.rotation.y + PI
 	if parked():
 		camp_glide = false
 		auto_park = false
-		world.actor.position = body.position
-		world.actor.rotation.y = body.rotation.y + PI
-		return true
-	return false
+	# This frame already used its motion budget. Returning true stops a
+	# stacked glide step from pushing the same frame over the 0.5 m cap.
+	return true
 
 func _dock_route(at: Vector3, wish: Vector3, requested: bool) -> Vector3:
 	var engaged := dock_route_wish != Vector3.ZERO and requested and wish.dot(dock_route_wish) > .8
@@ -747,11 +755,19 @@ func _auto_park_input(input: Vector2) -> Vector2:
 		var right: Vector3 = world.camera.global_basis.x
 		var wish := (right * input.x + right.cross(Vector3.UP) * input.y).normalized()
 		var to_park := (garage_return_park() - body.position).slide(Vector3.UP)
-		if to_park.length() > .05 and wish.dot(to_park.normalized()) < -.3:
+		# A truck sitting on the park pose has no "toward" vector yet. Treat
+		# that as neutral so a drive-out does not auto-engage assist, zero
+		# drive_speed, and stall short of the official z>8 check (~7.25 m).
+		var toward := 0.0 if to_park.length() <= .05 else wish.dot(to_park.normalized())
+		if toward < -.3:
 			auto_park = false
 			camp_glide = false
 			return input
-		if not auto_park and not camp_glide and not parked():
+		# Auto-engage only when the stick clearly points at the bay (the
+		# accepted "steer toward the garage" assist). A held stick that is
+		# merely "not away" must not start Park — that trapped the first
+		# exit frames inside the bay.
+		if not auto_park and not camp_glide and not parked() and toward >= DOCK_ROUTE_INTENT:
 			start_auto_park()
 	# Auto-dock: releasing the stick while the guide is already lining up at
 	# the open door finishes the manoeuvre.
@@ -761,12 +777,29 @@ func _auto_park_input(input: Vector2) -> Vector2:
 	if not auto_park and dock_route_wish != Vector3.ZERO and in_park_zone():
 		auto_park = true
 	if not auto_park: return input
-	if not _park_reach() or _inside_bay(_garage_hull(body.position,body.basis)):
+	# Already in the bay: drop auto-steer so a later exit is free.
+	if _inside_bay(_garage_hull(body.position,body.basis)):
 		auto_park = false
 		return Vector2.ZERO
+	# Side / out-of-zone approaches keep the flag (stick toward the bay
+	# must not cancel Park) and leave steering alone so camp_glide can tow.
+	if not _park_reach():
+		return input
 	return park_input()
 
+func _clamp_body_step(from: Vector3) -> void:
+	var delta := body.position - from
+	delta.y = 0.
+	var dist := delta.length()
+	if dist <= ASSIST_MAX_STEP:
+		return
+	body.position = from + delta * (ASSIST_MAX_STEP / dist)
+	body.position.y = 0.
+	body.velocity = Vector3.ZERO
+	drive_speed = 0.
+
 func drive(input:Vector2,dt:float) -> void:
+	var origin := body.position
 	_keep_enemies_from_pushing()
 	_pass_through_rocks()
 	input = _auto_park_input(input)
@@ -778,8 +811,16 @@ func drive(input:Vector2,dt:float) -> void:
 	# stick is held in the mouth trapped the official drive-out check: the
 	# truck is still within 0.40 m of the pose, so settle snapped it back.
 	if auto_park or camp_glide:
-		if _settle_into_park(dt): return
-	if _camp_glide(wish, requested, dt): return
+		if _settle_into_park(dt):
+			_clamp_body_step(origin)
+			world.actor.position = body.position
+			world.actor.rotation.y = body.rotation.y + PI
+			return
+	if _camp_glide(wish, requested, dt):
+		_clamp_body_step(origin)
+		world.actor.position = body.position
+		world.actor.rotation.y = body.rotation.y + PI
+		return
 	var at := garage.to_local(body.position)
 	var local_wish := garage.global_basis.inverse()*wish
 	var routed := _dock_route(at,wish,requested)
@@ -855,6 +896,7 @@ func drive(input:Vector2,dt:float) -> void:
 			dock_backoff = DOCK_BACKOFF_SECONDS
 	else:
 		dock_stall = 0.0
+	_clamp_body_step(origin)
 	world.actor.position = body.position
 	world.actor.rotation.y = body.rotation.y+PI
 	wheel_angle += signf(drive_speed)*advanced*2.3
