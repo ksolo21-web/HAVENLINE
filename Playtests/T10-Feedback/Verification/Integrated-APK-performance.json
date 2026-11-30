@@ -1,0 +1,222 @@
+{
+  "method": "Cold desktop Godot process (warm OS cache), original and integrated APK resource packs, original 1280x720 viewport configuration and Ultra defaults, --headless --fixed-fps 60. Same fixed CPU affinity. Original glyphs, renderer and draw time are outside the measurement. Matched final wolf test seeds the real encounter planner after clearing the randomly initialized group, launches its normal enemies, adds 42 unique tokens from six types and runs the complete native field physics method and carry.advance at 60Hz for 60 ticks. Earlier trials also retain their varying initial natural wolf counts. Shared CPU, scheduler-noisy wall time. The receipt confirms true actor/flight scheduling and original game art; it does not claim phone/hardware FPS.",
+  "packs": {
+    "source-game": {
+      "pack_sha256": "73f773bf7c09fcd48130f9624ff86e1c86db9c720503a2b1e8b4ee555e1e4b7c",
+      "scripts": {
+        "field_carry": "60161cbe1744e0cdf5b56199f60575d7c736717cf0535fa70c4acdbdf5615bb0",
+        "field_defense_tower": "99a8d054279f984ef518ea83a98182eebe47478cf25ddbf60cdbf9edddd3d44d",
+        "opening": "5c13ecdf56765d93c5628ea2a677d95508d12a66d425b325fef8dc445d3f4e83",
+        "field_opening": "fda504753d2425d93c756c1aafa990070410d79b3d81580272718967c26c7f45",
+        "field_world_map": "783dbb496ce771ad15eb6902d1a88d9fa2b9204010b8115e9f3b4dbb2105ff24",
+        "field_aurora": "93457986e9992b0401a35b2553272cde0fff8aa0dc13a89a9264f87844e3efbd"
+      }
+    },
+    "next-game": {
+      "pack_sha256": "99ce0a058512cd87184d60af724a5a7b1a0b6e5ca74e427528f50b53c0d7f542",
+      "scripts": {
+        "field_carry": "9b8c9e2f4aebff17d575b33bb7a91ccbd7b926f79d4a554d7dd1267a54215931",
+        "field_defense_tower": "715899e0d1508087fb84aaa09d79372d81d5e123d52d95b636e9941f80613d07",
+        "opening": "dd65c19315b1ce7fc1d60820a8c7df671830ddb13abb13243f3d317d2833463a",
+        "field_opening": "426180d133ac5d2661c3aa3b55444fa1dda50f1e98aba9f4a790a926c2f8dfa2",
+        "field_world_map": "783dbb496ce771ad15eb6902d1a88d9fa2b9204010b8115e9f3b4dbb2105ff24",
+        "field_aurora": "93457986e9992b0401a35b2553272cde0fff8aa0dc13a89a9264f87844e3efbd"
+      }
+    }
+  },
+  "results": {
+    "crowd-base1.log": {
+      "log_sha256": "ddf97139c3ba47b5382f2086c98809a7fedc3a919c28d2030da9a97880eb24d2",
+      "open_ms": [
+        10559.667,
+        5.468,
+        1555.604
+      ],
+      "flight_tick_us_median_p95_max": [
+        1330,
+        3565,
+        6206
+      ],
+      "frame_transform_hash": 3702325447,
+      "mixed_physics": "[1940, 4401, 12524] INITIAL_WOLVES 4 FINAL_WOLVES 4 LANDED 86 REMAIN 0",
+      "process_sec": "0 15.58 10.466 1.699"
+    },
+    "crowd-base2.log": {
+      "log_sha256": "fdad5a8f248d7b5a65db342a3f10306363b565201be089bb87912615ff2db590",
+      "open_ms": [
+        6925.387,
+        4.921,
+        935.999
+      ],
+      "flight_tick_us_median_p95_max": [
+        1526,
+        3758,
+        35976
+      ],
+      "frame_transform_hash": 3702325447,
+      "mixed_physics": "[1571, 3455, 14257] INITIAL_WOLVES 3 FINAL_WOLVES 3 LANDED 86 REMAIN 0",
+      "process_sec": "0 9.49 7.708 1.413"
+    },
+    "crowd-fixed-integrated.log": {
+      "log_sha256": "8972f13c73bc3874e8af146f17406b1d3b05d5aed294e8c1bb862350d5aa481c",
+      "open_ms": [
+        5977.891,
+        5.329,
+        876.566
+      ],
+      "flight_tick_us_median_p95_max": [
+        401,
+        517,
+        769
+      ],
+      "frame_transform_hash": 3702325447,
+      "mixed_physics": "[1569, 2592, 9863] INITIAL_WOLVES 3 FINAL_WOLVES 3 LANDED 86 REMAIN 0",
+      "process_sec": "0 8.392 6.407 2.0"
+    },
+    "crowd-fixed-original.log": {
+      "log_sha256": "73d4a9ca3d8196b238ec323113cee4d71d0f37c9c3ab9b68a6e7cea880b69d0b",
+      "open_ms": [
+        6206.649,
+        5.71,
+        1119.476
+      ],
+      "flight_tick_us_median_p95_max": [
+        1146,
+        1480,
+        1708
+      ],
+      "frame_transform_hash": 3702325447,
+      "mixed_physics": "[1551, 3518, 9112] INITIAL_WOLVES 3 FINAL_WOLVES 3 LANDED 86 REMAIN 0",
+      "process_sec": "0 9.127 7.491 1.277"
+    },
+    "crowd-v21.log": {
+      "log_sha256": "ebd3798a02209d70be6304628dce501f66881b1bb08cf75fad49caa0bc4207f8",
+      "open_ms": [
+        6506.891,
+        8.526,
+        942.813
+      ],
+      "flight_tick_us_median_p95_max": [
+        453,
+        1654,
+        2618
+      ],
+      "frame_transform_hash": 3702325447,
+      "mixed_physics": "[1601, 2698, 9066] INITIAL_WOLVES 2 FINAL_WOLVES 2 LANDED 86 REMAIN 0",
+      "process_sec": "0 9.189 7.62 1.427"
+    },
+    "crowd-v22.log": {
+      "log_sha256": "4f8c039aa0903e9d02e748697a884a530d79c8ce6fc88307b1ca063374a66be6",
+      "open_ms": [
+        6824.353,
+        1.249,
+        723.881
+      ],
+      "flight_tick_us_median_p95_max": [
+        410,
+        924,
+        1217
+      ],
+      "frame_transform_hash": 3702325447,
+      "mixed_physics": "[1733, 2931, 9079] INITIAL_WOLVES 2 FINAL_WOLVES 2 LANDED 86 REMAIN 0",
+      "process_sec": "0 9.079 7.471 1.141"
+    }
+  },
+  "ordinary_delivery": {
+    "checks": {
+      "52 mixed commits the exact target": true,
+      "Each bulk wave is independently durable inside the reference window": true,
+      "Every bundle in the gameplay-sized stack has an individual flight": true,
+      "Large legacy load conserves each type within the visual budget": true,
+      "Large typed load follows the locked end time": true,
+      "Purchase consumed the right shelf totals": true,
+      "Simultaneous large stream preserves each resource": true,
+      "Site cannot invent a meat receipt": true,
+      "Site cannot invent a stone receipt": true,
+      "Site cannot invent a wood receipt": true,
+      "Survivor payment persisted exactly once": true,
+      "hopper-meat commits the exact target": true,
+      "hopper-meat streams a short overlapping load": true,
+      "hopper-stone commits the exact target": true,
+      "hopper-stone streams a short overlapping load": true,
+      "hopper-wood commits the exact target": true,
+      "hopper-wood streams a short overlapping load": true,
+      "meat fills its own hopper without consuming stored stock": true,
+      "plot commits the exact target": true,
+      "plot finishes in the measured plot window": true,
+      "stone fills its own hopper without consuming stored stock": true,
+      "survivor commits the exact target": true,
+      "survivor finishes in the measured plot window": true,
+      "wood fills its own hopper without consuming stored stock": true
+    },
+    "measures": {
+      "273 legacy bundles": {
+        "durable_landing_frames": [
+          17,
+          29,
+          41,
+          53
+        ],
+        "stored_metal": 68,
+        "stored_slate": 205,
+        "visual_packets": 12
+      },
+      "52 mixed": {
+        "end": 53,
+        "first": 17,
+        "launch": 0,
+        "launched_packets": 52,
+        "max_simultaneous": 25,
+        "seconds": 0.883333333333333
+      },
+      "hopper-meat": {
+        "end": 13,
+        "first": 9,
+        "launch": 0,
+        "launched_packets": 3,
+        "max_simultaneous": 3,
+        "seconds": 0.216666666666667
+      },
+      "hopper-stone": {
+        "end": 13,
+        "first": 9,
+        "launch": 0,
+        "launched_packets": 3,
+        "max_simultaneous": 3,
+        "seconds": 0.216666666666667
+      },
+      "hopper-wood": {
+        "end": 13,
+        "first": 9,
+        "launch": 0,
+        "launched_packets": 3,
+        "max_simultaneous": 3,
+        "seconds": 0.216666666666667
+      },
+      "plot": {
+        "end": 46,
+        "first": 24,
+        "launch": 7,
+        "launched_packets": 22,
+        "max_simultaneous": 17,
+        "seconds": 0.65
+      },
+      "survivor": {
+        "end": 39,
+        "first": 17,
+        "launch": 0,
+        "launched_packets": 8,
+        "max_simultaneous": 6,
+        "seconds": 0.65
+      }
+    }
+  },
+  "script_patch_hashes": {
+    "field_defense_tower.gd": "0a8dafbbc62d151587ce905c2bee9f7151d7da0eb3aae4eec6a75a06f6db986a",
+    "field_opening.gd": "76312e88501cb4632dd5e9fa45e167918110fa175064bc1f242240ad7b2704d3",
+    "opening.gd": "c3fb9626d5067d8ea3a8b03fbcc84d7de63fac606585121096f224288f881599",
+    "field_carry.gd": "1017f16eb78d0bfad8ecf84ef2e393c91f99d158d400f448656dd54081b4ba35"
+  },
+  "checkout": "/dev/shm/t09-c4-wolf/game",
+  "originals_unchanged": true
+}
