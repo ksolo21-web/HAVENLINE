@@ -47,7 +47,11 @@ def build(source, out):
     m=SourceGLB(source);pr=m.j['meshes'][0]['primitives'][0];at=pr['attributes']
     pos=m.acc(at['POSITION']);tri=m.acc(pr['indices']).reshape(-1,3)
     unique,inv=np.unique(pos,axis=0,return_inverse=True)
-    np.savez_compressed(out/'bind_mesh.npz',positions=unique, triangles=inv[tri], original_to_unique=inv, original_positions=pos)
+    # The repair exporter keeps obsolete source rows as an exact, unreferenced
+    # prefix. They must not become isolated vertices in a heat solve.
+    used_unique=np.unique(inv[tri]);remap=np.full(len(unique),-1,np.int64);remap[used_unique]=np.arange(len(used_unique))
+    unique=unique[used_unique];inv=remap[inv]
+    np.savez_compressed(out/'bind_mesh.npz',positions=unique, triangles=inv[tri], original_to_unique=inv, original_positions=pos, referenced_original=np.unique(tri))
     payload={'source_sha256':hashlib.sha256(m.bytes).hexdigest(), 'original_meshy_source_sha256':body['source_sha256'],
              'provenance':{'authoring':'Offline-authored custom humanoid fit to selected Meshy A; no Meshy rig service job','original_meshy_source_sha256':body['source_sha256']},
              'joints':js,'clips':[], 'weights_npz':'weights.npz','animations_npz':'animations.npz'}

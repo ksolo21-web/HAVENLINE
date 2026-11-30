@@ -36,7 +36,7 @@ def coincident_pairs(positions):
     return np.asarray(pairs, dtype=np.int64).reshape(-1, 2), int((counts > 1).sum())
 
 
-def report_fingers(model, semantics):
+def report_fingers(model, semantics, referenced):
     """Explicit map only: {fingers: {'left.thumb': [nodeName,...],...}}."""
     if not semantics or 'fingers' not in semantics:
         return {'status': 'UNTESTED_NO_EXPLICIT_ANATOMICAL_MAPPING', 'chains': []}
@@ -55,7 +55,7 @@ def report_fingers(model, semantics):
             else:
                 joint = skin_nodes.index(node)
                 total = np.where(model.joints == joint, model.weights, 0).sum(1)
-                weighted.append(int((total > 1e-5).sum()))
+                weighted.append(int((total[referenced] > 1e-5).sum()))
         rows.append({'label': label, 'nodes': nodes,
                      'names': [model.j['nodes'][n].get('name') for n in nodes],
                      'inSkin': in_skin, 'directParentChain': ordered,
@@ -89,10 +89,13 @@ def scan(source, candidate, output, rate=120, ground_y=None, semantics=None, req
         raise ValueError(f'Weights do not sum to one: {weight_error}')
     rest, _ = source_model.pose()
     candidate_rest, _ = model.pose()
-    bind_error = np.linalg.norm(candidate_rest - rest, axis=1)
-    floor = float(rest[:, 1].min() if ground_y is None else ground_y)
-    pairs, groups = coincident_pairs(source_model.pos)
     faces = model.faces.astype(np.int64)
+    referenced = np.unique(faces)
+    all_bind_error = np.linalg.norm(candidate_rest - rest, axis=1)
+    bind_error = all_bind_error[referenced]
+    floor = float(rest[referenced, 1].min() if ground_y is None else ground_y)
+    local_pairs, groups = coincident_pairs(source_model.pos[referenced])
+    pairs = referenced[local_pairs]
     edges = np.unique(np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1), axis=0)
     rest_lengths = np.linalg.norm(rest[edges[:, 1]] - rest[edges[:, 0]], axis=1)
     edge_mask = rest_lengths > 1e-8
@@ -100,22 +103,26 @@ def scan(source, candidate, output, rate=120, ground_y=None, semantics=None, req
     animations = model.j.get('animations', [])
     actual_names = [a.get('name', str(i)) for i, a in enumerate(animations)]
     missing_clips = [n for n in required_clips if n not in actual_names]
-    joint_weight_totals = np.bincount(model.joints.reshape(-1), weights=model.weights.reshape(-1), minlength=len(model.skin['joints']))
+    joint_weight_totals = np.bincount(model.joints[referenced].reshape(-1), weights=model.weights[referenced].reshape(-1), minlength=len(model.skin['joints']))
     result = {**hashes, 'method': 'Actual exported GLB LINEAR/STEP TRS and four-influence linear-blend skinning',
               'rendererHelperSha256': digest(ROOT / 'deps/render_glb.py'),
               'qualityApproval': 'NOT_APPROVED_BY_NUMERICAL_SCAN',
-              'vertexCount': len(rest), 'triangleCount': len(faces), 'edgeCount': len(edges),
+              'vertexCount': len(rest), 'referencedVertexCount': len(referenced),
+              'unreferencedAccessorRowsExcludedFromSurfaceMetrics': int(len(rest)-len(referenced)),
+              'surfaceMetricScope': 'Every referenced vertex; retained but unreferenced original hand rows are excluded from visible-surface and finger-weight-coverage metrics.',
+              'triangleCount': len(faces), 'edgeCount': len(edges),
               'jointCount': len(model.skin['joints']), 'weightSumMaxError': weight_error,
               'minimumWeight': float(model.weights.min()),
               'restWorldDisplacementMax': float(bind_error.max()),
               'restWorldDisplacementRms': float(np.sqrt(np.mean(bind_error**2))),
+              'allAccessorRestWorldDisplacementMax': float(all_bind_error.max()),
               'groundPlaneY': floor, 'missingRequiredClips': missing_clips,
               'originalCoincidentPositionGroups': groups, 'originalCoincidentVertexPairs': len(pairs),
               'coincidentPointCaveat': 'Divergence is measured for all original exact coincidences; distinct overlapping surfaces are not automatically classified as tears.',
               'jointWeightTotals': [{'node': int(node), 'name': model.j['nodes'][node].get('name'),
-                                     'sumAcrossVertices': float(joint_weight_totals[i])}
+                                     'sumAcrossReferencedVertices': float(joint_weight_totals[i])}
                                     for i, node in enumerate(model.skin['joints'])],
-              'fingers': report_fingers(model, semantics), 'clips': [],
+              'fingers': report_fingers(model, semantics, referenced), 'clips': [],
               'notTested': ['Full-surface self-intersection', 'Intended stance/foot sliding',
                             'Anatomical finger-axis correctness', 'Visual/PBR quality',
                             'Transition blends', 'Runtime integration', 'Mixamo retarget compatibility']}
@@ -142,7 +149,7 @@ def scan(source, candidate, output, rate=120, ground_y=None, semantics=None, req
                 second = posed.copy()
             if k == len(times) - 2:
                 penultimate = posed.copy()
-            low_vertex = int(np.argmin(posed[:, 1]))
+            low_vertex = int(referenced[np.argmin(posed[referenced, 1])])
             minimum = float(posed[low_vertex, 1])
             if minimum < record['minimumSurfaceY']:
                 record.update(minimumSurfaceY=minimum, minimumSurfaceWitness={'time': float(t), 'vertex': low_vertex, 'position': posed[low_vertex].tolist()})
@@ -160,18 +167,18 @@ def scan(source, candidate, output, rate=120, ground_y=None, semantics=None, req
                 record.update(minimumEdgeLengthRatio=float(ratios[min_edge]),
                               minimumEdgeWitness={'time': float(t), 'vertices': edges[min_edge].tolist(), 'restLength': float(rest_lengths[min_edge])})
             if previous is not None:
-                speed = np.linalg.norm(posed - previous, axis=1) / (times[k] - times[k-1])
-                fast = int(np.argmax(speed))
-                if float(speed[fast]) > record['maximumVertexSpeed']:
-                    record.update(maximumVertexSpeed=float(speed[fast]), maximumSpeedWitness={'time': float(t), 'vertex': fast})
-            frame_rows.append({'time': float(t), 'minimumY': minimum, 'maximumY': float(posed[:, 1].max()),
+                speed = np.linalg.norm(posed[referenced] - previous[referenced], axis=1) / (times[k] - times[k-1])
+                fast_local = int(np.argmax(speed))
+                if float(speed[fast_local]) > record['maximumVertexSpeed']:
+                    record.update(maximumVertexSpeed=float(speed[fast_local]), maximumSpeedWitness={'time': float(t), 'vertex': int(referenced[fast_local])})
+            frame_rows.append({'time': float(t), 'minimumY': minimum, 'maximumY': float(posed[referenced, 1].max()),
                                'minimumYRelativeToFloor': minimum - floor,
                                'maximumCoincidentSeparation': float(seam.max()),
                                'maximumEdgeRatio': float(ratios.max()), 'minimumEdgeRatio': float(ratios.min())})
             previous = posed
-        end_delta = np.linalg.norm(previous - first, axis=1)
+        end_delta = np.linalg.norm(previous[referenced] - first[referenced], axis=1)
         dt = times[1] - times[0]
-        velocity_jump = np.linalg.norm((second-first)/dt - (previous-penultimate)/dt, axis=1)
+        velocity_jump = np.linalg.norm((second[referenced]-first[referenced])/dt - (previous[referenced]-penultimate[referenced])/dt, axis=1)
         record.update(minimumSurfaceYRelativeToFloor=record['minimumSurfaceY'] - floor,
                       loopEndpointMaxDisplacement=float(end_delta.max()),
                       loopEndpointRmsDisplacement=float(np.sqrt(np.mean(end_delta**2))),

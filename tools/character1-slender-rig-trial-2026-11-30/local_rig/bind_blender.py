@@ -31,6 +31,8 @@ if len(missing):
     raise RuntimeError(f'Heat weighting left {len(missing)} vertices unbound; needs repair, not a silent fallback.')
 np.savez_compressed(out/'heat_weights_dense.npz',weights=weights,positions=p,original_to_unique=inv)
 indices=np.argsort(weights,axis=1)[:,-4:][:,::-1];w=np.take_along_axis(weights,indices,axis=1);w/=w.sum(1,keepdims=True)
-np.savez_compressed(out/'weights.npz',joints=indices[inv].astype(np.uint16),weights=w[inv].astype(np.float32))
-report={'method':'Blender automatic heat on exact-coincidence welded source; top four weights normalized; UV/normals preserved in separate exporter','seconds':time.time()-started,'source_sha256':rig['source_sha256'],'source_vertices':len(inv),'unique_vertices':len(p),'unbound_vertices':len(missing),'max_discarded_weight':float(np.max(1-np.take_along_axis(weights,indices,axis=1).sum(1)/total)),'bone_weight_coverage':{j['name']:int(np.count_nonzero(weights[:,i]>.01)) for i,j in enumerate(rig['joints']) if j['deform']}}
+safe=np.maximum(inv,0);full_indices=indices[safe].astype(np.uint16);full_w=w[safe].astype(np.float32)
+unused=inv<0;full_indices[unused]=names['Hips'];full_w[unused]=[1,0,0,0]
+np.savez_compressed(out/'weights.npz',joints=full_indices,weights=full_w)
+report={'method':'Blender automatic heat on referenced exact-coincidence welded source; top four weights normalized; UV/normals preserved in separate exporter','seconds':time.time()-started,'source_sha256':rig['source_sha256'],'source_vertices':len(inv),'unique_referenced_vertices':len(p),'unreferenced_accessor_rows_assigned_hips':int(unused.sum()),'unbound_referenced_vertices':len(missing),'max_discarded_weight':float(np.max(1-np.take_along_axis(weights,indices,axis=1).sum(1)/total)),'bone_weight_coverage':{j['name']:int(np.count_nonzero(weights[:,i]>.01)) for i,j in enumerate(rig['joints']) if j['deform']}}
 (out/'bind-report.json').write_text(json.dumps(report,indent=2)+'\n');bpy.ops.wm.save_as_mainfile(filepath=str(out/'heat_binding.blend'));print(json.dumps(report))

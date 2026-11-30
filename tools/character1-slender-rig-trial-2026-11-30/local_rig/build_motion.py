@@ -36,7 +36,7 @@ class Motion:
         """Keep each sole on its own ankle/forefoot. Preserve all seam identities."""
         p=self.pos;old=np.load(self.out/'weights.npz');js=old['joints'].copy();w=old['weights'].copy()
         dense=np.zeros((len(p),len(self.js)))
-        np.put_along_axis(dense,js,w,axis=1)
+        np.add.at(dense,(np.arange(len(p))[:,None],js),w)
         changed=np.zeros(len(p),bool)
         for s,sg in [('L',1),('R',-1)]:
             mask=(p[:,0]*sg>0)&(p[:,1]<-.69)
@@ -93,7 +93,15 @@ class Motion:
         rel=(1-tw[:,None])*rf.apply(sole-fv)+tw[:,None]*(rf.apply(tv-fv)+rt.apply(sole-tv))
         # The virtual ground contact path is prescribed at the forefoot pivot.
         # Ground Y is determined from the actual weighted sole, not a bone point.
-        ankle=np.array([fv[0]+sg*.006,self.floor-float(rel[:,1].min())+elev,tv[2]+z-rf.apply(tv-fv)[2]])
+        ankle_z=tv[2]+z-rf.apply(tv-fv)[2]
+        if pitch<0:
+            # Heel-down roll is anchored at the actual rear sole, not the ball.
+            # Keeping the ball fixed while lowering the toe drags the heel.
+            heel_pool=sole[sole[:,2]<fv[2]-.04]
+            heel_rot=R.from_rotvec([-.15,0,0]).apply(heel_pool-fv)
+            heel=heel_pool[np.argmin(heel_rot[:,1])]
+            ankle_z=fv[2]+z-(rf.apply(heel-fv)-(heel-fv))[2]
+        ankle=np.array([fv[0]+sg*.006,self.floor-float(rel[:,1].min())+elev+.0005,ankle_z])
         h,_=self.calc(hip);l1=np.linalg.norm(self.rest[knee]-self.rest[hip]);l2=np.linalg.norm(self.rest[foot]-self.rest[knee]);vec=ankle-h;dist=np.linalg.norm(vec)
         reach=dist-(l1+l2)
         if reach>0:self.reach.append({'side':side,'phase':float(p),'run':bool(run),'overreach':float(reach)})
@@ -110,7 +118,7 @@ class Motion:
 
     def gait(self,p,period,run,forward=False):
         self.reset();hip=self.ids['Hips'];root=self.ids['Root']
-        bob=(.038*np.cos(4*np.pi*(p-.45))-.100) if run else (-.060-.012*np.cos(4*np.pi*p))
+        bob=(.038*np.cos(4*np.pi*(p-.45))-.100) if run else (-.023-.019*np.cos(4*np.pi*p))
         self.t[hip]+=np.array([(.008 if run else .006)*np.sin(2*np.pi*p),bob,0])
         yaw=(.035 if run else .025)*np.sin(2*np.pi*p);self.q[hip]=R.from_euler('xyz',[.10 if run else .025,yaw, .015*np.sin(2*np.pi*p)])
         self.q[self.ids['Chest']]=R.from_euler('xyz',[-.025 if run else -.012,-yaw*1.4,-.012*np.sin(2*np.pi*p)])
@@ -124,6 +132,17 @@ class Motion:
     def saveclip(self,name,times,poses,translations):
         prefix=name.lower();self.arr[prefix+'_times']=np.asarray(times,np.float32);channels=[]
         qs=np.asarray(poses);ts=np.asarray(translations)
+        # Match the actual LINEAR/slerp endpoint tangents. Equal endpoint poses
+        # alone leave a visible velocity kink at a cyclic clip's join. With
+        # 120-Hz keys this is a bounded correction to the two adjacent samples.
+        if len(qs)>3:
+            for j in range(len(self.js)):
+                q0=R.from_quat(qs[0,j]);qn=R.from_quat(qs[-1,j])
+                if np.linalg.norm((q0.inv()*qn).as_rotvec())<1e-6:
+                    d0=(q0.inv()*R.from_quat(qs[1,j])).as_rotvec()
+                    dn=(R.from_quat(qs[-2,j]).inv()*qn).as_rotvec()
+                    delta=.5*(d0+dn);qs[1,j]=(q0*R.from_rotvec(delta)).as_quat();qs[-2,j]=(qn*R.from_rotvec(-delta)).as_quat()
+            step=.5*((ts[1]-ts[0])+(ts[-1]-ts[-2]));ts[1]=ts[0]+step;ts[-2]=ts[-1]-step
         # Adjacent quaternion signs must stay continuous for robust consumers.
         for j in range(len(self.js)):
             for t in range(1,len(qs)):
@@ -137,12 +156,12 @@ class Motion:
     def build(self,include_fingers=True):
         for name,period,run in [('Walk',1.2,False),('Run',.8,True)]:
             for forward in [False,True]:
-                actual=name+'Forward' if forward else name;times=np.linspace(0,period,round(period*60)+1);qs=[];ts=[];contacts=[]
+                actual=name+'Forward' if forward else name;times=np.linspace(0,period,round(period*120)+1);qs=[];ts=[];contacts=[]
                 for t in times:
                     c=self.gait(float(t/period),period,run,forward);qs.append([q.as_quat() for q in self.q]);ts.append(self.t.copy());contacts.append(c)
                 self.saveclip(actual,times,qs,ts);self.contact[actual]={'period':period,'in_place':not forward,'samples':contacts,'convention':'In-place treadmill clip; paired Forward clip adds explicit +Z virtual travel for world-contact checks.'}
         if include_fingers:
-            times=np.linspace(0,8.0,481);chains=list(self.sem['fingers'].items());qs=[];ts=[]
+            times=np.linspace(0,8.0,961);chains=list(self.sem['fingers'].items());qs=[];ts=[]
             for t in times:
                 self.reset()
                 for i,(name,chain) in enumerate(chains):
@@ -151,10 +170,32 @@ class Motion:
                     self.curl(chain,float(amount),name.endswith('thumb'))
                 qs.append([q.as_quat() for q in self.q]);ts.append(self.t.copy())
             self.saveclip('FingerProbe',times,qs,ts)
+            # Separate diagnostic ranges expose cross-digit weights, repaired
+            # webs, thumb opposition, and cuff continuity. They are deliberately
+            # exported for review, not asserted to be accepted movement limits.
+            times=np.linspace(0,9.4,1129);qs=[];ts=[]
+            def pulse(t,start,end):
+                u=(t-start)/(end-start);return np.sin(np.pi*u)**2 if 0<=u<=1 else 0.
+            for t in times:
+                self.reset();partial=pulse(t,.2,1.6);closure=pulse(t,1.8,3.6);spread=pulse(t,3.8,5.0);opp_index=pulse(t,5.2,6.3);opp_little=pulse(t,6.3,7.4);wrist=pulse(t,7.6,9.2)
+                for name,chain in chains:
+                    thumb=name.endswith('thumb');self.curl(chain,partial+2.15*closure+.35*wrist,thumb)
+                    side=chain[0][-1];sg=1 if side=='L' else -1;i=self.ids[chain[0]];digit=name.split('.')[-1]
+                    if thumb:
+                        yaw=sg*(.90*closure+.64*opp_index+1.20*opp_little-.25*spread)
+                        self.q[i]=R.from_rotvec([0,yaw,0])*self.q[i]
+                    else:
+                        splay={'index':-.16,'middle':-.025,'ring':.085,'little':.20}[digit]
+                        self.q[i]=R.from_rotvec([0,sg*splay*spread,0])*self.q[i]
+                for side,sg in [('L',1),('R',-1)]:
+                    self.q[self.ids['Forearm.'+side]]=R.from_euler('yx',[-sg*.60*wrist,sg*.45*wrist])
+                    self.q[self.ids['Hand.'+side]]=R.from_rotvec([0,0,-sg*.35*wrist])
+                qs.append([q.as_quat() for q in self.q]);ts.append(self.t.copy())
+            self.saveclip('HandRanges',times,qs,ts)
         self.rig['clips']=self.clips;self.rig['motion_authoring']='Analytic two-bone IK and measured-sole contact fit, locally authored; requires independent motion review'
         (self.out/'rig.json').write_text(json.dumps(self.rig,indent=2)+'\n');np.savez_compressed(self.out/'animations.npz',**self.arr)
         (self.out/'contact-intent.json').write_text(json.dumps(self.contact,indent=2)+'\n')
-        (self.out/'motion-build-report.json').write_text(json.dumps({'clips':[c['name'] for c in self.clips],'rate':60,'overreach_samples':self.reach,'max_overreach':max([r['overreach'] for r in self.reach],default=0),'quality_status':'UNTESTED'},indent=2)+'\n')
+        (self.out/'motion-build-report.json').write_text(json.dumps({'clips':[c['name'] for c in self.clips],'rate':120,'sole_clearance_target':.0005,'loop_tangent_correction':'Two seam-adjacent samples use the mean of incoming/outgoing local TRS tangent increments','overreach_samples':self.reach,'max_overreach':max([r['overreach'] for r in self.reach],default=0),'quality_status':'UNTESTED'},indent=2)+'\n')
         print(json.dumps({'clips':[c['name'] for c in self.clips],'overreach_count':len(self.reach),'max_overreach':max([r['overreach'] for r in self.reach],default=0)}))
 
 if __name__=='__main__':

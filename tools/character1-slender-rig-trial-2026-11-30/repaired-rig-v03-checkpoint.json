@@ -1,0 +1,29 @@
+{
+  "source": "A",
+  "original_meshy_source_sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+  "repaired_copy_sha256": "7277f1519849d57bc11abcdbb6bc44b658da5026621c101ea488fae06578f32c",
+  "rig_v03_sha256": "4d8ed29fd568c6689c33d8e18d5f6f3b7998fd2a5eb370a6102c482ba24d9c7a",
+  "status": "RIG_BUILT_FULL_REVIEW_IN_PROGRESS_NOT_APPROVED",
+  "completed_milestones": 2,
+  "required_milestones": 4,
+  "route": "Offline authored custom humanoid, not a Meshy auto-rig job",
+  "source_and_active_game_unchanged": true,
+  "hand_repair": {
+    "original_faces_replaced": 671,
+    "final_faces": 183736,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "outside_region_preservation": true
+  },
+  "joints": 68,
+  "clips": [
+    "Walk",
+    "WalkForward",
+    "Run",
+    "RunForward",
+    "FingerProbe",
+    "HandRanges"
+  ],
+  "known_history": "Body v01 rejected 6.0/10; v02 diagnostic unapproved. v03 fresh independent full-motion review pending. Global repaired-mesh heat failed; unchanged body weights transferred and measured digit fields fitted instead.",
+  "next": "Review exact v03 full-cycle body/hand, contact, deformation and collision evidence; repair and retest; durable deliverable."
+}
