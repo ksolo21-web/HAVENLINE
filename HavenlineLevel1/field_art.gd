@@ -198,6 +198,7 @@ class Warmup extends Node3D:
 	var showing: Array = []
 	var finished := false
 	var warmed: Array[String] = []
+	var warmed_break := false
 	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
 	# boot so a purchase never loads them from disk (cache hit).
 	const RESIDENT_DIRECTORIES := ["res://assets/paid_workshops", "res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/shore_workshops", "res://assets/storage_house"]
@@ -251,6 +252,10 @@ class Warmup extends Node3D:
 				else:
 					_art().give(piece)
 			budget -= 1
+		if budget > 0 and not warmed_break and warmed.size() >= PATHS.size():
+			warmed_break = true
+			_warm_break_materials(camera)
+			budget -= 1
 		if budget > 0 and not queue.is_empty() and warmed.size() >= PATHS.size():
 			_request_streams()
 		for path in pending.duplicate():
@@ -275,6 +280,15 @@ class Warmup extends Node3D:
 		if queue.is_empty() and pending.is_empty() and showing.is_empty() and warmed.size() >= PATHS.size():
 			finished = true
 			set_process(false)
+
+	## Loom issue 4: compile the rock-break dust and chip materials behind the
+	## loading screen on one hidden quad each.
+	func _warm_break_materials(camera: Camera3D) -> void:
+		for material: Material in load("res://mining_break.gd").warm_materials():
+			var quad := MeshInstance3D.new()
+			quad.mesh = QuadMesh.new()
+			quad.material_override = material
+			_show(quad, camera, false)
 
 	func _show(node: Node3D, camera: Camera3D, pooled: bool) -> void:
 		add_child(node)

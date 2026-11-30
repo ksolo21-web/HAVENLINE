@@ -7,7 +7,15 @@ const FieldEnemy = preload("res://field_enemy.gd")
 const Tuning = preload("res://field_progression.gd")
 const BLADE_HIT_INTERVAL := Tuning.TRUCK_BLADE_HIT_INTERVAL
 const BLADE_BOSS_HIT_INTERVAL := Tuning.TRUCK_BLADE_BOSS_HIT_INTERVAL
-const MAX_BLADE_LOAD_VISUALS := 9
+## Loom issue 4 follow-up: stones rest 0.4 s and fly, so each truck stone
+## lives about 1 s. The parcels are pooled LooseArt pieces (taken and given
+## back, never freed), so the visible cap is sized for several rocks in a row;
+## stones past it skip the ground rest and fly straight in rather than being
+## deleted. Only past the hard cap (or with reduced motion) is a parcel
+## returned to the pool without a flight. Cargo is credited before any visual.
+const MAX_BLADE_LOAD_VISUALS := 24
+const HARD_BLADE_LOAD_VISUALS := 48
+const BLADE_LOAD_FLIGHT_SECONDS := .45
 const ResourceRock = preload("res://resource_rock.gd")
 const MAX_HP := 80
 const GARAGE_X := 5.85
@@ -889,14 +897,14 @@ func show_blade_load(tokens: Array[String]) -> void:
 	for token in tokens:
 		var drop: Dictionary = world.drops[token]
 		var parcel: Node3D = drop.mesh
-		if world.access.values.reduced_motion or blade_load_visuals >= MAX_BLADE_LOAD_VISUALS:
+		if world.access.values.reduced_motion or blade_load_visuals >= HARD_BLADE_LOAD_VISUALS:
 			world._remove_drop(token)
 			continue
 		world.drops.erase(token)
 		blade_load_visuals += 1
 		var origin := parcel.global_position
 		var tween := create_tween()
-		var rest := float(drop.get("rest", 0.0))
+		var rest := float(drop.get("rest", 0.0)) if blade_load_visuals <= MAX_BLADE_LOAD_VISUALS else 0.0
 		if rest > 0.0:
 			# Issue 4: land on the ground (same 0.3 s arc as _step_drops), rest, then fly.
 			var ground: Vector3 = parcel.get_parent().to_global(drop.at)
@@ -908,7 +916,7 @@ func show_blade_load(tokens: Array[String]) -> void:
 		tween.tween_method(func(t: float):
 			var bed := body.to_global(Vector3(0., 1.42, .76))
 			parcel.global_position = origin.lerp(bed, smoothstep(0., 1., t)) + Vector3.UP * .5 * sin(PI * t)
-		, 0., 1., .31)
+		, 0., 1., BLADE_LOAD_FLIGHT_SECONDS)
 		tween.tween_callback(func():
 			blade_load_visuals -= 1
 			LooseArt.give(parcel)

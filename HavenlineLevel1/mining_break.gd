@@ -32,6 +32,10 @@ const BROKEN_STONE_REST_SECONDS := .4
 ## Mirrors the 0.3 s drop arc literal in field_opening.gd _step_drops.
 const DROP_LAND_SECONDS := .3
 const DUST_SECONDS := 1.3
+## Dust/chips on or off. The caller (field_opening) sets this from the
+## accessibility setting: reduced motion turns the dust off; the shards still
+## separate so the break stays readable.
+static var dust_enabled := true
 const PUFF_COUNT := 16
 const RING_COUNT := 14
 const CHIP_COUNT := 8
@@ -110,6 +114,7 @@ func separate(part: MeshInstance3D, kind: String) -> void:
 	advance(0.)
 
 func _emit_dust(part: MeshInstance3D, kind: String, bank_center: Vector3, bank_size: float, ground: float) -> void:
+	if not dust_enabled: return
 	var host := part.get_parent()
 	if not is_instance_valid(host) or not host.is_inside_tree(): return
 	var world_size := bank_size * part.global_basis.get_scale().x

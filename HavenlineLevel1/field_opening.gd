@@ -283,6 +283,7 @@ func _ready() -> void :
 	previous_dry_position = actor.position
 	field_ready = true
 	opening_hud.set_reduced_motion(access.values.reduced_motion)
+	preload("res://mining_break.gd").dust_enabled = not access.values.reduced_motion
 	add_child(snow_truck)
 	snow_truck.install(self)
 	field_env.perimeter_changed.connect(camp_layout.place_vehicle_offers)
@@ -1044,6 +1045,7 @@ func change_accessibility(key: String) -> bool:
 	if access.toggle(key) != OK: return false
 	_apply_hud_scale()
 	opening_hud.set_reduced_motion(access.values.reduced_motion)
+	preload("res://mining_break.gd").dust_enabled = not access.values.reduced_motion
 	if access.values.reduced_motion: flash.color.a = 0.0
 	if not access.values.captions: opening_hud.hide_event_caption()
 	opening_hud.reflow()
