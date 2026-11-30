@@ -1,0 +1,11 @@
+# T12 | Earned garage and first truck
+
+**The standard-price garage and truck progression is playable on the current review runtime.** Starting from a copy of the previously [earned workshop camp](../Fresh-camp/FRESH-DEFENSE-TO-MACHINES.md), the player used touch movement to exit camp, mine the starter quarry and harvest a pine, return through the same south gate, and pay for the garage and truck on their separate plots. No resources were issued by the harness, no payment methods were called directly, and there was no teleport. Existing workers and camp systems remained active.
+
+- The garage plot first took **18 wood + 12 stone bundles**. The truck was locked beforehand, then cost **24 wood + 16 stone bundles**. Both receipts matched exactly. There were no paid conveyors when the garage locked this standard quote. The test does not establish UI disclosure of the higher automated quote.
+- The truck spawned visibly parked, at full health, with one purchase recorded. Both pedestrian gates remained, and the camp retained its saw, drill and prior house cash. The purchase did not advance Level 1 to a Level 2 preview.
+- **13 checks passed:** nine during the gameplay route (3,134 simulated ticks, about 52.2 simulated seconds) and four on a separate process. The same save digest `f1fd30fc87cc05283562110078d3d892171bd097c01f7429d63de9b9f5571770` held across the recorded checkpoints. Ending stock was three wood and no stone.
+
+This is review-build evidence for an earned first purchase, not approval to put the truck on a particular World 1 level. It does not cover an automated-camp purchase, a wreck and replacement, or a fuel tank. [Driving without fuel](../Vehicle-fuel-boundary/T12-VEHICLE-FUEL-BOUNDARY.md) and [earning a can on foot](../Salvage-on-foot/T12-FUEL-SALVAGE-ON-FOOT.md) are separate tests.
+
+Source `cec9ec89096b4e2bfb7494456f6b4a0c06da8980`, exact Level 1 tree `a47b0d91aa80277e4fa1c35cafd237aa2d980082`. Start-save digest `305b823e3a86d53628301a2261e663e030b22dbc22b2bed38991e1e56a5ff226`. Use `T12_LEVEL1_PROJECT` and `T12_PAID_FIXTURE` with the adjacent runner. It copies the known test save to a disposable profile. This was a headless gameplay test, not a visual, mobile performance, or balance sign-off.
