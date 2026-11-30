@@ -38,7 +38,10 @@ func run() -> void:
 	var field = load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
 	var earn := "--sweep" in OS.get_cmdline_user_args()
-	checks["earned ten-tool camp resumed"] = not field.persist_blocked and field.inventory.complete("orbit_upgrade") and field.camp_active and field.character_kit.count == 10
+	# 0.10.8 axe ladder is 1-3-5-7-9 (MAX 9). The fixture is a fully earned
+	# current-version camp; pre-v17 playground profiles are still reset.
+	var Progress = preload("res://field_progression.gd")
+	checks["earned ten-tool camp resumed"] = not field.persist_blocked and field.inventory.complete("orbit_upgrade") and field.camp_active and field.character_kit.count == Progress.AXE_LADDER_MAX and field.inventory.equipped_axes() == Progress.AXE_LADDER_MAX
 	if earn:
 		# Raise existing credit history independently of the empty pack.
 		for i in 2500:

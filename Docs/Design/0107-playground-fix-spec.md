@@ -209,6 +209,12 @@ Expected first job in practice: the rescue point `RESCUE (-5.10, 0, 9.90)` (:6) 
   - Second launch keeps the new progress, with no second reset and no reset line.
   - A v18 test file is rejected, as today.
 
+### Official qa_ground_sweep fixture (decided 2026-11-30)
+
+Kaleb's fixed axe ladder is 1-3-5-7-9 (`AXE_LADDER_MAX` 9). The official `tests/fixtures/camp_hud_paid.json` used by `qa_ground_sweep` previously described a staged version-8 camp that resumed on 0.10.7 as a 10-axe `legacy_full_orbit` profile. That shortcut is gone in 0.10.8, and staged pre-v17 playground profiles are reset, so that fixture would start a fresh camp.
+
+The fixture is now a current `SAVE_VERSION` 17 snapshot with `orbit_upgrade` and the additional 5/7/9 rungs fully paid, so `equipped_axes()` is 9. The resume check expects `AXE_LADDER_MAX` tools, not 10. No other official fixture is changed.
+
 ---
 
 ## (b) Truck damage
