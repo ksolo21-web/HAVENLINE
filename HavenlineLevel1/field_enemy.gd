@@ -53,6 +53,10 @@ var hurt_timer := 0.0
 var body: AnimatableBody3D
 var health_bar: Sprite3D
 var health_bar_return: Tween
+enum Mark { NONE, PURSUIT, STRIKE }
+var health_mark := Mark.NONE
+var _health_key := Vector3i(-1,-1,-1)
+static var _health_textures: Dictionary[Vector3i, ImageTexture] = {}
 var hit_surface: TriangleMesh
 var target: Node3D
 var visual: Node3D
@@ -135,15 +139,63 @@ func _setup_visual() -> void:
 	_tint = Finish.tinted(Finish.FLASH,Color(1.0,.36,.18,.36))
 	_play("Idle")
 
+func _current_mark() -> Mark:
+	if not active or not pursuing or hp <= 0 or aim_role != "player" or not is_instance_valid(target):
+		return Mark.NONE
+	if global_position.distance_squared_to(_target_point()) > GIVE_UP_RADIUS * GIVE_UP_RADIUS:
+		return Mark.NONE
+	if state == "windup":
+		return Mark.STRIKE
+	if state == "lunge" and not bite_landed:
+		var contact_time := _bite_duration()*JAW_CONTACT/BITE_DURATION
+		if _bite_duration()-timer < contact_time:
+			return Mark.STRIKE
+	if state in ["stalk", "stagger", "recover", "guard", "lunge"]:
+		return Mark.PURSUIT
+	return Mark.NONE
+
+static func _draw_mark(pixels: Image, mark: Mark) -> void:
+	# Dark outer silhouette remains legible on snow. Inside it, two fixed shapes
+	# distinguish pursuit from a committed bite without using color or movement.
+	var edge := Color("#17222b")
+	var paper := Color("#fff7df")
+	for y in range(1,32):
+		for x in range(1,32):
+			var dx := absi(x-16)
+			if mark == Mark.PURSUIT:
+				var distance := dx+absi(y-16)
+				if distance<=15:
+					pixels.set_pixel(x,y,paper if distance<=10 and distance>=4 else edge)
+			else:
+				var span := (y-1)*.52
+				if dx<=span and y<=30:
+					var inside := dx<=(y-7)*.52 and y<=26
+					var exclamation := dx<=2 and ((y>=13 and y<=20) or (y>=23 and y<=25))
+					pixels.set_pixel(x,y,paper if inside and not exclamation else edge)
+
+func _health_pixels() -> Image:
+	var marked := health_mark != Mark.NONE
+	var pixels := Image.create_empty(144 if marked else 72,32 if marked else 8,false,Image.FORMAT_RGBA8)
+	pixels.fill(Color.TRANSPARENT)
+	# Symmetric padding preserves the original HP stripe's projection and owl offset.
+	var origin := Vector2i(36,12) if marked else Vector2i.ZERO
+	pixels.fill_rect(Rect2i(origin,Vector2i(72,8)),Color("#17222b"))
+	pixels.fill_rect(Rect2i(origin+Vector2i(2,2),Vector2i(68,4)),Color("#25333b"))
+	if hp>0:
+		pixels.fill_rect(Rect2i(origin+Vector2i(2,2),Vector2i(roundi(68.0*hp/max_hp()),4)),Color("#ffb953") if is_boss else Color("#58de6c"))
+	if marked: _draw_mark(pixels,health_mark)
+	return pixels
+
 func _refresh_health() -> void:
 	if not health_bar: return
-	var pixels := Image.create_empty(72, 8, false, Image.FORMAT_RGBA8)
-	pixels.fill(Color("#17222b"))
-	pixels.fill_rect(Rect2i(2,2,68,4),Color("#25333b"))
-	if hp > 0:
-		pixels.fill_rect(Rect2i(2,2,roundi(68.0 * hp / max_hp()),4),Color("#ffb953") if is_boss else Color("#58de6c"))
-	health_bar.texture = ImageTexture.create_from_image(pixels)
+	health_mark = _current_mark()
 	health_bar.visible = hp > 0
+	var key := Vector3i(max_hp(),hp,int(health_mark))
+	if key == _health_key: return
+	_health_key = key
+	if not _health_textures.has(key):
+		_health_textures[key]=ImageTexture.create_from_image(_health_pixels())
+	health_bar.texture=_health_textures[key]
 
 func clear_owl_strike_from_health_bar(lateral: float) -> void:
 	if not health_bar or hp <= 0: return
@@ -189,6 +241,7 @@ func retarget(next: Node3D, role: String) -> void:
 	route_destination = Vector2.INF
 	target = next
 	aim_role = role
+	_refresh_health()
 
 func contact_mesh() -> MeshInstance3D:
 	return surface
@@ -206,10 +259,10 @@ func receive_hit(amount: int = 1, impact: Vector3 = Vector3.ZERO, interrupt_wind
 	var loss := mini(hp,amount)
 	hp -= loss
 	damaged.emit(loss)
-	_refresh_health()
 	hurt_timer = .16
 	if surface: surface.material_overlay = _tint
 	if hp == 0:
+		_refresh_health()
 		state = "defeated"
 		if body: body.collision_layer = 0
 		timer = .72
@@ -221,6 +274,7 @@ func receive_hit(amount: int = 1, impact: Vector3 = Vector3.ZERO, interrupt_wind
 		if impact != Vector3.ZERO:
 			_face(impact - global_position,.10)
 		_play("Hurt")
+	_refresh_health()
 	return true
 
 func _face(direction: Vector3, dt: float) -> void:
@@ -283,7 +337,9 @@ func _target_point() -> Vector3:
 	return target.global_position
 
 func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed := true, steer: Callable = Callable(), gate_axis := Vector3.ZERO) -> void:
-	if not configured or not active or not is_instance_valid(target): return
+	if not configured or not active or not is_instance_valid(target):
+		_refresh_health()
+		return
 	var dt := clampf(delta,0.0,.08)
 	route_clock -= dt
 	hurt_timer = maxf(0.0, hurt_timer - dt)
@@ -406,13 +462,13 @@ func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed 
 					_play("Walk")
 			else:
 				_watch_ground(dt,sweep_allowed,steer)
+	_refresh_health()
 
 func reset_encounter() -> void:
 	if yielding_gate and is_instance_valid(target) and is_instance_valid(body):
 		target.remove_collision_exception_with(body)
 	yielding_gate = false
 	hp = max_hp()
-	_refresh_health()
 	state = "guard"
 	last_turn = -1
 	timer = 0.0
@@ -428,5 +484,6 @@ func reset_encounter() -> void:
 	if configured: global_position = home
 	if visual: visual.rotation.z = 0.0
 	if surface: surface.material_overlay = null
+	_refresh_health()
 	show()
 	_play("Idle")

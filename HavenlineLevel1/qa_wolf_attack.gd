@@ -20,6 +20,51 @@ func bite_pose(wolf:Enemy, s:Skeleton3D, damage:int) -> void:
 	hits.append({"damage":damage,"jaw":bone_angle(s,"Jaw"), "state":wolf.state,
 		"clip":wolf.animator.current_animation,"elapsed":wolf._bite_duration()-wolf.timer})
 
+func mark_checks(wolf:Enemy, label:String, dt:float) -> void:
+	wolf.reset_encounter()
+	var idle_pixels:=wolf._health_pixels()
+	actor.position=Vector3(0,0,6)
+	wolf.advance(dt)
+	check(label+"approach_uses_pursuit_mark_on_same_health_strip",wolf.state=="stalk" and wolf.health_mark==Enemy.Mark.PURSUIT and wolf.health_bar.texture.get_width()==144)
+	var pursuit:=wolf._health_pixels()
+	actor.position=wolf.position+Vector3.BACK*2.
+	wolf.advance(dt)
+	check(label+"windup_marks_attacker_before_damage",wolf.state=="windup" and wolf.health_mark==Enemy.Mark.STRIKE)
+	var strike:=wolf._health_pixels()
+	var unchanged:=true
+	for y in idle_pixels.get_height():
+		for x in idle_pixels.get_width():
+			var old:=idle_pixels.get_pixel(x,y)
+			unchanged=unchanged and old==pursuit.get_pixel(x+36,y+12) and old==strike.get_pixel(x+36,y+12)
+	check(label+"original_health_fill_border_and_mount_unchanged",unchanged and wolf.health_bar.position.is_equal_approx(Vector3.UP*1.78*wolf.size_factor()))
+	var edge:=strike.get_pixel(16,1).srgb_to_linear().get_luminance()
+	var paper:=strike.get_pixel(16,10).srgb_to_linear().get_luminance()
+	check(label+"pursuit_and_strike_have_different_still_shapes",pursuit.get_pixel(16,16)!=strike.get_pixel(10,25) and pursuit.get_pixel(2,16).a>0.9 and strike.get_pixel(2,16).a<0.1)
+	check(label+"light_dark_mark_contrast_above_seven", (paper+.05)/(edge+.05)>7.)
+	var history:Array=[]
+	var before_hits:=hits.size()
+	var impact_tick:=-1
+	for tick in 80:
+		wolf.advance(dt)
+		history.append(wolf.health_mark)
+		if hits.size()>before_hits:
+			impact_tick=tick+1
+			break
+	check(label+"stable_preimpact_then_no_imminent_mark_after_bite",impact_tick>1 and history.slice(0,-1).all(func(mark):return mark==Enemy.Mark.STRIKE) and wolf.health_mark!=Enemy.Mark.STRIKE)
+	wolf.retarget(actor,"owl")
+	check(label+"another_target_never_warns_player_on_retarget_tick",wolf.health_mark==Enemy.Mark.NONE)
+	wolf.retarget(actor,"player")
+	wolf.reset_encounter()
+	actor.position=wolf.home+Vector3.BACK*30.
+	wolf.advance(dt)
+	check(label+"distant_or_wandering_wolf_has_only_original_health_strip",not wolf.pursuing and wolf.health_mark==Enemy.Mark.NONE and wolf.health_bar.texture.get_width()==72)
+	actor.position=wolf.position+Vector3.BACK*2.
+	wolf.advance(dt)
+	wolf.receive_hit(wolf.hp)
+	check(label+"dead_wolf_immediately_retires_marker_and_strip",wolf.health_mark==Enemy.Mark.NONE and not wolf.health_bar.visible)
+	wolf.reset_encounter()
+	check(label+"reset_uses_full_original_unmarked_health",wolf.hp==wolf.max_hp() and wolf.health_mark==Enemy.Mark.NONE and wolf.health_bar.texture.get_width()==72)
+
 func exercise(boss:bool, dt:float) -> void:
 	var wolf:=Enemy.new()
 	wolf.is_boss=boss
@@ -86,6 +131,8 @@ func exercise(boss:bool, dt:float) -> void:
 			wolf.advance(dt,Callable(),dodge or not launched)
 			if launched and wolf.state!="lunge":break
 		check(label+("side_step_misses" if dodge else "sanctuary_cancels"),launched and hits.is_empty())
+		if not dodge:check(label+"safe_crossing_cancels_local_marker_same_tick",wolf.health_mark==Enemy.Mark.NONE)
+	mark_checks(wolf,label,dt)
 	wolf.free()
 
 func run() -> void:
