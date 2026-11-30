@@ -1,0 +1,15 @@
+# Fold startup crash and corrected APK
+
+The Fold recorded `SIGSEGV (SEGV_MAPERR)` in the ARM64 Godot 4.7.2 debug template. The issued library has GNU build ID `379cc52e73d31af89517a529d3bbc6108b808986`. The same release's published ARM64 symbol archive contains build ID `270121fef88100c19643517c328b5868e01d345c`, for the release template. No matching debug-symbol asset appears in the official tag. The frame identification below uses exact issued instructions, unwind ranges, calls, embedded strings and Godot's matching source. [Official symbol release](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) [Native instruction readback](stack.txt)
+
+| Relative PC | Exact issued binary evidence |
+| --- | --- |
+| `0x1672e08` | `GDScript::reload`, a load through the parser's first error record while logging `Parse Error` |
+| `0x174703c` | Script-cache full-load call to reload |
+| `0x17c1de4` | `ResourceFormatLoaderGDScript::load` invokes the full-load path |
+| `0x3facc18`, `0x3faeb84`, `0x3fb21b4` | Resource `_load`, `_run_load_task`, `_load_start` |
+| `0x3f8c414`, `0x3f9213c` | `ResourceLoaderBinary::load`, `ResourceFormatLoaderBinary::load`, opening a scene dependency |
+
+Godot uses the sparse directory's length rather than the ZIP member's length in its packaged file reader. All three earlier adapted APKs retained 22 pre-change lengths and hashes. Twenty scripts were clipped and rejected by Zstandard with `Src size is incorrect`. Two scripts became shorter than the lengths advertised by the index and would short-read before tokenization. The first scene's `field_opening.gdc` was clipped by 490 bytes. That defeats binary token decoding. Godot's `parse_binary()` returns immediately on that error, before populating its parser-error list. The observed `GDScript::reload()` reporting path then accesses the front entry. These checks identify the packaging break and the native error handler where it surfaced. [Old package comparison](Independent-sparse-comparison.json) [Packed length](https://github.com/godotengine/godot/blob/4.7.2-stable/core/io/file_access_pack.cpp#L468-L487) [GDScript early return](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gdscript/gdscript_parser.cpp#L530-L537) [Faulting error-reporting branch](https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gdscript/gdscript.cpp#L811-L826)
+
+Using exactly the same scene script bytes twice, an actual Godot 4.7.2 sparse mount read 43,880 bytes and decoded zero token bytes with the shipped diagnostic index, then read 44,370 bytes and decoded all 157,312 advertised token bytes using the corrected signed index. The independent full check of signed `c4b2d4b3bd54187b0a9face3c23bb821f8650b1ae96984caff6b42b3e608209c` verified 993 of 993 indexed assets, 140 of 140 GDScript streams and all four fitted conveyor meshes. The ZIP CRC passed. The signed candidate is awaiting another launch on the Fold. [Old sparse engine read](sparse-engine-probe/stale.log) [Corrected sparse engine read](sparse-engine-probe/corrected.log) [Corrected APK receipt](Independent-fixed-sparse.json)

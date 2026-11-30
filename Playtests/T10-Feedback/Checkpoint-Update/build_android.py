@@ -1,5 +1,8 @@
 """Apply reviewed Godot overrides to an identified playground APK, preserving its remaining game and native payload."""
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from sparse_index import apply_overrides
 import argparse,re,sys,struct,hashlib,zipfile,shutil,copy,os
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('original',type=Path)
@@ -34,6 +37,7 @@ def manifest(data):
  return data
 with zipfile.ZipFile(source) as apk,zipfile.ZipFile(overrides) as delta,zipfile.ZipFile(out,'w') as target:
  updates={('assets/'+n):delta.read(n) for n in delta.namelist()}
+ updates["assets/assets.sparsepck"]=apply_overrides(apk,updates)
  additions=set(updates)-set(apk.namelist())
  allowed={'assets/assets/conveyors/Meshy/fitted/'+k+'.res' for k in ('straight','corner','left_corner','incline')}
  assert additions in (set(),allowed)
