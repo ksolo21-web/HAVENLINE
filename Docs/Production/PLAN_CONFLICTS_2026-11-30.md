@@ -12,23 +12,63 @@ Kaleb: "im not posting to google immediately". T87 (Play Store and closed-test r
 
 **T82 PAD / AAB: optional prep, not blockers.** The Fold7 build is a sideloaded APK; 0.10.8 (295,260,632 bytes, release `v0.10.8-playground-vc18`) already installs that way. 4K packaging for the Fold7 build therefore does **not** need PAD or an AAB. The 100 MB APK cap and asset-pack limits apply only to Play uploads. The edges T68←T82, T69←T82 and T70←T82 are removed. The milestone dates (12-11, 12-18, 01-08, 01-15, 01-22) are unchanged; see [the schedule](WORLD1_SCHEDULE_2026-11-30.md).
 
-## 3. CD11 "complete Level 100 ending" — Decided (move), plus a Recommendation (World 1 finale)
+## 3. CD11 "complete Level 100 ending" — Decided: no fixed World 1 ending (looping sandbox)
 
-- **Decided:** Kaleb: "Yes, 10 worlds x 50 levels is final" and "First release is all of World 1, levels 1-50". There is no Level 100 in the structure. The complete campaign ending moves to **World 10 Level 50**: post-launch, owned by T52, with campaign acceptance in T62 for that update. `WHOLE_GAME_COMPLETENESS.json` CD11 is marked superseded. Its status string stays unchanged because `completeness.py` requires it.
-- **Recommendation — World 1 Level 50 finale at launch ("Hold the Frozen Home Camp"):**
-  1. *Entry:* L49 complete. The camp is fully restored in its World 1 form, the watchtower is built (raids already exist under the no-raids-before-watchtower rule), and the dog and owl are available.
-  2. *Capstone:* one telegraphed final raid led by the existing Alpha wolf (`AlphaWolf`, `field_encounters.gd` / `field_enemy.gd` on `alfred/t10-0108-save-regress-2026-11-30`). It uses the normal raid template and keeps the full 300 s warning. The player defends with their own camp, tower ladder, truck and pets. It adds no new enemy type, which honours "don't pull PR #109's extra enemies into launch".
-  3. *Fail-safe:* the existing rules apply. Damaged items keep their level and are repaired by damage (free for small damage); only equipment at 0 HP is rebought at L1; gates and fences are repair-only. A failed finale can be retried after the normal repair. There is no lockout, no timer to pay past, and no ad.
-  4. *Win:* a "Frozen Home Camp restored" celebration, a World 1 completion record, and a **"More worlds coming"** hook: a locked World 2 signpost or map card with no purchase, no countdown and no date promise. Free play continues in World 1 afterwards.
-  5. *$0 check:* T63's full World 1 pass must include the finale.
-- **Does it need Kaleb?** Yes. It is the player-facing ending of the release, and no ruling of his covers it. See **Q1**.
+- **Decided:** Kaleb: "Yes, 10 worlds x 50 levels is final" and "First release is all of World 1, levels 1-50". There is no Level 100. The Level 100 ending clause is superseded; the campaign's World 10 Level 50 (post-launch, T52/T62) is the last planned level position. `WHOLE_GAME_COMPLETENESS.json` CD11 is marked superseded. Its status string stays unchanged because `completeness.py` requires it.
+- **Decided — World 1 has no fixed ending.** Kaleb: "its a looping sandbox. the user can just keep playing. more customer demands and challenges and raids. the road to level 50 for the user will be a hard fought battle and take a while".
+  - **There is no finale, credits or end screen.** The earlier Alpha-wolf finale recommendation is withdrawn.
+  - **Reaching L50** is a level-up like any other; there is no lockout.
+  - **After L50, the loop keeps generating** customer demands (T17/T20), challenges and raids (T13/T21/T22). The raid director keeps its 2400–3300 s cadence; there is no Level 51.
+  - **L1–50 is a long, hard-fought progression,** paced by T85 (see §9) and checked at $0 by T63.
+  - **Any later-worlds hook** has no purchase, countdown or date promise, and doesn't interrupt play. Its form is Compass/Loom presentation and not a new rule.
 
-## 4. VC01 / VC02 vehicle conflicts — Recommendation (today's rulings don't settle them)
+## 4. VC01 / VC02 vehicle conflicts — Decided by Kaleb 2026-11-30
 
-Today's truck rulings are **unchanged and decided**. Kaleb: "A destroyed snow truck is rebought from level 1" and "Repairs cost wood and stone by damage, free for small damage". The truck is equipment: at 0 HP it is rebought at L1 for 24 wood + 16 stone, and a damaged truck is repaired by damage, free for small damage. VC01 and VC02 cover different questions, so these rulings don't settle them. They stay recorded as unresolved in the pinned 10x50 contract, which this PR doesn't edit (its sha256 is pinned by T12).
+The truck rulings still apply: at 0 HP the truck is rebought at L1 for 24 wood + 16 stone, and a damaged truck is repaired by damage, free for small damage. The pinned 10x50 contract still lists VC01/VC02 as unresolved, because it is hash-pinned by T12 and isn't edited here. **This document is the decision record.**
 
-- **VC01 — garage deposit when storage can't accept all cargo.** S02 permits a partial receipt with the rest left aboard; S04 requires an atomic whole load, or HOLD. *Current code* (`field_inventory.gd` `vehicle_bank()` on 301f835a): if any cargo kind has no open storage, nothing unloads and the load stays aboard. That is S04 behaviour. **Recommendation: S04, whole load or hold.** It never strands part of a load, it is simple to read and test, and it already ships. → **Q2**.
-- **VC02 — blades inside camp.** S02 has blades off inside camp; S04 has blades off by default with deliberate defense against eligible hostiles. *Current code* (`field_snow_truck.gd` on 301f835a): blades sweep only while `not _touches_camp()`. That is S02 behaviour. **Recommendation: S02, blades always off inside camp.** Camp defense belongs to the watchtower ladder Kaleb asked for ("Add a guard tower upgrade ladder now"), the player and the pets. This keeps the camp a sanctuary and the tower meaningful. → **Q3**.
+### VC01 — garage unload. Kaleb: "Truck unloads what fits and keeps the rest aboard"
+
+S02 wins (partial receipt).
+- **Current code (atomic, must change)**, all on `alfred/t10-0108-save-regress-2026-11-30` @301f835a:
+  - `HavenlineLevel1/field_inventory.gd:115-123` `vehicle_bank()`. Line 119–120 returns `false` if *any* raw kind has no open storage, so nothing unloads.
+  - `:178` `_move_vehicle_goods()`
+  - `:247` `storage_open()`
+  - Call site: `HavenlineLevel1/field_snow_truck.gd:1134-1138`, which unloads after 0.34 s parked when the storehouse tier is 3.
+- **Spec:**
+  - Unload per kind. Every kind whose storage is open, plus the non-raw goods and money that `vehicle_bank` already accepts, moves in full. Kinds without open storage stay aboard, exactly.
+  - It succeeds if at least one kind moved: one `truck_unload` event and one commit.
+  - The truck HUD shows what stayed aboard.
+  - The next park, after that storage opens, unloads the rest.
+- **Pass/fail tests:**
+  - U1: cargo {wood 10, fuel 4} with fuel storage closed → stored wood +10, aboard = {fuel 4}.
+  - U2: all storage open → full unload (unchanged).
+  - U3: nothing open → nothing moves, no event, no save write.
+  - U4: conservation. Aboard + stored are equal before and after, and a reload mid-state restores both exactly once.
+  - U5: open fuel storage, park again → fuel unloads.
+  - U6: truck at 0 HP → no unload (`:117`).
+
+### VC02 — blades in camp. Kaleb: "Truck blades are off by default in camp but can cut raiding wolves"
+
+This is a variant of S04.
+- **Current code (always off in camp, must change)**, at 301f835a:
+  - `HavenlineLevel1/field_snow_truck.gd:874-876`: `if not _touches_camp(): … _sweep_blades(…)`
+  - `:905` `_touches_camp()`
+  - `:990` the sweep loops over `world.trees`, `world.rocks` and `world.enemies`
+- **Definition: a "raiding wolf"** is an enemy spawned by the raid director during an active attack: `raid_member == true` (`HavenlineLevel1/field_enemy.gd:14`, set in `field_encounters.gd:135-139` from `field_raid_wave.gd:_spawn()` `:84-98`) **and** raid phase `"attack"` (`field_raid_director.gd:50-54` `begin_attack()`). This includes the raid's Alpha leader.
+- **Player toggle.** "Off by default" means the player chooses:
+  - A truck HUD button, **"Blades in camp: Off/On"**, shows only while mounted with the hull touching camp. It follows the `park_button` pattern at `field_snow_truck.gd:179-184`: at least 56 px tall, with an accessible label.
+  - It defaults to **Off**. It resets to Off when the attack ends, on dismount, and on every load. It is never saved as On.
+  - **On** only lets the blades hit raiding wolves inside camp. In camp they never damage trees, rocks, non-raid wildlife, survivors, pets, customers, the player or any camp structure.
+  - Outside camp nothing changes.
+- **Pass/fail tests:**
+  - B1: fresh game and after a reload, the toggle is Off; blade contact inside camp hits nothing.
+  - B2: toggle On with no active attack → 0 damage to anything.
+  - B3: toggle On during an attack → a raiding wolf in camp takes `BLADE_DAMAGE` at the normal cadence, and the Alpha at the boss interval.
+  - B4: toggle On during an attack → trees, rocks, stag, survivor, dog, owl, customers, gates, fences, tower and furnace in camp take 0 damage.
+  - B5: the attack ends, or the player dismounts → the toggle is back to Off.
+  - B6: outside camp, the existing `test_truck` runner still passes unchanged.
+  - B7: the button is hidden outside camp and when not mounted.
+- **Balance:** this doesn't make the tower pointless. The blades only help while the player is driving in camp; raids start only when the camp is unattended (§5), and the tower keeps guarding while the player is away.
 
 ## 5. PR #109's 5-minute raid warning vs the 1200 s timer — Decided: no conflict
 
@@ -47,8 +87,52 @@ PR #109 also has the warning name the threatened camp. That is not the "raid war
 
 Seven `next_action` strings said "T11 PREPARED", while the T11 row and the notes said APPROVED. All now read the same: lifecycle APPROVED (historical, HavenlineGodot 2026-09-22), with current work being the port onto 0.10.8 per `T11/CURRENT_STATUS_2026-11-30.md`. Validators: unchanged from baseline.
 
-## Open questions for Kaleb (one plain multiple-choice question each)
+## 7. T35 store and billing at launch — Kaleb: "Keep the store and billing in launch"; open question
 
-- **Q1 — World 1 Level 50 finale:** How should World 1 end at launch? (a) A final Alpha-wolf raid on your fully built camp, then a "camp restored" celebration and a "More worlds coming" card *(recommended)*; (b) no fight: finishing the last big camp upgrade triggers the celebration and the card; (c) something else (tell us).
-- **Q2 — Truck unloading at the garage (VC01):** If one type of cargo can't be stored yet, should the truck (a) keep the whole load aboard until everything fits *(recommended; current behaviour)*, or (b) unload what fits and keep the rest aboard?
-- **Q3 — Truck blades inside camp (VC02):** Should the truck blades (a) always be off inside camp, with the tower, you and the pets defending it *(recommended; current behaviour)*, or (b) be off by default but able to cut raiding wolves inside camp?
+T35 stays in launch. Kaleb also said "No cosmetics at launch". Under the pledge, the store may only sell **clearly priced cosmetics** and offer **opt-in rewarded ads**; it may not sell energy, loot boxes or gacha, show forced ads, or sell pay-to-progress items (resources, skips, boosts, levels, VIP power). **Tension:** with no cosmetics at launch, the store has almost nothing pledge-compliant to sell. The only candidates are a no-gameplay-effect supporter pack, or a "no ad prompts" option, and that one only makes sense if opt-in rewarded ads ship. **A second tension:** with Play on hold, Google Play Billing can't be tested end to end on a sideloaded APK; it needs a Play-distributed build (internal testing or later). So T35 can be built and unit-tested, but live purchase testing waits on Kaleb's Play decision. → **Q4.**
+
+## 8. T41 anti-cheat at launch — Recommendation: scope down to receipt validation
+
+Havenline's World 1 is offline and single-player, with no leaderboards, trading or PvP, and T34's server-authoritative premium economy is post-launch. Cheating only hurts the cheater, so full anti-cheat isn't needed at launch. **Recommendation:**
+- Scope T41 at launch to **purchase integrity only**: verify the Play Billing purchase signature and token, acknowledge or consume correctly, keep entitlements idempotent so a restore can't grant twice, and recover safely from refunds.
+- Tolerate save edits without punishing them, and keep the T84 save suite's checks.
+- Defer economy-security, server and anomaly work to post-launch with T34.
+- If Kaleb picks Q4 (a), a hidden store, T41's receipt work ships with the store going live, not at World 1 build-complete.
+
+This is a recommendation; the graph is not changed for T41.
+
+## 9. T85 economy pacing — flags and proposed targets (Compass tuning; validate in the T63 $0 runs)
+
+Kaleb: "the road to level 50 for the user will be a hard fought battle and take a while". Combined with the pledge (World 1 completable at $0, no pay-to-progress), **"hard" has to come from decisions, defense and growing demands, not from waiting or repeat-gathering.** Otherwise it drifts into grind, which nudges toward the store even when the store sells nothing that helps.
+
+**Proposed active-play targets at $0** (these are proposals, not owner-approved):
+
+| Band | Levels | Hours (active play) | Cumulative |
+|---|---|---|---|
+| Camp | L1–10 | 2–3 h (onboarding stays quick) | 2–3 h |
+| Supply routes | L11–20 | 3–5 h | 5–8 h |
+| Trade & production | L21–30 | 5–7 h | 10–15 h |
+| Defense | L31–40 | 6–9 h | 16–24 h |
+| Resilient settlement | L41–50 | 8–12 h | **24–36 h to L50** |
+
+**Guards** (T63 fails if any of these breaks):
+- Level-to-level time is at most about 45 min, even in L41–50.
+- There is never more than 20 min of pure repeat gathering without a new objective, demand or upgrade choice.
+- No level takes more than 2× the T85 model.
+
+**Raid pressure vs repair/rebuy:**
+- Raids arrive about every 40–55 min (2400–3300 s), so about 1.1–1.5 raids per hour after the tower.
+- Target: an average raid's repair bill is at most 10–15% of that band's hourly wood+stone income.
+- A full rebuy of one destroyed item at L1 (truck 24w+16s) is at most about 20–30 min of that band's income.
+- A failed raid never costs more than one level's worth of progress.
+- Stress-test these with the destruction cases (truck rebought at L1; gates and fences repair-only).
+
+**Post-L50 sandbox:** after L50, demands, challenges and raids keep scaling slowly (T85 to propose the curve), but repairs stay affordable from the ongoing income. No new hard gate appears after L50.
+
+**Store neutrality:** nothing in the store, under any Q4 option, changes these numbers. T64 (purchase-value and fairness) checks that.
+
+## Open questions for Kaleb
+
+Q1–Q3 were answered on 2026-11-30 (quoted in §3 and §4).
+
+- **Q4 — Launch store with no cosmetics (T35):** What should the store offer at launch? (a) Build and test the store and billing, but keep it hidden until cosmetics ship *(recommended)*; (b) one "Supporter pack" tip with no gameplay effect; (c) a "no ad prompts" option (only if opt-in rewarded ads ship); (d) allow a few priced cosmetics at launch after all.
