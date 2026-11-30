@@ -1,0 +1,471 @@
+{
+ "c1_coatA_mobile_rigged.glb": {
+  "sha256": "73c8238afe4c9418b68c62606413c63a4af245b822f1bbaedaf221cea1e5efed",
+  "file_bytes": 3253308,
+  "triangles": 24998,
+  "vertices": 18338,
+  "primitives": 1,
+  "draw_calls_per_instance_no_shadow": 1,
+  "materials": 1,
+  "material_names": [
+   "Material_0"
+  ],
+  "double_sided": [
+   true
+  ],
+  "textures": [
+   {
+    "image": 0,
+    "name": "Image_2",
+    "mime": "image/png",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 970761,
+    "gpu_rgba8_mips_bytes": 5592405
+   },
+   {
+    "image": 1,
+    "name": "Image_0",
+    "mime": "image/jpeg",
+    "w": 2048,
+    "h": 2048,
+    "mode": "RGB",
+    "bytes_in_glb": 1051021,
+    "gpu_rgba8_mips_bytes": 22369621
+   },
+   {
+    "image": 2,
+    "name": "Image_1",
+    "mime": "image/jpeg",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 104049,
+    "gpu_rgba8_mips_bytes": 5592405
+   }
+  ],
+  "texture_usage": {
+   "material0.baseColor": 1,
+   "material0.metallicRoughness": 2,
+   "material0.normal": 0
+  },
+  "texture_gpu_estimate_MiB_rgba8_mips": 32.0,
+  "bones": 66,
+  "skins": 1,
+  "animations": [],
+  "primitives_detail": [
+   {
+    "mesh": "Mesh_0",
+    "material": 0,
+    "tris": 24998,
+    "verts": 18338,
+    "attributes": [
+     "POSITION",
+     "NORMAL",
+     "TEXCOORD_0",
+     "JOINTS_0",
+     "WEIGHTS_0"
+    ]
+   }
+  ]
+ },
+ "c1_coatA_mobile_walking.glb": {
+  "sha256": "0335031c6956bf06f4bebd7a51cda1d57c1496292d6ebb5e90bba7583f1bc6fb",
+  "file_bytes": 3410128,
+  "triangles": 24998,
+  "vertices": 18338,
+  "primitives": 1,
+  "draw_calls_per_instance_no_shadow": 1,
+  "materials": 1,
+  "material_names": [
+   "Material_0"
+  ],
+  "double_sided": [
+   true
+  ],
+  "textures": [
+   {
+    "image": 0,
+    "name": "Image_2",
+    "mime": "image/png",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 970761,
+    "gpu_rgba8_mips_bytes": 5592405
+   },
+   {
+    "image": 1,
+    "name": "Image_0",
+    "mime": "image/jpeg",
+    "w": 2048,
+    "h": 2048,
+    "mode": "RGB",
+    "bytes_in_glb": 1051021,
+    "gpu_rgba8_mips_bytes": 22369621
+   },
+   {
+    "image": 2,
+    "name": "Image_1",
+    "mime": "image/jpeg",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 104049,
+    "gpu_rgba8_mips_bytes": 5592405
+   }
+  ],
+  "texture_usage": {
+   "material0.baseColor": 1,
+   "material0.metallicRoughness": 2,
+   "material0.normal": 0
+  },
+  "texture_gpu_estimate_MiB_rgba8_mips": 32.0,
+  "bones": 66,
+  "skins": 1,
+  "animations": [
+   {
+    "name": "Armature|walking_man|baselayer",
+    "duration_s": 1.0333,
+    "channels": 192
+   }
+  ],
+  "primitives_detail": [
+   {
+    "mesh": "Mesh_0",
+    "material": 0,
+    "tris": 24998,
+    "verts": 18338,
+    "attributes": [
+     "POSITION",
+     "NORMAL",
+     "TEXCOORD_0",
+     "JOINTS_0",
+     "WEIGHTS_0"
+    ]
+   }
+  ]
+ },
+ "c1_coatA_mobile_running.glb": {
+  "sha256": "205fde19e6222a2b3c6726a011956c0f6f5dd3b7cdd6a84a4b538c14f86297fc",
+  "file_bytes": 3379432,
+  "triangles": 24998,
+  "vertices": 18338,
+  "primitives": 1,
+  "draw_calls_per_instance_no_shadow": 1,
+  "materials": 1,
+  "material_names": [
+   "Material_0"
+  ],
+  "double_sided": [
+   true
+  ],
+  "textures": [
+   {
+    "image": 0,
+    "name": "Image_2",
+    "mime": "image/png",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 970761,
+    "gpu_rgba8_mips_bytes": 5592405
+   },
+   {
+    "image": 1,
+    "name": "Image_0",
+    "mime": "image/jpeg",
+    "w": 2048,
+    "h": 2048,
+    "mode": "RGB",
+    "bytes_in_glb": 1051021,
+    "gpu_rgba8_mips_bytes": 22369621
+   },
+   {
+    "image": 2,
+    "name": "Image_1",
+    "mime": "image/jpeg",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 104049,
+    "gpu_rgba8_mips_bytes": 5592405
+   }
+  ],
+  "texture_usage": {
+   "material0.baseColor": 1,
+   "material0.metallicRoughness": 2,
+   "material0.normal": 0
+  },
+  "texture_gpu_estimate_MiB_rgba8_mips": 32.0,
+  "bones": 66,
+  "skins": 1,
+  "animations": [
+   {
+    "name": "Armature|running|baselayer",
+    "duration_s": 0.6333,
+    "channels": 192
+   }
+  ],
+  "primitives_detail": [
+   {
+    "mesh": "Mesh_0",
+    "material": 0,
+    "tris": 24998,
+    "verts": 18338,
+    "attributes": [
+     "POSITION",
+     "NORMAL",
+     "TEXCOORD_0",
+     "JOINTS_0",
+     "WEIGHTS_0"
+    ]
+   }
+  ]
+ },
+ "after_rigged.glb": {
+  "sha256": "951bff6479216c247b4df136cea37168f90d7be8d6725e6e64a5718bcbb0a005",
+  "file_bytes": 52125468,
+  "triangles": 182336,
+  "vertices": 101657,
+  "primitives": 2,
+  "draw_calls_per_instance_no_shadow": 2,
+  "materials": 2,
+  "material_names": [
+   "Material_0",
+   "GloveSideWall"
+  ],
+  "double_sided": [
+   true,
+   true
+  ],
+  "textures": [
+   {
+    "image": 0,
+    "name": "Image_2",
+    "mime": "image/jpeg",
+    "w": 4096,
+    "h": 4096,
+    "mode": "RGB",
+    "bytes_in_glb": 7722271,
+    "gpu_rgba8_mips_bytes": 89478485
+   },
+   {
+    "image": 1,
+    "name": "Image_0",
+    "mime": "image/jpeg",
+    "w": 8192,
+    "h": 8192,
+    "mode": "RGB",
+    "bytes_in_glb": 33721511,
+    "gpu_rgba8_mips_bytes": 357913941
+   },
+   {
+    "image": 2,
+    "name": "Image_1",
+    "mime": "image/jpeg",
+    "w": 4096,
+    "h": 4096,
+    "mode": "RGB",
+    "bytes_in_glb": 2810613,
+    "gpu_rgba8_mips_bytes": 89478485
+   },
+   {
+    "image": 3,
+    "name": "GloveSideWall_base",
+    "mime": "image/png",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 214792,
+    "gpu_rgba8_mips_bytes": 5592405
+   },
+   {
+    "image": 4,
+    "name": "GloveSideWall_mr",
+    "mime": "image/png",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 33699,
+    "gpu_rgba8_mips_bytes": 5592405
+   },
+   {
+    "image": 5,
+    "name": "GloveSideWall_nrm",
+    "mime": "image/png",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 122320,
+    "gpu_rgba8_mips_bytes": 5592405
+   }
+  ],
+  "texture_usage": {
+   "material0.baseColor": 1,
+   "material0.metallicRoughness": 2,
+   "material0.normal": 0,
+   "material1.baseColor": 3,
+   "material1.metallicRoughness": 4,
+   "material1.normal": 5
+  },
+  "texture_gpu_estimate_MiB_rgba8_mips": 528.0,
+  "bones": 66,
+  "skins": 1,
+  "animations": [],
+  "primitives_detail": [
+   {
+    "mesh": "Mesh_0",
+    "material": 0,
+    "tris": 180539,
+    "verts": 100489,
+    "attributes": [
+     "POSITION",
+     "NORMAL",
+     "TEXCOORD_0",
+     "JOINTS_0",
+     "WEIGHTS_0"
+    ]
+   },
+   {
+    "mesh": "Mesh_0",
+    "material": 1,
+    "tris": 1797,
+    "verts": 1168,
+    "attributes": [
+     "POSITION",
+     "NORMAL",
+     "TEXCOORD_0",
+     "JOINTS_0",
+     "WEIGHTS_0"
+    ]
+   }
+  ]
+ },
+ "after_walking.glb": {
+  "sha256": "fc68f0898f1f160f0fc8741af1659a42b38654b1745841fa935698530b9169f1",
+  "file_bytes": 52282496,
+  "triangles": 182336,
+  "vertices": 101657,
+  "primitives": 2,
+  "draw_calls_per_instance_no_shadow": 2,
+  "materials": 2,
+  "material_names": [
+   "Material_0",
+   "GloveSideWall"
+  ],
+  "double_sided": [
+   true,
+   true
+  ],
+  "textures": [
+   {
+    "image": 0,
+    "name": "Image_2",
+    "mime": "image/jpeg",
+    "w": 4096,
+    "h": 4096,
+    "mode": "RGB",
+    "bytes_in_glb": 7722271,
+    "gpu_rgba8_mips_bytes": 89478485
+   },
+   {
+    "image": 1,
+    "name": "Image_0",
+    "mime": "image/jpeg",
+    "w": 8192,
+    "h": 8192,
+    "mode": "RGB",
+    "bytes_in_glb": 33721511,
+    "gpu_rgba8_mips_bytes": 357913941
+   },
+   {
+    "image": 2,
+    "name": "Image_1",
+    "mime": "image/jpeg",
+    "w": 4096,
+    "h": 4096,
+    "mode": "RGB",
+    "bytes_in_glb": 2810613,
+    "gpu_rgba8_mips_bytes": 89478485
+   },
+   {
+    "image": 3,
+    "name": "GloveSideWall_base",
+    "mime": "image/png",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 214792,
+    "gpu_rgba8_mips_bytes": 5592405
+   },
+   {
+    "image": 4,
+    "name": "GloveSideWall_mr",
+    "mime": "image/png",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 33699,
+    "gpu_rgba8_mips_bytes": 5592405
+   },
+   {
+    "image": 5,
+    "name": "GloveSideWall_nrm",
+    "mime": "image/png",
+    "w": 1024,
+    "h": 1024,
+    "mode": "RGB",
+    "bytes_in_glb": 122320,
+    "gpu_rgba8_mips_bytes": 5592405
+   }
+  ],
+  "texture_usage": {
+   "material0.baseColor": 1,
+   "material0.metallicRoughness": 2,
+   "material0.normal": 0,
+   "material1.baseColor": 3,
+   "material1.metallicRoughness": 4,
+   "material1.normal": 5
+  },
+  "texture_gpu_estimate_MiB_rgba8_mips": 528.0,
+  "bones": 66,
+  "skins": 1,
+  "animations": [
+   {
+    "name": "Armature|walking_man|baselayer",
+    "duration_s": 1.0333,
+    "channels": 192
+   }
+  ],
+  "primitives_detail": [
+   {
+    "mesh": "Mesh_0",
+    "material": 0,
+    "tris": 180539,
+    "verts": 100489,
+    "attributes": [
+     "POSITION",
+     "NORMAL",
+     "TEXCOORD_0",
+     "JOINTS_0",
+     "WEIGHTS_0"
+    ]
+   },
+   {
+    "mesh": "Mesh_0",
+    "material": 1,
+    "tris": 1797,
+    "verts": 1168,
+    "attributes": [
+     "POSITION",
+     "NORMAL",
+     "TEXCOORD_0",
+     "JOINTS_0",
+     "WEIGHTS_0"
+    ]
+   }
+  ]
+ }
+}

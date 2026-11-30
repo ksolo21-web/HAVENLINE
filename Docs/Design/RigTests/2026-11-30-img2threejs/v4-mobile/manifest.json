@@ -1,0 +1,129 @@
+{
+ "title": "Character 1 Coat A mobile LOD (v4-mobile)",
+ "date": "2026-11-30",
+ "repo_state_read": {
+  "origin_main": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+  "branch": "alfred/c1-coatA-handfix-2026-11-30",
+  "branch_head_before_commit": "c174cdd791ffc786f1fc93f28eb2ff5961c02cb1"
+ },
+ "docs_read": {
+  "Docs/Production/PERFORMANCE_BUDGETS.json": {
+   "blob": "4099a551694ef141e6eefcc3f5ae23b2bf18ebc1",
+   "sha256": "caacf4c782dacf256766a3c27aafbfd979c92acb7555a05c3012daa75591437a",
+   "last_commit": "635860c7"
+  },
+  "REFERENCE_ACCEPTANCE_POLICY.json": {
+   "blob": "1b4e9417de1375f654c66a984731545f4bfed7b3",
+   "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+   "policy_id": "havenline-reference-acceptance-2026-11-27"
+  },
+  "REFERENCE_ACCEPTANCE_STANDARD.md": {
+   "blob": "4cf642b3171c54faad7f9f7af9e0377c14e04f8d",
+   "sha256": "02c426888427ec966acfd5f5f0d86273cc45ede2ab6d9abf9e861684cec0f3c2"
+  }
+ },
+ "original_source": {
+  "path": "~/Downloads/Meshy_AI_Arctic_Aviator_20260817_texture.glb",
+  "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+  "bytes": 49634344,
+  "verified_unchanged_start_and_end": true,
+  "used": false
+ },
+ "inputs_box_copies": {
+  "after_rigged.glb": {
+   "sha256": "951bff6479216c247b4df136cea37168f90d7be8d6725e6e64a5718bcbb0a005",
+   "bytes": 52125468
+  },
+  "after_walking.glb": {
+   "sha256": "fc68f0898f1f160f0fc8741af1659a42b38654b1745841fa935698530b9169f1",
+   "bytes": 52282496
+  },
+  "after_running.glb": {
+   "sha256": "85f19577123495f9449fe0b433b48ed52edbdb85d5d7a75b95d63aa2654562bf",
+   "bytes": 52251804
+  }
+ },
+ "prop_assets_from_repo": {
+  "HavenlineGodot/assets/harvesting_v1/axe.glb": {
+   "blob": "9d7ab5e3cbb42f64b3ce0451e6e5171954dc172e",
+   "sha256": "79a3c9e4d31c609f0dc552b8810ab4061256def22e2eb9e4cefc3c1a33f3677e",
+   "scale_used": 1.0,
+   "note": "authored scale; catalog grip_socket (0,-0.10,0) / second_hand_socket (0,-0.26,0); material = harvest_presentation.gd tool palette (vertex colours)"
+  },
+  "HavenlineGodot/assets/stations_v2/cargo_crate.glb": {
+   "blob": "650409dc4bad005800ea96e935d4c928c90218a0",
+   "sha256": "b524e93f6ebc56750c55b67f7e7747c599d956a37f66c4e6368d4314b01c2cf2",
+   "scale_used": 0.1992858533649769,
+   "note": "1.70 m station crate scaled to the hand span (0.339 m wide) for a two-hand carry; authored carry scale not found for this asset"
+  }
+ },
+ "outputs_box_only": {
+  "c1_coatA_mobile_rigged.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_rigged.glb",
+   "sha256": "73c8238afe4c9418b68c62606413c63a4af245b822f1bbaedaf221cea1e5efed",
+   "bytes": 3253308
+  },
+  "c1_coatA_mobile_walking.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_walking.glb",
+   "sha256": "0335031c6956bf06f4bebd7a51cda1d57c1496292d6ebb5e90bba7583f1bc6fb",
+   "bytes": 3410128
+  },
+  "c1_coatA_mobile_running.glb": {
+   "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_running.glb",
+   "sha256": "205fde19e6222a2b3c6726a011956c0f6f5dd3b7cdd6a84a4b538c14f86297fc",
+   "bytes": 3379432
+  }
+ },
+ "variant_A_box_only": {
+  "c1_coatA_mobile_running_meshyweights.glb": {
+   "sha256": "2401d1df3f2c5c8e1f74eca01abf903c55c3b689deb55004a0dd902cdf2205a3",
+   "bytes": 3379432
+  },
+  "c1_coatA_mobile_rigged_meshyweights.glb": {
+   "sha256": "3f89e067d7bae9270424523aa3024a962129d1db206c923521276534a3678cd0",
+   "bytes": 3253308
+  },
+  "c1_coatA_mobile_walking_meshyweights.glb": {
+   "sha256": "5ef52aae5dfb9f9464228c388dcdd2c1f6f5ef6481ee1f88373a8e271638beeb",
+   "bytes": 3410128
+  }
+ },
+ "atlas_box_only": {
+  "atlas_base.png": "87cce45f1180c89f1b9e468b96e30e3bd44fa2da2e23c34ee3a274a3d04bbbe1",
+  "atlas_base_orange.png": "d01c62c347ea751d6bdf45d61ab2a5feb4621b427bebeccfa7c3609d7eb3d810",
+  "atlas_mr.png": "f7387914ef7852c58dd032bfe191b056c154b879a8d7a4d51294f24eb2dfd3e4",
+  "atlas_nrm.png": "c2c5f844db8e003a169c7a536c5bfd6eb63f5830c8e6b32ab5387c82f45203ea"
+ },
+ "parameters": {
+  "triangle_budget_used": "25,000 (brief 20-30k; PERFORMANCE_BUDGETS.json has no per-character number)",
+  "region_budgets_tris": {
+   "body": 16800,
+   "face": 2600,
+   "belt": 1200,
+   "hands": 4400
+  },
+  "decimator": "pymeshlab 2025.7.post1 meshing_decimation_quadric_edge_collapse_with_texture, optimalplacement=False, per-region selected budgets",
+  "textures": {
+   "base": "2048 JPEG q92 (main texture in v<1920/2048 + 12 glove wall rects repacked at 0.25 into the bottom 128 px strip)",
+   "metallicRoughness": "1024 JPEG",
+   "normal": "1024 PNG"
+  },
+  "materials": 1,
+  "trim_recolour": "orange hue 8-42 deg, s>0.5, v>0.5 inside coat UV mask (belt region only s>0.75, v>0.78) -> coat blue (4,89,175), luminance kept",
+  "skin": "66 joints; nodes, skin, inverse bind matrices and walk/run animations copied byte-identical from Alfred-v3 structure; weights carried from v3 by vertex identity; hand vertices (2,888) rebound with Blender 4.2.9 bone-heat top-4 (variant B)",
+  "height_m": 1.9,
+  "belt": "kept",
+  "orange_trim": "removed"
+ },
+ "tools": {
+  "blender": "4.2.9 LTS (free)",
+  "godot": "4.7.2 stable, opengl3, llvmpipe, xvfb",
+  "pymeshlab": "2025.7.post1",
+  "pygltflib": "1.16.5",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "paid_services": "none",
+  "meshy_credits": 0,
+  "signups": "none"
+ }
+}
