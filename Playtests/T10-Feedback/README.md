@@ -1,4 +1,6 @@
-# T10 Android playground 0.10.2
+# T10 Android playground 0.10.2 (withdrawn)
+
+The download page now serves the original 0.10.1. The separate 0.10.2 beta was withdrawn after an Android launch failure. [Original-signer update candidate](Checkpoint-Update/README.md)
 
 This patch targets the owner-only T01–T10 playground distributed as `com.kaleb.havenline.checkpoint10`, version 0.10.1-checkpoint (11), SHA-256 `7782300ef477c364b4a67a1f5f170f97620ceea166bd7a6b9d29d4de2b61193b`. Its compiled runtime differs from the earlier T09 GitHub project. The branch preserves the existing project and adds this self-contained patch for the actual playground. Main task-plan baseline is `a4e643aeb563b6f9cfda8b840c0651d13326eec8`.
 
