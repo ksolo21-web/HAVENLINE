@@ -1,0 +1,27 @@
+{
+  "status": "PROPOSED_INTERFACE_RECONCILIATION_NOT_ACTIVATION",
+  "authority": {
+    "planning_revision": "1e04d0dee0367c0dcfbb222047de7b7ef6b6b0ee",
+    "prepared_t12_document": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+    "prepared_t14_document": "4d50285d5faf967d3b9f1f1ed64960397a938665",
+    "prepared_consumer_blob": "46d8c6c265f7c17922ec9fdc8a9c52ef924b0882"
+  },
+  "component_consumer_reads": ["progression_snapshot", "completed_level_ids", "completed_milestone_ids"],
+  "requested_boundaries": [
+    {"owner":"T12","request":"Version the world/local identity and deterministic fact-binding/replay contract, preserving historical IDs and completion evidence. Do not embed inventory, purchases, or global save metadata."},
+    {"owner":"T32 and region owners","request":"Confirm authored destination and completion semantics for each supported old outcome or explicitly preserve it as native-trial or prior-campaign evidence only, with no automatic new completion."},
+    {"owner":"T14","request":"When activated, own global envelope adaptation, eligible source schema policy, atomic promotion, and rollback without altering the authoritative T12 facts or other component ledgers."},
+    {"owner":"T08/T10/T11","request":"Supply current source-bound ownership/unreserved-stock/placement contracts before verification of migrated purchase and shelter evidence."}
+  ],
+  "must_be_explicitly_resolved_before_activation": [
+    "stable key encoding and version; native trial identity vs archived 100-level campaign identity vs new world/local identity",
+    "mapping rows with accepted source and destination semantics; unsupported IDs fail closed without discarding source state",
+    "duplicate-old-ID and replay rules; separate initial World 1 release from availability of later worlds",
+    "updated downstream revisions, accepted dependency pins, and exact current playable foundation",
+    "same earning facts after reopen/rollback; no purchase, currency, milestone or completion replay"
+  ],
+  "mapping_rows_approved": [],
+  "runtime_edits_authorized_here": false,
+  "activate_t14": false,
+  "implied_world_release": false
+}
