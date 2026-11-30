@@ -4,7 +4,7 @@ Headless Godot 4.7.2 tests for Kaleb's Fold7 issues, written in the same `SceneT
 
 Failing results are expected on the unrepaired 0.10.7 tip (`7b6d3c82`). Visual smoothness, Fold7 GPU frame time, and touch-stick docking must still be run from [the device-check spec](../../../Docs/QA/T10-0107-Playground-Reopen-2026-11-30/Device-check-spec.md). Those rows stay UNVERIFIED until a physical Fold7 run is bound to the candidate SHA.
 
-Frame-time limits are taken from `Docs/Production/PERFORMANCE_BUDGETS.json` on `origin/main`: `frame_contract.frame_time_ms` = 16.6667 (60 FPS). No separate startup frame-time cap exists in the standard or policy; the same contract is applied at startup and on busy screens.
+Frame-time limits for busy screens and steady play are taken from `Docs/Production/PERFORMANCE_BUDGETS.json` on `origin/main`: `frame_contract.frame_time_ms` = 16.6667 (60 FPS). At startup a loading screen is allowed, but once the player can move, no single frame may take over 50 ms. That 50 ms cap comes from coordinator Alfred, 30 Nov 2026, 8:59 AM ET (America/New_York, EST). It is not in `PERFORMANCE_BUDGETS.json`.
 
 | Test | Audit issue | File |
 |---|---|---|

@@ -6,9 +6,14 @@ extends RefCounted
 const OPENING := "res://field_opening.tscn"
 const PROFILE := preload("res://opening_save.gd")
 ## Docs/Production/PERFORMANCE_BUDGETS.json on origin/main, frame_contract.frame_time_ms.
-## 16.6667 ms. No separate startup frame-time cap exists in the standard or policy.
+## 16.6667 ms applies to busy screens and steady play.
+## Startup after the player can move: 50 ms hitch cap. That cap comes from coordinator
+## Alfred, 30 Nov 2026, 8:59 AM ET (America/New_York, EST). It is not in PERFORMANCE_BUDGETS.json.
+## A loading screen before the player can move is allowed and is not scored against either cap.
 const FRAME_BUDGET_MS := 16.6667
 const FRAME_BUDGET_US := 16667
+const STARTUP_AFTER_MOVE_BUDGET_MS := 50.0
+const STARTUP_AFTER_MOVE_BUDGET_US := 50000
 const CAMP_CORE := ["center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2"]
 
 static func configure_profile(tree: SceneTree) -> bool:

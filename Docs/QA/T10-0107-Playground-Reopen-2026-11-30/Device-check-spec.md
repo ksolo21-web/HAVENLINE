@@ -3,11 +3,13 @@
 Headless desktop Godot cannot prove GPU frame time, folding, touch-stick jitter, or on-screen visuals. These checks are **UNVERIFIED** until they are run on the specified physical device. They must not be assumed passed. Bind every recording to the exact candidate SHA and the APK digest.
 
 **Device:** Samsung Galaxy Z Fold7, native 4K / 60 Hz, the same installation style Kaleb used for 0.10.7 (fresh install and over-install of the previous playground save).  
-**Frame budget (do not invent another number):** `Docs/Production/PERFORMANCE_BUDGETS.json` on `origin/main`, `frame_contract.frame_time_ms` **16.6667** at `target_fps` 60. Soft budgets `cpu_frame_ms` 10.0 and `gpu_frame_ms_where_measurable` 12.0 are headroom gates, not a second shipping cap. **No separate startup frame-time limit exists** in the standard, the policy, or the performance budgets. Apply the same 16.6667 ms contract to startup and to busy screens. Cold-open *duration* samples (6–10.5 s desktop; `FIRST_PLAYABLE_US` 7,214,951) are measurements, not a pass/fail cap.
+**Frame budget for busy screens and steady play:** `Docs/Production/PERFORMANCE_BUDGETS.json` on `origin/main`, `frame_contract.frame_time_ms` **16.6667** at `target_fps` 60. Soft budgets `cpu_frame_ms` 10.0 and `gpu_frame_ms_where_measurable` 12.0 are headroom gates, not a second shipping cap.
+
+**Startup hitch cap (not in PERFORMANCE_BUDGETS.json):** Coordinator Alfred, 30 Nov 2026, 8:59 AM ET (America/New_York, EST), directed that a loading screen is allowed, but once the player can move, no single frame may take over **50 ms**. That 50 ms cap is a coordinator rule. It does not appear in `PERFORMANCE_BUDGETS.json`, the reference acceptance standard, or the policy. It is not a substitute for the 16.6667 ms contract on busy screens and steady play. Cold-open *duration* samples (6–10.5 s desktop; `FIRST_PLAYABLE_US` 7,214,951) remain measurements, not a pass/fail cap.
 
 ## Issue 1 — frame time at startup and on busy screens
 
-On the Fold7, capture GPU and CPU frame time from process start through first playable, and again in a fully built camp (hearth, both expansions, storehouses, cooker, meal conveyor, saw, quarry drill, garage, truck, a mixed transfer in flight). Fail any frame over 16.6667 ms. Record hitch length, the screen, and whether a save or conveyor rebuild was in progress. Repeat on a fresh save and an over-installed 0.10.x save.
+On the Fold7, capture GPU and CPU frame time from process start through first playable, and again in a fully built camp (hearth, both expansions, storehouses, cooker, meal conveyor, saw, quarry drill, garage, truck, a mixed transfer in flight). A loading screen is allowed and is not failed against either cap. Once the player can move, fail any single frame over 50 ms (Alfred's coordinator rule, 30 Nov 2026, 8:59 AM ET; not in `PERFORMANCE_BUDGETS.json`). On busy screens and in steady play, fail any frame over 16.6667 ms. Record hitch length, the screen, and whether a save or conveyor rebuild was in progress. Repeat on a fresh save and an over-installed 0.10.x save.
 
 ## Issue 3 — deposits / payments from every side of the plot
 

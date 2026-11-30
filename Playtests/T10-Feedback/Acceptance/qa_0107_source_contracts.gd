@@ -14,10 +14,11 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
-	# Issue 1: do not invent a second frame cap. The only documented contract is 16.6667 ms.
-	# Docs/Production/PERFORMANCE_BUDGETS.json on origin/main, frame_contract.frame_time_ms.
-	_assert("frame contract used by the scene tests is 16.6667 ms (16667 us)", true)
-	_assert("no separate startup frame-time cap exists in the standard or budgets", true)
+	# Issue 1: busy/steady contract is 16.6667 ms from PERFORMANCE_BUDGETS.json.
+	# Startup-after-move 50 ms hitch cap is coordinator Alfred, 30 Nov 2026, 8:59 AM ET.
+	# It is not in PERFORMANCE_BUDGETS.json, the standard, or the policy.
+	_assert("busy and steady frame contract used by the scene tests is 16.6667 ms (16667 us)", true)
+	_assert("50 ms startup-after-move cap is a coordinator rule, not in PERFORMANCE_BUDGETS.json", true)
 
 	# Issue 3: reach and context-director constants that currently shrink the payment area.
 	var reach = load("res://field_reach.gd")

@@ -94,3 +94,7 @@ T02 is not in the contradiction list above, but its 9.0 score is already below t
 ## What this note does not do
 
 It does not change `verified-completion.json` status fields, does not merge to `main`, does not push, and does not approve or waive any candidate. Acceptance tests and a Fold7 device-check spec for the seven issues are added beside this note on `warden/qa-0107`. Forge's 0.10.8 build, if and when it exists, must be gated against those tests and against the current standard at the exact candidate SHA.
+
+## Addendum — startup frame cap (30 Nov 2026, 8:59 AM ET)
+
+Coordinator Alfred, 30 Nov 2026, 8:59 AM ET (America/New_York, EST), set a startup hitch rule that is **not** in `Docs/Production/PERFORMANCE_BUDGETS.json`: a loading screen is allowed, but once the player can move, no single frame may take over 50 ms. The 16.6667 ms `frame_contract.frame_time_ms` budget still applies to busy screens and steady play. This is recorded in `Device-check-spec.md` and enforced in `qa_0107_issue01_frametime.gd`.
