@@ -1,0 +1,248 @@
+{
+  "source": "cec9ec89096b4e2bfb7494456f6b4a0c06da8980",
+  "prototype_changed_file": "HavenlineLevel1/field_worksites.gd",
+  "verified_prototype_manifest_sha256": "5f18c71dbc032ce6995e9627fbb9087e948957d5367158ddaa1e4c87d6fcfdbf",
+  "baseline": {
+    "crossing": {
+      "case": "crossing",
+      "checks": {
+        "both sites still in usable reach": true,
+        "fresh staged profile": true,
+        "input schedules one real packet": true,
+        "journal stayed writable": true,
+        "pending feed cancelled without loss or new output packet": false
+      },
+      "final": {
+        "cooked": 0,
+        "held": 0,
+        "hopper": 1,
+        "in_flight": 0,
+        "raw": 0
+      },
+      "input": "(-0.39, 0.0, -5.04)",
+      "output": "(1.49, 0.0, -5.04)",
+      "log_sha256": "42091068710d7ecac25b7b103dad1793237753c4721e14999576f6ce44d9ac11",
+      "engine_messages": []
+    },
+    "manual": {
+      "case": "manual",
+      "checks": {
+        "both sites still in usable reach": true,
+        "explicit feed still lands": true,
+        "fresh staged profile": true,
+        "journal stayed writable": true,
+        "output explicitly accepts Feed command": true
+      },
+      "final": {
+        "cooked": 0,
+        "held": 0,
+        "hopper": 1,
+        "in_flight": 0,
+        "raw": 0
+      },
+      "input": "(-0.39, 0.0, -5.04)",
+      "output": "(1.49, 0.0, -5.04)",
+      "log_sha256": "09bf0028debda85dce01885883040128c04f26457e6711f13e3fc682f5fcdef0",
+      "engine_messages": []
+    },
+    "moved": {
+      "case": "moved",
+      "checks": {
+        "both sites still in usable reach": true,
+        "finished meal still collectible": true,
+        "fresh staged profile": true,
+        "genuine cooked output produced": true,
+        "input automatic feed lands once": true,
+        "journal stayed writable": true,
+        "pickup does not schedule or consume carried raw meat": false
+      },
+      "final": {
+        "cooked": 1,
+        "held": 1,
+        "hopper": 1,
+        "in_flight": 0,
+        "raw": 0
+      },
+      "input": "(1.91, 0.0, -5.04)",
+      "output": "(3.79, 0.0, -5.04)",
+      "log_sha256": "b7795bbc4acf1c2d07e85f51063e489f1ec8fea12de488ea739b251a04b894b0",
+      "engine_messages": []
+    },
+    "output": {
+      "case": "output",
+      "checks": {
+        "both sites still in usable reach": true,
+        "finished meal still collectible": true,
+        "fresh staged profile": true,
+        "genuine cooked output produced": true,
+        "input automatic feed lands once": true,
+        "journal stayed writable": true,
+        "pickup does not schedule or consume carried raw meat": false
+      },
+      "final": {
+        "cooked": 1,
+        "held": 1,
+        "hopper": 1,
+        "in_flight": 0,
+        "raw": 0
+      },
+      "input": "(-0.39, 0.0, -5.04)",
+      "output": "(1.49, 0.0, -5.04)",
+      "log_sha256": "699859089e96b241c32e38c1f12a6a1d43390599ea96bcf5e5830c74b4615d67",
+      "engine_messages": []
+    }
+  },
+  "prototype": {
+    "crossing": {
+      "case": "crossing",
+      "checks": {
+        "both sites still in usable reach": true,
+        "fresh staged profile": true,
+        "input schedules one real packet": true,
+        "journal stayed writable": true,
+        "pending feed cancelled without loss or new output packet": true
+      },
+      "final": {
+        "cooked": 0,
+        "held": 0,
+        "hopper": 0,
+        "in_flight": 0,
+        "raw": 1
+      },
+      "input": "(-0.39, 0.0, -5.04)",
+      "output": "(1.49, 0.0, -5.04)",
+      "log_sha256": "0c49b828e530521acd6b2d38aed799db36b160ee4d1625b30c40a9ea8bb826ed",
+      "engine_messages": []
+    },
+    "manual": {
+      "case": "manual",
+      "checks": {
+        "both sites still in usable reach": true,
+        "explicit feed still lands": true,
+        "fresh staged profile": true,
+        "journal stayed writable": true,
+        "output explicitly accepts Feed command": true
+      },
+      "final": {
+        "cooked": 0,
+        "held": 0,
+        "hopper": 1,
+        "in_flight": 0,
+        "raw": 0
+      },
+      "input": "(-0.39, 0.0, -5.04)",
+      "output": "(1.49, 0.0, -5.04)",
+      "log_sha256": "09bf0028debda85dce01885883040128c04f26457e6711f13e3fc682f5fcdef0",
+      "engine_messages": []
+    },
+    "moved": {
+      "case": "moved",
+      "checks": {
+        "both sites still in usable reach": true,
+        "finished meal still collectible": true,
+        "fresh staged profile": true,
+        "genuine cooked output produced": true,
+        "input automatic feed lands once": true,
+        "journal stayed writable": true,
+        "pickup does not schedule or consume carried raw meat": true
+      },
+      "final": {
+        "cooked": 1,
+        "held": 1,
+        "hopper": 0,
+        "in_flight": 0,
+        "raw": 1
+      },
+      "input": "(1.91, 0.0, -5.04)",
+      "output": "(3.79, 0.0, -5.04)",
+      "log_sha256": "fedf2ab1c090e59241dd12db37afb8348903f512c068ac3144bbee871a73d66f",
+      "engine_messages": []
+    },
+    "output": {
+      "case": "output",
+      "checks": {
+        "both sites still in usable reach": true,
+        "finished meal still collectible": true,
+        "fresh staged profile": true,
+        "genuine cooked output produced": true,
+        "input automatic feed lands once": true,
+        "journal stayed writable": true,
+        "pickup does not schedule or consume carried raw meat": true
+      },
+      "final": {
+        "cooked": 1,
+        "held": 1,
+        "hopper": 0,
+        "in_flight": 0,
+        "raw": 1
+      },
+      "input": "(-0.39, 0.0, -5.04)",
+      "output": "(1.49, 0.0, -5.04)",
+      "log_sha256": "5c219c98eddf7d9eb8ced9b5b683a4850973d125670a4e8221c6023bf477aec8",
+      "engine_messages": []
+    }
+  },
+  "prototype_trade": {
+    "trade-reopen": {
+      "case": "trade-reopen",
+      "checks": {
+        "cold reopen preserved paid order and earned pocket cash": true
+      },
+      "observed": {
+        "cooked": 1,
+        "counter_stock": 0,
+        "pocket": 1,
+        "served": 1,
+        "till": 0
+      },
+      "log_sha256": "170926dbba5859c40645d1530d29fbdfe2cad1e95d4947748e06b9217fd3dd62",
+      "engine_messages": []
+    },
+    "trade-retry": {
+      "case": "trade-retry",
+      "checks": {
+        "coin picked up once after counter animation": true,
+        "cold restore has stocked meal, no paid order": true,
+        "exactly one meal spent and one coin enters till": true,
+        "same order cannot be paid twice": true,
+        "served stock and earnings conserved": true
+      },
+      "observed": {
+        "cooked": 1,
+        "counter_stock": 0,
+        "pocket": 1,
+        "served": 1,
+        "till": 0
+      },
+      "log_sha256": "d2ebcb9cd89a6e4a12ff8fe17942094b771fe07238f260dde732cbcd0e3b8858",
+      "engine_messages": []
+    },
+    "trade-write": {
+      "case": "trade-write",
+      "checks": {
+        "attempted sale encountered real write lock": true,
+        "failed payment left saved bytes unchanged": true,
+        "fresh staged profile": true,
+        "lock acquired before payment": true,
+        "one input cooked without seeded output": true,
+        "one meal collected": true,
+        "ordinary counter visit persisted one offered meal": true,
+        "rollback retains meal and does not duplicate currency": true
+      },
+      "observed": {
+        "cooked": 1,
+        "counter_stock": 1,
+        "pocket": 0,
+        "served": 0,
+        "till": 0
+      },
+      "log_sha256": "57fdcf04452be2e5f38755da46b4244b6eb6e39ade34a7b4958a6726106fa769",
+      "engine_messages": []
+    }
+  },
+  "unmodified_staged_suite": {
+    "passing_phases": 10,
+    "checks_in_passing_phases": 145,
+    "stopped_at": "interrupted"
+  }
+}

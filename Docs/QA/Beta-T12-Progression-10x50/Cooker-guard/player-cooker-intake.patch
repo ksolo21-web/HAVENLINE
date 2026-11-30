@@ -1,0 +1,37 @@
+--- a/HavenlineLevel1/field_worksites.gd
++++ b/HavenlineLevel1/field_worksites.gd
+@@ -59,6 +59,16 @@
+ func automatic_handoff(kind: String) -> bool:
+ 	return not manual_handoff.has(kind)
+ 
++# Automatic stove intake belongs to the feed approach; finished-goods
++# pickup still uses the shared cooker reach independently.
++func player_feed_allowed(kind: String, at: Vector3) -> bool:
++	if kind != "meat" or manual_machine == kind:
++		return true
++	var inlet: Vector3 = world.lakeshore.apron_position()
++	var outlet: Vector3 = world.lakeshore.output_apron_position()
++	var feet := Vector2(at.x, at.z)
++	return feet.distance_squared_to(Vector2(inlet.x, inlet.z)) < feet.distance_squared_to(Vector2(outlet.x, outlet.z))
++
+ func toggle_handoff(kind: String) -> void:
+ 	if not world.inventory.is_machine_owned(kind):return
+ 	if not manual_handoff.erase(kind):
+@@ -92,7 +102,7 @@
+ 		var rank := 3
+ 		if world.carry.incoming(kind,kind) > 0:
+ 			rank = 0
+-		elif world.carry.available_to_station(kind) > 0 and world.settlement_loop.available_to_feeder(kind):
++		elif player_feed_allowed(kind,here) and world.carry.available_to_station(kind) > 0 and world.settlement_loop.available_to_feeder(kind):
+ 			rank = 1
+ 		elif kind == "meat" and world.inventory.settlement.held_meal == 0 and world.settlement_loop.Rules.waiting_meals(world.inventory.settlement) > 0:
+ 			rank = 2
+@@ -132,7 +142,7 @@
+ 	var journal: Dictionary = world.inventory.settlement
+ 	if site == "survivor_plot": return Crew.survivor_due(journal,world.inventory.survivor_cost)
+ 	if site == Crew.OWL_PLOT:return Crew.owl_due(journal)
+-	if world.encounters.is_machine_down(kind): return 0
++	if world.encounters.is_machine_down(kind) or not player_feed_allowed(kind,world.actor.global_position): return 0
+ 	return world.settlement_loop.Rules.HOPPER_CAPACITY - int(journal.hoppers[kind]) - int(journal.line_load[kind])
+ 
+ func advance(_dt: float, selected: Variant = null) -> void:
