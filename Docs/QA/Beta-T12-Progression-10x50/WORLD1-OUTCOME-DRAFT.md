@@ -1,5 +1,7 @@
 # T12 × T32: World 1 outcome draft
 
+[See the revised opening order](WORLD1-SEQUENCE-REVIEW.md); this original draft is retained for row IDs and review history.
+
 [50 proposed player outcomes](world1-outcomes.psv) cover the five approved planning bands:
 camp, supply routes, trade and production, defense, resilient settlement. Each names a practical
 player benefit and a reproducible gameplay witness. Numbers are **proposed local placements**,
