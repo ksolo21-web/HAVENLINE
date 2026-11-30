@@ -16,7 +16,9 @@ Exit code 0 = every check PASS, 1 = at least one FAIL. Units: bundles, active se
 import argparse, json, math, os, random, statistics, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KINDS = ("wood", "stone", "meat")
+KINDS = ("wood", "stone", "meat", "coal", "slate", "metal", "crude")   # raw, gathered (stock)
+BASIC = ("wood", "stone", "meat")
+DISPLAY = ("wood", "stone", "meat", "planks", "blocks", "coal", "fuel", "slate", "metal", "steel", "frame")
 GOOD_RAW = {"meal": "meat", "planks": "wood", "blocks": "stone"}
 GOOD_MACHINE = {"meal": "cooker", "planks": "saw", "blocks": "drill"}
 EQUIP = ("hearth", "cooker", "saw", "drill", "tower", "truck")
@@ -53,10 +55,18 @@ class Model:
         self.c, self.r, self.p, self.t = c, r, d["proposed"], d["targets"]
         self.scale = {L: 1.0 for L in range(1, 51)}
         self.levels = [self._level(L) for L in range(1, 51)]
-        for _ in range(self.p["bill"].get("calibrate_iterations", 0)):
-            mt = Run(self, 0, deterministic=True).run().level_times
+        cr = self.p["bill"].get("calibrate_runs", 0)
+        for it in range(self.p["bill"].get("calibrate_iterations", 0)):
+            if cr and it >= self.p["bill"].get("calibrate_iterations", 0) // 2:
+                # second half: calibrate to the mean of fixed-seed noisy runs, so a raid landing
+                # in one level or the next doesn't make the ramp jumpy (seeds 900000+ never used by checks)
+                rs = [Run(self, 900000 + i).run().level_times for i in range(cr)]
+                mt = [statistics.mean(x) for x in zip(*rs)]
+            else:
+                mt = Run(self, 0, deterministic=True).run().level_times
+            damp = self.p["bill"].get("calibrate_damping", 1.0)
             for L in range(2, 51):
-                self.scale[L] *= (self.minutes_target(L) * 60) / mt[L - 1]
+                self.scale[L] *= ((self.minutes_target(L) * 60) / mt[L - 1]) ** damp
             self.levels = [self._level(L) for L in range(1, 51)]
 
     # ---- code-derived gathering ----
@@ -75,7 +85,43 @@ class Model:
         m = p["truck_gather_multiplier"] if truck else 1.0
         w = c["yield_wood_per_tree"] / (self.fell_s(axes) + p["gather_overhead_s"]["wood"]) * 60 * m
         s = c["yield_stone_per_rock"] / (self.fell_s(axes) + p["gather_overhead_s"]["stone"]) * 60 * m
-        return {"wood": w, "stone": s, "meat": p["meat_hand_rate_bpm"]}
+        out = {"wood": w, "stone": s, "meat": p["meat_hand_rate_bpm"]}
+        y = {"coal": c["yield_coal_per_bank"], "slate": c["yield_slate_per_bank"], "metal": c["yield_metal_per_bank"]}
+        for k, yy in y.items():
+            out[k] = yy / (self.fell_s(axes) + p["gather_overhead_s"][k]) * 60 * m
+        out["crude"] = p["crude_hand_rate_bpm"] * m
+        return out
+
+    # ---- recipes: display kind -> raw bundles + handling seconds ----
+    def expand(self, kind, qty=1.0):
+        rec = self.p["recipes"].get(kind)
+        if not rec:
+            return {kind: qty}, 0.0
+        raw, secs = {}, rec["craft_s"] * qty
+        for k, q in rec["inputs"].items():
+            r2, s2 = self.expand(k, q * qty)
+            secs += s2
+            for kk, v in r2.items():
+                raw[kk] = raw.get(kk, 0) + v
+        return raw, secs
+
+    def split_at(self, L):
+        sp = None
+        for row in self.p["bill"]["split_by_band"]:
+            if L >= row["from_level"]:
+                sp = row["split"]
+        return sp
+
+    def secs_per_display(self, kind, L):
+        st = self.state_at(L)
+        h = self.hand_bpm(st["axes"], st["truck"])
+        sv = self.p["survivor_passive_bpm"] * st["survivors"]
+        raw, secs = self.expand(kind)
+        t = secs
+        for k, q in raw.items():
+            rate = h[k] + sv * self.p["survivor_split"].get(k, 0)
+            t += q / rate * 60
+        return t
 
     def state_at(self, L):
         u = self.p["unlocks"]
@@ -100,8 +146,10 @@ class Model:
             b = p["bill"]
             total = self.bill_total(L)
             k = next(n for lim, n in b["items_by_level"] if L <= lim)
+            sp = self.split_at(L)
+            qty = {kk: max(1, round(total * v)) for kk, v in sp.items() if v > 0}  # 1-bundle rounding per kind (no 4-bundle quanta)
             for i in range(k):
-                items.append((f"L{L}_project_{i+1}", {kk: math.ceil(total * b["split"][kk] / k) for kk in KINDS}))
+                items.append((f"L{L}_project_{i+1}", {kk: q // k + (1 if i < q % k else 0) for kk, q in qty.items() if q // k + (1 if i < q % k else 0) > 0}))
             u = p["unlocks"]
             for name, lv in u["conveyors"].items():
                 if lv == L:
@@ -121,8 +169,25 @@ class Model:
         dm = p["demands"]
         demands = 1 if L == 1 else dm["base"] + L // dm["per_levels"]
         goods = dm["goods_base"] + L // dm["goods_per_levels"]
-        return {"level": L, "items": items, "demands": demands, "goods": goods,
-                "bill": {k: sum(v.get(k, 0) for _, v in items) for k in KINDS}}
+        bill = {k: sum(v.get(k, 0) for _, v in items) for k in DISPLAY}
+        raw_items = []
+        for name, v in items:
+            raw, secs = {}, 0.0
+            for k, q in v.items():
+                r2, s2 = self.expand(k, q)
+                secs += s2
+                for kk, x in r2.items():
+                    raw[kk] = raw.get(kk, 0) + x
+            raw_items.append((name, raw, secs))
+        raw_total = {k: sum(r.get(k, 0) for _, r, _ in raw_items) for k in KINDS}
+        types = [k for k in DISPLAY if bill[k] > 0]
+        recipes = [k for k in types if k in self.p["recipes"]]
+        # scarcity index: active seconds per bundle of this level's bill / seconds per wood bundle (same camp state)
+        nb = sum(bill.values())
+        scar = (sum(bill[k] * self.secs_per_display(k, L) for k in types) / nb) / self.secs_per_display("wood", L)
+        return {"level": L, "items": items, "raw_items": raw_items, "demands": demands, "goods": goods,
+                "bill": bill, "raw_total": raw_total, "raw_equiv": sum(raw_total.values()),
+                "types": types, "recipes": recipes, "scarcity": scar}
 
     def minutes_target(self, L):
         pts = self.p["bill"]["minutes_curve"]
@@ -136,14 +201,15 @@ class Model:
         st = self.state_at(L)
         h = self.hand_bpm(st["axes"], st["truck"])
         s = self.p["survivor_passive_bpm"] * st["survivors"]
-        per_b = sum(b["split"][k] / (h[k] + s * self.p["survivor_split"][k]) for k in KINDS)
+        sp = self.split_at(L)
+        per_b = sum(v * self.secs_per_display(k, L) / 60 for k, v in sp.items() if v > 0)
         return self.scale[L] * b["gather_share"] * self.minutes_target(L) / per_b
 
     def band_income_bph(self, L):
         st = self.state_at(L)
         h = self.hand_bpm(st["axes"], st["truck"])
         s = self.p["survivor_passive_bpm"] * st["survivors"]
-        return {k: (h[k] * 0.5 + s * self.p["survivor_split"][k]) * 60 for k in KINDS}
+        return {k: (h[k] * 0.5 + s * self.p["survivor_split"][k]) * 60 for k in BASIC}
 
     def tower_level_price(self, lv):
         row = self.r["tower_ladder"][lv - 1]
@@ -266,7 +332,13 @@ class Run:
     def apply_damage(self, dmg, forced, st):
         m, c, rp = self.m, self.m.c, self.m.p["raid"]
         maxhp = dict(c["site_max_hp"])
-        gate_dmg = dmg * rp["gate_share"]
+        for row in rp.get("gate_hp_by_band", []):
+            if self.level >= row["from_level"]:
+                maxhp["gate"] = row["hp"]
+        gs = rp["gate_share"]
+        if not self.det and rp.get("gate_share_jitter"):
+            gs += self.rng.uniform(-rp["gate_share_jitter"], rp["gate_share_jitter"])  # how the pack splits between gate and inner sites varies raid to raid
+        gate_dmg = dmg * gs
         inner = dmg - gate_dmg
         bills, rebuys, failed = [], [], False
         gate_missing = min(maxhp["gate"], round(gate_dmg))
@@ -319,7 +391,7 @@ class Run:
                 if best is None or score > best:
                     best, bk = score, k
         if bk is None:
-            bk = min(KINDS, key=lambda k: self.stock[k] / rates[k])
+            bk = min(BASIC, key=lambda k: self.stock[k] / rates[k])
         rates = {k: v * self.skill for k, v in rates.items()}
         self.stock[bk] += rates[bk] * DT / 60
         if bk in ("wood", "stone"):
@@ -328,7 +400,7 @@ class Run:
 
     def passive(self, st):
         s = self.m.p["survivor_passive_bpm"] * st["survivors"]
-        for k in KINDS:
+        for k in BASIC:
             self.stock[k] += s * self.m.p["survivor_split"][k] * DT / 60
         self.gathered[self.level] = self.gathered.get(self.level, 0.0) + s * (self.m.p["survivor_split"]["wood"] + self.m.p["survivor_split"]["stone"]) * DT / 60
         self.stock["wood"] -= self.m.p["fuel_sink_bph"] * DT / 3600
@@ -386,7 +458,8 @@ class Run:
             st = m.state_at(L)
             if self.failed_raid_level == L and self.raid_phase == "quiet":
                 self.raid_clock = min(self.raid_clock, 60.0)  # scenario: the raid lands early in this level
-            items = [dict(b) for _, b in lv["items"]]
+            items = [dict(r) for _, r, _ in lv["raw_items"]]
+            crafts = [cs for _, _, cs in lv["raw_items"]]
             names = [n for n, _ in lv["items"]]
             served, queue, arrival = 0, 0, dm["arrival_s"]
             start = self.t
@@ -432,10 +505,12 @@ class Run:
                             self.stock[k] -= amt
                             pay_any = True
                     if all(b.get(k, 0) <= 1e-9 for k in KINDS):
-                        nm = names[len(names) - len(items)]
+                        idx_ = len(names) - len(items)
+                        nm = names[idx_]
                         items.pop(0)
                         self.on_built(nm, L)
                         self.mark()
+                        busy = crafts[idx_]  # handling time to load the saw/drill/refinery/smelter/workbench
                         continue
                 if not items and served >= lv["demands"]:
                     break
@@ -485,7 +560,7 @@ class Run:
             self.t += DT
             ph = (self.t - start) / 3600
             self.passive(st)
-            for k in KINDS:
+            for k in BASIC:
                 self.post_income[k] += m.p["survivor_passive_bpm"] * st["survivors"] * m.p["survivor_split"][k] * DT / 60
             busy += self.tick_raids(L, post_h=max(ph, 1e-6))
             nextd -= DT
@@ -570,6 +645,14 @@ def main():
         w = max(sub)
         check(f"G1 level-up gap p90 <= {lim} min ({key})", w <= lim, f"worst p90 {w:.1f} min at L{a0 + sub.index(w)}")
     worst90 = max(lv90)
+    steps = [lv50[i] - lv50[i - 1] for i in range(2, 50)]  # p50, L3..L50 vs previous (L1->L2 is the FTUE hand-off)
+    ws_ = max(steps)
+    bills = [sum(lv["bill"].values()) for lv in m.levels]
+    br = max(bills[i] / bills[i - 1] for i in range(30, 50))  # L31..L50
+    dip = min(steps)
+    check(f"S1 smooth ramp: no level's p50 is > {T['max_step_min']:g} min longer (or > 0.5 min shorter) than the one before, and L31-50 bills grow <= {T['max_step_bill_ratio_l31_50']:g}x per level",
+          ws_ <= T["max_step_min"] and dip >= -0.5 and br <= T["max_step_bill_ratio_l31_50"],
+          f"largest step +{ws_:.1f} min at L{steps.index(ws_)+3}; smallest step {dip:+.1f} min at L{steps.index(dip)+3}; L40->L41 {lv50[40]-lv50[39]:+.1f} min; largest L31-50 bill ratio {br:.3f}x")
     streaks = [r.max_streak / 60 for r in runs]
     check(f"G2 pure repeat gathering p90 <= {T['max_pure_gather_min']} min", pct(streaks, 90) <= T["max_pure_gather_min"],
           f"p90 of per-run max streak {pct(streaks,90):.1f} min, worst {max(streaks):.1f} min")
@@ -654,6 +737,48 @@ def main():
     worst_b = max(band_fail, key=band_fail.get)
     check(f"W3 failed raids (a site at 0 HP) <= {T['max_band_fail_share']*100:.0f}% in every band",
           band_fail[worst_b] <= T["max_band_fail_share"], f"worst {worst_b} {band_fail[worst_b]*100:.1f}%")
+    # ---- difficulty curve (Kaleb 2026-11-30: "L1-50 progressively get much more difficult") ----
+    curve = {}
+    for b in T["bands_h"]:
+        lo_l = int(b[1:].split("-")[0])
+        lvs = m.levels[lo_l - 1:lo_l + 9]
+        rs = [x for x in nat if lo_l <= x["level"] <= lo_l + 9 and x["post_h"] == 0]
+        hrs = sum(sum(r.level_times[lo_l - 1:lo_l + 9]) for r in runs) / 3600
+        types = sorted({k for lv in lvs for k in lv["types"]}, key=DISPLAY.index)
+        sizes = sorted({x["size"] for x in rs})
+        curve[b] = {"cost_per_level_raw_b": statistics.mean(lv["raw_equiv"] for lv in lvs),
+                    "bill_per_level_b": statistics.mean(sum(lv["bill"].values()) for lv in lvs),
+                    "cost_per_level_wood_eq": statistics.mean(sum(lv["bill"].values()) * lv["scarcity"] for lv in lvs),
+                    "types": types, "n_types": len(types),
+                    "recipes": [k for k in types if k in m.p["recipes"]],
+                    "scarcity": statistics.mean(lv["scarcity"] for lv in lvs),
+                    "raid_sizes": sizes, "dmg_per_raid": statistics.mean(x["site_dmg"] for x in rs),
+                    "dmg_per_h": sum(x["site_dmg"] for x in rs) / hrs, "fail": band_fail[b],
+                    "gate_hp": max([g["hp"] for g in m.p["raid"].get("gate_hp_by_band", []) if g["from_level"] <= lo_l] or [m.c["site_max_hp"]["gate"]]),
+                    "model_min_per_level": statistics.mean(model.level_times[lo_l - 1:lo_l + 9]) / 60,
+                    "p50_min_per_level": statistics.mean(lv50[lo_l - 1:lo_l + 9])}
+    bk = list(curve)
+    def inc(key, strict=True):
+        v = [curve[b][key] for b in bk]
+        return all((y > x) if strict else (y >= x) for x, y in zip(v, v[1:])), v
+    ok1, v1 = inc("cost_per_level_raw_b")
+    ok1b, v1b = inc("cost_per_level_wood_eq")
+    check("DC1 cost per level rises every band (raw-equivalent bundles AND wood-equivalent effort, both strictly)",
+          ok1 and ok1b, "raw " + " -> ".join(f"{x:.0f}" for x in v1) + " b/level; wood-eq " + " -> ".join(f"{x:.0f}" for x in v1b) +
+          f" b/level (band steps raw +{v1[1]-v1[0]:.0f}/+{v1[2]-v1[1]:.0f}/+{v1[3]-v1[2]:.0f}/+{v1[4]-v1[3]:.0f}; late steps are smaller because the 55/75-min caps hold time and scarcer kinds use it - see Kaleb choice K5)")
+    ok2a, v2a = inc("n_types")
+    ok2b, v2b = inc("scarcity")
+    check("DC2 resource mix widens and gets scarcer every band (type count and scarcity index both strictly rise)",
+          ok2a and ok2b, "types " + " -> ".join(str(x) for x in v2a) + "; scarcity (s per bundle vs wood) " + " -> ".join(f"{x:.2f}" for x in v2b))
+    ok3, v3 = inc("dmg_per_h")
+    check("DC3 raid pressure (site damage per active hour) rises every band", ok3, " -> ".join(f"{x:.1f}" for x in v3) + " HP/h")
+    ok4, v4 = inc("fail", strict=False)
+    check(f"DC4 failed-raid rate never falls band over band and stays <= {T['max_band_fail_share']*100:.0f}%",
+          ok4 and max(v4) <= T["max_band_fail_share"], " -> ".join(f"{x*100:.1f}%" for x in v4))
+    ok5, v5 = inc("model_min_per_level")
+    ok5b, v5b = inc("p50_min_per_level")
+    check("DC5 time per level rises every band (model and p50)", ok5 and ok5b,
+          "model " + " -> ".join(f"{x:.1f}" for x in v5) + " min; p50 " + " -> ".join(f"{x:.1f}" for x in v5b) + " min")
     fails = [x for r in runs for x in r.raids if x["failed"] and x["post_h"] == 0]
     total_raids = sum(len([x for x in r.raids if x["post_h"] == 0]) for r in runs)
     fail_note = f"natural failed raids: {len(fails)}/{total_raids} ({100*len(fails)/max(1,total_raids):.1f}%)"
@@ -692,16 +817,27 @@ def main():
         import csv
         with open(a.levels_csv, "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["Level", "Band", "Axes", "Survivors", "Truck", "Tower level", "Bill wood (b)", "Bill stone (b)", "Bill meat (b)",
-                        "Build items", "Demands", "Goods per demand", "Hand wood b/min", "Hand stone b/min", "Model min", "p50 min", "p90 min", "Source"])
+            w.writerow(["Level", "Band", "Axes", "Survivors", "Truck", "Tower level"] + [f"Bill {k} (b)" for k in DISPLAY] +
+                       ["Bill total (b)", "Raw-equiv (b)", "Types", "Recipes", "Scarcity idx", "Build items", "Demands", "Goods per demand",
+                        "Hand wood b/min", "Hand stone b/min", "Raid size (w/a)", "Gate HP", "Model min", "Source", "p50 min", "p90 min"])
             for i, lv in enumerate(m.levels):
                 st = m.state_at(lv["level"])
                 h = m.hand_bpm(st["axes"], st["truck"])
-                w.writerow([lv["level"], band_of(lv["level"]), st["axes"], st["survivors"], "yes" if st["truck"] else "no", st["tower_level"],
-                            lv["bill"]["wood"], lv["bill"]["stone"], lv["bill"]["meat"], "; ".join(n for n, _ in lv["items"]),
-                            lv["demands"], lv["goods"], round(h["wood"], 1), round(h["stone"], 1),
-                            round(model.level_times[i] / 60, 1), round(lv50[i], 1), round(lv90[i], 1),
-                            "CODE offers (field_progression.gd:118-129)" if lv["level"] == 1 else "PROPOSED curve + CODE offer prices for named unlocks"])
+                rz = (m.c["raid_wolves_limit"], 1)
+                for row in m.p["raid"]["size_by_band"]:
+                    if lv["level"] >= row["from_level"]:
+                        rz = (row["wolves"], row["alphas"])
+                ghp = m.c["site_max_hp"]["gate"]
+                for row in m.p["raid"].get("gate_hp_by_band", []):
+                    if lv["level"] >= row["from_level"]:
+                        ghp = row["hp"]
+                w.writerow([lv["level"], band_of(lv["level"]), st["axes"], st["survivors"], "yes" if st["truck"] else "no", st["tower_level"]] +
+                           [lv["bill"][k] for k in DISPLAY] +
+                           [sum(lv["bill"].values()), round(lv["raw_equiv"], 1), len(lv["types"]), len(lv["recipes"]), round(lv["scarcity"], 2),
+                            "; ".join(n for n, _ in lv["items"]), lv["demands"], lv["goods"], round(h["wood"], 1), round(h["stone"], 1),
+                            f"{rz[0]}w/{rz[1]}a", ghp, round(model.level_times[i] / 60, 1),
+                            "CODE offers (field_progression.gd:118-129)" if lv["level"] == 1 else "PROPOSED curve + CODE offer prices for named unlocks",
+                            round(lv50[i], 1), round(lv90[i], 1)])
 
     ok = all(c[1] for c in checks)
     if not a.quiet:
@@ -712,6 +848,10 @@ def main():
         print(f"{'L1-50':8} {pct(tot,50):7.2f} {pct(tot,90):7.2f} {sum(model.level_times)/3600:8.2f}")
         print("level p50/p90 min: " + " ".join(f"L{i+1}:{lv50[i]:.0f}/{lv90[i]:.0f}" for i in range(50)))
         print(fail_note)
+        print("difficulty curve (band: raw b/level | types | recipes | scarcity | raid sizes | dmg/raid | dmg/h | gate HP | fail | model min/level)")
+        for b, c_ in curve.items():
+            print(f"  {b:7} {c_['cost_per_level_raw_b']:6.0f} | {c_['n_types']:2d} {','.join(c_['types'])} | {len(c_['recipes'])} | {c_['scarcity']:.2f} | "
+                  f"{'/'.join(f'{q}w({w}a)' for q, w in c_['raid_sizes'])} | {c_['dmg_per_raid']:.1f} | {c_['dmg_per_h']:.1f} | {c_['gate_hp']} | {c_['fail']*100:.1f}% | {c_['model_min_per_level']:.1f}")
         for n, okk, d in checks:
             print(f"{'PASS' if okk else 'FAIL'}  {n}  -- {d}")
         print("RESULT:", "PASS" if ok else "FAIL")
@@ -720,6 +860,7 @@ def main():
             json.dump({"bands": {b: {"p50_h": v[0], "p90_h": v[1], "model_h": v[2]} for b, v in bands.items()},
                        "total": {"p50_h": pct(tot, 50), "p90_h": pct(tot, 90)},
                        "levels": [{"level": i + 1, "p50_min": lv50[i], "p90_min": lv90[i], "model_min": model.level_times[i] / 60} for i in range(50)],
+                       "curve": curve,
                        "checks": [{"name": n, "pass": o, "detail": d} for n, o, d in checks], "post_l50": post, "result": "PASS" if ok else "FAIL"}, f, indent=1)
     return 0 if ok else 1
 
