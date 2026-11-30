@@ -131,15 +131,37 @@ Kaleb: "the road to level 50 for the user will be a hard fought battle and take 
 
 **Store neutrality:** nothing in the store, under any Q4 option, changes these numbers. T64 (purchase-value and fairness) checks that.
 
-## 10. World 1 by Dec 31 — Decided target; schedule re-cut (Compass)
+## 10. World 1 by Dec 31 — Kaleb's target; capacity says it doesn't fit at today's pace (Kaleb chooses, Q8)
 
-Kaleb: "i will challenge the team to finish world 1 before 2027". The launch definition (World 1 L1–50 complete, verified on Kaleb's Fold7, 4K certified) now targets **Thu 2026-12-31**. The bands are L1–10 Fri 12-11, L11–20 Tue 12-15, L21–30 Sat 12-19, L31–40 Wed 12-23, Dec 24–25 holiday (no Kaleb gates), L41–50 Sun 12-27, done Wed 12-30, buffer Thu 12-31. "What must be true", the ranked risks with cut-lines (each drops a feature, never a level), and the accelerated $0 balance-sim plan are in [the schedule](WORLD1_SCHEDULE_2026-11-30.md#what-must-be-true-to-hit-dec-31). **Dec 31 is a stretch.** The 24–36 h $0 target is validated by sims and spot checks, not by repeated full human runs. Questions Q5–Q7 below need Kaleb.
+Kaleb: "i will challenge the team to finish world 1 before 2027". The schedule's Dec 31 band dates are: L1–10 Fri 12-11, L11–20 Tue 12-15, L21–30 Sat 12-19, L31–40 Wed 12-23, Dec 24–25 holiday (no Kaleb gates), L41–50 Sun 12-27, done Wed 12-30, buffer Thu 12-31.
+
+### Capacity reality
+
+- **Forge's input (via Alfred):** the engine must-haves for "done" (a signed Fold7 build with L1–50 playable) are T12 L1–50 from data with save migrations, T11 camp completion, the raid/repair/truck rules (VC01, VC02), native 60/30, and a reproducible signed build. The store and a few priced cosmetics stay in. Forge estimates **about 1 engineer-year at today's pace**, and cycles take 1–2 h.
+- **Conversion (assumptions):**
+  - 1 engineer-year ≈ 2,000 focused hours, which is 1,000–2,000 cycles.
+  - The realistic rate is 8–12 cycles a day, 7 days a week, with one serial integration lane. That gives about 83–250 days: about Sun 2027-02-21 at best, Thu 2027-04-29 at the midpoint, and Sat 2027-08-07 at worst.
+  - Dec 31 leaves 31 days, about 250–370 cycles, or roughly 12–37% of the estimate.
+- **Conclusion: at today's pace, a signed Fold7 build with all of L1–50 playable will not be finished by Dec 31. The midpoint capacity estimate lands near the end of April 2027 (range late Feb to early Aug 2027), so Kaleb needs to choose a target in Q8.**
+- **What fits by Dec 31:**
+  - Fits: the reproducible signed build, the raid/repair/truck rules, and band L1–10.
+  - At risk: T11 completion, T12 L1–50 from data with migrations, the store/billing/cosmetics, and bands L11–20 and L21–30.
+  - Won't fit at today's pace: native 60/30 with 4K certified, band L31–40, and L41–50 with the post-L50 loop.
+  - The full table is in [the schedule](WORLD1_SCHEDULE_2026-11-30.md#capacity-reality-added-2026-11-30-from-forges-input-via-alfred).
+- **No Kaleb ruling is cut by default.** 4K ("4k need to be part of launch"), the store ("Keep the store and billing in launch"), a few priced cosmetics ("Allow a few priced cosmetics at launch after all") and the looping sandbox stay in. Any reduction is listed as an option in Q6 and Q8 for Kaleb to choose.
+- "What must be true", the ranked risks and the accelerated $0 balance-sim plan are in [the schedule](WORLD1_SCHEDULE_2026-11-30.md#what-must-be-true-to-hit-dec-31). Q5–Q7 apply to whichever target Kaleb picks in Q8.
 
 ## Open questions for Kaleb
 
 Q1–Q3 were answered on 2026-11-30 (quoted in §3 and §4).
 
-- **Q4 — Launch store with no cosmetics (T35):** What should the store offer at launch? (a) Build and test the store and billing, but keep it hidden until cosmetics ship *(recommended)*; (b) one "Supporter pack" tip with no gameplay effect; (c) a "no ad prompts" option (only if opt-in rewarded ads ship); (d) allow a few priced cosmetics at launch after all.
-- **Q5 — Dec 31 pacing proof:** For World 1 to count as done on Dec 31, is it OK that the 24–36 h $0 pacing is proven by automated balance sims plus your Fold7 spot checks, with full human $0 playthroughs continuing in January as data-only tuning? (a) Yes. (b) No, a full human $0 run must finish before Dec 31. *Recommended: (a). Answer (b) makes Dec 31 very unlikely.*
-- **Q6 — If native 4K/60 isn't certified by Dec 30:** (a) Slip "done" until 4K passes, with the fallback up to Feb 12. (b) Count World 1 done on Dec 31 and certify 4K in a follow-up build. *Recommended: (a), since 4K is part of launch per your ruling.*
-- **Q7 — Holiday Fold7 checks:** Which days can you check builds on your Fold7? (a) Dec 11, 15, 21, 23 and Dec 28–30 as planned. (b) Fewer, combining L31–40 and L41–50 into one check on Mon Dec 28. *Recommended: (a).*
+- **Q4 — answered by Kaleb: "Allow a few priced cosmetics at launch after all".** The hidden-store option below is withdrawn. The cosmetics list and the store/billing plan come in the next commit. Original question, kept for the record: **Launch store with no cosmetics (T35):** What should the store offer at launch? (a) Build and test the store and billing, but keep it hidden until cosmetics ship *(recommended)*; (b) one "Supporter pack" tip with no gameplay effect; (c) a "no ad prompts" option (only if opt-in rewarded ads ship); (d) allow a few priced cosmetics at launch after all.
+- **Q8 — What should "World 1 done" mean, given Forge's estimate?** (Forge estimates about 1 engineer-year, which at today's pace lands around late April 2027 at the midpoint, not Dec 31.)
+  - (a) Keep Dec 31 as the target for a signed Fold7 build with L1–50 playable. Some systems ship basic (simple level templates, simple loop scaling), and polish and 4K certification follow.
+  - (b) Make Dec 31 a "World 1 L1–20 complete" milestone on your Fold7. Full L1–50 moves to the Feb 12 fallback, which is still below Forge's estimate and at risk.
+  - (c) Keep Dec 31 for L1–50 and drop specific features that you name. The store, cosmetics, 4K and the looping sandbox stay in unless you name them.
+  - (d) Move "done" to a realistic date from capacity, about Thu 2027-04-29 (range late Feb to early Aug 2027), and keep Dec 31 as a Fold7 checkpoint for L1–20.
+  - *Recommended: (d).* It is the only option that keeps every ruling you've made (4K, the store, a few cosmetics, all 50 levels, the looping sandbox) without asking the team to hit a date the numbers don't support. Dec 31 stays a real challenge milestone for L1–20.
+- **Q5 — Pacing proof (for whichever "done" date you pick in Q8):** Is it OK if the 24–36 h $0 pacing is proven by automated balance sims plus your Fold7 spot checks, with full human $0 playthroughs continuing afterwards as data-only tuning? (a) Yes. (b) No, a full human $0 run must finish before "done". *Recommended: (a). Answer (b) adds roughly a week of play time before "done".*
+- **Q6 — If native 4K/60 isn't certified by the "done" date you pick in Q8:** (a) Slip "done" until 4K passes. (b) Count World 1 done and certify 4K in a follow-up build. *Recommended: (a), since 4K is part of launch per your ruling.*
+- **Q7 — Fold7 checks over the holidays:** Which days can you check builds on your Fold7 in December? (a) Dec 11, 15, 21, 23 and Dec 28–30 as planned. (b) Fewer, combining the late-December checks into one check on Mon Dec 28. *Recommended: (a). Under Q8 (b) or (d), the December checks cover L1–20.*

@@ -1512,7 +1512,7 @@
     "milestones": {
       "recut_date": "2026-11-30",
       "owner_quote": "i will challenge the team to finish world 1 before 2027",
-      "target": "World 1 L1-50 done (verified on Kaleb Fold7, 4K certified T67/T68/T69) by Thu 2026-12-31; stretch",
+      "target": "Kaleb target: World 1 L1-50 done (signed Fold7 build, L1-50 playable, 4K certified) by Thu 2026-12-31. Capacity: does not fit at today's pace; Kaleb chooses in PLAN_CONFLICTS Q8.",
       "M0_foundation": "2026-12-05",
       "M1_L1_10": "2026-12-11",
       "M2_L11_20": "2026-12-15",
@@ -1534,7 +1534,14 @@
         "M6": "2027-02-12"
       },
       "play_release": "TBD by Kaleb",
-      "details": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md#milestones--dec-31-re-cut"
+      "details": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md#milestones--dec-31-re-cut",
+      "capacity_reality": {
+        "forge_estimate": "about 1 engineer-year at today's pace; 1-2 h per one-task cycle",
+        "assumptions": "1 engineer-year ~2000 h = 1000-2000 cycles; 8-12 cycles/day, 7 days/week, serial integration",
+        "calendar_days_from_2026_12_01": "83-250 (best ~2027-02-21, midpoint ~2027-04-29, worst ~2027-08-07)",
+        "available_by_2026_12_31": "31 days ~250-370 cycles ~12-37% of estimate",
+        "decision": "PLAN_CONFLICTS_2026-11-30.md Q8"
+      }
     }
   }
 }

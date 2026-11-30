@@ -1,10 +1,51 @@
 # World 1 (Levels 1–50) launch schedule — from Mon 2026-11-30
 
-> **Re-cut 2026-11-30 (Dec 31 challenge).** Kaleb: "i will challenge the team to finish world 1 before 2027". **New target: World 1 L1–50 done — verified on Kaleb's Fold7 and 4K certified — by Thu 2026-12-31** (31 days from Mon 11-30). This replaces the 2027-02-12 target and stretch dates below. The earlier dates are kept only as the fallback if every cut-line is used and Dec 31 still slips. **Dec 31 is a stretch** (see "Honest read").
+> **Re-cut 2026-11-30 (Dec 31 challenge).** Kaleb: "i will challenge the team to finish world 1 before 2027". **New target: World 1 L1–50 done — verified on Kaleb's Fold7 and 4K certified — by Thu 2026-12-31** (31 days from Mon 11-30). **Capacity check: this does not fit at today's pace (see Capacity reality); Kaleb chooses the target in Q8.** This replaces the 2027-02-12 target and stretch dates below. The earlier dates are kept only as the fallback if every cut-line is used and Dec 31 still slips. **Dec 31 does not fit at today's pace** (see "Capacity reality" and "Honest read").
 
 > **Updated 2026-11-30 (Play on hold).** Kaleb: "im not posting to google immediately". The Play Console steps, the closed test, T87 and the production application are **optional and on hold until Kaleb decides**, and none of them is on the critical path. **"Launch" in this schedule now means: World 1 L1–50 complete and verified on Kaleb's own Galaxy Z Fold7, with 4K certified (T67/T68/T69).** The Play release date is **TBD by Kaleb**. Every milestone build goes to Kaleb's Fold7 through the private builds repo [`ksolo21-web/havenline-builds`](https://github.com/ksolo21-web/havenline-builds). Its GitHub description reads: "Private signed Havenline APK builds for device testing. APKs only — no source, models, or signing keys." 0.10.8 is published there as release `v0.10.8-playground-vc18` (295,260,632-byte APK, 2026-11-30). This repo was not named in HAVENLINE's own docs; this file is now the in-repo citation. Distribution is not through Play testing tracks.
 
 **Status: proposed plan, pending Kaleb's merge approval.** Owner direction: "we cannot spend years on world 1. we can get it done much sooner". 4K stays in launch ("4k need to be part of launch. there is no harm is the google warning"). Every Kaleb ruling in [the build plan re-cut](HAVENLINE_BUILD_PLAN_V2.md#world-1-launch-re-cut--2026-11-30) still applies.
+
+## Capacity reality (added 2026-11-30 from Forge's input via Alfred)
+
+**Forge's input.** The engine must-haves for "done" (a signed Fold7 build with L1–50 playable) are:
+- T12: L1–50 driven from data, with save migrations
+- T11: camp completion
+- The raid, repair and truck rules, including VC01 unload-what-fits and the VC02 blade toggle
+- Native 60/30
+- A reproducible signed build
+
+Kaleb's store and a few priced cosmetics stay in. **Forge estimates about 1 engineer-year at today's pace**, and one-task-at-a-time cycles take 1–2 h each.
+
+**Conversion (Compass's assumptions, stated):**
+- 1 engineer-year ≈ 2,000 focused hours (about 250 working days × 8 h). At 1–2 h per cycle, that is about **1,000–2,000 cycles**.
+- Realistic rate: **8–12 cycles per day, every day including weekends**. This rate assumes one serial integration lane (Forge), per-cycle review, and gates that wait on Kaleb. Agents don't stop for weekends, but integration is serial.
+- Calendar days from Tue 12-01:
+  - Best case: 1,000 cycles at 12/day = about 83 days, to about **Sun 2027-02-21**.
+  - Midpoint: 1,500 cycles at 10/day = 150 days, to about **Thu 2027-04-29**.
+  - Worst case: 2,000 cycles at 8/day = 250 days, to about **Sat 2027-08-07**.
+- **Available: 31 days**, about 250–370 cycles. That is roughly **12–37% of the estimate** (about 25% at the midpoint).
+- The Feb 12 fallback (74 days, about 590–890 cycles) also falls short of the estimate's low end.
+
+**Conclusion: at today's pace, a signed Fold7 build with all of L1–50 playable will not be finished by Dec 31. The midpoint capacity estimate lands near the end of April 2027 (range late Feb to early Aug 2027), so Kaleb needs to choose a target in Q8.**
+
+### What fits by Dec 31 at today's pace
+
+| Item | Status by Dec 31 | Why |
+|---|---|---|
+| **Engine: reproducible signed build** (T81) | **Fits** | 0.10.8 is already a signed APK in `ksolo21-web/havenline-builds`. Making it reproducible and versioned is a small, bounded task. |
+| **Engine: raid, repair and truck rules** (repair by damage, rebuy at L1, gates and fences repair-only, VC01, VC02) | **Fits** | Small, localized changes. The Forge items have file:line on 301f835a (§4 of PLAN_CONFLICTS). |
+| **Engine: T11 camp completion** | **At risk** | The port onto 0.10.8 is in progress, and the overlay files differ from 0.10.8. |
+| **Engine: T12 L1–50 from data, with save migrations** | **At risk** | The schema, loader and L1–10 records fit. Templates for the 16 "needs new system" facts plus migrations across 50 levels make the bulk of the estimate. |
+| **Engine: native 60/30, plus 4K certified (Kaleb: "4k need to be part of launch")** | **Won't fit at today's pace** | Sustained Fold7 performance under late-World-1 load, plus T67/T68/T69 certification. Visual and 4K approval loops took weeks in history (T05: about a month). |
+| **Store, billing and a few priced cosmetics** (Kaleb: "Keep the store and billing in launch", "Allow a few priced cosmetics at launch after all") | **At risk** | Billing integration, plus 3–5 cosmetic items from Loom alongside the 4K asset load. |
+| **Band L1–10** (Dec 11) | **Fits** | Existing templates, the T11 port and the economy model v1. |
+| **Band L11–20** | **At risk** | Needs the route, conveyor, garage and fuel templates, plus VC01. |
+| **Band L21–30** | **At risk** | Needs the T16–T20 production, counter and customer templates. |
+| **Band L31–40** | **Won't fit at today's pace** | Needs the tower ladder L2–L5, the dog/owl jobs and the raid scale-up. |
+| **Band L41–50 + post-L50 sandbox loop** | **Won't fit at today's pace** | It sits behind every template above, plus loop scaling. |
+
+The band dates below are the **Dec 31 plan if Kaleb picks Q8 (a) or (c)**. Under (b) or (d) they move; see Q8 in [PLAN_CONFLICTS](PLAN_CONFLICTS_2026-11-30.md#open-questions-for-kaleb).
 
 ## Assumptions
 
@@ -70,7 +111,7 @@ The Play release stays **TBD by Kaleb** and off this path.
 4. **Warden's save suite (T84) and the $0 tests (T63) run every band, not at the end.** The $0 tests use accelerated sims (below), and each band's exit requires a pass on L1 through that band.
 5. **Loom's art throughput.** Character legs (the Coat A leg work in flight), the Meshy tools unmodified at one uniform scale (lengths being set now), and the World 1 4K asset list must be locked by M1. 4K captures run per band from M1. Upgrade appearance stages are delivered one band ahead of the data that uses them.
 6. **Forge's perf build and 4K certification.** A profiled Fold7 perf build ships with every band. A failure blocks that band's exit, not the end. T68/T69 certification runs on the M5 candidate from 12-27.
-7. **Post-launch scope cuts hold.** These stay out: Worlds 2–10 (T44–T52), T53, Characters 2–4 (T59–T61), late pets (T25/T26/T28–T30), T87/closed test/Play, and T82 PAD. Anything else, including the small cosmetics set Kaleb just allowed, must fit without moving a band date or is cut (see cut-lines).
+7. **Post-launch scope cuts hold.** These stay out: Worlds 2–10 (T44–T52), T53, Characters 2–4 (T59–T61), late pets (T25/T26/T28–T30), T87/closed test/Play, and T82 PAD. The store, billing and a few priced cosmetics stay in (Kaleb rulings) and are not cut by default. Anything else new must fit without moving a band date or is dropped (see cut-lines).
 8. **Kaleb's Fold7 checks are pre-booked**: about 30 minutes each on 12-11, 12-15, 12-21, 12-23 and 12-28/29/30, with Alfred batching any decisions.
 
 ## Squaring the 24–36 h $0 pacing target with 31 days
@@ -81,21 +122,21 @@ A human $0 run of 24–36 h active play can't be repeated per band within 31 day
 - **Human spot checks:** Kaleb's Fold7 checks for feel. Warden plays the first and last level of each band at normal speed.
 - **Honest read:** the sims can prove the numbers add up, but not that 24–36 h *feels* hard-fought rather than grindy. Full human $0 playthroughs continue after Dec 31 as data-only tuning patches (no new levels, no new systems).
 
-**Honest read on the date.** Dec 31 is a **stretch**. The history behind this (see Velocity basis) shows code moving in days, but visual and 4K approval loops taking weeks (T05: about a month). The bands now get 4 days each instead of a week, with 3 days for 4K certification instead of 3 weeks. Dec 31 is reachable only if the cut-lines below are used promptly and Kaleb's Fold7 checks happen on the booked days. The previous plan (done Fri 2027-02-12) remains the fallback.
+**Honest read on the date.** Measured against Forge's estimate (Capacity reality), Dec 31 for the full L1–50 is **not achievable at today's pace**, not just a stretch. The history behind this (see Velocity basis) shows code moving in days, but visual and 4K approval loops taking weeks (T05: about a month). The bands now get 4 days each instead of a week, with 3 days for 4K certification instead of 3 weeks. Even with every cut-line below and on-time Fold7 checks, it doesn't close a gap of roughly 3–4×. The previous plan (done Fri 2027-02-12) is also below Forge's estimate.
 
 ## Top risks (ranked), mitigations and cut-lines
 
-Each cut-line drops a feature, never a level. All 50 levels ship.
+Each cut-line drops a feature, never a level. All 50 levels ship. **Nothing here cuts a Kaleb ruling by default.** Where a fallback would touch one (4K, the store and cosmetics, the looping sandbox), it is listed as an option Kaleb chooses, never a default.
 
 | # | Risk | Mitigation | Cut-line fallback (drops a feature, never a level) |
 |---|---|---|---|
-| 1 | **4K certification and Fold7 perf (T67/T68/T69)** in 3 days | Perf profile and 4K captures every band from M1; perf failures block the band, not the end | Ship with one player mode (Quality); T56 Performance/Balanced/Battery modes become a post-launch update. Reduce particle/VFX density and far-shadow cost, without changing asset resolution or quality. *If native 4K/60 still fails, the fallback is Kaleb's decision (see below).* |
+| 1 | **4K certification and Fold7 performance (T67/T68/T69)** in 3 days | Perf profile and 4K captures every band from M1; perf failures block the band, not the end; profile-driven optimization that leaves 4K output and asset quality unchanged | **No default cut. 4K stays in launch** (Kaleb: "4k need to be part of launch"). Options for Kaleb only: slip "done" until 4K passes (Q6 a), or count done and certify 4K in a follow-up build (Q6 b). |
 | 2 | **Loom art throughput** (legs, Meshy tools, 4K assets, upgrade appearance stages) | Asset list locked by M1; kit reuse; batch reviews per band; Meshy tools used unmodified | Later bands reuse earlier appearance stages for some upgrades; extra appearance stages ship in a post-launch art update. The levels and their gameplay stay. |
 | 3 | **Missing templates / new systems** (16 per the preflight audit) | Templates queued one band ahead; bands authored only over existing templates | Drop the new template types not needed by any level (e.g. T57 shareable milestones, T39 First Thaw event, T65 LiveOps rehearsal), and rewrite affected level records over existing templates. |
 | 4 | **Kaleb's sign-off gate and the holidays** | Pre-booked Fold7 windows; batched decisions via Alfred; no gates on Dec 24–25 | Combine M4 and M5 into one Fold7 check on Mon 12-28, with Warden's device captures as interim evidence. |
-| 5 | **Pacing / $0 validation time** (24–36 h target) | Economy sim on every change; headless bot run per band | The post-L50 sandbox ships with a flat (non-scaling) demand/raid loop. Scaling curves come in a post-launch data patch. |
+| 5 | **Pacing / $0 validation time** (24–36 h target) | Economy sim on every change; headless bot run per band | Demands, challenges and raids keep coming after L50 (Kaleb's looping sandbox). Option, not a default: the loop's difficulty scaling starts as a simple curve and is tuned by data patches. |
 | 6 | **Save stability through the T11 port** and daily integration | T84 on every build; no save resets after M2 | Defer non-essential T11 visual-upgrade extras not used by any L1–50 record. |
-| 7 | **Scope creep** (the cosmetics set allowed today, store/billing, PR #109 extras) | New items must fit without moving a band date | Ship the store with a minimal cosmetics set (1–3 items) or hidden. Billing live tests wait for Kaleb's Play decision. PR #109 extras stay out. |
+| 7 | **Scope creep** (PR #109 extras, anything beyond the must-haves) plus the store, billing and cosmetics load | New items must fit without moving a band date; the store, billing and a few priced cosmetics stay in (Kaleb: "Keep the store and billing in launch", "Allow a few priced cosmetics at launch after all") | **No default cut to the store or cosmetics.** PR #109 extras stay out. Options for Kaleb only, if it slips: fewer cosmetic items at launch, or a later "done" date (Q8). Live billing tests wait for Kaleb's Play decision. |
 
 ## Previous plan (fallback only, superseded by the Dec 31 re-cut)
 
