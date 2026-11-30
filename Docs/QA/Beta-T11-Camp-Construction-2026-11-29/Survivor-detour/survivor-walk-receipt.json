@@ -1,0 +1,103 @@
+{
+  "asset_sha": "3321c9829bd4b4acf1425b36abdc3415295136c6a497c3bcb0a4125ff44620d8",
+  "checks": {
+    "alternative independently retains both zooms and real native masks": true,
+    "at least three adjacent lateral samples clear both physical and logical guards": true,
+    "candidate-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+    "candidate-zoom-1.0 native-sized caption and review labels do not overlap": true,
+    "candidate-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+    "candidate-zoom-2.0 native-sized caption and review labels do not overlap": true,
+    "closed-shell closed_leaf_center clear in art-only fixture": true,
+    "closed-shell closed_leaf_center exact physical result": true,
+    "closed-shell closed_leaf_left clear in art-only fixture": true,
+    "closed-shell closed_leaf_left exact physical result": true,
+    "closed-shell closed_leaf_right clear in art-only fixture": true,
+    "closed-shell closed_leaf_right exact physical result": true,
+    "closed-shell front_tread_approach clear in art-only fixture": true,
+    "closed-shell front_tread_approach exact physical result": true,
+    "closed-shell lateral_tread_bypass clear in art-only fixture": true,
+    "closed-shell lateral_tread_bypass exact physical result": true,
+    "closed-shell preview removal restores clear route": true,
+    "grounded without shrinking the reinforced footprint": true,
+    "hull alone leaves old survivor heading unblocked in both live logical guards": true,
+    "native empty worker reached its goal without crossing the registered shell": true,
+    "native worker using its laden motion also reached its goal outside the shell": true,
+    "native world and exact synthetic journal remain unchanged": true,
+    "original-zoom-1.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+    "original-zoom-1.0 native-sized caption and review labels do not overlap": true,
+    "original-zoom-2.0 exact two-mesh camera bounds agree with independent vertex unprojection": true,
+    "original-zoom-2.0 native-sized caption and review labels do not overlap": true,
+    "physical shell candidate retained all six unchanged public service targets": true,
+    "prototype logical graph refuses the known crossing both directions": true,
+    "public cell delta is fully partitioned and gains no cells": true,
+    "readback confirms real cold paid conveyor network": true,
+    "reinforcement triangles leave the closed-leaf external tread witness untouched": true,
+    "same reviewed site, actual native perimeter and external route admission": true,
+    "same solid footprint is painted into the route grid and not public floor": true,
+    "temporary graph was actually used and original graph and actor position restored": true,
+    "the actual eight routes and live aisle object were never replaced": true,
+    "the actual unregistered worker motor can cut through the closed shelter": true,
+    "zoom-1.0 exterior closed leaf and stoop stay visually separate from player proxy": true,
+    "zoom-2.0 exterior closed leaf and stoop stay visually separate from player proxy": true
+  },
+  "level1_tree": "c079c2cc300cb7396154d3540d63d38cab0314fc",
+  "log_sha256": "7db0d9c870f07702b3afcfa1681839aadf845e4f1f299538cb8fbb58bbff236c",
+  "profile_sha": "dba6a4d33356d15ff52997fb200730d0bd07cdf872ab7c993a72cc713745d88e",
+  "runtime_commit": "a820713324fc70e401fb847a8963197939395f2d",
+  "starter_sha": "78e8483453aabff0a2321a85bf27c00106268133cbc82642f993fb0259c17151",
+  "steps": {
+    "candidate_empty": {
+      "carrying_motion": false,
+      "final": "(-1.670107, 0.0, 2.323643)",
+      "goal": "(-1.67, 0.0, 2.325)",
+      "inside_shell_steps": 0,
+      "minimum_shell_margin_m": 0.331956654787064,
+      "reached": true,
+      "remaining": 0.00136105646379292,
+      "samples": [
+        "(-5.32, 0.0, 2.325)",
+        "(-5.035413, 0.0, 0.728565)",
+        "(-1.860759, 0.0, 0.72586)",
+        "(-1.672615, 0.0, 2.291851)",
+        "(-1.670107, 0.0, 2.323643)"
+      ],
+      "start": "(-5.32, 0.0, 2.325)",
+      "traveled_m": 6.48481406387873
+    },
+    "candidate_laden": {
+      "carrying_motion": true,
+      "final": "(-5.318931, 0.0, 2.310173)",
+      "goal": "(-5.32, 0.0, 2.325)",
+      "inside_shell_steps": 0,
+      "minimum_shell_margin_m": 0.332857340574265,
+      "reached": true,
+      "remaining": 0.0148653015494347,
+      "samples": [
+        "(-1.67, 0.0, 2.325)",
+        "(-1.72893, 0.0, 1.496109)",
+        "(-3.812093, 0.0, 0.697141)",
+        "(-5.223146, 0.0, 0.98213)",
+        "(-5.318931, 0.0, 2.310173)"
+      ],
+      "start": "(-1.67, 0.0, 2.325)",
+      "traveled_m": 6.43964565685019
+    },
+    "scope": "native worker controller, fixed QA start and destination, not an autonomous task or a real cargo transaction",
+    "unregistered": {
+      "carrying_motion": false,
+      "final": "(-1.684303, 0.0, 2.325)",
+      "goal": "(-1.67, 0.0, 2.325)",
+      "inside_shell_steps": 48,
+      "minimum_shell_margin_m": 0.0,
+      "reached": true,
+      "remaining": 0.0143033266067505,
+      "samples": [
+        "(-5.318, 0.0, 2.325)",
+        "(-2.530002, 0.0, 2.325)",
+        "(-1.684303, 0.0, 2.325)"
+      ],
+      "start": "(-5.32, 0.0, 2.325)",
+      "traveled_m": 3.63569688796997
+    }
+  }
+}
