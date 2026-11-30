@@ -1,0 +1,2599 @@
+{
+  "source_sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+  "scope": "Entire25333-triangle source mesh at rest and two focused poses, not a complete-cycle baseline audit",
+  "method": "Conservative float64 AABB + bidirectional segment/triangle + coplanar overlap. Shared-boundary-only contacts excluded.",
+  "interpretation": [
+    "Original overlap is not automatically intentional or approved.",
+    "Dominant skin-bone region is an anatomical inference, not a material/component label.",
+    "Intersection segment length is not penetration depth.",
+    "These baseline witnesses require visual interpretation; a full source-relative scan separately proves no introduced defects in changed surfaces."
+  ],
+  "poses": [
+    {
+      "clip": "rest",
+      "time_seconds": 0.0,
+      "stats": {
+        "broadphase_pairs": 190058,
+        "shared_edge_only": 37702,
+        "shared_point_or_edge_only": 119877,
+        "coplanar_pairs_tested": 405,
+        "degenerate_pairs_unclassified": 0,
+        "actual_events": 1922,
+        "broadphase": "conservative_float64_AABB_BVH"
+      },
+      "region_groups": [
+        {
+          "region_pair": "boot_or_trouser_cuff / boot_or_trouser_cuff",
+          "event_count": 61,
+          "max_segment_length_m": 0.022205679812655532,
+          "examples": [
+            {
+              "face_a": 1827,
+              "face_b": 18164,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.022205679812655532,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.24401476357241336,
+                    0.22352661872081397,
+                    0.07107953546351503
+                  ],
+                  "barycentric_a": [
+                    -4.440892098500626e-16,
+                    0.18297305955865947,
+                    0.8170269404413409
+                  ],
+                  "barycentric_b": [
+                    0.2548764769207359,
+                    0.06519857057900726,
+                    0.6799249525002569
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.24804988573060918,
+                    0.20175051478578945,
+                    0.06946358295133402
+                  ],
+                  "barycentric_a": [
+                    0.617989552371518,
+                    0.3213299298885197,
+                    0.060680517739962296
+                  ],
+                  "barycentric_b": [
+                    0.3481501885414872,
+                    0.651849811458513,
+                    -1.4050717941609677e-16
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "BootFleece.R": 0.9372750123341878,
+                "Foot.R": 0.04152138247930755,
+                "BootFitThigh.R": 0.011724091605477346,
+                "BootFitPelvis.R": 0.009028579355799593,
+                "BootFitShin.R": 0.0004509244269380967
+              },
+              "dominant_original_weights_b": {
+                "BootFleece.R": 0.9748719334602356,
+                "Foot.R": 0.016395232329765957,
+                "BootFitThigh.R": 0.004806173034012318,
+                "BootFitPelvis.R": 0.00392667173097531
+              },
+              "rest_bounds_a": [
+                [
+                  -0.2645665109157562,
+                  0.18865489959716797,
+                  0.06153697893023491
+                ],
+                [
+                  -0.23941226303577423,
+                  0.22369088232517242,
+                  0.07321625202894211
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.2591758072376251,
+                  0.18955270946025848,
+                  0.06243665888905525
+                ],
+                [
+                  -0.23851443827152252,
+                  0.22638623416423798,
+                  0.07411409169435501
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 1833,
+              "face_b": 18167,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.022143334274790122,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.24966983115100116,
+                    0.2018277218562498,
+                    0.06870981526026436
+                  ],
+                  "barycentric_a": [
+                    0.6141319536309771,
+                    5.805479372416591e-16,
+                    0.38586804636902233
+                  ],
+                  "barycentric_b": [
+                    0.34870993862419375,
+                    0.06402067595520317,
+                    0.5872693854206031
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.26726183811994514,
+                    0.19045237218540206,
+                    0.06153695227010027
+                  ],
+                  "barycentric_a": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "BootFleece.R": 0.7633652985095978,
+                "Foot.R": 0.12609717816424867,
+                "BootFitShin.R": 0.06288317878109713,
+                "BootFitThigh.R": 0.038681518693920225,
+                "BootFitPelvis.R": 0.008972819273670515
+              },
+              "dominant_original_weights_b": {
+                "BootFleece.R": 0.800588955481847,
+                "Foot.R": 0.10122126465042433,
+                "BootFitShin.R": 0.062432254354159035,
+                "BootFitThigh.R": 0.03183085937052965,
+                "BootFitPelvis.R": 0.00392667173097531
+              },
+              "rest_bounds_a": [
+                [
+                  -0.2672618627548218,
+                  0.18865489959716797,
+                  0.06153697893023491
+                ],
+                [
+                  -0.24031010270118713,
+                  0.22279301285743713,
+                  0.07321625202894211
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.2672618627548218,
+                  0.18955270946025848,
+                  0.06153697893023491
+                ],
+                [
+                  -0.24210764467716217,
+                  0.22458869218826294,
+                  0.07321625202894211
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "coat_or_torso / coat_or_torso",
+          "event_count": 1149,
+          "max_segment_length_m": 0.04180043055831955,
+          "examples": [
+            {
+              "face_a": 23151,
+              "face_b": 23383,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.04180043055831955,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.26749834275910805,
+                    0.6350208792926525,
+                    0.09281637774140719
+                  ],
+                  "barycentric_a": [
+                    0.8594923680514237,
+                    0.14050763194857596,
+                    2.969187353142115e-16
+                  ],
+                  "barycentric_b": [
+                    0.06438702552048081,
+                    0.3298107976551641,
+                    0.6058021768243551
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.2733605545445901,
+                    0.6748898225086393,
+                    0.08170882019334683
+                  ],
+                  "barycentric_a": [
+                    0.0669735180133969,
+                    0.32473446766965924,
+                    0.6082920143169438
+                  ],
+                  "barycentric_b": [
+                    0.2494865517561029,
+                    -3.4467424703808626e-16,
+                    0.7505134482438975
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Pelvis": 1.0
+              },
+              "dominant_original_weights_b": {
+                "Pelvis": 1.0
+              },
+              "rest_bounds_a": [
+                [
+                  -0.2744482457637787,
+                  0.6279523968696594,
+                  0.05884161964058876
+                ],
+                [
+                  -0.26636219024658203,
+                  0.678259015083313,
+                  0.09837048500776291
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.29061856865882874,
+                  0.5542854070663452,
+                  0.06153697893023491
+                ],
+                [
+                  -0.22144444286823273,
+                  0.675563633441925,
+                  0.1423904001712799
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 7038,
+              "face_b": 13628,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.03962094740510168,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.21662597818639592,
+                    0.6402044681664152,
+                    -0.18077474626294307
+                  ],
+                  "barycentric_a": [
+                    2.7755575615628914e-17,
+                    0.8181415190624407,
+                    0.18185848093755927
+                  ],
+                  "barycentric_b": [
+                    0.11687945726023302,
+                    0.7338279945931822,
+                    0.14929254814658482
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.20102655090027133,
+                    0.6764633841812611,
+                    -0.1842052492947298
+                  ],
+                  "barycentric_a": [
+                    0.22847057510262936,
+                    0.060917053533036454,
+                    0.7106123713643342
+                  ],
+                  "barycentric_b": [
+                    0.7879363937131582,
+                    0.0,
+                    0.21206360628684184
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Pelvis": 0.9997658928235371,
+                "Thigh.L": 0.00023410917492583394
+              },
+              "dominant_original_weights_b": {
+                "Pelvis": 0.9994562268257141,
+                "Thigh.L": 0.0005437701086824139
+              },
+              "rest_bounds_a": [
+                [
+                  0.19090132415294647,
+                  0.6315456032752991,
+                  -0.19179917871952057
+                ],
+                [
+                  0.22683516144752502,
+                  0.6800565123558044,
+                  -0.16215389966964722
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.19359669089317322,
+                  0.6270527243614197,
+                  -0.18820597231388092
+                ],
+                [
+                  0.22863268852233887,
+                  0.6764633655548096,
+                  -0.16934029757976532
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "coat_or_torso / head_or_neck",
+          "event_count": 2,
+          "max_segment_length_m": 0.01198458721033409,
+          "examples": [
+            {
+              "face_a": 12510,
+              "face_b": 20736,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.01198458721033409,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.10083107287072912,
+                    0.9940737836473298,
+                    0.17838577577296066
+                  ],
+                  "barycentric_a": [
+                    0.34660355999020576,
+                    0.49047443500438126,
+                    0.162922005005413
+                  ],
+                  "barycentric_b": [
+                    5.551115123125783e-16,
+                    0.561597270334633,
+                    0.4384027296653664
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.10286152003044562,
+                    1.0016689844448974,
+                    0.1693403050954154
+                  ],
+                  "barycentric_a": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Chest": 0.5519681076208751,
+                "Head": 0.4479070305824279,
+                "UpperArm.L": 7.870111342829963e-05,
+                "Spine": 4.620221443474293e-05
+              },
+              "dominant_original_weights_b": {
+                "Head": 0.5082246561845143,
+                "Chest": 0.49163490533828735,
+                "UpperArm.L": 0.00010660543436339745,
+                "Spine": 3.383608418516815e-05
+              },
+              "rest_bounds_a": [
+                [
+                  0.08848872780799866,
+                  0.9684286713600159,
+                  0.16934029757976532
+                ],
+                [
+                  0.10375936329364777,
+                  1.001668930053711,
+                  0.18910381197929382
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.09477728605270386,
+                  0.9854968190193176,
+                  0.16934029757976532
+                ],
+                [
+                  0.10555687546730042,
+                  1.001668930053711,
+                  0.18191741406917572
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 12509,
+              "face_b": 22537,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.001454964046578182,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.10320036262947298,
+                    0.9992957050005271,
+                    0.17679897574194436
+                  ],
+                  "barycentric_a": [
+                    0.3773960821684097,
+                    4.11535049410498e-15,
+                    0.6226039178315862
+                  ],
+                  "barycentric_b": [
+                    0.8751502433866835,
+                    0.05357261529028159,
+                    0.07127714132303498
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.10402403857870873,
+                    1.000397697152672,
+                    0.1763255925946981
+                  ],
+                  "barycentric_a": [
+                    0.3619127903468038,
+                    0.1864231555343015,
+                    0.45166405411889476
+                  ],
+                  "barycentric_b": [
+                    0.9482940383419464,
+                    0.05170596165805659,
+                    -2.9877093769149317e-15
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Head": 0.5528768102327982,
+                "Chest": 0.4469653069972992,
+                "UpperArm.L": 0.00015789889342462024
+              },
+              "dominant_original_weights_b": {
+                "Chest": 0.5141191979249318,
+                "Head": 0.48578553398450214,
+                "UpperArm.L": 6.142257673976322e-05,
+                "Spine": 3.383608418516815e-05
+              },
+              "rest_bounds_a": [
+                [
+                  0.10286151617765427,
+                  0.9953804016113281,
+                  0.16844245791435242
+                ],
+                [
+                  0.10735440254211426,
+                  1.0070579051971436,
+                  0.18910381197929382
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.07591161131858826,
+                  0.9854968190193176,
+                  0.17562885582447052
+                ],
+                [
+                  0.10555687546730042,
+                  1.0007692575454712,
+                  0.18910381197929382
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "head_or_neck / head_or_neck",
+          "event_count": 706,
+          "max_segment_length_m": 0.02831360391443061,
+          "examples": [
+            {
+              "face_a": 10603,
+              "face_b": 10607,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.02831360391443061,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.24243765198127143,
+                    1.1763286357297327,
+                    0.0637385360049647
+                  ],
+                  "barycentric_a": [
+                    0.03378045257307405,
+                    0.2004172796733749,
+                    0.7658022677535511
+                  ],
+                  "barycentric_b": [
+                    1.6479873021779667e-15,
+                    0.9725171956303885,
+                    0.027482804369609832
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.23492121696472174,
+                    1.1570835290295527,
+                    0.0830980101549496
+                  ],
+                  "barycentric_a": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [
+                11792
+              ],
+              "dominant_original_weights_a": {
+                "Head": 1.0
+              },
+              "dominant_original_weights_b": {
+                "Head": 1.0
+              },
+              "rest_bounds_a": [
+                [
+                  -0.24839620292186737,
+                  1.157083511352539,
+                  0.06063913553953171
+                ],
+                [
+                  -0.23492121696472168,
+                  1.1777467727661133,
+                  0.08309800922870636
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.24300548434257507,
+                  1.157083511352539,
+                  0.04626450315117836
+                ],
+                [
+                  -0.22234411537647247,
+                  1.1768471002578735,
+                  0.08309800922870636
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 10676,
+              "face_b": 19861,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.028151017888097228,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.15188849788881034,
+                    1.1488755304609435,
+                    -0.06532224750026908
+                  ],
+                  "barycentric_a": [
+                    0.36546927976006993,
+                    0.6345307202399298,
+                    2.357743092026154e-16
+                  ],
+                  "barycentric_b": [
+                    0.1481349889727934,
+                    0.6835459471263187,
+                    0.16831906390088794
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.14790669053100322,
+                    1.1312559303708467,
+                    -0.04373116806995006
+                  ],
+                  "barycentric_a": [
+                    0.46430349680533056,
+                    9.430972368104616e-16,
+                    0.5356965031946685
+                  ],
+                  "barycentric_b": [
+                    0.5655881542273651,
+                    0.01897575141307134,
+                    0.4154360943595637
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Head": 1.0
+              },
+              "dominant_original_weights_b": {
+                "Head": 1.0
+              },
+              "rest_bounds_a": [
+                [
+                  0.13250678777694702,
+                  1.1283360719680786,
+                  -0.07501193135976791
+                ],
+                [
+                  0.16305173933506012,
+                  1.157083511352539,
+                  -0.016619233414530754
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.13430431485176086,
+                  1.129233956336975,
+                  -0.07501193135976791
+                ],
+                [
+                  0.15766102075576782,
+                  1.157083511352539,
+                  -0.038180265575647354
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "sleeve_or_shoulder / sleeve_or_shoulder",
+          "event_count": 4,
+          "max_segment_length_m": 0.003798725067064539,
+          "examples": [
+            {
+              "face_a": 4685,
+              "face_b": 16133,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.003798725067064539,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.4966549920459194,
+                    1.0578167193861052,
+                    -0.03595037290228602
+                  ],
+                  "barycentric_a": [
+                    0.8339689679544257,
+                    -5.097971493794569e-16,
+                    0.16603103204557482
+                  ],
+                  "barycentric_b": [
+                    0.14091294154789488,
+                    0.8178365548904086,
+                    0.041250503561696496
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.4945459721139588,
+                    1.0582642220188458,
+                    -0.03907800594588745
+                  ],
+                  "barycentric_a": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Forearm.R": 0.8096875747044882,
+                "UpperArm.R": 0.18982215225696564,
+                "Chest": 0.0004902658110950142
+              },
+              "dominant_original_weights_b": {
+                "Forearm.R": 0.8934055964152019,
+                "UpperArm.R": 0.10638346523046492,
+                "Chest": 0.00021093549245658022
+              },
+              "rest_bounds_a": [
+                [
+                  -0.49993664026260376,
+                  1.055568814277649,
+                  -0.0399777851998806
+                ],
+                [
+                  -0.4801713228225708,
+                  1.058264136314392,
+                  -0.01572139374911785
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.5241912007331848,
+                  1.0537731647491455,
+                  -0.0399777851998806
+                ],
+                [
+                  -0.49454596638679504,
+                  1.0627570152282715,
+                  -0.016619233414530754
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 4683,
+              "face_b": 25239,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.003121582831957832,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.4969486489404009,
+                    1.0586283593536903,
+                    -0.03915092239487178
+                  ],
+                  "barycentric_a": [
+                    3.3306690738754696e-14,
+                    0.0810476771243493,
+                    0.9189523228756173
+                  ],
+                  "barycentric_b": [
+                    0.8241655513272933,
+                    0.14968565005186707,
+                    0.02614879862083967
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.4999366509617337,
+                    1.0582642348777074,
+                    -0.03997768515605265
+                  ],
+                  "barycentric_a": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [
+                5931
+              ],
+              "dominant_original_weights_a": {
+                "Forearm.R": 0.891335407892863,
+                "UpperArm.R": 0.10845338553190231,
+                "Chest": 0.00021120699238963425
+              },
+              "dominant_original_weights_b": {
+                "Forearm.R": 0.7841814160346985,
+                "UpperArm.R": 0.21509957810242974,
+                "Chest": 0.0007189962489064783
+              },
+              "rest_bounds_a": [
+                [
+                  -0.5241912007331848,
+                  1.058264136314392,
+                  -0.0399777851998806
+                ],
+                [
+                  -0.49454596638679504,
+                  1.0627570152282715,
+                  -0.03907810524106026
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.49993664026260376,
+                  1.058264136314392,
+                  -0.04626450315117836
+                ],
+                [
+                  -0.48286664485931396,
+                  1.0618573427200317,
+                  -0.03335621953010559
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "clip": "Walk",
+      "time_seconds": 0.5833333358168602,
+      "stats": {
+        "broadphase_pairs": 187651,
+        "shared_edge_only": 37657,
+        "shared_point_or_edge_only": 119807,
+        "coplanar_pairs_tested": 351,
+        "degenerate_pairs_unclassified": 0,
+        "actual_events": 2019,
+        "broadphase": "conservative_float64_AABB_BVH"
+      },
+      "region_groups": [
+        {
+          "region_pair": "boot_or_trouser_cuff / boot_or_trouser_cuff",
+          "event_count": 159,
+          "max_segment_length_m": 0.032895657526588545,
+          "examples": [
+            {
+              "face_a": 1168,
+              "face_b": 1171,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.032895657526588545,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.2546062009605738,
+                    0.21012368879914423,
+                    -0.13432288798330838
+                  ],
+                  "barycentric_a": [
+                    0.36826623547997483,
+                    0.12246964469704388,
+                    0.5092641198229813
+                  ],
+                  "barycentric_b": [
+                    -4.163336342344337e-15,
+                    0.5959060135021781,
+                    0.4040939864978261
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.2660084012762405,
+                    0.200608514343886,
+                    -0.16367549548509625
+                  ],
+                  "barycentric_a": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [
+                1562
+              ],
+              "dominant_original_weights_a": {
+                "BootFleece.L": 0.7505302031834921,
+                "Foot.L": 0.1328848112995426,
+                "BootFitShin.L": 0.06496516366799672,
+                "BootFitThigh.L": 0.04136005176405888,
+                "BootFitPelvis.L": 0.010259771244212365
+              },
+              "dominant_original_weights_b": {
+                "BootFleece.L": 0.6046506861845652,
+                "Foot.L": 0.19581058248877525,
+                "BootFitShin.L": 0.13384013374646503,
+                "BootFitThigh.L": 0.06227037155379851,
+                "BootFitPelvis.L": 0.003428241548438867
+              },
+              "rest_bounds_a": [
+                [
+                  0.23312371969223022,
+                  0.19045238196849823,
+                  0.06063913553953171
+                ],
+                [
+                  0.2672618627548218,
+                  0.22369088232517242,
+                  0.07321625202894211
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.25827792286872864,
+                  0.19045238196849823,
+                  0.0597412995994091
+                ],
+                [
+                  0.2672618627548218,
+                  0.22548836469650269,
+                  0.06243665888905525
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 7748,
+              "face_b": 16816,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.0309633173092651,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.21927610732276126,
+                    0.15969319026331957,
+                    -0.11552489475157895
+                  ],
+                  "barycentric_a": [
+                    0.24440332901169282,
+                    0.7555966709883074,
+                    -2.3455468113971136e-16
+                  ],
+                  "barycentric_b": [
+                    0.5123010150347865,
+                    0.13658707432816014,
+                    0.3511119106370534
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.24260014476388297,
+                    0.16343347836242333,
+                    -0.13554305004059325
+                  ],
+                  "barycentric_a": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "barycentric_b": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [
+                9226
+              ],
+              "dominant_original_weights_a": {
+                "BootFleece.L": 0.941687246163686,
+                "Foot.L": 0.03794041027625402,
+                "BootFitShin.L": 0.014771774411201477,
+                "BootFitThigh.L": 0.005600562319159508
+              },
+              "dominant_original_weights_b": {
+                "BootFleece.L": 0.9204238653182983,
+                "Foot.L": 0.049870056410630546,
+                "BootFitShin.L": 0.021393947924176853,
+                "BootFitThigh.L": 0.008312120102345943
+              },
+              "rest_bounds_a": [
+                [
+                  0.22593732178211212,
+                  0.1697891801595688,
+                  0.07321625202894211
+                ],
+                [
+                  0.250191867351532,
+                  0.18146847188472748,
+                  0.08579336851835251
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.22413979470729828,
+                  0.1697891801595688,
+                  0.07680945098400116
+                ],
+                [
+                  0.250191867351532,
+                  0.18146847188472748,
+                  0.0911840870976448
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "coat_or_torso / coat_or_torso",
+          "event_count": 1150,
+          "max_segment_length_m": 0.04180042829175117,
+          "examples": [
+            {
+              "face_a": 23151,
+              "face_b": 23383,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.04180042829175117,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.2899214050187839,
+                    0.6000139269323804,
+                    0.11766456469908114
+                  ],
+                  "barycentric_a": [
+                    0.859492368051424,
+                    0.1405076319485763,
+                    -3.711484625430013e-16
+                  ],
+                  "barycentric_b": [
+                    0.06438702552048081,
+                    0.3298107976551638,
+                    0.6058021768243553
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.2945037794498123,
+                    0.6404425795833305,
+                    0.10808324460336804
+                  ],
+                  "barycentric_a": [
+                    0.06697351801339857,
+                    0.32473446766966024,
+                    0.6082920143169412
+                  ],
+                  "barycentric_b": [
+                    0.24948655175610157,
+                    4.2577412038483614e-16,
+                    0.750513448243898
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Pelvis": 1.0
+              },
+              "dominant_original_weights_b": {
+                "Pelvis": 1.0
+              },
+              "rest_bounds_a": [
+                [
+                  -0.2744482457637787,
+                  0.6279523968696594,
+                  0.05884161964058876
+                ],
+                [
+                  -0.26636219024658203,
+                  0.678259015083313,
+                  0.09837048500776291
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.29061856865882874,
+                  0.5542854070663452,
+                  0.06153697893023491
+                ],
+                [
+                  -0.22144444286823273,
+                  0.675563633441925,
+                  0.1423904001712799
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 7038,
+              "face_b": 13628,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.03987333643287404,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.17076145739434853,
+                    0.5882610616972415,
+                    -0.19376525306802608
+                  ],
+                  "barycentric_a": [
+                    1.3877787807814457e-16,
+                    0.8233175086742738,
+                    0.17668249132572608
+                  ],
+                  "barycentric_b": [
+                    0.11020176311293997,
+                    0.7399114615893266,
+                    0.1498867752977334
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.15674497615449026,
+                    0.6255665253066827,
+                    -0.19507811133399372
+                  ],
+                  "barycentric_a": [
+                    0.22832128072848512,
+                    0.060989527057493796,
+                    0.710689192214021
+                  ],
+                  "barycentric_b": [
+                    0.7880376571531672,
+                    -2.715273454651429e-17,
+                    0.21196234284683277
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Pelvis": 0.9997658928235371,
+                "Thigh.L": 0.00023410917492583394
+              },
+              "dominant_original_weights_b": {
+                "Pelvis": 0.9994562268257141,
+                "Thigh.L": 0.0005437701086824139
+              },
+              "rest_bounds_a": [
+                [
+                  0.19090132415294647,
+                  0.6315456032752991,
+                  -0.19179917871952057
+                ],
+                [
+                  0.22683516144752502,
+                  0.6800565123558044,
+                  -0.16215389966964722
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.19359669089317322,
+                  0.6270527243614197,
+                  -0.18820597231388092
+                ],
+                [
+                  0.22863268852233887,
+                  0.6764633655548096,
+                  -0.16934029757976532
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "coat_or_torso / head_or_neck",
+          "event_count": 2,
+          "max_segment_length_m": 0.012416118592298915,
+          "examples": [
+            {
+              "face_a": 12510,
+              "face_b": 20736,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.012416118592298915,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.06465402044972053,
+                    0.9421294068262037,
+                    0.20230275029557157
+                  ],
+                  "barycentric_a": [
+                    0.3489707531717249,
+                    0.49090760643609416,
+                    0.16012164039218088
+                  ],
+                  "barycentric_b": [
+                    0.0,
+                    0.5663509269972368,
+                    0.43364907300276323
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.06767412085084953,
+                    0.9503893166970104,
+                    0.19353845435172753
+                  ],
+                  "barycentric_a": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Chest": 0.5519681076208751,
+                "Head": 0.4479070305824279,
+                "UpperArm.L": 7.870111342829963e-05,
+                "Spine": 4.620221443474293e-05
+              },
+              "dominant_original_weights_b": {
+                "Head": 0.5082246561845143,
+                "Chest": 0.49163490533828735,
+                "UpperArm.L": 0.00010660543436339745,
+                "Spine": 3.383608418516815e-05
+              },
+              "rest_bounds_a": [
+                [
+                  0.08848872780799866,
+                  0.9684286713600159,
+                  0.16934029757976532
+                ],
+                [
+                  0.10375936329364777,
+                  1.001668930053711,
+                  0.18910381197929382
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.09477728605270386,
+                  0.9854968190193176,
+                  0.16934029757976532
+                ],
+                [
+                  0.10555687546730042,
+                  1.001668930053711,
+                  0.18191741406917572
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 12509,
+              "face_b": 22537,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.0015740582957148618,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.06743243702128993,
+                    0.9476274621508832,
+                    0.2009625439460325
+                  ],
+                  "barycentric_a": [
+                    0.3768855049842137,
+                    1.1982845281222732e-15,
+                    0.6231144950157851
+                  ],
+                  "barycentric_b": [
+                    0.8746906324803292,
+                    0.053955502125281204,
+                    0.07135386539438958
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.06837390983927664,
+                    0.9488192388005285,
+                    0.20054907463802873
+                  ],
+                  "barycentric_a": [
+                    0.3621452688730869,
+                    0.18909553533104023,
+                    0.4487591957958729
+                  ],
+                  "barycentric_b": [
+                    0.9481885197192148,
+                    0.05181148028078315,
+                    2.0092476135578125e-15
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Head": 0.5528768102327982,
+                "Chest": 0.4469653069972992,
+                "UpperArm.L": 0.00015789889342462024
+              },
+              "dominant_original_weights_b": {
+                "Chest": 0.5141191979249318,
+                "Head": 0.48578553398450214,
+                "UpperArm.L": 6.142257673976322e-05,
+                "Spine": 3.383608418516815e-05
+              },
+              "rest_bounds_a": [
+                [
+                  0.10286151617765427,
+                  0.9953804016113281,
+                  0.16844245791435242
+                ],
+                [
+                  0.10735440254211426,
+                  1.0070579051971436,
+                  0.18910381197929382
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.07591161131858826,
+                  0.9854968190193176,
+                  0.17562885582447052
+                ],
+                [
+                  0.10555687546730042,
+                  1.0007692575454712,
+                  0.18910381197929382
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "coat_or_torso / sleeve_or_shoulder",
+          "event_count": 4,
+          "max_segment_length_m": 0.0001917159132720675,
+          "examples": [
+            {
+              "face_a": 11459,
+              "face_b": 24042,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.0001917159132720675,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.3243215563308027,
+                    0.6970697525276225,
+                    -0.0551669111230006
+                  ],
+                  "barycentric_a": [
+                    0.0030990014676549604,
+                    0.0,
+                    0.996900998532345
+                  ],
+                  "barycentric_b": [
+                    0.39989660923126374,
+                    0.5936500614546911,
+                    0.006453329314045111
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.32435052768086586,
+                    0.6970291489526743,
+                    -0.05535202460705481
+                  ],
+                  "barycentric_a": [
+                    0.007392047324602857,
+                    0.006737634510072157,
+                    0.985870318165325
+                  ],
+                  "barycentric_b": [
+                    0.4107361383621337,
+                    0.5892638616378696,
+                    -3.2513732285964e-15
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Forearm.R": 0.7029879291852315,
+                "UpperArm.R": 0.2618100593487422,
+                "Spine": 0.024245531298220158,
+                "Chest": 0.010956505623956522
+              },
+              "dominant_original_weights_b": {
+                "Pelvis": 0.9795607328414917,
+                "Spine": 0.020363328978419304,
+                "UpperArm.R": 7.594103468970086e-05
+              },
+              "rest_bounds_a": [
+                [
+                  -0.4909527599811554,
+                  0.8687114119529724,
+                  -0.041773464530706406
+                ],
+                [
+                  -0.4586121141910553,
+                  0.8785932064056396,
+                  -0.016619233414530754
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.29780495166778564,
+                  0.7258720993995667,
+                  -0.10645472258329391
+                ],
+                [
+                  -0.2762439250946045,
+                  0.733058512210846,
+                  -0.06962306052446365
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 7944,
+              "face_b": 11459,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.0001853597828608376,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.32435052768086586,
+                    0.6970291489526743,
+                    -0.05535202460705478
+                  ],
+                  "barycentric_a": [
+                    3.2751579226442118e-15,
+                    0.589263861637867,
+                    0.4107361383621297
+                  ],
+                  "barycentric_b": [
+                    0.007392047324602857,
+                    0.006737634510070974,
+                    0.9858703181653262
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.32442890828604426,
+                    0.6969421344191331,
+                    -0.05520834718785924
+                  ],
+                  "barycentric_a": [
+                    0.007566088689565265,
+                    0.5859939583310436,
+                    0.4064399529793911
+                  ],
+                  "barycentric_b": [
+                    0.010740938404719236,
+                    0.0,
+                    0.9892590615952808
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Pelvis": 0.9840431213378906,
+                "Spine": 0.015897929357985653,
+                "UpperArm.R": 5.89531834217875e-05
+              },
+              "dominant_original_weights_b": {
+                "Forearm.R": 0.7029879291852315,
+                "UpperArm.R": 0.2618100593487422,
+                "Spine": 0.024245531298220158,
+                "Chest": 0.010956505623956522
+              },
+              "rest_bounds_a": [
+                [
+                  -0.3022978603839874,
+                  0.714194655418396,
+                  -0.10645472258329391
+                ],
+                [
+                  -0.2861275374889374,
+                  0.7258720993995667,
+                  -0.06962306052446365
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.4909527599811554,
+                  0.8687114119529724,
+                  -0.041773464530706406
+                ],
+                [
+                  -0.4586121141910553,
+                  0.8785932064056396,
+                  -0.016619233414530754
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "head_or_neck / head_or_neck",
+          "event_count": 701,
+          "max_segment_length_m": 0.028313601305390363,
+          "examples": [
+            {
+              "face_a": 10603,
+              "face_b": 10607,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.028313601305390363,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.2716892427611767,
+                    1.126832785233947,
+                    0.08190306182122592
+                  ],
+                  "barycentric_a": [
+                    0.03378045257306672,
+                    0.20041727967338918,
+                    0.7658022677535441
+                  ],
+                  "barycentric_b": [
+                    -1.1587952819525071e-15,
+                    0.9725171956303974,
+                    0.027482804369603757
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.2644519897982098,
+                    1.1073049414049,
+                    0.10108496745698024
+                  ],
+                  "barycentric_a": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [
+                11792
+              ],
+              "dominant_original_weights_a": {
+                "Head": 1.0
+              },
+              "dominant_original_weights_b": {
+                "Head": 1.0
+              },
+              "rest_bounds_a": [
+                [
+                  -0.24839620292186737,
+                  1.157083511352539,
+                  0.06063913553953171
+                ],
+                [
+                  -0.23492121696472168,
+                  1.1777467727661133,
+                  0.08309800922870636
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.24300548434257507,
+                  1.157083511352539,
+                  0.04626450315117836
+                ],
+                [
+                  -0.22234411537647247,
+                  1.1768471002578735,
+                  0.08309800922870636
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 10676,
+              "face_b": 19861,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.028151015383470722,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.1255574544722685,
+                    1.1044840779413165,
+                    -0.03892337948223493
+                  ],
+                  "barycentric_a": [
+                    0.3654692797600645,
+                    0.634530720239936,
+                    -4.715488017914254e-16
+                  ],
+                  "barycentric_b": [
+                    0.14813498897279848,
+                    0.6835459471263202,
+                    0.1683190639008813
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.1212385111086927,
+                    1.086459666628711,
+                    -0.01773501021566214
+                  ],
+                  "barycentric_a": [
+                    0.46430349680532446,
+                    -1.0374073639411358e-15,
+                    0.5356965031946767
+                  ],
+                  "barycentric_b": [
+                    0.5655881542273822,
+                    0.018975751413061404,
+                    0.41543609435955636
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Head": 1.0
+              },
+              "dominant_original_weights_b": {
+                "Head": 1.0
+              },
+              "rest_bounds_a": [
+                [
+                  0.13250678777694702,
+                  1.1283360719680786,
+                  -0.07501193135976791
+                ],
+                [
+                  0.16305173933506012,
+                  1.157083511352539,
+                  -0.016619233414530754
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.13430431485176086,
+                  1.129233956336975,
+                  -0.07501193135976791
+                ],
+                [
+                  0.15766102075576782,
+                  1.157083511352539,
+                  -0.038180265575647354
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "sleeve_or_shoulder / sleeve_or_shoulder",
+          "event_count": 3,
+          "max_segment_length_m": 0.0036350694757012183,
+          "examples": [
+            {
+              "face_a": 4685,
+              "face_b": 16133,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.0036350694757012183,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.48471680431294867,
+                    0.7752149767027859,
+                    -0.06668536657970574
+                  ],
+                  "barycentric_a": [
+                    0.8444964516857418,
+                    6.01170804641808e-15,
+                    0.15550354831425217
+                  ],
+                  "barycentric_b": [
+                    0.11692898597013407,
+                    0.837713259393597,
+                    0.04535775463626896
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.48393288401371926,
+                    0.7772702980957499,
+                    -0.06957930041261477
+                  ],
+                  "barycentric_a": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Forearm.R": 0.8096875747044882,
+                "UpperArm.R": 0.18982215225696564,
+                "Chest": 0.0004902658110950142
+              },
+              "dominant_original_weights_b": {
+                "Forearm.R": 0.8934055964152019,
+                "UpperArm.R": 0.10638346523046492,
+                "Chest": 0.00021093549245658022
+              },
+              "rest_bounds_a": [
+                [
+                  -0.49993664026260376,
+                  1.055568814277649,
+                  -0.0399777851998806
+                ],
+                [
+                  -0.4801713228225708,
+                  1.058264136314392,
+                  -0.01572139374911785
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.5241912007331848,
+                  1.0537731647491455,
+                  -0.0399777851998806
+                ],
+                [
+                  -0.49454596638679504,
+                  1.0627570152282715,
+                  -0.016619233414530754
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 4683,
+              "face_b": 25240,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.0033198369382977217,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.4855440775443784,
+                    0.775355065398354,
+                    -0.06920023209294203
+                  ],
+                  "barycentric_a": [
+                    -1.554312234475219e-14,
+                    0.07544020359208269,
+                    0.9245597964079328
+                  ],
+                  "barycentric_b": [
+                    0.8361536902436789,
+                    0.005292865089298237,
+                    0.15855344466702279
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.4871631924116564,
+                    0.772541154040516,
+                    -0.06989426898942235
+                  ],
+                  "barycentric_a": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [
+                5931
+              ],
+              "dominant_original_weights_a": {
+                "Forearm.R": 0.891335407892863,
+                "UpperArm.R": 0.10845338553190231,
+                "Chest": 0.00021120699238963425
+              },
+              "dominant_original_weights_b": {
+                "Forearm.R": 0.7794577479362489,
+                "UpperArm.R": 0.21989350020885468,
+                "Chest": 0.0006487332769514371
+              },
+              "rest_bounds_a": [
+                [
+                  -0.5241912007331848,
+                  1.058264136314392,
+                  -0.0399777851998806
+                ],
+                [
+                  -0.49454596638679504,
+                  1.0627570152282715,
+                  -0.03907810524106026
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.49993664026260376,
+                  1.055568814277649,
+                  -0.0399777851998806
+                ],
+                [
+                  -0.4801713228225708,
+                  1.0600690841674805,
+                  -0.01572139374911785
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "clip": "Run",
+      "time_seconds": 0.6333333333333333,
+      "stats": {
+        "broadphase_pairs": 188717,
+        "shared_edge_only": 37657,
+        "shared_point_or_edge_only": 119804,
+        "coplanar_pairs_tested": 344,
+        "degenerate_pairs_unclassified": 0,
+        "actual_events": 2012,
+        "broadphase": "conservative_float64_AABB_BVH"
+      },
+      "region_groups": [
+        {
+          "region_pair": "boot_or_trouser_cuff / boot_or_trouser_cuff",
+          "event_count": 162,
+          "max_segment_length_m": 0.052007383076046,
+          "examples": [
+            {
+              "face_a": 1833,
+              "face_b": 18167,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.052007383076046,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.2653367747864291,
+                    0.2098201161158678,
+                    -0.1895993379344991
+                  ],
+                  "barycentric_a": [
+                    0.5957077761326726,
+                    1.14860424290239e-16,
+                    0.40429222386732727
+                  ],
+                  "barycentric_b": [
+                    0.38144887693471974,
+                    0.058493837792595024,
+                    0.5600572852726853
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.27640095323315783,
+                    0.21441459458416562,
+                    -0.24020805869803832
+                  ],
+                  "barycentric_a": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "BootFleece.R": 0.7633652985095978,
+                "Foot.R": 0.12609717816424867,
+                "BootFitShin.R": 0.06288317878109713,
+                "BootFitThigh.R": 0.038681518693920225,
+                "BootFitPelvis.R": 0.008972819273670515
+              },
+              "dominant_original_weights_b": {
+                "BootFleece.R": 0.800588955481847,
+                "Foot.R": 0.10122126465042433,
+                "BootFitShin.R": 0.062432254354159035,
+                "BootFitThigh.R": 0.03183085937052965,
+                "BootFitPelvis.R": 0.00392667173097531
+              },
+              "rest_bounds_a": [
+                [
+                  -0.2672618627548218,
+                  0.18865489959716797,
+                  0.06153697893023491
+                ],
+                [
+                  -0.24031010270118713,
+                  0.22279301285743713,
+                  0.07321625202894211
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.2672618627548218,
+                  0.18955270946025848,
+                  0.06153697893023491
+                ],
+                [
+                  -0.24210764467716217,
+                  0.22458869218826294,
+                  0.07321625202894211
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 1168,
+              "face_b": 1171,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.047961652335609034,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.26145314167363165,
+                    0.26039949649458105,
+                    0.2668621787902225
+                  ],
+                  "barycentric_a": [
+                    0.22832829043675595,
+                    0.11765023656149161,
+                    0.6540214730017524
+                  ],
+                  "barycentric_b": [
+                    3.169686735304822e-14,
+                    0.6645999291700384,
+                    0.3354000708299299
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.2746247055767209,
+                    0.24507349545256113,
+                    0.31035865785656386
+                  ],
+                  "barycentric_a": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [
+                1562
+              ],
+              "dominant_original_weights_a": {
+                "BootFleece.L": 0.7505302031834921,
+                "Foot.L": 0.1328848112995426,
+                "BootFitShin.L": 0.06496516366799672,
+                "BootFitThigh.L": 0.04136005176405888,
+                "BootFitPelvis.L": 0.010259771244212365
+              },
+              "dominant_original_weights_b": {
+                "BootFleece.L": 0.6046506861845652,
+                "Foot.L": 0.19581058248877525,
+                "BootFitShin.L": 0.13384013374646503,
+                "BootFitThigh.L": 0.06227037155379851,
+                "BootFitPelvis.L": 0.003428241548438867
+              },
+              "rest_bounds_a": [
+                [
+                  0.23312371969223022,
+                  0.19045238196849823,
+                  0.06063913553953171
+                ],
+                [
+                  0.2672618627548218,
+                  0.22369088232517242,
+                  0.07321625202894211
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.25827792286872864,
+                  0.19045238196849823,
+                  0.0597412995994091
+                ],
+                [
+                  0.2672618627548218,
+                  0.22548836469650269,
+                  0.06243665888905525
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "coat_or_torso / coat_or_torso",
+          "event_count": 1149,
+          "max_segment_length_m": 0.041800430558319564,
+          "examples": [
+            {
+              "face_a": 23151,
+              "face_b": 23383,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.041800430558319564,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.2971514855853619,
+                    0.610561499647179,
+                    0.07166207241385061
+                  ],
+                  "barycentric_a": [
+                    0.8594923680514238,
+                    0.1405076319485768,
+                    -5.196077867998707e-16
+                  ],
+                  "barycentric_b": [
+                    0.06438702552048026,
+                    0.3298107976551642,
+                    0.6058021768243556
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.3003894146123639,
+                    0.6514098901549347,
+                    0.06340369464319315
+                  ],
+                  "barycentric_a": [
+                    0.06697351801339735,
+                    0.3247344676696605,
+                    0.6082920143169421
+                  ],
+                  "barycentric_b": [
+                    0.2494865517561019,
+                    -3.2439929132996327e-16,
+                    0.7505134482438983
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Pelvis": 1.0
+              },
+              "dominant_original_weights_b": {
+                "Pelvis": 1.0
+              },
+              "rest_bounds_a": [
+                [
+                  -0.2744482457637787,
+                  0.6279523968696594,
+                  0.05884161964058876
+                ],
+                [
+                  -0.26636219024658203,
+                  0.678259015083313,
+                  0.09837048500776291
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.29061856865882874,
+                  0.5542854070663452,
+                  0.06153697893023491
+                ],
+                [
+                  -0.22144444286823273,
+                  0.675563633441925,
+                  0.1423904001712799
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 7038,
+              "face_b": 13628,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.04038801244561067,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.20988613669179557,
+                    0.613701630237866,
+                    -0.15728969644861449
+                  ],
+                  "barycentric_a": [
+                    -6.38378239159465e-16,
+                    0.8302633834825374,
+                    0.16973661651746327
+                  ],
+                  "barycentric_b": [
+                    0.10285431040487067,
+                    0.7438031888413884,
+                    0.15334250075374092
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.19577689332154774,
+                    0.651494974214923,
+                    -0.1592349347008004
+                  ],
+                  "barycentric_a": [
+                    0.22829179703419078,
+                    0.06079678209739538,
+                    0.7109114208684139
+                  ],
+                  "barycentric_b": [
+                    0.7882346861416454,
+                    7.496063804780342e-16,
+                    0.21176531385835387
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Pelvis": 0.9997658928235371,
+                "Thigh.L": 0.00023410917492583394
+              },
+              "dominant_original_weights_b": {
+                "Pelvis": 0.9994562268257141,
+                "Thigh.L": 0.0005437701086824139
+              },
+              "rest_bounds_a": [
+                [
+                  0.19090132415294647,
+                  0.6315456032752991,
+                  -0.19179917871952057
+                ],
+                [
+                  0.22683516144752502,
+                  0.6800565123558044,
+                  -0.16215389966964722
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.19359669089317322,
+                  0.6270527243614197,
+                  -0.18820597231388092
+                ],
+                [
+                  0.22863268852233887,
+                  0.6764633655548096,
+                  -0.16934029757976532
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "coat_or_torso / head_or_neck",
+          "event_count": 2,
+          "max_segment_length_m": 0.012288078086175503,
+          "examples": [
+            {
+              "face_a": 12510,
+              "face_b": 20736,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.012288078086175503,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.09239631785609483,
+                    0.9286209696167717,
+                    0.2346396476429322
+                  ],
+                  "barycentric_a": [
+                    0.351643297698064,
+                    0.490092626165642,
+                    0.15826407613629398
+                  ],
+                  "barycentric_b": [
+                    -1.609823385706477e-15,
+                    0.5691656337494109,
+                    0.43083436625059074
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.09303456666608324,
+                    0.9392340438543928,
+                    0.22847911546338492
+                  ],
+                  "barycentric_a": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Chest": 0.5519681076208751,
+                "Head": 0.4479070305824279,
+                "UpperArm.L": 7.870111342829963e-05,
+                "Spine": 4.620221443474293e-05
+              },
+              "dominant_original_weights_b": {
+                "Head": 0.5082246561845143,
+                "Chest": 0.49163490533828735,
+                "UpperArm.L": 0.00010660543436339745,
+                "Spine": 3.383608418516815e-05
+              },
+              "rest_bounds_a": [
+                [
+                  0.08848872780799866,
+                  0.9684286713600159,
+                  0.16934029757976532
+                ],
+                [
+                  0.10375936329364777,
+                  1.001668930053711,
+                  0.18910381197929382
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.09477728605270386,
+                  0.9854968190193176,
+                  0.16934029757976532
+                ],
+                [
+                  0.10555687546730042,
+                  1.001668930053711,
+                  0.18191741406917572
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 12509,
+              "face_b": 22537,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.00166176398797596,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.09401971595255519,
+                    0.9350930742873681,
+                    0.23491565484300078
+                  ],
+                  "barycentric_a": [
+                    0.3773052863467289,
+                    1.167865857260443e-15,
+                    0.6226947136532699
+                  ],
+                  "barycentric_b": [
+                    0.8740922608991916,
+                    0.05269538567428255,
+                    0.07321235342652588
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.0947461544873981,
+                    0.9365834106293158,
+                    0.2348032084348815
+                  ],
+                  "barycentric_a": [
+                    0.3621351386746573,
+                    0.1978083396118925,
+                    0.4400565217134502
+                  ],
+                  "barycentric_b": [
+                    0.9505594473788352,
+                    0.049440552621164466,
+                    3.512130104494206e-16
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Head": 0.5528768102327982,
+                "Chest": 0.4469653069972992,
+                "UpperArm.L": 0.00015789889342462024
+              },
+              "dominant_original_weights_b": {
+                "Chest": 0.5141191979249318,
+                "Head": 0.48578553398450214,
+                "UpperArm.L": 6.142257673976322e-05,
+                "Spine": 3.383608418516815e-05
+              },
+              "rest_bounds_a": [
+                [
+                  0.10286151617765427,
+                  0.9953804016113281,
+                  0.16844245791435242
+                ],
+                [
+                  0.10735440254211426,
+                  1.0070579051971436,
+                  0.18910381197929382
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.07591161131858826,
+                  0.9854968190193176,
+                  0.17562885582447052
+                ],
+                [
+                  0.10555687546730042,
+                  1.0007692575454712,
+                  0.18910381197929382
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        },
+        {
+          "region_pair": "head_or_neck / head_or_neck",
+          "event_count": 699,
+          "max_segment_length_m": 0.02831360040483987,
+          "examples": [
+            {
+              "face_a": 10603,
+              "face_b": 10607,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.02831360040483987,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    -0.26064441151514306,
+                    1.1305376644721707,
+                    0.15335567700880834
+                  ],
+                  "barycentric_a": [
+                    0.03378045257307327,
+                    0.2004172796733768,
+                    0.76580226775355
+                  ],
+                  "barycentric_b": [
+                    1.186550857568136e-15,
+                    0.9725171956303899,
+                    0.02748280436960896
+                  ]
+                },
+                {
+                  "position_m": [
+                    -0.2526534826582684,
+                    1.1097455499072377,
+                    0.17083403493534186
+                  ],
+                  "barycentric_a": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ],
+                  "barycentric_b": [
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [
+                11792
+              ],
+              "dominant_original_weights_a": {
+                "Head": 1.0
+              },
+              "dominant_original_weights_b": {
+                "Head": 1.0
+              },
+              "rest_bounds_a": [
+                [
+                  -0.24839620292186737,
+                  1.157083511352539,
+                  0.06063913553953171
+                ],
+                [
+                  -0.23492121696472168,
+                  1.1777467727661133,
+                  0.08309800922870636
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  -0.24300548434257507,
+                  1.157083511352539,
+                  0.04626450315117836
+                ],
+                [
+                  -0.22234411537647247,
+                  1.1768471002578735,
+                  0.08309800922870636
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            },
+            {
+              "face_a": 10676,
+              "face_b": 19861,
+              "kind": "triangle_crossing_segment",
+              "intersection_length_m": 0.02815101362773005,
+              "coplanar_overlap_area_m2": 0.0,
+              "witnesses": [
+                {
+                  "position_m": [
+                    0.1317902336456952,
+                    1.1184524788793335,
+                    0.016416190807909764
+                  ],
+                  "barycentric_a": [
+                    0.3654692797600697,
+                    0.6345307202399313,
+                    -9.902526326880895e-16
+                  ],
+                  "barycentric_b": [
+                    0.14813498897279137,
+                    0.6835459471263208,
+                    0.16831906390088786
+                  ]
+                },
+                {
+                  "position_m": [
+                    0.12830646053079298,
+                    1.0989688246481903,
+                    0.036434435260253334
+                  ],
+                  "barycentric_a": [
+                    0.46430349680532645,
+                    2.2634345890013476e-15,
+                    0.5356965031946713
+                  ],
+                  "barycentric_b": [
+                    0.565588154227372,
+                    0.018975751413068342,
+                    0.4154360943595596
+                  ]
+                }
+              ],
+              "affected_face_a": true,
+              "affected_face_b": true,
+              "shared_vertex_indices": [],
+              "dominant_original_weights_a": {
+                "Head": 1.0
+              },
+              "dominant_original_weights_b": {
+                "Head": 1.0
+              },
+              "rest_bounds_a": [
+                [
+                  0.13250678777694702,
+                  1.1283360719680786,
+                  -0.07501193135976791
+                ],
+                [
+                  0.16305173933506012,
+                  1.157083511352539,
+                  -0.016619233414530754
+                ]
+              ],
+              "rest_bounds_b": [
+                [
+                  0.13430431485176086,
+                  1.129233956336975,
+                  -0.07501193135976791
+                ],
+                [
+                  0.15766102075576782,
+                  1.157083511352539,
+                  -0.038180265575647354
+                ]
+              ],
+              "classification": "Confirmed original surface intersection; anatomical/topology information supplied for critic disposition; intent not inferred."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

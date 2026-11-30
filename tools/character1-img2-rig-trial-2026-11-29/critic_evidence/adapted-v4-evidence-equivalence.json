@@ -1,0 +1,63 @@
+{
+  "reviewed_asset": {
+    "path": "/workspace/scratch/5965ad90f4e4/meshy_output/havenline-character-copy/adapted_candidate_v3/Havenline-Character1-Img2-Adapted-Copy-v3.glb",
+    "sha256": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95"
+  },
+  "current_candidate": {
+    "path": "/workspace/scratch/5965ad90f4e4/meshy_output/havenline-character-copy/adapted_candidate_v4/Havenline-Character1-Img2-Adapted-Copy-v4.glb",
+    "sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75"
+  },
+  "static": {
+    "nodes_json_equal": true,
+    "skins_json_equal": true,
+    "meshes_json_equal": true,
+    "materials_json_equal": true,
+    "textures_json_equal": true,
+    "samplers_json_equal": true,
+    "images_json_equal": true,
+    "pos_array_bytes_equal": true,
+    "norm_array_bytes_equal": true,
+    "uv_array_bytes_equal": true,
+    "faces_array_bytes_equal": true,
+    "joints_array_bytes_equal": true,
+    "weights_array_bytes_equal": true,
+    "ibm_array_bytes_equal": true,
+    "image_binary_hashes_equal": true
+  },
+  "clips": [
+    {
+      "name": "Walk",
+      "channel_count_equal": true,
+      "differing_channels": [],
+      "all_channel_values_times_targets_interpolation_equal": true,
+      "pose_samples": 114,
+      "sample_hz": 120,
+      "all_positions_and_normals_array_equal": true,
+      "maximum_absolute_position_delta": 0.0,
+      "maximum_absolute_normal_delta": 0.0
+    },
+    {
+      "name": "Run",
+      "channel_count_equal": true,
+      "differing_channels": [
+        {
+          "joint": "Forearm.R",
+          "path": "rotation"
+        }
+      ],
+      "all_channel_values_times_targets_interpolation_equal": false
+    }
+  ],
+  "valid_reuse": {
+    "Walk_complete_cycle_renders": true,
+    "rest_PBR_renders": true,
+    "Run_complete_cycle_renders": false,
+    "blend_transition_renders": false
+  },
+  "evidence_paths": {
+    "Walk": "/workspace/scratch/5965ad90f4e4/critic_evidence/adapted_v3/Walk",
+    "rest_PBR": "/dev/shm/5965ad90f4e4-v3-pbr",
+    "new_Run": "/workspace/scratch/5965ad90f4e4/critic_evidence/adapted_v4/Run",
+    "new_blends": "/dev/shm/5965ad90f4e4-v4-transitions"
+  }
+}

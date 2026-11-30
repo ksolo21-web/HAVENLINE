@@ -1,0 +1,83 @@
+{
+  "gate": "SOURCE_RELATIVE_SAMPLED_SURFACE_COLLISION_REGRESSION",
+  "result": "PASS",
+  "candidate_sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+  "source_sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+  "candidate": "/workspace/scratch/5965ad90f4e4/meshy_output/havenline-character-copy/adapted_candidate_v4/Havenline-Character1-Img2-Adapted-Copy-v4.glb",
+  "sample_counts": {
+    "Walk": 114,
+    "Run": 90,
+    "total": 204
+  },
+  "sample_frequency_hz": 120,
+  "changed_vertices": 2035,
+  "changed_faces": 2992,
+  "all_faces_compared_against": 25333,
+  "candidate_intersection_contact_or_area_overlap_events": 0,
+  "source_event_occurrences_in_changed_scope": {
+    "Walk": 16,
+    "Run": 69
+  },
+  "shared_event_extent_audit": {
+    "remaining_shared_events_in_changed_scope": 0,
+    "worsened_events_in_changed_scope": 0,
+    "all_other_source_contacts": "Both faces omitted only after all their vertices compare exactly to source at every tested time. Thus geometry and intersection extents are identically preserved at those times.",
+    "max_positive_segment_change_in_omitted_contacts_m": 0,
+    "max_positive_coplanar_area_change_in_omitted_contacts_m2": 0
+  },
+  "no_degenerate_pairs_unclassified": true,
+  "original_and_copy_hashes_unchanged": true,
+  "known_repaired_regressions": [
+    "V1 arm/coat collisions from upper-arm/clavicle adaptation",
+    "V2 right-Walk sleeve/coat overlap from Forearm.R adaptation",
+    "V3 shallow right-Run sleeve foldovers from Forearm.R adaptation"
+  ],
+  "retained_motion_changes": [
+    "Forearm.L rotation in Walk and Run",
+    "Hand.L rotation in Walk and Run",
+    "Hand.R rotation in Walk and Run"
+  ],
+  "method": "Both edge directions; float64 Moller-Trumbore segment/triangle; coplanar 2D convex clipping; shared-boundary-only classification",
+  "broadphase": "Conservative float64 closed AABB hierarchy, including coplanar and duplicate triangles",
+  "position_epsilon_m": 1e-08,
+  "shared_boundary_classification_tolerance_m": 2e-08,
+  "limitations": [
+    "Sampled-time evidence, not continuous-time swept collision proof.",
+    "Intersection segment length is not penetration depth.",
+    "No claim of global positive minimum clearance.",
+    "Original layered/folded surface intersections remain and are explicitly documented for the visual critic.",
+    "This report does not itself approve visual quality, rig control quality, or export compatibility."
+  ],
+  "evidence_manifest": [
+    {
+      "path": "scope.json",
+      "sha256": "3c2ff48b131a0d9219fa7cee505063217160a97531acfba3a773035688a55922",
+      "bytes": 3445
+    },
+    {
+      "path": "full-summary.json",
+      "sha256": "18979804acd7fdc5e0f430ea4f3c6cf9d6f2cc426369d55a6026700dd4430d74",
+      "bytes": 1635
+    },
+    {
+      "path": "full-witnesses.json",
+      "sha256": "2f00984d3e382839141a216b568a73f9c2aa3c1447e4a9325d86efb207f8e875",
+      "bytes": 188
+    },
+    {
+      "path": "full-events.jsonl.gz",
+      "sha256": "ef77713d0342ad98d7e052f90c9de8583b02e50fa8348481461587e56cd3a503",
+      "bytes": 10853
+    },
+    {
+      "path": "revision-equivalence.json",
+      "sha256": "ef23c9dd865a4e4e94d5b7b7c40c7fcda5f09409e048d1ed3ab2ddaef11126c8",
+      "bytes": 1283
+    },
+    {
+      "path": "source-baseline-contact-summary.json",
+      "sha256": "1c7ca07fa32bf9405637be34058a7199f13d455d8466d43a6e5008f040aaa3ff",
+      "bytes": 88601
+    }
+  ]
+}

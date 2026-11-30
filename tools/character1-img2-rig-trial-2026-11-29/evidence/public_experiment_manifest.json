@@ -1,19 +1,22 @@
 {
   "schemaVersion": 1,
-  "recordedUtc": "2026-11-30T05:13:45.002435+00:00",
+  "recordedUtc": "2026-11-30T05:43:04.083830+00:00",
   "title": "Havenline Meshy / img2threejs copy-rig experiment",
   "scope": "Reproducible experiment code and provenance checkpoint; separate copies only; no active game-asset replacement or deployment.",
   "status": {
-    "codeCheckpoint": "PREPARED_FOR_DURABLE_GIT_CHECKPOINT",
+    "codeCheckpoint": "FINAL_CODE_CHECKPOINT_PENDING_PARENT",
     "portableStandalonePackage": false,
-    "characterQuality": "PENDING_INDEPENDENT_REVIEW",
-    "approvedForRelease": false,
+    "characterQuality": "PASS_SCOPED_STANDALONE_COPY",
     "currentCandidateId": "adapted_v4",
     "currentCandidateSha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
-    "nextRequiredAction": "Review the frozen v4 bytes with full-cycle collision and multi-angle motion evidence, including the Run right elbow; repair and retest any confirmed regression.",
+    "nextRequiredAction": "Record the final code checkpoint and package the approved standalone data/evidence; no further review work is required within the recorded scope.",
     "buildersAndNumericalVerificationReplayableWithDataArchiveAndPythonDependencies": true,
     "fullCollisionReviewScriptsPortable": false,
-    "exportedBytesVerifiedByIsolatedReplay": true
+    "exportedBytesVerifiedByIsolatedReplay": true,
+    "approvedForStandaloneDelivery": true,
+    "approvedForRuntimeReplacement": false,
+    "freshAutorigApproved": false,
+    "approvalScope": "Frozen standalone adapted copy, two supplied in-place loops, and four specifically tested grounded offline review transitions. No original/runtime replacement, no fresh-auto-rig approval, no other clips or engine locomotion approval."
   },
   "provenance": {
     "requestedUrl": "https://x.com/NickDevFE/status/2095497040205631919?a=M1GsKgTQz83UX2oUy9I&s=19",
@@ -70,7 +73,10 @@
     "outcome": "Service execution succeeded; returned candidate geometry/material parity and motion quality failed.",
     "replayUsesExistingDownloads": true,
     "newPaidOperationsInReplay": false,
-    "credentialsSignedUrlsAndPrivateReceiptsIncluded": false
+    "credentialsSignedUrlsAndPrivateReceiptsIncluded": false,
+    "cliVersionUsed": "0.8.5",
+    "earlierAvailableVersionCheck": "0.8.8",
+    "optionalFutureMaintenance": "Consider updating the CLI before future Meshy work; no version change or additional paid operation was performed in this run. This is outside the character-quality verdict."
   },
   "executedPipeline": [
     "Freeze exact source via upstream rig_glb_reference and rig_mesh_parity plus raw accessor/material/image fingerprints.",
@@ -109,8 +115,8 @@
       "--preserve-shoulders",
       "--preserve-right-forearm"
     ],
-    "independentReviewStatus": "PENDING",
-    "note": "Builder observations and byte replay for v4 do not inherit final quality approval from an earlier candidate."
+    "independentReviewStatus": "PASS_SCOPED_STANDALONE_DELIVERY",
+    "note": "Approved by the final independent ledger for its exact frozen bytes and recorded limited scope; not a fresh automatic rig."
   },
   "independentlyVerifiedV1NumericalObservations": {
     "artifactId": "adapted_v1",
@@ -236,8 +242,8 @@
       "bytes": 12073888,
       "sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
       "id": "adapted_v4",
-      "status": "PENDING_INDEPENDENT_REVIEW",
-      "note": "Preserves original Forearm.R in both clips; changes only Forearm.L, Hand.L and Hand.R. Exported bytes reproduce exactly in isolated replay; no final quality approval."
+      "status": "PASS_SCOPED_STANDALONE_DELIVERY",
+      "note": "Independent motion9.9/design10;326/326checks passed for the two supplied in-place loops and four specifically tested grounded offline review transitions. Original fresh autorig remains rejected; no runtime replacement approval."
     }
   ],
   "runtime": {
@@ -285,6 +291,13 @@
       "sharedLibraryCache": "System temporary directory, keyed by C++ source digest",
       "modifiedByDocumentationReplayTask": false,
       "reviewApprovalImplied": false
+    },
+    "vendoredReleaseGate": {
+      "path": "pipeline_tools/deps/release_gate.py",
+      "sha256": "bb3d6a64401683d29d3607d72a9a0b2485bcff1cc96888a36d230d951d04bc10",
+      "provenancePath": "pipeline_tools/deps/PROVENANCE.json",
+      "provenanceSha256": "03b42e4c06cbf6a35e4333c085c3e73b4cd779cd7f4a9984bef795d83393c825",
+      "scope": "Byte-exact copy of the executed installed release-gate helper, recorded by the coordinating agent; no installed skill modified."
     }
   },
   "codeFiles": [
@@ -335,8 +348,8 @@
     },
     {
       "path": "pipeline_tools/README.md",
-      "bytes": 13758,
-      "sha256": "af76c789e6b59bfc92f15bee9bd4f2361ae63459e88e9f6edb94d1161417030f"
+      "bytes": 17225,
+      "sha256": "8fc8788d37a00d741a531adebb829737b875064d4f0881b0fde7fdf0e976c13a"
     },
     {
       "path": "pipeline_tools/deps/render_glb.py",
@@ -345,8 +358,8 @@
     },
     {
       "path": "pipeline_tools/deps/PROVENANCE.json",
-      "bytes": 755,
-      "sha256": "5e5df32eb646c1cdb710005a1331a884477a819d2ad79f6e831e357485c51f44"
+      "bytes": 1247,
+      "sha256": "03b42e4c06cbf6a35e4333c085c3e73b4cd779cd7f4a9984bef795d83393c825"
     },
     {
       "path": "pipeline_tools/skin_surface_scan.py",
@@ -382,6 +395,36 @@
       "path": "pipeline_tools/verify_v4_collision_revision.py",
       "bytes": 3167,
       "sha256": "57bf92cef3c53c6eebddee1db9780f49b7e6a527ac13135221980fb4573d8338"
+    },
+    {
+      "path": "pipeline_tools/package_rig_delivery.py",
+      "bytes": 16302,
+      "sha256": "7c03e44355c36423a343c80ffe349def001d1d80c1e024816926eb264b60eb77"
+    },
+    {
+      "path": "pipeline_tools/verify_grounded_transition_arrays.py",
+      "bytes": 8196,
+      "sha256": "8d93cebd9f3bb240d9f7c8e96246a6eeee39419fa0dc4232556157c96c756360"
+    },
+    {
+      "path": "pipeline_tools/grounded_transition_review.py",
+      "bytes": 10905,
+      "sha256": "09446d5f9855e4491228b3caa3c23cd9b3fe883fd1f10db56abfca75f572d336"
+    },
+    {
+      "path": "pipeline_tools/review_grounding.py",
+      "bytes": 1731,
+      "sha256": "13a79d97cf2a43147c086d3126ce0b98fb583d829b6b37b8b726010ae751b569"
+    },
+    {
+      "path": "pipeline_tools/grounded_transition_collision_scan.py",
+      "bytes": 6291,
+      "sha256": "e9f34624e4fc5a102e771341d399e2733dd48f03c4742d08bba1e577f13cfcb9"
+    },
+    {
+      "path": "pipeline_tools/deps/release_gate.py",
+      "bytes": 4710,
+      "sha256": "bb3d6a64401683d29d3607d72a9a0b2485bcff1cc96888a36d230d951d04bc10"
     }
   ],
   "stagedCodeForCheckpoint": [],
@@ -489,6 +532,32 @@
       "path": "meshy_output/havenline-character-copy/adapted_candidate_v4/Havenline-Character1-Img2-Adapted-Copy-v4.adaptation.json",
       "bytes": 1733,
       "sha256": "6c7f5b186835e762b09186ff697baf3f0af8244e7d0b795d615bf268da8ca737"
+    },
+    {
+      "path": "critic_evidence/adapted-v4-whole-rig-ledger.json",
+      "bytes": 602044,
+      "sha256": "a96e589801428f29b1afd3973b9b811b3589168ccc55d9482d6e6c0e1fcb78d0"
+    },
+    {
+      "path": "critic_evidence/Character1-V4-Independent-Review.md",
+      "bytes": 14480,
+      "sha256": "d84cce5d2400c3c44ce9bd860d070ce7bb53119a6499d79f00a729602906968a"
+    },
+    {
+      "path": "critic_evidence/adapted-v4-release-gate.json",
+      "bytes": 536,
+      "sha256": "7649741b92207fc7398f0c7b97c5c6f92d92b84c6587ba671adab9731c7f64b1"
+    },
+    {
+      "path": "critic_evidence/adapted-v4-review-evidence-manifest.json",
+      "bytes": 37009,
+      "sha256": "60b47e1cd69fc31fd747113992465d355cb062ca6546dad0b48c994242e3cc09"
+    },
+    {
+      "stagingPath": "/dev/shm/5965ad90f4e4-v4-grounded-transitions/independent_numeric/verification.json",
+      "checkpointPath": "evidence/reviews/v4-grounded-transitions/independent_numeric/verification.json",
+      "bytes": 5069,
+      "sha256": "e613091d9048fa6c9c6d675f3ee6f7b36153f18891c9625e144ea9cc99b7cd82"
     }
   ],
   "validationScope": {
@@ -586,6 +655,37 @@
       "newPaidOperations": 0,
       "runtimeChanges": false,
       "meaning": "Exact reproduction of exported retarget, v3 and v4 GLBs; no character-quality approval implied."
+    },
+    "finalCharacterReview": {
+      "decision": "PASS",
+      "motionScore": 9.9,
+      "designPreservationScore": 10.0,
+      "checksPassed": 326,
+      "checksRequired": 326,
+      "scope": "Frozen standalone adapted copy, two supplied in-place loops, and four specifically tested grounded offline review transitions. No original/runtime replacement, no fresh-auto-rig approval, no other clips or engine locomotion approval.",
+      "evidence": "critic_evidence/adapted-v4-whole-rig-ledger.json"
+    },
+    "groundedOfflineTransitions": {
+      "independentNumericalReport": "/dev/shm/5965ad90f4e4-v4-grounded-transitions/independent_numeric/verification.json",
+      "independentNumericalReportSha256": "e613091d9048fa6c9c6d675f3ee6f7b36153f18891c9625e144ea9cc99b7cd82",
+      "posesPerModel": 100,
+      "conditions": [
+        "Walk_to_Run_phase0.0",
+        "Walk_to_Run_phase0.5",
+        "Run_to_Walk_phase0.0",
+        "Run_to_Walk_phase0.5"
+      ],
+      "minimumCorrectedFloorMetres": 9.999999999999983e-05,
+      "arithmeticToleranceMetres": 1e-14,
+      "maximumLiftMetres": 0.004308501701867617,
+      "rawMixerExact": true,
+      "sameSourceCandidateLift": true,
+      "zeroEndpointLift": true,
+      "rigidRelativeGeometryAndNormalsPreserved": true,
+      "GLBsAndOriginalDiagnosticUnchanged": true,
+      "collisionAndRenderedReview": "PASS in final independent ledger",
+      "GodotIntegration": false,
+      "bakedTransitionClips": false
     }
   },
   "knownLimitations": [
@@ -597,11 +697,7 @@
     "Original scale/garment controls and source seam metrics are retained as reviewed source behavior; numerical observations alone do not establish a new defect.",
     "Adapted candidates contain only Walk and Run; original source retains Idle and FieldRun as well."
   ],
-  "currentBlockers": [
-    "Frozen v4 still needs complete independent collision and rendered motion review, including the Run right elbow and all changed upper limbs. V3 Walk comparison remains passed; its Run fold failure caused the supersession.",
-    "Full-cycle motion, feet/knees/cuffs, loop transitions and appearance require actual evidence and the separate critic verdict; no final passing score is recorded.",
-    "Include the manifest-listed data and current evidence archive in the durable checkpoint. Builders and numerical verification are replayable with installed Python dependencies and pinned upstream sources; full collision review retains documented workspace setup."
-  ],
+  "currentBlockers": [],
   "excludedFromPublicRecord": [
     "Service credentials",
     "Signed or expiring download URLs",
@@ -620,5 +716,60 @@
       "sha256": "bf09257d6e1810ecaa0616b1b8ebd8120e2fc7864442c1261525ed7d22e0166e",
       "copiedByteForByte": true
     }
-  ]
+  ],
+  "finalIndependentReview": {
+    "path": "critic_evidence/adapted-v4-whole-rig-ledger.json",
+    "sha256": "a96e589801428f29b1afd3973b9b811b3589168ccc55d9482d6e6c0e1fcb78d0",
+    "decision": "PASS",
+    "reviewer": "/root/rig_critic, independent of candidate builder",
+    "motionScore": 9.9,
+    "designPreservationScore": 10.0,
+    "overallScore": 9.9,
+    "checksPassed": 326,
+    "checksRequired": 326,
+    "scope": "Frozen standalone adapted copy, two supplied in-place loops, and four specifically tested grounded offline review transitions. No original/runtime replacement, no fresh-auto-rig approval, no other clips or engine locomotion approval.",
+    "candidateSha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+    "reviewedAtUtc": "2026-11-30T05:29:17.799584+00:00",
+    "humanReviewPath": "critic_evidence/Character1-V4-Independent-Review.md",
+    "releaseGatePath": "critic_evidence/adapted-v4-release-gate.json",
+    "evidenceManifestPath": "critic_evidence/adapted-v4-review-evidence-manifest.json"
+  },
+  "handoffPending": [
+    "Parent records the final code/provenance commit and refreshes evidence/git-checkpoint.json.",
+    "Parent runs the data/evidence packager with the final review, then saves the remaining archive and human review."
+  ],
+  "dataEvidencePackage": {
+    "script": "pipeline_tools/package_rig_delivery.py",
+    "defaultOutput": "/tmp/havenline-rig-delivery/Havenline-Character1-Rig-Evidence.zip",
+    "codeBundled": false,
+    "originalSourceGlbBundled": false,
+    "sourceAndCodeGitProvenanceInIndex": true,
+    "payloadSha256AndSizeInIndex": true,
+    "zipCrcVerifiedOnCreation": true,
+    "wholeArchiveSha256Sidecar": true,
+    "reviewStatusFromSuppliedReviewOnly": true,
+    "privacyAndNumericFrameExclusions": true,
+    "requiredFinalReviewDataReferences": 112,
+    "externalCodeAndCompiledReferences": 8,
+    "knownHistoricalOmission": "Interrupted /tmp/havenline-rig-current-evidence/full_surface/full-events.jsonl.gz is explicitly listed and omitted; all final required data remains selected.",
+    "dryRunPassed": true,
+    "dryRunPayloadFiles": 1160,
+    "dryRunInputBytes": 333664129,
+    "dryRunCountsMayGrowWhenFinalRecordsAreAdded": true,
+    "optionalPoseArrayExclusion": {
+      "names": [
+        "candidate_surface_120hz.npz",
+        "poses_float64_120hz.npz"
+      ],
+      "rule": "Omit only when not a direct resolved-file entry in the final critic evidence manifest; required NPZ entries remain selected.",
+      "archiveCount": 12,
+      "bytesExcluded": 256145521,
+      "exclusionRecordedInZipIndexWithSha256AndSize": true,
+      "reason": "Reproducible intermediate pose arrays",
+      "localFilesDeleted": false
+    },
+    "allRequiredReviewDataRetained": true,
+    "allCompleteCycleVideosContactSheetsNamedWitnessesReportsAndRawMeshyOutputsRetained": true,
+    "selectionBytesApproximateUntilFinalCodeCheckpointRefresh": true
+  }
 }

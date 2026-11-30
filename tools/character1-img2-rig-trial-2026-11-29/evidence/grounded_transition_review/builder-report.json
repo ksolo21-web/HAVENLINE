@@ -1,0 +1,115 @@
+{
+  "candidate_sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+  "source_sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+  "scope": "OFFLINE REVIEW MIXER ONLY. No baked transition clips, no Godot/runtime integration claim, no modification of either GLB or original diagnostic.",
+  "status": "NUMERICAL_AND_COLLISION_CHECKS_PASSED_VISUAL_REVIEW_SEPARATE",
+  "poses": 100,
+  "candidate_frames": 400,
+  "videos": 16,
+  "sheets": 16,
+  "source_comparison_images": 12,
+  "formula": {
+    "target_floor_m": 0.0001,
+    "half_width_m": 0.00025,
+    "formula": "x=0.0001-raw_min_y; a=0.00025; lift=0 if x<=-a, (x+a)^2/(4*a) if -a<x<a, x if x>=a",
+    "same_formula_source_and_candidate": true,
+    "normals": "Unchanged",
+    "synthetic_checks": {
+      "function_C1_in_raw_minimum": true,
+      "lower_junction_x_m": -0.00025,
+      "upper_junction_x_m": 0.00025,
+      "junction_derivatives_wrt_x": [
+        0.0,
+        1.0
+      ],
+      "synthetic_min_corrected_floor_m": 9.99999999999994e-05,
+      "scope": "No claim of C1 time trajectory when the identity of the lowest vertex changes."
+    }
+  },
+  "transitions": [
+    {
+      "name": "Walk_to_Run_phase0.0",
+      "raw_minimum_floor_m": -0.002481084616665261,
+      "maximum_lift_m": 0.002581084616665261,
+      "corrected_minimum_floor_m": 9.999999999999983e-05,
+      "endpoint_lifts_m": [
+        0.0,
+        0.0
+      ],
+      "source_candidate_lifts_exact": true,
+      "raw_mixer_exact_original_float32": true
+    },
+    {
+      "name": "Walk_to_Run_phase0.5",
+      "raw_minimum_floor_m": -0.0024784716221782207,
+      "maximum_lift_m": 0.0025784716221782206,
+      "corrected_minimum_floor_m": 9.999999999999983e-05,
+      "endpoint_lifts_m": [
+        0.0,
+        0.0
+      ],
+      "source_candidate_lifts_exact": true,
+      "raw_mixer_exact_original_float32": true
+    },
+    {
+      "name": "Run_to_Walk_phase0.0",
+      "raw_minimum_floor_m": -0.004208501701867617,
+      "maximum_lift_m": 0.004308501701867617,
+      "corrected_minimum_floor_m": 9.999999999999983e-05,
+      "endpoint_lifts_m": [
+        0.0,
+        0.0
+      ],
+      "source_candidate_lifts_exact": true,
+      "raw_mixer_exact_original_float32": true
+    },
+    {
+      "name": "Run_to_Walk_phase0.5",
+      "raw_minimum_floor_m": -0.004196576424241355,
+      "maximum_lift_m": 0.0042965764242413555,
+      "corrected_minimum_floor_m": 9.999999999999983e-05,
+      "endpoint_lifts_m": [
+        0.0,
+        0.0
+      ],
+      "source_candidate_lifts_exact": true,
+      "raw_mixer_exact_original_float32": true
+    }
+  ],
+  "collision_gate": {
+    "candidate_events": 0,
+    "new_event_occurrences": 0,
+    "shared_segment_growth_m": 0.0,
+    "shared_area_growth_m2": 0.0,
+    "omitted_vertices_exact_source": true
+  },
+  "GLB_and_original_diagnostic_hashes_unchanged": true,
+  "artifact_root": "/dev/shm/5965ad90f4e4-v4-grounded-transitions",
+  "requirements_not_claimed": [
+    "No Godot/runtime integration",
+    "No baked GLB transition clips",
+    "No change to original diagnostic",
+    "No continuous-time or arbitrary-phase guarantee"
+  ],
+  "scripts": [
+    {
+      "path": "pipeline_tools/grounded_transition_review.py",
+      "sha256": "09446d5f9855e4491228b3caa3c23cd9b3fe883fd1f10db56abfca75f572d336"
+    },
+    {
+      "path": "pipeline_tools/review_grounding.py",
+      "sha256": "13a79d97cf2a43147c086d3126ce0b98fb583d829b6b37b8b726010ae751b569"
+    },
+    {
+      "path": "pipeline_tools/grounded_transition_collision_scan.py",
+      "sha256": "e9f34624e4fc5a102e771341d399e2733dd48f03c4742d08bba1e577f13cfcb9"
+    }
+  ],
+  "independent_verification": {
+    "path": "independent-verification.json",
+    "sha256": "e613091d9048fa6c9c6d675f3ee6f7b36153f18891c9625e144ea9cc99b7cd82",
+    "reviewer_agent": "/root/pipeline_research",
+    "poses_per_model": 100,
+    "passed": true
+  }
+}

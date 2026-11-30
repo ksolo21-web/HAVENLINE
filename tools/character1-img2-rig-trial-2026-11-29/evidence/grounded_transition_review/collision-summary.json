@@ -1,0 +1,130 @@
+{
+  "candidate_sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+  "source_sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+  "status": "SCAN_COMPLETE_CRITIC_DISPOSITION_REQUIRED",
+  "pose_count": 100,
+  "sample_frequency_hz": 120,
+  "affected_vertices": 2035,
+  "affected_faces": 2992,
+  "all_faces_against": 25333,
+  "method": "Conservative float64 closed AABB hierarchy, bidirectional segment/triangle and coplanar convex clipping. Boundary-only contacts excluded; actual witnesses retained.",
+  "omission_rule": "Both faces uninfluenced by three changed tracks; every omitted vertex must equal source exactly in each blended, grounded pose.",
+  "grounding_relation": "Uniform identical Y translation on source/candidate; relative triangle geometry unchanged.",
+  "synthetic_checks": [
+    {
+      "case": "crossing",
+      "expected_intersection": true,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "shared_vertex_with_interior_crossing",
+      "expected_intersection": true,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "shared_vertex_contact_only",
+      "expected_intersection": false,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "shared_edge",
+      "expected_intersection": false,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "coplanar_overlap",
+      "expected_intersection": true,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "coplanar_shared_edge",
+      "expected_intersection": false,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "separated",
+      "expected_intersection": false,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "duplicate_area",
+      "expected_intersection": true,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "conservative_BVH_equals_brute_force_AABB",
+      "faces": 70,
+      "pairs": 1486,
+      "passed": true
+    }
+  ],
+  "limits": [
+    "100 discrete poses across four explicit0.2s transitions, not all possible phase combinations or a continuous swept test.",
+    "Segment length is not penetration depth.",
+    "Source-preserved original overlaps are not automatically approved."
+  ],
+  "transitions": [
+    {
+      "name": "Walk_to_Run_phase0.0",
+      "poses": 25,
+      "candidate_events": 0,
+      "source_events": 0,
+      "new_pairs_occurrences": 0,
+      "shared_occurrences": 0,
+      "max_shared_segment_increase_m": 0.0,
+      "max_shared_area_increase_m2": 0.0,
+      "omitted_vertices_exact": true
+    },
+    {
+      "name": "Walk_to_Run_phase0.5",
+      "poses": 25,
+      "candidate_events": 0,
+      "source_events": 0,
+      "new_pairs_occurrences": 0,
+      "shared_occurrences": 0,
+      "max_shared_segment_increase_m": 0.0,
+      "max_shared_area_increase_m2": 0.0,
+      "omitted_vertices_exact": true
+    },
+    {
+      "name": "Run_to_Walk_phase0.0",
+      "poses": 25,
+      "candidate_events": 0,
+      "source_events": 0,
+      "new_pairs_occurrences": 0,
+      "shared_occurrences": 0,
+      "max_shared_segment_increase_m": 0.0,
+      "max_shared_area_increase_m2": 0.0,
+      "omitted_vertices_exact": true
+    },
+    {
+      "name": "Run_to_Walk_phase0.5",
+      "poses": 25,
+      "candidate_events": 0,
+      "source_events": 27,
+      "new_pairs_occurrences": 0,
+      "shared_occurrences": 0,
+      "max_shared_segment_increase_m": 0.0,
+      "max_shared_area_increase_m2": 0.0,
+      "omitted_vertices_exact": true
+    }
+  ],
+  "total_candidate_events": 0,
+  "total_source_events": 27,
+  "total_new_event_occurrences": 0,
+  "total_shared_event_occurrences": 0,
+  "maximum_shared_segment_increase_m": 0.0,
+  "maximum_shared_area_increase_m2": 0.0,
+  "degenerate_pairs_unclassified": 0,
+  "all_omitted_vertices_exact_source": true,
+  "elapsed_seconds": 38.51821477700287,
+  "GLB_hashes_unchanged": true
+}

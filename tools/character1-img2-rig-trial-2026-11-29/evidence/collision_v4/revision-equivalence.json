@@ -1,0 +1,45 @@
+{
+  "prior_sha256": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95",
+  "candidate_sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+  "walk_all_channel_arrays_and_interpolations_exactly_unchanged": true,
+  "same_nodes_skin_geometry": true,
+  "run_changed_since_v3": [
+    [
+      "Forearm.R",
+      "rotation"
+    ]
+  ],
+  "run_forearm_right_exact_source_channel": true,
+  "entire_v3_new_crossing_patch_faces": [
+    4683,
+    4685,
+    14563,
+    16133,
+    25239,
+    25240
+  ],
+  "patch_vertex_count": 10,
+  "patch_witness_cases": [
+    {
+      "time_seconds": 0.14166666666666666,
+      "positions_exactly_equal_source": true,
+      "max_delta_m": 0.0
+    },
+    {
+      "time_seconds": 0.16666666666666666,
+      "positions_exactly_equal_source": true,
+      "max_delta_m": 0.0
+    },
+    {
+      "time_seconds": 0.5833333333333334,
+      "positions_exactly_equal_source": true,
+      "max_delta_m": 0.0
+    },
+    {
+      "time_seconds": 0.6333333333333333,
+      "positions_exactly_equal_source": true,
+      "max_delta_m": 0.0
+    }
+  ],
+  "conclusion": "V3 Walk evidence reusable; every V3 new Run collision face now follows exactly the source at the witness times. Full V4 scan still required to check all changed surfaces."
+}

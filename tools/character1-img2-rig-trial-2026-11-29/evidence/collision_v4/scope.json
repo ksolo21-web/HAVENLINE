@@ -1,0 +1,114 @@
+{
+  "source_sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+  "candidate_sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+  "triangles": 25333,
+  "vertices": 17981,
+  "affected_vertices": 2035,
+  "affected_faces": 2992,
+  "against": "Every triangle in the entire mesh",
+  "skipped_pair_rule": "Both faces uninfluenced by all changed bone descendants, with exact same-time vertex equality verified at each sample",
+  "changed_channels": {
+    "Walk": [
+      {
+        "node": 17,
+        "name": "Forearm.L",
+        "path": "rotation"
+      },
+      {
+        "node": 16,
+        "name": "Hand.L",
+        "path": "rotation"
+      },
+      {
+        "node": 34,
+        "name": "Hand.R",
+        "path": "rotation"
+      }
+    ],
+    "Run": [
+      {
+        "node": 17,
+        "name": "Forearm.L",
+        "path": "rotation"
+      },
+      {
+        "node": 16,
+        "name": "Hand.L",
+        "path": "rotation"
+      },
+      {
+        "node": 34,
+        "name": "Hand.R",
+        "path": "rotation"
+      }
+    ]
+  },
+  "narrowphase": "Both edge directions; float64 Moller-Trumbore segment/triangle; coplanar 2D convex clipping; shared-boundary-only classification",
+  "position_epsilon_m": 1e-08,
+  "barycentric_epsilon": 1e-08,
+  "broadphase": "Conservative float64 closed AABB hierarchy, including coplanar and duplicate triangles",
+  "synthetic_checks": [
+    {
+      "case": "crossing",
+      "expected_intersection": true,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "shared_vertex_with_interior_crossing",
+      "expected_intersection": true,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "shared_vertex_contact_only",
+      "expected_intersection": false,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "shared_edge",
+      "expected_intersection": false,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "coplanar_overlap",
+      "expected_intersection": true,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "coplanar_shared_edge",
+      "expected_intersection": false,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "separated",
+      "expected_intersection": false,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "duplicate_area",
+      "expected_intersection": true,
+      "passed": true,
+      "end_to_end_conservative_broadphase_passed": true
+    },
+    {
+      "case": "conservative_BVH_equals_brute_force_AABB",
+      "faces": 70,
+      "pairs": 1486,
+      "passed": true
+    }
+  ],
+  "all_keyframes_included": false,
+  "limitations": [
+    "Discrete >=120Hz samples do not establish continuous-time collision freedom.",
+    "Intersection length is not penetration depth.",
+    "This scan detects intersections and contact; it does not certify a positive global minimum clearance.",
+    "Pre-existing source/rest overlaps are retained for critic disposition and never silently accepted.",
+    "New face-pair identity alone does not establish a newly affected physical region; local seam and neighboring contact changes need critic interpretation."
+  ]
+}

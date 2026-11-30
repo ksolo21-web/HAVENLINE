@@ -37,17 +37,17 @@
     {
       "id": "R5",
       "description": "Evaluate all supplied candidate clips at 120 Hz, full cycles, both lower limbs, weighted forefoot flex, seams and clothing",
-      "status": "IN_PROGRESS"
+      "status": "PASS"
     },
     {
       "id": "R6",
       "description": "Capture actual front/back/both sides/front-and-back three-quarter and relevant closeups/playback",
-      "status": "PENDING"
+      "status": "PASS"
     },
     {
       "id": "R7",
       "description": "Independent critic reviews frozen exports; all mandatory ledger checks pass; motion >=9.9 and exact design preservation, target 10; no material/style changes",
-      "status": "IN_PROGRESS"
+      "status": "PASS"
     },
     {
       "id": "R8",
@@ -93,7 +93,16 @@
       "R7"
     ]
   },
-  "next_action": "Finish v4 204-pose surface collision and shared-contact extent scan; independent Run/transition review with verified-identical prior Walk evidence; save exact files and Git checkpoint.",
+  "next_action": "Package and durably save reviewed model copies, motion video and evidence; record final artifact identities.",
   "threshold_basis": "Current Character1 Rig-release-gates.json requires 9.9; original source historical 9.9 is baseline only, not candidate approval",
-  "implementation_decision": "Preserve fitted 64-joint rig and original skinning. In each clip, preserve 177 of 180 original channels including all shoulders, upper arms, right forearm, lower-body, root, scale and garment corrections. Blend 25% Meshy only into left forearm and both hand rotations."
+  "implementation_decision": "Preserve fitted 64-joint rig and original skinning. In each clip, preserve 177 of 180 original channels including all shoulders, upper arms, right forearm, lower-body, root, scale and garment corrections. Blend 25% Meshy only into left forearm and both hand rotations.",
+  "independent_review": {
+    "candidate_sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+    "motion_score": 9.9,
+    "design_preservation_score": 10.0,
+    "passed_checks": 326,
+    "total_checks": 326,
+    "scope": "Frozen standalone adapted copy, two supplied in-place loops, and four specifically tested grounded offline review transitions. No original/runtime replacement, no fresh-auto-rig approval, no other clips or engine locomotion approval.",
+    "ledger": "critic_evidence/adapted-v4-whole-rig-ledger.json"
+  }
 }

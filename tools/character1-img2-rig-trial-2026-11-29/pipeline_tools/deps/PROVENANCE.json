@@ -9,5 +9,15 @@
   "sha256": "c6f5f43c9cf4e77cabd2daf7f80b8d3ce7d310925a2eaba32be1fd69b4eb723e",
   "modified": false,
   "useScope": "GLB reader, animation sampling, globals and CPU skin pose evaluation. Rendering entry points are not used by the experiment builders and require the separate raster-library setup.",
-  "sourceSkillFilesChanged": false
+  "sourceSkillFilesChanged": false,
+  "additional_files": [
+    {
+      "sourcePath": "/home/agent/.codex/skills/remote-skills/skill-6a9d730d8f088191adfd4c13f733409d/scripts/release_gate.py",
+      "destinationPath": "pipeline_tools/deps/release_gate.py",
+      "bytes": 4710,
+      "sha256": "bb3d6a64401683d29d3607d72a9a0b2485bcff1cc96888a36d230d951d04bc10",
+      "modified": false,
+      "scope": "Exact copy of the independently executed coverage validator; project 9.9 motion threshold is separately required."
+    }
+  ]
 }
