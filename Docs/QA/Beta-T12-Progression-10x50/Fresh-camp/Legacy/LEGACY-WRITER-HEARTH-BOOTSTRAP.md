@@ -1,0 +1,12 @@
+# T12 | Located the original Continue writer; first earned v6 startup
+
+This is **not Level 2 compatibility evidence**. It verifies only the writer, a genuine earlier build receipt, and a read at that checkpoint in the current candidate. No production or personal save was edited.
+
+The older source [dcad2f22](https://github.com/ksolo21-web/HAVENLINE/commit/dcad2f2201af34af1fe64dd2f35160c601e1cb81) has the original eight-purchase Continue requirement. In addition it checks rescue, a worker delivery, a sale, wood and stone processing, and a real owl hit. Separate paid cooker, saw and drill IDs were absent from those eight offers. Later [ec989c6](https://github.com/ksolo21-web/HAVENLINE/commit/ec989c640233e71ee86dd57e43076e2e932d612a) already uses the new rule. The staged older project was verified against all 516 tracked source blobs in its exact Godot tree `65dc57859e75d2c9bb61b493d52a132ea6cbe920`. The starter authoring scripts and modern receipts were not copied into the archived project.
+
+1. An untouched marked profile started in the old build, steered to the pine, and gathered 8 wood in 60 seconds of stationary harvesting. That first run did **not** fund the 20-wood hearth.
+2. Resuming the same profile in that older game, the player physically gathered the remaining wood and walked onto the old hearth pad. The old game debited the real 20 wood and built the hearth. 8/8 checks on that route.
+3. Cold boot of the same older project restored the hearth and its 20-wood receipt, 2/2.
+4. Byte-exact copy of that old save into a different disposable folder opened in the [current review source cec9ec89](https://github.com/ksolo21-web/HAVENLINE/commit/cec9ec89096b4e2bfb7494456f6b4a0c06da8980). Its real paid hearth, 4 carried wood and 4 carried meat were visible in the ledger snapshot, 2/2 hearth checks. No separate later project was credited. Neither this read nor the older bootstrap proves already-earned Level 2 or its migration.
+
+Exact old hearth save before copying: SHA-256 `8798f477b1981dbeb4428ead05a29962bad0a4738bee114dac07c0bc2798cd15`. Raw source observations are scoped to the test executable and headless input, not Android performance or visual acceptance. Next use the original project to earn the remaining seven purchases, deliveries, sale, workshop outputs, and owl contact, then press genuine Continue. Only then branch-copy that save into the current candidate. No synthetic legacy flag or template receipts count.
