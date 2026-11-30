@@ -1,0 +1,168 @@
+extends "res://tests/qa_storage_stream.gd"
+
+const SELF := "res://tests/qa_t11_basic_placement.gd"
+const COOKER := "camp_cooker"
+const DEST := Vector2(4.75, 2.75)
+
+var layout
+var report := {}
+
+func key(code: Key, shift := false) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = true
+	e.shift_pressed = shift
+	root.push_input(e, true)
+
+func tap(at: Vector2, index := 5) -> void:
+	touch(index, at, true)
+	touch(index, at, false)
+
+func cancel_touch(at: Vector2, index: int) -> void:
+	var e := InputEventScreenTouch.new()
+	e.position = at
+	e.index = index
+	e.canceled = true
+	root.push_input(e, true)
+
+func select_cooker_by_keys() -> bool:
+	for i in layout.NAMES.size():
+		key(KEY_TAB)
+		if layout.chosen == COOKER: return true
+	return false
+
+func preview_cooker() -> bool:
+	if layout.chosen != COOKER and not select_cooker_by_keys(): return false
+	tap(layout.map_camera.unproject_position(layout.on_ground(DEST)))
+	return layout.preview_set and layout.candidate.is_equal_approx(DEST) and layout.candidate_reason.is_empty()
+
+func ledger() -> Dictionary:
+	return {
+		"paid": field.inventory.paid.duplicate(true),
+		"carried": field.inventory.carried.duplicate(),
+		"stored": field.inventory.stored.duplicate(),
+		"order": field.inventory.build_order.duplicate(),
+	}
+
+func writer(profile: String) -> void:
+	# Stage only predecessor ownership and gathered stock. The subject pays
+	# through native movement and physical tender landing, not fixture grants.
+	for id in ["center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2"]:
+		open_site(id)
+	var start := layout.center(COOKER) as Vector2
+	verify("unowned cooker rejects placement and has no receipt", not layout.relocate(COOKER, DEST) and layout.center(COOKER) == start and not field.inventory.complete(COOKER))
+	field.actor.global_position = Vector3(.65, 0, -3.20)
+	var bill: Dictionary = field.inventory.remaining(COOKER).duplicate()
+	for k: String in bill:
+		supply(k, bill[k])
+	field.carry.sync()
+	field._persist_world()
+	var plot: Node3D = field.offer_floors[COOKER]
+	for i in 250:
+		if field.Reach.plot_distance(plot, field.actor.global_position) <= .10: break
+		move_to([plot.global_position.x, plot.global_position.z], .18)
+		await physics_frame
+	steer(Vector2.ZERO)
+	var reached: bool = field.Reach.plot_distance(plot, field.actor.global_position) <= .10
+	for i in 150:
+		await physics_frame
+		if field.inventory.complete(COOKER) and field.lakeshore.available: break
+	field.flush_saves()
+	verify("native touch route builds cooker with one exact receipt", reached and not field.persist_blocked and field.lakeshore.available and field.inventory.paid[COOKER] == bill and field.inventory.build_order.count(COOKER) == 1)
+	if checks.values().has(false): return
+	field.actor.global_position = Vector3(-.60, 0, 1.8)
+	key(KEY_M)
+	verify("existing M binding opens World Map, not Camp Move", field.world_map.expanded and not layout.active)
+	key(KEY_ESCAPE)
+	key(KEY_L)
+	verify("L opens placement without capturing movement joystick", layout.active and field.touch_id < 0)
+	key(KEY_M)
+	verify("World Map cannot stack over open Camp Move", not field.world_map.expanded and layout.active)
+	verify("Tab targets an owned paid cooker in the live scene", select_cooker_by_keys())
+	if checks.values().has(false): return
+	key(KEY_TAB, true)
+	verify("Shift+Tab selects the previous owned building", layout.chosen != COOKER and layout.owned(layout.chosen))
+	key(KEY_TAB)
+	var before := ledger()
+	var old_input: Vector3 = field.lakeshore.cooker_input.global_position
+	key(KEY_RIGHT)
+	verify("arrow key changes only a preview with an accessible hint", layout.preview_set and layout.center(COOKER) == start and layout.overlay.hint.accessibility_name == layout.overlay.hint.text)
+	verify("on-map target previews the safe cooker location", preview_cooker())
+	if checks.values().has(false): return
+	var button: Vector2 = layout.overlay.place.get_global_rect().get_center()
+	touch(5, button, true)
+	verify("touch down never commits", layout.center(COOKER) == start and layout.preview_set and ledger() == before)
+	touch(6, button, false)
+	verify("different pointer cannot place the building", layout.center(COOKER) == start)
+	touch(5, Vector2(1,1), false)
+	verify("release outside does not place", layout.center(COOKER) == start)
+	touch(5, button, true)
+	cancel_touch(button, 5)
+	touch(5, button, false)
+	verify("touch cancellation clears preview and cannot place", layout.center(COOKER) == start and not layout.preview_set)
+	verify("second preview is still non-mutating", preview_cooker() and layout.center(COOKER) == start)
+	touch(5, button, true)
+	field.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	touch(5, button, false)
+	verify("application pause disarms stale release and clears preview", layout.center(COOKER) == start and not layout.preview_set)
+	verify("can preview again after interruption", preview_cooker())
+	tap(button)
+	field.flush_saves()
+	var shift := layout.on_ground(DEST-start) as Vector3
+	verify("deliberate release moves the built node and working input together", layout.center(COOKER).is_equal_approx(DEST) and (field.lakeshore.cooker_input.global_position-old_input).distance_to(shift) < .001 and layout.chosen.is_empty())
+	verify("placement never spends or duplicates the native construction receipt", not field.persist_blocked and ledger() == before)
+	verify("keyboard can reselect the paid building", select_cooker_by_keys())
+	key(KEY_LEFT)
+	var keyboard_target := layout.candidate as Vector2
+	verify("keyboard creates a valid distinct quarter-grid placement", layout.preview_set and layout.candidate_reason.is_empty() and keyboard_target.is_equal_approx(DEST + Vector2(-.25,0.)))
+	if checks.values().has(false): return
+	key(KEY_ENTER)
+	verify("Enter confirms the keyboard preview without any new charge", layout.center(COOKER).is_equal_approx(keyboard_target) and ledger() == before)
+	key(KEY_ESCAPE)
+	verify("Escape restores the gameplay camera and HUD", not layout.active and field.camera.current and field.opening_hud.is_visible_in_tree())
+	field.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	var disk := profile.path_join(field.FieldSave.PRIMARY)
+	report={"sha":FileAccess.get_sha256(disk), "xy":[keyboard_target.x,keyboard_target.y], "bill":bill}
+	var out := FileAccess.open(profile.path_join("t11-placement-witness.json"),FileAccess.WRITE)
+	out.store_string(JSON.stringify(report))
+	out.close()
+
+func placement_cold(profile: String) -> void:
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(profile.path_join("t11-placement-witness.json")))
+	var wanted := Vector2(saved.xy[0], saved.xy[1])
+	verify("separate process reopens the exact checkpoint with one paid cooker", not field.persist_blocked and FileAccess.get_sha256(profile.path_join(field.FieldSave.PRIMARY)) == saved.sha and field.lakeshore.available and field.inventory.build_order.count(COOKER) == 1 and saved.bill.keys().all(func(k):return int(saved.bill[k]) == int(field.inventory.paid[COOKER][k])))
+	verify("separate process restores moved placement and clears input state", layout.center(COOKER).is_equal_approx(wanted) and not layout.active and not layout.preview_set)
+	report=saved
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if not "--t11-place-write" in args and not "--t11-place-read" in args:
+		var work := Session.make_directory()
+		if work.is_empty():
+			quit(2)
+			return
+		var rc := Session.child(SELF,work,"--t11-place-write")
+		if rc == 0: rc=Session.child(SELF,work,"--t11-place-read")
+		Session.remove_owned(work)
+		quit(rc)
+		return
+	var profile := Session.Profile.new()
+	if not profile.configure(args):
+		quit(2)
+		return
+	field=Scene.instantiate()
+	root.add_child(field)
+	current_scene=field
+	camera=field.camera
+	layout=field.camp_layout
+	await physics_frame
+	if "--t11-place-read" in args: placement_cold(profile._dir)
+	else: await writer(profile._dir)
+	field.set_physics_process(false)
+	field.carry.set_physics_process(false)
+	await Session.drain_field_audio(self,field)
+	field.queue_free()
+	for i in 4: await process_frame
+	print("T11_BASIC_PLACEMENT ", JSON.stringify({"pid":OS.get_process_id(),"checks":checks,"checkpoint":report}))
+	quit(1 if checks.is_empty() or checks.values().has(false) else 0)
