@@ -33,7 +33,7 @@ Data: [`Data/levels/world1_l01_l10.json`](../../Data/levels/world1_l01_l10.json)
 | ID | System | Used by | Today in 0.10.8 |
 |---|---|---|---|
 | **NS1** | Level progression past Level 2: a level counter, a level loader for this JSON, and a one-time level-up commit | L2–L10 | `enter_next_level` only allows 1 → 2 (field_settlement_loop.gd:391-394). There is no `data/` folder in HavenlineLevel1 and no level loader. T85 TBD-F2. |
-| **NS2** | Level-bill project pads that take multi-type bills, including planks and blocks from stock | L2–L10 | Offers are wood/stone/meat only (field_progression.gd:118-129). Planks and blocks are displayed (`price_text`, :151) and stocked (`hand_products`), but nothing is paid with them. T85 TBD-F22. |
+| **NS2** | Level-bill project pads that take multi-type bills, including planks and blocks from stock | L2–L10 | Offers are wood/stone/meat only (field_progression.gd:118-129). Planks and blocks are displayed (`price_text`, :149) and stocked (`hand_products`), but nothing is paid with them. T85 TBD-F22. |
 | **NS3** | Customer demand count and size per level | L2–L10 | 0.10.8 has a meal/planks/blocks market (field_market.gd:4-7), but no per-level count. T85 TBD-F9. |
 | **NS4** | A second survivor working at the same time as the first | L6 | There is one survivor (`settlement.rescued`, field_settlement.gd:30). T85 TBD-F10. |
 
