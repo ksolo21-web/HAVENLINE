@@ -764,7 +764,10 @@ func drive(input:Vector2,dt:float) -> void:
 	var camera_depth := right.cross(Vector3.UP)
 	var wish := (right*input.x+camera_depth*input.y).normalized()
 	var requested := input.length()>.11
-	if auto_park or camp_glide or (requested and in_park_zone()):
+	# Only settle during Park / camp-glide assist. Doing this whenever the
+	# stick is held in the mouth trapped the official drive-out check: the
+	# truck is still within 0.40 m of the pose, so settle snapped it back.
+	if auto_park or camp_glide:
 		if _settle_into_park(dt): return
 	if _camp_glide(wish, requested, dt): return
 	var at := garage.to_local(body.position)
