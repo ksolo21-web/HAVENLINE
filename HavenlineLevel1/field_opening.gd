@@ -846,6 +846,7 @@ func _physics_process(dt: float) -> void :
 	gait_motor.clear_hit_pose(hero_model)
 	simulation_time += dt
 	_service_saves()
+	_check_egress(dt)
 	if not persist_blocked: lifecycle.advance(dt)
 	forest.advance(dt)
 	var last_turn: int = character_kit.turn_id
@@ -1260,6 +1261,30 @@ func _can_fund_vehicle_offer(id: String) -> bool:
 		if int(inventory.carried.get(kind, 0)) > 0: return true
 		if inventory.storage_open(kind) and int(inventory.stored[kind]) > 0: return true
 	return false
+
+# 0.10.8 (item 3): a player pushing the stick without moving for
+# STUCK_CHECK_SECONDS inside camp is checked for a walkable route out and
+# moved to the nearest public floor if there is none. Conveyor rebuilds
+# already run the same check through clear_installed_floor().
+const STUCK_CHECK_SECONDS: = 0.6
+var stuck_seconds: = 0.0
+var egress_feet: = Vector3.INF
+
+func _check_egress(dt: float) -> void :
+	if not camp_active or snow_truck.mounted or not settlement_loop or not settlement_loop.conveyors or not settlement_loop.conveyors.network:
+		stuck_seconds = 0.0
+		return
+	var aisles = settlement_loop.conveyors.network.aisles
+	if not aisles: return
+	var feet: = actor.global_position
+	var moved: = feet.distance_to(egress_feet) if egress_feet.is_finite() else 1.0
+	egress_feet = feet
+	stuck_seconds = stuck_seconds + dt if runner_requested_motion and moved < 0.002 else 0.0
+	if stuck_seconds < STUCK_CHECK_SECONDS: return
+	stuck_seconds = 0.0
+	if not aisles.route_out_ok(feet, float(layout.actor_radius)):
+		clear_installed_floor(aisles)
+		egress_feet = actor.global_position
 
 func clear_installed_floor(aisles) -> void :
 	var feet: = actor.global_position
