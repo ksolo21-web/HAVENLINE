@@ -13,7 +13,7 @@ class FakeWorld extends Node:
 
 class CountingTruck extends "res://field_snow_truck.gd":
 	var contacts := {"tree": 0, "rock": 0, "enemy": 0}
-	func _blade_contact(node, _now: float) -> void:
+	func _blade_contact(node, _now: float, _a = Vector3.INF, _b = Basis.IDENTITY, _c = Vector3.INF, _d = Basis.IDENTITY) -> void:
 		contacts[String(node.get_meta(&"kind"))] += 1
 
 func check(ok: bool, label: String) -> void:
@@ -43,12 +43,14 @@ func _initialize() -> void:
 	t._sweep_blades(true)
 	t._sweep_blades(false)
 	check(t.blade_sweeps == 2, "the first idle frame after driving sweeps immediately (official test_truck idle-rock check)")
-	# Driving: every frame, every group (sweep-before-move contract unchanged).
+	# Driving: first frame, then about every 0.05 s (not every frame).
 	t.contacts = {"tree": 0, "rock": 0, "enemy": 0}
 	t.blade_sweeps = 0
 	for f in 30: t._sweep_blades(true)
-	check(t.blade_sweeps == 30, "moving truck sweeps every frame (%d/30)" % t.blade_sweeps)
-	check(t.contacts.tree == 30 * 40 and t.contacts.rock == 30 * 12 and t.contacts.enemy == 30 * 3, "moving truck checks trees, rocks and enemies")
+	check(t.blade_sweeps >= 9 and t.blade_sweeps <= 11, "moving truck sweeps about every 0.05 s (%d/30 frames)" % t.blade_sweeps)
+	check(t.contacts.tree == t.blade_sweeps * 40 and t.contacts.rock == t.blade_sweeps * 12 and t.contacts.enemy == t.blade_sweeps * 3, "moving sweeps still check trees, rocks and enemies")
+	check(t._blade_segment_reaches(Vector3.ZERO, Vector3(0, 0, -1), Vector3(0, 0, -.5), .1), "swept segment catches a target between poses")
+	check(not t._blade_segment_reaches(Vector3.ZERO, Vector3(0, 0, -1), Vector3(3, 0, 0), .1), "swept segment ignores a far target")
 	t.mounted = false
 	t.blade_sweeps = 0
 	t._sweep_blades(true)

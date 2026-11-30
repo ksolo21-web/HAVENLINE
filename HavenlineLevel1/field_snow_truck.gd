@@ -590,17 +590,16 @@ func _camp_glide(wish: Vector3, requested: bool, dt: float) -> bool:
 	elif requested and wish.dot((garage_return_park() - body.position).slide(Vector3.UP).normalized()) < -.3:
 		camp_glide = false
 		return false
-	var goal := garage_return_park()
-	goal.y = 0.
-	var yaw := garage.global_rotation.y + PI
+	var pose := _park_goal_pose()
+	var goal: Vector3 = pose.goal
+	var yaw: float = pose.yaw
+	if _settle_into_park(dt):
+		return true
 	body.position = body.position.move_toward(goal, CAMP_GLIDE_SPEED * dt)
 	body.rotation.y = rotate_toward(body.rotation.y, yaw, CAMP_GLIDE_TURN * dt)
 	drive_speed = 0.
 	body.velocity = Vector3.ZERO
-	if body.position.distance_to(goal) < .01 and absf(angle_difference(body.rotation.y, yaw)) < .001:
-		body.position = goal
-		body.rotation.y = yaw
-		camp_glide = false
+	_settle_into_park(dt)
 	world.actor.position = body.position
 	world.actor.rotation.y = body.rotation.y + PI
 	return true
@@ -610,6 +609,49 @@ const DOCK_STALL_SECONDS := .05
 const DOCK_BACKOFF_SECONDS := .3
 var dock_stall := 0.0
 var dock_backoff := 0.0
+
+## Snap only the last residual into the exact park pose. Caps stay under
+## Warden's 0.5 m / 15° single-frame jump limits (0.40 m / 12°), so the
+## inside-fence glide stays a smooth tow rather than a teleport.
+const PARK_SETTLE_METRES := .40
+const PARK_SETTLE_RAD := deg_to_rad(12.)
+const PARK_SNAP_METRES := .08
+const PARK_SNAP_RAD := deg_to_rad(3.)
+
+func _park_goal_pose() -> Dictionary:
+	var goal := garage_return_park()
+	goal.y = 0.
+	# The purchase pose faces the door (garage.rotation.y). The inside-fence
+	# glide used the opposite heading; both hulls fit the bay. Settle toward
+	# whichever is closer so we never flip 180° in one frame.
+	var nose_out := garage.rotation.y
+	var nose_in := garage.global_rotation.y + PI
+	var yaw := nose_out if absf(angle_difference(body.rotation.y, nose_out)) <= absf(angle_difference(body.rotation.y, nose_in)) else nose_in
+	return {"goal": goal, "yaw": yaw}
+
+func _settle_into_park(dt: float) -> bool:
+	if not mounted or not ready_garage() or not garage.visible: return false
+	var pose := _park_goal_pose()
+	var goal: Vector3 = pose.goal
+	var yaw: float = pose.yaw
+	var dist := body.position.distance_to(goal)
+	var yaw_err := absf(angle_difference(body.rotation.y, yaw))
+	if dist > PARK_SETTLE_METRES or yaw_err > PARK_SETTLE_RAD:
+		return false
+	body.position = body.position.move_toward(goal, PARK_SETTLE_METRES)
+	body.rotation.y = rotate_toward(body.rotation.y, yaw, PARK_SETTLE_RAD)
+	if body.position.distance_to(goal) <= PARK_SNAP_METRES and absf(angle_difference(body.rotation.y, yaw)) <= PARK_SNAP_RAD:
+		body.position = goal
+		body.rotation.y = yaw
+	drive_speed = 0.
+	body.velocity = Vector3.ZERO
+	if parked():
+		camp_glide = false
+		auto_park = false
+		world.actor.position = body.position
+		world.actor.rotation.y = body.rotation.y + PI
+		return true
+	return false
 
 func _dock_route(at: Vector3, wish: Vector3, requested: bool) -> Vector3:
 	var engaged := dock_route_wish != Vector3.ZERO and requested and wish.dot(dock_route_wish) > .8
@@ -651,8 +693,21 @@ func in_park_zone() -> bool:
 	return absf(at.x) < 2.3 and at.z > -5.0 and at.z < BAY_DEPTH
 
 func start_auto_park() -> void:
-	if mounted and _camp_glide_ready(): camp_glide = true
-	elif mounted and _park_reach() and not parked(): auto_park = true
+	if not mounted or parked(): return
+	# Drop leftover drive speed so a previous exit cannot jump the first assist frame.
+	drive_speed = 0.
+	body.velocity = Vector3.ZERO
+	if _camp_glide_ready():
+		camp_glide = true
+	elif _park_reach():
+		auto_park = true
+	elif Vector2(garage.to_local(body.position).x, garage.to_local(body.position).z).length() <= DOCK_ROUTE_RADIUS:
+		# Door-line / side approaches can sit just inside or on the fence, where
+		# _camp_glide_ready and _park_reach each defer to the other.
+		if world.field_env.is_inside_camp(body.position):
+			camp_glide = true
+		else:
+			auto_park = true
 
 ## Park works from the mouth zone and from anywhere outside the fence within
 ## the dock route radius (the route then steers around the walls).
@@ -676,8 +731,18 @@ func park_input() -> Vector2:
 
 func _auto_park_input(input: Vector2) -> Vector2:
 	if input.length() > .11:
-		auto_park = false
-		return input
+		# Holding the stick toward the bay must not cancel Park: Warden's
+		# redock (and a player steering in) holds both at once. Abort only
+		# when the stick points clearly away from the park pose.
+		var right: Vector3 = world.camera.global_basis.x
+		var wish := (right * input.x + right.cross(Vector3.UP) * input.y).normalized()
+		var to_park := (garage_return_park() - body.position).slide(Vector3.UP)
+		if to_park.length() > .05 and wish.dot(to_park.normalized()) < -.3:
+			auto_park = false
+			camp_glide = false
+			return input
+		if not auto_park and not camp_glide and not parked():
+			start_auto_park()
 	# Auto-dock: releasing the stick while the guide is already lining up at
 	# the open door finishes the manoeuvre.
 	if not auto_park and bay_approach in ["center","align","enter"] and opening >= .94:
@@ -699,6 +764,8 @@ func drive(input:Vector2,dt:float) -> void:
 	var camera_depth := right.cross(Vector3.UP)
 	var wish := (right*input.x+camera_depth*input.y).normalized()
 	var requested := input.length()>.11
+	if auto_park or camp_glide or (requested and in_park_zone()):
+		if _settle_into_park(dt): return
 	if _camp_glide(wish, requested, dt): return
 	var at := garage.to_local(body.position)
 	var local_wish := garage.global_basis.inverse()*wish
@@ -790,8 +857,7 @@ func _touches_camp() -> bool:
 func _blade_origin(target: Vector3) -> Vector3:
 	# Fill the cutting line between the two mounted disks. The contact
 	# envelope keeps the same radius outside each blade pivot.
-	var lateral := clampf(body.to_local(target).x,-BLADE_HALF_SPAN,BLADE_HALF_SPAN)
-	return body.to_global(Vector3(lateral,BLADE_HEIGHT,BLADE_DEPTH))
+	return _blade_origin_at(target, body.global_position, body.global_basis)
 
 func _hunt_with_blades() -> bool:
 	if not world.survivor or not "wildlife" in world.survivor:return false
@@ -813,17 +879,36 @@ func _hunt_with_blades() -> bool:
 ## the truck parked. A truck that is neither driving nor steering now sweeps on
 ## its first idle frame and then at most every BLADE_IDLE_SWEEP_SECONDS (the
 ## spinning blade still catches a wolf or a regrown rock). While moving it
-## sweeps every frame, before move_and_slide, as before.
+## sweeps on the first frame, then about every BLADE_MOVE_SWEEP_SECONDS, or
+## sooner if the chassis has travelled BLADE_SWEEP_STEP, and the contact test
+## uses the swept blade segment so a fast truck cannot tunnel past a target.
+## BLADE_DAMAGE, the 0.9 s boss re-hit window and HOPPER_SPACING are unchanged.
 const BLADE_IDLE_SWEEP_SECONDS := .1
+const BLADE_MOVE_SWEEP_SECONDS := .05
+const BLADE_SWEEP_STEP := .35
 const BLADE_REACH_SQUARED := 12.4
 var _idle_sweep_clock := 0.0
+var _blade_sweep_clock := 0.0
+var _blade_sweep_from := Vector3.ZERO
+var _blade_sweep_basis := Basis.IDENTITY
+var _blade_have_from := false
+var _unswept_distance := 0.0
 var blade_sweeps := 0
 
 func _sweep_blades(moving := true, dt := 1.0 / 60.0) -> void:
 	if not mounted or world.persist_blocked: return
+	var here := body.global_position if is_instance_valid(body) else Vector3.ZERO
+	var basis := body.global_basis if is_instance_valid(body) else Basis.IDENTITY
 	if moving:
 		_idle_sweep_clock = 0.0
+		_blade_sweep_clock += dt
+		if _blade_have_from and is_instance_valid(body):
+			_unswept_distance += _blade_sweep_from.distance_to(here)
+		var due := (not _blade_have_from) or _blade_sweep_clock >= BLADE_MOVE_SWEEP_SECONDS or _unswept_distance >= BLADE_SWEEP_STEP
+		if not due: return
 	else:
+		_blade_sweep_clock = 0.0
+		_unswept_distance = 0.0
 		_idle_sweep_clock -= dt
 		if _idle_sweep_clock > 0.0: return
 		_idle_sweep_clock += BLADE_IDLE_SWEEP_SECONDS
@@ -832,11 +917,29 @@ func _sweep_blades(moving := true, dt := 1.0 / 60.0) -> void:
 	var now: float = world.simulation_time
 	for key: int in blade_hits.keys():
 		if blade_hits[key] <= now: blade_hits.erase(key)
+	var from_pos := _blade_sweep_from if _blade_have_from and moving else here
+	var from_basis := _blade_sweep_basis if _blade_have_from and moving else basis
 	for group: Array in [world.trees, world.rocks, world.enemies]:
 		for node in group:
-			_blade_contact(node, now)
+			_blade_contact(node, now, from_pos, from_basis, here, basis)
+	_blade_sweep_from = here
+	_blade_sweep_basis = basis
+	_blade_have_from = true
+	_blade_sweep_clock = 0.0
+	_unswept_distance = 0.0
 
-func _blade_contact(node, now: float) -> void:
+func _blade_origin_at(target: Vector3, pos: Vector3, basis: Basis) -> Vector3:
+	var local := basis.inverse() * (target - pos)
+	var lateral := clampf(local.x, -BLADE_HALF_SPAN, BLADE_HALF_SPAN)
+	return pos + basis * Vector3(lateral, BLADE_HEIGHT, BLADE_DEPTH)
+
+func _blade_segment_reaches(a: Vector3, b: Vector3, point: Vector3, reach: float) -> bool:
+	var ab := b - a
+	var length_sq := ab.length_squared()
+	var t := 0.0 if length_sq < .0000001 else clampf((point - a).dot(ab) / length_sq, 0., 1.)
+	return a.lerp(b, t).distance_squared_to(point) <= reach * reach
+
+func _blade_contact(node, now: float, from_pos := Vector3.INF, from_basis := Basis.IDENTITY, to_pos := Vector3.INF, to_basis := Basis.IDENTITY) -> void:
 	if not is_instance_valid(node) or not node.is_visible_in_tree() or body.position.distance_squared_to(node.position) > BLADE_REACH_SQUARED: return
 	var radius := .35
 	var hostile: bool = node is FieldEnemy
@@ -848,9 +951,18 @@ func _blade_contact(node, now: float) -> void:
 		radius = .48
 	elif node.phase != "rooted":
 		return
-	var center := _blade_origin(node.global_position)
+	if not to_pos.is_finite():
+		to_pos = body.global_position
+		to_basis = body.global_basis
+	if not from_pos.is_finite():
+		from_pos = to_pos
+		from_basis = to_basis
+	var center := _blade_origin_at(node.global_position, to_pos, to_basis)
+	var previous := _blade_origin_at(node.global_position, from_pos, from_basis)
 	var point := Vector3(node.global_position.x, center.y, node.global_position.z)
-	if center.distance_squared_to(point) > pow(BLADE_RADIUS + radius, 2.): return
+	previous.y = point.y
+	center.y = point.y
+	if not _blade_segment_reaches(previous, center, point, BLADE_RADIUS + radius): return
 	if not world.field_env.travel_clear(center, point, .08): return
 	if world.truck_contact(node, center, point) and hostile:
 		blade_hits[node.get_instance_id()] = now + blade_hit_interval(node)
