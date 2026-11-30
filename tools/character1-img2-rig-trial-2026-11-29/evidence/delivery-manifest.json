@@ -1,0 +1,71 @@
+{
+  "status": "COMPLETE",
+  "deliverables_saved": 6,
+  "frozen_candidate_sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+  "code_and_review_commit": "f214cf060f3477a9581b019dc87798cdf0332287",
+  "branch": "art/character1-img2-rig-trial-2026-11-29",
+  "quality": {
+    "motion": 9.9,
+    "design_preservation": 10.0,
+    "checks_passed": 326,
+    "checks_required": 326
+  },
+  "scope": "Standalone existing fitted rig adaptation with two in-place loops and four documented grounded offline review transitions. Fresh automatic rig is rejected. Grounding is separate review-mixer code, not baked GLB clips or game integration.",
+  "archive": {
+    "sha256": "e6907521778faa3f22034c48aa8559976b83bf7821dd9b64c8044fe58d3019c4",
+    "bytes": 305383168,
+    "payload_files": 1160,
+    "required_review_data_files": 112,
+    "crc_verified": true,
+    "all_required_data_present": true,
+    "optional_regenerable_pose_arrays_omitted": 12,
+    "note": "Archive is frozen before final upload receipts; this completion record binds the successfully saved archive hash."
+  },
+  "files": [
+    {
+      "filename": "Havenline-Character1-Fitted-Rig-Copy.glb",
+      "bytes": 12073888,
+      "sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+      "saved_successfully": true,
+      "status": "REVIEWED_DELIVERABLE_OR_EVIDENCE"
+    },
+    {
+      "filename": "Havenline-Character1-Meshy-Auto-Rig-Trial.glb",
+      "bytes": 12462080,
+      "sha256": "fef7bd5849bf89468faaff036703686ea65727f3be3f5f6e6e45b2d4634a5d5b",
+      "saved_successfully": true,
+      "status": "REJECTED_FRESH_MESHY_RIG_FOR_COMPARISON"
+    },
+    {
+      "filename": "Havenline-Character1-Rig-Motion-Review.mp4",
+      "bytes": 2673734,
+      "sha256": "11d3dda5fd527dd72c7ce419a22f59ff2bc9023773b91a031da46cd3a5c35e62",
+      "saved_successfully": true,
+      "status": "REVIEWED_DELIVERABLE_OR_EVIDENCE"
+    },
+    {
+      "filename": "Havenline-Character1-Preview.png",
+      "bytes": 461972,
+      "sha256": "93645191860a5ebb8b30bfd452c422b01cc048dd0010b3c0ced197330988f4bc",
+      "saved_successfully": true,
+      "status": "REVIEWED_DELIVERABLE_OR_EVIDENCE"
+    },
+    {
+      "filename": "Havenline-Character1-Rig-Evidence.zip",
+      "bytes": 305383168,
+      "sha256": "e6907521778faa3f22034c48aa8559976b83bf7821dd9b64c8044fe58d3019c4",
+      "saved_successfully": true,
+      "status": "REVIEWED_DELIVERABLE_OR_EVIDENCE"
+    },
+    {
+      "filename": "Havenline-Character1-Independent-Review.md",
+      "bytes": 14480,
+      "sha256": "d84cce5d2400c3c44ce9bd860d070ce7bb53119a6499d79f00a729602906968a",
+      "saved_successfully": true,
+      "status": "REVIEWED_DELIVERABLE_OR_EVIDENCE"
+    }
+  ],
+  "recovery": "Find the saved files by exact filename and verify SHA-256; use the immutable code/review commit above with the data archive. Original source provenance remains in that checkpoint.",
+  "service_credits_consumed": 5,
+  "original_source_sha256_unchanged": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4"
+}

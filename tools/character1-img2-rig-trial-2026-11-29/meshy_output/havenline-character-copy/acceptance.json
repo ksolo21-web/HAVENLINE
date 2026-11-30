@@ -52,7 +52,7 @@
     {
       "id": "R8",
       "description": "Save exact deliverable, source provenance, task IDs, evidence and resumable checkpoint durably",
-      "status": "PENDING"
+      "status": "PASS"
     }
   ],
   "boundaries": [
@@ -93,7 +93,7 @@
       "R7"
     ]
   },
-  "next_action": "Package and durably save reviewed model copies, motion video and evidence; record final artifact identities.",
+  "next_action": "Completed for the stated standalone-copy scope. Use the delivered fitted GLB and its scoped review.",
   "threshold_basis": "Current Character1 Rig-release-gates.json requires 9.9; original source historical 9.9 is baseline only, not candidate approval",
   "implementation_decision": "Preserve fitted 64-joint rig and original skinning. In each clip, preserve 177 of 180 original channels including all shoulders, upper arms, right forearm, lower-body, root, scale and garment corrections. Blend 25% Meshy only into left forearm and both hand rotations.",
   "independent_review": {
@@ -104,5 +104,6 @@
     "total_checks": 326,
     "scope": "Frozen standalone adapted copy, two supplied in-place loops, and four specifically tested grounded offline review transitions. No original/runtime replacement, no fresh-auto-rig approval, no other clips or engine locomotion approval.",
     "ledger": "critic_evidence/adapted-v4-whole-rig-ledger.json"
-  }
+  },
+  "delivery_manifest": "evidence/delivery-manifest.json"
 }

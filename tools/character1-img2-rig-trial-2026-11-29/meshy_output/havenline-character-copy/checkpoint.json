@@ -1,5 +1,5 @@
 {
-  "status": "REVIEWED_FITTED_COPY_READY_FOR_DELIVERY",
+  "status": "COMPLETE_SCOPED_STANDALONE_DELIVERY",
   "source_sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
   "static_copy_sha256": "c7b0ca08854395f3e86abee3cb323c1e5d851a09fcb65afa6b4d597db852661f",
   "rigging_task_id": "01a22ab5-1d0e-73b1-8fad-7c4cd9bc13f7",
@@ -11,11 +11,10 @@
   },
   "estimated_credits": 5,
   "estimated_credits_source": "https://docs.meshy.ai/en/api/pricing",
-  "balance_before": 6980,
   "consumed_credits": 5,
   "original_unchanged": true,
   "reviewer": "/root/rig_critic",
-  "next_action": "Package and durably save reviewed model copies, motion video and evidence; record final artifact identities.",
+  "next_action": "Completed for the stated standalone-copy scope. Use the delivered fitted GLB and its scoped review.",
   "not_approved": [
     "Fresh Meshy automatic rig",
     "Generic uncorrected crossfade mixer",
@@ -65,5 +64,9 @@
     "total_checks": 326,
     "scope": "Frozen standalone adapted copy, two supplied in-place loops, and four specifically tested grounded offline review transitions. No original/runtime replacement, no fresh-auto-rig approval, no other clips or engine locomotion approval.",
     "ledger": "critic_evidence/adapted-v4-whole-rig-ledger.json"
-  }
+  },
+  "delivery_manifest": "evidence/delivery-manifest.json",
+  "code_and_review_commit": "f214cf060f3477a9581b019dc87798cdf0332287",
+  "saved_deliverables": 6,
+  "required_checkpoints_passed": 8
 }
