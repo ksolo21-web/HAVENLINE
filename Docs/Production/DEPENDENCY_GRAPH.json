@@ -648,7 +648,7 @@
         "C8",
         "C9"
       ],
-      "release_scope": "post_launch_unless_cosmetics_ship"
+      "release_scope": "post_launch"
     },
     "T35": {
       "name": "Store, billing and entitlement system",
@@ -677,7 +677,7 @@
         "C8",
         "C9"
       ],
-      "release_scope": "post_launch_unless_cosmetics_ship"
+      "release_scope": "post_launch"
     },
     "T37": {
       "name": "LiveOps Director",
@@ -746,7 +746,7 @@
         "C9",
         "C10"
       ],
-      "release_scope": "post_launch_unless_cosmetics_ship"
+      "release_scope": "post_launch"
     },
     "T41": {
       "name": "Anti-cheat and economic-security foundation",
@@ -1308,10 +1308,12 @@
       "4k need to be part of launch. there is no harm is the google warning",
       "we cannot spend years on world 1. we can get it done much sooner",
       "Repairs cost wood and stone by damage, free for small damage",
-      "A destroyed snow truck is rebought from level 1"
+      "A destroyed snow truck is rebought from level 1",
+      "No cosmetics at launch",
+      "im not posting to google immediately"
     ],
-    "note_4k": "The 4K item in the third answer was reversed by the fourth: T68/T69 native 4K stay in the World 1 launch scope with their edges into T70.",
-    "release_target": "T70 ships World 1 Frozen Home Camp, local Levels 1-50 only.",
+    "note_4k": "T68/T69 native 4K stay in the World 1 launch scope with their edges into T70. Certification runs on the Fold7 APK; PAD (T82) is not required for it.",
+    "release_target": "T70 = World 1 Frozen Home Camp, local Levels 1-50, complete and verified on Kaleb's Galaxy Z Fold7 (APK from ksolo21-web/havenline-builds) with 4K certified (T67/T68/T69). Play release date: TBD by Kaleb.",
     "scope_contract": "Docs/Production/WorldProgression/2026-11-28-10x50/WORLD_PROGRESSION_CONTRACT.json sha256 dc14be6be6093851355d79ef095fd5a1de72520b9fbdf65d9cf4ce89422a6fa1 (same bytes the T12 preflight pins)",
     "reserved_ids": "T71-T80 remain SOURCE_NOT_FOUND and are not used. New tasks use T81-T87; they live here, outside tasks{}, because validate_migration.py requires tasks{} to be exactly T01-T70.",
     "post_launch_tasks": [
@@ -1320,6 +1322,9 @@
       "T28",
       "T29",
       "T30",
+      "T34",
+      "T36",
+      "T40",
       "T44",
       "T45",
       "T46",
@@ -1334,12 +1339,8 @@
       "T60",
       "T61"
     ],
-    "post_launch_unless_cosmetics_ship": [
-      "T34",
-      "T36",
-      "T40"
-    ],
-    "cosmetic_only_rule": "T34 Gems, T36 VIP and T40 sales may only sell clearly priced cosmetics, with no countdown pressure; if no cosmetics ship at launch they stay post-launch. Rewarded ads, if any, are opt-in only.",
+    "post_launch_unless_cosmetics_ship": [],
+    "cosmetic_only_rule": "Post-launch only (Kaleb 2026-11-30: \"No cosmetics at launch\"). When they ship, T34 Gems, T36 VIP and T40 sales may only sell clearly priced cosmetics, with no countdown pressure. Rewarded ads, if any, are opt-in only.",
     "launch_pets": {
       "T24": "guardian dog",
       "T27": "owl",
@@ -1388,7 +1389,7 @@
     "proposed_tasks": {
       "T81": {
         "alias": null,
-        "name": "Release pipeline first: signed AAB build, versioning, internal-track upload, install on Kaleb Fold7 every build",
+        "name": "Release pipeline first: signed APK build, versioning, publish each build to the private ksolo21-web/havenline-builds releases, install on Kaleb Fold7 every build (AAB/internal-track upload is optional prep)",
         "owner_role": "Forge",
         "dependencies": [],
         "release_scope": "world1_launch",
@@ -1401,8 +1402,9 @@
         "dependencies": [
           "T81"
         ],
-        "release_scope": "world1_launch",
-        "status": "PROPOSED"
+        "release_scope": "optional_prep",
+        "status": "PROPOSED",
+        "optional_note": "Not needed for the Fold7 build: milestone builds are signed APKs sideloaded from the private ksolo21-web/havenline-builds repo (0.10.8 = 295 MB APK installs today). PAD/AAB matter only for a future Play release."
       },
       "T83": {
         "alias": "T42 early slice",
@@ -1416,7 +1418,7 @@
       },
       "T84": {
         "alias": null,
-        "name": "Always-on save and regression suite (no save resets after the first closed-test build)",
+        "name": "Always-on save and regression suite (no save resets on Kaleb's Fold7 after the M2 build)",
         "owner_role": "Warden",
         "dependencies": [
           "T81"
@@ -1453,8 +1455,9 @@
           "T82",
           "T83"
         ],
-        "release_scope": "world1_launch",
-        "status": "PROPOSED"
+        "release_scope": "optional_on_hold_until_kaleb_decides",
+        "status": "ON_HOLD_OPTIONAL",
+        "hold_note": "Kaleb 2026-11-30: \"im not posting to google immediately\". Play Console setup, the closed test and the production application are optional and on hold until Kaleb decides. They are not on the T70 build-complete path."
       }
     },
     "additional_dependencies": {
@@ -1471,16 +1474,8 @@
       "T63": [
         "T85"
       ],
-      "T68": [
-        "T82"
-      ],
-      "T69": [
-        "T82"
-      ],
       "T70": [
-        "T81",
-        "T82",
-        "T87"
+        "T81"
       ]
     },
     "ordering_requirements": [
@@ -1489,6 +1484,23 @@
       "T63 runs a $0 World 1 test at every 10-level milestone and once more on the release candidate (T62 consumes it).",
       "T11 port onto 0.10.8 precedes T12/T22 build work."
     ],
-    "schedule": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md"
+    "schedule": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md",
+    "cosmetics_decision": {
+      "date": "2026-11-30",
+      "owner_quote": "No cosmetics at launch",
+      "effect": "T34 Gems, T36 VIP and T40 sales are plain post-launch, with no launch-path edges. The pledge is unchanged: no energy walls, loot boxes, gacha or forced ads; only opt-in rewarded ads and priced cosmetics; World 1 completable at $0."
+    },
+    "play_hold_removed_edges_2026_11_30": {
+      "T68": [
+        "T82"
+      ],
+      "T69": [
+        "T82"
+      ],
+      "T70": [
+        "T82",
+        "T87"
+      ]
+    }
   }
 }

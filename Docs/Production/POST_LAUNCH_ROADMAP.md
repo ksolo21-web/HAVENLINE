@@ -31,6 +31,8 @@ This plan revision is pending Kaleb's merge approval. Kaleb: "First release is a
 - T53: inter-world transport continuity. World 1 local truck work stays in T20/T32.
 - T59–T61: Characters 2–4, final rigging and motion.
 - T25 gray wolf, T26 fox, T28 lion, T29 tiger, T30 bear: late pets. The dog (T24) and owl (T27) ship at launch.
-- T34 Gems, T36 VIP, T40 sales: post-launch unless cosmetics ship. They are cosmetic-only with no countdown pressure.
+- T34 Gems, T36 VIP, T40 sales: post-launch (Kaleb, 2026-11-30: "No cosmetics at launch"). They are cosmetic-only with no countdown pressure.
 
 Native 4K (T68/T69) is **in launch**, not here.
+
+Play release: optional and on hold (Kaleb, 2026-11-30: "im not posting to google immediately"). T87 Play Store and closed-test readiness, the closed test, the production application and T82 PAD/AAB packaging wait for Kaleb's decision. They are not World 1 build-complete blockers.
