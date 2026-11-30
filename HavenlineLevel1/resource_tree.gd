@@ -92,14 +92,14 @@ func can_address(feet: Vector3, facing: Vector3) -> bool:
 	var dist := to_target.length()
 	return dist >= MIN_REACH and dist <= float(get_meta("orbit_reach", MAX_REACH)) and planar.normalized().dot(to_target.normalized()) >= MIN_FACING_DOT
 
-func strike(source: String, sequence: int, feet: Vector3, facing: Vector3, travel := Vector3.ZERO, hit_at := Vector3.INF, surface_contact := false) -> bool:
+func strike(source: String, sequence: int, feet: Vector3, facing: Vector3, travel := Vector3.ZERO, hit_at := Vector3.INF, surface_contact := false, strength := 1) -> bool:
 	if source != TREE_ID or sequence <= last_sequence:
 		return false
 	last_sequence = sequence
-	if cooldown > 0.0 or phase != "rooted" or (not surface_contact and not can_address(feet, facing)):
+	if (cooldown > 0.0 and strength < 3) or phase != "rooted" or (not surface_contact and not can_address(feet, facing)):
 		return false
 	cooldown = CONTACT_COOLDOWN
-	strikes += 1
+	strikes = mini(3,strikes + clampi(strength,1,3))
 	recoil_direction = travel if Vector2(travel.x,travel.z).length_squared()>.000001 else global_position-feet
 	recoil_direction.y = 0.
 	recoil_direction = recoil_direction.normalized()

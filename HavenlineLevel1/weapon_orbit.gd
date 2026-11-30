@@ -108,7 +108,10 @@ func rest() -> void:
 	show_tools()
 
 func set_upgraded(upgraded: bool) -> void:
-	var next := MAX_TOOLS if upgraded else 1
+	set_count(MAX_TOOLS if upgraded else 1)
+
+func set_count(total: int) -> void:
+	var next := clampi(total, 1, MAX_TOOLS)
 	if count==next: return
 	count=next
 	# Increase laps per second with the equipped count while preserving the

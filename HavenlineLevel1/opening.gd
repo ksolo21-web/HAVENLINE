@@ -10,7 +10,6 @@ const WoodStockScript = preload("res://wood_stock_view.gd")
 const ResourceTreeScript = preload("res://resource_tree.gd")
 const ResourceRockScript = preload("res://resource_rock.gd")
 const CharacterKit = preload("res://character_kit.gd")
-const HEARTH = preload("res://assets/studio/hearth_trial_02.glb")
 const CONIFERS := [
 	preload("res://assets/reference_forest/pine_1.glb"),
 	preload("res://assets/reference_forest/pine_2.glb"),
@@ -228,6 +227,10 @@ func setup_exterior_conifers() -> void:
 		pine.rotation_degrees.y = float(row.yaw_deg)
 		pine.scale = Vector3.ONE * float(row.scale)
 
+func install_opening_hearth_visual(vessel_root: Node3D) -> void:
+	var studio_hearth := load("res://assets/studio/hearth_trial_02.glb") as PackedScene
+	model(studio_hearth, vessel_root, 1.8)
+
 func setup_camp() -> void:
 	var r: Array = layout.camp_rect_xz
 	var w := float(r[2]) - float(r[0])
@@ -258,7 +261,7 @@ func setup_camp() -> void:
 	vessel_root.name = "CenteredHearth_StudioTrialOnly"
 	camp_built.add_child(vessel_root)
 	vessel_root.position = point(layout.furnace_xz)
-	model(HEARTH, vessel_root, 1.8)
+	install_opening_hearth_visual(vessel_root)
 	var obstacle := StaticBody3D.new()
 	vessel_root.add_child(obstacle)
 	var footprint := CollisionShape3D.new()

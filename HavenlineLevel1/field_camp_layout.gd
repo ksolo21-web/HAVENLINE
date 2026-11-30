@@ -11,6 +11,7 @@ const NAMES := {"center_hearth":"Furnace","storage_wood":"Storehouse","camp_cook
 const HEIGHT := {"center_hearth":1.70,"storage_wood":3.20,"camp_cooker":1.85,
 	"saw_bench":1.65,"quarry_drill":2.55,"watchtower":3.25,"north_counter":1.44}
 const CLEARANCE := .33
+const VEHICLE_WALK_STEP := .32
 const COUNTER := "north_counter"
 # Build 11 reserved a different floor for the cooker. Keep its site only for
 # older custom camps where the new kitchen would cover an existing purchase.
@@ -156,10 +157,56 @@ func _fixed_clearance() -> Array[Rect2]:
 		list.append(_plot_rect(plot,xz(plot.global_position)))
 	return list
 
+# Find clear floor connected to the same south-gate entry that a walking
+# purchaser uses. Include the installed vehicle bay and conveyor collision.
+func _vehicle_walkable_floor(floor: Rect2, solids: Array[Rect2]) -> Dictionary:
+	var free := {}
+	var radius := float(world.layout.actor_radius)+.045
+	var network = world.settlement_loop.conveyors.network if world.settlement_loop and world.settlement_loop.conveyors else null
+	var grown_solids:Array[Rect2]=[]
+	for rect in solids: grown_solids.append(rect.grow(radius))
+	var entry := Vector2(0.,floor.end.y-.32)
+	var nearest := INF
+	var seed := Vector2i.ZERO
+	for x in range(ceili(floor.size.x/VEHICLE_WALK_STEP)):
+		for y in range(ceili(floor.size.y/VEHICLE_WALK_STEP)):
+			var cell := Vector2i(x,y)
+			var at := floor.position+Vector2(cell)*VEHICLE_WALK_STEP
+			var blocked:=false
+			for solid in grown_solids:
+				if solid.has_point(at):
+					blocked=true
+					break
+			if blocked: continue
+			if network and network.aisles and not network.aisles.disc_clear(at,radius):continue
+			free[cell]=true
+			var d:=at.distance_squared_to(entry)
+			if d<nearest:
+				seed=cell
+				nearest=d
+	var reached := {}
+	if free.is_empty():return reached
+	var queue:Array[Vector2i]=[seed]
+	reached[seed]=true
+	var cursor:=0
+	while cursor<queue.size():
+		var cell:=queue[cursor]
+		cursor+=1
+		for dir:Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			var neighbor:=cell+dir
+			if free.has(neighbor) and not reached.has(neighbor):
+				reached[neighbor]=true
+				queue.append(neighbor)
+	return reached
+
 func place_vehicle_offers() -> void:
 	if not (world.inventory.offer_open(Rules.GARAGE) or world.inventory.offer_open(Rules.TRUCK)):return
-	var floor := bounds().grow(-.35)
+	var floor := bounds().grow(-float(world.layout.actor_radius)-.18)
 	var occupied := _fixed_clearance()
+	var solids:=obstacles()
+	if world.inventory.complete(Rules.GARAGE):
+		solids.append(world.snow_truck.garage_footprint(world.field_env.COURTS[2].w))
+	var reached:=_vehicle_walkable_floor(floor,solids)
 	for building_id: String in NAMES:
 		var at := center(building_id)
 		occupied.append(footprint(building_id,at))
@@ -169,19 +216,24 @@ func place_vehicle_offers() -> void:
 		var mark: Node3D = world.offer_floors[id]
 		var preferred: Vector2 = Rules.POSITIONS[id]
 		var best := Vector2.INF
-		var nearest := INF
-		for x in range(-9,10):
-			for z in range(-8,9):
-				var offset := Vector2(x,z)*.55
-				var distance := offset.length_squared()
-				if distance >= nearest: continue
-				var at := preferred+offset
-				var plot := _plot_rect(mark,at).grow(.08)
-				if not floor.encloses(plot) or occupied.any(func(rect:Rect2):return rect.intersects(plot)): continue
-				best = at
-				nearest = distance
-		if best.is_finite():
-			mark.global_position = Vector3(best.x,mark.global_position.y,best.y)
+		var local_plot:=_plot_rect(mark,Vector2.ZERO).grow(.08)
+		var best_sides:=0
+		var nearest:=INF
+		for key:Vector2i in reached:
+			var at:=floor.position+Vector2(key)*VEHICLE_WALK_STEP
+			var distance:=at.distance_squared_to(preferred)
+			if best_sides==4 and distance>=nearest: continue
+			var plot:=Rect2(at+local_plot.position,local_plot.size)
+			if not floor.encloses(plot) or occupied.any(func(rect:Rect2):return rect.intersects(plot)):continue
+			var sides:=0
+			for dir:Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+				var approach:=plot.get_center()+dir*(plot.size*.5+Vector2.ONE*.28)
+				if reached.has(Vector2i(((approach-floor.position)/VEHICLE_WALK_STEP).round())):sides+=1
+			if sides>best_sides or (sides>0 and sides==best_sides and distance<nearest):
+				best=at
+				best_sides=sides
+				nearest=distance
+		if best.is_finite():mark.global_position=Vector3(best.x,mark.global_position.y,best.y)
 
 func _snap(id:String, raw:Vector2) -> Vector2:
 	if id!=COUNTER: return raw.snapped(Vector2(.25,.25))

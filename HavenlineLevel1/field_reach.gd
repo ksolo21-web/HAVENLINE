@@ -19,3 +19,8 @@ static func plot_distance(anchor: Node3D, at: Vector3) -> float:
 	var point := Vector2(local.x, local.z)
 	var delta := point - point.clamp(bounds.position, bounds.end)
 	return (anchor.global_basis * Vector3(delta.x, 0, delta.y)).length()
+
+# A stopped carrier can unload from beside the printed boundary. Use the
+# capsule edge so the same reach applies at a long side, short end or corner.
+static func payment_distance(anchor: Node3D, at: Vector3, sole_radius: float) -> float:
+	return maxf(0., plot_distance(anchor, at) - sole_radius)

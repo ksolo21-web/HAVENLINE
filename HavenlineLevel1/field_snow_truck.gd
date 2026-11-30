@@ -4,6 +4,8 @@ const Art = preload("res://field_snow_truck_art.gd")
 const LooseArt = preload("res://field_art.gd")
 const Progress = preload("res://field_progression.gd")
 const FieldEnemy = preload("res://field_enemy.gd")
+const BLADE_HIT_INTERVAL := .28
+const MAX_BLADE_LOAD_VISUALS := 9
 const ResourceRock = preload("res://resource_rock.gd")
 const MAX_HP := 80
 const GARAGE_X := 5.85
@@ -20,6 +22,7 @@ const BLADE_HALF_SPAN := .55
 const BLADE_HEIGHT := .21
 const BLADE_DEPTH := -1.78
 const BLADE_RADIUS := .59
+const BLADE_DAMAGE := 5
 const MAX_SPEED := 8.2
 const REVERSE_SPEED := 4.2
 const TRACK_SPACING := .61
@@ -48,7 +51,8 @@ var wheel_angle := 0.0
 var blade_angle := 0.0
 var track_distance := 0.0
 var damage_grace := 0.0
-var attack_delay := 0.0
+var blade_hits := {}
+var blade_load_visuals := 0
 var park_elapsed := 0.0
 var actor_layer := 0
 var actor_mask := 0
@@ -411,6 +415,14 @@ func _dock_guidance(at: Vector3, wish: Vector3, requested: bool) -> Dictionary:
 	if not garage.visible or at.z>=BAY_DEPTH or at.z<=-9. or absf(at.x)>=3.15:
 		bay_approach = ""
 		return {}
+	# Guide the whole vehicle through the narrow throat before handing back
+	# free steering. A diagonal stick otherwise turns a chassis corner into
+	# the jamb while its rear is still inside the building.
+	var forward := -body.global_basis.z
+	if requested and local_wish.z < -.30 and absf(at.x) < HALF_DOOR and _garage_hull(body.position,body.basis).end.y > -.15:
+		bay_approach = "exit"
+		return {"wish":-inward,"reverse":forward.dot(-inward)<0.,"turn_only":false}
+	if bay_approach == "exit": bay_approach = ""
 	if at.z>=.30 and bay_approach.is_empty():return {}
 	if not requested:
 		return {}
@@ -418,8 +430,11 @@ func _dock_guidance(at: Vector3, wish: Vector3, requested: bool) -> Dictionary:
 	if local_wish.z<(.15 if keeping_alignment else .62):
 		bay_approach = ""
 		return {}
-	var forward := -body.global_basis.z
 	var aligned := absf(forward.dot(inward))>.9999 and absf(at.x)<.12
+	# Reacquire the staging point if a collision or interrupted approach
+	# left the chassis offset while entering the mouth.
+	if bay_approach=="enter" and at.z < -.6 and absf(at.x) > BAY_WIDTH-HALF_WIDTH:
+		bay_approach = ""
 	if bay_approach.is_empty():
 		bay_reverse = forward.dot(inward)<0.
 		bay_approach = "enter" if aligned else ("clear" if _garage_hull(body.position,body.basis).end.y>-.64 else "center")
@@ -549,7 +564,7 @@ func drive(input:Vector2,dt:float) -> void:
 	world.actor.position = body.position
 	world.actor.rotation.y = body.rotation.y+PI
 	wheel_angle += signf(drive_speed)*advanced*2.3
-	if requested and not _touches_camp():
+	if not _touches_camp():
 		blade_angle += dt*18.0
 		_sweep_blades()
 	Art.set_motion(art,wheel_angle,blade_angle)
@@ -572,31 +587,40 @@ func _hunt_with_blades() -> bool:
 	var prey: Node3D = world.survivor.wildlife
 	if not is_instance_valid(prey) or not prey.has_method("intersect_blade"):return false
 	var origin := _blade_origin(prey.global_position)
+	# The stag hurtbox starts at the body. Use its planar footprint at the
+	# bottom of that box for a blade at hoof height.
+	origin.y = maxf(origin.y, prey.global_position.y + prey.BODY.position.y + .015)
 	var direction := (prey.global_position-origin).slide(Vector3.UP).normalized()
 	if direction.is_zero_approx(): direction = -body.global_basis.z
 	var contact: Vector3 = prey.intersect_blade(origin,origin+direction*BLADE_RADIUS)
-	if not contact.is_finite() or not prey.receive_hunting_contact(contact,origin,2): return false
+	if not contact.is_finite() or not prey.receive_hunting_contact(contact,origin,BLADE_DAMAGE): return false
 	world._event("player_attack",contact)
 	return true
 
 func _sweep_blades() -> void:
-	if attack_delay>0. or world.persist_blocked:return
-	var contacted := _hunt_with_blades()
-	for node in world.trees+world.rocks+world.enemies:
-		if not is_instance_valid(node) or not node.visible or body.position.distance_squared_to(node.position)>12.4:continue
+	if not mounted or world.persist_blocked: return
+	_hunt_with_blades()
+	var now: float = world.simulation_time
+	for key: int in blade_hits.keys():
+		if blade_hits[key] <= now: blade_hits.erase(key)
+	for node in world.trees + world.rocks + world.enemies:
+		if not is_instance_valid(node) or not node.is_visible_in_tree() or body.position.distance_squared_to(node.position) > 12.4: continue
 		var radius := .35
-		if node is FieldEnemy:
-			if node.hp<=0 or not node.active:continue
-			radius = .39*node.size_factor()
+		var hostile: bool = node is FieldEnemy
+		if hostile:
+			if node.hp <= 0 or not node.active or blade_hits.has(node.get_instance_id()): continue
+			radius = .39 * node.size_factor()
 		elif node is ResourceRock:
+			if node.phase != "seated": continue
 			radius = .48
+		elif node.phase != "rooted":
+			continue
 		var center := _blade_origin(node.global_position)
-		var point := Vector3(node.global_position.x,center.y,node.global_position.z)
-		if center.distance_squared_to(point)>pow(BLADE_RADIUS+radius,2.):continue
-		if not world.field_env.travel_clear(center,point,.08):continue
-		if world.truck_contact(node,center,point): contacted = true
-	if contacted:
-		attack_delay = .28
+		var point := Vector3(node.global_position.x, center.y, node.global_position.z)
+		if center.distance_squared_to(point) > pow(BLADE_RADIUS + radius, 2.): continue
+		if not world.field_env.travel_clear(center, point, .08): continue
+		if world.truck_contact(node, center, point) and hostile:
+			blade_hits[node.get_instance_id()] = now + BLADE_HIT_INTERVAL
 
 func receive_damage(amount:int) -> bool:
 	if world.persist_blocked or not body.visible or damage_grace>0.: return false
@@ -633,6 +657,26 @@ func collect_drops(rows:Array[Dictionary]) -> void:
 		world._remove_drop(token)
 	world._event("truck_load",body.position,"pickup_full")
 
+func show_blade_load(tokens: Array[String]) -> void:
+	for token in tokens:
+		var parcel: Node3D = world.drops[token].mesh
+		if world.access.values.reduced_motion or blade_load_visuals >= MAX_BLADE_LOAD_VISUALS:
+			world._remove_drop(token)
+			continue
+		world.drops.erase(token)
+		blade_load_visuals += 1
+		var origin := parcel.global_position
+		var tween := create_tween()
+		tween.tween_method(func(t: float):
+			var bed := body.to_global(Vector3(0., 1.42, .76))
+			parcel.global_position = origin.lerp(bed, smoothstep(0., 1., t)) + Vector3.UP * .5 * sin(PI * t)
+		, 0., 1., .31)
+		tween.tween_callback(func():
+			blade_load_visuals -= 1
+			parcel.queue_free()
+		)
+	world._event("truck_load", body.global_position, "pickup_full")
+
 func _show_unload(cargo:Dictionary) -> void:
 	var exchange = world.settlement_loop.exchange
 	for kind: String in cargo:
@@ -650,7 +694,6 @@ func _show_unload(cargo:Dictionary) -> void:
 func step(dt:float) -> void:
 	if not initialized: return
 	damage_grace = maxf(0.,damage_grace-dt)
-	attack_delay = maxf(0.,attack_delay-dt)
 	_step_door(dt)
 	if not body.visible:
 		hud.hide()
@@ -678,7 +721,7 @@ func step(dt:float) -> void:
 	var cargo_size := 0
 	for kind in cargo:
 		var amount := int(cargo[kind])
-		cargo_size += Progress.units(amount) if kind in world.inventory.KINDS else amount
+		cargo_size += world.inventory.display_units(kind, amount) if kind in world.inventory.KINDS else amount
 	status.text = "Snow truck  ·  %d HP  ·  %s aboard" % [int(v.get("hp",0)),str(cargo_size)]
 	if stationary and not cargo.is_empty() and world.depot.house.tier<3: status.text = "Cargo held · Warehouse unavailable"
 	if recovering: status.text = "Wreck · Cargo recoverable"

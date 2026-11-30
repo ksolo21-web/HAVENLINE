@@ -45,7 +45,7 @@ func install_custom(environment, id:String, at:Vector3, caption:String, kinds:Ar
 
 func _set_platform(id: String) -> void:
 	var role := "build"
-	if id == Progress.AXES or id in ["storage_stone","storage_meat"]:
+	if id == Progress.AXES or id in Progress.ADDITIONAL_AXES or id in ["storage_stone","storage_meat"]:
 		role = "upgrade"
 	elif id in Progress.LINES:
 		role = "input" if id == Progress.SUPPLY_LINE else "output"
@@ -67,14 +67,14 @@ func _set_platform(id: String) -> void:
 
 func _install_glyph(id: String) -> void:
 	shown_id = id
-	if id != Progress.AXES and not Progress.MACHINES.values().has(id): return
+	if id != Progress.AXES and id not in Progress.ADDITIONAL_AXES and not Progress.MACHINES.values().has(id): return
 	icon = Sprite3D.new()
 	icon.texture = preload("res://assets/field_camp/orbit_upgrade.svg")
 	if Progress.MACHINES.values().has(id):
 		var glyphs := {"camp_cooker":preload("res://assets/paid_workshops/cooker_processor_mark.png"), "saw_bench":preload("res://assets/paid_workshops/saw_station_mark.png"), "quarry_drill":preload("res://assets/paid_workshops/quarry_drill_station_mark.png")}
 		icon.texture = glyphs[id]
 	icon.axis = Vector3.AXIS_Y
-	icon.pixel_size = .0038 if id == Progress.AXES else .0044
+	icon.pixel_size = .0038 if id == Progress.AXES or id in Progress.ADDITIONAL_AXES else .0044
 	if Progress.MACHINES.values().has(id): icon.pixel_size = .009
 	icon.position = Vector3(0,StationPad.FACE_Y+.012,-.19)
 	icon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

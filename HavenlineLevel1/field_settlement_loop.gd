@@ -129,8 +129,11 @@ func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
 	return true
 
 func rescue() -> bool:
-	if not can_transact() or not world.inventory.settlement.survivor_paid or world.inventory.settlement.rescued: return false
 	if not world.survivor.at_rescue(world.actor.global_position): return false
+	return recruit_paid_survivor()
+
+func recruit_paid_survivor() -> bool:
+	if not can_transact() or not world.inventory.settlement.survivor_paid or world.inventory.settlement.rescued: return false
 	world.inventory.settlement.rescued = true
 	return commit_receipt("survivor_rescued",world.survivor.actor.global_position)
 
@@ -437,7 +440,7 @@ func hint(previous: String, danger: bool) -> String:
 	if world.depot.apron.visible and (world.depot.at_apron(world.actor.position) or world.depot.at_loading_area(world.actor.position) or (world.depot.upgrade_mark.visible and world.depot.on_upgrade_side(world.actor.position))): return previous
 	if works.active in Rules.KINDS:
 		return {"wood":"Loading saw…","stone":"Loading drill…","meat":"Loading cooker…"}[works.active]
-	if journal.survivor_paid and not journal.rescued and world.survivor.at_rescue(world.actor.global_position): return "Approach the survivor."
+	if journal.survivor_paid and not journal.rescued: return "Survivor hired."
 	if not world.next_project.is_empty(): return previous
 	if not world.inventory.complete(Progress.SECOND): return previous
 	var hint_: String
@@ -459,9 +462,9 @@ func hint(previous: String, danger: bool) -> String:
 		target = world.lakeshore.output_apron_position()
 	elif hot:
 		hint_ = "Cooking  ·  Sending roast to storage." if conveyors.line_live("meal_to_store") else "Cooking  ·  The roast will wait at the outfeed."
-	elif not journal.rescued:
-		hint_ = "Rescue survivor · %d wood at the southwest plot" % Progress.units(world.inventory.survivor_cost-int(journal.survivor_wood)) if not journal.survivor_paid else "Approach the survivor by the south grove."
-		target = works.PLOT_AT if not journal.survivor_paid else world.survivor.RESCUE
+	elif not journal.survivor_paid:
+		hint_ = "Rescue survivor · %d wood at the southwest plot" % Progress.units(world.inventory.survivor_cost-int(journal.survivor_wood))
+		target = works.PLOT_AT
 	elif journal.served == 0:
 		if conveyors.line_live("meat"):
 			hint_ = "Deliver meat to the storehouse for the cooker."

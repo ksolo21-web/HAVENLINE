@@ -5,6 +5,7 @@ const FIRST := "expansion_1"
 const SECOND := "expansion_2"
 const TOWER := "watchtower"
 const AXES := "orbit_upgrade"
+const ADDITIONAL_AXES := ["orbit_upgrade_5", "orbit_upgrade_7", "orbit_upgrade_9", "orbit_upgrade_10"]
 const MACHINES := {"wood":"saw_bench", "stone":"quarry_drill", "meat":"camp_cooker"}
 const FOOD_LINE := "meal_conveyor"
 const SUPPLY_LINE := "supply_conveyors"
@@ -13,6 +14,8 @@ const GARAGE := "snow_garage"
 const TRUCK := "snow_truck"
 const STORAGE := ["storage_wood", "storage_stone", "storage_meat"]
 const PREREQUISITES := {
+	"orbit_upgrade_5":["orbit_upgrade"], "orbit_upgrade_7":["orbit_upgrade_5"],
+	"orbit_upgrade_9":["orbit_upgrade_7"], "orbit_upgrade_10":["orbit_upgrade_9"],
 	"center_hearth": [], "expansion_1": ["center_hearth"],
 	"storage_wood": ["expansion_1"], "storage_stone": ["expansion_1"], "storage_meat": ["expansion_1"],
 	"expansion_2": STORAGE, "watchtower": ["expansion_2"], "orbit_upgrade": ["expansion_2"],
@@ -21,6 +24,8 @@ const PREREQUISITES := {
 	"snow_garage": ["expansion_2","storage_meat"], "snow_truck": ["snow_garage"]
 }
 const TITLES := {
+	"orbit_upgrade_5":"Equip 2 axes (5 total)", "orbit_upgrade_7":"Equip 2 axes (7 total)",
+	"orbit_upgrade_9":"Equip 2 axes (9 total)", "orbit_upgrade_10":"Equip final axe (10 total)",
 	"center_hearth":"Build hearth", "expansion_1":"Expand camp", "expansion_2":"Expand east",
 	"storage_wood":"Build storehouse", "storage_stone":"Reinforce storehouse", "storage_meat":"Advance storehouse",
 	"watchtower":"Build watchtower", "orbit_upgrade":"Equip extra axes",
@@ -28,7 +33,10 @@ const TITLES := {
 	"meal_conveyor":"Automate meal service", "supply_conveyors":"Connect storehouse supply",
 	"snow_garage":"Build snow garage", "snow_truck":"Buy snow truck"
 }
-const POSITIONS := {"expansion_1":Vector2(2.6,-1.5), "expansion_2":Vector2(2.6,-1.5),
+const POSITIONS := {
+	"orbit_upgrade_5":Vector2(7.6,2.9), "orbit_upgrade_7":Vector2(7.6,2.9),
+	"orbit_upgrade_9":Vector2(7.6,2.9), "orbit_upgrade_10":Vector2(7.6,2.9),
+	"expansion_1":Vector2(2.6,-1.5), "expansion_2":Vector2(2.6,-1.5),
 	"watchtower":Vector2(8.1,-2.4), "orbit_upgrade":Vector2(7.6,2.9),
 	"camp_cooker":Vector2(.55,-5.22), "saw_bench":Vector2(-8.55,-5.05), "quarry_drill":Vector2(-7.15,.70),
 	"meal_conveyor":Vector2(3.65,-5.30), "supply_conveyors":Vector2(.25,-3.85),
@@ -41,6 +49,8 @@ const SURVIVOR := "survivor_plot"
 const SURVIVOR_BUNDLES := 8
 const OLD_SURVIVOR_BUNDLES := 2
 const OFFERS := {
+	"orbit_upgrade_5":{"stone":6,"meat":4}, "orbit_upgrade_7":{"stone":6,"meat":4},
+	"orbit_upgrade_9":{"stone":6,"meat":4}, "orbit_upgrade_10":{"stone":6,"meat":4},
 	"center_hearth":{"wood":20}, "expansion_1":{"wood":12,"stone":6},
 	"storage_wood":{"wood":10}, "storage_stone":{"wood":8,"stone":6}, "storage_meat":{"wood":7,"meat":5},
 	"expansion_2":{"wood":15,"stone":10},
@@ -94,7 +104,7 @@ static func next_storage(ledger) -> String:
 static func next_build(ledger) -> String:
 	var first := ""
 	for id: String in OFFERS:
-		if id in LINES or not ledger.offer_open(id): continue
+		if id in LINES or id in ADDITIONAL_AXES or not ledger.offer_open(id): continue
 		if first.is_empty(): first = id
 		for paid in ledger.paid[id].values():
 			if paid > 0: return id

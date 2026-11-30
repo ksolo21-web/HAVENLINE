@@ -73,9 +73,9 @@ func request_machine(kind: String) -> bool:
 
 func _site() -> String:
 	var here: Vector3 = world.actor.global_position
-	if plot.visible and world.Reach.plot_distance(plot,here) <= world.Reach.NEAR:
+	if plot.visible and world.Reach.payment_distance(plot,here,world.layout.actor_radius) <= world.Reach.NEAR:
 		return "survivor_plot"
-	if owl_plot.visible and world.Reach.plot_distance(owl_plot,here)<=world.Reach.NEAR:
+	if owl_plot.visible and world.Reach.payment_distance(owl_plot,here,world.layout.actor_radius)<=world.Reach.NEAR:
 		return Crew.OWL_PLOT
 	if not world.inventory.complete(world.Progress.SECOND) or not world.field_env.is_inside_camp(here): return ""
 	if not manual_machine.is_empty() and machine_distance(manual_machine,here)<=world.Reach.NEAR:
@@ -108,8 +108,8 @@ func handoff_distance(at: Vector3) -> float:
 	if site.is_empty(): return INF
 	var kind := _raw(site)
 	if demand(site,kind) <= 0 or (world.carry.available_to_station(kind) == 0 and world.carry.incoming(site,kind) == 0): return INF
-	if site == "survivor_plot": return world.Reach.plot_distance(plot,at)
-	if site == Crew.OWL_PLOT: return world.Reach.plot_distance(owl_plot,at)
+	if site == "survivor_plot": return world.Reach.payment_distance(plot,at,world.layout.actor_radius)
+	if site == Crew.OWL_PLOT: return world.Reach.payment_distance(owl_plot,at,world.layout.actor_radius)
 	var rect: Rect2 = world.lakeshore._footprint(0.) if site == "meat" else world.processors._rect(site,0.)
 	return world.Reach.distance_to_rect(Vector2(at.x,at.z),rect)
 

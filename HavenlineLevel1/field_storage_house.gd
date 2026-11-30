@@ -9,10 +9,10 @@ const HATCH_SHADER:=preload("res://assets/storage_house/loading_hatches.gdshader
 const PLACARD_SHADER:=preload("res://assets/storage_house/loading_placard.gdshader")
 const HATCH_WALLS:=["LeftWall","RightWall","BackWall","LeftArmor","RightArmor","BackArmor","RightDetail"]
 const BAYS := {"wood":Vector3(-1.15,.763,.25),"stone":Vector3(-1.15,.763,-.56),"meat":Vector3(0,.772,-.92),
-	"fuel":Vector3(1.15,.266,.25),"coal":Vector3(1.15,.763,.25),"slate":Vector3(-.68,.772,-.92),"metal":Vector3(.68,.772,-.92)}
+	"crude_oil":Vector3(-1.15,.266,.43),"fuel":Vector3(1.15,.266,.25),"coal":Vector3(1.15,.763,.25),"slate":Vector3(-.68,.772,-.92),"metal":Vector3(.68,.772,-.92)}
 # Keep balances above each bay header, clear of the stock, rims and sliding leaves.
 const LABELS := {"wood":Vector3(-1.10,1.52,.66),"stone":Vector3(-1.09,1.52,-.36),"meat":Vector3(0,1.60,-.73),
-	"fuel":Vector3(1.09,.71,.73),"coal":Vector3(.89,1.52,.68),"slate":Vector3(-.68,1.60,-.73),"metal":Vector3(.68,1.60,-.73)}
+	"crude_oil":Vector3(-1.10,.70,.82),"fuel":Vector3(1.09,.71,.73),"coal":Vector3(.89,1.52,.68),"slate":Vector3(-.68,1.60,-.73),"metal":Vector3(.68,1.60,-.73)}
 const ROOF := ["Roof","Gables","Signs"]
 const CUTAWAY := ["Track","RightWall","Facade","DoorLeft","DoorRight","WholeRightPost"]
 const TIERS := ["starter","reinforced","advanced"]

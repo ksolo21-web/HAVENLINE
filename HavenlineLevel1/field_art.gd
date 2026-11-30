@@ -17,12 +17,13 @@ const PATHS := {
 }
 # Compact item sizing from the owner's R4 core and selected raw/processed sheets.
 # Normalize the longest horizontal side once in model space.
-const WIDTHS := {"money": .44, "meal": .46, "planks": .48, "blocks": .48, "wood": .46, "stone": .50, "meat": .45, "wolf": 2.4, "coal": .53, "metal": .51, "slate": .59, "fuel": .39, "fuel_donor": 1.34}
-const GROUND_WIDTHS := {"wood": WIDTHS.wood, "stone": WIDTHS.stone, "meat": WIDTHS.meat, "coal": WIDTHS.coal, "metal": WIDTHS.metal, "slate": WIDTHS.slate, "fuel": WIDTHS.fuel}
+const WIDTHS := {"money": .44, "meal": .46, "planks": .48, "blocks": .48, "wood": .46, "stone": .50, "meat": .45, "wolf": 2.4, "coal": .53, "metal": .51, "slate": .59, "fuel": .39, "fuel_donor": 1.34, "crude_oil": .31}
+const GROUND_WIDTHS := {"wood": WIDTHS.wood, "stone": WIDTHS.stone, "meat": WIDTHS.meat, "coal": WIDTHS.coal, "metal": WIDTHS.metal, "slate": WIDTHS.slate, "fuel": WIDTHS.fuel, "crude_oil": WIDTHS.crude_oil}
 static var source_bounds := {}
 static var source_scenes := {}
 
 static func unit_extents(kind: String) -> Vector3:
+	if kind == "crude_oil": return Vector3(.31, .36, .31)
 	if not source_bounds.has(kind):
 		var probe := make(kind)
 		if not probe: return Vector3.ZERO
@@ -40,6 +41,10 @@ static func _bounds(node: Node, parent_xform: Transform3D, found: Array[AABB]) -
 		_bounds(child, transform, found)
 
 static func make(kind: String, width: float = 0.0) -> Node3D:
+	if kind == "crude_oil":
+		var drum := _oil_drum()
+		if width > 0.0: drum.scale = Vector3.ONE * width / WIDTHS.crude_oil
+		return drum
 	if not PATHS.has(kind):
 		push_error("Unknown field asset " + kind)
 		return null
@@ -73,3 +78,30 @@ static func make(kind: String, width: float = 0.0) -> Node3D:
 	normalization.scale = Vector3.ONE * scale_factor
 	normalization.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * scale_factor
 	return anchor
+
+
+static var drum_parts: Array[CylinderMesh] = []
+
+static func _oil_drum() -> Node3D:
+	if drum_parts.is_empty():
+		for spec in [[.145, .34, Color("#313948")], [.155, .035, Color("#8796a0")], [.149, .062, Color("#d38b3c")], [.041, .020, Color("#211c1a")]]:
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = spec[0]
+			mesh.bottom_radius = spec[0]
+			mesh.height = spec[1]
+			mesh.radial_segments = 12
+			mesh.rings = 0
+			var material := StandardMaterial3D.new()
+			material.albedo_color = spec[2]
+			material.metallic = .48
+			material.roughness = .55
+			mesh.material = material
+			drum_parts.append(mesh)
+	var drum := Node3D.new()
+	drum.name = "CrudeOilDrum"
+	for spec in [[0, .17], [1, .044], [1, .288], [2, .17], [3, .35]]:
+		var part := MeshInstance3D.new()
+		part.mesh = drum_parts[spec[0]]
+		part.position = Vector3(.058 if spec[0] == 3 else 0., spec[1], 0.)
+		drum.add_child(part)
+	return drum

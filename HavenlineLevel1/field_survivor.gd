@@ -852,11 +852,14 @@ func _advance_tasks(dt: float) -> void:
 		"waiting_rescue":
 			step_cycle=fposmod(step_cycle+dt*.45,1)
 			actor.pose("idle",step_cycle)
-			if at_rescue(world.actor.global_position) and world.rescue_survivor():
-				sync_core_appearance()
-				_motion_contact(&"rescue",world.actor.global_position)
-				_begin_outbound()
-				if phase=="waiting_rescue": phase="waiting_storage"
+			if not journal.survivor_paid: return
+			if not journal.rescued:
+				if not world.settlement_loop.recruit_paid_survivor(): return
+				if at_rescue(world.actor.global_position):
+					world.present_character_contact(&"rescue",actor.global_position)
+					_motion_contact(&"rescue",world.actor.global_position)
+			sync_core_appearance()
+			if not _begin_outbound(): _start_field_job()
 		"first_walk":
 			if _walk_route(dt,false): phase = "waiting_storage"
 		"waiting_storage":
@@ -1643,6 +1646,10 @@ func _prepare_assistance(use_shelf := true) -> bool:
 	return false
 
 func _plot_authorized(id: String) -> bool:
+	if id == world.Progress.AXES:
+		return world.opening_hud.camp_dock.tracking == id or world.inventory.paid[id].values().any(func(value): return value > 0)
+	if id in world.Progress.ADDITIONAL_AXES:
+		return world.offer_floors[id].visible
 	return id not in world.Progress.LINES or world.settlement_loop.conveyors.menu.selected == id
 
 func _deliver_to_plot(dt: float) -> void:

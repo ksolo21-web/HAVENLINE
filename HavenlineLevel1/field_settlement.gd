@@ -6,7 +6,10 @@ const Crew=preload("res://field_crew.gd")
 const Logistics=preload("res://field_logistics.gd")
 const LEGACY := {"survivor_paid":false, "survivor_wood":0, "processed_wood":0, "processed_stone":0, "owl_hits":0, "rescued":false, "worker_carry_token":"", "worker_deliveries":0, "worker_receipts":[], "cooked":0, "served":0, "level":1}
 const KINDS := ["wood", "stone", "meat"]
-const WORKER_LOAD := {"wood":0,"stone":0,"meat":0,"coal":0,"slate":0,"metal":0,"fuel":0}
+const WORKER_LOAD := {"wood":0,"stone":0,"meat":0,"coal":0,"slate":0,"metal":0,"fuel":0,"crude_oil":0}
+const REFINERY_SECONDS := 1.65
+const REFINERY_TOKEN := "refinery-fuel-"
+const REFINERY_EMPTY := {"batches":0, "seconds":0.0}
 const HOPPER_CAPACITY := 4
 const ROAST_RACK_CAPACITY := 4
 const COUNTER_RACK_CAPACITY := 2
@@ -14,12 +17,12 @@ const LINE_EMPTY := Logistics.TRANSIT
 const LINE_CLOCK := Logistics.CLOCK
 const CYCLE_SECONDS := {"wood":1.45, "stone":1.45, "meat":1.65}
 const HAND_PRODUCTS := {"planks":0,"blocks":0}
-const CARGO_KINDS := ["wood","stone","meat","coal","slate","metal","fuel","planks","blocks","meal","money"]
+const CARGO_KINDS := ["wood","stone","meat","coal","slate","metal","fuel","crude_oil","planks","blocks","meal","money"]
 const VEHICLE := {"hp":0,"park":[],"wreck":"","cargo":{},"salvage":{},"lost":{},"spent":{},"purchases":0}
 const TRUCK_QUOTE_STANDARD := "standard"
 const TRUCK_QUOTE_AUTOMATED := "automated"
 const EMPTY := {
-	"vehicle":VEHICLE, "truck_quote":"", "market":Market.EMPTY, "stag_health":3,
+	"vehicle":VEHICLE, "refinery":REFINERY_EMPTY, "truck_quote":"", "market":Market.EMPTY, "stag_health":3,
 	"survivor_hp":18,"owl_hp":12,"survivor_replacement_wood":0,"survivor_replacements":0,
 	"owl_replacement_meat":0,"owl_replacements":0,
 	"owl_meat":0, "owl_legacy":false, "hand_products":HAND_PRODUCTS, "pocket_cash":0, "house_cash":0, "withdrawn":{},
@@ -43,7 +46,7 @@ static func from_legacy(previous: Variant) -> Variant:
 	var updated: Dictionary = EMPTY.duplicate(true)
 	updated.merge(previous.duplicate(true), true)
 	updated.held_meal = in_hand
-	for key in ["line_load","line_progress","counter_stock","product_store","dispatch_cursor","hand_products","pocket_cash","house_cash","withdrawn","owl_meat","owl_legacy","vehicle","truck_quote","market","stag_health","survivor_hp","owl_hp","survivor_replacement_wood","survivor_replacements","owl_replacement_meat","owl_replacements"]: updated.erase(key)
+	for key in ["refinery","line_load","line_progress","counter_stock","product_store","dispatch_cursor","hand_products","pocket_cash","house_cash","withdrawn","owl_meat","owl_legacy","vehicle","truck_quote","market","stag_health","survivor_hp","owl_hp","survivor_replacement_wood","survivor_replacements","owl_replacement_meat","owl_replacements"]: updated.erase(key)
 	return updated
 
 static func from_pre_worker(previous: Variant) -> Variant:
@@ -144,6 +147,11 @@ static func is_wood_drop(token: String) -> bool:
 static func valid(state: Variant, paid_order: Array, credits: Dictionary, survivor_cost: int) -> bool:
 	if not state is Dictionary or state.size() != EMPTY.size() or not state.has_all(EMPTY.keys()):
 		return false
+	var refinery: Variant = state.refinery
+	if not refinery is Dictionary or refinery.size() != REFINERY_EMPTY.size() or not refinery.has_all(REFINERY_EMPTY.keys()): return false
+	if not _count(refinery.batches) or not (refinery.seconds is int or refinery.seconds is float): return false
+	if not is_finite(float(refinery.seconds)) or refinery.seconds < 0.0 or refinery.seconds >= REFINERY_SECONDS: return false
+	if (refinery.batches > 0 or refinery.seconds > 0.0) and not "storage_wood" in paid_order: return false
 	if state.truck_quote not in ["",TRUCK_QUOTE_STANDARD,TRUCK_QUOTE_AUTOMATED]: return false
 	if (state.truck_quote != "") != ("snow_garage" in paid_order): return false
 	if not _vehicle_valid(state.vehicle) or (state.vehicle.purchases > 0 and "snow_truck" not in paid_order): return false

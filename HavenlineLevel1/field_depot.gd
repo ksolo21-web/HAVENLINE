@@ -11,6 +11,8 @@ const Reach = preload("res://field_reach.gd")
 const FOOTPRINT := Rect2(-1.63,-1.17,3.26,2.35)
 const UPGRADE_AT := Vector3(-2.18,0,.65)
 var house
+var refinery: Node3D
+var refinery_lamp: StandardMaterial3D
 var apron: Node3D
 var upgrade_mark: Node3D
 var paused_on_upgrade := false
@@ -33,6 +35,7 @@ func install(host) -> void:
 	add_child(house)
 	house.position = SITE
 	house.configure(world.actor)
+	_mount_refinery()
 	house.door_motion.connect(func(opening:bool, at:Vector3):
 		world._event("gate" if opening else "gate_latch",at))
 	add_child(shelves)
@@ -66,14 +69,14 @@ func landing_position(kind: String, index: int) -> Vector3:
 	return bay.to_global(Vector3.UP * index * size.y)
 
 func at_apron(at: Vector3) -> bool:
+	if not house.visible: return loading_distance(at) <= Reach.NEAR
 	return Reach.plot_distance(apron,at) <= Reach.NEAR
 
 func loading_distance(at: Vector3) -> float:
+	if not house.visible: return Reach.payment_distance(apron,at,world.layout.actor_radius)
 	var d := Reach.plot_distance(apron,at)
-	if house.visible:
-		var local: Vector3 = house.to_local(at)
-		d = minf(d,Reach.distance_to_rect(Vector2(local.x,local.z),FOOTPRINT))
-	return d
+	var local: Vector3 = house.to_local(at)
+	return minf(d,Reach.distance_to_rect(Vector2(local.x,local.z),FOOTPRINT))
 
 func at_loading_area(at: Vector3) -> bool:
 	return house.visible and loading_distance(at) <= Reach.NEAR
@@ -81,7 +84,7 @@ func at_loading_area(at: Vector3) -> bool:
 func on_upgrade_side(at: Vector3) -> bool:
 	if not upgrade_mark.visible: return false
 	var d := Reach.plot_distance(upgrade_mark,at)
-	return d <= Reach.NEAR and d < loading_distance(at)
+	return d <= Reach.NEAR+float(world.layout.actor_radius) and d < loading_distance(at)
 
 func target_at(at: Vector3) -> String:
 	if not apron.visible: return ""
@@ -139,7 +142,7 @@ func step(at: Vector3, selected: String = "") -> void:
 	if visit == "done":
 		# Only an exit from the paid footprint arms its next tier.
 		var paid_pad: Node3D = upgrade_mark if paused_on_upgrade else apron
-		if Reach.plot_distance(paid_pad,at) <= Reach.NEAR:
+		if Reach.payment_distance(paid_pad,at,world.layout.actor_radius) <= Reach.NEAR:
 			if selected == world.carry.STOCK and house.tier > 0:
 				world.carry.visit(world.carry.STOCK)
 			return
@@ -191,3 +194,64 @@ func hint() -> String:
 	if house.tier > 0 and not offer.is_empty():
 		return "Unload beside the storehouse · Next: " + Rules.TITLES[offer] + " on the nearby plot" + ("\n"+amounts if not amounts.is_empty() else "")
 	return amounts
+
+func _mount_refinery() -> void:
+	refinery = Node3D.new()
+	refinery.name = "CampOilRefinery"
+	house.add_child(refinery)
+	refinery.position = Vector3(-1.31, .30, .14)
+	_refinery_part(Vector3(0., .18, 0.), Vector3(.28, .36, .31), Color("#314c61"))
+	_refinery_part(Vector3(0., .38, 0.), Vector3(.30, .05, .34), Color("#a98150"))
+	_refinery_part(Vector3(0., .47, -.08), Vector3(.09, .24, .10), Color("#556c7b"))
+	refinery_lamp = _refinery_part(Vector3(.148, .24, 0.), Vector3(.031, .07, .12), Color("#548e88"))
+	refinery_lamp.emission_enabled = true
+	refinery_lamp.emission = Color("#7be9b2")
+	refinery_lamp.emission_energy_multiplier = 0.0
+
+func _refinery_part(center: Vector3, size: Vector3, color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = .48
+	material.roughness = .52
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = material
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.position = center
+	refinery.add_child(part)
+	return material
+
+func advance_refinery(dt: float) -> void:
+	if not world.camp_active or house.tier == 0 or not world.settlement_loop.can_transact(): return
+	var ledger = world.inventory
+	var state: Dictionary = ledger.settlement.refinery
+	if world.carry.available_on_shelf("crude_oil") <= 0:
+		state.seconds = 0.0
+		refinery_lamp.emission_energy_multiplier = 0.0
+		return
+	var seconds: float = state.seconds + dt
+	if seconds < ledger.Settlement.REFINERY_SECONDS:
+		state.seconds = seconds
+		refinery_lamp.emission_energy_multiplier = .4 if world.access.values.reduced_motion else lerpf(.15, .85, seconds / ledger.Settlement.REFINERY_SECONDS)
+		return
+
+	# Commit input and output in one inventory write. The world restores the
+	# previous receipt if the save fails.
+	state.seconds = 0.0
+	state.batches += 1
+	ledger.collected[ledger.Settlement.REFINERY_TOKEN + str(state.batches)] = "fuel"
+	ledger.stored.crude_oil -= 1
+	ledger.stored.fuel += 1
+	world._checkpoint_lifecycle()
+	world.carry.sync()
+	if not world.persist_blocked:
+		world._event("refine_fuel", refinery.global_position, "deposit_fuel")
+
+func refinery_hint(feet: Vector3) -> String:
+	if world.inventory.carried.crude_oil > 0:
+		if house.tier == 0: return "Build the storehouse to refine crude oil"
+		return "Bring crude oil to the storehouse refinery"
+	if house.tier > 0 and world.field_env.is_inside_camp(feet) and at_loading_area(feet):
+		if world.inventory.stored.crude_oil > 0: return "Refining crude oil · fuel goes to storage"
+	return ""

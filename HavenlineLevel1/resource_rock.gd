@@ -77,14 +77,14 @@ func can_address(feet: Vector3, facing: Vector3) -> bool:
 	var dist := to_target.length()
 	return dist >= MIN_REACH and dist <= float(get_meta("orbit_reach", MAX_REACH)) and planar.normalized().dot(to_target.normalized()) >= MIN_FACING_DOT
 
-func strike(source: String, sequence: int, feet: Vector3, facing: Vector3, surface_contact := false) -> bool:
+func strike(source: String, sequence: int, feet: Vector3, facing: Vector3, surface_contact := false, strength := 1) -> bool:
 	if source != ROCK_ID or sequence <= last_sequence:
 		return false
 	last_sequence = sequence
-	if cooldown > 0.0 or phase != "seated" or (not surface_contact and not can_address(feet, facing)):
+	if (cooldown > 0.0 and strength < 3) or phase != "seated" or (not surface_contact and not can_address(feet, facing)):
 		return false
 	cooldown = CONTACT_COOLDOWN
-	strikes += 1
+	strikes = mini(3,strikes + clampi(strength,1,3))
 	if bank_body:
 		fracture.show_contacts(_mesh,strikes)
 	if strikes >= 3:

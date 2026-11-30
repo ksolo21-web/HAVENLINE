@@ -6,7 +6,7 @@ const GARAGE_SCENE = preload("res://assets/snow_truck/snow_garage.glb")
 const WHEELS := [&"WheelFrontLeft", &"WheelFrontRight", &"WheelRearLeft", &"WheelRearRight"]
 const BLADES := [&"BladeLeft", &"BladeRight"]
 const LOAD_WIDTH := 0.42
-const LOAD_KINDS := ["wood", "stone", "metal", "planks", "blocks", "coal", "slate", "meat", "meal", "money"]
+const LOAD_KINDS := ["wood", "stone", "metal", "planks", "blocks", "coal", "slate", "meat", "meal", "money", "crude_oil", "fuel"]
 const LOAD_SLOTS := [
 	Vector3(-0.47, 1.15, 0.50), Vector3(0.01, 1.15, 0.50), Vector3(0.48, 1.15, 0.50),
 	Vector3(-0.46, 1.15, 0.97), Vector3(0.01, 1.15, 0.97), Vector3(0.48, 1.15, 0.97),

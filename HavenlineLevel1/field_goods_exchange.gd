@@ -17,7 +17,7 @@ const BAY_EDGE={
 	"wood":Vector2(-.68,.50),"planks":Vector2(-.68,.13),
 	"stone":Vector2(-.72,-.09),"blocks":Vector2(-.71,-.31),
 	"slate":Vector2(-.44,-.31),"meat":Vector2(-.15,-.31),"meal":Vector2(.14,-.31),
-	"metal":Vector2(.42,-.31),"money":Vector2(.72,-.27),"coal":Vector2(.70,.32),"fuel":Vector2(.44,.69)
+	"metal":Vector2(.42,-.31),"money":Vector2(.72,-.27),"crude_oil":Vector2(-.69,.82),"coal":Vector2(.70,.32),"fuel":Vector2(.44,.69)
 }
 const SAME_FACE={"coal":"fuel","fuel":"coal","wood":"planks","planks":"wood","stone":"blocks","blocks":"stone","meat":"meal","meal":"meat"}
 const STOP_SECONDS:=.17
@@ -247,7 +247,8 @@ func _walk_pickup(dt:float)->void:
 		still_seconds=0.
 		responded=false
 		return
-	if kind.is_empty() or responded:return
+	# Oil feeds the refinery when left in the bay. Explicit pickup still works.
+	if kind.is_empty() or kind == "crude_oil" or responded:return
 	still_seconds+=dt
 	if still_seconds<STOP_SECONDS:return
 	if incoming_at("shelf",kind)>0 and _shelf_amount(kind)==0:return

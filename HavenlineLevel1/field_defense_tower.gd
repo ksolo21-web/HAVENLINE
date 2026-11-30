@@ -5,6 +5,7 @@ const FOOTPRINT := Rect2(-.98,-.98,1.96,2.04)
 const REACH := 13.0
 const RELOAD := 1.65
 const BOLT_SPEED := 13.0
+const BOLT_DAMAGE := 2
 var world: Node3D
 var guard := StaticBody3D.new()
 var art: Node3D
@@ -100,7 +101,7 @@ func advance(dt: float, paid: bool) -> void:
 		if not arrived and f.life>0: continue
 		model.queue_free()
 		flights.remove_at(i)
-		if arrived and alive and world.encounters.outside(target_node.position,target_node.sanctuary_margin()) and target_node.receive_hit(1,global_position):
+		if arrived and alive and world.encounters.outside(target_node.position,target_node.sanctuary_margin()) and target_node.receive_hit(BOLT_DAMAGE,global_position):
 			var spark: Sprite3D = art.impact()
 			world.add_child(spark)
 			spark.global_position = _visible_contact(target_node,f.at)
