@@ -1,0 +1,51 @@
+{
+ "input": {
+  "from": "coatA_copy.glb (sha a856ed67\u20263634, unchanged)",
+  "repaired_copy": "coatA_fingers_separated.glb",
+  "bytes": 49652832,
+  "sha256": "b1cc5b90fd8e8d3d3031e559cc2b1894450b590d7aad4e4b274bb127224a8aec",
+  "triangles": 180850,
+  "vertices": 100815,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0
+ },
+ "rig_request": {
+  "input": "model_url base64 data URI (66.2 MB)",
+  "skeleton_template": "mixamo",
+  "include_fingers": true,
+  "height_meters": 1.901645004749298
+ },
+ "rig_task": {
+  "id": "01a22c92-e9b3-7692-a1e1-d3964c2ae2cd",
+  "status": "SUCCEEDED",
+  "consumed_credits": 5,
+  "balance_before": 6970,
+  "balance_after": 6965
+ },
+ "outputs_box_only": {
+  "rigged.glb": {
+   "bytes": 51691024,
+   "sha256": "6fa7eb83ab52e48c7a0dffd371c3720a7afd354c0a1ecaa97e1b93c7dfa0090d"
+  },
+  "walking.glb": {
+   "bytes": 51841472,
+   "sha256": "cefae6bb41cacfad9b2f935ce695d975a62070dc5fcb3cbe086196dc6ad98ea0"
+  },
+  "running.glb": {
+   "bytes": 51810780,
+   "sha256": "302476b77367e8cf7b932c0891d13057d5ccac61b163aedb3b97728ea8f36976"
+  },
+  "rigged_reweighted.glb": {
+   "bytes": 51691624,
+   "sha256": "c3abd537a96ee6ec87d88c90f1b8fd012c99f7f583932b5c0f4a648bce8e5e83"
+  },
+  "walking_reweighted.glb": {
+   "bytes": 51848636,
+   "sha256": "dd40f31ae4161892c13773b2a4bff21803b51b9b5a8b889c6f80a6b2ba16ed57"
+  },
+  "running_reweighted.glb": {
+   "bytes": 51817944,
+   "sha256": "487fddd1befad82123163fbd54922430b91ee225480a99ee71352d8ce593e585"
+  }
+ }
+}

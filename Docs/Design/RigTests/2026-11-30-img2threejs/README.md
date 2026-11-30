@@ -1,6 +1,8 @@
 # Character 1 Coat A — Meshy auto-rig test (img2threejs pipeline), 2026-11-30
 
-**Verdict: NOT APPROVED. Below the 9.9 bar.** The body rig and the Meshy walk/run clips import and play in Godot 4.7.2 with no seam tearing. The new finger bones exist, but the glove geometry is webbed: index, middle, ring and pinky do not move independently. Only the thumb is clean. This is a test copy only; nothing here replaces `Character1.glb`.
+> **Update (v2, 2026-11-30 ~8:20 AM ET):** Kaleb chose to repair the glove and rig again. The fingers were separated on a copy, re-rigged once by Meshy (5 credits) and the finger weights cleaned locally. Finger isolation went from 15–51 mm of neighbour drift to **0.0 mm**. Visual issues remain (flat side walls show when fingers curl). Estimated ~8/10, still not approved. See [`v2-separated-fingers/README.md`](v2-separated-fingers/README.md).
+
+**Verdict (v1): NOT APPROVED. Below the 9.9 bar.** The body rig and the Meshy walk/run clips import and play in Godot 4.7.2 with no seam tearing. The new finger bones exist, but the glove geometry is webbed: index, middle, ring and pinky do not move independently. Only the thumb is clean. This is a test copy only; nothing here replaces `Character1.glb`.
 
 ## What the linked pipeline actually does
 The post (<https://x.com/NickDevFE/status/2095497040205631919>) shows img2threejs v1.5.2: image → TripoAI/Hyper3D → rigging → animation → VFX → Three.js. img2threejs itself has **no auto-rigger for an existing mesh** (auto-rig is on its v2.4 roadmap). Its character plugin only reads, measures and gates a skeleton that is already in the GLB. The rigging step is a hosted service. We used **Meshy's Rigging API** for that step.
