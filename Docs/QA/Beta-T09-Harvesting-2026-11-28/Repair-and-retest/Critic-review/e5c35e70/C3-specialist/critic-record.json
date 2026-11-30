@@ -1,0 +1,92 @@
+{
+  "critic_id": "C3",
+  "provider": "unsloth/Qwen3.5-9B-GGUF",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "runtime_release": "b10809",
+  "request_or_run_id": "local/specialist",
+  "candidate_hash": "e5c35e7016299fb186a90b8b63fde63acfd25a30",
+  "input_manifest_path": "Review/C3-input.json",
+  "input_manifest_hash": "e2c24f1dc8f274083e52ef0102510cfd6d00fdfa74a1993aa145c69b9a1c0a37",
+  "scores": {
+    "havenline_identity": 8.5,
+    "simple_context_controls": 9.5,
+    "physical_core_loop": 9.0,
+    "complexity_discipline": 8.0,
+    "world_response_readability": 7.5
+  },
+  "defects": [
+    "current-t09-c3-observed-native-actions: Evidence gap: The 'world_response_readability' dimension lacks explicit visual or narrative confirmation of how the game world reacts to player actions beyond the raw input logs. While the logs show 'phases' like 'Approach starter-stone' and 'Work starter-stone', there is no direct evidence of the visual feedback (e.g., animations, UI updates, environmental changes) that confirms the world is responding correctly and intuitively to these inputs. The 'locked_reference' image (09-Locked-A400m16.png) shows a different context (a locked area with a conveyor belt) which does not directly validate the 'world_response_readability' for the core gameplay loop described in the other images.",
+    "current-t09-c3-observed-native-actions: Evidence gap: The 'Havenline feel' dimension is not explicitly scored or described in the provided evidence. While the evidence supports the technical implementation of the game's philosophy, it does not provide qualitative data on the overall 'feel' of the game, such as the pacing, the satisfaction of the loop, or the emotional connection to the characters and world. This is a subjective dimension that requires more than just input logs to evaluate.",
+    "current-t09-c3-observed-native-actions: Evidence gap: The 'complexity_discipline' dimension is partially supported by the 'actual_controls' field, but there is no evidence of how the game scales in difficulty or depth while maintaining simple controls. The evidence shows the initial gameplay loop, but does not provide data on how the game evolves as the player progresses to higher levels or encounters more complex scenarios. This is a critical aspect of the 'complexity_discipline' that is not fully addressed in the provided evidence."
+  ],
+  "coverage_complete": false,
+  "confidence": "high",
+  "independent_runtime": true,
+  "groups": [
+    {
+      "group": "current-t09-c3-observed-native-actions",
+      "review": {
+        "observations": [
+          "The evidence explicitly confirms the 'one-joystick/simple-context philosophy' via the 'actual_controls' field, which lists 'one primary movement joystick with auto collect, auto gather/harvest, auto\u653b\u51fb",
+          "The 'core physical loop' is validated by the 'moving_after_visible_guide' data, showing distinct phases of 'Approach', 'Work', 'Collect', and 'Delivered' states with corresponding input events (drags,",
+          "The 'no unnecessary control complexity' is supported by the input event summary showing minimal 'presses' (1-2) and 'releases' (1-3) alongside high 'drags' counts (78, 36, 10, 16, 18), indicating a 't"
+        ],
+        "defects": [
+          "Evidence gap: The 'world_response_readability' dimension lacks explicit visual or narrative confirmation of how the game world reacts to player actions beyond the raw input logs. While the logs show 'phases' like 'Approach starter-stone' and 'Work starter-stone', there is no direct evidence of the visual feedback (e.g., animations, UI updates, environmental changes) that confirms the world is responding correctly and intuitively to these inputs. The 'locked_reference' image (09-Locked-A400m16.png) shows a different context (a locked area with a conveyor belt) which does not directly validate the 'world_response_readability' for the core gameplay loop described in the other images.",
+          "Evidence gap: The 'Havenline feel' dimension is not explicitly scored or described in the provided evidence. While the evidence supports the technical implementation of the game's philosophy, it does not provide qualitative data on the overall 'feel' of the game, such as the pacing, the satisfaction of the loop, or the emotional connection to the characters and world. This is a subjective dimension that requires more than just input logs to evaluate.",
+          "Evidence gap: The 'complexity_discipline' dimension is partially supported by the 'actual_controls' field, but there is no evidence of how the game scales in difficulty or depth while maintaining simple controls. The evidence shows the initial gameplay loop, but does not provide data on how the game evolves as the player progresses to higher levels or encounters more complex scenarios. This is a critical aspect of the 'complexity_discipline' that is not fully addressed in the provided evidence."
+        ],
+        "coverage_complete": false,
+        "confidence": "high",
+        "scores": {
+          "havenline_identity": 8.5,
+          "simple_context_controls": 9.5,
+          "physical_core_loop": 9.0,
+          "complexity_discipline": 8.0,
+          "world_response_readability": 7.5
+        }
+      },
+      "passed": false,
+      "errors": [
+        "havenline_identity: must equal 10.0 exactly for final C3 visual acceptance",
+        "simple_context_controls: must equal 10.0 exactly for final C3 visual acceptance",
+        "physical_core_loop: must equal 10.0 exactly for final C3 visual acceptance",
+        "complexity_discipline: must equal 10.0 exactly for final C3 visual acceptance",
+        "world_response_readability: must equal 10.0 exactly for final C3 visual acceptance",
+        "mandatory evidence coverage is missing or incomplete",
+        "mandatory defects must be an explicit empty list",
+        "unresolved defects",
+        "coverage incomplete"
+      ],
+      "request_path": "Review/C3-specialist/current-t09-c3-observed-native-actions-request.json",
+      "request_sha256": "7d8709c0ad63ee1e389990bee5153f08b120b6992931e70aad98c85366962bd3",
+      "response_path": "Review/C3-specialist/current-t09-c3-observed-native-actions-raw.txt",
+      "response_sha256": "c241ef7534748dd5a62f46c13d2a55cbf1fbef94fc3edb14331533de095d4995",
+      "lowest_score": 7.5
+    }
+  ],
+  "fatal_error": null,
+  "passed": false,
+  "task_id": "T09",
+  "reference_acceptance": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "phase": "final",
+    "scores_unrounded": true,
+    "score_averaging_used": false
+  },
+  "reference_sensitive_dimensions": [
+    "havenline_identity",
+    "simple_context_controls",
+    "physical_core_loop",
+    "complexity_discipline",
+    "world_response_readability"
+  ],
+  "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+  "status": "BLOCKED",
+  "raw_output_path": "Review/C3-specialist/raw-output.json",
+  "raw_output_hash": "88e61161d3e6a9f10fcfe06a7af8ff778d7c8d0fd41427a95aa9556490e526b1",
+  "approval_authority_granted": false
+}

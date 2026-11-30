@@ -1,0 +1,128 @@
+{
+  "candidate_commit": "e5c35e7016299fb186a90b8b63fde63acfd25a30",
+  "critic_id": "C3",
+  "items": [
+    {
+      "category": "gameplay_state",
+      "description": "Ordinary joystick and automatic orbit. Active wolf warning and actual HP decrease are visible on the exterior route.",
+      "kind": "image",
+      "path": "Evidence/Native-C3-details/01-Automatic-orbit-combat-while-steering.png",
+      "sha256": "c7c0bf77d6a185a69281d6c023081e08c5cd4f81291f3ef9b5ad30f1e4aea970"
+    },
+    {
+      "category": "control_state",
+      "description": "Optional advice visible in the resource delivery loop. The actual joystick can move immediately; measured movements and input times are separately bound.",
+      "kind": "image",
+      "path": "Evidence/Native-C3-details/02-Passive-route-suggestion-after-closing-Pack.png",
+      "sha256": "48186a75657d89613b0076ea9ee566637a1c6eabad0b057359d057d787df8ce3"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "The second route carries attained stone, ore and a fuel can from the field through the actual east gate. Warm camp, open leaf and controlled motion visible.",
+      "kind": "image",
+      "path": "Evidence/Native-C3-details/03-Actual-delivery-route-open-gate.png",
+      "sha256": "4a4a3c02bd03d8dfc5e9feacf9b269caf775ae739bcfbe3f2d0cd9034d595fc5"
+    },
+    {
+      "category": "loop_evidence",
+      "description": "After a separate south route, actual storehouse inventory is visibly stocked and carried inventory is zero.",
+      "kind": "image",
+      "path": "Evidence/Native-C3-details/04-Delivered-materials-after-actual-cargo-flight.png",
+      "sha256": "afc446254367d904db3ff8f10336331a773afdb0125bee52904fbf6632aa6e63"
+    },
+    {
+      "category": "loop_evidence",
+      "description": "The existing plot requests ordinary materials, and the hero's actual counters hold 120 wood and 80 stone. The station has not yet been granted.",
+      "kind": "image",
+      "path": "Evidence/Native-C3-details/05-Unpaid-cooker-physical-materials-visible.png",
+      "sha256": "da1642e07a6b54da04d909f0c35887ba5057d8dadfbe6051ea721de874b3ff9c"
+    },
+    {
+      "category": "loop_evidence",
+      "description": "One completed ordinary plot grant after a walk-up contribution of the real materials. New station visible and both carry counters are zero.",
+      "kind": "image",
+      "path": "Evidence/Native-C3-details/06-Automatic-debit-grants-real-cooker.png",
+      "sha256": "839a1a2039599aaf2637b4a734c14a586285a12938e2f5dd1748000de1a523e3"
+    },
+    {
+      "category": "loop_evidence",
+      "description": "The same unlocked machine processes real gathered meat, with two cooked units represented in the carried resource rail.",
+      "kind": "image",
+      "path": "Evidence/Native-C3-details/07-Actual-workstation-produces-two-meals.png",
+      "sha256": "afd5fe5172d72a2fbab73cd33d53840400c3651563b5ce11b3b4d76edc24e1c5"
+    },
+    {
+      "category": "loop_evidence",
+      "description": "Actual customer service completes the material-to-goods loop and leaves two earned ordinary cash, visible in the inventory rail.",
+      "kind": "image",
+      "path": "Evidence/Native-C3-details/08-Customer-meal-and-earned-two-cash.png",
+      "sha256": "85c4f5f2f24a443805c42c4ed7279ca076fc8368b1924d35ade45fd96e3c6d15"
+    },
+    {
+      "category": "locked_reference",
+      "description": "Original selected A physical handoff and production phase, with a visible steering joystick. Source time is A 00:16.",
+      "kind": "image",
+      "path": "Evidence/Native-C3-details/09-Locked-A-00m16.png",
+      "sha256": "22daadc824f12934c7fa47d1c60f75c176cb70563cf13fe3ac56013b9570d7a4"
+    },
+    {
+      "category": "loop_evidence",
+      "description": "Exact trigger, actual viewport control state and verified physical world-loop outcome.",
+      "kind": "json",
+      "path": "Evidence/C3-compact-measured-control-and-loop.json",
+      "sha256": "3238b257c7a6c33c369d08376e8bc94348b3857f2b2b5c3ab459b81dc76cc46b"
+    },
+    {
+      "category": "source_provenance",
+      "description": "Complete independent classification, original hashes and event measurements.",
+      "kind": "archived_json",
+      "path": "Evidence/Verified-current-control-and-custody.json",
+      "sha256": "7c785d2401616b869c7b1f6734cb2669d5c06cb3bf74a66c5bb32e2e82fb3ebb"
+    },
+    {
+      "category": "complete_native_playback",
+      "description": "The complete south ordinary-steer route with actual native gameplay and stereo mix.",
+      "kind": "native_video",
+      "path": "Evidence/south/South-forest-to-warehouse.mp4",
+      "sha256": "c3024d975481a49970962972384f73381f25fdfc7a7099788d25de16880aee58"
+    },
+    {
+      "category": "complete_native_playback",
+      "description": "The complete east ordinary-steer route with actual native gameplay and stereo mix.",
+      "kind": "native_video",
+      "path": "Evidence/east/East-ore-to-warehouse.mp4",
+      "sha256": "50dce9b30ed70932a2007b12e9d58d98e1a6db77e3378319bbf576ec61ed9243"
+    },
+    {
+      "category": "reference_original",
+      "description": "Original frozen reference raster.",
+      "kind": "archived_image",
+      "path": "Evidence/A-003.00.png",
+      "sha256": "1dc3c5c3572d49263c6eb8eb3116b44cd31fa17e2634caf1ed3b1a5860737b07"
+    },
+    {
+      "category": "reference_original",
+      "description": "Original frozen reference raster.",
+      "kind": "archived_image",
+      "path": "Evidence/A-016.00.png",
+      "sha256": "3afe3c0fe64702894b7cac3a0d1b271cac0b2d60e87490063a1def7ee111d5ba"
+    },
+    {
+      "category": "reference_original",
+      "description": "Original frozen reference raster.",
+      "kind": "archived_image",
+      "path": "Evidence/B-028.00.png",
+      "sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18"
+    },
+    {
+      "category": "source_provenance",
+      "description": "Each immutable source frame, exact crop and native timing independently recorded.",
+      "kind": "archived_json",
+      "path": "Evidence/Native-C3-exhibits.json",
+      "sha256": "160f6fef492f7ebe792f7b1adb6c34e9ac9a7e9d8da76fa404a3185eb487529c"
+    }
+  ],
+  "observed_scope": "Current T09 identity and controls evidence, including actual ordinary physical material custody, staged encounter, passive choices, independently measured single-stick operation and actual machine unlock.",
+  "project_tree": "31263294a08d1157224e60277017dc635dfa943c",
+  "task_id": "T09"
+}
