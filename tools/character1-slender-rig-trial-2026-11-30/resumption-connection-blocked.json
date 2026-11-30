@@ -1,0 +1,49 @@
+{
+  "task": "Fresh isolated rig for taller/slender Meshy Character 1 with modeled fingers and knees",
+  "status": "INCOMPLETE: source selection and usable Meshy rigging route remain blocked",
+  "source_selection": null,
+  "candidates": [
+    {
+      "label": "A",
+      "task_id": "01a011c7-d13a-74a3-aff4-45e8890012d9",
+      "appearance": "Bright blue coat with brown waist belt",
+      "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634"
+    },
+    {
+      "label": "B",
+      "task_id": "01a011c6-d9b7-7e97-b4d2-0ff0efe7a5eb",
+      "appearance": "Darker blue coat without belt",
+      "sha256": "8edcf7d234333320fcfbde985d25c5f2169b9912f384ad4a3d81fce2646e0743"
+    }
+  ],
+  "completed": {
+    "unchanged_sources_downloaded": 2,
+    "source_views_independently_inspected": 30,
+    "modeled_digits": "Four glove fingers plus a thumb on both hands of both candidates",
+    "knees": "Distinct knee/pad geometry in both sources",
+    "code_checkpoint": "5258629cd4e53ab1bdae06e73c13e412aa59c0ec",
+    "data_archive": "Slender-Character1-Preflight-Checkpoint-2026-11-30.zip",
+    "data_archive_sha256": "a885d086c2df51fcc9b91524a10a5d807cdc2505d4b4462d7383511ce9fd7bf1"
+  },
+  "source_choice_question": "A (bright blue with belt) or B (darker blue without belt)?",
+  "source_choice_result": "Interactive question returned no selection",
+  "execution_state": {
+    "new_rig_jobs_submitted": 0,
+    "cli_authenticated": false,
+    "cli_login_process_running": false,
+    "device_code_active": false,
+    "cli_blocker": "Login polling process stopped after network policy blocked api.meshy.ai",
+    "browser_workspace": "https://www.meshy.ai/workspace?sidebar=animate",
+    "browser_sign_in_verified": false,
+    "browser_blocker": "Workspace reports: Your browser can't display 3D right now because WebGL is turned off or unavailable.",
+    "website_finger_bone_control": "UNVERIFIED; official API include_fingers support is not proof of website support"
+  },
+  "next_action": "Resolve the owner's A/B selection and a permitted working rigging route; do not repeatedly restart blocked CLI authorization or bypass network policy. Never submit a paid rig on an inferred source.",
+  "quality_status": {
+    "fresh_rig_score": 0,
+    "approved": false,
+    "reason": "No rigged candidate exists; all deformation, articulation, full-cycle and transition gates remain untested",
+    "threshold": "strictly greater than9.0 with every mandatory check passed"
+  },
+  "source_and_production_changes": "None; sources and active game remain unchanged"
+}
