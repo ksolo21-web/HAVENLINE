@@ -13,7 +13,7 @@ The player enters on a fresh save, walks to the starting tree, gathers wood and 
 | [Wood in pack](05-Wood-in-pack.jpg) | 203 | 108 |
 | [Regrown](06-Regrown.jpg) | 486 | 249 |
 
-The first visible pack balance is 3 wood. The cleared tree returns after 300 physics ticks, exactly five seconds. The player can continue moving and gathering during that interval.
+The pack shows 30 wood when three bundles land. Each wood bundle represents 10 wood on the HUD. The cleared tree returns after 300 physics ticks, exactly five seconds. The player can continue moving and gathering during that interval.
 
 The MP4 is a viewing copy of the native AVI. The input, event and frame receipts identify the original action sequence. Matching against a video reference and the specialist scores are recorded separately.
 
