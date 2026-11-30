@@ -1,0 +1,58 @@
+{
+  "scope": "workspace-local source clones; no global skill install",
+  "runtime_environment": {
+    "IMG2_HOME": "/workspace/scratch/5965ad90f4e4/img2-runtime"
+  },
+  "repositories": [
+    {
+      "path": "/workspace/scratch/5965ad90f4e4/img2threejs-plugin-character",
+      "head": "796dd9caf3f299958cf75b2294f54b37dc23ada9",
+      "origin": "https://github.com/img2threejs/plugin-character.git",
+      "dirty": "",
+      "files": {
+        "tools/rig_validate_payload.py": "19757c5845e780d2a2058a7d3011c4fcf654ad27cbd32dfb67c6caf25c61163e",
+        "tools/anim_action_design.py": "362fbd02f7d6e3f3a6c50e9600eb2acabebef093e78c2084c57cad48d5050e35",
+        "tools/rig_geodesic_skinning.py": "2f0bde1c7efffeec40f1fffebd7389ea264cd5c00c73d07dc0dbc7d6fafc5068",
+        "tools/anim_emit_runtime.py": "b31426729d2a61a73fb2f7ca87b7f36040ba20bb54be824043dfaf51c1323982",
+        "tools/rig_spec.py": "cd8fd0e76fda532f488c5927bdaffc25422f49d4f8317ac0680ec97a31ee93fe",
+        "tools/gate_rigging.py": "d7cae019b7cda345aca96416796f59fedc8211412003e20eb3b7b1cf415e5858",
+        "tools/rig_mesh_parity.py": "65dac2fe77306e40968db8162d68c372dc5321d3a3fd77827f5d885f58adc483",
+        "tools/rig_emit_rig.py": "cd5b326e83cc9da5781b362db45452b80b85d8ddc7e18db64dd8dcdee76114ba",
+        "tools/anim_clip_features.py": "26c3738f9284609ff10259f6f15ca1570b9c799f2a48ca3be4fc010334dcb119",
+        "tools/rig_glb_reference.py": "e26ccb03ce6e544c5ec1857f2b120530acf2a9b1cdc0d893c286cf1c3e566803",
+        "tools/rig_skin_conditioning.py": "1dad655a1f2f7d066161302109a4183fcb57a0e3d063cf561c53b3d373e6a2c6",
+        "tools/rig_gate_core.py": "9eed14a429c13c186a9cbd124f11315590641f9b133c25233a1f43020bffbfdd",
+        "tests/test_gate_rigging.py": "ae793b4c94a3dc17e3d12878d2218c17a7f3bcefbced5cb9d7118874fa10ab01",
+        "tests/test_rig_glb_reference.py": "c83b12194f0912cbfafa8c86ec165d28c00254db37c6efec9c9da252f145fa75",
+        "tests/test_suite_integrity.py": "03364f47705e4d7a26e8e84396cc212fabc24f80aa8ea54e55a2b040afdf7431",
+        "tests/test_anim_emit_runtime.py": "9ef2db374a6dfefc7d5f9e6637ec0a26cf1f4e03d833f3694d91bcdf8888cb0c",
+        "tests/test_rig_skin_conditioning.py": "d7d6559e5b147a4a5bb6961565ffdc158e8a3768fa13f360fb6e255dec823ccd",
+        "tests/test_rig_validate_payload.py": "4e6a8ed9b2816ee2bc2dbec60d2a8f001facefdd903fecbb0f06be114a9497ad",
+        "tests/test_rig_geodesic_skinning.py": "d83433ba4eaa26afd46359eb31d5be8f17ea1c74808a2399f4c30006a28b35f1",
+        "tests/test_rig_milestone0.py": "7af0b965bad45bae4d6b06da0135887661567e3f20c23d180f8add806955e8eb",
+        "tests/test_rig_mesh_parity.py": "083409ce1a312f75b204f4bd9820c17ac363eedec7d32105f5d0032e804fffae",
+        "tests/test_oracle_replay.py": "548ea461428c0db4ea31a058072b28b255195a3bfbd396675ff6a63f53737de4",
+        "tests/test_rig_spec_agreement.py": "d2d7897de96b2daca68a608bf65cc9aaeae7fa3dcf464987bc87566e6c0c2395",
+        "tests/test_anim_clip_features.py": "b08f9b3feb466fecfecd21123b7989f75d71b668adaa142174d154729a0d387f",
+        "tests/test_domain_declaration.py": "5dcf173b01ca7c3dedc5463e92b34e2052c62be51dba482050f383d71f462ced",
+        "tests/test_anim_action_design.py": "d60a1e5d7c4fb4e1f385883455efc1c3dadd339ce219fb79cc21e6a06b7837c9"
+      }
+    },
+    {
+      "path": "/workspace/scratch/5965ad90f4e4/img2threejs-harness",
+      "head": "76c6fd99912e4964c6df55dcfa25305eeb3db020",
+      "origin": "https://github.com/img2threejs/img2.git",
+      "dirty": "",
+      "files": {
+        "img2_core/paths.py": "c47bfc94bf566088a364ea200debfa17c7a8818e0c5c68f49b8a1acc74f44700",
+        "img2_core/gate_runner.py": "74e50403cdb8cfde05cc9e894d0575e8c113afc719ab0b8bc3833fdbc30a9799",
+        "img2_core/state.py": "a237484dcf91d5b14f964c2ebe0ee673ac04ca5b9f3437b633e38eaf4a6b65de",
+        "img2_core/__init__.py": "b3ca9d8b395b306ea055b33d58c1e4089363f465b290949f8618c55b6cfc2e08",
+        "tests/python/test_state.py": "77a74bfadcc6aedb533ff708a76cd120d825350a1a6a128e538f37b9c05aad35",
+        "tests/python/test_gate_runner.py": "755465505471c0e8c77dbbddcac61a380d0e98234b3c74e7fa785bc73649fd34",
+        "tests/python/test_paths.py": "f4e9a6945b7526fb1a3d4e0da66fc9d039d1eec34332a23b7f6b2d10e643620b",
+        "tests/python/test_core_api.py": "661e64b946dbf11a26d7c3e3111935838ee82ce76efe702492d9a0ae73468fa3"
+      }
+    }
+  ]
+}

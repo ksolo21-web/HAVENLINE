@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-11-30T05:08:24.701201+00:00",
+  "scope": "Isolated exported-byte reproduction; not character-quality approval",
+  "replayRoot": "/dev/shm/5965ad90f4e4-replay-check",
+  "copiedFiles": [
+    {
+      "path": "pipeline_tools/retarget_meshy_motion.py",
+      "sha256": "d173fe88c93bfff24ee35a52ff4f01fccfb92d6a9f069de34eee0b89f8793ad9"
+    },
+    {
+      "path": "pipeline_tools/adapt_meshy_motion_to_source.py",
+      "sha256": "7b5c4c657100988283ef50518dbc09e52dc7f0f86afbd8d92851b7cb14a53ae7"
+    },
+    {
+      "path": "pipeline_tools/deps/render_glb.py",
+      "sha256": "c6f5f43c9cf4e77cabd2daf7f80b8d3ce7d310925a2eaba32be1fd69b4eb723e"
+    },
+    {
+      "path": "pipeline_tools/deps/PROVENANCE.json",
+      "sha256": "5e5df32eb646c1cdb710005a1331a884477a819d2ad79f6e831e357485c51f44"
+    }
+  ],
+  "inputAccess": "Inputs are symbolic links to the existing files and are only read by the builders; no filesystem-level read-only mount is claimed. Original inputs and frozen outputs are hashed before and after.",
+  "linkedInputs": [
+    {
+      "replayPath": "source_assets/repo_Character1Fresh.glb",
+      "target": "/workspace/scratch/5965ad90f4e4/source_assets/repo_Character1Fresh.glb"
+    },
+    {
+      "replayPath": "meshy_output/havenline-character-copy/raw_meshy/rigged_character.glb",
+      "target": "/workspace/scratch/5965ad90f4e4/meshy_output/havenline-character-copy/raw_meshy/rigged_character.glb"
+    },
+    {
+      "replayPath": "meshy_output/havenline-character-copy/raw_meshy/walking_glb.glb",
+      "target": "/workspace/scratch/5965ad90f4e4/meshy_output/havenline-character-copy/raw_meshy/walking_glb.glb"
+    },
+    {
+      "replayPath": "meshy_output/havenline-character-copy/raw_meshy/running_glb.glb",
+      "target": "/workspace/scratch/5965ad90f4e4/meshy_output/havenline-character-copy/raw_meshy/running_glb.glb"
+    }
+  ],
+  "paidOperations": 0,
+  "runtimeOrInstalledSkillChanges": false,
+  "stages": [
+    {
+      "name": "retarget",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "pipeline_tools/retarget_meshy_motion.py"
+      ],
+      "workingDirectory": "/dev/shm/5965ad90f4e4-replay-check",
+      "returnCode": 0,
+      "outputPath": "meshy_output/havenline-character-copy/retarget_trial/Havenline-Character1-Calibrated-Retarget-Trial.glb",
+      "expectedSha256": "310fa5e4d80312d48f208baaeb272408636684c26d11dd9f73e6836b165041d5",
+      "actualSha256": "310fa5e4d80312d48f208baaeb272408636684c26d11dd9f73e6836b165041d5",
+      "fullFileBytesExactlyReproduced": true,
+      "logPath": "/dev/shm/5965ad90f4e4-replay-check/retarget.log",
+      "logSha256": "dcfa4d394d79f87b88ee9a160ff91e0ced8dfd2728a934354ba9eb46510609e0"
+    },
+    {
+      "name": "adapted_v3",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "pipeline_tools/adapt_meshy_motion_to_source.py",
+        "--preserve-shoulders",
+        "--preserve-walk-right-forearm"
+      ],
+      "workingDirectory": "/dev/shm/5965ad90f4e4-replay-check",
+      "returnCode": 0,
+      "outputPath": "meshy_output/havenline-character-copy/adapted_candidate_v3/Havenline-Character1-Img2-Adapted-Copy-v3.glb",
+      "expectedSha256": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95",
+      "actualSha256": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95",
+      "fullFileBytesExactlyReproduced": true,
+      "logPath": "/dev/shm/5965ad90f4e4-replay-check/adapted_v3.log",
+      "logSha256": "0ba4e6d0bab1bebb6ee2866dbe27341867a8767ca8820533cbb843d5f5d7dd79"
+    },
+    {
+      "name": "adapted_v4",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "pipeline_tools/adapt_meshy_motion_to_source.py",
+        "--preserve-shoulders",
+        "--preserve-right-forearm"
+      ],
+      "workingDirectory": "/dev/shm/5965ad90f4e4-replay-check",
+      "returnCode": 0,
+      "outputPath": "meshy_output/havenline-character-copy/adapted_candidate_v4/Havenline-Character1-Img2-Adapted-Copy-v4.glb",
+      "expectedSha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+      "actualSha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+      "fullFileBytesExactlyReproduced": true,
+      "builderSha256": "000ddf856e684b1505bc287beed16797f0602ef762957bdd5c0e33c9e8096e44",
+      "reusedRetargetDonorSha256": "310fa5e4d80312d48f208baaeb272408636684c26d11dd9f73e6836b165041d5",
+      "retargetRerun": false,
+      "logPath": "/dev/shm/5965ad90f4e4-replay-check/adapted_v4.log",
+      "logSha256": "ae721e97c78549fc5a165dd71eb35942dad79ff36be5115ff4691e9f20ef18ef",
+      "originalFilesUnchanged": true
+    }
+  ],
+  "originalFiles": [
+    {
+      "path": "source_assets/repo_Character1Fresh.glb",
+      "sha256Before": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+      "sha256After": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+      "bytesUnchanged": true
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/raw_meshy/rigged_character.glb",
+      "sha256Before": "7ea57d8b4cc8432b43dfcfd01bc5c8007872abca70ae343991a0fce07c4f30ef",
+      "sha256After": "7ea57d8b4cc8432b43dfcfd01bc5c8007872abca70ae343991a0fce07c4f30ef",
+      "bytesUnchanged": true
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/raw_meshy/walking_glb.glb",
+      "sha256Before": "7d7a0d6293d4218c023d6d8257eaca132d5012ab754bf88a1e558025651219e5",
+      "sha256After": "7d7a0d6293d4218c023d6d8257eaca132d5012ab754bf88a1e558025651219e5",
+      "bytesUnchanged": true
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/raw_meshy/running_glb.glb",
+      "sha256Before": "aff9bec65d2decfb675a90394b4e1951835d243072b1c474a81a733c6087854e",
+      "sha256After": "aff9bec65d2decfb675a90394b4e1951835d243072b1c474a81a733c6087854e",
+      "bytesUnchanged": true
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/retarget_trial/Havenline-Character1-Calibrated-Retarget-Trial.glb",
+      "sha256Before": "310fa5e4d80312d48f208baaeb272408636684c26d11dd9f73e6836b165041d5",
+      "sha256After": "310fa5e4d80312d48f208baaeb272408636684c26d11dd9f73e6836b165041d5",
+      "bytesUnchanged": true
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/adapted_candidate_v3/Havenline-Character1-Img2-Adapted-Copy-v3.glb",
+      "sha256Before": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95",
+      "sha256After": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95",
+      "bytesUnchanged": true
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/adapted_candidate_v4/Havenline-Character1-Img2-Adapted-Copy-v4.glb",
+      "sha256Before": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+      "sha256After": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+      "bytesUnchanged": true
+    }
+  ],
+  "originalFilesUnchanged": true,
+  "passed": true,
+  "copiedFileUpdates": [
+    {
+      "recordedUtc": "2026-11-30T05:11:18.499566+00:00",
+      "path": "pipeline_tools/adapt_meshy_motion_to_source.py",
+      "previousReplaySha256": "7b5c4c657100988283ef50518dbc09e52dc7f0f86afbd8d92851b7cb14a53ae7",
+      "newReplaySha256": "000ddf856e684b1505bc287beed16797f0602ef762957bdd5c0e33c9e8096e44",
+      "sourceSha256": "000ddf856e684b1505bc287beed16797f0602ef762957bdd5c0e33c9e8096e44",
+      "copiedByteForByte": true,
+      "purpose": "Revised v4 adaptation only; the verified retarget donor and local dependency were reused."
+    }
+  ],
+  "copiedFilesMeaning": "Initial v3 replay snapshot; subsequent copied builder revisions are recorded in copiedFileUpdates.",
+  "updatedUtc": "2026-11-30T05:11:34.150634+00:00"
+}

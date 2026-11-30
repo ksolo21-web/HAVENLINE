@@ -1,0 +1,624 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-11-30T05:13:45.002435+00:00",
+  "title": "Havenline Meshy / img2threejs copy-rig experiment",
+  "scope": "Reproducible experiment code and provenance checkpoint; separate copies only; no active game-asset replacement or deployment.",
+  "status": {
+    "codeCheckpoint": "PREPARED_FOR_DURABLE_GIT_CHECKPOINT",
+    "portableStandalonePackage": false,
+    "characterQuality": "PENDING_INDEPENDENT_REVIEW",
+    "approvedForRelease": false,
+    "currentCandidateId": "adapted_v4",
+    "currentCandidateSha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+    "nextRequiredAction": "Review the frozen v4 bytes with full-cycle collision and multi-angle motion evidence, including the Run right elbow; repair and retest any confirmed regression.",
+    "buildersAndNumericalVerificationReplayableWithDataArchiveAndPythonDependencies": true,
+    "fullCollisionReviewScriptsPortable": false,
+    "exportedBytesVerifiedByIsolatedReplay": true
+  },
+  "provenance": {
+    "requestedUrl": "https://x.com/NickDevFE/status/2095497040205631919?a=M1GsKgTQz83UX2oUy9I&s=19",
+    "canonicalPostUrl": "https://x.com/NickDevFE/status/2095497040205631919",
+    "retrievalBasis": "The indexed mirror identified the img2threejs v1.5.2 pipeline; direct X retrieval was unavailable. Technical interpretation was checked against upstream source and documentation.",
+    "mirrorUrl": "https://twiscan.com/en/x/NickDevFE/2095497040205631919",
+    "pipelineDocumentationUrl": "https://github.com/img2threejs/img2threejs/blob/main/docs/pipelines/character-rigging-animation-1.5.2.md",
+    "adaptationOfPipeline": "Existing source character and Meshy rig/motion service replace the post image-generation/vendor stage; pinned img2 tools perform intake, freeze/parity, clip sampling and measurements. VFX and runtime emission are outside this experiment."
+  },
+  "source": {
+    "repository": "ksolo21-web/HAVENLINE",
+    "branch": "trial/world-one-expansion-2026-11-26",
+    "commit": "fad3af0a45e94262737077ae513827b5042adb41",
+    "repositoryAssetPath": "HavenlineLevel1/assets/characters/Character1Fresh.glb",
+    "artifactId": "source",
+    "sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+    "vertexCount": 17981,
+    "referencedVertexCount": 17965,
+    "unusedVertexCount": 16,
+    "triangleCount": 25333,
+    "jointCount": 64,
+    "embeddedPngCount": 3,
+    "clips": [
+      "Idle",
+      "Run",
+      "Walk",
+      "FieldRun"
+    ],
+    "preservationRule": "Do not mutate the source or replace the active game asset; compare every new candidate against these exact source bytes."
+  },
+  "upstream": [
+    {
+      "name": "img2threejs/plugin-character",
+      "repository": "https://github.com/img2threejs/plugin-character.git",
+      "commit": "796dd9caf3f299958cf75b2294f54b37dc23ada9",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "img2threejs/img2 core harness",
+      "repository": "https://github.com/img2threejs/img2.git",
+      "commit": "76c6fd99912e4964c6df55dcfa25305eeb3db020",
+      "license": "Apache-2.0"
+    }
+  ],
+  "meshyOperation": {
+    "newRigJobs": 1,
+    "serviceTaskStatus": "SUCCEEDED",
+    "creditsSpent": 5,
+    "skeleton": "mixamo",
+    "heightMetres": 1.75,
+    "fingerRig": false,
+    "fingerRigReason": "Source hands are mitten-shaped.",
+    "input": "Separate source-surface-preserving GLB with prior rig removed.",
+    "outcome": "Service execution succeeded; returned candidate geometry/material parity and motion quality failed.",
+    "replayUsesExistingDownloads": true,
+    "newPaidOperationsInReplay": false,
+    "credentialsSignedUrlsAndPrivateReceiptsIncluded": false
+  },
+  "executedPipeline": [
+    "Freeze exact source via upstream rig_glb_reference and rig_mesh_parity plus raw accessor/material/image fingerprints.",
+    "Generate a new automatic rig and walking/running donor motion with Meshy on a separate unrigged copy.",
+    "Diagnose raw geometry bookkeeping changes and restore source surface bytes with an ordered triangle-corner correspondence and adjusted skeleton bind alignment.",
+    "Run exact preservation comparison, upstream clip sampling, full-vertex seam and cuff measurements at at least 120 Hz.",
+    "Run one bounded cuff weight trial, reject its new seam damage, retain the rejected artifact.",
+    "Retarget donor motion to the original fitted 64-joint rig; reject resulting lower-body/cuff motion defects.",
+    "Bound donor motion to original upper-limb rotation tracks; preserve confirmed contact-sensitive original tracks. V3 Walk comparison passed, but a dense Run scan found local right-elbow folds; v4 preserves the original right forearm in both clips.",
+    "Review each frozen candidate independently using actual full-cycle motion/collision evidence; keep approval pending until all mandatory gates pass."
+  ],
+  "currentCandidateBuilderObservation": {
+    "artifactId": "adapted_v4",
+    "builderReportPath": "evidence/adaptation_v4_report.json",
+    "donorBlendFraction": 0.25,
+    "sourceRigJointCount": 64,
+    "notSuccessfulFreshAutorig": true,
+    "changedWalkRotationNames": [
+      "Hand.L",
+      "Forearm.L",
+      "Hand.R"
+    ],
+    "changedRunRotationNames": [
+      "Hand.L",
+      "Forearm.L",
+      "Hand.R"
+    ],
+    "walkOriginalChannelsRetained": 177,
+    "runOriginalChannelsRetained": 177,
+    "totalChannelsPerClip": 180,
+    "clips": [
+      "Walk",
+      "Run"
+    ],
+    "cliFlags": [
+      "--preserve-shoulders",
+      "--preserve-right-forearm"
+    ],
+    "independentReviewStatus": "PENDING",
+    "note": "Builder observations and byte replay for v4 do not inherit final quality approval from an earlier candidate."
+  },
+  "independentlyVerifiedV1NumericalObservations": {
+    "artifactId": "adapted_v1",
+    "exactSourceGeometryMaterialImagesSkinBindNodePreservation": true,
+    "unchangedChannelsPerClip": 172,
+    "totalChannelsPerClip": 180,
+    "exactLowerVerticesAtEverySameTimeSample": 4245,
+    "restHeightCutoffMetres": 0.55,
+    "lowerMaxDifferenceMetres": 0.0,
+    "wholeSurfaceVerticesChanged": 4387,
+    "walk": {
+      "samples": 114,
+      "effectiveHz": 121.07142805597005,
+      "minSurfaceYMetres": 0.0014964973486460247,
+      "maxCoincidentSeparationMetres": 0.004144820261734408,
+      "maxSourceMotionDifferenceMetres": 0.13443727144188605
+    },
+    "run": {
+      "samples": 90,
+      "effectiveHz": 121.36363373315045,
+      "minSurfaceYMetres": 0.0029798474127363337,
+      "maxCoincidentSeparationMetres": 0.005960096744704736,
+      "maxSourceMotionDifferenceMetres": 0.15801041944055466
+    },
+    "cuffStrainAndPerFrameFloorMaxSeams": "Exactly source-equivalent",
+    "qualityOutcome": "Rejected by independent arm/coat collision review; numerical preservation did not establish motion quality."
+  },
+  "artifacts": [
+    {
+      "path": "source_assets/repo_Character1Fresh.glb",
+      "bytes": 12099408,
+      "sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+      "id": "source",
+      "status": "IMMUTABLE_COMPARATOR",
+      "note": "Selected active source; original geometry, fitted 64-joint rig and all four clips retained."
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/raw_meshy/rigged_character.glb",
+      "bytes": 11269296,
+      "sha256": "7ea57d8b4cc8432b43dfcfd01bc5c8007872abca70ae343991a0fce07c4f30ef",
+      "id": "raw_meshy_rig",
+      "status": "REJECTED",
+      "note": "Strict original geometry/material preservation failed; raw rig/motion did not meet motion quality."
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/raw_meshy/walking_glb.glb",
+      "bytes": 11361660,
+      "sha256": "7d7a0d6293d4218c023d6d8257eaca132d5012ab754bf88a1e558025651219e5",
+      "id": "raw_meshy_walk",
+      "status": "REJECTED_AS_FINAL_MOTION",
+      "note": "Retained as a motion donor and experiment input."
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/raw_meshy/running_glb.glb",
+      "bytes": 11341420,
+      "sha256": "aff9bec65d2decfb675a90394b4e1951835d243072b1c474a81a733c6087854e",
+      "id": "raw_meshy_run",
+      "status": "REJECTED_AS_FINAL_MOTION",
+      "note": "Retained as a motion donor and experiment input."
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/candidate/Havenline-Character1-Meshy-Img2-Copy.glb",
+      "bytes": 12462080,
+      "sha256": "fef7bd5849bf89468faaff036703686ea65727f3be3f5f6e6e45b2d4634a5d5b",
+      "id": "restored_28_joint_copy",
+      "status": "PRESERVATION_PASS_MOTION_REJECTED",
+      "note": "Original geometry/material/image bytes restored; raw motion still produces unsuitable boot deformation, stance and floor contact."
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/candidate/Havenline-Character1-Cuff-Trial.glb",
+      "bytes": 12893928,
+      "sha256": "a23d54994e6de844884d61dbdaf6441e4ad56b622fecb6cfe024708a84dcae1e",
+      "id": "cuff_weight_trial",
+      "status": "REJECTED",
+      "note": "Bounded 1,544-vertex cuff repair improved interior strain but introduced seam gaps and boundary distortion."
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/retarget_trial/Havenline-Character1-Calibrated-Retarget-Trial.glb",
+      "bytes": 12445264,
+      "sha256": "310fa5e4d80312d48f208baaeb272408636684c26d11dd9f73e6836b165041d5",
+      "id": "full_body_retarget",
+      "status": "REJECTED",
+      "note": "Original fitted rig/weights retained, but full donor motion causes floor penetration and cuff deformation."
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/adapted_candidate/Havenline-Character1-Img2-Adapted-Copy.glb",
+      "bytes": 12091924,
+      "sha256": "3cda6c8a2a8d962151b5eb6b2e706d23b7155635d43c043d50fab63883d3af13",
+      "id": "adapted_v1",
+      "status": "PRESERVATION_PASS_COLLISION_REJECTED",
+      "note": "Eight donor-blended shoulder/arm/hand rotations per clip; independent arm/coat collision failure despite exact lower-body preservation."
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/adapted_candidate_v2/Havenline-Character1-Img2-Adapted-Copy-v2.glb",
+      "bytes": 12077496,
+      "sha256": "6b670afe1ce683abc84c7dd5aa47bba27773b761f45ee32168451b9c8e01a502",
+      "id": "adapted_v2",
+      "status": "SUPERSEDED_AFTER_CONTACT_REGRESSION",
+      "note": "Four forearm/hand rotations per clip; resolved three introduced region collisions but worsened existing Walk right-cuff contact."
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/adapted_candidate_v3/Havenline-Character1-Img2-Adapted-Copy-v3.glb",
+      "bytes": 12075500,
+      "sha256": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95",
+      "id": "adapted_v3",
+      "status": "SUPERSEDED_AFTER_RUN_RIGHT_ELBOW_FOLDS",
+      "note": "Walk comparison passed. Dense Run review found eight new local right-elbow sleeve-fold pairs; original source had none in this region at two witnesses. Preserve the Walk result but do not approve the whole candidate.",
+      "reportedReview": {
+        "basis": "Independent dense scan finding relayed by the coordinating agent",
+        "walkComparison": "PASS",
+        "newRunRightElbowFoldPairs": 8,
+        "influencingGroups": [
+          "Forearm.R",
+          "UpperArm.R"
+        ],
+        "handWeightInfluence": 0,
+        "sourceRegionAtTwoWitnesses": "No corresponding pairs",
+        "overallCandidateApproved": false
+      }
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/adapted_candidate_v4/Havenline-Character1-Img2-Adapted-Copy-v4.glb",
+      "bytes": 12073888,
+      "sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+      "id": "adapted_v4",
+      "status": "PENDING_INDEPENDENT_REVIEW",
+      "note": "Preserves original Forearm.R in both clips; changes only Forearm.L, Hand.L and Hand.R. Exported bytes reproduce exactly in isolated replay; no final quality approval."
+    }
+  ],
+  "runtime": {
+    "recordedPython": "3.12.14",
+    "recordedNumpy": "2.3.5",
+    "recordedScipy": "1.17.0",
+    "upstreamBootstrap": "python pipeline_tools/bootstrap_img2.py",
+    "IMG2_HOME": "<experiment-root>/img2-runtime",
+    "portabilityLimitations": [
+      "Replay needs the manifest-listed data archive, installed NumPy/SciPy/Pillow and the pinned img2 source checkout.",
+      "The active full-surface collision review scripts retain workspace-specific paths and were not changed during review.",
+      "Earlier evidence remains staged outside the workspace and must be included in the durable evidence archive."
+    ],
+    "recordedPillow": "13.0.0",
+    "vendoredHelper": {
+      "purpose": "GLB reader/pose evaluator used by the retarget and adaptation builders",
+      "path": "pipeline_tools/deps/render_glb.py",
+      "sha256": "c6f5f43c9cf4e77cabd2daf7f80b8d3ce7d310925a2eaba32be1fd69b4eb723e",
+      "provenancePath": "pipeline_tools/deps/PROVENANCE.json",
+      "originalSourcePath": "/home/agent/.codex/skills/remote-skills/skill-6a9d730d8f088191adfd4c13f733409d/scripts/render_glb.py",
+      "originalSourceSkill": "character-rigging-critic",
+      "copiedByteForByte": true,
+      "installedSkillRequiredForNormalReplay": false,
+      "installedSkillChanged": false,
+      "renderingEntryPointsUsedByBuilders": false
+    },
+    "environmentSpecificCollisionReview": {
+      "status": "ACTIVE_REVIEW_NOT_PORTED_BY_THIS_CHECKPOINT",
+      "scripts": [
+        "pipeline_tools/full_surface_delta_scan.py",
+        "pipeline_tools/collision_region_diagnosis.py",
+        "pipeline_tools/conservative_aabb.py",
+        "pipeline_tools/conservative_aabb.cpp",
+        "pipeline_tools/verify_collision_revision.py",
+        "pipeline_tools/verify_v4_collision_revision.py"
+      ],
+      "requires": [
+        "Existing Blender/collision-review runtime",
+        "Workspace-specific source/candidate paths declared by full_surface_delta_scan.py",
+        "Prior evidence directories referenced by the revision checkers",
+        "g++ with C++17 support for conservative_aabb.cpp"
+      ],
+      "conservativeAabbWrapper": "pipeline_tools/conservative_aabb.py",
+      "conservativeAabbSource": "pipeline_tools/conservative_aabb.cpp",
+      "sharedLibraryCache": "System temporary directory, keyed by C++ source digest",
+      "modifiedByDocumentationReplayTask": false,
+      "reviewApprovalImplied": false
+    }
+  },
+  "codeFiles": [
+    {
+      "path": "pipeline_tools/bootstrap_img2.py",
+      "bytes": 2102,
+      "sha256": "79bda38803754e78993f47b730d346a729a68bb8aa85a5f287dc5045959b95a7"
+    },
+    {
+      "path": "pipeline_tools/img2_adapter.py",
+      "bytes": 17154,
+      "sha256": "9136814a71364eaef5f2130dfaa77c2df4bd1b2e5f9314330b8c9a02b642e15a"
+    },
+    {
+      "path": "pipeline_tools/validate_img2_adapter.py",
+      "bytes": 4825,
+      "sha256": "a325826d7c346bae206397eb36260be50512969701768b656b3d40066486ccfe"
+    },
+    {
+      "path": "pipeline_tools/preserving_meshy_rig.py",
+      "bytes": 20156,
+      "sha256": "04940bfc26df65e410d5c4e1b3fafd36b70be34779353506732f54a752f3df00"
+    },
+    {
+      "path": "pipeline_tools/cuff_weight_trial.py",
+      "bytes": 10289,
+      "sha256": "3b81e20498fe66284c3a3440872750ccb6b4862595b9137005528e19390d82ca"
+    },
+    {
+      "path": "pipeline_tools/retarget_meshy_motion.py",
+      "bytes": 6039,
+      "sha256": "d173fe88c93bfff24ee35a52ff4f01fccfb92d6a9f069de34eee0b89f8793ad9"
+    },
+    {
+      "path": "pipeline_tools/adapt_meshy_motion_to_source.py",
+      "bytes": 6905,
+      "sha256": "000ddf856e684b1505bc287beed16797f0602ef762957bdd5c0e33c9e8096e44"
+    },
+    {
+      "path": "pipeline_tools/full_surface_delta_scan.py",
+      "bytes": 20599,
+      "sha256": "d4ed3b60583dbce4fce5e5a9f9132da2ebd3f325742cad1ac836d0bb64f3b62b"
+    },
+    {
+      "path": "pipeline_tools/collision_region_diagnosis.py",
+      "bytes": 10175,
+      "sha256": "0cd6c496375cd213be8473502453e29700b935fdea8f01d435c030b21208aab5"
+    },
+    {
+      "path": "pipeline_tools/README.md",
+      "bytes": 13758,
+      "sha256": "af76c789e6b59bfc92f15bee9bd4f2361ae63459e88e9f6edb94d1161417030f"
+    },
+    {
+      "path": "pipeline_tools/deps/render_glb.py",
+      "bytes": 10878,
+      "sha256": "c6f5f43c9cf4e77cabd2daf7f80b8d3ce7d310925a2eaba32be1fd69b4eb723e"
+    },
+    {
+      "path": "pipeline_tools/deps/PROVENANCE.json",
+      "bytes": 755,
+      "sha256": "5e5df32eb646c1cdb710005a1331a884477a819d2ad79f6e831e357485c51f44"
+    },
+    {
+      "path": "pipeline_tools/skin_surface_scan.py",
+      "bytes": 7518,
+      "sha256": "b4cb145344ff60685e92a38e1cde00f0ca2b380454049c55b139e027033d3f5e"
+    },
+    {
+      "path": "pipeline_tools/source_motion_comparison.py",
+      "bytes": 5523,
+      "sha256": "bf09257d6e1810ecaa0616b1b8ebd8120e2fc7864442c1261525ed7d22e0166e"
+    },
+    {
+      "path": "pipeline_tools/verify_helper_pose_identity.py",
+      "bytes": 4243,
+      "sha256": "f41e814a9a4d0ebca0e35975e5860d2bb2be54bba9067b5f8215de0a395cef85"
+    },
+    {
+      "path": "pipeline_tools/conservative_aabb.py",
+      "bytes": 2390,
+      "sha256": "9e750f432139f8ee7cff86eb3395de55b1bfc914f946f38505eb3076c4f7dc9c"
+    },
+    {
+      "path": "pipeline_tools/conservative_aabb.cpp",
+      "bytes": 3352,
+      "sha256": "7cd28d739cfe2576754c9431dd25b633913f5e47f9f14fb371d9868b7e8fe589"
+    },
+    {
+      "path": "pipeline_tools/verify_collision_revision.py",
+      "bytes": 3409,
+      "sha256": "c7193f566b76dd7a89832a9fd58a845a17ff8e854f15f782234616784b4a2325"
+    },
+    {
+      "path": "pipeline_tools/verify_v4_collision_revision.py",
+      "bytes": 3167,
+      "sha256": "57bf92cef3c53c6eebddee1db9780f49b7e6a527ac13135221980fb4573d8338"
+    }
+  ],
+  "stagedCodeForCheckpoint": [],
+  "evidenceFiles": [
+    {
+      "path": "evidence/img2_source/execution-checkpoint.json",
+      "bytes": 1962,
+      "sha256": "41244f784ce3bd158cb10c51768777fe08a178724f7d1a946c84b46e17b44e9d"
+    },
+    {
+      "path": "evidence/img2_source/fingerprints.json",
+      "bytes": 5893,
+      "sha256": "f5aaf3229c3894698819be6e7fd321655109e9756a2b172c823554ebdc0f79e9"
+    },
+    {
+      "path": "evidence/img2_source/landmarks.json",
+      "bytes": 93,
+      "sha256": "8f7b2fd4c83dccd0090f2c7e64fd18f16852f68e3952f637f630d418aed2c8f5"
+    },
+    {
+      "path": "evidence/adapter_validation/adversarial-checks.json",
+      "bytes": 1480,
+      "sha256": "cd635c48f989feeba5a4329156fe179cc533acc7f542dc4ad3b48607212b3868"
+    },
+    {
+      "path": "evidence/img2_preserved_candidate/comparison.json",
+      "bytes": 1450,
+      "sha256": "8edd79ae65cf6ff95f3e449bbd52f774c14b3d75a07dc9b173e103343a7aa1dd"
+    },
+    {
+      "path": "evidence/cuff_trial/trial.json",
+      "bytes": 17794,
+      "sha256": "81d10bf252285bf225968086046ab3df114e29f2a506d9924997dbed90de76de"
+    },
+    {
+      "path": "evidence/cuff_trial/strain-and-seams.json",
+      "bytes": 3455,
+      "sha256": "b95a96287f5ae0c3dbe434bc576c76f82e0c4ac7a784b3a7bde20edd87cdb091"
+    },
+    {
+      "path": "evidence/img2_retarget_trial/comparison.json",
+      "bytes": 1450,
+      "sha256": "62679e2507c5cff72c855ef8e6c59b37fb43d55cd6cbaef55b47d71504f32a4a"
+    },
+    {
+      "path": "evidence/adaptation_report.json",
+      "bytes": 1601,
+      "sha256": "fe17db6a683d6ecbeeb05bd2316b148f0fbf6099c0ca7b1010101ce72760c392"
+    },
+    {
+      "path": "evidence/adaptation_v2_report.json",
+      "bytes": 1535,
+      "sha256": "f3108ac1b51b354af6febdd20619787c2cf1d1a1a7ddf4055d44a20212cce881"
+    },
+    {
+      "stagingPath": "/tmp/havenline-rig-current-evidence/adapted_candidate/execution-checkpoint.json",
+      "checkpointPath": "evidence/current/adapted_candidate/execution-checkpoint.json",
+      "bytes": 10048,
+      "sha256": "395a292602a7fd48309b0a418ac2db466cd33e5ffb3cbdcf0d49f31b499cec82"
+    },
+    {
+      "stagingPath": "/tmp/havenline-rig-current-evidence/adapted_candidate/source-motion-comparison.json",
+      "checkpointPath": "evidence/current/adapted_candidate/source-motion-comparison.json",
+      "bytes": 565247,
+      "sha256": "7f5329828ce5f4242ac40c529d8bae53e527ac22d0609c59d58cc6bdbc30f3b0"
+    },
+    {
+      "stagingPath": "/tmp/havenline-rig-current-evidence/adapted_candidate/surface-scan.json",
+      "checkpointPath": "evidence/current/adapted_candidate/surface-scan.json",
+      "bytes": 58442,
+      "sha256": "a8e2c9d99773a62f8403e0a8b5e5ae3c3171bbbc09366df57adf2f08bcc7b03b"
+    },
+    {
+      "stagingPath": "/tmp/havenline-rig-current-evidence/source-surface-scan.json",
+      "checkpointPath": "evidence/current/source-surface-scan.json",
+      "bytes": 58385,
+      "sha256": "126042fa2e52fa78db7f78476feefc0d9f71f8a953afd746403c85a559bd57c3"
+    },
+    {
+      "path": "evidence/portable_dependency_pose_identity.json",
+      "bytes": 3814,
+      "sha256": "bb45e2060edf2e8a7e4c087d1d2492dcc33653697b43be583c760ae642f7c435"
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/adapted_candidate_v3/Havenline-Character1-Img2-Adapted-Copy-v3.adaptation.json",
+      "bytes": 1754,
+      "sha256": "95cd6857ae3cd49ab3e518775cd5ac9bbc455012a1ddb42b19cdca0c1fe02056"
+    },
+    {
+      "path": "source_assets/Rig-release-gates.json",
+      "bytes": 1133,
+      "sha256": "2133f448196913663133148dc4f7d872c638b881cbcceaf60282769a1f6b413a"
+    },
+    {
+      "path": "evidence/replay_byte_identity.json",
+      "bytes": 7860,
+      "sha256": "529c752bd7dca5a97e9fff81fdd56e3a4854212450871047c50b4f3ae59a1639"
+    },
+    {
+      "path": "evidence/adaptation_v4_report.json",
+      "bytes": 1733,
+      "sha256": "6c7f5b186835e762b09186ff697baf3f0af8244e7d0b795d615bf268da8ca737"
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/adapted_candidate_v4/Havenline-Character1-Img2-Adapted-Copy-v4.adaptation.json",
+      "bytes": 1733,
+      "sha256": "6c7f5b186835e762b09186ff697baf3f0af8244e7d0b795d615bf268da8ca737"
+    }
+  ],
+  "validationScope": {
+    "upstreamToolSuitePreviouslyExecuted": {
+      "run": 235,
+      "passed": 221,
+      "skipped": 14,
+      "exitCode": 0,
+      "meaning": "Tooling validation only; not character approval."
+    },
+    "adapterAdversarialChecks": {
+      "evidence": "evidence/adapter_validation/adversarial-checks.json",
+      "cases": 5,
+      "checks": [
+        "Identical source passes exact preservation.",
+        "Vertex reordering fails strict bytes but passes supported reorder equivalence.",
+        "Reversed triangle winding fails topology equivalence.",
+        "Changed UV fails preservation.",
+        "Changed image bytes fail preservation even when geometry-only parity passes."
+      ]
+    },
+    "approvalRule": "Every mandatory evidence check must pass; project motion score must be at least 9.9/10 and each required dimension must also satisfy the user gate strictly above 9.0/10. Pending or untested evidence blocks approval.",
+    "helperPortability": {
+      "evidence": "evidence/portable_dependency_pose_identity.json",
+      "helperBytesExactlyEqual": true,
+      "posesCompared": 621,
+      "minimumClipSamplingHz": 120,
+      "sourceClipsCompared": [
+        "Idle",
+        "Run",
+        "Walk",
+        "FieldRun"
+      ],
+      "candidateClipsCompared": [
+        "Walk",
+        "Run"
+      ],
+      "restPosesCompared": 2,
+      "exactGlobalMatricesPositionsNormals": true,
+      "maxPositionDifferenceMetres": 0.0,
+      "candidateAndSourceBytesUnchanged": true,
+      "scannerImportsResolveProjectLocally": true,
+      "builderImportChangeProof": {
+        "pipeline_tools/retarget_meshy_motion.py": {
+          "previousSha256": "80b8660e0234cc71085b6a7ba8a05005bbf48ce87e427aa4c74803691226202a",
+          "currentSha256": "d173fe88c93bfff24ee35a52ff4f01fccfb92d6a9f069de34eee0b89f8793ad9",
+          "onlyImportPathChanged": true
+        },
+        "pipeline_tools/adapt_meshy_motion_to_source.py": {
+          "previousSha256": "06e919c33dccd33cd402d30270c58e7fed53c2c0e7c6ec3fc9cd7392134be13d",
+          "currentSha256": "7b5c4c657100988283ef50518dbc09e52dc7f0f86afbd8d92851b7cb14a53ae7",
+          "onlyImportPathChanged": true
+        }
+      },
+      "meaning": "Dependency identity only; no inherited character-quality approval.",
+      "candidateArtifactId": "adapted_v3",
+      "builderImportChangeProofScope": "Historical initial helper-portability change; later adaptation revisions are represented by the current codeFiles hashes and isolated replay stages."
+    },
+    "projectMotionMinimum": 9.9,
+    "userQualityThreshold": {
+      "value": 9.0,
+      "operator": "strictly_greater_than"
+    },
+    "projectThresholdEvidence": "source_assets/Rig-release-gates.json",
+    "isolatedExportByteReplay": {
+      "evidence": "evidence/replay_byte_identity.json",
+      "passed": true,
+      "workspace": "/dev/shm/5965ad90f4e4-replay-check",
+      "copiedOnlyBuildersAndLocalDependency": true,
+      "stages": [
+        {
+          "name": "retarget",
+          "returnCode": 0,
+          "expectedSha256": "310fa5e4d80312d48f208baaeb272408636684c26d11dd9f73e6836b165041d5",
+          "actualSha256": "310fa5e4d80312d48f208baaeb272408636684c26d11dd9f73e6836b165041d5",
+          "fullFileBytesExactlyReproduced": true
+        },
+        {
+          "name": "adapted_v3",
+          "returnCode": 0,
+          "expectedSha256": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95",
+          "actualSha256": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95",
+          "fullFileBytesExactlyReproduced": true
+        },
+        {
+          "name": "adapted_v4",
+          "returnCode": 0,
+          "expectedSha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+          "actualSha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75",
+          "fullFileBytesExactlyReproduced": true
+        }
+      ],
+      "originalInputsAndFrozenOutputsUnchanged": true,
+      "v4ReusedVerifiedRetargetWithoutRerun": true,
+      "newPaidOperations": 0,
+      "runtimeChanges": false,
+      "meaning": "Exact reproduction of exported retarget, v3 and v4 GLBs; no character-quality approval implied."
+    }
+  },
+  "knownLimitations": [
+    "rig_glb_reference extracts an existing skeleton and does not autorig arbitrary unrigged geometry.",
+    "A tolerant donor-corner correspondence is not an exact-buffer proof; exact preservation is measured after source buffers are restored.",
+    "The six-joint upstream landmark sampler does not certify full-surface contact, sliding, clipping or rendered motion.",
+    "anim_action_design produces landmark trajectories rather than finished joint-animated GLBs.",
+    "Four of the pinned upstream gate twelve inputs lack producers; aggregate blocking=false is not a local release approval.",
+    "Original scale/garment controls and source seam metrics are retained as reviewed source behavior; numerical observations alone do not establish a new defect.",
+    "Adapted candidates contain only Walk and Run; original source retains Idle and FieldRun as well."
+  ],
+  "currentBlockers": [
+    "Frozen v4 still needs complete independent collision and rendered motion review, including the Run right elbow and all changed upper limbs. V3 Walk comparison remains passed; its Run fold failure caused the supersession.",
+    "Full-cycle motion, feet/knees/cuffs, loop transitions and appearance require actual evidence and the separate critic verdict; no final passing score is recorded.",
+    "Include the manifest-listed data and current evidence archive in the durable checkpoint. Builders and numerical verification are replayable with installed Python dependencies and pinned upstream sources; full collision review retains documented workspace setup."
+  ],
+  "excludedFromPublicRecord": [
+    "Service credentials",
+    "Signed or expiring download URLs",
+    "Private service receipts"
+  ],
+  "copiedScannerProvenance": [
+    {
+      "checkpointPath": "pipeline_tools/skin_surface_scan.py",
+      "originalStagingPath": "/tmp/havenline-rig-current-evidence/pipeline_tools/skin_surface_scan.py",
+      "sha256": "b4cb145344ff60685e92a38e1cde00f0ca2b380454049c55b139e027033d3f5e",
+      "copiedByteForByte": true
+    },
+    {
+      "checkpointPath": "pipeline_tools/source_motion_comparison.py",
+      "originalStagingPath": "/tmp/havenline-rig-current-evidence/pipeline_tools/source_motion_comparison.py",
+      "sha256": "bf09257d6e1810ecaa0616b1b8ebd8120e2fc7864442c1261525ed7d22e0166e",
+      "copiedByteForByte": true
+    }
+  ]
+}

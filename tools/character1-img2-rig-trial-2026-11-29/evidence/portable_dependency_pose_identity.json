@@ -1,0 +1,118 @@
+{
+  "scope": "Helper portability identity only; not a character quality approval",
+  "referenceHelper": {
+    "path": "/home/agent/.codex/skills/remote-skills/skill-6a9d730d8f088191adfd4c13f733409d/scripts/render_glb.py",
+    "sha256": "c6f5f43c9cf4e77cabd2daf7f80b8d3ce7d310925a2eaba32be1fd69b4eb723e"
+  },
+  "copiedHelper": {
+    "path": "/workspace/scratch/5965ad90f4e4/pipeline_tools/deps/render_glb.py",
+    "sha256": "c6f5f43c9cf4e77cabd2daf7f80b8d3ce7d310925a2eaba32be1fd69b4eb723e"
+  },
+  "helperBytesExactlyEqual": true,
+  "minimumSamplingHz": 120.0,
+  "files": [
+    {
+      "path": "source_assets/repo_Character1Fresh.glb",
+      "sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+      "clips": [
+        {
+          "name": "Rest",
+          "samples": 1,
+          "effectiveHz": null,
+          "exactGlobalMatrices": true,
+          "exactVertexPositions": true,
+          "exactVertexNormals": true,
+          "allFinite": true,
+          "maxPositionDifferenceMetres": 0.0,
+          "maxNormalDifference": 0.0
+        },
+        {
+          "name": "Idle",
+          "samples": 121,
+          "effectiveHz": 120.0,
+          "exactGlobalMatrices": true,
+          "exactVertexPositions": true,
+          "exactVertexNormals": true,
+          "allFinite": true,
+          "maxPositionDifferenceMetres": 0.0,
+          "maxNormalDifference": 0.0
+        },
+        {
+          "name": "Run",
+          "samples": 90,
+          "effectiveHz": 121.36363373315045,
+          "exactGlobalMatrices": true,
+          "exactVertexPositions": true,
+          "exactVertexNormals": true,
+          "allFinite": true,
+          "maxPositionDifferenceMetres": 0.0,
+          "maxNormalDifference": 0.0
+        },
+        {
+          "name": "Walk",
+          "samples": 114,
+          "effectiveHz": 121.07142805597005,
+          "exactGlobalMatrices": true,
+          "exactVertexPositions": true,
+          "exactVertexNormals": true,
+          "allFinite": true,
+          "maxPositionDifferenceMetres": 0.0,
+          "maxNormalDifference": 0.0
+        },
+        {
+          "name": "FieldRun",
+          "samples": 90,
+          "effectiveHz": 121.36363373315045,
+          "exactGlobalMatrices": true,
+          "exactVertexPositions": true,
+          "exactVertexNormals": true,
+          "allFinite": true,
+          "maxPositionDifferenceMetres": 0.0,
+          "maxNormalDifference": 0.0
+        }
+      ],
+      "fileBytesUnchanged": true
+    },
+    {
+      "path": "meshy_output/havenline-character-copy/adapted_candidate_v3/Havenline-Character1-Img2-Adapted-Copy-v3.glb",
+      "sha256": "a71a6e56cb86905a9579c4e96b6d32ccaddc0a78497f391b62b637d250cbed95",
+      "clips": [
+        {
+          "name": "Rest",
+          "samples": 1,
+          "effectiveHz": null,
+          "exactGlobalMatrices": true,
+          "exactVertexPositions": true,
+          "exactVertexNormals": true,
+          "allFinite": true,
+          "maxPositionDifferenceMetres": 0.0,
+          "maxNormalDifference": 0.0
+        },
+        {
+          "name": "Walk",
+          "samples": 114,
+          "effectiveHz": 121.07142805597005,
+          "exactGlobalMatrices": true,
+          "exactVertexPositions": true,
+          "exactVertexNormals": true,
+          "allFinite": true,
+          "maxPositionDifferenceMetres": 0.0,
+          "maxNormalDifference": 0.0
+        },
+        {
+          "name": "Run",
+          "samples": 90,
+          "effectiveHz": 121.36363373315045,
+          "exactGlobalMatrices": true,
+          "exactVertexPositions": true,
+          "exactVertexNormals": true,
+          "allFinite": true,
+          "maxPositionDifferenceMetres": 0.0,
+          "maxNormalDifference": 0.0
+        }
+      ],
+      "fileBytesUnchanged": true
+    }
+  ],
+  "passed": true
+}

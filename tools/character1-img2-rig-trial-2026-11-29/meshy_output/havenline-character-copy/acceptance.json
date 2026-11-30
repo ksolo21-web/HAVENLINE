@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "task": "Rig a separate copy of current Havenline Character 1 using Meshy with the img2threejs character pipeline",
+  "source": {
+    "repository": "ksolo21-web/HAVENLINE",
+    "revision": "fad3af0a45e94262737077ae513827b5042adb41",
+    "path": "HavenlineLevel1/assets/characters/Character1Fresh.glb",
+    "sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4"
+  },
+  "deliverables": [
+    "Separate rigged GLB copy",
+    "Bundled walk and run clips",
+    "Actual rendered multi-angle and motion evidence",
+    "Independent review and reproducible checkpoint"
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "Identify linked pipeline and execute its applicable tools from pinned source",
+      "status": "PASS"
+    },
+    {
+      "id": "R2",
+      "description": "Resolve exact currently used character, preserve original bytes, work only on a copy",
+      "status": "PASS"
+    },
+    {
+      "id": "R3",
+      "description": "Preserve original geometry, UVs, textures and appearance; document any transform normalization and verify parity",
+      "status": "PASS"
+    },
+    {
+      "id": "R4",
+      "description": "Export usable fitted rig copy with adapted walk/run clips; distinguish it from the rejected fresh automatic rig",
+      "status": "PASS"
+    },
+    {
+      "id": "R5",
+      "description": "Evaluate all supplied candidate clips at 120 Hz, full cycles, both lower limbs, weighted forefoot flex, seams and clothing",
+      "status": "IN_PROGRESS"
+    },
+    {
+      "id": "R6",
+      "description": "Capture actual front/back/both sides/front-and-back three-quarter and relevant closeups/playback",
+      "status": "PENDING"
+    },
+    {
+      "id": "R7",
+      "description": "Independent critic reviews frozen exports; all mandatory ledger checks pass; motion >=9.9 and exact design preservation, target 10; no material/style changes",
+      "status": "IN_PROGRESS"
+    },
+    {
+      "id": "R8",
+      "description": "Save exact deliverable, source provenance, task IDs, evidence and resumable checkpoint durably",
+      "status": "PENDING"
+    }
+  ],
+  "boundaries": [
+    "Original character and existing game work remain untouched",
+    "No runtime replacement or production approval is implied by this isolated rig trial",
+    "Source clips retained for comparison; new walk/run clips are evaluated in their actual playback mode",
+    "Do not claim existing custom garment/finger capabilities preserved unless verified in the new rig",
+    "No skipped, missing or failed check is a PASS"
+  ],
+  "dependencies": {
+    "R1": [],
+    "R2": [],
+    "R3": [
+      "R2"
+    ],
+    "R4": [
+      "R1",
+      "R3"
+    ],
+    "R5": [
+      "R4"
+    ],
+    "R6": [
+      "R4"
+    ],
+    "R7": [
+      "R3",
+      "R5",
+      "R6"
+    ],
+    "R8": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7"
+    ]
+  },
+  "next_action": "Finish v4 204-pose surface collision and shared-contact extent scan; independent Run/transition review with verified-identical prior Walk evidence; save exact files and Git checkpoint.",
+  "threshold_basis": "Current Character1 Rig-release-gates.json requires 9.9; original source historical 9.9 is baseline only, not candidate approval",
+  "implementation_decision": "Preserve fitted 64-joint rig and original skinning. In each clip, preserve 177 of 180 original channels including all shoulders, upper arms, right forearm, lower-body, root, scale and garment corrections. Blend 25% Meshy only into left forearm and both hand rotations."
+}

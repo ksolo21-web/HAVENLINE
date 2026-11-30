@@ -1,0 +1,56 @@
+{
+  "status": "ADAPTED_COPY_V4_UNDER_INDEPENDENT_REVIEW",
+  "source_sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+  "static_copy_sha256": "c7b0ca08854395f3e86abee3cb323c1e5d851a09fcb65afa6b4d597db852661f",
+  "rigging_task_id": "01a22ab5-1d0e-73b1-8fad-7c4cd9bc13f7",
+  "mesh_provider": "Meshy",
+  "rig_parameters": {
+    "height_meters": 1.75,
+    "skeleton_template": "mixamo",
+    "include_fingers": false
+  },
+  "estimated_credits": 5,
+  "estimated_credits_source": "https://docs.meshy.ai/en/api/pricing",
+  "balance_before": 6980,
+  "consumed_credits": 5,
+  "original_unchanged": true,
+  "reviewer": "/root/rig_critic",
+  "next_action": "Finish v4 204-pose surface collision and shared-contact extent scan; independent Run/transition review with verified-identical prior Walk evidence; save exact files and Git checkpoint.",
+  "not_approved": [
+    "candidate rig",
+    "animations",
+    "runtime replacement",
+    "game integration"
+  ],
+  "raw_rig_sha256": "7ea57d8b4cc8432b43dfcfd01bc5c8007872abca70ae343991a0fce07c4f30ef",
+  "raw_walk_sha256": "7d7a0d6293d4218c023d6d8257eaca132d5012ab754bf88a1e558025651219e5",
+  "raw_run_sha256": "aff9bec65d2decfb675a90394b4e1951835d243072b1c474a81a733c6087854e",
+  "defects": [
+    {
+      "id": "P1",
+      "finding": "Raw service output removed 16 unreferenced vertices and split 8 seam vertices, recentered positions, reordered attributes and changed doubleSided.",
+      "status": "REPAIRED_AND_VERIFIED",
+      "remedy": "Original position, normal, UV, index, texture and material data are exactly preserved in restored and adapted copies."
+    },
+    {
+      "id": "M1",
+      "finding": "Fresh Meshy rig penetrates the floor by approximately 3.3 cm and deforms fitted garment/boot controls.",
+      "status": "FRESH_RIG_REJECTED",
+      "remedy": "Use existing fitted rig for the separately identified adaptation experiment."
+    },
+    {
+      "id": "M2",
+      "finding": "V1 upper-arm adaptation introduces confirmed sleeve/coat intersections. V2 resolves three region crossings but increases an existing right-cuff contact in Walk.",
+      "status": "V4_REPAIR_UNDER_REVIEW",
+      "remedy": "Preserve shoulders and upper arms, and original right forearm in both Walk and Run; v3 introduced right-elbow local sleeve folds in Run and is superseded."
+    }
+  ],
+  "active_candidate": {
+    "path": "adapted_candidate_v4/Havenline-Character1-Img2-Adapted-Copy-v4.glb",
+    "sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75"
+  },
+  "repair_strategy": "Preserve fitted 64-joint rig and original skinning. In each clip, preserve 177 of 180 original channels including all shoulders, upper arms, right forearm, lower-body, root, scale and garment corrections. Blend 25% Meshy only into left forearm and both hand rotations.",
+  "preservation": "PASS: v4 strict upstream buffer parity and exact texture/material checks.",
+  "contact": "At120Hz+, Walk+1.4965mm Run+2.9798mm; lowerbody surface identical tosource",
+  "release": "PENDING fresh independent whole-rig review; no runtime replacement."
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "existing-fitted-rig-with-bounded-Meshy-upperbody-adaptation",
+  "not_a_successful_fresh_autorig": true,
+  "source_sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4",
+  "donor_sha256": "310fa5e4d80312d48f208baaeb272408636684c26d11dd9f73e6836b165041d5",
+  "blend_fraction": 0.25,
+  "affected_rotations": [
+    "Hand.L",
+    "Forearm.L",
+    "Hand.R",
+    "Forearm.R"
+  ],
+  "original_lower_body_root_scale_and_garment_tracks": "byte-identical accessors and original timing",
+  "original_geometry_normals_uv_indices_materials_images_weights": "byte-identical",
+  "clips": [
+    {
+      "name": "Walk",
+      "duration": 0.9333333373069763,
+      "changed_rotation_tracks": 3,
+      "changed_rotation_names": [
+        "Hand.L",
+        "Forearm.L",
+        "Hand.R"
+      ],
+      "preserved_original_channels": 177,
+      "new_sample_count": 114,
+      "floor_min": 0.0014964986006975357,
+      "maximum_floor_minimum": 0.00182185713956564,
+      "maximum_lower_surface_difference_m": 0
+    },
+    {
+      "name": "Run",
+      "duration": 0.7333333492279053,
+      "changed_rotation_tracks": 3,
+      "changed_rotation_names": [
+        "Hand.L",
+        "Forearm.L",
+        "Hand.R"
+      ],
+      "preserved_original_channels": 177,
+      "new_sample_count": 90,
+      "floor_min": 0.002979831417296623,
+      "maximum_floor_minimum": 0.019538650969029354,
+      "maximum_lower_surface_difference_m": 0
+    }
+  ],
+  "approval": "PENDING_INDEPENDENT_REVIEW",
+  "candidate": "/workspace/scratch/5965ad90f4e4/meshy_output/havenline-character-copy/adapted_candidate_v4/Havenline-Character1-Img2-Adapted-Copy-v4.glb",
+  "sha256": "0a164a31f353e4b249e9084e27100fb76e200b3a81396c9dd4c01f4c864d6f75"
+}
