@@ -1,0 +1,283 @@
+{
+  "schema": "havenline-coat-a-source-blocker-manifest-v1",
+  "recorded_at_utc": "2026-11-30T12:20:00Z",
+  "agent": "Loom art/rigging continuation",
+  "branch": "art/character1-slender-rig-trial-2026-11-30",
+  "branch_head_before_this_record": "974103b57f694c3b405077bc168075e81a2a8d2f",
+  "remote_same_branch_observed": "974103b57f694c3b405077bc168075e81a2a8d2f",
+  "status": "BLOCKED_SOURCE_BYTES_ABSENT",
+  "warden_candidate": false,
+  "self_approved": false,
+  "approval_allowed": false,
+  "reason": "Character 1 Coat A source A GLB is not in this checkout, this VM, GitHub releases, or the reachable stores. Obtaining it requires the private Meshy model or the unpublished data archive. No substitute model was used. No hand repair, rebind, probe, or motion capture was run.",
+  "protected_paths_not_modified": [
+    "HavenlineLevel1/assets/characters/Character1.glb",
+    "HavenlineGodot/assets/characters/Character1.glb"
+  ],
+  "main_not_pushed": true,
+  "pull_request_into_main": false,
+  "force_push": false,
+  "paid_meshy_jobs": 0,
+  "shas_read": [
+    {
+      "kind": "commit",
+      "ref": "HEAD and origin/art/character1-slender-rig-trial-2026-11-30",
+      "sha": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "extent": "commit metadata, --stat, and the files listed below. Message: Checkpoint bounded hand repair and selected A rig under independent review. AuthorDate 2026-11-30 06:46:35 -0500."
+    },
+    {
+      "kind": "commit",
+      "ref": "parent log only",
+      "sha": "0f354dad0e0721ca67faa8932c55135011cce5da",
+      "extent": "subject and date only: Checkpoint selected A offline rig tools and unapproved body motion trial, 2026-11-30 06:25:34 -0500."
+    },
+    {
+      "kind": "commit",
+      "ref": "parent log only",
+      "sha": "5f03b78c0ff24fad1508fe746598151417cdb9c3",
+      "extent": "subject and date only: Record slender Character1 source choice and rigging connection blockers, 2026-11-30 05:56:39 -0500."
+    },
+    {
+      "kind": "commit",
+      "ref": "parent log only",
+      "sha": "5258629cd4e53ab1bdae06e73c13e412aa59c0ec",
+      "extent": "subject and date only: Prepare isolated slender Character 1 fresh-rig source choice and CLI checkpoint, 2026-11-30 05:43:28 -0500."
+    },
+    {
+      "kind": "pull_request_head",
+      "ref": "PR #109 docs/pet-combos-navigation-display-2026-11-28",
+      "sha": "98cd3500942cb3884fa89907ce67128516e86d21",
+      "extent": "Live open draft head fetched this run. PR body still narrates older heads c9e21904fde02d20efdebf625451a1d4814695d5 and 0a7587cf3e89397a760be4b4c606c54ad09d0e02. Base main recorded by the API as a4e643aeb563b6f9cfda8b840c0651d13326eec8."
+    },
+    {
+      "kind": "git_blob",
+      "path": "AGENTS.md",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "0192d2e0ef91dfe4c7eba8db6309d86e810caaba",
+      "extent": "Lines 1-80 of the branch copy (V3.1 production bootstrap). Not the PR #109 consolidation entrypoint."
+    },
+    {
+      "kind": "git_blob",
+      "path": "AGENTS.md",
+      "commit": "98cd3500942cb3884fa89907ce67128516e86d21",
+      "sha": "006280ba7c669445632767d9feea97926845ea90",
+      "extent": "Full file from PR #109 head."
+    },
+    {
+      "kind": "git_blob",
+      "path": "Docs/Production/SURVIVOR_HUNTING_TOOLS_AND_RIGGING.md",
+      "commit": "98cd3500942cb3884fa89907ce67128516e86d21",
+      "sha": "a99882d6bab15a38078ecddd53bc6b37e2a9cf68",
+      "extent": "Full file from PR #109 head."
+    },
+    {
+      "kind": "git_blob",
+      "path": "Docs/Production/T06/PLAYABLE_ROSTER_AND_VEHICLES.md",
+      "commit": "98cd3500942cb3884fa89907ce67128516e86d21",
+      "sha": "95bb62424456d2add81fad81f13bf0c9d241a0ff",
+      "extent": "Full file from PR #109 head."
+    },
+    {
+      "kind": "git_blob",
+      "path": "Docs/Production/REFERENCE_ACCEPTANCE_STANDARD.md",
+      "commit": "98cd3500942cb3884fa89907ce67128516e86d21",
+      "sha": "4cf642b3171c54faad7f9f7af9e0377c14e04f8d",
+      "extent": "Full file from PR #109 head. Absent from this art branch tree."
+    },
+    {
+      "kind": "git_blob",
+      "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+      "commit": "98cd3500942cb3884fa89907ce67128516e86d21",
+      "sha": "1b4e9417de1375f654c66a984731545f4bfed7b3",
+      "extent": "Full file from PR #109 head. policy_id havenline-reference-acceptance-2026-11-27. Absent from this art branch tree."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/pipeline_tools/OFFLINE_RIG_WORKFLOW.md",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "4c7ec0dc76cff4cbf11dbd6ce9dec9211ef906c5",
+      "extent": "Full file."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/selected-a-local-rig-checkpoint.json",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "42aeb9e6a22918a9edd8b9578d1fa2a61b1817a5",
+      "extent": "Full file. Status IN_PROGRESS_NOT_APPROVED."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/repaired-rig-v03-checkpoint.json",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "7965f6f83f3d8a60d272e4933d8628757ab1f38b",
+      "extent": "Full file. Hash-only checkpoint. Status RIG_BUILT_FULL_REVIEW_IN_PROGRESS_NOT_APPROVED."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/pipeline_tools/HAND_PATCH_CONTRACT.md",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "3d23a85b32b0d3e8cb8a14310e09a105292a88a8",
+      "extent": "Full file."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/README.md",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "174eaced418766f74df2b11fd545a03beb197ce8",
+      "extent": "Full file. States GLBs are separate data artifacts and are not in the code checkpoint."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/source_identity/SOURCE_SELECTION.md",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "31d540895bce9dca342080fcd0115876cf54df38",
+      "extent": "Full file."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/source_identity/meshy-source-metadata.json",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "231b295fd42bb254016551869616d0192f1d29f1",
+      "extent": "Full file. License private. Signed URLs excluded."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/source_identity/candidate_a/geometry-identity.json",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "20666517f0e07f9e35f94e3ba37ccf767b13223d",
+      "extent": "Full file."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/source_identity/source-selection-report.json",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "f4e8c26c7fa706dbf7020a5b31f4a86f0390ab10",
+      "extent": "Located and identity-checked via git blob. Content used through SOURCE_SELECTION.md and geometry-identity.json."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/resumption-connection-blocked.json",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "2352a86638cf5717db04493e53da7ea4de63bb6c",
+      "extent": "Full file. Names the unpublished data archive."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/checkpoint-files.json",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "ddfa169a3d84cfde64581de2be3257261acde466",
+      "extent": "Full file. Privacy validation excludes source binaries."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/local_rig/hand_repair_review.py",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "0d5394b835d055cbcccf44c09440cd858a0d0458",
+      "extent": "Full file."
+    },
+    {
+      "kind": "git_blob",
+      "path": "tools/character1-slender-rig-trial-2026-11-30/local_rig/hand_repair_build.py",
+      "commit": "974103b57f694c3b405077bc168075e81a2a8d2f",
+      "sha": "c91226d0d8da23e00e0fcbfa0f00e7539056ae10",
+      "extent": "Lines 1-80 and 330-428, including the declared hand region boxes and save path. Middle slot-construction body was not line-read."
+    }
+  ],
+  "source_a_expected": {
+    "label": "A",
+    "name": "Arctic Aviator",
+    "meshy_task_id": "01a011c7-d13a-74a3-aff4-45e8890012d9",
+    "workflow_path": "tools/character1-slender-rig-trial-2026-11-30/source/01a011c7-d13a-74a3-aff4-45e8890012d9.glb",
+    "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+    "file_bytes": 49634344,
+    "vertices": 100351,
+    "triangles": 180532,
+    "source_height_y": 1.901645004749298,
+    "license": "private",
+    "signed_urls_in_repo": false,
+    "present_on_this_machine": false,
+    "sha256_verified_this_run": false
+  },
+  "also_missing_binaries_named_by_checkpoints": [
+    {
+      "name": "Slender-Character1-Preflight-Checkpoint-2026-11-30.zip",
+      "sha256": "a885d086c2df51fcc9b91524a10a5d807cdc2505d4b4462d7383511ce9fd7bf1",
+      "where_named": "tools/character1-slender-rig-trial-2026-11-30/resumption-connection-blocked.json"
+    },
+    {
+      "name": "repaired copy GLB",
+      "sha256": "7277f1519849d57bc11abcdbb6bc44b658da5026621c101ea488fae06578f32c",
+      "where_named": "repaired-rig-v03-checkpoint.json repaired_copy_sha256"
+    },
+    {
+      "name": "rig v03 GLB",
+      "sha256": "4d8ed29fd568c6689c33d8e18d5f6f3b7998fd2a5eb370a6102c482ba24d9c7a",
+      "where_named": "repaired-rig-v03-checkpoint.json rig_v03_sha256"
+    },
+    {
+      "name": "body trial GLB",
+      "sha256": "949d6b6adb76f9d1e9f528d193b074acc4e43fddadf57bf52d1645a4bd39ad7d",
+      "where_named": "selected-a-local-rig-checkpoint.json body_trial_sha256"
+    },
+    {
+      "name": "local_rig/hand_repair_candidate_v01.glb",
+      "where_named": "local_rig/hand_repair_review.py",
+      "present": false
+    },
+    {
+      "name": "local_rig/hand_repair_append_arrays.npz",
+      "where_named": "local_rig/hand_repair_build.py",
+      "present": false
+    },
+    {
+      "name": "local_rig/hand_repair_scope.json",
+      "where_named": "local_rig/hand_repair_build.py",
+      "present": false
+    }
+  ],
+  "search_performed": [
+    "git fetch --all; this branch remote head equals 974103b5",
+    "No source/ directory under tools/character1-slender-rig-trial-2026-11-30",
+    "No tracked path named 01a011c7",
+    "Filesystem walk of /agent /opt /tmp /home /cursor found no file of 49634344 bytes and no filename containing 01a011c7 or a856ed67",
+    "GitHub code search for the archive name returned 0 hits in ksolo21-web/HAVENLINE",
+    "gh release list and the releases API returned 0 releases",
+    "No MESHY credential in the environment",
+    "User, bot, and this-run stores contain no GLB",
+    "Existing Character1.glb files are different sizes (HavenlineLevel1 8821196 bytes, HavenlineGodot 7644144 bytes, Character1Fresh 12099408 bytes) and were not substituted"
+  ],
+  "what_must_be_supplied_to_continue": [
+    "The exact source file tools/character1-slender-rig-trial-2026-11-30/source/01a011c7-d13a-74a3-aff4-45e8890012d9.glb with SHA-256 a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634 and length 49634344, or the archive Slender-Character1-Preflight-Checkpoint-2026-11-30.zip with SHA-256 a885d086c2df51fcc9b91524a10a5d807cdc2505d4b4462d7383511ce9fd7bf1 that contains that file",
+    "Place it where this branch's workflow reads it. Do not replace HavenlineLevel1/assets/characters/Character1.glb",
+    "Blender headless and Godot 4.7.2 headless are also absent from this VM (python3 and ffmpeg are present). They are a second blocker after the source bytes exist"
+  ],
+  "work_not_done": [
+    "SHA-256 before/after of the original source",
+    "Copy-only five-digit hand topology repair",
+    "Mobile 20-30k triangle / <=2048 texture reduction",
+    "Rebind to local_rig finger bones",
+    "Scale decision applied",
+    "Per-digit flex probe and contact sheets",
+    "Idle/walk/run/chop/mine/carry/attack motion captures at orthographic size 13.0 and 6.5"
+  ],
+  "scale_note": "The workflow records source height 1.901645004749298 and has not scaled the actor to 1.75 m. This run applied no scale because the mesh was absent.",
+  "prior_hand_region_declared_in_script_not_rerun": {
+    "left_hand": {"bounds_min": [0.63, 0.35, -0.13], "bounds_max": [0.89, 0.51, 0.095]},
+    "right_hand": {"bounds_min": [-0.89, 0.35, -0.13], "bounds_max": [-0.63, 0.51, 0.095]},
+    "method_in_script": "six 3mm rounded-root slots, copy-only, original rows retained",
+    "checkpoint_claim_not_reproduced": "671 original faces replaced, 183736 final faces, 0 boundary edges, 0 nonmanifold edges, 68 joints. Those numbers are prior checkpoint text. This run did not rebuild or measure them."
+  },
+  "kaleb_decisions_still_open": [
+    "Belt: source A is documented as the bright blue coat with a brown waist belt. Source B is the darker unbelted variant. This branch selected A. A search of Docs/Design markdown on this branch did not find a document titled as a 24 Nov no-belt lock. Older 26 Nov compact-character notes treat a brown belt as part of that different, smaller Character 1. Kaleb still needs to confirm whether Coat A's brown belt stays.",
+    "Orange trim: 26 Nov compact-character fidelity notes describe orange shoulders, zipper and hem on the approved compact coat. Source A's metadata prompt is only 'Arctic Aviator'. This run could not inspect source A pixels, so orange-trim presence on Coat A is unconfirmed.",
+    "Shipped height: keep the measured 1.901645004749298 m source height, or scale the repaired copy to 1.75 m. Not applied."
+  ],
+  "acceptance": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_git_blob": "1b4e9417de1375f654c66a984731545f4bfed7b3",
+    "disposition": "BLOCKED",
+    "scores_assigned": false,
+    "note": "Missing evidence cannot be scored. This record is not a Warden candidate and is not an approval."
+  },
+  "unrelated_workdir_dirt_left_unstaged": "26 pre-existing HavenlineWIP / gate-preview paths were already modified in the worktree (LFS-sized files collapsed). They were not staged or committed."
+}
