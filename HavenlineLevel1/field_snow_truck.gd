@@ -575,11 +575,14 @@ var camp_glide := false
 
 func _camp_glide_ready() -> bool:
 	if not garage.visible or not ready_garage() or parked(): return false
-	if not world.field_env.is_inside_camp(body.position): return false
 	var at := garage.to_local(body.position)
 	if Vector2(at.x, at.z).length() > DOCK_ROUTE_RADIUS: return false
-	# The bay itself and its mouth keep the normal guided drive / exit.
-	return not (absf(at.x) < 2.3 and at.z < BAY_DEPTH + .5)
+	# Apron, mouth and bay keep the normal guided drive (and the exit).
+	# Side, behind, and door-line approaches — inside the fence or out —
+	# use the smooth tow; a physics drive from 90/270/315 rams the wall.
+	if absf(at.x) < 2.3 and at.z < BAY_DEPTH + .5:
+		return false
+	return true
 
 func _camp_glide(wish: Vector3, requested: bool, dt: float) -> bool:
 	if not camp_glide:
@@ -599,7 +602,14 @@ func _camp_glide(wish: Vector3, requested: bool, dt: float) -> bool:
 	body.rotation.y = rotate_toward(body.rotation.y, yaw, CAMP_GLIDE_TURN * dt)
 	drive_speed = 0.
 	body.velocity = Vector3.ZERO
-	_settle_into_park(dt)
+	# After a glide step, only the tiny exact snap (not another 0.40 m, which
+	# stacked over the 0.5 m jump cap at 135°).
+	if body.position.distance_to(goal) <= PARK_SNAP_METRES and absf(angle_difference(body.rotation.y, yaw)) <= PARK_SNAP_RAD:
+		body.position = goal
+		body.rotation.y = yaw
+		if parked():
+			camp_glide = false
+			auto_park = false
 	world.actor.position = body.position
 	world.actor.rotation.y = body.rotation.y + PI
 	return true
