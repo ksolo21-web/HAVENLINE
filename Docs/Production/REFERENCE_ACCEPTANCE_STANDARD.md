@@ -29,7 +29,7 @@ Kaleb's explicit changes control the features they name. Resolve a conflict betw
 
 Repeat comparisons against the frozen approved reference, including after integration. This catches cumulative drift across revisions. A comparison only with the immediately preceding build does not establish reference conformance.
 
-The visual target for scoring is the reference videos and images in this GitHub repository. See [§6. Visual target](#6-visual-target). Kaleb, 2026-11-30, quoted exactly: "The reference videos and images are on github to that we should be matching." The definitive file list is to be finalized by Loom.
+The visual target for scoring is the reference videos and images in this GitHub repository. See [§6. Visual target](#6-visual-target). Kaleb, 2026-11-30, quoted exactly: "The reference videos and images are on github to that we should be matching." The definitive file list is frozen in [REFERENCE_SET_FROZEN_2026-11-30.md](REFERENCE_SET_FROZEN_2026-11-30.md).
 
 ## Decisions, 2026-11-30
 
@@ -44,12 +44,12 @@ These are owner-approved adaptations. They control the features they name. Score
 5. **Carry crate.** The chin-based hold rule from commit `41e3494896614c16a4a0a36cec6745c5ba5677aa` (`Docs/Design/carry-crate-spec.md` on `compass/carry-crate-spec-2026-11-30`) is folded into this policy.
 6. **Warden confirmation, 2026-11-30 (revision r2).** Warden confirmed the `fist_cf` machine floors, added a 1.0 mm maximum contact gap, and added matching grip machine floors. The `model_binaries_in_public_repo` key that appeared in revision r1 is removed from this policy and this standard for lack of a Kaleb quote in the decisions log. Leaving that rule out of the policy is intentional; Alfred holds it as a standing team rule for the repo, but it is not a cited policy requirement here.
 7. **Signoff template.** `Docs/Production/FINAL_VISUAL_SIGNOFF_TEMPLATE.json` now names policy ID `havenline-reference-acceptance-2026-11-30`. Dated 2026-11-27 freeze and binding snapshots are left unedited.
-8. **Wording follow-up (this revision, after PR #111).** Score floors are unchanged. Stretch is named **UV stretch p99 (texture-space distortion), `fist_cf` ≤ rest pose on the same mesh**; edge-length ratio is 1.0 at rest by definition and is not used. The 1.0 mm contact-gap mapping is named. Both scorer scripts are named. The Scoring tool and pickaxe scoring tool are set to `axe-meshy.glb` and `pickaxe-meshy.glb`, identified by Loom against Kaleb's Meshy tasks; the first-add commit is `dc2c7a2f`, not `73d79cb5`. Meshy tools must be used unmodified at a uniform scale (all three axes equal to within 0.1%). The visual target is the reference videos and images in this GitHub repository, with the definitive list to be finalized by Loom.
+8. **Wording follow-up (this revision, after PR #111).** Score floors are unchanged. Stretch is named **UV stretch p99 (texture-space distortion), `fist_cf` ≤ rest pose on the same mesh**; edge-length ratio is 1.0 at rest by definition and is not used. The 1.0 mm contact-gap mapping is named. Both scorer scripts are named. The Scoring tool and pickaxe scoring tool are set to `axe-meshy.glb` and `pickaxe-meshy.glb`, identified by Loom against Kaleb's Meshy tasks; the first-add commit is `dc2c7a2f`, not `73d79cb5`. Meshy tools must be used unmodified at a uniform scale (all three axes equal to within 0.1%). The visual target is the reference videos and images in this GitHub repository, with the definitive list frozen in [REFERENCE_SET_FROZEN_2026-11-30.md](REFERENCE_SET_FROZEN_2026-11-30.md).
 
 ### 1. Canonical heights
 
-- **Player (Character 1 / Coat A): 1.90 m.** Use the source mesh at its measured height of **1.901645 m**. Do not apply a normalization shrink (including ×0.920257 down to 1.75 m).
-- **Hired survivors and companions 2–4: 1.75 m**, the current `layout.json` `actor_height`. Only the player is 1.90 m.
+- **Player (Character 1 / Coat A): 1.90 m.** Use the source mesh at its measured height of **1.901645 m**. Do not apply a normalization shrink (including ×0.920257 down to 1.75 m). This 1.90 m adult height is the approved adaptation of the chibi silhouette in the C1 target `18617-original.jpg` (see [§6](#6-visual-target)).
+- **Hired survivors and companions 2–4: 1.75 m**, the current `layout.json` `actor_height`. Only the player is 1.90 m. Face, hair and outfit come from the Nov 27 Meshy fronts; they are built tall at 1.75 m with no backpacks. The Nov 24 sheets are proportion context only.
 
 Wrong character proportions or scale remain a rejection cause. A Coat A body scaled to 1.75 m fails. Survivors or companions 2–4 presented at 1.90 m fail.
 
@@ -143,20 +143,32 @@ A crate top of **1.30 m** on Coat A fails. That placement is a belly carry, 26.5
 
 The visual target for scoring is the reference videos and images in this GitHub repository. Kaleb, 2026-11-30, quoted exactly: **"The reference videos and images are on github to that we should be matching."**
 
-The definitive file list is **to be finalized by Loom**. Until that list is finalized, reviews use the lock manifest and the on-repo media below, located with `git ls-files` for `mp4` / `mov` / `webm` / `png` / `jpg` under folders named `reference` or `Reference`.
+The definitive file list is **frozen** in [REFERENCE_SET_FROZEN_2026-11-30.md](REFERENCE_SET_FROZEN_2026-11-30.md) and [REFERENCE_SET_FROZEN_2026-11-30.json](REFERENCE_SET_FROZEN_2026-11-30.json). Kaleb merges that freeze. Until it is on `main`, reviews that need this list stay blocked on the affected dimensions. Score only the files marked **target**. Files marked **context** or **superseded** are not scoring targets. A MISSING target blocks the dimensions that need it; do not substitute another video or still.
 
-- **Lock folder:** `Docs/Design/ReferenceVideoLock/`. On current `main` this folder holds the lock documents and manifests only, including `reference-video-sources.json` (primary video sources A and B: `Screen_Recording_20260817_124839_YouTube.mp4` and `Screen_Recording_20260817_124510_YouTube.mp4`). Current `main` contains no `mp4` / `mov` / `webm` files anywhere, including under Reference folders.
-- **Locked sequence videos and stills**, present on the 0.10.7 / 0.10.8 playground branches `origin/alfred/t10-0108-save-regress-2026-11-30` and `origin/review/t10-playground-feedback-2026-11-30`, but **not** on current `main`:
-  - `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/A-fishing-upgrade.mp4`
-  - `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-axe-upgrade.mp4`
-  - `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-camp-purchase.mp4`
-  - nine stills in `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/` (`Approved-stock-vs-final-game.jpg`, `Approved-stock-vs-game.jpg`, `Continuous-field-camera.jpg`, `Field-camera-corrections.jpg`, `Forest-match.jpg`, `Frozen-earned-stock-portrait.jpg`, `Locked-B-field-and-stock.jpg`, `Reference-vs-earned-hearth.jpg`, `Reference-vs-final-game.jpg`).
-- **Still-image sets on current `main`:**
-  - `Docs/Production/T05/ReferenceFrames/` (seven `png` frames),
-  - `Docs/Design/RenderArchive/2026-11-23/native-reference/` (Character 1–4 turnaround `png`s),
-  - `Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/` (`selected/`, `inputs/`, and `attempts/`). Files under `review-evidence/critic/` are review evidence, not the visual target.
+**Character 1 / Coat A.** Canonical target: `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg`, sha256 `d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c`. Kaleb: **"Character 1 is the Nov 26 bright blue 18617 look with belt and hip pouch."** 1.90 m adult proportions are the approved adaptation of its chibi silhouette. The Nov 24 navy sheet and the navy/orange-trim C1 stills (`native-reference/Character1/`, `reference-style-01/selected/character-1-*`) are superseded and are not targets. 18617 governs Coat A colour and trim unless Kaleb rules otherwise.
 
-Copies under `Docs/RepositoryArchive/` and later QA capture videos are not the visual target unless Loom's finalized list says otherwise.
+**Characters 2–4.** Face, hair and outfit come from the Nov 27 Meshy fronts:
+
+- `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png` (`f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa`)
+- `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png` (`f36afabcd187ca4091f3900f0802a12cb1a81cdfc9ec979a62d0cf4575d88b4d`)
+- `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png` (`c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6`)
+- lineup: `…/Meshy/Derived-roster-fronts.png` (`942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b`)
+
+Kaleb: **"Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"** and **"the tall characters 2-4 is what i want just without the backpacks."** Build them at 1.75 m with no backpacks. The Nov 24 sheets are proportion context only.
+
+**Animation / feel.** Locked sequences (on this branch):
+
+- `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/A-fishing-upgrade.mp4` (`82cfe255735a8c4cdc399b217777dddeb2d8e24922c10ca2209a823f4581f79b`)
+- `…/B-axe-upgrade.mp4` (`23e9bccc761ec627aa05d0d46849db51c27701842cf8b7ac987255472235af4e`)
+- `…/B-camp-purchase.mp4` (`140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760`)
+
+Primary videos A and B (`Screen_Recording_20260817_124839_YouTube.mp4`, sha256 `62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca`; `Screen_Recording_20260817_124510_YouTube.mp4`, sha256 `4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2`) are **MISSING**. They are documented only as hashes. Kaleb must re-upload those exact files. Do not substitute. The T05 stills in `Docs/Production/T05/ReferenceFrames/` remain targets for their listed timestamps only, not for motion.
+
+**Comparison camera.** Use the shipped field game camera from `HavenlineLevel1/field_opening.tscn` on the 0.10.8 branch (`origin/alfred/t10-0108-save-regress-2026-11-30` @ `301f835a`): orthographic, size 13.0 m on the short axis at zoom 1.0, authored offset `Vector3(7, 11, 11)` then `look_at` the actor, Fold7 cover aspect 1080×2520 and inner aspect as in the T04 display list, internal buffer at least 3840×2160. File:line citations are in the freeze document.
+
+**Hand test.** Pre-existing rest-pose pairs must not get deeper. The policy wins over any 0.1 mm allowance. See [HAND_TEST_SPEC.md](HAND_TEST_SPEC.md) §1a.
+
+Copies under `Docs/RepositoryArchive/` and later QA capture videos are not the visual target unless the frozen list names them as targets.
 
 ## Evidence that is required to close reference-sensitive work
 
@@ -198,7 +210,7 @@ Changed in this wording follow-up:
 - Measurement tools are named: `measure.py` for GLB inventory; `score_hands.py` for intersection, penetration, contact gap, and UV stretch. Both are cited at their current box paths and are not on `main`.
 - Scoring tool is `axe-meshy.glb` and pickaxe scoring tool is `pickaxe-meshy.glb`, with sha256, Meshy task IDs, and first-add commit `dc2c7a2f` (every `73d79cb5` first-add claim is corrected). Identified by Loom against Kaleb's Meshy tasks. Current game code still equips `axe-field-grip.glb` / `axe.glb` / `pickaxe.glb` in places; Forge is wiring the Meshy tools.
 - Uniform-scale pass/fail: all three scale axes equal to within 0.1%. Current `weapon_orbit.gd` `AXE_SCALE` and `PICK_SCALE` fail and are being replaced by Forge. In-game scale is TBD by Forge wiring.
-- Visual target clause: repo reference videos and images, per Kaleb; list to be finalized by Loom. Cited folders and the `main` vs T10 media split are recorded.
+- Visual target clause: repo reference videos and images, per Kaleb; the definitive list is frozen in REFERENCE_SET_FROZEN_2026-11-30 (C1 18617, C2-C4 Meshy fronts, locked videos, T05 timestamp stills). Primary videos A and B are MISSING. Cited folders are classified as target, context, or superseded. Navy/orange-trim C1 stills are superseded.
 - Stale pre-merge language that still treated `havenline-reference-acceptance-2026-11-27` as the authority on `main` is corrected. PR #111 already merged the 2026-11-30 policy.
 
 Historical diff of the merged 2026-11-30 policy versus 2026-11-27 (unchanged as history):
@@ -216,6 +228,8 @@ Unchanged:
 - Historical receipt SHA-256 values in the policy JSON, and every other policy field not named above.
 
 Dated 2026-11-27 freeze and binding snapshots that still pin the 2026-11-27 policy SHA-256 are left unedited.
+
+- Visual reference freeze (this revision, after PR #115): the file list is frozen; C1 is 18617 at 1.90 m; C2-C4 are the Nov 27 Meshy fronts at 1.75 m with no backpacks; locked sequence videos are in-repo; primary A and B are recorded as MISSING; HAND_TEST_SPEC §1a drops the 0.1 mm rest-pose depth allowance. Score floors are unchanged.
 
 ## Use on the current candidate
 

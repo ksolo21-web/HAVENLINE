@@ -82,7 +82,8 @@
     "conflicts_require_explicit_resolution": true,
     "unobserved_source_details_must_be_labeled_authored": true,
     "reference_selection_must_be_frozen_before_review": true,
-    "visual_target": "The reference videos and images in this GitHub repository. See visual_target. List to be finalized by Loom."
+    "visual_target": "The reference videos and images in this GitHub repository. The frozen list is Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json, with the human-readable table in REFERENCE_SET_FROZEN_2026-11-30.md.",
+    "frozen_visual_reference_set": "Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json"
   },
   "canonical_character_heights": {
     "player": {
@@ -91,12 +92,39 @@
       "source_mesh_height_m": 1.901645,
       "normalization_shrink_allowed": false,
       "forbidden_scale_example": 0.920257,
-      "notes": "Use the source mesh at 1.901645 m. Do not shrink Coat A to 1.75 m."
+      "notes": "Use the source mesh at 1.901645 m. Do not shrink Coat A to 1.75 m. 1.90 m adult proportions are the approved adaptation of the chibi silhouette in Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg (sha256 d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c).",
+      "visual_target": {
+        "path": "Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg",
+        "sha256": "d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c",
+        "adaptation": "1.90 m adult proportions of the 18617 chibi silhouette"
+      }
     },
     "hired_survivors_and_companions_2_to_4": {
       "height_m": 1.75,
       "source": "layout.json actor_height",
-      "notes": "Only the player is 1.90 m."
+      "notes": "Only the player is 1.90 m. Characters 2-4 use the Nov 27 Meshy fronts for face, hair and outfit, built at tall 1.75 m adult proportions with no backpacks. Nov 24 sheets are proportion context only.",
+      "visual_targets": [
+        {
+          "character": "C2",
+          "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png",
+          "sha256": "f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa"
+        },
+        {
+          "character": "C3",
+          "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png",
+          "sha256": "f36afabcd187ca4091f3900f0802a12cb1a81cdfc9ec979a62d0cf4575d88b4d"
+        },
+        {
+          "character": "C4",
+          "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png",
+          "sha256": "c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6"
+        },
+        {
+          "character": "C2-C4 lineup",
+          "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png",
+          "sha256": "942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b"
+        }
+      ]
     },
     "source": {
       "date": "2026-11-30",
@@ -131,7 +159,7 @@
       "status": "confirmed by Warden, 2026-11-30",
       "new_intersections": {
         "allowed": 0,
-        "rest_pose_exemption": "Pre-existing rest-pose intersections are exempt only if they are listed by triangle pair and get no deeper in the pose. Any intersection that appears only in the closed pose, or a rest-pose pair that gets deeper, fails."
+        "rest_pose_exemption": "Pre-existing rest-pose intersections are exempt only if they are listed by triangle pair and get no deeper in the pose. Any intersection that appears only in the closed pose, or a rest-pose pair that gets deeper, fails. There is no 0.1 mm deeper allowance. HAND_TEST_SPEC \u00a71a must not loosen this policy rule."
       },
       "new_penetration_mm": {
         "maximum": 0,
@@ -153,7 +181,8 @@
           "matches": "Warden score_hands.py contact_faces"
         }
       }
-    }
+    },
+    "hand_test_spec": "Docs/Production/HAND_TEST_SPEC.md"
   },
   "tool_grips": {
     "scoring": "natural seating at contact",
@@ -352,14 +381,32 @@
     {
       "date": "2026-11-30",
       "id": "visual_target_github_media",
-      "ruling": "The visual target for scoring is the reference videos and images in this GitHub repository. The definitive file list is to be finalized by Loom.",
-      "source": "Kaleb, 2026-11-30, quoted exactly: \"The reference videos and images are on github to that we should be matching.\""
+      "ruling": "The visual target for scoring is the reference videos and images in this GitHub repository. The definitive file list is frozen in Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json.",
+      "source": "Kaleb, 2026-11-30, quoted exactly: \"The reference videos and images are on github to that we should be matching.\" This freeze records Kaleb's C1 and C2-C4 decisions and the locked videos; Kaleb merges the pull request."
     },
     {
       "date": "2026-11-30",
       "id": "tool_models_uniform_scale",
       "ruling": "Meshy tools must be used unmodified at a uniform scale, with no non-uniform squash. All three scale axes must be equal to within 0.1% (fail if max/min > 1.001). The current weapon_orbit.gd AXE_SCALE Vector3(.68, .74, .42) and PICK_SCALE Vector3(.64, .83, .50) fail and are being replaced by Forge.",
       "source": "Loom, 2026-11-30, as a pass/fail rule implementing Kaleb's Meshy-tools-as-authored ruling. Loom reported the current axe scale as (0.686, 0.747, 0.424); the source literals are .68, .74, .42."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "c1_visual_target_18617",
+      "ruling": "Character 1 / Coat A is the Nov 26 bright blue 18617 look with belt and hip pouch. Canonical file: Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg, sha256 d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c. 1.90 m adult proportions are the approved adaptation of its chibi silhouette. The Nov 24 navy sheet and navy/orange-trim C1 stills are superseded and are not targets. 18617 governs Coat A colour and trim unless Kaleb rules otherwise.",
+      "source": "Kaleb, 2026-11-30, quoted exactly: \"Character 1 is the Nov 26 bright blue 18617 look with belt and hip pouch.\""
+    },
+    {
+      "date": "2026-11-30",
+      "id": "c2_c4_meshy_fronts_tall_no_backpacks",
+      "ruling": "Characters 2-4 use the Nov 27 Meshy fronts for face, hair and outfit, built at tall 1.75 m adult proportions, with no backpacks. The Nov 24 sheets are proportion context only.",
+      "source": "Kaleb, 2026-11-30, quoted exactly: \"Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall\". Combined with the earlier ruling: \"the tall characters 2-4 is what i want just without the backpacks\"."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "hand_test_spec_no_deeper_wins",
+      "ruling": "HAND_TEST_SPEC \u00a71a must not allow rest-pose pairs to get deeper than their rest depth. The policy's no-deeper rule wins; the former 0.1 mm allowance is removed. The policy-bound spec is Docs/Production/HAND_TEST_SPEC.md.",
+      "source": "Policy hand_reference.numeric_pass_criteria.new_intersections.rest_pose_exemption, confirmed against Warden's 2026-11-30 question."
     }
   ],
   "diff_summary": {
@@ -374,7 +421,9 @@
       "Measurement tools named: measure.py for GLB inventory; score_hands.py for intersection, penetration, contact gap, and UV stretch. Both cited at box paths; neither is on main.",
       "Scoring tool set to axe-meshy.glb and pickaxe scoring tool to pickaxe-meshy.glb, with sha256, Meshy task IDs, first-add commit dc2c7a2f (73d79cb5 first-add claims corrected), identified by Loom against Kaleb's Meshy tasks. Current game code still equips other files in places; Forge is wiring the Meshy tools. In-game scale TBD by Forge wiring.",
       "Uniform-scale pass/fail: all three scale axes equal to within 0.1%. Current weapon_orbit.gd AXE_SCALE and PICK_SCALE fail and are being replaced by Forge.",
-      "Visual target clause: repo reference videos and images, per Kaleb; list to be finalized by Loom."
+      "Visual target clause: repo reference videos and images, per Kaleb; the definitive list is frozen in REFERENCE_SET_FROZEN_2026-11-30.json (this revision).",
+      "Visual reference freeze 2026-11-30: C1 target is 18617-original.jpg at 1.90 m adult proportions; C2-C4 targets are the Nov 27 Meshy fronts at 1.75 m with no backpacks; locked sequence videos are brought onto this branch; primary videos A and B remain MISSING and must be re-uploaded by Kaleb; T05 stills are timestamp targets only; navy/orange-trim C1 stills are superseded. Score floors are unchanged.",
+      "HAND_TEST_SPEC \u00a71a no longer allows 0.1 mm extra depth on rest-pose pairs; the policy no-deeper rule wins. Spec path: Docs/Production/HAND_TEST_SPEC.md."
     ],
     "unchanged": [
       "schema_version remains 1.",
@@ -644,7 +693,7 @@
     "ruling": "The visual target for scoring is the reference videos and images in this GitHub repository.",
     "source_date": "2026-11-30",
     "source_quote": "The reference videos and images are on github to that we should be matching",
-    "list_status": "list to be finalized by Loom",
+    "list_status": "frozen 2026-11-30 in Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json; Kaleb merges this pull request",
     "lock_folder": "Docs/Design/ReferenceVideoLock/",
     "primary_video_manifest": "Docs/Design/ReferenceVideoLock/reference-video-sources.json",
     "on_main": {
@@ -654,7 +703,8 @@
         "Docs/Production/T05/ReferenceFrames/ (seven png frames)",
         "Docs/Design/RenderArchive/2026-11-23/native-reference/ (Character 1-4 turnaround pngs)",
         "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/ (selected/, inputs/, and attempts/; review-evidence/critic/ is review evidence, not the visual target)"
-      ]
+      ],
+      "still_image_sets_status": "T05 ReferenceFrames remain timestamp targets. native-reference Character1 and reference-style-01 selected character-1 stills are superseded by 18617. native-reference Character2-4 and selected character-2/3/4 stills are proportion context only."
     },
     "on_t10_playground_branches_not_on_main": {
       "branches": [
@@ -667,8 +717,45 @@
         "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-axe-upgrade.mp4",
         "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-camp-purchase.mp4"
       ],
-      "stills": "nine jpg stills in Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/"
+      "stills": "nine jpg stills in Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/",
+      "note": "The three locked sequence videos and the nine field-loop comparison stills are brought onto this branch. The stills are context, not targets. Primary videos A and B were never in those trees as files."
     },
-    "excluded_unless_loom_final_list_says_otherwise": "Docs/RepositoryArchive/ copies and later QA capture videos"
+    "excluded_unless_loom_final_list_says_otherwise": "Docs/RepositoryArchive/ copies and later QA capture videos",
+    "frozen_list": "Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json",
+    "frozen_list_markdown": "Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.md",
+    "list_finalized_by": "Compass, recording Kaleb's 2026-11-30 decisions (C1 18617; C2-C4 Meshy fronts, tall, no backpacks). Replaces 'list to be finalized by Loom'.",
+    "missing_primary_videos": [
+      {
+        "id": "A",
+        "filename": "Screen_Recording_20260817_124839_YouTube.mp4",
+        "sha256": "62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca",
+        "bytes": 74486197,
+        "status": "MISSING",
+        "action": "Kaleb must re-upload this exact file. Do not substitute."
+      },
+      {
+        "id": "B",
+        "filename": "Screen_Recording_20260817_124510_YouTube.mp4",
+        "sha256": "4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2",
+        "bytes": 74298526,
+        "status": "MISSING",
+        "action": "Kaleb must re-upload this exact file. Do not substitute."
+      }
+    ],
+    "on_this_branch": {
+      "character_targets": [
+        "Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg",
+        "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png",
+        "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png",
+        "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png",
+        "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png"
+      ],
+      "locked_sequence_videos": [
+        "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/A-fishing-upgrade.mp4",
+        "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-axe-upgrade.mp4",
+        "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-camp-purchase.mp4"
+      ],
+      "t05_timestamp_stills": "Docs/Production/T05/ReferenceFrames/ (seven png frames already on main)"
+    }
   }
 }

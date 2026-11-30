@@ -1,0 +1,1798 @@
+{
+  "schema_version": 1,
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "freeze_id": "havenline-visual-reference-set-2026-11-30",
+  "effective_date": "2026-11-30",
+  "authority": "Kaleb merges this freeze. Until then, reviews stay BLOCKED on reference-sensitive dimensions that need this list.",
+  "kaleb_quotes": {
+    "visual_target": "The reference videos and images are on github to that we should be matching",
+    "c1": "Character 1 is the Nov 26 bright blue 18617 look with belt and hip pouch",
+    "c2_c4_meshy_tall": "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall",
+    "c2_c4_no_backpacks": "the tall characters 2-4 is what i want just without the backpacks"
+  },
+  "approved_adaptations": {
+    "c1_height": "1.90 m adult proportions are the approved adaptation of the 18617 chibi silhouette. Source mesh 1.901645 m; no shrink to 1.75 m.",
+    "c2_c4_height": "1.75 m adult proportions, no backpacks.",
+    "coat_a_colour": "18617 governs Coat A colour and trim unless Kaleb rules otherwise."
+  },
+  "media_rules": "Images and videos only. No .glb/.fbx/.obj/.blend or other model binaries, and no paid/Meshy ZIPs.",
+  "targets": [
+    {
+      "id": "C1-18617",
+      "status": "present",
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg",
+      "sha256": "d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c",
+      "bytes": 211049,
+      "character": "C1 / Coat A / player",
+      "dimensions": [
+        "silhouette",
+        "proportion",
+        "palette",
+        "face",
+        "hair",
+        "outfit"
+      ],
+      "frame_or_pose": "Front design still showing the bright blue coat, belt and hip pouch. The image is a chibi silhouette; the approved adaptation is 1.90 m adult proportions (source mesh 1.901645 m). Do not score the chibi body ratio as a literal target.",
+      "source_quote": "Character 1 is the Nov 26 bright blue 18617 look with belt and hip pouch",
+      "notes": "Canonical path on this branch, bytes first archived in c983e2fe. Identical bytes also exist on origin/alfred/c1-coatA-handfix-2026-11-30 at Docs/QA/Character-1-Fidelity-2026-11-26/References/18617-original.jpg. 18617 governs Coat A colour and trim unless Kaleb rules otherwise (Warden asked him separately about Coat A vs the navy/orange-trim stills).",
+      "alternate_historical_path": "Docs/QA/Character-1-Fidelity-2026-11-26/References/18617-original.jpg"
+    },
+    {
+      "id": "C2-meshy-front",
+      "status": "present",
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png",
+      "sha256": "f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa",
+      "bytes": 376522,
+      "character": "C2",
+      "dimensions": [
+        "face",
+        "hair",
+        "outfit"
+      ],
+      "frame_or_pose": "Nov 27 Meshy front. Build at tall 1.75 m adult proportions with no backpack.",
+      "source_quote": "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"
+    },
+    {
+      "id": "C3-meshy-front",
+      "status": "present",
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png",
+      "sha256": "f36afabcd187ca4091f3900f0802a12cb1a81cdfc9ec979a62d0cf4575d88b4d",
+      "bytes": 379814,
+      "character": "C3",
+      "dimensions": [
+        "face",
+        "hair",
+        "outfit"
+      ],
+      "frame_or_pose": "Nov 27 Meshy front. Build at tall 1.75 m adult proportions with no backpack.",
+      "source_quote": "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"
+    },
+    {
+      "id": "C4-meshy-front",
+      "status": "present",
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png",
+      "sha256": "c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6",
+      "bytes": 391990,
+      "character": "C4",
+      "dimensions": [
+        "face",
+        "hair",
+        "outfit"
+      ],
+      "frame_or_pose": "Nov 27 Meshy front. Build at tall 1.75 m adult proportions with no backpack.",
+      "source_quote": "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"
+    },
+    {
+      "id": "C2-C4-roster-fronts",
+      "status": "present",
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png",
+      "sha256": "942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b",
+      "bytes": 1616566,
+      "character": "C2, C3, C4 (group)",
+      "dimensions": [
+        "face",
+        "hair",
+        "outfit"
+      ],
+      "frame_or_pose": "Derived lineup of the same Nov 27 Meshy fronts. Same 1.75 m / no-backpack rule. Use the per-character front.png files if a lineup crop is ambiguous.",
+      "source_quote": "the tall characters 2-4 is what i want just without the backpacks"
+    },
+    {
+      "id": "lock-A-fishing-upgrade",
+      "status": "present",
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/A-fishing-upgrade.mp4",
+      "sha256": "82cfe255735a8c4cdc399b217777dddeb2d8e24922c10ca2209a823f4581f79b",
+      "bytes": 123187,
+      "character": "gameplay / field (source A sequence)",
+      "dimensions": [
+        "animation feel",
+        "camera",
+        "framing"
+      ],
+      "frame_or_pose": "Locked fishing-upgrade sequence. Compare at the shipped field game camera (see comparison_render_setup)."
+    },
+    {
+      "id": "lock-B-axe-upgrade",
+      "status": "present",
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-axe-upgrade.mp4",
+      "sha256": "23e9bccc761ec627aa05d0d46849db51c27701842cf8b7ac987255472235af4e",
+      "bytes": 113889,
+      "character": "gameplay / field (source B sequence)",
+      "dimensions": [
+        "animation feel",
+        "camera",
+        "framing"
+      ],
+      "frame_or_pose": "Locked axe-upgrade sequence. Compare at the shipped field game camera."
+    },
+    {
+      "id": "lock-B-camp-purchase",
+      "status": "present",
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-camp-purchase.mp4",
+      "sha256": "140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760",
+      "bytes": 81117,
+      "character": "gameplay / field (source B sequence)",
+      "dimensions": [
+        "animation feel",
+        "camera",
+        "framing"
+      ],
+      "frame_or_pose": "Locked camp-purchase sequence. Compare at the shipped field game camera."
+    },
+    {
+      "id": "T05-A-003.00",
+      "status": "present",
+      "path": "Docs/Production/T05/ReferenceFrames/A-003.00.png",
+      "sha256": "1dc3c5c3572d49263c6eb8eb3116b44cd31fa17e2634caf1ed3b1a5860737b07",
+      "character": "gameplay / field (T05 still)",
+      "dimensions": [
+        "camera",
+        "framing",
+        "scene composition"
+      ],
+      "frame_or_pose": "Lossless still from primary video A at 3s (fishing family). Target for that instant only. Not a substitute for the missing primary videos' motion.",
+      "source_video_id": "A",
+      "seek_seconds": 3,
+      "family": "fishing"
+    },
+    {
+      "id": "T05-A-016.00",
+      "status": "present",
+      "path": "Docs/Production/T05/ReferenceFrames/A-016.00.png",
+      "sha256": "3afe3c0fe64702894b7cac3a0d1b271cac0b2d60e87490063a1def7ee111d5ba",
+      "character": "gameplay / field (T05 still)",
+      "dimensions": [
+        "camera",
+        "framing",
+        "scene composition"
+      ],
+      "frame_or_pose": "Lossless still from primary video A at 16s (processing family). Target for that instant only. Not a substitute for the missing primary videos' motion.",
+      "source_video_id": "A",
+      "seek_seconds": 16,
+      "family": "processing"
+    },
+    {
+      "id": "T05-B-006.00",
+      "status": "present",
+      "path": "Docs/Production/T05/ReferenceFrames/B-006.00.png",
+      "sha256": "fd59dfe77a27d0e690954e473f680b62e7ee5c496dcd0e6fab3cacb1692b16ea",
+      "character": "gameplay / field (T05 still)",
+      "dimensions": [
+        "camera",
+        "framing",
+        "scene composition"
+      ],
+      "frame_or_pose": "Lossless still from primary video B at 6s (pads family). Target for that instant only. Not a substitute for the missing primary videos' motion.",
+      "source_video_id": "B",
+      "seek_seconds": 6,
+      "family": "pads"
+    },
+    {
+      "id": "T05-B-008.00",
+      "status": "present",
+      "path": "Docs/Production/T05/ReferenceFrames/B-008.00.png",
+      "sha256": "8544aee9feba9bdb5d3060ec8449bd2ba07f7ad4092c70599979120e3d09c65b",
+      "character": "gameplay / field (T05 still)",
+      "dimensions": [
+        "camera",
+        "framing",
+        "scene composition"
+      ],
+      "frame_or_pose": "Lossless still from primary video B at 8s (hearth family). Target for that instant only. Not a substitute for the missing primary videos' motion.",
+      "source_video_id": "B",
+      "seek_seconds": 8,
+      "family": "hearth"
+    },
+    {
+      "id": "T05-B-010.00",
+      "status": "present",
+      "path": "Docs/Production/T05/ReferenceFrames/B-010.00.png",
+      "sha256": "10e434c1b949d18f76e9a510c8376895e4996413d7f8ae1b2f3df924aa848e8c",
+      "character": "gameplay / field (T05 still)",
+      "dimensions": [
+        "camera",
+        "framing",
+        "scene composition"
+      ],
+      "frame_or_pose": "Lossless still from primary video B at 10s (counters family). Target for that instant only. Not a substitute for the missing primary videos' motion.",
+      "source_video_id": "B",
+      "seek_seconds": 10,
+      "family": "counters"
+    },
+    {
+      "id": "T05-B-028.00",
+      "status": "present",
+      "path": "Docs/Production/T05/ReferenceFrames/B-028.00.png",
+      "sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18",
+      "character": "gameplay / field (T05 still)",
+      "dimensions": [
+        "camera",
+        "framing",
+        "scene composition"
+      ],
+      "frame_or_pose": "Lossless still from primary video B at 28s (resources family). Target for that instant only. Not a substitute for the missing primary videos' motion.",
+      "source_video_id": "B",
+      "seek_seconds": 28,
+      "family": "resources"
+    },
+    {
+      "id": "T05-B-048.00",
+      "status": "present",
+      "path": "Docs/Production/T05/ReferenceFrames/B-048.00.png",
+      "sha256": "ccf9a3160f5ead3d472f7540ac980aa60116de609b94954c4b880cf76d78a6dc",
+      "character": "gameplay / field (T05 still)",
+      "dimensions": [
+        "camera",
+        "framing",
+        "scene composition"
+      ],
+      "frame_or_pose": "Lossless still from primary video B at 48s (defense family). Target for that instant only. Not a substitute for the missing primary videos' motion.",
+      "source_video_id": "B",
+      "seek_seconds": 48,
+      "family": "defense"
+    },
+    {
+      "id": "primary-video-A",
+      "status": "MISSING",
+      "path": "Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124839_YouTube.mp4",
+      "intended_filename": "Screen_Recording_20260817_124839_YouTube.mp4",
+      "sha256": "62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca",
+      "bytes": 74486197,
+      "duration_seconds": 62.551689,
+      "width": 1080,
+      "height": 2520,
+      "character": "gameplay / field (primary source A)",
+      "dimensions": [
+        "animation feel",
+        "camera",
+        "framing"
+      ],
+      "frame_or_pose": "Full primary recording A (fishing, food, crowds, helpers, reinvestment). Selected seek times are in reference-video-sources.json. Kaleb must re-upload this exact file. Do not substitute Field-Loop.mp4, the locked clips, or the T05 stills for motion scoring.",
+      "search": "Searched all git refs, git-lfs object caches, and files under /workspace, /home/box and /var/tmp by filename, exact byte size and LFS OID. Not found. Never present as a blob in any branch tree; documented only as a hash in Docs/Design/ReferenceVideoLock/reference-video-sources.json."
+    },
+    {
+      "id": "primary-video-B",
+      "status": "MISSING",
+      "path": "Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124510_YouTube.mp4",
+      "intended_filename": "Screen_Recording_20260817_124510_YouTube.mp4",
+      "sha256": "4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2",
+      "bytes": 74298526,
+      "duration_seconds": 58.755567,
+      "width": 1080,
+      "height": 2520,
+      "character": "gameplay / field (primary source B)",
+      "dimensions": [
+        "animation feel",
+        "camera",
+        "framing"
+      ],
+      "frame_or_pose": "Full primary recording B (harvesting, hunting, camp, customer supply, defenses). Selected seek times are in reference-video-sources.json. Kaleb must re-upload this exact file. Do not substitute.",
+      "search": "Same search as primary-video-A. Not found."
+    }
+  ],
+  "comparison_render_setup": {
+    "title": "Comparison render setup \u2014 shipped field game camera",
+    "code_ref": "origin/alfred/t10-0108-save-regress-2026-11-30 (0.10.8), commit 301f835a",
+    "scene": "HavenlineLevel1/field_opening.tscn (6-line scene; script res://field_opening.gd, which extends orbit_opening.gd, which extends opening.gd)",
+    "projection": "Camera3D.PROJECTION_ORTHOGONAL (not perspective; there is no FOV)",
+    "orthographic_size": "13.0 metres on the short viewport axis at zoom 1.0 (NORMAL_SPAN). Pinch zoom divides size by zoom_ratio, clamped 1.0\u20132.0, so size is 6.5 at 2\u00d7.",
+    "authored_offset": "Vector3(7, 11, 11) metres from the actor, then camera.look_at(actor.position). orbit_opening.gd fit_camera_depth() may extend that offset along the view axis so the near plane clears foreground canopy (FOREGROUND_CLEARANCE 6.2 m) without changing the authored angle.",
+    "follow": "field_camera.gd keeps that fixed basis and composes a follow translation around the actor (and nearby context) at the current size.",
+    "resolution": {
+      "editor_viewport": "1280\u00d7720 in HavenlineLevel1/project.godot; this is not the comparison size",
+      "internal_minimum": "3840\u00d72160 at render scale 1.0 (reference-video-sources.json device_policy; T04 4K captures)",
+      "fold7_cover": "Physical 1080\u00d72520 (aspect 3:7). T04 / qa_field_camera_composition.gd use logical 360\u00d7840, the same aspect. Primary videos A and B were recorded at 1080\u00d72520.",
+      "fold7_inner": "Logical 492\u00d7546 in the T04 DISPLAYS list, i.e. aspect 492:546 = 1968:2184.",
+      "orientation": "window/handheld/orientation=6 (landscape) in project.godot. Reference videos are portrait 1080\u00d72520; compose into landscape without stretching, per REFERENCE_VIDEO_LOCK.md."
+    },
+    "citations": [
+      {
+        "file": "HavenlineLevel1/opening.gd",
+        "lines": "26-27",
+        "what": "const AUTHORED_CAMERA_OFFSET := Vector3(7,11,11); camera_follow_offset"
+      },
+      {
+        "file": "HavenlineLevel1/opening.gd",
+        "lines": "164-170",
+        "what": "Camera3D.new(); projection = PROJECTION_ORTHOGONAL; size = 13.0; position = actor.position + camera_follow_offset; look_at(actor.position)"
+      },
+      {
+        "file": "HavenlineLevel1/orbit_camera.gd",
+        "lines": "3-5,17",
+        "what": "NORMAL_SPAN := 13.0; MAX_ZOOM := 2.0; camera.size = NORMAL_SPAN / zoom_ratio"
+      },
+      {
+        "file": "HavenlineLevel1/orbit_opening.gd",
+        "lines": "64-76",
+        "what": "fit_camera_depth: keep authored angle, retreat along view axis for FOREGROUND_CLEARANCE 6.2"
+      },
+      {
+        "file": "HavenlineLevel1/field_opening.tscn",
+        "lines": "1-6",
+        "what": "Shipped field scene entry, script field_opening.gd"
+      },
+      {
+        "file": "HavenlineLevel1/field_opening.gd",
+        "lines": "96-101",
+        "what": "preload field_camera.gd; follow_camera() calls field_camera.update when camera.current"
+      },
+      {
+        "file": "HavenlineLevel1/field_camera.gd",
+        "lines": "16-19,191-226",
+        "what": "view_span(camera.size, canvas.size); follow translation, fixed basis"
+      },
+      {
+        "file": "HavenlineLevel1/project.godot",
+        "lines": "12-17",
+        "what": "viewport 1280\u00d7720, canvas_items/expand, handheld orientation=6"
+      },
+      {
+        "file": "HavenlineLevel1/tests/qa_field_camera_composition.gd",
+        "lines": "6-7,47",
+        "what": "DISPLAYS include Fold cover 360\u00d7840 and inner 492\u00d7546; asserts fixed orthographic angle"
+      },
+      {
+        "file": "HavenlineLevel1/qa_orbit_camera.gd",
+        "lines": "30,43",
+        "what": "default size == 13.0; pinch clamps at 2\u00d7 with size == 6.5"
+      },
+      {
+        "file": "Docs/QA/Beta-T04-Camera-2026-11-28/README.md",
+        "lines": "3,10",
+        "what": "authored angle and 13 m short-axis span; Fold cover, inner, rotated counterparts; 3840\u00d72160 captures"
+      },
+      {
+        "file": "Docs/Design/ReferenceVideoLock/reference-video-sources.json",
+        "lines": "device_policy / sources width/height",
+        "what": "1080\u00d72520 source videos; native internal minimum 3840\u00d72160"
+      },
+      {
+        "file": "HavenlineLevel1/tools/capture_character1.gd",
+        "lines": "24,61,94",
+        "what": "Close-up capture uses size 2.6; restore 13.0 for the gameplay camera. Grip close-ups keep the in-game angle; do not use 2.6 as the gameplay comparison size."
+      }
+    ],
+    "how_to_compare": [
+      "Gameplay and motion: render from this camera at size 13.0 (or 6.5 only when scoring the 2\u00d7 pinch view), at Fold7 cover 1080\u00d72520 aspect and at Fold7 inner aspect, plus a 3840\u00d72160 internal buffer where a 4K still is required.",
+      "Character design stills (18617, Meshy fronts): match the reference's front (or listed) pose. Apply the approved height adaptation. Also include at least one in-game-camera view for implemented assets, as the policy already requires.",
+      "Do not invent a different projection, FOV, or angle."
+    ]
+  },
+  "folder_classification": [
+    {
+      "folder": "Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/",
+      "role": "target",
+      "present_on": "main after this PR",
+      "notes": "Canonical C1 target 18617-original.jpg."
+    },
+    {
+      "folder": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/",
+      "role": "target",
+      "present_on": "candidate 301f835a / a3420d98; this PR adds front.png only",
+      "notes": "C2 Meshy front.png is the face/hair/outfit target. Do not add raw.glb or hood-corrected.glb (no model binaries in the public repo)."
+    },
+    {
+      "folder": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/",
+      "role": "target",
+      "present_on": "candidate; this PR adds front.png only",
+      "notes": "C3 Meshy front.png target. No .glb."
+    },
+    {
+      "folder": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/",
+      "role": "target",
+      "present_on": "candidate; this PR adds front.png only",
+      "notes": "C4 Meshy front.png target. No .glb."
+    },
+    {
+      "folder": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/",
+      "role": "target",
+      "present_on": "candidate; this PR adds Derived-roster-fronts.png",
+      "notes": "Derived-roster-fronts.png is a group target for the same Meshy fronts. Other files in this folder stay off main if they are models or receipts."
+    },
+    {
+      "folder": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/",
+      "role": "target",
+      "present_on": "t10 / candidate; this PR adds the three mp4s",
+      "notes": "Locked A-fishing-upgrade, B-axe-upgrade, B-camp-purchase videos."
+    },
+    {
+      "folder": "Docs/Production/T05/ReferenceFrames/",
+      "role": "target",
+      "present_on": "main",
+      "notes": "Seven stills extracted from primary A/B at listed timestamps. Target for those instants (camera/framing/scene). Not a motion substitute for the missing primary videos."
+    },
+    {
+      "folder": "Docs/Design/ReferenceVideoLock/",
+      "role": "context",
+      "present_on": "main (docs and manifests only, before this PR)",
+      "notes": "Lock documents and reference-video-sources.json (hashes for MISSING primary A/B)."
+    },
+    {
+      "folder": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/",
+      "role": "context",
+      "present_on": "t10 / candidate; this PR adds the nine jpg boards",
+      "notes": "Comparison stills (stock vs game, camera corrections, forest match, etc.). Context only, not scoring targets."
+    },
+    {
+      "folder": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/",
+      "role": "superseded",
+      "present_on": "main",
+      "notes": "Navy coat with orange trim C1 turnarounds. Superseded by 18617. Context only if needed to explain the old look."
+    },
+    {
+      "folder": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-bone-shape-excluded-on-repair/",
+      "role": "superseded",
+      "present_on": "main",
+      "notes": "Earlier C1 framing repair stills of the navy/orange-trim look."
+    },
+    {
+      "folder": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/",
+      "role": "superseded",
+      "present_on": "main",
+      "notes": "Earlier C1 framing repair stills of the navy/orange-trim look."
+    },
+    {
+      "folder": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/ (character-1-*)",
+      "role": "superseded",
+      "present_on": "main",
+      "notes": "Nov 24 navy/orange-trim C1 selected stills. Not targets."
+    },
+    {
+      "folder": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/",
+      "role": "context",
+      "present_on": "main",
+      "notes": "Nov 23/24 C2 turnarounds. Proportion context only for the 1.75 m tall build. Face, hair and outfit come from the Nov 27 Meshy front."
+    },
+    {
+      "folder": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/",
+      "role": "context",
+      "present_on": "main",
+      "notes": "Proportion context only for C3."
+    },
+    {
+      "folder": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/",
+      "role": "context",
+      "present_on": "main",
+      "notes": "Proportion context only for C4."
+    },
+    {
+      "folder": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/ (character-2/3/4-*)",
+      "role": "context",
+      "present_on": "main",
+      "notes": "Nov 24 sheets for C2-C4. Proportion context only; not face/hair/outfit targets."
+    },
+    {
+      "folder": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/inputs/",
+      "role": "context",
+      "present_on": "main",
+      "notes": "Style input (user-style-reference.jpg) and related inputs. Not a character target."
+    },
+    {
+      "folder": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/attempts/",
+      "role": "context",
+      "present_on": "main",
+      "notes": "Generation attempts. Not targets."
+    },
+    {
+      "folder": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/review-evidence/",
+      "role": "context",
+      "present_on": "main",
+      "notes": "Review evidence, not the visual target (already excluded by the policy)."
+    },
+    {
+      "folder": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/ (other subfolders)",
+      "role": "context",
+      "present_on": "main",
+      "notes": "History, provenance, prompts, delivery-status, identity, evidence. Not targets."
+    },
+    {
+      "folder": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/References/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "Owner comparison boards (conveyor/material). Not C1 targets."
+    },
+    {
+      "folder": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Review/Player/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "In-game review captures of an earlier C1. Not targets."
+    },
+    {
+      "folder": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "Earlier C1 motion stills/clips. Historical context, not the 18617 target."
+    },
+    {
+      "folder": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "Rig inspection stills and ledgers. Not character visual targets."
+    },
+    {
+      "folder": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Native-final-portraits/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "Native portraits. Not the Meshy-front outfit targets."
+    },
+    {
+      "folder": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Native-neutral-portraits/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "Native portraits. Context only."
+    },
+    {
+      "folder": "Docs/QA/Camp-Field-2026-11-27/References/ (Iteration* and other stills)",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "Camp-field iteration stills. Context / QA, not the frozen character targets."
+    },
+    {
+      "folder": "Docs/QA/Character-1-Fidelity-2026-11-26/References/",
+      "role": "context",
+      "present_on": "candidate / alfred handfix",
+      "notes": "Holds a byte-identical copy of 18617-original.jpg. The canonical target path is the Design sources path above."
+    },
+    {
+      "folder": "Docs/QA/Field-Loop-2026-11-26/References/Locked-sequences/",
+      "role": "context",
+      "present_on": "t10 / candidate",
+      "notes": "Duplicate copies of the three locked mp4s. Score the Design/ReferenceVideoLock copies."
+    },
+    {
+      "folder": "Docs/QA/Beta-T01-*/Reference/ and SelectedReference/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA copies of B-camp-purchase.mp4 and related review media. Not additional targets."
+    },
+    {
+      "folder": "Docs/QA/Beta-T04-Camera-2026-11-28/Reference/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "Camera review boards and owner inputs. Context for the comparison setup, not a character target."
+    },
+    {
+      "folder": "Docs/QA/Beta-T02-River-2026-11-28/Reference/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder for that review."
+    },
+    {
+      "folder": "Docs/QA/Beta-T03-Gates-2026-11-28/Reference/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder for that review."
+    },
+    {
+      "folder": "Docs/QA/Beta-T05-Station-Kit-2026-11-28/References/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder for that review."
+    },
+    {
+      "folder": "Docs/QA/Beta-T05-Wide-Receiver-2026-11-28/References/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder for that review."
+    },
+    {
+      "folder": "Docs/QA/Beta-T08-Inventory-2026-11-28/References/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder for that review."
+    },
+    {
+      "folder": "Docs/QA/Beta-T09-Harvesting-2026-11-28/References/ and Strict-reference-review/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference and review media for that task."
+    },
+    {
+      "folder": "Docs/QA/Beta-Conveyor-Owl-2026-11-28/References/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder."
+    },
+    {
+      "folder": "Docs/QA/Beta-Orbit-Ten-2026-11-27/Reference/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder."
+    },
+    {
+      "folder": "Docs/QA/Camp-Layout-2026-11-27/Conveyors/Reference/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder."
+    },
+    {
+      "folder": "Docs/QA/Camp-production-2026-11-26/Reference/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder."
+    },
+    {
+      "folder": "Docs/QA/Connected-Camp-2026-11-27/References/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder."
+    },
+    {
+      "folder": "Docs/QA/Grounded-Camp-2026-11-27/Workers/Reference/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder."
+    },
+    {
+      "folder": "Docs/QA/Level-1-Settlement-2026-11-26/References/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder."
+    },
+    {
+      "folder": "Docs/QA/Production-Floor-2026-11-27/References/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "QA reference folder."
+    },
+    {
+      "folder": "Docs/QA/Reference-Playtest-2026-11-26/",
+      "role": "context",
+      "present_on": "candidate",
+      "notes": "Playtest captures and verification. Later QA captures are not visual targets unless this frozen list says so."
+    },
+    {
+      "folder": "Docs/RepositoryArchive/**/Reference*/",
+      "role": "context",
+      "present_on": "main",
+      "notes": "Archived copies. Excluded from the visual target unless a file is named above."
+    }
+  ],
+  "file_classification": [
+    {
+      "commit": "172d3b56",
+      "sha256": "1dc3c5c3572d49263c6eb8eb3116b44cd31fa17e2634caf1ed3b1a5860737b07",
+      "bytes": 2301051,
+      "path": "Docs/Production/T05/ReferenceFrames/A-003.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "3afe3c0fe64702894b7cac3a0d1b271cac0b2d60e87490063a1def7ee111d5ba",
+      "bytes": 2394421,
+      "path": "Docs/Production/T05/ReferenceFrames/A-016.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "fd59dfe77a27d0e690954e473f680b62e7ee5c496dcd0e6fab3cacb1692b16ea",
+      "bytes": 2606903,
+      "path": "Docs/Production/T05/ReferenceFrames/B-006.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "8544aee9feba9bdb5d3060ec8449bd2ba07f7ad4092c70599979120e3d09c65b",
+      "bytes": 3492374,
+      "path": "Docs/Production/T05/ReferenceFrames/B-008.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "10e434c1b949d18f76e9a510c8376895e4996413d7f8ae1b2f3df924aa848e8c",
+      "bytes": 3579112,
+      "path": "Docs/Production/T05/ReferenceFrames/B-010.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18",
+      "bytes": 3721555,
+      "path": "Docs/Production/T05/ReferenceFrames/B-028.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "ccf9a3160f5ead3d472f7540ac980aa60116de609b94954c4b880cf76d78a6dc",
+      "bytes": 3873115,
+      "path": "Docs/Production/T05/ReferenceFrames/B-048.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "ab0d77e0e85ac1291e3af66ad30849ab2d37abbd75844ed8d5434d14b3451994",
+      "bytes": 403564,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-bone-shape-excluded-on-repair/Character1-000.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "c734b1f948d3311f0d771792ba5d5080b71a1af5746c96680db758d68b0e276c",
+      "bytes": 411970,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-bone-shape-excluded-on-repair/Character1-045.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "5d1b30c52d7b373cf1b60118618f55ddbe8ede9357511be296db482a5302ead8",
+      "bytes": 404048,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-bone-shape-excluded-on-repair/Character1-090.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "acdd436aa7a86ea763a5f8c0075536241bcdd79f010360f09995fba7ff79ec47",
+      "bytes": 404183,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-bone-shape-excluded-on-repair/Character1-135.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "837a0d8e9f519ed02d8bde8b45b85e26c356a804aef19c7db29020767f024683",
+      "bytes": 405951,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-bone-shape-excluded-on-repair/Character1-180.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "6db96847bc950ab699ad891f5a33382908d8cf3a87ba8b56f150396135e5613a",
+      "bytes": 408638,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-bone-shape-excluded-on-repair/Character1-225.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "eb45996fdb018ae69ce0da30cf298c2683639209ad8b9bf87c20e631b33f82e6",
+      "bytes": 393467,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-bone-shape-excluded-on-repair/Character1-270.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "60dc71b707082976741f278f1da8e21af7ec3fe0f6e92c2031b644dc5de289f4",
+      "bytes": 403564,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/Character1-000.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "6f5d9cea8ae7f253491f0a5047c12f368603812e0e7c4b76fef38a9bfcf5a6e5",
+      "bytes": 411970,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/Character1-045.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "eaef055ae7abafdea0963529098a5cb25a32d43088f2af928404f354c7bf8c7e",
+      "bytes": 404048,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/Character1-090.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "61cf971d0272b85b086364b44b82050851e0b71aa2022c1d50d3e060b5e219ed",
+      "bytes": 404183,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/Character1-135.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "7e7a0ab86e793af56d8e648bf82200e119d04daeb9f5e370d445a3f24ff49eca",
+      "bytes": 405951,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/Character1-180.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "65fc589e26762a488fc1b45fd0c4da5a564cd539c153efa00cd41edc5b566521",
+      "bytes": 408638,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/Character1-225.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "72452c4109a4e45427e5f3f7252af35430a3533d4c3ba99766c0744d4ea9f60b",
+      "bytes": 393467,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/Character1-270.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "ff2b329ca2790112700c0a4386eeea33e5cf66194ededebae1de4a118790099d",
+      "bytes": 387887,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/Character1-315.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "29da8ee80b7e186f059372a4202fe059caa29fa34558faa34a439a490848839a",
+      "bytes": 3823974,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-native-eight-view.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "44d4519e8728ef595891fa767ed3db67ba50a9e2a16c34fe2a3077394c53cda7",
+      "bytes": 561913,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/Character1-000.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "f431152fc327b0a13bbd56ba23a04094833778b148f4a3ea052ec783221707a0",
+      "bytes": 568038,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/Character1-045.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "9462ab87f92220c92d2a3fe7f36b845b4eb80b2827af81e044542e4187f3c654",
+      "bytes": 524033,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/Character1-090.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "eab84bd1f5af28c18e31a624ece4f082ca53a1f9a57fb4b0bf33fbcf8183d85c",
+      "bytes": 547178,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/Character1-135.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "0fe26d2515c87a275ba89d5e7c622b58be1ae7997768e69259a4bd566ae20ab4",
+      "bytes": 551225,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/Character1-180.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "6d549ba00af0efc3065444db902319880590267eb3222c6fcf3eaf1eab5f302f",
+      "bytes": 557268,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/Character1-225.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "850fd191582ba0e05d100116565445c82b61b646fdbfd62272c00d4f1750859e",
+      "bytes": 511661,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/Character1-270.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "23174eedc92fee34f6e175ac28946a0d1bd873d9fc32eac895fabf718788091e",
+      "bytes": 538829,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/Character1-315.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "289ea10bcefd1bde7cd930db5f670cd16f12557d50ee8217f61bd4b2116eff24",
+      "bytes": 802439,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character1/Character1-head-front.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "9edb6332f8816e803a362ff58f3aabebba4a833c33b16469778a060fd3f3207b",
+      "bytes": 3770132,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2-native-eight-view.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "a51abe31416c6da0863af078c3e3c843eb8a5d89666a893a94734a7b382579fd",
+      "bytes": 533956,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/Character2-000.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "90f7309a526b320cdb14f984b031070294a392ff08fa95f303fba62cc61111e1",
+      "bytes": 549320,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/Character2-045.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "530b4233f1e836af3f333cc573f978f521f57da47a47f705b6729ef8829f3de5",
+      "bytes": 507150,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/Character2-090.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "463488a00fd9078a3a547bf862be40aa8bc7916210f0d17c3280da195f216adc",
+      "bytes": 526879,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/Character2-135.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "b32204f75636d0c6165d68294ecde808249e83d554aec8cd1c3de3d4693f8ede",
+      "bytes": 531748,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/Character2-180.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "c9bb9dbea344ac4e5d1bcf0370194c6ec81337862577847020cd4e172f098a2a",
+      "bytes": 544079,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/Character2-225.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "93bc9caa927eabe684c0c16330041805c6c5a853758ac4717fb2d146cce6dd6a",
+      "bytes": 495125,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/Character2-270.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "f92f529889ec45d5a2133b8cc6ac4ca60052d6c367ddb66f0236743a8355961e",
+      "bytes": 517247,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/Character2-315.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "73f0c8d18aea68bb931dde1fb16ca9d1fedc2ef4fa4179739dc7c72965648aa8",
+      "bytes": 748545,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/Character2-head-front.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "beb41a5c54d559e7b70b9eec8c93a2f5afd106c2d2ba39af5e0f3d0b27092b84",
+      "bytes": 3808090,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3-native-eight-view.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "fbcd18d840367fd91c4baf7c7ad47e1f6ed0e70b0c1691ce490ea31a9a445983",
+      "bytes": 541718,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/Character3-000.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "2d92f8b0fc9f11b25b1773742400d492bfc99c6788631971f1638350b9a4a45f",
+      "bytes": 559855,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/Character3-045.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "c6db2b01d9fdf6fe70c97546fdd8c3688cc25965a4b8a5115b198430c4db501e",
+      "bytes": 519847,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/Character3-090.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "14b292f5893f99cff0fe754302685f46db563df1d71c220a4d7a36169bd8e497",
+      "bytes": 537017,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/Character3-135.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "fe334e8f42af50a7ef0211106d8e24914cc505f5f6174832987ca3f6b9319076",
+      "bytes": 534978,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/Character3-180.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "04d3508e449368789c83e47b304c06891e4eef18cd5d4b2606cebfe490138a5c",
+      "bytes": 546335,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/Character3-225.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "b79f8cbeb27dd66b821cb8f6b1e3b0801890f8902b45cc6842bf114cd4d1230c",
+      "bytes": 506384,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/Character3-270.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "c18c2bb06536dfb1d202c863fcb030240b5de7b548bd3210f0868953d1632bf2",
+      "bytes": 529569,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/Character3-315.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "64c2bfc463cb6d94a51b41583ba9ac0fe3dd7e19c7a65e387b386d4183523e2b",
+      "bytes": 797007,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/Character3-head-front.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "a8933c1ebd2b578ba28625cc62976da572ea92501d2935aa00336f711673d8c0",
+      "bytes": 3870999,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4-native-eight-view.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "595c6f94e587d59fe05610c76e74b0c76dfb27de5ebf266dc8d80b581765e55a",
+      "bytes": 544138,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/Character4-000.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "ae313d084799248b7847755a3bf770b00510685939b7d5f2bed23df4367cbd30",
+      "bytes": 560445,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/Character4-045.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "d02d79895a19321f48f4ab504dd6d07bcab460d0e1c582bbac4624b926783788",
+      "bytes": 518344,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/Character4-090.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "867a8831eac210d171d17eb97b8b767ade2735f71775d70accc259bb9e37a0ac",
+      "bytes": 538236,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/Character4-135.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "7c97a3c807ef813f61a862873fa655fbdd056a3f3b867198e1b6ec441c0ddbd7",
+      "bytes": 538534,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/Character4-180.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "6f14248e2b00b7d2c8b4bf69ce833bb2d5b0ed0aed39edc5a3aacc2692713502",
+      "bytes": 547869,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/Character4-225.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "e7ae22fd009bfcb979eace8d7481c66c4246514eb73c1e9f73f94c6f5d94b55b",
+      "bytes": 504117,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/Character4-270.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "9631649d62d5c908b99c3f7184fb52567a1737421c96f7b9c90f4d171e87bd23",
+      "bytes": 528631,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/Character4-315.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "be41d4320bef13620b1cc7dceb18d398d43e800acbd475aea647c61a95f5dc69",
+      "bytes": 765057,
+      "path": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/Character4-head-front.png",
+      "role": "context",
+      "why": "Nov 23/24 turnaround; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "345c20433f45654de02fd89ef7f537e9edabd214ee48f3af970fdada4e265dd1",
+      "bytes": 1718172,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-1-cardinal.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "1f90b1c9b55622e91a6b4a5b03396580cc8ac30e8b295c5dbf8de62ad66a3b38",
+      "bytes": 1734446,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-1-diagonal.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "0175908135b350222c77b0fd19ce420295e3c1778c2953fbf477e72331569d80",
+      "bytes": 1946901,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-1-hands.png",
+      "role": "superseded",
+      "why": "Navy / orange-trim C1 still. Superseded by 18617.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "e684a4cde6a6b438463aec957f7355aa1d45e2f15ab755b7052b36c2b2182214",
+      "bytes": 1757412,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-2-cardinal.png",
+      "role": "context",
+      "why": "Nov 24 sheet; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "b02d572542e61fee89d337f12fc3e9e41ad8ba8abe1f32cd40c973f1c5e8d980",
+      "bytes": 1798894,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-2-diagonal.png",
+      "role": "context",
+      "why": "Nov 24 sheet; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "9f11aa80f9ccd9b5475fe10e89a8c0c555ee37298813fd4a7839a29385095875",
+      "bytes": 1818704,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-2-hands.png",
+      "role": "context",
+      "why": "Nov 24 sheet; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "2418a3fe2596d3faa2b6cbaad37a202b2256a50ec45af011ef5b8f6fbac11ec0",
+      "bytes": 1782944,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-3-cardinal.png",
+      "role": "context",
+      "why": "Nov 24 sheet; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "518967a3c7cfc71d3ba15af288d3b5e16f73fac6678062ca6a2e7cfd5318d00f",
+      "bytes": 1828002,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-3-diagonal.png",
+      "role": "context",
+      "why": "Nov 24 sheet; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "b67c9dc5f4b0ff6d5a4cb995e8e44ce2f33c386cdf8bc69b78bcf12255f6e3ff",
+      "bytes": 1671211,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-3-hands.png",
+      "role": "context",
+      "why": "Nov 24 sheet; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "c80701149f7648f2933f81082927ea6b3d3f8faed9eff0e65561042963c67c1c",
+      "bytes": 1755121,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-4-cardinal.png",
+      "role": "context",
+      "why": "Nov 24 sheet; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "dcf452c520d1bcdbee56c22fed0283b03b8ebf126f0b17288beaba475e471b15",
+      "bytes": 1823405,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-4-diagonal.png",
+      "role": "context",
+      "why": "Nov 24 sheet; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "51c84942dfe81d5d528ca71fc71b7910da62356ec3bdbedecd72e145e1737081",
+      "bytes": 1805686,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-4-hands.png",
+      "role": "context",
+      "why": "Nov 24 sheet; proportion context only.",
+      "in": "main"
+    },
+    {
+      "commit": "172d3b56",
+      "sha256": "2a364995e105e8ceebad7b5c80db753f8220e1bce697b1405ae3a4afe02aaf13",
+      "bytes": 150185,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/inputs/user-style-reference.jpg",
+      "role": "context",
+      "why": "Style input, not a character target.",
+      "in": "main"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "1dc3c5c3572d49263c6eb8eb3116b44cd31fa17e2634caf1ed3b1a5860737b07",
+      "bytes": 2301051,
+      "path": "Docs/Production/T05/ReferenceFrames/A-003.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "3afe3c0fe64702894b7cac3a0d1b271cac0b2d60e87490063a1def7ee111d5ba",
+      "bytes": 2394421,
+      "path": "Docs/Production/T05/ReferenceFrames/A-016.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "fd59dfe77a27d0e690954e473f680b62e7ee5c496dcd0e6fab3cacb1692b16ea",
+      "bytes": 2606903,
+      "path": "Docs/Production/T05/ReferenceFrames/B-006.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "8544aee9feba9bdb5d3060ec8449bd2ba07f7ad4092c70599979120e3d09c65b",
+      "bytes": 3492374,
+      "path": "Docs/Production/T05/ReferenceFrames/B-008.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "10e434c1b949d18f76e9a510c8376895e4996413d7f8ae1b2f3df924aa848e8c",
+      "bytes": 3579112,
+      "path": "Docs/Production/T05/ReferenceFrames/B-010.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18",
+      "bytes": 3721555,
+      "path": "Docs/Production/T05/ReferenceFrames/B-028.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "ccf9a3160f5ead3d472f7540ac980aa60116de609b94954c4b880cf76d78a6dc",
+      "bytes": 3873115,
+      "path": "Docs/Production/T05/ReferenceFrames/B-048.00.png",
+      "role": "target",
+      "why": "T05 still at a listed timestamp; not a motion substitute.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "a5f138ee5b5f49f197fadac13e1c246fd31dceec929919eec54f48191c0ada5f",
+      "bytes": 194384,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Approved-stock-vs-final-game.jpg",
+      "role": "context",
+      "why": "Field-loop comparison board.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "06e209521379a5007567912ce8056e427bdd2cd2d932e39a8ffbf36bc319b783",
+      "bytes": 194797,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Approved-stock-vs-game.jpg",
+      "role": "context",
+      "why": "Field-loop comparison board.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "ef5cf821298752301afe750a581dbfb0ebbeacc9c5b025dce300c425458a2567",
+      "bytes": 230119,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Continuous-field-camera.jpg",
+      "role": "context",
+      "why": "Field-loop comparison board.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "a4a4f212b023883b2e8120a374905d6e6d3ece57b18d7cd21412fdebd30601b0",
+      "bytes": 197429,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Field-camera-corrections.jpg",
+      "role": "context",
+      "why": "Field-loop comparison board.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "063b02cb6333c6fd9acaa5dcf3b1b1b351ab1124aa96be8f67c76ce98008e2f2",
+      "bytes": 68565,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Forest-match.jpg",
+      "role": "context",
+      "why": "Field-loop comparison board.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "502539c9f0e93c123fa57fd093069eb36e6af1b61c9f2f984c8aaf2c8b7bfa89",
+      "bytes": 160834,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Frozen-earned-stock-portrait.jpg",
+      "role": "context",
+      "why": "Field-loop comparison board.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "2006fc63f55e195c8bdae547e14228c56967280cb6fa5735494b0d8c3b9a6843",
+      "bytes": 225554,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-B-field-and-stock.jpg",
+      "role": "context",
+      "why": "Field-loop comparison board.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "82cfe255735a8c4cdc399b217777dddeb2d8e24922c10ca2209a823f4581f79b",
+      "bytes": 123187,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/A-fishing-upgrade.mp4",
+      "role": "target",
+      "why": "Locked sequence video.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "23e9bccc761ec627aa05d0d46849db51c27701842cf8b7ac987255472235af4e",
+      "bytes": 113889,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-axe-upgrade.mp4",
+      "role": "target",
+      "why": "Locked sequence video.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760",
+      "bytes": 81117,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-camp-purchase.mp4",
+      "role": "target",
+      "why": "Locked sequence video.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "0663a0cf71ec2e2a6a40d60c7416b1bbeb0e421f7828d3a102398669f0903df3",
+      "bytes": 224077,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Reference-vs-earned-hearth.jpg",
+      "role": "context",
+      "why": "Field-loop comparison board.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "fb1220179bc462d6556d53b81fea1d457585d41bad7b657469d4929745109f0e",
+      "bytes": 334527,
+      "path": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Reference-vs-final-game.jpg",
+      "role": "context",
+      "why": "Field-loop comparison board.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "41868ee0edce0fef2031fb448ba68bc742ed4ff2f6b1d5e93248d9bba87ae2f6",
+      "bytes": 152521,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/References/Conveyor-comparison.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "67138a4917a74abb0e2a90ea016a75b18c64c032d8f34b484dffcbbd332d41be",
+      "bytes": 101087,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/References/Material-comparison.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "70bf9bd55cbcb111fde92e0c5162986def179a1512e4c03d238ca935d02a5b46",
+      "bytes": 129287,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Review/Player/Axe-after-gate-1x.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "10c660d3e3dbef81209a94a09521ac78545ec036f51a7952df60dce09b4fde50",
+      "bytes": 118557,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Review/Player/Axe-after-gate-2x.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "438ba5be05234944e203b2770bf5b4946c52ee1fc97d3402419f033d7f972be0",
+      "bytes": 135201,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Review/Player/Player-axe-at-quarry-1x.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "44e28b88acb24a5a30b5be6b31bda026c978f9c8dd456e53cbcd2d69bcaec6ce",
+      "bytes": 125617,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Review/Player/Player-axe-at-quarry-2x.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "d395aa2faae6b7c6834df39612a64871f548fc67bf4bead2e86e608c30c90f1f",
+      "bytes": 134514,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Review/Player/Player-axe-first-stone-impact-1x.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "14120b4e7e4309051856059746f0e4c647edeab3a20e7fa48daeedcecd5c4545",
+      "bytes": 119036,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Review/Player/Player-axe-first-stone-impact-2x.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "ebc5db0795f938fbdc522027b2dd3454bacff3954597388192b51d00186a13f0",
+      "bytes": 139990,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Review/Player/Safe-camp-return-1x.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "bc893e6d89a3dfb7e266a345c6371caa9d8b3814aa48f593bbd7716912821c6b",
+      "bytes": 87928,
+      "path": "Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Review/Player/Safe-camp-return-2x.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "4d0676d4887865ebcc548480c74e1e2f66a2fe12e85a35498a2c3fcffd1c44bb",
+      "bytes": 55987,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/Complete-medial-tab-regions.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "bc3e71d770f0826566fc23c8e4946bf258edb29ca25c03a94278215486d7d364",
+      "bytes": 247357,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/FieldRun-legs.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "0e560b8284f56c0717fa338c06937042ae23448350dd49c2bc5394e7f7e3da56",
+      "bytes": 328041,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/FieldRun-side-ground.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "074fe387e942cfceec733535509d0e66088b79fd6519bc10b31e32a7bc0812cf",
+      "bytes": 433628,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/FieldRun.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "8bb986d593e7cbe3d47a09f70a8dd9ddd977631265b43d4de46d05071427af3b",
+      "bytes": 86908,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/Flagged-boot-details.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "182af7c0503eb1952aaf37c1ba98fbb1b3401a4052f0136d57cfd7469a69baa9",
+      "bytes": 139506,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/Idle-legs.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "af5d493b7255664b391dd07c647f81eceb63e9fdbd87f3ce0e0e1501230fc93a",
+      "bytes": 421909,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/Idle.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "9ea31d38558552a3d65ac85ecabbc82f2f86b1bc2224937f2cb3d9d07f3170bd",
+      "bytes": 96661,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/Original-surface-witnesses.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "61fa70be2b2ad0284820136e17958e597455705ee9ec8b14cdc72e789adbdb33",
+      "bytes": 250374,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/Run-legs.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "f0c4dc7e239673f35f73e8a878534ad309697d99d4e4cc3c68da39ea8896ca56",
+      "bytes": 429719,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/Run.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "5e89ca3714d9becfa253787ff912260970698d6189141bc87441a8e94285e96a",
+      "bytes": 216337,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/Walk-legs.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "a3420d98",
+      "sha256": "470642f1e491620def6d78380c231e2e77a12e42b122614eea353c3a9e45846e",
+      "bytes": 429613,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/Walk.jpg",
+      "role": "context",
+      "why": "QA / earlier-C1 review media.",
+      "in": "candidate a3420d98"
+    },
+    {
+      "commit": "this-PR",
+      "sha256": "d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c",
+      "bytes": 211049,
+      "path": "Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg",
+      "role": "target",
+      "why": "Canonical C1 18617 target.",
+      "in": "this PR"
+    },
+    {
+      "commit": "this-PR",
+      "sha256": "f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa",
+      "bytes": 376522,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png",
+      "role": "target",
+      "why": "C2 Meshy front.",
+      "in": "this PR"
+    },
+    {
+      "commit": "this-PR",
+      "sha256": "f36afabcd187ca4091f3900f0802a12cb1a81cdfc9ec979a62d0cf4575d88b4d",
+      "bytes": 379814,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png",
+      "role": "target",
+      "why": "C3 Meshy front.",
+      "in": "this PR"
+    },
+    {
+      "commit": "this-PR",
+      "sha256": "c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6",
+      "bytes": 391990,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png",
+      "role": "target",
+      "why": "C4 Meshy front.",
+      "in": "this PR"
+    },
+    {
+      "commit": "this-PR",
+      "sha256": "942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b",
+      "bytes": 1616566,
+      "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png",
+      "role": "target",
+      "why": "Derived C2-C4 Meshy lineup.",
+      "in": "this PR"
+    },
+    {
+      "commit": "\u2014",
+      "sha256": "62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca",
+      "bytes": 74486197,
+      "path": "Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124839_YouTube.mp4",
+      "role": "target",
+      "why": "MISSING. Kaleb must re-upload this exact hash. Do not substitute.",
+      "in": "MISSING"
+    },
+    {
+      "commit": "\u2014",
+      "sha256": "4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2",
+      "bytes": 74298526,
+      "path": "Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124510_YouTube.mp4",
+      "role": "target",
+      "why": "MISSING. Kaleb must re-upload this exact hash. Do not substitute.",
+      "in": "MISSING"
+    }
+  ],
+  "hand_test_spec": {
+    "path": "Docs/Production/HAND_TEST_SPEC.md",
+    "change": "\u00a71a pre-existing rest-pose pairs must not get deeper than their rest depth. The former 0.1 mm allowance is removed. The policy no-deeper rule wins."
+  },
+  "missing": [
+    {
+      "id": "primary-video-A",
+      "filename": "Screen_Recording_20260817_124839_YouTube.mp4",
+      "sha256": "62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca",
+      "bytes": 74486197
+    },
+    {
+      "id": "primary-video-B",
+      "filename": "Screen_Recording_20260817_124510_YouTube.mp4",
+      "sha256": "4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2",
+      "bytes": 74298526
+    }
+  ]
+}
