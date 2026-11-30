@@ -1,0 +1,272 @@
+{
+ "axemeshy_L": {
+  "finger_path_MCP_PIP_DIP_at_t1": "90,30,10",
+  "roll_deg": 90.0,
+  "tool": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/axe-meshy.glb",
+  "tool_sha256": "a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064",
+  "mount_scale": 0.446644,
+  "grip_y_file": -0.728,
+  "handle_section_at_grip": {
+   "width_x_mm": 182.6,
+   "depth_z_mm": 137.4,
+   "local_axis_model": [
+    0.1165,
+    0.9932,
+    0.0017
+   ]
+  },
+  "tilt_deg": -30.0,
+  "shift_m": 0.02,
+  "seat_set": "palm+thenar",
+  "thumb_extension_t": 0.0,
+  "hand_centre_model_y": -0.728,
+  "side": "Left",
+  "seat_offset_mm": 137.13,
+  "hand_penetration_max_mm": 0.0,
+  "hand_verts_inside_gt_1mm": 0,
+  "hand_verts_inside_gt_0p5mm": 0,
+  "palm_gap_mm": 0.483,
+  "seat_contact_gap_mm (palm+thenar)": 0.483,
+  "digits": {
+   "Index": {
+    "cause": "first contact (handle)",
+    "t": 0.61094,
+    "contact_gap_mm": 0.211
+   },
+   "Middle": {
+    "cause": "first contact (handle)",
+    "t": 0.69063,
+    "contact_gap_mm": 0.203
+   },
+   "Ring": {
+    "cause": "first contact (handle)",
+    "t": 0.91875,
+    "contact_gap_mm": 0.413
+   },
+   "Pinky": {
+    "cause": "first contact (handle)",
+    "t": 1.10468,
+    "contact_gap_mm": 0.088
+   },
+   "Thumb": {
+    "cause": "first contact (handle)",
+    "t": 0.30468,
+    "contact_gap_mm": 2.123
+   }
+  },
+  "new_hand_self_intersections": 0,
+  "checks": {
+   "no clipping: max <= 0.5 mm and 0 verts > 1 mm": true,
+   "palm/thenar seated: contact gap <= 1.0 mm": true,
+   "every digit in contact: gap <= 1.0 mm": false,
+   "no new hand self-intersections": true
+  },
+  "PASS": false,
+  "tool_rel_bone": "LeftHand"
+ },
+ "axemeshy_R": {
+  "finger_path_MCP_PIP_DIP_at_t1": "80,50,25",
+  "roll_deg": 90.0,
+  "tool": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/axe-meshy.glb",
+  "tool_sha256": "a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064",
+  "mount_scale": 0.446644,
+  "grip_y_file": -0.28,
+  "handle_section_at_grip": {
+   "width_x_mm": 161.8,
+   "depth_z_mm": 122.6,
+   "local_axis_model": [
+    -0.405,
+    0.9143,
+    0.0013
+   ]
+  },
+  "tilt_deg": 30.0,
+  "shift_m": -0.065,
+  "seat_set": "palm+thenar",
+  "thumb_extension_t": 0.0,
+  "hand_centre_model_y": -0.28,
+  "side": "Right",
+  "seat_offset_mm": 86.94,
+  "hand_penetration_max_mm": 0.0,
+  "hand_verts_inside_gt_1mm": 0,
+  "hand_verts_inside_gt_0p5mm": 0,
+  "palm_gap_mm": 0.466,
+  "seat_contact_gap_mm (palm+thenar)": 0.466,
+  "digits": {
+   "Index": {
+    "cause": "first contact (handle)",
+    "t": 0.10312,
+    "contact_gap_mm": 0.598
+   },
+   "Middle": {
+    "cause": "first contact (handle)",
+    "t": 0.18594,
+    "contact_gap_mm": 0.392
+   },
+   "Ring": {
+    "cause": "first contact (handle)",
+    "t": 0.30782,
+    "contact_gap_mm": 0.293
+   },
+   "Pinky": {
+    "cause": "first contact (handle)",
+    "t": 0.37032,
+    "contact_gap_mm": 0.274
+   },
+   "Thumb": {
+    "cause": "first contact (self)",
+    "t": 0.74063,
+    "contact_gap_mm": 20.32
+   }
+  },
+  "new_hand_self_intersections": 0,
+  "checks": {
+   "no clipping: max <= 0.5 mm and 0 verts > 1 mm": true,
+   "palm/thenar seated: contact gap <= 1.0 mm": true,
+   "every digit in contact: gap <= 1.0 mm": false,
+   "no new hand self-intersections": true
+  },
+  "PASS": false,
+  "distal_curl_extra_deg": {
+   "RightHandRing3": 31.97,
+   "RightHandPinky3": 27.0,
+   "RightHandThumb3": 0.09
+  },
+  "thumb_opposition_extra_deg": {
+   "RightHandThumb1:x": -12.0,
+   "RightHandThumb1:y": -18.0,
+   "RightHandThumb2:x": -6.0
+  },
+  "tool_rel_bone": "RightHand"
+ },
+ "pickaxemeshy_L": {
+  "finger_path_MCP_PIP_DIP_at_t1": "80,50,25",
+  "roll_deg": 0.0,
+  "tool": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+  "tool_sha256": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623",
+  "mount_scale": 0.515017,
+  "grip_y_file": -0.505,
+  "handle_section_at_grip": {
+   "width_x_mm": 136.3,
+   "depth_z_mm": 134.7,
+   "local_axis_model": [
+    0.0257,
+    0.9997,
+    0.0025
+   ]
+  },
+  "tilt_deg": -30.0,
+  "shift_m": 0.02,
+  "seat_set": "palm+thenar",
+  "thumb_extension_t": -0.1,
+  "hand_centre_model_y": -0.505,
+  "side": "Left",
+  "seat_offset_mm": 107.93,
+  "hand_penetration_max_mm": 0.0,
+  "hand_verts_inside_gt_1mm": 0,
+  "hand_verts_inside_gt_0p5mm": 0,
+  "palm_gap_mm": 0.603,
+  "seat_contact_gap_mm (palm+thenar)": 0.603,
+  "digits": {
+   "Index": {
+    "cause": "first contact (handle)",
+    "t": 0.57656,
+    "contact_gap_mm": 0.119
+   },
+   "Middle": {
+    "cause": "first contact (handle)",
+    "t": 0.61875,
+    "contact_gap_mm": 0.256
+   },
+   "Ring": {
+    "cause": "first contact (handle)",
+    "t": 0.79844,
+    "contact_gap_mm": 0.137
+   },
+   "Pinky": {
+    "cause": "first contact (handle)",
+    "t": 0.96562,
+    "contact_gap_mm": 0.327
+   },
+   "Thumb": {
+    "cause": "first contact (handle)",
+    "t": -0.075,
+    "contact_gap_mm": 0.674
+   }
+  },
+  "new_hand_self_intersections": 0,
+  "checks": {
+   "no clipping: max <= 0.5 mm and 0 verts > 1 mm": true,
+   "palm/thenar seated: contact gap <= 1.0 mm": true,
+   "every digit in contact: gap <= 1.0 mm": true,
+   "no new hand self-intersections": true
+  },
+  "PASS": true,
+  "tool_rel_bone": "LeftHand"
+ },
+ "pickaxemeshy_R": {
+  "finger_path_MCP_PIP_DIP_at_t1": "80,50,25",
+  "roll_deg": 0.0,
+  "tool": "/workspace/hl-handfix/HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+  "tool_sha256": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623",
+  "mount_scale": 0.515017,
+  "grip_y_file": 0.019,
+  "handle_section_at_grip": {
+   "width_x_mm": 116.9,
+   "depth_z_mm": 110.0,
+   "local_axis_model": [
+    -0.0112,
+    0.9999,
+    -0.0022
+   ]
+  },
+  "tilt_deg": 30.0,
+  "shift_m": -0.05,
+  "seat_set": "palm+thenar",
+  "thumb_extension_t": 0.0,
+  "hand_centre_model_y": 0.019,
+  "side": "Right",
+  "seat_offset_mm": 78.61,
+  "hand_penetration_max_mm": 0.0,
+  "hand_verts_inside_gt_1mm": 0,
+  "hand_verts_inside_gt_0p5mm": 0,
+  "palm_gap_mm": 0.396,
+  "seat_contact_gap_mm (palm+thenar)": 0.396,
+  "digits": {
+   "Index": {
+    "cause": "first contact (handle)",
+    "t": 0.27969,
+    "contact_gap_mm": 0.507
+   },
+   "Middle": {
+    "cause": "first contact (handle)",
+    "t": 0.37032,
+    "contact_gap_mm": 0.472
+   },
+   "Ring": {
+    "cause": "first contact (handle)",
+    "t": 0.50469,
+    "contact_gap_mm": 0.492
+   },
+   "Pinky": {
+    "cause": "first contact (handle)",
+    "t": 0.55937,
+    "contact_gap_mm": 0.323
+   },
+   "Thumb": {
+    "cause": "first contact (handle)",
+    "t": 0.28593,
+    "contact_gap_mm": 8.452
+   }
+  },
+  "new_hand_self_intersections": 0,
+  "checks": {
+   "no clipping: max <= 0.5 mm and 0 verts > 1 mm": true,
+   "palm/thenar seated: contact gap <= 1.0 mm": true,
+   "every digit in contact: gap <= 1.0 mm": false,
+   "no new hand self-intersections": true
+  },
+  "PASS": false,
+  "tool_rel_bone": "RightHand"
+ }
+}

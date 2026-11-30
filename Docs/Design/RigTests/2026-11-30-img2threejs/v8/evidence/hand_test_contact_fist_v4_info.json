@@ -1,0 +1,397 @@
+{
+ "glb": "mobile/c1_coatA_mobile_rigged.glb",
+ "glb_sha256": "73c8238afe4c9418b68c62606413c63a4af245b822f1bbaedaf221cea1e5efed",
+ "measure_py": "/workspace/warden-c1v4m/measure.py",
+ "reference_fist": "contact-limited (spec section 2)",
+ "strict_path": {
+  "MCP": 80,
+  "PIP": 95,
+  "DIP": 60,
+  "Thumb1": 25,
+  "Thumb2": 35,
+  "Thumb3": 35
+ },
+ "step": 0.05,
+ "stop_log": {
+  "Left": {
+   "t": {
+    "Index": 0.73125,
+    "Middle": 0.01406,
+    "Ring": 0.04375,
+    "Pinky": 0.69687,
+    "Thumb": 0.16875
+   },
+   "stop": {
+    "Middle": {
+     "cause": "first contact",
+     "contact": "Middle4-Ring3",
+     "contact_kind": "between surfaces",
+     "gap_at_stop_mm": 0.08,
+     "t": 0.01406
+    },
+    "Ring": {
+     "cause": "first contact",
+     "contact": "Ring3-Pinky3",
+     "contact_kind": "between surfaces",
+     "gap_at_stop_mm": 0.005,
+     "t": 0.04375
+    },
+    "Pinky": {
+     "cause": "first contact",
+     "contact": "Pinky1-Pinky3",
+     "contact_kind": "same-digit crease",
+     "gap_at_stop_mm": 0.118,
+     "t": 0.69687
+    },
+    "Index": {
+     "cause": "first contact",
+     "contact": "Thumb1-Index4",
+     "contact_kind": "between surfaces",
+     "gap_at_stop_mm": 0.144,
+     "t": 0.73125
+    },
+    "Thumb": {
+     "cause": "first contact",
+     "contact": "Thumb1-Index4",
+     "contact_kind": "between surfaces",
+     "gap_at_stop_mm": 0.001,
+     "t": 0.16875
+    }
+   },
+   "angles_deg": {
+    "Index": [
+     58.5,
+     69.5,
+     43.9
+    ],
+    "Middle": [
+     1.1,
+     1.3,
+     0.8
+    ],
+    "Ring": [
+     3.5,
+     4.2,
+     2.6
+    ],
+    "Pinky": [
+     55.7,
+     66.2,
+     41.8
+    ],
+    "Thumb": [
+     4.2,
+     5.9,
+     5.9
+    ]
+   }
+  },
+  "Right": {
+   "t": {
+    "Index": 0.23281,
+    "Middle": 0.01718,
+    "Ring": 0.04531,
+    "Pinky": 0.16563,
+    "Thumb": 1.0
+   },
+   "stop": {
+    "Middle": {
+     "cause": "first contact",
+     "contact": "Middle4-Ring4",
+     "contact_kind": "between surfaces",
+     "gap_at_stop_mm": 0.08,
+     "t": 0.01718
+    },
+    "Ring": {
+     "cause": "first contact",
+     "contact": "Ring2-Pinky3",
+     "contact_kind": "between surfaces",
+     "gap_at_stop_mm": 0.047,
+     "t": 0.04531
+    },
+    "Pinky": {
+     "cause": "first contact",
+     "contact": "Pinky2-Pinky2",
+     "contact_kind": "same-digit crease",
+     "gap_at_stop_mm": 0.001,
+     "t": 0.16563
+    },
+    "Index": {
+     "cause": "first contact",
+     "contact": "Index2-Middle1",
+     "contact_kind": "between surfaces",
+     "gap_at_stop_mm": 0.009,
+     "t": 0.23281
+    },
+    "Thumb": {
+     "cause": "path end (t=1, no contact)"
+    }
+   },
+   "angles_deg": {
+    "Index": [
+     18.6,
+     22.1,
+     14.0
+    ],
+    "Middle": [
+     1.4,
+     1.6,
+     1.0
+    ],
+    "Ring": [
+     3.6,
+     4.3,
+     2.7
+    ],
+    "Pinky": [
+     13.3,
+     15.7,
+     9.9
+    ],
+    "Thumb": [
+     25.0,
+     35.0,
+     35.0
+    ]
+   }
+  }
+ },
+ "thresholds": {
+  "contact_gap_mm": 1.0,
+  "penetration_mm": 0.5,
+  "deep_mm": 1.0,
+  "max_deep": 0
+ },
+ "pose_used": "REF (spec section 2)",
+ "tris": 24998,
+ "verts": 18338,
+ "result": {
+  "Left": {
+   "rest_pose_baseline_pairs_excluded": 0,
+   "intersecting_pairs": 0,
+   "max_depth_mm": 0.0,
+   "pairs_deeper_than_0p5mm": 0,
+   "pairs_deeper_than_1mm": 0,
+   "by_part": {},
+   "max_stretch": 3.566,
+   "p99_stretch": 1.62,
+   "fingertip_to_palm_gap_mm": {
+    "Index": 10.8,
+    "Middle": 71.4,
+    "Ring": 72.5,
+    "Pinky": 23.2
+   },
+   "no_clipping": true,
+   "checks": {
+    "no_clipping (max depth <= 0.5 mm, 0 pairs > 1 mm)": true,
+    "contact gap at every stop <= 1.0 mm": true
+   },
+   "PASS": true
+  },
+  "Right": {
+   "rest_pose_baseline_pairs_excluded": 1,
+   "intersecting_pairs": 0,
+   "max_depth_mm": 0.0,
+   "pairs_deeper_than_0p5mm": 0,
+   "pairs_deeper_than_1mm": 0,
+   "by_part": {},
+   "max_stretch": 2.701,
+   "p99_stretch": 1.717,
+   "fingertip_to_palm_gap_mm": {
+    "Index": 55.7,
+    "Middle": 77.2,
+    "Ring": 70.0,
+    "Pinky": 50.5
+   },
+   "no_clipping": true,
+   "checks": {
+    "no_clipping (max depth <= 0.5 mm, 0 pairs > 1 mm)": true,
+    "contact gap at every stop <= 1.0 mm": true
+   },
+   "PASS": true
+  }
+ },
+ "pose": {
+  "LeftHandIndex1": [
+   [
+    "x",
+    58.5
+   ]
+  ],
+  "LeftHandIndex2": [
+   [
+    "x",
+    69.46875
+   ]
+  ],
+  "LeftHandIndex3": [
+   [
+    "x",
+    43.875
+   ]
+  ],
+  "LeftHandMiddle1": [
+   [
+    "x",
+    1.1248
+   ]
+  ],
+  "LeftHandMiddle2": [
+   [
+    "x",
+    1.3356999999999999
+   ]
+  ],
+  "LeftHandMiddle3": [
+   [
+    "x",
+    0.8436
+   ]
+  ],
+  "LeftHandRing1": [
+   [
+    "x",
+    3.5
+   ]
+  ],
+  "LeftHandRing2": [
+   [
+    "x",
+    4.15625
+   ]
+  ],
+  "LeftHandRing3": [
+   [
+    "x",
+    2.625
+   ]
+  ],
+  "LeftHandPinky1": [
+   [
+    "x",
+    55.7496
+   ]
+  ],
+  "LeftHandPinky2": [
+   [
+    "x",
+    66.20265
+   ]
+  ],
+  "LeftHandPinky3": [
+   [
+    "x",
+    41.8122
+   ]
+  ],
+  "LeftHandThumb1": [
+   [
+    "x",
+    4.21875
+   ]
+  ],
+  "LeftHandThumb2": [
+   [
+    "x",
+    5.90625
+   ]
+  ],
+  "LeftHandThumb3": [
+   [
+    "x",
+    5.90625
+   ]
+  ],
+  "RightHandIndex1": [
+   [
+    "x",
+    18.6248
+   ]
+  ],
+  "RightHandIndex2": [
+   [
+    "x",
+    22.11695
+   ]
+  ],
+  "RightHandIndex3": [
+   [
+    "x",
+    13.968599999999999
+   ]
+  ],
+  "RightHandMiddle1": [
+   [
+    "x",
+    1.3744
+   ]
+  ],
+  "RightHandMiddle2": [
+   [
+    "x",
+    1.6321
+   ]
+  ],
+  "RightHandMiddle3": [
+   [
+    "x",
+    1.0308000000000002
+   ]
+  ],
+  "RightHandRing1": [
+   [
+    "x",
+    3.6248000000000005
+   ]
+  ],
+  "RightHandRing2": [
+   [
+    "x",
+    4.30445
+   ]
+  ],
+  "RightHandRing3": [
+   [
+    "x",
+    2.7186000000000003
+   ]
+  ],
+  "RightHandPinky1": [
+   [
+    "x",
+    13.250399999999999
+   ]
+  ],
+  "RightHandPinky2": [
+   [
+    "x",
+    15.73485
+   ]
+  ],
+  "RightHandPinky3": [
+   [
+    "x",
+    9.9378
+   ]
+  ],
+  "RightHandThumb1": [
+   [
+    "x",
+    25.0
+   ]
+  ],
+  "RightHandThumb2": [
+   [
+    "x",
+    35.0
+   ]
+  ],
+  "RightHandThumb3": [
+   [
+    "x",
+    35.0
+   ]
+  ]
+ },
+ "PASS": true
+}

@@ -1,0 +1,272 @@
+{
+ "title": "Character 1 Coat A v8 candidate (cleanup on v7: hero VRAM blotch padding, crowd LOD rebuilt from v7 + re-baked, crowd walk/run/idle from the leg checkpoint)",
+ "date": "2026-11-30",
+ "policy": {
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "current_main": {
+   "commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+   "note": "PR #115 merged; wording/tool-section revisions, fist/grip floors unchanged (diffed field by field)",
+   "REFERENCE_ACCEPTANCE_POLICY.json_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+   "REFERENCE_ACCEPTANCE_STANDARD.md_sha256": "6e0a65490d2516f754e096e63b5c4aad90c000f026c450282bf1ad7ee23ae41d",
+   "FINAL_VISUAL_SIGNOFF_TEMPLATE.json_sha256": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+  },
+  "warden_prestage_binding": {
+   "commit": "f07bfef30e0fb6fbd160a6b817bc1a7e7742c7ee",
+   "note": "hashes Warden v6-prestage (make_floors.py / repo_checks.py) still binds to",
+   "REFERENCE_ACCEPTANCE_POLICY.json_sha256": "642ec9606d8f2d8da86d89bd09095c93d550fdd5a71eeeb8a5230144b1f4352d",
+   "REFERENCE_ACCEPTANCE_STANDARD.md_sha256": "21a64346afe12b76b3db76f82329854c2e9d1d7036dde2705fdee11401cf8e05",
+   "FINAL_VISUAL_SIGNOFF_TEMPLATE.json_sha256": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+  }
+ },
+ "height": {
+  "coatA_player_m": 1.9016,
+  "shrink_0.920257_applied": false
+ },
+ "original_source": {
+  "path": "~/Downloads/Meshy_AI_Arctic_Aviator_20260817_texture.glb",
+  "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+  "bytes": 49634344,
+  "verified_unchanged": true,
+  "used": false,
+  "verified_2026_11_30_v7": {
+   "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+   "bytes": 49634344,
+   "modified": false
+  }
+ },
+ "glbs_off_repo": {
+  "c1_coatA_mobile_rigged_v8.glb": {
+   "path": "/home/box/havenline-private/c1-cleanup-2026-11-30/glb/c1_coatA_mobile_rigged_v8.glb",
+   "sha256": "5f239a464bb9b2e1d6908664d1c3f34131f3ee3942ec84bd9b2659e4d18ee41f",
+   "bytes": 3167860,
+   "role": "HERO v8 = rigged_v7 with ONLY the base-colour image changed (push-pull gutter fill); mesh, skin, UVs, MR and normal maps byte-identical to v7"
+  },
+  "c1_coatA_mobile_rigged_crowd_v8.glb": {
+   "path": "/home/box/havenline-private/c1-cleanup-2026-11-30/glb/c1_coatA_mobile_rigged_crowd_v8.glb",
+   "sha256": "05c6fc94b56d20f816d0f771e7964e49e62bc01ac5b6fa2c7cdf4a14a8871d8a",
+   "bytes": 813032,
+   "role": "CROWD LOD v8: re-decimated from the v7 hero (v7 hands + weights), 8,496 tris, 0 zero-UV, atlas re-baked to match the hero (1024)"
+  },
+  "c1_coatA_mobile_walking_v8legs.glb": {
+   "path": "/home/box/havenline-private/c1-cleanup-2026-11-30/glb/c1_coatA_mobile_walking_v8legs.glb",
+   "sha256": "a500b65bbf8783f3b89065d4ba002a270b1e7303d4b33664d1ddce1b23b415c3",
+   "bytes": 3340204,
+   "role": "SHIPPED hero walk: v7legs clip with only the base-colour image changed; animation/nodes/IBMs byte-identical to bc56c9f9 leg checkpoint"
+  },
+  "c1_coatA_mobile_walking_crowd_v8.glb": {
+   "path": "/home/box/havenline-private/c1-cleanup-2026-11-30/glb/c1_coatA_mobile_walking_crowd_v8.glb",
+   "sha256": "90f75c715b1f376e13a89f2f5bd56a08060fee7118eb981fd1ebdb7fd83b6016",
+   "bytes": 985176,
+   "role": "CROWD walk: crowd v8 mesh/atlas on the v7legs walk clip; animation/nodes/IBMs byte-identical to the leg checkpoint"
+  },
+  "c1_coatA_mobile_running_v8legs.glb": {
+   "path": "/home/box/havenline-private/c1-cleanup-2026-11-30/glb/c1_coatA_mobile_running_v8legs.glb",
+   "sha256": "f17c98dc49d08ad72cbd1658e05ddc9a6525caa5334d84bd56fa4f3b97515779",
+   "bytes": 3304124,
+   "role": "SHIPPED hero run: v7legs clip with only the base-colour image changed; animation/nodes/IBMs byte-identical to bc56c9f9 leg checkpoint"
+  },
+  "c1_coatA_mobile_running_crowd_v8.glb": {
+   "path": "/home/box/havenline-private/c1-cleanup-2026-11-30/glb/c1_coatA_mobile_running_crowd_v8.glb",
+   "sha256": "0b7724d5b36cb8910bcd1b1144cf930e0b5b9247c81ab3790ca66fa64d8edbe5",
+   "bytes": 949096,
+   "role": "CROWD run: crowd v8 mesh/atlas on the v7legs run clip; animation/nodes/IBMs byte-identical to the leg checkpoint"
+  },
+  "c1_coatA_mobile_idle_v8legs.glb": {
+   "path": "/home/box/havenline-private/c1-cleanup-2026-11-30/glb/c1_coatA_mobile_idle_v8legs.glb",
+   "sha256": "e319b9eb5f96935d48ac36f10924def8b23b1d20cbd50e6f0e67a0864f6818bf",
+   "bytes": 3555340,
+   "role": "SHIPPED hero idle: v7legs clip with only the base-colour image changed; animation/nodes/IBMs byte-identical to bc56c9f9 leg checkpoint"
+  },
+  "c1_coatA_mobile_idle_crowd_v8.glb": {
+   "path": "/home/box/havenline-private/c1-cleanup-2026-11-30/glb/c1_coatA_mobile_idle_crowd_v8.glb",
+   "sha256": "724e42955006c472a0adff12522ad793f862e08bab376d4831cc378d562f094e",
+   "bytes": 1200240,
+   "role": "CROWD idle: crowd v8 mesh/atlas on the v7legs idle clip; animation/nodes/IBMs byte-identical to the leg checkpoint"
+  }
+ },
+ "glb_note": "Hero mesh/hands/grips/crate/leg animation unchanged from v7 (a836f213). Only the hero base-colour image differs (uncovered texels). Crowd LOD rebuilt from the v7 hero arrays.",
+ "tools_in_repo_unmodified": {
+  "axe-field-grip.glb": {
+   "path": "HavenlineLevel1/assets/tools/axe-field-grip.glb",
+   "sha256": "f168b18ad31bc500d39808e63a9fadf14a2e85b23090e6dea60ef64c3646cecc",
+   "bytes": 959572,
+   "role": "edited derivative of axe-meshy (same handle and UVs, head verts moved); used by weapon_orbit.gd; unmodified by Loom"
+  },
+  "axe-meshy.glb": {
+   "path": "HavenlineLevel1/assets/tools/axe-meshy.glb",
+   "sha256": "a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064",
+   "bytes": 8564520,
+   "meshy_task": "01a21601-1898-7299-b6d5-634e13ed2728",
+   "role": "Kaleb's Meshy axe; unmodified; grip evidence at uniform 0.446644"
+  },
+  "axe.glb": {
+   "path": "HavenlineLevel1/assets/tools/axe.glb",
+   "sha256": "79a3c9e4d31c609f0dc552b8810ab4061256def22e2eb9e4cefc3c1a33f3677e",
+   "bytes": 21912,
+   "role": "T09 generated (not Meshy); equipped by character_kit.gd"
+  },
+  "pickaxe-meshy.glb": {
+   "path": "HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+   "sha256": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623",
+   "bytes": 9007432,
+   "meshy_task": "01a21601-1254-714f-9a2b-ed492f320b80",
+   "role": "Kaleb's Meshy pickaxe; unmodified; used by weapon_orbit.gd; grip evidence at uniform 0.515017"
+  },
+  "pickaxe.glb": {
+   "path": "HavenlineLevel1/assets/tools/pickaxe.glb",
+   "sha256": "56494ab63e5b35257f619059af9038227b6350a9584bc2122315558e3de469c6",
+   "bytes": 23172,
+   "role": "T09 generated (not Meshy); equipped by character_kit.gd"
+  }
+ },
+ "removed_from_branch": {
+  "HavenlineLevel1/assets/tools/axe-thin-grip.glb": {
+   "sha256": "764ded17868c19ba9510d937c14c5d2513de60e43a28c0088aa97e025145b2c3",
+   "bytes": 22256,
+   "what": "Loom-derived thin-grip variant of the T09 generated axe.glb (79a3c9e4...), handle parts scaled radially to 32-38 mm by thin_axe.py; NOT Kaleb's Meshy axe; removed with git rm (stays in history of 6d35d68b)"
+  }
+ },
+ "build": {
+  "arrays": "mobile_work/arr_v5c.npz = arr_v5b + joint_smooth.py (K=12, MINW=0.005)",
+  "arr_v5b": "arr_b1s + thumbweb_smooth.py (K=8, GROW=1)",
+  "atlas": "mobile_work/atlas_v5b (atlas_fix.py)",
+  "crowd": "arr_crowd_v5b geometry/UV/atlas (crowd_bake.py) + weights copied from the v5c hero (crowd_reweight.py)",
+  "rig_edits": "mobile_work/rig_edits_b1.json"
+ },
+ "paid_apis_or_credits_used": false,
+ "tools_scale": {
+  "axe-meshy.glb": 0.446644,
+  "pickaxe-meshy.glb": 0.515017,
+  "uniform": true,
+  "source": "Compass tool-lengths-2026-11-30 @be2221bf",
+  "applies_to": "carry/gather and orbit attack (Kaleb 2026-11-30: attack tools same size as carried)"
+ },
+ "socket_offsets": "SOCKET_OFFSETS.md / socket_offsets.json",
+ "rollback": {
+  "to": "v7",
+  "commits": {
+   "candidate": "a836f213",
+   "binding": "9ca9d50b"
+  },
+  "hero_v7": {
+   "path": "/home/box/havenline-private/c1-handmesh-2026-11-30/glb/c1_coatA_mobile_rigged_v7.glb",
+   "sha256": "7217fecadae3ca2b8e96a95ec666401881195fedb375ac08210de3c83d42652e",
+   "bytes": 3687500,
+   "role": "HERO v7: palm-side knuckle crease loops + crease weight smoothing + hand UV relax/re-bake (hand mesh fix)"
+  },
+  "v7_clips": {
+   "c1_coatA_mobile_walking_v7legs.glb": {
+    "path": "/home/box/havenline-private/c1-handmesh-2026-11-30/glb/c1_coatA_mobile_walking_v7legs.glb",
+    "sha256": "bafcfd34430e91a6f0bf50e2d1f7048b3964ba3bc5124049f1c98fcd653bf080",
+    "bytes": 3859848,
+    "role": "SHIPPED walk: v7 hero mesh re-skinned onto the leg-checkpoint clip; animation channels/nodes/IBMs byte-identical to walking_v6legs (bc56c9f9), no joint moves"
+   },
+   "c1_coatA_mobile_running_v7legs.glb": {
+    "path": "/home/box/havenline-private/c1-handmesh-2026-11-30/glb/c1_coatA_mobile_running_v7legs.glb",
+    "sha256": "63f245ad901cbeea0285b52e61f62a09bf54bf8dad6f36510af176c64340ebad",
+    "bytes": 3823768,
+    "role": "SHIPPED run: v7 hero mesh re-skinned onto the leg-checkpoint clip; animation channels/nodes/IBMs byte-identical to running_v6legs (bc56c9f9), no joint moves"
+   },
+   "c1_coatA_mobile_idle_v7legs.glb": {
+    "path": "/home/box/havenline-private/c1-handmesh-2026-11-30/glb/c1_coatA_mobile_idle_v7legs.glb",
+    "sha256": "7769e7fca496f3193296107d4bf6b90c20fb4360a1cd2d224ff72efa225a042b",
+    "bytes": 4074980,
+    "role": "SHIPPED idle: v7 hero mesh re-skinned onto the leg-checkpoint clip; animation channels/nodes/IBMs byte-identical to idle_v6legs (bc56c9f9), no joint moves"
+   }
+  },
+  "crowd_v6": {
+   "c1_coatA_mobile_rigged_crowd_v6.glb": {
+    "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_rigged_crowd_v6.glb",
+    "sha256": "c5bbf1acc35ee9d61ec674b032977b6a850c745409208c4fac2c334c14af362f",
+    "bytes": 1069296,
+    "role": "crowd LOD (unchanged from v6; hand fix not applied to crowd, cleanup item)"
+   },
+   "c1_coatA_mobile_walking_crowd_v6.glb": {
+    "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_walking_crowd_v6.glb",
+    "sha256": "350a58c105fbe7934e608d97c9c58a1287bf7b23e0b327068be6ba058621552f",
+    "bytes": 1225664,
+    "role": "crowd LOD walk; leg fix NOT yet applied to the crowd LOD (cleanup item, queue step 4)"
+   },
+   "c1_coatA_mobile_running_crowd_v6.glb": {
+    "path": "/workspace/c1-rig-test/handfix-loom/mobile/c1_coatA_mobile_running_crowd_v6.glb",
+    "sha256": "a2a0335e7b701aa14df061d1e76925d114663d07083a2efe9ca08b714fd09b8a",
+    "bytes": 1194968,
+    "role": "crowd LOD run; leg fix NOT yet applied to the crowd LOD (cleanup item, queue step 4)"
+   }
+  }
+ },
+ "build_v7": {
+  "base": "mobile_work/arr_v5c.npz (v6 hero arrays)",
+  "loops": "tools/handmesh/meshops.py add_loops: palm-side planes at -4/0/+4 mm around MCP/PIP/DIP of Index/Middle/Ring/Pinky, palm-side cone 100 deg, radius 20 mm, crossings within 1.2 mm of an existing vertex skipped; collapse_short on new-vertex edges < 0.6 mm (arr_loops3)",
+  "weights": "new vertices interpolate parent-edge weights; targeted crease weight smoothing on crease-pair vertices (crease.py, cfix.py); local R pinky nudge, vertices 8357-8359 RightHandPinky1 = 0.5 (pinky_nudge.py, arrR_5 -> arrR_6)",
+  "uv": "free-boundary area-normalised gradient-domain relax per hand island (uvrelax.solve_free via uvfinal.py; tiny faces protected; fold-aware flip rule; line search), then per-island translate + uniform scale (0.80-0.98 for 8 islands) inside each island's own old area dilated 2 px or empty atlas (fit2.py; 0 overlap violations)",
+  "atlas": "rebake.py: base/mr/normal transferred from old UV to new UV per face; normal map rotated by per-face tangent frames; 4 px dilation; never writes other islands. Changed px: base 188,940, mr 27,720, nrm 61,483 (evidence/atlas_rebake_v7.json)",
+  "glb": "write_v7.py: swaps mesh + images into the v6 GLBs; JPEG q92 subsampling 0 / PNG optimize (reproduces v6 images byte-exactly when unchanged)",
+  "paid_apis_or_credits_used": false
+ },
+ "renders_off_repo": {
+  "dir": "/home/box/havenline-private/c1-cleanup-2026-11-30/media/",
+  "audit_copy": "/workspace/havenline-audit/evidence/<candidate-sha>/",
+  "what": "Warden render_check.sh output for rigged_v8 + rigged_crowd_v8: 3840x2160 orthographic size 6.5 (= MAX_ZOOM 2 of the game camera), offset (7,11,11), DEFAULT VRAM import (hero_default, crowd_default) and lossless reference (hero_lossless, crowd_lossless), plus diff images",
+  "files": {
+   "crowd_bad_uv.png": {
+    "sha256": "ede26c43ff979956edcfbabf4ff3073103e8c5ca7f1061d58be97167aeb2e3cf",
+    "bytes": 31882
+   },
+   "crowd_default.png": {
+    "sha256": "8f38bbc43963861f7ab7a3941252fd69a58c1a41471a75fbd5a4cc21cb02295d",
+    "bytes": 243387
+   },
+   "crowd_lossless.png": {
+    "sha256": "565a2e86f4b4720f4f42939369dbd1f8ab08c60d8ef43d758df56ddc99061a6c",
+    "bytes": 235177
+   },
+   "diff_blotch.png": {
+    "sha256": "68662d6690d68eb04fbc2a32c31d8246bea7ebaad6f349e664f318d238d9092b",
+    "bytes": 382918
+   },
+   "diff_crowd_blotch.png": {
+    "sha256": "7c13ec2a8972e8f4b02c1215b31e2b7f1ac36b167cd7cf1a778cccdbf020b301",
+    "bytes": 380282
+   },
+   "diff_crowd_vs_hero.png": {
+    "sha256": "60b38712d1f8ea7078007e8c5e44d45a2a29bff10a709da8ad7fd890b070b73a",
+    "bytes": 402122
+   },
+   "hero_default.png": {
+    "sha256": "f594840ccfc035982238ef77f5a2417f2362b8d75289062c19666e83c4d0791e",
+    "bytes": 245301
+   },
+   "hero_lossless.png": {
+    "sha256": "126b16de4abbb93b1c4d037ae8e0f43aba3b8841c8f64dbd0f736dab21479b68",
+    "bytes": 233026
+   }
+  }
+ },
+ "previous_candidate": {
+  "v7": {
+   "candidate": "a836f21335abb5e62c148f9487ee137022c7b77f",
+   "binding": "9ca9d50b2c40fc41523e88dd9aee403842e7c1a3",
+   "hero": {
+    "path": "/home/box/havenline-private/c1-handmesh-2026-11-30/glb/c1_coatA_mobile_rigged_v7.glb",
+    "sha256": "7217fecadae3ca2b8e96a95ec666401881195fedb375ac08210de3c83d42652e",
+    "bytes": 3687500,
+    "role": "HERO v7: palm-side knuckle crease loops + crease weight smoothing + hand UV relax/re-bake (hand mesh fix)"
+   }
+  }
+ },
+ "build_v8": {
+  "hero_base_colour": "tools/cleanup/fill.py pushpull: every atlas texel NOT covered by a hero UV triangle (38.6% of the 2048 atlas) is replaced by a push-pull (mip-pyramid) average of covered texels; covered texels untouched. Encoded JPEG q92 like v7.",
+  "crowd_geometry": "v7/tools/crowd_bake.py on mobile_work/arr_v7.npz (C_BELT=900 C_BODY=5100, the v5b budgets): welded quadric decimation with original hero vertices (exact v7 positions/normals/weights incl. the v7 hand), xatlas UV 1024 pad 4",
+  "crowd_atlas": "tools/cleanup/crowd_rebake.py SUB=1: each covered crowd texel -> rest-pose point -> closest hero surface point with the same candidate search as Warden crowd_check.py -> hero base colour (decoded from rigged_v8) at that UV, nearest texel; 5 sub-texel samples, colour chosen by consensus (agrees within 60 with most samples); push-pull gutters; MR 512; normal 64 px flat",
+  "writer": "tools/cleanup/write_v7.py (BASE_FMT/BASE_Q/TANGENT options, defaults = v7 behaviour)",
+  "paid_apis_or_credits_used": false
+ },
+ "renders_v7_audit_copy": "/workspace/havenline-audit/evidence/a836f21335abb5e62c148f9487ee137022c7b77f/ (22 PNGs, SHA256SUMS; hashes as in v7/manifest.json renders_off_repo)",
+ "budget_v8": {
+  "hero_tris": 26116,
+  "crowd_tris": 8496,
+  "hero_plus_48_crowd_tris": 433924,
+  "cap": 440000
+ }
+}
