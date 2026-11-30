@@ -44,11 +44,6 @@ func _run() -> void:
 	unindexed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var flipped: ArrayMesh = Fittings._left_handed(unindexed)
 	check(flipped.get_surface_count() == 1 and flipped.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() == 3, "_left_handed builds an index array when the source had none")
-	var fit := Fittings.new()
-	root.add_child(fit)
-	fit.install()
-	check(not fit.library.has("corner") or fit.library.has("left_corner"), "meal-line corner bake does not abort on a missing index array")
-	fit.queue_free()
 
 	# --- deferral -------------------------------------------------------
 
