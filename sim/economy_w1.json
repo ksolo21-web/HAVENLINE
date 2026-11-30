@@ -427,16 +427,24 @@
      12
     ],
     [
+     3,
+     13.5
+    ],
+    [
      10,
-     19
+     19.5
     ],
     [
      11,
-     21.5
+     21
     ],
     [
-     15,
-     27.5
+     12,
+     22.2
+    ],
+    [
+     13,
+     24.1
     ],
     [
      20,
@@ -444,35 +452,27 @@
     ],
     [
      21,
-     33.5
-    ],
-    [
-     25,
-     38.5
+     33
     ],
     [
      30,
-     41
+     42
     ],
     [
      31,
-     43
+     44
     ],
     [
      40,
-     49.5
+     60
     ],
     [
      41,
-     51.5
-    ],
-    [
-     46,
-     62.5
+     62
     ],
     [
      50,
-     68.5
+     78
     ]
    ],
    "gather_share": 0.62,
@@ -540,7 +540,7 @@
     {
      "from_level": 31,
      "split": {
-      "wood": 0.2,
+      "wood": 0.21,
       "stone": 0.15,
       "meat": 0.09,
       "planks": 0.08,
@@ -549,39 +549,48 @@
       "fuel": 0.07,
       "slate": 0.08,
       "metal": 0.08,
-      "steel": 0.1
+      "steel": 0.09
      }
     },
     {
      "from_level": 41,
      "split": {
-      "wood": 0.17,
-      "stone": 0.13,
-      "meat": 0.08,
+      "wood": 0.21,
+      "stone": 0.15,
+      "meat": 0.1,
       "planks": 0.07,
       "blocks": 0.06,
       "coal": 0.07,
       "fuel": 0.06,
       "slate": 0.07,
       "metal": 0.08,
-      "steel": 0.1,
-      "frame": 0.11
+      "steel": 0.08,
+      "frame": 0.05
      }
     }
    ],
    "_split_note": "Shares of each level's bill in DISPLAY bundles, gated by band (Kaleb: 'the resource cost and type should help make that difficult too'). L1-3 FTUE stays raw wood/stone/meat.",
    "calibrate_damping": 0.6,
    "calibrate_runs": 8,
-   "_curve_note": "Q-C 'Smooth it so L31-40 run up to about 55 min': guard L31-40 <= 55 min p90; L41-50 <= 75. Model peaks 49.5 (L40) and 68.5 (L50) so the 10% skill-spread run (E3) still clears 55/75. Calibrated: first half deterministic, second half to the mean of 8 fixed-seed runs (seeds 900000+)."
+   "_curve_note": "Rev 4 (Kaleb K5 'use bigger piles too, even past the caps'; K6 'retune the middle levels to reach 32 h'; L1-10 Q3 'make every level cost more than the last'): the 55/75-min G1 caps are replaced by (a) M1 per-level minutes and wood-eq bill strictly rise L1->L50, (b) S1 no step > 3 min, (c) a 120-min-per-level sanity ceiling for L31-50 (G1). Curve L2 12 -> L10 19.5 -> L20 32 -> L30 42 -> L40 60 -> L50 78 min (L12/L13 points absorb the L12 axe-upgrade lift). Calibration: raid-free deterministic fit toward minutes(L) minus the measured raid overhead, then 4 polish passes on the median of 24 fixed-seed noisy runs (seeds 900000+, never used by checks), then a monotone lift (bill >= previous x 1.003).",
+   "split_ramp_levels": 10,
+   "monotone_min_step": 0.003,
+   "scale_smooth_window": 0,
+   "calibrate_mode": "raid_free",
+   "overhead_smooth_window": 1,
+   "polish_iterations": 4,
+   "polish_runs": 24
   },
   "demands": {
    "base": 2,
    "per_levels": 3,
    "goods_base": 1,
-   "goods_per_levels": 12,
+   "goods_per_levels": 11,
    "arrival_s": 70.0,
    "service_s": 18.0,
-   "service_per_good_s": 2.5
+   "service_per_good_s": 2.5,
+   "_goods_note": "Rev 4: average goods per demand = 1 + (L-1)/11 (L1 1.0, L12 2.0, L23 3.0, L34 4.0, L45 5.0, L50 5.45), rising smoothly; Forge alternates order sizes (e.g. L45-50 mixes 5- and 6-good orders). Rev 3 stepped 1->5 at L12/24/36/48, which dented those levels' bills.",
+   "goods_smooth": true
   },
   "raid": {
    "approach_s": 2.5,
@@ -717,7 +726,12 @@
     "machine": "workbench (NEW recipe + icon; Forge/Loom TBD-F20, Kaleb choice K2)",
     "status": "new"
    }
-  }
+  },
+  "l1_moved_to_l2": [
+   "expansion_2",
+   "quarry_drill"
+  ],
+  "_l1_note": "Rev 4 (Kaleb L1-10 Q3 'make every level cost more than the last'): expansion_2 and quarry_drill move from the L1 exit list to the L2 bill so L1 < L2 < L3 and L1 stays under ~12 min. Storage house (storage_wood/stone/meat) stays in L1 (Kaleb 'I like having the storage house'). Owl/pets are not in any bill (Q1). Snow garage + truck are NOT L1 offers; they unlock at unlocks.truck_level (Kaleb 'The truck come much later'); new truck builds pay the plain 24w+16s with no TRUCK_AUTOMATION_INCREMENT (Q2)."
  },
  "targets": {
   "bands_h": {
@@ -739,17 +753,16 @@
    ],
    "L41-50": [
     8,
-    12
+    14
    ]
   },
   "total_h": [
-   30,
+   32,
    40
   ],
   "max_levelup_gap_min": {
    "L1-30": 45,
-   "L31-40": 55,
-   "L41-50": 75
+   "L31-50": 120
   },
   "max_pure_gather_min": 20,
   "max_level_vs_model": 2.0,
@@ -770,6 +783,8 @@
   "max_recovery_min": 30,
   "max_band_fail_share": 0.25,
   "max_step_min": 3.0,
-  "max_step_bill_ratio_l31_50": 1.15
+  "max_step_bill_ratio_l31_50": 1.15,
+  "raw_rise_from_level": 3,
+  "truck_min_level": 8
  }
 }

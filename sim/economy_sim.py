@@ -56,7 +56,30 @@ class Model:
         self.scale = {L: 1.0 for L in range(1, 51)}
         self.levels = [self._level(L) for L in range(1, 51)]
         cr = self.p["bill"].get("calibrate_runs", 0)
-        for it in range(self.p["bill"].get("calibrate_iterations", 0)):
+        damp = self.p["bill"].get("calibrate_damping", 1.0)
+        if self.p["bill"].get("calibrate_mode") == "raid_free":
+            # rev 4: bills are fitted on a raid-free deterministic run toward minutes(L) minus a
+            # smoothed raid overhead (measured on 8 fixed-seed noisy runs). Bills then follow the
+            # curve smoothly (so every level costs more than the last) and raids add their own time.
+            ovh = {L: 0.0 for L in range(1, 51)}
+            sw_o = self.p["bill"].get("overhead_smooth_window", 7)
+            for phase in range(3):
+                for it in range(self.p["bill"].get("calibrate_iterations", 0) // 3):
+                    mt = Run(self, 0, deterministic=True, raids=False).run().level_times
+                    for L in range(2, 51):
+                        self.scale[L] *= ((self.minutes_target(L) * 60 - ovh[L]) / mt[L - 1]) ** damp
+                    self.levels = [self._level(L) for L in range(1, 51)]
+                if phase < 2:
+                    base = Run(self, 0, deterministic=True, raids=False).run().level_times
+                    rs = [Run(self, 900000 + i).run().level_times for i in range(cr)]
+                    raw_o = {L: statistics.mean(x[L - 1] for x in rs) - base[L - 1] for L in range(1, 51)}
+                    h = sw_o // 2
+                    for L in range(2, 51):
+                        win = [raw_o[x] for x in range(max(2, L - h), min(50, L + h) + 1)]
+                        ovh[L] = sum(win) / len(win)
+            self.raid_overhead_s = ovh
+        else:
+          for it in range(self.p["bill"].get("calibrate_iterations", 0)):
             if cr and it >= self.p["bill"].get("calibrate_iterations", 0) // 2:
                 # second half: calibrate to the mean of fixed-seed noisy runs, so a raid landing
                 # in one level or the next doesn't make the ramp jumpy (seeds 900000+ never used by checks)
@@ -64,10 +87,78 @@ class Model:
                 mt = [statistics.mean(x) for x in zip(*rs)]
             else:
                 mt = Run(self, 0, deterministic=True).run().level_times
-            damp = self.p["bill"].get("calibrate_damping", 1.0)
             for L in range(2, 51):
                 self.scale[L] *= ((self.minutes_target(L) * 60) / mt[L - 1]) ** damp
             self.levels = [self._level(L) for L in range(1, 51)]
+
+        # rev 4 (Kaleb L1-10 Q3 "make every level cost more than the last"; K5 bigger piles):
+        # after calibration, lift any level whose raw pile or wood-equivalent bill isn't at least
+        # `monotone_min_step` above the level before (calibration noise and named unlocks cause dips).
+        if self.p["bill"].get("scale_median3"):
+            # drop single-level calibration outliers (stock carry-over / 10 s step artefacts)
+            sc = dict(self.scale)
+            for L in range(3, 50):
+                if not any(str(x) in self.p["unlocks"]["axes"] or x == self.p["unlocks"]["truck_level"] for x in (L - 1, L, L + 1)):
+                    self.scale[L] = sorted([sc[L - 1], sc[L], sc[L + 1]])[1]
+            self.levels = [self._level(L) for L in range(1, 51)]
+        sw = self.p["bill"].get("scale_smooth_window", 0)
+        if sw:
+            # calibration fits one noisy raid placement; smooth the bill scale over neighbours
+            # so bills (and therefore p50 times over many seeds) follow the curve smoothly
+            lo = self.p["bill"].get("scale_smooth_from", 3)
+            lg = {L: math.log(self.scale[L]) for L in range(lo, 51)}
+            h = sw // 2
+            for L in range(lo, 51):
+                win = [lg[x] for x in range(max(lo, L - h), min(50, L + h) + 1)]
+                self.scale[L] = math.exp(sum(win) / len(win))
+            self.levels = [self._level(L) for L in range(1, 51)]
+        self._monotone_lift()
+        # final polish: fit the bill to the median of fixed-seed noisy runs (seeds 900000+, never used
+        # by checks), so per-level raid noise doesn't put one level a minute over the curve; re-lift after.
+        for it in range(self.p["bill"].get("polish_iterations", 0)):
+            rs = [Run(self, 900000 + i).run().level_times for i in range(self.p["bill"].get("polish_runs", cr))]
+            for L in range(2, 51):
+                med = statistics.median(x[L - 1] for x in rs)
+                self.scale[L] *= ((self.minutes_target(L) * 60) / med) ** damp
+            self.levels = [self._level(L) for L in range(1, 51)]
+            self._smooth_scale()
+            self._monotone_lift()
+
+    def _smooth_scale(self):
+        sw = self.p["bill"].get("scale_smooth_window", 0)
+        if sw:
+            lo = self.p["bill"].get("scale_smooth_from", 3)
+            lg = {L: math.log(self.scale[L]) for L in range(lo, 51)}
+            h = sw // 2
+            for L in range(lo, 51):
+                win = [lg[x] for x in range(max(lo, L - h), min(50, L + h) + 1)]
+                self.scale[L] = math.exp(sum(win) / len(win))
+            self.levels = [self._level(L) for L in range(1, 51)]
+
+    def _monotone_lift(self):
+        ms = self.p["bill"].get("monotone_min_step", 0)
+        split_from = self.p["bill"].get("monotone_split_from", 51)
+        if ms and split_from < 51:
+            # a dip is as likely "previous level too big" as "this level too small": share the fix
+            # (lower L-1 by half, raise L by half) for late levels, a few passes, then lift what's left.
+            for _ in range(4):
+                for L in range(split_from, 51):
+                    a_, b_ = self.levels[L - 2], self.levels[L - 1]
+                    need = max(a_["raw_project"] * (1 + ms) / max(b_["raw_project"], 1e-9), a_["wood_eq"] * (1 + ms) / b_["wood_eq"])
+                    if need > 1.0:
+                        self.scale[L - 1] /= need ** 0.5
+                        self.scale[L] *= need ** 0.5
+                        self.levels[L - 2] = self._level(L - 1)
+                        self.levels[L - 1] = self._level(L)
+        if ms:
+            for L in range(2, 51):
+                for _ in range(40):
+                    a_, b_ = self.levels[L - 2], self.levels[L - 1]
+                    need = max(a_["raw_project"] * (1 + ms) / max(b_["raw_project"], 1e-9) if L > 2 else 0.0, a_["wood_eq"] * (1 + ms) / b_["wood_eq"])
+                    if need <= 1.0:
+                        break
+                    self.scale[L] *= max(need, 1.002)
+                    self.levels[L - 1] = self._level(L)
 
     # ---- code-derived gathering ----
     def lap(self, n):
@@ -106,11 +197,19 @@ class Model:
         return raw, secs
 
     def split_at(self, L):
-        sp = None
-        for row in self.p["bill"]["split_by_band"]:
+        """Band split; a new band's split blends in over `split_ramp_levels` levels so
+        new types arrive gradually (rev 4: keeps every level costlier than the last)."""
+        rows = self.p["bill"]["split_by_band"]
+        ramp = self.p["bill"].get("split_ramp_levels", 1)
+        prev, sp, f = None, None, 1
+        for row in rows:
             if L >= row["from_level"]:
-                sp = row["split"]
-        return sp
+                prev, sp, f = sp, row["split"], row["from_level"]
+        t = min(1.0, (L - f + 1) / ramp)
+        if prev is None or t >= 1.0:
+            return sp
+        keys = set(prev) | set(sp)
+        return {k: prev.get(k, 0) * (1 - t) + sp.get(k, 0) * t for k in keys}
 
     def secs_per_display(self, kind, L):
         st = self.state_at(L)
@@ -138,9 +237,11 @@ class Model:
     def _level(self, L):
         p, c = self.p, self.c
         items = []
+        moved = p.get("l1_moved_to_l2", [])
         if L == 1:
             for k, v in c["l1_offers"].items():
-                items.append((k, dict(v)))
+                if k not in moved:
+                    items.append((k, dict(v)))
             items.append(("survivor_plot", {"wood": c["survivor_recruit_wood"]}))
         else:
             b = p["bill"]
@@ -150,6 +251,9 @@ class Model:
             qty = {kk: max(1, round(total * v)) for kk, v in sp.items() if v > 0}  # 1-bundle rounding per kind (no 4-bundle quanta)
             for i in range(k):
                 items.append((f"L{L}_project_{i+1}", {kk: q // k + (1 if i < q % k else 0) for kk, q in qty.items() if q // k + (1 if i < q % k else 0) > 0}))
+            if L == 2:
+                for k in moved:
+                    items.append((k, dict(c["l1_offers"][k])))
             u = p["unlocks"]
             for name, lv in u["conveyors"].items():
                 if lv == L:
@@ -168,7 +272,12 @@ class Model:
                 items.append(("survivor_recruit", {"wood": c["survivor_recruit_wood"]}))
         dm = p["demands"]
         demands = 1 if L == 1 else dm["base"] + L // dm["per_levels"]
-        goods = dm["goods_base"] + L // dm["goods_per_levels"]
+        if dm.get("goods_smooth"):
+            # rev 4: average goods per demand rises smoothly (Forge alternates order sizes), so no
+            # level gets a sudden demand-size jump that dents its bill
+            goods = round(dm["goods_base"] + (L - 1) / dm["goods_per_levels"], 2)
+        else:
+            goods = dm["goods_base"] + (L - dm.get("goods_offset", 0)) // dm["goods_per_levels"]
         bill = {k: sum(v.get(k, 0) for _, v in items) for k in DISPLAY}
         raw_items = []
         for name, v in items:
@@ -185,7 +294,9 @@ class Model:
         # scarcity index: active seconds per bundle of this level's bill / seconds per wood bundle (same camp state)
         nb = sum(bill.values())
         scar = (sum(bill[k] * self.secs_per_display(k, L) for k in types) / nb) / self.secs_per_display("wood", L)
-        return {"level": L, "items": items, "raw_items": raw_items, "demands": demands, "goods": goods,
+        wood_eq = sum(bill[k] * self.secs_per_display(k, L) for k in types) / self.secs_per_display("wood", L)
+        raw_project = sum(sum(r.values()) for n, r, _ in raw_items if "_project_" in n)
+        return {"level": L, "items": items, "raw_items": raw_items, "wood_eq": wood_eq, "raw_project": raw_project, "demands": demands, "goods": goods,
                 "bill": bill, "raw_total": raw_total, "raw_equiv": sum(raw_total.values()),
                 "types": types, "recipes": recipes, "scarcity": scar}
 
@@ -222,8 +333,9 @@ def band_of(L):
 
 
 class Run:
-    def __init__(self, m, seed, deterministic=False, failed_raid_level=None, post_hours=0.0, skill_sd=0.0):
+    def __init__(self, m, seed, deterministic=False, failed_raid_level=None, post_hours=0.0, skill_sd=0.0, raids=True):
         self.m, self.det = m, deterministic
+        self.raids_on = raids
         self.rng = random.Random(seed)
         self.skill = 1.0 if deterministic or skill_sd <= 0 else math.exp(self.rng.gauss(0, skill_sd))
         self.failed_raid_level = failed_raid_level
@@ -256,6 +368,8 @@ class Run:
         return (lo + hi) / 2 if self.det else self.rng.uniform(lo, hi)
 
     def schedule_first(self):
+        if not self.raids_on:
+            return
         self.raid_clock = self.m.c["raid_first_warning_after_s"] + self.wait_unattended()
         self.raid_phase = "quiet"
 
@@ -490,7 +604,7 @@ class Run:
                         queue -= 1
                         served += 1
                         self.cash += m.c["price_cash"][g] * lv["goods"]
-                        busy = dm["service_s"] + dm["service_per_good_s"] * lv["goods"] - DT
+                        busy += dm["service_s"] + dm["service_per_good_s"] * lv["goods"] - DT  # += carries the sub-tick remainder (rev 4: no 10 s rounding jumps)
                         self.mark()
                         continue
                 # pay the next build item (instant, partial payments allowed like plots);
@@ -510,7 +624,7 @@ class Run:
                         items.pop(0)
                         self.on_built(nm, L)
                         self.mark()
-                        busy = crafts[idx_]  # handling time to load the saw/drill/refinery/smelter/workbench
+                        busy += crafts[idx_]  # handling time to load the saw/drill/refinery/smelter/workbench
                         continue
                 if not items and served >= lv["demands"]:
                     break
@@ -577,7 +691,7 @@ class Run:
                     self.post_demand_spend += goods
                     served += 1
                     nextd = interval
-                    busy = dm["service_s"] + dm["service_per_good_s"] * goods - DT
+                    busy += dm["service_s"] + dm["service_per_good_s"] * goods - DT
                     self.mark()
                     continue
             rates = m.hand_bpm(st["axes"], "truck" not in self.destroyed)
@@ -653,6 +767,31 @@ def main():
     check(f"S1 smooth ramp: no level's p50 is > {T['max_step_min']:g} min longer (or > 0.5 min shorter) than the one before, and L31-50 bills grow <= {T['max_step_bill_ratio_l31_50']:g}x per level",
           ws_ <= T["max_step_min"] and dip >= -0.5 and br <= T["max_step_bill_ratio_l31_50"],
           f"largest step +{ws_:.1f} min at L{steps.index(ws_)+3}; smallest step {dip:+.1f} min at L{steps.index(dip)+3}; L40->L41 {lv50[40]-lv50[39]:+.1f} min; largest L31-50 bill ratio {br:.3f}x")
+    # ---- rev 4: every level costs more than the last (Kaleb L1-10 Q3) + bigger late piles (K5) ----
+    mt_ = list(lv50)
+    we_ = [lv["wood_eq"] for lv in m.levels]
+    rw_ = [lv["raw_project"] for lv in m.levels]
+    def first_bad(v, lo=1):
+        for i in range(lo, len(v)):
+            if not v[i] > v[i - 1]:
+                return i + 1
+        return None
+    b1, b2 = first_bad(mt_), first_bad(we_)
+    check("M1 every level costs more than the last, L1->L50 (p50 minutes AND wood-equivalent bill both strictly rise)",
+          b1 is None and b2 is None,
+          f"minutes L1..L4 {' / '.join(f'{x:.1f}' for x in mt_[:4])}; wood-eq L1..L4 {' / '.join(f'{x:.0f}' for x in we_[:4])}; "
+          f"smallest minute step {min(b - a for a, b in zip(mt_, mt_[1:])):+.2f}; first non-increase: minutes {b1 or '-'}, wood-eq {b2 or '-'}")
+    lo_raw = T.get("raw_rise_from_level", 2)
+    b3 = first_bad(rw_, lo_raw - 1)
+    check(f"M2 raw project piles grow every level from L{lo_raw} to L50 (K5 'use bigger piles too'; one-off unlock purchases like tower upgrades not counted)", b3 is None,
+          f"raw L{lo_raw-1}..L50 {rw_[lo_raw-2]:.0f} -> {rw_[-1]:.0f} b; smallest step {min(b - a for a, b in zip(rw_[lo_raw-2:], rw_[lo_raw-1:])):+.1f}; first non-increase {b3 or '-'}")
+    pets = [n for lv in m.levels for n, _ in lv["items"] if any(w in n for w in ("owl", "pet", "companion"))]
+    check("P3 pets stay optional: no pet/owl item in any level bill (Kaleb Q1)", not pets and "owl" not in json.dumps(m.c["l1_offers"]),
+          "0 pet items in L1-50 bills" if not pets else f"found {pets[:3]}")
+    tl_ = m.p["unlocks"]["truck_level"]
+    truck_l1 = any(n in ("snow_truck", "snow_garage") for n, _ in m.levels[0]["items"])
+    check(f"T1 snow truck is a late unlock (L{T.get('truck_min_level', 8)}+), never in the L1 bill (Kaleb 'The truck come much later')",
+          tl_ >= T.get("truck_min_level", 8) and not truck_l1, f"garage + truck at L{tl_}; L1 bill has truck: {truck_l1}")
     streaks = [r.max_streak / 60 for r in runs]
     check(f"G2 pure repeat gathering p90 <= {T['max_pure_gather_min']} min", pct(streaks, 90) <= T["max_pure_gather_min"],
           f"p90 of per-run max streak {pct(streaks,90):.1f} min, worst {max(streaks):.1f} min")
@@ -765,7 +904,7 @@ def main():
     ok1b, v1b = inc("cost_per_level_wood_eq")
     check("DC1 cost per level rises every band (raw-equivalent bundles AND wood-equivalent effort, both strictly)",
           ok1 and ok1b, "raw " + " -> ".join(f"{x:.0f}" for x in v1) + " b/level; wood-eq " + " -> ".join(f"{x:.0f}" for x in v1b) +
-          f" b/level (band steps raw +{v1[1]-v1[0]:.0f}/+{v1[2]-v1[1]:.0f}/+{v1[3]-v1[2]:.0f}/+{v1[4]-v1[3]:.0f}; late steps are smaller because the 55/75-min caps hold time and scarcer kinds use it - see Kaleb choice K5)")
+          f" b/level (band steps raw +{v1[1]-v1[0]:.0f}/+{v1[2]-v1[1]:.0f}/+{v1[3]-v1[2]:.0f}/+{v1[4]-v1[3]:.0f}; late raw steps are smaller than wood-eq steps because scarcer kinds (steel, frame) take more of the time - Kaleb K5 lets raw piles keep growing)")
     ok2a, v2a = inc("n_types")
     ok2b, v2b = inc("scarcity")
     check("DC2 resource mix widens and gets scarcer every band (type count and scarcity index both strictly rise)",
@@ -818,7 +957,7 @@ def main():
         with open(a.levels_csv, "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["Level", "Band", "Axes", "Survivors", "Truck", "Tower level"] + [f"Bill {k} (b)" for k in DISPLAY] +
-                       ["Bill total (b)", "Raw-equiv (b)", "Types", "Recipes", "Scarcity idx", "Build items", "Demands", "Goods per demand",
+                       ["Bill total (b)", "Raw-equiv (b)", "Wood-eq (b)", "Types", "Recipes", "Scarcity idx", "Build items", "Demands", "Goods per demand",
                         "Hand wood b/min", "Hand stone b/min", "Raid size (w/a)", "Gate HP", "Model min", "Source", "p50 min", "p90 min"])
             for i, lv in enumerate(m.levels):
                 st = m.state_at(lv["level"])
@@ -833,7 +972,7 @@ def main():
                         ghp = row["hp"]
                 w.writerow([lv["level"], band_of(lv["level"]), st["axes"], st["survivors"], "yes" if st["truck"] else "no", st["tower_level"]] +
                            [lv["bill"][k] for k in DISPLAY] +
-                           [sum(lv["bill"].values()), round(lv["raw_equiv"], 1), len(lv["types"]), len(lv["recipes"]), round(lv["scarcity"], 2),
+                           [sum(lv["bill"].values()), round(lv["raw_equiv"], 1), round(lv["wood_eq"], 1), len(lv["types"]), len(lv["recipes"]), round(lv["scarcity"], 2),
                             "; ".join(n for n, _ in lv["items"]), lv["demands"], lv["goods"], round(h["wood"], 1), round(h["stone"], 1),
                             f"{rz[0]}w/{rz[1]}a", ghp, round(model.level_times[i] / 60, 1),
                             "CODE offers (field_progression.gd:118-129)" if lv["level"] == 1 else "PROPOSED curve + CODE offer prices for named unlocks",

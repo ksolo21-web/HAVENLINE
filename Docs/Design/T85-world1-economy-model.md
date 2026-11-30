@@ -2,6 +2,22 @@
 
 Owner: Compass (game design). Status: **proposal for review**, docs and data only, no engine code. Warden: acceptance tests are in §8.
 
+**Rev 4 (2026-11-30, after Kaleb's K1–K6, the L1–10 answers and his steering).** All of K1–K6 are decided:
+- **K1 "yes, add steel and the smelter":** steel (2 metal + 1 coal at a new smelter, F19) is in every bill from L31.
+- **K2 "yes, add the reinforced frame":** frame (1 steel + 2 planks + 1 blocks, F20) is in every bill from L41.
+- **K3 "yes, stronger gate by band":** gate HP 26 / 50 / 52 / 54 / 56 by band (F21).
+- **K4 "yes, 3 wolves early":** 3 raiders (1 alpha) through L10.
+- **K5 "use bigger piles too, even past the caps":** the 55/75-min G1 caps are gone. Late raw piles now keep growing every level (new guard M2: L41 1,109 → L50 1,305 raw bundles, vs 918 at L50 in rev 3). Three guards replace the caps: (1) per-level time strictly rises (M1); (2) S1 smoothness still holds (no step over +3 min); (3) a **sanity ceiling of 120 min per level (p90) in L31–50**, my pick, stated in G1. L31–50 now runs 44 → 78 min per level (§5).
+- **K6 "retune the middle levels to reach 32 h":** **total to L50 = 33.71 h** (p50; ≥ 32 h, below the 36 h flag line). New total window 32–40 h.
+- **L1–10 Q3 "make every level cost more than the last":** new guard **M1**: the p50 minutes *and* the wood-equivalent bill strictly rise every level L1 → L50, including L2 > L1 and L3 > L2. To keep **L1 under ~12 min (11.2 min)**, expansion_2 and quarry_drill move from the L1 exit list to the L2 bill (Forge change).
+- **Q1 "yes, owl optional in Level 1":** no bill requires owl meat; owl_hits leaves the L1 exit check (Forge change). New guard P3: no owl/pet item in any bill.
+- **Q2 "yes, drop the truck surcharge for new purchases":** new truck builds pay the plain 24 wood + 16 stone, with no TRUCK_AUTOMATION_INCREMENT; old saves keep their stored quote (Forge change).
+- **Steering, verbatim: "I like having the storage house. The truck come much later in level. The pets are optional but they are to small especially the owl."**
+  - The storage house (storage_wood / stone / meat) stays in L1 as is.
+  - **The snow garage and truck leave the L1 offers and unlock at L10**, the end of band 1, after both conveyors (L7, L9). New guard T1 (truck at L8 or later; never in the L1 bill). *Interpretation:* I read "much later in level" as **a later level**. If Kaleb meant later *within* Level 1 (e.g. the last L1 offer), say so and the truck goes back into L1 as its final offer; the L1–L3 rise would then need a re-tune. With the truck at L10, after both conveyors, every new player would have hit the automated-quote surcharge, which is one more reason Q2 removes it.
+  - Pets (the owl and any others) stay optional and are never in a bill (P3). Pet size is Loom's job, not this model's.
+- **Sim changes:** smooth goods per demand (`1 + (L−1)/11`, no more steps at L12/24/36/48); band splits blend in over 10 levels; tower L2–L5 stays at L15/25/35/45; raid-free calibration plus 4 polish passes on fixed-seed medians, then a monotone lift; the sim's service and handling timers now carry their sub-10 s remainder (before, a 30.05 s service was rounded up to 40 s, which made a 4-min jump at L43). **32/32 checks PASS.**
+
 **Rev 3 (2026-11-30, after Kaleb's Q-A, Q-B, Q-C and his difficulty steering).**
 - **Q-A "35-50 min of quiet time between raids":** the 2100–3000 s gap is the *quiet* time. Raid start to raid start is about 43–55 min (it adds the 300 s warning, the attack and the unattended wait). Decided; no value change.
 - **Q-B "Keep rebuying at the Level 1 price":** decided; also under the equipment-level hook. No value change.
@@ -18,7 +34,7 @@ Earlier softeners stay proposals only, not approved: the free-repair threshold, 
 Code read: `HavenlineLevel1/` at `origin/alfred/t10-0108-save-regress-2026-11-30` @ `301f835a` (0.10.8). Branch: `compass/t85-economy-2026-11-30` from `main` @ `172d3b56`.
 
 Files:
-- `sim/economy_sim.py`: pure Python 3 stdlib. The default run (200 seeds) takes about 27 s and the full acceptance run about 36 s.
+- `sim/economy_sim.py`: pure Python 3 stdlib. The default run (200 seeds) takes about 34 s and the full acceptance run about 48 s.
 - `sim/economy_w1.json`: every input. Each value is tagged as **CODE** (file:line), **RULE** (a Kaleb ruling) or **PROPOSED** (Compass tuning).
 - `sim/economy_w1_levels.csv`: the per-level table the sim derives. It is the same data as the workbook's "Economy W1" sheet.
 
@@ -47,9 +63,14 @@ Files:
 | L11–20 | 3–5 h | kept |
 | L21–30 | 5–7 h | kept |
 | L31–40 | 6–9 h | restored by D1 (rev 1 had narrowed it to 6–7.5 h) |
-| L41–50 | 8–12 h | restored by D1 (rev 1 had narrowed it to 6.5–7.5 h) |
-| Total to L50 | **≥ 30 h** (sim window 30–40 h) | D1, new in rev 2 |
-| Max time between level-ups | 45 min p90 in L1–30; **55 min p90 in L31–40** (Q-C, rev 3); **75 min p90 in L41–50** | D1 + Q-C |
+| L41–50 | 8–14 h | rev 4 widened from 8–12 h for K5's bigger piles (11.68 h) |
+| Total to L50 | **≥ 32 h** (sim window 32–40 h; flag to Kaleb if > 36 h) | K6, rev 4 (rev 2: ≥ 30 h) |
+| Max time between level-ups | 45 min p90 in L1–30; **120 min p90 sanity ceiling in L31–50** (rev 4; was 55 / 75) | K5, rev 4 |
+| Every level costs more than the last (M1) | p50 minutes **and** wood-equivalent bill strictly rise L1 → L50 | L1–10 Q3, rev 4 |
+| Bigger piles (M2) | raw project bundles strictly rise L3 → L50 (one-off unlocks like tower upgrades not counted) | K5, rev 4 |
+| Pets optional (P3) | no owl / pet / companion item in any bill | Q1 + steering, rev 4 |
+| Truck late (T1) | garage + truck unlock at L8 or later (L10 in this model), never in the L1 bill | steering, rev 4 |
+| L1 length | under ~12 min (11.2) | L1–10 Q3, rev 4 |
 | Smooth ramp (S1) | no level's p50 is > 3 min longer, or > 0.5 min shorter, than the one before (L3–50); L31–50 bills grow ≤ 1.15× per level | Q-C, new in rev 3 |
 | Difficulty rises every band (DC1–DC5) | cost per level, resource mix and scarcity, raid damage per hour and time per level all strictly rise; the failed-raid rate never falls and stays ≤ 25% | difficulty steering, new in rev 3 |
 | Raid gap (quiet phase) | **2100–3000 s** | D2, new guard R5 |
@@ -86,23 +107,23 @@ Units are **bundles** (1 bundle = 10 raw units, field_progression.gd:114) and **
   - Axes: 3 at L1, 5 at L4, 7 at L8, 9 at L12. Prices come from the axe-ladder offers, field_progression.gd:13-18.
   - Survivors: 1 → 6 at L1, 6, 14, 22, 30 and 38.
   - Conveyors at L7 and L9 (code prices).
-  - Garage and truck at L10 (code prices).
+  - Garage and truck at L10 (code prices 18w+12s and 24w+16s; **rev 4: no longer L1 offers**, and no TRUCK_AUTOMATION_INCREMENT for new builds).
   - Tower L2–L5 at L15, 25, 35 and 45 (ladder prices).
 
 **Sinks.**
 - **Level bills.**
-  - L1 is the real 0.10.8 Level 1: all 11 offers that `ready_to_continue` needs (field_settlement.gd:229-235) plus the survivor plot. That is **128 wood, 64 stone and 9 meat**.
+  - L1 is the 0.10.8 Level 1 **trimmed for rev 4**: center_hearth, expansion_1, the storage house (storage_wood, storage_stone, storage_meat), watchtower, orbit_upgrade, camp_cooker, saw_bench and the survivor plot. That is **103 wood, 42 stone and 9 meat (154 bundles, 11.2 min)**. expansion_2 and quarry_drill move to the L2 bill (PROPOSED Forge change to the L1 exit list, field_settlement.gd:229-239); garage and truck move to L10; the owl hit leaves the exit check (Q1). Code today: 11 offers + plot = 128 w / 64 s / 9 m, plus owl_hits > 0.
   - L2–50 is a **time-budget bill**. The design knob is `minutes(L)`. The sim derives each level's bill from it:
-    - It scales the bill until the deterministic model spends `minutes(L)` on that level.
-    - The bill is split across resource types gated by band (§3b). L1–3 stays wood/stone/meat.
+    - It scales the bill until the raid-free deterministic model spends `minutes(L)` minus that level's measured raid overhead, then polishes it 4 times against the median of 24 fixed-seed noisy runs, then lifts any level whose bill is not at least 0.3% above the one before (M1/M2).
+    - The bill is split across resource types gated by band (§3b). L1–3 stays wood/stone/meat. Rev 4: each new band's split blends in linearly over 10 levels, so no level drops raw bundles at a band start.
     - Processed types are paid from raw stock through their recipe (§3b) and add handling seconds; the sim gathers whatever raw the next item needs most.
     - It is paid as 2, 3 or 4 build items. The count rises at L11 and L31, and each payment is an objective that resets the repeat-gathering clock.
-  - The `minutes(L)` curve (rev 3): 12 → 19 min over L2–10, 21.5 → 27.5 → 32 over L11–20, 33.5 → 38.5 → 41 over L21–30, **43 → 49.5 over L31–40**, and **51.5 → 62.5 → 68.5 over L41–50**. Calibration: 24 passes, the first half against the deterministic model, the second half against the mean of 8 fixed-seed runs (seeds 900000+, never used by the checks), so a raid landing in one level or the next doesn't make the ramp jumpy. Bills round to 1 bundle per type.
-  - Resulting bills (wood/stone/meat/planks/blocks/coal/fuel/slate/metal/steel/frame, bundles): L2 89/69/28; L10 136/97/35/30/20; L20 170/125/68/57/45/57/45; L30 210/151/84/76/67/76/59/67/59; L31 119/90/54/48/42/48/42/48/48/60; L40 137/102/61/55/48/55/48/55/55/68; L41 69/52/32/28/24/28/24/28/32/40/44; L50 89/68/42/37/31/37/31/37/42/52/58. L1–50 totals: wood 6,306, stone 4,711, meat 2,555, planks 2,162, blocks 1,816, coal 1,969, fuel 1,616, slate 1,424, metal 1,402, steel 1,115, frame 520.
-  - Late bills have *fewer* bundles on the card than L30 but cost more raw (L30 849 raw; L50 918 raw) and far more effort: steel and frame are multi-step.
+  - The `minutes(L)` curve (rev 4): L2 12, L3 13.5 → L10 19.5; L11 21, L12 22.2, L13 24.1 → L20 32; L21 33 → L30 42; **L31 44 → L40 60**; **L41 62 → L50 78** (linear between points). Calibration: 24 raid-free passes in 3 phases (raid overhead re-measured on 8 fixed-seed runs between phases), 4 polish passes on 24 fixed-seed medians (seeds 900000+, never used by the checks), then the monotone lift. Bills round to 1 bundle per type.
+  - Resulting bills (wood/stone/meat/planks/blocks/coal/fuel/slate/metal/steel/frame, bundles; rev 4): L2 96/77/22 (incl. expansion_2 + quarry_drill); L10 158/115/40/24/16 (incl. garage + truck); L20 173/127/69/58/46/58/46; L30 215/155/86/78/69/78/60/69/60; L31 215/160/90/81/72/81/63/73/64/8; L40 193/138/83/73/64/73/64/73/73/83; L41 193/138/84/73/63/73/63/73/73/82/5; L50 194/139/93/65/56/65/56/65/74/74/46. L1–50 totals: wood 8,810, stone 6,465, meat 3,514, planks 2,777, blocks 2,316, coal 2,438, fuel 2,004, slate 1,755, metal 1,718, steel 1,234, frame 255.
+  - Raw bundles per level (recipes expanded) rise every level: L30 870 → L31 923 → L40 1,083 → L50 1,305 (rev 3: L50 918). Wood-equivalent effort: L30 1,682 → L40 2,459 → L50 3,133.
 - **Customer demands.**
   - Count per level: L1 needs 1 (code: `served > 0`). L2+ needs `2 + floor(L/3)`.
-  - Goods per demand: `1 + floor(L/12)`.
+  - Goods per demand (rev 4): `1 + (L−1)/11` on average, rising smoothly (L1 1.0, L12 2.0, L23 3.0, L34 4.0, L45 5.0, L50 5.45). Forge alternates whole order sizes to hit the average (e.g. L45–50 mixes 5- and 6-good orders). Rev 3 stepped `1 + floor(L/12)`, which dented the bill at L12/24/36/48.
   - Each good costs 1 raw bundle through the saw, drill or cooker (field_settlement.gd:18 cycles).
   - Demands arrive every 70 s (proposed), and the counter holds 3 at once (field_counter.gd:16).
   - Service takes 18 s + 2.5 s per good (proposed).
@@ -115,7 +136,7 @@ Units are **bundles** (1 bundle = 10 raw units, field_progression.gd:114) and **
 - **Repeat gap:** code 2400–3300 s; **2100–3000 s per Kaleb's D2** (a Forge change).
 - **Unattended trigger:** the code only fires a raid once the player is 24 m or more from camp (field_raid_wave.gd:28-36). The sim models this as an exponential wait with a mean of 90 s (proposed).
 - **Wolf count (code):** 3 wolves in the first raid, then 4 (field_raid_wave.gd:7, :91). The first wolf in every raid is an alpha (field_raid_wave.gd:95).
-- **Raid size by band (D3(A) + difficulty steering, PROPOSED numbers).** Counts include the alphas; ≤ 10 raiders (R6).
+- **Raid size by band (D3(A) + difficulty steering; PROPOSED numbers, approved in shape by K3 and K4 in rev 4).** Counts include the alphas; ≤ 10 raiders (R6).
 
   | Band | Raiders | Alphas | Raider HP | Gate HP | Rev 2 | Code today |
   |---|---|---|---|---|---|---|
@@ -155,17 +176,19 @@ Every band asks for more, of more kinds, of scarcer stuff, under heavier raids. 
 
 | Type | L1–3 | L4–10 | L11–20 | L21–30 | L31–40 | L41–50 | Source / status |
 |---|---|---|---|---|---|---|---|
-| wood | .48 | .38 | .30 | .24 | .20 | .17 | CODE kind |
-| stone | .37 | .28 | .22 | .18 | .15 | .13 | CODE kind |
-| meat | .15 | .14 | .12 | .10 | .09 | .08 | CODE kind |
+| wood | .48 | .38 | .30 | .24 | .21 | .21 | CODE kind |
+| stone | .37 | .28 | .22 | .18 | .15 | .15 | CODE kind |
+| meat | .15 | .14 | .12 | .10 | .09 | .10 | CODE kind |
 | planks (1 wood, saw) | | .12 | .10 | .09 | .08 | .07 | CODE hand product, saw exists |
 | blocks (1 stone, drill) | | .08 | .08 | .08 | .07 | .06 | CODE hand product, drill exists |
 | coal | | | .10 | .09 | .08 | .07 | CODE kind (field_inventory.gd:24) |
 | fuel (1 crude, refinery) | | | .08 | .07 | .07 | .06 | CODE kind + refinery (field_settlement.gd:10); ratio TBD-F18 |
 | slate | | | | .08 | .08 | .07 | CODE kind |
 | metal | | | | .07 | .08 | .08 | CODE kind |
-| **steel** (2 metal + 1 coal, smelter) | | | | | .10 | .10 | **NEW system + art** (mining_resources.gd:2 names steel "a processed ingot", but no smelter exists). Forge/Loom TBD-F19, **Kaleb choice K1** |
-| **reinforced frame** (1 steel + 2 planks + 1 blocks, workbench) | | | | | | .11 | **NEW recipe + icon**. Forge/Loom TBD-F20, **Kaleb choice K2** |
+| **steel** (2 metal + 1 coal, smelter) | | | | | .09 | .08 | **NEW system + art** (mining_resources.gd:2 names steel "a processed ingot", but no smelter exists). Forge/Loom TBD-F19, **Kaleb K1: yes** |
+| **reinforced frame** (1 steel + 2 planks + 1 blocks, workbench) | | | | | | .05 | **NEW recipe + icon**. Forge/Loom TBD-F20, **Kaleb K2: yes** |
+
+Rev 4: each band's shares blend in linearly over its first 10 levels (so L31 has 0.9% steel and L40 the full 9%; frame reaches 5% at L50). Frame was cut from .11 to .05 so late raw piles can keep growing every level (M2) inside the S1 step limit.
 
 Handling seconds per bundle (PROPOSED): planks and blocks 1.5 s, fuel 2 s, steel 4 s, frame 6 s (on top of the inputs).
 
@@ -173,11 +196,13 @@ Handling seconds per bundle (PROPOSED): planks and blocks 1.5 s, fuel 2 s, steel
 
 | Band | Cost / level (raw b) | Wood-eq effort / level | Types | Recipes | Scarcity idx | Raid (raiders/alphas) | Dmg / raid | Dmg / h | Gate HP | Failed raids | Time / level (p50) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| L1–10 | 234 | 287 | 5 | 2 | 1.23 | 3/1 | 19.7 | 23.3 | 26 | 6.8% | 15.3 min |
-| L11–20 | 475 | 872 | 7 | 3 | 1.83 | 7/1 | 29.2 | 33.9 | 50 | 12.7% | 27.3 min |
-| L21–30 | 729 | 1,399 | 9 | 3 | 1.92 | 8/2 | 38.4 | 45.0 | 52 | 16.7% | 38.0 min |
-| L31–40 | 774 | 1,754 | 10 | 4 | 2.72 | 10/2 | 41.6 | 48.3 | 54 | 18.4% | 46.3 min |
-| L41–50 | 831 | 2,128 | 11 | 5 | 4.47 | 10/3 | 46.7 | 54.2 | 56 | 20.5% | 60.6 min |
+| L1–10 | 251 | 301 | 5 | 2 | 1.19 | 3/1 | 19.8 | 22.8 | 26 | 6.8% | 15.6 min |
+| L11–20 | 505 | 861 | 7 | 3 | 1.70 | 7/1 | 29.4 | 34.6 | 50 | 13.2% | 26.9 min |
+| L21–30 | 730 | 1,378 | 9 | 3 | 1.89 | 8/2 | 38.5 | 45.1 | 52 | 17.1% | 37.5 min |
+| L31–40 | 1,010 | 2,142 | 10 | 4 | 2.33 | 10/2 | 41.2 | 48.2 | 54 | 18.1% | 52.0 min |
+| L41–50 | 1,207 | 2,829 | 11 | 5 | 3.06 | 10/3 | 47.0 | 54.4 | 56 | 21.3% | 70.1 min |
+
+(Rev 4 values. Rev 3 L41–50 was 831 raw / 2,128 wood-eq / scarcity 4.47 / 60.6 min: rev 4 trades some scarcity for much bigger raw piles, per K5.)
 
 - **Cost / level** = raw bundles after expanding recipes. **Wood-eq effort** = bill bundles × scarcity, i.e. the bill priced in "bundles of wood you could have cut in the same time".
 - **Scarcity index** = active seconds per bundle of that level's bill ÷ seconds per bundle of wood, at the same camp state.
@@ -190,9 +215,11 @@ Handling seconds per bundle (PROPOSED): planks and blocks 1.5 s, fuel 2 s, steel
 - **DC3** raid damage per hour strictly rises.
 - **DC4** the failed-raid rate never falls and stays ≤ 25%.
 - **DC5** time per level strictly rises (model and p50).
-- **Must-fail:** a flat `minutes(L)` (E11) and a flat wood/stone/meat-only bill (E12) both fail.
+- **Must-fail:** a flat `minutes(L)` (E11, fails M1, BAND, TOTAL, S1) and a flat wood/stone/meat-only bill (E12, fails DC2) both fail; a flat L1–L3 curve with the lift off (E13) fails M1 and M2.
 
-**Player-first check:** no energy walls (levels never wait on a timer), no pay-to-skip (there is no purchase input), $0 always completes, no camp wipe (W1: 0 in 9,609 raids), worst recovery 5.5 min (W2). L1–3 FTUE stays wood/stone/meat with 3-wolf raids.
+**Per-level guards (rev 4):** M1 (minutes and wood-eq strictly rise L1 → L50), M2 (raw project piles strictly rise L3 → L50), P3 (no pet in any bill), T1 (truck at L8+ and not in L1).
+
+**Player-first check:** no energy walls (levels never wait on a timer), no pay-to-skip (there is no purchase input), $0 always completes, no camp wipe (W1: 0 in 10,176 raids), worst recovery 5.7 min (W2). Pets are never required (P3). L1–3 FTUE stays wood/stone/meat with 3-wolf raids.
 
 ## 3a. Equipment-level hook (D3(B); values TBD until T11 / COM-2 resumes)
 
@@ -218,7 +245,7 @@ Later raids hurt more through the camp's equipment levels. The sim carries the h
 | Counter capacity / exchange | 3 / 0.88 s | CODE | field_counter.gd:16, :20 |
 | Cash prices: meal / planks / blocks | 1 / 2 / 2 | CODE | field_market.gd:7 |
 | L1 offers (11) and later offers | see JSON | CODE | field_progression.gd:13-18, :118-129 |
-| L1 exit condition | the 11 offers plus served, processed, owl and rescue | CODE | field_settlement.gd:229-235 |
+| L1 exit condition | the 11 offers plus served, processed, owl and rescue | CODE (rev 4 PROPOSES a trimmed list without owl, expansion_2, quarry_drill, garage, truck: TBD-F23) | field_settlement.gd:229-239 |
 | Level system beyond L2 | none (L1 → L2 preview only) | CODE gap | field_settlement_loop.gd:391-394 → TBD-F2 |
 | Customer order size | 1 meal; 2 on every 3rd order once served ≥ 8 | CODE | field_settlement_loop.gd:266-267 |
 | Survivor recruit | 8 wood | CODE | field_progression.gd:116 |
@@ -253,37 +280,57 @@ Later raids hurt more through the camp's equipment levels. The sim carries the h
 | Mineral walk overhead | coal 45 s, slate 40 s, metal 55 s | PROPOSED | TBD-F1 |
 | Crude hand rate | 5 b/min | PROPOSED | TBD-F17 |
 | Band bill split, recipes, handling seconds | §3b | PROPOSED | F18–F20, K1–K2 |
-| Gate HP by band | 26 / 50 / 52 / 54 / 56 | PROPOSED (code 26) | F21, K3 |
+| Gate HP by band | 26 / 50 / 52 / 54 / 56 | PROPOSED numbers, K3 yes (code 26) | F21, K3 |
+| Truck automation surcharge | 6 w / 4 s / 2 metal on an automated quote | CODE (rev 4 PROPOSES none for new builds: TBD-F24) | field_inventory.gd:29; field_settlement.gd:23 |
+| Truck and garage offers | L1 offers | CODE (rev 4 PROPOSES unlock at L10: TBD-F23) | field_progression.gd:118-129 |
 
-## 5. Results (rev 3)
+## 5. Results (rev 4)
 
 From `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` (200 runs, seed 8501). All times are active play.
 
-| Band | p50 | p90 | Model | Target | Rev 2 p50 |
+| Band | p50 | p90 | Model | Target | Rev 3 p50 |
 |---|---|---|---|---|---|
-| L1–10 | 2.55 h | 2.55 h | 2.54 h | 2–3 h | 2.49 h |
-| L11–20 | 4.57 h | 4.58 h | 4.55 h | 3–5 h | 4.35 h |
-| L21–30 | 6.33 h | 6.34 h | 6.30 h | 5–7 h | 6.17 h |
-| L31–40 | 7.71 h | 7.71 h | 7.70 h | 6–9 h | 6.92 h |
-| L41–50 | 10.11 h | 10.11 h | 10.09 h | 8–12 h | 10.85 h |
-| **L1–50** | **31.26 h** | **31.28 h** | 31.18 h | ≥ 30 h (~32 h per Q-C) | 30.78 h |
+| L1–10 | 2.61 h | 2.61 h | 2.60 h | 2–3 h | 2.55 h |
+| L11–20 | 4.49 h | 4.51 h | 4.48 h | 3–5 h | 4.57 h |
+| L21–30 | 6.25 h | 6.26 h | 6.22 h | 5–7 h | 6.33 h |
+| L31–40 | 8.68 h | 8.69 h | 8.66 h | 6–9 h | 7.71 h |
+| L41–50 | 11.68 h | 11.69 h | 11.67 h | 8–14 h | 10.11 h |
+| **L1–50** | **33.71 h** | **33.73 h** | 33.62 h | ≥ 32 h (K6; flag if > 36 h) | 31.26 h |
 
-**Per level, L31–50 (model / p50 / p90 minutes):** L31 43.0/43.0/43.2 · L32 44.2/44.2/44.2 · L33 44.3/44.5/44.5 · L34 45.0/45.2/45.2 · L35 45.3/45.5/45.5 · L36 46.3/46.5/46.5 · L37 47.5/47.7/47.7 · L38 48.2/48.2/48.2 · L39 48.7/48.7/48.7 · L40 49.5/49.7/49.7 · L41 51.3/51.5/51.5 · L42 53.3/53.5/53.5 · L43 55.7/55.8/56.0 · L44 58.0/58.2/58.3 · L45 60.0/60.0/60.2 · L46 62.5/62.5/62.7 · L47 63.7/63.7/63.8 · L48 65.3/65.5/65.5 · L49 67.0/67.0/67.0 · L50 68.7/68.8/68.8. Earlier levels: L1 14 · L10 19 · L11 22 · L20 32 · L21 34 · L30 41. Every level is in `sim/economy_w1_levels.csv` and the workbook.
+**Per band, minutes per level (p50):** L1–10 15.6 · L11–20 26.9 · L21–30 37.5 · L31–40 52.0 · L41–50 70.1.
 
-**Checks: 29/29 PASS** (rev 2 had 22; new: G1 split into three keys, S1, DC1–DC5).
-- **Bands** 5/5; **total** 31.26 h.
-- **G1:** worst p90 41.5 min in L1–30 (L30), 49.7 in L31–40 (L40, limit 55), 68.8 in L41–50 (L50, limit 75).
-- **S1:** largest step +2.7 min (L11), L40 → L41 +1.8 min, no dips; largest L31–50 bill ratio 1.100×.
-- **G2** 9.7 min p90 (limit 20). **G3** 1.07.
-- **R0** pass. **R1** 1.12 / 1.16 / 1.19 raids/h (p10/p50/p90). **R5** every drawn gap 2100–3000 s; start to start 43–55 min.
-- **R2** repairs 1.0–2.5% of hourly wood+stone income. **R3** a truck rebuy is 2.9–4.3 min of income.
-- **R6** sizes in §3; L11–30 averages 33.8 site damage per raid, L31–50 44.1.
-- **W1** 0 wipes in 9,609 raids. **W2** recovery 0.3 / 1.8 / 5.5 min (p50/p90/worst). **W3** worst band L41–50 at 20.5%.
+**L1–L10, every level costs more than the last (M1):**
+
+| Level | Bill (bundles) | Raw-equiv | Wood-eq | p50 min | What is in it |
+|---|---|---|---|---|---|
+| L1 | 154 (103 w / 42 s / 9 m) | 154 | 155 | 11.2 | hearth, expansion_1, storage house ×3, watchtower, orbit_upgrade, cooker, saw, survivor plot |
+| L2 | 195 | 195 | 218 | 12.0 | 2 projects + expansion_2 + quarry_drill |
+| L3 | 198 | 198 | 240 | 13.5 | 2 projects |
+| L4 | 216 | 216 | 264 | 14.7 | 2 projects + axes 5; planks/blocks start |
+| L5 | 233 | 233 | 284 | 15.2 | 2 projects |
+| L6 | 264 | 264 | 323 | 16.1 | 2 projects + survivor 2 |
+| L7 | 291 | 291 | 354 | 17.0 | 2 projects + meal conveyor |
+| L8 | 297 | 297 | 374 | 17.8 | 2 projects + axes 7 |
+| L9 | 310 | 310 | 379 | 18.8 | 2 projects + supply conveyors |
+| L10 | 353 | 353 | 417 | 20.3 | 2 projects + snow garage + snow truck (24 w + 16 s, no surcharge) |
+
+**Per level, L31–50 (model / p50 / p90 minutes):** L31 44.2/44.3/44.5 · L32 45.3/45.2/45.7 · L33 47.5/47.8/48.0 · L34 49.0/49.2/49.7 · L35 51.0/51.0/51.7 · L36 52.8/53.0/53.3 · L37 54.7/54.7/55.0 · L38 56.2/56.3/56.7 · L39 58.3/58.3/58.5 · L40 60.3/60.3/60.3 · L41 61.8/62.0/62.2 · L42 63.7/63.7/63.7 · L43 65.7/65.7/65.8 · L44 67.7/67.7/67.8 · L45 69.0/69.2/69.2 · L46 71.0/71.0/71.2 · L47 72.5/72.7/72.7 · L48 74.3/74.3/74.5 · L49 76.7/76.7/76.8 · L50 78.0/78.0/78.2 (all well under the 120-min ceiling). Every level is in `sim/economy_w1_levels.csv` and the workbook.
+
+**Checks: 32/32 PASS** (rev 3 had 29; G1 is now two keys; new M1, M2, P3, T1).
+- **Bands** 5/5; **total** 33.71 h.
+- **G1:** worst p90 42.0 min in L1–30 (L30, limit 45); 78.2 in L31–50 (L50, sanity ceiling 120).
+- **S1:** largest step +2.5 min (L12), smallest +0.5 (L5), L40 → L41 +1.7 min; largest L31–50 bill ratio 1.043×.
+- **M1:** minutes L1..L4 11.2 / 12.0 / 13.5 / 14.7, wood-eq 155 / 218 / 240 / 264; smallest minute step +0.5; no non-increase anywhere. **M2:** raw project piles 148 → 1,305 b (L2 → L50), smallest step +1.0. **P3:** 0 pet items. **T1:** garage + truck at L10, not in L1.
+- **G2** 12.0 min p90 (limit 20). **G3** 1.06.
+- **R0** pass. **R1** 1.13 / 1.16 / 1.19 raids/h (p10/p50/p90). **R5** every drawn gap 2100–3000 s; start to start 43–55 min.
+- **R2** repairs 0.9–2.5% of hourly wood+stone income. **R3** a truck rebuy is 2.7–3.8 min of income.
+- **R6** sizes in §3; L11–30 averages 34.0 site damage per raid, L31–50 44.1.
+- **W1** 0 wipes in 10,176 raids. **W2** recovery 0.3 / 2.0 / 5.7 min (p50/p90/worst). **W3** worst band L41–50 at 21.3%.
 - **DC1–DC5:** see the §3b table.
-- **R4** a worst-case failed raid at L25 costs 0.10 of a level; the L5/12/40/50 sweep gives 0.25 / 0.20 / 0.00 / 0.00.
+- **R4** a worst-case failed raid at L25 costs 0.11 of a level; the L5/12/40/50 sweep gives 0.22 / 0.21 / 0.04 / 0.00.
 - **P1** post-L50 repairs+rebuys 1.0% of income at p90, 1.20 raids/h. **P2** pass.
 
-**Skill spread.** `--skill-sd 0.10` PASSES: 31.4 h p50, 33.9 h p90. Worst G1 43.7 (L1–30), 54.2 (L31–40, limit 55), 74.3 (L41–50, limit 75). DC4 there: 6.8 → 13.7 → 16.6 → 19.1 → 20.3%. This is what holds L40 at 49.5 and L50 at 68.5 model minutes.
+**Skill spread.** `--skill-sd 0.10` PASSES: 33.9 h p50, 36.7 h p90 (slow players pass 36 h; the p50 does not). Worst G1 44.7 (L1–30) and 85.3 (L31–50, ceiling 120). DC4 there: 6.9 → 14.0 → 16.5 → 18.5 → 20.2%.
 
 ## 6. Tuning log (what changed, and why)
 
@@ -305,12 +352,22 @@ From `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` (200 runs, seed
 12. **Calibration:** 24 passes (damped 0.6), half against noisy-run means; 1-bundle rounding per type. Before this, 4-bundle quanta per type made 4-minute jumps (S1 failed at L41/L42).
 13. **Raids:** sizes 3/7/8/10/10 with 1/1/2/2/3 alphas and gate HP 26/50/52/54/56. Without the gate ladder the fail rate ran 18/28/30/28/43% (W3 FAIL); without the L1–10 grace, L1–10 sat at 18–20% and left no room for DC4 to rise. Gate HP values were picked by a 100-run grid search under both the base and the 10% skill-spread runs.
 
+**Rev 4 tuning (after K1–K6, Q1–Q3 and the steering):**
+14. **L1 trimmed to 154 bundles / 11.2 min** (code bill 201 / 13.7 min): expansion_2 and quarry_drill go to L2, garage + truck to L10, owl out of the exit. With the full code L1, L2 came out cheaper than L1 (M1 fail).
+15. **Smooth goods per demand and blended band splits.** The rev-3 steps (goods at L12/24/36/48, a new split arriving whole at L11/21/31/41) each made a level's raw bill drop below the one before.
+16. **Truck to L10, tower L2–L5 at L15/25/35/45.** I tried moving the tower upgrades to band starts; that cancelled each band's bigger raids, and the failed-raid rate fell from L21–30 to L31–40 (DC4 fail), so they stay mid-band.
+17. **Calibration:** raid-free fit (raid overhead measured per level), then 4 polish passes on 24 fixed-seed medians, then a lift of any level whose bill is not ≥ 0.3% above the previous one. The lift mainly hits named-unlock levels (L4, L10, L12).
+18. **Sim timing fix:** service and handling time now carry their sub-10 s remainder into the next tick. Before, a 30.05 s service (L43, 4.82 goods) took 40 s, a 4-minute jump that S1 caught. This is a sim artefact fix, not a design change.
+19. **minutes(L):** L41–50 is 62 → 78 min (2 min per level). I tried 84 at L50 (34.2 h); the +2.4 min steps left too little room under S1's 3-minute limit. Frame share .11 → .05 and steel .10 → .09 / .08 so raw piles keep rising inside that limit (M2).
+
 ## 7. Risks and findings
 
-- **The L40 → L41 step is gone** (rev 2: 42 → 60 min; rev 3: +1.8 min).
-- **Late raw cost rises more slowly than early cost** (raw +241 / +254 / +45 / +57 bundles per band step). The 55/75-min caps hold time per level, and steel and frames eat that time, so the late "steeper" comes from scarcity (1.92 → 2.72 → 4.47) and effort (wood-eq +355 / +374), not raw bundle count. See K5.
-- **Fail-rate margins are thin late:** L31–40 18.4% vs L41–50 20.5% (base), 19.1 vs 20.3 (skill spread). The guards hold at 200 seeds; a Forge change to bite damage, gate HP or defence will need a re-tune.
-- **Inside a band, a bill can dip a few percent** where a named unlock (tower L5 at L45) takes budget; band averages and level times still rise.
+- **The L40 → L41 step is gone** (rev 2: 42 → 60 min; rev 3: +1.8; rev 4: +1.7 min).
+- **Late raw piles now keep growing (K5).** Raw per band +254 / +225 / +280 / +197 bundles, and every level from L3 to L50 has a bigger raw pile than the one before (M2). The price is a lower late scarcity index (L41–50 3.06, was 4.47) because frames are a smaller share; wood-eq effort still rises every level.
+- **Fail-rate margins are thin in the middle:** L21–30 17.1% vs L31–40 18.1% (base), 16.5 vs 18.5 (skill spread). A 60-run sample with gate 54 at L21 or 7 raiders at L21 flipped DC4. The guards hold at 200 seeds; a Forge change to bite damage, gate HP or defence will need a re-tune.
+- **Every level's bill now rises (M1)**, so the rev-3 dips at named unlocks are gone; the lift costs up to +5% time at L4, L10 and L12.
+- **The truck at L10 is my reading of "much later in level"** (a later level). If Kaleb meant later inside Level 1, the truck goes back into the L1 offers as the last one and L1–L3 need a re-tune.
+- **Total 33.7 h is under the 36 h flag**, but slow players (skill spread, p90) reach 36.7 h.
 - **Raids are cheap in resources.**
   - L1 rebuy prices are flat, and only the tower has item levels, so repairs settle at 0.3–1.2% of income. A worst-case wipe costs about a quarter of a level.
   - That is well inside the guards, but raids then pressure through **time and defence**, not the economy.
@@ -341,10 +398,13 @@ From `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` (200 runs, seed
 - **TBD-F16 (new):** the camp's average equipment level, by level or read live from the save.
 - **TBD-F17 (new, rev 3):** measured crude-oil gather rate (oil well, field_fuel_salvage.gd).
 - **TBD-F18 (new):** refinery crude → fuel ratio (sim assumes 1:1, 2 s handling).
-- **TBD-F19 (new, K1):** smelter: 2 metal + 1 coal → 1 steel, ~4 s. New station, art and icon (Loom).
-- **TBD-F20 (new, K2):** reinforced frame: 1 steel + 2 planks + 1 blocks, ~6 s at a workbench. New recipe and icon (Loom).
-- **TBD-F21 (new, K3):** gate HP by band 26 → 50 / 52 / 54 / 56 (field_raid_director.gd:12), as a reinforcement the player builds, plus its price.
+- **TBD-F19 (K1 yes):** smelter: 2 metal + 1 coal → 1 steel, ~4 s. New station, art and icon (Loom). Steel in bills from L31.
+- **TBD-F20 (K2 yes):** reinforced frame: 1 steel + 2 planks + 1 blocks, ~6 s at a workbench. New recipe and icon (Loom). Frame in bills from L41.
+- **TBD-F21 (K3 yes):** gate HP by band 26 → 50 / 52 / 54 / 56 (field_raid_director.gd:12), as a reinforcement the player builds, plus its price.
 - **TBD-F22 (new):** level bills must accept every kind above (the TBD-F2 table now has 11 bill columns).
+- **TBD-F23 (rev 4, Q3 + steering):** the L1 exit list (field_settlement.gd:229-239, `_original_receipts` / `ready_to_continue`) drops expansion_2 and quarry_drill (they move to the L2 bill) and drops `owl_hits > 0` (Q1). snow_garage and snow_truck leave the L1 OFFERS (field_progression.gd:118-129) and unlock at L10; the garage's prereqs (expansion_2, storage_meat; :91) need re-pointing.
+- **TBD-F24 (rev 4, Q2):** new truck builds skip TRUCK_AUTOMATION_INCREMENT {wood 6, stone 4, metal 2} (field_inventory.gd:29; applied by `_apply_truck_quote` for TRUCK_QUOTE_AUTOMATED, field_settlement.gd:23). Old saves keep their stored truck_quote.
+- **TBD-F25 (rev 4):** goods per demand averages `1 + (L−1)/11` (alternate whole order sizes), and demand count stays `2 + floor(L/3)`.
 - **Changed value (D2):** REPEAT_MIN_WAIT 2400 → 2100 and REPEAT_MAX_WAIT 3300 → 3000 (field_raid_director.gd:6-7). The save-restore bound at :148 uses REPEAT_MAX_WAIT, so it follows automatically.
 
 ## 8. Acceptance tests (Warden)
@@ -353,20 +413,30 @@ Run from the repo root with Python ≥ 3.8 and no packages. "Expected" lines mus
 
 | # | Command | Expected |
 |---|---|---|
-| E1 | `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` | exit 0; **29** lines start with `PASS`, 0 with `FAIL`; last line `RESULT: PASS`; `L1-50` p50 ≥ 30 (recorded 31.26). Finishes in < 60 s (36 s recorded). |
-| E2 | `python3 sim/economy_sim.py` | exit 0; `RESULT: PASS`; finishes in < 45 s (27 s recorded) |
+| E1 | `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` | exit 0; **32** lines start with `PASS`, 0 with `FAIL`; last line `RESULT: PASS`; `L1-50` p50 ≥ 32 (recorded 33.71). Finishes in < 75 s (48 s recorded). |
+| E2 | `python3 sim/economy_sim.py` | exit 0; `RESULT: PASS`; finishes in < 60 s (34 s recorded) |
 | E3 | `python3 sim/economy_sim.py --skill-sd 0.10` | exit 0; `RESULT: PASS` |
 | E4 | `for L in 5 12 40 50; do python3 sim/economy_sim.py --runs 60 --failed-raid $L; done` | every run exit 0, with an `R4 … PASS` line |
 | E5 | Run E2 twice and `diff` the output | identical |
-| E6 (negative) | `python3 sim/economy_sim.py --runs 100 --set proposed.raid.repeat_min_s=2400 --set proposed.raid.repeat_max_s=3300` | exit 1; `FAIL  R1` and `FAIL  R5` |
-| E7 (negative) | `python3 sim/economy_sim.py --runs 50 --set 'targets.max_levelup_gap_min={"L1-30":45,"L31-40":45,"L41-50":75}'` | exit 1; `FAIL  G1 … (L31-40)` (the Q-C guard is what lets L31–40 pass) |
-| E8 | `python3 sim/economy_sim.py --runs 20 --levels-csv /tmp/l.csv && diff <(cut -d, -f1-31 /tmp/l.csv) <(cut -d, -f1-31 sim/economy_w1_levels.csv)` | no diff (p50/p90 are the last two columns and vary with the run count) |
+| E6 (negative) | `python3 sim/economy_sim.py --runs 100 --set proposed.raid.repeat_min_s=2400 --set proposed.raid.repeat_max_s=3300` | exit 1; `FAIL  R1` and `FAIL  R5` (also DC4) |
+| E7 (negative) | `python3 sim/economy_sim.py --runs 50 --set 'targets.max_levelup_gap_min={"L1-30":45,"L31-50":45}'` | exit 1; `FAIL  G1 … (L31-50)` (the 120-min K5 ceiling is what lets L31–50 pass) |
+| E8 | `python3 sim/economy_sim.py --runs 20 --levels-csv /tmp/l.csv && diff <(cut -d, -f1-32 /tmp/l.csv) <(cut -d, -f1-32 sim/economy_w1_levels.csv)` | no diff (p50/p90 are the last two columns and vary with the run count) |
 | E9 (pledge) | `grep -ci -E "purchase\|iap\|gem\|premium\|price_usd" sim/economy_w1.json` | `0` |
 | E10 (negative) | `python3 sim/economy_sim.py --runs 50 --set 'proposed.raid.size_by_band=[{"from_level":1,"wolves":4,"alphas":1},{"from_level":11,"wolves":5,"alphas":1},{"from_level":21,"wolves":4,"alphas":1}]'` | exit 1; `FAIL  R6`, `FAIL  DC3` and `FAIL  DC4` |
-| E11 (negative, flat curve) | `python3 sim/economy_sim.py --runs 50 --set 'proposed.bill.minutes_curve=[[2,30],[50,30]]'` | exit 1; `FAIL  DC1` and `FAIL  DC5` (also BAND, TOTAL, S1) |
+| E11 (negative, flat curve) | `python3 sim/economy_sim.py --runs 50 --set 'proposed.bill.minutes_curve=[[2,30],[50,30]]'` | exit 1; `FAIL  M1` (also BAND, TOTAL, S1; the monotone lift keeps DC1/DC5 rising, so M1 is the guard that catches a flat curve) |
 | E12 (negative, flat mix) | `python3 sim/economy_sim.py --runs 50 --set 'proposed.bill.split_by_band=[{"from_level":1,"split":{"wood":0.48,"stone":0.37,"meat":0.15}}]'` | exit 1; `FAIL  DC2` |
+| E13 (negative, flat early bill) | `python3 sim/economy_sim.py --runs 50 --set proposed.bill.monotone_min_step=0 --set 'proposed.bill.minutes_curve=[[2,10],[3,10],[10,19.5],[11,21],[20,32],[21,33],[30,42],[31,44],[40,60],[41,62],[50,78]]'` | exit 1; `FAIL  M1` and `FAIL  M2` (also DC4) |
+| E14 (pets) | `grep -ci -E "owl\|pet\|companion" sim/economy_w1_levels.csv` | `0` |
 
 ## 9. Decisions for Kaleb
+
+**Decided (rev 4):** K1 "yes, add steel and the smelter"; K2 "yes, add the reinforced frame"; K3 "yes, stronger gate by band"; K4 "yes, 3 wolves early"; K5 "use bigger piles too, even past the caps"; K6 "retune the middle levels to reach 32 h"; L1–10 Q1 "yes, owl optional in Level 1"; Q2 "yes, drop the truck surcharge for new purchases"; Q3 "make every level cost more than the last"; steering "I like having the storage house. The truck come much later in level. The pets are optional but they are to small especially the owl."
+
+**Open (rev 4):**
+- **"Much later" for the truck:** read as a later *level* (L10). If Kaleb meant later *inside* Level 1, the truck goes back into L1 as its last offer.
+- **Total 33.7 h:** inside 32–36 h, no flag. Slow players (skill-spread p90) reach 36.7 h.
+
+**Rev 3 choices below are kept for the record; all are now decided as above.**
 
 **Decided (rev 3):** Q-A "35-50 min of quiet time between raids" → the 2100–3000 s gap is quiet time; Q-B "Keep rebuying at the Level 1 price"; Q-C "Smooth it so L31-40 run up to about 55 min".
 
