@@ -48,6 +48,18 @@ var work_clock := 0.0
 var deferred_sources := {}
 const CAMP_DUTIES := ["serve","assist","feed","collect","field"]
 const FIELD_DUTIES := ["mining","wood","forage","hunt"]
+# Warden issue 7 (0.10.8, Compass U2): first job after recruit or replacement.
+const Tuning = preload("res://field_progression.gd")
+const SURVIVOR_FIRST_JOB_ORDER := Tuning.SURVIVOR_FIRST_JOB_ORDER
+const SURVIVOR_FIRST_JOB_TREE_RADIUS := Tuning.SURVIVOR_FIRST_JOB_TREE_RADIUS
+const SURVIVOR_FIRST_JOB_TIE_METRES := Tuning.SURVIVOR_FIRST_JOB_TIE_METRES
+const SURVIVOR_ASSIST_FOLLOW_DISTANCE := Tuning.SURVIVOR_ASSIST_FOLLOW_DISTANCE
+const SURVIVOR_RETARGET_SECONDS := Tuning.SURVIVOR_RETARGET_SECONDS
+const SURVIVOR_FIRST_JOB_GUARD_SECONDS := Tuning.SURVIVOR_FIRST_JOB_GUARD_SECONDS
+var first_job_guard := 0.0
+var first_job_duty := ""
+var follow_retarget := 0.0
+var last_first_job_candidates: Array = []
 var camp_cursor := 0
 var priority_order_available := true
 var field_cursor := 0
@@ -231,6 +243,162 @@ func _sync_pack() -> void:
 	pack_view.settlement.pocket_cash = int(market.get("worker_cash",0))
 	pack.sync()
 	actor.bundle.hide()
+
+## --- Warden issue 7: first job (Compass spec U2) ------------------------------------------
+## Read-only candidate list: [{duty, target, kind, order, distance}].
+func first_job_candidates() -> Array:
+	var out: Array = []
+	var feet := actor.global_position
+	var add := func(duty: String, target: Vector3, kind := ""):
+		if not target.is_finite(): return
+		out.append({"duty": duty, "target": target, "kind": kind, "order": SURVIVOR_FIRST_JOB_ORDER.find(duty),
+			"distance": Vector2(feet.x, feet.z).distance_to(Vector2(target.x, target.z))})
+	add.call("repair", _probe_repair())
+	if _probe_assistance(): add.call("assist", _shelf_apron())
+	var supply := _next_supply()
+	if not supply.is_empty(): add.call("feed", _supply_apron(supply), supply)
+	var raw := _probe_output()
+	if not raw.is_empty(): add.call("collect", _supply_apron(raw), raw)
+	if _can_deliver_counter(): add.call("serve", _counter_apron(), "counter")
+	elif _can_fetch_meal(): add.call("serve", _meal_pickup_apron(), "meal")
+	var pine := _probe_tree(feet)
+	if pine: add.call("wood", pine.global_position)
+	return out
+
+## Nearest candidate; candidates within the tie distance go by list order.
+static func pick_first_job(candidates: Array) -> Dictionary:
+	if candidates.is_empty(): return {}
+	var nearest := INF
+	for c: Dictionary in candidates: nearest = minf(nearest, float(c.distance))
+	var best := {}
+	for c: Dictionary in candidates:
+		if float(c.distance) > nearest + SURVIVOR_FIRST_JOB_TIE_METRES: continue
+		if best.is_empty() or int(c.order) < int(best.order): best = c
+	return best
+
+func _probe_repair() -> Vector3:
+	if not world.encounters or not world.encounters.raids: return Vector3.INF
+	var sites = world.encounters.raids.sites
+	if sites.director.phase == "attack": return Vector3.INF
+	var book = world.inventory
+	for id: String in sites.director.condition:
+		var at: Vector3 = sites.repair_position(id)
+		if not at.is_finite() or not world.field_env.is_inside_camp(at): continue
+		var bill: Dictionary = sites.director.repair_bill(id)
+		if bill.is_empty(): continue
+		var ok := true
+		for kind: String in bill:
+			var due: int = maxi(0,int(bill[kind])-int(book.settlement.worker_load.get(kind,0)))
+			if due > world.carry.available_on_shelf(kind): ok = false
+		if ok: return at
+	return Vector3.INF
+
+func _probe_assistance() -> bool:
+	var book = world.inventory
+	if not book.settlement.rescued: return false
+	var candidates := [world.Progress.next_build(book)]
+	for id: String in book.paid:
+		if id != candidates[0]: candidates.append(id)
+	for id: String in candidates:
+		if not book.offer_open(id) or not _plot_authorized(id): continue
+		if id in ["snow_garage","snow_truck"]: continue
+		var pad: Node3D = world.carry.receivers.get(id)
+		if not pad or not pad.is_visible_in_tree(): continue
+		for kind: String in book.remaining(id):
+			var due := _still_due(id,kind)
+			var carried := int(book.settlement.worker_load[kind])
+			var amount := mini(maxi(0,due-carried),world.carry.available_on_shelf(kind)) if book.storage_open(kind) else 0
+			if due > 0 and amount+carried > 0: return true
+	return false
+
+func _probe_output() -> String:
+	for raw: String in ["wood","stone"]:
+		if world.settlement_loop.worker_finished_output(raw) > 0 and _supply_apron(raw).is_finite(): return raw
+	return ""
+
+func _probe_tree(feet: Vector3) -> Node3D:
+	var best: Node3D
+	var nearest := SURVIVOR_FIRST_JOB_TREE_RADIUS
+	for pine in world.trees:
+		if not _source_available(pine,"rooted"): continue
+		var d := Vector2(feet.x, feet.z).distance_to(Vector2(pine.global_position.x, pine.global_position.z))
+		if d <= nearest:
+			nearest = d
+			best = pine
+	return best
+
+func _commit_first_job(c: Dictionary) -> bool:
+	match String(c.duty):
+		"repair": return _prepare_repair()
+		"assist": return _prepare_assistance()
+		"feed":
+			_load_hopper_stock(String(c.kind))
+			return not phase in ["waiting_rescue", "waiting_storage", "idle", "fallen"]
+		"collect": return _begin_output_pickup()
+		"serve":
+			if String(c.kind) == "counter": _go_to_counter()
+			else: _to_cooker()
+			return true
+		"wood":
+			if not _choose_tree(actor.global_position): return false
+			# Only a nearby pine: never a long first walk to a far field pine.
+			var feet := actor.global_position
+			if Vector2(feet.x, feet.z).distance_to(Vector2(tree.global_position.x, tree.global_position.z)) > SURVIVOR_FIRST_JOB_TREE_RADIUS: return false
+			if not _dispatch_field_route(timber_approach): return false
+			phase = "to_tree"
+			return true
+	return false
+
+## Starts the survivor's first job in this frame. Never leaves the survivor
+## in waiting_rescue / waiting_storage / idle.
+func _begin_first_job(fall_back := true) -> bool:
+	first_job_guard = SURVIVOR_FIRST_JOB_GUARD_SECONDS
+	var candidates := first_job_candidates()
+	last_first_job_candidates = candidates.duplicate(true)
+	var before := phase
+	while not candidates.is_empty():
+		var choice := pick_first_job(candidates)
+		if _commit_first_job(choice):
+			first_job_duty = String(choice.duty)
+			if before in ["waiting_rescue", "fallen"] and world.has_method("_combat_number"):
+				world._combat_number(actor.global_position + Vector3.UP * 2.0, "Got it!", Color("#f8fbff"))
+			return true
+		candidates.erase(choice)
+	if not fall_back: return false
+	# Nothing nearby qualifies: follow the player at 2 m and re-check every
+	# 0.5 s. Never default to a long outbound walk to a far field pine.
+	first_job_duty = "assist_follow"
+	phase = "assist_follow"
+	waiting = 0.0
+	follow_retarget = SURVIVOR_RETARGET_SECONDS
+	route.clear()
+	return true
+
+## Keep the committed target; retarget in the same frame once it is invalid.
+func _keep_first_job() -> void:
+	var invalid := phase in ["waiting_storage", "waiting_rescue", "idle"]
+	if first_job_duty == "wood" and phase == "to_tree" and (not is_instance_valid(tree) or tree.phase != "rooted"): invalid = true
+	if first_job_duty == "assist" and phase == "assist_plot" and not world.inventory.offer_open(assisted_plot): invalid = true
+	if invalid: _begin_first_job()
+
+func assist_follow_point() -> Vector3:
+	var player: Node3D = world.actor
+	var back := player.global_basis.z
+	back.y = 0.0
+	if back.length_squared() < 1e-6: back = Vector3.BACK
+	return player.global_position + back.normalized() * SURVIVOR_ASSIST_FOLLOW_DISTANCE
+
+func _advance_assist_follow(dt: float) -> void:
+	follow_retarget -= dt
+	if follow_retarget <= 0.0:
+		follow_retarget = SURVIVOR_RETARGET_SECONDS
+		if _begin_first_job(false): return
+	var target := assist_follow_point()
+	if actor.global_position.distance_to(target) > .25:
+		_walk(target, dt)
+	else:
+		step_cycle = fposmod(step_cycle+dt*.45,1)
+		actor.pose("idle",step_cycle)
 
 func _begin_outbound() -> bool:
 	var staging: Vector3 = world.gates[0].to_global(Vector3(0,0,GATE_LANDING))
@@ -704,7 +872,8 @@ func _return_replacement() -> void:
 	elif journal.worker_load.values().any(func(amount): return amount > 0):
 		_begin_bin_delivery()
 	else:
-		_return_to_shelf()
+		# A survivor re-bought after falling gets the same first-job rule.
+		_begin_first_job()
 
 func _defend(dt: float) -> bool:
 	if not is_instance_valid(defender): return false
@@ -831,6 +1000,12 @@ func _advance_hunt(dt: float) -> void:
 		hunt_elapsed = 0.0
 
 func _advance_tasks(dt: float) -> void:
+	if first_job_guard > 0.0:
+		first_job_guard = maxf(0.0, first_job_guard - dt)
+		_keep_first_job()
+	if phase == "assist_follow":
+		_advance_assist_follow(dt)
+		return
 	if not restored_service.is_empty():
 		var network = _paid_walkways()
 		if network:
@@ -859,7 +1034,7 @@ func _advance_tasks(dt: float) -> void:
 					world.present_character_contact(&"rescue",actor.global_position)
 					_motion_contact(&"rescue",world.actor.global_position)
 			sync_core_appearance()
-			if not _begin_outbound(): _start_field_job()
+			_begin_first_job()
 		"first_walk":
 			if _walk_route(dt,false): phase = "waiting_storage"
 		"waiting_storage":
