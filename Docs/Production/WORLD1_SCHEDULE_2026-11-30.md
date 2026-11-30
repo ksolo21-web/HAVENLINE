@@ -1,6 +1,6 @@
 # World 1 (Levels 1–50) launch schedule — from Mon 2026-11-30
 
-> **Re-cut 2026-11-30 (Dec 31 challenge).** Kaleb: "i will challenge the team to finish world 1 before 2027". **New target: World 1 L1–50 done — verified on Kaleb's Fold7 and 4K certified — by Thu 2026-12-31** (31 days from Mon 11-30). **Capacity check: this does not fit at today's pace (see Capacity reality); Kaleb chooses the target in Q8.** This replaces the 2027-02-12 target and stretch dates below. The earlier dates are kept only as the fallback if every cut-line is used and Dec 31 still slips. **Dec 31 does not fit at today's pace** (see "Capacity reality" and "Honest read").
+> **Re-cut 2026-11-30 (Dec 31 challenge).** Kaleb: "i will challenge the team to finish world 1 before 2027". **New target: World 1 L1–50 done — verified on Kaleb's Fold7 and 4K certified — by Thu 2026-12-31** (31 days from Mon 11-30). **Capacity check: the full scope does not fit at today's pace (see Capacity reality). Kaleb chose Q8: "Keep Dec 31 for a signed Fold7 build with L1-50 playable; some systems ship basic, polish and 4K certification follow". 4K timing is OPEN (Q8 vs Q6).** This replaces the 2027-02-12 target and stretch dates below. The earlier dates are kept only as the fallback if every cut-line is used and Dec 31 still slips. **Dec 31 does not fit at today's pace** (see "Capacity reality" and "Honest read").
 
 > **Updated 2026-11-30 (Play on hold).** Kaleb: "im not posting to google immediately". The Play Console steps, the closed test, T87 and the production application are **optional and on hold until Kaleb decides**, and none of them is on the critical path. **"Launch" in this schedule now means: World 1 L1–50 complete and verified on Kaleb's own Galaxy Z Fold7, with 4K certified (T67/T68/T69).** The Play release date is **TBD by Kaleb**. Every milestone build goes to Kaleb's Fold7 through the private builds repo [`ksolo21-web/havenline-builds`](https://github.com/ksolo21-web/havenline-builds). Its GitHub description reads: "Private signed Havenline APK builds for device testing. APKs only — no source, models, or signing keys." 0.10.8 is published there as release `v0.10.8-playground-vc18` (295,260,632-byte APK, 2026-11-30). This repo was not named in HAVENLINE's own docs; this file is now the in-repo citation. Distribution is not through Play testing tracks.
 
@@ -29,7 +29,7 @@ Kaleb's store and a few priced cosmetics stay in. **Forge estimates about 1 engi
 
 **Conclusion: at today's pace, a signed Fold7 build with all of L1–50 playable will not be finished by Dec 31. The midpoint capacity estimate lands near the end of April 2027 (range late Feb to early Aug 2027), so Kaleb needs to choose a target in Q8.**
 
-### What fits by Dec 31 at today's pace
+### What fits by Dec 31 at today's pace (full scope, before "basic" was allowed)
 
 | Item | Status by Dec 31 | Why |
 |---|---|---|
@@ -45,13 +45,41 @@ Kaleb's store and a few priced cosmetics stay in. **Forge estimates about 1 engi
 | **Band L31–40** | **Won't fit at today's pace** | Needs the tower ladder L2–L5, the dog/owl jobs and the raid scale-up. |
 | **Band L41–50 + post-L50 sandbox loop** | **Won't fit at today's pace** | It sits behind every template above, plus loop scaling. |
 
-The band dates below are the **Dec 31 plan if Kaleb picks Q8 (a) or (c)**. Under (b) or (d) they move; see Q8 in [PLAN_CONFLICTS](PLAN_CONFLICTS_2026-11-30.md#open-questions-for-kaleb).
+### Kaleb's decision (Q8) and what "basic" means
+
+**Q8, decided.** Kaleb: "Keep Dec 31 for a signed Fold7 build with L1-50 playable; some systems ship basic, polish and 4K certification follow". **The Dec 31 band dates (M0–M6) below are now the active plan.** Some systems ship in a **basic** version. A basic version is the minimum acceptable version that still keeps every Kaleb ruling: the store, a few priced cosmetics, all 50 levels and the looping sandbox. Polish follows in later builds.
+
+**4K: OPEN, pending Kaleb.** Q8 says "polish and 4K certification follow". Q6 says "Slip done until 4K/60 passes". The two conflict, and Alfred is asking Kaleb which wins. This plan does not pick a side and does not change the 4K plan (T67/T68/T69, M6) until he answers.
+
+| System | Basic (minimum acceptable; keeps every ruling) | Polish that follows | Status by Dec 31 with basic allowed |
+|---|---|---|---|
+| **T11 camp completion** | Every building that the L1–50 records need can be placed, built, upgraded, damaged, repaired and rebought under today's rules. Each upgrade tier shows at least one clearly visible appearance change, per the upgrade-value direction. | Free re-layout and extra appearance stages per tier | **At risk** (port still in progress) |
+| **T12 L1–50 from data + save migrations** | All 50 levels exist as data records over the existing templates, plus only the minimum new templates the bands need. Saves use one forward migration path: a SAVE_VERSION bump that T84 tests every build, with no save resets on the Fold7 after M2. Every level is playable and completable at $0. | Per-level hand tuning and extra template variety, delivered as data patches | **At risk** (templates for L31–50 are the largest item) |
+| **Looping sandbox after L50** | Customer demands, challenges and raids keep coming after L50 on a simple scaling curve, with no finale or lockout. | Tuned curves, from the full human no-spend runs (Q5) | **At risk** (behind L41–50) |
+| **Store and billing (T35 + T41)** | One store screen with a preview, the local price, Buy, Restore purchases and the cosmetic on/off toggle. Play Billing one-time non-consumables. T41 does receipt validation only: signature and token check, acknowledgement, no double grant, and refunds revert to the default look. Tested against the fake billing adapter, CS-A1 to A11. | Live licence-tester tests once an internal track exists (Q10, Kaleb's call), plus store presentation polish | **At risk** (not cut) |
+| **A few priced cosmetics (T88)** | The Q9 set: recolors and tints of existing kits only, plus a wardrobe/garage toggle. The default 18617 look stays free. | More items after launch (the rest of T34/T36/T40) | **At risk** (not cut; Loom's load is small) |
+| **Raid, repair and truck rules (VC01, VC02)** | The full rules; these don't need a basic version | — | **Fits** |
+| **Reproducible signed build** | Full | — | **Fits** |
+| **Native 60/30 and 4K certification** | **OPEN, pending Kaleb** (Q8 vs Q6) | — | Unchanged: **Won't fit at today's pace** if certification has to land by Dec 30 |
+
+**Bands, with basic allowed:**
+- L1–10: **Fits**.
+- L11–20 and L21–30: **At risk**.
+- L31–40 and L41–50 with the loop: these move from "Won't fit at today's pace" to **At risk**, but only if Forge confirms the basic scope.
+
+Forge's 1 engineer-year estimate was for the full must-haves, so **Forge should re-estimate the basic scope**. Until then, the capacity numbers above still describe the full scope.
+
+**Decided with Q8:**
+- **Q5:** Kaleb: "Yes, sims plus my Fold7 spot checks; full human no-spend runs continue afterward". Pacing is proven by the economy sim, the headless bot runs and his Fold7 spot checks.
+- **Q7:** Kaleb: "Fold7 checks on Dec 11, 15, 21, 23 and 28-30".
+
+The band dates below are the **active plan** (Kaleb picked Q8 (a)).
 
 ## Assumptions
 
 - **Parallel agents.** Forge owns builds and the engine. Loom owns art and 4K assets. Warden owns QA, the save suite and device runs. Compass owns level data, the economy model and tuning. Beacon would draft the store and closed-test material only if Kaleb takes Play off hold. Kaleb owns approvals and the Fold7 sign-off at each milestone. Integration stays serial (the current controlled-integration rule).
 - **Levels are data, not hand-built scenes.** A level is a data record: objective template IDs, map-chunk IDs, unlock list, prices and tuning, and raid profile. It sits over a small set of reusable objective templates (build, upgrade, deliver, produce, sell, rescue, defend, repair, rebuy) and reusable World 1 map chunks. New levels mean new records plus Compass tuning. New engine work happens only when a band needs a missing template. The preflight fact audit for World 1 (7 native, 15 partial, 12 undefined, 16 need new systems) shows where those templates are missing. Each band below lists the templates it needs first.
-- **Calendar.** Agents work every day, including weekends and Dec 24–25. Kaleb's Fold7 sign-offs are planned on working days and avoid Dec 24–25.
+- **Calendar.** Agents work every day, including weekends and Dec 24–25. Kaleb's Fold7 checks, decided (Q7): "Fold7 checks on Dec 11, 15, 21, 23 and 28-30".
 
 ## Visual target
 
@@ -104,6 +132,7 @@ So in this plan, code and data tasks are sized in days. Art approval and 4K cert
 | — | *Holiday: Dec 24–25 — no Kaleb gates; agents continue M5 work* | | | | | |
 | M5 | **L41–50** Resilient settlement + post-L50 sandbox loop | Fri 01-22 | **Sun 12-27** | 4 | Compass, Forge | 50 records; reaching L50 is an ordinary level-up and the loop continues; full $0 sim pass L1–50; **content complete** |
 | M6 | **Done: 4K certified (T67/T68/T69) + Kaleb's Fold7 sign-off** | Fri 02-12 | **Wed 12-30** | 3 | Warden, Loom, Forge, Kaleb | T67 regression, T68 (cover screen) and T69 (inner screen) sustained native-4K/60 on the release-candidate APK; no open crash/ANR cluster; Kaleb signs off on his Fold7 (Mon 12-28 to Wed 12-30) |
+| — | **4K line: OPEN, pending Kaleb** | | | | | Q8: "Keep Dec 31 for a signed Fold7 build with L1-50 playable; some systems ship basic, polish and 4K certification follow". Q6: "Slip done until 4K/60 passes". Alfred is asking Kaleb which wins. M6's 4K exit criteria are unchanged until he answers. |
 | — | **Buffer** | — | **Thu 12-31** | 1 | all | One day for a final fix build |
 
 The Play release stays **TBD by Kaleb** and off this path.
