@@ -361,6 +361,7 @@ func _exit_tree() -> void :
 	if save_scheduler.busy() or save_scheduler.dirty: flush_saves()
 	FieldArt.drain_pool()
 	FieldArt.Warmup.resident.clear()
+	FieldArt.Warmup.variants.clear()
 	if field_ready:
 		get_tree().auto_accept_quit = original_auto_quit
 

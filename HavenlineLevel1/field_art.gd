@@ -203,6 +203,26 @@ class Warmup extends Node3D:
 	# boot so a purchase never loads them from disk (cache hit).
 	const RESIDENT_DIRECTORIES := ["res://assets/paid_workshops", "res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/shore_workshops", "res://assets/storage_house"]
 	static var resident := {}
+	# 0.10.9: the boot pass above only drew the Ultra shaders. High draws the
+	# filtered material copies with each material's own texture filter (another
+	# BaseMaterial3D shader), and Low also switches to orthogonal shadows without
+	# MSAA, which changes every material's shader. On the compatibility renderer
+	# the first High or Low frame compiled all of those at once. After the Ultra
+	# pass, each mesh seen at boot that wears a copy is drawn once more as a speck
+	# with the High filter variant in the main view, and every distinct mesh and
+	# multimesh is drawn once in a tiny private world lit and sampled like Low.
+	# The variant materials stay referenced for the session so their shaders
+	# survive later switches. Nothing changes what any preset shows.
+	const VARIANT_MESHES_PER_FRAME := 12
+	const VARIANT_VIEW_SIZE := Vector2i(64, 64)
+	static var variants := {}
+	var variant_meshes := {}
+	var variant_queue: Array = []
+	var low_queue: Array = []
+	var low_shown := 0
+	var variants_started := false
+	var variants_shown := 0
+	var low_view: SubViewport
 	static func keeps_resident(path: String) -> bool:
 		return path.get_base_dir() in RESIDENT_DIRECTORIES
 
@@ -236,6 +256,7 @@ class Warmup extends Node3D:
 			entry[1] -= 1
 			if entry[1] <= 0:
 				showing.erase(entry)
+				_note_meshes(entry[0])
 				if entry[2]: _art().give(entry[0])
 				elif is_instance_valid(entry[0]): entry[0].queue_free()
 		var budget := MAX_INSTANCES_PER_FRAME
@@ -277,9 +298,15 @@ class Warmup extends Node3D:
 				_show(node, camera, false)
 				warmed.append(path)
 				budget -= 1
-		if queue.is_empty() and pending.is_empty() and showing.is_empty() and warmed.size() >= PATHS.size():
-			finished = true
-			set_process(false)
+		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
+			if not variants_started:
+				if showing.is_empty(): _start_variants()
+			elif not variant_queue.is_empty() or not low_queue.is_empty():
+				_show_variants(camera)
+			elif showing.is_empty():
+				_stop_low_view()
+				finished = true
+				set_process(false)
 
 	## Loom issue 4: compile the rock-break dust and chip materials behind the
 	## loading screen on one hidden quad each.
@@ -289,6 +316,164 @@ class Warmup extends Node3D:
 			quad.mesh = QuadMesh.new()
 			quad.material_override = material
 			_show(quad, camera, false)
+
+	func _graphics():
+		if world == null or not is_instance_valid(world): return null
+		var g = world.get("graphics")
+		return g if g != null and g.get("material_copies") != null else null
+
+	## Remember each mesh drawn during boot (already wearing the filtered copies).
+	func _note_meshes(node: Node) -> void:
+		if variants_started or not is_instance_valid(node) or _graphics() == null: return
+		var found: Array = node.find_children("*", "MeshInstance3D", true, false)
+		if node is MeshInstance3D: found.append(node)
+		for m: MeshInstance3D in found:
+			if m.mesh and not variant_meshes.has(m.mesh):
+				var surfaces: Array = []
+				for i in m.mesh.get_surface_count(): surfaces.append(m.get_active_material(i))
+				variant_meshes[m.mesh] = surfaces
+
+	func _start_variants() -> void:
+		variants_started = true
+		var graphics = _graphics()
+		if graphics == null: return
+		var scene: Node = graphics.scene if graphics.get("scene") else world
+		for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+			if m.mesh and not m.has_meta(&"warm_variant") and not variant_meshes.has(m.mesh):
+				var surfaces: Array = []
+				for i in m.mesh.get_surface_count(): surfaces.append(m.get_active_material(i))
+				variant_meshes[m.mesh] = surfaces
+		for copy: Material in graphics.originals:
+			var standard: int = graphics.originals[copy]
+			if standard == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC or variants.has(copy): continue
+			var low: BaseMaterial3D = copy.duplicate()
+			low.texture_filter = standard
+			var high: BaseMaterial3D = copy.duplicate()
+			high.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			variants[copy] = [low, high] # [High/Low filter, Ultra filter]
+		# High: same lights, shadows and MSAA as Ultra, so only meshes that wear a
+		# filtered copy need a second draw, in the main view.
+		for mesh: Mesh in variant_meshes:
+			var surfaces: Array = variant_meshes[mesh]
+			if surfaces.any(func(m): return variants.has(m)): variant_queue.append([mesh, surfaces])
+		# Low: orthogonal directional shadows and no MSAA change every material's
+		# shader, so every distinct mesh/material set is drawn once in a small
+		# private world lit and sampled like Low. Nothing in it reaches the field.
+		var seen := {}
+		for mesh: Mesh in variant_meshes:
+			var key: Array = [mesh] + variant_meshes[mesh]
+			if not seen.has(key):
+				seen[key] = true
+				low_queue.append([mesh, variant_meshes[mesh], null])
+		var omni_shadows := {}
+		for g: GeometryInstance3D in scene.find_children("*", "GeometryInstance3D", true, false):
+			if g.has_meta(&"warm_variant") or not g.is_visible_in_tree(): continue
+			if g is MultiMeshInstance3D:
+				if g.multimesh and g.multimesh.mesh and g.multimesh.instance_count > 0:
+					var key: Array = [g.multimesh, g.material_override]
+					if not seen.has(key):
+						seen[key] = true
+						low_queue.append([g.multimesh, [], g.material_override])
+			elif g is SpriteBase3D or g is Label3D or g is GPUParticles3D or g is CPUParticles3D:
+				# Billboards, labels and particles build their own materials from
+				# these flags; one stand-in per combination is enough.
+				var key: Array = [g.get_class(), g.material_override]
+				for flag in ["billboard", "shaded", "transparent", "alpha_cut", "double_sided", "no_depth_test", "fixed_size", "process_material", "draw_pass_1", "mesh"]:
+					key.append(g.get(flag))
+				if not seen.has(key):
+					seen[key] = true
+					# Copied now: the original may be gone before its turn.
+					var stand_in: GeometryInstance3D = g.duplicate(0)
+					for child in stand_in.get_children(): child.free()
+					low_queue.append([stand_in, [], null])
+		for light: OmniLight3D in scene.find_children("*", "OmniLight3D", true, false):
+			omni_shadows[light.shadow_enabled] = true
+		variant_meshes.clear()
+		if low_queue.is_empty(): return
+		low_view = SubViewport.new()
+		low_view.name = "LowPresetWarmView"
+		low_view.size = VARIANT_VIEW_SIZE
+		low_view.own_world_3d = true
+		low_view.world_3d = World3D.new()
+		var main_world := get_viewport().find_world_3d()
+		if main_world:
+			low_view.world_3d.environment = main_world.environment
+			low_view.world_3d.fallback_environment = main_world.fallback_environment
+		low_view.msaa_3d = Viewport.MSAA_DISABLED
+		low_view.scaling_3d_scale = .75
+		low_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		var eye := Camera3D.new()
+		low_view.add_child(eye)
+		var sun := DirectionalLight3D.new()
+		sun.shadow_enabled = true
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance = 22.0
+		sun.rotation_degrees = Vector3(-55, 30, 0)
+		var field_sun = graphics.lights[0] if graphics.get("lights") and not graphics.lights.is_empty() else null
+		if field_sun:
+			sun.light_color = field_sun.light_color
+			sun.light_energy = field_sun.light_energy
+			sun.shadow_opacity = 1.0
+		low_view.add_child(sun)
+		for shadowed: bool in omni_shadows:
+			var lamp := OmniLight3D.new()
+			lamp.shadow_enabled = shadowed
+			lamp.omni_range = 6.0
+			lamp.position = Vector3(.5 if shadowed else -.5, .5, -1.5)
+			low_view.add_child(lamp)
+		add_child(low_view)
+		eye.current = true
+
+	func _show_variants(camera: Camera3D) -> void:
+		var budget := VARIANT_MESHES_PER_FRAME
+		while budget > 0 and not variant_queue.is_empty():
+			var job: Array = variant_queue.pop_back()
+			_show(_variant_speck(job[0], job[1], null), camera, false)
+			variants_shown += 1
+			budget -= 1
+		while budget > 0 and not low_queue.is_empty():
+			var job: Array = low_queue.pop_back()
+			var speck := _variant_speck(job[0], job[1], job[2])
+			low_view.add_child(speck)
+			# Front of the private camera; multimesh instances pulled into view.
+			var shrink := .001 if speck is MultiMeshInstance3D else .5
+			speck.transform = Transform3D(Basis().scaled(Vector3.ONE * shrink), Vector3(0, 0, -2))
+			showing.append([speck, WARM_FRAMES, false])
+			low_shown += 1
+			budget -= 1
+
+	func _variant_speck(source: Object, surfaces: Array, override: Material) -> GeometryInstance3D:
+		var speck: GeometryInstance3D
+		if source is GeometryInstance3D:
+			speck = source
+			if speck is GPUParticles3D: speck.emitting = true
+			elif speck is CPUParticles3D: speck.emitting = true
+		elif source is MultiMesh:
+			speck = MultiMeshInstance3D.new()
+			speck.multimesh = source
+		else:
+			speck = MeshInstance3D.new()
+			speck.mesh = source
+			for s in surfaces.size():
+				if variants.has(surfaces[s]): speck.set_surface_override_material(s, variants[surfaces[s]][0])
+				elif surfaces[s]: speck.set_surface_override_material(s, surfaces[s])
+		if override: speck.material_override = variants[override][0] if variants.has(override) else override
+		speck.set_meta(&"warm_variant", true)
+		return speck
+
+	func _exit_tree() -> void:
+		for job: Array in low_queue:
+			if job[0] is Node: job[0].free()
+		low_queue.clear()
+
+	func _stop_low_view() -> void:
+		for job: Array in low_queue:
+			if job[0] is Node: job[0].free()
+		low_queue.clear()
+		if low_view:
+			low_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			low_view.queue_free()
+			low_view = null
 
 	func _show(node: Node3D, camera: Camera3D, pooled: bool) -> void:
 		add_child(node)

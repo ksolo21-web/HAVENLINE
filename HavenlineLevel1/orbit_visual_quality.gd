@@ -49,7 +49,8 @@ func install(world: Node3D, hud: Control) -> void:
 	set_preset(Preset.ULTRA)
 
 func on_node_added(node: Node) -> void:
-	if node is MeshInstance3D and scene.is_ancestor_of(node):
+	# Boot warm specks already carry the exact High/Low material variants.
+	if node is MeshInstance3D and scene.is_ancestor_of(node) and not node.has_meta(&"warm_variant"):
 		_configure_added_mesh.call_deferred(node.get_instance_id())
 
 func _configure_added_mesh(id: int) -> void:
