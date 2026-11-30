@@ -50,7 +50,8 @@
         "C1",
         "C2",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T02": {
       "name": "Terrain, snow, warm work-floor and lakeshore",
@@ -63,7 +64,8 @@
         "C1",
         "C2",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T03": {
       "name": "Fences, gates and navigable work lanes",
@@ -76,7 +78,9 @@
         "C1",
         "C2",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Fences, gates and navigable work lanes"
     },
     "T04": {
       "name": "Reference camera and automatic screen composition",
@@ -89,7 +93,8 @@
         "C1",
         "C2",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T05": {
       "name": "Production station and prop kit",
@@ -102,7 +107,9 @@
         "C1",
         "C2",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Production station and prop kit"
     },
     "T06": {
       "name": "Character 1 complete movement/interactions",
@@ -116,7 +123,8 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T07": {
       "name": "Havenline Simple Control & Context Director",
@@ -132,7 +140,8 @@
         "C4",
         "C6",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T08": {
       "name": "Visible inventory, physical carrying and transfers",
@@ -148,7 +157,9 @@
         "C3",
         "C4",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Visible inventory, physical carrying and transfers"
     },
     "T09": {
       "name": "Harvesting and automatic acquisition",
@@ -165,7 +176,8 @@
         "C4",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T10": {
       "name": "World Transformation Framework",
@@ -183,7 +195,8 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T11": {
       "name": "Camp construction and visual upgrade system",
@@ -198,7 +211,12 @@
         "C3",
         "C4",
         "C6"
-      ]
+      ],
+      "status_note": "In progress since 2026-11-30: port T11 camp construction onto 0.10.8 (HavenlineLevel1 on alfred/t10-0108-save-regress-2026-11-30 @301f835a) per Docs/Design/t11-vs-t10-reconcile.md (compass/t11-t10-reconcile-2026-11-30 @190be1ac). The 2026-09-22 APPROVED record in Docs/Production/T11/ is historical (HavenlineGodot integration branch) and does not approve the HavenlineLevel1 port.",
+      "historical_status": "lifecycle status APPROVED is kept because it is bound to the 2026-09-22 HavenlineGodot receipts (task-state.json, verified-completion.json) that validate_migration.py checks; that approval does not cover the HavenlineLevel1 port described in status_note",
+      "release_scope": "world1_launch",
+      "scope_title": "Camp construction and visual upgrade system",
+      "current_work_status": "IN_PROGRESS_PORT_ONTO_0_10_8"
     },
     "T12": {
       "name": "Level 1–100 progression architecture",
@@ -216,7 +234,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Ten-world progression architecture — 50 local levels per world"
     },
     "T13": {
       "name": "Progressive Difficulty & spend-blind Challenge Director",
@@ -231,7 +251,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Progressive Difficulty & spend-blind Challenge Director"
     },
     "T14": {
       "name": "Save-state/versioning foundation",
@@ -245,7 +267,8 @@
       "critics": [
         "C2",
         "C9"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T15": {
       "name": "Customer/NPC models, crowds and routing",
@@ -264,7 +287,8 @@
         "C4",
         "C6",
         "C1"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T16": {
       "name": "Fishing and initial food processing",
@@ -281,7 +305,9 @@
         "C4",
         "C6",
         "C1"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Fishing and initial food processing"
     },
     "T17": {
       "name": "Customer service, physical payment and reinvestment",
@@ -296,7 +322,9 @@
         "C3",
         "C4",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Customer service, physical payment and reinvestment"
     },
     "T18": {
       "name": "Mechanized fishing, conveyors and helpers",
@@ -312,7 +340,9 @@
         "C4",
         "C6",
         "C1"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Mechanized fishing, conveyors and helpers"
     },
     "T19": {
       "name": "Wheat/additional food production",
@@ -328,7 +358,9 @@
         "C4",
         "C6",
         "C1"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Wheat/additional food production"
     },
     "T20": {
       "name": "Road and vehicle customer service",
@@ -344,7 +376,8 @@
         "C4",
         "C6",
         "C1"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T21": {
       "name": "Visible hostiles, hunting and weapon progression",
@@ -363,7 +396,9 @@
         "C4",
         "C6",
         "C1"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Visible hostiles, hunting and weapon progression"
     },
     "T22": {
       "name": "Working defensive structures",
@@ -379,7 +414,9 @@
         "C4",
         "C6",
         "C1"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Working defensive structures"
     },
     "T23": {
       "name": "Survivor rescue and basic survivor identity",
@@ -397,7 +434,9 @@
         "C4",
         "C6",
         "C1"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Survivor rescue and basic survivor identity"
     },
     "T24": {
       "name": "Guardian dog",
@@ -413,7 +452,9 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Guardian dog"
     },
     "T25": {
       "name": "Gray wolf",
@@ -429,7 +470,9 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "Gray wolf"
     },
     "T26": {
       "name": "Fox",
@@ -445,7 +488,9 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "Fox"
     },
     "T27": {
       "name": "Owl",
@@ -461,7 +506,9 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Owl"
     },
     "T28": {
       "name": "Male lion",
@@ -477,7 +524,9 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "Male lion"
     },
     "T29": {
       "name": "White tiger",
@@ -493,7 +542,9 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "White tiger"
     },
     "T30": {
       "name": "Brown bear",
@@ -509,7 +560,9 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "Brown bear"
     },
     "T31": {
       "name": "Integrated companion jobs and population safety",
@@ -517,12 +570,7 @@
         "T15",
         "T23",
         "T24",
-        "T25",
-        "T26",
-        "T27",
-        "T28",
-        "T29",
-        "T30"
+        "T27"
       ],
       "status": "LOCKED",
       "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
@@ -532,7 +580,9 @@
         "C4",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Integrated companion jobs and population safety"
     },
     "T32": {
       "name": "Complete frozen-region Level 1–10 production progression",
@@ -559,7 +609,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Complete World 1 Frozen Home Camp — local Levels 1–50"
     },
     "T33": {
       "name": "Core economy & F2P progression model",
@@ -578,7 +630,9 @@
         "C7",
         "C8",
         "C9"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "World1 economy and future connected-campaign F2P progression — T33b validation; model is T85 (T33a)"
     },
     "T34": {
       "name": "Server-authoritative premium economy",
@@ -593,13 +647,12 @@
         "C7",
         "C8",
         "C9"
-      ]
+      ],
+      "release_scope": "post_launch_unless_cosmetics_ship"
     },
     "T35": {
       "name": "Store, billing and entitlement system",
-      "dependencies": [
-        "T34"
-      ],
+      "dependencies": [],
       "status": "LOCKED",
       "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
       "critics": [
@@ -608,7 +661,8 @@
         "C8",
         "C9",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T36": {
       "name": "Permanent VIP system",
@@ -622,15 +676,15 @@
         "C7",
         "C8",
         "C9"
-      ]
+      ],
+      "release_scope": "post_launch_unless_cosmetics_ship"
     },
     "T37": {
       "name": "LiveOps Director",
       "dependencies": [
         "T12",
         "T14",
-        "T33",
-        "T34"
+        "T33"
       ],
       "status": "LOCKED",
       "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
@@ -640,7 +694,8 @@
         "C8",
         "C9",
         "C10"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T38": {
       "name": "Automatic Event Composer & Validator",
@@ -655,7 +710,8 @@
         "C8",
         "C9",
         "C10"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T39": {
       "name": "The First Thaw launch event",
@@ -672,7 +728,8 @@
         "C8",
         "C9",
         "C10"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T40": {
       "name": "Weekly/seasonal/holiday/sales rotations",
@@ -688,15 +745,14 @@
         "C8",
         "C9",
         "C10"
-      ]
+      ],
+      "release_scope": "post_launch_unless_cosmetics_ship"
     },
     "T41": {
       "name": "Anti-cheat and economic-security foundation",
       "dependencies": [
         "T14",
-        "T34",
         "T35",
-        "T36",
         "T37",
         "T38"
       ],
@@ -704,7 +760,8 @@
       "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
       "critics": [
         "C9"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T42": {
       "name": "Privacy-respecting telemetry, difficulty analytics and crash diagnostics",
@@ -720,7 +777,8 @@
         "C3",
         "C7",
         "C9"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T43": {
       "name": "Identity, cloud continuity and recovery",
@@ -733,7 +791,8 @@
       "critics": [
         "C9",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T44": {
       "name": "Connected forest region / approximately Levels 11–20",
@@ -750,7 +809,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World 2 Forest and Lakeshore — local Levels 1–50"
     },
     "T45": {
       "name": "Connected desert region / approximately Levels 21–30",
@@ -768,7 +829,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World 3 Desert Canyons — local Levels 1–50"
     },
     "T46": {
       "name": "Connected underwater region / approximately Levels 31–40",
@@ -786,7 +849,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World 4 Underwater Refuges — local Levels 1–50"
     },
     "T47": {
       "name": "Connected sky region / approximately Levels 41–50",
@@ -804,7 +869,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World 5 Sky Islands — local Levels 1–50"
     },
     "T48": {
       "name": "Connected volcanic region / approximately Levels 51–60",
@@ -822,7 +889,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World 6 Volcanic Forge — local Levels 1–50"
     },
     "T49": {
       "name": "Connected swamp region / approximately Levels 61–70",
@@ -840,7 +909,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World 7 Swamp Boardwalks — local Levels 1–50"
     },
     "T50": {
       "name": "Connected ruins region / approximately Levels 71–80",
@@ -858,7 +929,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World 8 Ruined Settlement — local Levels 1–50"
     },
     "T51": {
       "name": "Connected underground region / approximately Levels 81–90",
@@ -876,7 +949,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World 9 Underground Mines — local Levels 1–50"
     },
     "T52": {
       "name": "Connected alien region / approximately Levels 91–100",
@@ -894,7 +969,9 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World 10 Alien Frontier — local Levels 1–50"
     },
     "T53": {
       "name": "Transportation and inter-region continuity",
@@ -919,13 +996,14 @@
         "C4",
         "C6",
         "C7"
-      ]
+      ],
+      "release_scope": "post_launch",
+      "scope_title": "World1 local transport and later inter-world continuity"
     },
     "T54": {
       "name": "Day/night, weather, audio and final game feedback",
       "dependencies": [
-        "T32",
-        "T53"
+        "T32"
       ],
       "status": "LOCKED",
       "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
@@ -935,7 +1013,8 @@
         "C3",
         "C4",
         "C6"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T55": {
       "name": "Accessibility and control customization",
@@ -949,7 +1028,9 @@
         "C2",
         "C4",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Accessibility and control customization"
     },
     "T56": {
       "name": "Performance/Quality/Balanced/Battery player modes",
@@ -965,7 +1046,8 @@
         "C4",
         "C6",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T57": {
       "name": "Basic shareable milestone system",
@@ -979,7 +1061,8 @@
         "C2",
         "C4",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T58": {
       "name": "Phone/tablet/foldable functional acceptance",
@@ -996,7 +1079,8 @@
         "C4",
         "C6",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T59": {
       "name": "Character 2 final rigging and motion review",
@@ -1010,7 +1094,8 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "post_launch"
     },
     "T60": {
       "name": "Character 3 final rigging and motion review",
@@ -1024,7 +1109,8 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "post_launch"
     },
     "T61": {
       "name": "Character 4 final rigging and motion review",
@@ -1038,21 +1124,17 @@
         "C2",
         "C5",
         "C6"
-      ]
+      ],
+      "release_scope": "post_launch"
     },
     "T62": {
       "name": "Complete Level 1–100 progression acceptance",
       "dependencies": [
         "T33",
-        "T36",
-        "T40",
         "T43",
-        "T53",
         "T54",
         "T58",
-        "T59",
-        "T60",
-        "T61"
+        "T63"
       ],
       "status": "LOCKED",
       "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
@@ -1068,13 +1150,14 @@
         "C9",
         "C10",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Release-scoped progression and full ten-world campaign acceptance"
     },
     "T63": {
       "name": "$0 lifelong-F2P player completion test",
       "dependencies": [
-        "T33",
-        "T62"
+        "T12"
       ],
       "status": "LOCKED",
       "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
@@ -1082,13 +1165,14 @@
         "C3",
         "C7",
         "C8"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Released-world and full-campaign $0 completion test — run early (from World 1 L1-10) and repeat at every 10-level milestone"
     },
     "T64": {
       "name": "Purchase-value/fairness test",
       "dependencies": [
         "T35",
-        "T36",
         "T62",
         "T63"
       ],
@@ -1099,13 +1183,13 @@
         "C7",
         "C8",
         "C9"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T65": {
       "name": "Full LiveOps launch rehearsal",
       "dependencies": [
         "T39",
-        "T40",
         "T62",
         "T64"
       ],
@@ -1117,7 +1201,9 @@
         "C8",
         "C9",
         "C10"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "World1 launch and later-update LiveOps rehearsal"
     },
     "T66": {
       "name": "Security/exploit attack review",
@@ -1130,7 +1216,8 @@
       "unlock_when": "all dependencies APPROVED and ownership/packet PREPARED",
       "critics": [
         "C9"
-      ]
+      ],
+      "release_scope": "world1_launch"
     },
     "T67": {
       "name": "Full-game reference/regression acceptance",
@@ -1155,7 +1242,9 @@
         "C9",
         "C10",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Released-content and later full-campaign reference/regression acceptance"
     },
     "T68": {
       "name": "Sustained native 4K/60 phone evidence",
@@ -1167,7 +1256,9 @@
       "critics": [
         "C6",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Sustained native4K/60 phone evidence for each affected release"
     },
     "T69": {
       "name": "Sustained native 4K/60 tablet/foldable evidence",
@@ -1179,7 +1270,9 @@
       "critics": [
         "C6",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "Sustained native4K/60 tablet/foldable evidence for each affected release"
     },
     "T70": {
       "name": "Final production release handoff",
@@ -1201,7 +1294,201 @@
         "C9",
         "C10",
         "C11"
-      ]
+      ],
+      "release_scope": "world1_launch",
+      "scope_title": "World1 release handoff and later connected-update handoffs"
     }
+  },
+  "world1_launch_recut_2026_11_30": {
+    "status": "PROPOSED_PLAN_REVISION_PENDING_KALEB_MERGE",
+    "owner_decisions_verbatim": [
+      "Yes, 10 worlds x 50 levels is final",
+      "First release is all of World 1, levels 1-50",
+      "Yes, move Worlds 2-10, extra characters, late pets and 4K to updates",
+      "4k need to be part of launch. there is no harm is the google warning",
+      "we cannot spend years on world 1. we can get it done much sooner",
+      "Repairs cost wood and stone by damage, free for small damage",
+      "A destroyed snow truck is rebought from level 1"
+    ],
+    "note_4k": "The 4K item in the third answer was reversed by the fourth: T68/T69 native 4K stay in the World 1 launch scope with their edges into T70.",
+    "release_target": "T70 ships World 1 Frozen Home Camp, local Levels 1-50 only.",
+    "scope_contract": "Docs/Production/WorldProgression/2026-11-28-10x50/WORLD_PROGRESSION_CONTRACT.json sha256 dc14be6be6093851355d79ef095fd5a1de72520b9fbdf65d9cf4ce89422a6fa1 (same bytes the T12 preflight pins)",
+    "reserved_ids": "T71-T80 remain SOURCE_NOT_FOUND and are not used. New tasks use T81-T87; they live here, outside tasks{}, because validate_migration.py requires tasks{} to be exactly T01-T70.",
+    "post_launch_tasks": [
+      "T25",
+      "T26",
+      "T28",
+      "T29",
+      "T30",
+      "T44",
+      "T45",
+      "T46",
+      "T47",
+      "T48",
+      "T49",
+      "T50",
+      "T51",
+      "T52",
+      "T53",
+      "T59",
+      "T60",
+      "T61"
+    ],
+    "post_launch_unless_cosmetics_ship": [
+      "T34",
+      "T36",
+      "T40"
+    ],
+    "cosmetic_only_rule": "T34 Gems, T36 VIP and T40 sales may only sell clearly priced cosmetics, with no countdown pressure; if no cosmetics ship at launch they stay post-launch. Rewarded ads, if any, are opt-in only.",
+    "launch_pets": {
+      "T24": "guardian dog",
+      "T27": "owl",
+      "reason": "Owner requires multiple simultaneous pets (WP15) and T31 needs at least two species to prove multi-pet jobs; the owl already exists in the playable foundation. T25/T26/T28/T29/T30 are the late pets moved to updates; the 10x50 delta already gives fox/lion/tiger/bear later-world intent and leaves gray wolf availability unreconciled (hostile wolves are a launch enemy)."
+    },
+    "removed_edges": {
+      "T31": [
+        "T25",
+        "T26",
+        "T28",
+        "T29",
+        "T30"
+      ],
+      "T35": [
+        "T34"
+      ],
+      "T37": [
+        "T34"
+      ],
+      "T41": [
+        "T34",
+        "T36"
+      ],
+      "T54": [
+        "T53"
+      ],
+      "T62": [
+        "T36",
+        "T40",
+        "T53",
+        "T59",
+        "T60",
+        "T61"
+      ],
+      "T64": [
+        "T36"
+      ],
+      "T65": [
+        "T40"
+      ],
+      "T63": [
+        "T33",
+        "T62"
+      ]
+    },
+    "proposed_tasks": {
+      "T81": {
+        "alias": null,
+        "name": "Release pipeline first: signed AAB build, versioning, internal-track upload, install on Kaleb Fold7 every build",
+        "owner_role": "Forge",
+        "dependencies": [],
+        "release_scope": "world1_launch",
+        "status": "PROPOSED"
+      },
+      "T82": {
+        "alias": null,
+        "name": "Play Asset Delivery: install-time/fast-follow asset packs for native-4K content; base module kept lean",
+        "owner_role": "Forge",
+        "dependencies": [
+          "T81"
+        ],
+        "release_scope": "world1_launch",
+        "status": "PROPOSED"
+      },
+      "T83": {
+        "alias": "T42 early slice",
+        "name": "Early crash/ANR reporting and minimal funnel in every closed-test build",
+        "owner_role": "Forge",
+        "dependencies": [
+          "T81"
+        ],
+        "release_scope": "world1_launch",
+        "status": "PROPOSED"
+      },
+      "T84": {
+        "alias": null,
+        "name": "Always-on save and regression suite (no save resets after the first closed-test build)",
+        "owner_role": "Warden",
+        "dependencies": [
+          "T81"
+        ],
+        "release_scope": "world1_launch",
+        "status": "PROPOSED"
+      },
+      "T85": {
+        "alias": "T33a",
+        "name": "World 1 economy model before content (sources/sinks, repair/rebuy, tower ladder, $0 time per 10 levels)",
+        "owner_role": "Compass",
+        "dependencies": [
+          "T11"
+        ],
+        "release_scope": "world1_launch",
+        "status": "PROPOSED"
+      },
+      "T86": {
+        "alias": null,
+        "name": "Onboarding / first-time user experience for World 1",
+        "owner_role": "Compass (design) + Forge (build)",
+        "dependencies": [
+          "T07"
+        ],
+        "release_scope": "world1_launch",
+        "status": "PROPOSED"
+      },
+      "T87": {
+        "alias": null,
+        "name": "Play Store and closed-test readiness (Play Console app setup, data safety, target SDK, content rating, privacy policy, listing, >=12 testers x 14 consecutive days, production-access application)",
+        "owner_role": "Beacon (drafts) + Kaleb (account owner)",
+        "dependencies": [
+          "T81",
+          "T82",
+          "T83"
+        ],
+        "release_scope": "world1_launch",
+        "status": "PROPOSED"
+      }
+    },
+    "additional_dependencies": {
+      "T14": [
+        "T84"
+      ],
+      "T32": [
+        "T85",
+        "T86"
+      ],
+      "T42": [
+        "T83"
+      ],
+      "T63": [
+        "T85"
+      ],
+      "T68": [
+        "T82"
+      ],
+      "T69": [
+        "T82"
+      ],
+      "T70": [
+        "T81",
+        "T82",
+        "T87"
+      ]
+    },
+    "ordering_requirements": [
+      "T22: watchtower Level 1 is purchasable by World 1 slot 8-10; World 1 raids start only after the watchtower has been built (Kaleb: No World 1 raids before the watchtower exists).",
+      "T85 (T33a) economy model freezes World 1 prices before T32 authors levels; T33 (T33b) validates after.",
+      "T63 runs a $0 World 1 test at every 10-level milestone and once more on the release candidate (T62 consumes it).",
+      "T11 port onto 0.10.8 precedes T12/T22 build work."
+    ],
+    "schedule": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md"
   }
 }
