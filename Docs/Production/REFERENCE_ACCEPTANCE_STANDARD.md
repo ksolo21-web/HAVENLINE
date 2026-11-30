@@ -1,6 +1,10 @@
 # Havenline reference acceptance — current forward standard
 
-Effective 2026-11-27. Kaleb approved tightening the final reference-match standard after the task-plan/reference audit. The machine-readable authority is [REFERENCE_ACCEPTANCE_POLICY.json](REFERENCE_ACCEPTANCE_POLICY.json). This standard applies to new reviews, changed candidates and reapprovals across the full authentic T01–T70 plan. T71–T80 still have no authentic task definitions and cannot be approved.
+Policy ID: `havenline-reference-acceptance-2026-11-30`. The machine-readable authority is [REFERENCE_ACCEPTANCE_POLICY.json](REFERENCE_ACCEPTANCE_POLICY.json).
+
+This document is a doc-only revision of the 2026-11-27 standard. It **supersedes `havenline-reference-acceptance-2026-11-27` only once Kaleb merges it to `main`**. Until that merge, the 2026-11-27 policy remains the authority on `main`. Kaleb decides whether this revision merges.
+
+Effective 2026-11-30 once merged. The 2026-11-27 tightening of the final reference-match standard, approved by Kaleb after the task-plan/reference audit, is unchanged except for the owner-approved adaptations recorded under [Decisions, 2026-11-30](#decisions-2026-11-30). This standard applies to new reviews, changed candidates and reapprovals across the full authentic T01–T70 plan. T71–T80 still have no authentic task definitions and cannot be approved.
 
 ## Acceptance rules
 
@@ -25,6 +29,82 @@ Kaleb's explicit changes control the features they name. Resolve a conflict betw
 
 Repeat comparisons against the frozen approved reference, including after integration. This catches cumulative drift across revisions. A comparison only with the immediately preceding build does not establish reference conformance.
 
+## Decisions, 2026-11-30
+
+These are owner-approved adaptations. They control the features they name. Score floors, exact-10 visual gates, evidence rules and other dimensions are unchanged.
+
+### Changelog
+
+1. **Character heights.** The player (Character 1 / Coat A) is 1.90 m. Hired survivors and companions 2–4 are 1.75 m. Source: Kaleb in Alfred's chat, 2026-11-30: "i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter." Kaleb also confirmed the 1.90 m player height to Warden directly the same day.
+2. **Hand reference.** The required closed-hand reference is the contact-limited fist (`fist_cf`), where the fingers close until first contact and stop. It replaces the strict full fist. Source: Kaleb confirmed this to Warden directly, 2026-11-30. Warden's stated expectation, which this policy encodes, was: "fingers stop at first contact with no penetration, a near-zero gap at the contact, and no stretch regression compared with the rest pose." The numeric `fist_cf` floors were confirmed by Warden on 2026-11-30 (see §2).
+3. **Tool grips.** Grips are scored on natural seating at contact. A full wrap is not required. Source: Kaleb, 2026-11-30: "The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly." Machine floors were confirmed by Warden on 2026-11-30 (see §3).
+4. **Tool models.** Use Kaleb's Meshy tool models exactly as he authored them, with no thinning or re-thickening by the team. Source, Kaleb, 2026-11-30, quoted exactly: "Also do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy. The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly." Resolved on 2026-11-30 by Kaleb's answered card in Alfred's chat: "My Meshy tools exactly as I made them." Loom's `axe-thin-grip.glb` is not a Kaleb Meshy file and is not to be used.
+5. **Carry crate.** The chin-based hold rule from commit `41e3494896614c16a4a0a36cec6745c5ba5677aa` (`Docs/Design/carry-crate-spec.md` on `compass/carry-crate-spec-2026-11-30`) is folded into this policy.
+6. **Warden confirmation, 2026-11-30 (revision r2).** Warden confirmed the `fist_cf` machine floors, added a 1.0 mm maximum contact gap, and added matching grip machine floors. The `model_binaries_in_public_repo` key that appeared in revision r1 is removed from this policy and this standard for lack of a Kaleb quote in the decisions log. Leaving that rule out of the policy is intentional; Alfred holds it as a standing team rule for the repo, but it is not a cited policy requirement here.
+7. **Signoff template.** `Docs/Production/FINAL_VISUAL_SIGNOFF_TEMPLATE.json` now names policy ID `havenline-reference-acceptance-2026-11-30`. Dated 2026-11-27 freeze and binding snapshots are left unedited.
+
+### 1. Canonical heights
+
+- **Player (Character 1 / Coat A): 1.90 m.** Use the source mesh at its measured height of **1.901645 m**. Do not apply a normalization shrink (including ×0.920257 down to 1.75 m).
+- **Hired survivors and companions 2–4: 1.75 m**, the current `layout.json` `actor_height`. Only the player is 1.90 m.
+
+Wrong character proportions or scale remain a rejection cause. A Coat A body scaled to 1.75 m fails. Survivors or companions 2–4 presented at 1.90 m fail.
+
+### 2. Hand reference — contact-limited fist (`fist_cf`)
+
+The closed-hand reference is the contact-limited fist (`fist_cf`): the fingers close until first contact and stop. This **replaces** the strict full fist (including the earlier 80–95° reference fist used as a hard close).
+
+**Pass, qualitative (Warden, confirmed by Kaleb, 2026-11-30):**
+
+- no finger-on-finger or finger-on-palm penetration;
+- a near-zero gap at the contact;
+- no stretch regression against the rest pose.
+
+**Measurement method.** The 2026-11-27 standard published no intersection-count, penetration-depth, or stretch-p99 pass numbers. Reviews reuse the measurement method already used on the Coat A hand-fix evidence and Warden's `measure.py`: non-adjacent triangle–triangle intersection counts per hand (left and right), penetration depth in millimetres at 0.1 mm resolution, stretch p99 of the deformed surface compared with the rest pose of the same mesh, and the closest distance from each finger pad to the surface it contacts. The `fist_cf` search tolerance used to *generate* a contact-limited pose is not itself a pass floor.
+
+**Numeric pass criteria — confirmed by Warden, 2026-11-30:**
+
+- **0 new intersections.** Pre-existing rest-pose intersections are exempt only if they are listed by triangle pair and get no deeper in the pose. Any intersection that appears only in the closed pose, or a rest-pose pair that gets deeper, fails.
+- **0 mm new penetration**, measured at 0.1 mm resolution with `measure.py`.
+- **Stretch p99** for `fist_cf` must be no higher than the rest-pose stretch p99 on the same mesh. If that proves physically unreachable for a closed hand, changing it is Kaleb's call only, not Warden's or the artist's.
+- **Maximum contact gap of 1.0 mm**, measured as the closest distance from each finger pad to the surface it contacts. Without this floor, a finger hovering a few millimetres away would pass as contact.
+
+### 3. Tool grips — natural seating at contact
+
+Score tool grips on natural seating at contact. The palm and fingers sit on the real handle and stop at contact. There must be no clipping (penetration into the handle) and no floating (a visible gap between hand and handle). A full wrap is **not** required. A naturally seated contact that does not fully encircle a thick or thin handle does not fail on that account.
+
+**Machine floors — confirmed by Warden, 2026-11-30:**
+
+- **0 mm penetration** into the handle, measured at 0.1 mm resolution with `measure.py`.
+- The palm and each finger pad facing the handle must be within **1.0 mm** of it (closest distance).
+- Close-up renders at the in-game camera are also required.
+
+### 4. Tool models — authored Meshy handles
+
+Use Kaleb's Meshy tool models exactly as he authored them, with no thinning or re-thickening by the team. Resolved on 2026-11-30 by Kaleb's answered card in Alfred's chat: **"My Meshy tools exactly as I made them."** Loom's `HavenlineLevel1/assets/tools/axe-thin-grip.glb` is **not** to be used. That file is Loom's 32–38 mm thinned derivative, committed in `6d35d68b` on `alfred/c1-coatA-handfix-2026-11-30`; it is not a Kaleb Meshy file.
+
+Kaleb's exact earlier wording, 2026-11-30: "Also do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy. The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly."
+
+The exact Meshy axe file is still to be confirmed by Kaleb. The candidate, by filename, hash, and earlier QA provenance, is `HavenlineLevel1/assets/tools/axe-meshy.glb`, added in commit `73d79cb50311e1818bfb8545c60ad846c18641ef`, sha256 `a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064`. That identification is marked **to be confirmed by Kaleb**. Already-committed runtime tool files are not removed by this policy; new or replacement tool sources follow the Meshy originals and this no-thinning rule.
+
+### 5. Carry crate — chin-based hold
+
+Canonical handheld crate: `cargo_crate.glb` at isotropic scale **×0.418848**, size **40 × 20.5 × 29.5 cm**, carried two-handed at the chest. Crate size is fixed; only the hold height changes with the character.
+
+- Crate top = measured chin − 0.06 m on each rig.
+- **Pass window:** crate top between chin − 0.10 m and chin − 0.03 m.
+- No part of the crate covers the mouth or nose in the front and in-game camera views (no face occlusion). Nothing intersects the coat or the hands.
+- Survivor and companion chins are **measured on each rig**. Never scale a chin from Coat A or from another mesh.
+
+**Coat A (player, 1.90 m), measured by Loom on 2026-11-30:**
+
+- Chin: **1.565 m** (the earlier 1.68 m figure lands on the nose tip, not the chin).
+- Crate top: **1.505 m**.
+- Hold center: **1.40 m**.
+- Pass window: **1.465–1.535 m**.
+
+A crate top of **1.30 m** on Coat A fails. That placement is a belly carry, 26.5 cm below the measured chin, and outside the pass window.
+
 ## Evidence that is required to close reference-sensitive work
 
 1. **Exact candidate and inputs.** Record the full candidate commit, policy ID and SHA-256, source manifests, selected images/video moments, editable/runtime asset identities, scene and relevant instances. Keep the raw independent review and its hash.
@@ -41,7 +121,7 @@ The deterministic checks verify identity, declared coverage, score boundaries, e
 
 ## Concrete rejection examples
 
-Wrong character proportions or scale; thin or incorrectly oriented fence/gate geometry; cooker-side reversal; altered material language; paths painted outside the approved camp; a displaced central furnace; fewer than the required usable bidirectional openings; unreadable mixed carry types; sliding feet; incorrect grip; a transfer without the required custody/accounting; and obscured or off-reference UI cannot be excused by a high overall score. These examples do not replace the complete task-specific requirements.
+Wrong character proportions or scale, including a Coat A / player body at 1.75 m or a hired survivor or companion 2–4 at 1.90 m; thin or incorrectly oriented fence/gate geometry; cooker-side reversal; altered material language; paths painted outside the approved camp; a displaced central furnace; fewer than the required usable bidirectional openings; unreadable mixed carry types; sliding feet; a grip that penetrates the handle, floats off it, or looks unnatural; a transfer without the required custody/accounting; and obscured or off-reference UI cannot be excused by a high overall score. A naturally seated tool grip that does not fully wrap the handle, or a Meshy tool handle left at its authored thickness, is not by itself a defect. A Coat A crate top of 1.30 m, or any crate top outside the chin-based pass window, fails. These examples do not replace the complete task-specific requirements.
 
 An observed mandatory mismatch fails even when the numeric result is 9.9 or 10. A reviewer must report honest uncertainty, low scores and missing evidence. Prompts and schemas must not force a passing number because a defect list is empty. Repeatedly rescoring unchanged work to force a pass is forbidden. A genuinely erroneous review can be corrected through documented evidence-based adjudication; preserve the original finding and explain the correction. No quorum can overrule an unresolved mandatory defect or the owner's explicit rejection.
 
@@ -51,9 +131,27 @@ An observed mandatory mismatch fails even when the numeric result is 9.9 or 10. 
 - `reference_style_lock.py` detects relevant changes across the declared and discovered current project roots. `shipping_visual_gate.py` checks the source-bound active build project, every selected shipped dependency and explicit final signoff. The current active root is `HavenlineLevel1/`; preserved `HavenlineGodot/` does not automatically ship. A changed or newly selected project root must be declared and bound to build evidence; arbitrary candidate exclusion rules cannot hide shipped content. Source-resolution failures cannot produce an empty-scan approval.
 - `validate_migration.py --forward-policy-only` checks the current graph/matrix/policy projections. Its result is policy consistency, not game approval. The migration program's historical receipt checks retain their original recorded scoring rules.
 - Historical receipt preservation requires the exact task, candidate, receipt path and pinned SHA-256 bytes. It returns `HISTORICAL_RECEIPT_ONLY` with `approval_allowed: false`. Reusing an old candidate SHA in a new review does not select the historical rule.
-- The frozen research package under `ReferenceRefresh/2026-11-27/` remains the evidence of the earlier audit. Its acceptance snapshot is superseded for forward work by this standard. Reproduce a dated audit at its pinned commit; do not relabel old scores or alter its freeze and critic receipts.
+- The frozen research package under `ReferenceRefresh/2026-11-27/` remains the evidence of the earlier audit. Its acceptance snapshot is superseded for forward work by this standard once this revision is merged to `main`. Reproduce a dated audit at its pinned commit; do not relabel old scores or alter its freeze and critic receipts.
 
 The original task identities, dependencies, lifecycle states, ownership, rejected evidence and invalidation records are preserved. No game-wide match score is assigned by this policy work.
+
+## Diff summary (this revision vs 2026-11-27)
+
+Changed:
+
+- Policy ID `havenline-reference-acceptance-2026-11-27` is replaced by `havenline-reference-acceptance-2026-11-30` in this standard, in `REFERENCE_ACCEPTANCE_POLICY.json`, and in `FINAL_VISUAL_SIGNOFF_TEMPLATE.json`. This revision supersedes the 2026-11-27 policy only once Kaleb merges it to `main`.
+- Added the 2026-11-30 decisions / changelog and the five owner-approved adaptations: two-height character standard; `fist_cf` replacing the strict fist; natural-seating tool grips with no full-wrap requirement; Meshy tool models as authored, never thinned or re-thickened; chin-based carry-crate rule from `41e34948`.
+- Revision r2: `fist_cf` numeric floors are confirmed by Warden, 2026-11-30 (0 new intersections with listed rest-pose pairs exempt only if they get no deeper; 0 mm new penetration at 0.1 mm resolution with `measure.py`; stretch p99 no higher than rest, changeable only by Kaleb if unreachable; maximum contact gap 1.0 mm from each finger pad). Grip machine floors were added the same way (0 mm handle penetration at 0.1 mm resolution; palm and each facing finger pad within 1.0 mm; plus in-game-camera close-ups). The `model_binaries_in_public_repo` key from revision r1 was removed for lack of a Kaleb quote. Kaleb resolved the tool-model question on 2026-11-30: "My Meshy tools exactly as I made them." Loom's `axe-thin-grip.glb` is not to be used. `axe-meshy.glb` is the candidate Meshy axe, to be confirmed by Kaleb.
+- Rejection examples now spell out the height, grip, handle-thickness and crate-top failures those rulings create, and they no longer treat a non-wrapping but naturally seated grip as "incorrect grip" by itself.
+
+Unchanged:
+
+- All score floors and exact-10 visual gates (reference-sensitive final dimensions >= 9.9; C1–C5 and C11 exact 10.0 under the whole-frame and shipping policies; other mandatory specialist dimensions >= 9.5; 9.5 is interim only).
+- No averaging or upward rounding; unrounded per-dimension scores; missing evidence is BLOCKED.
+- Evidence requirements, independent review, C5 full-cycle rule, historical receipt pins, task identities, and enforcement boundaries.
+- Historical receipt SHA-256 values in the policy JSON, and every other policy field not named above.
+
+Dated 2026-11-27 freeze and binding snapshots that still pin the 2026-11-27 policy SHA-256 are left unedited.
 
 ## Use on the current candidate
 
