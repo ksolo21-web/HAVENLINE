@@ -81,7 +81,12 @@ static func _bake(node:Node,outer:Transform3D,combined:ArrayMesh,entry:Dictionar
 			mat.set_shader_parameter("source_foot",float(entry.foot_y))
 			mat.set_shader_parameter("curved",family=="corner")
 			mat.set_shader_parameter("source_radius",float(entry.get("radius",entry.end[2])))
-			combined.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface.surface_get_arrays(0))
+			var baked:=surface.surface_get_arrays(0)
+			# Dummy / incomplete surfaces can come back with a null vertex or
+			# index array; adding them crashes _left_handed on PackedInt32Array.
+			if baked.is_empty() or baked[Mesh.ARRAY_VERTEX]==null or baked[Mesh.ARRAY_VERTEX].is_empty():
+				continue
+			combined.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,baked)
 			combined.surface_set_material(combined.get_surface_count()-1,mat)
 	for child in node.get_children():_bake(child,pose,combined,entry,family)
 
@@ -92,7 +97,10 @@ static func _left_handed(source:ArrayMesh) -> ArrayMesh:
 	var output:=ArrayMesh.new()
 	for i in source.get_surface_count():
 		var arr:=source.surface_get_arrays(i)
-		var triangles:PackedInt32Array=arr[Mesh.ARRAY_INDEX]
+		if arr.is_empty() or arr[Mesh.ARRAY_VERTEX]==null or arr[Mesh.ARRAY_VERTEX].is_empty():
+			continue
+		var raw=arr[Mesh.ARRAY_INDEX]
+		var triangles:PackedInt32Array=raw if raw is PackedInt32Array else PackedInt32Array()
 		if triangles.is_empty():
 			for j in arr[Mesh.ARRAY_VERTEX].size():triangles.append(j)
 		for j in range(0,triangles.size(),3):

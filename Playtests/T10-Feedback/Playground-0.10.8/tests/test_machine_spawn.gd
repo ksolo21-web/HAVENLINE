@@ -5,6 +5,7 @@ extends SceneTree
 const Warmup = preload("res://field_art.gd").Warmup
 const FieldArt = preload("res://field_art.gd")
 const Conveyors = preload("res://field_conveyors.gd")
+const Fittings = preload("res://field_conveyor_fittings.gd")
 var failures: Array[String] = []
 func check(ok: bool, label: String) -> void:
 	print(("PASS " if ok else "FAIL ") + label)
@@ -35,7 +36,22 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	# --- left-handed bake must tolerate a missing index array (issue: fittings:95) ---
+	var unindexed := ArrayMesh.new()
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.FORWARD])
+	unindexed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var flipped: ArrayMesh = Fittings._left_handed(unindexed)
+	check(flipped.get_surface_count() == 1 and flipped.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() == 3, "_left_handed builds an index array when the source had none")
+	var fit := Fittings.new()
+	root.add_child(fit)
+	fit.install()
+	check(not fit.library.has("corner") or fit.library.has("left_corner"), "meal-line corner bake does not abort on a missing index array")
+	fit.queue_free()
+
 	# --- deferral -------------------------------------------------------
+
 	var c := Conveyors.new()
 	var world := FakeWorld.new()
 	var net := FakeNetwork.new()
