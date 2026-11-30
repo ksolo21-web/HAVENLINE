@@ -1,6 +1,6 @@
 {
   "status": "UNAPPROVED_REPAIR_CHECKPOINT",
-  "updated_utc": "2026-11-30T15:47:29.062860+00:00",
+  "updated_utc": "2026-11-30T16:32:53.388539+00:00",
   "milestones": {
     "verified": 2,
     "required": 4,
@@ -15,10 +15,10 @@
   },
   "original_source_sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
   "last_export": {
-    "path": "local_rig/character1-slender-body-trial-v06.glb",
-    "sha256": "c7b0a9d3aeeb397cbc3ca3cc259523a9e762bde6a59491da4b75e71fcea910a8",
-    "approval": "UNAPPROVED_BODY_INTEGRATION_TRIAL",
-    "note": "Old hand clips remain explicitly rejected/untested. Five-clip body dense scan and independent actual sequences are active. New deep-knee contacts are being classified."
+    "path": "local_rig/character1-slender-rig-v07.glb",
+    "sha256": "7b3f2a76b1a203133c0ef8a2d7bc978851c294c363c5781c4f6b5a6a3c72a61f",
+    "approval": "UNAPPROVED_COMBINED_CANDIDATE_CAP_UV_APPEARANCE_BLOCKER",
+    "note": "120-joint export with seven clips. Preservation and serialized payload checks pass. The scan of all 4,239 poses is running with frozen code. Exact body equivalence supports the bounded v06 body findings; the whole character remains unapproved."
   },
   "provisional_repairs": {
     "hip": {
@@ -43,8 +43,10 @@
       ]
     },
     "right_ring": {
-      "weights_sha256": "5025582cecbbbb6696bb67ed867386841c9d72dd4f209232d59dbb34e3357463",
-      "status": "54_POSE_BUILDER_PROPOSAL_NOT_FULL_HAND_PASS"
+      "status": "FINAL_MCP_INPUT_LATENT_RING_PROOF_VALIDATED",
+      "contract": "evidence/rig_v05/functional_thumb_opposition/integration_hand_mcp_v03/helper_contract.json",
+      "sha256": "93c5f0bbb4233ba6ce2e0a2723af5a2ed558503082017d4948475e3e683e6fee",
+      "guard_fixtures": "16 new MCP and 13 legacy policy fixtures passed. The Ring profile is not reapplied after MCP helper redistribution."
     },
     "run": {
       "trial_01": "evidence/rig_v05/moderate_run_fit/trial_01",
@@ -52,13 +54,13 @@
       "trial_02": "evidence/rig_v05/moderate_run_fit/trial_02",
       "trial_02_status": "BOUNDED_INDEPENDENT_CONTACT_STYLE_PASS_PENDING_COMBINED_EXPORT"
     },
-    "knees": "Half-angle support plus separate115-degree DeepKneeProbe retained. New v06 inner thigh/calf contacts near the deep peaks are being independently classified; no range reduction or full knee pass.",
+    "knees": "The independent full v06 body review retains the 115-degree probe. Posterior thigh/calf overlap was reviewed as smooth compressed trouser folds; zero intersection is not claimed.",
     "boots": "170 mm shaft blend retained. Run trial02 contact/style has a bounded independent pass; optional exact-zero loaded-forefoot rewrite is not selected.",
     "arms": "Arm midbend v02 has an independent bounded pass for combination. Packed-skin approximation and inherited collar strain are disclosed; whole export/cycles/transitions remain untested.",
     "hands": {
       "pip_v02": "Independent endpoint retention pass; five chains, no full-hand pass.60-case regression screen complete. All residual local folds retained.",
       "functional_paths": "Index pinch, thumb-over-fist and meaningful toward-Little opposition have staged thumb-clearance screens; HandRanges keys frozen, source non-hand TRS and four-finger closure retained. Little-pad touch is not claimed.",
-      "root_web": "Older isolated-root lips independently require repair. Simple delayed activation improves isolation but worsens full closure. A combined activation + MCP sampled-rotation proposal at finger_mcp_volume/v03_exact_packing is under separate independent review;118 named hand joints,4 influences, no discarded mass. Latent Ring accounting must be finalized before integration."
+      "root_web": "MCP v03 exact packing was independently retained: 118 named input joints, four influences per vertex, and no discarded positive mass. V07 adds the two elbow helpers. Current-export whole-hand review remains open."
     }
   },
   "rejected_alternatives": {
@@ -67,11 +69,10 @@
   },
   "preservation": "Original Meshy source A, repaired source v02 and frozen prior exports are unchanged; active game unchanged. No hosted Meshy rigging or paid job was performed.",
   "required_next": [
-    "Finish root-web proposal review and full hand motion, preserve HD1-HD7 and all original meaningful ranges.",
-    "Classify v06 body and deep-knee contacts/strain, repair if demonstrated; preserve115-degree knee range.",
-    "Freeze final named hand/key/skin inputs and export a new exact candidate; do not overwrite v06 or v05.",
-    "Run current-hash preservation, whole part-by-clip ledger, full actual cycles, specified transitions and independent final score.",
-    "Save exact current data/code with resumable evidence; no final approval until every mandatory gate passes."
+    "Finish UV component/native review, HandRanges review, and the dense physical-surface scan disposition.",
+    "Build a final attribute-only candidate if supported, preserving all meaningful motion and all non-UV data.",
+    "Verify numerical evidence transfers, freshly inspect textured/native motion, complete the part-by-clip ledger and declared transition review, and obtain the independent final score.",
+    "Freeze current code and data checkpoints; deliver approved exact bytes only after every mandatory gate passes."
   ],
   "last_durable_base": {
     "code_commit": "2aa5968385d11816b4aaabd4d72d24ab09a128cb",
@@ -82,17 +83,43 @@
   },
   "combined_builder": {
     "path": "local_rig/build_combined_candidate.py",
-    "status": "V06_BODY_TRIAL_EXPORTED_WITH_90_JOINTS_NO_QUALITY_APPROVAL",
-    "required_clips": 7,
-    "compatibility_fixture_joints": 84,
-    "note": "Named helper remapping supports further explicit helpers; provisional fixture is not an approved candidate."
+    "status": "V07_EXPORTED_120JOINTS_7CLIPS_NO_FINAL_APPROVAL",
+    "legacy_guard_fixtures": 13,
+    "mcp_guard_fixtures": 16,
+    "additional_weight_mass_discarded": 0
   },
   "last_code_checkpoint": {
-    "commit": "2aa5968385d11816b4aaabd4d72d24ab09a128cb",
-    "status": "Prior durable code; later work is being checkpointed separately."
+    "commit": "16764771f0b7835b2885d9b5242d021046045ad1",
+    "status": "Existing durable code; the subsequent UV and motion verification code checkpoint is being prepared."
   },
   "previous_rejected_export": {
     "path": "local_rig/character1-slender-rig-v05.glb",
     "sha256": "52898b634f51a273c98962fef30e7dfc6099b4b64e40ce1ab7eb697cd67bc838"
+  },
+  "body_review": {
+    "path": "critic_evidence/rig_v06/Independent-V06-Body-Review.md",
+    "sha256": "f40e7a38ba964afd412ab4d3052936b0a9d809ba2367e50b4580e9b410213d2e",
+    "bounded_score": 9.5,
+    "scope": "Five body clips only. Exact transfer proof is required for a new hash. The 115-degree knee motion is retained with documented local trouser overlap and axilla strain that the independent body review found nonblocking."
+  },
+  "cap_uv_trial": {
+    "reason": "Independent appearance blocker: 1,271 added cap triangles used only six constant UV points.",
+    "v01": "Immutable diagnostic; Right improved, Left too light.",
+    "v02_path": "evidence/rig_v07/cap_uv_repair/v02/cap-uv-trial.glb",
+    "v02_sha256": "f7816e3e6a611b7ba46518b8d93d74939781ae3147d58767f97dedd3952023a5",
+    "scope": "Exactly 1,390 appended cap UV rows change. Positions, normals, faces, skin, TRS, original UVs, image bytes and material definitions remain exact. The trial samples an existing darker glove atlas patch; no image is painted.",
+    "status": "INDEPENDENT_COMPONENT_AND_NATIVE_REVIEW_PENDING",
+    "next": "If retained, patch the repaired rest source and rebuild v08 with new provenance. Transfer numerical evidence only after exact UV-only verification, then freshly review the textured cycles and native import."
+  },
+  "transitions": {
+    "scope": "Four declared Walk/Run transitions: both directions at phases 0 and 0.5, with a 0.20-second smoothstep local-TRS blend. No arbitrary blend or game runtime approval.",
+    "raw_maximum_floor_penetration_m": 0.002307807655193672,
+    "grounding": "Separate common world-Y sole lift, at most 2.308 mm; the GLB is unchanged.",
+    "surface_scan": "evidence/rig_v07/transitions/surface_scan/summary.json",
+    "coverage": "156 raw whole-mesh poses and four directly rescanned grounded controls completed without coverage gaps. Rendered temporal/contact review remains open."
+  },
+  "native_capture": {
+    "v07": "13 of 42 images completed before process exit 137; the partial batch is not complete and the cause is unconfirmed. See evidence/rig_v07/native_pbr/RUN-ERROR.json.",
+    "recovery": "Use smaller fresh-process batches for the UV trial and final export. No final native approval."
   }
 }

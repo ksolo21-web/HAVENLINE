@@ -215,6 +215,30 @@ def ring_helper_scope(recipes,names):
         if before==(len(related),len(pure)):break
     return related-base,pure-base
 
+def ring_helper_coefficients(recipes,names):
+    """Latent Ring share derived from the actual fractional driver graph.
+
+    A Hand/Ring MCP helper contains only its declared fraction of latent Ring
+    support. A Ring/Ring PIP helper contains all Ring support. Names alone do
+    not establish these coefficients, and cyclic driver graphs are rejected.
+    """
+    rules={r['target']:r for r in recipes}
+    if len(rules)!=len(recipes):fail('Duplicate helper targets in Ring coefficient graph')
+    base={'Ring1.R','Ring2.R','Ring3.R'};memo={};active=set()
+    def coefficient(name):
+        if name in memo:return memo[name]
+        if name not in names:fail('Unknown driver in Ring coefficient graph: '+str(name))
+        if name in active:fail('Cyclic helper drivers in Ring coefficient graph')
+        if name in base:value=1.
+        elif name not in rules:value=0.
+        else:
+            active.add(name);rule=rules[name];f=float(rule['fraction'])
+            if not np.isfinite(f) or not 0<=f<=1:fail('Invalid helper fraction for Ring bookkeeping')
+            value=(1-f)*coefficient(rule['first'])+f*coefficient(rule['last'])
+            active.remove(name)
+        memo[name]=value;return value
+    return {n:coefficient(n) for n in names}
+
 def ring_policy(config,j,w,names,positions,allowed,hand_spec,recipes,inputs):
     """Enforce exactly one explicit longitudinal-profile integration policy.
 
@@ -272,7 +296,20 @@ def ring_policy(config,j,w,names,positions,allowed,hand_spec,recipes,inputs):
     group=profile.get('chain_mass_joint_names')
     if not isinstance(group,list) or len(group)!=len(set(group)) or not set(expected_chain)<=set(group):
         fail('Preapplied Ring contract needs unique chain mass joint names including all3 original joints')
-    if not set(group)<=set(expected_chain)|pure:fail('Ring mass group contains an unknown or mixed non-Ring helper')
+    derived_coefficients=ring_helper_coefficients(recipes,names)
+    stated_coefficients=profile.get('chain_mass_joint_coefficients')
+    if stated_coefficients is None:
+        if not set(group)<=set(expected_chain)|pure:fail('Mixed Ring helpers need explicit latent mass coefficients')
+        coefficients={n:1. for n in group}
+    else:
+        if not isinstance(stated_coefficients,dict) or set(stated_coefficients)!=set(group):
+            fail('Ring coefficient keys must match the complete declared mass group')
+        coefficients={n:float(v) for n,v in stated_coefficients.items()}
+        for name,value in coefficients.items():
+            if name not in names or not np.isfinite(value) or not 0<value<=1:
+                fail('Invalid latent Ring coefficient')
+            if abs(value-derived_coefficients[name])>1e-12:
+                fail('Ring coefficient disagrees with actual fractional helper drivers: '+name)
     if not set(live)<=set(group):fail('Live Ring-derived helper omitted from the preserved chain-mass contract')
     proof=profile.get('chain_total_proof',{});rows=len(positions)
     if proof.get('rows')!=rows:fail('Right Ring proof row count differs from source accessor order')
@@ -285,11 +322,52 @@ def ring_policy(config,j,w,names,positions,allowed,hand_spec,recipes,inputs):
             fail('Ring proof must be finite nonnegative float64 packed-weight sums in source row order')
         if proof.get('array_sha256',{}).get(key)!=array_sha(values):fail('Right Ring proof-array fingerprint mismatch: '+key)
         arrays[role]=values
-    total=actual[:,[names.index(n) for n in group]].sum(1)
+    total=sum(actual[:,names.index(n)]*coefficients[n] for n in group)
     same_packed_error=float(np.max(np.abs(total-arrays['after_helpers'])))
     if same_packed_error>1e-12:fail('Recorded after-helper Ring total does not match actual overlaid packed weights')
     partition_error=float(np.max(np.abs(arrays['after_partition']-arrays['before_partition'])))
-    helper_error=float(np.max(np.abs(arrays['after_helpers']-arrays['after_partition'])))
+    helper_reference=arrays['after_partition'];activation_report={}
+    scale_key=proof.get('post_partition_scale_key')
+    activation_key=proof.get('after_activation_key')
+    if bool(scale_key)!=bool(activation_key):fail('Ring activation proof needs both scale and actual pre-helper total')
+    if scale_key:
+        for key in [scale_key,activation_key]:
+            if key not in archive:fail('Missing Ring activation proof array: '+key)
+            values=archive[key]
+            if values.shape!=(rows,) or values.dtype!=np.float64 or not np.isfinite(values).all() or np.any(values<0):
+                fail('Invalid source-row Ring activation proof array: '+key)
+            if proof.get('array_sha256',{}).get(key)!=array_sha(values):fail('Ring activation proof hash mismatch: '+key)
+        scale=archive[scale_key];activated=archive[activation_key]
+        if np.any(scale>1):fail('Declared proximal activation scale must be in[0,1]')
+        activation=profile.get('post_partition_activation')
+        if not isinstance(activation,dict) or not activation.get('weights'):
+            fail('Ring activation proof requires its exact pre-MCP weight input')
+        activation_path=inputs.path(activation['weights'])
+        activation_archive=np.load(activation_path,allow_pickle=False)
+        source_scale_key=activation.get('scale_array_key')
+        if source_scale_key not in activation_archive or not np.array_equal(activation_archive[source_scale_key],scale):
+            fail('Ring scale differs from the actual proximal activation input')
+        activation_names=list(map(str,activation_archive['joint_names']))
+        activation_dense=dense(activation_archive['joints'],activation_archive['weights'],len(activation_names))
+        actual_pre_helper=activation_dense[:,[activation_names.index(n) for n in expected_chain]].sum(1)
+        if not np.array_equal(actual_pre_helper,activated):fail('Ring after-activation proof differs from actual pre-MCP packed sums')
+        activation_error=float(np.max(np.abs(activated-arrays['after_partition']*scale)))
+        if activation_error>2e-7:fail('Ring proximal activation did not preserve the declared scaled profile mass')
+        if activation.get('source_hand_weights'):
+            prior_path=inputs.path(activation['source_hand_weights'])
+            prior_archive=np.load(prior_path,allow_pickle=False)
+            prior_names=list(map(str,prior_archive['joint_names']))
+            prior_dense=dense(prior_archive['joints'],prior_archive['weights'],len(prior_names))
+            prior_columns=prior_dense[:,[prior_names.index(n) for n in expected_chain]]
+            new_columns=activation_dense[:,[activation_names.index(n) for n in expected_chain]]
+            column_error=float(np.max(np.abs(new_columns-prior_columns*scale[:,None])))
+            if column_error>2e-7:fail('Post-profile activation altered Ring-internal proportions beyond float32 rounding')
+            activation_report['maximum_scaled_ring_column_rounding_residual']=column_error
+        helper_reference=activated
+        activation_report.update(post_partition_scale_key=scale_key,after_activation_key=activation_key,
+            pre_mcp_weights_sha256=sha(activation_path),maximum_post_partition_activation_rounding_residual=activation_error,
+            maximum_final_vs_scaled_profile_rounding_residual=float(np.max(np.abs(arrays['after_helpers']-arrays['after_partition']*scale))))
+    helper_error=float(np.max(np.abs(arrays['after_helpers']-helper_reference)))
     # Four float32 slots can introduce bounded rounding. This is not a license
     # to discard helper mass; actual packed sums above are checked separately.
     if max(partition_error,helper_error)>2e-7:fail('Preapplied Ring partition/helper redistribution changed the recorded per-row chain mass beyond float32 rounding')
@@ -297,6 +375,7 @@ def ring_policy(config,j,w,names,positions,allowed,hand_spec,recipes,inputs):
     profile_hash=hashlib.sha256(json.dumps(profile,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
     report.update(status='PREAPPLIED_PROFILE_CONTRACT_AND_PACKED_MASS_VERIFIED',
         profile_contract_sha256=profile_hash,profile=profile['profile'],chain_mass_joint_names=group,
+        chain_mass_joint_coefficients=coefficients,post_partition_activation=activation_report,
         proof_array_sha256=proof['array_sha256'],before_partition_weights_sha256=proof.get('before_partition_weights_sha256'),
         maximum_partition_rounding_residual=partition_error,maximum_helper_rounding_residual=helper_error,
         maximum_actual_after_helper_total_proof_residual=same_packed_error,
