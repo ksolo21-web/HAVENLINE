@@ -40,9 +40,16 @@ func _initialize() -> void:
 	check(parked_sweeps >= 9 and parked_sweeps <= 11, "parked truck sweeps about every 0.1 s, not every frame (%d sweeps in 60 frames)" % parked_sweeps)
 	check(t.contacts.enemy == parked_sweeps * 3 and t.contacts.rock == parked_sweeps * 12, "parked sweeps still check every enemy and rock")
 	t.blade_sweeps = 0
+	t._blade_have_from = false
+	t._blade_sweep_clock = 0.0
+	t._unswept_distance = 0.0
 	t._sweep_blades(true)
+	# A few throttled moving frames, then idle: official test_truck calls
+	# drive(0) after a moving sweep and needs that first idle frame to cut.
+	for f in 5: t._sweep_blades(true)
+	t.blade_sweeps = 0
 	t._sweep_blades(false)
-	check(t.blade_sweeps == 2, "the first idle frame after driving sweeps immediately (official test_truck idle-rock check)")
+	check(t.blade_sweeps == 1, "the first idle frame after driving sweeps immediately (official test_truck idle-rock check)")
 	# Driving: first frame, then about every 0.05 s (not every frame).
 	t.contacts = {"tree": 0, "rock": 0, "enemy": 0}
 	t.blade_sweeps = 0
