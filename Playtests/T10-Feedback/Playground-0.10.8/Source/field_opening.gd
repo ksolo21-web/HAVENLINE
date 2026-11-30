@@ -199,7 +199,7 @@ func _ready() -> void :
 	tracks.configure( func(pos: Vector3): return not field_env.is_inside_camp(pos))
 	tracks.register_actor(actor, "human", 1.0, player_wardrobe.boot_contacts)
 	add_child(carry)
-	carry.setup(inventory, actor, FieldArt.make, opening_hud.objective, opening_hud.quality)
+	carry.setup(inventory, actor, FieldArt.take, opening_hud.objective, opening_hud.quality)
 	carry.travel_clear = Callable(field_env, "travel_clear")
 	add_child(depot)
 	depot.install(self)
@@ -347,6 +347,7 @@ func _close_field() -> void :
 
 func _exit_tree() -> void :
 	if save_scheduler.busy() or save_scheduler.dirty: flush_saves()
+	FieldArt.drain_pool()
 	if field_ready:
 		get_tree().auto_accept_quit = original_auto_quit
 
@@ -645,7 +646,7 @@ func loose_clearance(kind: String) -> float:
 
 func _place_drop(token: String, kind: String, start: Vector3, end: Vector3, yaw: float, age: float) -> void :
 	if drops.has(token) or inventory.collected.has(token): return
-	var item: = FieldArt.make(kind, FieldArt.GROUND_WIDTHS[kind])
+	var item: = FieldArt.take(kind, FieldArt.GROUND_WIDTHS[kind])
 	if not item: return
 	var radius: = loose_clearance(kind)
 	start = field_env.safe_drop_origin(start, radius)
@@ -658,7 +659,7 @@ func _place_drop(token: String, kind: String, start: Vector3, end: Vector3, yaw:
 func _remove_drop(token: String) -> void :
 	if not drops.has(token): return
 	var item: Node3D = drops[token].mesh
-	if is_instance_valid(item): item.queue_free()
+	if is_instance_valid(item): FieldArt.give(item)
 	drops.erase(token)
 
 func _step_drops(dt: float) -> void :

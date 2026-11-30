@@ -673,14 +673,14 @@ func show_blade_load(tokens: Array[String]) -> void:
 		, 0., 1., .31)
 		tween.tween_callback(func():
 			blade_load_visuals -= 1
-			parcel.queue_free()
+			LooseArt.give(parcel)
 		)
 	world._event("truck_load", body.global_position, "pickup_full")
 
 func _show_unload(cargo:Dictionary) -> void:
 	var exchange = world.settlement_loop.exchange
 	for kind: String in cargo:
-		var parcel := LooseArt.make(kind)
+		var parcel := LooseArt.take(kind)
 		if not is_instance_valid(parcel):continue
 		add_child(parcel)
 		var origin := body.to_global(Vector3(0,1.45,.8))
@@ -689,7 +689,7 @@ func _show_unload(cargo:Dictionary) -> void:
 		parcel.position = origin
 		tween.tween_method(func(t:float):
 			parcel.position = origin.lerp(shelf,smoothstep(0.,1.,t))+Vector3.UP*.75*sin(PI*t),0.,1.,.66)
-		tween.tween_callback(parcel.queue_free)
+		tween.tween_callback(LooseArt.give.bind(parcel))
 
 func step(dt:float) -> void:
 	if not initialized: return

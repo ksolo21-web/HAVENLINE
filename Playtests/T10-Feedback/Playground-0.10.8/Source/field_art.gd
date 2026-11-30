@@ -80,6 +80,53 @@ static func make(kind: String, width: float = 0.0) -> Node3D:
 	return anchor
 
 
+# 0.10.8: reuse loose drop and transfer-piece models instead of
+# instantiating a new GLB scene for every resource drop or flight.
+const POOL_LIMIT_PER_KEY := 48
+const POOL_KEY := &"field_art_pool_key"
+static var pool := {}
+static var pool_made := 0
+static var pool_reused := 0
+
+static func take(kind: String, width: float = 0.0) -> Node3D:
+	var key := "%s@%.3f" % [kind, width]
+	var spare: Array = pool.get(key, [])
+	while not spare.is_empty():
+		var reused := spare.pop_back() as Node3D
+		if is_instance_valid(reused):
+			reused.transform = Transform3D.IDENTITY
+			reused.visible = true
+			pool_reused += 1
+			return reused
+	var made := make(kind, width)
+	if made:
+		made.set_meta(POOL_KEY, key)
+		pool_made += 1
+	return made
+
+## Return a model obtained from take(). Models from make() are freed.
+static func give(node: Node3D) -> void:
+	if not is_instance_valid(node): return
+	if not node.has_meta(POOL_KEY):
+		node.queue_free()
+		return
+	var key: String = node.get_meta(POOL_KEY)
+	if not pool.has(key): pool[key] = []
+	var spare: Array = pool[key]
+	if spare.size() >= POOL_LIMIT_PER_KEY or spare.has(node):
+		if not spare.has(node): node.queue_free()
+		return
+	if node.get_parent(): node.get_parent().remove_child(node)
+	node.visible = false
+	spare.append(node)
+
+## Free pooled models (scene teardown).
+static func drain_pool() -> void:
+	for key in pool:
+		for node in pool[key]:
+			if is_instance_valid(node): node.free()
+	pool.clear()
+
 static var drum_parts: Array[CylinderMesh] = []
 
 static func _oil_drum() -> Node3D:
