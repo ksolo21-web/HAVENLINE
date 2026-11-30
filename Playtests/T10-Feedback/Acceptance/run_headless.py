@@ -117,6 +117,11 @@ def run_suite(project: Path, suite: str, script: str, timeout: int, log_dir: Pat
     if code == 0 and "QA_0107 " not in output:
         passed = False
         code = 2
+    # A SCRIPT ERROR that aborts a probe must never count as a pass, even if finish() exited 0.
+    if "SCRIPT ERROR" in output:
+        passed = False
+        if code == 0:
+            code = 1
     return {
         "suite": suite,
         "script": script,

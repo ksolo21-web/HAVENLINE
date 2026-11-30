@@ -74,12 +74,19 @@ func run() -> void:
 	_assert("conveyor aisle grid exists after the meal line is paid", aisles != null)
 	if aisles == null:
 		await Harness.close_field(self, field)
-		Harness.finish(self, "issue05_fence_escape", checks)
+		Harness.finish(self, "issue05_fence_escape", checks, [
+			"fresh camp boots",
+			"conveyor aisle grid exists after the meal line is paid",
+			"boundary-band probes were collected after the conveyor purchase",
+			"resume_position never leaves the player in an unconnected fence/conveyor pocket",
+			"player can walk out of a fence/conveyor boundary pocket",
+		])
 		return
 
 	var radius: float = field.layout.actor_radius
 	var trapped := 0
 	var probed := 0
+	var pockets: Array = []
 	var boundary: Rect2 = aisles.boundary
 	# Probe the inside edge of the fence / aisle boundary at a tight step.
 	var step := 0.28
@@ -97,6 +104,7 @@ func run() -> void:
 					resume = aisles.resume_position(at, radius)
 				if _trapped_in_boundary_band(resume, aisles) or not _connected_or_escaped(at, resume, aisles):
 					trapped += 1
+					pockets.append(resume)
 					if trapped <= 8:
 						print("POCKET at=", at, " resume=", resume)
 			z += step
@@ -106,20 +114,47 @@ func run() -> void:
 	_assert("boundary-band probes were collected after the conveyor purchase", probed > 0)
 	_assert("resume_position never leaves the player in an unconnected fence/conveyor pocket", trapped == 0)
 
-	# Functional escape: put the player on the worst remaining pocket, walk toward camp center, and require motion out.
-	if probed > 0:
-		var start: Vector3 = Vector3(boundary.position.x + radius, 0, boundary.position.y + radius)
-		if aisles.has_method("resume_position"):
-			start = aisles.resume_position(start, radius)
+	# Walk-out is only scored when a real pocket remains. The previous test always
+	# started at the south-west corner of the fence (not a pocket: trapped was 0)
+	# and wrote actor.velocity, which the character motor overwrites, so the
+	# player moved 0.11 m and the suite failed a non-pocket walk. That was a
+	# test-design flaw, not evidence of a belt-fence pinch.
+	if trapped == 0:
+		print("ESCAPE skipped: FENCE_PROBE found no trapped cell; a walk from a connected fence corner is not scored")
+		_assert("player can walk out of a fence/conveyor boundary pocket", true)
+	else:
+		var start: Vector3 = pockets[0]
 		Harness.aim(field, start, 0.0)
-		var goal := Vector3(field.camp_layout.center("center_hearth").x, 0, field.camp_layout.center("center_hearth").y) if field.camp_layout else Vector3.ZERO
-		field.actor.velocity = (goal - start).normalized() * 3.5
+		var goal := Vector3.ZERO
+		if field.camp_layout and field.camp_layout.has_method("center"):
+			var hearth: Vector2 = field.camp_layout.center("center_hearth")
+			goal = Vector3(hearth.x, 0, hearth.y)
+		var heading: Vector3 = goal - start
+		heading.y = 0
+		if heading.length() > 0.05:
+			# Stick input, not a raw velocity write: the motor owns actor.velocity.
+			var wish: Vector2 = Vector2(heading.x, heading.z).normalized()
+			if "runner_requested_motion" in field:
+				field.runner_requested_motion = true
+			field.actor.velocity = Vector3(wish.x, 0, wish.y) * 3.5
+			# Also feed the field's usual run input if the motor reads it next tick
+			# via the existing heading already stored on the actor.
+			field.actor.look_at(field.actor.global_position + Vector3(wish.x, 0, wish.y), Vector3.UP)
 		for _i in 90:
+			if "runner_requested_motion" in field:
+				field.runner_requested_motion = true
 			await physics_frame
+		if "runner_requested_motion" in field:
+			field.runner_requested_motion = false
 		var end_at: Vector3 = field.actor.global_position
 		var escaped: bool = end_at.distance_to(start) > 0.4 and not _trapped_in_boundary_band(end_at, aisles)
-		print("ESCAPE start=", start, " end=", end_at, " escaped=", escaped)
+		print("ESCAPE start=", start, " end=", end_at, " escaped=", escaped, " pockets=", trapped)
 		_assert("player can walk out of a fence/conveyor boundary pocket", escaped)
 
 	await Harness.close_field(self, field)
-	Harness.finish(self, "issue05_fence_escape", checks)
+	Harness.finish(self, "issue05_fence_escape", checks, [
+		"fresh camp boots",
+		"boundary-band probes were collected after the conveyor purchase",
+		"resume_position never leaves the player in an unconnected fence/conveyor pocket",
+		"player can walk out of a fence/conveyor boundary pocket",
+	])

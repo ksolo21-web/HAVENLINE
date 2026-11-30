@@ -3,6 +3,7 @@ extends SceneTree
 ## These load isolated scripts (not field_opening.tscn) so they can run on this
 ## branch without the desktop validation pack / T10_OVERLAY.
 
+const Harness = preload("res://tests/qa_0107_harness.gd")
 var checks := {}
 
 func _assert(key: String, ok: bool) -> void:
@@ -79,12 +80,13 @@ func run() -> void:
 	_assert("field_survivor.gd is present with first-job entry points", _source_has("res://field_survivor.gd", "func _begin_outbound") and _source_has("res://field_survivor.gd", "func _start_field_job"))
 	_assert("resource_rock.gd calls fracture.separate on a completed mine", _source_has("res://resource_rock.gd", "fracture.separate"))
 
-	var failed: Array = []
-	for key in checks:
-		if not checks[key]:
-			failed.append(key)
-	print("QA_0107 source_contracts ", JSON.stringify({"checks": checks, "failed": failed, "passed": failed.is_empty()}))
-	quit(0 if failed.is_empty() else 1)
+	Harness.finish(self, "source_contracts", checks, [
+		"busy and steady frame contract used by the scene tests is 16.6667 ms (16667 us)",
+		"50 ms startup-after-move cap is a coordinator rule, not in PERFORMANCE_BUDGETS.json",
+		"context director does not cancel payment on any nonzero stick (threshold must be > 0)",
+		"transfer hopper spacing is declared in the overlaid field_carry.gd",
+		"transfer hopper spacing is unchanged at 2/60 s",
+	])
 
 func _source(path: String) -> String:
 	if not FileAccess.file_exists(path):

@@ -52,16 +52,16 @@ func _heading(direction: Vector3) -> Vector2:
 	return Vector2(direction.dot(right), direction.dot(right.cross(Vector3.UP))).normalized()
 
 func _key_mount() -> void:
-	var ev := InputEventAction.new()
-	ev.action = "interact"
-	ev.pressed = true
-	root.push_input(ev, true)
+	# Official Crude-Oil truck suite mounts with KEY_T, which field_snow_truck.handle_input
+	# listens for. An "interact" action is not mapped and does not call interact().
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_T
+	event.pressed = true
+	root.push_input(event, true)
 	await physics_frame
-	ev.pressed = false
-	root.push_input(ev, true)
-	# Fallback used by the existing truck suite: call the interact path if still unmounted.
-	if truck and not truck.mounted and field.has_method("_try_context_action"):
-		field._try_context_action()
+	event.pressed = false
+	root.push_input(event, true)
+	await physics_frame
 
 func _place_approach(angle_deg: float, radius: float) -> void:
 	# Garage local: door at z≈0, bay +z, apron / outside -z.
@@ -98,22 +98,23 @@ func run() -> void:
 		await Harness.wait_physics(self, 4)
 	_assert("truck starts parked in the bay", truck.parked())
 
-	# Drive out once so the chassis is in the world and controls are mounted.
+	# Same boarding pose and KEY_T mount as the official test_truck.gd suite,
+	# which already drives out of this garage in headless on 0.10.7. Forcing
+	# truck.mounted = true skips interact() (collision layers, hidden hero,
+	# door / drive path) and was a test-setup flaw: the truck never left.
 	field.actor.global_position = truck.body.position + Vector3(0, 0, -1.9)
 	await physics_frame
 	await _key_mount()
-	if not truck.mounted and "mounted" in truck:
-		# Last-resort mount used only if input mapping is absent in headless.
-		truck.mounted = true
 	_assert("truck can be mounted for the re-dock matrix", truck.mounted)
-	steer(_heading(Vector3.BACK))
-	for _i in 110:
-		await physics_frame
-		if truck.body.position.z > 8.0:
-			break
-	steer(Vector2.ZERO)
-	await Harness.wait_physics(self, 10)
-	_assert("truck leaves the garage before the angle matrix", not truck.parked() and truck.body.position.z > 6.0)
+	if truck.mounted:
+		steer(_heading(Vector3.BACK))
+		for _i in 100:
+			await physics_frame
+		steer(Vector2.ZERO)
+		for _i in 23:
+			await physics_frame
+	print("TRUCK_OUT parked=", truck.parked(), " at=", truck.body.position, " opening=", truck.opening, " mounted=", truck.mounted)
+	_assert("truck leaves the garage before the angle matrix", truck.mounted and not truck.parked() and truck.body.position.z > 8.0 and not field.field_env.is_inside_camp(truck.body.position))
 
 	for step in 8:
 		var angle := float(step * 45)
@@ -124,7 +125,7 @@ func run() -> void:
 		_place_approach(angle, 6.0)
 		await Harness.wait_physics(self, 2)
 		if not truck.mounted:
-			truck.mounted = true
+			await _key_mount()
 		var door: Vector3 = truck.garage.to_global(Vector3(0, 0, 0.2))
 		var wish: Vector3 = door - truck.body.global_position
 		wish.y = 0
@@ -141,4 +142,4 @@ func run() -> void:
 		_assert("truck re-docks from %d degrees" % int(angle), docked or truck.parked())
 
 	await Harness.close_field(self, field)
-	Harness.finish(self, "issue05_truck_redock", checks)
+	Harness.finish(self, "issue05_truck_redock", checks, ["fresh camp boots", "truck starts parked in the bay", "truck can be mounted for the re-dock matrix", "truck leaves the garage before the angle matrix", "truck re-docks from 0 degrees", "truck re-docks from 45 degrees", "truck re-docks from 90 degrees", "truck re-docks from 135 degrees", "truck re-docks from 180 degrees", "truck re-docks from 225 degrees", "truck re-docks from 270 degrees", "truck re-docks from 315 degrees"])

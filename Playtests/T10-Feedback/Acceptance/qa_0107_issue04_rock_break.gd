@@ -96,4 +96,11 @@ func run() -> void:
 	_assert("mining_break.gd is loadable in the overlaid project", ResourceLoader.exists("res://mining_break.gd"))
 
 	await Harness.close_field(self, field)
-	Harness.finish(self, "issue04_rock_break", checks)
+	Harness.finish(self, "issue04_rock_break", checks, [
+		"fresh camp boots",
+		"a seated stone bank can be spawned",
+		"three strikes mine the bank",
+		"fracture shards are visible after the bank breaks",
+		"stone bundles are visible on the ground after the break",
+		"the break credits or leaves a stone yield (six bundles)",
+	])

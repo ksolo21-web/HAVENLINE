@@ -80,4 +80,10 @@ func run() -> void:
 	_assert("hopper spacing is still 2/60 s after the transfer", is_equal_approx(_hopper_spacing(), 2.0 / 60.0))
 
 	await Harness.close_field(self, field)
-	Harness.finish(self, "issue07_machine_spawn", checks)
+	Harness.finish(self, "issue07_machine_spawn", checks, [
+		"fresh camp boots",
+		"meal conveyor purchase completes",
+		"hopper spacing is still 2/60 s after the transfer",
+		"transfer credits the exact granted quantity once",
+		"transfer completes without a save glitch",
+	])

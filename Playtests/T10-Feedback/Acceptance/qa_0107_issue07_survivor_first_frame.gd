@@ -34,7 +34,7 @@ func run() -> void:
 	_assert("survivor director exists", survivor != null)
 	if survivor == null:
 		await Harness.close_field(self, field)
-		Harness.finish(self, "issue07_survivor_first_frame", checks)
+		Harness.finish(self, "issue07_survivor_first_frame", checks, ["survivor director exists", "survivor purchase completes in one payment", "survivor is not left in waiting_rescue on the first frame", "survivor starts a nearby help task on the first frame (not a long outbound to a far pine)", "survivor is still not waiting_rescue on the following frame"])
 		return
 
 	var plot_id := String(field.Progress.SURVIVOR) if "SURVIVOR" in field.Progress else "survivor_plot"
@@ -63,4 +63,4 @@ func run() -> void:
 	_assert("survivor is still not waiting_rescue on the following frame", phase2 != "waiting_rescue")
 
 	await Harness.close_field(self, field)
-	Harness.finish(self, "issue07_survivor_first_frame", checks)
+	Harness.finish(self, "issue07_survivor_first_frame", checks, ["survivor director exists", "survivor purchase completes in one payment", "survivor is not left in waiting_rescue on the first frame", "survivor starts a nearby help task on the first frame (not a long outbound to a far pine)", "survivor is still not waiting_rescue on the following frame"])

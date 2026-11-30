@@ -135,7 +135,45 @@ static func measure_tick_us(field: Node) -> int:
 	field._physics_process(1.0 / 60.0)
 	return Time.get_ticks_usec() - start
 
-static func finish(tree: SceneTree, suite: String, checks: Dictionary) -> void:
+## Safe text for values that may be a Dictionary (context.descriptor) or a String.
+## Typed String() on a Dictionary is a SCRIPT ERROR in Godot 4 and must not be used.
+static func describe(value) -> String:
+	if value == null:
+		return ""
+	if value is String or value is StringName:
+		return str(value)
+	if value is Dictionary:
+		var identity: Variant = value.get("identity", "")
+		if str(identity) != "":
+			return str(identity)
+		var kind := str(value.get("kind", ""))
+		var id := str(value.get("id", ""))
+		if kind != "" or id != "":
+			return ("%s:%s" % [kind, id]).rstrip(":")
+		return str(value)
+	return str(value)
+
+## The truck / garage payment plot is the offer floor, not camp_layout.center().
+## center("snow_truck") errors because original[] only holds building names.
+static func offer_floor(field: Node, id: String) -> Node3D:
+	if field == null or not ("offer_floors" in field):
+		return null
+	var floors = field.offer_floors
+	if not (floors is Dictionary) or not floors.has(id):
+		return null
+	var mark = floors[id]
+	if mark is Node3D and is_instance_valid(mark):
+		return mark
+	return null
+
+## required: keys that must be recorded. A missing key fails the suite (exit 1)
+## so a SCRIPT ERROR that aborts a probe cannot hide behind exit 0.
+static func finish(tree: SceneTree, suite: String, checks: Dictionary, required: Array = []) -> void:
+	for key in required:
+		var name := String(key)
+		if not checks.has(name):
+			checks[name] = false
+			printerr("FAILED required assert was not recorded: ", name)
 	var failed: Array = []
 	for key in checks:
 		if not checks[key]:

@@ -104,4 +104,8 @@ func run() -> void:
 	print("BUSY_FRAME worst_us=", busy_worst, " budget_us=", Harness.FRAME_BUDGET_US)
 	print("QA_0107_ISSUE01_SAMPLES ", JSON.stringify(samples))
 	await Harness.close_field(self, field)
-	Harness.finish(self, "issue01_frametime", checks)
+	Harness.finish(self, "issue01_frametime", checks, [
+		"player can move after opening (a loading screen is allowed before that)",
+		"once the player can move, no startup frame exceeds 50 ms",
+		"busy-camp ticks stay within the 16.6667 ms frame contract",
+	])
