@@ -15,10 +15,49 @@ func _initialize() -> void:
 		return
 	run.call_deferred()
 
+## Coordinator decision, Alfred, 30 Nov 2026 10:12 AM ET (America/New_York, EST):
+## a first job at a practice pine within Compass's 6 m rule counts as helping immediately.
+## Compass: Docs/Design/0107-playground-fix-spec.md:117
+##   const SURVIVOR_FIRST_JOB_TREE_RADIUS := 6.0   # m, planar, from survivor feet
+## and :293 "`wood` within 6 m counts as the nearest-task fallback."
+## The expected first job in a starter camp is the survivor-work-pine 1.70 m from RESCUE (:124).
+const NEARBY_TREE_RADIUS_M := 6.0
+const FRAME1_MOVE_METRES := 0.05
+
 func _helping(phase: String) -> bool:
 	# Nearby useful work, not idle rescue wait and not a long disappearing outbound.
-	var help := ["assist_plot", "foraging", "to_cooker", "carry", "feeding", "hauling", "to_shelf", "fetch", "working", "to_machine", "deposit"]
+	var help := ["assist_plot", "foraging", "to_cooker", "carry", "feeding", "hauling", "to_shelf", "fetch", "working", "to_machine", "deposit", "assist_follow"]
 	return phase in help or phase.begins_with("assist") or phase.begins_with("haul") or phase.begins_with("feed") or phase.begins_with("carry")
+
+func _target_distance(survivor) -> Dictionary:
+	var feet: Vector3 = survivor.actor.global_position if "actor" in survivor and survivor.actor else Vector3.ZERO
+	var target := Vector3.INF
+	var label := ""
+	if "tree" in survivor and survivor.tree and is_instance_valid(survivor.tree):
+		target = survivor.tree.global_position
+		label = "tree"
+	elif "route" in survivor and survivor.route is Array and not survivor.route.is_empty():
+		var last = survivor.route[-1]
+		if last is Vector3:
+			target = last
+			label = "route"
+	var dist := -1.0
+	if target.is_finite():
+		dist = Vector2(feet.x, feet.z).distance_to(Vector2(target.x, target.z))
+	return {"feet": feet, "target": target, "label": label, "distance": dist}
+
+func _nearby_help_on_frame_one(survivor, phase: String, started_moving: bool) -> bool:
+	# Alfred 10:12 AM: pass only if the survivor visibly starts moving or working
+	# on frame 1 toward a target within 6 m; keep failing long walks.
+	if phase in ["waiting_rescue", "waiting_storage", "idle", "first_walk"]:
+		return false
+	if _helping(phase):
+		return true
+	if phase == "to_tree" or phase == "chopping" or phase == "work_ready":
+		var info: Dictionary = _target_distance(survivor)
+		var near: bool = float(info.distance) >= 0.0 and float(info.distance) <= NEARBY_TREE_RADIUS_M
+		return near and (started_moving or phase in ["chopping", "work_ready"] or ("route" in survivor and survivor.route is Array and not survivor.route.is_empty()))
+	return false
 
 func _required() -> Array:
 	return [
@@ -26,7 +65,7 @@ func _required() -> Array:
 		"survivor plot position was found",
 		"survivor purchase completes in one payment",
 		"survivor is not left in waiting_rescue on the first frame",
-		"survivor starts a nearby help task on the first frame (not a long outbound to a far pine)",
+		"survivor starts a nearby help task on the first frame (practice pine within 6 m counts; long walks fail)",
 		"survivor is still not waiting_rescue on the following frame",
 	]
 
@@ -101,16 +140,36 @@ func run() -> void:
 	# First physics tick after payment — do not walk the player closer.
 	# 0.10.7 recruit_paid_survivor() does not require at_rescue(); official tests still
 	# walked to RESCUE only to trigger the contact, not the hire itself.
+	# Coordinator decision, Alfred, 30 Nov 2026 10:12 AM ET: a first job at a
+	# practice pine within 6 m counts as helping immediately if the survivor
+	# visibly starts moving or working on frame 1. Long walks still fail.
+	var pos0: Vector3 = survivor.actor.global_position if "actor" in survivor else Vector3.ZERO
 	await Harness.wait_physics(self, 1)
 	var phase := String(survivor.phase)
-	print("SURVIVOR_FIRST_FRAME phase=", phase, " paid=", paid, " rescued=", book.settlement.rescued, " pos=", survivor.actor.global_position if "actor" in survivor else Vector3.ZERO)
+	var info: Dictionary = _target_distance(survivor)
+	var pos1: Vector3 = survivor.actor.global_position if "actor" in survivor else pos0
+	var moved := pos0.distance_to(pos1) >= FRAME1_MOVE_METRES
+	# Spec U2 (0107-playground-fix-spec.md:127): route non-empty or a work phase;
+	# position changes by >0.05 m within 0.25 s. We also wait a few more ticks
+	# to see the start of motion if the first tick only sets the route.
+	if not moved:
+		for _i in 14:
+			await Harness.wait_physics(self, 1)
+			var pnow: Vector3 = survivor.actor.global_position if "actor" in survivor else pos0
+			if pos0.distance_to(pnow) >= FRAME1_MOVE_METRES:
+				moved = true
+				break
+	print("SURVIVOR_FIRST_FRAME phase=", phase, " paid=", paid, " rescued=", book.settlement.rescued, " pos=", pos1, " target=", info.label, " distance=", info.distance, " moved=", moved, " route=", survivor.route.size() if "route" in survivor and survivor.route is Array else 0)
 	_assert("survivor is not left in waiting_rescue on the first frame", phase != "waiting_rescue")
-	_assert("survivor starts a nearby help task on the first frame (not a long outbound to a far pine)", _helping(phase) and phase != "to_tree" and phase != "first_walk")
+	var nearby: bool = _nearby_help_on_frame_one(survivor, phase, moved)
+	if phase == "to_tree" and float(info.distance) > NEARBY_TREE_RADIUS_M:
+		printerr("LONG_WALK target distance ", info.distance, " m exceeds Compass 6 m rule (0107-playground-fix-spec.md:117,:293)")
+	_assert("survivor starts a nearby help task on the first frame (practice pine within 6 m counts; long walks fail)", nearby)
 
 	# One more rendered tick should still show help, not a late revert to waiting.
 	await Harness.wait_physics(self, 1)
 	var phase2 := String(survivor.phase)
-	print("SURVIVOR_NEXT_FRAME phase=", phase2)
+	print("SURVIVOR_NEXT_FRAME phase=", phase2, " pos=", survivor.actor.global_position if "actor" in survivor else Vector3.ZERO)
 	_assert("survivor is still not waiting_rescue on the following frame", phase2 != "waiting_rescue")
 
 	await Harness.close_field(self, field)
