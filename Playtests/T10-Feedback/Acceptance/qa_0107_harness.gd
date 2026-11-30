@@ -153,17 +153,23 @@ static func describe(value) -> String:
 		return str(value)
 	return str(value)
 
-## The truck / garage payment plot is the offer floor, not camp_layout.center().
-## center("snow_truck") errors because original[] only holds building names.
+## Payment plots that are not camp buildings live on offer_floors, or, for the
+## survivor (and similar custom pads), on settlement_loop.works. camp_layout.center()
+## errors for those ids because original[] only holds building names (NAMES).
 static func offer_floor(field: Node, id: String) -> Node3D:
-	if field == null or not ("offer_floors" in field):
+	if field == null:
 		return null
-	var floors = field.offer_floors
-	if not (floors is Dictionary) or not floors.has(id):
-		return null
-	var mark = floors[id]
-	if mark is Node3D and is_instance_valid(mark):
-		return mark
+	if "offer_floors" in field and field.offer_floors is Dictionary and field.offer_floors.has(id):
+		var mark = field.offer_floors[id]
+		if mark is Node3D and is_instance_valid(mark):
+			return mark
+	var survivor_id := "survivor_plot"
+	if "Progress" in field and field.Progress:
+		survivor_id = String(field.Progress.SURVIVOR)
+	if (id == survivor_id or id == "survivor_plot") and "settlement_loop" in field and field.settlement_loop:
+		var works = field.settlement_loop.works if "works" in field.settlement_loop else null
+		if works and "plot" in works and works.plot is Node3D and is_instance_valid(works.plot):
+			return works.plot
 	return null
 
 ## required: keys that must be recorded. A missing key fails the suite (exit 1)
