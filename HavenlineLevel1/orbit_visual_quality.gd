@@ -26,6 +26,8 @@ var shadow_modes := {}
 ## 4096. Non-field Ultra remains 4x MSAA / 4096.
 const FIELD_SHADOW_MODE := DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 const FIELD_SHADOW_SPLIT_1 := .5
+## Directional shadow max distance per preset (Ultra, High, Low), field and orbit trial.
+const SHADOW_MAX_DISTANCE := [36., 30., 22.]
 
 func install(world: Node3D, hud: Control) -> void:
 	scene = world
@@ -98,7 +100,10 @@ func set_preset(next: Preset) -> void:
 	for light: DirectionalLight3D in lights:
 		light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if preset == Preset.LOW else (FIELD_SHADOW_MODE if field_presets else shadow_modes[light])
 		if field_presets and preset != Preset.LOW: light.directional_shadow_split_1 = FIELD_SHADOW_SPLIT_1
-		light.directional_shadow_max_distance = [36., 30. if field_presets else 64., 22.][preset]
+		# 0.10.10 (Alfred): the ladder holds outside the field too. The orbit
+		# trial's High ("Standard") was 64 m, above its Ultra 36 m; it now uses the
+		# field's 30 m / 22 m steps, so no preset reaches farther than the one above.
+		light.directional_shadow_max_distance = SHADOW_MAX_DISTANCE[preset]
 		# Snow receives scattered light even under the boots and weapon.
 		light.shadow_opacity = .74 if field_presets or ultra else 1.0
 	for material: BaseMaterial3D in originals:
