@@ -1,0 +1,55 @@
+{
+  "entry": "warden-cumulative-replay-0108-301f835a",
+  "recorded": "2026-11-30T14:55:00-05:00",
+  "reviewer": "Warden (QA Lead)",
+  "candidate": {
+    "branch": "alfred/t10-0108-save-regress-2026-11-30",
+    "sha": "301f835a2065b4cc3567e27859ebca6859205a04"
+  },
+  "baseline": {
+    "name": "0.10.7",
+    "source": "78bf4c57 + APK stubs"
+  },
+  "apk": {
+    "file": "Havenline-0.10.8-playground-vc18.apk",
+    "sha256": "a2b68dacc73b35ecff16dd653ed9b5f12185fbbaa9a8843b1dd6c658f305d788",
+    "cert_sha256": "0d680e27cd84872fc5259c4b8b4f44c8acb30a331ed5f5e62a33d5bf12fc5ef9",
+    "scripts_match_301f": "142/142"
+  },
+  "engine": "Godot 4.7.2 --headless --fixed-fps 60 --audio-driver Dummy",
+  "policy": {
+    "id": "havenline-reference-acceptance-2026-11-30",
+    "policy_sha256": "642ec9606d8f2d8da86d89bd09095c93d550fdd5a71eeeb8a5230144b1f4352d"
+  },
+  "overall": "FAIL",
+  "gates": {
+    "G1": "PASS",
+    "G2": "PASS (fixture gap: storehouse-cash-build11.json not refreshed)",
+    "G3": "FAIL (issue 1 after-move 50 ms cap FLAKY 17/18)",
+    "G4": "PASS (v16 0.10.7, v14 older, v8 fixture saves reset cleanly; field_save.gd:88-96,135)",
+    "G5": "PASS",
+    "G6": "FAIL",
+    "G7": "n/a",
+    "G8": "n/a (desktop proxy under G3; device UNVERIFIED)"
+  },
+  "issues": {
+    "1": "FAIL FLAKY 17/18",
+    "2": "PASS 5/5",
+    "3": "PASS 5/5",
+    "4": "PASS 5/5",
+    "5": "PASS 5/5 (76/76 redock trials each)",
+    "6": "PASS 5/5 (HOPPER_SPACING 2/60)",
+    "7": "PASS 5/5"
+  },
+  "regressions_vs_0107": {
+    "qa_surface_conveyor_layout": "0/5 vs 3/3",
+    "qa_field_run_input": "0/5 vs 3/3 (short drag runs)",
+    "qa_warehouse_controls": "0/5 vs 3/3 (v9 fixture reset by design)",
+    "qa_field_context": "p95 budget unresolved 7/20 vs 12/20, not waived"
+  },
+  "device_fold7": "UNVERIFIED",
+  "report": {
+    "path": "/workspace/havenline-audit/0108-301f-cumulative-replay-2026-11-30.md",
+    "sha256": "2fd6f669c316705a80c0a318c14a4867c2eb7b2fabf8ff63edd72caeff5fd270"
+  }
+}
