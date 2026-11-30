@@ -24,7 +24,7 @@ func measure(label: String, displacement: float) -> void:
 	var speed: float = world.actor.velocity.length()
 	var gait = world.character_kit.locomotion
 	speeds[label] = speed
-	if displacement <= 3.:
+	if displacement / 82. <= 0.15:
 		checks[label] = speed < .01 and gait.current == "idle"
 	else:
 		checks[label] = absf(speed - 6.25) < .02 and gait.current == "run" and is_equal_approx(gait.gait_weight, 1.)
@@ -364,7 +364,8 @@ func run() -> void:
 	world.actor.rotation.y = atan2(world.camera.global_basis.x.x, world.camera.global_basis.x.z)
 	touch(true)
 	await measure("touch jitter stays idle", 3.)
-	await measure("short drag runs", 12.)
+	await measure("resting thumb inside the 0.15 dead zone stays idle", 12.)
+	await measure("short drag runs", 14.)
 	await measure("full drag runs", 82.)
 	# Measure a complete steady cycle along the second clear centerline.
 	world.actor.global_position = Vector3(26.,0.,24.)

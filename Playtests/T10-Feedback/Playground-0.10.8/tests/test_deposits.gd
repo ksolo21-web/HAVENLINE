@@ -64,6 +64,7 @@ func run() -> void:
 	m.set_meta(&"building_footprint", Rect2(-1.2, -1.6, 2.4, 2.0))
 	check(Reach.payment_distance(m, north, r) <= Reach.NEAR, "after the build, the far side of the building is in reach")
 	check(preload("res://field_context_director.gd").MOVEMENT_CANCEL_THRESHOLD == Tuning.INTERACTION_STICK_DEAD_ZONE, "context director cancels only above the 0.15 dead-zone")
+	check(preload("res://field_opening.gd").RUN_STICK_DEAD_ZONE == Tuning.INTERACTION_STICK_DEAD_ZONE, "walking and interaction share the 0.15 dead zone")
 	# Sink priority.
 	var ctx := Context.new()
 	var w := FakeWorld.new()
