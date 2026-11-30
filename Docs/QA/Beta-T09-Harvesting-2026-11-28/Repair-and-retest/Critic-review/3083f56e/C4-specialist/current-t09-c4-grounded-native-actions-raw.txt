@@ -1,0 +1,26 @@
+{
+  "observations": [
+    "Evidence shows 'wolf_state' transitions from 'stalk' to 'windup' to 'lunge' to 'defeated' with visible markers, but the 'windup' and 'lunge' states occur at 12 and 40 ticks respectively, which is < 60",
+    "Evidence shows 'marker_region_contrast' values of 15.45, 16.21, 13.62, 18.32, and null for defeated state, but no explicit 'danger_clarity' score is provided in the evidence",
+    "Evidence shows 'first_damage' at tick 164, but no explicit 'danger_clarity' score is provided in the evidence",
+    "Evidence shows 'first_attack_warning' at tick 12, but no explicit 'danger_clarity' score is provided in the evidence",
+    "Evidence shows 'first_combined_pickup_and_choice' at tick 250, but no explicit 'danger_clarity' score is provided in the evidence"
+  ],
+  "defects": [
+    "danger_clarity: Evidence shows 'wolf_state' transitions from 'stalk' to 'windup' to 'lunge' to 'defeated' with visible markers, but the 'windup' and 'lunge' states occur at 12 and 40 ticks respectively, which is < 60",
+    "danger_clarity: Evidence shows 'marker_region_contrast' values of 15.45, 16.21, 13.62, 18.32, and null for defeated state, but no explicit 'danger_clarity' score is provided in the evidence",
+    "danger_clarity: Evidence shows 'first_damage' at tick 164, but no explicit 'danger_clarity' score is provided in the evidence",
+    "danger_clarity: Evidence shows 'first_attack_warning' at tick 12, but no explicit 'danger_clarity' score is provided in the evidence",
+    "danger_clarity: Evidence shows 'first_combined_pickup_and_choice' at tick 250, but no explicit 'danger_clarity' score is provided in the evidence"
+  ],
+  "coverage_complete": false,
+  "confidence": "high",
+  "scores": {
+    "interactable_clarity": 10.0,
+    "danger_clarity": 8.0,
+    "collection_feedback": 10.0,
+    "resource_destination": 10.0,
+    "world_change_clarity": 10.0,
+    "next_action_clarity": 10.0
+  }
+}

@@ -1,13 +1,25 @@
-# T09 harvest and combat review
+# T09 harvesting and combat review
 
-The [current gameplay candidate](https://github.com/ksolo21-web/HAVENLINE/commit/3083f56e7a578038b0fa2c36a3ba404a65e930dd) reached exact 10 on 22 of the 23 mandatory C2–C5 dimensions. C2, C3 and C5 passed. The first C4 packet scored danger clarity 8/10 and the other five dimensions 10/10. Its danger images included different bite attempts. A separate packet supplies the complete chronology of each attempt. [C3 verdict](Critic-review/3083f56e/C3-harness.json) · [First current C4 verdict](Critic-review/3083f56e/C4-harness.json) · [Attack timing and clips](Localized-danger/Attack-timing/Attack-playback.md)
+The current [gameplay source](https://github.com/ksolo21-web/HAVENLINE/commit/3083f56e7a578038b0fa2c36a3ba404a65e930dd) received exact 10 on 22 of 23 mandatory C2–C5 dimensions. The candidate uses the approved Meshy pry at fuel caches, orbiting axes on playable leads, and held two-handed tools on human workers.
 
-- [Watch the fresh one-axe opening](Localized-danger/Fresh-opening/First-harvest.md) and [the earned ten-axe harvest](Localized-wolf-warning/Earned-multi-axe/README.md).
-- [Play the full south and east routes](Localized-danger/Routes/Gameplay-routes.md). All 90 gameplay checks passed.
-- [Inspect the wolf's warning and impact in the normal and reduced-motion views](Localized-wolf-warning/README.md).
-- [Inspect 60 adaptive view checks, the paid cooker, service and cold restore](Localized-danger/Production-and-layout.md).
-- [Read the four-lead geometry and motion reviews](Critic-review/3083f56e/) and [hear the field and fuel recordings](Localized-danger/Listening/Listening.md).
+| Critic | Verdict | Lowest dimension |
+|---|---|---:|
+| C2 | Passed | 10.0 |
+| C3 | Passed | 10.0 |
+| C4 | Open | 8.0 |
+| C5 | Passed | 10.0 |
 
-The verified GitHub visual excerpts contain no Reference B soundtrack. The original 58.76-second recording under its locked content hash has not been located. [Reference video evidence](References/GitHub-reference-custody.md) · [Additional GitHub discussion and PR checks](References/Reference-discussion-audit.md)
+[Original scores and findings](Critic-review/3083f56e/Current-review-results.json) · [Independent replay package](Critic-review/3083f56e/Replay-archive.md)
 
-Combined app and performance testing is scheduled after T10. [Prior gameplay candidate and review archive](Critic-review/e5c35e70/Replay-archive.md)
+## Gameplay evidence
+
+- [One-axe fresh opening, clearing, pickup and five-second regrowth](Localized-danger/Fresh-opening/First-harvest.md)
+- [Local wolf warning, contact and reduced-motion layouts](Localized-wolf-warning/README.md)
+- [Multi-axe south route](Localized-danger/Routes/south/South-forest-to-warehouse.mp4) and [east ore and fuel route](Localized-danger/Routes/east/East-ore-to-warehouse.mp4)
+- [Full four-lead motion and geometry receipts](Critic-review/3083f56e/)
+- [Cooking, material spending and adaptive layouts](Localized-danger/Production-and-layout.md)
+- [Direct blind listening and stereo originals](Localized-danger/Listening/Listening.md)
+
+The complete Reference B soundtrack remains unverified. The recovered GitHub footage includes visual samples for the opening and the orbit upgrade. [Reference custody](References/GitHub-reference-custody.md)
+
+The combined performance test and app build are scheduled after T10. [Earlier independent e5 review](Critic-review/e5c35e70/Current-review-results.json)

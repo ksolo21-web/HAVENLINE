@@ -1,0 +1,19 @@
+{
+  "observations": [
+    "The provided evidence group (current-t09-c3-grounded-native-actions) contains 9 screenshots and 2 text blocks describing a gameplay loop involving chopping wood, fighting wolves, and carrying items.",
+    "The screenshots show a consistent isometric view with a single joystick on the left and a single axe icon on the right, adhering to the 'one-joystick/simple-context philosophy'.",
+    "The text evidence explicitly states 'frozen_core_input_policy': 'One primary movement joystick with contextual auto collection, gathering, attacks and unloading.' and 'established_actual_choices' show",
+    "The screenshots show the 'Havenline' UI with 'Camp Objective' changing from 'Chopping wood' to 'Defending', indicating the game handles context switching automatically.",
+    "The screenshots show wood bundles flying from the tree to the player's character, satisfying the 'VISIBLY CARRY' requirement of the permanent gameplay language (MOVE -> AUTO-INTERACT -> GATHER -> VISI"
+  ],
+  "defects": [],
+  "coverage_complete": true,
+  "confidence": "high",
+  "scores": {
+    "havenline_identity": 10.0,
+    "simple_context_controls": 10.0,
+    "physical_core_loop": 10.0,
+    "complexity_discipline": 10.0,
+    "world_response_readability": 10.0
+  }
+}
