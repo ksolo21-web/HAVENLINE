@@ -83,9 +83,15 @@ func run() -> void:
 			var landed := _strike(rock)
 			hit = landed or hit
 			print("ROCK strike ", swing + 1, " landed=", landed, " phase=", rock.phase, " strikes=", rock.strikes, " cooldown=", rock.cooldown if "cooldown" in rock else "?")
-			# Official qa_mining_return waits up to 500 frames per accepted hit for cooldown + credit.
-			await Harness.wait_physics(self, COOLDOWN_FRAMES)
-	print("ROCK after strikes phase=", rock.phase if rock else "missing", " shards=", _visible_shards(rock), " drops=", _ground_stone_meshes(), " any_landed=", hit)
+			# Official qa_mining_return waits up to 500 frames between accepted hits for cooldown.
+			# Do not wait after the finishing strike: mining_break shards last only 0.43 s
+			# (DURATION) and then clear(), and loose drops can be picked up after 0.3 s.
+			if swing < 2:
+				await Harness.wait_physics(self, COOLDOWN_FRAMES)
+	var shard_count := 0
+	if rock and "fracture" in rock and rock.fracture and "shards" in rock.fracture and rock.fracture.shards is Array:
+		shard_count = rock.fracture.shards.size()
+	print("ROCK after strikes phase=", rock.phase if rock else "missing", " official_shards.size=", shard_count, " visible_shards=", _visible_shards(rock), " drops=", _ground_stone_meshes(), " any_landed=", hit)
 	_assert("three strikes mine the bank", rock != null and String(rock.phase) == "mined")
 
 	# Observe several frames: shards and/or stone meshes must remain visible, not vanish on the mine frame.
