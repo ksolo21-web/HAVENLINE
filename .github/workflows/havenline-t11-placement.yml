@@ -1,0 +1,70 @@
+name: Havenline T11 placement CI
+
+on:
+  push:
+    branches: [chatgpt/t11-basic-2026-11-30]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: havenline-t11-placement
+  cancel-in-progress: true
+
+jobs:
+  placement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Install the pinned Godot engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --output engine.zip \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo '9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  engine.zip' | sha512sum -c -
+          unzip -q engine.zip
+          install -m 755 Godot_v4.7.2-stable_linux.x86_64 godot
+          ./godot --version
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Import the exact checked-out Level 1 project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p t11-ci
+          git rev-parse HEAD HEAD:HavenlineLevel1 > t11-ci/revision.txt
+          godot --headless --audio-driver Dummy --path HavenlineLevel1 --editor --import --quit > t11-ci/import.log 2>&1 || {
+            tail -n 100 t11-ci/import.log
+            exit 1
+          }
+      - name: Run placement and native regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          for check in qa_t11_basic_placement qa_camp_raid qa_field_camp_controls qa_field_run_input qa_camp_gate_routes; do
+            profile="$(mktemp -d /tmp/havenline-t11-ci.XXXXXX)"
+            if XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" XDG_CACHE_HOME="$profile/cache" \
+              godot --headless --fixed-fps 60 --audio-driver Dummy --path HavenlineLevel1 \
+                --script "res://tests/$check.gd" > "t11-ci/$check.log" 2>&1; then
+              echo "PASS $check"
+            else
+              echo "FAIL $check"
+              tail -n 70 "t11-ci/$check.log"
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - name: Retain test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: havenline-t11-placement-test-evidence
+          path: t11-ci/
+          retention-days: 14
+          if-no-files-found: ignore
