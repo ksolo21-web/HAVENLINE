@@ -21,8 +21,9 @@ var shadow_modes := {}
 ## the four default PSSM slices. Field Ultra/High use two slices whose
 ## boundary sits where the visible boundary was (split_1 .5 of the unchanged
 ## max distance). Kaleb 30 Nov 2026: field Ultra uses 2x MSAA and a 2048
-## directional shadow atlas; High (2x / 4096) and Low (off / 4096) stay as
-## they were. Non-field Ultra remains 4x MSAA / 4096.
+## directional shadow atlas. 0.10.9 (Alfred): no field preset may exceed the
+## one above it, so High (2x) and Low (off) also use the 2048 atlas instead of
+## 4096. Non-field Ultra remains 4x MSAA / 4096.
 const FIELD_SHADOW_MODE := DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 const FIELD_SHADOW_SPLIT_1 := .5
 
@@ -131,8 +132,9 @@ func refresh_window() -> void:
 	var ultra_sampling := Viewport.MSAA_2X if field_presets else Viewport.MSAA_4X
 	var high_sampling := Viewport.MSAA_2X if field_presets else Viewport.MSAA_DISABLED
 	viewport.msaa_3d = [ultra_sampling, high_sampling, Viewport.MSAA_DISABLED][preset]
-	# Field Ultra only: 2048 directional atlas. High and Low keep the 4096 project size.
-	var atlas := 2048 if field_presets and preset == Preset.ULTRA else 4096
+	# Field presets: 2048 directional atlas on Ultra, High and Low (never above
+	# Ultra). Non-field keeps the 4096 project size.
+	var atlas := 2048 if field_presets else 4096
 	var sixteen := bool(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/16_bits", true))
 	RenderingServer.directional_shadow_atlas_set_size(atlas, sixteen)
 	var canvas := viewport.get_visible_rect()

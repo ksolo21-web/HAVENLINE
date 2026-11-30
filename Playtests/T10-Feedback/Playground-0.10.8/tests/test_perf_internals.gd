@@ -77,7 +77,7 @@ func _initialize() -> void:
 	check(Quality.FIELD_SHADOW_MODE == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and is_equal_approx(Quality.FIELD_SHADOW_SPLIT_1, .5), "field Ultra/High use 2 slices at the old visible boundary")
 	var qsrc := FileAccess.get_file_as_string("res://orbit_visual_quality.gd")
 	check(qsrc.contains("viewport.msaa_3d = [ultra_sampling, high_sampling, Viewport.MSAA_DISABLED][preset]"), "field Ultra MSAA is 2x; High and Low sampling unchanged")
-	check(qsrc.contains("var atlas := 2048 if field_presets and preset == Preset.ULTRA else 4096"), "field Ultra uses a 2048 shadow atlas; High and Low stay 4096")
+	check(qsrc.contains("var atlas := 2048 if field_presets else 4096"), "field Ultra, High and Low use a 2048 shadow atlas (High/Low never above Ultra)")
 	check(qsrc.contains("light.directional_shadow_max_distance = [36., 30. if field_presets else 64., 22.][preset]"), "shadow distances unchanged")
 	check(qsrc.contains("viewport.scaling_3d_scale = ratio * (.75 if preset == Preset.LOW else 1.0)"), "3D scale unchanged")
 	q.free()
