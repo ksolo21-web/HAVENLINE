@@ -1,5 +1,5 @@
 {
- "candidate_sha": null,
+ "candidate_sha": "a836f21335abb5e62c148f9487ee137022c7b77f",
  "branch": "alfred/c1-coatA-handfix-2026-11-30",
  "base_leg_checkpoint": "bc56c9f9a5ee1aac559b7be55daf5ebe03eba31a",
  "policy_id": "havenline-reference-acceptance-2026-11-30",
@@ -14,8 +14,28 @@
   "TEMPLATE": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
  },
  "scorer": "/workspace/warden-c1v4m/v6-prestage/run_prestage.sh (Loom-run pre-stage; Warden to run the formal gate)",
- "prestage_summary": "pending (filled in the binding commit)",
- "candidate_sha_note": "written in the commit after the candidate (a commit cannot contain its own SHA)",
+ "prestage_summary": {
+  "run": "REPO=/workspace/hl-handfix OUT=/tmp/c1dbg/prestage/run4 run_prestage.sh a836f213 (2026-11-30 16:17 EST)",
+  "repo_binding_checks": "all PASS (1 WARN: candidate branch has no merged policy file, informational); all 13 bound GLB hashes PASS incl. rigged_v7 7217feca and v7legs clips",
+  "fist_cf": "PASS both hands (0 new pairs, none deeper, pen 0, UV p99 L 5.8<=6.2, R 7.4<=7.6, pads <=0.8 mm)",
+  "grips_holding_hand": "PASS x4, uniform_scale PASS x4",
+  "crate": "PASS both (top 1.505, palm 0.5/0.4 mm, pen 0)",
+  "budget": "PASS 433,924 / 440,000 (hero 26,116)",
+  "height": "PASS 1.9015",
+  "crowd_texture_transfer_bad_area_pct": 0.908,
+  "REGRESSIONS_vs_v6": {
+   "blotch_hero_default_vs_lossless_pct": [
+    1.456,
+    1.486
+   ],
+   "crowd_vs_hero_default_pct": [
+    6.066,
+    6.094
+   ],
+   "note": "+27 / +25 px, all at the hand silhouettes (VRAM compression of the re-baked hand texels). Deterministic (re-run identical). A 24 px gutter re-bake made it worse (1.495) and was not used. VRAM blotches are in the paused cleanup task."
+  },
+  "spec_audit": "run_prestage audits the FIRST HAND_TEST_SPEC found, which is v6/. v7/HAND_TEST_SPEC.md audited directly with spec_audit.py: the \"pre-existing pairs allowed to deepen\" flag is gone; remaining flags are regex hits on reported measurements (v6 history numbers, the 0.1 mm rounding resolution, the grip-procedure 0.8 mm curl trigger), not tolerances."
+ },
  "candidate": "v7 (hand mesh fix)",
  "hero_glb": {
   "name": "c1_coatA_mobile_rigged_v7.glb",
