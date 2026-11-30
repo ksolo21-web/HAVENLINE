@@ -18,6 +18,23 @@
 - **CD01/CD02** are marked superseded in [WHOLE_GAME_COMPLETENESS.json](WHOLE_GAME_COMPLETENESS.json); see the `superseded_2026_11_30` fields.
 - **T11 status (corrects the PREPARED/APPROVED conflict):** **in progress**. T11 camp construction is being ported onto 0.10.8 (HavenlineLevel1 on `alfred/t10-0108-save-regress-2026-11-30` @301f835a) per `Docs/Design/t11-vs-t10-reconcile.md` (`compass/t11-t10-reconcile-2026-11-30` @190be1ac). The September APPROVED receipt is historical and does not cover the port. The production table and wave checkpoint below are hash-bound historical snapshots (verify_plan.py), so they are left unchanged. Details: [T11 current status](T11/CURRENT_STATUS_2026-11-30.md).
 - **Schedule:** [World 1 L1–50 schedule in weeks](WORLD1_SCHEDULE_2026-11-30.md). Realistic launch Mon 2027-02-22, stretch Mon 2027-02-01.
+- **Visual target (definitive list being compiled by Loom).** Kaleb, 2026-11-30: "The reference videos and images are on github to that we should be matching". The reference videos and images in the repo are the visual target. Art (Loom) and 4K certification (T68/T69) must match them. Folders found with `git ls-files`/`git ls-tree` for mp4/mov/webm/png/jpg in reference-type folders:
+  - Reference videos: these are not on `main`. They are on the Codex HavenlineLevel1 branches, e.g. `alfred/t10-0108-save-regress-2026-11-30`. The authority doc `Docs/Design/ReferenceVideoLock/REFERENCE_VIDEO_LOCK.md` is also on main.
+    - `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/` has 3 mp4 locked sequences. Its parent folder adds 9 comparison images.
+    - `Docs/QA/Field-Loop-2026-11-26/References/Locked-sequences/` (3 mp4)
+    - `Docs/QA/Reference-Playtest-2026-11-26/Views/` (3 videos, 25 images)
+    - `Docs/QA/Camp-production-2026-11-26/Reference/` (2 videos, 1 image)
+    - `Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Materials/` (2 videos, 14 images)
+    - `Docs/QA/Beta-T09-Harvesting-2026-11-28/Strict-reference-review/Videos/` (7 videos)
+    - `Docs/QA/Camp-Field-2026-11-27/References/Rigs/Current-compact/` (12 videos, 44 images)
+  - Reference images on `main`:
+    - `Docs/Design/RenderArchive/2026-11-23/native-reference/` (55)
+    - `Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/` (12)
+    - `Docs/Design/InvaderTurnarounds/2026-11-24/` (144)
+    - `Docs/Design/ResourceTurnarounds/2026-11-23/`, `…-expansion/`, `…-plots/` (25 / 27 / 84)
+    - `Docs/Production/T05/ReferenceFrames/` (7)
+    - Pinned render catalogue: `Docs/Production/ReferenceRefresh/2026-11-27/RENDER_CATALOGUE.md`
+- **Meshy tools (launch criterion, per Loom):** used unmodified at a uniform scale. See risk 6 in the schedule.
 
 ### Release scope of existing tasks (the production table below keeps its historical rows)
 

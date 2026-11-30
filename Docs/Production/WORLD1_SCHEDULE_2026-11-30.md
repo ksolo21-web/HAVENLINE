@@ -8,6 +8,25 @@
 - **Levels are data, not hand-built scenes.** A level is a data record: objective template IDs, map-chunk IDs, unlock list, prices and tuning, and raid profile. It sits over a small set of reusable objective templates (build, upgrade, deliver, produce, sell, rescue, defend, repair, rebuy) and reusable World 1 map chunks. New levels mean new records plus Compass tuning. New engine work happens only when a band needs a missing template. The preflight fact audit for World 1 (7 native, 15 partial, 12 undefined, 16 need new systems) shows where those templates are missing. Each band below lists the templates it needs first.
 - **Weeks start Monday.** Milestone dates are Fridays.
 
+## Visual target
+
+**Visual target (definitive list being compiled by Loom).** Kaleb, 2026-11-30: "The reference videos and images are on github to that we should be matching". The reference videos and images in the repo are the visual target. Art (Loom) and 4K certification (T68/T69) must match them. Folders found with `git ls-files`/`git ls-tree` for mp4/mov/webm/png/jpg in reference-type folders:
+- Reference videos: these are not on `main`. They are on the Codex HavenlineLevel1 branches, e.g. `alfred/t10-0108-save-regress-2026-11-30`. The authority doc `Docs/Design/ReferenceVideoLock/REFERENCE_VIDEO_LOCK.md` is also on main.
+  - `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/` has 3 mp4 locked sequences. Its parent folder adds 9 comparison images.
+  - `Docs/QA/Field-Loop-2026-11-26/References/Locked-sequences/` (3 mp4)
+  - `Docs/QA/Reference-Playtest-2026-11-26/Views/` (3 videos, 25 images)
+  - `Docs/QA/Camp-production-2026-11-26/Reference/` (2 videos, 1 image)
+  - `Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/Materials/` (2 videos, 14 images)
+  - `Docs/QA/Beta-T09-Harvesting-2026-11-28/Strict-reference-review/Videos/` (7 videos)
+  - `Docs/QA/Camp-Field-2026-11-27/References/Rigs/Current-compact/` (12 videos, 44 images)
+- Reference images on `main`:
+  - `Docs/Design/RenderArchive/2026-11-23/native-reference/` (55)
+  - `Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/` (12)
+  - `Docs/Design/InvaderTurnarounds/2026-11-24/` (144)
+  - `Docs/Design/ResourceTurnarounds/2026-11-23/`, `…-expansion/`, `…-plots/` (25 / 27 / 84)
+  - `Docs/Production/T05/ReferenceFrames/` (7)
+  - Pinned render catalogue: `Docs/Production/ReferenceRefresh/2026-11-27/RENDER_CATALOGUE.md`
+
 ## Velocity basis (visible repo history only)
 
 I did not invent any velocity numbers. These come from GitHub commit dates on 2026-11-30:
@@ -57,6 +76,7 @@ So in this plan, code and data tasks are sized in days. Art approval and 4K cert
 4. **Play closed test and review.** Google Play requires personal developer accounts created after 13 Nov 2023 to "run a closed test for their app with a minimum of 12 testers who have been opted in continuously for at least 14 days" before applying for production. Review "usually takes seven days or less, but can occasionally take longer", and Google can require more testing if engagement is insufficient. Source: [Play Console Help — App testing requirements for new personal developer accounts](https://support.google.com/googleplay/android-developer/answer/14151465) (read 2026-11-30). *Mitigation:* recruit 15–20 testers (a margin over 12); start at M2; give testers instructions; keep a feedback log for the application.
 5. **Content tuning across 50 levels and the $0 pledge.** *Mitigation:* T85 model first; T63 $0 run at every milestone; price changes only through data records; no energy walls, loot boxes, gacha or forced ads.
 6. **Meshy tool wiring.** Tool and model provenance is mixed today: the signed tool-provenance probe (`Docs/QA/Workshop-Playtest-2026-11-27/Source/probe_signed_tool_provenance.gd` on `alfred/t10-0108-save-regress-2026-11-30`) expects `axe-field-grip.glb` for the axe and `pickaxe-meshy.glb` for the pickaxe. Each new Meshy model still needs loader wiring, grip and contact scoring, and 4K review. *Mitigation:* Forge wires Meshy outputs through one asset-manifest path in W1–W2. Warden scores grips and contact on device for each band's tools before that band's milestone exits. Model binaries go only where Kaleb's no-model-binaries-in-the-public-repo rule allows.
+   - **Launch criterion (per Loom):** Meshy tools ship **unmodified at a uniform scale**: the exact Meshy files, with no edits or remeshing, and one uniform scale factor per tool with no per-axis stretch. Release-candidate tool provenance must show this for every tool, or T70 cannot pass.
 7. **Save stability across builds.** The T11 port touches overlay files that differ from 0.10.8. *Mitigation:* T84 runs on every build; no save resets after the M2 closed-test build.
 
 ## App size note (verified 2026-11-30)
