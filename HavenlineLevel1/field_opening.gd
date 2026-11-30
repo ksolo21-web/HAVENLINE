@@ -710,19 +710,40 @@ func _step_drops(dt: float) -> void :
 		if t < 1.0 or reset_time > 0.0 or float(drop.age) < 0.3 + float(drop.get("rest", 0.0)): continue
 		var distance: = snow_truck.pickup_distance_squared(unit.position) if snow_truck.mounted else actor.position.distance_squared_to(unit.position)
 		var pickup_limit: = 1.05 if snow_truck.mounted else PICKUP_RADIUS
-		if distance <= pickup_limit * pickup_limit and field_env.travel_clear(actor.position, unit.position, 0.06):
+		if distance > pickup_limit * pickup_limit: continue
+		if not snow_truck.mounted and simulation_time < float(drop.get("retry_at", -1.0)) and drop.get("refused", []) == _pickup_state(drop.kind): continue
+		if field_env.travel_clear(actor.position, unit.position, 0.06):
 			nearby.append({"token": token, "kind": drop.kind, "at": unit.position, "yaw": unit.global_rotation.y})
+		elif not snow_truck.mounted:
+			_refuse_pickup(drop)
 	if nearby.is_empty(): return
 	if snow_truck.mounted:
 		snow_truck.collect_drops(nearby)
 		return
 	var claimed: = carry.pickup_nearby(nearby)
+	for item: Dictionary in nearby:
+		if not claimed.has(item.token) and drops.has(item.token): _refuse_pickup(drops[item.token])
 	if claimed.is_empty(): return
 
 
 	carry.inventory_changed.emit()
 	for token: String in claimed:
 		if inventory.collected.has(token): _remove_drop(token)
+
+## 0.10.9 perf: a resting drop inside pickup range that the player cannot take
+## (wall or gate leaf between it and the pack, or no free flight) used to run
+## two segment-vs-walls tests every physics frame for as long as it lay there
+## (~30 us per drop per frame; 90 such drops cost ~1.5-4 ms a frame). Retry it
+## as soon as anything the answer depends on changes (player position or
+## facing, walls/gates, flights, carried counts, truck mount), and at the
+## latest after PICKUP_RETRY_SECONDS.
+const PICKUP_RETRY_SECONDS: = 0.25
+func _pickup_state(kind: String) -> Array:
+	return [actor.global_transform, field_env.wall_revision, carry.flights.size(), int(inventory.carried.get(kind, 0)), carry.cooldown > 0.0]
+
+func _refuse_pickup(drop: Dictionary) -> void :
+	drop.refused = _pickup_state(drop.kind)
+	drop.retry_at = simulation_time + PICKUP_RETRY_SECONDS
 
 func _wolf_defeated(at: Vector3, wolf: FieldEnemy) -> void :
 	_event("defeat", at)
