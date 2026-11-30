@@ -1,6 +1,6 @@
 {
   "status": "UNAPPROVED_REPAIR_CHECKPOINT",
-  "updated_utc": "2026-11-30T17:22:23.451411+00:00",
+  "updated_utc": "2026-11-30T18:02:33.114809+00:00",
   "milestones": {
     "verified": 2,
     "required": 4,
@@ -71,16 +71,44 @@
   "required_next": [
     "Test a clearly non-exportable posed cap-only curved/beveled interior diagnostic. Preserve outer cut boundaries, noncap triangles, meaningful finger motion and 115-degree knee range.",
     "If native neutral and production PBR appearance improve, build a new rest topology and skin-compatible candidate with exact provenance. Re-evaluate all affected hand motion and changed-wall interactions; transfer unchanged body evidence only after exact verification.",
-    "Complete the independent declared-transition review and contact-context disposition. No arbitrary blend or game-runtime approval.",
     "Write the exact-candidate part-by-clip ledger, complete native import/appearance and all mandatory checks, and obtain the independent final score strictly above 9.0 with motion minimum 9.5.",
     "Save the current blocked code/data checkpoint now. Deliver an approved exact final export only after every mandatory gate passes."
   ],
   "last_durable_base": {
-    "code_commit": "2aa5968385d11816b4aaabd4d72d24ab09a128cb",
-    "archive": "Slender-Character1-Repair-Checkpoint-02-Unapproved.zip",
-    "library_file_id": "libfile_790465dc419081919ed76392204220f2",
-    "archive_sha256": "bde08c372aed08308123f85c6e555d03d10e12153ab2615b4f4cf2b0603f53d1",
-    "snapshot_limit": "Later hand paths, PIP/MCP work and v06 body trial are not in this archive."
+    "code_commit": "a44caca254dfdfba46da0ee50c6349cdf8853b6c",
+    "archive": "Slender-Character1-Repair-Checkpoint-03-Unapproved.zip",
+    "archive_sha256": "5b4dc82220743c9538326a715f108d97d214a5477c3d7036a78aa15f0cb2e281",
+    "transport_parts": [
+      {
+        "file_name": "Slender-Character1-Repair-Checkpoint-03-Transport-Part-01-of-03.zip",
+        "library_file_id": "libfile_f744b77bae1c81919f43125c70f9bf65",
+        "file_id": "file_00000000311082128ee95fd0e523ebc9",
+        "current_version_number": 0,
+        "local_path": "/workspace/scratch/5965ad90f4e4/slender-character1-fresh-rig-trial-2026-11-30/deliverables/checkpoint03-transport/Slender-Character1-Repair-Checkpoint-03-Transport-Part-01-of-03.zip"
+      },
+      {
+        "file_name": "Slender-Character1-Repair-Checkpoint-03-Transport-Part-02-of-03.zip",
+        "library_file_id": "libfile_063016886f788191b7bda0debf05bf9f",
+        "file_id": "file_00000000021081fdbd9a37158b25aeae",
+        "current_version_number": 0,
+        "local_path": "/workspace/scratch/5965ad90f4e4/slender-character1-fresh-rig-trial-2026-11-30/deliverables/checkpoint03-transport/Slender-Character1-Repair-Checkpoint-03-Transport-Part-02-of-03.zip"
+      },
+      {
+        "file_name": "Slender-Character1-Repair-Checkpoint-03-Transport-Part-03-of-03.zip",
+        "library_file_id": "libfile_ea6041779b348191aa960eb1dab8fa2c",
+        "file_id": "file_000000004b2c8212995145782730bf2c",
+        "current_version_number": 0,
+        "local_path": "/workspace/scratch/5965ad90f4e4/slender-character1-fresh-rig-trial-2026-11-30/deliverables/checkpoint03-transport/Slender-Character1-Repair-Checkpoint-03-Transport-Part-03-of-03.zip"
+      }
+    ],
+    "review_addendum": {
+      "file_name": "Slender-Character1-Checkpoint03-Review-Addendum-Unapproved.zip",
+      "library_file_id": "libfile_28cd2e5392c08191b79684b40fdf61f5",
+      "file_id": "file_0000000027b881fdbe71270bfcc44070",
+      "current_version_number": 0,
+      "local_path": "/workspace/scratch/5965ad90f4e4/slender-character1-fresh-rig-trial-2026-11-30/deliverables/Slender-Character1-Checkpoint03-Review-Addendum-Unapproved.zip"
+    },
+    "snapshot_limit": "Checkpoint03 is the pre-geometry blocked v07 state. The separate addendum contains completed grounded-transition and archive-integrity reviews. Failed posed cap curvature v01 and the next fillet diagnostic are not in these saved artifacts."
   },
   "combined_builder": {
     "path": "local_rig/build_combined_candidate.py",
@@ -90,8 +118,10 @@
     "additional_weight_mass_discarded": 0
   },
   "last_code_checkpoint": {
-    "commit": "41b635e10a425038a2b298202f092f4eb3c98454",
-    "status": "Durable 41b635e code snapshot. Later normal-field diagnosis, complete transition capture/replay and independent review scripts are being committed in the next snapshot."
+    "commit": "a44caca254dfdfba46da0ee50c6349cdf8853b6c",
+    "tree": "2fe6370c1a632e34d5be51fdb0d0a8311c61d41a",
+    "receipt": "evidence/setup/repair06-code-checkpoint.json",
+    "status": "Remote head verified. 234 code files; packaging-only follow-up to a347132a. New posed cap geometry diagnostic is outside this snapshot."
   },
   "previous_rejected_export": {
     "path": "local_rig/character1-slender-rig-v05.glb",
@@ -118,7 +148,7 @@
     "raw_maximum_floor_penetration_m": 0.002307807655193672,
     "grounding": "Separate common world-Y sole lift, at most 2.308 mm; the GLB is unchanged.",
     "surface_scan": "evidence/rig_v07/transitions/surface_scan/summary.json",
-    "coverage": "156 raw whole-mesh poses and four directly rescanned grounded controls complete without core coverage gaps. Complete actual visual captures for all four declared cases are available; independent visual/contact review is in progress.",
+    "coverage": "All 156 raw whole-mesh poses and four directly rescanned grounded controls have complete numerical coverage. Independent actual visual review covers all 40 view sequences, 2040 paired chronological frames, 120 sheets and 16 sole closeups.",
     "visual_capture": {
       "path": "evidence/rig_v07/transitions/visual_review_v2/capture-index.json",
       "sha256": "85337bda099449794467418c0a425e2551a2b60da5eb93feb75e56b4e00dfe71"
@@ -128,7 +158,18 @@
       "path": "evidence/checkpoint03_transition_replay/independent_verification/report.json",
       "sha256": "cde3106d596bd7893019e70f52a071a9f122965b5be342054eef96ef1334544e"
     },
-    "compact_replay_note": "An independent direct LBS implementation reconstructed all 8 fullNPZ archives with exact SHA-256, 120 array specifications/key order and 8 ZIP CRC checks from 5,595,546 compact bytes; storage/replay verification only."
+    "compact_replay_note": "An independent direct LBS implementation reconstructed all 8 fullNPZ archives with exact SHA-256, 120 array specifications/key order and 8 ZIP CRC checks from 5,595,546 compact bytes; storage/replay verification only.",
+    "independent_review": {
+      "path": "critic_evidence/rig_v07/Independent-V07-Declared-Transition-Review.md",
+      "sha256": "62134aed5b335220c63a9e2f5df0ffe846a944b03e916107dd59884c4b391b81"
+    },
+    "review_json": {
+      "path": "critic_evidence/rig_v07/declared-transition-review.json",
+      "sha256": "88d3955cb4e1959193f35eabe22d4cd85230c3fd1fcb9f4892caea07183a89cc"
+    },
+    "bounded_score": 9.5,
+    "approval_scope": "Four declared grounded offline blends only. Raw mixer fails floor contact by 2.251-2.308 mm. No arbitrary blend, game-runtime or world-speed approval. Cap appearance and whole-character release remain blocked.",
+    "archive_note": "The completed independent transition disposition postdates frozen Checkpoint03 and must accompany it as an external addendum or a later checkpoint."
   },
   "native_capture": {
     "v07": "13 of 42 images completed before process exit 137; the partial batch is not complete and the cause is unconfirmed. See evidence/rig_v07/native_pbr/RUN-ERROR.json.",
@@ -163,9 +204,21 @@
     "moving_normal_scan": "Not performed because appearance failed; no full-motion approval of this trial."
   },
   "cap_geometry_next": {
-    "status": "POSED_ONLY_DIAGNOSTIC_ASSIGNED_NOT_BUILT",
-    "scope": "Only the six authored inner walls; retain original outer-cut boundaries, all noncap triangles/UVs and functional pads. Add interior cross-wall bands; initial 0.5-1.0mm bevel is an unvalidated causal parameter.",
-    "required_evidence": "Both hands at FingerProbe at 7.1 seconds, matching native neutral and production PBR palm/back/edge, exact diff and cap-vs-wholemesh posed scan. A posed diagnostic does not establish rest skinning or all-motion clearance."
+    "status": "SMALL_TRUE_EDGE_FILLET_DIAGNOSTIC_IN_PROGRESS",
+    "scope": "One failed Left Middle/Ring join, 0.5-1.0 mm band straddling the cap and adjacent outer surface, fixed band perimeter. Preserve functional contact pads, digit length, all outside geometry and all meaningful motion.",
+    "basis": "Independent geometric angles 43.1-57.0 degrees at seven exposed, exactly joined boundaries. The failed outward cap bulge was not a demonstrated tangent fillet.",
+    "required_evidence": "Matched native neutral and production PBR L-palm first; exact changed-region/provenance, fixed perimeter/protected pads, valid topology and native float32 geometry/normals. No export or all-motion claim from a posed test.",
+    "functional_protection": {
+      "path": "evidence/rig_v07/functional_protection/v01/inventory.json",
+      "sha256": "700805666640f56737e58c616c7cbffbccbf8af9c6c1281d3b307dae0e765dfc",
+      "arrays": {
+        "path": "evidence/rig_v07/functional_protection/v01/protected_functional_sets.npz",
+        "sha256": "4cd13aea06e3d30c3ba777f030eab1f391ac0d7753a5c7551cf42d89794b25d4"
+      },
+      "existing_triangles": 42,
+      "original_rows": 133,
+      "expanded_margin": false
+    }
   },
   "whole_motion_scan": {
     "path": "evidence/rig_v07/dense_full_scan/summary.json",
@@ -191,5 +244,84 @@
     "scope": "Eight 49-sample forearm sequences plus 12 six-angle whole-body views; 452 manifest files verified. No additional sleeve/cuff/elbow defect.",
     "bounded_score": 9.5,
     "whole_rig_approved": false
+  },
+  "checkpoint03": {
+    "path": "deliverables/Slender-Character1-Repair-Checkpoint-03-Unapproved.zip",
+    "sha256": "5b4dc82220743c9538326a715f108d97d214a5477c3d7036a78aa15f0cb2e281",
+    "bytes": 822092786,
+    "entries_verified": 26301,
+    "status": "FROZEN_UNAPPROVED_CHECKPOINT_SAVED_AS_THREE_EXACT_TRANSPORT_PARTS",
+    "code_commit": "a44caca254dfdfba46da0ee50c6349cdf8853b6c",
+    "durable_save": {
+      "receipt": "deliverables/repair-checkpoint-03-parts-library-upload-result.json",
+      "ordered_items": [
+        {
+          "file_name": "Slender-Character1-Repair-Checkpoint-03-Transport-Part-01-of-03.zip",
+          "library_file_id": "libfile_f744b77bae1c81919f43125c70f9bf65",
+          "file_id": "file_00000000311082128ee95fd0e523ebc9",
+          "current_version_number": 0,
+          "local_path": "/workspace/scratch/5965ad90f4e4/slender-character1-fresh-rig-trial-2026-11-30/deliverables/checkpoint03-transport/Slender-Character1-Repair-Checkpoint-03-Transport-Part-01-of-03.zip"
+        },
+        {
+          "file_name": "Slender-Character1-Repair-Checkpoint-03-Transport-Part-02-of-03.zip",
+          "library_file_id": "libfile_063016886f788191b7bda0debf05bf9f",
+          "file_id": "file_00000000021081fdbd9a37158b25aeae",
+          "current_version_number": 0,
+          "local_path": "/workspace/scratch/5965ad90f4e4/slender-character1-fresh-rig-trial-2026-11-30/deliverables/checkpoint03-transport/Slender-Character1-Repair-Checkpoint-03-Transport-Part-02-of-03.zip"
+        },
+        {
+          "file_name": "Slender-Character1-Repair-Checkpoint-03-Transport-Part-03-of-03.zip",
+          "library_file_id": "libfile_ea6041779b348191aa960eb1dab8fa2c",
+          "file_id": "file_000000004b2c8212995145782730bf2c",
+          "current_version_number": 0,
+          "local_path": "/workspace/scratch/5965ad90f4e4/slender-character1-fresh-rig-trial-2026-11-30/deliverables/checkpoint03-transport/Slender-Character1-Repair-Checkpoint-03-Transport-Part-03-of-03.zip"
+        },
+        {
+          "file_name": "Slender-Character1-Checkpoint03-Review-Addendum-Unapproved.zip",
+          "library_file_id": "libfile_28cd2e5392c08191b79684b40fdf61f5",
+          "file_id": "file_0000000027b881fdbe71270bfcc44070",
+          "current_version_number": 0,
+          "local_path": "/workspace/scratch/5965ad90f4e4/slender-character1-fresh-rig-trial-2026-11-30/deliverables/Slender-Character1-Checkpoint03-Review-Addendum-Unapproved.zip"
+        }
+      ],
+      "all_succeeded": true,
+      "local_metadata_applied": true,
+      "original_single_archive_not_saved_directly": true,
+      "transport_reassembles_original_sha256_exactly": true,
+      "independent_archive_integrity_score": 10,
+      "score_scope": "Archive and transport only; not character quality."
+    }
+  },
+  "previous_durable_base": {
+    "code_commit": "2aa5968385d11816b4aaabd4d72d24ab09a128cb",
+    "archive": "Slender-Character1-Repair-Checkpoint-02-Unapproved.zip",
+    "library_file_id": "libfile_790465dc419081919ed76392204220f2",
+    "archive_sha256": "bde08c372aed08308123f85c6e555d03d10e12153ab2615b4f4cf2b0603f53d1",
+    "snapshot_limit": "Later hand paths, PIP/MCP work and v06 body trial are not in this archive."
+  },
+  "cap_geometry_trial_v01": {
+    "status": "FAILED_POSED_ONLY_APPEARANCE_DIAGNOSTIC_UNSELECTED",
+    "checkpoint": "evidence/rig_v07/posed_cap_curvature/v01/experiment-checkpoint.json",
+    "sha256": "5b2271b1888132546ff9e6a4ad927341ae84110bb8c0d15d84b857005b6a068c",
+    "appearance_score": 6,
+    "scope": "Six native L-palm images only; refined variants retain ledges and add rough shading. Native zero corner normals and float32 slivers also fail. No clearance or independent full topology scan ran.",
+    "not_production": true
+  },
+  "independent_current_ledger": {
+    "path": "critic_evidence/rig_v07/whole-rig-ledger.json",
+    "sha256": "3ae7e8bf285a3b8906426b715e803cc8731d9e68729d9dfbcffb1643cb114a19",
+    "summary": {
+      "path": "critic_evidence/rig_v07/Independent-V07-Whole-Rig-Checkpoint.md",
+      "sha256": "72dcd4d64152a4567206c5716efd6cab47d220f4c3af375c02918d846131ac9e"
+    },
+    "parts": 66,
+    "joints": 120,
+    "clips": 7,
+    "checks": 1848,
+    "scoped_physical_passes": 1790,
+    "shared_cap_appearance_failures": 58,
+    "current_score": 7.0,
+    "approved": false,
+    "native_gate": "Incomplete13/42 in original batch; fresh complete final-candidate native capture is required."
   }
 }
