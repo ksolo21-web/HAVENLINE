@@ -36,10 +36,30 @@ func _edge(at: Vector3, center: Vector3, distance: float) -> Vector3:
 	var delta: = (_flat(center) - _flat(at)).normalized() * distance
 	return Vector3(at.x + delta.x, center.y, at.z + delta.y)
 
-func _add(rows: Array, kind: String, id: String, at: Vector3, radius: float, progress: = 0.0) -> void :
+func _add(rows: Array, kind: String, id: String, at: Vector3, radius: float, progress: = 0.0, priority: = 0) -> void :
 	if at.is_finite():
 		rows.append({"kind": kind, "id": id, "position": _flat(at), "radius": radius, 
-			"eligible": true, "priority": 0, "capability": Director.KIND_CAPABILITY[kind], "progress": progress})
+			"eligible": true, "priority": priority, "capability": Director.KIND_CAPABILITY[kind], "progress": progress})
+
+# 0.10.8 sink priority (spec e.3), below the director's safety kinds:
+# P1 plot needing a carried kind (build band) > P2 machine hopper for a
+# carried kind > P3 storehouse deposit > P4 plot payable only from the shelf.
+const SINK_HOPPER_PRIORITY: = 20
+const SINK_STORE_PRIORITY: = 10
+const SHELF_ONLY_PLOT: = &"shelf_only_plot"
+
+func _needs_carried(world, id: String) -> bool:
+	var due: Dictionary = world.inventory.remaining(id)
+	for kind: String in due:
+		if int(due[kind]) > 0 and world.carry.available_to_station(kind) > 0: return true
+	return false
+
+func _apply_sink_priority(rows: Array) -> void:
+	var has_deposit: = rows.any(func(row): return row.kind == "deposit" and row.id != "shelf")
+	for i in range(rows.size() - 1, -1, -1):
+		var shelf_only: bool = rows[i].get(SHELF_ONLY_PLOT, false)
+		rows[i].erase(SHELF_ONLY_PLOT)
+		if shelf_only and has_deposit: rows.remove_at(i)
 
 func _bill_available(world, id: String) -> bool:
 	if not world.inventory.offer_open(id): return false
@@ -92,6 +112,7 @@ func tick(world, dt: float) -> void :
 		return
 	if ready and present:
 		_candidates(world, player.global_position, rows)
+		_apply_sink_priority(rows)
 	var move: = Vector2.ONE if world.runner_requested_motion else Vector2.ZERO
 
 
@@ -169,11 +190,11 @@ func _candidates(world, feet: Vector3, rows: Array) -> void :
 		if station == work and work_distance <= NEAR: continue
 		if not works.automatic_handoff(station) or not works.can_operate(station): continue
 		if loop.exchange.Logistics.rack(world.inventory.settlement, station) > 0:
-			_add(rows, "deposit", "work:" + station, _edge(feet, works._goal(station), works.machine_distance(station, feet)), NEAR)
+			_add(rows, "deposit", "work:" + station, _edge(feet, works._goal(station), works.machine_distance(station, feet)), NEAR, 0.0, SINK_HOPPER_PRIORITY)
 	var bay: String = loop.exchange.bay_at(feet)
 	if not bay.is_empty():
 		var actual: = bay if loop.exchange._shelf_amount(bay) > 0 else String(loop.exchange.SAME_FACE.get(bay, ""))
-		if not actual.is_empty() and loop.exchange._shelf_amount(actual) > 0 and not world.inventory.settlement.withdrawn.has(actual):
+		if not actual.is_empty() and loop.exchange._shelf_amount(actual) > 0 and not world.inventory.settlement.withdrawn.has(actual) and not can_unload(world, false):
 			_add(rows, "deposit", "shelf", loop.exchange.pickup_position(bay), 0.39)
 	if inside:
 		depot_target = world.depot.target_at(feet)
@@ -183,7 +204,7 @@ func _candidates(world, feet: Vector3, rows: Array) -> void :
 		var anchor: Node3D = world.depot.upgrade_mark if upgrade else world.depot.apron
 		var distance: float = world.Reach.payment_distance(anchor, feet, world.layout.actor_radius) if upgrade else world.depot.loading_distance(feet)
 		if (can_unload(world) if selling else _bill_available(world, depot_target)):
-			_add(rows, "deposit" if selling else "build", "pad:" + depot_target, _edge(feet, anchor.global_position, distance), NEAR, 0.0 if selling else _progress(world, depot_target))
+			_add(rows, "deposit" if selling else "build", "pad:" + depot_target, _edge(feet, anchor.global_position, distance), NEAR, 0.0 if selling else _progress(world, depot_target), SINK_STORE_PRIORITY if selling else 0)
 	for id: String in world.inventory.costs:
 		if id in world.Progress.STORAGE or ( not world.exit_required.has(id) and not world.inventory.offer_open(id)): continue
 		if (id in world.Progress.LINES or id in world.Progress.ADDITIONAL_AXES) and not world.offer_floors[id].visible: continue
@@ -196,6 +217,7 @@ func _candidates(world, feet: Vector3, rows: Array) -> void :
 		if id in [world.Progress.GARAGE, world.Progress.TRUCK] and not world._can_fund_vehicle_offer(id): continue
 		if anchor.is_visible_in_tree() and _bill_available(world, id):
 			_add(rows, "build", "pad:" + id, _edge(feet, anchor.global_position, distance), NEAR, _progress(world, id))
+			if not _needs_carried(world, id): rows[-1][SHELF_ONLY_PLOT] = true
 	if inside:
 		var sites = world.encounters.raids.sites
 		var repair_id: String = sites.repair_target

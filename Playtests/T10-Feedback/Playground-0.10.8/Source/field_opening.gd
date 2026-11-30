@@ -18,7 +18,9 @@ const HEARTH_OFFER: = "center_hearth"
 const UPGRADE_OFFER: = "orbit_upgrade"
 const PICKUP_RADIUS: = 2.35
 const Reach = preload("res://field_reach.gd")
-const RUN_STICK_DEAD_ZONE: = 0.11
+# 0.10.8 (spec e.2): a resting thumb under this magnitude neither walks nor
+# cancels an interaction (was 0.11 for walking, 0.0 for interactions).
+const RUN_STICK_DEAD_ZONE: = preload("res://field_tuning.gd").INTERACTION_STICK_DEAD_ZONE
 const MAX_HP: = 10 * FieldEnemy.MAX_HEALTH
 const RECOIL_SECONDS: = 0.38
 const CAMP_HEAL_INTERVAL: = 1.0
