@@ -1,0 +1,79 @@
+{
+  "critic_id": "C4",
+  "provider": "unsloth/Qwen3.5-9B-GGUF",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "runtime_release": "b10809",
+  "request_or_run_id": "local/specialist",
+  "candidate_hash": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "input_manifest_path": "Review/C4-input.json",
+  "input_manifest_hash": "61642cd0bf8b8ffbaf2a17f6a1290e4d58e7e9f90446229adfa11ceb83cb1690",
+  "scores": {
+    "interactable_clarity": 10.0,
+    "danger_clarity": 10.0,
+    "collection_feedback": 10.0,
+    "resource_destination": 10.0,
+    "world_change_clarity": 10.0,
+    "next_action_clarity": 10.0
+  },
+  "defects": [],
+  "coverage_complete": true,
+  "confidence": "high",
+  "independent_runtime": true,
+  "groups": [
+    {
+      "group": "t09-c4-source-scoped-controls-geometry",
+      "review": {
+        "observations": [
+          "Interactable targets (wolf, ore, storehouse) are clearly visible with distinct shapes and proximity indicators (e.g., \u2018Camp gate 11 m\u2019, \u2018Storehouse 18 m\u2019).",
+          "Danger clarity is strong: wolf brace appears with visual triangle, health bar tint, and numeric HP drop (30\u219226) upon hit. Passive advice appears post-hit without interrupting flow.",
+          "Collection feedback is immediate: ore auto-gathers, pack receipt updates visibly, and optional advice appears after collection completes.",
+          "Resource destination is unambiguous: arrows point to storehouse, labels indicate distance, and unloading shows partial/full completion with numeric receipts.",
+          "World change clarity is evident: gate crossing triggers \u2018In Camp\u2019 state, terrain transitions (snow\u2192dirt), and building placement are visually distinct and contextually labeled."
+        ],
+        "defects": [],
+        "coverage_complete": true,
+        "confidence": "high",
+        "scores": {
+          "interactable_clarity": 10.0,
+          "danger_clarity": 10.0,
+          "collection_feedback": 10.0,
+          "resource_destination": 10.0,
+          "world_change_clarity": 10.0,
+          "next_action_clarity": 10.0
+        }
+      },
+      "passed": true,
+      "errors": [],
+      "request_path": "Review/C4-specialist/t09-c4-source-scoped-controls-geometry-request.json",
+      "request_sha256": "92b0c64a6f1c0044c1f3438fc9c57c4f8fbdc00d2ee0801304b423aa39cbb2cb",
+      "response_path": "Review/C4-specialist/t09-c4-source-scoped-controls-geometry-raw.txt",
+      "response_sha256": "27143cea117806ef22daf80e62336f0531a86b9f044a0e26006eddb9c3bdac58",
+      "lowest_score": 10.0
+    }
+  ],
+  "fatal_error": null,
+  "passed": true,
+  "task_id": "T09",
+  "reference_acceptance": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "phase": "final",
+    "scores_unrounded": true,
+    "score_averaging_used": false
+  },
+  "reference_sensitive_dimensions": [
+    "interactable_clarity",
+    "danger_clarity",
+    "collection_feedback",
+    "resource_destination",
+    "world_change_clarity",
+    "next_action_clarity"
+  ],
+  "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+  "status": "PASS",
+  "raw_output_path": "Review/C4-specialist/raw-output.json",
+  "raw_output_hash": "503a1ccc21ad05b589ebcbacbb517ad0b911befdff0edaf85fb0309e709307b8",
+  "approval_authority_granted": false
+}

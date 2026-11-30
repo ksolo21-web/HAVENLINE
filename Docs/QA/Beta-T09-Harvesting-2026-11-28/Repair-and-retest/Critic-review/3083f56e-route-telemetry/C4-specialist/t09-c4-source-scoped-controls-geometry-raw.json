@@ -1,0 +1,36 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"observations\": [\n    \"Interactable targets (wolf, ore, storehouse) are clearly visible with distinct shapes and proximity indicators (e.g., \u2018Camp gate 11 m\u2019, \u2018Storehouse 18 m\u2019).\",\n    \"Danger clarity is strong: wolf brace appears with visual triangle, health bar tint, and numeric HP drop (30\u219226) upon hit. Passive advice appears post-hit without interrupting flow.\",\n    \"Collection feedback is immediate: ore auto-gathers, pack receipt updates visibly, and optional advice appears after collection completes.\",\n    \"Resource destination is unambiguous: arrows point to storehouse, labels indicate distance, and unloading shows partial/full completion with numeric receipts.\",\n    \"World change clarity is evident: gate crossing triggers \u2018In Camp\u2019 state, terrain transitions (snow\u2192dirt), and building placement are visually distinct and contextually labeled.\"\n  ],\n  \"defects\": [],\n  \"coverage_complete\": true,\n  \"confidence\": \"high\",\n  \"scores\": {\n    \"interactable_clarity\": 10.0,\n    \"danger_clarity\": 10.0,\n    \"collection_feedback\": 10.0,\n    \"resource_destination\": 10.0,\n    \"world_change_clarity\": 10.0,\n    \"next_action_clarity\": 10.0\n  }\n}"
+      }
+    }
+  ],
+  "created": 1796008542,
+  "model": "/home/agent/.cache/havenline-t01-qwen35/Qwen3.5-9B-Q5_K_M.gguf",
+  "system_fingerprint": "b10809-5266f24da",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 311,
+    "prompt_tokens": 3363,
+    "total_tokens": 3674,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-BCm6rc5BKj3affiLd0B7gm06nTYULb5c",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 3363,
+    "prompt_ms": 1282116.909,
+    "prompt_per_token_ms": 381.2420187332739,
+    "prompt_per_second": 2.6230057309071806,
+    "predicted_n": 311,
+    "predicted_ms": 1119097.876,
+    "predicted_per_token_ms": 3609.9931483870964,
+    "predicted_per_second": 0.27700883599925624
+  }
+}
