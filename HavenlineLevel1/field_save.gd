@@ -68,10 +68,16 @@ func _payload_version(path: String) -> int:
 		if not f: return -1
 	else:
 		f.seek(0)
-	var envelope: Variant = JSON.parse_string(f.get_as_text())
+	# Use JSON.parse, not parse_string: a corrupt probe (qa_field_save's
+	# "{bad-field-save") must return -1 quietly and leave lock/writer
+	# semantics to load_into/_read, not emit "Parse JSON failed".
+	var parsed := JSON.new()
+	if parsed.parse(f.get_as_text()) != OK: return -1
+	var envelope: Variant = parsed.data
 	if not envelope is Dictionary or envelope.get("format") != 1 or not envelope.get("payload") is String: return -1
 	if envelope.get("sha256") != String(envelope.payload).sha256_text(): return -1
-	var data: Variant = JSON.parse_string(envelope.payload)
+	if parsed.parse(envelope.payload) != OK: return -1
+	var data: Variant = parsed.data
 	if not data is Dictionary or not (data.get("version") is float or data.get("version") is int): return -1
 	return int(data.version)
 

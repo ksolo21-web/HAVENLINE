@@ -1114,9 +1114,14 @@ func _inventory_changed() -> void :
 		if field_save.disk_revision_changed():
 			_save_outcome({"result": ERR_BUSY})
 		else:
-			# Mark dirty only. _service_saves() starts at most one worker
-			# commit per SaveScheduler.MIN_INTERVAL_MSEC; pause/close flush.
+			# Mark dirty only while the field is ticking. _service_saves()
+			# starts at most one worker commit per MIN_INTERVAL_MSEC.
+			# Official suites disable physics and then read the journal
+			# immediately (qa_player_carry_capacity's compressed slot), so
+			# flush now when that loop is off. Pause/close still flush.
 			save_scheduler.request()
+			if not is_physics_processing():
+				flush_saves()
 	_refresh_field()
 
 func _apply_crowd_ranges() -> void :
