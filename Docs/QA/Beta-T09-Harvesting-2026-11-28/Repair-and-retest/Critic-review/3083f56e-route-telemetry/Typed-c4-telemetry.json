@@ -1,0 +1,2341 @@
+{
+  "schema_version": 1,
+  "task_id": "T09",
+  "runtime": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "project_tree": "a47b0d91aa80277e4fa1c35cafd237aa2d980082",
+  "purpose": "Typed factual readback to preserve units, test denominators, independent route clocks and optional input semantics.",
+  "routes": {
+    "south": {
+      "route_id": "south",
+      "route_camera": {
+        "media": {
+          "bytes": 25049217,
+          "sha256": "5684bd4fdb12f8461ed86bcaef210509e3a703a91c6fc6b5cb7eef2484bedd29",
+          "git_blob_sha1": "c2ac230329b7e96694d91ec505fce16b365d8cf0",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/27837f5004b0d74ec9e21e9c5386848b6d3e8a1c/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/south/South-forest-to-warehouse.mp4"
+        },
+        "raster": [
+          1280,
+          720
+        ],
+        "kept_frames": 791,
+        "retained_render_interval_samples": 792,
+        "frame_rate_fps": 30,
+        "physics_rate_hz": 60,
+        "first_kept_native_frame": 107,
+        "native_end_frame_exclusive": 898
+      },
+      "checks_passed": {
+        "numerator": 48,
+        "denominator": 48,
+        "unit": "route_check"
+      },
+      "encounters": {
+        "scope": "this route only",
+        "status": "observed",
+        "attack_event_count": 2,
+        "injury_event_count": 1,
+        "warning_visible": {
+          "numerator": 116,
+          "denominator": 792,
+          "unit": "render_interval"
+        },
+        "first_attack_warning": {
+          "status": "observed",
+          "time": {
+            "route_id": "south",
+            "physics_tick_from_route_start": 12,
+            "native_engine_render_frame": 112,
+            "video_time_from_first_kept_frame": {
+              "numerator": 5,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "visible_text": "Wolf attacking"
+        },
+        "first_player_injury": {
+          "status": "observed",
+          "time": {
+            "route_id": "south",
+            "physics_tick_from_route_start": 164,
+            "native_engine_render_frame": 188,
+            "video_time_from_first_kept_frame": {
+              "numerator": 81,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "visible_text": "−4",
+          "player_health": 26
+        },
+        "ordered_attempts": [
+          {
+            "wolf_actor_id": 854,
+            "brace": {
+              "route_id": "south",
+              "physics_tick_from_route_start": 12,
+              "native_engine_render_frame": 112,
+              "video_time_from_first_kept_frame": {
+                "numerator": 5,
+                "denominator": 30,
+                "unit": "second"
+              }
+            },
+            "launch": {
+              "route_id": "south",
+              "physics_tick_from_route_start": 40,
+              "native_engine_render_frame": 126,
+              "video_time_from_first_kept_frame": {
+                "numerator": 19,
+                "denominator": 30,
+                "unit": "second"
+              }
+            },
+            "first_rendered_warning": {
+              "route_id": "south",
+              "physics_tick_from_route_start": 12,
+              "native_engine_render_frame": 112,
+              "video_time_from_first_kept_frame": {
+                "numerator": 5,
+                "denominator": 30,
+                "unit": "second"
+              }
+            },
+            "recovery": {
+              "route_id": "south",
+              "physics_tick_from_route_start": 60,
+              "native_engine_render_frame": 136,
+              "video_time_from_first_kept_frame": {
+                "numerator": 29,
+                "denominator": 30,
+                "unit": "second"
+              }
+            },
+            "brace_to_launch": {
+              "ticks": 28,
+              "ticks_per_second": 60
+            },
+            "player_health_before": 30,
+            "player_health_after": 30,
+            "player_steering_input_events": 22,
+            "player_path_m": 3.8525,
+            "player_net_displacement_m": 3.5277,
+            "outcome": "missed_without_damage",
+            "viewing_clip": "Warning-through-missed-bite.mkv",
+            "viewing_clip_sha256": "e1607608a44dc592411fa41dcf64f53a82e4b77841a41a190dba8dbd1615266e"
+          },
+          {
+            "wolf_actor_id": 854,
+            "brace": {
+              "route_id": "south",
+              "physics_tick_from_route_start": 123,
+              "native_engine_render_frame": 168,
+              "video_time_from_first_kept_frame": {
+                "numerator": 61,
+                "denominator": 30,
+                "unit": "second"
+              }
+            },
+            "launch": {
+              "route_id": "south",
+              "physics_tick_from_route_start": 151,
+              "native_engine_render_frame": 182,
+              "video_time_from_first_kept_frame": {
+                "numerator": 75,
+                "denominator": 30,
+                "unit": "second"
+              }
+            },
+            "first_rendered_warning": {
+              "route_id": "south",
+              "physics_tick_from_route_start": 124,
+              "native_engine_render_frame": 168,
+              "video_time_from_first_kept_frame": {
+                "numerator": 61,
+                "denominator": 30,
+                "unit": "second"
+              }
+            },
+            "recovery": {
+              "route_id": "south",
+              "physics_tick_from_route_start": 172,
+              "native_engine_render_frame": 192,
+              "video_time_from_first_kept_frame": {
+                "numerator": 85,
+                "denominator": 30,
+                "unit": "second"
+              }
+            },
+            "brace_to_launch": {
+              "ticks": 28,
+              "ticks_per_second": 60
+            },
+            "player_health_before": 30,
+            "player_health_after": 26,
+            "player_steering_input_events": 25,
+            "player_path_m": 3.0329,
+            "player_net_displacement_m": 0.7508,
+            "outcome": "landed_with_numeric_damage",
+            "viewing_clip": "Warning-through-landed-bite.mkv",
+            "viewing_clip_sha256": "47da41a7feaee590ba11254ad808d84e66723ce265c21c6d0707cff7214ebc63",
+            "contact": {
+              "route_id": "south",
+              "physics_tick_from_route_start": 164,
+              "native_engine_render_frame": 188,
+              "video_time_from_first_kept_frame": {
+                "numerator": 81,
+                "denominator": 30,
+                "unit": "second"
+              }
+            },
+            "brace_to_contact": {
+              "ticks": 41,
+              "ticks_per_second": 60
+            }
+          }
+        ]
+      },
+      "automatic_pickup": {
+        "status": "observed",
+        "time": {
+          "route_id": "south",
+          "physics_tick_from_route_start": 68,
+          "native_engine_render_frame": 140,
+          "video_time_from_first_kept_frame": {
+            "numerator": 33,
+            "denominator": 30,
+            "unit": "second"
+          }
+        },
+        "visible_receipt": "Pack +10 wood",
+        "first_actual_landing": {
+          "route_id": "south",
+          "physics_tick_from_route_start": 66,
+          "native_engine_render_frame": 139,
+          "video_time_from_first_kept_frame": {
+            "numerator": 32,
+            "denominator": 30,
+            "unit": "second"
+          }
+        }
+      },
+      "passive_advice": {
+        "status": "observed",
+        "time": {
+          "route_id": "south",
+          "physics_tick_from_route_start": 250,
+          "native_engine_render_frame": 231,
+          "video_time_from_first_kept_frame": {
+            "numerator": 124,
+            "denominator": 30,
+            "unit": "second"
+          }
+        },
+        "caption": "Gather more or store cargo",
+        "optional_and_touch_through": true,
+        "first_frame_input_event_count": 0,
+        "actual_landing_before_caption": {
+          "route_id": "south",
+          "physics_tick_from_route_start": 213,
+          "native_engine_render_frame": 213,
+          "video_time_from_first_kept_frame": {
+            "numerator": 106,
+            "denominator": 30,
+            "unit": "second"
+          }
+        },
+        "first_frame_player_health": 26,
+        "active_warning_on_first_frame": false,
+        "active_threat_on_first_frame": false,
+        "sampled_visible": {
+          "numerator": 157,
+          "denominator": 792,
+          "unit": "render_interval"
+        },
+        "among_visible_with_active_stick": {
+          "numerator": 74,
+          "denominator": 157,
+          "unit": "render_interval"
+        },
+        "among_visible_with_threat": {
+          "numerator": 0,
+          "denominator": 157,
+          "unit": "render_interval"
+        },
+        "among_visible_with_visible_warning": {
+          "numerator": 0,
+          "denominator": 157,
+          "unit": "render_interval"
+        },
+        "among_visible_inside_sanctuary": {
+          "numerator": 0,
+          "denominator": 157,
+          "unit": "render_interval"
+        },
+        "actual_next_route_behavior": "Continue gathering at the quarry"
+      },
+      "actual_inputs": {
+        "viewport_input_events": 242,
+        "movement_touch": {
+          "pointer_id": 0,
+          "presses": 12,
+          "drags": 206,
+          "releases": 12
+        },
+        "voluntary_sheet_inspection": {
+          "pointer_id": 2,
+          "presses": 6,
+          "releases": 6,
+          "sheet_transitions": [
+            {
+              "pointer": 2,
+              "down_tick": 446,
+              "up_tick": 447,
+              "phase": "Read Pack before continuing to the quarry",
+              "menu_at_down": "",
+              "menu_at_up": "Pack",
+              "down_physical_frame": 659,
+              "up_physical_frame": 660,
+              "down_position": [
+                640.0,
+                54.0
+              ],
+              "up_position": [
+                640.0,
+                54.0
+              ]
+            },
+            {
+              "pointer": 2,
+              "down_tick": 520,
+              "up_tick": 521,
+              "phase": "Read Pack before continuing to the quarry",
+              "menu_at_down": "Pack",
+              "menu_at_up": "",
+              "down_physical_frame": 733,
+              "up_physical_frame": 734,
+              "down_position": [
+                850.0,
+                356.0
+              ],
+              "up_position": [
+                850.0,
+                356.0
+              ]
+            },
+            {
+              "pointer": 2,
+              "down_tick": 983,
+              "up_tick": 984,
+              "phase": "Read Pack quantities",
+              "menu_at_down": "",
+              "menu_at_up": "Pack",
+              "down_physical_frame": 1196,
+              "up_physical_frame": 1197,
+              "down_position": [
+                640.0,
+                54.0
+              ],
+              "up_position": [
+                640.0,
+                54.0
+              ]
+            },
+            {
+              "pointer": 2,
+              "down_tick": 1057,
+              "up_tick": 1058,
+              "phase": "Read Pack quantities",
+              "menu_at_down": "Pack",
+              "menu_at_up": "",
+              "down_physical_frame": 1270,
+              "up_physical_frame": 1271,
+              "down_position": [
+                850.0,
+                356.0
+              ],
+              "up_position": [
+                850.0,
+                356.0
+              ]
+            },
+            {
+              "pointer": 2,
+              "down_tick": 1463,
+              "up_tick": 1464,
+              "phase": "Read Storage quantities",
+              "menu_at_down": "",
+              "menu_at_up": "Storage",
+              "down_physical_frame": 1676,
+              "up_physical_frame": 1677,
+              "down_position": [
+                708.075012207031,
+                666.0
+              ],
+              "up_position": [
+                708.075012207031,
+                666.0
+              ]
+            },
+            {
+              "pointer": 2,
+              "down_tick": 1537,
+              "up_tick": 1538,
+              "phase": "Read Storage quantities",
+              "menu_at_down": "Storage",
+              "menu_at_up": "",
+              "down_physical_frame": 1750,
+              "up_physical_frame": 1751,
+              "down_position": [
+                850.0,
+                386.0
+              ],
+              "up_position": [
+                850.0,
+                386.0
+              ]
+            }
+          ]
+        },
+        "observation_scope": "Input trace belongs to this route. The second pointer opens or dismisses optional Pack and Storage inspection; it never chooses or confirms a pickup."
+      },
+      "storage": {
+        "open_inward_crossing": {
+          "status": "observed",
+          "time": {
+            "route_id": "south",
+            "physics_tick_from_route_start": 1112,
+            "native_engine_render_frame": 662,
+            "video_time_from_first_kept_frame": {
+              "numerator": 555,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "gate_id": "gate-south",
+          "carry_bundles": {
+            "coal": 0,
+            "fuel": 0,
+            "meat": 0,
+            "metal": 0,
+            "slate": 0,
+            "stone": 6,
+            "wood": 27
+          },
+          "visible_area": "IN CAMP"
+        },
+        "partial_landed": {
+          "status": "in_flight",
+          "time": {
+            "route_id": "south",
+            "physics_tick_from_route_start": 1218,
+            "native_engine_render_frame": 715,
+            "video_time_from_first_kept_frame": {
+              "numerator": 608,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "receipt": "Unloading · 10 wood",
+          "pending_physical_flights": 14
+        },
+        "settled": {
+          "status": "all_landed",
+          "time": {
+            "route_id": "south",
+            "physics_tick_from_route_start": 1254,
+            "native_engine_render_frame": 733,
+            "video_time_from_first_kept_frame": {
+              "numerator": 626,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "receipt": "Delivered · 270 wood · 60 stone",
+          "pending_physical_flights": 0,
+          "deposited_logical_bundles": {
+            "stone": 6,
+            "wood": 27
+          }
+        },
+        "ordinary_material_count_relation": "The visible receipt gives display units. The transfer ledger records logical bundles; fuel is one for one."
+      },
+      "renewal": [
+        {
+          "source_id": "pine@-10800,10400",
+          "depleted": {
+            "route_id": "south",
+            "physics_tick_from_route_start": 146,
+            "native_engine_render_frame": 179,
+            "video_time_from_first_kept_frame": {
+              "numerator": 72,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "reappeared": {
+            "route_id": "south",
+            "physics_tick_from_route_start": 446,
+            "native_engine_render_frame": 329,
+            "video_time_from_first_kept_frame": {
+              "numerator": 222,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "elapsed": {
+            "ticks": 300,
+            "ticks_per_second": 60
+          }
+        },
+        {
+          "source_id": "starter-stone",
+          "depleted": {
+            "route_id": "south",
+            "physics_tick_from_route_start": 634,
+            "native_engine_render_frame": 423,
+            "video_time_from_first_kept_frame": {
+              "numerator": 316,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "reappeared": {
+            "route_id": "south",
+            "physics_tick_from_route_start": 934,
+            "native_engine_render_frame": 573,
+            "video_time_from_first_kept_frame": {
+              "numerator": 466,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "elapsed": {
+            "ticks": 300,
+            "ticks_per_second": 60
+          }
+        }
+      ],
+      "original_evidence": {
+        "Every-render-interval.json.gz": {
+          "bytes": 110144,
+          "sha256": "0cdca7bf678d304aaa29313b2f4455102667f847bd00514d858b080187dec0b3",
+          "git_blob_sha1": "be4709e97539642dbfec01da5ac25462e99ad097",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/27837f5004b0d74ec9e21e9c5386848b6d3e8a1c/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/south/Every-render-interval.json.gz"
+        },
+        "Native-inputs.json": {
+          "bytes": 98658,
+          "sha256": "dbb8c18505cdd473068b89b3be471ea36dac92f3315cb779f91a371da5027f20",
+          "git_blob_sha1": "408e6d20aa05705a097f92919ed0b05f7eb1cc52",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/27837f5004b0d74ec9e21e9c5386848b6d3e8a1c/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/south/Native-inputs.json"
+        },
+        "Timed-feedback.json": {
+          "bytes": 7583,
+          "sha256": "d99ce5e45a638dee9a20996aef4b97888dd2be82b1617ed3103c8f15909484e7",
+          "git_blob_sha1": "4a35b94f4290c78297ff4cbfd8941cba690dfb81",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/27837f5004b0d74ec9e21e9c5386848b6d3e8a1c/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/south/Timed-feedback.json"
+        },
+        "Route-checks.json": {
+          "bytes": 30550,
+          "sha256": "6810115d31178a6234ad96a05c4674ed9220e193f3abdde5afe199b2d0d06c6c",
+          "git_blob_sha1": "dbeac04cdcaec6b433d8bb9e276a0c89c961b921",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/27837f5004b0d74ec9e21e9c5386848b6d3e8a1c/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/south/Route-checks.json"
+        }
+      }
+    },
+    "east": {
+      "route_id": "east",
+      "route_camera": {
+        "media": {
+          "bytes": 31147143,
+          "sha256": "50dce9b30ed70932a2007b12e9d58d98e1a6db77e3378319bbf576ec61ed9243",
+          "git_blob_sha1": "de12c4ee48427ae6038f290fe38467e4bb160386",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/abd2658032eb5ff9580c24384a40af545c43f409/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/east/East-ore-to-warehouse.mp4"
+        },
+        "raster": [
+          1280,
+          720
+        ],
+        "kept_frames": 1235,
+        "retained_render_interval_samples": 1236,
+        "frame_rate_fps": 30,
+        "physics_rate_hz": 60,
+        "first_kept_native_frame": 107,
+        "native_end_frame_exclusive": 1342
+      },
+      "checks_passed": {
+        "numerator": 42,
+        "denominator": 42,
+        "unit": "route_check"
+      },
+      "encounters": {
+        "scope": "this route only",
+        "status": "no_encounter_recorded",
+        "attack_event_count": 0,
+        "injury_event_count": 0,
+        "warning_visible": {
+          "numerator": 0,
+          "denominator": 1236,
+          "unit": "render_interval"
+        },
+        "first_attack_warning": {
+          "status": "no_encounter_recorded"
+        },
+        "first_player_injury": {
+          "status": "no_encounter_recorded"
+        },
+        "ordered_attempts": []
+      },
+      "automatic_pickup": {
+        "status": "observed",
+        "time": {
+          "route_id": "east",
+          "physics_tick_from_route_start": 128,
+          "native_engine_render_frame": 170,
+          "video_time_from_first_kept_frame": {
+            "numerator": 63,
+            "denominator": 30,
+            "unit": "second"
+          }
+        },
+        "visible_receipt": "Pack +80 ore",
+        "first_actual_landing": {
+          "route_id": "east",
+          "physics_tick_from_route_start": 127,
+          "native_engine_render_frame": 170,
+          "video_time_from_first_kept_frame": {
+            "numerator": 63,
+            "denominator": 30,
+            "unit": "second"
+          }
+        }
+      },
+      "passive_advice": {
+        "status": "observed",
+        "time": {
+          "route_id": "east",
+          "physics_tick_from_route_start": 130,
+          "native_engine_render_frame": 171,
+          "video_time_from_first_kept_frame": {
+            "numerator": 64,
+            "denominator": 30,
+            "unit": "second"
+          }
+        },
+        "caption": "Gather more or store cargo",
+        "optional_and_touch_through": true,
+        "first_frame_input_event_count": 0,
+        "actual_landing_before_caption": {
+          "route_id": "east",
+          "physics_tick_from_route_start": 127,
+          "native_engine_render_frame": 170,
+          "video_time_from_first_kept_frame": {
+            "numerator": 63,
+            "denominator": 30,
+            "unit": "second"
+          }
+        },
+        "first_frame_player_health": 30,
+        "active_warning_on_first_frame": false,
+        "active_threat_on_first_frame": false,
+        "sampled_visible": {
+          "numerator": 89,
+          "denominator": 1236,
+          "unit": "render_interval"
+        },
+        "among_visible_with_active_stick": {
+          "numerator": 15,
+          "denominator": 89,
+          "unit": "render_interval"
+        },
+        "among_visible_with_threat": {
+          "numerator": 0,
+          "denominator": 89,
+          "unit": "render_interval"
+        },
+        "among_visible_with_visible_warning": {
+          "numerator": 0,
+          "denominator": 89,
+          "unit": "render_interval"
+        },
+        "among_visible_inside_sanctuary": {
+          "numerator": 0,
+          "denominator": 89,
+          "unit": "render_interval"
+        },
+        "actual_next_route_behavior": "Return directly to the Storehouse"
+      },
+      "actual_inputs": {
+        "viewport_input_events": 228,
+        "movement_touch": {
+          "pointer_id": 0,
+          "presses": 21,
+          "drags": 178,
+          "releases": 21
+        },
+        "voluntary_sheet_inspection": {
+          "pointer_id": 2,
+          "presses": 4,
+          "releases": 4,
+          "sheet_transitions": [
+            {
+              "pointer": 2,
+              "down_tick": 1829,
+              "up_tick": 1830,
+              "phase": "Read Pack quantities",
+              "menu_at_down": "",
+              "menu_at_up": "Pack",
+              "down_physical_frame": 2042,
+              "up_physical_frame": 2043,
+              "down_position": [
+                640.0,
+                54.0
+              ],
+              "up_position": [
+                640.0,
+                54.0
+              ]
+            },
+            {
+              "pointer": 2,
+              "down_tick": 1903,
+              "up_tick": 1904,
+              "phase": "Read Pack quantities",
+              "menu_at_down": "Pack",
+              "menu_at_up": "",
+              "down_physical_frame": 2116,
+              "up_physical_frame": 2117,
+              "down_position": [
+                850.0,
+                326.0
+              ],
+              "up_position": [
+                850.0,
+                326.0
+              ]
+            },
+            {
+              "pointer": 2,
+              "down_tick": 2351,
+              "up_tick": 2352,
+              "phase": "Read Storage quantities",
+              "menu_at_down": "",
+              "menu_at_up": "Storage",
+              "down_physical_frame": 2564,
+              "up_physical_frame": 2565,
+              "down_position": [
+                708.075012207031,
+                666.0
+              ],
+              "up_position": [
+                708.075012207031,
+                666.0
+              ]
+            },
+            {
+              "pointer": 2,
+              "down_tick": 2425,
+              "up_tick": 2426,
+              "phase": "Read Storage quantities",
+              "menu_at_down": "Storage",
+              "menu_at_up": "",
+              "down_physical_frame": 2638,
+              "up_physical_frame": 2639,
+              "down_position": [
+                850.0,
+                356.0
+              ],
+              "up_position": [
+                850.0,
+                356.0
+              ]
+            }
+          ]
+        },
+        "observation_scope": "Input trace belongs to this route. The second pointer opens or dismisses optional Pack and Storage inspection; it never chooses or confirms a pickup."
+      },
+      "storage": {
+        "open_inward_crossing": {
+          "status": "observed",
+          "time": {
+            "route_id": "east",
+            "physics_tick_from_route_start": 1952,
+            "native_engine_render_frame": 1082,
+            "video_time_from_first_kept_frame": {
+              "numerator": 975,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "gate_id": "gate-east",
+          "carry_bundles": {
+            "coal": 0,
+            "fuel": 1,
+            "meat": 0,
+            "metal": 8,
+            "slate": 0,
+            "stone": 6,
+            "wood": 0
+          },
+          "visible_area": "IN CAMP"
+        },
+        "partial_landed": {
+          "status": "in_flight",
+          "time": {
+            "route_id": "east",
+            "physics_tick_from_route_start": 2110,
+            "native_engine_render_frame": 1161,
+            "video_time_from_first_kept_frame": {
+              "numerator": 1054,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "receipt": "Unloading · 10 stone",
+          "pending_physical_flights": 6
+        },
+        "settled": {
+          "status": "all_landed",
+          "time": {
+            "route_id": "east",
+            "physics_tick_from_route_start": 2146,
+            "native_engine_render_frame": 1179,
+            "video_time_from_first_kept_frame": {
+              "numerator": 1072,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "receipt": "Delivered · 60 stone · 80 metal ore · 1 fuel",
+          "pending_physical_flights": 0,
+          "deposited_logical_bundles": {
+            "fuel": 1,
+            "metal": 8,
+            "stone": 6
+          }
+        },
+        "ordinary_material_count_relation": "The visible receipt gives display units. The transfer ledger records logical bundles; fuel is one for one."
+      },
+      "renewal": [
+        {
+          "source_id": "world1/4/-1/metal/0",
+          "depleted": {
+            "route_id": "east",
+            "physics_tick_from_route_start": 94,
+            "native_engine_render_frame": 153,
+            "video_time_from_first_kept_frame": {
+              "numerator": 46,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "reappeared": {
+            "route_id": "east",
+            "physics_tick_from_route_start": 394,
+            "native_engine_render_frame": 303,
+            "video_time_from_first_kept_frame": {
+              "numerator": 196,
+              "denominator": 30,
+              "unit": "second"
+            }
+          },
+          "elapsed": {
+            "ticks": 300,
+            "ticks_per_second": 60
+          }
+        }
+      ],
+      "original_evidence": {
+        "Every-render-interval.json.gz": {
+          "bytes": 151817,
+          "sha256": "de91a88a4b64f0591b49cfb0ffbf6ae42e9f58517439ac70a6de05d85da1c225",
+          "git_blob_sha1": "989aeb2bf3b657675156e3283b9152b2d621ce20",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/abd2658032eb5ff9580c24384a40af545c43f409/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/east/Every-render-interval.json.gz"
+        },
+        "Native-inputs.json": {
+          "bytes": 94055,
+          "sha256": "84e996dbdfd839fc1449775ae4a941a09449290fb02532fd31450f1299ee09b9",
+          "git_blob_sha1": "803f99dc9cad81a5f5079253c8d98a2bd15938e2",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/abd2658032eb5ff9580c24384a40af545c43f409/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/east/Native-inputs.json"
+        },
+        "Timed-feedback.json": {
+          "bytes": 700,
+          "sha256": "d24de7f85cc22939a68d4c0984abf1aeac8a130aecb32cbc1ed699b6e44b8c6d",
+          "git_blob_sha1": "d75d7a273898eb9378e353d1be1a77ccfc5f20cf",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/abd2658032eb5ff9580c24384a40af545c43f409/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/east/Timed-feedback.json"
+        },
+        "Route-checks.json": {
+          "bytes": 29900,
+          "sha256": "56dc32af776951d2930f01c3fd3172a41d19319000a8e7e672724b4778ef6e8f",
+          "git_blob_sha1": "704770f5540d0f5e4e60905d3ada30f18af221cd",
+          "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/abd2658032eb5ff9580c24384a40af545c43f409/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Routes/east/Route-checks.json"
+        }
+      }
+    }
+  },
+  "adaptive_digital": {
+    "scope": "Desktop-simulated input and seven distinct ratios across ten oriented viewports and six configurations.",
+    "total_configurations": 60,
+    "simultaneous_warning_and_damage": {
+      "passing_view_count": 60,
+      "failing_view_count": 0,
+      "total_view_count": 60
+    },
+    "compass_text_fits": {
+      "passing_view_count": 60,
+      "failing_view_count": 0,
+      "total_view_count": 60
+    },
+    "views_with_any_control_overlap": {
+      "numerator": 0,
+      "denominator": 60,
+      "unit": "simulated_view"
+    },
+    "views_with_any_control_out_of_bounds": {
+      "numerator": 0,
+      "denominator": 60,
+      "unit": "simulated_view"
+    },
+    "views_with_any_stock_label_mismatch": {
+      "numerator": 0,
+      "denominator": 60,
+      "unit": "simulated_view"
+    },
+    "views_with_any_resource_glyph_clip": {
+      "numerator": 0,
+      "denominator": 60,
+      "unit": "simulated_view"
+    },
+    "views_with_quarry_center_outside_safe_rect": {
+      "numerator": 7,
+      "denominator": 60,
+      "unit": "simulated_view"
+    },
+    "views_with_prior_registered_impact_inside_canvas": {
+      "numerator": 54,
+      "denominator": 60,
+      "unit": "simulated_view"
+    },
+    "views_with_compass_on_onscreen_prior_impact": {
+      "numerator": 0,
+      "denominator": 54,
+      "unit": "onscreen_impact_view"
+    },
+    "views_with_visible_quarry_geometry": {
+      "numerator": 55,
+      "denominator": 60,
+      "unit": "simulated_view"
+    },
+    "views_with_compass_on_visible_quarry_geometry": {
+      "numerator": 0,
+      "denominator": 55,
+      "unit": "visible_quarry_view"
+    },
+    "camera_qualification": "Seven pinched combat views have the earlier quarry center outside the safe rect. Six earlier strike projections fall outside the rendered canvas. This measures camera framing during damage/Defending and is distinct from a HUD overlay on visible quarry pixels. The report measures quarry and hit HUD overlap only when geometry or an impact is actually onscreen.",
+    "rows": [
+      {
+        "configuration": "normal-standard",
+        "display": "phone-16x9",
+        "raster_px": {
+          "width": 1920,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12350,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-standard",
+        "display": "phone-20x9",
+        "raster_px": {
+          "width": 2400,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12323,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-standard",
+        "display": "tablet-16x10",
+        "raster_px": {
+          "width": 2560,
+          "height": 1600
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 26882,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-standard",
+        "display": "tablet-4x3",
+        "raster_px": {
+          "width": 2732,
+          "height": 2048
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 44056,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-standard",
+        "display": "legacy-fold-inner",
+        "raster_px": {
+          "width": 2208,
+          "height": 1768
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 32820,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-standard",
+        "display": "fold7-cover",
+        "raster_px": {
+          "width": 2520,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12288,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-standard",
+        "display": "fold7-inner",
+        "raster_px": {
+          "width": 2184,
+          "height": 1968
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 40633,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-standard",
+        "display": "fold7-cover-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2520
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12316,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-standard",
+        "display": "fold7-inner-portrait",
+        "raster_px": {
+          "width": 1968,
+          "height": 2184
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 40667,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-standard",
+        "display": "phone-20x9-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2400
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12351,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "phone-16x9",
+        "raster_px": {
+          "width": 1920,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48864,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "phone-20x9",
+        "raster_px": {
+          "width": 2400,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48919,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "tablet-16x10",
+        "raster_px": {
+          "width": 2560,
+          "height": 1600
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [
+          "quarry"
+        ],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 59080,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "tablet-4x3",
+        "raster_px": {
+          "width": 2732,
+          "height": 2048
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [
+          "quarry"
+        ],
+        "quarry_impact_on_render_canvas": false,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 2517,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "legacy-fold-inner",
+        "raster_px": {
+          "width": 2208,
+          "height": 1768
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [
+          "quarry"
+        ],
+        "quarry_impact_on_render_canvas": false,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 0,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "fold7-cover",
+        "raster_px": {
+          "width": 2520,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48912,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "fold7-inner",
+        "raster_px": {
+          "width": 2184,
+          "height": 1968
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [
+          "quarry"
+        ],
+        "quarry_impact_on_render_canvas": false,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 0,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "fold7-cover-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2520
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [
+          "quarry"
+        ],
+        "quarry_impact_on_render_canvas": false,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 0,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "fold7-inner-portrait",
+        "raster_px": {
+          "width": 1968,
+          "height": 2184
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [
+          "quarry"
+        ],
+        "quarry_impact_on_render_canvas": false,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 0,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-standard",
+        "display": "phone-20x9-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2400
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [
+          "quarry"
+        ],
+        "quarry_impact_on_render_canvas": false,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 0,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "phone-16x9",
+        "raster_px": {
+          "width": 1920,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12331,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "phone-20x9",
+        "raster_px": {
+          "width": 2400,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12327,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "tablet-16x10",
+        "raster_px": {
+          "width": 2560,
+          "height": 1600
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 26920,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "tablet-4x3",
+        "raster_px": {
+          "width": 2732,
+          "height": 2048
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 43976,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "legacy-fold-inner",
+        "raster_px": {
+          "width": 2208,
+          "height": 1768
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 32846,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "fold7-cover",
+        "raster_px": {
+          "width": 2520,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12286,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "fold7-inner",
+        "raster_px": {
+          "width": 2184,
+          "height": 1968
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 40638,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "fold7-cover-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2520
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12348,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "fold7-inner-portrait",
+        "raster_px": {
+          "width": 1968,
+          "height": 2184
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 40608,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "normal-near",
+        "display": "phone-20x9-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2400
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12319,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "phone-16x9",
+        "raster_px": {
+          "width": 1920,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48859,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "phone-20x9",
+        "raster_px": {
+          "width": 2400,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48886,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "tablet-16x10",
+        "raster_px": {
+          "width": 2560,
+          "height": 1600
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 107012,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "tablet-4x3",
+        "raster_px": {
+          "width": 2732,
+          "height": 2048
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 175276,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "legacy-fold-inner",
+        "raster_px": {
+          "width": 2208,
+          "height": 1768
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 130680,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "fold7-cover",
+        "raster_px": {
+          "width": 2520,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48903,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "fold7-inner",
+        "raster_px": {
+          "width": 2184,
+          "height": 1968
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 161767,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "fold7-cover-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2520
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48834,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "fold7-inner-portrait",
+        "raster_px": {
+          "width": 1968,
+          "height": 2184
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 161750,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "pinched-near",
+        "display": "phone-20x9-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2400
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48909,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "phone-16x9",
+        "raster_px": {
+          "width": 1920,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12347,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "phone-20x9",
+        "raster_px": {
+          "width": 2400,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12325,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "tablet-16x10",
+        "raster_px": {
+          "width": 2560,
+          "height": 1600
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 26898,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "tablet-4x3",
+        "raster_px": {
+          "width": 2732,
+          "height": 2048
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 44056,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "legacy-fold-inner",
+        "raster_px": {
+          "width": 2208,
+          "height": 1768
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 32799,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "fold7-cover",
+        "raster_px": {
+          "width": 2520,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12280,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "fold7-inner",
+        "raster_px": {
+          "width": 2184,
+          "height": 1968
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 40636,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "fold7-cover-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2520
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12312,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "fold7-inner-portrait",
+        "raster_px": {
+          "width": 1968,
+          "height": 2184
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 40664,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-normal",
+        "display": "phone-20x9-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2400
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 12350,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "phone-16x9",
+        "raster_px": {
+          "width": 1920,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48870,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "phone-20x9",
+        "raster_px": {
+          "width": 2400,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48892,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "tablet-16x10",
+        "raster_px": {
+          "width": 2560,
+          "height": 1600
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 107039,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "tablet-4x3",
+        "raster_px": {
+          "width": 2732,
+          "height": 2048
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 175258,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "legacy-fold-inner",
+        "raster_px": {
+          "width": 2208,
+          "height": 1768
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 130675,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "fold7-cover",
+        "raster_px": {
+          "width": 2520,
+          "height": 1080
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48904,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "fold7-inner",
+        "raster_px": {
+          "width": 2184,
+          "height": 1968
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 161767,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "fold7-cover-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2520
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48832,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "fold7-inner-portrait",
+        "raster_px": {
+          "width": 1968,
+          "height": 2184
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 161732,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      },
+      {
+        "configuration": "native-pinched",
+        "display": "phone-20x9-portrait",
+        "raster_px": {
+          "width": 1080,
+          "height": 2400
+        },
+        "damage_readable": true,
+        "threat_readable": true,
+        "damage_and_threat_readable": true,
+        "compass_ink_fits": true,
+        "resources_with_mismatched_balances": [],
+        "resources_with_clipped_glyphs": [],
+        "resources_with_icon_text_overlap": [],
+        "controls_outside_safe_rect": [],
+        "overlapping_controls": [],
+        "subject_centers_outside_safe_rect": [],
+        "quarry_impact_on_render_canvas": true,
+        "quarry_impact_overlaid_by_compass": false,
+        "visible_quarry_pixels": 48909,
+        "visible_quarry_pixels_overlaid_by_compass": 0
+      }
+    ],
+    "original_evidence": {
+      "bytes": 103010,
+      "sha256": "3ad833fe332a25af9adc5f4db92af82532cd310578e1cdfd417b3f577c4e2ddd",
+      "git_blob_sha1": "926ed36ac2eef650f21014f561d78077ca149342",
+      "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/9efbd520cfbb9c917b32ddad3ef07d67f2715494/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Adaptive/successor-review.json"
+    },
+    "original_per_run_traces": {
+      "normal-standard": {
+        "bytes": 1491601,
+        "sha256": "5a3c8d81eee071b5d2dfd0d1946e8e1a3f1d1f93c78e80415e403c3986d33e97",
+        "git_blob_sha1": "2d57bcfbd2cee1b9fa6a2905e16fd42d83511d6f"
+      },
+      "pinched-standard": {
+        "bytes": 1506797,
+        "sha256": "5c38258b053956c7a2c70f4da5a2e6c34b33e30d52c64243f7314370ac7fa930",
+        "git_blob_sha1": "864b7e711e112cf54f45dd7fe102d394c0bc3a90"
+      },
+      "normal-near": {
+        "bytes": 1499738,
+        "sha256": "e9b9dde77130a5cc7d5d91404770ae0dadce24d2a4349a84e5a53882cab8d505",
+        "git_blob_sha1": "632e1d69734374f506ce7c7d045b5c3af4fd71ad"
+      },
+      "pinched-near": {
+        "bytes": 1498365,
+        "sha256": "2dc9dda7ffd9283a02118188c113d8b15eed985c7177abc7917d09db122cabb2",
+        "git_blob_sha1": "f9ac11793178463935264f2e9ff82c9911483b3c"
+      },
+      "native-normal": {
+        "bytes": 1491380,
+        "sha256": "e6ff4450b6a0b134530b0fb1c19216e4f14b9efded69d782d4353655297f6f64",
+        "git_blob_sha1": "17c6ad9059b3aa27600d397f61437f717a76c4a5"
+      },
+      "native-pinched": {
+        "bytes": 1498483,
+        "sha256": "c1576da9c22ffcb1196810f24a184f65de0db915fe07eb903b0c2d80d3d2ffb2",
+        "git_blob_sha1": "5c9194b63ab6020cae55303c0f0a4d5f5ab700f1"
+      }
+    }
+  },
+  "attack_chronology_source": {
+    "bytes": 34394,
+    "sha256": "f6fdca7b669f6a32d5c87b68aa0a951675f0e0f2f70e7722daa455b7ec68f1d5",
+    "git_blob_sha1": "65b6e9e14e5e885212bbce7f48f6726d620c0b97",
+    "source_at_commit": "https://github.com/ksolo21-web/HAVENLINE/blob/5bf3e9523aa684310de0f216302fc6f5c799d425/Docs/QA/Beta-T09-Harvesting-2026-11-28/Repair-and-retest/Localized-danger/Attack-timing/Exact-attack-chronology.json"
+  },
+  "passive_caption_source": {
+    "field_navigation.gd": {
+      "bytes": 12008,
+      "sha256": "d199757053135ed2fc11c671b14adcf39d2b715dac3f3b9f3327fe68bafc7a19",
+      "git_blob_sha1": "2365b40bfac149643bdc004b8f43037422ef2cd1"
+    },
+    "field_hud.gd": {
+      "bytes": 30905,
+      "sha256": "0fd8589ed41a2c98b34fedc0caf1380ff7a84c036f854f8f5ba6deadf13b1d32",
+      "git_blob_sha1": "57f94895605790683ad95dedaf9b6108c9815301"
+    }
+  },
+  "preserved_independent_responses": {
+    "original_review": {
+      "bytes": 5621,
+      "sha256": "c1199fd9a7271fa31662ecfb2b56c1de0d71c382f450d70180853d879c8df6e5",
+      "git_blob_sha1": "181eeb332f907bca6c61fe4a8967e195484a87fb"
+    },
+    "chronological_review": {
+      "bytes": 7041,
+      "sha256": "b254ee63603efaf87c4bec85a8f87794ada1006ff4a805305ee7165a328823ab",
+      "git_blob_sha1": "1e8e9d44985df362a2faf8892f6695423623443c"
+    }
+  }
+}
