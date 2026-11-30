@@ -28,6 +28,7 @@ var rebuild_seen_frame:=-1
 var rebuild_first_seen_frame:=-1
 var rebuild_signature:=[]
 var frame_clock:Callable=Callable()
+var layout_rebuild_now:=false
 func _frame()->int:
 	return int(frame_clock.call()) if frame_clock.is_valid() else Engine.get_physics_frames()
 ## True when the rebuild should wait for a later frame.
@@ -83,6 +84,9 @@ func line_live(lane:String)->bool:
 
 func _layout_changed()->void:
 	purchase_count=-1
+	# 0.10.10: a relocation or save restore is not a purchase; rebuild on the
+	# next refresh_paths() call (0.10.7 behaviour) instead of deferring it.
+	layout_rebuild_now=true
 
 func shelf_position(product:String)->Vector3:
 	return world.depot.house.to_global(SHELVES[product])
@@ -93,7 +97,8 @@ func refresh_paths()->void:
 	if not layout.layout_changed.is_connected(_layout_changed):layout.layout_changed.connect(_layout_changed)
 	var count:int=world.inventory.build_order.size()
 	if purchase_count==count and counter_was_open==world.counter.active:return
-	if _defer_rebuild([count,world.counter.active]):return
+	if not layout_rebuild_now and _defer_rebuild([count,world.counter.active]):return
+	layout_rebuild_now=false
 	_rebuild_done()
 	purchase_count=count
 	counter_was_open=world.counter.active

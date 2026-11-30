@@ -80,6 +80,16 @@ func _run() -> void:
 	frame[0] = 300; net.frame = 300
 	c.refresh_paths()
 	check(net.rebuilds.size() == 3 and net.rebuilds[2] == 300, "save restore rebuilds immediately")
+	# 0.10.10: a relocation (layout_changed) is not a purchase and rebuilds on the same call.
+	world.field_ready = true
+	frame[0] = 400; net.frame = 400
+	world.camp_layout.layout_changed.emit()
+	c.refresh_paths()
+	check(net.rebuilds.size() == 4 and net.rebuilds[3] == 400, "a relocation rebuilds on the same call, not deferred (%s)" % [net.rebuilds])
+	world.inventory.build_order = ["a", "b", "c", "d", "e"]
+	frame[0] = 500; net.frame = 500
+	c.refresh_paths()
+	check(net.rebuilds.size() == 4, "a purchase after a relocation still defers off its frame")
 	# --- resident machine models ---------------------------------------
 	var cam := Camera3D.new()
 	root.add_child(cam)
