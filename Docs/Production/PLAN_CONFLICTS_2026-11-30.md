@@ -13,17 +13,18 @@
   - **T40:** the weekly, seasonal, holiday and sales rotations stay post-launch. Rotations and sales imply timers and urgency, which the launch set forbids.
 - **The pledge is unchanged:** no energy walls, loot boxes, gacha or forced ads; only opt-in rewarded ads and priced cosmetics; World 1 completable at $0.
 
-### Proposed launch cosmetics set (proposal for Kaleb; prices are Compass suggestions)
+### Launch cosmetics set — DECIDED (Q9)
+
+Kaleb: "Ship the Ember and Spruce coats at $1.99, Aurora truck paint at $2.99 and Aurora garage paint at $0.99, no campfire flame". **T88 is four items, CS1–CS4, at the prices below.** The campfire flame tint was dropped.
 
 Every item is purely cosmetic. **A camp flag/banner skin was considered but dropped:** 0.10.8 (301f835a) has no flag or banner asset to reuse, so it would need new art. None changes stats, speed, resources, damage, HP, capacity, raid behavior or progression. Each one reuses an existing kit as a recolor or trim, because Loom's art throughput is risk #2.
 
-| ID | Item | Reuses (existing kit) | Art work (Loom) | Suggested price (USD) |
+| ID | Item | Reuses (existing kit) | Art work (Loom) | Price (USD, Kaleb) |
 |---|---|---|---|---|
 | CS1 | **Character 1 coat colorway "Ember"** (deep red cloth, the same orange trim) | Character 1 18617 coat. The mesh, silhouette, belt, hip pouch and rig are unchanged; only the cloth albedo is recolored | 1 texture variant | $1.99 |
 | CS2 | **Character 1 coat colorway "Spruce"** (forest-green cloth, cream shearling kept) | Same as CS1 | 1 texture variant | $1.99 |
 | CS3 | **Snow truck paint job "Aurora"** (teal/violet body paint, white trim stripe) | Existing `HavenlineLevel1/assets/snow_truck/snow_truck.glb` (texture `snow_truck_Image_0.jpg`) on 301f835a. Damage decals and the HP readout stay visible on top | 1 texture variant | $2.99 |
 | CS4 | **Snow garage paint "Aurora"** (matching roof and trim colors for the truck's garage) | Existing `HavenlineLevel1/assets/snow_truck/snow_garage.glb` and its roof texture on 301f835a. Only the texture is recolored | 1 texture variant | $0.99 |
-| CS5 *(optional, the 5th item)* | **Campfire flame tint "Blue Ember"** | The color uniform of `HavenlineLevel1/assets/field_camp/hearth_flame.gdshader` on 301f835a only. Hearth tiers and upgrade looks are unchanged | Shader tint, no new mesh | $0.99 |
 
 Rules for every item:
 - **The default Character 1 look stays free.** It is the Nov 26 bright blue 18617 coat with belt and hip pouch (§11).
@@ -53,27 +54,29 @@ Rules for every item:
   - Play's own purchase dialog handles authentication and parental purchase approval for supervised (Family Link) accounts.
   - A "Purchases & refunds" line links to Google Play's refund page.
   - There are no prices in fake currency.
-- **Testing:**
-  - Play Billing can't be tested end to end on a sideloaded APK. The app must be installed from a Play track by a licence tester, and Play is on hold (Kaleb: "im not posting to google immediately").
-  - Until then, T35/T41/T88 are built and unit-tested with a fake billing adapter: the same interface, with scripted PURCHASED, PENDING, cancelled, refunded and restore responses.
-  - Live testing uses licence testers and test product IDs (and Play's static test responses where the Billing Library version still supports them) once an internal test track exists. **Creating that track is Kaleb's call (Q10).**
+- **Testing — DECIDED (Q10).** Kaleb: "Keep Play fully on hold and test billing with a fake stand-in until I publish".
+  - Every billing test runs **only against the fake billing adapter**. It has the same interface as Play Billing, with scripted product details (prices), PURCHASED, PENDING, cancelled, error, refunded/revoked and owned-purchases (restore) responses, and a signature verifier fed test keys.
+  - **No Play Console, no internal test track and no licence testers until Kaleb publishes.** Play is fully on hold (also "im not posting to google immediately").
+  - Real-Play verification runs **post-publish** only (CS-P1).
+  - Prices stay visible before every purchase, and the default look stays free.
 
 ### Acceptance tests (Warden)
 
 | ID | Test | Pass |
 |---|---|---|
-| CS-A1 | Each CS item applied vs the default: compare every gameplay stat (speed, HP, damage, capacity, cargo, raid timings, prices) across a scripted 10-min run | Identical logs; only render materials differ |
-| CS-A2 | Store screen shows the local price from product details before the purchase dialog | Price visible; no countdown/"limited"/random elements anywhere in the store |
-| CS-A3 | Fake adapter returns PURCHASED | Entitlement granted once; acknowledge called once |
-| CS-A4 | PENDING → later PURCHASED | Nothing granted while pending; granted once on completion |
-| CS-A5 | Cancelled / error | No grant, no crash, store returns to browse |
-| CS-A6 | Restore twice (launch + button) | Entitlement set unchanged; no duplicate grant |
-| CS-A7 | Refund/revoke (owned query no longer lists the item) | Entitlement removed; look falls back to default; rest of save unchanged |
-| CS-A8 | Bad signature / mismatched product ID | Rejected; no grant |
-| CS-A9 | Save round-trip and migration from the previous SAVE_VERSION | Entitlements persist; older saves load with an empty set |
+| CS-A1 | Each of CS1–CS4 applied vs the default: compare every gameplay stat (speed, HP, damage, capacity, cargo, raid timings, prices) across a scripted 10-min run | Identical logs; only render materials differ |
+| CS-A2 | The fake adapter's product details feed the store; the store screen shows each item's price before the purchase step | CS1 $1.99, CS2 $1.99, CS3 $2.99, CS4 $0.99 visible before buying; no countdown, "limited" label or random element anywhere in the store |
+| CS-A3 | Fake adapter returns PURCHASED | Entitlement granted once; the adapter's acknowledge call recorded once |
+| CS-A4 | Fake adapter: PENDING, then later PURCHASED | Nothing granted while pending; granted once on completion |
+| CS-A5 | Fake adapter: cancelled / error | No grant, no crash, the store returns to browse |
+| CS-A6 | Fake adapter owned-purchases query, run twice (at launch and from the Restore button) | Entitlement set unchanged; no duplicate grant |
+| CS-A7 | Fake adapter: refund/revoke (the owned query no longer lists the item) | Entitlement removed; look falls back to the free default; rest of the save unchanged |
+| CS-A8 | Fake adapter: bad signature against the test key / mismatched product ID | Rejected; no grant |
+| CS-A9 | Save round-trip and migration from the previous SAVE_VERSION, with fake-granted entitlements | Entitlements persist; older saves load with an empty set |
 | CS-A10 | World 1 $0 run (T63) with the store never opened | Every level and gameplay item is reachable |
-| CS-A11 | The default 18617 look is selectable at all times, and items toggle on and off | Pass on Fold7 cover and inner screens |
-| CS-A12 *(live, after Kaleb's Q10)* | Licence-tester purchase, refund and restore on a Play internal-track build | Same results as CS-A3, A6 and A7 |
+| CS-A11 | The free default 18617 look is selectable at all times, and CS1–CS4 toggle on and off (fake-granted) | Passes on the Fold7 cover and inner screens (sideloaded APK) |
+| CS-A12 | Fake adapter, an unknown product ID or an empty catalog | The store lists only CS1–CS4 and doesn't crash; no grant for unknown IDs |
+| CS-P1 *(post-publish only, after Kaleb publishes)* | Real Play Billing purchase, refund and restore on a Play-installed build | Same results as CS-A3, A6 and A7 |
 
 *Superseded 2026-11-30:* Kaleb's earlier "No cosmetics at launch" (T34/T36/T40 plain post-launch) is kept for the record and now applies only to everything outside the T88 set.
 
@@ -160,7 +163,7 @@ Seven `next_action` strings said "T11 PREPARED", while the T11 row and the notes
 
 ## 7. T35 store and billing at launch — Kaleb: "Keep the store and billing in launch"; resolved by "Allow a few priced cosmetics at launch after all"
 
-T35 stays in launch. *(Background: this section was written when Kaleb had said "No cosmetics at launch"; that has since been revised, see the resolution at the end of this section.)* Under the pledge, the store may only sell **clearly priced cosmetics** and offer **opt-in rewarded ads**; it may not sell energy, loot boxes or gacha, show forced ads, or sell pay-to-progress items (resources, skips, boosts, levels, VIP power). **Tension:** with no cosmetics at launch, the store has almost nothing pledge-compliant to sell. The only candidates are a no-gameplay-effect supporter pack, or a "no ad prompts" option, and that one only makes sense if opt-in rewarded ads ship. **A second tension:** with Play on hold, Google Play Billing can't be tested end to end on a sideloaded APK; it needs a Play-distributed build (internal testing or later). So T35 can be built and unit-tested, but live purchase testing waits on Kaleb's Play decision. → **Q4, answered:** "Allow a few priced cosmetics at launch after all". The store sells the T88 set (§1), and live testing waits on Q10.
+T35 stays in launch. *(Background: this section was written when Kaleb had said "No cosmetics at launch"; that has since been revised, see the resolution at the end of this section.)* Under the pledge, the store may only sell **clearly priced cosmetics** and offer **opt-in rewarded ads**; it may not sell energy, loot boxes or gacha, show forced ads, or sell pay-to-progress items (resources, skips, boosts, levels, VIP power). **Tension:** with no cosmetics at launch, the store has almost nothing pledge-compliant to sell. The only candidates are a no-gameplay-effect supporter pack, or a "no ad prompts" option, and that one only makes sense if opt-in rewarded ads ship. **A second tension:** with Play on hold, Google Play Billing can't be tested end to end on a sideloaded APK; it needs a Play-distributed build (internal testing or later). So T35 can be built and unit-tested, but live purchase testing waits on Kaleb's Play decision. → **Q4, answered:** "Allow a few priced cosmetics at launch after all". The store sells the T88 set (§1, CS1–CS4), and billing is tested on the fake adapter until Kaleb publishes (Q10).
 
 ## 8. T41 anti-cheat at launch — Recommendation: scope down to receipt validation
 
@@ -168,7 +171,7 @@ Havenline's World 1 is offline and single-player, with no leaderboards, trading 
 - Scope T41 at launch to **purchase integrity only**: verify the Play Billing purchase signature and token, acknowledge or consume correctly, keep entitlements idempotent so a restore can't grant twice, and recover safely from refunds.
 - Tolerate save edits without punishing them, and keep the T84 save suite's checks.
 - Defer economy-security, server and anomaly work to post-launch with T34.
-- With Q4 answered (a few priced cosmetics at launch), T41's receipt work ships at launch with T35 and T88. Acceptance tests CS-A3 to CS-A9 are in §1.
+- With Q4 answered (a few priced cosmetics at launch), T41's receipt work ships at launch with T35 and T88. Acceptance tests CS-A3 to CS-A9 (fake adapter) are in §1.
 
 This is a recommendation; the graph is not changed for T41.
 
@@ -202,7 +205,7 @@ Kaleb: "the road to level 50 for the user will be a hard fought battle and take 
 
 **Store neutrality:** nothing in the store, under any Q4 option, changes these numbers. T64 (purchase-value and fairness) checks that.
 
-## 10. World 1 by Dec 31 — Decided (Q8): signed Fold7 build with L1–50 playable, some systems basic; 4K OPEN
+## 10. World 1 by Dec 31 — Decided (Q8): signed Fold7 build with L1–50 playable, some systems basic; 4K/60 certified in a later build (decided)
 
 Kaleb: "i will challenge the team to finish world 1 before 2027". The schedule's Dec 31 band dates are: L1–10 Fri 12-11, L11–20 Tue 12-15, L21–30 Sat 12-19, L31–40 Wed 12-23, Dec 24–25 holiday (no Kaleb gates), L41–50 Sun 12-27, done Wed 12-30, buffer Thu 12-31.
 
@@ -217,27 +220,28 @@ Kaleb: "i will challenge the team to finish world 1 before 2027". The schedule's
 - **What fits by Dec 31:**
   - Fits: the reproducible signed build, the raid/repair/truck rules, and band L1–10.
   - At risk: T11 completion, T12 L1–50 from data with migrations, the store/billing/cosmetics, and bands L11–20 and L21–30.
-  - Won't fit at today's pace: native 60/30 with 4K certified, band L31–40, and L41–50 with the post-L50 loop.
+  - Won't fit at today's pace (full scope): band L31–40, and L41–50 with the post-L50 loop. These become At risk with basic allowed (below).
+  - **Later build, not a cut:** 4K/60 certification (T68/T69). Kaleb: "Dec 31 counts as World 1 done; certify 4K/60 in a later build".
   - The full table is in [the schedule](WORLD1_SCHEDULE_2026-11-30.md#capacity-reality-added-2026-11-30-from-forges-input-via-alfred).
-- **No Kaleb ruling is cut by default.** 4K ("4k need to be part of launch"), the store ("Keep the store and billing in launch"), a few priced cosmetics ("Allow a few priced cosmetics at launch after all") and the looping sandbox stay in. Any reduction is listed as an option in Q6 and Q8 for Kaleb to choose.
+- **No Kaleb ruling is cut by default.** 4K ("4k need to be part of launch"), the store ("Keep the store and billing in launch"), a few priced cosmetics ("Allow a few priced cosmetics at launch after all") and the looping sandbox stay in. Any reduction is an option for Kaleb, never a default. Kaleb has since chosen to certify 4K/60 in a later build ("Dec 31 counts as World 1 done; certify 4K/60 in a later build"). This is a timing change, not a cut.
 - "What must be true", the ranked risks and the accelerated $0 balance-sim plan are in [the schedule](WORLD1_SCHEDULE_2026-11-30.md#what-must-be-true-to-hit-dec-31). Q5–Q7 apply to whichever target Kaleb picks in Q8.
 
 ### Kaleb's decision (Q8) and what "basic" means
 
 **Q8, decided.** Kaleb: "Keep Dec 31 for a signed Fold7 build with L1-50 playable; some systems ship basic, polish and 4K certification follow". **The Dec 31 band dates (M0–M6) below are now the active plan.** Some systems ship in a **basic** version. A basic version is the minimum acceptable version that still keeps every Kaleb ruling: the store, a few priced cosmetics, all 50 levels and the looping sandbox. Polish follows in later builds.
 
-**4K: OPEN, pending Kaleb.** Q8 says "polish and 4K certification follow". Q6 says "Slip done until 4K/60 passes". The two conflict, and Alfred is asking Kaleb which wins. This plan does not pick a side and does not change the 4K plan (T67/T68/T69, M6) until he answers.
+**4K: DECIDED.** Kaleb: "Dec 31 counts as World 1 done; certify 4K/60 in a later build". A signed Fold7 build with L1–50 playable on Dec 31 counts as World 1 done. **4K/60 certification (T68 cover screen, T69 inner screen) moves to a later build. It is not cut.** Native-4K assets and quality stay as planned, and certification still has to pass in that build. *Superseded history:* Q6 "Slip done until 4K/60 passes" conflicted with Q8, and Kaleb resolved it with the quote above.
 
 | System | Basic (minimum acceptable; keeps every ruling) | Polish that follows | Status by Dec 31 with basic allowed |
 |---|---|---|---|
 | **T11 camp completion** | Every building that the L1–50 records need can be placed, built, upgraded, damaged, repaired and rebought under today's rules. Each upgrade tier shows at least one clearly visible appearance change, per the upgrade-value direction. | Free re-layout and extra appearance stages per tier | **At risk** (port still in progress) |
 | **T12 L1–50 from data + save migrations** | All 50 levels exist as data records over the existing templates, plus only the minimum new templates the bands need. Saves use one forward migration path: a SAVE_VERSION bump that T84 tests every build, with no save resets on the Fold7 after M2. Every level is playable and completable at $0. | Per-level hand tuning and extra template variety, delivered as data patches | **At risk** (templates for L31–50 are the largest item) |
 | **Looping sandbox after L50** | Customer demands, challenges and raids keep coming after L50 on a simple scaling curve, with no finale or lockout. | Tuned curves, from the full human no-spend runs (Q5) | **At risk** (behind L41–50) |
-| **Store and billing (T35 + T41)** | One store screen with a preview, the local price, Buy, Restore purchases and the cosmetic on/off toggle. Play Billing one-time non-consumables. T41 does receipt validation only: signature and token check, acknowledgement, no double grant, and refunds revert to the default look. Tested against the fake billing adapter, CS-A1 to A11. | Live licence-tester tests once an internal track exists (Q10, Kaleb's call), plus store presentation polish | **At risk** (not cut) |
-| **A few priced cosmetics (T88)** | The Q9 set: recolors and tints of existing kits only, plus a wardrobe/garage toggle. The default 18617 look stays free. | More items after launch (the rest of T34/T36/T40) | **At risk** (not cut; Loom's load is small) |
+| **Store and billing (T35 + T41)** | One store screen with a preview, the local price, Buy, Restore purchases and the cosmetic on/off toggle. Play Billing one-time non-consumables. T41 does receipt validation only: signature and token check, acknowledgement, no double grant, and refunds revert to the default look. Tested against the fake billing adapter, CS-A1 to CS-A12. | Real-Play verification only after Kaleb publishes (Q10: fake stand-in until then), plus store presentation polish | **At risk** (not cut) |
+| **A few priced cosmetics (T88)** | CS1–CS4 (Q9, decided): recolors of existing kits only, plus a wardrobe/garage toggle. The default 18617 look stays free. | More items after launch (the rest of T34/T36/T40) | **At risk** (not cut; Loom's load is small) |
 | **Raid, repair and truck rules (VC01, VC02)** | The full rules; these don't need a basic version | — | **Fits** |
 | **Reproducible signed build** | Full | — | **Fits** |
-| **Native 60/30 and 4K certification** | **OPEN, pending Kaleb** (Q8 vs Q6) | — | Unchanged: **Won't fit at today's pace** if certification has to land by Dec 30 |
+| **Native 60/30 and 4K/60 certification** | Not part of "done". Kaleb: "Dec 31 counts as World 1 done; certify 4K/60 in a later build". Done needs a stable, playable signed Fold7 build; T67 regression still gates it | 4K/60 certification (T68/T69) in a later build. **Not a cut**: native-4K assets stay | **Later-build item**, so it no longer blocks Dec 31 |
 
 **Bands, with basic allowed:**
 - L1–10: **Fits**.
@@ -260,10 +264,14 @@ Forge's 1 engineer-year estimate was for the full must-haves, so **Forge should 
     - `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/selected/character-1-oblique.png`
     - `README.md` (the same folder)
   - The same image, copied into QA on `alfred/t10-0108-save-regress-2026-11-30` @301f835a: `Docs/QA/Character-1-Fidelity-2026-11-26/References/18617-original.jpg`. The pin list is in `Docs/QA/Beta-T06-Character1-2026-11-28/Character-reference.json`.
-- **Survivors.** Kaleb: "Survivors follow my Nov 27 Meshy fronts". On `alfred/t10-0108-save-regress-2026-11-30` @301f835a:
+- **Survivors.** Kaleb: "Survivors follow my Nov 27 Meshy fronts", then "the tall characters 2-4 is what i want just without the backpacks". **Target: characters C2, C3 and C4 from the Nov 27 Meshy fronts, tall, with the backpacks removed.** On `alfred/t10-0108-save-regress-2026-11-30` @301f835a:
   - `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png` (the combined owner fronts)
   - `…/Owner-identity/Meshy/C2/front.png`, `…/C3/front.png`, `…/C4/front.png`
   - `…/Owner-identity/Meshy/Generation-receipt.json` (dated 2026-11-27, "derived from the owner's current compact C2, C3 and C4 redesign sheets")
+  - `…/Owner-identity/Approved-characters-in-game.jpg` (C2–C4 game models; the field-camera crops show the wood/stone carry pack on their backs)
+  - **Notes for Loom (to confirm, not decided here):**
+    - The receipt calls these sheets "compact", and the front images have compact proportions. Kaleb's "tall" sets the in-game height, so these files are references for face, hair and outfit, not for proportions.
+    - The fronts show no backpack. "Without the backpacks" most likely means removing the carry pack seen on C2–C4 in the field (see `Docs/QA/Camp-Field-2026-11-27/Field/Pack/Raw-backpack.md`).
   - These are references only. The Meshy `.glb` files in that folder are model binaries, and per Kaleb's security rule they are not to be copied into the public repo by this plan.
 - **Tools.** Kaleb: "Yes, make the attack tools the same size as the carried tools". The axe is **0.85 m at uniform S 0.446644** and the pickaxe is **0.98 m at uniform S 0.515017**, everywhere: hand, back and orbit/attack. The hit anchors are in model space, so reach doesn't change. The spec is `Docs/Design/tool-lengths-2026-11-30.md` on `compass/tool-lengths-2026-11-30` @be2221bf. The orbit-only alternative in that spec (0.7466 / 0.8375) is now withdrawn.
 - **Reference videos and lock:** `Docs/Design/ReferenceVideoLock/REFERENCE_VIDEO_LOCK.md` (on main and on 301f835a), plus the locked sequences in `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/` (`A-fishing-upgrade.mp4`, `B-axe-upgrade.mp4`, `B-camp-purchase.mp4`) on 301f835a. See also the schedule's Visual target list.
@@ -281,7 +289,7 @@ Q1–Q3 were answered on 2026-11-30 (quoted in §3 and §4).
     - (d) Move "done" to a realistic date from capacity, about Thu 2027-04-29 (range late Feb to early Aug 2027), and keep Dec 31 as a Fold7 checkpoint for L1–20.
     - *Recommended: (d).* It is the only option that keeps every ruling you've made (4K, the store, a few cosmetics, all 50 levels, the looping sandbox) without asking the team to hit a date the numbers don't support. Dec 31 stays a real challenge milestone for L1–20.
 - **Q5 — DECIDED.** Kaleb: "Yes, sims plus my Fold7 spot checks; full human no-spend runs continue afterward". *(Original: **Q5 — Pacing proof (for whichever "done" date you pick in Q8):** Is it OK if the 24–36 h $0 pacing is proven by automated balance sims plus your Fold7 spot checks, with full human $0 playthroughs continuing afterwards as data-only tuning? (a) Yes. (b) No, a full human $0 run must finish before "done". *Recommended: (a). Answer (b) adds roughly a week of play time before "done".*)*
-- **Q6 — 4K: OPEN, pending Kaleb.** Kaleb answered "Slip done until 4K/60 passes". That conflicts with Q8 ("…polish and 4K certification follow"), and Alfred is asking Kaleb which wins. Compass does not pick a side, and the 4K plan is unchanged until he answers. *(Original: **Q6 — If native 4K/60 isn't certified by the "done" date you pick in Q8:** (a) Slip "done" until 4K passes. (b) Count World 1 done and certify 4K in a follow-up build. *Recommended: (a), since 4K is part of launch per your ruling.*)*
+- **Q6 / 4K — DECIDED.** Kaleb: "Dec 31 counts as World 1 done; certify 4K/60 in a later build". *Superseded history:* Kaleb first answered Q6 "Slip done until 4K/60 passes", which conflicted with Q8, and the quote above resolves it. *(Original: **Q6 — If native 4K/60 isn't certified by the "done" date you pick in Q8:** (a) Slip "done" until 4K passes. (b) Count World 1 done and certify 4K in a follow-up build. *Recommended: (a), since 4K is part of launch per your ruling.*)*
 - **Q7 — DECIDED.** Kaleb: "Fold7 checks on Dec 11, 15, 21, 23 and 28-30". *(Original: **Q7 — Fold7 checks over the holidays:** Which days can you check builds on your Fold7 in December? (a) Dec 11, 15, 21, 23 and Dec 28–30 as planned. (b) Fewer, combining the late-December checks into one check on Mon Dec 28. *Recommended: (a). Under Q8 (b) or (d), the December checks cover L1–20.*)*
-- **Q9 — Launch cosmetics list and prices (T88):** Which set should ship at launch? (a) All five: coats "Ember" and "Spruce" $1.99 each, truck "Aurora" $2.99, garage paint "Aurora" $0.99 and campfire "Blue Ember" $0.99. (b) The first four (two coats, the truck and the garage), without the campfire tint. (c) Just three: the two coats and the truck. (d) A different list or different prices that you name. *Recommended: (b). Four items is "a few", each is one recolor of an existing kit, and Loom's load stays small.*
-- **Q10 — Testing real purchases:** Play Billing can't be tested on the sideloaded Fold7 APK. What should we do? (a) Create a Play internal test track only for licence-tester purchase tests. This is not a public release, and it needs your Play Console account. (b) Keep Play fully on hold: billing ships tested only against the fake adapter, and live purchase tests wait until you decide to publish. *Recommended: (a) once you're ready, because real refund and restore behavior can only be checked on a Play-installed build. Until then, (b) is the default and nothing is cut.*
+- **Q9 — DECIDED.** Kaleb: "Ship the Ember and Spruce coats at $1.99, Aurora truck paint at $2.99 and Aurora garage paint at $0.99, no campfire flame". T88 = CS1–CS4.
+- **Q10 — DECIDED.** Kaleb: "Keep Play fully on hold and test billing with a fake stand-in until I publish". Billing tests run on the fake adapter only, and real-Play verification (CS-P1) is post-publish.
