@@ -648,7 +648,7 @@
         "C8",
         "C9"
       ],
-      "release_scope": "post_launch"
+      "release_scope": "post_launch_except_T88_launch_cosmetics_slice"
     },
     "T35": {
       "name": "Store, billing and entitlement system",
@@ -1315,12 +1315,16 @@
       "Truck unloads what fits and keeps the rest aboard",
       "Truck blades are off by default in camp but can cut raiding wolves",
       "Keep the store and billing in launch",
-      "i will challenge the team to finish world 1 before 2027"
+      "i will challenge the team to finish world 1 before 2027",
+      "Allow a few priced cosmetics at launch after all",
+      "Character 1 is the Nov 26 bright blue 18617 look with belt and hip pouch",
+      "Survivors follow my Nov 27 Meshy fronts",
+      "Yes, make the attack tools the same size as the carried tools"
     ],
     "note_4k": "T68/T69 native 4K stay in the World 1 launch scope with their edges into T70. Certification runs on the Fold7 APK; PAD (T82) is not required for it.",
     "release_target": "T70 = World 1 Frozen Home Camp, local Levels 1-50, complete and verified on Kaleb's Galaxy Z Fold7 (APK from ksolo21-web/havenline-builds) with 4K certified (T67/T68/T69). Play release date: TBD by Kaleb.",
     "scope_contract": "Docs/Production/WorldProgression/2026-11-28-10x50/WORLD_PROGRESSION_CONTRACT.json sha256 dc14be6be6093851355d79ef095fd5a1de72520b9fbdf65d9cf4ce89422a6fa1 (same bytes the T12 preflight pins)",
-    "reserved_ids": "T71-T80 remain SOURCE_NOT_FOUND and are not used. New tasks use T81-T87; they live here, outside tasks{}, because validate_migration.py requires tasks{} to be exactly T01-T70.",
+    "reserved_ids": "T71-T80 remain SOURCE_NOT_FOUND and are not used. New tasks use T81-T88; they live here, outside tasks{}, because validate_migration.py requires tasks{} to be exactly T01-T70.",
     "post_launch_tasks": [
       "T25",
       "T26",
@@ -1345,7 +1349,7 @@
       "T61"
     ],
     "post_launch_unless_cosmetics_ship": [],
-    "cosmetic_only_rule": "Post-launch only (Kaleb 2026-11-30: \"No cosmetics at launch\"). When they ship, T34 Gems, T36 VIP and T40 sales may only sell clearly priced cosmetics, with no countdown pressure. Rewarded ads, if any, are opt-in only.",
+    "cosmetic_only_rule": "A few priced cosmetics at launch (Kaleb 2026-11-30: \"Allow a few priced cosmetics at launch after all\"), as T88 only: direct one-time non-consumable purchases, cosmetic only, no loot boxes, gacha, random rewards, hidden-content bundles, timers or urgency; price shown before purchase; every gameplay item earnable at $0. The rest of T34 Gems, T36 VIP and T40 sales stays post-launch, cosmetic-only with no countdown pressure when it ships. Rewarded ads, if any, are opt-in only.",
     "launch_pets": {
       "T24": "guardian dog",
       "T27": "owl",
@@ -1463,6 +1467,18 @@
         "release_scope": "optional_on_hold_until_kaleb_decides",
         "status": "ON_HOLD_OPTIONAL",
         "hold_note": "Kaleb 2026-11-30: \"im not posting to google immediately\". Play Console setup, the closed test and the production application are optional and on hold until Kaleb decides. They are not on the T70 build-complete path."
+      },
+      "T88": {
+        "alias": null,
+        "name": "Launch cosmetics set (minimal): 3-5 recolor/trim cosmetics of existing kits sold as one-time non-consumables, wardrobe/garage toggle, entitlement save + restore",
+        "owner_role": "Compass (design) + Loom (texture variants) + Forge (build) + Warden (CS-A1..A12)",
+        "dependencies": [
+          "T35",
+          "T41"
+        ],
+        "release_scope": "world1_launch",
+        "status": "PROPOSED",
+        "source": "Pulled from T34/T36/T40 per Kaleb 2026-11-30: \"Allow a few priced cosmetics at launch after all\""
       }
     },
     "additional_dependencies": {
@@ -1480,7 +1496,8 @@
         "T85"
       ],
       "T70": [
-        "T81"
+        "T81",
+        "T88"
       ]
     },
     "ordering_requirements": [
@@ -1492,8 +1509,11 @@
     "schedule": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md",
     "cosmetics_decision": {
       "date": "2026-11-30",
-      "owner_quote": "No cosmetics at launch",
-      "effect": "T34 Gems, T36 VIP and T40 sales are plain post-launch, with no launch-path edges. The pledge is unchanged: no energy walls, loot boxes, gacha or forced ads; only opt-in rewarded ads and priced cosmetics; World 1 completable at $0."
+      "owner_quote": "Allow a few priced cosmetics at launch after all",
+      "supersedes": "No cosmetics at launch (for a small set only)",
+      "effect": "Minimal cosmetics scope pulled from T34/T36/T40 into launch as T88; T70<-T88. T34 Gems currency/server economy, T36 VIP and T40 rotations/sales stay post-launch. Pledge unchanged.",
+      "proposed_set": "CS1 coat Ember $1.99; CS2 coat Spruce $1.99; CS3 truck paint Aurora $2.99; CS4 garage paint Aurora $0.99; CS5 optional hearth flame tint Blue Ember $0.99 (Kaleb chooses, PLAN_CONFLICTS Q9)",
+      "details": "Docs/Production/PLAN_CONFLICTS_2026-11-30.md section 1"
     },
     "play_hold_removed_edges_2026_11_30": {
       "T68": [
@@ -1508,7 +1528,7 @@
       ]
     },
     "world1_endgame": "No fixed ending: looping sandbox; demands, challenges and raids continue after L50 (see Docs/Production/PLAN_CONFLICTS_2026-11-30.md section 3).",
-    "store_at_launch": "T35 store and billing stay in launch (Kaleb). What it sells with no cosmetics is open question Q4 in PLAN_CONFLICTS_2026-11-30.md.",
+    "store_at_launch": "T35 store and billing stay in launch (Kaleb: \"Keep the store and billing in launch\") and sell the T88 cosmetics set via Google Play Billing one-time non-consumables; T41 scoped to receipt validation; live purchase testing needs a Play internal test track (Kaleb, Q10).",
     "milestones": {
       "recut_date": "2026-11-30",
       "owner_quote": "i will challenge the team to finish world 1 before 2027",
@@ -1541,7 +1561,13 @@
         "calendar_days_from_2026_12_01": "83-250 (best ~2027-02-21, midpoint ~2027-04-29, worst ~2027-08-07)",
         "available_by_2026_12_31": "31 days ~250-370 cycles ~12-37% of estimate",
         "decision": "PLAN_CONFLICTS_2026-11-30.md Q8"
-      }
+      },
+      "cosmetics_note": "Store, billing and the T88 cosmetics set are At risk (not cut) by Dec 31 at today's pace; see WORLD1_SCHEDULE capacity table."
+    },
+    "look_reference_targets": {
+      "character_1": "Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/ @74817145 (art/character-1-2026-11-26); 1.90 m",
+      "survivors": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/{Derived-roster-fronts.png,C2,C3,C4/front.png} @301f835a",
+      "tools": "Docs/Design/tool-lengths-2026-11-30.md @be2221bf: axe 0.85 m S 0.446644, pickaxe 0.98 m S 0.515017, carried and attack tools the same size"
     }
   }
 }

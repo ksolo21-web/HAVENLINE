@@ -2,9 +2,80 @@
 
 **Status:** proposed docs-only resolutions, pending Kaleb's merge approval. Where Kaleb's own words settle a conflict, it is marked **Decided** and quoted. Where they don't, it is a **Recommendation** with an **open question for Kaleb**, and it is not treated as decided.
 
-## 1. Cosmetics at launch — Decided
+## 1. Cosmetics at launch — Decided (revised): a few priced cosmetics ship at launch
 
-Kaleb: "No cosmetics at launch". T34 Gems, T36 VIP and T40 sales change from "post-launch unless cosmetics ship" to plain **post-launch**, with no launch-path edges (`DEPENDENCY_GRAPH.json` → `world1_launch_recut_2026_11_30.cosmetics_decision`). The pledge is unchanged: no energy walls, loot boxes, gacha or forced ads; only opt-in rewarded ads and priced cosmetics; World 1 completable at $0.
+**Kaleb, 2026-11-30: "Allow a few priced cosmetics at launch after all".** This reverses his earlier "No cosmetics at launch" for a **small set only**.
+
+- **Graph:** a new proposed task **T88 "Launch cosmetics set (minimal)"** holds the minimal cosmetics scope pulled from T34/T36/T40 (`DEPENDENCY_GRAPH.json` → `world1_launch_recut_2026_11_30.cosmetics_decision` and `proposed_tasks.T88`). The edge T70←T88 puts it on the launch path, and it depends on T35 (store/billing) and T41 (receipt validation).
+- **What moves into launch, and what stays post-launch:**
+  - **T34:** only the idea of a priced cosmetic catalog entry with a saved entitlement moves into launch. The Gems premium currency and the server-authoritative economy stay post-launch. Launch cosmetics are bought directly with money, not with a currency.
+  - **T36:** the VIP system stays post-launch. VIP is ongoing perks, which the launch set doesn't need.
+  - **T40:** the weekly, seasonal, holiday and sales rotations stay post-launch. Rotations and sales imply timers and urgency, which the launch set forbids.
+- **The pledge is unchanged:** no energy walls, loot boxes, gacha or forced ads; only opt-in rewarded ads and priced cosmetics; World 1 completable at $0.
+
+### Proposed launch cosmetics set (proposal for Kaleb; prices are Compass suggestions)
+
+Every item is purely cosmetic. **A camp flag/banner skin was considered but dropped:** 0.10.8 (301f835a) has no flag or banner asset to reuse, so it would need new art. None changes stats, speed, resources, damage, HP, capacity, raid behavior or progression. Each one reuses an existing kit as a recolor or trim, because Loom's art throughput is risk #2.
+
+| ID | Item | Reuses (existing kit) | Art work (Loom) | Suggested price (USD) |
+|---|---|---|---|---|
+| CS1 | **Character 1 coat colorway "Ember"** (deep red cloth, the same orange trim) | Character 1 18617 coat. The mesh, silhouette, belt, hip pouch and rig are unchanged; only the cloth albedo is recolored | 1 texture variant | $1.99 |
+| CS2 | **Character 1 coat colorway "Spruce"** (forest-green cloth, cream shearling kept) | Same as CS1 | 1 texture variant | $1.99 |
+| CS3 | **Snow truck paint job "Aurora"** (teal/violet body paint, white trim stripe) | Existing `HavenlineLevel1/assets/snow_truck/snow_truck.glb` (texture `snow_truck_Image_0.jpg`) on 301f835a. Damage decals and the HP readout stay visible on top | 1 texture variant | $2.99 |
+| CS4 | **Snow garage paint "Aurora"** (matching roof and trim colors for the truck's garage) | Existing `HavenlineLevel1/assets/snow_truck/snow_garage.glb` and its roof texture on 301f835a. Only the texture is recolored | 1 texture variant | $0.99 |
+| CS5 *(optional, the 5th item)* | **Campfire flame tint "Blue Ember"** | The color uniform of `HavenlineLevel1/assets/field_camp/hearth_flame.gdshader` on 301f835a only. Hearth tiers and upgrade looks are unchanged | Shader tint, no new mesh | $0.99 |
+
+Rules for every item:
+- **The default Character 1 look stays free.** It is the Nov 26 bright blue 18617 coat with belt and hip pouch (§11).
+- **Colorways keep the identity.** The silhouette, belt, pouch and face stay the same. The colors must stay readable against snow (no white-on-white).
+- **Each item is a direct purchase.** There are no loot boxes, gacha, random rewards, bundles with hidden contents, timers, countdowns, "limited time" labels, fake discounts or urgency.
+- **The price is shown clearly before buying.** The store shows the local price from Play's product details, and Play's own confirmation dialog is the only purchase step.
+- **Every gameplay item stays earnable at $0.** The store sells nothing that affects gameplay.
+- **A bought item can be switched on and off freely** in a wardrobe/garage menu, and the default look is always selectable.
+
+### Store and billing plan for the launch set (T35 + T41 + T88)
+
+- **Products:** Google Play Billing, **one-time non-consumable** in-app products, one product ID per item (for example `cos_c1_coat_ember`). No subscriptions, consumables or currency.
+- **Grant flow:**
+  - Grant only when the purchase state is PURCHASED. A PENDING purchase (for example a cash payment or a parent's approval) shows "pending" and grants nothing yet.
+  - **Acknowledge** every purchase promptly. Play automatically refunds purchases that aren't acknowledged within 3 days.
+- **Entitlements:**
+  - Saved locally in the save file as a set of product IDs plus purchase tokens. Adding this needs a save-version step through T84 and Forge's migration.
+  - **Restored from Play's purchase history** (a query of owned purchases) at every launch and from a "Restore purchases" button. Restore is idempotent: an entitlement is a set keyed by product ID, so restoring twice never grants twice.
+- **T41, scoped to receipt validation only** (§8):
+  - Verify the purchase signature against the app's Play public key, and check the token and product ID.
+  - Acknowledge correctly, never double-grant on restore, and handle refunds.
+  - Refund handling: if the owned-purchases query no longer returns an item (refunded or revoked), remove the entitlement and fall back to the free default look. Nothing else in the save changes.
+  - Server-side validation through the Play Developer API and the voided-purchases feed needs a server. That is deferred with T34 and is **not** needed for an offline single-player game.
+- **Parental clarity and refunds:**
+  - The store is a menu the player opens. It never pops up, is never part of onboarding, and never appears mid-raid.
+  - Each item shows a preview, the exact local price and "Cosmetic only — no gameplay effect".
+  - Play's own purchase dialog handles authentication and parental purchase approval for supervised (Family Link) accounts.
+  - A "Purchases & refunds" line links to Google Play's refund page.
+  - There are no prices in fake currency.
+- **Testing:**
+  - Play Billing can't be tested end to end on a sideloaded APK. The app must be installed from a Play track by a licence tester, and Play is on hold (Kaleb: "im not posting to google immediately").
+  - Until then, T35/T41/T88 are built and unit-tested with a fake billing adapter: the same interface, with scripted PURCHASED, PENDING, cancelled, refunded and restore responses.
+  - Live testing uses licence testers and test product IDs (and Play's static test responses where the Billing Library version still supports them) once an internal test track exists. **Creating that track is Kaleb's call (Q10).**
+
+### Acceptance tests (Warden)
+
+| ID | Test | Pass |
+|---|---|---|
+| CS-A1 | Each CS item applied vs the default: compare every gameplay stat (speed, HP, damage, capacity, cargo, raid timings, prices) across a scripted 10-min run | Identical logs; only render materials differ |
+| CS-A2 | Store screen shows the local price from product details before the purchase dialog | Price visible; no countdown/"limited"/random elements anywhere in the store |
+| CS-A3 | Fake adapter returns PURCHASED | Entitlement granted once; acknowledge called once |
+| CS-A4 | PENDING → later PURCHASED | Nothing granted while pending; granted once on completion |
+| CS-A5 | Cancelled / error | No grant, no crash, store returns to browse |
+| CS-A6 | Restore twice (launch + button) | Entitlement set unchanged; no duplicate grant |
+| CS-A7 | Refund/revoke (owned query no longer lists the item) | Entitlement removed; look falls back to default; rest of save unchanged |
+| CS-A8 | Bad signature / mismatched product ID | Rejected; no grant |
+| CS-A9 | Save round-trip and migration from the previous SAVE_VERSION | Entitlements persist; older saves load with an empty set |
+| CS-A10 | World 1 $0 run (T63) with the store never opened | Every level and gameplay item is reachable |
+| CS-A11 | The default 18617 look is selectable at all times, and items toggle on and off | Pass on Fold7 cover and inner screens |
+| CS-A12 *(live, after Kaleb's Q10)* | Licence-tester purchase, refund and restore on a Play internal-track build | Same results as CS-A3, A6 and A7 |
+
+*Superseded 2026-11-30:* Kaleb's earlier "No cosmetics at launch" (T34/T36/T40 plain post-launch) is kept for the record and now applies only to everything outside the T88 set.
 
 ## 2. Google Play — Decided (on hold)
 
@@ -87,9 +158,9 @@ PR #109 also has the warning name the threatened camp. That is not the "raid war
 
 Seven `next_action` strings said "T11 PREPARED", while the T11 row and the notes said APPROVED. All now read the same: lifecycle APPROVED (historical, HavenlineGodot 2026-09-22), with current work being the port onto 0.10.8 per `T11/CURRENT_STATUS_2026-11-30.md`. Validators: unchanged from baseline.
 
-## 7. T35 store and billing at launch — Kaleb: "Keep the store and billing in launch"; open question
+## 7. T35 store and billing at launch — Kaleb: "Keep the store and billing in launch"; resolved by "Allow a few priced cosmetics at launch after all"
 
-T35 stays in launch. Kaleb also said "No cosmetics at launch". Under the pledge, the store may only sell **clearly priced cosmetics** and offer **opt-in rewarded ads**; it may not sell energy, loot boxes or gacha, show forced ads, or sell pay-to-progress items (resources, skips, boosts, levels, VIP power). **Tension:** with no cosmetics at launch, the store has almost nothing pledge-compliant to sell. The only candidates are a no-gameplay-effect supporter pack, or a "no ad prompts" option, and that one only makes sense if opt-in rewarded ads ship. **A second tension:** with Play on hold, Google Play Billing can't be tested end to end on a sideloaded APK; it needs a Play-distributed build (internal testing or later). So T35 can be built and unit-tested, but live purchase testing waits on Kaleb's Play decision. → **Q4.**
+T35 stays in launch. *(Background: this section was written when Kaleb had said "No cosmetics at launch"; that has since been revised, see the resolution at the end of this section.)* Under the pledge, the store may only sell **clearly priced cosmetics** and offer **opt-in rewarded ads**; it may not sell energy, loot boxes or gacha, show forced ads, or sell pay-to-progress items (resources, skips, boosts, levels, VIP power). **Tension:** with no cosmetics at launch, the store has almost nothing pledge-compliant to sell. The only candidates are a no-gameplay-effect supporter pack, or a "no ad prompts" option, and that one only makes sense if opt-in rewarded ads ship. **A second tension:** with Play on hold, Google Play Billing can't be tested end to end on a sideloaded APK; it needs a Play-distributed build (internal testing or later). So T35 can be built and unit-tested, but live purchase testing waits on Kaleb's Play decision. → **Q4, answered:** "Allow a few priced cosmetics at launch after all". The store sells the T88 set (§1), and live testing waits on Q10.
 
 ## 8. T41 anti-cheat at launch — Recommendation: scope down to receipt validation
 
@@ -97,7 +168,7 @@ Havenline's World 1 is offline and single-player, with no leaderboards, trading 
 - Scope T41 at launch to **purchase integrity only**: verify the Play Billing purchase signature and token, acknowledge or consume correctly, keep entitlements idempotent so a restore can't grant twice, and recover safely from refunds.
 - Tolerate save edits without punishing them, and keep the T84 save suite's checks.
 - Defer economy-security, server and anomaly work to post-launch with T34.
-- If Kaleb picks Q4 (a), a hidden store, T41's receipt work ships with the store going live, not at World 1 build-complete.
+- With Q4 answered (a few priced cosmetics at launch), T41's receipt work ships at launch with T35 and T88. Acceptance tests CS-A3 to CS-A9 are in §1.
 
 This is a recommendation; the graph is not changed for T41.
 
@@ -151,11 +222,28 @@ Kaleb: "i will challenge the team to finish world 1 before 2027". The schedule's
 - **No Kaleb ruling is cut by default.** 4K ("4k need to be part of launch"), the store ("Keep the store and billing in launch"), a few priced cosmetics ("Allow a few priced cosmetics at launch after all") and the looping sandbox stay in. Any reduction is listed as an option in Q6 and Q8 for Kaleb to choose.
 - "What must be true", the ranked risks and the accelerated $0 balance-sim plan are in [the schedule](WORLD1_SCHEDULE_2026-11-30.md#what-must-be-true-to-hit-dec-31). Q5–Q7 apply to whichever target Kaleb picks in Q8.
 
+## 11. Look reference targets — Decided by Kaleb (relayed via Alfred, 2026-11-30)
+
+- **Character 1.** Kaleb: "Character 1 is the Nov 26 bright blue 18617 look with belt and hip pouch" (1.90 m). This is the free default look, and the CS1/CS2 colorways recolor only its cloth. The design README describes it as a royal-blue winter jacket, orange trim, cream shearling, navy scarf and right hip pouch. Files:
+  - Owner source and selected turnaround, on branch `art/character-1-2026-11-26`, pinned at commit `74817145ed7be6e8b9aef7eab1369d1e70112a64`:
+    - `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg`
+    - `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/selected/character-1-cardinal.png`
+    - `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/selected/character-1-oblique.png`
+    - `README.md` (the same folder)
+  - The same image, copied into QA on `alfred/t10-0108-save-regress-2026-11-30` @301f835a: `Docs/QA/Character-1-Fidelity-2026-11-26/References/18617-original.jpg`. The pin list is in `Docs/QA/Beta-T06-Character1-2026-11-28/Character-reference.json`.
+- **Survivors.** Kaleb: "Survivors follow my Nov 27 Meshy fronts". On `alfred/t10-0108-save-regress-2026-11-30` @301f835a:
+  - `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png` (the combined owner fronts)
+  - `…/Owner-identity/Meshy/C2/front.png`, `…/C3/front.png`, `…/C4/front.png`
+  - `…/Owner-identity/Meshy/Generation-receipt.json` (dated 2026-11-27, "derived from the owner's current compact C2, C3 and C4 redesign sheets")
+  - These are references only. The Meshy `.glb` files in that folder are model binaries, and per Kaleb's security rule they are not to be copied into the public repo by this plan.
+- **Tools.** Kaleb: "Yes, make the attack tools the same size as the carried tools". The axe is **0.85 m at uniform S 0.446644** and the pickaxe is **0.98 m at uniform S 0.515017**, everywhere: hand, back and orbit/attack. The hit anchors are in model space, so reach doesn't change. The spec is `Docs/Design/tool-lengths-2026-11-30.md` on `compass/tool-lengths-2026-11-30` @be2221bf. The orbit-only alternative in that spec (0.7466 / 0.8375) is now withdrawn.
+- **Reference videos and lock:** `Docs/Design/ReferenceVideoLock/REFERENCE_VIDEO_LOCK.md` (on main and on 301f835a), plus the locked sequences in `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/` (`A-fishing-upgrade.mp4`, `B-axe-upgrade.mp4`, `B-camp-purchase.mp4`) on 301f835a. See also the schedule's Visual target list.
+
 ## Open questions for Kaleb
 
 Q1–Q3 were answered on 2026-11-30 (quoted in §3 and §4).
 
-- **Q4 — answered by Kaleb: "Allow a few priced cosmetics at launch after all".** The hidden-store option below is withdrawn. The cosmetics list and the store/billing plan come in the next commit. Original question, kept for the record: **Launch store with no cosmetics (T35):** What should the store offer at launch? (a) Build and test the store and billing, but keep it hidden until cosmetics ship *(recommended)*; (b) one "Supporter pack" tip with no gameplay effect; (c) a "no ad prompts" option (only if opt-in rewarded ads ship); (d) allow a few priced cosmetics at launch after all.
+- **Q4 — answered by Kaleb: "Allow a few priced cosmetics at launch after all".** The hidden-store option below is withdrawn. The cosmetics list and the store/billing plan are in §1. Original question, kept for the record: **Launch store with no cosmetics (T35):** What should the store offer at launch? (a) Build and test the store and billing, but keep it hidden until cosmetics ship *(recommended)*; (b) one "Supporter pack" tip with no gameplay effect; (c) a "no ad prompts" option (only if opt-in rewarded ads ship); (d) allow a few priced cosmetics at launch after all.
 - **Q8 — What should "World 1 done" mean, given Forge's estimate?** (Forge estimates about 1 engineer-year, which at today's pace lands around late April 2027 at the midpoint, not Dec 31.)
   - (a) Keep Dec 31 as the target for a signed Fold7 build with L1–50 playable. Some systems ship basic (simple level templates, simple loop scaling), and polish and 4K certification follow.
   - (b) Make Dec 31 a "World 1 L1–20 complete" milestone on your Fold7. Full L1–50 moves to the Feb 12 fallback, which is still below Forge's estimate and at risk.
@@ -165,3 +253,5 @@ Q1–Q3 were answered on 2026-11-30 (quoted in §3 and §4).
 - **Q5 — Pacing proof (for whichever "done" date you pick in Q8):** Is it OK if the 24–36 h $0 pacing is proven by automated balance sims plus your Fold7 spot checks, with full human $0 playthroughs continuing afterwards as data-only tuning? (a) Yes. (b) No, a full human $0 run must finish before "done". *Recommended: (a). Answer (b) adds roughly a week of play time before "done".*
 - **Q6 — If native 4K/60 isn't certified by the "done" date you pick in Q8:** (a) Slip "done" until 4K passes. (b) Count World 1 done and certify 4K in a follow-up build. *Recommended: (a), since 4K is part of launch per your ruling.*
 - **Q7 — Fold7 checks over the holidays:** Which days can you check builds on your Fold7 in December? (a) Dec 11, 15, 21, 23 and Dec 28–30 as planned. (b) Fewer, combining the late-December checks into one check on Mon Dec 28. *Recommended: (a). Under Q8 (b) or (d), the December checks cover L1–20.*
+- **Q9 — Launch cosmetics list and prices (T88):** Which set should ship at launch? (a) All five: coats "Ember" and "Spruce" $1.99 each, truck "Aurora" $2.99, garage paint "Aurora" $0.99 and campfire "Blue Ember" $0.99. (b) The first four (two coats, the truck and the garage), without the campfire tint. (c) Just three: the two coats and the truck. (d) A different list or different prices that you name. *Recommended: (b). Four items is "a few", each is one recolor of an existing kit, and Loom's load stays small.*
+- **Q10 — Testing real purchases:** Play Billing can't be tested on the sideloaded Fold7 APK. What should we do? (a) Create a Play internal test track only for licence-tester purchase tests. This is not a public release, and it needs your Play Console account. (b) Keep Play fully on hold: billing ships tested only against the fake adapter, and live purchase tests wait until you decide to publish. *Recommended: (a) once you're ready, because real refund and restore behavior can only be checked on a Play-installed build. Until then, (b) is the default and nothing is cut.*

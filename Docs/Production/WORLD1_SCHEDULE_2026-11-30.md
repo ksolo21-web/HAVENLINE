@@ -38,7 +38,7 @@ Kaleb's store and a few priced cosmetics stay in. **Forge estimates about 1 engi
 | **Engine: T11 camp completion** | **At risk** | The port onto 0.10.8 is in progress, and the overlay files differ from 0.10.8. |
 | **Engine: T12 L1–50 from data, with save migrations** | **At risk** | The schema, loader and L1–10 records fit. Templates for the 16 "needs new system" facts plus migrations across 50 levels make the bulk of the estimate. |
 | **Engine: native 60/30, plus 4K certified (Kaleb: "4k need to be part of launch")** | **Won't fit at today's pace** | Sustained Fold7 performance under late-World-1 load, plus T67/T68/T69 certification. Visual and 4K approval loops took weeks in history (T05: about a month). |
-| **Store, billing and a few priced cosmetics** (Kaleb: "Keep the store and billing in launch", "Allow a few priced cosmetics at launch after all") | **At risk** | Billing integration, plus 3–5 cosmetic items from Loom alongside the 4K asset load. |
+| **Store, billing and a few priced cosmetics** (T35 + T41 receipt validation + T88 set; Kaleb: "Keep the store and billing in launch", "Allow a few priced cosmetics at launch after all") | **At risk** (not cut) | Billing integration, plus 3–5 recolors of existing kits from Loom alongside the 4K load. Live purchase tests can't run on a sideloaded APK until Kaleb decides on an internal test track (Q10). |
 | **Band L1–10** (Dec 11) | **Fits** | Existing templates, the T11 port and the economy model v1. |
 | **Band L11–20** | **At risk** | Needs the route, conveyor, garage and fuel templates, plus VC01. |
 | **Band L21–30** | **At risk** | Needs the T16–T20 production, counter and customer templates. |
@@ -54,6 +54,11 @@ The band dates below are the **Dec 31 plan if Kaleb picks Q8 (a) or (c)**. Under
 - **Calendar.** Agents work every day, including weekends and Dec 24–25. Kaleb's Fold7 sign-offs are planned on working days and avoid Dec 24–25.
 
 ## Visual target
+
+**Look reference targets (Kaleb, relayed via Alfred, 2026-11-30; full paths in [PLAN_CONFLICTS §11](PLAN_CONFLICTS_2026-11-30.md)):**
+- "Character 1 is the Nov 26 bright blue 18617 look with belt and hip pouch" (1.90 m). Source: `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/` (`sources/18617-original.jpg`, `selected/character-1-cardinal.png`, `selected/character-1-oblique.png`) on `art/character-1-2026-11-26` @74817145.
+- "Survivors follow my Nov 27 Meshy fronts": `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png` and `C2/`, `C3/`, `C4/front.png` on `alfred/t10-0108-save-regress-2026-11-30` @301f835a.
+- "Yes, make the attack tools the same size as the carried tools": axe 0.85 m (S 0.446644) and pickaxe 0.98 m (S 0.515017), uniform scale everywhere. Spec: `Docs/Design/tool-lengths-2026-11-30.md` on `compass/tool-lengths-2026-11-30` @be2221bf.
 
 **Visual target (definitive list being compiled by Loom).** Kaleb, 2026-11-30: "The reference videos and images are on github to that we should be matching". The reference videos and images in the repo are the visual target. Art (Loom) and 4K certification (T68/T69) must match them. Folders found with `git ls-files`/`git ls-tree` for mp4/mov/webm/png/jpg in reference-type folders:
 - Reference videos: these are not on `main`. They are on the Codex HavenlineLevel1 branches, e.g. `alfred/t10-0108-save-regress-2026-11-30`. The authority doc `Docs/Design/ReferenceVideoLock/REFERENCE_VIDEO_LOCK.md` is also on main.
