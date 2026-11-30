@@ -36,10 +36,12 @@ These are owner-approved adaptations. They control the features they name. Score
 ### Changelog
 
 1. **Character heights.** The player (Character 1 / Coat A) is 1.90 m. Hired survivors and companions 2–4 are 1.75 m. Source: Kaleb in Alfred's chat, 2026-11-30: "i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter." Kaleb also confirmed the 1.90 m player height to Warden directly the same day.
-2. **Hand reference.** The required closed-hand reference is the contact-limited fist (`fist_cf`), where the fingers close until first contact and stop. It replaces the strict full fist. Source: Kaleb confirmed this to Warden directly, 2026-11-30. Warden's stated expectation, which this policy encodes, was: "fingers stop at first contact with no penetration, a near-zero gap at the contact, and no stretch regression compared with the rest pose."
-3. **Tool grips.** Grips are scored on natural seating at contact. A full wrap is not required. Source: Kaleb, 2026-11-30: "The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly."
-4. **Tool models.** Use Kaleb's Meshy tool models exactly as he authored them, at their real handle thickness. Never thin or re-thicken the handles. Source: Kaleb: "do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy." Model binaries stay out of the public repo.
+2. **Hand reference.** The required closed-hand reference is the contact-limited fist (`fist_cf`), where the fingers close until first contact and stop. It replaces the strict full fist. Source: Kaleb confirmed this to Warden directly, 2026-11-30. Warden's stated expectation, which this policy encodes, was: "fingers stop at first contact with no penetration, a near-zero gap at the contact, and no stretch regression compared with the rest pose." The numeric `fist_cf` floors were confirmed by Warden on 2026-11-30 (see §2).
+3. **Tool grips.** Grips are scored on natural seating at contact. A full wrap is not required. Source: Kaleb, 2026-11-30: "The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly." Machine floors were confirmed by Warden on 2026-11-30 (see §3).
+4. **Tool models.** Use Kaleb's Meshy tool models exactly as he authored them, with no thinning or re-thickening by the team. Source, Kaleb, 2026-11-30, quoted exactly: "Also do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy. The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly." Resolved on 2026-11-30 by Kaleb's answered card in Alfred's chat: "My Meshy tools exactly as I made them." Loom's `axe-thin-grip.glb` is not a Kaleb Meshy file and is not to be used.
 5. **Carry crate.** The chin-based hold rule from commit `41e3494896614c16a4a0a36cec6745c5ba5677aa` (`Docs/Design/carry-crate-spec.md` on `compass/carry-crate-spec-2026-11-30`) is folded into this policy.
+6. **Warden confirmation, 2026-11-30 (revision r2).** Warden confirmed the `fist_cf` machine floors, added a 1.0 mm maximum contact gap, and added matching grip machine floors. The `model_binaries_in_public_repo` key that appeared in revision r1 is removed from this policy and this standard for lack of a Kaleb quote in the decisions log. Leaving that rule out of the policy is intentional; Alfred holds it as a standing team rule for the repo, but it is not a cited policy requirement here.
+7. **Signoff template.** `Docs/Production/FINAL_VISUAL_SIGNOFF_TEMPLATE.json` now names policy ID `havenline-reference-acceptance-2026-11-30`. Dated 2026-11-27 freeze and binding snapshots are left unedited.
 
 ### 1. Canonical heights
 
@@ -58,24 +60,32 @@ The closed-hand reference is the contact-limited fist (`fist_cf`): the fingers c
 - a near-zero gap at the contact;
 - no stretch regression against the rest pose.
 
-**Measurement method.** The 2026-11-27 standard published no intersection-count, penetration-depth, or stretch-p99 pass numbers. Reviews reuse the measurement method already used on the Coat A hand-fix evidence: non-adjacent triangle–triangle intersection counts per hand (left and right), penetration depth in millimetres at intersecting pairs, and stretch p99 of the deformed surface compared with the rest pose of the same mesh (Warden `measure.py` and the Coat A intersection / stretch tools). Do not invent a new measurement method.
+**Measurement method.** The 2026-11-27 standard published no intersection-count, penetration-depth, or stretch-p99 pass numbers. Reviews reuse the measurement method already used on the Coat A hand-fix evidence and Warden's `measure.py`: non-adjacent triangle–triangle intersection counts per hand (left and right), penetration depth in millimetres at 0.1 mm resolution, stretch p99 of the deformed surface compared with the rest pose of the same mesh, and the closest distance from each finger pad to the surface it contacts. The `fist_cf` search tolerance used to *generate* a contact-limited pose is not itself a pass floor.
 
-**Proposed numeric pass criteria — proposed, Warden to confirm.** Because the prior standard had no official numeric floors for this test, the following are proposed and are not in force until Warden confirms them:
+**Numeric pass criteria — confirmed by Warden, 2026-11-30:**
 
-- Intersection count for finger-on-finger and finger-on-palm contacts in `fist_cf` is 0, except intersections already present in the rest pose of the same mesh (pre-existing source folds). Any intersection that appears only in the closed pose fails.
-- Maximum penetration depth of pose-new intersections is 0 mm.
-- Contact gap: first-contact sites must be visually closed in the required close-ups, with no floating air gap. A numeric maximum gap in millimetres is not set here; Warden should confirm one from the existing contact-distance measurement if a machine floor is needed.
-- Stretch: `fist_cf` stretch p99 is less than or equal to the rest-pose stretch p99 on the same mesh (no regression), using the same p99 method as the Coat A evidence.
-
-The `fist_cf` search tolerance used to *generate* a contact-limited pose is not itself a pass floor.
+- **0 new intersections.** Pre-existing rest-pose intersections are exempt only if they are listed by triangle pair and get no deeper in the pose. Any intersection that appears only in the closed pose, or a rest-pose pair that gets deeper, fails.
+- **0 mm new penetration**, measured at 0.1 mm resolution with `measure.py`.
+- **Stretch p99** for `fist_cf` must be no higher than the rest-pose stretch p99 on the same mesh. If that proves physically unreachable for a closed hand, changing it is Kaleb's call only, not Warden's or the artist's.
+- **Maximum contact gap of 1.0 mm**, measured as the closest distance from each finger pad to the surface it contacts. Without this floor, a finger hovering a few millimetres away would pass as contact.
 
 ### 3. Tool grips — natural seating at contact
 
 Score tool grips on natural seating at contact. The palm and fingers sit on the real handle and stop at contact. There must be no clipping (penetration into the handle) and no floating (a visible gap between hand and handle). A full wrap is **not** required. A naturally seated contact that does not fully encircle a thick or thin handle does not fail on that account.
 
+**Machine floors — confirmed by Warden, 2026-11-30:**
+
+- **0 mm penetration** into the handle, measured at 0.1 mm resolution with `measure.py`.
+- The palm and each finger pad facing the handle must be within **1.0 mm** of it (closest distance).
+- Close-up renders at the in-game camera are also required.
+
 ### 4. Tool models — authored Meshy handles
 
-Use Kaleb's Meshy tool models exactly as he authored them, at their real handle thickness. Never thin a handle to make a wrap easier, and never re-thicken a handle. Model binaries stay out of the public repo; this revision adds none. Already-committed runtime tool files are not removed by this policy; new or replacement tool sources follow the Meshy originals and this no-thinning rule.
+Use Kaleb's Meshy tool models exactly as he authored them, with no thinning or re-thickening by the team. Resolved on 2026-11-30 by Kaleb's answered card in Alfred's chat: **"My Meshy tools exactly as I made them."** Loom's `HavenlineLevel1/assets/tools/axe-thin-grip.glb` is **not** to be used. That file is Loom's 32–38 mm thinned derivative, committed in `6d35d68b` on `alfred/c1-coatA-handfix-2026-11-30`; it is not a Kaleb Meshy file.
+
+Kaleb's exact earlier wording, 2026-11-30: "Also do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy. The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly."
+
+The exact Meshy axe file is still to be confirmed by Kaleb. The candidate, by filename, hash, and earlier QA provenance, is `HavenlineLevel1/assets/tools/axe-meshy.glb`, added in commit `73d79cb50311e1818bfb8545c60ad846c18641ef`, sha256 `a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064`. That identification is marked **to be confirmed by Kaleb**. Already-committed runtime tool files are not removed by this policy; new or replacement tool sources follow the Meshy originals and this no-thinning rule.
 
 ### 5. Carry crate — chin-based hold
 
@@ -129,8 +139,9 @@ The original task identities, dependencies, lifecycle states, ownership, rejecte
 
 Changed:
 
-- Policy ID `havenline-reference-acceptance-2026-11-27` is replaced by `havenline-reference-acceptance-2026-11-30` in this standard and in `REFERENCE_ACCEPTANCE_POLICY.json`. This revision supersedes the 2026-11-27 policy only once Kaleb merges it to `main`.
-- Added the 2026-11-30 decisions / changelog and the five owner-approved adaptations: two-height character standard; `fist_cf` replacing the strict fist, with qualitative pass criteria and proposed numeric thresholds marked for Warden to confirm; natural-seating tool grips with no full-wrap requirement; Meshy tool models at authored handle thickness, never thinned, binaries kept out of the public repo; chin-based carry-crate rule from `41e34948`.
+- Policy ID `havenline-reference-acceptance-2026-11-27` is replaced by `havenline-reference-acceptance-2026-11-30` in this standard, in `REFERENCE_ACCEPTANCE_POLICY.json`, and in `FINAL_VISUAL_SIGNOFF_TEMPLATE.json`. This revision supersedes the 2026-11-27 policy only once Kaleb merges it to `main`.
+- Added the 2026-11-30 decisions / changelog and the five owner-approved adaptations: two-height character standard; `fist_cf` replacing the strict fist; natural-seating tool grips with no full-wrap requirement; Meshy tool models as authored, never thinned or re-thickened; chin-based carry-crate rule from `41e34948`.
+- Revision r2: `fist_cf` numeric floors are confirmed by Warden, 2026-11-30 (0 new intersections with listed rest-pose pairs exempt only if they get no deeper; 0 mm new penetration at 0.1 mm resolution with `measure.py`; stretch p99 no higher than rest, changeable only by Kaleb if unreachable; maximum contact gap 1.0 mm from each finger pad). Grip machine floors were added the same way (0 mm handle penetration at 0.1 mm resolution; palm and each facing finger pad within 1.0 mm; plus in-game-camera close-ups). The `model_binaries_in_public_repo` key from revision r1 was removed for lack of a Kaleb quote. Kaleb resolved the tool-model question on 2026-11-30: "My Meshy tools exactly as I made them." Loom's `axe-thin-grip.glb` is not to be used. `axe-meshy.glb` is the candidate Meshy axe, to be confirmed by Kaleb.
 - Rejection examples now spell out the height, grip, handle-thickness and crate-top failures those rulings create, and they no longer treat a non-wrapping but naturally seated grip as "incorrect grip" by itself.
 
 Unchanged:
@@ -140,7 +151,7 @@ Unchanged:
 - Evidence requirements, independent review, C5 full-cycle rule, historical receipt pins, task identities, and enforcement boundaries.
 - Historical receipt SHA-256 values in the policy JSON, and every other policy field not named above.
 
-Other repository files that still name the 2026-11-27 policy ID or the SHA-256 of the 2026-11-27 blobs are left untouched. They stay bound to the policy that is still on `main` until Kaleb merges this revision.
+Dated 2026-11-27 freeze and binding snapshots that still pin the 2026-11-27 policy SHA-256 are left unedited.
 
 ## Use on the current candidate
 

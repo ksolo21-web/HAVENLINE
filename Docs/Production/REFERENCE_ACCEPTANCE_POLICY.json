@@ -119,17 +119,31 @@
       "prior_standard_had_numeric_floors": false,
       "reuse": [
         "non-adjacent triangle-triangle intersection counts per hand (left and right)",
-        "penetration depth in millimetres at intersecting triangle pairs",
-        "stretch p99 of the deformed surface compared with the rest pose of the same mesh"
+        "penetration depth in millimetres at 0.1 mm resolution with measure.py",
+        "stretch p99 of the deformed surface compared with the rest pose of the same mesh",
+        "closest distance from each finger pad to the surface it contacts"
       ],
       "existing_tools": "Warden measure.py and the Coat A intersection / stretch tools. Do not invent a new measurement method. The fist_cf search tolerance used to generate a contact-limited pose is not itself a pass floor."
     },
-    "proposed_numeric_pass_criteria": {
-      "status": "proposed, Warden to confirm",
-      "intersection_count": "0 for finger-on-finger and finger-on-palm contacts in fist_cf, except intersections already present in the rest pose of the same mesh (pre-existing source folds). Any intersection that appears only in the closed pose fails.",
-      "maximum_penetration_depth_mm": 0,
-      "contact_gap_mm": "not set; first-contact sites must be visually closed in the required close-ups, with no floating air gap. Warden should confirm a numeric maximum gap from the existing contact-distance measurement if a machine floor is needed.",
-      "stretch": "fist_cf stretch p99 is less than or equal to the rest-pose stretch p99 on the same mesh (no regression), using the same p99 method as the Coat A evidence."
+    "numeric_pass_criteria": {
+      "status": "confirmed by Warden, 2026-11-30",
+      "new_intersections": {
+        "allowed": 0,
+        "rest_pose_exemption": "Pre-existing rest-pose intersections are exempt only if they are listed by triangle pair and get no deeper in the pose. Any intersection that appears only in the closed pose, or a rest-pose pair that gets deeper, fails."
+      },
+      "new_penetration_mm": {
+        "maximum": 0,
+        "resolution_mm": 0.1,
+        "tool": "measure.py"
+      },
+      "stretch_p99": {
+        "rule": "fist_cf stretch p99 must be no higher than rest-pose p99 on the same mesh",
+        "if_physically_unreachable": "Changing this floor is Kaleb's call only, not Warden's or the artist's."
+      },
+      "maximum_contact_gap_mm": {
+        "maximum": 1.0,
+        "measurement": "closest distance from each finger pad to the surface it contacts"
+      }
     }
   },
   "tool_grips": {
@@ -139,14 +153,40 @@
     "floating_visible_gap_allowed": false,
     "full_wrap_required": false,
     "source_date": "2026-11-30",
-    "source_quote": "The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly."
+    "source_quote": "The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly.",
+    "machine_floors": {
+      "status": "confirmed by Warden, 2026-11-30",
+      "handle_penetration_mm": {
+        "maximum": 0,
+        "resolution_mm": 0.1,
+        "tool": "measure.py"
+      },
+      "palm_and_finger_pad_clearance_mm": {
+        "maximum": 1.0,
+        "measurement": "the palm and each finger pad facing the handle must be within 1.0 mm of it (closest distance)"
+      },
+      "required_evidence": "close-up renders at the in-game camera",
+      "full_wrap_required": false
+    }
   },
   "tool_models": {
     "authority": "Kaleb's Meshy tool models, exactly as authored",
-    "handle_thickness": "real authored thickness; never thin or re-thicken",
-    "model_binaries_in_public_repo": false,
-    "already_committed_runtime_tools": "not removed by this policy; new or replacement tool sources follow the Meshy originals and the no-thinning rule",
-    "source_quote": "do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy."
+    "handle_thickness": "real authored thickness; no thinning or re-thickening by the team",
+    "already_committed_runtime_tools": "not removed by this policy; new or replacement tool sources follow the Meshy originals and the no-thinning rule. axe-thin-grip.glb is not to be used.",
+    "source_quote": "Also do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy. The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly",
+    "resolved_2026_11_30": {
+      "status": "resolved",
+      "date": "2026-11-30",
+      "kaleb_answered_card_in_alfred_chat": "My Meshy tools exactly as I made them",
+      "loom_axe_thin_grip": "HavenlineLevel1/assets/tools/axe-thin-grip.glb is not a Kaleb Meshy file and is not to be used. It is Loom's 32-38 mm thinned derivative, committed in 6d35d68b on alfred/c1-coatA-handfix-2026-11-30."
+    },
+    "kaleb_meshy_axe_file": {
+      "status": "to be confirmed by Kaleb",
+      "candidate_path": "HavenlineLevel1/assets/tools/axe-meshy.glb",
+      "candidate_added_in": "73d79cb50311e1818bfb8545c60ad846c18641ef",
+      "candidate_sha256": "a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064",
+      "basis": "Filename (axe-meshy.glb), addition in 73d79cb5 with pickaxe-meshy.glb, and earlier QA provenance that records this sha256 as the approved Meshy axe. Not confirmed by Kaleb as the exact Meshy source file."
+    }
   },
   "carry_crate": {
     "source_commit": "41e3494896614c16a4a0a36cec6745c5ba5677aa",
@@ -193,33 +233,40 @@
     {
       "date": "2026-11-30",
       "id": "hand_reference_fist_cf",
-      "ruling": "The contact-limited fist (fist_cf), where the fingers close until first contact and stop, replaces the strict full fist. Pass: no finger-on-finger or finger-on-palm penetration, a near-zero gap at the contact, and no stretch regression against the rest pose.",
-      "source": "Kaleb confirmed it to Warden directly, 2026-11-30. Warden's stated expectation is quoted in hand_reference.warden_expectation. Numeric thresholds in hand_reference.proposed_numeric_pass_criteria are proposed, Warden to confirm."
+      "ruling": "The contact-limited fist (fist_cf), where the fingers close until first contact and stop, replaces the strict full fist. Numeric floors confirmed by Warden, 2026-11-30: 0 new intersections (rest-pose pairs exempt only if listed by triangle pair and no deeper in the pose); 0 mm new penetration at 0.1 mm resolution with measure.py; fist_cf stretch p99 no higher than rest-pose p99 on the same mesh (if physically unreachable, changing it is Kaleb's call only); maximum contact gap 1.0 mm, closest distance from each finger pad to the surface it contacts.",
+      "source": "Kaleb confirmed the contact-limited fist to Warden directly, 2026-11-30. Warden confirmed the numeric floors on 2026-11-30 in review of b91c8165."
     },
     {
       "date": "2026-11-30",
       "id": "tool_grips_natural_seating",
-      "ruling": "Tool grips are scored on natural seating at contact. Palm and fingers sit on the real handle and stop at contact, with no clipping and no floating. A full wrap is not required.",
-      "source": "Kaleb, 2026-11-30: \"The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly.\""
+      "ruling": "Tool grips are scored on natural seating at contact. Palm and fingers sit on the real handle and stop at contact, with no clipping and no floating. A full wrap is not required. Machine floors confirmed by Warden, 2026-11-30: 0 mm penetration into the handle at 0.1 mm resolution; the palm and each finger pad facing the handle within 1.0 mm of it; plus close-up renders at the in-game camera.",
+      "source": "Kaleb, 2026-11-30: \"The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly.\" Warden confirmed the machine floors on 2026-11-30 in review of b91c8165."
     },
     {
       "date": "2026-11-30",
       "id": "tool_models_meshy_authored",
-      "ruling": "Use Kaleb's Meshy tool models exactly as he authored them, at their real handle thickness. Never thin or re-thicken the handles. Model binaries stay out of the public repo.",
-      "source": "Kaleb: \"do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy.\""
+      "ruling": "Use Kaleb's Meshy tool models exactly as he authored them, with no thinning or re-thickening by the team. Loom's HavenlineLevel1/assets/tools/axe-thin-grip.glb (6d35d68b on alfred/c1-coatA-handfix-2026-11-30, Loom's 32-38 mm derivative) is not a Kaleb Meshy file and is not to be used. The candidate for Kaleb's Meshy axe, to be confirmed by Kaleb, is HavenlineLevel1/assets/tools/axe-meshy.glb (73d79cb5, sha256 a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064).",
+      "source": "Kaleb, 2026-11-30, quoted exactly: \"Also do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy. The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly.\" Resolved 2026-11-30 by Kaleb's answered card in Alfred's chat: \"My Meshy tools exactly as I made them.\""
     },
     {
       "date": "2026-11-30",
       "id": "carry_crate_chin_based",
       "ruling": "Crate top sits at measured chin - 0.06 m on each rig. Pass window is chin - 0.10 m to chin - 0.03 m. On Coat A, chin is 1.565 m, top 1.505 m, hold center 1.40 m, window 1.465-1.535 m. The crate is cargo_crate.glb at x0.418848, 40 x 20.5 x 29.5 cm. Survivor chins are measured on each rig, never scaled. No face occlusion and no coat or hand intersection. A 1.30 m placement fails.",
       "source": "Commit 41e3494896614c16a4a0a36cec6745c5ba5677aa (Docs/Design/carry-crate-spec.md on compass/carry-crate-spec-2026-11-30)."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "r2_warden_floors_and_binaries_key_removed",
+      "ruling": "Revision r2: fist_cf and grip numeric floors as confirmed by Warden are in force. The model_binaries_in_public_repo key from revision r1 is removed from this policy and the standard for lack of a Kaleb quote in the decisions log. Leaving that rule out of the policy is intentional; Alfred holds it as a standing team rule for the repo, but it is not a cited policy requirement here.",
+      "source": "Warden review of b91c8165, 2026-11-30; Alfred 2026-11-30: if not cited in the policy without a quote, leave it out of the policy, but it still applies to the repo."
     }
   ],
   "diff_summary": {
     "changed": [
       "policy_id is now havenline-reference-acceptance-2026-11-30; effective_date is 2026-11-30; authority text now also names the 2026-11-30 rulings.",
       "Added supersedes_policy_id, supersession, canonical_character_heights, hand_reference, tool_grips, tool_models, carry_crate, decisions, and this diff_summary.",
-      "This revision supersedes havenline-reference-acceptance-2026-11-27 only once Kaleb merges it to main."
+      "Revision r2: fist_cf numeric floors confirmed by Warden (including 1.0 mm maximum contact gap); grip machine floors added; model_binaries_in_public_repo removed for lack of a Kaleb source; tool_models records Kaleb's 2026-11-30 card answer and that axe-thin-grip.glb is not to be used.",
+      "This revision supersedes havenline-reference-acceptance-2026-11-27 only once Kaleb merges it to main. FINAL_VISUAL_SIGNOFF_TEMPLATE.json is updated to the new policy ID in the same revision; dated 2026-11-27 snapshots are unedited."
     ],
     "unchanged": [
       "schema_version remains 1.",
