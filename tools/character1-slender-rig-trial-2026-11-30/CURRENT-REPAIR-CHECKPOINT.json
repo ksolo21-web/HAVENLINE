@@ -1,6 +1,6 @@
 {
   "status": "UNAPPROVED_REPAIR_CHECKPOINT",
-  "updated_utc": "2026-11-30T14:28:04.568460+00:00",
+  "updated_utc": "2026-11-30T14:45:18.037421+00:00",
   "milestones": {
     "verified": 2,
     "required": 4,
@@ -49,12 +49,12 @@
       "trial_01": "evidence/rig_v05/moderate_run_fit/trial_01",
       "status": "STYLE_SUPPORTED_SMALL_FOREFOOT_SLIP",
       "trial_02": "evidence/rig_v05/moderate_run_fit/trial_02",
-      "trial_02_status": "ACTUAL_ROLLING_CONTACT_CORRECTION_UNDER_REVIEW"
+      "trial_02_status": "BOUNDED_INDEPENDENT_CONTACT_STYLE_PASS_PENDING_COMBINED_EXPORT"
     },
     "knees": "Half-angle support and separate115-degree probe; combined current-hash review pending",
     "boots": "170mm shaft blend; loaded-forefoot support refinement in progress",
-    "arms": "Separate shoulder/elbow half-angle helper trials; not integrated",
-    "hands": "Topology-correct digit fields; functional thumb/target-finger opposition and cap clearance remain blocking"
+    "arms": "Arm half-angle v02 clears sampled new arm contacts; inherited collar strain is under independent review. v03/v04 collar edits are not selected.",
+    "hands": "Five-sample CMC helper proposal clears functional Index-pinch thumb contacts; grip/web, Left Index DIP and Little reach remain blocking. No full-hand pass."
   },
   "rejected_alternatives": {
     "garment_layer_prototypes": "v02_closed andv03_closed both have static crossings; never use as approved geometry",
@@ -72,5 +72,16 @@
     "archive": "Slender-Character1-Checkpoint-v05-Unapproved.zip",
     "library_file_id": "libfile_61f70f45f8248191b13174279840954b",
     "archive_sha256": "0d2be4b1b8ccf39a05d82e93f74b72d69d07fda6a275c69560a5b353e23f662f"
+  },
+  "combined_builder": {
+    "path": "local_rig/build_combined_candidate.py",
+    "status": "READY_MECHANICAL_ONLY_NO_EXPORT",
+    "required_clips": 7,
+    "compatibility_fixture_joints": 84,
+    "note": "Named helper remapping supports further explicit helpers; provisional fixture is not an approved candidate."
+  },
+  "last_code_checkpoint": {
+    "commit": "2c09a731674c781fbaa18f07f538e97162c62b52",
+    "status": "Later changes being checkpointed"
   }
 }

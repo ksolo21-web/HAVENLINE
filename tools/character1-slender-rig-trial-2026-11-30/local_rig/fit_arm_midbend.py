@@ -13,12 +13,17 @@ from render_glb import render,sheet
 def smooth(x):x=np.clip(x,0,1);return x*x*(3-2*x)
 
 def main():
- out=ROOT/'evidence/rig_v05/arm_midbend_fit_v02';out.mkdir(exist_ok=True);motion=J.JogMotion();m=motion.model;prior=np.load(ROOT/'evidence/rig_v05/continuous_hip_field_v02/weights.npz');n=len(m.pos);names=[j['name'] for j in motion.js]+['ElbowMid.L','ElbowMid.R'];ids={s:i for i,s in enumerate(names)};base=np.zeros((n,len(names)));np.add.at(base,(np.arange(n)[:,None],prior['joints']),prior['weights']);dense=base.copy();x,y,z=m.pos.T
+ out=ROOT/'evidence/rig_v05/arm_midbend_fit_v04';out.mkdir(exist_ok=True);motion=J.JogMotion();m=motion.model;prior=np.load(ROOT/'evidence/rig_v05/continuous_hip_field_v02/weights.npz');n=len(m.pos);names=[j['name'] for j in motion.js]+['ElbowMid.L','ElbowMid.R'];ids={s:i for i,s in enumerate(names)};base=np.zeros((n,len(names)));np.add.at(base,(np.arange(n)[:,None],prior['joints']),prior['weights']);dense=base.copy();x,y,z=m.pos.T
  # The old support followed the full upper arm and extended near the elbow.
  # Its new half-shoulder semantics must not be applied to those old distal
  # weights. Restore their upper-arm support before assigning the new field.
  for side in ['L','R']:
   dense[:,ids['UpperArm.'+side]]+=dense[:,ids['SleeveSupport.'+side]];dense[:,ids['SleeveSupport.'+side]]=0
+  # The measured upper sleeve ends below the high collar. Old heat weights
+  # still placed 40-58% upper-arm mass on adjacent collar rows at Y~.552,
+  # stretching those source folds when the arms lowered. Smoothly transfer
+  # that misplaced arm support to the upper chest over the actual collar.
+  collar=smooth((y-.46)/.10)*(1-smooth((np.abs(x)-.30)/.12));group=[ids[v+'.'+side] for v in ['Clavicle','UpperArm','Forearm','Hand']];moved=dense[:,group]*collar[:,None];dense[:,group]-=moved;dense[:,ids['UpperChest']]+=moved.sum(1)
  for side,sg in [('L',1),('R',-1)]:
   sx=sg*x
   group=[ids[v] for v in ['Hips','Spine','Chest','UpperChest','Clavicle.'+side,'UpperArm.'+side,'SleeveSupport.'+side]];mass=dense[:,group].sum(1);a=smooth((sx-.13)/.10);b=smooth((sx-.23)/.10);strength=smooth((sx-.10)/.06)*(1-smooth((sx-.33)/.06))*smooth((y-.27)/.08)*(1-smooth((y-.49)/.06));new=np.zeros_like(dense)
