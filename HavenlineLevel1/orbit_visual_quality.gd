@@ -15,16 +15,14 @@ var original_canvas := Vector2i.ZERO
 var original_aspect := Window.CONTENT_SCALE_ASPECT_KEEP
 var original_orientation := DisplayServer.SCREEN_LANDSCAPE
 var shadow_modes := {}
-## Warden issue 1 (0.10.8), internal cost only; preset names, the default and
-## the look are unchanged. The field camera is orthographic at about 17 m, so
-## everything on screen lies in the last two of the four default PSSM slices
-## (Ultra 7.2-18 m and 18-36 m; High 6-15 m and 15-30 m). The first two slices
-## were extra shadow passes over empty space. Field Ultra/High now use two
-## slices whose boundary sits exactly where the visible boundary was (split_1
-## .5 of the unchanged max distance), and each slice gets half of the unchanged
-## 4096 atlas (4096x2048 instead of a 2048x2048 quadrant), so the visible
-## shadow texel density is equal or higher with half the shadow passes.
-## Low (orthogonal), MSAA, 3D scale, LOD and filtering are untouched.
+## Warden issue 1 (0.10.8): preset names and the first-launch default stay
+## Ultra / High / Low, with Ultra still the default. The field camera is
+## orthographic at about 17 m, so everything on screen lies in the last two of
+## the four default PSSM slices. Field Ultra/High use two slices whose
+## boundary sits where the visible boundary was (split_1 .5 of the unchanged
+## max distance). Kaleb 30 Nov 2026: field Ultra uses 2x MSAA and a 2048
+## directional shadow atlas; High (2x / 4096) and Low (off / 4096) stay as
+## they were. Non-field Ultra remains 4x MSAA / 4096.
 const FIELD_SHADOW_MODE := DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 const FIELD_SHADOW_SPLIT_1 := .5
 
@@ -129,8 +127,13 @@ func refresh_window() -> void:
 	var limit := Vector2(3840, 2160) if window_px.x >= window_px.y else Vector2(2160, 3840)
 	var ratio := minf(1.0, minf(limit.x / maxf(1, window_px.x), limit.y / maxf(1, window_px.y)))
 	viewport.scaling_3d_scale = ratio * (.75 if preset == Preset.LOW else 1.0)
+	var ultra_sampling := Viewport.MSAA_2X if field_presets else Viewport.MSAA_4X
 	var high_sampling := Viewport.MSAA_2X if field_presets else Viewport.MSAA_DISABLED
-	viewport.msaa_3d = [Viewport.MSAA_4X, high_sampling, Viewport.MSAA_DISABLED][preset]
+	viewport.msaa_3d = [ultra_sampling, high_sampling, Viewport.MSAA_DISABLED][preset]
+	# Field Ultra only: 2048 directional atlas. High and Low keep the 4096 project size.
+	var atlas := 2048 if field_presets and preset == Preset.ULTRA else 4096
+	var sixteen := bool(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/16_bits", true))
+	RenderingServer.directional_shadow_atlas_set_size(atlas, sixteen)
 	var canvas := viewport.get_visible_rect()
 	quality_button.size = Vector2(180, 48)
 	quality_button.position = canvas.end - quality_button.size - Vector2(16,16)
