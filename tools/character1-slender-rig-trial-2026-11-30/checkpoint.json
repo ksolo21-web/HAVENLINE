@@ -1,0 +1,141 @@
+{
+  "task": "Apply img2threejs plus Meshy rigging to a separate copy of taller slender Character 1 with real fingers and knees",
+  "source_provider": "Meshy",
+  "source_status": "SELECTED_AND_VISIBLE_ANATOMY_VERIFIED",
+  "approved_actions": [
+    "locate existing Meshy source",
+    "download source",
+    "rig a separate copy",
+    "local repairs",
+    "independent critic and retest",
+    "durable isolated deliverables"
+  ],
+  "constraints": [
+    "preserve original source",
+    "do not substitute compact Character1Fresh",
+    "do not replace active game asset",
+    "do not claim fresh rig success for existing-rig adaptation"
+  ],
+  "milestones": [
+    {
+      "name": "Exact source identity and anatomy",
+      "status": "COMPLETE"
+    },
+    {
+      "name": "Separate local rig export and bounded source-preservation proof",
+      "status": "COMPLETE_CANDIDATE_EXISTS_NOT_QUALITY_APPROVAL"
+    },
+    {
+      "name": "Full motion, hand and transition repair with independent review",
+      "status": "IN_PROGRESS_V04_FAILED_V05_BUILDING"
+    },
+    {
+      "name": "Final approved artifact and resumable handoff",
+      "status": "PENDING_FINAL_APPROVAL_CHECKPOINTS_SAVED"
+    }
+  ],
+  "acceptance": [
+    "exact source task/hash recorded",
+    "tall/slender visual identity confirmed",
+    "modeled fingers and knee geometry confirmed",
+    "source geometry/material preservation verified",
+    "finger rig and full hand poses reviewed",
+    "full walk/run cycles and transitions reviewed from six angles",
+    "feet/toes/knees ground contact and surface clipping measured",
+    "whole-rig ledger covers every actual part/joint/clip",
+    "independent score strictly above9 with every mandatory check passed",
+    "final delivered bytes match reviewed candidate"
+  ],
+  "paid_jobs": [],
+  "next_action": "Complete garment and thumb fitting, combine with tested limb-field proposal, export next distinct candidate and retest",
+  "candidates": [
+    {
+      "label": "A",
+      "task_id": "01a011c7-d13a-74a3-aff4-45e8890012d9",
+      "name": "Arctic Aviator",
+      "appearance": "bright blue coat, waist belt",
+      "source_sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+      "file": "source/01a011c7-d13a-74a3-aff4-45e8890012d9.glb"
+    },
+    {
+      "label": "B",
+      "task_id": "01a011c6-d9b7-7e97-b4d2-0ff0efe7a5eb",
+      "name": "FRONT-view reference model",
+      "appearance": "darker blue coat, no belt",
+      "source_sha256": "8edcf7d234333320fcfbde985d25c5f2169b9912f384ad4a3d81fce2646e0743",
+      "file": "source/01a011c6-d9b7-7e97-b4d2-0ff0efe7a5eb.glb"
+    }
+  ],
+  "source_rejected": {
+    "task_id": "01a01e8c-68dd-71b2-a1a7-ceb5217f66c1",
+    "name": "Character 1",
+    "reason": "This named Meshy asset is compact and mitten-handed; wrong source."
+  },
+  "verified_evidence": {
+    "candidates_hashed": 2,
+    "source_meshes_rendered": 2,
+    "full_body_views_per_candidate": 6,
+    "hand_closeups_per_candidate": 6,
+    "knee_views_per_candidate": 2,
+    "additional_blender_front_views": 2,
+    "new_rigging_jobs_submitted": 0
+  },
+  "blockers": [
+    "Meshy CLI network access blocked and cloud browser WebGL unavailable; localrig route now executing"
+  ],
+  "overall_status": "INCOMPLETE: current v05 fails garment return strain and localized thumb/elbow/knee clearance; next local corrections in progress",
+  "independent_review": {
+    "status": "V05_REJECTED_TARGETED_SCREEN",
+    "source_gate": "PASS",
+    "rig_quality_status": "FAIL_PENDING_REPAIR",
+    "source_sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634"
+  },
+  "auth_status": "CLI unauthenticated. Second device login stopped after api.meshy.ai access was blocked by policy; no active login process. The previously shown code is unusable. Do not start repeated CLI flows or bypass network policy.",
+  "selected_source": {
+    "label": "A",
+    "task_id": "01a011c7-d13a-74a3-aff4-45e8890012d9",
+    "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+    "selection": "Explicit owner selection A"
+  },
+  "rigging_route": "Local skeleton/weight fitting on exact Meshy original; img2threejs pipeline validation; no Meshy auto-rig claim",
+  "current_stage": "V05_REJECTED: coat return, thumb opposition, elbow/knee repairs in progress",
+  "body_trial": {
+    "path": "local_rig/body-trial-v01.glb",
+    "sha256": "949d6b6adb76f9d1e9f528d193b074acc4e43fddadf57bf52d1645a4bd39ad7d",
+    "status": "NOT_APPROVED_BODY_ONLY_FUSED_HANDS",
+    "joints": 68,
+    "unbound_welded_vertices": 0,
+    "ik_overreach_samples": 0,
+    "clips": [
+      "Walk",
+      "WalkForward",
+      "Run",
+      "RunForward"
+    ]
+  },
+  "current_rig": {
+    "path": "local_rig/character1-slender-rig-v05.glb",
+    "sha256": "52898b634f51a273c98962fef30e7dfc6099b4b64e40ce1ab7eb697cd67bc838",
+    "status": "REJECTED_TARGETED_SCREEN",
+    "repaired_source_sha256": "fb5ad2c0146b768908c5829c7520c8eba19f11bdf00afe0f31b463f0fef85929",
+    "payload": "local_rig/repaired_rig_v03_correctives",
+    "joints": 78,
+    "clips": [
+      "Walk",
+      "WalkForward",
+      "Run",
+      "RunForward",
+      "FingerProbe",
+      "HandRanges"
+    ]
+  },
+  "latest_code_commit": "8c30ebcdff57d53e520a98eec11d55859617f82d",
+  "next_payload": null,
+  "checkpoint_artifacts": [
+    {
+      "name": "Slender-Character1-Work-Checkpoint-v03-Not-Approved.zip",
+      "library_file_id": "libfile_6d025f52b4048191aff33b7b7f506b1f",
+      "sha256": "f518ec1dd96c557a12502cb1c97158e7432f8df6406b8323db6d5cc47373b98c"
+    }
+  ]
+}

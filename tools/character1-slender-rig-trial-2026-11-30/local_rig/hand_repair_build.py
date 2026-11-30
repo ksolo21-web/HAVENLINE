@@ -20,7 +20,7 @@ from inspect_glb_source import SourceGLB
 
 TASK='01a011c7-d13a-74a3-aff4-45e8890012d9'
 EXPECTED='a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634'
-OUT=ROOT/'evidence/hand_repair'
+OUT=ROOT/'evidence/hand_repair/v02'
 SLOT_WIDTH=.0030
 EPS=1e-11
 
@@ -190,7 +190,10 @@ class Repair:
             planes+=[(np.array([0.,1.,0.]),.34),(np.array([0.,-1.,0.]),-.52)]
             # The sidewall samples the original nearby brown glove atlas pixel.
             anchor=np.array([sign*.78,.475,(digits[first]['observed_branch_center_z']+z)/2]);vertex=int(np.argmin(np.linalg.norm(self.P-anchor,axis=1)))
-            self.slots.append({'name':web['side']+'_'+first+'_'+second,'side':web['side'],'polygon':polygon,'planes':planes,'uv':self.UV[vertex].astype(float),'uv_sample_original_vertex':vertex,'width':SLOT_WIDTH,'root_center':q0,'direction':direction})
+            stations=list(np.arange(.75,.951,.005))
+            for digit in [first,second]:stations.extend(abs(np.array(v['position'])[0]) for v in digits[digit]['joints'].values())
+            stations=sorted(set(float(v) for v in stations))
+            self.slots.append({'name':web['side']+'_'+first+'_'+second,'side':web['side'],'polygon':polygon,'planes':planes,'uv':self.UV[vertex].astype(float),'uv_sample_original_vertex':vertex,'width':SLOT_WIDTH,'root_center':q0,'direction':direction,'longitudinal_stations':stations})
 
     def cut_outer_faces(self):
         for face in np.flatnonzero(self.handmask):
@@ -268,10 +271,18 @@ class Repair:
                     # Restrict the infinite section to the finite cutter side.
                     for n,d in [(udir,udir@origin),(-udir,-udir@origin-length),(np.array([0.,1.,0.]),.34),(np.array([0.,-1.,0.]),-.52)]:q=clip(q,n,d)
                     if polygon_area3(q)<1e-13:continue
-                    positions=np.array(q);coords=np.column_stack(((positions-origin)@udir,positions[:,1]))
-                    indices=[self.add_row(p,normal,slot['uv'],-1) for p in positions]
-                    for tri in triangulate_simple(coords):
-                        self.newfaces.append([indices[i] for i in tri]);self.newface_source.append(-1)
+                    # Short strips prevent a single animated sidewall triangle
+                    # from spanning several finger joints. Every measured joint
+                    # station of both neighboring digits is an explicit cut.
+                    sign=1 if slot['side']=='L' else -1
+                    axis=np.array([float(sign),0,0])
+                    for lo,hi in zip(slot['longitudinal_stations'],slot['longitudinal_stations'][1:]):
+                        strip=clip(q,axis,lo);strip=clip(strip,-axis,-hi)
+                        if polygon_area3(strip)<1e-14:continue
+                        positions=np.array(strip);coords=np.column_stack(((positions-origin)@udir,positions[:,1]))
+                        indices=[self.add_row(p,normal,slot['uv'],-1) for p in positions]
+                        for tri in triangulate_simple(coords):
+                            self.newfaces.append([indices[i] for i in tri]);self.newface_source.append(-1)
             self.cap_stats.append({'name':slot['name'],'triangles':len(self.newfaces)-start_count})
             print('Capped',slot['name'],'triangles',len(self.newfaces)-start_count,flush=True)
 
@@ -354,7 +365,7 @@ class Repair:
         _,labels,counts=np.unique(np.sort(nf,axis=1),axis=0,return_inverse=True,return_counts=True);cancel=np.zeros(len(newfaces),bool)
         for group in np.flatnonzero(counts==2):
             ids=np.flatnonzero(labels==group);pts=positions[newfaces[ids]].astype(float);cross=np.cross(pts[:,1]-pts[:,0],pts[:,2]-pts[:,0])
-            if newface_source[ids[0]]>=0 and newface_source[ids[0]]==newface_source[ids[1]] and np.dot(cross[0],cross[1])<0 and np.linalg.norm(cross[0])<1e-8:
+            if newface_source[ids[0]]==newface_source[ids[1]] and np.dot(cross[0],cross[1])<0 and np.linalg.norm(cross[0])<1e-8:
                 cancel[ids]=True;microscopic['opposite_new_triangle_pairs_cancelled'].append({'source_face_id':int(newface_source[ids[0]]),'twice_triangle_area':float(np.linalg.norm(cross[0]))})
         newfaces=newfaces[~cancel];newface_source=newface_source[~cancel]
         retained=np.ones(len(self.F),bool);retained[list(self.removed)]=False;faces=np.vstack([self.F[retained],newfaces])
@@ -407,13 +418,16 @@ class Repair:
         positions=np.array(self.positions,np.float32);normals=np.array(self.normals,np.float32);uvs=np.array(self.uvs,np.float32)
         faces=np.vstack([self.F[retained],newfaces])
         before,_=topology(self.P,self.F);after,details=topology(positions,faces)
-        arrays=ROOT/'local_rig/hand_repair_append_arrays.npz'
-        np.savez_compressed(arrays,removed_face_ids=np.array(sorted(self.removed),np.int64),new_positions=positions[self.nbase:],new_normals=normals[self.nbase:],new_uvs=uvs[self.nbase:],new_faces=newfaces,new_vertex_source_face_ids=np.array(self.source_faces[self.nbase:],np.int64),new_vertex_barycentric=np.array(self.bary[self.nbase:],np.float64),new_face_source_ids=newface_source)
-        slots=[{'name':s['name'],'polygon_xz':[p.tolist() for p in s['polygon']],'width':s['width'],'rounded_root_center_xz':s['root_center'].tolist(),'axis_xz':s['direction'].tolist(),'uv_sample_original_vertex':s['uv_sample_original_vertex'],'authored_cap_uv':s['uv'].tolist()} for s in self.slots]
+        arrays=ROOT/'local_rig/hand_repair_append_arrays_v02.npz'
+        np.savez_compressed(arrays,removed_face_ids=np.array(sorted(self.removed),np.int64),new_positions=positions[self.nbase:],new_normals=normals[self.nbase:],new_uvs=uvs[self.nbase:],new_faces=newfaces,new_vertex_source_face_ids=np.array(self.source_faces[self.nbase:],np.int64),new_vertex_barycentric=np.array(self.bary[self.nbase:],np.float64),new_face_source_ids=newface_source,new_face_is_inner_wall=newface_source<0)
+        slots=[{'name':s['name'],'polygon_xz':[p.tolist() for p in s['polygon']],'width':s['width'],'rounded_root_center_xz':s['root_center'].tolist(),'axis_xz':s['direction'].tolist(),'uv_sample_original_vertex':s['uv_sample_original_vertex'],'authored_cap_uv':s['uv'].tolist(),'longitudinal_stations':s['longitudinal_stations']} for s in self.slots]
         scope={'source_sha256':EXPECTED,'regions':self.regions,'method':'Explicit local triangle subtraction of six 3mm rounded-root polygonal slots; original rows retained, outer cut intersections barycentrically interpolated, closed inner sidewalls sampled from original brown glove atlas.','notes':['Original source untouched. Geometry parity is intentionally changed at hands only.','Generated hand points may snap by at most the reported numerical residual to close matching intersections.','Caps use authored normals and UV samples from the original texture; this is not unchanged hand texturing.'],'slots':slots}
-        (ROOT/'local_rig/hand_repair_scope.json').write_text(json.dumps(scope,indent=2)+'\n')
+        scope['method']+=' Revision2 subdivides inner walls at5mm intervals and both neighboring digits\' measured MCP/PIP/DIP/tip stations.'
+        (ROOT/'local_rig/hand_repair_scope_v02.json').write_text(json.dumps(scope,indent=2)+'\n')
         status='TOPOLOGY_PASS_PENDING_VISUAL' if all(after[k]==0 for k in ['boundary_edges','nonmanifold_edges','inconsistently_oriented_two_face_edges','degenerate_faces']) else 'TOPOLOGY_FAIL_DO_NOT_USE'
-        report={'status':status,'source_sha256':EXPECTED,'source_unchanged':hashlib.sha256(self.source.read_bytes()).hexdigest()==EXPECTED,'source_topology':before,'candidate_topology':after,'removed_original_faces':len(self.removed),'retained_original_faces':int(retained.sum()),'appended_rows':len(positions)-self.nbase,'new_triangles':len(newfaces),'numerically_zero_area_new_faces_dropped':dropped,'max_new_point_canonicalization_source_units':self.snap_max,'microscopic_source_sliver_handling':microscopic,'cap_stats':self.cap_stats,'arrays':str(arrays.relative_to(ROOT)),'scope':'local_rig/hand_repair_scope.json'}
+        cap_triangles=positions[newfaces[newface_source<0]]
+        cap_span=np.ptp(cap_triangles[:,:,0],axis=1)
+        report={'status':status,'source_sha256':EXPECTED,'source_unchanged':hashlib.sha256(self.source.read_bytes()).hexdigest()==EXPECTED,'source_topology':before,'candidate_topology':after,'removed_original_faces':len(self.removed),'retained_original_faces':int(retained.sum()),'appended_rows':len(positions)-self.nbase,'new_triangles':len(newfaces),'numerically_zero_area_new_faces_dropped':dropped,'max_new_point_canonicalization_source_units':self.snap_max,'microscopic_source_sliver_handling':microscopic,'cap_stats':self.cap_stats,'cap_triangle_max_longitudinal_span':float(cap_span.max()),'cap_triangles_exceeding_6mm':int((cap_span>.006).sum()),'arrays':str(arrays.relative_to(ROOT)),'scope':'local_rig/hand_repair_scope_v02.json'}
         (OUT/'build-report.json').write_text(json.dumps(report,indent=2)+'\n')
         unique,edges,counts=details
         bad=counts!=2

@@ -17,33 +17,44 @@ def smooth(x):
 
 out=Path(sys.argv[1]);base=Path(sys.argv[2]);rig=json.loads((out/'rig.json').read_text());oldrig=json.loads((base/'rig.json').read_text())
 assert rig['original_meshy_source_sha256']==oldrig['source_sha256']
-names=[j['name'] for j in rig['joints']];assert names==[j['name'] for j in oldrig['joints']];ids={n:i for i,n in enumerate(names)};rest=np.array([j['rest_translation'] for j in rig['joints']])
+names=[j['name'] for j in rig['joints']];old_names=[j['name'] for j in oldrig['joints']];assert names[:len(old_names)]==old_names;ids={n:i for i,n in enumerate(names)};rest=np.array([j['rest_translation'] for j in rig['joints']])
 data=np.load(out/'bind_mesh.npz');p=data['positions'];inv=data['original_to_unique'];old=np.load(base/'heat_weights_dense.npz');tree=cKDTree(old['positions']);dist,near=tree.query(p,k=3)
 alpha=1/np.maximum(dist,1e-10)**2;alpha/=alpha.sum(1,keepdims=True);dense=np.sum(old['weights'][near]*alpha[:,:,None],axis=1);exact=dist[:,0]<1e-10;dense[exact]=old['weights'][near[exact,0]]
+dense=np.pad(dense,((0,0),(0,len(names)-dense.shape[1])))
 hands=json.loads((out.parents[1]/'evidence/anatomy_fit/hand-landmarks-and-webs.json').read_text())['hands']
-for side,sg in [('L',1),('R',-1)]:
-    mask=(sg*p[:,0]>.66)&(p[:,1]>.30)&(p[:,1]<.57);ix=np.flatnonzero(mask);pp=p[ix];xx=sg*pp[:,0];yy=pp[:,1];zz=pp[:,2]
-    digits=hands[side]['digits'];field=np.zeros((len(ix),len(names)))
-    # Adjacent fingers share a natural proximal palm web. Distal to the rounded
-    # slots, each closed finger surface has its own chain, without neighbor bones.
-    four=['index','middle','ring','little'];centers=np.array([digits[d]['joints']['MCP']['position'][2] for d in four]);zdist=np.abs(zz[:,None]-centers)
-    soft=np.exp(-(zdist/.015)**2);soft/=soft.sum(1,keepdims=True);hard=np.eye(4)[zdist.argmin(1)]
-    hard_amount=smooth((xx-.745)/.014);mix=soft*(1-hard_amount[:,None])+hard*hard_amount[:,None]
-    # Thumb base lies forward and palmward of the four finger row.
-    thumb=digits['thumb']['joints'];tc=np.array(thumb['CMC']['position']);tip=np.array(thumb['tip']['position']);axis=tip-tc;axis/=np.linalg.norm(axis);u=(pp-tc)@axis
-    thumb_support=smooth((u+.015)/.040)*smooth((zz-(.010+.10*(xx-.70)))/.025)*(1-smooth((yy-.438)/.025))*(1-smooth((xx-.773)/.015))
-    for fi,digit in enumerate(four):
-        chain=digits[digit]['joints'];mcp=sg*chain['MCP']['position'][0];pip=sg*chain['PIP']['position'][0];dip=sg*chain['DIP']['position'][0]
-        support=smooth((xx-mcp+.024)/.045)*(1-thumb_support)*mix[:,fi]
+ownership_path=Path(sys.argv[3]);topology=np.load(ownership_path)
+assert np.array_equal(topology['positions'],p), 'Ownership and bind welded order differ'
+assert np.array_equal(topology['original_to_unique'],inv), 'Ownership and original row mapping differ'
+fractions=topology['digit_weights'].astype(float);domain=topology['hand_domain_mask'];remaining=topology['remaining_hand_weight'].astype(float)
+assert np.max(np.abs(fractions.sum(1)+remaining-1))<2e-6
+field=np.zeros_like(dense)
+for column,label in enumerate(topology['digit_names']):
+    word,digit=str(label).split('.');side='L' if word=='left' else 'R';sg=1 if side=='L' else -1
+    chain=hands[side]['digits'][digit]['joints'];support=fractions[:,column]
+    if digit=='thumb':
+        tc=np.array(chain['CMC']['position']);axis=np.array(chain['tip']['position'])-tc;axis/=np.linalg.norm(axis);u=(p-tc)@axis
+        mt=(np.array(chain['MCP']['position'])-tc)@axis;ip=(np.array(chain['IP']['position'])-tc)@axis
+        b=smooth((u-mt+.014)/.028);c=smooth((u-ip+.011)/.022)
+    else:
+        xx=sg*p[:,0];pip=sg*chain['PIP']['position'][0];dip=sg*chain['DIP']['position'][0]
         b=smooth((xx-pip+.014)/.028);c=smooth((xx-dip+.012)/.024)
-        for k,values in enumerate([1-b,b*(1-c),b*c],1):field[:,ids[digit.capitalize()+str(k)+'.'+side]]+=support*values
-    mt=(np.array(thumb['MCP']['position'])-tc)@axis;ip=(np.array(thumb['IP']['position'])-tc)@axis;b=smooth((u-mt+.014)/.028);c=smooth((u-ip+.011)/.022)
-    for k,values in enumerate([1-b,b*(1-c),b*c],1):field[:,ids[f'Thumb{k}.{side}']]=thumb_support*values
-    field[:,ids['Hand.'+side]]=np.maximum(0,1-field.sum(1));field/=field.sum(1,keepdims=True)
-    blend=smooth((xx-.66)/.045);dense[ix]=dense[ix]*(1-blend[:,None])+field*blend[:,None]
+    for k,values in enumerate([1-b,b*(1-c),b*c],1):field[:,ids[digit.capitalize()+str(k)+'.'+side]]+=support*values
+for side,sg in [('L',1),('R',-1)]:
+    mask=domain&(topology['domain_side']==sg);ix=np.flatnonzero(mask);xx=sg*p[ix,0]
+    # Keep the verified wrist binding, then smoothly give the proximal palm to
+    # Hand. Digit fractions already include their common activation envelope.
+    wrist=dense[np.ix_(ix,[ids['Forearm.'+side],ids['Hand.'+side]])].copy()
+    wrist/=np.maximum(wrist.sum(1,keepdims=True),1e-15)
+    blend=smooth((xx-.66)/.045);wrist[:,0]*=(1-blend);wrist[:,1]=1-wrist[:,0]
+    field[ix,ids['Forearm.'+side]]+=remaining[ix]*wrist[:,0]
+    field[ix,ids['Hand.'+side]]+=remaining[ix]*wrist[:,1]
+    dense[ix]=field[ix]
+    # Eliminate remote heat leakage from finger tracks into the unchanged body.
+    finger_ids=[ids[d.capitalize()+str(k)+'.'+side] for d in ['index','middle','ring','little','thumb'] for k in [1,2,3]]
+    outside=~domain;leak=dense[np.ix_(outside,finger_ids)].sum(1);dense[np.ix_(outside,finger_ids)]=0;dense[outside,ids['Forearm.'+side]]+=leak
 dense/=dense.sum(1,keepdims=True);indices=np.argsort(dense,axis=1)[:,-4:][:,::-1];w=np.take_along_axis(dense,indices,axis=1);discard=1-w.sum(1);w/=w.sum(1,keepdims=True)
 safe=np.maximum(inv,0);fulli=indices[safe].astype(np.uint16);fullw=w[safe].astype(np.float32);unused=inv<0;fulli[unused]=ids['Hips'];fullw[unused]=[1,0,0,0]
 np.savez_compressed(out/'heat_weights_dense.npz',weights=dense,positions=p,original_to_unique=inv)
 np.savez_compressed(out/'weights.npz',joints=fulli,weights=fullw)
-report={'method':'Exact original body heat transfer plus measured digit-specific weighting on repaired hands; no geometry change','new_global_heat_solve':'FAILED, not used','source_sha256':rig['source_sha256'],'original_meshy_source_sha256':oldrig['source_sha256'],'referenced_unique_vertices':len(p),'exact_position_transfer_vertices':int(exact.sum()),'new_position_vertices_with_hand_fit':int((~exact).sum()),'unbound_referenced_vertices':int(np.count_nonzero(dense.sum(1)<.999999)),'unused_rows_assigned_hips':int(unused.sum()),'max_discarded_weight':float(discard.max()),'hand_field_start_outward_x':.66,'hand_field_full_outward_x':.705,'quality_status':'REQUIRES_ACTUAL_MOTION_REVIEW'}
+report={'method':'Exact original body heat transfer plus measured digit-specific weighting on repaired hands; no geometry change','new_global_heat_solve':'NOT_USED; prior repaired-v01 heat attempt failed','source_sha256':rig['source_sha256'],'original_meshy_source_sha256':oldrig['source_sha256'],'referenced_unique_vertices':len(p),'exact_position_transfer_vertices':int(exact.sum()),'new_position_vertices_with_hand_fit':int((~exact).sum()),'unbound_referenced_vertices':int(np.count_nonzero(dense.sum(1)<.999999)),'unused_rows_assigned_hips':int(unused.sum()),'max_discarded_weight':float(discard.max()),'ownership_map':str(ownership_path),'ownership_method':'Topology distal cores and continuous graph field; total digit activation applied exactly once','quality_status':'REQUIRES_ACTUAL_MOTION_REVIEW'}
 (out/'bind-report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))

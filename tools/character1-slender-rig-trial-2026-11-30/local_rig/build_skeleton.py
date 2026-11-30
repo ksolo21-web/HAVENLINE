@@ -41,6 +41,14 @@ def build(source, out):
                 if i<3: frames[name]=item.get('rest_frame',{})
                 if i: tails[names[-2]]=name
             finger_map[('left' if side=='L' else 'right')+'.'+digit]=names[:3]
+    # Local deformation supports preserve the Meshy rest surface while allowing
+    # its bulky coat/glove and trouser folds room during the authored movement.
+    # These are explicit custom rig joints, not a claimed Mixamo template.
+    for side in ['L','R']:
+        for name,parent in [('SleeveSupport','UpperArm'),('FrontHem','Hips'),('BackHem','Hips'),('ThumbSupport','Thumb1'),('KneeSupport','LowerLeg')]:
+            full=name+'.'+side;pn=parent if parent=='Hips' else parent+'.'+side
+            pivot=js[ids[pn]]['rest_translation'] if parent!='Hips' else js[ids['UpperLeg.'+side]]['rest_translation']
+            ids[full]=len(js);js.append({'name':full,'parent':ids[pn],'rest_translation':pivot,'rest_rotation':[0,0,0,1],'rest_scale':[1,1,1],'deform':True,'corrective_support':True})
     for j in js:
         name=j['name']; pos=np.array(j['rest_translation'])
         j['bone_tail']=js[ids[tails[name]]]['rest_translation'] if name in tails else (pos+np.array([0,.012,0])).tolist()

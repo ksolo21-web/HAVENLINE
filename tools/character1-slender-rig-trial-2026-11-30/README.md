@@ -1,98 +1,59 @@
-# Slender Character 1: fresh Meshy rig preflight
+# Slender Character 1 — isolated rig work
 
-Status: **source selection and Meshy CLI connection required; no new rig submitted or approved.**
+**Status: source A selected; a separate local rig exists; current v05 is rejected and repairs are in progress. No quality approval or active-game replacement.**
 
-This isolated art experiment prepares a genuine new Meshy auto-rig of a copy of the taller Character 1 with modeled fingers and knees. It does not modify a production asset, activate a Havenline runtime workstream, or reuse the earlier compact character's rig-quality scores. Both downloaded originals remain byte-identical.
+## Source and route
 
-## Source choice
+Selected Meshy asset: Arctic Aviator, task `01a011c7-d13a-74a3-aff4-45e8890012d9`, the taller blue-coated character with a brown belt, five-digit gloves and knees. Original SHA256: `a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634`. Original bytes remain unchanged. Do not substitute candidate B or the compact Character1Fresh.
 
-| Candidate | Appearance | Source task | Height in source units | Triangles | Bytes |
-|---|---|---|---:|---:|---:|
-| A | Bright blue, brown waist belt, stylized face | `01a011c7-d13a-74a3-aff4-45e8890012d9` | 1.901645004749298 | 180,532 | 49,634,344 |
-| B | Darker blue, no waist belt, narrower appearance | `01a011c6-d9b7-7e97-b4d2-0ff0efe7a5eb` | 1.9007880091667175 | 178,816 | 56,897,136 |
+The hosted connector retrieved the source but did not expose rigging. CLI authentication/network access and browser WebGL were blocked. There is no active device code and no paid rigging task. Do not restart failed authentication flows from stale instructions.
 
-Both have actual four-finger-and-thumb glove shapes and visible knee regions in multi-angle source renders. Neither has a skin or animation. Source identification remains ambiguous; the owner must choose A or B from the comparison images. Static anatomy does not establish successful articulation. Exact hashes, dimensions, image hashes, and limits are recorded in `source_identity/`.
+The copy uses an **offline-authored custom humanoid rig**, validated with pinned img2threejs tools. This is not a Meshy auto-rig or a verified Mixamo-axis skeleton. The original fingers were physically fused, so the copy received a bounded inter-digit topology repair. Original position/normal/UV rows, retained original faces outside the six slots, images and materials are preserved. Newly tessellated slot walls and caps are documented. Whole-original geometry parity is intentionally not claimed afterward.
 
-The image evidence and unchanged GLBs are separate data artifacts. No GLB, image, compiled library, private download URL, session file, or device code is included in this code checkpoint.
+Current repaired static source: `hand_repair_candidate_v02.glb`, SHA256 `fb5ad2c0146b768908c5829c7520c8eba19f11bdf00afe0f31b463f0fef85929`. It has185,450 triangles,104,416 referenced accessor rows and92,709 welded positions. Static topology passed; motion quality did not.
 
-## Code provenance and reproducible setup
+## Current candidate and blockers
 
-The pipeline originated from the linked post: <https://x.com/NickDevFE/status/2095497040205631919>. Reusable img2threejs tools were recovered byte-for-byte from `ksolo21-web/HAVENLINE`, commit `7bddca4e99489e7695e004c09f2fa66d26ad3537`, folder `tools/character1-img2-rig-trial-2026-11-29`. Git blob IDs and SHA256 values are in `evidence/setup/code-recovery.json`. The prior source-specific builders remain reference material only.
+Frozen `character1-slender-rig-v05.glb`: SHA256 `52898b634f51a273c98962fef30e7dfc6099b4b64e40ce1ab7eb697cd67bc838`. Payload: `local_rig/repaired_rig_v03_correctives`. It has78 joints, including ten sleeve/hem/thumb/knee supports, and six clips:
 
-The recovered bootstrap checked out these exact upstream revisions successfully in the new scratch workspace:
+| Clips | Scope |
+|---|---|
+| Walk, Run | In-place locomotion cycles |
+| WalkForward, RunForward | Explicit travel for contact measurement |
+| FingerProbe | Isolated articulation of all ten digits, then bilateral curl |
+| HandRanges | Bounded open, partial curl, spread, opposition and wrist diagnostics |
 
-- `img2threejs-plugin-character`: `796dd9caf3f299958cf75b2294f54b37dc23ada9`.
-- `img2threejs-harness`: `76c6fd99912e4964c6df55dcfa25305eeb3db020`.
+Exact repaired-source geometry, attributes, rest transforms, image bytes and materials passed parity. There are zero unbound referenced vertices and zero authored IK overreach samples. Prior large finger tears, a major coat fold, sampled walk underarm contact and transition armpit discontinuities were repaired.
 
-New code in this folder is limited to the source identity/anatomy inspector and two render drivers. Shared code is referenced from the preceding committed experiment rather than duplicated. To reconstruct the scratch runtime from a repository checkout, copy this folder and the data archive into a fresh work directory, then copy the following files from the preceding experiment's `pipeline_tools/` into the new work directory's `pipeline_tools/`:
+**v05 still fails.** Hips-parented hem translation pulls against the connected trouser return: recorded edges stretch from8–11mm to110–136mm. Thumb opposition and some elbow/knee folds remain. A virtual cross-section limb-weight proposal clears16 prior elbow/knee pairs but is not an approved exported replacement. Garment and thumb experiments must be combined and retested on new frozen bytes.
 
-```text
-bootstrap_img2.py
-img2_adapter.py
-validate_img2_adapter.py
-conservative_aabb.py
-conservative_aabb.cpp
-deps/PROVENANCE.json
-deps/render_glb.py
-deps/release_gate.py
-```
+The current checkpoint, critic requirements and complete ledger govern resumption. Old scores never transfer. Missing evidence blocks approval. Required pass is strictly above9.0, retaining the established motion minimum9.5, with every mandatory check passed.
 
-From that new work directory, run:
+## Reproduction and data boundary
 
-```bash
-python pipeline_tools/bootstrap_img2.py
-python pipeline_tools/img2_adapter.py --help
-python pipeline_tools/inspect_glb_source.py source/01a011c7-d13a-74a3-aff4-45e8890012d9.glb source_identity/candidate_a --expected-sha256 a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634
-python pipeline_tools/inspect_glb_source.py source/01a011c6-d9b7-7e97-b4d2-0ff0efe7a5eb.glb source_identity/candidate_b --expected-sha256 8edcf7d234333320fcfbde985d25c5f2169b9912f384ad4a3d81fce2646e0743
-```
+Code is saved on `art/character1-slender-rig-trial-2026-11-30`. GLBs, binary weights/motion arrays, source landmarks, images and reports are separate checkpoint data. A repository checkout alone does not contain those large files; a manifest describing missing bytes is not the asset.
 
-Python dependencies include NumPy and Pillow. The Blender driver requires Blender with glTF import and Eevee. It accepts a model, output directory, expected hash, and optional measured crop JSON. The CPU identity driver intentionally targets these two frozen source hashes and measured crops. Its current external dependency is the installed `character-rigging-critic/scripts/render_glb.py` and a locally compiled `pipeline_tools/source_identity_raster.so` built from that skill's `raster.cpp`; see `evidence/setup/readiness.json` for paths and hashes. No installed skill was modified. This is an explicit environment dependency, not a claim that the CPU driver runs from this folder alone. Its base-texture raster views do not certify PBR appearance.
+Original data archive: `Slender-Character1-Preflight-Checkpoint-2026-11-30.zip`, SHA256 `a885d086c2df51fcc9b91524a10a5d807cdc2505d4b4462d7383511ce9fd7bf1` (110,262,033 bytes).
 
-## CLI and connection checkpoint
+Historical work archive: `Slender-Character1-Work-Checkpoint-v03-Not-Approved.zip`, SHA256 `f518ec1dd96c557a12502cb1c97158e7432f8df6406b8323db6d5cc47373b98c` (60,782,851 bytes). It does not contain v05 repairs. Follow the latest artifact manifest for newer data.
 
-This run installed Meshy CLI **0.8.5** with Node **24.22.3**. The previous experiment found 0.8.8 available; no version change beyond the documented 0.8.5 install was made here. An optional upgrade can be evaluated before future Meshy work, separately from character quality.
+Build order: verify exact source and measured landmarks; recover/rebuild bounded hand repair; build skeleton; transfer original body heat and topology-owned digits; apply reviewed garment mask and weight refinement; author motions; export to a new GLB path; check parity, exact failed poses, multi-angle full cycles, contacts and transitions; repair and retest. Never overwrite frozen candidates.
 
-The single attempted device login expired with `oauth_timeout`. A subsequent documented `meshy auth status --format json --no-update-check` returned `authenticated: false`. No second login was started. When the owner is ready, start a fresh device flow, keep that same CLI process alive while the owner connects, and then require `authenticated: true` and `verified: true` with a successful status exit before any submit:
+v05 ownership: `evidence/hand_weights/v02b/ownership.npz`, SHA256 `7d2f2855c252112627cbc695d10ae44f50a4158931795c4a9cb31125cd86336e`.
 
-```bash
-meshy auth login --device --format json --no-update-check
-meshy auth status --format json --no-update-check
-```
+v05 garment mask: `evidence/garment_fit/garment-mask-v01.npz`, SHA256 `9cff3cba0fc231bb7b2575f757b6d37fc76f9eda793048005200d184be77612e`. Its static coverage is verified; its v05 deformation fails.
 
-Confirm the CLI account matches the hosted Meshy account using identity returned by supported CLI/account operations. A matching credit balance alone is not identity proof. Do not inspect or copy credential files. If the CLI cannot expose sufficient identity, keep the account-match prerequisite unresolved rather than assuming it.
+## Validation scope
 
-## Concrete fresh-rig settings and resume boundary
+Original reference: <https://x.com/NickDevFE/status/2095497040205631919>.
 
-Private prepared request files for A and B use their actual hosted GLB URL and these settings:
+- img2threejs character plugin revision: `796dd9caf3f299958cf75b2294f54b37dc23ada9`.
+- Harness revision: `76c6fd99912e4964c6df55dcfa25305eeb3db020`.
 
-- `animation_type: biped`.
-- `skeleton_template: mixamo`.
-- `include_fingers: true`.
-- `height_meters`: the exact selected source height in the table above.
-- No texture override, so the source's authored texture/PBR information is retained as input.
+Python needs NumPy, SciPy and Pillow; native PBR inspection uses Blender4.3.2 Eevee. Native capture resets unkeyed bone transforms between actions and removes the floor from hand closeups. Earlier blank hand captures are invalid. All corrected v04 native hand poses were independently checked against all referenced vertices of the pinned evaluator within0.45 micrometres.
 
-CLI 0.8.5 has no named skeleton/finger flags; its documented `--data @file.json` route supplies these API fields. Do not silently disable fingers after a failure. The original files remain unchanged and the new rig must be a separate output.
+`triangle_collision.py` contains the verified generic intersection core, extracted without the old compact-character CLI/hardcoded hashes; provenance records exact function AST equality. Tests use conservative float64 AABBs, both triangles' edges, coplanar clipping and a shared-boundary-only distinction. Intersection segment length is not penetration depth.
 
-The current official rigging API permits remote HTTP(S) GLB inputs up to 400 MB and up to 380,000 triangles. Both sources are below the face cap. The CLI's separate local upload cap is 50 MiB: A fits; B exceeds it. B therefore uses the documented remote `model_url` route, preserving its exact geometry and textures without size-driven remeshing or decimation. Signed URLs remain private and may need refreshing before resumption. The source-facing +Z assumption must remain tied to actual front-view evidence.
+The offline mixer tests Walk↔Run at phases0 and0.5, a0.20s smoothstep blend, shortest-arc local quaternion interpolation and independently advancing clocks. Raw and explicitly grounded results remain separate. Grounding is a declared common vertical translation and cannot repair relative collisions or strain. No arbitrary runtime blending or game integration is certified.
 
-After the owner selects one source and the CLI connection/account match is verified, the authorized parent can submit exactly one selected payload. For example, **only if A was selected**, the prepared command is:
-
-```bash
-meshy rigging create --data @private/candidate_a_rig_request.json --async --operation-id slender-c1-candidate-a-fresh-rig-2026-11-30 --format json --no-update-check
-```
-
-For B, use its corresponding private file and a distinct stable operation ID. Keep receipts private, retain the task ID, and poll the submitted task instead of repeating creation. At the docs checked during preparation, automatic rigging costs 5 credits and finger bones do not add a surcharge. No paid Rigging Check or animation request was used for this preflight. Begin review with the bundled rig/Walk/Run outputs.
-
-## Required work after real output exists
-
-Freeze the selected source geometry/material/image fingerprints, and retain exact raw Meshy outputs. Inspect the actual returned hierarchy, fingers, knee placement, bind transforms, joint sets, and weights. The old `preserving_meshy_rig.py` hardcodes its earlier source hash, node indices, root, and 28-joint layout; it is **not a working adapter for either current source**. Do not merely replace its hash. Any necessary preservation adapter must be derived from the new rig's anatomy, hierarchy, and measured correspondence.
-
-Then apply the relevant pinned img2 extraction/measurements and actual whole-skin checks at at least 120 Hz. Inspect complete cycles, transitions, feet/toes, knees, every finger, garment deformation, and contact/intersections with meaningful camera angles and closeups. Any geometry reordering must be measured honestly; no false raw-order parity pass. The missing skin on the unrigged intake is expected source state, not a rig pass. Fresh independent critic evidence and all mandatory checks are required before quality approval; no old score is inherited. No Godot integration is included in this preflight.
-
-## References checked
-
-- Rigging API: <https://docs.meshy.ai/en/api/rigging>.
-- API pricing: <https://docs.meshy.ai/en/api/pricing>.
-- Meshy generation skill, `references/setup.md` and `references/animation.md`, read during this task.
-
-The two blocking prerequisites remain explicit: **A/B source choice and verified CLI connection to the same Meshy account**.
+No GLB, credential, device code, private URL, compiled library or live session data belongs in the code checkpoint. Preserve the original source and active game throughout this isolated work.

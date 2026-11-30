@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Actual textured before/after captures and static slot-separation checks."""
+import argparse
 import hashlib
 import json
 import os
@@ -25,7 +26,8 @@ def geometry(path):
 
 
 def main():
-    source=ROOT/'source'/(TASK+'.glb');candidate=ROOT/'local_rig/hand_repair_candidate_v01.glb';out=ROOT/'evidence/hand_repair';out.mkdir(parents=True,exist_ok=True)
+    ap=argparse.ArgumentParser();ap.add_argument('--candidate',type=Path,default=ROOT/'local_rig/hand_repair_candidate_v01.glb');ap.add_argument('--out',type=Path,default=ROOT/'evidence/hand_repair');ap.add_argument('--scope',type=Path,default=ROOT/'local_rig/hand_repair_scope.json');args=ap.parse_args()
+    source=ROOT/'source'/(TASK+'.glb');candidate=args.candidate.resolve();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     assert digest(source)==EXPECTED
     models=[('source',renderer.GLB(source)),('repaired',renderer.GLB(candidate))]
     files=[]
@@ -49,7 +51,7 @@ def main():
                 contours=[s for s in Surface.section(shape,0,sign*station) if .35<s['center'][1]<.52 and s['center'][2]<.04]
                 row[label+'_finger_contours']=len(contours)
             sections.append(row)
-    scope=json.loads((ROOT/'local_rig/hand_repair_scope.json').read_text());rays=[]
+    scope=json.loads(args.scope.read_text());rays=[]
     for slot in scope['slots']:
         q=np.array(slot['rounded_root_center_xz']);direction=np.array(slot['axis_xz']);sign=1 if slot['name'].startswith('L') else -1
         station=.79;t=(station*sign-q[0])/direction[0];point2=q+direction*t;point=[point2[0],.45,point2[1]]

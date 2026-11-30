@@ -1,0 +1,18 @@
+{
+  "source": "Recovered prior independent triangle-test implementation; only generic functions extracted. No legacy source hash, changed-joint mask, or CLI retained.",
+  "source_file_sha256": "d4ed3b60583dbce4fce5e5a9f9132da2ebd3f325742cad1ac836d0bb64f3b62b",
+  "current_module_sha256": "5c4d8f153109afe72542aeb9a503c440532afcdbc920cf6d16ec3372163b181d",
+  "function_ast_exact_equality": {
+    "barycentric": true,
+    "coplanar_polygon": true,
+    "shared_only": true,
+    "narrow": true,
+    "synthetic_checks": true,
+    "scan": true
+  },
+  "predicate_tolerances": {
+    "EPS": 1e-08,
+    "BARY_EPS": 1e-08,
+    "BVH_EPS": 2e-06
+  }
+}

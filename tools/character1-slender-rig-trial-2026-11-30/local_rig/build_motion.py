@@ -69,7 +69,7 @@ class Motion:
 
     def arm(self,side,phase,run):
         sg=1 if side=='L' else -1;a=self.ids['UpperArm.'+side];b=self.ids['Forearm.'+side];c=self.ids['Hand.'+side]
-        swing=-(.50 if run else .31)*np.cos(2*np.pi*phase);abd=.30 if run else .27;flex=(1.12 if run else .36)+.06*np.sin(2*np.pi*phase)
+        swing=-(.50 if run else .31)*np.cos(2*np.pi*phase);abd=.45 if run else .43;flex=(1.12 if run else .36)+.06*np.sin(2*np.pi*phase)
         def direct(theta):return np.array([sg*np.sin(abd),-np.cos(abd)*np.cos(theta),np.cos(abd)*np.sin(theta)])
         qa=align(self.rest[b]-self.rest[a],direct(swing));qb=align(self.rest[c]-self.rest[b],direct(swing+flex))
         self.global_q('UpperArm.'+side,qa);self.global_q('Forearm.'+side,qb);self.global_q('Hand.'+side,qb)
@@ -116,6 +116,25 @@ class Motion:
             self.q[self.ids[name]]=R.from_rotvec(axis*angles[k]*amount)
         self.clear()
 
+    def correctives(self):
+        if 'SleeveSupport.L' not in self.ids:return
+        # Small, explicit support translations give bulky garment/crease
+        # surfaces clearance while retaining the original Meshy rest geometry.
+        hq=self.calc(self.ids['Hips'])[1];chestq=self.calc(self.ids['UpperChest'])[1]
+        for side,sg in [('L',1),('R',-1)]:
+            armq=self.calc(self.ids['UpperArm.'+side])[1];clavq=self.calc(self.ids['Clavicle.'+side])[1]
+            angle=(clavq.inv()*armq).magnitude();world=chestq.apply([sg*.028*np.sin(angle),0,0])
+            i=self.ids['SleeveSupport.'+side];self.t[i]=self.local[i]+armq.inv().apply(world)
+            upper=self.ids['UpperLeg.'+side];lower=self.ids['LowerLeg.'+side];uq=self.calc(upper)[1];lq=self.calc(lower)[1]
+            direction=hq.inv().apply(uq.apply(self.rest[lower]-self.rest[upper]));flex=np.arctan2(direction[2],-direction[1])
+            for name,amount,forward in [('FrontHem',smooth((flex-.06)/.90),.09),('BackHem',smooth((-flex-.06)/.60),-.05)]:
+                i=self.ids[name+'.'+side];self.t[i]=self.local[i]+np.array([sg*.018*amount,.012*amount,forward*amount])
+            bend=(uq.inv()*lq).magnitude();world=uq.apply([0,0,-.006*np.sin(bend)])
+            i=self.ids['KneeSupport.'+side];self.t[i]=self.local[i]+lq.inv().apply(world)
+            handq=self.calc(self.ids['Hand.'+side])[1];thumbq=self.calc(self.ids['Thumb1.'+side])[1];angle=(handq.inv()*thumbq).magnitude()
+            world=handq.apply([0,-.0045*smooth(angle/.90),0]);i=self.ids['ThumbSupport.'+side];self.t[i]=self.local[i]+thumbq.inv().apply(world)
+        self.clear()
+
     def gait(self,p,period,run,forward=False):
         self.reset();hip=self.ids['Hips'];root=self.ids['Root']
         bob=(.038*np.cos(4*np.pi*(p-.45))-.100) if run else (-.023-.019*np.cos(4*np.pi*p))
@@ -126,6 +145,7 @@ class Motion:
         for s,offset in [('L',0),('R',.5)]:
             pp=(p+offset)%1.;contacts[s]=self.leg(s,pp,period,run);self.arm(s,pp,run)
         for name,chain in self.sem['fingers'].items():self.curl(chain,.32,thumb=name.endswith('thumb'))
+        self.correctives()
         if forward:self.t[root][2]+=contacts['L']['virtual_forward_speed']*period*p;self.clear()
         return contacts
 
@@ -168,6 +188,7 @@ class Motion:
                     u=(t-(.2+i*.6))/.6;amount=np.sin(np.pi*u)**2 if 0<=u<=1 else 0
                     if 6.4<=t<=7.8:amount=np.sin(np.pi*(t-6.4)/1.4)**2
                     self.curl(chain,float(amount),name.endswith('thumb'))
+                self.correctives()
                 qs.append([q.as_quat() for q in self.q]);ts.append(self.t.copy())
             self.saveclip('FingerProbe',times,qs,ts)
             # Separate diagnostic ranges expose cross-digit weights, repaired
@@ -183,13 +204,20 @@ class Motion:
                     side=chain[0][-1];sg=1 if side=='L' else -1;i=self.ids[chain[0]];digit=name.split('.')[-1]
                     if thumb:
                         yaw=sg*(.90*closure+.64*opp_index+1.20*opp_little-.25*spread)
-                        self.q[i]=R.from_rotvec([0,yaw,0])*self.q[i]
+                        # Give the padded thumb room below the palm before
+                        # opposition. Yaw alone drove its side through the palm.
+                        palmar=.40*opp_index+.50*opp_little
+                        flex_axis=np.asarray(self.frames[chain[0]]['positive_flexion_axis_world'])
+                        self.q[i]=R.from_rotvec([0,yaw,0])*R.from_rotvec(flex_axis*palmar)*self.q[i]
+                        for k,amount in [(1,.16*opp_index+.22*opp_little),(2,.10*opp_index+.14*opp_little)]:
+                            axis=np.asarray(self.frames[chain[k]]['positive_flexion_axis_world']);self.q[self.ids[chain[k]]]=R.from_rotvec(axis*amount)*self.q[self.ids[chain[k]]]
                     else:
                         splay={'index':-.16,'middle':-.025,'ring':.085,'little':.20}[digit]
                         self.q[i]=R.from_rotvec([0,sg*splay*spread,0])*self.q[i]
                 for side,sg in [('L',1),('R',-1)]:
                     self.q[self.ids['Forearm.'+side]]=R.from_euler('yx',[-sg*.60*wrist,sg*.45*wrist])
                     self.q[self.ids['Hand.'+side]]=R.from_rotvec([0,0,-sg*.35*wrist])
+                self.clear();self.correctives()
                 qs.append([q.as_quat() for q in self.q]);ts.append(self.t.copy())
             self.saveclip('HandRanges',times,qs,ts)
         self.rig['clips']=self.clips;self.rig['motion_authoring']='Analytic two-bone IK and measured-sole contact fit, locally authored; requires independent motion review'
