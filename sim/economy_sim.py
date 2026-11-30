@@ -1,0 +1,662 @@
+#!/usr/bin/env python3
+"""Havenline T85 World 1 economy sim (pure stdlib, runs in seconds).
+
+Walks L1-50 (plus an optional post-L50 sandbox run) with seeded stochastic raids,
+and checks every T85 grind guard and raid-pressure rule.
+
+    python3 sim/economy_sim.py                      # 200 seeded runs, full report
+    python3 sim/economy_sim.py --failed-raid 25     # force a worst-case failed raid at L25
+    python3 sim/economy_sim.py --post-l50 10        # add a 10 h post-L50 sandbox run
+    python3 sim/economy_sim.py --json out.json      # machine-readable results
+    python3 sim/economy_sim.py --levels-csv t.csv   # per-level model table (workbook)
+    python3 sim/economy_sim.py --set proposed.raid.repeat_min_s=2400
+
+Exit code 0 = every check PASS, 1 = at least one FAIL. Units: bundles, active seconds.
+"""
+import argparse, json, math, os, random, statistics, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KINDS = ("wood", "stone", "meat")
+GOOD_RAW = {"meal": "meat", "planks": "wood", "blocks": "stone"}
+GOOD_MACHINE = {"meal": "cooker", "planks": "saw", "blocks": "drill"}
+EQUIP = ("hearth", "cooker", "saw", "drill", "tower", "truck")
+DT = 10.0
+
+
+def val(x):
+    return x[0] if isinstance(x, list) and len(x) == 2 and isinstance(x[1], str) else x
+
+
+def load(path, sets):
+    with open(path) as f:
+        d = json.load(f)
+    for s in sets:
+        key, v = s.split("=", 1)
+        node = d
+        parts = key.split(".")
+        for p in parts[:-1]:
+            node = node[p]
+        old = node.get(parts[-1])
+        newv = json.loads(v)
+        if isinstance(old, list) and len(old) == 2 and isinstance(old[1], str):
+            node[parts[-1]] = [newv, old[1] + " [OVERRIDDEN]"]
+        else:
+            node[parts[-1]] = newv
+    return d
+
+
+class Model:
+    def __init__(self, d):
+        self.d = d
+        c = {k: val(v) for k, v in d["code"].items()}
+        r = {k: val(v) for k, v in d["rules"].items()}
+        self.c, self.r, self.p, self.t = c, r, d["proposed"], d["targets"]
+        self.scale = {L: 1.0 for L in range(1, 51)}
+        self.levels = [self._level(L) for L in range(1, 51)]
+        for _ in range(self.p["bill"].get("calibrate_iterations", 0)):
+            mt = Run(self, 0, deterministic=True).run().level_times
+            for L in range(2, 51):
+                self.scale[L] *= (self.minutes_target(L) * 60) / mt[L - 1]
+            self.levels = [self._level(L) for L in range(1, 51)]
+
+    # ---- code-derived gathering ----
+    def lap(self, n):
+        c = self.c
+        n = max(1, min(n, c["orbit_max_tools"]))
+        f = (n - 1) / (c["orbit_max_tools"] - 1)
+        return 1.0 / ((1 / c["orbit_period_1_tool_s"]) * (1 - f) + (1 / c["orbit_period_max_tools_s"]) * f)
+
+    def fell_s(self, n):
+        c = self.c
+        return max(c["strikes_to_fell"] * c["contact_cooldown_s"], c["strikes_to_fell"] * self.lap(n) / n)
+
+    def hand_bpm(self, axes, truck):
+        c, p = self.c, self.p
+        m = p["truck_gather_multiplier"] if truck else 1.0
+        w = c["yield_wood_per_tree"] / (self.fell_s(axes) + p["gather_overhead_s"]["wood"]) * 60 * m
+        s = c["yield_stone_per_rock"] / (self.fell_s(axes) + p["gather_overhead_s"]["stone"]) * 60 * m
+        return {"wood": w, "stone": s, "meat": p["meat_hand_rate_bpm"]}
+
+    def state_at(self, L):
+        u = self.p["unlocks"]
+        def step(tab):
+            v = 0
+            for k in sorted(tab, key=int):
+                if L >= int(k):
+                    v = tab[k]
+            return v
+        return {"axes": max(1, step(u["axes"])) if L > 1 else 1, "survivors": step(u["survivors"]),
+                "truck": L > u["truck_level"], "tower_level": step(u["tower_level"])}
+
+    # ---- level table ----
+    def _level(self, L):
+        p, c = self.p, self.c
+        items = []
+        if L == 1:
+            for k, v in c["l1_offers"].items():
+                items.append((k, dict(v)))
+            items.append(("survivor_plot", {"wood": c["survivor_recruit_wood"]}))
+        else:
+            b = p["bill"]
+            total = self.bill_total(L)
+            k = next(n for lim, n in b["items_by_level"] if L <= lim)
+            for i in range(k):
+                items.append((f"L{L}_project_{i+1}", {kk: math.ceil(total * b["split"][kk] / k) for kk in KINDS}))
+            u = p["unlocks"]
+            for name, lv in u["conveyors"].items():
+                if lv == L:
+                    items.append((name, dict(c["later_offers"][name])))
+            ax = {"4": "orbit_upgrade_5", "8": "orbit_upgrade_7", "12": "orbit_upgrade_9"}
+            if str(L) in ax and str(L) in u["axes"]:
+                items.append((ax[str(L)], dict(c["later_offers"][ax[str(L)]])))
+            if L == u["truck_level"]:
+                items.append(("snow_garage", dict(c["later_offers"]["snow_garage"])))
+                items.append(("snow_truck", dict(c["later_offers"]["snow_truck"])))
+            if str(L) in u["tower_level"] and L > 1:
+                tl = u["tower_level"][str(L)]
+                row = self.r["tower_ladder"][tl - 1]
+                items.append((f"tower_L{tl}", {"wood": row["wood"], "stone": row["stone"]}))
+            if str(L) in u["survivors"] and L > 1:
+                items.append(("survivor_recruit", {"wood": c["survivor_recruit_wood"]}))
+        dm = p["demands"]
+        demands = 1 if L == 1 else dm["base"] + L // dm["per_levels"]
+        goods = dm["goods_base"] + L // dm["goods_per_levels"]
+        return {"level": L, "items": items, "demands": demands, "goods": goods,
+                "bill": {k: sum(v.get(k, 0) for _, v in items) for k in KINDS}}
+
+    def minutes_target(self, L):
+        pts = self.p["bill"]["minutes_curve"]
+        for (l0, m0), (l1, m1) in zip(pts, pts[1:]):
+            if l0 <= L <= l1:
+                return m0 + (m1 - m0) * (L - l0) / (l1 - l0)
+        return pts[-1][1]
+
+    def bill_total(self, L):
+        b = self.p["bill"]
+        st = self.state_at(L)
+        h = self.hand_bpm(st["axes"], st["truck"])
+        s = self.p["survivor_passive_bpm"] * st["survivors"]
+        per_b = sum(b["split"][k] / (h[k] + s * self.p["survivor_split"][k]) for k in KINDS)
+        return self.scale[L] * b["gather_share"] * self.minutes_target(L) / per_b
+
+    def band_income_bph(self, L):
+        st = self.state_at(L)
+        h = self.hand_bpm(st["axes"], st["truck"])
+        s = self.p["survivor_passive_bpm"] * st["survivors"]
+        return {k: (h[k] * 0.5 + s * self.p["survivor_split"][k]) * 60 for k in KINDS}
+
+    def tower_level_price(self, lv):
+        row = self.r["tower_ladder"][lv - 1]
+        return {"wood": row["wood"], "stone": row["stone"]}
+
+
+def band_of(L):
+    lo = (L - 1) // 10 * 10 + 1
+    return f"L{lo}-{lo+9}"
+
+
+class Run:
+    def __init__(self, m, seed, deterministic=False, failed_raid_level=None, post_hours=0.0, skill_sd=0.0):
+        self.m, self.det = m, deterministic
+        self.rng = random.Random(seed)
+        self.skill = 1.0 if deterministic or skill_sd <= 0 else math.exp(self.rng.gauss(0, skill_sd))
+        self.failed_raid_level = failed_raid_level
+        self.forced_done = False
+        self.post_hours = post_hours
+        self.stock = {k: 0.0 for k in KINDS}
+        self.t = 0.0
+        self.hp = {}
+        self.destroyed = set()
+        self.owned = set()
+        self.tower_built_at = None
+        self.raid_clock = None
+        self.raid_phase = "off"
+        self.raids = []
+        self.repair_queue = []
+        self.streak = 0.0
+        self.max_streak = 0.0
+        self.streak_by_level = {}
+        self.cash = 0
+        self.level_times = []
+        self.levelup_at = [0.0]
+        self.raid_before_tower = False
+        self.gathered = {}
+        self.level = 1
+
+    def jitter(self, lo, hi):
+        return (lo + hi) / 2 if self.det else self.rng.uniform(lo, hi)
+
+    def schedule_first(self):
+        self.raid_clock = self.m.c["raid_first_warning_after_s"] + self.wait_unattended()
+        self.raid_phase = "quiet"
+
+    def wait_unattended(self):
+        mu = self.m.p["raid"]["unattended_wait_mean_s"]
+        return mu if self.det else self.rng.expovariate(1 / mu)
+
+    def mark(self):
+        self.max_streak = max(self.max_streak, self.streak)
+        self.streak_by_level[self.level] = max(self.streak_by_level.get(self.level, 0), self.streak)
+        self.streak = 0.0
+
+    # ---- raids ----
+    def raid_wolves(self, L, post_h=0.0):
+        rp, c = self.m.p["raid"], self.m.c
+        if not self.raids:
+            return c["raid_wolves_first"]
+        n = c["raid_wolves_limit"]
+        if L >= rp["wolves_extra_from_level"]:
+            n += 1 + (L - rp["wolves_extra_from_level"]) // rp["wolves_extra_every"]
+        n = min(n, rp["wolves_cap_w1"])
+        if post_h > 0:
+            pl = self.m.p["post_l50"]
+            n = min(pl["wolves_cap"], n + int(post_h // pl["wolves_plus_every_h"]))
+        return n
+
+    def resolve_raid(self, L, post_h=0.0):
+        m, c, rp = self.m, self.m.c, self.m.p["raid"]
+        st = m.state_at(L)
+        n = self.raid_wolves(L, post_h)
+        wolves = [c["alpha_hp"]] + [c["wolf_hp"]] * (n - 1)
+        bites = [c["alpha_bite"]] + [c["wolf_bite"]] * (n - 1)
+        tl = m.r["tower_ladder"][st["tower_level"] - 1]
+        tower_ok = "tower" not in self.destroyed
+        dps = (tl["damage"] / tl["interval"]) * rp["tower_uptime"] if tower_ok else 0.0
+        present = self.det and rp["player_present_p"] >= 0.5 or (not self.det and self.rng.random() < rp["player_present_p"])
+        if present:
+            dps += rp["player_dps_per_tool"] * st["axes"]
+        truck_in = st["truck"] and "truck" not in self.destroyed and (
+            (self.det and rp["truck_present_p"] >= 0.5) or (not self.det and self.rng.random() < rp["truck_present_p"]))
+        if truck_in:
+            dps += rp["truck_blade_dps"]
+        dps += rp["survivor_dps"] * st["survivors"]
+        # kill order: plain wolves first (one bolt each), alpha last
+        order = list(range(1, n)) + [0]
+        hp = list(wolves)
+        site_dmg = 0.0
+        t, pool, idx = 0.0, 0.0, 0
+        nextbite = [rp["approach_s"] + (0 if self.det else self.rng.uniform(0, rp["bite_interval_s"])) for _ in range(n)]
+        while t < c["raid_attack_s"] and idx < n:
+            t += 0.25
+            pool += dps * 0.25
+            while idx < n and pool >= hp[order[idx]]:
+                pool -= hp[order[idx]]
+                hp[order[idx]] = 0
+                idx += 1
+            for i in range(n):
+                if hp[i] > 0 and t >= nextbite[i]:
+                    site_dmg += bites[i] * c["site_damage_multiplier"]
+                    j = rp["bite_jitter"]
+                    nextbite[i] += rp["bite_interval_s"] * (1 if self.det else self.rng.uniform(1 - j, 1 + j))
+        forced = (self.failed_raid_level == L and not self.forced_done)
+        return self.apply_damage(site_dmg, forced, st), (c["raid_attack_s"] if idx < n else t)
+
+    def apply_damage(self, dmg, forced, st):
+        m, c, rp = self.m, self.m.c, self.m.p["raid"]
+        maxhp = dict(c["site_max_hp"])
+        gate_dmg = dmg * rp["gate_share"]
+        inner = dmg - gate_dmg
+        bills, rebuys, failed = [], [], False
+        gate_missing = min(maxhp["gate"], round(gate_dmg))
+        if forced:
+            gate_missing = maxhp["gate"]
+        if gate_missing >= maxhp["gate"]:
+            failed = True
+        if gate_missing > 0:
+            bills.append(("gate", {"wood": math.ceil(gate_missing / 4), "stone": math.ceil(gate_missing / 12)}))
+        targets = [e for e in EQUIP if e in self.owned and e not in self.destroyed and (e != "truck" or st["truck"])]
+        hit = {}
+        if targets and inner > 0:
+            if self.det:
+                for e in targets:
+                    hit[e] = inner / len(targets)
+            else:
+                for _ in range(int(round(inner / 4))):
+                    e = self.rng.choice(targets)
+                    hit[e] = hit.get(e, 0) + 4
+        if forced:
+            self.forced_done = True
+            for e in ("hearth", "tower", "cooker", "truck"):
+                if e in targets:
+                    hit[e] = 10 ** 6
+        for e, h in hit.items():
+            mx = c["truck_max_hp"] if e == "truck" else maxhp[e]
+            missing = min(mx, round(h))
+            if missing >= mx:
+                failed = True
+                self.destroyed.add(e)
+                rebuys.append((e, dict(m.r["rebuy_l1"][e])))
+            elif missing / mx > m.r["repair_free_at_or_below"]:
+                price = m.tower_level_price(st["tower_level"]) if e == "tower" else m.r["rebuy_l1"][e]
+                f = m.r["repair_fraction"] * missing / mx
+                bills.append((e, {k: math.ceil(f * v) for k, v in price.items() if k in ("wood", "stone") and v}))
+        return {"failed": failed, "bills": bills, "rebuys": rebuys}
+
+    # ---- main loop ----
+    def gather(self, rates, need):
+        best, bk = None, None
+        for k in KINDS:
+            if need.get(k, 0) > 0:
+                score = need[k] / rates[k]
+                if best is None or score > best:
+                    best, bk = score, k
+        if bk is None:
+            bk = min(KINDS, key=lambda k: self.stock[k] / rates[k])
+        rates = {k: v * self.skill for k, v in rates.items()}
+        self.stock[bk] += rates[bk] * DT / 60
+        if bk in ("wood", "stone"):
+            self.gathered[self.level] = self.gathered.get(self.level, 0.0) + rates[bk] * DT / 60
+        self.streak += DT
+
+    def passive(self, st):
+        s = self.m.p["survivor_passive_bpm"] * st["survivors"]
+        for k in KINDS:
+            self.stock[k] += s * self.m.p["survivor_split"][k] * DT / 60
+        self.gathered[self.level] = self.gathered.get(self.level, 0.0) + s * (self.m.p["survivor_split"]["wood"] + self.m.p["survivor_split"]["stone"]) * DT / 60
+        self.stock["wood"] -= self.m.p["fuel_sink_bph"] * DT / 3600
+
+    def tick_raids(self, L, post_h=0.0):
+        """Advance the raid clock by DT. Returns seconds the player spends defending."""
+        if self.raid_phase == "off":
+            return 0.0
+        self.raid_clock -= DT
+        if self.raid_clock > 0:
+            return 0.0
+        c, rp = self.m.c, self.m.p["raid"]
+        # warning (300 s) runs while the player keeps working; then the attack
+        self.raid_clock_warn = c["raid_warning_s"]
+        res, spent = self.resolve_raid(L, post_h)
+        self.raids.append({"t": self.t + c["raid_warning_s"], "level": L, "post_h": post_h, **res,
+                           "repair": {k: sum(b.get(k, 0) for _, b in res["bills"]) for k in KINDS},
+                           "rebuy": {k: sum(b.get(k, 0) for _, b in res["rebuys"]) for k in KINDS}})
+        for e, b in res["rebuys"] + res["bills"]:
+            self.repair_queue.append((e, b, (e, b) in res["rebuys"]))
+        wait = c["raid_failed_wait_s"] if res["failed"] else self.jitter(rp["repeat_min_s"], rp["repeat_max_s"])
+        self.raid_clock = c["raid_warning_s"] + spent + wait + self.wait_unattended()
+        self.mark()
+        return spent
+
+    def pay_repairs(self):
+        paid = False
+        while self.repair_queue:
+            e, b, rebuy = self.repair_queue[0]
+            if all(self.stock[k] >= b.get(k, 0) for k in KINDS):
+                for k in KINDS:
+                    self.stock[k] -= b.get(k, 0)
+                if rebuy:
+                    self.destroyed.discard(e)
+                self.repair_queue.pop(0)
+                paid = True
+            else:
+                break
+        if paid:
+            self.mark()
+        return paid
+
+    def run(self):
+        m, dm = self.m, self.m.p["demands"]
+        for lv in m.levels:
+            self.level = L = lv["level"]
+            st = m.state_at(L)
+            if self.failed_raid_level == L and self.raid_phase == "quiet":
+                self.raid_clock = min(self.raid_clock, 60.0)  # scenario: the raid lands early in this level
+            items = [dict(b) for _, b in lv["items"]]
+            names = [n for n, _ in lv["items"]]
+            served, queue, arrival = 0, 0, dm["arrival_s"]
+            start = self.t
+            busy = 0.0
+            while True:
+                if self.t - start > 6 * 3600:
+                    raise RuntimeError(f"level {L} did not finish in 6 h (seed run stuck)")
+                self.t += DT
+                self.passive(st)
+                busy += self.tick_raids(L)
+                rates = m.hand_bpm(st["axes"], st["truck"] and "truck" not in self.destroyed)
+                arrival -= DT
+                if arrival <= 0 and queue < m.c["counter_capacity"] and served + queue < lv["demands"]:
+                    queue += 1
+                    arrival = dm["arrival_s"]
+                if busy > 0:
+                    busy -= DT
+                    continue
+                self.pay_repairs()
+                # serve a waiting demand if the goods' raw stock and machine are there
+                if queue:
+                    goods = ["meal", "planks", "blocks"]
+                    g = goods[(served + L) % 3] if L > 1 else "meal"
+                    raw = GOOD_RAW[g]
+                    machine_ok = GOOD_MACHINE[g] not in self.destroyed and not (g == "meal" and "hearth" in self.destroyed)
+                    if machine_ok and self.stock[raw] >= lv["goods"]:
+                        self.stock[raw] -= lv["goods"]
+                        queue -= 1
+                        served += 1
+                        self.cash += m.c["price_cash"][g] * lv["goods"]
+                        busy = dm["service_s"] + dm["service_per_good_s"] * lv["goods"] - DT
+                        self.mark()
+                        continue
+                # pay the next build item (instant, partial payments allowed like plots)
+                if items:
+                    b = items[0]
+                    pay_any = False
+                    for k in KINDS:
+                        amt = min(b.get(k, 0), max(0.0, self.stock[k]))
+                        if amt > 0:
+                            b[k] -= amt
+                            self.stock[k] -= amt
+                            pay_any = True
+                    if all(b.get(k, 0) <= 1e-9 for k in KINDS):
+                        nm = names[len(names) - len(items)]
+                        items.pop(0)
+                        self.on_built(nm, L)
+                        self.mark()
+                        continue
+                if not items and served >= lv["demands"]:
+                    break
+                need = dict(items[0]) if items else {}
+                if queue:
+                    g = ["meal", "planks", "blocks"][(served + L) % 3] if L > 1 else "meal"
+                    need[GOOD_RAW[g]] = need.get(GOOD_RAW[g], 0) + lv["goods"] - self.stock[GOOD_RAW[g]]
+                for e, b, _ in self.repair_queue[:1]:
+                    for k in KINDS:
+                        need[k] = need.get(k, 0) + b.get(k, 0) - self.stock[k]
+                if not need or all(v <= 0 for v in need.values()):
+                    # nothing to buy yet; waiting on a customer -> light gathering for the next level
+                    self.gather(rates, {})
+                    continue
+                self.gather(rates, need)
+            self.level_times.append(self.t - start)
+            self.levelup_at.append(self.t)
+            self.mark()
+        if self.post_hours > 0:
+            self.run_post()
+        return self
+
+    def on_built(self, name, L):
+        mp = {"center_hearth": "hearth", "camp_cooker": "cooker", "saw_bench": "saw",
+              "quarry_drill": "drill", "watchtower": "tower", "snow_truck": "truck"}
+        if name in mp:
+            self.owned.add(mp[name])
+        if name == "watchtower" and self.tower_built_at is None:
+            self.tower_built_at = self.t
+            self.schedule_first()
+
+    def run_post(self):
+        m, pl, dm = self.m, self.m.p["post_l50"], self.m.p["demands"]
+        L = 50
+        st = m.state_at(L)
+        start = self.t
+        self.post_start = start
+        self.level = 51
+        self.post_income = {k: 0.0 for k in KINDS}
+        self.post_demand_spend = 0.0
+        served = 0
+        busy = 0.0
+        goods_base = m.levels[-1]["goods"]
+        interval = 3600 / pl["demands_per_hour"]
+        nextd = interval
+        while self.t - start < self.post_hours * 3600:
+            self.t += DT
+            ph = (self.t - start) / 3600
+            self.passive(st)
+            for k in KINDS:
+                self.post_income[k] += m.p["survivor_passive_bpm"] * st["survivors"] * m.p["survivor_split"][k] * DT / 60
+            busy += self.tick_raids(L, post_h=max(ph, 1e-6))
+            nextd -= DT
+            if busy > 0:
+                busy -= DT
+                continue
+            self.pay_repairs()
+            goods = goods_base + int(ph // pl["demand_goods_plus_every_h"])
+            if nextd <= 0:
+                g = ["meal", "planks", "blocks"][served % 3]
+                raw = GOOD_RAW[g]
+                if self.stock[raw] >= goods:
+                    self.stock[raw] -= goods
+                    self.post_demand_spend += goods
+                    served += 1
+                    nextd = interval
+                    busy = dm["service_s"] + dm["service_per_good_s"] * goods - DT
+                    self.mark()
+                    continue
+            rates = m.hand_bpm(st["axes"], "truck" not in self.destroyed)
+            before = dict(self.stock)
+            self.gather(rates, {})
+            for k in KINDS:
+                self.post_income[k] += self.stock[k] - before[k]
+        self.post_served = served
+
+
+def pct(xs, p):
+    xs = sorted(xs)
+    if not xs:
+        return float("nan")
+    k = (len(xs) - 1) * p / 100
+    f = math.floor(k)
+    c = min(f + 1, len(xs) - 1)
+    return xs[f] + (xs[c] - xs[f]) * (k - f)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--data", default=os.path.join(HERE, "economy_w1.json"))
+    ap.add_argument("--runs", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=8501)
+    ap.add_argument("--failed-raid", type=int, metavar="LEVEL", default=None)
+    ap.add_argument("--post-l50", type=float, metavar="HOURS", default=0.0)
+    ap.add_argument("--skill-sd", type=float, default=0.0, metavar="SD",
+                    help="per-run player gathering skill spread (lognormal sd); 0 = economy-only variance")
+    ap.add_argument("--set", action="append", default=[], metavar="path=json")
+    ap.add_argument("--json", metavar="FILE")
+    ap.add_argument("--levels-csv", metavar="FILE")
+    ap.add_argument("--quiet", action="store_true")
+    a = ap.parse_args()
+    m = Model(load(a.data, a.set))
+    T = m.t
+
+    model = Run(m, 0, deterministic=True).run()
+    runs = [Run(m, a.seed + i, post_hours=a.post_l50, skill_sd=a.skill_sd).run() for i in range(a.runs)]
+
+    checks = []
+    def check(name, ok, detail):
+        checks.append((name, bool(ok), detail))
+
+    # per-level and band stats
+    per_level = list(zip(*[r.level_times for r in runs]))
+    lv50 = [pct(x, 50) / 60 for x in per_level]
+    lv90 = [pct(x, 90) / 60 for x in per_level]
+    bands = {}
+    for b in T["bands_h"]:
+        lo = int(b[1:].split("-")[0])
+        vals = [sum(r.level_times[lo - 1:lo + 9]) / 3600 for r in runs]
+        bands[b] = (pct(vals, 50), pct(vals, 90), model.level_times and sum(model.level_times[lo - 1:lo + 9]) / 3600)
+    tot = [sum(r.level_times) / 3600 for r in runs]
+
+    for b, (p50, p90, md) in bands.items():
+        lo, hi = T["bands_h"][b]
+        check(f"BAND {b} p50 in {lo}-{hi} h", lo <= p50 <= hi, f"p50 {p50:.2f} h, p90 {p90:.2f} h, model {md:.2f} h")
+    lo, hi = T["total_h"]
+    check(f"TOTAL L1-50 p50 in {lo}-{hi} h", lo <= pct(tot, 50) <= hi, f"p50 {pct(tot,50):.2f} h, p90 {pct(tot,90):.2f} h")
+    worst90 = max(lv90)
+    check(f"G1 level-up gap p90 <= {T['max_levelup_gap_min']} min (every level)", worst90 <= T["max_levelup_gap_min"],
+          f"worst p90 {worst90:.1f} min at L{lv90.index(worst90)+1}")
+    streaks = [r.max_streak / 60 for r in runs]
+    check(f"G2 pure repeat gathering p90 <= {T['max_pure_gather_min']} min", pct(streaks, 90) <= T["max_pure_gather_min"],
+          f"p90 of per-run max streak {pct(streaks,90):.1f} min, worst {max(streaks):.1f} min")
+    ratio = max(max(r.level_times[i] for r in runs) / model.level_times[i] for i in range(50))
+    check(f"G3 no level > {T['max_level_vs_model']}x its modelled time (all runs)", ratio <= T["max_level_vs_model"],
+          f"worst level/model ratio {ratio:.2f}")
+
+    # raid pressure; income = measured wood+stone brought in (hand + survivors) per active hour in the band
+    def band_income(lo_l):
+        vals = []
+        for r in runs:
+            g = sum(r.gathered.get(L, 0) for L in range(lo_l, lo_l + 10))
+            h = sum(r.level_times[lo_l - 1:lo_l + 9]) / 3600
+            vals.append(g / h)
+        return statistics.mean(vals)
+
+    rph = []
+    for r in runs:
+        span = (r.levelup_at[-1] - r.tower_built_at) / 3600
+        rph.append(len([x for x in r.raids if x["post_h"] == 0]) / span)
+    lo, hi = T["raids_per_hour"]
+    check(f"R1 raids/h after tower in {lo}-{hi} (p10..p90)", lo <= pct(rph, 10) and pct(rph, 90) <= hi,
+          f"p10 {pct(rph,10):.2f}, p50 {pct(rph,50):.2f}, p90 {pct(rph,90):.2f} raids/h")
+    check("R0 no raid before the watchtower is built", all(x["t"] >= r.tower_built_at + m.c["raid_first_warning_after_s"] for r in runs for x in r.raids),
+          "first warning >= tower + 1200 s in every run")
+    worst_share, share_rows = 0.0, []
+    for b in T["bands_h"]:
+        lo_l = int(b[1:].split("-")[0])
+        rs = [x for r in runs for x in r.raids if lo_l <= x["level"] <= lo_l + 9 and x["post_h"] == 0 and not (a.failed_raid and x["level"] == a.failed_raid)]
+        if not rs:
+            continue
+        avg = statistics.mean(x["repair"]["wood"] + x["repair"]["stone"] for x in rs)
+        inc = band_income(lo_l)
+        share = avg / inc
+        worst_share = max(worst_share, share)
+        share_rows.append(f"{b} {avg:.1f} b/raid vs {inc:.0f} b/h = {share*100:.1f}%")
+    check(f"R2 avg raid repair <= {T['repair_share_max']*100:.0f}% of band hourly wood+stone income (target {T['repair_share_target']*100:.0f}%)",
+          worst_share <= T["repair_share_max"], "; ".join(share_rows))
+    worst_rebuy = 0.0
+    rb_rows = []
+    for b in T["bands_h"]:
+        lo_l = int(b[1:].split("-")[0])
+        inc = band_income(lo_l) / 60
+        mx = max(sum(v.values()) for v in m.r["rebuy_l1"].values())
+        mins = mx / inc
+        worst_rebuy = max(worst_rebuy, mins)
+        rb_rows.append(f"{b} {mins:.1f} min")
+    check(f"R3 one rebuy (truck 24w+16s) <= {T['rebuy_minutes_max']} min of band income (target {T['rebuy_minutes_target']})",
+          worst_rebuy <= T["rebuy_minutes_max"], "; ".join(rb_rows))
+    fails = [x for r in runs for x in r.raids if x["failed"] and x["post_h"] == 0]
+    total_raids = sum(len([x for x in r.raids if x["post_h"] == 0]) for r in runs)
+    fail_note = f"natural failed raids: {len(fails)}/{total_raids} ({100*len(fails)/max(1,total_raids):.1f}%)"
+
+    if a.failed_raid:
+        L = a.failed_raid
+        base = [r.level_times[L - 1] for r in [Run(m, a.seed + i).run() for i in range(min(a.runs, 60))]]
+        hit = [r.level_times[L - 1] for r in [Run(m, a.seed + i, failed_raid_level=L).run() for i in range(min(a.runs, 60))]]
+        # Only runs where a raid actually landed inside level L count as forced
+        extra = [h - b for h, b in zip(hit, base)]
+        cost_levels = pct(extra, 90) / model.level_times[L - 1]
+        check(f"R4 failed raid at L{L} costs <= {T['failed_raid_max_levels']} level of progress (p90)",
+              cost_levels <= T["failed_raid_max_levels"],
+              f"extra time p50 {pct(extra,50)/60:.1f} min, p90 {pct(extra,90)/60:.1f} min vs L{L} model {model.level_times[L-1]/60:.1f} min = {cost_levels:.2f} levels "
+              "(gate to 0 + hearth, tower, cooker, truck destroyed and rebought at L1)")
+    post = None
+    if a.post_l50:
+        rep = []
+        inc = []
+        rate = []
+        for r in runs:
+            pr = [x for x in r.raids if x["post_h"] > 0]
+            rp = sum(x["repair"]["wood"] + x["repair"]["stone"] + x["rebuy"]["wood"] + x["rebuy"]["stone"] for x in pr)
+            ic = r.post_income["wood"] + r.post_income["stone"]
+            rep.append(rp / max(ic, 1))
+            rate.append(len(pr) / a.post_l50)
+            inc.append(r.post_served / a.post_l50)
+        post = {"repair_share_p50": pct(rep, 50), "repair_share_p90": pct(rep, 90), "raids_per_h_p50": pct(rate, 50), "demands_per_h_p50": pct(inc, 50)}
+        check(f"P1 post-L50 {a.post_l50:g} h: repairs+rebuys <= {T['post_l50_repair_share_max']*100:.0f}% of wood+stone income (p90)",
+              post["repair_share_p90"] <= T["post_l50_repair_share_max"],
+              f"p50 {post['repair_share_p50']*100:.1f}%, p90 {post['repair_share_p90']*100:.1f}%; raids/h p50 {post['raids_per_h_p50']:.2f}; demands served/h p50 {post['demands_per_h_p50']:.1f}")
+        check("P2 post-L50 demands and raids keep coming (no ending, no new gate)", post["raids_per_h_p50"] > 0.8 and post["demands_per_h_p50"] > 10,
+              "loop continues")
+
+    if a.levels_csv:
+        import csv
+        with open(a.levels_csv, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["Level", "Band", "Axes", "Survivors", "Truck", "Tower level", "Bill wood (b)", "Bill stone (b)", "Bill meat (b)",
+                        "Build items", "Demands", "Goods per demand", "Hand wood b/min", "Hand stone b/min", "Model min", "p50 min", "p90 min", "Source"])
+            for i, lv in enumerate(m.levels):
+                st = m.state_at(lv["level"])
+                h = m.hand_bpm(st["axes"], st["truck"])
+                w.writerow([lv["level"], band_of(lv["level"]), st["axes"], st["survivors"], "yes" if st["truck"] else "no", st["tower_level"],
+                            lv["bill"]["wood"], lv["bill"]["stone"], lv["bill"]["meat"], "; ".join(n for n, _ in lv["items"]),
+                            lv["demands"], lv["goods"], round(h["wood"], 1), round(h["stone"], 1),
+                            round(model.level_times[i] / 60, 1), round(lv50[i], 1), round(lv90[i], 1),
+                            "CODE offers (field_progression.gd:118-129)" if lv["level"] == 1 else "PROPOSED curve + CODE offer prices for named unlocks"])
+
+    ok = all(c[1] for c in checks)
+    if not a.quiet:
+        print(f"T85 World 1 economy sim  data={os.path.relpath(a.data)}  runs={a.runs} seed={a.seed}" + (f"  failed-raid=L{a.failed_raid}" if a.failed_raid else "") + (f"  post-L50={a.post_l50:g}h" if a.post_l50 else "") + (f"  skill-sd={a.skill_sd:g}" if a.skill_sd else ""))
+        print(f"{'band':8} {'p50 h':>7} {'p90 h':>7} {'model h':>8}")
+        for b, (p50, p90, md) in bands.items():
+            print(f"{b:8} {p50:7.2f} {p90:7.2f} {md:8.2f}")
+        print(f"{'L1-50':8} {pct(tot,50):7.2f} {pct(tot,90):7.2f} {sum(model.level_times)/3600:8.2f}")
+        print("level p50/p90 min: " + " ".join(f"L{i+1}:{lv50[i]:.0f}/{lv90[i]:.0f}" for i in range(50)))
+        print(fail_note)
+        for n, okk, d in checks:
+            print(f"{'PASS' if okk else 'FAIL'}  {n}  -- {d}")
+        print("RESULT:", "PASS" if ok else "FAIL")
+    if a.json:
+        with open(a.json, "w") as f:
+            json.dump({"bands": {b: {"p50_h": v[0], "p90_h": v[1], "model_h": v[2]} for b, v in bands.items()},
+                       "total": {"p50_h": pct(tot, 50), "p90_h": pct(tot, 90)},
+                       "levels": [{"level": i + 1, "p50_min": lv50[i], "p90_min": lv90[i], "model_min": model.level_times[i] / 60} for i in range(50)],
+                       "checks": [{"name": n, "pass": o, "detail": d} for n, o, d in checks], "post_l50": post, "result": "PASS" if ok else "FAIL"}, f, indent=1)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

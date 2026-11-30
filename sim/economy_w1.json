@@ -1,0 +1,524 @@
+{
+ "_doc": "T85 World 1 economy model inputs. Units: bundles (1 bundle = 10 raw units, field_progression.gd:114) and seconds of ACTIVE play. Every value is either CODE (0.10.8 @301f835a, HavenlineLevel1/<file>:<line>), RULE (Kaleb ruling / reconcile doc), or PROPOSED (Compass tuning, not owner-approved). See Docs/Design/T85-world1-economy-model.md for the sources table.",
+ "code": {
+  "units_per_bundle": [
+   10,
+   "field_progression.gd:114"
+  ],
+  "yield_wood_per_tree": [
+   3,
+   "field_harvest_yields.gd:4"
+  ],
+  "yield_stone_per_rock": [
+   6,
+   "field_harvest_yields.gd:4"
+  ],
+  "yield_meat_wolf": [
+   2,
+   "field_harvest_yields.gd:5"
+  ],
+  "yield_meat_stag": [
+   4,
+   "field_harvest_yields.gd:6"
+  ],
+  "yield_meat_alpha": [
+   5,
+   "field_harvest_yields.gd:7"
+  ],
+  "strikes_to_fell": [
+   3,
+   "resource_tree.gd:110; resource_rock.gd:90"
+  ],
+  "contact_cooldown_s": [
+   0.32,
+   "resource_tree.gd:12; resource_rock.gd:9"
+  ],
+  "regrow_s": [
+   5.0,
+   "resource_tree.gd:14; mining_resources.gd:4"
+  ],
+  "orbit_period_1_tool_s": [
+   0.89,
+   "weapon_orbit.gd:10"
+  ],
+  "orbit_period_max_tools_s": [
+   0.6,
+   "weapon_orbit.gd:12"
+  ],
+  "orbit_max_tools": [
+   10,
+   "weapon_orbit.gd:11 (lap = 1/lerp(1/0.89,1/0.60,(n-1)/9), weapon_orbit.gd:119-120)"
+  ],
+  "stag_return_s": [
+   36.0,
+   "field_wildlife.gd:10"
+  ],
+  "cycle_saw_s": [
+   1.45,
+   "field_settlement.gd:18"
+  ],
+  "cycle_drill_s": [
+   1.45,
+   "field_settlement.gd:18"
+  ],
+  "cycle_cooker_s": [
+   1.65,
+   "field_settlement.gd:18"
+  ],
+  "counter_exchange_s": [
+   0.88,
+   "field_counter.gd:20"
+  ],
+  "counter_capacity": [
+   3,
+   "field_counter.gd:16"
+  ],
+  "price_cash": [
+   {
+    "meal": 1,
+    "planks": 2,
+    "blocks": 2
+   },
+   "field_market.gd:7"
+  ],
+  "raid_first_warning_after_s": [
+   1200,
+   "field_raid_director.gd:5"
+  ],
+  "raid_warning_s": [
+   300,
+   "field_raid_director.gd:4"
+  ],
+  "raid_attack_s": [
+   105,
+   "field_raid_director.gd:9"
+  ],
+  "raid_repeat_min_s": [
+   2400,
+   "field_raid_director.gd:6"
+  ],
+  "raid_repeat_max_s": [
+   3300,
+   "field_raid_director.gd:7"
+  ],
+  "raid_failed_wait_s": [
+   3300,
+   "field_raid_director.gd:8"
+  ],
+  "raid_wolves_first": [
+   3,
+   "field_raid_wave.gd:91"
+  ],
+  "raid_wolves_limit": [
+   4,
+   "field_raid_wave.gd:7, :91"
+  ],
+  "raid_first_wolf_is_alpha": [
+   true,
+   "field_raid_wave.gd:95 (_add(points[i], i == 0, ...)); field_encounters.gd:135-138"
+  ],
+  "wolf_hp": [
+   3,
+   "field_enemy.gd:8"
+  ],
+  "alpha_hp": [
+   8,
+   "field_enemy.gd:9"
+  ],
+  "wolf_bite": [
+   2,
+   "field_enemy.gd:10"
+  ],
+  "alpha_bite": [
+   4,
+   "field_enemy.gd:11"
+  ],
+  "site_damage_multiplier": [
+   2,
+   "field_raid_wave.gd:305 (damage_site(..., amount * 2))"
+  ],
+  "site_max_hp": [
+   {
+    "gate": 26,
+    "fence": 30,
+    "hearth": 36,
+    "cooker": 28,
+    "saw": 24,
+    "drill": 30,
+    "tower": 34
+   },
+   "field_raid_director.gd:11-16 (hearth = 'furnace')"
+  ],
+  "truck_max_hp": [
+   80,
+   "field_snow_truck.gd:20"
+  ],
+  "survivor_recruit_wood": [
+   8,
+   "field_progression.gd:116 (SURVIVOR_BUNDLES)"
+  ],
+  "survivor_hp": [
+   18,
+   "field_crew.gd:7"
+  ],
+  "camp_heal_hp_per_s": [
+   3,
+   "field_opening.gd:27-28"
+  ],
+  "l1_offers": [
+   {
+    "center_hearth": {
+     "wood": 20
+    },
+    "expansion_1": {
+     "wood": 12,
+     "stone": 6
+    },
+    "storage_wood": {
+     "wood": 10
+    },
+    "storage_stone": {
+     "wood": 8,
+     "stone": 6
+    },
+    "storage_meat": {
+     "wood": 7,
+     "meat": 5
+    },
+    "expansion_2": {
+     "wood": 15,
+     "stone": 10
+    },
+    "watchtower": {
+     "wood": 12,
+     "stone": 10
+    },
+    "orbit_upgrade": {
+     "stone": 6,
+     "meat": 4
+    },
+    "camp_cooker": {
+     "wood": 12,
+     "stone": 8
+    },
+    "saw_bench": {
+     "wood": 14,
+     "stone": 6
+    },
+    "quarry_drill": {
+     "wood": 10,
+     "stone": 12
+    }
+   },
+   "field_progression.gd:118-129; L1 exit = field_settlement.gd:229-235 (ready_to_continue)"
+  ],
+  "later_offers": [
+   {
+    "orbit_upgrade_5": {
+     "stone": 12,
+     "meat": 4
+    },
+    "orbit_upgrade_7": {
+     "stone": 12,
+     "meat": 6
+    },
+    "orbit_upgrade_9": {
+     "stone": 18,
+     "meat": 8
+    },
+    "meal_conveyor": {
+     "wood": 10,
+     "stone": 6
+    },
+    "supply_conveyors": {
+     "wood": 16,
+     "stone": 12
+    },
+    "snow_garage": {
+     "wood": 18,
+     "stone": 12
+    },
+    "snow_truck": {
+     "wood": 24,
+     "stone": 16
+    }
+   },
+   "field_progression.gd:13-18, :118-129"
+  ]
+ },
+ "rules": {
+  "rebuy_l1": [
+   {
+    "hearth": {
+     "wood": 20
+    },
+    "cooker": {
+     "wood": 12,
+     "stone": 8
+    },
+    "saw": {
+     "wood": 14,
+     "stone": 6
+    },
+    "drill": {
+     "wood": 10,
+     "stone": 12
+    },
+    "tower": {
+     "wood": 12,
+     "stone": 10
+    },
+    "truck": {
+     "wood": 24,
+     "stone": 16
+    }
+   },
+   "Kaleb 2026-11-30; t11-vs-t10-reconcile.md row 22"
+  ],
+  "repair_fraction": [
+   0.35,
+   "RULE in principle (Kaleb: 'Repairs cost wood and stone by damage, free for small damage'); 0.35 is Compass tuning"
+  ],
+  "repair_free_at_or_below": [
+   0.1,
+   "RULE in principle; 0.10 is Compass tuning"
+  ],
+  "gate_fence_repair": [
+   "wood ceil(missing/4) + stone ceil(missing/12)",
+   "field_raid_director.gd:86-87; reconcile G1-G2"
+  ],
+  "no_raid_before_tower_built": [
+   true,
+   "Kaleb: 'No World 1 raids before the watchtower exists'; reconcile 'World 1 raid gate' (code today also arms on offer_open, field_raid_wave.gd:105)"
+  ],
+  "tower_ladder": [
+   [
+    {
+     "level": 1,
+     "damage": 3,
+     "interval": 1.65,
+     "wood": 12,
+     "stone": 10,
+     "status": "approved"
+    },
+    {
+     "level": 2,
+     "damage": 3,
+     "interval": 1.45,
+     "wood": 8,
+     "stone": 8,
+     "status": "proposed"
+    },
+    {
+     "level": 3,
+     "damage": 4,
+     "interval": 1.35,
+     "wood": 10,
+     "stone": 12,
+     "status": "proposed"
+    },
+    {
+     "level": 4,
+     "damage": 4,
+     "interval": 1.2,
+     "wood": 12,
+     "stone": 16,
+     "status": "proposed"
+    },
+    {
+     "level": 5,
+     "damage": 4,
+     "interval": 1.0,
+     "wood": 16,
+     "stone": 18,
+     "status": "proposed"
+    }
+   ],
+   "workbook Tower ladder sheet; reconcile row 23"
+  ]
+ },
+ "proposed": {
+  "gather_overhead_s": {
+   "wood": 9.0,
+   "stone": 12.0,
+   "_note": "walk + carry + deposit per source; Forge to expose telemetry (TBD-F1)"
+  },
+  "meat_hand_rate_bpm": 5.5,
+  "_meat_note": "stag 4 b per (36 s return + ~8 s walk) = 5.45 b/min; wolves add drops. Forge telemetry TBD-F1.",
+  "truck_gather_multiplier": 1.5,
+  "survivor_passive_bpm": 2.2,
+  "survivor_split": {
+   "wood": 0.45,
+   "stone": 0.35,
+   "meat": 0.2
+  },
+  "unlocks": {
+   "axes": {
+    "1": 3,
+    "4": 5,
+    "8": 7,
+    "12": 9
+   },
+   "survivors": {
+    "1": 1,
+    "6": 2,
+    "14": 3,
+    "22": 4,
+    "30": 5,
+    "38": 6
+   },
+   "truck_level": 10,
+   "tower_level": {
+    "1": 1,
+    "15": 2,
+    "25": 3,
+    "35": 4,
+    "45": 5
+   },
+   "conveyors": {
+    "meal_conveyor": 7,
+    "supply_conveyors": 9
+   }
+  },
+  "bill": {
+   "minutes_curve": [
+    [
+     2,
+     12
+    ],
+    [
+     10,
+     18
+    ],
+    [
+     11,
+     20
+    ],
+    [
+     20,
+     29
+    ],
+    [
+     21,
+     31
+    ],
+    [
+     30,
+     38.5
+    ],
+    [
+     31,
+     39
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     50,
+     40.5
+    ]
+   ],
+   "gather_share": 0.62,
+   "split": {
+    "wood": 0.48,
+    "stone": 0.37,
+    "meat": 0.15
+   },
+   "items_by_level": [
+    [
+     10,
+     2
+    ],
+    [
+     30,
+     3
+    ],
+    [
+     50,
+     4
+    ]
+   ],
+   "_note": "Time-budget bill (PROPOSED): minutes(L) is the design knob (linear between curve points). The sim scales each level's bill so the deterministic model run spends minutes(L) on that level, then rounds bills up to whole bundles. Initial guess: gather_share x minutes / sum_k(split_k/(hand_k+passive_k)).",
+   "calibrate_iterations": 8
+  },
+  "demands": {
+   "base": 2,
+   "per_levels": 3,
+   "goods_base": 1,
+   "goods_per_levels": 12,
+   "arrival_s": 70.0,
+   "service_s": 18.0,
+   "service_per_good_s": 2.5
+  },
+  "raid": {
+   "wolves_extra_from_level": 21,
+   "wolves_extra_every": 10,
+   "wolves_cap_w1": 7,
+   "approach_s": 2.5,
+   "bite_interval_s": 2.0,
+   "bite_jitter": 0.25,
+   "tower_uptime": 0.6,
+   "player_present_p": 0.5,
+   "player_dps_per_tool": 0.2,
+   "truck_present_p": 0.5,
+   "truck_blade_dps": 3.0,
+   "survivor_dps": 0.3,
+   "repeat_min_s": 2100,
+   "repeat_max_s": 3000,
+   "unattended_wait_mean_s": 90.0,
+   "gate_share": 0.7,
+   "_note": "repeat_min/max are a PROPOSED change from the code 2400/3300 (see doc, Tuning log)"
+  },
+  "post_l50": {
+   "hours": 10,
+   "wolves_plus_every_h": 4,
+   "wolves_cap": 9,
+   "demand_goods_plus_every_h": 5,
+   "demands_per_hour": 30
+  },
+  "fuel_sink_bph": 0.0,
+  "_fuel_note": "0.10.8 has no hearth or truck fuel burn (field_hearth_fire.gd has no consumption; field_snow_truck.gd has no fuel draw). Modelled as 0; TBD-F6."
+ },
+ "targets": {
+  "bands_h": {
+   "L1-10": [
+    2,
+    3
+   ],
+   "L11-20": [
+    3,
+    5
+   ],
+   "L21-30": [
+    5,
+    7
+   ],
+   "L31-40": [
+    6,
+    7.5
+   ],
+   "L41-50": [
+    6.5,
+    7.5
+   ]
+  },
+  "total_h": [
+   24,
+   36
+  ],
+  "max_levelup_gap_min": 45,
+  "max_pure_gather_min": 20,
+  "max_level_vs_model": 2.0,
+  "raids_per_hour": [
+   1.1,
+   1.5
+  ],
+  "repair_share_target": 0.1,
+  "repair_share_max": 0.15,
+  "rebuy_minutes_target": 20,
+  "rebuy_minutes_max": 30,
+  "failed_raid_max_levels": 1.0,
+  "post_l50_repair_share_max": 0.15
+ }
+}
