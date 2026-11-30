@@ -1,6 +1,6 @@
 # Slender Character 1: isolated rig work
 
-**Current state: source A is selected, a separate rig is built, and the combined v07 export is under review. The added finger-wall UVs have a visible appearance defect. An attributes-only correction is being tested. No whole-character approval or active game replacement has occurred.**
+**Current state: source A is selected and a separate 120-joint rig is built. All 4,239 scheduled poses of the seven-clip v07 export have been scanned. Actual hand sequences and bounded body motion have been reviewed, but the authored finger sidewalls still look flat in native PBR. UV and normal adjustments failed that appearance gate. A cap-only geometry diagnostic is the next repair. No whole-character approval or active game replacement has occurred.**
 
 ## Exact source and authorized scope
 
@@ -17,8 +17,9 @@ The original fingers had shared inter-digit bridges. A bounded copy-only repair 
 | Repaired rest source | `local_rig/hand_repair_candidate_v02.glb`, SHA `fb5ad2c0146b768908c5829c7520c8eba19f11bdf00afe0f31b463f0fef85929`; bounded topology/static preservation passed |
 | Historical v05 | `local_rig/character1-slender-rig-v05.glb`, SHA `52898b634f51a273c98962fef30e7dfc6099b4b64e40ce1ab7eb697cd67bc838`; rejected, retained for replay dependencies |
 | Body trial v06 | `local_rig/character1-slender-body-trial-v06.glb`, SHA `c7b0a9d3aeeb397cbc3ca3cc259523a9e762bde6a59491da4b75e71fcea910a8`; bounded five-clip body review scored 9.5/10, whole character unapproved |
-| Combined v07 | `local_rig/character1-slender-rig-v07.glb`, SHA `7b3f2a76b1a203133c0ef8a2d7bc978851c294c363c5781c4f6b5a6a3c72a61f`; 120 joints, seven clips, current whole-motion and appearance review |
-| UV-only trial v02 | `evidence/rig_v07/cap_uv_repair/v02/cap-uv-trial.glb`, SHA `f7816e3e6a611b7ba46518b8d93d74939781ae3147d58767f97dedd3952023a5`; exactly 1,390 added cap UV rows changed, independent/native retest pending |
+| Combined v07 | `local_rig/character1-slender-rig-v07.glb`, SHA `7b3f2a76b1a203133c0ef8a2d7bc978851c294c363c5781c4f6b5a6a3c72a61f`; 120 joints, seven clips, complete numerical coverage; appearance blocked |
+| UV-only trial v02 | `evidence/rig_v07/cap_uv_repair/v02/cap-uv-trial.glb`, SHA `f7816e3e6a611b7ba46518b8d93d74939781ae3147d58767f97dedd3952023a5`; exactly 1,390 added cap UV rows changed; failed native appearance |
+| Closest outward normal trial v02 | `evidence/rig_v07/cap_normal_repair/v02/cap-normal-trial.glb`, SHA `415741740b4dc3e89bf99afe95338777eef3afb257b9b836aae32fce0d172c3f`; exactly 1,389 added normals changed; mechanical scope verified, native appearance failed at 7/10 |
 
 V07's frozen input and merge report accidentally inherited a v06 body-only purpose annotation. `evidence/rig_v07/Candidate-Scope-Erratum.json` records that error without altering the frozen artifacts. All seven v07 clips require acceptance; the stale annotation does not approve any of them.
 
@@ -40,11 +41,17 @@ Builder and independent v06-to-v07 equivalence checks cover 95,749 referenced bo
 
 V07 source parity and serialized payload checks pass. The assembler adds no discarded weight mass. The hand input uses 118 named joints, plus two elbow helpers in the combined rig. The fractional MCP Ring provenance guard passed 16 new checks and 13 legacy policy checks. No Ring1/2/3 repartition is allowed after live MCP helper mass.
 
-The unchanged full-surface scan is evaluating 4,239 poses across all seven v07 clips, including every stored key and intervening gaps of at most 1/120 second. Numerical contact events require actual surface and temporal classification. Segment length is not penetration depth; an existing source pair is not automatically harmless.
+The unchanged full-surface scan completed all 4,239 poses across all seven v07 clips, including every stored key and intervening gaps of at most 1/120 second. There are no failed samples, nonfinite positions/normals, degenerate faces or core coverage gaps. The 119 finite-footprint arithmetic gaps were all resolved in a separate 70-digit addendum. This establishes coverage, not automatic quality approval. Segment length is not penetration depth; an existing source pair is not automatically harmless.
 
-The flat cap-wall blocker is traced to one constant UV sample per slot. UV trial v01 made the Left walls too light. Trial v02 uses continuous perimeter/height charts into an existing darker glove-leather patch. It preserves all positions, normals, indices, skin, animation, original UVs, texture images and material definitions. If retained, create a new repaired rest source and a clean combined export. Transfer numerical evidence only through exact attribute-only verification; review the new textured appearance freshly.
+Independent review covered all 12 serialized hand view sequences: 2,520 chronological captures plus exact phase closeups. Current local contact, PIP compression, Little-finger strain and wrist/forearm evidence have bounded nonblocking dispositions. There is no additional gross digit drag, detached wall, joint collapse, tear or temporal pop in that evidence. The authored cap appearance remains a separate failed gate.
 
-The four declared Walk/Run transitions use a 0.20-second smoothstep local-TRS blend at starting phases 0 and 0.5, with independently advancing clocks and shortest-arc quaternion interpolation. Raw transition soles descend by at most 2.308 mm. A separate, explicitly declared common world-Y sole lift removes that floor penetration without changing the GLB or relative geometry. The 156 raw whole-mesh poses and four direct grounded controls have complete numerical coverage; rendered transition/contact approval remains pending. No arbitrary runtime blend is certified.
+The cap walls originally used one constant UV sample per slot. Continuous charts into an existing darker glove-leather patch improved that defect, but six native PBR views still exposed planar ribbons. Two normal trials changed only the added cap normals: a half blend, then the closest boundary match permitted by an outward face-dot constraint. Both failed appearance. Imported custom normals and smoothing were verified. Removing the normal map and using neutral rough gray still exposed the same bands; the defect therefore has a substantial surface-lighting or geometry component, with secondary texture mismatch.
+
+The next bounded experiment adds curved or beveled interior bands only to the six authored slot walls, initially keeping original cut-boundary positions and all retained surface triangles/UVs fixed. An initial 0.5–1.0 mm bevel is a causal trial parameter, not a validated tolerance. A posed-only diagnostic can establish appearance at that pose; it cannot establish valid rest topology, skinning or full-motion clearance. A successful diagnostic must be rebuilt in rest space with exact provenance and retested against the whole mesh throughout affected motion. Do not reduce finger range, pad placement or the 115-degree knee probe to conceal a defect.
+
+The four declared Walk/Run transitions use a 0.20-second smoothstep local-TRS blend at starting phases 0 and 0.5, with independently advancing clocks and shortest-arc quaternion interpolation. Raw transition soles descend by at most 2.308 mm. A separate, explicitly declared common world-Y sole lift removes that floor penetration without changing the GLB or relative geometry. The 156 raw whole-mesh poses and four direct grounded controls have complete numerical coverage. All four transitions now have complete visual records: 2,040 paired raw/grounded frames, 80 videos, 120 sheets and 16 magnified sole pairs. All 51 actual chronological frames per case/view and their variable timestamps were verified. Independent temporal/contact review remains pending. No arbitrary runtime blend is certified.
+
+Checkpoint transition arrays use a lossless 5,595,546-byte replay representation. An independent implementation reproduced all eight original NPZ containers, totaling 1,431,187,580 bytes, with exact complete-container hashes, array specifications, key order and ZIP CRCs. This is storage/replay verification, not motion approval.
 
 A v07 native PBR batch terminated with exit 137 after 13 of 42 requested views. Its partial images are retained as diagnostics, not a completed native pass. Recovery uses smaller fresh-process batches. Exact final import, pose correspondence and material appearance remain required.
 
@@ -54,7 +61,7 @@ Read `CURRENT-REPAIR-CHECKPOINT.json`, `critic_evidence/review-requirements.json
 
 Required release: score strictly above 9.0, retain the established motion minimum of 9.5, and pass every mandatory part-by-clip and HD1–HD7 check. Missing evidence blocks release. Keep all failed alternatives and their precise scope; do not reduce finger or knee motion to hide a defect.
 
-Next dependencies are the UV component/native decision, completion and classification of current physical-surface and HandRanges evidence, any supported final attribute-only rebuild, exact numerical transfer verification, fresh textured playback/native checks, declared transitions, the independent final ledger and durable delivery. The original source and active game remain unchanged throughout.
+Next dependencies are the bounded cap-geometry diagnosis, a supported rest-space rebuild and affected motion retest, completion of the declared transition review, fresh textured playback/native checks of the exact final export, the independent final ledger and durable delivery. Unchanged evidence transfers only with exact preservation proof. The original source and active game remain unchanged throughout.
 
 ## Reproduction and storage boundary
 

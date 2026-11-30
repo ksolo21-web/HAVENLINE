@@ -1,6 +1,6 @@
 {
   "status": "UNAPPROVED_REPAIR_CHECKPOINT",
-  "updated_utc": "2026-11-30T16:32:53.388539+00:00",
+  "updated_utc": "2026-11-30T17:22:23.451411+00:00",
   "milestones": {
     "verified": 2,
     "required": 4,
@@ -17,8 +17,8 @@
   "last_export": {
     "path": "local_rig/character1-slender-rig-v07.glb",
     "sha256": "7b3f2a76b1a203133c0ef8a2d7bc978851c294c363c5781c4f6b5a6a3c72a61f",
-    "approval": "UNAPPROVED_COMBINED_CANDIDATE_CAP_UV_APPEARANCE_BLOCKER",
-    "note": "120-joint export with seven clips. Preservation and serialized payload checks pass. The scan of all 4,239 poses is running with frozen code. Exact body equivalence supports the bounded v06 body findings; the whole character remains unapproved."
+    "approval": "UNAPPROVED_COMBINED_CANDIDATE_CAP_SURFACE_APPEARANCE_BLOCKER",
+    "note": "120-joint export with seven clips. Preservation and serialized payload checks pass. All 4,239 scheduled whole-mesh poses are evaluated with no failed samples or core coverage gaps. Exact body equivalence supports bounded v06 body findings. Completed actual hand playback found no additional gross motion defect; authored wall appearance still fails. No whole-character approval."
   },
   "provisional_repairs": {
     "hip": {
@@ -56,11 +56,11 @@
     },
     "knees": "The independent full v06 body review retains the 115-degree probe. Posterior thigh/calf overlap was reviewed as smooth compressed trouser folds; zero intersection is not claimed.",
     "boots": "170 mm shaft blend retained. Run trial02 contact/style has a bounded independent pass; optional exact-zero loaded-forefoot rewrite is not selected.",
-    "arms": "Arm midbend v02 has an independent bounded pass for combination. Packed-skin approximation and inherited collar strain are disclosed; whole export/cycles/transitions remain untested.",
+    "arms": "Arm midbend v02 is retained. The exact v07 forearm/wrist supplement has a bounded independent 9.5/10 disposition; packed-skin approximation remains disclosed. No whole-character approval.",
     "hands": {
       "pip_v02": "Independent endpoint retention pass; five chains, no full-hand pass.60-case regression screen complete. All residual local folds retained.",
       "functional_paths": "Index pinch, thumb-over-fist and meaningful toward-Little opposition have staged thumb-clearance screens; HandRanges keys frozen, source non-hand TRS and four-finger closure retained. Little-pad touch is not claimed.",
-      "root_web": "MCP v03 exact packing was independently retained: 118 named input joints, four influences per vertex, and no discarded positive mass. V07 adds the two elbow helpers. Current-export whole-hand review remains open."
+      "root_web": "MCP v03 exact packing is retained: 118 named input joints, four influences per vertex, no discarded positive mass; v07 adds two elbow helpers. Whole v07 physical scan and actual hand playback are complete. Retained local fold/strain contexts are independently nonblocking; native cap appearance remains failed."
     }
   },
   "rejected_alternatives": {
@@ -69,10 +69,11 @@
   },
   "preservation": "Original Meshy source A, repaired source v02 and frozen prior exports are unchanged; active game unchanged. No hosted Meshy rigging or paid job was performed.",
   "required_next": [
-    "Finish UV component/native review, HandRanges review, and the dense physical-surface scan disposition.",
-    "Build a final attribute-only candidate if supported, preserving all meaningful motion and all non-UV data.",
-    "Verify numerical evidence transfers, freshly inspect textured/native motion, complete the part-by-clip ledger and declared transition review, and obtain the independent final score.",
-    "Freeze current code and data checkpoints; deliver approved exact bytes only after every mandatory gate passes."
+    "Test a clearly non-exportable posed cap-only curved/beveled interior diagnostic. Preserve outer cut boundaries, noncap triangles, meaningful finger motion and 115-degree knee range.",
+    "If native neutral and production PBR appearance improve, build a new rest topology and skin-compatible candidate with exact provenance. Re-evaluate all affected hand motion and changed-wall interactions; transfer unchanged body evidence only after exact verification.",
+    "Complete the independent declared-transition review and contact-context disposition. No arbitrary blend or game-runtime approval.",
+    "Write the exact-candidate part-by-clip ledger, complete native import/appearance and all mandatory checks, and obtain the independent final score strictly above 9.0 with motion minimum 9.5.",
+    "Save the current blocked code/data checkpoint now. Deliver an approved exact final export only after every mandatory gate passes."
   ],
   "last_durable_base": {
     "code_commit": "2aa5968385d11816b4aaabd4d72d24ab09a128cb",
@@ -89,8 +90,8 @@
     "additional_weight_mass_discarded": 0
   },
   "last_code_checkpoint": {
-    "commit": "16764771f0b7835b2885d9b5242d021046045ad1",
-    "status": "Existing durable code; the subsequent UV and motion verification code checkpoint is being prepared."
+    "commit": "41b635e10a425038a2b298202f092f4eb3c98454",
+    "status": "Durable 41b635e code snapshot. Later normal-field diagnosis, complete transition capture/replay and independent review scripts are being committed in the next snapshot."
   },
   "previous_rejected_export": {
     "path": "local_rig/character1-slender-rig-v05.glb",
@@ -108,18 +109,87 @@
     "v02_path": "evidence/rig_v07/cap_uv_repair/v02/cap-uv-trial.glb",
     "v02_sha256": "f7816e3e6a611b7ba46518b8d93d74939781ae3147d58767f97dedd3952023a5",
     "scope": "Exactly 1,390 appended cap UV rows change. Positions, normals, faces, skin, TRS, original UVs, image bytes and material definitions remain exact. The trial samples an existing darker glove atlas patch; no image is painted.",
-    "status": "INDEPENDENT_COMPONENT_AND_NATIVE_REVIEW_PENDING",
-    "next": "If retained, patch the repaired rest source and rebuild v08 with new provenance. Transfer numerical evidence only after exact UV-only verification, then freshly review the textured cycles and native import."
+    "status": "UV_ONLY_TRIAL_FAILED_NATIVE_APPEARANCE",
+    "next": "UV-only v02 is a failed appearance diagnostic. Its continuous darker glove chart can be used as a controlled input to bounded geometry trials; it is not a selected final repair.",
+    "native_result": "All six UV-v02 native PBR views remain blocked by pale planar ribbons in both palm views. Native geometry matches the actual GLB within 0.318 micrometres. Do not select UV-only trial as a final repair."
   },
   "transitions": {
     "scope": "Four declared Walk/Run transitions: both directions at phases 0 and 0.5, with a 0.20-second smoothstep local-TRS blend. No arbitrary blend or game runtime approval.",
     "raw_maximum_floor_penetration_m": 0.002307807655193672,
     "grounding": "Separate common world-Y sole lift, at most 2.308 mm; the GLB is unchanged.",
     "surface_scan": "evidence/rig_v07/transitions/surface_scan/summary.json",
-    "coverage": "156 raw whole-mesh poses and four directly rescanned grounded controls completed without coverage gaps. Rendered temporal/contact review remains open."
+    "coverage": "156 raw whole-mesh poses and four directly rescanned grounded controls complete without core coverage gaps. Complete actual visual captures for all four declared cases are available; independent visual/contact review is in progress.",
+    "visual_capture": {
+      "path": "evidence/rig_v07/transitions/visual_review_v2/capture-index.json",
+      "sha256": "85337bda099449794467418c0a425e2551a2b60da5eb93feb75e56b4e00dfe71"
+    },
+    "visual_record": "2,040 raw/grounded paired frames, 80 videos, 120 sheets and 16 magnified sole pairs. All 51 chronological frames per case/view have verified timestamps; the previous 50-display-frame encoder is rejected and preserved.",
+    "compact_replay": {
+      "path": "evidence/checkpoint03_transition_replay/independent_verification/report.json",
+      "sha256": "cde3106d596bd7893019e70f52a071a9f122965b5be342054eef96ef1334544e"
+    },
+    "compact_replay_note": "An independent direct LBS implementation reconstructed all 8 fullNPZ archives with exact SHA-256, 120 array specifications/key order and 8 ZIP CRC checks from 5,595,546 compact bytes; storage/replay verification only."
   },
   "native_capture": {
     "v07": "13 of 42 images completed before process exit 137; the partial batch is not complete and the cause is unconfirmed. See evidence/rig_v07/native_pbr/RUN-ERROR.json.",
     "recovery": "Use smaller fresh-process batches for the UV trial and final export. No final native approval."
+  },
+  "cap_normal_trial": {
+    "path": "evidence/rig_v07/cap_normal_repair/v01/cap-normal-trial.glb",
+    "sha256": "34bbed8127f6a7123f3ca900f3d0859c9620e5cf49b333f84a605bce19b21d80",
+    "scope": "Only 1,389 added cap normals change; positions, UVs, skin, TRS, textures and materials are exact. A half blend halves the boundary normal-angle discontinuity and keeps every rest corner in the outward face hemisphere.",
+    "status": "SMALL_NATIVE_SHADING_CHANGE_DOES_NOT_RESOLVE_RIBBONS",
+    "next": "Native imported corner normals were verified. Neutral gray controls and closest-outward normal v02 still expose flat bands. Proceed to a bounded cap-only geometry diagnostic."
+  },
+  "hand_motion_visual_record": {
+    "path": "critic_evidence/rig_v07/Independent-V07-Hand-Visual-Findings.md",
+    "sha256": "f8035fca03ccd598f4e76ed6125096d45f51d848de5a14262f0baf1daf186517",
+    "scope": "All 12 stored-GLB hand sequences, 2,520 chronological pose/view captures plus exact phases. No additional gross motion defect found; cap appearance remains failed.",
+    "approval": "NOT_A_WHOLE_HAND_OR_RIG_PASS"
+  },
+  "cap_normal_trial_v02": {
+    "path": "evidence/rig_v07/cap_normal_repair/v02/cap-normal-trial.glb",
+    "sha256": "415741740b4dc3e89bf99afe95338777eef3afb257b9b836aae32fce0d172c3f",
+    "status": "NATIVE_APPEARANCE_FAIL_7_OF_10",
+    "scope": "Only 1,389 added cap normals change, following outer boundary normals subject to every incident rest cap face dot >= 0.1; all other data exact. Closest permitted outward normals still leave planar ledges.",
+    "review": {
+      "path": "critic_evidence/rig_v07/cap-normal-v02-native-appearance-review.json",
+      "sha256": "679deff4168366103bb6a2e5d38cf5f99740308de3f71671335eeea8fd29a0bc"
+    },
+    "mechanical": {
+      "path": "evidence/rig_v07/cap_normal_repair/v02/independent_mechanical/report.json",
+      "sha256": "064deb1776c91dde698a4bf2b07a9dce3001ab65a5921c0982874b7b039e46c9"
+    },
+    "moving_normal_scan": "Not performed because appearance failed; no full-motion approval of this trial."
+  },
+  "cap_geometry_next": {
+    "status": "POSED_ONLY_DIAGNOSTIC_ASSIGNED_NOT_BUILT",
+    "scope": "Only the six authored inner walls; retain original outer-cut boundaries, all noncap triangles/UVs and functional pads. Add interior cross-wall bands; initial 0.5-1.0mm bevel is an unvalidated causal parameter.",
+    "required_evidence": "Both hands at FingerProbe at 7.1 seconds, matching native neutral and production PBR palm/back/edge, exact diff and cap-vs-wholemesh posed scan. A posed diagnostic does not establish rest skinning or all-motion clearance."
+  },
+  "whole_motion_scan": {
+    "path": "evidence/rig_v07/dense_full_scan/summary.json",
+    "sha256": "6dfcd1ed43acfc8d19624bacc8ca638f8821de0ac1336233595fcf24f87b357d",
+    "required_poses": 4239,
+    "completed_poses": 4239,
+    "failed_samples": 0,
+    "core_coverage_gaps": 0,
+    "status": "COVERAGE_COMPLETE_NOT_AUTOMATIC_QUALITY_APPROVAL",
+    "finite_context": {
+      "path": "evidence/rig_v07/dense_hand_finite_context/report.json",
+      "sha256": "6a50a83bcf1ddf8af632c90ed48e4e1fed3d0de4a7ed85a197b06e1af354fa31"
+    },
+    "finite_precision_addendum": {
+      "path": "evidence/rig_v07/dense_hand_finite_context/precision-addendum.json",
+      "sha256": "005099ff559377e0e1e376e8f1d4f1f1c084c5de001de83f9c55e6516c3c017e"
+    },
+    "finite_context_note": "All 119 finite-helper arithmetic gaps resolved in a 70-digit addendum. Numerical events have bounded independent actual-surface dispositions; mathematical zero contact is not required or claimed."
+  },
+  "forearm_wrist_supplement": {
+    "path": "critic_evidence/rig_v07/Independent-V07-Forearm-Wrist-Supplement.md",
+    "sha256": "5e89e97b7d053de536002e29897a68a3c02cfe7f8e4197e277df94453367abcb",
+    "scope": "Eight 49-sample forearm sequences plus 12 six-angle whole-body views; 452 manifest files verified. No additional sleeve/cuff/elbow defect.",
+    "bounded_score": 9.5,
+    "whole_rig_approved": false
   }
 }

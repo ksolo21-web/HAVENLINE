@@ -1,0 +1,21 @@
+{
+  "source_path": "critic_evidence/rig_v03/raster_ground.cpp",
+  "source_sha256": "f0c45d8190cc4f399394714594369327aa7e47e2429e60d3bbaa0ff1d706be21",
+  "vendored_path": "pipeline_tools/deps/raster_ground.cpp",
+  "vendored_sha256": "f0c45d8190cc4f399394714594369327aa7e47e2429e60d3bbaa0ff1d706be21",
+  "copy_byte_exact": true,
+  "compile_command": [
+    "g++",
+    "-O3",
+    "-shared",
+    "-fPIC",
+    "-std=c++17",
+    "pipeline_tools/deps/raster_ground.cpp",
+    "-o",
+    "pipeline_tools/deps/raster_ground.so"
+  ],
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "binary_sha256": "c58219aa86938a9daf9aec9e1526caaad0ee3e515e78ba322e6bbd2b1512709c",
+  "prior_ground_binary_sha256": "c58219aa86938a9daf9aec9e1526caaad0ee3e515e78ba322e6bbd2b1512709c",
+  "installed_skill_modified": false
+}

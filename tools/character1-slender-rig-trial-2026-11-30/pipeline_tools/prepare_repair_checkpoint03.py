@@ -207,13 +207,42 @@ def inventory():
     for folder in ['evidence/combined_builder_setup', 'evidence/combined_builder_ring_contract/v01',
                    'evidence/combined_builder_mcp_contract/v01']:
         tree(folder, 'combined-builder-mechanical-reports')
-    # The new candidate and its inputs are immutable; its running scans and
-    # changing reviews are deliberately absent until the parent's freeze signal.
+    # Completed v07 capture/numerical evidence is stable. The current appearance
+    # repair and final whole-character dispositions remain outside this draft.
     for name in ['combined-inputs.json', 'Candidate-Scope-Erratum.json', 'export-mechanics.json', 'body-v06-equivalence.json']:
         one('evidence/rig_v07/' + name, 'v07-frozen-inputs-and-completed-mechanics')
     tree('evidence/rig_v07/img2_export_parity', 'v07-frozen-inputs-and-completed-mechanics')
-    for name in ['plan.json', 'structure.json', 'basis-receipt.json', 'geometry-basis.npz']:
-        one('evidence/rig_v07/dense_full_scan/' + name, 'v07-frozen-scan-definition')
+    tree('evidence/rig_v07/dense_full_scan', 'complete-v07-all-clips-numerics', arrays=True)
+    tree('evidence/rig_v07/dense_hand_finite_context', 'complete-v07-hand-contact-context')
+    for name in ['dense-observation-digest.json','Dense-Scan-Observations.md']:
+        one('evidence/rig_v07/'+name, 'complete-v07-all-clips-numerics')
+    # Preserve all actual chronological sheets/videos and exact named extrema,
+    # omitting only numbered playback PNGs reproducible from the same inputs.
+    selected_capture = lambda p: p.suffix != '.png' or not p.stem.isdigit()
+    tree('evidence/rig_v07/serialized_hand_cycles', 'complete-v07-actual-hand-cycles', png=True, predicate=selected_capture)
+    tree('evidence/rig_v07/exported_functional_contract', 'current-export-functional-contract')
+    tree('evidence/rig_v07/finger_probe_combined_peak', 'current-export-combined-curl-witness', png=True)
+    for folder in ['raw','grounded','surface_scan']:
+        tree('evidence/rig_v07/transitions/'+folder, 'completed-v07-offline-transition-observations')
+    tree('evidence/rig_v07/transitions/visual_review_v2', 'completed-v07-offline-transition-captures', png=True, predicate=selected_capture)
+    one('evidence/rig_v07/transitions/contact-intent.json', 'completed-v07-offline-transition-observations')
+    # Exact non-surface keys reconstruct every original full NPZ byte-for-byte;
+    # this verified representation replaces1.43GB of duplicate P/N surfaces.
+    tree('evidence/checkpoint03_transition_replay', 'lossless-transition-replay-inputs', arrays=True)
+    tree('evidence/transition_render_setup', 'transition-render-timing-and-rejected-attempts')
+    for name in ['Independent-V07-Hand-Visual-Findings.md','hand-visual-findings-checkpoint.json',
+                 'hand-cycle-review-progress.json','cap-uv-v02-native-appearance-review.json',
+                 'cap-uv-v02-evidence-transfer.json','body-evidence-transfer-verification.json',
+                 'body-clip-hand-shape-constancy.json']:
+        one('critic_evidence/rig_v07/'+name, 'completed-v07-bounded-independent-reviews')
+    for folder in ['cap_uv_component_v01_independent','cap_uv_component_v02_independent',
+                   'cap_normal_component_v01_independent']:
+        tree('critic_evidence/rig_v07/'+folder, 'independent-causal-attribute-and-material-controls', arrays=True, png=True)
+    for folder in ['cap_uv_repair/v01','cap_uv_repair/v02','cap_normal_repair/v01']:
+        tree('evidence/rig_v07/'+folder, 'failed-appearance-control-reports-and-actual-views', arrays=True, png=True)
+    tree('evidence/rig_v07/cap_normal_repair/v02/independent_mechanical', 'new-normal-proposal-static-mechanics-only')
+    one('critic_evidence/rig_v07/current_hand_contact_context/Independent-Witness-Disposition.json',
+        'current-export-earlier-hand-witness-disposition')
     one('evidence/setup/repair03-code-checkpoint.json', 'provisional-git-reference')
 
     rows = []
@@ -235,10 +264,11 @@ def inventory():
         groups[row['group']]['bytes'] += row['bytes']
     git = json.loads((ROOT / 'evidence/setup/repair03-code-checkpoint.json').read_text())
     pending = [
-        'V07 visible cap-sidewall texture blocker: the critic observed flat strips from 1,271 cap triangles sharing only 6 UV points. A bounded UV-only trial is in progress; any new candidate needs exact numeric-surface transfer proof and its own textured review.',
+        'V07 cap appearance remains failed. UV-v02, no-normal-map, half-normal-v01 and uniform-gray controls retain visible planar strips. The stronger outward normal-field trial is still under review; no attribute trial is a final approved candidate.',
         'Parent final freeze signal and final Git commit containing later builder, hand, equivalence and critic code.',
-        'Complete v07 all-seven-clip dense scan, exact new contact disposition and current-hash hand/body interaction review.',
-        'Complete v07 native/rendered hand motion, declared transition mixer checks and final whole-character ledger.',
+        'Finish practical current-export contact/strain disposition and hand/body interaction review using completed4,239-pose all-clip evidence; do not average away appearance or deformation failures.',
+        'Finish independent review of completed current hand/transition captures, final corrected native appearance and the final whole-character ledger.',
+        'Independent lossless-transition checkpoint replay audit and final selected candidate identity must be included before archive freeze.',
         'Refresh this inventory only after all selected final reports are frozen; then create a stable snapshot.',
         'Build ZIP, verify every entry hash and CRC, obtain separate archive review and authorized durable upload.',
     ]
@@ -248,7 +278,9 @@ def inventory():
         'Redundant per-pose P/N/geometry caches; exact optimized endpoint archives are retained where they also contain authoritative TRS.',
         'Thousands of PNG playback frames where actual chronological JPG sheets, playable MP4s and complete frame-hash manifests remain.',
         'Superseded clipped-wrist camera collection and integration_hand_mcp_v03_schema_draft.',
-        'Currently running v07 per-pose scan output and unfinished v07 reviews; these are pending refresh, not declared complete.',
+        'Eight original large transition P/N archives are replaced only by verified lossless compact inputs; all eight complete original NPZ hashes were actually reconstructed. Restore them before using historical render manifests.',
+        'Unselected UV/normal diagnostic GLB duplicates; their exact input/output hashes, scope proofs and actual controls remain. Any selected final candidate must be added explicitly.',
+        'Currently unfinished stronger-normal appearance and final whole-character reviews; these are pending refresh, not declared complete.',
     ]
     plan = {'status': 'INVENTORY_ONLY_NOT_SNAPSHOTTED_NOT_ZIPPED_NOT_APPROVED',
             'archive_name': 'Slender-Character1-Repair-Checkpoint-03-Unapproved.zip',
@@ -275,7 +307,10 @@ def inventory():
               'completed_scope': ['Exact selected original and bounded hand-repair provenance',
                   'Selected body/hand inputs frozen with component-specific review evidence',
                   'V06 body-only independent score 9.5; whole character not approved',
-                  'V07 repaired-source parity, serialized mechanics and body-only equivalence proof'],
+                  'V07 repaired-source parity, serialized mechanics and body-only equivalence proof',
+                  'V07 all7 exported clips evaluated at4,239 stored-key-plus120Hz poses; numerical observations are not clearance approval',
+                  'All12 hand-cycle videos and four declared transition-case captures completed; practical final gates remain open',
+                  'All8 full transition NPZ hashes reproduced exactly from5,595,546B compact inputs'],
               'pending': pending, 'final_rig_approved': False, 'archive_built': False, 'uploaded': False}
     write(DRAFT / 'CHECKPOINT-STATUS.json', status)
     asset_rows = '\n'.join(f'| `{rel}` | `{digest}` |' for rel,digest in EXACT.items() if rel.endswith('.glb'))
@@ -301,7 +336,9 @@ The v06 all-body scan completed 1,543/1,543 poses and preserved actual contacts 
 
 V07 preserves the repaired source's exact position/normal/UV/index bytes, images and material semantics. Its serialized weights, 120-joint hierarchy, inverse binds and seven clips match the frozen payload. A separate proof establishes exact v06→v07 body deformation for 172,271 body-only triangles across five body clips. The 13,179 triangles touching changed hand rows and their interactions are excluded from that transfer. The new full v07 scan still evaluates every triangle and all seven clips.
 
-The completed MCP hand handoff and PIP/CMC/Index-DIP proposals are stored with their exact named-helper contracts and fractional latent Ring proof. Component mechanical or visual passes never substitute for actual full current-export hand sequences. The selected 40/24 Right Ring profile must not be applied again after helper redistribution.
+The complete v07 scan now contains4,239/4,239 poses across all seven clips, every stored key and gaps no greater than1/120s. It retains all28 source-rest contacts and all later events without inferring they are harmless. All positions/normals are finite, exact-coincident rows remain together, and no sampled exported-clip vertex is below the original floor. The hand finite-footprint addendum resolves119 arithmetic gaps at70-digit precision without changing collision events or tolerances. These observations do not approve appearance, contact or anatomy.
+
+The completed MCP hand handoff and PIP/CMC/Index-DIP proposals are stored with their exact named-helper contracts and fractional latent Ring proof. The12 current-export hand videos and four declared transition captures are complete; their final practical dispositions remain separate. The selected40/24 Right Ring profile must not be applied again after helper redistribution.
 
 ## Reproduction and code
 
@@ -313,9 +350,11 @@ Frozen scan plans/receipts retain their historical absolute paths and code hashe
 
 ## Evidence selection
 
-This draft inventories {len(rows):,} stable files totaling {sum(r['bytes'] for r in rows):,} uncompressed bytes. It retains every completed v06 per-pose numeric/contact receipt, actual chronological review sheets, playable full-cycle MP4s, frame-hash manifests and selected full-resolution focus views. It omits duplicate playback PNGs and reconstructible per-pose surface caches. A few optimized endpoint NPZs also contain surface arrays, but their authoritative local/world TRS shares the same frozen file and is preserved byte-for-byte.
+This draft inventories {len(rows):,} stable files totaling {sum(r['bytes'] for r in rows):,} uncompressed bytes. It retains every completed v06/v07 per-pose numeric/contact receipt, actual chronological review sheets, playable full-cycle MP4s, frame-hash manifests and selected full-resolution focus views. It omits duplicate numbered playback PNGs and reconstructible per-pose surface caches. A few optimized endpoint NPZs also contain surface arrays, but their authoritative local/world TRS shares the same frozen file and is preserved byte-for-byte.
 
-The current v07 scan and active review outputs are pending inventory refresh; their absence does not imply they passed. This package never includes source B, compact substitutes, private/signed URLs, credentials, compiled caches, old ZIPs or a second copy of Git code.
+The eight original transition NPZs total1,431,187,580bytes. `evidence/checkpoint03_transition_replay` stores all exact non-surface arrays in5,595,546bytes plus a manifest. The builder actually reconstructed every original array and all eight full NPZ SHA-256 values. Restore with `pipeline_tools/compact_transition_checkpoint.py restore --destination evidence/checkpoint03_transition_replay --workroot <restored-data-root> --output-root <fresh-output-root>`. The exact v07 GLB and pinned mixer are required. Raw P/N comes from the stored raw global matrices; grounded P must be raw P plus the stored lift in the original addition order. Skinning corrected globals would change rounding and is not the recorded operation. The restorer refuses to overwrite files and verifies complete original NPZ hashes before historical manifests are reused.
+
+The current stronger-normal trial and final practical review outputs remain pending inventory refresh; their absence does not imply they passed. Failed UV/half-normal/native material-control evidence is retained explicitly. This package never includes source B, compact substitutes, private/signed URLs, credentials, compiled caches, old ZIPs or a second copy of Git code.
 
 ## Gates still open
 

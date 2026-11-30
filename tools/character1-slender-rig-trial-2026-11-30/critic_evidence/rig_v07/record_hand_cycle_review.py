@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
 COMPLETE_VIEWS = {
     'FingerProbe': ['L_palmar', 'R_palmar', 'L_oblique', 'R_oblique', 'L_edge', 'R_edge'],
-    'HandRanges': ['L_palmar', 'R_palmar'],
+    'HandRanges': ['L_palmar', 'R_palmar', 'L_oblique', 'R_oblique', 'L_edge', 'R_edge'],
 }
 
 def sha(path):
@@ -55,15 +55,15 @@ result = {
     'required_hand_view_sequences': 12,
     'reviewed_chronological_pose_views': sum(x['inspected_pose_view_count'] for x in records),
     'required_chronological_pose_views': 2520,
-    'additional_exact_phase_coverage': {'FingerProbe': {'views': COMPLETE_VIEWS['FingerProbe'], 'poses_per_view': 13, 'pose_views': 78}, 'HandRanges': {'views': [], 'pose_views': 0}},
+    'additional_exact_phase_coverage': {'FingerProbe': {'views': COMPLETE_VIEWS['FingerProbe'], 'poses_per_view': 13, 'pose_views': 78}, 'HandRanges': {'views': COMPLETE_VIEWS['HandRanges'], 'separately_inspected_exact_phases_per_view': 24, 'separately_inspected_pose_views': 144, 'endpoints_already_inspected_in_chronological_capture': 6, 'total_exact_phase_time_coverage': 150}},
     'observations': [
         'FingerProbe: all ten isolated digit pulses and bilateral combined curl are visually coherent through entry and release in all six views. No additional gross cross-digit drag, detached wall, visible joint collapse or temporal pop was found at the inspected scales.',
         'The added inner cap walls expose flat brown strips in isolated Middle/Ring curls and combined curl. Their appearance varies continuously with pose; the material treatment is a concrete unresolved appearance defect.',
-        'HandRanges palmar views: partial curl, fist, spread, staged Index opposition, Little-side motion and wrist turn return coherently to rest. Remaining oblique/edge views and exact extrema are still pending.',
+        'HandRanges: partial curl, fist, spread, staged Index opposition, Little-side motion and wrist turn return coherently to rest in all six complete views. The actual Index/fist and staged approach/return extrema were also inspected in all six views. No additional gross collapse, visible temporal pop, or separated cuff was found. These observations do not certify unsampled physical clearance.',
         'Little-side opposition is an approach toward that side, not a claim of thumb-to-Little pad contact. No external prop grip is included.',
     ],
     'appearance_blocker_evidence': 'critic_evidence/rig_v07/cap_attribute_trace/cap-attribute-provenance.json',
-    'open_gates': ['HandRanges remaining views and exact phases', 'Dense current-export hand and integration contact disposition', 'Corrected cap material appearance in CPU and native PBR', 'Four declared transition visual/collision review', 'Final export/native evidence and complete whole-rig ledger'],
+    'open_gates': ['Dense current-export hand and integration contact disposition', 'Corrected cap material appearance in CPU and native PBR', 'Four declared transition visual/collision review', 'Final export/native evidence and complete whole-rig ledger'],
 }
 assert sha(ROOT / result['candidate']) == result['candidate_sha256']
 destination = OUT / 'hand-cycle-review-progress.json'
