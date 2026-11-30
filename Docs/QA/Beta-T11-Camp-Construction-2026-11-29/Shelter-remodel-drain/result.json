@@ -1,0 +1,119 @@
+{
+  "checkpoint": {
+    "drain_elapsed": 1.91666666666666,
+    "final": {
+      "blocked": false,
+      "delivery": 4,
+      "dispatch": 4,
+      "error": "",
+      "events": [
+        {
+          "event": "conveyor_dispatch",
+          "t": 0.017,
+          "x": -4.2,
+          "z": -3.2
+        },
+        {
+          "event": "conveyor_dispatch",
+          "t": 0.017,
+          "x": -3.05,
+          "z": -4.37
+        },
+        {
+          "event": "conveyor_delivery",
+          "t": 1.883,
+          "x": -6.63,
+          "z": -7.1
+        },
+        {
+          "event": "conveyor_delivery",
+          "t": 2.117,
+          "x": -0.39,
+          "z": -6.14
+        },
+        {
+          "event": "conveyor_dispatch",
+          "t": 2.133,
+          "x": -4.2,
+          "z": -3.2
+        },
+        {
+          "event": "conveyor_dispatch",
+          "t": 2.133,
+          "x": -3.05,
+          "z": -4.37
+        },
+        {
+          "event": "conveyor_delivery",
+          "t": 2.133,
+          "x": -6.63,
+          "z": -7.1
+        },
+        {
+          "event": "conveyor_delivery",
+          "t": 2.133,
+          "x": -0.39,
+          "z": -6.14
+        }
+      ],
+      "hoppers": {
+        "meat": 2,
+        "stone": 0,
+        "wood": 2
+      },
+      "load": {
+        "blocks": 0,
+        "meal": 0,
+        "meal_to_store": 0,
+        "meat": 0,
+        "planks": 0,
+        "stone": 0,
+        "stored_meal": 0,
+        "wood": 0
+      },
+      "on_shelf": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "progress": {
+        "blocks": 0.0,
+        "meal": 0.0,
+        "meal_to_store": 0.0,
+        "meat": 0.0,
+        "planks": 0.0,
+        "stone": 0.0,
+        "stored_meal": 0.0,
+        "wood": 0.0
+      }
+    }
+  },
+  "checks": {
+    "after capacity clears both retained loads arrive once": true,
+    "after focus interruption new loads dispatch without second debit": true,
+    "backlog reaches timeout without deleting cargo or swapping routes": true,
+    "can arm again after cancel": true,
+    "drained condition does not touch rails or mount anything": true,
+    "eight live paid lanes and two source stocks empty": true,
+    "existing loads drain naturally while new ones remain at warehouse": true,
+    "explicit cancel clears hold without forcing a delivery": true,
+    "first two freight tokens deposited": true,
+    "full receivers keep both loads queued at end without skipping delivery": true,
+    "native focus interruption immediately cancels hold": true,
+    "native wood and meat both enter transit": true,
+    "repeated start cannot extend or replace hold": true,
+    "retry accepts unchanged expected signature": true,
+    "second hold can start for a new request": true,
+    "signature drift cancels stale hold": true,
+    "start uses current signature without writing save or moving cargo": true,
+    "two additional freight tokens can be deposited during hold": true,
+    "unknown route signature cannot start hold": true
+  },
+  "pid": 13,
+  "routes": 8,
+  "simulation_hz": 60
+}

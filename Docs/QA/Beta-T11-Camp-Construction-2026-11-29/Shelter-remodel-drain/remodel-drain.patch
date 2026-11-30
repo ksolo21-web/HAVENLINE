@@ -1,0 +1,71 @@
+--- a/field_conveyors.gd
++++ b/field_conveyors.gd
+@@ -157,6 +157,7 @@
+ 	return world.counter.active and j.counter_stock < buffer_capacity() and not Logistics.merge_busy(j)
+ 
+ func _launch(lane:String)->bool:
++	if remodel_hold_left>0.0:return false
+ 	var book=world.inventory
+ 	var j:Dictionary=book.settlement
+ 	if not line_live(lane) or lengths.get(lane,0.)<=0. or j.line_load[lane]!=0:return false
+@@ -207,11 +208,42 @@
+ 	var kind:String=Logistics.INPUT_FOR.get(lane,lane if lane in Logistics.RAW else "meat")
+ 	return loop.commit_receipt("conveyor_delivery",destination,"deposit_"+kind)
+ 
++# Isolated T11 prototype: no purchase, no automatic remodel.
++const REMODEL_HOLD_SECONDS:=4.0
++var remodel_hold_left:=0.0
++var remodel_held_signature:=""
++var remodel_hold_status:="idle"
++
++func begin_remodel_drain(expected_signature:String)->bool:
++	if world.persist_blocked or expected_signature.is_empty() or expected_signature!=network.route_signature or remodel_hold_left>0.0:return false
++	remodel_held_signature=expected_signature
++	remodel_hold_left=REMODEL_HOLD_SECONDS
++	remodel_hold_status="waiting_for_freight"
++	return true
++
++func release_remodel_drain(reason:String="cancelled")->void:
++	if remodel_hold_left<=0.0:return
++	remodel_hold_left=0.0
++	remodel_held_signature=""
++	remodel_hold_status=reason
++
++func _check_remodel_drain(dt:float)->void:
++	if remodel_hold_left<=0.0:return
++	if world.persist_blocked or remodel_held_signature!=network.route_signature:
++		release_remodel_drain("invalidated")
++	elif dt>=remodel_hold_left:
++		release_remodel_drain("timed_out")
++	else:
++		remodel_hold_left-=maxf(0.,dt)
++		remodel_hold_status="waiting_for_freight" if world.inventory.settlement.line_load.values().has(1) else "ready_to_recheck"
++
+ func advance(dt:float)->void:
++	_check_remodel_drain(dt)
+ 	if not world.inventory.complete(Progress.SUPPLY_LINE) and not world.inventory.complete(Progress.FOOD_LINE):
+ 		present() # Show hand-delivered dishes and warehouse products before automation.
+ 		return
+ 	refresh_paths()
++	_check_remodel_drain(0.)
+ 	var cursor:int=world.inventory.settlement.dispatch_cursor
+ 	for i in LANES.size():
+ 		var lane:String=LANES[(cursor+i)%LANES.size()]
+@@ -222,6 +254,7 @@
+ 		elif dt>0:
+ 			j.line_progress[lane]=minf(1.,float(j.line_progress[lane])+SPEED*dt/float(lengths[lane]))
+ 			if j.line_progress[lane]>=1.:_arrive(lane)
++	_check_remodel_drain(0.)
+ 	present()
+ 
+ func present()->void:
+--- a/field_opening.gd
++++ b/field_opening.gd
+@@ -291,6 +291,7 @@
+ 	# A fold, task switch or system overlay can interrupt a drag without a release.
+ 	clear_touch()
+ 	settlement_loop.finger = -1
++	settlement_loop.conveyors.release_remodel_drain("input_interrupted")
+ 	snow_truck.held_buttons.clear()
+ 	opening_hud.camp_dock.finger=-2
+ 	var notice: Control = encounters.raids.sites.notice
