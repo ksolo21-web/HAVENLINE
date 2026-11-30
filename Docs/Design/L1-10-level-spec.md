@@ -10,7 +10,7 @@ Data: [`Data/levels/world1_l01_l10.json`](../../Data/levels/world1_l01_l10.json)
 | Source | Branch | SHA | Files read |
 |---|---|---|---|
 | Economy | `compass/t85-economy-2026-11-30` | `75c1089e5615eddce6214eaeb17b86f8025af63d` (rev 4) | `Docs/Design/T85-world1-economy-model.md`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv`, `sim/economy_sim.py` (`Model._level`) |
-| Economy rows used here | this branch | — | `Data/levels/t85_rev4_1_w1_l01_l10.csv`: rev 4 rows L4–L10 verbatim; L1–L3 from the rev 4.1 retune below |
+| Economy rows used here | this branch | — | `Data/levels/t85_rev4_1_w1_l01_l10.csv`: rev 4 rows L3–L10 verbatim; L1–L2 from the rev 4.1 retune below |
 | Game code, 0.10.8 | `alfred/t10-0108-save-regress-2026-11-30` | `301f835a2065b4cc3567e27859ebca6859205a04` | `HavenlineLevel1/` field_progression, field_settlement, field_settlement_loop, field_inventory, field_raid_director, field_raid_wave, field_environment, `tests/qa_*` |
 | Frozen references (PR #116) | `compass/reference-freeze-2026-11-30` | `6a5b0bd8ed35c58b359984562f7e853fb13deef2` | `Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json` (targets, `comparison_render_setup`) |
 | Forge estimate | — (box file) | — | `/workspace/havenline-audit/roadmap-review/forge-basic-estimate-2026-11-30.md` |
@@ -30,20 +30,22 @@ Data: [`Data/levels/world1_l01_l10.json`](../../Data/levels/world1_l01_l10.json)
 T85 rev 4 moved `expansion_2` and `quarry_drill` to L2. Forge showed that `expansion_2` cannot leave L1: the tower, `orbit_upgrade` and `camp_cooker` require it (field_progression.gd:87-89), `stage()` reaches 3 only after it (:144-147), raids arm only at stage 3 (field_raid_wave.gd:105), and the save check rejects meals, processed goods and counter stock without it (field_settlement.gd:184-216). So:
 
 - **`expansion_2` stays in L1.** Prerequisites stay exactly as in 0.10.8 (field_progression.gd:83-92). No re-pointing.
-- **`quarry_drill` and `watchtower` move to L2.** Neither has a dependent in `PREREQUISITES` (the drill needs the saw, owned in L1; the tower needs expansion_2, owned in L1). Moving only the drill made L1 179 bundles and 12.5 min, longer than L2's 12.0, which fails Q3 and the ~12 min L1 target. Moving the tower as well gives L1 157 bundles, 11.2 min.
+- **DECIDED — `quarry_drill` and `watchtower` move to L2.** Kaleb: "Yes, watchtower in Level 2". Neither has a dependent in `PREREQUISITES` (the drill needs the saw, owned in L1; the tower needs expansion_2, owned in L1). Moving only the drill made L1 179 bundles and 12.5 min, longer than L2's 12.0, which fails Q3 and the ~12 min L1 target. Moving the tower as well gives L1 157 bundles, 11.2 min.
 - **Side effect:** L1 has no raids at all. With FV1 the clock arms when the tower is built in L2; the first warning is 1200 s later, normally during L3.
-- **Method:** T85 rev 4 sim with `l1_moved_to_l2 = ["quarry_drill","watchtower"]`, default 200 runs, seed 8501. L1–L3 rows are taken from that run. L4–L10 are rev 4's rows unchanged (a full rerun shifted L4 p50 to 15.7, above L5's 15.2, which would fail Q3; T85 must keep L4–L10 as published when it adopts this).
+- **Method:** T85 rev 4 sim with `l1_moved_to_l2 = ["quarry_drill","watchtower"]`, default 200 runs, seed 8501. L1–L2 rows are taken from that run; L3 is rev 4's row (rev 4.2, below). L4–L10 are rev 4's rows unchanged (a full rerun shifted L4 p50 to 15.7, above L5's 15.2, which would fail Q3; T85 must keep L4–L10 as published when it adopts this).
 
 **New L1 bill: 106 wood, 42 stone, 9 meat (157 bundles), wood-eq 158.1, 11.2 min.**
+
+**Rev 4.2 (M2 fix).** Rev 4.1's L3 (208 raw project bundles) was above L4's (200; the 12s+4m axe purchase is a one-off and is not counted), so M2 "raw project piles strictly rise L3 → L50" failed. Raising L4 instead would need new sim minutes (L4 p50 14.7 has only 0.5 min of room under L5's 15.2), so L3 goes back to rev 4's sim row: 95w/73s/30m = 198 b, wood-eq 240.0, 13.3/13.5/13.7 min. L3 198 < L4 200 raw; bill, wood-eq and minutes still strictly rise L2 → L3 → L4 (192 → 198 → 216; 215.0 → 240.0 → 264.4; p50 12.0 → 13.5 → 14.7; model 12.0 → 13.3 → 14.5). L4–L10 are untouched. The verifier now has guard G-M2.
 
 | Level | rev 4 @75c1089e | rev 4.1 (this file) | Changed |
 |---|---|---|---|
 | L1 | 103w/42s/9m = 154 b; wood-eq 155.1; model/p50/p90 11.2/11.2/11.2; items without expansion_2 | **106w/42s/9m = 157 b; wood-eq 158.1**; 11.2/11.2/11.2; expansion_2 in, watchtower out | yes |
 | L2 | 96w/77s/22m = 195 b; 218.0; 12.0 ×3; projects + expansion_2 + quarry_drill | **93w/77s/22m = 192 b; 215.0**; 12.0 ×3; projects (36/28/11, 35/27/11, unchanged) + quarry_drill + watchtower | yes |
-| L3 | 95w/73s/30m = 198 b; 240.0; 13.3/13.5/13.7 | **100w/77s/31m = 208 b; 250.9; 13.5/13.5/13.5**; projects 50/39/16 and 50/38/15 | yes |
+| L3 | 95w/73s/30m = 198 b; 240.0; 13.3/13.5/13.7 | **same as rev 4** (rev 4.1 had 100w/77s/31m = 208 b, 250.9, 13.5 ×3; restored in rev 4.2 for M2); projects 48/37/15 and 47/36/15 | no |
 | L4–L10 | as published | identical | no |
 
-L1–L10 model total: 156.2 min (rev 4 rows: 156.0 min), about 2.6 h, inside T85's 2–3 h band target.
+L1–L10 model total: 156.0 min (the same as rev 4's rows), about 2.6 h, inside T85's 2–3 h band target.
 
 ## Ground rules
 
@@ -98,7 +100,7 @@ Also TBD (Forge): the `res://` path of the level data; measured gather and meat 
 |---|---|---|---|---|---|---|---|---|---|
 | W1-L01 | M1-Dec11 | Light the hearth and build the working camp | hearth, expand camp, storehouse ×3, expand east, 3 axes, cooker, saw, first survivor (no works orders) | 106/42/9/0/0 | 157 / 158.1 | 11.2 / 11.2 / 11.2 | 22.4 min | 1 × [1] | none in L1 |
 | W1-L02 | M1-Dec11 | Raise the watchtower and drill stone | `quarry_drill` 10w+12s, `watchtower` 12w+10s | 93/77/22/0/0 | 192 / 215.0 | 12.0 / 12.0 / 12.0 | 24.0 min | 2 × [1,1] | clock arms when the tower is built |
-| W1-L03 | M1-Dec11 | Stock the camp | — | 100/77/31/0/0 | 208 / 250.9 | 13.5 / 13.5 / 13.5 | 27.0 min | 3 × [2,1,1] | 3 / 1, gate 26 |
+| W1-L03 | M1-Dec11 | Stock the camp | — | 95/73/30/0/0 | 198 / 240.0 | 13.3 / 13.5 / 13.7 | 26.6 min | 3 × [2,1,1] | 3 / 1, gate 26 |
 | W1-L04 | M1-Dec11 | Planks and blocks enter the bill; five axes | `orbit_upgrade_5` 12s+4m | 94/84/34/2/2 | 216 / 264.4 | 14.5 / 14.7 / 14.7 | 29.0 min | 3 × [2,1,1] | 3 / 1 |
 | W1-L05 | M1-Dec11 | Shore up the camp | — | 107/82/34/6/4 | 233 / 284.3 | 15.3 / 15.2 / 15.3 | 30.6 min | 3 × [2,1,1] | 3 / 1 |
 | W1-L06 | post-Dec11 | A second survivor joins the crew | `survivor_recruit` 8w (NS4) | 123/88/38/9/6 | 264 / 323.2 | 16.0 / 16.1 / 16.4 | 32.0 min | 4 × [2,2,1,1] | 3 / 1 |
@@ -195,9 +197,9 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 - **AT-W1-L02 Fold7** — fixture `w1_l02_start_v18.json` (or Continue from a passing L01). Steps: fund both pads, build the drill and tower, serve 2 orders, defend the forced raid. Pass iff `level == 3` at `t ≤ 1440.0 s` + common clauses.
 
 ### W1-L03: Stock the camp — M1-Dec11
-- **Items:** `L3_project_1` 50w/39s/16m (drying rack); `L3_project_2` 50w/38s/15m (firewood ring). **Bill 100w/77s/31m (208).**
+- **Items:** `L3_project_1` 48w/37s/15m (drying rack); `L3_project_2` 47w/36s/15m (firewood ring). **Bill 95w/73s/30m (198).**
 - **AT-W1-L03 headless** — `qa_w1_l03_level.gd`, seed 113003, fixture `w1_l03_start_v18.json`. H1–H6 with 3 demands [2,1,1]. The quiet gap is measured by advancing the **simulation** clock from raid end to the next warning: in [2100, 3000] s (FV2). Not attempted on device.
-- **AT-W1-L03 Fold7** — fixture `w1_l03_start_v18.json`. Fund both pads, serve 3 orders, defend the forced raid. Pass iff `level == 4` at `t ≤ 1620.0 s` + common clauses.
+- **AT-W1-L03 Fold7** — fixture `w1_l03_start_v18.json`. Fund both pads, serve 3 orders, defend the forced raid. Pass iff `level == 4` at `t ≤ 1596.0 s` + common clauses.
 
 ### W1-L04: Planks and blocks; five axes — M1-Dec11
 - **Items:** `L4_project_1` 47w/36s/15m/1pl/1bl (plank stack); `L4_project_2` same (block stack); `orbit_upgrade_5` 12s+4m. **Bill 94w/84s/34m/2pl/2bl (216).**
@@ -274,7 +276,7 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 | L02 | headless | `qa_w1_l02_level.gd` | PARTIAL | fixed: fixture, raid fixture, frozen demands, "damage" = `Clock.MAX_HP` sites, repair threshold 10% |
 | L02 | Fold7 | fixture, 1440.0 s | PARTIAL | fixed |
 | L03 | headless | `qa_w1_l03_level.gd` | PARTIAL | fixed: gap on simulation clock; level-up asserted |
-| L03 | Fold7 | fixture, 1620.0 s | PARTIAL | fixed; no gap on device |
+| L03 | Fold7 | fixture, 1596.0 s | PARTIAL | fixed; no gap on device |
 | L04 | headless | `qa_w1_l04_level.gd` | PARTIAL | fixed: axe count field, single debit, level-up |
 | L04 | Fold7 | fixture, 1740.0 s | NOT TESTABLE | fixed: state `axes == 5`; still vs B-axe-upgrade.mp4 as evidence |
 | L05 | headless | `qa_w1_l05_level.gd` | PARTIAL | fixed: exact interrupted-payment steps, level-up |
@@ -310,6 +312,6 @@ Every result is still blocked on its target build existing: no AT-W1 test can be
 
 ## Open items
 
-- **Kaleb (through Alfred):** (a) the watchtower now opens in L2, so Level 1 has no raids; (b) ratify or drop the L1 "first action ≤ 10 s, hearth ≤ 90 s" targets; (c) confirm "much later" = a later level (T85's reading).
+- **Kaleb (through Alfred):** (a) watchtower in L2: DECIDED ("Yes, watchtower in Level 2"); (b) ratify or drop the L1 "first action ≤ 10 s, hearth ≤ 90 s" targets; (c) confirm "much later" = a later level (T85's reading).
 - **Alfred:** L6–L10 after Dec 11 (Forge estimate).
-- **Compass/T85:** patch the economy doc and CSV to rev 4.1 for L1–L3.
+- **Compass/T85:** patch the economy doc and CSV to rev 4.2 for L1–L2 (L3–L10 = rev 4).

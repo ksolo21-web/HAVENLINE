@@ -51,6 +51,8 @@ def main(csv_path):
     for key in ("p50", "model"):
         seq = [l["minutes"][key] for l in levels]
         guard(f"G-rise minutes ({key}) strictly rise L1->L10", all(b > a for a, b in zip(seq, seq[1:])), str(seq))
+    raw = [sum(sum(i["bill"].values()) for i in l["items"] if "_project_" in i["id"]) for l in levels]
+    guard("G-M2 raw project bundles strictly rise L3->L10 (one-off unlocks excluded)", all(b > a for a, b in zip(raw[2:], raw[3:])), str(raw[2:]))
     pet_hits = [(l["level_key"], i["id"]) for l in levels for i in l["items"]
                 if any(p in (i["id"] + " " + i["title"]).lower() for p in PETS)]
     guard("G-pet no pet in any bill", not pet_hits, str(pet_hits))

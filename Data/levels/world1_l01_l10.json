@@ -2,7 +2,7 @@
  "schema": "havenline.world_levels.v2 (PROPOSED; no loader exists in 0.10.8)",
  "status": "DRAFT for Forge (M1). Doc/data only. Not wired to any runtime.",
  "source": {
-  "economy": "origin/compass/t85-economy-2026-11-30 @ 75c1089e5615eddce6214eaeb17b86f8025af63d (rev 4); L1-L3 re-tuned per Forge's code review (rev 4.1, Compass), rows in Data/levels/t85_rev4_1_w1_l01_l10.csv",
+  "economy": "origin/compass/t85-economy-2026-11-30 @ 75c1089e5615eddce6214eaeb17b86f8025af63d (rev 4); L1-L2 re-tuned (L3 = rev 4 row, restored for M2) per Forge's code review (rev 4.1, Compass), rows in Data/levels/t85_rev4_1_w1_l01_l10.csv",
   "code": "origin/alfred/t10-0108-save-regress-2026-11-30 @ 301f835a2065b4cc3567e27859ebca6859205a04 (HavenlineLevel1/)",
   "reference_freeze": "origin/compass/reference-freeze-2026-11-30 @ 6a5b0bd8ed35c58b359984562f7e853fb13deef2 Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json (PR #116)",
   "world_id": "field_map_data.gd:3 WORLD_ID \"world_01\"; key fields world_id+local_level per WORLD_PROGRESSION_CONTRACT.json @ 1e04d0de"
@@ -45,8 +45,8 @@
   "evidence": "each result records: runtime commit SHA, this branch SHA, data file sha256, seed, fixture sha256, and for Fold7 the video + frametime CSV sha256"
  },
  "totals_l1_l10": {
-  "model_minutes": 156.2,
-  "bill_bundles": 2521
+  "model_minutes": 156.0,
+  "bill_bundles": 2511
  },
  "target_builds": {
   "M1-Dec11": "L1-L5: 0.10.8 @301f835a + NS1-NS3 + FV1-FV4 + F23-F25 + v18 save (SHA TBD by Forge)",
@@ -422,13 +422,13 @@
    "target_build": "M1-Dec11",
    "goal": "Stock the camp",
    "bill_bundles": {
-    "wood": 100,
-    "stone": 77,
-    "meat": 31
+    "wood": 95,
+    "stone": 73,
+    "meat": 30
    },
-   "bill_total_bundles": 208,
-   "raw_equiv_bundles": 208,
-   "wood_eq_bundles": 250.9,
+   "bill_total_bundles": 198,
+   "raw_equiv_bundles": 198,
+   "wood_eq_bundles": 240.0,
    "resource_types": 3,
    "recipes": 0,
    "scarcity_index": 1.21,
@@ -437,12 +437,12 @@
      "id": "L3_project_1",
      "title": "Camp works order 1 (level-up pad)",
      "bill": {
-      "wood": 50,
-      "stone": 39,
-      "meat": 16
+      "wood": 48,
+      "stone": 37,
+      "meat": 15
      },
      "exists_in_0108": false,
-     "source": "T85 time-budget bill (PROPOSED), rev 4.1 L1-L3 retune",
+     "source": "T85 rev 4 @75c1089e time-budget bill (PROPOSED); restored for M2 (L3 raw piles < L4)",
      "visible_piece": {
       "id": "meat_drying_rack",
       "description": "meat drying rack by the cooker",
@@ -453,12 +453,12 @@
      "id": "L3_project_2",
      "title": "Camp works order 2 (level-up pad)",
      "bill": {
-      "wood": 50,
-      "stone": 38,
+      "wood": 47,
+      "stone": 36,
       "meat": 15
      },
      "exists_in_0108": false,
-     "source": "T85 time-budget bill (PROPOSED), rev 4.1 L1-L3 retune",
+     "source": "T85 rev 4 @75c1089e time-budget bill (PROPOSED); restored for M2 (L3 raw piles < L4)",
      "visible_piece": {
       "id": "hearth_firewood_ring",
       "description": "firewood ring around the hearth",
@@ -507,12 +507,12 @@
     }
    },
    "minutes": {
-    "model": 13.5,
+    "model": 13.3,
     "p50": 13.5,
-    "p90": 13.5,
-    "max_allowed": 27.0
+    "p90": 13.7,
+    "max_allowed": 26.6
    },
-   "t85_source": "T85 rev 4.1 retune (variant of @75c1089e, see Data/levels/t85_rev4_1_w1_l01_l10.csv)",
+   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 3 (restored in rev 4.2 for M2)",
    "unlocks": [],
    "prerequisites": [
     "W1-L02 complete"
