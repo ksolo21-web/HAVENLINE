@@ -12,7 +12,7 @@
   },
   "approved_adaptations": {
     "c1_height": "1.90 m adult proportions are the approved adaptation of the 18617 chibi silhouette. Source mesh 1.901645 m; no shrink to 1.75 m.",
-    "c2_c4_height": "1.75 m adult proportions, no backpacks.",
+    "c2_c4_height": "1.90 m adult proportions, same as Character 1, no backpacks. Kaleb, 2026-11-30: \"Make survivors 2-4 1.90 m, same as Character 1\". This replaces the earlier 1.75 m height.",
     "coat_a_colour": "18617 governs Coat A colour and trim unless Kaleb rules otherwise."
   },
   "media_rules": "Images and videos only. No .glb/.fbx/.obj/.blend or other model binaries, and no paid/Meshy ZIPs.",
@@ -49,7 +49,7 @@
         "hair",
         "outfit"
       ],
-      "frame_or_pose": "Nov 27 Meshy front. Build at tall 1.75 m adult proportions with no backpack.",
+      "frame_or_pose": "Nov 27 Meshy front. Build at tall 1.90 m adult proportions, same as Character 1, with no backpack.",
       "source_quote": "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"
     },
     {
@@ -64,7 +64,7 @@
         "hair",
         "outfit"
       ],
-      "frame_or_pose": "Nov 27 Meshy front. Build at tall 1.75 m adult proportions with no backpack.",
+      "frame_or_pose": "Nov 27 Meshy front. Build at tall 1.90 m adult proportions, same as Character 1, with no backpack.",
       "source_quote": "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"
     },
     {
@@ -79,7 +79,7 @@
         "hair",
         "outfit"
       ],
-      "frame_or_pose": "Nov 27 Meshy front. Build at tall 1.75 m adult proportions with no backpack.",
+      "frame_or_pose": "Nov 27 Meshy front. Build at tall 1.90 m adult proportions, same as Character 1, with no backpack.",
       "source_quote": "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"
     },
     {
@@ -94,7 +94,7 @@
         "hair",
         "outfit"
       ],
-      "frame_or_pose": "Derived lineup of the same Nov 27 Meshy fronts. Same 1.75 m / no-backpack rule. Use the per-character front.png files if a lineup crop is ambiguous.",
+      "frame_or_pose": "Derived lineup of the same Nov 27 Meshy fronts. Same 1.90 m / no-backpack rule. Use the per-character front.png files if a lineup crop is ambiguous.",
       "source_quote": "the tall characters 2-4 is what i want just without the backpacks"
     },
     {
@@ -461,7 +461,7 @@
       "folder": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/",
       "role": "context",
       "present_on": "main",
-      "notes": "Nov 23/24 C2 turnarounds. Proportion context only for the 1.75 m tall build. Face, hair and outfit come from the Nov 27 Meshy front."
+      "notes": "Nov 23/24 C2 turnarounds. Proportion context only for the 1.90 m tall build. Face, hair and outfit come from the Nov 27 Meshy front."
     },
     {
       "folder": "Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/",
@@ -1787,7 +1787,8 @@
       "path": "Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124839_YouTube.mp4",
       "role": "target",
       "why": "MISSING. Kaleb must re-upload this exact hash. Do not substitute.",
-      "in": "MISSING"
+      "in": "MISSING",
+      "status": "MISSING"
     },
     {
       "commit": "\u2014",
@@ -1796,7 +1797,8 @@
       "path": "Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124510_YouTube.mp4",
       "role": "target",
       "why": "MISSING. Kaleb must re-upload this exact hash. Do not substitute.",
-      "in": "MISSING"
+      "in": "MISSING",
+      "status": "MISSING"
     }
   ],
   "hand_test_spec": {
@@ -1808,13 +1810,15 @@
       "id": "primary-video-A",
       "filename": "Screen_Recording_20260817_124839_YouTube.mp4",
       "sha256": "62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca",
-      "bytes": 74486197
+      "bytes": 74486197,
+      "status": "MISSING"
     },
     {
       "id": "primary-video-B",
       "filename": "Screen_Recording_20260817_124510_YouTube.mp4",
       "sha256": "4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2",
-      "bytes": 74298526
+      "bytes": 74298526,
+      "status": "MISSING"
     }
   ]
 }

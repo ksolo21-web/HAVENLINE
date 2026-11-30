@@ -6,6 +6,8 @@ Kaleb, 2026-11-30, quoted exactly: *"The reference videos and images are on gith
 
 Images and videos only. This pull request does not add `.glb`, `.fbx`, `.obj`, `.blend`, or paid/Meshy ZIPs.
 
+**Follow-up (after Warden's pass of `1cac6d6e`).** The `file_classification` role-`target` rows for primary videos A and B now also carry `status: MISSING`, so a scorer cannot treat them as present. Survivors 2–4 are **1.90 m**, the same adult height as Character 1, per Kaleb: *"Make survivors 2-4 1.90 m, same as Character 1"*. This replaces 1.75 m. Meshy fronts, no-backpack rule, and sha256 targets are unchanged.
+
 
 **Follow-up (PR #116, after Warden's audit of `1d7e0281`).** Twenty-two context JPEGs (10 under `Docs/QA/Beta-T06-Character1-2026-11-28/Owner-Reference/**` and 12 under `Docs/QA/Camp-Field-2026-11-27/References/Rigs/Character1-original-clips/`) were listed with role context but were not on the branch. They have been brought onto this branch as git LFS at those exact paths, with sha256 verified against the freeze list and a3420d98. They remain context, not scoring targets. The only entries still off-branch are the two MISSING primary videos A and B, which stay marked MISSING until Kaleb re-uploads them.
 
@@ -16,10 +18,10 @@ Each row is a scoring target: path, sha256, character, and the dimension it gove
 | ID | Status | Path | sha256 | Character | Dimensions | Frame / pose |
 |---|---|---|---|---|---|---|
 | `C1-18617` | **present** | `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg` | `d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c` | C1 / Coat A / player | silhouette, proportion, palette, face, hair, outfit | Front design still showing the bright blue coat, belt and hip pouch. The image is a chibi silhouette; the approved adaptation is 1.90 m adult proportions (source mesh 1.901645 m). Do not score the chibi body ratio as a literal target. |
-| `C2-meshy-front` | **present** | `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png` | `f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa` | C2 | face, hair, outfit | Nov 27 Meshy front. Build at tall 1.75 m adult proportions with no backpack. |
-| `C3-meshy-front` | **present** | `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png` | `f36afabcd187ca4091f3900f0802a12cb1a81cdfc9ec979a62d0cf4575d88b4d` | C3 | face, hair, outfit | Nov 27 Meshy front. Build at tall 1.75 m adult proportions with no backpack. |
-| `C4-meshy-front` | **present** | `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png` | `c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6` | C4 | face, hair, outfit | Nov 27 Meshy front. Build at tall 1.75 m adult proportions with no backpack. |
-| `C2-C4-roster-fronts` | **present** | `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png` | `942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b` | C2, C3, C4 (group) | face, hair, outfit | Derived lineup of the same Nov 27 Meshy fronts. Same 1.75 m / no-backpack rule. Use the per-character front.png files if a lineup crop is ambiguous. |
+| `C2-meshy-front` | **present** | `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png` | `f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa` | C2 | face, hair, outfit | Nov 27 Meshy front. Build at tall 1.90 m adult proportions, same as Character 1, with no backpack. |
+| `C3-meshy-front` | **present** | `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png` | `f36afabcd187ca4091f3900f0802a12cb1a81cdfc9ec979a62d0cf4575d88b4d` | C3 | face, hair, outfit | Nov 27 Meshy front. Build at tall 1.90 m adult proportions, same as Character 1, with no backpack. |
+| `C4-meshy-front` | **present** | `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png` | `c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6` | C4 | face, hair, outfit | Nov 27 Meshy front. Build at tall 1.90 m adult proportions, same as Character 1, with no backpack. |
+| `C2-C4-roster-fronts` | **present** | `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png` | `942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b` | C2, C3, C4 (group) | face, hair, outfit | Derived lineup of the same Nov 27 Meshy fronts. Same 1.90 m / no-backpack rule. Use the per-character front.png files if a lineup crop is ambiguous. |
 | `lock-A-fishing-upgrade` | **present** | `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/A-fishing-upgrade.mp4` | `82cfe255735a8c4cdc399b217777dddeb2d8e24922c10ca2209a823f4581f79b` | gameplay / field (source A sequence) | animation feel, camera, framing | Locked fishing-upgrade sequence. Compare at the shipped field game camera (see comparison_render_setup). |
 | `lock-B-axe-upgrade` | **present** | `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-axe-upgrade.mp4` | `23e9bccc761ec627aa05d0d46849db51c27701842cf8b7ac987255472235af4e` | gameplay / field (source B sequence) | animation feel, camera, framing | Locked axe-upgrade sequence. Compare at the shipped field game camera. |
 | `lock-B-camp-purchase` | **present** | `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-camp-purchase.mp4` | `140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760` | gameplay / field (source B sequence) | animation feel, camera, framing | Locked camp-purchase sequence. Compare at the shipped field game camera. |
@@ -45,7 +47,7 @@ Each row is a scoring target: path, sha256, character, and the dimension it gove
 
 - Face, hair and outfit: the Nov 27 Meshy fronts listed above (and the derived roster lineup).
 - Kaleb: *"Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall."* Combined with *"the tall characters 2-4 is what i want just without the backpacks."*
-- Build at **tall 1.75 m** adult proportions, **no backpacks**. The Nov 24 sheets and native-reference C2–C4 turnarounds are **proportion context only**.
+- Build at **tall 1.90 m** adult proportions, the same height as Character 1, **no backpacks**. Kaleb, 2026-11-30: *"Make survivors 2-4 1.90 m, same as Character 1."* This replaces the earlier 1.75 m height. The Nov 24 sheets and native-reference C2–C4 turnarounds are **proportion context only**.
 
 ### Animation / feel videos
 
@@ -97,7 +99,7 @@ Every `Docs/QA/**/Reference*` and `Docs/Design/**/reference*` folder on `main` (
 | `Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-bone-shape-excluded-on-repair/` | superseded | main | Earlier C1 framing repair stills of the navy/orange-trim look. |
 | `Docs/Design/RenderArchive/2026-11-23/native-reference/Character1-initial-framing-hidden-collection-excluded-on-repair/` | superseded | main | Earlier C1 framing repair stills of the navy/orange-trim look. |
 | `Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/ (character-1-*)` | superseded | main | Nov 24 navy/orange-trim C1 selected stills. Not targets. |
-| `Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/` | context | main | Nov 23/24 C2 turnarounds. Proportion context only for the 1.75 m tall build. Face, hair and outfit come from the Nov 27 Meshy front. |
+| `Docs/Design/RenderArchive/2026-11-23/native-reference/Character2/` | context | main | Nov 23/24 C2 turnarounds. Proportion context only for the 1.90 m tall build. Face, hair and outfit come from the Nov 27 Meshy front. |
 | `Docs/Design/RenderArchive/2026-11-23/native-reference/Character3/` | context | main | Proportion context only for C3. |
 | `Docs/Design/RenderArchive/2026-11-23/native-reference/Character4/` | context | main | Proportion context only for C4. |
 | `Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/ (character-2/3/4-*)` | context | main | Nov 24 sheets for C2-C4. Proportion context only; not face/hair/outfit targets. |
@@ -142,8 +144,8 @@ Warden's inventory is `/workspace/havenline-audit/C1-coatA-v6-evidence/ref_media
 
 | In | Role | Bytes | sha256 | Path | Notes |
 |---|---|---|---|---|---|
-| MISSING | target | 74298526 | `4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2` | `Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124510_YouTube.mp4` | MISSING. Kaleb must re-upload this exact hash. Do not substitute. |
-| MISSING | target | 74486197 | `62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca` | `Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124839_YouTube.mp4` | MISSING. Kaleb must re-upload this exact hash. Do not substitute. |
+| MISSING | target, status MISSING | 74298526 | `4c9051cbea6df0efa3e7288b13b6d17da46e857274869b0b43d2f96ff6cc79d2` | `Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124510_YouTube.mp4` | MISSING. Kaleb must re-upload this exact hash. Do not substitute. |
+| MISSING | target, status MISSING | 74486197 | `62f7cfe644de3826cfdd6d91bc23c0ab8d9e4fde3e175c90f762e604547bb0ca` | `Docs/Design/ReferenceVideoLock/sources/Screen_Recording_20260817_124839_YouTube.mp4` | MISSING. Kaleb must re-upload this exact hash. Do not substitute. |
 | this PR | target | 211049 | `d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c` | `Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg` | Canonical C1 18617 target. |
 | candidate a3420d98 | target | 123187 | `82cfe255735a8c4cdc399b217777dddeb2d8e24922c10ca2209a823f4581f79b` | `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/A-fishing-upgrade.mp4` | Locked sequence video. |
 | candidate a3420d98 | target | 113889 | `23e9bccc761ec627aa05d0d46849db51c27701842cf8b7ac987255472235af4e` | `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-axe-upgrade.mp4` | Locked sequence video. |

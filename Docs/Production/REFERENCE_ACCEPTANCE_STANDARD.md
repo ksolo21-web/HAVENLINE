@@ -37,7 +37,7 @@ These are owner-approved adaptations. They control the features they name. Score
 
 ### Changelog
 
-1. **Character heights.** The player (Character 1 / Coat A) is 1.90 m. Hired survivors and companions 2–4 are 1.75 m. Source: Kaleb in Alfred's chat, 2026-11-30: "i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter." Kaleb also confirmed the 1.90 m player height to Warden directly the same day.
+1. **Character heights.** The player (Character 1 / Coat A) is 1.90 m. Hired survivors and companions 2–4 are also 1.90 m, the same adult height as Character 1. Earlier the same day Kaleb said the survivors could be shorter; that 1.75 m direction is replaced by his later ruling, quoted exactly: "Make survivors 2-4 1.90 m, same as Character 1". Kaleb also confirmed the 1.90 m player height to Warden directly the same day.
 2. **Hand reference.** The required closed-hand reference is the contact-limited fist (`fist_cf`), where the fingers close until first contact and stop. It replaces the strict full fist. Source: Kaleb confirmed this to Warden directly, 2026-11-30. Warden's stated expectation, which this policy encodes, was: "fingers stop at first contact with no penetration, a near-zero gap at the contact, and no stretch regression compared with the rest pose." The numeric `fist_cf` floors were confirmed by Warden on 2026-11-30 (see §2).
 3. **Tool grips.** Grips are scored on natural seating at contact. A full wrap is not required. Source: Kaleb, 2026-11-30: "The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly." Machine floors were confirmed by Warden on 2026-11-30 (see §3).
 4. **Tool models.** Use Kaleb's Meshy tool models exactly as he authored them, with no thinning or re-thickening by the team. Source, Kaleb, 2026-11-30, quoted exactly: "Also do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy. The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly." Resolved on 2026-11-30 by Kaleb's answered card in Alfred's chat: "My Meshy tools exactly as I made them." Loom's `axe-thin-grip.glb` is not a Kaleb Meshy file and is not to be used.
@@ -49,9 +49,9 @@ These are owner-approved adaptations. They control the features they name. Score
 ### 1. Canonical heights
 
 - **Player (Character 1 / Coat A): 1.90 m.** Use the source mesh at its measured height of **1.901645 m**. Do not apply a normalization shrink (including ×0.920257 down to 1.75 m). This 1.90 m adult height is the approved adaptation of the chibi silhouette in the C1 target `18617-original.jpg` (see [§6](#6-visual-target)).
-- **Hired survivors and companions 2–4: 1.75 m**, the current `layout.json` `actor_height`. Only the player is 1.90 m. Face, hair and outfit come from the Nov 27 Meshy fronts; they are built tall at 1.75 m with no backpacks. The Nov 24 sheets are proportion context only.
+- **Hired survivors and companions 2–4: 1.90 m**, the same adult height as Character 1. Face, hair and outfit come from the Nov 27 Meshy fronts; they are built tall at 1.90 m with no backpacks. The Nov 24 sheets are proportion context only. `HavenlineLevel1/layout.json` still has `actor_height` 1.75 pending a Forge change; that literal is not the policy height.
 
-Wrong character proportions or scale remain a rejection cause. A Coat A body scaled to 1.75 m fails. Survivors or companions 2–4 presented at 1.90 m fail.
+Wrong character proportions or scale remain a rejection cause. A Coat A body scaled to 1.75 m fails. Survivors or companions 2–4 presented at 1.75 m fail.
 
 ### 2. Hand reference — contact-limited fist (`fist_cf`)
 
@@ -154,7 +154,7 @@ The definitive file list is **frozen** in [REFERENCE_SET_FROZEN_2026-11-30.md](R
 - `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png` (`c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6`)
 - lineup: `…/Meshy/Derived-roster-fronts.png` (`942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b`)
 
-Kaleb: **"Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"** and **"the tall characters 2-4 is what i want just without the backpacks."** Build them at 1.75 m with no backpacks. The Nov 24 sheets are proportion context only.
+Kaleb: **"Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"** and **"the tall characters 2-4 is what i want just without the backpacks."** Later the same day: **"Make survivors 2-4 1.90 m, same as Character 1."** Build them at 1.90 m with no backpacks. The Nov 24 sheets are proportion context only.
 
 **Animation / feel.** Locked sequences (on this branch):
 
@@ -186,7 +186,7 @@ The deterministic checks verify identity, declared coverage, score boundaries, e
 
 ## Concrete rejection examples
 
-Wrong character proportions or scale, including a Coat A / player body at 1.75 m or a hired survivor or companion 2–4 at 1.90 m; thin or incorrectly oriented fence/gate geometry; cooker-side reversal; altered material language; paths painted outside the approved camp; a displaced central furnace; fewer than the required usable bidirectional openings; unreadable mixed carry types; sliding feet; a grip that penetrates the handle, floats off it, or looks unnatural; a transfer without the required custody/accounting; and obscured or off-reference UI cannot be excused by a high overall score. A naturally seated tool grip that does not fully wrap the handle, or a Meshy tool handle left at its authored thickness, is not by itself a defect. A Meshy tool placed with a non-uniform scale — any two of the three scale axes differing by more than 0.1%, including the current `weapon_orbit.gd` `AXE_SCALE` `Vector3(.68, .74, .42)` and `PICK_SCALE` `Vector3(.64, .83, .50)` — fails. A Coat A crate top of 1.30 m, or any crate top outside the chin-based pass window, fails. These examples do not replace the complete task-specific requirements.
+Wrong character proportions or scale, including a Coat A / player body at 1.75 m or a hired survivor or companion 2–4 at 1.75 m; thin or incorrectly oriented fence/gate geometry; cooker-side reversal; altered material language; paths painted outside the approved camp; a displaced central furnace; fewer than the required usable bidirectional openings; unreadable mixed carry types; sliding feet; a grip that penetrates the handle, floats off it, or looks unnatural; a transfer without the required custody/accounting; and obscured or off-reference UI cannot be excused by a high overall score. A naturally seated tool grip that does not fully wrap the handle, or a Meshy tool handle left at its authored thickness, is not by itself a defect. A Meshy tool placed with a non-uniform scale — any two of the three scale axes differing by more than 0.1%, including the current `weapon_orbit.gd` `AXE_SCALE` `Vector3(.68, .74, .42)` and `PICK_SCALE` `Vector3(.64, .83, .50)` — fails. A Coat A crate top of 1.30 m, or any crate top outside the chin-based pass window, fails. These examples do not replace the complete task-specific requirements.
 
 An observed mandatory mismatch fails even when the numeric result is 9.9 or 10. A reviewer must report honest uncertainty, low scores and missing evidence. Prompts and schemas must not force a passing number because a defect list is empty. Repeatedly rescoring unchanged work to force a pass is forbidden. A genuinely erroneous review can be corrected through documented evidence-based adjudication; preserve the original finding and explain the correction. No quorum can overrule an unresolved mandatory defect or the owner's explicit rejection.
 
@@ -229,7 +229,7 @@ Unchanged:
 
 Dated 2026-11-27 freeze and binding snapshots that still pin the 2026-11-27 policy SHA-256 are left unedited.
 
-- Visual reference freeze (this revision, after PR #115): the file list is frozen; C1 is 18617 at 1.90 m; C2-C4 are the Nov 27 Meshy fronts at 1.75 m with no backpacks; locked sequence videos are in-repo; primary A and B are recorded as MISSING; HAND_TEST_SPEC §1a drops the 0.1 mm rest-pose depth allowance. Score floors are unchanged.
+- Visual reference freeze (this revision, after PR #115): the file list is frozen; C1 is 18617 at 1.90 m; C2-C4 are the Nov 27 Meshy fronts at 1.90 m (same as Character 1) with no backpacks; locked sequence videos are in-repo; primary A and B are recorded as MISSING; HAND_TEST_SPEC §1a drops the 0.1 mm rest-pose depth allowance. Score floors are unchanged. Kaleb later the same day: "Make survivors 2-4 1.90 m, same as Character 1", replacing the earlier 1.75 m survivor height.
 
 ## Use on the current candidate
 

@@ -100,9 +100,9 @@
       }
     },
     "hired_survivors_and_companions_2_to_4": {
-      "height_m": 1.75,
+      "height_m": 1.9,
       "source": "layout.json actor_height",
-      "notes": "Only the player is 1.90 m. Characters 2-4 use the Nov 27 Meshy fronts for face, hair and outfit, built at tall 1.75 m adult proportions with no backpacks. Nov 24 sheets are proportion context only.",
+      "notes": "Characters 2-4 are 1.90 m, the same adult height as Character 1. They use the Nov 27 Meshy fronts for face, hair and outfit, with no backpacks. Nov 24 sheets are proportion context only. Kaleb, 2026-11-30: \"Make survivors 2-4 1.90 m, same as Character 1\". This replaces the earlier 1.75 m height (and the earlier 'survivors can be shorter' direction). HavenlineLevel1/layout.json still has actor_height 1.75 pending a Forge change; do not treat that literal as the policy height.",
       "visual_targets": [
         {
           "character": "C2",
@@ -129,7 +129,8 @@
     "source": {
       "date": "2026-11-30",
       "kaleb_in_alfred_chat": "i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter",
-      "also": "Kaleb confirmed the 1.90 m player height to Warden directly the same day."
+      "also": "Kaleb confirmed the 1.90 m player height to Warden directly the same day.",
+      "later_same_day": "Kaleb, 2026-11-30, quoted exactly: \"Make survivors 2-4 1.90 m, same as Character 1\". This replaces the earlier shorter-survivor direction."
     }
   },
   "hand_reference": {
@@ -345,8 +346,8 @@
     {
       "date": "2026-11-30",
       "id": "character_heights",
-      "ruling": "Player (Character 1 / Coat A) is 1.90 m, using the source mesh at 1.901645 m with no normalization shrink. Hired survivors and companions 2-4 are 1.75 m (layout.json actor_height).",
-      "source": "Kaleb in Alfred's chat, 2026-11-30: \"i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter\". Kaleb also confirmed the 1.90 m height to Warden directly the same day."
+      "ruling": "Player (Character 1 / Coat A) is 1.90 m, using the source mesh at 1.901645 m with no normalization shrink. Hired survivors and companions 2-4 are also 1.90 m, the same adult height as Character 1. The earlier 1.75 m survivor height is replaced.",
+      "source": "Kaleb in Alfred's chat, 2026-11-30: \"i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter\". Kaleb also confirmed the 1.90 m height to Warden directly the same day. Later the same day, Kaleb, quoted exactly: \"Make survivors 2-4 1.90 m, same as Character 1\"."
     },
     {
       "date": "2026-11-30",
@@ -399,14 +400,20 @@
     {
       "date": "2026-11-30",
       "id": "c2_c4_meshy_fronts_tall_no_backpacks",
-      "ruling": "Characters 2-4 use the Nov 27 Meshy fronts for face, hair and outfit, built at tall 1.75 m adult proportions, with no backpacks. The Nov 24 sheets are proportion context only.",
-      "source": "Kaleb, 2026-11-30, quoted exactly: \"Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall\". Combined with the earlier ruling: \"the tall characters 2-4 is what i want just without the backpacks\"."
+      "ruling": "Characters 2-4 use the Nov 27 Meshy fronts for face, hair and outfit, built at tall 1.90 m adult proportions (the same height as Character 1), with no backpacks. The Nov 24 sheets are proportion context only. The earlier 1.75 m height is replaced.",
+      "source": "Kaleb, 2026-11-30, quoted exactly: \"Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall\". Combined with the earlier ruling: \"the tall characters 2-4 is what i want just without the backpacks\". Height updated the same day: \"Make survivors 2-4 1.90 m, same as Character 1\"."
     },
     {
       "date": "2026-11-30",
       "id": "hand_test_spec_no_deeper_wins",
       "ruling": "HAND_TEST_SPEC \u00a71a must not allow rest-pose pairs to get deeper than their rest depth. The policy's no-deeper rule wins; the former 0.1 mm allowance is removed. The policy-bound spec is Docs/Production/HAND_TEST_SPEC.md.",
       "source": "Policy hand_reference.numeric_pass_criteria.new_intersections.rest_pose_exemption, confirmed against Warden's 2026-11-30 question."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "c2_c4_height_190",
+      "ruling": "Make survivors 2-4 1.90 m, same as Character 1. This replaces the 1.75 m survivor height. Face, hair, outfit, no-backpack, and sha256 targets are unchanged.",
+      "source": "Kaleb, 2026-11-30, quoted exactly: \"Make survivors 2-4 1.90 m, same as Character 1\"."
     }
   ],
   "diff_summary": {
@@ -422,8 +429,9 @@
       "Scoring tool set to axe-meshy.glb and pickaxe scoring tool to pickaxe-meshy.glb, with sha256, Meshy task IDs, first-add commit dc2c7a2f (73d79cb5 first-add claims corrected), identified by Loom against Kaleb's Meshy tasks. Current game code still equips other files in places; Forge is wiring the Meshy tools. In-game scale TBD by Forge wiring.",
       "Uniform-scale pass/fail: all three scale axes equal to within 0.1%. Current weapon_orbit.gd AXE_SCALE and PICK_SCALE fail and are being replaced by Forge.",
       "Visual target clause: repo reference videos and images, per Kaleb; the definitive list is frozen in REFERENCE_SET_FROZEN_2026-11-30.json (this revision).",
-      "Visual reference freeze 2026-11-30: C1 target is 18617-original.jpg at 1.90 m adult proportions; C2-C4 targets are the Nov 27 Meshy fronts at 1.75 m with no backpacks; locked sequence videos are brought onto this branch; primary videos A and B remain MISSING and must be re-uploaded by Kaleb; T05 stills are timestamp targets only; navy/orange-trim C1 stills are superseded. Score floors are unchanged.",
-      "HAND_TEST_SPEC \u00a71a no longer allows 0.1 mm extra depth on rest-pose pairs; the policy no-deeper rule wins. Spec path: Docs/Production/HAND_TEST_SPEC.md."
+      "Visual reference freeze 2026-11-30: C1 target is 18617-original.jpg at 1.90 m adult proportions; C2-C4 targets are the Nov 27 Meshy fronts at 1.90 m (same as Character 1) with no backpacks; locked sequence videos are brought onto this branch; primary videos A and B remain MISSING and must be re-uploaded by Kaleb; T05 stills are timestamp targets only; navy/orange-trim C1 stills are superseded. Score floors are unchanged.",
+      "HAND_TEST_SPEC \u00a71a no longer allows 0.1 mm extra depth on rest-pose pairs; the policy no-deeper rule wins. Spec path: Docs/Production/HAND_TEST_SPEC.md.",
+      "Survivors and companions 2-4 are 1.90 m, the same adult height as Character 1, per Kaleb 2026-11-30: \"Make survivors 2-4 1.90 m, same as Character 1\". This replaces 1.75 m. Score floors and the frozen media sha256s are unchanged."
     ],
     "unchanged": [
       "schema_version remains 1.",
