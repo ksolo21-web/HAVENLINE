@@ -79,7 +79,8 @@ func _initialize() -> void:
 	check(qsrc.contains("viewport.msaa_3d = [ultra_sampling, high_sampling, Viewport.MSAA_DISABLED][preset]"), "field Ultra MSAA is 2x; High and Low sampling unchanged")
 	check(qsrc.contains("var atlas := 2048 if field_presets else 4096"), "field Ultra, High and Low use a 2048 shadow atlas (High/Low never above Ultra)")
 	check(qsrc.contains("light.directional_shadow_max_distance = [36., 30. if field_presets else 64., 22.][preset]"), "shadow distances unchanged")
-	check(qsrc.contains("viewport.scaling_3d_scale = ratio * (.75 if preset == Preset.LOW else 1.0)"), "3D scale unchanged")
+	# T68/T69 (Kaleb 30 Nov 2026): every preset draws 3D at native resolution.
+	check(qsrc.contains("viewport.scaling_3d_scale = scale_for(preset, window.size)") and not qsrc.contains("* (.75 if preset == Preset.LOW"), "3D scale is native for every preset")
 	q.free()
 	t.free()
 	print("PERF_INTERNALS ", JSON.stringify({"failures": failures, "passed": failures.is_empty()}))

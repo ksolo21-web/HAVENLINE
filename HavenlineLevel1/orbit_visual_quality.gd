@@ -106,6 +106,11 @@ func set_preset(next: Preset) -> void:
 	quality_button.text = "Graphics · " + preset_name()
 	refresh_window()
 
+## Native 3D render scale for every preset and window size (never below 1.0).
+const NATIVE_RENDER_SCALE := 1.0
+static func scale_for(_preset: int, _window: Vector2i) -> float:
+	return NATIVE_RENDER_SCALE
+
 func refresh_window() -> void:
 	var viewport := get_viewport()
 	var window := get_window()
@@ -125,10 +130,10 @@ func refresh_window() -> void:
 		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	scene.camera.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
 	scene.fit_camera_depth(window_px)
-	# Bound the 3D draw area to a 4K envelope, including rotated displays.
-	var limit := Vector2(3840, 2160) if window_px.x >= window_px.y else Vector2(2160, 3840)
-	var ratio := minf(1.0, minf(limit.x / maxf(1, window_px.x), limit.y / maxf(1, window_px.y)))
-	viewport.scaling_3d_scale = ratio * (.75 if preset == Preset.LOW else 1.0)
+	# T68/T69 (Kaleb 30 Nov 2026): every preset draws 3D at the device's full
+	# native resolution. Low previously drew at 0.75 and windows above 3840x2160
+	# were capped; both are gone. Frame rate, never resolution, is the fallback.
+	viewport.scaling_3d_scale = scale_for(preset, window.size)
 	var ultra_sampling := Viewport.MSAA_2X if field_presets else Viewport.MSAA_4X
 	var high_sampling := Viewport.MSAA_2X if field_presets else Viewport.MSAA_DISABLED
 	viewport.msaa_3d = [ultra_sampling, high_sampling, Viewport.MSAA_DISABLED][preset]

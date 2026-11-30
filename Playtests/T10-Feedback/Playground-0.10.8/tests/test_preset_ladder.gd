@@ -41,6 +41,7 @@ func run() -> void:
 			"shadow_opacity": light.shadow_opacity})
 	for r in rows: print("LADDER ", JSON.stringify(r))
 	check(rows[0].msaa == 2, "Ultra keeps 2x MSAA")
+	for r in rows: check(is_equal_approx(r.scale, 1.0), "%s draws 3D at native scale 1.0 (%s)" % [r.preset, r.scale])
 	for i in [1, 2]:
 		var hi: Dictionary = rows[i - 1]
 		var lo: Dictionary = rows[i]

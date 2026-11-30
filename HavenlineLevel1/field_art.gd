@@ -400,7 +400,6 @@ class Warmup extends Node3D:
 			low_view.world_3d.environment = main_world.environment
 			low_view.world_3d.fallback_environment = main_world.fallback_environment
 		low_view.msaa_3d = Viewport.MSAA_DISABLED
-		low_view.scaling_3d_scale = .75
 		low_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		var eye := Camera3D.new()
 		low_view.add_child(eye)
