@@ -202,6 +202,109 @@ def apply_ring_partition(j,w,names,positions,allowed,landmarks):
         'maximum_current_ring_total_rounding_residual':float(np.max(np.abs(actual[:,cols].sum(1)-total))),
         'all_foreign_joint_columns_exact':True,'old_whole_hand_skin_not_copied':True}
 
+def ring_helper_scope(recipes,names):
+    """Find actual named Ring-derived drivers; do not infer from helper names."""
+    base={'Ring1.R','Ring2.R','Ring3.R'};related=set(base);pure=set(base)
+    for _ in range(len(recipes)+1):
+        before=(len(related),len(pure))
+        for rule in recipes:
+            first,last,target=[rule.get(k) for k in ['first','last','target']]
+            if target not in names:fail('Unknown target while identifying Ring helper scope')
+            if first in related or last in related:related.add(target)
+            if first in pure and last in pure:pure.add(target)
+        if before==(len(related),len(pure)):break
+    return related-base,pure-base
+
+def ring_policy(config,j,w,names,positions,allowed,hand_spec,recipes,inputs):
+    """Enforce exactly one explicit longitudinal-profile integration policy.
+
+    A helper receiving Ring mass makes a later Ring1/2/3-only repartition
+    invalid. A preapplied overlay is validated and retained byte-for-byte.
+    The explicit disabled mode makes no accepted-profile verification claim.
+    """
+    if 'right_ring_partition' not in config:
+        fail('Specify an explicit right_ring_partition policy; omission is not a disable')
+    selection=config['right_ring_partition'];contract=(hand_spec or {}).get('_loaded_contract',{})
+    profile=contract.get('right_ring_profile');legacy=contract.get('right_ring_partition',{})
+    has_claim=bool(profile) or bool(legacy.get('already_applied'))
+    derived,pure=ring_helper_scope(recipes,names)
+    actual=dense(j,w,len(names))
+    live=[n for n in sorted(derived) if np.any(actual[:,names.index(n)]>0)]
+    if selection is None:
+        mode='disabled';reason='Explicit JSON null in right_ring_partition; no profile verification or repartition requested.'
+    elif isinstance(selection,dict):
+        # Preserve old pre-helper manifests, but their implicit apply operation
+        # is still rejected if the overlay has already applied the profile.
+        mode=selection.get('mode','apply_040_024')
+        reason=selection.get('reason','')
+    else:fail('right_ring_partition must be an explicit policy object or null')
+    report={'mode':mode,'live_ring_derived_helpers':live,'overlay_claims_preapplied_profile':has_claim,
+            'hand_helper_contract_sha256':(hand_spec or {}).get('helper_contract',{}).get('sha256')}
+    if mode=='disabled':
+        if not isinstance(reason,str) or not reason.strip():fail('Explicit disabled Ring policy needs a reason')
+        report.update(status='EXPLICITLY_DISABLED_NO_PROFILE_VERIFICATION',reason=reason,
+            packed_joints_and_weights_unchanged=True,changed_rows=0,profile_reapplied=False)
+        return j,w,report
+    if mode=='apply_040_024':
+        if has_claim:fail('Right Ring double application prohibited: hand overlay declares the profile already applied')
+        if live:fail('Cannot apply Ring1/2/3-only profile after live Ring-derived helper mass exists: '+', '.join(live))
+        if not selection.get('landmarks'):fail('Ring profile application requires hash-bound landmarks')
+        landmarks=load_json(inputs.path(selection['landmarks']))
+        outj,outw,details=apply_ring_partition(j,w,names,positions,allowed,landmarks)
+        report.update(details);report.update(status='APPLIED_ONCE_BEFORE_ANY_RING_HELPER_MASS',profile_reapplied=False)
+        return outj,outw,report
+    if mode!='already_applied_by_hand_overlay':fail('Unknown explicit Right Ring integration mode')
+    if not hand_spec or not profile:fail('Already-applied mode requires the hand helper contract right_ring_profile block')
+    if profile.get('status')!='APPLIED_BEFORE_HELPER_REDISTRIBUTION':fail('Right Ring profile was not declared applied before helper redistribution')
+    expected_chain=['Ring1.R','Ring2.R','Ring3.R']
+    if profile.get('chain_joints')!=expected_chain:fail('Right Ring contract identifies the wrong chain')
+    expected_profile={'kind':'linear_cumulative_1_minus_pip_pip_minus_dip_dip',
+        'pip_width_m':.040,'dip_width_m':.024,'distal_core_start_m':.75775,'axis':'outward_source_x'}
+    if profile.get('profile')!=expected_profile:fail('Preapplied Right Ring contract differs from the accepted source-specific40/24 profile')
+    if not selection.get('landmarks'):fail('Preapplied Ring validation requires the exact landmark input')
+    landmarks_path=inputs.path(selection['landmarks'])
+    if profile.get('landmarks_sha256')!=sha(landmarks_path):fail('Preapplied Ring profile landmark fingerprint mismatch')
+    # Check the source stations too: the profile must retain the proved core
+    # bound, even though no current packed weight is repartitioned here.
+    landmarks=load_json(landmarks_path);chain=landmarks['hands']['R']['digits']['ring']['joints']
+    pip=-float(chain['PIP']['position'][0]);dip=-float(chain['DIP']['position'][0]);width=min(.040,2*(pip-.75775))
+    if width<=0 or dip<=pip:fail('Invalid source Ring station ordering')
+    group=profile.get('chain_mass_joint_names')
+    if not isinstance(group,list) or len(group)!=len(set(group)) or not set(expected_chain)<=set(group):
+        fail('Preapplied Ring contract needs unique chain mass joint names including all3 original joints')
+    if not set(group)<=set(expected_chain)|pure:fail('Ring mass group contains an unknown or mixed non-Ring helper')
+    if not set(live)<=set(group):fail('Live Ring-derived helper omitted from the preserved chain-mass contract')
+    proof=profile.get('chain_total_proof',{});rows=len(positions)
+    if proof.get('rows')!=rows:fail('Right Ring proof row count differs from source accessor order')
+    archive=np.load(inputs.path(hand_spec['weights']),allow_pickle=False);arrays={}
+    for role in ['before_partition','after_partition','after_helpers']:
+        key=proof.get(role+'_key')
+        if not key or key not in archive:fail('Missing source-aligned Right Ring proof array: '+role)
+        values=archive[key]
+        if values.shape!=(rows,) or values.dtype!=np.float64 or not np.isfinite(values).all() or np.any(values<0):
+            fail('Ring proof must be finite nonnegative float64 packed-weight sums in source row order')
+        if proof.get('array_sha256',{}).get(key)!=array_sha(values):fail('Right Ring proof-array fingerprint mismatch: '+key)
+        arrays[role]=values
+    total=actual[:,[names.index(n) for n in group]].sum(1)
+    same_packed_error=float(np.max(np.abs(total-arrays['after_helpers'])))
+    if same_packed_error>1e-12:fail('Recorded after-helper Ring total does not match actual overlaid packed weights')
+    partition_error=float(np.max(np.abs(arrays['after_partition']-arrays['before_partition'])))
+    helper_error=float(np.max(np.abs(arrays['after_helpers']-arrays['after_partition'])))
+    # Four float32 slots can introduce bounded rounding. This is not a license
+    # to discard helper mass; actual packed sums above are checked separately.
+    if max(partition_error,helper_error)>2e-7:fail('Preapplied Ring partition/helper redistribution changed the recorded per-row chain mass beyond float32 rounding')
+    if np.any((total>0)&~allowed):fail('Right Ring mass escaped the verified hand domain')
+    profile_hash=hashlib.sha256(json.dumps(profile,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+    report.update(status='PREAPPLIED_PROFILE_CONTRACT_AND_PACKED_MASS_VERIFIED',
+        profile_contract_sha256=profile_hash,profile=profile['profile'],chain_mass_joint_names=group,
+        proof_array_sha256=proof['array_sha256'],before_partition_weights_sha256=proof.get('before_partition_weights_sha256'),
+        maximum_partition_rounding_residual=partition_error,maximum_helper_rounding_residual=helper_error,
+        maximum_actual_after_helper_total_proof_residual=same_packed_error,
+        packed_joints_and_weights_unchanged=True,changed_rows=0,profile_reapplied=False,
+        effective_pip_width_m=width,dip_width_m=.024,
+        limit='Checks the declared profile provenance, order and actual per-row Ring+helper mass. It does not approve the helper deformation or rerun a post-helper longitudinal partition.')
+    return j,w,report
+
 def old_clips(model,wanted,base_names):
     node_ids={node:i for i,node in enumerate(model.skin['joints'])};result=[]
     for animation in model.j['animations']:
@@ -302,18 +405,15 @@ def assemble(manifest_path,out,export_path=None):
             'changed_rows':int(np.count_nonzero(np.any(ji!=before_j,axis=1)|np.any(ww!=before_w,axis=1))),
             'outside_scope_packed_rows_exact':True,'outside_file_rows_ignored':True,
             'note':'The overlay file may contain an older full body. Only its explicit selected rows are copied by name.'})
-    ring_report=None
-    if config.get('right_ring_partition'):
-        landmarks=load_json(inputs.path(config['right_ring_partition']['landmarks']))
-        ji,ww,ring_report=apply_ring_partition(ji,ww,names,model.pos,allowed_hand,landmarks)
-    untouched=~(arm_mask|allowed_hand)
-    if not np.array_equal(ji[untouched],baseline_ji[untouched]) or not np.array_equal(ww[untouched],baseline_ww[untouched]):fail('A body row changed outside explicit arm/hand scopes')
-    validate_skin(ji,ww,len(names),rows)
     recipes=copy.deepcopy(config.get('helpers',[]))
     for _,spec in overlays:
         recipes.extend(copy.deepcopy(spec.get('_loaded_contract',{}).get('transforms',[])))
         if spec.get('helpers_file'):recipes.extend(load_json(inputs.path(spec['helpers_file'])))
         recipes.extend(copy.deepcopy(spec.get('helpers',[])))
+    ji,ww,ring_report=ring_policy(config,ji,ww,names,model.pos,allowed_hand,config.get('hand_overlay'),recipes,inputs)
+    untouched=~(arm_mask|allowed_hand)
+    if not np.array_equal(ji[untouched],baseline_ji[untouched]) or not np.array_equal(ww[untouched],baseline_ww[untouched]):fail('A body row changed outside explicit arm/hand scopes')
+    validate_skin(ji,ww,len(names),rows)
     required_knees={'KneeSupport.L','KneeSupport.R'}
     if not required_knees <= {r['target'] for r in recipes}:fail('Every combined clip must include both half-angle KneeSupport transforms')
     if config.get('arm_overlay') and not {'SleeveSupport.L','SleeveSupport.R'} <= {r['target'] for r in recipes}:fail('Arm overlay requires the declared SleeveSupport transform semantics')
@@ -364,11 +464,19 @@ def assemble(manifest_path,out,export_path=None):
     provenance={'authoring':'Offline-authored custom humanoid fitted to selected Meshy A; no Meshy rig service job',
         'original_meshy_source_sha256':MESHY_SHA,'unchanged_repaired_source_sha256':SOURCE_SHA,
         'combined_manifest_sha256':sha(manifest_path),'quality_approval':'NOT_REVIEWED',
+        'right_ring_policy':ring_report['mode'],
+        'right_ring_profile_contract_sha256':ring_report.get('profile_contract_sha256'),
+        'hand_helper_contract_sha256':ring_report.get('hand_helper_contract_sha256'),
+        'candidate_purpose':config.get('candidate_purpose','UNAPPROVED_COMBINED_TRIAL'),
+        'frozen_input_snapshot_is_not_quality_approval':True,
+        'explicitly_unapproved_clips':config.get('explicitly_unapproved_clips',[]),
         'motion_choice':'Trial02 moderate jog with measured contact residual retained; optional sole-weight experiment excluded.'}
     result={'source_sha256':SOURCE_SHA,'original_meshy_source_sha256':MESHY_SHA,'joints':joints,
         'weights_npz':'weights.npz','animations_npz':'animations.npz','clips':payload_clips,'provenance':provenance}
     write(out/'rig.json',result)
     report={'status':'ASSEMBLED_PAYLOAD_REQUIRES_COMBINED_CANDIDATE_REVIEW','exported':False,
+        'candidate_purpose':provenance['candidate_purpose'],
+        'explicitly_unapproved_clips':provenance['explicitly_unapproved_clips'],
         'source_sha256':SOURCE_SHA,'original_meshy_source_sha256':MESHY_SHA,'source_geometry_fingerprint':source_fingerprint,
         'joint_count':len(names),'appended_joint_names':[n for n in names if n not in base_names],
         'first_78_joint_definitions_preserved':True,'overlays':overlay_reports,'right_ring':ring_report,
@@ -402,7 +510,7 @@ def template(path):
             desc('evidence/rig_v05/moderate_run_fit/trial_02/motion-keys.npz',clips=[{'name':'Run'},{'name':'RunForward'}]),
             desc('evidence/rig_v05/moderate_run_fit/trial_01_continuous_hip/deep_knee_probe/motion-keys.npz',clips=[{'name':'DeepKneeProbe'}])],
         'arm_overlay':None,'hand_overlay':None,
-        'right_ring_partition':{'landmarks':desc('evidence/anatomy_fit/hand-landmarks-and-webs.json')},
+        'right_ring_partition':{'mode':'apply_040_024','landmarks':desc('evidence/anatomy_fit/hand-landmarks-and-webs.json')},
         'helpers':[{'target':'KneeSupport.'+s,'first':'UpperLeg.'+s,'last':'LowerLeg.'+s,'anchor':'LowerLeg.'+s,'fraction':.5} for s in ['L','R']],
         'pending':'Root will supply exact frozen arm and hand overlay descriptors, definitions, row masks and helper recipes before export.'}
     path=Path(path)

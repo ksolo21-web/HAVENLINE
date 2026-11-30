@@ -67,3 +67,7 @@ A continuous source-space hip field now preserves the fused original coat withou
 The Right Ring-only 40/24 mm profile clears its target in 54 sampled poses, while functional thumb opposition and neighboring root-cap clearance remain active hand blockers. Run trial 02 has a bounded independent contact/style pass with its measured near-contact deformation disclosed. Shoulder/elbow helper trials and functional hand repairs are not integrated. Failed garment-separation prototypes are retained only as diagnostics. No new quality score, game replacement or release is implied.
 
 Current code includes explicit float64 coercion at the triangle narrowphase entry. Its arithmetic and tolerances are otherwise unchanged; all 9 synthetic and conservative-broadphase checks pass. The original extraction AST comparison predates that documented precision guard.
+
+## Current body/hand integration checkpoint
+
+The latest exported trial is `character1-slender-body-trial-v06.glb` (`c7b0a9d3aeeb397cbc3ca3cc259523a9e762bde6a59491da4b75e71fcea910a8`), with 90 joints. It is explicitly unapproved. Its five body clips are undergoing dense and independent visual review; old hand clips in this trial remain rejected/untested. The later functional HandRanges keys, PIP endpoint review and root-web proposals are separate inputs, not an approved delivered rig. Read `CURRENT-REPAIR-CHECKPOINT.json` for exact current scope and blockers; historical sections above describe superseded trials. Checkpoint02 has been saved and independently verified, but predates the later hand and v06 work.

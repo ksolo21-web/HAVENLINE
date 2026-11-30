@@ -1,6 +1,6 @@
 {
   "status": "UNAPPROVED_REPAIR_CHECKPOINT",
-  "updated_utc": "2026-11-30T14:45:18.037421+00:00",
+  "updated_utc": "2026-11-30T15:47:29.062860+00:00",
   "milestones": {
     "verified": 2,
     "required": 4,
@@ -15,9 +15,10 @@
   },
   "original_source_sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
   "last_export": {
-    "path": "local_rig/character1-slender-rig-v05.glb",
-    "sha256": "52898b634f51a273c98962fef30e7dfc6099b4b64e40ce1ab7eb697cd67bc838",
-    "approval": "REJECTED"
+    "path": "local_rig/character1-slender-body-trial-v06.glb",
+    "sha256": "c7b0a9d3aeeb397cbc3ca3cc259523a9e762bde6a59491da4b75e71fcea910a8",
+    "approval": "UNAPPROVED_BODY_INTEGRATION_TRIAL",
+    "note": "Old hand clips remain explicitly rejected/untested. Five-clip body dense scan and independent actual sequences are active. New deep-knee contacts are being classified."
   },
   "provisional_repairs": {
     "hip": {
@@ -51,37 +52,47 @@
       "trial_02": "evidence/rig_v05/moderate_run_fit/trial_02",
       "trial_02_status": "BOUNDED_INDEPENDENT_CONTACT_STYLE_PASS_PENDING_COMBINED_EXPORT"
     },
-    "knees": "Half-angle support and separate115-degree probe; combined current-hash review pending",
-    "boots": "170mm shaft blend; loaded-forefoot support refinement in progress",
+    "knees": "Half-angle support plus separate115-degree DeepKneeProbe retained. New v06 inner thigh/calf contacts near the deep peaks are being independently classified; no range reduction or full knee pass.",
+    "boots": "170 mm shaft blend retained. Run trial02 contact/style has a bounded independent pass; optional exact-zero loaded-forefoot rewrite is not selected.",
     "arms": "Arm midbend v02 has an independent bounded pass for combination. Packed-skin approximation and inherited collar strain are disclosed; whole export/cycles/transitions remain untested.",
-    "hands": "Five-sample CMC helper proposal clears functional Index-pinch thumb contacts; grip/web, Left Index DIP and Little reach remain blocking. No full-hand pass."
+    "hands": {
+      "pip_v02": "Independent endpoint retention pass; five chains, no full-hand pass.60-case regression screen complete. All residual local folds retained.",
+      "functional_paths": "Index pinch, thumb-over-fist and meaningful toward-Little opposition have staged thumb-clearance screens; HandRanges keys frozen, source non-hand TRS and four-finger closure retained. Little-pad touch is not claimed.",
+      "root_web": "Older isolated-root lips independently require repair. Simple delayed activation improves isolation but worsens full closure. A combined activation + MCP sampled-rotation proposal at finger_mcp_volume/v03_exact_packing is under separate independent review;118 named hand joints,4 influences, no discarded mass. Latent Ring accounting must be finalized before integration."
+    }
   },
   "rejected_alternatives": {
     "garment_layer_prototypes": "v02_closed andv03_closed both have static crossings; never use as approved geometry",
     "old_high_thigh_Run": "Remains rejected. A moderate jog or115-degree low-thigh knee probe does not certify old high-thigh/deep-crouch clearance."
   },
-  "preservation": "OriginalMeshyA andfrozenexportsunchanged; activegameunchanged; noMeshyhostedrigjob orpaidjob",
+  "preservation": "Original Meshy source A, repaired source v02 and frozen prior exports are unchanged; active game unchanged. No hosted Meshy rigging or paid job was performed.",
   "required_next": [
-    "Freeze coherenthand andforefoot repair proposals",
-    "Resolvearm helper trial, combine into newpayload andnewGLB withoutoverwritingv05",
-    "Run sourceparity,whole-rigpart\u00d7clipledger,actualfullcycles,transitions,contact/strain andindependentcritic onexactnewbytes",
-    "Savecurrentdata andcode withresumable evidence; noqualityapprovaluntilallmandatorygatespass"
+    "Finish root-web proposal review and full hand motion, preserve HD1-HD7 and all original meaningful ranges.",
+    "Classify v06 body and deep-knee contacts/strain, repair if demonstrated; preserve115-degree knee range.",
+    "Freeze final named hand/key/skin inputs and export a new exact candidate; do not overwrite v06 or v05.",
+    "Run current-hash preservation, whole part-by-clip ledger, full actual cycles, specified transitions and independent final score.",
+    "Save exact current data/code with resumable evidence; no final approval until every mandatory gate passes."
   ],
   "last_durable_base": {
-    "code_commit": "39fb2e11682bde0d0d844724c142776bb9a7432e",
-    "archive": "Slender-Character1-Checkpoint-v05-Unapproved.zip",
-    "library_file_id": "libfile_61f70f45f8248191b13174279840954b",
-    "archive_sha256": "0d2be4b1b8ccf39a05d82e93f74b72d69d07fda6a275c69560a5b353e23f662f"
+    "code_commit": "2aa5968385d11816b4aaabd4d72d24ab09a128cb",
+    "archive": "Slender-Character1-Repair-Checkpoint-02-Unapproved.zip",
+    "library_file_id": "libfile_790465dc419081919ed76392204220f2",
+    "archive_sha256": "bde08c372aed08308123f85c6e555d03d10e12153ab2615b4f4cf2b0603f53d1",
+    "snapshot_limit": "Later hand paths, PIP/MCP work and v06 body trial are not in this archive."
   },
   "combined_builder": {
     "path": "local_rig/build_combined_candidate.py",
-    "status": "READY_MECHANICAL_ONLY_NO_EXPORT",
+    "status": "V06_BODY_TRIAL_EXPORTED_WITH_90_JOINTS_NO_QUALITY_APPROVAL",
     "required_clips": 7,
     "compatibility_fixture_joints": 84,
     "note": "Named helper remapping supports further explicit helpers; provisional fixture is not an approved candidate."
   },
   "last_code_checkpoint": {
-    "commit": "8feada69189d435a9b8f52e8577fba37d6ada92c",
-    "status": "Additional frozen arm-review code being checkpointed"
+    "commit": "2aa5968385d11816b4aaabd4d72d24ab09a128cb",
+    "status": "Prior durable code; later work is being checkpointed separately."
+  },
+  "previous_rejected_export": {
+    "path": "local_rig/character1-slender-rig-v05.glb",
+    "sha256": "52898b634f51a273c98962fef30e7dfc6099b4b64e40ce1ab7eb697cd67bc838"
   }
 }
