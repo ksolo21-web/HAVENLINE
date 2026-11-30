@@ -1,0 +1,16 @@
+# T12 World 1: which gameplay facts can prove a milestone?
+
+This is an evidence audit, not a level sequence or a shipping unlock table. All 50 rows join the [existing proposed sequence](../world1-proposed-sequence.psv) by **draft ID**, not by proposed level slot. Nothing in this audit makes a particular purchase, survivor or pet mandatory.
+
+**7** draft goals have a meaningful native gameplay slice on a test build. **15** have partial implementation or partial proof. **12** still need a concrete outcome definition or integrated witness. **16** need new or changed systems. None is certified to advance a shipping T12 level; every completion producer still needs intentional mapping, deduplication and persistence.
+
+The [row-by-row audit](facts.psv) records candidate fact, source/witness and the narrowest remaining gap. [Verifier](verify.py) checks every draft ID and named source hook against the [pinned Level 1 tree](https://github.com/ksolo21-web/HAVENLINE/tree/cec9ec89096b4e2bfb7494456f6b4a0c06da8980/HavenlineLevel1). Run `python World1-fact-audit/verify.py /path/to/pinned/HavenlineLevel1` from the parent folder. A checked source hook proves that symbol exists, not the full gameplay claim.
+
+## Why this changes what we build
+
+1. **Trade:** The active order generator creates meal-only orders and the sell path explicitly rejects anything else. Product fields alone do not mean planks or blocks can be sold. Keep second-product (#21) and progression-aware demand (#27) open. When built, test that every requested item is obtainable by the player at the time of the request. [Market source](https://github.com/ksolo21-web/HAVENLINE/blob/cec9ec89096b4e2bfb7494456f6b4a0c06da8980/HavenlineLevel1/field_market.gd)
+2. **Vehicles:** The [truck unload recovery](../Truck-unload-recovery/T12-TRUCK-UNLOAD-RECOVERY.md) proves native typed cargo and one durable credit, not fuel. [On-foot salvage](../Salvage-on-foot/T12-FUEL-SALVAGE-ON-FOOT.md) proves obtaining a loose can, not filling a tank. Keep fuel/refining/stranded recovery (#18, #26, #42) separate.
+3. **Continuity:** Existing Continue is a Level 2 preview, not a published version of future World 1 Levels 2–50 or an expedition authorization. Preserve genuinely earned historical previews while defining new readiness and world completion, with release state independently gating travel (#49–50).
+4. **Best next native witness:** Verify a real stone delivery and retrieval at the reinforced storehouse after earning the tier (#05), then separately trace typed salvage fuel into starter storage (#04). These close concrete early progression gaps without inventing where those milestones belong or manufacturing a missing late-game system.
+
+Native anchors: [hearth](../Fresh-camp/FRESH-CAMP-WITNESS.md), [starter storehouse and wood landing](../Fresh-camp/STORE-AND-COOKER-DIAGNOSIS.md), [worker delivery](../Fresh-camp/FRESH-RESCUE-WORKER-DELIVERY.md), [sale and bank deposit](../Fresh-camp/SAME-CAMP-RESCUE-SALE-BANK.md), [paired workshop output](../Fresh-camp/FRESH-DEFENSE-TO-MACHINES.md), [garage](../First-garage-truck/T12-FIRST-GARAGE-AND-TRUCK.md), [garage unload recovery](../Truck-unload-recovery/T12-TRUCK-UNLOAD-RECOVERY.md). This audit did not run a new playthrough or establish visual, audio or device quality.
