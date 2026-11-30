@@ -1,0 +1,44 @@
+{
+  "status": "PREPARED_PENDING_SOURCE_CHOICE_AND_AUTH",
+  "created_utc": "2026-11-30T10:42:52.320543+00:00",
+  "selected_source": null,
+  "meshy_cli_version": "0.8.5",
+  "node_version": "v24.22.3",
+  "auth": {
+    "authenticated": false,
+    "verified": false,
+    "last_device_flow": "EXPIRED_OAUTH_TIMEOUT",
+    "status_exit_code": 3,
+    "account_match": "UNVERIFIED",
+    "same_account_balance_alone_is_insufficient": true
+  },
+  "paid_jobs_submitted": 0,
+  "prior_rig_scores_reused": false,
+  "installed_skills_modified": false,
+  "runtime": {
+    "img2threejs-plugin-character": "796dd9caf3f299958cf75b2294f54b37dc23ada9",
+    "img2threejs-harness": "76c6fd99912e4964c6df55dcfa25305eeb3db020",
+    "bootstrap_exit_code": 0,
+    "adapter_help_exit_code": 0
+  },
+  "cpu_identity_dependencies": [
+    {
+      "path": "/home/agent/.codex/skills/remote-skills/skill-6a9d730d8f088191adfd4c13f733409d/scripts/render_glb.py",
+      "sha256": "c6f5f43c9cf4e77cabd2daf7f80b8d3ce7d310925a2eaba32be1fd69b4eb723e"
+    },
+    {
+      "path": "/home/agent/.codex/skills/remote-skills/skill-6a9d730d8f088191adfd4c13f733409d/scripts/raster.cpp",
+      "sha256": "a63c1a7a1a1bf875f35163428ebb618a01b72b816d55fc941ca1735d1dbac350"
+    }
+  ],
+  "compiled_raster": {
+    "path": "pipeline_tools/source_identity_raster.so",
+    "sha256": "9e6fc3035049850ec9655ae0fa85b917e7f6a596ceff6c73820a864792654345",
+    "archived_in_git": false
+  },
+  "known_blockers": [
+    "Owner must choose source A or B from actual comparison renders.",
+    "CLI device authorization and same-hosted-account verification are required before paid submission."
+  ],
+  "future_output_adapter": "Must derive hierarchy/anatomy-aware correspondence from actual new rig. Old preserving_meshy_rig.py source constants are inapplicable."
+}

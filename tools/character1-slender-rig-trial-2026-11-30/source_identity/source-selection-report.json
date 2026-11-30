@@ -1,0 +1,100 @@
+{
+  "scope": "Read-only comparison of the two taller Meshy sources, before selecting a source for a new rig copy. Not a final rig approval.",
+  "date_utc": "2026-11-30",
+  "decision": "AMBIGUOUS: both candidates match the supplied broad visual descriptors. Select A (bright blue with waist belt) or B (darker blue without belt) from actual renders before rig submission.",
+  "candidates": [
+    {
+      "candidate": "A",
+      "meshy_task_id": "01a011c7-d13a-74a3-aff4-45e8890012d9",
+      "hosted_label_supplied_by_parent": "Arctic Aviator",
+      "source_relative_path": "source/01a011c7-d13a-74a3-aff4-45e8890012d9.glb",
+      "source_sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+      "source_bytes": 49634344,
+      "vertices": 100351,
+      "triangles": 180532,
+      "dimensions_xyz": [
+        1.724813997745514,
+        1.901645004749298,
+        0.49049800634384155
+      ],
+      "skin_count": 0,
+      "animation_count": 0,
+      "compression_extensions": [],
+      "appearance_observed": "Bright blue jacket; brown waist belt; stylized smiling face; brown gloves; fleece trim; long trouser legs and brown boots.",
+      "hands_observed": "Both gloves show four modeled finger shapes and a separate thumb in actual top and underside views. B has wider visible gaps; A has closer fingers. This is visual shape confirmation, not a watertightness or independent-finger articulation result.",
+      "knees_observed": "Both trouser legs have visible knee regions and raised knee pads, confirmed in front and side views. These unrigged static models do not demonstrate knee bending.",
+      "source_unchanged": true
+    },
+    {
+      "candidate": "B",
+      "meshy_task_id": "01a011c6-d9b7-7e97-b4d2-0ff0efe7a5eb",
+      "hosted_label_supplied_by_parent": "Extract just the FRONT view...",
+      "source_relative_path": "source/01a011c6-d9b7-7e97-b4d2-0ff0efe7a5eb.glb",
+      "source_sha256": "8edcf7d234333320fcfbde985d25c5f2169b9912f384ad4a3d81fce2646e0743",
+      "source_bytes": 56897136,
+      "vertices": 334427,
+      "triangles": 178816,
+      "dimensions_xyz": [
+        1.839322030544281,
+        1.9007880091667175,
+        0.44857698678970337
+      ],
+      "skin_count": 0,
+      "animation_count": 0,
+      "compression_extensions": [],
+      "appearance_observed": "Darker blue jacket; no waist belt; narrower, more realistically proportioned appearance; darker paneled gloves; fleece trim; long trouser legs and brown boots.",
+      "hands_observed": "Both gloves show four modeled finger shapes and a separate thumb in actual top and underside views. B has wider visible gaps; A has closer fingers. This is visual shape confirmation, not a watertightness or independent-finger articulation result.",
+      "knees_observed": "Both trouser legs have visible knee regions and raised knee pads, confirmed in front and side views. These unrigged static models do not demonstrate knee bending.",
+      "source_unchanged": true
+    }
+  ],
+  "evidence": {
+    "cpu_images_rendered": 28,
+    "full_views_rendered_per_candidate": [
+      "front",
+      "back",
+      "left",
+      "right",
+      "front_three_quarter",
+      "rear_three_quarter"
+    ],
+    "full_views_inspected_per_candidate": [
+      "front",
+      "back",
+      "left",
+      "right",
+      "front_three_quarter",
+      "rear_three_quarter"
+    ],
+    "hand_views_inspected_per_candidate": [
+      "hand_posx_top",
+      "hand_posx_bottom",
+      "hand_negx_top",
+      "hand_negx_bottom"
+    ],
+    "knee_views_inspected_per_candidate": [
+      "knees_front",
+      "knee_side"
+    ],
+    "blender_front_correspondence_views_inspected": 2,
+    "additional_hand_edge_images_rendered_not_needed_for_identity": 4,
+    "comparison_sheets": [
+      "previews/source-body-comparison.jpg",
+      "previews/source-hand-comparison.jpg",
+      "previews/source-knee-comparison.jpg",
+      "previews/source-side-back-comparison.jpg"
+    ],
+    "render_manifests": [
+      "previews/candidate_a/cpu_identity/render-manifest.json",
+      "previews/candidate_b/cpu_identity/render-manifest.json"
+    ]
+  },
+  "limitations": [
+    "No source has been selected or approved as the intended Character 1.",
+    "No new rig, animation, finger articulation, knee deformation, collision, or runtime integration is present or approved.",
+    "Static raster views show actual mesh positions, normals, UVs, and base texture; they are not a complete PBR materials certification.",
+    "Full X width includes outstretched arms, so height-to-full-width ratio is not a valid torso slenderness metric.",
+    "Only geometry decoding and identity/anatomy evidence were gathered; neither source was edited."
+  ],
+  "next_action": "Parent to combine concrete A/B source choice with the existing Meshy-connection blocker in one user pause."
+}

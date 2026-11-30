@@ -1,0 +1,81 @@
+{
+  "status": "CODE_PREFLIGHT_CHECKPOINT_ONLY",
+  "base_commit": "7bddca4e99489e7695e004c09f2fa66d26ad3537",
+  "branch": "art/character1-slender-rig-trial-2026-11-30",
+  "repository_prefix": "tools/character1-slender-rig-trial-2026-11-30",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 8816,
+      "sha256": "e946690d868cc7a2287a82075220d340e78dc4941c7ad95f8d27497f34e584bc"
+    },
+    {
+      "path": "pipeline_tools/inspect_glb_source.py",
+      "bytes": 8069,
+      "sha256": "c786e87841128c040c17fe9edcdd6c8ac28493474f75268a3abfb2a050f00932"
+    },
+    {
+      "path": "pipeline_tools/render_source_identity_blender.py",
+      "bytes": 5702,
+      "sha256": "b9e01153f9df981b0bfafa782ea3a32c62559d96217578d5be3e811e38e6c8b5"
+    },
+    {
+      "path": "pipeline_tools/render_source_identity_cpu.py",
+      "bytes": 4053,
+      "sha256": "0afd5a34cffb7cab3b3d45b34376bb9f51388471cb74a353d6eb654a0ebe726b"
+    },
+    {
+      "path": "source_identity/source-selection-report.json",
+      "bytes": 4826,
+      "sha256": "41f04bb1048e95b83acc89cc041eb3efbc9142aac805aae18c8e5d6997aafcfe"
+    },
+    {
+      "path": "source_identity/SOURCE_SELECTION.md",
+      "bytes": 3177,
+      "sha256": "14b2c1280c9c7a502cb688f6dd78f72288b877b07fa3b895e7d67173c056deaf"
+    },
+    {
+      "path": "source_identity/meshy-source-metadata.json",
+      "bytes": 1142,
+      "sha256": "1980936e13737163339bb1e305723c5267d150e541735c8093a521cbf5c381eb"
+    },
+    {
+      "path": "source_identity/source-render-summary.json",
+      "bytes": 12113,
+      "sha256": "e8a49215135b5e3396a4e5a4341939e3b5e71f533f1766a722b852937e48bb0c"
+    },
+    {
+      "path": "source_identity/candidate_a/geometry-identity.json",
+      "bytes": 2389,
+      "sha256": "7d46ef53944c1b4703b924f7b61d6326552aab568cd27dd828ebe418a7e5d4d9"
+    },
+    {
+      "path": "source_identity/candidate_b/geometry-identity.json",
+      "bytes": 2420,
+      "sha256": "59faae97e1e41392c7afe0570a0ec97e9582796e8600084a1c9f982706c45b19"
+    },
+    {
+      "path": "previews/candidate_a/cpu_identity/render-manifest.json",
+      "bytes": 5671,
+      "sha256": "85d07b02af375f0a7d5b0fadcd684f5c54fa0b272e762184ab7ce670d2a86f62"
+    },
+    {
+      "path": "previews/candidate_b/cpu_identity/render-manifest.json",
+      "bytes": 5665,
+      "sha256": "b04747f191dd8f259c8ad861bb88f12ea7485a4997565c2fd457c505fe7da845"
+    },
+    {
+      "path": "evidence/setup/code-recovery.json",
+      "bytes": 10096,
+      "sha256": "0bdb88a6362824d4e20136b278b1b68539a5fc5ee687c8e57e31c8310d24ddc4"
+    },
+    {
+      "path": "evidence/setup/readiness.json",
+      "bytes": 1794,
+      "sha256": "57a89f2ad957e248057f96b6de13a667dc0a194ac2e1e16f0648e051e7b2170d"
+    }
+  ],
+  "privacy_validation": "Allowlist includes only UTF-8 new scripts and sanitized reports. No source binary, prior duplicated code, compiled libraries, private payloads, signed URLs, credentials, or device codes.",
+  "source_bytes_changed": false,
+  "quality_approval": false
+}
