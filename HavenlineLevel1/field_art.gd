@@ -80,6 +80,61 @@ static func make(kind: String, width: float = 0.0) -> Node3D:
 	return anchor
 
 
+# 0.10.8: reuse loose drop and transfer-piece models instead of
+# instantiating a new GLB scene for every resource drop or flight.
+const POOL_LIMIT_PER_KEY := 48
+const POOL_KEY := &"field_art_pool_key"
+static var pool := {}
+static var pool_made := 0
+static var pool_reused := 0
+
+static func take(kind: String, width: float = 0.0) -> Node3D:
+	var key := "%s@%.3f" % [kind, width]
+	var spare: Array = pool.get(key, [])
+	while not spare.is_empty():
+		var reused := spare.pop_back() as Node3D
+		if is_instance_valid(reused):
+			reused.transform = Transform3D.IDENTITY
+			reused.visible = true
+			pool_reused += 1
+			return reused
+	var made := make(kind, width)
+	if made:
+		made.set_meta(POOL_KEY, key)
+		_crowd_range(made)
+		pool_made += 1
+	return made
+
+## Return a model obtained from take(). Models from make() are freed.
+static func give(node: Node3D) -> void:
+	if not is_instance_valid(node): return
+	if not node.has_meta(POOL_KEY):
+		node.queue_free()
+		return
+	var key: String = node.get_meta(POOL_KEY)
+	if not pool.has(key): pool[key] = []
+	var spare: Array = pool[key]
+	if spare.size() >= POOL_LIMIT_PER_KEY or spare.has(node):
+		if not spare.has(node): node.queue_free()
+		return
+	if node.get_parent(): node.get_parent().remove_child(node)
+	node.visible = false
+	spare.append(node)
+
+# Crowd culling for loose art (see the Warmup class below); presets untouched.
+static func _crowd_range(node: Node) -> void:
+	if node is GeometryInstance3D and (node as GeometryInstance3D).visibility_range_end <= 0.0:
+		(node as GeometryInstance3D).visibility_range_end = 48.0
+		(node as GeometryInstance3D).visibility_range_end_margin = 4.0
+	for child in node.get_children(): _crowd_range(child)
+
+## Free pooled models (scene teardown).
+static func drain_pool() -> void:
+	for key in pool:
+		for node in pool[key]:
+			if is_instance_valid(node): node.free()
+	pool.clear()
+
 static var drum_parts: Array[CylinderMesh] = []
 
 static func _oil_drum() -> Node3D:
@@ -105,3 +160,128 @@ static func _oil_drum() -> Node3D:
 		part.position = Vector3(.058 if spec[0] == 3 else 0., spec[1], 0.)
 		drum.add_child(part)
 	return drum
+
+## 0.10.8 boot warm-up and crowd culling.
+##
+## Shader/pipeline compiles and first GLB instancing used to land on the
+## first frames a resource, machine, fracture or truck appeared. During the
+## boot frames this node streams those scenes with threaded loads, shows one
+## instance of each just in front of the camera for WARM_FRAMES rendered
+## frames (scaled to a speck so nothing is readable) so every material
+## compiles while the intro plays, then frees it. Loose art kinds are routed
+## through the FieldArt pool, so the first drops are already instantiated.
+##
+## Crowd culling: loose drops, flights and forest props get a visibility
+## range end well beyond the play camera's view, so far-off crowds stop
+## drawing. No graphics preset is changed (Ultra/High/Low untouched).
+## (0.10.8: inner class so prepare_runtime.py can rebuild the shipped field_art.gdc.)
+class Warmup extends Node3D:
+	# Outer statics (take/give) are reached through the cached outer script.
+	static func _art() -> GDScript:
+		return load("res://field_art.gd")
+
+	const WARM_DIRECTORIES := [
+		"res://assets/mining_fracture", "res://assets/paid_workshops", "res://assets/snow_truck",
+		"res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/field_world",
+		"res://assets/storage_house", "res://assets/shore_workshops", "res://assets/fuel_salvage",
+	]
+	const WARM_FRAMES := 3
+	const WARM_SCALE := .004
+	const MAX_INSTANCES_PER_FRAME := 1
+	const CROWD_VISIBILITY_END := 48.0
+	const CROWD_VISIBILITY_MARGIN := 4.0
+	const POOL_PRIME_PER_KIND := 8
+
+	var world
+	var queue: Array[String] = []
+	var pending: Array[String] = []
+	var showing: Array = []
+	var finished := false
+	var warmed: Array[String] = []
+
+	static func warm_paths() -> Array[String]:
+		var out: Array[String] = []
+		for dir: String in WARM_DIRECTORIES:
+			if not DirAccess.dir_exists_absolute(dir): continue
+			for file: String in ResourceLoader.list_directory(dir):
+				if file.ends_with("/"): continue
+				if file.get_extension() in ["glb", "res", "tscn", "scn"]:
+					out.append(dir.path_join(file))
+		return out
+
+	func install(field) -> void:
+		world = field
+		name = "BootWarmup"
+		queue = warm_paths()
+
+	func _request_streams() -> void:
+		# Only after the loose-art phase: never race a synchronous FieldArt load.
+		for path in queue:
+			if ResourceLoader.load_threaded_request(path, "", false) == OK:
+				pending.append(path)
+		queue.clear()
+
+	func _process(_dt: float) -> void:
+		if finished: return
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		# Retire instances that have been drawn for WARM_FRAMES frames.
+		for entry: Array in showing.duplicate():
+			entry[1] -= 1
+			if entry[1] <= 0:
+				showing.erase(entry)
+				if entry[2]: _art().give(entry[0])
+				elif is_instance_valid(entry[0]): entry[0].queue_free()
+		var budget := MAX_INSTANCES_PER_FRAME
+		# Loose art first: prime the pool and compile its materials.
+		for kind: String in PATHS:
+			if budget <= 0: break
+			if ("art:" + kind) in warmed: continue
+			warmed.append("art:" + kind)
+			for i in POOL_PRIME_PER_KIND:
+				var piece: Node3D = _art().take(kind, float(GROUND_WIDTHS.get(kind, 0.0)))
+				if not piece: break
+				if i == 0:
+					_show(piece, camera, true)
+				else:
+					_art().give(piece)
+			budget -= 1
+		if budget > 0 and not queue.is_empty() and warmed.size() >= PATHS.size():
+			_request_streams()
+		for path in pending.duplicate():
+			if budget <= 0: break
+			var status := ResourceLoader.load_threaded_get_status(path)
+			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
+			pending.erase(path)
+			if status != ResourceLoader.THREAD_LOAD_LOADED: continue
+			var res := ResourceLoader.load_threaded_get(path)
+			var node: Node3D
+			if res is PackedScene:
+				node = (res as PackedScene).instantiate() as Node3D
+			elif res is Mesh:
+				var m := MeshInstance3D.new()
+				m.mesh = res
+				node = m
+			if node:
+				_show(node, camera, false)
+				warmed.append(path)
+				budget -= 1
+		if queue.is_empty() and pending.is_empty() and showing.is_empty() and warmed.size() >= PATHS.size():
+			finished = true
+			set_process(false)
+
+	func _show(node: Node3D, camera: Camera3D, pooled: bool) -> void:
+		add_child(node)
+		if camera:
+			node.global_transform = camera.global_transform * Transform3D(Basis().scaled(Vector3.ONE * WARM_SCALE), Vector3(0, 0, -camera.near * 4.0 - .05))
+		showing.append([node, WARM_FRAMES, pooled])
+
+	## Visibility ranges for crowded scenes; harmless for anything on screen.
+	static func apply_crowd_range(node: Node) -> void:
+		if node is GeometryInstance3D:
+			var g := node as GeometryInstance3D
+			if g.visibility_range_end <= 0.0:
+				g.visibility_range_end = CROWD_VISIBILITY_END
+				g.visibility_range_end_margin = CROWD_VISIBILITY_MARGIN
+				g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		for child in node.get_children():
+			apply_crowd_range(child)

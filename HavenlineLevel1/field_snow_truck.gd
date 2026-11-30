@@ -566,7 +566,7 @@ func drive(input:Vector2,dt:float) -> void:
 	wheel_angle += signf(drive_speed)*advanced*2.3
 	if not _touches_camp():
 		blade_angle += dt*18.0
-		_sweep_blades()
+		_sweep_blades(requested or absf(drive_speed) > .001, dt)
 	Art.set_motion(art,wheel_angle,blade_angle)
 
 func _touches_camp() -> bool:
@@ -597,30 +597,52 @@ func _hunt_with_blades() -> bool:
 	world._event("player_attack",contact)
 	return true
 
-func _sweep_blades() -> void:
+## Warden issue 1 (0.10.8): the sweep used to scan every tree, rock and enemy
+## (and allocate the concatenated list) on every frame outside camp, even with
+## the truck parked. A truck that is neither driving nor steering now sweeps on
+## its first idle frame and then at most every BLADE_IDLE_SWEEP_SECONDS (the
+## spinning blade still catches a wolf or a regrown rock). While moving it
+## sweeps every frame, before move_and_slide, as before.
+const BLADE_IDLE_SWEEP_SECONDS := .1
+const BLADE_REACH_SQUARED := 12.4
+var _idle_sweep_clock := 0.0
+var blade_sweeps := 0
+
+func _sweep_blades(moving := true, dt := 1.0 / 60.0) -> void:
 	if not mounted or world.persist_blocked: return
+	if moving:
+		_idle_sweep_clock = 0.0
+	else:
+		_idle_sweep_clock -= dt
+		if _idle_sweep_clock > 0.0: return
+		_idle_sweep_clock += BLADE_IDLE_SWEEP_SECONDS
+	blade_sweeps += 1
 	_hunt_with_blades()
 	var now: float = world.simulation_time
 	for key: int in blade_hits.keys():
 		if blade_hits[key] <= now: blade_hits.erase(key)
-	for node in world.trees + world.rocks + world.enemies:
-		if not is_instance_valid(node) or not node.is_visible_in_tree() or body.position.distance_squared_to(node.position) > 12.4: continue
-		var radius := .35
-		var hostile: bool = node is FieldEnemy
-		if hostile:
-			if node.hp <= 0 or not node.active or blade_hits.has(node.get_instance_id()): continue
-			radius = .39 * node.size_factor()
-		elif node is ResourceRock:
-			if node.phase != "seated": continue
-			radius = .48
-		elif node.phase != "rooted":
-			continue
-		var center := _blade_origin(node.global_position)
-		var point := Vector3(node.global_position.x, center.y, node.global_position.z)
-		if center.distance_squared_to(point) > pow(BLADE_RADIUS + radius, 2.): continue
-		if not world.field_env.travel_clear(center, point, .08): continue
-		if world.truck_contact(node, center, point) and hostile:
-			blade_hits[node.get_instance_id()] = now + BLADE_HIT_INTERVAL
+	for group: Array in [world.trees, world.rocks, world.enemies]:
+		for node in group:
+			_blade_contact(node, now)
+
+func _blade_contact(node, now: float) -> void:
+	if not is_instance_valid(node) or not node.is_visible_in_tree() or body.position.distance_squared_to(node.position) > BLADE_REACH_SQUARED: return
+	var radius := .35
+	var hostile: bool = node is FieldEnemy
+	if hostile:
+		if node.hp <= 0 or not node.active or blade_hits.has(node.get_instance_id()): return
+		radius = .39 * node.size_factor()
+	elif node is ResourceRock:
+		if node.phase != "seated": return
+		radius = .48
+	elif node.phase != "rooted":
+		return
+	var center := _blade_origin(node.global_position)
+	var point := Vector3(node.global_position.x, center.y, node.global_position.z)
+	if center.distance_squared_to(point) > pow(BLADE_RADIUS + radius, 2.): return
+	if not world.field_env.travel_clear(center, point, .08): return
+	if world.truck_contact(node, center, point) and hostile:
+		blade_hits[node.get_instance_id()] = now + BLADE_HIT_INTERVAL
 
 func receive_damage(amount:int) -> bool:
 	if world.persist_blocked or not body.visible or damage_grace>0.: return false
@@ -673,14 +695,14 @@ func show_blade_load(tokens: Array[String]) -> void:
 		, 0., 1., .31)
 		tween.tween_callback(func():
 			blade_load_visuals -= 1
-			parcel.queue_free()
+			LooseArt.give(parcel)
 		)
 	world._event("truck_load", body.global_position, "pickup_full")
 
 func _show_unload(cargo:Dictionary) -> void:
 	var exchange = world.settlement_loop.exchange
 	for kind: String in cargo:
-		var parcel := LooseArt.make(kind)
+		var parcel := LooseArt.take(kind)
 		if not is_instance_valid(parcel):continue
 		add_child(parcel)
 		var origin := body.to_global(Vector3(0,1.45,.8))
@@ -689,7 +711,7 @@ func _show_unload(cargo:Dictionary) -> void:
 		parcel.position = origin
 		tween.tween_method(func(t:float):
 			parcel.position = origin.lerp(shelf,smoothstep(0.,1.,t))+Vector3.UP*.75*sin(PI*t),0.,1.,.66)
-		tween.tween_callback(parcel.queue_free)
+		tween.tween_callback(LooseArt.give.bind(parcel))
 
 func step(dt:float) -> void:
 	if not initialized: return

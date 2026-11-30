@@ -377,7 +377,8 @@ func _release_flight(kind: String, unit: Node3D) -> void :
 			add_child(unit)
 		spare.append(unit)
 	else:
-		unit.queue_free()
+		# 0.10.8: overflow returns to the shared FieldArt pool.
+		FieldArt.give(unit)
 
 func _piece(kind: String) -> Node3D:
 	var node: Node3D = factory.call(kind, float(WIDTH[kind]))

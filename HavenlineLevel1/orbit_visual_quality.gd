@@ -15,6 +15,18 @@ var original_canvas := Vector2i.ZERO
 var original_aspect := Window.CONTENT_SCALE_ASPECT_KEEP
 var original_orientation := DisplayServer.SCREEN_LANDSCAPE
 var shadow_modes := {}
+## Warden issue 1 (0.10.8), internal cost only; preset names, the default and
+## the look are unchanged. The field camera is orthographic at about 17 m, so
+## everything on screen lies in the last two of the four default PSSM slices
+## (Ultra 7.2-18 m and 18-36 m; High 6-15 m and 15-30 m). The first two slices
+## were extra shadow passes over empty space. Field Ultra/High now use two
+## slices whose boundary sits exactly where the visible boundary was (split_1
+## .5 of the unchanged max distance), and each slice gets half of the unchanged
+## 4096 atlas (4096x2048 instead of a 2048x2048 quadrant), so the visible
+## shadow texel density is equal or higher with half the shadow passes.
+## Low (orthogonal), MSAA, 3D scale, LOD and filtering are untouched.
+const FIELD_SHADOW_MODE := DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+const FIELD_SHADOW_SPLIT_1 := .5
 
 func install(world: Node3D, hud: Control) -> void:
 	scene = world
@@ -84,7 +96,8 @@ func set_preset(next: Preset) -> void:
 	ultra = preset == Preset.ULTRA
 	get_viewport().mesh_lod_threshold = [.5, 1.0, 1.5][preset]
 	for light: DirectionalLight3D in lights:
-		light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if preset == Preset.LOW else shadow_modes[light]
+		light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if preset == Preset.LOW else (FIELD_SHADOW_MODE if field_presets else shadow_modes[light])
+		if field_presets and preset != Preset.LOW: light.directional_shadow_split_1 = FIELD_SHADOW_SPLIT_1
 		light.directional_shadow_max_distance = [36., 30. if field_presets else 64., 22.][preset]
 		# Snow receives scattered light even under the boots and weapon.
 		light.shadow_opacity = .74 if field_presets or ultra else 1.0
