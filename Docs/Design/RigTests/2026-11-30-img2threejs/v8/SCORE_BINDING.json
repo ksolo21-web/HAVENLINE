@@ -1,5 +1,5 @@
 {
- "candidate_sha": null,
+ "candidate_sha": "04621f690f2106e39fb4db4faa4279c74a1e8464",
  "branch": "alfred/c1-coatA-handfix-2026-11-30",
  "base_leg_checkpoint": "bc56c9f9a5ee1aac559b7be55daf5ebe03eba31a",
  "policy_id": "havenline-reference-acceptance-2026-11-30",
@@ -14,7 +14,33 @@
   "TEMPLATE": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
  },
  "scorer": "/workspace/warden-c1v4m/v6-prestage/run_prestage.sh (Loom-run pre-stage; Warden to run the formal gate)",
- "prestage_summary": "pending",
+ "prestage_summary": {
+  "run": "REPO=/workspace/hl-handfix OUT=/tmp/c1dbg/prestage/run5 run_prestage.sh 04621f69 (2026-11-30 ~5:35 PM EST)",
+  "repo_binding_checks": "all PASS (1 WARN informational: candidate branch has no merged policy file); 16 bound GLB hashes PASS incl. rigged_v8, rigged_crowd_v8, v8legs and crowd clips",
+  "fist_cf": "PASS both hands, numbers identical to v7",
+  "grips_holding_hand": "PASS x4, uniform scale PASS x4, identical to v7",
+  "crate": "PASS both, identical to v7",
+  "budget": "PASS 433,924 / 440,000",
+  "height": "PASS 1.9015",
+  "crowd": {
+   "zero_uv_tris": 0,
+   "crowd_tris": 8496,
+   "texture_transfer_bad_area_pct": 0.626,
+   "provisional_floor": 0.5,
+   "v7": 0.908
+  },
+  "renders": {
+   "blotch_hero_default_vs_lossless_pct": 1.204,
+   "v7": 1.486,
+   "crowd_vs_hero_default_pct": 5.869,
+   "v7_cvh": 6.094,
+   "crowd_blotch_info_pct": 0.503,
+   "default_imported_texture_bytes": 13435242,
+   "v7_bytes": 15934048
+  },
+  "spec_audit": "audits v8/HAND_TEST_SPEC.md; same 10 regex hits on reported measurements as v7 (no tolerance loosening)",
+  "regressions_vs_v7": "none"
+ },
  "candidate": "v8 (cleanup on v7)",
  "hero_glb": {
   "name": "c1_coatA_mobile_rigged_v8.glb",
@@ -25,5 +51,5 @@
   "candidate": "a836f21335abb5e62c148f9487ee137022c7b77f",
   "binding": "9ca9d50b2c40fc41523e88dd9aee403842e7c1a3"
  },
- "candidate_sha_note": "written in the commit after the candidate"
+ "renders_audit_copy": "/workspace/havenline-audit/evidence/04621f690f2106e39fb4db4faa4279c74a1e8464/ (8 PNGs + SHA256SUMS; identical to the prestage run5 renders and to manifest.json renders_off_repo)"
 }
