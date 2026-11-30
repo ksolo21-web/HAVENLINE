@@ -18,7 +18,9 @@ const HEARTH_OFFER: = "center_hearth"
 const UPGRADE_OFFER: = "orbit_upgrade"
 const PICKUP_RADIUS: = 2.35
 const Reach = preload("res://field_reach.gd")
-const RUN_STICK_DEAD_ZONE: = 0.11
+# 0.10.8 (spec e.2): a resting thumb under this magnitude neither walks nor
+# cancels an interaction (was 0.11 for walking, 0.0 for interactions).
+const RUN_STICK_DEAD_ZONE: = preload("res://field_progression.gd").INTERACTION_STICK_DEAD_ZONE
 const MAX_HP: = 10 * FieldEnemy.MAX_HEALTH
 const RECOIL_SECONDS: = 0.38
 const CAMP_HEAL_INTERVAL: = 1.0
@@ -1307,7 +1309,26 @@ func _refresh_field() -> void :
 			chosen = opening_hud.camp_dock.tracking == id or inventory.paid[id].values().any( func(value): return value > 0)
 		offer_floors[id].set_due(inventory, id, camp_active and chosen and inventory.offer_open(id))
 	last_notice = ""
+	_sync_reach_footprints()
 	_refresh_hud_field(current_music == "threat")
+
+## Warden issue 3 (0.10.8): a built machine's plot accepts payment/deposits
+## from every side of the building, not only from the plot in front of it.
+const REACH_FOOTPRINT_IDS: = ["camp_cooker", "saw_bench", "quarry_drill"]
+func _sync_reach_footprints() -> void :
+	if not camp_layout or not camp_layout.world: return
+	for id: String in REACH_FOOTPRINT_IDS:
+		if not offer_floors.has(id): continue
+		var plot: Node3D = offer_floors[id]
+		var built: bool = inventory.complete(id)
+		var rect: Rect2 = camp_layout.footprint(id, camp_layout.center(id)) if built else Rect2()
+		if built and rect.has_area():
+			if plot.get_meta(&"building_footprint", Rect2()) != rect:
+				plot.set_meta(&"building_footprint", rect)
+				Reach.forget(plot)
+		elif plot.has_meta(&"building_footprint"):
+			plot.remove_meta(&"building_footprint")
+			Reach.forget(plot)
 
 func _refresh_hud_field(danger: bool) -> void :
 	opening_hud.set_health(player_hp, MAX_HP)

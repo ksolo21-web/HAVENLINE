@@ -211,6 +211,9 @@ func place_vehicle_offers() -> void:
 		var at := center(building_id)
 		occupied.append(footprint(building_id,at))
 		occupied.append_array(service_areas(building_id,at))
+	# 0.10.8 (spec e.8): the built garage and its door court are never a plot site.
+	if world.inventory.complete(Rules.GARAGE):
+		occupied.append(world.snow_truck.garage_footprint(world.field_env.COURTS[2].w).grow(preload("res://field_progression.gd").VEHICLE_PLOT_GARAGE_MARGIN))
 	for id in [Rules.GARAGE,Rules.TRUCK]:
 		if not world.inventory.offer_open(id): continue
 		var mark: Node3D = world.offer_floors[id]
@@ -233,7 +236,20 @@ func place_vehicle_offers() -> void:
 				best=at
 				best_sides=sides
 				nearest=distance
+		if not best.is_finite():
+			best = _vehicle_fallback(id, mark)
 		if best.is_finite():mark.global_position=Vector3(best.x,mark.global_position.y,best.y)
+		preload("res://field_reach.gd").forget(mark)
+
+# 0.10.8: guaranteed truck plot when no legal cell exists (full camp): the
+# court in front of the garage door. Logged so Warden can see it happen.
+func _vehicle_fallback(id: String, mark: Node3D) -> Vector2:
+	if id == Rules.TRUCK and world.inventory.complete(Rules.GARAGE) and world.snow_truck.garage:
+		var at: Vector3 = world.snow_truck.garage.to_global(preload("res://field_progression.gd").VEHICLE_PLOT_FALLBACK_LOCAL)
+		push_warning("Vehicle plot %s: no legal cell, using garage door court %s" % [id, at])
+		return Vector2(at.x, at.z)
+	push_warning("Vehicle plot %s: no legal cell, keeping %s" % [id, mark.global_position])
+	return Vector2.INF
 
 func _snap(id:String, raw:Vector2) -> Vector2:
 	if id!=COUNTER: return raw.snapped(Vector2(.25,.25))

@@ -86,16 +86,30 @@ func on_upgrade_side(at: Vector3) -> bool:
 	var d := Reach.plot_distance(upgrade_mark,at)
 	return d <= Reach.NEAR+float(world.layout.actor_radius) and d < loading_distance(at)
 
+func _offer_needs_carried() -> bool:
+	if offer.is_empty() or not world.inventory.offer_open(offer): return false
+	var due: Dictionary = world.inventory.remaining(offer)
+	for kind: String in due:
+		if int(due[kind]) > 0 and world.carry.available_to_station(kind) > 0: return true
+	return false
+
+func on_upgrade_print(at: Vector3) -> bool:
+	return upgrade_mark.visible and Reach.plot_distance(upgrade_mark,at) <= 0.0
+
 func target_at(at: Vector3) -> String:
 	if not apron.visible: return ""
 	# Leave the shelf faces free for withdrawals. The center aisle and
 	# doorway both accept deliveries when a carrier stops beside the racks.
 	var exchange = world.settlement_loop.exchange
-	if exchange and not exchange.bay_at(at).is_empty(): return ""
-	# The approach to the loading door crosses the edge of the upgrade print.
-	# A runner can unload in motion. Stopping beside that separate pad buys it.
+	# 0.10.8 (spec e.4): carrying a depositable kind, the house accepts it
+	# from any side, shelf bays included. Empty-handed, a bay stays a
+	# withdrawal face (taking stays instant). The upgrade pad only wins
+	# while the player stands on its painted print.
+	var carrying: bool = house.tier > 0 and world.context.can_unload(world, false)
+	if exchange and not exchange.bay_at(at).is_empty() and not carrying: return ""
 	var resting: bool = not world.runner_requested_motion and Vector2(world.actor.velocity.x,world.actor.velocity.z).length_squared() < .09
-	if resting and on_upgrade_side(at):
+	var deposit_wins: bool = carrying and loading_distance(at) <= Reach.NEAR and not _offer_needs_carried()
+	if resting and (on_upgrade_print(at) or (on_upgrade_side(at) and not deposit_wins)):
 		return offer
 	if loading_distance(at) <= Reach.NEAR: return world.carry.STOCK if house.tier > 0 else offer
 	return ""

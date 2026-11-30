@@ -8,7 +8,9 @@ const MAX_INPUT_CANDIDATES := 128
 const MAX_ELIGIBLE_CANDIDATES := 96
 const ACQUIRE_DWELL_SECONDS := 0.12
 const MINIMUM_HOLD_SECONDS := 0.18
-const MOVEMENT_CANCEL_THRESHOLD := 0.0
+## Warden issue 3 (0.10.8): stick magnitude below the 0.15 dead-zone no longer cancels a
+## deposit (spec e.2); the value lives with the other tuning in field_progression.gd.
+const MOVEMENT_CANCEL_THRESHOLD := preload("res://field_progression.gd").INTERACTION_STICK_DEAD_ZONE
 const STOP_SPEED := 0.20
 const RELEASE_MARGIN := 0.55
 const SWITCH_MARGIN := 0.16
