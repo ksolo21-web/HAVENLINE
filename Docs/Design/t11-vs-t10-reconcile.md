@@ -1,6 +1,6 @@
 # T11 camp construction vs T10 0.10.7 playground: design-side reconcile list
 
-Author: Compass (design). v1 written Mon 30 Nov 2026 about 13:50 ET; v2 about 14:20 ET with Kaleb's answers; v3 about 14:55 ET with his gates/fences and softener answers (decisions log below). Doc-only. No code was changed. Kaleb decides any merge to `main`.
+Author: Compass (design). v1 written Mon 30 Nov 2026 about 13:50 ET; v2 about 14:20 ET with Kaleb's answers; v3 about 14:55 ET with his gates/fences and softener answers ; v4 about 15:00 ET with his repair and truck answers (decisions log below). Doc-only. No code was changed. Kaleb decides any merge to `main`.
 
 ## Refs compared
 
@@ -37,7 +37,11 @@ Kaleb's words, verbatim, verified by the parent agent in Kaleb's answered card i
 | 2026-11-30 | Towers | "Add a guard tower upgrade ladder now" | Row 23, ladder below. |
 | 2026-11-30 | Gates and fences | "Gates and fences just get repaired, never rebought" | Gates and fences are never reset or rebought, at any HP. See "Gates and fences". |
 | 2026-11-30 | Raid softeners | He chose only "No World 1 raids before the watchtower exists" | Now a rule: "World 1 raid gate". The other two proposed softeners are removed. |
+| 2026-11-30 | Repair cost | "Repairs cost wood and stone by damage, free for small damage" | The damage-scaled repair formula and its free threshold are **approved in principle**. The exact 35% and 10% numbers stay Compass tuning. |
+| 2026-11-30 | Snow truck | "A destroyed snow truck is rebought from level 1" | The truck is equipment: repaired by the formula when damaged, rebought at its Level 1 price at 0 HP. |
 | 2026-11-30 | Save version | Team's call (relayed by Alfred, no Kaleb quote needed) | Row 3: SAVE_VERSION 17, for Forge to confirm. |
+
+**Superseded on `main`:** completeness decisions CD01 and CD02 (`Docs/Production/Completeness/2026-11-27/`, e.g. CD02 text in `Review/INDEPENDENT_PRELIMINARY_RETEST_R2.json:95`) are superseded wherever they conflict with the rulings in this log (repair cost, rebuy at Level 1, gates/fences, truck). A separate build-plan PR updates `main`; this doc does not touch it.
 
 ## Reconcile table
 
@@ -112,10 +116,10 @@ Every raid target already has HP: gates 26, fences 30, furnace (hearth) 36, cook
 ### Damaged (HP 1 to max − 1): keep level, repair
 - **Keeps working at full effectiveness.** That matches the code today: only a down item turns off (tower, field_defense_tower.gd:50; hearth, field_raid_sites.gd:241-246). Reason: a reduced-output state would cripple the camp during the fight and is hard to read on a phone. Damaged is a warning, destroyed is the penalty.
 - **Keeps its level** (tower ladder level, any future machine level).
-- **Repair cost (proposed tuning, Compass):** for each resource in the **current level's purchase cost** C (the build price at Level 1, otherwise the last upgrade paid),
+- **Repair cost (approved in principle by Kaleb, "by damage, free for small damage"; the 0.35 factor is Compass tuning):** for each resource in the **current level's purchase cost** C (the build price at Level 1, otherwise the last upgrade paid),
   `bill = ceil(0.35 × C × missing_HP / max_HP)`.
   At HP 1 that is about 35% of C, and never more.
-- **Free repair:** if missing HP is 10% of max or less, the repair costs nothing (proposed).
+- **Free repair:** if missing HP is 10% of max or less, the repair costs nothing (approved in principle by Kaleb; the 10% threshold is Compass tuning).
 - **Instant**, on the existing repair pad or by the survivor (field_raid_sites.gd:184-219). No timer, no energy, no real-money or ad skip, and no ad-only path.
 - **Resources only:** wood, stone and meat from the current price. This removes the metal from today's fixed bills.
 
@@ -137,6 +141,7 @@ Worked examples (current level cost C, max HP):
 - It is rebought at its normal **Level 1 offer price** in in-game resources (field_progression.gd:121-128): hearth 20 wood; cooker 12 wood + 8 stone; saw 14 wood + 6 stone; drill 10 wood + 12 stone; tower 12 wood + 10 stone; truck 24 wood + 16 stone. Then it is back at full HP. Higher levels must be bought again at their normal prices.
 - This replaces today's fixed "Rebuild" bills with metal (field_raid_director.gd:82-90). The truck already works this way (wreck → repurchase, field_inventory.gd:144).
 - Never a real-money shortcut, rewarded-ad-only restore, timer or energy.
+- **Snow truck (Kaleb: "A destroyed snow truck is rebought from level 1"):** the truck is equipment. Damaged (HP 1–79 of `MAX_HP 80`, L1@0108/field_snow_truck.gd:20) it keeps working and is repaired by the same formula on its Level 1 price, replacing today's wood + metal bill (field_snow_truck.gd:379). At 0 HP it wrecks (:1045-1049), resets to Level 1 and is rebought at its Level 1 price, 24 wood + 16 stone (field_progression.gd:128), through `vehicle_repurchase` (field_inventory.gd:144). The truck has no upgrade ladder today, so Level 1 is its only level; any future truck upgrades are lost on destruction.
 - **Truck salvage:** the existing salvage-before-rebuy step (`vehicle_recover_salvage`, CO/field_inventory.gd:132) stays.
 
 ### Tests (Warden)
@@ -144,7 +149,7 @@ Worked examples (current level cost C, max HP):
 - **R2 Boundary HP 1:** take a tower to exactly 1 HP: it still fires, the pad says "Repair", the bill is 35%-capped and the level is unchanged.
 - **R3 Boundary HP 0:** one more point of damage: the tower stops firing, its level reads 1, the pad offers the Level 1 price only (12 wood + 10 stone), and after rebuying it fires at L1 values. The L2–L5 offers reappear at full price.
 - **R4 Free repair:** tower at 31/34 → repair costs 0 and completes on contact.
-- **R5 Truck:** truck at 1/80 → bill 9 wood + 6 stone, no metal. Truck at 0 → wreck, salvage, rebuy at 24 wood + 16 stone.
+- **R5 Truck (two states):** truck at 1/80 → "Repair" bill 9 wood + 6 stone, no metal, it still drives and its blade still cuts; after paying, HP 80 on the same frame. Truck at 77/80 → repair is free. Truck at exactly 0 → wreck, salvage recoverable, then the only offer is "Rebuy" at 24 wood + 16 stone (no repair, no money, ad or timer); after rebuying it is Level 1 at 80 HP and blade values are unchanged (6 damage, 1.18 m half-span).
 - **R6 No paid path:** in both states, no screen offers money, gems or an ad to repair or restore. Repair and rebuy complete on the same frame as payment (no timer).
 - **R7 Gates and fences:** see G1–G2 below.
 
@@ -223,9 +228,9 @@ Base: L1@0108 (`alfred/t10-0108-save-regress-2026-11-30` @301f835a). Line number
 1. **Save (row 3):** keep `SAVE_VERSION 17` (field_inventory.gd:21) and `_reset_stale` (field_save.gd:84-97, :135). Delete `PLAYGROUND_SAVE_SCHEMA 1088` wherever it still exists (P8/field_tuning.gd:20 on aac576ab; it is read nowhere). Optional: trim the 6–16 entries from the `current` list (field_inventory.gd:381), since stale saves never reach it. Please confirm 17 to Alfred.
 2. **Survivor campfire healing (row 24):** add a survivor heal tick using `CAMP_HEAL_HP` / `CAMP_HEAL_INTERVAL` (field_opening.gd:27-28) and the same conditions as `is_camp_healing()` (:981-982), applied to `settlement.survivor_hp` (field_survivor.gd:824-827), capped at `SURVIVOR_HP 18` (field_crew.gd:7), not when fallen (:146), saved through the journal.
 3. **Raid two-state (row 22):**
-   - Replace `repair_bill()` (field_raid_director.gd:76-90) for equipment (`BUILDINGS`, field_raid_sites.gd:8) with `ceil(0.35 × C × missing/max)` per kind, C = current level's price; free when missing ≤ 10% of max. Gates and fences keep their current formula (:86-87).
+   - Replace `repair_bill()` (field_raid_director.gd:76-90) for equipment (`BUILDINGS`, field_raid_sites.gd:8) with the Kaleb-approved damage-scaled bill `ceil(0.35 × C × missing/max)` per kind, C = current level's price; free when missing ≤ 10% of max. Gates and fences keep their current formula (:86-87).
    - At HP 0, equipment resets to Level 1 and the pad offers the Level 1 offer price (field_progression.gd:121-128), not the fixed metal bills (:82-90); change the pad verb/flow at field_raid_sites.gd:177, :184-219.
-   - Truck: repair bill at field_snow_truck.gd:379 becomes the same 35% formula on 24 wood + 16 stone; wreck/rebuy (field_inventory.gd:144) unchanged.
+   - Truck (equipment, Kaleb approved): repair bill at field_snow_truck.gd:379 becomes the 35% formula on 24 wood + 16 stone with the 10% free threshold (no metal); at 0 HP keep wreck → salvage → `vehicle_repurchase` (field_inventory.gd:144) at 24 wood + 16 stone and reset any truck level to 1. No hold: build it now. Test R5.
    - Store a tower level that is reset to 1 on destruction and saved.
 4. **Guard tower ladder (row 23):** add `watchtower_2`…`watchtower_5` offers with the costs above and chained prerequisites; per-level damage/interval/reach constants next to `TOWER_BOLT_DAMAGE` / `TOWER_RELOAD_SECONDS` (field_progression.gd:42-43), read by field_defense_tower.gd:5, :8, :10, :91, :106.
 5. **Gates and fences (row 22):** never reset or rebought at any HP. Keep `repair_bill()` for `gate`/`fence` ids unchanged (field_raid_director.gd:86-87) and keep the "Repair" verb for them at 0 HP (field_raid_sites.gd:177 already says "Rebuild" only for `BUILDINGS`); make sure the new Level 1 rebuy path in item 3 never applies to them.
