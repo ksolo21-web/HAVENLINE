@@ -13,9 +13,11 @@ var legacy_level2: = false
 var world_state: = {}
 var world_transform: Transform
 
-## 17 (0.10.8): axe ladder 1-3-5-7-9, no orbit_upgrade_10, no legacy_full_orbit.
-## field_save.load_into renames any older profile (Progress.PLAYGROUND_RESET_BACKUP)
-## and starts fresh, so staged restores accept only this version.
+## 17 (0.10.8): axe ladder 1-3-5-7-9, no orbit_upgrade_10; legacy_full_orbit is
+## always written false and ignored on restore.
+## field_save.load_into renames any older profile on disk (Progress.PLAYGROUND_RESET_BACKUP)
+## and starts fresh. In-memory restore() keeps the historical migrations (the
+## official test_oil v15 check) but no longer honours legacy_full_orbit.
 const SAVE_VERSION: = 17
 const ORIGINAL_KINDS: = ["wood", "stone", "meat"]
 const MINERALS: = ["coal", "slate", "metal"]
@@ -295,6 +297,9 @@ func snapshot() -> Dictionary:
 		state.legacy_prices = legacy_prices.duplicate()
 		state.build_order = build_order.duplicate()
 		state.legacy_axes = legacy_axes
+		# Kept in the format (always false) so historical v15/v16 layouts still
+		# validate; the full-orbit shortcut itself is gone (Warden issue 2).
+		state.legacy_full_orbit = false
 		state.world = world_state.duplicate(true)
 		state.settlement = settlement.duplicate(true)
 	return state
@@ -373,12 +378,11 @@ func restore(data: Variant) -> bool:
 	var old: bool = data.get("version") == 1
 	if not _natural(data.get("version")): return false
 	var version: = int(data.version)
-	if staged and version != SAVE_VERSION: return false
 	var current: bool = version in [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, SAVE_VERSION]
 	var has_settlement: bool = current or data.get("version") == 4 or data.get("version") == 5
 	if old:
 		if data.size() != 5: return false
-	elif not staged or (version != 2 and version != 3 and not has_settlement) or data.size() != (11 if version >= SAVE_VERSION else (12 if version >= 15 else (11 if current and version >= 7 else (10 if current else (9 if has_settlement else 8))))):
+	elif not staged or (version != 2 and version != 3 and not has_settlement) or data.size() != (12 if version >= 15 else (11 if current and version >= 7 else (10 if current else (9 if has_settlement else 8)))):
 		return false
 	for key in ["collected", "carried", "stored", "paid"]:
 		if not data.get(key) is Dictionary:
@@ -387,7 +391,7 @@ func restore(data: Variant) -> bool:
 	var incoming: Dictionary = data.paid.duplicate(true)
 	var order: Array = []
 	var old_axes: = false
-	if version in [15, 16] and not data.get("legacy_full_orbit") is bool: return false
+	if version >= 15 and not data.get("legacy_full_orbit") is bool: return false
 	if staged and old:
 		if incoming.size() != 2 or not incoming.has(Progress.HEARTH) or not incoming.has(Progress.AXES): return false
 		for id in costs:

@@ -54,16 +54,16 @@ func _initialize() -> void:
 	check(seen == [1, 3, 5, 7, 9], "equipped axes climb 1-3-5-7-9 (got %s)" % [seen])
 	check(10 not in seen, "the ladder never reaches 10")
 	check(not inv.offer_open("orbit_upgrade_10"), "no offer opens past 9")
-	check(not "legacy_full_orbit" in inv, "legacy_full_orbit removed from the inventory")
-	check(int(inv.snapshot().version) == 17 and not inv.snapshot().has("legacy_full_orbit"), "snapshot is version 17 without legacy_full_orbit")
+	check(not "legacy_full_orbit" in inv, "legacy_full_orbit state removed from the inventory")
+	check(int(inv.snapshot().version) == 17 and inv.snapshot().legacy_full_orbit == false, "snapshot is version 17 and the legacy flag is always false")
 	var rt := fresh()
-	check(rt.restore(fresh().snapshot()), "a fresh v17 snapshot restores (staged restores accept only v17)")
+	check(rt.restore(fresh().snapshot()), "a fresh v17 snapshot restores")
 	# Old axe=10 save (v16, legacy_full_orbit) cannot skip the ladder.
 	var old := fresh().snapshot()
 	old.version = 16
 	old.legacy_full_orbit = true
 	var direct := fresh()
-	check(not direct.restore(old) and direct.equipped_axes() == 1, "a v16 full-orbit state is refused by restore (stays at 1 axe)")
+	check(direct.restore(old) and direct.equipped_axes() == 1, "an in-memory v16 full-orbit state restores without the legacy jump (1 axe)")
 	var dir := profile_dir("axe")
 	var args := PackedStringArray([Profile.FLAG + dir])
 	var earlier := FileAccess.open(dir.path_join(Progress.PLAYGROUND_RESET_BACKUP), FileAccess.WRITE)
