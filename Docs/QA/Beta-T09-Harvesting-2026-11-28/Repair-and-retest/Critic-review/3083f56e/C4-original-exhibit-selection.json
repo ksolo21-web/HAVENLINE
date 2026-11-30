@@ -1,0 +1,308 @@
+{
+  "runtime": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "project_tree": "a47b0d91aa80277e4fa1c35cafd237aa2d980082",
+  "group": "current-t09-c4-grounded-native-actions",
+  "observed_scope": "Review the exact latest localized wolf cue, target and hit clarity, collectible pickup amounts, storage/delivery distinction, world depletion and recovery, open-gate transition and passive next action.",
+  "frames": [
+    {
+      "id": "01-Localized-windup-triangle-before-bite",
+      "original": "/dev/shm/t09-independent-3083f56e/Evidence/Wolf-native/fold-reduced/01b-Active-attack.png",
+      "original_sha256": "3fca03a2827ca3bf621535ebd00d55114804032f06b2184c66918e59964f4075",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "tick": 12,
+        "engine_frame": 112,
+        "health": 30,
+        "hud": "Wolf attacking",
+        "wolf": {
+          "bite_landed": false,
+          "center_px": [
+            1093.4794921875,
+            957.650756835938
+          ],
+          "half_px": 60.7476806640625,
+          "hp": 7,
+          "id": 854,
+          "mark": 2,
+          "pursuing": true,
+          "state": "windup",
+          "target": "player",
+          "visible": true
+        },
+        "crop_xyxy": [
+          1033,
+          897,
+          1154,
+          1018
+        ],
+        "projected_diameter_px": 121.495361328125,
+        "luminance_p05": 0.009640328730265312,
+        "luminance_p90": 0.9167844142462246,
+        "rendered_local_contrast": 16.210246234870542,
+        "raw_dark_pixels": 4742,
+        "raw_light_pixels": 8656,
+        "projected_ink_and_paper": {
+          "dark_source_mask_pixels": 1913,
+          "light_source_mask_pixels": 843,
+          "dark_median_luminance": 0.01348913418379758,
+          "light_median_luminance": 0.9310924174234942,
+          "contrast": 15.452918519620779
+        }
+      },
+      "observation": "Unlanded active windup. The triangle pre-attack cue is attached to the existing hostile bar and is a shape rather than a color-only warning.",
+      "crop_ltrb": [
+        0,
+        0,
+        1850,
+        1840
+      ]
+    },
+    {
+      "id": "02-Real-hit-readable-in-reduced-motion",
+      "original": "/dev/shm/t09-independent-3083f56e/Evidence/Wolf-native/fold-reduced/01d-Impact.png",
+      "original_sha256": "3f7eb2af3d3e90023d9f93f00a8ec193fa535e09b5d872dd82625d3a109f6f38",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "tick": 164,
+        "engine_frame": 188,
+        "health": 26,
+        "hud": "Wolf attacking",
+        "wolf": {
+          "bite_landed": true,
+          "center_px": [
+            1072.83837890625,
+            887.955627441406
+          ],
+          "half_px": 60.7476806640625,
+          "hp": 2,
+          "id": 854,
+          "mark": 1,
+          "pursuing": true,
+          "state": "lunge",
+          "target": "player",
+          "visible": true
+        },
+        "crop_xyxy": [
+          1012,
+          827,
+          1134,
+          949
+        ],
+        "projected_diameter_px": 121.495361328125,
+        "luminance_p05": 0.0035462094376163687,
+        "luminance_p90": 0.9310924174234942,
+        "rendered_local_contrast": 18.322350503008227,
+        "raw_dark_pixels": 10894,
+        "raw_light_pixels": 2462,
+        "projected_ink_and_paper": {
+          "dark_source_mask_pixels": 2444,
+          "light_source_mask_pixels": 2022,
+          "dark_median_luminance": 0.01348913418379758,
+          "light_median_luminance": 0.9310924174234942,
+          "contrast": 15.452918519620779
+        }
+      },
+      "observation": "The same real committed wolf takes four health from the player. Actual HP26, the minus-four chip and already-landed wood remain readable without motion flashes.",
+      "crop_ltrb": [
+        0,
+        0,
+        1850,
+        1860
+      ]
+    },
+    {
+      "id": "03-Actual-pickup-delta-and-passive-next-action",
+      "original": "/dev/shm/t09-independent-3083f56e/Evidence/south/Original-frames/00231-Landed-pickup-with-optional-choice.jpg",
+      "original_sha256": "b8ab1eb8cc245d125d2b56d15e080b8245a2ec1aee4fa434243ac7d2486a11e5",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "view": "Landed pickup with optional choice",
+        "native_frame": 231,
+        "movie_frame": 124,
+        "seconds": 4.133333333333334,
+        "file": "Original-frames/00231-Landed-pickup-with-optional-choice.jpg",
+        "observed_physics_tick": 250
+      },
+      "observation": "Current real newly landed material notice and separate actual held total. Optional advice uses the existing objective line.",
+      "crop_ltrb": [
+        0,
+        0,
+        1110,
+        610
+      ]
+    },
+    {
+      "id": "04-Actual-partial-unload-in-progress",
+      "original": "/dev/shm/t09-independent-3083f56e/Evidence/south/Original-frames/00715-Unloading-partial-shelf-receipt.jpg",
+      "original_sha256": "a645872ff6ed13bb53c9a7439cdefd5b4af1ac7e6c2e45baa993429b6ecba313",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "view": "Unloading partial shelf receipt",
+        "native_frame": 715,
+        "movie_frame": 608,
+        "seconds": 20.266666666666666,
+        "file": "Original-frames/00715-Unloading-partial-shelf-receipt.jpg",
+        "observed_physics_tick": 1218
+      },
+      "observation": "Partial unloading lists the typed quantity already received while a real loaded rack and physical transfer are still present.",
+      "crop_ltrb": [
+        0,
+        0,
+        837,
+        540
+      ]
+    },
+    {
+      "id": "05-Exact-settlement-after-all-flights",
+      "original": "/dev/shm/t09-independent-3083f56e/Evidence/south/Original-frames/00733-Settled-exact-typed-shelf-receipt.jpg",
+      "original_sha256": "3fa2c38c4f8cfd1837f4fef8ff40b0ac53e31adcf630561e07e2b0c923e1cb1c",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "view": "Settled exact typed shelf receipt",
+        "native_frame": 733,
+        "movie_frame": 626,
+        "seconds": 20.866666666666667,
+        "file": "Original-frames/00733-Settled-exact-typed-shelf-receipt.jpg",
+        "observed_physics_tick": 1254
+      },
+      "observation": "Actual completed transfer with no pack, no pending flights and typed quantities in the confirmation.",
+      "crop_ltrb": [
+        0,
+        0,
+        837,
+        540
+      ]
+    },
+    {
+      "id": "06-Actual-gate-arrival-and-cargo",
+      "original": "/dev/shm/t09-independent-3083f56e/Evidence/east/Original-frames/01084-Gate-threshold.jpg",
+      "original_sha256": "8a325e6288bb22be0b9a57e4bc76a7554d17bff299afbf19fabe89dfa90975f9",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "view": "Gate threshold",
+        "native_frame": 1084,
+        "movie_frame": 977,
+        "seconds": 32.56666666666667,
+        "file": "Original-frames/01084-Gate-threshold.jpg"
+      },
+      "observation": "At an open inward threshold the current camp cue, physical transition and real carried materials all remain readable.",
+      "crop_ltrb": [
+        0,
+        0,
+        1076,
+        610
+      ]
+    },
+    {
+      "id": "07-Ore-cleared-with-earned-load",
+      "original": "/dev/shm/t09-independent-3083f56e/Evidence/east/Original-frames/00171-Landed-pickup-with-optional-choice.jpg",
+      "original_sha256": "697a9e62d01a6b7997613ae4c28b18e7144cc30bcd554cde44ab107e319d6c20",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "view": "Landed pickup with optional choice",
+        "native_frame": 171,
+        "movie_frame": 64,
+        "seconds": 2.1333333333333333,
+        "file": "Original-frames/00171-Landed-pickup-with-optional-choice.jpg",
+        "observed_physics_tick": 130
+      },
+      "observation": "Current cleared ore source and true carried receipt; the typed feedback and one storage route cue are distinct.",
+      "crop_ltrb": [
+        0,
+        0,
+        1023,
+        575
+      ]
+    },
+    {
+      "id": "08-Same-ore-restored-and-working",
+      "original": "/dev/shm/t09-independent-3083f56e/Evidence/east/Original-frames/00307-HUD-Mining-metal-ore-world1_4_-1_metal_0.jpg",
+      "original_sha256": "7726f4a10f0283633d74025de9247eedd208185521507aee6848f00be655ff17",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "view": "HUD Mining metal ore world1/4/-1/metal/0",
+        "native_frame": 307,
+        "movie_frame": 200,
+        "seconds": 6.666666666666667,
+        "file": "Original-frames/00307-HUD-Mining-metal-ore-world1_4_-1_metal_0.jpg"
+      },
+      "observation": "The actual same ore source is physically present again after its five-second cooldown. Valid active source label reads Mining metal ore.",
+      "crop_ltrb": [
+        0,
+        0,
+        1023,
+        575
+      ]
+    },
+    {
+      "id": "09-Locked-B-overhead-hostile-health-strip",
+      "original": "/dev/shm/t09-independent-3083f56e/Evidence/B-028.00.png",
+      "original_sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18",
+      "category": "locked_reference",
+      "scene": "locked reference B",
+      "timing": {
+        "locked_reference_seconds": 28,
+        "source": "B"
+      },
+      "observation": "Direct original B 00:28. Warm perimeter, stark snow, pale hostile and its compact floating health strip.",
+      "crop_ltrb": [
+        0,
+        385,
+        1060,
+        1670
+      ]
+    }
+  ],
+  "supporting_items": [
+    {
+      "path": "Evidence/Current-actual-gameplay-readback.json",
+      "kind": "json",
+      "category": "feedback_state",
+      "description": "Exact source resource and warning state, two continuous routes, actual native physical times.",
+      "sha256": "ce375ba27929cbbdaab83f69d7b92baccba0f564a76b44d77a85ce08d965c1fe"
+    },
+    {
+      "path": "Evidence/B-028.00.png",
+      "kind": "archived_image",
+      "category": "reference_original",
+      "description": "Exact selected B source photo.",
+      "sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18"
+    },
+    {
+      "path": "Evidence/Opening/First-harvest.mp4",
+      "kind": "native_video",
+      "category": "complete_native_playback",
+      "description": "Opening continuous one-axe natural tree harvest.",
+      "sha256": "1373c74bacc405e2619e12c2f2be2a4f105cebc0f8f0f34f397bc17fee8ec9ad"
+    },
+    {
+      "path": "Evidence/Earned-multi-axe/Earned-multi-axe-cycle.mp4",
+      "kind": "native_video",
+      "category": "complete_native_playback",
+      "description": "Short uninterrupted harvest sequence from the true earned late route.",
+      "sha256": "9f34510795915ef6adefa3a48cc12bed65173765efe6b4daf3ccba5fb2a67f5e"
+    },
+    {
+      "path": "Evidence/south/South-forest-to-warehouse.mp4",
+      "kind": "native_video",
+      "category": "complete_native_playback",
+      "description": "Continuous exact-source south normal terrain joystick to warehouse.",
+      "sha256": "5684bd4fdb12f8461ed86bcaef210509e3a703a91c6fc6b5cb7eef2484bedd29"
+    },
+    {
+      "path": "Evidence/east/East-ore-to-warehouse.mp4",
+      "kind": "native_video",
+      "category": "complete_native_playback",
+      "description": "Continuous exact-source east normal terrain joystick to warehouse.",
+      "sha256": "50dce9b30ed70932a2007b12e9d58d98e1a6db77e3378319bbf576ec61ed9243"
+    }
+  ]
+}
