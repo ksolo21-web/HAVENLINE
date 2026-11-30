@@ -1,0 +1,1352 @@
+extends "res://orbit_opening.gd"
+
+const Progress = preload("res://field_progression.gd")
+const OfferFloor = preload("res://field_offer_floor.gd")
+const Inventory = preload("res://field_inventory.gd")
+const Carry = preload("res://field_carry.gd")
+const MiningResources = preload("res://mining_resources.gd")
+const HarvestYields = preload("res://field_harvest_yields.gd")
+const FieldArt = preload("res://field_art.gd")
+const FieldEnvironment = preload("res://field_environment.gd")
+const FieldEnemy = preload("res://field_enemy.gd")
+const FieldAudio = preload("res://field_audio.gd")
+var access: = preload("res://field_accessibility.gd").new()
+const FieldSave = preload("res://field_save.gd")
+
+const HEARTH_OFFER: = "center_hearth"
+const UPGRADE_OFFER: = "orbit_upgrade"
+const PICKUP_RADIUS: = 2.35
+const Reach = preload("res://field_reach.gd")
+const RUN_STICK_DEAD_ZONE: = 0.11
+const MAX_HP: = 10 * FieldEnemy.MAX_HEALTH
+const RECOIL_SECONDS: = 0.38
+const CAMP_HEAL_INTERVAL: = 1.0
+const CAMP_HEAL_HP: = 3
+const UPGRADE_GLINT = preload("res://assets/field_ui/upgrade_glint.svg")
+var lakeshore
+var river: = preload("res://field_river.gd").new()
+var processors
+var owl
+var survivor
+var counter
+var settlement_loop
+var camp_layout
+var previous_dry_position: = Vector3.INF
+var world_landscape
+var tracks
+var depot: = preload("res://field_depot.gd").new()
+var offer_floors: = {}
+var exit_required: = {}
+var inventory: = Inventory.new()
+var carry: = Carry.new()
+var field_env: = FieldEnvironment.new()
+var sound: = FieldAudio.new()
+var field_save: = FieldSave.new()
+var enemy: FieldEnemy
+var enemies: Array[FieldEnemy] = []
+var trees: Array[Node3D] = []
+var fuel_salvage: = preload("res://field_fuel_salvage.gd").new()
+var forest: = preload("res://field_forest.gd").new()
+var trunk_cache: = {}
+var drops: Dictionary = {}
+var drop_id: = 0
+var camp_heal_elapsed: = 0.0
+var player_hp: = MAX_HP
+var snow_truck: = preload("res://field_snow_truck.gd").new()
+var player_invulnerability: = 0.0
+var reset_time: = 0.0
+var lifecycle: = preload("res://field_lifecycle.gd").new()
+var encounters: = preload("res://field_encounters.gd").new()
+var defense_tower: = preload("res://field_defense_tower.gd").new()
+var rocks: Array[Node3D] = []
+var events: Array[Dictionary] = []
+var boot_raised_for_audio: Array[bool] = [false, false]
+var first_physics: = true
+var field_ready: = false
+var runner_requested_motion: = false
+var original_auto_quit: = true
+var closing: = false
+var camp_active: = false
+var reveal_countdown: = -1.0
+var flash: ColorRect
+var player_wardrobe = preload("res://field_player_wardrobe.gd").new()
+var roster_action = preload("res://field_roster_action.gd").new()
+var character_motion: = preload("res://field_character_motion.gd").new()
+var context: = preload("res://field_context.gd").new()
+var hero_model: Node3D
+var last_good: Dictionary
+var moving_gates: = {}
+var hurt_time: = 0.0
+var recoil_side: = 1.0
+var impact_lean: = Vector2(1, 0)
+var rescue_time: = 0.0
+var simulation_time: = 0.0
+var last_notice: = ""
+var next_project: = ""
+var current_music: = ""
+var camp_entry_until: = -1.0
+var world_map
+var field_camera = preload("res://field_camera.gd").new()
+
+func follow_camera(dt: float) -> void :
+	if world_map and world_map.expanded: return
+	if field_ready and is_instance_valid(camera) and camera.current:
+		field_camera.update(self, dt)
+	else:
+		super (dt)
+
+func create_opening_hud() -> OpeningHUD:
+	return preload("res://field_hud.gd").new()
+
+func set_player_character(number: int) -> bool:
+	if not field_ready or not player_wardrobe.choose(number): return false
+	context.reset()
+	fuel_salvage.cancel()
+	roster_action.reset(self)
+	character_motion.cancel()
+	gait_motor.field_launch_enabled = true
+	gait_motor.launch_remaining = 0.0
+	survivor.sync_core_appearance()
+	opening_hud.set_character_portrait(player_wardrobe.number)
+	return true
+
+func set_companion_character(enabled: bool) -> bool:
+	if not field_ready or persist_blocked or player_character() == 1 or not survivor.can_defend(): return false
+	var before: bool = player_wardrobe.companion_selected
+	if enabled and not survivor.set_core_appearance(true): return false
+	if not player_wardrobe.choose_companion(enabled):
+		survivor.set_core_appearance(before)
+		return false
+	survivor.sync_core_appearance()
+	return true
+
+func player_character() -> int:
+	return player_wardrobe.number
+
+func move_actor(input: Vector2, dt: float) -> float:
+
+	if field_ready and input.is_zero_approx() and touch_id < 0 and opening_hud.camp_dock.tab.is_empty():
+		input = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+		if input.is_zero_approx():
+			for pad in Input.get_connected_joypads():
+				var stick: = Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
+				if stick.length_squared() > 0.18 * 0.18:
+					input = stick.limit_length()
+					break
+	if camp_layout and camp_layout.active: input = Vector2.ZERO
+	if world_map and (world_map.expanded or not world_map.allows_keyboard_movement()): input = Vector2.ZERO
+	if field_ready and opening_hud.camp_dock.tab == "Accessibility": input = Vector2.ZERO
+	if snow_truck.mounted:
+		snow_truck.drive(input, dt)
+		return 0.0
+	runner_requested_motion = input.length_squared() > RUN_STICK_DEAD_ZONE * RUN_STICK_DEAD_ZONE
+	var heading: = input.normalized() if runner_requested_motion else Vector2.ZERO
+	if field_env and field_env.perimeter_stage > 0:
+		var right: = camera.global_basis.x
+		var near: = right.cross(Vector3.UP)
+		var wish: = right * heading.x + near * heading.y
+		for gate in gates:
+			wish = gate.passage_heading(actor.global_position, wish)
+		heading = Vector2(wish.dot(right), wish.dot(near))
+
+
+	if depot and depot.house and depot.house.tier > 0:
+		var local: Vector3 = depot.house.to_local(actor.global_position)
+		if absf(local.x) < 0.9 and local.z >= - 0.42 and local.z <= 2.55:
+			heading *= lerpf(0.18, 0.28, input.length())
+	var carried_units: = 0
+	for count: int in inventory.carried.values():
+		carried_units += count
+	return gait_motor.step(self, heading, dt, smoothstep(0.0, 12.0, float(carried_units)))
+
+func install_opening_hearth_visual(_vessel_root: Node3D) -> void :
+
+	pass
+
+func _ready() -> void :
+	graphics.field_presets = true
+	super ()
+	character_kit.locomotion.use_field_run()
+	gait_motor.use_field_run()
+	lifecycle.world = self
+	encounters.setup(self)
+	access.load_preferences()
+	_apply_hud_scale()
+	inventory.configure(Progress.offers())
+	persist_requested = true
+	if not field_save.configure(OS.get_cmdline_user_args()):
+		persist_blocked = true
+		persist_error = "Field save directory unavailable."
+	else:
+		var result: = field_save.load_into(inventory)
+		persist_blocked = result != OK and result != ERR_FILE_NOT_FOUND
+		if persist_blocked:
+			persist_error = "Field profile could not be read."
+	for marker: Node3D in wood_visuals.values():
+		marker.hide()
+	wood_stock_view.hide()
+	purchase_pad_view.hide()
+	add_child(field_env)
+	field_env.install(self)
+	add_child(river)
+	river.install(self, field_env.snow)
+	tracks = preload("res://field_snow_tracks.gd").new()
+	add_child(tracks)
+	tracks.configure( func(pos: Vector3): return not field_env.is_inside_camp(pos))
+	tracks.register_actor(actor, "human", 1.0, player_wardrobe.boot_contacts)
+	add_child(carry)
+	carry.setup(inventory, actor, FieldArt.make, opening_hud.objective, opening_hud.quality)
+	carry.travel_clear = Callable(field_env, "travel_clear")
+	add_child(depot)
+	depot.install(self)
+	carry.define_receiver(HEARTH_OFFER, field_env.buy_anchor)
+	for id in inventory.costs:
+		if id == HEARTH_OFFER or id in Progress.STORAGE: continue
+		var anchor: Vector2 = Progress.POSITIONS[id]
+		var at: = Vector3(anchor.x, 0, anchor.y)
+		var floor_mark: = OfferFloor.new()
+		field_env.add_child(floor_mark)
+		floor_mark.install(field_env, id, at)
+		offer_floors[id] = floor_mark
+		carry.define_receiver(id, floor_mark)
+	carry.inventory_changed.connect(_inventory_changed)
+	carry.purchase_completed.connect(_finish_player_purchase)
+	carry.unit_landed.connect(_landed)
+	carry.raw_landed.connect(_raw_landed)
+	add_child(sound)
+	flash = ColorRect.new()
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.color = Color(0.47, 0.085, 0.07, 0.0)
+	opening_hud.get_parent().add_child(flash)
+	hero_model = character_kit.locomotion.tree.get_parent()
+	character_motion.bind(actor, hero_model, gait_motor)
+	_disable_worn_shadow(hero_model)
+	_disable_worn_shadow(carry.rack)
+	last_good = inventory.snapshot()
+	add_child(fuel_salvage)
+	fuel_salvage.install(self)
+	lifecycle.register("starter-wood", "wood", resource_tree)
+	lifecycle.register("starter-stone", "stone", resource_rock)
+	field_env.perimeter_changed.connect(_site_starter_quarry)
+	rocks.append(resource_rock)
+	_configure_stem(resource_tree)
+	trees.append(resource_tree)
+
+	_add_pine(Vector2(-6.47, 9.12), 0, "pine@-5000,9300")
+	for pos in [Vector2(-8.6, 8.5), Vector2(-8.4, 12), Vector2(-5.4, 13.5), Vector2(-11.3, 6.3), Vector2(-10.8, 10.4), Vector2(-8.9, 15), Vector2(-12.5, 13.1)]:
+		_add_pine(pos)
+	add_child(defense_tower)
+	defense_tower.setup(self)
+	_apply_hearth(inventory.complete(HEARTH_OFFER), false)
+	if inventory.world_state.is_empty():
+		encounters.launch(false)
+	elif not lifecycle.restore(inventory.world_state):
+		persist_blocked = true
+		persist_error = "Saved world state could not be restored."
+
+	depot.refresh(camp_active)
+
+	if not inventory.world_state.is_empty() and ((depot.house.tier == 0 and depot.at_apron(actor.position)) or depot.on_upgrade_side(actor.position)):
+		depot.pause_purchase(actor.position)
+	settlement_loop = preload("res://field_settlement_loop.gd").new()
+	add_child(settlement_loop)
+	settlement_loop.install(self)
+	camp_layout = preload("res://field_camp_layout.gd").new()
+	camp_layout.install(self)
+	if not camp_layout.restore(inventory.world_state.get("layout", {}), inventory.world_state.get("previous_kitchen_site")):
+		persist_blocked = true
+		persist_error = "Saved camp layout could not be restored."
+	elif not inventory.world_state.is_empty():
+
+
+		lifecycle._restore_actor(inventory.world_state.get("player"), int(inventory.world_state.version))
+		if camp_active:
+			settlement_loop.conveyors.refresh_paths()
+			var aisles = settlement_loop.conveyors.network.aisles
+			if aisles:
+				actor.global_position = aisles.resume_position(actor.global_position, float(layout.actor_radius))
+			else:
+				_clear_paid_machine_site()
+			camera.global_position = actor.global_position + camera_follow_offset
+			tracks.reset_actor(actor)
+	previous_dry_position = actor.position
+	field_ready = true
+	opening_hud.set_reduced_motion(access.values.reduced_motion)
+	add_child(snow_truck)
+	snow_truck.install(self)
+	field_env.perimeter_changed.connect(camp_layout.place_vehicle_offers)
+	camp_layout.layout_changed.connect(camp_layout.place_vehicle_offers)
+	camp_layout.place_vehicle_offers()
+	player_wardrobe.setup(self)
+	survivor.sync_core_appearance()
+	gait_motor.field_launch_enabled = true
+	opening_hud.set_character_portrait(player_wardrobe.number)
+	var home_compass: = preload("res://field_navigation.gd").new()
+	opening_hud.add_child(home_compass)
+	home_compass.install(self, opening_hud)
+	world_map = preload("res://field_world_map.gd").new()
+	opening_hud.add_child(world_map)
+	world_map.install(self, opening_hud)
+	opening_hud.apply_aurora(access.appearance)
+	opening_hud.reflow()
+	original_auto_quit = get_tree().auto_accept_quit
+	get_tree().auto_accept_quit = false
+	get_window().close_requested.connect(_close_field)
+	get_viewport().size_changed.connect(_release_field_gestures)
+	forest.install.call_deferred(self)
+	character_kit.set_count(inventory.equipped_axes())
+	_refresh_field()
+	world_landscape = load("res://world_landscape.gd").new()
+	add_child(world_landscape)
+	world_landscape.install.call_deferred(self)
+
+func _notification(what: int) -> void :
+	if not field_ready or closing:
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and world_map and access.appearance == "System":
+		_refresh_appearance()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and world_map and world_map.expanded:
+
+		world_map.close_map.call_deferred()
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		_release_field_gestures()
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_persist_world()
+
+func _release_field_gestures() -> void :
+
+	clear_touch()
+	settlement_loop.finger = -1
+	snow_truck.held_buttons.clear()
+	opening_hud.camp_dock.finger = -2
+	if world_map: world_map.cancel_gestures()
+	var notice: Control = encounters.raids.sites.notice
+	if is_instance_valid(notice): notice.repair_finger = -1
+
+func _close_field() -> void :
+	if closing: return
+	closing = true
+	_persist_world()
+	set_physics_process(false)
+	sound.stop_playback()
+
+	var release_at: = Time.get_ticks_msec() + 240
+	while Time.get_ticks_msec() < release_at:
+		await get_tree().process_frame
+	if is_inside_tree(): get_tree().quit()
+
+func _exit_tree() -> void :
+	if field_ready:
+		get_tree().auto_accept_quit = original_auto_quit
+
+
+func load_opening_profile(_args: PackedStringArray) -> void :
+	pass
+
+func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = null) -> ResourceTreeScript:
+	var tree: = ResourceTreeScript.new()
+	tree.name = "HarvestPine"
+	tree.position = Vector3(at.x, 0, at.y)
+	add_child(tree, true)
+	if source_id == "survivor-work-pine":
+		tree.build(preload("res://assets/reference_forest/forester_work_pine.glb"), true)
+		tree.fall_reach = 3.56
+	else:
+		tree.build(scene if scene else CONIFERS[variant], true)
+	_configure_stem(tree)
+	var parts: = tree._pivot.find_children("*", "MeshInstance3D", true, false)
+	for part: MeshInstance3D in parts:
+		var mesh: = part.mesh
+		if not mesh: continue
+		if not trunk_cache.has(mesh):
+			var faces: = PackedVector3Array()
+			for surface in mesh.get_surface_count():
+				var material: = mesh.surface_get_material(surface)
+				if material and material.resource_name.to_lower() == "trunk":
+					var arrays: = mesh.surface_get_arrays(surface)
+					var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+					for index in arrays[Mesh.ARRAY_INDEX]:
+						faces.append(vertices[index])
+			if faces.is_empty(): continue
+			var trunk: = TriangleMesh.new()
+			trunk.create_from_faces(faces)
+			trunk_cache[mesh] = trunk
+		surfaces[tree] = [part, trunk_cache[mesh]]
+		break
+	trees.append(tree)
+	if source_id.is_empty(): source_id = "pine@%d,%d" % [roundi(at.x * 1000), roundi(at.y * 1000)]
+	lifecycle.register(source_id, "wood", tree)
+	return tree
+
+func retire_tree(tree: ResourceTreeScript, animate: bool) -> void :
+	if tree.phase in ["falling", "ready_to_credit"]:
+		_credit_tree(tree)
+	lifecycle.loaded.erase(tree.get_meta("field_source_id", ""))
+	trees.erase(tree)
+	surfaces.erase(tree)
+	if animate and tree.visible and tree._pivot.visible:
+		var thaw: = tree.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		thaw.tween_property(tree, "scale", Vector3.ONE * 0.015, 0.31)
+		thaw.tween_callback(tree.queue_free)
+	else:
+		tree.queue_free()
+
+func is_source_available(id: String) -> bool:
+	return not lifecycle.cooling.has(id)
+
+func make_mineral_model(kind: String) -> Node3D:
+	var scene: PackedScene = SNOW_STONE if kind == "stone" else load(FieldArt.PATHS[kind])
+	var mount: = Node3D.new()
+	var model: = scene.instantiate() as Node3D
+	mount.add_child(model)
+	mount.scale = Vector3.ONE * MiningResources.bank_scale(kind)
+	var part: = mount.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	part.position.y = - part.mesh.get_aabb().position.y
+	return mount
+
+func add_resource_source(id: String, kind: String, at: Vector2, variant: = 0, pine_scene: PackedScene = null) -> Node3D:
+	if is_instance_valid(lifecycle.loaded.get(id)): return lifecycle.loaded[id]
+	if kind == "wood":
+		return _add_pine(at, clampi(variant, 0, CONIFERS.size() - 1), id, pine_scene)
+	if kind not in MiningResources.KINDS or id.is_empty(): return null
+	var rock: = ResourceRockScript.new()
+	rock.name = "Harvest" + kind.capitalize()
+	rock.position = Vector3(at.x, 0, at.y)
+	add_child(rock, true)
+	var mount: = make_mineral_model(kind)
+	rock.add_child(mount)
+	var part: = mount.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	rock._mesh = part
+	if not trunk_cache.has(part.mesh): trunk_cache[part.mesh] = part.mesh.generate_triangle_mesh()
+	rock.attach_bank_body()
+	surfaces[rock] = [part, trunk_cache[part.mesh]]
+	rocks.append(rock)
+	lifecycle.register(id, kind, rock)
+	return rock
+
+func unload_resource_source(id: String) -> void :
+	var node = lifecycle.loaded.get(id)
+	if not is_instance_valid(node) or node == resource_tree or node == resource_rock: return
+	if node in trees:
+		retire_tree(node, false)
+	else:
+		lifecycle.loaded.erase(id)
+		rocks.erase(node)
+		surfaces.erase(node)
+		node.queue_free()
+
+func _configure_stem(tree: ResourceTreeScript) -> void :
+	tree.regrows = false
+	tree.fall_away = true
+	tree.safe_fall = Callable(field_env, "tree_fall_direction")
+	for marker in tree._marks:
+		marker.queue_free()
+	tree._marks.clear()
+
+func _input(event: InputEvent) -> void :
+	if world_map and world_map.handle(event):
+		get_viewport().set_input_as_handled()
+		return
+	if world_map and world_map.expanded:
+
+		if not (event is InputEventKey and event.keycode in [KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]):
+			get_viewport().set_input_as_handled()
+		return
+	if field_ready and opening_hud.camp_dock.tab == "Accessibility":
+		if opening_hud.camp_dock.handle(event) or event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouse or event is InputEventKey:
+			get_viewport().set_input_as_handled()
+			return
+	if field_ready and snow_truck.handle_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if field_ready and opening_hud.camp_dock.handle(event):
+		get_viewport().set_input_as_handled()
+		return
+	if field_ready:
+		var notice: Control = encounters.raids.sites.notice
+		if is_instance_valid(notice) and notice.handle_touch(event):
+			get_viewport().set_input_as_handled()
+			return
+	if field_ready and camp_layout.handle_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if field_ready and settlement_loop.handle_input(event):
+		return
+	if event is InputEventKey and event.physical_keycode == KEY_U:
+		return
+	super (event)
+
+func _site_starter_quarry() -> void :
+
+
+	if field_env.perimeter_stage > 0:
+		resource_rock.position = Vector3(-2.3, 0.0, 11.75)
+
+func selected_tool() -> String:
+	return "axe"
+
+func orbit_can_contact(body: Node3D) -> bool:
+	if roster_action.enabled(self):
+		return player_character() == 6 and body == context.field_targets.get(context.selected()) and not body is FieldEnemy
+	return character_kit.equipped == "axe"
+
+func _step_character(dt: float, speed: float) -> void :
+	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
+	super (dt, speed)
+
+func quarry_in_reach() -> bool:
+
+	for rock in rocks:
+		if not reachable(rock): continue
+		var part: MeshInstance3D = surfaces[rock][0]
+		var bounds: AABB = part.global_transform * part.mesh.get_aabb()
+		var nearest: Vector3 = actor.global_position.clamp(bounds.position, bounds.end)
+		if field_env.travel_clear(actor.global_position, nearest):
+			return true
+	return false
+
+func accept_contact(body: Node3D) -> bool:
+	if not field_ready or persist_blocked or reset_time > 0:
+		return false
+	if character_kit.equipped != "axe": return false
+	var impact: = body.global_position
+	if surfaces.has(body) and character_kit.hit_geometry == surfaces[body][0] and character_kit.hit_position.is_finite():
+		impact = character_kit.hit_position
+	var landed: = false
+	if body in trees:
+		tree_input_sequence += 1
+		var geometry: MeshInstance3D = surfaces[body][0]
+		var matched: bool = character_kit.hit_geometry == geometry
+		var travel: Vector3 = character_kit.hit_travel if matched else Vector3.ZERO
+		var at: Vector3 = character_kit.hit_position if matched else Vector3.INF
+		character_kit.hit_geometry = null
+		landed = body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, body.global_position - actor.global_position, travel, at, matched)
+	elif body in rocks and body != resource_rock:
+		rock_input_sequence += 1
+		landed = body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.position, body.position - actor.position, character_kit.hit_geometry == surfaces[body][0])
+	else:
+		landed = super (body)
+	if not landed:
+		return false
+	if body in trees or body in rocks:
+		_record_resource_contact(body, impact)
+		present_character_contact(&"chop" if body in trees else &"mine", impact)
+	else:
+		_event("player_attack", body.global_position)
+		_event("hit", body.global_position)
+		present_character_contact(&"attack_contact", body.global_position)
+	return true
+
+func _record_resource_contact(body: Node3D, at: Vector3, into_truck: = false) -> void :
+	body.set_meta(context.LAST_GATHER_HIT, simulation_time)
+	lifecycle.record_strike(body)
+	if body in trees:
+		_event("impact_wood", at, "", body)
+	else:
+		var kind: String = body.get_meta("resource_kind")
+		_event("impact_" + kind, at, "", body)
+		if body.phase == "mined": lifecycle.finish_harvest(body, Vector3.INF if into_truck else actor.global_position, into_truck)
+
+func _verified_resource_contact(body: Node3D, origin: Vector3, hit: Vector3, strength: int = 1, into_truck: = false) -> bool:
+	if not field_ready or persist_blocked or reset_time > 0.0: return false
+	if body in trees:
+		tree_input_sequence = maxi(tree_input_sequence, int(body.last_sequence)) + 1
+		if not body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, origin, Vector3.ZERO, body.position - origin, hit, true, strength): return false
+	elif body in rocks:
+		rock_input_sequence = maxi(rock_input_sequence, int(body.last_sequence)) + 1
+		if not body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, origin, Vector3.ZERO, true, strength): return false
+	else:
+		return false
+	_record_resource_contact(body, hit, into_truck)
+	return true
+
+func roster_resource_contact(body: Node3D, origin: Vector3, hit: Vector3) -> bool:
+	return player_character() == 5 and roster_action.available(self) and _verified_resource_contact(body, origin, hit)
+
+func truck_contact(body: Node3D, origin: Vector3, hit: Vector3) -> bool:
+	if not snow_truck.mounted or persist_blocked: return false
+	if body in trees or body in rocks:
+		return _verified_resource_contact(body, origin, hit, 3, true)
+	if body is FieldEnemy and body in enemies and body.receive_hit(snow_truck.BLADE_DAMAGE, origin):
+		_event("player_attack", hit)
+		return true
+	return false
+
+func step_tree(dt: float) -> void :
+	tree_button.hide()
+	if persist_blocked or not field_ready: return
+	for rock in rocks:
+		rock.set_meta("orbit_reach", character_kit.maximum_radius())
+		if rock != resource_rock: rock.advance(dt)
+	for tree in trees:
+		tree.set_meta("orbit_reach", character_kit.maximum_radius())
+		tree.advance(dt, actor.position, float(layout.actor_radius))
+		if tree.phase == "ready_to_credit":
+			_credit_tree(tree)
+
+func _credit_tree(tree: ResourceTreeScript) -> void :
+	lifecycle.finish_harvest(tree)
+
+func _checkpoint_lifecycle() -> void :
+	if field_ready and persist_requested and not persist_blocked and has_method("_persist_world"):
+		call("_persist_world")
+
+func _collect_wood_source(_source: String) -> bool:
+	return false
+
+func fund_opening_receiver(_receiver_id: Variant = null, _material_id: Variant = null) -> bool:
+	return false
+
+func _make_drops(kind: String, origin: Vector3, amount: int, announce: = true, collector: = Vector3.INF) -> Array[String]:
+	var width: = float(FieldArt.GROUND_WIDTHS[kind])
+	var spread: = maxf(0.48, width * 0.98) if amount > 1 else 0.48
+	if amount > 5:
+		spread = maxf(spread, width * 0.9 / (2.0 * sin(PI / amount)))
+	var landing_center: = origin
+	if collector.is_finite():
+
+
+		var travel: = (collector - origin).slide(Vector3.UP)
+		var pickup_room: = maxf(0.0, PICKUP_RADIUS - spread - 0.15 - 0.08)
+		if travel.length() > pickup_room:
+			landing_center += travel - travel.normalized() * pickup_room
+	var tokens: Array[String] = []
+	for i in amount:
+		drop_id += 1
+		var token: = "%s-%d" % [kind, drop_id]
+		while inventory.collected.has(token) or drops.has(token):
+			drop_id += 1
+			token = "%s-%d" % [kind, drop_id]
+		var angle: = float(i) * TAU / amount + 0.7
+		var end: = landing_center + Vector3(cos(angle), 0, sin(angle)) * (spread + 0.15 * float(i % 2))
+		_place_drop(token, kind, origin + Vector3.UP * 0.29, end, angle * 0.75, 0)
+		tokens.append(token)
+	if announce: _event("drop_" + kind, origin)
+	return tokens
+
+func loose_clearance(kind: String) -> float:
+
+
+	var width: float = FieldArt.GROUND_WIDTHS[kind]
+	var dimensions: AABB = FieldArt.source_bounds.get(kind, AABB(Vector3.ZERO, Vector3.ONE))
+	var plan: = Vector2(dimensions.size.x, dimensions.size.z)
+	return maxf(width * 0.5 * plan.length() / maxf(plan.x, plan.y), float(carry.WIDTH[kind]) * 0.38) + 0.012
+
+func _place_drop(token: String, kind: String, start: Vector3, end: Vector3, yaw: float, age: float) -> void :
+	if drops.has(token) or inventory.collected.has(token): return
+	var item: = FieldArt.make(kind, FieldArt.GROUND_WIDTHS[kind])
+	if not item: return
+	var radius: = loose_clearance(kind)
+	start = field_env.safe_drop_origin(start, radius)
+	end = field_env.clip_travel(start, end, radius)
+	add_child(item)
+	item.position = start
+	item.rotation.y = yaw
+	drops[token] = {"mesh": item, "kind": kind, "at": end, "from": start, "age": age, "wall_revision": field_env.wall_revision}
+
+func _remove_drop(token: String) -> void :
+	if not drops.has(token): return
+	var item: Node3D = drops[token].mesh
+	if is_instance_valid(item): item.queue_free()
+	drops.erase(token)
+
+func _step_drops(dt: float) -> void :
+	var nearby: Array[Dictionary] = []
+	for token: String in drops.keys():
+		var drop: Dictionary = drops[token]
+		var was_airborne: bool = drop.age < 0.3
+		drop.age += dt
+		if drop.age >= lifecycle.DROP_LIFETIME_SECONDS:
+			_remove_drop(token)
+			continue
+		var t: = clampf(float(drop.age) / 0.3, 0.0, 1.0)
+		var unit: Node3D = drop.mesh
+		if t >= 1.0 and drop.wall_revision != field_env.wall_revision:
+			drop.at = field_env.safe_drop_origin(drop.at, loose_clearance(drop.kind))
+		drop.wall_revision = field_env.wall_revision
+		var next: = (drop.from as Vector3).lerp(drop.at, t) + Vector3.UP * 0.3 * sin(t * PI)
+		if t < 1.0 and not field_env.travel_clear(unit.position, next, loose_clearance(drop.kind)):
+			drop.from = field_env.safe_drop_origin(unit.position, loose_clearance(drop.kind))
+			drop.at = Vector3(drop.from.x, 0.0, drop.from.z)
+			next = drop.at
+		if unit.position != next: unit.position = next
+		if was_airborne and t >= 1.0 and drop.kind == "crude_oil":
+			_event("drop_crude_oil", unit.global_position, "drop_fuel")
+		if t < 1.0 or reset_time > 0.0: continue
+		var distance: = snow_truck.pickup_distance_squared(unit.position) if snow_truck.mounted else actor.position.distance_squared_to(unit.position)
+		var pickup_limit: = 1.05 if snow_truck.mounted else PICKUP_RADIUS
+		if distance <= pickup_limit * pickup_limit and field_env.travel_clear(actor.position, unit.position, 0.06):
+			nearby.append({"token": token, "kind": drop.kind, "at": unit.position, "yaw": unit.global_rotation.y})
+	if nearby.is_empty(): return
+	if snow_truck.mounted:
+		snow_truck.collect_drops(nearby)
+		return
+	var claimed: = carry.pickup_nearby(nearby)
+	if claimed.is_empty(): return
+
+
+	carry.inventory_changed.emit()
+	for token: String in claimed:
+		if inventory.collected.has(token): _remove_drop(token)
+
+func _wolf_defeated(at: Vector3, wolf: FieldEnemy) -> void :
+	_event("defeat", at)
+	_event("meat", at)
+	if wolf.is_boss: _event("boss_defeat", at)
+	_make_drops("meat", at, HarvestYields.ALPHA_WOLF if wolf.is_boss else HarvestYields.WOLF)
+	_checkpoint_lifecycle()
+
+func _combat_number(at: Vector3, message: String, color: Color, target: Node3D = null, lane_side: = 1.0) -> void :
+	var number: = Label3D.new()
+	number.name = "CombatFeedback"
+	number.text = message
+	number.font_size = 47
+	number.pixel_size = 0.009
+	number.outline_size = 10
+	number.modulate = color
+	number.outline_modulate = Color("#19232e")
+	number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	number.no_depth_test = true
+	add_child(number)
+	if target:
+
+
+		var group: = StringName("wolf_feedback_%d" % target.get_instance_id())
+		var peers: = get_tree().get_nodes_in_group(group)
+		var right: = camera.global_basis.x.normalized()
+		var width: = maxf(0.85, number.get_aabb().size.x + 0.14)
+		var lane: = 0
+		var offset: = 0.0
+		var occupied: Array[float] = []
+		for peer: Label3D in peers:
+			occupied.append((peer.global_position - at).dot(right))
+		while _feedback_lane_occupied(occupied, offset, width):
+			lane += 1
+			offset = ceilf(lane * 0.5) * width * lane_side * (1.0 if lane % 2 else -1.0)
+		at += right * offset
+		number.add_to_group(group)
+	number.position = at
+	var tween: = number.create_tween().set_parallel(true)
+	if not access.values.reduced_motion:
+		tween.tween_property(number, "position", at + Vector3.UP * 0.6, 0.56).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(number, "modulate:a", 0.0, 0.27).set_delay(0.29)
+	tween.tween_property(number, "outline_modulate:a", 0.0, 0.27).set_delay(0.29)
+	tween.chain().tween_callback(number.queue_free)
+
+func _feedback_lane_occupied(centers: Array[float], offset: float, width: float) -> bool:
+	for center: float in centers:
+		if absf(center - offset) < width - 0.001:
+			return true
+	return false
+
+func _wolf_damage_feedback(amount: int, wolf: FieldEnemy) -> void :
+	var at: = wolf.global_position + Vector3.UP * (2.04 * wolf.size_factor())
+	var shift: = 0.0
+	if owl and owl.contact_target == wolf:
+
+
+		var contact_side: float = (owl.global_position - wolf.global_position).dot(camera.global_basis.x)
+		shift = (0.69 if contact_side <= 0.0 else - 0.69) * wolf.size_factor()
+		wolf.clear_owl_strike_from_health_bar(shift)
+	elif wolf.health_bar:
+
+		shift = wolf.health_bar.offset.x * wolf.health_bar.pixel_size
+	at += camera.global_basis.x.normalized() * shift
+	_combat_number(at, "−%d" % amount, Color("#ffebaf"), wolf, -1.0 if shift < 0.0 else 1.0)
+
+func _player_hit(amount: int, attacker: Node3D = null) -> void :
+	if amount <= 0 or player_invulnerability > 0.0 or reset_time > 0 or persist_blocked: return
+	if field_env.is_inside_camp(actor.position):
+		if not is_instance_valid(attacker) or not encounters.has_method("allows_inside_contact") or not encounters.allows_inside_contact(attacker, actor.global_position): return
+	if snow_truck.mounted:
+		snow_truck.receive_damage(amount)
+		return
+	var loss: = mini(player_hp, amount)
+	character_motion.cancel()
+	player_hp -= loss
+	camp_heal_elapsed = 0.0
+	impact_lean = Vector2(1, 0)
+	if is_instance_valid(attacker):
+		var away: = actor.global_position - attacker.global_position
+		var local_away: = actor.global_basis.inverse() * away
+		if local_away.length_squared() > 0.0001:
+			impact_lean = Vector2(local_away.x, local_away.z).normalized()
+	recoil_side = signf(impact_lean.x) if absf(impact_lean.x) > 0.01 else 1.0
+	_combat_number(actor.position + Vector3.UP * 2.16, "−%d" % loss, Color("#ff8469"))
+	opening_hud.set_health(player_hp, MAX_HP)
+	hurt_time = RECOIL_SECONDS
+	player_invulnerability = 1.0
+	flash.color.a = 0.0 if access.values.reduced_motion else 0.33
+	_event("player_hurt", actor.position)
+	if player_hp == 0:
+		settlement_loop.cancel_cooking()
+		_event("player_fall", actor.position)
+		reset_time = 1.05
+		character_kit.rest()
+	_checkpoint_lifecycle()
+	_refresh_field()
+
+func step_technical_gates(dt: float) -> void :
+	var helper: = Vector3.INF
+	if survivor and survivor.can_defend():
+		helper = survivor.actor.global_position
+	var bystanders: Array[Vector4] = []
+	for wolf in enemies:
+		if wolf.active and wolf.hp > 0:
+			var feet: Vector3 = wolf.global_position
+			bystanders.append(Vector4(feet.x, feet.y, feet.z, 0.39 * wolf.size_factor()))
+	nearest_gate = null
+
+	gate_button.hide()
+	for gate in gates:
+		var previous: = gate.angle
+		var bird: = Vector3.INF
+		if is_instance_valid(owl) and owl.gate_request == gate: bird = owl.global_position
+		gate.advance_automatic(dt, actor.global_position, float(layout.actor_radius), helper, bystanders, bird)
+		if gate.interaction_in_range(actor.global_position):
+			nearest_gate = gate
+		if not field_ready or is_equal_approx(gate.angle, previous): continue
+		if not moving_gates.has(gate):
+			moving_gates[gate] = true
+			_event("gate", gate.position)
+		if is_equal_approx(gate.angle, PI / 2 if gate.target_open else 0.0):
+			moving_gates.erase(gate)
+			_event("gate_latch", gate.position)
+
+func toggle_nearest_gate() -> void :
+
+
+	pass
+
+func _physics_process(dt: float) -> void :
+	if not field_ready: return
+	character_motion.clear_pose()
+	fuel_salvage.clear_pose()
+	gait_motor.clear_hit_pose(hero_model)
+	simulation_time += dt
+	if not persist_blocked: lifecycle.advance(dt)
+	forest.advance(dt)
+	var last_turn: int = character_kit.turn_id
+	if reset_time > 0:
+		camp_entry_until = -1.0
+		opening_hud.set_camp_entry(false)
+		fuel_salvage.cancel()
+		context.reset()
+		roster_action.reset(self)
+		if owl: owl.advance(dt)
+		if not persist_blocked: settlement_loop.advance_unattended(dt)
+		var fall: = smoothstep(0.0, 0.44, 1.05 - reset_time)
+		hero_model.rotation.z = - recoil_side * 1.43 * fall
+		hero_model.rotation.x = - 0.2 * fall
+		flash.color.a = 0.0 if access.values.reduced_motion else move_toward(flash.color.a, 0.09, dt * 0.52)
+		reset_time = maxf(0.0, reset_time - dt)
+		actor.velocity = Vector3.ZERO
+		clear_touch()
+		if reset_time <= 0:
+			actor.position = lifecycle.safe_start()
+			hero_model.rotation = Vector3(0, hero_model.rotation.y, 0)
+			rescue_time = 0.32
+			hurt_time = 0
+			if tracks: tracks.reset_actor(actor)
+			camera.position = actor.position + camera_follow_offset
+			player_hp = MAX_HP
+			player_invulnerability = 2.0
+			for wolf in enemies:
+				if wolf.hp > 0 and wolf.get("raid_member") != true:
+					var hp_before: int = wolf.hp
+					wolf.reset_encounter()
+					wolf.hp = hp_before
+					wolf._refresh_health()
+					if tracks: tracks.reset_actor(wolf)
+			_event("reset", actor.position)
+			_combat_number(actor.position + Vector3.UP * 2.16, "+%d HP" % MAX_HP, Color("#83f4b1"))
+			_refresh_field()
+			_checkpoint_lifecycle()
+		return
+	var pre_move: Vector3 = actor.global_position
+	previous_dry_position = pre_move
+	var previous_tool: String = character_kit.equipped
+	super (dt)
+	if persist_blocked:
+		roster_action.reset(self)
+		return
+	if not previous_tool.is_empty() and previous_tool != character_kit.equipped and character_kit.equipped in ["axe", "pickaxe"]:
+		_event("equip_" + character_kit.equipped, actor.position)
+	hurt_time = maxf(0.0, hurt_time - dt)
+	rescue_time = maxf(0.0, rescue_time - dt)
+	var hit_fraction: = hurt_time / RECOIL_SECONDS
+	var recoil: = smoothstep(0, 0.15, 1.0 - hit_fraction) * smoothstep(0, 0.88, hit_fraction)
+	if not access.values.reduced_motion:
+		gait_motor.apply_hit_pose(hero_model, impact_lean.y * 0.3 * recoil + 0.18 * smoothstep(0, 0.32, rescue_time), - impact_lean.x * 0.33 * recoil)
+	roster_action.advance(self, dt)
+	player_wardrobe.update_pose(dt)
+	if character_kit.active and character_kit.turn_id != last_turn and not first_physics:
+		_event("swing", actor.position)
+	first_physics = false
+	var inside: bool = field_env.is_inside_camp(actor.global_position)
+	if inside and not field_env.is_inside_camp(pre_move):
+		camp_entry_until = simulation_time + 2.4
+	if not inside: camp_entry_until = -1.0
+	opening_hud.set_camp_entry(inside and simulation_time < camp_entry_until)
+	_advance_camp_heal(dt)
+	if persist_blocked: return
+	_step_foot_audio(inside)
+	player_invulnerability = maxf(0.0, player_invulnerability - dt)
+	flash.color.a = maxf(0.0, flash.color.a - dt * 0.6)
+	snow_truck.step(dt)
+	var danger: = encounters.advance(dt)
+	if reset_time > 0.0: return
+	defense_tower.advance(dt, inventory.complete("watchtower"))
+	_step_drops(dt)
+	if reveal_countdown >= 0:
+		reveal_countdown -= dt
+		if reveal_countdown <= 0:
+			reveal_countdown = -1.0
+			_apply_hearth(true, true)
+			_event("reveal", Vector3.ZERO)
+	settlement_loop.advance(dt)
+	depot.advance_refinery(dt)
+	if not fuel_salvage.advance(dt): _step_character_motion(dt)
+	sound.set_hearth_proximity(clampf(1.0 - actor.global_position.distance_to(field_env.hearth_footprint.global_position) / 7.0, 0.0, 1.0) if camp_active else 0.0)
+	var music: = "camp" if inside else ("threat" if danger else "field")
+	if current_music != music:
+		current_music = music
+		sound.set_music_state(music)
+	_refresh_hud_field(danger)
+
+func present_character_contact(action: StringName, target: Vector3) -> void :
+	if player_wardrobe.number == 1 and not snow_truck.mounted and reset_time <= 0.0 and not persist_blocked:
+		character_motion.contact(action, target)
+
+func _step_character_motion(dt: float) -> void :
+	if player_wardrobe.number != 1 or snow_truck.mounted or hurt_time > 0.0 or persist_blocked:
+		character_motion.cancel()
+		return
+	var transferring: = false
+	var selected: = context.selected()
+	for flight: Dictionary in carry.flights:
+		if flight.from != carry.HAND: continue
+		var dest: String = flight.to
+		var selected_transfer: = selected == "pad:" + dest or selected == dest
+		var finishing_transfer: = character_motion.transfer and character_motion.transfer_destination == dest and not runner_requested_motion
+		if not selected_transfer and not finishing_transfer: continue
+		var at: Vector3 = carry._place(dest, flight.kind, int(flight.index))
+		var gesture: StringName = character_motion.action if finishing_transfer else (&"build" if context.descriptor.kind == "build" else &"deposit")
+
+
+		if character_motion.action in [&"", gesture]:
+			character_motion.aim(gesture, at, dest, carry.gesture_window(flight), carry.clock)
+		transferring = true
+		break
+	character_motion.advance(dt, gait_motor.last_travel_speed, transferring)
+
+func is_camp_healing() -> bool:
+	return player_hp > 0 and player_hp < MAX_HP and reset_time <= 0.0 and not persist_blocked and not closing and field_env.hearth_fire.fired and field_env.is_inside_camp(actor.global_position)
+
+func _advance_camp_heal(dt: float) -> void :
+	if not is_camp_healing():
+		camp_heal_elapsed = 0.0
+		return
+	camp_heal_elapsed += dt
+	var intervals: = floori((camp_heal_elapsed + 1e-07) / CAMP_HEAL_INTERVAL)
+	if intervals == 0: return
+	var award: = mini(intervals * CAMP_HEAL_HP, MAX_HP - player_hp)
+	player_hp += award
+	camp_heal_elapsed = 0.0 if player_hp == MAX_HP else maxf(0.0, camp_heal_elapsed - intervals * CAMP_HEAL_INTERVAL)
+	_checkpoint_lifecycle()
+	if persist_blocked:
+		player_hp -= award
+		camp_heal_elapsed = 0.0
+		opening_hud.set_health(player_hp, MAX_HP)
+		return
+	opening_hud.set_health(player_hp, MAX_HP)
+	field_env.hearth_fire.restore_warmth()
+	_combat_number(actor.position + Vector3.UP * 2.16, "Hearth  +%d HP" % award, Color("#baf48b"))
+	_record_field_event("camp_heal", actor.position)
+
+func _step_foot_audio(inside: bool) -> void :
+	if snow_truck.mounted: return
+
+
+	if actor.velocity.slide(Vector3.UP).length() < 0.025 and gait_motor.special not in ["brake", "pivot"]:
+		boot_raised_for_audio.fill(false)
+		return
+	var soles: PackedVector3Array = player_wardrobe.boot_contacts()
+	for side in soles.size():
+		var clearance: = soles[side].y - actor.global_position.y
+		if clearance > 0.045:
+			boot_raised_for_audio[side] = true
+		elif boot_raised_for_audio[side] and clearance <= 0.006:
+			boot_raised_for_audio[side] = false
+			_event("step_camp" if inside else "step_snow", soles[side])
+
+
+
+func _disable_worn_shadow(part: Node) -> void :
+	if part is GeometryInstance3D:
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not part.child_entered_tree.is_connected(_disable_worn_shadow):
+		part.child_entered_tree.connect(_disable_worn_shadow)
+	for child in part.get_children():
+		_disable_worn_shadow(child)
+
+func _apply_hud_scale() -> void :
+	var scale_factor: = 1.15 if access.values.large_ui else 1.0
+	if not is_equal_approx(get_window().content_scale_factor, scale_factor):
+		get_window().content_scale_factor = scale_factor
+
+func _refresh_appearance() -> void :
+	opening_hud.apply_aurora(access.appearance)
+
+func change_appearance() -> bool:
+	if access.cycle_appearance() != OK: return false
+	_refresh_appearance()
+	return true
+
+func change_accessibility(key: String) -> bool:
+	if access.toggle(key) != OK: return false
+	_apply_hud_scale()
+	opening_hud.set_reduced_motion(access.values.reduced_motion)
+	if access.values.reduced_motion: flash.color.a = 0.0
+	if not access.values.captions: opening_hud.hide_event_caption()
+	opening_hud.reflow()
+	return true
+
+func _event(id: String, at: Vector3, audio_id: = "", source: Node3D = null) -> void :
+	_record_field_event(id, at, source)
+	if access.values.captions and access.CAPTIONS.has(id):
+		opening_hud.show_event_caption(access.CAPTIONS[id])
+	sound.set_listener_position(actor.global_position)
+	sound.emit_event(id if audio_id.is_empty() else audio_id, at)
+
+func _record_field_event(id: String, at: Vector3, source: Node3D = null) -> void :
+	var record: = {"event": id, "t": snappedf(simulation_time, 0.001), "x": snappedf(at.x, 0.01), "z": snappedf(at.z, 0.01)}
+	if source != null:
+		record["source_id"] = String(source.get_meta("field_source_id"))
+	events.append(record)
+	if events.size() > 1024: events.pop_front()
+
+func _raw_landed(kind: String, destination: String, bundles: int, sequence: int) -> void :
+	if persist_blocked: return
+	if destination == carry.HAND: opening_hud.show_pack_landing(kind, bundles)
+	elif destination == carry.STOCK:
+		depot.record_delivery(kind, bundles, sequence)
+		if field_ready: _refresh_hud_field(opening_hud.nearby_threat)
+
+func _landed(kind: String, dest: String) -> void :
+	if persist_blocked: return
+	match dest:
+		"carry":
+			var pending: = false
+			for flight in carry.flights:
+				if flight.to == "carry": pending = true
+			_event("pickup_partial" if pending else "pickup_full", actor.position)
+			if not pending: _event("carry", actor.position)
+		"storage":
+			_event("deposit_" + kind, depot.bins[kind].global_position, "deposit_fuel" if kind == "crude_oil" else "")
+			present_character_contact(&"deposit", depot.apron.global_position)
+		_:
+			var at: Vector3 = carry.receivers[dest].global_position
+			_event("spend_" + kind, at)
+
+
+			if inventory.complete(dest):
+				return
+			if character_motion.action == &"build" and character_motion.transfer and character_motion.transfer_destination == dest:
+				return
+			present_character_contact(&"deposit", at)
+
+func _persist_world() -> void :
+	if not field_ready or persist_blocked: return
+	_inventory_changed()
+
+func _inventory_changed() -> void :
+	if field_ready and not persist_blocked:
+		if not snow_truck.mounted: _clear_paid_machine_site()
+		if snow_truck.initialized and snow_truck.owned():
+			var truck_state: = snow_truck.state()
+			if not truck_state.is_empty() and truck_state.purchases == 0: snow_truck.set_purchased()
+			snow_truck.record_position()
+		if inventory.stored.crude_oil == 0: inventory.settlement.refinery.seconds = 0.0
+		inventory.world_state = lifecycle.snapshot()
+	if persist_requested and not persist_blocked:
+		var result: = field_save.commit(inventory)
+		if result != OK:
+			persist_blocked = true
+			inventory.restore(last_good)
+			carry.set_physics_process(false)
+			carry.cancel_transfers()
+			persist_error = "Field progress paused. Save error %d." % result
+		else:
+			last_good = field_save.committed_state
+	_refresh_field()
+
+func _finish_player_purchase(id: String) -> void :
+	_finish_purchase(id, true)
+
+func _finish_purchase(id: String, player_contact: = false) -> void :
+	if persist_blocked: return
+	if id in inventory.Transform.OFFERS and not inventory.world_transform.take_presentation(id): return
+	var anchor: Node3D = carry.receivers[id]
+	if player_contact: present_character_contact(&"build", anchor.global_position)
+	_event("purchase", anchor.global_position)
+	if id == HEARTH_OFFER:
+		reveal_countdown = 0.1
+		_event("build", anchor.global_position)
+		_event("rise", anchor.global_position)
+	else:
+		if id not in Progress.STORAGE: exit_required[id] = true
+		if id in [Progress.FIRST, Progress.SECOND]:
+			field_env.set_perimeter(inventory.world_transform.perimeter_stage(), not access.values.reduced_motion)
+			if not orbit_permitted_at(actor.global_position): character_kit.rest()
+			if tracks: tracks.refresh_surface()
+		elif id == Progress.GARAGE:
+			field_env.set_perimeter(inventory.world_transform.perimeter_stage(), false, true)
+			snow_truck.restore_scene()
+		elif id.begins_with("storage_"):
+			depot.pause_purchase(actor.position, anchor)
+		elif id == UPGRADE_OFFER or id in Progress.ADDITIONAL_AXES:
+			character_kit.set_count(inventory.equipped_axes())
+			_upgrade_sparks()
+		_event("build", anchor.global_position)
+		_event("rise", anchor.global_position)
+		_event("victory" if id == UPGRADE_OFFER else "reveal", anchor.global_position)
+	_refresh_field()
+
+func _upgrade_sparks() -> void :
+	for i in 7:
+		var angle: = float(i) * TAU / 7.0
+		var ray: = Vector3(cos(angle), 0.4 + float(i % 3) * 0.28, sin(angle))
+		var glint: = Sprite3D.new()
+		glint.texture = UPGRADE_GLINT
+		glint.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		glint.pixel_size = 0.005
+		glint.shaded = false
+		glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		actor.add_child(glint)
+		glint.position = Vector3.UP * 0.85 + ray * 0.32
+		glint.scale = Vector3.ONE * 0.68
+		var tween: = glint.create_tween().set_parallel(true)
+		tween.tween_property(glint, "position", Vector3.UP * 0.9 + ray * 1.7, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(glint, "modulate:a", 0.0, 0.21).set_delay(0.09)
+		tween.chain().tween_callback(glint.queue_free)
+
+func _apply_hearth(built: bool, animate: bool) -> void :
+	camp_active = built
+	camp_built.process_mode = Node.PROCESS_MODE_INHERIT if built else Node.PROCESS_MODE_DISABLED
+	for body in camp_colliders:
+		body.collision_layer = 1 if built else 0
+	camp_built.visible = built
+	if built and animate:
+		actor.global_position = field_env.clear_hearth_footprint(actor.global_position)
+	var burned: bool = encounters.has_method("is_structure_down") and encounters.is_structure_down("furnace")
+	field_env.set_built(built and not burned, animate)
+	field_env.set_perimeter(inventory.world_transform.perimeter_stage() if built else 0, animate and not access.values.reduced_motion)
+	if tracks: tracks.refresh_surface()
+	if built and not orbit_permitted_at(actor.global_position): character_kit.rest()
+	if field_ready: _refresh_field()
+
+func constrain_private_snow_travel() -> void :
+	super ()
+	if lakeshore and previous_dry_position.is_finite():
+		actor.global_position = river.constrain_motion(previous_dry_position, actor.global_position, float(layout.actor_radius))
+		actor.global_position = lakeshore.constrain_motion(previous_dry_position, actor.global_position, float(layout.actor_radius))
+		if processors:
+			actor.global_position = processors.constrain_motion(previous_dry_position, actor.global_position, float(layout.actor_radius))
+		if settlement_loop and settlement_loop.conveyors:
+			var network = settlement_loop.conveyors.network
+			if network:
+				actor.global_position = network.constrain_motion(previous_dry_position, actor.global_position, float(layout.actor_radius))
+		if counter and counter.active:
+			actor.global_position = counter.constrain_actor(previous_dry_position, actor.global_position, float(layout.actor_radius))
+		_keep_gate_travelers_apart()
+
+func _keep_gate_travelers_apart() -> void :
+	if not camp_active or not survivor or not survivor.can_defend(): return
+	var worker: Vector3 = survivor.actor.global_position
+	var separation: = 0.71
+	var after: = (actor.global_position - worker).slide(Vector3.UP)
+	if after.length_squared() >= separation * separation: return
+	var before: = (previous_dry_position - worker).slide(Vector3.UP)
+	if after.length_squared() >= before.length_squared(): return
+	for gate in gates:
+		if not gate.active: continue
+		var at: Vector3 = gate.to_local(worker)
+		if absf(at.x) > gate.HALF_SPAN or absf(at.z) > gate.APPROACH_DEPTH: continue
+		actor.global_position = previous_dry_position
+		actor.velocity = actor.velocity.slide(before.normalized())
+		return
+
+func orbit_permitted_at(world_position: Vector3) -> bool:
+	if snow_truck.mounted or field_env.is_inside_camp(world_position) or fuel_salvage.blocks_orbit(world_position): return false
+	if not player_wardrobe.roster_motion: return true
+	return not player_wardrobe.t06_preview and player_character() == 6 and not runner_requested_motion\
+	and roster_action.action.is_empty() and context.descriptor.get("kind") == "gather" and not context.selected().is_empty()
+
+func _step_receivers(action_id: Variant = null) -> void :
+	if action_id == null:
+		context.tick(self, 1.0 / Engine.physics_ticks_per_second)
+		action_id = context.selected()
+	var id: = String(action_id)
+	var selected: = id.trim_prefix("pad:") if id.begins_with("pad:") else ""
+	var depot_target: String = context.depot_target
+	if selected != carry.visit_target and not carry.visit_target.begins_with("work:"):
+		carry.stop_visit(carry.visit_target)
+
+
+	if action_id == "" and depot_target == carry.STOCK and depot.visit != "done":
+
+
+		depot.visit = "load"
+	else:
+		depot.step(actor.global_position, selected if selected == depot_target else "")
+	if not selected.is_empty() and selected != depot_target:
+		carry.visit(selected)
+
+func _can_fund_vehicle_offer(id: String) -> bool:
+	if id == Progress.GARAGE and not snow_truck.can_build(): return false
+	var bill: = inventory.remaining(id)
+	for kind: String in bill:
+		if int(bill[kind]) <= 0: continue
+		if int(inventory.carried.get(kind, 0)) > 0: return true
+		if inventory.storage_open(kind) and int(inventory.stored[kind]) > 0: return true
+	return false
+
+func clear_installed_floor(aisles) -> void :
+	var feet: = actor.global_position
+	var clear: Vector3 = aisles.resume_position(feet, float(layout.actor_radius))
+	if not clear.is_equal_approx(feet):
+		actor.global_position = clear
+		previous_dry_position = clear
+		tracks.reset_actor(actor)
+	if survivor and survivor.actor and survivor.actor.is_visible_in_tree():
+		var companion: Node3D = survivor.actor
+		var stand: Vector3 = aisles.resume_position(companion.global_position, float(layout.actor_radius))
+		if not companion.global_position.is_equal_approx(stand):
+			companion.global_position = stand
+			tracks.reset_actor(companion)
+
+func _clear_paid_machine_site() -> void :
+	if not processors or not lakeshore: return
+	var radius: = float(layout.actor_radius) + 0.035
+	var at: = actor.global_position
+	var point: = Vector2(at.x, at.z)
+	for kind: String in Progress.MACHINES:
+		if not inventory.is_machine_owned(kind): continue
+		var rect: Rect2 = lakeshore._footprint(radius) if kind == "meat" else processors._rect(kind, radius)
+		if not rect.has_point(point): continue
+
+
+		var exits: = [Vector2(rect.position.x - 0.01, point.y), Vector2(rect.end.x + 0.01, point.y), Vector2(point.x, rect.end.y + 0.01)]
+		var closest: Vector2 = exits[2]
+		for edge: Vector2 in exits:
+			if point.distance_squared_to(edge) < point.distance_squared_to(closest): closest = edge
+		actor.global_position = Vector3(closest.x, at.y, closest.y)
+		previous_dry_position = actor.global_position
+		return
+
+func _refresh_field() -> void :
+	if processors: processors.refresh_ownership()
+	if lakeshore: lakeshore.refresh_ownership()
+	next_project = Progress.next_build(inventory)
+	depot.refresh(camp_active)
+	field_env.set_payment(inventory.remaining(HEARTH_OFFER))
+	field_env.upgrade_anchor.hide()
+	var left: int = inventory.remaining(HEARTH_OFFER).wood
+	field_env.set_payment_progress(1.0 - float(left) / inventory.costs[HEARTH_OFFER].wood)
+	for id in offer_floors:
+		var chosen: bool = id not in Progress.LINES or (settlement_loop and settlement_loop.conveyors and settlement_loop.conveyors.menu.selected == id)
+		if id in Progress.ADDITIONAL_AXES:
+			chosen = opening_hud.camp_dock.tracking == id or inventory.paid[id].values().any( func(value): return value > 0)
+		offer_floors[id].set_due(inventory, id, camp_active and chosen and inventory.offer_open(id))
+	last_notice = ""
+	_refresh_hud_field(current_music == "threat")
+
+func _refresh_hud_field(danger: bool) -> void :
+	opening_hud.set_health(player_hp, MAX_HP)
+	var hint: = ""
+	if persist_blocked: hint = persist_error
+	elif reset_time > 0: hint = "Returning to camp…" if camp_active else "Returning to the hearth plot…"
+	else:
+		if not next_project.is_empty():
+			hint = build_hint(next_project)
+		else:
+			hint = "All camp purchases complete."
+		for id in inventory.costs:
+			if id in Progress.STORAGE or not inventory.offer_open(id): continue
+			var anchor: Node3D = carry.receivers[id]
+			if anchor.is_visible_in_tree() and Reach.plot_distance(anchor, actor.position) <= Reach.NEAR:
+				hint = build_hint(id)
+		if depot.apron.visible and (depot.at_apron(actor.position) or depot.at_loading_area(actor.position) or (depot.upgrade_mark.visible and depot.on_upgrade_side(actor.position))): hint = depot.hint()
+	if settlement_loop and not persist_blocked and reset_time <= 0:
+		hint = settlement_loop.hint(hint, false)
+		var focus: = context.feedback(self)
+		if not focus.is_empty(): hint = focus
+		if not danger and settlement_loop.exchange and depot.at_loading_area(actor.global_position):
+			var receipt: String = settlement_loop.exchange.storage_receipt()
+			if not receipt.is_empty(): hint = receipt
+			var raw_receipt: String = depot.delivery_feedback()
+			if not raw_receipt.is_empty(): hint = raw_receipt
+		var oil_hint: String = depot.refinery_hint(actor.global_position)
+		if not danger and focus.is_empty() and not oil_hint.is_empty(): hint = oil_hint
+		var special: String = roster_action.feedback()
+		if not special.is_empty(): hint = special
+		if not camp_active and inventory.world_transform.perimeter_stage() == 1:
+			hint = "Raising the hearth…"
+	var attacking: = danger and enemies.any( func(wolf):
+		return is_instance_valid(wolf) and wolf.hp > 0 and wolf.aim_role == "player" and wolf.state in ["windup", "lunge"])
+	opening_hud.set_threat(danger and not persist_blocked and reset_time <= 0, attacking)
+	var notice: = str(inventory.carried.values()) + hint
+	if notice == last_notice: return
+	last_notice = notice
+	opening_hud.field_status(inventory.carried, hint)
+
+func build_hint(id: String) -> String:
+	var title: String = Progress.TITLES[id]
+	if id == Progress.GARAGE and not snow_truck.can_build(): return "Clear the garage site in Camp Layout."
+	var due: = inventory.remaining(id)
+	if id in inventory.Transform.OFFERS and inventory.offer_open(id):
+		var offer: = inventory.world_transform.preview(id, inventory.paid[id], inventory.build_order)
+		due = offer.shortfalls
+	var price: = Progress.price_text(due)
+	var target: Node3D = carry.receivers[id]
+	var range_m: = actor.global_position.distance_to(target.global_position)
+	if range_m < 1.5: return "%s · %s" % [title, price]
+	var screen: = camera.unproject_position(target.global_position) - camera.unproject_position(actor.global_position)
+	var directions: = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"]
+	var direction: String = directions[posmod(roundi(screen.angle() / (PI / 4.0)), 8)]
+	return "%s · %s  %s %d m" % [title, price, direction, roundi(range_m)]
+
+
+func rescue_survivor() -> bool:
+	if context.dispatching and context.selected() != "survivor": return false
+	if not settlement_loop.rescue(): return false
+	present_character_contact(&"rescue", survivor.actor.global_position)
+	return true
+
+func claim_worker_wood(token: String) -> bool:
+	return settlement_loop.claim_worker_wood(token)
+
+func receive_worker_wood() -> bool:
+	return settlement_loop.deliver_worker_wood()
+
+func cook_meal() -> bool:
+	return settlement_loop.cook()
+
+func serve_meal(order: int) -> bool:
+	return settlement_loop.serve(order)
+
+func enter_next_level() -> bool:
+	return settlement_loop.enter_next_level()
+
+func owl_contact(wolf, at: Vector3) -> bool:
+	if not settlement_loop.can_transact() or not owl.Crew.owns_owl(inventory.settlement) or not enemies.has(wolf): return false
+	if not is_instance_valid(wolf) or not wolf.can_receive_swirl() or field_env.is_inside_camp(wolf.global_position) or not at.is_finite(): return false
+	if not owl.permits_contact(wolf, at): return false
+
+	inventory.settlement.owl_hits += 1
+	if not wolf.receive_hit(1, at, true):
+		inventory.settlement.owl_hits -= 1
+		return false
+	return settlement_loop.commit_receipt("owl_hit", at)
