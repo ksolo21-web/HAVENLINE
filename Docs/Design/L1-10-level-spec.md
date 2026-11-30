@@ -1,229 +1,315 @@
-# World 1, Levels 1–10: level spec for the Dec 11 M1 build
+# World 1, Levels 1–10: level spec (rev 4.1)
 
-Owner: Compass (design). Status: **draft for Forge and Warden**. This is doc and data only: no engine code, nothing wired to the runtime.
-Data: [`Data/levels/world1_l01_l10.json`](../../Data/levels/world1_l01_l10.json). Check it against T85 with `Data/levels/verify_world1_l01_l10.py` (step V1 below).
+Owner: Compass (design). Status: **draft for Forge and Warden**. Doc and data only: no engine code, nothing wired to the runtime.
+Data: [`Data/levels/world1_l01_l10.json`](../../Data/levels/world1_l01_l10.json). Check it with `python3 Data/levels/verify_world1_l01_l10.py` (V1).
+
+**What changed since e5f3daed (rev 3 data):** T85 rev 4 values; Kaleb's Q1–Q4 and steering; Forge's code review (expansion_2 stays in L1; units; v18 save; Dec 11 scope); Warden's testability review (`/workspace/havenline-audit/L1-10-spec-testability-2026-11-30.md`), applied test by test.
 
 ## Sources
 
 | Source | Branch | SHA | Files read |
 |---|---|---|---|
-| Economy (bills, minutes, raids, demands) | `compass/t85-economy-2026-11-30` | `959c1c4296f83838fb7d6e2beb3a12328c3b3c58` | `Docs/Design/T85-world1-economy-model.md`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv`, `sim/economy_sim.py` (`Model._level`) |
-| Game code, 0.10.8 | `alfred/t10-0108-save-regress-2026-11-30` | `301f835a2065b4cc3567e27859ebca6859205a04` | `HavenlineLevel1/` field_progression, field_settlement, field_settlement_loop, field_inventory, field_crew, field_market, field_raid_director, field_raid_wave, field_map_data |
-| Base | `main` | `172d3b56efe86f0c3c1436f2428781d43639f0da` | this branch's base |
-| 10×50 contract (IDs, bands) | `art/world1-upgrades-50-levels-2026-11-28` | `1e04d0dee0367c0dcfbb222047de7b7ef6b6b0ee` | `Docs/Production/WorldProgression/2026-11-28-10x50/WORLD_PROGRESSION_CONTRACT.json`, `CURRENT_WORLD_PLAN.md` |
-| Earlier T12 sequence (conflicts only) | `alfred/t12-10x50-preflight` | `f41d6b9daaed40fdcd161956567b1615ec911122` | `Docs/QA/Beta-T12-Progression-10x50/world1-proposed-sequence.psv`, `World1-fact-audit/facts.psv`, `World1-native-bills/` |
-| Older 100-level docs (conflicts only) | `main` | `172d3b56` (the same files exist unchanged since `a4e643ae`) | `Docs/Production/T12/FROZEN_SCOPE.md`, `T12/LEVEL_CADENCE_BLUEPRINT.md`, `T12/LEVEL_1_100_MATRIX.json`, `Completeness/2026-11-27/PROGRESSION_ECONOMY_GAPS.md`, `HAVENLINE_BUILD_PLAN_V2.md` |
+| Economy | `compass/t85-economy-2026-11-30` | `75c1089e5615eddce6214eaeb17b86f8025af63d` (rev 4) | `Docs/Design/T85-world1-economy-model.md`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv`, `sim/economy_sim.py` (`Model._level`) |
+| Economy rows used here | this branch | — | `Data/levels/t85_rev4_1_w1_l01_l10.csv`: rev 4 rows L4–L10 verbatim; L1–L3 from the rev 4.1 retune below |
+| Game code, 0.10.8 | `alfred/t10-0108-save-regress-2026-11-30` | `301f835a2065b4cc3567e27859ebca6859205a04` | `HavenlineLevel1/` field_progression, field_settlement, field_settlement_loop, field_inventory, field_raid_director, field_raid_wave, field_environment, `tests/qa_*` |
+| Frozen references (PR #116) | `compass/reference-freeze-2026-11-30` | `6a5b0bd8ed35c58b359984562f7e853fb13deef2` | `Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json` (targets, `comparison_render_setup`) |
+| Forge estimate | — (box file) | — | `/workspace/havenline-audit/roadmap-review/forge-basic-estimate-2026-11-30.md` |
+| 10×50 contract | `art/world1-upgrades-50-levels-2026-11-28` | `1e04d0de` | `WORLD_PROGRESSION_CONTRACT.json` |
+
+## Kaleb's decisions applied (verbatim)
+
+- **Q1** "yes, owl optional in Level 1": no pet is in any bill or exit. The owl stays in the game as an optional pet.
+- **Q2** "yes, drop the truck surcharge for new purchases": new trucks cost 24w+16s; old saves keep a stored quote.
+- **Q3** "make every level cost more than the last": bill, wood-equivalent and minutes strictly rise L1 → L10 (verifier guards).
+- **Q4** "yes, each pad adds a visible stockpile or camp piece": every works-order pad names its piece (below).
+- **Steering** "I like having the storage house. The truck come much later in level. The pets are optional but they are to small especially the owl.": the three storehouse tiers stay in L1; garage and truck move to L10 (*interpretation:* "much later" = a later level, per T85 rev 4; if Kaleb meant later inside Level 1, the truck returns as L1's last offer and L1–L3 need another retune); pet size is Loom's.
+- **K4** "yes, 3 wolves early": 3 raiders including 1 alpha, gate 26 HP, through L10. Tower level 2 comes at L15.
+
+## Rev 4.1: the L1–L3 retune (Forge's code review)
+
+T85 rev 4 moved `expansion_2` and `quarry_drill` to L2. Forge showed that `expansion_2` cannot leave L1: the tower, `orbit_upgrade` and `camp_cooker` require it (field_progression.gd:87-89), `stage()` reaches 3 only after it (:144-147), raids arm only at stage 3 (field_raid_wave.gd:105), and the save check rejects meals, processed goods and counter stock without it (field_settlement.gd:184-216). So:
+
+- **`expansion_2` stays in L1.** Prerequisites stay exactly as in 0.10.8 (field_progression.gd:83-92). No re-pointing.
+- **`quarry_drill` and `watchtower` move to L2.** Neither has a dependent in `PREREQUISITES` (the drill needs the saw, owned in L1; the tower needs expansion_2, owned in L1). Moving only the drill made L1 179 bundles and 12.5 min, longer than L2's 12.0, which fails Q3 and the ~12 min L1 target. Moving the tower as well gives L1 157 bundles, 11.2 min.
+- **Side effect:** L1 has no raids at all. With FV1 the clock arms when the tower is built in L2; the first warning is 1200 s later, normally during L3.
+- **Method:** T85 rev 4 sim with `l1_moved_to_l2 = ["quarry_drill","watchtower"]`, default 200 runs, seed 8501. L1–L3 rows are taken from that run. L4–L10 are rev 4's rows unchanged (a full rerun shifted L4 p50 to 15.7, above L5's 15.2, which would fail Q3; T85 must keep L4–L10 as published when it adopts this).
+
+**New L1 bill: 106 wood, 42 stone, 9 meat (157 bundles), wood-eq 158.1, 11.2 min.**
+
+| Level | rev 4 @75c1089e | rev 4.1 (this file) | Changed |
+|---|---|---|---|
+| L1 | 103w/42s/9m = 154 b; wood-eq 155.1; model/p50/p90 11.2/11.2/11.2; items without expansion_2 | **106w/42s/9m = 157 b; wood-eq 158.1**; 11.2/11.2/11.2; expansion_2 in, watchtower out | yes |
+| L2 | 96w/77s/22m = 195 b; 218.0; 12.0 ×3; projects + expansion_2 + quarry_drill | **93w/77s/22m = 192 b; 215.0**; 12.0 ×3; projects (36/28/11, 35/27/11, unchanged) + quarry_drill + watchtower | yes |
+| L3 | 95w/73s/30m = 198 b; 240.0; 13.3/13.5/13.7 | **100w/77s/31m = 208 b; 250.9; 13.5/13.5/13.5**; projects 50/39/16 and 50/38/15 | yes |
+| L4–L10 | as published | identical | no |
+
+L1–L10 model total: 156.2 min (rev 4 rows: 156.0 min), about 2.6 h, inside T85's 2–3 h band target.
 
 ## Ground rules
 
-- **Level IDs.** Each level is `world_id` + `local_level`, the key fields in the 10×50 contract. The code already names the world `"world_01"` (field_map_data.gd:3). The display and lookup key is `W1-L01` … `W1-L10`. The contract leaves the display format open, so `W1-Lnn` is Compass's choice. Campaign ordinal = `(world − 1) × 50 + local_level`.
-- **Numbers.** Every bill, minute, raid size and demand count below comes from T85 rev 3. Building prices are the code's offers (field_progression.gd:13-18, :116, :118-129). Anything T85 doesn't define is marked **TBD (Forge)**. No caps, prices or stats are invented here.
-- **Units.** Bills are in bundles, and 1 bundle = 10 raw units (field_progression.gd:114). Planks and blocks are 1 wood or 1 stone each through the saw or drill (T85 §3b).
-- **Pledge.** There are no energy walls and no pay-to-skip. No level reads purchases, and the economy has no spend input (T85 §1, E9). The only purchases are T88's four cosmetics, and none of them is part of L1–10 gameplay. L1–10 can be completed at $0.
-- **World 1 is a looping sandbox.** L10 is an ordinary level-up, not a region exit or a finale.
-- **Raids (all levels).**
-  - No raid until the watchtower has been built (Kaleb's World 1 raid gate). 0.10.8 arms the raid clock when the tower *offer opens* (field_raid_wave.gd:105), so this needs Forge change **FV1**.
-  - The first warning comes 1200 s after the tower is built (field_raid_director.gd:5), and every warning lasts 300 s.
-  - The quiet gap between raids is 2100–3000 s. The code today uses 2400/3300 (field_raid_director.gd:6-7), so this is Forge change **FV2**.
-  - L1–10 raids have 3 raiders, including 1 alpha, against a 26 HP gate. This is the FTUE grace and is pending Kaleb's K4. The code goes to 4 raiders after the first raid (field_raid_wave.gd:91), so keeping 3 is Forge change **FV3**.
-- **Level time limit.** A level fails its time check if it takes more than 2× its modelled minutes (T85 §2).
+- **Level IDs.** `world_id` `"world_01"` (field_map_data.gd:3) + `local_level`. Display key `W1-L01` … `W1-L10`. Campaign ordinal = `(world − 1) × 50 + local_level`.
+- **Numbers.** Bills, minutes, raids and demands come from the rows above. Building prices are the code's offers. Anything undefined is **TBD (Forge)**.
+- **Units (Forge Q3).** Every bill integer in the JSON is the integer the code stores in an offer cost:
 
-## New systems (needed before L2 can exist)
+  | Kind | Unit in JSON and code | What `price_text` shows (field_progression.gd:149-156) |
+  |---|---|---|
+  | wood, stone, meat | bundle | bundles × 10 (`units()`, :131), e.g. 8 → "80 wood" |
+  | planks, blocks | piece | the count as-is, e.g. 3 → "3 planks" |
 
-| ID | System | Used by | Today in 0.10.8 |
+  One saw cycle turns 1 wood bundle into 1 plank, and one drill cycle 1 stone bundle into 1 block (field_settlement_loop.gd:218-226, my reading; Forge to confirm). T85 calls all of these "bundles" because 1 plank = 1 wood bundle of work. Tests assert the stored integers, not the displayed text.
+- **Pledge.** No energy walls, no pay-to-skip, no loot boxes, gacha or forced ads. No level reads purchases. L1–10 completes at $0. The only purchases are T88's four cosmetics, none in L1–10 gameplay.
+- **World 1 is a looping sandbox.** L10 is an ordinary level-up.
+- **Raids.** No raid until the watchtower is built (FV1). First warning 1200 s after it is built; every warning 300 s. Quiet gap 2100–3000 s (FV2). **The raid clock runs across levels and is not reset by a level-up.** 3 raiders incl. 1 alpha, gate 26 HP, L1–L10 (FV3).
+- **Repairs.** Free when the missing HP is **≤ 10% of max HP** (`repair_free_max_missing_fraction` 0.10); above that, `ceil(0.35 × level price × missing/max)`. Destroyed items are rebought at the Level 1 price.
+- **Demands.** Count `2 + floor(L/3)` (L1 = 1, the 0.10.8 `served > 0` exit). Average goods per demand `1 + (L−1)/11`. **Frozen for tests:** arrival every **70 s** at every level, service 18 s + 2.5 s per good (T85 PROPOSED, TBD-F9), and the order sizes in `order_sizes_frozen` (whole orders whose mean is the average, larger first).
+- **Level time limit.** ≤ 2× model minutes.
+- **Save.** The level work needs **SAVE_VERSION 18 with a real v17 → v18 migration**: v17 saves accept only levels 1–2 (field_settlement.gd:190, field_inventory.gd:542-543). All fixtures for L2+ are v18.
+
+## Target builds (Forge estimate 2026-11-30)
+
+| Target | Levels | Contents | Status |
 |---|---|---|---|
-| **NS1** | Level progression past Level 2: a level counter, a level loader for this JSON, and a one-time level-up commit | L2–L10 | `enter_next_level` only allows 1 → 2 (field_settlement_loop.gd:391-394). There is no `data/` folder in HavenlineLevel1 and no level loader. T85 TBD-F2. |
-| **NS2** | Level-bill project pads that take multi-type bills, including planks and blocks from stock | L2–L10 | Offers are wood/stone/meat only (field_progression.gd:118-129). Planks and blocks are displayed (`price_text`, :149) and stocked (`hand_products`), but nothing is paid with them. T85 TBD-F22. |
-| **NS3** | Customer demand count and size per level | L2–L10 | 0.10.8 has a meal/planks/blocks market (field_market.gd:4-7), but no per-level count. T85 TBD-F9. |
-| **NS4** | A second survivor working at the same time as the first | L6 | There is one survivor (`settlement.rescued`, field_settlement.gd:30). T85 TBD-F10. |
+| **M1-Dec11** | **L1–L5** | 0.10.8 @301f835a + NS1–NS3 + FV1–FV4 + F23–F25 + SAVE18 | fits Dec 11 only if M1 goes first (Forge: 94/147/226 h vs 66 h for all of L1–10) |
+| **M1-post-Dec11** | **L6–L10** | M1-Dec11 + NS4 | does not fit Dec 11 (NS4 ~36 h likely); **pending Alfred's decision** |
 
-The JSON path `Data/levels/world1_l01_l10.json` is the path from the brief. No loader exists at 301f835a, so Forge picks the `res://` location when building NS1.
+Every test below names its target build. No AT-W1 result counts until it records the runtime SHA of that build.
+
+## New systems and Forge changes (build list)
+
+| ID | Change | Levels | 0.10.8 today | T85 ref |
+|---|---|---|---|---|
+| **NS1** | Level counter past 2, a loader for this JSON, one-time level-up commit | L2–L10 | `enter_next_level` 1 → 2 only (field_settlement_loop.gd:391-394); no loader | TBD-F2 |
+| **NS2** | Level-up pads with multi-kind bills incl. planks/blocks drawn from stock; each paid pad spawns its `visible_piece` | L2–L10 | offers wood/stone/meat only (:118-129) | TBD-F22 |
+| **NS3** | Per-level demand count and frozen order sizes | L2–L10 | market exists (field_market.gd:4-7), no per-level count | TBD-F9 |
+| **NS4** | Second simultaneous survivor | L6 | one survivor (`settlement.rescued`, field_settlement.gd:30) | TBD-F10 |
+| **SAVE18** | SAVE_VERSION 18 + v17 → v18 migration (levels > 2, pad progress, raid clock, survivors) | all | v17, levels 1–2 only (field_settlement.gd:190; field_inventory.gd:542-543) | Forge est. item 11 |
+| **FV1** | Arm raids when the watchtower is **complete** | L2+ | arms when the offer opens (field_raid_wave.gd:105) | reconcile item 6 |
+| **FV2** | Quiet gap 2100–3000 s; clock carries across level-ups | all | 2400/3300 (field_raid_director.gd:6-7) | Kaleb D2 |
+| **FV3** | 3 raiders incl. 1 alpha through L10 | L2–L10 | WAVE_LIMIT 4 after the first raid (field_raid_wave.gd:91) | K4 |
+| **FV4 = F24** | No `TRUCK_AUTOMATION_INCREMENT` for new trucks; old saves keep the stored quote | L10 | +6w +4s (+2 metal) when both lines precede the garage (field_inventory.gd:29, :233-246) | Q2 |
+| **F23 (rev 4.1)** | L1 offers = hearth, expansion_1, 3 storage tiers, **expansion_2**, orbit_upgrade, cooker, saw, survivor plot. Watchtower + quarry_drill open at L2; garage + truck at L10. New L1 exit (below). **Prerequisites and `stage()` unchanged.** | L1, L2, L10 | 11 offers + owl in the exit (field_settlement.gd:229-235) | TBD-F23 |
+| **F25** | Goods per demand average `1 + (L−1)/11` via frozen order sizes; count `2 + floor(L/3)` | L2+ | — | TBD-F25 |
+
+Also TBD (Forge): the `res://` path of the level data; measured gather and meat rates (TBD-F1, F11); a cash sink or "score only" (TBD-F7); the QA fixture loader for Fold7 debug builds; the 0.10.8 failed-raid wait (3300 s) under FV2.
 
 ## Per-level summary
 
-The modelled minutes are T85's calibrated model. p50 and p90 come from T85's 200-run sim. Together, L1–10 model 152.2 min, about 2.5 h, inside T85's 2–3 h target for the band.
+| Level | Target | Goal | Unlocks (besides 2 works orders) | Bill (wood/stone/meat/planks/blocks) | Total b / wood-eq | Model / p50 / p90 min | Cap (2×) | Demands × order sizes | Raids |
+|---|---|---|---|---|---|---|---|---|---|
+| W1-L01 | M1-Dec11 | Light the hearth and build the working camp | hearth, expand camp, storehouse ×3, expand east, 3 axes, cooker, saw, first survivor (no works orders) | 106/42/9/0/0 | 157 / 158.1 | 11.2 / 11.2 / 11.2 | 22.4 min | 1 × [1] | none in L1 |
+| W1-L02 | M1-Dec11 | Raise the watchtower and drill stone | `quarry_drill` 10w+12s, `watchtower` 12w+10s | 93/77/22/0/0 | 192 / 215.0 | 12.0 / 12.0 / 12.0 | 24.0 min | 2 × [1,1] | clock arms when the tower is built |
+| W1-L03 | M1-Dec11 | Stock the camp | — | 100/77/31/0/0 | 208 / 250.9 | 13.5 / 13.5 / 13.5 | 27.0 min | 3 × [2,1,1] | 3 / 1, gate 26 |
+| W1-L04 | M1-Dec11 | Planks and blocks enter the bill; five axes | `orbit_upgrade_5` 12s+4m | 94/84/34/2/2 | 216 / 264.4 | 14.5 / 14.7 / 14.7 | 29.0 min | 3 × [2,1,1] | 3 / 1 |
+| W1-L05 | M1-Dec11 | Shore up the camp | — | 107/82/34/6/4 | 233 / 284.3 | 15.3 / 15.2 / 15.3 | 30.6 min | 3 × [2,1,1] | 3 / 1 |
+| W1-L06 | post-Dec11 | A second survivor joins the crew | `survivor_recruit` 8w (NS4) | 123/88/38/9/6 | 264 / 323.2 | 16.0 / 16.1 / 16.4 | 32.0 min | 4 × [2,2,1,1] | 3 / 1 |
+| W1-L07 | post-Dec11 | Automate meal service | `meal_conveyor` 10w+6s | 131/98/40/13/9 | 291 / 353.9 | 17.0 / 17.0 / 17.2 | 34.0 min | 4 × [2,2,1,1] | 3 / 1 |
+| W1-L08 | post-Dec11 | Seven axes | `orbit_upgrade_7` 12s+6m | 120/103/46/17/11 | 297 / 373.6 | 17.7 / 17.8 / 18.0 | 35.4 min | 4 × [2,2,2,1] | 3 / 1 |
+| W1-L09 | post-Dec11 | Connect storehouse supply | `supply_conveyors` 16w+12s | 134/101/41/20/14 | 310 / 378.6 | 18.8 / 18.8 / 19.2 | 37.6 min | 5 × [2,2,2,2,1] | 3 / 1 |
+| W1-L10 | post-Dec11 | Garage and snow truck | `snow_garage` 18w+12s, `snow_truck` 24w+16s (no surcharge) | 158/115/40/24/16 | 353 / 417.4 | 20.2 / 20.3 / 20.4 | 40.4 min | 5 × [2,2,2,2,1] | 3 / 1; truck blades (VC02) |
 
-| Level | Goal (what the player sees) | Unlocks | Bill (bundles) | Model / p90 min | Demands × goods | Raid state | FTUE | New system |
-|---|---|---|---|---|---|---|---|---|
-| W1-L01 | Light the hearth and build the working camp | hearth, expand camp, storehouse ×3 tiers, expand east, watchtower, 3 axes, cooker, saw, drill, first survivor; owl roost (code) | 128 wood, 64 stone, 9 meat | 13.7 / 13.7 | 1 × 1 | None until the watchtower is built, then the clock arms (first warning ≥ 1200 s later, normally in L2) | Yes | N (needs FV1) |
-| W1-L02 | First camp works order | 2 works orders | 89 wood, 69 stone, 28 meat | 12.0 / 12.0 | 2 × 1 | Armed; first raid: 3 raiders, 1 alpha, gate 26 HP | Yes | Y: NS1-3 |
-| W1-L03 | Second camp works order | 2 works orders | 85 wood, 65 stone, 27 meat | 12.5 / 13.0 | 3 × 1 | Armed; 3 / 1; quiet gap 2100–3000 s | Yes | Y: NS1-3 |
-| W1-L04 | Planks and blocks enter the bill; five axes | `orbit_upgrade_5` (3 → 5 axes) + 2 works orders | 65 wood, 60 stone, 28 meat, 20 planks, 14 blocks | 13.7 / 13.8 | 3 × 1 | Armed; 3 / 1 | — | Y: NS1-3 |
-| W1-L05 | Processed-goods works order | 2 works orders | 77 wood, 57 stone, 29 meat, 24 planks, 16 blocks | 14.5 / 14.5 | 3 × 1 | Armed; 3 / 1 | — | Y: NS1-3 |
-| W1-L06 | A second survivor joins the crew | `survivor_recruit` (8 wood) + 2 works orders | 95 wood, 64 stone, 32 meat, 27 planks, 18 blocks | 15.5 / 15.7 | 4 × 1 | Armed; 3 / 1 | — | Y: NS1-4 |
-| W1-L07 | Automate meal service | `meal_conveyor` (10 wood, 6 stone) + 2 works orders | 104 wood, 75 stone, 35 meat, 30 planks, 20 blocks | 16.2 / 16.5 | 4 × 1 | Armed; 3 / 1 | — | Y: NS1-3 |
-| W1-L08 | Seven axes | `orbit_upgrade_7` (5 → 7 axes) + 2 works orders | 97 wood, 84 stone, 42 meat, 31 planks, 21 blocks | 17.5 / 17.5 | 4 × 1 | Armed; 3 / 1 | — | Y: NS1-3 |
-| W1-L09 | Connect storehouse supply | `supply_conveyors` (16 wood, 12 stone) + 2 works orders | 115 wood, 85 stone, 36 meat, 31 planks, 21 blocks | 17.8 / 18.3 | 5 × 1 | Armed; 3 / 1 | — | Y: NS1-3 |
-| W1-L10 | Garage and snow truck | `snow_garage` (18 wood, 12 stone), `snow_truck` (24 wood, 16 stone) + 2 works orders | 136 wood, 97 stone, 35 meat, 30 planks, 20 blocks | 18.8 / 19.3 | 5 × 1 | Armed; 3 / 1; truck blades can cut raiding wolves (VC02) | — | Y: NS1-3 (+ FV4) |
+Bill, wood-eq, p50 and model minutes all strictly rise L1 → L10 (verifier guards G-rise).
 
-**Difficulty from level to level.** Modelled minutes rise every level from L2 to L10 (12.0 → 18.8), demand counts never fall (2 → 5), and the two processed types arrive at L4. The raw bill rises every level from L3 to L10 (177 → 318 raw bundles). There are two dips:
-- L1 → L2 (201 → 186): L1 contains the whole tutorial build-out.
-- L2 → L3 (186 → 177): the raw bill drops while time still rises (12.0 → 12.5), because L3 has 3 demands to L2's 2.
+## Camp state (start and end of each level)
 
-T85's DC guards compare whole bands, not single levels, so these dips are allowed. See **Q3** below.
+The JSON now has `start_state` (before anything in the level is bought) and `end_state` (after the level-up), replacing `camp_state_during_level`.
 
-## Level detail
+| Level | Axes start → end | Survivors | Watchtower | expansion_2 | Meal belt | Supply belts | Truck |
+|---|---|---|---|---|---|---|---|
+| L1 | 1 → 3 | 0 → 1 | no → no | no → yes | no | no | no |
+| L2 | 3 | 1 | no → yes | yes | no | no | no |
+| L3 | 3 | 1 | yes | yes | no | no | no |
+| L4 | 3 → 5 | 1 | yes | yes | no | no | no |
+| L5 | 5 | 1 | yes | yes | no | no | no |
+| L6 | 5 | 1 → 2 | yes | yes | no | no | no |
+| L7 | 5 | 2 | yes | yes | no → yes | no | no |
+| L8 | 5 → 7 | 2 | yes | yes | yes | no | no |
+| L9 | 7 | 2 | yes | yes | yes | no → yes | no |
+| L10 | 7 | 2 | yes | yes | yes | yes | no → yes |
 
-The items on each level's bill are in the JSON (`levels[].items`). Every works order (`Ln_project_k`) is a T85 time-budget bill, with the bill split evenly across 2 orders.
+## Level-up pad pieces (Q4, for Loom)
 
-### W1-L01: Light the hearth and build the working camp
-- **Outcome:** a warm, expanded camp with a three-tier storehouse, a cooker, saw and drill, a watchtower, 3 orbiting axes, a rescued survivor making wood deliveries, a first meal sold at the north counter, and the Continue button.
-- **Unlocks (all of these exist in 0.10.8):** `center_hearth` 20w; `expansion_1` 12w+6s; `storage_wood` 10w; `storage_stone` 8w+6s; `storage_meat` 7w+5m; `expansion_2` 15w+10s; `watchtower` 12w+10s; `orbit_upgrade` 6s+4m; `camp_cooker` 12w+8s; `saw_bench` 14w+6s; `quarry_drill` 10w+12s; `survivor_plot` 8w (field_progression.gd:116, :118-129).
-- **Bill:** 128 wood, 64 stone, 9 meat (T85 L1 = the code offers).
-- **Prerequisites:** a fresh profile at SAVE_VERSION 17 (field_inventory.gd:21). Purchase order follows `PREREQUISITES` (field_progression.gd:83-92): hearth → expand camp → storehouse tiers → expand east → tower, axes and cooker → saw → drill.
-- **Exit:** `ready_to_continue` (field_settlement.gd:229-234) requires the 11 offers, plus rescued, worker_deliveries > 0, served > 0, processed wood and stone > 0, **and owl_hits > 0**. Then the player presses Continue.
-- **Code delta:** the owl costs 6 meat bundles (`OWL_MEAT`, field_crew.gd:5) and is required by the exit check, but T85's L1 bill leaves it out. So the real meat cost in 0.10.8 is 15, not 9. See **Q1**.
-- **Raid state:** none until the watchtower is built (FV1). The first warning comes ≥ 1200 s after that. At 13.7 modelled minutes (822 s), L1 normally ends before the first warning.
-- **FTUE beats.** These use the existing hint chain (field_settlement_loop.gd ~440-500) and HUD objective order (field_hud_objective.gd:15-25).
-  1. Move and chop (the axe orbits automatically).
-  2. "Build hearth": 20 wood. T85 hand rate with 1 axe is 15.4 b/min, about 78 s of gathering.
-  3. Expand camp → build the storehouse.
-  4. Hunt meat, then cook and stock the north counter, and serve the first customer.
-  5. "Rescue survivor · 80 wood at the southwest plot".
-  6. Tower and extra axes → saw → drill.
-  7. "Befriend the owl" → "Meet a wolf outside camp with your owl".
-  8. "Let the survivor deliver wood to the storehouse".
-  9. Continue.
+Each works-order pad, when fully paid, spawns one visible piece (`items[].visible_piece`). Existing props are reused wherever possible.
 
-  The targets *first action < 10 s* and *hearth funded < 90 s* come from Alfred's earlier brief, not from Kaleb (PROPOSED). The T85 model's ~78 s fits inside 90 s.
-- **Acceptance AT-W1-L01:**
-  - **Headless.** Start a fresh v17 profile through the build-order route and pay every offer once. Pass if all of these hold:
-    - the total debit is exactly 128w/64s/9m, plus 6m for the owl while Q1 is open;
-    - `ready_to_continue` becomes true only after the last receipt;
-    - `enter_next_level` sets level 2 exactly once;
-    - a second call returns false;
-    - a cold reload keeps level 2 and the balances;
-    - no `raid_warning` event fires before `watchtower` completes (FV1).
-  - **Fold7.** From a fresh install: the first move or chop is within 10 s; the hearth is funded within 90 s; Continue is reached within 27.4 min (2 × 13.7).
+| Pad | Piece | Art |
+|---|---|---|
+| L2_project_1 | log stack beside the storehouse | REUSE station_kit `wood` + `pad_stock` |
+| L2_project_2 | stone pile on the quarry path | REUSE station_kit `stone` |
+| L3_project_1 | meat drying rack by the cooker | REUSE station_kit `fishing_rack` + `meat` |
+| L3_project_2 | firewood ring around the hearth | REUSE station_kit `wood` |
+| L4_project_1 | plank stack beside the saw | REUSE station_kit `planks` |
+| L4_project_2 | block stack beside the drill | REUSE station_kit `blocks` |
+| L5_project_1 | reinforced palisade section, south fence | REUSE assets/field_camp `snowbound_palisade` |
+| L5_project_2 | cargo crate stack in the yard | REUSE station_kit `cargo_crate` |
+| L6_project_1 | crew lean-to shelter | **NEW** |
+| L6_project_2 | crew work table | REUSE station_kit `processing_counter` |
+| L7_project_1 | meal crate stack at the north counter | REUSE station_kit `meal` + `cargo_crate` |
+| L7_project_2 | lantern post pair on the north path | **NEW** |
+| L8_project_1 | axe rack holding the spare axes | **NEW** (reuse the existing axe mesh) |
+| L8_project_2 | iron hinges and latch on the gate | REUSE assets/field_camp `snowbound_hinges` + `snowbound_latch_keeper` |
+| L9_project_1 | plank-and-block bay beside the storehouse | REUSE station_kit `planks` + `blocks` + `pad_stock` |
+| L9_project_2 | side hatches on the storehouse | REUSE station_kit `storehouse_hatches` |
+| L10_project_1 | fuel canister rack at the garage | REUSE station_kit `fuel_canister` |
+| L10_project_2 | cleared truck apron with cargo crates | REUSE station_kit `cargo_crate` |
 
-### W1-L02: First camp works order (FTUE)
-- **Outcome:** the player funds two works-order pads and serves 2 customers, and the level goes up. **What the orders visibly build is open (Q4).**
-- **Unlocks:** works orders 1 and 2: 45w+35s+14m and 44w+34s+14m.
-- **Bill:** 89 wood, 69 stone, 28 meat. Prerequisite: W1-L01 complete.
-- **Raid state:** armed. The first raid normally lands in this level: 3 raiders, 1 alpha, gate 26 HP.
-- **FTUE beats (new prompt text, NS1 scope; draft copy):**
-  - "Level 2: fund the camp works orders."
-  - On the first warning: "Wolves heading for <camp> in 5:00. Get back and defend". This uses the existing 300 s warning with sound and a visible muted cue.
-  - After the raid: "Repair damaged buildings. Small damage is free".
-- **Acceptance AT-W1-L02:**
-  - **Headless.** Pass if each pad accepts only its own bill, exactly. A part-paid pad keeps its contribution across a cold reload. The level goes up once, only after both pads are paid and 2 demands are served. The first raid spawns 3 raiders, of which exactly 1 is an alpha. No site takes damage before the 300 s warning ends.
-  - **Fold7.** The level completes in ≤ 24.0 min.
+New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6–L8 ones are post-Dec 11. Kaleb's security rule applies: no model binaries in the public repo.
 
-### W1-L03: Second camp works order (FTUE)
-- **Unlocks:** works orders 43w+33s+14m and 42w+32s+13m.
-- **Bill:** 85 wood, 65 stone, 27 meat. Demands: 3 × 1.
-- **Raid:** 3 / 1. The quiet gap after the previous raid is 2100–3000 s (FV2).
-- **FTUE beat:** "Serve 3 customers this level"; then "Tip: the survivor brings wood while you hunt". The FTUE ends here.
-- **Acceptance AT-W1-L03:**
-  - **Headless.** Pass if the L1–3 bills contain no planks or blocks. The measured quiet gap between consecutive raids falls in [2100, 3000] s. The level goes up only after 3 served demands.
-  - **Fold7.** The level completes in ≤ 25.0 min.
+## Test harness (all AT-W1 tests)
 
-### W1-L04: Planks and blocks; five axes
-- **Unlocks:** `orbit_upgrade_5` (12s+4m, field_progression.gd:13-18) takes the orbit from 3 to 5 axes. Planks and blocks enter bills from this level. Works orders: 33w+24s+12m+10pl+7bl and 32w+24s+12m+10pl+7bl.
-- **Bill:** 65 wood, 60 stone, 28 meat, 20 planks, 14 blocks.
-- **Prerequisites:** W1-L03; `orbit_upgrade` owned; saw and drill owned (L1).
-- **Raid:** 3 / 1.
-- **Acceptance AT-W1-L04:**
-  - **Headless.** Pass if buying `orbit_upgrade_5` debits exactly 12s+4m and gives 5 orbiting tools. The works pads accept planks and blocks drawn from stock, debited once each (NS2).
-  - **Fold7.** 5 axes are visible. The level completes in ≤ 27.4 min.
+- **Headless:** `godot --headless --path HavenlineLevel1 --fixed-fps 60 -s res://tests/qa_w1_lNN_level.gd -- --seed=<113000+L> --fixture=<fixture>`. Scripts and fixtures are **TO-BUILD (Forge)**. Fixtures live in `HavenlineLevel1/tests/fixtures/w1_lNN_start_v18.json`, generated by running the previous level's script to its level-up and saving (so each one is reproducible from the one before).
+- **Common headless pass clauses** (each level adds its own):
+  - **H1 pads:** each pad accepts only its own JSON bill (stored integers), rejects other kinds and overpay; a part-paid pad keeps its remainder across a cold reload with no double debit or credit.
+  - **H2 level-up:** `settlement.level` becomes L+1 only after every item in the level is paid **and** `served` has risen by the level's demand count with the frozen order sizes; the commit happens once; a second call returns false.
+  - **H3 raid fixture (L2+):** the fixture forces `raid_warning` at simulation time t = 120 s (L2: right after the tower completes); the raid starts at t = 420 s with `raiders == 3` and `alphas == 1`; no `Clock.MAX_HP` site loses HP during the 300 s warning; after the raid, the next quiet gap drawn with the seed is in [2100, 3000] s; the level-up leaves the raid clock's remaining seconds unchanged.
+  - **H4 save:** after process exit and load, `version == 18`, the level and every balance are unchanged.
+  - **H5 pieces:** each paid pad's `visible_piece.id` exists in the camp layout with `visible == true` (state, not pixels), and survives the reload.
+  - **H6 pledge:** no purchase, ad or SKU string is emitted, and `enter_next_level` does not read elapsed time.
+  - **Evidence:** runtime SHA, this branch's SHA, sha256 of the JSON and fixture, seed, and the script's PASS/FAIL lines. The existing `qa_level1_completion.py` runner already binds a commit manifest and should be reused for this.
+- **Fold7 (Galaxy Z Fold7, 1080×2520):** a QA build at the target SHA. Start from the named fixture (loaded with the debug-only fixture loader, TO-BUILD) or a fresh install. Record screen video and a per-frame frametime CSV from the first controllable frame `t0`.
+  - **Common pass clauses:** level == L+1 at `t ≤` the 2× cap; **no frame > 50.000 ms once the player can move**; the share of frames over the **16.6667 ms** budget is reported (not waived, not a pass threshold); no purchase or ad prompt; every new pad piece present (logged state).
+  - **Camera** for any still: the shipped field camera per `comparison_render_setup` in the #116 freeze: `field_opening`, orthographic, 13.0 m at zoom 1.0, offset (7, 11, 11), 1080×2520.
+  - **Evidence:** the video and CSV sha256s, the build SHA, and the fixture sha256.
+- **Visual judgements are gone as pass clauses.** L04, L06, L07 and L10 now pass on state; stills are captured as evidence against the named #116 references (path + sha256 on `compass/reference-freeze-2026-11-30` @ `6a5b0bd8`):
+  - L04, L08 axes: `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-axe-upgrade.mp4`, sha256 `23e9bccc761ec627aa05d0d46849db51c27701842cf8b7ac987255472235af4e`
+  - Level-up pads (all): `Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-camp-purchase.mp4`, sha256 `140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760`
+  - L06 second survivor identity: `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png`, sha256 `f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa`
+  - The freeze has no conveyor or truck target, so L07 and L10 are state-only.
 
-### W1-L05: Processed-goods works order
-- **Bill:** 77 wood, 57 stone, 29 meat, 24 planks, 16 blocks (orders 39/29/15/12/8 and 38/28/14/12/8).
-- **Raid:** 3 / 1. Demands: 3 × 1.
-- **Acceptance AT-W1-L05:**
-  - **Headless.** Pass if the bill is debited exactly and survives an interrupted payment plus cold reload with no duplicate credit.
-  - **Fold7.** The level completes in ≤ 29.0 min.
+## Level detail and acceptance tests
 
-### W1-L06: A second survivor joins
-- **Unlocks:** `survivor_recruit`, 8 wood (= `SURVIVOR_BUNDLES`, field_progression.gd:116), **NS4**. Works orders: 44/32/16/14/9 and 43/32/16/13/9.
-- **Bill:** 95 wood, 64 stone, 32 meat, 27 planks, 18 blocks.
-- **Prerequisites:** W1-L05; the first survivor rescued.
-- **Raid:** 3 / 1. Demands: 4 × 1.
-- **Acceptance AT-W1-L06:**
-  - **Headless.** Pass if two distinct living survivors exist, each claims a different job with no shared reservation, and both delivery receipts settle once. After a cold reload both survivors remain.
-  - **Fold7.** Both survivors are seen working at the same time. The level completes in ≤ 31.0 min.
+### W1-L01: Light the hearth and build the working camp — target M1-Dec11
+- **Items (CODE prices):** `center_hearth` 20w; `expansion_1` 12w+6s; `storage_wood` 10w; `storage_stone` 8w+6s; `storage_meat` 7w+5m; `expansion_2` 15w+10s; `orbit_upgrade` 6s+4m; `camp_cooker` 12w+8s; `saw_bench` 14w+6s; `survivor_plot` 8w. **Bill 106w/42s/9m (157).**
+- **Prerequisites:** a fresh install. Order per `PREREQUISITES` (field_progression.gd:83-92, unchanged): hearth → expand camp → storehouse tiers → expand east → axes and cooker → saw.
+- **Exit (F23, PROPOSED):** `ready_to_continue` when the 9 offers above are paid **and** rescued, `worker_deliveries > 0`, `served > 0`, `processed_wood > 0`. Dropped from 0.10.8 (field_settlement.gd:229-235): watchtower and quarry_drill (now L2), `processed_stone` (needs the drill), `owl_hits` (Q1). Saves that already reached level 2 under the old rule keep it.
+- **Optional:** the owl (never billed, never required).
+- **Raids:** none (no tower yet, FV1).
+- **FTUE beats** (existing hint chain, field_settlement_loop.gd ~440-500; Forge drops the tower, drill and owl beats from the L1 chain): move and chop → "Build hearth" (20 wood, about 78 s at 15.4 b/min) → expand camp → storehouse → expand east → cook and serve the first customer → "Rescue survivor · 80 wood" → extra axes → saw → survivor delivers wood → Continue.
+- **AT-W1-L01 headless** — `qa_w1_l01_level.gd` (TO-BUILD; extends `qa_level1_completion.gd`), seed 113001, fixture: empty profile. Pay the 10 items in prerequisite order. Pass iff: total debit exactly 106w/42s/9m; `ready_to_continue` false until the last exit item, then true, with `owl_hits == 0`; `quarry_drill` and `watchtower` offers are not open in L1; H2 (level 2 once; second call false); H4 (v18); no `raid_warning` or `raid_started` at any t in L1; H6.
+- **AT-W1-L01 Fold7** — fresh install of the target SHA, no backup restore. Steps: 1) move, 2) chop until the hearth is funded, 3) buy items in order, 4) cook and serve 1 order, 5) rescue the survivor and let it deliver wood, 6) saw one plank, 7) Continue. Pass iff `level == 2` at `t ≤ 1344.0 s` (22.4 min) and the common clauses. Recorded, not pass clauses until Kaleb ratifies: first move or chop ≤ 10.000 s; hearth complete ≤ 90.000 s.
 
-### W1-L07: Automate meal service
-- **Unlocks:** `meal_conveyor`, 10w+6s (exists). Works orders: 47/35/18/15/10 and 47/34/17/15/10.
-- **Bill:** 104 wood, 75 stone, 35 meat, 30 planks, 20 blocks.
-- **Prerequisites:** W1-L06; cooker owned.
-- **Raid:** 3 / 1. Demands: 4 × 1.
-- **Acceptance AT-W1-L07:**
-  - **Headless.** Pass if, after purchase, a meal travels from the cooker to the counter with no player carry, and one served demand banks one payment.
-  - **Fold7.** The belt is visible and moving. The level completes in ≤ 32.4 min.
+### W1-L02: Raise the watchtower and drill stone — M1-Dec11
+- **Items:** `L2_project_1` 36w/28s/11m (log stack); `L2_project_2` 35w/27s/11m (stone pile); `quarry_drill` 10w+12s; `watchtower` 12w+10s. **Bill 93w/77s/22m (192).**
+- **Prerequisites:** W1-L01 complete; saw (L1) for the drill; expansion_2 (L1) for the tower.
+- **Raids:** the clock arms when the tower completes (FV1). First warning 1200 s later, normally in L3.
+- **FTUE:** "Fund the works order" → "Build the drill" → "Raise the watchtower" → "Repair damaged buildings. **Damage of 10% or less is free.**"
+- **AT-W1-L02 headless** — `qa_w1_l02_level.gd`, seed 113002, fixture `w1_l02_start_v18.json`. H1–H6 with 2 demands [1,1]. Also: `processed_stone` rises after the drill; H3 runs with the warning forced at t = tower complete + 120 s; a site at 90% HP repairs for 0, one at 80% HP costs `ceil(0.35 × price × 0.2)`.
+- **AT-W1-L02 Fold7** — fixture `w1_l02_start_v18.json` (or Continue from a passing L01). Steps: fund both pads, build the drill and tower, serve 2 orders, defend the forced raid. Pass iff `level == 3` at `t ≤ 1440.0 s` + common clauses.
 
-### W1-L08: Seven axes
-- **Unlocks:** `orbit_upgrade_7`, 12s+6m (5 → 7 axes). Works orders: 49/36/18/16/11 and 48/36/18/15/10.
-- **Bill:** 97 wood, 84 stone, 42 meat, 31 planks, 21 blocks.
-- **Prerequisite:** W1-L07.
-- **Raid:** 3 / 1. Demands: 4 × 1.
-- **Acceptance AT-W1-L08:**
-  - **Headless.** Pass if the debit is exactly 12s+6m and gives 7 orbiting tools.
-  - **Fold7.** The level completes in ≤ 35.0 min.
+### W1-L03: Stock the camp — M1-Dec11
+- **Items:** `L3_project_1` 50w/39s/16m (drying rack); `L3_project_2` 50w/38s/15m (firewood ring). **Bill 100w/77s/31m (208).**
+- **AT-W1-L03 headless** — `qa_w1_l03_level.gd`, seed 113003, fixture `w1_l03_start_v18.json`. H1–H6 with 3 demands [2,1,1]. The quiet gap is measured by advancing the **simulation** clock from raid end to the next warning: in [2100, 3000] s (FV2). Not attempted on device.
+- **AT-W1-L03 Fold7** — fixture `w1_l03_start_v18.json`. Fund both pads, serve 3 orders, defend the forced raid. Pass iff `level == 4` at `t ≤ 1620.0 s` + common clauses.
 
-### W1-L09: Connect storehouse supply
-- **Unlocks:** `supply_conveyors`, 16w+12s (exists). Works orders: 50/37/18/16/11 and 49/36/18/15/10.
-- **Bill:** 115 wood, 85 stone, 36 meat, 31 planks, 21 blocks.
-- **Prerequisites:** W1-L08; cooker and advanced storehouse owned.
-- **Raid:** 3 / 1. Demands: 5 × 1.
-- **Acceptance AT-W1-L09:**
-  - **Headless.** Pass if one warehouse item reaches a machine hopper unattended, and a blocked receiver holds the load and then resumes with no loss.
-  - **Fold7.** The level completes in ≤ 35.6 min.
+### W1-L04: Planks and blocks; five axes — M1-Dec11
+- **Items:** `L4_project_1` 47w/36s/15m/1pl/1bl (plank stack); `L4_project_2` same (block stack); `orbit_upgrade_5` 12s+4m. **Bill 94w/84s/34m/2pl/2bl (216).**
+- **Prerequisites:** W1-L03 complete; `orbit_upgrade` (L1).
+- **AT-W1-L04 headless** — `qa_w1_l04_level.gd` (reuses `qa_orbit.gd` helpers), seed 113004, fixture `w1_l04_start_v18.json` (axes 3, saw and drill owned). `orbit_upgrade_5` debits exactly 12 stone bundles + 4 meat bundles and sets the axe count to 5. Planks and blocks are drawn from stock once (stock before − bill = stock after; no second debit on reload). H1–H6 with 3 demands [2,1,1].
+- **AT-W1-L04 Fold7** — fixture `w1_l04_start_v18.json`. Buy the axes, saw and drill the needed pieces, fund both pads, serve 3 orders. Pass iff logged `axes == 5` after the purchase, `level == 5` at `t ≤ 1740.0 s` + common clauses. Evidence: a still at the field camera 2 s after the upgrade, filed against `B-axe-upgrade.mp4` (sha256 above).
 
-### W1-L10: Garage and snow truck
-- **Unlocks:** `snow_garage` 18w+12s, then `snow_truck` 24w+16s (both exist). The garage door replaces a fence section, and both walk gates stay. Works orders: 47/35/18/15/10 and 47/34/17/15/10.
-- **Bill:** 136 wood, 97 stone, 35 meat, 30 planks, 20 blocks.
-- **Prerequisites:** W1-L09; east expansion and advanced storehouse owned; garage before truck.
-- **Code delta (FV4):** both conveyors are bought before the garage (L7, L9), so 0.10.8 quotes the truck at 30w+20s (`TRUCK_AUTOMATION_INCREMENT`, field_inventory.gd:29, :233-246). T85 bills 24w+16s. See **Q2**.
-- **Raid:** 3 / 1. The truck blades may cut raiding wolves (VC02). Demands: 5 × 1.
-- **The level-up is ordinary.** Play continues into L11, with no region exit.
-- **Acceptance AT-W1-L10:**
-  - **Headless.** Pass if:
-    - the garage and truck debit exactly what the JSON says, which FV4 must make true;
-    - parking moves the cargo to the storehouse exactly once;
-    - both walk gates stay passable;
-    - the level counter goes to 11, and a cold reload keeps it.
-  - **Fold7.** The player drives out and back, and the level completes in ≤ 37.6 min.
+### W1-L05: Shore up the camp — M1-Dec11
+- **Items:** `L5_project_1` 54w/41s/17m/3pl/2bl (palisade section); `L5_project_2` 53w/41s/17m/3pl/2bl (crate stack). **Bill 107w/82s/34m/6pl/4bl (233).**
+- **AT-W1-L05 headless** — `qa_w1_l05_level.gd`, seed 113005, fixture `w1_l05_start_v18.json`. Pay 20 wood bundles into `L5_project_1`, quit, reload: remainder exactly 34w/41s/17m/3pl/2bl, no credit to `L5_project_2`, no stock refund. Then H1–H6 with 3 demands [2,1,1].
+- **AT-W1-L05 Fold7** — fixture `w1_l05_start_v18.json`. Pass iff `level == 6` at `t ≤ 1836.0 s` + common clauses.
 
-## Checks across L1–10 (Warden)
+### W1-L06: A second survivor — post-Dec11 (needs NS4)
+- **Items:** `L6_project_1` 58w/44s/19m/5pl/3bl (lean-to, NEW art); `L6_project_2` 57w/44s/19m/4pl/3bl (work table); `survivor_recruit` 8w. **Bill 123w/88s/38m/9pl/6bl (264).**
+- **AT-W1-L06 headless** — `qa_w1_l06_level.gd` (extends `qa_worker_jobs.gd` / `qa_crew_haul.gd`), seed 113006, fixture `w1_l06_start_v18.json` (one survivor rescued). Paying `survivor_recruit` creates a second survivor: distinct IDs, `hp > 0`, disjoint job slots; each delivery writes one receipt ID, and a second settle of that ID is rejected; both survive a reload. H1–H6 with 4 demands [2,2,1,1].
+- **AT-W1-L06 Fold7** — fixture `w1_l06_start_v18.json`. Pass iff in some logged frame both survivor IDs have `job != idle`, `level == 7` at `t ≤ 1920.0 s` + common clauses. Evidence still vs C2 `front.png` (sha256 above).
 
-- **V1 (data matches T85):** `git show 959c1c4296f83838fb7d6e2beb3a12328c3b3c58:sim/economy_w1_levels.csv > /tmp/t85.csv && python3 Data/levels/verify_world1_l01_l10.py /tmp/t85.csv` → 10 PASS lines and `RESULT: PASS`. Recorded: PASS.
-- **V2 (pledge):** no level, pad or prompt offers a purchase, and no timer gates a level-up.
-- **V3 ($0):** a no-spend profile reaches W1-L11 on the Fold7. Full human no-spend runs continue afterward (Kaleb Q5).
-- **V4 (raids):** across L2–10, every raid has 3 raiders including 1 alpha. Every quiet gap falls in [2100, 3000] s. No raid happens before the watchtower is built.
+### W1-L07: Automate meal service — post-Dec11
+- **Items:** `L7_project_1` 61w/46s/20m/7pl/5bl (meal crates); `L7_project_2` 60w/46s/20m/6pl/4bl (lantern posts, NEW art); `meal_conveyor` 10w+6s. **Bill 131w/98s/40m/13pl/9bl (291).**
+- **Prerequisites:** W1-L06 complete; `camp_cooker` (L1).
+- **AT-W1-L07 headless** — `qa_w1_l07_level.gd` (reuses `qa_paid_conveyors.gd`, `qa_unattended_lines.gd`), seed 113007, fixture `w1_l07_start_v18.json`. After the belt purchase, with the player ≥ 6 m from cooker and counter and `held_meal == 0`, a meal's `line_progress` rises cooker → counter and `served` rises by 1 with one cash receipt; a second receipt for that order is rejected. H1–H6 with 4 demands [2,2,1,1].
+- **AT-W1-L07 Fold7** — fixture `w1_l07_start_v18.json`. Pass iff `meal_conveyor` complete and logged `line_progress("meal")` rises over ≥ 60 consecutive frames, `level == 8` at `t ≤ 2040.0 s` + common clauses.
 
-## TBD (Forge)
+### W1-L08: Seven axes — post-Dec11
+- **Items:** `L8_project_1` 60w/46s/20m/9pl/6bl (axe rack, NEW art); `L8_project_2` 60w/45s/20m/8pl/5bl (gate fittings); `orbit_upgrade_7` 12s+6m. **Bill 120w/103s/46m/17pl/11bl (297).**
+- **Prerequisites (MD = JSON):** W1-L07 complete **and** `orbit_upgrade_5` owned (L4) (field_progression.gd:84).
+- **AT-W1-L08 headless** — `qa_w1_l08_level.gd` (reuses `qa_orbit.gd`), seed 113008, fixture `w1_l08_start_v18.json`. `orbit_upgrade_7` debits exactly 12s+6m and sets the axe count to 7. H1–H6 with 4 demands [2,2,2,1].
+- **AT-W1-L08 Fold7** — fixture `w1_l08_start_v18.json`. Pass iff logged `axes == 7`, `level == 9` at `t ≤ 2124.0 s` + common clauses.
 
-- **NS1–NS4** above (T85 TBD-F2, F22, F9, F10).
-- **FV1–FV4** value and logic changes (FV3 waits on K4; FV4 waits on Q2).
-- A headless QA script for AT-W1-L01..L10. The name and location are Forge's call.
-- The `res://` location of the level data the loader reads.
-- The visible payoff for the works-order pads (Q4). Equipment level prices are T85 TBD-F8 (COM-2 is paused).
-- Measured gather rates, walk overhead and meat rate (T85 TBD-F1, F11). Until they exist, the time checks rest on T85's model.
-- The customer arrival interval, which T85 proposes at 70 s (TBD-F9).
-- A cash sink or "score only" (TBD-F7). Cash buys nothing in L1–10.
+### W1-L09: Connect storehouse supply — post-Dec11
+- **Items:** `L9_project_1` 59w/45s/21m/10pl/7bl (storeyard bay); `L9_project_2` 59w/44s/20m/10pl/7bl (storehouse hatches); `supply_conveyors` 16w+12s. **Bill 134w/101s/41m/20pl/14bl (310).**
+- **Prerequisites:** W1-L08 complete; cooker + storage_meat (L1).
+- **AT-W1-L09 headless** — `qa_w1_l09_level.gd` (reuses `qa_unattended_lines.gd`, `qa_storage_stream.gd`), seed 113009, fixture `w1_l09_start_v18.json`. One stored wood bundle reaches the saw hopper with the player not carrying it. Disconnect the receiver: `line_load == 1`, progress frozen, stock unchanged; reconnect: the same bundle completes, the hopper rises by 1, no second debit. H1–H6 with 5 demands [2,2,2,2,1].
+- **AT-W1-L09 Fold7** — fixture `w1_l09_start_v18.json`. Pass iff one unattended delivery is logged, `level == 10` at `t ≤ 2256.0 s` + common clauses.
 
-## Conflicts
+### W1-L10: Garage and snow truck — post-Dec11
+- **Items:** `L10_project_1` 58w/44s/20m/12pl/8bl (fuel rack); `L10_project_2` 58w/43s/20m/12pl/8bl (truck apron); `snow_garage` 18w+12s; `snow_truck` 24w+16s. **Bill 158w/115s/40m/24pl/16bl (353).** No truck surcharge for new builds (Q2/FV4), even though both belts are owned.
+- **Prerequisites:** W1-L09 complete; expansion_2 + storage_meat (L1) for the garage (field_progression.gd:91, unchanged); garage before truck.
+- **AT-W1-L10 headless** — `qa_w1_l10_level.gd` (with `qa_truck_quotes.gd` updated in the same change), seed 113010, fixture `w1_l10_start_v18.json` (both belts owned). The garage debits exactly 18w+12s and the truck 24w+16s; a v17-migrated save whose `truck_quote == "automated"` still quotes 30w+20s. A park action at the garage dock moves cargo to storehouse stock once (a second park banks nothing). `field_env.travel_clear` stays true at both walk gates. H1–H6 with 5 demands [2,2,2,2,1]; `level == 11`.
+- **AT-W1-L10 Fold7** — fixture `w1_l10_start_v18.json`. Steps: buy garage and truck, drive from the dock through the south gate to a point ≥ 20 m outside the camp fence, return, park. Pass iff the truck is parked, cargo banked once, both walk gates `travel_clear`, `level == 11` at `t ≤ 2424.0 s` + common clauses.
 
-**With the earlier T12 sequence** (`world1-proposed-sequence.psv` @ `f41d6b9d`, the basis of the paused COM-3 draft; that draft file was never written to disk):
-1. **The PSV spreads the opening across slots 1–11, but T85 puts all of it in L1.** Hearth, expansions, storehouse tiers, cooker, counter sale, rescue, saw and drill are PSV slots 1–11, and the watchtower is slot 31. T85 L1 = the code's `ready_to_continue` set. *Resolution:* treat PSV slots 1–11 as L1 FTUE beats, not levels.
-2. **The PSV puts the supply conveyor at slot 13 and garage/truck at 16–17. T85 puts them at L9 and L10, and the meal conveyor at L7.** *Resolution:* follow T85.
-3. **The PSV keeps multiple survivors to slot 44 (NEEDS_SYSTEM). T85 adds the second survivor at L6.** *Resolution:* follow T85, and flag NS4 as M1 risk.
-4. **The PSV has no works-order levels.** L2, L3 and L5 have no named outcome, which conflicts with contract WP05 (every level needs a useful payoff). *Resolution:* Q4.
+## Cross-level checks
 
-**With the older 100-level docs** (`main` @ `172d3b56`):
+| ID | Script | Target | Pass iff |
+|---|---|---|---|
+| **V1 data** | `Data/levels/verify_world1_l01_l10.py` | none (data) | 10 PASS level lines; guards G-rise (bill, wood-eq, p50 and model minutes strictly rise), G-pet (no pet in any bill), G-owl (no owl in the L1 exit), G-truck (garage/truck not before L10), G-units; `RESULT: PASS` |
+| **V2 pledge** | `qa_w1_pledge_scan.gd` (TO-BUILD) | M1-Dec11 | every pad title, HUD string and prompt in L1–L10 has no IAP, ad or SKU token; `enter_next_level` reads no elapsed time |
+| **V3 $0** | Fold7 chain of the 10 Fold7 tests | both | each level within its cap, frametime logged, zero spend in the receipt log; then reaches W1-L11 |
+| **V4 raids** | `qa_w1_raid_soak.gd` (TO-BUILD; extends `qa_camp_raid.gd`), seed 113100 | M1-Dec11 | simulation-clock soak L1 → L5 (L1 → L10 post-Dec 11): no raid before the tower is built; every raid 3 / 1; every quiet gap in [2100, 3000] s; level-ups never reset the clock |
+| **V5 repair/rebuy** | `qa_w1_repair_rebuy.gd` (TO-BUILD) | M1-Dec11 | ≤ 10% missing HP repairs free; 20% missing costs `ceil(0.35 × level price × 0.2)`; a destroyed cooker rebuys at 12w+8s |
+| **V6 save v17 → v18** | `qa_w1_save_v17_to_v18.gd` (TO-BUILD; extends `qa_field_save.gd`) | M1-Dec11 | a v17 save at level 1 mid-route and one at level 2 (old exit, owl_hits > 0, automated truck quote) load as v18 with level, balances, receipts and truck quote unchanged; v18 accepts levels 3–11; a v18 save never loads into a v17 build silently |
 
-5. **Old outcomes put other content in L1–10.** `PROGRESSION_ECONOMY_GAPS.md` puts fishing at L7, crops/bread at L8, a forest link at L10, the guardian dog at L4 and the owl at L5. *Resolution:* none of these is in L1–10. The owl is in L1 (code), and fishing, crops, the dog and the gray wolf are deferred to later World 1 bands.
-6. **The cadence blueprint expects a visible hook at x3/x6/x9 and a major milestone at x0.** In L1–10, L6 (second survivor), L9 (supply belt) and L10 (truck) are visible. L3 is visible only through Q4. *Resolution:* L10 is an ordinary level-up under the looping-sandbox ruling, and Q4 gives L3 a visible payoff.
-7. **T12 FROZEN_SCOPE has Level 1 "intrinsic-ready" with `t12.level.NNN` IDs.** Here, L1 has a real exit check, and the IDs are `world_01` + local level. *Resolution:* this spec supersedes those for World 1. Old IDs stay as history, and save mapping is T14's.
-8. **The old build plan and T32 assume Level 1–100 with the Level 100 ending.** That ending is removed and World 1 loops. The T32 rename to "World 1 L1–50" is in the 10×50 package, not on main yet. *Resolution:* #114.
-9. **Old policy has three active field pets and free restoration.** Here L1–10 has the owl only, repairs cost wood and stone by damage, and destroyed items are rebought at the Level 1 price (Kaleb). *Resolution:* the Kaleb rulings win.
-10. **The Build 13 raid proposal has a 40–55 min repeat; Build 13 World-Progression puts garage and truck in L41–50.** Kaleb's rulings are a 2100–3000 s quiet gap, and T85 puts garage and truck at L10. *Resolution:* follow Kaleb and T85.
+## Existing `qa_*` suite (0.10.8 @301f835a): reuse, extend or update
 
-## Questions for Kaleb (through Alfred)
+| Existing test | Action |
+|---|---|
+| `qa_level1_completion.gd` (+ `.py` runner) | **UPDATE** for F23: `ORDER` drops `watchtower`, `EQUIPMENT` drops `quarry_drill`; no `owl_hits` or `processed_stone` requirement; keep the "old save already at level 2" case. `qa_w1_l01_level.gd` extends it and reuses the `.py` commit-manifest runner for evidence. |
+| `qa_truck_quotes.gd` | **UPDATE** for FV4: "an already automated camp receives the advanced quote" becomes standard 24w+16s for new builds; keep the stored-quote case for old saves. |
+| `qa_camp_raid.gd` | **UPDATE** for FV1/FV2 (arm on tower complete; gaps 2100/3000). Keep the 1200 s first warning and the no-hit-during-warning checks; V4 extends it. |
+| `qa_build_offer_route.gd` | **UPDATE** (likely) for the new L1 offer list. |
+| `qa_field_save.gd` | **UPDATE** for v18; V6 extends it. |
+| `qa_snow_truck.gd` | **REUSE** for L10 drive and gates; update setup if it buys the truck through L1 offers. |
+| `qa_orbit.gd` | REUSE (L04, L08). |
+| `qa_paid_conveyors.gd`, `qa_unattended_lines.gd`, `qa_storage_stream.gd` | REUSE (L07, L09). |
+| `qa_worker_jobs.gd`, `qa_autonomous_worker.gd`, `qa_crew_haul.gd`, `qa_field_hearth.gd` | REUSE (L01 survivor and hearth); L06 extends for NS4. |
+| `qa_field_context.gd` | unchanged (desktop p95 budget; not the Fold7 frame rule). |
 
-- **Q1. Is the owl required to finish L1?** 0.10.8 needs an owl hit (6 meat), but T85's bill leaves it out. **Recommend:** keep the owl roost in L1 as optional and drop `owl_hits` from the new L1 exit. That keeps the T85 bill and avoids a mandatory pet (T12 sequence review). The alternative is to keep it required and add 6 meat to the L1 bill in T85 rev 3.1.
-- **Q2. Truck price at L10.** The code charges 6 more wood and 4 more stone when both conveyors come before the garage, and T85's order always triggers that. **Recommend:** remove the premium for new purchases and keep quotes already locked in old saves, so L10 costs 24w+16s as modelled.
-- **Q3. "Harder every level".** Time and demands rise every level from L2. The bill size dips at L2 and L3 because L1 holds the whole tutorial. **Recommend:** accept it. The alternative is a T85 retune so the bill also never drops.
-- **Q4. What do the L2–L10 works orders build?** **Recommend:** for Dec 11, plain works-order pads that level you up, each adding a visible stockpile or camp piece. Bind them to real equipment level-ups once T11 (COM-2) resumes. The alternative is to hold L2, L3 and L5 until T11 is designed.
-- **K4 (already open):** keep L1–10 raids at 3 wolves with 1 alpha. **Recommend:** yes.
+## Warden's review: status per test
+
+| Level | Test | Script / procedure | Warden (e5f3daed) | Now |
+|---|---|---|---|---|
+| L01 | headless | `qa_w1_l01_level.gd` (extends qa_level1_completion) | PARTIAL | fixed: script, seed, fps, fixture, frozen bill (Q1 closed), no-raid-in-L1, v18, extend not fork |
+| L01 | Fold7 | fresh install, 7 steps, 1344.0 s | PARTIAL | fixed: steps, recording, frame rule; 10 s / 90 s kept as recorded until Kaleb ratifies |
+| L02 | headless | `qa_w1_l02_level.gd` | PARTIAL | fixed: fixture, raid fixture, frozen demands, "damage" = `Clock.MAX_HP` sites, repair threshold 10% |
+| L02 | Fold7 | fixture, 1440.0 s | PARTIAL | fixed |
+| L03 | headless | `qa_w1_l03_level.gd` | PARTIAL | fixed: gap on simulation clock; level-up asserted |
+| L03 | Fold7 | fixture, 1620.0 s | PARTIAL | fixed; no gap on device |
+| L04 | headless | `qa_w1_l04_level.gd` | PARTIAL | fixed: axe count field, single debit, level-up |
+| L04 | Fold7 | fixture, 1740.0 s | NOT TESTABLE | fixed: state `axes == 5`; still vs B-axe-upgrade.mp4 as evidence |
+| L05 | headless | `qa_w1_l05_level.gd` | PARTIAL | fixed: exact interrupted-payment steps, level-up |
+| L05 | Fold7 | fixture, 1836.0 s | PARTIAL | fixed |
+| L06 | headless | `qa_w1_l06_level.gd` | PARTIAL | fixed in spec; blocked on NS4 (post-Dec 11) |
+| L06 | Fold7 | fixture, 1920.0 s | NOT TESTABLE | fixed: `job != idle` for both IDs in one frame |
+| L07 | headless | `qa_w1_l07_level.gd` | PARTIAL | fixed: `line_progress`, receipt once, level-up |
+| L07 | Fold7 | fixture, 2040.0 s | NOT TESTABLE | fixed: logged `line_progress` over 60 frames |
+| L08 | headless | `qa_w1_l08_level.gd` | PARTIAL | fixed: MD/JSON prerequisite agree, level-up |
+| L08 | Fold7 | fixture, 2124.0 s | PARTIAL | fixed: `axes == 7` from state |
+| L09 | headless | `qa_w1_l09_level.gd` | PARTIAL | fixed: item, hopper, block/resume observables |
+| L09 | Fold7 | fixture, 2256.0 s | PARTIAL | fixed |
+| L10 | headless | `qa_w1_l10_level.gd` | PARTIAL | fixed: frozen 24w+16s (Q2), park/cargo once, `travel_clear`, qa_truck_quotes updated together |
+| L10 | Fold7 | fixture, route ≥ 20 m, 2424.0 s | NOT TESTABLE | fixed: route and end state defined |
+
+MD/JSON mismatches: L08 prerequisite now agrees; `camp_state_during_level` split into `start_state` / `end_state`; repair threshold is one number (0.10) in both files; owl resolved by Q1 (not in any bill or exit); `raid.armed` is now machine-readable (`armed_at_start` + `arms_when`). Units are stated per kind.
+
+Every result is still blocked on its target build existing: no AT-W1 test can be scored on 0.10.8 except V1.
+
+## Conflicts (unchanged from e5f3daed except where noted)
+
+1. The earlier T12 PSV spreads the opening across slots 1–11; T85 puts it in L1. *Resolution:* those slots are L1 FTUE beats.
+2. The PSV puts the supply belt at slot 13 and garage/truck at 16–17; T85 rev 4 puts them at L9 and L10. *Resolution:* follow T85.
+3. The PSV keeps multiple survivors until slot 44; T85 adds the second at L6. *Resolution:* follow T85; NS4 is post-Dec 11.
+4. The PSV has no works-order levels. *Resolution:* Q4 closed; each pad adds a piece.
+5. Old 100-level outcomes put fishing, crops, dog and owl in L1–10. *Resolution:* none are; the owl is an optional L1 pet.
+6. The cadence blueprint wants visible hooks at x3/x6/x9. *Resolution:* L3 drying rack/firewood ring, L6 survivor, L9 belts; L10 is ordinary.
+7. T12 FROZEN_SCOPE IDs `t12.level.NNN`. *Resolution:* superseded by `world_01` + local level; save mapping is T14's.
+8. The Level 100 ending. *Resolution:* removed; World 1 loops (#114).
+9. Old policy: three active pets and free restoration. *Resolution:* pets optional; repairs free only ≤ 10%.
+10. Build 13 put garage/truck in L41–50. *Resolution:* L10 per T85 rev 4 and Kaleb's steering.
+11. **New:** T85 rev 4 moved expansion_2 to L2, which the code cannot do. *Resolution:* rev 4.1 above; T85 needs a matching patch.
+
+## Open items
+
+- **Kaleb (through Alfred):** (a) the watchtower now opens in L2, so Level 1 has no raids; (b) ratify or drop the L1 "first action ≤ 10 s, hearth ≤ 90 s" targets; (c) confirm "much later" = a later level (T85's reading).
+- **Alfred:** L6–L10 after Dec 11 (Forge estimate).
+- **Compass/T85:** patch the economy doc and CSV to rev 4.1 for L1–L3.

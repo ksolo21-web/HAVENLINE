@@ -1,1030 +1,1482 @@
 {
-  "schema": "havenline.world_levels.v1 (PROPOSED; no loader exists in 0.10.8)",
-  "status": "DRAFT for Forge (Dec 11 M1). Doc/data only. Not wired to any runtime.",
-  "source": {
-    "economy": "origin/compass/t85-economy-2026-11-30 @ 959c1c4296f83838fb7d6e2beb3a12328c3b3c58 (sim/economy_w1.json, sim/economy_w1_levels.csv)",
-    "code": "origin/alfred/t10-0108-save-regress-2026-11-30 @ 301f835a2065b4cc3567e27859ebca6859205a04 (HavenlineLevel1/)",
-    "world_id": "field_map_data.gd:3 WORLD_ID \"world_01\"; key fields world_id+local_level per WORLD_PROGRESSION_CONTRACT.json @ 1e04d0de"
-  },
-  "units": "bundles; 1 bundle = 10 raw units (field_progression.gd:114). planks/blocks are display bundles (1 wood or 1 stone each via saw/drill, T85 3b).",
-  "rules": {
-    "raid_quiet_gap_s": [
-      2100,
-      3000
-    ],
-    "raid_warning_s": 300,
-    "first_warning_after_tower_s": 1200,
-    "no_raid_before_watchtower_built": true,
-    "repair": "ceil(0.35 x level price x missing/max), free when <=10% missing (T85 RULE+PROPOSED)",
-    "rebuy": "Level 1 price (Kaleb Q-B)",
-    "level_time_limit": "<= 2x model minutes (T85 target)",
-    "purchases_in_gameplay": "none; no spend input exists (pledge)"
-  },
-  "levels": [
-    {
-      "level_key": "W1-L01",
-      "world_id": "world_01",
-      "local_level": 1,
-      "campaign_ordinal": 1,
-      "band": "L1-10",
-      "goal": "Light the hearth and build the working camp",
-      "bill_bundles": {
-        "wood": 128,
-        "stone": 64,
-        "meat": 9
-      },
-      "bill_total_bundles": 201,
-      "raw_equiv_bundles": 201,
-      "resource_types": 3,
-      "recipes": 0,
-      "scarcity_index": 0.97,
-      "items": [
-        {
-          "id": "center_hearth",
-          "title": "Build hearth",
-          "bill": {
-            "wood": 20
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "expansion_1",
-          "title": "Expand camp",
-          "bill": {
-            "wood": 12,
-            "stone": 6
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "storage_wood",
-          "title": "Build storehouse",
-          "bill": {
-            "wood": 10
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "storage_stone",
-          "title": "Reinforce storehouse",
-          "bill": {
-            "wood": 8,
-            "stone": 6
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "storage_meat",
-          "title": "Advance storehouse",
-          "bill": {
-            "wood": 7,
-            "meat": 5
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "expansion_2",
-          "title": "Expand east",
-          "bill": {
-            "wood": 15,
-            "stone": 10
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "watchtower",
-          "title": "Build watchtower",
-          "bill": {
-            "wood": 12,
-            "stone": 10
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "orbit_upgrade",
-          "title": "Equip extra axes (1->3)",
-          "bill": {
-            "stone": 6,
-            "meat": 4
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "camp_cooker",
-          "title": "Build cooker",
-          "bill": {
-            "wood": 12,
-            "stone": 8
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "saw_bench",
-          "title": "Build saw bench",
-          "bill": {
-            "wood": 14,
-            "stone": 6
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "quarry_drill",
-          "title": "Build quarry drill",
-          "bill": {
-            "wood": 10,
-            "stone": 12
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "survivor_plot",
-          "title": "Rescue survivor",
-          "bill": {
-            "wood": 8
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        }
-      ],
-      "customer_demands": 1,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 1,
-        "survivors": 1,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 13.7,
-        "p50": 13.7,
-        "p90": 13.7,
-        "max_allowed": 27.4
-      },
-      "t85_source_column": "CODE offers (field_progression.gd:118-129)",
-      "unlocks": [
-        "center_hearth",
-        "expansion_1",
-        "storage_wood",
-        "storage_stone",
-        "storage_meat",
-        "expansion_2",
-        "watchtower",
-        "orbit_upgrade (3 axes)",
-        "camp_cooker",
-        "saw_bench",
-        "quarry_drill",
-        "survivor_plot (first survivor)",
-        "owl_roost (6 meat, code; not in T85 bill)",
-        "counter sale"
-      ],
-      "prerequisites": [
-        "fresh profile, SAVE_VERSION 17 (field_inventory.gd:21)",
-        "in-level order per Progress.PREREQUISITES (field_progression.gd:83-92)"
-      ],
-      "exit": "Settlement.ready_to_continue (field_settlement.gd:229-234): 11 offers paid + rescued + worker_deliveries>0 + served>0 + processed_wood>0 + processed_stone>0 + owl_hits>0; then enter_next_level",
-      "new_system": false,
-      "ftue": true,
-      "code_delta": "0.10.8 also requires the owl (OWL_MEAT 6 bundles, field_crew.gd:5) via owl_hits>0; T85 L1 bill (128/64/9) omits it -> real L1 meat is 15. Kaleb Q1 / Forge.",
-      "acceptance_test": "AT-W1-L01 (Docs/Design/L1-10-level-spec.md)"
-    },
-    {
-      "level_key": "W1-L02",
-      "world_id": "world_01",
-      "local_level": 2,
-      "campaign_ordinal": 2,
-      "band": "L1-10",
-      "goal": "First camp works order",
-      "bill_bundles": {
-        "wood": 89,
-        "stone": 69,
-        "meat": 28
-      },
-      "bill_total_bundles": 186,
-      "raw_equiv_bundles": 186,
-      "resource_types": 3,
-      "recipes": 0,
-      "scarcity_index": 1.21,
-      "items": [
-        {
-          "id": "L2_project_1",
-          "title": "Camp works order 1 (level-bill project)",
-          "bill": {
-            "wood": 45,
-            "stone": 35,
-            "meat": 14
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "L2_project_2",
-          "title": "Camp works order 2 (level-bill project)",
-          "bill": {
-            "wood": 44,
-            "stone": 34,
-            "meat": 14
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        }
-      ],
-      "customer_demands": 2,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 3,
-        "survivors": 1,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 12.0,
-        "p50": 12.0,
-        "p90": 12.0,
-        "max_allowed": 24.0
-      },
-      "t85_source_column": "PROPOSED curve + CODE offer prices for named unlocks",
-      "unlocks": [
-        "camp works order x2 (level-bill projects)"
-      ],
-      "prerequisites": [
-        "W1-L01 complete"
-      ],
-      "new_system": [
-        "NS1",
-        "NS2",
-        "NS3"
-      ],
-      "ftue": true,
-      "acceptance_test": "AT-W1-L02 (Docs/Design/L1-10-level-spec.md)"
-    },
-    {
-      "level_key": "W1-L03",
-      "world_id": "world_01",
-      "local_level": 3,
-      "campaign_ordinal": 3,
-      "band": "L1-10",
-      "goal": "Second camp works order",
-      "bill_bundles": {
-        "wood": 85,
-        "stone": 65,
-        "meat": 27
-      },
-      "bill_total_bundles": 177,
-      "raw_equiv_bundles": 177,
-      "resource_types": 3,
-      "recipes": 0,
-      "scarcity_index": 1.21,
-      "items": [
-        {
-          "id": "L3_project_1",
-          "title": "Camp works order 1 (level-bill project)",
-          "bill": {
-            "wood": 43,
-            "stone": 33,
-            "meat": 14
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "L3_project_2",
-          "title": "Camp works order 2 (level-bill project)",
-          "bill": {
-            "wood": 42,
-            "stone": 32,
-            "meat": 13
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        }
-      ],
-      "customer_demands": 3,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 3,
-        "survivors": 1,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 12.5,
-        "p50": 12.8,
-        "p90": 13.0,
-        "max_allowed": 25.0
-      },
-      "t85_source_column": "PROPOSED curve + CODE offer prices for named unlocks",
-      "unlocks": [
-        "camp works order x2"
-      ],
-      "prerequisites": [
-        "W1-L02 complete"
-      ],
-      "new_system": [
-        "NS1",
-        "NS2",
-        "NS3"
-      ],
-      "ftue": true,
-      "acceptance_test": "AT-W1-L03 (Docs/Design/L1-10-level-spec.md)"
-    },
-    {
-      "level_key": "W1-L04",
-      "world_id": "world_01",
-      "local_level": 4,
-      "campaign_ordinal": 4,
-      "band": "L1-10",
-      "goal": "Planks and blocks enter the bill; five axes",
-      "bill_bundles": {
-        "wood": 65,
-        "stone": 60,
-        "meat": 28,
-        "planks": 20,
-        "blocks": 14
-      },
-      "bill_total_bundles": 187,
-      "raw_equiv_bundles": 187,
-      "resource_types": 5,
-      "recipes": 2,
-      "scarcity_index": 1.29,
-      "items": [
-        {
-          "id": "L4_project_1",
-          "title": "Camp works order 1 (level-bill project)",
-          "bill": {
-            "wood": 33,
-            "stone": 24,
-            "meat": 12,
-            "planks": 10,
-            "blocks": 7
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "L4_project_2",
-          "title": "Camp works order 2 (level-bill project)",
-          "bill": {
-            "wood": 32,
-            "stone": 24,
-            "meat": 12,
-            "planks": 10,
-            "blocks": 7
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "orbit_upgrade_5",
-          "title": "Equip 2 axes (3->5)",
-          "bill": {
-            "stone": 12,
-            "meat": 4
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        }
-      ],
-      "customer_demands": 3,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 5,
-        "survivors": 1,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 13.7,
-        "p50": 13.8,
-        "p90": 13.8,
-        "max_allowed": 27.4
-      },
-      "t85_source_column": "PROPOSED curve + CODE offer prices for named unlocks",
-      "unlocks": [
-        "orbit_upgrade_5 (5 axes)",
-        "planks and blocks in level bills"
-      ],
-      "prerequisites": [
-        "W1-L03 complete",
-        "orbit_upgrade owned (field_progression PREREQUISITES)",
-        "saw_bench + quarry_drill owned (L1) to make planks/blocks"
-      ],
-      "new_system": [
-        "NS1",
-        "NS2",
-        "NS3"
-      ],
-      "ftue": false,
-      "acceptance_test": "AT-W1-L04 (Docs/Design/L1-10-level-spec.md)"
-    },
-    {
-      "level_key": "W1-L05",
-      "world_id": "world_01",
-      "local_level": 5,
-      "campaign_ordinal": 5,
-      "band": "L1-10",
-      "goal": "Processed-goods works order",
-      "bill_bundles": {
-        "wood": 77,
-        "stone": 57,
-        "meat": 29,
-        "planks": 24,
-        "blocks": 16
-      },
-      "bill_total_bundles": 203,
-      "raw_equiv_bundles": 203,
-      "resource_types": 5,
-      "recipes": 2,
-      "scarcity_index": 1.29,
-      "items": [
-        {
-          "id": "L5_project_1",
-          "title": "Camp works order 1 (level-bill project)",
-          "bill": {
-            "wood": 39,
-            "stone": 29,
-            "meat": 15,
-            "planks": 12,
-            "blocks": 8
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "L5_project_2",
-          "title": "Camp works order 2 (level-bill project)",
-          "bill": {
-            "wood": 38,
-            "stone": 28,
-            "meat": 14,
-            "planks": 12,
-            "blocks": 8
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        }
-      ],
-      "customer_demands": 3,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 5,
-        "survivors": 1,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 14.5,
-        "p50": 14.3,
-        "p90": 14.5,
-        "max_allowed": 29.0
-      },
-      "t85_source_column": "PROPOSED curve + CODE offer prices for named unlocks",
-      "unlocks": [
-        "camp works order x2"
-      ],
-      "prerequisites": [
-        "W1-L04 complete"
-      ],
-      "new_system": [
-        "NS1",
-        "NS2",
-        "NS3"
-      ],
-      "ftue": false,
-      "acceptance_test": "AT-W1-L05 (Docs/Design/L1-10-level-spec.md)"
-    },
-    {
-      "level_key": "W1-L06",
-      "world_id": "world_01",
-      "local_level": 6,
-      "campaign_ordinal": 6,
-      "band": "L1-10",
-      "goal": "A second survivor joins the crew",
-      "bill_bundles": {
-        "wood": 95,
-        "stone": 64,
-        "meat": 32,
-        "planks": 27,
-        "blocks": 18
-      },
-      "bill_total_bundles": 236,
-      "raw_equiv_bundles": 236,
-      "resource_types": 5,
-      "recipes": 2,
-      "scarcity_index": 1.28,
-      "items": [
-        {
-          "id": "L6_project_1",
-          "title": "Camp works order 1 (level-bill project)",
-          "bill": {
-            "wood": 44,
-            "stone": 32,
-            "meat": 16,
-            "planks": 14,
-            "blocks": 9
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "L6_project_2",
-          "title": "Camp works order 2 (level-bill project)",
-          "bill": {
-            "wood": 43,
-            "stone": 32,
-            "meat": 16,
-            "planks": 13,
-            "blocks": 9
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "survivor_recruit",
-          "title": "Recruit second survivor",
-          "bill": {
-            "wood": 8
-          },
-          "exists_in_0108": false,
-          "source": "T85 survivor_recruit_wood = SURVIVOR_BUNDLES (field_progression.gd:116); multi-survivor is NEW"
-        }
-      ],
-      "customer_demands": 4,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 5,
-        "survivors": 2,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 15.5,
-        "p50": 15.5,
-        "p90": 15.7,
-        "max_allowed": 31.0
-      },
-      "t85_source_column": "PROPOSED curve + CODE offer prices for named unlocks",
-      "unlocks": [
-        "survivor_recruit (second survivor)"
-      ],
-      "prerequisites": [
-        "W1-L05 complete",
-        "first survivor rescued (L1)"
-      ],
-      "new_system": [
-        "NS1",
-        "NS2",
-        "NS3",
-        "NS4"
-      ],
-      "ftue": false,
-      "acceptance_test": "AT-W1-L06 (Docs/Design/L1-10-level-spec.md)"
-    },
-    {
-      "level_key": "W1-L07",
-      "world_id": "world_01",
-      "local_level": 7,
-      "campaign_ordinal": 7,
-      "band": "L1-10",
-      "goal": "Automate meal service",
-      "bill_bundles": {
-        "wood": 104,
-        "stone": 75,
-        "meat": 35,
-        "planks": 30,
-        "blocks": 20
-      },
-      "bill_total_bundles": 264,
-      "raw_equiv_bundles": 264,
-      "resource_types": 5,
-      "recipes": 2,
-      "scarcity_index": 1.27,
-      "items": [
-        {
-          "id": "L7_project_1",
-          "title": "Camp works order 1 (level-bill project)",
-          "bill": {
-            "wood": 47,
-            "stone": 35,
-            "meat": 18,
-            "planks": 15,
-            "blocks": 10
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "L7_project_2",
-          "title": "Camp works order 2 (level-bill project)",
-          "bill": {
-            "wood": 47,
-            "stone": 34,
-            "meat": 17,
-            "planks": 15,
-            "blocks": 10
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "meal_conveyor",
-          "title": "Automate meal service",
-          "bill": {
-            "wood": 10,
-            "stone": 6
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        }
-      ],
-      "customer_demands": 4,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 5,
-        "survivors": 2,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 16.2,
-        "p50": 16.3,
-        "p90": 16.5,
-        "max_allowed": 32.4
-      },
-      "t85_source_column": "PROPOSED curve + CODE offer prices for named unlocks",
-      "unlocks": [
-        "meal_conveyor"
-      ],
-      "prerequisites": [
-        "W1-L06 complete",
-        "camp_cooker owned (L1)"
-      ],
-      "new_system": [
-        "NS1",
-        "NS2",
-        "NS3"
-      ],
-      "ftue": false,
-      "acceptance_test": "AT-W1-L07 (Docs/Design/L1-10-level-spec.md)"
-    },
-    {
-      "level_key": "W1-L08",
-      "world_id": "world_01",
-      "local_level": 8,
-      "campaign_ordinal": 8,
-      "band": "L1-10",
-      "goal": "Seven axes",
-      "bill_bundles": {
-        "wood": 97,
-        "stone": 84,
-        "meat": 42,
-        "planks": 31,
-        "blocks": 21
-      },
-      "bill_total_bundles": 275,
-      "raw_equiv_bundles": 275,
-      "resource_types": 5,
-      "recipes": 2,
-      "scarcity_index": 1.3,
-      "items": [
-        {
-          "id": "L8_project_1",
-          "title": "Camp works order 1 (level-bill project)",
-          "bill": {
-            "wood": 49,
-            "stone": 36,
-            "meat": 18,
-            "planks": 16,
-            "blocks": 11
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "L8_project_2",
-          "title": "Camp works order 2 (level-bill project)",
-          "bill": {
-            "wood": 48,
-            "stone": 36,
-            "meat": 18,
-            "planks": 15,
-            "blocks": 10
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "orbit_upgrade_7",
-          "title": "Equip 2 axes (5->7)",
-          "bill": {
-            "stone": 12,
-            "meat": 6
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        }
-      ],
-      "customer_demands": 4,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 7,
-        "survivors": 2,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 17.5,
-        "p50": 17.3,
-        "p90": 17.5,
-        "max_allowed": 35.0
-      },
-      "t85_source_column": "PROPOSED curve + CODE offer prices for named unlocks",
-      "unlocks": [
-        "orbit_upgrade_7 (7 axes)"
-      ],
-      "prerequisites": [
-        "W1-L07 complete",
-        "orbit_upgrade_5 owned (L4)"
-      ],
-      "new_system": [
-        "NS1",
-        "NS2",
-        "NS3"
-      ],
-      "ftue": false,
-      "acceptance_test": "AT-W1-L08 (Docs/Design/L1-10-level-spec.md)"
-    },
-    {
-      "level_key": "W1-L09",
-      "world_id": "world_01",
-      "local_level": 9,
-      "campaign_ordinal": 9,
-      "band": "L1-10",
-      "goal": "Connect storehouse supply",
-      "bill_bundles": {
-        "wood": 115,
-        "stone": 85,
-        "meat": 36,
-        "planks": 31,
-        "blocks": 21
-      },
-      "bill_total_bundles": 288,
-      "raw_equiv_bundles": 288,
-      "resource_types": 5,
-      "recipes": 2,
-      "scarcity_index": 1.24,
-      "items": [
-        {
-          "id": "L9_project_1",
-          "title": "Camp works order 1 (level-bill project)",
-          "bill": {
-            "wood": 50,
-            "stone": 37,
-            "meat": 18,
-            "planks": 16,
-            "blocks": 11
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "L9_project_2",
-          "title": "Camp works order 2 (level-bill project)",
-          "bill": {
-            "wood": 49,
-            "stone": 36,
-            "meat": 18,
-            "planks": 15,
-            "blocks": 10
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "supply_conveyors",
-          "title": "Connect storehouse supply",
-          "bill": {
-            "wood": 16,
-            "stone": 12
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        }
-      ],
-      "customer_demands": 5,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 7,
-        "survivors": 2,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 17.8,
-        "p50": 18.0,
-        "p90": 18.3,
-        "max_allowed": 35.6
-      },
-      "t85_source_column": "PROPOSED curve + CODE offer prices for named unlocks",
-      "unlocks": [
-        "supply_conveyors"
-      ],
-      "prerequisites": [
-        "W1-L08 complete",
-        "camp_cooker + storage_meat owned (L1)"
-      ],
-      "new_system": [
-        "NS1",
-        "NS2",
-        "NS3"
-      ],
-      "ftue": false,
-      "acceptance_test": "AT-W1-L09 (Docs/Design/L1-10-level-spec.md)"
-    },
-    {
-      "level_key": "W1-L10",
-      "world_id": "world_01",
-      "local_level": 10,
-      "campaign_ordinal": 10,
-      "band": "L1-10",
-      "goal": "Garage and snow truck",
-      "bill_bundles": {
-        "wood": 136,
-        "stone": 97,
-        "meat": 35,
-        "planks": 30,
-        "blocks": 20
-      },
-      "bill_total_bundles": 318,
-      "raw_equiv_bundles": 318,
-      "resource_types": 5,
-      "recipes": 2,
-      "scarcity_index": 1.2,
-      "items": [
-        {
-          "id": "L10_project_1",
-          "title": "Camp works order 1 (level-bill project)",
-          "bill": {
-            "wood": 47,
-            "stone": 35,
-            "meat": 18,
-            "planks": 15,
-            "blocks": 10
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "L10_project_2",
-          "title": "Camp works order 2 (level-bill project)",
-          "bill": {
-            "wood": 47,
-            "stone": 34,
-            "meat": 17,
-            "planks": 15,
-            "blocks": 10
-          },
-          "exists_in_0108": false,
-          "source": "T85 rev 3 time-budget bill (PROPOSED)"
-        },
-        {
-          "id": "snow_garage",
-          "title": "Build snow garage",
-          "bill": {
-            "wood": 18,
-            "stone": 12
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        },
-        {
-          "id": "snow_truck",
-          "title": "Buy snow truck",
-          "bill": {
-            "wood": 24,
-            "stone": 16
-          },
-          "exists_in_0108": true,
-          "source": "CODE offer, field_progression.gd:13-18/:116/:118-129"
-        }
-      ],
-      "customer_demands": 5,
-      "goods_per_demand": 1,
-      "camp_state_during_level": {
-        "axes": 7,
-        "survivors": 2,
-        "truck": false,
-        "tower_level": 1
-      },
-      "raid": {
-        "raiders_incl_alphas": 3,
-        "alphas": 1,
-        "gate_hp": 26,
-        "armed": "only after watchtower built (L1 bill); first warning 1200 s after, 300 s warning; quiet gap 2100-3000 s"
-      },
-      "minutes": {
-        "model": 18.8,
-        "p50": 19.0,
-        "p90": 19.3,
-        "max_allowed": 37.6
-      },
-      "t85_source_column": "PROPOSED curve + CODE offer prices for named unlocks",
-      "unlocks": [
-        "snow_garage",
-        "snow_truck"
-      ],
-      "prerequisites": [
-        "W1-L09 complete",
-        "expansion_2 + storage_meat owned (L1)",
-        "garage before truck"
-      ],
-      "new_system": [
-        "NS1",
-        "NS2",
-        "NS3"
-      ],
-      "ftue": false,
-      "code_delta": "FV4: with both conveyors bought before the garage, 0.10.8 quotes the truck at 30w+20s, not the 24w+16s T85 bills.",
-      "acceptance_test": "AT-W1-L10 (Docs/Design/L1-10-level-spec.md)"
-    }
+ "schema": "havenline.world_levels.v2 (PROPOSED; no loader exists in 0.10.8)",
+ "status": "DRAFT for Forge (M1). Doc/data only. Not wired to any runtime.",
+ "source": {
+  "economy": "origin/compass/t85-economy-2026-11-30 @ 75c1089e5615eddce6214eaeb17b86f8025af63d (rev 4); L1-L3 re-tuned per Forge's code review (rev 4.1, Compass), rows in Data/levels/t85_rev4_1_w1_l01_l10.csv",
+  "code": "origin/alfred/t10-0108-save-regress-2026-11-30 @ 301f835a2065b4cc3567e27859ebca6859205a04 (HavenlineLevel1/)",
+  "reference_freeze": "origin/compass/reference-freeze-2026-11-30 @ 6a5b0bd8ed35c58b359984562f7e853fb13deef2 Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json (PR #116)",
+  "world_id": "field_map_data.gd:3 WORLD_ID \"world_01\"; key fields world_id+local_level per WORLD_PROGRESSION_CONTRACT.json @ 1e04d0de"
+ },
+ "units": {
+  "wood": "bundle (code stores bundles; price_text shows bundles x10 as units, field_progression.gd:131,149-156)",
+  "stone": "bundle (same as wood)",
+  "meat": "bundle (same as wood)",
+  "planks": "piece (code stores and price_text shows the count as-is, field_progression.gd:153; one saw cycle turns 1 wood bundle into 1 plank, field_settlement_loop.gd:218-226)",
+  "blocks": "piece (as planks; one drill cycle turns 1 stone bundle into 1 block)",
+  "rule": "Every integer in bill_bundles/items[].bill equals the integer the code stores in an offer cost. To show it: wood/stone/meat x10, planks/blocks x1. T85 calls all of these 'bundles' because 1 plank = 1 wood bundle of work."
+ },
+ "rules": {
+  "raid_quiet_gap_s": [
+   2100,
+   3000
   ],
-  "totals_l1_l10": {
-    "model_minutes": 152.2
+  "raid_timer_spans_levels": true,
+  "raid_warning_s": 300,
+  "first_warning_after_tower_s": 1200,
+  "no_raid_before_watchtower_built": true,
+  "repair": "ceil(0.35 x level price x missing_hp/max_hp)",
+  "repair_free_max_missing_fraction": 0.1,
+  "rebuy": "Level 1 price (Kaleb Q-B)",
+  "level_time_limit": "<= 2x model minutes",
+  "demand_arrival_s": 70.0,
+  "demand_service_s": "18 + 2.5 per good (T85 PROPOSED)",
+  "purchases_in_gameplay": "none; no spend input exists (pledge)",
+  "pets": "optional; never in a bill or exit (Kaleb Q1)",
+  "truck_first_level": 10,
+  "save_version": "18 (TO-BUILD; 0.10.8 SAVE_VERSION 17 accepts levels 1-2 only, field_settlement.gd:190, field_inventory.gd:542-543)"
+ },
+ "test_harness": {
+  "headless_cmd": "godot --headless --path HavenlineLevel1 --fixed-fps 60 -s res://tests/<script>.gd -- --seed=<seed> --fixture=<fixture>",
+  "seed_rule": "113000 + local_level",
+  "frame_budget_ms": 16.6667,
+  "frame_hard_cap_ms": 50.0,
+  "fold7_capture": "1080x2520 video + per-frame frametime CSV from the first controllable frame",
+  "camera": "field_opening orthographic, size 13.0 m at zoom 1.0, offset (7,11,11) (REFERENCE_SET_FROZEN comparison_render_setup)",
+  "evidence": "each result records: runtime commit SHA, this branch SHA, data file sha256, seed, fixture sha256, and for Fold7 the video + frametime CSV sha256"
+ },
+ "totals_l1_l10": {
+  "model_minutes": 156.2,
+  "bill_bundles": 2521
+ },
+ "target_builds": {
+  "M1-Dec11": "L1-L5: 0.10.8 @301f835a + NS1-NS3 + FV1-FV4 + F23-F25 + v18 save (SHA TBD by Forge)",
+  "M1-post-Dec11": "L6-L10: M1-Dec11 + NS4 (pending Alfred's scope decision; Forge estimate 2026-11-30)"
+ },
+ "new_systems": {
+  "NS1": "Level progression past Level 2 + level loader + one-time level-up commit (enter_next_level only allows 1->2, field_settlement_loop.gd:391-394) - T85 TBD-F2",
+  "NS2": "Level-up pads with multi-kind bills incl. planks/blocks drawn from stock, each spawning its visible_piece (Kaleb Q4) - T85 TBD-F22",
+  "NS3": "Per-level demand count and frozen order sizes (T85 TBD-F9, F25)",
+  "NS4": "Second simultaneous survivor (one today: settlement.rescued, field_settlement.gd:30) - T85 TBD-F10",
+  "SAVE18": "SAVE_VERSION 18 with a real v17->v18 migration; v17 accepts level 1-2 only (field_settlement.gd:190, field_inventory.gd:542-543)"
+ },
+ "forge_changes": {
+  "FV1": "Arm raids only once the watchtower is complete (field_raid_wave.gd:105 arms when the offer opens). Watchtower is now an L2 item, so L1 has no raids.",
+  "FV2": "Quiet gap 2100-3000 s (field_raid_director.gd:6-7 today 2400/3300); the clock carries across level-ups",
+  "FV3": "Keep 3 raiders incl. 1 alpha through L10 (field_raid_wave.gd:91; Kaleb K4 'yes, 3 wolves early')",
+  "FV4": "No TRUCK_AUTOMATION_INCREMENT for new truck builds (field_inventory.gd:29, :233-246; Kaleb Q2); old saves keep their stored quote",
+  "F23": "L1 offers = hearth, expansion_1, 3 storage tiers, expansion_2, orbit_upgrade, camp_cooker, saw_bench, survivor_plot. watchtower + quarry_drill open at L2; snow_garage + snow_truck at L10. New L1 exit per levels[0].exit. Prereqs unchanged (field_progression.gd:83-92); stage() still reaches 3 in L1.",
+  "F24": "= FV4",
+  "F25": "Goods per demand average 1+(L-1)/11 with frozen order_sizes_frozen; demand count 2+floor(L/3) (L1 = 1)"
+ },
+ "levels": [
+  {
+   "level_key": "W1-L01",
+   "world_id": "world_01",
+   "local_level": 1,
+   "campaign_ordinal": 1,
+   "band": "L1-10",
+   "target_build": "M1-Dec11",
+   "goal": "Light the hearth and build the working camp",
+   "bill_bundles": {
+    "wood": 106,
+    "stone": 42,
+    "meat": 9
+   },
+   "bill_total_bundles": 157,
+   "raw_equiv_bundles": 157,
+   "wood_eq_bundles": 158.1,
+   "resource_types": 3,
+   "recipes": 0,
+   "scarcity_index": 1.01,
+   "items": [
+    {
+     "id": "center_hearth",
+     "title": "Build hearth",
+     "bill": {
+      "wood": 20
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "expansion_1",
+     "title": "Expand camp",
+     "bill": {
+      "wood": 12,
+      "stone": 6
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "storage_wood",
+     "title": "Build storehouse",
+     "bill": {
+      "wood": 10
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "storage_stone",
+     "title": "Reinforce storehouse",
+     "bill": {
+      "wood": 8,
+      "stone": 6
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "storage_meat",
+     "title": "Advance storehouse",
+     "bill": {
+      "wood": 7,
+      "meat": 5
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "expansion_2",
+     "title": "Expand east",
+     "bill": {
+      "wood": 15,
+      "stone": 10
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "orbit_upgrade",
+     "title": "Equip extra axes (1->3)",
+     "bill": {
+      "stone": 6,
+      "meat": 4
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "camp_cooker",
+     "title": "Build cooker",
+     "bill": {
+      "wood": 12,
+      "stone": 8
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "saw_bench",
+     "title": "Build saw bench",
+     "bill": {
+      "wood": 14,
+      "stone": 6
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "survivor_plot",
+     "title": "Rescue survivor",
+     "bill": {
+      "wood": 8
+     },
+     "exists_in_0108": true,
+     "source": "CODE SURVIVOR_BUNDLES 8, field_progression.gd:116"
+    }
+   ],
+   "customer_demands": 1,
+   "goods_per_demand": 1.0,
+   "order_sizes_frozen": [
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 1,
+    "survivors": 0,
+    "watchtower_built": false,
+    "tower_level": 0,
+    "expansion_2": false,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": false,
+    "tower_level": 0,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": false,
+    "arms_when": "watchtower complete (FV1); stage()>=3 also required (field_raid_wave.gd:105)",
+    "test_fixture": null
+   },
+   "minutes": {
+    "model": 11.2,
+    "p50": 11.2,
+    "p90": 11.2,
+    "max_allowed": 22.4
+   },
+   "t85_source": "T85 rev 4.1 retune (variant of @75c1089e, see Data/levels/t85_rev4_1_w1_l01_l10.csv)",
+   "unlocks": [
+    "center_hearth",
+    "expansion_1",
+    "storage_wood",
+    "storage_stone",
+    "storage_meat",
+    "expansion_2",
+    "orbit_upgrade",
+    "camp_cooker",
+    "saw_bench",
+    "survivor_plot"
+   ],
+   "prerequisites": [
+    "fresh install: empty profile, written as SAVE_VERSION 18 (v18 is TO-BUILD; 0.10.8 writes 17)"
+   ],
+   "new_system": [],
+   "ftue": true,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l01_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L01-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "fresh install"
+   },
+   "exit": "PROPOSED (F23): ready_to_continue when center_hearth, expansion_1, storage_wood, storage_stone, storage_meat, expansion_2, orbit_upgrade, camp_cooker, saw_bench are paid AND rescued AND worker_deliveries>0 AND served>0 AND processed_wood>0. Dropped from 0.10.8 (field_settlement.gd:229-235): watchtower and quarry_drill (moved to L2), processed_stone (needs the drill), owl_hits (Kaleb Q1). Saves that already reached level 2 under the old rule keep it (v18 migration).",
+   "optional_in_level": [
+    "owl (pet, never billed or required; Kaleb Q1)"
+   ],
+   "exit_requires": {
+    "paid": [
+     "center_hearth",
+     "expansion_1",
+     "storage_wood",
+     "storage_stone",
+     "storage_meat",
+     "expansion_2",
+     "orbit_upgrade",
+     "camp_cooker",
+     "saw_bench"
+    ],
+    "state": [
+     "rescued",
+     "worker_deliveries>0",
+     "served>0",
+     "processed_wood>0"
+    ]
+   }
   },
-  "new_systems": {
-    "NS1": "Level progression past Level 2: level counter, level loader and level-up commit (today enter_next_level only allows 1->2, field_settlement_loop.gd:391-394) - T85 TBD-F2",
-    "NS2": "Level-bill project pads that accept multi-type bills incl. planks/blocks from stock (offers today are wood/stone/meat, field_progression.gd:118-129) - T85 TBD-F22",
-    "NS3": "Level-driven customer demand count/size (T85 TBD-F9)",
-    "NS4": "Second simultaneously working survivor (0.10.8 has one: settlement.rescued bool, field_settlement.gd:30) - T85 TBD-F10"
+  {
+   "level_key": "W1-L02",
+   "world_id": "world_01",
+   "local_level": 2,
+   "campaign_ordinal": 2,
+   "band": "L1-10",
+   "target_build": "M1-Dec11",
+   "goal": "Raise the watchtower and drill stone",
+   "bill_bundles": {
+    "wood": 93,
+    "stone": 77,
+    "meat": 22
+   },
+   "bill_total_bundles": 192,
+   "raw_equiv_bundles": 192,
+   "wood_eq_bundles": 215.0,
+   "resource_types": 3,
+   "recipes": 0,
+   "scarcity_index": 1.12,
+   "items": [
+    {
+     "id": "L2_project_1",
+     "title": "Camp works order 1 (level-up pad)",
+     "bill": {
+      "wood": 36,
+      "stone": 28,
+      "meat": 11
+     },
+     "exists_in_0108": false,
+     "source": "T85 time-budget bill (PROPOSED), rev 4.1 L1-L3 retune",
+     "visible_piece": {
+      "id": "log_stack_storehouse",
+      "description": "log stack beside the storehouse",
+      "art": "REUSE station_kit 'wood' + 'pad_stock'"
+     }
+    },
+    {
+     "id": "L2_project_2",
+     "title": "Camp works order 2 (level-up pad)",
+     "bill": {
+      "wood": 35,
+      "stone": 27,
+      "meat": 11
+     },
+     "exists_in_0108": false,
+     "source": "T85 time-budget bill (PROPOSED), rev 4.1 L1-L3 retune",
+     "visible_piece": {
+      "id": "stone_pile_quarry_path",
+      "description": "stone pile on the quarry path",
+      "art": "REUSE station_kit 'stone'"
+     }
+    },
+    {
+     "id": "quarry_drill",
+     "title": "Build quarry drill",
+     "bill": {
+      "wood": 10,
+      "stone": 12
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "watchtower",
+     "title": "Build watchtower",
+     "bill": {
+      "wood": 12,
+      "stone": 10
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    }
+   ],
+   "customer_demands": 2,
+   "goods_per_demand": 1.09,
+   "order_sizes_frozen": [
+    1,
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": false,
+    "tower_level": 0,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": false,
+    "arms_when": "watchtower complete (FV1); stage()>=3 also required (field_raid_wave.gd:105)",
+    "test_fixture": {
+     "force_warning_at_s": 120,
+     "warning_s": 300,
+     "seed": 113002
+    }
+   },
+   "minutes": {
+    "model": 12.0,
+    "p50": 12.0,
+    "p90": 12.0,
+    "max_allowed": 24.0
+   },
+   "t85_source": "T85 rev 4.1 retune (variant of @75c1089e, see Data/levels/t85_rev4_1_w1_l01_l10.csv)",
+   "unlocks": [
+    "quarry_drill",
+    "watchtower"
+   ],
+   "prerequisites": [
+    "W1-L01 complete",
+    "saw_bench owned (L1) for quarry_drill; expansion_2 owned (L1) for watchtower"
+   ],
+   "new_system": [
+    "NS1",
+    "NS2",
+    "NS3"
+   ],
+   "ftue": true,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l02_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L02-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l02_start_v18.json (TO-BUILD)"
+   }
   },
-  "forge_value_changes_not_new_systems": {
-    "FV1": "World 1 raid gate: arm raids only once the watchtower has been built (field_raid_wave.gd:105 currently arms when the tower offer opens) - reconcile doc item 6",
-    "FV2": "Raid quiet gap 2100-3000 s (field_raid_director.gd:6-7 today 2400/3300) - Kaleb D2/Q-A",
-    "FV3": "Keep raids at 3 raiders incl. 1 alpha through L10 (field_raid_wave.gd:91 goes to WAVE_LIMIT 4 after the first raid) - T85 K4, pending Kaleb",
-    "FV4": "Truck quote: 0.10.8 adds +6 wood +4 stone (+2 metal key not on bill) when both conveyors precede the garage (field_inventory.gd:29, :233-246). T85 L7/L9/L10 order triggers it; T85 bills the standard 24w+16s. Pending Kaleb Q2."
+  {
+   "level_key": "W1-L03",
+   "world_id": "world_01",
+   "local_level": 3,
+   "campaign_ordinal": 3,
+   "band": "L1-10",
+   "target_build": "M1-Dec11",
+   "goal": "Stock the camp",
+   "bill_bundles": {
+    "wood": 100,
+    "stone": 77,
+    "meat": 31
+   },
+   "bill_total_bundles": 208,
+   "raw_equiv_bundles": 208,
+   "wood_eq_bundles": 250.9,
+   "resource_types": 3,
+   "recipes": 0,
+   "scarcity_index": 1.21,
+   "items": [
+    {
+     "id": "L3_project_1",
+     "title": "Camp works order 1 (level-up pad)",
+     "bill": {
+      "wood": 50,
+      "stone": 39,
+      "meat": 16
+     },
+     "exists_in_0108": false,
+     "source": "T85 time-budget bill (PROPOSED), rev 4.1 L1-L3 retune",
+     "visible_piece": {
+      "id": "meat_drying_rack",
+      "description": "meat drying rack by the cooker",
+      "art": "REUSE station_kit 'fishing_rack' + 'meat'"
+     }
+    },
+    {
+     "id": "L3_project_2",
+     "title": "Camp works order 2 (level-up pad)",
+     "bill": {
+      "wood": 50,
+      "stone": 38,
+      "meat": 15
+     },
+     "exists_in_0108": false,
+     "source": "T85 time-budget bill (PROPOSED), rev 4.1 L1-L3 retune",
+     "visible_piece": {
+      "id": "hearth_firewood_ring",
+      "description": "firewood ring around the hearth",
+      "art": "REUSE station_kit 'wood'"
+     }
+    }
+   ],
+   "customer_demands": 3,
+   "goods_per_demand": 1.18,
+   "order_sizes_frozen": [
+    2,
+    1,
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+     "force_warning_at_s": 120,
+     "warning_s": 300,
+     "seed": 113003
+    }
+   },
+   "minutes": {
+    "model": 13.5,
+    "p50": 13.5,
+    "p90": 13.5,
+    "max_allowed": 27.0
+   },
+   "t85_source": "T85 rev 4.1 retune (variant of @75c1089e, see Data/levels/t85_rev4_1_w1_l01_l10.csv)",
+   "unlocks": [],
+   "prerequisites": [
+    "W1-L02 complete"
+   ],
+   "new_system": [
+    "NS1",
+    "NS2",
+    "NS3"
+   ],
+   "ftue": true,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l03_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L03-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l03_start_v18.json (TO-BUILD)"
+   }
+  },
+  {
+   "level_key": "W1-L04",
+   "world_id": "world_01",
+   "local_level": 4,
+   "campaign_ordinal": 4,
+   "band": "L1-10",
+   "target_build": "M1-Dec11",
+   "goal": "Planks and blocks enter the bill; five axes",
+   "bill_bundles": {
+    "wood": 94,
+    "stone": 84,
+    "meat": 34,
+    "planks": 2,
+    "blocks": 2
+   },
+   "bill_total_bundles": 216,
+   "raw_equiv_bundles": 216,
+   "wood_eq_bundles": 264.4,
+   "resource_types": 5,
+   "recipes": 2,
+   "scarcity_index": 1.22,
+   "items": [
+    {
+     "id": "L4_project_1",
+     "title": "Camp works order 1 (level-up pad)",
+     "bill": {
+      "wood": 47,
+      "stone": 36,
+      "meat": 15,
+      "planks": 1,
+      "blocks": 1
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "plank_stack_saw",
+      "description": "plank stack beside the saw",
+      "art": "REUSE station_kit 'planks'"
+     }
+    },
+    {
+     "id": "L4_project_2",
+     "title": "Camp works order 2 (level-up pad)",
+     "bill": {
+      "wood": 47,
+      "stone": 36,
+      "meat": 15,
+      "planks": 1,
+      "blocks": 1
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "block_stack_drill",
+      "description": "block stack beside the drill",
+      "art": "REUSE station_kit 'blocks'"
+     }
+    },
+    {
+     "id": "orbit_upgrade_5",
+     "title": "More axes (3->5)",
+     "bill": {
+      "stone": 12,
+      "meat": 4
+     },
+     "exists_in_0108": true,
+     "source": "CODE axe ladder field_progression.gd:13-18"
+    }
+   ],
+   "customer_demands": 3,
+   "goods_per_demand": 1.27,
+   "order_sizes_frozen": [
+    2,
+    1,
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 5,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 5,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+     "force_warning_at_s": 120,
+     "warning_s": 300,
+     "seed": 113004
+    }
+   },
+   "minutes": {
+    "model": 14.5,
+    "p50": 14.7,
+    "p90": 14.7,
+    "max_allowed": 29.0
+   },
+   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 4",
+   "unlocks": [
+    "orbit_upgrade_5"
+   ],
+   "prerequisites": [
+    "W1-L03 complete",
+    "orbit_upgrade owned (L1)"
+   ],
+   "new_system": [
+    "NS1",
+    "NS2",
+    "NS3"
+   ],
+   "ftue": false,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l04_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L04-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l04_start_v18.json (TO-BUILD)"
+   }
+  },
+  {
+   "level_key": "W1-L05",
+   "world_id": "world_01",
+   "local_level": 5,
+   "campaign_ordinal": 5,
+   "band": "L1-10",
+   "target_build": "M1-Dec11",
+   "goal": "Shore up the camp",
+   "bill_bundles": {
+    "wood": 107,
+    "stone": 82,
+    "meat": 34,
+    "planks": 6,
+    "blocks": 4
+   },
+   "bill_total_bundles": 233,
+   "raw_equiv_bundles": 233,
+   "wood_eq_bundles": 284.3,
+   "resource_types": 5,
+   "recipes": 2,
+   "scarcity_index": 1.22,
+   "items": [
+    {
+     "id": "L5_project_1",
+     "title": "Camp works order 1 (level-up pad)",
+     "bill": {
+      "wood": 54,
+      "stone": 41,
+      "meat": 17,
+      "planks": 3,
+      "blocks": 2
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "palisade_reinforcement_south",
+      "description": "reinforced palisade section on the south fence",
+      "art": "REUSE assets/field_camp/snowbound_palisade"
+     }
+    },
+    {
+     "id": "L5_project_2",
+     "title": "Camp works order 2 (level-up pad)",
+     "bill": {
+      "wood": 53,
+      "stone": 41,
+      "meat": 17,
+      "planks": 3,
+      "blocks": 2
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "cargo_crate_stack",
+      "description": "cargo crate stack in the yard",
+      "art": "REUSE station_kit 'cargo_crate'"
+     }
+    }
+   ],
+   "customer_demands": 3,
+   "goods_per_demand": 1.36,
+   "order_sizes_frozen": [
+    2,
+    1,
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 5,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 5,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+     "force_warning_at_s": 120,
+     "warning_s": 300,
+     "seed": 113005
+    }
+   },
+   "minutes": {
+    "model": 15.3,
+    "p50": 15.2,
+    "p90": 15.3,
+    "max_allowed": 30.6
+   },
+   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 5",
+   "unlocks": [],
+   "prerequisites": [
+    "W1-L04 complete"
+   ],
+   "new_system": [
+    "NS1",
+    "NS2",
+    "NS3"
+   ],
+   "ftue": false,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l05_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L05-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l05_start_v18.json (TO-BUILD)"
+   }
+  },
+  {
+   "level_key": "W1-L06",
+   "world_id": "world_01",
+   "local_level": 6,
+   "campaign_ordinal": 6,
+   "band": "L1-10",
+   "target_build": "M1-post-Dec11 (pending Alfred)",
+   "goal": "A second survivor joins the crew",
+   "bill_bundles": {
+    "wood": 123,
+    "stone": 88,
+    "meat": 38,
+    "planks": 9,
+    "blocks": 6
+   },
+   "bill_total_bundles": 264,
+   "raw_equiv_bundles": 264,
+   "wood_eq_bundles": 323.2,
+   "resource_types": 5,
+   "recipes": 2,
+   "scarcity_index": 1.22,
+   "items": [
+    {
+     "id": "L6_project_1",
+     "title": "Camp works order 1 (level-up pad)",
+     "bill": {
+      "wood": 58,
+      "stone": 44,
+      "meat": 19,
+      "planks": 5,
+      "blocks": 3
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "crew_lean_to",
+      "description": "crew lean-to shelter for the two survivors",
+      "art": "NEW (Loom)"
+     }
+    },
+    {
+     "id": "L6_project_2",
+     "title": "Camp works order 2 (level-up pad)",
+     "bill": {
+      "wood": 57,
+      "stone": 44,
+      "meat": 19,
+      "planks": 4,
+      "blocks": 3
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "crew_work_table",
+      "description": "crew work table",
+      "art": "REUSE station_kit 'processing_counter'"
+     }
+    },
+    {
+     "id": "survivor_recruit",
+     "title": "Recruit a second survivor",
+     "bill": {
+      "wood": 8
+     },
+     "exists_in_0108": false,
+     "source": "T85 survivor_recruit_wood 8 = SURVIVOR_BUNDLES (field_progression.gd:116); second survivor is NS4"
+    }
+   ],
+   "customer_demands": 4,
+   "goods_per_demand": 1.45,
+   "order_sizes_frozen": [
+    2,
+    2,
+    1,
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 5,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 5,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+     "force_warning_at_s": 120,
+     "warning_s": 300,
+     "seed": 113006
+    }
+   },
+   "minutes": {
+    "model": 16.0,
+    "p50": 16.1,
+    "p90": 16.4,
+    "max_allowed": 32.0
+   },
+   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 6",
+   "unlocks": [
+    "survivor_recruit"
+   ],
+   "prerequisites": [
+    "W1-L05 complete"
+   ],
+   "new_system": [
+    "NS1",
+    "NS2",
+    "NS3",
+    "NS4"
+   ],
+   "ftue": false,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l06_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L06-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l06_start_v18.json (TO-BUILD)"
+   }
+  },
+  {
+   "level_key": "W1-L07",
+   "world_id": "world_01",
+   "local_level": 7,
+   "campaign_ordinal": 7,
+   "band": "L1-10",
+   "target_build": "M1-post-Dec11 (pending Alfred)",
+   "goal": "Automate meal service",
+   "bill_bundles": {
+    "wood": 131,
+    "stone": 98,
+    "meat": 40,
+    "planks": 13,
+    "blocks": 9
+   },
+   "bill_total_bundles": 291,
+   "raw_equiv_bundles": 291,
+   "wood_eq_bundles": 353.9,
+   "resource_types": 5,
+   "recipes": 2,
+   "scarcity_index": 1.22,
+   "items": [
+    {
+     "id": "L7_project_1",
+     "title": "Camp works order 1 (level-up pad)",
+     "bill": {
+      "wood": 61,
+      "stone": 46,
+      "meat": 20,
+      "planks": 7,
+      "blocks": 5
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "meal_crate_stack_counter",
+      "description": "meal crate stack at the north counter",
+      "art": "REUSE station_kit 'meal' + 'cargo_crate'"
+     }
+    },
+    {
+     "id": "L7_project_2",
+     "title": "Camp works order 2 (level-up pad)",
+     "bill": {
+      "wood": 60,
+      "stone": 46,
+      "meat": 20,
+      "planks": 6,
+      "blocks": 4
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "lantern_posts_north_path",
+      "description": "lantern post pair on the north path",
+      "art": "NEW (Loom)"
+     }
+    },
+    {
+     "id": "meal_conveyor",
+     "title": "Meal belt (cooker -> counter)",
+     "bill": {
+      "wood": 10,
+      "stone": 6
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    }
+   ],
+   "customer_demands": 4,
+   "goods_per_demand": 1.55,
+   "order_sizes_frozen": [
+    2,
+    2,
+    1,
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 5,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 5,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+     "force_warning_at_s": 120,
+     "warning_s": 300,
+     "seed": 113007
+    }
+   },
+   "minutes": {
+    "model": 17.0,
+    "p50": 17.0,
+    "p90": 17.2,
+    "max_allowed": 34.0
+   },
+   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 7",
+   "unlocks": [
+    "meal_conveyor"
+   ],
+   "prerequisites": [
+    "W1-L06 complete",
+    "camp_cooker owned (L1)"
+   ],
+   "new_system": [
+    "NS1",
+    "NS2",
+    "NS3"
+   ],
+   "ftue": false,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l07_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L07-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l07_start_v18.json (TO-BUILD)"
+   }
+  },
+  {
+   "level_key": "W1-L08",
+   "world_id": "world_01",
+   "local_level": 8,
+   "campaign_ordinal": 8,
+   "band": "L1-10",
+   "target_build": "M1-post-Dec11 (pending Alfred)",
+   "goal": "Seven axes",
+   "bill_bundles": {
+    "wood": 120,
+    "stone": 103,
+    "meat": 46,
+    "planks": 17,
+    "blocks": 11
+   },
+   "bill_total_bundles": 297,
+   "raw_equiv_bundles": 297,
+   "wood_eq_bundles": 373.6,
+   "resource_types": 5,
+   "recipes": 2,
+   "scarcity_index": 1.26,
+   "items": [
+    {
+     "id": "L8_project_1",
+     "title": "Camp works order 1 (level-up pad)",
+     "bill": {
+      "wood": 60,
+      "stone": 46,
+      "meat": 20,
+      "planks": 9,
+      "blocks": 6
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "axe_rack",
+      "description": "axe rack holding the spare axes",
+      "art": "NEW (Loom; reuse the existing axe mesh)"
+     }
+    },
+    {
+     "id": "L8_project_2",
+     "title": "Camp works order 2 (level-up pad)",
+     "bill": {
+      "wood": 60,
+      "stone": 45,
+      "meat": 20,
+      "planks": 8,
+      "blocks": 5
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "gate_iron_fittings",
+      "description": "iron hinges and latch on the gate",
+      "art": "REUSE assets/field_camp/snowbound_hinges + snowbound_latch_keeper"
+     }
+    },
+    {
+     "id": "orbit_upgrade_7",
+     "title": "More axes (5->7)",
+     "bill": {
+      "stone": 12,
+      "meat": 6
+     },
+     "exists_in_0108": true,
+     "source": "CODE axe ladder field_progression.gd:13-18"
+    }
+   ],
+   "customer_demands": 4,
+   "goods_per_demand": 1.64,
+   "order_sizes_frozen": [
+    2,
+    2,
+    2,
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+     "force_warning_at_s": 120,
+     "warning_s": 300,
+     "seed": 113008
+    }
+   },
+   "minutes": {
+    "model": 17.7,
+    "p50": 17.8,
+    "p90": 18.0,
+    "max_allowed": 35.4
+   },
+   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 8",
+   "unlocks": [
+    "orbit_upgrade_7"
+   ],
+   "prerequisites": [
+    "W1-L07 complete",
+    "orbit_upgrade_5 owned (L4)"
+   ],
+   "new_system": [
+    "NS1",
+    "NS2",
+    "NS3"
+   ],
+   "ftue": false,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l08_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L08-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l08_start_v18.json (TO-BUILD)"
+   }
+  },
+  {
+   "level_key": "W1-L09",
+   "world_id": "world_01",
+   "local_level": 9,
+   "campaign_ordinal": 9,
+   "band": "L1-10",
+   "target_build": "M1-post-Dec11 (pending Alfred)",
+   "goal": "Connect storehouse supply",
+   "bill_bundles": {
+    "wood": 134,
+    "stone": 101,
+    "meat": 41,
+    "planks": 20,
+    "blocks": 14
+   },
+   "bill_total_bundles": 310,
+   "raw_equiv_bundles": 310,
+   "wood_eq_bundles": 378.6,
+   "resource_types": 5,
+   "recipes": 2,
+   "scarcity_index": 1.22,
+   "items": [
+    {
+     "id": "L9_project_1",
+     "title": "Camp works order 1 (level-up pad)",
+     "bill": {
+      "wood": 59,
+      "stone": 45,
+      "meat": 21,
+      "planks": 10,
+      "blocks": 7
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "storeyard_bay",
+      "description": "plank-and-block bay beside the storehouse",
+      "art": "REUSE station_kit 'planks' + 'blocks' + 'pad_stock'"
+     }
+    },
+    {
+     "id": "L9_project_2",
+     "title": "Camp works order 2 (level-up pad)",
+     "bill": {
+      "wood": 59,
+      "stone": 44,
+      "meat": 20,
+      "planks": 10,
+      "blocks": 7
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "storehouse_hatches",
+      "description": "side hatches on the storehouse",
+      "art": "REUSE station_kit 'storehouse_hatches'"
+     }
+    },
+    {
+     "id": "supply_conveyors",
+     "title": "Supply belts (storehouse -> machines)",
+     "bill": {
+      "wood": 16,
+      "stone": 12
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    }
+   ],
+   "customer_demands": 5,
+   "goods_per_demand": 1.73,
+   "order_sizes_frozen": [
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": false,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": true,
+    "truck": false
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+     "force_warning_at_s": 120,
+     "warning_s": 300,
+     "seed": 113009
+    }
+   },
+   "minutes": {
+    "model": 18.8,
+    "p50": 18.8,
+    "p90": 19.2,
+    "max_allowed": 37.6
+   },
+   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 9",
+   "unlocks": [
+    "supply_conveyors"
+   ],
+   "prerequisites": [
+    "W1-L08 complete",
+    "camp_cooker + storage_meat owned (L1)"
+   ],
+   "new_system": [
+    "NS1",
+    "NS2",
+    "NS3"
+   ],
+   "ftue": false,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l09_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L09-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l09_start_v18.json (TO-BUILD)"
+   }
+  },
+  {
+   "level_key": "W1-L10",
+   "world_id": "world_01",
+   "local_level": 10,
+   "campaign_ordinal": 10,
+   "band": "L1-10",
+   "target_build": "M1-post-Dec11 (pending Alfred)",
+   "goal": "Garage and snow truck",
+   "bill_bundles": {
+    "wood": 158,
+    "stone": 115,
+    "meat": 40,
+    "planks": 24,
+    "blocks": 16
+   },
+   "bill_total_bundles": 353,
+   "raw_equiv_bundles": 353,
+   "wood_eq_bundles": 417.4,
+   "resource_types": 5,
+   "recipes": 2,
+   "scarcity_index": 1.18,
+   "items": [
+    {
+     "id": "L10_project_1",
+     "title": "Camp works order 1 (level-up pad)",
+     "bill": {
+      "wood": 58,
+      "stone": 44,
+      "meat": 20,
+      "planks": 12,
+      "blocks": 8
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "fuel_canister_rack",
+      "description": "fuel canister rack at the garage",
+      "art": "REUSE station_kit 'fuel_canister'"
+     }
+    },
+    {
+     "id": "L10_project_2",
+     "title": "Camp works order 2 (level-up pad)",
+     "bill": {
+      "wood": 58,
+      "stone": 43,
+      "meat": 20,
+      "planks": 12,
+      "blocks": 8
+     },
+     "exists_in_0108": false,
+     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "visible_piece": {
+      "id": "truck_apron_crates",
+      "description": "cleared truck apron with cargo crates",
+      "art": "REUSE station_kit 'cargo_crate'"
+     }
+    },
+    {
+     "id": "snow_garage",
+     "title": "Build snow garage",
+     "bill": {
+      "wood": 18,
+      "stone": 12
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
+    },
+    {
+     "id": "snow_truck",
+     "title": "Build snow truck",
+     "bill": {
+      "wood": 24,
+      "stone": 16
+     },
+     "exists_in_0108": true,
+     "source": "CODE offer 24w+16s, field_progression.gd:118-129; no TRUCK_AUTOMATION_INCREMENT for new builds (Kaleb Q2, F24)"
+    }
+   ],
+   "customer_demands": 5,
+   "goods_per_demand": 1.82,
+   "order_sizes_frozen": [
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "demand_arrival_s": 70.0,
+   "start_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": true,
+    "truck": false
+   },
+   "end_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": true,
+    "truck": true
+   },
+   "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+     "force_warning_at_s": 120,
+     "warning_s": 300,
+     "seed": 113010
+    }
+   },
+   "minutes": {
+    "model": 20.2,
+    "p50": 20.3,
+    "p90": 20.4,
+    "max_allowed": 40.4
+   },
+   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 10",
+   "unlocks": [
+    "snow_garage",
+    "snow_truck"
+   ],
+   "prerequisites": [
+    "W1-L09 complete",
+    "expansion_2 + storage_meat owned (L1), for snow_garage; snow_garage before snow_truck"
+   ],
+   "new_system": [
+    "NS1",
+    "NS2",
+    "NS3"
+   ],
+   "ftue": false,
+   "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l10_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L10-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l10_start_v18.json (TO-BUILD)"
+   }
   }
+ ]
 }
