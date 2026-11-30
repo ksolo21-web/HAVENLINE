@@ -305,6 +305,22 @@ class SaveScheduler extends RefCounted:
 		dirty = true
 		requests += 1
 
+	## Warden issue 6 (0.10.8): while a transfer is in flight its pieces are
+	## only counted in memory; the profile is written once when the transfer
+	## ends. A transfer longer than MAX_HOLD_MSEC still saves (crash safety),
+	## and pause/close flush() always writes.
+	const MAX_HOLD_MSEC := 8000
+	var held := false
+	var held_since := 0
+
+	func hold(active: bool) -> void:
+		if active == held: return
+		held = active
+		if active:
+			held_since = _now()
+		elif dirty:
+			last_start_msec = -1000000
+
 	func busy() -> bool:
 		return task_id >= 0
 
@@ -315,7 +331,8 @@ class SaveScheduler extends RefCounted:
 		var out := {}
 		if task_id >= 0 and WorkerThreadPool.is_task_completed(task_id):
 			out = _finish()
-		if dirty and task_id < 0 and _now() - last_start_msec >= MIN_INTERVAL_MSEC:
+		var holding := held and _now() - held_since < MAX_HOLD_MSEC
+		if dirty and task_id < 0 and not holding and _now() - last_start_msec >= MIN_INTERVAL_MSEC:
 			_start(capture.call())
 		return out
 

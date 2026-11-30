@@ -1136,7 +1136,15 @@ func _save_outcome(outcome: Dictionary) -> void :
 func _service_saves() -> void :
 	if not persist_requested: return
 	if persist_blocked and not save_scheduler.busy(): return
+	save_scheduler.hold(_transfer_in_flight())
 	_save_outcome(save_scheduler.poll(_capture_save))
+
+## Warden issue 6: a transfer is any piece flying to a plot, hopper, shelf or
+## worksite. Pickups into the hand and the flight timing are unchanged.
+func _transfer_in_flight() -> bool:
+	for flight: Dictionary in carry.flights:
+		if flight.get("to", "") != carry.HAND: return true
+	return false
 
 ## Finish any running commit and write the newest state now (pause, close, tests).
 func flush_saves() -> void :
