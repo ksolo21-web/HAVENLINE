@@ -109,9 +109,12 @@ static func _left_handed(source:ArrayMesh) -> ArrayMesh:
 			triangles[j+2]=temp
 		arr[Mesh.ARRAY_INDEX]=triangles
 		output.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
-		var mat:ShaderMaterial=source.surface_get_material(i).duplicate()
-		mat.set_shader_parameter("left_handed",true)
-		output.surface_set_material(i,mat)
+		var source_mat:Material=source.surface_get_material(i)
+		if source_mat:
+			var mat:Material=source_mat.duplicate()
+			if mat is ShaderMaterial:
+				mat.set_shader_parameter("left_handed",true)
+			output.surface_set_material(output.get_surface_count()-1,mat)
 	return output
 
 static func _flat(p:Vector3) -> Vector2:return Vector2(p.x,p.z)
