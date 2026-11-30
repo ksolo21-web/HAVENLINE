@@ -78,7 +78,8 @@ func _initialize() -> void:
 	var qsrc := FileAccess.get_file_as_string("res://orbit_visual_quality.gd")
 	check(qsrc.contains("viewport.msaa_3d = [ultra_sampling, high_sampling, Viewport.MSAA_DISABLED][preset]"), "field Ultra MSAA is 2x; High and Low sampling unchanged")
 	check(qsrc.contains("var atlas := 2048 if field_presets else 4096"), "field Ultra, High and Low use a 2048 shadow atlas (High/Low never above Ultra)")
-	check(qsrc.contains("light.directional_shadow_max_distance = [36., 30. if field_presets else 64., 22.][preset]"), "shadow distances unchanged")
+	# 0.10.10 (Alfred): field distances stay 36/30/22; the orbit trial's High drops 64 -> 30 to keep the ladder.
+	check(qsrc.contains("const SHADOW_MAX_DISTANCE := [36., 30., 22.]") and qsrc.contains("light.directional_shadow_max_distance = SHADOW_MAX_DISTANCE[preset]"), "field shadow distances unchanged (36/30/22); orbit High no longer 64")
 	# T68/T69 (Kaleb 30 Nov 2026): every preset draws 3D at native resolution.
 	check(qsrc.contains("viewport.scaling_3d_scale = scale_for(preset, window.size)") and not qsrc.contains("* (.75 if preset == Preset.LOW"), "3D scale is native for every preset")
 	q.free()
