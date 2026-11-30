@@ -14,9 +14,15 @@ func check(ok: bool, label: String) -> void:
 class FakeRock extends Node3D:
 	var phase := "seated"
 	var bank_body: StaticBody3D
+class FakeInv:
+	func complete(_id) -> bool: return true
+class FakeEnv:
+	func is_inside_camp(_p: Vector3) -> bool: return false
 class FakeWorld extends Node3D:
 	var rocks: Array = []
 	var camera: Camera3D
+	var inventory := FakeInv.new()
+	var field_env := FakeEnv.new()
 class Target:
 	var is_boss := false
 	var hp := 3
@@ -124,8 +130,19 @@ func _run() -> void:
 	var right: Vector3 = world.camera.global_basis.x
 	var wish := (right * stick.x + right.cross(Vector3.UP) * stick.y).normalized()
 	check(wish.dot(truck.garage.global_basis.z) > .99, "Park stick points into the bay (%.3f)" % wish.dot(truck.garage.global_basis.z))
+	# Warden holds steer-toward-garage AND Park; only a stick away from the
+	# bay may cancel the assist.
+	truck.body.position = truck.garage_return_park() + Vector3(5, 0, 0)
+	var to_park := (truck.garage_return_park() - truck.body.position).slide(Vector3.UP).normalized()
+	var cam_right: Vector3 = world.camera.global_basis.x
+	var cam_depth := cam_right.cross(Vector3.UP)
+	var toward := Vector2(to_park.dot(cam_right), to_park.dot(cam_depth))
+	var away := -toward
 	truck.auto_park = true
-	check(truck._auto_park_input(Vector2(.5, .5)) == Vector2(.5, .5) and not truck.auto_park, "any stick input cancels auto-park")
+	truck._auto_park_input(toward)
+	check(truck.auto_park, "stick toward the bay keeps auto-park")
+	truck.auto_park = true
+	check(truck._auto_park_input(away) == away and not truck.auto_park, "stick away from the bay cancels auto-park")
 
 	# Felled tree -> truck bed (field_opening cannot load on the box: wiring check).
 	var opening := _source("res://field_opening.gd")
