@@ -75,8 +75,18 @@ func writer(profile: String) -> void:
 	key(KEY_M)
 	verify("existing M binding opens World Map, not Camp Move", field.world_map.expanded and not layout.active)
 	key(KEY_ESCAPE)
+	# Deliberately do not wait for HUD visibility to refresh between
+	# opening Camp Move and tapping the old World Map hitbox.
+	var mini_at: Vector2 = field.world_map.mini.get_global_rect().get_center()
+	verify("World Map hitbox is live before opening Camp Move", field.world_map.mini.visible and field.world_map._can_open_at(mini_at))
+	touch(7, mini_at, true)
+	verify("test has an in-flight Map gesture", field.world_map.captured == 7)
 	key(KEY_L)
 	verify("L opens placement without capturing movement joystick", layout.active and field.touch_id < 0)
+	touch(7, mini_at, false)
+	verify("opening Camp Move clears the previous Map capture", field.world_map.captured == -2 and not field.world_map.expanded)
+	tap(mini_at, 8)
+	verify("same-frame tap on old Map hitbox cannot open it over Camp Move", not field.world_map.expanded and layout.active)
 	key(KEY_M)
 	verify("World Map cannot stack over open Camp Move", not field.world_map.expanded and layout.active)
 	verify("Tab targets an owned paid cooker in the live scene", select_cooker_by_keys())
@@ -121,6 +131,10 @@ func writer(profile: String) -> void:
 	verify("Enter confirms the keyboard preview without any new charge", layout.center(COOKER).is_equal_approx(keyboard_target) and ledger() == before)
 	key(KEY_ESCAPE)
 	verify("Escape restores the gameplay camera and HUD", not layout.active and field.camera.current and field.opening_hud.is_visible_in_tree())
+	await process_frame
+	tap(field.world_map.mini.get_global_rect().get_center(), 7)
+	verify("released pointer can open Map again after Camp Move", field.world_map.expanded)
+	key(KEY_ESCAPE)
 	field.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	var disk := profile.path_join(field.FieldSave.PRIMARY)
 	report={"sha":FileAccess.get_sha256(disk), "xy":[keyboard_target.x,keyboard_target.y], "bill":bill}

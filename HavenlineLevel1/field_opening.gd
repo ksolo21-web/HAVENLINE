@@ -471,7 +471,8 @@ func _configure_stem(tree: ResourceTreeScript) -> void :
 	tree._marks.clear()
 
 func _input(event: InputEvent) -> void :
-	if field_ready and camp_layout.active and event is InputEventKey and event.physical_keycode == KEY_M: # T11-BASIC: avoid stacking World Map over Camp Move.
+	if field_ready and camp_layout.active: # T11-BASIC: the modal owns input before the map and contextual controls.
+		camp_layout.handle_input(event)
 		get_viewport().set_input_as_handled()
 		return
 	if world_map and world_map.handle(event):

@@ -495,6 +495,7 @@ func _fit_map() -> void:
 
 func open() -> void:
 	if active or not world.field_ready or not world.camp_active or world.persist_blocked or world.reset_time>0: return
+	world._release_field_gestures()
 	active=true
 	keyboard_layout=false
 	chosen=""
