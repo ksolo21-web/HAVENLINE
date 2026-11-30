@@ -1,0 +1,54 @@
+--- a/HavenlineLevel1/field_conveyor_network.gd
++++ b/HavenlineLevel1/field_conveyor_network.gd
+@@ -24,6 +24,8 @@
+ const Receiver = preload("res://field_conveyor_receiver.gd")
+ var receiver
+ var receive_from_east := false
++# Set on an isolated candidate network before rebuilding. Empty means no owned shell.
++var owned_shelter_footprint := Rect2()
+ var stop_arm:Node3D
+ var red_lamp:Node3D
+ var green_lamp:Node3D
+@@ -150,6 +152,7 @@
+ 	result.append(Rect2(-gap,court.end.y-2.65,2*gap,2.65).grow(.23))
+ 	result.append(Rect2(court.end.x-2.65,-gap,2.65,2*gap).grow(.23))
+ 	result.append(Rect2(1.25,1.33,.94,.94).grow(.23))
++	if owned_shelter_footprint.has_area(): result.append(owned_shelter_footprint.grow(Planner.PAD))
+ 	return result
+ 
+ func _plan(live_lanes:Array,ordering:Array,boxes:Array[Rect2],court:Rect2) -> Array:
+@@ -192,7 +195,7 @@
+ func _signature(lanes:Array) -> String:
+ 	var ids:=lanes.duplicate()
+ 	ids.sort()
+-	var fields:Array=[ids,world.camp_layout.bounds(),world.counter.active]
++	var fields:Array=[ids,world.camp_layout.bounds(),world.counter.active,owned_shelter_footprint]
+ 	for id:String in world.camp_layout.NAMES:
+ 		if world.camp_layout.owned(id):fields.append([id,world.camp_layout.center(id)])
+ 	return str(fields)
+@@ -266,7 +269,7 @@
+ 	art.gauge=gauge
+ 	art.fitted.gauge=gauge
+ 	aisles=Aisles.new()
+-	aisles.install(world,routes,gauge)
++	aisles.install(world,routes,gauge,owned_shelter_footprint)
+ 	art.survey(routes)
+ 	var modeled_ports:Dictionary={}
+ 	for lane:String in routes:
+--- a/HavenlineLevel1/field_conveyor_aisles.gd
++++ b/HavenlineLevel1/field_conveyor_aisles.gd
+@@ -24,12 +24,13 @@
+ 	if a.distance_squared_to(b)<.000001:return a
+ 	return Geometry2D.get_closest_point_to_segment(p,a,b)
+ 
+-func install(host,routes:Dictionary,gauge) -> void:
++func install(host,routes:Dictionary,gauge,owned_shelter:=Rect2()) -> void:
+ 	world=host
+ 	boundary=world.camp_layout.bounds()
+ 	buildings=world.camp_layout.obstacles()
+ 	hearth=world.camp_layout.footprint("center_hearth",world.camp_layout.center("center_hearth"))
+ 	buildings.erase(hearth)
++	if owned_shelter.has_area() and not buildings.has(owned_shelter): buildings.append(owned_shelter)
+ 	if gauge.receiver:
+ 		stock_machine=gauge.receiver.shell
+ 		buildings.append(stock_machine)
