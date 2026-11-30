@@ -1,0 +1,373 @@
+{
+  "checks_passed_on_final_path_and_cold_reopen": 19,
+  "observations": {
+    "fresh-machines-reopen.log": {
+      "observation": {
+        "checks": {
+          "Continue remains unavailable without actual owl contact": true,
+          "exact independent machine receipts and durable production": true,
+          "first banked sale and worker still conserved": true
+        },
+        "cold": true,
+        "order": [
+          "center_hearth",
+          "expansion_1",
+          "storage_wood",
+          "storage_stone",
+          "storage_meat",
+          "expansion_2",
+          "camp_cooker",
+          "orbit_upgrade",
+          "watchtower",
+          "saw_bench",
+          "quarry_drill"
+        ],
+        "paid": {
+          "drill": {
+            "stone": 12,
+            "wood": 10
+          },
+          "saw": {
+            "stone": 6,
+            "wood": 14
+          }
+        },
+        "processed_stone": 1,
+        "processed_wood": 4,
+        "route": [],
+        "start": "(-6.543276, 0.0, -0.095)",
+        "stock_stone": 4,
+        "stock_wood": 8,
+        "ticks": 4
+      },
+      "sha256": "da21007b9140893d29b073469c05e7899aa5e7f29704afcc6ba0be09679fe8b6"
+    },
+    "fresh-machines.log": {
+      "observation": {
+        "checks": {
+          "Continue remains unavailable without actual owl contact": true,
+          "banked tower and axes camp is genuine": true,
+          "drill completed through native plot": true,
+          "drill produced at least one actual block": true,
+          "entered actual drill input apron": true,
+          "entered actual saw input apron": true,
+          "exact independent machine receipts and durable production": true,
+          "first banked sale and worker still conserved": true,
+          "harvest produced real wood for drill and feed": true,
+          "mined enough actual stone for machines and raw feed": true,
+          "saw completed through native plot": true,
+          "saw produced at least one actual plank": true,
+          "south gate to starter quarry": true,
+          "to active pine": true,
+          "walked to saw from south gate through west aisle": true,
+          "walked to unlock the drill": true
+        },
+        "cold": false,
+        "order": [
+          "center_hearth",
+          "expansion_1",
+          "storage_wood",
+          "storage_stone",
+          "storage_meat",
+          "expansion_2",
+          "camp_cooker",
+          "orbit_upgrade",
+          "watchtower",
+          "saw_bench",
+          "quarry_drill"
+        ],
+        "paid": {
+          "drill": {
+            "stone": 12,
+            "wood": 10
+          },
+          "saw": {
+            "stone": 6,
+            "wood": 14
+          }
+        },
+        "processed_stone": 1,
+        "processed_wood": 4,
+        "route": [
+          {
+            "actual": "(5.119074, 0.0, -1.923436)",
+            "reached": true,
+            "target": "(5.2, 0.0, -1.9)",
+            "tick": 52
+          },
+          {
+            "actual": "(5.206708, 0.0, 2.724003)",
+            "reached": true,
+            "target": "(5.2, 0.0, 2.65)",
+            "tick": 114
+          },
+          {
+            "actual": "(-0.122457, 0.0, 2.642631)",
+            "reached": true,
+            "target": "(0.0, 0.0, 2.65)",
+            "tick": 182
+          },
+          {
+            "actual": "(0.01152, 0.0, 7.139854)",
+            "reached": true,
+            "target": "(0.0, 0.0, 7.0)",
+            "tick": 242
+          },
+          {
+            "actual": "(-2.079696, 0.0, 8.029612)",
+            "reached": true,
+            "target": "(-2.0, 0.0, 8.0)",
+            "tick": 280
+          },
+          {
+            "actual": "(-2.309604, 0.0, 10.49762)",
+            "reached": true,
+            "target": "(-2.3, 0.0, 10.35)",
+            "tick": 320
+          },
+          {
+            "actual": "(-5.243218, 0.0, 9.088601)",
+            "reached": true,
+            "target": "(-5.17, 0.0, 9.15)",
+            "tick": 757
+          },
+          {
+            "actual": "(-2.389641, 0.0, 7.375917)",
+            "reached": true,
+            "target": "(-2.5, 0.0, 7.4)",
+            "tick": 918
+          },
+          {
+            "actual": "(0.092062, 0.0, 6.985518)",
+            "reached": true,
+            "target": "(0.0, 0.0, 7.0)",
+            "tick": 958
+          },
+          {
+            "actual": "(-0.005735, 0.0, 2.548608)",
+            "reached": true,
+            "target": "(0.0, 0.0, 2.65)",
+            "tick": 1017
+          },
+          {
+            "actual": "(-5.364179, 0.0, 2.659024)",
+            "reached": true,
+            "target": "(-5.2, 0.0, 2.65)",
+            "tick": 1085
+          },
+          {
+            "actual": "(-5.193909, 0.0, -4.968566)",
+            "reached": true,
+            "target": "(-5.2, 0.0, -4.85)",
+            "tick": 1175
+          },
+          {
+            "actual": "(-8.555751, 0.0, -4.993158)",
+            "reached": true,
+            "target": "(-8.44, 0.0, -5.0)",
+            "tick": 1224
+          },
+          {
+            "actual": "(-5.07659, 0.0, -4.867183)",
+            "reached": true,
+            "target": "(-5.2, 0.0, -4.85)",
+            "tick": 1332
+          },
+          {
+            "actual": "(-5.683224, 0.0, -5.766182)",
+            "reached": true,
+            "target": "(-5.6, 0.0, -5.38)",
+            "tick": 1362
+          },
+          {
+            "actual": "(-7.198703, 0.0, -5.35158)",
+            "reached": true,
+            "target": "(-7.099999, 0.0, -5.38)",
+            "tick": 1393
+          },
+          {
+            "actual": "(-5.115713, 0.0, -4.864815)",
+            "reached": true,
+            "target": "(-5.2, 0.0, -4.85)",
+            "tick": 1543
+          },
+          {
+            "actual": "(-5.20562, 0.0, 0.856699)",
+            "reached": true,
+            "target": "(-5.2, 0.0, 0.72)",
+            "tick": 1615
+          },
+          {
+            "actual": "(-7.303144, 0.0, 0.667974)",
+            "reached": true,
+            "target": "(-7.15, 0.0, 0.7)",
+            "tick": 1652
+          },
+          {
+            "actual": "(-6.543276, 0.0, -0.139063)",
+            "reached": true,
+            "target": "(-6.75, 0.0, 0.18)",
+            "tick": 1734
+          }
+        ],
+        "start": "(6.75, 0.0, -2.401251)",
+        "stock_stone": 4,
+        "stock_wood": 8,
+        "ticks": 1832
+      },
+      "sha256": "d6e2d8e13991d149faaf40e7a5fcd436cfe82e3bbcd0fe5e8c6342a1a9590fa4"
+    },
+    "saw-route-initial.log": {
+      "observation": {
+        "checks": {
+          "banked tower and axes camp is genuine": true,
+          "entered actual saw input apron": false,
+          "harvest produced real wood for drill and feed": true,
+          "mined enough actual stone for machines and raw feed": true,
+          "saw completed through native plot": true,
+          "saw produced at least one actual plank": false,
+          "south gate to starter quarry": true,
+          "to active pine": true,
+          "walked to saw from south gate through west aisle": true,
+          "walked to unlock the drill": true
+        },
+        "cold": false,
+        "order": [
+          "center_hearth",
+          "expansion_1",
+          "storage_wood",
+          "storage_stone",
+          "storage_meat",
+          "expansion_2",
+          "camp_cooker",
+          "orbit_upgrade",
+          "watchtower",
+          "saw_bench"
+        ],
+        "paid": {
+          "drill": {
+            "stone": 0,
+            "wood": 0
+          },
+          "saw": {
+            "stone": 6,
+            "wood": 14
+          }
+        },
+        "processed_stone": 0,
+        "processed_wood": 0,
+        "route": [
+          {
+            "actual": "(5.119074, 0.0, -1.923436)",
+            "reached": true,
+            "target": "(5.2, 0.0, -1.9)",
+            "tick": 52
+          },
+          {
+            "actual": "(5.206708, 0.0, 2.724003)",
+            "reached": true,
+            "target": "(5.2, 0.0, 2.65)",
+            "tick": 114
+          },
+          {
+            "actual": "(-0.122457, 0.0, 2.642631)",
+            "reached": true,
+            "target": "(0.0, 0.0, 2.65)",
+            "tick": 182
+          },
+          {
+            "actual": "(0.01152, 0.0, 7.139854)",
+            "reached": true,
+            "target": "(0.0, 0.0, 7.0)",
+            "tick": 242
+          },
+          {
+            "actual": "(-2.079696, 0.0, 8.029612)",
+            "reached": true,
+            "target": "(-2.0, 0.0, 8.0)",
+            "tick": 280
+          },
+          {
+            "actual": "(-2.309604, 0.0, 10.49762)",
+            "reached": true,
+            "target": "(-2.3, 0.0, 10.35)",
+            "tick": 320
+          },
+          {
+            "actual": "(-5.243218, 0.0, 9.088601)",
+            "reached": true,
+            "target": "(-5.17, 0.0, 9.15)",
+            "tick": 757
+          },
+          {
+            "actual": "(-2.389641, 0.0, 7.375917)",
+            "reached": true,
+            "target": "(-2.5, 0.0, 7.4)",
+            "tick": 918
+          },
+          {
+            "actual": "(0.092062, 0.0, 6.985518)",
+            "reached": true,
+            "target": "(0.0, 0.0, 7.0)",
+            "tick": 958
+          },
+          {
+            "actual": "(-0.005735, 0.0, 2.548608)",
+            "reached": true,
+            "target": "(0.0, 0.0, 2.65)",
+            "tick": 1017
+          },
+          {
+            "actual": "(-5.364179, 0.0, 2.659024)",
+            "reached": true,
+            "target": "(-5.2, 0.0, 2.65)",
+            "tick": 1085
+          },
+          {
+            "actual": "(-5.193909, 0.0, -4.968566)",
+            "reached": true,
+            "target": "(-5.2, 0.0, -4.85)",
+            "tick": 1175
+          },
+          {
+            "actual": "(-8.555751, 0.0, -4.993158)",
+            "reached": true,
+            "target": "(-8.44, 0.0, -5.0)",
+            "tick": 1224
+          },
+          {
+            "actual": "(-8.337605, 0.0, -3.816129)",
+            "reached": false,
+            "target": "(-7.95, 0.0, -4.3)",
+            "tick": 1533
+          },
+          {
+            "actual": "(-5.085585, 0.0, -4.910399)",
+            "reached": true,
+            "target": "(-5.2, 0.0, -4.85)",
+            "tick": 2684
+          },
+          {
+            "actual": "(-5.203077, 0.0, 0.796978)",
+            "reached": true,
+            "target": "(-5.2, 0.0, 0.72)",
+            "tick": 2759
+          },
+          {
+            "actual": "(-7.312474, 0.0, 0.672436)",
+            "reached": true,
+            "target": "(-7.15, 0.0, 0.7)",
+            "tick": 2796
+          }
+        ],
+        "start": "(6.75, 0.0, -2.401251)",
+        "stock_stone": 20,
+        "stock_wood": 22,
+        "ticks": 2796
+      },
+      "sha256": "5b429ef0f54ba27b45c8dd20e34f9a6ca583f287bf1e935e3349eef7e5e829ac"
+    }
+  },
+  "source_commit": "cec9ec89096b4e2bfb7494456f6b4a0c06da8980",
+  "source_level1_tree": "a47b0d91aa80277e4fa1c35cafd237aa2d980082"
+}
