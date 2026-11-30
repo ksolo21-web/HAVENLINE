@@ -1,0 +1,349 @@
+{
+  "checks": 33,
+  "level1_tree": "a47b0d91aa80277e4fa1c35cafd237aa2d980082",
+  "logs": {
+    "fresh-continue.log": {
+      "result": {
+        "chapter": "Camp  \u00b7  Level 2",
+        "checks": {
+          "earned Continue ready after cold restart": true,
+          "sales proceeds conserved and prior bank remains": true,
+          "same physical production and first worker receipt retained": true,
+          "tapping real Continue advances preview once": true
+        },
+        "events": [],
+        "legacy_level2": false,
+        "level": 2,
+        "meat_carried": 11,
+        "meat_stored": 0,
+        "owl_hits": 1,
+        "owl_meat": 6,
+        "paid": [
+          "center_hearth",
+          "expansion_1",
+          "storage_wood",
+          "storage_stone",
+          "storage_meat",
+          "expansion_2",
+          "camp_cooker",
+          "orbit_upgrade",
+          "watchtower",
+          "saw_bench",
+          "quarry_drill"
+        ],
+        "phase": "continue",
+        "route": [],
+        "start": "(3.384648, 0.0, 9.709849)",
+        "ticks": 6
+      },
+      "sha256": "27dfb98ea9848a6b74f7c764c4358ce3e947913c63c37960cb0c0b433d2d4ecf"
+    },
+    "fresh-owl.log": {
+      "result": {
+        "chapter": "Camp  \u00b7  Level 1",
+        "checks": {
+          "actual owl contact made the Continue button appear": true,
+          "earned production with current Continue not yet available": true,
+          "entered the actual warehouse doorway and center aisle": true,
+          "from drill through aisle to storehouse exterior": true,
+          "owl unlocked with actual delivered meat": true,
+          "picked up raw meat from its physical stocked bay": true,
+          "reached owl roost through the open south gate": true,
+          "real owl contact earned in normal encounter simulation": true,
+          "sales proceeds conserved and prior bank remains": true,
+          "same physical production and first worker receipt retained": true,
+          "walked out with supplies": true
+        },
+        "events": [
+          {
+            "event": "owl_equip",
+            "t": 12.317,
+            "x": 3.15,
+            "z": 8.15
+          },
+          {
+            "event": "owl_hit",
+            "t": 23.783,
+            "x": 8.35,
+            "z": 7.63
+          },
+          {
+            "event": "level_complete",
+            "t": 23.783,
+            "x": 3.38,
+            "z": 9.71
+          }
+        ],
+        "legacy_level2": false,
+        "level": 1,
+        "meat_carried": 11,
+        "meat_stored": 0,
+        "owl_hits": 1,
+        "owl_meat": 6,
+        "paid": [
+          "center_hearth",
+          "expansion_1",
+          "storage_wood",
+          "storage_stone",
+          "storage_meat",
+          "expansion_2",
+          "camp_cooker",
+          "orbit_upgrade",
+          "watchtower",
+          "saw_bench",
+          "quarry_drill"
+        ],
+        "phase": "owl",
+        "route": [
+          {
+            "actual": "(-5.181245, 0.0, 0.690553)",
+            "reached": true,
+            "target": "(-5.25, 0.0, 0.65)",
+            "tick": 35
+          },
+          {
+            "actual": "(-5.258252, 0.0, 2.663696)",
+            "reached": true,
+            "target": "(-5.25, 0.0, 2.55)",
+            "tick": 70
+          },
+          {
+            "actual": "(-3.42849, 0.0, 2.408845)",
+            "reached": true,
+            "target": "(-3.55, 0.0, 2.45)",
+            "tick": 105
+          },
+          {
+            "actual": "(-3.038839, 0.0, -1.312434)",
+            "reached": true,
+            "target": "(-3.05, 0.009, -1.18)",
+            "tick": 157
+          },
+          {
+            "actual": "(-3.049189, 0.0, -2.181889)",
+            "reached": true,
+            "target": "(-3.05, 0.0, -2.25)",
+            "tick": 204
+          },
+          {
+            "actual": "(-3.049946, 0.0, -3.179029)",
+            "reached": true,
+            "target": "(-3.05, 0.0, -3.25)",
+            "tick": 256
+          },
+          {
+            "actual": "(-3.184358, 0.0, -3.699631)",
+            "reached": true,
+            "target": "(-3.2, 0.0, -3.76)",
+            "tick": 290
+          },
+          {
+            "actual": "(-3.023543, 0.0, -3.295171)",
+            "reached": true,
+            "target": "(-3.05, 0.0, -3.25)",
+            "tick": 351
+          },
+          {
+            "actual": "(-3.048587, 0.0, -2.222239)",
+            "reached": true,
+            "target": "(-3.05, 0.0, -2.15)",
+            "tick": 406
+          },
+          {
+            "actual": "(-3.049834, 0.0, -1.301674)",
+            "reached": true,
+            "target": "(-3.05, 0.009, -1.18)",
+            "tick": 455
+          },
+          {
+            "actual": "(-3.566869, 0.0, 2.679904)",
+            "reached": true,
+            "target": "(-3.55, 0.0, 2.55)",
+            "tick": 520
+          },
+          {
+            "actual": "(0.084939, 0.0, 2.643019)",
+            "reached": true,
+            "target": "(0.0, 0.0, 2.65)",
+            "tick": 572
+          },
+          {
+            "actual": "(-0.010362, 0.0, 7.138044)",
+            "reached": true,
+            "target": "(0.0, 0.0, 7.0)",
+            "tick": 632
+          },
+          {
+            "actual": "(2.08906, 0.0, 7.560717)",
+            "reached": true,
+            "target": "(2.0, 0.0, 7.55)",
+            "tick": 669
+          },
+          {
+            "actual": "(3.283327, 0.0, 8.224306)",
+            "reached": true,
+            "target": "(3.15, 0.0, 8.15)",
+            "tick": 698
+          },
+          {
+            "actual": "(3.384648, 0.0, 9.709849)",
+            "reached": true,
+            "target": "(3.4, 0.0, 9.6)",
+            "tick": 771
+          }
+        ],
+        "start": "(-6.543276, 0.0, -0.095)",
+        "ticks": 1428
+      },
+      "sha256": "403490d66304398ff843603dedbfeb5b62b8bbf2387a6d4a95459ec3a767b414"
+    },
+    "fresh-preview-interrupted.log": {
+      "result": {
+        "chapter": "Camp  \u00b7  Level 1",
+        "checks": {
+          "earned Continue ready after cold restart": true,
+          "exclusive QA save lock created": true,
+          "sales proceeds conserved and prior bank remains": true,
+          "same physical production and first worker receipt retained": true,
+          "test save lock released cleanly": true,
+          "write failure kept level 1 and original save byte-identical": true
+        },
+        "events": [],
+        "legacy_level2": false,
+        "level": 1,
+        "meat_carried": 11,
+        "meat_stored": 0,
+        "owl_hits": 1,
+        "owl_meat": 6,
+        "paid": [
+          "center_hearth",
+          "expansion_1",
+          "storage_wood",
+          "storage_stone",
+          "storage_meat",
+          "expansion_2",
+          "camp_cooker",
+          "orbit_upgrade",
+          "watchtower",
+          "saw_bench",
+          "quarry_drill"
+        ],
+        "phase": "interrupted",
+        "route": [],
+        "start": "(3.384648, 0.0, 9.709849)",
+        "ticks": 6
+      },
+      "sha256": "508014db6b92004267670f8007f62fc5267eabc99c255bfe30acabbf802316df"
+    },
+    "fresh-preview-reopen.log": {
+      "result": {
+        "chapter": "Camp  \u00b7  Level 2",
+        "checks": {
+          "cold restored earned Level 2": true,
+          "sales proceeds conserved and prior bank remains": true,
+          "same physical production and first worker receipt retained": true,
+          "same scene displays the current Level 2 preview": true
+        },
+        "events": [],
+        "legacy_level2": false,
+        "level": 2,
+        "meat_carried": 11,
+        "meat_stored": 0,
+        "owl_hits": 1,
+        "owl_meat": 6,
+        "paid": [
+          "center_hearth",
+          "expansion_1",
+          "storage_wood",
+          "storage_stone",
+          "storage_meat",
+          "expansion_2",
+          "camp_cooker",
+          "orbit_upgrade",
+          "watchtower",
+          "saw_bench",
+          "quarry_drill"
+        ],
+        "phase": "reopen",
+        "route": [],
+        "start": "(3.384648, 0.0, 9.709849)",
+        "ticks": 4
+      },
+      "sha256": "cc994df34ffc865aff14046a3fc56b5ba2a63a028cfb4bd98ba745a60ce49acd"
+    },
+    "fresh-preview-retry-reopen.log": {
+      "result": {
+        "chapter": "Camp  \u00b7  Level 2",
+        "checks": {
+          "cold restored earned Level 2": true,
+          "sales proceeds conserved and prior bank remains": true,
+          "same physical production and first worker receipt retained": true,
+          "same scene displays the current Level 2 preview": true
+        },
+        "events": [],
+        "legacy_level2": false,
+        "level": 2,
+        "meat_carried": 11,
+        "meat_stored": 0,
+        "owl_hits": 1,
+        "owl_meat": 6,
+        "paid": [
+          "center_hearth",
+          "expansion_1",
+          "storage_wood",
+          "storage_stone",
+          "storage_meat",
+          "expansion_2",
+          "camp_cooker",
+          "orbit_upgrade",
+          "watchtower",
+          "saw_bench",
+          "quarry_drill"
+        ],
+        "phase": "reopen",
+        "route": [],
+        "start": "(3.384648, 0.0, 9.709849)",
+        "ticks": 4
+      },
+      "sha256": "cc994df34ffc865aff14046a3fc56b5ba2a63a028cfb4bd98ba745a60ce49acd"
+    },
+    "fresh-preview-retry.log": {
+      "result": {
+        "chapter": "Camp  \u00b7  Level 2",
+        "checks": {
+          "earned Continue ready after cold restart": true,
+          "sales proceeds conserved and prior bank remains": true,
+          "same physical production and first worker receipt retained": true,
+          "tapping real Continue advances preview once": true
+        },
+        "events": [],
+        "legacy_level2": false,
+        "level": 2,
+        "meat_carried": 11,
+        "meat_stored": 0,
+        "owl_hits": 1,
+        "owl_meat": 6,
+        "paid": [
+          "center_hearth",
+          "expansion_1",
+          "storage_wood",
+          "storage_stone",
+          "storage_meat",
+          "expansion_2",
+          "camp_cooker",
+          "orbit_upgrade",
+          "watchtower",
+          "saw_bench",
+          "quarry_drill"
+        ],
+        "phase": "continue",
+        "route": [],
+        "start": "(3.384648, 0.0, 9.709849)",
+        "ticks": 6
+      },
+      "sha256": "27dfb98ea9848a6b74f7c764c4358ce3e947913c63c37960cb0c0b433d2d4ecf"
+    }
+  },
+  "runtime_commit": "cec9ec89096b4e2bfb7494456f6b4a0c06da8980",
+  "scope": "actual current Level 2 preview in same scene; not new World 1 progression content or legacy compatibility"
+}
