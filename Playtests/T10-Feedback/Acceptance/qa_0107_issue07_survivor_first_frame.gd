@@ -94,7 +94,7 @@ func run() -> void:
 			field.carry.advance(1.0 / 60.0)
 		if bool(book.settlement.survivor_paid):
 			break
-	var paid := bool(book.settlement.survivor_paid) and int(book.settlement.survivor_wood) == due and not field.persist_blocked
+	var paid: bool = bool(book.settlement.survivor_paid) and int(book.settlement.survivor_wood) == due and not field.persist_blocked
 	print("SURVIVOR_PAYMENT paid=", paid, " wood=", book.settlement.survivor_wood, "/", due, " rescued=", book.settlement.rescued, " persist_blocked=", field.persist_blocked)
 	_assert("survivor purchase completes in one payment", paid)
 
