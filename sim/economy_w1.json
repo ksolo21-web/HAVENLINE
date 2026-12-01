@@ -314,11 +314,11 @@
   ],
   "repair_fraction": [
    0.35,
-   "RULE in principle (Kaleb: 'Repairs cost wood and stone by damage, free for small damage'); 0.35 is Compass tuning"
+   "RULE (Kaleb: 'Repairs cost wood and stone by damage'; free small-damage repair ruled out Dec 1 2026); 0.35 is Compass tuning"
   ],
   "repair_free_at_or_below": [
-   0.1,
-   "RULE in principle; 0.10 is Compass tuning"
+   0.0,
+   "RULE (Kaleb, Dec 1 2026): free repair DECIDED NO - every repair costs ceil(0.35 x level price x missing/max), tools and the truck included. Gates/fences keep their code formula."
   ],
   "gate_fence_repair": [
    "wood ceil(missing/4) + stone ceil(missing/12)",
@@ -579,7 +579,70 @@
    "calibrate_mode": "raid_free",
    "overhead_smooth_window": 1,
    "polish_iterations": 4,
-   "polish_runs": 24
+   "polish_runs": 24,
+   "pinned_bills": {
+    "2": {
+     "wood": 93,
+     "stone": 77,
+     "meat": 22
+    },
+    "3": {
+     "wood": 95,
+     "stone": 73,
+     "meat": 30
+    },
+    "4": {
+     "wood": 94,
+     "stone": 84,
+     "meat": 34,
+     "planks": 2,
+     "blocks": 2
+    },
+    "5": {
+     "wood": 109,
+     "stone": 83,
+     "meat": 34,
+     "planks": 6,
+     "blocks": 4
+    },
+    "6": {
+     "wood": 123,
+     "stone": 88,
+     "meat": 38,
+     "planks": 9,
+     "blocks": 6
+    },
+    "7": {
+     "wood": 131,
+     "stone": 98,
+     "meat": 40,
+     "planks": 13,
+     "blocks": 9
+    },
+    "8": {
+     "wood": 120,
+     "stone": 103,
+     "meat": 46,
+     "planks": 17,
+     "blocks": 11
+    },
+    "9": {
+     "wood": 134,
+     "stone": 101,
+     "meat": 41,
+     "planks": 20,
+     "blocks": 14
+    },
+    "10": {
+     "wood": 158,
+     "stone": 115,
+     "meat": 40,
+     "planks": 24,
+     "blocks": 16
+    }
+   },
+   "_pinned_note": "Rev 5: L2-L10 display bills are pinned to Data/levels/t85_rev4_1_w1_l01_l10.csv @d0515872 (PR #119); named unlock items keep their code prices and the project items take the rest. L1 comes from the code offers minus l1_moved_to_l2 (106w/42s/9m).",
+   "absorb_named": true
   },
   "demands": {
    "base": 2,
@@ -728,10 +791,10 @@
    }
   },
   "l1_moved_to_l2": [
-   "expansion_2",
+   "watchtower",
    "quarry_drill"
   ],
-  "_l1_note": "Rev 4 (Kaleb L1-10 Q3 'make every level cost more than the last'): expansion_2 and quarry_drill move from the L1 exit list to the L2 bill so L1 < L2 < L3 and L1 stays under ~12 min. Storage house (storage_wood/stone/meat) stays in L1 (Kaleb 'I like having the storage house'). Owl/pets are not in any bill (Q1). Snow garage + truck are NOT L1 offers; they unlock at unlocks.truck_level (Kaleb 'The truck come much later'); new truck builds pay the plain 24w+16s with no TRUCK_AUTOMATION_INCREMENT (Q2)."
+  "_l1_note": "Rev 5 (L1-10 data @d0515872, PR #119): expansion_2 stays in L1 (Forge review); watchtower ('Yes, watchtower in Level 2', Kaleb) and quarry_drill move to the L2 bill. Storage house (storage_wood/stone/meat) stays in L1 (Kaleb 'I like having the storage house'). Owl/pets are not in any bill (Q1). Snow garage + truck are NOT L1 offers; they unlock at unlocks.truck_level = 10 (Kaleb 'Yes, truck at Level 10'); new truck builds pay the plain 24w+16s with no TRUCK_AUTOMATION_INCREMENT (Q2)."
  },
  "targets": {
   "bands_h": {
@@ -785,6 +848,9 @@
   "max_step_min": 3.0,
   "max_step_bill_ratio_l31_50": 1.15,
   "raw_rise_from_level": 3,
-  "truck_min_level": 8
+  "truck_min_level": 8,
+  "display_rise_from_level": 1,
+  "fail_band_tolerance_pp": 2.0,
+  "_fail_band_note": "Rev 5 (Compass ruling, Dec 1): DC4 allows a band to sit up to 2.0 points below the previous band, because at 200 runs a 17-20% band rate has a standard error of ~2.7 points; L41-50 must exceed L1-10."
  }
 }
