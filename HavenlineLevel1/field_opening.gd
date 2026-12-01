@@ -883,6 +883,10 @@ func toggle_nearest_gate() -> void :
 func _physics_process(dt: float) -> void :
 	playground_reset_time = maxf(0.0, playground_reset_time - dt)
 	if not field_ready: return
+	# T11-BASIC: freeze field movement and settlement ticks only during save.
+	if camp_layout.placement_pending():
+		_service_saves()
+		return
 	character_motion.clear_pose()
 	fuel_salvage.clear_pose()
 	gait_motor.clear_hit_pose(hero_model)
@@ -1123,6 +1127,7 @@ func _landed(kind: String, dest: String) -> void :
 			present_character_contact(&"deposit", at)
 
 func _persist_world() -> void :
+	if camp_layout and camp_layout.placement_pending(): return # T11-BASIC: the pending move owns the next world capture.
 	if not field_ready or persist_blocked: return
 	_inventory_changed()
 
@@ -1176,6 +1181,9 @@ func _save_outcome(outcome: Dictionary) -> void :
 
 func _service_saves() -> void :
 	if not persist_requested: return
+	if camp_layout and camp_layout.placement_pending(): # T11-BASIC
+		camp_layout.service_placement_save(false)
+		return
 	if persist_blocked and not save_scheduler.busy(): return
 	save_scheduler.hold(_transfer_in_flight())
 	_save_outcome(save_scheduler.poll(_capture_save))
@@ -1190,6 +1198,9 @@ func _transfer_in_flight() -> bool:
 ## Finish any running commit and write the newest state now (pause, close, tests).
 func flush_saves() -> void :
 	if not persist_requested: return
+	if camp_layout and camp_layout.placement_pending(): # T11-BASIC
+		camp_layout.service_placement_save(true)
+		if persist_blocked or not save_scheduler.dirty: return
 	if persist_blocked and not save_scheduler.busy(): return
 	_save_outcome(save_scheduler.flush(_capture_save))
 

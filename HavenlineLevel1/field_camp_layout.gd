@@ -23,7 +23,6 @@ var active := false
 var chosen := ""
 var candidate := Vector2.ZERO
 var candidate_reason := ""
-var commit_notice := ""
 var preview_set := false
 var positions := {}
 var original := {}
@@ -37,12 +36,77 @@ var dragging := false
 var on_button := false
 var pending_place := false
 var keyboard_layout := false
+# A paid site's original placement remains in use until native storage replies.
+var placement := {}
+var placement_submitted := false
+
 var graph_rects: Array[Rect2] = []
 var graph := AStar2D.new()
 var route_radius := -1.
 var route_stage := -1
 var route_revision := 0
 var access_cache := {}
+
+func placement_pending() -> bool:
+	return not placement.is_empty()
+
+func projected_placement() -> Dictionary:
+	var result := snapshot()
+	var id: String = placement.id
+	var dest: Vector2 = placement.dest
+	if dest.is_equal_approx(original[id]): result.erase(id)
+	else: result[id] = [dest.x, dest.y]
+	return result
+
+func finish_placement(outcome: Dictionary) -> void:
+	var projection: Dictionary = outcome.get("state", {}).get("world", {}).get("layout", {})
+	var success: bool = placement_submitted and outcome.get("result", FAILED) == OK and projection == projected_placement()
+	if success:
+		_apply(placement.id, placement.dest)
+		_invalidate_routes()
+		layout_changed.emit()
+		chosen = ""
+		preview_set = false
+		candidate_reason = ""
+		ghost.hide()
+	else:
+		chosen = ""
+		preview_set = false
+		ghost.hide()
+		candidate_reason = world.persist_error if world.persist_blocked else "Move was not saved"
+	placement.clear()
+	placement_submitted = false
+	overlay.sync()
+
+# T11-BASIC: drain previous writes before projecting placement. During our
+# write, prevent poll/flush from starting a second unacknowledged snapshot.
+func service_placement_save(sync: bool) -> void:
+	var scheduler = world.save_scheduler
+	var method := Callable(scheduler, "flush" if sync else "poll")
+	if not placement_submitted:
+		scheduler.hold(false)
+		if scheduler.busy() or scheduler.dirty:
+			var prior: Dictionary = method.call(world._capture_save)
+			world._save_outcome(prior)
+			if world.persist_blocked:
+				finish_placement(prior)
+				return
+			if scheduler.busy() or scheduler.dirty: return
+		placement_submitted = true
+		scheduler.request()
+	var defer_dirty: bool = scheduler.busy() and scheduler.dirty
+	if defer_dirty: scheduler.dirty = false
+	var result: Dictionary = method.call(_capture_placement)
+	if defer_dirty: scheduler.dirty = true
+	if result.is_empty(): return
+	world._save_outcome(result)
+	finish_placement(result)
+
+func _capture_placement() -> Dictionary:
+	world.inventory.world_state = world.lifecycle.snapshot()
+	var state: Dictionary = world.inventory.snapshot()
+	state.world.layout = projected_placement()
+	return {"costs":world.inventory.configured_costs.duplicate(true), "state":state}
 
 func install(host) -> void:
 	world = host
@@ -346,23 +410,13 @@ func _apply(id:String, at:Vector2) -> void:
 	else: positions[id]=at
 
 func relocate(id:String, at:Vector2) -> bool:
-	commit_notice = ""
-	if world.persist_blocked or not world.field_ready or not world.persist_requested or not owned(id) or not at.is_finite(): return false
+	if world.persist_blocked or not owned(id) or not at.is_finite(): return false
 	var dest := _snap(id,at)
 	if not reason(id,dest).is_empty(): return false
 	var before := center(id)
 	if before.is_equal_approx(dest): return true
-	# A modal confirmation must not consume a visual preview or reroute cargo
-	# before the native writer confirms the same new layout.
-	if world._transfer_in_flight():
-		commit_notice = "Wait for the current transfer, then try again"
-		return false
-	if world.save_scheduler.busy():
-		commit_notice = "Save in progress. Try again shortly"
-		return false
 	_apply(id,dest)
 	world._persist_world()
-	world.flush_saves()
 	if world.persist_blocked:
 		_apply(id,before)
 		return false
@@ -520,7 +574,7 @@ func open() -> void:
 	overlay.sync()
 
 func close() -> void:
-	if not active: return
+	if not active or placement_pending(): return
 	ghost.hide()
 	active=false
 	chosen=""
@@ -528,6 +582,8 @@ func close() -> void:
 	cancel_gesture()
 	world.camera.make_current()
 	world.opening_hud.show()
+	# Restore the Map hitbox now, not after the next presentation tick.
+	world.world_map.mini.visible = not world.world_map.expanded and world.reset_time <= 0.0
 	world.clear_touch()
 	overlay.sync()
 
@@ -549,7 +605,6 @@ func select(at:Vector2) -> bool:
 	return true
 
 func _select_building(id:String) -> void:
-	commit_notice = ""
 	chosen = id
 	_prepare_ghost()
 	candidate = center(chosen)
@@ -596,7 +651,6 @@ func preview(at:Vector2) -> void:
 	_preview_position(xz(floor_point))
 
 func _preview_position(at:Vector2) -> void:
-	commit_notice = ""
 	candidate = _snap(chosen,at)
 	candidate_reason = reason(chosen,candidate)
 	preview_set = not candidate.is_equal_approx(center(chosen))
@@ -604,7 +658,16 @@ func _preview_position(at:Vector2) -> void:
 	overlay.sync()
 
 func confirm() -> void:
-	if not preview_set or not candidate_reason.is_empty(): return
+	if placement_pending() or not preview_set or not candidate_reason.is_empty(): return
+	if world.persist_requested and world.is_physics_processing():
+		if not world.carry.flights.is_empty():
+			overlay.sync()
+			return
+		if not owned(chosen) or not reason(chosen,candidate).is_empty() or world.persist_blocked: return
+		placement = {"id":chosen, "dest":candidate}
+		cancel_gesture()
+		overlay.sync()
+		return
 	if not relocate(chosen,candidate):
 		candidate_reason = world.persist_error if world.persist_blocked else reason(chosen,candidate)
 		overlay.sync()
@@ -623,7 +686,7 @@ func cancel_gesture() -> void:
 
 func interrupt_gesture() -> void:
 	cancel_gesture()
-	if not active or not preview_set: return
+	if not active or not preview_set or placement_pending() or world.persist_blocked: return
 	preview_set=false
 	candidate_reason=""
 	if not chosen.is_empty(): candidate=center(chosen)
@@ -632,6 +695,7 @@ func interrupt_gesture() -> void:
 
 func handle_input(event:InputEvent) -> bool:
 	if not overlay: return false
+	if placement_pending(): return true
 	if event is InputEventKey and event.pressed:
 		if active and event.physical_keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			if pointer==-2 and not chosen.is_empty():

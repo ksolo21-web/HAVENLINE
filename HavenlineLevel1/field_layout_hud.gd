@@ -92,7 +92,11 @@ func sync() -> void:
 	var selected:bool=active and not layout.chosen.is_empty()
 	back.visible=selected
 	place.visible=selected and layout.preview_set
-	place.disabled=not layout.candidate_reason.is_empty()
+	var saving:bool=layout.placement_pending()
+	var finishing:bool=active and not host.carry.flights.is_empty()
+	place.disabled=saving or finishing or not layout.candidate_reason.is_empty()
+	done.disabled=saving
+	back.disabled=saving
 	if not active:
 		queue_redraw()
 		return
@@ -109,7 +113,9 @@ func sync() -> void:
 		if layout.chosen==layout.COUNTER: label="Choose a spot on the north fence"
 		if layout.preview_set:
 			label=("Enter to place, Esc to exit" if layout.keyboard_layout else "Ready to place") if layout.candidate_reason.is_empty() else layout.candidate_reason
-			if layout.candidate_reason.is_empty() and not layout.commit_notice.is_empty(): label=layout.commit_notice
+	if saving: label="Saving placement…"
+	elif not selected and not layout.candidate_reason.is_empty(): label=layout.candidate_reason
+	elif finishing and layout.preview_set: label="Wait for the current transfer"
 	hint.text=label
 	hint.accessibility_name=label
 	hint.add_theme_color_override("font_color",Color("#9a3e2d") if layout.preview_set and not layout.candidate_reason.is_empty() else INK)
