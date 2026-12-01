@@ -1,0 +1,128 @@
+[
+  {
+    "checkpoint": {
+      "bank": {
+        "coal": 0,
+        "crude_oil": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 3,
+        "slate": 0,
+        "stone": 0,
+        "wood": 4
+      },
+      "journal": "d14dcef073fee7f5f98f795d932ad36199efb001f6e2debf9ce07cb0f7f48741",
+      "partial": {
+        "coal": 0,
+        "crude_oil": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 1,
+        "slate": 0,
+        "stone": 0,
+        "wood": 2
+      },
+      "remainder": {
+        "coal": 0,
+        "crude_oil": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 2,
+        "slate": 0,
+        "stone": 0,
+        "wood": 2
+      },
+      "reserved": {
+        "metal": 2,
+        "wood": 3
+      }
+    },
+    "checks": {
+      "a second native hit destroys the cooker during the job": true,
+      "current native path is short on the changed bill": true,
+      "fixture has wood and stone depot service": true,
+      "interruption happens with a committed return and unlanded packets still in flight": true,
+      "native canceled job transitions to bin delivery without repair spend": true,
+      "native survivor is paid and active": true,
+      "paid cooker starts with partial damage": true,
+      "paused native save retains residual worker load without repair spend": true,
+      "typed shelf stock available for metal": true,
+      "typed shelf stock available for wood": true,
+      "worker pack receives only reserved resources": true,
+      "worker reserves legitimate partial repair": true
+    },
+    "pid": 13
+  },
+  {
+    "checkpoint": {
+      "after": {
+        "new_job": "saw_bench",
+        "stock": {
+          "coal": 0,
+          "crude_oil": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 3,
+          "slate": 0,
+          "stone": 0,
+          "wood": 0
+        },
+        "worker_load": {
+          "coal": 0,
+          "crude_oil": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 4
+        }
+      },
+      "bank": {
+        "coal": 0.0,
+        "crude_oil": 0.0,
+        "fuel": 0.0,
+        "meat": 0.0,
+        "metal": 3.0,
+        "slate": 0.0,
+        "stone": 0.0,
+        "wood": 4.0
+      },
+      "journal": "d14dcef073fee7f5f98f795d932ad36199efb001f6e2debf9ce07cb0f7f48741",
+      "partial": {
+        "coal": 0.0,
+        "crude_oil": 0.0,
+        "fuel": 0.0,
+        "meat": 0.0,
+        "metal": 1.0,
+        "slate": 0.0,
+        "stone": 0.0,
+        "wood": 2.0
+      },
+      "remainder": {
+        "coal": 0.0,
+        "crude_oil": 0.0,
+        "fuel": 0.0,
+        "meat": 0.0,
+        "metal": 2.0,
+        "slate": 0.0,
+        "stone": 0.0,
+        "wood": 2.0
+      },
+      "reserved": {
+        "metal": 2.0,
+        "wood": 3.0
+      }
+    },
+    "checks": {
+      "cold restore independently rebuilds native bin delivery with no stale job": true,
+      "every unload step conserves both reserved resources": true,
+      "fresh process restores depot and worker balances at the interrupted packet boundary": true,
+      "ordinary construction can reserve returned wood, but not for the destroyed cooker": true,
+      "ordinary worker payment cannot reopen completed cooker offer": true,
+      "wood is back on shelf before native dispatch; metal lands once and is not re-reserved": true,
+      "wreck remains unusable and no material was charged": true
+    },
+    "pid": 27
+  }
+]
