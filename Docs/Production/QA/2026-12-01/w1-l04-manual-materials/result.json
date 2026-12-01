@@ -1,0 +1,314 @@
+{
+  "runs": 2,
+  "total_checks": 12,
+  "fresh_process_each_read": true,
+  "exact_save_unchanged_each_read": true,
+  "results": [
+    [
+      {
+        "checkpoint": {
+          "draft": {
+            "blocks": 2,
+            "planks": 2
+          },
+          "final": {
+            "carried": [
+              0,
+              0
+            ],
+            "hand": {
+              "blocks": 0,
+              "planks": 0
+            },
+            "hoppers": {
+              "meat": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "processed": [
+              2,
+              2
+            ],
+            "stored": {
+              "blocks": 2,
+              "planks": 2
+            }
+          },
+          "initial": {
+            "carried": [
+              0,
+              0
+            ],
+            "hand": {
+              "blocks": 0,
+              "planks": 0
+            },
+            "hoppers": {
+              "meat": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "processed": [
+              0,
+              0
+            ],
+            "stored": {
+              "blocks": 0,
+              "planks": 0
+            }
+          },
+          "sha": "3d701bd29f594baf9abc7fc00a2b32ef1b7f52e704f0c45179d36a265e935f25",
+          "visits": [
+            {
+              "counts": {
+                "carried": [
+                  0,
+                  0
+                ],
+                "hand": {
+                  "blocks": 0,
+                  "planks": 2
+                },
+                "hoppers": {
+                  "meat": 0,
+                  "stone": 0,
+                  "wood": 0
+                },
+                "processed": [
+                  2,
+                  0
+                ],
+                "stored": {
+                  "blocks": 0,
+                  "planks": 0
+                }
+              },
+              "position": "(-7.332332, 0.0, -5.655)",
+              "resource": "wood",
+              "seconds": 3.45
+            },
+            {
+              "counts": {
+                "carried": [
+                  0,
+                  0
+                ],
+                "hand": {
+                  "blocks": 2,
+                  "planks": 2
+                },
+                "hoppers": {
+                  "meat": 0,
+                  "stone": 0,
+                  "wood": 0
+                },
+                "processed": [
+                  2,
+                  2
+                ],
+                "stored": {
+                  "blocks": 0,
+                  "planks": 0
+                }
+              },
+              "position": "(-6.75117, 0.0, -0.095)",
+              "resource": "stone",
+              "seconds": 3.45
+            }
+          ]
+        },
+        "checks": {
+          "both prior machines are paid and no automation or finished stock is staged": true,
+          "exact draft L4 asks for two of each product, one per work order": true,
+          "native loading square banks both products exactly, no extra purchases": true,
+          "stone feeds the native machine and collects exact finished quantity via proximity": true,
+          "wood feeds the native machine and collects exact finished quantity via proximity": true
+        }
+      },
+      {
+        "checkpoint": {
+          "cold": {
+            "carried": [
+              0,
+              0
+            ],
+            "hand": {
+              "blocks": 0,
+              "planks": 0
+            },
+            "hoppers": {
+              "meat": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "processed": [
+              2,
+              2
+            ],
+            "stored": {
+              "blocks": 2,
+              "planks": 2
+            }
+          },
+          "sha": "3d701bd29f594baf9abc7fc00a2b32ef1b7f52e704f0c45179d36a265e935f25"
+        },
+        "checks": {
+          "new process restores exact two planks and two blocks": true
+        }
+      }
+    ],
+    [
+      {
+        "checkpoint": {
+          "draft": {
+            "blocks": 2,
+            "planks": 2
+          },
+          "final": {
+            "carried": [
+              0,
+              0
+            ],
+            "hand": {
+              "blocks": 0,
+              "planks": 0
+            },
+            "hoppers": {
+              "meat": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "processed": [
+              2,
+              2
+            ],
+            "stored": {
+              "blocks": 2,
+              "planks": 2
+            }
+          },
+          "initial": {
+            "carried": [
+              0,
+              0
+            ],
+            "hand": {
+              "blocks": 0,
+              "planks": 0
+            },
+            "hoppers": {
+              "meat": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "processed": [
+              0,
+              0
+            ],
+            "stored": {
+              "blocks": 0,
+              "planks": 0
+            }
+          },
+          "sha": "e792e2e253f72a6014751966e82d99e473d5d0a1345812f7d5c5f80c33d2fbcd",
+          "visits": [
+            {
+              "counts": {
+                "carried": [
+                  0,
+                  0
+                ],
+                "hand": {
+                  "blocks": 0,
+                  "planks": 2
+                },
+                "hoppers": {
+                  "meat": 0,
+                  "stone": 0,
+                  "wood": 0
+                },
+                "processed": [
+                  2,
+                  0
+                ],
+                "stored": {
+                  "blocks": 0,
+                  "planks": 0
+                }
+              },
+              "position": "(-7.332332, 0.0, -5.655)",
+              "resource": "wood",
+              "seconds": 3.45
+            },
+            {
+              "counts": {
+                "carried": [
+                  0,
+                  0
+                ],
+                "hand": {
+                  "blocks": 2,
+                  "planks": 2
+                },
+                "hoppers": {
+                  "meat": 0,
+                  "stone": 0,
+                  "wood": 0
+                },
+                "processed": [
+                  2,
+                  2
+                ],
+                "stored": {
+                  "blocks": 0,
+                  "planks": 0
+                }
+              },
+              "position": "(-6.75117, 0.0, -0.095)",
+              "resource": "stone",
+              "seconds": 3.45
+            }
+          ]
+        },
+        "checks": {
+          "both prior machines are paid and no automation or finished stock is staged": true,
+          "exact draft L4 asks for two of each product, one per work order": true,
+          "native loading square banks both products exactly, no extra purchases": true,
+          "stone feeds the native machine and collects exact finished quantity via proximity": true,
+          "wood feeds the native machine and collects exact finished quantity via proximity": true
+        }
+      },
+      {
+        "checkpoint": {
+          "cold": {
+            "carried": [
+              0,
+              0
+            ],
+            "hand": {
+              "blocks": 0,
+              "planks": 0
+            },
+            "hoppers": {
+              "meat": 0,
+              "stone": 0,
+              "wood": 0
+            },
+            "processed": [
+              2,
+              2
+            ],
+            "stored": {
+              "blocks": 2,
+              "planks": 2
+            }
+          },
+          "sha": "e792e2e253f72a6014751966e82d99e473d5d0a1345812f7d5c5f80c33d2fbcd"
+        },
+        "checks": {
+          "new process restores exact two planks and two blocks": true
+        }
+      }
+    ]
+  ]
+}
