@@ -1,0 +1,9 @@
+# World 1 rev 6: Gate and fence pricing authority mismatch
+
+Evidence only. T85 rev 6 `dab2daa4f01222995bf5d2537ef71c0f877588e3` and draft PR #118 `c6a9762c5a7735ae288234db6f108249043e7017`. No regeneration, balance change, or PR edit. Reproduce with `python3 probe.py /path/to/T85-pinned /path/to/exact-PR118`; the probe verifies the pinned hashes against the draft.
+
+PR #118's latest repair contract explicitly includes gates and fences in `ceil(0.35 * current_item_level_price * missing / max)`. The pinned T85 simulator still charges gates `ceil(missing/4)` wood and `ceil(missing/12)` stone, and has no separate fence damage/repair target. The source note leaves the separate gate price to the engine owner. The draft verifier checks the newer formula with sample prices, not whether the pinned pacing run used it.
+
+The probe sends integer amounts of gate damage through actual T85 `Run.apply_damage` with a fixture-only gate-share value of 100%. It then compares the resulting quote at every possible HP loss in all five base bands with the draft verifier's actual formula. The L11 band's 50-HP gate costs 7 wood/3 stone at half damage and 13 wood/5 stone at full damage under the old model. There is no whole-number stone price that reproduces the old curve at all damage amounts for any of the four later base bands. At 50 HP, for example, a price of 12 stone charges 2 at 12 damage where the model charges 1; a price of 11 already undercharges at 25 damage. No guessed prices were installed.
+
+For closure, use explicitly authored current gate/fence prices from the authoritative purchase/upgrade data, apply the same rounding in the balance model and runtime, and rerun the pacing and raid recovery checks before calling that balance validated. Keep the user's no-free-repair rule, and keep gates/fences repairable. This does not invalidate checks unrelated to repair pricing.
