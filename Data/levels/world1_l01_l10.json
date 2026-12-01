@@ -638,12 +638,12 @@
     }
    },
    "minutes": {
-    "model": 14.5,
-    "p50": 14.7,
-    "p90": 14.7,
-    "max_allowed": 29.0
+    "model": 15.3,
+    "p50": 15.2,
+    "p90": 15.3,
+    "max_allowed": 30.6
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 4",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 4 (bill = rev 4; minutes re-measured with the watchtower in L2: first raid lands in L4)",
    "unlocks": [
     "orbit_upgrade_5"
    ],
@@ -672,31 +672,31 @@
    "target_build": "M1-Dec11",
    "goal": "Shore up the camp",
    "bill_bundles": {
-    "wood": 107,
-    "stone": 82,
+    "wood": 111,
+    "stone": 83,
     "meat": 34,
     "planks": 6,
     "blocks": 4
    },
-   "bill_total_bundles": 233,
-   "raw_equiv_bundles": 233,
-   "wood_eq_bundles": 284.3,
+   "bill_total_bundles": 238,
+   "raw_equiv_bundles": 238,
+   "wood_eq_bundles": 289.0,
    "resource_types": 5,
    "recipes": 2,
-   "scarcity_index": 1.22,
+   "scarcity_index": 1.21,
    "items": [
     {
      "id": "L5_project_1",
      "title": "Camp works order 1 (level-up pad)",
      "bill": {
-      "wood": 54,
-      "stone": 41,
+      "wood": 56,
+      "stone": 42,
       "meat": 17,
       "planks": 3,
       "blocks": 2
      },
      "exists_in_0108": false,
-     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "source": "T85 rev 5 time-budget bill (PROPOSED; +4w +1s vs rev 4 to stay above L4)",
      "visible_piece": {
       "id": "palisade_reinforcement_south",
       "description": "reinforced palisade section on the south fence",
@@ -707,14 +707,14 @@
      "id": "L5_project_2",
      "title": "Camp works order 2 (level-up pad)",
      "bill": {
-      "wood": 53,
+      "wood": 55,
       "stone": 41,
       "meat": 17,
       "planks": 3,
       "blocks": 2
      },
      "exists_in_0108": false,
-     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "source": "T85 rev 5 time-budget bill (PROPOSED; +4w +1s vs rev 4 to stay above L4)",
      "visible_piece": {
       "id": "cargo_crate_stack",
       "description": "cargo crate stack in the yard",
@@ -763,12 +763,12 @@
     }
    },
    "minutes": {
-    "model": 15.3,
-    "p50": 15.2,
-    "p90": 15.3,
-    "max_allowed": 30.6
+    "model": 15.5,
+    "p50": 15.3,
+    "p90": 15.5,
+    "max_allowed": 31.0
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 5",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 5",
    "unlocks": [],
    "prerequisites": [
     "W1-L04 complete"

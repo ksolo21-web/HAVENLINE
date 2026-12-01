@@ -47,6 +47,8 @@ T85 rev 4 moved `expansion_2` and `quarry_drill` to L2. Forge showed that `expan
 
 L1–L10 model total: 156.0 min (the same as rev 4's rows), about 2.6 h, inside T85's 2–3 h band target.
 
+**Rev 4.3 (T85 rev 5 @d9dbd043).** With the watchtower in L2 the first raid now lands in L4, so L4's sim minutes are 15.3 model / 15.2 p50 / 15.3 p90 (was stated 14.5 / 14.7 / 14.7), which tied L5. L5 gets +4 wood +1 stone: **111w/83s/34m/6pl/4bl = 238 b, wood-eq 289.0, 15.5 / 15.3 / 15.5 min** (was 107/82 = 233, 284.3, 15.3 / 15.2 / 15.3). +2w +1s cleared p50, wood-eq and bundles but still tied L4 on model minutes (G-rise model); +4w +1s is the smallest that clears all four. L6 is unchanged and still above (264 b, 323.2, 15.7 model / 15.8 p50 in rev 5; stated 16.0 / 16.1). Phone-test limits: L04 1740 → 1836.0 s, L05 1836 → 1860.0 s (2 × model). Free repair is DECIDED NO (@d0515872). Only L4 and L5 were re-stated here; T85 rev 5's sim re-measures other L1–L10 minutes slightly differently (L3 13.0 p50, L6 15.8, L7 17.2, L9 18.7) because the first raid moved; the bills are identical.
+
 ## Ground rules
 
 - **Level IDs.** `world_id` `"world_01"` (field_map_data.gd:3) + `local_level`. Display key `W1-L01` … `W1-L10`. Campaign ordinal = `(world − 1) × 50 + local_level`.
@@ -101,8 +103,8 @@ Also TBD (Forge): the `res://` path of the level data; measured gather and meat 
 | W1-L01 | M1-Dec11 | Light the hearth and build the working camp | hearth, expand camp, storehouse ×3, expand east, 3 axes, cooker, saw, first survivor (no works orders) | 106/42/9/0/0 | 157 / 158.1 | 11.2 / 11.2 / 11.2 | 22.4 min | 1 × [1] | none in L1 |
 | W1-L02 | M1-Dec11 | Raise the watchtower and drill stone | `quarry_drill` 10w+12s, `watchtower` 12w+10s | 93/77/22/0/0 | 192 / 215.0 | 12.0 / 12.0 / 12.0 | 24.0 min | 2 × [1,1] | clock arms when the tower is built |
 | W1-L03 | M1-Dec11 | Stock the camp | — | 95/73/30/0/0 | 198 / 240.0 | 13.3 / 13.5 / 13.7 | 26.6 min | 3 × [2,1,1] | 3 / 1, gate 26 |
-| W1-L04 | M1-Dec11 | Planks and blocks enter the bill; five axes | `orbit_upgrade_5` 12s+4m | 94/84/34/2/2 | 216 / 264.4 | 14.5 / 14.7 / 14.7 | 29.0 min | 3 × [2,1,1] | 3 / 1 |
-| W1-L05 | M1-Dec11 | Shore up the camp | — | 107/82/34/6/4 | 233 / 284.3 | 15.3 / 15.2 / 15.3 | 30.6 min | 3 × [2,1,1] | 3 / 1 |
+| W1-L04 | M1-Dec11 | Planks and blocks enter the bill; five axes | `orbit_upgrade_5` 12s+4m | 94/84/34/2/2 | 216 / 264.4 | 15.3 / 15.2 / 15.3 | 30.6 min | 3 × [2,1,1] | 3 / 1 |
+| W1-L05 | M1-Dec11 | Shore up the camp | — | 111/83/34/6/4 | 238 / 289.0 | 15.5 / 15.3 / 15.5 | 31.0 min | 3 × [2,1,1] | 3 / 1 |
 | W1-L06 | post-Dec11 | A second survivor joins the crew | `survivor_recruit` 8w (NS4) | 123/88/38/9/6 | 264 / 323.2 | 16.0 / 16.1 / 16.4 | 32.0 min | 4 × [2,2,1,1] | 3 / 1 |
 | W1-L07 | post-Dec11 | Automate meal service | `meal_conveyor` 10w+6s | 131/98/40/13/9 | 291 / 353.9 | 17.0 / 17.0 / 17.2 | 34.0 min | 4 × [2,2,1,1] | 3 / 1 |
 | W1-L08 | post-Dec11 | Seven axes | `orbit_upgrade_7` 12s+6m | 120/103/46/17/11 | 297 / 373.6 | 17.7 / 17.8 / 18.0 | 35.4 min | 4 × [2,2,2,1] | 3 / 1 |
@@ -205,12 +207,12 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 - **Items:** `L4_project_1` 47w/36s/15m/1pl/1bl (plank stack); `L4_project_2` same (block stack); `orbit_upgrade_5` 12s+4m. **Bill 94w/84s/34m/2pl/2bl (216).**
 - **Prerequisites:** W1-L03 complete; `orbit_upgrade` (L1).
 - **AT-W1-L04 headless** — `qa_w1_l04_level.gd` (reuses `qa_orbit.gd` helpers), seed 113004, fixture `w1_l04_start_v18.json` (axes 3, saw and drill owned). `orbit_upgrade_5` debits exactly 12 stone bundles + 4 meat bundles and sets the axe count to 5. Planks and blocks are drawn from stock once (stock before − bill = stock after; no second debit on reload). H1–H6 with 3 demands [2,1,1].
-- **AT-W1-L04 Fold7** — fixture `w1_l04_start_v18.json`. Buy the axes, saw and drill the needed pieces, fund both pads, serve 3 orders. Pass iff logged `axes == 5` after the purchase, `level == 5` at `t ≤ 1740.0 s` + common clauses. Evidence: a still at the field camera 2 s after the upgrade, filed against `B-axe-upgrade.mp4` (sha256 above).
+- **AT-W1-L04 Fold7** — fixture `w1_l04_start_v18.json`. Buy the axes, saw and drill the needed pieces, fund both pads, serve 3 orders. Pass iff logged `axes == 5` after the purchase, `level == 5` at `t ≤ 1836.0 s` + common clauses. Evidence: a still at the field camera 2 s after the upgrade, filed against `B-axe-upgrade.mp4` (sha256 above).
 
 ### W1-L05: Shore up the camp — M1-Dec11
-- **Items:** `L5_project_1` 54w/41s/17m/3pl/2bl (palisade section); `L5_project_2` 53w/41s/17m/3pl/2bl (crate stack). **Bill 107w/82s/34m/6pl/4bl (233).**
-- **AT-W1-L05 headless** — `qa_w1_l05_level.gd`, seed 113005, fixture `w1_l05_start_v18.json`. Pay 20 wood bundles into `L5_project_1`, quit, reload: remainder exactly 34w/41s/17m/3pl/2bl, no credit to `L5_project_2`, no stock refund. Then H1–H6 with 3 demands [2,1,1].
-- **AT-W1-L05 Fold7** — fixture `w1_l05_start_v18.json`. Pass iff `level == 6` at `t ≤ 1836.0 s` + common clauses.
+- **Items:** `L5_project_1` 56w/42s/17m/3pl/2bl (palisade section); `L5_project_2` 55w/41s/17m/3pl/2bl (crate stack). **Bill 111w/83s/34m/6pl/4bl (238; rev 4.3, was 107/82 = 233).**
+- **AT-W1-L05 headless** — `qa_w1_l05_level.gd`, seed 113005, fixture `w1_l05_start_v18.json`. Pay 20 wood bundles into `L5_project_1`, quit, reload: remainder exactly 36w/42s/17m/3pl/2bl, no credit to `L5_project_2`, no stock refund. Then H1–H6 with 3 demands [2,1,1].
+- **AT-W1-L05 Fold7** — fixture `w1_l05_start_v18.json`. Pass iff `level == 6` at `t ≤ 1860.0 s` + common clauses.
 
 ### W1-L06: A second survivor — post-Dec11 (needs NS4)
 - **Items:** `L6_project_1` 58w/44s/19m/5pl/3bl (lean-to, NEW art); `L6_project_2` 57w/44s/19m/4pl/3bl (work table); `survivor_recruit` 8w. **Bill 123w/88s/38m/9pl/6bl (264).**
@@ -278,9 +280,9 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 | L03 | headless | `qa_w1_l03_level.gd` | PARTIAL | fixed: gap on simulation clock; level-up asserted |
 | L03 | Fold7 | fixture, 1596.0 s | PARTIAL | fixed; no gap on device |
 | L04 | headless | `qa_w1_l04_level.gd` | PARTIAL | fixed: axe count field, single debit, level-up |
-| L04 | Fold7 | fixture, 1740.0 s | NOT TESTABLE | fixed: state `axes == 5`; still vs B-axe-upgrade.mp4 as evidence |
+| L04 | Fold7 | fixture, 1836.0 s | NOT TESTABLE | fixed: state `axes == 5`; still vs B-axe-upgrade.mp4 as evidence |
 | L05 | headless | `qa_w1_l05_level.gd` | PARTIAL | fixed: exact interrupted-payment steps, level-up |
-| L05 | Fold7 | fixture, 1836.0 s | PARTIAL | fixed |
+| L05 | Fold7 | fixture, 1860.0 s | PARTIAL | fixed |
 | L06 | headless | `qa_w1_l06_level.gd` | PARTIAL | fixed in spec; blocked on NS4 (post-Dec 11) |
 | L06 | Fold7 | fixture, 1920.0 s | NOT TESTABLE | fixed: `job != idle` for both IDs in one frame |
 | L07 | headless | `qa_w1_l07_level.gd` | PARTIAL | fixed: `line_progress`, receipt once, level-up |
