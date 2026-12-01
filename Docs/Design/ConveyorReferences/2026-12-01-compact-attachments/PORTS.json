@@ -11,7 +11,8 @@
     "y_positive": "Up.",
     "z_positive": "Rear. Service front faces -Z.",
     "outward_normal": "Points out of the machine; input cargo travels opposite this vector. Serving pickup normals indicate customer-facing side, not a belt direction.",
-    "schematic_outline": "PORTS.svg body outlines are illustrative; only port dots and quoted coordinates specify positions."
+    "schematic_outline": "PORTS.svg body outlines are illustrative; only port dots and quoted coordinates specify positions.",
+    "marker_convention": "Each port is a Marker3D named port_in_<kind_id>_<n> or port_out_<kind_id>_<n> (n = 0-based index per machine, kind and direction). Marker +Z = flow direction: into the machine for port_in, out of the machine for port_out. Position = centre of the transfer lip at the cargo-support surface (Forge, 2026-12-01)."
   },
   "conveyor": {
     "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
@@ -25,7 +26,28 @@
       "ordinary cargo scale"
     ],
     "external_roller_surface_m": 0.45,
-    "interpretation": "0.45 m is the supplied counter-sheet attachment target, not a dimension measured from the frozen source raster. Connect machines to the unchanged compact conveyor; machine-side transfer cassettes/lifts handle internal height differences."
+    "interpretation": "0.45 m is the supplied counter-sheet attachment target, not a dimension measured from the frozen source raster. Connect machines to the unchanged compact conveyor; machine-side transfer cassettes/lifts handle internal height differences.",
+    "tri_budget_per_module": {
+      "straight_incline_target": "2000-3000",
+      "corner_ceiling": "about 4000, never 5000+",
+      "today": {
+        "straight": 1984,
+        "incline": 2318,
+        "corner": 3846
+      },
+      "source": "Forge, camp is CPU-bound and belts are instanced"
+    },
+    "readability_camera": {
+      "projection": "orthographic",
+      "size_1x": 13,
+      "size_max_zoom": 6.5,
+      "size_is_vertical_extent": true,
+      "cover_2520x1080_px_per_m": 83.1,
+      "inner_2184x1968_px_per_m": 151.4,
+      "design_target": "cover at 1x",
+      "source": "orbit_camera.gd NORMAL_SPAN; orbit_visual_quality.gd:133-136"
+    },
+    "deck_and_adapters": "Single 0.45 m deck. Each existing machine mouth that is not at 0.45 gets a short riser/adapter piece: saw IN y=1.00, saw OUT 0.19, drill IN 0.26, drill OUT 0.20, cooker IN 0.49 / OUT 0.52 (about 0.05 m shim)."
   },
   "machine_appearance": {
     "source_pr": 121,
@@ -36,12 +58,12 @@
     "oil_extractor": {
       "inputs": [],
       "outputs": [
-        "crude"
+        "crude_oil"
       ]
     },
     "refinery": {
       "inputs": [
-        "crude"
+        "crude_oil"
       ],
       "outputs": [
         "fuel"
@@ -82,7 +104,7 @@
     },
     "food_counter": {
       "inputs": [
-        "meals"
+        "meal"
       ],
       "serving_lanes": [
         {
@@ -101,7 +123,7 @@
     {
       "machine_id": "oil_extractor",
       "id": "O1",
-      "resource": "crude",
+      "resource": "crude_oil",
       "kind": "output",
       "position_m": {
         "x": -0.8,
@@ -121,12 +143,13 @@
       ],
       "unlock_level": null,
       "recipe_quantity": null,
-      "notes": "Closed crude container transfer; manual lever access remains clear. Crude belts directly to refinery I1."
+      "notes": "Closed crude container transfer; manual lever access remains clear. crude_oil belts directly to refinery I1.",
+      "marker_name": "port_out_crude_oil_0"
     },
     {
       "machine_id": "refinery",
       "id": "I1",
-      "resource": "crude",
+      "resource": "crude_oil",
       "kind": "input",
       "position_m": {
         "x": -1.05,
@@ -146,7 +169,8 @@
       ],
       "unlock_level": null,
       "recipe_quantity": null,
-      "notes": "Only production input. No coal port. Crude belts directly from the oil extractor O1 (no storehouse hop)."
+      "notes": "Only production input. No coal port. crude_oil belts directly from the oil extractor O1 (no storehouse hop).",
+      "marker_name": "port_in_crude_oil_0"
     },
     {
       "machine_id": "refinery",
@@ -171,7 +195,8 @@
       ],
       "unlock_level": null,
       "recipe_quantity": null,
-      "notes": "Closed fuel can transfer. Fuel belts to the storehouse receive lane (rev 6; fuel sink is 0, no garage/truck belt)."
+      "notes": "Closed fuel can transfer. Fuel belts to the storehouse receive lane (rev 6; fuel sink is 0, no garage/truck belt).",
+      "marker_name": "port_out_fuel_0"
     },
     {
       "machine_id": "smelter",
@@ -196,7 +221,8 @@
       ],
       "unlock_level": 31,
       "recipe_quantity": 2,
-      "notes": "Rearward of I2; 2 metal per recipe (rev 6). Fed by storehouse dispatch."
+      "notes": "Rearward of I2; 2 metal per recipe (rev 6). Fed by storehouse dispatch.",
+      "marker_name": "port_in_metal_0"
     },
     {
       "machine_id": "smelter",
@@ -221,7 +247,8 @@
       ],
       "unlock_level": 31,
       "recipe_quantity": 1,
-      "notes": "Frontward of I1; 1 coal per recipe (rev 6). Fed by storehouse dispatch."
+      "notes": "Frontward of I1; 1 coal per recipe (rev 6). Fed by storehouse dispatch.",
+      "marker_name": "port_in_coal_0"
     },
     {
       "machine_id": "smelter",
@@ -246,7 +273,8 @@
       ],
       "unlock_level": 31,
       "recipe_quantity": null,
-      "notes": "Steel output, 1 steel per 4 s craft (rev 6). Belts to the storehouse receive lane, not directly to the workbench."
+      "notes": "Steel output, 1 steel per 4 s craft (rev 6). Belts to the storehouse receive lane, not directly to the workbench.",
+      "marker_name": "port_out_steel_0"
     },
     {
       "machine_id": "frame_workbench",
@@ -271,7 +299,8 @@
       ],
       "unlock_level": 41,
       "recipe_quantity": 1,
-      "notes": "Rear receiving lane. 1 steel per frame (rev 6); steel arrives from storehouse dispatch."
+      "notes": "Rear receiving lane. 1 steel per frame (rev 6); steel arrives from storehouse dispatch.",
+      "marker_name": "port_in_steel_0"
     },
     {
       "machine_id": "frame_workbench",
@@ -296,7 +325,8 @@
       ],
       "unlock_level": 41,
       "recipe_quantity": 2,
-      "notes": "Middle receiving lane. 2 planks per frame (rev 6)."
+      "notes": "Middle receiving lane. 2 planks per frame (rev 6).",
+      "marker_name": "port_in_planks_0"
     },
     {
       "machine_id": "frame_workbench",
@@ -321,7 +351,8 @@
       ],
       "unlock_level": 41,
       "recipe_quantity": 1,
-      "notes": "Front receiving lane. 1 block per frame (rev 6)."
+      "notes": "Front receiving lane. 1 block per frame (rev 6).",
+      "marker_name": "port_in_blocks_0"
     },
     {
       "machine_id": "frame_workbench",
@@ -346,12 +377,13 @@
       ],
       "unlock_level": 41,
       "recipe_quantity": null,
-      "notes": "Compact frame unit fits the unchanged conveyor; 1 frame per 6 s craft (rev 6). Belts to the storehouse receive lane."
+      "notes": "Compact frame unit fits the unchanged conveyor; 1 frame per 6 s craft (rev 6). Belts to the storehouse receive lane.",
+      "marker_name": "port_out_frame_0"
     },
     {
       "machine_id": "food_counter",
       "id": "I1",
-      "resource": "meals",
+      "resource": "meal",
       "kind": "input",
       "position_m": {
         "x": -1.2,
@@ -371,12 +403,13 @@
       ],
       "unlock_level": null,
       "recipe_quantity": null,
-      "notes": "Side inlet shared by the same counter; internal lift reaches 0.90 m. Accepts meals (and jerky once the smokehouse exists); nothing else."
+      "notes": "Side inlet shared by the same counter; internal lift reaches 0.90 m. Accepts meals (and jerky once the smokehouse exists); nothing else.",
+      "marker_name": "port_in_meal_0"
     },
     {
       "machine_id": "food_counter",
       "id": "S1",
-      "resource": "meals",
+      "resource": "meal",
       "kind": "serving_pickup",
       "position_m": {
         "x": -0.45,
@@ -392,12 +425,13 @@
       "transfer_direction_local": null,
       "unlock_level": null,
       "recipe_quantity": null,
-      "notes": "Existing lane 1 serving pickup, not an outgoing belt."
+      "notes": "Existing lane 1 serving pickup, not an outgoing belt.",
+      "marker_name": null
     },
     {
       "machine_id": "food_counter",
       "id": "S2",
-      "resource": "meals",
+      "resource": "meal",
       "kind": "serving_pickup",
       "position_m": {
         "x": 0.45,
@@ -413,7 +447,8 @@
       "transfer_direction_local": null,
       "unlock_level": 14,
       "recipe_quantity": null,
-      "notes": "L14 adds lane 2 to the same counter, not a second counter."
+      "notes": "L14 adds lane 2 to the same counter, not a second counter.",
+      "marker_name": null
     }
   ],
   "storehouse": {
@@ -428,51 +463,339 @@
     "style_preservation": "Same blue panels, orange trim, snowy roof, sliding doors and stone base. Do not shrink the figure.",
     "reference": "provided/04-storehouse-clearance.webp",
     "status": "Authored static clearance target. No native collision or animated traversal evidence is asserted.",
-    "lanes_rev6": {
-      "status": "AUTHORED_ROUTING_TARGETS_NO_PORT_COORDINATES; local port offsets still come from the Forge scene (field_conveyor_network.gd storage_port) until the new storehouse is authored",
-      "receive": [
-        "wood",
-        "stone",
-        "planks",
-        "blocks",
-        "meat",
-        "meal",
-        "metal",
-        "coal",
-        "steel",
-        "fuel",
-        "frame"
-      ],
-      "dispatch": [
-        "wood",
-        "stone",
-        "planks",
-        "blocks",
-        "meat",
-        "meal",
-        "metal",
-        "coal",
-        "steel",
-        "fuel",
-        "frame"
-      ],
-      "dispatch_quantities": {
-        "smelter_I1_metal": 2,
-        "smelter_I2_coal": 1,
-        "workbench_I1_steel": 1
+    "mouths_rev3": {
+      "status": "PROPOSED_WALL_LAYOUT_NOT_APPROVED; authored targets, not native measurements",
+      "rule": "One mouth per kind per direction (Forge). No shared mouths, no selector logic. Same-kind in/out mouths sit side by side. Marker names port_in_<kind>_0 / port_out_<kind>_0, +Z = flow.",
+      "frame": "Compact frame: origin floor-centre of the storehouse, +X right of the service front, +Z rear, front (door wall) at -Z. Mouth lip centre at the wall plane, y 0.45. NOTE the 0.10.8 house-local frame has its door at +Z (mirrored in Z).",
+      "proposed_interior_footprint_m": {
+        "x": 4.8,
+        "z": 3.7,
+        "today_camp_storehouse_glb": [
+          3.7,
+          2.99
+        ],
+        "reason": "15 live mouths need about 8.4 m of wall at a 0.56 m pitch; today offers about 8.4 m with no margin, and coal needs a wider 0.72 m slot. Matches the T85 L21 storehouse extension; to be approved."
       },
-      "new_lanes_vs_0.10.8": [
-        "metal",
-        "coal",
-        "steel",
-        "fuel",
-        "frame"
+      "pitch_m": {
+        "standard_mouth_width": 0.5,
+        "standard_pitch": 0.56,
+        "coal_mouth_width": 0.62,
+        "coal_pitch": 0.72,
+        "note": "Mouths are about 0.50 m (Forge) so a 0.66 m belt ends in a short machine-side neck cassette; coal (0.50 cross) needs the 0.62 m mouth. Cargo cross-sections: all other belt kinds <= 0.39 m."
+      },
+      "live_count": {
+        "receive": 6,
+        "dispatch": 9,
+        "total": 15
+      },
+      "mouths": [
+        {
+          "marker_name": "port_out_wood_0",
+          "kind": "wood",
+          "direction": "dispatch",
+          "wall": "left",
+          "position_m": {
+            "x": -2.4,
+            "y": 0.45,
+            "z": -1.02
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            -1,
+            0,
+            0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_out_stone_0",
+          "kind": "stone",
+          "direction": "dispatch",
+          "wall": "left",
+          "position_m": {
+            "x": -2.4,
+            "y": 0.45,
+            "z": -0.46
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            -1,
+            0,
+            0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_in_planks_0",
+          "kind": "planks",
+          "direction": "receive",
+          "wall": "left",
+          "position_m": {
+            "x": -2.4,
+            "y": 0.45,
+            "z": 0.1
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            -1,
+            0,
+            0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_out_planks_0",
+          "kind": "planks",
+          "direction": "dispatch",
+          "wall": "left",
+          "position_m": {
+            "x": -2.4,
+            "y": 0.45,
+            "z": 0.66
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            -1,
+            0,
+            0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_out_meat_0",
+          "kind": "meat",
+          "direction": "dispatch",
+          "wall": "right",
+          "position_m": {
+            "x": 2.4,
+            "y": 0.45,
+            "z": -1.02
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            1,
+            0,
+            0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_in_meal_0",
+          "kind": "meal",
+          "direction": "receive",
+          "wall": "right",
+          "position_m": {
+            "x": 2.4,
+            "y": 0.45,
+            "z": -0.46
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            1,
+            0,
+            0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_out_meal_0",
+          "kind": "meal",
+          "direction": "dispatch",
+          "wall": "right",
+          "position_m": {
+            "x": 2.4,
+            "y": 0.45,
+            "z": 0.1
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            1,
+            0,
+            0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_in_blocks_0",
+          "kind": "blocks",
+          "direction": "receive",
+          "wall": "right",
+          "position_m": {
+            "x": 2.4,
+            "y": 0.45,
+            "z": 0.66
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            1,
+            0,
+            0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_out_blocks_0",
+          "kind": "blocks",
+          "direction": "dispatch",
+          "wall": "right",
+          "position_m": {
+            "x": 2.4,
+            "y": 0.45,
+            "z": 1.22
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            1,
+            0,
+            0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_out_metal_0",
+          "kind": "metal",
+          "direction": "dispatch",
+          "wall": "rear",
+          "position_m": {
+            "x": -1.82,
+            "y": 0.45,
+            "z": 1.85
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            0,
+            0,
+            1
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_out_coal_0",
+          "kind": "coal",
+          "direction": "dispatch",
+          "wall": "rear",
+          "position_m": {
+            "x": -1.18,
+            "y": 0.45,
+            "z": 1.85
+          },
+          "mouth_width_m": 0.62,
+          "outward_normal_local": [
+            0,
+            0,
+            1
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_in_steel_0",
+          "kind": "steel",
+          "direction": "receive",
+          "wall": "rear",
+          "position_m": {
+            "x": -0.54,
+            "y": 0.45,
+            "z": 1.85
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            0,
+            0,
+            1
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_out_steel_0",
+          "kind": "steel",
+          "direction": "dispatch",
+          "wall": "rear",
+          "position_m": {
+            "x": 0.02,
+            "y": 0.45,
+            "z": 1.85
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            0,
+            0,
+            1
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_in_fuel_0",
+          "kind": "fuel",
+          "direction": "receive",
+          "wall": "rear",
+          "position_m": {
+            "x": 0.58,
+            "y": 0.45,
+            "z": 1.85
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            0,
+            0,
+            1
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_in_frame_0",
+          "kind": "frame",
+          "direction": "receive",
+          "wall": "rear",
+          "position_m": {
+            "x": 1.14,
+            "y": 0.45,
+            "z": 1.85
+          },
+          "mouth_width_m": 0.5,
+          "outward_normal_local": [
+            0,
+            0,
+            1
+          ],
+          "status": "live"
+        }
       ],
+      "reserved_no_wall_slot": [
+        {
+          "marker_name": "port_in_wood_0",
+          "reason": "raw wood arrives by hand/crews, not belt, at rev 6"
+        },
+        {
+          "marker_name": "port_in_stone_0",
+          "reason": "raw stone arrives by hand/crews, not belt, at rev 6"
+        },
+        {
+          "marker_name": "port_in_meat_0",
+          "reason": "meat arrives by hand/crews, not belt, at rev 6"
+        },
+        {
+          "marker_name": "port_in_metal_0",
+          "reason": "metal enters the storehouse as a rate-station/hand deposit at rev 6"
+        },
+        {
+          "marker_name": "port_in_coal_0",
+          "reason": "coal enters the storehouse as a rate-station/hand deposit at rev 6"
+        },
+        {
+          "marker_name": "port_out_fuel_0",
+          "reason": "fuel sink is 0 in rev 6; nothing dispatches fuel on a belt"
+        },
+        {
+          "marker_name": "port_out_frame_0",
+          "reason": "frames are used manually; nothing dispatches frames on a belt"
+        }
+      ],
+      "reserved_note": "Compass/Forge asked for one mouth per kind per direction (22). Only 15 are live at rev 6. The 7 reserved would need about 4.0 m more wall; one free 0.68 m slot remains on the rear wall (x +1.42 to +2.10). Needs Kaleb/Compass to confirm the 15-live interpretation.",
       "routes": [
         {
           "from": "oil_extractor.O1",
           "to": "refinery.I1",
-          "resource": "crude",
+          "resource": "crude_oil",
           "via": null
         },
         {
@@ -521,8 +844,20 @@
           "resource": "frame"
         }
       ],
-      "not_belted": "Fuel and frames are not belted to the garage or truck; the food counter takes meals (and jerky) only. Coal kiln, woodshed and greenhouse are rate stations with no ports. Smokehouse (future, not in this set): meat IN from the storehouse, jerky OUT to the food counter."
-    }
+      "pairs_side_by_side": [
+        "planks (left)",
+        "meal (right)",
+        "blocks (right)",
+        "steel (rear)"
+      ]
+    },
+    "dispatch_quantities": {
+      "smelter_I1_metal": 2,
+      "smelter_I2_coal": 1,
+      "workbench_I1_steel": 1
+    },
+    "not_belted": "Fuel and frames are not belted to the garage or truck; the food counter takes meals (and jerky) only. Coal kiln, woodshed and greenhouse are rate stations with no ports. Smokehouse (future, not in this set): meat IN from the storehouse, jerky OUT to the food counter.",
+    "superseded": "lanes_rev6 (rev 2) replaced by mouths_rev3: the 11-kinds receive/dispatch lists are now explicit per-kind mouths."
   },
   "excluded_machines": [
     "forge",
@@ -540,5 +875,74 @@
     "storehouse"
   ],
   "review_record": "reviews/FINAL_STATIC_REVIEW.json",
-  "authority_rev6": "Compass T85 rev 6 rulings 2026-12-01 (T85 @dab2daa4 / PR #122; #118 @c6a9762c; sim/economy_w1.json steel/frame recipes). Supersedes 'unspecified' quantities."
+  "authority_rev6": "Compass T85 rev 6 rulings 2026-12-01 (T85 @dab2daa4 / PR #122; #118 @c6a9762c; sim/economy_w1.json steel/frame recipes). Supersedes 'unspecified' quantities. Rev 3 (2026-12-01): Forge interface answers (forge-interface-answers-2026-12-01.md section B @cb2dfb19) folded in: kind ids, Marker3D naming, one mouth per kind per direction on the storehouse.",
+  "kind_ids": {
+    "existing_inventory_and_products": [
+      "wood",
+      "stone",
+      "meat",
+      "coal",
+      "slate",
+      "metal",
+      "fuel",
+      "crude_oil",
+      "planks",
+      "blocks",
+      "meal"
+    ],
+    "allowed_now_registered_by_forge_M1": [
+      "steel",
+      "frame"
+    ],
+    "note": "crude_oil, not crude. serving pickups S1/S2 are not belt ports and have no port_* marker."
+  },
+  "adapters_rev3": [
+    {
+      "id": "A0",
+      "name": "floor_to_belt_ramp",
+      "rise_m": 0.45
+    },
+    {
+      "id": "A1",
+      "name": "saw_in_riser",
+      "machine": "saw (wood in)",
+      "from_y": 0.45,
+      "to_y": 1.0,
+      "rise_m": 0.55
+    },
+    {
+      "id": "A2",
+      "name": "saw_out_adapter",
+      "machine": "saw (planks out)",
+      "from_y": 0.19,
+      "to_y": 0.45,
+      "rise_m": 0.26
+    },
+    {
+      "id": "A3",
+      "name": "drill_in_adapter",
+      "machine": "quarry drill (stone in)",
+      "from_y": 0.26,
+      "to_y": 0.45,
+      "rise_m": 0.19
+    },
+    {
+      "id": "A4",
+      "name": "drill_out_adapter",
+      "machine": "quarry drill (blocks out)",
+      "from_y": 0.2,
+      "to_y": 0.45,
+      "rise_m": 0.25
+    },
+    {
+      "id": "A5",
+      "name": "cooker_mouth_shim",
+      "machine": "cooker (meat in 0.49, meal out 0.52)",
+      "delta_m": [
+        -0.04,
+        -0.07
+      ],
+      "note": "about 0.05 m shim, not a ramp"
+    }
+  ]
 }
