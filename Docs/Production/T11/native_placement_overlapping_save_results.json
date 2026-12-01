@@ -1,0 +1,84 @@
+{
+  "unsafe-control-write": {
+    "checkpoint": {
+      "mode": "unsafe_control",
+      "trace": {
+        "captures": 2,
+        "second_before_apply": true
+      },
+      "visible": [
+        4.75,
+        2.75
+      ],
+      "wood": 5001,
+      "xy": [
+        0.550000011920929,
+        -6.19999980926514
+      ]
+    },
+    "checks": {
+      "actual modal and legal preview": true,
+      "first result contains intended move but not later stock": true,
+      "live layout may now publish first exact success": true,
+      "map chooses cooker destination": true,
+      "native writer queued before preview publishes": true,
+      "next native capture can start before caller receives first result": true,
+      "second capture either preserves or overwrites first move according to projection": true,
+      "second result commits later stock once": true,
+      "second save requested with one genuine additional stock receipt": true,
+      "synthetic receipt history is valid": true
+    },
+    "pid": 10,
+    "exit_objectdb_warning": true
+  },
+  "unsafe-control-read": {
+    "checkpoint": {},
+    "checks": {
+      "distinct process proves actual final persistence": true,
+      "stock and purchase are conserved across overlap": true
+    },
+    "pid": 25,
+    "exit_objectdb_warning": false
+  },
+  "keep-pending-write": {
+    "checkpoint": {
+      "mode": "keep_pending",
+      "trace": {
+        "captures": 2,
+        "second_before_apply": true
+      },
+      "visible": [
+        4.75,
+        2.75
+      ],
+      "wood": 5001,
+      "xy": [
+        4.75,
+        2.75
+      ]
+    },
+    "checks": {
+      "actual modal and legal preview": true,
+      "first result contains intended move but not later stock": true,
+      "live layout may now publish first exact success": true,
+      "map chooses cooker destination": true,
+      "native writer queued before preview publishes": true,
+      "next native capture can start before caller receives first result": true,
+      "second capture either preserves or overwrites first move according to projection": true,
+      "second result commits later stock once": true,
+      "second save requested with one genuine additional stock receipt": true,
+      "synthetic receipt history is valid": true
+    },
+    "pid": 41,
+    "exit_objectdb_warning": true
+  },
+  "keep-pending-read": {
+    "checkpoint": {},
+    "checks": {
+      "distinct process proves actual final persistence": true,
+      "stock and purchase are conserved across overlap": true
+    },
+    "pid": 56,
+    "exit_objectdb_warning": false
+  }
+}

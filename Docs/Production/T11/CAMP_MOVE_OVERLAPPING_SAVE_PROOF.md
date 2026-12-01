@@ -1,0 +1,11 @@
+# T11 Camp Move: overlapping native saves
+
+External test on unmodified PR #117 `2d0dc4932bfaf3694cb1fc43d467539c094297b3` (game tree `98452ed03810338e1c18132a50ea97e09cb99bc2`). No production change, schema change or existing PR edit.
+
+When a second save is dirty and eligible, the native scheduler can capture it in the same poll that returns the first save's success. That capture occurs **before** the caller receives and applies the successful move. The unsafe control staged the destination in the first snapshot only. It published the cooker at the new position after first success, but the second save wrote the old position. A new process reopened at the old position. The safer comparison held the destination in captures through the first result; it reopened at the new position. Both kept the new wood deposit exactly once and retained the original cooker purchase.
+
+**24/24 diagnostic assertions** across the two write processes and two cold processes. The control's green checks mean the failure was reproduced, not that it is acceptable. An actual typed ledger deposit arrived after the first save request; the rest of simulation was frozen. Synthetic receipt history and forced scheduling eligibility make this deterministic. Both writer runs printed cleanup warnings at exit. This is not a runtime performance or leak pass.
+
+Production integration must account for snapshots taken before callback dispatch, not just validate the first success. Retain the in-flight layout in any eligible follow-on save until the exact move is observed and published, or enforce a callback-before-next-capture handoff with the save owner. Failure and cancellation must never leave an uncommitted intent in a newer capture. If the engine processes a failed result with another task already queued, ensure it cannot make stale or denied work durable. Verify with real concurrent freight and actor movement, not only this injected timing.
+
+Reproduce with the sibling external script and a fresh marker-bearing disposable profile per mode. Use `--t11-place-write --unsafe-control` and `--t11-place-read --unsafe-control`; repeat with `--keep-pending` in a second profile. Separate process for each invocation.
