@@ -6,7 +6,7 @@
     "code": "origin/alfred/t10-0110-fails-2026-11-30 @ 3d1bf517c7e650437b529c994dc9477cba1bfd30",
     "reference_freeze": "origin/compass/reference-freeze-2026-11-30 @ 6a5b0bd8ed35c58b359984562f7e853fb13deef2 Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json (PR #116)",
     "world_id": "field_map_data.gd:3 WORLD_ID \"world_01\"; key fields world_id+local_level per WORLD_PROGRESSION_CONTRACT.json @ 1e04d0de",
-    "schema_and_join": "origin/compass/l1-10-level-data-2026-11-30 @ 51c7c02c3912079dded8d1ad2b93328b95f130d4"
+    "schema_and_join": "origin/compass/l1-10-level-data-2026-11-30 @ d0515872ed6a13730dd75587ba605fa628c42b67"
   },
   "units": {
     "wood": "bundle (code stores bundles; price_text shows bundles x10 as units, field_progression.gd:131,149-156)",
@@ -31,8 +31,7 @@
     "raid_warning_s": 300,
     "first_warning_after_tower_s": 1200,
     "no_raid_before_watchtower_built": true,
-    "repair": "ceil(0.35 x level price x missing_hp/max_hp)",
-    "repair_free_max_missing_fraction": 0.1,
+    "repair": "ceil(0.35 x level price x missing_hp/max_hp); every repair costs, including tools and the truck (no free threshold: DECIDED NO, Kaleb via Alfred)",
     "rebuy": "Level 1 price (Kaleb Q-B)",
     "level_time_limit": "QA envelope only; no time gate on entering the next level",
     "demand_arrival_s": 70.0,

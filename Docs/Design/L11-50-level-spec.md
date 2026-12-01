@@ -4,7 +4,7 @@
 
 ## Sources
 
-- [L1–10 format and rev 4.2 M2 fix](https://github.com/ksolo21-web/HAVENLINE/tree/51c7c02c3912079dded8d1ad2b93328b95f130d4/Data/levels)
+- [Compass L1–10 baseline: rev 4.2 M2, paid repairs, corrected axe starts](https://github.com/ksolo21-web/HAVENLINE/tree/d0515872ed6a13730dd75587ba605fa628c42b67/Data/levels)
 - [T85 Rev 4 CSV](https://github.com/ksolo21-web/HAVENLINE/blob/75c1089e5615eddce6214eaeb17b86f8025af63d/sim/economy_w1_levels.csv) and [model inputs](https://github.com/ksolo21-web/HAVENLINE/blob/75c1089e5615eddce6214eaeb17b86f8025af63d/sim/economy_w1.json)
 - [Pinned engine](https://github.com/ksolo21-web/HAVENLINE/tree/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1): read only; Continue currently implements 1→2, not a level-data loader.
 - [Reference freeze](https://github.com/ksolo21-web/HAVENLINE/pull/116): read only. No models, icons, or layout edits in this draft.
@@ -79,9 +79,9 @@ All level-specific headless and Fold7 checks below are **TO-BUILD**. Use seed `1
 
 ## Cross-level checks
 
-Run `python3 Data/levels/verify_world1_l01_l10.py` and `python3 Data/levels/verify_world1_l11_l50.py`. Both pass at the Compass rev 4.2 base. All 50 records pass, including the L10→L11 seam: p50 20.3→21.0 min; wood-equivalent 417.4→617.6. The sum of joined per-level p50 estimates is **33.68 h**; this is not a simulated full-campaign median.
+Run `python3 Data/levels/verify_world1_l01_l10.py` and `python3 Data/levels/verify_world1_l11_l50.py`. Both pass on Compass’s updated base. All 50 records pass, including the L10→L11 seam: p50 20.3→21.0 min; wood-equivalent 417.4→617.6. The sum of joined per-level p50 estimates is **33.68 h**; this is not a simulated full-campaign median.
 
-**Compass G-M2 passes:** its L3–L10 guard excludes one-off unlocks, and L3→L4 now rises from 198 to 200 project bundles. **Joined M2 also passes:** L3–L50 project piles rise with steel and frame costs expanded into their input bundles as specified by T85 rev 4. These are different from simply counting each finished item as one bundle; extending the unweighted count into the processed-material tiers shows seven dips. No L1–10 files or L11–50 economy rows were edited by this rebase.
+**Compass G-M2 passes:** its L3–L10 guard excludes one-off unlocks, and L3→L4 now rises from 198 to 200 project bundles. **Joined M2 also passes:** L3–L50 project piles rise with steel and frame costs expanded into their input bundles as specified by T85 rev 4. These are different from simply counting each finished item as one bundle; extending the unweighted count into the processed-material tiers shows seven dips. L1–10 is inherited unchanged. The L11–50 economy rows remain pinned to T85 rev 4 pending the retune. Shared rule metadata follows Compass: every repair costs; no free-repair threshold.
 
 
 ## Engine and art handoff
