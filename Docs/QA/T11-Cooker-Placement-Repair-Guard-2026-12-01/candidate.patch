@@ -1,0 +1,16 @@
+--- a/HavenlineLevel1/field_camp_layout.gd
++++ b/HavenlineLevel1/field_camp_layout.gd
+@@ -274,6 +274,13 @@
+ 	if id=="watchtower" and at.x < bounds().end.x-4.: return "Keep the tower on the threat side"
+ 	for use:Rect2 in aisle:
+ 		if not floor.encloses(use): return "Leave space for loading"
++	# Admission only: do not invalidate a camp saved with an older layout.
++	if people and id == "camp_cooker" and world.encounters and world.encounters.raids:
++		var repair:Vector3 = world.encounters.raids.sites.repair_position("cooker")
++		if repair.is_finite():
++			var projected := repair + on_ground(at-center(id))
++			if not world.field_env.is_inside_camp(projected):
++				return "Keep the repair point inside the camp"
+ 	for other:String in NAMES:
+ 		if other==id: continue
+ 		var other_at:Vector2 = proposed.get(other,center(other))
