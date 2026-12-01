@@ -1,0 +1,9 @@
+# F1/F11: repeated harvest cadence and cues on the same starter pine
+
+Baseline only, not a tuning change. Engine: PR #117 head 2d0dc4932bfaf3694cb1fc43d467539c094297b3, tracked game tree 98452ed03810338e1c18132a50ea97e09cb99bc2, Godot 4.7.2 ed1daf0bf.
+
+In an empty disposable native field, the probe positions the character within normal axe reach of the real starter pine. It does not synthesize a hit or grant wood. The native orbit sweep contacts the same pine three times, the tree falls, and depletion creates three unique physical wood bundles. The harness moves the player aside until the same pine is restored and returns to the same harvest position. Depletion to regrowth is exactly five simulated seconds; regrowth to the next credited harvest is three simulated seconds; the second harvest also creates three distinct bundles. This conflicts with the one-wood-per-regrowth direction if “wood” means one physical bundle on this starter pine. It is evidence for the owner to reconcile against the economy model, not authorization to change the yield. This local cycle does not include travel, pickup or banking and is not a map-wide gathering rate.
+
+In the paced headless run both depletions started their own effects, and regrowth started its cue on the same tick. The two native drop events were logged at the two depletion ticks, but neither started a separate drop playback in this fixture. Effects evidence comes from cue-start signals with a dummy audio device. It does not establish cause, what a listener hears, or that a separate sound is required on top of the matched depletion cue. Compare a normal gameplay capture before tuning priorities. Seven baseline assertions passed; no game, data or PR changes.
+
+Run `bash run.sh /path/to/HavenlineLevel1` after importing the engine. The runner adds wall pacing so the audio thread can consume voices during the fixed simulation, and uses a new marked disposable profile.

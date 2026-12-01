@@ -1,0 +1,86 @@
+{
+  "checkpoint": {
+    "credits": [
+      {
+        "t": 3.233,
+        "tokens": [
+          "wood-1",
+          "wood-2",
+          "wood-3"
+        ],
+        "unavailable": true
+      },
+      {
+        "t": 11.233,
+        "tokens": [
+          "wood-8",
+          "wood-9",
+          "wood-10"
+        ],
+        "unavailable": true
+      }
+    ],
+    "drop_event_ticks": [
+      3.233,
+      11.233
+    ],
+    "effects_starts": [
+      {
+        "id": "impact_wood",
+        "t": 0.583
+      },
+      {
+        "id": "impact_wood",
+        "t": 1.467
+      },
+      {
+        "id": "impact_wood",
+        "t": 2.367
+      },
+      {
+        "id": "deplete_wood",
+        "t": 3.233
+      },
+      {
+        "id": "regrow_wood",
+        "t": 8.233
+      },
+      {
+        "id": "impact_wood",
+        "t": 8.583
+      },
+      {
+        "id": "impact_wood",
+        "t": 9.483
+      },
+      {
+        "id": "impact_wood",
+        "t": 10.367
+      },
+      {
+        "id": "deplete_wood",
+        "t": 11.233
+      }
+    ],
+    "impacts": [
+      0.583,
+      1.467,
+      2.367,
+      8.583,
+      9.483,
+      10.367
+    ],
+    "regrowth_s": 5.0,
+    "seconds_regrowth_to_next_yield": 3.0,
+    "source": "starter-wood"
+  },
+  "checks": {
+    "baseline observation: both drop events lack a separate playback start in this paced run": true,
+    "both harvests take exactly three native axe contacts": true,
+    "control: native depletion cue starts on both depletion ticks": true,
+    "same native starter pine credits two distinct harvests": true,
+    "the same pine cannot be harvested again before the five-second regrowth": true,
+    "the same real starter pine currently yields three unique bundles on each harvest including after regrowth": true,
+    "wood drop is generated once at each depletion rather than once per bundle": true
+  }
+}
