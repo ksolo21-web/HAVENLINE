@@ -1,0 +1,137 @@
+{
+  "baseline_repro": {
+    "checkpoint": {
+      "cases": [
+        {
+          "command": "storage_stone",
+          "emulated_window": "(360, 840)",
+          "layout": "cover",
+          "ledger_unchanged": true,
+          "logical_view": "(720.0, 1680.0)",
+          "resize_cleared": true,
+          "touch_owned_by_gameplay": true,
+          "touch_seen_by_camera": true,
+          "travel_m": 0.1768,
+          "zoom_unchanged": true
+        },
+        {
+          "command": "storage_stone",
+          "emulated_window": "(720, 840)",
+          "layout": "inner",
+          "ledger_unchanged": true,
+          "logical_view": "(720.0, 840.0)",
+          "resize_cleared": true,
+          "touch_owned_by_gameplay": true,
+          "touch_seen_by_camera": true,
+          "travel_m": 0.1781,
+          "zoom_unchanged": true
+        }
+      ]
+    },
+    "checks": {
+      "cover actual viewport resize and stale releases clear both contact owners": true,
+      "cover command has enough stock to purchase": true,
+      "cover first pointer owns Build, not the gameplay camera": true,
+      "cover no purchase, tracked command or zoom change": true,
+      "cover second start is on a real visible Build command": true,
+      "inner actual viewport resize and stale releases clear both contact owners": true,
+      "inner command has enough stock to purchase": true,
+      "inner first pointer owns Build, not the gameplay camera": true,
+      "inner no purchase, tracked command or zoom change": true,
+      "inner second start is on a real visible Build command": true,
+      "two-finger Build ownership matches the selected baseline or fixed expectation": true
+    }
+  },
+  "candidate": {
+    "checkpoint": {
+      "cases": [
+        {
+          "command": "storage_stone",
+          "emulated_window": "(360, 840)",
+          "layout": "cover",
+          "ledger_unchanged": true,
+          "logical_view": "(720.0, 1680.0)",
+          "resize_cleared": true,
+          "touch_owned_by_gameplay": false,
+          "touch_seen_by_camera": false,
+          "travel_m": 0.0,
+          "zoom_unchanged": true
+        },
+        {
+          "command": "storage_stone",
+          "emulated_window": "(720, 840)",
+          "layout": "inner",
+          "ledger_unchanged": true,
+          "logical_view": "(720.0, 840.0)",
+          "resize_cleared": true,
+          "touch_owned_by_gameplay": false,
+          "touch_seen_by_camera": false,
+          "travel_m": 0.0,
+          "zoom_unchanged": true
+        }
+      ]
+    },
+    "checks": {
+      "cover UI drag does not move the avatar": true,
+      "cover actual viewport resize and stale releases clear both contact owners": true,
+      "cover command has enough stock to purchase": true,
+      "cover first pointer owns Build, not the gameplay camera": true,
+      "cover no purchase, tracked command or zoom change": true,
+      "cover same finger ID can immediately steer after resizing": true,
+      "cover second start is on a real visible Build command": true,
+      "cover suppresses the second contact while the first owns Build": true,
+      "inner UI drag does not move the avatar": true,
+      "inner actual viewport resize and stale releases clear both contact owners": true,
+      "inner command has enough stock to purchase": true,
+      "inner first pointer owns Build, not the gameplay camera": true,
+      "inner first release does not orphan the secondary contact": true,
+      "inner no purchase, tracked command or zoom change": true,
+      "inner same finger ID can immediately steer after resizing": true,
+      "inner second start is on a real visible Build command": true,
+      "inner suppresses the second contact while the first owns Build": true,
+      "interruption 2015 disarms both contacts": true,
+      "interruption 2015 fixture owns both contacts": true,
+      "interruption 2017 disarms both contacts": true,
+      "interruption 2017 fixture owns both contacts": true,
+      "two-finger Build ownership matches the selected baseline or fixed expectation": true
+    }
+  },
+  "touch_resume": {
+    "checks": {
+      "HUD holds its finger": true,
+      "background releases drag without Android up event": true,
+      "drag present before background": true,
+      "edge feedback leaves the drag origin and delta intact": true,
+      "edge feedback remains fully visible": true,
+      "fold releases both contacts": true,
+      "interrupted HUD accepts future touches": true,
+      "same Android finger ID can steer after resume": true,
+      "two fingers pinch before folding": true
+    },
+    "suite": "touch_resume"
+  },
+  "camp_controls": {
+    "checks": {
+      "48-unit cover target Build": true,
+      "48-unit cover target Camp": true,
+      "48-unit cover target Storage": true,
+      "48-unit cover target Survivors": true,
+      "48-unit cover target TrialGraphicsQuality": true,
+      "48-unit cover target ViewResourceBalances": true,
+      "hud visible": true,
+      "move opens native equipment placement": true,
+      "narrow cover shows additional stocks": true,
+      "no HP loss or walking during UI taps": true,
+      "overflow opens all exact mineral amounts": true,
+      "quality touch toggles": true,
+      "touch executes Build": true,
+      "touch executes Camp": true,
+      "touch executes Storage": true,
+      "touch executes Survivors": true,
+      "touch opens Build": true,
+      "touch opens Camp": true,
+      "touch opens Storage": true,
+      "touch opens Survivors": true
+    }
+  }
+}

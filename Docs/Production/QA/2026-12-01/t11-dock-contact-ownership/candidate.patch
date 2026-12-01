@@ -1,0 +1,66 @@
+--- a/HavenlineLevel1/field_camp_dock.gd
++++ b/HavenlineLevel1/field_camp_dock.gd
+@@ -34,6 +34,7 @@
+ var tabs: Dictionary = {}
+ var commands: Array = []
+ var finger: = -2
++var blocked_dock_contacts: Dictionary = {}
+ var sheet_key: = ""
+ var list_page: = 0
+ var poll_time: = 0.0
+@@ -600,7 +601,7 @@
+ 	var enabled: bool = not world.camp_layout.active and not world.closing and not world.persist_blocked and world.reset_time <= 0.0
+ 	visible = enabled
+ 	if not enabled:
+-		finger = -2
++		cancel_contact_ownership()
+ 		if not tab.is_empty(): dismiss()
+ 		return
+ 	poll_time -= dt
+@@ -610,7 +611,18 @@
+ 
+ func _notification(what: int) -> void :
+ 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+-		finger = -2
++		cancel_contact_ownership()
++
++func cancel_contact_ownership() -> void :
++	finger = -2
++	blocked_dock_contacts.clear()
++
++func _owns_dock_point(at: Vector2) -> bool :
++	if sheet.visible and sheet.get_global_rect().has_point(at): return true
++	if build.get_global_rect().has_point(at) or pack_button.get_global_rect().has_point(at): return true
++	for key: String in tabs:
++		if tabs[key].get_global_rect().has_point(at): return true
++	return false
+ 
+ func handle(event: InputEvent) -> bool:
+ 	if not visible or world.camp_layout.active: return false
+@@ -626,6 +638,15 @@
+ 	if event.device == InputEvent.DEVICE_ID_EMULATION: return false
+ 	if event is InputEventMouseButton and event.button_index != MOUSE_BUTTON_LEFT: return false
+ 	var idx: int = event.index if event is InputEventScreenTouch or event is InputEventScreenDrag else -1
++	# A second contact on dock UI must never fall through to movement.
++	# Keep its ownership through drag/release even if the first contact ends.
++	if (event is InputEventScreenTouch or event is InputEventScreenDrag) and blocked_dock_contacts.has(idx):
++		if event is InputEventScreenTouch and (event.canceled or not event.pressed):
++			blocked_dock_contacts.erase(idx)
++		return true
++	if event is InputEventScreenTouch and event.pressed and not event.canceled and finger != -2 and idx != finger and _owns_dock_point(event.position):
++		blocked_dock_contacts[idx] = true
++		return true
+ 	if event is InputEventScreenTouch and event.canceled:
+ 		if idx != finger: return false
+ 		finger = -2
+--- a/HavenlineLevel1/field_opening.gd
++++ b/HavenlineLevel1/field_opening.gd
+@@ -339,7 +339,7 @@
+ 	clear_touch()
+ 	settlement_loop.finger = -1
+ 	snow_truck.held_buttons.clear()
+-	opening_hud.camp_dock.finger = -2
++	opening_hud.camp_dock.cancel_contact_ownership() # T11-BASIC: clear ignored secondary dock touches too.
+ 	if is_instance_valid(camp_layout): camp_layout.interrupt_gesture() # T11-BASIC
+ 	if world_map: world_map.cancel_gestures()
+ 	var notice: Control = encounters.raids.sites.notice
