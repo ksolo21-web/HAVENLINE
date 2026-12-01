@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "review_id": "INDUSTRIAL_ADAPTERS_R2",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V06",
+  "candidate": {
+    "path": "attempts/industrial-adapters-r2.png",
+    "sha256": "e11c6b1b5920d19089e2caece43a265c0c85d0c8ba4556fe1b17fabc5e570cd0",
+    "bytes": 2302998,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "references": [
+    {
+      "path": "references/15a-conveyor-metallurgy.png",
+      "sha256": "bb62e0903a5d90f88c2bdcc862883988efc50538c01400c422a59acafa2e36dc",
+      "bytes": 2208374,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "references/15b-conveyor-assembly-fuel.png",
+      "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5",
+      "bytes": 2249763,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "companion_evidence": [],
+  "actual_pixels_inspected": [
+    "Full candidate, all named panels, prior changed candidates and full frozen selected reference images"
+  ],
+  "score": 9.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 8.8,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 9.5,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 0.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Forge bar and coal sockets now distinct",
+    "Metal bench open parts chute connects press to separate bin",
+    "Three assembly feed sleeves exposed and independently coupled"
+  ],
+  "defects": [
+    {
+      "id": "INDUSTRIAL_ADAPTERS_R2-D1",
+      "severity": "MANDATORY",
+      "finding": "Finished drive unit appears enlarged relative to selected15b module and Character1.",
+      "fix": "Restore selected output-unit size while retaining wide cradle.",
+      "status": "OPEN"
+    },
+    {
+      "id": "INDUSTRIAL_ADAPTERS_R2-D2",
+      "severity": "MANDATORY",
+      "finding": "Final opposed/service, alternative traction and full/held companion not yet available.",
+      "fix": "Provide actual companion views; expose open receiving mouths/fit detail where main sleeves cover the cargo passage.",
+      "status": "OPEN"
+    }
+  ],
+  "notes": [],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false
+}

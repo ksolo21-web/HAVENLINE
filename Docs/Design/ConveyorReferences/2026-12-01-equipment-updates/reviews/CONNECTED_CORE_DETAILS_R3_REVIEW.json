@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "review_id": "CONNECTED_CORE_DETAILS_R3",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_OPPOSED_DETAIL_REVIEW",
+  "group": "V07",
+  "candidate": {
+    "path": "attempts/connected-core-details-r3.png",
+    "sha256": "bcc721242d2f03eda33140796c847b83107b2cc16de4532564da3e9df74b6e9b",
+    "bytes": 2202436,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "actual_pixels_inspected": [
+    "Fresh full candidate, top opposed food-circuit panel, lower utility coupler panel, lower head-first receiver panel; compared with approved warehouse/receiver references and prior companion."
+  ],
+  "score": 8.5,
+  "dimension_scores": {
+    "reference_identity": 9.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 8.8,
+    "port_and_cargo_readability": 8.5,
+    "depicted_clearance_and_access": 8.5,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Lower receiver stock grid corrected to 2 columns by 4 rows",
+    "Typed receiver source assignments and separate utility joins remain correct",
+    "Raised-span person scale and headroom are readable, but the source/route geometry remains unapproved"
+  ],
+  "defects": [
+    {
+      "id": "V07-R3-SOURCE",
+      "severity": "mandatory",
+      "finding": "The raised span starts on the floor and does not physically connect to the existing rear MEALS OUT portal. Its left-right alignment fails to open an outside-to-service crossing.",
+      "fix": "Couple the raised lane to the actual rear OUT, orient it front-to-back over a visible left-right walking path, and descend into the existing stored-meal loop."
+    },
+    {
+      "id": "V07-R3-HATCH",
+      "severity": "mandatory",
+      "finding": "An extra lower service hatch has been added below the selected right-side hatch.",
+      "fix": "Remove the added hatch; preserve the original service face and route the walking line to its existing apron."
+    }
+  ],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false,
+  "notes": [
+    "V07 group remains unapproved; existing unaffected local study approvals are retained. No native claims or measurements."
+  ]
+}

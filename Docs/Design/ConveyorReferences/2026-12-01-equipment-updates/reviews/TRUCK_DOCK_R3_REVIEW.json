@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "review_id": "TRUCK_DOCK_R3",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V05",
+  "candidate": {
+    "path": "attempts/truck-dock-r3.png",
+    "sha256": "d051e219dc8c9053dc6c110f2da417ff178f0ed3824b28ddd5f859c673a6b1bf",
+    "bytes": 2195579,
+    "dimensions": [
+      1672,
+      941
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "actual_pixels_inspected": [
+    "Full candidate and each panel, corresponding selected original reference and prior candidate revisions"
+  ],
+  "score": 9.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 8.5,
+    "port_and_cargo_readability": 8.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Manual transfer caption added",
+    "Full/moving/disabled/save-hold distinctions present",
+    "Active bridge and supported unloading geometry preserved"
+  ],
+  "defects": [
+    {
+      "id": "TRUCK_DOCK_R3-D1",
+      "severity": "MANDATORY",
+      "finding": "Held panel places raw-food tray directly into UTILITY IN and sealed cans into UTILITY OUT, contradicting separate typed handoffs.",
+      "fix": "Repair held panel only: isolated trays with visible gap behind; withdrawn/folded dock bridges; closed warehouse utility shutters; preserve truck withdrawal, front gate and hold labels.",
+      "status": "OPEN"
+    }
+  ],
+  "notes": [],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false
+}

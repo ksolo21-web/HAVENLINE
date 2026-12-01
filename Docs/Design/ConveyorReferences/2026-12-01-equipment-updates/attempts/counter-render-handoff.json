@@ -1,0 +1,82 @@
+{
+  "scope": "UPDATED_STATIC_COUNTER_REFERENCE_CONCEPTS",
+  "builder_agent": "/root/counter_render_builder",
+  "critic_agent": "/root/conveyor_revision_check",
+  "art_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+  "runtime_commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+  "generation": "built-in image_gen, original generated files copied byte-for-byte",
+  "outputs": [
+    {
+      "group": "V03",
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/attempts/food-counter-connections-r3.png",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+      "status": "CRITIC_PASSED_STATIC_6_OF_6",
+      "independent_review": "/workspace/scratch/d2f22662f195/conveyor-render-update/reviews/FOOD_COUNTER_R3_REVIEW.json"
+    },
+    {
+      "group": "V04",
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/attempts/material-counter-connections-r3.png",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+      "status": "CRITIC_PASSED_STATIC_6_OF_6",
+      "independent_review": "/workspace/scratch/d2f22662f195/conveyor-render-update/reviews/MATERIAL_COUNTER_R3_REVIEW.json"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-equipment-review/inputs/forge/field_conveyor_receiver.gd",
+      "git_path": "HavenlineLevel1/field_conveyor_receiver.gd",
+      "commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+      "sha256": "4fb5f1071c8c70f39de3a8e8944e0c5a48971eed79df68e9027fbc11d7efd6c8"
+    },
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-equipment-review/inputs/forge/field_conveyor_network.gd",
+      "git_path": "HavenlineLevel1/field_conveyor_network.gd",
+      "commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+      "sha256": "bf33257b06e31986515a8f630fe6e72ed2d57a448f44ee310d19a187985601f6"
+    },
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-equipment-review/inputs/forge/field_market.gd",
+      "git_path": "HavenlineLevel1/field_market.gd",
+      "commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+      "sha256": "a2b5a50515a33f48949faebc8f57420cd9e97d09b7ada7a662b35e2178d5ed5e"
+    },
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/references/field_conveyor_receiver_art.gd",
+      "git_path": "HavenlineLevel1/field_conveyor_receiver_art.gd",
+      "commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+      "sha256": "cd5c0e2e699b78e61b2168a5fd53433bedec3a3ce355c87cb468911e76d7fc26"
+    }
+  ],
+  "requirements": {
+    "V03": [
+      "selected counter/roller family and ordinary meal size",
+      "two independent cooker/stored meal inlets",
+      "exactly 8 stock positions, 2 columns by 4 deep",
+      "front and opposite rear views of same geometry/source identities",
+      "ready open/green and full closed/amber with held upstream trays",
+      "optional receiver and simple no-receiver fallback",
+      "customer/manual access, separate cash, no register, no fish"
+    ],
+    "V04": [
+      "two warehouse-origin typed plank/block lanes",
+      "both paths supported with continuous joins to distinct stock pads",
+      "three-bay finite buffer illustration, not approved capacity change",
+      "front and opposite rear views",
+      "full hold, wrong raw logs rejected at plank gate, independent block-ready state",
+      "player/helper access and open customer front",
+      "cash separate, no register",
+      "material belt feed explicitly proposed"
+    ]
+  },
+  "remaining": [
+    "Root selection/publication and published-hash verification"
+  ],
+  "not_approved": [
+    "native runtime integration",
+    "movement or pickup simulation",
+    "collision/performance",
+    "buffer capacity/balance change",
+    "exactly-once accounting/save/reload"
+  ],
+  "next_action": "Both counter groups passed. Builder progresses V07 connected-core render scope independently."
+}

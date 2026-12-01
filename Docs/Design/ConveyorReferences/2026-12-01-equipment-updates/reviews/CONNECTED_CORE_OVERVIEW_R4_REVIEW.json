@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "review_id": "CONNECTED_CORE_OVERVIEW_R4",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_MAIN_LAYOUT_REVIEW",
+  "group": "V07",
+  "candidate": {
+    "path": "attempts/connected-core-overview-r4.png",
+    "sha256": "5abe0a70d1e9a0c9eb5ea5f47edc610742458d23b5b2cf4347d4f819f0414a90",
+    "bytes": 2071355,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "actual_pixels_inspected": [
+    "Full main layout, all visible machine/socket transitions, receiver guide, full counter gate, warehouse apron, reference family and priorR1-R3 repairs"
+  ],
+  "score": 10.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Manual saw wood feed\u2192saw\u2192separate warehouse UTILITY IN physically coupled with ordinary plank entering",
+    "Warehouse UTILITY OUT\u2192plank counter uses distinct supported corner/rise route",
+    "Raw-meat OUT\u2192physical-left cooker input remains separate from cooked output",
+    "Cooker output and stored-meal route enter correct twin receiver heads then one broad common descending guide",
+    "Receiver has8positions; capped alternate block feed/3-position pad retained without extra warehouse port",
+    "Full plank counter has upstream held units, clear downstream transfer and distinct ready meal branch",
+    "Warehouse main identity, actual side window and same-height utility pair preserved; rear routes labeled rather than rooftop mouths",
+    "Front apron, operator/customer approaches and clear central walking/vehicle exit space visible"
+  ],
+  "defects": [],
+  "status": "PASS_STATIC_MAIN_VIEW_ONLY",
+  "approval_allowed": true,
+  "native_approval_allowed": false,
+  "notes": [
+    "V07 overall still pending actual opposed/detail companion for occluded rear/right ports and service clearance.",
+    "No unnecessary crossing invented: paths do not cross in this selected configuration.",
+    "No live route, measured port, motion, inventory or gameplay claim."
+  ]
+}

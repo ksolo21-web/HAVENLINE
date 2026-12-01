@@ -1,0 +1,483 @@
+{
+  "schema_version": 1,
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "created_utc": "2026-12-01",
+  "art_baseline_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+  "observed_runtime_commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+  "policy": {
+    "id": "havenline-reference-acceptance-2026-11-30",
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+    "sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+    "exact_10_reference_dimensions": [
+      "reference_identity",
+      "visual_language",
+      "resource_scale",
+      "cross_view_consistency"
+    ],
+    "additional_reference_dimensions_minimum": 9.9,
+    "other_applicable_dimensions_minimum": 9.5,
+    "all_mandatory_checks_pass": true,
+    "averaging_forbidden": true,
+    "note": "Current main policy directly retrieved; supersedes initial historical baseline binding. Floors unchanged. Earlier rejected reviews retained as nonapproving history.",
+    "applicable_static_character_rule": "Retain selected character identity and fixed relative scale across candidate views. Current player canonical source height is 1.901645 m / nominal 1.90 m; no numeric model height proven by static illustrations."
+  },
+  "inputs": [
+    {
+      "path": "sources/source-audit/CONVEYOR_EQUIPMENT_REVIEW.md",
+      "sha256": "10437afe8cf033bac4ad6788aa45ed0892b77b32f0569e7a59a3926513363de9",
+      "bytes": 17298
+    },
+    {
+      "path": "sources/source-audit/CONNECTION_DELTA.json",
+      "sha256": "1f5f5302d3cc8965939f7d4ceb0c3487a8b6ca77ec02397d3d6847c6ba1ade83",
+      "bytes": 5912
+    },
+    {
+      "path": "sources/source-audit/EVIDENCE_SOURCES.json",
+      "sha256": "64b2731e36505fa8d31700486f2dbc37740f7a23fc2d938a3da3b08bffd3b3f9",
+      "bytes": 13080
+    },
+    {
+      "path": "sources/source-audit/INDEPENDENT_REVIEW.json",
+      "sha256": "2ab4586fb00c5e64debf81851ab6b9dc9f85169af401cb52034e0f0d1b68c360",
+      "bytes": 31531
+    }
+  ],
+  "workflow": [
+    "Inspect actual full candidate pixels",
+    "Inspect meaningful multiangle/detail/use views",
+    "Record per-dimension score, explicit coverage, defects and exact candidate SHA256",
+    "Send targeted fixes; retain rejected attempts",
+    "Retest changed actual files and record supersession",
+    "Verify final published files and discoverability with parent evidence"
+  ],
+  "review_dimensions": [
+    "reference_identity",
+    "visual_language",
+    "resource_scale",
+    "cross_view_consistency",
+    "port_and_cargo_readability",
+    "depicted_clearance_and_access",
+    "state_and_condition_coverage",
+    "presentation_legibility",
+    "scope_and_source_accuracy"
+  ],
+  "groups": [
+    {
+      "id": "V01",
+      "name": "Five-port warehouse and local handoffs",
+      "required_evidence": [
+        "Front, rear, left and right exterior views of the same warehouse",
+        "Interior cutaway or detail views linking every aperture to its typed local store",
+        "Full/held gate depiction and clear manual/service access"
+      ],
+      "mandatory_checks": [
+        "Exactly two utility mouths on left, two prepared-food mouths at rear, one raw-meat outlet on right; no front conveyor mouth",
+        "Port direction and resources visible; raw pink meat distinguished from cooked meals",
+        "Each external mouth has a supported aligned local transfer; utility receive/dispatch remain separate and do not short-circuit each other",
+        "Prepared-food shuttle separate from closed raw-food store; raw-meat path reaches its right-side outlet",
+        "Front apron, center aisle, right service/fuel access remain visibly clear",
+        "Preserve selected compact blue/orange snowy warehouse identity and scale; new fifth port is authored adaptation"
+      ],
+      "references": [
+        "12-conveyor-storage.png",
+        "12b-utility-wall-transfer.png",
+        "field_conveyor_network.gd",
+        "field_storage_house.gd"
+      ],
+      "status": "PASS_STATIC_REFERENCE",
+      "reviewed_candidates": [
+        "WAREHOUSE_EXTERIOR_R1_REVIEW.json",
+        "WAREHOUSE_INTERIOR_R1_REVIEW.json",
+        "WAREHOUSE_EXTERIOR_R2_REVIEW.json",
+        "WAREHOUSE_INTERIOR_R2_REVIEW.json",
+        "WAREHOUSE_INTERIOR_R3_REVIEW.json"
+      ],
+      "selected_candidates": [
+        {
+          "path": "attempts/warehouse-exterior-r2.png",
+          "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+          "bytes": 1942018,
+          "dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "path": "attempts/warehouse-interior-r3.png",
+          "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+          "bytes": 2109819,
+          "dimensions": [
+            1672,
+            941
+          ]
+        }
+      ],
+      "final_review": "WAREHOUSE_INTERIOR_R3_REVIEW.json"
+    },
+    {
+      "id": "V02",
+      "name": "Manual oil collection and selected coal-fed refinery",
+      "required_evidence": [
+        "Consistent oil-pump/refinery views revealing both inputs, output and rear/service side",
+        "Close detail of sealed crude coupling and separate clean-fuel outlet",
+        "Collection/manual access and full/held receiving/output state"
+      ],
+      "mandatory_checks": [
+        "Preserve selected manual pump and coal refinery identities",
+        "Pump remains on-foot reachable with lever and detachable sealed crude drum",
+        "Selected refinery target visibly accepts crude_oil plus coal, outputs fuel; separate coal drawer",
+        "Crude drum and clean fuel can distinct by shape/symbol as well as color; no open liquid on rollers",
+        "Closed coupling, supported container cradle and accessible service/front controls",
+        "Current crude-only source discrepancy recorded explicitly; no new recipe balance, pipe economy, empty-container wallet or fuel bootstrap dependency"
+      ],
+      "references": [
+        "15b-conveyor-assembly-fuel.png",
+        "PROCESSING_MACHINE_MAP.json",
+        "field_depot.gd",
+        "field_fuel_salvage.gd"
+      ],
+      "status": "PASS_STATIC_REFERENCE",
+      "reviewed_candidates": [
+        "OIL_REFINERY_R1_REVIEW.json",
+        "OIL_REFINERY_R2_REVIEW.json"
+      ],
+      "selected_candidates": [
+        {
+          "path": "attempts/oil-refinery-r2.png",
+          "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+          "bytes": 2169249,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "final_review": "OIL_REFINERY_R2_REVIEW.json"
+    },
+    {
+      "id": "V03",
+      "name": "Optional food receiver and simpler fallback",
+      "required_evidence": [
+        "Two distinct elevated meal feeds and visible receiving guide",
+        "Full 2-column by 4-row eight-slot capacity view",
+        "Simpler no-receiver fallback and full/held/resume design state"
+      ],
+      "mandatory_checks": [
+        "Exactly eight stock positions in twin receiver, not eight per inlet",
+        "Both inlets feed receiving surface without unsupported intersection",
+        "Optional selection and fallback are visibly or companion-text identified",
+        "Meals retain selected ordinary unit scale and raw food is not mixed in",
+        "Access and supported transition/guide clearance depicted",
+        "Authored source offsets \u00b10.59 mean 1.18 center-to-center if dimensions are labeled; scene-unit constants not claimed measured new geometry"
+      ],
+      "references": [
+        "17-conveyor-counter.png",
+        "field_conveyor_receiver.gd",
+        "field_conveyor_network.gd"
+      ],
+      "status": "PASS_STATIC_REFERENCE",
+      "reviewed_candidates": [
+        "FOOD_COUNTER_R1_REVIEW.json",
+        "FOOD_COUNTER_R2_REVIEW.json",
+        "FOOD_COUNTER_R3_REVIEW.json"
+      ],
+      "selected_candidates": [
+        {
+          "path": "attempts/food-counter-connections-r3.png",
+          "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+          "bytes": 1983523,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "final_review": "FOOD_COUNTER_R3_REVIEW.json"
+    },
+    {
+      "id": "V04",
+      "name": "Material counter restock",
+      "required_evidence": [
+        "Plank and block restock views with manual/customer approach",
+        "Receiving buffer detail",
+        "Wrong-item/full hold and resumed/ready state"
+      ],
+      "mandatory_checks": [
+        "Planks and blocks have distinct typed destinations; no raw wood substituted for planks",
+        "Finite staged goods and stopped upstream cargo depicted when full/wrong",
+        "Cash remains on physically separate tray and never enters goods belt",
+        "Register-free selected self-service identity preserved",
+        "Manual/helper delivery and customer approach remain open",
+        "New material belt connections identified as proposed; current three products do not cap future eligible unlocked processed goods or imply new unlocks"
+      ],
+      "references": [
+        "17b-material-counter.png",
+        "field_market.gd",
+        "field_goods_exchange.gd"
+      ],
+      "status": "PASS_STATIC_REFERENCE",
+      "reviewed_candidates": [
+        "MATERIAL_COUNTER_R1_REVIEW.json",
+        "MATERIAL_COUNTER_R2_REVIEW.json",
+        "MATERIAL_COUNTER_R3_REVIEW.json"
+      ],
+      "selected_candidates": [
+        {
+          "path": "attempts/material-counter-connections-r3.png",
+          "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+          "bytes": 1926977,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "final_review": "MATERIAL_COUNTER_R3_REVIEW.json"
+    },
+    {
+      "id": "V05",
+      "name": "Proposed advanced warehouse truck dock",
+      "required_evidence": [
+        "Selected truck parked at proposed dock with exit and player path visible",
+        "Supported typed cargo handoff closeup",
+        "Ready plus movement/damage/full/persistence hold design states"
+      ],
+      "mandatory_checks": [
+        "Preserve selected truck and warehouse identity; dock explicitly proposed",
+        "Advanced tier-3 warehouse, valid parking, stationary positive-HP nonempty cargo and persistence conditions retained in companion specification",
+        "Cargo keeps form and size through supported unloading interface",
+        "No new automatic conveyor route represented as already implemented",
+        "Exit, doors, vehicle clearance and independent manual delivery remain accessible"
+      ],
+      "references": [
+        "snow-truck-360.png",
+        "snow-truck-garage-360.png",
+        "field_snow_truck.gd"
+      ],
+      "status": "PASS_STATIC_REFERENCE",
+      "reviewed_candidates": [
+        "TRUCK_DOCK_R1_REVIEW.json",
+        "TRUCK_DOCK_R2_REVIEW.json",
+        "TRUCK_DOCK_R3_REVIEW.json",
+        "TRUCK_DOCK_R4_REVIEW.json"
+      ],
+      "selected_candidates": [
+        {
+          "path": "attempts/truck-dock-r4.png",
+          "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+          "bytes": 2197560,
+          "dimensions": [
+            1672,
+            941
+          ]
+        }
+      ],
+      "final_review": "TRUCK_DOCK_R4_REVIEW.json"
+    },
+    {
+      "id": "V06",
+      "name": "Selected industrial multi-input adapters",
+      "required_evidence": [
+        "Distinct smelter/metal bench/forge/assembly interfaces from meaningful opposed views",
+        "Recipe-specific input/output closeups",
+        "Large assembly output clearance, front operator/manual access and blocked output state"
+      ],
+      "mandatory_checks": [
+        "Smelter ore and coal inputs separate, iron bars output; distinct from camp hearth",
+        "One hand metal bench accepts bars and has separate sheet/parts outputs for selected modes",
+        "Forge accepts bars plus coal and outputs steel, not raw ore",
+        "Assembly uses steel+parts+sheet OR steel+parts+planks in three separated ingredient bays, with broad output cradle",
+        "No invented resource IDs, battery/electronics/rubber/factory or whole-vehicle output",
+        "Selected industrial references remain forward design; no live producer/recipe claim from image",
+        "Manual controls and service access preserved; no unapproved machinery redesign"
+      ],
+      "references": [
+        "15a-conveyor-metallurgy.png",
+        "15b-conveyor-assembly-fuel.png",
+        "PROCESSING_MACHINE_MAP.json"
+      ],
+      "status": "PASS_STATIC_REFERENCE",
+      "reviewed_candidates": [
+        "INDUSTRIAL_ADAPTERS_R1_REVIEW.json",
+        "INDUSTRIAL_ADAPTERS_R2_REVIEW.json",
+        "INDUSTRIAL_ADAPTERS_R3_REVIEW.json",
+        "INDUSTRIAL_REVERSE_R1_REVIEW.json",
+        "INDUSTRIAL_REVERSE_R2_REVIEW.json",
+        "INDUSTRIAL_OPEN_INPUTS_R1_REVIEW.json",
+        "INDUSTRIAL_REVERSE_R3_REVIEW.json",
+        "INDUSTRIAL_OPEN_INPUTS_R2_REVIEW.json",
+        "INDUSTRIAL_OPEN_INPUTS_R3_REVIEW.json",
+        "INDUSTRIAL_GROUP_FINAL_REVIEW.json",
+        "INDUSTRIAL_OPEN_INPUTS_R4_REVIEW.json",
+        "INDUSTRIAL_ADAPTERS_R4_REVIEW.json",
+        "INDUSTRIAL_REVERSE_R4_REVIEW.json",
+        "INDUSTRIAL_GROUP_RETEST_REVIEW.json"
+      ],
+      "invalidation": "INDUSTRIAL_SUPPORT_INVALIDATION.json",
+      "previous_final_review": "INDUSTRIAL_GROUP_FINAL_REVIEW.json",
+      "previous_selected_candidates": [
+        {
+          "path": "attempts/industrial-adapters-r3.png",
+          "sha256": "64b5173f65574777e6ec9f58037ffce06b8fb1ce50610b863650988a1628de71",
+          "bytes": 2244850,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "attempts/industrial-reverse-r3.png",
+          "sha256": "e3a860cc90faa44083f160812617c870d5a5bcedcfb347bf33c3f8e75907432a",
+          "bytes": 2196591,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "attempts/industrial-open-inputs-r3.png",
+          "sha256": "fcd228382d1a6dbd85e88d24d35e1c193393056d030ae198092a19311564e4ab",
+          "bytes": 2054475,
+          "dimensions": [
+            1672,
+            941
+          ]
+        }
+      ],
+      "selected_candidates": [
+        {
+          "path": "attempts/industrial-adapters-r4.png",
+          "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+          "bytes": 2223647,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "attempts/industrial-reverse-r4.png",
+          "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+          "bytes": 2196175,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "attempts/industrial-open-inputs-r4.png",
+          "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+          "bytes": 2107799,
+          "dimensions": [
+            1672,
+            941
+          ]
+        }
+      ],
+      "final_review": "INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "invalidation_status": "RESOLVED_BY_FRESH_R4_RETESTS"
+    },
+    {
+      "id": "V07",
+      "name": "Connected layout with access",
+      "required_evidence": [
+        "Whole connected layout from readable gameplay-like oblique angle",
+        "Opposing/detail views of critical crossing, warehouse and counter connections",
+        "At least one blocked/full branch with safe upstream hold and a clear operating branch"
+      ],
+      "mandatory_checks": [
+        "Machine ports match reviewed local studies; same cargo preserves unit scale along path",
+        "No unsupported gaps, pass-through machine bodies or mixed incompatible lane destinations",
+        "Doors, central approach, service/repair routes, customer access and vehicle exit remain open",
+        "Crossings, rise/fall transitions, corner sweeps, stops and wide assemblies have depicted supported clearance",
+        "Current supported/gated routes distinguished from selected forward or proposed additions",
+        "No invented hearth/ammunition automation; existing fuel-loop requirement preserved for reconciliation",
+        "Prior approved references retained immutable; scope static design only"
+      ],
+      "references": [
+        "10-conveyor-transport-kit.png",
+        "11-conveyor-routing.png",
+        "18-connected-camp.png",
+        "20-conveyor-connected-use.png",
+        "23-expanded-network.png"
+      ],
+      "status": "PASS_STATIC_REFERENCE",
+      "reviewed_candidates": [
+        "CONNECTED_CORE_OVERVIEW_R1_REVIEW.json",
+        "CONNECTED_CORE_OVERVIEW_R2_REVIEW.json",
+        "CONNECTED_CORE_OVERVIEW_R3_REVIEW.json",
+        "CONNECTED_CORE_OVERVIEW_R4_REVIEW.json",
+        "CONNECTED_CORE_DETAILS_R1_REVIEW.json",
+        "CONNECTED_CORE_DETAILS_R2_REVIEW.json",
+        "CONNECTED_CORE_DETAILS_R3_REVIEW.json",
+        "CONNECTED_CORE_DETAILS_R4_REVIEW.json",
+        "CONNECTED_CORE_DETAILS_R5_REVIEW.json",
+        "CONNECTED_CORE_OVERVIEW_R5_REVIEW.json",
+        "CONNECTED_CORE_GROUP_FINAL_REVIEW.json"
+      ],
+      "selected_candidates": [
+        {
+          "path": "attempts/connected-core-overview-r5.png",
+          "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+          "bytes": 2081800,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "attempts/connected-core-details-r5.png",
+          "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+          "bytes": 2134827,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        }
+      ],
+      "final_review": "CONNECTED_CORE_GROUP_FINAL_REVIEW.json"
+    }
+  ],
+  "native_scope": {
+    "status": "NOT_REVIEWED_NOT_APPROVED",
+    "not_required_for_static_reference_approval": [
+      "native model measurements",
+      "runtime motion/loading/unloading cycles",
+      "inventory conservation and save/reload",
+      "game integration/performance"
+    ],
+    "limitations": "Static pictures do not establish native geometry, collision, transport execution, timing or inventory behavior. These remain separate implementation gates; no static approval authorizes runtime integration."
+  },
+  "publication_checks": [
+    "Final selected files and independent reviews preserved in isolated new revision directory",
+    "Gallery/README has exact paths and clear selected vs rejected status",
+    "Machine-readable source map binds file hashes, references and scope",
+    "Published GitHub branch/commit/link accessible to bots; no message to others without authorization"
+  ],
+  "status": "PASS_STATIC_IMAGES_AND_LOCAL_PACKAGE_BINDING",
+  "completed_groups": 7,
+  "required_groups": 7,
+  "passed_mandatory_checks": 43,
+  "local_package_review": "LOCAL_PACKAGE_BINDING_REVIEW.json",
+  "publication_check_results": [
+    {
+      "check": "Final selected files and independent reviews preserved in isolated new revision directory",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "check": "Gallery/README has exact paths and clear selected vs rejected status",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "check": "Machine-readable source map binds file hashes, references and scope",
+      "status": "PASS_LOCAL"
+    },
+    {
+      "check": "Published GitHub branch/commit/link accessible to bots; no message to others without authorization",
+      "status": "SEPARATE_COMMIT_BOUND_RECEIPT_REQUIRED"
+    }
+  ],
+  "input_path_note": "Source-audit inputs are packaged at portable paths with the same verified original hashes."
+}

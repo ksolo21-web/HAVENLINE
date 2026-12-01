@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "review_id": "INDUSTRIAL_ADAPTERS_R3",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V06",
+  "candidate": {
+    "path": "attempts/industrial-adapters-r3.png",
+    "sha256": "64b5173f65574777e6ec9f58037ffce06b8fb1ce50610b863650988a1628de71",
+    "bytes": 2244850,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "actual_pixels_inspected": [
+    "Full candidate and each panel, corresponding selected original reference and prior candidate revisions"
+  ],
+  "score": 10.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Small portable drive unit scale restored on unchanged wide cradle, matching selected05/15b",
+    "Forge bar/coal sockets remain separate",
+    "Parts chute links press to independent bin",
+    "Three assembly input sleeves are exposed and separately supported",
+    "Selected industrial core silhouettes/materials retained"
+  ],
+  "defects": [],
+  "notes": [
+    "Only visible front/interface sheet is approved. Overall V06 still blocked pending reverse/traction and open receiving-passage details.",
+    "No native motion or collision clearance approved."
+  ],
+  "status": "PASS_STATIC_FRONT_ONLY",
+  "approval_allowed": true,
+  "native_approval_allowed": false,
+  "references": [
+    {
+      "path": "references/15a-conveyor-metallurgy.png",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+      "sha256": "bb62e0903a5d90f88c2bdcc862883988efc50538c01400c422a59acafa2e36dc"
+    },
+    {
+      "path": "references/15b-conveyor-assembly-fuel.png",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+      "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5"
+    },
+    {
+      "path": "reviews/reference_inputs/05-assemblies-and-valuables.png",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+      "sha256": "b03b8badcc393d4dc5f2498cea222e631f659ddb96724036c90f04f57872e530"
+    }
+  ]
+}

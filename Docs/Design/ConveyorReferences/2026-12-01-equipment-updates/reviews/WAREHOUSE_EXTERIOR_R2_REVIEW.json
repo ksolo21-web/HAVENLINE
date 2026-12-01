@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "review_id": "WAREHOUSE_EXTERIOR_R2",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V01",
+  "candidate": {
+    "path": "attempts/warehouse-exterior-r2.png",
+    "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+    "bytes": 1942018,
+    "dimensions": [
+      1672,
+      941
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "references": [
+    {
+      "path": "inputs/warehouse/12-conveyor-storage.png",
+      "sha256": "489dc33bfbdbdd3ad9a0578512dc762804e11b2c56dcce357cf08ee9ddc270fa",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "inputs/warehouse/12b-utility-wall-transfer.png",
+      "sha256": "e96baba254c57373537579251577a4f5c696aac4949f22c94f7056c6b41f80c0",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "actual_pixels_inspected": [
+    "Full candidate and all labeled panels; fixed selected reference sheets; prior attempts where revised"
+  ],
+  "score": 10.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Elevated rear meal mouths with supported long inclines restore selected shelf-height relationship",
+    "Front leaves visibly translated sideways on continuous rail, parallel to wall",
+    "Exactly two left utility mouths, two rear meals, one right raw-meat outlet; no front mouth",
+    "Directions and resources match each named port",
+    "Original warehouse identity/material palette and cargo/character visual scale preserved",
+    "Front apron and right hatch access clear"
+  ],
+  "defects": [],
+  "notes": [
+    "Resolves WAREHOUSE_EXTERIOR_R1 defects E1/E2; prior rejected file/receipt retained.",
+    "Only the exterior sheet passes. V01 remains blocked pending matching interior handoffs.",
+    "No new model measurements or runtime behavior approved."
+  ],
+  "status": "PASS_STATIC_EXTERIOR_ONLY",
+  "approval_allowed": true,
+  "native_approval_allowed": false
+}

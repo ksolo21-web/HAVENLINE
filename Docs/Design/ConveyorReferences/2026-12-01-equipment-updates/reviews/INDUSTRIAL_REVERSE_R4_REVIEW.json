@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "review_id": "INDUSTRIAL_REVERSE_R4",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_RETEST",
+  "group": "V06",
+  "candidate": {
+    "path": "attempts/industrial-reverse-r4.png",
+    "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+    "bytes": 2196175,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "actual_pixels_inspected": [
+    "Fresh full R4 image and each of its four panels, including assembly support continuity, original typed ports, completed output scale, service surfaces, labels and operator proportions; compared with the previously reviewed selected references and corrected open-input R4."
+  ],
+  "score": 10.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Completed traction spool matches selected05/15b identity and small relative unit scale",
+    "Distinct authored rear assembly service panel/back frame replaces mirrored front controls",
+    "Steel+parts+planks alternative remains separate in three held magazines",
+    "Smelter/forge service backs and metal-bench parts mode visible",
+    "Wide output cradle and manual/control approaches preserved",
+    "All three assembly feed frames connect through continuous blue uprights and braces to visible ground pads; no dangling intermediate feet remain"
+  ],
+  "defects": [],
+  "notes": [
+    "Replaces the affected R3 support depiction after explicit invalidation; earlier receipts and images remain preserved as historical evidence.",
+    "Approval is limited to static depicted design. Native machine bounds, recipes, motion, inventory and collision tests are not approved."
+  ],
+  "status": "PASS_STATIC_REVERSE_ONLY",
+  "approval_allowed": true,
+  "native_approval_allowed": false,
+  "references": [
+    {
+      "path": "references/15a-conveyor-metallurgy.png",
+      "sha256": "bb62e0903a5d90f88c2bdcc862883988efc50538c01400c422a59acafa2e36dc",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "references/15b-conveyor-assembly-fuel.png",
+      "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "reviews/reference_inputs/05-assemblies-and-valuables.png",
+      "sha256": "b03b8badcc393d4dc5f2498cea222e631f659ddb96724036c90f04f57872e530",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "addresses_invalidation": "INDUSTRIAL_SUPPORT_INVALIDATION.json"
+}

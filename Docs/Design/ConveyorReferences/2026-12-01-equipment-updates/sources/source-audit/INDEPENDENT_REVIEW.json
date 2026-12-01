@@ -1,0 +1,641 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-01T11:58:08.035354+00:00",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "role": "Independent source-audit critic; not the audit draft author; only authorized metadata edits and this receipt written.",
+  "status": "PASS_SOURCE_AUDIT_FINAL_DOCUMENT_RETEST",
+  "score": 10.0,
+  "score_scope": "Correctness, evidence fidelity, qualifications, preservation and usability of the exact source-based conveyor equipment audit documents.",
+  "all_mandatory_checks_pass": true,
+  "score_is_not_an_average": true,
+  "runtime_commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+  "art_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+  "reviewed_artifacts": [
+    {
+      "path": "CONVEYOR_EQUIPMENT_REVIEW.md",
+      "bytes": 17298,
+      "sha256": "10437afe8cf033bac4ad6788aa45ed0892b77b32f0569e7a59a3926513363de9"
+    },
+    {
+      "path": "CONNECTION_DELTA.json",
+      "bytes": 5912,
+      "sha256": "1f5f5302d3cc8965939f7d4ceb0c3487a8b6ca77ec02397d3d6847c6ba1ade83"
+    },
+    {
+      "path": "EVIDENCE_SOURCES.json",
+      "bytes": 13080,
+      "sha256": "64b2731e36505fa8d31700486f2dbc37740f7a23fc2d938a3da3b08bffd3b3f9"
+    }
+  ],
+  "input_manifest": {
+    "path": "inputs/forge/source-manifest.json",
+    "sha256": "368cfa2e58a9b93f9e6f7e37cf7f351b0f402cb0943f383bc98ca380bffa95e8"
+  },
+  "source_files_verified": {
+    "passed": 30,
+    "required": 30,
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "bytes": 2571,
+        "sha256": "f1732ba9b9d9d789fcefc57c5120a784299d05a1da11d0efda05fa339ceea830",
+        "git_blob_sha": "32361dcae5f8a3aa19c29c0686de32fdcfd973d0",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/AGENTS.md",
+        "verified": true
+      },
+      {
+        "path": "field_progression.gd",
+        "bytes": 8370,
+        "sha256": "71d29065a20151e9231a47b121e8ed595fd96049f475017e5b29af5fa74f9b1e",
+        "git_blob_sha": "01cbb8025fc5045284ad917c79fed06551e253b6",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_progression.gd",
+        "verified": true
+      },
+      {
+        "path": "field_processors.gd",
+        "bytes": 9587,
+        "sha256": "5ac16a39800ba0dadfb9325b18b585e6a85f46c454876ae1c6d123f155b1dca1",
+        "git_blob_sha": "4d24080065bcf58ca31c731c4098f5b2aca9021a",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_processors.gd",
+        "verified": true
+      },
+      {
+        "path": "field_conveyor_network.gd",
+        "bytes": 23801,
+        "sha256": "bf33257b06e31986515a8f630fe6e72ed2d57a448f44ee310d19a187985601f6",
+        "git_blob_sha": "eb52c038825a10f6a19e9f3a5228ca559c7902f8",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_conveyor_network.gd",
+        "verified": true
+      },
+      {
+        "path": "field_worksites.gd",
+        "bytes": 8093,
+        "sha256": "0e5e759fb4e7d4946b0463479d44d08798720e59aa7e5b1e597d0a8d3c6a4593",
+        "git_blob_sha": "c8506034097d3a0a4a15e8660ca30f0576cc5ee9",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_worksites.gd",
+        "verified": true
+      },
+      {
+        "path": "field_settlement.gd",
+        "bytes": 14857,
+        "sha256": "7a0ec5f08ee56c8840be7e2784dc38ac1953473271fba02f87629e27597c730a",
+        "git_blob_sha": "6d735470f2e12dd0409fead9ee643fef217cb123",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_settlement.gd",
+        "verified": true
+      },
+      {
+        "path": "field_settlement_loop.gd",
+        "bytes": 24426,
+        "sha256": "487233bc421ee9892cac3500f3f19486ec448af0cedad070e2a10f48d5f3412f",
+        "git_blob_sha": "9b72a9ec6d3bb8ac0b12d85a12644ec1f19d70b2",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_settlement_loop.gd",
+        "verified": true
+      },
+      {
+        "path": "field_inventory.gd",
+        "bytes": 27933,
+        "sha256": "08279e8430dbd2f2863f36754bdff69106d6e6e67b6e3576c9512ef6de94a247",
+        "git_blob_sha": "76effabb7a009f47a8bff8c8103a2da3a6938e8b",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_inventory.gd",
+        "verified": true
+      },
+      {
+        "path": "docs/Field-Loop.md",
+        "bytes": 7016,
+        "sha256": "6613c060c8c769acf33560d51f45773fa02e28f4d126d9ef6942bba68337f2bb",
+        "git_blob_sha": "7ced0d7a2fc2155d7f45926ad70ddce3d0c7b358",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/docs/Field-Loop.md",
+        "verified": true
+      },
+      {
+        "path": "field_fuel_salvage.gd",
+        "bytes": 12269,
+        "sha256": "67fdffe8c55d2401c663051507f1c55987eac49875847a5d1fc5e203620a1ac8",
+        "git_blob_sha": "be57898803719abf2d8ac7fd06d94a84226fb2d7",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_fuel_salvage.gd",
+        "verified": true
+      },
+      {
+        "path": "field_logistics.gd",
+        "bytes": 4431,
+        "sha256": "d77288ba7c0606f300a2710dcbdf041d683ce4a510a49f4c41d3b31f39724d70",
+        "git_blob_sha": "6970bd5f3be9ac60638c837acefb66261e4ba184",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_logistics.gd",
+        "verified": true
+      },
+      {
+        "path": "field_camp_dock.gd",
+        "bytes": 29170,
+        "sha256": "59faf20a8625f5f72fe63a1a8cb6d370834b88bacf76350b5a5f3cc004497ec6",
+        "git_blob_sha": "98452c45ce44cfe2b5fe356fddfc7e14dfcc9222",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_camp_dock.gd",
+        "verified": true
+      },
+      {
+        "path": "field_production_transfer.gd",
+        "bytes": 5056,
+        "sha256": "d4bc815a886424c50315b619230c366982ed52f82cc6a2b4d6dc28a0eadad491",
+        "git_blob_sha": "dd637ba6926e163ef3de9680ea9545c5c3313951",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_production_transfer.gd",
+        "verified": true
+      },
+      {
+        "path": "field_depot.gd",
+        "bytes": 11832,
+        "sha256": "b2dd5d423734a9a700865c02feb88cda937513e63e59e7c0779a32a8db4f4afd",
+        "git_blob_sha": "8ff2ea475f8ae972aa04a6a8c3e540c6eda07e28",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_depot.gd",
+        "verified": true
+      },
+      {
+        "path": "field_storage_house.gd",
+        "bytes": 10216,
+        "sha256": "f20a44724007a3b1d313ff3e51337134c54e228953a64035430ad04354d8cab9",
+        "git_blob_sha": "7ee1bf1c537e42e04d7902cf390d95b521dd72e5",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_storage_house.gd",
+        "verified": true
+      },
+      {
+        "path": "field_art.gd",
+        "bytes": 20639,
+        "sha256": "b6131f3c09d6517c92e49ff8c89e9e4cdb81b79122961fc97e426208b48ef2ab",
+        "git_blob_sha": "96f93d1870512238df8001f01976ba03a6fcedef",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_art.gd",
+        "verified": true
+      },
+      {
+        "path": "field_opening.gd",
+        "bytes": 63559,
+        "sha256": "93158b9638eaf92f20fd997a7ec105826d722dce98211a3b1affe4756d6a97ff",
+        "git_blob_sha": "25080b918a646d3f246103dde53ba756185cb095",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_opening.gd",
+        "verified": true
+      },
+      {
+        "path": "mining_resources.gd",
+        "bytes": 462,
+        "sha256": "f854eb0f6b78b00a54c52e7d56be1d176a375ccd419b898f3bbcfcd35b6cbee2",
+        "git_blob_sha": "4fdb2db0c1ebb04f1304cb4ca473b417989fd0e7",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/mining_resources.gd",
+        "verified": true
+      },
+      {
+        "path": "field_snow_truck.gd",
+        "bytes": 52595,
+        "sha256": "585486e5964f2c8c9711b75bcf710138061351d8bbf5c28cbd98a1d18434b3b9",
+        "git_blob_sha": "f4b7126c565c7267aa94e3a13e1f0282f7014d40",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_snow_truck.gd",
+        "verified": true
+      },
+      {
+        "path": "field_market.gd",
+        "bytes": 5472,
+        "sha256": "a2b5a50515a33f48949faebc8f57420cd9e97d09b7ada7a662b35e2178d5ed5e",
+        "git_blob_sha": "57956da44d52cb7a06da4ce080726a10e1fcebe2",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_market.gd",
+        "verified": true
+      },
+      {
+        "path": "field_conveyors.gd",
+        "bytes": 11686,
+        "sha256": "0049ef36c44c1a1242ebd00fb09f4d8b962104cb4c0d606a1c989a1f4accae01",
+        "git_blob_sha": "ac76d8be2df8b16bdb6df3abd97ab28cc0b467fb",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_conveyors.gd",
+        "verified": true
+      },
+      {
+        "path": "field_harvest_yields.gd",
+        "bytes": 303,
+        "sha256": "087bfe36f28310857b0df384347a7dbad5f60a71be0478b9bb091579ab9fefc4",
+        "git_blob_sha": "2bf5b14fe6655170bd9d3041838ebd562f492ca5",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_harvest_yields.gd",
+        "verified": true
+      },
+      {
+        "path": "field_conveyor_receiver.gd",
+        "bytes": 3095,
+        "sha256": "4fb5f1071c8c70f39de3a8e8944e0c5a48971eed79df68e9027fbc11d7efd6c8",
+        "git_blob_sha": "76b16779ff98b27723378b67375ae90b69e01b96",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_conveyor_receiver.gd",
+        "verified": true
+      },
+      {
+        "path": "field_conveyor_gauge.gd",
+        "bytes": 3405,
+        "sha256": "f4cbf1a24aae8fce51b94aa1133023ffc9c7830ae1398abe8d149b018729f1f8",
+        "git_blob_sha": "0eccfee0e7526dc5c55363c7c29d0d93ea272b31",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_conveyor_gauge.gd",
+        "verified": true
+      },
+      {
+        "path": "field_lakeshore.gd",
+        "bytes": 12784,
+        "sha256": "8119b55158b34126ef7582cf47c81e5206ca12208a9bc0aa85d6b22c1023de70",
+        "git_blob_sha": "3fc873f6817e7c3204d1d046006de4edc097d5d2",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_lakeshore.gd",
+        "verified": true
+      },
+      {
+        "path": "field_station_kit.gd",
+        "bytes": 4428,
+        "sha256": "fde421f876555fdd83f882e8c5cf8c230d62b0e514ee61cf1d107f245da6e875",
+        "git_blob_sha": "357d707b58ddf1baea87de4ad80366acb7351cfd",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_station_kit.gd",
+        "verified": true
+      },
+      {
+        "path": "field_hearth_fire.gd",
+        "bytes": 2214,
+        "sha256": "fb1533d1f0476e6c484e68c5e26ffde2854fbf7c4cabba2f06e263ceebc5884f",
+        "git_blob_sha": "7f2a2739316a2fdf97226d73ce7674284c048150",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_hearth_fire.gd",
+        "verified": true
+      },
+      {
+        "path": "field_raid_director.gd",
+        "bytes": 5501,
+        "sha256": "eff9eacab3f58603cfe66d69d1b372f18223e4b5fbeeea608334ca8cfb59e44c",
+        "git_blob_sha": "74e185ae00646cb6563eebcfbbebfe31a410fc4a",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_raid_director.gd",
+        "verified": true
+      },
+      {
+        "path": "field_raid_sites.gd",
+        "bytes": 10409,
+        "sha256": "e72870450a7def1bed5891669de4cd7097d12c9d0e46581138a262887ba41a87",
+        "git_blob_sha": "1d565da5cf7894d62649936d1550c3865b4f8d7e",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_raid_sites.gd",
+        "verified": true
+      },
+      {
+        "path": "field_defense_tower.gd",
+        "bytes": 4885,
+        "sha256": "3d3e21c89b5b898b47187b0b29f39ab237817821e4feb862dce218023ddf2b00",
+        "git_blob_sha": "88d16f2490875517bddbc603ce27050e5d5e5b3b",
+        "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_defense_tower.gd",
+        "verified": true
+      }
+    ]
+  },
+  "independently_retrieved_runtime_source_bindings": [
+    {
+      "path": "field_depot.gd",
+      "git_blob_sha": "8ff2ea475f8ae972aa04a6a8c3e540c6eda07e28",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_depot.gd"
+    },
+    {
+      "path": "field_fuel_salvage.gd",
+      "git_blob_sha": "be57898803719abf2d8ac7fd06d94a84226fb2d7",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_fuel_salvage.gd"
+    },
+    {
+      "path": "field_conveyor_receiver.gd",
+      "git_blob_sha": "76b16779ff98b27723378b67375ae90b69e01b96",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_conveyor_receiver.gd"
+    },
+    {
+      "path": "field_processors.gd",
+      "git_blob_sha": "4d24080065bcf58ca31c731c4098f5b2aca9021a",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_processors.gd"
+    },
+    {
+      "path": "field_inventory.gd",
+      "git_blob_sha": "76effabb7a009f47a8bff8c8103a2da3a6938e8b",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_inventory.gd"
+    },
+    {
+      "path": "field_snow_truck.gd",
+      "git_blob_sha": "f4b7126c565c7267aa94e3a13e1f0282f7014d40",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_snow_truck.gd"
+    },
+    {
+      "path": "field_market.gd",
+      "git_blob_sha": "57956da44d52cb7a06da4ce080726a10e1fcebe2",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_market.gd"
+    },
+    {
+      "path": "field_progression.gd",
+      "git_blob_sha": "01cbb8025fc5045284ad917c79fed06551e253b6",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_progression.gd"
+    },
+    {
+      "path": "field_settlement_loop.gd",
+      "git_blob_sha": "9b72a9ec6d3bb8ac0b12d85a12644ec1f19d70b2",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_settlement_loop.gd"
+    },
+    {
+      "path": "field_conveyor_network.gd",
+      "git_blob_sha": "eb52c038825a10f6a19e9f3a5228ca559c7902f8",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_conveyor_network.gd"
+    },
+    {
+      "path": "field_storage_house.gd",
+      "git_blob_sha": "7ee1bf1c537e42e04d7902cf390d95b521dd72e5",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_storage_house.gd"
+    },
+    {
+      "path": "field_logistics.gd",
+      "git_blob_sha": "6970bd5f3be9ac60638c837acefb66261e4ba184",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_logistics.gd"
+    },
+    {
+      "path": "field_counter_feed.gd",
+      "git_blob_sha": "16edd5adb6db2f381882270a166cdba4ec2d5a73",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_counter_feed.gd"
+    },
+    {
+      "path": "field_goods_exchange.gd",
+      "git_blob_sha": "69e4ab0cacae1c86f7374e5e2b943a5ea4403cb0",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_goods_exchange.gd"
+    }
+  ],
+  "independently_retrieved_baseline_source_bindings": [
+    {
+      "path": "Docs/Design/ConveyorReferences/2026-11-27-reference-scale/integration/CONVEYOR_FUNCTION_CONTRACT.md",
+      "git_blob_sha": "466a4a63c6b4e0b265f412e7fa7552d7c7442e97",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/b3da3c639c068aeb4b19f037a602d5d5f6ba5aee/Docs/Design/ConveyorReferences/2026-11-27-reference-scale/integration/CONVEYOR_FUNCTION_CONTRACT.md",
+      "bytes": 7450,
+      "sha256": "227614feaa66deb36b84f5767c3c7797ece4687ef9e28c914420e2c590269b0c",
+      "git_blob_verified": true
+    },
+    {
+      "path": "Docs/Design/ConveyorReferences/2026-11-27-reference-scale/plan/REQUIRED_CONVEYOR_RENDER_MATRIX.md",
+      "git_blob_sha": "136db3539fc2a8c71eea06e26884ad7e36570fc5",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/b3da3c639c068aeb4b19f037a602d5d5f6ba5aee/Docs/Design/ConveyorReferences/2026-11-27-reference-scale/plan/REQUIRED_CONVEYOR_RENDER_MATRIX.md",
+      "bytes": 16427,
+      "sha256": "5384b80b90e2d7f0636d11707327223b5d19977dd73ab85f4564d0409f381a46",
+      "git_blob_verified": true
+    },
+    {
+      "path": "Docs/Design/ProcessingMachines/2026-11-27/PROCESSING_MACHINE_MAP.json",
+      "git_blob_sha": "d41c03dd732866711fc88e438af4afec41f22047",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/b3da3c639c068aeb4b19f037a602d5d5f6ba5aee/Docs/Design/ProcessingMachines/2026-11-27/PROCESSING_MACHINE_MAP.json",
+      "bytes": 19799,
+      "sha256": "9f67860b73ac927d483f08b3df6f098311a759386697891938bbf5283a93c0c0",
+      "git_blob_verified": true
+    },
+    {
+      "path": "Docs/Production/WHOLE_GAME_COMPLETENESS.json",
+      "git_blob_sha": "9550ef456e6e90a14cb3d1baf04ffae636651a49",
+      "source_url": "https://github.com/ksolo21-web/HAVENLINE/blob/b3da3c639c068aeb4b19f037a602d5d5f6ba5aee/Docs/Production/WHOLE_GAME_COMPLETENESS.json",
+      "bytes": 60244,
+      "sha256": "b66ee9db0aa34c664b491425fcb67637a745a9080b19cdb0989eb2e19c6abef1",
+      "git_blob_verified": true,
+      "examined_sections": [
+        "CD08",
+        "CG09"
+      ]
+    }
+  ],
+  "metadata_verification": {
+    "runtime_tip_author": "Forge",
+    "runtime_tip_utc": "2026-11-30T21:34:10Z",
+    "runtime_tip_user_time": "2026-11-30 16:34:10 America/New_York",
+    "recent_authors_checked": [
+      "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+      "40f272a5622f8a4cd8d7ab818cf667b48b354db8",
+      "50ab4de84508accb7d01a670df941e8a5c281eee"
+    ],
+    "legacy_commit": "b35a9a65afa6b651116899603a48229928b30fc2",
+    "legacy_commit_utc": "2026-11-26T14:09:47Z",
+    "grok_branch_search": {
+      "query": "grok",
+      "matches": 0,
+      "nickname_binding": "INFERRED_NOT_CONFIRMED"
+    },
+    "schedule_ref": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+    "schedule_path": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md",
+    "schedule_roles": [
+      "Forge",
+      "Loom",
+      "Warden",
+      "Compass",
+      "Beacon"
+    ]
+  },
+  "checks": [
+    {
+      "id": "C01",
+      "check": "Pinned runtime/art source identity and source integrity",
+      "status": "PASS",
+      "evidence": "30/30 materialized source files and source-index records match exact Git blob identities, SHA-256 and lengths; key source files independently read through GitHub."
+    },
+    {
+      "id": "C02",
+      "check": "Branch nickname and authorship",
+      "status": "PASS",
+      "evidence": "Three recent pinned commits name Forge. Runtime tip timestamp 2026-11-30T21:34:10Z equals Nov30 4:34pm America/New_York. Legacy commit is Nov26. No grok-named branch returned; nickname binding remains explicitly inferred."
+    },
+    {
+      "id": "C03",
+      "check": "Scope of equipment inventory",
+      "status": "PASS",
+      "evidence": "Targeted production/transport audit, not exhaustive equipment census; separate oil implementation is acknowledged and eighteen progression purchase IDs are not mislabeled as eighteen machines."
+    },
+    {
+      "id": "C04",
+      "check": "Supported versus active conveyor routes",
+      "status": "PASS",
+      "evidence": "Eight declared routes; source purchase/ownership gates and successful planning preserved. field_logistics14-23; field_conveyor_network192-234,272-330."
+    },
+    {
+      "id": "C05",
+      "check": "Processing families",
+      "status": "PASS",
+      "evidence": "Three conveyor-served raw families map wood/planks, stone/blocks, meat/meal. Refining is separate. field_progression76; field_settlement_loop205-227."
+    },
+    {
+      "id": "C06",
+      "check": "Refinery recipe reconciliation",
+      "status": "PASS",
+      "evidence": "Current field_depot239-263 uses stored crude1/fuel1 with no coal. Selected baseline function contract23 and processing-machine map340-373 retain crude+coal refining. Revised report preserves both records and does not let observed code supersede selected forward authority; target recipe is reconciled before final art or integration."
+    },
+    {
+      "id": "C07",
+      "check": "Five warehouse endpoints",
+      "status": "PASS",
+      "evidence": "Five unique code-defined coordinates and five connection visibility flags verified; gated geometry, not a newly observed render. field_conveyor_network21-23,78-111,347-378; field_storage_house104-114."
+    },
+    {
+      "id": "C08",
+      "check": "Inventory and conveyor coverage",
+      "status": "PASS",
+      "evidence": "Coal/slate/metal/crude_oil/fuel exist in inventory but have no IDs in supported conveyor table; other transport behavior retained."
+    },
+    {
+      "id": "C09",
+      "check": "Material-counter restocking",
+      "status": "PASS",
+      "evidence": "Plank/block belt terminals reach warehouse; market supports both, and player/helper exchange provides counter delivery. Proposed belt extension is labeled. field_conveyor_network160-167; field_market4-7; field_goods_exchange381-402."
+    },
+    {
+      "id": "C10",
+      "check": "Conditional receiver and dimensions",
+      "status": "PASS",
+      "evidence": "Two-inlet/eight-slot receiver is a planner option with no-receiver fallbacks. Opposite offsets ±0.59 correctly described as1.18 center-to-center; constants not treated as newly measured approved geometry."
+    },
+    {
+      "id": "C11",
+      "check": "Truck conditions",
+      "status": "PASS",
+      "evidence": "Valid parking, HP>0, >=0.34s stationary, nonempty cargo, no persistence block and tier3 warehouse preserved. Visible conveyor dock remains proposed. field_snow_truck1128-1140."
+    },
+    {
+      "id": "C12",
+      "check": "Current oil roles versus broader industrial art",
+      "status": "PASS",
+      "evidence": "All six industrial identities remain selected forward design material despite incomplete implementation. Existing oil extraction/refining are distinguished from the old chain; no current implementation is used to discard or make selected industrial scope optional."
+    },
+    {
+      "id": "C13",
+      "check": "Hearth and defense boundary",
+      "status": "PASS",
+      "evidence": "Build/damage fire state and carried/helper repair paths do not establish continuous fuel/ammunition belts; existing owner fuel-loop requirement is retained for reconciliation."
+    },
+    {
+      "id": "C14",
+      "check": "Interface proposal and acceptance",
+      "status": "PASS",
+      "evidence": "Per-port resource/form/direction/transform/clearance/buffer/ownership/unlock/full/wrong/damage/manual/recovery/relayout requirements included; native and visual acceptance gates remain separate."
+    },
+    {
+      "id": "C15",
+      "check": "Preservation and claim boundaries",
+      "status": "PASS",
+      "evidence": "Selected art/style/scale and selected forward production requirements preserved; current source remains observed evidence. No new art, native testing, observed clipping, recipe edits, active branch modification or implemented generalized port registry claimed."
+    },
+    {
+      "id": "C16",
+      "check": "Document consistency and review metadata",
+      "status": "PASS",
+      "evidence": "Markdown and machine-readable matrix agree on seven findings, supported routes, five ports, optional receiver, current oil roles and limitations. Final review uses receipt reference, avoiding circular hashes."
+    },
+    {
+      "id": "C17",
+      "check": "Forward dynamic-order scope preservation",
+      "status": "PASS",
+      "evidence": "New report paragraph explicitly labels meal/planks/blocks as current observed eligibility, preserves owner requirement for requests from unlocked eligible processed goods with no impossible orders, and does not treat a belt/art asset as an unlock."
+    },
+    {
+      "id": "C18",
+      "check": "Selected forward authority preserved across source/design discrepancy",
+      "status": "PASS",
+      "evidence": "Independently read WHOLE_GAME_COMPLETENESS CD08/CG09 at b3da3c6 and compared selected coal fuel/industrial authority with previously read processing-machine map. Markdown/table/next-action and JSON CE01/CE07/next_action preserve coal-fed target, label crude-only behavior as observed, retain selected industrial scope and require reconciliation before final art/integration."
+    }
+  ],
+  "retest_history": [
+    {
+      "stage": "Initial draft",
+      "score": 9.0,
+      "status": "HOLD",
+      "findings": [
+        "Qualify supported routes versus active routes",
+        "Receiver must remain optional with planner fallbacks",
+        "Include advanced-warehouse and truck parking/persistence conditions",
+        "Distinguish existing oil functions from unproved old industrial art chain",
+        "Keep Grok/Forge nickname mapping explicitly inferred"
+      ]
+    },
+    {
+      "stage": "Actual document retest",
+      "status": "CORRECTED",
+      "finding": "Receiver constant0.59 is the magnitude of opposite inlet offsets; corrected physical center separation to1.18."
+    },
+    {
+      "stage": "Final exact documents",
+      "score": 10.0,
+      "status": "PASS",
+      "open_substantive_defects": []
+    },
+    {
+      "stage": "Final scope-preservation amendment retest",
+      "score": 10.0,
+      "status": "PASS",
+      "change": "Only the owner dynamic-order requirement paragraph was added; removing that exact paragraph recreates the previously reviewed Markdown SHA-256.",
+      "previous_markdown_binding": {
+        "path": "CONVEYOR_EQUIPMENT_REVIEW.md",
+        "bytes": 16389,
+        "sha256": "53711f66df1fc4f545de25401ebb0ae04f536f9f1424b57c60231eb26e500af8"
+      },
+      "current_markdown_binding": {
+        "path": "CONVEYOR_EQUIPMENT_REVIEW.md",
+        "bytes": 16750,
+        "sha256": "71913f39dcd3eba26c562b7bc18fd4509c8144320b9122bf14b2bc306858ac04"
+      }
+    },
+    {
+      "stage": "Selected-forward-authority correction",
+      "status": "REOPENED_THEN_PASS",
+      "score": 10.0,
+      "superseded_receipt_sha256": "cf4eb96c87c376b614e9fa09e74198dc91ec008a458a3eb0bf8205c0ee883fd4",
+      "method": "Retested only the affected authority claims. Exact reconstruction of prior artifact hashes proved four declared Markdown replacements and three JSON value replacements were the complete delta. Evidence index unchanged; unrelated source checks were not rerun.",
+      "source_authority": [
+        "WHOLE_GAME_COMPLETENESS.json CD08",
+        "WHOLE_GAME_COMPLETENESS.json CG09",
+        "PROCESSING_MACHINE_MAP.json coal_refinery recipe",
+        "CONVEYOR_FUNCTION_CONTRACT.md selected processing routes"
+      ],
+      "current_artifacts": [
+        {
+          "path": "CONVEYOR_EQUIPMENT_REVIEW.md",
+          "bytes": 17298,
+          "sha256": "10437afe8cf033bac4ad6788aa45ed0892b77b32f0569e7a59a3926513363de9"
+        },
+        {
+          "path": "CONNECTION_DELTA.json",
+          "bytes": 5912,
+          "sha256": "1f5f5302d3cc8965939f7d4ceb0c3487a8b6ca77ec02397d3d6847c6ba1ade83"
+        },
+        {
+          "path": "EVIDENCE_SOURCES.json",
+          "bytes": 13080,
+          "sha256": "64b2731e36505fa8d31700486f2dbc37740f7a23fc2d938a3da3b08bffd3b3f9"
+        }
+      ],
+      "open_substantive_defects": []
+    }
+  ],
+  "limitations": [
+    "No new conveyor art created or approved.",
+    "No native gameplay, motion, geometry, collision, performance, inventory conservation, device, or visual acceptance testing performed in this audit.",
+    "Source-defined endpoints and constants are not observations of rendered clearances or functioning transfers.",
+    "Grok Bots nickname binding to the inspected Forge line remains an explicitly disclosed inference.",
+    "This targeted interface review is not an exhaustive census of all game equipment.",
+    "Future machinery, recipe changes and proposed conveyor extensions require their own implementation and approval evidence."
+  ],
+  "acceptance": {
+    "source_audit_deliverable_accepted": true,
+    "may_publish_exact_reviewed_artifacts": true,
+    "runtime_approved": false,
+    "new_art_approved": false,
+    "recipes_changed": false,
+    "existing_art_approvals_changed": false,
+    "active_gameplay_branch_changes_authorized_by_receipt": false,
+    "any_substantive_document_change_requires_retest": true,
+    "selected_forward_design_preserved": true
+  },
+  "supersedes_receipts": [
+    {
+      "sha256": "cf4eb96c87c376b614e9fa09e74198dc91ec008a458a3eb0bf8205c0ee883fd4",
+      "status": "SUPERSEDED",
+      "reason": "Reopened bounded authority wording: current code must not supersede selected coal-fed forward design or make selected industrial scope optional.",
+      "reviewed_artifacts": [
+        {
+          "path": "CONVEYOR_EQUIPMENT_REVIEW.md",
+          "bytes": 16750,
+          "sha256": "71913f39dcd3eba26c562b7bc18fd4509c8144320b9122bf14b2bc306858ac04"
+        },
+        {
+          "path": "CONNECTION_DELTA.json",
+          "bytes": 5554,
+          "sha256": "ab7642f49e640ee55488a090059f658103dedb91236c1b9422d6132a594021dc"
+        },
+        {
+          "path": "EVIDENCE_SOURCES.json",
+          "bytes": 13080,
+          "sha256": "64b2731e36505fa8d31700486f2dbc37740f7a23fc2d938a3da3b08bffd3b3f9"
+        }
+      ]
+    }
+  ]
+}

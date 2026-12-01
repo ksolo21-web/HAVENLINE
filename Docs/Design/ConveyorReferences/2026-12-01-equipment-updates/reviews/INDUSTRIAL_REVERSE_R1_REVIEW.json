@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "review_id": "INDUSTRIAL_REVERSE_R1",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V06",
+  "candidate": {
+    "path": "attempts/industrial-reverse-r1.png",
+    "sha256": "8c1f511d18fa03fc661fd932e9b6d1bf21b23a498a4d447c2331c86d689931b2",
+    "bytes": 2325928,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "actual_pixels_inspected": [
+    "Full candidate and each panel, corresponding selected original reference and prior candidate revisions"
+  ],
+  "score": 8.5,
+  "dimension_scores": {
+    "reference_identity": 8.0,
+    "visual_language": 10.0,
+    "resource_scale": 8.0,
+    "cross_view_consistency": 8.5,
+    "port_and_cargo_readability": 9.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Smelter and forge rear service access visible",
+    "Metal-bench parts mode keeps sheet route empty",
+    "Three assembly inputs held with output full"
+  ],
+  "defects": [
+    {
+      "id": "INDUSTRIAL_REVERSE_R1-D1",
+      "severity": "MANDATORY",
+      "finding": "Traction output is a gearbox/engine block rather than selected mobility spool/roller with circular end plates on orange base.",
+      "fix": "Restore selected05/15b traction identity and small unit scale.",
+      "status": "OPEN"
+    },
+    {
+      "id": "INDUSTRIAL_REVERSE_R1-D2",
+      "severity": "MANDATORY",
+      "finding": "Assembly rear repeats mirrored front drawer/gear/control face.",
+      "fix": "Show authored rear service panel/back frame; preserve physical input/output sides without duplicate front controls.",
+      "status": "OPEN"
+    },
+    {
+      "id": "INDUSTRIAL_REVERSE_R1-D3",
+      "severity": "MANDATORY",
+      "finding": "Assembly inlet gates are closed and main sleeves conceal cargo clearance.",
+      "fix": "Add active open-mouth detail/section exposing all three supported usable channels with ordinary cargo fit.",
+      "status": "OPEN"
+    }
+  ],
+  "notes": [
+    "Metal bench opposite view is not by itself complete proof of rear feed topology; main open chute remains the clearer physical path evidence."
+  ],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false
+}

@@ -1,0 +1,18 @@
+{
+  "id": "warehouse-exterior-r2",
+  "tool": "image_gen__imagegen",
+  "repair_of": "warehouse-exterior-r1",
+  "critic_request": "Raise rear food ports and restore inclines; correct sliding doors",
+  "input_roles": [
+    {
+      "path": "attempts/warehouse-exterior-r1.png",
+      "role": "edit target"
+    },
+    {
+      "path": "inputs/warehouse/12-conveyor-storage.png",
+      "role": "selected reference for elevated rear shelf and sliding door identity"
+    }
+  ],
+  "prompt": "Use case: precise-object-edit.\nEdit input image 1, the HAVENLINE FIVE-PORT WAREHOUSE four-view sheet. Input image 2 is the original selected warehouse reference and specifically establishes the high rear prepared-food shelf ports. Preserve the entire composition, palette, labels, warehouse identity, roof, snow, stone base, utility ports, right raw-meat port, cargo forms and clear access.\nMake exactly these two corrections:\n1. In the lower-left REAR / MEALS IN + OUT panel, raise BOTH rear orange-framed meal ports and their IN/OUT plaques together substantially upward on the rear wall, to the elevated food-shelf height shown in reference image 2. The mouths must sit above the utility/raw deck height, on the middle section of the blue rear wall just below the circular vent, NOT immediately on the stone footing. Each separate belt must rise from its blue ground-level end base on a long clearly supported incline to its raised rear mouth. Maintain separate IN and OUT lanes, white inward/uphill arrow on IN and outward/downhill arrow on OUT, with the same small plated cooked meals. Ensure the ramps remain within the panel and do not cross. This food deck is visibly about twice the side utility deck height.\n2. In the upper-left FRONT / CLEAR ACCESS panel, the blue double doors are SLIDING DOORS. Show both blue leaves slid laterally left and right, parallel to the front facade, on the existing upper horizontal silver rail. Keep a broad open center doorway and clear apron. There must be no hinged/splayed door leaves, no outward pivot, no diagonal door plane. Preserve the rail, rollers, blue door design, handles and scale.\nDo not change either of the other two panels. Do not change the five-port count or placement. Keep all text precisely as it is, including footer. Polished static 3D reference render, same crisp quality.",
+  "transparent_background": false
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "review_id": "CONNECTED_CORE_OVERVIEW_R3",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V07",
+  "candidate": {
+    "path": "attempts/connected-core-overview-r3.png",
+    "sha256": "fb7b8f3675408d9b55d3078283bc280e1698ead3ecf801fb131dafe29ffcf079",
+    "bytes": 2101926,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "actual_pixels_inspected": [
+    "Full candidate and panels; prior attempts and fixed selected references"
+  ],
+  "score": 9.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 9.0,
+    "port_and_cargo_readability": 8.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Outgoing plank route now uses UTILITY OUT and full-gate downstream excess unit removed",
+    "Receiver twin elevated heads restored",
+    "Current route types, stock positions, manual saw feeding and clear apron preserved"
+  ],
+  "defects": [
+    {
+      "id": "CONNECTED_CORE_OVERVIEW_R3-D1",
+      "severity": "MANDATORY",
+      "finding": "Saw-output line disappears into side-wall/corner trim while UTILITY IN mouth remains visually disconnected.",
+      "fix": "Add a short supported roller coupler into the real IN mouth with one ordinary plank unit visibly entering; keep OUT route separate.",
+      "status": "OPEN"
+    },
+    {
+      "id": "CONNECTED_CORE_OVERVIEW_R3-D2",
+      "severity": "MANDATORY",
+      "finding": "A yellow divider continues down two separate descending receiver slopes, differing from approved broad common guide.",
+      "fix": "End divider after the two inlet heads and restore one wide common descending roller guide before2x4 stock bed.",
+      "status": "OPEN"
+    }
+  ],
+  "notes": [],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false
+}

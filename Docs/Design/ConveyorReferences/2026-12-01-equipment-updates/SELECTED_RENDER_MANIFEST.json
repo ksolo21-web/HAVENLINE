@@ -1,0 +1,527 @@
+{
+  "schema_version": 1,
+  "scope": "UPDATED_STATIC_RENDER_REFERENCES",
+  "date": "2026-12-01",
+  "selected_count": 11,
+  "source_binding": "sources/SOURCE_BINDING.json",
+  "independent_reviewer": "/root/conveyor_revision_check",
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "completed_groups": 7,
+  "required_groups": 7,
+  "native_integration": "NOT_REVIEWED_OR_APPROVED",
+  "generation": "Built-in Image Generation; selected PNGs copied unchanged from reviewed attempts.",
+  "renders": [
+    {
+      "path": "selected/01-warehouse-exterior.png",
+      "source_attempt": "attempts/warehouse-exterior-r2.png",
+      "review": "reviews/WAREHOUSE_EXTERIOR_R2_REVIEW.json",
+      "group": "V01",
+      "title": "Warehouse \u2014 five exterior ports",
+      "description": "Front, left, rear and right views: sliding front access, separate utility IN/OUT, elevated meal IN/OUT, and the additional right-side raw-meat outlet.",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "bytes": 1942018,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "review_sha256": "1ff791da25caf74371b031b071ccd7ed22e9d1e82e54b21b7d3f82a9df1975d7",
+      "group_review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "group_review_sha256": "687b0b18894b73a5303d8781c3ff57c3ebe611d1680407b218e739cd640d304b",
+      "individual_scope_status": "PASS_STATIC_EXTERIOR_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "inputs/warehouse/12-conveyor-storage.png",
+          "sha256": "489dc33bfbdbdd3ad9a0578512dc762804e11b2c56dcce357cf08ee9ddc270fa",
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        },
+        {
+          "path": "inputs/warehouse/12b-utility-wall-transfer.png",
+          "sha256": "e96baba254c57373537579251577a4f5c696aac4949f22c94f7056c6b41f80c0",
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        }
+      ]
+    },
+    {
+      "path": "selected/02-warehouse-interior.png",
+      "source_attempt": "attempts/warehouse-interior-r3.png",
+      "review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "group": "V01",
+      "title": "Warehouse \u2014 internal handoffs",
+      "description": "Separate receive/dispatch paths, elevated prepared-food transfer, raw-food lift and right outlet, closed fuel storage and a clear center aisle.",
+      "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+      "bytes": 2109819,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "review_sha256": "687b0b18894b73a5303d8781c3ff57c3ebe611d1680407b218e739cd640d304b",
+      "group_review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "group_review_sha256": "687b0b18894b73a5303d8781c3ff57c3ebe611d1680407b218e739cd640d304b",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "inputs/warehouse/12-conveyor-storage.png",
+          "sha256": "489dc33bfbdbdd3ad9a0578512dc762804e11b2c56dcce357cf08ee9ddc270fa",
+          "bytes": 2043294,
+          "dimensions": [
+            1672,
+            941
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        },
+        {
+          "path": "inputs/warehouse/12b-utility-wall-transfer.png",
+          "sha256": "e96baba254c57373537579251577a4f5c696aac4949f22c94f7056c6b41f80c0",
+          "bytes": 2029046,
+          "dimensions": [
+            1672,
+            941
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        }
+      ]
+    },
+    {
+      "path": "selected/03-oil-refinery.png",
+      "source_attempt": "attempts/oil-refinery-r2.png",
+      "review": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "group": "V02",
+      "title": "Oil pump and refinery \u2014 closed transfers",
+      "description": "Manual crude collection, distinct crude and coal inlets, sealed clean-fuel can coupling, rear service view and visible full-state feed stops.",
+      "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+      "bytes": 2169249,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review_sha256": "7572ebf767c9236475cd04478060718e5fd34b2a27d1e996daf0d5f92c9e6a0b",
+      "group_review": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "group_review_sha256": "7572ebf767c9236475cd04478060718e5fd34b2a27d1e996daf0d5f92c9e6a0b",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "references/15b-conveyor-assembly-fuel.png",
+          "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5",
+          "bytes": 2249763,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        }
+      ]
+    },
+    {
+      "path": "selected/04-food-counter.png",
+      "source_attempt": "attempts/food-counter-connections-r3.png",
+      "review": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "group": "V03",
+      "title": "Meal counter \u2014 optional receiver",
+      "description": "Two independent elevated meal feeds, eight shared stock positions, ready/full states, manual access, separate cash and the compact fallback.",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+      "bytes": 1983523,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review_sha256": "7f97b64de10784247596230de34fcb6527c807def60ec2945bc773717cda1541",
+      "group_review": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "group_review_sha256": "7f97b64de10784247596230de34fcb6527c807def60ec2945bc773717cda1541",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "references/17-conveyor-counter.png",
+          "sha256": "10676f8021a20caea31413e13a4463950cfbae583a9dc0fb0aff8e4018d4fccd",
+          "bytes": 1878007,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        },
+        {
+          "path": "references/10-conveyor-transport-kit.png",
+          "sha256": "aae352dac6abcdc782f1862a1476d84e1b0661e29b1d541f6a01a74c1bf3bad2",
+          "bytes": 2179206,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        }
+      ]
+    },
+    {
+      "path": "selected/05-material-counter.png",
+      "source_attempt": "attempts/material-counter-connections-r3.png",
+      "review": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "group": "V04",
+      "title": "Material counter \u2014 proposed typed restock",
+      "description": "Separate plank and block handoffs with supported tabletop bridges, customer/manual access, isolated cash, full holds and wrong-cargo rejection.",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+      "bytes": 1926977,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review_sha256": "c3bb005d4ebf303b35c7d08d196f9a051ae6dda96696b167394bd4494dc54834",
+      "group_review": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "group_review_sha256": "c3bb005d4ebf303b35c7d08d196f9a051ae6dda96696b167394bd4494dc54834",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "references/17b-material-counter.png",
+          "sha256": "97c959e12f275b4fb5af105e0fdae5b6dcd2b38adeffb55b67480b7f367c7ddf",
+          "bytes": 1858822,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        },
+        {
+          "path": "references/10-conveyor-transport-kit.png",
+          "sha256": "aae352dac6abcdc782f1862a1476d84e1b0661e29b1d541f6a01a74c1bf3bad2",
+          "bytes": 2179206,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        }
+      ]
+    },
+    {
+      "path": "selected/06-truck-dock.png",
+      "source_attempt": "attempts/truck-dock-r4.png",
+      "review": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+      "group": "V05",
+      "title": "Truck \u2014 proposed parked unloading dock",
+      "description": "Selected truck identity, open-tailgate transfer, typed receiving and manual handoff, clear exit, and isolated/retracted interfaces when unloading is held.",
+      "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+      "bytes": 2197560,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "review_sha256": "088abbce9f6a51b016510f1d11fb8d617237fbbf02435b0986fbd98f2f699b3b",
+      "group_review": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+      "group_review_sha256": "088abbce9f6a51b016510f1d11fb8d617237fbbf02435b0986fbd98f2f699b3b",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "inputs/truck/snow-truck-360.png",
+          "sha256": "a17a4a3cea042a375f5a10252f0182537723373b366d217f38aa6f98bef80b84",
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        },
+        {
+          "path": "attempts/warehouse-exterior-r2.png",
+          "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+          "role": "independently passed updated warehouse exterior"
+        }
+      ]
+    },
+    {
+      "path": "selected/07-industrial-adapters.png",
+      "source_attempt": "attempts/industrial-adapters-r4.png",
+      "review": "reviews/INDUSTRIAL_ADAPTERS_R4_REVIEW.json",
+      "group": "V06",
+      "title": "Industrial adapters \u2014 distinct inputs",
+      "description": "Smelter ore/coal separation, forge iron/coal separation, metal-bench sheet/parts outlets, three assembly inputs and a wide cradle retaining the small drive output unit.",
+      "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+      "bytes": 2223647,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review_sha256": "0338ceeb99d630a0b907e26791ae500dfe32ebc958f530bdb1af6c5916f8a04c",
+      "group_review": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "group_review_sha256": "eae37277e9f7a077834107919e93b3e71796a731daf1826ed3b1c2cb13b58103",
+      "individual_scope_status": "PASS_STATIC_FRONT_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "references/15a-conveyor-metallurgy.png",
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+          "sha256": "bb62e0903a5d90f88c2bdcc862883988efc50538c01400c422a59acafa2e36dc"
+        },
+        {
+          "path": "references/15b-conveyor-assembly-fuel.png",
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+          "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5"
+        },
+        {
+          "path": "reviews/reference_inputs/05-assemblies-and-valuables.png",
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+          "sha256": "b03b8badcc393d4dc5f2498cea222e631f659ddb96724036c90f04f57872e530"
+        }
+      ]
+    },
+    {
+      "path": "selected/08-industrial-reverse.png",
+      "source_attempt": "attempts/industrial-reverse-r4.png",
+      "review": "reviews/INDUSTRIAL_REVERSE_R4_REVIEW.json",
+      "group": "V06",
+      "title": "Industrial equipment \u2014 reverse and held states",
+      "description": "Opposed service views, metal-bench parts mode, authored assembly back, alternate steel/parts/planks recipe, small selected traction spool and held inputs/output.",
+      "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+      "bytes": 2196175,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review_sha256": "38722da5e753edabf21e70cca63a2ae46aa785bf9123454743671600ab18aeff",
+      "group_review": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "group_review_sha256": "eae37277e9f7a077834107919e93b3e71796a731daf1826ed3b1c2cb13b58103",
+      "individual_scope_status": "PASS_STATIC_REVERSE_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "references/15a-conveyor-metallurgy.png",
+          "sha256": "bb62e0903a5d90f88c2bdcc862883988efc50538c01400c422a59acafa2e36dc",
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        },
+        {
+          "path": "references/15b-conveyor-assembly-fuel.png",
+          "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5",
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        },
+        {
+          "path": "reviews/reference_inputs/05-assemblies-and-valuables.png",
+          "sha256": "b03b8badcc393d4dc5f2498cea222e631f659ddb96724036c90f04f57872e530",
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        }
+      ]
+    },
+    {
+      "path": "selected/09-industrial-open-inputs.png",
+      "source_attempt": "attempts/industrial-open-inputs-r4.png",
+      "review": "reviews/INDUSTRIAL_OPEN_INPUTS_R4_REVIEW.json",
+      "group": "V06",
+      "title": "Assembly \u2014 open receiving channels",
+      "description": "Three-quarter and side-cutaway closeups show unchanged steel, full gear crate and sheet cargo fitting supported independent channels on a grounded rack.",
+      "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+      "bytes": 2107799,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "review_sha256": "af80e198d62c7ef4f4f07139dbf2d7747b78cefb3db15a953dfc569272ea1625",
+      "group_review": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "group_review_sha256": "eae37277e9f7a077834107919e93b3e71796a731daf1826ed3b1c2cb13b58103",
+      "individual_scope_status": "PASS_STATIC_DETAIL_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "references/15a-conveyor-metallurgy.png",
+          "sha256": "bb62e0903a5d90f88c2bdcc862883988efc50538c01400c422a59acafa2e36dc",
+          "bytes": 2208374,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        },
+        {
+          "path": "references/15b-conveyor-assembly-fuel.png",
+          "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5",
+          "bytes": 2249763,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        },
+        {
+          "path": "reviews/reference_inputs/05-assemblies-and-valuables.png",
+          "sha256": "b03b8badcc393d4dc5f2498cea222e631f659ddb96724036c90f04f57872e530",
+          "bytes": 1813334,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+        }
+      ]
+    },
+    {
+      "path": "selected/10-connected-overview.png",
+      "source_attempt": "attempts/connected-core-overview-r5.png",
+      "review": "reviews/CONNECTED_CORE_OVERVIEW_R5_REVIEW.json",
+      "group": "V07",
+      "title": "Connected workcell \u2014 whole layout",
+      "description": "One timber/planks configuration joins saw, warehouse, proposed material counter, cooker and optional meal receiver; a supported raised meal span preserves service access, with the plank branch held and meal paths ready.",
+      "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+      "bytes": 2081800,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review_sha256": "80287804359e4efac12e1808abfdc4a9bad60fec6e4e8c329dd4d1a4ec279b23",
+      "group_review": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "group_review_sha256": "677289c7889cad86cf2f5b8dbf2239311cc9d8eb8595cbe1456245b85ce0313a",
+      "individual_scope_status": "PASS_STATIC_MAIN_VIEW_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "references/10-conveyor-transport-kit.png",
+          "sha256": "aae352dac6abcdc782f1862a1476d84e1b0661e29b1d541f6a01a74c1bf3bad2",
+          "bytes": 2179206,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "references/13-conveyor-food-machines.png",
+          "sha256": "1d079c46d5c9e4a38bcf72095094157de4bede8f4ed93c8dbf99e400b3206dc6",
+          "bytes": 1947727,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "references/14-conveyor-utility-machines.png",
+          "sha256": "41ea7a8c64ffa49205fb3c02e6361372101d9c19d76ce338a36c7d4d0968a16f",
+          "bytes": 2300156,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "references/19-conveyor-crossing.png",
+          "sha256": "22f6a8099ae786dbbde58d02ab7db83a614d961bd22c3de9f664ac977ecd618f",
+          "bytes": 2069862,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "inputs/warehouse/12-conveyor-storage.png",
+          "sha256": "489dc33bfbdbdd3ad9a0578512dc762804e11b2c56dcce357cf08ee9ddc270fa",
+          "bytes": 2043294,
+          "dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "path": "inputs/warehouse/12b-utility-wall-transfer.png",
+          "sha256": "e96baba254c57373537579251577a4f5c696aac4949f22c94f7056c6b41f80c0",
+          "bytes": 2029046,
+          "dimensions": [
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "path": "selected/11-connected-details.png",
+      "source_attempt": "attempts/connected-core-details-r5.png",
+      "review": "reviews/CONNECTED_CORE_DETAILS_R5_REVIEW.json",
+      "group": "V07",
+      "title": "Connected workcell \u2014 reverse and access details",
+      "description": "Opposed food-circuit view shows the sole stored-meal route and full-size player beneath the raised access span; closeups verify separate utility joins and the eight-position receiver common descent.",
+      "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+      "bytes": 2134827,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review_sha256": "98efce4d753cb55b9a2218dc095496a331f17ef5ed65e53f9c298494df5653ef",
+      "group_review": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "group_review_sha256": "677289c7889cad86cf2f5b8dbf2239311cc9d8eb8595cbe1456245b85ce0313a",
+      "individual_scope_status": "PASS_STATIC_DETAIL_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED",
+      "references": [
+        {
+          "path": "references/10-conveyor-transport-kit.png",
+          "sha256": "aae352dac6abcdc782f1862a1476d84e1b0661e29b1d541f6a01a74c1bf3bad2",
+          "bytes": 2179206,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "references/13-conveyor-food-machines.png",
+          "sha256": "1d079c46d5c9e4a38bcf72095094157de4bede8f4ed93c8dbf99e400b3206dc6",
+          "bytes": 1947727,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "references/14-conveyor-utility-machines.png",
+          "sha256": "41ea7a8c64ffa49205fb3c02e6361372101d9c19d76ce338a36c7d4d0968a16f",
+          "bytes": 2300156,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "references/19-conveyor-crossing.png",
+          "sha256": "22f6a8099ae786dbbde58d02ab7db83a614d961bd22c3de9f664ac977ecd618f",
+          "bytes": 2069862,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "inputs/warehouse/12-conveyor-storage.png",
+          "sha256": "489dc33bfbdbdd3ad9a0578512dc762804e11b2c56dcce357cf08ee9ddc270fa",
+          "bytes": 2043294,
+          "dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "path": "inputs/warehouse/12b-utility-wall-transfer.png",
+          "sha256": "e96baba254c57373537579251577a4f5c696aac4949f22c94f7056c6b41f80c0",
+          "bytes": 2029046,
+          "dimensions": [
+            1672,
+            941
+          ]
+        }
+      ]
+    }
+  ]
+}

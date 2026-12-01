@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "status": "PARTIAL_PENDING_REMAINING_GROUPS",
+  "renders": [
+    {
+      "path": "selected/01-warehouse-exterior.png",
+      "source_attempt": "attempts/warehouse-exterior-r2.png",
+      "review": "reviews/WAREHOUSE_EXTERIOR_R2_REVIEW.json",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "bytes": 1942018,
+      "group": "V01",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED"
+    },
+    {
+      "path": "selected/02-warehouse-interior.png",
+      "source_attempt": "attempts/warehouse-interior-r3.png",
+      "review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+      "bytes": 2109819,
+      "group": "V01",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED"
+    },
+    {
+      "path": "selected/03-oil-refinery.png",
+      "source_attempt": "attempts/oil-refinery-r2.png",
+      "review": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+      "bytes": 2169249,
+      "group": "V02",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED"
+    },
+    {
+      "path": "selected/04-food-counter.png",
+      "source_attempt": "attempts/food-counter-connections-r3.png",
+      "review": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+      "bytes": 1983523,
+      "group": "V03",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED"
+    },
+    {
+      "path": "selected/05-material-counter.png",
+      "source_attempt": "attempts/material-counter-connections-r3.png",
+      "review": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+      "bytes": 1926977,
+      "group": "V04",
+      "status": "PASS_STATIC_REFERENCE",
+      "native_status": "NOT_REVIEWED"
+    }
+  ]
+}

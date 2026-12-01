@@ -1,0 +1,14 @@
+{
+  "id": "truck-dock-r4",
+  "tool": "image_gen__imagegen",
+  "repair_of": "truck-dock-r3",
+  "critic_request": "Remove held-state raw-food/can alignment to utility ports; retract bridges, add gap and close both utility shutters",
+  "input_roles": [
+    {
+      "path": "attempts/truck-dock-r3.png",
+      "role": "edit target"
+    }
+  ],
+  "prompt": "Use case: precise-object-edit.\nEdit ONLY the LOWER-RIGHT \"TRANSFER HELD / SAFE DEPARTURE\" panel of this exact truck dock R3 sheet. Preserve every pixel-level design element in the top and lower-left panels, every title, footer and the manual-handoff caption. Preserve the selected truck identity and all four lower-right condition tags \"MOVING\", \"DISABLED\", \"SAVE HOLD\", \"FULL\".\nIn that LOWER-RIGHT held-state panel ONLY:\n- The truck remains detached with tailgate closed and a clear empty departure gap.\n- Keep the filled, physically separated UTILITY / RAW FOOD / SEALED CANS trays on the dock, same identities as the lower-left active panel.\n- Move the dock slightly away from the warehouse so a clearly visible EMPTY AIR/FLOOR GAP separates the back of ALL THREE trays from both warehouse utility mouths.\n- RETRACT or fold every dock transfer bridge/roller ramp entirely onto the dock, behind the front stop gate. No orange rail, roller, tube, tray or bridge reaches either wall opening. The raw-food tray must NOT align into or contact UTILITY IN, and the sealed cans must NOT touch UTILITY OUT.\n- Close BOTH existing warehouse utility mouths using solid blue sliding SHUTTERS within their existing orange frames. Keep the UTILITY IN and UTILITY OUT plaques visible above the shut openings. This is a held state, so both wall mouths are visibly sealed and no cargo feeds them.\n- Keep the closed black/yellow front safety gate and red lamp. Goods remain retained within the three trays. Do not add new storage compartments or ports.\nThe resulting panel must unmistakably show a completely isolated loaded receiving dock, a separately parked truck, and two CLOSED warehouse utility shutters with no bridge connection. Preserve physical support legs, style, scale, clearance and all other content.",
+  "transparent_background": false
+}

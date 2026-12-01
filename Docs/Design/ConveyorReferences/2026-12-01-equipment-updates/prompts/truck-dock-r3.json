@@ -1,0 +1,14 @@
+{
+  "id": "truck-dock-r3",
+  "tool": "image_gen__imagegen",
+  "repair_of": "truck-dock-r2",
+  "critic_request": "Explicit manual raw-food/sealed-container handoff; destination-full hold and retracted bridge; retain corrected cargo connection",
+  "input_roles": [
+    {
+      "path": "attempts/truck-dock-r2.png",
+      "role": "edit target"
+    }
+  ],
+  "prompt": "Use case: precise-object-edit.\nEdit this exact HAVENLINE PROPOSED PARKED UNLOAD DOCK R2 sheet. Preserve the entire truck/warehouse geometry, original palette, identities, open tailgate and connected bed-floor bridge in the top and lower-left panels, source-supported cargo, all five warehouse port positions and clear front approach.\nMake two targeted clarifications only:\n1. In the LOWER LEFT panel, replace the two small bottom captions \"FOOD KEPT SEPARATE\" and \"SEALED CONTAINERS\" with one clear readable caption: \"RAW FOOD + SEALED CANS / MANUAL HANDOFF\". Preserve all three labeled compartments and the utility-only roller connection to UTILITY IN. Raw-food and sealed-can receiving remain physically segregated and have no roller route into that inlet.\n2. In the LOWER RIGHT TRANSFER HELD / SAFE DEPARTURE panel, retain the detached truck with tailgate CLOSED, the visible empty gap between truck and dock, bridge completely withdrawn onto dock, and the closed black/yellow gate with red lamp. Show the three receiving compartments visibly occupied behind the stop gate to illustrate a destination-full HOLD, with goods still retained inside the trays and none bridging the gap. The truck path and warehouse pedestrian approaches remain clear. Replace the three bottom red status tags with FOUR compact readable tags, all within the panel: \"MOVING\", \"DISABLED\", \"SAVE HOLD\", \"FULL\". The panel title already states TRANSFER HELD, so no repeated word HOLD is necessary except SAVE HOLD. Do not add a fourth compartment or a fourth cargo class.\nKeep exact main title, subtitle, main panel title and footer unchanged. Polished static authored concept-art sheet, not a runtime screenshot. No sixth warehouse port, cargo on ground, fuel hose, new crane, or new automatic sorting mechanism.",
+  "transparent_background": false
+}

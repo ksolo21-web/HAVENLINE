@@ -1,0 +1,18 @@
+{
+  "id": "industrial-open-inputs-r2",
+  "tool": "image_gen__imagegen",
+  "repair_of": "industrial-open-inputs-r1",
+  "critic_request": "One full-size sample per lane straddling mouth; ordinary individual steel ingot; intact parts crate+gears and full sheets; side cutaway label",
+  "input_roles": [
+    {
+      "path": "attempts/industrial-open-inputs-r1.png",
+      "role": "edit target"
+    },
+    {
+      "path": "attempts/industrial-adapters-r3.png",
+      "role": "cargo scale and machine identity"
+    }
+  ],
+  "prompt": "Use case: precise-object-edit.\nEdit the assembly open-input detail sheet in input image1. Preserve the exact blue/orange assembly machine, three intake positions, open raised gates, same supported magazines, silver bridge floors, dark roller throats, titles, labels, two-panel layout and reference art style. Input image2 is the industrial adapter reference for unchanged cargo scale.\nCorrect ONLY cargo-size consistency and the visible fit at all three open mouths. There must be exactly ONE cargo sample on EACH input path in EACH view, positioned STRADDLING its open socket: partly on the silver bridge outside and partly within the throat. Remove the extra small cargo samples that currently sit inside the machine. Do not leave a large waiting crate plus a smaller entering crate. The same one full-sized cargo must physically cross the mouth without any reduction.\nTOP STEEL path: one ordinary blue steel ingot, the SAME individual unit size as a reference bar, straddling the open mouth. Keep its full width, height and depth. No multi-ingot staged pile and no smaller inner ingot.\nMIDDLE PARTS path: one original full-size wooden crate with its large protruding gears, unchanged from the large outer crate in image1. Move that exact size crate halfway across the mouth. Its floor rests continuously on the rollers/bridge; its entire gear silhouette fits BELOW the open frame, with clearly visible air above the highest gear and on both sides. Do NOT shrink the crate or gear teeth. Do NOT clip gears through the top lip. If needed, widen/tallify only the local bolt-on socket frame to fit this same cargo, while preserving machine body/bench/hoist scale and exactly three inputs.\nBOTTOM SHEETS path: one full-size horizontal silver sheet stack, identical footprint and height to the external stack in image1, straddling the mouth with clear side/top space. No smaller duplicate stack inside.\nThe RIGHT panel must show the SAME full-size three cargo samples and same frame dimensions as the LEFT, under an actual orthographic section view. It must not shrink the inside half or show perspective-scaled duplicates. The cutaway reveals the cargo continuing unchanged into each hollow channel. Complete silver bridge and roller support under every cargo, no solid cap, hidden blocker or unsupported jump.\nKeep every other machine detail, ingredient identity, text and layout unchanged. This is an enlarged view only, not a bigger machine. Retain footer \"ENLARGED VIEWS / CARGO SCALE UNCHANGED / THREE INDEPENDENT INPUTS\".\nChange the right-panel heading to exactly \"SIDE CUTAWAY / CLEAR PASSAGES\" so the exposed enclosed channels are clearly an illustrative cutaway.",
+  "transparent_background": false
+}

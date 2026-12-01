@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_RETEST",
+  "group": "V06",
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "score": 10.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "defects": [],
+  "approval_allowed": true,
+  "native_approval_allowed": false,
+  "review_id": "INDUSTRIAL_GROUP_RETEST",
+  "status": "PASS_STATIC_REFERENCE",
+  "candidates": [
+    {
+      "path": "attempts/industrial-adapters-r4.png",
+      "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+      "bytes": 2223647,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "attempts/industrial-reverse-r4.png",
+      "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+      "bytes": 2196175,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "attempts/industrial-open-inputs-r4.png",
+      "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+      "bytes": 2107799,
+      "dimensions": [
+        1672,
+        941
+      ]
+    }
+  ],
+  "references": [
+    {
+      "path": "references/15a-conveyor-metallurgy.png",
+      "sha256": "bb62e0903a5d90f88c2bdcc862883988efc50538c01400c422a59acafa2e36dc",
+      "bytes": 2208374,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "references/15b-conveyor-assembly-fuel.png",
+      "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5",
+      "bytes": 2249763,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "reviews/reference_inputs/05-assemblies-and-valuables.png",
+      "sha256": "b03b8badcc393d4dc5f2498cea222e631f659ddb96724036c90f04f57872e530",
+      "bytes": 1813334,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "companion_evidence": [
+    {
+      "path": "handoff/BOT_HANDOFF.md",
+      "sha256": "d038108189c5f4c7ad01cfa896600685b5f57f39f15d640280b261e41048d17b",
+      "bytes": 6500
+    }
+  ],
+  "actual_pixels_inspected": [
+    "All4 front panels: smelter, forge, metalbench split outputs, drive assembly",
+    "All4 opposed/use panels: smelter/forge service backs, parts-only bench, traction output held",
+    "Both magnified open-input views with full unchanged cargo envelopes",
+    "Selected15a/15b and05 unit-scale sheet plus all prior industrial repair attempts",
+    "Fresh full front R4 and reverse R4 plus both open-input R4 detail panels: continuous grounded racks, unchanged cargo and small output units, open-mouth clearance, matching support structure"
+  ],
+  "mandatory_check_results": [
+    {
+      "check": "Smelter ore and coal inputs separate, iron bars output; distinct from camp hearth",
+      "status": "PASS",
+      "evidence": "Front R4, reverse R4 and open-input R4 actual pixels plus bound handoff; grounded rack support defect explicitly repaired and retested."
+    },
+    {
+      "check": "One hand metal bench accepts bars and has separate sheet/parts outputs for selected modes",
+      "status": "PASS",
+      "evidence": "Front R4, reverse R4 and open-input R4 actual pixels plus bound handoff; grounded rack support defect explicitly repaired and retested."
+    },
+    {
+      "check": "Forge accepts bars plus coal and outputs steel, not raw ore",
+      "status": "PASS",
+      "evidence": "Front R4, reverse R4 and open-input R4 actual pixels plus bound handoff; grounded rack support defect explicitly repaired and retested."
+    },
+    {
+      "check": "Assembly uses steel+parts+sheet OR steel+parts+planks in three separated ingredient bays, with broad output cradle",
+      "status": "PASS",
+      "evidence": "Front R4, reverse R4 and open-input R4 actual pixels plus bound handoff; grounded rack support defect explicitly repaired and retested."
+    },
+    {
+      "check": "No invented resource IDs, battery/electronics/rubber/factory or whole-vehicle output",
+      "status": "PASS",
+      "evidence": "Front R4, reverse R4 and open-input R4 actual pixels plus bound handoff; grounded rack support defect explicitly repaired and retested."
+    },
+    {
+      "check": "Selected industrial references remain forward design; no live producer/recipe claim from image",
+      "status": "PASS",
+      "evidence": "Front R4, reverse R4 and open-input R4 actual pixels plus bound handoff; grounded rack support defect explicitly repaired and retested."
+    },
+    {
+      "check": "Manual controls and service access preserved; no unapproved machinery redesign",
+      "status": "PASS",
+      "evidence": "Front R4, reverse R4 and open-input R4 actual pixels plus bound handoff; grounded rack support defect explicitly repaired and retested."
+    }
+  ],
+  "passed_checks": [
+    "Smelter ore/coal independent, cast iron output and operator access",
+    "Single metal bench with iron feed, distinct sheet tray/parts chute, selected alternative mode",
+    "Forge iron bars/coal separate, steel output; no raw ore substitution",
+    "Assembly3 ingredients remain separated; sheets for drive, planks for traction; closed held inputs and wide output cradle",
+    "Drive and traction are distinct small selected unit forms; no invented economy or vehicle output",
+    "Parts-mouth geometry fits unchanged crate/gear depiction with visible headroom; no shrink-to-fit",
+    "Material/identity/relative resource scale preserved; authored rear surfaces clearly labeled",
+    "Forward selected design boundary retained; no live recipe/producer claim from pictures",
+    "All three views use coherent continuous blue rack/upright/bracing supports down to visible ground pads; no upper or middle floating feet remain"
+  ],
+  "resolves_reviews": [
+    "INDUSTRIAL_ADAPTERS_R1_REVIEW.json",
+    "INDUSTRIAL_ADAPTERS_R2_REVIEW.json",
+    "INDUSTRIAL_REVERSE_R1_REVIEW.json",
+    "INDUSTRIAL_REVERSE_R2_REVIEW.json",
+    "INDUSTRIAL_OPEN_INPUTS_R1_REVIEW.json",
+    "INDUSTRIAL_OPEN_INPUTS_R2_REVIEW.json"
+  ],
+  "individual_pass_receipts": [
+    "INDUSTRIAL_ADAPTERS_R4_REVIEW.json",
+    "INDUSTRIAL_REVERSE_R4_REVIEW.json",
+    "INDUSTRIAL_OPEN_INPUTS_R4_REVIEW.json"
+  ],
+  "notes": [
+    "Static reference approval only. Recipes, measured model bounds, animation, collisions, inventory custody and game integration remain untested.",
+    "Middle open-input detail records the adjusted bolt-on clearance; do not shrink cargo to fit a narrower native socket.",
+    "The prior group pass was invalidated when floating support feet were identified. This fresh retest replaces that approval, without erasing the missed-defect history."
+  ],
+  "individual_receipt_hashes": [
+    {
+      "path": "reviews/INDUSTRIAL_ADAPTERS_R4_REVIEW.json",
+      "sha256": "0338ceeb99d630a0b907e26791ae500dfe32ebc958f530bdb1af6c5916f8a04c",
+      "bytes": 3177
+    },
+    {
+      "path": "reviews/INDUSTRIAL_REVERSE_R4_REVIEW.json",
+      "sha256": "38722da5e753edabf21e70cca63a2ae46aa785bf9123454743671600ab18aeff",
+      "bytes": 3092
+    },
+    {
+      "path": "reviews/INDUSTRIAL_OPEN_INPUTS_R4_REVIEW.json",
+      "sha256": "af80e198d62c7ef4f4f07139dbf2d7747b78cefb3db15a953dfc569272ea1625",
+      "bytes": 1894
+    }
+  ],
+  "supersedes_receipt": {
+    "path": "reviews/INDUSTRIAL_GROUP_FINAL_REVIEW.json",
+    "sha256": "674da7e2a94d05c581eada525f658f975baea46ffb2d7a47a182bb25ebdc434e",
+    "bytes": 6297
+  },
+  "reopened_by": "INDUSTRIAL_SUPPORT_INVALIDATION.json"
+}

@@ -1,0 +1,1335 @@
+{
+  "schema_version": 1,
+  "status": "PASS_STATIC_REFERENCE",
+  "scope": "STATIC_REFERENCE_RENDER_PACKAGE_ONLY",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "independence": "Reviewer did not generate or edit artwork; inspected actual source/candidate pixels and directed targeted builder repairs.",
+  "score": 10.0,
+  "approval_allowed": true,
+  "native_approval_allowed": false,
+  "all_mandatory_checks_pass": true,
+  "policy": {
+    "id": "havenline-reference-acceptance-2026-11-30",
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+    "sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+    "exact_10_reference_dimensions": [
+      "reference_identity",
+      "visual_language",
+      "resource_scale",
+      "cross_view_consistency"
+    ],
+    "additional_reference_dimensions_minimum": 9.9,
+    "other_applicable_dimensions_minimum": 9.5,
+    "all_mandatory_checks_pass": true,
+    "averaging_forbidden": true,
+    "note": "Current main policy directly retrieved; supersedes initial historical baseline binding. Floors unchanged. Earlier rejected reviews retained as nonapproving history.",
+    "applicable_static_character_rule": "Retain selected character identity and fixed relative scale across candidate views. Current player canonical source height is 1.901645 m / nominal 1.90 m; no numeric model height proven by static illustrations."
+  },
+  "progress": {
+    "passed_groups": 7,
+    "required_groups": 7,
+    "passed_static_checks": 43,
+    "required_static_checks": 43,
+    "selected_images": 11
+  },
+  "groups": [
+    {
+      "id": "V01",
+      "name": "Five-port warehouse and local handoffs",
+      "status": "PASS_STATIC_REFERENCE",
+      "score": 10.0,
+      "dimension_scores": {
+        "reference_identity": 10.0,
+        "visual_language": 10.0,
+        "resource_scale": 10.0,
+        "cross_view_consistency": 10.0,
+        "port_and_cargo_readability": 10.0,
+        "depicted_clearance_and_access": 10.0,
+        "state_and_condition_coverage": 10.0,
+        "presentation_legibility": 10.0,
+        "scope_and_source_accuracy": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "V01-01",
+          "description": "Exactly two utility mouths on left, two prepared-food mouths at rear, one raw-meat outlet on right; no front conveyor mouth",
+          "status": "PASS",
+          "evidence_receipt": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json"
+        },
+        {
+          "id": "V01-02",
+          "description": "Port direction and resources visible; raw pink meat distinguished from cooked meals",
+          "status": "PASS",
+          "evidence_receipt": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json"
+        },
+        {
+          "id": "V01-03",
+          "description": "Each external mouth has a supported aligned local transfer; utility receive/dispatch remain separate and do not short-circuit each other",
+          "status": "PASS",
+          "evidence_receipt": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json"
+        },
+        {
+          "id": "V01-04",
+          "description": "Prepared-food shuttle separate from closed raw-food store; raw-meat path reaches its right-side outlet",
+          "status": "PASS",
+          "evidence_receipt": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json"
+        },
+        {
+          "id": "V01-05",
+          "description": "Front apron, center aisle, right service/fuel access remain visibly clear",
+          "status": "PASS",
+          "evidence_receipt": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json"
+        },
+        {
+          "id": "V01-06",
+          "description": "Preserve selected compact blue/orange snowy warehouse identity and scale; new fifth port is authored adaptation",
+          "status": "PASS",
+          "evidence_receipt": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json"
+        }
+      ],
+      "final_review": {
+        "path": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+        "sha256": "687b0b18894b73a5303d8781c3ff57c3ebe611d1680407b218e739cd640d304b",
+        "bytes": 4736
+      },
+      "selected_candidates": [
+        {
+          "path": "attempts/warehouse-exterior-r2.png",
+          "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+          "bytes": 1942018,
+          "dimensions": [
+            1672,
+            941
+          ]
+        },
+        {
+          "path": "attempts/warehouse-interior-r3.png",
+          "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+          "bytes": 2109819,
+          "dimensions": [
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V02",
+      "name": "Manual oil collection and selected coal-fed refinery",
+      "status": "PASS_STATIC_REFERENCE",
+      "score": 10.0,
+      "dimension_scores": {
+        "reference_identity": 10.0,
+        "visual_language": 10.0,
+        "resource_scale": 10.0,
+        "cross_view_consistency": 10.0,
+        "port_and_cargo_readability": 10.0,
+        "depicted_clearance_and_access": 10.0,
+        "state_and_condition_coverage": 10.0,
+        "presentation_legibility": 10.0,
+        "scope_and_source_accuracy": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "V02-01",
+          "description": "Preserve selected manual pump and coal refinery identities",
+          "status": "PASS",
+          "evidence_receipt": "reviews/OIL_REFINERY_R2_REVIEW.json"
+        },
+        {
+          "id": "V02-02",
+          "description": "Pump remains on-foot reachable with lever and detachable sealed crude drum",
+          "status": "PASS",
+          "evidence_receipt": "reviews/OIL_REFINERY_R2_REVIEW.json"
+        },
+        {
+          "id": "V02-03",
+          "description": "Selected refinery target visibly accepts crude_oil plus coal, outputs fuel; separate coal drawer",
+          "status": "PASS",
+          "evidence_receipt": "reviews/OIL_REFINERY_R2_REVIEW.json"
+        },
+        {
+          "id": "V02-04",
+          "description": "Crude drum and clean fuel can distinct by shape/symbol as well as color; no open liquid on rollers",
+          "status": "PASS",
+          "evidence_receipt": "reviews/OIL_REFINERY_R2_REVIEW.json"
+        },
+        {
+          "id": "V02-05",
+          "description": "Closed coupling, supported container cradle and accessible service/front controls",
+          "status": "PASS",
+          "evidence_receipt": "reviews/OIL_REFINERY_R2_REVIEW.json"
+        },
+        {
+          "id": "V02-06",
+          "description": "Current crude-only source discrepancy recorded explicitly; no new recipe balance, pipe economy, empty-container wallet or fuel bootstrap dependency",
+          "status": "PASS",
+          "evidence_receipt": "reviews/OIL_REFINERY_R2_REVIEW.json"
+        }
+      ],
+      "final_review": {
+        "path": "reviews/OIL_REFINERY_R2_REVIEW.json",
+        "sha256": "7572ebf767c9236475cd04478060718e5fd34b2a27d1e996daf0d5f92c9e6a0b",
+        "bytes": 4152
+      },
+      "selected_candidates": [
+        {
+          "path": "attempts/oil-refinery-r2.png",
+          "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+          "bytes": 2169249,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V03",
+      "name": "Optional food receiver and simpler fallback",
+      "status": "PASS_STATIC_REFERENCE",
+      "score": 10.0,
+      "dimension_scores": {
+        "reference_identity": 10.0,
+        "visual_language": 10.0,
+        "resource_scale": 10.0,
+        "cross_view_consistency": 10.0,
+        "port_and_cargo_readability": 10.0,
+        "depicted_clearance_and_access": 10.0,
+        "state_and_condition_coverage": 10.0,
+        "presentation_legibility": 10.0,
+        "scope_and_source_accuracy": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "V03-01",
+          "description": "Exactly eight stock positions in twin receiver, not eight per inlet",
+          "status": "PASS",
+          "evidence_receipt": "reviews/FOOD_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V03-02",
+          "description": "Both inlets feed receiving surface without unsupported intersection",
+          "status": "PASS",
+          "evidence_receipt": "reviews/FOOD_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V03-03",
+          "description": "Optional selection and fallback are visibly or companion-text identified",
+          "status": "PASS",
+          "evidence_receipt": "reviews/FOOD_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V03-04",
+          "description": "Meals retain selected ordinary unit scale and raw food is not mixed in",
+          "status": "PASS",
+          "evidence_receipt": "reviews/FOOD_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V03-05",
+          "description": "Access and supported transition/guide clearance depicted",
+          "status": "PASS",
+          "evidence_receipt": "reviews/FOOD_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V03-06",
+          "description": "Authored source offsets \u00b10.59 mean 1.18 center-to-center if dimensions are labeled; scene-unit constants not claimed measured new geometry",
+          "status": "PASS",
+          "evidence_receipt": "reviews/FOOD_COUNTER_R3_REVIEW.json"
+        }
+      ],
+      "final_review": {
+        "path": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+        "sha256": "7f97b64de10784247596230de34fcb6527c807def60ec2945bc773717cda1541",
+        "bytes": 4204
+      },
+      "selected_candidates": [
+        {
+          "path": "attempts/food-counter-connections-r3.png",
+          "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+          "bytes": 1983523,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V04",
+      "name": "Material counter restock",
+      "status": "PASS_STATIC_REFERENCE",
+      "score": 10.0,
+      "dimension_scores": {
+        "reference_identity": 10.0,
+        "visual_language": 10.0,
+        "resource_scale": 10.0,
+        "cross_view_consistency": 10.0,
+        "port_and_cargo_readability": 10.0,
+        "depicted_clearance_and_access": 10.0,
+        "state_and_condition_coverage": 10.0,
+        "presentation_legibility": 10.0,
+        "scope_and_source_accuracy": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "V04-01",
+          "description": "Planks and blocks have distinct typed destinations; no raw wood substituted for planks",
+          "status": "PASS",
+          "evidence_receipt": "reviews/MATERIAL_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V04-02",
+          "description": "Finite staged goods and stopped upstream cargo depicted when full/wrong",
+          "status": "PASS",
+          "evidence_receipt": "reviews/MATERIAL_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V04-03",
+          "description": "Cash remains on physically separate tray and never enters goods belt",
+          "status": "PASS",
+          "evidence_receipt": "reviews/MATERIAL_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V04-04",
+          "description": "Register-free selected self-service identity preserved",
+          "status": "PASS",
+          "evidence_receipt": "reviews/MATERIAL_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V04-05",
+          "description": "Manual/helper delivery and customer approach remain open",
+          "status": "PASS",
+          "evidence_receipt": "reviews/MATERIAL_COUNTER_R3_REVIEW.json"
+        },
+        {
+          "id": "V04-06",
+          "description": "New material belt connections identified as proposed; current three products do not cap future eligible unlocked processed goods or imply new unlocks",
+          "status": "PASS",
+          "evidence_receipt": "reviews/MATERIAL_COUNTER_R3_REVIEW.json"
+        }
+      ],
+      "final_review": {
+        "path": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+        "sha256": "c3bb005d4ebf303b35c7d08d196f9a051ae6dda96696b167394bd4494dc54834",
+        "bytes": 4327
+      },
+      "selected_candidates": [
+        {
+          "path": "attempts/material-counter-connections-r3.png",
+          "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+          "bytes": 1926977,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V05",
+      "name": "Proposed advanced warehouse truck dock",
+      "status": "PASS_STATIC_REFERENCE",
+      "score": 10.0,
+      "dimension_scores": {
+        "reference_identity": 10.0,
+        "visual_language": 10.0,
+        "resource_scale": 10.0,
+        "cross_view_consistency": 10.0,
+        "port_and_cargo_readability": 10.0,
+        "depicted_clearance_and_access": 10.0,
+        "state_and_condition_coverage": 10.0,
+        "presentation_legibility": 10.0,
+        "scope_and_source_accuracy": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "V05-01",
+          "description": "Preserve selected truck and warehouse identity; dock explicitly proposed",
+          "status": "PASS",
+          "evidence_receipt": "reviews/TRUCK_DOCK_R4_REVIEW.json"
+        },
+        {
+          "id": "V05-02",
+          "description": "Advanced tier-3 warehouse, valid parking, stationary positive-HP nonempty cargo and persistence conditions retained in companion specification",
+          "status": "PASS",
+          "evidence_receipt": "reviews/TRUCK_DOCK_R4_REVIEW.json"
+        },
+        {
+          "id": "V05-03",
+          "description": "Cargo keeps form and size through supported unloading interface",
+          "status": "PASS",
+          "evidence_receipt": "reviews/TRUCK_DOCK_R4_REVIEW.json"
+        },
+        {
+          "id": "V05-04",
+          "description": "No new automatic conveyor route represented as already implemented",
+          "status": "PASS",
+          "evidence_receipt": "reviews/TRUCK_DOCK_R4_REVIEW.json"
+        },
+        {
+          "id": "V05-05",
+          "description": "Exit, doors, vehicle clearance and independent manual delivery remain accessible",
+          "status": "PASS",
+          "evidence_receipt": "reviews/TRUCK_DOCK_R4_REVIEW.json"
+        }
+      ],
+      "final_review": {
+        "path": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+        "sha256": "088abbce9f6a51b016510f1d11fb8d617237fbbf02435b0986fbd98f2f699b3b",
+        "bytes": 4225
+      },
+      "selected_candidates": [
+        {
+          "path": "attempts/truck-dock-r4.png",
+          "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+          "bytes": 2197560,
+          "dimensions": [
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V06",
+      "name": "Selected industrial multi-input adapters",
+      "status": "PASS_STATIC_REFERENCE",
+      "score": 10.0,
+      "dimension_scores": {
+        "reference_identity": 10.0,
+        "visual_language": 10.0,
+        "resource_scale": 10.0,
+        "cross_view_consistency": 10.0,
+        "port_and_cargo_readability": 10.0,
+        "depicted_clearance_and_access": 10.0,
+        "state_and_condition_coverage": 10.0,
+        "presentation_legibility": 10.0,
+        "scope_and_source_accuracy": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "V06-01",
+          "description": "Smelter ore and coal inputs separate, iron bars output; distinct from camp hearth",
+          "status": "PASS",
+          "evidence_receipt": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json"
+        },
+        {
+          "id": "V06-02",
+          "description": "One hand metal bench accepts bars and has separate sheet/parts outputs for selected modes",
+          "status": "PASS",
+          "evidence_receipt": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json"
+        },
+        {
+          "id": "V06-03",
+          "description": "Forge accepts bars plus coal and outputs steel, not raw ore",
+          "status": "PASS",
+          "evidence_receipt": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json"
+        },
+        {
+          "id": "V06-04",
+          "description": "Assembly uses steel+parts+sheet OR steel+parts+planks in three separated ingredient bays, with broad output cradle",
+          "status": "PASS",
+          "evidence_receipt": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json"
+        },
+        {
+          "id": "V06-05",
+          "description": "No invented resource IDs, battery/electronics/rubber/factory or whole-vehicle output",
+          "status": "PASS",
+          "evidence_receipt": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json"
+        },
+        {
+          "id": "V06-06",
+          "description": "Selected industrial references remain forward design; no live producer/recipe claim from image",
+          "status": "PASS",
+          "evidence_receipt": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json"
+        },
+        {
+          "id": "V06-07",
+          "description": "Manual controls and service access preserved; no unapproved machinery redesign",
+          "status": "PASS",
+          "evidence_receipt": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json"
+        }
+      ],
+      "final_review": {
+        "path": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+        "sha256": "eae37277e9f7a077834107919e93b3e71796a731daf1826ed3b1c2cb13b58103",
+        "bytes": 8125
+      },
+      "selected_candidates": [
+        {
+          "path": "attempts/industrial-adapters-r4.png",
+          "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+          "bytes": 2223647,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "attempts/industrial-reverse-r4.png",
+          "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+          "bytes": 2196175,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "attempts/industrial-open-inputs-r4.png",
+          "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+          "bytes": 2107799,
+          "dimensions": [
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V07",
+      "name": "Connected layout with access",
+      "status": "PASS_STATIC_REFERENCE",
+      "score": 10.0,
+      "dimension_scores": {
+        "reference_identity": 10.0,
+        "visual_language": 10.0,
+        "resource_scale": 10.0,
+        "cross_view_consistency": 10.0,
+        "port_and_cargo_readability": 10.0,
+        "depicted_clearance_and_access": 10.0,
+        "state_and_condition_coverage": 10.0,
+        "presentation_legibility": 10.0,
+        "scope_and_source_accuracy": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "V07-01",
+          "description": "Machine ports match reviewed local studies; same cargo preserves unit scale along path",
+          "status": "PASS",
+          "evidence_receipt": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json"
+        },
+        {
+          "id": "V07-02",
+          "description": "No unsupported gaps, pass-through machine bodies or mixed incompatible lane destinations",
+          "status": "PASS",
+          "evidence_receipt": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json"
+        },
+        {
+          "id": "V07-03",
+          "description": "Doors, central approach, service/repair routes, customer access and vehicle exit remain open",
+          "status": "PASS",
+          "evidence_receipt": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json"
+        },
+        {
+          "id": "V07-04",
+          "description": "Crossings, rise/fall transitions, corner sweeps, stops and wide assemblies have depicted supported clearance",
+          "status": "PASS",
+          "evidence_receipt": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json"
+        },
+        {
+          "id": "V07-05",
+          "description": "Current supported/gated routes distinguished from selected forward or proposed additions",
+          "status": "PASS",
+          "evidence_receipt": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json"
+        },
+        {
+          "id": "V07-06",
+          "description": "No invented hearth/ammunition automation; existing fuel-loop requirement preserved for reconciliation",
+          "status": "PASS",
+          "evidence_receipt": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json"
+        },
+        {
+          "id": "V07-07",
+          "description": "Prior approved references retained immutable; scope static design only",
+          "status": "PASS",
+          "evidence_receipt": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json"
+        }
+      ],
+      "final_review": {
+        "path": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+        "sha256": "677289c7889cad86cf2f5b8dbf2239311cc9d8eb8595cbe1456245b85ce0313a",
+        "bytes": 8184
+      },
+      "selected_candidates": [
+        {
+          "path": "attempts/connected-core-overview-r5.png",
+          "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+          "bytes": 2081800,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        },
+        {
+          "path": "attempts/connected-core-details-r5.png",
+          "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+          "bytes": 2134827,
+          "dimensions": [
+            1536,
+            1024
+          ]
+        }
+      ]
+    }
+  ],
+  "input_bindings": [
+    {
+      "path": "GALLERY.md",
+      "sha256": "c15698a6e3dba489936ae4a8fff51e7c550a4e8c9a5f6839b84f94475ec47254",
+      "bytes": 10665
+    },
+    {
+      "path": "README.md",
+      "sha256": "b2146e6a2a2ca73929618dfe2e18f5561eacc5b45abc3f89c58f0501eaaa9e35",
+      "bytes": 373
+    },
+    {
+      "path": "SELECTED_RENDER_MANIFEST.json",
+      "sha256": "fbfc04ae2d9f0ef747c7f92c3fcd9cd4df36bce85fc430f70ec36ff126acb394",
+      "bytes": 21809
+    },
+    {
+      "path": "REQUIREMENTS.md",
+      "sha256": "23b323160f835ae85a39c2c4c8ef7f8f52d3f7d7c10f50a6915188a05063a4fb",
+      "bytes": 4330
+    },
+    {
+      "path": "handoff/BOT_HANDOFF.md",
+      "sha256": "43e2478c1559b4b8b9d631d463a8b5e2be5da26e19a45a7c7ff70e9c7c502265",
+      "bytes": 7033
+    },
+    {
+      "path": "selection_plan.json",
+      "sha256": "f55607c023028f47e555c19ea744286b7692fef4caa470d90376fa21c76d6f6a",
+      "bytes": 4832
+    },
+    {
+      "path": "sources/SOURCE_BINDING.json",
+      "sha256": "0fee6b77ef921894d6bb98cfe9a51289ce208d0988b5641f2cd5b7ba89a27264",
+      "bytes": 7062
+    },
+    {
+      "path": "reviews/STATIC_ACCEPTANCE_MATRIX.json",
+      "sha256": "2da350fef06d7f3e236d89ca436a400aa1ed55fed62edda598b8b45835a68869",
+      "bytes": 19867
+    },
+    {
+      "path": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "sha256": "518a5bd44b11f162b31ab8cb0584e8397f2c5f6310cdfe57dd0c2a6452ed4a46",
+      "bytes": 8934
+    },
+    {
+      "path": "reviews/policy/REFERENCE_ACCEPTANCE_POLICY.json",
+      "sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+      "bytes": 36290
+    },
+    {
+      "path": "reviews/policy/REFERENCE_ACCEPTANCE_STANDARD.txt",
+      "sha256": "6e0a65490d2516f754e096e63b5c4aad90c000f026c450282bf1ad7ee23ae41d",
+      "bytes": 33379
+    },
+    {
+      "path": "reviews/policy/README.md",
+      "sha256": "a27ea85077f6dc0fb37b505860d33eba36c6c751552594505fb648223e5303b3",
+      "bytes": 960
+    },
+    {
+      "path": "sources/source-audit/CONVEYOR_EQUIPMENT_REVIEW.md",
+      "sha256": "10437afe8cf033bac4ad6788aa45ed0892b77b32f0569e7a59a3926513363de9",
+      "bytes": 17298
+    },
+    {
+      "path": "sources/source-audit/CONNECTION_DELTA.json",
+      "sha256": "1f5f5302d3cc8965939f7d4ceb0c3487a8b6ca77ec02397d3d6847c6ba1ade83",
+      "bytes": 5912
+    },
+    {
+      "path": "sources/source-audit/EVIDENCE_SOURCES.json",
+      "sha256": "64b2731e36505fa8d31700486f2dbc37740f7a23fc2d938a3da3b08bffd3b3f9",
+      "bytes": 13080
+    },
+    {
+      "path": "sources/source-audit/INDEPENDENT_REVIEW.json",
+      "sha256": "2ab4586fb00c5e64debf81851ab6b9dc9f85169af401cb52034e0f0d1b68c360",
+      "bytes": 31531
+    }
+  ],
+  "review_records": [
+    {
+      "path": "reviews/CONNECTED_CORE_DETAILS_R1_REVIEW.json",
+      "sha256": "75990d95a33c85c3001a8d472851e96caed4f4950c0863a0bea22e3574785bad",
+      "bytes": 2860
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_DETAILS_R2_REVIEW.json",
+      "sha256": "5b77fdbc727735c457312fc7b9e6d292d2ed0fe0061cb9a81bee1ab7946bdcf2",
+      "bytes": 2554
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_DETAILS_R3_REVIEW.json",
+      "sha256": "b3de5cf878fa44cd739931a78ff15de1146ddd69685ddecb92cb25904a5f9a9a",
+      "bytes": 2516
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_DETAILS_R4_REVIEW.json",
+      "sha256": "bdb5450e9cf5edf6113f51b8632bb04a9b84bb93ba2714fe434512b59e21f673",
+      "bytes": 2686
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_DETAILS_R5_REVIEW.json",
+      "sha256": "98efce4d753cb55b9a2218dc095496a331f17ef5ed65e53f9c298494df5653ef",
+      "bytes": 2559
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "sha256": "677289c7889cad86cf2f5b8dbf2239311cc9d8eb8595cbe1456245b85ce0313a",
+      "bytes": 8184
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_OVERVIEW_R1_REVIEW.json",
+      "sha256": "e75324dca58d44a1bef5f7e501694c90d19b6be4034783c375a090251d16fce0",
+      "bytes": 3154
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_OVERVIEW_R2_REVIEW.json",
+      "sha256": "c7208763993d9cc0612a37a41ba7bc41c0b968698e2ac4b77a310aa2bc6abb1e",
+      "bytes": 2650
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_OVERVIEW_R3_REVIEW.json",
+      "sha256": "229d51c16ab2ac743245a6db3faa2089537baab802378bc23f5327722cd5557a",
+      "bytes": 2269
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_OVERVIEW_R4_REVIEW.json",
+      "sha256": "cc36b34364a37a0ad1f7a6a9c71027508379cec91ab6c8b936277c223358ad9c",
+      "bytes": 2520
+    },
+    {
+      "path": "reviews/CONNECTED_CORE_OVERVIEW_R5_REVIEW.json",
+      "sha256": "80287804359e4efac12e1808abfdc4a9bad60fec6e4e8c329dd4d1a4ec279b23",
+      "bytes": 2361
+    },
+    {
+      "path": "reviews/FOOD_COUNTER_R1_REVIEW.json",
+      "sha256": "706869f0dcbfc198a7599758834f7b9863149e01e537e8535f7c8eb50876c9d8",
+      "bytes": 2828
+    },
+    {
+      "path": "reviews/FOOD_COUNTER_R2_REVIEW.json",
+      "sha256": "bca390e2155b1c72f67570c1a9b9b04e5f44adc664832b980fb7d33e4a202ae9",
+      "bytes": 2219
+    },
+    {
+      "path": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "sha256": "7f97b64de10784247596230de34fcb6527c807def60ec2945bc773717cda1541",
+      "bytes": 4204
+    },
+    {
+      "path": "reviews/INDUSTRIAL_ADAPTERS_R1_REVIEW.json",
+      "sha256": "c1c32c6305ad3a66aee93eb2ae02a5037b7612cbed187f9e5e5efbdcb94c5f47",
+      "bytes": 2986
+    },
+    {
+      "path": "reviews/INDUSTRIAL_ADAPTERS_R2_REVIEW.json",
+      "sha256": "e5d817b0f10593c199a5364aefc9b60348440cbb892ca7b988e06b8511b6402e",
+      "bytes": 2772
+    },
+    {
+      "path": "reviews/INDUSTRIAL_ADAPTERS_R3_REVIEW.json",
+      "sha256": "a42fe05fc21075f83a1c4917154021909b2a75c9acc2bb8e1463b097054e121c",
+      "bytes": 2537
+    },
+    {
+      "path": "reviews/INDUSTRIAL_ADAPTERS_R4_REVIEW.json",
+      "sha256": "0338ceeb99d630a0b907e26791ae500dfe32ebc958f530bdb1af6c5916f8a04c",
+      "bytes": 3177
+    },
+    {
+      "path": "reviews/INDUSTRIAL_GROUP_FINAL_REVIEW.json",
+      "sha256": "674da7e2a94d05c581eada525f658f975baea46ffb2d7a47a182bb25ebdc434e",
+      "bytes": 6297
+    },
+    {
+      "path": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "sha256": "eae37277e9f7a077834107919e93b3e71796a731daf1826ed3b1c2cb13b58103",
+      "bytes": 8125
+    },
+    {
+      "path": "reviews/INDUSTRIAL_OPEN_INPUTS_R1_REVIEW.json",
+      "sha256": "174421d071c3714e5090f6588ab1e4038dd1a594d83e0d83d6cc226f97610e7d",
+      "bytes": 2171
+    },
+    {
+      "path": "reviews/INDUSTRIAL_OPEN_INPUTS_R2_REVIEW.json",
+      "sha256": "a0e1f9896ceb88eb4574c3fbd89fce5f303177a5bfbe43fec3174eefc8744ab9",
+      "bytes": 1946
+    },
+    {
+      "path": "reviews/INDUSTRIAL_OPEN_INPUTS_R3_REVIEW.json",
+      "sha256": "32c07b8e9411e50f9e3d88da629dbf95707166199a49bf4d0b880fcf7805ce4a",
+      "bytes": 1952
+    },
+    {
+      "path": "reviews/INDUSTRIAL_OPEN_INPUTS_R4_REVIEW.json",
+      "sha256": "af80e198d62c7ef4f4f07139dbf2d7747b78cefb3db15a953dfc569272ea1625",
+      "bytes": 1894
+    },
+    {
+      "path": "reviews/INDUSTRIAL_REVERSE_R1_REVIEW.json",
+      "sha256": "ce04d944d3e897556d09e6b19fe829bdd57e0d20e63ff43f9cafacaaaa0ea30c",
+      "bytes": 2581
+    },
+    {
+      "path": "reviews/INDUSTRIAL_REVERSE_R2_REVIEW.json",
+      "sha256": "0c433ae1a93f27303c88805b8ce8070aa70a4836daeb21d5b610731383abd5f0",
+      "bytes": 1967
+    },
+    {
+      "path": "reviews/INDUSTRIAL_REVERSE_R3_REVIEW.json",
+      "sha256": "56e7af0b903049d2cad9b420f4b8e6fd67f1cba759b19cffbc7ed8348ad6f75a",
+      "bytes": 2537
+    },
+    {
+      "path": "reviews/INDUSTRIAL_REVERSE_R4_REVIEW.json",
+      "sha256": "38722da5e753edabf21e70cca63a2ae46aa785bf9123454743671600ab18aeff",
+      "bytes": 3092
+    },
+    {
+      "path": "reviews/LOCAL_PACKAGE_BINDING_REVIEW.json",
+      "sha256": "15e4d4e12d8cd1c6ab253d95b28df22355879ce5f907fbeba545228a078f1b0a",
+      "bytes": 23608
+    },
+    {
+      "path": "reviews/MATERIAL_COUNTER_R1_REVIEW.json",
+      "sha256": "a95f75139b6448675e5eea3cfd7b1d1143c62d1fbdb54219efb382fbc49ad9a1",
+      "bytes": 3026
+    },
+    {
+      "path": "reviews/MATERIAL_COUNTER_R2_REVIEW.json",
+      "sha256": "323adc235335ce18c5553ef8757d0a2a6c506b94a45b86dc02d982cd07c558ed",
+      "bytes": 2042
+    },
+    {
+      "path": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "sha256": "c3bb005d4ebf303b35c7d08d196f9a051ae6dda96696b167394bd4494dc54834",
+      "bytes": 4327
+    },
+    {
+      "path": "reviews/OIL_REFINERY_R1_REVIEW.json",
+      "sha256": "a86a7ab57730be4240ab580dfa1882056985bac06a97e8c3b219967564ce5e7a",
+      "bytes": 3117
+    },
+    {
+      "path": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "sha256": "7572ebf767c9236475cd04478060718e5fd34b2a27d1e996daf0d5f92c9e6a0b",
+      "bytes": 4152
+    },
+    {
+      "path": "reviews/PUBLICATION_METADATA_REVIEW.json",
+      "sha256": "72cb84776071878dc1d9a9611396e25fe57d122bc30d7dfffb549ecb7ea82c98",
+      "bytes": 15430
+    },
+    {
+      "path": "reviews/TRUCK_DOCK_R1_REVIEW.json",
+      "sha256": "dbe709bdb3abe9acd1c80e8f6fccccc0a1a4e7396737a3dc54504bed5de40ef4",
+      "bytes": 3394
+    },
+    {
+      "path": "reviews/TRUCK_DOCK_R2_REVIEW.json",
+      "sha256": "85312533a553a51e38b534b2ff90cbd9499b1d21d60c7f70d628bd557da61618",
+      "bytes": 2062
+    },
+    {
+      "path": "reviews/TRUCK_DOCK_R3_REVIEW.json",
+      "sha256": "bf9f4d182b89cad2baf5444a21e2b3fd2905955a3c834dfd5a528f4a7a6372f2",
+      "bytes": 1890
+    },
+    {
+      "path": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+      "sha256": "088abbce9f6a51b016510f1d11fb8d617237fbbf02435b0986fbd98f2f699b3b",
+      "bytes": 4225
+    },
+    {
+      "path": "reviews/WAREHOUSE_EXTERIOR_R1_REVIEW.json",
+      "sha256": "b530e7491296e98438878ab2d25963329f8975c54641f38c14442a26a467b89e",
+      "bytes": 3833
+    },
+    {
+      "path": "reviews/WAREHOUSE_EXTERIOR_R2_REVIEW.json",
+      "sha256": "1ff791da25caf74371b031b071ccd7ed22e9d1e82e54b21b7d3f82a9df1975d7",
+      "bytes": 2468
+    },
+    {
+      "path": "reviews/WAREHOUSE_INTERIOR_R1_REVIEW.json",
+      "sha256": "aad4b0282475937ded162b9ab79ade39afa4fe9c7a1135787bdac6c9c3230b4f",
+      "bytes": 4334
+    },
+    {
+      "path": "reviews/WAREHOUSE_INTERIOR_R2_REVIEW.json",
+      "sha256": "0b9d23d6943923910f1ff36a16b2756d09995d3982e1792f6e57d7d4f4bfaeb7",
+      "bytes": 2931
+    },
+    {
+      "path": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "sha256": "687b0b18894b73a5303d8781c3ff57c3ebe611d1680407b218e739cd640d304b",
+      "bytes": 4736
+    }
+  ],
+  "native_evidence": {
+    "status": "NOT_REVIEWED_NOT_APPROVED",
+    "not_required_for_static_reference_approval": [
+      "native model measurements",
+      "runtime motion/loading/unloading cycles",
+      "inventory conservation and save/reload",
+      "game integration/performance"
+    ],
+    "limitations": "Static pictures do not establish native geometry, collision, transport execution, timing or inventory behavior. These remain separate implementation gates; no static approval authorizes runtime integration."
+  },
+  "publication_evidence": {
+    "status": "SEPARATE_COMMIT_BOUND_RECEIPT_REQUIRED",
+    "remote_publication_verified": false,
+    "scope": "Static/local package is approved for the publication stage. Publisher must verify the exact Git tree, branch/commit/PR and remote PNG bytes. A separate availability receipt binds this frozen review and metadata receipt after publication. No bot read acknowledgement or implementation is inferred."
+  },
+  "remaining_work": [],
+  "notes": [
+    "The reviewer did not generate or edit artwork; builders applied targeted fixes, followed by fresh independent pixel retests.",
+    "All selected images were inspected in full and in meaningful opposed, connection-detail or use-state views as applicable.",
+    "Reference identity, visual language, unit scale and cross-view consistency meet exact-10 gates in the agreed static scope; other dimensions also score10. No averaging or rounding compensates for missing evidence.",
+    "Local delivery verification confirms eleven unchanged selected PNGs, thirteen unique referenced image hashes and seventy-eight local Markdown link occurrences.",
+    "Source/current-versus-forward distinctions, proposed interfaces, optional fallback and preserved fuel-loop reconciliation are explicit in the final handoff.",
+    "Static drawings do not prove measured native clearance or working game behavior. The native evidence boundary remains NOT_REVIEWED_NOT_APPROVED.",
+    "The separate metadata critic reviewed source routing and publication documents without claiming independent visual acceptance of images they built."
+  ],
+  "active_invalidations": [],
+  "resolved_invalidations": [
+    {
+      "path": "reviews/INDUSTRIAL_SUPPORT_INVALIDATION.json",
+      "sha256": "7fbee53a8a745e5f6c30578e57ec215e365d07386efe3580d832186df8293b24",
+      "bytes": 3346
+    }
+  ],
+  "review_id": "HAVENLINE_CONVEYOR_FINAL_STATIC_2026_12_01",
+  "completed_utc": "2026-12-01T13:38:30.561718+00:00",
+  "frozen": true,
+  "score_basis": "All seven agreed static-reference groups and all 43 mandatory checks pass on actual reviewed images, with exact reference-sensitive scores and no known unresolved defect. This is qualitative task compliance, not measured pixel similarity or native gameplay approval.",
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "selected_renders": [
+    {
+      "path": "selected/01-warehouse-exterior.png",
+      "source_attempt": "attempts/warehouse-exterior-r2.png",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "bytes": 1942018,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "review": "reviews/WAREHOUSE_EXTERIOR_R2_REVIEW.json",
+      "review_sha256": "1ff791da25caf74371b031b071ccd7ed22e9d1e82e54b21b7d3f82a9df1975d7",
+      "group_review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "group_review_sha256": "687b0b18894b73a5303d8781c3ff57c3ebe611d1680407b218e739cd640d304b",
+      "group": "V01",
+      "individual_scope_status": "PASS_STATIC_EXTERIOR_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/02-warehouse-interior.png",
+      "source_attempt": "attempts/warehouse-interior-r3.png",
+      "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+      "bytes": 2109819,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "review_sha256": "687b0b18894b73a5303d8781c3ff57c3ebe611d1680407b218e739cd640d304b",
+      "group_review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "group_review_sha256": "687b0b18894b73a5303d8781c3ff57c3ebe611d1680407b218e739cd640d304b",
+      "group": "V01",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/03-oil-refinery.png",
+      "source_attempt": "attempts/oil-refinery-r2.png",
+      "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+      "bytes": 2169249,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "review_sha256": "7572ebf767c9236475cd04478060718e5fd34b2a27d1e996daf0d5f92c9e6a0b",
+      "group_review": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "group_review_sha256": "7572ebf767c9236475cd04478060718e5fd34b2a27d1e996daf0d5f92c9e6a0b",
+      "group": "V02",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/04-food-counter.png",
+      "source_attempt": "attempts/food-counter-connections-r3.png",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+      "bytes": 1983523,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "review_sha256": "7f97b64de10784247596230de34fcb6527c807def60ec2945bc773717cda1541",
+      "group_review": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "group_review_sha256": "7f97b64de10784247596230de34fcb6527c807def60ec2945bc773717cda1541",
+      "group": "V03",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/05-material-counter.png",
+      "source_attempt": "attempts/material-counter-connections-r3.png",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+      "bytes": 1926977,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "review_sha256": "c3bb005d4ebf303b35c7d08d196f9a051ae6dda96696b167394bd4494dc54834",
+      "group_review": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "group_review_sha256": "c3bb005d4ebf303b35c7d08d196f9a051ae6dda96696b167394bd4494dc54834",
+      "group": "V04",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/06-truck-dock.png",
+      "source_attempt": "attempts/truck-dock-r4.png",
+      "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+      "bytes": 2197560,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "review": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+      "review_sha256": "088abbce9f6a51b016510f1d11fb8d617237fbbf02435b0986fbd98f2f699b3b",
+      "group_review": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+      "group_review_sha256": "088abbce9f6a51b016510f1d11fb8d617237fbbf02435b0986fbd98f2f699b3b",
+      "group": "V05",
+      "individual_scope_status": "PASS_STATIC_REFERENCE",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/07-industrial-adapters.png",
+      "source_attempt": "attempts/industrial-adapters-r4.png",
+      "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+      "bytes": 2223647,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review": "reviews/INDUSTRIAL_ADAPTERS_R4_REVIEW.json",
+      "review_sha256": "0338ceeb99d630a0b907e26791ae500dfe32ebc958f530bdb1af6c5916f8a04c",
+      "group_review": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "group_review_sha256": "eae37277e9f7a077834107919e93b3e71796a731daf1826ed3b1c2cb13b58103",
+      "group": "V06",
+      "individual_scope_status": "PASS_STATIC_FRONT_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/08-industrial-reverse.png",
+      "source_attempt": "attempts/industrial-reverse-r4.png",
+      "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+      "bytes": 2196175,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review": "reviews/INDUSTRIAL_REVERSE_R4_REVIEW.json",
+      "review_sha256": "38722da5e753edabf21e70cca63a2ae46aa785bf9123454743671600ab18aeff",
+      "group_review": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "group_review_sha256": "eae37277e9f7a077834107919e93b3e71796a731daf1826ed3b1c2cb13b58103",
+      "group": "V06",
+      "individual_scope_status": "PASS_STATIC_REVERSE_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/09-industrial-open-inputs.png",
+      "source_attempt": "attempts/industrial-open-inputs-r4.png",
+      "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+      "bytes": 2107799,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "review": "reviews/INDUSTRIAL_OPEN_INPUTS_R4_REVIEW.json",
+      "review_sha256": "af80e198d62c7ef4f4f07139dbf2d7747b78cefb3db15a953dfc569272ea1625",
+      "group_review": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "group_review_sha256": "eae37277e9f7a077834107919e93b3e71796a731daf1826ed3b1c2cb13b58103",
+      "group": "V06",
+      "individual_scope_status": "PASS_STATIC_DETAIL_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/10-connected-overview.png",
+      "source_attempt": "attempts/connected-core-overview-r5.png",
+      "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+      "bytes": 2081800,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review": "reviews/CONNECTED_CORE_OVERVIEW_R5_REVIEW.json",
+      "review_sha256": "80287804359e4efac12e1808abfdc4a9bad60fec6e4e8c329dd4d1a4ec279b23",
+      "group_review": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "group_review_sha256": "677289c7889cad86cf2f5b8dbf2239311cc9d8eb8595cbe1456245b85ce0313a",
+      "group": "V07",
+      "individual_scope_status": "PASS_STATIC_MAIN_VIEW_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    },
+    {
+      "path": "selected/11-connected-details.png",
+      "source_attempt": "attempts/connected-core-details-r5.png",
+      "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+      "bytes": 2134827,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "review": "reviews/CONNECTED_CORE_DETAILS_R5_REVIEW.json",
+      "review_sha256": "98efce4d753cb55b9a2218dc095496a331f17ef5ed65e53f9c298494df5653ef",
+      "group_review": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "group_review_sha256": "677289c7889cad86cf2f5b8dbf2239311cc9d8eb8595cbe1456245b85ce0313a",
+      "group": "V07",
+      "individual_scope_status": "PASS_STATIC_DETAIL_ONLY",
+      "group_scope_status": "PASS_STATIC_REFERENCE"
+    }
+  ],
+  "local_package_review": {
+    "path": "reviews/LOCAL_PACKAGE_BINDING_REVIEW.json",
+    "sha256": "15e4d4e12d8cd1c6ab253d95b28df22355879ce5f907fbeba545228a078f1b0a",
+    "bytes": 23608
+  },
+  "separate_publication_metadata_review": {
+    "path": "reviews/PUBLICATION_METADATA_REVIEW.json",
+    "sha256": "72cb84776071878dc1d9a9611396e25fe57d122bc30d7dfffb549ecb7ea82c98",
+    "bytes": 15430
+  },
+  "local_verification_counts": {
+    "selected_images": 11,
+    "referenced_images": 13,
+    "relative_link_occurrences": 78
+  },
+  "attempt_history": [
+    {
+      "path": "attempts/connected-core-details-r1.png",
+      "sha256": "3d328e345392b09915e9e546709b7b200bddfc4345d35d4803f5d998d1631f39",
+      "bytes": 2185155
+    },
+    {
+      "path": "attempts/connected-core-details-r2.png",
+      "sha256": "62104ccc20b8b60b8923e81c7583a12637e619640a4ec152495fbb7f40ae7929",
+      "bytes": 2123549
+    },
+    {
+      "path": "attempts/connected-core-details-r3.png",
+      "sha256": "bcc721242d2f03eda33140796c847b83107b2cc16de4532564da3e9df74b6e9b",
+      "bytes": 2202436
+    },
+    {
+      "path": "attempts/connected-core-details-r4.png",
+      "sha256": "ae7362f598960653136ec4f5035d3926f584213bab254453158aaa31639b1d16",
+      "bytes": 2170740
+    },
+    {
+      "path": "attempts/connected-core-details-r5.png",
+      "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+      "bytes": 2134827
+    },
+    {
+      "path": "attempts/connected-core-overview-r1.png",
+      "sha256": "764c620c6fd2aac96989c07050dfe1739486bca15e4ea4a545b5fd8d747081a9",
+      "bytes": 2148727
+    },
+    {
+      "path": "attempts/connected-core-overview-r2.png",
+      "sha256": "4e0e890b13dbff69b49f9439e89d92c4546815b8c7729fff629acacd912fa432",
+      "bytes": 2106599
+    },
+    {
+      "path": "attempts/connected-core-overview-r3.png",
+      "sha256": "fb7b8f3675408d9b55d3078283bc280e1698ead3ecf801fb131dafe29ffcf079",
+      "bytes": 2101926
+    },
+    {
+      "path": "attempts/connected-core-overview-r4.png",
+      "sha256": "5abe0a70d1e9a0c9eb5ea5f47edc610742458d23b5b2cf4347d4f819f0414a90",
+      "bytes": 2071355
+    },
+    {
+      "path": "attempts/connected-core-overview-r5.png",
+      "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+      "bytes": 2081800
+    },
+    {
+      "path": "attempts/food-counter-connections-r1.png",
+      "sha256": "c4bf872e1222ecd3b81d822391e54a84cd942ea32989a48a46a3678011cf8ae5",
+      "bytes": 2070030
+    },
+    {
+      "path": "attempts/food-counter-connections-r2.png",
+      "sha256": "4719aacd8a47970fe2bb448121c80478f3087a2bfe22f28fcb42d71c0f17cc23",
+      "bytes": 2031594
+    },
+    {
+      "path": "attempts/food-counter-connections-r3.png",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+      "bytes": 1983523
+    },
+    {
+      "path": "attempts/industrial-adapters-r1.png",
+      "sha256": "2025f4bb36409f834f07754588b19fd9174056efda321ae244d505f7f7b24644",
+      "bytes": 2382136
+    },
+    {
+      "path": "attempts/industrial-adapters-r2.png",
+      "sha256": "e11c6b1b5920d19089e2caece43a265c0c85d0c8ba4556fe1b17fabc5e570cd0",
+      "bytes": 2302998
+    },
+    {
+      "path": "attempts/industrial-adapters-r3.png",
+      "sha256": "64b5173f65574777e6ec9f58037ffce06b8fb1ce50610b863650988a1628de71",
+      "bytes": 2244850
+    },
+    {
+      "path": "attempts/industrial-adapters-r4.png",
+      "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+      "bytes": 2223647
+    },
+    {
+      "path": "attempts/industrial-open-inputs-r1.png",
+      "sha256": "3c9f605304faf005276a7ce08488c04288e14ac6db90aa9d03ef11c2edf50126",
+      "bytes": 2036644
+    },
+    {
+      "path": "attempts/industrial-open-inputs-r2.png",
+      "sha256": "072c9c484ee612110c332d70683fec7b37cd3d67124a56fa3c065bb453c91c17",
+      "bytes": 2034464
+    },
+    {
+      "path": "attempts/industrial-open-inputs-r3.png",
+      "sha256": "fcd228382d1a6dbd85e88d24d35e1c193393056d030ae198092a19311564e4ab",
+      "bytes": 2054475
+    },
+    {
+      "path": "attempts/industrial-open-inputs-r4.png",
+      "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+      "bytes": 2107799
+    },
+    {
+      "path": "attempts/industrial-reverse-r1.png",
+      "sha256": "8c1f511d18fa03fc661fd932e9b6d1bf21b23a498a4d447c2331c86d689931b2",
+      "bytes": 2325928
+    },
+    {
+      "path": "attempts/industrial-reverse-r2.png",
+      "sha256": "0c79549fa4a6a3a8ab8c6b5365be6a00ecd710442062a52f33cbe542834c6c54",
+      "bytes": 2213914
+    },
+    {
+      "path": "attempts/industrial-reverse-r3.png",
+      "sha256": "e3a860cc90faa44083f160812617c870d5a5bcedcfb347bf33c3f8e75907432a",
+      "bytes": 2196591
+    },
+    {
+      "path": "attempts/industrial-reverse-r4.png",
+      "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+      "bytes": 2196175
+    },
+    {
+      "path": "attempts/material-counter-connections-r1.png",
+      "sha256": "13c9d6e617bb01754a405b46f788918cdcf8a6c0982756fbf8652ac2d4aaee14",
+      "bytes": 2012590
+    },
+    {
+      "path": "attempts/material-counter-connections-r2.png",
+      "sha256": "c3d6e52da92e87c72c8b0fe789b1324e8aaa12cdf4990dafeb6cb1ca4a5b5930",
+      "bytes": 1963741
+    },
+    {
+      "path": "attempts/material-counter-connections-r3.png",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+      "bytes": 1926977
+    },
+    {
+      "path": "attempts/oil-refinery-r1.png",
+      "sha256": "24e823c4c97d69c45067a18efc7cd207f7de7d91e39721ae4ab5205dacdb5f8d",
+      "bytes": 2228017
+    },
+    {
+      "path": "attempts/oil-refinery-r2.png",
+      "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+      "bytes": 2169249
+    },
+    {
+      "path": "attempts/truck-dock-r1.png",
+      "sha256": "a67fbc17e5b2a366187e1bd475ea580fe06d05d7f1a1f67869a83a6ace548e2e",
+      "bytes": 2232649
+    },
+    {
+      "path": "attempts/truck-dock-r2.png",
+      "sha256": "161c8f3d138c1ac908cb0cfbf69bac888c1ee4b5de5471ce51f54516fd72ef23",
+      "bytes": 2234453
+    },
+    {
+      "path": "attempts/truck-dock-r3.png",
+      "sha256": "d051e219dc8c9053dc6c110f2da417ff178f0ed3824b28ddd5f859c673a6b1bf",
+      "bytes": 2195579
+    },
+    {
+      "path": "attempts/truck-dock-r4.png",
+      "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+      "bytes": 2197560
+    },
+    {
+      "path": "attempts/warehouse-exterior-r1.png",
+      "sha256": "b3f090d54738e385e1f8dea226634e550e0673290dadd8895e9c0d7d7636f2c9",
+      "bytes": 1926054
+    },
+    {
+      "path": "attempts/warehouse-exterior-r2.png",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "bytes": 1942018
+    },
+    {
+      "path": "attempts/warehouse-interior-r1.png",
+      "sha256": "9a2e14edcf1e4c676aac60d9186ff788368ca3c951d1551f53ba25ba8a38b5a5",
+      "bytes": 2136483
+    },
+    {
+      "path": "attempts/warehouse-interior-r2.png",
+      "sha256": "cafe03c559a42ce051c036d24f98901bda72f42121e5df5782aa83241e45a78c",
+      "bytes": 2121059
+    },
+    {
+      "path": "attempts/warehouse-interior-r3.png",
+      "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+      "bytes": 2109819
+    }
+  ],
+  "preserved_history_note": "The industrial R3 group pass was explicitly invalidated for floating support feet. Original receipts and images remain unchanged; current approval uses matching front/reverse/open-input R4 and the replacement group receipt. Connected overview/detail R5 replace earlier failed routing, grid and access attempts.",
+  "next_external_gates": [
+    "Exact Git tree and remote publication availability receipt",
+    "Native model, scale, collision, transport-cycle, inventory, gate and save/reload validation on the actual gameplay candidate"
+  ]
+}
