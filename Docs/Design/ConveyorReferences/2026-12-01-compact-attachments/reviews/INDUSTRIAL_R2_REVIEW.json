@@ -1,0 +1,72 @@
+{
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "score_floor": 9.9,
+  "status": "REJECTED_REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "scope": "Actual R2 full-page visual review and lower detail inspection; 4 focused mandatory repair items.",
+  "images": [
+    {
+      "file": "attempts/07-smelter-L31-r2.png",
+      "sha256": "51b1c16b7117e83648e2fb93e52b52668bd5f6c1ef78d1fd564da93b695f9a57",
+      "status": "REJECTED_REPAIR_REQUIRED",
+      "lower_detail": "07-smelter-L31-r2-lower.png",
+      "defects": [
+        {
+          "id": "SMELT-R2-01",
+          "finding": "Lower panel places coal conveyor upstream of metal conveyor in series, not two independent machine input ports.",
+          "repair": "Separate input port detail cells, each directly connected to its own machine mouth."
+        },
+        {
+          "id": "SMELT-R2-02",
+          "finding": "Dimension datum is aligned to caps/rail rather than a clearly identified roller crown support surface.",
+          "repair": "Give each port detail its own visible floor-to-roller-crown 0.45 m dimension."
+        }
+      ],
+      "resolved_r1": [
+        "one source stack and rear lane order"
+      ],
+      "scores": {
+        "recipe_and_unlock": 10.0,
+        "source_machine_design": 9.9,
+        "compact_module_design": 9.9,
+        "cross_view_lane_order": 9.9,
+        "transfer_dimension_readability": 6.5,
+        "independent_input_topology": 5.0,
+        "pbr_appearance": 9.9
+      }
+    },
+    {
+      "file": "attempts/08-frame-workbench-L41-r2.png",
+      "sha256": "0f7fb7094073dd6e054d5075028f4336b33b6806bbb6c2276fb1df5faba4ae2c",
+      "status": "REJECTED_REPAIR_REQUIRED",
+      "lower_detail": "08-frame-workbench-L41-r2-lower.png",
+      "defects": [
+        {
+          "id": "FRAME-R2-01",
+          "finding": "Common height datum crosses the cargo/top casing above support platforms; the intended 0.45 m receiving surface is not dimensioned.",
+          "repair": "Individual input and output detail cells with floor-to-support-surface 0.45 m dimensions."
+        },
+        {
+          "id": "FRAME-R2-02",
+          "finding": "Several whole-view I3/rear/O1 annotation leaders terminate on upstream belt ends or output cargo, not the named transfer lip.",
+          "repair": "Place each port leader at the machine throat/transfer interface used by the coordinate contract."
+        }
+      ],
+      "resolved_r1": [
+        "rear lane order"
+      ],
+      "scores": {
+        "recipe_and_unlock": 10.0,
+        "source_machine_design": 9.9,
+        "compact_module_design": 9.9,
+        "cross_view_lane_order": 9.9,
+        "transfer_dimension_readability": 6.5,
+        "independent_input_topology": 9.9,
+        "pbr_appearance": 9.9
+      }
+    }
+  ],
+  "preserved_prior_review": "MACHINE_R1_REVIEW.json"
+}

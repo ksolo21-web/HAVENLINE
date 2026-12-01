@@ -1,0 +1,198 @@
+{
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "scope": "R2 oil and refinery static reference image review; not native geometry, shader, collision, behavior or integration approval. All metre labels are authored targets.",
+  "status": "PASS_STATIC_IMAGE_SCOPE",
+  "required_score_floor": 9.9,
+  "rounding_applied": false,
+  "checks_passed": 24,
+  "checks_required": 24,
+  "images": [
+    {
+      "file": "selected/05-oil-extractor.png",
+      "sha256": "7c37057bcae130e1bdd165caab5216b84f7d6962589310b5fdee925185b0e1af",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_port_labels": 10.0,
+        "flow_and_contact": 9.9,
+        "cross_view_consistency": 9.9,
+        "pbr_material_appearance": 9.9,
+        "view_coverage": 10.0
+      },
+      "checks": [
+        {
+          "id": "source_identity",
+          "result": "PASS",
+          "evidence": "Compared to PR121 machine appearance: original pump or two-vessel refinery silhouette retained."
+        },
+        {
+          "id": "compact_kit",
+          "result": "PASS",
+          "evidence": "Low orange/yellow compact modules, black rollers, silver end plates and blue recesses retained."
+        },
+        {
+          "id": "recipe",
+          "result": "PASS",
+          "evidence": "Oil outputs crude only; refinery takes crude and outputs fuel without coal lane or input."
+        },
+        {
+          "id": "port_labels",
+          "result": "PASS",
+          "evidence": "All required port IDs, resources, directions and 0.45 m heights are readable."
+        },
+        {
+          "id": "port_faces",
+          "result": "PASS",
+          "evidence": "Oil O1 remains left side; refinery I1 left and O1 right relative to service front."
+        },
+        {
+          "id": "flow",
+          "result": "PASS",
+          "evidence": "Front and reverse flows are consistent with inward input and outward output."
+        },
+        {
+          "id": "support",
+          "result": "PASS",
+          "evidence": "Open machine-side rollers/cradles visually continue the external support plane without a blocking wall."
+        },
+        {
+          "id": "closed_fluid",
+          "result": "PASS",
+          "evidence": "Visible sealed coupling state or capped detached dispatch container explains fluid handling."
+        },
+        {
+          "id": "reachability",
+          "result": "PASS",
+          "evidence": "Manual/service front remains reachable in the depicted layout."
+        },
+        {
+          "id": "views",
+          "result": "PASS",
+          "evidence": "Front, reverse and meaningful enlarged transfer detail inspected."
+        },
+        {
+          "id": "pbr",
+          "result": "PASS",
+          "evidence": "Source-consistent stylized PBR appearance with differentiated metal/rubber/stone/wood/snow surfaces."
+        },
+        {
+          "id": "scope",
+          "result": "PASS",
+          "evidence": "No extra requested-excluded machine or new recipe is introduced."
+        }
+      ],
+      "fixed_defects": [
+        "OIL-R1-01",
+        "OIL-R1-02"
+      ],
+      "known_mandatory_defects": [],
+      "closeups": [
+        {
+          "file": "oil-extractor-r2-cradle.png",
+          "sha256": "96cbcc24f6702ff64e717db8cec1c3da5f2ccc4ed10e614113307a9f5f5742ca"
+        },
+        {
+          "file": "oil-extractor-r2-rear-flow.png",
+          "sha256": "c31c87b113579963cf4149b83b5194d132514911c4fafea8d142d24b5ad2a586"
+        }
+      ]
+    },
+    {
+      "file": "selected/06-refinery.png",
+      "sha256": "a7b147c1613c4ec6be5f31bb290409e65e7b5009acc3c0b6be0f31f5cc0de668",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_port_labels": 10.0,
+        "flow_and_contact": 9.9,
+        "cross_view_consistency": 9.9,
+        "pbr_material_appearance": 9.9,
+        "view_coverage": 10.0
+      },
+      "checks": [
+        {
+          "id": "source_identity",
+          "result": "PASS",
+          "evidence": "Compared to PR121 machine appearance: original pump or two-vessel refinery silhouette retained."
+        },
+        {
+          "id": "compact_kit",
+          "result": "PASS",
+          "evidence": "Low orange/yellow compact modules, black rollers, silver end plates and blue recesses retained."
+        },
+        {
+          "id": "recipe",
+          "result": "PASS",
+          "evidence": "Oil outputs crude only; refinery takes crude and outputs fuel without coal lane or input."
+        },
+        {
+          "id": "port_labels",
+          "result": "PASS",
+          "evidence": "All required port IDs, resources, directions and 0.45 m heights are readable."
+        },
+        {
+          "id": "port_faces",
+          "result": "PASS",
+          "evidence": "Oil O1 remains left side; refinery I1 left and O1 right relative to service front."
+        },
+        {
+          "id": "flow",
+          "result": "PASS",
+          "evidence": "Front and reverse flows are consistent with inward input and outward output."
+        },
+        {
+          "id": "support",
+          "result": "PASS",
+          "evidence": "Open machine-side rollers/cradles visually continue the external support plane without a blocking wall."
+        },
+        {
+          "id": "closed_fluid",
+          "result": "PASS",
+          "evidence": "Visible sealed coupling state or capped detached dispatch container explains fluid handling."
+        },
+        {
+          "id": "reachability",
+          "result": "PASS",
+          "evidence": "Manual/service front remains reachable in the depicted layout."
+        },
+        {
+          "id": "views",
+          "result": "PASS",
+          "evidence": "Front, reverse and meaningful enlarged transfer detail inspected."
+        },
+        {
+          "id": "pbr",
+          "result": "PASS",
+          "evidence": "Source-consistent stylized PBR appearance with differentiated metal/rubber/stone/wood/snow surfaces."
+        },
+        {
+          "id": "scope",
+          "result": "PASS",
+          "evidence": "No extra requested-excluded machine or new recipe is introduced."
+        }
+      ],
+      "fixed_defects": [
+        "REF-R1-01",
+        "REF-R1-02"
+      ],
+      "known_mandatory_defects": [],
+      "closeups": [
+        {
+          "file": "refinery-r2-input-dock.png",
+          "sha256": "087880306e1905cee6477e5b96670cd58a90cd6981f3e2e07cb76f06ae9189be"
+        },
+        {
+          "file": "refinery-r2-output-dock.png",
+          "sha256": "72c6155ec07524bf5fcd1217f2681d88865c7b11f254ecfabff2112746493930"
+        }
+      ]
+    }
+  ],
+  "preserved_prior_review": "MACHINE_R1_REVIEW.json",
+  "overall_package": "PENDING_INDUSTRIAL_REPAIRS_AND_FINAL_DELIVERY_CHECKS"
+}

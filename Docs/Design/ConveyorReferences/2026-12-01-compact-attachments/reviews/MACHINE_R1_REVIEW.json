@@ -1,0 +1,151 @@
+{
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "review_scope": "R1 machine static reference sheets; full-page source comparison and actual detail crops; no native mesh/material or runtime approval.",
+  "status": "REJECTED_REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "score_floor": 9.9,
+  "rounding_applied": false,
+  "images": [
+    {
+      "candidate_original_path": "selected/05-oil-extractor.png",
+      "sha256": "c0123f74918bc68eebaecaefbfdeedef3930b1ef6aea7760d2c80118e07befd0",
+      "preserved_snapshot": "05-oil-extractor-r1.png",
+      "status": "REJECTED_REPAIR_REQUIRED",
+      "scores": {
+        "source_machine_identity": 9.9,
+        "compact_module_design": 9.9,
+        "recipe_and_labels": 10.0,
+        "flow_direction": 5.0,
+        "flush_transfer_support": 6.5,
+        "pbr_appearance": 9.9
+      },
+      "defects": [
+        {
+          "id": "OIL-R1-01",
+          "mandatory": true,
+          "location": "Top-right rear three-quarter belt arrow",
+          "finding": "Output arrow points toward pump rather than outward along the belt; contradicts O1 CRUDE OUT.",
+          "repair": "Reverse the rear-view flow arrow so it points away from machine toward external belt end.",
+          "evidence": "oil-r1-rear-arrow.png"
+        },
+        {
+          "id": "OIL-R1-02",
+          "mandatory": true,
+          "location": "Lower sealed crude-transfer detail",
+          "finding": "Drum bottom is below the adjoining roller/lip level; no level machine cradle supports a flush transfer at 0.45 m.",
+          "repair": "Show machine-side support/rollers continuous at 0.45 m and the drum supported at that plane. Show a safe sealed coupling or capped released output state. Keep belt module unchanged.",
+          "evidence": "oil-r1-cradle.png"
+        }
+      ]
+    },
+    {
+      "candidate_original_path": "selected/06-refinery.png",
+      "sha256": "0ff02932ef1d01a6dbf6c82147e71bb92fce49b01ce4b2b524fcb2a59c13dc64",
+      "preserved_snapshot": "06-refinery-r1.png",
+      "status": "REJECTED_REPAIR_REQUIRED",
+      "scores": {
+        "source_machine_identity": 9.9,
+        "compact_module_design": 9.9,
+        "recipe_and_coal_exclusion": 10.0,
+        "open_docking_path": 6.0,
+        "port_endpoint_readability": 7.0,
+        "pbr_appearance": 9.9
+      },
+      "defects": [
+        {
+          "id": "REF-R1-01",
+          "mandatory": true,
+          "location": "All views at both orange/silver low docking housings",
+          "finding": "Solid low housing intrudes across the full drum/can envelope, and no visible top coupling explains fluid transfer to/from the sealed containers. The pictured container route is not readable as an open flush dock.",
+          "repair": "Replace machine-side housings with visibly open cradles/clear receiving and filling bays at 0.45 m; keep guard posts outside the payload envelope. Show closed top couplers/nozzles or capped separated output units.",
+          "evidence": "refinery-r1-input.png"
+        },
+        {
+          "id": "REF-R1-02",
+          "mandatory": true,
+          "location": "I1/O1 leader endpoints in lower detail",
+          "finding": "Leaders terminate on housing cover faces, not identifiable transfer support lips at the authored belt plane.",
+          "repair": "Point each port leader directly to its flush cargo-support transfer lip, and provide readable open-dock detail.",
+          "evidence": "refinery-r1-output.png"
+        }
+      ]
+    },
+    {
+      "candidate_original_path": "attempts/07-smelter-L31-r1.png",
+      "sha256": "40817073a40c48ea47f49acb2167e0a7fe7c655846ff9759c1ae73a0e40e13e4",
+      "preserved_snapshot": "07-smelter-L31-r1.png",
+      "status": "REJECTED_REPAIR_REQUIRED",
+      "scores": {
+        "source_machine_identity": 8.0,
+        "compact_module_design": 9.9,
+        "recipe_and_unlock": 10.0,
+        "cross_view_port_order": 6.5,
+        "height_consistency": 5.0,
+        "pbr_appearance": 9.9
+      },
+      "defects": [
+        {
+          "id": "SMELT-R1-01",
+          "mandatory": true,
+          "location": "Front three-quarter furnace stacks",
+          "finding": "Two tall chimney stacks are shown; frozen machine appearance has one right-side stack.",
+          "repair": "Remove the added left stack and retain the source right stack consistently across views.",
+          "evidence": "07-smelter-L31-r1-front-stacks.png"
+        },
+        {
+          "id": "SMELT-R1-02",
+          "mandatory": true,
+          "location": "Lower cutaway and common datum",
+          "finding": "I1 is stacked vertically above I2 and output belt is raised on feet; these do not share the stated 0.45 m ground-level transfer target.",
+          "repair": "Use side-by-side independent low I1/I2 mouths and separate orthographic output detail, each with support surface 0.45 m above its own visible floor datum. Keep compact modules unchanged.",
+          "evidence": "07-smelter-L31-r1-lower-transfer.png"
+        },
+        {
+          "id": "SMELT-R1-03",
+          "mandatory": true,
+          "location": "Top rear view input ordering",
+          "finding": "Rear view retains metal far/coal near instead of reversing the physical near/far order of rearward I1 and frontward I2.",
+          "repair": "Rotate the actual layout: from the rear, rearward metal I1 is nearest and frontward coal I2 farther.",
+          "evidence": "07-smelter-L31-r1.png"
+        }
+      ]
+    },
+    {
+      "candidate_original_path": "attempts/08-frame-workbench-L41-r1.png",
+      "sha256": "a33a5c7af830cb7c775ee9feda1c253d7f8f8f4d2bede7a3c0c065dcef5da265",
+      "preserved_snapshot": "08-frame-workbench-L41-r1.png",
+      "status": "REJECTED_REPAIR_REQUIRED",
+      "scores": {
+        "source_machine_identity": 9.9,
+        "compact_module_design": 9.9,
+        "recipe_and_unlock": 10.0,
+        "cross_view_port_order": 6.5,
+        "height_readability": 6.5,
+        "pbr_appearance": 9.9
+      },
+      "defects": [
+        {
+          "id": "FRAME-R1-01",
+          "mandatory": true,
+          "location": "Top rear view three input lanes",
+          "finding": "Rear view preserves front-view steel-far/blocks-near order; this contradicts the authored rearward steel and frontward blocks positions.",
+          "repair": "From rear viewpoint, steel I1 must become nearest, planks middle, blocks I3 farthest, retaining physical port identities.",
+          "evidence": "08-frame-workbench-L41-r1-rear-input-order.png"
+        },
+        {
+          "id": "FRAME-R1-02",
+          "mandatory": true,
+          "location": "Lower perspective datum",
+          "finding": "Single .45 m line does not meet the foreground blocks roller support plane and cannot show the three distinct depth lanes at a common height.",
+          "repair": "Use orthographic side-by-side low-mouth detail and a separate output detail, with all 0.45 m arrows from a shared visible floor datum to actual support surfaces.",
+          "evidence": "08-frame-workbench-L41-r1-lower-datum.png"
+        }
+      ]
+    }
+  ],
+  "mandatory_defect_count": 9,
+  "retest_required": "Review regenerated images, all affected viewpoints and new closeups; unchanged R1 images cannot be rescored into approval."
+}

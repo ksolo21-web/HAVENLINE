@@ -1,0 +1,123 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "scope": "Static stylized PBR-appearance attachment reference sheets; not native meshes or runtime evidence",
+  "builder": "/root/reference_audit",
+  "status": "independent_static_image_review_passed",
+  "source_compact_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+  "source_machine_appearance_commit": "49fc94f64fd9486cfc05a5de7a0adf72b743378d",
+  "generation_history": [
+    {
+      "image": "attempts/07-smelter-L31-r1.png",
+      "image_sha256": "40817073a40c48ea47f49acb2167e0a7fe7c655846ff9759c1ae73a0e40e13e4",
+      "bytes": 2073499,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/07-smelter-L31-r1.txt",
+      "prompt_sha256": "f82732e819e602d1cfc912fd098d44c6528d3f33cfcb53caff46fc22f7f5887e"
+    },
+    {
+      "image": "attempts/07-smelter-L31-r2.png",
+      "image_sha256": "51b1c16b7117e83648e2fb93e52b52668bd5f6c1ef78d1fd564da93b695f9a57",
+      "bytes": 2034563,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/07-smelter-L31-r2.txt",
+      "prompt_sha256": "012d6c8115449e0636b52a6832d4ec2c7b74c41427647f3e66fe265d2b0df687"
+    },
+    {
+      "image": "attempts/07-smelter-L31-r3.png",
+      "image_sha256": "3f38ebeb82ee2c70727a160f89f8b711d562414f27e68b9bde6b956e09ec7d77",
+      "bytes": 1988474,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/07-smelter-L31-r3.txt",
+      "prompt_sha256": "a08cfcaed9504aa108b725606a044f99840360c14ebc3fbcba1099a75ebaba5f"
+    },
+    {
+      "image": "attempts/07-smelter-L31-r4.png",
+      "image_sha256": "deb6a3c82391083fa5c62f18e0d6675e2eecd9447469a17e39f6e08e5886d9a0",
+      "bytes": 2027050,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/07-smelter-L31-r4.txt",
+      "prompt_sha256": "250cae301c42ffbb32fd033e8ba84b140b1a4b57b4e787739bca73a0f96b70c3"
+    },
+    {
+      "image": "attempts/08-frame-workbench-L41-r1.png",
+      "image_sha256": "a33a5c7af830cb7c775ee9feda1c253d7f8f8f4d2bede7a3c0c065dcef5da265",
+      "bytes": 2050925,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/08-frame-workbench-L41-r1.txt",
+      "prompt_sha256": "d3e1113406ca308e5e66315a6442cf2b9ec79dd48377978e97a73ea8802fa0a9"
+    },
+    {
+      "image": "attempts/08-frame-workbench-L41-r2.png",
+      "image_sha256": "0f7fb7094073dd6e054d5075028f4336b33b6806bbb6c2276fb1df5faba4ae2c",
+      "bytes": 2074796,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/08-frame-workbench-L41-r2.txt",
+      "prompt_sha256": "4404c60bc18620481c71fe5d5cc1ba027a35472ca3922a29b3d316aa145d8fb1"
+    },
+    {
+      "image": "attempts/08-frame-workbench-L41-r3.png",
+      "image_sha256": "7f5eb8f5946887ec79d59f615e4ff6ecf428b831c78432909e659a1b1e9f9641",
+      "bytes": 2052962,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/08-frame-workbench-L41-r3.txt",
+      "prompt_sha256": "0b10cf2076fa121f8fb1dc2f8db39e767c175720271b08411ff21bbcf9419e4a"
+    },
+    {
+      "image": "attempts/08-frame-workbench-L41-r4.png",
+      "image_sha256": "7434c5fd45e6c5591a81ed199ef889229f8c5bb9acf220e599ccae3e82793afb",
+      "bytes": 2032517,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/08-frame-workbench-L41-r4.txt",
+      "prompt_sha256": "bcc11cf960d338dbf5431c20f973f0ad70ed877be01797e63a3217e38d10eeae"
+    },
+    {
+      "image": "attempts/08-frame-workbench-L41-r5.png",
+      "image_sha256": "8dbf5db376d335304141074a1b52686b4f2804ee4bf17964453ad94ca01198a1",
+      "bytes": 2033934,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "prompts/08-frame-workbench-L41-r5.txt",
+      "prompt_sha256": "3b4a8d711a0f1877d5139967794dc0b521bc7716c85c6c819a24484b98e87789"
+    }
+  ],
+  "changes": [
+    "R1: created front, opposed rear and height cutaway sheets for current user recipes.",
+    "R2: fixed smelter duplicate stack and rear cargo order; attempted height clarity.",
+    "R3: separated port details; introduced conveyor section/foot drift, rejected.",
+    "R4: restored intact compact source modules; fixed annotation at machine flanges, changed lower diagrams to explicit design-target captions.",
+    "Frame R5: corrected rear steel badge to I1 and moved rear I2/I3 badges to machine mouths."
+  ],
+  "native_dimensions_status": "Authored attachment target coordinates. Native meshes and scale measurement are outside this reference delivery.",
+  "independent_critic": "/root/visual_critic",
+  "review_message": "Fresh full-page, opposing-view and all 7 detailed-mouth review passed; exact images 9.9-10.0 and no known mandatory image defects. Hash-bound critic receipt is written separately.",
+  "selected_from_attempts": {
+    "selected/07-smelter-L31.png": "attempts/07-smelter-L31-r4.png",
+    "selected/08-frame-workbench-L41.png": "attempts/08-frame-workbench-L41-r5.png"
+  }
+}
