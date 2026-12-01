@@ -1,0 +1,70 @@
+{
+  "write": {
+    "checkpoint": {
+      "port": [
+        -5.57999992370605,
+        1.02499997615814,
+        -7.0
+      ],
+      "progress_at_confirmation": 0.333199380766281,
+      "sha": "f80f8dd5b37446e720f3f03507ba398e323831931fa39a805c37de13e4414f9e",
+      "xy": [
+        -6.5,
+        -6.75
+      ]
+    },
+    "checks": {
+      "a legal saw move exists with all paid systems on": true,
+      "actual Camp Move modal previews new saw footprint": true,
+      "genuine timber is on the moving belt before opening Camp Move": true,
+      "native write is in flight before any saw, belt or simulation time changes": true,
+      "no simulation tick or cargo advance occurs during the save": true,
+      "one native receipt provides sole raw input": true,
+      "paid saw and supply belt expose the original working port": true,
+      "released touch queues the move but leaves the existing loaded belt in place": true,
+      "the actual committed checkpoint has the same in-flight timber and no output yet": true,
+      "the committed move updates the native saw input before that timber advances": true
+    }
+  },
+  "resume": {
+    "checkpoint": {
+      "port": [
+        -5.57999992370605,
+        1.02499997615814,
+        -7.0
+      ],
+      "progress_at_confirmation": 0.333199380766281,
+      "sha": "234442aefe8ca23688a9d878bc6564d34e657fe737986c3d44d6d474637d5d43",
+      "xy": [
+        -6.5,
+        -6.75
+      ]
+    },
+    "checks": {
+      "resumed timber yields precisely one banked plank and disappears from the belt": true,
+      "the active belt cannot replay an already completed delivery": true,
+      "the fresh game loads the moved paid saw and exact original checkpoint bytes": true,
+      "the restored conveyor leads to the moved saw's actual native input": true,
+      "the same timber resumes at the saved fraction, not at launch or already processed": true
+    }
+  },
+  "final": {
+    "checkpoint": {
+      "port": [
+        -5.57999992370605,
+        1.02499997615814,
+        -7.0
+      ],
+      "progress_at_confirmation": 0.333199380766281,
+      "sha": "234442aefe8ca23688a9d878bc6564d34e657fe737986c3d44d6d474637d5d43",
+      "xy": [
+        -6.5,
+        -6.75
+      ]
+    },
+    "checks": {
+      "reopening again keeps exactly one banked plank and no timber replay": true,
+      "the fresh game loads the moved paid saw and exact original checkpoint bytes": true
+    }
+  }
+}
