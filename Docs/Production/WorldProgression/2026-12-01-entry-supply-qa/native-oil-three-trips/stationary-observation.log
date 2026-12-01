@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ROUTE_START (0.0, 0.0, 6.0) gate=(7.5, 0.0, 0.0)
+OIL 9 feet=(13.14631, 0.0, -11.1146) selected=RidgeWolf3 error=0.67252904176712 carried=1 dumps=["meat-3"]
+ERROR: native pry reduced oil well stock and player picked up the physical crude
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/qa_storage_stream.gd:11)
+       [1] writer (/tmp/havenline-oil-three.hRG4vs/probe.gd:35)
+T11_BASIC_PLACEMENT {"checkpoint":{},"checks":{"native pry reduced oil well stock and player picked up the physical crude":false,"only prerequisite sites staged; no oil, fuel, coal, truck, or prior refinery cycle":true,"outbound touch goes around the camp and reaches oil well on foot":true},"pid":12}
