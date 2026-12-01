@@ -1,0 +1,126 @@
+--- field_camp_layout.gd
++++ field_camp_layout.gd
+@@ -39,6 +39,7 @@
+ # A paid site's original placement remains in use until native storage replies.
+ var placement := {}
+ var placement_submitted := false
++var placement_feedback := ""
+ 
+ var graph_rects: Array[Rect2] = []
+ var graph := AStar2D.new()
+@@ -62,6 +63,7 @@
+ 	var projection: Dictionary = outcome.get("state", {}).get("world", {}).get("layout", {})
+ 	var success: bool = placement_submitted and outcome.get("result", FAILED) == OK and projection == projected_placement()
+ 	if success:
++		placement_feedback = "%s moved" % NAMES[placement.id]
+ 		_apply(placement.id, placement.dest)
+ 		_invalidate_routes()
+ 		layout_changed.emit()
+@@ -73,7 +75,11 @@
+ 		chosen = ""
+ 		preview_set = false
+ 		ghost.hide()
+-		candidate_reason = world.persist_error if world.persist_blocked else "Move was not saved"
++		candidate_reason = "Move was not saved"
++		if world.persist_blocked and placement_submitted:
++			world.persist_error = "Move not saved. Building stayed in place. " + world.persist_error
++			world.opening_hud.objective.accessibility_live = AccessibilityServer.LIVE_POLITE
++			world._refresh_hud_field(false)
+ 	placement.clear()
+ 	placement_submitted = false
+ 	overlay.sync()
+@@ -92,6 +98,14 @@
+ 				finish_placement(prior)
+ 				return
+ 			if scheduler.busy() or scheduler.dirty: return
++		# People can enter after the input event or while a prior save drains.
++		var block := reason(placement.id, placement.dest)
++		if not block.is_empty():
++			placement.clear()
++			candidate_reason = block
++			_update_ghost()
++			overlay.sync()
++			return
+ 		placement_submitted = true
+ 		scheduler.request()
+ 	var defer_dirty: bool = scheduler.busy() and scheduler.dirty
+@@ -367,8 +381,37 @@
+ 			if not is_instance_valid(walker) or not walker.is_visible_in_tree(): continue
+ 			var feet := Rect2(xz(walker.global_position),Vector2(.001,.001))
+ 			if _intersects(body,id==Rules.HEARTH,feet,float(world.layout.actor_radius)+.07): return "Someone is standing here"
++		# The cooker's authored guard is an axis-aligned box. A wolf's
++		# grounded horizontal torso can reach past its root marker.
++		if id == "camp_cooker":
++			for wolf in world.enemies:
++				if is_instance_valid(wolf) and wolf.is_visible_in_tree() and _wolf_torso_overlaps_cooker(wolf,body):
++					return "Someone is standing here"
+ 	return ""
+ 
++func _wolf_torso_overlaps_cooker(wolf, footprint:Rect2) -> bool:
++	if not is_instance_valid(wolf.body) or wolf.body.collision_layer==0: return false
++	var cooker_shape:=world.lakeshore.guard.get_child(0) as CollisionShape3D
++	var box:=cooker_shape.shape as BoxShape3D
++	var torso:=wolf.body.get_child(0) as CollisionShape3D
++	if torso==null or torso.disabled or not torso.shape is CapsuleShape3D: return false
++	var shape:=torso.shape as CapsuleShape3D
++	var axis:=torso.global_basis.y
++	# These native torso shapes are horizontal and uniformly scaled.
++	if absf(axis.normalized().y)>.001: return false
++	var radius:=shape.radius*torso.global_basis.x.length()
++	var height_gap:=maxf(0.,absf(torso.global_position.y-cooker_shape.global_position.y)-box.size.y*.5)
++	if height_gap>=radius: return false
++	var reach:=sqrt(maxf(0.,radius*radius-height_gap*height_gap))
++	var a:=xz(torso.global_position-axis*(shape.height*.5-shape.radius))
++	var b:=xz(torso.global_position+axis*(shape.height*.5-shape.radius))
++	if footprint.has_point(a) or footprint.has_point(b): return true
++	var corners_:PackedVector2Array=corners(footprint)
++	for i in corners_.size():
++		var closest:=Geometry2D.get_closest_points_between_segments(a,b,corners_[i],corners_[(i+1)%4])
++		if closest[0].distance_squared_to(closest[1])<reach*reach: return true
++	return false
++
+ # A legal-looking gap can still trap a worker if two buildings pinch the
+ # only path to a loading face. Check the paid layout with a player-sized disc.
+ func _can_reach_working_sides(moving:String, at:Vector2, proposed:Dictionary) -> bool:
+@@ -574,6 +617,7 @@
+ 	overlay.sync()
+ 
+ func close() -> void:
++	placement_feedback = ""
+ 	if not active or placement_pending(): return
+ 	ghost.hide()
+ 	active=false
+@@ -605,6 +649,7 @@
+ 	return true
+ 
+ func _select_building(id:String) -> void:
++	placement_feedback = ""
+ 	chosen = id
+ 	_prepare_ghost()
+ 	candidate = center(chosen)
+--- field_layout_hud.gd
++++ field_layout_hud.gd
+@@ -61,6 +61,7 @@
+ 		label.add_theme_font_size_override("font_size",29 if label==caption else 23)
+ 		label.add_theme_color_override("font_color",IVORY if label==caption else INK)
+ 		label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
++	hint.accessibility_live=AccessibilityServer.LIVE_POLITE
+ 	_button(launcher,"Move")
+ 	launcher.accessibility_name="Move camp equipment"
+ 	launcher.tooltip_text="Move camp equipment (M)"
+@@ -116,11 +117,13 @@
+ 		if layout.chosen==layout.COUNTER: label="Choose a spot on the north fence"
+ 		if layout.preview_set:
+ 			label=("Enter to place, Esc to exit" if layout.keyboard_layout else "Ready to place") if layout.candidate_reason.is_empty() else layout.candidate_reason
++	if not selected and not layout.placement_feedback.is_empty(): label=layout.placement_feedback
+ 	if saving: label="Saving placement…"
+ 	elif not selected and not layout.candidate_reason.is_empty(): label=layout.candidate_reason
+ 	elif transfer_waiting and layout.preview_set: label="Wait for the current transfer"
+-	hint.text=label
+-	hint.accessibility_name=label
++	if hint.text!=label:
++		hint.text=label
++		hint.accessibility_name=label
+ 	hint.add_theme_color_override("font_color",Color("#9a3e2d") if layout.preview_set and not layout.candidate_reason.is_empty() else INK)
+ 	back.size=Vector2(maxf(111.,target),maxf(54.,target))
+ 	place.size=Vector2(maxf(135.,target),maxf(54.,target))

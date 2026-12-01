@@ -1,0 +1,11 @@
+--- probe.gd
++++ probe.gd
+@@ -84,7 +84,7 @@
+ 	verify("result preserved the exact outstanding paid ledger",ledger()==before)
+ 	if fault:
+ 		print("FAULT blocked=",field.persist_blocked," bytes=",FileAccess.get_sha256(disk)==hash_before," preview=",layout.preview_set," reason=",layout.candidate_reason," persist=",field.persist_error)
+-		verify("save rejection preserves journal and signals error without showing success",field.persist_blocked and FileAccess.get_sha256(disk)==hash_before and not layout.preview_set and layout.overlay.hint.text==field.persist_error)
++		verify("save rejection preserves journal and signals error without showing success",field.persist_blocked and FileAccess.get_sha256(disk)==hash_before and not layout.preview_set and layout.candidate_reason=="Move was not saved" and field.opening_hud.objective.accessibility_name==field.persist_error and field.opening_hud.objective.accessibility_live==AccessibilityServer.LIVE_POLITE)
+ 		DirAccess.remove_absolute(owner)
+ 		DirAccess.remove_absolute(lock_dir)
+ 	else:

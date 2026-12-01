@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+POSITIONS actual=(0.55, -6.2) want=(0.55, -6.2) input=(-0.39, 0.514, -6.14) expected=(-0.39, 0.514, -6.14) routes 4 -> 4
+FAULT blocked=true bytes=true preview=false reason=Move was not saved persist=Move not saved. Building stayed in place. Field progress paused. Save error 44.
+ERROR: save rejection preserves journal and signals error without showing success
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/qa_storage_stream.gd:11)
+       [1] writer (/tmp/t11-combined-guards.Rcf5DL/move/probe.gd:87)
+T11_BASIC_PLACEMENT {"checkpoint":{"capture_enqueue_ms":1.14,"fault":true,"including_worker_ms":15.823,"input_ms":0.892,"pause_flush_ms":10.394,"sha":"1af5fa6a191689d6256fec1c5d942db48123ce1c9af684b9d1a7871f8376f60a","simulation_seconds":0.133333333333333,"viewport_px":["(360, 840)","(720, 840)","(360, 840)"],"wood":4000,"xy":[0.550000011920929,-6.19999980926514]},"checks":{"4k synthetic wood receipts banked only as a stress axis":true,"actual Camp Move preview is ready":true,"actual inner viewport keeps a deliberate retry available":true,"native result resolved without leaving a pending move":true,"pending preview cannot be closed or resubmitted":true,"pre-fold contact is the real active Place here gesture":true,"release enters pending UI without moving or changing the journal":true,"resize cancels unconfirmed preview and stale release":true,"result preserved the exact outstanding paid ledger":true,"resume and old releases did not capture any UI or gameplay touch":true,"return to cover keeps the submitted move pending, and recognises no held input":true,"save rejection preserves journal and signals error without showing success":false,"test gets disposable competing journal lock":true,"the native worker owns one pending move while routes and input are still old":true,"touch-down has no placement request":true,"visible model, input and routes match the native result":true},"pid":69}
