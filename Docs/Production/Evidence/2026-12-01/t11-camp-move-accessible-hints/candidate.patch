@@ -1,0 +1,11 @@
+--- field_layout_hud.gd
++++ field_layout_hud.gd
+@@ -60,6 +60,8 @@
+ 		label.add_theme_font_size_override("font_size",29 if label==caption else 23)
+ 		label.add_theme_color_override("font_color",IVORY if label==caption else INK)
+ 		label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
++	# Ready and blocked reasons must be exposed as polite status changes.
++	hint.accessibility_live=AccessibilityServer.LIVE_POLITE
+ 	_button(launcher,"Move")
+ 	launcher.accessibility_name="Move camp equipment"
+ 	launcher.tooltip_text="Move camp equipment (M)"
