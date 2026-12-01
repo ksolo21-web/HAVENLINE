@@ -98,7 +98,7 @@ Kaleb: "im not posting to google immediately". T87 (Play Store and closed-test r
 
 ## 4. VC01 / VC02 vehicle conflicts — Decided by Kaleb 2026-11-30
 
-The truck rulings still apply: at 0 HP the truck is rebought at L1 for 24 wood + 16 stone, and a damaged truck is repaired by damage, free for small damage. The pinned 10x50 contract still lists VC01/VC02 as unresolved, because it is hash-pinned by T12 and isn't edited here. **This document is the decision record.**
+The truck rulings still apply: at 0 HP the truck is rebought at L1 for 24 wood + 16 stone, and a damaged truck is repaired by damage. **Free repair: DECIDED NO.** Every repair costs ceil(0.35 × level price × missing/max HP) in wood and stone, tools and the truck included; there is no free threshold for small damage. (Kaleb's earlier "Repairs cost wood and stone by damage, free for small damage" is superseded on the free part.) The pinned 10x50 contract still lists VC01/VC02 as unresolved, because it is hash-pinned by T12 and isn't edited here. **This document is the decision record.**
 
 ### VC01 — garage unload. Kaleb: "Truck unloads what fits and keeps the rest aboard"
 
@@ -274,7 +274,7 @@ Forge's 1 engineer-year estimate was for the full must-haves, so **Forge should 
     - C4: `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png`, sha256 `c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6`
     - Combined sheet: `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png`, sha256 `942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b`
     - Each front's sha256 matches its `input_sha256` in `Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Generation-receipt.json`.
-  - **Built at tall 1.75 m adult proportions on the Coat A rig/hand template.** The fronts are not a proportion target.
+  - **Built at 1.90 m adult proportions, the same as Character 1, on the Coat A rig/hand template.** Height is measured to the top of the hair, and hats may go above it. Kaleb: "1.90 m, same as Character 1" (relayed as "Make survivors 2-4 1.90 m, same as Character 1"), which supersedes the earlier 1.75 m. The fronts are not a proportion target.
   - **No backpacks**, including the wood/stone carry pack worn in the field.
   - **The Nov 24 sheets** (`Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-2/3/4-*` on main) are proportion context only, not the target.
   - The Meshy `.glb` files in that folder are model binaries. Per Kaleb's security rule, they are cited, not copied into the public repo.

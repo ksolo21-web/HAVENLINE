@@ -1329,7 +1329,9 @@
       "Keep Play fully on hold and test billing with a fake stand-in until I publish",
       "the tall characters 2-4 is what i want just without the backpacks",
       "Nov 27 Meshy faces and outfits, built tall",
-      "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall"
+      "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall",
+      "1.90 m, same as Character 1",
+      "Make survivors 2-4 1.90 m, same as Character 1"
     ],
     "note_4k": "Kaleb 2026-11-30: \"Dec 31 counts as World 1 done; certify 4K/60 in a later build\". T68/T69 sustained native-4K/60 certification moves to a later build; it is not cut (native-4K assets stay). T70 (done) no longer waits on T68/T69; T67 regression still gates it. Superseded: Q6 \"Slip done until 4K/60 passes\".",
     "release_target": "T70 = World 1 Frozen Home Camp, local Levels 1-50, complete and verified on Kaleb's Galaxy Z Fold7 (APK from ksolo21-web/havenline-builds) with 4K certified (T67/T68/T69). Play release date: TBD by Kaleb.",
@@ -1628,7 +1630,7 @@
           "ref": "301f835a",
           "sha256": "942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b"
         },
-        "proportions": "tall 1.75 m adult, on the Coat A rig/hand template",
+        "proportions": "1.90 m adult, same as Character 1 (measured to top of hair; hats may go above), on the Coat A rig/hand template; supersedes the earlier 1.75 m",
         "backpacks": "none, including the field wood/stone carry pack",
         "nov24_sheets": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-2..4-* = proportion context only, not the target"
       },
@@ -1639,6 +1641,12 @@
         "T68",
         "T69"
       ]
-    }
+    },
+    "repair_decision": {
+      "free_repair": "DECIDED NO",
+      "rule": "Every repair costs ceil(0.35 x level price x missing/max HP) in wood and stone, tools and truck included; no free threshold",
+      "superseded": "\"Repairs cost wood and stone by damage, free for small damage\" (free part only)"
+    },
+    "monetization_at_launch": "Clearly priced cosmetics (T88, CS1-CS4) ship at launch alongside opt-in rewarded ads; no loot boxes, gacha, energy walls or forced ads."
   }
 }

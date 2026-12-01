@@ -139,8 +139,9 @@
           "Gates and fences just get repaired, never rebought",
           "No World 1 raids before the watchtower exists"
         ],
-        "current_behavior": "Damaged items keep their level. Repairs cost wood and stone scaled by damage and are free for small damage. Equipment that is completely destroyed (including the snow truck) is rebought from Level 1. Gates and fences are repair-only and never rebought. No World 1 raids happen before the watchtower has been built. All other CD01 clauses remain selected.",
-        "design_reference": "Docs/Design/t11-vs-t10-reconcile.md on compass/t11-t10-reconcile-2026-11-30 @190be1ac (proposed numbers: free at <=10% missing HP, otherwise ceil(0.35 x cost x missing/max); truck rebuy at L1 24 wood + 16 stone; gate/fence wood ceil(missing/4) + stone ceil(missing/12)); numeric tuning is not owner-approved"
+        "current_behavior": "Damaged items keep their level. Repairs cost wood and stone scaled by damage: every repair costs ceil(0.35 x level price x missing/max HP), tools and truck included (free repair: DECIDED NO). Equipment that is completely destroyed (including the snow truck) is rebought from Level 1. Gates and fences are repair-only and never rebought. No World 1 raids happen before the watchtower has been built. All other CD01 clauses remain selected.",
+        "design_reference": "Docs/Design/t11-vs-t10-reconcile.md on compass/t11-t10-reconcile-2026-11-30 @190be1ac (repair ceil(0.35 x level price x missing/max) with no free threshold (free repair DECIDED NO); truck rebuy at L1 24 wood + 16 stone; gate/fence wood ceil(missing/4) + stone ceil(missing/12)); numeric tuning is not owner-approved",
+        "free_repair_decision": "DECIDED NO: every repair costs ceil(0.35 x level price x missing/max HP), tools and truck included; the free part of \"Repairs cost wood and stone by damage, free for small damage\" is superseded."
       }
     },
     {
