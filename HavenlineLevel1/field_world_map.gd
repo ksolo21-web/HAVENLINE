@@ -179,6 +179,12 @@ func reflow() -> void :
 	# example the first "Wolves nearby" chip after the player can move). Only lay
 	# the legend out while the map is open; open_map() reflows first.
 	if expanded:
+		# 0.10.11: a legend first laid out on open still carried the minimum
+		# height it wrapped to at its unplaced width (~1331 px), so _place was
+		# clamped to that and the centred text drew over the map. Set the width,
+		# drop the cached minimum, then size it so the wrap is measured at w.
+		legend.size = Vector2(maxf(1.0, w), legend.size.y)
+		legend.update_minimum_size()
 		legend.text = COMPACT_LEGEND if compact_legend else FULL_LEGEND
 		legend.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if compact_legend else TextServer.OVERRUN_TRIM_ELLIPSIS
 		_place(legend, margin, legend_y, w, legend_height)
