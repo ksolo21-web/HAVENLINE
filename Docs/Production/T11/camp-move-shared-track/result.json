@@ -1,0 +1,78 @@
+{
+  "checkpoint": {
+    "after_fraction": 0.397677937609581,
+    "before_fraction": 0.387231712782435,
+    "camera_delta_logical_px": 12.4232530593872,
+    "distance_to_new_centerline_m": 0.0,
+    "first_resumed_progress_m": 2.28414347301521,
+    "first_step_after_move_m": 0.295703232288361,
+    "match": {
+      "alignment_error_m": 0.0,
+      "anchor_m": 2.57999992370605,
+      "length_m": 5.74370176717639,
+      "logical_m": 2.28414347301521,
+      "offset_m": -0.295856450690845
+    },
+    "matching_centerline_distances_along_route_m": [
+      2.57999999448657
+    ],
+    "new_cargo": [
+      -5.15340185165405,
+      0.411469906568527,
+      -4.30521726608276
+    ],
+    "new_saw": [
+      -6.5,
+      -6.75
+    ],
+    "normal_step_m": [
+      0.0596501491963863,
+      0.0599048770964146,
+      0.059999942779541,
+      0.059999942779541,
+      0.059999942779541,
+      0.059999942779541
+    ],
+    "old_cargo": [
+      -5.1560001373291,
+      0.409999996423721,
+      -4.600905418396
+    ],
+    "old_saw": [
+      -7.55000019073486,
+      -6.84999990463257
+    ],
+    "prototype_caught_up_error_m": 0.0,
+    "prototype_max_step_m": 0.059999942779541,
+    "relative_to_max_normal": 4.92839190488679,
+    "shared_track_join_m": 0.0,
+    "viewport": [
+      64,
+      64
+    ]
+  },
+  "checks": {
+    "a genuine unambiguous shared segment preserves its along-route position": true,
+    "a legal saw move exists with all paid systems on": true,
+    "actual Camp Move modal previews new saw footprint": true,
+    "first resumed frame places the same visible wood node on the new route": true,
+    "first visual sample stays within 2.5 cm of prior cargo": true,
+    "genuine timber is on the moving belt before opening Camp Move": true,
+    "isolated shared-track correction converges monotonically without overshoot": true,
+    "live wood node stays on the old route while save is pending": true,
+    "native timber presentation is visible and normally advances each frame": true,
+    "native write is in flight before any saw, belt or simulation time changes": true,
+    "no simulation tick or cargo advance occurs during the save": true,
+    "off-track or large offsets require another handoff policy": true,
+    "one native receipt provides sole raw input": true,
+    "paid saw and supply belt expose the original working port": true,
+    "real reroute shared-track eligibility is measured, not assumed": true,
+    "released touch queues the move but leaves the existing loaded belt in place": true,
+    "the actual committed checkpoint has the same in-flight timber and no output yet": true,
+    "the committed move updates the native saw input before that timber advances": true,
+    "the visual-only sample catches up without snapping or changing the native cargo": true,
+    "transition samples and control use the same actual world-space node": true,
+    "true route intersections do not permit selecting the wrong leg": true
+  },
+  "headless_engine_error_lines": 0
+}
