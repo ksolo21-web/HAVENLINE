@@ -983,6 +983,9 @@ func _physics_process(dt: float) -> void :
 		current_music = music
 		sound.set_music_state(music)
 	_refresh_hud_field(danger)
+	# ANVIL STORE: a few integer compares. Layout and font work stay off this tick.
+	if store_menu:
+		store_menu.refresh_if_changed()
 
 func present_character_contact(action: StringName, target: Vector3) -> void :
 	if player_wardrobe.number == 1 and not snow_truck.mounted and reset_time <= 0.0 and not persist_blocked:

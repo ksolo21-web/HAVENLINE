@@ -114,8 +114,10 @@ var objective_message: = ""
 var shown_balances: Array[int] = []
 var shown_level: = -1
 var quality: Button
-# ANVIL STORE: settings-corner launcher. The store menu decides when it shows.
+# ANVIL STORE: settings-corner launcher. Placed only when the safe rect or gear button moves.
 var store_launcher: Button
+var _store_safe := Rect2(-1, -1, -1, -1)
+var _store_quality := Rect2(-1, -1, -1, -1)
 var display_mark: = DisplayMark.new()
 var reduced_motion: = false
 var event_caption: Label
@@ -728,6 +730,13 @@ func place_store_launcher(button: Button) -> void:
 func _place_store_launcher(safe: Rect2) -> void:
 	if not is_instance_valid(store_launcher):
 		return
+	var quality_rect := Rect2()
+	if is_instance_valid(quality):
+		quality_rect = Rect2(quality.position, quality.size)
+	if safe == _store_safe and quality_rect == _store_quality:
+		return
+	_store_safe = safe
+	_store_quality = quality_rect
 	# The store menu fills the HUD, so these coordinates match the gear button.
 	var edge: = maxf(96.0, min_touch_canvas())
 	var height: = maxf(56.0, minf(72.0, edge))

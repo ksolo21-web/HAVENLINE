@@ -26,6 +26,18 @@ var close_button := Button.new()
 var rows := {}
 var pending_id := ""
 var finger := -2
+var _level_complete := false
+var _k_level := -999
+var _k_rescued := false
+var _k_deliveries := -1
+var _k_served := -1
+var _k_wood := -1
+var _k_stone := -1
+var _k_owl := -1
+var _k_paid := -1
+var _k_phase := ""
+var _k_view := Vector2(-1, -1)
+var _raid_clock
 
 
 static func launcher_visible(level_complete: bool, raid_phase: String) -> bool:
@@ -38,10 +50,14 @@ func install(host) -> void:
 	name = "AnvilStore"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_raid_clock = _find_raid_clock()
 	service.boot(_store_path())
 	_build_launcher()
 	_build_panel()
 	_build_rows()
+	set_process(false)
+	set_physics_process(false)
+	_prewarm_store_ui()
 	if world and world.opening_hud and world.opening_hud.has_method("place_store_launcher"):
 		world.opening_hud.place_store_launcher(launcher)
 	apply_launcher_rule()
@@ -50,18 +66,66 @@ func install(host) -> void:
 func _ready() -> void:
 	panel.visible = false
 	resized.connect(_on_resized)
+	set_process(false)
+	set_physics_process(false)
 
 
-func _process(_dt: float) -> void:
-	if world == null or not ("field_ready" in world) or not world.field_ready:
+func _find_raid_clock():
+	if world == null or not ("encounters" in world) or world.encounters == null:
+		return null
+	var raids = world.encounters.raids if "raids" in world.encounters else null
+	if raids == null or not ("clock" in raids):
+		return null
+	return raids.clock
+
+
+func refresh_if_changed() -> void:
+	if not is_instance_valid(launcher) or world == null:
 		return
-	apply_launcher_rule()
+	var journal := _journal()
+	var level := int(journal.get("level", 1))
+	var rescued: bool = journal.get("rescued", false) == true
+	var deliveries := int(journal.get("worker_deliveries", 0))
+	var served := int(journal.get("served", 0))
+	var wood := int(journal.get("processed_wood", 0))
+	var stone := int(journal.get("processed_stone", 0))
+	var owl := int(journal.get("owl_hits", 0))
+	var paid := 0
+	if world.inventory and "build_order" in world.inventory and world.inventory.build_order is Array:
+		paid = world.inventory.build_order.size()
+	var phase := String(_raid_clock.phase) if _raid_clock != null else "quiet"
+	var view := get_viewport_rect().size if is_inside_tree() else Vector2.ZERO
+	var progress_same := level == _k_level and rescued == _k_rescued and deliveries == _k_deliveries and served == _k_served and wood == _k_wood and stone == _k_stone and owl == _k_owl and paid == _k_paid
+	if progress_same and phase == _k_phase and view == _k_view:
+		return
+	_k_phase = phase
+	if view != _k_view:
+		_k_view = view
+		if panel.visible:
+			_layout_panel()
+	if not progress_same:
+		_k_level = level
+		_k_rescued = rescued
+		_k_deliveries = deliveries
+		_k_served = served
+		_k_wood = wood
+		_k_stone = stone
+		_k_owl = owl
+		_k_paid = paid
+		_level_complete = level_one_complete()
+	_apply_visibility()
 
 
 func apply_launcher_rule() -> void:
+	_level_complete = level_one_complete()
+	_k_phase = String(_raid_clock.phase) if _raid_clock != null else raid_phase()
+	_apply_visibility()
+
+
+func _apply_visibility() -> void:
 	if not is_instance_valid(launcher):
 		return
-	var show := launcher_visible(level_one_complete(), raid_phase())
+	var show := launcher_visible(_level_complete, _k_phase if not _k_phase.is_empty() else "quiet")
 	if not show and panel.visible:
 		close_store()
 	launcher.visible = show
@@ -208,6 +272,21 @@ func handle(event: InputEvent) -> bool:
 func _on_resized() -> void:
 	if is_instance_valid(panel) and panel.visible:
 		_layout_panel()
+
+
+func _prewarm_store_ui() -> void:
+	# Shape the banner, footer, and button text once at boot, not on a camp tick.
+	_layout_panel()
+	_wrap_label(confirm_label, maxf(48.0, panel.size.x - 16.0), 3)
+	if is_instance_valid(launcher):
+		launcher.get_minimum_size()
+	for id in rows:
+		var price = rows[id].get("price")
+		if price is Label:
+			price.get_minimum_size()
+		var mark = rows[id].get("mark")
+		if mark is Label:
+			mark.get_minimum_size()
 
 
 func _build_launcher() -> void:
