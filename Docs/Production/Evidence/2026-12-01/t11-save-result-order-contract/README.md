@@ -1,0 +1,13 @@
+# Native save acknowledgement contract for Forge review
+
+Spec and executable contract model only; no engine or PR changes. The baseline runtime is PR #117 at 2d0dc4932bfaf3694cb1fc43d467539c094297b3. The evidence branch's native dual-failure witness is 024c4c610c6d985d83b507b94a9618f186c1c61e; gate repair rollback is independently witnessed at 66e8b377ceedfe89add8b3392b0afe64aeae33df.
+
+Observed code: `field_save.gd` completes the in-flight worker at the start of `poll`, then can capture a successor before returning the prior result. `flush` waits for a running worker, but a second outcome overwrites the first. In `field_opening.gd`, success advances `last_good`; failure rolls inventory back to that value and stops saving. Thus a failed poll must not capture a dirty successor, and a successful A followed by failing B during flush must deliver A before B. These are separate from the journal's native lock, validation, and atomic same-filesystem promotion; do not relax those safeguards.
+
+Proposed acceptance for the protected integration:
+1. Apply the result of an in-flight write before allowing any successor. Expose results to the owner in chronological order, or provide an equivalent explicit last durable checkpoint separate from terminal failure status. Do not infer that every state reported with an error is newly committed.
+2. With A committed and B rejected, keep A as the authoritative rollback point in memory and on cold reopen. With A rejected, leave B uncaptured even if dirty and eligible. With two successes, publish A then B. When an external writer advances the file, reject stale local writes and stop; do not claim that the last local snapshot is the current external disk revision.
+3. A correct rollback point is not sufficient on its own: `_save_outcome` currently restores inventory and refreshes HUD/ownership, whereas native boot also restores `lifecycle`, encounter/raid condition, the actor and camp layout. Match runtime and cold state for the affected feature after failure (for the gate witness: breach HP and both leaf collider layers, carried stock, repair spend, and no success cue on error). Prefer deferring successful repair presentation until acknowledgement over a broad reinitialize from boot code. Check retained prior durable effects separately.
+4. Retest the normal hold/throttle and pause override, the Camp Move snapshot owner, and one receipt per successful operation. The model assumes a single authorized journal writer; cross-process lock and stale-writer cases need native tests.
+
+`node model.js` prints RESULT: PASS for 8 abstract contract cases. This is a specification witness, not a Godot runtime pass. The model was exercised as JavaScript; no additional native or device tests were run this check.
