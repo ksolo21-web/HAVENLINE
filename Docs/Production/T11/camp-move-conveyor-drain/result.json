@@ -1,0 +1,23 @@
+{
+  "checkpoint": {
+    "first_piece_at_machine": 1,
+    "new_route_length_m": 5.74370176717639,
+    "old_fraction": 0.333199380766281,
+    "old_route_length_m": 6.6626774482429,
+    "old_route_remaining_sim_s": 1.25,
+    "second_piece_on_new_route": 1
+  },
+  "checks": {
+    "a stalled receiver releases the dispatch hold at the bounded deadline": true,
+    "after acknowledgement the native next dispatch takes the new route": true,
+    "changed preview or invalid cargo guard cancels": true,
+    "drain admission pauses only the specified dispatch lane": true,
+    "native placement is acknowledged while next stock stays on its shelf": true,
+    "old route holds real cargo plus one undispatched shelf unit": true,
+    "original belt delivers the first piece without moving the saw or dispatching the second": true,
+    "ready still refuses redispatch until the caller resolves the move": true,
+    "real move preview targets the saw after the old belt empties": true,
+    "test has the same legal candidate as the prior loaded saw move": true,
+    "two native receipts enter the raw wood shelf": true
+  }
+}

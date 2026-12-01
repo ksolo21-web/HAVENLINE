@@ -1,0 +1,9 @@
+# Camp Move: wait for cargo on an affected conveyor before rerouting it
+
+Fallback candidate for a reroute with no unique safe shared track for the in-flight cargo. This test uses the same measured saw move as the shared-track case and deliberately exercises the drain policy, not a detector for incompatible paths. Source: staged Camp Move engine cd112f33c266206a6035a2177eb1d6cf18687bdf; Godot 4.7.2 ed1daf0bf.
+
+With two pieces of timber, the first was already one-third along the old belt and the second was still on the shelf. The test held new dispatch for the one affected lane and drove the native arrival path. After 1.25 simulated seconds, the first timber reached the old hopper, the second was still on its shelf, and the saw had not moved. The normal Camp Move input then received native save acknowledgment before the second piece could enter the rebuilt line. The test verifies old inlet arrival, new route dispatch, and unchanged purchase receipts. Separately, a synthetic stalled receiver expires at its bounded deadline, and an invalid or changed preview cancels the hold.
+
+Eleven checks passed. This is a decision-only helper plus a test seam, **not wired to shipping conveyor ticks or input**. The fixture drives only the affected loaded lane while draining. It checks that the policy permits unrelated dispatch but does not run multiple real lanes concurrently. When ready, the caller must recheck the actual target and topology immediately before the save, keep affected dispatch held until acknowledgment, and release it on cancel or failure. A timeout cancels the move rather than discarding freight. Duration in the fixture is not a shipped tuning value. No claim of reference visual review, mobile timing, or PR approval.
+
+Run `bash run.sh /path/to/staged/HavenlineLevel1` after importing its assets. It uses its own disposable profile.
