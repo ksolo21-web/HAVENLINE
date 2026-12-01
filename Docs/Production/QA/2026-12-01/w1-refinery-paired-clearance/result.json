@@ -1,0 +1,175 @@
+{
+  "checkpoint": {
+    "clear_count": 0,
+    "clear_except_static": 16,
+    "closest_clear": [],
+    "current_tree": "98452ed03810338e1c18132a50ea97e09cb99bc2",
+    "failure_counts": {
+      "drum_flight": 775,
+      "moving_belts": 516,
+      "observed_actor_corridor": 0,
+      "outside_footprint": 384,
+      "resting_drum": 598,
+      "sliding_leaves": 46,
+      "static_structure": 805
+    },
+    "nearest_by_fail_count": [
+      {
+        "distance": 0.667083203792572,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.15,
+          0.0,
+          0.65
+        ]
+      },
+      {
+        "distance": 0.691465854644775,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.15,
+          0.0,
+          0.675
+        ]
+      },
+      {
+        "distance": 0.711073160171509,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.125,
+          0.0,
+          0.7
+        ]
+      },
+      {
+        "distance": 0.715891063213348,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.15,
+          0.0,
+          0.7
+        ]
+      },
+      {
+        "distance": 0.735696971416473,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.125,
+          0.0,
+          0.725
+        ]
+      },
+      {
+        "distance": 0.740354657173157,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.15,
+          0.0,
+          0.725
+        ]
+      },
+      {
+        "distance": 0.760345339775085,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.125,
+          0.0,
+          0.75
+        ]
+      },
+      {
+        "distance": 0.764852941036224,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.15,
+          0.0,
+          0.75
+        ]
+      },
+      {
+        "distance": 0.778620541095734,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.075,
+          0.0,
+          0.775
+        ]
+      },
+      {
+        "distance": 0.781424939632416,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.1,
+          0.0,
+          0.775
+        ]
+      },
+      {
+        "distance": 0.785015881061554,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.125,
+          0.0,
+          0.775
+        ]
+      },
+      {
+        "distance": 0.789382636547089,
+        "fails": [
+          "static_structure"
+        ],
+        "shift": [
+          -0.15,
+          0.0,
+          0.775
+        ]
+      }
+    ],
+    "nearest_structure_hits": [
+      "LeftWall",
+      "wall collision at [-1.36, 0.68, 0.0]"
+    ],
+    "sample_counts": {
+      "drum_flight": 16,
+      "moving_belts": 912,
+      "observed_actor_corridor": 130,
+      "resting_drum": 2,
+      "sliding_leaves": 246,
+      "static_structure": 12
+    },
+    "scanned": 1189
+  },
+  "checks": {
+    "both ordinary and cutaway leaves are sampled over their full native slide": true,
+    "five actual model-space ports are distinct on three warehouse faces": true,
+    "live flight still vetoes the prior forward-only suggestion": true,
+    "native transfer arrives at the oil bay, with many actual flight poses logged": true,
+    "nearby search covers paired offsets and checks both authored visuals and collision": true,
+    "paid native camp builds all eight conveyor routes": true,
+    "raw-meat dock is a separate routed mouth, not a label on the utility port": true,
+    "rejected closest fit names its real static obstruction": true
+  },
+  "pid": 13
+}

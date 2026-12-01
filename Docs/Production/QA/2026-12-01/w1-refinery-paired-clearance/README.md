@@ -1,0 +1,9 @@
+# Warehouse refinery: paired clearance screen
+
+Follow-up to 8963c612 on the paid tier-three warehouse on PR #117 source (HavenlineLevel1 tree 98452ed03810338e1c18132a50ea97e09cb99bc2). Import the pinned game with Godot 4.7.2 and run `bash run.sh /path/to/HavenlineLevel1`. The harness uses a disposable save, pays the staged prerequisites, and moves the player toward the live deposit trigger with one crude drum in the pack.
+
+With the current refinery geometry and unchanged orientation/height, sampled X offsets -0.30 through +0.40 m and Z offsets 0 through +1 m in 0.025 m steps. Used a conservative 0.02 m clearance around the current casing against 912 moving belt cargo bounds, all 246 door bounds, 16 real oil drum flight poses, two resting drum representations, 12 static visual/collision bounds, and 130 player approach envelopes. The player envelope uses the native movement radius and a conservative 1.35 m height; only the observed approach was sampled. Occupying the space outside the warehouse footprint does not qualify.
+
+**No clear translation out of 1,189 samples.** The closest offset that clears every moving/storage check, -0.15 m X and +0.65 m Z, still overlaps the left-wall mesh and collision. Fifteen other offsets also clear every tested group except structure. All 805 in-footprint samples intersect at least one of the conservative structure bounds. The earlier forward-only offset still clips the moving drum.
+
+Next design direction: test a deliberately wall-integrated enclosure or separate refinery pad rather than dragging the current casing along the warehouse wall. Preserve the central approach and service separation; validate the actual modeled surfaces and both in-game camera states before approval. This is a sampled rejection of nearby translations for the existing casing, not a proof about other casings, mounts or locations. No rendering certification, gameplay change, external contact, or spend.
