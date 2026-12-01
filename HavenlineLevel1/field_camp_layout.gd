@@ -34,6 +34,8 @@ var pointer := -2
 var start_pointer := Vector2.ZERO
 var dragging := false
 var on_button := false
+var pending_place := false
+var keyboard_layout := false
 var graph_rects: Array[Rect2] = []
 var graph := AStar2D.new()
 var route_radius := -1.
@@ -493,7 +495,9 @@ func _fit_map() -> void:
 
 func open() -> void:
 	if active or not world.field_ready or not world.camp_active or world.persist_blocked or world.reset_time>0: return
+	world._release_field_gestures()
 	active=true
+	keyboard_layout=false
 	chosen=""
 	preview_set=false
 	candidate_reason=""
@@ -530,13 +534,25 @@ func select(at:Vector2) -> bool:
 			picked = id
 			nearest = ray.distance_squared_to(hit)
 	if picked.is_empty(): return false
-	chosen = picked
+	_select_building(picked)
+	return true
+
+func _select_building(id:String) -> void:
+	chosen = id
 	_prepare_ghost()
 	candidate = center(chosen)
 	candidate_reason = ""
 	preview_set = false
 	overlay.sync()
-	return true
+
+func _cycle_building(forward:bool) -> void:
+	var eligible: Array[String] = []
+	for id: String in NAMES:
+		if owned(id): eligible.append(id)
+	if eligible.is_empty(): return
+	var index := eligible.find(chosen)
+	var next := (0 if forward else eligible.size()-1) if index<0 else posmod(index+(1 if forward else -1),eligible.size())
+	_select_building(eligible[next])
 
 func _prepare_ghost() -> void:
 	ghost.hide()
@@ -565,7 +581,10 @@ func preview(at:Vector2) -> void:
 	if chosen.is_empty(): return
 	var floor_point:Variant = Plane(Vector3.UP,0.).intersects_ray(map_camera.project_ray_origin(at),map_camera.project_ray_normal(at))
 	if floor_point==null: return
-	candidate = _snap(chosen,xz(floor_point))
+	_preview_position(xz(floor_point))
+
+func _preview_position(at:Vector2) -> void:
+	candidate = _snap(chosen,at)
 	candidate_reason = reason(chosen,candidate)
 	preview_set = not candidate.is_equal_approx(center(chosen))
 	_update_ghost()
@@ -587,27 +606,51 @@ func cancel_gesture() -> void:
 	pointer=-2
 	dragging=false
 	on_button=false
+	pending_place=false
+
+func interrupt_gesture() -> void:
+	cancel_gesture()
+	if not active or not preview_set: return
+	preview_set=false
+	candidate_reason=""
+	if not chosen.is_empty(): candidate=center(chosen)
+	_update_ghost()
+	overlay.sync()
 
 func handle_input(event:InputEvent) -> bool:
 	if not overlay: return false
-	if event is InputEventKey and event.pressed and not event.echo:
-		if active and event.physical_keycode==KEY_ESCAPE:
-			close()
+	if event is InputEventKey and event.pressed:
+		if active and event.physical_keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			if pointer==-2 and not chosen.is_empty():
+				keyboard_layout=true
+				var offset:Vector2 = {KEY_LEFT:Vector2.LEFT,KEY_RIGHT:Vector2.RIGHT,KEY_UP:Vector2.UP,KEY_DOWN:Vector2.DOWN}[event.physical_keycode]
+				var at:=candidate if preview_set else center(chosen)
+				var step:=.5 if chosen==COUNTER else .25
+				_preview_position(at+offset*step)
 			return true
-		if active and event.physical_keycode==KEY_ENTER:
-			confirm()
-			return true
-		if event.physical_keycode==KEY_M and world.camp_active:
-			if active: close()
-			else: open()
-			return true
+		if not event.echo:
+			if active and event.physical_keycode==KEY_ESCAPE:
+				close()
+				return true
+			if active and event.physical_keycode==KEY_TAB:
+				if pointer==-2:
+					keyboard_layout=true
+					_cycle_building(not event.shift_pressed)
+				return true
+			if active and event.physical_keycode==KEY_ENTER:
+				if pointer==-2: confirm()
+				return true
+			if event.physical_keycode==KEY_L and world.camp_active:
+				if active: close()
+				else: open()
+				return true
 	if not active and world.opening_hud.camp_dock:return false
 	if not (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventScreenDrag or event is InputEventMouseMotion): return active
 	if event.device==InputEvent.DEVICE_ID_EMULATION: return active
 	if event is InputEventMouseButton and event.button_index!=MOUSE_BUTTON_LEFT: return active
 	var idx:int = event.index if event is InputEventScreenTouch or event is InputEventScreenDrag else -1
 	if event is InputEventScreenTouch and event.canceled:
-		if idx==pointer: cancel_gesture()
+		if idx==pointer: interrupt_gesture()
 		return active
 	if event is InputEventScreenDrag or event is InputEventMouseMotion:
 		if active and idx==pointer and not on_button and not chosen.is_empty() and event.position.distance_to(start_pointer)>12.:
@@ -617,7 +660,9 @@ func handle_input(event:InputEvent) -> bool:
 	if not event.pressed:
 		if idx!=pointer: return active
 		if active and dragging and not on_button: preview(event.position)
+		var place: bool = active and pending_place and overlay.place.visible and not overlay.place.disabled and overlay.place.get_global_rect().has_point(event.position)
 		cancel_gesture()
+		if place: confirm()
 		return true
 	if pointer!=-2: return active
 	var point:Vector2 = event.position
@@ -627,11 +672,13 @@ func handle_input(event:InputEvent) -> bool:
 		pointer=idx
 		on_button=true
 		return true
+	keyboard_layout=false
 	pointer=idx
 	start_pointer=point
 	on_button=true
 	if overlay.done.get_global_rect().has_point(point): close()
-	elif overlay.place.visible and overlay.place.get_global_rect().has_point(point): confirm()
+	elif overlay.place.visible and overlay.place.get_global_rect().has_point(point):
+		pending_place=not overlay.place.disabled
 	elif overlay.back.visible and overlay.back.get_global_rect().has_point(point):
 		chosen=""
 		ghost.hide()

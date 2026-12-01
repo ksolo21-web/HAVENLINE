@@ -340,6 +340,7 @@ func _release_field_gestures() -> void :
 	settlement_loop.finger = -1
 	snow_truck.held_buttons.clear()
 	opening_hud.camp_dock.finger = -2
+	if is_instance_valid(camp_layout): camp_layout.interrupt_gesture() # T11-BASIC
 	if world_map: world_map.cancel_gestures()
 	var notice: Control = encounters.raids.sites.notice
 	if is_instance_valid(notice): notice.repair_finger = -1
@@ -470,6 +471,10 @@ func _configure_stem(tree: ResourceTreeScript) -> void :
 	tree._marks.clear()
 
 func _input(event: InputEvent) -> void :
+	if field_ready and camp_layout.active: # T11-BASIC: the modal owns input before the map and contextual controls.
+		camp_layout.handle_input(event)
+		get_viewport().set_input_as_handled()
+		return
 	if world_map and world_map.handle(event):
 		get_viewport().set_input_as_handled()
 		return
