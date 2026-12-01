@@ -1,0 +1,100 @@
+extends RefCounted
+## Launch cosmetic catalog. Unknown ids are dropped. A malformed or incomplete
+## list fails closed and sells nothing.
+
+const PATH := "res://data/store/catalog_w1.json"
+const BANNER := "TEST STORE: fake billing, no real charge"
+const FREE_LOOK_ID := "look_18617"
+const FREE_LOOK_NAME := "Character 1 18617"
+const ORDER := [
+	"cos_c1_coat_ember",
+	"cos_c1_coat_spruce",
+	"cos_truck_paint_aurora",
+	"cos_garage_paint_aurora",
+]
+const EXPECTED := {
+	"cos_c1_coat_ember": {"name": "Ember coat", "kind": "coat", "price_usd": "1.99", "tint": "#8c2f2a"},
+	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#2f6b45"},
+	"cos_truck_paint_aurora": {"name": "Aurora truck paint", "kind": "truck_paint", "price_usd": "2.99", "tint": "#3c7f8c"},
+	"cos_garage_paint_aurora": {"name": "Aurora garage paint", "kind": "garage_paint", "price_usd": "0.99", "tint": "#5b4d86"},
+}
+
+var banner := BANNER
+var items: Array = []
+
+
+func load_file(path: String = PATH) -> bool:
+	if not FileAccess.file_exists(path):
+		items.clear()
+		return false
+	return load_data(JSON.parse_string(FileAccess.get_file_as_string(path)))
+
+
+func load_data(parsed: Variant) -> bool:
+	items.clear()
+	if not parsed is Dictionary:
+		return false
+	if String(parsed.get("banner", "")) != BANNER:
+		return false
+	var raw: Variant = parsed.get("items", [])
+	if not raw is Array:
+		return false
+	var accepted := {}
+	for entry in raw:
+		var item := _accept(entry)
+		if item.is_empty() or accepted.has(item.id):
+			continue
+		accepted[item.id] = item
+	if accepted.size() != ORDER.size():
+		return false
+	for id in ORDER:
+		if not accepted.has(id):
+			return false
+		items.append(accepted[id])
+	banner = BANNER
+	return true
+
+
+func has_id(product_id: String) -> bool:
+	for item in items:
+		if item.id == product_id:
+			return true
+	return false
+
+
+func get_item(product_id: String) -> Dictionary:
+	for item in items:
+		if item.id == product_id:
+			return item
+	return {}
+
+
+func _accept(entry: Variant) -> Dictionary:
+	if not entry is Dictionary:
+		return {}
+	var id := String(entry.get("id", ""))
+	if not EXPECTED.has(id):
+		return {}
+	var spec: Dictionary = EXPECTED[id]
+	if String(entry.get("name", "")) != String(spec.name):
+		return {}
+	if String(entry.get("kind", "")) != String(spec.kind):
+		return {}
+	if String(entry.get("price_usd", "")) != String(spec.price_usd):
+		return {}
+	if entry.get("cosmetic_only") != true or entry.get("non_consumable") != true:
+		return {}
+	if entry.get("placeholder") != true:
+		return {}
+	if entry.get("gameplay_effect", false) == true:
+		return {}
+	return {
+		"id": id,
+		"name": String(spec.name),
+		"kind": String(spec.kind),
+		"price_usd": String(spec.price_usd),
+		"tint": String(spec.tint),
+		"placeholder": true,
+		"cosmetic_only": true,
+		"non_consumable": true,
+	}
