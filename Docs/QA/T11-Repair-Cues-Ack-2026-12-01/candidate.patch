@@ -1,0 +1,33 @@
+--- a/HavenlineLevel1/field_camp_layout.gd
++++ b/HavenlineLevel1/field_camp_layout.gd
+@@ -48,6 +48,18 @@
+ var route_revision := 0
+ var access_cache := {}
+ 
++# Repair eligibility derives from the moved node. Shift only already-existing
++# presentation nodes here; building damage, costs and repair jobs are untouched.
++func _shift_repair_cues(building_id:String, shift:Vector3) -> void:
++	if not world.encounters or not world.encounters.raids: return
++	var sites = world.encounters.raids.sites
++	var site_id:Variant = sites.BUILDINGS.find_key(building_id)
++	if site_id == null: return
++	var marker:Node3D = sites.markers.get(site_id)
++	if is_instance_valid(marker): marker.global_position += shift
++	if sites.repair_target == site_id and is_instance_valid(sites.repair_pad):
++		sites.repair_pad.global_position += shift
++
+ func placement_pending() -> bool:
+ 	return not placement.is_empty()
+ 
+@@ -64,7 +76,10 @@
+ 	var success: bool = placement_submitted and outcome.get("result", FAILED) == OK and projection == projected_placement()
+ 	if success:
+ 		placement_feedback = "%s moved" % NAMES[placement.id]
+-		_apply(placement.id, placement.dest)
++		var moved:String = placement.id
++		var previous := center(moved)
++		_apply(moved, placement.dest)
++		_shift_repair_cues(moved, on_ground(center(moved)-previous))
+ 		_invalidate_routes()
+ 		layout_changed.emit()
+ 		chosen = ""
