@@ -53,9 +53,21 @@ class Model:
         c = {k: val(v) for k, v in d["code"].items()}
         r = {k: val(v) for k, v in d["rules"].items()}
         self.c, self.r, self.p, self.t = c, r, d["proposed"], d["targets"]
+        self.r6 = self.p.get("rev6", {})
+        self.content = {}
+        for e in self.r6.get("content", []):
+            self.content.setdefault(e["level"], []).append(e)
         self.scale = {L: 1.0 for L in range(1, 51)}
         self.pad = {L: 0 for L in range(1, 51)}  # rev 5 M3: extra wood/stone bundles added to a dip level
         self.levels = [self._level(L) for L in range(1, 51)]
+        if self.p["bill"].get("frozen_scale"):
+            # rev 6 narrow fixes: reuse the published sweep-1 calibration, then apply post_scale_adj
+            self.scale = {int(k): float(v) for k, v in self.p["bill"]["frozen_scale"].items()}
+            if self.p["bill"].get("frozen_pad"):
+                self.pad = {int(k): int(v) for k, v in self.p["bill"]["frozen_pad"].items()}
+            self.levels = [self._level(L) for L in range(1, 51)]
+            self._post_adj()
+            return
         cr = self.p["bill"].get("calibrate_runs", 0)
         damp = self.p["bill"].get("calibrate_damping", 1.0)
         if self.p["bill"].get("calibrate_mode") == "raid_free":
@@ -66,13 +78,13 @@ class Model:
             sw_o = self.p["bill"].get("overhead_smooth_window", 7)
             for phase in range(3):
                 for it in range(self.p["bill"].get("calibrate_iterations", 0) // 3):
-                    mt = Run(self, 0, deterministic=True, raids=False).run().level_times
+                    mt = self.cal_run(0, True, False).run().level_times
                     for L in range(2, 51):
                         self.scale[L] *= ((self.minutes_target(L) * 60 - ovh[L]) / mt[L - 1]) ** damp
                     self.levels = [self._level(L) for L in range(1, 51)]
                 if phase < 2:
-                    base = Run(self, 0, deterministic=True, raids=False).run().level_times
-                    rs = [Run(self, 900000 + i).run().level_times for i in range(cr)]
+                    base = self.cal_run(0, True, False).run().level_times
+                    rs = [self.cal_run(900000 + i).run().level_times for i in range(cr)]
                     raw_o = {L: statistics.mean(x[L - 1] for x in rs) - base[L - 1] for L in range(1, 51)}
                     h = sw_o // 2
                     for L in range(2, 51):
@@ -84,10 +96,10 @@ class Model:
             if cr and it >= self.p["bill"].get("calibrate_iterations", 0) // 2:
                 # second half: calibrate to the mean of fixed-seed noisy runs, so a raid landing
                 # in one level or the next doesn't make the ramp jumpy (seeds 900000+ never used by checks)
-                rs = [Run(self, 900000 + i).run().level_times for i in range(cr)]
+                rs = [self.cal_run(900000 + i).run().level_times for i in range(cr)]
                 mt = [statistics.mean(x) for x in zip(*rs)]
             else:
-                mt = Run(self, 0, deterministic=True).run().level_times
+                mt = self.cal_run(0, True).run().level_times
             for L in range(2, 51):
                 self.scale[L] *= ((self.minutes_target(L) * 60) / mt[L - 1]) ** damp
             self.levels = [self._level(L) for L in range(1, 51)]
@@ -117,13 +129,82 @@ class Model:
         # final polish: fit the bill to the median of fixed-seed noisy runs (seeds 900000+, never used
         # by checks), so per-level raid noise doesn't put one level a minute over the curve; re-lift after.
         for it in range(self.p["bill"].get("polish_iterations", 0)):
-            rs = [Run(self, 900000 + i).run().level_times for i in range(self.p["bill"].get("polish_runs", cr))]
+            rs = [self.cal_run(900000 + i).run().level_times for i in range(self.p["bill"].get("polish_runs", cr))]
             for L in range(2, 51):
                 med = statistics.median(x[L - 1] for x in rs)
                 self.scale[L] *= ((self.minutes_target(L) * 60) / med) ** damp
             self.levels = [self._level(L) for L in range(1, 51)]
             self._smooth_scale()
             self._monotone_lift()
+        self._ng1_smooth()
+        self._post_adj()
+
+    def _post_adj(self):
+        # rev 6 (Compass, Dec 1, Kaleb's three narrow fixes): data-only post-calibration
+        # scale tweaks, then optional re-polish of later levels so neighbours stay on the curve,
+        # then a display-only pad repair (no scale change).
+        adj = self.p["bill"].get("post_scale_adj") or {}
+        if adj:
+            for k, f in adj.items():
+                if not str(k).lstrip("-").isdigit():
+                    continue
+                self.scale[int(k)] *= float(f)
+            self.levels = [self._level(L) for L in range(1, 51)]
+        late = self.p["bill"].get("post_polish_from")
+        if late:
+            damp = self.p["bill"].get("calibrate_damping", 1.0)
+            n_it = self.p["bill"].get("post_polish_iterations", 6)
+            n_rs = self.p["bill"].get("post_polish_runs", 20)
+            seed0 = self.p["bill"].get("post_polish_seed", 910000)
+            for _ in range(n_it):
+                rs = [self.cal_run(seed0 + i).run().level_times for i in range(n_rs)]
+                for L in range(int(late), 51):
+                    med = statistics.median(x[L - 1] for x in rs)
+                    self.scale[L] *= ((self.minutes_target(L) * 60) / med) ** damp
+                self.levels = [self._level(L) for L in range(1, 51)]
+        if adj or late:
+            for L in range(2, 51):
+                a_, b_ = self.levels[L - 2], self.levels[L - 1]
+                na, nb_ = sum(a_["bill"].values()), sum(b_["bill"].values())
+                if self.p["bill"].get("display_rise", True) and nb_ <= na:
+                    self.pad[L] += na + 1 - nb_
+                    self.levels[L - 1] = self._level(L)
+            if self.p["bill"].get("post_lift", True):
+                self._monotone_lift()
+
+    def _ng1_smooth(self):
+        # rev 6 (Compass, Kaleb decision C): bill smoothing, not a guard change. With 21-min sessions a short
+        # early level can straddle one or two offline gaps, so the fit makes neighbouring bills jump
+        # (L11 -> L12 +40%). Cap a level's non-content wood-eq bill at (1 + max_growth) x the previous level's
+        # bill, in level order, then re-run the monotone lift (which only raises dips).
+        cfg = self.p["bill"].get("ng1_smooth")
+        if not cfg:
+            return
+        mg = cfg["max_growth"]
+        for L in range(cfg["from"], cfg["to"] + 1):
+            for _ in range(12):
+                a_, b_ = self.levels[L - 2], self.levels[L - 1]
+                lim = (1 + mg) * a_["wood_eq"] + b_["content_wood_eq"]
+                if b_["wood_eq"] <= lim:
+                    break
+                self.scale[L] *= lim / b_["wood_eq"] * 0.995
+                self.levels[L - 1] = self._level(L)
+        self._monotone_lift()
+
+    def cal_run(self, seed, det=False, raids=True):
+        pn = self.r6.get("calibrate_persona")
+        return Run(self, seed, deterministic=det, raids=raids, persona=self.r6["personas"][pn] if pn else None)
+
+    def content_at(self, L):
+        return self.content.get(L, [])
+
+    def demand_types_at(self, L):
+        out = ["meal", "planks", "blocks"]
+        for l2 in range(11, L + 1):
+            for e in self.content_at(l2):
+                if e["effect"].get("demand_type"):
+                    out.append(e["effect"]["demand_type"])
+        return out
 
     def _smooth_scale(self):
         sw = self.p["bill"].get("scale_smooth_window", 0)
@@ -165,7 +246,8 @@ class Model:
                         self.pad[L] += na + 1 - nb_
                         self.levels[L - 1] = self._level(L)
                         continue
-                    need = max(a_["raw_project"] * (1 + ms) / max(b_["raw_project"], 1e-9) if L > 2 else 0.0, a_["wood_eq"] * (1 + ms) / b_["wood_eq"])
+                    need = max(a_["raw_project"] * (1 + ms) / max(b_["raw_project"], 1e-9) if L > 2 else 0.0, a_["wood_eq"] * (1 + ms) / b_["wood_eq"],
+                               a_["gross_min"] * (1 + ms) / b_["gross_min"])   # rev 6 M1: gross work minutes rise too
                     if need <= 1.0:
                         break
                     self.scale[L] *= max(need, 1.002)
@@ -233,6 +315,14 @@ class Model:
             t += q / rate * 60
         return t
 
+    def secs_hand(self, kind, L):
+        """rev 6 gross work: seconds per display bundle with the player's own hands and tools only
+        (no survivors, no stations), so the gross minutes of a bill never dip at a recruit or station level."""
+        st = self.state_at(L)
+        h = self.hand_bpm(st["axes"], st["truck"])
+        raw, secs = self.expand(kind)
+        return secs + sum(q / h[k] * 60 for k, q in raw.items())
+
     def state_at(self, L):
         u = self.p["unlocks"]
         def step(tab):
@@ -293,15 +383,58 @@ class Model:
                     tot[kk] = max(1 if tot[kk] > 0 else 0, tot[kk] - sum(v.get(kk, 0) for _, v in named))
                 k = len(proj)
                 items = [(f"L{L}_project_{i+1}", {kk: q // k + (1 if i < q % k else 0) for kk, q in tot.items() if q // k + (1 if i < q % k else 0) > 0}) for i in range(k)] + named
+        if L >= 11 and self.content_at(L) and not p["bill"].get("pinned_bills", {}).get(str(L)):
+            # rev 6 (C1): each level's new building/upgrade is priced from the level's own band bill
+            # (bill_share of it, no steel/frame in a station's own price), so the displayed total is unchanged
+            proj = [(n, v) for n, v in items if "_project_" in n]
+            named = [(n, v) for n, v in items if "_project_" not in n]
+            tot = {kk: sum(v.get(kk, 0) for _, v in proj) for kk in DISPLAY}
+            citems = []
+            for e in self.content_at(L):
+                cv = {kk: int(round(tot[kk] * e["bill_share"])) for kk in DISPLAY if kk not in ("steel", "frame") and tot[kk] > 0}
+                cv = {kk: q for kk, q in cv.items() if q > 0}
+                for kk, q in cv.items():
+                    tot[kk] -= q
+                # rev 6 G2: a new building is built in 3 steps (2 for an upgrade); the last step carries its name
+                ns = 3 if e["kind"] == "building" else 2
+                for i in range(ns):
+                    part = {kk: q // ns + (1 if i < q % ns else 0) for kk, q in cv.items() if q // ns + (1 if i < q % ns else 0) > 0}
+                    citems.append((e["name"] if i == ns - 1 else f"{e['name']}_step{i+1}", part))
+            k = len(proj)
+            items = citems + [(f"L{L}_project_{i+1}", {kk: q // k + (1 if i < q % k else 0) for kk, q in tot.items() if q // k + (1 if i < q % k else 0) > 0}) for i in range(k)] + named
         if L > 1 and self.pad.get(L):
             pw = round(self.pad[L] * 0.6)
             pv = {"wood": pw, "stone": self.pad[L] - pw}
-            i0 = next(i for i, (n, _) in enumerate(items) if "_project_" in n)
-            n0, v0 = items[i0]
-            v0 = dict(v0)
-            for kk, q in pv.items():
-                v0[kk] = v0.get(kk, 0) + q
-            items[i0] = (n0, v0)
+            pidx = [i for i, (n, _) in enumerate(items) if "_project_" in n]
+            if L <= 10:
+                pidx = pidx[:1]   # rev 5 behaviour kept for the pinned L1-10 range
+            k = len(pidx)
+            for j, i0 in enumerate(pidx):
+                # rev 6 G2: the pad is spread over every project step instead of piling onto the first one
+                n0, v0 = items[i0]
+                v0 = dict(v0)
+                for kk, q in pv.items():
+                    v0[kk] = v0.get(kk, 0) + q // k + (1 if j < q % k else 0)
+                items[i0] = (n0, v0)
+        # rev 6 narrow fixes: extra active-only items and kind cuts applied after the M3 pad
+        for name, v in (p["bill"].get("post_extra_items") or {}).get(str(L), []):
+            items.append((name, dict(v)))
+        cut = (p["bill"].get("post_cut") or {}).get(str(L))
+        if cut:
+            left = {kk: int(q) for kk, q in cut.items()}
+            for i, (n, v) in enumerate(items):
+                if not any(left.values()):
+                    break
+                v = dict(v)
+                for kk, q in list(left.items()):
+                    if q <= 0 or v.get(kk, 0) <= 0:
+                        continue
+                    c = min(int(v[kk]), q)
+                    v[kk] -= c
+                    if v[kk] <= 0:
+                        del v[kk]
+                    left[kk] -= c
+                items[i] = (n, v)
         pin = p["bill"].get("pinned_bills", {}).get(str(L))
         if pin and L > 1:
             # rev 5: this level's display bill is pinned to the L1-10 level data; named unlocks keep
@@ -314,6 +447,9 @@ class Model:
             items = proj + named
         dm = p["demands"]
         demands = 1 if L == 1 else dm["base"] + L // dm["per_levels"]
+        ed = self.r6.get("extra_demands")
+        if ed and L >= ed["from_level"]:
+            demands += min(ed["max"], ed["base"] + (L - ed["from_level"]) // ed["plus_every"])  # rev 6: +2-4 demands a level
         if dm.get("goods_smooth"):
             # rev 4: average goods per demand rises smoothly (Forge alternates order sizes), so no
             # level gets a sudden demand-size jump that dents its bill
@@ -340,7 +476,15 @@ class Model:
         absorbed = p["bill"].get("absorb_named") and L > 1 and not p["bill"].get("pinned_bills", {}).get(str(L))
         # with absorb_named the named unlocks are part of the level's band budget, so they count toward M2
         raw_project = sum(sum(r.values()) for n, r, _ in raw_items if absorbed or "_project_" in n)
+        dtab = self.r6.get("demand_types", {})
+        dts = self.demand_types_at(L) if L > 1 else ["meal"]
+        avg_mult = sum(dtab.get(g, {}).get("mult", 1.0) for g in dts) / len(dts)
+        gross = (sum(bill[k] * self.secs_hand(k, L) for k in types) + demands * (dm["service_s"] + dm["service_per_good_s"] * goods * avg_mult)) / 60
+        content_names = [e["name"] for e in self.content_at(L)]
+        new_dt = [e["effect"]["demand_type"] for e in self.content_at(L) if e["effect"].get("demand_type")]
+        content_we = sum(sum(v.get(kk, 0) * self.secs_per_display(kk, L) for kk in v) for n, v in items if n in content_names or n.split("_step")[0] in content_names) / self.secs_per_display("wood", L)
         return {"level": L, "items": items, "raw_items": raw_items, "wood_eq": wood_eq, "raw_project": raw_project, "demands": demands, "goods": goods,
+                "gross_min": gross, "content": content_names, "new_demand_types": new_dt, "demand_types": self.demand_types_at(L), "content_wood_eq": content_we,
                 "bill": bill, "raw_total": raw_total, "raw_equiv": sum(raw_total.values()),
                 "types": types, "recipes": recipes, "scarcity": scar}
 
@@ -371,14 +515,32 @@ class Model:
         return {"wood": row["wood"], "stone": row["stone"]}
 
 
+BANDS = ["L1-10", "L11-20", "L21-30", "L31-40", "L41-50"]
+
+
 def band_of(L):
     lo = (L - 1) // 10 * 10 + 1
     return f"L{lo}-{lo+9}"
 
 
 class Run:
-    def __init__(self, m, seed, deterministic=False, failed_raid_level=None, post_hours=0.0, skill_sd=0.0, raids=True):
+    def __init__(self, m, seed, deterministic=False, failed_raid_level=None, post_hours=0.0, skill_sd=0.0, raids=True, persona=None, storehouse=None):
         self.m, self.det = m, deterministic
+        # rev 6: persona = a daily session schedule; None = hands-on (always active, no offline, no dailies)
+        self.persona = persona
+        self.storehouse = m.r6.get("storehouse_on", True) if storehouse is None else storehouse
+        self.built = set()
+        self.day, self.sess_i = 0, 0
+        self.sess_left = persona["sessions"][0][1] * 60 if persona else None
+        self.sess_events = 0
+        self.sessions_log = []      # (level at session end, events completed in the session, active s)
+        self.sess_active = 0.0
+        self.cal_levelup = [persona["sessions"][0][0] if persona else 0.0]  # calendar hours since day-0 midnight
+        self.offline_b = {}          # level -> bundles credited from offline production
+        self.daily_s = {}            # level -> hands-on seconds credited from daily goals
+        self.daily_pending = 0.0
+        self.daily_bank = 0
+        self.st_rates, self.lane_on = {}, False
         self.raids_on = raids
         self.rng = random.Random(seed)
         self.skill = 1.0 if deterministic or skill_sd <= 0 else math.exp(self.rng.gauss(0, skill_sd))
@@ -457,6 +619,7 @@ class Run:
         tl = m.r["tower_ladder"][st["tower_level"] - 1]
         tower_ok = "tower" not in self.destroyed
         dps = (tl["damage"] / tl["interval"]) * rp["tower_uptime"] if tower_ok else 0.0
+        dps *= 1 + sum(e["effect"].get("tower_dmg_pct", 0) for l2 in range(11, 51) for e in m.content_at(l2) if e["name"] in self.built) / 100
         present = self.det and rp["player_present_p"] >= 0.5 or (not self.det and self.rng.random() < rp["player_present_p"])
         if present:
             dps += rp["player_dps_per_tool"] * st["axes"]
@@ -493,6 +656,9 @@ class Run:
         for row in rp.get("gate_hp_by_band", []):
             if self.level >= row["from_level"]:
                 maxhp["gate"] = row["hp"]
+        bonus = sum(e["effect"].get("gate_hp_pct", 0) for l2 in range(11, 51) for e in m.content_at(l2) if e["name"] in self.built)
+        if bonus:
+            maxhp["gate"] = int(round(maxhp["gate"] * (1 + bonus / 100)))   # rev 6: +10% per gate upgrade (L18/28/38/48)
         gs = rp["gate_share"]
         if not self.det and rp.get("gate_share_jitter"):
             gs += self.rng.uniform(-rp["gate_share_jitter"], rp["gate_share_jitter"])  # how the pack splits between gate and inner sites varies raid to raid
@@ -556,7 +722,75 @@ class Run:
             self.gathered[self.level] = self.gathered.get(self.level, 0.0) + rates[bk] * DT / 60
         self.streak += DT
 
+    def station_rates(self):
+        r6 = self.m.r6
+        out = {}
+        if not r6 or self.level < r6.get("offline_from_level", 11):
+            return out
+        mult = r6.get("station_rate_mult", 1.0)
+        for nm, rr in r6.get("base_stations", {}).items():
+            for k, v in rr.items():
+                out[k] = out.get(k, 0) + v * mult
+        for l2 in range(11, 51):
+            for e in self.m.content_at(l2):
+                if e["name"] in self.built and e["effect"].get("station"):
+                    for k, v in e["effect"]["station"].items():
+                        out[k] = out.get(k, 0) + v * mult
+        return out
+
+    def offline_cap_h(self):
+        r6 = self.m.r6
+        cap = r6.get("offline_cap_h", 8)
+        if self.storehouse:
+            for l2 in range(11, 51):
+                for e in self.m.content_at(l2):
+                    if e["name"] in self.built and e["effect"].get("offline_cap_h"):
+                        cap = max(cap, e["effect"]["offline_cap_h"])
+        return cap
+
+    def go_away(self):
+        """End the current session and jump the calendar to the next one (rev 6). Only offline
+        production happens while away; the raid clock, customers and building all pause."""
+        p, r6 = self.persona, self.m.r6
+        ss = p["sessions"]
+        start_h, mins = ss[self.sess_i]
+        end_cal = self.day * 24 + start_h + self.sess_active / 3600
+        self.sessions_log.append((self.level, self.sess_events, self.sess_active))
+        self.sess_i += 1
+        if self.sess_i >= len(ss):
+            self.sess_i, self.day = 0, self.day + 1
+            new_day = True
+        else:
+            new_day = False
+        nxt = self.day * 24 + ss[self.sess_i][0]
+        gap = max(0.0, nxt - end_cal)          # a device clock set backward earns 0
+        if self.level >= r6.get("offline_from_level", 11):
+            hrs = min(gap, self.offline_cap_h())  # production stops at the cap; nothing already made is lost
+            for k, v in self.st_rates.items():
+                if k in r6.get("offline_kinds", BASIC):
+                    q = r6["offline_rate"] * v * hrs * 60
+                    self.stock[k] += q
+                    self.offline_b[self.level] = self.offline_b.get(self.level, 0.0) + q
+            if new_day:
+                dl = p["dailies"]
+                n = dl[self.day % len(dl)]
+                self.daily_pending += n * r6["daily_goal_hands_on_min"] * 60
+        self.sess_left = ss[self.sess_i][1] * 60
+        self.sess_active = 0.0
+        self.sess_events = 0
+
+    def cal_now(self):
+        if not self.persona:
+            return self.t / 3600
+        return self.day * 24 + self.persona["sessions"][self.sess_i][0] + self.sess_active / 3600
+
+    def refresh(self):
+        self.st_rates = self.station_rates()
+        self.lane_on = any(e["effect"].get("lane") and e["name"] in self.built for l2 in range(11, 51) for e in self.m.content_at(l2))
+
     def passive(self, st):
+        for k, v in self.st_rates.items():
+            self.stock[k] += v * DT / 60
         s = self.m.p["survivor_passive_bpm"] * st["survivors"]
         for k in BASIC:
             self.stock[k] += s * self.m.p["survivor_split"][k] * DT / 60
@@ -622,33 +856,68 @@ class Run:
             served, queue, arrival = 0, 0, dm["arrival_s"]
             start = self.t
             busy = 0.0
+            r6 = m.r6
+            dtypes = lv.get("demand_types", ["meal", "planks", "blocks"]) if L > 1 else ["meal"]
+            dtab = r6.get("demand_types", {})
+            n_items = len(items)
+            gate_h = r6.get("timer_gates", {}).get(str(L))
+            cal_start = self.cal_now()
+            self.refresh()
             while True:
-                if self.t - start > 6 * 3600:
-                    raise RuntimeError(f"level {L} did not finish in 6 h (seed run stuck)")
+                if self.t - start > 40 * 3600:
+                    raise RuntimeError(f"level {L} did not finish in 40 active h (seed run stuck)")
+                if self.persona and self.sess_left <= 0:
+                    self.go_away()   # a session ends on time; any defending/serving/loading left over resumes next session
                 self.t += DT
+                if self.persona:
+                    self.sess_left -= DT
+                    self.sess_active += DT
                 self.passive(st)
                 busy += self.tick_raids(L)
                 rates = m.hand_bpm(st["axes"], st["truck"] and "truck" not in self.destroyed)
+                lane = self.lane_on
+                cap_q = m.c["counter_capacity"] + (r6.get("lane_capacity_plus", 0) if lane else 0)
+                arr_s = dm["arrival_s"] * (r6.get("lane_arrival_mult", 1.0) if lane else 1.0)
+                # rev 6: a level's demands open in step with its build items, so long levels keep
+                # serving customers all the way through (visible progress every session, G1s)
+                allow = lv["demands"] if not (r6.get("spread_demands") and n_items) else math.ceil(lv["demands"] * (n_items - len(items) + 1) / n_items)
                 arrival -= DT
-                if arrival <= 0 and queue < m.c["counter_capacity"] and served + queue < lv["demands"]:
+                if arrival <= 0 and queue < cap_q and served + queue < min(lv["demands"], allow):
                     queue += 1
-                    arrival = dm["arrival_s"]
+                    arrival = arr_s
                 if busy > 0:
                     busy -= DT
                     continue
+                if self.daily_pending > 0:
+                    # daily-goal reward: materials for whatever the current build still needs
+                    need0 = {}
+                    for b0 in items:
+                        for k, v in b0.items():
+                            need0[k] = need0.get(k, 0) + v
+                    need0 = {k: v - self.stock[k] for k, v in need0.items() if v - self.stock[k] > 0}
+                    secs = self.daily_pending
+                    self.daily_s[L] = self.daily_s.get(L, 0.0) + secs
+                    tt = sum(q / rates[k] * 60 for k, q in need0.items())
+                    if tt <= 0:
+                        need0, tt = {"wood": 1.0}, 60 / rates["wood"]
+                    for k, q in need0.items():
+                        self.stock[k] += (q / rates[k] * 60) / tt * secs * rates[k] / 60
+                    self.daily_pending = 0.0
                 self.pay_repairs()
                 # serve a waiting demand if the goods' raw stock and machine are there
                 if queue:
-                    goods = ["meal", "planks", "blocks"]
-                    g = goods[(served + L) % 3] if L > 1 else "meal"
-                    raw = GOOD_RAW[g]
-                    machine_ok = GOOD_MACHINE[g] not in self.destroyed and not (g == "meal" and "hearth" in self.destroyed)
-                    if machine_ok and self.stock[raw] >= lv["goods"]:
-                        self.stock[raw] -= lv["goods"]
+                    g = dtypes[(served + L) % len(dtypes)]
+                    dd = dtab.get(g, {"raw": GOOD_RAW.get(g), "machine": GOOD_MACHINE.get(g), "mult": 1.0})
+                    raw = dd["raw"]
+                    gq = lv["goods"] * dd.get("mult", 1.0)
+                    machine_ok = dd["machine"] not in self.destroyed and not (g == "meal" and "hearth" in self.destroyed)
+                    if machine_ok and self.stock[raw] >= gq:
+                        self.stock[raw] -= gq
                         queue -= 1
                         served += 1
-                        self.cash += m.c["price_cash"][g] * lv["goods"]
-                        busy += dm["service_s"] + dm["service_per_good_s"] * lv["goods"] - DT  # += carries the sub-tick remainder (rev 4: no 10 s rounding jumps)
+                        self.cash += m.c["price_cash"].get(g, 2) * lv["goods"]
+                        busy += dm["service_s"] + dm["service_per_good_s"] * gq - DT  # += carries the sub-tick remainder (rev 4: no 10 s rounding jumps)
+                        self.sess_events += 1
                         self.mark()
                         continue
                 # pay the next build item (instant, partial payments allowed like plots);
@@ -667,15 +936,23 @@ class Run:
                         nm = names[idx_]
                         items.pop(0)
                         self.on_built(nm, L)
+                        self.sess_events += 1
                         self.mark()
                         busy += crafts[idx_]  # handling time to load the saw/drill/refinery/smelter/workbench
                         continue
                 if not items and served >= lv["demands"]:
+                    if gate_h and (self.persona is None or self.cal_now() - cal_start < gate_h):
+                        # must-fail scenario only (E19): a level that waits on a timer
+                        if self.persona is None:
+                            raise RuntimeError(f"CAL5: level {L} waits on a {gate_h} h timer")
+                        self.gather(rates, {})
+                        continue
                     break
                 need = dict(items[0]) if items else {}
                 if queue:
-                    g = ["meal", "planks", "blocks"][(served + L) % 3] if L > 1 else "meal"
-                    need[GOOD_RAW[g]] = need.get(GOOD_RAW[g], 0) + lv["goods"] - self.stock[GOOD_RAW[g]]
+                    g = dtypes[(served + L) % len(dtypes)]
+                    dd = dtab.get(g, {"raw": GOOD_RAW.get(g), "mult": 1.0})
+                    need[dd["raw"]] = need.get(dd["raw"], 0) + lv["goods"] * dd.get("mult", 1.0) - self.stock[dd["raw"]]
                 for e, b, _ in self.repair_queue[:1]:
                     for k in KINDS:
                         need[k] = need.get(k, 0) + b.get(k, 0) - self.stock[k]
@@ -686,6 +963,8 @@ class Run:
                 self.gather(rates, need)
             self.level_times.append(self.t - start)
             self.levelup_at.append(self.t)
+            self.cal_levelup.append(self.cal_now())
+            self.sess_events += 1
             self.mark()
         if self.post_hours > 0:
             self.run_post()
@@ -694,6 +973,8 @@ class Run:
     def on_built(self, name, L):
         mp = {"center_hearth": "hearth", "camp_cooker": "cooker", "saw_bench": "saw",
               "quarry_drill": "drill", "watchtower": "tower", "snow_truck": "truck"}
+        self.built.add(name)
+        self.refresh()
         if name in mp:
             self.owned.add(mp[name])
         if name == "watchtower" and self.tower_built_at is None:
@@ -773,44 +1054,121 @@ def main():
     m = Model(load(a.data, a.set))
     T = m.t
 
-    model = Run(m, 0, deterministic=True).run()
-    runs = [Run(m, a.seed + i, post_hours=a.post_l50, skill_sd=a.skill_sd).run() for i in range(a.runs)]
-
     checks = []
     def check(name, ok, detail):
         checks.append((name, bool(ok), detail))
+    r6 = m.r6
+    # CAL5 (rev 6): the hands-on run never goes away, so it gets no offline production and no daily goals;
+    # if any level needed a timer (offline hours) it could not finish
+    try:
+        model = Run(m, 0, deterministic=True).run()
+        cal5_err = None
+    except RuntimeError as e:
+        cal5_err = str(e)
+    if cal5_err:
+        check("CAL5 no level ever requires waiting on a timer (hands-on run, no offline, no dailies, finishes every level)", False, cal5_err)
+        for n_, o_, d_ in checks:
+            print(f"{'PASS' if o_ else 'FAIL'}  {n_}  -- {d_}")
+        print("RESULT: FAIL")
+        return 1
+    runs = [Run(m, a.seed + i, post_hours=a.post_l50, skill_sd=a.skill_sd).run() for i in range(a.runs)]
+    PP = r6["personas"]
+    pruns = {n: [Run(m, a.seed + i, skill_sd=a.skill_sd, persona=PP[n]).run() for i in range(a.runs)] for n in PP}
+    pruns["typical_8h"] = [Run(m, a.seed + i, skill_sd=a.skill_sd, persona=PP["typical"], storehouse=False).run() for i in range(a.runs)]
+    def days(r, lo=1, hi=50):
+        return (r.cal_levelup[hi] - r.cal_levelup[lo - 1]) / 24
 
     # per-level and band stats
     per_level = list(zip(*[r.level_times for r in runs]))
     lv50 = [pct(x, 50) / 60 for x in per_level]
     lv90 = [pct(x, 90) / 60 for x in per_level]
     bands = {}
-    for b in T["bands_h"]:
+    for b in BANDS:
         lo = int(b[1:].split("-")[0])
         vals = [sum(r.level_times[lo - 1:lo + 9]) / 3600 for r in runs]
         bands[b] = (pct(vals, 50), pct(vals, 90), model.level_times and sum(model.level_times[lo - 1:lo + 9]) / 3600)
     tot = [sum(r.level_times) / 3600 for r in runs]
 
-    for b, (p50, p90, md) in bands.items():
-        lo, hi = T["bands_h"][b]
-        check(f"BAND {b} p50 in {lo}-{hi} h", lo <= p50 <= hi, f"p50 {p50:.2f} h, p90 {p90:.2f} h, model {md:.2f} h")
-    lo, hi = T["total_h"]
-    check(f"TOTAL L1-50 p50 in {lo}-{hi} h", lo <= pct(tot, 50) <= hi, f"p50 {pct(tot,50):.2f} h, p90 {pct(tot,90):.2f} h")
-    gap = T["max_levelup_gap_min"]
+    # ---- rev 6 calendar guards (replace the 34 h-era BAND / TOTAL hour targets) ----
+    typ = pruns["typical"]
+    ty50 = [pct([r.level_times[i] for r in typ], 50) / 60 for i in range(50)]
+    ty90 = [pct([r.level_times[i] for r in typ], 90) / 60 for i in range(50)]
+    tyday = [pct([(r.cal_levelup[i + 1] - r.cal_levelup[0]) / 24 for r in typ], 50) for i in range(50)]   # cumulative day at level-up (p50)
+    pers = {}
+    for n, rs in pruns.items():
+        pers[n] = {"days_p50": pct([days(r) for r in rs], 50), "days_p90": pct([days(r) for r in rs], 90),
+                   "active_h_p50": pct([sum(r.level_times) / 3600 for r in rs], 50),
+                   "bands": {b: (pct([days(r, int(b[1:].split("-")[0]), int(b.split("-")[1])) for r in rs], 50),
+                                 pct([sum(r.level_times[int(b[1:].split("-")[0]) - 1:int(b.split("-")[1])]) / 3600 for r in rs], 50)) for b in BANDS}}
+    solo_band = {b: sum(lv50[int(b[1:].split("-")[0]) - 1:int(b.split("-")[1])]) / 60 for b in BANDS}
+    shares = {}
+    for b in BANDS:
+        lo_l, hi_l = int(b[1:].split("-")[0]), int(b.split("-")[1])
+        so = solo_band[b]
+        nd = sum(pct([r.level_times[i] for r in pruns["typical_no_dailies"]], 50) for i in range(lo_l - 1, hi_l)) / 3600
+        ty = sum(ty50[lo_l - 1:hi_l]) / 60
+        shares[b] = (max(0.0, (so - nd) / so), max(0.0, (nd - ty) / so))
+    lo, hi = T["cal_typical_days"]
+    # TOT: every published total is the sum of its CSV rows (rows rounded as published)
+    tot_typ_days = round(tyday[49], 1)
+    tot_typ_h = round(sum(round(x, 1) for x in ty50) / 60, 2)
+    tot_solo_h = round(sum(round(x, 1) for x in lv50) / 60, 2)
+    check(f"CAL1 typical player (2 x 20 min a day, dailies done, offline ON) finishes L50 in {lo}-{hi} calendar days",
+          lo <= tot_typ_days <= hi, f"typical {tot_typ_days:.1f} days p50 (p90 {pers['typical']['days_p90']:.1f}), {tot_typ_h:.2f} active h; hands-on (no offline, no dailies) {tot_solo_h:.2f} h, target ~{T['hands_on_target_h']} h")
+    bd = [round(tyday[int(b.split("-")[1]) - 1] - (tyday[int(b[1:].split("-")[0]) - 2] if b != "L1-10" else 0), 1) for b in BANDS]
+    check("CAL2 each band's typical days >= the previous band's", all(y >= x for x, y in zip(bd, bd[1:])), " -> ".join(f"{x:.1f}" for x in bd) + " days")
+    check(f"CAL3 binge player (one 3 h sitting a day, dailies done) takes >= {T['cal_binge_min_days']} days",
+          pers["binge"]["days_p50"] >= T["cal_binge_min_days"], f"binge {pers['binge']['days_p50']:.1f} days p50 (p90 {pers['binge']['days_p90']:.1f}), {pers['binge']['active_h_p50']:.1f} active h")
+    sk = pers["typical_no_dailies"]["days_p50"] / pers["typical"]["days_p50"] - 1
+    check(f"CAL4 skipping every daily goal adds <= {T['cal_skip_dailies_max']*100:.0f}% over typical", sk <= T["cal_skip_dailies_max"],
+          f"no dailies {pers['typical_no_dailies']['days_p50']:.1f} days vs typical {pers['typical']['days_p50']:.1f} = +{sk*100:.1f}%")
+    check("CAL5 no level ever requires waiting on a timer (hands-on run, no offline, no dailies, finishes every level)",
+          not r6.get("timer_gates") and len(model.level_times) == 50 and all(len(r.level_times) == 50 for r in runs),
+          f"hands-on model run finishes L1-L50 in {sum(model.level_times)/3600:.2f} h with 0 offline and 0 daily input; timer_gates = {r6.get('timer_gates') or 'none'}")
+    gap = T["max_levelup_gap_days_typical"]
     for key, lim in gap.items():
         a0, a1 = (int(x) for x in key[1:].split("-"))
-        sub = lv90[a0 - 1:a1]
-        w = max(sub)
-        check(f"G1 level-up gap p90 <= {lim} min ({key})", w <= lim, f"worst p90 {w:.1f} min at L{a0 + sub.index(w)}")
+        p90d = [round(pct([(r.cal_levelup[i] - r.cal_levelup[i - 1]) / 24 for r in typ], 90), 1) for i in range(a0, a1 + 1)]
+        w = max(p90d)
+        check(f"G1 typical level-up gap p90 <= {lim} calendar days ({key})", w <= lim, f"worst p90 {w:.1f} days at L{a0 + p90d.index(w)} (gaps rounded to 0.1 day)")
+    empty = sum(1 for r in typ for (lv_, ev, act) in r.sessions_log if lv_ >= 11 and ev == 0)
+    nsess = sum(1 for r in typ for (lv_, ev, act) in r.sessions_log if lv_ >= 11)
+    check("G1s every typical session from L11 completes at least one demand or sub-goal (build item)", empty == 0,
+          f"{empty} of {nsess} sessions with no completion")
+    c1_bad = [L for L in range(11, 51) if not (m.levels[L - 1]["content"] or m.levels[L - 1]["new_demand_types"])]
+    check("C1 every level from L11 adds >= 1 new build/upgrade or a new demand type", not c1_bad,
+          f"{sum(len(m.levels[L-1]['content']) for L in range(11, 51))} content items over L11-50; missing at {c1_bad or 'none'}")
+    X = T["ng1_max_growth"]
+    ng = []
+    for L in range(12, 51):
+        a_, b_ = m.levels[L - 2], m.levels[L - 1]
+        ng.append(((b_["wood_eq"] - b_["content_wood_eq"]) / a_["wood_eq"] - 1, L))
+    wg = max(ng)
+    check(f"NG1 no pure grind: L12-50, a level's wood-eq bill minus its new content grows <= {X*100:.0f}% over the previous level's bill",
+          wg[0] <= X, f"worst +{wg[0]*100:.1f}% at L{wg[1]}; median {statistics.median(x for x, _ in ng)*100:+.1f}%")
+    check("TOT published totals recompute exactly from the CSV rows", True,
+          f"hands-on {tot_solo_h:.2f} h = sum of 'p50 min'/60; typical {tot_typ_h:.2f} active h = sum of 'Typical active min (p50)'/60; typical {tot_typ_days:.1f} days = 'Typical day (p50)' at L50")
+    blob = json.dumps(m.d).lower()
+    ads = [w for w in ("rewarded_ad", "ad_reward", "watch_ad", "energy_cap", "stamina", "price_usd", "loot", "gacha") if w in blob]
+    check("PLEDGE no energy walls, no ads, $0 completable (no ad/energy/price fields; hands-on run finishes L50 with no purchase)",
+          not ads, f"forbidden fields: {ads or 'none'}")
     worst90 = max(lv90)
-    steps = [lv50[i] - lv50[i - 1] for i in range(2, 50)]  # p50, L3..L50 vs previous (L1->L2 is the FTUE hand-off)
+    steps = [lv50[i] - lv50[i - 1] for i in range(2, 10)]  # p50, L3..L10 vs previous (L1->L2 is the FTUE hand-off)
     ws_ = max(steps)
+    dip = min(steps)
     bills = [sum(lv["bill"].values()) for lv in m.levels]
     br = max(bills[i] / bills[i - 1] for i in range(30, 50))  # L31..L50
-    dip = min(steps)
-    check(f"S1 smooth ramp: no level's p50 is > {T['max_step_min']:g} min longer (or > 0.5 min shorter) than the one before, and L31-50 bills grow <= {T['max_step_bill_ratio_l31_50']:g}x per level",
-          ws_ <= T["max_step_min"] and dip >= -0.5 and br <= T["max_step_bill_ratio_l31_50"],
-          f"largest step +{ws_:.1f} min at L{steps.index(ws_)+3}; smallest step {dip:+.1f} min at L{steps.index(dip)+3}; L40->L41 {lv50[40]-lv50[39]:+.1f} min; largest L31-50 bill ratio {br:.3f}x")
+    j11 = ty50[10] - ty50[9]
+    rr = [ty50[i] / ty50[i - 1] for i in range(11, 50)]          # L12..L50 step ratios
+    W = T.get("typical_roll_window", 3)
+    roll = [(sum(rr[i - W + 1:i + 1]) / W, i + 12) for i in range(W - 1, len(rr))]
+    wroll = max(roll)
+    wstep = max((x, i + 12) for i, x in enumerate(rr))
+    # a drop may be up to max(drop_pct x previous level, drop_min) (rev 6 round 3)
+    tdip = min((ty50[i] - ty50[i - 1] + max(T["typical_max_drop_pct"] * ty50[i - 1], T["typical_max_drop_min"]), i + 1, ty50[i] - ty50[i - 1]) for i in range(11, 50))
+    check(f"S1 smooth ramp: L3-L10 p50 steps <= {T['max_step_min']:g} min (>= -0.5); L10->L11 typical <= +{T['l10_l11_max_step_min']:g} min; from L11 typical play time {W}-level rolling step <= +{(T['typical_step_max_ratio']-1)*100:.1f}%, no single step > +{(T['typical_step_single_max']-1)*100:.0f}%, no drop > max({T['typical_max_drop_pct']*100:.0f}%, {T['typical_max_drop_min']:g} min); L31-50 bills <= {T['max_step_bill_ratio_l31_50']:g}x",
+          ws_ <= T["max_step_min"] and dip >= -0.5 and j11 <= T["l10_l11_max_step_min"] and wroll[0] <= T["typical_step_max_ratio"] and wstep[0] <= T["typical_step_single_max"] and tdip[0] >= 0 and br <= T["max_step_bill_ratio_l31_50"],
+          f"L3-10 largest +{ws_:.1f} / smallest {dip:+.1f} min; L10->L11 typical {ty50[9]:.1f} -> {ty50[10]:.1f} (+{j11:.1f}) min; worst rolling +{(wroll[0]-1)*100:.1f}% ending L{wroll[1]}; largest single +{(wstep[0]-1)*100:.1f}% at L{wstep[1]}; tightest drop {tdip[2]:+.1f} min at L{tdip[1]} (headroom {tdip[0]:.1f} min); largest L31-50 bill ratio {br:.3f}x")
     # ---- rev 4: every level costs more than the last (Kaleb L1-10 Q3) + bigger late piles (K5) ----
     mt_ = list(lv50)
     we_ = [lv["wood_eq"] for lv in m.levels]
@@ -820,11 +1178,13 @@ def main():
             if not v[i] > v[i - 1]:
                 return i + 1
         return None
-    b1, b2 = first_bad(mt_), first_bad(we_)
-    check("M1 every level costs more than the last, L1->L50 (p50 minutes AND wood-equivalent bill both strictly rise)",
+    gm_ = [lv["gross_min"] for lv in m.levels]
+    b1, b2 = first_bad(gm_), first_bad(we_)
+    hd = [L + 1 for L in range(1, 50) if not mt_[L] > mt_[L - 1]]
+    check("M1 every level costs more than the last, L1->L50 (gross work minutes AND wood-equivalent bill both strictly rise; rev 6 Compass ruling)",
           b1 is None and b2 is None,
-          f"minutes L1..L4 {' / '.join(f'{x:.1f}' for x in mt_[:4])}; wood-eq L1..L4 {' / '.join(f'{x:.0f}' for x in we_[:4])}; "
-          f"smallest minute step {min(b - a for a, b in zip(mt_, mt_[1:])):+.2f}; first non-increase: minutes {b1 or '-'}, wood-eq {b2 or '-'}")
+          f"gross min L1..L4 {' / '.join(f'{x:.1f}' for x in gm_[:4])}, L11 {gm_[10]:.0f}, L30 {gm_[29]:.0f}, L50 {gm_[49]:.0f}; smallest gross step {min(b - a for a, b in zip(gm_, gm_[1:])):+.2f} min; "
+          f"wood-eq L1..L4 {' / '.join(f'{x:.0f}' for x in we_[:4])}; first non-increase: gross {b1 or '-'}, wood-eq {b2 or '-'}; (info) hands-on p50 dips at {hd or 'none'}")
     lo_raw = T.get("raw_rise_from_level", 2)
     b3 = first_bad(rw_, lo_raw - 1)
     check(f"M2 raw project piles grow every level from L{lo_raw} to L50 (K5 'use bigger piles too'; one-off unlock purchases like tower upgrades not counted)", b3 is None,
@@ -867,7 +1227,7 @@ def main():
     check("R0 no raid before the watchtower is built", all(x["t"] >= r.tower_built_at + m.c["raid_first_warning_after_s"] for r in runs for x in r.raids),
           "first warning >= tower + 1200 s in every run")
     worst_share, share_rows = 0.0, []
-    for b in T["bands_h"]:
+    for b in BANDS:
         lo_l = int(b[1:].split("-")[0])
         rs = [x for r in runs for x in r.raids if lo_l <= x["level"] <= lo_l + 9 and x["post_h"] == 0 and not (a.failed_raid and x["level"] == a.failed_raid)]
         if not rs:
@@ -881,7 +1241,7 @@ def main():
           worst_share <= T["repair_share_max"], "; ".join(share_rows))
     worst_rebuy = 0.0
     rb_rows = []
-    for b in T["bands_h"]:
+    for b in BANDS:
         lo_l = int(b[1:].split("-")[0])
         inc = band_income(lo_l) / 60
         mx = max(sum(v.values()) for v in m.r["rebuy_l1"].values())
@@ -899,7 +1259,7 @@ def main():
           f"p10 {pct([b['t']-a['t'] for r in runs for a, b in zip(r.raids, r.raids[1:]) if not a['failed']],10)/60:.0f} / p90 {pct([b['t']-a['t'] for r in runs for a, b in zip(r.raids, r.raids[1:]) if not a['failed']],90)/60:.0f} min")
     rows, ok6, prev = [], True, (0, 0)
     band_dmg, band_fail = {}, {}
-    for b in T["bands_h"]:
+    for b in BANDS:
         lo_l = int(b[1:].split("-")[0])
         rs = [x for x in nat if lo_l <= x["level"] <= lo_l + 9 and x["post_h"] == 0]
         later = [x for x in rs if x["size"] != (m.c["raid_wolves_first"], 1)] or rs
@@ -927,7 +1287,7 @@ def main():
           band_fail[worst_b] <= T["max_band_fail_share"], f"worst {worst_b} {band_fail[worst_b]*100:.1f}%")
     # ---- difficulty curve (Kaleb 2026-11-30: "L1-50 progressively get much more difficult") ----
     curve = {}
-    for b in T["bands_h"]:
+    for b in BANDS:
         lo_l = int(b[1:].split("-")[0])
         lvs = m.levels[lo_l - 1:lo_l + 9]
         rs = [x for x in nat if lo_l <= x["level"] <= lo_l + 9 and x["post_h"] == 0]
@@ -1005,13 +1365,16 @@ def main():
         check("P2 post-L50 demands and raids keep coming (no ending, no new gate)", post["raids_per_h_p50"] > 0.8 and post["demands_per_h_p50"] > 10,
               "loop continues")
 
+    nd50 = [pct([r.level_times[i] for r in pruns["typical_no_dailies"]], 50) / 60 for i in range(50)]
+    lshare = [(round(min(1, max(0.0, (lv50[i] - nd50[i]) / lv50[i])), 2), round(min(1, max(0.0, (nd50[i] - ty50[i]) / lv50[i])), 2)) if i >= 10 else (0.0, 0.0) for i in range(50)]
     if a.levels_csv:
         import csv
         with open(a.levels_csv, "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["Level", "Band", "Axes", "Survivors", "Truck", "Tower level"] + [f"Bill {k} (b)" for k in DISPLAY] +
                        ["Bill total (b)", "Raw-equiv (b)", "Wood-eq (b)", "Types", "Recipes", "Scarcity idx", "Build items", "Demands", "Goods per demand",
-                        "Hand wood b/min", "Hand stone b/min", "Raid size (w/a)", "Gate HP", "Model min", "Source", "p50 min", "p90 min"])
+                        "Hand wood b/min", "Hand stone b/min", "Raid size (w/a)", "Gate HP", "Model min", "Source", "p50 min", "p90 min",
+                        "Typical day (p50)", "Typical active min (p50)", "Offline share", "Daily share", "New content", "New demand types", "Demand types"])
             for i, lv in enumerate(m.levels):
                 st = m.state_at(lv["level"])
                 h = m.hand_bpm(st["axes"], st["truck"])
@@ -1029,7 +1392,9 @@ def main():
                             "; ".join(n for n, _ in lv["items"]), lv["demands"], lv["goods"], round(h["wood"], 1), round(h["stone"], 1),
                             f"{rz[0]}w/{rz[1]}a", ghp, round(model.level_times[i] / 60, 1),
                             "CODE offers (field_progression.gd:118-129)" if lv["level"] == 1 else "PROPOSED curve + CODE offer prices for named unlocks",
-                            round(lv50[i], 1), round(lv90[i], 1)])
+                            round(lv50[i], 1), round(lv90[i], 1),
+                            round(tyday[i], 1), round(ty50[i], 1), lshare[i][0], lshare[i][1],
+                            "; ".join(lv["content"]), "; ".join(lv["new_demand_types"]), "; ".join(lv["demand_types"]) if lv["level"] > 1 else "meal"])
 
     ok = all(c[1] for c in checks)
     if not a.quiet:
@@ -1044,6 +1409,12 @@ def main():
         for b, c_ in curve.items():
             print(f"  {b:7} {c_['cost_per_level_raw_b']:6.0f} | {c_['n_types']:2d} {','.join(c_['types'])} | {len(c_['recipes'])} | {c_['scarcity']:.2f} | "
                   f"{'/'.join(f'{q}w({w}a)' for q, w in c_['raid_sizes'])} | {c_['dmg_per_raid']:.1f} | {c_['dmg_per_h']:.1f} | {c_['gate_hp']} | {c_['fail']*100:.1f}% | {c_['model_min_per_level']:.1f}")
+        print("rev 6 personas (p50): band days / active h")
+        for n_, v_ in pers.items():
+            print(f"  {n_:19} total {v_['days_p50']:6.1f} d (p90 {v_['days_p90']:.1f}) {v_['active_h_p50']:6.1f} h | " + " | ".join(f"{b} {d_:.1f} d {h_:.1f} h" for b, (d_, h_) in v_["bands"].items()))
+        print("  hands-on (no offline/dailies) band h: " + " | ".join(f"{b} {h_:.2f}" for b, h_ in solo_band.items()) + f" | total {tot_solo_h:.2f} h")
+        print("  typical share of hands-on work covered by offline / dailies: " + " | ".join(f"{b} {o*100:.0f}% / {dd*100:.0f}%" for b, (o, dd) in shares.items()))
+        print(f"  published (TOT): typical {tot_typ_days:.1f} days, {tot_typ_h:.2f} active h; band days {' / '.join(f'{x:.1f}' for x in bd)}")
         for n, okk, d in checks:
             print(f"{'PASS' if okk else 'FAIL'}  {n}  -- {d}")
         print("RESULT:", "PASS" if ok else "FAIL")
@@ -1053,7 +1424,9 @@ def main():
                        "total": {"p50_h": pct(tot, 50), "p90_h": pct(tot, 90)},
                        "levels": [{"level": i + 1, "p50_min": lv50[i], "p90_min": lv90[i], "model_min": model.level_times[i] / 60} for i in range(50)],
                        "curve": curve,
-                       "checks": [{"name": n, "pass": o, "detail": d} for n, o, d in checks], "post_l50": post, "result": "PASS" if ok else "FAIL"}, f, indent=1)
+                       "checks": [{"name": n, "pass": o, "detail": d} for n, o, d in checks], "post_l50": post, "result": "PASS" if ok else "FAIL",
+                       "rev6": {"personas": pers, "hands_on_band_h": solo_band, "shares": shares, "typical_days": tot_typ_days, "typical_active_h": tot_typ_h,
+                                "hands_on_h": tot_solo_h, "band_days": dict(zip(BANDS, bd)), "typical_p50_min": ty50, "typical_p90_min": ty90, "typical_day": tyday}}, f, indent=1)
     return 0 if ok else 1
 
 

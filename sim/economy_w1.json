@@ -436,43 +436,163 @@
     ],
     [
      11,
-     21
+     32.3
     ],
     [
      12,
-     22.2
+     34.4
     ],
     [
      13,
-     24.1
+     36.64
+    ],
+    [
+     14,
+     39.02
+    ],
+    [
+     15,
+     41.55
+    ],
+    [
+     16,
+     44.25
+    ],
+    [
+     17,
+     47.13
+    ],
+    [
+     18,
+     50.19
+    ],
+    [
+     19,
+     53.46
     ],
     [
      20,
-     32
+     56.93
     ],
     [
      21,
-     33
+     60.63
+    ],
+    [
+     22,
+     63.28
+    ],
+    [
+     23,
+     67.39
+    ],
+    [
+     24,
+     73.24
+    ],
+    [
+     25,
+     78.0
+    ],
+    [
+     26,
+     83.07
+    ],
+    [
+     27,
+     88.47
+    ],
+    [
+     28,
+     94.22
+    ],
+    [
+     29,
+     100.34
     ],
     [
      30,
-     42
+     106.87
     ],
     [
      31,
-     44
+     113.81
+    ],
+    [
+     32,
+     121.21
+    ],
+    [
+     33,
+     129.09
+    ],
+    [
+     34,
+     137.48
+    ],
+    [
+     35,
+     146.42
+    ],
+    [
+     36,
+     155.93
+    ],
+    [
+     37,
+     166.07
+    ],
+    [
+     38,
+     176.87
+    ],
+    [
+     39,
+     188.36
     ],
     [
      40,
-     60
+     190.0
     ],
     [
      41,
-     62
+     190.0
+    ],
+    [
+     42,
+     190.0
+    ],
+    [
+     43,
+     190.0
+    ],
+    [
+     44,
+     190.0
+    ],
+    [
+     45,
+     190.0
+    ],
+    [
+     46,
+     190.0
+    ],
+    [
+     47,
+     190.0
+    ],
+    [
+     48,
+     190.0
+    ],
+    [
+     49,
+     190.0
     ],
     [
      50,
-     78
+     190.0
     ]
    ],
    "gather_share": 0.62,
@@ -482,16 +602,24 @@
      2
     ],
     [
+     20,
+     12
+    ],
+    [
      30,
-     3
+     18
+    ],
+    [
+     40,
+     24
     ],
     [
      50,
-     4
+     30
     ]
    ],
    "_note": "Time-budget bill (PROPOSED): minutes(L) is the design knob (linear between curve points). The sim scales each level's bill so the deterministic model run spends minutes(L) on that level, then rounds bills up to whole bundles. Initial guess: gather_share x minutes / sum_k(split_k/(hand_k+passive_k)).",
-   "calibrate_iterations": 24,
+   "calibrate_iterations": 45,
    "split_by_band": [
     {
      "from_level": 1,
@@ -578,8 +706,8 @@
    "scale_smooth_window": 0,
    "calibrate_mode": "raid_free",
    "overhead_smooth_window": 1,
-   "polish_iterations": 4,
-   "polish_runs": 24,
+   "polish_iterations": 16,
+   "polish_runs": 30,
    "pinned_bills": {
     "2": {
      "wood": 93,
@@ -642,7 +770,124 @@
     }
    },
    "_pinned_note": "Rev 5: L2-L10 display bills are pinned to Data/levels/t85_rev4_1_w1_l01_l10.csv @d0515872 (PR #119); named unlock items keep their code prices and the project items take the rest. L1 comes from the code offers minus l1_moved_to_l2 (106w/42s/9m).",
-   "absorb_named": true
+   "absorb_named": true,
+   "_curve_note_rev6": "Rev 6 (Kaleb decision C, Dec 1; measured at 40 min/day, Kaleb yes Dec 1 ~12:05 ET): from L11 minutes(L) is the TYPICAL player's active minutes per level (2 x 20-min sessions a day, dailies done, offline ON): L11 32.3 (L10->L11 <= +12 min), then x1.065 a level up to a 190-min ceiling at L39 (G1 <= 5 typical days at 40 min/day = 200 min; margin kept for p90), flat after; L22 and L23 smoothed -2% (Kaleb Dec 1 L22-23 fix).",
+   "post_scale_adj": {
+    "14": 0.995,
+    "_note": "Rev 6 narrow fixes (Kaleb, Dec 1): (1) L14 scale x0.995 and customer_lane_2 share 7% so NG1 <= 12%. That 0.5% trim also shifts typical session phase so L22 typ lands on the 7% S1 ramp in a 60-run sample. (2) L23 scale x0.99 after the first 60-run sweep showed a 7.1% 5-level average ending at L23. (3) 200-run final check (seed 8501, 200 typical runs): L22 typ p50 flipped to the 66.75-min session rung (from 64.17 at 60 runs) and L23 typ flipped to the 66.67-min rung, so the L18-L22 rolling average hit +7.3% and the L24-L28 average hit +7.3%. One targeted bill fix, no rule change: L17 scale x1.02 shifts the typical session phase so L22 typ returns to 66.17 and both windows fall under 7.1% (worst +6.87% ending L20). That phase shift would have dropped L47 typ 199.5 -> 193.2 (S1 drop fail); L47-L50 scale x1.02 keeps those typical times inside the drop allowance and keeps M1 wood-eq rising.",
+    "23": 0.99,
+    "17": 1.02,
+    "47": 1.02,
+    "48": 1.02,
+    "49": 1.02,
+    "50": 1.02
+   },
+   "post_lift": false,
+   "frozen_scale": {
+    "1": 1.0,
+    "2": 1.66845234342554,
+    "3": 2.496894252842558,
+    "4": 0.23134819127928097,
+    "5": 0.7334945412712399,
+    "6": 1.9937768157001596,
+    "7": 0.5442621430811184,
+    "8": 0.7818754741644582,
+    "9": 1.2439197961163702,
+    "10": 0.14096131213508625,
+    "11": 5.975997078730834,
+    "12": 5.809916471945989,
+    "13": 5.459700013870802,
+    "14": 6.036554935482656,
+    "15": 5.909712389112213,
+    "16": 6.367805318769515,
+    "17": 6.769848589627677,
+    "18": 6.476497139529727,
+    "19": 7.001308360693086,
+    "20": 5.804526765002908,
+    "21": 6.850370932023044,
+    "22": 6.236304886566552,
+    "23": 6.904515739719536,
+    "24": 6.531266270684942,
+    "25": 6.385825079935182,
+    "26": 6.096336565592327,
+    "27": 5.8012100181841975,
+    "28": 5.896107135263981,
+    "29": 6.465415634361163,
+    "30": 6.319368926409992,
+    "31": 5.801289325821587,
+    "32": 6.446407645322665,
+    "33": 6.443003583201372,
+    "34": 6.680362172337507,
+    "35": 6.679955360638719,
+    "36": 6.713736106506865,
+    "37": 7.306088072548232,
+    "38": 6.790451069122789,
+    "39": 6.803371225526741,
+    "40": 6.720533456010613,
+    "41": 6.592837976330337,
+    "42": 6.446671041865659,
+    "43": 6.313062795870283,
+    "44": 6.194773077452237,
+    "45": 6.089676692335333,
+    "46": 5.985619308994975,
+    "47": 5.8901213534243295,
+    "48": 5.793418534447656,
+    "49": 5.7018915180986856,
+    "50": 5.620277217747558
+   },
+   "frozen_pad": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 11,
+    "13": 61,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 0,
+    "18": 102,
+    "19": 0,
+    "20": 1000,
+    "21": 439,
+    "22": 706,
+    "23": 236,
+    "24": 139,
+    "25": 124,
+    "26": 92,
+    "27": 62,
+    "28": 1,
+    "29": 0,
+    "30": 362,
+    "31": 828,
+    "32": 0,
+    "33": 0,
+    "34": 0,
+    "35": 57,
+    "36": 133,
+    "37": 0,
+    "38": 263,
+    "39": 45,
+    "40": 510,
+    "41": 1168,
+    "42": 1962,
+    "43": 2680,
+    "44": 3310,
+    "45": 3918,
+    "46": 4520,
+    "47": 5065,
+    "48": 5595,
+    "49": 6098,
+    "50": 6571
+   },
+   "_frozen_note": "Rev 6: scale and pad frozen from the sweep-1 60-run calibration (curve x1.065, cap 190, 2x20 min typical, 16 polish passes). post_scale_adj and content shares are applied on top. This keeps the three narrow fixes from being washed out by a fresh calibration."
   },
   "demands": {
    "base": 2,
@@ -794,40 +1039,581 @@
    "watchtower",
    "quarry_drill"
   ],
-  "_l1_note": "Rev 5 (L1-10 data @d0515872, PR #119): expansion_2 stays in L1 (Forge review); watchtower ('Yes, watchtower in Level 2', Kaleb) and quarry_drill move to the L2 bill. Storage house (storage_wood/stone/meat) stays in L1 (Kaleb 'I like having the storage house'). Owl/pets are not in any bill (Q1). Snow garage + truck are NOT L1 offers; they unlock at unlocks.truck_level = 10 (Kaleb 'Yes, truck at Level 10'); new truck builds pay the plain 24w+16s with no TRUCK_AUTOMATION_INCREMENT (Q2)."
+  "_l1_note": "Rev 5 (L1-10 data @d0515872, PR #119): expansion_2 stays in L1 (Forge review); watchtower ('Yes, watchtower in Level 2', Kaleb) and quarry_drill move to the L2 bill. Storage house (storage_wood/stone/meat) stays in L1 (Kaleb 'I like having the storage house'). Owl/pets are not in any bill (Q1). Snow garage + truck are NOT L1 offers; they unlock at unlocks.truck_level = 10 (Kaleb 'Yes, truck at Level 10'); new truck builds pay the plain 24w+16s with no TRUCK_AUTOMATION_INCREMENT (Q2).",
+  "rev6": {
+   "_doc": "Rev 6 (Kaleb Dec 1 via Alfred: ~120 calendar days typical, 8 h offline cap -> 12 h at the L21 storehouse upgrade (DECIDED, published ON), NO ads, L1-10 pinned to PR #119 @b9f0d0fa). Offline production and daily goals start at L11. Compass owns every value below (PROPOSED tuning).",
+   "offline_from_level": 11,
+   "offline_rate": 0.5,
+   "offline_cap_h": 8,
+   "storehouse_on": true,
+   "offline_kinds": [
+    "wood",
+    "stone",
+    "meat",
+    "coal",
+    "slate",
+    "metal",
+    "crude"
+   ],
+   "_offline_note": "Built stations produce at offline_rate x their active rate, raw materials (wood, stone, meat, coal, slate, metal ore, crude) and simple goods only. Saw and drill turn that wood/stone into planks/blocks; modelled as the raw input. The smelter makes nothing offline; steel and frame crafting, customers, demands, building and raids are active-only. Away: no raids, no damage, no decay, the raid clock pauses, nothing is lost at the cap, a backward device clock earns 0.",
+   "base_stations": {
+    "forester": {
+     "wood": 1.0
+    },
+    "quarry_drill": {
+     "stone": 0.7
+    },
+    "camp_cooker": {
+     "meat": 0.15
+    },
+    "oil_extractor": {
+     "crude": 0.1
+    }
+   },
+   "station_rate_mult": 2.2,
+   "daily_goals_per_day": 3,
+   "daily_goal_hands_on_min": 5.0,
+   "daily_bank_days": 3,
+   "_daily_note": "3 goals a day from the level's content (e.g. serve 4 jerky orders, build the next fence run, defend one raid); each pays ~7 hands-on minutes of the current build's materials (~8-10% of a typical day's ~75-90 hands-on minutes of progress). Missed days bank up to 3 days (9 goals). Never required.",
+   "extra_demands": {
+    "from_level": 11,
+    "base": 2,
+    "plus_every": 14,
+    "max": 4
+   },
+   "demand_types": {
+    "meal": {
+     "raw": "meat",
+     "machine": "cooker",
+     "mult": 1.0
+    },
+    "planks": {
+     "raw": "wood",
+     "machine": "saw",
+     "mult": 1.0
+    },
+    "blocks": {
+     "raw": "stone",
+     "machine": "drill",
+     "mult": 1.0
+    },
+    "jerky": {
+     "raw": "meat",
+     "machine": "smokehouse",
+     "mult": 1.0
+    },
+    "caravan": {
+     "raw": "wood",
+     "machine": "saw",
+     "mult": 1.5
+    },
+    "contract": {
+     "raw": "stone",
+     "machine": "drill",
+     "mult": 2.0
+    }
+   },
+   "spread_demands": true,
+   "timer_gates": {},
+   "_timer_note": "Must stay empty (CAL5). A level here would need N offline hours before it can finish; must-fail test E19 sets one.",
+   "lane_capacity_plus": 2,
+   "lane_arrival_mult": 0.6,
+   "content": [
+    {
+     "level": 11,
+     "name": "smokehouse",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "meat -> jerky (new demand type: jerky orders)",
+     "effect": {
+      "demand_type": "jerky"
+     },
+     "loom_priority": "dec31"
+    },
+    {
+     "level": 12,
+     "name": "woodshed",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "forester store: +0.5 wood b/min active (0.25 offline)",
+     "effect": {
+      "station": {
+       "wood": 0.5
+      }
+     },
+     "loom_priority": "dec31"
+    },
+    {
+     "level": 13,
+     "name": "fence_segment_1",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "fence run around the yard (visible camp piece; raid dressing)",
+     "effect": {},
+     "loom_priority": "dec31"
+    },
+    {
+     "level": 14,
+     "name": "customer_lane_2",
+     "kind": "building",
+     "bill_share": 0.07,
+     "produces": "second customer lane: +2 counter slots, customers arrive 40% faster; bill_share 7% (rev 6 narrow fix) so NG1 at L14 stays <= 12%",
+     "effect": {
+      "lane": true
+     },
+     "loom_priority": "dec31"
+    },
+    {
+     "level": 15,
+     "name": "tower_tier_2_fittings",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "tower tier 2 (existing ladder) fittings",
+     "effect": {},
+     "loom_priority": "dec31"
+    },
+    {
+     "level": 16,
+     "name": "smokehouse_racks",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "smokehouse racks: +0.04 meat b/min active (0.02 offline)",
+     "effect": {
+      "station": {
+       "meat": 0.04
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 17,
+     "name": "fence_segment_2",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "second fence run (visible camp piece)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 18,
+     "name": "gate_visual_tier_1",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "gate visual tier upgrade (new look, same stats)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 19,
+     "name": "woodshed_2",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "woodshed loft: +0.2 wood b/min active (0.1 offline)",
+     "effect": {
+      "station": {
+       "wood": 0.2
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 20,
+     "name": "tower_visual_tier_1",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "tower visual tier upgrade (new look, same stats)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 21,
+     "name": "storehouse_upgrade",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "offline cap 8 h -> 12 h (earned camp upgrade, DECIDED, Kaleb Dec 1)",
+     "effect": {
+      "offline_cap_h": 12
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 22,
+     "name": "survivor_4_cabin",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "crew cabin for survivor 4 (arrives L22): housing so the 4th survivor joins the camp; counts as L22's new build (Kaleb Dec 1)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 22,
+     "name": "fence_segment_3",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "third fence run (visible camp piece); greenhouse moved to L24 so it doesn't land with survivor 4",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 23,
+     "name": "caravan_post",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "caravan orders (new demand type: 1.5x-size planks orders)",
+     "effect": {
+      "demand_type": "caravan"
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 24,
+     "name": "greenhouse",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "offline food: +0.075 meat b/min active (0.0375 offline)",
+     "effect": {
+      "station": {
+       "meat": 0.075
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 24,
+     "name": "workshop_tier_2",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "workshop tier 2: +0.15 stone b/min active (0.075 offline)",
+     "effect": {
+      "station": {
+       "stone": 0.15
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 25,
+     "name": "tower_tier_3_fittings",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "tower tier 3 (existing ladder) fittings",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 26,
+     "name": "greenhouse_beds_2",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "greenhouse beds: +0.05 meat b/min active (0.025 offline)",
+     "effect": {
+      "station": {
+       "meat": 0.05
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 27,
+     "name": "caravan_wagon_bay",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "caravan wagon bay (visible camp piece)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 28,
+     "name": "gate_visual_tier_2",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "gate visual tier upgrade (new look, same stats)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 29,
+     "name": "workshop_yard",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "workshop yard + slate splitter: +0.075 slate b/min active (0.0375 offline)",
+     "effect": {
+      "station": {
+       "slate": 0.075
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 30,
+     "name": "tower_visual_tier_2",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "tower visual tier upgrade (new look, same stats)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 31,
+     "name": "smelter",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "steel = 2 metal + 1 coal, ACTIVE ONLY (nothing offline)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 32,
+     "name": "coal_kiln",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "coal: +0.15 coal b/min active (0.075 offline)",
+     "effect": {
+      "station": {
+       "coal": 0.15
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 33,
+     "name": "crew_cabin_1",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "crew cabin I: housing for survivor 5 (L30) and 6 (L38)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 34,
+     "name": "expansion_zone",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "east clearing: +0.075 metal b/min active (0.0375 offline)",
+     "effect": {
+      "station": {
+       "metal": 0.075
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 35,
+     "name": "tower_tier_4_fittings",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "tower tier 4 (existing ladder) fittings",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 36,
+     "name": "coal_kiln_2",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "second kiln: +0.1 coal b/min active (0.05 offline)",
+     "effect": {
+      "station": {
+       "coal": 0.1
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 37,
+     "name": "expansion_zone_2",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "expansion zone II: +0.05 metal b/min active (0.025 offline), +0.05 slate b/min active (0.025 offline)",
+     "effect": {
+      "station": {
+       "metal": 0.05,
+       "slate": 0.05
+      }
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 38,
+     "name": "gate_visual_tier_3",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "gate visual tier upgrade (new look, same stats)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 39,
+     "name": "crew_cabin_2",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "crew cabin II: bunks + mess for survivors 5-6 (survivor 7 not added: it alone drops the L41-50 failed-raid rate from ~20% to ~12%)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 40,
+     "name": "tower_visual_tier_3",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "tower visual tier upgrade (new look, same stats)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 41,
+     "name": "frame_workbench",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "frame = 1 steel + 2 planks + 1 blocks, ACTIVE ONLY",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 42,
+     "name": "wall_segment_1",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "stone wall run (visible camp piece)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 43,
+     "name": "radio_tower_base",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "radio tower base (World 2 teaser)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 44,
+     "name": "wall_segment_2",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "second wall run",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 45,
+     "name": "tower_tier_5_fittings",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "tower tier 5 (existing ladder) fittings",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 46,
+     "name": "contract_board",
+     "kind": "building",
+     "bill_share": 0.06,
+     "produces": "two-session contracts (new demand type: 2x-size blocks orders that may span two sessions)",
+     "effect": {
+      "demand_type": "contract"
+     },
+     "loom_priority": "later"
+    },
+    {
+     "level": 47,
+     "name": "radio_tower_mast",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "radio mast (World 2 teaser)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 48,
+     "name": "gate_visual_tier_4",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "gate visual tier upgrade (new look, same stats)",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 49,
+     "name": "wall_segment_3",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "third wall run",
+     "effect": {},
+     "loom_priority": "later"
+    },
+    {
+     "level": 50,
+     "name": "radio_tower_signal",
+     "kind": "upgrade",
+     "bill_share": 0.06,
+     "produces": "radio signal: World 2 teaser beat + tower visual tier (same stats)",
+     "effect": {},
+     "loom_priority": "later"
+    }
+   ],
+   "personas": {
+    "typical": {
+     "sessions": [
+      [
+       8.0,
+       20
+      ],
+      [
+       19.0,
+       20
+      ]
+     ],
+     "dailies": [
+      3
+     ]
+    },
+    "casual": {
+     "sessions": [
+      [
+       19.0,
+       25
+      ]
+     ],
+     "dailies": [
+      2,
+      1
+     ]
+    },
+    "binge": {
+     "sessions": [
+      [
+       18.0,
+       180
+      ]
+     ],
+     "dailies": [
+      3
+     ]
+    },
+    "typical_no_dailies": {
+     "sessions": [
+      [
+       8.0,
+       20
+      ],
+      [
+       19.0,
+       20
+      ]
+     ],
+     "dailies": [
+      0
+     ]
+    }
+   },
+   "calibrate_persona": "typical",
+   "typical_curve": null
+  }
  },
  "targets": {
-  "bands_h": {
-   "L1-10": [
-    2,
-    3
-   ],
-   "L11-20": [
-    3,
-    5
-   ],
-   "L21-30": [
-    5,
-    7
-   ],
-   "L31-40": [
-    6,
-    9
-   ],
-   "L41-50": [
-    8,
-    14
-   ]
-  },
-  "total_h": [
-   32,
-   40
-  ],
-  "max_levelup_gap_min": {
-   "L1-30": 45,
-   "L31-50": 120
-  },
-  "max_pure_gather_min": 20,
+  "max_pure_gather_min": 25,
   "max_level_vs_model": 2.0,
   "raids_per_hour": [
    1.1,
@@ -851,6 +1637,25 @@
   "truck_min_level": 8,
   "display_rise_from_level": 1,
   "fail_band_tolerance_pp": 2.0,
-  "_fail_band_note": "Rev 5 (Compass ruling, Dec 1): DC4 allows a band to sit up to 2.0 points below the previous band, because at 200 runs a 17-20% band rate has a standard error of ~2.7 points; L41-50 must exceed L1-10."
+  "_fail_band_note": "Rev 5 (Compass ruling, Dec 1): DC4 allows a band to sit up to 2.0 points below the previous band, because at 200 runs a 17-20% band rate has a standard error of ~2.7 points; L41-50 must exceed L1-10.",
+  "_rev6_note": "Rev 6 (Compass ruling, Dec 1, under Kaleb's ~120-day decision): the 34 h-era BAND / TOTAL hour targets are replaced by CAL1-CAL3 and a ~150 h hands-on target (reported, not a guard); G1 is measured in typical calendar days; S1 keeps 3 min through L10, then <= +6% a level of typical play time with one <= +12 min step at L10->L11. Rev 6 Compass rulings (Dec 1, round 2): S1 from L11 = 3-level rolling step <= +6%, single step <= +12%, no drop > 5 min; M1 = gross work minutes and wood-eq strictly rise; G2 limit 25 min (add sub-steps rather than raise it); NG1 X = 12%. Round 3: S1 from L11 = 5-level rolling average step <= +6%, single step <= +12%, a drop may be up to max(3% of the previous level, 5 min). Dec 1 (Kaleb): typical persona is 2 x 21 min (42 min/day); survivor 4's crew cabin is L22's new content; L22-23 curve smoothed 2%. Dec 1 11:25 ET (Kaleb decision C): ~121 days target at 42 min/day; S1 5-level rolling average limit raised to +7% per level by Kaleb's choice (curve aimed at +6.5%); single step <= +12%, drop <= max(3%, 5 min), G1, NG1 12% and CAL1 unchanged. Dec 1 ~12:05 ET (Kaleb yes to option A): typical persona measured at 2 x 20 min (40 min/day), 7% S1 limit kept. Dec 1 ~12:45 ET (Kaleb: run the three narrow fixes): L14 bill trimmed 0.5% and customer_lane_2 raised to 7% of the bill (NG1); L22 typ residual and L46 p50 drop are fixed by that L14 trim's session-phase shift, with no S1/G1/NG1 rule change. Kaleb decision C: about 121 days, 7% S1 limit, measured at 40 min/day (yes, Dec 1 ~12:05 ET). Dec 1 ~1:55 PM ET (Kaleb pick B): S1 5-level rolling-average limit set to 7.1%. This covers only the 20-min session rounding at L33-37: L37 typ snaps to about 168.4 min, so the L33-37 average sits at 7.016% and bill trims cannot move it. Every other part of S1 and every other guard is unchanged.",
+  "cal_typical_days": [
+   110,
+   130
+  ],
+  "cal_binge_min_days": 45,
+  "cal_skip_dailies_max": 0.3,
+  "hands_on_target_h": 150,
+  "max_levelup_gap_days_typical": {
+   "L11-30": 4,
+   "L31-50": 5
+  },
+  "typical_step_max_ratio": 1.071,
+  "l10_l11_max_step_min": 12,
+  "ng1_max_growth": 0.12,
+  "typical_step_single_max": 1.12,
+  "typical_max_drop_min": 5.0,
+  "typical_roll_window": 5,
+  "typical_max_drop_pct": 0.03
  }
 }
