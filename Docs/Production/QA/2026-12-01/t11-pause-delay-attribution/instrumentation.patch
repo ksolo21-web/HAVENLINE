@@ -1,0 +1,27 @@
+--- field_camp_layout.gd
++++ field_camp_layout.gd
+@@ -39,6 +39,7 @@
+ # A paid site's original placement remains in use until native storage replies.
+ var placement := {}
+ var placement_submitted := false
++var qa_pause_phases:Dictionary={}
+ 
+ var graph_rects: Array[Rect2] = []
+ var graph := AStar2D.new()
+@@ -96,11 +97,16 @@
+ 		scheduler.request()
+ 	var defer_dirty: bool = scheduler.busy() and scheduler.dirty
+ 	if defer_dirty: scheduler.dirty = false
++	var worker_start:=Time.get_ticks_usec()
+ 	var result: Dictionary = method.call(_capture_placement)
++	var result_ready:=Time.get_ticks_usec()
+ 	if defer_dirty: scheduler.dirty = true
+ 	if result.is_empty(): return
+ 	world._save_outcome(result)
++	var outcome_done:=Time.get_ticks_usec()
+ 	finish_placement(result)
++	if sync:
++		qa_pause_phases={"wait_for_native_result_ms":(result_ready-worker_start)/1000.,"apply_save_result_ms":(outcome_done-result_ready)/1000.,"update_layout_hud_ms":(Time.get_ticks_usec()-outcome_done)/1000.}
+ 
+ func _capture_placement() -> Dictionary:
+ 	world.inventory.world_state = world.lifecycle.snapshot()
