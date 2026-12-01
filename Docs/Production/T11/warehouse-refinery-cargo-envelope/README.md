@@ -1,0 +1,9 @@
+# Warehouse refinery fit: full cargo envelope sweep
+
+Follow-up to 5cb4551a22503303db22903a141542ab7d71ff68. Exact baseline: PR #117 head 2d0dc4932bfaf3694cb1fc43d467539c094297b3, game tree 98452ed03810338e1c18132a50ea97e09cb99bc2, Godot 4.7.2 ed1daf0bf.
+
+The test uses the native loaded cargo meshes and actual cargo orientation from FieldConveyors._place_cargo. At nominal one-centimeter spacing it samples their warehouse inlet/outlet legs, bounds the posed cargo in a conservative AABB, and compares against the four refinery casing parts. This catches more than the centerline test: plank, block, and incoming-to-saw raw timber (wood) can overlap the refinery's envelope; the plank envelope still overlaps at its final shelf sample. The other four warehouse lanes have no sampled refinery overlap. This is a conservative geometric diagnostic, not triangle-level clipping, live collisions, a continuous proof between samples, or a normal-camera visual approval.
+
+A translation 0.60 m toward the warehouse front (+Z) is the only tested fixed shift that clears all seven conveyor envelopes with a 2 cm margin. No live object was moved. Smaller horizontal shifts, recessing, or lifting the same casing still conflict with at least one path at the offsets tested. Do not adopt the 0.60 m location solely from this result: verify the raw crude-drum bay, entry clearance and door sweep, refinery visibility/service and phone camera; it only clears the measured belts. A route-only change that retains the current plank drop-off pose would still leave the endpoint conflict. Either adjust the mounting or redesign the internal guide and plank drop-off together. No balances, recipe, game files or PR changes.
+
+Run `bash run.sh /path/to/HavenlineLevel1` after importing its assets. This uses a new disposable profile and writes a headless evidence log.

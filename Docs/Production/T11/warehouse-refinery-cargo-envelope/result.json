@@ -1,0 +1,81 @@
+{
+  "checkpoint": {
+    "candidate_refinery_shifts_m_vs_affected_lanes_with_2cm_margin": {
+      "[0.0, -0.38, 0.0]": [
+        "planks",
+        "blocks"
+      ],
+      "[0.0, 0.0, -0.3]": [
+        "planks",
+        "blocks",
+        "stone",
+        "wood"
+      ],
+      "[0.0, 0.0, -0.6]": [
+        "blocks",
+        "stone",
+        "wood"
+      ],
+      "[0.0, 0.0, 0.3]": [
+        "planks",
+        "blocks",
+        "wood"
+      ],
+      "[0.0, 0.0, 0.6]": [],
+      "[0.0, 0.65, 0.0]": [
+        "wood"
+      ]
+    },
+    "native_envelope_samples": {
+      "blocks": {
+        "colliding": 58,
+        "samples": 114,
+        "touches_first_sample": true,
+        "touches_last_sample": false
+      },
+      "meal_to_store": {
+        "colliding": 0,
+        "samples": 79,
+        "touches_first_sample": false,
+        "touches_last_sample": false
+      },
+      "meat": {
+        "colliding": 0,
+        "samples": 299,
+        "touches_first_sample": false,
+        "touches_last_sample": false
+      },
+      "planks": {
+        "colliding": 71,
+        "samples": 71,
+        "touches_first_sample": true,
+        "touches_last_sample": true
+      },
+      "stone": {
+        "colliding": 0,
+        "samples": 93,
+        "touches_first_sample": false,
+        "touches_last_sample": false
+      },
+      "stored_meal": {
+        "colliding": 0,
+        "samples": 82,
+        "touches_first_sample": false,
+        "touches_last_sample": false
+      },
+      "wood": {
+        "colliding": 76,
+        "samples": 174,
+        "touches_first_sample": true,
+        "touches_last_sample": false
+      }
+    }
+  },
+  "checks": {
+    "both incoming finished resource model envelopes cross the native refinery": true,
+    "five actual model-space ports are distinct on three warehouse faces": true,
+    "northward and southward straight shifts each need their own compatibility check": true,
+    "paid native camp builds all eight conveyor routes": true,
+    "raw-meat dock is a separate routed mouth, not a label on the utility port": true
+  }
+}
