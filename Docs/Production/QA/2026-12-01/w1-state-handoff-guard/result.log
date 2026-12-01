@@ -1,0 +1,15 @@
+RESULT: PASS
+PASS: current draft and previous real revision negative control
+PASS: catches start-owned axe
+PASS: catches repeat axe
+PASS: catches unfunded axe
+PASS: catches obsolete late repair exception
+PASS: catches lost truck across seam
+RESULT: PASS (7 checks)
+FAIL: L1–10: repair policy must charge for all damage
+FAIL: L11–50: repair policy must charge for all damage
+FAIL: L3→L4: state differs for axes
+FAIL: L4: orbit_upgrade_5 must advance 3→5
+FAIL: L7→L8: state differs for axes
+FAIL: L8: orbit_upgrade_7 must advance 5→7
+RESULT: FAIL
