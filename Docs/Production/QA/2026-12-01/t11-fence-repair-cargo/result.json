@@ -1,0 +1,41 @@
+{
+  "result": "PASS",
+  "total_checks": 14,
+  "fresh_process": true,
+  "runs": [
+    {
+      "checkpoint": {
+        "sha": "00c65b5fce5a5714152b7d22dfdcbde991c975d33a714127928b7a13bb3ab233",
+        "shelf_wood": 1,
+        "stone": 0,
+        "wood": 0
+      },
+      "checks": {
+        "a wolf arriving before commit aborts with no debit or restored barrier": true,
+        "fresh confirmation has the identical bill bound to the new journal": true,
+        "native carry pipeline launches one wood into a live shelf flight": true,
+        "native damage opens a traversable gap": true,
+        "native lock rejection leaves collision, damage, wallet and journal unchanged": true,
+        "old repair confirmation is stale even though the fence and bill are unchanged": true,
+        "repair is rejected precisely as busy without changing the wall, in-flight bundle, carried stock, or save": true,
+        "replaying the original confirmation cannot pay twice": true,
+        "successful native retry restores the barrier and charges exactly once": true,
+        "uninterrupted native flight lands once and changes the durable save": true,
+        "warm native checkpoint has an exact feasible eight-wood three-stone quote": true
+      }
+    },
+    {
+      "checkpoint": {
+        "sha": "00c65b5fce5a5714152b7d22dfdcbde991c975d33a714127928b7a13bb3ab233",
+        "shelf_wood": 1.0,
+        "stone": 0.0,
+        "wood": 0.0
+      },
+      "checks": {
+        "fresh process preserves the deposited wood separately from the repair debit": true,
+        "fresh process restores one bill and exact remaining stock": true,
+        "fresh process restores the same journal and repaired collision": true
+      }
+    }
+  ]
+}
