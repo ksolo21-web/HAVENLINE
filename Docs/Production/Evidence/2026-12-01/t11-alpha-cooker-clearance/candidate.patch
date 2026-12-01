@@ -1,0 +1,40 @@
+--- field_camp_layout.gd
++++ field_camp_layout.gd
+@@ -375,8 +375,37 @@
+ 			if not is_instance_valid(walker) or not walker.is_visible_in_tree(): continue
+ 			var feet := Rect2(xz(walker.global_position),Vector2(.001,.001))
+ 			if _intersects(body,id==Rules.HEARTH,feet,float(world.layout.actor_radius)+.07): return "Someone is standing here"
++		# The cooker's authored guard is an axis-aligned box. A wolf's
++		# grounded horizontal torso can reach past its root marker.
++		if id == "camp_cooker":
++			for wolf in world.enemies:
++				if is_instance_valid(wolf) and wolf.is_visible_in_tree() and _wolf_torso_overlaps_cooker(wolf,body):
++					return "Someone is standing here"
+ 	return ""
+ 
++func _wolf_torso_overlaps_cooker(wolf, footprint:Rect2) -> bool:
++	if not is_instance_valid(wolf.body) or wolf.body.collision_layer==0: return false
++	var cooker_shape:=world.lakeshore.guard.get_child(0) as CollisionShape3D
++	var box:=cooker_shape.shape as BoxShape3D
++	var torso:=wolf.body.get_child(0) as CollisionShape3D
++	if torso==null or torso.disabled or not torso.shape is CapsuleShape3D: return false
++	var shape:=torso.shape as CapsuleShape3D
++	var axis:=torso.global_basis.y
++	# These native torso shapes are horizontal and uniformly scaled.
++	if absf(axis.normalized().y)>.001: return false
++	var radius:=shape.radius*torso.global_basis.x.length()
++	var height_gap:=maxf(0.,absf(torso.global_position.y-cooker_shape.global_position.y)-box.size.y*.5)
++	if height_gap>=radius: return false
++	var reach:=sqrt(maxf(0.,radius*radius-height_gap*height_gap))
++	var a:=xz(torso.global_position-axis*(shape.height*.5-shape.radius))
++	var b:=xz(torso.global_position+axis*(shape.height*.5-shape.radius))
++	if footprint.has_point(a) or footprint.has_point(b): return true
++	var corners_:PackedVector2Array=corners(footprint)
++	for i in corners_.size():
++		var closest:=Geometry2D.get_closest_points_between_segments(a,b,corners_[i],corners_[(i+1)%4])
++		if closest[0].distance_squared_to(closest[1])<reach*reach: return true
++	return false
++
+ # A legal-looking gap can still trap a worker if two buildings pinch the
+ # only path to a loading face. Check the paid layout with a player-sized disc.
+ func _can_reach_working_sides(moving:String, at:Vector2, proposed:Dictionary) -> bool:
