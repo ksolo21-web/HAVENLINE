@@ -1,0 +1,102 @@
+{
+  "scope": "exact draft data only; no runtime, economy or test approval",
+  "sha256_l01_l10": "8df0b46b405727eb11acbc7c2d6ab11275960c4ddd4f1a6cf2f3d9ce088e6e8d",
+  "sha256_l11_l50": "7f1f6f7a4d9fa0104ebcb32f9690605e0be5bb8fddfee9ecfe45f5450e7a1787",
+  "structured_exit_levels": [
+    1,
+    50
+  ],
+  "levels_without_structured_exit": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "reused_recruit_offer": [
+    {
+      "level": 6,
+      "offer": "survivor_recruit",
+      "wood": 8,
+      "roster_before": 1,
+      "roster_after": 2
+    },
+    {
+      "level": 14,
+      "offer": "survivor_recruit",
+      "wood": 8,
+      "roster_before": 2,
+      "roster_after": 3
+    },
+    {
+      "level": 22,
+      "offer": "survivor_recruit",
+      "wood": 8,
+      "roster_before": 3,
+      "roster_after": 4
+    },
+    {
+      "level": 30,
+      "offer": "survivor_recruit",
+      "wood": 8,
+      "roster_before": 4,
+      "roster_after": 5
+    },
+    {
+      "level": 38,
+      "offer": "survivor_recruit",
+      "wood": 8,
+      "roster_before": 5,
+      "roster_after": 6
+    }
+  ],
+  "l49_to_l50_customer_reset_fixture": {
+    "check": "Prior-level customer fulfillment does not count against a new level's demands",
+    "setup": "L49 fully complete with 18 fulfilled demands, L50's four item receipts committed, L50 has fulfilled no demands",
+    "expectation": "No World 1 milestone until all 18 eligible L50 demands are fulfilled. At 18, record the milestone once and keep World 2 travel locked.",
+    "status": "proposed loader evidence; not executed"
+  }
+}
