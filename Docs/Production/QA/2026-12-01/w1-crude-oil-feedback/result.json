@@ -1,0 +1,731 @@
+{
+  "total_checks": 45,
+  "result": "PASS",
+  "cases": {
+    "normal": {
+      "route_checks": {
+        "all three touch routes reached the actual oil well on foot": true,
+        "all three trips returned through the east gate carrying actual crude": true,
+        "audio setting: each unmuted oil action starts its expected cue on the same simulation tick; mute starts none": true,
+        "caption setting: every extraction, crude delivery and refinery completion uses the distinct text and live region, or is hidden when disabled": true,
+        "captions: all oil events sampled before their displays expire": true,
+        "crude ids came from actual world drops and no extra plot purchase": true,
+        "native journal committed without failure": true,
+        "native pry reduced oil well stock and player picked up each physical crude": true,
+        "only prerequisite sites staged; no oil, fuel, coal, truck, or prior refinery cycle": true,
+        "real storehouse refined every extracted drum before truck ownership and with zero coal": true,
+        "the native ledger records one distinct fuel output per drum": true,
+        "three exact extraction, landing, deposit, and refinery events in causal order": true
+      },
+      "cold_checks": {
+        "all three refined receipts retained with no phantom fourth output": true,
+        "fresh process preserves all actual crude receipts and zero residual crude/coal": true,
+        "fresh process restores refined fuel, its exact batch count, and depleted oil well": true
+      },
+      "checkpoint": {
+        "approach_seconds": 4.55,
+        "crude_ids": [
+          "crude_oil-9",
+          "crude_oil-13",
+          "crude_oil-25"
+        ],
+        "events": [
+          {
+            "event": "extract_crude_oil",
+            "t": 9.85,
+            "x": 13.15,
+            "z": -11.65
+          },
+          {
+            "event": "drop_crude_oil",
+            "t": 10.15,
+            "x": 13.51,
+            "z": -10.73
+          },
+          {
+            "event": "deposit_crude_oil",
+            "t": 15.533,
+            "x": -4.2,
+            "z": -3.02
+          },
+          {
+            "event": "refine_fuel",
+            "t": 17.2,
+            "x": -4.36,
+            "z": -3.31
+          },
+          {
+            "event": "extract_crude_oil",
+            "t": 22.967,
+            "x": 13.15,
+            "z": -11.65
+          },
+          {
+            "event": "drop_crude_oil",
+            "t": 23.267,
+            "x": 13.51,
+            "z": -10.73
+          },
+          {
+            "event": "deposit_crude_oil",
+            "t": 28.75,
+            "x": -4.2,
+            "z": -3.02
+          },
+          {
+            "event": "refine_fuel",
+            "t": 30.417,
+            "x": -4.36,
+            "z": -3.31
+          },
+          {
+            "event": "extract_crude_oil",
+            "t": 36.183,
+            "x": 13.15,
+            "z": -11.65
+          },
+          {
+            "event": "drop_crude_oil",
+            "t": 36.483,
+            "x": 13.51,
+            "z": -10.73
+          },
+          {
+            "event": "deposit_crude_oil",
+            "t": 41.9,
+            "x": -4.2,
+            "z": -3.02
+          },
+          {
+            "event": "refine_fuel",
+            "t": 43.567,
+            "x": -4.36,
+            "z": -3.31
+          }
+        ],
+        "feedback": {
+          "captions": true,
+          "cue_starts": [
+            {
+              "cue": "pry_fuel",
+              "t": 9.85
+            },
+            {
+              "cue": "drop_fuel",
+              "t": 10.15
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 15.533
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 17.2
+            },
+            {
+              "cue": "pry_fuel",
+              "t": 22.967
+            },
+            {
+              "cue": "drop_fuel",
+              "t": 23.267
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 28.75
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 30.417
+            },
+            {
+              "cue": "pry_fuel",
+              "t": 36.183
+            },
+            {
+              "cue": "drop_fuel",
+              "t": 36.483
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 41.9
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 43.567
+            }
+          ],
+          "labels": [
+            {
+              "id": "extract_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 9.85,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "drop_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 10.15,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "deposit_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil delivered to the refinery",
+              "t": 15.533,
+              "text": "Crude oil delivered to the refinery"
+            },
+            {
+              "id": "refine_fuel",
+              "passive": true,
+              "spoken": "Refined fuel added to storage",
+              "t": 17.2,
+              "text": "Refined fuel added to storage"
+            },
+            {
+              "id": "extract_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 22.967,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "drop_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 23.267,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "deposit_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil delivered to the refinery",
+              "t": 28.75,
+              "text": "Crude oil delivered to the refinery"
+            },
+            {
+              "id": "refine_fuel",
+              "passive": true,
+              "spoken": "Refined fuel added to storage",
+              "t": 30.417,
+              "text": "Refined fuel added to storage"
+            },
+            {
+              "id": "extract_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 36.183,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "drop_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 36.483,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "deposit_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil delivered to the refinery",
+              "t": 41.9,
+              "text": "Crude oil delivered to the refinery"
+            },
+            {
+              "id": "refine_fuel",
+              "passive": true,
+              "spoken": "Refined fuel added to storage",
+              "t": 43.567,
+              "text": "Refined fuel added to storage"
+            }
+          ],
+          "muted": false
+        },
+        "final_hp": 30,
+        "fuel": 3,
+        "fuel_ids": [
+          "refinery-fuel-1",
+          "refinery-fuel-2",
+          "refinery-fuel-3"
+        ],
+        "oil_stock": 7,
+        "return_position": "(-3.001949, 0.0, -1.338026)",
+        "route_and_refine_seconds": 43.567,
+        "trip_seconds": [
+          17.2,
+          13.217,
+          13.15
+        ]
+      }
+    },
+    "muted": {
+      "route_checks": {
+        "all three touch routes reached the actual oil well on foot": true,
+        "all three trips returned through the east gate carrying actual crude": true,
+        "audio setting: each unmuted oil action starts its expected cue on the same simulation tick; mute starts none": true,
+        "caption setting: every extraction, crude delivery and refinery completion uses the distinct text and live region, or is hidden when disabled": true,
+        "captions: all oil events sampled before their displays expire": true,
+        "crude ids came from actual world drops and no extra plot purchase": true,
+        "native journal committed without failure": true,
+        "native pry reduced oil well stock and player picked up each physical crude": true,
+        "only prerequisite sites staged; no oil, fuel, coal, truck, or prior refinery cycle": true,
+        "real storehouse refined every extracted drum before truck ownership and with zero coal": true,
+        "the native ledger records one distinct fuel output per drum": true,
+        "three exact extraction, landing, deposit, and refinery events in causal order": true
+      },
+      "cold_checks": {
+        "all three refined receipts retained with no phantom fourth output": true,
+        "fresh process preserves all actual crude receipts and zero residual crude/coal": true,
+        "fresh process restores refined fuel, its exact batch count, and depleted oil well": true
+      },
+      "checkpoint": {
+        "approach_seconds": 4.55,
+        "crude_ids": [
+          "crude_oil-1",
+          "crude_oil-7",
+          "crude_oil-21"
+        ],
+        "events": [
+          {
+            "event": "extract_crude_oil",
+            "t": 5.233,
+            "x": 13.15,
+            "z": -11.65
+          },
+          {
+            "event": "drop_crude_oil",
+            "t": 5.533,
+            "x": 13.51,
+            "z": -10.73
+          },
+          {
+            "event": "deposit_crude_oil",
+            "t": 10.917,
+            "x": -4.2,
+            "z": -3.02
+          },
+          {
+            "event": "refine_fuel",
+            "t": 12.583,
+            "x": -4.36,
+            "z": -3.31
+          },
+          {
+            "event": "extract_crude_oil",
+            "t": 18.35,
+            "x": 13.15,
+            "z": -11.65
+          },
+          {
+            "event": "drop_crude_oil",
+            "t": 18.65,
+            "x": 13.51,
+            "z": -10.73
+          },
+          {
+            "event": "deposit_crude_oil",
+            "t": 24.133,
+            "x": -4.2,
+            "z": -3.02
+          },
+          {
+            "event": "refine_fuel",
+            "t": 25.8,
+            "x": -4.36,
+            "z": -3.31
+          },
+          {
+            "event": "extract_crude_oil",
+            "t": 31.567,
+            "x": 13.15,
+            "z": -11.65
+          },
+          {
+            "event": "drop_crude_oil",
+            "t": 31.867,
+            "x": 13.51,
+            "z": -10.73
+          },
+          {
+            "event": "deposit_crude_oil",
+            "t": 37.383,
+            "x": -4.2,
+            "z": -3.02
+          },
+          {
+            "event": "refine_fuel",
+            "t": 39.05,
+            "x": -4.36,
+            "z": -3.31
+          }
+        ],
+        "feedback": {
+          "captions": true,
+          "cue_starts": [],
+          "labels": [
+            {
+              "id": "extract_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 5.233,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "drop_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 5.533,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "deposit_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil delivered to the refinery",
+              "t": 10.917,
+              "text": "Crude oil delivered to the refinery"
+            },
+            {
+              "id": "refine_fuel",
+              "passive": true,
+              "spoken": "Refined fuel added to storage",
+              "t": 12.583,
+              "text": "Refined fuel added to storage"
+            },
+            {
+              "id": "extract_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 18.35,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "drop_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 18.65,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "deposit_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil delivered to the refinery",
+              "t": 24.133,
+              "text": "Crude oil delivered to the refinery"
+            },
+            {
+              "id": "refine_fuel",
+              "passive": true,
+              "spoken": "Refined fuel added to storage",
+              "t": 25.8,
+              "text": "Refined fuel added to storage"
+            },
+            {
+              "id": "extract_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 31.567,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "drop_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil extracted",
+              "t": 31.867,
+              "text": "Crude oil extracted"
+            },
+            {
+              "id": "deposit_crude_oil",
+              "passive": true,
+              "spoken": "Crude oil delivered to the refinery",
+              "t": 37.383,
+              "text": "Crude oil delivered to the refinery"
+            },
+            {
+              "id": "refine_fuel",
+              "passive": true,
+              "spoken": "Refined fuel added to storage",
+              "t": 39.05,
+              "text": "Refined fuel added to storage"
+            }
+          ],
+          "muted": true
+        },
+        "final_hp": 30,
+        "fuel": 3,
+        "fuel_ids": [
+          "refinery-fuel-1",
+          "refinery-fuel-2",
+          "refinery-fuel-3"
+        ],
+        "oil_stock": 7,
+        "return_position": "(-3.001835, 0.0, -1.336654)",
+        "route_and_refine_seconds": 39.05,
+        "trip_seconds": [
+          12.583,
+          13.217,
+          13.25
+        ]
+      }
+    },
+    "off": {
+      "route_checks": {
+        "all three touch routes reached the actual oil well on foot": true,
+        "all three trips returned through the east gate carrying actual crude": true,
+        "audio setting: each unmuted oil action starts its expected cue on the same simulation tick; mute starts none": true,
+        "caption setting: every extraction, crude delivery and refinery completion uses the distinct text and live region, or is hidden when disabled": true,
+        "captions: all oil events sampled before their displays expire": true,
+        "crude ids came from actual world drops and no extra plot purchase": true,
+        "native journal committed without failure": true,
+        "native pry reduced oil well stock and player picked up each physical crude": true,
+        "only prerequisite sites staged; no oil, fuel, coal, truck, or prior refinery cycle": true,
+        "real storehouse refined every extracted drum before truck ownership and with zero coal": true,
+        "the native ledger records one distinct fuel output per drum": true,
+        "three exact extraction, landing, deposit, and refinery events in causal order": true
+      },
+      "cold_checks": {
+        "all three refined receipts retained with no phantom fourth output": true,
+        "fresh process preserves all actual crude receipts and zero residual crude/coal": true,
+        "fresh process restores refined fuel, its exact batch count, and depleted oil well": true
+      },
+      "checkpoint": {
+        "approach_seconds": 4.55,
+        "crude_ids": [
+          "crude_oil-1",
+          "crude_oil-7",
+          "crude_oil-16"
+        ],
+        "events": [
+          {
+            "event": "extract_crude_oil",
+            "t": 5.233,
+            "x": 13.15,
+            "z": -11.65
+          },
+          {
+            "event": "drop_crude_oil",
+            "t": 5.533,
+            "x": 13.51,
+            "z": -10.73
+          },
+          {
+            "event": "deposit_crude_oil",
+            "t": 10.917,
+            "x": -4.2,
+            "z": -3.02
+          },
+          {
+            "event": "refine_fuel",
+            "t": 12.583,
+            "x": -4.36,
+            "z": -3.31
+          },
+          {
+            "event": "extract_crude_oil",
+            "t": 18.35,
+            "x": 13.15,
+            "z": -11.65
+          },
+          {
+            "event": "drop_crude_oil",
+            "t": 18.65,
+            "x": 13.51,
+            "z": -10.73
+          },
+          {
+            "event": "deposit_crude_oil",
+            "t": 24.15,
+            "x": -4.2,
+            "z": -3.02
+          },
+          {
+            "event": "refine_fuel",
+            "t": 25.817,
+            "x": -4.36,
+            "z": -3.31
+          },
+          {
+            "event": "extract_crude_oil",
+            "t": 31.583,
+            "x": 13.15,
+            "z": -11.65
+          },
+          {
+            "event": "drop_crude_oil",
+            "t": 31.883,
+            "x": 13.51,
+            "z": -10.73
+          },
+          {
+            "event": "deposit_crude_oil",
+            "t": 37.3,
+            "x": -4.2,
+            "z": -3.02
+          },
+          {
+            "event": "refine_fuel",
+            "t": 38.967,
+            "x": -4.36,
+            "z": -3.31
+          }
+        ],
+        "feedback": {
+          "captions": false,
+          "cue_starts": [
+            {
+              "cue": "pry_fuel",
+              "t": 5.233
+            },
+            {
+              "cue": "drop_fuel",
+              "t": 5.533
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 10.917
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 12.583
+            },
+            {
+              "cue": "pry_fuel",
+              "t": 18.35
+            },
+            {
+              "cue": "drop_fuel",
+              "t": 18.65
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 24.15
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 25.817
+            },
+            {
+              "cue": "pry_fuel",
+              "t": 31.583
+            },
+            {
+              "cue": "drop_fuel",
+              "t": 31.883
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 37.3
+            },
+            {
+              "cue": "deposit_fuel",
+              "t": 38.967
+            }
+          ],
+          "labels": [
+            {
+              "id": "extract_crude_oil",
+              "passive": false,
+              "spoken": "",
+              "t": 5.233,
+              "text": ""
+            },
+            {
+              "id": "drop_crude_oil",
+              "passive": false,
+              "spoken": "",
+              "t": 5.533,
+              "text": ""
+            },
+            {
+              "id": "deposit_crude_oil",
+              "passive": false,
+              "spoken": "",
+              "t": 10.917,
+              "text": ""
+            },
+            {
+              "id": "refine_fuel",
+              "passive": false,
+              "spoken": "",
+              "t": 12.583,
+              "text": ""
+            },
+            {
+              "id": "extract_crude_oil",
+              "passive": false,
+              "spoken": "",
+              "t": 18.35,
+              "text": ""
+            },
+            {
+              "id": "drop_crude_oil",
+              "passive": false,
+              "spoken": "",
+              "t": 18.65,
+              "text": ""
+            },
+            {
+              "id": "deposit_crude_oil",
+              "passive": false,
+              "spoken": "",
+              "t": 24.15,
+              "text": ""
+            },
+            {
+              "id": "refine_fuel",
+              "passive": false,
+              "spoken": "",
+              "t": 25.817,
+              "text": ""
+            },
+            {
+              "id": "extract_crude_oil",
+              "passive": false,
+              "spoken": "",
+              "t": 31.583,
+              "text": ""
+            },
+            {
+              "id": "drop_crude_oil",
+              "passive": false,
+              "spoken": "",
+              "t": 31.883,
+              "text": ""
+            },
+            {
+              "id": "deposit_crude_oil",
+              "passive": false,
+              "spoken": "",
+              "t": 37.3,
+              "text": ""
+            },
+            {
+              "id": "refine_fuel",
+              "passive": false,
+              "spoken": "",
+              "t": 38.967,
+              "text": ""
+            }
+          ],
+          "muted": false
+        },
+        "final_hp": 30,
+        "fuel": 3,
+        "fuel_ids": [
+          "refinery-fuel-1",
+          "refinery-fuel-2",
+          "refinery-fuel-3"
+        ],
+        "oil_stock": 7,
+        "return_position": "(-3.001949, 0.0, -1.338026)",
+        "route_and_refine_seconds": 38.967,
+        "trip_seconds": [
+          12.583,
+          13.233,
+          13.15
+        ]
+      }
+    }
+  }
+}
