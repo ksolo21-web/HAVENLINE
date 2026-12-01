@@ -1,0 +1,30 @@
+{
+    "checks": {
+        "50 ordered rows and all row order counts match": true,
+        "aggregate completed three-piece control passes the journal guard": true,
+        "all 507 pinned orders classified by size": true,
+        "balanced completed four-piece receipt also fails the journal aggregate guard": true,
+        "first pinned sizes over native sale and shape caps are L13 and L24": true,
+        "funded 1-meal control debits, pays once and passes journal check": true,
+        "funded 2-meal control debits, pays once and passes journal check": true,
+        "funded four-piece order obeys per-product caps but fails total size limit": true,
+        "funded mixed three-piece order validates but runtime sale rejects it without mutating state": true,
+        "three meals rejected by per-product validation, not insufficient stock": true
+    },
+    "data_sha256": {
+        "world1_l01_l10.json": "6cb365817e168c251e8c4eb66663d38714279af8bd1fa94d4ed7d3e6a635fdef",
+        "world1_l11_l50.json": "e8f80712403dc8f755a9b68c0a639a1129239f6fe3035e974941f079138483aa"
+    },
+    "first_over_sale_limit": 13,
+    "first_over_shape_limit": 24,
+    "order_histogram": {
+        "1": 16,
+        "2": 64,
+        "3": 101,
+        "4": 143,
+        "5": 158,
+        "6": 25
+    },
+    "orders_over_sale_limit": 427,
+    "orders_over_shape_limit": 326
+}
