@@ -1,0 +1,215 @@
+{
+  "5000": {
+    "write": {
+      "checkpoint": {
+        "baseline_ms": [
+          2.082,
+          4.289,
+          2.517,
+          2.146,
+          2.067,
+          2.234,
+          2.017,
+          1.878,
+          1.996,
+          1.856,
+          1.963,
+          1.844
+        ],
+        "history": 5000,
+        "receipt_count": 5120,
+        "single_copy_ms": [
+          0.927,
+          2.353,
+          0.951,
+          1.01,
+          2.945,
+          1.018,
+          0.955,
+          1.027,
+          0.876,
+          0.988,
+          0.843,
+          0.989
+        ],
+        "wood": 5001,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "checks": {
+        "baseline save valid": true,
+        "full native and single-copy snapshots are identical": true,
+        "later receipt and stock do not alias single-copy capture": true,
+        "mutable production state is detached": true,
+        "native history and matching stock": true,
+        "native worker validates and commits detached candidate": true,
+        "staged layout does not alter physical site or live world snapshot": true,
+        "world ledger advances after both captures": true
+      },
+      "pid": 9
+    },
+    "read": {
+      "checkpoint": {},
+      "checks": {
+        "cold location and stock match detached native commit": true,
+        "cold retains one cooker purchase": true
+      },
+      "pid": 24
+    },
+    "total_assertions": 10,
+    "summary": {
+      "baseline_ms": {
+        "median": 2.042,
+        "max": 4.289
+      },
+      "single_copy_ms": {
+        "median": 0.988,
+        "max": 2.945
+      }
+    }
+  },
+  "20000": {
+    "write": {
+      "checkpoint": {
+        "baseline_ms": [
+          5.671,
+          5.161,
+          5.685,
+          5.105,
+          5.448,
+          4.988,
+          5.598,
+          5.035,
+          5.511,
+          4.999,
+          5.548,
+          5.03
+        ],
+        "history": 20000,
+        "receipt_count": 20120,
+        "single_copy_ms": [
+          2.237,
+          2.747,
+          2.518,
+          2.703,
+          2.116,
+          2.683,
+          2.198,
+          2.803,
+          2.193,
+          2.69,
+          2.163,
+          2.699
+        ],
+        "wood": 20001,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "checks": {
+        "baseline save valid": true,
+        "full native and single-copy snapshots are identical": true,
+        "later receipt and stock do not alias single-copy capture": true,
+        "mutable production state is detached": true,
+        "native history and matching stock": true,
+        "native worker validates and commits detached candidate": true,
+        "staged layout does not alter physical site or live world snapshot": true,
+        "world ledger advances after both captures": true
+      },
+      "pid": 40
+    },
+    "read": {
+      "checkpoint": {},
+      "checks": {
+        "cold location and stock match detached native commit": true,
+        "cold retains one cooker purchase": true
+      },
+      "pid": 55
+    },
+    "total_assertions": 10,
+    "summary": {
+      "baseline_ms": {
+        "median": 5.304,
+        "max": 5.685
+      },
+      "single_copy_ms": {
+        "median": 2.6,
+        "max": 2.803
+      }
+    }
+  },
+  "60000": {
+    "write": {
+      "checkpoint": {
+        "baseline_ms": [
+          16.162,
+          13.624,
+          17.533,
+          14.052,
+          15.521,
+          14.472,
+          17.341,
+          15.136,
+          15.99,
+          14.068,
+          16.149,
+          14.762
+        ],
+        "history": 60000,
+        "receipt_count": 60120,
+        "single_copy_ms": [
+          5.683,
+          7.843,
+          5.856,
+          15.349,
+          5.893,
+          8.173,
+          5.888,
+          8.078,
+          5.694,
+          8.249,
+          5.997,
+          7.746
+        ],
+        "wood": 60001,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "checks": {
+        "baseline save valid": true,
+        "full native and single-copy snapshots are identical": true,
+        "later receipt and stock do not alias single-copy capture": true,
+        "mutable production state is detached": true,
+        "native history and matching stock": true,
+        "native worker validates and commits detached candidate": true,
+        "staged layout does not alter physical site or live world snapshot": true,
+        "world ledger advances after both captures": true
+      },
+      "pid": 71
+    },
+    "read": {
+      "checkpoint": {},
+      "checks": {
+        "cold location and stock match detached native commit": true,
+        "cold retains one cooker purchase": true
+      },
+      "pid": 86
+    },
+    "total_assertions": 10,
+    "summary": {
+      "baseline_ms": {
+        "median": 15.329,
+        "max": 17.533
+      },
+      "single_copy_ms": {
+        "median": 6.872,
+        "max": 15.349
+      }
+    }
+  }
+}
