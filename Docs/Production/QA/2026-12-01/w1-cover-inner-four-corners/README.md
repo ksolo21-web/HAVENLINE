@@ -1,0 +1,7 @@
+# Cover and inner four-corner touch ownership
+
+Evidence only. Source: imported HavenlineLevel1 from PR #117 head 2d0dc4932bfaf3694cb1fc43d467539c094297b3 with Camp Move overlay cd112f33c266206a6035a2177eb1d6cf18687bdf and the two-file Build dock patch ca39224655d7def416f0275076742c533f7a6d76 applied as in e1d5c3b9796770a0f3a7b996b2a88f7182e709b2. Reproduce with Godot 4.7.2: `bash run.sh PATH_TO_IMPORTED_CANDIDATE`. Use the generated disposable profile only.
+
+70 assertions passed at actual headless viewport sizes 360×840 and 720×840. At 6 logical pixels inside each safe-area corner, top left belongs to gameplay, top right belongs to the mini-map, and bottom left/right belong to dock controls. Active UI captures the contact without feeding movement or pinch. In the top right use 140 logical pixels inward to sample gameplay, and at the bottom corners use 110. All eight unobstructed screen starts took the same drag at the original coordinates, clamped only the drawn thumbstick inside the safe area, and moved the character without spending stock or zooming. Simulated pause/resume cleared stale releases and allowed immediate reuse of the same contact ID. A matched center-versus-bottom-left directional control used the same world position and showed equivalent movement within 0.02 m.
+
+This is an input and layout test, not a visual score or physical Fold7 assurance. It does not measure safe insets, Android event order, user ergonomics or phone frame times. No production source, PR, or workflow edits.
