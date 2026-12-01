@@ -1,0 +1,177 @@
+{
+  "data_sha256": {
+    "world1_l01_l10.json": "8df0b46b405727eb11acbc7c2d6ab11275960c4ddd4f1a6cf2f3d9ce088e6e8d",
+    "world1_l11_l50.json": "7f1f6f7a4d9fa0104ebcb32f9690605e0be5bb8fddfee9ecfe45f5450e7a1787"
+  },
+  "rows": 50,
+  "entry_cases": [
+    {
+      "entry": "W1-L04",
+      "first_billed_totals": {
+        "blocks": 2,
+        "planks": 2
+      },
+      "affected_offers": [
+        {
+          "id": "L4_project_1",
+          "first_goods": {
+            "blocks": 1,
+            "planks": 1
+          }
+        },
+        {
+          "id": "L4_project_2",
+          "first_goods": {
+            "blocks": 1,
+            "planks": 1
+          }
+        }
+      ],
+      "new_goods_also_listed_as_unlocks": [],
+      "required_runtime_witness": "Start from a valid prior completion with zero of these goods; show their reachable source or entire usable production chain before any mandatory bill/request that needs them."
+    },
+    {
+      "entry": "W1-L11",
+      "first_billed_totals": {
+        "coal": 4,
+        "fuel": 3
+      },
+      "affected_offers": [
+        {
+          "id": "L11_project_1",
+          "first_goods": {
+            "coal": 2,
+            "fuel": 1
+          }
+        },
+        {
+          "id": "L11_project_2",
+          "first_goods": {
+            "coal": 1,
+            "fuel": 1
+          }
+        },
+        {
+          "id": "L11_project_3",
+          "first_goods": {
+            "coal": 1,
+            "fuel": 1
+          }
+        }
+      ],
+      "new_goods_also_listed_as_unlocks": [
+        "coal",
+        "fuel"
+      ],
+      "required_runtime_witness": "Start from a valid prior completion with zero of these goods; show their reachable source or entire usable production chain before any mandatory bill/request that needs them."
+    },
+    {
+      "entry": "W1-L21",
+      "first_billed_totals": {
+        "metal": 4,
+        "slate": 5
+      },
+      "affected_offers": [
+        {
+          "id": "L21_project_1",
+          "first_goods": {
+            "metal": 2,
+            "slate": 2
+          }
+        },
+        {
+          "id": "L21_project_2",
+          "first_goods": {
+            "metal": 1,
+            "slate": 2
+          }
+        },
+        {
+          "id": "L21_project_3",
+          "first_goods": {
+            "metal": 1,
+            "slate": 1
+          }
+        }
+      ],
+      "new_goods_also_listed_as_unlocks": [
+        "metal",
+        "slate"
+      ],
+      "required_runtime_witness": "Start from a valid prior completion with zero of these goods; show their reachable source or entire usable production chain before any mandatory bill/request that needs them."
+    },
+    {
+      "entry": "W1-L31",
+      "first_billed_totals": {
+        "steel": 8
+      },
+      "affected_offers": [
+        {
+          "id": "L31_project_1",
+          "first_goods": {
+            "steel": 2
+          }
+        },
+        {
+          "id": "L31_project_2",
+          "first_goods": {
+            "steel": 2
+          }
+        },
+        {
+          "id": "L31_project_3",
+          "first_goods": {
+            "steel": 2
+          }
+        },
+        {
+          "id": "L31_project_4",
+          "first_goods": {
+            "steel": 2
+          }
+        }
+      ],
+      "new_goods_also_listed_as_unlocks": [
+        "steel"
+      ],
+      "required_runtime_witness": "Start from a valid prior completion with zero of these goods; show their reachable source or entire usable production chain before any mandatory bill/request that needs them."
+    },
+    {
+      "entry": "W1-L41",
+      "first_billed_totals": {
+        "frame": 5
+      },
+      "affected_offers": [
+        {
+          "id": "L41_project_1",
+          "first_goods": {
+            "frame": 2
+          }
+        },
+        {
+          "id": "L41_project_2",
+          "first_goods": {
+            "frame": 1
+          }
+        },
+        {
+          "id": "L41_project_3",
+          "first_goods": {
+            "frame": 1
+          }
+        },
+        {
+          "id": "L41_project_4",
+          "first_goods": {
+            "frame": 1
+          }
+        }
+      ],
+      "new_goods_also_listed_as_unlocks": [
+        "frame"
+      ],
+      "required_runtime_witness": "Start from a valid prior completion with zero of these goods; show their reachable source or entire usable production chain before any mandatory bill/request that needs them."
+    }
+  ],
+  "runtime_coverage_claimed": false
+}
