@@ -1,0 +1,170 @@
+{
+  "checkpoint": {
+    "ports": {
+      "prepared_in": {
+        "live_routes": [
+          "meal_to_store"
+        ],
+        "local_xyz_m": [
+          0.55,
+          0.98,
+          -1.188
+        ]
+      },
+      "prepared_out": {
+        "live_routes": [
+          "stored_meal"
+        ],
+        "local_xyz_m": [
+          -0.5,
+          0.98,
+          -1.188
+        ]
+      },
+      "raw_meat_out": {
+        "live_routes": [
+          "meat"
+        ],
+        "local_xyz_m": [
+          1.646,
+          0.35,
+          0.28
+        ]
+      },
+      "utility_in": {
+        "live_routes": [
+          "planks",
+          "blocks"
+        ],
+        "local_xyz_m": [
+          -1.646,
+          0.45,
+          0.06
+        ]
+      },
+      "utility_out": {
+        "live_routes": [
+          "stone",
+          "wood"
+        ],
+        "local_xyz_m": [
+          -1.646,
+          0.45,
+          -0.67
+        ]
+      }
+    },
+    "refinery_local_xyz_m": [
+      -1.31,
+      0.3,
+      0.14
+    ],
+    "route_vs_refinery_mesh_bbox_hits": {
+      "blocks": [
+        {
+          "part_bounds_center": [
+            -4.36,
+            0.48,
+            -3.31
+          ],
+          "part_bounds_size": [
+            0.28,
+            0.36,
+            0.31
+          ],
+          "point": [
+            -4.5,
+            0.45,
+            -3.39
+          ],
+          "segment": 0
+        },
+        {
+          "part_bounds_center": [
+            -4.36,
+            0.48,
+            -3.31
+          ],
+          "part_bounds_size": [
+            0.28,
+            0.36,
+            0.31
+          ],
+          "point": [
+            -4.45,
+            0.45,
+            -3.39
+          ],
+          "segment": 1
+        }
+      ],
+      "meal_to_store": [],
+      "meat": [],
+      "planks": [
+        {
+          "part_bounds_center": [
+            -4.36,
+            0.48,
+            -3.31
+          ],
+          "part_bounds_size": [
+            0.28,
+            0.36,
+            0.31
+          ],
+          "point": [
+            -4.5,
+            0.45,
+            -3.39
+          ],
+          "segment": 0
+        },
+        {
+          "part_bounds_center": [
+            -4.36,
+            0.48,
+            -3.31
+          ],
+          "part_bounds_size": [
+            0.28,
+            0.36,
+            0.31
+          ],
+          "point": [
+            -4.45,
+            0.45,
+            -3.39
+          ],
+          "segment": 1
+        },
+        {
+          "part_bounds_center": [
+            -4.36,
+            0.48,
+            -3.31
+          ],
+          "part_bounds_size": [
+            0.28,
+            0.36,
+            0.31
+          ],
+          "point": [
+            -4.45,
+            0.45,
+            -3.2
+          ],
+          "segment": 2
+        }
+      ],
+      "stone": [],
+      "stored_meal": [],
+      "wood": []
+    }
+  },
+  "checks": {
+    "five actual model-space ports are distinct on three warehouse faces": true,
+    "paid native camp builds all eight conveyor routes": true,
+    "raw-meat dock is a separate routed mouth, not a label on the utility port": true,
+    "refinery fixture has its native warehouse model": true
+  }
+}
