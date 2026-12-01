@@ -12,12 +12,12 @@ Hero and hero-leg GLBs are byte-identical copies of the v8 files (same sha256).
 ## Numbers (local Warden-script runs; official textured renders are in SCORE_BINDING.json after prestage)
 | Metric | v8 | v9 | Target |
 |---|---|---|---|
-| Hero blotch (default vs lossless) | 1.204% | 1.204% (hero unchanged; confirmed in prestage) | toward 0 (provisional 0.5) |
-| Crowd vs hero at the camera | 5.869% | (prestage) | ≤ 3% |
+| Hero blotch (default vs lossless) | 1.204% | hero unchanged; see SCORE_BINDING caveat | toward 0 (provisional 0.5) |
+| Crowd vs hero at the camera | 5.869% | see SCORE_BINDING (prestage 4.675% not comparable; see caveat) | ≤ 3% |
 | Crowd texture transfer | 0.626% | **0.391%** | ≤ 0.5% |
 | Grey-128 crowd vs hero (Warden method) | 2.257% | **2.259%** | shape-only, under 3% |
-| Crowd blotch (info) | 0.503% | (prestage) | |
-| Imported texture bytes | 13,435,242 | higher (2048 crowd; excepted) | |
+| Crowd blotch (info) | 0.503% | see SCORE_BINDING caveat | |
+| Imported texture bytes | 13,435,242 | 18,860,374 (2048 crowd; excepted) | |
 | Crowd tris / zero-UV | 8,496 / 0 | 8,496 / 0 | ≤ 8.6k / 0 |
 | Hero + 48 crowd | 433,924 | 433,924 | ≤ 440,000 |
 

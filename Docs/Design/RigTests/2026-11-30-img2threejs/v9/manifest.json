@@ -171,9 +171,42 @@
   },
   "renders_off_repo": {
     "dir": "/home/box/havenline-private/c1-cleanup-2026-12-01/media/",
-    "audit_copy": "/workspace/havenline-audit/evidence/<candidate-sha>/",
-    "what": "Warden render_check.sh output for rigged_v9 + rigged_crowd_v9 (same camera as v8). File sha256 filled after the prestage run, in the binding commit.",
-    "files": {}
+    "audit_copy": "/workspace/havenline-audit/evidence/e4d154f35ec8af74ffefb9a6731d509cf6175618/",
+    "what": "Warden render_check.sh output for rigged_v9 + rigged_crowd_v9: 3840x2160 orthographic size 6.5, offset (7,11,11), DEFAULT VRAM import and lossless reference, plus diff images. NOTE: on this box the default-import hero/crowd frames nearly matched lossless (see SCORE_BINDING caveat). Hero lossless is byte-identical to v8's hero_lossless (sha 126b16de\u2026).",
+    "files": {
+      "crowd_bad_uv.png": {
+        "sha256": "9aa1d79f831b6d912eceb2fa85c327572e2b6e4078e1de9bfe35451da6567ae1",
+        "bytes": 31685
+      },
+      "crowd_default.png": {
+        "sha256": "2cd4aeafdf51a4c94e9fa5740c2250241a87cb845c2c4b765aace166dde7e4d0",
+        "bytes": 228308
+      },
+      "crowd_lossless.png": {
+        "sha256": "8ad32608f99d7b17e55f131b998fbfa1cade0d0893f5c3c4f989cc0d3f32bfa6",
+        "bytes": 228041
+      },
+      "diff_blotch.png": {
+        "sha256": "2fffacf6bdbb48329f9fa8b7e59a9a11ca1cfe5ab20fdd9f96dee8cc3d28db1a",
+        "bytes": 367828
+      },
+      "diff_crowd_blotch.png": {
+        "sha256": "c4b61c1a6c4e84056fe498740f3fdf1faba9ffc3779ff5935a4b79f25a9e6c13",
+        "bytes": 358267
+      },
+      "diff_crowd_vs_hero.png": {
+        "sha256": "3c9153f740cdf1ef610f35dbf21ce458752501259072956f1dea63584c489f54",
+        "bytes": 376509
+      },
+      "hero_default.png": {
+        "sha256": "24aab205c6bea8108a0e358793ba33931f4b43dc4abd061dee8124c5b27f1ec9",
+        "bytes": 233729
+      },
+      "hero_lossless.png": {
+        "sha256": "126b16de4abbb93b1c4d037ae8e0f43aba3b8841c8f64dbd0f736dab21479b68",
+        "bytes": 233026
+      }
+    }
   },
   "previous_candidate": {
     "v8": "04621f690f2106e39fb4db4faa4279c74a1e8464",
