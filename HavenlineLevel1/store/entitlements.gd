@@ -20,6 +20,8 @@ func bind(save_path: String) -> void:
 	test_signing_key = ""
 	history = []
 	existed = false
+	if save_path.is_empty() or not FileAccess.file_exists(save_path):
+		return
 	var prefs := ConfigFile.new()
 	if prefs.load(save_path) != OK:
 		return
@@ -45,11 +47,15 @@ func bind(save_path: String) -> void:
 
 
 func save_file() -> bool:
+	# Sidecar only. Never the inventory primary, its lock directory, or its stage file.
+	if path.get_file() != "field-store.cfg" or path.contains("field-inventory-v1"):
+		return false
 	if path.is_empty():
 		return false
 	var parent := path.get_base_dir()
-	if not parent.is_empty():
-		DirAccess.make_dir_recursive_absolute(parent)
+	if not parent.is_empty() and not DirAccess.dir_exists_absolute(parent):
+		if DirAccess.make_dir_recursive_absolute(parent) != OK:
+			return false
 	var prefs := ConfigFile.new()
 	prefs.load(path)
 	for section in ["grants", "signatures", "acknowledged"]:

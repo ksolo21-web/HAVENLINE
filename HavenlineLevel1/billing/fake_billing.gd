@@ -36,6 +36,10 @@ func signing_secret() -> String:
 	return secret
 
 
+func grants_purchases() -> bool:
+	return true
+
+
 func use_secret(value: String) -> void:
 	if not value.is_empty():
 		secret = value
@@ -88,11 +92,11 @@ func launch_purchase(product_id: String) -> Dictionary:
 			return _finish("PURCHASED", product_id, bad_token, "bad-signature", "bad signature")
 		"WRONG_PRODUCT":
 			var wrong_token := _token(product_id)
-			var wrong_signature := Verifier.sign(secret, "cos_wrong_product", wrong_token)
+			var wrong_signature := Verifier.signature_for(secret, "cos_wrong_product", wrong_token)
 			return _finish("PURCHASED", product_id, wrong_token, wrong_signature, "wrong product")
 		_:
 			var bought_token := _token(product_id)
-			var signature := Verifier.sign(secret, product_id, bought_token)
+			var signature := Verifier.signature_for(secret, product_id, bought_token)
 			pending.erase(product_id)
 			var record := {
 				"state": "PURCHASED",

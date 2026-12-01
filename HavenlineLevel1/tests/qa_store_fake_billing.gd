@@ -86,6 +86,7 @@ func run() -> void:
 	test_catalog()
 	test_purchase_restore_refund()
 	test_adapter_edges()
+	test_release_blocks_fake()
 	await test_screen()
 	print("STORE_FAKE_BILLING ", JSON.stringify(checks))
 	quit(1 if checks.values().has(false) else 0)
@@ -127,7 +128,7 @@ func test_purchase_restore_refund() -> void:
 	check("free look selects with nothing owned", service.select_look(FREE) and service.equipped() == FREE and service.billing.query_owned().is_empty())
 	check("an unowned coat cannot be selected", not service.select_look(EMBER) and service.equipped() == FREE)
 	var bought: Dictionary = service.purchase(EMBER)
-	var token := service.billing.token_for(EMBER)
+	var token: String = service.billing.token_for(EMBER)
 	check("fake purchase grants ember", bought.granted and bought.state == "PURCHASED" and service.owns(EMBER))
 	check("purchase is acknowledged once", service.billing.acknowledge_count(token) == 1)
 	check("buying ember again does not acknowledge twice", service.purchase(EMBER).granted and service.billing.acknowledge_count(token) == 1)
@@ -181,6 +182,31 @@ func test_adapter_edges() -> void:
 	check("empty catalog lists nothing and grants nothing", empty.listed_products().is_empty() and not empty.purchase(EMBER).granted and not empty.owns(EMBER))
 
 
+func test_release_blocks_fake() -> void:
+	check("debug builds may use fake billing", Service.fake_billing_allowed(true, false))
+	check("the debug feature tag may use fake billing", Service.fake_billing_allowed(false, true))
+	check("release builds cannot select fake billing", not Service.fake_billing_allowed(false, false))
+	var path := _prepare("user://anvil-store-qa/release")
+	var service := Service.new()
+	service.boot(path, false)
+	check("release selects the play stub", service.billing != null and str(service.billing.get_script().resource_path).ends_with("play_billing_stub.gd"))
+	var attempt: Dictionary = service.purchase(EMBER)
+	check("release purchase grants nothing", attempt.state == "UNAVAILABLE" and not attempt.granted and not service.owns(EMBER))
+	check("release purchase writes no grant", _file_lacks_product(path, EMBER))
+	var shown: Array = service.shelf()
+	var unavailable := shown.size() == 4
+	for item in shown:
+		unavailable = unavailable and item.get("unavailable", false) == true and item.price_label == PRICES[item.id]
+	check("release lists the four items as unavailable", unavailable)
+	var debug_path := _prepare("user://anvil-store-qa/release-from-debug")
+	var debug := Service.new()
+	debug.boot(debug_path, true)
+	check("debug purchase still grants", debug.purchase(EMBER).granted and debug.owns(EMBER))
+	var released := Service.new()
+	released.boot(debug_path, false)
+	check("release boot does not keep a debug grant", not released.owns(EMBER) and not released.purchase(SPRUCE).granted and _file_has_product(debug_path, EMBER))
+
+
 func test_screen() -> void:
 	var world := WorldStub.new()
 	world.field_save.directory = "user://anvil-store-qa/ui"
@@ -191,6 +217,8 @@ func test_screen() -> void:
 	var hud := HUD.new()
 	world.opening_hud = hud
 	canvas.add_child(hud)
+	hud.thumbstick.set_process(false)
+	hud.camp_dock.set_process(false)
 	var quality := Button.new()
 	hud.add_child(quality)
 	root.content_scale_size = Vector2i(720, 720)
@@ -217,6 +245,8 @@ func test_screen() -> void:
 		check(pass_name + " close stays on screen", _fits(panel, menu.close_button.get_global_rect()) and menu.close_button.size.y >= 48.0)
 		check(pass_name + " restore stays on screen", _fits(panel, menu.restore_button.get_global_rect()))
 		check(pass_name + " refunds line stays on screen", _fits(panel, menu.refunds_line.get_global_rect()))
+		check(pass_name + " restore bottom is inside the panel", menu.restore_button.visible and menu.restore_button.size.y >= 48.0 and menu.restore_button.get_global_rect().end.y <= panel.end.y + 1.0)
+		check(pass_name + " refunds bottom is inside the panel", menu.refunds_line.visible and menu.refunds_line.size.y >= 20.0 and menu.refunds_line.text.contains("fake billing") and menu.refunds_line.get_global_rect().end.y <= panel.end.y + 1.0)
 		var safe: Rect2 = hud._safe_rect()
 		var launcher: Rect2 = menu.launcher.get_global_rect()
 		check(pass_name + " store button stays in the safe area", menu.launcher.visible and _fits(safe, launcher) and launcher.size.y >= 56.0)

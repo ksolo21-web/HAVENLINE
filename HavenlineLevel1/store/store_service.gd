@@ -5,23 +5,41 @@ extends RefCounted
 const CatalogScript = preload("res://store/catalog.gd")
 const Entitlements = preload("res://store/entitlements.gd")
 const FakeBilling = preload("res://billing/fake_billing.gd")
+const PlayStub = preload("res://billing/play_billing_stub.gd")
 const Verifier = preload("res://billing/receipt_verifier.gd")
 const FREE_LOOK := CatalogScript.FREE_LOOK_ID
+## Explicit opt-in for a non-debug binary. Release export presets must not set this.
+const DEBUG_FEATURE := "havenline_debug_billing"
 
 var catalog := CatalogScript.new()
 var entitlements := Entitlements.new()
 var verifier := Verifier.new()
-var billing = FakeBilling.new()
+var billing = null
 var pending := {}
 var path := ""
 var catalog_ok := false
+var allow_fake := false
 
 
-func boot(save_path: String) -> void:
+static func fake_billing_allowed(debug_build: Variant = null, feature_on: Variant = null) -> bool:
+	var debug := OS.is_debug_build() if debug_build == null else bool(debug_build)
+	var feature := OS.has_feature(DEBUG_FEATURE) if feature_on == null else bool(feature_on)
+	return debug or feature
+
+
+func boot(save_path: String, allow_fake_override: Variant = null) -> void:
 	path = save_path
+	allow_fake = fake_billing_allowed() if allow_fake_override == null else bool(allow_fake_override)
 	catalog_ok = catalog.load_file()
 	billing = _make_billing()
 	pending.clear()
+	if not billing_open():
+		# Release sessions do not grant and do not rewrite field-store.cfg.
+		entitlements.bind(save_path)
+		entitlements.owned.clear()
+		entitlements.equipped = FREE_LOOK
+		entitlements.history.clear()
+		return
 	if catalog_ok and billing.has_method("bind_catalog"):
 		billing.bind_catalog(catalog.items)
 	entitlements.bind(save_path)
@@ -29,12 +47,14 @@ func boot(save_path: String) -> void:
 		billing.use_secret(entitlements.test_signing_key)
 		billing.import_rows(entitlements.history)
 	verifier.secret = String(billing.signing_secret()) if billing.has_method("signing_secret") else ""
+	# Read the sidecar into memory. A boot must not write it: the inventory
+	# publish lock can be in the same profile directory during _ready.
 	if entitlements.existed:
-		restore()
+		_reconcile(false)
 
 
 func listed_products() -> Array:
-	if not catalog_ok:
+	if not catalog_ok or billing == null or not billing.has_method("query_product_details"):
 		return []
 	var ids := PackedStringArray()
 	for item in catalog.items:
@@ -57,6 +77,24 @@ func listed_products() -> Array:
 	return listed
 
 
+func billing_open() -> bool:
+	return billing != null and billing.has_method("grants_purchases") and billing.grants_purchases()
+
+
+func shelf() -> Array:
+	if billing_open():
+		return listed_products()
+	if not catalog_ok:
+		return []
+	var shown: Array = []
+	for item in catalog.items:
+		var copy: Dictionary = item.duplicate(true)
+		copy["price_label"] = "$" + String(item.price_usd)
+		copy["unavailable"] = true
+		shown.append(copy)
+	return shown
+
+
 func owns(product_id: String) -> bool:
 	return entitlements.owns(product_id)
 
@@ -66,16 +104,24 @@ func equipped() -> String:
 
 
 func purchase(product_id: String) -> Dictionary:
+	if not billing_open():
+		return _result("UNAVAILABLE", product_id, false, "billing unavailable")
 	return _accept(product_id, billing.launch_purchase(product_id))
 
 
 func settle_pending(product_id: String) -> Dictionary:
-	if not billing.has_method("complete_pending"):
-		return _result("ERROR", product_id, false, "pending not supported")
+	if not billing_open() or not billing.has_method("complete_pending"):
+		return _result("UNAVAILABLE" if not billing_open() else "ERROR", product_id, false, "billing unavailable")
 	return _accept(product_id, billing.complete_pending(product_id))
 
 
 func restore() -> Dictionary:
+	if not billing_open():
+		return {"state": "UNAVAILABLE", "owned": [], "removed": [], "equipped": FREE_LOOK, "saved": false}
+	return _reconcile(true)
+
+
+func _reconcile(write_file: bool) -> Dictionary:
 	var accepted: Array = []
 	for row in billing.query_owned():
 		if not row is Dictionary:
@@ -89,7 +135,9 @@ func restore() -> Dictionary:
 	var removed: Array = entitlements.apply_owned(accepted)
 	for id in removed:
 		pending.erase(id)
-	var saved := _persist()
+	var saved := true
+	if write_file:
+		saved = _persist()
 	return {
 		"state": "RESTORED" if saved else "ERROR",
 		"owned": entitlements.owned.keys(),
@@ -164,6 +212,8 @@ func _result(state: String, product_id: String, granted: bool, detail: String) -
 
 
 func _make_billing():
+	if not allow_fake:
+		return PlayStub.new()
 	var args := OS.get_cmdline_user_args()
 	for arg in args:
 		var text := String(arg)
@@ -172,6 +222,6 @@ func _make_billing():
 		var loaded: Variant = load(text.trim_prefix("--fake-billing="))
 		if loaded is Script:
 			var made: Variant = loaded.new()
-			if made != null and made.has_method("launch_purchase") and made.has_method("query_owned"):
+			if made != null and made.has_method("launch_purchase") and made.has_method("query_owned") and made.has_method("grants_purchases") and made.grants_purchases():
 				return made
 	return FakeBilling.new()

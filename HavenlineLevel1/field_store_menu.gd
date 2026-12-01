@@ -110,6 +110,9 @@ func close_store() -> void:
 
 
 func request_buy(product_id: String) -> void:
+	if not service.billing_open():
+		status.text = "Billing is unavailable. No charge."
+		return
 	if not service.catalog.has_id(product_id) or service.owns(product_id):
 		return
 	var item := service.catalog.get_item(product_id)
@@ -279,7 +282,7 @@ func close_button_setup() -> void:
 
 func _build_rows() -> void:
 	_add_default_row()
-	for item in service.listed_products():
+	for item in service.shelf():
 		_add_product_row(item)
 
 
@@ -378,6 +381,10 @@ func _update_rows() -> void:
 			action.text = "Selected" if selected else "Select"
 			action.disabled = false
 			continue
+		if not service.billing_open():
+			action.text = "Unavailable"
+			action.disabled = true
+			continue
 		if service.pending.has(product_id):
 			action.text = "Pending"
 			action.disabled = true
@@ -401,6 +408,8 @@ func _show_result(result: Dictionary) -> void:
 			status.text = "Purchase could not be verified. No charge."
 		"UNKNOWN_ID", "EMPTY_CATALOG":
 			status.text = "That item is not in the store."
+		"UNAVAILABLE":
+			status.text = "Billing is unavailable. No charge."
 		_:
 			status.text = "Purchase failed. No charge."
 
@@ -418,40 +427,77 @@ func _layout_panel() -> void:
 	close_button.position = Vector2(panel.size.x - pad - close_w, pad)
 	close_button.size = Vector2(close_w, close_h)
 	var banner_w := maxf(48.0, close_button.position.x - pad - 8.0)
+	var banner_h := _wrap_label(banner, banner_w, 3)
 	banner.position = Vector2(pad, pad)
-	banner.size = Vector2(banner_w, _wrapped_height(banner, banner_w))
-	var header_bottom := maxf(close_button.position.y + close_h, banner.position.y + banner.size.y)
+	banner.size = Vector2(banner_w, banner_h)
+	var header_bottom := maxf(close_button.position.y + close_h, banner.position.y + banner_h)
+	var status_h := _wrap_label(status, inner_w, 2)
 	status.position = Vector2(pad, header_bottom + 6.0)
-	status.size = Vector2(inner_w, _wrapped_height(status, inner_w))
-	refunds_line.custom_minimum_size = Vector2(inner_w, 0)
-	var refunds_h := _wrapped_height(refunds_line, inner_w)
+	status.size = Vector2(inner_w, status_h)
+	var restore_h := 56.0
+	var refunds_h := _wrap_label(refunds_line, inner_w, 3)
 	var confirm_h := 0.0
 	if confirm_box.visible:
-		confirm_label.custom_minimum_size = Vector2(inner_w, 0)
-		confirm_h = _wrapped_height(confirm_label, inner_w) + 56.0 + 56.0 + 12.0
-		confirm_box.position = Vector2(pad, 0)
-		confirm_box.size = Vector2(inner_w, confirm_h)
-	var restore_h := 56.0
+		confirm_h = _wrap_label(confirm_label, inner_w, 3) + 56.0 + 56.0 + 8.0
 	var footer_h := confirm_h + restore_h + refunds_h + 12.0
-	var scroll_y := status.position.y + status.size.y + 8.0
-	var footer_y := panel.size.y - pad - footer_h
+	var scroll_y := status.position.y + status_h + 8.0
+	var limit := panel.size.y - pad
+	var footer_y := limit - footer_h
 	if footer_y < scroll_y + 48.0:
-		footer_y = scroll_y + 48.0
+		footer_y = minf(scroll_y + 48.0, maxf(scroll_y, limit - restore_h - 28.0))
+		footer_h = maxf(restore_h + 24.0, limit - footer_y)
+		refunds_h = maxf(24.0, footer_h - confirm_h - restore_h - 12.0)
 	scroll.position = Vector2(pad, scroll_y)
-	scroll.size = Vector2(inner_w, maxf(48.0, footer_y - scroll_y - 6.0))
+	scroll.size = Vector2(inner_w, maxf(40.0, footer_y - scroll_y - 6.0))
 	var cursor := footer_y
 	if confirm_box.visible:
 		confirm_box.position = Vector2(pad, cursor)
-		confirm_box.size = Vector2(inner_w, confirm_h)
-		cursor += confirm_h
+		confirm_box.size = Vector2(inner_w, minf(confirm_h, maxf(24.0, limit - cursor)))
+		cursor = minf(limit - restore_h - refunds_h - 8.0, cursor + confirm_box.size.y)
 	restore_button.position = Vector2(pad, cursor)
 	restore_button.size = Vector2(inner_w, restore_h)
 	cursor += restore_h + 4.0
 	refunds_line.position = Vector2(pad, cursor)
 	refunds_line.size = Vector2(inner_w, refunds_h)
+	for control in [close_button, banner, status, scroll, restore_button, refunds_line]:
+		_fit_inside(control, limit)
+	if confirm_box.visible:
+		_fit_inside(confirm_box, limit)
 	list.custom_minimum_size = Vector2(maxf(40.0, inner_w - 12.0), 0)
 	for child in list.get_children():
 		child.custom_minimum_size.x = list.custom_minimum_size.x
+
+
+func _fit_inside(control: Control, limit: float) -> void:
+	if control.position.y < 0.0:
+		control.position.y = 0.0
+	if control.position.y >= limit:
+		control.position.y = maxf(0.0, limit - 24.0)
+	if control.position.y + control.size.y > limit:
+		control.size.y = maxf(22.0, limit - control.position.y)
+	var edge := panel.size.x - 8.0
+	if control.position.x < 0.0:
+		control.position.x = 0.0
+	if control.position.x + control.size.x > edge:
+		control.size.x = maxf(24.0, edge - control.position.x)
+
+
+func _wrap_label(label: Label, width: float, max_lines: int) -> float:
+	# Godot 4.7 autowrap grows a Label to about the viewport height. Keep it off
+	# and size the line from the real string width so the control stays in the panel.
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.clip_text = true
+	var points := int(label.get_theme_font_size("font_size"))
+	if points < 10 or points > 40:
+		points = 20
+	var line_h := float(points) + 8.0
+	var lines := 1
+	var font := label.get_theme_font("font")
+	if font != null and width >= 32.0 and not label.text.is_empty():
+		var wide := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+		if wide > width and width > 0.0:
+			lines = mini(max_lines, int(ceil(wide / maxf(width, 1.0))))
+	return float(maxi(lines, 1)) * line_h
 
 
 func _safe() -> Rect2:
@@ -498,17 +544,9 @@ func _style_label(label: Label, points: int, tint: Color) -> void:
 	else:
 		label.add_theme_font_size_override("font_size", points)
 		label.add_theme_color_override("font_color", tint)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.clip_text = true
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-
-func _wrapped_height(label: Label, width: float) -> float:
-	var font := label.get_theme_font("font")
-	var points := label.get_theme_font_size("font_size")
-	if font == null or width <= 1.0 or points <= 0:
-		return 28.0
-	var measured := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, width, points)
-	return maxf(24.0, measured.y + 2.0)
 
 
 func _hit(control: Control, point: Vector2) -> bool:
