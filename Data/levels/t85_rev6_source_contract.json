@@ -1,0 +1,3637 @@
+{
+  "source_commit": "dab2daa4f01222995bf5d2537ef71c0f877588e3",
+  "source_files_sha256": {
+    "sim/economy_sim.py": "386eee64a9b4df3d848c649bc13081a7e21479bda8d7f14ef93f47f128d5325e",
+    "sim/economy_w1.json": "9b20e1a819012d1c301ac522fb6811d9a354b4fb84588ef735f59d1946885b8a",
+    "sim/economy_w1_levels.csv": "e778b6bf99c80273eb10f9daf51df2eea9c9de051cf56ba8f4e69039dd2e9300",
+    "Docs/Design/T85-world1-economy-model.md": "555fc7cf84fe66a10625ed4105b84c1496503a03ece6776782c61e5ba376ff23",
+    "Docs/Design/T85-rev6-loom-asset-list.md": "1f694ce2ac0923fff5ce3bd98c377ccd8373d7edcff99fbc57b9c72370138c5f"
+  },
+  "pr119_commit": "b9f0d0fa193c31da07866762814622d1c93581bf",
+  "pr119_files_sha256": {
+    "Data/levels/world1_l01_l10.json": "f12d9b0fe6c7de48d25c4941bb6675b89da20d2c76410e5c753c02db4e3bf851",
+    "Data/levels/t85_rev4_1_w1_l01_l10.csv": "d4e38c4a60d000eae06ed2fb709f2cb28d5f46e7873bbf8631a451bab76b251f",
+    "Data/levels/verify_world1_l01_l10.py": "79ece1ef7f6a0e75335d808f3b79270821644fbd99cd739a9c1bc77690ac403b",
+    "Docs/Design/L1-10-level-spec.md": "270d473b4c0dbf634fb9cd51bf13c07a579e01e4e36ceb705d964ecadeb84e52"
+  },
+  "recipes": {
+    "planks": {
+      "inputs": {
+        "wood": 1
+      },
+      "craft_s": 1.5
+    },
+    "blocks": {
+      "inputs": {
+        "stone": 1
+      },
+      "craft_s": 1.5
+    },
+    "fuel": {
+      "inputs": {
+        "crude": 1
+      },
+      "craft_s": 2.0
+    },
+    "steel": {
+      "inputs": {
+        "metal": 2,
+        "coal": 1
+      },
+      "craft_s": 4.0
+    },
+    "frame": {
+      "inputs": {
+        "steel": 1,
+        "planks": 2,
+        "blocks": 1
+      },
+      "craft_s": 6.0
+    }
+  },
+  "rev6": {
+    "offline_from_level": 11,
+    "offline_rate": 0.5,
+    "offline_cap_h": 8,
+    "storehouse_on": true,
+    "offline_kinds": [
+      "wood",
+      "stone",
+      "meat",
+      "coal",
+      "slate",
+      "metal",
+      "crude"
+    ],
+    "base_stations": {
+      "forester": {
+        "wood": 1.0
+      },
+      "quarry_drill": {
+        "stone": 0.7
+      },
+      "camp_cooker": {
+        "meat": 0.15
+      },
+      "oil_extractor": {
+        "crude": 0.1
+      }
+    },
+    "station_rate_mult": 2.2,
+    "daily_goals_per_day": 3,
+    "daily_goal_hands_on_min": 5.0,
+    "daily_bank_days": 3,
+    "extra_demands": {
+      "from_level": 11,
+      "base": 2,
+      "plus_every": 14,
+      "max": 4
+    },
+    "demand_types": {
+      "meal": {
+        "raw": "meat",
+        "machine": "cooker",
+        "mult": 1.0
+      },
+      "planks": {
+        "raw": "wood",
+        "machine": "saw",
+        "mult": 1.0
+      },
+      "blocks": {
+        "raw": "stone",
+        "machine": "drill",
+        "mult": 1.0
+      },
+      "jerky": {
+        "raw": "meat",
+        "machine": "smokehouse",
+        "mult": 1.0
+      },
+      "caravan": {
+        "raw": "wood",
+        "machine": "saw",
+        "mult": 1.5
+      },
+      "contract": {
+        "raw": "stone",
+        "machine": "drill",
+        "mult": 2.0
+      }
+    },
+    "spread_demands": true,
+    "timer_gates": {},
+    "lane_capacity_plus": 2,
+    "lane_arrival_mult": 0.6,
+    "personas": {
+      "typical": {
+        "sessions": [
+          [
+            8.0,
+            20
+          ],
+          [
+            19.0,
+            20
+          ]
+        ],
+        "dailies": [
+          3
+        ]
+      },
+      "casual": {
+        "sessions": [
+          [
+            19.0,
+            25
+          ]
+        ],
+        "dailies": [
+          2,
+          1
+        ]
+      },
+      "binge": {
+        "sessions": [
+          [
+            18.0,
+            180
+          ]
+        ],
+        "dailies": [
+          3
+        ]
+      },
+      "typical_no_dailies": {
+        "sessions": [
+          [
+            8.0,
+            20
+          ],
+          [
+            19.0,
+            20
+          ]
+        ],
+        "dailies": [
+          0
+        ]
+      }
+    }
+  },
+  "targets": {
+    "max_pure_gather_min": 25,
+    "max_level_vs_model": 2.0,
+    "raids_per_hour": [
+      1.1,
+      1.5
+    ],
+    "repair_share_target": 0.1,
+    "repair_share_max": 0.15,
+    "rebuy_minutes_target": 20,
+    "rebuy_minutes_max": 30,
+    "failed_raid_max_levels": 1.0,
+    "raid_gap_s": [
+      2100,
+      3000
+    ],
+    "max_recovery_min": 30,
+    "max_band_fail_share": 0.25,
+    "max_step_min": 3.0,
+    "max_step_bill_ratio_l31_50": 1.15,
+    "raw_rise_from_level": 3,
+    "truck_min_level": 8,
+    "display_rise_from_level": 1,
+    "fail_band_tolerance_pp": 2.0,
+    "cal_typical_days": [
+      110,
+      130
+    ],
+    "cal_binge_min_days": 45,
+    "cal_skip_dailies_max": 0.3,
+    "hands_on_target_h": 150,
+    "max_levelup_gap_days_typical": {
+      "L11-30": 4,
+      "L31-50": 5
+    },
+    "typical_step_max_ratio": 1.071,
+    "l10_l11_max_step_min": 12,
+    "ng1_max_growth": 0.12,
+    "typical_step_single_max": 1.12,
+    "typical_max_drop_min": 5.0,
+    "typical_roll_window": 5,
+    "typical_max_drop_pct": 0.03
+  },
+  "levels": [
+    {
+      "level": 1,
+      "bill": {
+        "wood": 106,
+        "stone": 42,
+        "meat": 9,
+        "planks": 0,
+        "blocks": 0,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 157,
+      "raw_project": 0,
+      "wood_eq": 158.1081229434451,
+      "gross_min": 10.561863636363636,
+      "content_wood_eq": 0.0,
+      "demands": 1,
+      "goods": 1.0,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "d8f3ada946fc67285ab40c5ebfe44f39a97133a517d7d8c17186ec2bacda35f3",
+      "item_count": 10,
+      "seconds_hand_per_bundle": {
+        "wood": 3.8900000000000006,
+        "stone": 2.4450000000000003,
+        "meat": 10.90909090909091,
+        "planks": 5.390000000000001,
+        "blocks": 3.9450000000000003,
+        "coal": 5.296666666666667,
+        "fuel": 14.0,
+        "slate": 6.095714285714286,
+        "metal": 7.20875,
+        "steel": 23.714166666666667,
+        "frame": 44.439166666666665
+      },
+      "seconds_per_bundle": {
+        "wood": 3.655379468795369,
+        "stone": 2.3706159965676967,
+        "meat": 10.1010101010101,
+        "planks": 5.155379468795369,
+        "blocks": 3.8706159965676967,
+        "coal": 5.296666666666667,
+        "fuel": 14.0,
+        "slate": 6.095714285714286,
+        "metal": 7.20875,
+        "steel": 23.714166666666667,
+        "frame": 43.89554160082511
+      },
+      "content": []
+    },
+    {
+      "level": 2,
+      "bill": {
+        "wood": 93,
+        "stone": 77,
+        "meat": 22,
+        "planks": 0,
+        "blocks": 0,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 192,
+      "raw_project": 148,
+      "wood_eq": 215.01650077782293,
+      "gross_min": 12.608833333333337,
+      "content_wood_eq": 0.0,
+      "demands": 2,
+      "goods": 1.09,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "e00b32ced8610d97842ae586622d271fc45adc3ca81599286cfa6ff9de057274",
+      "item_count": 4,
+      "seconds_hand_per_bundle": {
+        "wood": 3.3200000000000003,
+        "stone": 2.16,
+        "meat": 10.90909090909091,
+        "planks": 4.82,
+        "blocks": 3.66,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 42.39666666666667
+      },
+      "seconds_per_bundle": {
+        "wood": 3.147575797796698,
+        "stone": 2.101739773479158,
+        "meat": 10.1010101010101,
+        "planks": 4.647575797796698,
+        "blocks": 3.601739773479158,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 41.99355803573923
+      },
+      "content": []
+    },
+    {
+      "level": 3,
+      "bill": {
+        "wood": 95,
+        "stone": 73,
+        "meat": 30,
+        "planks": 0,
+        "blocks": 0,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 198,
+      "raw_project": 198,
+      "wood_eq": 240.01868606748138,
+      "gross_min": 14.386712121212124,
+      "content_wood_eq": 0.0,
+      "demands": 3,
+      "goods": 1.18,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "3833aa7f263d424e5cd2f59f3eaf3d85f53282eb828025b745a03ca677709103",
+      "item_count": 2,
+      "seconds_hand_per_bundle": {
+        "wood": 3.3200000000000003,
+        "stone": 2.16,
+        "meat": 10.90909090909091,
+        "planks": 4.82,
+        "blocks": 3.66,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 42.39666666666667
+      },
+      "seconds_per_bundle": {
+        "wood": 3.147575797796698,
+        "stone": 2.101739773479158,
+        "meat": 10.1010101010101,
+        "planks": 4.647575797796698,
+        "blocks": 3.601739773479158,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 41.99355803573923
+      },
+      "content": []
+    },
+    {
+      "level": 4,
+      "bill": {
+        "wood": 94,
+        "stone": 84,
+        "meat": 34,
+        "planks": 2,
+        "blocks": 2,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 216,
+      "raw_project": 200,
+      "wood_eq": 264.44200045148386,
+      "gross_min": 15.748568181818182,
+      "content_wood_eq": 0.0,
+      "demands": 3,
+      "goods": 1.27,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "d838d2727608929eb66b04e9ae90cb570eca54f0223367973ace08dc07fc1c2d",
+      "item_count": 3,
+      "seconds_hand_per_bundle": {
+        "wood": 3.3200000000000003,
+        "stone": 2.16,
+        "meat": 10.90909090909091,
+        "planks": 4.82,
+        "blocks": 3.66,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 42.39666666666667
+      },
+      "seconds_per_bundle": {
+        "wood": 3.147575797796698,
+        "stone": 2.101739773479158,
+        "meat": 10.1010101010101,
+        "planks": 4.647575797796698,
+        "blocks": 3.601739773479158,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 41.99355803573923
+      },
+      "content": []
+    },
+    {
+      "level": 5,
+      "bill": {
+        "wood": 111,
+        "stone": 83,
+        "meat": 34,
+        "planks": 6,
+        "blocks": 4,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 238,
+      "raw_project": 238,
+      "wood_eq": 288.9690766798785,
+      "gross_min": 17.107818181818182,
+      "content_wood_eq": 0.0,
+      "demands": 3,
+      "goods": 1.36,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "8ce1a0c1831adf73e62d0ae25b6fe0e850c39e02574b9d4ba0dfbbb0d5154966",
+      "item_count": 2,
+      "seconds_hand_per_bundle": {
+        "wood": 3.3200000000000003,
+        "stone": 2.16,
+        "meat": 10.90909090909091,
+        "planks": 4.82,
+        "blocks": 3.66,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 42.39666666666667
+      },
+      "seconds_per_bundle": {
+        "wood": 3.147575797796698,
+        "stone": 2.101739773479158,
+        "meat": 10.1010101010101,
+        "planks": 4.647575797796698,
+        "blocks": 3.601739773479158,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 41.99355803573923
+      },
+      "content": []
+    },
+    {
+      "level": 6,
+      "bill": {
+        "wood": 123,
+        "stone": 88,
+        "meat": 38,
+        "planks": 9,
+        "blocks": 6,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 264,
+      "raw_project": 256,
+      "wood_eq": 323.24587221786396,
+      "gross_min": 19.41375757575758,
+      "content_wood_eq": 0.0,
+      "demands": 4,
+      "goods": 1.45,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "b0dcb44784781cca0775fa8a5198fddd05f927565ce3c96558ce42f5c42a8b0a",
+      "item_count": 3,
+      "seconds_hand_per_bundle": {
+        "wood": 3.3200000000000003,
+        "stone": 2.16,
+        "meat": 10.90909090909091,
+        "planks": 4.82,
+        "blocks": 3.66,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 42.39666666666667
+      },
+      "seconds_per_bundle": {
+        "wood": 2.9921770792025675,
+        "stone": 2.0465398317289476,
+        "meat": 9.404388714733543,
+        "planks": 4.492177079202568,
+        "blocks": 3.5465398317289476,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 41.62756065680075
+      },
+      "content": []
+    },
+    {
+      "level": 7,
+      "bill": {
+        "wood": 131,
+        "stone": 98,
+        "meat": 40,
+        "planks": 13,
+        "blocks": 9,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 291,
+      "raw_project": 275,
+      "wood_eq": 353.9325320517949,
+      "gross_min": 21.101060606060607,
+      "content_wood_eq": 0.0,
+      "demands": 4,
+      "goods": 1.55,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "83ac8b2435cb28a730904566e6b72f902156db5f1e6f7185a18f6fab81b2b2a8",
+      "item_count": 3,
+      "seconds_hand_per_bundle": {
+        "wood": 3.3200000000000003,
+        "stone": 2.16,
+        "meat": 10.90909090909091,
+        "planks": 4.82,
+        "blocks": 3.66,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 42.39666666666667
+      },
+      "seconds_per_bundle": {
+        "wood": 2.9921770792025675,
+        "stone": 2.0465398317289476,
+        "meat": 9.404388714733543,
+        "planks": 4.492177079202568,
+        "blocks": 3.5465398317289476,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 41.62756065680075
+      },
+      "content": []
+    },
+    {
+      "level": 8,
+      "bill": {
+        "wood": 120,
+        "stone": 103,
+        "meat": 46,
+        "planks": 17,
+        "blocks": 11,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 297,
+      "raw_project": 279,
+      "wood_eq": 373.58607193244876,
+      "gross_min": 22.221636363636367,
+      "content_wood_eq": 0.0,
+      "demands": 4,
+      "goods": 1.64,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "a684e18a7357a2c08ba47e52d48c34741b84b3de5febcfc2aeebf71945a2f80d",
+      "item_count": 3,
+      "seconds_hand_per_bundle": {
+        "wood": 3.3200000000000003,
+        "stone": 2.16,
+        "meat": 10.90909090909091,
+        "planks": 4.82,
+        "blocks": 3.66,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 42.39666666666667
+      },
+      "seconds_per_bundle": {
+        "wood": 2.9921770792025675,
+        "stone": 2.0465398317289476,
+        "meat": 9.404388714733543,
+        "planks": 4.492177079202568,
+        "blocks": 3.5465398317289476,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 41.62756065680075
+      },
+      "content": []
+    },
+    {
+      "level": 9,
+      "bill": {
+        "wood": 134,
+        "stone": 101,
+        "meat": 41,
+        "planks": 20,
+        "blocks": 14,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 310,
+      "raw_project": 282,
+      "wood_eq": 378.5629186264531,
+      "gross_min": 22.826295454545455,
+      "content_wood_eq": 0.0,
+      "demands": 5,
+      "goods": 1.73,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "10420615b1ddcf2c85d10af4a8cc0fc00c8fc21ecd869f78c4a7aef7fcccaa15",
+      "item_count": 3,
+      "seconds_hand_per_bundle": {
+        "wood": 3.3200000000000003,
+        "stone": 2.16,
+        "meat": 10.90909090909091,
+        "planks": 4.82,
+        "blocks": 3.66,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 42.39666666666667
+      },
+      "seconds_per_bundle": {
+        "wood": 2.9921770792025675,
+        "stone": 2.0465398317289476,
+        "meat": 9.404388714733543,
+        "planks": 4.492177079202568,
+        "blocks": 3.5465398317289476,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 41.62756065680075
+      },
+      "content": []
+    },
+    {
+      "level": 10,
+      "bill": {
+        "wood": 158,
+        "stone": 115,
+        "meat": 40,
+        "planks": 24,
+        "blocks": 16,
+        "coal": 0,
+        "fuel": 0,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 353,
+      "raw_project": 283,
+      "wood_eq": 417.3711855628299,
+      "gross_min": 24.93856060606061,
+      "content_wood_eq": 0.0,
+      "demands": 5,
+      "goods": 1.82,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks"
+      ],
+      "items_sha256": "44251ec84de0ceda9425591369328d20b161a13db5db760d1d3d1319bf13b682",
+      "item_count": 4,
+      "seconds_hand_per_bundle": {
+        "wood": 3.3200000000000003,
+        "stone": 2.16,
+        "meat": 10.90909090909091,
+        "planks": 4.82,
+        "blocks": 3.66,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 42.39666666666667
+      },
+      "seconds_per_bundle": {
+        "wood": 2.9921770792025675,
+        "stone": 2.0465398317289476,
+        "meat": 9.404388714733543,
+        "planks": 4.492177079202568,
+        "blocks": 3.5465398317289476,
+        "coal": 5.1066666666666665,
+        "fuel": 14.0,
+        "slate": 5.851428571428571,
+        "metal": 6.995000000000001,
+        "steel": 23.096666666666668,
+        "frame": 41.62756065680075
+      },
+      "content": []
+    },
+    {
+      "level": 11,
+      "bill": {
+        "wood": 832,
+        "stone": 613,
+        "meat": 309,
+        "planks": 264,
+        "blocks": 179,
+        "coal": 22,
+        "fuel": 18,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 2237,
+      "raw_project": 2237,
+      "wood_eq": 3483.764886320371,
+      "gross_min": 133.60042003367005,
+      "content_wood_eq": 211.0757563222384,
+      "demands": 7,
+      "goods": 1.91,
+      "new_demand_types": [
+        "jerky"
+      ],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "cbf52d179894450301198e4c3f47f99f8f6f637699b11da3e8ba7b8f8adf59a0",
+      "item_count": 15,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 2.0626755138050155,
+        "stone": 1.3886745872550534,
+        "meat": 9.404388714733543,
+        "planks": 3.5626755138050155,
+        "blocks": 2.8886745872550534,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.745136725976195
+      },
+      "content": [
+        {
+          "level": 11,
+          "name": "smokehouse",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {
+            "demand_type": "jerky"
+          },
+          "loom_priority": "dec31"
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "bill": {
+        "wood": 833,
+        "stone": 613,
+        "meat": 309,
+        "planks": 263,
+        "blocks": 182,
+        "coal": 45,
+        "fuel": 36,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 2281,
+      "raw_project": 2281,
+      "wood_eq": 3612.465811020969,
+      "gross_min": 138.4370404040404,
+      "content_wood_eq": 213.31903257615076,
+      "demands": 8,
+      "goods": 2.0,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "0cf0f4afa444dd5aac4b4bff783da0a90cdaa67cf8b60d1447914c1c7326f410",
+      "item_count": 16,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 2.0626755138050155,
+        "stone": 1.3886745872550534,
+        "meat": 9.404388714733543,
+        "planks": 3.5626755138050155,
+        "blocks": 2.8886745872550534,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.745136725976195
+      },
+      "content": [
+        {
+          "level": 12,
+          "name": "woodshed",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "wood": 0.5
+            }
+          },
+          "loom_priority": "dec31"
+        }
+      ]
+    },
+    {
+      "level": 13,
+      "bill": {
+        "wood": 831,
+        "stone": 608,
+        "meat": 299,
+        "planks": 254,
+        "blocks": 178,
+        "coal": 67,
+        "fuel": 54,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 2291,
+      "raw_project": 2291,
+      "wood_eq": 3663.936043727347,
+      "gross_min": 139.95037710437708,
+      "content_wood_eq": 216.09039329904232,
+      "demands": 8,
+      "goods": 2.09,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "d11f8bdc0b09c70d3c9a5d72e107d6d31e12a0dd35cae98bc90eb14574fdda87",
+      "item_count": 14,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 2.0626755138050155,
+        "stone": 1.3886745872550534,
+        "meat": 9.404388714733543,
+        "planks": 3.5626755138050155,
+        "blocks": 2.8886745872550534,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.745136725976195
+      },
+      "content": [
+        {
+          "level": 13,
+          "name": "fence_segment_1",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "dec31"
+        }
+      ]
+    },
+    {
+      "level": 14,
+      "bill": {
+        "wood": 925,
+        "stone": 680,
+        "meat": 351,
+        "planks": 298,
+        "blocks": 213,
+        "coal": 106,
+        "fuel": 85,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 2658,
+      "raw_project": 2658,
+      "wood_eq": 4373.07477709065,
+      "gross_min": 166.4481447811448,
+      "content_wood_eq": 307.44361944761124,
+      "demands": 8,
+      "goods": 2.18,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "752931d0cb83d3660e0d8bece16b22937c26f9406e8c8254a3635edddea9851d",
+      "item_count": 16,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.9947847194683783,
+        "stone": 1.3643598878192982,
+        "meat": 8.79765395894428,
+        "planks": 3.4947847194683783,
+        "blocks": 2.8643598878192984,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.585040437867164
+      },
+      "content": [
+        {
+          "level": 14,
+          "name": "customer_lane_2",
+          "kind": "building",
+          "bill_share": 0.07,
+          "effect": {
+            "lane": true
+          },
+          "loom_priority": "dec31"
+        }
+      ]
+    },
+    {
+      "level": 15,
+      "bill": {
+        "wood": 928,
+        "stone": 682,
+        "meat": 355,
+        "planks": 300,
+        "blocks": 218,
+        "coal": 136,
+        "fuel": 109,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 2728,
+      "raw_project": 2728,
+      "wood_eq": 4577.28147067799,
+      "gross_min": 173.82966750841754,
+      "content_wood_eq": 273.92261527580933,
+      "demands": 9,
+      "goods": 2.27,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "d4ca38854885e71ae18d587b8b2e4d3baa5ec6700d5f740aa35934ab4527db84",
+      "item_count": 15,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.9947847194683783,
+        "stone": 1.3643598878192982,
+        "meat": 8.79765395894428,
+        "planks": 3.4947847194683783,
+        "blocks": 2.8643598878192984,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.585040437867164
+      },
+      "content": [
+        {
+          "level": 15,
+          "name": "tower_tier_2_fittings",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "dec31"
+        }
+      ]
+    },
+    {
+      "level": 16,
+      "bill": {
+        "wood": 1020,
+        "stone": 750,
+        "meat": 393,
+        "planks": 332,
+        "blocks": 246,
+        "coal": 184,
+        "fuel": 147,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 3072,
+      "raw_project": 3072,
+      "wood_eq": 5252.069093162225,
+      "gross_min": 198.20761952861955,
+      "content_wood_eq": 318.0953479625383,
+      "demands": 9,
+      "goods": 2.36,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "9c5e9906e9117c77ef2d09a7a7bf94ca2aab9bcb6dfd8630bc3430124b1e0c9c",
+      "item_count": 14,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.9947847194683783,
+        "stone": 1.3643598878192982,
+        "meat": 8.79765395894428,
+        "planks": 3.4947847194683783,
+        "blocks": 2.8643598878192984,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.585040437867164
+      },
+      "content": [
+        {
+          "level": 16,
+          "name": "smokehouse_racks",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "meat": 0.04
+            }
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 17,
+      "bill": {
+        "wood": 1128,
+        "stone": 829,
+        "meat": 439,
+        "planks": 369,
+        "blocks": 279,
+        "coal": 244,
+        "fuel": 195,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 3483,
+      "raw_project": 3483,
+      "wood_eq": 6072.2131541077015,
+      "gross_min": 227.79633922558924,
+      "content_wood_eq": 365.57749802174845,
+      "demands": 9,
+      "goods": 2.45,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "eb56fc32f277600794cbd43a23ba1acf848bea053816c9d9b0a916ce2a8120f9",
+      "item_count": 14,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.9947847194683783,
+        "stone": 1.3643598878192982,
+        "meat": 8.79765395894428,
+        "planks": 3.4947847194683783,
+        "blocks": 2.8643598878192984,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.585040437867164
+      },
+      "content": [
+        {
+          "level": 17,
+          "name": "fence_segment_2",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 18,
+      "bill": {
+        "wood": 1140,
+        "stone": 833,
+        "meat": 423,
+        "planks": 355,
+        "blocks": 273,
+        "coal": 273,
+        "fuel": 218,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 3515,
+      "raw_project": 3515,
+      "wood_eq": 6148.034938210557,
+      "gross_min": 230.18803535353538,
+      "content_wood_eq": 360.33110328366337,
+      "demands": 10,
+      "goods": 2.55,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "7fe13277dcb7b18add54db9fa21c98c49dc0c8a620f49d72684376c3cb3be833",
+      "item_count": 14,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.9947847194683783,
+        "stone": 1.3643598878192982,
+        "meat": 8.79765395894428,
+        "planks": 3.4947847194683783,
+        "blocks": 2.8643598878192984,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.585040437867164
+      },
+      "content": [
+        {
+          "level": 18,
+          "name": "gate_visual_tier_1",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 19,
+      "bill": {
+        "wood": 1189,
+        "stone": 872,
+        "meat": 471,
+        "planks": 394,
+        "blocks": 309,
+        "coal": 347,
+        "fuel": 278,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 3860,
+      "raw_project": 3860,
+      "wood_eq": 6982.503093882763,
+      "gross_min": 260.07284511784513,
+      "content_wood_eq": 420.4472474563362,
+      "demands": 10,
+      "goods": 2.64,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "5c084a0248bf21cc57174cbe1a80369fcd307d0962149799f4a8fa727584029e",
+      "item_count": 14,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.9947847194683783,
+        "stone": 1.3643598878192982,
+        "meat": 8.79765395894428,
+        "planks": 3.4947847194683783,
+        "blocks": 2.8643598878192984,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.585040437867164
+      },
+      "content": [
+        {
+          "level": 19,
+          "name": "woodshed_2",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "wood": 0.2
+            }
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 20,
+      "bill": {
+        "wood": 1604,
+        "stone": 1136,
+        "meat": 402,
+        "planks": 335,
+        "blocks": 268,
+        "coal": 335,
+        "fuel": 268,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 4348,
+      "raw_project": 4348,
+      "wood_eq": 7040.907470794678,
+      "gross_min": 261.2017794612795,
+      "content_wood_eq": 368.2988683239841,
+      "demands": 10,
+      "goods": 2.73,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "c184ba3b9b176728221f4f41c55e267628ce6dda6e6e93642545ab5fb1ad8bf5",
+      "item_count": 14,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.9947847194683783,
+        "stone": 1.3643598878192982,
+        "meat": 8.79765395894428,
+        "planks": 3.4947847194683783,
+        "blocks": 2.8643598878192984,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.585040437867164
+      },
+      "content": [
+        {
+          "level": 20,
+          "name": "tower_visual_tier_1",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 21,
+      "bill": {
+        "wood": 1496,
+        "stone": 1082,
+        "meat": 495,
+        "planks": 415,
+        "blocks": 335,
+        "coal": 415,
+        "fuel": 331,
+        "slate": 34,
+        "metal": 29,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 4632,
+      "raw_project": 4632,
+      "wood_eq": 8129.139752988761,
+      "gross_min": 301.02372486772487,
+      "content_wood_eq": 467.2762986085149,
+      "demands": 11,
+      "goods": 2.82,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "9c195c7b282438a70bfdaf08d393f2ab56ccf139de083ab9bb8636a5ecf39871",
+      "item_count": 20,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.9947847194683783,
+        "stone": 1.3643598878192982,
+        "meat": 8.79765395894428,
+        "planks": 3.4947847194683783,
+        "blocks": 2.8643598878192984,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.585040437867164
+      },
+      "content": [
+        {
+          "level": 21,
+          "name": "storehouse_upgrade",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {
+            "offline_cap_h": 12
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 22,
+      "bill": {
+        "wood": 1597,
+        "stone": 1146,
+        "meat": 473,
+        "planks": 399,
+        "blocks": 326,
+        "coal": 399,
+        "fuel": 318,
+        "slate": 65,
+        "metal": 57,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 4780,
+      "raw_project": 4780,
+      "wood_eq": 8224.24461486609,
+      "gross_min": 302.01272619047626,
+      "content_wood_eq": 882.4482549554348,
+      "demands": 11,
+      "goods": 2.91,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky"
+      ],
+      "items_sha256": "180535281429852287c52dcd0014e3a0bc0675167733ebb102748028daf5155b",
+      "item_count": 24,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.931220624505561,
+        "stone": 1.3408820023837904,
+        "meat": 8.264462809917356,
+        "planks": 3.4312206245055608,
+        "blocks": 2.8408820023837906,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.434434362506025
+      },
+      "content": [
+        {
+          "level": 22,
+          "name": "survivor_4_cabin",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        },
+        {
+          "level": 22,
+          "name": "fence_segment_3",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 23,
+      "bill": {
+        "wood": 1478,
+        "stone": 1079,
+        "meat": 540,
+        "planks": 459,
+        "blocks": 379,
+        "coal": 459,
+        "fuel": 365,
+        "slate": 114,
+        "metal": 99,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 4972,
+      "raw_project": 4972,
+      "wood_eq": 9079.547191774665,
+      "gross_min": 332.37373881673886,
+      "content_wood_eq": 533.3922285208961,
+      "demands": 11,
+      "goods": 3.0,
+      "new_demand_types": [
+        "caravan"
+      ],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "dd525e416d3d0364f90e99923bb695d45b421b88c394df03d4889f91ccdb6e1b",
+      "item_count": 21,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.931220624505561,
+        "stone": 1.3408820023837904,
+        "meat": 8.264462809917356,
+        "planks": 3.4312206245055608,
+        "blocks": 2.8408820023837906,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.434434362506025
+      },
+      "content": [
+        {
+          "level": 23,
+          "name": "caravan_post",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {
+            "demand_type": "caravan"
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 24,
+      "bill": {
+        "wood": 1436,
+        "stone": 1056,
+        "meat": 549,
+        "planks": 470,
+        "blocks": 392,
+        "coal": 470,
+        "fuel": 372,
+        "slate": 157,
+        "metal": 137,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 5039,
+      "raw_project": 5039,
+      "wood_eq": 9333.013837496503,
+      "gross_min": 341.2534886964887,
+      "content_wood_eq": 1071.4167873909976,
+      "demands": 12,
+      "goods": 3.09,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "1fb0d1733e58bab272e5605c0125f77d8ee8a1e4351256133c2ab12d2728f19b",
+      "item_count": 23,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.931220624505561,
+        "stone": 1.3408820023837904,
+        "meat": 8.264462809917356,
+        "planks": 3.4312206245055608,
+        "blocks": 2.8408820023837906,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.434434362506025
+      },
+      "content": [
+        {
+          "level": 24,
+          "name": "greenhouse",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "meat": 0.075
+            }
+          },
+          "loom_priority": "later"
+        },
+        {
+          "level": 24,
+          "name": "workshop_tier_2",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "stone": 0.15
+            }
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 25,
+      "bill": {
+        "wood": 1447,
+        "stone": 1067,
+        "meat": 559,
+        "planks": 483,
+        "blocks": 407,
+        "coal": 483,
+        "fuel": 381,
+        "slate": 203,
+        "metal": 178,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 5208,
+      "raw_project": 5208,
+      "wood_eq": 9701.047970986305,
+      "gross_min": 354.1912247474748,
+      "content_wood_eq": 577.0072476674304,
+      "demands": 13,
+      "goods": 3.18,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "9ad70ab8d5aa0afc574368f50e51f352dfa7bdbf4b4a01ac878cfa5a30920b39",
+      "item_count": 21,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.931220624505561,
+        "stone": 1.3408820023837904,
+        "meat": 8.264462809917356,
+        "planks": 3.4312206245055608,
+        "blocks": 2.8408820023837906,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.434434362506025
+      },
+      "content": [
+        {
+          "level": 25,
+          "name": "tower_tier_3_fittings",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 26,
+      "bill": {
+        "wood": 1415,
+        "stone": 1046,
+        "meat": 556,
+        "planks": 484,
+        "blocks": 412,
+        "coal": 484,
+        "fuel": 381,
+        "slate": 247,
+        "metal": 216,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 5241,
+      "raw_project": 5241,
+      "wood_eq": 9833.160104011382,
+      "gross_min": 358.1927232443483,
+      "content_wood_eq": 585.782436161864,
+      "demands": 13,
+      "goods": 3.27,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "4a0dbfda1206478d8c4420e3d262fb2405dc06c57c8e0a1a6f221617010e01dc",
+      "item_count": 20,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.931220624505561,
+        "stone": 1.3408820023837904,
+        "meat": 8.264462809917356,
+        "planks": 3.4312206245055608,
+        "blocks": 2.8408820023837906,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.434434362506025
+      },
+      "content": [
+        {
+          "level": 26,
+          "name": "greenhouse_beds_2",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "meat": 0.05
+            }
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 27,
+      "bill": {
+        "wood": 1379,
+        "stone": 1023,
+        "meat": 551,
+        "planks": 484,
+        "blocks": 416,
+        "coal": 484,
+        "fuel": 380,
+        "slate": 291,
+        "metal": 255,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 5263,
+      "raw_project": 5263,
+      "wood_eq": 9943.55085247359,
+      "gross_min": 361.83245574795575,
+      "content_wood_eq": 592.9574158746194,
+      "demands": 14,
+      "goods": 3.36,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "864c23c6c9048ccb05ebb18a240c4fae1e4cf0c2027b6434136eba7210e9854c",
+      "item_count": 20,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.931220624505561,
+        "stone": 1.3408820023837904,
+        "meat": 8.264462809917356,
+        "planks": 3.4312206245055608,
+        "blocks": 2.8408820023837906,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.434434362506025
+      },
+      "content": [
+        {
+          "level": 27,
+          "name": "caravan_wagon_bay",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 28,
+      "bill": {
+        "wood": 1414,
+        "stone": 1054,
+        "meat": 583,
+        "planks": 516,
+        "blocks": 449,
+        "coal": 516,
+        "fuel": 404,
+        "slate": 359,
+        "metal": 314,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 5609,
+      "raw_project": 5609,
+      "wood_eq": 10702.922760631885,
+      "gross_min": 388.1633373015874,
+      "content_wood_eq": 642.556950122704,
+      "demands": 14,
+      "goods": 3.45,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "bfaf562527de3a3e94b45a5a1280d1f252f8e24315cf93c265e94fc73c16aeff",
+      "item_count": 20,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.931220624505561,
+        "stone": 1.3408820023837904,
+        "meat": 8.264462809917356,
+        "planks": 3.4312206245055608,
+        "blocks": 2.8408820023837906,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.434434362506025
+      },
+      "content": [
+        {
+          "level": 28,
+          "name": "gate_visual_tier_2",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 29,
+      "bill": {
+        "wood": 1605,
+        "stone": 1201,
+        "meat": 666,
+        "planks": 594,
+        "blocks": 522,
+        "coal": 594,
+        "fuel": 463,
+        "slate": 470,
+        "metal": 411,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 6526,
+      "raw_project": 6526,
+      "wood_eq": 12498.594612941943,
+      "gross_min": 451.3114527417028,
+      "content_wood_eq": 752.1048929605486,
+      "demands": 14,
+      "goods": 3.55,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "f3ea8346847f1c6573be9ddd22b61c0023db4f6340d82f245ab874ff92de64c1",
+      "item_count": 20,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.931220624505561,
+        "stone": 1.3408820023837904,
+        "meat": 8.264462809917356,
+        "planks": 3.4312206245055608,
+        "blocks": 2.8408820023837906,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.434434362506025
+      },
+      "content": [
+        {
+          "level": 29,
+          "name": "workshop_yard",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "slate": 0.075
+            }
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 30,
+      "bill": {
+        "wood": 1874,
+        "stone": 1388,
+        "meat": 690,
+        "planks": 621,
+        "blocks": 552,
+        "coal": 621,
+        "fuel": 483,
+        "slate": 552,
+        "metal": 483,
+        "steel": 0,
+        "frame": 0
+      },
+      "raw_equiv": 7264,
+      "raw_project": 7264,
+      "wood_eq": 13738.589504847298,
+      "gross_min": 489.5444184704185,
+      "content_wood_eq": 802.1627617039055,
+      "demands": 15,
+      "goods": 3.64,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "b94b117f8c55f7cbc2a4c9d28ee53951da8853ec7a04b6545e6b3a51f75b6b66",
+      "item_count": 21,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8715823890861947,
+        "stone": 1.3181984621017944,
+        "meat": 7.792207792207791,
+        "planks": 3.3715823890861945,
+        "blocks": 2.8181984621017944,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.292474351385295
+      },
+      "content": [
+        {
+          "level": 30,
+          "name": "tower_visual_tier_2",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 31,
+      "bill": {
+        "wood": 2042,
+        "stone": 1485,
+        "meat": 645,
+        "planks": 580,
+        "blocks": 515,
+        "coal": 580,
+        "fuel": 456,
+        "slate": 521,
+        "metal": 463,
+        "steel": 59,
+        "frame": 0
+      },
+      "raw_equiv": 7464,
+      "raw_project": 7464,
+      "wood_eq": 13852.124802351136,
+      "gross_min": 491.6553165584416,
+      "content_wood_eq": 756.0110187286898,
+      "demands": 15,
+      "goods": 3.73,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "103f74ae7688999eaed65fe79e046fdbf35530ee38d6592b74e1023df0d4fca1",
+      "item_count": 27,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8715823890861947,
+        "stone": 1.3181984621017944,
+        "meat": 7.792207792207791,
+        "planks": 3.3715823890861945,
+        "blocks": 2.8181984621017944,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.292474351385295
+      },
+      "content": [
+        {
+          "level": 31,
+          "name": "smelter",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 32,
+      "bill": {
+        "wood": 1746,
+        "stone": 1298,
+        "meat": 731,
+        "planks": 657,
+        "blocks": 582,
+        "coal": 657,
+        "fuel": 522,
+        "slate": 597,
+        "metal": 537,
+        "steel": 134,
+        "frame": 0
+      },
+      "raw_equiv": 7729,
+      "raw_project": 7729,
+      "wood_eq": 15528.035055051174,
+      "gross_min": 546.9704652477153,
+      "content_wood_eq": 857.4325812078569,
+      "demands": 15,
+      "goods": 3.82,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "ce6f04f89c9ef9c21325ceb6f10f3dde44798ed7d15ff9de5b51b4f12f009f0e",
+      "item_count": 27,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8715823890861947,
+        "stone": 1.3181984621017944,
+        "meat": 7.792207792207791,
+        "planks": 3.3715823890861945,
+        "blocks": 2.8181984621017944,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.292474351385295
+      },
+      "content": [
+        {
+          "level": 32,
+          "name": "coal_kiln",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "coal": 0.15
+            }
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 33,
+      "bill": {
+        "wood": 1776,
+        "stone": 1315,
+        "meat": 746,
+        "planks": 669,
+        "blocks": 592,
+        "coal": 669,
+        "fuel": 538,
+        "slate": 615,
+        "metal": 561,
+        "steel": 208,
+        "frame": 0
+      },
+      "raw_equiv": 8105,
+      "raw_project": 8105,
+      "wood_eq": 16535.296955519592,
+      "gross_min": 580.0043662818663,
+      "content_wood_eq": 881.8372858268368,
+      "demands": 16,
+      "goods": 3.91,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "bd4fe31f343e1659b392581c39758e5c4688caca96cdf645f2a4c6f809982c7d",
+      "item_count": 27,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8715823890861947,
+        "stone": 1.3181984621017944,
+        "meat": 7.792207792207791,
+        "planks": 3.3715823890861945,
+        "blocks": 2.8181984621017944,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.292474351385295
+      },
+      "content": [
+        {
+          "level": 33,
+          "name": "crew_cabin_1",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 34,
+      "bill": {
+        "wood": 1876,
+        "stone": 1382,
+        "meat": 790,
+        "planks": 708,
+        "blocks": 625,
+        "coal": 708,
+        "fuel": 576,
+        "slate": 658,
+        "metal": 609,
+        "steel": 296,
+        "frame": 0
+      },
+      "raw_equiv": 8820,
+      "raw_project": 8820,
+      "wood_eq": 18255.509233331366,
+      "gross_min": 637.0094562289563,
+      "content_wood_eq": 936.9067605780031,
+      "demands": 16,
+      "goods": 4.0,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "6cf8dc07a94617722531136cdc47414a523a756cbb96238f27a7a0d591bbf8f3",
+      "item_count": 27,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8715823890861947,
+        "stone": 1.3181984621017944,
+        "meat": 7.792207792207791,
+        "planks": 3.3715823890861945,
+        "blocks": 2.8181984621017944,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.292474351385295
+      },
+      "content": [
+        {
+          "level": 34,
+          "name": "expansion_zone",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "metal": 0.075
+            }
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 35,
+      "bill": {
+        "wood": 1946,
+        "stone": 1425,
+        "meat": 807,
+        "planks": 722,
+        "blocks": 637,
+        "coal": 722,
+        "fuel": 595,
+        "slate": 680,
+        "metal": 637,
+        "steel": 382,
+        "frame": 0
+      },
+      "raw_equiv": 9317,
+      "raw_project": 9317,
+      "wood_eq": 19481.27062403271,
+      "gross_min": 676.7838997113997,
+      "content_wood_eq": 957.6940127646718,
+      "demands": 16,
+      "goods": 4.09,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "8fcd131a3487d58fdb16d1504b0ee7524221b6922141ff9859eab4d818eea7ca",
+      "item_count": 27,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8715823890861947,
+        "stone": 1.3181984621017944,
+        "meat": 7.792207792207791,
+        "planks": 3.3715823890861945,
+        "blocks": 2.8181984621017944,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.292474351385295
+      },
+      "content": [
+        {
+          "level": 35,
+          "name": "tower_tier_4_fittings",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 36,
+      "bill": {
+        "wood": 2041,
+        "stone": 1484,
+        "meat": 830,
+        "planks": 742,
+        "blocks": 654,
+        "coal": 742,
+        "fuel": 618,
+        "slate": 707,
+        "metal": 671,
+        "steel": 477,
+        "frame": 0
+      },
+      "raw_equiv": 9920,
+      "raw_project": 9920,
+      "wood_eq": 20924.733302941528,
+      "gross_min": 724.3715816498317,
+      "content_wood_eq": 993.2912763916163,
+      "demands": 17,
+      "goods": 4.18,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "081ff48c82fab3583e019c12a7ef0762ad077d9eec81b0893d3242155a87f0b6",
+      "item_count": 26,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8715823890861947,
+        "stone": 1.3181984621017944,
+        "meat": 7.792207792207791,
+        "planks": 3.3715823890861945,
+        "blocks": 2.8181984621017944,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.292474351385295
+      },
+      "content": [
+        {
+          "level": 36,
+          "name": "coal_kiln_2",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "coal": 0.1
+            }
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 37,
+      "bill": {
+        "wood": 2178,
+        "stone": 1582,
+        "meat": 925,
+        "planks": 826,
+        "blocks": 726,
+        "coal": 826,
+        "fuel": 696,
+        "slate": 796,
+        "metal": 766,
+        "steel": 627,
+        "frame": 0
+      },
+      "raw_equiv": 11202,
+      "raw_project": 11202,
+      "wood_eq": 24118.7228650549,
+      "gross_min": 830.6109021765272,
+      "content_wood_eq": 1117.4132205223168,
+      "demands": 17,
+      "goods": 4.27,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "2ca44e9d4c317d379ade7ad489abfd28797bbd3394a0661c360a368a22ee03d1",
+      "item_count": 26,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8715823890861947,
+        "stone": 1.3181984621017944,
+        "meat": 7.792207792207791,
+        "planks": 3.3715823890861945,
+        "blocks": 2.8181984621017944,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.292474351385295
+      },
+      "content": [
+        {
+          "level": 37,
+          "name": "expansion_zone_2",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {
+            "station": {
+              "metal": 0.05,
+              "slate": 0.05
+            }
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 38,
+      "bill": {
+        "wood": 2254,
+        "stone": 1618,
+        "meat": 893,
+        "planks": 796,
+        "blocks": 699,
+        "coal": 796,
+        "fuel": 679,
+        "slate": 776,
+        "metal": 757,
+        "steel": 699,
+        "frame": 0
+      },
+      "raw_equiv": 11365,
+      "raw_project": 11365,
+      "wood_eq": 24851.243770524394,
+      "gross_min": 838.8926945646946,
+      "content_wood_eq": 1093.9752184661477,
+      "demands": 17,
+      "goods": 4.36,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "2bfa831a9145718d4e7e99b766a2e8a7d48c2f7b04752d51937daeebf1c06058",
+      "item_count": 27,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 38,
+          "name": "gate_visual_tier_3",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 39,
+      "bill": {
+        "wood": 2172,
+        "stone": 1559,
+        "meat": 916,
+        "planks": 816,
+        "blocks": 715,
+        "coal": 816,
+        "fuel": 705,
+        "slate": 806,
+        "metal": 795,
+        "steel": 816,
+        "frame": 0
+      },
+      "raw_equiv": 11748,
+      "raw_project": 11748,
+      "wood_eq": 26302.673495747324,
+      "gross_min": 884.7311787518037,
+      "content_wood_eq": 1123.3533644595852,
+      "demands": 19,
+      "goods": 4.45,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "6070007bc2365aec74f93f76673fb2e52fd7aa96003213cac702a5245c43147d",
+      "item_count": 27,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 39,
+          "name": "crew_cabin_2",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 40,
+      "bill": {
+        "wood": 2357,
+        "stone": 1669,
+        "meat": 879,
+        "planks": 781,
+        "blocks": 684,
+        "coal": 781,
+        "fuel": 684,
+        "slate": 781,
+        "metal": 781,
+        "steel": 879,
+        "frame": 0
+      },
+      "raw_equiv": 12034,
+      "raw_project": 12034,
+      "wood_eq": 26613.93442747409,
+      "gross_min": 893.2385554954307,
+      "content_wood_eq": 1085.668816728032,
+      "demands": 19,
+      "goods": 4.55,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "a93e08e8e239c757857e7a4e670c408d921631b7a576f5fc86d6dcfc92321792",
+      "item_count": 26,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 40,
+          "name": "tower_visual_tier_3",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 41,
+      "bill": {
+        "wood": 2662,
+        "stone": 1867,
+        "meat": 850,
+        "planks": 738,
+        "blocks": 644,
+        "coal": 738,
+        "fuel": 644,
+        "slate": 738,
+        "metal": 747,
+        "steel": 831,
+        "frame": 47
+      },
+      "raw_equiv": 12403,
+      "raw_project": 12403,
+      "wood_eq": 26711.91404198116,
+      "gross_min": 897.4230392015393,
+      "content_wood_eq": 1032.908850000495,
+      "demands": 19,
+      "goods": 4.64,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "69a9d053867dbf6bdcefe8d2aedcd0414b435353394107ac64bbfde7ae76af27",
+      "item_count": 33,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 41,
+          "name": "frame_workbench",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 42,
+      "bill": {
+        "wood": 3046,
+        "stone": 2120,
+        "meat": 819,
+        "planks": 694,
+        "blocks": 605,
+        "coal": 694,
+        "fuel": 605,
+        "slate": 694,
+        "metal": 712,
+        "steel": 783,
+        "frame": 89
+      },
+      "raw_equiv": 12872,
+      "raw_project": 12872,
+      "wood_eq": 26830.10752179728,
+      "gross_min": 903.1910512265513,
+      "content_wood_eq": 977.9506816857594,
+      "demands": 20,
+      "goods": 4.73,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "a2d89dea0908d85d6b26c2325158187cfe18f0aa516f4434f0ba7ec9e00f634a",
+      "item_count": 32,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 42,
+          "name": "wall_segment_1",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 43,
+      "bill": {
+        "wood": 3394,
+        "stone": 2348,
+        "meat": 791,
+        "planks": 655,
+        "blocks": 570,
+        "coal": 655,
+        "fuel": 570,
+        "slate": 655,
+        "metal": 680,
+        "steel": 740,
+        "frame": 128
+      },
+      "raw_equiv": 13306,
+      "raw_project": 13306,
+      "wood_eq": 26964.719254708678,
+      "gross_min": 908.8172823472825,
+      "content_wood_eq": 925.9047096377903,
+      "demands": 20,
+      "goods": 4.82,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "e3c83e0e6f9d978bf88fbd15087631476f8f55edd9f5072db6e5ffe23010c6b4",
+      "item_count": 33,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 43,
+          "name": "radio_tower_base",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 44,
+      "bill": {
+        "wood": 3697,
+        "stone": 2546,
+        "meat": 766,
+        "planks": 619,
+        "blocks": 538,
+        "coal": 619,
+        "fuel": 538,
+        "slate": 619,
+        "metal": 652,
+        "steel": 700,
+        "frame": 163
+      },
+      "raw_equiv": 13672,
+      "raw_project": 13672,
+      "wood_eq": 27050.855113339905,
+      "gross_min": 912.7478304473306,
+      "content_wood_eq": 884.0548232794943,
+      "demands": 20,
+      "goods": 4.91,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "b56559119707a9c5602d986e37d6c0d7e18b094a028d0e941b8c2b185278accc",
+      "item_count": 32,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 44,
+          "name": "wall_segment_2",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 45,
+      "bill": {
+        "wood": 3993,
+        "stone": 2740,
+        "meat": 743,
+        "planks": 587,
+        "blocks": 508,
+        "coal": 587,
+        "fuel": 508,
+        "slate": 587,
+        "metal": 626,
+        "steel": 665,
+        "frame": 196
+      },
+      "raw_equiv": 14050,
+      "raw_project": 14050,
+      "wood_eq": 27188.540967164034,
+      "gross_min": 918.8293191438191,
+      "content_wood_eq": 843.7735346320418,
+      "demands": 21,
+      "goods": 5.0,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan"
+      ],
+      "items_sha256": "70df807ee1c76c6ee06f6719f24cb4713257363f08c57d47910b82489e43d093",
+      "item_count": 33,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 45,
+          "name": "tower_tier_5_fittings",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 46,
+      "bill": {
+        "wood": 4290,
+        "stone": 2935,
+        "meat": 721,
+        "planks": 556,
+        "blocks": 481,
+        "coal": 556,
+        "fuel": 481,
+        "slate": 556,
+        "metal": 601,
+        "steel": 631,
+        "frame": 225
+      },
+      "raw_equiv": 14420,
+      "raw_project": 14420,
+      "wood_eq": 27299.927594008004,
+      "gross_min": 924.2772368025493,
+      "content_wood_eq": 808.0539059802067,
+      "demands": 21,
+      "goods": 5.09,
+      "new_demand_types": [
+        "contract"
+      ],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan",
+        "contract"
+      ],
+      "items_sha256": "a0a198562639b8a3820b496b146fbb3a21ed40ef0cf45f781a90c62d396f3ea7",
+      "item_count": 33,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 46,
+          "name": "contract_board",
+          "kind": "building",
+          "bill_share": 0.06,
+          "effect": {
+            "demand_type": "contract"
+          },
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 47,
+      "bill": {
+        "wood": 4587,
+        "stone": 3132,
+        "meat": 715,
+        "planks": 538,
+        "blocks": 464,
+        "coal": 538,
+        "fuel": 464,
+        "slate": 538,
+        "metal": 590,
+        "steel": 612,
+        "frame": 258
+      },
+      "raw_equiv": 14950,
+      "raw_project": 14950,
+      "wood_eq": 27869.28301785782,
+      "gross_min": 944.047460978836,
+      "content_wood_eq": 789.1589648732294,
+      "demands": 21,
+      "goods": 5.18,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan",
+        "contract"
+      ],
+      "items_sha256": "1d8b5d5d4974755af64e2f135c6b815b44b5530f8ad30f9a29f21e0f69cb0b4d",
+      "item_count": 32,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 47,
+          "name": "radio_tower_mast",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 48,
+      "bill": {
+        "wood": 4847,
+        "stone": 3302,
+        "meat": 695,
+        "planks": 511,
+        "blocks": 440,
+        "coal": 511,
+        "fuel": 440,
+        "slate": 511,
+        "metal": 568,
+        "steel": 582,
+        "frame": 284
+      },
+      "raw_equiv": 15275,
+      "raw_project": 15275,
+      "wood_eq": 27969.91392266794,
+      "gross_min": 948.8876224747476,
+      "content_wood_eq": 757.1557418098124,
+      "demands": 22,
+      "goods": 5.27,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan",
+        "contract"
+      ],
+      "items_sha256": "8f1520d0a1d0d4dcd2ba45d7845ac273904b991b4306bcab8ea704e100fc320d",
+      "item_count": 32,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 48,
+          "name": "gate_visual_tier_4",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 49,
+      "bill": {
+        "wood": 5094,
+        "stone": 3464,
+        "meat": 677,
+        "planks": 485,
+        "blocks": 417,
+        "coal": 485,
+        "fuel": 417,
+        "slate": 485,
+        "metal": 547,
+        "steel": 554,
+        "frame": 308
+      },
+      "raw_equiv": 15581,
+      "raw_project": 15581,
+      "wood_eq": 28058.42488891167,
+      "gross_min": 952.781551948052,
+      "content_wood_eq": 727.350720333594,
+      "demands": 22,
+      "goods": 5.36,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan",
+        "contract"
+      ],
+      "items_sha256": "ebdd9616e8a43688d3adb567ed1ca9e82705769d76e50f1879fc65f9add62172",
+      "item_count": 32,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 49,
+          "name": "wall_segment_3",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    },
+    {
+      "level": 50,
+      "bill": {
+        "wood": 5328,
+        "stone": 3617,
+        "meat": 660,
+        "planks": 462,
+        "blocks": 396,
+        "coal": 462,
+        "fuel": 396,
+        "slate": 462,
+        "metal": 528,
+        "steel": 528,
+        "frame": 330
+      },
+      "raw_equiv": 15875,
+      "raw_project": 15875,
+      "wood_eq": 28151.358945737855,
+      "gross_min": 956.7539027777779,
+      "content_wood_eq": 702.6817804027073,
+      "demands": 22,
+      "goods": 5.45,
+      "new_demand_types": [],
+      "demand_types": [
+        "meal",
+        "planks",
+        "blocks",
+        "jerky",
+        "caravan",
+        "contract"
+      ],
+      "items_sha256": "958796843144c42121c778920d7027bff884904f669f55e85a1dce1886988fda",
+      "item_count": 32,
+      "seconds_hand_per_bundle": {
+        "wood": 2.213333333333334,
+        "stone": 1.44,
+        "meat": 10.90909090909091,
+        "planks": 3.713333333333334,
+        "blocks": 2.94,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 33.09777777777778
+      },
+      "seconds_per_bundle": {
+        "wood": 1.8155172036660325,
+        "stone": 1.2962696240818092,
+        "meat": 7.37100737100737,
+        "planks": 3.3155172036660323,
+        "blocks": 2.796269624081809,
+        "coal": 3.4044444444444446,
+        "fuel": 10.0,
+        "slate": 3.900952380952381,
+        "metal": 4.663333333333334,
+        "steel": 16.73111111111111,
+        "frame": 32.15841514252499
+      },
+      "content": [
+        {
+          "level": 50,
+          "name": "radio_tower_signal",
+          "kind": "upgrade",
+          "bill_share": 0.06,
+          "effect": {},
+          "loom_priority": "later"
+        }
+      ]
+    }
+  ]
+}

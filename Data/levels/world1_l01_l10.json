@@ -2,7 +2,7 @@
  "schema": "havenline.world_levels.v2 (PROPOSED; no loader exists in 0.10.8)",
  "status": "DRAFT for Forge (M1). Doc/data only. Not wired to any runtime.",
  "source": {
-  "economy": "origin/compass/t85-economy-2026-11-30 @ 75c1089e5615eddce6214eaeb17b86f8025af63d (rev 4); L1-L2 re-tuned (L3 = rev 4 row, restored for M2) per Forge's code review (rev 4.1, Compass), rows in Data/levels/t85_rev4_1_w1_l01_l10.csv",
+  "economy": "origin/compass/t85-economy-2026-11-30 @ d9dbd043cdf7a353d834a8b9dec58831cd96f422 (T85 rev 5.1; L1-L10 rows in Data/levels/t85_rev4_1_w1_l01_l10.csv match its sim/economy_w1_levels.csv rows 1-10). History: rev 4 @ 75c1089e5615eddce6214eaeb17b86f8025af63d; L1-L2 re-tuned per Forge's code review (rev 4.1); L3 restored to the rev 4 row for M2 (rev 4.2)",
   "code": "origin/alfred/t10-0108-save-regress-2026-11-30 @ 301f835a2065b4cc3567e27859ebca6859205a04 (HavenlineLevel1/)",
   "reference_freeze": "origin/compass/reference-freeze-2026-11-30 @ 6a5b0bd8ed35c58b359984562f7e853fb13deef2 Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json (PR #116)",
   "world_id": "field_map_data.gd:3 WORLD_ID \"world_01\"; key fields world_id+local_level per WORLD_PROGRESSION_CONTRACT.json @ 1e04d0de"
@@ -44,8 +44,8 @@
   "evidence": "each result records: runtime commit SHA, this branch SHA, data file sha256, seed, fixture sha256, and for Fold7 the video + frametime CSV sha256"
  },
  "totals_l1_l10": {
-  "model_minutes": 156.0,
-  "bill_bundles": 2511
+  "model_minutes": 157.4,
+  "bill_bundles": 2516
  },
  "target_builds": {
   "M1-Dec11": "L1-L5: 0.10.8 @301f835a + NS1-NS3 + FV1-FV4 + F23-F25 + v18 save (SHA TBD by Forge)",
@@ -506,12 +506,12 @@
     }
    },
    "minutes": {
-    "model": 13.3,
-    "p50": 13.5,
-    "p90": 13.7,
-    "max_allowed": 26.6
+    "model": 13.0,
+    "p50": 13.0,
+    "p90": 13.0,
+    "max_allowed": 26.0
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 3 (restored in rev 4.2 for M2)",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 3",
    "unlocks": [],
    "prerequisites": [
     "W1-L02 complete"
@@ -638,12 +638,12 @@
     }
    },
    "minutes": {
-    "model": 14.5,
-    "p50": 14.7,
-    "p90": 14.7,
-    "max_allowed": 29.0
+    "model": 15.3,
+    "p50": 15.2,
+    "p90": 15.3,
+    "max_allowed": 30.6
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 4",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 4 (bill = rev 4; minutes re-measured with the watchtower in L2: first raid lands in L4)",
    "unlocks": [
     "orbit_upgrade_5"
    ],
@@ -672,31 +672,31 @@
    "target_build": "M1-Dec11",
    "goal": "Shore up the camp",
    "bill_bundles": {
-    "wood": 107,
-    "stone": 82,
+    "wood": 111,
+    "stone": 83,
     "meat": 34,
     "planks": 6,
     "blocks": 4
    },
-   "bill_total_bundles": 233,
-   "raw_equiv_bundles": 233,
-   "wood_eq_bundles": 284.3,
+   "bill_total_bundles": 238,
+   "raw_equiv_bundles": 238,
+   "wood_eq_bundles": 289.0,
    "resource_types": 5,
    "recipes": 2,
-   "scarcity_index": 1.22,
+   "scarcity_index": 1.21,
    "items": [
     {
      "id": "L5_project_1",
      "title": "Camp works order 1 (level-up pad)",
      "bill": {
-      "wood": 54,
-      "stone": 41,
+      "wood": 56,
+      "stone": 42,
       "meat": 17,
       "planks": 3,
       "blocks": 2
      },
      "exists_in_0108": false,
-     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "source": "T85 rev 5 time-budget bill (PROPOSED; +4w +1s vs rev 4 to stay above L4)",
      "visible_piece": {
       "id": "palisade_reinforcement_south",
       "description": "reinforced palisade section on the south fence",
@@ -707,14 +707,14 @@
      "id": "L5_project_2",
      "title": "Camp works order 2 (level-up pad)",
      "bill": {
-      "wood": 53,
+      "wood": 55,
       "stone": 41,
       "meat": 17,
       "planks": 3,
       "blocks": 2
      },
      "exists_in_0108": false,
-     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "source": "T85 rev 5 time-budget bill (PROPOSED; +4w +1s vs rev 4 to stay above L4)",
      "visible_piece": {
       "id": "cargo_crate_stack",
       "description": "cargo crate stack in the yard",
@@ -763,12 +763,12 @@
     }
    },
    "minutes": {
-    "model": 15.3,
-    "p50": 15.2,
-    "p90": 15.3,
-    "max_allowed": 30.6
+    "model": 15.5,
+    "p50": 15.3,
+    "p90": 15.5,
+    "max_allowed": 31.0
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 5",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 5",
    "unlocks": [],
    "prerequisites": [
     "W1-L04 complete"
@@ -895,12 +895,12 @@
     }
    },
    "minutes": {
-    "model": 16.0,
-    "p50": 16.1,
-    "p90": 16.4,
-    "max_allowed": 32.0
+    "model": 15.7,
+    "p50": 15.8,
+    "p90": 15.8,
+    "max_allowed": 31.4
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 6",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 6",
    "unlocks": [
     "survivor_recruit"
    ],
@@ -1031,12 +1031,12 @@
     }
    },
    "minutes": {
-    "model": 17.0,
-    "p50": 17.0,
-    "p90": 17.2,
-    "max_allowed": 34.0
+    "model": 17.5,
+    "p50": 17.2,
+    "p90": 17.3,
+    "max_allowed": 35.0
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 7",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 7",
    "unlocks": [
     "meal_conveyor"
    ],
@@ -1169,10 +1169,10 @@
    "minutes": {
     "model": 17.7,
     "p50": 17.8,
-    "p90": 18.0,
+    "p90": 18.2,
     "max_allowed": 35.4
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 8",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 8",
    "unlocks": [
     "orbit_upgrade_7"
    ],
@@ -1304,12 +1304,12 @@
     }
    },
    "minutes": {
-    "model": 18.8,
-    "p50": 18.8,
-    "p90": 19.2,
-    "max_allowed": 37.6
+    "model": 18.7,
+    "p50": 18.7,
+    "p90": 18.8,
+    "max_allowed": 37.4
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 9",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 9",
    "unlocks": [
     "supply_conveyors"
    ],
@@ -1451,12 +1451,12 @@
     }
    },
    "minutes": {
-    "model": 20.2,
+    "model": 20.8,
     "p50": 20.3,
-    "p90": 20.4,
-    "max_allowed": 40.4
+    "p90": 20.8,
+    "max_allowed": 41.6
    },
-   "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 10",
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 10",
    "unlocks": [
     "snow_garage",
     "snow_truck"
