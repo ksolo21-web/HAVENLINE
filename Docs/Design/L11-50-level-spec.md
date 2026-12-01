@@ -1,10 +1,10 @@
 # World 1, Levels 11–50: level spec (T85 rev 4)
 
-**DRAFT. Not wired to the game.** December 31, 2026 is a playable milestone, not the full World 1 ship date. The joined economy guard fails on two unchanged earlier levels. Do not open a PR until it passes.
+**DRAFT. Not wired to the game.** December 31, 2026 is a playable milestone, not the full World 1 ship date. This is a data-only draft, not gameplay or release approval.
 
 ## Sources
 
-- [L1–10 format and rev 4.1 retune](https://github.com/ksolo21-web/HAVENLINE/tree/26c75d0bc578f8f7e4acfa35fe8f69caec26c0f1/Data/levels)
+- [L1–10 format and rev 4.2 M2 fix](https://github.com/ksolo21-web/HAVENLINE/tree/51c7c02c3912079dded8d1ad2b93328b95f130d4/Data/levels)
 - [T85 Rev 4 CSV](https://github.com/ksolo21-web/HAVENLINE/blob/75c1089e5615eddce6214eaeb17b86f8025af63d/sim/economy_w1_levels.csv) and [model inputs](https://github.com/ksolo21-web/HAVENLINE/blob/75c1089e5615eddce6214eaeb17b86f8025af63d/sim/economy_w1.json)
 - [Pinned engine](https://github.com/ksolo21-web/HAVENLINE/tree/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1): read only; Continue currently implements 1→2, not a level-data loader.
 - [Reference freeze](https://github.com/ksolo21-web/HAVENLINE/pull/116): read only. No models, icons, or layout edits in this draft.
@@ -79,9 +79,10 @@ All level-specific headless and Fold7 checks below are **TO-BUILD**. Use seed `1
 
 ## Cross-level checks
 
-Run `python3 Data/levels/verify_world1_l01_l10.py` and `python3 Data/levels/verify_world1_l11_l50.py`. The unchanged first verifier passes. All 40 new rows and the L10→L11 seam pass: p50 20.3→21.0 min; wood-equivalent 417.4→617.6. The sum of joined per-level p50 estimates is **33.68 h**; this is not a simulated full-campaign median. M1, S1, G1, P3, T1, units, pledge and the L10→50 M2 check pass.
+Run `python3 Data/levels/verify_world1_l01_l10.py` and `python3 Data/levels/verify_world1_l11_l50.py`. Both pass at the Compass rev 4.2 base. All 50 records pass, including the L10→L11 seam: p50 20.3→21.0 min; wood-equivalent 417.4→617.6. The sum of joined per-level p50 estimates is **33.68 h**; this is not a simulated full-campaign median.
 
-**Joined M2 fails at L3→L4: 208→200 raw project bundles.** The rev 4.1 retune set L3 to 208. L4 is 216 counted bundles, of which 16 buy the separate five-axe unlock and do not count toward M2. Original T85 rev 4 used 198 at L3, so it did not exhibit this dip. This is upstream of the new data. Compass must reconcile the early project pile or obtain a recorded change to the requirement; do not edit the pinned early rows or weaken M2 in this draft.
+**Compass G-M2 passes:** its L3–L10 guard excludes one-off unlocks, and L3→L4 now rises from 198 to 200 project bundles. **Joined M2 also passes:** L3–L50 project piles rise with steel and frame costs expanded into their input bundles as specified by T85 rev 4. These are different from simply counting each finished item as one bundle; extending the unweighted count into the processed-material tiers shows seven dips. No L1–10 files or L11–50 economy rows were edited by this rebase.
+
 
 ## Engine and art handoff
 
