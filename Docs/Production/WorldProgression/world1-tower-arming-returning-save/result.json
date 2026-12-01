@@ -1,0 +1,29 @@
+{
+  "write": {
+    "checkpoint": {
+      "save_sha256": "8b3b8524be31e3a887e87362e85f6cfbf1fd1d156558f2878df3e9afc22a5e88"
+    },
+    "checks": {
+      "native disk wrote quiet timer with correct digest": true,
+      "native precondition: priced tower offered but not bought": true,
+      "native unpaid camp has only ten seconds until warning": true
+    }
+  },
+  "read": {
+    "checkpoint": {
+      "entrance": "gate-east",
+      "quiet_seconds_just_after_payment": 10.0,
+      "quiet_seconds_on_reopen": 10.0,
+      "warning_after_paid_sim_seconds_max": 10,
+      "warning_duration_seconds": 300.0
+    },
+    "checks": {
+      "after nine post-purchase seconds the camp is still quiet": true,
+      "buying the tower inherits the spent countdown instead of starting at 1200": true,
+      "native tower purchase records exactly one paid tower": true,
+      "new process opens exact prior journal": true,
+      "unpaid quiet-clock progress survives cold boot": true,
+      "warning starts by ten seconds after purchase, with no wolves yet": true
+    }
+  }
+}

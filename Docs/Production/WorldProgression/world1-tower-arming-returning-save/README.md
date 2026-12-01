@@ -1,0 +1,10 @@
+# World 1 FV1: the unpaid raid timer survives restart and carries into a paid camp
+
+This is a headless regression witness, not a proposed balance change or a shipping pass. It extends the prior unpaid-tower raid reproduction with a two-process test on PR #117 head 2d0dc4932bfaf3694cb1fc43d467539c094297b3, engine tree 98452ed03810338e1c18132a50ea97e09cb99bc2. Godot 4.7.2, ed1daf0bf. The [World 1 draft](https://github.com/ksolo21-web/HAVENLINE/blob/7a0f652c0e97229f71c8395ed9a401d083df94d5/Docs/Design/L1-10-level-spec.md) expects a 1,200-active-second countdown after the watchtower is built, followed by a 300-second warning.
+
+1. Native payment methods with fixture stock open the east expansion and leave the watchtower unpaid. Advance the native raid controller by 1,190 simulation seconds with the player outside the camp. Verify the actual native journal saves 10 seconds remaining, in the quiet phase.
+2. A different process opens the exact written envelope, verifies the unpaid tower and restored timer, and pays for the tower once through native payment methods. The restored timer stays at 10 seconds instead of starting at 1,200. After 9 post-purchase simulated seconds it is still quiet. A further 1 second raises a 300-second warning at the east gate. No raid wolves exist yet.
+
+This proves a returning-save consequence, not merely early activation in a fresh game. A future fix should test new saves and a returning pre-fix unpaid quiet checkpoint. The latter must not inherit premature countdown time if the intended rule is a full wait after the first paid tower. Handling an already-issued warning or active raid is a separate migration decision; this test does not change those states, the runtime, prices, or either PR.
+
+Run bash run.sh /path/to/PR117/HavenlineLevel1 after importing the exact engine tree. The runner creates and removes its own disposable profile and writes one log per process. It advances actual simulation-controller time directly; it is not a wall-clock or device benchmark and does not exercise the touch buy pad.
