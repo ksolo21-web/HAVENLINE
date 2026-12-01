@@ -2,14 +2,14 @@
 
 Owner: Compass (game design). Status: **proposal for review**, docs and data only, no engine code. Warden: acceptance tests are in §8.
 
-**Rev 5 (2026-12-01).** 33/33 checks PASS (200 runs); **total to L50 33.69 h**.
+**Rev 5 (2026-12-01).** 33/33 checks PASS (200 runs); **total to L50 33.68 h**.
 - **M3 (Kaleb ruled YES): the displayed bundle count strictly rises every level L1 → L50.** "Displayed bundles" = the total pieces on the bill card, processed goods (planks, blocks, fuel, steel, frame) counted as pieces, exactly the `Bill total (b)` column of the CSV. Rev 4 dipped at 7 levels in L31–50 (L32, L36, L39, L40, L42, L46, L48). Fix, without moving the steel (L31) or frame (L41) unlocks:
   - Named unlocks (tower tiers, survivor recruits, axe upgrades) from L11 on are paid out of their level's band split instead of on top of it, so the cheap wood/stone tower bundles no longer spike the count at L35/L45 and leave L36/L46 looking smaller.
   - Where the count still would not rise, the level gets a few extra **raw wood/stone bundles** (the fastest bundles to gather; 60% wood, 40% stone), up to 58 bundles a level, mostly L36–L50. The monotone lift then re-fits time, so p50 minutes stay on the curve.
   - New sim guard **M3**; must-fail test E15.
-- **L1–L10 rows match the L1–10 level data (PR #119 @d0515872)**, which follows Forge's review and "Yes, watchtower in Level 2": L1 106 w / 42 s / 9 m (expansion_2 stays in L1), L2 93 / 77 / 22 (watchtower + quarry_drill), L3 95 / 73 / 30, L4–L10 the rev 4 rows. These are pinned in `proposed.bill.pinned_bills`. With the watchtower in L2 the first raid now lands in L4, so L4 runs 15.2 min (was stated 14.7) and tied L5; **L5 gets +2 wood +1 stone (233 → 236 bundles)**, the smallest addition that makes L5's minutes, wood-eq and bundles all beat L4's at 200 runs (+1 wood +1 stone still tied). L6 is unchanged and still above L5.
+- **L1–L10 rows match the L1–10 level data (PR #119 @d0515872)**, which follows Forge's review and "Yes, watchtower in Level 2": L1 106 w / 42 s / 9 m (expansion_2 stays in L1), L2 93 / 77 / 22 (watchtower + quarry_drill), L3 95 / 73 / 30, L4–L10 the rev 4 rows. These are pinned in `proposed.bill.pinned_bills`. With the watchtower in L2 the first raid now lands in L4, so L4 runs 15.2 min p50 / 15.3 model (was stated 14.7) and tied L5; **L5 gets +4 wood +1 stone (233 → 238 bundles: 111 w / 83 s / 34 m / 6 pl / 4 bl)**. +2 w +1 s was the smallest change that beat L4 on p50 minutes, wood-eq and bundles at 200 runs, but L5's model minutes still tied L4's (15.3), which the L1–10 verifier's model-minute rise guard rejects; +4 w +1 s is the smallest that clears both (+3 w +1 s and +2 w +2 s still tie on model minutes). L6 is unchanged and still above L5 (15.7 model / 15.8 p50).
 - **Free repair: DECIDED NO (Kaleb).** Every repair costs `ceil(0.35 × level price × missing/max)`, tools and the truck included; there is no free-damage threshold (`repair_free_at_or_below` = 0). Gates and fences keep the code's repair formula.
-- **DC4 changed (Compass ruling, a tuning call; raid, gate and tower values stay frozen):** each band's failed-raid rate must be at least the previous band's **minus 2.0 points**, L41–50 must be higher than L1–10, and every band stays ≤ 25%. Reason: at 200 runs a band rate of 17–20% has a standard error of about 2.7 points, so the 0.6–1.1-point band-to-band dips seen after free repair was removed and the watchtower moved to L2 are sampling noise, not a real drop in difficulty. Recorded rates: 7.2 → 12.6 → 17.7 → 19.6 → 21.0% (all rising this run). Survivor 6 stays at L38.
+- **DC4 changed (Compass ruling, a tuning call; raid, gate and tower values stay frozen):** each band's failed-raid rate must be at least the previous band's **minus 2.0 points**, L41–50 must be higher than L1–10, and every band stays ≤ 25%. Reason: at 200 runs a band rate of 17–20% has a standard error of about 2.7 points, so the 0.6–1.1-point band-to-band dips seen after free repair was removed and the watchtower moved to L2 are sampling noise, not a real drop in difficulty. Recorded rates: 7.2 → 12.6 → 17.7 → 19.5 → 20.7% (all rising this run). Survivor 6 stays at L38.
 
 **Rev 4 (2026-11-30, after Kaleb's K1–K6, the L1–10 answers and his steering).** All of K1–K6 are decided:
 - **K1 "yes, add steel and the smelter":** steel (2 metal + 1 coal at a new smelter, F19) is in every bill from L31.
@@ -206,11 +206,11 @@ Handling seconds per bundle (PROPOSED): planks and blocks 1.5 s, fuel 2 s, steel
 
 | Band | Cost / level (raw b) | Wood-eq effort / level | Types | Recipes | Scarcity idx | Raid (raiders/alphas) | Dmg / raid | Dmg / h | Gate HP | Failed raids | Time / level (p50) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| L1–10 | 251 | 301 | 5 | 2 | 1.19 | 3/1 | 19.0 | 21.2 | 26 | 7.2% | 15.7 min |
-| L11–20 | 501 | 855 | 7 | 3 | 1.70 | 7/1 | 28.8 | 32.9 | 50 | 12.6% | 26.8 min |
-| L21–30 | 728 | 1,379 | 9 | 3 | 1.89 | 8/2 | 38.3 | 44.5 | 52 | 17.7% | 37.5 min |
-| L31–40 | 1,016 | 2,145 | 10 | 4 | 2.32 | 10/2 | 42.0 | 49.0 | 54 | 19.6% | 52.0 min |
-| L41–50 | 1,242 | 2,859 | 11 | 5 | 2.98 | 10/3 | 47.1 | 54.4 | 56 | 21.0% | 70.1 min |
+| L1–10 | 252 | 301 | 5 | 2 | 1.19 | 3/1 | 19.0 | 21.2 | 26 | 7.2% | 15.7 min |
+| L11–20 | 502 | 856 | 7 | 3 | 1.69 | 7/1 | 28.7 | 32.9 | 50 | 12.6% | 26.8 min |
+| L21–30 | 728 | 1,379 | 9 | 3 | 1.89 | 8/2 | 38.2 | 44.5 | 52 | 17.7% | 37.5 min |
+| L31–40 | 1,016 | 2,146 | 10 | 4 | 2.32 | 10/2 | 41.9 | 48.9 | 54 | 19.5% | 52.1 min |
+| L41–50 | 1,238 | 2,853 | 11 | 5 | 2.98 | 10/3 | 46.9 | 54.2 | 56 | 20.7% | 70.0 min |
 
 (Rev 5 values. Rev 3 L41–50 was 831 raw / 2,128 wood-eq / scarcity 4.47 / 60.6 min: rev 4 trades some scarcity for much bigger raw piles, per K5.)
 
@@ -302,12 +302,12 @@ From `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` (200 runs, seed
 |---|---|---|---|---|---|
 | L1–10 | 2.61 h | 2.61 h | 2.62 h | 2–3 h | 2.61 h |
 | L11–20 | 4.47 h | 4.48 h | 4.47 h | 3–5 h | 4.49 h |
-| L21–30 | 6.26 h | 6.27 h | 6.27 h | 5–7 h | 6.25 h |
+| L21–30 | 6.26 h | 6.27 h | 6.26 h | 5–7 h | 6.25 h |
 | L31–40 | 8.68 h | 8.69 h | 8.69 h | 6–9 h | 8.68 h |
-| L41–50 | 11.68 h | 11.69 h | 11.68 h | 8–14 h | 11.68 h |
-| **L1–50** | **33.69 h** | **33.71 h** | 33.71 h | ≥ 32 h (K6; flag if > 36 h) | 33.71 h |
+| L41–50 | 11.66 h | 11.67 h | 11.66 h | 8–14 h | 11.68 h |
+| **L1–50** | **33.68 h** | **33.70 h** | 33.70 h | ≥ 32 h (K6; flag if > 36 h) | 33.71 h |
 
-**Per band, minutes per level (p50):** L1–10 15.7 · L11–20 26.8 · L21–30 37.5 · L31–40 52.0 · L41–50 70.1.
+**Per band, minutes per level (p50):** L1–10 15.7 · L11–20 26.8 · L21–30 37.5 · L31–40 52.1 · L41–50 70.0.
 
 **L1–L10 (pinned to the L1–10 data; every level costs more than the last, M1 + M3):**
 
@@ -317,35 +317,35 @@ From `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` (200 runs, seed
 | L2 | 192 (93 w / 77 s / 22 m) | 192 | 215 | 12.0 | 2 projects + watchtower + quarry_drill |
 | L3 | 198 (95 w / 73 s / 30 m) | 198 | 240 | 13.0 | 2 projects |
 | L4 | 216 | 216 | 264 | 15.2 | 2 projects + axes 5; planks/blocks start |
-| L5 | 236 (109 w / 83 s / 34 m) | 236 | 287 | 15.3 | 2 projects (+2 w +1 s in rev 5) |
+| L5 | 238 (111 w / 83 s / 34 m) | 238 | 289 | 15.3 | 2 projects (+4 w +1 s in rev 5) |
 | L6 | 264 | 264 | 323 | 15.8 | 2 projects + survivor 2 |
 | L7 | 291 | 291 | 354 | 17.2 | 2 projects + meal conveyor |
 | L8 | 297 | 297 | 374 | 17.8 | 2 projects + axes 7 |
 | L9 | 310 | 310 | 379 | 18.7 | 2 projects + supply conveyors |
 | L10 | 353 | 353 | 417 | 20.3 | 2 projects + snow garage + snow truck (24 w + 16 s, no surcharge) |
 
-**Displayed bundles, L31–50 (rev 4 → rev 5):** L31 907→906 · L32 900→910 · L33 910→916 · L34 917→919 · L35 946→926 · L36 905→927 · L37 917→928 · L38 944→939 · L39 929→942 · L40 917→943 · L41 920→950 · L42 913→951 · L43 916→952 · L44 926→959 · L45 949→960 · L46 919→961 · L47 926→962 · L48 918→963 · L49 924→964 · L50 927→965. Raw piles L31 922 → L50 1,343.
+**Displayed bundles, L31–50 (rev 4 → rev 5):** L31 907→904 · L32 900→910 · L33 910→917 · L34 917→918 · L35 946→926 · L36 905→927 · L37 917→928 · L38 944→940 · L39 929→941 · L40 917→942 · L41 920→948 · L42 913→949 · L43 916→954 · L44 926→955 · L45 949→956 · L46 919→957 · L47 926→958 · L48 918→959 · L49 924→962 · L50 927→963. Raw piles L31 920 → L50 1,341.
 
-**Per level, L31–50 (model / p50 / p90 minutes):** L31 44.2/44.2/44.5 · L32 45.8/45.7/46.3 · L33 47.7/47.5/47.8 · L34 49.5/49.5/49.8 · L35 51.5/51.2/51.7 · L36 53.0/53.0/53.3 · L37 54.8/54.7/55.0 · L38 56.3/56.5/56.7 · L39 58.3/58.3/58.5 · L40 60.0/59.8/60.0 · L41 62.2/62.3/62.3 · L42 63.7/63.7/63.8 · L43 65.3/65.5/65.5 · L44 68.2/68.2/68.2 · L45 68.8/69.0/69.0 · L46 70.8/70.8/71.0 · L47 72.5/72.7/72.7 · L48 74.5/74.5/74.7 · L49 76.7/76.7/76.8 · L50 77.8/77.8/78.0 (all well under the 120-min ceiling). Every level is in `sim/economy_w1_levels.csv`.
+**Per level, L31–50 (model / p50 / p90 minutes):** L31 44.0/44.0/44.3 · L32 46.3/46.0/46.5 · L33 47.7/47.7/48.2 · L34 49.3/49.3/49.8 · L35 51.3/51.2/51.5 · L36 53.2/53.0/53.3 · L37 54.8/54.8/55.2 · L38 56.5/56.5/56.7 · L39 58.3/58.3/58.5 · L40 60.0/59.8/60.0 · L41 62.3/62.5/62.5 · L42 63.7/63.7/63.8 · L43 65.2/65.3/65.3 · L44 67.3/67.3/67.3 · L45 69.0/69.2/69.2 · L46 70.3/70.3/70.3 · L47 72.7/72.8/72.8 · L48 74.3/74.3/74.5 · L49 76.7/76.7/76.8 · L50 77.8/77.8/78.0 (all well under the 120-min ceiling). Every level is in `sim/economy_w1_levels.csv`.
 
 **Checks: 33/33 PASS** (rev 4 had 32; new M3; DC4 now has a 2.0-point noise allowance).
-- **Bands** 5/5; **total** 33.69 h.
+- **Bands** 5/5; **total** 33.68 h.
 - **G1:** worst p90 42.3 min in L1–30 (L30, limit 45); 78.0 in L31–50 (L50, ceiling 120).
-- **S1:** largest step +2.7 min (L44), smallest +0.2 (L5), L40 → L41 +2.5 min; largest L31–50 bill ratio 1.045×.
-- **M1:** minutes L1..L4 11.2 / 12.0 / 13.0 / 15.2, wood-eq 158 / 215 / 240 / 264; smallest minute step +0.17 (L4 → L5). **M2:** raw project piles 148 → 1,343 b, smallest step +1.0. **M3:** bundles 157 / 192 / 198 / 216 / 236 (L1–L5), L30 867, L40 943, L50 965; smallest step +1. **P3:** 0 pet items. **T1:** garage + truck at L10, not in L1.
+- **S1:** largest step +2.7 min (L41), smallest +0.2 (L5), L40 → L41 +2.7 min; largest L31–50 bill ratio 1.043×.
+- **M1:** minutes L1..L4 11.2 / 12.0 / 13.0 / 15.2, wood-eq 158 / 215 / 240 / 264; smallest minute step +0.17 (L4 → L5). **M2:** raw project piles 148 → 1,341 b, smallest step +1.0. **M3:** bundles 157 / 192 / 198 / 216 / 238 (L1–L5), L30 867, L40 942, L50 963; smallest step +1. **P3:** 0 pet items. **T1:** garage + truck at L10, not in L1.
 - **G2** 12.0 min p90 (limit 20). **G3** 1.06.
 - **R0** pass. **R1** 1.14 / 1.17 / 1.20 raids/h (p10/p50/p90). **R5** every drawn gap 2100–3000 s; start to start 43–55 min.
 - **R2** repairs 0.9–2.6% of hourly wood+stone income, with every repair now paid (no free threshold). **R3** a truck rebuy is 2.7–3.8 min of income.
-- **R6** sizes in §3. **W1** 0 wipes in 10,099 raids. **W2** recovery 0.3 / 2.0 / 5.8 min (p50/p90/worst). **W3** worst band L41–50 at 21.0%.
-- **DC1–DC5:** see the §3b table; DC4 7.2 → 12.6 → 17.7 → 19.6 → 21.0%.
+- **R6** sizes in §3. **W1** 0 wipes in 10,106 raids. **W2** recovery 0.3 / 2.0 / 5.5 min (p50/p90/worst). **W3** worst band L41–50 at 20.7%.
+- **DC1–DC5:** see the §3b table; DC4 7.2 → 12.6 → 17.7 → 19.5 → 20.7%.
 - **R4** a worst-case failed raid at L25 costs 0.11 of a level.
 - **P1** post-L50 repairs+rebuys 1.0% of income at p90, 1.20 raids/h. **P2** pass.
 
-Rev 5 ran one 200-run guard check (E1) and the M3 must-fail (E15) only. E3 (skill spread) and the E4 sweep were run on an intermediate rev 5 state (before L5 +3 and the DC4 change): E4 passed every guard at L5/12/40/50; E3 failed only the old strict DC4 (L31–40 20.1% vs L41–50 19.5%, inside the new 2.0-point allowance). Re-run them with the rest of §8 at the next review.
+Rev 5 ran one 200-run guard check (E1) and the M3 must-fail (E15) only. E3 (skill spread) and the E4 sweep were run on an intermediate rev 5 state (before the L5 change and the DC4 change): E4 passed every guard at L5/12/40/50; E3 failed only the old strict DC4 (L31–40 20.1% vs L41–50 19.5%, inside the new 2.0-point allowance). Re-run them with the rest of §8 at the next review.
 
 **Rev 5 tuning:**
 20. **M3:** named unlocks paid from the band split (L11+), then cheap wood/stone padding where the count still dips; padding is preferred to scaling the whole bill because a 4.5% scale lift at L36 cost +2.4 min (S1 fail), while ~40 wood/stone bundles cost under 1 min and the polish re-fits it.
-21. **L1–L10 pinned** to the L1–10 data; L5 +2 w +1 s to clear the L4 = L5 tie (15.2 min) caused by the first raid landing in L4 now that the watchtower is in L2.
+21. **L1–L10 pinned** to the L1–10 data; L5 +4 w +1 s to clear the L4 = L5 tie (15.2 min p50, 15.3 model) caused by the first raid landing in L4 now that the watchtower is in L2.
 22. **Free repair removed; DC4 tolerance 2.0 points.** A first try moved survivor 6 to L32 to keep DC4 strictly rising; the 200-run check then dipped between L21–30 and L31–40 instead, which showed the dips are sampling noise. Survivor 6 is back at L38.
 
 **Rev 4 tuning (after K1–K6, Q1–Q3 and the steering):**
@@ -409,7 +409,7 @@ Run from the repo root with Python ≥ 3.8 and no packages. "Expected" lines mus
 
 | # | Command | Expected |
 |---|---|---|
-| E1 | `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` | exit 0; **33** lines start with `PASS`, 0 with `FAIL`; last line `RESULT: PASS`; `L1-50` p50 ≥ 32 (recorded 33.69). Finishes in < 75 s (41 s recorded). |
+| E1 | `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` | exit 0; **33** lines start with `PASS`, 0 with `FAIL`; last line `RESULT: PASS`; `L1-50` p50 ≥ 32 (recorded 33.68). Finishes in < 75 s (41 s recorded). |
 | E2 | `python3 sim/economy_sim.py` | exit 0; `RESULT: PASS`; finishes in < 60 s (34 s recorded) |
 | E3 | `python3 sim/economy_sim.py --skill-sd 0.10` | exit 0; `RESULT: PASS` |
 | E4 | `for L in 5 12 40 50; do python3 sim/economy_sim.py --runs 60 --failed-raid $L; done` | every run exit 0, with an `R4 … PASS` line |
