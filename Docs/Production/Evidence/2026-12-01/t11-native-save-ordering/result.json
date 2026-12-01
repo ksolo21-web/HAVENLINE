@@ -1,0 +1,135 @@
+{
+  "pause": [
+    {
+      "checkpoint": {
+        "attempts": [
+          {
+            "n": 1,
+            "result": 0,
+            "wood": 1
+          },
+          {
+            "n": 2,
+            "result": 44,
+            "wood": 2
+          }
+        ],
+        "durable_wood": 1,
+        "error": true,
+        "last_good_wood": 0,
+        "live_wood": 0,
+        "next_queued": false,
+        "pause": true,
+        "writer": 15
+      },
+      "checks": {
+        "A is a valid native one-wood deposit": true,
+        "A is queued without adopting result": true,
+        "B is a valid newer deposit, in memory only": true,
+        "controlled native worker A reaches a result": true,
+        "pause writes A and rejects B, never writing its two-wood inventory": true,
+        "selected native store call encountered a real lock": true,
+        "stable native baseline has zero deposited fixture wood": true
+      },
+      "pid": 15
+    },
+    {
+      "checkpoint": {
+        "attempts": [
+          {
+            "n": 1.0,
+            "result": 0.0,
+            "wood": 1.0
+          },
+          {
+            "n": 2.0,
+            "result": 44.0,
+            "wood": 2.0
+          }
+        ],
+        "cold_a": true,
+        "cold_b": false,
+        "cold_wood": 1,
+        "durable_wood": 1.0,
+        "error": true,
+        "last_good_wood": 0.0,
+        "live_wood": 0.0,
+        "next_queued": false,
+        "pause": true,
+        "writer": 15.0
+      },
+      "checks": {
+        "reopened cargo tokens correspond exactly to committed fixture stock": true,
+        "separate native process reopens last committed snapshot": true
+      },
+      "pid": 29
+    }
+  ],
+  "poll": [
+    {
+      "checkpoint": {
+        "attempts": [
+          {
+            "n": 1,
+            "result": 44,
+            "wood": 1
+          },
+          {
+            "n": 2,
+            "result": 0,
+            "wood": 2
+          }
+        ],
+        "durable_wood": 2,
+        "error": true,
+        "last_good_wood": 2,
+        "live_wood": 0,
+        "next_queued": true,
+        "pause": false,
+        "writer": 50
+      },
+      "checks": {
+        "A is a valid native one-wood deposit": true,
+        "A is queued without adopting result": true,
+        "B is a valid newer deposit, in memory only": true,
+        "controlled native worker A reaches a result": true,
+        "first rejection puts the field into save error and rolls back inventory": true,
+        "selected native store call encountered a real lock": true,
+        "stable native baseline has zero deposited fixture wood": true,
+        "successor finishes natively": true
+      },
+      "pid": 50
+    },
+    {
+      "checkpoint": {
+        "attempts": [
+          {
+            "n": 1.0,
+            "result": 44.0,
+            "wood": 1.0
+          },
+          {
+            "n": 2.0,
+            "result": 0.0,
+            "wood": 2.0
+          }
+        ],
+        "cold_a": true,
+        "cold_b": true,
+        "cold_wood": 2,
+        "durable_wood": 2.0,
+        "error": true,
+        "last_good_wood": 2.0,
+        "live_wood": 0.0,
+        "next_queued": true,
+        "pause": false,
+        "writer": 50.0
+      },
+      "checks": {
+        "reopened cargo tokens correspond exactly to committed fixture stock": true,
+        "separate native process reopens last committed snapshot": true
+      },
+      "pid": 64
+    }
+  ]
+}
