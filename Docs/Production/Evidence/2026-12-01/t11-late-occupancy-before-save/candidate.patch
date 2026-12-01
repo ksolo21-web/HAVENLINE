@@ -1,0 +1,17 @@
+--- field_camp_layout.gd
++++ field_camp_layout.gd
+@@ -92,6 +92,14 @@
+ 				finish_placement(prior)
+ 				return
+ 			if scheduler.busy() or scheduler.dirty: return
++		# People can enter after the input event or while a prior save drains.
++		var block := reason(placement.id, placement.dest)
++		if not block.is_empty():
++			placement.clear()
++			candidate_reason = block
++			_update_ghost()
++			overlay.sync()
++			return
+ 		placement_submitted = true
+ 		scheduler.request()
+ 	var defer_dirty: bool = scheduler.busy() and scheduler.dirty
