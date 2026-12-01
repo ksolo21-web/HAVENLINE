@@ -1,0 +1,21 @@
+{
+  "checkpoint": {
+    "bill": {
+      "stone": 3,
+      "wood": 8
+    },
+    "journal_unchanged": true,
+    "site": "fence-east-north"
+  },
+  "checks": {
+    "a confirmation for a previous save revision is rejected": true,
+    "a player who walked away cannot repair from that same confirmation": true,
+    "clear and nearby fence repair can be prepared": true,
+    "leaving the breach restores eligibility without charging or re-quoting": true,
+    "mismatched captured and live site damage is rejected": true,
+    "mismatched captured and live wallets are rejected": true,
+    "native damage opens the east fence": true,
+    "no admission outcome touched real wallet, fence health or disk": true,
+    "the exact same confirmation refuses if a wolf enters the opening": true
+  }
+}
