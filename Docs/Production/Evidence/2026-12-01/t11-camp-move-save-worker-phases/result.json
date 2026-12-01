@@ -1,0 +1,347 @@
+{
+  "light": [
+    {
+      "run": 1,
+      "worker_ms": {
+        "restore1": 3.304,
+        "actual_receipts": 4119,
+        "lock": 0.038,
+        "lock_obtained": true,
+        "primary": 0.6,
+        "restore2": 3.748,
+        "encode": 2.529,
+        "stage": 2.385
+      },
+      "camp_move": {
+        "capture_enqueue_ms": 0.846,
+        "fault": false,
+        "including_worker_ms": 21.581,
+        "input_ms": 0.887,
+        "pause_flush_ms": 17.679,
+        "phases": {
+          "apply_save_result_ms": 0.113,
+          "update_layout_hud_ms": 4.607,
+          "wait_for_native_result_ms": 12.943
+        },
+        "receipt_count": 4000,
+        "sha": "5cbdfe7094075c910daef2ecf52725f8dec27c645294d0348ca8387348876063",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 4000,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "assertions": 18
+    },
+    {
+      "run": 2,
+      "worker_ms": {
+        "restore1": 4.202,
+        "actual_receipts": 4119,
+        "lock": 0.041,
+        "lock_obtained": true,
+        "primary": 0.705,
+        "restore2": 10.3,
+        "encode": 9.933,
+        "stage": 2.572
+      },
+      "camp_move": {
+        "capture_enqueue_ms": 0.867,
+        "fault": false,
+        "including_worker_ms": 38.7,
+        "input_ms": 1.091,
+        "pause_flush_ms": 34.298,
+        "phases": {
+          "apply_save_result_ms": 0.131,
+          "update_layout_hud_ms": 5.512,
+          "wait_for_native_result_ms": 28.635
+        },
+        "receipt_count": 4000,
+        "sha": "f1511d4c0826e06e952aad0cc06c13f2e765194934ffd1385dbfd7223b28c903",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 4000,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "assertions": 18
+    },
+    {
+      "run": 3,
+      "worker_ms": {
+        "restore1": 3.771,
+        "actual_receipts": 4119,
+        "lock": 0.042,
+        "lock_obtained": true,
+        "primary": 0.636,
+        "restore2": 3.816,
+        "encode": 2.709,
+        "stage": 2.289
+      },
+      "camp_move": {
+        "capture_enqueue_ms": 1.186,
+        "fault": false,
+        "including_worker_ms": 23.588,
+        "input_ms": 1.02,
+        "pause_flush_ms": 18.823,
+        "phases": {
+          "apply_save_result_ms": 0.105,
+          "update_layout_hud_ms": 5.316,
+          "wait_for_native_result_ms": 13.348
+        },
+        "receipt_count": 4000,
+        "sha": "cde508c8f42c7494a7586bff2f90a8b542fee3520aa988b6ef8c10597949a8ce",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 4000,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "assertions": 18
+    }
+  ],
+  "heavy": [
+    {
+      "run": 1,
+      "worker_ms": {
+        "restore1": 54.733,
+        "actual_receipts": 60119,
+        "lock": 0.049,
+        "lock_obtained": true,
+        "primary": 0.499,
+        "restore2": 79.102,
+        "encode": 126.93,
+        "stage": 29.192
+      },
+      "camp_move": {
+        "capture_enqueue_ms": 7.034,
+        "fault": false,
+        "including_worker_ms": 331.005,
+        "input_ms": 0.629,
+        "pause_flush_ms": 321.443,
+        "phases": {
+          "apply_save_result_ms": 3.189,
+          "update_layout_hud_ms": 4.659,
+          "wait_for_native_result_ms": 313.575
+        },
+        "receipt_count": 60000,
+        "sha": "004170182b29fbb87126359312b408b6003ac8829dbb53b4e76072a5fd8da6f0",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 60000,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "assertions": 18
+    },
+    {
+      "run": 2,
+      "worker_ms": {
+        "restore1": 41.777,
+        "actual_receipts": 60119,
+        "lock": 0.047,
+        "lock_obtained": true,
+        "primary": 0.441,
+        "restore2": 73.624,
+        "encode": 128.699,
+        "stage": 33.699
+      },
+      "camp_move": {
+        "capture_enqueue_ms": 7.255,
+        "fault": false,
+        "including_worker_ms": 397.832,
+        "input_ms": 0.68,
+        "pause_flush_ms": 387.18,
+        "phases": {
+          "apply_save_result_ms": 6.763,
+          "update_layout_hud_ms": 14.209,
+          "wait_for_native_result_ms": 366.1
+        },
+        "receipt_count": 60000,
+        "sha": "55bf8d1ab1e79adc8fcce8032cbd948112aba29a8bdbbac03194475344775648",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 60000,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "assertions": 18
+    },
+    {
+      "run": 3,
+      "worker_ms": {
+        "restore1": 29.795,
+        "actual_receipts": 60119,
+        "lock": 0.045,
+        "lock_obtained": true,
+        "primary": 0.371,
+        "restore2": 41.379,
+        "encode": 81.546,
+        "stage": 27.295
+      },
+      "camp_move": {
+        "capture_enqueue_ms": 7.531,
+        "fault": false,
+        "including_worker_ms": 226.014,
+        "input_ms": 1.053,
+        "pause_flush_ms": 215.497,
+        "phases": {
+          "apply_save_result_ms": 5.812,
+          "update_layout_hud_ms": 4.727,
+          "wait_for_native_result_ms": 204.937
+        },
+        "receipt_count": 60000,
+        "sha": "87d6dcb90ff7be882bf1007a31bb3791e7fe65e278d720f3cc294ada2066cbd0",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 60000,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "assertions": 18
+    }
+  ],
+  "locked": [
+    {
+      "run": 1,
+      "worker_ms": {
+        "restore1": 36.914,
+        "actual_receipts": 60119,
+        "lock": 0.116,
+        "lock_obtained": false
+      },
+      "camp_move": {
+        "capture_enqueue_ms": 6.689,
+        "fault": true,
+        "including_worker_ms": 91.119,
+        "input_ms": 0.956,
+        "pause_flush_ms": 80.985,
+        "phases": {
+          "apply_save_result_ms": 34.911,
+          "update_layout_hud_ms": 0.168,
+          "wait_for_native_result_ms": 45.885
+        },
+        "receipt_count": 60000,
+        "sha": "48e9d7e22f97831cb4e184b9e7dfb82195283f595285f74e52607bb7a92d3d60",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 60000,
+        "xy": [
+          0.550000011920929,
+          -6.19999980926514
+        ]
+      },
+      "assertions": 19
+    },
+    {
+      "run": 2,
+      "worker_ms": {
+        "restore1": 29.015,
+        "actual_receipts": 60119,
+        "lock": 0.115,
+        "lock_obtained": false
+      },
+      "camp_move": {
+        "capture_enqueue_ms": 7.177,
+        "fault": true,
+        "including_worker_ms": 84.932,
+        "input_ms": 0.613,
+        "pause_flush_ms": 74.769,
+        "phases": {
+          "apply_save_result_ms": 39.787,
+          "update_layout_hud_ms": 0.172,
+          "wait_for_native_result_ms": 34.789
+        },
+        "receipt_count": 60000,
+        "sha": "34adee4a8e70618a1d2ff6f34e8cc47042fe301a0abcb4c1e824e060bb527015",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 60000,
+        "xy": [
+          0.550000011920929,
+          -6.19999980926514
+        ]
+      },
+      "assertions": 19
+    },
+    {
+      "run": 3,
+      "worker_ms": {
+        "restore1": 52.972,
+        "actual_receipts": 60119,
+        "lock": 0.113,
+        "lock_obtained": false
+      },
+      "camp_move": {
+        "capture_enqueue_ms": 6.932,
+        "fault": true,
+        "including_worker_ms": 110.634,
+        "input_ms": 0.659,
+        "pause_flush_ms": 100.33,
+        "phases": {
+          "apply_save_result_ms": 38.558,
+          "update_layout_hud_ms": 0.372,
+          "wait_for_native_result_ms": 61.378
+        },
+        "receipt_count": 60000,
+        "sha": "5501138ba0a8d75ed9928c29aea33cf5c1ba01749e38d4eb1254ba2498bad162",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 60000,
+        "xy": [
+          0.550000011920929,
+          -6.19999980926514
+        ]
+      },
+      "assertions": 19
+    }
+  ]
+}

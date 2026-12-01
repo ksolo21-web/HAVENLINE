@@ -1,0 +1,62 @@
+--- field_save.gd
++++ field_save.gd
+@@ -200,7 +200,10 @@
+ 	if not _safe():
+ 		return ERR_UNAUTHORIZED
+ 	var dir := DirAccess.open(directory)
+-	if not _claim(dir):
++	var lock_start := Time.get_ticks_usec()
++	var claimed := _claim(dir)
++	print("PHASE lock ", Time.get_ticks_usec() - lock_start, " ok=", claimed)
++	if not claimed:
+ 		return ERR_BUSY
+ 	var locked := DirAccess.open(directory.path_join(LOCK))
+ 	var result := OK
+@@ -215,6 +218,7 @@
+ 	return result
+ 
+ func _write_locked(inventory: Inventory) -> Error:
++	var t := Time.get_ticks_usec()
+ 	var path := directory.path_join(PRIMARY)
+ 	var previous_revision := ""
+ 	if FileAccess.file_exists(path):
+@@ -229,12 +233,18 @@
+ 			previous_revision = current.revision
+ 	if previous_revision != revision:
+ 		return ERR_BUSY
++	print("PHASE primary ", Time.get_ticks_usec() - t)
++	t = Time.get_ticks_usec()
+ 	var pending := Inventory.new()
+ 	if not pending.configure(inventory.configured_costs) or not pending.restore(inventory.snapshot()):
+ 		return ERR_INVALID_DATA
++	print("PHASE restore2 ", Time.get_ticks_usec() - t)
++	t = Time.get_ticks_usec()
+ 	var snapshot := pending.snapshot()
+ 	var payload := _encode_snapshot(snapshot)
+ 	var digest := payload.sha256_text()
++	print("PHASE encode ", Time.get_ticks_usec() - t, " n=", snapshot.collected.size(), " changed=", revision != digest)
++	t = Time.get_ticks_usec()
+ 	if revision == digest:
+ 		committed_state = snapshot
+ 		return OK
+@@ -263,6 +273,7 @@
+ 	if error != OK:
+ 		DirAccess.remove_absolute(stage)
+ 		return error
++	print("PHASE stage ", Time.get_ticks_usec() - t)
+ 	_verified_file_sha = stage_sha
+ 	_verified_payload_revision = digest
+ 	committed_state = snapshot
+@@ -380,10 +391,12 @@
+ 
+ 	func _run() -> void:
+ 		_worker_thread = OS.get_thread_caller_id()
++		var t := Time.get_ticks_usec()
+ 		var copy := Inventory.new()
+ 		if not copy.configure(_costs) or not copy.restore(_state):
+ 			_worker_result = ERR_INVALID_DATA
+ 			return
++		print("PHASE restore1 ", Time.get_ticks_usec() - t, " n=", _state.collected.size())
+ 		_worker_result = store.commit(copy)
+ 
+ 	func _finish() -> Dictionary:

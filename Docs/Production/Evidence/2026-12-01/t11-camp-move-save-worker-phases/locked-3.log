@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PHASE restore1 30445 n=60119
+PHASE lock 84 ok=true
+PHASE primary 5
+PHASE restore2 65296
+PHASE encode 202977 n=60119 changed=true
+PHASE stage 28742
+PHASE restore1 30751 n=60119
+PHASE lock 49 ok=true
+PHASE primary 410
+PHASE restore2 50048
+PHASE encode 121319 n=60119 changed=true
+PHASE stage 55610
+PHASE restore1 52972 n=60119
+PHASE lock 113 ok=false
+POSITIONS actual=(0.55, -6.2) want=(0.55, -6.2) input=(-0.39, 0.514, -6.14) expected=(-0.39, 0.514, -6.14) routes 4 -> 4
+FAULT blocked=true bytes=true preview=false reason=Field progress paused. Save error 44. persist=Field progress paused. Save error 44.
+T11_BASIC_PLACEMENT {"checkpoint":{"capture_enqueue_ms":6.932,"fault":true,"including_worker_ms":110.634,"input_ms":0.659,"pause_flush_ms":100.33,"phases":{"apply_save_result_ms":38.558,"update_layout_hud_ms":0.372,"wait_for_native_result_ms":61.378},"receipt_count":60000,"sha":"5501138ba0a8d75ed9928c29aea33cf5c1ba01749e38d4eb1254ba2498bad162","simulation_seconds":0.133333333333333,"viewport_px":["(360, 840)","(720, 840)","(360, 840)"],"wood":60000,"xy":[0.550000011920929,-6.19999980926514]},"checks":{"actual Camp Move preview is ready":true,"actual inner viewport keeps a deliberate retry available":true,"native result resolved without leaving a pending move":true,"pending preview cannot be closed or resubmitted":true,"pre-fold contact is the real active Place here gesture":true,"release enters pending UI without moving or changing the journal":true,"resize cancels unconfirmed preview and stale release":true,"result preserved the exact outstanding paid ledger":true,"resume and old releases did not capture any UI or gameplay touch":true,"return to cover keeps the submitted move pending, and recognises no held input":true,"save rejection preserves journal and signals error without showing success":true,"synchronous result metrics cover the pause without inventing foreground frame time":true,"synthetic wood receipts banked only as a stress axis":true,"test gets disposable competing journal lock":true,"the native worker owns one pending move while routes and input are still old":true,"touch-down has no placement request":true,"visible model, input and routes match the native result":true},"pid":294}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{"capture_enqueue_ms":6.932,"fault":true,"including_worker_ms":110.634,"input_ms":0.659,"pause_flush_ms":100.33,"phases":{"apply_save_result_ms":38.558,"update_layout_hud_ms":0.372,"wait_for_native_result_ms":61.378},"receipt_count":60000.0,"sha":"5501138ba0a8d75ed9928c29aea33cf5c1ba01749e38d4eb1254ba2498bad162","simulation_seconds":0.133333333333333,"viewport_px":["(360, 840)","(720, 840)","(360, 840)"],"wood":60000.0,"xy":[0.550000011920929,-6.19999980926514]},"checks":{"new game process agrees with the journal and visible result":true,"new process keeps original construction receipt and all banked stock":true},"pid":308}
