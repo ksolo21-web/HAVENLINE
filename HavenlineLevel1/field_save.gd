@@ -29,6 +29,9 @@ var flush_pending := Callable()
 ## (ERR_BUSY -> persist_blocked). Publishing and that check now share a lock.
 var _publish := Mutex.new()
 ## Test seam only: called inside the publish lock right after the rename.
+## Inert unless this is a debug or test build (OS.is_debug_build(), which is true
+## for the Godot editor binary the headless suites use and false for release
+## exports), so a release APK can never run an injected callable.
 var publish_probe := Callable()
 
 func requested(args: PackedStringArray) -> bool:
@@ -273,7 +276,7 @@ func _write_locked(inventory: Inventory) -> Error:
 	_publish.lock()
 	error = DirAccess.rename_absolute(stage, path)
 	if error == OK:
-		if publish_probe.is_valid(): publish_probe.call()
+		if OS.is_debug_build() and publish_probe.is_valid(): publish_probe.call()
 		_verified_file_sha = stage_sha
 		_verified_payload_revision = digest
 		committed_state = snapshot
