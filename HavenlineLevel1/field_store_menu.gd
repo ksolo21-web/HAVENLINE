@@ -6,6 +6,8 @@ extends Control
 const ServiceScript = preload("res://store/store_service.gd")
 const Catalog = preload("res://store/catalog.gd")
 const Rules = preload("res://field_settlement.gd")
+const Art = preload("res://field_snow_truck_art.gd")
+const Paint = preload("res://store/cosmetic_apply.gd")
 const JOURNAL_KEYS := ["rescued", "worker_deliveries", "served", "processed_wood", "processed_stone", "owl_hits", "level"]
 
 var world
@@ -36,8 +38,10 @@ var _k_stone := -1
 var _k_owl := -1
 var _k_paid := -1
 var _k_phase := ""
-var _k_view := Vector2(-1, -1)
 var _raid_clock
+var _coat_applied := false
+var _truck_applied := false
+var _garage_applied := false
 
 
 static func launcher_visible(level_complete: bool, raid_phase: String) -> bool:
@@ -60,7 +64,10 @@ func install(host) -> void:
 	_prewarm_store_ui()
 	if world and world.opening_hud and world.opening_hud.has_method("place_store_launcher"):
 		world.opening_hud.place_store_launcher(launcher)
+	_sync_watch()
 	apply_launcher_rule()
+	# ANVIL STORE: equipped cosmetics, after player_wardrobe.setup.
+	apply_equipped_looks()
 
 
 func _ready() -> void:
@@ -80,6 +87,7 @@ func _find_raid_clock():
 
 
 func refresh_if_changed() -> void:
+	# Idle camp ticks compare a few integers. No viewport, font, or layout work.
 	if not is_instance_valid(launcher) or world == null:
 		return
 	var journal := _journal()
@@ -93,27 +101,35 @@ func refresh_if_changed() -> void:
 	var paid := 0
 	if world.inventory and "build_order" in world.inventory and world.inventory.build_order is Array:
 		paid = world.inventory.build_order.size()
-	var phase := String(_raid_clock.phase) if _raid_clock != null else "quiet"
-	var view := get_viewport_rect().size if is_inside_tree() else Vector2.ZERO
-	var progress_same := level == _k_level and rescued == _k_rescued and deliveries == _k_deliveries and served == _k_served and wood == _k_wood and stone == _k_stone and owl == _k_owl and paid == _k_paid
-	if progress_same and phase == _k_phase and view == _k_view:
+	var phase: String = _raid_clock.phase if _raid_clock != null else "quiet"
+	if level == _k_level and rescued == _k_rescued and deliveries == _k_deliveries and served == _k_served and wood == _k_wood and stone == _k_stone and owl == _k_owl and paid == _k_paid and phase == _k_phase:
 		return
+	_k_level = level
+	_k_rescued = rescued
+	_k_deliveries = deliveries
+	_k_served = served
+	_k_wood = wood
+	_k_stone = stone
+	_k_owl = owl
+	_k_paid = paid
 	_k_phase = phase
-	if view != _k_view:
-		_k_view = view
-		if panel.visible:
-			_layout_panel()
-	if not progress_same:
-		_k_level = level
-		_k_rescued = rescued
-		_k_deliveries = deliveries
-		_k_served = served
-		_k_wood = wood
-		_k_stone = stone
-		_k_owl = owl
-		_k_paid = paid
-		_level_complete = level_one_complete()
+	_level_complete = level_one_complete()
 	_apply_visibility()
+
+
+func _sync_watch() -> void:
+	var journal := _journal()
+	_k_level = int(journal.get("level", 1))
+	_k_rescued = journal.get("rescued", false) == true
+	_k_deliveries = int(journal.get("worker_deliveries", 0))
+	_k_served = int(journal.get("served", 0))
+	_k_wood = int(journal.get("processed_wood", 0))
+	_k_stone = int(journal.get("processed_stone", 0))
+	_k_owl = int(journal.get("owl_hits", 0))
+	_k_paid = 0
+	if world and world.inventory and "build_order" in world.inventory and world.inventory.build_order is Array:
+		_k_paid = world.inventory.build_order.size()
+	_k_phase = String(_raid_clock.phase) if _raid_clock != null else "quiet"
 
 
 func apply_launcher_rule() -> void:
@@ -128,7 +144,8 @@ func _apply_visibility() -> void:
 	var show := launcher_visible(_level_complete, _k_phase if not _k_phase.is_empty() else "quiet")
 	if not show and panel.visible:
 		close_store()
-	launcher.visible = show
+	if launcher.visible != show:
+		launcher.visible = show
 
 
 func level_one_complete() -> bool:
@@ -208,6 +225,7 @@ func cancel_buy() -> void:
 
 func restore_purchases() -> void:
 	var result: Dictionary = service.restore()
+	apply_equipped_looks()
 	if result.get("saved", false) != true:
 		status.text = "Restore could not be saved."
 	elif result.get("removed", []).is_empty():
@@ -219,7 +237,14 @@ func restore_purchases() -> void:
 
 
 func select_product(product_id: String) -> void:
+	if product_id != Catalog.FREE_LOOK_ID and service.wearing(product_id):
+		if service.unequip(product_id):
+			apply_equipped_looks()
+			status.text = "Unequipped. Cosmetic only, no gameplay effect."
+		_update_rows()
+		return
 	if service.select_look(product_id):
+		apply_equipped_looks()
 		status.text = "Selected. Cosmetic only, no gameplay effect." if product_id != Catalog.FREE_LOOK_ID else "Character 1 18617 selected. Always free."
 	_update_rows()
 
@@ -420,6 +445,12 @@ func _add_product_row(item: Dictionary) -> void:
 	row.add_child(price)
 	row.add_child(mark)
 	row.add_child(note)
+	if String(item.get("kind", "")) == "coat" and item.get("coat_mask_placeholder", false) == true:
+		var mask_note := Label.new()
+		mask_note.name = "CoatMask"
+		mask_note.text = "Coat mask: placeholder"
+		_style_label(mask_note, 16, _ice())
+		row.add_child(mask_note)
 	row.add_child(action)
 	list.add_child(row)
 	rows[id] = {"root": row, "price": price, "action": action, "mark": mark}
@@ -468,7 +499,7 @@ func _update_rows() -> void:
 			action.text = "Pending"
 			action.disabled = true
 		elif service.owns(product_id):
-			action.text = "Wearing" if service.equipped() == product_id else "Wear"
+			action.text = "Unequip" if service.wearing(product_id) else "Wear"
 			action.disabled = false
 		else:
 			action.text = "Buy"
@@ -642,6 +673,79 @@ func _white() -> Color:
 
 func _ice() -> Color:
 	return world.opening_hud.ICE if world and world.opening_hud else Color("#7396a9")
+
+
+func apply_equipped_looks() -> void:
+	_apply_hero_coat()
+	_apply_vehicle("truck", service.truck_paint(), "_truck_applied")
+	_apply_vehicle("garage", service.garage_paint(), "_garage_applied")
+
+
+func _apply_hero_coat() -> void:
+	var hero := _hero()
+	var id := service.equipped()
+	var item := service.catalog.get_item(id)
+	var wear := not item.is_empty() and String(item.kind) == "coat" and service.owns(id)
+	if not wear:
+		if _coat_applied:
+			if _wardrobe() != null:
+				_wardrobe().apply_coat("")
+			else:
+				Paint.clear_coat(hero)
+			_coat_applied = false
+		return
+	var tint := Color(String(item.tint))
+	var albedo := _coat_albedo(hero)
+	var mask := Paint.resolve_coat_mask(item, albedo)
+	if _wardrobe() != null:
+		_coat_applied = _wardrobe().apply_coat(id, tint, mask)
+	else:
+		_coat_applied = Paint.apply_coat(hero, tint, mask)
+
+
+func _apply_vehicle(variant: String, product_id: String, flag: String) -> void:
+	var model := _vehicle_model(variant)
+	var item := service.catalog.get_item(product_id)
+	var wear := model != null and not item.is_empty() and service.owns(product_id)
+	if not wear:
+		if bool(get(flag)) and model != null:
+			Art.clear_paint(model, variant)
+			set(flag, false)
+		return
+	set(flag, Art.apply_paint(model, variant, Color(String(item.tint))) > 0)
+
+
+func _hero() -> Node:
+	if world != null and "hero_model" in world and is_instance_valid(world.hero_model):
+		return world.hero_model
+	return null
+
+
+func _wardrobe():
+	if world != null and "player_wardrobe" in world and world.player_wardrobe != null and world.player_wardrobe.has_method("apply_coat"):
+		return world.player_wardrobe
+	return null
+
+
+func _coat_albedo(hero: Node) -> Texture2D:
+	var mesh_node := Paint.coat_mesh(hero)
+	if mesh_node == null or mesh_node.mesh == null:
+		return null
+	var base := mesh_node.mesh.surface_get_material(0)
+	if base is StandardMaterial3D:
+		return (base as StandardMaterial3D).albedo_texture
+	return null
+
+
+func _vehicle_model(variant: String) -> Node3D:
+	if world == null or not ("snow_truck" in world) or world.snow_truck == null:
+		return null
+	var truck = world.snow_truck
+	if variant == "truck" and "art" in truck and is_instance_valid(truck.art):
+		return truck.art
+	if variant == "garage" and "garage" in truck and is_instance_valid(truck.garage):
+		return truck.garage
+	return null
 
 
 func _journal() -> Dictionary:

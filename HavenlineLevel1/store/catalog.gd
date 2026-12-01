@@ -12,9 +12,11 @@ const ORDER := [
 	"cos_truck_paint_aurora",
 	"cos_garage_paint_aurora",
 ]
+## Art drops a real coat mask at this path and clears coat_mask_placeholder.
+const COAT_MASK_PATH := "res://data/store/placeholder_coat_mask.png"
 const EXPECTED := {
-	"cos_c1_coat_ember": {"name": "Ember coat", "kind": "coat", "price_usd": "1.99", "tint": "#8c2f2a"},
-	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#2f6b45"},
+	"cos_c1_coat_ember": {"name": "Ember coat", "kind": "coat", "price_usd": "1.99", "tint": "#8c2f2a", "coat_mask": COAT_MASK_PATH},
+	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#2f6b45", "coat_mask": COAT_MASK_PATH},
 	"cos_truck_paint_aurora": {"name": "Aurora truck paint", "kind": "truck_paint", "price_usd": "2.99", "tint": "#3c7f8c"},
 	"cos_garage_paint_aurora": {"name": "Aurora garage paint", "kind": "garage_paint", "price_usd": "0.99", "tint": "#5b4d86"},
 }
@@ -88,7 +90,7 @@ func _accept(entry: Variant) -> Dictionary:
 		return {}
 	if entry.get("gameplay_effect", false) == true:
 		return {}
-	return {
+	var row := {
 		"id": id,
 		"name": String(spec.name),
 		"kind": String(spec.kind),
@@ -98,3 +100,13 @@ func _accept(entry: Variant) -> Dictionary:
 		"cosmetic_only": true,
 		"non_consumable": true,
 	}
+	if String(spec.kind) == "coat":
+		if String(entry.get("coat_mask", "")) != String(spec.coat_mask):
+			return {}
+		if entry.get("coat_mask_placeholder") != true:
+			return {}
+		if not String(spec.coat_mask).begins_with("res://") or String(spec.coat_mask).ends_with(".glb"):
+			return {}
+		row["coat_mask"] = String(spec.coat_mask)
+		row["coat_mask_placeholder"] = true
+	return row

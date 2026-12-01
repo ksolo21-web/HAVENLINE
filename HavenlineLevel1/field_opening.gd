@@ -303,7 +303,7 @@ func _ready() -> void :
 	world_map.install(self, opening_hud)
 	opening_hud.apply_aurora(access.appearance)
 	opening_hud.reflow()
-	# ANVIL STORE
+	# ANVIL STORE: after player_wardrobe.setup. install applies equipped cosmetics.
 	store_menu = preload("res://field_store_menu.gd").new()
 	opening_hud.add_child(store_menu)
 	store_menu.install(self)

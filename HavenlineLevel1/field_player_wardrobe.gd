@@ -11,6 +11,7 @@ const T06_CHARACTERS: = {5: "res://assets/t06/midnight-man.glb", 6: "res://asset
 const T06_NAMES: = {5: "Midnight Man", 6: "Briar Vale"}
 const T06_SECONDARY: = ["CapePanel", "CapeTail", "Hair", "Vine", "FingerCurl", "Thumb"]
 const T06_MOTION = preload("res://field_roster_motion.gd")
+const CoatPaint = preload("res://store/cosmetic_apply.gd")
 const T06_EFFECTS = preload("res://field_roster_effects.gd")
 const TREAD = preload("res://field_tread_samples.gd")
 var world
@@ -401,3 +402,11 @@ func _update_secondary(dt: float) -> void :
 
 func boot_contacts() -> PackedVector3Array:
 	return tread.contacts() if target else world.gait_motor.snow_contact_points()
+
+# ANVIL STORE. Coat tint on Character1Fresh. Does not rescale the 1.90 m path.
+func apply_coat(variant: String, tint: Color = Color.WHITE, mask: Texture2D = null) -> bool:
+	var hero: Node = world.hero_model if world != null and "hero_model" in world else null
+	if variant.is_empty() or variant == "look_18617":
+		CoatPaint.clear_coat(hero)
+		return true
+	return CoatPaint.apply_coat(hero, tint, mask)

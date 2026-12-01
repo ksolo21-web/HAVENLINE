@@ -116,6 +116,7 @@ var shown_level: = -1
 var quality: Button
 # ANVIL STORE: settings-corner launcher. Placed only when the safe rect or gear button moves.
 var store_launcher: Button
+var store_launcher_place_calls := 0
 var _store_safe := Rect2(-1, -1, -1, -1)
 var _store_quality := Rect2(-1, -1, -1, -1)
 var display_mark: = DisplayMark.new()
@@ -727,7 +728,7 @@ func place_store_launcher(button: Button) -> void:
 	if is_instance_valid(store_launcher):
 		_place_store_launcher(_safe_rect())
 
-func _place_store_launcher(safe: Rect2) -> void:
+func _place_store_launcher_if_moved(safe: Rect2) -> void:
 	if not is_instance_valid(store_launcher):
 		return
 	var quality_rect := Rect2()
@@ -735,6 +736,15 @@ func _place_store_launcher(safe: Rect2) -> void:
 		quality_rect = Rect2(quality.position, quality.size)
 	if safe == _store_safe and quality_rect == _store_quality:
 		return
+	_place_store_launcher(safe)
+
+func _place_store_launcher(safe: Rect2) -> void:
+	store_launcher_place_calls += 1
+	if not is_instance_valid(store_launcher):
+		return
+	var quality_rect := Rect2()
+	if is_instance_valid(quality):
+		quality_rect = Rect2(quality.position, quality.size)
 	_store_safe = safe
 	_store_quality = quality_rect
 	# The store menu fills the HUD, so these coordinates match the gear button.
@@ -900,7 +910,7 @@ func reflow() -> void :
 	if is_instance_valid(quality):
 		_place_quality(safe)
 	# ANVIL STORE
-	_place_store_launcher(safe)
+	_place_store_launcher_if_moved(safe)
 	if is_instance_valid(camp_dock): camp_dock.reflow()
 	else: _place_event_caption()
 	layout_finished.emit()
