@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESTORE_DETAIL keys 6492 count 4300 refinery 7653 n=60119
+PHASE restore1 30752 n=60119
+PHASE lock 201 ok=true
+PHASE primary 7
+RESTORE_DETAIL keys 7053 count 4736 refinery 8915 n=60119
+PHASE restore2 55375
+INNER snapshot 6320
+INNER compare 1 rebuild=true
+INNER stringify 92221
+INNER encode_total 194100
+INNER digest 11665
+PHASE encode 212220 n=60119 changed=true
+PHASE stage 31906
+RESTORE_DETAIL keys 7935 count 4041 refinery 7469 n=60119
+PHASE restore1 27932 n=60119
+PHASE lock 48 ok=true
+PHASE primary 426
+RESTORE_DETAIL keys 7318 count 3617 refinery 7958 n=60119
+PHASE restore2 54760
+INNER snapshot 8555
+INNER compare 6593 rebuild=false
+INNER encode_total 111373
+INNER digest 10771
+PHASE encode 130870 n=60119 changed=true
+PHASE stage 55412
+RESTORE_DETAIL keys 7535 count 4683 refinery 8919 n=60119
+PHASE restore1 35285 n=60119
+PHASE lock 48 ok=true
+PHASE primary 476
+RESTORE_DETAIL keys 8673 count 4057 refinery 8997 n=60119
+PHASE restore2 43312
+INNER snapshot 7574
+INNER compare 5228 rebuild=false
+INNER encode_total 60421
+INNER digest 12113
+PHASE encode 80234 n=60119 changed=true
+PHASE stage 33592
+POSITIONS actual=(4.75, 2.75) want=(4.75, 2.75) input=(3.81, 0.514, 2.81) expected=(3.81, 0.514, 2.81) routes 4 -> 5
+T11_BASIC_PLACEMENT {"checkpoint":{"capture_enqueue_ms":9.876,"fault":false,"including_worker_ms":240.995,"input_ms":0.79,"pause_flush_ms":227.729,"phases":{"apply_save_result_ms":5.974,"update_layout_hud_ms":4.925,"wait_for_native_result_ms":216.805},"receipt_count":60000,"sha":"22e32e22a83f814f267afdd7329efa100432eed34461cfb69d6db81bd7f8afed","simulation_seconds":0.133333333333333,"viewport_px":["(360, 840)","(720, 840)","(360, 840)"],"wood":60000,"xy":[4.75,2.75]},"checks":{"actual Camp Move preview is ready":true,"actual inner viewport keeps a deliberate retry available":true,"native result resolved without leaving a pending move":true,"pending preview cannot be closed or resubmitted":true,"pre-fold contact is the real active Place here gesture":true,"release enters pending UI without moving or changing the journal":true,"resize cancels unconfirmed preview and stale release":true,"result preserved the exact outstanding paid ledger":true,"resume and old releases did not capture any UI or gameplay touch":true,"return to cover keeps the submitted move pending, and recognises no held input":true,"successful placement clears preview only after durable write":true,"synchronous result metrics cover the pause without inventing foreground frame time":true,"synthetic wood receipts banked only as a stress axis":true,"the native worker owns one pending move while routes and input are still old":true,"touch-down has no placement request":true,"visible model, input and routes match the native result":true},"pid":194}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+RESTORE_DETAIL keys 9431 count 8536 refinery 9384 n=60119
+RESTORE_DETAIL keys 8743 count 8473 refinery 9469 n=60119
+T11_BASIC_PLACEMENT {"checkpoint":{"capture_enqueue_ms":9.876,"fault":false,"including_worker_ms":240.995,"input_ms":0.79,"pause_flush_ms":227.729,"phases":{"apply_save_result_ms":5.974,"update_layout_hud_ms":4.925,"wait_for_native_result_ms":216.805},"receipt_count":60000.0,"sha":"22e32e22a83f814f267afdd7329efa100432eed34461cfb69d6db81bd7f8afed","simulation_seconds":0.133333333333333,"viewport_px":["(360, 840)","(720, 840)","(360, 840)"],"wood":60000.0,"xy":[4.75,2.75]},"checks":{"new game process agrees with the journal and visible result":true,"new process keeps original construction receipt and all banked stock":true},"pid":208}

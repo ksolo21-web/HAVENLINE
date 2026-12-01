@@ -1,0 +1,71 @@
+--- field_save.gd
++++ field_save.gd
+@@ -241,8 +241,13 @@
+ 	print("PHASE restore2 ", Time.get_ticks_usec() - t)
+ 	t = Time.get_ticks_usec()
+ 	var snapshot := pending.snapshot()
++	print("INNER snapshot ", Time.get_ticks_usec()-t)
++	var inner := Time.get_ticks_usec()
+ 	var payload := _encode_snapshot(snapshot)
++	print("INNER encode_total ", Time.get_ticks_usec()-inner)
++	inner = Time.get_ticks_usec()
+ 	var digest := payload.sha256_text()
++	print("INNER digest ", Time.get_ticks_usec()-inner)
+ 	print("PHASE encode ", Time.get_ticks_usec() - t, " n=", snapshot.collected.size(), " changed=", revision != digest)
+ 	t = Time.get_ticks_usec()
+ 	if revision == digest:
+@@ -285,10 +290,15 @@
+ 	if receipts.size() < 512: return JSON.stringify(state)
+ 	# Stock moves often while these immutable, usually much larger receipts
+ 	# stay identical. Preserve the existing sorted JSON and its exact checksum.
+-	if _encoded_receipts.is_empty() or _receipt_history != receipts:
++	var compare_start := Time.get_ticks_usec()
++	var rebuild := _encoded_receipts.is_empty() or _receipt_history != receipts
++	print("INNER compare ", Time.get_ticks_usec()-compare_start, " rebuild=", rebuild)
++	if rebuild:
++		var st := Time.get_ticks_usec()
+ 		receipts.make_read_only()
+ 		_receipt_history = receipts
+ 		_encoded_receipts = JSON.stringify(receipts)
++		print("INNER stringify ", Time.get_ticks_usec()-st)
+ 	var keys := state.keys()
+ 	keys.sort()
+ 	var entries := PackedStringArray()
+--- field_inventory.gd
++++ field_inventory.gd
+@@ -435,9 +435,12 @@
+ 	if data.version == 2 or (old and data.carried.size() == ORIGINAL_KINDS.size()):
+ 		types = ORIGINAL_KINDS
+ 	var balances: = EMPTY.duplicate()
++	var qa_start := Time.get_ticks_usec()
+ 	if data.collected.has(""): return false
+ 	for token in data.collected:
+ 		if not token is String: return false
++	var qa_keys := Time.get_ticks_usec()-qa_start
++	qa_start=Time.get_ticks_usec()
+ 	var issued: Array = data.collected.values()
+ 	var recognized: = 0
+ 	for kind: String in types:
+@@ -445,6 +448,7 @@
+ 		balances[kind] = units
+ 		recognized += units
+ 	if recognized != issued.size(): return false
++	var qa_count := Time.get_ticks_usec()-qa_start
+ 	for stock in [data.carried, data.stored]:
+ 		if stock.size() != types.size():
+ 			return false
+@@ -525,12 +529,14 @@
+ 	if not Settlement.valid(next_settlement, order, data.collected, survivor_due): return false
+ 	var refined: = int(next_settlement.refinery.batches)
+ 	var receipts: = 0
++	qa_start=Time.get_ticks_usec()
+ 	for token: String in data.collected:
+ 		if not token.begins_with(Settlement.REFINERY_TOKEN): continue
+ 		var sequence: = token.trim_prefix(Settlement.REFINERY_TOKEN).to_int()
+ 		if sequence <= 0 or sequence > refined or token != Settlement.REFINERY_TOKEN + str(sequence) or data.collected[token] != "fuel": return false
+ 		receipts += 1
+ 	if receipts != refined: return false
++	print("RESTORE_DETAIL keys ",qa_keys," count ",qa_count," refinery ",Time.get_ticks_usec()-qa_start," n=",data.collected.size())
+ 	if next_settlement.refinery.seconds > 0.0 and int(data.stored.get("crude_oil", 0)) == 0: return false
+ 	var active_order: Dictionary = next_settlement.market.order
+ 	if not active_order.is_empty() and not Settlement.Market.is_meal_order(active_order):
