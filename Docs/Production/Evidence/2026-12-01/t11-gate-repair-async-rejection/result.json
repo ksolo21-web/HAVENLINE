@@ -1,0 +1,297 @@
+{
+  "paid": [
+    {
+      "checkpoint": {
+        "after": {
+          "blocked": false,
+          "carried": {
+            "coal": 0,
+            "crude_oil": 0,
+            "fuel": 0,
+            "meat": 0,
+            "metal": 0,
+            "slate": 0,
+            "stone": 0,
+            "wood": 0
+          },
+          "is_down": false,
+          "journal_unchanged": false,
+          "panel_layers": [
+            1,
+            1
+          ],
+          "spend": {
+            "stone": 3,
+            "wood": 7
+          }
+        },
+        "before_sha": "dc94bf536dbfcbb8523262c01d26cfa7fb1cb7895a3c2701e31b2dbfc25560dc",
+        "bill": {
+          "stone": 3,
+          "wood": 7
+        },
+        "fault": false,
+        "immediate": {
+          "accepted": true,
+          "journal_unchanged": true,
+          "panel_layers": [
+            1,
+            1
+          ],
+          "sound_event_delta": 1,
+          "spend": {
+            "stone": 3,
+            "wood": 7
+          }
+        },
+        "stock": {
+          "coal": 0,
+          "crude_oil": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 3,
+          "wood": 7
+        }
+      },
+      "checks": {
+        "funded gate starts as a cold-safe breach": true,
+        "native raid breaches the built gate": true,
+        "native ticking scene admits an otherwise eligible repair before worker acknowledgement": true,
+        "successful condition has solid panels": true,
+        "successful write changed disk and spent once": true
+      },
+      "pid": 14
+    },
+    {
+      "checkpoint": {
+        "after": {
+          "blocked": false,
+          "carried": {
+            "coal": 0.0,
+            "crude_oil": 0.0,
+            "fuel": 0.0,
+            "meat": 0.0,
+            "metal": 0.0,
+            "slate": 0.0,
+            "stone": 0.0,
+            "wood": 0.0
+          },
+          "is_down": false,
+          "journal_unchanged": false,
+          "panel_layers": [
+            1.0,
+            1.0
+          ],
+          "spend": {
+            "stone": 3.0,
+            "wood": 7.0
+          }
+        },
+        "before_sha": "dc94bf536dbfcbb8523262c01d26cfa7fb1cb7895a3c2701e31b2dbfc25560dc",
+        "bill": {
+          "stone": 3.0,
+          "wood": 7.0
+        },
+        "cold": {
+          "carried": {
+            "coal": 0,
+            "crude_oil": 0,
+            "fuel": 0,
+            "meat": 0,
+            "metal": 0,
+            "slate": 0,
+            "stone": 0,
+            "wood": 0
+          },
+          "down": false,
+          "panel_layers": [
+            1,
+            1
+          ],
+          "sha_unchanged": false,
+          "spend": {
+            "stone": 3.0,
+            "wood": 7.0
+          }
+        },
+        "fault": false,
+        "immediate": {
+          "accepted": true,
+          "journal_unchanged": true,
+          "panel_layers": [
+            1.0,
+            1.0
+          ],
+          "sound_event_delta": 1.0,
+          "spend": {
+            "stone": 3.0,
+            "wood": 7.0
+          }
+        },
+        "stock": {
+          "coal": 0.0,
+          "crude_oil": 0.0,
+          "fuel": 0.0,
+          "meat": 0.0,
+          "metal": 0.0,
+          "slate": 0.0,
+          "stone": 3.0,
+          "wood": 7.0
+        }
+      },
+      "checks": {
+        "independent process recovers journal condition and exact stock": true,
+        "independent process sees only durable spend": true
+      },
+      "pid": 28
+    }
+  ],
+  "fault": [
+    {
+      "checkpoint": {
+        "after": {
+          "blocked": true,
+          "carried": {
+            "coal": 0,
+            "crude_oil": 0,
+            "fuel": 0,
+            "meat": 0,
+            "metal": 0,
+            "slate": 0,
+            "stone": 3,
+            "wood": 7
+          },
+          "is_down": false,
+          "journal_unchanged": true,
+          "panel_layers": [
+            1,
+            1
+          ],
+          "spend": {
+            "stone": 3,
+            "wood": 7
+          }
+        },
+        "before_sha": "be1609c5cd03675480797a3182eb5c95d9c7aada857264ccb134ce7266ef23ec",
+        "bill": {
+          "stone": 3,
+          "wood": 7
+        },
+        "fault": true,
+        "immediate": {
+          "accepted": true,
+          "journal_unchanged": true,
+          "panel_layers": [
+            1,
+            1
+          ],
+          "sound_event_delta": 1,
+          "spend": {
+            "stone": 3,
+            "wood": 7
+          }
+        },
+        "stock": {
+          "coal": 0,
+          "crude_oil": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 3,
+          "wood": 7
+        }
+      },
+      "checks": {
+        "fixture holds native lock across real repair": true,
+        "funded gate starts as a cold-safe breach": true,
+        "locked write leaves original journal and stock intact": true,
+        "native raid breaches the built gate": true,
+        "native ticking scene admits an otherwise eligible repair before worker acknowledgement": true
+      },
+      "pid": 48
+    },
+    {
+      "checkpoint": {
+        "after": {
+          "blocked": true,
+          "carried": {
+            "coal": 0.0,
+            "crude_oil": 0.0,
+            "fuel": 0.0,
+            "meat": 0.0,
+            "metal": 0.0,
+            "slate": 0.0,
+            "stone": 3.0,
+            "wood": 7.0
+          },
+          "is_down": false,
+          "journal_unchanged": true,
+          "panel_layers": [
+            1.0,
+            1.0
+          ],
+          "spend": {
+            "stone": 3.0,
+            "wood": 7.0
+          }
+        },
+        "before_sha": "be1609c5cd03675480797a3182eb5c95d9c7aada857264ccb134ce7266ef23ec",
+        "bill": {
+          "stone": 3.0,
+          "wood": 7.0
+        },
+        "cold": {
+          "carried": {
+            "coal": 0,
+            "crude_oil": 0,
+            "fuel": 0,
+            "meat": 0,
+            "metal": 0,
+            "slate": 0,
+            "stone": 3,
+            "wood": 7
+          },
+          "down": true,
+          "panel_layers": [
+            0,
+            0
+          ],
+          "sha_unchanged": true,
+          "spend": {}
+        },
+        "fault": true,
+        "immediate": {
+          "accepted": true,
+          "journal_unchanged": true,
+          "panel_layers": [
+            1.0,
+            1.0
+          ],
+          "sound_event_delta": 1.0,
+          "spend": {
+            "stone": 3.0,
+            "wood": 7.0
+          }
+        },
+        "stock": {
+          "coal": 0.0,
+          "crude_oil": 0.0,
+          "fuel": 0.0,
+          "meat": 0.0,
+          "metal": 0.0,
+          "slate": 0.0,
+          "stone": 3.0,
+          "wood": 7.0
+        }
+      },
+      "checks": {
+        "independent process recovers journal condition and exact stock": true,
+        "independent process sees only durable spend": true
+      },
+      "pid": 62
+    }
+  ]
+}
