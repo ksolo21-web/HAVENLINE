@@ -1,0 +1,24 @@
+FIRST BILL steel L31; all 4 paid work orders need it
+FIRST BILL frame L41; all 4 paid work orders need it
+L31 production={'steel': 8, 'frame': 0} direct={'metal': 64, 'coal': 81, 'planks': 81, 'blocks': 72} exact={'metal': 80, 'coal': 89, 'planks': 81, 'blocks': 72}
+L32 production={'steel': 16, 'frame': 0} direct={'metal': 65, 'coal': 79, 'planks': 79, 'blocks': 70} exact={'metal': 97, 'coal': 95, 'planks': 79, 'blocks': 70}
+L33 production={'steel': 25, 'frame': 0} direct={'metal': 66, 'coal': 79, 'planks': 79, 'blocks': 70} exact={'metal': 116, 'coal': 104, 'planks': 79, 'blocks': 70}
+L34 production={'steel': 33, 'frame': 0} direct={'metal': 68, 'coal': 79, 'planks': 79, 'blocks': 70} exact={'metal': 134, 'coal': 112, 'planks': 79, 'blocks': 70}
+L35 production={'steel': 41, 'frame': 0} direct={'metal': 69, 'coal': 78, 'planks': 78, 'blocks': 69} exact={'metal': 151, 'coal': 119, 'planks': 78, 'blocks': 69}
+L36 production={'steel': 49, 'frame': 0} direct={'metal': 69, 'coal': 76, 'planks': 76, 'blocks': 67} exact={'metal': 167, 'coal': 125, 'planks': 76, 'blocks': 67}
+L37 production={'steel': 58, 'frame': 0} direct={'metal': 71, 'coal': 76, 'planks': 76, 'blocks': 67} exact={'metal': 187, 'coal': 134, 'planks': 76, 'blocks': 67}
+L38 production={'steel': 67, 'frame': 0} direct={'metal': 73, 'coal': 77, 'planks': 77, 'blocks': 67} exact={'metal': 207, 'coal': 144, 'planks': 77, 'blocks': 67}
+L39 production={'steel': 75, 'frame': 0} direct={'metal': 74, 'coal': 75, 'planks': 75, 'blocks': 66} exact={'metal': 224, 'coal': 150, 'planks': 75, 'blocks': 66}
+L40 production={'steel': 83, 'frame': 0} direct={'metal': 73, 'coal': 73, 'planks': 73, 'blocks': 64} exact={'metal': 239, 'coal': 156, 'planks': 73, 'blocks': 64}
+L41 production={'steel': 87, 'frame': 5} direct={'metal': 73, 'coal': 73, 'planks': 73, 'blocks': 63} exact={'metal': 247, 'coal': 160, 'planks': 83, 'blocks': 68}
+L42 production={'steel': 90, 'frame': 9} direct={'metal': 73, 'coal': 71, 'planks': 71, 'blocks': 62} exact={'metal': 253, 'coal': 161, 'planks': 89, 'blocks': 71}
+L43 production={'steel': 94, 'frame': 14} direct={'metal': 73, 'coal': 71, 'planks': 71, 'blocks': 61} exact={'metal': 261, 'coal': 165, 'planks': 99, 'blocks': 75}
+L44 production={'steel': 99, 'frame': 19} direct={'metal': 74, 'coal': 70, 'planks': 70, 'blocks': 61} exact={'metal': 272, 'coal': 169, 'planks': 108, 'blocks': 80}
+L45 production={'steel': 101, 'frame': 23} direct={'metal': 73, 'coal': 69, 'planks': 69, 'blocks': 59} exact={'metal': 275, 'coal': 170, 'planks': 115, 'blocks': 82}
+L46 production={'steel': 105, 'frame': 28} direct={'metal': 73, 'coal': 68, 'planks': 68, 'blocks': 59} exact={'metal': 283, 'coal': 173, 'planks': 124, 'blocks': 87}
+L47 production={'steel': 109, 'frame': 32} direct={'metal': 74, 'coal': 68, 'planks': 68, 'blocks': 58} exact={'metal': 292, 'coal': 177, 'planks': 132, 'blocks': 90}
+L48 production={'steel': 112, 'frame': 37} direct={'metal': 73, 'coal': 66, 'planks': 66, 'blocks': 57} exact={'metal': 297, 'coal': 178, 'planks': 140, 'blocks': 94}
+L49 production={'steel': 117, 'frame': 42} direct={'metal': 74, 'coal': 66, 'planks': 66, 'blocks': 56} exact={'metal': 308, 'coal': 183, 'planks': 150, 'blocks': 98}
+L50 production={'steel': 120, 'frame': 46} direct={'metal': 74, 'coal': 65, 'planks': 65, 'blocks': 56} exact={'metal': 314, 'coal': 185, 'planks': 157, 'blocks': 102}
+RESULT: PASS (20 exact settlements, 80 one-unit-short rejections)
+Scope: data-only arithmetic, no actual workshops, reservations, level load, fuel production, tool upgrade or timing tested.
