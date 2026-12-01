@@ -1,0 +1,6 @@
+*.png -filter -diff -merge -text
+*.webp -filter -diff -merge -text
+*.svg -filter text eol=lf
+*.json -filter text eol=lf
+*.md -filter text eol=lf
+*.txt -filter text eol=lf

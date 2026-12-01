@@ -1,0 +1,438 @@
+{
+  "schema_version": 1,
+  "package_id": "havenline-compact-attachments-2026-12-01",
+  "scope": "Static attachment reference targets; no native mesh, collision, runtime or animation approval.",
+  "authority": "Alfred/Kaleb continuation brief, 2026-12-01; current explicit recipes and exclusions override historical source labels.",
+  "units": "metres",
+  "coordinate_status": "AUTHORED_DESIGN_TARGETS_NOT_NATIVE_MEASUREMENTS",
+  "coordinate_frame": {
+    "origin": "Centre of each machine body at its walking-floor datum. Each machine has its own local origin.",
+    "x_positive": "Right when looking at the service front.",
+    "y_positive": "Up.",
+    "z_positive": "Rear. Service front faces -Z.",
+    "outward_normal": "Points out of the machine; input cargo travels opposite this vector. Serving pickup normals indicate customer-facing side, not a belt direction.",
+    "schematic_outline": "PORTS.svg body outlines are illustrative; only port dots and quoted coordinates specify positions."
+  },
+  "conveyor": {
+    "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+    "source_manifest": "sources/SOURCE_IMAGES.json",
+    "preserve": [
+      "straight modules",
+      "corners",
+      "height adapters",
+      "diverters",
+      "merges",
+      "ordinary cargo scale"
+    ],
+    "external_roller_surface_m": 0.45,
+    "interpretation": "0.45 m is the supplied counter-sheet attachment target, not a dimension measured from the frozen source raster. Connect machines to the unchanged compact conveyor; machine-side transfer cassettes/lifts handle internal height differences."
+  },
+  "machine_appearance": {
+    "source_pr": 121,
+    "source_commit": "49fc94f64fd9486cfc05a5de7a0adf72b743378d",
+    "role": "Appearance only. Historical recipes, elevated conveyor supports and added equipment do not override the current brief."
+  },
+  "recipes": {
+    "oil_extractor": {
+      "inputs": [],
+      "outputs": [
+        "crude"
+      ]
+    },
+    "refinery": {
+      "inputs": [
+        "crude"
+      ],
+      "outputs": [
+        "fuel"
+      ],
+      "coal_input_allowed": false
+    },
+    "smelter": {
+      "unlock_level": 31,
+      "inputs": {
+        "metal": 2,
+        "coal": 1
+      },
+      "outputs": [
+        "steel"
+      ],
+      "output_quantity": null
+    },
+    "frame_workbench": {
+      "unlock_level": 41,
+      "inputs": [
+        "steel",
+        "planks",
+        "blocks"
+      ],
+      "outputs": [
+        "frame"
+      ],
+      "quantities": "unspecified"
+    },
+    "food_counter": {
+      "inputs": [
+        "meals"
+      ],
+      "serving_lanes": [
+        {
+          "id": "S1",
+          "unlock_level": null
+        },
+        {
+          "id": "S2",
+          "unlock_level": 14
+        }
+      ],
+      "same_counter": true
+    }
+  },
+  "ports": [
+    {
+      "machine_id": "oil_extractor",
+      "id": "O1",
+      "resource": "crude",
+      "kind": "output",
+      "position_m": {
+        "x": -0.8,
+        "y": 0.45,
+        "z": 0
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        -1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        -1,
+        0,
+        0
+      ],
+      "unlock_level": null,
+      "recipe_quantity": null,
+      "notes": "Closed crude container transfer; manual lever access remains clear."
+    },
+    {
+      "machine_id": "refinery",
+      "id": "I1",
+      "resource": "crude",
+      "kind": "input",
+      "position_m": {
+        "x": -1.05,
+        "y": 0.45,
+        "z": 0
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        -1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": null,
+      "recipe_quantity": null,
+      "notes": "Only production input. No coal port."
+    },
+    {
+      "machine_id": "refinery",
+      "id": "O1",
+      "resource": "fuel",
+      "kind": "output",
+      "position_m": {
+        "x": 1.05,
+        "y": 0.45,
+        "z": 0
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": null,
+      "recipe_quantity": null,
+      "notes": "Closed fuel can transfer."
+    },
+    {
+      "machine_id": "smelter",
+      "id": "I1",
+      "resource": "metal",
+      "kind": "input",
+      "position_m": {
+        "x": -0.8,
+        "y": 0.45,
+        "z": 0.4
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        -1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": 31,
+      "recipe_quantity": 2,
+      "notes": "Rearward of I2; 2 metal per recipe."
+    },
+    {
+      "machine_id": "smelter",
+      "id": "I2",
+      "resource": "coal",
+      "kind": "input",
+      "position_m": {
+        "x": -0.8,
+        "y": 0.45,
+        "z": -0.4
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        -1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": 31,
+      "recipe_quantity": 1,
+      "notes": "Frontward of I1; 1 coal per recipe."
+    },
+    {
+      "machine_id": "smelter",
+      "id": "O1",
+      "resource": "steel",
+      "kind": "output",
+      "position_m": {
+        "x": 0.8,
+        "y": 0.45,
+        "z": 0
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": 31,
+      "recipe_quantity": null,
+      "notes": "Steel output; output quantity is not specified by this brief."
+    },
+    {
+      "machine_id": "frame_workbench",
+      "id": "I1",
+      "resource": "steel",
+      "kind": "input",
+      "position_m": {
+        "x": -1.2,
+        "y": 0.45,
+        "z": 0.7
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        -1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": 41,
+      "recipe_quantity": null,
+      "notes": "Rear receiving lane. Quantity not specified."
+    },
+    {
+      "machine_id": "frame_workbench",
+      "id": "I2",
+      "resource": "planks",
+      "kind": "input",
+      "position_m": {
+        "x": -1.2,
+        "y": 0.45,
+        "z": 0
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        -1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": 41,
+      "recipe_quantity": null,
+      "notes": "Middle receiving lane. Quantity not specified."
+    },
+    {
+      "machine_id": "frame_workbench",
+      "id": "I3",
+      "resource": "blocks",
+      "kind": "input",
+      "position_m": {
+        "x": -1.2,
+        "y": 0.45,
+        "z": -0.7
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        -1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": 41,
+      "recipe_quantity": null,
+      "notes": "Front receiving lane. Quantity not specified."
+    },
+    {
+      "machine_id": "frame_workbench",
+      "id": "O1",
+      "resource": "frame",
+      "kind": "output",
+      "position_m": {
+        "x": 1.2,
+        "y": 0.45,
+        "z": 0
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": 41,
+      "recipe_quantity": null,
+      "notes": "Compact frame unit fits the unchanged conveyor; quantity not specified."
+    },
+    {
+      "machine_id": "food_counter",
+      "id": "I1",
+      "resource": "meals",
+      "kind": "input",
+      "position_m": {
+        "x": -1.2,
+        "y": 0.45,
+        "z": 0
+      },
+      "height_m": 0.45,
+      "outward_normal_local": [
+        -1,
+        0,
+        0
+      ],
+      "transfer_direction_local": [
+        1,
+        0,
+        0
+      ],
+      "unlock_level": null,
+      "recipe_quantity": null,
+      "notes": "Side inlet shared by the same counter; internal lift reaches 0.90 m."
+    },
+    {
+      "machine_id": "food_counter",
+      "id": "S1",
+      "resource": "meals",
+      "kind": "serving_pickup",
+      "position_m": {
+        "x": -0.45,
+        "y": 0.9,
+        "z": -0.35
+      },
+      "height_m": 0.9,
+      "outward_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "transfer_direction_local": null,
+      "unlock_level": null,
+      "recipe_quantity": null,
+      "notes": "Existing lane 1 serving pickup, not an outgoing belt."
+    },
+    {
+      "machine_id": "food_counter",
+      "id": "S2",
+      "resource": "meals",
+      "kind": "serving_pickup",
+      "position_m": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": -0.35
+      },
+      "height_m": 0.9,
+      "outward_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "transfer_direction_local": null,
+      "unlock_level": 14,
+      "recipe_quantity": null,
+      "notes": "L14 adds lane 2 to the same counter, not a second counter."
+    }
+  ],
+  "storehouse": {
+    "measurement_datum": "Walking-floor surface; clearance ends at lowest overhead obstruction including the lintel or sliding-door track.",
+    "before_clear_opening_m": 1.688,
+    "minimum_required_clear_opening_m": 2.1,
+    "after_clear_opening_m": 2.12,
+    "lintel_raise_m": 0.432,
+    "figure_standing_height_m": 1.9,
+    "before_height_deficit_m": 0.212,
+    "after_headroom_m": 0.22,
+    "style_preservation": "Same blue panels, orange trim, snowy roof, sliding doors and stone base. Do not shrink the figure.",
+    "reference": "provided/04-storehouse-clearance.webp",
+    "status": "Authored static clearance target. No native collision or animated traversal evidence is asserted."
+  },
+  "excluded_machines": [
+    "forge",
+    "metal bench",
+    "truck dock",
+    "material counter"
+  ],
+  "review_status": "PENDING_INDEPENDENT_REVIEW",
+  "required_static_groups": [
+    "oil_extractor",
+    "refinery",
+    "smelter",
+    "frame_workbench",
+    "food_counter",
+    "storehouse"
+  ]
+}

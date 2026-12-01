@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "purpose": "PBR appearance targets for reference art and later native material authoring. These are authored shader targets, not extracted material measurements or delivered texture maps.",
+  "color_space": "Suggested base colours are sRGB hex; metallic and roughness are linear unitless values.",
+  "source_lock": "Match pinned source palette, shapes and ordinary cargo scale. Do not repaint approved modules to chase these approximate swatches.",
+  "materials": [
+    {
+      "id": "blue_painted_metal",
+      "base_color_srgb": "#1359A4",
+      "metallic": 0.0,
+      "roughness": 0.32,
+      "coat_weight": 0.25,
+      "coat_roughness": 0.22,
+      "notes": "Opaque blue enamel over metal. Paint layer remains dielectric; exposed metal uses the separate steel material."
+    },
+    {
+      "id": "orange_painted_metal",
+      "base_color_srgb": "#F48A08",
+      "metallic": 0.0,
+      "roughness": 0.3,
+      "coat_weight": 0.25,
+      "coat_roughness": 0.2,
+      "notes": "Warm orange enamel; preserve yellow upper rail highlight and orange body separation."
+    },
+    {
+      "id": "yellow_rail_paint",
+      "base_color_srgb": "#FFB923",
+      "metallic": 0.0,
+      "roughness": 0.3,
+      "coat_weight": 0.2,
+      "coat_roughness": 0.22,
+      "notes": "Use only where the selected compact design has yellow rail surfaces."
+    },
+    {
+      "id": "brushed_steel",
+      "base_color_srgb": "#A5ACB5",
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "notes": "Gray silver end plates, bolt heads, pipes and fittings; broad highlights, fine restrained brushing."
+    },
+    {
+      "id": "dark_roller_rubber",
+      "base_color_srgb": "#292E36",
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "notes": "Dense dark rollers retain rounded, smooth silhouettes and soft highlights."
+    },
+    {
+      "id": "warm_timber",
+      "base_color_srgb": "#B46724",
+      "metallic": 0.0,
+      "roughness": 0.46,
+      "notes": "Subtle directional wood grain; preserve chunky timber shapes and warm source palette."
+    },
+    {
+      "id": "stone_base",
+      "base_color_srgb": "#8C7D73",
+      "metallic": 0.0,
+      "roughness": 0.78,
+      "notes": "Soft stone breakup and rounded blocks; avoid noisy damage that obscures the approved style."
+    },
+    {
+      "id": "snow",
+      "base_color_srgb": "#F1F4FF",
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "notes": "Soft cool-white snow, broad clumps, restrained subsurface softness. No glitter or granular noise."
+    }
+  ],
+  "lighting": "Broad studio key, soft fill and restrained rim. Use contact shadows at transfer lips and feet; retain detail in dark rollers and bright metal.",
+  "limits": [
+    "No exported native meshes, shaders or material maps are claimed.",
+    "No numerical render-engine calibration is inferred from generated pixels."
+  ]
+}

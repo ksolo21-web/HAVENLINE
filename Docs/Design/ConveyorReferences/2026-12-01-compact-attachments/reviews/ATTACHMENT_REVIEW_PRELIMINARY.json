@@ -1,0 +1,50 @@
+{
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "review_scope": "User-supplied static reference sheets only; no runtime, native PBR material, mesh measurement, or motion-cycle approval",
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "status": "SOURCE_COMPARISON_AND_DOCUMENTATION_PENDING",
+  "approval_allowed": false,
+  "reference_score_floor": 9.9,
+  "inspected_originals": [
+    "01-food-counter.webp",
+    "02-food-counter-cutaway.webp",
+    "03-doorway-clearance.webp",
+    "04-storehouse-clearance.webp"
+  ],
+  "recommended_canonical": [
+    "02-food-counter-cutaway.webp",
+    "04-storehouse-clearance.webp"
+  ],
+  "original_dispositions": {
+    "01-food-counter.webp": "Preserve byte-identical as supplied history; superseded by 02. The lower view calls the depicted side feed REAR INPUT and points I1 at the upstream belt instead of the machine throat.",
+    "02-food-counter-cutaway.webp": "Preferred food reference. Side input and lift, I1 meals in at authored 0.45 m, S1 and S2 at authored 0.90 m; same shared counter with lane 2 at L14. Visual source comparison and XYZ port documentation remain pending.",
+    "03-doorway-clearance.webp": "Preserve byte-identical as supplied history; superseded by 04. The before side-view standing-height datum is confusingly near the low lintel.",
+    "04-storehouse-clearance.webp": "Preferred doorway reference. Before 1.688 m, after 2.120 m, unchanged intended 1.90 m figure, ducking before and upright walking after. Front and side cutaway inspected. Required increase 0.432 m, before deficit 0.212 m, after headroom 0.220 m. All quantities are authored targets, not native measurements."
+  },
+  "evidence": {
+    "metadata": "attachment-metadata.json",
+    "food_closeup": "02-food-counter-cutaway-input-and-lift.png",
+    "doorway_before_closeup": "04-storehouse-clearance-before-section.png",
+    "doorway_after_closeup": "04-storehouse-clearance-after-section.png"
+  },
+  "completed_checks": [
+    "All four original sheets viewed at full page",
+    "Food input port and lift inspected in closeup",
+    "Doorway before and after sections inspected in closeup",
+    "Two food serving lanes belong to one counter",
+    "L14 second serving lane is explicitly labeled",
+    "Input and serving heights are labeled in metres",
+    "Doorway target exceeds 2.10 m",
+    "Doorway before and after use same intended 1.90 m figure",
+    "Doorway illustration preserves blue/orange/snow/metal style",
+    "Before/after arithmetic checked"
+  ],
+  "remaining_checks": [
+    "Compare compact-conveyor appearance with pinned Nov 28 source",
+    "Inspect final port positions and heights in REQUIREMENTS.md",
+    "Inspect GALLERY.md canonical/supporting distinctions",
+    "Verify exact uploaded bytes in final manifest",
+    "Review four new machine sheets"
+  ]
+}
