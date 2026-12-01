@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Progress = preload("res://field_progression.gd")
+const Kinds = preload("res://field_resource_kinds.gd")
 const Settlement = preload("res://field_settlement.gd")
 const Crew = preload("res://field_crew.gd")
 const Raid = preload("res://field_raid_director.gd")
@@ -19,17 +20,18 @@ var world_transform: Transform
 ## and starts fresh. In-memory restore() keeps the historical migrations (the
 ## official test_oil v15 check) but no longer honours legacy_full_orbit.
 const SAVE_VERSION: = 17
-const ORIGINAL_KINDS: = ["wood", "stone", "meat"]
-const MINERALS: = ["coal", "slate", "metal"]
-const PRE_SALVAGE_KINDS: = ["wood", "stone", "meat", "coal", "slate", "metal"]
-const PRE_OIL_KINDS: = ["wood", "stone", "meat", "coal", "slate", "metal", "fuel"]
-const KINDS: = PRE_OIL_KINDS + ["crude_oil"]
-const EMPTY: = {"wood": 0, "stone": 0, "meat": 0, "coal": 0, "slate": 0, "metal": 0, "fuel": 0, "crude_oil": 0}
-const TITLES: = {"wood": "Wood", "stone": "Stone", "meat": "Meat", "coal": "Coal", "slate": "Slate", "metal": "Metal ore", "fuel": "Fuel", "crude_oil": "Crude oil"}
+## Kind lists come from field_resource_kinds.gd (Docs/Engineering/resource-registry.md).
+const ORIGINAL_KINDS: = Kinds.ORIGINAL_KINDS
+const MINERALS: = Kinds.MINERALS
+const PRE_SALVAGE_KINDS: = Kinds.PRE_SALVAGE_KINDS
+const PRE_OIL_KINDS: = Kinds.PRE_OIL_KINDS
+const KINDS: = Kinds.KINDS
+const EMPTY: = Kinds.EMPTY
+const TITLES: = Kinds.TITLES
 const TRUCK_AUTOMATION_INCREMENT: = {"wood": 6, "stone": 4, "metal": 2}
 const LEGACY_TRUCK_BILL: = {"wood": 44, "stone": 34, "metal": 24, "coal": 12}
 const LEGACY_GARAGE_BILL: = {"planks": 24, "blocks": 20}
-const GARAGE_CREDIT_INPUT: = {"planks": "wood", "blocks": "stone"}
+const GARAGE_CREDIT_INPUT: = Kinds.INPUT_FOR
 
 var configured_costs: = {}
 var costs: = {}
@@ -43,7 +45,7 @@ var carried: = EMPTY.duplicate()
 var stored: = EMPTY.duplicate()
 
 static func display_units(kind: String, amount: int) -> int:
-	return amount if kind in ["crude_oil", "fuel"] else Progress.units(amount)
+	return amount if Kinds.is_fluid(kind) else Progress.units(amount)
 
 func configure(offers: Dictionary) -> bool:
 	if not costs.is_empty() or offers.is_empty():
@@ -249,7 +251,7 @@ func storage_open(kind: String) -> bool:
 
 
 	if kind == "meat": return not staged or complete("storage_wood") or complete("storage_meat")
-	if kind in ["crude_oil", "fuel"]: return not staged or complete("storage_wood")
+	if Kinds.is_fluid(kind): return not staged or complete("storage_wood")
 	return not staged or complete("storage_stone" if kind in MINERALS else "storage_" + kind)
 
 func is_machine_owned(kind: String) -> bool:

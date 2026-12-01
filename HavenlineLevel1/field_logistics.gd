@@ -1,14 +1,15 @@
 extends RefCounted
 ## Typed reservations, each equal to one real ten-unit cargo bundle or one meal.
 const P=preload("res://field_progression.gd")
-const RAW=["wood","stone","meat"]
-const PRODUCT={"wood":"planks","stone":"blocks","meat":"meal"}
-const INPUT_FOR={"planks":"wood","blocks":"stone"}
-const LANES=["wood","stone","meat","planks","blocks","meal","stored_meal","meal_to_store"]
-const TRANSIT={"wood":0,"stone":0,"meat":0,"meal":0,"planks":0,"blocks":0,"stored_meal":0,"meal_to_store":0}
-const CLOCK={"wood":0.,"stone":0.,"meat":0.,"meal":0.,"planks":0.,"blocks":0.,"stored_meal":0.,"meal_to_store":0.}
-const STORE={"planks":0,"blocks":0,"meal":0}
-const SPACE={"planks":48,"blocks":48,"meal":6}
+const Kinds = preload("res://field_resource_kinds.gd")
+const RAW=Kinds.STATION_KINDS
+const PRODUCT=Kinds.PRODUCT
+const INPUT_FOR=Kinds.INPUT_FOR
+const LANES=Kinds.LANES
+const TRANSIT=Kinds.TRANSIT
+const CLOCK=Kinds.CLOCK
+const STORE=Kinds.STORE
+const SPACE=Kinds.SPACE
 const WORK_RACK=4
 
 static func allowed(lane:String,purchases:Array)->bool:

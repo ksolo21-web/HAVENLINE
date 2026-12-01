@@ -4,9 +4,10 @@ extends RefCounted
 const Market=preload("res://field_market.gd")
 const Crew=preload("res://field_crew.gd")
 const Logistics=preload("res://field_logistics.gd")
+const Kinds = preload("res://field_resource_kinds.gd")
 const LEGACY := {"survivor_paid":false, "survivor_wood":0, "processed_wood":0, "processed_stone":0, "owl_hits":0, "rescued":false, "worker_carry_token":"", "worker_deliveries":0, "worker_receipts":[], "cooked":0, "served":0, "level":1}
-const KINDS := ["wood", "stone", "meat"]
-const WORKER_LOAD := {"wood":0,"stone":0,"meat":0,"coal":0,"slate":0,"metal":0,"fuel":0,"crude_oil":0}
+const KINDS := Kinds.STATION_KINDS
+const WORKER_LOAD := Kinds.WORKER_LOAD
 const REFINERY_SECONDS := 1.65
 const REFINERY_TOKEN := "refinery-fuel-"
 const REFINERY_EMPTY := {"batches":0, "seconds":0.0}
@@ -15,9 +16,9 @@ const ROAST_RACK_CAPACITY := 4
 const COUNTER_RACK_CAPACITY := 2
 const LINE_EMPTY := Logistics.TRANSIT
 const LINE_CLOCK := Logistics.CLOCK
-const CYCLE_SECONDS := {"wood":1.45, "stone":1.45, "meat":1.65}
-const HAND_PRODUCTS := {"planks":0,"blocks":0}
-const CARGO_KINDS := ["wood","stone","meat","coal","slate","metal","fuel","crude_oil","planks","blocks","meal","money"]
+const CYCLE_SECONDS := Kinds.CYCLE_SECONDS
+const HAND_PRODUCTS := Kinds.HAND_PRODUCTS
+const CARGO_KINDS := Kinds.CARGO_KINDS
 const VEHICLE := {"hp":0,"park":[],"wreck":"","cargo":{},"salvage":{},"lost":{},"spent":{},"purchases":0}
 const TRUCK_QUOTE_STANDARD := "standard"
 const TRUCK_QUOTE_AUTOMATED := "automated"
@@ -29,8 +30,8 @@ const EMPTY := {
 	"survivor_paid":false, "survivor_wood":0, "processed_wood":0, "processed_stone":0,
 	"owl_hits":0, "rescued":false, "worker_carry_token":"", "worker_deliveries":0,
 	"worker_receipts":[], "cooked":0, "served":0, "level":1,
-	"hoppers":{"wood":0, "stone":0, "meat":0},
-	"work_seconds":{"wood":0.0, "stone":0.0, "meat":0.0}, "held_meal":0, "worker_supply":"",
+	"hoppers":Kinds.HOPPERS_EMPTY,
+	"work_seconds":Kinds.WORK_SECONDS_EMPTY, "held_meal":0, "worker_supply":"",
 	"worker_load":WORKER_LOAD,"worker_meal":0,
 	"line_load":LINE_EMPTY, "line_progress":LINE_CLOCK, "counter_stock":0,"product_store":Logistics.STORE, "dispatch_cursor":0,
 }

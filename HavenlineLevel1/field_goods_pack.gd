@@ -2,7 +2,8 @@ extends Node3D
 ## Fixed bays for processed goods and cash beneath the raw-material tiers.
 ## The whole balance remains in the journal.
 const Art = preload("res://field_art.gd")
-const BAYS := {"planks": -.738, "blocks": -.246, "meal": .246, "money": .738}
+const Kinds = preload("res://field_resource_kinds.gd")
+const BAYS := Kinds.PACK_BAYS
 const FLOOR := .585
 const CEILING := .888
 const DEPTH := -.72

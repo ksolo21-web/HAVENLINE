@@ -1,4 +1,5 @@
 extends RefCounted
+const Kinds = preload("res://field_resource_kinds.gd")
 
 ## 0.10.8 playground balance and feel values, in one place (folded into
 ## field_progression.gd so prepare_runtime.py can rebuild the shipped pack).
@@ -148,11 +149,11 @@ static func stage(ledger) -> int:
 
 static func price_text(remaining: Dictionary) -> String:
 	var words := PackedStringArray()
-	for kind in ["wood","stone","meat","coal","slate","metal","planks","blocks"]:
+	for kind in Kinds.PRICE_KINDS:
 		var quantity := int(remaining.get(kind,0))
 		if quantity<=0:continue
-		var displayed:int = quantity if kind in ["planks","blocks"] else units(quantity)
-		words.append("%d %s" % [displayed, kind])
+		var displayed:int = quantity if Kinds.form(kind) == "piece" else units(quantity)
+		words.append("%d %s" % [displayed, Kinds.attr(kind, "price_word")])
 	return " · ".join(words)
 
 
