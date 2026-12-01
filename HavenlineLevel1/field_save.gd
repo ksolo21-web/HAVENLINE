@@ -22,6 +22,14 @@ var playground_reset := false
 ## Set by field_opening once the coalesced writer runs: any journal read first
 ## writes pending state (Warden 0.10.8 gate: test_oil/test_truck journal reads).
 var flush_pending := Callable()
+## 0.10.11 (Warden 0.10.9 G1, official_test_truck run 7): the worker commit
+## publishes PRIMARY with a rename and only then records its sha. The main
+## thread's disk_revision_changed() could read the new file against the old
+## sha in that gap and report this process's own save as a foreign writer
+## (ERR_BUSY -> persist_blocked). Publishing and that check now share a lock.
+var _publish := Mutex.new()
+## Test seam only: called inside the publish lock right after the rename.
+var publish_probe := Callable()
 
 func requested(args: PackedStringArray) -> bool:
 	return guard.requested(args)
@@ -150,11 +158,10 @@ func disk_revision_changed() -> bool:
 	if not _safe() or revision.is_empty():
 		return false
 	var path := directory.path_join(PRIMARY)
-	if not FileAccess.file_exists(path):
-		return true
-	if _verified_file_sha.is_empty():
-		return false
-	return FileAccess.get_sha256(path) != _verified_file_sha
+	_publish.lock()
+	var changed := not FileAccess.file_exists(path) or (not _verified_file_sha.is_empty() and FileAccess.get_sha256(path) != _verified_file_sha)
+	_publish.unlock()
+	return changed
 
 func _claim(dir: DirAccess) -> bool:
 	var own := "owner-" + str(OS.get_process_id())
@@ -258,16 +265,23 @@ func _write_locked(inventory: Inventory) -> Error:
 	if error == OK:
 		stage_sha = _verify_stage(stage,envelope,compressed)
 		if stage_sha.is_empty(): error = ERR_FILE_CORRUPT
-	if error == OK:
-		error = DirAccess.rename_absolute(stage, path)
 	if error != OK:
 		DirAccess.remove_absolute(stage)
 		return error
-	_verified_file_sha = stage_sha
-	_verified_payload_revision = digest
-	committed_state = snapshot
-	revision = digest
-	return OK
+	# The rename and the sha/revision it publishes are one step for any
+	# main-thread disk_revision_changed() check.
+	_publish.lock()
+	error = DirAccess.rename_absolute(stage, path)
+	if error == OK:
+		if publish_probe.is_valid(): publish_probe.call()
+		_verified_file_sha = stage_sha
+		_verified_payload_revision = digest
+		committed_state = snapshot
+		revision = digest
+	_publish.unlock()
+	if error != OK:
+		DirAccess.remove_absolute(stage)
+	return error
 
 func _encode_snapshot(state: Dictionary) -> String:
 	var receipts: Dictionary = state.collected
