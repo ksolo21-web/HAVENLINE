@@ -1,0 +1,47 @@
+--- a/HavenlineLevel1/field_camp_layout.gd
++++ b/HavenlineLevel1/field_camp_layout.gd
+@@ -48,6 +48,18 @@
+ var route_revision := 0
+ var access_cache := {}
+ 
++# Repair eligibility derives from the moved node. Shift only already-existing
++# presentation nodes here; building damage, costs and repair jobs are untouched.
++func _shift_repair_cues(building_id:String, shift:Vector3) -> void:
++	if not world.encounters or not world.encounters.raids: return
++	var sites = world.encounters.raids.sites
++	var site_id:Variant = sites.BUILDINGS.find_key(building_id)
++	if site_id == null: return
++	var marker:Node3D = sites.markers.get(site_id)
++	if is_instance_valid(marker): marker.global_position += shift
++	if sites.repair_target == site_id and is_instance_valid(sites.repair_pad):
++		sites.repair_pad.global_position += shift
++
+ func placement_pending() -> bool:
+ 	return not placement.is_empty()
+ 
+@@ -64,7 +76,10 @@
+ 	var success: bool = placement_submitted and outcome.get("result", FAILED) == OK and projection == projected_placement()
+ 	if success:
+ 		placement_feedback = "%s moved" % NAMES[placement.id]
+-		_apply(placement.id, placement.dest)
++		var moved:String = placement.id
++		var previous := center(moved)
++		_apply(moved, placement.dest)
++		_shift_repair_cues(moved, on_ground(center(moved)-previous))
+ 		_invalidate_routes()
+ 		layout_changed.emit()
+ 		chosen = ""
+@@ -353,6 +368,13 @@
+ 	if id=="watchtower" and at.x < bounds().end.x-4.: return "Keep the tower on the threat side"
+ 	for use:Rect2 in aisle:
+ 		if not floor.encloses(use): return "Leave space for loading"
++	# Admission only: do not invalidate a camp saved with an older layout.
++	if people and id == "camp_cooker" and world.encounters and world.encounters.raids:
++		var repair:Vector3 = world.encounters.raids.sites.repair_position("cooker")
++		if repair.is_finite():
++			var projected := repair + on_ground(at-center(id))
++			if not world.field_env.is_inside_camp(projected):
++				return "Keep the repair point inside the camp"
+ 	for other:String in NAMES:
+ 		if other==id: continue
+ 		var other_at:Vector2 = proposed.get(other,center(other))
