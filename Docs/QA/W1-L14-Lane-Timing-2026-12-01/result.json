@@ -1,0 +1,257 @@
+{
+  "receipt_trace": [
+    [
+      "customer_lane_2_step1",
+      140.0,
+      false
+    ],
+    [
+      "customer_lane_2_step2",
+      280.0,
+      false
+    ],
+    [
+      "customer_lane_2",
+      470.0,
+      true
+    ]
+  ],
+  "arrivals": [
+    {
+      "lv": 13,
+      "at": 70.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 13,
+      "at": 160.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 13,
+      "at": 770.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 13,
+      "at": 1670.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 13,
+      "at": 2560.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 13,
+      "at": 3030.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 13,
+      "at": 3890.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 13,
+      "at": 4770.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 14,
+      "at": 70.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 14,
+      "at": 290.0,
+      "lane_on": false,
+      "cap": 3,
+      "timer_reset": 70.0,
+      "queue": 1
+    },
+    {
+      "lv": 14,
+      "at": 910.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 14,
+      "at": 1880.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 14,
+      "at": 2840.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 14,
+      "at": 3780.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 14,
+      "at": 4720.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 14,
+      "at": 5660.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 15,
+      "at": 70.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 15,
+      "at": 210.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 15,
+      "at": 880.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 15,
+      "at": 1900.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 15,
+      "at": 2400.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 15,
+      "at": 3410.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 15,
+      "at": 4420.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 15,
+      "at": 4920.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    },
+    {
+      "lv": 15,
+      "at": 5900.0,
+      "lane_on": true,
+      "cap": 5,
+      "timer_reset": 42.0,
+      "queue": 1
+    }
+  ],
+  "controlled_queue": {
+    "before": {
+      "service_instant": {
+        "first": 70.0,
+        "next": 140.0,
+        "interval": 70.0,
+        "parked_queue": 0,
+        "arrivals": 14
+      },
+      "service_paused": {
+        "first": 70.0,
+        "next": 140.0,
+        "interval": 70.0,
+        "parked_queue": 3,
+        "arrivals": 3
+      }
+    },
+    "after": {
+      "service_instant": {
+        "first": 70.0,
+        "next": 120.0,
+        "interval": 50.0,
+        "parked_queue": 0,
+        "arrivals": 19
+      },
+      "service_paused": {
+        "first": 70.0,
+        "next": 120.0,
+        "interval": 50.0,
+        "parked_queue": 5,
+        "arrivals": 5
+      }
+    }
+  },
+  "nominal_post_upgrade_s": 42.0,
+  "verification": "PASS"
+}
