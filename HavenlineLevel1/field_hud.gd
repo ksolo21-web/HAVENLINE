@@ -114,6 +114,10 @@ var objective_message: = ""
 var shown_balances: Array[int] = []
 var shown_level: = -1
 var quality: Button
+# ANVIL STORE: settings-corner launcher. Placed only when the safe rect or gear button moves.
+var store_launcher: Button
+var _store_safe := Rect2(-1, -1, -1, -1)
+var _store_quality := Rect2(-1, -1, -1, -1)
 var display_mark: = DisplayMark.new()
 var reduced_motion: = false
 var event_caption: Label
@@ -717,6 +721,54 @@ func position_quality_button(button: Button, ultra: bool, profile_name: = "") ->
 	quality_help.size = Vector2(74, 28)
 	quality_help.position = Vector2(-12, 64)
 
+# ANVIL STORE: sits under the graphics switch in the settings corner.
+func place_store_launcher(button: Button) -> void:
+	store_launcher = button
+	if is_instance_valid(store_launcher):
+		_place_store_launcher(_safe_rect())
+
+func _place_store_launcher(safe: Rect2) -> void:
+	if not is_instance_valid(store_launcher):
+		return
+	var quality_rect := Rect2()
+	if is_instance_valid(quality):
+		quality_rect = Rect2(quality.position, quality.size)
+	if safe == _store_safe and quality_rect == _store_quality:
+		return
+	_store_safe = safe
+	_store_quality = quality_rect
+	# The store menu fills the HUD, so these coordinates match the gear button.
+	var edge: = maxf(96.0, min_touch_canvas())
+	var height: = maxf(56.0, minf(72.0, edge))
+	var size: = Vector2(edge, height)
+	var under: = Vector2(safe.end.x - size.x, safe.position.y)
+	if is_instance_valid(quality):
+		under.y = quality.position.y + quality.size.y + 6.0
+	else:
+		var map_node: = get_node_or_null("WorldMap")
+		if map_node and "mini" in map_node:
+			under.y = safe.position.y + map_node.mini.size.y + 5.0
+	var beside: = under
+	if is_instance_valid(quality):
+		beside = Vector2(quality.position.x - size.x - 6.0, quality.position.y)
+	var choice: = under if _store_spot_clear(under, size, safe) else beside
+	if not _store_spot_clear(choice, size, safe):
+		choice = under
+		choice.y = clampf(choice.y, safe.position.y, maxf(safe.position.y, safe.end.y - size.y))
+	store_launcher.size = size
+	store_launcher.position = choice
+
+func _store_spot_clear(at: Vector2, size: Vector2, safe: Rect2) -> bool:
+	var rect: = Rect2(at, size)
+	if not safe.encloses(rect):
+		return false
+	for control in [quality, plate, objective, level_continue]:
+		if not is_instance_valid(control) or not control.visible:
+			continue
+		if rect.intersects(Rect2(control.position, control.size)):
+			return false
+	return true
+
 func _place_quality(safe: Rect2) -> void :
 	var edge: = maxf(96.0, min_touch_canvas())
 	quality.size = Vector2.ONE * edge
@@ -847,6 +899,8 @@ func reflow() -> void :
 	level_continue.position = safe.end - Vector2(level_continue.size.x, maxf(167.0, dock_height + level_continue.size.y + 9.0))
 	if is_instance_valid(quality):
 		_place_quality(safe)
+	# ANVIL STORE
+	_place_store_launcher(safe)
 	if is_instance_valid(camp_dock): camp_dock.reflow()
 	else: _place_event_caption()
 	layout_finished.emit()

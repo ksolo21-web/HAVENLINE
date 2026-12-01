@@ -93,6 +93,8 @@ var next_project: = ""
 var current_music: = ""
 var camp_entry_until: = -1.0
 var world_map
+# ANVIL STORE: fake billing screen. Owned items live in field-store.cfg.
+var store_menu: Control
 var field_camera = preload("res://field_camera.gd").new()
 
 func follow_camera(dt: float) -> void :
@@ -301,6 +303,10 @@ func _ready() -> void :
 	world_map.install(self, opening_hud)
 	opening_hud.apply_aurora(access.appearance)
 	opening_hud.reflow()
+	# ANVIL STORE
+	store_menu = preload("res://field_store_menu.gd").new()
+	opening_hud.add_child(store_menu)
+	store_menu.install(self)
 	original_auto_quit = get_tree().auto_accept_quit
 	get_tree().auto_accept_quit = false
 	get_window().close_requested.connect(_close_field)
@@ -470,6 +476,10 @@ func _configure_stem(tree: ResourceTreeScript) -> void :
 	tree._marks.clear()
 
 func _input(event: InputEvent) -> void :
+	# ANVIL STORE
+	if store_menu and store_menu.handle(event):
+		get_viewport().set_input_as_handled()
+		return
 	if world_map and world_map.handle(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -973,6 +983,9 @@ func _physics_process(dt: float) -> void :
 		current_music = music
 		sound.set_music_state(music)
 	_refresh_hud_field(danger)
+	# ANVIL STORE: a few integer compares. Layout and font work stay off this tick.
+	if store_menu:
+		store_menu.refresh_if_changed()
 
 func present_character_contact(action: StringName, target: Vector3) -> void :
 	if player_wardrobe.number == 1 and not snow_truck.mounted and reset_time <= 0.0 and not persist_blocked:
