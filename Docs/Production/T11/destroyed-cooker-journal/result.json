@@ -1,0 +1,59 @@
+{
+  "write": {
+    "checkpoint": {
+      "carried": {
+        "coal": 0,
+        "crude_oil": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 2,
+        "wood": 2
+      },
+      "journal": "0c7296527d7b70d50aa587f4619d0f38d83a88db72b1b281dc51e8a4d12fda5c",
+      "spend": {
+        "stone": 8,
+        "wood": 12
+      }
+    },
+    "checks": {
+      "T11 replacement uses its original Tier 1 quote, without legacy metal surcharge": true,
+      "a second purchase with the same native offer ID is rejected": true,
+      "a surviving original purchase and repair total do not record a replacement purchase": true,
+      "an unregistered replacement ledger does not authorize a debit": true,
+      "authoritative native journal stores HP and deduction in one write": true,
+      "competing journal lock leaves old bytes and native scene unrepaired": true,
+      "funded wreck is checkpointed": true,
+      "native raid destroys the paid cooker and disables its service": true,
+      "native raid serialization has no replacement marker": true,
+      "native save writer adopts exactly the current journal": true,
+      "native writer reads original journal": true,
+      "projection does not alter live stock, wreck, or original purchase": true,
+      "unmodified field inventory validates the projected save": true
+    }
+  },
+  "read": {
+    "checkpoint": {
+      "carried": {
+        "coal": 0.0,
+        "crude_oil": 0.0,
+        "fuel": 0.0,
+        "meat": 0.0,
+        "metal": 0.0,
+        "slate": 0.0,
+        "stone": 2.0,
+        "wood": 2.0
+      },
+      "journal": "0c7296527d7b70d50aa587f4619d0f38d83a88db72b1b281dc51e8a4d12fda5c",
+      "spend": {
+        "stone": 8.0,
+        "wood": 12.0
+      }
+    },
+    "checks": {
+      "a fresh real game process reloads a full-health available cooker": true,
+      "the same reload preserves exact pack, spend and original construction receipt": true
+    }
+  }
+}
