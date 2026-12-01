@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{"fault":true,"ledger":[1,0,0,0],"observation":{"cash_in_flight_after_save":1,"departures_after_save":1,"guest_carrying_food":true,"native_freezes_sale":true,"sale_committed_after_save":true,"trade_cue":1},"sha":"a088cfd7ae45a39803f87ffffa97c62820aabef227caaa0dfbb27bc9f6c2e325"},"checks":{"failed save restores meal, cash and identity and keeps checkpoint bytes":true,"finishing presentation does not change either ledger":true,"input checkpoint has one meal and zero cash":true,"native customer walked to the desk and staged order one":true,"native loop freezes the stale sale instead of letting the guest depart":true,"native payment starts transfer before durable acknowledgement":true,"real save lock is present before customer pays":true},"pid":12}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{"expected_paid":false,"ledger":[1,0,0,0],"sha":"a088cfd7ae45a39803f87ffffa97c62820aabef227caaa0dfbb27bc9f6c2e325"},"checks":{"counter does not open with a replaying sale animation":true,"separate process restores one correct sale checkpoint":true},"pid":27}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{"fault":false,"ledger":[0,1,1,1],"observation":{"cash_in_flight_after_save":1,"departures_after_save":1,"guest_carrying_food":true,"sale_committed_after_save":true,"trade_cue":1},"sha":"aa425d86156951e20296f80c48985e155739fb4b4abff8b494937fa48f79114f"},"checks":{"finishing presentation does not change either ledger":true,"input checkpoint has one meal and zero cash":true,"native customer walked to the desk and staged order one":true,"native payment starts transfer before durable acknowledgement":true,"retry payment is charged exactly once and written":true},"pid":42}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{"expected_paid":true,"ledger":[0,1,1,1],"sha":"aa425d86156951e20296f80c48985e155739fb4b4abff8b494937fa48f79114f"},"checks":{"counter does not open with a replaying sale animation":true,"separate process restores one correct sale checkpoint":true},"pid":57}
