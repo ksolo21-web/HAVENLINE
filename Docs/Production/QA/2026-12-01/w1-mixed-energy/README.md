@@ -1,0 +1,7 @@
+# World 1 energy entry: real coal and fuel in the same camp
+
+Evidence only on PR #117 head 2d0dc4932bfaf3694cb1fc43d467539c094297b3, HavenlineLevel1 tree 98452ed03810338e1c18132a50ea97e09cb99bc2. Godot 4.7.2. Run `bash run.sh PATH_TO_IMPORTED_HAVENLINELEVEL1`. The runner creates a disposable profile. Only prerequisite site ownership is staged; no coal, crude, fuel, vehicle, or production cycles are supplied.
+
+The protagonist walked to the native coal bank, harvested and banked nine bundles, then walked to the oil donor three times and returned the actual crude drums through the east gate. The native refinery produced three fuel units without decrementing the banked coal. Both materials and their distinct acquisition receipts were restored in one cold boot; waiting after reopen produced no phantom fuel. 18 checks passed. The draft at fdd03ff2 asks for 4 coal and 3 fuel at Level 11, so the measured quantities can coexist in the native storehouse; this is NOT a real Level 11 loader, purchase test, or its actual prerequisite save.
+
+Current runtime used crude only even with coal available. Do not interpret this as passing a forward recipe with a coal debit. The L11–50 specification expressly says T85 fuel accounting is not a finalized refinery or tank implementation. If the future refinery consumes a shared material, rerun both whole-bill affordability and exact stock conservation after production. No level rows, source, prices, workflows, or PRs changed.
