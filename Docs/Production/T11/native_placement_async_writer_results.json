@@ -1,0 +1,75 @@
+{
+  "game_tree": "98452ed03810338e1c18132a50ea97e09cb99bc2",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "runs": {
+    "ok-write": {
+      "checkpoint": {
+        "capture_enqueue_ms": 17.184,
+        "fault": false,
+        "polls": 138,
+        "receipt_count": 60119,
+        "result_ms": 325.658,
+        "sha": "e19315c4fa00843763c309c91c4d819ac18a06745b4b8b544b35289adf842bdc",
+        "wood": 60000,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "checks": {
+        "apply only after matched native success": true,
+        "large synthetic receipt history banks stock": true,
+        "native result echoes exact saved destination": true,
+        "native writer returns a decisive result": true,
+        "real modal produces safe cooker preview": true,
+        "request returns pending without publishing position": true,
+        "world and routes are unchanged before observing result": true
+      },
+      "pid": 11,
+      "exit_objectdb_warning": false
+    },
+    "ok-read": {
+      "checkpoint": {},
+      "checks": {
+        "cold process agrees with exact committed layout and journal": true,
+        "cold process retained stored wood and original purchase": true
+      },
+      "pid": 26,
+      "exit_objectdb_warning": false
+    },
+    "fault-write": {
+      "checkpoint": {
+        "capture_enqueue_ms": 15.617,
+        "fault": true,
+        "polls": 16,
+        "receipt_count": 60119,
+        "result_ms": 73.544,
+        "sha": "157a33a4b91c2829a4b1f33a50b98b0a7d52d053d0651b351a817b0e7ff00c0f",
+        "wood": 60000,
+        "xy": [
+          0.550000011920929,
+          -6.19999980926514
+        ]
+      },
+      "checks": {
+        "busy journal rejected candidate and preserved bytes": true,
+        "large synthetic receipt history banks stock": true,
+        "native writer returns a decisive result": true,
+        "real modal produces safe cooker preview": true,
+        "request returns pending without publishing position": true,
+        "world and routes are unchanged before observing result": true
+      },
+      "pid": 42,
+      "exit_objectdb_warning": true
+    },
+    "fault-read": {
+      "checkpoint": {},
+      "checks": {
+        "cold process agrees with exact committed layout and journal": true,
+        "cold process retained stored wood and original purchase": true
+      },
+      "pid": 57,
+      "exit_objectdb_warning": false
+    }
+  }
+}
