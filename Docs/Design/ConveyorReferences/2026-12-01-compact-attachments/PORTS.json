@@ -464,24 +464,22 @@
     "reference": "provided/04-storehouse-clearance.webp",
     "status": "Authored static clearance target. No native collision or animated traversal evidence is asserted.",
     "mouths_rev3": {
-      "status": "PROPOSED_WALL_LAYOUT_NOT_APPROVED; authored targets, not native measurements",
-      "rule": "One mouth per kind per direction (Forge). No shared mouths, no selector logic. Same-kind in/out mouths sit side by side. Marker names port_in_<kind>_0 / port_out_<kind>_0, +Z = flow.",
-      "frame": "Compact frame: origin floor-centre of the storehouse, +X right of the service front, +Z rear, front (door wall) at -Z. Mouth lip centre at the wall plane, y 0.45. NOTE the 0.10.8 house-local frame has its door at +Z (mirrored in Z).",
+      "status": "PROPOSED_WALL_LAYOUT_NOT_APPROVED; authored targets, not native measurements; rev 4",
+      "rule": "One mouth per kind per direction (Forge). No shared mouths, no selector logic. Same-kind in/out mouths sit side by side. Marker names port_in_<kind>_0 / port_out_<kind>_0, +Z = flow. Uniform 0.62 m mouths.",
+      "frame": "Compact frame: origin floor-centre of the storehouse, +X right of the service front, +Z rear, front (door wall) at -Z. Mouth marker at the belt centreline, at the wall plane, y 0.45. NOTE the 0.10.8 house-local frame has its door at +Z (mirrored in Z).",
       "proposed_interior_footprint_m": {
         "x": 4.8,
-        "z": 3.7,
+        "z": 4.3,
         "today_camp_storehouse_glb": [
           3.7,
           2.99
         ],
-        "reason": "15 live mouths need about 8.4 m of wall at a 0.56 m pitch; today offers about 8.4 m with no margin, and coal needs a wider 0.72 m slot. Matches the T85 L21 storehouse extension; to be approved."
+        "reason": "Rev 3 proposed 4.8 x 3.7, which holds only 14 of 15 mouths at 0.62 m + 0.06 m jambs. 4.8 x 4.3 is the minimum with the front-to-back depth increased; see fit_check."
       },
       "pitch_m": {
-        "standard_mouth_width": 0.5,
-        "standard_pitch": 0.56,
-        "coal_mouth_width": 0.62,
-        "coal_pitch": 0.72,
-        "note": "Mouths are about 0.50 m (Forge) so a 0.66 m belt ends in a short machine-side neck cassette; coal (0.50 cross) needs the 0.62 m mouth. Cargo cross-sections: all other belt kinds <= 0.39 m."
+        "uniform_mouth_width": 0.62,
+        "pitch": 0.68,
+        "note": "Every mouth is a uniform 0.62 m (Forge): one mesh variant, no per-kind case, no neck adapter. Marker at the belt centreline of the mouth; deck height (0.45 m) at the mouth face; code reads only marker position and +Z."
       },
       "live_count": {
         "receive": 6,
@@ -497,9 +495,9 @@
           "position_m": {
             "x": -2.4,
             "y": 0.45,
-            "z": -1.02
+            "z": -1.26
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             -1,
             0,
@@ -515,9 +513,9 @@
           "position_m": {
             "x": -2.4,
             "y": 0.45,
-            "z": -0.46
+            "z": -0.58
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             -1,
             0,
@@ -535,7 +533,7 @@
             "y": 0.45,
             "z": 0.1
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             -1,
             0,
@@ -551,9 +549,9 @@
           "position_m": {
             "x": -2.4,
             "y": 0.45,
-            "z": 0.66
+            "z": 0.78
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             -1,
             0,
@@ -569,9 +567,9 @@
           "position_m": {
             "x": 2.4,
             "y": 0.45,
-            "z": -1.02
+            "z": -1.26
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             1,
             0,
@@ -587,9 +585,9 @@
           "position_m": {
             "x": 2.4,
             "y": 0.45,
-            "z": -0.46
+            "z": -0.58
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             1,
             0,
@@ -607,7 +605,7 @@
             "y": 0.45,
             "z": 0.1
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             1,
             0,
@@ -623,9 +621,9 @@
           "position_m": {
             "x": 2.4,
             "y": 0.45,
-            "z": 0.66
+            "z": 0.78
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             1,
             0,
@@ -641,13 +639,49 @@
           "position_m": {
             "x": 2.4,
             "y": 0.45,
-            "z": 1.22
+            "z": 1.46
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             1,
             0,
             0
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_in_fuel_0",
+          "kind": "fuel",
+          "direction": "receive",
+          "wall": "rear",
+          "position_m": {
+            "x": -1.76,
+            "y": 0.45,
+            "z": 2.15
+          },
+          "mouth_width_m": 0.62,
+          "outward_normal_local": [
+            0,
+            0,
+            1
+          ],
+          "status": "live"
+        },
+        {
+          "marker_name": "port_in_frame_0",
+          "kind": "frame",
+          "direction": "receive",
+          "wall": "rear",
+          "position_m": {
+            "x": -1.08,
+            "y": 0.45,
+            "z": 2.15
+          },
+          "mouth_width_m": 0.62,
+          "outward_normal_local": [
+            0,
+            0,
+            1
           ],
           "status": "live"
         },
@@ -657,11 +691,11 @@
           "direction": "dispatch",
           "wall": "rear",
           "position_m": {
-            "x": -1.82,
+            "x": -0.4,
             "y": 0.45,
-            "z": 1.85
+            "z": 2.15
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             0,
             0,
@@ -675,9 +709,9 @@
           "direction": "dispatch",
           "wall": "rear",
           "position_m": {
-            "x": -1.18,
+            "x": 0.28,
             "y": 0.45,
-            "z": 1.85
+            "z": 2.15
           },
           "mouth_width_m": 0.62,
           "outward_normal_local": [
@@ -693,11 +727,11 @@
           "direction": "receive",
           "wall": "rear",
           "position_m": {
-            "x": -0.54,
+            "x": 0.96,
             "y": 0.45,
-            "z": 1.85
+            "z": 2.15
           },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             0,
             0,
@@ -711,47 +745,11 @@
           "direction": "dispatch",
           "wall": "rear",
           "position_m": {
-            "x": 0.02,
+            "x": 1.64,
             "y": 0.45,
-            "z": 1.85
+            "z": 2.15
           },
-          "mouth_width_m": 0.5,
-          "outward_normal_local": [
-            0,
-            0,
-            1
-          ],
-          "status": "live"
-        },
-        {
-          "marker_name": "port_in_fuel_0",
-          "kind": "fuel",
-          "direction": "receive",
-          "wall": "rear",
-          "position_m": {
-            "x": 0.58,
-            "y": 0.45,
-            "z": 1.85
-          },
-          "mouth_width_m": 0.5,
-          "outward_normal_local": [
-            0,
-            0,
-            1
-          ],
-          "status": "live"
-        },
-        {
-          "marker_name": "port_in_frame_0",
-          "kind": "frame",
-          "direction": "receive",
-          "wall": "rear",
-          "position_m": {
-            "x": 1.14,
-            "y": 0.45,
-            "z": 1.85
-          },
-          "mouth_width_m": 0.5,
+          "mouth_width_m": 0.62,
           "outward_normal_local": [
             0,
             0,
@@ -762,35 +760,37 @@
       ],
       "reserved_no_wall_slot": [
         {
+          "marker_name": "port_out_frame_0",
+          "priority": 2,
+          "reason": "frames are paid into bills from stock; no station consumes them (Compass)"
+        },
+        {
           "marker_name": "port_in_wood_0",
-          "reason": "raw wood arrives by hand/crews, not belt, at rev 6"
+          "priority": 3,
+          "reason": "raw wood arrives by hand/crew; rate stations credit stock directly (Compass)"
         },
         {
           "marker_name": "port_in_stone_0",
-          "reason": "raw stone arrives by hand/crews, not belt, at rev 6"
+          "priority": 4,
+          "reason": "raw stone arrives by hand/crew (Compass)"
         },
         {
           "marker_name": "port_in_meat_0",
-          "reason": "meat arrives by hand/crews, not belt, at rev 6"
+          "priority": 5,
+          "reason": "meat arrives by hand/crew (Compass)"
         },
         {
           "marker_name": "port_in_metal_0",
-          "reason": "metal enters the storehouse as a rate-station/hand deposit at rev 6"
+          "priority": 6,
+          "reason": "metal arrives by hand/crew (Compass)"
         },
         {
           "marker_name": "port_in_coal_0",
-          "reason": "coal enters the storehouse as a rate-station/hand deposit at rev 6"
-        },
-        {
-          "marker_name": "port_out_fuel_0",
-          "reason": "fuel sink is 0 in rev 6; nothing dispatches fuel on a belt"
-        },
-        {
-          "marker_name": "port_out_frame_0",
-          "reason": "frames are used manually; nothing dispatches frames on a belt"
+          "priority": 7,
+          "reason": "coal arrives by hand/crew; kiln credits stock directly (Compass)"
         }
       ],
-      "reserved_note": "Compass/Forge asked for one mouth per kind per direction (22). Only 15 are live at rev 6. The 7 reserved would need about 4.0 m more wall; one free 0.68 m slot remains on the rear wall (x +1.42 to +2.10). Needs Kaleb/Compass to confirm the 15-live interpretation.",
+      "reserved_note": "Compass confirmed 15 live + 7 reserved under rev 6. port_out_fuel_0 is first in line (TBD-F6) and holds a real wall slot; the other 6 have no wall slot and would need about 0.68 m of wall each.",
       "routes": [
         {
           "from": "oil_extractor.O1",
@@ -849,7 +849,69 @@
         "meal (right)",
         "blocks (right)",
         "steel (rear)"
-      ]
+      ],
+      "fit_check": {
+        "mouth_width_m": 0.62,
+        "jamb_m": 0.06,
+        "pitch_m": 0.68,
+        "side_wall_usable_m": "D - 0.85 (front pier 0.55 + rear corner 0.30)",
+        "rear_wall_usable_m": "W - 0.60 (0.30 corner margin each end)",
+        "live_mouths": 15,
+        "wall_needed_m": 10.2,
+        "at_4.8x3.7": {
+          "side_usable_m": 2.85,
+          "rear_usable_m": 4.2,
+          "capacity": {
+            "left": 4,
+            "right": 4,
+            "rear": 6,
+            "total": 14
+          },
+          "wall_available_m": 9.9,
+          "fits": false,
+          "short_by": "1 mouth (needs 10.2 m, has 9.9 m)"
+        },
+        "minimum_footprint": {
+          "recommended": {
+            "x": 4.8,
+            "z": 4.3,
+            "layout": "left 5 slots (4 live + fuel OUT reserve), right 5, rear 6",
+            "note": "right wall needs 5 x 0.68 = 3.40 m + 0.85 = 4.25 m depth; rear 6 x 0.68 = 4.08 m + 0.60 = 4.68 m width"
+          },
+          "alternative_wider_shallower": {
+            "x": 5.4,
+            "z": 3.6,
+            "layout": "left 4, right 4, rear 7 (no free slot for fuel OUT)"
+          },
+          "comfortable_pitch_0.72": {
+            "x": 5.0,
+            "z": 4.5,
+            "note": "pitch 0.72 leaves 0.06 m between adjacent 0.66 m belts; at 0.68 the gap is only 0.02 m"
+          }
+        },
+        "belt_note": "Belt outer 0.66 m / roller clear 0.56 m docks at the mouth face; the 0.62 m opening passes the rollers. Adjacent straight belts at 0.68 m pitch have 0.02 m between rails."
+      },
+      "reserved_slot_held": {
+        "marker_name": "port_out_fuel_0",
+        "kind": "fuel",
+        "direction": "dispatch",
+        "wall": "left",
+        "position_m": {
+          "x": -2.4,
+          "y": 0.45,
+          "z": 1.46
+        },
+        "mouth_width_m": 0.62,
+        "outward_normal_local": [
+          -1,
+          0,
+          0
+        ],
+        "status": "reserved_slot_held",
+        "priority": 1,
+        "note": "First in line to go live if Kaleb adds a fuel burn (TBD-F6; rev 6 fuel_sink_bph 0). Uses the one spare left-wall slot (z +1.46); nearest the rear-left corner next to port_in_fuel_0 (rear, x -1.76)."
+      },
+      "pairs_note": "fuel IN (rear x -1.76) and the held fuel OUT slot (left z +1.46) sit either side of the rear-left corner, about 1 m apart, not strictly side by side."
     },
     "dispatch_quantities": {
       "smelter_I1_metal": 2,
@@ -857,7 +919,7 @@
       "workbench_I1_steel": 1
     },
     "not_belted": "Fuel and frames are not belted to the garage or truck; the food counter takes meals (and jerky) only. Coal kiln, woodshed and greenhouse are rate stations with no ports. Smokehouse (future, not in this set): meat IN from the storehouse, jerky OUT to the food counter.",
-    "superseded": "lanes_rev6 (rev 2) replaced by mouths_rev3: the 11-kinds receive/dispatch lists are now explicit per-kind mouths."
+    "superseded": "lanes_rev6 (rev 2) replaced by mouths_rev3 (rev 4 data: uniform 0.62 m mouths, footprint 4.8 x 4.3)."
   },
   "excluded_machines": [
     "forge",
@@ -944,5 +1006,8 @@
       ],
       "note": "about 0.05 m shim, not a ramp"
     }
-  ]
+  ],
+  "adapters_removed": {
+    "A6": "storehouse mouth neck cassette (0.66 m belt -> 0.50 m mouth) dropped in rev 4: every mouth is a uniform 0.62 m (Forge)."
+  }
 }
