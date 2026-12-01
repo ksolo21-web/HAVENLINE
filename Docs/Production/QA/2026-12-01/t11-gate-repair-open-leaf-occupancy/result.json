@@ -1,0 +1,86 @@
+{
+  "center": [
+    {
+      "checkpoint": {
+        "bill": {
+          "stone": 3,
+          "wood": 7
+        },
+        "gate": "(0.0, 0.0, 5.4)",
+        "journal": "b38106884ea3dd18ca5ccc0f16769087e4dcb8c79771e9cee2be1a02ef833845",
+        "occupied_leaf": false,
+        "wolf": "(0.0, 0.0, 5.4)"
+      },
+      "checks": {
+        "both restored leaf colliders are active immediately at fully open angle": true,
+        "candidate footprint screen permits center but refuses occupied open leaf": true,
+        "existing funded gate repair admits occupied center as well as occupied leaf": true,
+        "real wolf is centered on the selected gap or open panel footprint before request": true,
+        "real wolf position remains in the restored leaf only in the side control": true,
+        "repair was paid exactly once": true,
+        "the native raid opens a paid gate with neither panel colliding": true
+      },
+      "pid": 13
+    },
+    {
+      "checkpoint": {
+        "bill": {
+          "stone": 3.0,
+          "wood": 7.0
+        },
+        "cold_error": "",
+        "cold_journal_matches": true,
+        "gate": "(0.0, 0.0, 5.4)",
+        "journal": "b38106884ea3dd18ca5ccc0f16769087e4dcb8c79771e9cee2be1a02ef833845",
+        "occupied_leaf": false,
+        "wolf": "(0.0, 0.0, 5.4)"
+      },
+      "checks": {
+        "restored gate HP and spend persist after a fresh process": true
+      },
+      "pid": 27
+    }
+  ],
+  "leaf": [
+    {
+      "checkpoint": {
+        "bill": {
+          "stone": 3,
+          "wood": 7
+        },
+        "gate": "(0.0, 0.0, 5.4)",
+        "journal": "536f87861ed7390659abca7f22ccb56acfd15a1b2424c8f9aadb79a31173d4fd",
+        "occupied_leaf": true,
+        "wolf": "(-1.2, 0.0, 4.81)"
+      },
+      "checks": {
+        "both restored leaf colliders are active immediately at fully open angle": true,
+        "candidate footprint screen permits center but refuses occupied open leaf": true,
+        "existing funded gate repair admits occupied center as well as occupied leaf": true,
+        "real wolf is centered on the selected gap or open panel footprint before request": true,
+        "real wolf position remains in the restored leaf only in the side control": true,
+        "repair was paid exactly once": true,
+        "the native raid opens a paid gate with neither panel colliding": true
+      },
+      "pid": 48
+    },
+    {
+      "checkpoint": {
+        "bill": {
+          "stone": 3.0,
+          "wood": 7.0
+        },
+        "cold_error": "",
+        "cold_journal_matches": true,
+        "gate": "(0.0, 0.0, 5.4)",
+        "journal": "536f87861ed7390659abca7f22ccb56acfd15a1b2424c8f9aadb79a31173d4fd",
+        "occupied_leaf": true,
+        "wolf": "(-1.2, 0.0, 4.81)"
+      },
+      "checks": {
+        "restored gate HP and spend persist after a fresh process": true
+      },
+      "pid": 62
+    }
+  ]
+}
