@@ -57,7 +57,9 @@
       "outputs": [
         "steel"
       ],
-      "output_quantity": null
+      "output_quantity": 1,
+      "craft_s": 4.0,
+      "mode": "active_only"
     },
     "frame_workbench": {
       "unlock_level": 41,
@@ -69,7 +71,14 @@
       "outputs": [
         "frame"
       ],
-      "quantities": "unspecified"
+      "quantities": {
+        "steel": 1,
+        "planks": 2,
+        "blocks": 1,
+        "output_frame": 1
+      },
+      "craft_s": 6.0,
+      "mode": "active_only"
     },
     "food_counter": {
       "inputs": [
@@ -112,7 +121,7 @@
       ],
       "unlock_level": null,
       "recipe_quantity": null,
-      "notes": "Closed crude container transfer; manual lever access remains clear."
+      "notes": "Closed crude container transfer; manual lever access remains clear. Crude belts directly to refinery I1."
     },
     {
       "machine_id": "refinery",
@@ -137,7 +146,7 @@
       ],
       "unlock_level": null,
       "recipe_quantity": null,
-      "notes": "Only production input. No coal port."
+      "notes": "Only production input. No coal port. Crude belts directly from the oil extractor O1 (no storehouse hop)."
     },
     {
       "machine_id": "refinery",
@@ -162,7 +171,7 @@
       ],
       "unlock_level": null,
       "recipe_quantity": null,
-      "notes": "Closed fuel can transfer."
+      "notes": "Closed fuel can transfer. Fuel belts to the storehouse receive lane (rev 6; fuel sink is 0, no garage/truck belt)."
     },
     {
       "machine_id": "smelter",
@@ -187,7 +196,7 @@
       ],
       "unlock_level": 31,
       "recipe_quantity": 2,
-      "notes": "Rearward of I2; 2 metal per recipe."
+      "notes": "Rearward of I2; 2 metal per recipe (rev 6). Fed by storehouse dispatch."
     },
     {
       "machine_id": "smelter",
@@ -212,7 +221,7 @@
       ],
       "unlock_level": 31,
       "recipe_quantity": 1,
-      "notes": "Frontward of I1; 1 coal per recipe."
+      "notes": "Frontward of I1; 1 coal per recipe (rev 6). Fed by storehouse dispatch."
     },
     {
       "machine_id": "smelter",
@@ -237,7 +246,7 @@
       ],
       "unlock_level": 31,
       "recipe_quantity": null,
-      "notes": "Steel output; output quantity is not specified by this brief."
+      "notes": "Steel output, 1 steel per 4 s craft (rev 6). Belts to the storehouse receive lane, not directly to the workbench."
     },
     {
       "machine_id": "frame_workbench",
@@ -261,8 +270,8 @@
         0
       ],
       "unlock_level": 41,
-      "recipe_quantity": null,
-      "notes": "Rear receiving lane. Quantity not specified."
+      "recipe_quantity": 1,
+      "notes": "Rear receiving lane. 1 steel per frame (rev 6); steel arrives from storehouse dispatch."
     },
     {
       "machine_id": "frame_workbench",
@@ -286,8 +295,8 @@
         0
       ],
       "unlock_level": 41,
-      "recipe_quantity": null,
-      "notes": "Middle receiving lane. Quantity not specified."
+      "recipe_quantity": 2,
+      "notes": "Middle receiving lane. 2 planks per frame (rev 6)."
     },
     {
       "machine_id": "frame_workbench",
@@ -311,8 +320,8 @@
         0
       ],
       "unlock_level": 41,
-      "recipe_quantity": null,
-      "notes": "Front receiving lane. Quantity not specified."
+      "recipe_quantity": 1,
+      "notes": "Front receiving lane. 1 block per frame (rev 6)."
     },
     {
       "machine_id": "frame_workbench",
@@ -337,7 +346,7 @@
       ],
       "unlock_level": 41,
       "recipe_quantity": null,
-      "notes": "Compact frame unit fits the unchanged conveyor; quantity not specified."
+      "notes": "Compact frame unit fits the unchanged conveyor; 1 frame per 6 s craft (rev 6). Belts to the storehouse receive lane."
     },
     {
       "machine_id": "food_counter",
@@ -362,7 +371,7 @@
       ],
       "unlock_level": null,
       "recipe_quantity": null,
-      "notes": "Side inlet shared by the same counter; internal lift reaches 0.90 m."
+      "notes": "Side inlet shared by the same counter; internal lift reaches 0.90 m. Accepts meals (and jerky once the smokehouse exists); nothing else."
     },
     {
       "machine_id": "food_counter",
@@ -418,7 +427,102 @@
     "after_headroom_m": 0.22,
     "style_preservation": "Same blue panels, orange trim, snowy roof, sliding doors and stone base. Do not shrink the figure.",
     "reference": "provided/04-storehouse-clearance.webp",
-    "status": "Authored static clearance target. No native collision or animated traversal evidence is asserted."
+    "status": "Authored static clearance target. No native collision or animated traversal evidence is asserted.",
+    "lanes_rev6": {
+      "status": "AUTHORED_ROUTING_TARGETS_NO_PORT_COORDINATES; local port offsets still come from the Forge scene (field_conveyor_network.gd storage_port) until the new storehouse is authored",
+      "receive": [
+        "wood",
+        "stone",
+        "planks",
+        "blocks",
+        "meat",
+        "meal",
+        "metal",
+        "coal",
+        "steel",
+        "fuel",
+        "frame"
+      ],
+      "dispatch": [
+        "wood",
+        "stone",
+        "planks",
+        "blocks",
+        "meat",
+        "meal",
+        "metal",
+        "coal",
+        "steel",
+        "fuel",
+        "frame"
+      ],
+      "dispatch_quantities": {
+        "smelter_I1_metal": 2,
+        "smelter_I2_coal": 1,
+        "workbench_I1_steel": 1
+      },
+      "new_lanes_vs_0.10.8": [
+        "metal",
+        "coal",
+        "steel",
+        "fuel",
+        "frame"
+      ],
+      "routes": [
+        {
+          "from": "oil_extractor.O1",
+          "to": "refinery.I1",
+          "resource": "crude",
+          "via": null
+        },
+        {
+          "from": "refinery.O1",
+          "to": "storehouse",
+          "resource": "fuel"
+        },
+        {
+          "from": "storehouse",
+          "to": "smelter.I1",
+          "resource": "metal",
+          "quantity": 2
+        },
+        {
+          "from": "storehouse",
+          "to": "smelter.I2",
+          "resource": "coal",
+          "quantity": 1
+        },
+        {
+          "from": "smelter.O1",
+          "to": "storehouse",
+          "resource": "steel"
+        },
+        {
+          "from": "storehouse",
+          "to": "frame_workbench.I1",
+          "resource": "steel",
+          "quantity": 1
+        },
+        {
+          "from": "storehouse",
+          "to": "frame_workbench.I2",
+          "resource": "planks",
+          "quantity": 2
+        },
+        {
+          "from": "storehouse",
+          "to": "frame_workbench.I3",
+          "resource": "blocks",
+          "quantity": 1
+        },
+        {
+          "from": "frame_workbench.O1",
+          "to": "storehouse",
+          "resource": "frame"
+        }
+      ],
+      "not_belted": "Fuel and frames are not belted to the garage or truck; the food counter takes meals (and jerky) only. Coal kiln, woodshed and greenhouse are rate stations with no ports. Smokehouse (future, not in this set): meat IN from the storehouse, jerky OUT to the food counter."
+    }
   },
   "excluded_machines": [
     "forge",
@@ -435,5 +539,6 @@
     "food_counter",
     "storehouse"
   ],
-  "review_record": "reviews/FINAL_STATIC_REVIEW.json"
+  "review_record": "reviews/FINAL_STATIC_REVIEW.json",
+  "authority_rev6": "Compass T85 rev 6 rulings 2026-12-01 (T85 @dab2daa4 / PR #122; #118 @c6a9762c; sim/economy_w1.json steel/frame recipes). Supersedes 'unspecified' quantities."
 }
