@@ -24,8 +24,7 @@
   "raid_warning_s": 300,
   "first_warning_after_tower_s": 1200,
   "no_raid_before_watchtower_built": true,
-  "repair": "ceil(0.35 x level price x missing_hp/max_hp)",
-  "repair_free_max_missing_fraction": 0.1,
+  "repair": "ceil(0.35 x level price x missing_hp/max_hp); every repair costs, including tools and the truck (no free threshold: DECIDED NO, Kaleb via Alfred)",
   "rebuy": "Level 1 price (Kaleb Q-B)",
   "level_time_limit": "<= 2x model minutes",
   "demand_arrival_s": 70.0,
@@ -607,7 +606,7 @@
    ],
    "demand_arrival_s": 70.0,
    "start_state": {
-    "axes": 5,
+    "axes": 3,
     "survivors": 1,
     "watchtower_built": true,
     "tower_level": 1,
@@ -1136,7 +1135,7 @@
    ],
    "demand_arrival_s": 70.0,
    "start_state": {
-    "axes": 7,
+    "axes": 5,
     "survivors": 2,
     "watchtower_built": true,
     "tower_level": 1,

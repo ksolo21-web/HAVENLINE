@@ -62,7 +62,7 @@ L1–L10 model total: 156.0 min (the same as rev 4's rows), about 2.6 h, inside 
 - **Pledge.** No energy walls, no pay-to-skip, no loot boxes, gacha or forced ads. No level reads purchases. L1–10 completes at $0. The only purchases are T88's four cosmetics, none in L1–10 gameplay.
 - **World 1 is a looping sandbox.** L10 is an ordinary level-up.
 - **Raids.** No raid until the watchtower is built (FV1). First warning 1200 s after it is built; every warning 300 s. Quiet gap 2100–3000 s (FV2). **The raid clock runs across levels and is not reset by a level-up.** 3 raiders incl. 1 alpha, gate 26 HP, L1–L10 (FV3).
-- **Repairs.** Free when the missing HP is **≤ 10% of max HP** (`repair_free_max_missing_fraction` 0.10); above that, `ceil(0.35 × level price × missing/max)`. Destroyed items are rebought at the Level 1 price.
+- **Repairs.** Every repair costs `ceil(0.35 × level price × missing/max)`, at any amount of damage, for buildings, gates, tools and the truck. **DECIDED NO free-repair threshold** (Kaleb, via Alfred); the former `repair_free_max_missing_fraction` is removed. Destroyed items are rebought at the Level 1 price.
 - **Demands.** Count `2 + floor(L/3)` (L1 = 1, the 0.10.8 `served > 0` exit). Average goods per demand `1 + (L−1)/11`. **Frozen for tests:** arrival every **70 s** at every level, service 18 s + 2.5 s per good (T85 PROPOSED, TBD-F9), and the order sizes in `order_sizes_frozen` (whole orders whose mean is the average, larger first).
 - **Level time limit.** ≤ 2× model minutes.
 - **Save.** The level work needs **SAVE_VERSION 18 with a real v17 → v18 migration**: v17 saves accept only levels 1–2 (field_settlement.gd:190, field_inventory.gd:542-543). All fixtures for L2+ are v18.
@@ -192,8 +192,8 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 - **Items:** `L2_project_1` 36w/28s/11m (log stack); `L2_project_2` 35w/27s/11m (stone pile); `quarry_drill` 10w+12s; `watchtower` 12w+10s. **Bill 93w/77s/22m (192).**
 - **Prerequisites:** W1-L01 complete; saw (L1) for the drill; expansion_2 (L1) for the tower.
 - **Raids:** the clock arms when the tower completes (FV1). First warning 1200 s later, normally in L3.
-- **FTUE:** "Fund the works order" → "Build the drill" → "Raise the watchtower" → "Repair damaged buildings. **Damage of 10% or less is free.**"
-- **AT-W1-L02 headless** — `qa_w1_l02_level.gd`, seed 113002, fixture `w1_l02_start_v18.json`. H1–H6 with 2 demands [1,1]. Also: `processed_stone` rises after the drill; H3 runs with the warning forced at t = tower complete + 120 s; a site at 90% HP repairs for 0, one at 80% HP costs `ceil(0.35 × price × 0.2)`.
+- **FTUE:** "Fund the works order" → "Build the drill" → "Raise the watchtower" → "Repair damaged buildings. **Repairs cost wood and stone by damage.**"
+- **AT-W1-L02 headless** — `qa_w1_l02_level.gd`, seed 113002, fixture `w1_l02_start_v18.json`. H1–H6 with 2 demands [1,1]. Also: `processed_stone` rises after the drill; H3 runs with the warning forced at t = tower complete + 120 s; a site at 90% HP costs `ceil(0.35 × price × 0.1)`, one at 80% HP costs `ceil(0.35 × price × 0.2)`.
 - **AT-W1-L02 Fold7** — fixture `w1_l02_start_v18.json` (or Continue from a passing L01). Steps: fund both pads, build the drill and tower, serve 2 orders, defend the forced raid. Pass iff `level == 3` at `t ≤ 1440.0 s` + common clauses.
 
 ### W1-L03: Stock the camp — M1-Dec11
@@ -249,7 +249,7 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 | **V2 pledge** | `qa_w1_pledge_scan.gd` (TO-BUILD) | M1-Dec11 | every pad title, HUD string and prompt in L1–L10 has no IAP, ad or SKU token; `enter_next_level` reads no elapsed time |
 | **V3 $0** | Fold7 chain of the 10 Fold7 tests | both | each level within its cap, frametime logged, zero spend in the receipt log; then reaches W1-L11 |
 | **V4 raids** | `qa_w1_raid_soak.gd` (TO-BUILD; extends `qa_camp_raid.gd`), seed 113100 | M1-Dec11 | simulation-clock soak L1 → L5 (L1 → L10 post-Dec 11): no raid before the tower is built; every raid 3 / 1; every quiet gap in [2100, 3000] s; level-ups never reset the clock |
-| **V5 repair/rebuy** | `qa_w1_repair_rebuy.gd` (TO-BUILD) | M1-Dec11 | ≤ 10% missing HP repairs free; 20% missing costs `ceil(0.35 × level price × 0.2)`; a destroyed cooker rebuys at 12w+8s |
+| **V5 repair/rebuy** | `qa_w1_repair_rebuy.gd` (TO-BUILD) | M1-Dec11 | any damage costs: 5% missing costs `ceil(0.35 × level price × 0.05)` (never 0 for a damaged item); 20% missing costs `ceil(0.35 × level price × 0.2)`; a destroyed cooker rebuys at 12w+8s |
 | **V6 save v17 → v18** | `qa_w1_save_v17_to_v18.gd` (TO-BUILD; extends `qa_field_save.gd`) | M1-Dec11 | a v17 save at level 1 mid-route and one at level 2 (old exit, owl_hits > 0, automated truck quote) load as v18 with level, balances, receipts and truck quote unchanged; v18 accepts levels 3–11; a v18 save never loads into a v17 build silently |
 
 ## Existing `qa_*` suite (0.10.8 @301f835a): reuse, extend or update
@@ -273,7 +273,7 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 |---|---|---|---|---|
 | L01 | headless | `qa_w1_l01_level.gd` (extends qa_level1_completion) | PARTIAL | fixed: script, seed, fps, fixture, frozen bill (Q1 closed), no-raid-in-L1, v18, extend not fork |
 | L01 | Fold7 | fresh install, 7 steps, 1344.0 s | PARTIAL | fixed: steps, recording, frame rule; 10 s / 90 s kept as recorded until Kaleb ratifies |
-| L02 | headless | `qa_w1_l02_level.gd` | PARTIAL | fixed: fixture, raid fixture, frozen demands, "damage" = `Clock.MAX_HP` sites, repair threshold 10% |
+| L02 | headless | `qa_w1_l02_level.gd` | PARTIAL | fixed: fixture, raid fixture, frozen demands, "damage" = `Clock.MAX_HP` sites, every repair costs (no free threshold) |
 | L02 | Fold7 | fixture, 1440.0 s | PARTIAL | fixed |
 | L03 | headless | `qa_w1_l03_level.gd` | PARTIAL | fixed: gap on simulation clock; level-up asserted |
 | L03 | Fold7 | fixture, 1596.0 s | PARTIAL | fixed; no gap on device |
@@ -292,7 +292,7 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 | L10 | headless | `qa_w1_l10_level.gd` | PARTIAL | fixed: frozen 24w+16s (Q2), park/cargo once, `travel_clear`, qa_truck_quotes updated together |
 | L10 | Fold7 | fixture, route ≥ 20 m, 2424.0 s | NOT TESTABLE | fixed: route and end state defined |
 
-MD/JSON mismatches: L08 prerequisite now agrees; `camp_state_during_level` split into `start_state` / `end_state`; repair threshold is one number (0.10) in both files; owl resolved by Q1 (not in any bill or exit); `raid.armed` is now machine-readable (`armed_at_start` + `arms_when`). Units are stated per kind.
+MD/JSON mismatches: L08 prerequisite now agrees; `camp_state_during_level` split into `start_state` / `end_state`; repair rule is the same in both files (every repair costs; no free threshold); owl resolved by Q1 (not in any bill or exit); `raid.armed` is now machine-readable (`armed_at_start` + `arms_when`). Units are stated per kind.
 
 Every result is still blocked on its target build existing: no AT-W1 test can be scored on 0.10.8 except V1.
 
@@ -306,7 +306,7 @@ Every result is still blocked on its target build existing: no AT-W1 test can be
 6. The cadence blueprint wants visible hooks at x3/x6/x9. *Resolution:* L3 drying rack/firewood ring, L6 survivor, L9 belts; L10 is ordinary.
 7. T12 FROZEN_SCOPE IDs `t12.level.NNN`. *Resolution:* superseded by `world_01` + local level; save mapping is T14's.
 8. The Level 100 ending. *Resolution:* removed; World 1 loops (#114).
-9. Old policy: three active pets and free restoration. *Resolution:* pets optional; repairs free only ≤ 10%.
+9. Old policy: three active pets and free restoration. *Resolution:* pets optional; every repair costs (Kaleb: no free repair).
 10. Build 13 put garage/truck in L41–50. *Resolution:* L10 per T85 rev 4 and Kaleb's steering.
 11. **New:** T85 rev 4 moved expansion_2 to L2, which the code cannot do. *Resolution:* rev 4.1 above; T85 needs a matching patch.
 
