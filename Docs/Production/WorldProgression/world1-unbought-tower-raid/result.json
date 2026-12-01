@@ -1,0 +1,18 @@
+{
+  "checkpoint": {
+    "current_level": 1,
+    "entrance": "gate-east",
+    "native_raiders": 3,
+    "tower_bought": false,
+    "tower_offer_open": true
+  },
+  "checks": {
+    "baseline actually spawns a raid without a paid tower": true,
+    "baseline countdown consumes time before tower is built": true,
+    "baseline raises a live warning while tower offer is still unpaid": true,
+    "east expansion exposes tower offer but player has not bought it": true,
+    "locked tower before east expansion does not start raid countdown": true,
+    "native warning does not spawn raiders early": true,
+    "real camp entrance is valid when player walks away": true
+  }
+}
