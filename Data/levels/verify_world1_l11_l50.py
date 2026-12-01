@@ -92,6 +92,12 @@ def run(csv_path):
     we=[x["wood_eq_bundles"] for x in all_levels]
     report("M1 rising p50 and wood-equivalent L01→L50", rises(med) and rises(we))
     report("join L10→L11", med[10]>med[9] and we[10]>we[9] and levels[0]["start_state"]==first["levels"][-1]["end_state"])
+    # Reproduce Compass's G-M2 guard on its published L3–L10 domain.
+    # For the joined curve, expand processed steel and frames into input bundles,
+    # as in T85 rev 4 and the existing campaign M2 rule.
+    compass_raw = [sum(sum(i["bill"].values()) for i in l["items"] if "_project_" in i["id"]) for l in first["levels"]]
+    report("G-M2 raw project bundles strictly rise L3→L10 (one-off unlocks excluded)",
+           rises(compass_raw[2:]), str(compass_raw[2:]))
     raw = [raw_projects(l) for l in all_levels]
     dips = [f"L{i:02}→L{i+1:02}: {raw[i-1]}→{raw[i]}" for i in range(2,50) if raw[i]<=raw[i-1]]
     report("M2 L10→L50 project piles rise", rises(raw[9:]))
