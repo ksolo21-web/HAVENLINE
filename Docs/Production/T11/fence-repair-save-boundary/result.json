@@ -1,0 +1,28 @@
+{
+  "write": {
+    "checkpoint": {
+      "sha": "f198d71995bcd004b0e9f66695770a9839d661b3b716f8dbd8a880eb6a835e1c",
+      "stone": 0,
+      "wood": 0
+    },
+    "checks": {
+      "a wolf arriving before commit aborts with no debit or restored barrier": true,
+      "native damage opens a traversable gap": true,
+      "native lock rejection leaves collision, damage, wallet and journal unchanged": true,
+      "replaying the original confirmation cannot pay twice": true,
+      "successful native retry restores the barrier and charges exactly once": true,
+      "warm native checkpoint has an exact feasible eight-wood three-stone quote": true
+    }
+  },
+  "read": {
+    "checkpoint": {
+      "sha": "f198d71995bcd004b0e9f66695770a9839d661b3b716f8dbd8a880eb6a835e1c",
+      "stone": 0.0,
+      "wood": 0.0
+    },
+    "checks": {
+      "fresh process restores one bill and exact remaining stock": true,
+      "fresh process restores the same journal and repaired collision": true
+    }
+  }
+}
