@@ -1,0 +1,7 @@
+# Simultaneous customer counter pickup and restock under save failure
+
+Native HavenlineLevel1 source `461084002b78869c1d655f056ad278adc9cdf652`, game tree `98452ed03810338e1c18132a50ea97e09cb99bc2`; Godot 4.7.2. Run `bash run.sh IMPORTED_HAVENLINELEVEL1` with disposable profiles. This is separate from the depot-bank save fault: one worker action collects two coins and transfers one meal back to the counter at the same time. The two native sales and funded rescue are staged; arrival position is controlled and no personal save used. No audio listening or visual quality review.
+
+After the native transaction accepts, a competing same-frame player request cannot take the same cash. A competing save lock makes the exchange fail to persist. The exact original journal and both balances survive, but the pickup event is already recorded and the meal animation is still staged after rollback. A fresh launch recovers the original state; one explicit worker retry commits both directions exactly once. Another fresh launch restores the paid result without emitting a pickup again. The 19 assertions across five processes establish the defect and retry safety, not correct feedback.
+
+For integration, retain the two-way atomic ledger and same-frame exclusion. Defer or cancel presentation based on the matching durable receipt, including both the money pickup and incoming meal. Do not issue an extra sale or make a second debit while recovering either direction. No edits to production gameplay or any PR.
