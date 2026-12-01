@@ -1,17 +1,20 @@
 # T11 recovery quote component (candidate; not wired to gameplay)
 
-Base: [placement PR head 2d0dc493](https://github.com/ksolo21-web/HAVENLINE/tree/2d0dc4932bfaf3694cb1fc43d467539c094297b3). Policy source: [Compass reconciliation](https://github.com/ksolo21-web/HAVENLINE/blob/190be1acacb991dd461d6e9ef1a359bc20ef8c61/Docs/Design/t11-vs-t10-reconcile.md). The 35% and 10% parameters are Compass tuning.
+Engine base: [placement PR head 2d0dc493](https://github.com/ksolo21-web/HAVENLINE/tree/2d0dc4932bfaf3694cb1fc43d467539c094297b3). Superseding policy: [Compass d0515872](https://github.com/ksolo21-web/HAVENLINE/commit/d0515872ed6a13730dd75587ba605fa628c42b67) removes free repairs.
 
-- Cooker, saw, drill and tower with damage and positive HP: keep tier, repair free for up to 10% missing HP, otherwise round each current-price kind up after scaling by 35% of the missing fraction. Cost quantization can make the effective ratio exceed 35% for small costs.
-- At 0 HP: quote the exact supplied Level 1 offer as a **rebuy**, with a Level 1 reset, not a repair. No mutation or spending in this component.
-- Gates and fences keep their existing wood/stone repair bills at every damage level and never become a rebuy.
-- Furnace penalty and truck salvage/rebuy integration are separate. This component does not decide or change them.
+- Cooker, saw, drill and tower with positive HP and damage: keep tier and charge each current-price material at `ceil(0.35 × price × missing HP / max HP)`. One HP of damage is enough for a positive charge. A full-health item is not a repair.
+- At zero HP, quote the exact Level 1 offer as a repurchase, not a repair. The player must deliberately authorize the repurchase.
+- Gates and fences remain repairable even at zero. This slice does not replace the older positive perimeter bills with the general formula: an authoritative current price still needs binding. Furnace, tools and truck quotes remain outside this component.
+- No shipping UI, game save schema, native ledger, or PR changes.
 
-Godot 4.7.2 headless: `godot --headless --audio-driver Dummy --path HavenlineLevel1 --script res://tests/qa_t11_basic_recovery_quote.gd`. The standalone project fixture passed 78/78 assertions, including every positive damaged cooker HP, the free threshold and the HP 1/0 transition. This is not a placement, integrated transaction, device or release result.
+## Verification
 
-## Live integration contract
+Godot 4.7.2 ed1daf0bf. The revised 78-assertion component test checks every positive damaged cooker HP and the zero-HP repurchase boundary. The same test fails six assertions on the superseded free-threshold code.
 
-1. Resolve an owned player's site and its authoritative tier and current and Level 1 prices; re-quote at commit time. Do not infer `repair` from a nonempty bill: a free repair is actionable and distinct from healthy or unsupported. The legacy UI and worker path both currently reject empty bills.
-2. Preserve the local inside-camp, distance, occupied breach, pause and persistence admission gates. The existing worker auto-repair path must never auto-rebuy equipment. A rebuild purchase is deliberate; the old repair completion function cannot issue a rebuy receipt.
-3. Persist debit, new generation/receipt, condition, and tier together or roll all of them back. Never reuse the original build receipt or charge twice on retries. Revalidate resource kinds and ownership against the native ledger before any mutation.
-4. Run one native paid-cooker and fence test: damage, check free and paid repair boundaries, destroy, prove fence repair and no cooker repair, reject an underfunded or stale offer without debit, buy the Level 1 cooker once, cold reopen and verify exact stock, receipt, HP and tier. Separately test persistence failure and duplicate delivery. The current branch's protected raid/ledger/UI code and PR #117 are unchanged.
+The native save witness adds 42 assertions across two isolated profiles. A paid cooker at **26/28 HP** now requires **1 wood + 1 stone**; at **14/28 HP**, it still requires **3 wood + 2 stone**. Insufficient stock and stale quotes do not mutate the live copy; a competing lock leaves original journal bytes intact; a retry saves exactly one charge and restored HP. Each run reopens in a new Godot process and retains the original build receipt. This uses the unchanged field inventory and save writer but invokes the detached candidate, not the gameplay repair button.
+
+From the folder containing the new witness, run `bash run.sh /absolute/path/to/imported/HavenlineLevel1`.
+
+## Integration contract
+
+Bind authoritative current-tier and Level 1 prices, revalidate locality, occupancy and funds at commit time, and preserve the native pause/save/flight guards. Publish debit and condition atomically before restoring collision or reporting success. Do not reuse the original build receipt for a replacement. Worker repair must not auto-rebuy. The last fence cargo witness stays valid for admission and persistence, not for selecting an approved perimeter price.

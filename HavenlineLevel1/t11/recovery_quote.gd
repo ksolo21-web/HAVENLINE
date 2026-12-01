@@ -34,8 +34,6 @@ static func quote(id: String, hp: int, max_hp: int, current_price: Dictionary, l
 		return _result("rebuy", level_one_price, true)
 	if not _valid_price(current_price):
 		return _result("unavailable")
-	if missing * 10 <= max_hp:
-		return _result("repair")
 	var bill := {}
 	var denominator := 100 * max_hp
 	for kind: String in current_price:

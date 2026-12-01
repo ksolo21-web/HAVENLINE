@@ -1,0 +1,135 @@
+{
+  "result": "PASS",
+  "total_checks": 120,
+  "component_checks_passed": 78,
+  "old_policy_negative_passed": 72,
+  "old_policy_negative_total": 78,
+  "native_runs": [
+    {
+      "checkpoint": {
+        "carried": {
+          "coal": 0,
+          "crude_oil": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 6,
+          "wood": 6
+        },
+        "journal": "4c59b2656baab23f7cc033aeadef2d238d577a8c8e4c2f1b8d2a71052c15da48",
+        "spend": {
+          "stone": 1,
+          "wood": 1
+        }
+      },
+      "checks": {
+        "a confirmation for a different HP is stale": true,
+        "a destroyed cooker cannot be repaired by this path": true,
+        "a healthy cooker cannot be charged or repaired": true,
+        "authoritative native journal stores HP and deduction in one write": true,
+        "competing journal lock leaves old bytes and native scene unrepaired": true,
+        "damage uses the native raid path on a paid cooker": true,
+        "missing paid build cannot repair": true,
+        "native conservation rejects debit without corresponding spend": true,
+        "native conservation rejects spend without corresponding debit": true,
+        "native save writer adopts exactly the current journal": true,
+        "native snapshot projection is ready and does not change live values": true,
+        "native writer reads original journal": true,
+        "partial quote reflects exact paid price, not the legacy rule": true,
+        "postcondition changes only the target condition and exact native repair spending": true,
+        "same confirmation cannot charge the repaired site again": true,
+        "same damage and price on a different journal revision cannot reuse confirmation": true,
+        "short stock cannot project a partial debit": true,
+        "the funded damaged baseline is a native verified checkpoint": true,
+        "unmodified field inventory validates the projected save": true
+      }
+    },
+    {
+      "checkpoint": {
+        "carried": {
+          "coal": 0.0,
+          "crude_oil": 0.0,
+          "fuel": 0.0,
+          "meat": 0.0,
+          "metal": 0.0,
+          "slate": 0.0,
+          "stone": 6.0,
+          "wood": 6.0
+        },
+        "journal": "4c59b2656baab23f7cc033aeadef2d238d577a8c8e4c2f1b8d2a71052c15da48",
+        "spend": {
+          "stone": 1.0,
+          "wood": 1.0
+        }
+      },
+      "checks": {
+        "a fresh real game process reloads a full-health available cooker": true,
+        "the same reload preserves exact pack, spend and original construction receipt": true
+      }
+    },
+    {
+      "checkpoint": {
+        "carried": {
+          "coal": 0,
+          "crude_oil": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 5,
+          "wood": 4
+        },
+        "journal": "1d2fb6dad477467355173de9af488dee863aad69dad1a8516e56b6f0d3ecdf39",
+        "spend": {
+          "stone": 2,
+          "wood": 3
+        }
+      },
+      "checks": {
+        "a confirmation for a different HP is stale": true,
+        "a destroyed cooker cannot be repaired by this path": true,
+        "a healthy cooker cannot be charged or repaired": true,
+        "authoritative native journal stores HP and deduction in one write": true,
+        "competing journal lock leaves old bytes and native scene unrepaired": true,
+        "damage uses the native raid path on a paid cooker": true,
+        "missing paid build cannot repair": true,
+        "native conservation rejects debit without corresponding spend": true,
+        "native conservation rejects spend without corresponding debit": true,
+        "native save writer adopts exactly the current journal": true,
+        "native snapshot projection is ready and does not change live values": true,
+        "native writer reads original journal": true,
+        "partial quote reflects exact paid price, not the legacy rule": true,
+        "postcondition changes only the target condition and exact native repair spending": true,
+        "same confirmation cannot charge the repaired site again": true,
+        "same damage and price on a different journal revision cannot reuse confirmation": true,
+        "short stock cannot project a partial debit": true,
+        "the funded damaged baseline is a native verified checkpoint": true,
+        "unmodified field inventory validates the projected save": true
+      }
+    },
+    {
+      "checkpoint": {
+        "carried": {
+          "coal": 0.0,
+          "crude_oil": 0.0,
+          "fuel": 0.0,
+          "meat": 0.0,
+          "metal": 0.0,
+          "slate": 0.0,
+          "stone": 5.0,
+          "wood": 4.0
+        },
+        "journal": "1d2fb6dad477467355173de9af488dee863aad69dad1a8516e56b6f0d3ecdf39",
+        "spend": {
+          "stone": 2.0,
+          "wood": 3.0
+        }
+      },
+      "checks": {
+        "a fresh real game process reloads a full-health available cooker": true,
+        "the same reload preserves exact pack, spend and original construction receipt": true
+      }
+    }
+  ]
+}
