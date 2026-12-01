@@ -1,0 +1,326 @@
+{
+  "scope": "actual deterministic source simulator, L1 through L11, no raids or offline credit",
+  "local_only_eligibility_guard": true,
+  "cases": {
+    "inherited_stock": [
+      {
+        "event": "enter",
+        "stock": {
+          "wood": 1.3126691857397637,
+          "stone": 0.5024085435129942,
+          "meat": 4.946666666666672,
+          "coal": 0.0,
+          "slate": 0.0,
+          "metal": 0.0,
+          "crude": 0.0
+        },
+        "owned": [
+          "cooker",
+          "drill",
+          "hearth",
+          "saw",
+          "tower",
+          "truck"
+        ]
+      },
+      {
+        "event": "paid",
+        "item": "smokehouse_step1",
+        "played_seconds": 110.0
+      },
+      {
+        "event": "paid",
+        "item": "smokehouse_step2",
+        "played_seconds": 230.0
+      },
+      {
+        "event": "paid",
+        "item": "smokehouse",
+        "played_seconds": 340.0
+      },
+      {
+        "event": "sale",
+        "played_seconds": 360.0,
+        "product": "jerky",
+        "quantity": 1.91,
+        "served": 1,
+        "machine": "smokehouse",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 760.0,
+        "product": "meal",
+        "quantity": 1.91,
+        "served": 2,
+        "machine": "cooker",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 860.0,
+        "product": "planks",
+        "quantity": 1.91,
+        "served": 3,
+        "machine": "saw",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 1730.0,
+        "product": "blocks",
+        "quantity": 1.91,
+        "served": 4,
+        "machine": "drill",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1",
+          "L11_project_2",
+          "L11_project_3"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 2610.0,
+        "product": "jerky",
+        "quantity": 1.91,
+        "served": 5,
+        "machine": "smokehouse",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1",
+          "L11_project_2",
+          "L11_project_3",
+          "L11_project_4",
+          "L11_project_5"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 3480.0,
+        "product": "meal",
+        "quantity": 1.91,
+        "served": 6,
+        "machine": "cooker",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1",
+          "L11_project_2",
+          "L11_project_3",
+          "L11_project_4",
+          "L11_project_5",
+          "L11_project_6",
+          "L11_project_7"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 4350.0,
+        "product": "planks",
+        "quantity": 1.91,
+        "served": 7,
+        "machine": "saw",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1",
+          "L11_project_2",
+          "L11_project_3",
+          "L11_project_4",
+          "L11_project_5",
+          "L11_project_6",
+          "L11_project_7",
+          "L11_project_8",
+          "L11_project_9"
+        ]
+      }
+    ],
+    "zero_stock": [
+      {
+        "event": "enter",
+        "stock": {
+          "wood": 0,
+          "stone": 0,
+          "meat": 0,
+          "coal": 0,
+          "slate": 0,
+          "metal": 0,
+          "crude": 0
+        },
+        "owned": [
+          "cooker",
+          "drill",
+          "hearth",
+          "saw",
+          "tower",
+          "truck"
+        ]
+      },
+      {
+        "event": "paid",
+        "item": "smokehouse_step1",
+        "played_seconds": 150.0
+      },
+      {
+        "event": "paid",
+        "item": "smokehouse_step2",
+        "played_seconds": 260.0
+      },
+      {
+        "event": "paid",
+        "item": "smokehouse",
+        "played_seconds": 380.0
+      },
+      {
+        "event": "sale",
+        "played_seconds": 400.0,
+        "product": "jerky",
+        "quantity": 1.91,
+        "served": 1,
+        "machine": "smokehouse",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 790.0,
+        "product": "meal",
+        "quantity": 1.91,
+        "served": 2,
+        "machine": "cooker",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 900.0,
+        "product": "planks",
+        "quantity": 1.91,
+        "served": 3,
+        "machine": "saw",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 1780.0,
+        "product": "blocks",
+        "quantity": 1.91,
+        "served": 4,
+        "machine": "drill",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1",
+          "L11_project_2",
+          "L11_project_3"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 2640.0,
+        "product": "jerky",
+        "quantity": 1.91,
+        "served": 5,
+        "machine": "smokehouse",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1",
+          "L11_project_2",
+          "L11_project_3",
+          "L11_project_4",
+          "L11_project_5"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 3880.0,
+        "product": "meal",
+        "quantity": 1.91,
+        "served": 6,
+        "machine": "cooker",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1",
+          "L11_project_2",
+          "L11_project_3",
+          "L11_project_4",
+          "L11_project_5",
+          "L11_project_6",
+          "L11_project_7"
+        ]
+      },
+      {
+        "event": "sale",
+        "played_seconds": 4380.0,
+        "product": "planks",
+        "quantity": 1.91,
+        "served": 7,
+        "machine": "saw",
+        "smokehouse_complete": true,
+        "paid_l11_items": [
+          "smokehouse_step1",
+          "smokehouse_step2",
+          "smokehouse",
+          "L11_project_1",
+          "L11_project_2",
+          "L11_project_3",
+          "L11_project_4",
+          "L11_project_5",
+          "L11_project_6",
+          "L11_project_7",
+          "L11_project_8",
+          "L11_project_9"
+        ]
+      }
+    ]
+  }
+}
