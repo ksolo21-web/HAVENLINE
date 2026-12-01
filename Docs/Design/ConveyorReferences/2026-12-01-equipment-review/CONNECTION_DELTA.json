@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "scope": "source_based_conveyor_equipment_review",
+  "runtime": {
+    "branch": "alfred/t10-0110-fails-2026-11-30",
+    "commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+    "root": "HavenlineLevel1/",
+    "author_identity": "Forge",
+    "grok_nickname_binding": "INFERRED_NOT_CONFIRMED"
+  },
+  "art": {
+    "branch": "art/conveyor-reference-scale-2026-11-27",
+    "commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+    "selected_sheets": 26,
+    "preserved": true
+  },
+  "supported_lane_ids": [
+    "wood",
+    "stone",
+    "meat",
+    "planks",
+    "blocks",
+    "meal",
+    "stored_meal",
+    "meal_to_store"
+  ],
+  "lane_availability": "purchase_gated_and_requires_valid_planned_path",
+  "additional_inventory_without_conveyor_lane": [
+    "coal",
+    "slate",
+    "metal",
+    "crude_oil",
+    "fuel"
+  ],
+  "code_defined_warehouse_ports": [
+    "utility_in",
+    "utility_out",
+    "prepared_food_in",
+    "prepared_food_out",
+    "raw_meat_out"
+  ],
+  "findings": [
+    {
+      "id": "CE01",
+      "priority": 1,
+      "equipment": "camp_oil_refinery",
+      "current": "stored crude_oil 1 -> stored fuel 1; no coal",
+      "prior_art": "crude_oil + coal -> fuel",
+      "required_change": "Preserve selected coal-fed forward specification and current crude-only evidence; label current-source study as observed behavior, then explicitly reconcile target recipe before final art or runtime integration.",
+      "source": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_depot.gd",
+      "implemented_by_review": false
+    },
+    {
+      "id": "CE02",
+      "priority": 2,
+      "equipment": "storage_house",
+      "current": "Five distinct code-defined gated connection points",
+      "prior_art": "Four external ports in static matrix",
+      "required_change": "Add right-side raw-meat outlet and internal handoff to updated views; assess fuel/service clearance",
+      "source": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_conveyor_network.gd",
+      "implemented_by_review": false
+    },
+    {
+      "id": "CE03",
+      "priority": 3,
+      "equipment": "material_counter",
+      "current": "Plank/block belt routes stop at warehouse; customer restock uses player/helper exchange",
+      "required_change": "Typed warehouse-to-counter restock ports and finite receiving buffers; cash separate",
+      "source": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_conveyor_network.gd",
+      "implemented_by_review": false
+    },
+    {
+      "id": "CE04",
+      "priority": 3,
+      "equipment": "optional_meal_receiver",
+      "current": "Planner may select two inlet/eight slot receiver or simpler fallback",
+      "required_change": "Reconcile both configurations and their footprints against references",
+      "source": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_conveyor_receiver.gd",
+      "implemented_by_review": false
+    },
+    {
+      "id": "CE05",
+      "priority": 4,
+      "equipment": "snow_truck_dock",
+      "current": "Automatic cargo banking gated by valid parking, tier3 warehouse, positive HP, >=0.34s stationary, cargo and persistence; no conveyor unloading route",
+      "required_change": "Design proposed visible unloading interface preserving exact conditions",
+      "source": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_snow_truck.gd",
+      "implemented_by_review": false
+    },
+    {
+      "id": "CE06",
+      "priority": 5,
+      "equipment": "industrial_material_ports",
+      "current": "Coal/slate/metal/crude/fuel inventory has no route IDs in supported conveyor table",
+      "required_change": "Per-material eligible destination and port contract; do not infer new consumers",
+      "source": "https://github.com/ksolo21-web/HAVENLINE/blob/3d1bf517c7e650437b529c994dc9477cba1bfd30/HavenlineLevel1/field_logistics.gd",
+      "implemented_by_review": false
+    },
+    {
+      "id": "CE07",
+      "priority": 5,
+      "equipment": "industrial_reference_machines",
+      "current": "The prior six-machine industrial art chain is not established as implemented; current oil extraction/refining exist under different behavior. Smelting, metal forming, steel forging and assembly are unproved as operating producers in the inspected source.",
+      "required_change": "Preserve selected multi-input/output forward design; no completed chain or recipe supersession is inferred from current implementation. Integrate against reconciled requirements and evidence.",
+      "source": "https://github.com/ksolo21-web/HAVENLINE/blob/b3da3c639c068aeb4b19f037a602d5d5f6ba5aee/Docs/Design/ProcessingMachines/2026-11-27/PROCESSING_MACHINE_MAP.json",
+      "implemented_by_review": false
+    }
+  ],
+  "clearances": {
+    "status": "REQUIRES_ACTUAL_MODEL_AND_RUNTIME_CHECKS",
+    "existing_clipping_claimed": false
+  },
+  "native_tests_run": false,
+  "new_art_created": false,
+  "recipes_changed": false,
+  "active_branches_modified": false,
+  "review_status": "SEE_INDEPENDENT_REVIEW_RECEIPT",
+  "next_action": "Document selected coal-fed target versus current crude-only discrepancy, prepare Priority1 oil/refinery comparison and Priority2 warehouse connection studies, then Priority3 counter package; freeze refinery target before final art or runtime integration.",
+  "boundaries": {
+    "hearth_and_defense": "No continuous fuel/ammunition belt is established by inspected source; preserve existing fuel-loop requirements and carried/helper repair behavior for explicit reconciliation.",
+    "equipment_census": "Targeted production/transport interfaces, not exhaustive whole-game object census."
+  }
+}
