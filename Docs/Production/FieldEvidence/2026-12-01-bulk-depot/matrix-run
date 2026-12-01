@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+d=$(dirname "$0")
+game=$1
+for qty in 64 65 128; do
+  p=$(mktemp -d /tmp/havenline-l1-v3-XXXXXX)
+  printf 'HAVENLINE-ALFRED-V3-DISPOSABLE\n' >"$p/L1-DISPOSABLE"
+  export XDG_DATA_HOME="$d/data-${qty}" XDG_CACHE_HOME="$d/cache-${qty}" XDG_CONFIG_HOME="$d/config-${qty}"
+  for stage in write read; do
+    godot --headless --path "$game" --fixed-fps 60 --script "$d/probe.gd" -- --t11-place-$stage --l1-disposable-profile="$p" --load=$qty >"$d/$qty-$stage.log" 2>&1
+  done
+done
