@@ -1,0 +1,17 @@
+--- field_camp_layout.gd
++++ field_camp_layout.gd
+@@ -75,9 +75,11 @@
+ 		chosen = ""
+ 		preview_set = false
+ 		ghost.hide()
+-		candidate_reason = world.persist_error if world.persist_blocked else "Move was not saved"
+-		if world.persist_blocked and world.access.values.captions:
+-			world.opening_hud.show_event_caption("Move not saved. Building stayed in place.")
++		candidate_reason = "Move was not saved"
++		if world.persist_blocked and placement_submitted:
++			world.persist_error = "Move not saved. Building stayed in place. " + world.persist_error
++			world.opening_hud.objective.accessibility_live = AccessibilityServer.LIVE_POLITE
++			world._refresh_hud_field(false)
+ 	placement.clear()
+ 	placement_submitted = false
+ 	overlay.sync()
