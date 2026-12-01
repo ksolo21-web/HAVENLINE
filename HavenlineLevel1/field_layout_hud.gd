@@ -109,6 +109,7 @@ func sync() -> void:
 		if layout.chosen==layout.COUNTER: label="Choose a spot on the north fence"
 		if layout.preview_set:
 			label=("Enter to place, Esc to exit" if layout.keyboard_layout else "Ready to place") if layout.candidate_reason.is_empty() else layout.candidate_reason
+			if layout.candidate_reason.is_empty() and not layout.commit_notice.is_empty(): label=layout.commit_notice
 	hint.text=label
 	hint.accessibility_name=label
 	hint.add_theme_color_override("font_color",Color("#9a3e2d") if layout.preview_set and not layout.candidate_reason.is_empty() else INK)

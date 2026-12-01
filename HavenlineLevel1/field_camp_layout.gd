@@ -23,6 +23,7 @@ var active := false
 var chosen := ""
 var candidate := Vector2.ZERO
 var candidate_reason := ""
+var commit_notice := ""
 var preview_set := false
 var positions := {}
 var original := {}
@@ -345,13 +346,23 @@ func _apply(id:String, at:Vector2) -> void:
 	else: positions[id]=at
 
 func relocate(id:String, at:Vector2) -> bool:
-	if world.persist_blocked or not owned(id) or not at.is_finite(): return false
+	commit_notice = ""
+	if world.persist_blocked or not world.field_ready or not world.persist_requested or not owned(id) or not at.is_finite(): return false
 	var dest := _snap(id,at)
 	if not reason(id,dest).is_empty(): return false
 	var before := center(id)
 	if before.is_equal_approx(dest): return true
+	# A modal confirmation must not consume a visual preview or reroute cargo
+	# before the native writer confirms the same new layout.
+	if world._transfer_in_flight():
+		commit_notice = "Wait for the current transfer, then try again"
+		return false
+	if world.save_scheduler.busy():
+		commit_notice = "Save in progress. Try again shortly"
+		return false
 	_apply(id,dest)
 	world._persist_world()
+	world.flush_saves()
 	if world.persist_blocked:
 		_apply(id,before)
 		return false
@@ -538,6 +549,7 @@ func select(at:Vector2) -> bool:
 	return true
 
 func _select_building(id:String) -> void:
+	commit_notice = ""
 	chosen = id
 	_prepare_ghost()
 	candidate = center(chosen)
@@ -584,6 +596,7 @@ func preview(at:Vector2) -> void:
 	_preview_position(xz(floor_point))
 
 func _preview_position(at:Vector2) -> void:
+	commit_notice = ""
 	candidate = _snap(chosen,at)
 	candidate_reason = reason(chosen,candidate)
 	preview_set = not candidate.is_equal_approx(center(chosen))
