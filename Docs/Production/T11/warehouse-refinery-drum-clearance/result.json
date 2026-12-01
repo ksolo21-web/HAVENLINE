@@ -1,0 +1,51 @@
+{
+  "checkpoint": {
+    "actual_visible_stock_sample": true,
+    "candidates": {
+      "0.6": {
+        "affected_belts": [],
+        "door_sweep_overlaps": 0,
+        "native_drum_flight_overlaps": 4,
+        "rendered_stock_overlaps": 1,
+        "resting_crude_target_overlaps": 1
+      },
+      "0.63": {
+        "affected_belts": [],
+        "door_sweep_overlaps": 0,
+        "native_drum_flight_overlaps": 4,
+        "rendered_stock_overlaps": 0,
+        "resting_crude_target_overlaps": 0
+      },
+      "0.66": {
+        "affected_belts": [],
+        "door_sweep_overlaps": 0,
+        "native_drum_flight_overlaps": 4,
+        "rendered_stock_overlaps": 0,
+        "resting_crude_target_overlaps": 0
+      },
+      "0.69": {
+        "affected_belts": [],
+        "door_sweep_overlaps": 0,
+        "native_drum_flight_overlaps": 4,
+        "rendered_stock_overlaps": 0,
+        "resting_crude_target_overlaps": 0
+      }
+    },
+    "current_tree": "98452ed03810338e1c18132a50ea97e09cb99bc2",
+    "door_samples": 246,
+    "flight_samples": 16,
+    "shelf_target_center": [
+      -4.2,
+      0.446,
+      -3.02
+    ],
+    "tier": 3
+  },
+  "checks": {
+    "both ordinary and cutaway leaves are sampled over their full native slide": true,
+    "five actual model-space ports are distinct on three warehouse faces": true,
+    "native transfer arrives at the oil bay, with many actual flight poses logged": true,
+    "paid native camp builds all eight conveyor routes": true,
+    "raw-meat dock is a separate routed mouth, not a label on the utility port": true
+  }
+}
