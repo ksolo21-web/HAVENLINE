@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "review_id": "HAVENLINE_CONVEYOR_CLEANUP_LOCAL_REVIEW_2026_12_01",
+  "reviewer_agent": "/root/cleanup_critic",
+  "reviewed_at_utc": "2026-12-01T14:15:12.545422+00:00",
+  "independence": "Reviewer did not author the cleanup edits or delete images. Reviewer independently classified the original attempts, inspected actual Git trees and document diffs, checked exact image and review bindings, and requested two wording corrections that the builder repaired.",
+  "scope": "Local cleanup candidate, selected-file preservation, active navigation, history recovery and proposed PR metadata. This receipt does not assert remote publication.",
+  "status": "PASS_LOCAL_CLEANUP",
+  "score": 10,
+  "all_mandatory_local_checks_pass": true,
+  "local_cleanup_approval": true,
+  "remote_publication_approval": false,
+  "native_integration_approval": false,
+  "repository": "ksolo21-web/HAVENLINE",
+  "branch": "art/conveyor-equipment-updates-2026-12-01",
+  "base_commit": "63b91a2451fedbb7fdb556c669e79414c2243f2d",
+  "candidate_tree_before_receipt": "1a821697b60dbe84dd8af6be1d5fbf713271607e",
+  "package_path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates",
+  "counts": {
+    "removed_pngs": 28,
+    "explicitly_rejected": 24,
+    "invalidated_and_superseded": 3,
+    "superseded_partial_pass": 1,
+    "removed_png_bytes": 60054736,
+    "preserved_selected_pngs": 11,
+    "preserved_selected_source_attempts": 11,
+    "preserved_source_reference_pngs": 16,
+    "preserved_original_review_directory_files": 54,
+    "modified_existing_docs": 4,
+    "new_evidence_files_before_this_review": 3,
+    "unrelated_changed_paths": 0,
+    "history_recovery_hashes_verified": 28,
+    "relative_links_resolved_in_candidate": 78,
+    "review_self_link_resolved_by_adding_this_file": 1,
+    "mandatory_local_checks_passed": 12,
+    "mandatory_local_checks_required": 12
+  },
+  "checked_bindings": [
+    {
+      "path": "README.md",
+      "sha256": "5b412740906c3935a49d1ef9bdc5fd94420c70cd21e1f16c05979fd05acc212e",
+      "bytes": 721
+    },
+    {
+      "path": "GALLERY.md",
+      "sha256": "1b1ffac2080f484228e34fb84b81a26b69d03eb91417034c595105e28cd3b39a",
+      "bytes": 11309
+    },
+    {
+      "path": "REQUIREMENTS.md",
+      "sha256": "51fef6ffb130b2dddc19c4fa209d5ed25011862a73f4e58d2cb69d30d9753f0f",
+      "bytes": 5007
+    },
+    {
+      "path": "handoff/BOT_HANDOFF.md",
+      "sha256": "d8452a1b3bcd81b5d7fd69019b11df963a0bb5be061fd96546cc068aa31d238f",
+      "bytes": 7530
+    },
+    {
+      "path": "cleanup/README.md",
+      "sha256": "ba76253df1a84878243d5b9143674515d5c089272a89aa7f9e8aa2102913eebd",
+      "bytes": 3190
+    },
+    {
+      "path": "cleanup/INDEPENDENT_REMOVAL_INVENTORY.json",
+      "sha256": "21228c7700c9282eb696f8c3181a7b723fe68c71d1dcfab31338a4e7dd1cfae9",
+      "bytes": 30094
+    },
+    {
+      "path": "cleanup/OLDER_CONVEYOR_SCOPE_AUDIT.json",
+      "sha256": "2a74786eceb77af7892a074514bf79066116fb329d680e03b5750ec428e1a4e6",
+      "bytes": 4676
+    },
+    {
+      "path": "SELECTED_RENDER_MANIFEST.json",
+      "sha256": "fbfc04ae2d9f0ef747c7f92c3fcd9cd4df36bce85fc430f70ec36ff126acb394",
+      "bytes": 21809
+    },
+    {
+      "path": "reviews/FINAL_STATIC_REVIEW.json",
+      "sha256": "c19f7db69b28640c28783077c04e3c1979c58cb7b5be2dbf58228cb4a79e0641",
+      "bytes": 51403
+    },
+    {
+      "path": "reviews/PUBLICATION_METADATA_REVIEW.json",
+      "sha256": "72cb84776071878dc1d9a9611396e25fe57d122bc30d7dfffb549ecb7ea82c98",
+      "bytes": 15430
+    }
+  ],
+  "selected_checks": [
+    {
+      "path": "selected/01-warehouse-exterior.png",
+      "source_attempt": "attempts/warehouse-exterior-r2.png",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "bytes": 1942018,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/02-warehouse-interior.png",
+      "source_attempt": "attempts/warehouse-interior-r3.png",
+      "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+      "bytes": 2109819,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/03-oil-refinery.png",
+      "source_attempt": "attempts/oil-refinery-r2.png",
+      "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+      "bytes": 2169249,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/04-food-counter.png",
+      "source_attempt": "attempts/food-counter-connections-r3.png",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+      "bytes": 1983523,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/05-material-counter.png",
+      "source_attempt": "attempts/material-counter-connections-r3.png",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+      "bytes": 1926977,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/06-truck-dock.png",
+      "source_attempt": "attempts/truck-dock-r4.png",
+      "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+      "bytes": 2197560,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/07-industrial-adapters.png",
+      "source_attempt": "attempts/industrial-adapters-r4.png",
+      "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+      "bytes": 2223647,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/08-industrial-reverse.png",
+      "source_attempt": "attempts/industrial-reverse-r4.png",
+      "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+      "bytes": 2196175,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/09-industrial-open-inputs.png",
+      "source_attempt": "attempts/industrial-open-inputs-r4.png",
+      "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+      "bytes": 2107799,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/10-connected-overview.png",
+      "source_attempt": "attempts/connected-core-overview-r5.png",
+      "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+      "bytes": 2081800,
+      "both_exact_byte_hashes_match": true
+    },
+    {
+      "path": "selected/11-connected-details.png",
+      "source_attempt": "attempts/connected-core-details-r5.png",
+      "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+      "bytes": 2134827,
+      "both_exact_byte_hashes_match": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "C01",
+      "check": "Exact removal classification",
+      "status": "PASS",
+      "evidence": "The independent inventory binds24 explicit REPAIR_REQUIRED attempts,3 industrial R3 passes expressly invalidated for floating supports, and1 separately identified unused superseded partial preview. All28 are absent from the selected manifest."
+    },
+    {
+      "id": "C02",
+      "check": "Exact Git deletion scope",
+      "status": "PASS",
+      "evidence": "Full tree comparison against63b91a2 yields exactly28 inventory PNG deletions,4 active documentation modifications and3 cleanup evidence additions before this review. No unrelated path changed."
+    },
+    {
+      "id": "C03",
+      "check": "Selected render and source-attempt preservation",
+      "status": "PASS",
+      "evidence": "All11 selected PNGs and all11 matching source-attempt PNGs retain exact original Git blobs and independently recomputed manifest SHA256 values."
+    },
+    {
+      "id": "C04",
+      "check": "Selected manifest and required dependencies",
+      "status": "PASS",
+      "evidence": "SELECTED_RENDER_MANIFEST.json is byte-identical. Every selected image, source attempt, image review, group review and source-reference path exists with its bound hash; no removal intersects those current dependencies."
+    },
+    {
+      "id": "C05",
+      "check": "Source references and frozen review preservation",
+      "status": "PASS",
+      "evidence": "All16 source-reference PNG paths and all54 original files under reviews/ retain identical Git blobs. No removed image hash collides with a selected or reference PNG."
+    },
+    {
+      "id": "C06",
+      "check": "Current gallery and handoff navigation",
+      "status": "PASS",
+      "evidence": "78 relative Markdown link occurrences resolve in the reviewed candidate tree. The only additional link targets this newly written review; final tree publication must append this exact review and verify that self-link. No gallery image or implementation link points to a removed PNG."
+    },
+    {
+      "id": "C07",
+      "check": "Historical recovery",
+      "status": "PASS",
+      "evidence": "All28 removed image byte payloads were read from pre-cleanup commit63b91a2 and independently matched to inventory SHA256 and byte sizes. Existing Git history supplies recovery; no history rewrite is proposed."
+    },
+    {
+      "id": "C08",
+      "check": "Historical versus current review scope",
+      "status": "PASS",
+      "evidence": "The active gallery, requirements, README, bot handoff and cleanup README distinguish unchanged selected-image approvals from historical attempt inventories, removed paths, old document hashes and pre-cleanup publication counts. Historical paths resolve at the exact pre-cleanup commit."
+    },
+    {
+      "id": "C09",
+      "check": "Current cleanup wording and user authority",
+      "status": "PASS",
+      "evidence": "The latest explicit cleanup request supersedes the prior active-file failed-candidate retention wording. Counts accurately distinguish27 rejected/invalidated images from1 superseded partial pass. A misleading current-tree size phrase was corrected to the total bytes of removed PNGs."
+    },
+    {
+      "id": "C10",
+      "check": "Proposed PR metadata",
+      "status": "PASS",
+      "evidence": "The observed live PR121 remained open and non-draft at63b91a2. The exact proposed body replaces the rejected-revision retention paragraph and adds cleanup/history discovery; all original routing, design boundaries and validation text remain unchanged. The body hash is bound below."
+    },
+    {
+      "id": "C11",
+      "check": "Bounded older-reference decision",
+      "status": "PASS",
+      "evidence": "The separately authored older-conveyor scope audit is bound in this receipt. Its historically selected archive reference remains unchanged, and no deletion is inferred solely from an old date or candidate directory name. The complete candidate diff changes no older archive files."
+    },
+    {
+      "id": "C12",
+      "check": "Implementation and publication boundaries",
+      "status": "PASS",
+      "evidence": "No image generation or visual rescoring was needed because current image bytes are unchanged. No gameplay, ownership, recipe, source-selector, native integration or runtime approval changes. Remote cleanup publication is a separate pending gate."
+    }
+  ],
+  "proposed_pr_metadata": {
+    "pr": 121,
+    "observed_remote_head": "63b91a2451fedbb7fdb556c669e79414c2243f2d",
+    "observed_state": "open",
+    "observed_draft": false,
+    "proposed_body_sha256": "a068cb8a7ed96afe756144f483b158cdf12d9b2b87d8c2bc1562ad13d3277ced",
+    "proposed_body_bytes": 3817,
+    "changes": "Only the current-package preservation paragraph and cleanup/history explanation; all other original PR content unchanged, with a terminal newline."
+  },
+  "resolved_findings": [
+    {
+      "finding": "Cleanup README incorrectly located removed byte payload in the current tree.",
+      "resolution": "Wording now says the removed PNGs total60,054,736bytes."
+    },
+    {
+      "finding": "Missing space between commit and its identifier in proposed PR body.",
+      "resolution": "Exact proposed body corrected and rehashed."
+    }
+  ],
+  "open_local_defects": [],
+  "receipt_append_gate": {
+    "only_allowed_change_after_reviewed_tree": "Add cleanup/INDEPENDENT_CLEANUP_REVIEW.json with these exact bytes.",
+    "reason": "Avoid circular self-hashing while resolving this review's one README link.",
+    "required_followup": "Verify the final tree differs from candidate_tree_before_receipt by only this single review addition, and that all79 current relative link occurrences resolve."
+  },
+  "remote_publication_gate": {
+    "status": "PENDING_ACTUAL_CLEANUP_COMMIT_AND_REF_UPDATE",
+    "requirements": [
+      "Create ordinary child commit of the verified current head and update the art branch without force.",
+      "Confirm the remote commit tree equals the reviewed final tree.",
+      "Confirm all28 removed PNG paths are absent and all selected/source/reference blobs remain unchanged.",
+      "Publish exact reviewed PR body and verify current PR head/body and cleanup discovery link."
+    ]
+  },
+  "availability_boundary": "The pre-cleanup render package was already available. This local review does not yet establish cleanup publication, bot acknowledgement or implementation."
+}

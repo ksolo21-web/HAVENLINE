@@ -125,7 +125,9 @@ Opposed food-circuit view shows the sole stored-meal route and full-size player 
 
 [Requirements](REQUIREMENTS.md) · [Acceptance matrix](reviews/STATIC_ACCEPTANCE_MATRIX.json) · [Detailed source audit](sources/source-audit/CONVEYOR_EQUIPMENT_REVIEW.md) · [Original selected gallery](https://github.com/ksolo21-web/HAVENLINE/blob/b3da3c639c068aeb4b19f037a602d5d5f6ba5aee/Docs/Design/ConveyorReferences/2026-11-27-reference-scale/GALLERY.md).
 
-Only files listed in the selected manifest are current selections. Earlier attempts, failed reviews and generation prompts are retained as development evidence; their presence does not approve them. Original selected assets and active gameplay branches remain preserved.
+Only files listed in the selected manifest are current selections. At Kaleb's request, 27 rejected or invalidated renders and one superseded preview have been removed from the current package. The 11 selected sheets, their selected source attempts, and the original source references remain unchanged. See the [cleanup record](cleanup/README.md) for the exact removal list and history lookup.
+
+Earlier review receipts, generation prompts and provenance are historical evidence. Their removed-image paths and pre-cleanup file counts refer to [commit 63b91a2](https://github.com/ksolo21-web/HAVENLINE/tree/63b91a2451fedbb7fdb556c669e79414c2243f2d/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates). They do not make removed renders current selections. The selected images' visual approvals remain bound to their unchanged bytes; current document and file-presence checks are recorded by the cleanup review.
 
 The three industrial selections use R4 grounded-rack revisions. They replace the R3 candidates whose support defect reopened the earlier group pass; see the [resolved industrial retest](reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json).
 

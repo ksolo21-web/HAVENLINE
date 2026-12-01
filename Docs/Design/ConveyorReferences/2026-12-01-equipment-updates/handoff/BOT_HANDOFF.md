@@ -2,6 +2,8 @@
 
 Start with [GALLERY.md](../GALLERY.md), the selected image manifest and the independent static review. Kaleb explicitly requested these updated renders and visibility for the Grok bots. The team-role routing below follows [WORLD1_SCHEDULE_2026-11-30.md](../../../../Production/WORLD1_SCHEDULE_2026-11-30.md). It is a handoff, not a claim that any bot has read or implemented it.
 
+Use the 11 images in [SELECTED_RENDER_MANIFEST.json](../SELECTED_RENDER_MANIFEST.json) as the current selection. Kaleb subsequently requested removal of unused rejected renders. The current package excludes 27 rejected or invalidated images and one superseded preview; none is an implementation candidate. Their historical review paths resolve at the pre-cleanup commit, as explained in the [cleanup record](../cleanup/README.md). Keep the unchanged selected renders and their source references.
+
 ## Routing
 
 | Role | Concrete next work |
