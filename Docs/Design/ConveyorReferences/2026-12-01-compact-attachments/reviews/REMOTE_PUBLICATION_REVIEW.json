@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "status": "PASS",
+  "scope": "Independent GitHub GET-only publication readback for the frozen content commit. No external mutation was performed by this reviewer.",
+  "branch": "art/compact-conveyor-attachments-2026-12-01",
+  "verified_content_commit": "1846bab1761ff183086024851fdf9a418002ca37",
+  "verified_tree_sha": "a7e9905c31f4e59574d57b5e763ee48dc39d680b",
+  "matches_reviewed_local_commit": "d2659fd",
+  "checks_passed": 13,
+  "checks_required": 13,
+  "deliverable_rasters_verified": 8,
+  "checks": [
+    {
+      "id": "authorized_branch_head",
+      "status": "PASS",
+      "evidence": {
+        "branch_ref": "refs/heads/art/compact-conveyor-attachments-2026-12-01",
+        "remote_head": "1846bab1761ff183086024851fdf9a418002ca37"
+      }
+    },
+    {
+      "id": "remote_commit_tree",
+      "status": "PASS",
+      "evidence": {
+        "commit": "1846bab1761ff183086024851fdf9a418002ca37",
+        "tree": "a7e9905c31f4e59574d57b5e763ee48dc39d680b"
+      }
+    },
+    {
+      "id": "reviewed_local_tree_identity",
+      "status": "PASS",
+      "evidence": {
+        "local_reviewed_commit": "d2659fd",
+        "local_tree": "a7e9905c31f4e59574d57b5e763ee48dc39d680b",
+        "remote_tree": "a7e9905c31f4e59574d57b5e763ee48dc39d680b"
+      }
+    },
+    {
+      "id": "raster_05-oil-extractor.png",
+      "status": "PASS",
+      "evidence": {
+        "file": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/selected/05-oil-extractor.png",
+        "remote_git_blob": "48d355ba8a1b99589de0d333cd407fc5d055595e",
+        "local_git_blob": "48d355ba8a1b99589de0d333cd407fc5d055595e",
+        "local_sha256": "7c37057bcae130e1bdd165caab5216b84f7d6962589310b5fdee925185b0e1af",
+        "bytes": 1929315,
+        "remote_bytes": 1929315
+      }
+    },
+    {
+      "id": "raster_06-refinery.png",
+      "status": "PASS",
+      "evidence": {
+        "file": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/selected/06-refinery.png",
+        "remote_git_blob": "11c41fe92fef46439a3e82e51c3cb30a0ec11cb6",
+        "local_git_blob": "11c41fe92fef46439a3e82e51c3cb30a0ec11cb6",
+        "local_sha256": "a7b147c1613c4ec6be5f31bb290409e65e7b5009acc3c0b6be0f31f5cc0de668",
+        "bytes": 2002697,
+        "remote_bytes": 2002697
+      }
+    },
+    {
+      "id": "raster_07-smelter-L31.png",
+      "status": "PASS",
+      "evidence": {
+        "file": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/selected/07-smelter-L31.png",
+        "remote_git_blob": "0a9d8a0381d7a1c96f691a1faa97d74af444985f",
+        "local_git_blob": "0a9d8a0381d7a1c96f691a1faa97d74af444985f",
+        "local_sha256": "deb6a3c82391083fa5c62f18e0d6675e2eecd9447469a17e39f6e08e5886d9a0",
+        "bytes": 2027050,
+        "remote_bytes": 2027050
+      }
+    },
+    {
+      "id": "raster_08-frame-workbench-L41.png",
+      "status": "PASS",
+      "evidence": {
+        "file": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/selected/08-frame-workbench-L41.png",
+        "remote_git_blob": "bce33aa119119d5d1bf6765e0ee905c600828aef",
+        "local_git_blob": "bce33aa119119d5d1bf6765e0ee905c600828aef",
+        "local_sha256": "8dbf5db376d335304141074a1b52686b4f2804ee4bf17964453ad94ca01198a1",
+        "bytes": 2033934,
+        "remote_bytes": 2033934
+      }
+    },
+    {
+      "id": "raster_01-food-counter.webp",
+      "status": "PASS",
+      "evidence": {
+        "file": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/provided/01-food-counter.webp",
+        "remote_git_blob": "8dbfa005da754bc45c9e71dc8a40edcf16b2abcb",
+        "local_git_blob": "8dbfa005da754bc45c9e71dc8a40edcf16b2abcb",
+        "local_sha256": "9c701ddaddcaa4eff9e276793946ccb45833aa4871375c47a4a389beabfa5bf7",
+        "bytes": 200100,
+        "remote_bytes": 200100
+      }
+    },
+    {
+      "id": "raster_02-food-counter-cutaway.webp",
+      "status": "PASS",
+      "evidence": {
+        "file": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/provided/02-food-counter-cutaway.webp",
+        "remote_git_blob": "2279de0e45859a3b2db5a112456112566a605885",
+        "local_git_blob": "2279de0e45859a3b2db5a112456112566a605885",
+        "local_sha256": "fea310751551d7109ed6e09ead50a9c4af562ea3c3df9b2fb22ce7caaf749b37",
+        "bytes": 195322,
+        "remote_bytes": 195322
+      }
+    },
+    {
+      "id": "raster_03-doorway-clearance.webp",
+      "status": "PASS",
+      "evidence": {
+        "file": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/provided/03-doorway-clearance.webp",
+        "remote_git_blob": "3d838b0f303973f5c2b40efba56451fed3c21026",
+        "local_git_blob": "3d838b0f303973f5c2b40efba56451fed3c21026",
+        "local_sha256": "829d7fc706c997d353d90dbdb728198ade61360c2d2d06ab30ea5a3c06fb045e",
+        "bytes": 246688,
+        "remote_bytes": 246688
+      }
+    },
+    {
+      "id": "raster_04-storehouse-clearance.webp",
+      "status": "PASS",
+      "evidence": {
+        "file": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/provided/04-storehouse-clearance.webp",
+        "remote_git_blob": "f133843790581044e0562d845e87f0ef264a625e",
+        "local_git_blob": "f133843790581044e0562d845e87f0ef264a625e",
+        "local_sha256": "c0dff42d14158a560644048ed4807c6e20a1e39826095786f0831a7cdb099852",
+        "bytes": 249362,
+        "remote_bytes": 249362
+      }
+    },
+    {
+      "id": "no_pull_request_for_head",
+      "status": "PASS",
+      "evidence": {
+        "query_scope": "all pull-request states filtered by exact head branch",
+        "returned_pull_requests": []
+      }
+    },
+    {
+      "id": "main_unchanged",
+      "status": "PASS",
+      "evidence": {
+        "initial_main": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+        "observed_main": "172d3b56efe86f0c3c1436f2428781d43639f0da"
+      }
+    }
+  ],
+  "read_evidence": [
+    {
+      "file": "reviews/REMOTE_PUBLICATION_READS.json",
+      "sha256": "daf54208004c2772f229c20b040d44babc97aceab63063950ce330635cef07ea"
+    },
+    {
+      "file": "reviews/REMOTE_PUBLICATION_REF_READS.json",
+      "sha256": "05e837c23de8f8645f5dcae75665724c76eab2599f7ba4b0bed5ae51c4076cc1"
+    }
+  ],
+  "verification_method": "Read remote branch Git ref, immutable commit tree, selected/provided directory Git blob IDs, all-state head-filtered pull request list and main branch head. Computed local canonical Git blob hashes for all eight actual raster files; all match remote object identities. This is independent of the root separate full-download SHA256 readback.",
+  "later_closeout_boundary": "A later receipt/checkpoint-only commit may advance this branch. This report continues to bind this immutable content commit. Verify final head and ensure all eight raster, port, gallery and requirements identities remain unchanged before final handoff."
+}
