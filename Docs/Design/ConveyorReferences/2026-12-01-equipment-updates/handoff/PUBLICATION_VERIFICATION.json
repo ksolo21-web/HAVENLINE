@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "review_id": "HAVENLINE_CONVEYOR_PUBLICATION_VERIFICATION_2026_12_01",
+  "reviewer_agent": "/root",
+  "recorded_at_utc": "2026-12-01T13:53:04.747364+00:00",
+  "status": "PASS_PUBLISHED_RENDER_PACKAGE",
+  "scope": "Final record of exact static-artifact publication and availability to authorized repository readers, including the bot team.",
+  "repository": "ksolo21-web/HAVENLINE",
+  "branch": "art/conveyor-equipment-updates-2026-12-01",
+  "artifact_commit": "ef72731bcf52e81e1e316e4555a48044cd799e26",
+  "artifact_tree": "87e0eed44d6d9ca4890e0c17315adc4b452e4e33",
+  "parent_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "package_path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates",
+  "pull_request": {
+    "number": 121,
+    "url": "https://github.com/ksolo21-web/HAVENLINE/pull/121",
+    "state_at_verification": "open",
+    "draft": false,
+    "merged": false
+  },
+  "discovery": {
+    "gallery": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/GALLERY.md",
+    "bot_handoff": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/handoff/BOT_HANDOFF.md",
+    "repository_index": "REPOSITORY_INDEX.md",
+    "index_available_on": "Published art branch and open PR; not merged into main."
+  },
+  "root_remote_verification": {
+    "observed_at_utc": "2026-12-01T13:46:01Z",
+    "created_remote_tree_equals_locally_validated_tree": true,
+    "branch_fetched_read_only_and_commit_tree_verified": true,
+    "selected_remote_git_blob_matches": 11,
+    "fetched_artifact_package_sha256_matches": 213,
+    "scoped_changed_paths": 214,
+    "new_package_files": 213,
+    "existing_files_modified": [
+      "REPOSITORY_INDEX.md"
+    ],
+    "existing_file_insertions": 1,
+    "deleted_paths": 0,
+    "gameplay_or_workflow_files_changed": false,
+    "method": "GitHub returned the exact locally validated Git tree. The branch was then fetched read-only. All 213 package file byte hashes from that artifact commit matched the publication plan, and all 11 selected image GitHub blob identities matched the approved local bytes. The full diff contained only the package additions and one index navigation insertion."
+  },
+  "independent_publication_review": {
+    "path": "handoff/INDEPENDENT_PUBLICATION_REVIEW.json",
+    "sha256": "e6b4002f04441c042c88f9667cddefa69e989703623b50701c03af1c0497e447",
+    "status": "PASS_PUBLISHED_ARTIFACT_AVAILABILITY",
+    "score": 10.0,
+    "all_mandatory_checks_pass": true
+  },
+  "static_acceptance": {
+    "score": 10.0,
+    "status": "PASS_STATIC_REFERENCE",
+    "completed_groups": 7,
+    "required_groups": 7,
+    "mandatory_checks_passed": 43,
+    "all_mandatory_checks_pass": true,
+    "native_approval": false
+  },
+  "frozen_bindings": [
+    {
+      "path": "GALLERY.md",
+      "sha256": "c15698a6e3dba489936ae4a8fff51e7c550a4e8c9a5f6839b84f94475ec47254",
+      "bytes": 10665
+    },
+    {
+      "path": "SELECTED_RENDER_MANIFEST.json",
+      "sha256": "fbfc04ae2d9f0ef747c7f92c3fcd9cd4df36bce85fc430f70ec36ff126acb394",
+      "bytes": 21809
+    },
+    {
+      "path": "REQUIREMENTS.md",
+      "sha256": "23b323160f835ae85a39c2c4c8ef7f8f52d3f7d7c10f50a6915188a05063a4fb",
+      "bytes": 4330
+    },
+    {
+      "path": "handoff/BOT_HANDOFF.md",
+      "sha256": "43e2478c1559b4b8b9d631d463a8b5e2be5da26e19a45a7c7ff70e9c7c502265",
+      "bytes": 7033
+    },
+    {
+      "path": "reviews/FINAL_STATIC_REVIEW.json",
+      "sha256": "c19f7db69b28640c28783077c04e3c1979c58cb7b5be2dbf58228cb4a79e0641",
+      "bytes": 51403
+    },
+    {
+      "path": "reviews/PUBLICATION_METADATA_REVIEW.json",
+      "sha256": "72cb84776071878dc1d9a9611396e25fe57d122bc30d7dfffb549ecb7ea82c98",
+      "bytes": 15430
+    },
+    {
+      "path": "reviews/STATIC_ACCEPTANCE_MATRIX.json",
+      "sha256": "2da350fef06d7f3e236d89ca436a400aa1ed55fed62edda598b8b45835a68869",
+      "bytes": 19867
+    }
+  ],
+  "selected_remote_blob_bindings": [
+    {
+      "path": "selected/01-warehouse-exterior.png",
+      "git_blob": "382d848e232bf461353c8e2407978719fedd7121",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "bytes": 1942018,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/02-warehouse-interior.png",
+      "git_blob": "aa4a28b02b408a3a45dd68a17d841c6c4b833e7c",
+      "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+      "bytes": 2109819,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/03-oil-refinery.png",
+      "git_blob": "be0bc8907f7b9cb5590266cb02805b617cc21053",
+      "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+      "bytes": 2169249,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/04-food-counter.png",
+      "git_blob": "ccf97f4759686b28063a7cc54d24616791e057ea",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+      "bytes": 1983523,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/05-material-counter.png",
+      "git_blob": "2aabde12fed88de6fcfc653fb45745d20470b113",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+      "bytes": 1926977,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/06-truck-dock.png",
+      "git_blob": "4936e06a77769adc3b5e50ab02dba35443015612",
+      "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+      "bytes": 2197560,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/07-industrial-adapters.png",
+      "git_blob": "85315cfc0dac1976e53b5628901e44e53143adc9",
+      "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+      "bytes": 2223647,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/08-industrial-reverse.png",
+      "git_blob": "93b69e8928a946e6bbdd7251e900b81684ea31c6",
+      "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+      "bytes": 2196175,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/09-industrial-open-inputs.png",
+      "git_blob": "292d50794d3c3e14c4730935ba28f0916330a219",
+      "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+      "bytes": 2107799,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/10-connected-overview.png",
+      "git_blob": "c6d92a88068c7769b2e0dad366a46cf73b425483",
+      "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+      "bytes": 2081800,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/11-connected-details.png",
+      "git_blob": "f478ac8b93bd3ff33af041c7488a80cc16e35cff",
+      "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+      "bytes": 2134827,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    }
+  ],
+  "publication_plan": {
+    "sha256": "a4ee6c3faea9f643dd4737b393d87014f786d1fe56a35b38e8b0a0873a1c645a",
+    "package_files": 213,
+    "changed_paths": 214,
+    "selected_count": 11
+  },
+  "pre_receipt_local_integrity": {
+    "checked_at_utc": "2026-12-01T13:53:04.747364+00:00",
+    "planned_package_files_rechecked": 213,
+    "all_exact_sha256_git_blob_and_size_matches": true,
+    "frozen_art_metadata_and_review_bytes_changed": false
+  },
+  "availability": {
+    "repository_artifacts_available": true,
+    "open_pr_available": true,
+    "available_to_authorized_repository_readers_including_bot_team": true,
+    "bot_acknowledgement": "UNOBSERVED",
+    "bot_implementation": "UNOBSERVED",
+    "merged_into_main": false
+  },
+  "implementation_boundary": {
+    "static_design_reference_package_complete": true,
+    "native_meshes_imported_or_measured": false,
+    "runtime_transfers_collision_scale_inventory_save_behavior": "UNREVIEWED_BY_THIS_RENDER_TASK",
+    "proposed_geometry_and_source_discrepancies": "Preserved explicitly in gallery, manifest and bot handoff."
+  },
+  "historical_review_note": "The frozen static and metadata receipts describe their original pre-publication snapshots. This later receipt and the independent publication receipt establish actual remote availability without altering either historical review.",
+  "receipt_commit_scope": "Only this new receipt and INDEPENDENT_PUBLICATION_REVIEW.json may be added in the metadata-only child commit of the artifact. This record binds the artifact commit, not its own future commit hash."
+}

@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "review_id": "HAVENLINE_CONVEYOR_INDEPENDENT_PUBLICATION_REVIEW_2026_12_01",
+  "reviewer_agent": "/root/grok_branch_identification",
+  "reviewed_at_utc": "2026-12-01T13:47:57.900187+00:00",
+  "scope": "Independent remote availability, exact artifact identity, scoped diff, repository discovery and role handoff for the published static reference package.",
+  "independence": "Reviewer performed read-only GitHub connector queries and did not publish this branch or PR. Separate visual critic receipts provide static visual acceptance. The reviewer authored some image candidates earlier; this publication audit does not re-approve their visuals.",
+  "status": "PASS_PUBLISHED_ARTIFACT_AVAILABILITY",
+  "score": 10.0,
+  "all_mandatory_publication_checks_pass": true,
+  "defects": [],
+  "repository": "ksolo21-web/HAVENLINE",
+  "artifact_commit": "ef72731bcf52e81e1e316e4555a48044cd799e26",
+  "artifact_tree": "87e0eed44d6d9ca4890e0c17315adc4b452e4e33",
+  "parent_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "branch_at_observation": "art/conveyor-equipment-updates-2026-12-01",
+  "branch_head_at_observation": "ef72731bcf52e81e1e316e4555a48044cd799e26",
+  "pull_request": {
+    "number": 121,
+    "url": "https://github.com/ksolo21-web/HAVENLINE/pull/121",
+    "title": "Add updated conveyor renders and Grok bot handoff",
+    "state": "open",
+    "draft": false,
+    "merged": false,
+    "head": {
+      "repo": "ksolo21-web/HAVENLINE",
+      "ref": "art/conveyor-equipment-updates-2026-12-01",
+      "sha": "ef72731bcf52e81e1e316e4555a48044cd799e26"
+    },
+    "base": {
+      "repo": "ksolo21-web/HAVENLINE",
+      "ref": "main",
+      "sha": "172d3b56efe86f0c3c1436f2428781d43639f0da"
+    },
+    "changed_files": 214,
+    "commits": 1,
+    "body_sha256": "32ff2cdf1176bdf8045d261baa67c2c193bc89623b536e885bd6307c21a4cb85"
+  },
+  "package_path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates",
+  "publication_plan_sha256": "a4ee6c3faea9f643dd4737b393d87014f786d1fe56a35b38e8b0a0873a1c645a",
+  "remote_scope": {
+    "status": "PASS_EXACT_EXPECTED_PATHS_AND_BLOBS",
+    "changed_paths": 214,
+    "new_package_files": 213,
+    "existing_files_modified": [
+      "REPOSITORY_INDEX.md"
+    ],
+    "existing_file_insertions": 1,
+    "deleted_paths": 0,
+    "deleted_lines": 0,
+    "remote_git_blob_matches": 214,
+    "local_package_sha256_and_git_blob_matches": 213,
+    "comparison_url": "https://api.github.com/repos/ksolo21-web/HAVENLINE/compare/172d3b56efe86f0c3c1436f2428781d43639f0da...ef72731bcf52e81e1e316e4555a48044cd799e26",
+    "normalized_remote_change_manifest_sha256": "25e93deb703ab34c6a81b50eebf42dd476d36297eb25087fde227b02954e5182",
+    "normalization": "UTF-8 JSON array sorted by path; objects contain path, status and git_blob; keys sorted and compact separators.",
+    "index_patch": "@@ -34,6 +34,7 @@ For the preserved earlier gameplay source `3fad812b384335bd8ca9b5e47dc9d9557110e\n \n | Need | Source |\n |---|---|\n+| Updated conveyor connections — 2026-12-01 | [Render gallery](Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/GALLERY.md) · [Bot handoff](Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/handoff/BOT_HANDOFF.md) — static design references; native integration pending |\n | Current world/progression and all-task scope | [10×50 world plan](Docs/Production/WorldProgression/2026-11-28-10x50/CURRENT_WORLD_PLAN.md) · [80-row scope delta](Docs/Production/WorldProgression/2026-11-28-10x50/TASK_SCOPE_DELTA_T01_T80.md) |\n | Current gameplay continuation | [Source selector](Docs/Production/CURRENT_GAMEPLAY_SOURCE.json): newer Codex field branch; resolve live head and ownership |\n | Historical Level 1 checkpoint on main | [Checkpoint README](HavenlineLevel1/README.md) and [one-camp design](HavenlineLevel1/docs/ONE_CAMP_DESIGN.md) |",
+    "runtime_source_ownership_and_workflow_files_changed": false
+  },
+  "retrieved_exact_text_files": [
+    {
+      "path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/GALLERY.md",
+      "git_blob": "0afc268905be409957a6134c5f4206dd4a8db6f8",
+      "sha256": "c15698a6e3dba489936ae4a8fff51e7c550a4e8c9a5f6839b84f94475ec47254",
+      "bytes": 10665,
+      "url": "https://api.github.com/repos/ksolo21-web/HAVENLINE/contents/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/GALLERY.md?ref=ef72731bcf52e81e1e316e4555a48044cd799e26",
+      "status": "PASS_EXACT_RETRIEVED_CONTENT"
+    },
+    {
+      "path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/SELECTED_RENDER_MANIFEST.json",
+      "git_blob": "5036557c8736221a4748998b0a2e2d1b2c4b9ac6",
+      "sha256": "fbfc04ae2d9f0ef747c7f92c3fcd9cd4df36bce85fc430f70ec36ff126acb394",
+      "bytes": 21809,
+      "url": "https://api.github.com/repos/ksolo21-web/HAVENLINE/contents/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/SELECTED_RENDER_MANIFEST.json?ref=ef72731bcf52e81e1e316e4555a48044cd799e26",
+      "status": "PASS_EXACT_RETRIEVED_CONTENT"
+    },
+    {
+      "path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/handoff/BOT_HANDOFF.md",
+      "git_blob": "667e307c46032584d2c8df52561a570edf980d67",
+      "sha256": "43e2478c1559b4b8b9d631d463a8b5e2be5da26e19a45a7c7ff70e9c7c502265",
+      "bytes": 7033,
+      "url": "https://api.github.com/repos/ksolo21-web/HAVENLINE/contents/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/handoff/BOT_HANDOFF.md?ref=ef72731bcf52e81e1e316e4555a48044cd799e26",
+      "status": "PASS_EXACT_RETRIEVED_CONTENT"
+    },
+    {
+      "path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/reviews/PUBLICATION_METADATA_REVIEW.json",
+      "git_blob": "f5988aea2bdc2263fe3c44c1c2c89d2dfc4064a5",
+      "sha256": "72cb84776071878dc1d9a9611396e25fe57d122bc30d7dfffb549ecb7ea82c98",
+      "bytes": 15430,
+      "url": "https://api.github.com/repos/ksolo21-web/HAVENLINE/contents/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/reviews/PUBLICATION_METADATA_REVIEW.json?ref=ef72731bcf52e81e1e316e4555a48044cd799e26",
+      "status": "PASS_EXACT_RETRIEVED_CONTENT"
+    },
+    {
+      "path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/reviews/FINAL_STATIC_REVIEW.json",
+      "git_blob": "f3c070ceae182fec9a2b18e06e3024ef0e09ea34",
+      "sha256": "c19f7db69b28640c28783077c04e3c1979c58cb7b5be2dbf58228cb4a79e0641",
+      "bytes": 51403,
+      "url": "https://api.github.com/repos/ksolo21-web/HAVENLINE/contents/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/reviews/FINAL_STATIC_REVIEW.json?ref=ef72731bcf52e81e1e316e4555a48044cd799e26",
+      "status": "PASS_EXACT_RETRIEVED_CONTENT"
+    },
+    {
+      "path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/sources/SOURCE_BINDING.json",
+      "git_blob": "8d657010c41d35a5f35841b7de937c87f2a8c09a",
+      "sha256": "0fee6b77ef921894d6bb98cfe9a51289ce208d0988b5641f2cd5b7ba89a27264",
+      "bytes": 7062,
+      "url": "https://api.github.com/repos/ksolo21-web/HAVENLINE/contents/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/sources/SOURCE_BINDING.json?ref=ef72731bcf52e81e1e316e4555a48044cd799e26",
+      "status": "PASS_EXACT_RETRIEVED_CONTENT"
+    },
+    {
+      "path": "REPOSITORY_INDEX.md",
+      "git_blob": "0e2f10ded52be32d062206673819c391f00bf645",
+      "sha256": "77d150efa80f7a1b4705e1b6b295ba280ce73c156871dd626206b3b83a591860",
+      "bytes": 9518,
+      "url": "https://api.github.com/repos/ksolo21-web/HAVENLINE/contents/REPOSITORY_INDEX.md?ref=ef72731bcf52e81e1e316e4555a48044cd799e26",
+      "status": "PASS_EXACT_RETRIEVED_CONTENT"
+    }
+  ],
+  "selected_remote_blob_bindings": [
+    {
+      "path": "selected/01-warehouse-exterior.png",
+      "git_blob": "382d848e232bf461353c8e2407978719fedd7121",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "bytes": 1942018,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/02-warehouse-interior.png",
+      "git_blob": "aa4a28b02b408a3a45dd68a17d841c6c4b833e7c",
+      "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+      "bytes": 2109819,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/03-oil-refinery.png",
+      "git_blob": "be0bc8907f7b9cb5590266cb02805b617cc21053",
+      "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+      "bytes": 2169249,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/04-food-counter.png",
+      "git_blob": "ccf97f4759686b28063a7cc54d24616791e057ea",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+      "bytes": 1983523,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/05-material-counter.png",
+      "git_blob": "2aabde12fed88de6fcfc653fb45745d20470b113",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+      "bytes": 1926977,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/06-truck-dock.png",
+      "git_blob": "4936e06a77769adc3b5e50ab02dba35443015612",
+      "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+      "bytes": 2197560,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/07-industrial-adapters.png",
+      "git_blob": "85315cfc0dac1976e53b5628901e44e53143adc9",
+      "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+      "bytes": 2223647,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/08-industrial-reverse.png",
+      "git_blob": "93b69e8928a946e6bbdd7251e900b81684ea31c6",
+      "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+      "bytes": 2196175,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/09-industrial-open-inputs.png",
+      "git_blob": "292d50794d3c3e14c4730935ba28f0916330a219",
+      "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+      "bytes": 2107799,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/10-connected-overview.png",
+      "git_blob": "c6d92a88068c7769b2e0dad366a46cf73b425483",
+      "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+      "bytes": 2081800,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    },
+    {
+      "path": "selected/11-connected-details.png",
+      "git_blob": "f478ac8b93bd3ff33af041c7488a80cc16e35cff",
+      "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+      "bytes": 2134827,
+      "status": "PASS_REMOTE_GIT_BLOB_IDENTITY"
+    }
+  ],
+  "selected_verification_method": "The GitHub commit comparison returns each published Git blob SHA. Every selected blob equals the Git blob recomputed from the approved local PNG bytes and PUBLICATION_PLAN; selected SHA256 values also match the retrieved published manifest. This reviewer did not download or visually re-review the binary images during this publication check.",
+  "discovery_and_links": {
+    "status": "PASS",
+    "pr_links_checked": [
+      "https://github.com/ksolo21-web/HAVENLINE/blob/art/conveyor-equipment-updates-2026-12-01/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/GALLERY.md",
+      "https://github.com/ksolo21-web/HAVENLINE/blob/art/conveyor-equipment-updates-2026-12-01/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/handoff/BOT_HANDOFF.md",
+      "https://github.com/ksolo21-web/HAVENLINE/blob/art/conveyor-equipment-updates-2026-12-01/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/SELECTED_RENDER_MANIFEST.json",
+      "https://github.com/ksolo21-web/HAVENLINE/blob/art/conveyor-equipment-updates-2026-12-01/Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/reviews/FINAL_STATIC_REVIEW.json"
+    ],
+    "gallery_and_handoff_relative_link_occurrences": 65,
+    "unique_relative_targets": 33,
+    "relative_targets_present_in_artifact_commit": 32,
+    "external_package_target": {
+      "path": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md",
+      "url": "https://api.github.com/repos/ksolo21-web/HAVENLINE/contents/Docs/Production/WORLD1_SCHEDULE_2026-11-30.md?ref=ef72731bcf52e81e1e316e4555a48044cd799e26",
+      "sha256": "40a35419f35494bb3d004fb6bc36deda4f5631f285438dfc2e8d761b3f78826f",
+      "status": "PASS_RETRIEVED_AT_ARTIFACT_COMMIT"
+    },
+    "index_scope": "The discovery row is present on this art branch and in the open PR. This receipt does not claim that it is on main.",
+    "role_routing": {
+      "Loom": "Native art and adapters",
+      "Forge": "Engine/build integration and source reconciliation",
+      "Warden": "QA, save/collision/cycle and device evidence",
+      "Compass": "Level data, economy and tuning"
+    },
+    "ownership_changed": false
+  },
+  "frozen_review_bindings": [
+    {
+      "path": "reviews/PUBLICATION_METADATA_REVIEW.json",
+      "sha256": "72cb84776071878dc1d9a9611396e25fe57d122bc30d7dfffb549ecb7ea82c98",
+      "status": "PASS_PUBLICATION_METADATA"
+    },
+    {
+      "path": "reviews/FINAL_STATIC_REVIEW.json",
+      "sha256": "c19f7db69b28640c28783077c04e3c1979c58cb7b5be2dbf58228cb4a79e0641",
+      "status": "PASS_STATIC_REFERENCE"
+    }
+  ],
+  "source_boundary_check": {
+    "status": "PASS",
+    "selected_art_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+    "runtime_source_commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+    "governance_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+    "preceding_audit_commit": "56292de1bd51ec6d06eda2622a93cbf4d55baa83",
+    "proposed_material_belts_truck_dock_and_raised_span_remain_labeled_proposed": true,
+    "current_crude_only_code_versus_selected_crude_plus_coal_refinery_discrepancy_preserved": true,
+    "native_approval": false
+  },
+  "availability": {
+    "repository_artifacts_available": true,
+    "open_pr_available": true,
+    "available_to_authorized_repository_readers_including_bot_team": true,
+    "bot_acknowledgement": "UNOBSERVED",
+    "bot_implementation": "UNOBSERVED",
+    "merged_into_main": false,
+    "native_integration_approval": false
+  },
+  "future_receipt_commit": "This receipt verifies artifact commit ef72731bcf52e81e1e316e4555a48044cd799e26. A planned later metadata-only child commit is outside this observation and must preserve frozen image, document and review bytes.",
+  "checks_passed": [
+    "Exact Git commit, expected parent and Git tree independently returned by GitHub.",
+    "Branch and open non-draft PR resolve to exact artifact head with main as base.",
+    "All 214 changed paths and blob identities equal publication plan; no unexpected changes or deletions.",
+    "All 213 local package files match planned SHA256, size and Git blob.",
+    "Seven core remote text files match expected SHA256, Git blob and approved contents.",
+    "Eleven selected remote Git blob identities match approved PNG bytes and published manifest.",
+    "Gallery, handoff, review and image links resolve to published paths; linked role schedule is retrievable.",
+    "PR discovery links, repository index row and role routing provide a concrete handoff without changing owners.",
+    "Both frozen final receipts are unchanged and cryptographically bound here.",
+    "Publication availability is distinct from unobserved bot acknowledgement and native implementation."
+  ]
+}
