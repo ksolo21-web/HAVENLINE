@@ -53,6 +53,10 @@ def main(csv_path):
         guard(f"G-rise minutes ({key}) strictly rise L1->L10", all(b > a for a, b in zip(seq, seq[1:])), str(seq))
     raw = [sum(sum(i["bill"].values()) for i in l["items"] if "_project_" in i["id"]) for l in levels]
     guard("G-M2 raw project bundles strictly rise L3->L10 (one-off unlocks excluded)", all(b > a for a, b in zip(raw[2:], raw[3:])), str(raw[2:]))
+    tot = data.get("totals_l1_l10", {})
+    want_min, want_bill = round(sum(l["minutes"]["model"] for l in levels), 1), sum(l["bill_total_bundles"] for l in levels)
+    guard("G-totals totals_l1_l10 equal the sum of the level rows", tot.get("model_minutes") == want_min and tot.get("bill_bundles") == want_bill,
+          f"stated {tot} vs rows model_minutes={want_min}, bill_bundles={want_bill}")
     pet_hits = [(l["level_key"], i["id"]) for l in levels for i in l["items"]
                 if any(p in (i["id"] + " " + i["title"]).lower() for p in PETS)]
     guard("G-pet no pet in any bill", not pet_hits, str(pet_hits))

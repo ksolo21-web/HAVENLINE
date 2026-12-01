@@ -2,7 +2,7 @@
  "schema": "havenline.world_levels.v2 (PROPOSED; no loader exists in 0.10.8)",
  "status": "DRAFT for Forge (M1). Doc/data only. Not wired to any runtime.",
  "source": {
-  "economy": "origin/compass/t85-economy-2026-11-30 @ 75c1089e5615eddce6214eaeb17b86f8025af63d (rev 4); L1-L2 re-tuned (L3 = rev 4 row, restored for M2) per Forge's code review (rev 4.1, Compass), rows in Data/levels/t85_rev4_1_w1_l01_l10.csv",
+  "economy": "origin/compass/t85-economy-2026-11-30 @ d9dbd043cdf7a353d834a8b9dec58831cd96f422 (T85 rev 5.1; L1-L10 rows in Data/levels/t85_rev4_1_w1_l01_l10.csv match its sim/economy_w1_levels.csv rows 1-10). History: rev 4 @ 75c1089e5615eddce6214eaeb17b86f8025af63d; L1-L2 re-tuned per Forge's code review (rev 4.1); L3 restored to the rev 4 row for M2 (rev 4.2)",
   "code": "origin/alfred/t10-0108-save-regress-2026-11-30 @ 301f835a2065b4cc3567e27859ebca6859205a04 (HavenlineLevel1/)",
   "reference_freeze": "origin/compass/reference-freeze-2026-11-30 @ 6a5b0bd8ed35c58b359984562f7e853fb13deef2 Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json (PR #116)",
   "world_id": "field_map_data.gd:3 WORLD_ID \"world_01\"; key fields world_id+local_level per WORLD_PROGRESSION_CONTRACT.json @ 1e04d0de"
@@ -44,8 +44,8 @@
   "evidence": "each result records: runtime commit SHA, this branch SHA, data file sha256, seed, fixture sha256, and for Fold7 the video + frametime CSV sha256"
  },
  "totals_l1_l10": {
-  "model_minutes": 156.0,
-  "bill_bundles": 2511
+  "model_minutes": 157.4,
+  "bill_bundles": 2516
  },
  "target_builds": {
   "M1-Dec11": "L1-L5: 0.10.8 @301f835a + NS1-NS3 + FV1-FV4 + F23-F25 + v18 save (SHA TBD by Forge)",

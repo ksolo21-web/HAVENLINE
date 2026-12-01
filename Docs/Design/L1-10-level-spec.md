@@ -45,7 +45,7 @@ T85 rev 4 moved `expansion_2` and `quarry_drill` to L2. Forge showed that `expan
 | L3 | 95w/73s/30m = 198 b; 240.0; 13.3/13.5/13.7 | **same as rev 4** (rev 4.1 had 100w/77s/31m = 208 b, 250.9, 13.5 ×3; restored in rev 4.2 for M2); projects 48/37/15 and 47/36/15 | no |
 | L4–L10 | as published | identical | no |
 
-L1–L10 model total: 156.0 min (the same as rev 4's rows), about 2.6 h, inside T85's 2–3 h band target.
+L1–L10 totals (sums of the per-level rows, the same as JSON `totals_l1_l10`): model **157.4 min** (about 2.6 h, inside T85's 2–3 h band target) and bill **2516 bundles**. The rows match T85 rev 5.1 @ `d9dbd043`.
 
 **Rev 4.3 (T85 rev 5 @d9dbd043).** With the watchtower in L2 the first raid now lands in L4, so L4's sim minutes are 15.3 model / 15.2 p50 / 15.3 p90 (was stated 14.5 / 14.7 / 14.7), which tied L5. L5 gets +4 wood +1 stone: **111w/83s/34m/6pl/4bl = 238 b, wood-eq 289.0, 15.5 / 15.3 / 15.5 min** (was 107/82 = 233, 284.3, 15.3 / 15.2 / 15.3). +2w +1s cleared p50, wood-eq and bundles but still tied L4 on model minutes (G-rise model); +4w +1s is the smallest that clears all four. L6 is unchanged and still above (264 b, 323.2, 15.7 model / 15.8 p50 in rev 5; stated 16.0 / 16.1). Phone-test limits: L04 1740 → 1836.0 s, L05 1836 → 1860.0 s (2 × model). Free repair is DECIDED NO (@d0515872). Only L4 and L5 were re-stated here; T85 rev 5's sim re-measures other L1–L10 minutes slightly differently (L3 13.0 p50, L6 15.8, L7 17.2, L9 18.7) because the first raid moved; the bills are identical.
 
