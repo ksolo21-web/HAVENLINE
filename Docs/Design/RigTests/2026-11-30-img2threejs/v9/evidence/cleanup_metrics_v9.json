@@ -1,0 +1,19 @@
+{
+  "note": "local Warden-script runs before prestage. Textured blotch / crowd_vs_hero will be replaced by prestage numbers in SCORE_BINDING.",
+  "v8": {
+    "blotch": 1.204,
+    "crowd_vs_hero": 5.869,
+    "crowd_transfer": 0.626,
+    "crowd_blotch_info": 0.503,
+    "texture_bytes": 13435242,
+    "grey128": 2.257
+  },
+  "v9_local": {
+    "crowd_transfer": 0.391,
+    "grey128_crowd_vs_hero": 2.259,
+    "grey128_method": "Warden grey.py, grey 128 PNG base, own normal+MR, render_check+pixdiff",
+    "hero": "byte-identical to v8 (blotch expected 1.204)",
+    "crowd_tris": 8496,
+    "zero_uv": 0
+  }
+}
