@@ -1,0 +1,117 @@
+{
+  "64": {
+    "checkpoint": {
+      "deposit": {
+        "deposit_stone": {
+          "cue_starts": 7,
+          "cue_times": [
+            2.167,
+            2.267,
+            2.367,
+            2.467,
+            2.567,
+            2.733,
+            2.833
+          ],
+          "landings": 32,
+          "last_landing": 2.867
+        },
+        "deposit_wood": {
+          "cue_starts": 7,
+          "cue_times": [
+            2.15,
+            2.25,
+            2.35,
+            2.467,
+            2.567,
+            2.717,
+            2.817
+          ],
+          "landings": 32,
+          "last_landing": 2.85
+        }
+      },
+      "footstep_cues": 6,
+      "footstep_events": 6,
+      "muted": false,
+      "units": 64
+    },
+    "checks": {
+      "both materials start at least one cue": true,
+      "each deposit cue corresponds to a same-tick arrival of its own material": true,
+      "each footstep cue lines up with a same-tick movement event": true,
+      "muting suppresses cues without affecting game event generation": true,
+      "native mixed credit and landing events agree at full load": true,
+      "no deposit sound is deferred after the final arrival": true,
+      "real joystick creates footsteps independently of mute": true
+    }
+  },
+  "128": {
+    "checkpoint": {
+      "deposit": {
+        "deposit_stone": {
+          "cue_starts": 4,
+          "cue_times": [
+            2.15,
+            2.35,
+            2.55,
+            2.75
+          ],
+          "landings": 6,
+          "last_landing": 2.75
+        },
+        "deposit_wood": {
+          "cue_starts": 4,
+          "cue_times": [
+            2.15,
+            2.35,
+            2.55,
+            2.75
+          ],
+          "landings": 6,
+          "last_landing": 2.75
+        }
+      },
+      "footstep_cues": 6,
+      "footstep_events": 6,
+      "muted": false,
+      "units": 128
+    },
+    "checks": {
+      "both materials start at least one cue": true,
+      "each deposit cue corresponds to a same-tick arrival of its own material": true,
+      "each footstep cue lines up with a same-tick movement event": true,
+      "muting suppresses cues without affecting game event generation": true,
+      "native mixed credit and landing events agree at full load": true,
+      "no deposit sound is deferred after the final arrival": true,
+      "real joystick creates footsteps independently of mute": true
+    }
+  },
+  "muted": {
+    "checkpoint": {
+      "deposit": {
+        "deposit_stone": {
+          "cue_starts": 0,
+          "cue_times": [],
+          "landings": 6,
+          "last_landing": 2.75
+        },
+        "deposit_wood": {
+          "cue_starts": 0,
+          "cue_times": [],
+          "landings": 6,
+          "last_landing": 2.75
+        }
+      },
+      "footstep_cues": 0,
+      "footstep_events": 6,
+      "muted": true,
+      "units": 128
+    },
+    "checks": {
+      "muting suppresses cues without affecting game event generation": true,
+      "native mixed credit and landing events agree at full load": true,
+      "real joystick creates footsteps independently of mute": true
+    }
+  }
+}
