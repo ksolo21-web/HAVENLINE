@@ -1,0 +1,6872 @@
+{
+  "schema": "havenline.world_levels.v2 (PROPOSED; no loader exists in 0.10.8)",
+  "status": "DRAFT | docs/data only; not wired to runtime or release",
+  "source": {
+    "economy": "origin/compass/t85-economy-2026-11-30 @ 75c1089e5615eddce6214eaeb17b86f8025af63d",
+    "code": "origin/alfred/t10-0110-fails-2026-11-30 @ 3d1bf517c7e650437b529c994dc9477cba1bfd30",
+    "reference_freeze": "origin/compass/reference-freeze-2026-11-30 @ 6a5b0bd8ed35c58b359984562f7e853fb13deef2 Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json (PR #116)",
+    "world_id": "field_map_data.gd:3 WORLD_ID \"world_01\"; key fields world_id+local_level per WORLD_PROGRESSION_CONTRACT.json @ 1e04d0de",
+    "schema_and_join": "origin/compass/l1-10-level-data-2026-11-30 @ 26c75d0bc578f8f7e4acfa35fe8f69caec26c0f1"
+  },
+  "units": {
+    "wood": "bundle (code stores bundles; price_text shows bundles x10 as units, field_progression.gd:131,149-156)",
+    "stone": "bundle (same as wood)",
+    "meat": "bundle (same as wood)",
+    "planks": "piece (code stores and price_text shows the count as-is, field_progression.gd:153; one saw cycle turns 1 wood bundle into 1 plank, field_settlement_loop.gd:218-226)",
+    "blocks": "piece (as planks; one drill cycle turns 1 stone bundle into 1 block)",
+    "rule": "Every integer in bill_bundles/items[].bill equals the integer the code stores in an offer cost. To show it: wood/stone/meat x10, planks/blocks x1. T85 calls all of these 'bundles' because 1 plank = 1 wood bundle of work.",
+    "coal": "bundle (T85 accounting; no new display conversion asserted)",
+    "fuel": "bundle (T85 accounting; no new display conversion asserted)",
+    "slate": "bundle (T85 accounting; no new display conversion asserted)",
+    "metal": "bundle (T85 accounting; no new display conversion asserted)",
+    "steel": "bundle (T85 accounting; no new display conversion asserted)",
+    "frame": "bundle (T85 accounting; no new display conversion asserted)"
+  },
+  "rules": {
+    "raid_quiet_gap_s": [
+      2100,
+      3000
+    ],
+    "raid_timer_spans_levels": true,
+    "raid_warning_s": 300,
+    "first_warning_after_tower_s": 1200,
+    "no_raid_before_watchtower_built": true,
+    "repair": "ceil(0.35 x level price x missing_hp/max_hp)",
+    "repair_free_max_missing_fraction": 0.1,
+    "rebuy": "Level 1 price (Kaleb Q-B)",
+    "level_time_limit": "QA envelope only; no time gate on entering the next level",
+    "demand_arrival_s": 70.0,
+    "demand_service_s": "18 + 2.5 per good (T85 PROPOSED)",
+    "purchases_in_gameplay": "none; no spend input exists (pledge)",
+    "pets": "optional; never in a bill or exit (Kaleb Q1)",
+    "truck_first_level": 10,
+    "save_version": "18 (planned; not wired in the pinned engine)",
+    "world_exit": "Completion preserves World 1; future world content has a separate release/travel gate",
+    "order_eligibility": "Requests can only name goods obtainable then, including affordable plots with attainable inputs. Never ask for a product lost with its sole producer if rebuilding requires its unavailable output."
+  },
+  "test_harness": {
+    "headless_cmd": "godot --headless --path HavenlineLevel1 --fixed-fps 60 -s res://tests/<script>.gd -- --seed=<seed> --fixture=<fixture>",
+    "seed_rule": "113000 + local_level",
+    "frame_budget_ms": 16.6667,
+    "frame_hard_cap_ms": 50.0,
+    "fold7_capture": "1080x2520 video + per-frame frametime CSV from the first controllable frame",
+    "camera": "field_opening orthographic, size 13.0 m at zoom 1.0, offset (7,11,11) (REFERENCE_SET_FROZEN comparison_render_setup)",
+    "evidence": "each result records: runtime commit SHA, this branch SHA, data file sha256, seed, fixture sha256, and for Fold7 the video + frametime CSV sha256"
+  },
+  "totals_l11_l50": {
+    "p50_sum_min": 1864.4,
+    "sum_interpretation": "Sum of per-level medians, not median total from simulated runs"
+  },
+  "target_builds": {
+    "l11_l50": "Unassigned; after the playable milestone; engine and world content required"
+  },
+  "new_systems": {
+    "NS1": "Level progression past Level 2 + level loader + one-time level-up commit (enter_next_level only allows 1->2, field_settlement_loop.gd:391-394) - T85 TBD-F2",
+    "NS2": "Level-up pads with multi-kind bills incl. planks/blocks drawn from stock, each spawning its visible_piece (Kaleb Q4) - T85 TBD-F22",
+    "NS3": "Per-level demand count and frozen order sizes (T85 TBD-F9, F25)",
+    "NS4": "Second simultaneous survivor (one today: settlement.rescued, field_settlement.gd:30) - T85 TBD-F10",
+    "SAVE18": "SAVE_VERSION 18 with a real v17->v18 migration; v17 accepts level 1-2 only (field_settlement.gd:190, field_inventory.gd:542-543)",
+    "F18 fuel production and reachable inputs": "TO-BUILD/VERIFY; not included in this branch",
+    "F22 slate/metal acquisition and inventory": "TO-BUILD/VERIFY; not included in this branch",
+    "F19 smelter and steel recipe": "TO-BUILD/VERIFY; not included in this branch",
+    "F20 frame recipe and icon": "TO-BUILD/VERIFY; not included in this branch"
+  },
+  "forge_changes": [
+    "Wire the level loader and approved save migration; preserve existing player state.",
+    "Resolve resource reachability before billing, map typed recipes and order eligibility, and verify durability with distinct level-scoped receipts.",
+    "Bind the raid clock across transitions and authored tower/recruit upgrades without using elapsed time as an exit prerequisite."
+  ],
+  "levels": [
+    {
+      "level_key": "W1-L11",
+      "world_id": "world_01",
+      "local_level": 11,
+      "campaign_ordinal": 11,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Open coal and fuel supply",
+      "bill_bundles": {
+        "wood": 147,
+        "stone": 108,
+        "meat": 55,
+        "planks": 47,
+        "blocks": 32,
+        "coal": 4,
+        "fuel": 3,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 396,
+      "raw_equiv_bundles": 396,
+      "wood_eq_bundles": 617.6,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.56,
+      "items": [
+        {
+          "id": "L11_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 36,
+            "meat": 19,
+            "planks": 16,
+            "blocks": 11,
+            "coal": 2,
+            "fuel": 1
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L11_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 36,
+            "meat": 18,
+            "planks": 16,
+            "blocks": 11,
+            "coal": 1,
+            "fuel": 1
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L11_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 36,
+            "meat": 18,
+            "planks": 15,
+            "blocks": 10,
+            "coal": 1,
+            "fuel": 1
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 5,
+      "goods_per_demand": 1.91,
+      "order_sizes_frozen": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 7,
+        "survivors": 2,
+        "watchtower_built": true,
+        "tower_level": 1,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 7,
+        "survivors": 2,
+        "watchtower_built": true,
+        "tower_level": 1,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113011
+        }
+      },
+      "minutes": {
+        "model": 21.2,
+        "p50": 21.0,
+        "p90": 21.8,
+        "max_allowed": 42.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 11",
+      "unlocks": [
+        "coal",
+        "fuel"
+      ],
+      "prerequisites": [
+        "W1-L10 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "Make these goods and their full recipe input route available before any mandatory request or project uses them: coal, fuel"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l11_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L11-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l11_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L12",
+      "world_id": "world_01",
+      "local_level": 12,
+      "campaign_ordinal": 12,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Equip nine orbit axes",
+      "bill_bundles": {
+        "wood": 145,
+        "stone": 125,
+        "meat": 62,
+        "planks": 46,
+        "blocks": 32,
+        "coal": 8,
+        "fuel": 6,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 424,
+      "raw_equiv_bundles": 424,
+      "wood_eq_bundles": 678.4,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.6,
+      "items": [
+        {
+          "id": "L12_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 36,
+            "meat": 18,
+            "planks": 16,
+            "blocks": 11,
+            "coal": 3,
+            "fuel": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L12_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 36,
+            "meat": 18,
+            "planks": 15,
+            "blocks": 11,
+            "coal": 3,
+            "fuel": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L12_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 18,
+            "planks": 15,
+            "blocks": 10,
+            "coal": 2,
+            "fuel": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "orbit_upgrade_9",
+          "title": "Equip nine orbit axes",
+          "bill": {
+            "stone": 18,
+            "meat": 8
+          },
+          "exists_in_0108": true,
+          "source": "T85 rev 4 tower ladder or named offer; recurring recruits use a level-scoped receipt"
+        }
+      ],
+      "customer_demands": 6,
+      "goods_per_demand": 2.0,
+      "order_sizes_frozen": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 7,
+        "survivors": 2,
+        "watchtower_built": true,
+        "tower_level": 1,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 2,
+        "watchtower_built": true,
+        "tower_level": 1,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113012
+        }
+      },
+      "minutes": {
+        "model": 23.3,
+        "p50": 23.5,
+        "p90": 24.0,
+        "max_allowed": 46.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 12",
+      "unlocks": [
+        "orbit_upgrade_9"
+      ],
+      "prerequisites": [
+        "W1-L11 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "Seven-axe upgrade is owned before purchasing nine axes"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l12_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L12-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l12_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L13",
+      "world_id": "world_01",
+      "local_level": 13,
+      "campaign_ordinal": 13,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Maintain a steady fuel reserve",
+      "bill_bundles": {
+        "wood": 156,
+        "stone": 115,
+        "meat": 59,
+        "planks": 50,
+        "blocks": 35,
+        "coal": 13,
+        "fuel": 11,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 439,
+      "raw_equiv_bundles": 439,
+      "wood_eq_bundles": 712.6,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.62,
+      "items": [
+        {
+          "id": "L13_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 39,
+            "meat": 20,
+            "planks": 17,
+            "blocks": 12,
+            "coal": 5,
+            "fuel": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L13_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 38,
+            "meat": 20,
+            "planks": 17,
+            "blocks": 12,
+            "coal": 4,
+            "fuel": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L13_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 38,
+            "meat": 19,
+            "planks": 16,
+            "blocks": 11,
+            "coal": 4,
+            "fuel": 3
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 6,
+      "goods_per_demand": 2.09,
+      "order_sizes_frozen": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 2,
+        "watchtower_built": true,
+        "tower_level": 1,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 2,
+        "watchtower_built": true,
+        "tower_level": 1,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113013
+        }
+      },
+      "minutes": {
+        "model": 24.0,
+        "p50": 24.0,
+        "p90": 24.3,
+        "max_allowed": 48.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 13",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L12 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l13_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L13-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l13_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L14",
+      "world_id": "world_01",
+      "local_level": 14,
+      "campaign_ordinal": 14,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Recruit a third survivor",
+      "bill_bundles": {
+        "wood": 180,
+        "stone": 126,
+        "meat": 65,
+        "planks": 55,
+        "blocks": 39,
+        "coal": 20,
+        "fuel": 16,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 501,
+      "raw_equiv_bundles": 501,
+      "wood_eq_bundles": 819.6,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.64,
+      "items": [
+        {
+          "id": "L14_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 42,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 13,
+            "coal": 7,
+            "fuel": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L14_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 57,
+            "stone": 42,
+            "meat": 22,
+            "planks": 18,
+            "blocks": 13,
+            "coal": 7,
+            "fuel": 5
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L14_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 57,
+            "stone": 42,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 13,
+            "coal": 6,
+            "fuel": 5
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "survivor_recruit",
+          "title": "Recruit one survivor",
+          "bill": {
+            "wood": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 tower ladder or named offer; recurring recruits use a level-scoped receipt"
+        }
+      ],
+      "customer_demands": 6,
+      "goods_per_demand": 2.18,
+      "order_sizes_frozen": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 2,
+        "watchtower_built": true,
+        "tower_level": 1,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 1,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113014
+        }
+      },
+      "minutes": {
+        "model": 25.3,
+        "p50": 25.2,
+        "p90": 25.5,
+        "max_allowed": 50.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 14",
+      "unlocks": [
+        "survivor_recruit"
+      ],
+      "prerequisites": [
+        "W1-L13 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "One new recruit may join; this does not require sacrificing or replacing a living survivor"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l14_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L14-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l14_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L15",
+      "world_id": "world_01",
+      "local_level": 15,
+      "campaign_ordinal": 15,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Raise the watchtower to tier 2",
+      "bill_bundles": {
+        "wood": 179,
+        "stone": 134,
+        "meat": 66,
+        "planks": 55,
+        "blocks": 40,
+        "coal": 25,
+        "fuel": 20,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 519,
+      "raw_equiv_bundles": 519,
+      "wood_eq_bundles": 858.5,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.65,
+      "items": [
+        {
+          "id": "L15_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 57,
+            "stone": 42,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 14,
+            "coal": 9,
+            "fuel": 7
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L15_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 57,
+            "stone": 42,
+            "meat": 22,
+            "planks": 18,
+            "blocks": 13,
+            "coal": 8,
+            "fuel": 7
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L15_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 57,
+            "stone": 42,
+            "meat": 22,
+            "planks": 18,
+            "blocks": 13,
+            "coal": 8,
+            "fuel": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "tower_L2",
+          "title": "Upgrade watchtower to tier 2",
+          "bill": {
+            "wood": 8,
+            "stone": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 tower ladder or named offer; recurring recruits use a level-scoped receipt"
+        }
+      ],
+      "customer_demands": 7,
+      "goods_per_demand": 2.27,
+      "order_sizes_frozen": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 1,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113015
+        }
+      },
+      "minutes": {
+        "model": 26.3,
+        "p50": 26.5,
+        "p90": 27.0,
+        "max_allowed": 52.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 15",
+      "unlocks": [
+        "tower_L2"
+      ],
+      "prerequisites": [
+        "W1-L14 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "Watchtower tier 1 owned before purchasing tier 2"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l15_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L15-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l15_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L16",
+      "world_id": "world_01",
+      "local_level": 16,
+      "campaign_ordinal": 16,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Balance workshop stock and fuel",
+      "bill_bundles": {
+        "wood": 176,
+        "stone": 129,
+        "meat": 68,
+        "planks": 57,
+        "blocks": 42,
+        "coal": 32,
+        "fuel": 25,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 529,
+      "raw_equiv_bundles": 529,
+      "wood_eq_bundles": 904.2,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.71,
+      "items": [
+        {
+          "id": "L16_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 59,
+            "stone": 43,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 14,
+            "coal": 11,
+            "fuel": 9
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L16_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 59,
+            "stone": 43,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 14,
+            "coal": 11,
+            "fuel": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L16_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 43,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 14,
+            "coal": 10,
+            "fuel": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 7,
+      "goods_per_demand": 2.36,
+      "order_sizes_frozen": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113016
+        }
+      },
+      "minutes": {
+        "model": 27.3,
+        "p50": 27.3,
+        "p90": 27.7,
+        "max_allowed": 54.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 16",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L15 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l16_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L16-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l16_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L17",
+      "world_id": "world_01",
+      "local_level": 17,
+      "campaign_ordinal": 17,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Keep a truck-run reserve",
+      "bill_bundles": {
+        "wood": 177,
+        "stone": 130,
+        "meat": 69,
+        "planks": 58,
+        "blocks": 44,
+        "coal": 38,
+        "fuel": 31,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 547,
+      "raw_equiv_bundles": 547,
+      "wood_eq_bundles": 955.3,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.75,
+      "items": [
+        {
+          "id": "L17_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 59,
+            "stone": 44,
+            "meat": 23,
+            "planks": 20,
+            "blocks": 15,
+            "coal": 13,
+            "fuel": 11
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L17_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 59,
+            "stone": 43,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 15,
+            "coal": 13,
+            "fuel": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L17_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 59,
+            "stone": 43,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 14,
+            "coal": 12,
+            "fuel": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 7,
+      "goods_per_demand": 2.45,
+      "order_sizes_frozen": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113017
+        }
+      },
+      "minutes": {
+        "model": 28.7,
+        "p50": 28.8,
+        "p90": 29.3,
+        "max_allowed": 57.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 17",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L16 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l17_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L17-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l17_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L18",
+      "world_id": "world_01",
+      "local_level": 18,
+      "campaign_ordinal": 18,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Stage materials for off-camp trips",
+      "bill_bundles": {
+        "wood": 174,
+        "stone": 127,
+        "meat": 68,
+        "planks": 57,
+        "blocks": 44,
+        "coal": 44,
+        "fuel": 35,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 549,
+      "raw_equiv_bundles": 549,
+      "wood_eq_bundles": 974.4,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.77,
+      "items": [
+        {
+          "id": "L18_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 43,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 15,
+            "coal": 15,
+            "fuel": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L18_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 42,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 15,
+            "coal": 15,
+            "fuel": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L18_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 42,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 14,
+            "coal": 14,
+            "fuel": 11
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 8,
+      "goods_per_demand": 2.55,
+      "order_sizes_frozen": [
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113018
+        }
+      },
+      "minutes": {
+        "model": 29.7,
+        "p50": 29.7,
+        "p90": 30.2,
+        "max_allowed": 59.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 18",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L17 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l18_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L18-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l18_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L19",
+      "world_id": "world_01",
+      "local_level": 19,
+      "campaign_ordinal": 19,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Supply a full camp work order",
+      "bill_bundles": {
+        "wood": 175,
+        "stone": 128,
+        "meat": 69,
+        "planks": 58,
+        "blocks": 45,
+        "coal": 51,
+        "fuel": 41,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 567,
+      "raw_equiv_bundles": 567,
+      "wood_eq_bundles": 1025.7,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.81,
+      "items": [
+        {
+          "id": "L19_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 59,
+            "stone": 43,
+            "meat": 23,
+            "planks": 20,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 14
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L19_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 43,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 14
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L19_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 42,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 13
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 8,
+      "goods_per_demand": 2.64,
+      "order_sizes_frozen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113019
+        }
+      },
+      "minutes": {
+        "model": 30.8,
+        "p50": 31.0,
+        "p90": 31.5,
+        "max_allowed": 61.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 19",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L18 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l19_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L19-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l19_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L20",
+      "world_id": "world_01",
+      "local_level": 20,
+      "campaign_ordinal": 20,
+      "band": "L11-20",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Prove a reliable fuel supply cycle",
+      "bill_bundles": {
+        "wood": 173,
+        "stone": 127,
+        "meat": 69,
+        "planks": 58,
+        "blocks": 46,
+        "coal": 58,
+        "fuel": 46,
+        "slate": 0,
+        "metal": 0,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 577,
+      "raw_equiv_bundles": 577,
+      "wood_eq_bundles": 1061.4,
+      "resource_types": 7,
+      "recipes": 3,
+      "scarcity_index": 1.84,
+      "items": [
+        {
+          "id": "L20_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 43,
+            "meat": 23,
+            "planks": 20,
+            "blocks": 16,
+            "coal": 20,
+            "fuel": 16
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L20_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 42,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 15,
+            "coal": 19,
+            "fuel": 15
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L20_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 57,
+            "stone": 42,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 15,
+            "coal": 19,
+            "fuel": 15
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 8,
+      "goods_per_demand": 2.73,
+      "order_sizes_frozen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 7,
+        "alphas": 1,
+        "gate_hp": 50,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113020
+        }
+      },
+      "minutes": {
+        "model": 32.0,
+        "p50": 31.8,
+        "p90": 32.5,
+        "max_allowed": 64.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 20",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L19 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l20_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L20-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l20_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L21",
+      "world_id": "world_01",
+      "local_level": 21,
+      "campaign_ordinal": 21,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Open slate and metal supply",
+      "bill_bundles": {
+        "wood": 173,
+        "stone": 127,
+        "meat": 69,
+        "planks": 58,
+        "blocks": 47,
+        "coal": 58,
+        "fuel": 46,
+        "slate": 5,
+        "metal": 4,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 587,
+      "raw_equiv_bundles": 587,
+      "wood_eq_bundles": 1082.0,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.84,
+      "items": [
+        {
+          "id": "L21_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 43,
+            "meat": 23,
+            "planks": 20,
+            "blocks": 16,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 2,
+            "metal": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L21_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 58,
+            "stone": 42,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 16,
+            "coal": 19,
+            "fuel": 15,
+            "slate": 2,
+            "metal": 1
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L21_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 57,
+            "stone": 42,
+            "meat": 23,
+            "planks": 19,
+            "blocks": 15,
+            "coal": 19,
+            "fuel": 15,
+            "slate": 1,
+            "metal": 1
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 9,
+      "goods_per_demand": 2.82,
+      "order_sizes_frozen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113021
+        }
+      },
+      "minutes": {
+        "model": 32.7,
+        "p50": 33.0,
+        "p90": 33.5,
+        "max_allowed": 65.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 21",
+      "unlocks": [
+        "slate",
+        "metal"
+      ],
+      "prerequisites": [
+        "W1-L20 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "Make these goods and their full recipe input route available before any mandatory request or project uses them: slate, metal"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l21_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L21-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l21_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L22",
+      "world_id": "world_01",
+      "local_level": 22,
+      "campaign_ordinal": 22,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Recruit a fourth survivor",
+      "bill_bundles": {
+        "wood": 197,
+        "stone": 139,
+        "meat": 76,
+        "planks": 64,
+        "blocks": 53,
+        "coal": 64,
+        "fuel": 51,
+        "slate": 11,
+        "metal": 9,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 664,
+      "raw_equiv_bundles": 664,
+      "wood_eq_bundles": 1231.3,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.85,
+      "items": [
+        {
+          "id": "L22_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 63,
+            "stone": 47,
+            "meat": 26,
+            "planks": 22,
+            "blocks": 18,
+            "coal": 22,
+            "fuel": 17,
+            "slate": 4,
+            "metal": 3
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L22_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 63,
+            "stone": 46,
+            "meat": 25,
+            "planks": 21,
+            "blocks": 18,
+            "coal": 21,
+            "fuel": 17,
+            "slate": 4,
+            "metal": 3
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L22_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 63,
+            "stone": 46,
+            "meat": 25,
+            "planks": 21,
+            "blocks": 17,
+            "coal": 21,
+            "fuel": 17,
+            "slate": 3,
+            "metal": 3
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "survivor_recruit",
+          "title": "Recruit one survivor",
+          "bill": {
+            "wood": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 tower ladder or named offer; recurring recruits use a level-scoped receipt"
+        }
+      ],
+      "customer_demands": 9,
+      "goods_per_demand": 2.91,
+      "order_sizes_frozen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 3,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113022
+        }
+      },
+      "minutes": {
+        "model": 34.0,
+        "p50": 34.1,
+        "p90": 34.5,
+        "max_allowed": 68.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 22",
+      "unlocks": [
+        "survivor_recruit"
+      ],
+      "prerequisites": [
+        "W1-L21 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "One new recruit may join; this does not require sacrificing or replacing a living survivor"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l22_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L22-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l22_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L23",
+      "world_id": "world_01",
+      "local_level": 23,
+      "campaign_ordinal": 23,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Bring mineral stock through the warehouse",
+      "bill_bundles": {
+        "wood": 195,
+        "stone": 144,
+        "meat": 79,
+        "planks": 67,
+        "blocks": 55,
+        "coal": 67,
+        "fuel": 53,
+        "slate": 17,
+        "metal": 14,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 691,
+      "raw_equiv_bundles": 691,
+      "wood_eq_bundles": 1293.7,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.87,
+      "items": [
+        {
+          "id": "L23_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 48,
+            "meat": 27,
+            "planks": 23,
+            "blocks": 19,
+            "coal": 23,
+            "fuel": 18,
+            "slate": 6,
+            "metal": 5
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L23_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 48,
+            "meat": 26,
+            "planks": 22,
+            "blocks": 18,
+            "coal": 22,
+            "fuel": 18,
+            "slate": 6,
+            "metal": 5
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L23_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 48,
+            "meat": 26,
+            "planks": 22,
+            "blocks": 18,
+            "coal": 22,
+            "fuel": 17,
+            "slate": 5,
+            "metal": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 9,
+      "goods_per_demand": 3.0,
+      "order_sizes_frozen": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113023
+        }
+      },
+      "minutes": {
+        "model": 35.0,
+        "p50": 34.8,
+        "p90": 35.7,
+        "max_allowed": 70.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 23",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L22 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l23_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L23-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l23_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L24",
+      "world_id": "world_01",
+      "local_level": 24,
+      "campaign_ordinal": 24,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Supply the workshop from multiple routes",
+      "bill_bundles": {
+        "wood": 192,
+        "stone": 142,
+        "meat": 78,
+        "planks": 67,
+        "blocks": 56,
+        "coal": 67,
+        "fuel": 53,
+        "slate": 22,
+        "metal": 19,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 696,
+      "raw_equiv_bundles": 696,
+      "wood_eq_bundles": 1308.7,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.88,
+      "items": [
+        {
+          "id": "L24_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 64,
+            "stone": 48,
+            "meat": 26,
+            "planks": 23,
+            "blocks": 19,
+            "coal": 23,
+            "fuel": 18,
+            "slate": 8,
+            "metal": 7
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L24_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 64,
+            "stone": 47,
+            "meat": 26,
+            "planks": 22,
+            "blocks": 19,
+            "coal": 22,
+            "fuel": 18,
+            "slate": 7,
+            "metal": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L24_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 64,
+            "stone": 47,
+            "meat": 26,
+            "planks": 22,
+            "blocks": 18,
+            "coal": 22,
+            "fuel": 17,
+            "slate": 7,
+            "metal": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 10,
+      "goods_per_demand": 3.09,
+      "order_sizes_frozen": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113024
+        }
+      },
+      "minutes": {
+        "model": 35.5,
+        "p50": 35.9,
+        "p90": 36.3,
+        "max_allowed": 71.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 24",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L23 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l24_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L24-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l24_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L25",
+      "world_id": "world_01",
+      "local_level": 25,
+      "campaign_ordinal": 25,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Raise the watchtower to tier 3",
+      "bill_bundles": {
+        "wood": 202,
+        "stone": 154,
+        "meat": 78,
+        "planks": 68,
+        "blocks": 57,
+        "coal": 68,
+        "fuel": 53,
+        "slate": 28,
+        "metal": 25,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 733,
+      "raw_equiv_bundles": 733,
+      "wood_eq_bundles": 1358.6,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.85,
+      "items": [
+        {
+          "id": "L25_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 64,
+            "stone": 48,
+            "meat": 26,
+            "planks": 23,
+            "blocks": 19,
+            "coal": 23,
+            "fuel": 18,
+            "slate": 10,
+            "metal": 9
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L25_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 64,
+            "stone": 47,
+            "meat": 26,
+            "planks": 23,
+            "blocks": 19,
+            "coal": 23,
+            "fuel": 18,
+            "slate": 9,
+            "metal": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L25_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 64,
+            "stone": 47,
+            "meat": 26,
+            "planks": 22,
+            "blocks": 19,
+            "coal": 22,
+            "fuel": 17,
+            "slate": 9,
+            "metal": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "tower_L3",
+          "title": "Upgrade watchtower to tier 3",
+          "bill": {
+            "wood": 10,
+            "stone": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 tower ladder or named offer; recurring recruits use a level-scoped receipt"
+        }
+      ],
+      "customer_demands": 10,
+      "goods_per_demand": 3.18,
+      "order_sizes_frozen": [
+        4,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 2,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113025
+        }
+      },
+      "minutes": {
+        "model": 36.8,
+        "p50": 36.8,
+        "p90": 37.0,
+        "max_allowed": 73.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 25",
+      "unlocks": [
+        "tower_L3"
+      ],
+      "prerequisites": [
+        "W1-L24 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "Watchtower tier 2 owned before purchasing tier 3"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l25_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L25-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l25_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L26",
+      "world_id": "world_01",
+      "local_level": 26,
+      "campaign_ordinal": 26,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Stage metal for the next production tier",
+      "bill_bundles": {
+        "wood": 196,
+        "stone": 145,
+        "meat": 80,
+        "planks": 70,
+        "blocks": 59,
+        "coal": 70,
+        "fuel": 55,
+        "slate": 36,
+        "metal": 31,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 742,
+      "raw_equiv_bundles": 742,
+      "wood_eq_bundles": 1406.0,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.89,
+      "items": [
+        {
+          "id": "L26_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 66,
+            "stone": 49,
+            "meat": 27,
+            "planks": 24,
+            "blocks": 20,
+            "coal": 24,
+            "fuel": 19,
+            "slate": 12,
+            "metal": 11
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L26_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 48,
+            "meat": 27,
+            "planks": 23,
+            "blocks": 20,
+            "coal": 23,
+            "fuel": 18,
+            "slate": 12,
+            "metal": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L26_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 48,
+            "meat": 26,
+            "planks": 23,
+            "blocks": 19,
+            "coal": 23,
+            "fuel": 18,
+            "slate": 12,
+            "metal": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 10,
+      "goods_per_demand": 3.27,
+      "order_sizes_frozen": [
+        4,
+        4,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113026
+        }
+      },
+      "minutes": {
+        "model": 37.8,
+        "p50": 37.9,
+        "p90": 38.3,
+        "max_allowed": 75.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 26",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L25 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l26_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L26-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l26_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L27",
+      "world_id": "world_01",
+      "local_level": 27,
+      "campaign_ordinal": 27,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Restock the camp after an expedition",
+      "bill_bundles": {
+        "wood": 193,
+        "stone": 144,
+        "meat": 79,
+        "planks": 70,
+        "blocks": 60,
+        "coal": 70,
+        "fuel": 55,
+        "slate": 42,
+        "metal": 37,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 750,
+      "raw_equiv_bundles": 750,
+      "wood_eq_bundles": 1426.1,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.9,
+      "items": [
+        {
+          "id": "L27_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 48,
+            "meat": 27,
+            "planks": 24,
+            "blocks": 20,
+            "coal": 24,
+            "fuel": 19,
+            "slate": 14,
+            "metal": 13
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L27_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 64,
+            "stone": 48,
+            "meat": 26,
+            "planks": 23,
+            "blocks": 20,
+            "coal": 23,
+            "fuel": 18,
+            "slate": 14,
+            "metal": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L27_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 64,
+            "stone": 48,
+            "meat": 26,
+            "planks": 23,
+            "blocks": 20,
+            "coal": 23,
+            "fuel": 18,
+            "slate": 14,
+            "metal": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 11,
+      "goods_per_demand": 3.36,
+      "order_sizes_frozen": [
+        4,
+        4,
+        4,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113027
+        }
+      },
+      "minutes": {
+        "model": 38.8,
+        "p50": 39.0,
+        "p90": 39.3,
+        "max_allowed": 77.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 27",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L26 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l27_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L27-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l27_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L28",
+      "world_id": "world_01",
+      "local_level": 28,
+      "campaign_ordinal": 28,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Run a mixed-material work order",
+      "bill_bundles": {
+        "wood": 195,
+        "stone": 146,
+        "meat": 81,
+        "planks": 71,
+        "blocks": 62,
+        "coal": 71,
+        "fuel": 56,
+        "slate": 50,
+        "metal": 43,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 775,
+      "raw_equiv_bundles": 775,
+      "wood_eq_bundles": 1480.3,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.91,
+      "items": [
+        {
+          "id": "L28_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 49,
+            "meat": 27,
+            "planks": 24,
+            "blocks": 21,
+            "coal": 24,
+            "fuel": 19,
+            "slate": 17,
+            "metal": 15
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L28_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 49,
+            "meat": 27,
+            "planks": 24,
+            "blocks": 21,
+            "coal": 24,
+            "fuel": 19,
+            "slate": 17,
+            "metal": 14
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L28_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 48,
+            "meat": 27,
+            "planks": 23,
+            "blocks": 20,
+            "coal": 23,
+            "fuel": 18,
+            "slate": 16,
+            "metal": 14
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 11,
+      "goods_per_demand": 3.45,
+      "order_sizes_frozen": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113028
+        }
+      },
+      "minutes": {
+        "model": 39.8,
+        "p50": 40.0,
+        "p90": 40.3,
+        "max_allowed": 79.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 28",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L27 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l28_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L28-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l28_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L29",
+      "world_id": "world_01",
+      "local_level": 29,
+      "campaign_ordinal": 29,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Maintain mineral and fuel reserves",
+      "bill_bundles": {
+        "wood": 194,
+        "stone": 145,
+        "meat": 80,
+        "planks": 72,
+        "blocks": 63,
+        "coal": 72,
+        "fuel": 56,
+        "slate": 57,
+        "metal": 50,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 789,
+      "raw_equiv_bundles": 789,
+      "wood_eq_bundles": 1510.4,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.91,
+      "items": [
+        {
+          "id": "L29_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 49,
+            "meat": 27,
+            "planks": 24,
+            "blocks": 21,
+            "coal": 24,
+            "fuel": 19,
+            "slate": 19,
+            "metal": 17
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L29_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 65,
+            "stone": 48,
+            "meat": 27,
+            "planks": 24,
+            "blocks": 21,
+            "coal": 24,
+            "fuel": 19,
+            "slate": 19,
+            "metal": 17
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L29_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 64,
+            "stone": 48,
+            "meat": 26,
+            "planks": 24,
+            "blocks": 21,
+            "coal": 24,
+            "fuel": 18,
+            "slate": 19,
+            "metal": 16
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 11,
+      "goods_per_demand": 3.55,
+      "order_sizes_frozen": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113029
+        }
+      },
+      "minutes": {
+        "model": 41.2,
+        "p50": 41.2,
+        "p90": 41.7,
+        "max_allowed": 82.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 29",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L28 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l29_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L29-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l29_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L30",
+      "world_id": "world_01",
+      "local_level": 30,
+      "campaign_ordinal": 30,
+      "band": "L21-30",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Recruit a fifth survivor",
+      "bill_bundles": {
+        "wood": 215,
+        "stone": 155,
+        "meat": 86,
+        "planks": 78,
+        "blocks": 69,
+        "coal": 78,
+        "fuel": 60,
+        "slate": 69,
+        "metal": 60,
+        "steel": 0,
+        "frame": 0
+      },
+      "bill_total_bundles": 870,
+      "raw_equiv_bundles": 870,
+      "wood_eq_bundles": 1682.4,
+      "resource_types": 9,
+      "recipes": 3,
+      "scarcity_index": 1.93,
+      "items": [
+        {
+          "id": "L30_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 69,
+            "stone": 52,
+            "meat": 29,
+            "planks": 26,
+            "blocks": 23,
+            "coal": 26,
+            "fuel": 20,
+            "slate": 23,
+            "metal": 20
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L30_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 69,
+            "stone": 52,
+            "meat": 29,
+            "planks": 26,
+            "blocks": 23,
+            "coal": 26,
+            "fuel": 20,
+            "slate": 23,
+            "metal": 20
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L30_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 69,
+            "stone": 51,
+            "meat": 28,
+            "planks": 26,
+            "blocks": 23,
+            "coal": 26,
+            "fuel": 20,
+            "slate": 23,
+            "metal": 20
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "survivor_recruit",
+          "title": "Recruit one survivor",
+          "bill": {
+            "wood": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 tower ladder or named offer; recurring recruits use a level-scoped receipt"
+        }
+      ],
+      "customer_demands": 12,
+      "goods_per_demand": 3.64,
+      "order_sizes_frozen": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 4,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 8,
+        "alphas": 2,
+        "gate_hp": 52,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113030
+        }
+      },
+      "minutes": {
+        "model": 41.5,
+        "p50": 41.8,
+        "p90": 42.0,
+        "max_allowed": 83.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 30",
+      "unlocks": [
+        "survivor_recruit"
+      ],
+      "prerequisites": [
+        "W1-L29 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "One new recruit may join; this does not require sacrificing or replacing a living survivor"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l30_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L30-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l30_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L31",
+      "world_id": "world_01",
+      "local_level": 31,
+      "campaign_ordinal": 31,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Smelt the first steel for a work order",
+      "bill_bundles": {
+        "wood": 215,
+        "stone": 160,
+        "meat": 90,
+        "planks": 81,
+        "blocks": 72,
+        "coal": 81,
+        "fuel": 63,
+        "slate": 73,
+        "metal": 64,
+        "steel": 8,
+        "frame": 0
+      },
+      "bill_total_bundles": 907,
+      "raw_equiv_bundles": 923,
+      "wood_eq_bundles": 1823.8,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.01,
+      "items": [
+        {
+          "id": "L31_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 54,
+            "stone": 40,
+            "meat": 23,
+            "planks": 21,
+            "blocks": 18,
+            "coal": 21,
+            "fuel": 16,
+            "slate": 19,
+            "metal": 16,
+            "steel": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L31_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 54,
+            "stone": 40,
+            "meat": 23,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 16,
+            "steel": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L31_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 54,
+            "stone": 40,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 16,
+            "steel": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L31_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 53,
+            "stone": 40,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 15,
+            "slate": 18,
+            "metal": 16,
+            "steel": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 12,
+      "goods_per_demand": 3.73,
+      "order_sizes_frozen": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113031
+        }
+      },
+      "minutes": {
+        "model": 44.2,
+        "p50": 44.3,
+        "p90": 44.5,
+        "max_allowed": 88.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 31",
+      "unlocks": [
+        "steel"
+      ],
+      "prerequisites": [
+        "W1-L30 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "Make these goods and their full recipe input route available before any mandatory request or project uses them: steel"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l31_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L31-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l31_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L32",
+      "world_id": "world_01",
+      "local_level": 32,
+      "campaign_ordinal": 32,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Keep coal supplied across fuel and steel jobs",
+      "bill_bundles": {
+        "wood": 211,
+        "stone": 157,
+        "meat": 88,
+        "planks": 79,
+        "blocks": 70,
+        "coal": 79,
+        "fuel": 63,
+        "slate": 72,
+        "metal": 65,
+        "steel": 16,
+        "frame": 0
+      },
+      "bill_total_bundles": 900,
+      "raw_equiv_bundles": 932,
+      "wood_eq_bundles": 1871.1,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.08,
+      "items": [
+        {
+          "id": "L32_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 53,
+            "stone": 40,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L32_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 53,
+            "stone": 39,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 16,
+            "steel": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L32_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 53,
+            "stone": 39,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 17,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 16,
+            "steel": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L32_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 39,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 15,
+            "slate": 18,
+            "metal": 16,
+            "steel": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 12,
+      "goods_per_demand": 3.82,
+      "order_sizes_frozen": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113032
+        }
+      },
+      "minutes": {
+        "model": 45.3,
+        "p50": 45.2,
+        "p90": 45.7,
+        "max_allowed": 90.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 32",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L31 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l32_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L32-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l32_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L33",
+      "world_id": "world_01",
+      "local_level": 33,
+      "campaign_ordinal": 33,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Maintain steel output through restocking",
+      "bill_bundles": {
+        "wood": 210,
+        "stone": 156,
+        "meat": 88,
+        "planks": 79,
+        "blocks": 70,
+        "coal": 79,
+        "fuel": 64,
+        "slate": 73,
+        "metal": 66,
+        "steel": 25,
+        "frame": 0
+      },
+      "bill_total_bundles": 910,
+      "raw_equiv_bundles": 960,
+      "wood_eq_bundles": 1959.7,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.15,
+      "items": [
+        {
+          "id": "L33_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 53,
+            "stone": 39,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 19,
+            "metal": 17,
+            "steel": 7
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L33_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 53,
+            "stone": 39,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L33_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 39,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 17,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 16,
+            "steel": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L33_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 39,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 16,
+            "steel": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 13,
+      "goods_per_demand": 3.91,
+      "order_sizes_frozen": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113033
+        }
+      },
+      "minutes": {
+        "model": 47.5,
+        "p50": 47.8,
+        "p90": 48.0,
+        "max_allowed": 95.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 33",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L32 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l33_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L33-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l33_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L34",
+      "world_id": "world_01",
+      "local_level": 34,
+      "campaign_ordinal": 34,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Use steel in a camp works order",
+      "bill_bundles": {
+        "wood": 209,
+        "stone": 154,
+        "meat": 88,
+        "planks": 79,
+        "blocks": 70,
+        "coal": 79,
+        "fuel": 64,
+        "slate": 73,
+        "metal": 68,
+        "steel": 33,
+        "frame": 0
+      },
+      "bill_total_bundles": 917,
+      "raw_equiv_bundles": 983,
+      "wood_eq_bundles": 2033.8,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.22,
+      "items": [
+        {
+          "id": "L34_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 53,
+            "stone": 39,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 19,
+            "metal": 17,
+            "steel": 9
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L34_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 39,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L34_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 38,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 17,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L34_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 38,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 13,
+      "goods_per_demand": 4.0,
+      "order_sizes_frozen": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113034
+        }
+      },
+      "minutes": {
+        "model": 49.0,
+        "p50": 49.2,
+        "p90": 49.7,
+        "max_allowed": 98.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 34",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L33 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l34_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L34-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l34_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L35",
+      "world_id": "world_01",
+      "local_level": 35,
+      "campaign_ordinal": 35,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Raise the watchtower to tier 4",
+      "bill_bundles": {
+        "wood": 219,
+        "stone": 168,
+        "meat": 87,
+        "planks": 78,
+        "blocks": 69,
+        "coal": 78,
+        "fuel": 64,
+        "slate": 73,
+        "metal": 69,
+        "steel": 41,
+        "frame": 0
+      },
+      "bill_total_bundles": 946,
+      "raw_equiv_bundles": 1028,
+      "wood_eq_bundles": 2118.4,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.24,
+      "items": [
+        {
+          "id": "L35_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 38,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 18,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 19,
+            "metal": 18,
+            "steel": 11
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L35_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 38,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 17,
+            "coal": 20,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L35_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 52,
+            "stone": 38,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L35_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 51,
+            "stone": 38,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "tower_L4",
+          "title": "Upgrade watchtower to tier 4",
+          "bill": {
+            "wood": 12,
+            "stone": 16
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 tower ladder or named offer; recurring recruits use a level-scoped receipt"
+        }
+      ],
+      "customer_demands": 13,
+      "goods_per_demand": 4.09,
+      "order_sizes_frozen": [
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 3,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113035
+        }
+      },
+      "minutes": {
+        "model": 51.0,
+        "p50": 51.0,
+        "p90": 51.7,
+        "max_allowed": 102.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 35",
+      "unlocks": [
+        "tower_L4"
+      ],
+      "prerequisites": [
+        "W1-L34 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "Watchtower tier 3 owned before purchasing tier 4"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l35_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L35-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l35_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L36",
+      "world_id": "world_01",
+      "local_level": 36,
+      "campaign_ordinal": 36,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Build a resilient steel supply cycle",
+      "bill_bundles": {
+        "wood": 201,
+        "stone": 147,
+        "meat": 85,
+        "planks": 76,
+        "blocks": 67,
+        "coal": 76,
+        "fuel": 63,
+        "slate": 72,
+        "metal": 69,
+        "steel": 49,
+        "frame": 0
+      },
+      "bill_total_bundles": 905,
+      "raw_equiv_bundles": 1003,
+      "wood_eq_bundles": 2131.1,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.35,
+      "items": [
+        {
+          "id": "L36_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 51,
+            "stone": 37,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 13
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L36_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 37,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L36_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 37,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L36_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 36,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 16,
+            "coal": 19,
+            "fuel": 15,
+            "slate": 18,
+            "metal": 17,
+            "steel": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 14,
+      "goods_per_demand": 4.18,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113036
+        }
+      },
+      "minutes": {
+        "model": 52.8,
+        "p50": 53.0,
+        "p90": 53.3,
+        "max_allowed": 105.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 36",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L35 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l36_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L36-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l36_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L37",
+      "world_id": "world_01",
+      "local_level": 37,
+      "campaign_ordinal": 37,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Coordinate truck cargo and production inputs",
+      "bill_bundles": {
+        "wood": 201,
+        "stone": 146,
+        "meat": 85,
+        "planks": 76,
+        "blocks": 67,
+        "coal": 76,
+        "fuel": 64,
+        "slate": 73,
+        "metal": 71,
+        "steel": 58,
+        "frame": 0
+      },
+      "bill_total_bundles": 917,
+      "raw_equiv_bundles": 1033,
+      "wood_eq_bundles": 2223.3,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.42,
+      "items": [
+        {
+          "id": "L37_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 51,
+            "stone": 37,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 19,
+            "metal": 18,
+            "steel": 15
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L37_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 37,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 15
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L37_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 36,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 14
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L37_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 36,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 16,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 17,
+            "steel": 14
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 14,
+      "goods_per_demand": 4.27,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113037
+        }
+      },
+      "minutes": {
+        "model": 54.7,
+        "p50": 54.7,
+        "p90": 55.0,
+        "max_allowed": 109.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 37",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L36 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l37_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L37-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l37_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L38",
+      "world_id": "world_01",
+      "local_level": 38,
+      "campaign_ordinal": 38,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Recruit a sixth survivor",
+      "bill_bundles": {
+        "wood": 210,
+        "stone": 146,
+        "meat": 86,
+        "planks": 77,
+        "blocks": 67,
+        "coal": 77,
+        "fuel": 66,
+        "slate": 75,
+        "metal": 73,
+        "steel": 67,
+        "frame": 0
+      },
+      "bill_total_bundles": 944,
+      "raw_equiv_bundles": 1078,
+      "wood_eq_bundles": 2381.2,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.52,
+      "items": [
+        {
+          "id": "L38_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 51,
+            "stone": 37,
+            "meat": 22,
+            "planks": 20,
+            "blocks": 17,
+            "coal": 20,
+            "fuel": 17,
+            "slate": 19,
+            "metal": 19,
+            "steel": 17
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L38_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 51,
+            "stone": 37,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 17,
+            "slate": 19,
+            "metal": 18,
+            "steel": 17
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L38_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 36,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 19,
+            "metal": 18,
+            "steel": 17
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L38_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 36,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 16,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 16
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "survivor_recruit",
+          "title": "Recruit one survivor",
+          "bill": {
+            "wood": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 tower ladder or named offer; recurring recruits use a level-scoped receipt"
+        }
+      ],
+      "customer_demands": 14,
+      "goods_per_demand": 4.36,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 5,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113038
+        }
+      },
+      "minutes": {
+        "model": 56.2,
+        "p50": 56.3,
+        "p90": 56.7,
+        "max_allowed": 112.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 38",
+      "unlocks": [
+        "survivor_recruit"
+      ],
+      "prerequisites": [
+        "W1-L37 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "One new recruit may join; this does not require sacrificing or replacing a living survivor"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l38_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L38-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l38_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L39",
+      "world_id": "world_01",
+      "local_level": 39,
+      "campaign_ordinal": 39,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Prepare processed stock for frame assembly",
+      "bill_bundles": {
+        "wood": 198,
+        "stone": 142,
+        "meat": 85,
+        "planks": 75,
+        "blocks": 66,
+        "coal": 75,
+        "fuel": 65,
+        "slate": 74,
+        "metal": 74,
+        "steel": 75,
+        "frame": 0
+      },
+      "bill_total_bundles": 929,
+      "raw_equiv_bundles": 1079,
+      "wood_eq_bundles": 2422.0,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.61,
+      "items": [
+        {
+          "id": "L39_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 36,
+            "meat": 22,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 17,
+            "slate": 19,
+            "metal": 19,
+            "steel": 19
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L39_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 50,
+            "stone": 36,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 17,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 19,
+            "metal": 19,
+            "steel": 19
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L39_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 16,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 19
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L39_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 18
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 15,
+      "goods_per_demand": 4.45,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113039
+        }
+      },
+      "minutes": {
+        "model": 58.3,
+        "p50": 58.3,
+        "p90": 58.5,
+        "max_allowed": 116.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 39",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L38 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l39_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L39-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l39_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L40",
+      "world_id": "world_01",
+      "local_level": 40,
+      "campaign_ordinal": 40,
+      "band": "L31-40",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Sustain the steel workshops and camp stock",
+      "bill_bundles": {
+        "wood": 193,
+        "stone": 138,
+        "meat": 83,
+        "planks": 73,
+        "blocks": 64,
+        "coal": 73,
+        "fuel": 64,
+        "slate": 73,
+        "metal": 73,
+        "steel": 83,
+        "frame": 0
+      },
+      "bill_total_bundles": 917,
+      "raw_equiv_bundles": 1083,
+      "wood_eq_bundles": 2459.1,
+      "resource_types": 10,
+      "recipes": 4,
+      "scarcity_index": 2.68,
+      "items": [
+        {
+          "id": "L40_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 16,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 19,
+            "metal": 19,
+            "steel": 21
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L40_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 21
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L40_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 21
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L40_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 20,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 20
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 15,
+      "goods_per_demand": 4.55,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 2,
+        "gate_hp": 54,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113040
+        }
+      },
+      "minutes": {
+        "model": 60.3,
+        "p50": 60.3,
+        "p90": 60.3,
+        "max_allowed": 120.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 40",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L39 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l40_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L40-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l40_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L41",
+      "world_id": "world_01",
+      "local_level": 41,
+      "campaign_ordinal": 41,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Assemble the first reinforced frames",
+      "bill_bundles": {
+        "wood": 193,
+        "stone": 138,
+        "meat": 84,
+        "planks": 73,
+        "blocks": 63,
+        "coal": 73,
+        "fuel": 63,
+        "slate": 73,
+        "metal": 73,
+        "steel": 82,
+        "frame": 5
+      },
+      "bill_total_bundles": 920,
+      "raw_equiv_bundles": 1109,
+      "wood_eq_bundles": 2535.4,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 2.76,
+      "items": [
+        {
+          "id": "L41_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 21,
+            "planks": 19,
+            "blocks": 16,
+            "coal": 19,
+            "fuel": 16,
+            "slate": 19,
+            "metal": 19,
+            "steel": 21,
+            "frame": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L41_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 21,
+            "frame": 1
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L41_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 20,
+            "frame": 1
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L41_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 15,
+            "coal": 18,
+            "fuel": 15,
+            "slate": 18,
+            "metal": 18,
+            "steel": 20,
+            "frame": 1
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 15,
+      "goods_per_demand": 4.64,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113041
+        }
+      },
+      "minutes": {
+        "model": 61.8,
+        "p50": 62.0,
+        "p90": 62.2,
+        "max_allowed": 123.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 41",
+      "unlocks": [
+        "frame"
+      ],
+      "prerequisites": [
+        "W1-L40 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "Make these goods and their full recipe input route available before any mandatory request or project uses them: frame"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l41_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L41-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l41_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L42",
+      "world_id": "world_01",
+      "local_level": 42,
+      "campaign_ordinal": 42,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Supply frame work without starving the saw or drill",
+      "bill_bundles": {
+        "wood": 192,
+        "stone": 137,
+        "meat": 84,
+        "planks": 71,
+        "blocks": 62,
+        "coal": 71,
+        "fuel": 62,
+        "slate": 71,
+        "metal": 73,
+        "steel": 81,
+        "frame": 9
+      },
+      "bill_total_bundles": 913,
+      "raw_equiv_bundles": 1120,
+      "wood_eq_bundles": 2576.6,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 2.82,
+      "items": [
+        {
+          "id": "L42_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 19,
+            "steel": 21,
+            "frame": 3
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L42_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 18,
+            "steel": 20,
+            "frame": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L42_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 15,
+            "coal": 18,
+            "fuel": 15,
+            "slate": 18,
+            "metal": 18,
+            "steel": 20,
+            "frame": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L42_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 18,
+            "steel": 20,
+            "frame": 2
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 16,
+      "goods_per_demand": 4.73,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113042
+        }
+      },
+      "minutes": {
+        "model": 63.7,
+        "p50": 63.7,
+        "p90": 63.7,
+        "max_allowed": 127.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 42",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L41 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l42_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L42-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l42_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L43",
+      "world_id": "world_01",
+      "local_level": 43,
+      "campaign_ordinal": 43,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Stage steel and finished frames for construction",
+      "bill_bundles": {
+        "wood": 192,
+        "stone": 137,
+        "meat": 85,
+        "planks": 71,
+        "blocks": 61,
+        "coal": 71,
+        "fuel": 61,
+        "slate": 71,
+        "metal": 73,
+        "steel": 80,
+        "frame": 14
+      },
+      "bill_total_bundles": 916,
+      "raw_equiv_bundles": 1146,
+      "wood_eq_bundles": 2653.0,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 2.9,
+      "items": [
+        {
+          "id": "L43_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 22,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 19,
+            "steel": 20,
+            "frame": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L43_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 15,
+            "coal": 18,
+            "fuel": 15,
+            "slate": 18,
+            "metal": 18,
+            "steel": 20,
+            "frame": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L43_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 18,
+            "blocks": 15,
+            "coal": 18,
+            "fuel": 15,
+            "slate": 18,
+            "metal": 18,
+            "steel": 20,
+            "frame": 3
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L43_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 18,
+            "steel": 20,
+            "frame": 3
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 16,
+      "goods_per_demand": 4.82,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113043
+        }
+      },
+      "minutes": {
+        "model": 65.7,
+        "p50": 65.7,
+        "p90": 65.8,
+        "max_allowed": 131.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 43",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L42 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l43_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L43-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l43_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L44",
+      "world_id": "world_01",
+      "local_level": 44,
+      "campaign_ordinal": 44,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Replenish frame inputs after a work order",
+      "bill_bundles": {
+        "wood": 195,
+        "stone": 139,
+        "meat": 87,
+        "planks": 70,
+        "blocks": 61,
+        "coal": 70,
+        "fuel": 61,
+        "slate": 70,
+        "metal": 74,
+        "steel": 80,
+        "frame": 19
+      },
+      "bill_total_bundles": 926,
+      "raw_equiv_bundles": 1181,
+      "wood_eq_bundles": 2750.8,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 2.97,
+      "items": [
+        {
+          "id": "L44_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 22,
+            "planks": 18,
+            "blocks": 16,
+            "coal": 18,
+            "fuel": 16,
+            "slate": 18,
+            "metal": 19,
+            "steel": 20,
+            "frame": 5
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L44_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 22,
+            "planks": 18,
+            "blocks": 15,
+            "coal": 18,
+            "fuel": 15,
+            "slate": 18,
+            "metal": 19,
+            "steel": 20,
+            "frame": 5
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L44_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 22,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 18,
+            "steel": 20,
+            "frame": 5
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L44_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 18,
+            "steel": 20,
+            "frame": 4
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 16,
+      "goods_per_demand": 4.91,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113044
+        }
+      },
+      "minutes": {
+        "model": 67.7,
+        "p50": 67.7,
+        "p90": 67.8,
+        "max_allowed": 135.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 44",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L43 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l44_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L44-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l44_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L45",
+      "world_id": "world_01",
+      "local_level": 45,
+      "campaign_ordinal": 45,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Raise the watchtower to tier 5",
+      "bill_bundles": {
+        "wood": 208,
+        "stone": 155,
+        "meat": 87,
+        "planks": 69,
+        "blocks": 59,
+        "coal": 69,
+        "fuel": 59,
+        "slate": 69,
+        "metal": 73,
+        "steel": 78,
+        "frame": 23
+      },
+      "bill_total_bundles": 949,
+      "raw_equiv_bundles": 1220,
+      "wood_eq_bundles": 2805.1,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 2.96,
+      "items": [
+        {
+          "id": "L45_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 22,
+            "planks": 18,
+            "blocks": 15,
+            "coal": 18,
+            "fuel": 15,
+            "slate": 18,
+            "metal": 19,
+            "steel": 20,
+            "frame": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L45_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 22,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 18,
+            "steel": 20,
+            "frame": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L45_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 22,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 18,
+            "steel": 19,
+            "frame": 6
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L45_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 21,
+            "planks": 17,
+            "blocks": 14,
+            "coal": 17,
+            "fuel": 14,
+            "slate": 17,
+            "metal": 18,
+            "steel": 19,
+            "frame": 5
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "tower_L5",
+          "title": "Upgrade watchtower to tier 5",
+          "bill": {
+            "wood": 16,
+            "stone": 18
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 tower ladder or named offer; recurring recruits use a level-scoped receipt"
+        }
+      ],
+      "customer_demands": 17,
+      "goods_per_demand": 5.0,
+      "order_sizes_frozen": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 4,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113045
+        }
+      },
+      "minutes": {
+        "model": 69.0,
+        "p50": 69.2,
+        "p90": 69.2,
+        "max_allowed": 138.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 45",
+      "unlocks": [
+        "tower_L5"
+      ],
+      "prerequisites": [
+        "W1-L44 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart",
+        "Watchtower tier 4 owned before purchasing tier 5"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l45_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L45-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l45_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L46",
+      "world_id": "world_01",
+      "local_level": 46,
+      "campaign_ordinal": 46,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Finish a mixed steel and frame work order",
+      "bill_bundles": {
+        "wood": 193,
+        "stone": 138,
+        "meat": 88,
+        "planks": 68,
+        "blocks": 59,
+        "coal": 68,
+        "fuel": 59,
+        "slate": 68,
+        "metal": 73,
+        "steel": 77,
+        "frame": 28
+      },
+      "bill_total_bundles": 919,
+      "raw_equiv_bundles": 1213,
+      "wood_eq_bundles": 2855.5,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 3.11,
+      "items": [
+        {
+          "id": "L46_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 22,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 19,
+            "steel": 20,
+            "frame": 7
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L46_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 22,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 18,
+            "steel": 19,
+            "frame": 7
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L46_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 22,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 18,
+            "steel": 19,
+            "frame": 7
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L46_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 22,
+            "planks": 17,
+            "blocks": 14,
+            "coal": 17,
+            "fuel": 14,
+            "slate": 17,
+            "metal": 18,
+            "steel": 19,
+            "frame": 7
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 17,
+      "goods_per_demand": 5.09,
+      "order_sizes_frozen": [
+        6,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113046
+        }
+      },
+      "minutes": {
+        "model": 71.0,
+        "p50": 71.0,
+        "p90": 71.2,
+        "max_allowed": 142.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 46",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L45 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l46_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L46-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l46_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L47",
+      "world_id": "world_01",
+      "local_level": 47,
+      "campaign_ordinal": 47,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Keep supplies available through camp disruption",
+      "bill_bundles": {
+        "wood": 194,
+        "stone": 139,
+        "meat": 90,
+        "planks": 68,
+        "blocks": 58,
+        "coal": 68,
+        "fuel": 58,
+        "slate": 68,
+        "metal": 74,
+        "steel": 77,
+        "frame": 32
+      },
+      "bill_total_bundles": 926,
+      "raw_equiv_bundles": 1240,
+      "wood_eq_bundles": 2931.7,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 3.17,
+      "items": [
+        {
+          "id": "L47_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 23,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 19,
+            "steel": 20,
+            "frame": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L47_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 23,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 19,
+            "steel": 19,
+            "frame": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L47_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 22,
+            "planks": 17,
+            "blocks": 14,
+            "coal": 17,
+            "fuel": 14,
+            "slate": 17,
+            "metal": 18,
+            "steel": 19,
+            "frame": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L47_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 22,
+            "planks": 17,
+            "blocks": 14,
+            "coal": 17,
+            "fuel": 14,
+            "slate": 17,
+            "metal": 18,
+            "steel": 19,
+            "frame": 8
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 17,
+      "goods_per_demand": 5.18,
+      "order_sizes_frozen": [
+        6,
+        6,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113047
+        }
+      },
+      "minutes": {
+        "model": 72.5,
+        "p50": 72.7,
+        "p90": 72.7,
+        "max_allowed": 145.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 47",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L46 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l47_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L47-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l47_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L48",
+      "world_id": "world_01",
+      "local_level": 48,
+      "campaign_ordinal": 48,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Maintain late-camp production and reserves",
+      "bill_bundles": {
+        "wood": 193,
+        "stone": 138,
+        "meat": 90,
+        "planks": 66,
+        "blocks": 57,
+        "coal": 66,
+        "fuel": 57,
+        "slate": 66,
+        "metal": 73,
+        "steel": 75,
+        "frame": 37
+      },
+      "bill_total_bundles": 918,
+      "raw_equiv_bundles": 1253,
+      "wood_eq_bundles": 2978.9,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 3.24,
+      "items": [
+        {
+          "id": "L48_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 23,
+            "planks": 17,
+            "blocks": 15,
+            "coal": 17,
+            "fuel": 15,
+            "slate": 17,
+            "metal": 19,
+            "steel": 19,
+            "frame": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L48_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 23,
+            "planks": 17,
+            "blocks": 14,
+            "coal": 17,
+            "fuel": 14,
+            "slate": 17,
+            "metal": 18,
+            "steel": 19,
+            "frame": 9
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L48_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 22,
+            "planks": 16,
+            "blocks": 14,
+            "coal": 16,
+            "fuel": 14,
+            "slate": 16,
+            "metal": 18,
+            "steel": 19,
+            "frame": 9
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L48_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 22,
+            "planks": 16,
+            "blocks": 14,
+            "coal": 16,
+            "fuel": 14,
+            "slate": 16,
+            "metal": 18,
+            "steel": 18,
+            "frame": 9
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 18,
+      "goods_per_demand": 5.27,
+      "order_sizes_frozen": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113048
+        }
+      },
+      "minutes": {
+        "model": 74.3,
+        "p50": 74.3,
+        "p90": 74.5,
+        "max_allowed": 148.6
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 48",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L47 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l48_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L48-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l48_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L49",
+      "world_id": "world_01",
+      "local_level": 49,
+      "campaign_ordinal": 49,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Prepare the final Frozen Home Camp works",
+      "bill_bundles": {
+        "wood": 194,
+        "stone": 138,
+        "meat": 91,
+        "planks": 66,
+        "blocks": 56,
+        "coal": 66,
+        "fuel": 56,
+        "slate": 66,
+        "metal": 74,
+        "steel": 75,
+        "frame": 42
+      },
+      "bill_total_bundles": 924,
+      "raw_equiv_bundles": 1284,
+      "wood_eq_bundles": 3068.0,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 3.32,
+      "items": [
+        {
+          "id": "L49_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 23,
+            "planks": 17,
+            "blocks": 14,
+            "coal": 17,
+            "fuel": 14,
+            "slate": 17,
+            "metal": 19,
+            "steel": 19,
+            "frame": 11
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L49_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 23,
+            "planks": 17,
+            "blocks": 14,
+            "coal": 17,
+            "fuel": 14,
+            "slate": 17,
+            "metal": 19,
+            "steel": 19,
+            "frame": 11
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L49_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 23,
+            "planks": 16,
+            "blocks": 14,
+            "coal": 16,
+            "fuel": 14,
+            "slate": 16,
+            "metal": 18,
+            "steel": 19,
+            "frame": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L49_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 22,
+            "planks": 16,
+            "blocks": 14,
+            "coal": 16,
+            "fuel": 14,
+            "slate": 16,
+            "metal": 18,
+            "steel": 18,
+            "frame": 10
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 18,
+      "goods_per_demand": 5.36,
+      "order_sizes_frozen": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113049
+        }
+      },
+      "minutes": {
+        "model": 76.7,
+        "p50": 76.7,
+        "p90": 76.8,
+        "max_allowed": 153.4
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 49",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L48 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l49_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L49-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l49_start_v18.json (TO-BUILD)"
+      }
+    },
+    {
+      "level_key": "W1-L50",
+      "world_id": "world_01",
+      "local_level": 50,
+      "campaign_ordinal": 50,
+      "band": "L41-50",
+      "target_build": "World 1 follow-up (date unassigned; not a Dec 31 milestone commitment)",
+      "goal": "Complete the Frozen Home Camp milestone",
+      "bill_bundles": {
+        "wood": 194,
+        "stone": 139,
+        "meat": 93,
+        "planks": 65,
+        "blocks": 56,
+        "coal": 65,
+        "fuel": 56,
+        "slate": 65,
+        "metal": 74,
+        "steel": 74,
+        "frame": 46
+      },
+      "bill_total_bundles": 927,
+      "raw_equiv_bundles": 1305,
+      "wood_eq_bundles": 3132.6,
+      "resource_types": 11,
+      "recipes": 5,
+      "scarcity_index": 3.38,
+      "items": [
+        {
+          "id": "L50_project_1",
+          "title": "Camp works order 1 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 24,
+            "planks": 17,
+            "blocks": 14,
+            "coal": 17,
+            "fuel": 14,
+            "slate": 17,
+            "metal": 19,
+            "steel": 19,
+            "frame": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L50_project_2",
+          "title": "Camp works order 2 (level-up pad)",
+          "bill": {
+            "wood": 49,
+            "stone": 35,
+            "meat": 23,
+            "planks": 16,
+            "blocks": 14,
+            "coal": 16,
+            "fuel": 14,
+            "slate": 16,
+            "metal": 19,
+            "steel": 19,
+            "frame": 12
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L50_project_3",
+          "title": "Camp works order 3 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 35,
+            "meat": 23,
+            "planks": 16,
+            "blocks": 14,
+            "coal": 16,
+            "fuel": 14,
+            "slate": 16,
+            "metal": 18,
+            "steel": 18,
+            "frame": 11
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        },
+        {
+          "id": "L50_project_4",
+          "title": "Camp works order 4 (level-up pad)",
+          "bill": {
+            "wood": 48,
+            "stone": 34,
+            "meat": 23,
+            "planks": 16,
+            "blocks": 14,
+            "coal": 16,
+            "fuel": 14,
+            "slate": 16,
+            "metal": 18,
+            "steel": 18,
+            "frame": 11
+          },
+          "exists_in_0108": false,
+          "source": "T85 rev 4 residual project pile; simulator integer split"
+        }
+      ],
+      "customer_demands": 18,
+      "goods_per_demand": 5.45,
+      "order_sizes_frozen": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "demand_arrival_s": 70.0,
+      "start_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "end_state": {
+        "axes": 9,
+        "survivors": 6,
+        "watchtower_built": true,
+        "tower_level": 5,
+        "expansion_2": true,
+        "meal_conveyor": true,
+        "supply_conveyors": true,
+        "truck": true
+      },
+      "raid": {
+        "raiders_incl_alphas": 10,
+        "alphas": 3,
+        "gate_hp": 56,
+        "armed_at_start": true,
+        "arms_when": "already armed by the earlier earned watchtower; carry the raid clock",
+        "test_fixture": {
+          "force_warning_at_s": 120,
+          "warning_s": 300,
+          "seed": 113050
+        }
+      },
+      "minutes": {
+        "model": 78.0,
+        "p50": 78.0,
+        "p90": 78.2,
+        "max_allowed": 156.0
+      },
+      "t85_source": "T85 rev 4 @75c1089e sim/economy_w1_levels.csv row 50",
+      "unlocks": [],
+      "prerequisites": [
+        "W1-L49 complete",
+        "Retain paid garage, truck and all L10 storage/conveyor holdings; a recoverable asset outage cannot erase ownership or force a restart"
+      ],
+      "new_system": [
+        "NS1",
+        "NS2",
+        "NS3",
+        "NS4",
+        "F18 fuel production and reachable inputs",
+        "F22 slate/metal acquisition and inventory",
+        "F19 smelter and steel recipe",
+        "F20 frame recipe and icon"
+      ],
+      "ftue": false,
+      "acceptance_test": {
+        "headless": "HavenlineLevel1/tests/qa_w1_l50_level.gd (TO-BUILD)",
+        "fold7": "AT-W1-L50-F7 in Docs/Design/L11-50-level-spec.md",
+        "fixture": "HavenlineLevel1/tests/fixtures/w1_l50_start_v18.json (TO-BUILD)"
+      },
+      "exit": "Record the World 1 milestone once and retain the playable camp. This does not grant travel into unreleased World 2.",
+      "exit_requires": {
+        "prior_level_complete": "W1-L49",
+        "paid_level_items": [
+          "L50_project_1",
+          "L50_project_2",
+          "L50_project_3",
+          "L50_project_4"
+        ],
+        "fulfilled_eligible_demands": 18
+      }
+    }
+  ]
+}
