@@ -1,0 +1,9 @@
+# T11 worker repair: destroyed cooker vs repairable perimeter
+
+Evidence only on PR #117 head 2d0dc4932bfaf3694cb1fc43d467539c094297b3, tracked HavenlineLevel1 tree 98452ed03810338e1c18132a50ea97e09cb99bc2. Godot 4.7.2. Reproduce using an imported game: `bash run.sh PATH_TO_HAVENLINELEVEL1` and separately `bash run.sh PATH_TO_HAVENLINELEVEL1 --fence`. Each run uses a distinct disposable profile and reads it in a second process.
+
+The test stages predecessor ownership, the paid survivor and sufficient banked material, then uses the native raid damage call, the worker's own repair-job selector, and the native arrival transaction. The worker is positioned at the authored repair point to isolate transaction authority from movement. This is not a survivor navigation, combat, or animation test.
+
+The survivor selects a zero-HP cooker, takes 12 wood + 8 stone + 5 metal from the warehouse, and restores the existing cooker without a player purchase. The debit and restored cooker survive a fresh process; the original build receipt is still the only one. This is a confirmed conflict with the rule that destroyed equipment must be deliberately repurchased at Level 1. The fence control uses the same worker path, pays its native 8 wood + 3 stone and reopens repaired; this is allowed in principle, not approval of that price.
+
+Integration coverage should reject destroyed equipment before any worker materials leave the shelf and again at arrival if a previously repairable target was destroyed en route. In the latter case, return the already reserved cargo exactly once and revalidate on restart. Keep partially damaged equipment and eligible perimeter jobs working. Do not just hide the player prompt: it does not stop this path. No protected production code, game saves, bids, workflow or PR changes.

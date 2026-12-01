@@ -1,0 +1,133 @@
+{
+  "cooker": [
+    {
+      "checkpoint": {
+        "bill": {
+          "metal": 5,
+          "stone": 8,
+          "wood": 12
+        },
+        "id": "cooker",
+        "journal": "153e080c6961941c24912962ae22f6b3f60d16b8a9aa7892aa7078bada989d29",
+        "stored": {
+          "coal": 0,
+          "crude_oil": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 1,
+          "slate": 0,
+          "stone": 1,
+          "wood": 1
+        }
+      },
+      "checks": {
+        "depot reads deposited metal": true,
+        "depot reads deposited stone": true,
+        "depot reads deposited wood": true,
+        "existing cooker ownership never gained a second build receipt": true,
+        "native survivor independently selects damaged target": true,
+        "native worker completes repair admission": true,
+        "native worker reserves exact metal": true,
+        "native worker reserves exact stone": true,
+        "native worker reserves exact wood": true,
+        "paid survivor recruits through native receipt": true,
+        "paid target reaches zero HP through actual raid damage": true,
+        "repair debits worker once for metal": true,
+        "repair debits worker once for stone": true,
+        "repair debits worker once for wood": true,
+        "repeat at target cannot spend again": true,
+        "staged save is valid and target disabled": true
+      },
+      "pid": 15
+    },
+    {
+      "checkpoint": {
+        "bill": {
+          "metal": 5.0,
+          "stone": 8.0,
+          "wood": 12.0
+        },
+        "id": "cooker",
+        "journal": "153e080c6961941c24912962ae22f6b3f60d16b8a9aa7892aa7078bada989d29",
+        "stored": {
+          "coal": 0.0,
+          "crude_oil": 0.0,
+          "fuel": 0.0,
+          "meat": 0.0,
+          "metal": 1.0,
+          "slate": 0.0,
+          "stone": 1.0,
+          "wood": 1.0
+        }
+      },
+      "checks": {
+        "new process reads exact journal and repaired site": true,
+        "new process retains exact worker debit and repaired original cooker": true
+      },
+      "pid": 29
+    }
+  ],
+  "fence": [
+    {
+      "checkpoint": {
+        "bill": {
+          "stone": 3,
+          "wood": 8
+        },
+        "id": "fence-east-north",
+        "journal": "d2917e7328c9f37a23928c7460f267f868107f55ccb33dfeebc5d4c7728a2240",
+        "stored": {
+          "coal": 0,
+          "crude_oil": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 1,
+          "wood": 1
+        }
+      },
+      "checks": {
+        "depot reads deposited stone": true,
+        "depot reads deposited wood": true,
+        "existing cooker ownership never gained a second build receipt": true,
+        "native survivor independently selects damaged target": true,
+        "native worker completes repair admission": true,
+        "native worker reserves exact stone": true,
+        "native worker reserves exact wood": true,
+        "paid survivor recruits through native receipt": true,
+        "paid target reaches zero HP through actual raid damage": true,
+        "repair debits worker once for stone": true,
+        "repair debits worker once for wood": true,
+        "repeat at target cannot spend again": true,
+        "staged save is valid and target disabled": true
+      },
+      "pid": 50
+    },
+    {
+      "checkpoint": {
+        "bill": {
+          "stone": 3.0,
+          "wood": 8.0
+        },
+        "id": "fence-east-north",
+        "journal": "d2917e7328c9f37a23928c7460f267f868107f55ccb33dfeebc5d4c7728a2240",
+        "stored": {
+          "coal": 0.0,
+          "crude_oil": 0.0,
+          "fuel": 0.0,
+          "meat": 0.0,
+          "metal": 0.0,
+          "slate": 0.0,
+          "stone": 1.0,
+          "wood": 1.0
+        }
+      },
+      "checks": {
+        "new process reads exact journal and repaired site": true,
+        "new process retains exact worker debit and repaired original cooker": true
+      },
+      "pid": 64
+    }
+  ]
+}
