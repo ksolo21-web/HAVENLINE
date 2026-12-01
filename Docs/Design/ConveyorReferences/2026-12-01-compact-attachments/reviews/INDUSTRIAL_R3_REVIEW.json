@@ -1,0 +1,76 @@
+{
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "score_floor": 9.9,
+  "scope": "Actual R3 full-page visual review and lower transfer detail comparison; authored target labels are sufficient if geometry is consistent and exact numeric drawing remains separate.",
+  "status": "REJECTED_REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "images": [
+    {
+      "file": "attempts/07-smelter-L31-r3.png",
+      "sha256": "3f38ebeb82ee2c70727a160f89f8b711d562414f27e68b9bde6b956e09ec7d77",
+      "status": "REJECTED_REPAIR_REQUIRED",
+      "details_evidence": "07-smelter-L31-r3-details.png",
+      "defects": [
+        {
+          "id": "SMELT-R3-01",
+          "finding": "Lower modules introduce scooped/notched orange side rails rather than the intact straight compact-source sidewalls.",
+          "repair": "Use frozen compact kit as edit reference and keep entire low module unchanged; section machine cassette only."
+        },
+        {
+          "id": "SMELT-R3-02",
+          "finding": "Lower 0.45 m leaders appear above visible roller crowns at the raised lip; this repeats the unproven precise-ruler problem.",
+          "repair": "Keep direct level roller-to-lip contact and label authored 0.45 m target without a misleading ruler. Exact datum/positions remain in PORTS.svg."
+        }
+      ],
+      "resolved": [
+        "serial input depiction eliminated",
+        "rear lane order retained",
+        "source single stack retained"
+      ],
+      "scores": {
+        "recipe_and_unlock": 10.0,
+        "main_machine_design": 9.9,
+        "whole_view_compact_modules": 9.9,
+        "detail_module_invariance": 7.0,
+        "port_marking": 9.0,
+        "height_readability": 7.0,
+        "pbr_appearance": 9.9
+      }
+    },
+    {
+      "file": "attempts/08-frame-workbench-L41-r3.png",
+      "sha256": "7f5eb8f5946887ec79d59f615e4ff6ecf428b831c78432909e659a1b1e9f9641",
+      "status": "REJECTED_REPAIR_REQUIRED",
+      "details_evidence": "08-frame-workbench-L41-r3-details.png",
+      "defects": [
+        {
+          "id": "FRAME-R3-01",
+          "finding": "Lower conveyor details add metal cylindrical support feet and change the baseline module appearance, contradicting unchanged compact-conveyor requirement.",
+          "repair": "Restore the frozen low compact module without added legs or changed rails/roller surfaces; section only machine-side cassette."
+        },
+        {
+          "id": "FRAME-R2-02",
+          "finding": "Upper I3 and O1 leaders still identify upstream end or cargo rather than actual attachment mouth.",
+          "repair": "Use local I1/I2/I3/O1 tags on the actual machine flanges, eliminating ambiguous long leaders."
+        }
+      ],
+      "resolved": [
+        "serial input depiction eliminated",
+        "rear lane order retained",
+        "independent lower ports shown"
+      ],
+      "scores": {
+        "recipe_and_unlock": 10.0,
+        "main_machine_design": 9.9,
+        "whole_view_compact_modules": 9.9,
+        "detail_module_invariance": 7.0,
+        "port_marking": 7.0,
+        "height_readability": 7.0,
+        "pbr_appearance": 9.9
+      }
+    }
+  ],
+  "agreed_next_repair": "Intact source compact modules with machine-side cutaway only; local flange port tags; explicit roller-top/lip target 0.45 m labels, no misleading pixel ruler; expose assembly O1 by removing optional front-view figure."
+}

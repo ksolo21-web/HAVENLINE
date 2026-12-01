@@ -1,0 +1,554 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "scope": "Assembled static-reference package document, exact-byte custody and historical recoverability review. Not native/runtime approval and not yet final new-branch publication verification.",
+  "status": "PASS",
+  "checks_passed": 78,
+  "checks_required": 78,
+  "selected_images": 6,
+  "supplied_originals": 4,
+  "source_images": 8,
+  "evidence_images": 34,
+  "historical_full_images_checked": 11,
+  "port_targets": 13,
+  "scores": {
+    "document_scope_and_authority": 10.0,
+    "port_contract_consistency": 10.0,
+    "selected_and_original_custody": 10.0,
+    "review_evidence_custody": 10.0,
+    "history_recoverability": 10.0
+  },
+  "checks": [
+    {
+      "id": "final_review_original_bytes",
+      "status": "PASS",
+      "evidence": "Final review is the independent critic original e86ec6a7a01b64c29f387e5aec2f85f2121eda781c919022d85141e830ad7944."
+    },
+    {
+      "id": "manifest_exact_six_groups",
+      "status": "PASS",
+      "evidence": "Six unique canonical groups and paths agree with final independent visual record."
+    },
+    {
+      "id": "selected_food_counter",
+      "status": "PASS",
+      "evidence": "Exact selected bytes, SHA256, image size and reviewed identity agree: provided/02-food-counter-cutaway.webp"
+    },
+    {
+      "id": "selected_storehouse",
+      "status": "PASS",
+      "evidence": "Exact selected bytes, SHA256, image size and reviewed identity agree: provided/04-storehouse-clearance.webp"
+    },
+    {
+      "id": "selected_oil_extractor",
+      "status": "PASS",
+      "evidence": "Exact selected bytes, SHA256, image size and reviewed identity agree: selected/05-oil-extractor.png"
+    },
+    {
+      "id": "selected_refinery",
+      "status": "PASS",
+      "evidence": "Exact selected bytes, SHA256, image size and reviewed identity agree: selected/06-refinery.png"
+    },
+    {
+      "id": "selected_smelter",
+      "status": "PASS",
+      "evidence": "Exact selected bytes, SHA256, image size and reviewed identity agree: selected/07-smelter-L31.png"
+    },
+    {
+      "id": "selected_frame_workbench",
+      "status": "PASS",
+      "evidence": "Exact selected bytes, SHA256, image size and reviewed identity agree: selected/08-frame-workbench-L41.png"
+    },
+    {
+      "id": "provided_01-food-counter.webp",
+      "status": "PASS",
+      "evidence": "Supplied original preserved byte-for-byte: provided/01-food-counter.webp"
+    },
+    {
+      "id": "provided_02-food-counter-cutaway.webp",
+      "status": "PASS",
+      "evidence": "Supplied original preserved byte-for-byte: provided/02-food-counter-cutaway.webp"
+    },
+    {
+      "id": "provided_03-doorway-clearance.webp",
+      "status": "PASS",
+      "evidence": "Supplied original preserved byte-for-byte: provided/03-doorway-clearance.webp"
+    },
+    {
+      "id": "provided_04-storehouse-clearance.webp",
+      "status": "PASS",
+      "evidence": "Supplied original preserved byte-for-byte: provided/04-storehouse-clearance.webp"
+    },
+    {
+      "id": "source_compact-approved.png",
+      "status": "PASS",
+      "evidence": "SHA256, Git blob ID and byte length agree with frozen source record: sources/compact-approved.png"
+    },
+    {
+      "id": "source_compact-transport-kit.png",
+      "status": "PASS",
+      "evidence": "SHA256, Git blob ID and byte length agree with frozen source record: sources/compact-transport-kit.png"
+    },
+    {
+      "id": "source_compact-routing.png",
+      "status": "PASS",
+      "evidence": "SHA256, Git blob ID and byte length agree with frozen source record: sources/compact-routing.png"
+    },
+    {
+      "id": "source_compact-views.png",
+      "status": "PASS",
+      "evidence": "SHA256, Git blob ID and byte length agree with frozen source record: sources/compact-views.png"
+    },
+    {
+      "id": "source_machine-oil-refinery.png",
+      "status": "PASS",
+      "evidence": "SHA256, Git blob ID and byte length agree with frozen source record: sources/machine-oil-refinery.png"
+    },
+    {
+      "id": "source_machine-industrial-front.png",
+      "status": "PASS",
+      "evidence": "SHA256, Git blob ID and byte length agree with frozen source record: sources/machine-industrial-front.png"
+    },
+    {
+      "id": "source_machine-industrial-reverse.png",
+      "status": "PASS",
+      "evidence": "SHA256, Git blob ID and byte length agree with frozen source record: sources/machine-industrial-reverse.png"
+    },
+    {
+      "id": "source_machine-assembly-closeup.png",
+      "status": "PASS",
+      "evidence": "SHA256, Git blob ID and byte length agree with frozen source record: sources/machine-assembly-closeup.png"
+    },
+    {
+      "id": "review_manifest_binding",
+      "status": "PASS",
+      "evidence": "Selected manifest binds exact independent review bytes."
+    },
+    {
+      "id": "raw_ATTACHMENT_REVIEW_PRELIMINARY.json",
+      "status": "PASS",
+      "evidence": "Raw review preserved without alteration: reviews/ATTACHMENT_REVIEW_PRELIMINARY.json"
+    },
+    {
+      "id": "raw_ATTACHMENT_STATIC_REVIEW.json",
+      "status": "PASS",
+      "evidence": "Raw review preserved without alteration: reviews/ATTACHMENT_STATIC_REVIEW.json"
+    },
+    {
+      "id": "raw_MACHINE_R1_REVIEW.json",
+      "status": "PASS",
+      "evidence": "Raw review preserved without alteration: reviews/MACHINE_R1_REVIEW.json"
+    },
+    {
+      "id": "raw_OIL_REFINERY_R2_REVIEW.json",
+      "status": "PASS",
+      "evidence": "Raw review preserved without alteration: reviews/OIL_REFINERY_R2_REVIEW.json"
+    },
+    {
+      "id": "raw_INDUSTRIAL_R2_REVIEW.json",
+      "status": "PASS",
+      "evidence": "Raw review preserved without alteration: reviews/INDUSTRIAL_R2_REVIEW.json"
+    },
+    {
+      "id": "raw_INDUSTRIAL_R3_REVIEW.json",
+      "status": "PASS",
+      "evidence": "Raw review preserved without alteration: reviews/INDUSTRIAL_R3_REVIEW.json"
+    },
+    {
+      "id": "raw_INDUSTRIAL_R4_REVIEW.json",
+      "status": "PASS",
+      "evidence": "Raw review preserved without alteration: reviews/INDUSTRIAL_R4_REVIEW.json"
+    },
+    {
+      "id": "raw_INDUSTRIAL_FINAL_RETEST.json",
+      "status": "PASS",
+      "evidence": "Raw review preserved without alteration: reviews/INDUSTRIAL_FINAL_RETEST.json"
+    },
+    {
+      "id": "evidence_manifest_count",
+      "status": "PASS",
+      "evidence": "34 unique actual inspection detail crops and port-diagram raster are preserved."
+    },
+    {
+      "id": "crop_01-food-counter-input-label.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/01-food-counter-input-label.png"
+    },
+    {
+      "id": "crop_02-food-counter-cutaway-input-and-lift.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/02-food-counter-cutaway-input-and-lift.png"
+    },
+    {
+      "id": "crop_02-food-counter-cutaway-lanes.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/02-food-counter-cutaway-lanes.png"
+    },
+    {
+      "id": "crop_03-doorway-clearance-before-section.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/03-doorway-clearance-before-section.png"
+    },
+    {
+      "id": "crop_04-storehouse-clearance-after-section.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/04-storehouse-clearance-after-section.png"
+    },
+    {
+      "id": "crop_04-storehouse-clearance-before-section.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/04-storehouse-clearance-before-section.png"
+    },
+    {
+      "id": "crop_04-storehouse-clearance-front-comparison.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/04-storehouse-clearance-front-comparison.png"
+    },
+    {
+      "id": "crop_07-smelter-L31-r1-front-stacks.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/07-smelter-L31-r1-front-stacks.png"
+    },
+    {
+      "id": "crop_07-smelter-L31-r1-lower-transfer.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/07-smelter-L31-r1-lower-transfer.png"
+    },
+    {
+      "id": "crop_07-smelter-L31-r2-lower.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/07-smelter-L31-r2-lower.png"
+    },
+    {
+      "id": "crop_07-smelter-L31-r3-details.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/07-smelter-L31-r3-details.png"
+    },
+    {
+      "id": "crop_07-smelter-L31-r4-coal-mouth.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/07-smelter-L31-r4-coal-mouth.png"
+    },
+    {
+      "id": "crop_07-smelter-L31-r4-metal-mouth.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/07-smelter-L31-r4-metal-mouth.png"
+    },
+    {
+      "id": "crop_07-smelter-L31-r4-reverse-order.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/07-smelter-L31-r4-reverse-order.png"
+    },
+    {
+      "id": "crop_07-smelter-L31-r4-steel-mouth.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/07-smelter-L31-r4-steel-mouth.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r1-lower-datum.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r1-lower-datum.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r1-rear-input-order.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r1-rear-input-order.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r2-lower.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r2-lower.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r3-details.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r3-details.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r4-blocks-frame-details.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r4-blocks-frame-details.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r4-rear-tags.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r4-rear-tags.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r4-steel-planks-details.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r4-steel-planks-details.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r5-blocks-frame-details.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r5-blocks-frame-details.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r5-rear-tags.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r5-rear-tags.png"
+    },
+    {
+      "id": "crop_08-frame-workbench-L41-r5-steel-planks-details.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/08-frame-workbench-L41-r5-steel-planks-details.png"
+    },
+    {
+      "id": "crop_PORTS-render.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/PORTS-render.png"
+    },
+    {
+      "id": "crop_oil-extractor-r2-cradle.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/oil-extractor-r2-cradle.png"
+    },
+    {
+      "id": "crop_oil-extractor-r2-rear-flow.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/oil-extractor-r2-rear-flow.png"
+    },
+    {
+      "id": "crop_oil-r1-cradle.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/oil-r1-cradle.png"
+    },
+    {
+      "id": "crop_oil-r1-rear-arrow.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/oil-r1-rear-arrow.png"
+    },
+    {
+      "id": "crop_refinery-r1-input.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/refinery-r1-input.png"
+    },
+    {
+      "id": "crop_refinery-r1-output.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/refinery-r1-output.png"
+    },
+    {
+      "id": "crop_refinery-r2-input-dock.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/refinery-r2-input-dock.png"
+    },
+    {
+      "id": "crop_refinery-r2-output-dock.png",
+      "status": "PASS",
+      "evidence": "Evidence crop matches independent critic original: reviews/evidence/refinery-r2-output-dock.png"
+    },
+    {
+      "id": "final_detail_refs",
+      "status": "PASS",
+      "evidence": "All final-review detail evidence paths exist and match their bound hashes."
+    },
+    {
+      "id": "policy_binding",
+      "status": "PASS",
+      "evidence": "Current policy ID and exact policy SHA256 agree."
+    },
+    {
+      "id": "score_and_mandatory_counts",
+      "status": "PASS",
+      "evidence": "66 mandatory image checks pass; every applicable image dimension is finite and 9.9\u201310 without rounding."
+    },
+    {
+      "id": "13_markdown_port_rows",
+      "status": "PASS",
+      "evidence": "REQUIREMENTS.md and GALLERY.md contain the same 13 exact target rows."
+    },
+    {
+      "id": "json_port_coordinate_agreement",
+      "status": "PASS",
+      "evidence": "All 13 JSON X/Y/Z/height targets match both Markdown tables."
+    },
+    {
+      "id": "port_semantics",
+      "status": "PASS",
+      "evidence": "External transport targets are 0.45 m; serving pickup targets are 0.90 m; coordinate status is explicit."
+    },
+    {
+      "id": "svg_labels_and_parse",
+      "status": "PASS",
+      "evidence": "SVG parses and contains all exact signed X/Y/Z target labels; actual rendered diagram was independently viewed."
+    },
+    {
+      "id": "doorway_arithmetic",
+      "status": "PASS",
+      "evidence": "1.688 to 2.120 m raises opening .432 m and gives .220 m headroom over unchanged 1.90 m figure."
+    },
+    {
+      "id": "recipe_unlock_scope",
+      "status": "PASS",
+      "evidence": "Current recipes, levels and exclusions agree with brief."
+    },
+    {
+      "id": "relative_markdown_links",
+      "status": "PASS",
+      "evidence": "42 local Markdown links resolve; broken=[]"
+    },
+    {
+      "id": "remote_recovery_blob_identity",
+      "status": "PASS",
+      "evidence": "Independent GitHub directory reads match all 9 industrial attempts and 2 initial oil/refinery exact reviewed snapshot blob IDs."
+    },
+    {
+      "id": "industrial_prompt_and_history_binding",
+      "status": "PASS",
+      "evidence": "All nine generation images/prompts bind exact snapshot bytes and the independently checked recovery commit."
+    },
+    {
+      "id": "selected_final_prompts",
+      "status": "PASS",
+      "evidence": "All four new selected sheets link their actual final generation prompts."
+    },
+    {
+      "id": "checkpoint_current_static_state",
+      "status": "PASS",
+      "evidence": "Checkpoint reflects all six selected groups and 66 passed checks; remote branch publication remains honestly pending."
+    }
+  ],
+  "reviewed_document_hashes": [
+    {
+      "file": "GALLERY.md",
+      "sha256": "265105158d31d2ece2b19b9c0b93b89637c9d77e65df396a2fce9e36c14550ee"
+    },
+    {
+      "file": "REQUIREMENTS.md",
+      "sha256": "d1de48585a8170741cdac30dda73ec0ed0476511f7dc162f6b3fbe626d9fc097"
+    },
+    {
+      "file": "HISTORY.md",
+      "sha256": "6be54ae89315ee4caef866f8b2bd6a202ed6e57df5feaac7eafc54245c329b7b"
+    },
+    {
+      "file": "CHECKPOINT.md",
+      "sha256": "5a96431c00b0f963b27deeebf92435f84c023710496d93642a87ba53e082442c"
+    },
+    {
+      "file": "PORTS.json",
+      "sha256": "03aaba3df67597697d1671ca8211c0e223ba6ec427f595e04226078ac54f048c"
+    },
+    {
+      "file": "PORTS.svg",
+      "sha256": "de38056cf24ba2a8730860626a535b0a155019d91cf7c5a24419f3d0fce114e7"
+    },
+    {
+      "file": "PBR_MATERIAL_TARGETS.json",
+      "sha256": "6aa3d79ce3b13f6fd6db02d02193a9cf09297b5ad02635f7328cbea9b6d18c9b"
+    },
+    {
+      "file": "SELECTED_RENDER_MANIFEST.json",
+      "sha256": "2e4592470b3f4d6198e25519d5c9779f89f97b6527c2f8b96f5183b8c32a1c0b"
+    },
+    {
+      "file": "reviews/FINAL_STATIC_REVIEW.json",
+      "sha256": "e86ec6a7a01b64c29f387e5aec2f85f2121eda781c919022d85141e830ad7944"
+    },
+    {
+      "file": "reviews/EVIDENCE_IMAGES.json",
+      "sha256": "23137aa601c452fe84cec5a6c8531c2ebc367707b1201f02e3dd508f3adc0549"
+    },
+    {
+      "file": "sources/POLICY_BINDING.json",
+      "sha256": "739ead63c646b3b1a9d98af9750fe156fb3f4db2928bb629fd0c4ac9207f4325"
+    },
+    {
+      "file": "sources/SOURCE_IMAGES.json",
+      "sha256": "729dee5c02097d48ed2bd82bc17434b9559dff70da8a8184564293f6694bd281"
+    },
+    {
+      "file": "sources/PROVIDED_IMAGES.json",
+      "sha256": "75058022c7d21c28b51416ebecd30397c29edba370acb978066ab053fe52997a"
+    },
+    {
+      "file": "provenance/ROOT_GENERATION.json",
+      "sha256": "6c3d75e7ae8a487dce022ddc1b57bb883b7be39c669c8b5642ac17ade5eef6e1"
+    },
+    {
+      "file": "provenance/INDUSTRIAL_GENERATION.json",
+      "sha256": "4248b7f4b0088395eaafa39040b57d1c21c7d2a18db8fd5e67a62020a43f8a97"
+    }
+  ],
+  "remote_recovery_checks": [
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/attempts/07-smelter-L31-r1.png",
+      "remote_git_blob": "002892c5966eefbff53c8100324695b1706a72ac",
+      "snapshot_sha256": "40817073a40c48ea47f49acb2167e0a7fe7c655846ff9759c1ae73a0e40e13e4",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/attempts/07-smelter-L31-r2.png",
+      "remote_git_blob": "3d72447c7b810aba669a94dbda1394c6b1ae8d4d",
+      "snapshot_sha256": "51b1c16b7117e83648e2fb93e52b52668bd5f6c1ef78d1fd564da93b695f9a57",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/attempts/07-smelter-L31-r3.png",
+      "remote_git_blob": "d509d23ff6513b63856e6baae3e4376c79529ee3",
+      "snapshot_sha256": "3f38ebeb82ee2c70727a160f89f8b711d562414f27e68b9bde6b956e09ec7d77",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/attempts/07-smelter-L31-r4.png",
+      "remote_git_blob": "0a9d8a0381d7a1c96f691a1faa97d74af444985f",
+      "snapshot_sha256": "deb6a3c82391083fa5c62f18e0d6675e2eecd9447469a17e39f6e08e5886d9a0",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/attempts/08-frame-workbench-L41-r1.png",
+      "remote_git_blob": "0ded5ff0c551f825771c88120680e5ac5c29fce8",
+      "snapshot_sha256": "a33a5c7af830cb7c775ee9feda1c253d7f8f8f4d2bede7a3c0c065dcef5da265",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/attempts/08-frame-workbench-L41-r2.png",
+      "remote_git_blob": "f209ac3517b8a19e827a535d948a1cff52048839",
+      "snapshot_sha256": "0f7fb7094073dd6e054d5075028f4336b33b6806bbb6c2276fb1df5faba4ae2c",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/attempts/08-frame-workbench-L41-r3.png",
+      "remote_git_blob": "ce557f2ae5aa57dd378690427474dd731d9d6754",
+      "snapshot_sha256": "7f5eb8f5946887ec79d59f615e4ff6ecf428b831c78432909e659a1b1e9f9641",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/attempts/08-frame-workbench-L41-r4.png",
+      "remote_git_blob": "cf5e9bb7239e9c5d25569c51544075685c1a1484",
+      "snapshot_sha256": "7434c5fd45e6c5591a81ed199ef889229f8c5bb9acf220e599ccae3e82793afb",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/attempts/08-frame-workbench-L41-r5.png",
+      "remote_git_blob": "bce33aa119119d5d1bf6765e0ee905c600828aef",
+      "snapshot_sha256": "8dbf5db376d335304141074a1b52686b4f2804ee4bf17964453ad94ca01198a1",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/selected/05-oil-extractor.png",
+      "remote_git_blob": "dbe9e6c20f0f46fb5b3c81b17935038c2d350e6f",
+      "snapshot_sha256": "c0123f74918bc68eebaecaefbfdeedef3930b1ef6aea7760d2c80118e07befd0",
+      "status": "PASS"
+    },
+    {
+      "remote_path": "Docs/Design/ConveyorReferences/2026-12-01-compact-attachments/selected/06-refinery.png",
+      "remote_git_blob": "5ae84e5524afcd1564932a61b540c1dee207f405",
+      "snapshot_sha256": "0ff02932ef1d01a6dbf6c82147e71bb92fce49b01ce4b2b524fcb2a59c13dc64",
+      "status": "PASS"
+    }
+  ],
+  "remote_read_evidence": {
+    "file": "reviews/REMOTE_HISTORY_OBJECTS.json",
+    "sha256": "9bc1e585bdc7dc07fa8797c9b20c8eab79db1e6107ae22c97592ae80f2561cb2"
+  },
+  "remaining_delivery_checks": [
+    "Publish only the new authorized branch",
+    "Verify remote final commit, tree and selected file identities",
+    "Verify no PR/merge/main mutation was performed"
+  ],
+  "limits": "The receipt binds the listed document bytes. Later publication-status-only updates to CHECKPOINT require a final readback; changed image bytes require a fresh affected-image review."
+}

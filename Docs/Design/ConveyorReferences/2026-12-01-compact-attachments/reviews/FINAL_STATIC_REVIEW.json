@@ -1,0 +1,685 @@
+{
+  "schema_version": 1,
+  "package_id": "havenline-compact-attachments-2026-12-01",
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "review_date": "2026-12-01",
+  "review_method": "Actual full-page and enlarged detail inspection, pinned-source comparison, cross-view port/recipe checks and authored dimension arithmetic. Scores are unrounded visual judgments, not measured similarity percentages.",
+  "policy_binding": {
+    "policy_id": "havenline-reference-acceptance-2026-11-30",
+    "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+    "policy_path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "policy_source_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+    "minimum_reference_sensitive_dimension": 9.9,
+    "rounding_applied": false
+  },
+  "status": "PASS_STATIC_REFERENCE_REVIEW",
+  "approval_scope": "Six exact selected static reference sheets and their intended authored attachment targets. This is not native mesh, shader/material-map, collision, motion-cycle, inventory, gameplay integration or shipping approval.",
+  "reference_groups_required": 6,
+  "reference_groups_passed": 6,
+  "mandatory_checks_required": 66,
+  "mandatory_checks_passed": 66,
+  "known_mandatory_defects": [],
+  "unreviewed_selected_images": [],
+  "source_binding": {
+    "compact_conveyor_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+    "machine_appearance_commit": "49fc94f64fd9486cfc05a5de7a0adf72b743378d",
+    "machine_appearance_pr": 121,
+    "source_image_manifest": {
+      "file": "sources/SOURCE_IMAGES.json",
+      "sha256": "729dee5c02097d48ed2bd82bc17434b9559dff70da8a8184564293f6694bd281"
+    },
+    "provided_original_manifest": {
+      "file": "sources/PROVIDED_IMAGES.json",
+      "sha256": "75058022c7d21c28b51416ebecd30397c29edba370acb978066ab053fe52997a"
+    },
+    "precedence": "Current continuation brief replaces historical refinery-coal, smelter-iron and assembly-drive recipes; frozen compact-module visual design remains unchanged."
+  },
+  "groups": [
+    {
+      "id": "food_counter",
+      "file": "provided/02-food-counter-cutaway.webp",
+      "sha256": "fea310751551d7109ed6e09ead50a9c4af562ea3c3df9b2fb22ce7caaf749b37",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "dimension_scores": {
+        "compact_reference_design": 9.9,
+        "food_counter_scope_and_labels": 10.0,
+        "attachment_and_height_readability": 9.9,
+        "pbr_material_appearance": 9.9,
+        "required_views": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "one_existing_counter",
+          "status": "PASS",
+          "evidence": "Both perspectives and cutaway depict the same single shared counter."
+        },
+        {
+          "id": "l14_second_lane",
+          "status": "PASS",
+          "evidence": "Lane 1 and Lane 2 \u00b7 L14 explicitly labeled, not two separate counters."
+        },
+        {
+          "id": "typed_meals_input",
+          "status": "PASS",
+          "evidence": "I1 MEALS IN leader ends at the machine side transfer throat."
+        },
+        {
+          "id": "typed_meals_outputs",
+          "status": "PASS",
+          "evidence": "S1 MEALS OUT and S2 MEALS OUT \u00b7 L14 identify separate serving positions."
+        },
+        {
+          "id": "authored_heights",
+          "status": "PASS",
+          "evidence": "I1/roller surface 0.45 m and S1/S2 serving surface 0.90 m are explicit authored targets."
+        },
+        {
+          "id": "belt_height_contact",
+          "status": "PASS",
+          "evidence": "Side cutaway depicts level incoming roller transfer into the local lift; lift provides the rise to serving surface."
+        },
+        {
+          "id": "compact_design",
+          "status": "PASS",
+          "evidence": "Low orange/yellow body, dense black rollers, silver rounded end plate and bolts, and blue recess retain pinned compact-kit visual design."
+        },
+        {
+          "id": "multiple_views_and_closeup",
+          "status": "PASS",
+          "evidence": "Full front three-quarter, opposite rear three-quarter and transfer cutaway inspected; input/lift closeup inspected."
+        },
+        {
+          "id": "pbr_appearance",
+          "status": "PASS",
+          "evidence": "Visually differentiated wood/enamel, steel, rubber, cloth and food surfaces with consistent soft specular lighting; no native material-file claim."
+        }
+      ],
+      "views_inspected": [
+        "full page",
+        "front view",
+        "reverse three-quarter and lift cutaway",
+        "actual enlarged detail crops"
+      ],
+      "detail_evidence": [
+        {
+          "file": "reviews/evidence/02-food-counter-cutaway-input-and-lift.png",
+          "sha256": "1ab543a403ca8252022123ec076e0039c7a43fce86e2807a1d66f3a7072de466"
+        },
+        {
+          "file": "reviews/evidence/02-food-counter-cutaway-lanes.png",
+          "sha256": "af5a8f8bba5d5ef7bc51f14c7dd6fbad722eb6dfe6c4913db6f176718b53f586"
+        }
+      ],
+      "resolved_defect_ids": [],
+      "known_mandatory_defects": []
+    },
+    {
+      "id": "storehouse",
+      "file": "provided/04-storehouse-clearance.webp",
+      "sha256": "c0dff42d14158a560644048ed4807c6e20a1e39826095786f0831a7cdb099852",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "dimension_scores": {
+        "brief_and_arithmetic": 10.0,
+        "same_style_and_figure": 9.9,
+        "clearance_readability": 9.9,
+        "pbr_material_appearance": 9.9,
+        "required_views": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "before_target",
+          "status": "PASS",
+          "evidence": "Before opening explicitly 1.688 m above walking floor."
+        },
+        {
+          "id": "after_target",
+          "status": "PASS",
+          "evidence": "After opening explicitly 2.120 m, greater than required 2.10 m."
+        },
+        {
+          "id": "same_figure",
+          "status": "PASS",
+          "evidence": "Same intended 1.90 m male figure with matching costume, hair and identity across before and after."
+        },
+        {
+          "id": "walking_use_state",
+          "status": "PASS",
+          "evidence": "Before crouched walking and after upright walking are visible in front and side views."
+        },
+        {
+          "id": "lowest_obstruction",
+          "status": "PASS",
+          "evidence": "Metal sliding track is explicitly lowest obstruction with no lower header; clear-height dimension terminates at its underside."
+        },
+        {
+          "id": "arithmetic",
+          "status": "PASS",
+          "evidence": "1.90-1.688=0.212 m deficit; 2.120-1.90=0.220 m headroom; required lintel rise is 0.432 m."
+        },
+        {
+          "id": "same_style",
+          "status": "PASS",
+          "evidence": "Blue panelled walls/doors, orange beams, rounded gray metal/stone trim, snowy gable and box crest retained."
+        },
+        {
+          "id": "multiple_views_and_closeup",
+          "status": "PASS",
+          "evidence": "Front comparison and both side-section images inspected; enlarged before/after clearance closeups inspected."
+        },
+        {
+          "id": "pbr_appearance",
+          "status": "PASS",
+          "evidence": "Coherent enamel/wood, metal, stone, snow and clothing material appearance under soft studio light; no native material-file claim."
+        }
+      ],
+      "views_inspected": [
+        "full page",
+        "front view",
+        "before/after side sections",
+        "actual enlarged detail crops"
+      ],
+      "detail_evidence": [
+        {
+          "file": "reviews/evidence/04-storehouse-clearance-before-section.png",
+          "sha256": "013a930bd013749403a96b6cf67a4cb8b4f7ee50eef9bee04956ce6f5831783d"
+        },
+        {
+          "file": "reviews/evidence/04-storehouse-clearance-after-section.png",
+          "sha256": "cff6bfe9f792eb7b253df0f00865790d048975890c094139f99b0ac9e1727aad"
+        },
+        {
+          "file": "reviews/evidence/04-storehouse-clearance-front-comparison.png",
+          "sha256": "a9c80d07aafb458ab2f0f1110f345e7d15ba875f5c7dfc4bf7047be0e7edcec4"
+        }
+      ],
+      "resolved_defect_ids": [],
+      "known_mandatory_defects": []
+    },
+    {
+      "id": "oil_extractor",
+      "file": "selected/05-oil-extractor.png",
+      "sha256": "7c37057bcae130e1bdd165caab5216b84f7d6962589310b5fdee925185b0e1af",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "dimension_scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_port_labels": 10.0,
+        "flow_and_contact": 9.9,
+        "cross_view_consistency": 9.9,
+        "pbr_material_appearance": 9.9,
+        "view_coverage": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "source_identity",
+          "status": "PASS",
+          "evidence": "Compared to PR121 machine appearance: original pump or two-vessel refinery silhouette retained."
+        },
+        {
+          "id": "compact_kit",
+          "status": "PASS",
+          "evidence": "Low orange/yellow compact modules, black rollers, silver end plates and blue recesses retained."
+        },
+        {
+          "id": "recipe",
+          "status": "PASS",
+          "evidence": "Oil outputs crude only; refinery takes crude and outputs fuel without coal lane or input."
+        },
+        {
+          "id": "port_labels",
+          "status": "PASS",
+          "evidence": "All required port IDs, resources, directions and 0.45 m heights are readable."
+        },
+        {
+          "id": "port_faces",
+          "status": "PASS",
+          "evidence": "Oil O1 remains left side; refinery I1 left and O1 right relative to service front."
+        },
+        {
+          "id": "flow",
+          "status": "PASS",
+          "evidence": "Front and reverse flows are consistent with inward input and outward output."
+        },
+        {
+          "id": "support",
+          "status": "PASS",
+          "evidence": "Open machine-side rollers/cradles visually continue the external support plane without a blocking wall."
+        },
+        {
+          "id": "closed_fluid",
+          "status": "PASS",
+          "evidence": "Visible sealed coupling state or capped detached dispatch container explains fluid handling."
+        },
+        {
+          "id": "reachability",
+          "status": "PASS",
+          "evidence": "Manual/service front remains reachable in the depicted layout."
+        },
+        {
+          "id": "views",
+          "status": "PASS",
+          "evidence": "Front, reverse and meaningful enlarged transfer detail inspected."
+        },
+        {
+          "id": "pbr",
+          "status": "PASS",
+          "evidence": "Source-consistent stylized PBR appearance with differentiated metal/rubber/stone/wood/snow surfaces."
+        },
+        {
+          "id": "scope",
+          "status": "PASS",
+          "evidence": "No extra requested-excluded machine or new recipe is introduced."
+        }
+      ],
+      "views_inspected": [
+        "full page",
+        "front three-quarter",
+        "rear three-quarter",
+        "enlarged transfer detail",
+        "actual enlarged port/contact crops"
+      ],
+      "detail_evidence": [
+        {
+          "file": "reviews/evidence/oil-extractor-r2-cradle.png",
+          "sha256": "96cbcc24f6702ff64e717db8cec1c3da5f2ccc4ed10e614113307a9f5f5742ca"
+        },
+        {
+          "file": "reviews/evidence/oil-extractor-r2-rear-flow.png",
+          "sha256": "c31c87b113579963cf4149b83b5194d132514911c4fafea8d142d24b5ad2a586"
+        }
+      ],
+      "resolved_defect_ids": [
+        "OIL-R1-01",
+        "OIL-R1-02"
+      ],
+      "known_mandatory_defects": []
+    },
+    {
+      "id": "refinery",
+      "file": "selected/06-refinery.png",
+      "sha256": "a7b147c1613c4ec6be5f31bb290409e65e7b5009acc3c0b6be0f31f5cc0de668",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "dimension_scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_port_labels": 10.0,
+        "flow_and_contact": 9.9,
+        "cross_view_consistency": 9.9,
+        "pbr_material_appearance": 9.9,
+        "view_coverage": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "source_identity",
+          "status": "PASS",
+          "evidence": "Compared to PR121 machine appearance: original pump or two-vessel refinery silhouette retained."
+        },
+        {
+          "id": "compact_kit",
+          "status": "PASS",
+          "evidence": "Low orange/yellow compact modules, black rollers, silver end plates and blue recesses retained."
+        },
+        {
+          "id": "recipe",
+          "status": "PASS",
+          "evidence": "Oil outputs crude only; refinery takes crude and outputs fuel without coal lane or input."
+        },
+        {
+          "id": "port_labels",
+          "status": "PASS",
+          "evidence": "All required port IDs, resources, directions and 0.45 m heights are readable."
+        },
+        {
+          "id": "port_faces",
+          "status": "PASS",
+          "evidence": "Oil O1 remains left side; refinery I1 left and O1 right relative to service front."
+        },
+        {
+          "id": "flow",
+          "status": "PASS",
+          "evidence": "Front and reverse flows are consistent with inward input and outward output."
+        },
+        {
+          "id": "support",
+          "status": "PASS",
+          "evidence": "Open machine-side rollers/cradles visually continue the external support plane without a blocking wall."
+        },
+        {
+          "id": "closed_fluid",
+          "status": "PASS",
+          "evidence": "Visible sealed coupling state or capped detached dispatch container explains fluid handling."
+        },
+        {
+          "id": "reachability",
+          "status": "PASS",
+          "evidence": "Manual/service front remains reachable in the depicted layout."
+        },
+        {
+          "id": "views",
+          "status": "PASS",
+          "evidence": "Front, reverse and meaningful enlarged transfer detail inspected."
+        },
+        {
+          "id": "pbr",
+          "status": "PASS",
+          "evidence": "Source-consistent stylized PBR appearance with differentiated metal/rubber/stone/wood/snow surfaces."
+        },
+        {
+          "id": "scope",
+          "status": "PASS",
+          "evidence": "No extra requested-excluded machine or new recipe is introduced."
+        }
+      ],
+      "views_inspected": [
+        "full page",
+        "front three-quarter",
+        "rear three-quarter",
+        "enlarged transfer detail",
+        "actual enlarged port/contact crops"
+      ],
+      "detail_evidence": [
+        {
+          "file": "reviews/evidence/refinery-r2-input-dock.png",
+          "sha256": "087880306e1905cee6477e5b96670cd58a90cd6981f3e2e07cb76f06ae9189be"
+        },
+        {
+          "file": "reviews/evidence/refinery-r2-output-dock.png",
+          "sha256": "72c6155ec07524bf5fcd1217f2681d88865c7b11f254ecfabff2112746493930"
+        }
+      ],
+      "resolved_defect_ids": [
+        "REF-R1-01",
+        "REF-R1-02"
+      ],
+      "known_mandatory_defects": []
+    },
+    {
+      "id": "smelter",
+      "file": "selected/07-smelter-L31.png",
+      "sha256": "deb6a3c82391083fa5c62f18e0d6675e2eecd9447469a17e39f6e08e5886d9a0",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "dimension_scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_port_labels": 10.0,
+        "contact_and_independent_topology": 9.9,
+        "cross_view_consistency": 9.9,
+        "pbr_material_appearance": 9.9,
+        "view_coverage": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "recipe_and_unlock",
+          "status": "PASS",
+          "evidence": "Smelter L31 is 2 metal + 1 coal to steel; frame workbench L41 is steel + planks + blocks to frame. No added quantities are specified."
+        },
+        {
+          "id": "source_machine_identity",
+          "status": "PASS",
+          "evidence": "Source upright single-stack blue/stone smelter and source blue/timber/orange-gantry assembly identity are retained."
+        },
+        {
+          "id": "compact_module_invariance",
+          "status": "PASS",
+          "evidence": "Whole views and detailed views retain low compact flat-base modules, straight orange/yellow sides, dark rollers, silver end plates and blue recesses; no added feet or scooped rails."
+        },
+        {
+          "id": "independent_typed_ports",
+          "status": "PASS",
+          "evidence": "Smelter has separate I1 metal, I2 coal and O1 steel; frame station has separate I1 steel, I2 planks, I3 blocks and O1 frame."
+        },
+        {
+          "id": "height_targets",
+          "status": "PASS",
+          "evidence": "Every external port is labeled 0.45 m, including explicit roller-top/lip target badges in detail views."
+        },
+        {
+          "id": "flush_open_support",
+          "status": "PASS",
+          "evidence": "Each detail depicts an open supported machine lip aligned visually to the compact module roller support surface."
+        },
+        {
+          "id": "correct_topology",
+          "status": "PASS",
+          "evidence": "Input lanes enter separate machine mouths; no coal-to-metal serial lane or vertical input stacking is depicted."
+        },
+        {
+          "id": "cross_view_order",
+          "status": "PASS",
+          "evidence": "Front and reverse views retain the physical port identities: rearward metal/steel becomes nearest in the reverse view; frontward coal/blocks becomes farthest."
+        },
+        {
+          "id": "port_marker_location",
+          "status": "PASS",
+          "evidence": "Port-ID tags are local to the machine mouths/cassettes; repeated IDs and remote leader ambiguities are corrected."
+        },
+        {
+          "id": "pbr_appearance",
+          "status": "PASS",
+          "evidence": "Polished source-consistent enamel, steel, dark rubber, stone and wood appearance is present; native shaders/material maps are outside this review."
+        },
+        {
+          "id": "required_views",
+          "status": "PASS",
+          "evidence": "Full page, opposing three-quarter views and every individual input/output detail were actually inspected."
+        },
+        {
+          "id": "scope_and_scale",
+          "status": "PASS",
+          "evidence": "No forge/metal bench/truck dock/material counter is created; ordinary cargo and compact frame output remain suitable for the unchanged belt."
+        }
+      ],
+      "views_inspected": [
+        "full page",
+        "front three-quarter",
+        "rear three-quarter",
+        "every separate input and output closeup",
+        "actual enlarged detail/contact crops"
+      ],
+      "detail_evidence": [
+        {
+          "file": "reviews/evidence/07-smelter-L31-r4-metal-mouth.png",
+          "sha256": "3480e6a9d46c9914eefeca6bc0e1efaf633739109f5662a512adc6498287f9d6"
+        },
+        {
+          "file": "reviews/evidence/07-smelter-L31-r4-coal-mouth.png",
+          "sha256": "88ab32f8278f7a818a54548199197514022270fe3409ed10fd971ee193cbb550"
+        },
+        {
+          "file": "reviews/evidence/07-smelter-L31-r4-steel-mouth.png",
+          "sha256": "98f89d2bec107f2fa05b65a5b99234fe84ccb64e7765ff44ac866d951c31bff2"
+        },
+        {
+          "file": "reviews/evidence/07-smelter-L31-r4-reverse-order.png",
+          "sha256": "c6774dd876e24faae9d841a751cd95bc436b32992b0b21d2418be67bb4dcaa8d"
+        }
+      ],
+      "resolved_defect_ids": [
+        "SMELT-R1-01",
+        "SMELT-R1-02",
+        "SMELT-R1-03",
+        "SMELT-R2-01",
+        "SMELT-R2-02",
+        "SMELT-R3-01",
+        "SMELT-R3-02"
+      ],
+      "known_mandatory_defects": []
+    },
+    {
+      "id": "frame_workbench",
+      "file": "selected/08-frame-workbench-L41.png",
+      "sha256": "8dbf5db376d335304141074a1b52686b4f2804ee4bf17964453ad94ca01198a1",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "dimension_scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_port_labels": 10.0,
+        "contact_and_independent_topology": 9.9,
+        "cross_view_consistency": 9.9,
+        "pbr_material_appearance": 9.9,
+        "view_coverage": 10.0
+      },
+      "mandatory_checks": [
+        {
+          "id": "recipe_and_unlock",
+          "status": "PASS",
+          "evidence": "Smelter L31 is 2 metal + 1 coal to steel; frame workbench L41 is steel + planks + blocks to frame. No added quantities are specified."
+        },
+        {
+          "id": "source_machine_identity",
+          "status": "PASS",
+          "evidence": "Source upright single-stack blue/stone smelter and source blue/timber/orange-gantry assembly identity are retained."
+        },
+        {
+          "id": "compact_module_invariance",
+          "status": "PASS",
+          "evidence": "Whole views and detailed views retain low compact flat-base modules, straight orange/yellow sides, dark rollers, silver end plates and blue recesses; no added feet or scooped rails."
+        },
+        {
+          "id": "independent_typed_ports",
+          "status": "PASS",
+          "evidence": "Smelter has separate I1 metal, I2 coal and O1 steel; frame station has separate I1 steel, I2 planks, I3 blocks and O1 frame."
+        },
+        {
+          "id": "height_targets",
+          "status": "PASS",
+          "evidence": "Every external port is labeled 0.45 m, including explicit roller-top/lip target badges in detail views."
+        },
+        {
+          "id": "flush_open_support",
+          "status": "PASS",
+          "evidence": "Each detail depicts an open supported machine lip aligned visually to the compact module roller support surface."
+        },
+        {
+          "id": "correct_topology",
+          "status": "PASS",
+          "evidence": "Input lanes enter separate machine mouths; no coal-to-metal serial lane or vertical input stacking is depicted."
+        },
+        {
+          "id": "cross_view_order",
+          "status": "PASS",
+          "evidence": "Front and reverse views retain the physical port identities: rearward metal/steel becomes nearest in the reverse view; frontward coal/blocks becomes farthest."
+        },
+        {
+          "id": "port_marker_location",
+          "status": "PASS",
+          "evidence": "Port-ID tags are local to the machine mouths/cassettes; repeated IDs and remote leader ambiguities are corrected."
+        },
+        {
+          "id": "pbr_appearance",
+          "status": "PASS",
+          "evidence": "Polished source-consistent enamel, steel, dark rubber, stone and wood appearance is present; native shaders/material maps are outside this review."
+        },
+        {
+          "id": "required_views",
+          "status": "PASS",
+          "evidence": "Full page, opposing three-quarter views and every individual input/output detail were actually inspected."
+        },
+        {
+          "id": "scope_and_scale",
+          "status": "PASS",
+          "evidence": "No forge/metal bench/truck dock/material counter is created; ordinary cargo and compact frame output remain suitable for the unchanged belt."
+        }
+      ],
+      "views_inspected": [
+        "full page",
+        "front three-quarter",
+        "rear three-quarter",
+        "every separate input and output closeup",
+        "actual enlarged detail/contact crops"
+      ],
+      "detail_evidence": [
+        {
+          "file": "reviews/evidence/08-frame-workbench-L41-r5-rear-tags.png",
+          "sha256": "2378cc4471147e545b510d62385a71c279eda1991cb1c568c7b408693b3f163a"
+        },
+        {
+          "file": "reviews/evidence/08-frame-workbench-L41-r5-steel-planks-details.png",
+          "sha256": "56229a3e7b0e7f6607259af16188011ca57e2516a13484a90d7c9eb9a5c2ddb7"
+        },
+        {
+          "file": "reviews/evidence/08-frame-workbench-L41-r5-blocks-frame-details.png",
+          "sha256": "0ad047fa80904e7061ab6e4ad7f1f6af7c158b9fbf8433adffb77f179595ef2f"
+        }
+      ],
+      "resolved_defect_ids": [
+        "FRAME-R1-01",
+        "FRAME-R1-02",
+        "FRAME-R2-01",
+        "FRAME-R2-02",
+        "FRAME-R3-01",
+        "FRAME-R4-01"
+      ],
+      "known_mandatory_defects": []
+    }
+  ],
+  "supplied_history_disposition": [
+    {
+      "file": "provided/01-food-counter.webp",
+      "sha256": "9c701ddaddcaa4eff9e276793946ccb45833aa4871375c47a4a389beabfa5bf7",
+      "status": "PRESERVED_SUPERSEDED_ORIGINAL",
+      "use_instead": "provided/02-food-counter-cutaway.webp",
+      "reason": "Earlier rear-input label on side-feed geometry."
+    },
+    {
+      "file": "provided/03-doorway-clearance.webp",
+      "sha256": "829d7fc706c997d353d90dbdb728198ade61360c2d2d06ab30ea5a3c06fb045e",
+      "status": "PRESERVED_SUPERSEDED_ORIGINAL",
+      "use_instead": "provided/04-storehouse-clearance.webp",
+      "reason": "Earlier ambiguous before-standing-height datum."
+    }
+  ],
+  "authored_target_checks": {
+    "port_count": 13,
+    "external_roller_support_height_m": 0.45,
+    "food_serving_height_m": 0.9,
+    "storehouse_before_m": 1.688,
+    "storehouse_after_m": 2.12,
+    "storehouse_minimum_m": 2.1,
+    "figure_height_m": 1.9,
+    "lintel_raise_m": 0.432,
+    "after_headroom_m": 0.22,
+    "measurement_status": "Authored design targets. Frozen source raster does not establish native dimensions."
+  },
+  "raw_review_records": [
+    {
+      "file": "reviews/ATTACHMENT_REVIEW_PRELIMINARY.json",
+      "sha256": "80f54614ff5f615d6bf68145d8906a45f9b852a95b15cb64309072c9b8dc1ee3"
+    },
+    {
+      "file": "reviews/ATTACHMENT_STATIC_REVIEW.json",
+      "sha256": "cd5d38bb890236dc32ddd7ea96185cdcfbc09199edbc73293f65f5ddb3b98775"
+    },
+    {
+      "file": "reviews/MACHINE_R1_REVIEW.json",
+      "sha256": "4f9cb9d46eb687118fb2a6a321583ac244d4f440bb66236b1b8b895c8f30449d"
+    },
+    {
+      "file": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "sha256": "ffece1930d360e8140f3bf0533f2bcf9239080357ec689cdd0d73ee9d6b5792b"
+    },
+    {
+      "file": "reviews/INDUSTRIAL_R2_REVIEW.json",
+      "sha256": "c496e022b2053496805d3b41f58d8a60a32ed62157ac4fe32e2a9a1720ff749e"
+    },
+    {
+      "file": "reviews/INDUSTRIAL_R3_REVIEW.json",
+      "sha256": "0314fe0915c4dea513e712c578b7d09002d2eec4d6a058eb5dc726046cb0663e"
+    },
+    {
+      "file": "reviews/INDUSTRIAL_R4_REVIEW.json",
+      "sha256": "b5eeed7a452e1a9c3a8b0fde68356efca1855e4d921b7cd91c5b6366aea60ffb"
+    },
+    {
+      "file": "reviews/INDUSTRIAL_FINAL_RETEST.json",
+      "sha256": "aa383b5c1691cbbd0fdff93e5b626c5d5eb1251786e48163907cb542eba81b39"
+    }
+  ],
+  "publication_checks_remaining": [
+    "Final selected-file manifest and review-evidence path validation",
+    "Final document/custody verification on assembled package",
+    "Remote new-branch commit and file identity verification"
+  ],
+  "reopen_rule": "Any selected image change or newly discovered mandatory defect invalidates the affected approval and requires fresh inspection."
+}

@@ -1,0 +1,55 @@
+{
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "status": "PARTIAL_PASS_REPAIR_REQUIRED",
+  "scope": "Actual R4 full-sheet and closeup static image review. Smelter image passes; frame image still requires annotation correction.",
+  "images": [
+    {
+      "file": "attempts/07-smelter-L31-r4.png",
+      "sha256": "deb6a3c82391083fa5c62f18e0d6675e2eecd9447469a17e39f6e08e5886d9a0",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_port_labels": 10.0,
+        "contact_and_independent_topology": 9.9,
+        "cross_view_consistency": 9.9,
+        "pbr_material_appearance": 9.9,
+        "view_coverage": 10.0
+      },
+      "fixed_defects": [
+        "SMELT-R1-01",
+        "SMELT-R1-02",
+        "SMELT-R1-03",
+        "SMELT-R2-01",
+        "SMELT-R2-02",
+        "SMELT-R3-01",
+        "SMELT-R3-02"
+      ]
+    },
+    {
+      "file": "attempts/08-frame-workbench-L41-r4.png",
+      "sha256": "7434c5fd45e6c5591a81ed199ef889229f8c5bb9acf220e599ccae3e82793afb",
+      "status": "REJECTED_REPAIR_REQUIRED",
+      "scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_unlock": 10.0,
+        "cross_view_port_identity": 6.0,
+        "port_marker_location": 8.0,
+        "pbr_appearance": 9.9
+      },
+      "defects": [
+        {
+          "id": "FRAME-R4-01",
+          "finding": "Foreground steel input in rear view is incorrectly tagged I3; must be I1."
+        },
+        {
+          "id": "FRAME-R2-02",
+          "finding": "Rear I2/I3 badges remain on upstream belt ends; relocate them beside actual machine receiving mouths."
+        }
+      ]
+    }
+  ]
+}

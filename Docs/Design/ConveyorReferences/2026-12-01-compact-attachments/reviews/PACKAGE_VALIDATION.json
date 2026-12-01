@@ -1,0 +1,498 @@
+{
+  "scope": "static reference artifact custody and documented design targets",
+  "status": "PASS",
+  "passed": 47,
+  "required": 47,
+  "checks": [
+    {
+      "check": "six_selected_groups",
+      "pass": true,
+      "evidence": [
+        "food_counter",
+        "storehouse",
+        "oil_extractor",
+        "refinery",
+        "smelter",
+        "frame_workbench"
+      ]
+    },
+    {
+      "check": "selected_image:provided/02-food-counter-cutaway.webp",
+      "pass": true,
+      "evidence": {
+        "sha256": "fea310751551d7109ed6e09ead50a9c4af562ea3c3df9b2fb22ce7caaf749b37",
+        "dimensions_px": [
+          1536,
+          1024
+        ]
+      }
+    },
+    {
+      "check": "selected_image:provided/04-storehouse-clearance.webp",
+      "pass": true,
+      "evidence": {
+        "sha256": "c0dff42d14158a560644048ed4807c6e20a1e39826095786f0831a7cdb099852",
+        "dimensions_px": [
+          1672,
+          941
+        ]
+      }
+    },
+    {
+      "check": "selected_image:selected/05-oil-extractor.png",
+      "pass": true,
+      "evidence": {
+        "sha256": "7c37057bcae130e1bdd165caab5216b84f7d6962589310b5fdee925185b0e1af",
+        "dimensions_px": [
+          1536,
+          1024
+        ]
+      }
+    },
+    {
+      "check": "selected_image:selected/06-refinery.png",
+      "pass": true,
+      "evidence": {
+        "sha256": "a7b147c1613c4ec6be5f31bb290409e65e7b5009acc3c0b6be0f31f5cc0de668",
+        "dimensions_px": [
+          1536,
+          1024
+        ]
+      }
+    },
+    {
+      "check": "selected_image:selected/07-smelter-L31.png",
+      "pass": true,
+      "evidence": {
+        "sha256": "deb6a3c82391083fa5c62f18e0d6675e2eecd9447469a17e39f6e08e5886d9a0",
+        "dimensions_px": [
+          1536,
+          1024
+        ]
+      }
+    },
+    {
+      "check": "selected_image:selected/08-frame-workbench-L41.png",
+      "pass": true,
+      "evidence": {
+        "sha256": "8dbf5db376d335304141074a1b52686b4f2804ee4bf17964453ad94ca01198a1",
+        "dimensions_px": [
+          1536,
+          1024
+        ]
+      }
+    },
+    {
+      "check": "provided_original:01-food-counter.webp",
+      "pass": true,
+      "evidence": {
+        "sha256": "9c701ddaddcaa4eff9e276793946ccb45833aa4871375c47a4a389beabfa5bf7",
+        "bytes": 200100
+      }
+    },
+    {
+      "check": "provided_original:02-food-counter-cutaway.webp",
+      "pass": true,
+      "evidence": {
+        "sha256": "fea310751551d7109ed6e09ead50a9c4af562ea3c3df9b2fb22ce7caaf749b37",
+        "bytes": 195322
+      }
+    },
+    {
+      "check": "provided_original:03-doorway-clearance.webp",
+      "pass": true,
+      "evidence": {
+        "sha256": "829d7fc706c997d353d90dbdb728198ade61360c2d2d06ab30ea5a3c06fb045e",
+        "bytes": 246688
+      }
+    },
+    {
+      "check": "provided_original:04-storehouse-clearance.webp",
+      "pass": true,
+      "evidence": {
+        "sha256": "c0dff42d14158a560644048ed4807c6e20a1e39826095786f0831a7cdb099852",
+        "bytes": 249362
+      }
+    },
+    {
+      "check": "pinned_source:compact-approved.png",
+      "pass": true,
+      "evidence": {
+        "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+        "git_blob": "ea8c73784f87abcbfa70064055b795ac0eeaa568",
+        "sha256": "25d9b7f98f5d9407c240a8f0b242bbba6775d0e7fb60cbc720d526514d309249"
+      }
+    },
+    {
+      "check": "pinned_source:compact-transport-kit.png",
+      "pass": true,
+      "evidence": {
+        "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+        "git_blob": "e56ad3c052e3b0c097398d3cbfaaa906d5940b98",
+        "sha256": "aae352dac6abcdc782f1862a1476d84e1b0661e29b1d541f6a01a74c1bf3bad2"
+      }
+    },
+    {
+      "check": "pinned_source:compact-routing.png",
+      "pass": true,
+      "evidence": {
+        "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+        "git_blob": "676d44dc1fc0ae347b4aa162b8de1045b3d14b8a",
+        "sha256": "10bf33d5fd690d6a78e01e9e1ac1e0c45f39e4ec722bb9e99deb443a6cb616bb"
+      }
+    },
+    {
+      "check": "pinned_source:compact-views.png",
+      "pass": true,
+      "evidence": {
+        "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+        "git_blob": "c84b4ef169e1acb6a4ef837a08e2149834aaf5fb",
+        "sha256": "224218e78d7e6803fc207bd582a5be90a3aeea10413b755189ab8fa4c61fb294"
+      }
+    },
+    {
+      "check": "pinned_source:machine-oil-refinery.png",
+      "pass": true,
+      "evidence": {
+        "source_commit": "49fc94f64fd9486cfc05a5de7a0adf72b743378d",
+        "git_blob": "be0bc8907f7b9cb5590266cb02805b617cc21053",
+        "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9"
+      }
+    },
+    {
+      "check": "pinned_source:machine-industrial-front.png",
+      "pass": true,
+      "evidence": {
+        "source_commit": "49fc94f64fd9486cfc05a5de7a0adf72b743378d",
+        "git_blob": "85315cfc0dac1976e53b5628901e44e53143adc9",
+        "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f"
+      }
+    },
+    {
+      "check": "pinned_source:machine-industrial-reverse.png",
+      "pass": true,
+      "evidence": {
+        "source_commit": "49fc94f64fd9486cfc05a5de7a0adf72b743378d",
+        "git_blob": "93b69e8928a946e6bbdd7251e900b81684ea31c6",
+        "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c"
+      }
+    },
+    {
+      "check": "pinned_source:machine-assembly-closeup.png",
+      "pass": true,
+      "evidence": {
+        "source_commit": "49fc94f64fd9486cfc05a5de7a0adf72b743378d",
+        "git_blob": "292d50794d3c3e14c4730935ba28f0916330a219",
+        "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12"
+      }
+    },
+    {
+      "check": "13_unique_ports",
+      "pass": true,
+      "evidence": 13
+    },
+    {
+      "check": "port_height:oil_extractor:O1",
+      "pass": true,
+      "evidence": {
+        "x": -0.8,
+        "y": 0.45,
+        "z": 0
+      }
+    },
+    {
+      "check": "port_height:refinery:I1",
+      "pass": true,
+      "evidence": {
+        "x": -1.05,
+        "y": 0.45,
+        "z": 0
+      }
+    },
+    {
+      "check": "port_height:refinery:O1",
+      "pass": true,
+      "evidence": {
+        "x": 1.05,
+        "y": 0.45,
+        "z": 0
+      }
+    },
+    {
+      "check": "port_height:smelter:I1",
+      "pass": true,
+      "evidence": {
+        "x": -0.8,
+        "y": 0.45,
+        "z": 0.4
+      }
+    },
+    {
+      "check": "port_height:smelter:I2",
+      "pass": true,
+      "evidence": {
+        "x": -0.8,
+        "y": 0.45,
+        "z": -0.4
+      }
+    },
+    {
+      "check": "port_height:smelter:O1",
+      "pass": true,
+      "evidence": {
+        "x": 0.8,
+        "y": 0.45,
+        "z": 0
+      }
+    },
+    {
+      "check": "port_height:frame_workbench:I1",
+      "pass": true,
+      "evidence": {
+        "x": -1.2,
+        "y": 0.45,
+        "z": 0.7
+      }
+    },
+    {
+      "check": "port_height:frame_workbench:I2",
+      "pass": true,
+      "evidence": {
+        "x": -1.2,
+        "y": 0.45,
+        "z": 0
+      }
+    },
+    {
+      "check": "port_height:frame_workbench:I3",
+      "pass": true,
+      "evidence": {
+        "x": -1.2,
+        "y": 0.45,
+        "z": -0.7
+      }
+    },
+    {
+      "check": "port_height:frame_workbench:O1",
+      "pass": true,
+      "evidence": {
+        "x": 1.2,
+        "y": 0.45,
+        "z": 0
+      }
+    },
+    {
+      "check": "port_height:food_counter:I1",
+      "pass": true,
+      "evidence": {
+        "x": -1.2,
+        "y": 0.45,
+        "z": 0
+      }
+    },
+    {
+      "check": "port_height:food_counter:S1",
+      "pass": true,
+      "evidence": {
+        "x": -0.45,
+        "y": 0.9,
+        "z": -0.35
+      }
+    },
+    {
+      "check": "port_height:food_counter:S2",
+      "pass": true,
+      "evidence": {
+        "x": 0.45,
+        "y": 0.9,
+        "z": -0.35
+      }
+    },
+    {
+      "check": "crude_only_refinery",
+      "pass": true,
+      "evidence": {
+        "inputs": [
+          "crude"
+        ],
+        "outputs": [
+          "fuel"
+        ],
+        "coal_input_allowed": false
+      }
+    },
+    {
+      "check": "smelter_recipe_L31",
+      "pass": true,
+      "evidence": {
+        "unlock_level": 31,
+        "inputs": {
+          "metal": 2,
+          "coal": 1
+        },
+        "outputs": [
+          "steel"
+        ],
+        "output_quantity": null
+      }
+    },
+    {
+      "check": "frame_recipe_L41",
+      "pass": true,
+      "evidence": {
+        "unlock_level": 41,
+        "inputs": [
+          "steel",
+          "planks",
+          "blocks"
+        ],
+        "outputs": [
+          "frame"
+        ],
+        "quantities": "unspecified"
+      }
+    },
+    {
+      "check": "food_same_counter_L14_lane",
+      "pass": true,
+      "evidence": {
+        "inputs": [
+          "meals"
+        ],
+        "serving_lanes": [
+          {
+            "id": "S1",
+            "unlock_level": null
+          },
+          {
+            "id": "S2",
+            "unlock_level": 14
+          }
+        ],
+        "same_counter": true
+      }
+    },
+    {
+      "check": "doorway_clearance_and_same_figure",
+      "pass": true,
+      "evidence": {
+        "measurement_datum": "Walking-floor surface; clearance ends at lowest overhead obstruction including the lintel or sliding-door track.",
+        "before_clear_opening_m": 1.688,
+        "minimum_required_clear_opening_m": 2.1,
+        "after_clear_opening_m": 2.12,
+        "lintel_raise_m": 0.432,
+        "figure_standing_height_m": 1.9,
+        "before_height_deficit_m": 0.212,
+        "after_headroom_m": 0.22,
+        "style_preservation": "Same blue panels, orange trim, snowy roof, sliding doors and stone base. Do not shrink the figure.",
+        "reference": "provided/04-storehouse-clearance.webp",
+        "status": "Authored static clearance target. No native collision or animated traversal evidence is asserted."
+      }
+    },
+    {
+      "check": "markdown_port_agreement:GALLERY.md",
+      "pass": true,
+      "evidence": {
+        "port_rows": 13
+      }
+    },
+    {
+      "check": "local_links:GALLERY.md",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "check": "markdown_port_agreement:REQUIREMENTS.md",
+      "pass": true,
+      "evidence": {
+        "port_rows": 13
+      }
+    },
+    {
+      "check": "local_links:REQUIREMENTS.md",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "check": "coordinate_svg_labels",
+      "pass": true,
+      "evidence": {
+        "svg_sha256": "de38056cf24ba2a8730860626a535b0a155019d91cf7c5a24419f3d0fce114e7"
+      }
+    },
+    {
+      "check": "current_tree_has_no_rejected_full_sheets",
+      "pass": true,
+      "evidence": "Full rejected sheets retained only in recoverable Git history; review crops retained as evidence."
+    },
+    {
+      "check": "independent_review_bound_to_selected_bytes",
+      "pass": true,
+      "evidence": {
+        "reviewer": "/root/visual_critic",
+        "groups": 6,
+        "checks": 66,
+        "scores": [
+          9.9,
+          10.0,
+          9.9,
+          9.9,
+          10.0,
+          10.0,
+          9.9,
+          9.9,
+          9.9,
+          10.0,
+          9.9,
+          9.9,
+          10.0,
+          9.9,
+          9.9,
+          9.9,
+          10.0,
+          9.9,
+          9.9,
+          10.0,
+          9.9,
+          9.9,
+          9.9,
+          10.0,
+          9.9,
+          9.9,
+          10.0,
+          9.9,
+          9.9,
+          9.9,
+          10.0,
+          9.9,
+          9.9,
+          10.0,
+          9.9,
+          9.9,
+          9.9,
+          10.0
+        ],
+        "review_sha256": "e86ec6a7a01b64c29f387e5aec2f85f2121eda781c919022d85141e830ad7944"
+      }
+    },
+    {
+      "check": "independent_evidence_custody",
+      "pass": true,
+      "evidence": {
+        "raw_records_and_detail_images": 24
+      }
+    },
+    {
+      "check": "authored_dimension_disclosure",
+      "pass": true,
+      "evidence": "AUTHORED_DESIGN_TARGETS_NOT_NATIVE_MEASUREMENTS"
+    }
+  ],
+  "not_claimed": [
+    "native mesh dimensions",
+    "runtime transfer behavior",
+    "collision clearance",
+    "animation",
+    "game release approval"
+  ]
+}

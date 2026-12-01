@@ -2,9 +2,9 @@
 
 December 1, 2026 · five machines and one storehouse clearance study.
 
-**Assembly status: independent review and remote verification pending.** These are static design references. Native meshes and gameplay are outside this handoff.
+**Independent static review passed: 6/6 groups and 66/66 mandatory checks.** Every applicable image dimension scored 9.9–10.0 after repair and retest. These are static design references. Native meshes and gameplay are outside this handoff.
 
-[Requirements](REQUIREMENTS.md) · [Exact port targets](PORTS.json) · [Coordinate drawing](PORTS.svg) · [PBR targets](PBR_MATERIAL_TARGETS.json) · [Source hashes](sources/SOURCE_IMAGES.json) · [Checkpoint](CHECKPOINT.md)
+[Requirements](REQUIREMENTS.md) · [Exact port targets](PORTS.json) · [Coordinate drawing](PORTS.svg) · [PBR targets](PBR_MATERIAL_TARGETS.json) · [Selected image hashes](SELECTED_RENDER_MANIFEST.json) · [Independent review](reviews/FINAL_STATIC_REVIEW.json) · [Source hashes](sources/SOURCE_IMAGES.json) · [Checkpoint](CHECKPOINT.md)
 
 ## Selected sheets
 
@@ -87,3 +87,7 @@ All four files are retained byte-for-byte. The gallery uses 02 and 04 as the cur
 - [04-storehouse-clearance.webp](provided/04-storehouse-clearance.webp) — selected doorway.
 
 The forge, metal bench, truck dock and material counter are excluded. Publication is restricted to the new art branch; no PR to main or merge is part of this work.
+
+## Review and recovery
+
+The selected images above are the current references. [Repair history](HISTORY.md) preserves the rejected full sheets through pinned Git commits; they are removed from the current package. Actual review closeups and raw rejection/retest records remain under `reviews/`. The full generation prompts are under `prompts/`, with selected-attempt mapping under `provenance/`.

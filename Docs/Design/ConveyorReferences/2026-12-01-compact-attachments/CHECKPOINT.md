@@ -14,9 +14,9 @@ Five machines / 13 target ports; one storehouse clearance study; four supplied o
 |---|---|---|
 | 1. Pin sources and resolve changed recipes | Current GitHub state and brief | Source refs, hashes and audit saved under `sources/`; current user recipes control. |
 | 2. Define metre contract and material targets | Milestone 1 | `PORTS.json`, `PORTS.svg`, `REQUIREMENTS.md` and `PBR_MATERIAL_TARGETS.json` authored. |
-| 3. Complete six selected static groups | Milestones 1–2 | Food and doorway supplied; four new machine sheets in progress. |
-| 4. Independent visual review, fixes and retest | Frozen candidate images and documentation | Separate critic review in progress; no final approval yet. |
-| 5. Freeze identities and publish branch | All applicable mandatory checks passed | Pending final manifest, commit, push and remote readback. |
+| 3. Complete six selected static groups | Milestones 1–2 | All six selected image groups completed: four new machine sheets plus supplied food/doorway sheets. |
+| 4. Independent visual review, fixes and retest | Frozen candidate images and documentation | 6/6 groups and 66/66 mandatory static checks passed. Seventeen identified defects resolved; current per-dimension scores 9.9–10.0. Exact image hashes are frozen in `SELECTED_RENDER_MANIFEST.json`. |
+| 5. Freeze identities and publish branch | All applicable mandatory checks passed | 47/47 artifact checks passed. Earlier attempts are recoverable at `bc0862fb95b9e8161049b66e2bd1c0231c3e1f8e` and `141414911933b87413cf6d4496e8972e5ef39392`. Final branch publication/readback pending. |
 
 ## Acceptance checklist
 
@@ -26,15 +26,15 @@ Five machines / 13 target ports; one storehouse clearance study; four supplied o
 - [x] Distinguish authored metre targets from native measurements.
 - [x] Specify doorway 1.688 → 2.120 m, 0.432 m raise and same 1.90 m figure.
 - [x] Preserve the four supplied originals under `provided/` with source metadata.
-- [ ] Finalize all four missing machine sheets.
-- [ ] Independently inspect full sheets, opposing views and closeups for all six groups.
-- [ ] Resolve every mandatory defect and record fresh retest evidence.
-- [ ] Freeze selected-file hashes and current independent review evidence.
-- [ ] Verify all gallery links and the JSON / Markdown / SVG port agreement.
-- [ ] Verify changes are confined to this new reference package and authorized navigation.
+- [x] Finalize all four missing machine sheets.
+- [x] Independently inspect full sheets, opposing views and closeups for all six groups.
+- [x] Resolve every mandatory defect and record fresh retest evidence.
+- [x] Freeze selected-file hashes and current independent review evidence.
+- [x] Verify all gallery links and the JSON / Markdown / SVG port agreement.
+- [x] Verify changes are confined to this new reference package and authorized navigation.
 - [ ] Push only the new branch; verify its remote commit and image identities.
 - [ ] Confirm no PR was opened and no merge or main update was executed.
 
 ## Next action
 
-Complete the four machine sheets, send their exact paths and hashes to the independent critic, and reconcile any view/port discrepancy before freezing the package. Then update this checkpoint and gallery status with actual review and publication evidence. Missing evidence remains pending; do not infer approval from a prior chat or a score alone.
+Publish the frozen reference package to the new branch and record the actual remote commit/file readback. The six image scopes and the 47 artifact checks have passed; no selected-image repair remains. No branch ref has been created yet, and no PR or merge has been performed. The current package contains selected images, supplied originals and useful review closeups; rejected full sheets remain recoverable in the pinned Git history.

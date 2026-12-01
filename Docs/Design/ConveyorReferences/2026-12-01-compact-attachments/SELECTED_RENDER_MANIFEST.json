@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "scope": "Six selected static reference sheets; not native/runtime approval",
+  "images": [
+    {
+      "group": "food_counter",
+      "file": "provided/02-food-counter-cutaway.webp",
+      "sha256": "fea310751551d7109ed6e09ead50a9c4af562ea3c3df9b2fb22ce7caaf749b37",
+      "bytes": 195322,
+      "dimensions_px": [
+        1536,
+        1024
+      ],
+      "origin": "supplied_original",
+      "final_prompt": null,
+      "independent_review": "reviews/FINAL_STATIC_REVIEW.json"
+    },
+    {
+      "group": "storehouse",
+      "file": "provided/04-storehouse-clearance.webp",
+      "sha256": "c0dff42d14158a560644048ed4807c6e20a1e39826095786f0831a7cdb099852",
+      "bytes": 249362,
+      "dimensions_px": [
+        1672,
+        941
+      ],
+      "origin": "supplied_original",
+      "final_prompt": null,
+      "independent_review": "reviews/FINAL_STATIC_REVIEW.json"
+    },
+    {
+      "group": "oil_extractor",
+      "file": "selected/05-oil-extractor.png",
+      "sha256": "7c37057bcae130e1bdd165caab5216b84f7d6962589310b5fdee925185b0e1af",
+      "bytes": 1929315,
+      "dimensions_px": [
+        1536,
+        1024
+      ],
+      "origin": "built_in_imagegen",
+      "final_prompt": "prompts/05-oil-extractor-r2.txt",
+      "independent_review": "reviews/FINAL_STATIC_REVIEW.json"
+    },
+    {
+      "group": "refinery",
+      "file": "selected/06-refinery.png",
+      "sha256": "a7b147c1613c4ec6be5f31bb290409e65e7b5009acc3c0b6be0f31f5cc0de668",
+      "bytes": 2002697,
+      "dimensions_px": [
+        1536,
+        1024
+      ],
+      "origin": "built_in_imagegen",
+      "final_prompt": "prompts/06-refinery-r2.txt",
+      "independent_review": "reviews/FINAL_STATIC_REVIEW.json"
+    },
+    {
+      "group": "smelter",
+      "file": "selected/07-smelter-L31.png",
+      "sha256": "deb6a3c82391083fa5c62f18e0d6675e2eecd9447469a17e39f6e08e5886d9a0",
+      "bytes": 2027050,
+      "dimensions_px": [
+        1536,
+        1024
+      ],
+      "origin": "built_in_imagegen",
+      "final_prompt": "prompts/07-smelter-L31-r4.txt",
+      "independent_review": "reviews/FINAL_STATIC_REVIEW.json"
+    },
+    {
+      "group": "frame_workbench",
+      "file": "selected/08-frame-workbench-L41.png",
+      "sha256": "8dbf5db376d335304141074a1b52686b4f2804ee4bf17964453ad94ca01198a1",
+      "bytes": 2033934,
+      "dimensions_px": [
+        1536,
+        1024
+      ],
+      "origin": "built_in_imagegen",
+      "final_prompt": "prompts/08-frame-workbench-L41-r5.txt",
+      "independent_review": "reviews/FINAL_STATIC_REVIEW.json"
+    }
+  ],
+  "additional_supplied_originals": [
+    "provided/01-food-counter.webp",
+    "provided/03-doorway-clearance.webp"
+  ],
+  "review_sha256": "e86ec6a7a01b64c29f387e5aec2f85f2121eda781c919022d85141e830ad7944",
+  "port_contract": "PORTS.json",
+  "precise_coordinate_drawing": "PORTS.svg"
+}

@@ -1,0 +1,219 @@
+{
+  "reviewer": "/root/visual_critic",
+  "independent_of_builder": true,
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "status": "PASS_STATIC_IMAGE_SCOPE",
+  "scope": "Final smelter R4 and frame R5 exact bytes; static reference images only. Authored metre targets, not native measurements.",
+  "checks_passed": 24,
+  "checks_required": 24,
+  "images": [
+    {
+      "id": "smelter",
+      "file": "selected/07-smelter-L31.png",
+      "sha256": "deb6a3c82391083fa5c62f18e0d6675e2eecd9447469a17e39f6e08e5886d9a0",
+      "source_attempt": "attempts/07-smelter-L31-r4.png",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_port_labels": 10.0,
+        "contact_and_independent_topology": 9.9,
+        "cross_view_consistency": 9.9,
+        "pbr_material_appearance": 9.9,
+        "view_coverage": 10.0
+      },
+      "checks": [
+        {
+          "id": "recipe_and_unlock",
+          "status": "PASS",
+          "evidence": "Smelter L31 is 2 metal + 1 coal to steel; frame workbench L41 is steel + planks + blocks to frame. No added quantities are specified."
+        },
+        {
+          "id": "source_machine_identity",
+          "status": "PASS",
+          "evidence": "Source upright single-stack blue/stone smelter and source blue/timber/orange-gantry assembly identity are retained."
+        },
+        {
+          "id": "compact_module_invariance",
+          "status": "PASS",
+          "evidence": "Whole views and detailed views retain low compact flat-base modules, straight orange/yellow sides, dark rollers, silver end plates and blue recesses; no added feet or scooped rails."
+        },
+        {
+          "id": "independent_typed_ports",
+          "status": "PASS",
+          "evidence": "Smelter has separate I1 metal, I2 coal and O1 steel; frame station has separate I1 steel, I2 planks, I3 blocks and O1 frame."
+        },
+        {
+          "id": "height_targets",
+          "status": "PASS",
+          "evidence": "Every external port is labeled 0.45 m, including explicit roller-top/lip target badges in detail views."
+        },
+        {
+          "id": "flush_open_support",
+          "status": "PASS",
+          "evidence": "Each detail depicts an open supported machine lip aligned visually to the compact module roller support surface."
+        },
+        {
+          "id": "correct_topology",
+          "status": "PASS",
+          "evidence": "Input lanes enter separate machine mouths; no coal-to-metal serial lane or vertical input stacking is depicted."
+        },
+        {
+          "id": "cross_view_order",
+          "status": "PASS",
+          "evidence": "Front and reverse views retain the physical port identities: rearward metal/steel becomes nearest in the reverse view; frontward coal/blocks becomes farthest."
+        },
+        {
+          "id": "port_marker_location",
+          "status": "PASS",
+          "evidence": "Port-ID tags are local to the machine mouths/cassettes; repeated IDs and remote leader ambiguities are corrected."
+        },
+        {
+          "id": "pbr_appearance",
+          "status": "PASS",
+          "evidence": "Polished source-consistent enamel, steel, dark rubber, stone and wood appearance is present; native shaders/material maps are outside this review."
+        },
+        {
+          "id": "required_views",
+          "status": "PASS",
+          "evidence": "Full page, opposing three-quarter views and every individual input/output detail were actually inspected."
+        },
+        {
+          "id": "scope_and_scale",
+          "status": "PASS",
+          "evidence": "No forge/metal bench/truck dock/material counter is created; ordinary cargo and compact frame output remain suitable for the unchanged belt."
+        }
+      ],
+      "fixed_defects": [
+        "SMELT-R1-01",
+        "SMELT-R1-02",
+        "SMELT-R1-03",
+        "SMELT-R2-01",
+        "SMELT-R2-02",
+        "SMELT-R3-01",
+        "SMELT-R3-02"
+      ],
+      "known_mandatory_defects": [],
+      "closeups": [
+        {
+          "file": "reviews/evidence/07-smelter-L31-r4-metal-mouth.png",
+          "sha256": "3480e6a9d46c9914eefeca6bc0e1efaf633739109f5662a512adc6498287f9d6"
+        },
+        {
+          "file": "reviews/evidence/07-smelter-L31-r4-coal-mouth.png",
+          "sha256": "88ab32f8278f7a818a54548199197514022270fe3409ed10fd971ee193cbb550"
+        },
+        {
+          "file": "reviews/evidence/07-smelter-L31-r4-steel-mouth.png",
+          "sha256": "98f89d2bec107f2fa05b65a5b99234fe84ccb64e7765ff44ac866d951c31bff2"
+        },
+        {
+          "file": "reviews/evidence/07-smelter-L31-r4-reverse-order.png",
+          "sha256": "c6774dd876e24faae9d841a751cd95bc436b32992b0b21d2418be67bb4dcaa8d"
+        }
+      ]
+    },
+    {
+      "id": "frame_workbench",
+      "file": "selected/08-frame-workbench-L41.png",
+      "sha256": "8dbf5db376d335304141074a1b52686b4f2804ee4bf17964453ad94ca01198a1",
+      "source_attempt": "attempts/08-frame-workbench-L41-r5.png",
+      "status": "PASS_STATIC_IMAGE_SCOPE",
+      "scores": {
+        "source_machine_design": 9.9,
+        "compact_conveyor_design": 9.9,
+        "recipe_and_port_labels": 10.0,
+        "contact_and_independent_topology": 9.9,
+        "cross_view_consistency": 9.9,
+        "pbr_material_appearance": 9.9,
+        "view_coverage": 10.0
+      },
+      "checks": [
+        {
+          "id": "recipe_and_unlock",
+          "status": "PASS",
+          "evidence": "Smelter L31 is 2 metal + 1 coal to steel; frame workbench L41 is steel + planks + blocks to frame. No added quantities are specified."
+        },
+        {
+          "id": "source_machine_identity",
+          "status": "PASS",
+          "evidence": "Source upright single-stack blue/stone smelter and source blue/timber/orange-gantry assembly identity are retained."
+        },
+        {
+          "id": "compact_module_invariance",
+          "status": "PASS",
+          "evidence": "Whole views and detailed views retain low compact flat-base modules, straight orange/yellow sides, dark rollers, silver end plates and blue recesses; no added feet or scooped rails."
+        },
+        {
+          "id": "independent_typed_ports",
+          "status": "PASS",
+          "evidence": "Smelter has separate I1 metal, I2 coal and O1 steel; frame station has separate I1 steel, I2 planks, I3 blocks and O1 frame."
+        },
+        {
+          "id": "height_targets",
+          "status": "PASS",
+          "evidence": "Every external port is labeled 0.45 m, including explicit roller-top/lip target badges in detail views."
+        },
+        {
+          "id": "flush_open_support",
+          "status": "PASS",
+          "evidence": "Each detail depicts an open supported machine lip aligned visually to the compact module roller support surface."
+        },
+        {
+          "id": "correct_topology",
+          "status": "PASS",
+          "evidence": "Input lanes enter separate machine mouths; no coal-to-metal serial lane or vertical input stacking is depicted."
+        },
+        {
+          "id": "cross_view_order",
+          "status": "PASS",
+          "evidence": "Front and reverse views retain the physical port identities: rearward metal/steel becomes nearest in the reverse view; frontward coal/blocks becomes farthest."
+        },
+        {
+          "id": "port_marker_location",
+          "status": "PASS",
+          "evidence": "Port-ID tags are local to the machine mouths/cassettes; repeated IDs and remote leader ambiguities are corrected."
+        },
+        {
+          "id": "pbr_appearance",
+          "status": "PASS",
+          "evidence": "Polished source-consistent enamel, steel, dark rubber, stone and wood appearance is present; native shaders/material maps are outside this review."
+        },
+        {
+          "id": "required_views",
+          "status": "PASS",
+          "evidence": "Full page, opposing three-quarter views and every individual input/output detail were actually inspected."
+        },
+        {
+          "id": "scope_and_scale",
+          "status": "PASS",
+          "evidence": "No forge/metal bench/truck dock/material counter is created; ordinary cargo and compact frame output remain suitable for the unchanged belt."
+        }
+      ],
+      "fixed_defects": [
+        "FRAME-R1-01",
+        "FRAME-R1-02",
+        "FRAME-R2-01",
+        "FRAME-R2-02",
+        "FRAME-R3-01",
+        "FRAME-R4-01"
+      ],
+      "known_mandatory_defects": [],
+      "closeups": [
+        {
+          "file": "reviews/evidence/08-frame-workbench-L41-r5-rear-tags.png",
+          "sha256": "2378cc4471147e545b510d62385a71c279eda1991cb1c568c7b408693b3f163a"
+        },
+        {
+          "file": "reviews/evidence/08-frame-workbench-L41-r5-steel-planks-details.png",
+          "sha256": "56229a3e7b0e7f6607259af16188011ca57e2516a13484a90d7c9eb9a5c2ddb7"
+        },
+        {
+          "file": "reviews/evidence/08-frame-workbench-L41-r5-blocks-frame-details.png",
+          "sha256": "0ad047fa80904e7061ab6e4ad7f1f6af7c158b9fbf8433adffb77f179595ef2f"
+        }
+      ]
+    }
+  ]
+}
