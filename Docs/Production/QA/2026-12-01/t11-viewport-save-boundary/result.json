@@ -1,0 +1,131 @@
+{
+  "result": "PASS",
+  "checks": 33,
+  "modes": {
+    "success": [
+      {
+        "checkpoint": {
+          "capture_enqueue_ms": 0.92,
+          "fault": false,
+          "including_worker_ms": 33.382,
+          "input_ms": 0.871,
+          "sha": "6f97c0770fe2d318ed3ab41f32793d1a5e5f3daec90fa47bc4dbfde8ecf689ad",
+          "simulation_seconds": 0.133333333333333,
+          "viewport_px": [
+            "(360, 840)",
+            "(720, 840)",
+            "(360, 840)"
+          ],
+          "wood": 4000,
+          "xy": [
+            4.75,
+            2.75
+          ]
+        },
+        "checks": {
+          "4k synthetic wood receipts banked only as a stress axis": true,
+          "actual Camp Move preview is ready": true,
+          "actual inner viewport keeps a deliberate retry available": true,
+          "native result resolved without leaving a pending move": true,
+          "pending preview cannot be closed or resubmitted": true,
+          "pre-fold contact is the real active Place here gesture": true,
+          "release enters pending UI without moving or changing the journal": true,
+          "resize cancels unconfirmed preview and stale release": true,
+          "result preserved the exact outstanding paid ledger": true,
+          "return to cover keeps the submitted move pending, and recognises no held input": true,
+          "successful placement clears preview only after durable write": true,
+          "the native worker owns one pending move while routes and input are still old": true,
+          "touch-down has no placement request": true,
+          "visible model, input and routes match the native result": true
+        }
+      },
+      {
+        "checkpoint": {
+          "capture_enqueue_ms": 0.92,
+          "fault": false,
+          "including_worker_ms": 33.382,
+          "input_ms": 0.871,
+          "sha": "6f97c0770fe2d318ed3ab41f32793d1a5e5f3daec90fa47bc4dbfde8ecf689ad",
+          "simulation_seconds": 0.133333333333333,
+          "viewport_px": [
+            "(360, 840)",
+            "(720, 840)",
+            "(360, 840)"
+          ],
+          "wood": 4000.0,
+          "xy": [
+            4.75,
+            2.75
+          ]
+        },
+        "checks": {
+          "new game process agrees with the journal and visible result": true,
+          "new process keeps original construction receipt and all banked stock": true
+        }
+      }
+    ],
+    "fault": [
+      {
+        "checkpoint": {
+          "capture_enqueue_ms": 1.544,
+          "fault": true,
+          "including_worker_ms": 22.646,
+          "input_ms": 0.963,
+          "sha": "c1781ed4ca4c293f777cdc8b895da0299fea0b9324f6de4ac4b7ba783485f652",
+          "simulation_seconds": 0.133333333333333,
+          "viewport_px": [
+            "(360, 840)",
+            "(720, 840)",
+            "(360, 840)"
+          ],
+          "wood": 4000,
+          "xy": [
+            0.550000011920929,
+            -6.19999980926514
+          ]
+        },
+        "checks": {
+          "4k synthetic wood receipts banked only as a stress axis": true,
+          "actual Camp Move preview is ready": true,
+          "actual inner viewport keeps a deliberate retry available": true,
+          "native result resolved without leaving a pending move": true,
+          "pending preview cannot be closed or resubmitted": true,
+          "pre-fold contact is the real active Place here gesture": true,
+          "release enters pending UI without moving or changing the journal": true,
+          "resize cancels unconfirmed preview and stale release": true,
+          "result preserved the exact outstanding paid ledger": true,
+          "return to cover keeps the submitted move pending, and recognises no held input": true,
+          "save rejection preserves journal and signals error without showing success": true,
+          "test gets disposable competing journal lock": true,
+          "the native worker owns one pending move while routes and input are still old": true,
+          "touch-down has no placement request": true,
+          "visible model, input and routes match the native result": true
+        }
+      },
+      {
+        "checkpoint": {
+          "capture_enqueue_ms": 1.544,
+          "fault": true,
+          "including_worker_ms": 22.646,
+          "input_ms": 0.963,
+          "sha": "c1781ed4ca4c293f777cdc8b895da0299fea0b9324f6de4ac4b7ba783485f652",
+          "simulation_seconds": 0.133333333333333,
+          "viewport_px": [
+            "(360, 840)",
+            "(720, 840)",
+            "(360, 840)"
+          ],
+          "wood": 4000.0,
+          "xy": [
+            0.550000011920929,
+            -6.19999980926514
+          ]
+        },
+        "checks": {
+          "new game process agrees with the journal and visible result": true,
+          "new process keeps original construction receipt and all banked stock": true
+        }
+      }
+    ]
+  }
+}
