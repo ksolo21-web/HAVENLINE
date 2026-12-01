@@ -1,0 +1,194 @@
+{
+  "dock": [
+    {
+      "checkpoint": {
+        "cases": [
+          {
+            "command": "storage_stone",
+            "emulated_window": "(360, 840)",
+            "layout": "cover",
+            "ledger_unchanged": true,
+            "logical_view": "(720.0, 1680.0)",
+            "resize_cleared": true,
+            "touch_owned_by_gameplay": false,
+            "touch_seen_by_camera": false,
+            "travel_m": 0.0,
+            "zoom_unchanged": true
+          },
+          {
+            "command": "storage_stone",
+            "emulated_window": "(720, 840)",
+            "layout": "inner",
+            "ledger_unchanged": true,
+            "logical_view": "(720.0, 840.0)",
+            "resize_cleared": true,
+            "touch_owned_by_gameplay": false,
+            "touch_seen_by_camera": false,
+            "travel_m": 0.0,
+            "zoom_unchanged": true
+          }
+        ]
+      },
+      "checks": {
+        "cover UI drag does not move the avatar": true,
+        "cover actual viewport resize and stale releases clear both contact owners": true,
+        "cover command has enough stock to purchase": true,
+        "cover first pointer owns Build, not the gameplay camera": true,
+        "cover no purchase, tracked command or zoom change": true,
+        "cover same finger ID can immediately steer after resizing": true,
+        "cover second start is on a real visible Build command": true,
+        "cover suppresses the second contact while the first owns Build": true,
+        "inner UI drag does not move the avatar": true,
+        "inner actual viewport resize and stale releases clear both contact owners": true,
+        "inner command has enough stock to purchase": true,
+        "inner first pointer owns Build, not the gameplay camera": true,
+        "inner first release does not orphan the secondary contact": true,
+        "inner no purchase, tracked command or zoom change": true,
+        "inner same finger ID can immediately steer after resizing": true,
+        "inner second start is on a real visible Build command": true,
+        "inner suppresses the second contact while the first owns Build": true,
+        "interruption 2015 disarms both contacts": true,
+        "interruption 2015 fixture owns both contacts": true,
+        "interruption 2017 disarms both contacts": true,
+        "interruption 2017 fixture owns both contacts": true,
+        "two-finger Build ownership matches the selected baseline or fixed expectation": true
+      },
+      "pid": 22
+    }
+  ],
+  "success": [
+    {
+      "checkpoint": {
+        "capture_enqueue_ms": 1.01,
+        "fault": false,
+        "including_worker_ms": 38.31,
+        "input_ms": 0.941,
+        "pause_flush_ms": 33.771,
+        "sha": "104ed87568d4947372fb1b8f38d55260e84ba5642c602063710135a165d156c3",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 4000,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "checks": {
+        "4k synthetic wood receipts banked only as a stress axis": true,
+        "actual Camp Move preview is ready": true,
+        "actual inner viewport keeps a deliberate retry available": true,
+        "native result resolved without leaving a pending move": true,
+        "pending preview cannot be closed or resubmitted": true,
+        "pre-fold contact is the real active Place here gesture": true,
+        "release enters pending UI without moving or changing the journal": true,
+        "resize cancels unconfirmed preview and stale release": true,
+        "result preserved the exact outstanding paid ledger": true,
+        "resume and old releases did not capture any UI or gameplay touch": true,
+        "return to cover keeps the submitted move pending, and recognises no held input": true,
+        "successful placement clears preview only after durable write": true,
+        "the native worker owns one pending move while routes and input are still old": true,
+        "touch-down has no placement request": true,
+        "visible model, input and routes match the native result": true
+      },
+      "pid": 42
+    },
+    {
+      "checkpoint": {
+        "capture_enqueue_ms": 1.01,
+        "fault": false,
+        "including_worker_ms": 38.31,
+        "input_ms": 0.941,
+        "pause_flush_ms": 33.771,
+        "sha": "104ed87568d4947372fb1b8f38d55260e84ba5642c602063710135a165d156c3",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 4000.0,
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "checks": {
+        "new game process agrees with the journal and visible result": true,
+        "new process keeps original construction receipt and all banked stock": true
+      },
+      "pid": 56
+    }
+  ],
+  "fault": [
+    {
+      "checkpoint": {
+        "capture_enqueue_ms": 0.859,
+        "fault": true,
+        "including_worker_ms": 12.772,
+        "input_ms": 0.839,
+        "pause_flush_ms": 8.229,
+        "sha": "856e02efb34b2d83f68054b6ce3b44aaa813dde6a7d12702832521c74d47989f",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 4000,
+        "xy": [
+          0.550000011920929,
+          -6.19999980926514
+        ]
+      },
+      "checks": {
+        "4k synthetic wood receipts banked only as a stress axis": true,
+        "actual Camp Move preview is ready": true,
+        "actual inner viewport keeps a deliberate retry available": true,
+        "native result resolved without leaving a pending move": true,
+        "pending preview cannot be closed or resubmitted": true,
+        "pre-fold contact is the real active Place here gesture": true,
+        "release enters pending UI without moving or changing the journal": true,
+        "resize cancels unconfirmed preview and stale release": true,
+        "result preserved the exact outstanding paid ledger": true,
+        "resume and old releases did not capture any UI or gameplay touch": true,
+        "return to cover keeps the submitted move pending, and recognises no held input": true,
+        "save rejection preserves journal and signals error without showing success": true,
+        "test gets disposable competing journal lock": true,
+        "the native worker owns one pending move while routes and input are still old": true,
+        "touch-down has no placement request": true,
+        "visible model, input and routes match the native result": true
+      },
+      "pid": 76
+    },
+    {
+      "checkpoint": {
+        "capture_enqueue_ms": 0.859,
+        "fault": true,
+        "including_worker_ms": 12.772,
+        "input_ms": 0.839,
+        "pause_flush_ms": 8.229,
+        "sha": "856e02efb34b2d83f68054b6ce3b44aaa813dde6a7d12702832521c74d47989f",
+        "simulation_seconds": 0.133333333333333,
+        "viewport_px": [
+          "(360, 840)",
+          "(720, 840)",
+          "(360, 840)"
+        ],
+        "wood": 4000.0,
+        "xy": [
+          0.550000011920929,
+          -6.19999980926514
+        ]
+      },
+      "checks": {
+        "new game process agrees with the journal and visible result": true,
+        "new process keeps original construction receipt and all banked stock": true
+      },
+      "pid": 90
+    }
+  ]
+}

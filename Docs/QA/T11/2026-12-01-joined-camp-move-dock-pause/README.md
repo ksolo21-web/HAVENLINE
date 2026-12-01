@@ -1,0 +1,7 @@
+# Joined Camp Move and Build dock pause witness
+
+Evidence only. Apply the two-file candidate.patch from ca39224655d7def416f0275076742c533f7a6d76 to a disposable, imported HavenlineLevel1 tree using the Camp Move candidate from cd112f33c266206a6035a2177eb1d6cf18687bdf. The patch applies without edits. Do not use a real save. With Godot 4.7.2, run dock/run.sh PATH --expect-fixed, move/run.sh PATH, and move/run.sh PATH --fault using bash. Each runner creates and removes its own marked test save.
+
+57 assertions across five checked processes: 22 for the two-finger Build interaction across both cover and inner layouts, 17 for successful Camp Move across pause and cold boot, 18 for the competing-write-lock case. The dock test does not assert a cold save; the two Camp Move cases do. The latter submit the native placement worker, resize to cover, invoke the application-pause and resume notifications on Field Opening, and replay both stale releases. Success invalidates the route exactly once (4→5); with the lock the cooker, input point, route (4→4) and journal stay put. Both fresh processes agree with the journal and original receipt and banked stock.
+
+Pause calls the synchronous native flush path. The two single-run observations with 4,000 stress receipts were 33.771 ms successful and 8.229 ms locked on desktop/headless. They are not performance percentiles, physical Fold7 results, operating-system lifecycle timing, or a release/visual score. No production source, PR, workflow, or phone changed.
