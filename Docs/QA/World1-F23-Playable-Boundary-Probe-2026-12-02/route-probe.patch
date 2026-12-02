@@ -1,0 +1,38 @@
+--- a/HavenlineLevel1/tests/qa_level1_completion.gd
++++ b/HavenlineLevel1/tests/qa_level1_completion.gd
+@@ -324,12 +324,27 @@
+ 	check(kind+" loading withdraws once from the player's pack",ledger.carried[kind]==before-1 and ledger.settlement["processed_"+kind]==0)
+ 	place(Vector3(1.72,0,1.8))
+ 
++func check_f23_boundary(expected_level: int, tower_and_drill_open: bool) -> void:
++	var ledger = game.inventory
++	check("F23 live ledger on level %d" % expected_level, int(ledger.settlement.level) == expected_level)
++	check("F23 camp and saw predecessors built at level %d" % expected_level,
++		ledger.complete("expansion_2") and ledger.complete("storage_meat") and ledger.complete("saw_bench"))
++	for offer: String in ["watchtower", "quarry_drill", Rules.GARAGE, Rules.TRUCK]:
++		var expected_open: bool = tower_and_drill_open and offer in ["watchtower", "quarry_drill"]
++		check("F23 %s availability at level %d" % [offer, expected_level], ledger.offer_open(offer) == expected_open)
++		check("F23 no unrequested %s payment at level %d" % [offer, expected_level],
++			not ledger.complete(offer) and ledger.paid[offer].values().all(func(amount): return int(amount) == 0))
++	var clock = game.encounters.raids.clock
++	check("F23 unpaid tower leaves raid quiet at level %d" % expected_level,
++		clock.phase == "quiet" and int(clock.raids_started) == 0 and is_equal_approx(clock.seconds_left, 1200.0))
++
+ func campaign_saw() -> void:
+ 	var ledger = game.inventory
+ 	check("campaign still needs the first plank after service", not game.enter_next_level() and not game.opening_hud.level_continue.is_visible_in_tree())
+ 	await load_machine("wood")
+ 	check("saw finishes while the player is away", await wait_for(func(): return ledger.settlement.processed_wood == 1, 180))
+ 	check("one plank and its consumed input were saved", ledger.settlement.hoppers.wood == 0 and read_disk().settlement.processed_wood == 1)
++	check_f23_boundary(1, false)
+ 
+ func machines_and_owl() -> void:
+ 	var ledger=game.inventory
+@@ -410,6 +425,7 @@
+ 	var ledger = game.inventory
+ 	var saved := read_disk()
+ 	check("cold launch restored the v18 campaign at Level 2", saved.version == 18 and ledger.settlement.level == 2 and not saved.legacy_level2)
++	check_f23_boundary(2, true)
+ 	check_campaign_purchases()
+ 	check("all four campaign exit receipts survived", Settlement.ready_to_continue(ledger.settlement, ledger.build_order))
+ 	check("already-claimed campaign cannot continue twice", not game.opening_hud.level_continue.is_visible_in_tree() and not game.enter_next_level())
