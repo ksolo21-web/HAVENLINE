@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TRUCK INIT { "hp": 80, "park": [5.85, 2.68, 3.142], "wreck": "", "cargo": {  }, "salvage": {  }, "lost": {  }, "spent": {  }, "purchases": 1 } tier 3 owned true
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+T11_BASIC_PLACEMENT {"checkpoint":{},"checks":{"damage persists through game save":true,"fund center_hearth":true,"fund expansion_1":true,"fund expansion_2":true,"fund snow_garage":true,"fund snow_truck":true,"fund storage_meat":true,"fund storage_stone":true,"fund storage_wood":true,"one owned, healthy truck":true,"out of bay with wood and stone aboard":true},"pid":16}
+WARNING: 21 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{},"checks":{"cold open retains HP and resource counts":true,"cold open retains exact purchase receipt":true,"cold open retains one owned vehicle and paid garage":true,"cold open retains outdoor parking location":true,"park service banks both cargo resources once":true,"remaining parked does not duplicate credit or heal":true},"pid":31}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{},"checks":{"cold open retains one owned vehicle and paid garage":true,"second cold load retains the deposited resources and damage":true},"pid":46}
