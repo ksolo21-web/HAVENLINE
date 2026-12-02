@@ -1,0 +1,80 @@
+{
+  "tested_utc": "2026-12-02T12:32Z",
+  "pull_request": 117,
+  "pr_head": "2d0dc4932bfaf3694cb1fc43d467539c094297b3",
+  "target_tip": "cb2dfb199a25964506ab47c817249d8031f824b7",
+  "github_proposed_merge": "5b05f3c58eff08c098fa0849c4b7849f1d84fb24",
+  "game_delta_from_pr": [
+    "HavenlineLevel1/field_save.gd",
+    "HavenlineLevel1/field_world_map.gd"
+  ],
+  "method": "Imported PR project with both changed game files overlaid byte-for-byte from the proposed merge ref. Ran the repository's qa_t11_basic_placement.gd using Godot headless, fixed 60 FPS, Dummy audio, and a fresh disposable profile. Ran write and read in distinct processes.",
+  "result": "29 passed (27 live and 2 cold reopen)",
+  "existing_ci": {
+    "run": 46539412971,
+    "conclusion": "success",
+    "scope": "PR head only"
+  },
+  "limits": "Combined candidate was not merged. Not combined CI, formal review, physical device, performance, or full T11 acceptance.",
+  "tests": [
+    {
+      "checkpoint": {
+        "bill": {
+          "stone": 8,
+          "wood": 12
+        },
+        "sha": "4493edab962c1da3bc10513806e9ac2c1e63a9ddf3a0889914598a743f455185",
+        "xy": [
+          4.5,
+          2.75
+        ]
+      },
+      "checks": {
+        "Enter confirms the keyboard preview without any new charge": true,
+        "Escape restores the gameplay camera and HUD": true,
+        "L opens placement without capturing movement joystick": true,
+        "Shift+Tab selects the previous owned building": true,
+        "Tab targets an owned paid cooker in the live scene": true,
+        "World Map cannot stack over open Camp Move": true,
+        "World Map hitbox is live before opening Camp Move": true,
+        "application pause disarms stale release and clears preview": true,
+        "arrow key changes only a preview with an accessible hint": true,
+        "can preview again after interruption": true,
+        "deliberate release moves the built node and working input together": true,
+        "different pointer cannot place the building": true,
+        "existing M binding opens World Map, not Camp Move": true,
+        "keyboard can reselect the paid building": true,
+        "keyboard creates a valid distinct quarter-grid placement": true,
+        "native touch route builds cooker with one exact receipt": true,
+        "on-map target previews the safe cooker location": true,
+        "opening Camp Move clears the previous Map capture": true,
+        "placement never spends or duplicates the native construction receipt": true,
+        "release outside does not place": true,
+        "released pointer can open Map again after Camp Move": true,
+        "same-frame tap on old Map hitbox cannot open it over Camp Move": true,
+        "second preview is still non-mutating": true,
+        "test has an in-flight Map gesture": true,
+        "touch cancellation clears preview and cannot place": true,
+        "touch down never commits": true,
+        "unowned cooker rejects placement and has no receipt": true
+      }
+    },
+    {
+      "checkpoint": {
+        "bill": {
+          "stone": 8,
+          "wood": 12
+        },
+        "sha": "4493edab962c1da3bc10513806e9ac2c1e63a9ddf3a0889914598a743f455185",
+        "xy": [
+          4.5,
+          2.75
+        ]
+      },
+      "checks": {
+        "separate process reopens the exact checkpoint with one paid cooker": true,
+        "separate process restores moved placement and clears input state": true
+      }
+    }
+  ]
+}
