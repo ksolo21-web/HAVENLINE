@@ -1,5 +1,5 @@
 {
-  "candidate_sha": "PENDING (set by the SCORE_BINDING commit)",
+  "candidate_sha": "41b63e7ec74a5a915d3dd217cca85efc7ddbe203",
   "branch": "alfred/c1-coatA-handfix-2026-11-30",
   "base_leg_checkpoint": "bc56c9f9a5ee1aac559b7be55daf5ebe03eba31a",
   "policy_id": "havenline-reference-acceptance-2026-11-30",
@@ -23,5 +23,91 @@
   "rollback": {
     "candidate": "e4d154f35ec8af74ffefb9a6731d509cf6175618",
     "binding": "a5f9b9609db1c4367ab529c0f795b75bf79a0e12"
+  },
+  "prestage_summary": {
+    "run": "REPO=/workspace/havenline-c1-v10-wt OUT=/tmp/c1v10-prestage/run1 run_prestage.sh 41b63e7ec74a5a915d3dd217cca85efc7ddbe203 (2026-12-02 ~9:40 AM EST)",
+    "repo_binding_checks": "all PASS (1 WARN informational: candidate branch has no merged policy file); bound GLB hashes PASS incl. rigged_v10 (= v9 = v8), rigged_crowd_v10, v10legs and crowd clips",
+    "fist_cf": "PASS both hands; hands.json identical to the v9 prestage except the rig path (hero unchanged)",
+    "grips_holding_hand": "PASS x4, uniform scale PASS x4, identical to v9",
+    "crate": "PASS both, identical to v9",
+    "budget": "PASS 433,924 / 440,000",
+    "height": "PASS 1.9015",
+    "crowd": {
+      "zero_uv_tris": 0,
+      "crowd_tris": 8496,
+      "crowd_tex": [
+        2048,
+        2048
+      ],
+      "texture_transfer_bad_area_pct": 0.482,
+      "provisional_floor": 0.5,
+      "v9": 0.391
+    },
+    "renders": {
+      "blotch_hero_default_vs_lossless_pct": 0.025,
+      "crowd_vs_hero_default_pct": 2.946,
+      "crowd_vs_hero_bad_px": 2646,
+      "crowd_vs_hero_char_px": 89805,
+      "crowd_blotch_info_pct": 0.009,
+      "v9_cvh": 4.675,
+      "caveat": "Same box behaviour as v9: default-import frames nearly match lossless (hero blotch 0.025%). Hero is byte-identical to v8/v9, so of-record BC1 blotch stays 1.204%; ASTC 0.000% / ETC2 0.261% provisional per Warden. crowd_default.png is byte-identical across two separate render_check runs."
+    },
+    "grey128": {
+      "crowd_vs_hero_default_pct": 2.259,
+      "v9_warden_pct": 2.259,
+      "method": "/tmp/w8/grey.py, render_check + pixdiff (unchanged)"
+    },
+    "spec_audit": "same regex flags as v9 (historical wording carried in HAND_TEST_SPEC.md; no tolerance loosening)",
+    "regressions_vs_v9": "none on hands/crate/budget/height/grey/poses/props/clip animation. Transfer 0.391 -> 0.482 (still <= 0.5). Margins are thin: crowd_vs_hero 0.054 pt under 3%, transfer 0.018 pt under 0.5% (README Limits)."
+  },
+  "renders_audit_copy": {
+    "dir": "/workspace/havenline-audit/evidence/41b63e7ec74a5a915d3dd217cca85efc7ddbe203/",
+    "files": {
+      "crowd_bad_uv.png": {
+        "sha256": "aa1a9e0b4094693578907f31d8edbc89a0d617638a1c48279e180bf979454f2c",
+        "bytes": 31814
+      },
+      "crowd_default.png": {
+        "sha256": "f1393b73721c12f1e3763806805f3532b43ebae25bbe355fcde402ebdf192b60",
+        "bytes": 231163
+      },
+      "crowd_lossless.png": {
+        "sha256": "cbd4b370ccd7160087b4a1945b5abdbd67b6f81595e7b90b7d2f4229de8bc40d",
+        "bytes": 233620
+      },
+      "diff_blotch.png": {
+        "sha256": "2fffacf6bdbb48329f9fa8b7e59a9a11ca1cfe5ab20fdd9f96dee8cc3d28db1a",
+        "bytes": 367828
+      },
+      "diff_crowd_blotch.png": {
+        "sha256": "091fe1f9ba151d11615c5a2d9477aeb58adba44a062dd1da38d36efef64d7394",
+        "bytes": 364106
+      },
+      "diff_crowd_vs_hero.png": {
+        "sha256": "248e49d321ae5877afdc1d875e75f3b4438b456d5c634b6ecc9662b765bf95a6",
+        "bytes": 374894
+      },
+      "hero_default.png": {
+        "sha256": "24aab205c6bea8108a0e358793ba33931f4b43dc4abd061dee8124c5b27f1ec9",
+        "bytes": 233729
+      },
+      "hero_lossless.png": {
+        "sha256": "126b16de4abbb93b1c4d037ae8e0f43aba3b8841c8f64dbd0f736dab21479b68",
+        "bytes": 233026
+      },
+      "crowd_check.json": {
+        "sha256": "1abab07a4704294f4e7f7f5432d2f94e55b9a829133ff504e25ffe2cf0a3b61d",
+        "bytes": 518
+      },
+      "pixdiff.json": {
+        "sha256": "a492652e9b0ba7112ed83470d237870039b542997cb1aa0b512199b7ca6f8a5a",
+        "bytes": 283
+      },
+      "pixdiff_grey128.json": {
+        "sha256": "3dd7a5cd98ac17be3fb9e74d1dc76b2b10ac11111bc1c83f21b6c0371a0e5489",
+        "bytes": 278
+      }
+    },
+    "private_copy": "/home/box/havenline-private/c1-cleanup-2026-12-02/media/"
   }
 }

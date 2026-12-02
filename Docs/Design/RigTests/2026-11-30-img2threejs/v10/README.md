@@ -10,7 +10,9 @@ v10 = v9 (`../v9/`, candidate e4d154f3, binding a5f9b960) with the same hero and
 2. **Crowd walk/run/idle** are the v9 clips with only the base-colour image swapped. Animation, nodes, IBMs, mesh, UVs, weights, normal and MR are byte-identical to v9 (`evidence/anim_identity_v10.json`).
 3. No hero UV repack: blotch passes provisionally on ETC2/ASTC.
 
-## Numbers (local runs of Warden's unchanged scripts)
+Binding: SCORE_BINDING.json (candidate 41b63e7e); renders + SHA256SUMS off-repo at `/workspace/havenline-audit/evidence/41b63e7ec74a5a915d3dd217cca85efc7ddbe203/`.
+
+## Numbers (local runs of Warden's unchanged scripts; prestage reproduces them)
 | Metric | v9 | v10 | Bar |
 |---|---|---|---|
 | Crowd vs hero, default import, Δ>40 | 4.675% | **2.946%** (2,646 / 89,805 px) | ≤ 3% |

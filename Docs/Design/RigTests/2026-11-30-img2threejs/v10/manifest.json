@@ -177,7 +177,55 @@
     "paid_apis_or_credits_used": false
   },
   "renders_off_repo": {
-    "dir": "/workspace/havenline-audit/evidence/<candidate sha>/ (filled in by the SCORE_BINDING commit)"
+    "dir": "/home/box/havenline-private/c1-cleanup-2026-12-02/media/",
+    "audit_copy": "/workspace/havenline-audit/evidence/41b63e7ec74a5a915d3dd217cca85efc7ddbe203/",
+    "what": "Warden prestage render_check.sh output for rigged_v10 + rigged_crowd_v10 (3840x2160, ortho 6.5, offset (7,11,11), DEFAULT import + lossless reference), diffs, crowd_check and grey-128 pixdiff",
+    "files": {
+      "crowd_bad_uv.png": {
+        "sha256": "aa1a9e0b4094693578907f31d8edbc89a0d617638a1c48279e180bf979454f2c",
+        "bytes": 31814
+      },
+      "crowd_default.png": {
+        "sha256": "f1393b73721c12f1e3763806805f3532b43ebae25bbe355fcde402ebdf192b60",
+        "bytes": 231163
+      },
+      "crowd_lossless.png": {
+        "sha256": "cbd4b370ccd7160087b4a1945b5abdbd67b6f81595e7b90b7d2f4229de8bc40d",
+        "bytes": 233620
+      },
+      "diff_blotch.png": {
+        "sha256": "2fffacf6bdbb48329f9fa8b7e59a9a11ca1cfe5ab20fdd9f96dee8cc3d28db1a",
+        "bytes": 367828
+      },
+      "diff_crowd_blotch.png": {
+        "sha256": "091fe1f9ba151d11615c5a2d9477aeb58adba44a062dd1da38d36efef64d7394",
+        "bytes": 364106
+      },
+      "diff_crowd_vs_hero.png": {
+        "sha256": "248e49d321ae5877afdc1d875e75f3b4438b456d5c634b6ecc9662b765bf95a6",
+        "bytes": 374894
+      },
+      "hero_default.png": {
+        "sha256": "24aab205c6bea8108a0e358793ba33931f4b43dc4abd061dee8124c5b27f1ec9",
+        "bytes": 233729
+      },
+      "hero_lossless.png": {
+        "sha256": "126b16de4abbb93b1c4d037ae8e0f43aba3b8841c8f64dbd0f736dab21479b68",
+        "bytes": 233026
+      },
+      "crowd_check.json": {
+        "sha256": "1abab07a4704294f4e7f7f5432d2f94e55b9a829133ff504e25ffe2cf0a3b61d",
+        "bytes": 518
+      },
+      "pixdiff.json": {
+        "sha256": "a492652e9b0ba7112ed83470d237870039b542997cb1aa0b512199b7ca6f8a5a",
+        "bytes": 283
+      },
+      "pixdiff_grey128.json": {
+        "sha256": "3dd7a5cd98ac17be3fb9e74d1dc76b2b10ac11111bc1c83f21b6c0371a0e5489",
+        "bytes": 278
+      }
+    }
   },
   "previous_candidate": {
     "v9": {
