@@ -541,7 +541,7 @@ func restore(data: Variant) -> bool:
 	for product: String in product_bills:
 		if product_bills[product] != int(next_settlement.market.construction_products[product]): return false
 	if old_preview and next_settlement.level < 2: return false
-	if version < 18 and next_settlement.level == 2 and not old_preview and not Settlement.ready_to_continue(next_settlement, order): return false
+	if version < 18 and next_settlement.level == 2 and not old_preview and not Settlement.legacy_ready_to_continue(next_settlement, order): return false
 	for kind: String in Settlement.KINDS:
 		balances[kind] -= int(next_settlement.hoppers[kind]) + int(next_settlement.line_load[kind])
 	for kind: String in KINDS:

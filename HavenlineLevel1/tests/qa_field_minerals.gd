@@ -58,10 +58,13 @@ func old_profile(directory:String) -> void:
 	var state:=ledger.snapshot()
 	state.version=2
 	state.erase("legacy_level2")
-	for id: String in Rules.MACHINES.values() + Rules.LINES: state.paid.erase(id)
+	for id: String in state.paid.keys():
+		if not Rules.old_offers().has(id): state.paid.erase(id)
+	state.erase("legacy_full_orbit")
 	state.erase("legacy_prices")
 	state.erase("settlement")
-	for kind in Inventory.MINERALS:
+	for kind in Inventory.KINDS:
+		if kind in Inventory.ORIGINAL_KINDS: continue
 		state.stored.erase(kind)
 		state.carried.erase(kind)
 	var payload:=JSON.stringify(state)
@@ -91,6 +94,9 @@ func run() -> void:
 		return
 	if not Store.Profile.new().requested(args) and not FileAccess.file_exists(OS.get_user_data_dir().path_join("MINERAL-QA")):
 		push_error("Native mineral QA requires its own marked app-data directory.")
+		quit(2)
+		return
+	if "--mineral-migrate" in args and not preload("res://tests/qa_workshop_profile.gd").prepare(args):
 		quit(2)
 		return
 	var world=Scene.instantiate()

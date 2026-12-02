@@ -16,6 +16,11 @@ func run():
 	game.capture_directory="user://outpost-runtime-tests"
 	game.size=Vector2(1280,720)
 	root.add_child(game)
+	if not is_instance_valid(game.outpost_audio.wind) or not is_instance_valid(game.outpost_audio.fire):
+		push_error("Outpost audio setup failed. Bake and import the outpost fixtures before running this test.")
+		game.free()
+		quit(1)
+		return
 	game.set_process(false); game.set_physics_process(false)
 	check("Snow highlights reserve real tone-map headroom",is_equal_approx(game.environment.tonemap_white,6.0))
 	check("Actual game scene creates all four original crew actors",game.actors.size()==4)
