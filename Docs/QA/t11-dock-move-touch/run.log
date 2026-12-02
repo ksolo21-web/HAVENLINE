@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BEFORE [(360, 840), "Camp", -2, [P: (16.0, 583.8696), S: (465.0, 753.0)], (248.5, 966.8696), true, true, false]
+HIT ["home", [P: (30.0, 716.8696), S: (437.0, 96.0)], false]
+HIT ["accessibility", [P: (30.0, 817.8696), S: (437.0, 96.0)], false]
+HIT ["move", [P: (30.0, 918.8696), S: (437.0, 96.0)], true]
+HIT ["workshops", [P: (30.0, 1019.87), S: (437.0, 96.0)], false]
+HIT ["snow_garage", [P: (30.0, 1120.87), S: (437.0, 96.0)], false]
+HIT ["character_open", [P: (30.0, 1221.87), S: (437.0, 96.0)], false]
+CLOSE [P: (385.0, 583.8696), S: (96.0, 96.0)]
+AFTER ["", -2, -2, true, false]
+BEFORE [(720, 840), "Camp", -2, [P: (16.0, 94.43481), S: (465.0, 532.0)], (248.5, 407.4348), true, true, false]
+HIT ["home", [P: (30.0, 207.4348), S: (437.0, 76.0)], false]
+HIT ["accessibility", [P: (30.0, 288.4348), S: (437.0, 76.0)], false]
+HIT ["move", [P: (30.0, 369.4348), S: (437.0, 76.0)], true]
+HIT ["workshops", [P: (30.0, 450.4348), S: (437.0, 76.0)], false]
+HIT ["list_next", [P: (30.0, 531.4348), S: (437.0, 76.0)], false]
+CLOSE [P: (405.0, 94.43481), S: (76.0, 76.0)]
+AFTER ["", -2, -2, true, false]
+T11_BASIC_PLACEMENT {"checkpoint":{},"checks":{"(360, 840) Done closes and old finger is not retained":true,"(360, 840) Move equipment present in safe area":true,"(360, 840) a new finger can reopen Camp":true,"(360, 840) dock close restores gameplay without charging":true,"(360, 840) native dock touch opens layout and releases dock ownership":true,"(360, 840) opening release does not preview, move or spend":true,"(360, 840) opens Camp with touch":true,"(720, 840) Done closes and old finger is not retained":true,"(720, 840) Move equipment present in safe area":true,"(720, 840) a new finger can reopen Camp":true,"(720, 840) dock close restores gameplay without charging":true,"(720, 840) native dock touch opens layout and releases dock ownership":true,"(720, 840) opening release does not preview, move or spend":true,"(720, 840) opens Camp with touch":true,"Large UI enabled":true},"pid":17}
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
