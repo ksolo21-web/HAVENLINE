@@ -1,0 +1,29 @@
+[
+  {
+    "checkpoint": {
+      "distance": 1.20000016689301,
+      "new_target": "(2.84, 1.088, -8.925)",
+      "old_target": "(1.64, 1.088, -8.925)"
+    },
+    "checks": {
+      "cleared restock re-enables the same preview without moving": true,
+      "native restock commits one meal and starts the flight": true,
+      "only the baseline still targets the old site": true,
+      "paid counter moved and no additional food or proceeds were minted": true,
+      "preview is eligible before restock": true,
+      "preview reflects late restock before button press": true,
+      "preview targets the same legal coordinate in either build": true,
+      "release revalidates late restock and blocks without moving": true,
+      "restock drains and the meal is visible and counted once at new counter": true,
+      "restock has no active sale to block placement": true
+    },
+    "pid": 13
+  },
+  {
+    "checkpoint": {},
+    "checks": {
+      "cold load keeps the moved counter and single meal": true
+    },
+    "pid": 28
+  }
+]

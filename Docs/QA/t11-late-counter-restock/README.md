@@ -1,0 +1,7 @@
+# Counter restock begins after Camp Move preview
+
+Base runtime: PR #117 `2d0dc4932bfaf3694cb1fc43d467539c094297b3`. Previously tested two-file overlay: evidence commit `daf99cafa39636edab5a1ad5052b056afdc27185` (see its `t11-counter-restock-guard/candidate.patch`). This folder publishes regression evidence, not a production patch.
+
+The test opens a legal preview before issuing a native meal restock. With the earlier overlay the preview still appears enabled until press, but confirmation correctly refuses to move. The local follow-up refreshes the preview when incoming meal state changes and no pointer is captured, showing the reason before press. When the flight settles, the identical preview re-enables; a deliberate Enter then moves the counter. The save reopens with one visible/recorded meal, and no extra stock or proceeds. This is desktop headless evidence, not device or independent review.
+
+Each JSON lists 10 write assertions and the separate cold-read assertion. The preview assertion tests enabled in the old variant, disabled in the follow-up; the shared touch assertion checks the observed blocked result and conserved state, not that the same branch of the input code ran. Source and runner are included. Run from an imported exact-base project with the earlier overlay via `bash run.sh /path/to/HavenlineLevel1 --fixed`. The follow-up uses `--fixed --proactive` with the local HUD-only patch (SHA-256 `e1b0bfa90212d2f867868b27a5c842f562a0411e705f1e46cedba267819becd6`), held pending review. No PR or workflow changed.
