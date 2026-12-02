@@ -1,0 +1,56 @@
+{
+  "write": {
+    "checkpoint": {
+      "sha": "12a7217bfdf19f7e3a7ef619c6552a54b9b559448d5e1afc360b1e5f5c550ed9"
+    },
+    "checks": {
+      "legacy native save contains paid camp, resources, gate and live quiet clock": true
+    },
+    "pid": 12
+  },
+  "legacy": {
+    "checkpoint": {
+      "blocked": false,
+      "camp": true,
+      "error": "",
+      "gate": 25,
+      "remaining": 3175.0,
+      "sha": "12a7217bfdf19f7e3a7ef619c6552a54b9b559448d5e1afc360b1e5f5c550ed9",
+      "wood": 4
+    },
+    "checks": {
+      "loaded old camp and exact clock only if legacy timer is admitted": true
+    },
+    "pid": 28
+  },
+  "constants_only": {
+    "checkpoint": {
+      "blocked": true,
+      "camp": true,
+      "error": "Saved world state could not be restored.",
+      "gate": 26,
+      "remaining": 1200.0,
+      "sha": "12a7217bfdf19f7e3a7ef619c6552a54b9b559448d5e1afc360b1e5f5c550ed9",
+      "wood": 4
+    },
+    "checks": {
+      "loaded old camp and exact clock only if legacy timer is admitted": true
+    },
+    "pid": 44
+  },
+  "compat_fixture": {
+    "checkpoint": {
+      "blocked": false,
+      "camp": true,
+      "error": "",
+      "gate": 25,
+      "remaining": 3175.0,
+      "sha": "12a7217bfdf19f7e3a7ef619c6552a54b9b559448d5e1afc360b1e5f5c550ed9",
+      "wood": 4
+    },
+    "checks": {
+      "loaded old camp and exact clock only if legacy timer is admitted": true
+    },
+    "pid": 60
+  }
+}

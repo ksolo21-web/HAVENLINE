@@ -1,0 +1,7 @@
+# Quiet timer retune vs full native save restore
+
+Follow-up to the component characterization at `d7706cccb8c9e5bd262ddfd042711108fa3f2f3f`. Native Godot 4.7.2, unmodified Level 1 writer from PR #117 `2d0dc4932bfaf3694cb1fc43d467539c094297b3`. A test generated a disposable full checkpoint with 3,175 seconds remaining, a 25/26 HP east gate, a paid camp and 4 carried wood. No player save was read, uploaded or touched.
+
+The exact same save bytes were independently opened by three processes. Exact legacy control reopened with those values. A disposable variant changing only the new repeat scheduling bounds reported `Saved world state could not be restored.` and blocked persistence, leaving the original file hash intact. The separate restore-bound fixture opened with the full 3,175 seconds, 25 HP gate, and 4 wood intact. Evidence contains observations and original source probe; it is not an official v17→v18 migration, release, or protected code change.
+
+For replay, build two disposable copies from the exact native checkout using the director transformations in the parent component evidence. Launch `probe.gd` with `--t11-place-write` on the exact base and `--t11-place-read` in each variant, with `--constants-only` just for the expected rejection. The profile must be an isolated `/tmp/havenline-l1-v3-XXXXXX` directory with the native QA sentinel and be copied before each read. Make fresh scheduling and accepted historical countdown bounds independent in the authorized integration; verify a second reopen in the proper loader migration.
