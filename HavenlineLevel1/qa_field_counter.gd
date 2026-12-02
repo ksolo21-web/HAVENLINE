@@ -6,8 +6,15 @@ const FieldEnvironment = preload("res://field_environment.gd")
 
 const Market = preload("res://field_market.gd")
 
+# This isolated counter has no conveyor or in-flight deliveries.
+class EmptyExchange extends RefCounted:
+	func incoming_at(_destination: String, _kind: String) -> int:
+		return 0
+
 class TestHost extends Node3D:
 	var field_env = FieldEnvironment.new()
+	var river: Node3D
+	var settlement_loop := {"conveyors":null, "exchange":EmptyExchange.new()}
 	var actor := Node3D.new()
 	var inventory := {"settlement":{"cooked":0,"served":0,"held_meal":0,"counter_stock":0,"market":Market.EMPTY.duplicate(true)}}
 	var calls := []
@@ -86,6 +93,8 @@ func _initialize() -> void:
 func run() -> void:
 	root.add_child(host)
 	host.add_child(host.field_env)
+	host.field_env.world = host
+	host.field_env.set_process(false)
 	host.field_env.add_child(host.field_env.buy_anchor)
 	host.field_env.add_child(host.field_env.upgrade_anchor)
 	# This counter-only fixture skips building the hearth and must own its unused fire node.
@@ -103,7 +112,7 @@ func run() -> void:
 	for i in 4: counter.set_active(true,0)
 	simulate(7.)
 	check("three physical waiting bodies",counter.queue.size()==3 and sighted(1))
-	check("authored visitors have both actual palms",counter.queue[0].right != null and counter.queue[0].left != null and counter.queue[0].body.identity != counter.queue[1].body.identity)
+	check("authored visitors have both actual palms",counter.queue.size() >= 2 and counter.queue[0].right != null and counter.queue[0].left != null and counter.queue[0].body.identity != counter.queue[1].body.identity)
 	check("waiting guest alone cannot collect a payment",not counter.awaiting_payment(1))
 	var outside := true
 	for i in range(counter.queue.size()):
@@ -122,7 +131,7 @@ func run() -> void:
 	simulate(.45)
 	check("unstaffed worktop settles physical goods and payment once",host.calls==[1] and counter.sale_committed and is_instance_valid(counter.cash))
 	simulate(1.)
-	check("self-service retires first guest with the purchased food",counter.queue[0].order==2 and not counter.leaving.is_empty() and counter.leaving[0].food.size()==1)
+	check("self-service retires first guest with the purchased food",not counter.queue.is_empty() and counter.queue[0].order==2 and not counter.leaving.is_empty() and counter.leaving[0].food.size()==1)
 	simulate(7.)
 	check("no duplicate payment or diner",host.calls==[1] and counter.leaving.is_empty() and sighted(2))
 	counter.set_active(false,1)

@@ -127,9 +127,7 @@ func run() -> void:
 	if not out.is_empty():
 		var file:=FileAccess.open(out.path_join("worker-audit.json"),FileAccess.WRITE)
 		file.store_string(JSON.stringify({"errors":errors,"states":samples,"token":physical_token,"remaining":remaining},"  "))
-	if errors.is_empty():
-		game._close_field()
-	else:
-		game.sound.stop_playback()
-		await create_timer(.28).timeout
-		quit(1)
+	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self,game)
+	game.queue_free()
+	await process_frame
+	quit(int(not errors.is_empty()))
