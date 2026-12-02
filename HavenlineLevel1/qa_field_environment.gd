@@ -27,6 +27,9 @@ func _stock_fits(counts: Dictionary) -> bool:
 		var expected := mini(counts[kind], maxi(1,floori(.46 / height)))
 		if pool.size() != expected or world.inventory.stored[kind] != counts[kind]:
 			return false
+		# A full fuel can is taller than the stack budget and occupies its
+		# bay alone. The other packets must stay inside the stack height.
+		var display_height := maxf(.46, height) if kind == "fuel" else .46
 		for index in pool.size():
 			var unit: Node3D = pool[index]
 			var meshes: Array[AABB] = []
@@ -34,7 +37,7 @@ func _stock_fits(counts: Dictionary) -> bool:
 			if not unit.visible or unit.get_parent() != world.depot.bins[kind] or meshes.is_empty():
 				return false
 			for box in meshes:
-				if box.position.y < -.001 or box.end.y > .461:
+				if box.position.y < -.001 or box.end.y > display_height+.001:
 					return false
 	return true
 
@@ -91,15 +94,17 @@ func run() -> void:
 	checks["spend originates at visible shelf mesh"] = debit.from=="storage" and debit.mesh.global_position.is_equal_approx(displayed.global_position) and debit.mesh.scale.is_equal_approx(displayed.scale)
 	world.carry.advance(.35)
 	checks["shelf empties and east expansion receives exactly one unit"] = world.inventory.stored.wood==0 and world.inventory.paid.expansion_2.wood==1 and world.depot.labels.wood.text=="0" and not displayed.visible
-	var counts := {"wood":1000000,"stone":100001,"meat":101,"coal":1123,"slate":8900,"metal":999999}
+	var counts := {"wood":1000000,"stone":100001,"meat":101,"coal":1123,"slate":8900,"metal":999999,"fuel":65,"crude_oil":42}
 	world.inventory.stored.merge(counts,true)
 	world.depot.refresh(true)
 	world.carry.sync()
-	checks["overflow stock uses the full shelf height without clipping its header or changing the balance"] = _stock_fits(counts)
-	# The ledger counts bundles, while both stock readouts show raw material units.
+	checks["overflow stock stays within its display height and preserves the whole balance"] = _stock_fits(counts)
+	# The depot expands raw bundles into ten units and shows fluid quantities as singles.
 	checks["bay labels show the largest supported balance without rounding up"] = world.depot.labels.wood.text=="10000k" and world.depot.labels.stone.text=="1000k+" and world.depot.labels.coal.text=="11k+"
 	var hint:String=world.depot.hint()
-	checks["apron HUD retains exact raw units for all six resources"] = world.Inventory.KINDS.all(func(k):return hint.contains("%d %s"%[counts[k]*10,world.Inventory.TITLES[k].to_lower()]))
+	checks["apron HUD retains exact units for every resource"] = world.Inventory.KINDS.all(func(k):
+		var expected: int = counts[k] if k in ["fuel","crude_oil"] else counts[k]*10
+		return hint.contains("%d %s"%[expected,world.Inventory.TITLES[k].to_lower()]))
 	world.inventory.stored.wood=100000
 	world.inventory.stored.meat=10
 	world.depot.refresh(true)
@@ -108,6 +113,10 @@ func run() -> void:
 	world.depot.refresh(true)
 	camp.set_upgrade_payment({"stone":0,"meat":0})
 	checks["paid upgrade retires its ground inlay"] = not camp.upgrade_anchor.is_visible_in_tree()
+	# The isolated gate walk has no combat tick to move a wolf out of the lane.
+	for wolf in world.enemies.duplicate():
+		world.encounters._remove(wolf)
+	await physics_frame
 	for gate in world.gates:
 		var outside: Vector3 = gate.global_basis.z.normalized()
 		var at: Vector3 = gate.global_position

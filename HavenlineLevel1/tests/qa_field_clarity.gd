@@ -56,7 +56,7 @@ func run() -> void:
 	field.context.descriptor={"kind":"gather","id":"clarity_source_removed","state":"active"}
 	check("unregistered focus cannot name another source",field.context.feedback(field).is_empty())
 	field.context.descriptor={"kind":"gather","id":field.fuel_salvage.ID,"state":"active"}
-	check("fuel retains separate work label",field.context.feedback(field)=="Salvage fuel")
+	check("crude oil retains its extraction label",field.context.feedback(field)=="Extract crude oil")
 	field.context.descriptor={"kind":"enemy","id":"wolf","state":"active"}
 	check("hostile focus retains priority",field.context.feedback(field)=="Defending")
 	for id:String in ["center_hearth","expansion_1","storage_wood"]:pay(id)
@@ -195,7 +195,7 @@ func run() -> void:
 		check("second hit keeps threat "+entry[1],hud.threat_chip.visible and hud.damage_text.accessibility_name=="2 damage received")
 		records[entry[1]]={"threat_rect":str(a),"damage_rect":str(b),"screen":str(root.size)}
 		await shot("threat-damage-"+entry[1])
-	# This open Fold portrait has a 243.09 px rail anchor and needs 244 px to clear the identity.
+	# The Fold portrait rail is too narrow for the tracked name at Large UI size.
 	root.size=Vector2i(1968,2184)
 	if not field.access.values.large_ui:field.change_accessibility("large_ui")
 	await process_frame
@@ -209,9 +209,9 @@ func run() -> void:
 		hud.reflow()
 		compass.refresh()
 		var panel:Rect2=compass.get_global_rect()
-		var wanted_y:=ceilf(hud.counts_area.end.y+8.)
+		var expected:=Vector2(roundf(hud._safe_rect().position.x),roundf(hud.objective.get_global_rect().end.y+8.))
 		var rail:float=hud.counts_area.end.x-compass.size.x
-		check("Fold7 inner portrait Large %.1fx clears physical contact lane"%zoom,compass.visible and compass.label.text.begins_with("Storehouse") and floori(rail)==243 and panel.position==Vector2(244.,wanted_y) and panel.position.x-hud.plate.get_global_rect().end.x>=8. and hud._safe_rect().encloses(panel) and not panel.intersects(hud.objective.get_global_rect()) and not panel.intersects(hud.counts_area))
+		check("Fold7 inner portrait Large %.1fx clears physical contact lane"%zoom,compass.visible and compass.label.text.begins_with("Storehouse") and rail<hud.plate.get_global_rect().end.x+8. and panel.position==expected and not panel.intersects(hud.plate.get_global_rect()) and hud._safe_rect().encloses(panel) and not panel.intersects(hud.objective.get_global_rect()) and not panel.intersects(hud.counts_area))
 		records["fold7_inner_large_%.1f"%zoom]={"panel":str(panel),"objective":str(hud.objective.get_global_rect()),"rail_x":rail,"identity":str(hud.plate.get_global_rect()),"canvas":str(root.get_visible_rect().size)}
 	# A wider genuine tracked name cannot fit below this rail and retains the left lane.
 	hud.camp_dock.tracking_name="Reinforced storage house loading apron"

@@ -5,6 +5,7 @@ const Ledger = preload("res://field_inventory.gd")
 const Carry = preload("res://field_carry.gd")
 const Art = preload("res://field_art.gd")
 const Zoom = preload("res://orbit_camera.gd")
+const CAMERA_OFFSET = preload("res://opening.gd").AUTHORED_CAMERA_OFFSET
 var failures: Array[String] = []
 var minimum_joint_depth := INF
 var checked_joints := 0
@@ -43,6 +44,7 @@ func margin(kind: String) -> float:
 	return edge/view.size.y
 
 func capacity_at_crown(kind: String) -> int:
+	if Ledger.Kinds.is_fluid(kind): return 1
 	var seat := carry._pack_position(kind, 0).y
 	var packet_height := Art.unit_extents(kind).y
 	var layers := floori((Carry.PACK_TOP - seat + .0001) / packet_height)
@@ -57,13 +59,17 @@ func check_distinct_bays() -> void:
 			if not packet.visible: continue
 			var size: Vector3 = carry.measured[kind]
 			var box := packet.transform * AABB(Vector3(-size.x*.5, 0, -size.z*.5), size)
-			var floor_rect := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 			for other_kind: String in footprint:
 				if other_kind != kind:
-					for other_rect: Rect2 in footprint[other_kind]:
-						check(not floor_rect.intersects(other_rect), kind + " occupies a physically separate bay from " + other_kind)
+					for other_box: AABB in footprint[other_kind]:
+						# Ordinary bundles need separate floor lanes; canisters occupy lower mounts.
+						var overlaps:=box.intersects(other_box)
+						if not Ledger.Kinds.is_fluid(kind) and not Ledger.Kinds.is_fluid(other_kind):
+							var lane:=Rect2(box.position.x,box.position.z,box.size.x,box.size.z)
+							overlaps=lane.intersects(Rect2(other_box.position.x,other_box.position.z,other_box.size.x,other_box.size.z))
+						check(not overlaps, kind + " occupies a physically separate bay from " + other_kind)
 			if not footprint.has(kind): footprint[kind] = []
-			footprint[kind].append(floor_rect)
+			footprint[kind].append(box)
 
 # A centerline leaving the inserted timber end must cross a real triangle
 # of the neighboring timber inside the tolerance. Bounds overlap is insufficient.
@@ -101,7 +107,7 @@ func run() -> void:
 	view.add_child(actor)
 	view.add_child(camera)
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
-	camera.position=Vector3(7,11,11)
+	camera.position=CAMERA_OFFSET
 	camera.look_at(Vector3.ZERO)
 	camera.current=true
 	book.configure({"buy":{"wood":3,"stone":2}})
@@ -115,19 +121,26 @@ func run() -> void:
 	carry.define_receiver("buy",bin)
 	for format_: Vector2i in [Vector2i(1280,720),Vector2i(720,1280)]:
 		view.size=format_
+		camera.keep_aspect=Camera3D.KEEP_WIDTH if format_.y>format_.x else Camera3D.KEEP_HEIGHT
 		for ratio: float in [1.,2.]:
 			zoom.set_ratio(camera,ratio)
 			for amount: int in [3,12,37,42,1000000]:
 				for kind: String in Ledger.KINDS: book.carried[kind]=amount
 				carry.sync()
 				var lowest := 1.0
+				var overflow_clear:=true
 				for pose: float in [0.,.85,3.14,4.71]:
 					actor.rotation.y=pose
 					actor.position=Vector3(.20*sin(pose),0,.30*cos(pose))
+					camera.position=actor.position+CAMERA_OFFSET
 					carry.advance(1./60.)
 					for kind in Ledger.KINDS:
 						var item := top(kind)
-						lowest=minf(lowest,margin(kind))
+						var headroom:=margin(kind)
+						lowest=minf(lowest,headroom)
+						if headroom<Carry.TOP_MARGIN:
+							# The viewport clamp always retains one visible layer per occupied bay.
+							overflow_clear=overflow_clear and ratio>1. and visible_count(kind)==(2 if kind=="wood" else 1)
 						check(item != null and item.global_position.is_equal_approx(carry._place("carry",kind,amount-1)),kind+" visible representative")
 						var shown := visible_count(kind)
 						var capacity := mini(amount, capacity_at_crown(kind))
@@ -136,19 +149,22 @@ func run() -> void:
 							check(shown == capacity, kind+" uses the available shelf space at baseline zoom")
 						var geometry_top:float = item.position.y+carry.measured[kind].y
 						check(geometry_top<=Carry.PACK_TOP+.001,kind+" keeps the top of the actual mesh at the standing keeper's crown")
-						if amount>=37:
+						if Ledger.Kinds.is_fluid(kind):
+							check(shown==1 and item.position.is_equal_approx(Carry.FUEL_MOUNT if kind=="fuel" else Carry.OIL_MOUNT),kind+" uses its single canister mount")
+						elif amount>=37:
 							check(geometry_top+carry.tier_height[kind]>Carry.PACK_TOP-.01 or ratio>1.,kind+" fills its physical bay before grouping surplus")
 						check(book.carried[kind]==amount,kind+" count unchanged")
 						check(carry.pieces["carry/"+kind].size()<(75 if kind in Ledger.ORIGINAL_KINDS else 200),kind+" bounded pool")
 					check(top("wood").position.x < top("stone").position.x, "wood and stone occupy separate columns")
 					check_distinct_bays()
 
-				check(lowest>=.20,"full rack clears the objective area across views and turns")
+				check(overflow_clear,"all optional layers clear the objective area across views and turns")
 				var drawn := {}
 				for kind in Ledger.KINDS: drawn[kind]=visible_count(kind)
 				cases.append({"viewport":str(format_),"zoom":ratio,"logical":amount,"visible":drawn,"min_headroom":snappedf(lowest,.001)})
 	# A camera-only zoom update while stationary must preserve the bounded pool.
 	view.size=Vector2i(1280,720)
+	camera.keep_aspect=Camera3D.KEEP_HEIGHT
 	zoom.set_ratio(camera,1.)
 	carry.advance(.02)
 	var full := visible_count("wood")
@@ -185,7 +201,9 @@ func run() -> void:
 	carry.sync()
 	var wood: Array = carry.pieces["carry/wood"]
 	check(wood[0].position.x < 0 and wood[1].position.x > 0 and is_equal_approx(wood[0].position.y, wood[1].position.y), "pure timber uses paired courses")
-	check(absf(sin(wood[0].rotation.y)) < .001 and wood[2].position.y > wood[0].position.y, "timber course presents broad bark faces")
+	check(absf(sin(wood[0].rotation.y)) < .001 and visible_count("wood")==mini(6,capacity_at_crown("wood")), "timber course presents broad bark faces")
+	if visible_count("wood")>2:
+		check(wood[2].position.y>wood[0].position.y,"a second timber course sits above the first")
 	var old_pos: Vector3 = wood[1].position
 	check(carry.pickup("switch-to-mixed", "stone", Vector3(2,0,1), .85), "typed stone pickup reserves the other column")
 	var entering: Dictionary = carry.flights[0]
@@ -222,24 +240,26 @@ func run() -> void:
 			book.carried[removed] = 3
 			carry.sync()
 		combinations += 1
-	check(combinations == 63, "all fifteen pairs and all six material families exercised")
-	# Rebuild all six different stacks from actual earned tokens, then unload
+	check(combinations == (1 << Ledger.KINDS.size())-1, "all nonempty subsets exercised")
+	# Rebuild the ground-pickup stacks from actual earned tokens, then unload
 	# just the top packet of each type before restoring an independent ledger.
+	var pickup_kinds:=Ledger.KINDS.duplicate()
+	pickup_kinds.erase("fuel")
 	book = Ledger.new()
 	book.configure({"buy":{"wood":3,"stone":2}})
 	carry.inventory = book
-	for kind: String in Ledger.KINDS:
+	for kind: String in pickup_kinds:
 		carry.define_storage(kind, bin)
 		for i in 3:
 			check(carry.pickup("mixed-%s-%d" % [kind,i],kind,bin.position), kind+" pickup earned")
 			carry.advance(.5)
 		check(book.carried[kind] == 3 and visible_count(kind) == mini(3, capacity_at_crown(kind)), kind+" three receipts and all fitting packets seated")
-	for kind: String in Ledger.KINDS:
+	for kind: String in pickup_kinds:
 		var departing := top(kind).global_transform
 		check(carry.deposit_storage(kind),kind+" deposit dispatched")
 		check(carry.flights.size()==1 and carry.flights[0].mesh.global_transform.is_equal_approx(departing),kind+" deposit starts at top of its bay")
 		carry.advance(.5)
-		check(visible_count(kind)==2 and book.carried[kind]==2 and book.stored[kind]==1,kind+" balances after one deposit")
+		check(visible_count(kind)==mini(2,capacity_at_crown(kind)) and book.carried[kind]==2 and book.stored[kind]==1,kind+" balances after one deposit")
 	var restored_book := Ledger.new()
 	restored_book.configure(book.costs)
 	check(restored_book.restore(book.snapshot()),"six-type earned inventory restores")
@@ -247,8 +267,8 @@ func run() -> void:
 	view.add_child(restored_carry)
 	restored_carry.setup(restored_book,actor,Art.make)
 	restored_carry.set_physics_process(false)
-	for kind: String in Ledger.KINDS:
-		for i in 2:
+	for kind: String in pickup_kinds:
+		for i in visible_count(kind):
 			var original: Node3D = carry.pieces["carry/"+kind][i]
 			var reloaded: Node3D = restored_carry.pieces["carry/"+kind][i]
 			check(reloaded.visible and reloaded.transform.is_equal_approx(original.transform),kind+" reload preserves physical packet and heading")

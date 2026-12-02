@@ -13,9 +13,9 @@ import tempfile
 import time
 
 SUITES = (
-    'qa_storage_house_art','qa_field_minerals','qa_field_mineral_art','qa_mining_return',
+    'qa_storage_house_art','tests/qa_field_minerals','tests/qa_field_mineral_art','qa_mining_return',
     'tests/world_landscape_qa','qa_field_progression','qa_field_inventory','qa_field_stock_limits',
-    'qa_field_save','qa_field_purchase_scene','qa_world_lifecycle','qa_encounter_waves',
+    'tests/qa_field_save','qa_field_purchase_scene','qa_world_lifecycle','qa_encounter_waves',
     'qa_world_session_resume','qa_world_orbit','qa_world_perimeter','qa_field_tracks_tower',
     'qa_field_environment','qa_field_forest','qa_world_combat','qa_field_landmark_scale',
     'qa_tree_return','qa_field_pack_bounds','qa_field_counter','qa_field_lakeshore',
@@ -41,6 +41,25 @@ def verify_manifest(project, manifest, commit):
         if digest(project / name) != expected:
             raise RuntimeError("Source changed: " + name)
     return {"sha256":digest(manifest),"checked_files":len(receipt["files"])}
+
+def dummy_renderer_errors(lines):
+    """Retain the native site and script caller of each failing Dummy-renderer diagnostic."""
+    result = []
+    for index, message in enumerate(lines[:-1]):
+        if not message.startswith("ERROR:"):
+            continue
+        site = lines[index + 1].strip()
+        if not site.startswith("at: ") or "(servers/rendering/dummy/" not in site:
+            continue
+        stack = []
+        if index + 2 < len(lines) and lines[index + 2].strip().startswith("GDScript backtrace"):
+            frame = index + 3
+            while frame < len(lines) and re.match(r"\s+\[\d+\]", lines[frame]):
+                stack.append(lines[frame].strip())
+                frame += 1
+        result.append(dict(line=index + 1, message=message, site=site, script_stack=stack))
+    return result
+
 
 def execute(project, name, output):
     base=name.split('/')[-1]
@@ -82,6 +101,7 @@ def execute(project, name, output):
             fixtures={'graph':'Build9-raw-in-flight.json','pressure':'Build9-settled.json',
                       'relocate':'Build9-raw-in-flight.json','legacy':'Build9-serial-upgrade-in-flight.json'}
             cmds=[primary+['--connection='+mode] for mode in modes]
+        fixture_dir = Path(__file__).resolve().parent / 'Fixtures'
         demonstration_fixtures = {4:"Build8-cooker-only.json"} if base == "qa_paid_conveyors" else {}
         if base == 'qa_shelf_walk':
             cmds = [primary + ['--walk-shelf=' + mode] for mode in ('full', 'money', 'cold', 'starter')]
@@ -97,24 +117,27 @@ def execute(project, name, output):
             demonstration_fixtures = {0:'Build9-settled.json', 1:'Build9-settled.json', 2:'Build8-paid-workshops.json'}
         if base == 'qa_conveyor_cash_retry':
             cmds = [primary+['--lock'], primary+['--retry']]
+            fixture_dir = Path(__file__).resolve().parents[2] / 'Connected-Camp-2026-11-27/Conveyors/Fixtures'
             demonstration_fixtures = {0:'Before-customer-two.json'}
+        # The carry stress case persists 2,500 refinery batches through the real save path.
+        timeout_seconds = 1800 if base == "qa_player_carry_capacity" else 300
         for i,command in enumerate(cmds):
             if i in demonstration_fixtures:
-                fixture = Path(__file__).resolve().parent / 'Fixtures' / demonstration_fixtures[i]
+                fixture = fixture_dir / demonstration_fixtures[i]
                 shutil.copyfile(fixture, Path(private)/'field-inventory-v1.json')
             if base=='qa_connected_camp_lines' and modes[i] in fixtures:
                 source=Path(__file__).resolve().parent/'Fixtures'/fixtures[modes[i]]
                 shutil.copyfile(source,Path(private)/'field-inventory-v1.json')
             with subprocess.Popen(command,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True) as proc:
                 try:
-                    output_bytes, _ = proc.communicate(timeout=300)
+                    output_bytes, _ = proc.communicate(timeout=timeout_seconds)
                     exit_code = proc.returncode
                 except subprocess.TimeoutExpired:
                     # Some save-migration cases launch another Godot process. End
                     # the entire disposable test and keep the actual engine output.
                     os.killpg(proc.pid, signal.SIGKILL)
                     output_bytes, _ = proc.communicate()
-                    output_bytes += b"\nERROR: Test exceeded 300 seconds.\n"
+                    output_bytes += f"\nERROR: Test exceeded {timeout_seconds} seconds.\n".encode()
                     exit_code = 124
             text=output_bytes.decode(errors="replace")
             log=output/f'{base}-{i+1}.log'
@@ -125,9 +148,11 @@ def execute(project, name, output):
                 if start<0:continue
                 try:metrics.append(json.loads(line[start:]))
                 except ValueError:pass
-            errors=[l for l in text.splitlines() if re.search('SCRIPT ERROR|Parse Error|ERROR:',l)]
-            warnings=[l for l in text.splitlines() if l.startswith('WARNING:')]
+            lines = text.splitlines()
+            errors=[l for l in lines if re.search('SCRIPT ERROR|Parse Error|ERROR:',l)]
+            warnings=[l for l in lines if l.startswith('WARNING:')]
             result.append(dict(exit_code=exit_code,errors=errors,warnings=warnings,
+                               dummy_renderer_errors=dummy_renderer_errors(lines),
                                log=log.name,log_sha256=digest(log),summary=metrics))
         return base,result
 
@@ -136,7 +161,8 @@ def main():
     ap.add_argument('project',type=Path);ap.add_argument('commit');ap.add_argument('out',type=Path)
     ap.add_argument('--manifest',type=Path)
     ap.add_argument('--jobs',type=int,choices=(1,2),default=1)
-    ap.add_argument('--only',nargs='+',choices=SUITES)
+    ap.add_argument('--only',nargs='+',choices=SUITES,
+                    type=lambda name: 'tests/' + name if name in ('qa_field_minerals','qa_field_mineral_art','qa_field_save') else name)
     ap.add_argument('--resume',action='store_true',help='Reuse verified passing receipts from this source and runner.')
     args=ap.parse_args()
     if (args.only or args.resume) and not args.manifest:
