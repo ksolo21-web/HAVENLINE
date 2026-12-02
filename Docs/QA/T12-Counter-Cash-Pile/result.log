@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{"sales_balance_and_visible_notes":[[1,1],[2,2],[3,2],[4,2],[5,2]],"sha":"f5584e2b8c922bd6e7230226ac28168ae31c6ee930eed0f9daec9894ff9f81f2"},"checks":{"five actual sales complete and conserve stock and proceeds":true,"native starting checkpoint: five meals, no proceeds":true,"visible counter pile stops growing after two units":true},"pid":13}
+WARNING: 17 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{"balance":5,"sha":"f5584e2b8c922bd6e7230226ac28168ae31c6ee930eed0f9daec9894ff9f81f2","visible_notes":2},"checks":{"cold process preserves all five cash units and reconstructs two visible notes":true},"pid":28}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{"pocket":5,"till":0},"checks":{"empty pile cannot be collected twice":true,"native service pickup transfers all five cash units":true,"pickup durable save accepted":true},"pid":43}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T11_BASIC_PLACEMENT {"checkpoint":{"pocket":5,"till":0},"checks":{"cold process preserves collected cash without replay":true},"pid":58}
