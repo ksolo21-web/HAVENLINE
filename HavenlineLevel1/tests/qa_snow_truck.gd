@@ -105,10 +105,6 @@ func run() -> void:
 		if id=="center_hearth":
 			for count in 14:await physics_frame
 	_assert("garage remains locked in L1 after its local prerequisites",field.inventory.settlement.level==1 and not field.inventory.offer_open("snow_garage"))
-	var campaign: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/w1_l10_quote_ledger_v18.json"))
-	_assert("open the L10 campaign fixture",field.inventory.restore(campaign))
-	field._inventory_changed()
-	_assert("garage opens in L10",field.inventory.offer_open("snow_garage"))
 	_assert("truck stays locked until garage is built",not field.inventory.offer_open("snow_truck"))
 	_assert("pay separate garage offer",_fund("snow_garage"))
 	_assert("garage replaces a fence section and keeps both walk gates",field.layout.walls_xz.size()==7 and field.gates.size()==2 and truck.garage.visible)

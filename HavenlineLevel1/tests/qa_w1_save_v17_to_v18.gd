@@ -25,7 +25,7 @@ func write_slot(path: String, state: Dictionary) -> void:
 	file.store_string(JSON.stringify({"format":1,"payload":payload,"sha256":payload.sha256_text()}))
 	file.close()
 
-func migrate(state: Dictionary) -> void:
+func migrate(state: Dictionary, fixture := {}) -> void:
 	var directory := Profile.make_directory()
 	var args := PackedStringArray([Store.Profile.FLAG + directory])
 	var store := Store.new()
@@ -50,21 +50,28 @@ func migrate(state: Dictionary) -> void:
 	var migrated_digest := FileAccess.get_sha256(path)
 	var cold := Store.new()
 	check("cold reopen is idempotent",cold.configure(args) and cold.load_into(book)==OK and wire_state(book)==expected and FileAccess.get_sha256(path)==migrated_digest)
+	if not fixture.is_empty():
+		check("cold migrated save matches the checked-in v18 fixture",wire_state(book)==fixture)
 	Profile.remove_owned(directory)
 
 func _initialize() -> void:
 	var l1_slot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES+"camp_hud_paid.json"))
 	migrate(JSON.parse_string(l1_slot.payload))
 	var historical: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES+"w1_l02_automated_v17.json"))
-	migrate(historical)
+	var campaign: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES+"w1_l02_automated_v18.json"))
+	migrate(historical, campaign)
 	var book := ledger()
-	var campaign: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES+"w1_l10_quote_ledger_v18.json"))
+	var directory := Profile.make_directory()
+	var args := PackedStringArray([Store.Profile.FLAG + directory])
+	var path := directory.path_join(Store.PRIMARY)
 	for level in range(1,11):
 		campaign.settlement.level = float(level)
-		check("v18 level %d"%level,book.restore(campaign) and wire_state(book)==campaign)
-		check("garage gate at level %d"%level,book.offer_open(Store.Progress.GARAGE)==(level==10))
+		write_slot(path,campaign)
+		var cold := Store.new()
+		check("cold v18 level %d"%level,cold.configure(args) and cold.load_into(book)==OK and wire_state(book)==campaign)
 		historical.settlement.level = level
 		check("v17 level %d"%level,book.restore(historical)==(level<=2))
+	Profile.remove_owned(directory)
 	for invalid in [0,11,1.5]:
 		campaign.settlement.level = invalid
 		check("reject invalid level %s"%invalid,not book.restore(campaign))

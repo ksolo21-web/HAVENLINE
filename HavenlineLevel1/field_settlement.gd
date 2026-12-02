@@ -226,9 +226,7 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 	for id in state.worker_receipts:
 		if not id is String or not is_wood_drop(id) or unique.has(id) or credits.get(id) != "wood": return false
 		unique[id] = true
-	if state.level == 1 or _original_receipts(state,paid_order): return true
-	# V18 campaign saves can leave L1 without an owl, tower, or quarry.
-	return version >= 18 and state.rescued and state.worker_deliveries > 0 and state.served > 0 and state.processed_wood > 0 and ["orbit_upgrade","saw_bench","storage_meat"].all(func(id): return id in paid_order)
+	return state.level == 1 or _original_receipts(state,paid_order)
 
 static func ready_to_continue(state: Dictionary, paid_order: Array) -> bool:
 	return _original_receipts(state,paid_order) and ["camp_cooker","saw_bench","quarry_drill"].all(func(id): return id in paid_order)

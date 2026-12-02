@@ -79,7 +79,6 @@ const FOOD_LINE := "meal_conveyor"
 const SUPPLY_LINE := "supply_conveyors"
 const LINES := [FOOD_LINE,SUPPLY_LINE]
 const WORLD_ONE_MAX_LEVEL := 10
-const TRUCK_UNLOCK_LEVEL := 10
 const GARAGE := "snow_garage"
 const TRUCK := "snow_truck"
 const STORAGE := ["storage_wood", "storage_stone", "storage_meat"]

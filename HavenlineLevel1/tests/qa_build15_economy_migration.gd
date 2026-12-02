@@ -31,7 +31,6 @@ func _initialize() -> void:
 	check("legacy products still have actual construction receipt lines",resumed.paid.snow_garage=={"wood":0,"stone":0,"planks":12,"blocks":5} and resumed.settlement.market.construction_products=={"planks":12,"blocks":5})
 	check("migration retires the single unsold quote and keeps financial history",resumed.settlement.market.order.is_empty() and resumed.settlement.served==10 and resumed.till_balance()==5 and resumed.settlement.market.earned == 12 and resumed.settlement.market.sold == {"meal":10,"planks":1,"blocks":0})
 	check("all prior finished-goods accounts remain intact",resumed.settlement.market.counter_products=={"planks":1,"blocks":1} and resumed.settlement.product_store.planks==1 and resumed.settlement.hand_products=={"planks":1,"blocks":1})
-	resumed.settlement.level = 10
 	resumed.settlement.market.order = Market.new_order(11,1)
 	check("next customer takes only a meal and pays only its price",Market.sell(resumed.settlement,11) and resumed.settlement.market.earned==13 and resumed.till_balance()==6 and resumed.settlement.market.counter_products.blocks==1)
 	for kind: String in RAW:
@@ -55,7 +54,7 @@ func _initialize() -> void:
 	put_processed(old,"planks",1)
 	put_processed(old,"blocks",1)
 	resumed = read(build14(old))
-	check("fully paid Build14 garage keeps original processed receipt with the truck gated until L10",resumed != null and resumed.complete(Progress.GARAGE) and not resumed.offer_open(Progress.TRUCK) and resumed.paid.snow_garage==Inventory.LEGACY_GARAGE_BILL and read(resumed.snapshot())!=null)
+	check("fully paid Build14 garage keeps original processed receipt and truck eligibility",resumed != null and resumed.complete(Progress.GARAGE) and resumed.offer_open(Progress.TRUCK) and resumed.paid.snow_garage==Inventory.LEGACY_GARAGE_BILL and read(resumed.snapshot())!=null)
 	finish()
 
 func check(label: String, result: bool) -> void:
@@ -81,15 +80,16 @@ func camp(legacy: bool) -> Inventory:
 	if legacy: costs[Progress.GARAGE] = Inventory.LEGACY_GARAGE_BILL
 	var ledger := Inventory.new()
 	assert(ledger.configure(costs))
-	var state: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/w1_l10_quote_ledger_v18.json"))
-	if legacy: state.paid[Progress.GARAGE] = {"planks":0,"blocks":0}
-	assert(ledger.restore(state))
+	for id: String in [Progress.HEARTH,Progress.FIRST,"storage_wood","storage_stone","storage_meat",Progress.SECOND]:
+		for kind: String in ledger.remaining(id):
+			var quantity: int = ledger.remaining(id)[kind]
+			gather(ledger,kind,quantity)
+			assert(ledger.payment(id,kind,false,quantity))
 	return ledger
 
 func build14(ledger: Inventory) -> Dictionary:
 	var state := ledger.snapshot()
 	state.version = 11
-	state.settlement.level = 1
 	state.erase("legacy_full_orbit")
 	for id in Progress.ADDITIONAL_AXES:
 		state.paid.erase(id)
@@ -111,8 +111,8 @@ func put_processed(ledger: Inventory, product: String, quantity: int) -> void:
 	assert(ledger.payment(Progress.GARAGE,product,false,quantity))
 
 func historic_market(ledger: Inventory) -> void:
-	process_stock(ledger,"meat",11)
-	process_stock(ledger,"wood",3)
+	process_stock(ledger,"meat",12)
+	process_stock(ledger,"wood",4)
 	process_stock(ledger,"stone",2)
 	var journal := ledger.settlement
 	journal.served = 10

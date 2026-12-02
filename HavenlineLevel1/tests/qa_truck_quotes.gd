@@ -31,14 +31,12 @@ func _initialize() -> void:
 	saved = automated.snapshot()
 	# A v17 player who already saw the surcharge keeps that stored contract.
 	saved.version = 17
-	saved.settlement.level = 1
 	saved.settlement.truck_quote = "automated"
 	automated = read(saved)
 	check("stored v17 automated quote survives reload",automated and automated.remaining(Progress.TRUCK)==AUTOMATED)
 	if automated == null:
 		quit(1)
 		return
-	automated.settlement.level = 10
 	saved.settlement.erase("truck_quote")
 	check("earlier v11 saves with the same installed lines keep the price they were shown",read(saved) and read(saved).remaining(Progress.TRUCK)==STANDARD)
 	issue(automated,"wood",25)
@@ -59,16 +57,13 @@ func _initialize() -> void:
 	var old := camp(true)
 	for id: String in Progress.LINES: buy(old,id)
 	buy(old,Progress.GARAGE)
-	# Recreate the historical bill explicitly. The current game never issues it.
-	old.settlement.truck_quote = "automated"
-	old.costs[Progress.TRUCK] = OLD_AUTOMATED.duplicate()
+	check("legacy automated price matches the old build",old.remaining(Progress.TRUCK)==OLD_AUTOMATED)
 	var tender := {"wood":50,"stone":14,"metal":9,"coal":2}
 	for kind: String in tender:
 		issue(old,kind,tender[kind])
 		assert(old.payment(Progress.TRUCK,kind,false,tender[kind]))
 	saved = quote_legacy_save(old)
 	var migrated := read(saved)
-	if migrated: migrated.settlement.level = 10
 	check("old pending truck refunds every material once and opens the new raw quote",migrated and migrated.remaining(Progress.TRUCK)==AUTOMATED and migrated.offer_open(Progress.TRUCK) and migrated.carried=={"wood":50,"stone":14,"meat":0,"coal":2,"slate":0,"metal":9,"fuel":0,"crude_oil":0})
 	check("reopening a migrated save does not refund a second time",migrated and read(migrated.snapshot()) and read(migrated.snapshot()).carried==migrated.carried)
 	var invalid := saved.duplicate(true)
@@ -94,7 +89,6 @@ func _initialize() -> void:
 func quote_legacy_save(ledger: Inventory) -> Dictionary:
 	var saved := ledger.snapshot()
 	saved.version = 12
-	saved.settlement.level = 1
 	saved.erase("legacy_full_orbit")
 	for id in Progress.ADDITIONAL_AXES:
 		saved.paid.erase(id)
@@ -109,19 +103,17 @@ func check(label: String, valid: bool) -> void:
 	checks[label] = valid
 	if not valid: push_error(label)
 
-func new_ledger() -> Inventory:
+func new_ledger(legacy := false) -> Inventory:
 	var ledger := Inventory.new()
 	var offers := Progress.offers()
+	if legacy: offers[Progress.TRUCK] = OLD_STANDARD.duplicate()
 	assert(ledger.configure(offers))
 	return ledger
 
 func camp(legacy := false) -> Inventory:
-	var ledger := new_ledger()
-	var state: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/w1_l10_quote_ledger_v18.json"))
-	assert(ledger.restore(state))
-	if legacy:
-		ledger.costs[Progress.TRUCK] = OLD_STANDARD.duplicate()
-		ledger.paid[Progress.TRUCK] = {"wood":0,"stone":0,"metal":0,"coal":0}
+	var ledger := new_ledger(legacy)
+	for id: String in [Progress.HEARTH,Progress.FIRST,"storage_wood","storage_stone","storage_meat",Progress.SECOND,"camp_cooker","saw_bench","quarry_drill"]:
+		buy(ledger,id)
 	return ledger
 
 func read(snapshot: Dictionary) -> Inventory:
