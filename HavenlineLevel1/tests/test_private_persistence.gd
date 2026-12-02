@@ -57,6 +57,15 @@ func _initialize() -> void:
 		push_error("Disposable corruption fixture not writable")
 		quit(2)
 		return
+	var malformed := "["
+	file.store_string(JSON.stringify({"version": 1, "payload": malformed, "sha256": malformed.sha256_text()}))
+	file.close()
+	check(store.load_into(later) == ERR_FILE_CORRUPT and later.snapshot() == paid.snapshot(), "checksum-valid malformed payload rejected")
+	file = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("Disposable corruption fixture not writable")
+		quit(2)
+		return
 	file.store_string("not a save")
 	file.close()
 	check(store.load_into(later) == ERR_FILE_CORRUPT and later.snapshot() == paid.snapshot(), "corruption never mutates loaded authority")
