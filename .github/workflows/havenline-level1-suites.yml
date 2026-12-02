@@ -108,7 +108,7 @@ jobs:
               else:
                   missing.append(shard)
           print(f"passed {total['PASS']}, failed {total['FAIL']}, engine_error {total['ENGINE_ERROR']}, "
-                f"timeout {total['TIMEOUT']}, quarantined {total['QUARANTINED']}, total {total['total']}")
+                f"timeout {total['TIMEOUT']}, quarantined {total['QUARANTINED']}, skipped {total['SKIPPED']}, total {total['total']}")
           print(f"Unexpected results: {total['unexpected']}")
           if missing:
               print(f"Missing shard reports: {missing}")

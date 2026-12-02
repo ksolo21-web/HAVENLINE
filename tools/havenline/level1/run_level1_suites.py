@@ -18,7 +18,7 @@ import threading
 import time
 from xml.etree import ElementTree as ET
 
-KINDS = ("PASS", "FAIL", "ENGINE_ERROR", "TIMEOUT", "QUARANTINED")
+KINDS = ("PASS", "FAIL", "ENGINE_ERROR", "TIMEOUT", "QUARANTINED", "SKIPPED")
 ERROR = re.compile(r"^(?:ERROR:|SCRIPT ERROR|Parse Error)")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 EXTENDS = re.compile(r'^\s*extends\s+(?:"([^"]+)"|([A-Za-z_]\w*))', re.M)
@@ -170,7 +170,7 @@ def load_manifest(path, suites):
     for suite, entry in entries.items():
         if suite not in suites:
             raise ValueError(f"manifest entry has no runnable suite: {suite}")
-        if entry.get("status") not in ("expected_fail", "timeout_override"):
+        if entry.get("status") not in ("expected_fail", "timeout_override", "retired_preview"):
             raise ValueError(f"invalid manifest status for {suite}")
         if not isinstance(entry.get("reason"), str) or not entry["reason"].strip():
             raise ValueError(f"missing reason for {suite}")
@@ -293,6 +293,8 @@ def matches_quarantine(entry, phase, detail, code, log):
 
 
 def run_suite(project, path, godot, output, entry):
+    if entry.get("status") == "retired_preview":
+        return Result(path, "SKIPPED", "SKIPPED", entry["reason"], None, 0.0, "", False)
     log = output / (path + ".log")
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_bytes(b"")
@@ -354,12 +356,12 @@ def write_junit(path, results):
     counts = Counter(row.status for row in results)
     suite = ET.Element("testsuite", name="Havenline Level 1", tests=str(len(results)),
                        failures=str(sum(row.unexpected for row in results)),
-                       skipped=str(counts["QUARANTINED"]))
+                       skipped=str(counts["QUARANTINED"] + counts["SKIPPED"]))
     for row in results:
         case = ET.SubElement(suite, "testcase", name=row.path, time=str(row.seconds))
         if row.unexpected:
             ET.SubElement(case, "failure", message=row.reason, type=row.raw_status).text = row.log
-        elif row.status == "QUARANTINED":
+        elif row.status in ("QUARANTINED", "SKIPPED"):
             ET.SubElement(case, "skipped", message=row.reason)
     path.parent.mkdir(parents=True, exist_ok=True)
     ET.ElementTree(suite).write(path, encoding="utf-8", xml_declaration=True)
@@ -389,7 +391,11 @@ def main(argv=None):
                 and shard_member(p, args.shard)]
     if args.list:
         for path in selected:
-            print(f"RUN      {path}")
+            entry = manifest.get(path, {})
+            if entry.get("status") == "retired_preview":
+                print(f"SKIPPED  {path} ({entry['reason']})")
+            else:
+                print(f"RUN      {path}")
         for path, reason in excluded.items():
             print(f"EXCLUDED {path} ({reason})")
         return 0
@@ -414,7 +420,7 @@ def main(argv=None):
     if args.junit:
         write_junit(args.junit, results)
     print(f"passed {counts['PASS']}, failed {counts['FAIL']}, engine_error {counts['ENGINE_ERROR']}, "
-          f"timeout {counts['TIMEOUT']}, quarantined {counts['QUARANTINED']}, total {len(results)}")
+          f"timeout {counts['TIMEOUT']}, quarantined {counts['QUARANTINED']}, skipped {counts['SKIPPED']}, total {len(results)}")
     return int(report["unexpected"] > 0)
 
 

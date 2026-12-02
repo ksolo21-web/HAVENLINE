@@ -197,6 +197,14 @@ print('QA {{"failures": ["Dummy renderer", "another check"]}}')
                 self.assertFalse(runner.matches_quarantine(
                     {**EXPECTED, "diagnostic": detail}, "default", detail, None, path))
 
+    def test_retired_preview_is_reported_without_launching_godot(self):
+        with patch.object(runner, "run_phase", side_effect=AssertionError("retired preview launched")):
+            row = self.execute("tests/test_old.gd", {"status": "retired_preview", "reason": "Archived rig"})
+        self.assertEqual((row.status, row.raw_status, row.unexpected), ("SKIPPED", "SKIPPED", False))
+        report = self.project / "report.xml"
+        runner.write_junit(report, [row])
+        self.assertIn('skipped message="Archived rig"', report.read_text())
+
     def test_environment_scrubbing(self):
         with patch.dict(os.environ, {"RUNNER_PRIVATE_CANARY": "hidden", "HOME": "original",
                                     "XDG_CONFIG_HOME": "original"}):
