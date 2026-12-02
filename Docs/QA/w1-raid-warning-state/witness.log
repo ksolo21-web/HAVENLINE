@@ -1,0 +1,44 @@
+{
+  "boundary_s": 1290.0,
+  "reported_attack_s": 1590.0,
+  "phase_at_boundary": "quiet",
+  "destroyed": [
+    "cooker",
+    "hearth",
+    "tower"
+  ],
+  "queued_bills": [
+    [
+      "hearth",
+      {
+        "wood": 20
+      },
+      true
+    ],
+    [
+      "tower",
+      {
+        "wood": 12,
+        "stone": 10
+      },
+      true
+    ],
+    [
+      "cooker",
+      {
+        "wood": 12,
+        "stone": 8
+      },
+      true
+    ],
+    [
+      "gate",
+      {
+        "wood": 13,
+        "stone": 5
+      },
+      false
+    ]
+  ]
+}
+RESULT: PASS (timing divergence reproduced in source model)
