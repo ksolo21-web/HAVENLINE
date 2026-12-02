@@ -1,0 +1,85 @@
+{
+ "title": "C1 Coat A 1.90 m swap package (Loom, 2026-12-02)",
+ "branch": "alfred/c1-tall-swap-2026-12-02",
+ "base": "b0eb8137482b5ad0c496922d4866313009a8039b (Forge alfred/c1-tall-prep-2026-12-02, base dd4b1a17)",
+ "fetched": {
+  "origin/main": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "alfred/t12-m1-levels-2026-12-01": "dd4b1a17b8fba9208d178116c463b1eadb76932e",
+  "alfred/c1-tall-prep-2026-12-02": "b0eb8137482b5ad0c496922d4866313009a8039b",
+  "alfred/c1-coatA-handfix-2026-11-30": "2ee49ca4d (v11 candidate 0f5ca4f7, Warden PASS art bars)"
+ },
+ "committed_binary": {
+  "HavenlineLevel1/assets/characters/Character1CoatA190.glb": "7ea6e4b45e71f2f8afe305140d33ebfca3bee7394de8f50ca1ed1c47be04f492",
+  "HavenlineLevel1/assets/characters/Character1CoatA190.glb.import": "9194067587d9f31fb6cd4bf09bffb7a3f74340572d088ee34c9945ec677a705e",
+  "approval": "Kaleb via Alfred 2026-12-02: commit only the game-ready GLB + its .import + text"
+ },
+ "sources": {
+  "hero_rigged_v11": [
+   "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_rigged_v11.glb",
+   "5f239a464bb9b2e1d6908664d1c3f34131f3ee3942ec84bd9b2659e4d18ee41f"
+  ],
+  "crowd_rigged_v11": [
+   "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_rigged_crowd_v11.glb",
+   "ce04be728e49eb18099a0bc341ed1bbff66646474261bcd9c2c8156026d8f65d"
+  ],
+  "idle_v11legs": "e319b9eb5f96935d48ac36f10924def8b23b1d20cbd50e6f0e67a0864f6818bf",
+  "walking_v11legs": "a500b65bbf8783f3b89065d4ba002a270b1e7303d4b33664d1ddce1b23b415c3",
+  "running_v11legs": "f17c98dc49d08ad72cbd1658e05ddc9a6525caa5334d84bd56fa4f3b97515779",
+  "crowd_clips": {
+   "idle": "d8242f07389874fa898e46ef9eadd1806002b515b1441db0bd1489a855c7438a",
+   "walking": "56e37c73a82f9b6123613a75c40edee861cafb5de53e5460b3d80ad7929c21dd",
+   "running": "0d3bab23b2a9ac5ba300211be0f9881d439a4fdacb12b8cf3cc66d5f577da1f2"
+  },
+  "rig_template_Character1Fresh.glb (bone names/hierarchy/rest rotations, read only)": "5f035024f31d1a9f6beb60dc0dba8dd3ccfd2a0a4dfc262035d2a15656bacb69"
+ },
+ "private_not_committed": {
+  "game/Character1CoatA190_crowd.glb": "e4a444bdcf31ecc9a5f3f06b92330f2f70c8635e4e2a7283637c472d3625f713",
+  "game/Character1CoatA190_coat_mask.png": "cbccba5d8e2fb5692d781c8bc6284817554957e8b75e7671cc7eadf5c074ca04",
+  "game/Character1CoatA190_Image_0.jpg.import.target": "4a6efdfe03297e7f3670768afd07e8f23fcc16fbeb6d9de7e1f707996755b996"
+ },
+ "private_root": "/home/box/havenline-private/c1-tall-swap-2026-12-02",
+ "private_SHA256SUMS": "f1b81ff2f9bdcb309f1b62f0c5cf88431b501de622e6209749775206271fee7d",
+ "glb_facts": {
+  "meshes": 1,
+  "primitives": 1,
+  "material": "Material_0 (albedo Image_0 2048 jpeg, normal Image_2, metal-rough Image_1, all embedded)",
+  "skeletons": 1,
+  "bones": 64,
+  "bone_names": "identical set + hierarchy to Character1Fresh.glb; rest rotations equal Fresh (max dev 2.6e-6); joint positions = Coat A",
+  "tris": 26116,
+  "verts": 20191,
+  "bind_aabb_m": [
+   [
+    -0.862,
+    0.0,
+    -0.245
+   ],
+   [
+    0.862,
+    1.9016,
+    0.245
+   ]
+  ],
+  "facing": "+Z",
+  "units": "m, Y-up",
+  "animations": [
+   "Idle",
+   "Walk",
+   "Run",
+   "FieldRun"
+  ],
+  "tools_baked": false
+ },
+ "evidence_dir": "/workspace/havenline-audit/evidence/<this commit sha>/",
+ "evidence_sha256": {
+  "baseline_fresh_smoke_idle.png": "98788eb13f9686607d7cf28c0703ee391b93333650b3e01c739464757c97b12e",
+  "coat_mask_preview_views.png": "7988cc5cb99acfd196bffeae0ed097f0596c8f5352b66eb6521cd3b9b0475884",
+  "qa_t06_character_motion_fresh_dd4b1a17_baseline.json": "857ef296f4ec830e67762165fad7b830aab659c6099147249104f993cd691b25",
+  "qa_t06_character_motion_swap_b0eb8137.json": "2b2cd8e55d9e976f74f5f59a3650722cc9aa6fcaf54eb76caa8e6c3dd40713c6",
+  "smoke_idle.png": "2af2be9e0d20b0b37858c5107aff2e11069ccf603c9d43c59271b0306f697776",
+  "smoke_idle_after.png": "66fac6a191a462d42486721e3a3c5ae4cf9bc8f68dac788564f9f676f7e18f4e",
+  "smoke_report_b0eb8137.json": "66f72e69e91dc3e154e1b8e3abbadb90b5de0e272fb86b5f0d5ef8ebadb36425",
+  "smoke_run.png": "1c0ed099bee891fe29bb90322ee9cce361cf29715c2bc882f10135513b3e2405",
+  "smoke_walk.png": "09a7969ca8166748b34e6162f4d40785396e82713a5c7b48e54c474853e6783a"
+ }
+}

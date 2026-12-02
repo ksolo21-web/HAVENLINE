@@ -1,0 +1,198 @@
+{
+ "note": "Re-express the v6/v11 Coat A grip sockets (mixamorig hand axes) in the Character1CoatA190 Hand.L/Hand.R axes.\nrel_new = inverse(HandNew_rest_world) @ HandOld_rest_world @ rel_old   (glTF/Godot axes, metres, rest pose)",
+ "bone_space": "Character1CoatA190.glb Hand.L / Hand.R rest axes (same rest ROTATION as Character1Fresh Hand.L/R); model scale in game = 1.90/1.9016 = 0.99916, hand-bone world scale 0.9992",
+ "sockets": {
+  "axemeshy_L": {
+   "tool": "res://assets/tools/axe-meshy.glb",
+   "hand_bone": "Hand.L",
+   "uniform_scale": 0.446644,
+   "rel_matrix_bone_local_4x4_row_major": [
+    [
+     0.008974,
+     -0.355957,
+     -0.269639,
+     -0.258713
+    ],
+    [
+     -0.143998,
+     -0.257594,
+     0.335262,
+     -0.051818
+    ],
+    [
+     -0.4227,
+     0.080195,
+     -0.119936,
+     0.11244
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "position_m_in_bone_axes": [
+    -0.25871,
+    -0.05182,
+    0.11244
+   ],
+   "rotation_quat_xyzw": [
+    0.68289,
+    -0.409787,
+    -0.567475,
+    -0.209066
+   ],
+   "scale_check": [
+    0.446644,
+    0.446645,
+    0.446644
+   ],
+   "source": "v11/socket_offsets.json axemeshy_L"
+  },
+  "axemeshy_R": {
+   "tool": "res://assets/tools/axe-meshy.glb",
+   "hand_bone": "Hand.R",
+   "uniform_scale": 0.446644,
+   "rel_matrix_bone_local_4x4_row_major": [
+    [
+     -0.194053,
+     0.302771,
+     -0.264885,
+     0.148357
+    ],
+    [
+     -0.026681,
+     -0.303132,
+     -0.326941,
+     0.025107
+    ],
+    [
+     -0.401401,
+     -0.126223,
+     0.149787,
+     -0.005764
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "position_m_in_bone_axes": [
+    0.14836,
+    0.02511,
+    -0.00576
+   ],
+   "rotation_quat_xyzw": [
+    -0.47667,
+    -0.324199,
+    0.782387,
+    -0.235694
+   ],
+   "scale_check": [
+    0.446644,
+    0.446645,
+    0.446644
+   ],
+   "source": "v11/socket_offsets.json axemeshy_R"
+  },
+  "pickaxemeshy_L": {
+   "tool": "res://assets/tools/pickaxe-meshy.glb",
+   "hand_bone": "Hand.L",
+   "uniform_scale": 0.515017,
+   "rel_matrix_bone_local_4x4_row_major": [
+    [
+     0.300143,
+     -0.414695,
+     0.056439,
+     -0.274811
+    ],
+    [
+     -0.396224,
+     -0.303925,
+     -0.12601,
+     0.013954
+    ],
+    [
+     0.134769,
+     0.030016,
+     -0.496165,
+     -0.122137
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "position_m_in_bone_axes": [
+    -0.27481,
+    0.01395,
+    -0.12214
+   ],
+   "rotation_quat_xyzw": [
+    0.88548,
+    -0.444546,
+    0.10482,
+    0.085533
+   ],
+   "scale_check": [
+    0.515017,
+    0.515017,
+    0.515018
+   ],
+   "source": "v11/socket_offsets.json pickaxemeshy_L"
+  },
+  "pickaxemeshy_R": {
+   "tool": "res://assets/tools/pickaxe-meshy.glb",
+   "hand_bone": "Hand.R",
+   "uniform_scale": 0.515017,
+   "rel_matrix_bone_local_4x4_row_major": [
+    [
+     0.303793,
+     0.411334,
+     -0.061297,
+     -0.073951
+    ],
+    [
+     0.386282,
+     -0.307215,
+     -0.147132,
+     0.015349
+    ],
+    [
+     -0.154076,
+     0.040814,
+     -0.489732,
+     -0.055016
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "position_m_in_bone_axes": [
+    -0.07395,
+    0.01535,
+    -0.05502
+   ],
+   "rotation_quat_xyzw": [
+    0.88562,
+    0.437185,
+    -0.118049,
+    0.103016
+   ],
+   "scale_check": [
+    0.515017,
+    0.515017,
+    0.515017
+   ],
+   "source": "v11/socket_offsets.json pickaxemeshy_R"
+  }
+ }
+}
