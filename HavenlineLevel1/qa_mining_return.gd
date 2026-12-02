@@ -201,12 +201,14 @@ func legacy_save(remote_id: String) -> void:
 		legacy_ids.append(id)
 		state.drops.append([id,"stone",ordinary_ground.x+offset*.18,ordinary_ground.z,80.0])
 	legacy_ids.sort()
+	world.flush_saves()
 	world.inventory.world_state=state
 	checks["writes legacy mine timers to disposable save"]=world.field_save.commit(world.inventory)==OK
 	await reopen_from_disk()
 	checks["legacy starter and unloaded quarry restored at five seconds"]=world.lifecycle.cooling.get("starter-stone")==5.0 and world.lifecycle.cooling.get(remote_id)==5.0 and not world.is_source_available("starter-stone")
 	checks["legacy three-bundle source ground restored without retroactive reward"]=nearby_drops("stone",ordinary_ground)==legacy_ids
 	state.cooling={"starter-stone":.375,remote_id:2.7}
+	world.flush_saves()
 	world.inventory.world_state=state
 	checks["writes short timers to disposable save"]=world.field_save.commit(world.inventory)==OK
 	await reopen_from_disk()
