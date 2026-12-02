@@ -1,0 +1,82 @@
+{
+  "triage": "df04e8ee30b92c288a656e5236efa5b7175a1350",
+  "campaign": [
+    "campaign-start",
+    "campaign-plot-partial",
+    "claim",
+    "campaign-load-cooker",
+    "cook",
+    "pickup-roast",
+    "serve",
+    "campaign-saw",
+    "campaign-handoff",
+    "campaign-reopen"
+  ],
+  "cases": {
+    "ordinary_known": {
+      "status": "QUARANTINED",
+      "unexpected": false,
+      "junit_skipped": true
+    },
+    "ordinary_companion_error": {
+      "status": "FAIL",
+      "unexpected": true,
+      "junit_skipped": false
+    },
+    "ordinary_timeout": {
+      "status": "TIMEOUT",
+      "unexpected": true,
+      "junit_skipped": false
+    },
+    "ordinary_crash": {
+      "status": "FAIL",
+      "unexpected": true,
+      "junit_skipped": false
+    },
+    "parser_known": {
+      "status": "QUARANTINED",
+      "unexpected": false,
+      "junit_skipped": true
+    },
+    "parser_wrong_first": {
+      "status": "FAIL",
+      "unexpected": true,
+      "junit_skipped": false
+    },
+    "parser_known_then_new_error": {
+      "status": "QUARANTINED",
+      "unexpected": false,
+      "junit_skipped": true
+    },
+    "parser_known_then_abnormal_exit": {
+      "status": "QUARANTINED",
+      "unexpected": false,
+      "junit_skipped": true
+    },
+    "parser_without_observed_kill_zero": {
+      "status": "QUARANTINED",
+      "unexpected": false,
+      "junit_skipped": true
+    }
+  },
+  "manifest_entries": 12,
+  "historical": [
+    "ledger-edges",
+    "legacy",
+    "layout",
+    "plot-partial",
+    "claim",
+    "delivery-interrupted",
+    "load-cooker",
+    "cook-interrupted",
+    "cook",
+    "pickup-roast",
+    "interrupted",
+    "serve",
+    "machines-and-owl",
+    "handoff-interrupted",
+    "handoff",
+    "second-launch"
+  ],
+  "triage_probe": "--settlement-qa=campaign-exit"
+}
