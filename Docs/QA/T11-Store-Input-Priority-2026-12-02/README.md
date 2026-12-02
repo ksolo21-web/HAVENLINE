@@ -1,0 +1,7 @@
+# Camp Move must own input ahead of the test store
+
+Pinned sources: #117 `2d0dc4932bfaf3694cb1fc43d467539c094297b3` puts active Camp Move before Map and calls `opening_hud.hide()` when Camp Move opens. #123 `72f16b9bebfb5b7b61fe4686062a64b349811a1a` adds Store as a child of that HUD and puts its handler first. Its launcher checks local `visible` and rectangle, not inherited visibility. Do not build a combined input order with Store first.
+
+A minimal native Godot project exercised #123's exact `handle`, `_hit`, `open_store`, and `close_store` with real controls under a hidden parent. Store-first consumed a touch and mouse press at the cached launcher rectangle and latched the hidden panel before the modal could act. Camp-first left the store closed, consumed press and release for Camp Move, then allowed a fresh normal press after Camp Move closed. 14/14 assertions for both input kinds. The Camp Move handler records events only and Store's action side effects are stubbed. This is not a merged playable screen, does not prove a rendering issue or normal purchase behavior, and changes neither PR.
+
+To reproduce, put the two GDScript files into a disposable Godot project and run `godot --headless --audio-driver Dummy --path <project> --script res://probe.gd` with fresh XDG directories. Future combined QA should also verify the actual Camp Move start event, Android back, and the store's ordinary clickable rect.
