@@ -1,0 +1,133 @@
+{
+  "baseline": {
+    "write": {
+      "log_sha256": "f70fe4e8f299b346619bdcc4c8c845328d062c128d099de9664186be9604f9c4",
+      "checks": {
+        "Camp Move and paid cooker available": true,
+        "an occupied destination disables Place": true,
+        "commit rechecks occupation if actor enters after press": true,
+        "deliberate fresh tap moves one time without charging again": true,
+        "destination is legal before the actor enters": true,
+        "manual re-aim refreshes the unchanged preview": true,
+        "placement rule changes to clear without new player input": true,
+        "stale preview refuses Enter despite a clear destination": true,
+        "the old blocked preview remains stale": true
+      },
+      "checkpoint": {}
+    },
+    "read": {
+      "log_sha256": "f14061174196ce98e16d322009071ec200e666eaa68e65019deee98b178c0f0f",
+      "checks": {
+        "separate process reopens the exact checkpoint with one paid cooker": true,
+        "separate process restores moved placement and clears input state": true
+      },
+      "checkpoint": {
+        "bill": {
+          "stone": 8,
+          "wood": 12
+        },
+        "sha": "a80e7b98c5dbc692c6e3bf500587caa14fc0441446085416108b50de8b0b987a",
+        "xy": [
+          4.75,
+          2.75
+        ]
+      }
+    }
+  },
+  "candidate": {
+    "write": {
+      "log_sha256": "dfef347b0a7823f62b1a30f3f85455051984c6acd03f85dca153a983308b8ceb",
+      "checks": {
+        "Camp Move and paid cooker available": true,
+        "an occupied destination disables Place": true,
+        "commit rechecks occupation if actor enters after press": true,
+        "deliberate fresh tap moves one time without charging again": true,
+        "destination is legal before the actor enters": true,
+        "placement rule changes to clear without new player input": true,
+        "the same preview updated automatically": true
+      },
+      "checkpoint": {}
+    },
+    "read": {
+      "log_sha256": "b9c52e56fad718cb229ee741dff4c598d93f1d816220bd97d294fccdb00c17a7",
+      "checks": {
+        "separate process reopens the exact checkpoint with one paid cooker": true,
+        "separate process restores moved placement and clears input state": true
+      },
+      "checkpoint": {
+        "bill": {
+          "stone": 8,
+          "wood": 12
+        },
+        "sha": "902a59bfda3f9460bc05212e72b4c11e363cc6ffa19c63305500352c6dbe5819",
+        "xy": [
+          4.75,
+          2.75
+        ]
+      }
+    }
+  },
+  "regression": {
+    "write": {
+      "log_sha256": "0bbf431a4d06044a383abf9a4d8e8cdc87b24bd960b8a69254f1f1c033a73d2e",
+      "checks": {
+        "Enter confirms the keyboard preview without any new charge": true,
+        "Escape restores the gameplay camera and HUD": true,
+        "L opens placement without capturing movement joystick": true,
+        "Shift+Tab selects the previous owned building": true,
+        "Tab targets an owned paid cooker in the live scene": true,
+        "World Map cannot stack over open Camp Move": true,
+        "World Map hitbox is live before opening Camp Move": true,
+        "application pause disarms stale release and clears preview": true,
+        "arrow key changes only a preview with an accessible hint": true,
+        "can preview again after interruption": true,
+        "deliberate release moves the built node and working input together": true,
+        "different pointer cannot place the building": true,
+        "existing M binding opens World Map, not Camp Move": true,
+        "keyboard can reselect the paid building": true,
+        "keyboard creates a valid distinct quarter-grid placement": true,
+        "native touch route builds cooker with one exact receipt": true,
+        "on-map target previews the safe cooker location": true,
+        "opening Camp Move clears the previous Map capture": true,
+        "placement never spends or duplicates the native construction receipt": true,
+        "release outside does not place": true,
+        "released pointer can open Map again after Camp Move": true,
+        "same-frame tap on old Map hitbox cannot open it over Camp Move": true,
+        "second preview is still non-mutating": true,
+        "test has an in-flight Map gesture": true,
+        "touch cancellation clears preview and cannot place": true,
+        "touch down never commits": true,
+        "unowned cooker rejects placement and has no receipt": true
+      },
+      "checkpoint": {
+        "bill": {
+          "stone": 8,
+          "wood": 12
+        },
+        "sha": "3355fe03d97e2527bb34deb148fe8b665cf74bfedaefbf8e337d5b874715d1f9",
+        "xy": [
+          4.5,
+          2.75
+        ]
+      }
+    },
+    "read": {
+      "log_sha256": "269c6fe20174d15e9e8eed09ec6a1cad2ec469c31b6f883d245070123d7343f8",
+      "checks": {
+        "separate process reopens the exact checkpoint with one paid cooker": true,
+        "separate process restores moved placement and clears input state": true
+      },
+      "checkpoint": {
+        "bill": {
+          "stone": 8,
+          "wood": 12
+        },
+        "sha": "3355fe03d97e2527bb34deb148fe8b665cf74bfedaefbf8e337d5b874715d1f9",
+        "xy": [
+          4.5,
+          2.75
+        ]
+      }
+    }
+  }
+}

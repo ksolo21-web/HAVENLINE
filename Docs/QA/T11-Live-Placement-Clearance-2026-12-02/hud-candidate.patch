@@ -1,0 +1,39 @@
+diff --git a/HavenlineLevel1/field_layout_hud.gd b/HavenlineLevel1/field_layout_hud.gd
+index 8b74fc0..9288822 100644
+--- a/HavenlineLevel1/field_layout_hud.gd
++++ b/HavenlineLevel1/field_layout_hud.gd
+@@ -16,6 +16,7 @@ var caption := Label.new()
+ var hint := Label.new()
+ var tray := Panel.new()
+ var rail := Panel.new()
++var preview_refresh_left := 0.0
+ 
+ func _skin(fill:Color, rim:Color, curve:int) -> StyleBoxFlat:
+ 	var face:=StyleBoxFlat.new()
+@@ -69,13 +70,25 @@ func install(host) -> void:
+ 	resized.connect(sync)
+ 	sync()
+ 
+-func _process(_dt:float) -> void:
++func _process(dt:float) -> void:
+ 	if not layout or not layout.world.field_ready: return
+ 	var available:bool=layout.world.camp_active and not layout.world.persist_blocked and layout.world.reset_time<=0
+ 	if layout.active and not available:
+ 		layout.close()
+ 		return
+ 	if launcher.visible:launcher.hide()
++	if not layout.active or not layout.preview_set:
++		preview_refresh_left = 0.0
++	elif preview_refresh_left <= dt:
++		preview_refresh_left = .10
++		var latest: String = layout.reason(layout.chosen,layout.candidate)
++		if latest != layout.candidate_reason:
++			layout.candidate_reason = latest
++			if not latest.is_empty(): layout.pending_place = false
++			layout._update_ghost()
++			sync()
++	else:
++		preview_refresh_left -= dt
+ 	if layout.active: queue_redraw()
+ 
+ func sync() -> void:
