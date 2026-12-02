@@ -1,0 +1,5 @@
+# Camp Move hides the raid notice and accessibility caption
+
+Exact PR #117 `2d0dc4932bfaf3694cb1fc43d467539c094297b3`, Godot 4.7.2 headless. Enable native captions and mute Master. In a disposable camp with a paid watchtower, open Camp Move and advance the native raid timer to warning. The native event fires and populates “Raid · South gate in 5:00” and “Raid approaching”, but the HUD parent is hidden. Neither control is visible in the scene tree and Camp Move keeps its ordinary hint. Closing Camp Move immediately reveals both controls. Cold reopen preserves the warning and caption preference.
+
+**9/9 assertions passed.** Run `bash run.sh /path/to/imported/HavenlineLevel1`. This checks actual in-tree visibility, not rendered pixels, audio mix, or device TalkBack. A candidate fix should present an in-modal warning that does not cover Done/Place or steal touch, and expose a one-time accessibility announcement separate from any per-second countdown refresh. No runtime code or PR files changed.
