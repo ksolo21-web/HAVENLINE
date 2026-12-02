@@ -359,7 +359,10 @@ func run() -> void:
 	world = load("res://field_opening.tscn").instantiate()
 	root.add_child(world)
 	await physics_frame
-	# A clear stretch of the snowfield keeps obstacles and NPCs out of this input regression.
+	# Keep incidental wolf attacks out of gait samples. The recoil check supplies its own hit.
+	for wolf in world.enemies.duplicate(): world.encounters._remove(wolf)
+	world.encounters.remaining = 600.0
+	# A clear stretch of the snowfield keeps obstacles out of this input regression.
 	world.actor.global_position = Vector3(30., 0., 26.)
 	world.actor.rotation.y = atan2(world.camera.global_basis.x.x, world.camera.global_basis.x.z)
 	touch(true)
