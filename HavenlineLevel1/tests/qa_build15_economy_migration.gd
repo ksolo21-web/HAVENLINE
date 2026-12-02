@@ -9,7 +9,7 @@ var issued := 0
 
 func _initialize() -> void:
 	var stock := camp(false)
-	check("garage ledger uses the raw construction bill",stock.remaining(Progress.GARAGE)==RAW)
+	check("new garage accepts ordinary wood and stone before any machines",stock.remaining(Progress.GARAGE)==RAW and stock.offer_open(Progress.GARAGE) and not stock.is_machine_owned("wood") and not stock.is_machine_owned("stone") and not stock.is_machine_owned("meat"))
 	for kind: String in RAW:
 		gather(stock,kind,RAW[kind])
 		assert(stock.payment(Progress.GARAGE,kind,false,RAW[kind]))

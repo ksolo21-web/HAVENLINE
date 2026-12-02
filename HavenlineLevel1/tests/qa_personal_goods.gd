@@ -143,13 +143,15 @@ func connected()->void:
 	await supply_personally("wood",3)
 	var from_first:int=bank.hand_goods().planks
 	var output_before:int=j.processed_wood
-	# Hand-feed a second real load while waiting by the saw. This time the
-	# pickup wins the output before the belt can reserve it.
 	check("saw returns the unattended lot on real rollers",await until(func():return int(j.product_store.planks)==int(j.processed_wood)-from_first and j.line_load.planks==0,900))
+	# The settled fixture has a live plank outfeed. The four-log handoff
+	# supplies two boards to the carrier and the belt reserves the other two.
+	var shelf_before:int=j.product_store.planks
 	park(station_floor("wood"))
 	for i in 4:bank.collect("personal-extra-"+str(i),"wood")
 	field.carry.sync(true)
-	check("paid inlet still accepts personal raw and nearby output",await until(func():return j.processed_wood==output_before+4 and bank.hand_goods().planks>from_first and j.product_store.planks+bank.hand_goods().planks==j.processed_wood,1500))
+	check("four hand-fed logs finish at the paid saw",await until(func():return j.processed_wood==output_before+4,1500))
+	check("the carrier takes two planks and the connected outfeed delivers two",await until(func():return bank.hand_goods().planks==from_first+2 and j.product_store.planks==shelf_before+2 and j.line_load.planks==0 and Cargo.rack(j,"wood")==0,1500))
 	check("no reconnect or sale was necessary",bank.build_order.count(P.SUPPLY_LINE)==1 and j.served==7)
 	inspect_state("manual plus automated")
 	park(anchor)

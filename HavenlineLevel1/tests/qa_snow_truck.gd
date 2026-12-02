@@ -67,10 +67,10 @@ func _blade_checks() -> void:
 	truck._sweep_blades()
 	_assert("central leading edge chops a rooted pine",pine.strikes==3)
 	_assert("central leading edge mines a bank",bank.phase=="mined" and field.lifecycle.cooling.has("truck-center-bank"))
-	_assert("central leading edge damages a wolf once",wolf.hp==hp-truck.BLADE_DAMAGE)
+	_assert("central leading edge damages a wolf once",wolf.hp==hp-6)
 	_assert("side blade still chops and a target beyond reach stays untouched",side.strikes==3 and miss.strikes==0)
 	truck._sweep_blades()
-	_assert("blade cooldown prevents a duplicate hit",pine.strikes==3 and wolf.hp==hp-truck.BLADE_DAMAGE)
+	_assert("blade cooldown prevents a duplicate hit",pine.strikes==3 and wolf.hp==hp-6)
 	for id in ["truck-center-pine","truck-center-bank","truck-side-pine","truck-miss-pine"]:
 		field.unload_resource_source(id)
 	field.encounters._remove(wolf)
@@ -104,7 +104,7 @@ func run() -> void:
 		_assert("setup: "+id,_fund(id))
 		if id=="center_hearth":
 			for count in 14:await physics_frame
-	_assert("garage remains locked in L1 after its local prerequisites",field.inventory.settlement.level==1 and not field.inventory.offer_open("snow_garage"))
+	_assert("garage opens after expansion_2 and storage_meat",field.inventory.complete("expansion_2") and field.inventory.complete("storage_meat") and field.inventory.offer_open("snow_garage"))
 	_assert("truck stays locked until garage is built",not field.inventory.offer_open("snow_truck"))
 	_assert("pay separate garage offer",_fund("snow_garage"))
 	_assert("garage replaces a fence section and keeps both walk gates",field.layout.walls_xz.size()==7 and field.gates.size()==2 and truck.garage.visible)
