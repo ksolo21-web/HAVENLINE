@@ -1,0 +1,68 @@
+{
+ "schema": "pad-pieces-manifest/1",
+ "date": "2026-12-02",
+ "author": "Loom",
+ "status": "CANDIDATE (first pass, 2 of 8 L2-L5 pieces); not Warden-gated",
+ "base": {
+  "main": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "level1_assets": "dd4b1a17b8fba9208d178116c463b1eadb76932e",
+  "level_spec": "18f8dc3b9a45c294867b45fdfe90a898d9d2b358",
+  "ports": "be7754b0eedd79b41b787002d37ab254aa3f5fde"
+ },
+ "rules": "No model binaries or renders in the repo. GLBs stay in /home/box/havenline-private/; evidence renders in /workspace/havenline-audit/evidence/<candidate-sha>/ (candidate = the commit that carries this manifest).",
+ "generator": "tools/havenline/pads/build_pad_pieces.py (blender 4.2.9 -b -P ... -- <src> <out> <render>)",
+ "scale_figure": "1.90 m capsule 0.62 dia beside each piece",
+ "pieces": [
+  {
+   "piece": "log_stack_storehouse",
+   "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/log_stack_storehouse.glb",
+   "glb_sha256": "521c864a929087361798f6c68a0e9c82239fa0d077090c97fe23ed26208707a8",
+   "glb_bytes": 206540,
+   "tris": 1890,
+   "units": 18,
+   "bounds_m": {
+    "W": 1.596,
+    "D": 0.837,
+    "H": 1.032
+   },
+   "materials": [
+    "wood",
+    "Honey end grain"
+   ],
+   "source_unit": "HavenlineLevel1/assets/field/wood.glb",
+   "source_unit_sha256_prefix": "7224bbdb2f",
+   "render_gamecam_cover": {
+    "file": "log_stack_storehouse_gamecam_cover.png",
+    "sha256": "14c6facfe088c4b72b232225d4c4f12d33dd13788f445e68046de365527242fd",
+    "camera": "ortho size 13 (vertical), offset (7,11,11), 2520x1080 = 83.1 px/m, sun rot (-48,-28,0), 48 spp Cycles CPU"
+   },
+   "closeup_2x": "log_stack_storehouse_closeup2x.png",
+   "closeup_2x_sha256": "27f6b62ff1a10df7133f7d4fbdc6b3da83bf5f320acbd7e44c8a46ed1c234571"
+  },
+  {
+   "piece": "stone_pile_quarry_path",
+   "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/stone_pile_quarry_path.glb",
+   "glb_sha256": "35fa0ea0c0cc1dce7941935394f5bd6ce49617928bcaa900c8c5e17d1f036dda",
+   "glb_bytes": 100260,
+   "tris": 1400,
+   "units": 14,
+   "bounds_m": {
+    "W": 1.199,
+    "D": 0.942,
+    "H": 0.696
+   },
+   "materials": [
+    "stone"
+   ],
+   "source_unit": "HavenlineLevel1/assets/field/stone.glb",
+   "source_unit_sha256_prefix": "92d4f685cb",
+   "render_gamecam_cover": {
+    "file": "stone_pile_quarry_path_gamecam_cover.png",
+    "sha256": "a195390f0683df9397d1139f5c1c44a3a9ebdd671177a9e186b421888caaca84",
+    "camera": "ortho size 13 (vertical), offset (7,11,11), 2520x1080 = 83.1 px/m, sun rot (-48,-28,0), 48 spp Cycles CPU"
+   },
+   "closeup_2x": "stone_pile_quarry_path_closeup2x.png",
+   "closeup_2x_sha256": "ae93d12f639c21409e07fdc0978b5ef874d50df422f40f207c50ae16f6475eef"
+  }
+ ]
+}
