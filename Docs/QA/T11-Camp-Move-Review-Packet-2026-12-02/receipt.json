@@ -1,0 +1,244 @@
+{
+  "run": 46539412971,
+  "artifact": 15436311104,
+  "archive_sha256": "c4e65cc3524a2433f9885f93e64f6a07fe706dc09daab2931ea5c67161946313",
+  "artifact_expires_utc": "2026-12-14T23:50:51Z",
+  "commit": "2d0dc4932bfaf3694cb1fc43d467539c094297b3",
+  "game_tree": "98452ed03810338e1c18132a50ea97e09cb99bc2",
+  "suites": {
+    "qa_camp_gate_routes": {
+      "log_sha256": "35dbd3188abbb3cbca7af85c024c213d0fc4ad1d7c7268f90286811e9b29ea6c",
+      "recognized_warnings": [],
+      "phases": [
+        {
+          "count": 22,
+          "checks": [
+            "paid helper physically rescued",
+            "gate-south inbound empty worker",
+            "gate-south outbound empty worker",
+            "gate-east inbound empty worker",
+            "gate-east outbound empty worker",
+            "gate-south inbound loaded worker",
+            "gate-south outbound loaded worker",
+            "gate-east inbound loaded worker",
+            "gate-east outbound loaded worker",
+            "gate-south opposing loaded worker from outside",
+            "gate-south opposing loaded worker from inside",
+            "gate-east opposing loaded worker from outside",
+            "gate-east opposing loaded worker from inside",
+            "legacy save beside wall 0 recovers to its own side -1.0",
+            "legacy save beside wall 0 recovers to its own side 1.0",
+            "legacy save beside wall 1 recovers to its own side -1.0",
+            "legacy save beside wall 1 recovers to its own side 1.0",
+            "legacy save beside wall 2 recovers to its own side -1.0",
+            "legacy save beside wall 2 recovers to its own side 1.0",
+            "legacy save beside wall 3 recovers to its own side -1.0",
+            "legacy save beside wall 3 recovers to its own side 1.0",
+            "congestion preserves the live mixed cargo ledger"
+          ],
+          "checkpoint": null
+        }
+      ]
+    },
+    "qa_camp_raid": {
+      "log_sha256": "22a8b189a568a5e3656ec3b11f909e2499cc53a6743dfa3f528e37b9f74b45d2",
+      "recognized_warnings": [],
+      "phases": [
+        {
+          "count": 53,
+          "checks": [
+            "a defender near camp prevents a due raid from starting",
+            "a hostile already provoked by the survivor may retaliate",
+            "a lost attack ends and allows a repair period",
+            "a real raid wolf enters through the breach without the player nearby",
+            "a repeat wave warns about an actual east fence section",
+            "actual game inventory can restore the conserved repair journal",
+            "authored bite eventually breaks the warned fence",
+            "breached fence opens both physical and analytical collision",
+            "destroyed cooker cannot accept manual or automated input",
+            "destroyed furnace extinguishes the healing fire",
+            "destroyed mills stop operating and open their hulls",
+            "exposed camp receives its full warning",
+            "failed raid grants 60 minutes between attack end and earliest start",
+            "furnace is attacked inside camp after entry",
+            "hearth lights and gate collides once repaired",
+            "intact fence rejects travel across its collision before the raid",
+            "isolated survivor is a legal target with both defenders far away",
+            "launch only after all five minutes",
+            "live enemies and breached gate survive world snapshot",
+            "native proximity rescues the bought survivor",
+            "native world snapshot restores the warning without spawning",
+            "no automatic hit on a distant player",
+            "no early camp attackers",
+            "no hit during warning",
+            "no launch a hundredth of a second early",
+            "ordinary jaw contact reduces the isolated survivor's actual HP",
+            "paid damageable site exists for cooker",
+            "paid damageable site exists for drill",
+            "paid damageable site exists for saw",
+            "paid damageable site exists for tower",
+            "paid gate eventually breaches and opens its collision",
+            "paid repair of cooker",
+            "paid repair of drill",
+            "paid repair of fence-east-south",
+            "paid repair of furnace",
+            "paid repair of gate-east",
+            "paid repair of saw",
+            "paid repair of tower",
+            "raid damage can destroy cooker",
+            "raid damage can destroy drill",
+            "raid damage can destroy saw",
+            "raid damage can destroy tower",
+            "raid wolf jaws physically attack the warned gate",
+            "rebuilding restores each paid machine",
+            "rebuilt fence closes both physical and analytical collision",
+            "repair accounting includes every used unit",
+            "repeat raiders walk through the new physical fence opening",
+            "repelled raid starts independent cooldown",
+            "resident player protects the nearby unprovoking survivor",
+            "the raid spawns real wolves at its warned camp",
+            "the real paid camp shows a 5:00 warning while player is far away",
+            "unbuilt camp doesn't advance first cooldown",
+            "warning survives JSON round trip"
+          ],
+          "checkpoint": null
+        }
+      ]
+    },
+    "qa_field_camp_controls": {
+      "log_sha256": "ed42e07efe19f1fa5c13cbd82faa83034cd715bd2efba760b1f5e616b121fa6c",
+      "recognized_warnings": [],
+      "phases": [
+        {
+          "count": 20,
+          "checks": [
+            "48-unit cover target Build",
+            "48-unit cover target Camp",
+            "48-unit cover target Storage",
+            "48-unit cover target Survivors",
+            "48-unit cover target TrialGraphicsQuality",
+            "48-unit cover target ViewResourceBalances",
+            "hud visible",
+            "move opens native equipment placement",
+            "narrow cover shows additional stocks",
+            "no HP loss or walking during UI taps",
+            "overflow opens all exact mineral amounts",
+            "quality touch toggles",
+            "touch executes Build",
+            "touch executes Camp",
+            "touch executes Storage",
+            "touch executes Survivors",
+            "touch opens Build",
+            "touch opens Camp",
+            "touch opens Storage",
+            "touch opens Survivors"
+          ],
+          "checkpoint": null
+        }
+      ]
+    },
+    "qa_field_run_input": {
+      "log_sha256": "6264109c3fb41e29f6d9f81194754b2228f7b52b00722f32350de4d8b1543881",
+      "recognized_warnings": [],
+      "phases": [
+        {
+          "count": 22,
+          "checks": [
+            "a real damage reaction tilts about the boot touching the snow",
+            "body leans into a moving turn and retains running speed",
+            "boots keep moving through the airborne exchange",
+            "both boots settle above the snow at multiple release phases",
+            "both boots stay within their measured pitch through quarter turns",
+            "both knee hinges and boots point along the actual run",
+            "braking keeps each knee on the anterior side throughout the stop",
+            "each snow impression begins under a contacting boot",
+            "field cadence matches the unobstructed reference run",
+            "forward thigh rotation stays below 65 degrees during recovery",
+            "full drag runs",
+            "hands pump as body leans into run",
+            "knee yields under load, extends at toe-off, then folds during recovery",
+            "recovering heel lifts behind the hips before the foot reaches forward",
+            "release comes to rest",
+            "release stops within half a metre",
+            "resting thumb inside the 0.15 dead zone stays idle",
+            "run has visible stride, recovery and flight",
+            "run loads the snow through both steps",
+            "short drag runs",
+            "touch jitter stays idle",
+            "travel keeps the supported sole planted"
+          ],
+          "checkpoint": null
+        }
+      ]
+    },
+    "qa_t11_basic_placement": {
+      "log_sha256": "e201433ced4888c885b7438f76c1cf24904d4c487b8a5e3074809b876b0bfaca",
+      "recognized_warnings": [],
+      "phases": [
+        {
+          "count": 27,
+          "checks": [
+            "Enter confirms the keyboard preview without any new charge",
+            "Escape restores the gameplay camera and HUD",
+            "L opens placement without capturing movement joystick",
+            "Shift+Tab selects the previous owned building",
+            "Tab targets an owned paid cooker in the live scene",
+            "World Map cannot stack over open Camp Move",
+            "World Map hitbox is live before opening Camp Move",
+            "application pause disarms stale release and clears preview",
+            "arrow key changes only a preview with an accessible hint",
+            "can preview again after interruption",
+            "deliberate release moves the built node and working input together",
+            "different pointer cannot place the building",
+            "existing M binding opens World Map, not Camp Move",
+            "keyboard can reselect the paid building",
+            "keyboard creates a valid distinct quarter-grid placement",
+            "native touch route builds cooker with one exact receipt",
+            "on-map target previews the safe cooker location",
+            "opening Camp Move clears the previous Map capture",
+            "placement never spends or duplicates the native construction receipt",
+            "release outside does not place",
+            "released pointer can open Map again after Camp Move",
+            "same-frame tap on old Map hitbox cannot open it over Camp Move",
+            "second preview is still non-mutating",
+            "test has an in-flight Map gesture",
+            "touch cancellation clears preview and cannot place",
+            "touch down never commits",
+            "unowned cooker rejects placement and has no receipt"
+          ],
+          "checkpoint": {
+            "bill": {
+              "stone": 8,
+              "wood": 12
+            },
+            "sha": "79b5aed7568abc6a628834ca79e3ccf88a0d450fbe77b60b2c94221338f26c3c",
+            "xy": [
+              4.5,
+              2.75
+            ]
+          }
+        },
+        {
+          "count": 2,
+          "checks": [
+            "separate process reopens the exact checkpoint with one paid cooker",
+            "separate process restores moved placement and clears input state"
+          ],
+          "checkpoint": {
+            "bill": {
+              "stone": 8,
+              "wood": 12
+            },
+            "sha": "79b5aed7568abc6a628834ca79e3ccf88a0d450fbe77b60b2c94221338f26c3c",
+            "xy": [
+              4.5,
+              2.75
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "total_checks": 146,
+  "import_log_sha256": "21e9e68c3b095b2a7ee261ea9daf6895636a1c4a0787053b842ad7bfe70e4a2b"
+}
