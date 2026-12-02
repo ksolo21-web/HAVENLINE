@@ -19,7 +19,7 @@ const AXE_LADDER_COSTS := {
 }
 
 # --- Playground save (Kaleb: stale saves are reset, not migrated) --------
-## field_inventory.SAVE_VERSION is 17. A profile below it is renamed to
+## Playground profiles below v17 are renamed to
 ## PLAYGROUND_RESET_BACKUP and the game starts fresh (field_save.load_into).
 const PLAYGROUND_RESET_BACKUP := "field-inventory-v1.pre-v17.json"
 const PLAYGROUND_RESET_NOTICE := "Playground reset for this test build."
@@ -78,6 +78,7 @@ const MACHINES := {"wood":"saw_bench", "stone":"quarry_drill", "meat":"camp_cook
 const FOOD_LINE := "meal_conveyor"
 const SUPPLY_LINE := "supply_conveyors"
 const LINES := [FOOD_LINE,SUPPLY_LINE]
+const WORLD_ONE_MAX_LEVEL := 10
 const GARAGE := "snow_garage"
 const TRUCK := "snow_truck"
 const STORAGE := ["storage_wood", "storage_stone", "storage_meat"]
