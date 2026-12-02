@@ -1,0 +1,166 @@
+{
+  "reg-restock": {
+    "count": 11,
+    "evidence": [
+      {
+        "checkpoint": {
+          "distance": 1.20000016689301,
+          "new_target": "(2.84, 1.088, -8.925)",
+          "old_target": "(1.64, 1.088, -8.925)"
+        },
+        "checks": {
+          "blocked confirmation cannot move or debit": true,
+          "held touch does not rearm as the transfer drains": true,
+          "native restock commits one meal and starts the flight": true,
+          "only the baseline still targets the old site": true,
+          "paid counter moved and no additional food or proceeds were minted": true,
+          "preview is visibly blocked only while the meal is in flight": true,
+          "preview targets the same legal coordinate in either build": true,
+          "restock drains and the meal is visible and counted once at new counter": true,
+          "restock has no active sale to block placement": true,
+          "same preview automatically re-enables without committing": true
+        },
+        "pid": 23
+      },
+      {
+        "checkpoint": {},
+        "checks": {
+          "cold load keeps the moved counter and single meal": true
+        },
+        "pid": 79
+      }
+    ]
+  },
+  "reg-late": {
+    "count": 11,
+    "evidence": [
+      {
+        "checkpoint": {
+          "distance": 1.20000016689301,
+          "new_target": "(2.84, 1.088, -8.925)",
+          "old_target": "(1.64, 1.088, -8.925)"
+        },
+        "checks": {
+          "cleared restock re-enables the same preview without moving": true,
+          "native restock commits one meal and starts the flight": true,
+          "only the baseline still targets the old site": true,
+          "paid counter moved and no additional food or proceeds were minted": true,
+          "preview is eligible before restock": true,
+          "preview reflects late restock before button press": true,
+          "preview targets the same legal coordinate in either build": true,
+          "release revalidates late restock and blocks without moving": true,
+          "restock drains and the meal is visible and counted once at new counter": true,
+          "restock has no active sale to block placement": true
+        },
+        "pid": 21
+      },
+      {
+        "checkpoint": {},
+        "checks": {
+          "cold load keeps the moved counter and single meal": true
+        },
+        "pid": 94
+      }
+    ]
+  },
+  "reg-placement": {
+    "count": 29,
+    "evidence": [
+      {
+        "checkpoint": {
+          "bill": {
+            "stone": 8,
+            "wood": 12
+          },
+          "sha": "af3b117968566803226fb2212df3e0bd55fc8121743d37242d5b5a68762d0fed",
+          "xy": [
+            4.5,
+            2.75
+          ]
+        },
+        "checks": {
+          "Enter confirms the keyboard preview without any new charge": true,
+          "Escape restores the gameplay camera and HUD": true,
+          "L opens placement without capturing movement joystick": true,
+          "Shift+Tab selects the previous owned building": true,
+          "Tab targets an owned paid cooker in the live scene": true,
+          "World Map cannot stack over open Camp Move": true,
+          "World Map hitbox is live before opening Camp Move": true,
+          "application pause disarms stale release and clears preview": true,
+          "arrow key changes only a preview with an accessible hint": true,
+          "can preview again after interruption": true,
+          "deliberate release moves the built node and working input together": true,
+          "different pointer cannot place the building": true,
+          "existing M binding opens World Map, not Camp Move": true,
+          "keyboard can reselect the paid building": true,
+          "keyboard creates a valid distinct quarter-grid placement": true,
+          "native touch route builds cooker with one exact receipt": true,
+          "on-map target previews the safe cooker location": true,
+          "opening Camp Move clears the previous Map capture": true,
+          "placement never spends or duplicates the native construction receipt": true,
+          "release outside does not place": true,
+          "released pointer can open Map again after Camp Move": true,
+          "same-frame tap on old Map hitbox cannot open it over Camp Move": true,
+          "second preview is still non-mutating": true,
+          "test has an in-flight Map gesture": true,
+          "touch cancellation clears preview and cannot place": true,
+          "touch down never commits": true,
+          "unowned cooker rejects placement and has no receipt": true
+        },
+        "pid": 64
+      },
+      {
+        "checkpoint": {
+          "bill": {
+            "stone": 8.0,
+            "wood": 12.0
+          },
+          "sha": "af3b117968566803226fb2212df3e0bd55fc8121743d37242d5b5a68762d0fed",
+          "xy": [
+            4.5,
+            2.75
+          ]
+        },
+        "checks": {
+          "separate process reopens the exact checkpoint with one paid cooker": true,
+          "separate process restores moved placement and clears input state": true
+        },
+        "pid": 109
+      }
+    ]
+  },
+  "fixed": {
+    "count": 8,
+    "evidence": [
+      {
+        "checkpoint": {
+          "auto_reenabled": true,
+          "placement": "(4.0, -9.0)",
+          "sold": 1,
+          "till": 1
+        },
+        "checks": {
+          "cleared sale preview state matches the variant": true,
+          "customer cannot start sale with meal in flight": true,
+          "customer ready but no food on counter": true,
+          "deliberate confirmation only moves after the full sale": true,
+          "initial preview blocked while meal is incoming": true,
+          "real sale overtakes final landing without admitting a move": true,
+          "restock starts a real meal flight": true
+        },
+        "pid": 26
+      },
+      {
+        "checkpoint": {},
+        "checks": {
+          "cold load restores one sale, one cash and exact placement outcome": true
+        },
+        "pid": 69
+      }
+    ]
+  },
+  "source_sha256": {
+    "field_layout_hud.gd": "27202c9afb4dcf7d988e151685a2585e2ef20c189a25a8ef8e748fe9f4495d8b",
+    "field_camp_layout.gd": "09c975c6003e005dfe735ad994b8aecea725a31be8ac53b1624aebe1e120c646"
+  }
+}
