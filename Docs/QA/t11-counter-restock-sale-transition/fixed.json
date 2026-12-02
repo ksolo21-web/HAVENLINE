@@ -1,0 +1,27 @@
+[
+  {
+    "checkpoint": {
+      "auto_reenabled": true,
+      "placement": "(4.0, -9.0)",
+      "sold": 1,
+      "till": 1
+    },
+    "checks": {
+      "cleared sale preview state matches the variant": true,
+      "customer cannot start sale with meal in flight": true,
+      "customer ready but no food on counter": true,
+      "deliberate confirmation only moves after the full sale": true,
+      "initial preview blocked while meal is incoming": true,
+      "real sale overtakes final landing without admitting a move": true,
+      "restock starts a real meal flight": true
+    },
+    "pid": 26
+  },
+  {
+    "checkpoint": {},
+    "checks": {
+      "cold load restores one sale, one cash and exact placement outcome": true
+    },
+    "pid": 69
+  }
+]
