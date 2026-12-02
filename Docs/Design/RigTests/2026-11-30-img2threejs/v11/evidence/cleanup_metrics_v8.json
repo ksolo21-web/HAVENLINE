@@ -1,0 +1,74 @@
+{
+ "note": "local runs of Warden v6-prestage scripts (render_check.sh + pixdiff.py, crowd_check.py) on rigged_v8 + rigged_crowd_v8; experiments on the hero-only harness tools/cleanup/rc1.sh (same camera/import as render_check.sh)",
+ "v6": {
+  "blotch": 1.456,
+  "crowd_vs_hero": 6.066,
+  "crowd_transfer": 0.918,
+  "crowd_blotch_info": 0.594,
+  "texture_bytes": 15967418
+ },
+ "v7": {
+  "blotch": 1.486,
+  "crowd_vs_hero": 6.094,
+  "crowd_transfer": 0.908,
+  "crowd_blotch_info": 0.594,
+  "texture_bytes": 15934048
+ },
+ "v8": {
+  "blotch": 1.204,
+  "crowd_vs_hero": 5.869,
+  "crowd_transfer": 0.626,
+  "crowd_blotch_info": 0.503,
+  "texture_bytes": 13435242,
+  "crowd_tris": 8496,
+  "zero_uv": 0
+ },
+ "blotch_attribution_v7": {
+  "all_default": 1.486,
+  "base_colour_lossless_only": 0.076,
+  "mr_lossless_only": 1.333,
+  "normal_lossless_only": 1.493,
+  "conclusion": "~95% of blotch pixels come from BC1 compression of the base-colour atlas"
+ },
+ "hero_experiments_blotch_pct": {
+  "push-pull gutter fill (USED)": 1.204,
+  "push-pull + PNG base": 1.217,
+  "nearest-island gutter fill": 1.388,
+  "push-pull + gaussian 0.7 on all texels (changes hero look)": 1.08,
+  "push-pull + gaussian 0.8 on hand-island edge band": 1.197,
+  "24 px rebake dilation (v7 test)": 1.495
+ },
+ "hand_outline_blotch_px": {
+  "v6": 75,
+  "v7": 106,
+  "v8": 104
+ },
+ "crowd_experiments_transfer_pct": {
+  "texel-centre checker-matched bake 1024 JPEG": 0.749,
+  "same, PNG base": 0.771,
+  "same, 2048 atlas": 0.398,
+  "5-sample consensus 1024 (USED)": 0.626
+ },
+ "crowd_2048_option": {
+  "transfer": 0.398,
+  "crowd_vs_hero": 5.644,
+  "texture_bytes": 19134602,
+  "note": "meets <=0.5 but +3.2 MB imported texture vs v7; not used (would regress texture bytes)"
+ },
+ "crowd_vs_hero_breakdown_2048": {
+  "bad_px": 5069,
+  "silhouette_xor": 946,
+  "near_silhouette": 204,
+  "interior": 3919,
+  "grey_texture_shading_only_pct": 3.723,
+  "note": "with identical flat grey textures the decimated crowd already differs 3.72% from the hero (silhouette + vertex-normal shading), so <=3% is not reachable at 8.5k tris by texture work alone"
+ },
+ "crowd_normal_map_attempt": {
+  "grey_shading_pct": {
+   "no normal map": 3.723,
+   "baked hero-normal map, G as-is": 5.116,
+   "baked hero-normal map, G flipped": 5.094
+  },
+  "result": "worse both ways; stopped after 2 tries (rule), not used"
+ }
+}

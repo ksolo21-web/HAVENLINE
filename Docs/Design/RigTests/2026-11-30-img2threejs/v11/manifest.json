@@ -1,0 +1,382 @@
+{
+  "title": "Character 1 Coat A v11 candidate (v10 hero unchanged + joint ETC2/ASTC x ortho 6.5/13.0 camera-fit of the 2048 crowd albedo; mesh/UV/other maps/clips byte-identical to v10)",
+  "date": "2026-12-02",
+  "policy": {
+    "policy_id": "havenline-reference-acceptance-2026-11-30",
+    "current_main": {
+      "commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+      "note": "PR #115 merged; wording/tool-section revisions, fist/grip floors unchanged (diffed field by field)",
+      "REFERENCE_ACCEPTANCE_POLICY.json_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+      "REFERENCE_ACCEPTANCE_STANDARD.md_sha256": "6e0a65490d2516f754e096e63b5c4aad90c000f026c450282bf1ad7ee23ae41d",
+      "FINAL_VISUAL_SIGNOFF_TEMPLATE.json_sha256": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+    },
+    "warden_prestage_binding": {
+      "commit": "f07bfef30e0fb6fbd160a6b817bc1a7e7742c7ee",
+      "note": "hashes Warden v6-prestage (make_floors.py / repo_checks.py) still binds to",
+      "REFERENCE_ACCEPTANCE_POLICY.json_sha256": "642ec9606d8f2d8da86d89bd09095c93d550fdd5a71eeeb8a5230144b1f4352d",
+      "REFERENCE_ACCEPTANCE_STANDARD.md_sha256": "21a64346afe12b76b3db76f82329854c2e9d1d7036dde2705fdee11401cf8e05",
+      "FINAL_VISUAL_SIGNOFF_TEMPLATE.json_sha256": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+    }
+  },
+  "height": {
+    "coatA_player_m": 1.9016,
+    "shrink_0.920257_applied": false
+  },
+  "original_source": {
+    "path": "~/Downloads/Meshy_AI_Arctic_Aviator_20260817_texture.glb",
+    "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+    "bytes": 49634344,
+    "verified_unchanged": true,
+    "used": false,
+    "verified_2026_11_30_v7": {
+      "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+      "bytes": 49634344,
+      "modified": false
+    },
+    "verified_2026_12_01_v9": {
+      "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+      "bytes": 49634344,
+      "modified": false
+    },
+    "verified_2026_12_02_v10": {
+      "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+      "bytes": 49634344
+    },
+    "verified_2026_12_02_v11": {
+      "sha256": "a856ed67ed2244cce93b683efd9096f5d6323d45718c6a0df68b5c166ec83634",
+      "bytes": 49634344,
+      "modified": false
+    }
+  },
+  "glbs_off_repo": {
+    "c1_coatA_mobile_rigged_v11.glb": {
+      "path": "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_rigged_v11.glb",
+      "sha256": "5f239a464bb9b2e1d6908664d1c3f34131f3ee3942ec84bd9b2659e4d18ee41f",
+      "bytes": 3167860,
+      "role": "byte-identical copy of c1_coatA_mobile_rigged_v10.glb (= v9 = v8)"
+    },
+    "c1_coatA_mobile_rigged_crowd_v11.glb": {
+      "path": "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_rigged_crowd_v11.glb",
+      "sha256": "ce04be728e49eb18099a0bc341ed1bbff66646474261bcd9c2c8156026d8f65d",
+      "bytes": 4329588,
+      "role": "CROWD LOD v11: v10 crowd GLB with ONLY the base-colour PNG replaced (joint fit, tools/v11camfit). Forge may downscale this atlas to 1024 on the Low preset only."
+    },
+    "c1_coatA_mobile_walking_v11legs.glb": {
+      "path": "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_walking_v11legs.glb",
+      "sha256": "a500b65bbf8783f3b89065d4ba002a270b1e7303d4b33664d1ddce1b23b415c3",
+      "bytes": 3340204,
+      "role": "byte-identical copy of walking_v10legs (= v9)"
+    },
+    "c1_coatA_mobile_running_v11legs.glb": {
+      "path": "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_running_v11legs.glb",
+      "sha256": "f17c98dc49d08ad72cbd1658e05ddc9a6525caa5334d84bd56fa4f3b97515779",
+      "bytes": 3304124,
+      "role": "byte-identical copy of running_v10legs (= v9)"
+    },
+    "c1_coatA_mobile_idle_v11legs.glb": {
+      "path": "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_idle_v11legs.glb",
+      "sha256": "e319b9eb5f96935d48ac36f10924def8b23b1d20cbd50e6f0e67a0864f6818bf",
+      "bytes": 3555340,
+      "role": "byte-identical copy of idle_v10legs (= v9)"
+    },
+    "c1_coatA_mobile_walking_crowd_v11.glb": {
+      "path": "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_walking_crowd_v11.glb",
+      "sha256": "56e37c73a82f9b6123613a75c40edee861cafb5de53e5460b3d80ad7929c21dd",
+      "bytes": 4501932,
+      "role": "CROWD walking: v10 crowd clip with only the base-colour image swapped to the v11 atlas"
+    },
+    "c1_coatA_mobile_running_crowd_v11.glb": {
+      "path": "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_running_crowd_v11.glb",
+      "sha256": "0d3bab23b2a9ac5ba300211be0f9881d439a4fdacb12b8cf3cc66d5f577da1f2",
+      "bytes": 4465852,
+      "role": "CROWD running: v10 crowd clip with only the base-colour image swapped to the v11 atlas"
+    },
+    "c1_coatA_mobile_idle_crowd_v11.glb": {
+      "path": "/home/box/havenline-private/c1-v11-2026-12-02/glb/c1_coatA_mobile_idle_crowd_v11.glb",
+      "sha256": "d8242f07389874fa898e46ef9eadd1806002b515b1441db0bd1489a855c7438a",
+      "bytes": 4717064,
+      "role": "CROWD idle: v10 crowd clip with only the base-colour image swapped to the v11 atlas"
+    }
+  },
+  "glb_note": "All GLBs stay off the public repo under /home/box/havenline-private/c1-v11-2026-12-02/glb/. Hero and hero-leg files are byte-identical to v10 (= v9 = v8). Crowd files differ from v10 only in the base-colour PNG (sha256 36ffa7439651f5998bd91ec485f991bc5cfd1cc2898df2fc61fd74cdbdafcb36, 2048x2048; copy at /home/box/havenline-private/c1-v11-2026-12-02/c1_coatA_crowd_base_v11_2048.png).",
+  "tools_in_repo_unmodified": {
+    "axe-field-grip.glb": {
+      "path": "HavenlineLevel1/assets/tools/axe-field-grip.glb",
+      "sha256": "f168b18ad31bc500d39808e63a9fadf14a2e85b23090e6dea60ef64c3646cecc",
+      "bytes": 959572,
+      "role": "edited derivative of axe-meshy (same handle and UVs, head verts moved); used by weapon_orbit.gd; unmodified by Loom"
+    },
+    "axe-meshy.glb": {
+      "path": "HavenlineLevel1/assets/tools/axe-meshy.glb",
+      "sha256": "a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064",
+      "bytes": 8564520,
+      "meshy_task": "01a21601-1898-7299-b6d5-634e13ed2728",
+      "role": "Kaleb's Meshy axe; unmodified; grip evidence at uniform 0.446644"
+    },
+    "axe.glb": {
+      "path": "HavenlineLevel1/assets/tools/axe.glb",
+      "sha256": "79a3c9e4d31c609f0dc552b8810ab4061256def22e2eb9e4cefc3c1a33f3677e",
+      "bytes": 21912,
+      "role": "T09 generated (not Meshy); equipped by character_kit.gd"
+    },
+    "pickaxe-meshy.glb": {
+      "path": "HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+      "sha256": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623",
+      "bytes": 9007432,
+      "meshy_task": "01a21601-1254-714f-9a2b-ed492f320b80",
+      "role": "Kaleb's Meshy pickaxe; unmodified; used by weapon_orbit.gd; grip evidence at uniform 0.515017"
+    },
+    "pickaxe.glb": {
+      "path": "HavenlineLevel1/assets/tools/pickaxe.glb",
+      "sha256": "56494ab63e5b35257f619059af9038227b6350a9584bc2122315558e3de469c6",
+      "bytes": 23172,
+      "role": "T09 generated (not Meshy); equipped by character_kit.gd"
+    }
+  },
+  "removed_from_branch": {
+    "HavenlineLevel1/assets/tools/axe-thin-grip.glb": {
+      "sha256": "764ded17868c19ba9510d937c14c5d2513de60e43a28c0088aa97e025145b2c3",
+      "bytes": 22256,
+      "what": "Loom-derived thin-grip variant of the T09 generated axe.glb (79a3c9e4...), handle parts scaled radially to 32-38 mm by thin_axe.py; NOT Kaleb's Meshy axe; removed with git rm (stays in history of 6d35d68b)"
+    }
+  },
+  "build": {
+    "arrays": "mobile_work/arr_v5c.npz = arr_v5b + joint_smooth.py (K=12, MINW=0.005)",
+    "arr_v5b": "arr_b1s + thumbweb_smooth.py (K=8, GROW=1)",
+    "atlas": "mobile_work/atlas_v5b (atlas_fix.py)",
+    "crowd": "arr_crowd_v5b geometry/UV/atlas (crowd_bake.py) + weights copied from the v5c hero (crowd_reweight.py)",
+    "rig_edits": "mobile_work/rig_edits_b1.json"
+  },
+  "paid_apis_or_credits_used": false,
+  "tools_scale": {
+    "axe-meshy.glb": 0.446644,
+    "pickaxe-meshy.glb": 0.515017,
+    "uniform": true,
+    "source": "Compass tool-lengths-2026-11-30 @be2221bf",
+    "applies_to": "carry/gather and orbit attack (Kaleb 2026-11-30: attack tools same size as carried)"
+  },
+  "socket_offsets": "SOCKET_OFFSETS.md / socket_offsets.json",
+  "rollback": {
+    "to": "v10",
+    "commits": {
+      "candidate": "41b63e7ec74a5a915d3dd217cca85efc7ddbe203",
+      "binding": "9b80be64e721e9003064e4256c78da2124b38dce"
+    },
+    "crowd_v10": {
+      "path": "/home/box/havenline-private/c1-cleanup-2026-12-02/glb/c1_coatA_mobile_rigged_crowd_v10.glb",
+      "sha256": "7bae6ea65dbe28a247829588a059daf2fd14ec91fb802e7cea042406b14f9cdd"
+    },
+    "hero_v10": {
+      "path": "/home/box/havenline-private/c1-cleanup-2026-12-02/glb/c1_coatA_mobile_rigged_v10.glb",
+      "sha256": "5f239a464bb9b2e1d6908664d1c3f34131f3ee3942ec84bd9b2659e4d18ee41f",
+      "role": "v11 hero is a byte-identical copy"
+    },
+    "earlier": {
+      "to": "v9",
+      "commits": {
+        "candidate": "e4d154f3",
+        "binding": "a5f9b960"
+      },
+      "crowd_v9": {
+        "path": "/home/box/havenline-private/c1-cleanup-2026-12-01/glb/c1_coatA_mobile_rigged_crowd_v9.glb",
+        "sha256": "4b5e18391473ea47064f25b6d63d4a50c3aeb995a7a23bca2b2f7c0e2f99f60f"
+      },
+      "hero_v9": {
+        "path": "/home/box/havenline-private/c1-cleanup-2026-12-01/glb/c1_coatA_mobile_rigged_v9.glb",
+        "sha256": "5f239a464bb9b2e1d6908664d1c3f34131f3ee3942ec84bd9b2659e4d18ee41f",
+        "role": "v10 hero is a byte-identical copy"
+      }
+    }
+  },
+  "build_v7": {
+    "base": "mobile_work/arr_v5c.npz (v6 hero arrays)",
+    "loops": "tools/handmesh/meshops.py add_loops: palm-side planes at -4/0/+4 mm around MCP/PIP/DIP of Index/Middle/Ring/Pinky, palm-side cone 100 deg, radius 20 mm, crossings within 1.2 mm of an existing vertex skipped; collapse_short on new-vertex edges < 0.6 mm (arr_loops3)",
+    "weights": "new vertices interpolate parent-edge weights; targeted crease weight smoothing on crease-pair vertices (crease.py, cfix.py); local R pinky nudge, vertices 8357-8359 RightHandPinky1 = 0.5 (pinky_nudge.py, arrR_5 -> arrR_6)",
+    "uv": "free-boundary area-normalised gradient-domain relax per hand island (uvrelax.solve_free via uvfinal.py; tiny faces protected; fold-aware flip rule; line search), then per-island translate + uniform scale (0.80-0.98 for 8 islands) inside each island's own old area dilated 2 px or empty atlas (fit2.py; 0 overlap violations)",
+    "atlas": "rebake.py: base/mr/normal transferred from old UV to new UV per face; normal map rotated by per-face tangent frames; 4 px dilation; never writes other islands. Changed px: base 188,940, mr 27,720, nrm 61,483 (evidence/atlas_rebake_v7.json)",
+    "glb": "write_v7.py: swaps mesh + images into the v6 GLBs; JPEG q92 subsampling 0 / PNG optimize (reproduces v6 images byte-exactly when unchanged)",
+    "paid_apis_or_credits_used": false
+  },
+  "renders_off_repo": {
+    "dir": "/home/box/havenline-private/c1-v11-wip-2026-12-02/evidence_stage/",
+    "audit_copy": "/workspace/havenline-audit/evidence/<candidate-sha>/ (SHA256SUMS; candidate sha = the commit that adds this manifest)",
+    "what": "Warden render_cam.sh path (own copy in tools/v11camfit, unchanged logic): hero_v10 + crowd_v11 at 3840x2160, ortho 6.5 and 13.0 at (7,11,11)->(0,0.95,0), cells etc2/astc (shipping) and bc1 (info). Hero renders are byte-identical to Warden v10 evidence; crowd_check delta 60 and 58; cells.json",
+    "files": {
+      "crowd_58.json": {
+        "sha256": "d47f506b67030c5976a6570db5d0e7da52d11611af8431308dac989207cb00cf",
+        "bytes": 590
+      },
+      "cells.json": {
+        "sha256": "4f9865e7ee671f6a3c33d73e1c2022d5e350e09b9163d8d5b8f7208e17a0293b",
+        "bytes": 1198
+      },
+      "crowd_60.json": {
+        "sha256": "b175d8e8ff227978aa9e7e58bcbf8d959b1c5e6eaaa8da9fb6f3be5e6dd30044",
+        "bytes": 590
+      },
+      "etc2_65/godot_default.log": {
+        "sha256": "bcb338e80309b2bbd16a3106e6bcb3babf1ffb3ec47354abd55993dc1cb798c2",
+        "bytes": 2290
+      },
+      "etc2_65/crowd_default.png": {
+        "sha256": "bfeee68b1afc35aa8423caccb6eab75d6f060fb91a3b5b6412e1788f25fdad1c",
+        "bytes": 233759
+      },
+      "etc2_65/hero_default.png": {
+        "sha256": "c5c93b356fef57a351dee2fa2035727d5d42f78cb63c7e494baf8ef155be225f",
+        "bytes": 236498
+      },
+      "bc1_130/godot_default.log": {
+        "sha256": "30c6b8007ffa642e7558df11cef4edfcc070fc9832dd2edbf7a343d6f5135273",
+        "bytes": 772
+      },
+      "bc1_130/crowd_default.png": {
+        "sha256": "a3d295fade477bcfa6ba148a0059ed8b845cd39b27f808c8aa7e1f1f2db37eeb",
+        "bytes": 95898
+      },
+      "bc1_130/hero_default.png": {
+        "sha256": "2cc6c04167d213f96154462dcc6871cbd183821486b2105ed1807fe8933c6972",
+        "bytes": 97813
+      },
+      "astc_65/godot_default.log": {
+        "sha256": "43bfd820a10b4951444d3f1c127afb293bb0aebfe879a3604bfe8d36073228bf",
+        "bytes": 772
+      },
+      "astc_65/crowd_default.png": {
+        "sha256": "bfe2e28f960870c69a2e5aee3ef41e66fdf08fb23a95192342312b71d5fc2ac9",
+        "bytes": 232589
+      },
+      "astc_65/hero_default.png": {
+        "sha256": "c6eec4cb1b97e683eb06c89becec80e563b9bd2b5893f531392cc1c5e2449b66",
+        "bytes": 232103
+      },
+      "astc_130/godot_default.log": {
+        "sha256": "43bfd820a10b4951444d3f1c127afb293bb0aebfe879a3604bfe8d36073228bf",
+        "bytes": 772
+      },
+      "astc_130/crowd_default.png": {
+        "sha256": "175be92504d043389cf47d762af5bce45b781d4a4d57c32ba9320d2e2c41b7bb",
+        "bytes": 95716
+      },
+      "astc_130/hero_default.png": {
+        "sha256": "668cf9d985d6454e4f6b2d9774fa47019da60872110e82577bcda489217c2479",
+        "bytes": 97248
+      },
+      "etc2_130/godot_default.log": {
+        "sha256": "bcb338e80309b2bbd16a3106e6bcb3babf1ffb3ec47354abd55993dc1cb798c2",
+        "bytes": 2290
+      },
+      "etc2_130/crowd_default.png": {
+        "sha256": "a49f85375e40ccc500c50d7dffb9790fde0d8583aa12976543bea5492e984eac",
+        "bytes": 96335
+      },
+      "etc2_130/hero_default.png": {
+        "sha256": "7a1d5e76ba45bfe4aaecc3d36252a8273b8acc1511f2d709cd17ffbd3d5f22a2",
+        "bytes": 98910
+      },
+      "bc1_65/godot_default.log": {
+        "sha256": "30c6b8007ffa642e7558df11cef4edfcc070fc9832dd2edbf7a343d6f5135273",
+        "bytes": 772
+      },
+      "bc1_65/crowd_default.png": {
+        "sha256": "ed043f62aea79f4d9e877b37fbb6e1c0478bf3d688720dd400c8518e224ffcc5",
+        "bytes": 231809
+      },
+      "bc1_65/hero_default.png": {
+        "sha256": "24aab205c6bea8108a0e358793ba33931f4b43dc4abd061dee8124c5b27f1ec9",
+        "bytes": 233729
+      }
+    }
+  },
+  "previous_candidate": {
+    "v9": {
+      "candidate": "e4d154f35ec8af74ffefb9a6731d509cf6175618",
+      "binding": "a5f9b9609db1c4367ab529c0f795b75bf79a0e12",
+      "warden": "FAIL only on crowd_vs_hero 4.675% (bar 3%)"
+    },
+    "v10": {
+      "candidate": "41b63e7ec74a5a915d3dd217cca85efc7ddbe203",
+      "binding": "9b80be64e721e9003064e4256c78da2124b38dce",
+      "warden": "FAIL only on crowd vs hero ETC2 @ ortho 13.0 = 4.568% (bar 4.5%)"
+    }
+  },
+  "build_v8": {
+    "hero_base_colour": "tools/cleanup/fill.py pushpull: every atlas texel NOT covered by a hero UV triangle (38.6% of the 2048 atlas) is replaced by a push-pull (mip-pyramid) average of covered texels; covered texels untouched. Encoded JPEG q92 like v7.",
+    "crowd_geometry": "v7/tools/crowd_bake.py on mobile_work/arr_v7.npz (C_BELT=900 C_BODY=5100, the v5b budgets): welded quadric decimation with original hero vertices (exact v7 positions/normals/weights incl. the v7 hand), xatlas UV 1024 pad 4",
+    "crowd_atlas": "tools/cleanup/crowd_rebake.py SUB=1: each covered crowd texel -> rest-pose point -> closest hero surface point with the same candidate search as Warden crowd_check.py -> hero base colour (decoded from rigged_v8) at that UV, nearest texel; 5 sub-texel samples, colour chosen by consensus (agrees within 60 with most samples); push-pull gutters; MR 512; normal 64 px flat",
+    "writer": "tools/cleanup/write_v7.py (BASE_FMT/BASE_Q/TANGENT options, defaults = v7 behaviour)",
+    "paid_apis_or_credits_used": false
+  },
+  "renders_v7_audit_copy": "/workspace/havenline-audit/evidence/a836f21335abb5e62c148f9487ee137022c7b77f/ (22 PNGs, SHA256SUMS; hashes as in v7/manifest.json renders_off_repo)",
+  "budget_v8": {
+    "hero_tris": 26116,
+    "crowd_tris": 8496,
+    "hero_plus_48_crowd_tris": 433924,
+    "cap": 440000
+  },
+  "build_v9": {
+    "hero": "byte-identical copy of rigged_v8 / v8legs. No mesh, UV, skin, or texture change.",
+    "crowd_geometry": "unchanged v8 crowd mesh (arr_crowd_v8.npz). The v8 crowd has 0 collapsing faces; all verts match hero positions at 0 mm.",
+    "crowd_atlas": "existing 2048 checker-matched re-paint (crowd_rebake.py SUB=1 RES=2048, earlier sample transfer 0.398%) stored as PNG base via write_v7.py BASE_FMT=PNG; MR JPEG; 64 px flat normal (same as v8).",
+    "writer": "Docs/Design/RigTests/2026-11-30-img2threejs/v8/tools/cleanup/write_v7.py (and the durable copy under havenline-private/c1-v9-wip-2026-11-30/scripts/)",
+    "paid_apis_or_credits_used": false,
+    "low_preset_note": "Forge may downscale the crowd atlas to 1024 on the Low quality preset only. That is not a regression."
+  },
+  "budget_v9": {
+    "hero_tris": 26116,
+    "crowd_tris": 8496,
+    "hero_plus_48_crowd_tris": 433924,
+    "cap": 440000
+  },
+  "local_metrics_before_prestage": {
+    "crowd_vs_hero_default_pct": 2.946,
+    "crowd_transfer_pct": 0.482,
+    "grey128_crowd_vs_hero_pct": 2.259,
+    "hero_blotch_today_pct": 0.025,
+    "crowd_blotch_info_pct": 0.009,
+    "note": "Warden render_check.sh + pixdiff.py + crowd_check.py + /tmp/w8/grey.py, unchanged scripts"
+  },
+  "build_v10": {
+    "hero": "byte-identical copy of rigged_v9 (= v8). No mesh, UV, skin or texture change; no hero UV repack (blotch provisionally passes on ETC2/ASTC).",
+    "crowd_geometry": "unchanged v9 crowd mesh (8,496 tris, 0 zero-UV); normal + MR images unchanged",
+    "crowd_atlas": "camera-fit of the v9 2048 re-paint to the hero at Warden's game camera (ortho 6.5 / offset (7,11,11) / 3840x2160, default import): tools/v10camfit/raster_uv.py rasterizes the rest-pose crowd to per-pixel UV (IoU 0.9994 vs the Godot render mask); fit_atlas.py back-projects per-pixel hero/crowd colour ratios (log, per channel) to the atlas (bilinear splat, normalized Gaussian), skipping the silhouette band, and clamps every texel to +-40 of the v9 atlas to protect texture transfer. Run a (3 steps, grid 1024, 2 px band) -> b (3 steps, grid 2048) -> c (2 steps, 1 px band); chosen = c step 2. All trials: evidence/camfit_runs_v10.json.",
+    "writer": "tools/v10camfit/swap_img.py: replaces only image 1 (base colour) in each v9 crowd GLB",
+    "paid_apis_or_credits_used": false,
+    "single_pose_note": "fit is at the rest pose / game camera; corrections are smooth low-frequency tone/value shifts bounded by +-40 per channel and transfer stays <=0.5%"
+  },
+  "budget_v10": {
+    "hero_tris": 26116,
+    "crowd_tris": 8496,
+    "hero_plus_48_crowd_tris": 433924,
+    "cap": 440000
+  },
+  "local_metrics_v11": {
+    "crowd_vs_hero_pct_delta40": {
+      "etc2_6.5": 3.149,
+      "etc2_13.0": 4.269,
+      "astc_6.5": 2.855,
+      "astc_13.0": 3.324,
+      "bc1_6.5_info": 2.932,
+      "bc1_13.0_info": 3.689
+    },
+    "transfer_area_pct": {
+      "delta60": 0.487,
+      "delta58": 0.526
+    },
+    "bar": "crowd_vs_hero <=4.5% worst shipping cell; transfer <=0.5% (d60); hero blotch unchanged (hero byte-identical): ETC2 0.256%, ASTC 0.000% per Warden v10 report",
+    "note": "Local runs of the Warden render path; Warden to confirm."
+  },
+  "build_v11": {
+    "hero": "byte-identical copy of rigged_v10 (= v9 = v8). Nothing in hero mesh/UV/skin/textures/clips changed.",
+    "crowd_geometry": "unchanged (8,496 tris, 0 zero-UV); normal and MR images unchanged",
+    "crowd_atlas": "joint refit of the v10 2048 base colour: tools/v11camfit/fit_joint.py back-projects log(hero/crowd) per-pixel colour ratios from FOUR renders (etc2/astc x ortho 6.5/13.0, hero_default vs v10 crowd_default, silhouette band skipped, 13.0 samples weighted x4 per pixel) through per-camera crowd UV rasters (raster_uv.py at SZ 6.5 and 13.0) into a 1024 grid (Gaussian sigma 1.5), upsampled and multiplied into the v10 atlas; every texel clamped to +-40 per channel of the v9 atlas (same clamp as v10). One step (a1) chosen; a second step (a2) reached etc2_13.0 4.127% but transfer 0.501% and was rejected. See evidence/v11camfit/camfit_runs_v11.json.",
+    "writer": "tools/v11camfit/swap_img.py: replaces only image 1 (base colour) in each v10 crowd GLB",
+    "paid_apis_or_credits_used": false
+  },
+  "budget_v11": {
+    "hero_tris": 26116,
+    "crowd_tris": 8496,
+    "hero_plus_48_crowd_tris": 433924,
+    "cap": 440000
+  }
+}

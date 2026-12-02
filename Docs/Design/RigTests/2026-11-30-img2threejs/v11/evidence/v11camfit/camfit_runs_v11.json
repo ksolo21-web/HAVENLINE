@@ -1,0 +1,31 @@
+{
+ "attempts": [
+  {
+   "name": "a1",
+   "start": "v10 atlas (runs/c step 2, sha 1e75062e...)",
+   "fit": "fit_joint.py CLAMP=40 (vs v9 atlas) GRID=1024 SIG=1.5 W13=4 STEP=1.0 over etc2_65,etc2_130,astc_65,astc_130 (hero_default vs v10 crowd_default)",
+   "etc2_65": 3.149,
+   "etc2_130": 4.269,
+   "astc_65": 2.855,
+   "astc_130": 3.324,
+   "transfer_d60": 0.487,
+   "transfer_d58": 0.526,
+   "chosen": true,
+   "atlas_sha256": "36ffa7439651f5998bd91ec485f991bc5cfd1cc2898df2fc61fd74cdbdafcb36"
+  },
+  {
+   "name": "a2",
+   "start": "a1 atlas",
+   "fit": "same parameters, fitted on the a1 renders",
+   "etc2_65": 3.133,
+   "etc2_130": 4.127,
+   "astc_65": 2.871,
+   "astc_130": 3.204,
+   "transfer_d60": 0.501,
+   "transfer_d58": 0.525,
+   "chosen": false,
+   "why_not": "transfer 0.501% > 0.5% bar"
+  }
+ ],
+ "note": "Two honest attempts; a1 meets every bar, a2 gains 0.14 points at 13.0 ETC2 but breaks transfer."
+}
