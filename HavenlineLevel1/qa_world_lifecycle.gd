@@ -98,7 +98,7 @@ func run() -> void:
 	for i in 100:
 		tower.advance(1.0/60,true)
 		if boss.hp<same: break
-	check("the_first_authored_bolt_deals_configured_damage_on_arrival",boss.hp==same-tower.BOLT_DAMAGE and tower.flights.is_empty())
+	check("the_first_authored_bolt_deals_three_points_on_arrival",boss.hp==same-3 and tower.flights.is_empty())
 	for i in 1200:
 		tower.advance(1.0/60,true)
 		if boss.hp==0:break

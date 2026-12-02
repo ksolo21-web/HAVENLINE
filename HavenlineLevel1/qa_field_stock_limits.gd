@@ -45,8 +45,13 @@ func run() -> void:
 		root.add_child(anchor)
 		anchor.position = Vector3(Ledger.KINDS.find(kind)*.75,0,5)
 		carry.define_storage(kind,anchor)
+		if kind == "fuel":
+			# Presentation fixture: refined cans are taken from storage, never picked up on the ground.
+			check(not ledger.collect("loose-fuel","fuel"),"ground pickup rejects refined fuel")
+			ledger.carried.fuel = COUNT
 		for n in COUNT:
-			check(ledger.collect("%s-%d" % [kind,n],kind),kind+" unique payment unit")
+			if kind != "fuel":
+				check(ledger.collect("%s-%d" % [kind,n],kind),kind+" unique payment unit")
 			check(carry.deposit_storage(kind),kind+" dispatch")
 			var f: Dictionary = carry.flights[0]
 			check(carry.flights.size()==1 and ledger.stored[kind]==n,kind+" single owned flight")
@@ -54,7 +59,7 @@ func run() -> void:
 			var i := mini(n,int(capacity[kind])-1)
 			var target: Node3D = carry.pieces["storage/"+kind][i]
 			check(f.mesh.global_position.is_equal_approx(target.global_position) and f.mesh.scale.is_equal_approx(target.scale) and absf(angle_difference(f.mesh.rotation.y,target.rotation.y))<.0001,kind+" incoming meets displayed packet")
-			check(ledger.stored[kind]==n+1 and ledger.carried[kind]==0,kind+" exact deposit")
+			check(ledger.stored[kind]==n+1 and ledger.carried[kind]==(COUNT-n-1 if kind=="fuel" else 0),kind+" exact deposit")
 			check_display(carry,kind,n+1)
 		for step in COUNT:
 			var count := COUNT-step

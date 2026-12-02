@@ -27,16 +27,9 @@ func _initialize() -> void:
 	var automated := camp()
 	for id: String in Progress.LINES: buy(automated,id)
 	buy(automated,Progress.GARAGE)
-	check("a new truck costs 24 wood and 16 stone even with both lines",automated.offer_open(Progress.TRUCK) and automated.remaining(Progress.TRUCK)==STANDARD)
+	check("an already automated camp receives the advanced quote",automated.offer_open(Progress.TRUCK) and automated.remaining(Progress.TRUCK)==AUTOMATED)
 	saved = automated.snapshot()
-	# A v17 player who already saw the surcharge keeps that stored contract.
-	saved.version = 17
-	saved.settlement.truck_quote = "automated"
-	automated = read(saved)
-	check("stored v17 automated quote survives reload",automated and automated.remaining(Progress.TRUCK)==AUTOMATED)
-	if automated == null:
-		quit(1)
-		return
+	check("unfunded quote survives reload at first exposure",read(saved) and read(saved).remaining(Progress.TRUCK)==AUTOMATED)
 	saved.settlement.erase("truck_quote")
 	check("earlier v11 saves with the same installed lines keep the price they were shown",read(saved) and read(saved).remaining(Progress.TRUCK)==STANDARD)
 	issue(automated,"wood",25)

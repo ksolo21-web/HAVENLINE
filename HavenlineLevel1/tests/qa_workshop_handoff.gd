@@ -43,7 +43,7 @@ func workshop(kind: String) -> bool:
 	return await command("workshop:"+kind)
 
 func run() -> void:
-	if not Store.Profile.new().configure(OS.get_cmdline_user_args()):
+	if not preload("res://tests/qa_workshop_profile.gd").prepare(OS.get_cmdline_user_args()):
 		quit(2)
 		return
 	field = load("res://field_opening.tscn").instantiate()

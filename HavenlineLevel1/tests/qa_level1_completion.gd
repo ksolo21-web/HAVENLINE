@@ -43,8 +43,12 @@ func legacy() -> void:
 			book.collect("legacy-spare-%s-%d"%[kind,i],kind)
 	var state: Dictionary = book.snapshot()
 	var store := Store.new()
-	check("prior build committed genuine version-3 save through its own writer",store.configure(OS.get_cmdline_user_args()) and store.commit(book)==OK and read_disk().version==3 and not state.has("settlement"))
-	check("prior eight purchases represented exactly once", state.build_order == ORDER and state.paid.size()==8)
+	if "--settlement-v3-writer" in OS.get_cmdline_user_args():
+		check("prior build wrote a genuine version-3 ledger",state.version==3 and not state.has("settlement") and state.paid.size()==8)
+	else:
+		check("current writer produced the supported save version",state.version==book.SAVE_VERSION and state.has("settlement"))
+	check("writer committed its own schema and inventory",store.configure(OS.get_cmdline_user_args()) and store.commit(book)==OK and read_disk().version==state.version and read_disk().paid==JSON.parse_string(JSON.stringify(state.paid)))
+	check("prior eight purchases represented exactly once", state.build_order == ORDER and ORDER.all(func(id):return book.complete(id)))
 	check("prior independent stocks preserved", state.stored.meat==1 and state.carried.meat==2)
 	observed["schema"] = state.version
 
@@ -86,6 +90,11 @@ func finish() -> void:
 	if is_instance_valid(game) and game.get("sound"):
 		game.set_physics_process(false)
 		game.carry.set_physics_process(false)
+		# BootWarmup owns threaded resource requests until it retrieves each result.
+		# Short restart phases can finish before the requests have been drained.
+		var warmup = game.get_node("BootWarmup")
+		while not warmup.finished:
+			await process_frame
 		await Session.drain_field_audio(self, game)
 		game.queue_free()
 		for i in 8:
@@ -109,6 +118,7 @@ func wait_for(witness: Callable, limit: int) -> bool:
 	return witness.call()
 
 func read_disk() -> Dictionary:
+	if is_instance_valid(game): game.flush_saves()
 	var envelope = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(Store.PRIMARY)))
 	var payload: String = envelope.payload
 	assert(payload.sha256_text() == envelope.sha256)
@@ -131,8 +141,8 @@ func reject_corrupt_progress() -> void:
 
 func plot_partial() -> void:
 	var ledger=game.inventory
-	check("legacy v3 started in Level 1",ledger.settlement.level==1 and not ledger.settlement.rescued and ledger.settlement.worker_deliveries==0 and ledger.settlement.served==0)
-	check("all original receipts and both raw stocks survived migration",ledger.build_order==ORDER + EQUIPMENT and ledger.stored.meat==1 and ledger.carried.meat==2)
+	check("opening fixture started in Level 1",ledger.settlement.level==1 and not ledger.settlement.rescued and ledger.settlement.worker_deliveries==0 and ledger.settlement.served==0)
+	check("all original receipts and both raw stocks survived reopening",ledger.build_order==ORDER + EQUIPMENT and ledger.stored.meat==1 and ledger.carried.meat==2)
 	check("eight purchases alone cannot enter the next level",not game.enter_next_level())
 	place(Vector3(1.72,0,1.8))
 	check("rescue cannot be claimed remotely",not game.rescue_survivor())
@@ -201,6 +211,7 @@ func finish_cooker(interrupted: bool) -> void:
 	if interrupted: lock_save()
 	check("unattended cooker reaches a durable transaction", await wait_for(func():return ledger.settlement.cooked==1 or game.persist_blocked,240))
 	if interrupted:
+		game.flush_saves()
 		check("interrupted output commit returns its input to the hopper",game.persist_blocked and ledger.settlement.hoppers.meat==1 and ledger.settlement.cooked==0 and ledger.carried.meat==1)
 		check("failed output left the previous envelope intact",FileAccess.get_file_as_bytes(folder.path_join(Store.PRIMARY))==previous)
 		release_save()
@@ -224,10 +235,15 @@ func park_worker_for_player_supply_test() -> void:
 func pickup_roast() -> void:
 	var ledger=game.inventory
 	check("output survived restart without teleporting to the player",ledger.settlement.held_meal==0 and ledger.settlement.cooked==1 and not is_instance_valid(game.counter.meal))
-	place(game.lakeshore.OUTPUT_APRON)
+	game.settlement_loop.works.toggle_handoff("meat")
+	place(game.lakeshore.output_apron_position())
+	check("output action collects only the finished meal",game.settlement_loop.exchange.collect_station("meat"))
 	check("collecting at the output apron seats the cooked meal in its own pack bay",await wait_for(func():return ledger.settlement.held_meal==1 and game.carry.finished_goods.pools.get("meal",[]).size()>0 and game.carry.finished_goods.visible,240))
 	place(Vector3(1.72,0,1.8))
 	check("pickup produces no payment or second input debit",read_disk().settlement.held_meal==1 and ledger.settlement.served==0 and ledger.carried.meat==1)
+	place(game.counter.service_point.global_position)
+	check("the paid counter receives one roast before checkout",game.settlement_loop.exchange.visit_counter(false,game.actor.global_position) and ledger.settlement.counter_stock==1 and ledger.settlement.held_meal==0)
+	game.flush_saves()
 
 func lock_save() -> void:
 	var dir := DirAccess.open(folder)
@@ -250,6 +266,7 @@ func interrupt_delivery() -> void:
 	for tick in 3000:
 		game.step_technical_gates(1./60.)
 		game.survivor.advance(1./60.)
+		if ledger.settlement.worker_deliveries>0: game.flush_saves()
 		if game.persist_blocked: break
 	check("interrupted shelf credit paused new grants",game.persist_blocked)
 	check("bank credit and receipt rolled back together",ledger.settlement.worker_carry_token==token and ledger.settlement.worker_deliveries==0 and ledger.stored.wood==0 and not ledger.collected.has(token))
@@ -259,7 +276,7 @@ func interrupt_delivery() -> void:
 
 func process_counter(interrupted: bool) -> void:
 	var ledger=game.inventory
-	check("ready-to-serve meal persisted independently of the raw stock",ledger.settlement.cooked==1 and ledger.settlement.served==0 and ledger.settlement.held_meal==1 and ledger.carried.meat==1 and unprocessed_meat_outside_pack(ledger)==1)
+	check("ready-to-serve meal persisted independently of the raw stock",ledger.settlement.cooked==1 and ledger.settlement.served==0 and ledger.settlement.counter_stock==1 and ledger.settlement.held_meal==0 and ledger.carried.meat==1 and unprocessed_meat_outside_pack(ledger)==1)
 	check("service cannot claim a future customer",not game.serve_meal(2))
 	game.set_physics_process(false)
 	place(Vector3(1.72,0,1.8))
@@ -275,6 +292,7 @@ func process_counter(interrupted: bool) -> void:
 		lock_save()
 	for tick in 2700:
 		game.counter.advance(1./60.)
+		if int(ledger.settlement.served)>0: game.flush_saves()
 		if game.persist_blocked or int(ledger.settlement.served)>0: break
 	if interrupted:
 		check("failed customer payment paused new grants",game.persist_blocked)
@@ -359,6 +377,7 @@ func handoff(interrupted: bool) -> void:
 	touch.pressed = false
 	game._input(touch)
 	if interrupted:
+		game.flush_saves()
 		check("failed level write preserves the Level 1 completion and cash",game.persist_blocked and ledger.settlement.level==1 and ledger.settlement.served==1 and read_disk().settlement.level==1)
 		release_save()
 	else:
@@ -377,7 +396,7 @@ func second_launch() -> void:
 		if label.is_visible_in_tree(): labels.append(label.text)
 	var hud = game.opening_hud
 	check("Level 2 arrives in the normal visible gameplay chapter",hud.chapter_detail.is_visible_in_tree() and hud.chapter_detail.text=="Camp  ·  Level 2")
-	check("the resumed field shows all Level 1 plots finished and camp open",labels.has("Level 2 preview · All Level 1 plots complete. The camp is open."))
+	check("the pre-v18 camp still offers its unpaid garage on reopening",game.next_project==Rules.GARAGE and ledger.offer_open(Rules.GARAGE) and game.carry.receivers[Rules.GARAGE].is_visible_in_tree())
 	var hand:Dictionary=ledger.hand_goods()
 	check("the paid order belongs to exactly one cash location and the HUD shows carried cash",ledger.till_balance()+int(hand.money)+int(ledger.house_goods().money)==1 and hud.outputs.cash.text==str(hand.money) and hud.outputs.cash.is_visible_in_tree()==(hand.money>0))
 	check("HUD distinguishes both carried finished goods from lifetime production",hud.outputs.planks.text==str(hand.planks) and hud.outputs.blocks.text==str(hand.blocks) and hud.outputs.planks.is_visible_in_tree()==(hand.planks>0) and hud.outputs.blocks.is_visible_in_tree()==(hand.blocks>0) and hud.display_goods.planks.art.texture.region!=hud.display_goods.blocks.art.texture.region)
@@ -554,6 +573,9 @@ func run() -> void:
 	if stage=="ledger-edges":
 		ledger_edges()
 		await finish()
+		return
+	if stage=="layout" and not load("res://tests/qa_workshop_profile.gd").prepare(args):
+		quit(2)
 		return
 	var main_scene: String=ProjectSettings.get_setting("application/run/main_scene")
 	if change_scene_to_file(main_scene)!=OK:

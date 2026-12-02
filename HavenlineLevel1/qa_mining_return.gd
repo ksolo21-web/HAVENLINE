@@ -24,10 +24,14 @@ func open_scene() -> void:
 
 func reload_scene() -> void:
 	world._persist_world()
-	reopen_from_disk()
+	await reopen_from_disk()
 
 func reopen_from_disk() -> void:
-	world.sound.stop_playback()
+	world.set_physics_process(false)
+	world.carry.set_physics_process(false)
+	await Isolated.drain_field_audio(self,world)
+	# Resume at the same pre-physics boundary as the interrupted simulation.
+	await physics_frame
 	world.free()
 	open_scene()
 
@@ -47,6 +51,16 @@ func nearby_drops(kind:String, at:Vector3) -> Array:
 	for id in world.drops:
 		var d:Dictionary=world.drops[id]
 		if d.kind==kind and at.distance_to(d.at)<1.75: found.append(id)
+	found.sort()
+	return found
+
+# The landing ring can shift toward the collector. Match this harvest's serials
+# so a distant landing still counts, and older drops cannot pad a short yield.
+func new_ground_drops(kind:String, after_serial:int) -> Array:
+	var found:=[]
+	for token:String in world.drops:
+		if world.drops[token].kind==kind and token.get_slice("-",1).to_int()>after_serial:
+			found.append(token)
 	found.sort()
 	return found
 
@@ -76,16 +90,17 @@ func examine(row:Dictionary, streamed:bool) -> void:
 	var at:Vector3=row.position
 	var prefix:=id+" "
 	approach(at)
-	var old_drops:=nearby_drops(kind,at)
+	var serial_before:int=world.drop_id
+	var initial_amount:int=world.inventory.carried[kind]
 	var hit_one:int=await strike_until(id,kind,1)
 	checks[prefix+"first pick contact"]=hit_one==1
 	if hit_one!=1: return
-	checks[prefix+"first contact leaves the yield in the bank"]=nearby_drops(kind,at)==old_drops and working_face(id)._mesh.is_visible_in_tree()
+	checks[prefix+"first contact leaves the yield in the bank"]=new_ground_drops(kind,serial_before).is_empty() and working_face(id)._mesh.is_visible_in_tree()
 	var stock:Dictionary=world.inventory.stored.duplicate()
 	move_to(at+FAR if streamed else at+SIDE*4.25)
 	for i in 18: await physics_frame
 	if streamed: checks[prefix+"unloads partially worked face"]=not world.lifecycle.loaded.has(id)
-	reload_scene()
+	await reload_scene()
 	checks[prefix+"partial ledger restored"]=world.lifecycle.partial.get(id)==1 and not world.persist_blocked
 	move_to(at+SIDE*4.25)
 	for i in 15: await physics_frame
@@ -93,11 +108,11 @@ func examine(row:Dictionary, streamed:bool) -> void:
 	checks[prefix+"one strike restored on real face"]=face!=null and face.strikes==1
 	approach(at)
 	var next:int=await strike_until(id,kind,2)
-	checks[prefix+"second contact leaves the yield in the bank"]=next==1 and nearby_drops(kind,at)==old_drops and working_face(id)._mesh.is_visible_in_tree()
+	checks[prefix+"second contact leaves the yield in the bank"]=next==1 and new_ground_drops(kind,serial_before).is_empty() and working_face(id)._mesh.is_visible_in_tree()
 	var remaining:int=next+await strike_until(id,kind,3)
 	checks[prefix+"two remaining pick contacts"]=remaining==2
 	if remaining!=2: return
-	var drops:=nearby_drops(kind,at)
+	var drops:=new_ground_drops(kind,serial_before)
 	checks[prefix+"final contact releases four sections and clears intact source"]=working_face(id).fracture.shards.size()==4 and not working_face(id)._mesh.visible
 	var once:=observe_events("deplete_"+kind,at)==1
 	var duration:=float(world.lifecycle.cooling.get(id,-1.))
@@ -128,31 +143,30 @@ func examine(row:Dictionary, streamed:bool) -> void:
 		if streamed and age==48: missing=not world.lifecycle.loaded.has(id)
 		if age==92:
 			prior_tick=float(world.lifecycle.cooling[id])
-			reload_scene()
+			await reload_scene()
 			save_matched=is_equal_approx(float(world.lifecycle.cooling.get(id,-1.)),prior_tick)
 		if age==110: move_to(at+SIDE*4.25)
 		if age==150: loaded_back=working_face(id)!=null
 	checks[prefix+"five playable seconds incl reload"]=absf(duration-5.)<.02 and tick_back==300 and not early and save_matched
 	checks[prefix+"unhittable with collision off until availability"]=unavailable and not obstructed
 	checks[prefix+"visible growing bank before reopening"]=regrowing
-	checks[prefix+"one return with original drops"]=observe_events("regrow_"+kind,at)==1 and nearby_drops(kind,at)==drops
+	checks[prefix+"one return with original drops"]=observe_events("regrow_"+kind,at)==1 and drops.all(func(token): return world.drops.has(token)!=(world.inventory.collected.get(token)==kind))
 	if streamed: checks[prefix+"cooldown continues across real streaming"]=missing and loaded_back
 	var restored=working_face(id)
 	checks[prefix+"restored full collider"]=restored!=null and restored.phase=="seated" and restored.strikes==0 and restored.bank_body.collision_layer!=0
 	var second_yield := []
 	if tick_back==300:
 		# Walking back into mining range can already collect the first yield.
-		var start_amount:int=world.inventory.carried[kind]
 		approach(at)
 		var second:int=await strike_until(id,kind,3)
-		var on_ground:=nearby_drops(kind,at)
+		var on_ground:=new_ground_drops(kind,serial_before)
 		second_yield=on_ground.filter(func(key):return not drops.has(key))
 		var original_accounted:=drops.all(func(key):return on_ground.has(key) or world.inventory.collected.get(key)==kind)
 		checks[prefix+"second fresh three-hit scarcity yield"]=second==3 and second_yield.size()==expected and original_accounted and observe_events("deplete_"+kind,at)==1
 		move_to(at)
 		for i in 140: await physics_frame
 		var all_yield:=drops+second_yield
-		checks[prefix+"both yields enter typed inventory only once"]=all_yield.size()==expected*2 and world.inventory.carried[kind]==start_amount+expected*2 and all_yield.all(func(key):return world.inventory.collected.get(key)==kind) and nearby_drops(kind,at).is_empty()
+		checks[prefix+"both yields enter typed inventory only once"]=all_yield.size()==expected*2 and world.inventory.carried[kind]==initial_amount+expected*2 and all_yield.all(func(key):return world.inventory.collected.get(key)==kind) and new_ground_drops(kind,serial_before).is_empty()
 	checks[prefix+"stored balance unchanged"]=world.inventory.stored==stock
 	evidence[id]={"kind":kind,"at":str(at),"natural_contacts":[hit_one,remaining],"first_yield_ids":drops,"second_yield_ids":second_yield,"initial_seconds":duration,"saved_remaining":prior_tick,"available_at_tick":tick_back,"return_mesh_visible":regrowing,"streamed_away":missing,"restored_before_available":loaded_back}
 
@@ -189,13 +203,13 @@ func legacy_save(remote_id: String) -> void:
 	legacy_ids.sort()
 	world.inventory.world_state=state
 	checks["writes legacy mine timers to disposable save"]=world.field_save.commit(world.inventory)==OK
-	reopen_from_disk()
+	await reopen_from_disk()
 	checks["legacy starter and unloaded quarry restored at five seconds"]=world.lifecycle.cooling.get("starter-stone")==5.0 and world.lifecycle.cooling.get(remote_id)==5.0 and not world.is_source_available("starter-stone")
 	checks["legacy three-bundle source ground restored without retroactive reward"]=nearby_drops("stone",ordinary_ground)==legacy_ids
 	state.cooling={"starter-stone":.375,remote_id:2.7}
 	world.inventory.world_state=state
 	checks["writes short timers to disposable save"]=world.field_save.commit(world.inventory)==OK
-	reopen_from_disk()
+	await reopen_from_disk()
 	checks["short saved timers retained"]=is_equal_approx(float(world.lifecycle.cooling.get("starter-stone",-1.)),.375) and is_equal_approx(float(world.lifecycle.cooling.get(remote_id,-1.)),2.7)
 	var start_stone: int=world.inventory.carried.stone
 	move_to(ordinary_ground)
