@@ -77,6 +77,13 @@ func run():
   var rect:Rect2=button.get_global_rect()
   hit_rects[button.name]={"usable_width":snappedf(rect.size.x*dp_per_unit,.1),"usable_height":snappedf(rect.size.y*dp_per_unit,.1),"safe":safe.encloses(rect)}
   require("48-unit cover target "+str(button.name),minf(rect.size.x,rect.size.y)*dp_per_unit>=47.99 and safe.encloses(rect))
+ for i in buttons.size():
+  for j in range(i + 1, buttons.size()):
+   var a:Control=buttons[i]
+   var b:Control=buttons[j]
+   require("separate cover targets %s and %s" % [a.name,b.name],not a.get_global_rect().intersects(b.get_global_rect()))
+ h.field_status(g.inventory.carried,"Progress could not be saved. Restart and retry.")
+ require("full recovery prompt visible on the cover",h.prompt.is_visible_in_tree() and h.prompt.get_line_count()==h.prompt.get_visible_line_count() and h.objective.get_global_rect().encloses(h.prompt.get_global_rect()))
  print("TARGETS ",JSON.stringify(hit_rects))
  for kind:String in ["coal","slate","metal"]:g.inventory.collect("hud-cover-"+kind,kind)
  h.field_status(g.inventory.carried,g.build_hint(g.Progress.AXES))
