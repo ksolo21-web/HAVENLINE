@@ -1,6 +1,7 @@
 extends "res://tests/qa_storage_stream.gd"
 
 const COOKER := "camp_cooker"
+const TOWER_DESTINATION := Vector2(8.5,-3.0)
 var layout
 var log_entries: Array = []
 var shot_dir := OS.get_environment("LAYOUT_PICTURES")
@@ -177,11 +178,11 @@ func live() -> void:
 		translated=true
 		for i in before.size(): translated=translated and (after[i]-before[i]).distance_to(layout.on_ground(row[1]-old))<.001
 		verify(id+" inputs, outputs and guard follow",translated)
-	for row in [["center_hearth",Vector2(-2.75,-2.5)],["watchtower",Vector2(8.,3.5)]]:
+	for row in [["center_hearth",Vector2(-2.75,-2.5)],["watchtower",TOWER_DESTINATION]]:
 		await select_building(row[0])
 		await place_at(row[0],row[1])
 	verify("Relocated furnace light, art and solid footing stay together",layout.xz(field.field_env.hearth_footprint.global_position)==Vector2(-2.75,-2.5) and field.field_env.coal_glow.global_position.distance_to(field.field_env.hearth_footprint.global_position)<1.1)
-	verify("Tower's paid physical footings stay on the moved defense side",layout.xz(field.defense_tower.guard.global_position)==Vector2(8,3.5) and field.defense_tower.guard.collision_layer==1)
+	verify("Tower's paid physical footings stay on the moved defense side",layout.xz(field.defense_tower.guard.global_position)==TOWER_DESTINATION and field.defense_tower.guard.collision_layer==1)
 	await photograph("05-paid-equipment-and-counter-rearranged")
 	await click(layout.overlay.done.get_global_rect().get_center())
 	verify("Service point and queue meet across the relocated north fence bay",field.counter.at_service(field.counter.service_point.global_position) and field.counter.customer_point.global_position.z<field.field_env.COURTS.back().y and field.field_env.counter_center_x==4.)
@@ -246,7 +247,7 @@ func upgrade() -> void:
 func cold() -> void:
 	verify("Cold process recovers relocated cooker, counter and storehouse",layout.center(COOKER)==Vector2(4.75,2.75) and layout.center("north_counter")==Vector2(4,-9) and layout.center("storage_wood")==Vector2(4.5,-2.5))
 	verify("Cold process recovers saw and drill collision",layout.center("saw_bench")==Vector2(-3.5,2.5) and layout.center("quarry_drill")==Vector2(7.75,-6.25))
-	verify("Cold process recovers moved furnace and defending tower",layout.center("center_hearth")==Vector2(-2.75,-2.5) and layout.center("watchtower")==Vector2(8.,3.5))
+	verify("Cold process recovers moved furnace and defending tower",layout.center("center_hearth")==Vector2(-2.75,-2.5) and layout.center("watchtower")==TOWER_DESTINATION)
 	verify("Reloaded receipts and cooked meal survive relocation",int(field.inventory.settlement.cooked)>0 and field.inventory.complete(COOKER) and not field.persist_blocked)
 	await photograph("06-cold-reload")
 	log_entries.append(layout.snapshot())

@@ -355,11 +355,39 @@ func inspect_turn_and_brake() -> void:
 	checks["both boots stay within their measured pitch through quarter turns"] = turns_clear
 	checks["both boots settle above the snow at multiple release phases"] = stops_clear and lowest_sole > -.0025
 
+func check_idle_at_field_edge() -> void:
+	var limit: float = world.layout.snow_extent_half - world.layout.private_travel_inset - world.layout.actor_radius
+	world.actor.global_position = Vector3(limit - 0.6, 0, 24)
+	world.previous_dry_position = world.actor.global_position
+	world.actor.rotation.y = PI * 0.5
+	var right: Vector3 = world.camera.global_basis.x
+	var east := Vector2(right.dot(Vector3.RIGHT), right.cross(Vector3.UP).dot(Vector3.RIGHT)).normalized()
+	touch(true)
+	steer(east * 82.)
+	for tick in 90: await physics_frame
+	var stopped: Vector3 = world.actor.global_position
+	var skeleton: Skeleton3D = world.gait_motor.skeleton
+	var rotations: Array[Quaternion] = []
+	for i in skeleton.get_bone_count():
+		rotations.append(skeleton.get_bone_pose_rotation(i))
+	for tick in 24: await physics_frame
+	var animated := false
+	for i in rotations.size():
+		if rotations[i].angle_to(skeleton.get_bone_pose_rotation(i)) > .001:
+			animated = true
+			break
+	checks["held drag at the field edge cannot run in place"] = world.runner_requested_motion and is_equal_approx(stopped.x, limit) and stopped.distance_to(world.actor.global_position) < .01 and world.character_kit.locomotion.current == "idle"
+	checks["idle pose still animates the stationary field skeleton"] = animated
+	touch(false)
+
 func run() -> void:
 	world = load("res://field_opening.tscn").instantiate()
 	root.add_child(world)
 	await physics_frame
-	# A clear stretch of the snowfield keeps obstacles and NPCs out of this input regression.
+	# Keep incidental wolf attacks out of gait samples. The recoil check supplies its own hit.
+	for wolf in world.enemies.duplicate(): world.encounters._remove(wolf)
+	world.encounters.remaining = 600.0
+	# A clear stretch of the snowfield keeps obstacles out of this input regression.
 	world.actor.global_position = Vector3(30., 0., 26.)
 	world.actor.rotation.y = atan2(world.camera.global_basis.x.x, world.camera.global_basis.x.z)
 	touch(true)
@@ -378,6 +406,7 @@ func run() -> void:
 	checks["release comes to rest"] = world.actor.velocity.length() < .01 and world.character_kit.locomotion.current == "idle"
 	await inspect_recoil_contact()
 	await inspect_turn_and_brake()
+	await check_idle_at_field_edge()
 	print("FIELD_RUN ", JSON.stringify({"checks":checks, "speeds_m_s":speeds,"motion":movement}))
 	await Session.drain_field_audio(self,world)
 	world.queue_free()

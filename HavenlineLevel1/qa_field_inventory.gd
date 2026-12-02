@@ -31,18 +31,21 @@ func stress_flights(carry: Carry, inventory: Ledger) -> void:
 		if carry._send("wood",carry.HAND,carry.STOCK,stored_at_start+i):
 			departure_requests += 1
 	var pickup_requests := 0
-	for kind: String in Ledger.KINDS:
+	var pickup_kinds := Ledger.KINDS.duplicate()
+	pickup_kinds.erase("fuel")
+	check(not carry.pickup("ground-fuel","fuel",Vector3.ZERO),"refined fuel cannot be collected from the ground")
+	for kind: String in pickup_kinds:
 		for i in 12:
 			var token := "stress-%s-%d" % [kind,i]
 			check(carry.pickup(token,kind, Vector3(2,0,2)), "accept overloaded pickup " + token)
 			pickup_requests += 1
 	var incoming := carry.flights.size() - departure_requests
 	var reserved := Ledger.KINDS.size() * carry.PICKUP_PIECES_PER_KIND
-	check(pickup_requests == Ledger.KINDS.size() * 12 and incoming == reserved and carry._outstanding("wood", carry.HAND, false) == 12,
+	check(pickup_requests == pickup_kinds.size() * 12 and incoming == reserved - 1 and carry._outstanding("wood", carry.HAND, false) == 12,
 		"overlapping pickups coalesce into each typed arrival lane without losing cargo")
 	check(not carry.pickup("stress-wood-0", "stone", Vector3.ZERO), "coalesced pickup receipt cannot replay")
-	check(departure_requests == carry.MAX_ACTIVE_FLIGHTS - reserved and carry.flights.size() == carry.MAX_ACTIVE_FLIGHTS,
-		"overlapping pickup and deposit requests cap active flights at 48")
+	check(departure_requests == carry.MAX_ACTIVE_FLIGHTS - reserved and carry.flights.size() == carry.MAX_ACTIVE_FLIGHTS - 1,
+		"overlapping transfers leave the reserved ground-ineligible fuel slot unused")
 	var active_snapshot := inventory.snapshot()
 	carry.cancel_transfers()
 	check(carry.flights.is_empty() and inventory.snapshot() == active_snapshot,

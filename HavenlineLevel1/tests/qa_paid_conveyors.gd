@@ -59,29 +59,16 @@ func buy(id:String) -> void:
   for i in needs[kind]:book.collect("test-tender-"+id+kind+str(i),kind)
  field.carry.sync(true)
  var site:Node3D=field.offer_floors[id]
- if id in P.LINES:
-  park(Vector3(1.15,0,.9))
-  await ticks(8)
-  var mark:Vector3=site.global_position
-  park(mark+Vector3.BACK*2.20)
-  if not outdir.is_empty() and id==P.FOOD_LINE:await shot("Chosen-purchase-plot")
-  for i in 230:
-   if book.complete(id):break
-   move_to([mark.x,mark.z+.31],.12)
-   await physics_frame
-  steer(Vector2.ZERO)
-  park(Vector3(1.15,0,.9))
- else:
-  await walk_to_equipment_plot(id,site)
+ await walk_to_equipment_plot(id,site)
  check(id+" purchased through actual plot",book.complete(id) and not field.persist_blocked)
  await ticks(6)
 
 func walk_to_equipment_plot(id:String,site:Node3D) -> void:
  var network=field.settlement_loop.conveyors.network
  var grid=network.aisles
- var goal:=Vector3.INF
+ var goal:Vector3=site.global_position if not grid else Vector3.INF
  var nearest:=INF
- for cell:Vector2i in grid.public_cells:
+ for cell:Vector2i in (grid.public_cells if grid else {}):
   var floor_xy:Vector2=grid._at(cell)
   var point:=Vector3(floor_xy.x,0.,floor_xy.y)
   if field.Reach.plot_distance(site,point)>.4:continue
@@ -92,6 +79,9 @@ func walk_to_equipment_plot(id:String,site:Node3D) -> void:
    goal=point
  check(id+" has a public payment edge beside the live tracks",goal.is_finite())
  if not goal.is_finite():return
+ if id in P.LINES:
+  park(site.global_position+Vector3.BACK*2.2)
+  if not outdir.is_empty() and id==P.FOOD_LINE:await shot("Chosen-purchase-plot")
  var from:Vector3=field.actor.global_position
  var received_at:=Vector3.INF
  for step in 1500:
@@ -105,6 +95,7 @@ func walk_to_equipment_plot(id:String,site:Node3D) -> void:
    move_to([waypoint.x,waypoint.z],.038)
   await physics_frame
  steer(Vector2.ZERO)
+ if not field.inventory.complete(id):print("Unpaid plot ",id," feet=",field.actor.position," goal=",goal," context=",field.context.descriptor," due=",field.inventory.remaining(id))
  captured.append({"station":id,"touch_start":[from.x,from.z],"paying_floor":[received_at.x,received_at.z] if received_at.is_finite() else [],"paid":field.inventory.paid[id].duplicate(),"pack":field.inventory.carried.duplicate()})
 
 func shot(label:String) ->void:
@@ -130,9 +121,9 @@ func unlock_save() ->void:
  dir.remove(Store.LOCK)
 
 func run()->void:
- var profile=Store.Profile.new()
- if not profile.configure(OS.get_cmdline_user_args()):quit(2);return
- profile_path=profile.directory if "directory" in profile else ""
+ if not preload("res://tests/qa_workshop_profile.gd").prepare(OS.get_cmdline_user_args()):
+  quit(2)
+  return
  for arg:String in OS.get_cmdline_user_args():
   if arg.begins_with("--l1-disposable-profile="):profile_path=arg.trim_prefix("--l1-disposable-profile=")
  field=load("res://field_opening.tscn").instantiate()

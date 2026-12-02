@@ -25,10 +25,10 @@ func tick_once() -> void:
 
 func walk_into_plot(kind: String, id: String) -> void:
  var plot: Node3D = field.offer_floors[id]
- var destination := plot.global_position + Vector3.BACK*1.2
+ var destination := plot.global_position
  # Stage outside this station's approach zone. Contact, payment, and the
  # following reveal are driven only through screen touch events in the real scene.
- field.actor.position = Vector3(-.20,0,-5.40) if kind=="wood" else plot.global_position + Vector3.BACK*3.2
+ field.actor.position = plot.global_position + Vector3.BACK*2.2
  field.actor.velocity = Vector3.ZERO
  field.previous_dry_position = field.actor.position
  field.camera.position=field.actor.position+Vector3(7,11,11)
@@ -41,7 +41,10 @@ func walk_into_plot(kind: String, id: String) -> void:
  if sampling: await shot("sequence-%03d" % captured)
  for i in 180:
   if field.inventory.complete(id):break
-  move_to([destination.x,destination.z],.15)
+  if field.Reach.plot_distance(plot,field.actor.position)<=.4:
+   steer(Vector2.ZERO)
+  else:
+   move_to([destination.x,destination.z],.08)
   await tick_once()
   if sampling and (not field.carry.flights.is_empty() or spent) and i%4==0:
    captured+=1
@@ -50,6 +53,7 @@ func walk_into_plot(kind: String, id: String) -> void:
    spent=true
    await shot(kind+"-spending")
  steer(Vector2.ZERO)
+ if not field.inventory.complete(id):print("Unpaid ",id," here=",field.actor.position," goal=",destination," due=",field.inventory.remaining(id)," context=",field.context.descriptor)
  check(kind+" final receipt paid on nearby edge",field.inventory.complete(id) and not field.persist_blocked)
  var box:Rect2 = field.lakeshore._footprint(field.layout.actor_radius) if kind=="meat" else field.processors._rect(kind,field.layout.actor_radius)
  check(kind+" buyer outside final solid on purchase frame",not box.has_point(Vector2(field.actor.position.x,field.actor.position.z)))
@@ -86,8 +90,15 @@ func verify_edges(kind:String) -> void:
    check(kind+" "+str(side)+" approach "+str(d),usable==(d<1.))
 
 func run()->void:
- var guard=Store.Profile.new()
- if not guard.configure(OS.get_cmdline_user_args()):quit(2);return
+ var args:=OS.get_cmdline_user_args()
+ var store:=Store.new()
+ if not store.requested(args) or not store.configure(args):quit(2);return
+ var path:=store.directory.path_join(Store.PRIMARY)
+ if "--machine-reopen" not in args and not FileAccess.file_exists(path):
+  # V6 handoff from Docs/QA/Field-Actions-2026-11-26/Verification/Completion/Completion-results.json.
+  # The fixture moves one earned log from the pack to the partially worked hopper.
+  if DirAccess.copy_absolute("res://tests/fixtures/paid_workshops_queue_v6.json",path)!=OK:quit(2);return
+ if not preload("res://tests/qa_workshop_profile.gd").prepare(args):quit(2);return
  field=load("res://field_opening.tscn").instantiate()
  root.add_child(field)
  camera=field.camera
@@ -96,13 +107,13 @@ func run()->void:
  check("baseline save reopened",not field.persist_blocked)
  if "--machine-reopen" in OS.get_cmdline_user_args():
   check("all three individual purchases survived cold launch",field.processors.available and field.lakeshore.available and book.is_machine_owned("wood") and book.is_machine_owned("stone"))
-  check("original pending wood ran after purchase only",book.settlement.hoppers.wood==0 and book.settlement.processed_wood==1)
+  check("original pending wood ran after purchase only",book.settlement.hoppers.wood==0 and book.settlement.processed_wood==2)
   check("prior output stock preserved",book.settlement.processed_stone==1 and book.settlement.cooked>=1)
  else:
-  check("eight expansion receipts restore without machines",book.build_order.size()==8 and not field.lakeshore.available and not field.processors.available)
+  check("eight expansion receipts restore without machines",book.settlement.level==2 and book.build_order.size()==8 and not field.lakeshore.available and not field.processors.available)
   check("no collider or loading receipt before any station purchase",field.processors.guards.wood.collision_layer==0 and field.processors.guards.stone.collision_layer==0 and field.lakeshore.guard.collision_layer==0 and not field.lakeshore.at_cooker(field.lakeshore.APRON))
   for i in 110:await tick_once()
-  check("v6 queue, prior work and cooked stock held intact before purchase",book.settlement.hoppers.wood==1 and is_equal_approx(book.settlement.work_seconds.wood,.42) and book.settlement.processed_wood==0 and book.settlement.cooked==1 and book.settlement.processed_stone==1)
+  check("v6 queue, prior work and cooked stock held intact before purchase",book.settlement.hoppers.wood==1 and is_equal_approx(book.settlement.work_seconds.wood,.42) and book.settlement.processed_wood==1 and book.settlement.cooked==1 and book.settlement.processed_stone==1)
   for kind:String in ["meat","wood","stone"]:
    var id:String=Progress.MACHINES[kind]
    var machine:Node3D=field.lakeshore.cooker if kind=="meat" else field.processors.machines[kind]
@@ -121,7 +132,7 @@ func run()->void:
   field.actor.position=Vector3(2,0,1)
   field.actor.velocity=Vector3.ZERO
   for i in 120:await tick_once()
-  check("all production receipts conserved without remote forged grants",book.settlement.processed_wood==1 and book.settlement.processed_stone==1 and book.settlement.cooked>=1)
+  check("all production receipts conserved without remote forged grants",book.settlement.processed_wood==2 and book.settlement.processed_stone==1 and book.settlement.cooked>=1)
   field._persist_world()
  check("valid paid state",not field.persist_blocked)
  print("MACHINE_QA ",JSON.stringify({"checks":checks,"visits":events_paid}))

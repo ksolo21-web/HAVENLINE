@@ -85,10 +85,15 @@ func _initialize() -> void:
 	old.version = 4
 	old.erase("legacy_prices")
 	old.erase("legacy_level2")
+	old.erase("legacy_full_orbit")
+	for kind in ["fuel", "crude_oil"]:
+		old.carried.erase(kind)
+		old.stored.erase(kind)
 	var old_prices := Progress.old_offers()
 	# The station purchases did not exist in v4. Return those debits to the
 	# earned stock before recreating its actual eight-offer ledger.
-	for id: String in Progress.MACHINES.values()+Progress.LINES:
+	for id: String in old.paid.keys():
+		if old_prices.has(id): continue
 		for kind: String in old.paid[id]:
 			old.carried[kind] += old.paid[id][kind]
 		old.paid.erase(id)

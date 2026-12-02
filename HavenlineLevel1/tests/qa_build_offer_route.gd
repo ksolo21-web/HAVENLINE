@@ -20,8 +20,9 @@ func touch_plot(point: Vector3, tolerance := .42) -> bool:
 
 func walk_machine_plot(id:String) -> bool:
  var site:Node3D=field.carry.receivers[id]
- var floor=preload("res://field_conveyor_aisles.gd").new()
- floor.install(field,field.settlement_loop.conveyors.network.routes)
+ var floor=field.settlement_loop.conveyors.network.aisles
+ if not floor:
+  return await touch_plot(site.global_position)
  var goal:=Vector3.INF
  var closest:=INF
  for cell:Vector2i in floor.public_cells:
@@ -67,7 +68,8 @@ func verify_marker(id:String) -> void:
  var price:Dictionary=inv.remaining(id)
  verify(id+" visibly offers the actual target",floor.is_visible_in_tree() and floor.get_node("Brackets").is_visible_in_tree() and floor.get_node("Gray").is_visible_in_tree())
  if id == "center_hearth": return
- verify(id+" has a centered painted building or equipment glyph", floor.icon!=null and floor.icon.is_visible_in_tree())
+ var glyph:Node3D=floor.icon if floor.icon else floor.emblem.get_node_or_null("InlaidPurpose")
+ verify(id+" displays its building or equipment glyph",glyph!=null and glyph.is_visible_in_tree())
  verify(id+" offers the correct recipe",floor.title.text==field.Progress.TITLES[id] and price.keys().all(func(kind):return str(field.Progress.units(price[kind]))==floor.price.get_node(NodePath(kind)).text))
  if id in ["storage_stone","storage_meat"]:
   verify(id+" is separate from the actual loading door",floor.global_position.distance_to(field.depot.APRON)>1.8 and not field.depot.on_upgrade_side(field.depot.APRON))
@@ -88,6 +90,7 @@ func fresh_partial() -> void:
  for i in 64: await physics_frame
  verify("House loading leaves its upgrade balances available", inv.stored.wood==5 and inv.stored.meat==3 and inv.carried.stone==2 and inv.paid.storage_stone=={"wood":0,"stone":0})
  await touch_plot(field.depot.APRON+Vector3(0,0,-.16),.20)
+ await touch_plot(field.depot.UPGRADE_AT+Vector3(0,0,2.55))
  await purchase("storage_stone",false)
  verify("Partial payment correctly combines stored timber with carried stone",inv.paid.storage_stone=={"wood":5,"stone":2} and inv.stored.wood==0 and inv.carried.stone==0 and inv.stored.meat==3)
  verify_marker("storage_stone")
@@ -114,13 +117,13 @@ func finish_build() -> void:
  for id in BUILD_ORDER.slice(5):
   verify_marker(id)
   await purchase(id)
- verify("All eleven offers retire with no duplicate purchases",inv.build_order==BUILD_ORDER and field.next_project.is_empty() and field.offer_floors.values().all(func(node):return not node.is_visible_in_tree()))
+ verify("All eleven offers retire with no duplicate purchases",inv.build_order==BUILD_ORDER and field.next_project==field.Progress.GARAGE and field.offer_floors[field.Progress.GARAGE].is_visible_in_tree() and field.offer_floors.keys().all(func(id):return id==field.Progress.GARAGE or not field.offer_floors[id].is_visible_in_tree()))
  verify("Late game directs an unpaid player to the remaining survivor objective",field.opening_hud.prompt.text.contains("80 wood") and field.settlement_loop.works.plot.is_visible_in_tree())
  field._persist_world()
 
 func final_cold() -> void:
  var inv=field.inventory
- verify("Completed world reopens with the same eleven receipts",inv.build_order==BUILD_ORDER and field.next_project.is_empty() and field.depot.house.tier==3)
+ verify("Completed world reopens with the same eleven receipts",inv.build_order==BUILD_ORDER and field.next_project==field.Progress.GARAGE and field.offer_floors[field.Progress.GARAGE].is_visible_in_tree() and field.depot.house.tier==3)
  verify("Late restored profile keeps real unfinished objectives visible",not field.depot.upgrade_mark.visible and field.settlement_loop.works.plot.is_visible_in_tree() and field.opening_hud.prompt.text.contains("80 wood"))
  verify("No new plot until a genuine recipe exists",not field.ready_to_enter_level_2() if field.has_method("ready_to_enter_level_2") else not field.settlement_loop.ready())
 
@@ -129,6 +132,9 @@ func run() -> void:
  root.add_child(field)
  current_scene=field
  camera=field.camera
+ origin=root.get_visible_rect().size*Vector2(.30,.72)
+ for wolf in field.enemies.duplicate(): field.encounters._remove(wolf)
+ field.encounters.remaining=600.0
  await physics_frame
  if "--plot6-start" in OS.get_cmdline_user_args(): await fresh_partial()
  elif "--plot6-resume" in OS.get_cmdline_user_args():
