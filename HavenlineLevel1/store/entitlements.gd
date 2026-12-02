@@ -7,7 +7,10 @@ const FREE_LOOK := Catalog.FREE_LOOK_ID
 
 var path := ""
 var owned := {}
+## Coat slot. look_18617 is the free default. Truck and garage are separate slots.
 var equipped := FREE_LOOK
+var truck_paint := ""
+var garage_paint := ""
 var test_signing_key := ""
 var history: Array = []
 var existed := false
@@ -17,6 +20,8 @@ func bind(save_path: String) -> void:
 	path = save_path
 	owned = {}
 	equipped = FREE_LOOK
+	truck_paint = ""
+	garage_paint = ""
 	test_signing_key = ""
 	history = []
 	existed = false
@@ -26,7 +31,10 @@ func bind(save_path: String) -> void:
 	if prefs.load(save_path) != OK:
 		return
 	existed = true
-	equipped = String(prefs.get_value("equipped", "look", FREE_LOOK))
+	var look := String(prefs.get_value("equipped", "look", FREE_LOOK))
+	equipped = String(prefs.get_value("equipped", "coat", look))
+	truck_paint = String(prefs.get_value("equipped", "truck_paint", ""))
+	garage_paint = String(prefs.get_value("equipped", "garage_paint", ""))
 	test_signing_key = String(prefs.get_value("billing", "test_signing_key", ""))
 	if prefs.has_section("grants"):
 		for id in prefs.get_section_keys("grants"):
@@ -44,6 +52,10 @@ func bind(save_path: String) -> void:
 			history.append(row.duplicate(true))
 	if equipped != FREE_LOOK and not owned.has(equipped):
 		equipped = FREE_LOOK
+	if not truck_paint.is_empty() and not owned.has(truck_paint):
+		truck_paint = ""
+	if not garage_paint.is_empty() and not owned.has(garage_paint):
+		garage_paint = ""
 
 
 func save_file() -> bool:
@@ -68,6 +80,9 @@ func save_file() -> bool:
 		prefs.set_value("signatures", String(id), String(owned[id].signature))
 		prefs.set_value("acknowledged", String(id), owned[id].acknowledged == true)
 	prefs.set_value("equipped", "look", equipped)
+	prefs.set_value("equipped", "coat", equipped)
+	prefs.set_value("equipped", "truck_paint", truck_paint)
+	prefs.set_value("equipped", "garage_paint", garage_paint)
 	prefs.set_value("billing", "test_signing_key", test_signing_key)
 	return prefs.save(path) == OK
 
@@ -111,8 +126,7 @@ func apply_owned(records: Array) -> Array:
 	for id in drop:
 		owned.erase(id)
 		removed.append(id)
-		if equipped == id:
-			equipped = FREE_LOOK
+		_clear_slot(String(id))
 	history.clear()
 	for id in owned:
 		history.append(owned[id].duplicate(true))
@@ -121,3 +135,12 @@ func apply_owned(records: Array) -> Array:
 
 func owns(product_id: String) -> bool:
 	return owned.has(product_id)
+
+
+func _clear_slot(product_id: String) -> void:
+	if equipped == product_id:
+		equipped = FREE_LOOK
+	if truck_paint == product_id:
+		truck_paint = ""
+	if garage_paint == product_id:
+		garage_paint = ""

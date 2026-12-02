@@ -12,9 +12,11 @@ const ORDER := [
 	"cos_truck_paint_aurora",
 	"cos_garage_paint_aurora",
 ]
+## Real coat mask. White is cloth. Black is everything else. Linear, lossless.
+const COAT_MASK_PATH := "res://data/store/coat_mask.png"
 const EXPECTED := {
-	"cos_c1_coat_ember": {"name": "Ember coat", "kind": "coat", "price_usd": "1.99", "tint": "#8c2f2a"},
-	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#2f6b45"},
+	"cos_c1_coat_ember": {"name": "Ember coat", "kind": "coat", "price_usd": "1.99", "tint": "#e44818", "shell": "#e44818", "accent": "#ffc04a", "coat_mask": COAT_MASK_PATH},
+	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#0f6e38", "shell": "#0f6e38", "accent": "#e7c56a", "coat_mask": COAT_MASK_PATH, "value_scale": 0.326, "value_max": 0.28},
 	"cos_truck_paint_aurora": {"name": "Aurora truck paint", "kind": "truck_paint", "price_usd": "2.99", "tint": "#3c7f8c"},
 	"cos_garage_paint_aurora": {"name": "Aurora garage paint", "kind": "garage_paint", "price_usd": "0.99", "tint": "#5b4d86"},
 }
@@ -88,7 +90,7 @@ func _accept(entry: Variant) -> Dictionary:
 		return {}
 	if entry.get("gameplay_effect", false) == true:
 		return {}
-	return {
+	var row := {
 		"id": id,
 		"name": String(spec.name),
 		"kind": String(spec.kind),
@@ -98,3 +100,33 @@ func _accept(entry: Variant) -> Dictionary:
 		"cosmetic_only": true,
 		"non_consumable": true,
 	}
+	if String(spec.kind) == "coat":
+		if String(entry.get("coat_mask", "")) != String(spec.coat_mask):
+			return {}
+		if entry.get("coat_mask_placeholder") != false:
+			return {}
+		if not String(spec.coat_mask).begins_with("res://") or String(spec.coat_mask).ends_with(".glb"):
+			return {}
+		if String(entry.get("shell", "")) != String(spec.shell) or String(entry.get("accent", "")) != String(spec.accent):
+			return {}
+		row["coat_mask"] = String(spec.coat_mask)
+		row["coat_mask_placeholder"] = false
+		row["shell"] = String(spec.shell)
+		row["accent"] = String(spec.accent)
+		row["tint"] = String(spec.shell)
+		if not _same_optional_number(entry, spec, "value_scale", row):
+			return {}
+		if not _same_optional_number(entry, spec, "value_min", row):
+			return {}
+		if not _same_optional_number(entry, spec, "value_max", row):
+			return {}
+	return row
+
+
+func _same_optional_number(entry: Dictionary, spec: Dictionary, key: String, row: Dictionary) -> bool:
+	if not spec.has(key):
+		return true
+	if not entry.has(key) or not is_equal_approx(float(entry[key]), float(spec[key])):
+		return false
+	row[key] = float(spec[key])
+	return true

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const FieldArt = preload("res://field_art.gd")
+const Paint = preload("res://store/cosmetic_apply.gd")
 const TRUCK_SCENE = preload("res://assets/snow_truck/snow_truck.glb")
 const GARAGE_SCENE = preload("res://assets/snow_truck/snow_garage.glb")
 const WHEELS := [&"WheelFrontLeft", &"WheelFrontRight", &"WheelRearLeft", &"WheelRearRight"]
@@ -17,6 +18,13 @@ static func truck() -> Node3D:
 
 static func garage() -> Node3D:
 	return GARAGE_SCENE.instantiate() as Node3D
+
+# ANVIL STORE. Duplicate materials only. variant is "truck" or "garage".
+static func apply_paint(model: Node3D, variant: String, tint: Color) -> int:
+	return Paint.apply_paint(model, variant, tint)
+
+static func clear_paint(model: Node3D, variant: String) -> int:
+	return Paint.clear_paint(model, variant)
 
 static func set_motion(model: Node3D, wheel_angle: float, blade_angle: float) -> void:
 	for name in WHEELS:

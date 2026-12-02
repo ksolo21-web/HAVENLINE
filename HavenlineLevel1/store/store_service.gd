@@ -38,6 +38,8 @@ func boot(save_path: String, allow_fake_override: Variant = null) -> void:
 		entitlements.bind(save_path)
 		entitlements.owned.clear()
 		entitlements.equipped = FREE_LOOK
+		entitlements.truck_paint = ""
+		entitlements.garage_paint = ""
 		entitlements.history.clear()
 		return
 	if catalog_ok and billing.has_method("bind_catalog"):
@@ -51,6 +53,7 @@ func boot(save_path: String, allow_fake_override: Variant = null) -> void:
 	# publish lock can be in the same profile directory during _ready.
 	if entitlements.existed:
 		_reconcile(false)
+	_adopt_slots()
 
 
 func listed_products() -> Array:
@@ -101,6 +104,43 @@ func owns(product_id: String) -> bool:
 
 func equipped() -> String:
 	return entitlements.equipped
+
+
+func truck_paint() -> String:
+	return entitlements.truck_paint
+
+
+func garage_paint() -> String:
+	return entitlements.garage_paint
+
+
+func wearing(product_id: String) -> bool:
+	var item := catalog.get_item(product_id)
+	if item.is_empty():
+		return false
+	match String(item.kind):
+		"coat":
+			return entitlements.equipped == product_id
+		"truck_paint":
+			return entitlements.truck_paint == product_id
+		"garage_paint":
+			return entitlements.garage_paint == product_id
+	return false
+
+
+func unequip(product_id: String) -> bool:
+	if not wearing(product_id):
+		return false
+	match String(catalog.get_item(product_id).kind):
+		"coat":
+			entitlements.equipped = FREE_LOOK
+		"truck_paint":
+			entitlements.truck_paint = ""
+		"garage_paint":
+			entitlements.garage_paint = ""
+		_:
+			return false
+	return _persist()
 
 
 func purchase(product_id: String) -> Dictionary:
@@ -155,10 +195,42 @@ func refund(product_id: String) -> Dictionary:
 
 
 func select_look(look_id: String) -> bool:
-	if look_id != FREE_LOOK and not entitlements.owns(look_id):
+	if look_id == FREE_LOOK:
+		entitlements.equipped = FREE_LOOK
+		return _persist()
+	if not catalog.has_id(look_id) or not entitlements.owns(look_id):
 		return false
-	entitlements.equipped = look_id
+	match String(catalog.get_item(look_id).get("kind", "")):
+		"coat":
+			entitlements.equipped = look_id
+		"truck_paint":
+			entitlements.truck_paint = look_id
+		"garage_paint":
+			entitlements.garage_paint = look_id
+		_:
+			return false
 	return _persist()
+
+
+func _adopt_slots() -> void:
+	# Older sidecars stored every cosmetic in equipped/look. Move paints into their slots.
+	if not catalog_ok:
+		return
+	var look := entitlements.equipped
+	if look != FREE_LOOK and catalog.has_id(look):
+		var kind := String(catalog.get_item(look).get("kind", ""))
+		if kind == "truck_paint":
+			entitlements.truck_paint = look
+			entitlements.equipped = FREE_LOOK
+		elif kind == "garage_paint":
+			entitlements.garage_paint = look
+			entitlements.equipped = FREE_LOOK
+	if entitlements.equipped != FREE_LOOK and not entitlements.owns(entitlements.equipped):
+		entitlements.equipped = FREE_LOOK
+	if not entitlements.truck_paint.is_empty() and not entitlements.owns(entitlements.truck_paint):
+		entitlements.truck_paint = ""
+	if not entitlements.garage_paint.is_empty() and not entitlements.owns(entitlements.garage_paint):
+		entitlements.garage_paint = ""
 
 
 func _accept(product_id: String, launched: Dictionary) -> Dictionary:
