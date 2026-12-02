@@ -1,0 +1,5 @@
+# Camp Move: a same-frame release can relocate equipment after defeat
+
+On exact PR #117 head `2d0dc4932bfaf3694cb1fc43d467539c094297b3`, stage a paid cooker and open Camp Move with the player outside camp. Hold Place and invoke the native player-damage handler with lethal damage. A release before the HUD gets a process frame relocates the cooker at zero player HP (5/5 assertions, including cold reopen). A delayed release after the HUD closes does not relocate it (6/6). Neither path changed the construction receipt.
+
+A local candidate makes confirmation decline and close Camp Move during the defeat reset window (6/6, plus 29/29 focused placement regression checks). The local candidate is not published or independently approved. The test uses a controlled native damage call, not a naturally observed loss during a playthrough. Godot 4.7.2 headless, disposable profiles. Run `bash run.sh /path/to/imported/HavenlineLevel1` for exact-head same-frame; append `--delayed` for control, or `--fixed` only when running a local candidate that closes on defeat. No runtime files or pull requests were changed.
