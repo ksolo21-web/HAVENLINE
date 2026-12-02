@@ -1,0 +1,21 @@
+{
+  "candidate_base": "5b05f3c58eff08c098fa0849c4b7849f1d84fb24",
+  "damage_patch_sha256": "2fa2aa5d951a26d18ac0261acce7f09782728623d90dc9cf3f02099d7d7faf7e",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "checks": {
+    "active hit still records one event and audio request": true,
+    "captions off still displays static numeric cue": true,
+    "existing fatal cooldown and recovery still run": true,
+    "fatal path retains both audio requests": true,
+    "fatal path sends fall not competing damage caption": true,
+    "fatal reset closes modal and exposes recovery HUD": true,
+    "hidden normal HUD emits no duplicate damage caption": true,
+    "invulnerability suppresses hit and extra event": true,
+    "modal close disarms cue and keeps normal caption history": true,
+    "muted-independent modal cue shows correct HP alongside raid": true,
+    "normal hit single event plus audio": true,
+    "ordinary hit uses only normal caption": true
+  },
+  "log_sha256": "8ac69cc62c5f8681475febb9bdf4f099e30f35e3a5859264211cb05cc0859443",
+  "compiled_bridge_sha256": "0957d880f552784b6afb48d5d47538186374649c52b8bec8b361bb89be90e546"
+}

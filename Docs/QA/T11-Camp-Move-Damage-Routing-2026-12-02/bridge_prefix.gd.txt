@@ -1,0 +1,55 @@
+extends Node3D
+class Motion:
+	var canceled:=0
+	func cancel()->void: canceled+=1
+class FieldEnv:
+	var inside:=false
+	func is_inside_camp(_at:Vector3)->bool:return inside
+class Access:
+	const CAPTIONS={"player_hurt":"You took damage","player_fall":"Returning to safety"}
+	var values={"captions":true,"reduced_motion":true}
+class Sound:
+	var played:Array[String]=[]
+	func set_listener_position(_at:Vector3)->void:pass
+	func emit_event(id:String,_at:Vector3)->void:played.append(id)
+class Kitchen:
+	var cancel_count:=0
+	func cancel_cooking()->void:cancel_count+=1
+class Kit:
+	var rest_count:=0
+	func rest()->void:rest_count+=1
+const MAX_HP=30
+const RECOIL_SECONDS=.24
+var player_hp:=30
+var player_invulnerability:=0.
+var reset_time:=0.
+var persist_blocked:=false
+var camp_heal_elapsed:=0.
+var impact_lean:=Vector2.ZERO
+var recoil_side:=0.
+var hurt_time:=0.
+var field_ready:=true
+var camp_active:=true
+var simulation_time:=0.
+var events: Array=[]
+var number_count:=0
+var checkpoint_count:=0
+var actor:=Node3D.new()
+var field_env:=FieldEnv.new()
+var encounters: Variant
+var owl
+var snow_truck={"mounted":false}
+var character_motion:=Motion.new()
+var opening_hud
+var camp_layout
+var flash:=ColorRect.new()
+var access:=Access.new()
+var settlement_loop:=Kitchen.new()
+var character_kit:=Kit.new()
+var sound:=Sound.new()
+func _ready()->void:
+	add_child(actor)
+	add_child(flash)
+func _combat_number(_at:Vector3,_text:String,_col:Color)->void:number_count+=1
+func _checkpoint_lifecycle()->void:checkpoint_count+=1
+func _refresh_field()->void:pass
