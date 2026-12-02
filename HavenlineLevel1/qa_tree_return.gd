@@ -30,10 +30,14 @@ func events_at(label: String, at: Vector3) -> Array:
 func impact_count(id: String) -> int:
 	return game.events.filter(func(e): return e.event == "impact_wood" and e.get("source_id") == id).size()
 
-func harvest(id: String, at: Vector3, stream: bool) -> void:
+func harvest(id: String, at: Vector3, stream: bool, block_fall := false, cycle := "") -> void:
 	target = at
+	var label := id + cycle
 	var stored: Dictionary = game.inventory.stored.duplicate()
 	var hits_before := impact_count(id)
+	var serial_before: int = game.drop_id
+	var early_contacts := {}
+	if block_fall: checks["occupied fall sweep holds the live trunk without releasing wood"] = false
 	var drop_before := events_at("deplete_wood",at).size()
 	var back_before := events_at("regrow_wood",at).size()
 	game.actor.position = at+Vector3(2.18,0,0)
@@ -55,6 +59,17 @@ func harvest(id: String, at: Vector3, stream: bool) -> void:
 		await physics_frame
 		var tree = game.lifecycle.loaded.get(id)
 		if is_instance_valid(tree):
+			if tree.phase=="rooted" and tree.strikes in [1,2]:
+				early_contacts[tree.strikes] = tree._pivot.is_visible_in_tree() and events_at("deplete_wood",at).size()==drop_before
+			if block_fall and tree.phase=="falling":
+				game.actor.position = at + tree.fall_direction
+				await physics_frame
+				var paused_at: float = tree.falling_clock
+				for i in 4: await physics_frame
+				var held_fall: bool = tree.blocked and is_equal_approx(tree.falling_clock,paused_at)
+				checks["occupied fall sweep holds the live trunk without releasing wood"] = held_fall and tree._pivot.is_visible_in_tree() and events_at("deplete_wood",at).size()==drop_before
+				game.actor.position = at - tree.fall_direction * 3.6
+				block_fall = false
 			if tree.phase=="rooted" and tree.strikes>0 and tree.recoil_elapsed<tree.RECOIL_SECONDS:
 				if tree._pivot.basis.y.distance_to(Vector3.UP)>.055 and tree.recoil_elapsed>=.05 and not swayed:
 					swayed=true
@@ -72,11 +87,13 @@ func harvest(id: String, at: Vector3, stream: bool) -> void:
 				deplete_us=Time.get_ticks_usec()
 				for token: String in game.drops:
 					var drop:Dictionary=game.drops[token]
-					if drop.kind=="wood" and drop.at.distance_to(at)<1.75: yield_ids.append(token)
+					if drop.kind=="wood" and token.get_slice("-",1).to_int()>serial_before and drop.at.distance_to(at)<1.75: yield_ids.append(token)
+				checks[label+" felled trunk stays unavailable even in axe range"] = not tree._pivot.is_visible_in_tree() and not tree.can_address(at+Vector3.RIGHT,Vector3.LEFT) and not game.accept_contact(tree) and not game.tree_button.visible
 			if zero_tick>=0 and tree.phase=="credited" and tree._pivot.visible and tree._pivot.basis.y.length()>.25 and tree._pivot.basis.y.length()<.9 and not growing:
 				growing=true
 				still(id.validate_filename()+"-return")
 			if tree.phase=="rooted" and zero_tick>=0:
+				checks[label+" regrows upright and unmarked"] = tree.strikes==0 and tree._pivot.is_visible_in_tree() and tree._pivot.basis.is_equal_approx(Basis.IDENTITY) and tree._marks.all(func(mark):return not mark.visible)
 				return_tick=tick
 				return_us=Time.get_ticks_usec()
 				still(id.validate_filename()+"-available")
@@ -99,13 +116,14 @@ func harvest(id: String, at: Vector3, stream: bool) -> void:
 	for token: String in yield_ids:
 		if game.drops.has(token): loose_wood+=1
 		if game.inventory.collected.get(token)=="wood": carried_wood+=1
-	checks[id+" natural damaging contacts"]=hit_count==3 and swayed and chips and crossed and fell
-	checks[id+" one three-unit yield"]=depleted.size()-drop_before==1 and yield_ids.size()==3 and yield_ids.all(func(token):return game.drops.has(token)!=(game.inventory.collected.get(token)=="wood"))
-	checks[id+" 5s elapsed"]=return_tick-zero_tick==300 and absf(measured-5.)<.002 and not early
-	checks[id+" return appears before available"]=growing and regrown.size()-back_before==1
-	checks[id+" stored quantities untouched"]=stored==game.inventory.stored
-	if stream: checks[id+" unload did not restart timer"]=streamed
-	evidence[id]={"contact_events":hit_count,"matches_blade_position_and_travel":crossed,"sway":swayed,"chips":chips,"fell":fell,"fall_frame_seconds":fall_sample,"return_visible":growing,"loose":loose_wood,"collected":carried_wood,"yield_ids":yield_ids,"depletion_to_available_ticks":return_tick-zero_tick,"game_seconds":measured,"wall_seconds":float(return_us-deplete_us)/1e6,"stored":stored}
+	checks[label+" first two contacts award no wood"] = early_contacts.size()==2 and not false in early_contacts.values()
+	checks[label+" natural damaging contacts"]=hit_count==3 and swayed and chips and crossed and fell
+	checks[label+" one three-unit yield"]=depleted.size()-drop_before==1 and yield_ids.size()==3 and yield_ids.all(func(token):return game.drops.has(token)!=(game.inventory.collected.get(token)=="wood"))
+	checks[label+" 5s elapsed"]=return_tick-zero_tick==300 and absf(measured-5.)<.002 and not early
+	checks[label+" return appears before available"]=growing and regrown.size()-back_before==1
+	checks[label+" stored quantities untouched"]=stored==game.inventory.stored
+	if stream: checks[label+" unload did not restart timer"]=streamed
+	evidence[label]={"contact_events":hit_count,"matches_blade_position_and_travel":crossed,"sway":swayed,"chips":chips,"fell":fell,"fall_frame_seconds":fall_sample,"return_visible":growing,"loose":loose_wood,"collected":carried_wood,"yield_ids":yield_ids,"depletion_to_available_ticks":return_tick-zero_tick,"game_seconds":measured,"wall_seconds":float(return_us-deplete_us)/1e6,"stored":stored}
 
 func stock_fixture() -> void:
 	var ledger = game.inventory
@@ -129,7 +147,15 @@ func run() -> void:
 	root.add_child(game)
 	for i in 6:await physics_frame
 	if not output.is_empty(): game.set_zoom_ratio(1.65)
-	await harvest("starter-wood",game.resource_tree.position,false)
+	checks["field pine has no solid trunk before harvesting"] = game.resource_tree.find_children("*","CollisionObject3D",true,false).is_empty()
+	await harvest("starter-wood",game.resource_tree.position,false,true)
+	game._refresh_field()
+	checks["refreshing the field preserves the regrown starter pine"] = game.is_source_available("starter-wood") and game.resource_tree._pivot.is_visible_in_tree()
+	var first_tokens: Array = evidence["starter-wood"].yield_ids
+	await harvest("starter-wood",game.resource_tree.position,false,false," second harvest")
+	var second_tokens: Array = evidence["starter-wood second harvest"].yield_ids
+	checks["successive harvests grant independently identified wood"] = first_tokens.size()==3 and second_tokens.size()==3 and second_tokens.all(func(token):return token not in first_tokens)
+	checks["regrown pine has no solid trunk and harvesting alone never builds camp"] = game.resource_tree.find_children("*","CollisionObject3D",true,false).is_empty() and not game.camp_active and game.inventory.build_order.is_empty()
 	stock_fixture()
 	var rows: Array = game.world_landscape.describe_chunk(Vector2i(3,-4))
 	var chosen: Dictionary
