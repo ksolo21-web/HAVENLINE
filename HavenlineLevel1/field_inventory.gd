@@ -523,7 +523,7 @@ func restore(data: Variant) -> bool:
 	elif has_settlement and next_settlement is Dictionary:
 		old_preview = next_settlement.get("level") == 2
 	var survivor_due: = Progress.OLD_SURVIVOR_BUNDLES if Progress.SURVIVOR in contracts else Progress.SURVIVOR_BUNDLES
-	if not Settlement.valid(next_settlement, order, data.collected, survivor_due, version): return false
+	if not Settlement.valid(next_settlement, order, data.collected, survivor_due, version, old_preview): return false
 	var refined: = int(next_settlement.refinery.batches)
 	var receipts: = 0
 	for token: String in data.collected:
