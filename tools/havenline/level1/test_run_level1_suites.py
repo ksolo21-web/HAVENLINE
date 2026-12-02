@@ -189,6 +189,9 @@ print('QA {{"failures": ["Dummy renderer", "another check"]}}')
         row = self.execute("qa_error.gd", EXPECTED)
         self.assertEqual((row.status, row.unexpected), ("FAIL", True))
         path = self.write("partial.log", "ERROR: Dummy renderer\n")
+        for code in (-11, 2):
+            self.assertFalse(runner.matches_quarantine(
+                EXPECTED, "default", EXPECTED["diagnostic"], code, path))
         for detail in (EXPECTED["diagnostic"], "SCRIPT ERROR: Parse Error: missing class"):
             with self.subTest(detail=detail):
                 self.assertFalse(runner.matches_quarantine(

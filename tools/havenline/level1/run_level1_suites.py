@@ -273,6 +273,8 @@ def matches_quarantine(entry, phase, detail, code, log):
         return False
     if detail.startswith("SCRIPT ERROR: Parse Error:"):
         return True  # This phase could not compile; no runtime checks were reached.
+    if code not in (0, 1):
+        return False  # A crash or abnormal exit is a separate failure.
     # A second failing assertion must still fail the gate, even in the same phase.
     with log.open(encoding="utf-8", errors="replace") as lines:
         for line in lines:
@@ -284,8 +286,8 @@ def matches_quarantine(entry, phase, detail, code, log):
                     data, _ = json.JSONDecoder().raw_decode(line[line.index("{"):])
                 except ValueError:
                     continue
-                if isinstance(data, dict) and any("ERROR: " + str(item) != detail
-                                                  for item in data.get("failures", [])):
+                failures = data.get("failures") if isinstance(data, dict) else None
+                if isinstance(failures, list) and any("ERROR: " + str(item) != detail for item in failures):
                     return False
     return True
 
