@@ -1,0 +1,7 @@
+# Raid captions and live announcement behavior
+
+[PR #130](https://github.com/ksolo21-web/HAVENLINE/pull/130) removes the separate raid-start and raid-repelled captions, treating the existing notice as visual equivalence. The warning caption is retained. Using the exact PR raid notice, both caption tables, Barlow font, and a minimal stub for the parent field HUD, 8 Godot checks verified that the attack and result banners update on screen with the gameplay HUD visible. The notice label is not configured to announce live changes. Hiding the parent HUD, as stock Camp Move does, also hides that fallback. This is a property/visibility check, not a claim about what Android TalkBack speaks.
+
+Keep visual countdown updates separate from announcement cadence. Before accepting a visibility-only exemption, prove a one-time accessible announcement on raid start and end, with no per-second repeats or duplicate speech, and allow the appropriate active HUD to own it. Preserve repair button interaction. Validate normal gameplay and Camp Move in a real scene and check with TalkBack on a physical device before calling accessibility complete.
+
+Reproduce with Godot 4.7.2: in a minimal scratch project use exact PR `field_accessibility.gd`, `field_aurora.gd`, its Aurora shader and `field_raid_notice.gd`, Barlow at the same path, and the base revision's accessibility script renamed `base_access.gd`. Import assets with a new profile and run `probe.gd` headless. Only QA files were added, not edits to PR #117/#130, production scripts, or workflows.

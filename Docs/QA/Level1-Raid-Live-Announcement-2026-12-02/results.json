@@ -1,0 +1,17 @@
+{
+  "base": "dd4b1a17b8fba9208d178116c463b1eadb76932e",
+  "pr_head": "dc803bcce58e08e8d75d36c03f39a3ba9f4ce795",
+  "notice_blob": "91afd73833aadaa0f2f1a55276f6e631590fc439",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "checks": {
+    "PR removes those captions in favor of notice": true,
+    "attack notice has no live announcement flag": true,
+    "attack notice is visible and updated": true,
+    "base captions announced the raid start and repel": true,
+    "hiding the owner removes even the visible fallback": true,
+    "normal warning caption retained": true,
+    "repelled banner is visible but not configured live": true,
+    "warning notice is visible": true
+  },
+  "log_sha256": "510644e6999fe52b819cc8652e0a0aa731d5f6f6d60494fb074ffd9f7a98ac8b"
+}
