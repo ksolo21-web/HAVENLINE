@@ -1,0 +1,20 @@
+{
+  "base": "5b05f3c58eff08c098fa0849c4b7849f1d84fb24",
+  "candidate_sha256": "5b6afc9babf3b28f391c4378f745db8c4fe5d98cf4a2807c18ec4d39264e9431",
+  "scenario": "Funded native camp, owned cooker, muted audio, captions on. Hold Place at emulated cover size; QA positions the player away from camp and advances the native clock to warning. Resize to emulated inner size, release old touch, let the warning tick, then deliberately place with a new touch. Write and cold read use separate disposable Godot processes.",
+  "assertions": [
+    {
+      "Place is held": true,
+      "fresh touch places cooker once without new charges during warning": true,
+      "legal cooker preview exists": true,
+      "new preview can be selected": true,
+      "resize disarms the old touch but retains warning": true,
+      "stale release cannot move or charge while time continues": true,
+      "warning appears without placing or claiming the held touch": true
+    },
+    {
+      "cold reopen restores both move and raid warning without a second payment": true
+    }
+  ],
+  "limits": "Headless, no physical display, no TalkBack, no merge or release. Test positions the actor and advances time directly."
+}
