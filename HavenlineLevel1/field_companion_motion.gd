@@ -117,7 +117,7 @@ func advance(dt: float, job: String, landed: bool) -> void:
 		elif not landed:
 			last_contact = &""
 		motion.pose(Motion.select(0., actor.rotation.y, actor.rotation.y, cue, progress, Motion.COMPANION), .55, actor.work_strike_point)
-		motion.grip_tool(actor.mining_tool if mining else actor.tool, PICK_GRIPS if mining else AXE_GRIPS, .32 if mining else .21, mining, phase)
+		motion.grip_tool(actor.mining_tool if mining else actor.tool, PICK_GRIPS if mining else AXE_GRIPS, .65, mining, phase)
 	else:
 		cue = motion.action
 		motion.advance(dt, speed, false, Motion.COMPANION)
