@@ -1,0 +1,7 @@
+# Repair touch follows a different target before release
+
+Baseline runtime: PR #117 `2d0dc4932bfaf3694cb1fc43d467539c094297b3`. Unlike the prior held-touch quote test, both damaged gates here have the same displayed price (one wood, one stone). The test stages prior ownership, supplies, and controlled actor positions. It uses the real repair button touch down/up, refreshes the live nearby-site selection, and reloads a disposable save in a separate process. This does not prove the position change is reachable by a two-finger joystick gesture on a physical phone.
+
+Control: capture beside the east gate and release without retargeting; east repairs once, south stays damaged. Adverse case: capture the same east button, move the fixture to the south gate before release, then release on the same HUD rectangle; only south repairs and the debit persists. Repeated release does not spend again. Both cases passed six live assertions plus one cold read.
+
+The selected target is mutable while the pointer ID is held. Price equality alone cannot protect intent. Proposed acceptance for Forge: capture the target ID and quote on down, reject a different target or quote on release, do not debit or emit success on rejection, and require a new tap for the current target. Protected repair/raid code unchanged. No change to data or either PR. Run with `bash run.sh /path/to/imported/HavenlineLevel1` and again with `--retarget`.
