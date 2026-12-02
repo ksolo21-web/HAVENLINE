@@ -1,0 +1,7 @@
+# T11 counter restock placement guard
+
+Clean detached PR #117 head 2d0dc4932bfaf3694cb1fc43d467539c094297b3, desktop Godot 4.7.2. Independent of the earlier combined overlay. The only candidate edits are to field_camp_layout.gd and field_layout_hud.gd. The admission rule checks actual in-flight meals at the counter, not raw carry flights or stored inventory. It is counter-only, and restore validation passes people=false so the live lockout is not applied to old layout saves.
+
+Baseline: 8/8 characterization assertions; the incoming meal still aims 1.20 m away at the former counter location after relocation. Candidate: 11/11. The old site remains in use with the message "Let the counter restock finish." Draining the flight does not arm a held touch or move equipment. Upon release, the same preview becomes available, deliberate confirmation moves it, and a separate process retains the moved counter and exactly one meal. The unmodified T11 focused suite also passed 29/29 on the candidate. Stock prices, sales and save rules were not changed.
+
+Reproduce on a disposable imported checkout: bash run.sh PATH_TO_HAVENLINELEVEL1; apply candidate.patch from the repository root with patch -p1; rerun bash run.sh PATH_TO_HAVENLINELEVEL1 --fixed. Run the ordinary qa_t11_basic_placement.gd separately. This is an isolated functional candidate, not PR inclusion, independent visual review, or device approval. Only meal is accepted by this runtime counter; redo the check for every supported incoming product when mixed baskets are wired.

@@ -1,0 +1,42 @@
+--- a/HavenlineLevel1/field_camp_layout.gd
++++ b/HavenlineLevel1/field_camp_layout.gd
+@@ -13,6 +13,7 @@
+ const CLEARANCE := .33
+ const VEHICLE_WALK_STEP := .32
+ const COUNTER := "north_counter"
++const COUNTER_RESTOCK_BUSY := "Let the counter restock finish"
+ # Build 11 reserved a different floor for the cooker. Keep its site only for
+ # older custom camps where the new kitchen would cover an existing purchase.
+ const BUILD11_KITCHEN := Vector2(-.10,-7.22)
+@@ -261,6 +262,9 @@
+ 	if absf(raw.y-r.position.y)>1.55 or x<r.position.x+offset or x>r.end.x-offset: return raw.snapped(Vector2(.25,.25))
+ 	return Vector2(x,r.position.y)
+ 
++func counter_restocking() -> bool:
++	return world.settlement_loop.exchange.incoming_at("counter","meal")>0
++
+ func reason(id:String, at:Vector2, proposed:Dictionary = {}, people:=true) -> String:
+ 	if not owned(id): return "Purchase this building first"
+ 	var body := footprint(id,at)
+@@ -270,6 +274,7 @@
+ 		if absf(at.y-bounds().position.y)>.001 or body.position.x<floor.position.x or body.end.x>floor.end.x:
+ 			return "Use the north fence"
+ 		if people and world.counter.sale_order!=0: return "Finish the current sale first"
++		if people and counter_restocking(): return COUNTER_RESTOCK_BUSY
+ 	elif not floor.encloses(body): return "Keep the building inside the fence"
+ 	if id=="watchtower" and at.x < bounds().end.x-4.: return "Keep the tower on the threat side"
+ 	for use:Rect2 in aisle:
+--- a/HavenlineLevel1/field_layout_hud.gd
++++ b/HavenlineLevel1/field_layout_hud.gd
+@@ -76,7 +76,10 @@
+ 		layout.close()
+ 		return
+ 	if launcher.visible:launcher.hide()
+-	if layout.active: queue_redraw()
++	if layout.active:
++		if layout.preview_set and layout.chosen == layout.COUNTER and layout.pointer == -2 and layout.candidate_reason == layout.COUNTER_RESTOCK_BUSY and not layout.counter_restocking():
++			layout._preview_position(layout.candidate)
++		queue_redraw()
+ 
+ func sync() -> void:
+ 	if not layout or not layout.world: return
