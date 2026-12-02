@@ -2,13 +2,22 @@
 
 Owner: Compass (game design). Status: **proposal for review**, docs and data only, no engine code. Warden: acceptance tests are in §8.
 
+**Rev 7 (2026-12-02): truck at L27 with rubber.** 34/34 checks PASS (200 runs, seed 8501); **typical player 123.0 calendar days**, **82.14 active hours**, **204.05 h hands-on**. Kaleb's rev 7 decisions (Alfred's card, Dec 2 ~7:55 AM ET), verbatim:
+
+- (a) **"Truck at L27 with rubber: 32 metal + 24 fuel + 24 rubber + 12 coal"**. Garage 30w + 20s + 12 planks + 8 blocks, same level. Both are absorbed into L27's bill (L27 doesn't get longer); the truck works from L28. Saves that already own a truck keep it.
+- (b) **"No, keep the growth limit at L27 to L28"**. NG1 (≤ 12%) is not exempted at L27→L28. Measured: **+3.9%**.
+- (c) **"Yes, run the L11-27 rebalance"**. L11–27 bills are re-sized for no truck boost, at the same minutes and days.
+- Earlier rulings that led here: "Yes, garage and truck unlock at campaign level 10"; "it should cost more and have rarer resources"; then "its a truck, it will need like metal, rubber, gas, oil...etc. we may need to push getting the truck til like lvl 25 or 30".
+
+See §5 (rev 7) for the boost ramp, rubber, raids, L10 fold and results. The rev 6 header below is kept as the record; where it says "truck at L10" or "truck 24w+16s", rev 7 replaces it.
+
 **Rev 6 (2026-12-01).** 34/34 checks PASS (200 runs, seed 8501); **typical player 122.0 calendar days**, **81.74 active hours**, **201.85 h hands-on**.
 
 Kaleb's decisions, recorded here in full:
 
 - **About 120 calendar days** for a typical player to finish World 1. Offline production and daily goals start at L11. More content on every L11–50 level. No energy walls, no loot boxes or gacha, **no ads of any kind** (no rewarded ads; monetization is clearly priced cosmetics only). World 1 is completable at $0. No free repair (already decided in rev 5): every repair costs `ceil(0.35 × level price × missing/max)`, tools and the truck included.
 - **8 h offline cap, raised to 12 h by the L21 storehouse upgrade, published ON.** The 8 h-only comparison is reported in §5 (rev 6): 122.0 days with the upgrade, 132.5 days without it.
-- **L1–10 bills stay pinned to PR #119** @ `b9f0d0fa193c31da07866762814622d1c93581bf`. Truck at L10, steel from L31 (smelter, active only), frame from L41 (assembly / frame workbench, active only). M1, M2 and M3 still rise every level.
+- **L1–10 bills stay pinned to PR #119** @ `b9f0d0fa193c31da07866762814622d1c93581bf`. Truck at L10 (**rev 7: L27**), steel from L31 (smelter, active only), frame from L41 (assembly / frame workbench, active only). M1, M2 and M3 still rise every level.
 - **Option C, then measured at 40 min a day:** costs climb about 7% a level. The typical player is modelled as **two 20-minute sessions a day** (08:00 and 19:00), dailies done. (A 42 min/day, 21-minute-session attempt made L11–13 offline credit land unevenly and was dropped.)
 - **S1 from L11 (Kaleb pick B, Dec 1 ~1:55 PM ET):** 5-level rolling average up to **+7.1%**, no single step above +12%, drops allowed up to max(3% or 5 min). L3–L10 stay at the 3 min step; L10→L11 may grow by up to 12 min.
   - **Why 7.1%, stated plainly:** on the wip7/s9 config, L37's typical time snaps to the 20-min session step at about 168.4 min. The L33–37 rolling average sat at **7.016%**. 0.5% and 1% bill trims could not move that typ time off the session-boundary floor; the 1% trim also brought back an L46 drop. Kaleb set the rolling-average limit to 7.1% so that rounding is covered, with every other part of S1 and every other guard unchanged.
@@ -74,7 +83,7 @@ Files:
   - **No number in this model depends on spending.** The sim has no purchase input at all, so World 1 is completable at $0 by construction.
 - **Repairs.** "Repairs cost wood and stone by damage". **Free repair for small damage: DECIDED NO (Kaleb, rev 5).**
   - Formula: `ceil(0.35 × level price × missing/max)` for every repair, tools and the truck included; no free threshold.
-  - Destroyed equipment is rebought at Level 1 prices: hearth 20w; cooker 12w+8s; saw 14w+6s; drill 10w+12s; tower 12w+10s; truck 24w+16s.
+  - Destroyed equipment is rebought at Level 1 prices: hearth 20w; cooker 12w+8s; saw 14w+6s; drill 10w+12s; tower 12w+10s; truck 24w+16s (**rev 7: truck 32 metal + 24 fuel + 24 rubber + 12 coal**, its L27 price).
   - Gates and fences are repair-only, at wood `ceil(missing/4)` + stone `ceil(missing/12)` (field_raid_director.gd:86-87).
 - **No World 1 raid before the watchtower has been built once.** This is the reconcile doc's "World 1 raid gate". Today's code still arms the raid clock when the tower offer opens (field_raid_wave.gd:105), so the gate needs a Forge change that is already specced in the reconcile doc, item 6.
 - **Tower ladder L1–5** comes from the workbook's Tower ladder sheet.
@@ -121,7 +130,7 @@ The rev 5 hour-band table is kept for the record:
 | Every level costs more than the last (M1) | p50 minutes **and** wood-equivalent bill strictly rise L1 → L50 | L1–10 Q3, rev 4 |
 | Bigger piles (M2) | raw project bundles strictly rise L3 → L50 (one-off unlocks like tower upgrades not counted) | K5, rev 4 |
 | Pets optional (P3) | no owl / pet / companion item in any bill | Q1 + steering, rev 4 |
-| Truck late (T1) | garage + truck unlock at L8 or later (L10 in this model), never in the L1 bill | steering, rev 4 |
+| Truck late (T1) | rev 7: garage + truck unlock at L27 or later, never in the L1 bill (rev 4–6: L8+, L10 in the model) | steering, rev 4; Kaleb Dec 2 (rev 7) |
 | L1 length | under ~12 min (11.2) | L1–10 Q3, rev 4 |
 | Smooth ramp (S1) | no level's p50 is > 3 min longer, or > 0.5 min shorter, than the one before (L3–50); L31–50 bills grow ≤ 1.15× per level | Q-C, new in rev 3 |
 | Difficulty rises every band (DC1–DC5) | cost per level, resource mix and scarcity, raid damage per hour and time per level all strictly rise; the failed-raid rate never falls and stays ≤ 25% | difficulty steering, new in rev 3 |
@@ -135,7 +144,7 @@ The rev 5 hour-band table is kept for the record:
 | Any level vs its modelled time | ≤ 2× | kept |
 | Raids after the tower is built | 1.1–1.5 per hour | kept (raid timer re-tuned, §6) |
 | Average raid repair | ≤ 10–15% of the band's hourly wood+stone income | kept |
-| One rebuy (worst case: truck 24w+16s) | ≤ 20–30 min of band income | kept |
+| One rebuy (worst case: truck; rev 7 32 metal + 24 fuel + 24 rubber + 12 coal) | ≤ 20–30 min of band income | kept |
 | A failed raid | costs ≤ 1 level of progress | kept |
 | Post-L50 | demands and raids scale slowly, and repairs stay affordable (≤ 15% of income) | kept |
 
@@ -160,7 +169,7 @@ Units are **bundles** (1 bundle = 10 raw units, field_progression.gd:114) and **
   - Axes: 3 at L1, 5 at L4, 7 at L8, 9 at L12. Prices come from the axe-ladder offers, field_progression.gd:13-18.
   - Survivors: 1 → 6 at L1, 6, 14, 22, 30 and 38.
   - Conveyors at L7 and L9 (code prices).
-  - Garage and truck at L10 (code prices 18w+12s and 24w+16s; **rev 4: no longer L1 offers**, and no TRUCK_AUTOMATION_INCREMENT for new builds).
+  - **Rev 7: garage and truck at L27** (garage 30w+20s+12 planks+8 blocks; truck 32 metal + 24 fuel + 24 rubber + 12 coal); rev 4–6 text kept: Garage and truck at L10 (code prices 18w+12s and 24w+16s; **rev 4: no longer L1 offers**, and no TRUCK_AUTOMATION_INCREMENT for new builds).
   - Tower L2–L5 at L15, 25, 35 and 45 (ladder prices).
 
 **Sinks.**
@@ -270,7 +279,7 @@ Handling seconds per bundle (PROPOSED): planks and blocks 1.5 s, fuel 2 s, steel
 - **DC5** time per level strictly rises (model and p50).
 - **Must-fail:** a flat `minutes(L)` (E11, fails M1, BAND, TOTAL, S1) and a flat wood/stone/meat-only bill (E12, fails DC2) both fail; a flat L1–L3 curve with the lift off (E13) fails M1 and M2.
 
-**Per-level guards (rev 4–5):** M3 (displayed bundles strictly rise L1 → L50, rev 5), M1 (minutes and wood-eq strictly rise L1 → L50), M2 (raw project piles strictly rise L3 → L50), P3 (no pet in any bill), T1 (truck at L8+ and not in L1).
+**Per-level guards (rev 4–5):** M3 (displayed bundles strictly rise L1 → L50, rev 5), M1 (minutes and wood-eq strictly rise L1 → L50), M2 (raw project piles strictly rise L3 → L50), P3 (no pet in any bill), T1 (truck at L8+ and not in L1; rev 7: L27+).
 
 **Player-first check:** no energy walls (levels never wait on a timer), no pay-to-skip (there is no purchase input), $0 always completes, no camp wipe (W1: 0 in 10,176 raids), worst recovery 5.7 min (W2). Pets are never required (P3). L1–3 FTUE stays wood/stone/meat with 3-wolf raids.
 
@@ -384,7 +393,51 @@ The `minutes(L)` curve used for calibration (typical-persona, raid-free): L11 32
 | Band bill split, recipes, handling seconds | §3b | PROPOSED | F18–F20, K1–K2 |
 | Gate HP by band | 26 / 50 / 52 / 54 / 56 | PROPOSED numbers, K3 yes (code 26) | F21, K3 |
 | Truck automation surcharge | 6 w / 4 s / 2 metal on an automated quote | CODE (rev 4 PROPOSES none for new builds: TBD-F24) | field_inventory.gd:29; field_settlement.gd:23 |
-| Truck and garage offers | L1 offers | CODE (rev 4 PROPOSES unlock at L10: TBD-F23) | field_progression.gd:118-129 |
+| Truck and garage offers | L1 offers | CODE (rev 4 PROPOSED L10; **rev 7 DECIDED L27**, Kaleb Dec 2: TBD-F23, TRUCK_UNLOCK_LEVEL 27) | field_progression.gd:82, :118-129 |
+| Rubber | does not exist in code | **rev 7 NEW** (Kaleb Dec 2): 1 crude → 1 rubber at the refinery, 3 s, active only; recipe switch fuel \| rubber | Forge ask |
+| Truck boost ramp | ×1.5 at once | **rev 7 PROPOSED** ramp 1.08 / 1.16 / 1.25 / 1.38 / 1.44 / 1.5 at L28–33 | `truck_boost_by_level` |
+
+## 5. Results (rev 7)
+
+From `python3 sim/economy_sim.py --runs 200 --seed 8501`, with the typical persona unchanged (2×20 min, dailies done, 12 h storehouse ON from L21).
+
+| Band | Typical days | Typical active h | Hands-on h | rev 6 days / active h |
+|---|---|---|---|---|
+| L1–10 | 3.5 | 2.6 | 2.60 | 3.5 / 2.61 |
+| L11–20 | 11.0 | 7.3 | 21.88 | 11.0 / 7.32 |
+| L21–30 | 20.5 | 13.6 | 33.67 | 20.5 / 13.65 |
+| L31–40 | 38.0 | 25.4 | 65.22 | 38.0 / 25.42 |
+| L41–50 | 50.0 | 33.3 | 80.69 | 49.0 / 32.63 |
+| **L1–50** | **123.0** (p90 123.0) | **82.14** | **204.05** | 122.0 / 81.74 |
+
+Other personas: casual 212 days; binge 53.1 days; 8 h cap only 132.5 days; skipping every daily 150.0 days (+21.9%).
+
+**Checks: 34/34 PASS.**
+- **S1:** worst 5-level rolling **+7.0% ending L32** (exact 6.99%; limit 7.1%); largest single step **+11.4% at L31** (limit 12%); tightest drop −4.3 min at L50 (headroom 1.7 min); L10→L11 19.8 → 31.7 min (+11.8, limit 12); L31–50 bill ratio 1.124×.
+- **NG1:** worst +11.4% at L37; **L27→L28 +3.9%**; L29 +11.1%, L30 +11.3%.
+- **T1:** garage + truck at L27, not in the L1 bill. **R3:** a truck rebuy (32 metal + 24 fuel + 24 rubber + 12 coal) is 6.4 / 7.4 / 8.3 / 9.3 / 8.4 min of band income (target 20, limit 30). **R2:** repairs 0.9–2.7% of hourly wood+stone, now counting every repair material.
+- **M1** gross L11 157, L30 488, L50 956 min, smallest step +0.60. **M2** raw 148 → 15,855 b. **M3** bundles L30 6,436, L40 10,256, L50 13,156, smallest step +1.
+- **R6** L1–10 3w(1a), L11–20 6w(1a), L21–30 6w(2a)/8w(2a), L31–40 10w(2a), L41–50 10w(3a); L31–50 average damage 44.6 vs L11–30 37.8. **W1** 0 wipes in 47,752 raids; **W3** worst 20.5%.
+- **DC2** types 5 → 7 → 10 → 11 → 12; scarcity 1.19 → 1.46 → 1.66 → 2.30 → 2.31. **DC3** 21.2 → 44.1 → 46.0 → 48.7 → 54.9 HP/h. **DC4** 7.2 → 7.2 → 8.0 → 18.3 → 20.5%.
+- CAL1–5, G1, G1s, C1, TOT, PLEDGE, P3, G2 (16.2 min), G3 (1.04×), R0, R1, R5, W2, DC1, DC5 also pass.
+
+**Truck boost method (keeps NG1 at L27→L28).** Giving the full ×1.5 at L28 made L28's bill 39.8% bigger than L27's in wood-eq (NG1 fail). Rev 7 phases the multiplier in instead: **1.08 at L28, 1.16 at L29, 1.25 at L30, 1.38 at L31, 1.44 at L32, 1.5 from L33** (`truck_boost_by_level`). Bills are sized with the same multiplier, so each level's bill only has to cover that level's extra boost. In the game this is one truck with a gather speed that rises by level (proposed); Forge reads it from the table. L28 also gets +700 pad so its hands-on gross minutes still beat L27's (M1). There is no running fuel cost.
+
+**Rubber.** New resource. 1 crude → 1 rubber at the refinery, 3.0 s per craft, **active only** (no offline output), via a refinery **recipe switch: fuel | rubber**. Bill kinds: the truck (24 rubber) and a **1% share of every L31+ bill, taken from fuel** (L31–40 fuel 7% → 6%, L41–50 6% → 5%). That 1% is the minimum that keeps DC2 types strictly rising (with rubber only in the truck, L21–30 and L31–40 would both count 10 kinds). M1/M2/M3/C1 stay clean. L31–50 bundle totals move by at most 0.2%.
+
+**Raids without the truck blade before L28.** The blade (3 dps, present 50% of the time) no longer helps L11–27, which pushed L11–30 failed-raid rates to 28–31%. Raid sizes now: L11–20 7w(1a) → **6w(1a)**; L21–27 8w(2a) → **6w(2a)**; **L28–30 8w(2a)** (truck present); L31+ unchanged. DC4 and R6 pass (above).
+
+**L10 fold and the L11 curve.** The garage + truck's 70 bundles (18w+12s + 24w+16s = 42w+28s) fold into L10's two projects (+21w+14s each). The L10 bill stays 158w/115s/40m/24pl/16bl and the L1–10 totals don't change (157.4 min / 2,516 bundles, PR #119). In the sim, L10 typical comes out at 19.8 min (payment order), so the L11 minutes target moves **32.3 → 31.7** to keep L10→L11 under +12 min.
+
+**Repair and rebuy (rev 7 truck).** Rebuy = full price, 32 metal + 24 fuel + 24 rubber + 12 coal. Repair = `ceil(0.35 × price × missing/max)` per material, so 10% damage costs 2 metal + 1 fuel + 1 rubber + 1 coal; 50% costs 6 metal + 5 fuel + 5 rubber + 3 coal. The garage is not a raid site.
+
+**TBD-F6 (fuel burn).** Fuel is a one-time bill kind (L11+ bills and the truck price). A one-time price does not settle F6, which is about running burn. Rev 7 keeps `fuel_sink_bph` 0: no running fuel cost for the truck.
+
+**Rows that moved vs rev 6.**
+- **L10:** item split only (garage + truck folded into the two projects); bill totals unchanged.
+- **L11–27:** rebalanced for no truck boost. Bill totals −3% to −14% (wood-eq −12% to −23%); typical minutes within ±1.4 min of rev 6. L22 scale ×0.94 with pad +450 smooths the L21→L22 session-rung jump. **Finding:** that pad cascade leaves L23–27 displayed totals at 4,543 → 4,547 (+1 bundle a level). M3 still passes, but the shown totals look flat; worth a later polish pass.
+- **L27:** + garage + truck (absorbed). **L28–34:** boost ramp and refit; bill totals −16% to +4%. **L35:** ×0.99 trim (the 200-run window ending L35 was 7.101%). **L36–40:** refit, within ±3%.
+- **L31–50:** rubber 1% replaces 1% fuel. **L41–50:** scales as fit8; totals within 0.2% of rev 6; typical minutes up to +7.8 min (L48) from the earlier phase change, all inside S1.
 
 ## 5. Results (rev 6)
 
@@ -501,7 +554,7 @@ Rev 5 ran one 200-run guard check (E1) and the M3 must-fail (E15) only. E3 (skil
 - **Late raw piles now keep growing (K5).** Raw per band +254 / +225 / +280 / +197 bundles, and every level from L3 to L50 has a bigger raw pile than the one before (M2). The price is a lower late scarcity index (L41–50 3.06, was 4.47) because frames are a smaller share; wood-eq effort still rises every level.
 - **Fail-rate margins are thin in the middle:** L21–30 17.1% vs L31–40 18.1% (base), 16.5 vs 18.5 (skill spread). A 60-run sample with gate 54 at L21 or 7 raiders at L21 flipped DC4. The guards hold at 200 seeds; a Forge change to bite damage, gate HP or defence will need a re-tune.
 - **Every level's bill now rises (M1)**, so the rev-3 dips at named unlocks are gone; the lift costs up to +5% time at L4, L10 and L12.
-- **The truck at L10 is my reading of "much later in level"** (a later level). If Kaleb meant later inside Level 1, the truck goes back into the L1 offers as the last one and L1–L3 need a re-tune.
+- **Rev 7: superseded.** Kaleb moved the truck to L27 (Dec 2). Old text: **The truck at L10 is my reading of "much later in level"** (a later level). If Kaleb meant later inside Level 1, the truck goes back into the L1 offers as the last one and L1–L3 need a re-tune.
 - **Total 33.7 h is under the 36 h flag**, but slow players (skill spread, p90) reach 36.7 h.
 - **Raids are cheap in resources.**
   - L1 rebuy prices are flat, and only the tower has item levels, so repairs settle at 0.3–1.2% of income. A worst-case wipe costs about a quarter of a level.
@@ -596,7 +649,7 @@ Run from the repo root with Python ≥ 3.8 and no packages. Rev 6's default 200-
 **Decided (rev 4):** K1 "yes, add steel and the smelter"; K2 "yes, add the reinforced frame"; K3 "yes, stronger gate by band"; K4 "yes, 3 wolves early"; K5 "use bigger piles too, even past the caps"; K6 "retune the middle levels to reach 32 h"; L1–10 Q1 "yes, owl optional in Level 1"; Q2 "yes, drop the truck surcharge for new purchases"; Q3 "make every level cost more than the last"; steering "I like having the storage house. The truck come much later in level. The pets are optional but they are to small especially the owl."
 
 **Open (rev 4):**
-- **"Much later" for the truck:** read as a later *level* (L10). If Kaleb meant later *inside* Level 1, the truck goes back into L1 as its last offer.
+- **Rev 7: closed** (truck at L27, Kaleb Dec 2). Old text: **"Much later" for the truck:** read as a later *level* (L10). If Kaleb meant later *inside* Level 1, the truck goes back into L1 as its last offer.
 - **Total 33.7 h:** inside 32–36 h, no flag. Slow players (skill-spread p90) reach 36.7 h.
 
 **Rev 3 choices below are kept for the record; all are now decided as above.**

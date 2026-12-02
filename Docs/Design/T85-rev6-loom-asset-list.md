@@ -1,4 +1,16 @@
-# T85 rev 6 Loom asset list
+# T85 rev 6 Loom asset list (updated for rev 7)
+
+**Rev 7 (Dec 2, Kaleb):** the snow garage and truck move from L10 to **L27** (truck 32 metal + 24 fuel + 24 rubber + 12 coal; garage 30w + 20s + 12 planks + 8 blocks), and **rubber** is a new resource made at the refinery. Rev 7 items are in the table just below; everything else is unchanged from rev 6.
+
+## Rev 7 additions and changes
+
+| Item | Reuse vs new | Notes | Priority |
+|---|---|---|---|
+| Rubber icon (HUD price text, inventory, bill line) | NEW icon | Same style and size as the coal / fuel / metal icons. Reads as a rolled sheet or bale of dark rubber, distinct from coal (black lump) and fuel (can). | later (first in the L27 bill) |
+| Belt-scale rubber prop | NEW prop | A small rolled bale, about 0.40 m long × 0.30 m diameter (PROPOSED), so it clears the proposed 0.56 m belt with room to spare, like coal at 0.53 m. Stored in the storehouse; no belt dispatch in rev 7. | later |
+| Refinery recipe switch | NEW small UI + a prop state on the refinery | Two-way toggle **fuel \| rubber**: an icon plate on the refinery (fuel can / rubber bale) and a short output change (can vs bale comes out). Active only: idle visual when the player is away. | later |
+| Snow garage | existing model, **unlock moves to L27** | No art change needed for the move. The L27 caravan wagon bay reuses this shell, and both now arrive at L27. | later |
+| Snow truck | existing model, **unlock moves to L27** | Optional (TBD, Kaleb): metal plating and rubber tyre detail to match the new bill. No new animation; the gather-speed ramp L28–33 is numbers only. | later |
 
 World 1 L11–50 content for launch, plus the existing machines the economy uses. Gate and tower upgrades are **visual tiers only** (new look, same combat stats). Survivor 7 is not in the launch set.
 
@@ -9,7 +21,7 @@ Priority **Dec 31** means needed for the first playable stretch past L10 (L11–
 | Item | Reuse vs new | Notes | Priority |
 |---|---|---|---|
 | Oil pump (`oil_extractor`) | NEW model | Crude in the world; in L11+ bills as fuel's raw input | later (in world from L11) |
-| Refinery | NEW model or reuse existing station if one is already blocked out | **Crude in, fuel out only.** No coal input. | later (fuel is 6–8% of every L11+ bill) |
+| Refinery | NEW model or reuse existing station if one is already blocked out | **Crude in; fuel or rubber out** (rev 7 recipe switch). No coal input. | later (fuel is 5–8% of every L11+ bill; rubber from L27) |
 | Smelter | NEW model | Steel = 2 metal + 1 coal, **active only** (makes nothing offline). Unlocks L31. | later |
 | Assembly station (used as the frame workbench) | NEW model | Frame = 1 steel + 2 planks + 1 blocks, **active only**. Unlocks L41. | later |
 | Food counter | reuse the L1 customer counter if it already exists; otherwise NEW | Second lane at L14 is a reuse of this counter + a lane floor | Dec 31 (lane 2) / existing (L1 counter) |
@@ -19,7 +31,7 @@ Priority **Dec 31** means needed for the first playable stretch past L10 (L11–
 - **Forge** — not in the model.
 - **Metal bench** — not in the model.
 - **Separate material counter** — not in the model; the food / customer counter covers orders.
-- **Truck dock** — not in the model. The snow garage + truck already unlock at L10; the L27 caravan wagon bay reuses the garage shell.
+- **Truck dock** — not in the model. The snow garage + truck unlock at **L27** (rev 7; was L10), and the L27 caravan wagon bay reuses the garage shell.
 - **Survivor 7** — cut. It alone drove the failed-raid rate too high for DC4. Survivors stay at 6, last recruit at L38. Crew cabin II (L39) is bunks + mess for survivors 5–6 only.
 - **Post-L50 escalation art** — out of this list; the post-L50 loop stays on existing demands and raids.
 
@@ -54,6 +66,7 @@ Priority **Dec 31** means needed for the first playable stretch past L10 (L11–
 | 24 | workshop_tier_2 | upgrade | NEW model or reuse workshop + yard kit | — | later |
 | 25 | tower_tier_3_fittings | upgrade | reuse tower tier kit (ladder L3 at L25) | — | later |
 | 26 | greenhouse_beds_2 | upgrade | reuse greenhouse + beds | — | later |
+| 27 | snow_garage + snow_truck (rev 7) | unlock | existing models | rubber icon (new) | later |
 | 27 | caravan_wagon_bay | upgrade | reuse truck garage shell | — | later |
 | 28 | gate_visual_tier_2 | upgrade | reuse gate + decal; **visual tier, same stats** | — | later |
 | 29 | workshop_yard | upgrade | reuse stockpile pads | — | later |

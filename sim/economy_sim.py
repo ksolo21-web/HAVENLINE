@@ -18,7 +18,7 @@ import argparse, json, math, os, random, statistics, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 KINDS = ("wood", "stone", "meat", "coal", "slate", "metal", "crude")   # raw, gathered (stock)
 BASIC = ("wood", "stone", "meat")
-DISPLAY = ("wood", "stone", "meat", "planks", "blocks", "coal", "fuel", "slate", "metal", "steel", "frame")
+DISPLAY = ("wood", "stone", "meat", "planks", "blocks", "coal", "fuel", "slate", "metal", "steel", "frame", "rubber")  # rev 7: rubber (refinery, crude) appended last
 GOOD_RAW = {"meal": "meat", "planks": "wood", "blocks": "stone"}
 GOOD_MACHINE = {"meal": "cooker", "planks": "saw", "blocks": "drill"}
 EQUIP = ("hearth", "cooker", "saw", "drill", "tower", "truck")
@@ -264,9 +264,22 @@ class Model:
         c = self.c
         return max(c["strikes_to_fell"] * c["contact_cooldown_s"], c["strikes_to_fell"] * self.lap(n) / n)
 
-    def hand_bpm(self, axes, truck):
+    def truck_mult(self, L):
+        """rev 7 (Kaleb Dec 2: truck at L27, NG1 kept at L27->L28): the truck's gather boost phases in by
+        level from its first owned level (haul routes open one by one) up to truck_gather_multiplier."""
+        tab = self.p.get("truck_boost_by_level")
+        full = self.p["truck_gather_multiplier"]
+        if not tab:
+            return full
+        v = 1.0
+        for k in sorted(tab, key=int):
+            if L >= int(k):
+                v = tab[k]
+        return v
+
+    def hand_bpm(self, axes, truck, mult=None):
         c, p = self.c, self.p
-        m = p["truck_gather_multiplier"] if truck else 1.0
+        m = (p["truck_gather_multiplier"] if mult is None else mult) if truck else 1.0
         w = c["yield_wood_per_tree"] / (self.fell_s(axes) + p["gather_overhead_s"]["wood"]) * 60 * m
         s = c["yield_stone_per_rock"] / (self.fell_s(axes) + p["gather_overhead_s"]["stone"]) * 60 * m
         out = {"wood": w, "stone": s, "meat": p["meat_hand_rate_bpm"]}
@@ -306,7 +319,7 @@ class Model:
 
     def secs_per_display(self, kind, L):
         st = self.state_at(L)
-        h = self.hand_bpm(st["axes"], st["truck"])
+        h = self.hand_bpm(st["axes"], st["truck"], st["truck_mult"])
         sv = self.p["survivor_passive_bpm"] * st["survivors"]
         raw, secs = self.expand(kind)
         t = secs
@@ -319,7 +332,7 @@ class Model:
         """rev 6 gross work: seconds per display bundle with the player's own hands and tools only
         (no survivors, no stations), so the gross minutes of a bill never dip at a recruit or station level."""
         st = self.state_at(L)
-        h = self.hand_bpm(st["axes"], st["truck"])
+        h = self.hand_bpm(st["axes"], st["truck"], st["truck_mult"])
         raw, secs = self.expand(kind)
         return secs + sum(q / h[k] * 60 for k, q in raw.items())
 
@@ -332,7 +345,8 @@ class Model:
                     v = tab[k]
             return v
         return {"axes": max(1, step(u["axes"])) if L > 1 else 1, "survivors": step(u["survivors"]),
-                "truck": L > u["truck_level"], "tower_level": step(u["tower_level"])}
+                "truck": L > u["truck_level"], "truck_mult": self.truck_mult(L) if L > u["truck_level"] else 1.0,
+                "tower_level": step(u["tower_level"])}
 
     # ---- level table ----
     def _level(self, L):
@@ -498,7 +512,7 @@ class Model:
     def bill_total(self, L):
         b = self.p["bill"]
         st = self.state_at(L)
-        h = self.hand_bpm(st["axes"], st["truck"])
+        h = self.hand_bpm(st["axes"], st["truck"], st["truck_mult"])
         s = self.p["survivor_passive_bpm"] * st["survivors"]
         sp = self.split_at(L)
         per_b = sum(v * self.secs_per_display(k, L) / 60 for k, v in sp.items() if v > 0)
@@ -506,9 +520,18 @@ class Model:
 
     def band_income_bph(self, L):
         st = self.state_at(L)
-        h = self.hand_bpm(st["axes"], st["truck"])
+        h = self.hand_bpm(st["axes"], st["truck"], st["truck_mult"])
         s = self.p["survivor_passive_bpm"] * st["survivors"]
         return {k: (h[k] * 0.5 + s * self.p["survivor_split"][k]) * 60 for k in BASIC}
+
+    def raw_price(self, price):
+        """rev 7: a display price (may hold fuel/rubber/planks...) as raw stock bundles."""
+        out = {}
+        for k, q in price.items():
+            r, _ = self.expand(k, q)
+            for kk, x in r.items():
+                out[kk] = out.get(kk, 0) + x
+        return {k: math.ceil(v - 1e-9) for k, v in out.items() if v > 0}
 
     def tower_level_price(self, lv):
         row = self.r["tower_ladder"][lv - 1]
@@ -693,7 +716,7 @@ class Run:
             if missing >= mx:
                 failed = True
                 self.destroyed.add(e)
-                rebuys.append((e, dict(m.r["rebuy_l1"][e])))
+                rebuys.append((e, m.raw_price(m.r["rebuy_l1"][e])))
             elif missing / mx > m.r["repair_free_at_or_below"]:
                 price = m.tower_level_price(st["tower_level"]) if e == "tower" else m.r["rebuy_l1"][e]
                 hook = m.p.get("equipment_level_hook", {})
@@ -701,7 +724,7 @@ class Run:
                     lvl = hook["equipment_level_by_level"][min(self.level, 50) - 1]
                     price = hook["upgrade_price_by_item_level"][e][lvl - 1]
                 f = m.r["repair_fraction"] * missing / mx
-                bills.append((e, {k: math.ceil(f * v) for k, v in price.items() if k in ("wood", "stone") and v}))
+                bills.append((e, m.raw_price({k: math.ceil(f * v) for k, v in price.items() if v})))  # rev 7: every material, ceil per material, then raw
         gone = {e for e, _ in rebuys}
         self.last_wipe = bool(targets) and ({"hearth", "tower"} <= gone or gone >= set(targets))
         return {"failed": failed, "bills": bills, "rebuys": rebuys}
@@ -874,7 +897,7 @@ class Run:
                     self.sess_active += DT
                 self.passive(st)
                 busy += self.tick_raids(L)
-                rates = m.hand_bpm(st["axes"], st["truck"] and "truck" not in self.destroyed)
+                rates = m.hand_bpm(st["axes"], st["truck"] and "truck" not in self.destroyed, st["truck_mult"])
                 lane = self.lane_on
                 cap_q = m.c["counter_capacity"] + (r6.get("lane_capacity_plus", 0) if lane else 0)
                 arr_s = dm["arrival_s"] * (r6.get("lane_arrival_mult", 1.0) if lane else 1.0)
@@ -1019,7 +1042,7 @@ class Run:
                     busy += dm["service_s"] + dm["service_per_good_s"] * goods - DT
                     self.mark()
                     continue
-            rates = m.hand_bpm(st["axes"], "truck" not in self.destroyed)
+            rates = m.hand_bpm(st["axes"], "truck" not in self.destroyed, m.truck_mult(50))
             before = dict(self.stock)
             self.gather(rates, {})
             for k in KINDS:
@@ -1232,7 +1255,7 @@ def main():
         rs = [x for r in runs for x in r.raids if lo_l <= x["level"] <= lo_l + 9 and x["post_h"] == 0 and not (a.failed_raid and x["level"] == a.failed_raid)]
         if not rs:
             continue
-        avg = statistics.mean(x["repair"]["wood"] + x["repair"]["stone"] for x in rs)
+        avg = statistics.mean(sum(x["repair"].values()) for x in rs)  # rev 7: every raw material (truck repairs use metal/coal/crude)
         inc = band_income(lo_l)
         share = avg / inc
         worst_share = max(worst_share, share)
@@ -1248,7 +1271,7 @@ def main():
         mins = mx / inc
         worst_rebuy = max(worst_rebuy, mins)
         rb_rows.append(f"{b} {mins:.1f} min")
-    check(f"R3 one rebuy (truck 24w+16s) <= {T['rebuy_minutes_max']} min of band income (target {T['rebuy_minutes_target']})",
+    check(f"R3 one rebuy (largest Level 1 price, now the rev 7 truck) <= {T['rebuy_minutes_max']} min of band income (target {T['rebuy_minutes_target']})",
           worst_rebuy <= T["rebuy_minutes_max"], "; ".join(rb_rows))
     nat = [x for r in runs for x in r.raids if not x["forced"]]
     waits = [x["repeat_wait"] for x in nat if not x["failed"]]
@@ -1377,7 +1400,7 @@ def main():
                         "Typical day (p50)", "Typical active min (p50)", "Offline share", "Daily share", "New content", "New demand types", "Demand types"])
             for i, lv in enumerate(m.levels):
                 st = m.state_at(lv["level"])
-                h = m.hand_bpm(st["axes"], st["truck"])
+                h = m.hand_bpm(st["axes"], st["truck"], st["truck_mult"])
                 rz = (m.c["raid_wolves_limit"], 1)
                 for row in m.p["raid"]["size_by_band"]:
                     if lv["level"] >= row["from_level"]:
