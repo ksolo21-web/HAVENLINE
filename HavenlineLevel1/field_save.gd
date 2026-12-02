@@ -64,7 +64,7 @@ func _safe() -> bool:
 		if directory != OS.get_user_data_dir().path_join("world-one"): return false
 		var app_folder := DirAccess.open(OS.get_user_data_dir())
 		if not app_folder or app_folder.is_link("world-one"): return false
-	elif not guard.configure(PackedStringArray([Profile.FLAG + directory])):
+	elif not Profile.new().configure(PackedStringArray([Profile.FLAG + directory])):
 		return false
 	var dir := DirAccess.open(directory)
 	return dir != null and not dir.is_link(PRIMARY) and not dir.is_link(LOCK)
