@@ -441,16 +441,13 @@ func _add_product_row(item: Dictionary) -> void:
 	note.text = "Cosmetic only — no gameplay effect"
 	_style_label(note, 16, _white())
 	var action := _make_action(id)
+	if item.get("placeholder", false) != true:
+		mark.text = ""
+		mark.visible = false
 	row.add_child(header)
 	row.add_child(price)
 	row.add_child(mark)
 	row.add_child(note)
-	if String(item.get("kind", "")) == "coat" and item.get("coat_mask_placeholder", false) == true:
-		var mask_note := Label.new()
-		mask_note.name = "CoatMask"
-		mask_note.text = "Coat mask: placeholder"
-		_style_label(mask_note, 16, _ice())
-		row.add_child(mask_note)
 	row.add_child(action)
 	list.add_child(row)
 	rows[id] = {"root": row, "price": price, "action": action, "mark": mark}
@@ -695,8 +692,9 @@ func _apply_hero_coat() -> void:
 			_coat_applied = false
 		return
 	var tint := Color(String(item.tint))
-	var albedo := _coat_albedo(hero)
-	var mask := Paint.resolve_coat_mask(item, albedo)
+	var mask := Paint.resolve_coat_mask(item)
+	if mask == null:
+		return
 	if _wardrobe() != null:
 		_coat_applied = _wardrobe().apply_coat(id, tint, mask)
 	else:
@@ -724,16 +722,6 @@ func _hero() -> Node:
 func _wardrobe():
 	if world != null and "player_wardrobe" in world and world.player_wardrobe != null and world.player_wardrobe.has_method("apply_coat"):
 		return world.player_wardrobe
-	return null
-
-
-func _coat_albedo(hero: Node) -> Texture2D:
-	var mesh_node := Paint.coat_mesh(hero)
-	if mesh_node == null or mesh_node.mesh == null:
-		return null
-	var base := mesh_node.mesh.surface_get_material(0)
-	if base is StandardMaterial3D:
-		return (base as StandardMaterial3D).albedo_texture
 	return null
 
 

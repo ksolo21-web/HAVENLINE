@@ -12,8 +12,8 @@ const ORDER := [
 	"cos_truck_paint_aurora",
 	"cos_garage_paint_aurora",
 ]
-## Art drops a real coat mask at this path and clears coat_mask_placeholder.
-const COAT_MASK_PATH := "res://data/store/placeholder_coat_mask.png"
+## Real coat mask. White is cloth. Black is everything else. Linear, lossless.
+const COAT_MASK_PATH := "res://data/store/coat_mask.png"
 const EXPECTED := {
 	"cos_c1_coat_ember": {"name": "Ember coat", "kind": "coat", "price_usd": "1.99", "tint": "#8c2f2a", "coat_mask": COAT_MASK_PATH},
 	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#2f6b45", "coat_mask": COAT_MASK_PATH},
@@ -103,10 +103,10 @@ func _accept(entry: Variant) -> Dictionary:
 	if String(spec.kind) == "coat":
 		if String(entry.get("coat_mask", "")) != String(spec.coat_mask):
 			return {}
-		if entry.get("coat_mask_placeholder") != true:
+		if entry.get("coat_mask_placeholder") != false:
 			return {}
 		if not String(spec.coat_mask).begins_with("res://") or String(spec.coat_mask).ends_with(".glb"):
 			return {}
 		row["coat_mask"] = String(spec.coat_mask)
-		row["coat_mask_placeholder"] = true
+		row["coat_mask_placeholder"] = false
 	return row

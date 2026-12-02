@@ -4,8 +4,7 @@ extends RefCounted
 ## An empty slot does not touch the imported material, so the default look stays put.
 
 const SHADER := preload("res://store/coat_tint.gdshader")
-const PLACEHOLDER_MASK_NAME := "PLACEHOLDER coat mask"
-const MASK_PATH_HOOK := "res://data/store/placeholder_coat_mask.png"
+const COAT_STRENGTH := 0.85
 
 const TRUCK_TEXTURED: PackedStringArray = ["Material_0"]
 const TRUCK_ENAMEL: PackedStringArray = [
@@ -16,9 +15,6 @@ const GARAGE_ENAMEL: PackedStringArray = [
 	"Cobalt enamel.001", "Raised cobalt enamel.001", "Orange enamel recess.001", "Recessed navy.001",
 ]
 
-static var placeholder_mask_basis := ""
-static var _mask: ImageTexture
-static var _mask_albedo_id := 0
 static var _flat_normal: ImageTexture
 static var _flat_orm: ImageTexture
 
@@ -79,7 +75,7 @@ static func apply_coat(root: Node, tint: Color, mask: Texture2D) -> bool:
 		return false
 	var source := base as StandardMaterial3D
 	if mask == null:
-		mask = placeholder_coat_mask(source.albedo_texture)
+		return false
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.resource_name = "AnvilCoatOverride"
@@ -89,7 +85,7 @@ static func apply_coat(root: Node, tint: Color, mask: Texture2D) -> bool:
 	mat.set_shader_parameter("orm_tex", orm if orm != null else _flat(false))
 	mat.set_shader_parameter("coat_mask", mask)
 	mat.set_shader_parameter("coat_tint", Vector3(tint.r, tint.g, tint.b))
-	mat.set_shader_parameter("coat_strength", 0.85)
+	mat.set_shader_parameter("coat_strength", COAT_STRENGTH)
 	mesh_node.set_surface_override_material(0, mat)
 	return true
 
@@ -100,77 +96,29 @@ static func clear_coat(root: Node) -> void:
 		mesh_node.set_surface_override_material(0, null)
 
 
-static func resolve_coat_mask(item: Dictionary, albedo: Texture2D) -> Texture2D:
-	# The catalog path is the art hook. A placeholder flag keeps the generated
-	# stand-in until a real mask is marked ready.
-	if item.get("coat_mask_placeholder", true) != true:
-		var path := String(item.get("coat_mask", ""))
-		if path.begins_with("res://") and not path.ends_with(".glb") and ResourceLoader.exists(path):
-			var loaded: Variant = load(path)
-			if loaded is Texture2D:
-				return loaded
-	return placeholder_coat_mask(albedo)
-
-
-static func placeholder_coat_mask(albedo: Texture2D) -> ImageTexture:
-	var albedo_id := albedo.get_instance_id() if albedo != null else 0
-	if _mask != null and _mask_albedo_id == albedo_id:
-		return _mask
-	var image := _mask_from_albedo(albedo)
-	if image == null:
-		image = _band_mask()
-		placeholder_mask_basis = "band"
-	else:
-		placeholder_mask_basis = "albedo"
-	var tex := ImageTexture.create_from_image(image)
-	tex.resource_name = PLACEHOLDER_MASK_NAME
-	_mask = tex
-	_mask_albedo_id = albedo_id
-	return tex
-
-
-static func is_coat_texel(color: Color) -> bool:
-	# PLACEHOLDER clothing key until art fills MASK_PATH_HOOK.
-	# Navy cloth and saturated orange cloth are in. Skin, fur and hair stay out.
-	var maxc := maxf(color.r, maxf(color.g, color.b))
-	var minc := minf(color.r, minf(color.g, color.b))
-	var sat := maxc - minc
-	if color.b >= color.r and color.b >= color.g and sat > 0.06 and maxc > 0.10:
-		return true
-	if color.r > color.g and color.r > color.b and sat > 0.45 and color.b < 0.28 and color.r > 0.30:
-		return true
-	return false
-
-
-static func _mask_from_albedo(albedo: Texture2D) -> Image:
-	if albedo == null:
+static func resolve_coat_mask(item: Dictionary) -> Texture2D:
+	var path := String(item.get("coat_mask", ""))
+	if not path.begins_with("res://") or path.ends_with(".glb") or not ResourceLoader.exists(path):
 		return null
-	var src := albedo.get_image()
-	if src == null or src.is_empty() or src.get_width() < 8:
-		return null
-	var side := 128
-	var step_x := maxi(1, int(src.get_width() / float(side)))
-	var step_y := maxi(1, int(src.get_height() / float(side)))
-	var image := Image.create(side, side, false, Image.FORMAT_RGB8)
-	for y in side:
-		var sy := mini(src.get_height() - 1, y * step_y)
-		for x in side:
-			var sx := mini(src.get_width() - 1, x * step_x)
-			var on := is_coat_texel(src.get_pixel(sx, sy))
-			image.set_pixel(x, y, Color.WHITE if on else Color.BLACK)
-	return image
+	var loaded: Variant = load(path)
+	return loaded if loaded is Texture2D else null
 
 
-static func _band_mask() -> Image:
-	var image := Image.create(32, 32, false, Image.FORMAT_RGB8)
-	image.fill(Color.BLACK)
-	for y in 32:
-		for x in 32:
-			var border := x < 2 or y < 2 or x > 29 or y > 29
-			var band := y >= 10 and y <= 22 and x >= 4 and x <= 27
-			if band and not border and (x / 4 + y / 4) % 5 != 0:
-				image.set_pixel(x, y, Color.WHITE)
-	return image
+## Same mix as coat_tint.gdshader. mask >= 0.5 is cloth. Otherwise the albedo is unchanged.
+static func shaded_albedo(base: Color, mask_value: float, tint: Color) -> Color:
+	var coat := 1.0 if mask_value >= 0.5 else 0.0
+	var tinted := Color(
+		lerpf(base.r, base.r * tint.r, COAT_STRENGTH),
+		lerpf(base.g, base.g * tint.g, COAT_STRENGTH),
+		lerpf(base.b, base.b * tint.b, COAT_STRENGTH),
+		base.a
+	)
+	return Color(
+		lerpf(base.r, tinted.r, coat),
+		lerpf(base.g, tinted.g, coat),
+		lerpf(base.b, tinted.b, coat),
+		base.a
+	)
 
 
 static func _flat(normal_map: bool) -> ImageTexture:
