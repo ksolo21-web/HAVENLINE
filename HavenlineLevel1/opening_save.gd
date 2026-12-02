@@ -56,17 +56,14 @@ func _decode(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null or file.get_length() > MAX_BYTES:
 		return {}
-	var json := JSON.new()
-	if json.parse(file.get_as_text()) != OK:
-		return {}
-	var envelope: Variant = json.data
+	var envelope: Variant = JSON.parse_string(file.get_as_text())
 	if not envelope is Dictionary or envelope.size() != 3 or envelope.get("version") != 1:
 		return {}
 	var payload: Variant = envelope.get("payload")
 	if not payload is String or payload.sha256_text() != envelope.get("sha256"):
 		return {}
 	var ledger := Ledger.new()
-	if json.parse(payload) != OK or not ledger.restore(json.data):
+	if not ledger.restore(JSON.parse_string(payload)):
 		return {}
 	return ledger.snapshot()
 
