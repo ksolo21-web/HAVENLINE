@@ -1,0 +1,21 @@
+PASS  W1-L01
+PASS  W1-L02
+PASS  W1-L03
+PASS  W1-L04
+PASS  W1-L05
+PASS  W1-L06
+PASS  W1-L07
+PASS  W1-L08
+PASS  W1-L09
+PASS  W1-L10
+PASS  G-rise bill strictly rises L1->L10
+PASS  G-rise wood-eq strictly rises L1->L10
+PASS  G-rise minutes (p50) strictly rise L1->L10
+PASS  G-rise minutes (model) strictly rise L1->L10
+PASS  G-M2 raw project bundles strictly rise L3->L10 (one-off unlocks excluded)
+PASS  G-totals totals_l1_l10 equal the sum of the level rows
+PASS  G-pet no pet in any bill
+PASS  G-owl no owl/pet in the L1 exit
+PASS  G-truck garage/truck not before L10
+PASS  G-units every bill kind has a stated unit
+RESULT: PASS

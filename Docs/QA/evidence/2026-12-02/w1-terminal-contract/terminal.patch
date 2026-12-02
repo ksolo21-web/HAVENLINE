@@ -1,0 +1,32 @@
+--- a/Data/levels/verify_world1_l11_l50.py
++++ b/Data/levels/verify_world1_l11_l50.py
+@@ -545,7 +545,13 @@
+             exact(level["acceptance_test"], {"command": "python3 Data/levels/verify_world1_l11_l50.py",
+                   "level_key": level["level_key"], "kind": "executable_data_contract"}, "executable acceptance")
+             demand("not implemented" in level["runtime_verification"]["status"], "runtime status must be honest")
+-        demand(bool(levels[-1]["exit"]) and not rules["timer_gates"], "world exit")
++        exact(rules["world_exit"],
++              "Record the World 1 milestone once; future world travel requires released content",
++              "World 1 recorded-once and released-travel policy")
++        exact(levels[-1]["exit"],
++              "Record the World 1 milestone once; retain the playable camp, current demands and current raids.",
++              "Level 50 terminal state")
++        demand(not rules["timer_gates"], "timer-free exit")
+         return "40/40 paid-item/demand exits; executable acceptance command; no timer prerequisite"
+     results.check("EXIT", exits)
+     return {"candidate_sha256": sha((folder / "world1_l11_l50.json").read_bytes()),
+--- a/Data/levels/test_world1_l11_l50.py
++++ b/Data/levels/test_world1_l11_l50.py
+@@ -256,6 +256,12 @@
+              late(set_at(("totals_l11_l50", "demands"), 590))),
+         Case("level exit omits paid item", "EXIT",
+              late(lambda d: level(d, 50)["exit_requires"]["paid_level_items"].pop())),
++        Case("L50 completion resets camp or repeats milestone", "EXIT",
++             late(lambda d: level(d, 50).__setitem__("exit", "Reset the camp and grant the milestone on every resume."))),
++        Case("World 1 completion admits unreleased travel", "EXIT",
++             late(set_at(("rules", "world_exit"), "Immediately and automatically load unreleased World 2."))),
++        Case("L50 completion is a truthy object rather than authored text", "EXIT",
++             late(lambda d: level(d, 50).__setitem__("exit", {"placeholder": True}))),
+         Case("S1 typical active-time spike", "S1",
+              late(lambda d: level(d, 37)["pacing"].__setitem__("typical_active_min_p50", 10000))),
+         Case("NG1 content carve removed", "NG1",

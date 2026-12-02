@@ -1,0 +1,28 @@
+PASS  SOURCE  5 source hashes; exact 50-row CSV; independently extracted oracle
+PASS  PIN119  4/4 files byte-for-byte at b9f0d0fa
+PASS  SCHEMA  closed authored schema; no hidden mechanics
+PASS  COVERAGE  L1-50 once each; L11-50 has 40 rows
+PASS  ROWS  50/50 bills; all 40 new rows match published rev6 values
+PASS  ITEMS  947/947 exact source bill steps
+PASS  M1  49/49 gross-minute and 49/49 wood-eq increases; minimum +0.604659091 min / +4.976846694 wood-eq
+PASS  M2  48/48 increases, L2->L3 through L49->L50; minimum +1 raw bundle
+PASS  M3  49/49 increases; zero dips; minimum +6; L11=2237, L50=13169
+PASS  CONTENT  42/42 content entries across all 40 levels; exact effects; 3/2 paid steps
+PASS  UNLOCKS  source equipment/recruit schedule; steel L31, frame L41; maximum 6 survivors
+PASS  DEMANDS  591 exact demands; jerky L11, caravan L23, contract L46; paid lane effect
+PASS  REPAIR  35/35 exact rounding cases; tools/truck/gates/fences/equipment; no free threshold
+PASS  OFFLINE  10/10 boundary cases; L11 start, owned 8->12h cap, raw-only 0.5x at 2.2x station rates
+PASS  DAILY  3 goals/day x 5 minutes; bank 3 days/9 goals; optional from L11; exact personas
+PASS  RECIPES  5/5 recipes; refinery crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks
+PASS  PLEDGE  no ad/reward, loot-box, energy-wall, purchase or timer mechanics in authored data
+PASS  CUT  all six cut categories absent; existing demands/raids retained
+PASS  JOINS  40/40 joins including L10->L11; no automatic early upgrade grant
+PASS  RAIDS  40/40 fixtures; fixed source combat bands and quiet gaps; visual upgrades add no combat stats
+PASS  TOTALS  40 levels; 42 content; 947 items; 591 demands; 292569 pieces; 11954.5 source p50 minutes
+PASS  S1  published-row S1; worst 5-level average +6.873%; single +9.784%
+PASS  NG1  39/39 source-content-adjusted increases <=12%; worst +10.963%
+PASS  PETS  no pet in bills, prerequisites or exits
+PASS  TRUCK  garage/truck at L10 only, retained through L50
+PASS  UNITS  11/11 bill kinds documented; M3 counts actual bill pieces
+PASS  EXIT  40/40 paid-item/demand exits; executable acceptance command; no timer prerequisite
+RESULT: PASS (27/27 guards)

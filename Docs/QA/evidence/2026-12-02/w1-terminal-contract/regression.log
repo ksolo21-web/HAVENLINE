@@ -1,0 +1,90 @@
+PASS  positive unmodified data from unrelated working directory: exit 0
+PASS  pinned early JSON tampering: exit 1; expected PIN119
+PASS  pinned early CSV tampering: exit 1; expected PIN119
+PASS  pinned early verifier tampering: exit 1; expected PIN119
+PASS  pinned early spec tampering: exit 1; expected PIN119
+PASS  rev6 CSV tampering: exit 1; expected SOURCE
+PASS  missing level: exit 1; expected COVERAGE
+PASS  duplicate level: exit 1; expected COVERAGE
+PASS  wrong level identity: exit 1; expected COVERAGE
+PASS  source bill drift: exit 1; expected ROWS
+PASS  item cost drift: exit 1; expected ITEMS
+PASS  duplicate item ID: exit 1; expected ITEMS
+PASS  M1 actual work dip: exit 1; expected M1
+PASS  M2 actual raw pile dip: exit 1; expected M2
+PASS  missing new content: exit 1; expected CONTENT
+PASS  missing material unlock: exit 1; expected UNLOCKS
+PASS  changed customer demand count: exit 1; expected DEMANDS
+PASS  changed frozen order size: exit 1; expected DEMANDS
+PASS  L10 to L11 camp-state break: exit 1; expected JOINS
+PASS  seventh survivor: exit 1; expected CUT
+PASS  raid seed drift: exit 1; expected RAIDS
+PASS  missing unit: exit 1; expected UNITS
+PASS  M3 old dip L32: exit 1; expected M3
+PASS  M3 old dip L36: exit 1; expected M3
+PASS  M3 old dip L39: exit 1; expected M3
+PASS  M3 old dip L40: exit 1; expected M3
+PASS  M3 old dip L42: exit 1; expected M3
+PASS  M3 old dip L46: exit 1; expected M3
+PASS  M3 old dip L48: exit 1; expected M3
+PASS  cut item forge: exit 1; expected CUT
+PASS  cut item metal_bench: exit 1; expected CUT
+PASS  cut item material_counter: exit 1; expected CUT
+PASS  cut item truck_dock: exit 1; expected CUT
+PASS  cut item survivor_7: exit 1; expected CUT
+PASS  post-L50 escalation: exit 1; expected CUT
+PASS  forbidden field rewarded_ads: exit 1; expected PLEDGE
+PASS  forbidden field loot_boxes: exit 1; expected PLEDGE
+PASS  forbidden field energy_wall: exit 1; expected PLEDGE
+PASS  forbidden mechanic in string value: exit 1; expected PLEDGE
+PASS  forbidden free-repair entry repair_free_at_or_below: exit 1; expected REPAIR
+PASS  forbidden free-repair entry free_repair_threshold: exit 1; expected REPAIR
+PASS  repair multiplier changed: exit 1; expected REPAIR
+PASS  repair rounds down: exit 1; expected REPAIR
+PASS  repair uses original price: exit 1; expected REPAIR
+PASS  repair missing tools: exit 1; expected REPAIR
+PASS  repair missing truck: exit 1; expected REPAIR
+PASS  repair missing gates: exit 1; expected REPAIR
+PASS  source contract tampering: exit 1; expected SOURCE
+PASS  source commit tampering: exit 1; expected SOURCE
+PASS  repair formula changed: exit 1; expected REPAIR
+PASS  offline starts before L11: exit 1; expected OFFLINE
+PASS  offline earns full active rate: exit 1; expected OFFLINE
+PASS  offline base cap changed: exit 1; expected OFFLINE
+PASS  storehouse cap given without ownership: exit 1; expected OFFLINE
+PASS  storehouse upgrade cap changed: exit 1; expected OFFLINE
+PASS  unowned stations produce offline: exit 1; expected OFFLINE
+PASS  station multiplier changed: exit 1; expected OFFLINE
+PASS  steel produced offline: exit 1; expected OFFLINE
+PASS  smelter no longer active-only: exit 1; expected OFFLINE
+PASS  backward clock produces credit: exit 1; expected OFFLINE
+PASS  offline damage introduced: exit 1; expected OFFLINE
+PASS  daily starts before L11: exit 1; expected DAILY
+PASS  daily goal count changed: exit 1; expected DAILY
+PASS  stale seven-minute daily reward: exit 1; expected DAILY
+PASS  daily bank exceeds three days: exit 1; expected DAILY
+PASS  daily bank exceeds nine goals: exit 1; expected DAILY
+PASS  daily becomes progression requirement: exit 1; expected DAILY
+PASS  refinery consumes coal: exit 1; expected RECIPES
+PASS  steel recipe changed: exit 1; expected RECIPES
+PASS  frame recipe changed: exit 1; expected RECIPES
+PASS  frame recipe permitted offline: exit 1; expected RECIPES
+PASS  visual tier acquires combat stats: exit 1; expected CONTENT
+PASS  coal kiln loses production: exit 1; expected CONTENT
+PASS  customer lane price share changed: exit 1; expected CONTENT
+PASS  customer lane multiplier changed: exit 1; expected DEMANDS
+PASS  timer gate introduced: exit 1; expected PLEDGE
+PASS  required pet purchase: exit 1; expected PETS
+PASS  truck unlock moved: exit 1; expected TRUCK
+PASS  aggregate demand total incorrect: exit 1; expected TOTALS
+PASS  level exit omits paid item: exit 1; expected EXIT
+PASS  L50 completion resets camp or repeats milestone: exit 1; expected EXIT
+PASS  World 1 completion admits unreleased travel: exit 1; expected EXIT
+PASS  L50 completion is a truthy object rather than authored text: exit 1; expected EXIT
+PASS  S1 typical active-time spike: exit 1; expected S1
+PASS  NG1 content carve removed: exit 1; expected NG1
+PASS  malformed JSON: exit 1; expected INPUT
+PASS  duplicate JSON key: exit 1; expected INPUT
+PASS  nonfinite JSON number: exit 1; expected INPUT
+PASS  unknown top-level field: exit 1; expected SCHEMA
+RESULT: PASS (89/89 tests)

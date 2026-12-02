@@ -1,0 +1,50 @@
+[
+  {
+    "case": "repeat_milestone",
+    "published_verifier": [
+      0,
+      [
+        "RESULT: PASS (27/27 guards)"
+      ]
+    ],
+    "candidate_verifier": [
+      1,
+      [
+        "FAIL  EXIT  Level 50 terminal state differs",
+        "RESULT: FAIL (26/27 guards)"
+      ]
+    ]
+  },
+  {
+    "case": "unreleased_world",
+    "published_verifier": [
+      0,
+      [
+        "RESULT: PASS (27/27 guards)"
+      ]
+    ],
+    "candidate_verifier": [
+      1,
+      [
+        "FAIL  EXIT  World 1 recorded-once and released-travel policy differs",
+        "RESULT: FAIL (26/27 guards)"
+      ]
+    ]
+  },
+  {
+    "case": "truthy_nonstring",
+    "published_verifier": [
+      0,
+      [
+        "RESULT: PASS (27/27 guards)"
+      ]
+    ],
+    "candidate_verifier": [
+      1,
+      [
+        "FAIL  EXIT  Level 50 terminal state differs",
+        "RESULT: FAIL (26/27 guards)"
+      ]
+    ]
+  }
+]
