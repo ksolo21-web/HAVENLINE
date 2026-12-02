@@ -16,7 +16,7 @@ const ORDER := [
 const COAT_MASK_PATH := "res://data/store/coat_mask.png"
 const EXPECTED := {
 	"cos_c1_coat_ember": {"name": "Ember coat", "kind": "coat", "price_usd": "1.99", "tint": "#e44818", "shell": "#e44818", "accent": "#ffc04a", "coat_mask": COAT_MASK_PATH},
-	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#0f6e38", "shell": "#0f6e38", "accent": "#e7c56a", "coat_mask": COAT_MASK_PATH},
+	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#0f6e38", "shell": "#0f6e38", "accent": "#e7c56a", "coat_mask": COAT_MASK_PATH, "value_scale": 0.326, "value_max": 0.28},
 	"cos_truck_paint_aurora": {"name": "Aurora truck paint", "kind": "truck_paint", "price_usd": "2.99", "tint": "#3c7f8c"},
 	"cos_garage_paint_aurora": {"name": "Aurora garage paint", "kind": "garage_paint", "price_usd": "0.99", "tint": "#5b4d86"},
 }
@@ -114,4 +114,19 @@ func _accept(entry: Variant) -> Dictionary:
 		row["shell"] = String(spec.shell)
 		row["accent"] = String(spec.accent)
 		row["tint"] = String(spec.shell)
+		if not _same_optional_number(entry, spec, "value_scale", row):
+			return {}
+		if not _same_optional_number(entry, spec, "value_min", row):
+			return {}
+		if not _same_optional_number(entry, spec, "value_max", row):
+			return {}
 	return row
+
+
+func _same_optional_number(entry: Dictionary, spec: Dictionary, key: String, row: Dictionary) -> bool:
+	if not spec.has(key):
+		return true
+	if not entry.has(key) or not is_equal_approx(float(entry[key]), float(spec[key])):
+		return false
+	row[key] = float(spec[key])
+	return true

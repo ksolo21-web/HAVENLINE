@@ -42,6 +42,8 @@ var _raid_clock
 var _coat_applied := false
 var _truck_applied := false
 var _garage_applied := false
+var _applying := false
+var showed_applying := false
 
 
 static func launcher_visible(level_complete: bool, raid_phase: String) -> bool:
@@ -66,9 +68,8 @@ func install(host) -> void:
 		world.opening_hud.place_store_launcher(launcher)
 	_sync_watch()
 	apply_launcher_rule()
-	# ANVIL STORE: build the derived coat mask during boot, before play.
-	_prebuild_coat_mask()
 	# ANVIL STORE: equipped cosmetics, after player_wardrobe.setup.
+	# The derived mask is built here only when a coat is already equipped, during boot.
 	apply_equipped_looks()
 
 
@@ -239,15 +240,28 @@ func restore_purchases() -> void:
 
 
 func select_product(product_id: String) -> void:
+	if _applying:
+		return
 	if product_id != Catalog.FREE_LOOK_ID and service.wearing(product_id):
 		if service.unequip(product_id):
 			apply_equipped_looks()
 			status.text = "Unequipped. Cosmetic only, no gameplay effect."
 		_update_rows()
 		return
-	if service.select_look(product_id):
-		apply_equipped_looks()
-		status.text = "Selected. Cosmetic only, no gameplay effect." if product_id != Catalog.FREE_LOOK_ID else "Character 1 18617 selected. Always free."
+	if not service.select_look(product_id):
+		_update_rows()
+		return
+	var building := _coat_needs_build(product_id)
+	if building:
+		_applying = true
+		showed_applying = true
+		status.text = "applying..."
+		if is_inside_tree():
+			_layout_panel()
+			await get_tree().process_frame
+	apply_equipped_looks()
+	_applying = false
+	status.text = "Selected. Cosmetic only, no gameplay effect." if product_id != Catalog.FREE_LOOK_ID else "Character 1 18617 selected. Always free."
 	_update_rows()
 
 
@@ -695,13 +709,16 @@ func _apply_hero_coat() -> void:
 		return
 	var shell := Color(String(item.get("shell", item.tint)))
 	var accent := Color(String(item.get("accent", item.tint)))
+	var value_scale := float(item.get("value_scale", 1.0))
+	var value_min := float(item.get("value_min", 0.0))
+	var value_max := float(item.get("value_max", 1.0))
 	var mask := Paint.prepare_coat_mask(Paint.resolve_coat_mask(item), _albedo_tex(hero))
 	if mask == null:
 		return
 	if _wardrobe() != null:
-		_coat_applied = _wardrobe().apply_coat(id, shell, accent, mask)
+		_coat_applied = _wardrobe().apply_coat(id, shell, accent, mask, value_scale, value_min, value_max)
 	else:
-		_coat_applied = Paint.apply_coat(hero, shell, accent, mask)
+		_coat_applied = Paint.apply_coat(hero, shell, accent, mask, value_scale, value_min, value_max)
 
 
 func _apply_vehicle(variant: String, product_id: String, flag: String) -> void:
@@ -716,12 +733,13 @@ func _apply_vehicle(variant: String, product_id: String, flag: String) -> void:
 	set(flag, Art.apply_paint(model, variant, Color(String(item.tint))) > 0)
 
 
-func _prebuild_coat_mask() -> void:
-	var art := Paint.resolve_coat_mask({"coat_mask": "res://data/store/coat_mask.png"})
-	var albedo := _albedo_tex(_hero())
-	if art == null or albedo == null:
-		return
-	Paint.prepare_coat_mask(art, albedo)
+func _coat_needs_build(product_id: String) -> bool:
+	if Paint.has_derived_mask():
+		return false
+	var item := service.catalog.get_item(product_id)
+	if item.is_empty() or String(item.get("kind", "")) != "coat" or not service.owns(product_id):
+		return false
+	return _albedo_tex(_hero()) != null
 
 
 func _albedo_tex(hero: Node) -> Texture2D:

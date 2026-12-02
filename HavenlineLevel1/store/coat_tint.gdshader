@@ -9,6 +9,9 @@ uniform sampler2D orm_tex : filter_linear_mipmap;
 uniform sampler2D coat_mask : filter_nearest, repeat_disable;
 uniform vec3 shell_color : source_color = vec3(1.0);
 uniform vec3 accent_color : source_color = vec3(1.0);
+uniform float value_scale = 1.0;
+uniform float value_min = 0.0;
+uniform float value_max = 1.0;
 
 bool is_accent(vec3 base) {
 	// Orange placket, tabs, hem and the grown fringe. Navy shell uses shell_color.
@@ -30,20 +33,23 @@ vec3 hsv_to_rgb(vec3 c) {
 	return c.z * mix(k.xxx, clamp(p - k.xxx, 0.0, 1.0), c.y);
 }
 
-// Keep the albedo's value so folds and highlights stay. Replace hue and saturation.
-vec3 recolor(vec3 base, vec3 target) {
+// Replace hue and saturation. Scale the original value so folds stay, then clamp.
+vec3 recolor(vec3 base, vec3 target, float scale, float lo, float hi) {
 	vec3 hsv = rgb_to_hsv(base);
 	vec3 goal = rgb_to_hsv(target);
 	hsv.x = goal.x;
 	hsv.y = goal.y;
+	hsv.z = clamp(hsv.z * scale, lo, hi);
 	return hsv_to_rgb(hsv);
 }
 
 void fragment() {
 	vec3 base = texture(albedo_tex, UV).rgb;
 	float coat = step(0.5, texture(coat_mask, UV).r);
-	vec3 target = is_accent(base) ? accent_color : shell_color;
-	ALBEDO = mix(base, recolor(base, target), coat);
+	vec3 tinted = is_accent(base)
+		? recolor(base, accent_color, 1.0, 0.0, 1.0)
+		: recolor(base, shell_color, value_scale, value_min, value_max);
+	ALBEDO = mix(base, tinted, coat);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	vec3 orm = texture(orm_tex, UV).rgb;
 	AO = orm.r;

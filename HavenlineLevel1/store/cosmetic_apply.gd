@@ -6,6 +6,7 @@ extends RefCounted
 const SHADER := preload("res://store/coat_tint.gdshader")
 const COAT_MASK_PATH := "res://data/store/coat_mask.png"
 const GROW_PX := 3
+const STRONG_PX := 6
 
 const TRUCK_TEXTURED: PackedStringArray = ["Material_0"]
 const TRUCK_ENAMEL: PackedStringArray = [
@@ -21,6 +22,7 @@ static var _flat_orm: ImageTexture
 static var _derived_mask: ImageTexture
 static var derive_count := 0
 static var derived_on_physics_frame := false
+static var last_build_us := 0
 
 
 static func apply_paint(model: Node, variant: String, tint: Color) -> int:
@@ -70,7 +72,11 @@ static func coat_mesh(root: Node) -> MeshInstance3D:
 	return null
 
 
-static func apply_coat(root: Node, shell: Color, accent: Color, mask: Texture2D) -> bool:
+static func has_derived_mask() -> bool:
+	return _derived_mask != null
+
+
+static func apply_coat(root: Node, shell: Color, accent: Color, mask: Texture2D, value_scale: float = 1.0, value_min: float = 0.0, value_max: float = 1.0) -> bool:
 	var mesh_node := coat_mesh(root)
 	if mesh_node == null or mesh_node.mesh == null or mesh_node.mesh.get_surface_count() < 1:
 		return false
@@ -90,6 +96,9 @@ static func apply_coat(root: Node, shell: Color, accent: Color, mask: Texture2D)
 	mat.set_shader_parameter("coat_mask", mask)
 	mat.set_shader_parameter("shell_color", Vector3(shell.r, shell.g, shell.b))
 	mat.set_shader_parameter("accent_color", Vector3(accent.r, accent.g, accent.b))
+	mat.set_shader_parameter("value_scale", value_scale)
+	mat.set_shader_parameter("value_min", value_min)
+	mat.set_shader_parameter("value_max", value_max)
 	mesh_node.set_surface_override_material(0, mat)
 	return true
 
@@ -109,11 +118,13 @@ static func resolve_coat_mask(item: Dictionary) -> Texture2D:
 
 
 ## Same recolor as coat_tint.gdshader. mask < 0.5 leaves the albedo untouched.
-static func shaded_albedo(base: Color, mask_value: float, shell: Color, accent: Color) -> Color:
+## Accents keep their value. The shell scales it, then clamps to the catalog range.
+static func shaded_albedo(base: Color, mask_value: float, shell: Color, accent: Color, value_scale: float = 1.0, value_min: float = 0.0, value_max: float = 1.0) -> Color:
 	if mask_value < 0.5:
 		return base
-	var target := accent if _is_accent_color(base) else shell
-	return _recolor_hsv(base, target)
+	if _is_accent_color(base):
+		return _recolor_hsv(base, accent, 1.0, 0.0, 1.0)
+	return _recolor_hsv(base, shell, value_scale, value_min, value_max)
 
 
 static func prepare_coat_mask(art: Texture2D, albedo: Texture2D) -> Texture2D:
@@ -132,14 +143,15 @@ static func prepare_coat_mask(art: Texture2D, albedo: Texture2D) -> Texture2D:
 	_derived_mask = ImageTexture.create_from_image(grown)
 	_derived_mask.resource_name = "derived coat mask"
 	derive_count += 1
-	print("COAT_MASK_BUILD us=", Time.get_ticks_usec() - started, " builds=", derive_count, " physics=", derived_on_physics_frame)
+	last_build_us = Time.get_ticks_usec() - started
+	print("COAT_MASK_BUILD us=", last_build_us, " builds=", derive_count, " physics=", derived_on_physics_frame)
 	return _derived_mask
 
 
 static func _grow_coat_mask(mask_image: Image, albedo_image: Image) -> Image:
 	var width := mask_image.get_width()
 	var height := mask_image.get_height()
-	if mask_image.get_width() != albedo_image.get_width() or mask_image.get_height() != albedo_image.get_height():
+	if width != albedo_image.get_width() or height != albedo_image.get_height():
 		return mask_image
 	var mask_bytes: PackedByteArray = mask_image.get_data()
 	if mask_image.get_format() != Image.FORMAT_L8:
@@ -153,35 +165,116 @@ static func _grow_coat_mask(mask_image: Image, albedo_image: Image) -> Image:
 			rgb.decompress()
 		rgb.convert(Image.FORMAT_RGB8)
 	var alb: PackedByteArray = rgb.get_data()
-	var near := PackedByteArray()
-	near.resize(width * height)
+	var count := width * height
+	# The white islands cover the atlas, so one bounding box does not help.
+	# A square grow separates into row-major passes.
+	var hmark := PackedByteArray()
+	hmark.resize(count)
+	var grow := GROW_PX
 	for y in height:
 		var row := y * width
+		var last := -grow - 1
 		for x in width:
-			if mask_bytes[row + x] < 128:
-				continue
-			var y0 := maxi(0, y - GROW_PX)
-			var y1 := mini(height - 1, y + GROW_PX)
-			var x0 := maxi(0, x - GROW_PX)
-			var x1 := mini(width - 1, x + GROW_PX)
-			for yy in range(y0, y1 + 1):
-				var base := yy * width
-				for xx in range(x0, x1 + 1):
-					near[base + xx] = 1
-	var out := mask_bytes.duplicate()
+			var index := row + x
+			if mask_bytes[index] >= 128:
+				last = x
+			if x - last <= grow:
+				hmark[index] = 1
+		last = width + grow
+		for x in range(width - 1, -1, -1):
+			var index := row + x
+			if mask_bytes[index] >= 128:
+				last = x
+			if last - x <= grow:
+				hmark[index] = 1
+	var near := PackedByteArray()
+	near.resize(count)
+	var above := PackedInt32Array()
+	above.resize(width)
+	for x in width:
+		above[x] = -grow - 1
 	for y in height:
 		var row := y * width
 		for x in width:
 			var index := row + x
-			if mask_bytes[index] >= 128 or near[index] == 0:
-				continue
-			var rgb_index := index * 3
-			var red := int(alb[rgb_index])
-			var green := int(alb[rgb_index + 1])
-			var blue := int(alb[rgb_index + 2])
-			if _is_grow_texel(red, green, blue):
-				out[index] = 255
+			if hmark[index] != 0:
+				above[x] = y
+			if y - above[x] <= grow:
+				near[index] = 1
+	var below := PackedInt32Array()
+	below.resize(width)
+	for x in width:
+		below[x] = height + grow
+	for y in range(height - 1, -1, -1):
+		var row := y * width
+		for x in width:
+			var index := row + x
+			if hmark[index] != 0:
+				below[x] = y
+			if below[x] - y <= grow:
+				near[index] = 1
+	hmark = PackedByteArray()
+	var out := mask_bytes.duplicate()
+	var frontier := PackedInt32Array()
+	var tail := 0
+	for index in count:
+		if mask_bytes[index] >= 128 or near[index] == 0:
+			continue
+		var rgb_index := index * 3
+		var red := int(alb[rgb_index])
+		var green := int(alb[rgb_index + 1])
+		var blue := int(alb[rgb_index + 2])
+		var orangeish := red > 145 and red > green + 40 and red > blue + 55 and blue < 100
+		var navyish := blue > red + 15 and blue > green and blue > 125
+		if not orangeish and not navyish:
+			continue
+		if not _is_grow_texel(red, green, blue):
+			continue
+		out[index] = 255
+		if tail >= frontier.size():
+			frontier.resize(maxi(4096, frontier.size() * 2))
+		frontier[tail] = index
+		tail += 1
+	_grow_strong_orange(out, alb, width, height, frontier, tail)
 	return Image.create_from_data(width, height, false, Image.FORMAT_L8, out)
+
+
+## Strong orange only, stepping out from the 3 px ring. Six steps, and no farther.
+static func _grow_strong_orange(out: PackedByteArray, alb: PackedByteArray, width: int, height: int, frontier: PackedInt32Array, tail: int) -> void:
+	var next := PackedInt32Array()
+	for _step in STRONG_PX:
+		var next_tail := 0
+		for cursor in tail:
+			var index := frontier[cursor]
+			var x := index % width
+			var y := int(index / width)
+			var y0 := maxi(0, y - 1)
+			var y1 := mini(height - 1, y + 1)
+			var x0 := maxi(0, x - 1)
+			var x1 := mini(width - 1, x + 1)
+			for ny in range(y0, y1 + 1):
+				var row := ny * width
+				for nx in range(x0, x1 + 1):
+					var neighbor := row + nx
+					if out[neighbor] >= 128:
+						continue
+					var rgb_index := neighbor * 3
+					var red := int(alb[rgb_index])
+					var green := int(alb[rgb_index + 1])
+					var blue := int(alb[rgb_index + 2])
+					if not _is_strong_orange(red, green, blue):
+						continue
+					out[neighbor] = 255
+					if next_tail >= next.size():
+						next.resize(maxi(1024, next.size() * 2))
+					next[next_tail] = neighbor
+					next_tail += 1
+		if next_tail == 0:
+			return
+		var swap := frontier
+		frontier = next
+		next = swap
+		tail = next_tail
 
 
 static func _is_grow_texel(red: int, green: int, blue: int) -> bool:
@@ -218,6 +311,12 @@ static func _is_orange(red: int, green: int, blue: int) -> bool:
 	return red > 145 and red > green + 40 and red > blue + 55 and blue < 100 and _sat(red, green, blue) > 95
 
 
+static func _is_strong_orange(red: int, green: int, blue: int) -> bool:
+	if _is_skin(red, green, blue) or _is_fur(red, green, blue) or _is_leather(red, green, blue) or _is_scarf(red, green, blue):
+		return false
+	return red > 170 and red > green + 50 and red > blue + 80 and blue < 80 and _sat(red, green, blue) > 140
+
+
 static func _is_navy(red: int, green: int, blue: int) -> bool:
 	return blue > red + 15 and blue > green and blue > 125 and _sat(red, green, blue) > 70
 
@@ -230,11 +329,12 @@ static func _is_accent_color(base: Color) -> bool:
 	return base.r > 0.57 and base.r > base.g + 0.15 and base.r > base.b + 0.20 and base.b < 0.40
 
 
-static func _recolor_hsv(base: Color, target: Color) -> Color:
+static func _recolor_hsv(base: Color, target: Color, value_scale: float, value_min: float, value_max: float) -> Color:
 	var hsv := _rgb_to_hsv(base)
 	var goal := _rgb_to_hsv(target)
 	hsv.x = goal.x
 	hsv.y = goal.y
+	hsv.z = clampf(hsv.z * value_scale, value_min, value_max)
 	return _hsv_to_rgb(hsv, base.a)
 
 
