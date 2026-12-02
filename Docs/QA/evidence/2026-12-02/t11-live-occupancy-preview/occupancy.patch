@@ -1,0 +1,51 @@
+--- a/HavenlineLevel1/field_camp_layout.gd
++++ b/HavenlineLevel1/field_camp_layout.gd
+@@ -730,7 +730,13 @@
+ 		if not world.carry.flights.is_empty():
+ 			overlay.sync()
+ 			return
+-		if not owned(chosen) or not reason(chosen,candidate).is_empty() or world.persist_blocked: return
++		if world.persist_blocked: return
++		var block := reason(chosen,candidate)
++		if not block.is_empty():
++			candidate_reason = block
++			_update_ghost()
++			overlay.sync()
++			return
+ 		placement = {"id":chosen, "dest":candidate}
+ 		cancel_gesture()
+ 		overlay.sync()
+--- a/HavenlineLevel1/field_layout_hud.gd
++++ b/HavenlineLevel1/field_layout_hud.gd
+@@ -17,6 +17,7 @@
+ var tray := Panel.new()
+ var rail := Panel.new()
+ var transfer_waiting := false
++var occupancy_refresh := 0.
+ 
+ func _skin(fill:Color, rim:Color, curve:int) -> StyleBoxFlat:
+ 	var face:=StyleBoxFlat.new()
+@@ -71,7 +72,7 @@
+ 	resized.connect(sync)
+ 	sync()
+ 
+-func _process(_dt:float) -> void:
++func _process(dt:float) -> void:
+ 	if not layout or not layout.world.field_ready: return
+ 	var available:bool=layout.world.camp_active and not layout.world.persist_blocked and layout.world.reset_time<=0
+ 	if layout.active and not available:
+@@ -81,6 +82,14 @@
+ 	if layout.active:
+ 		if not layout.placement_pending() and layout.preview_set and layout.chosen == layout.COUNTER and layout.candidate_reason == "Finish the current sale first" and layout.world.counter.sale_order == 0:
+ 			layout._preview_position(layout.candidate)
++		if not layout.placement_pending() and layout.preview_set and layout.pointer == -2 and layout.candidate_reason == "Someone is standing here":
++			occupancy_refresh -= dt
++			if occupancy_refresh <= 0.:
++				occupancy_refresh = .15
++				var updated: String = layout.reason(layout.chosen, layout.candidate)
++				if updated != layout.candidate_reason: layout._preview_position(layout.candidate)
++		else:
++			occupancy_refresh = 0.
+ 		if transfer_waiting != (not layout.world.carry.flights.is_empty()): sync()
+ 		queue_redraw()
+ 
