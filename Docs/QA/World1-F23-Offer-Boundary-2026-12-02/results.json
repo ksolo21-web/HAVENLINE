@@ -1,0 +1,62 @@
+{
+  "checks": {
+    "a paid garage with truck tender retains standard quote": true,
+    "additional wood available for quarry_drill": true,
+    "additional wood available for snow_garage": true,
+    "additional wood available for watchtower": true,
+    "carry adequate wood for negative control": true,
+    "fresh campaign is L1": true,
+    "fresh quarry_drill closed with no debit": true,
+    "fresh snow_garage closed with no debit": true,
+    "fresh snow_truck closed with no debit": true,
+    "fresh watchtower closed with no debit": true,
+    "garage completes through normal ledger tender": true,
+    "live catalog and progression initialized": true,
+    "normal ledger payment completes camp_cooker": true,
+    "normal ledger payment completes center_hearth": true,
+    "normal ledger payment completes expansion_1": true,
+    "normal ledger payment completes expansion_2": true,
+    "normal ledger payment completes saw_bench": true,
+    "normal ledger payment completes storage_meat": true,
+    "normal ledger payment completes storage_stone": true,
+    "normal ledger payment completes storage_wood": true,
+    "observed L1 tender for quarry_drill": true,
+    "observed L1 tender for snow_garage": true,
+    "observed L1 tender for truck": true,
+    "observed L1 tender for watchtower": true,
+    "still in L1 after completing saw": true,
+    "truck stays closed before garage": true,
+    "wood available for truck attempt": true
+  },
+  "failed": 0,
+  "observed_l1_deposits": {
+    "quarry_drill": {
+      "accepted": true,
+      "open": true,
+      "paid_delta": 1,
+      "spent": 1
+    },
+    "snow_garage": {
+      "accepted": true,
+      "open": true,
+      "paid_delta": 1,
+      "spent": 1
+    },
+    "snow_truck": {
+      "accepted": true,
+      "open": true,
+      "paid_delta": 1,
+      "spent": 1
+    },
+    "watchtower": {
+      "accepted": true,
+      "open": true,
+      "paid_delta": 1,
+      "spent": 1
+    }
+  },
+  "source": "ba312608ccf6ba166401f16f201eafa64f7342ed",
+  "combined_patch_sha256": "8cf68868402e9fe1b585bb6de9bfb2b5ec5e96ff06dfcde8ea43a956e5893918",
+  "log_sha256": "9ad10bd27a5c6fb708f1aaab93537c0e77e77ac7ee7139ca5a70335c62bfa9e6",
+  "engine": "4.7.2.stable.official.ed1daf0bf"
+}
