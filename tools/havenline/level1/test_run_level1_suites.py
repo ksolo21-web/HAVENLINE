@@ -1,0 +1,115 @@
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import run_level1_suites as runner
+
+
+class RunnerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.project = Path(self.temp.name)
+        self.output = self.project / "logs"
+        self.write("project.godot", "")
+        self.fake = self.write("godot", f"""#!{sys.executable}
+import os, sys, time
+name = sys.argv[-1]
+if name.endswith("qa_fail.gd"):
+    raise SystemExit(4)
+if name.endswith("qa_json.gd"):
+    print('QA {{"failures": ["missing"]}}')
+if name.endswith("qa_error.gd"):
+    print("ERROR: Dummy renderer", file=sys.stderr)
+if name.endswith("qa_parse.gd"):
+    print("Parse Error: unexpected token", file=sys.stderr)
+if name.endswith("qa_script.gd"):
+    print("SCRIPT ERROR: missing node", file=sys.stderr)
+if name.endswith("qa_slow.gd"):
+    time.sleep(10)
+if name.endswith("qa_env.gd"):
+    keep = ("HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME")
+    assert 'RUNNER_PRIVATE_CANARY' not in os.environ
+    assert all(os.path.isdir(os.environ[key]) for key in keep)
+    assert len({{os.environ[key] for key in keep}}) == len(keep)
+    assert all(os.environ[key] != "original" for key in keep)
+""")
+        self.fake.chmod(0o755)
+
+    def write(self, relative, contents):
+        path = self.project / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(contents)
+        return path
+
+    def execute(self, name, entry=None):
+        return runner.run_suite(self.project, name, str(self.fake), self.output, entry or {})
+
+    def test_discovery_follows_standalone_and_inherited_entries(self):
+        self.write("qa_first.gd", "extends SceneTree")
+        self.write("tests/field_route.gd", "extends SceneTree")
+        self.write("tests/qa_inherited.gd", 'extends "res://tests/field_route.gd"')
+        self.write("tests/test_relative.gd", 'extends "qa_inherited.gd"')
+        self.write("tests/qa_helper.gd", "extends RefCounted")
+        self.write("tests/test_missing.gd", 'extends "res://tests/nope.gd"')
+        self.write("tests/test_cycle.gd", 'extends "test_cycle.gd"')
+        self.write("tests/fixture_fake.gd", "extends Node")
+        entries, excluded = runner.discover(self.project)
+        self.assertEqual(entries, ["qa_first.gd", "tests/qa_inherited.gd", "tests/test_relative.gd"])
+        self.assertIn("RefCounted", excluded["tests/qa_helper.gd"])
+        self.assertIn("missing parent", excluded["tests/test_missing.gd"])
+        self.assertIn("cyclic", excluded["tests/test_cycle.gd"])
+        self.assertIn("helper", excluded["tests/field_route.gd"])
+        self.assertIn("helper", excluded["tests/fixture_fake.gd"])
+
+    def test_outcomes_and_raw_status_for_quarantine(self):
+        cases = (
+            ("qa_pass.gd", {}, "PASS", "PASS", False),
+            ("qa_fail.gd", {}, "FAIL", "FAIL", True),
+            ("qa_json.gd", {}, "FAIL", "FAIL", True),
+            ("qa_error.gd", {}, "ENGINE_ERROR", "ENGINE_ERROR", True),
+            ("qa_parse.gd", {}, "ENGINE_ERROR", "ENGINE_ERROR", True),
+            ("qa_script.gd", {}, "ENGINE_ERROR", "ENGINE_ERROR", True),
+            ("qa_slow.gd", {"timeout_seconds": 1}, "TIMEOUT", "TIMEOUT", True),
+            ("qa_error.gd", {"status": "expected_fail"}, "QUARANTINED", "ENGINE_ERROR", False),
+        )
+        for name, entry, status, raw, unexpected in cases:
+            with self.subTest(name=name, entry=entry):
+                row = self.execute(name, entry)
+                self.assertEqual((row.status, row.raw_status, row.unexpected), (status, raw, unexpected))
+                self.assertTrue((self.output / row.log).is_file())
+
+    def test_shard_partition_is_complete_and_disjoint(self):
+        paths = [f"tests/qa_{index}.gd" for index in range(100)]
+        assigned = Counter(path for index in range(1, 5) for path in paths
+                           if runner.shard_member(path, (index, 4)))
+        self.assertEqual(assigned, Counter(paths))
+
+    def test_stale_manifest_entry_fails_even_when_suite_passed(self):
+        self.write("qa_pass.gd", "extends SceneTree")
+        manifest = self.write("manifest.json", json.dumps({"entries": {
+            "qa_pass.gd": {"status": "expected_fail", "reason": "previously broken",
+                           "owner_pr": 124, "added_date": "2026-12-02"}
+        }}))
+        report = self.project / "summary.json"
+        junit = self.project / "junit.xml"
+        code = runner.main(["--project", str(self.project), "--manifest", str(manifest),
+                            "--godot", str(self.fake), "--out", str(self.output),
+                            "--json", str(report), "--junit", str(junit)])
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(report.read_text())["unexpected"], 1)
+        self.assertIn("Remove its manifest entry", junit.read_text())
+
+    def test_environment_scrubbing(self):
+        with patch.dict(os.environ, {"RUNNER_PRIVATE_CANARY": "hidden", "HOME": "original",
+                                    "XDG_CONFIG_HOME": "original"}):
+            self.assertEqual(self.execute("qa_env.gd").status, "PASS")
+
+
+if __name__ == "__main__":
+    unittest.main()
