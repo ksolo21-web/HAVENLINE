@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable T85 rev 6 data acceptance; stdlib, offline, fail-closed.
+"""Executable T85 rev 7 data acceptance; stdlib, offline, fail-closed.
 
 The immutable source contract was extracted independently from the five pinned
 T85 files, not from the candidate generator. All guards inspect candidate data.
@@ -18,8 +18,8 @@ from decimal import Decimal, ROUND_CEILING
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CONTRACT_SHA256 = "347c822752a6acabc29431e852cc14d06a56600a057122276541787a2d58b32a"
-KINDS = "wood stone meat planks blocks coal fuel slate metal steel frame".split()
+CONTRACT_SHA256 = "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea"
+KINDS = "wood stone meat planks blocks coal fuel slate metal steel frame rubber".split()
 RAW_FACTOR = dict.fromkeys(KINDS, 1) | {"steel": 3, "frame": 6}
 NAMED = {12: ("orbit_upgrade_9", {"stone": 18, "meat": 8}),
          **{n: ("survivor_recruit", {"wood": 8}) for n in (14, 22, 30, 38)},
@@ -27,25 +27,27 @@ NAMED = {12: ("orbit_upgrade_9", {"stone": 18, "meat": 8}),
          25: ("tower_L3", {"wood": 10, "stone": 12}),
          35: ("tower_L4", {"wood": 12, "stone": 16}),
          45: ("tower_L5", {"wood": 16, "stone": 18})}
-ADDED = {11: ["coal", "fuel"], 21: ["slate", "metal"], 31: ["steel"], 41: ["frame"]}
+ADDED = {11: ["coal", "fuel"], 21: ["slate", "metal"], 27: ["rubber"],
+         31: ["steel"], 41: ["frame"]}
 REPAIR = {"formula": "ceil(0.35 * level_price * missing / max)", "fraction": 0.35,
           "applies_to": ["tools", "truck", "gates", "fences", "equipment"],
           "rounding": "ceil_per_material", "level_price": "current_item_level_price"}
 SCHEDULE = {"axes": {"1": 3, "4": 5, "8": 7, "12": 9},
             "survivors": {"1": 1, "6": 2, "14": 3, "22": 4, "30": 5, "38": 6},
-            "truck_level": 10, "tower_level": {"1": 1, "15": 2, "25": 3, "35": 4, "45": 5},
+            "truck_level": 27, "tower_level": {"1": 1, "15": 2, "25": 3, "35": 4, "45": 5},
             "conveyors": {"meal_conveyor": 7, "supply_conveyors": 9}}
 TOP_KEYS = set("schema status source units rules totals_l11_l50 personas runtime_changes levels".split())
 RULE_KEYS = set("raid_quiet_gap_s raid_timer_spans_levels raid_warning_s first_warning_after_tower_s "
                 "no_raid_before_watchtower_built repair rebuy purchases_in_gameplay pets truck_first_level "
                 "survivor_cap receipt_key effects_apply_when order_eligibility offline_production daily_goals "
-                "demand_policy recipes unlock_schedule timer_gates after_world_completion world_exit".split())
+                "demand_policy recipes unlock_schedule timer_gates after_world_completion world_exit "
+                "truck_boost_by_level truck_gather_multiplier refinery_recipe_switch".split())
 LEVEL_KEYS = set("level_key world_id local_level campaign_ordinal band target_build goal bill_bundles "
                  "bill_total_bundles raw_equiv_bundles raw_project_bundles wood_eq_bundles gross_work_min "
                  "resource_types recipes scarcity_index items new_content customer_demands goods_per_demand "
                  "order_sizes_frozen demand_arrival_s demand_types new_demand_types start_state end_state "
                  "raid minutes pacing t85_source unlocks prerequisites ftue acceptance_test "
-                 "runtime_verification exit_requires".split())
+                 "runtime_verification exit_requires hand_bundles_per_min truck_gather_multiplier".split())
 STATE_KEYS = set("axes survivors watchtower_built tower_level expansion_2 meal_conveyor supply_conveyors truck".split())
 ITEM_KEYS = set("id bill source kind content_id step_index step_count".split())
 CONTENT_KEYS = set("id kind bill_share step_ids effect loom_priority".split())
@@ -112,7 +114,7 @@ def actual_bill(level):
 
 
 def raw_pile(level):
-    # Source rev6 absorbs named/content bills into the project budget from L11.
+    # Source rev7 absorbs named/content bills into the project budget from L11.
     # PR119's pinned early levels continue to exclude one-off purchases.
     items = level["items"] if level["local_level"] >= 11 else [
         item for item in level["items"] if "_project_" in item["id"]]
@@ -191,11 +193,11 @@ class Results:
 
 
 def validate(folder, results):
-    contract_path = folder / "t85_rev6_source_contract.json"
+    contract_path = folder / "t85_rev7_source_contract.json"
     expected = read_json(contract_path)
     early = read_json(folder / "world1_l01_l10.json")
     candidate = read_json(folder / "world1_l11_l50.json")
-    csv_bytes = (folder / "t85_rev6_w1_l01_l50.csv").read_bytes()
+    csv_bytes = (folder / "t85_rev7_w1_l01_l50.csv").read_bytes()
     csv_rows = list(csv.DictReader(io.StringIO(csv_bytes.decode())))
     levels = candidate["levels"]
     joined = early["levels"] + levels
@@ -206,19 +208,30 @@ def validate(folder, results):
 
     def source_check():
         demand(sha(contract_path.read_bytes()) == CONTRACT_SHA256, "source contract hash changed")
-        demand(sha(csv_bytes) == expected["source_files_sha256"]["sim/economy_w1_levels.csv"], "source CSV hash changed")
+        demand(sha(csv_bytes) == expected["combined_csv_sha256"], "joined CSV hash changed")
         demand([int(r["Level"]) for r in csv_rows] == list(range(1, 51)), "source CSV coverage")
         exact(candidate["source"]["files_sha256"], expected["source_files_sha256"], "five source hashes")
         exact(candidate["source"]["l01_l10_files_sha256"], expected["pr119_files_sha256"], "PR119 source hashes")
-        demand(expected["source_commit"] in candidate["source"]["economy"] and candidate["source"]["economy_revision"] == 6, "rev6 pin")
+        demand(expected["source_commit"] in candidate["source"]["economy"] and candidate["source"]["economy_revision"] == 7, "rev7 pin")
         demand(expected["pr119_commit"] in candidate["source"]["schema_and_join"], "PR119 pin")
-        return "5 source hashes; exact 50-row CSV; independently extracted oracle"
+        exact(KINDS, expected["kinds"], "source bill kinds")
+        return "5 rev7 source hashes; independently extracted oracle; authorized PR119/rev7 CSV join"
     results.check("SOURCE", source_check)
+
+    def csv_join():
+        demand(len(csv_rows) == 50, "joined CSV requires 50 rows")
+        for n, (row, source_row) in enumerate(zip(csv_rows, expected["source_csv_rows"]), 1):
+            wanted = source_row | expected["pr119_csv_rows"][n-1] if n <= 10 else source_row
+            exact(row, wanted, f"L{n} CSV source precedence")
+        total = sum(Decimal(row["Model min"]) for row in csv_rows[:10])
+        demand(total == Decimal("157.4"), "PR119 L1-10 model total")
+        return "all PR119 L1-10 cells preserved; rev7-only columns retained; L11-50 exact rev7; early model total 157.4 min"
+    results.check("CSV-JOIN", csv_join)
 
     def pin119():
         for name, digest in expected["pr119_files_sha256"].items():
             demand(sha((repo / name).read_bytes()) == digest, f"changed PR119 file: {name}")
-        return "4/4 files byte-for-byte at b9f0d0fa"
+        return "4/4 files byte-for-byte at 18f8dc3b"
     results.check("PIN119", pin119)
 
     def schema():
@@ -256,13 +269,18 @@ def validate(folder, results):
             demand(level["wood_eq_bundles"] == float(row["Wood-eq (b)"]), f"L{n} wood-eq")
             demand(level["raw_equiv_bundles"] == int(row["Raw-equiv (b)"]), f"L{n} raw equivalent")
             demand(level["scarcity_index"] == float(row["Scarcity idx"]), f"L{n} scarcity")
+            actual_minutes = level["minutes"] if n > 10 else {
+                k: level["minutes"][k] for k in ("model", "p50", "p90")}
+            exact(actual_minutes,
+                  {k: float(row[c]) for k, c in (("model", "Model min"), ("p50", "p50 min"), ("p90", "p90 min"))}, f"L{n} minutes")
             if n > 10:
-                exact(sorted(level["bill_bundles"]), sorted(KINDS), "eleven bill kinds")
-                exact(level["minutes"], {k: float(row[c]) for k, c in (("model", "Model min"), ("p50", "p50 min"), ("p90", "p90 min"))}, f"L{n} minutes")
+                exact(sorted(level["bill_bundles"]), sorted(KINDS), "twelve bill kinds")
                 exact(level["pacing"], {k: float(row[c]) for k, c in (("typical_day_p50", "Typical day (p50)"), ("typical_active_min_p50", "Typical active min (p50)"), ("offline_share", "Offline share"), ("daily_share", "Daily share"))}, f"L{n} calendar pacing")
+                exact(level["hand_bundles_per_min"], {"wood": float(row["Hand wood b/min"]),
+                      "stone": float(row["Hand stone b/min"])}, f"L{n} hand gather rates")
                 demand(level["resource_types"] == int(row["Types"]) and level["recipes"] == int(row["Recipes"]), f"L{n} resource/recipe count")
                 demand(level["band"] == row["Band"] and expected["source_commit"] in level["t85_source"], f"L{n} source")
-        return "50/50 bills; all 40 new rows match published rev6 values"
+        return "50/50 bills and timing rows; all 40 new rows match published rev7 values"
     results.check("ROWS", rows_check)
 
     def item_check():
@@ -276,7 +294,7 @@ def validate(folder, results):
             for item in items:
                 demand(bool(item["bill"]) and all(k in KINDS and type(q) is int and q > 0 for k, q in item["bill"].items()), "empty/nonpositive bill")
             count += len(items)
-        demand(count == 947, "947 source bill steps required")
+        demand(count == sum(ref["item_count"] for ref in sources[10:]), "source bill-step count")
         return f"{count}/{count} exact source bill steps"
     results.check("ITEMS", item_check)
 
@@ -335,18 +353,21 @@ def validate(folder, results):
 
     def unlocks():
         exact(rules["unlock_schedule"], SCHEDULE, "unlock schedule")
+        exact(rules["unlock_schedule"], expected["unlock_schedule"], "source unlock schedule")
         for level, ref in zip(levels, sources[10:]):
             n = level["local_level"]
             names = ([NAMED[n][0]] if n in NAMED else [])
+            if n == 27:
+                names += ["snow_garage", "snow_truck"]
             expected_unlocks = ADDED.get(n, []) + [e["name"] for e in ref["content"]] + names
             demand(level["unlocks"] == expected_unlocks, f"L{n} unlocks")
             if n in NAMED:
                 name, price = NAMED[n]
                 exact(next(i["bill"] for i in level["items"] if i["id"] == name), price, f"L{n} named quote")
-            for resource, first in (("coal", 11), ("fuel", 11), ("slate", 21), ("metal", 21), ("steel", 31), ("frame", 41)):
+            for resource, first in (("coal", 11), ("fuel", 11), ("slate", 21), ("metal", 21), ("rubber", 27), ("steel", 31), ("frame", 41)):
                 demand(n >= first or level["bill_bundles"][resource] == 0, f"early {resource}")
         demand(rules["survivor_cap"] == 6 and all(l["end_state"]["survivors"] <= 6 for l in joined), "survivor cap")
-        return "source equipment/recruit schedule; steel L31, frame L41; maximum 6 survivors"
+        return "source equipment/recruit schedule; rubber/garage/truck L27, steel L31, frame L41; maximum 6 survivors"
     results.check("UNLOCKS", unlocks)
 
     def demands_check():
@@ -394,7 +415,7 @@ def validate(folder, results):
                   "kinds": r6["offline_kinds"], "base_stations_bundles_per_min": r6["base_stations"],
                   "station_rate_multiplier": 2.2, "requires_owned_station": True,
                   "processed_accounting": {"planks": "wood", "blocks": "stone"},
-                  "active_only": ["smelter", "frame_workbench", "steel", "frame", "customers", "demands", "building", "raids"],
+                  "active_only": ["smelter", "frame_workbench", "steel", "frame", "rubber", "customers", "demands", "building", "raids"],
                   "raid_clock": "paused", "damage_while_away": False, "decay_while_away": False,
                   "lose_existing_stock_at_cap": False, "backward_clock_credit": 0}, "offline policy")
         content = [e for ref in sources for e in ref["content"]]
@@ -406,10 +427,13 @@ def validate(folder, results):
                  (11, -2, {"forester"}, {"wood": 0.0}),
                  (32, 8, {"coal_kiln"}, {"coal": 79.2}),
                  (31, 8, {"coal_kiln"}, {}),
-                 (41, 8, {"smelter", "frame_workbench"}, {})]
+                 (41, 8, {"smelter", "frame_workbench"}, {}),
+                 (27, 8, {"refinery"}, {}),
+                 (50, 12, {"refinery", "storehouse_upgrade"}, {})]
         for level, hours, owned, want in cases:
             got = offline_credit(p, level, hours, owned, content)
             demand(got.keys() == want.keys() and all(math.isclose(got[k], v) for k, v in want.items()), "offline boundary quote")
+            demand("rubber" not in got, "rubber produced offline")
         return f"{len(cases)}/{len(cases)} boundary cases; L11 start, owned 8->12h cap, raw-only 0.5x at 2.2x station rates"
     results.check("OFFLINE", offline)
 
@@ -423,11 +447,31 @@ def validate(folder, results):
     results.check("DAILY", daily)
 
     def recipes():
-        machines = {"planks": "saw_bench", "blocks": "quarry_drill", "fuel": "refinery", "steel": "smelter", "frame": "frame_workbench"}
-        wanted = {k: v | {"machine": machines[k], "active_only": k in ("steel", "frame")} for k, v in expected["recipes"].items()}
+        machines = {"planks": "saw_bench", "blocks": "quarry_drill", "fuel": "refinery",
+                    "steel": "smelter", "frame": "frame_workbench", "rubber": "refinery"}
+        wanted = {k: v | {"machine": machines[k], "active_only": k in ("steel", "frame", "rubber")} for k, v in expected["recipes"].items()}
         exact(rules["recipes"], wanted, "source recipes")
-        return "5/5 recipes; refinery crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks"
+        demand(len(rules["recipes"]) == 6, "six recipes required")
+        return "6/6 recipes; fuel/rubber refinery uses crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks"
     results.check("RECIPES", recipes)
+
+    def rubber():
+        positive = []
+        for level, ref in zip(joined, sources):
+            n = level["local_level"]
+            amount = level["bill_bundles"].get("rubber", 0)
+            exact(amount, ref["bill"]["rubber"], f"L{n} rubber bill")
+            demand(actual_bill(level)["rubber"] == amount, f"L{n} rubber item total")
+            if amount:
+                positive.append(n)
+        exact(positive, [27] + list(range(31, 51)), "rubber introduction and late bills")
+        exact(rules["recipes"]["rubber"], {"inputs": {"crude": 1}, "craft_s": 3.0,
+              "machine": "refinery", "active_only": True}, "rubber recipe")
+        exact(rules["refinery_recipe_switch"], ["fuel", "rubber"], "refinery recipe switch")
+        demand("rubber" not in rules["offline_production"]["kinds"] and
+               "rubber" in rules["offline_production"]["active_only"], "rubber must be active-only")
+        return "21/21 rubber-bearing bills: L27 and L31-50 only; 1 crude -> 1 rubber in 3.0 s; active refinery fuel|rubber switch"
+    results.check("RUBBER", rubber)
 
     def pledge():
         hits = [s for s in all_strings([candidate, early]) if PLEDGE_RE.search(s)]
@@ -455,7 +499,7 @@ def validate(folder, results):
         for level, row in zip(levels, csv_rows[10:]):
             exact(level["start_state"], prev, f"L{level['local_level']} entry")
             end = prev | {"axes": int(row["Axes"]), "survivors": int(row["Survivors"]),
-                          "tower_level": int(row["Tower level"]), "truck": row["Truck"] == "yes"}
+                          "tower_level": int(row["Tower level"]), "truck": level["local_level"] >= 27}
             exact(level["end_state"], end, "paid end state")
             demand(level["prerequisites"][0] == f"W1-L{level['local_level']-1:02} complete" and level["ftue"] is False, "sequential prior completion")
             prev = level["end_state"]
@@ -480,9 +524,16 @@ def validate(folder, results):
                   "displayed_bundles": sum(sum(actual_bill(l).values()) for l in levels),
                   "p50_sum_min": float(sum(Decimal(str(l["minutes"]["p50"])) for l in levels))}
         exact({k: candidate["totals_l11_l50"][k] for k in actual}, actual, "candidate totals")
-        exact(actual, {"levels": 40, "new_content": 42, "items": 947, "demands": 591,
-                       "displayed_bundles": 292569, "p50_sum_min": 11954.5}, "source totals")
-        return "40 levels; 42 content; 947 items; 591 demands; 292569 pieces; 11954.5 source p50 minutes"
+        source_totals = {"levels": len(sources[10:]),
+                         "new_content": sum(len(ref["content"]) for ref in sources[10:]),
+                         "items": sum(ref["item_count"] for ref in sources[10:]),
+                         "demands": sum(ref["demands"] for ref in sources[10:]),
+                         "displayed_bundles": sum(sum(ref["bill"].values()) for ref in sources[10:]),
+                         "p50_sum_min": float(sum(Decimal(row["p50 min"]) for row in expected["source_csv_rows"][10:]))}
+        exact(actual, source_totals, "source totals")
+        return (f"{actual['levels']} levels; {actual['new_content']} content; {actual['items']} items; "
+                f"{actual['demands']} demands; {actual['displayed_bundles']} pieces; "
+                f"{actual['p50_sum_min']} source p50 minutes")
     results.check("TOTALS", totals)
 
     def smooth():
@@ -515,6 +566,15 @@ def validate(folder, results):
         return f"39/39 source-content-adjusted increases <=12%; worst +{max(steps)*100:.3f}%"
     results.check("NG1", nongrind)
 
+    def nongrind_l28():
+        before, after = (next(l for l in levels if l["local_level"] == n) for n in (27, 28))
+        growth = wood_work(after, sources[27]) / wood_work(before, sources[26]) - 1
+        cached_growth = after["wood_eq_bundles"] / before["wood_eq_bundles"] - 1
+        demand(growth <= 0.12 and cached_growth <= 0.12,
+               f"L27->L28 wood-eq growth exceeds12%: actual {growth:.9%}, displayed {cached_growth:.9%}")
+        return f"L27->L28 total wood-eq +{growth*100:.6f}% <=12%; no exemption or content subtraction"
+    results.check("NG1-L28", nongrind_l28)
+
     def pets():
         for level in joined:
             data = [[i["id"] for i in level["items"]], level["prerequisites"], level.get("exit_requires", {})]
@@ -524,16 +584,46 @@ def validate(folder, results):
 
     def truck():
         locs = [l["local_level"] for l in joined if any(i["id"] in ("snow_garage", "snow_truck") for i in l["items"])]
-        demand(locs == [10] and all(l["start_state"]["truck"] for l in levels), "truck timing")
-        demand(rules["truck_first_level"] == 10, "truck rule")
-        return "garage/truck at L10 only, retained through L50"
+        demand(locs == [27], "garage/truck must occur only at L27")
+        for level in joined:
+            n = level["local_level"]
+            demand(level["start_state"]["truck"] is (n >= 28), f"L{n} start truck state")
+            demand(level["end_state"]["truck"] is (n >= 27), f"L{n} end truck state")
+        for row in csv_rows:
+            demand(row["Truck"] == ("yes" if int(row["Level"]) >= 28 else "no"), "CSV truck active timing")
+        demand(rules["truck_first_level"] == expected["targets"]["truck_min_level"] == 27, "truck rule")
+        level = next(l for l in levels if l["local_level"] == 27)
+        named = [i for i in level["items"] if i["id"] in ("snow_garage", "snow_truck")]
+        demand(len(named) == 2, "garage/truck each require one paid named item")
+        exact({i["id"]: i["bill"] for i in named}, expected["named_truck_bills"], "L27 garage/truck price")
+        exact(actual_bill(level), level["bill_bundles"], "L27 named bills absorbed into total")
+        return "garage/truck paid at L27 only; false through L27 start, true from L27 end; active CSV yes from L28"
     results.check("TRUCK", truck)
+
+    def boost():
+        exact(rules["truck_boost_by_level"], expected["truck_boost_by_level"], "source truck ramp")
+        exact(rules["truck_gather_multiplier"], expected["truck_gather_multiplier"], "full truck multiplier")
+        by_level = {level["local_level"]: level for level in levels}
+        for level, ref in zip(levels, sources[10:]):
+            n = level["local_level"]
+            exact(level["truck_gather_multiplier"], ref["truck_gather_multiplier"], f"L{n} truck multiplier")
+            exact(level["hand_bundles_per_min"], ref["hand_bundles_per_min"], f"L{n} source hand gather rates")
+            if n <= 27:
+                demand(level["truck_gather_multiplier"] == 1.0, f"L{n} early truck boost")
+        ramp = [by_level[n]["truck_gather_multiplier"] for n in range(28, 34)]
+        exact(ramp, [1.08, 1.16, 1.25, 1.38, 1.44, 1.5], "L28-33 approved ramp")
+        demand(all(b >= a for a, b in zip(ramp, ramp[1:])), "truck ramp decreases")
+        demand(all(by_level[n]["truck_gather_multiplier"] == 1.5 for n in range(33, 51)), "truck plateau from L33")
+        return "40/40 source hand rates and multipliers; L28-33 1.08/1.16/1.25/1.38/1.44/1.5; 1.5 through L50"
+    results.check("BOOST", boost)
 
     def units():
         demand(all(isinstance(candidate["units"].get(k), str) and candidate["units"][k].strip() for k in KINDS), "missing unit")
         for k, v in early["units"].items():
             demand(candidate["units"].get(k) == v, f"changed inherited unit {k}")
-        return "11/11 bill kinds documented; M3 counts actual bill pieces"
+        demand(expected["units_per_bundle"] == 10 and candidate["units"]["rubber"] == "bundle (10 units)",
+               "rubber bundle must equal 10 units")
+        return "12/12 bill kinds documented; rubber bundle = 10 units; M3 counts actual bill pieces"
     results.check("UNITS", units)
 
     def exits():

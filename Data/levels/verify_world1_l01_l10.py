@@ -3,8 +3,8 @@
 Usage (repo root):
   python3 Data/levels/verify_world1_l01_l10.py                       # rows in Data/levels/t85_rev4_1_w1_l01_l10.csv
   python3 Data/levels/verify_world1_l01_l10.py /tmp/t85.csv          # any T85 sim/economy_w1_levels.csv (e.g. a later rev)
-The default CSV is T85 rev 4 @75c1089e (sim/economy_w1_levels.csv rows L4-L10 verbatim) with L1-L3 replaced by the
-rev 4.1 retune (watchtower + quarry_drill move to L2, expansion_2 stays in L1; Forge code review 2026-11-30).
+The default CSV is T85 rev 5.1 @d9dbd043 (sim/economy_w1_levels.csv rows, L1-L3 from the rev 4.1 retune: watchtower +
+quarry_drill move to L2, expansion_2 stays in L1), with the L10 item list from T85 rev 7 @ca21ddd3 (garage + truck at L27).
 Prints one PASS/FAIL line per level, one per guard, and RESULT: PASS|FAIL; exit 1 on any failure.
 """
 import csv, json, sys
@@ -63,8 +63,13 @@ def main(csv_path):
     req = levels[0].get("exit_requires", {})
     req_text = json.dumps(req).lower()
     guard("G-owl no owl/pet in the L1 exit", bool(req) and not any(p in req_text for p in PETS), req_text)
-    early = [(l["level_key"], i["id"]) for l in levels for i in l["items"] if i["id"] in TRUCK and l["local_level"] < 10]
-    guard("G-truck garage/truck not before L10", not early, str(early))
+    # T85 rev 7 (Kaleb Dec 2): the garage and truck unlock at campaign level 27, so neither is in any L1-L10 bill,
+    # no L1-L10 level unlocks them or ends with a truck, and rules.truck_first_level is 27.
+    early = [(l["level_key"], i["id"]) for l in levels for i in l["items"] if i["id"] in TRUCK]
+    early += [(l["level_key"], "unlocks") for l in levels if set(l.get("unlocks", [])) & set(TRUCK)]
+    early += [(l["level_key"], "end_state.truck") for l in levels if l.get("end_state", {}).get("truck")]
+    first = data.get("rules", {}).get("truck_first_level")
+    guard("G-truck garage/truck not in L1-L10 (unlock at L27, T85 rev 7)", not early and first == 27, f"{early} truck_first_level={first}")
     guard("G-units every bill kind has a stated unit", all(k in data["units"] for l in levels for k in l["bill_bundles"]))
     if any(k in json.dumps(data).lower() for k in ("price_usd", "\"gem", "iap", "loot_box", "gacha")):
         print("FAIL  pledge: purchase field in level data"); bad += 1

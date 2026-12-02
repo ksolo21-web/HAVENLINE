@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Black-box regression checks for the World 1 rev 6 data verifier.
+"""Black-box regression checks for the World 1 rev 7 data verifier.
 
 Every negative case runs the real CLI against an isolated, deliberately damaged
 fixture. A case passes only when the process exits nonzero AND names the expected
@@ -10,6 +10,7 @@ does not count as proof. The source checkout is never edited by these tests.
 from __future__ import annotations
 
 import argparse
+import csv
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -101,6 +102,20 @@ def append_bytes(name: str, extra: bytes):
     return mutate
 
 
+def csv_cell(number: int, column: str, value: str):
+    def mutate(data_dir):
+        path = data_dir / "t85_rev7_w1_l01_l50.csv"
+        with path.open(newline="", encoding="utf-8") as stream:
+            reader = csv.DictReader(stream)
+            fields, rows = reader.fieldnames, list(reader)
+        rows[number-1][column] = value
+        with path.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\r\n")
+            writer.writeheader()
+            writer.writerows(rows)
+    return mutate
+
+
 def core_cases() -> list[Case]:
     cases = [
         Case("pinned early JSON tampering", "PIN119",
@@ -111,8 +126,8 @@ def core_cases() -> list[Case]:
              append_bytes("verify_world1_l01_l10.py", b"\n# altered fixture\n")),
         Case("pinned early spec tampering", "PIN119",
              append_bytes("../../Docs/Design/L1-10-level-spec.md", b"\nAltered fixture.\n")),
-        Case("rev6 CSV tampering", "SOURCE",
-             append_bytes("t85_rev6_w1_l01_l50.csv", b"\n")),
+        Case("rev7 joined CSV tampering", "SOURCE",
+             append_bytes("t85_rev7_w1_l01_l50.csv", b"\n")),
         Case("missing level", "COVERAGE", late(lambda d: d["levels"].pop())),
         Case("duplicate level", "COVERAGE", late(lambda d: d["levels"].append(d["levels"][-1]))),
         Case("wrong level identity", "COVERAGE",
@@ -134,7 +149,7 @@ def core_cases() -> list[Case]:
         Case("changed frozen order size", "DEMANDS",
              late(lambda d: level(d, 11)["order_sizes_frozen"].__setitem__(0, 999))),
         Case("L10 to L11 camp-state break", "JOINS",
-             late(lambda d: level(d, 11)["start_state"].__setitem__("truck", False))),
+             late(lambda d: level(d, 11)["start_state"].__setitem__("truck", True))),
         Case("seventh survivor", "CUT",
              late(lambda d: level(d, 39)["end_state"].__setitem__("survivors", 7))),
         Case("raid seed drift", "RAIDS",
@@ -192,7 +207,7 @@ def revision_cases() -> list[Case]:
     """Offline, daily and recipe cases are defined against the authored schema."""
     cases = [
         Case("source contract tampering", "SOURCE",
-             append_bytes("t85_rev6_source_contract.json", b"\n")),
+             append_bytes("t85_rev7_source_contract.json", b"\n")),
         Case("source commit tampering", "SOURCE",
              late(set_at(("source", "economy"), "unapproved source"))),
         Case("repair formula changed", "REPAIR",
@@ -264,6 +279,99 @@ def revision_cases() -> list[Case]:
     return cases
 
 
+def rev7_cases() -> list[Case]:
+    """Guard the resolved source join, delayed truck, rubber and boost ramp."""
+    def move_truck_earlier(document):
+        source = level(document, 27)
+        moved = [item for item in source["items"] if item["id"] in ("snow_garage", "snow_truck")]
+        source["items"] = [item for item in source["items"] if item not in moved]
+        level(document, 26)["items"].extend(moved)
+
+    def alter_truck_price(document):
+        truck = next(item for item in level(document, 27)["items"] if item["id"] == "snow_truck")
+        truck["bill"]["metal"] = 31
+
+    def huge_l28_bill(document):
+        # Touch an actual item, not only a cached metric, so NG1-L28 must
+        # recompute work from candidate costs even if an exemption is added.
+        level(document, 28)["items"][0]["bill"]["wood"] += 10000
+        document["rules"]["ng1_exempt_levels"] = [28]
+
+    cases = []
+    for n, field, rev7_value in (
+        (2, "Model min", "11.8"), (2, "p50 min", "11.8"), (2, "p90 min", "11.8"),
+        (3, "Model min", "13.2"), (3, "p50 min", "13.2"), (3, "p90 min", "13.2"),
+        (8, "p90 min", "18.0"), (10, "Model min", "20.0"),
+        (10, "p50 min", "19.8"), (10, "p90 min", "20.2"),
+    ):
+        cases.append(Case(f"PR119 CSV precedence L{n} {field}", "CSV-JOIN",
+                          csv_cell(n, field, rev7_value)))
+    cases.extend([
+        Case("PR119 CSV source text drift", "CSV-JOIN", csv_cell(10, "Source", "wrong source")),
+        Case("rev7 late CSV value drift", "CSV-JOIN", csv_cell(35, "Bill wood (b)", "1")),
+        Case("unknown late minutes field", "ROWS",
+             late(lambda d: level(d, 11)["minutes"].__setitem__("unrecognized_pacing_min", 9999))),
+        Case("truck named items moved to L26", "TRUCK", late(move_truck_earlier)),
+        Case("truck active at L27 start", "TRUCK",
+             late(lambda d: level(d, 27)["start_state"].__setitem__("truck", True))),
+        Case("truck owned at L26 end", "TRUCK",
+             late(lambda d: level(d, 26)["end_state"].__setitem__("truck", True))),
+        Case("truck absent at L27 end", "TRUCK",
+             late(lambda d: level(d, 27)["end_state"].__setitem__("truck", False))),
+        Case("truck absent at L28 start", "TRUCK",
+             late(lambda d: level(d, 28)["start_state"].__setitem__("truck", False))),
+        Case("truck state uses integer instead of boolean", "TRUCK",
+             late(lambda d: level(d, 28)["start_state"].__setitem__("truck", 1))),
+        Case("truck price changed", "TRUCK", late(alter_truck_price)),
+        Case("garage item missing at L27", "TRUCK",
+             late(lambda d: level(d, 27).__setitem__("items", [i for i in level(d, 27)["items"] if i["id"] != "snow_garage"]))),
+        Case("rubber unlock missing at L27", "UNLOCKS",
+             late(lambda d: level(d, 27)["unlocks"].remove("rubber"))),
+        Case("rubber bill before L27", "RUBBER",
+             late(lambda d: level(d, 26)["bill_bundles"].__setitem__("rubber", 1))),
+        Case("rubber missing from L27", "RUBBER",
+             late(lambda d: level(d, 27)["bill_bundles"].__setitem__("rubber", 0))),
+        Case("rubber incorrectly persists at L28", "RUBBER",
+             late(lambda d: level(d, 28)["bill_bundles"].__setitem__("rubber", 1))),
+        Case("rubber missing from L31", "RUBBER",
+             late(lambda d: level(d, 31)["bill_bundles"].__setitem__("rubber", 0))),
+        Case("rubber missing from L50", "RUBBER",
+             late(lambda d: level(d, 50)["bill_bundles"].__setitem__("rubber", 0))),
+        Case("rubber consumes two crude", "RUBBER",
+             late(set_at(("rules", "recipes", "rubber", "inputs", "crude"), 2))),
+        Case("rubber craft time changed", "RUBBER",
+             late(set_at(("rules", "recipes", "rubber", "craft_s"), 2.0))),
+        Case("rubber recipe no longer active-only", "RUBBER",
+             late(set_at(("rules", "recipes", "rubber", "active_only"), False))),
+        Case("refinery rubber switch missing", "RUBBER",
+             late(set_at(("rules", "refinery_recipe_switch"), ["fuel"]))),
+        Case("rubber produced offline", "OFFLINE",
+             late(lambda d: d["rules"]["offline_production"]["kinds"].append("rubber"))),
+        Case("rubber removed from active-only policy", "OFFLINE",
+             late(lambda d: d["rules"]["offline_production"]["active_only"].remove("rubber"))),
+        Case("rubber bundle conversion changed", "UNITS",
+             late(set_at(("units", "rubber"), "piece (1 unit)"))),
+        Case("L28 actual growth spike despite requested exemption", "NG1-L28", late(huge_l28_bill)),
+        Case("L28 cached growth spike", "NG1-L28",
+             late(lambda d: level(d, 28).__setitem__("wood_eq_bundles", 10000.0))),
+        Case("truck boost enabled at L27", "BOOST",
+             late(lambda d: level(d, 27).__setitem__("truck_gather_multiplier", 1.08))),
+        Case("truck ramp decreases at L29", "BOOST",
+             late(lambda d: level(d, 29).__setitem__("truck_gather_multiplier", 1.07))),
+        Case("truck plateau begins too late", "BOOST",
+             late(lambda d: level(d, 33).__setitem__("truck_gather_multiplier", 1.44))),
+        Case("truck plateau drifts at L50", "BOOST",
+             late(lambda d: level(d, 50).__setitem__("truck_gather_multiplier", 1.6))),
+        Case("truck boost rule table changed", "BOOST",
+             late(set_at(("rules", "truck_boost_by_level", "28"), 1.5))),
+        Case("truck full multiplier changed", "BOOST",
+             late(set_at(("rules", "truck_gather_multiplier"), 2.0))),
+        Case("truck hand gather rate changed", "BOOST",
+             late(lambda d: level(d, 28)["hand_bundles_per_min"].__setitem__("wood", 27.1))),
+    ])
+    return cases
+
+
 def invoke(data_dir: Path, cwd: Path) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, str(VERIFIER), "--data-dir", str(data_dir)],
@@ -282,7 +390,7 @@ def main() -> int:
         print(("PASS  " if ok else "FAIL  ") + name + (": " + detail if detail else ""))
         results.append({"name": name, "passed": bool(ok), "detail": detail})
 
-    with tempfile.TemporaryDirectory(prefix="havenline-rev6-tests-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="havenline-rev7-tests-") as temporary:
         temp = Path(temporary)
         baseline = invoke(HERE, temp)
         baseline_ok = baseline.returncode == 0 and "RESULT: PASS" in baseline.stdout
@@ -291,7 +399,7 @@ def main() -> int:
         if not baseline_ok:
             print(baseline.stdout)
         else:
-            for index, case in enumerate(core_cases() + revision_cases() + format_cases(), 1):
+            for index, case in enumerate(core_cases() + revision_cases() + rev7_cases() + format_cases(), 1):
                 fixture = temp / str(index)
                 data_dir = fixture / "Data" / "levels"
                 shutil.copytree(HERE, data_dir, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -316,7 +424,7 @@ def main() -> int:
 
     passed = sum(result["passed"] for result in results)
     failed = len(results) - passed
-    report = {"schema": "havenline.rev6.failure_tests.v1", "passed": passed,
+    report = {"schema": "havenline.rev7.failure_tests.v1", "passed": passed,
               "failed": failed, "total": len(results), "tests": results}
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)

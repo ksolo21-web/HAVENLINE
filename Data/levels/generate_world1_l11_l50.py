@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the data-only L11–50 contract from immutable T85 rev 6 sources.
+"""Regenerate the data-only L11–50 contract from immutable T85 rev 7 sources.
 
 This does not recalibrate the economy or modify L1–10. Fetch the pinned source
 commit before running, or pass --source-dir containing its five exact files.
@@ -20,20 +20,20 @@ from types import ModuleType
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-SOURCE_SHA = "dab2daa4f01222995bf5d2537ef71c0f877588e3"
-EARLY_SHA = "b9f0d0fa193c31da07866762814622d1c93581bf"
+SOURCE_SHA = "ca21ddd39b9c6659b492fc196e8892597fa8c4b6"
+EARLY_SHA = "18f8dc3b9a45c294867b45fdfe90a898d9d2b358"
 SOURCE_HASHES = {
-    "sim/economy_sim.py": "386eee64a9b4df3d848c649bc13081a7e21479bda8d7f14ef93f47f128d5325e",
-    "sim/economy_w1.json": "9b20e1a819012d1c301ac522fb6811d9a354b4fb84588ef735f59d1946885b8a",
-    "sim/economy_w1_levels.csv": "e778b6bf99c80273eb10f9daf51df2eea9c9de051cf56ba8f4e69039dd2e9300",
-    "Docs/Design/T85-world1-economy-model.md": "555fc7cf84fe66a10625ed4105b84c1496503a03ece6776782c61e5ba376ff23",
-    "Docs/Design/T85-rev6-loom-asset-list.md": "1f694ce2ac0923fff5ce3bd98c377ccd8373d7edcff99fbc57b9c72370138c5f",
+    "sim/economy_sim.py": "dd817f0480c917d1b5ff0c91be3e5f3f7168531ea7f4857fe18ce5d83b20b90a",
+    "sim/economy_w1.json": "113d161a52c53c7540ff37324affa937307f18bbbc0f45e5ebc34d2f0fbc0b0a",
+    "sim/economy_w1_levels.csv": "4b9a13515e989b52d62c28e5e4049cda2dca852920833815d833a6528c8d4c01",
+    "Docs/Design/T85-world1-economy-model.md": "243bf0404700e1189b8f69da88b5559f23ec84a361113a679b6bf18a08b580b9",
+    "Docs/Design/T85-rev6-loom-asset-list.md": "a989fe996f23474667ec0b43f616863091dabea1b787408ae627b6528a554c75",
 }
 EARLY_HASHES = {
-    "Data/levels/world1_l01_l10.json": "f12d9b0fe6c7de48d25c4941bb6675b89da20d2c76410e5c753c02db4e3bf851",
-    "Data/levels/t85_rev4_1_w1_l01_l10.csv": "d4e38c4a60d000eae06ed2fb709f2cb28d5f46e7873bbf8631a451bab76b251f",
-    "Data/levels/verify_world1_l01_l10.py": "79ece1ef7f6a0e75335d808f3b79270821644fbd99cd739a9c1bc77690ac403b",
-    "Docs/Design/L1-10-level-spec.md": "270d473b4c0dbf634fb9cd51bf13c07a579e01e4e36ceb705d964ecadeb84e52",
+    "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
+    "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
+    "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
+    "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9",
 }
 
 
@@ -62,7 +62,7 @@ def load_source(source_dir=None):
         raise ValueError("Frozen L1–50 scale is required; recalibration is forbidden")
     if bill.get("post_polish_from"):
         raise ValueError("Source asks for a refit instead of frozen generation")
-    module = ModuleType("_havenline_t85_rev6")
+    module = ModuleType("_havenline_t85_rev7")
     module.__file__ = str(Path(source_dir or ROOT) / "sim/economy_sim.py")
     exec(compile(blobs["sim/economy_sim.py"], module.__file__, "exec"), module.__dict__)
     model = module.Model(copy.deepcopy(inputs))
@@ -77,6 +77,30 @@ def load_source(source_dir=None):
     return blobs, module, inputs, model, rows
 
 
+def combined_csv(rows):
+    """Copy PR119's complete early rows over rev7's schema, without retuning.
+
+    Kaleb resolved the ten early timing-cell disagreements in favour of PR119.
+    Its 34 existing columns take precedence, including its Source cell. The
+    eight additional rev7 columns have no PR119 counterpart and retain their
+    published values. L11–50 are copied wholly from rev7.
+    """
+    early_csv = HERE / "t85_rev4_1_w1_l01_l10.csv"
+    early_rows = list(csv.DictReader(io.StringIO(early_csv.read_text())))
+    if [int(r["Level"]) for r in early_rows] != list(range(1, 11)):
+        raise ValueError("PR119 CSV must cover exactly L1–10")
+    if not set(early_rows[0]) <= set(rows[0]):
+        raise ValueError("Combined CSV cannot discard a PR119 column")
+    joined = [dict(row) for row in rows]
+    for row, authoritative in zip(joined, early_rows):
+        row.update(authoritative)
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\r\n")
+    writer.writeheader()
+    writer.writerows(joined)
+    return stream.getvalue().encode("utf-8")
+
+
 def frozen_order_sizes(goods, count):
     """Retain v2's integer presentation: nearest total, larger orders first."""
     total = int((Decimal(str(goods)) * count).to_integral_value())
@@ -85,7 +109,7 @@ def frozen_order_sizes(goods, count):
 
 
 def repair_rule():
-    # The current task explicitly includes gates in the universal price formula.
+    # Preserve the previously accepted PR #118 universal repair policy.
     return {
         "formula": "ceil(0.35 * level_price * missing / max)",
         "fraction": 0.35,
@@ -98,7 +122,7 @@ def repair_rule():
 def rules_from_source(inputs):
     p, r6 = inputs["proposed"], inputs["proposed"]["rev6"]
     machine = {"planks": "saw_bench", "blocks": "quarry_drill", "fuel": "refinery",
-               "steel": "smelter", "frame": "frame_workbench"}
+               "steel": "smelter", "frame": "frame_workbench", "rubber": "refinery"}
     return {
         "raid_quiet_gap_s": [p["raid"]["repeat_min_s"], p["raid"]["repeat_max_s"]],
         "raid_timer_spans_levels": True,
@@ -106,10 +130,13 @@ def rules_from_source(inputs):
         "first_warning_after_tower_s": 1200,
         "no_raid_before_watchtower_built": True,
         "repair": repair_rule(),
-        "rebuy": "Level 1 price (Kaleb Q-B)",
+        "rebuy": "Original equipment base price (Kaleb Q-B); truck uses its L27 bill: 32 metal + 24 fuel + 24 rubber + 12 coal",
         "purchases_in_gameplay": "none",
         "pets": "optional; never in a bill or exit",
         "truck_first_level": p["unlocks"]["truck_level"],
+        "truck_boost_by_level": p["truck_boost_by_level"],
+        "truck_gather_multiplier": p["truck_gather_multiplier"],
+        "refinery_recipe_switch": ["fuel", "rubber"],
         "survivor_cap": max(p["unlocks"]["survivors"].values()),
         "receipt_key": ["world_id", "local_level", "item_id"],
         "effects_apply_when": "final content step is fully paid; ownership persists",
@@ -125,7 +152,7 @@ def rules_from_source(inputs):
             "station_rate_multiplier": r6["station_rate_mult"],
             "requires_owned_station": True,
             "processed_accounting": {"planks": "wood", "blocks": "stone"},
-            "active_only": ["smelter", "frame_workbench", "steel", "frame", "customers", "demands", "building", "raids"],
+            "active_only": ["smelter", "frame_workbench", "steel", "frame", "rubber", "customers", "demands", "building", "raids"],
             "raid_clock": "paused",
             "damage_while_away": False,
             "decay_while_away": False,
@@ -156,7 +183,7 @@ def rules_from_source(inputs):
         },
         "recipes": {
             kind: {"inputs": r["inputs"], "craft_s": r["craft_s"], "machine": machine[kind],
-                   "active_only": kind in ("steel", "frame")}
+                   "active_only": kind in ("steel", "frame") or r.get("active_only", False)}
             for kind, r in p["recipes"].items()
         },
         "unlock_schedule": p["unlocks"],
@@ -175,6 +202,8 @@ def generate(source_dir=None):
     units = copy.deepcopy(early["units"])
     for kind in module.DISPLAY:
         units.setdefault(kind, "bundle (T85 accounting; no new display conversion asserted)")
+    units["rubber"] = f"bundle ({model.c['units_per_bundle']} units)"
+    truck_level = inputs["proposed"]["unlocks"]["truck_level"]
     levels = []
     previous = copy.deepcopy(early["levels"][-1]["end_state"])
     for lv, row in zip(model.levels[10:], rows[10:]):
@@ -193,7 +222,7 @@ def generate(source_dir=None):
         items = []
         for item_id, bill in lv["items"]:
             item = {"id": item_id, "bill": bill,
-                    "source": f"T85 rev 6 @{SOURCE_SHA} Model._level({L})"}
+                    "source": f"T85 rev 7 @{SOURCE_SHA} Model._level({L})"}
             if item_id in owners:
                 item.update({"kind": "content_step", **owners[item_id]})
             elif "_project_" in item_id:
@@ -202,9 +231,9 @@ def generate(source_dir=None):
                 item["kind"] = "named_unlock"
             items.append(item)
         end = previous | {"axes": int(row["Axes"]), "survivors": int(row["Survivors"]),
-                          "tower_level": int(row["Tower level"]), "truck": row["Truck"] == "yes"}
+                          "tower_level": int(row["Tower level"]), "truck": L >= truck_level}
         material_unlocks = {11: ["coal", "fuel"], 21: ["slate", "metal"],
-                            31: ["steel"], 41: ["frame"]}.get(L, [])
+                            truck_level: ["rubber"], 31: ["steel"], 41: ["frame"]}.get(L, [])
         named_unlocks = [i["id"] for i in items if i["kind"] == "named_unlock"]
         raids = re.fullmatch(r"(\d+)w/(\d+)a", row["Raid size (w/a)"])
         if not raids:
@@ -225,6 +254,9 @@ def generate(source_dir=None):
             "demand_arrival_s": inputs["proposed"]["demands"]["arrival_s"],
             "demand_types": lv["demand_types"], "new_demand_types": lv["new_demand_types"],
             "start_state": previous, "end_state": end,
+            "hand_bundles_per_min": {"wood": float(row["Hand wood b/min"]),
+                                     "stone": float(row["Hand stone b/min"])},
+            "truck_gather_multiplier": model.state_at(L)["truck_mult"],
             "raid": {"raiders_incl_alphas": int(raids[1]), "alphas": int(raids[2]),
                      "gate_hp": int(row["Gate HP"]), "armed_at_start": True,
                      "arms_when": "earlier earned watchtower; carry the paused-or-active raid clock",
@@ -234,7 +266,7 @@ def generate(source_dir=None):
             "pacing": {"typical_day_p50": float(row["Typical day (p50)"]),
                        "typical_active_min_p50": float(row["Typical active min (p50)"]),
                        "offline_share": float(row["Offline share"]), "daily_share": float(row["Daily share"])},
-            "t85_source": f"T85 rev 6 @{SOURCE_SHA} sim/economy_w1_levels.csv row {L}",
+            "t85_source": f"T85 rev 7 @{SOURCE_SHA} sim/economy_w1_levels.csv row {L}",
             "unlocks": material_unlocks + [e["id"] for e in contents] + named_unlocks,
             "prerequisites": [f"W1-L{L-1:02} complete", "Retain paid holdings and level-scoped receipts"],
             "ftue": False,
@@ -256,12 +288,13 @@ def generate(source_dir=None):
         "status": "DRAFT | docs/data only; not wired to runtime or release",
         "source": {
             "economy": f"compass/t85-economy-2026-11-30 @{SOURCE_SHA}",
-            "economy_revision": 6,
+            "economy_revision": 7,
             "files_sha256": SOURCE_HASHES,
             "schema_and_join": f"PR #119 compass/l1-10-level-data-2026-11-30 @{EARLY_SHA}",
             "l01_l10_files_sha256": EARLY_HASHES,
+            "combined_csv_authority": "All 34 PR119 columns for L1–10; eight extra rev7 columns retain source values; all 42 rev7 columns for L11–50 (Kaleb, 2026-12-02)",
             "generation": "Pinned Model.levels with frozen scales/pads and exact post adjustments; no recalibration",
-            "repair_authority": "Current PR #118 regeneration instruction includes gates in the universal repair formula",
+            "repair_authority": "Preserved prior PR #118 owner-approved universal repair formula, including gates and fences",
         },
         "units": units,
         "rules": rules_from_source(inputs),
@@ -283,7 +316,7 @@ def generate(source_dir=None):
     }
     return {
         "world1_l11_l50.json": (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode(),
-        "t85_rev6_w1_l01_l50.csv": blobs["sim/economy_w1_levels.csv"],
+        "t85_rev7_w1_l01_l50.csv": combined_csv(rows),
     }
 
 
