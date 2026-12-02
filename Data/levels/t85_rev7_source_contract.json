@@ -14,9 +14,9 @@
     "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
     "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
   },
-  "combined_csv_sha256": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f",
+  "combined_csv_sha256": "ee948b2e82bb83e8049175fb1979e66df4751f0753e142a20efe743d6b39f525",
   "combined_csv_provenance": {
-    "l01_l10": "Every column present in the pinned PR #119 CSV is copied verbatim; extended columns absent there come from the pinned rev 7 CSV.",
+    "l01_l10": "All numeric cells shared with PR #119 remain exact; its L10 Source cell is superseded by the approved eda2e86a source attribution. Extended columns come from the reconciled eda2e86a CSV.",
     "l11_l50": "Every cell is copied verbatim from the pinned rev 7 CSV.",
     "header_source": "sim/economy_w1_levels.csv",
     "line_ending": "CRLF",
@@ -30,10 +30,13 @@
       "New demand types",
       "Demand types"
     ],
-    "authority": "Kaleb explicitly resolved the discrepancy in favor of PR #119 for all available L1-10 cells."
+    "authority": "Kaleb design review adopts PR #122 @eda2e86a: closes the earlier timing discrepancy, corrects three typical-active values and updates the L10 source citation."
   },
   "known_rev7_csv_discrepancy": {
-    "numeric_cells": [
+    "status": "CLOSED",
+    "resolved_by_commit": "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf",
+    "historical_source_commit": "ca21ddd39b9c6659b492fc196e8892597fa8c4b6",
+    "historical_numeric_cells": [
       {
         "level": 2,
         "column": "Model min",
@@ -95,9 +98,10 @@
         "pr119": "20.8"
       }
     ],
-    "rev7_l01_l10_model_sum_min": 156.6,
+    "historical_rev7_l01_l10_model_sum_min": 156.6,
+    "current_rev7_l01_l10_model_sum_min": 157.4,
     "pr119_l01_l10_model_sum_min": 157.4,
-    "status": "Known designer reconciliation item; approved PR #119 precedence is applied without retuning."
+    "resolution": "PR #122 restored the published early timing cells to PR #119. Both current sources total 157.4 model minutes; no designer reconciliation remains open."
   },
   "pr119_csv_rows": [
     {
@@ -538,12 +542,12 @@
       "Hand stone b/min": "27.8",
       "Raid size (w/a)": "3w/1a",
       "Gate HP": "26",
-      "Model min": "11.8",
+      "Model min": "12.0",
       "Source": "PROPOSED curve + CODE offer prices for named unlocks",
-      "p50 min": "11.8",
-      "p90 min": "11.8",
+      "p50 min": "12.0",
+      "p90 min": "12.0",
       "Typical day (p50)": "0.5",
-      "Typical active min (p50)": "11.8",
+      "Typical active min (p50)": "12.0",
       "Offline share": "0.0",
       "Daily share": "0.0",
       "New content": "",
@@ -582,12 +586,12 @@
       "Hand stone b/min": "27.8",
       "Raid size (w/a)": "3w/1a",
       "Gate HP": "26",
-      "Model min": "13.2",
+      "Model min": "13.0",
       "Source": "PROPOSED curve + CODE offer prices for named unlocks",
-      "p50 min": "13.2",
-      "p90 min": "13.2",
+      "p50 min": "13.0",
+      "p90 min": "13.0",
       "Typical day (p50)": "0.5",
-      "Typical active min (p50)": "13.2",
+      "Typical active min (p50)": "13.0",
       "Offline share": "0.0",
       "Daily share": "0.0",
       "New content": "",
@@ -805,7 +809,7 @@
       "Model min": "17.7",
       "Source": "PROPOSED curve + CODE offer prices for named unlocks",
       "p50 min": "17.8",
-      "p90 min": "18.0",
+      "p90 min": "18.2",
       "Typical day (p50)": "2.5",
       "Typical active min (p50)": "17.8",
       "Offline share": "0.0",
@@ -890,12 +894,12 @@
       "Hand stone b/min": "27.8",
       "Raid size (w/a)": "3w/1a",
       "Gate HP": "26",
-      "Model min": "20.0",
-      "Source": "PROPOSED curve + CODE offer prices for named unlocks",
-      "p50 min": "19.8",
-      "p90 min": "20.2",
+      "Model min": "20.8",
+      "Source": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 folds garage + truck into the two projects; truck at L27)",
+      "p50 min": "20.3",
+      "p90 min": "20.8",
       "Typical day (p50)": "3.5",
-      "Typical active min (p50)": "19.8",
+      "Typical active min (p50)": "20.3",
       "Offline share": "0.0",
       "Daily share": "0.0",
       "New content": "",
@@ -6757,5 +6761,45 @@
       },
       "truck_gather_multiplier": 1.5
     }
-  ]
+  ],
+  "csv_reconciliation": {
+    "source_commit": "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf",
+    "source_files_sha256": {
+      "sim/economy_w1_levels.csv": "72cedf282ca05e70029c19e6d082696f48648993ade7c7c1a4133bc2e47076d0",
+      "Docs/Design/T85-world1-economy-model.md": "2392f2dd88a454a7c647a37a88b7cfb0ea921f8fe112a0aa8a21c40b30caa727"
+    },
+    "combined_cell_overrides": {
+      "10": {
+        "Source": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 folds garage + truck into the two projects; truck at L27); source T85 rev 7 @eda2e86a"
+      }
+    },
+    "applied_cells": [
+      {
+        "level": 2,
+        "column": "Typical active min (p50)",
+        "before": "11.8",
+        "after": "12.0"
+      },
+      {
+        "level": 3,
+        "column": "Typical active min (p50)",
+        "before": "13.2",
+        "after": "13.0"
+      },
+      {
+        "level": 10,
+        "column": "Typical active min (p50)",
+        "before": "19.8",
+        "after": "20.3"
+      },
+      {
+        "level": 10,
+        "column": "Source",
+        "before": "PROPOSED curve; T85 rev 7 @ca21ddd3 folds the garage + truck into the two projects (truck at L27)",
+        "after": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 folds garage + truck into the two projects; truck at L27); source T85 rev 7 @eda2e86a"
+      }
+    ],
+    "scope": "Publication-only CSV correction. Frozen model source_commit, coefficients, item bills and generated L11-50 JSON remain unchanged.",
+    "authority": "Kaleb design review PASS with two doc-only fixes; no regeneration needed."
+  }
 }

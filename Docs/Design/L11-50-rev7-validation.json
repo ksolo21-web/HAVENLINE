@@ -1,603 +1,301 @@
 {
-  "schema": "havenline.rev7.validation.v1",
-  "scope": "Authored data/tooling and documented source precedence; runtime/device integration is not approved by this receipt.",
-  "base_commit": "c6a9762c5a7735ae288234db6f108249043e7017",
+  "schema": "havenline.rev7.validation.v2",
+  "scope": "Design-review publication reconciliation only: three early typical-active CSV cells, L10 source attribution, current source citations, and closure of the resolved timing discrepancy. No level regeneration or economy retuning.",
+  "base_commit": "d2ae48d5a751314e4337ce8a772d1730aedb95b8",
   "branch": "chatgpt/l11-50-level-data-2026-11-30",
-  "source_commit": "ca21ddd39b9c6659b492fc196e8892597fa8c4b6",
-  "pr119_commit": "18f8dc3b9a45c294867b45fdfe90a898d9d2b358",
+  "source_commit": "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf",
+  "source_pull_request": 122,
   "source_files_sha256": {
     "sim/economy_sim.py": "dd817f0480c917d1b5ff0c91be3e5f3f7168531ea7f4857fe18ce5d83b20b90a",
     "sim/economy_w1.json": "113d161a52c53c7540ff37324affa937307f18bbbc0f45e5ebc34d2f0fbc0b0a",
-    "sim/economy_w1_levels.csv": "4b9a13515e989b52d62c28e5e4049cda2dca852920833815d833a6528c8d4c01",
-    "Docs/Design/T85-world1-economy-model.md": "243bf0404700e1189b8f69da88b5559f23ec84a361113a679b6bf18a08b580b9",
+    "sim/economy_w1_levels.csv": "72cedf282ca05e70029c19e6d082696f48648993ade7c7c1a4133bc2e47076d0",
+    "Docs/Design/T85-world1-economy-model.md": "2392f2dd88a454a7c647a37a88b7cfb0ea921f8fe112a0aa8a21c40b30caa727",
     "Docs/Design/T85-rev6-loom-asset-list.md": "a989fe996f23474667ec0b43f616863091dabea1b787408ae627b6528a554c75"
   },
+  "pr119_commit": "18f8dc3b9a45c294867b45fdfe90a898d9d2b358",
+  "generation_source_commit": "ca21ddd39b9c6659b492fc196e8892597fa8c4b6",
+  "generation_provenance": {
+    "status": "Historical, unchanged",
+    "source_files_sha256": {
+      "sim/economy_sim.py": "dd817f0480c917d1b5ff0c91be3e5f3f7168531ea7f4857fe18ce5d83b20b90a",
+      "sim/economy_w1.json": "113d161a52c53c7540ff37324affa937307f18bbbc0f45e5ebc34d2f0fbc0b0a",
+      "sim/economy_w1_levels.csv": "4b9a13515e989b52d62c28e5e4049cda2dca852920833815d833a6528c8d4c01",
+      "Docs/Design/T85-world1-economy-model.md": "243bf0404700e1189b8f69da88b5559f23ec84a361113a679b6bf18a08b580b9",
+      "Docs/Design/T85-rev6-loom-asset-list.md": "a989fe996f23474667ec0b43f616863091dabea1b787408ae627b6528a554c75"
+    },
+    "explanation": "The already approved L11-50 JSON and its original source metadata remain byte-identical. The model code, economy inputs and all L11-50 source rows are unchanged at the reconciled publication source. CSV reconciliation is separately pinned in the source contract."
+  },
+  "no_regeneration": true,
+  "csv_corrections": [
+    {
+      "level": 2,
+      "column": "Typical active min (p50)",
+      "before": "11.8",
+      "after": "12.0"
+    },
+    {
+      "level": 3,
+      "column": "Typical active min (p50)",
+      "before": "13.2",
+      "after": "13.0"
+    },
+    {
+      "level": 10,
+      "column": "Typical active min (p50)",
+      "before": "19.8",
+      "after": "20.3"
+    },
+    {
+      "level": 10,
+      "column": "Source",
+      "before": "PROPOSED curve; T85 rev 7 @ca21ddd3 folds the garage + truck into the two projects (truck at L27)",
+      "after": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 folds garage + truck into the two projects; truck at L27); source T85 rev 7 @eda2e86a"
+    }
+  ],
+  "known_rev7_csv_discrepancy": {
+    "status": "CLOSED",
+    "resolved_by_commit": "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf",
+    "historical_source_commit": "ca21ddd39b9c6659b492fc196e8892597fa8c4b6",
+    "historical_numeric_cells": [
+      {
+        "level": 2,
+        "column": "Model min",
+        "rev7_csv": "11.8",
+        "pr119": "12.0"
+      },
+      {
+        "level": 2,
+        "column": "p50 min",
+        "rev7_csv": "11.8",
+        "pr119": "12.0"
+      },
+      {
+        "level": 2,
+        "column": "p90 min",
+        "rev7_csv": "11.8",
+        "pr119": "12.0"
+      },
+      {
+        "level": 3,
+        "column": "Model min",
+        "rev7_csv": "13.2",
+        "pr119": "13.0"
+      },
+      {
+        "level": 3,
+        "column": "p50 min",
+        "rev7_csv": "13.2",
+        "pr119": "13.0"
+      },
+      {
+        "level": 3,
+        "column": "p90 min",
+        "rev7_csv": "13.2",
+        "pr119": "13.0"
+      },
+      {
+        "level": 8,
+        "column": "p90 min",
+        "rev7_csv": "18.0",
+        "pr119": "18.2"
+      },
+      {
+        "level": 10,
+        "column": "Model min",
+        "rev7_csv": "20.0",
+        "pr119": "20.8"
+      },
+      {
+        "level": 10,
+        "column": "p50 min",
+        "rev7_csv": "19.8",
+        "pr119": "20.3"
+      },
+      {
+        "level": 10,
+        "column": "p90 min",
+        "rev7_csv": "20.2",
+        "pr119": "20.8"
+      }
+    ],
+    "historical_rev7_l01_l10_model_sum_min": 156.6,
+    "current_rev7_l01_l10_model_sum_min": 157.4,
+    "pr119_l01_l10_model_sum_min": 157.4,
+    "resolution": "PR #122 restored the published early timing cells to PR #119. Both current sources total 157.4 model minutes; no designer reconciliation remains open."
+  },
   "candidate_files_sha256": {
-    "Data/levels/generate_world1_l11_l50.py": "129d58bd74269ca41f16116c8eae16aa52c9f8cc21fc236a8f797c1540af3b70",
-    "Data/levels/verify_world1_l11_l50.py": "3531066ad16bbfd582d7c0baf898ace057b4243e3de2854723fd680f6a43f469",
-    "Data/levels/test_world1_l11_l50.py": "7c3834ef4e008d9740894eee810b2210370381f2ee41808456ba6169e82238a3",
-    "Data/levels/t85_rev7_source_contract.json": "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea",
+    "Data/levels/generate_world1_l11_l50.py": "ca65a7d9dc3e14ad6459bc1fb4e7b95d2a3786ed11677bf3d123c8d08e54985f",
+    "Data/levels/verify_world1_l11_l50.py": "0bcdc4c9743aaa4a3036b921ce521ffb3fe21324db87c072d4191b0a99d7d8d6",
+    "Data/levels/test_world1_l11_l50.py": "a7da9d3a79a8371f08b33019481b7540374151a3dd92fa9627878ebc9a8c600c",
+    "Data/levels/t85_rev7_source_contract.json": "0760f2fedf9b4c7772ff3fbaac8a8a1bd33f0ca154fdf60091eeb996c970a90e",
+    "Data/levels/t85_rev7_w1_l01_l50.csv": "ee948b2e82bb83e8049175fb1979e66df4751f0753e142a20efe743d6b39f525",
     "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
-    "Data/levels/t85_rev7_w1_l01_l50.csv": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f",
     "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
     "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
     "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
     "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9",
-    "Docs/Design/L11-50-level-spec.md": "7aa4551c4a01d42000c2c535872f1891cc49f25142886037f1782865128d29cd"
+    "Docs/Design/L11-50-level-spec.md": "868bdc24b483dbacbf609148eaeccfee204c229b5cdd430d1e8cc80aa2999824"
   },
-  "known_rev7_csv_discrepancy": {
-    "resolution": "Kaleb: preserve all available PR119 L1-10 CSV cells; all L11-50 values from rev7. Eight rev7-only columns retain source values. Designer to reconcile the upstream discrepancy.",
-    "timing_cells": [
+  "scope_proof": {
+    "csv_changed_cells": [
       {
         "level": 2,
-        "field": "Model min",
-        "raw_rev7": "11.8",
-        "authoritative_pr119": "12.0"
-      },
-      {
-        "level": 2,
-        "field": "p50 min",
-        "raw_rev7": "11.8",
-        "authoritative_pr119": "12.0"
-      },
-      {
-        "level": 2,
-        "field": "p90 min",
-        "raw_rev7": "11.8",
-        "authoritative_pr119": "12.0"
+        "column": "Typical active min (p50)",
+        "before": "11.8",
+        "after": "12.0"
       },
       {
         "level": 3,
-        "field": "Model min",
-        "raw_rev7": "13.2",
-        "authoritative_pr119": "13.0"
-      },
-      {
-        "level": 3,
-        "field": "p50 min",
-        "raw_rev7": "13.2",
-        "authoritative_pr119": "13.0"
-      },
-      {
-        "level": 3,
-        "field": "p90 min",
-        "raw_rev7": "13.2",
-        "authoritative_pr119": "13.0"
-      },
-      {
-        "level": 8,
-        "field": "p90 min",
-        "raw_rev7": "18.0",
-        "authoritative_pr119": "18.2"
+        "column": "Typical active min (p50)",
+        "before": "13.2",
+        "after": "13.0"
       },
       {
         "level": 10,
-        "field": "Model min",
-        "raw_rev7": "20.0",
-        "authoritative_pr119": "20.8"
+        "column": "Source",
+        "before": "PROPOSED curve; T85 rev 7 @ca21ddd3 folds the garage + truck into the two projects (truck at L27)",
+        "after": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 folds garage + truck into the two projects; truck at L27); source T85 rev 7 @eda2e86a"
       },
       {
         "level": 10,
-        "field": "p50 min",
-        "raw_rev7": "19.8",
-        "authoritative_pr119": "20.3"
-      },
-      {
-        "level": 10,
-        "field": "p90 min",
-        "raw_rev7": "20.2",
-        "authoritative_pr119": "20.8"
+        "column": "Typical active min (p50)",
+        "before": "19.8",
+        "after": "20.3"
       }
     ],
-    "raw_rev7_l1_l10_model_min": "156.6",
-    "authoritative_l1_l10_model_min": "157.4"
+    "late_csv_rows_unchanged": 40,
+    "unchanged_file_sha256": {
+      "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
+      "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
+      "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
+      "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
+      "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
+    },
+    "pinned_model_and_economy_inputs_unchanged": true,
+    "level_regeneration_executed": false,
+    "csv_helper_matches": true
   },
   "final_run_counts": {
-    "generator_runs_passed": 2,
-    "generated_outputs_byte_identical": 2,
-    "late_verifier": {
+    "verify_world1_l11_l50.py": {
       "passed": 31,
-      "total": 31
+      "total": 31,
+      "exit_code": 0
     },
-    "early_verifier": {
+    "verify_world1_l01_l10.py": {
       "passed": 20,
-      "total": 20
+      "total": 20,
+      "exit_code": 0
     },
-    "regression": {
-      "passed": 129,
-      "total": 129,
-      "positive": 1,
-      "corruptions": 128
+    "test_world1_l11_l50.py": {
+      "passed": 133,
+      "total": 133,
+      "exit_code": 0
     }
   },
-  "reproducibility": {
-    "byte_identical": {
-      "world1_l11_l50.json": true,
-      "t85_rev7_w1_l01_l50.csv": true
+  "run_captures": {
+    "01-verify-l11-l50.json": {
+      "run": "01-verify-l11-l50",
+      "command": [
+        "python3",
+        "Data/levels/verify_world1_l11_l50.py"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS  SOURCE  5 frozen generation source hashes at ca21ddd3; independent oracle; PR119/eda2e86a reconciled CSV\nPASS  CSV-JOIN  PR119 L1-10 values with approved L10 Source annotation; eda2e86a extended columns/L11-50; early model total 157.4 min\nPASS  PIN119  4/4 files byte-for-byte at 18f8dc3b\nPASS  SCHEMA  closed authored schema; no hidden mechanics\nPASS  COVERAGE  L1-50 once each; L11-50 has 40 rows\nPASS  ROWS  50/50 bills and timing rows; all 40 new rows match published rev7 values\nPASS  ITEMS  949/949 exact source bill steps\nPASS  M1  49/49 gross-minute and 49/49 wood-eq increases; minimum +0.604659091 min / +4.976846694 wood-eq\nPASS  M2  48/48 increases, L2->L3 through L49->L50; minimum +1 raw bundle\nPASS  M3  49/49 increases; zero dips; minimum +1; L11=2124, L50=13156\nPASS  CONTENT  42/42 content entries across all 40 levels; exact effects; 3/2 paid steps\nPASS  UNLOCKS  source equipment/recruit schedule; rubber/garage/truck L27, steel L31, frame L41; maximum 6 survivors\nPASS  DEMANDS  591 exact demands; jerky L11, caravan L23, contract L46; paid lane effect\nPASS  REPAIR  35/35 exact rounding cases; tools/truck/gates/fences/equipment; no free threshold\nPASS  OFFLINE  12/12 boundary cases; L11 start, owned 8->12h cap, raw-only 0.5x at 2.2x station rates\nPASS  DAILY  3 goals/day x 5 minutes; bank 3 days/9 goals; optional from L11; exact personas\nPASS  RECIPES  6/6 recipes; fuel/rubber refinery uses crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks\nPASS  RUBBER  21/21 rubber-bearing bills: L27 and L31-50 only; 1 crude -> 1 rubber in 3.0 s; active refinery fuel|rubber switch\nPASS  PLEDGE  no ad/reward, loot-box, energy-wall, purchase or timer mechanics in authored data\nPASS  CUT  all six cut categories absent; existing demands/raids retained\nPASS  JOINS  40/40 joins including L10->L11; no automatic early upgrade grant\nPASS  RAIDS  40/40 fixtures; fixed source combat bands and quiet gaps; visual upgrades add no combat stats\nPASS  TOTALS  40 levels; 42 content; 949 items; 591 demands; 284596 pieces; 12087.2 source p50 minutes\nPASS  S1  published-row S1; worst 5-level average +6.984%; single +11.401%\nPASS  NG1  39/39 source-content-adjusted increases <=12%; worst +11.425%\nPASS  NG1-L28  L27->L28 total wood-eq +10.016434% <=12%; no exemption or content subtraction\nPASS  PETS  no pet in bills, prerequisites or exits\nPASS  TRUCK  garage/truck paid at L27 only; false through L27 start, true from L27 end; active CSV yes from L28\nPASS  BOOST  40/40 source hand rates and multipliers; L28-33 1.08/1.16/1.25/1.38/1.44/1.5; 1.5 through L50\nPASS  UNITS  12/12 bill kinds documented; rubber bundle = 10 units; M3 counts actual bill pieces\nPASS  EXIT  40/40 paid-item/demand exits; executable acceptance command; no timer prerequisite\nRESULT: PASS (31/31 guards)\n",
+      "stderr": "",
+      "candidate_files_sha256": {
+        "Data/levels/generate_world1_l11_l50.py": "ca65a7d9dc3e14ad6459bc1fb4e7b95d2a3786ed11677bf3d123c8d08e54985f",
+        "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
+        "Data/levels/t85_rev4_w1_l11_l50.csv": "843a0240ca59560d1e8f37d8d124fc0e08decb111f9cffabdcc45e19e0889998",
+        "Data/levels/t85_rev7_source_contract.json": "0760f2fedf9b4c7772ff3fbaac8a8a1bd33f0ca154fdf60091eeb996c970a90e",
+        "Data/levels/t85_rev7_w1_l01_l50.csv": "ee948b2e82bb83e8049175fb1979e66df4751f0753e142a20efe743d6b39f525",
+        "Data/levels/test_world1_l11_l50.py": "a7da9d3a79a8371f08b33019481b7540374151a3dd92fa9627878ebc9a8c600c",
+        "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
+        "Data/levels/verify_world1_l11_l50.py": "0bcdc4c9743aaa4a3036b921ce521ffb3fe21324db87c072d4191b0a99d7d8d6",
+        "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
+        "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
+        "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
+      }
     },
-    "sha256": {
-      "world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
-      "t85_rev7_w1_l01_l50.csv": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f"
+    "02-verify-l01-l10.json": {
+      "run": "02-verify-l01-l10",
+      "command": [
+        "python3",
+        "Data/levels/verify_world1_l01_l10.py"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS  W1-L01\nPASS  W1-L02\nPASS  W1-L03\nPASS  W1-L04\nPASS  W1-L05\nPASS  W1-L06\nPASS  W1-L07\nPASS  W1-L08\nPASS  W1-L09\nPASS  W1-L10\nPASS  G-rise bill strictly rises L1->L10\nPASS  G-rise wood-eq strictly rises L1->L10\nPASS  G-rise minutes (p50) strictly rise L1->L10\nPASS  G-rise minutes (model) strictly rise L1->L10\nPASS  G-M2 raw project bundles strictly rise L3->L10 (one-off unlocks excluded)\nPASS  G-totals totals_l1_l10 equal the sum of the level rows\nPASS  G-pet no pet in any bill\nPASS  G-owl no owl/pet in the L1 exit\nPASS  G-truck garage/truck not in L1-L10 (unlock at L27, T85 rev 7)\nPASS  G-units every bill kind has a stated unit\nRESULT: PASS\n",
+      "stderr": "",
+      "candidate_files_sha256": {
+        "Data/levels/generate_world1_l11_l50.py": "ca65a7d9dc3e14ad6459bc1fb4e7b95d2a3786ed11677bf3d123c8d08e54985f",
+        "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
+        "Data/levels/t85_rev4_w1_l11_l50.csv": "843a0240ca59560d1e8f37d8d124fc0e08decb111f9cffabdcc45e19e0889998",
+        "Data/levels/t85_rev7_source_contract.json": "0760f2fedf9b4c7772ff3fbaac8a8a1bd33f0ca154fdf60091eeb996c970a90e",
+        "Data/levels/t85_rev7_w1_l01_l50.csv": "ee948b2e82bb83e8049175fb1979e66df4751f0753e142a20efe743d6b39f525",
+        "Data/levels/test_world1_l11_l50.py": "a7da9d3a79a8371f08b33019481b7540374151a3dd92fa9627878ebc9a8c600c",
+        "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
+        "Data/levels/verify_world1_l11_l50.py": "0bcdc4c9743aaa4a3036b921ce521ffb3fe21324db87c072d4191b0a99d7d8d6",
+        "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
+        "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
+        "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
+      }
+    },
+    "03-test-l11-l50.json": {
+      "run": "03-test-l11-l50",
+      "command": [
+        "python3",
+        "Data/levels/test_world1_l11_l50.py"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS  positive unmodified data from unrelated working directory: exit 0\nPASS  pinned early JSON tampering: exit 1; expected PIN119\nPASS  pinned early CSV tampering: exit 1; expected PIN119\nPASS  pinned early verifier tampering: exit 1; expected PIN119\nPASS  pinned early spec tampering: exit 1; expected PIN119\nPASS  rev7 joined CSV tampering: exit 1; expected SOURCE\nPASS  missing level: exit 1; expected COVERAGE\nPASS  duplicate level: exit 1; expected COVERAGE\nPASS  wrong level identity: exit 1; expected COVERAGE\nPASS  source bill drift: exit 1; expected ROWS\nPASS  item cost drift: exit 1; expected ITEMS\nPASS  duplicate item ID: exit 1; expected ITEMS\nPASS  M1 actual work dip: exit 1; expected M1\nPASS  M2 actual raw pile dip: exit 1; expected M2\nPASS  missing new content: exit 1; expected CONTENT\nPASS  missing material unlock: exit 1; expected UNLOCKS\nPASS  changed customer demand count: exit 1; expected DEMANDS\nPASS  changed frozen order size: exit 1; expected DEMANDS\nPASS  L10 to L11 camp-state break: exit 1; expected JOINS\nPASS  seventh survivor: exit 1; expected CUT\nPASS  raid seed drift: exit 1; expected RAIDS\nPASS  missing unit: exit 1; expected UNITS\nPASS  M3 old dip L32: exit 1; expected M3\nPASS  M3 old dip L36: exit 1; expected M3\nPASS  M3 old dip L39: exit 1; expected M3\nPASS  M3 old dip L40: exit 1; expected M3\nPASS  M3 old dip L42: exit 1; expected M3\nPASS  M3 old dip L46: exit 1; expected M3\nPASS  M3 old dip L48: exit 1; expected M3\nPASS  cut item forge: exit 1; expected CUT\nPASS  cut item metal_bench: exit 1; expected CUT\nPASS  cut item material_counter: exit 1; expected CUT\nPASS  cut item truck_dock: exit 1; expected CUT\nPASS  cut item survivor_7: exit 1; expected CUT\nPASS  post-L50 escalation: exit 1; expected CUT\nPASS  forbidden field rewarded_ads: exit 1; expected PLEDGE\nPASS  forbidden field loot_boxes: exit 1; expected PLEDGE\nPASS  forbidden field energy_wall: exit 1; expected PLEDGE\nPASS  forbidden mechanic in string value: exit 1; expected PLEDGE\nPASS  forbidden free-repair entry repair_free_at_or_below: exit 1; expected REPAIR\nPASS  forbidden free-repair entry free_repair_threshold: exit 1; expected REPAIR\nPASS  repair multiplier changed: exit 1; expected REPAIR\nPASS  repair rounds down: exit 1; expected REPAIR\nPASS  repair uses original price: exit 1; expected REPAIR\nPASS  repair missing tools: exit 1; expected REPAIR\nPASS  repair missing truck: exit 1; expected REPAIR\nPASS  repair missing gates: exit 1; expected REPAIR\nPASS  source contract tampering: exit 1; expected SOURCE\nPASS  source commit tampering: exit 1; expected SOURCE\nPASS  repair formula changed: exit 1; expected REPAIR\nPASS  offline starts before L11: exit 1; expected OFFLINE\nPASS  offline earns full active rate: exit 1; expected OFFLINE\nPASS  offline base cap changed: exit 1; expected OFFLINE\nPASS  storehouse cap given without ownership: exit 1; expected OFFLINE\nPASS  storehouse upgrade cap changed: exit 1; expected OFFLINE\nPASS  unowned stations produce offline: exit 1; expected OFFLINE\nPASS  station multiplier changed: exit 1; expected OFFLINE\nPASS  steel produced offline: exit 1; expected OFFLINE\nPASS  smelter no longer active-only: exit 1; expected OFFLINE\nPASS  backward clock produces credit: exit 1; expected OFFLINE\nPASS  offline damage introduced: exit 1; expected OFFLINE\nPASS  daily starts before L11: exit 1; expected DAILY\nPASS  daily goal count changed: exit 1; expected DAILY\nPASS  stale seven-minute daily reward: exit 1; expected DAILY\nPASS  daily bank exceeds three days: exit 1; expected DAILY\nPASS  daily bank exceeds nine goals: exit 1; expected DAILY\nPASS  daily becomes progression requirement: exit 1; expected DAILY\nPASS  refinery consumes coal: exit 1; expected RECIPES\nPASS  steel recipe changed: exit 1; expected RECIPES\nPASS  frame recipe changed: exit 1; expected RECIPES\nPASS  frame recipe permitted offline: exit 1; expected RECIPES\nPASS  visual tier acquires combat stats: exit 1; expected CONTENT\nPASS  coal kiln loses production: exit 1; expected CONTENT\nPASS  customer lane price share changed: exit 1; expected CONTENT\nPASS  customer lane multiplier changed: exit 1; expected DEMANDS\nPASS  timer gate introduced: exit 1; expected PLEDGE\nPASS  required pet purchase: exit 1; expected PETS\nPASS  truck unlock moved: exit 1; expected TRUCK\nPASS  aggregate demand total incorrect: exit 1; expected TOTALS\nPASS  level exit omits paid item: exit 1; expected EXIT\nPASS  S1 typical active-time spike: exit 1; expected S1\nPASS  NG1 content carve removed: exit 1; expected NG1\nPASS  PR119 CSV precedence L2 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L2 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L2 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L8 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 p90 min: exit 1; expected CSV-JOIN\nPASS  reconciled typical active minutes L2: exit 1; expected CSV-JOIN\nPASS  reconciled typical active minutes L3: exit 1; expected CSV-JOIN\nPASS  reconciled typical active minutes L10: exit 1; expected CSV-JOIN\nPASS  PR119 CSV source text drift: exit 1; expected CSV-JOIN\nPASS  stale L10 ca21ddd3 source annotation: exit 1; expected CSV-JOIN\nPASS  rev7 late CSV value drift: exit 1; expected CSV-JOIN\nPASS  unknown late minutes field: exit 1; expected ROWS\nPASS  truck named items moved to L26: exit 1; expected TRUCK\nPASS  truck active at L27 start: exit 1; expected TRUCK\nPASS  truck owned at L26 end: exit 1; expected TRUCK\nPASS  truck absent at L27 end: exit 1; expected TRUCK\nPASS  truck absent at L28 start: exit 1; expected TRUCK\nPASS  truck state uses integer instead of boolean: exit 1; expected TRUCK\nPASS  truck price changed: exit 1; expected TRUCK\nPASS  garage item missing at L27: exit 1; expected TRUCK\nPASS  rubber unlock missing at L27: exit 1; expected UNLOCKS\nPASS  rubber bill before L27: exit 1; expected RUBBER\nPASS  rubber missing from L27: exit 1; expected RUBBER\nPASS  rubber incorrectly persists at L28: exit 1; expected RUBBER\nPASS  rubber missing from L31: exit 1; expected RUBBER\nPASS  rubber missing from L50: exit 1; expected RUBBER\nPASS  rubber consumes two crude: exit 1; expected RUBBER\nPASS  rubber craft time changed: exit 1; expected RUBBER\nPASS  rubber recipe no longer active-only: exit 1; expected RUBBER\nPASS  refinery rubber switch missing: exit 1; expected RUBBER\nPASS  rubber produced offline: exit 1; expected OFFLINE\nPASS  rubber removed from active-only policy: exit 1; expected OFFLINE\nPASS  rubber bundle conversion changed: exit 1; expected UNITS\nPASS  L28 actual growth spike despite requested exemption: exit 1; expected NG1-L28\nPASS  L28 cached growth spike: exit 1; expected NG1-L28\nPASS  truck boost enabled at L27: exit 1; expected BOOST\nPASS  truck ramp decreases at L29: exit 1; expected BOOST\nPASS  truck plateau begins too late: exit 1; expected BOOST\nPASS  truck plateau drifts at L50: exit 1; expected BOOST\nPASS  truck boost rule table changed: exit 1; expected BOOST\nPASS  truck full multiplier changed: exit 1; expected BOOST\nPASS  truck hand gather rate changed: exit 1; expected BOOST\nPASS  malformed JSON: exit 1; expected INPUT\nPASS  duplicate JSON key: exit 1; expected INPUT\nPASS  nonfinite JSON number: exit 1; expected INPUT\nPASS  unknown top-level field: exit 1; expected SCHEMA\nRESULT: PASS (133/133 tests)\n",
+      "stderr": "",
+      "candidate_files_sha256": {
+        "Data/levels/generate_world1_l11_l50.py": "ca65a7d9dc3e14ad6459bc1fb4e7b95d2a3786ed11677bf3d123c8d08e54985f",
+        "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
+        "Data/levels/t85_rev4_w1_l11_l50.csv": "843a0240ca59560d1e8f37d8d124fc0e08decb111f9cffabdcc45e19e0889998",
+        "Data/levels/t85_rev7_source_contract.json": "0760f2fedf9b4c7772ff3fbaac8a8a1bd33f0ca154fdf60091eeb996c970a90e",
+        "Data/levels/t85_rev7_w1_l01_l50.csv": "ee948b2e82bb83e8049175fb1979e66df4751f0753e142a20efe743d6b39f525",
+        "Data/levels/test_world1_l11_l50.py": "a7da9d3a79a8371f08b33019481b7540374151a3dd92fa9627878ebc9a8c600c",
+        "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
+        "Data/levels/verify_world1_l11_l50.py": "0bcdc4c9743aaa4a3036b921ce521ffb3fe21324db87c072d4191b0a99d7d8d6",
+        "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
+        "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
+        "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
+      }
     }
+  },
+  "run_capture_sha256": {
+    "01-verify-l11-l50.json": "f04a38468ef2172199f88898fc8c7d986826dc1d93f14483d6025e17b5aad595",
+    "02-verify-l01-l10.json": "06d9e8769edc9b26b44d5193c9a856e3e5e995515f1a22017d8a2a0af9375442",
+    "03-test-l11-l50.json": "16a299859fb4b40f3ff4c47bc71d42636aa715dffc6a4ff10db060484bec6c18"
   },
   "independent_review": {
-    "sha256": "8a46f9ac6c22215d70745bfd17077e058b513276b5669bc0b3829a2d7c61d205",
-    "record": {
-      "reviewer": "/root/rev7_critic",
-      "supporting_independent_reviewer": "/root/rev7_critic/guard_review",
-      "scope": "Authored L11-50 data, deterministic generator, immutable source contract, verifiers/regressions, L1-10 preservation, and level specification. Remote commits/branch/PR body not yet published and excluded from this approval.",
-      "score": 10.0,
-      "authored_data_accepted": true,
-      "all_mandatory_authored_data_checks_passed": true,
-      "full_task_completed": false,
-      "publication_review_status": "pending",
-      "source_commit": "ca21ddd39b9c6659b492fc196e8892597fa8c4b6",
-      "pr119_commit": "18f8dc3b9a45c294867b45fdfe90a898d9d2b358",
-      "candidate_file_sha256": {
-        "Data/levels/generate_world1_l11_l50.py": "129d58bd74269ca41f16116c8eae16aa52c9f8cc21fc236a8f797c1540af3b70",
-        "Data/levels/verify_world1_l11_l50.py": "3531066ad16bbfd582d7c0baf898ace057b4243e3de2854723fd680f6a43f469",
-        "Data/levels/test_world1_l11_l50.py": "7c3834ef4e008d9740894eee810b2210370381f2ee41808456ba6169e82238a3",
-        "Data/levels/t85_rev7_source_contract.json": "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea",
-        "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
-        "Data/levels/t85_rev7_w1_l01_l50.csv": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f",
-        "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
-        "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
-        "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
-        "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9",
-        "Docs/Design/L11-50-level-spec.md": "7aa4551c4a01d42000c2c535872f1891cc49f25142886037f1782865128d29cd"
-      },
-      "requirements": [
-        {
-          "requirement": "Pinned source provenance",
-          "status": "PASS",
-          "evidence": "Independently re-fetched all nine source/PR119 files through GitHub; local Git blob identities equal remote pinned identities."
-        },
-        {
-          "requirement": "All L1-10 files and cells preserved",
-          "status": "PASS",
-          "evidence": "Four files byte-identical; 340/340 PR119 cells exact; 80/80 additional early cells copied from rev7 where PR119 has no column."
-        },
-        {
-          "requirement": "All L11-50 source values and item prices",
-          "status": "PASS",
-          "evidence": "1,680/1,680 late CSV cells; 680/680 late JSON source-field groups; 949/949 item prices/order; 42/42 content entries; 40/40 state/raid/gate joins."
-        },
-        {
-          "requirement": "L27 truck and garage, L28 activation and boost ramp",
-          "status": "PASS",
-          "evidence": "Exact named bills, correct ownership/activity boundary, source ramp 1.08/1.16/1.25/1.38/1.44/1.5, and plateau1.5 throughL50."
-        },
-        {
-          "requirement": "Rubber material and production",
-          "status": "PASS",
-          "evidence": "Exact source amounts only L27 and L31-50; recipe1crude3.0seconds, active-only, refinery fuel|rubber switch, six recipes, bundle10units, no offline output."
-        },
-        {
-          "requirement": "Growth guard retained at L27 to L28",
-          "status": "PASS",
-          "evidence": "Actual item-bill total work recomputation; +10.0164341310% <=12%; no exemption/content subtraction; cached metric also checked."
-        },
-        {
-          "requirement": "Prior guard coverage preserved and new guards tested",
-          "status": "PASS",
-          "evidence": "All27 prior guards retained, four new guards; exact-late-minutes regression restored after independent rejection; mutation harness names expected guard and rejects traceback-only errors."
-        },
-        {
-          "requirement": "Generation reproducible",
-          "status": "PASS",
-          "evidence": "Two final processes with distinct PYTHONHASHSEED values produce identical JSON/CSV bytes; generated CSV equals independently extracted join."
-        },
-        {
-          "requirement": "Required command results",
-          "status": "PASS",
-          "evidence": "Final generator runs both exit0; late verifier31/31; unchanged early verifier20/20; mutation suite129/129; all stderr empty."
-        },
-        {
-          "requirement": "Specification",
-          "status": "PASS",
-          "evidence": "Truck/rubber/ramp/NG1 changes documented; all40 numeric crosswalk rows verified; ten-cell discrepancy and156.6vs157.4 sums documented; runtime/device approval explicitly separate."
-        }
-      ],
-      "review_history": [
-        {
-          "status": "REJECTED",
-          "score": 8.5,
-          "mandatory_failure": "Late minutes dictionary guard was weakened to subset comparison; isolated unknown field false-passed31/31 with exit0.",
-          "evidence": "runs/critic-guard-minutes-field.json"
-        },
-        {
-          "status": "FIXED_AND_RETESTED",
-          "score": 10.0,
-          "resolution": "Restored whole-dictionary equality for L11-50, retained early subset for pinned max_allowed, added ROWS mutation case. Independent same-corruption retest exits1 and specifically fails ROWS; full suite129/129.",
-          "evidence": "runs/critic-guard-minutes-field-fixed.json"
-        },
-        {
-          "status": "FIXED",
-          "resolution": "Rebuy wording now names original equipment base price and truckL27 bill. Repair provenance now identifies prior accepted PR118 policy. Numeric source values unchanged."
-        }
-      ],
-      "run_receipt_sha256": {
-        "04-final-generator.json": "80ee90c1fb2af9c7f24e0044531c91548cdfecb6a01f73abc729a7c35b33e65f",
-        "05-final-generator.json": "c41d4e5356f86636c0c548d38741bd8e378c89179a29225ff12af5977ee558c9",
-        "10-final-verify-l11-l50.json": "27390836eeb60a7f6b2dcaf38fa31526c37d95de3050de444d69dff7c1063862",
-        "11-final-verify-l01-l10.json": "c6c5a590898a8457d04d38b3225e2952a14490facba1d447e53d426f86b26a88",
-        "12-final-test-l11-l50.json": "a81fec8f2ddd05250bcc52220c6ad037d5b9dcfdd94cd9c1628d61d6414e4f7c",
-        "critic-guard-minutes-field.json": "9b09f63a872ccccb86a9994b3822600348635f83960c526e9cbda0154abc6e39",
-        "critic-guard-minutes-field-fixed.json": "17023b9d5b69c11f514ca63556af5357133955afb311e18602cdfaa3a6a32056"
-      },
-      "unresolved_authored_data_defects": [],
-      "pending_process_checks": [
-        "Three new commits in order:tooling/contract,data,docs; no mixed verifier/data commit",
-        "Non-forced expected-head fast-forward only target branch; main unchanged",
-        "PR118 remains draft and full stdout/details/headSHA recorded in body",
-        "Remote blobs equal reviewed candidate"
-      ]
-    }
+    "scope": "Content and fresh test captures; package and remote publication checks occur after this record.",
+    "score": 10.0,
+    "status": "PASS",
+    "record_sha256": "22a84d63c25a4060d74b5f57b6327b3824061f42395a4d180987944a7b0f3abd",
+    "raw_record": "{\n  \"reviewer\": \"/root/rev7_critic\",\n  \"supporting_independent_reviewer\": \"/root/rev7_critic/guard_review\",\n  \"score\": 10.0,\n  \"status\": \"PASS\",\n  \"scope\": \"PR118 eda2 publication reconciliation: exact four CSV cells, supporting join/provenance guards/tests and specification. Package receipt/PR body and remote publication remain pending.\",\n  \"scope_accepted\": true,\n  \"full_task_completed\": false,\n  \"base_commit\": \"d2ae48d5a751314e4337ce8a772d1730aedb95b8\",\n  \"reconciliation_source_commit\": \"eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf\",\n  \"retained_generation_source_commit\": \"ca21ddd39b9c6659b492fc196e8892597fa8c4b6\",\n  \"pr119_commit\": \"18f8dc3b9a45c294867b45fdfe90a898d9d2b358\",\n  \"candidate_file_sha256\": {\n    \"Data/levels/generate_world1_l11_l50.py\": \"ca65a7d9dc3e14ad6459bc1fb4e7b95d2a3786ed11677bf3d123c8d08e54985f\",\n    \"Data/levels/verify_world1_l11_l50.py\": \"0bcdc4c9743aaa4a3036b921ce521ffb3fe21324db87c072d4191b0a99d7d8d6\",\n    \"Data/levels/test_world1_l11_l50.py\": \"a7da9d3a79a8371f08b33019481b7540374151a3dd92fa9627878ebc9a8c600c\",\n    \"Data/levels/t85_rev7_source_contract.json\": \"0760f2fedf9b4c7772ff3fbaac8a8a1bd33f0ca154fdf60091eeb996c970a90e\",\n    \"Data/levels/t85_rev7_w1_l01_l50.csv\": \"ee948b2e82bb83e8049175fb1979e66df4751f0753e142a20efe743d6b39f525\",\n    \"Data/levels/world1_l11_l50.json\": \"010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8\",\n    \"Data/levels/world1_l01_l10.json\": \"d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74\",\n    \"Data/levels/t85_rev4_1_w1_l01_l10.csv\": \"ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937\",\n    \"Data/levels/verify_world1_l01_l10.py\": \"49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7\",\n    \"Docs/Design/L1-10-level-spec.md\": \"d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9\",\n    \"Docs/Design/L11-50-level-spec.md\": \"868bdc24b483dbacbf609148eaeccfee204c229b5cdd430d1e8cc80aa2999824\"\n  },\n  \"checks\": [\n    {\n      \"name\": \"Source provenance\",\n      \"result\": \"PASS\",\n      \"evidence\": \"New CSV and design document independently fetched through GitHub; local Git blobs match3383980078b8787faca8e30c2353c41e067f0c85 andde7c5194815ce4db31f1ab7a5abc9b7bcb38aa29. Frozen source model code/inputs/asset list unchanged.\"\n    },\n    {\n      \"name\": \"Exact requested CSV delta\",\n      \"result\": \"PASS\",\n      \"evidence\": \"Exactly four cells differ from approved d2 table: Typical active L2=12.0,L3=13.0,L10=20.3 and L10Source=eda2 source wording plus explicit@eda2e86a citation. All1680late cells unchanged.\"\n    },\n    {\n      \"name\": \"Prior accepted files preserved\",\n      \"result\": \"PASS\",\n      \"evidence\": \"Generated L11-50 JSON remains010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8; all four PR119 files byte-identical to prior approved pin.\"\n    },\n    {\n      \"name\": \"No economy alteration\",\n      \"result\": \"PASS\",\n      \"evidence\": \"Only five contract provenance/CSV keys changed; every frozen model coefficient, bill, recipe, item hash, content entry and work reference unchanged. Only combined_csv helper and four publication constants changed in generator; JSON generation functions untouched.\"\n    },\n    {\n      \"name\": \"Closed discrepancy\",\n      \"result\": \"PASS\",\n      \"evidence\": \"Contract statusCLOSED with resolved_byeda2 and current source/PR119modeltotal157.4; former10cells/156.6history preserved. Specification identifies current reconciliation separately from original generation.\"\n    },\n    {\n      \"name\": \"Guard preservation\",\n      \"result\": \"PASS\",\n      \"evidence\": \"Only SOURCE/CSV-JOIN and reportmetadata changed; other29guardbodies and prior late-minutes exactness retained. Immutable hash still protects contract and complete joined rows; explicit L10Source exception follows PR119 precedence.\"\n    },\n    {\n      \"name\": \"Regression verification\",\n      \"result\": \"PASS\",\n      \"evidence\": \"31/31late,20/20early,133/133tests with exit0 and empty stderr. Prior129cases retained plus four stale-cell rollbacks; each newcorruption specifically fails CSV-JOIN. No generation rerun performed.\"\n    },\n    {\n      \"name\": \"Documentation\",\n      \"result\": \"PASS\",\n      \"evidence\": \"Current references citeeda2, discrepancy closed, exactfourcelltable, priorreceipt linked atd2, unchangedJSON/earlyfiles and originalgenerationprovenance explained; chronology wording fixed during review.\"\n    }\n  ],\n  \"csv_diffs\": [\n    {\n      \"level\": 2,\n      \"column\": \"Typical active min (p50)\",\n      \"before\": \"11.8\",\n      \"after\": \"12.0\"\n    },\n    {\n      \"level\": 3,\n      \"column\": \"Typical active min (p50)\",\n      \"before\": \"13.2\",\n      \"after\": \"13.0\"\n    },\n    {\n      \"level\": 10,\n      \"column\": \"Source\",\n      \"before\": \"PROPOSED curve; T85 rev 7 @ca21ddd3 folds the garage + truck into the two projects (truck at L27)\",\n      \"after\": \"PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 folds garage + truck into the two projects; truck at L27); source T85 rev 7 @eda2e86a\"\n    },\n    {\n      \"level\": 10,\n      \"column\": \"Typical active min (p50)\",\n      \"before\": \"19.8\",\n      \"after\": \"20.3\"\n    }\n  ],\n  \"run_capture_sha256\": {\n    \"01-verify-l11-l50.json\": \"f04a38468ef2172199f88898fc8c7d986826dc1d93f14483d6025e17b5aad595\",\n    \"02-verify-l01-l10.json\": \"06d9e8769edc9b26b44d5193c9a856e3e5e995515f1a22017d8a2a0af9375442\",\n    \"03-test-l11-l50.json\": \"16a299859fb4b40f3ff4c47bc71d42636aa715dffc6a4ff10db060484bec6c18\"\n  },\n  \"review_history\": [\n    {\n      \"finding\": \"Specification originally described prior early-file refresh as occurring in this follow-up.\",\n      \"resolution\": \"Clarified original regeneration versus publication-only follow-up and that four early files remain unchanged.\",\n      \"status\": \"FIXED\",\n      \"runtime_or_numeric_change\": false\n    }\n  ],\n  \"unresolved_defects\": [],\n  \"pending\": [\n    \"Current receipt and PR body content/exactstdout review\",\n    \"One new nonforced expected-head commit on required branch\",\n    \"Remote blob identity, draft/open/head, main preservation\"\n  ]\n}\n"
   },
-  "run_captures": [
-    {
-      "capture_file": "01-generator.json",
-      "capture_sha256": "61c9de9ea3b5134f72e96776252d731efe6cdb0f201a8767d24860096147c2cb",
-      "record": {
-        "run": "generator-1",
-        "command": [
-          "python3",
-          "Data/levels/generate_world1_l11_l50.py",
-          "--source-dir",
-          "/workspace/scratch/3859c76cc924/rev7-source"
-        ],
-        "environment": {
-          "PYTHONHASHSEED": "101",
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "WROTE world1_l11_l50.json: 625674 bytes\nWROTE t85_rev7_w1_l01_l50.csv: 28847 bytes\nRESULT: PASS\n",
-        "stderr": ""
-      }
-    },
-    {
-      "capture_file": "02-generator.json",
-      "capture_sha256": "597f7421d8387a159db2263b8aba1015c0f1e8d9404395c26560b6efbbfcb842",
-      "record": {
-        "run": "generator-2",
-        "command": [
-          "python3",
-          "Data/levels/generate_world1_l11_l50.py",
-          "--source-dir",
-          "/workspace/scratch/3859c76cc924/rev7-source"
-        ],
-        "environment": {
-          "PYTHONHASHSEED": "202",
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "WROTE world1_l11_l50.json: 625674 bytes\nWROTE t85_rev7_w1_l01_l50.csv: 28847 bytes\nRESULT: PASS\n",
-        "stderr": ""
-      }
-    },
-    {
-      "capture_file": "04-final-generator.json",
-      "capture_sha256": "80ee90c1fb2af9c7f24e0044531c91548cdfecb6a01f73abc729a7c35b33e65f",
-      "record": {
-        "run": "final-generator-1",
-        "command": [
-          "python3",
-          "Data/levels/generate_world1_l11_l50.py",
-          "--source-dir",
-          "/workspace/scratch/3859c76cc924/rev7-source"
-        ],
-        "environment": {
-          "PYTHONHASHSEED": "303",
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "WROTE world1_l11_l50.json: 625761 bytes\nWROTE t85_rev7_w1_l01_l50.csv: 28847 bytes\nRESULT: PASS\n",
-        "stderr": ""
-      }
-    },
-    {
-      "capture_file": "05-final-generator.json",
-      "capture_sha256": "c41d4e5356f86636c0c548d38741bd8e378c89179a29225ff12af5977ee558c9",
-      "record": {
-        "run": "final-generator-2",
-        "command": [
-          "python3",
-          "Data/levels/generate_world1_l11_l50.py",
-          "--source-dir",
-          "/workspace/scratch/3859c76cc924/rev7-source"
-        ],
-        "environment": {
-          "PYTHONHASHSEED": "404",
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "WROTE world1_l11_l50.json: 625761 bytes\nWROTE t85_rev7_w1_l01_l50.csv: 28847 bytes\nRESULT: PASS\n",
-        "stderr": ""
-      }
-    },
-    {
-      "capture_file": "07-verify-l11-l50.json",
-      "capture_sha256": "65082d62e556fd4117aa83c48baec21d349bfa8ed71c2e339362a3a05913eb84",
-      "record": {
-        "run": "07-verify-l11-l50",
-        "command": [
-          "python3",
-          "Data/levels/verify_world1_l11_l50.py"
-        ],
-        "environment": {
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "PASS  SOURCE  5 rev7 source hashes; independently extracted oracle; authorized PR119/rev7 CSV join\nPASS  CSV-JOIN  all PR119 L1-10 cells preserved; rev7-only columns retained; L11-50 exact rev7; early model total 157.4 min\nPASS  PIN119  4/4 files byte-for-byte at 18f8dc3b\nPASS  SCHEMA  closed authored schema; no hidden mechanics\nPASS  COVERAGE  L1-50 once each; L11-50 has 40 rows\nPASS  ROWS  50/50 bills and timing rows; all 40 new rows match published rev7 values\nPASS  ITEMS  949/949 exact source bill steps\nPASS  M1  49/49 gross-minute and 49/49 wood-eq increases; minimum +0.604659091 min / +4.976846694 wood-eq\nPASS  M2  48/48 increases, L2->L3 through L49->L50; minimum +1 raw bundle\nPASS  M3  49/49 increases; zero dips; minimum +1; L11=2124, L50=13156\nPASS  CONTENT  42/42 content entries across all 40 levels; exact effects; 3/2 paid steps\nPASS  UNLOCKS  source equipment/recruit schedule; rubber/garage/truck L27, steel L31, frame L41; maximum 6 survivors\nPASS  DEMANDS  591 exact demands; jerky L11, caravan L23, contract L46; paid lane effect\nPASS  REPAIR  35/35 exact rounding cases; tools/truck/gates/fences/equipment; no free threshold\nPASS  OFFLINE  12/12 boundary cases; L11 start, owned 8->12h cap, raw-only 0.5x at 2.2x station rates\nPASS  DAILY  3 goals/day x 5 minutes; bank 3 days/9 goals; optional from L11; exact personas\nPASS  RECIPES  6/6 recipes; fuel/rubber refinery uses crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks\nPASS  RUBBER  21/21 rubber-bearing bills: L27 and L31-50 only; 1 crude -> 1 rubber in 3.0 s; active refinery fuel|rubber switch\nPASS  PLEDGE  no ad/reward, loot-box, energy-wall, purchase or timer mechanics in authored data\nPASS  CUT  all six cut categories absent; existing demands/raids retained\nPASS  JOINS  40/40 joins including L10->L11; no automatic early upgrade grant\nPASS  RAIDS  40/40 fixtures; fixed source combat bands and quiet gaps; visual upgrades add no combat stats\nPASS  TOTALS  40 levels; 42 content; 949 items; 591 demands; 284596 pieces; 12087.2 source p50 minutes\nPASS  S1  published-row S1; worst 5-level average +6.984%; single +11.401%\nPASS  NG1  39/39 source-content-adjusted increases <=12%; worst +11.425%\nPASS  NG1-L28  L27->L28 total wood-eq +10.016434% <=12%; no exemption or content subtraction\nPASS  PETS  no pet in bills, prerequisites or exits\nPASS  TRUCK  garage/truck paid at L27 only; false through L27 start, true from L27 end; active CSV yes from L28\nPASS  BOOST  40/40 source hand rates and multipliers; L28-33 1.08/1.16/1.25/1.38/1.44/1.5; 1.5 through L50\nPASS  UNITS  12/12 bill kinds documented; rubber bundle = 10 units; M3 counts actual bill pieces\nPASS  EXIT  40/40 paid-item/demand exits; executable acceptance command; no timer prerequisite\nRESULT: PASS (31/31 guards)\n",
-        "stderr": "",
-        "candidate_files_sha256": {
-          "Data/levels/generate_world1_l11_l50.py": "129d58bd74269ca41f16116c8eae16aa52c9f8cc21fc236a8f797c1540af3b70",
-          "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
-          "Data/levels/t85_rev4_w1_l11_l50.csv": "843a0240ca59560d1e8f37d8d124fc0e08decb111f9cffabdcc45e19e0889998",
-          "Data/levels/t85_rev7_source_contract.json": "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea",
-          "Data/levels/t85_rev7_w1_l01_l50.csv": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f",
-          "Data/levels/test_world1_l11_l50.py": "2bbdaacef5b95a2aa2ff0554a8bb68b5f63f48dc31a8954df6b1b03f75657849",
-          "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
-          "Data/levels/verify_world1_l11_l50.py": "b21700da87104f7ebc2511d9f8c8ddde60437ec9d9992140ffd1d492479932f5",
-          "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
-          "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
-          "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
-        }
-      }
-    },
-    {
-      "capture_file": "08-verify-l01-l10.json",
-      "capture_sha256": "84a1181eff75ee47595e10c03ba41b7367767bfde16402da8d6075e23779bc44",
-      "record": {
-        "run": "08-verify-l01-l10",
-        "command": [
-          "python3",
-          "Data/levels/verify_world1_l01_l10.py"
-        ],
-        "environment": {
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "PASS  W1-L01\nPASS  W1-L02\nPASS  W1-L03\nPASS  W1-L04\nPASS  W1-L05\nPASS  W1-L06\nPASS  W1-L07\nPASS  W1-L08\nPASS  W1-L09\nPASS  W1-L10\nPASS  G-rise bill strictly rises L1->L10\nPASS  G-rise wood-eq strictly rises L1->L10\nPASS  G-rise minutes (p50) strictly rise L1->L10\nPASS  G-rise minutes (model) strictly rise L1->L10\nPASS  G-M2 raw project bundles strictly rise L3->L10 (one-off unlocks excluded)\nPASS  G-totals totals_l1_l10 equal the sum of the level rows\nPASS  G-pet no pet in any bill\nPASS  G-owl no owl/pet in the L1 exit\nPASS  G-truck garage/truck not in L1-L10 (unlock at L27, T85 rev 7)\nPASS  G-units every bill kind has a stated unit\nRESULT: PASS\n",
-        "stderr": "",
-        "candidate_files_sha256": {
-          "Data/levels/generate_world1_l11_l50.py": "129d58bd74269ca41f16116c8eae16aa52c9f8cc21fc236a8f797c1540af3b70",
-          "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
-          "Data/levels/t85_rev4_w1_l11_l50.csv": "843a0240ca59560d1e8f37d8d124fc0e08decb111f9cffabdcc45e19e0889998",
-          "Data/levels/t85_rev7_source_contract.json": "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea",
-          "Data/levels/t85_rev7_w1_l01_l50.csv": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f",
-          "Data/levels/test_world1_l11_l50.py": "2bbdaacef5b95a2aa2ff0554a8bb68b5f63f48dc31a8954df6b1b03f75657849",
-          "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
-          "Data/levels/verify_world1_l11_l50.py": "b21700da87104f7ebc2511d9f8c8ddde60437ec9d9992140ffd1d492479932f5",
-          "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
-          "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
-          "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
-        }
-      }
-    },
-    {
-      "capture_file": "09-test-l11-l50.json",
-      "capture_sha256": "79a5ae57a5fa1a2ac08eb4b72aa26d8dc391eef8c8e03be2818d21af5f4406b1",
-      "record": {
-        "run": "09-test-l11-l50",
-        "command": [
-          "python3",
-          "Data/levels/test_world1_l11_l50.py"
-        ],
-        "environment": {
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "PASS  positive unmodified data from unrelated working directory: exit 0\nPASS  pinned early JSON tampering: exit 1; expected PIN119\nPASS  pinned early CSV tampering: exit 1; expected PIN119\nPASS  pinned early verifier tampering: exit 1; expected PIN119\nPASS  pinned early spec tampering: exit 1; expected PIN119\nPASS  rev7 joined CSV tampering: exit 1; expected SOURCE\nPASS  missing level: exit 1; expected COVERAGE\nPASS  duplicate level: exit 1; expected COVERAGE\nPASS  wrong level identity: exit 1; expected COVERAGE\nPASS  source bill drift: exit 1; expected ROWS\nPASS  item cost drift: exit 1; expected ITEMS\nPASS  duplicate item ID: exit 1; expected ITEMS\nPASS  M1 actual work dip: exit 1; expected M1\nPASS  M2 actual raw pile dip: exit 1; expected M2\nPASS  missing new content: exit 1; expected CONTENT\nPASS  missing material unlock: exit 1; expected UNLOCKS\nPASS  changed customer demand count: exit 1; expected DEMANDS\nPASS  changed frozen order size: exit 1; expected DEMANDS\nPASS  L10 to L11 camp-state break: exit 1; expected JOINS\nPASS  seventh survivor: exit 1; expected CUT\nPASS  raid seed drift: exit 1; expected RAIDS\nPASS  missing unit: exit 1; expected UNITS\nPASS  M3 old dip L32: exit 1; expected M3\nPASS  M3 old dip L36: exit 1; expected M3\nPASS  M3 old dip L39: exit 1; expected M3\nPASS  M3 old dip L40: exit 1; expected M3\nPASS  M3 old dip L42: exit 1; expected M3\nPASS  M3 old dip L46: exit 1; expected M3\nPASS  M3 old dip L48: exit 1; expected M3\nPASS  cut item forge: exit 1; expected CUT\nPASS  cut item metal_bench: exit 1; expected CUT\nPASS  cut item material_counter: exit 1; expected CUT\nPASS  cut item truck_dock: exit 1; expected CUT\nPASS  cut item survivor_7: exit 1; expected CUT\nPASS  post-L50 escalation: exit 1; expected CUT\nPASS  forbidden field rewarded_ads: exit 1; expected PLEDGE\nPASS  forbidden field loot_boxes: exit 1; expected PLEDGE\nPASS  forbidden field energy_wall: exit 1; expected PLEDGE\nPASS  forbidden mechanic in string value: exit 1; expected PLEDGE\nPASS  forbidden free-repair entry repair_free_at_or_below: exit 1; expected REPAIR\nPASS  forbidden free-repair entry free_repair_threshold: exit 1; expected REPAIR\nPASS  repair multiplier changed: exit 1; expected REPAIR\nPASS  repair rounds down: exit 1; expected REPAIR\nPASS  repair uses original price: exit 1; expected REPAIR\nPASS  repair missing tools: exit 1; expected REPAIR\nPASS  repair missing truck: exit 1; expected REPAIR\nPASS  repair missing gates: exit 1; expected REPAIR\nPASS  source contract tampering: exit 1; expected SOURCE\nPASS  source commit tampering: exit 1; expected SOURCE\nPASS  repair formula changed: exit 1; expected REPAIR\nPASS  offline starts before L11: exit 1; expected OFFLINE\nPASS  offline earns full active rate: exit 1; expected OFFLINE\nPASS  offline base cap changed: exit 1; expected OFFLINE\nPASS  storehouse cap given without ownership: exit 1; expected OFFLINE\nPASS  storehouse upgrade cap changed: exit 1; expected OFFLINE\nPASS  unowned stations produce offline: exit 1; expected OFFLINE\nPASS  station multiplier changed: exit 1; expected OFFLINE\nPASS  steel produced offline: exit 1; expected OFFLINE\nPASS  smelter no longer active-only: exit 1; expected OFFLINE\nPASS  backward clock produces credit: exit 1; expected OFFLINE\nPASS  offline damage introduced: exit 1; expected OFFLINE\nPASS  daily starts before L11: exit 1; expected DAILY\nPASS  daily goal count changed: exit 1; expected DAILY\nPASS  stale seven-minute daily reward: exit 1; expected DAILY\nPASS  daily bank exceeds three days: exit 1; expected DAILY\nPASS  daily bank exceeds nine goals: exit 1; expected DAILY\nPASS  daily becomes progression requirement: exit 1; expected DAILY\nPASS  refinery consumes coal: exit 1; expected RECIPES\nPASS  steel recipe changed: exit 1; expected RECIPES\nPASS  frame recipe changed: exit 1; expected RECIPES\nPASS  frame recipe permitted offline: exit 1; expected RECIPES\nPASS  visual tier acquires combat stats: exit 1; expected CONTENT\nPASS  coal kiln loses production: exit 1; expected CONTENT\nPASS  customer lane price share changed: exit 1; expected CONTENT\nPASS  customer lane multiplier changed: exit 1; expected DEMANDS\nPASS  timer gate introduced: exit 1; expected PLEDGE\nPASS  required pet purchase: exit 1; expected PETS\nPASS  truck unlock moved: exit 1; expected TRUCK\nPASS  aggregate demand total incorrect: exit 1; expected TOTALS\nPASS  level exit omits paid item: exit 1; expected EXIT\nPASS  S1 typical active-time spike: exit 1; expected S1\nPASS  NG1 content carve removed: exit 1; expected NG1\nPASS  PR119 CSV precedence L2 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L2 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L2 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L8 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV source text drift: exit 1; expected CSV-JOIN\nPASS  rev7 late CSV value drift: exit 1; expected CSV-JOIN\nPASS  truck named items moved to L26: exit 1; expected TRUCK\nPASS  truck active at L27 start: exit 1; expected TRUCK\nPASS  truck owned at L26 end: exit 1; expected TRUCK\nPASS  truck absent at L27 end: exit 1; expected TRUCK\nPASS  truck absent at L28 start: exit 1; expected TRUCK\nPASS  truck state uses integer instead of boolean: exit 1; expected TRUCK\nPASS  truck price changed: exit 1; expected TRUCK\nPASS  garage item missing at L27: exit 1; expected TRUCK\nPASS  rubber unlock missing at L27: exit 1; expected UNLOCKS\nPASS  rubber bill before L27: exit 1; expected RUBBER\nPASS  rubber missing from L27: exit 1; expected RUBBER\nPASS  rubber incorrectly persists at L28: exit 1; expected RUBBER\nPASS  rubber missing from L31: exit 1; expected RUBBER\nPASS  rubber missing from L50: exit 1; expected RUBBER\nPASS  rubber consumes two crude: exit 1; expected RUBBER\nPASS  rubber craft time changed: exit 1; expected RUBBER\nPASS  rubber recipe no longer active-only: exit 1; expected RUBBER\nPASS  refinery rubber switch missing: exit 1; expected RUBBER\nPASS  rubber produced offline: exit 1; expected OFFLINE\nPASS  rubber removed from active-only policy: exit 1; expected OFFLINE\nPASS  rubber bundle conversion changed: exit 1; expected UNITS\nPASS  L28 actual growth spike despite requested exemption: exit 1; expected NG1-L28\nPASS  L28 cached growth spike: exit 1; expected NG1-L28\nPASS  truck boost enabled at L27: exit 1; expected BOOST\nPASS  truck ramp decreases at L29: exit 1; expected BOOST\nPASS  truck plateau begins too late: exit 1; expected BOOST\nPASS  truck plateau drifts at L50: exit 1; expected BOOST\nPASS  truck boost rule table changed: exit 1; expected BOOST\nPASS  truck full multiplier changed: exit 1; expected BOOST\nPASS  truck hand gather rate changed: exit 1; expected BOOST\nPASS  malformed JSON: exit 1; expected INPUT\nPASS  duplicate JSON key: exit 1; expected INPUT\nPASS  nonfinite JSON number: exit 1; expected INPUT\nPASS  unknown top-level field: exit 1; expected SCHEMA\nRESULT: PASS (128/128 tests)\n",
-        "stderr": "",
-        "candidate_files_sha256": {
-          "Data/levels/generate_world1_l11_l50.py": "129d58bd74269ca41f16116c8eae16aa52c9f8cc21fc236a8f797c1540af3b70",
-          "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
-          "Data/levels/t85_rev4_w1_l11_l50.csv": "843a0240ca59560d1e8f37d8d124fc0e08decb111f9cffabdcc45e19e0889998",
-          "Data/levels/t85_rev7_source_contract.json": "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea",
-          "Data/levels/t85_rev7_w1_l01_l50.csv": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f",
-          "Data/levels/test_world1_l11_l50.py": "2bbdaacef5b95a2aa2ff0554a8bb68b5f63f48dc31a8954df6b1b03f75657849",
-          "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
-          "Data/levels/verify_world1_l11_l50.py": "b21700da87104f7ebc2511d9f8c8ddde60437ec9d9992140ffd1d492479932f5",
-          "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
-          "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
-          "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
-        }
-      }
-    },
-    {
-      "capture_file": "10-final-verify-l11-l50.json",
-      "capture_sha256": "27390836eeb60a7f6b2dcaf38fa31526c37d95de3050de444d69dff7c1063862",
-      "record": {
-        "run": "10-final-verify-l11-l50",
-        "command": [
-          "python3",
-          "Data/levels/verify_world1_l11_l50.py"
-        ],
-        "environment": {
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "PASS  SOURCE  5 rev7 source hashes; independently extracted oracle; authorized PR119/rev7 CSV join\nPASS  CSV-JOIN  all PR119 L1-10 cells preserved; rev7-only columns retained; L11-50 exact rev7; early model total 157.4 min\nPASS  PIN119  4/4 files byte-for-byte at 18f8dc3b\nPASS  SCHEMA  closed authored schema; no hidden mechanics\nPASS  COVERAGE  L1-50 once each; L11-50 has 40 rows\nPASS  ROWS  50/50 bills and timing rows; all 40 new rows match published rev7 values\nPASS  ITEMS  949/949 exact source bill steps\nPASS  M1  49/49 gross-minute and 49/49 wood-eq increases; minimum +0.604659091 min / +4.976846694 wood-eq\nPASS  M2  48/48 increases, L2->L3 through L49->L50; minimum +1 raw bundle\nPASS  M3  49/49 increases; zero dips; minimum +1; L11=2124, L50=13156\nPASS  CONTENT  42/42 content entries across all 40 levels; exact effects; 3/2 paid steps\nPASS  UNLOCKS  source equipment/recruit schedule; rubber/garage/truck L27, steel L31, frame L41; maximum 6 survivors\nPASS  DEMANDS  591 exact demands; jerky L11, caravan L23, contract L46; paid lane effect\nPASS  REPAIR  35/35 exact rounding cases; tools/truck/gates/fences/equipment; no free threshold\nPASS  OFFLINE  12/12 boundary cases; L11 start, owned 8->12h cap, raw-only 0.5x at 2.2x station rates\nPASS  DAILY  3 goals/day x 5 minutes; bank 3 days/9 goals; optional from L11; exact personas\nPASS  RECIPES  6/6 recipes; fuel/rubber refinery uses crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks\nPASS  RUBBER  21/21 rubber-bearing bills: L27 and L31-50 only; 1 crude -> 1 rubber in 3.0 s; active refinery fuel|rubber switch\nPASS  PLEDGE  no ad/reward, loot-box, energy-wall, purchase or timer mechanics in authored data\nPASS  CUT  all six cut categories absent; existing demands/raids retained\nPASS  JOINS  40/40 joins including L10->L11; no automatic early upgrade grant\nPASS  RAIDS  40/40 fixtures; fixed source combat bands and quiet gaps; visual upgrades add no combat stats\nPASS  TOTALS  40 levels; 42 content; 949 items; 591 demands; 284596 pieces; 12087.2 source p50 minutes\nPASS  S1  published-row S1; worst 5-level average +6.984%; single +11.401%\nPASS  NG1  39/39 source-content-adjusted increases <=12%; worst +11.425%\nPASS  NG1-L28  L27->L28 total wood-eq +10.016434% <=12%; no exemption or content subtraction\nPASS  PETS  no pet in bills, prerequisites or exits\nPASS  TRUCK  garage/truck paid at L27 only; false through L27 start, true from L27 end; active CSV yes from L28\nPASS  BOOST  40/40 source hand rates and multipliers; L28-33 1.08/1.16/1.25/1.38/1.44/1.5; 1.5 through L50\nPASS  UNITS  12/12 bill kinds documented; rubber bundle = 10 units; M3 counts actual bill pieces\nPASS  EXIT  40/40 paid-item/demand exits; executable acceptance command; no timer prerequisite\nRESULT: PASS (31/31 guards)\n",
-        "stderr": "",
-        "candidate_files_sha256": {
-          "Data/levels/generate_world1_l11_l50.py": "129d58bd74269ca41f16116c8eae16aa52c9f8cc21fc236a8f797c1540af3b70",
-          "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
-          "Data/levels/t85_rev4_w1_l11_l50.csv": "843a0240ca59560d1e8f37d8d124fc0e08decb111f9cffabdcc45e19e0889998",
-          "Data/levels/t85_rev7_source_contract.json": "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea",
-          "Data/levels/t85_rev7_w1_l01_l50.csv": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f",
-          "Data/levels/test_world1_l11_l50.py": "7c3834ef4e008d9740894eee810b2210370381f2ee41808456ba6169e82238a3",
-          "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
-          "Data/levels/verify_world1_l11_l50.py": "3531066ad16bbfd582d7c0baf898ace057b4243e3de2854723fd680f6a43f469",
-          "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
-          "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
-          "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
-        }
-      }
-    },
-    {
-      "capture_file": "11-final-verify-l01-l10.json",
-      "capture_sha256": "c6c5a590898a8457d04d38b3225e2952a14490facba1d447e53d426f86b26a88",
-      "record": {
-        "run": "11-final-verify-l01-l10",
-        "command": [
-          "python3",
-          "Data/levels/verify_world1_l01_l10.py"
-        ],
-        "environment": {
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "PASS  W1-L01\nPASS  W1-L02\nPASS  W1-L03\nPASS  W1-L04\nPASS  W1-L05\nPASS  W1-L06\nPASS  W1-L07\nPASS  W1-L08\nPASS  W1-L09\nPASS  W1-L10\nPASS  G-rise bill strictly rises L1->L10\nPASS  G-rise wood-eq strictly rises L1->L10\nPASS  G-rise minutes (p50) strictly rise L1->L10\nPASS  G-rise minutes (model) strictly rise L1->L10\nPASS  G-M2 raw project bundles strictly rise L3->L10 (one-off unlocks excluded)\nPASS  G-totals totals_l1_l10 equal the sum of the level rows\nPASS  G-pet no pet in any bill\nPASS  G-owl no owl/pet in the L1 exit\nPASS  G-truck garage/truck not in L1-L10 (unlock at L27, T85 rev 7)\nPASS  G-units every bill kind has a stated unit\nRESULT: PASS\n",
-        "stderr": "",
-        "candidate_files_sha256": {
-          "Data/levels/generate_world1_l11_l50.py": "129d58bd74269ca41f16116c8eae16aa52c9f8cc21fc236a8f797c1540af3b70",
-          "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
-          "Data/levels/t85_rev4_w1_l11_l50.csv": "843a0240ca59560d1e8f37d8d124fc0e08decb111f9cffabdcc45e19e0889998",
-          "Data/levels/t85_rev7_source_contract.json": "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea",
-          "Data/levels/t85_rev7_w1_l01_l50.csv": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f",
-          "Data/levels/test_world1_l11_l50.py": "7c3834ef4e008d9740894eee810b2210370381f2ee41808456ba6169e82238a3",
-          "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
-          "Data/levels/verify_world1_l11_l50.py": "3531066ad16bbfd582d7c0baf898ace057b4243e3de2854723fd680f6a43f469",
-          "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
-          "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
-          "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
-        }
-      }
-    },
-    {
-      "capture_file": "12-final-test-l11-l50.json",
-      "capture_sha256": "a81fec8f2ddd05250bcc52220c6ad037d5b9dcfdd94cd9c1628d61d6414e4f7c",
-      "record": {
-        "run": "12-final-test-l11-l50",
-        "command": [
-          "python3",
-          "Data/levels/test_world1_l11_l50.py"
-        ],
-        "environment": {
-          "PYTHONDONTWRITEBYTECODE": "1"
-        },
-        "exit_code": 0,
-        "stdout": "PASS  positive unmodified data from unrelated working directory: exit 0\nPASS  pinned early JSON tampering: exit 1; expected PIN119\nPASS  pinned early CSV tampering: exit 1; expected PIN119\nPASS  pinned early verifier tampering: exit 1; expected PIN119\nPASS  pinned early spec tampering: exit 1; expected PIN119\nPASS  rev7 joined CSV tampering: exit 1; expected SOURCE\nPASS  missing level: exit 1; expected COVERAGE\nPASS  duplicate level: exit 1; expected COVERAGE\nPASS  wrong level identity: exit 1; expected COVERAGE\nPASS  source bill drift: exit 1; expected ROWS\nPASS  item cost drift: exit 1; expected ITEMS\nPASS  duplicate item ID: exit 1; expected ITEMS\nPASS  M1 actual work dip: exit 1; expected M1\nPASS  M2 actual raw pile dip: exit 1; expected M2\nPASS  missing new content: exit 1; expected CONTENT\nPASS  missing material unlock: exit 1; expected UNLOCKS\nPASS  changed customer demand count: exit 1; expected DEMANDS\nPASS  changed frozen order size: exit 1; expected DEMANDS\nPASS  L10 to L11 camp-state break: exit 1; expected JOINS\nPASS  seventh survivor: exit 1; expected CUT\nPASS  raid seed drift: exit 1; expected RAIDS\nPASS  missing unit: exit 1; expected UNITS\nPASS  M3 old dip L32: exit 1; expected M3\nPASS  M3 old dip L36: exit 1; expected M3\nPASS  M3 old dip L39: exit 1; expected M3\nPASS  M3 old dip L40: exit 1; expected M3\nPASS  M3 old dip L42: exit 1; expected M3\nPASS  M3 old dip L46: exit 1; expected M3\nPASS  M3 old dip L48: exit 1; expected M3\nPASS  cut item forge: exit 1; expected CUT\nPASS  cut item metal_bench: exit 1; expected CUT\nPASS  cut item material_counter: exit 1; expected CUT\nPASS  cut item truck_dock: exit 1; expected CUT\nPASS  cut item survivor_7: exit 1; expected CUT\nPASS  post-L50 escalation: exit 1; expected CUT\nPASS  forbidden field rewarded_ads: exit 1; expected PLEDGE\nPASS  forbidden field loot_boxes: exit 1; expected PLEDGE\nPASS  forbidden field energy_wall: exit 1; expected PLEDGE\nPASS  forbidden mechanic in string value: exit 1; expected PLEDGE\nPASS  forbidden free-repair entry repair_free_at_or_below: exit 1; expected REPAIR\nPASS  forbidden free-repair entry free_repair_threshold: exit 1; expected REPAIR\nPASS  repair multiplier changed: exit 1; expected REPAIR\nPASS  repair rounds down: exit 1; expected REPAIR\nPASS  repair uses original price: exit 1; expected REPAIR\nPASS  repair missing tools: exit 1; expected REPAIR\nPASS  repair missing truck: exit 1; expected REPAIR\nPASS  repair missing gates: exit 1; expected REPAIR\nPASS  source contract tampering: exit 1; expected SOURCE\nPASS  source commit tampering: exit 1; expected SOURCE\nPASS  repair formula changed: exit 1; expected REPAIR\nPASS  offline starts before L11: exit 1; expected OFFLINE\nPASS  offline earns full active rate: exit 1; expected OFFLINE\nPASS  offline base cap changed: exit 1; expected OFFLINE\nPASS  storehouse cap given without ownership: exit 1; expected OFFLINE\nPASS  storehouse upgrade cap changed: exit 1; expected OFFLINE\nPASS  unowned stations produce offline: exit 1; expected OFFLINE\nPASS  station multiplier changed: exit 1; expected OFFLINE\nPASS  steel produced offline: exit 1; expected OFFLINE\nPASS  smelter no longer active-only: exit 1; expected OFFLINE\nPASS  backward clock produces credit: exit 1; expected OFFLINE\nPASS  offline damage introduced: exit 1; expected OFFLINE\nPASS  daily starts before L11: exit 1; expected DAILY\nPASS  daily goal count changed: exit 1; expected DAILY\nPASS  stale seven-minute daily reward: exit 1; expected DAILY\nPASS  daily bank exceeds three days: exit 1; expected DAILY\nPASS  daily bank exceeds nine goals: exit 1; expected DAILY\nPASS  daily becomes progression requirement: exit 1; expected DAILY\nPASS  refinery consumes coal: exit 1; expected RECIPES\nPASS  steel recipe changed: exit 1; expected RECIPES\nPASS  frame recipe changed: exit 1; expected RECIPES\nPASS  frame recipe permitted offline: exit 1; expected RECIPES\nPASS  visual tier acquires combat stats: exit 1; expected CONTENT\nPASS  coal kiln loses production: exit 1; expected CONTENT\nPASS  customer lane price share changed: exit 1; expected CONTENT\nPASS  customer lane multiplier changed: exit 1; expected DEMANDS\nPASS  timer gate introduced: exit 1; expected PLEDGE\nPASS  required pet purchase: exit 1; expected PETS\nPASS  truck unlock moved: exit 1; expected TRUCK\nPASS  aggregate demand total incorrect: exit 1; expected TOTALS\nPASS  level exit omits paid item: exit 1; expected EXIT\nPASS  S1 typical active-time spike: exit 1; expected S1\nPASS  NG1 content carve removed: exit 1; expected NG1\nPASS  PR119 CSV precedence L2 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L2 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L2 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L8 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV source text drift: exit 1; expected CSV-JOIN\nPASS  rev7 late CSV value drift: exit 1; expected CSV-JOIN\nPASS  unknown late minutes field: exit 1; expected ROWS\nPASS  truck named items moved to L26: exit 1; expected TRUCK\nPASS  truck active at L27 start: exit 1; expected TRUCK\nPASS  truck owned at L26 end: exit 1; expected TRUCK\nPASS  truck absent at L27 end: exit 1; expected TRUCK\nPASS  truck absent at L28 start: exit 1; expected TRUCK\nPASS  truck state uses integer instead of boolean: exit 1; expected TRUCK\nPASS  truck price changed: exit 1; expected TRUCK\nPASS  garage item missing at L27: exit 1; expected TRUCK\nPASS  rubber unlock missing at L27: exit 1; expected UNLOCKS\nPASS  rubber bill before L27: exit 1; expected RUBBER\nPASS  rubber missing from L27: exit 1; expected RUBBER\nPASS  rubber incorrectly persists at L28: exit 1; expected RUBBER\nPASS  rubber missing from L31: exit 1; expected RUBBER\nPASS  rubber missing from L50: exit 1; expected RUBBER\nPASS  rubber consumes two crude: exit 1; expected RUBBER\nPASS  rubber craft time changed: exit 1; expected RUBBER\nPASS  rubber recipe no longer active-only: exit 1; expected RUBBER\nPASS  refinery rubber switch missing: exit 1; expected RUBBER\nPASS  rubber produced offline: exit 1; expected OFFLINE\nPASS  rubber removed from active-only policy: exit 1; expected OFFLINE\nPASS  rubber bundle conversion changed: exit 1; expected UNITS\nPASS  L28 actual growth spike despite requested exemption: exit 1; expected NG1-L28\nPASS  L28 cached growth spike: exit 1; expected NG1-L28\nPASS  truck boost enabled at L27: exit 1; expected BOOST\nPASS  truck ramp decreases at L29: exit 1; expected BOOST\nPASS  truck plateau begins too late: exit 1; expected BOOST\nPASS  truck plateau drifts at L50: exit 1; expected BOOST\nPASS  truck boost rule table changed: exit 1; expected BOOST\nPASS  truck full multiplier changed: exit 1; expected BOOST\nPASS  truck hand gather rate changed: exit 1; expected BOOST\nPASS  malformed JSON: exit 1; expected INPUT\nPASS  duplicate JSON key: exit 1; expected INPUT\nPASS  nonfinite JSON number: exit 1; expected INPUT\nPASS  unknown top-level field: exit 1; expected SCHEMA\nRESULT: PASS (129/129 tests)\n",
-        "stderr": "",
-        "candidate_files_sha256": {
-          "Data/levels/generate_world1_l11_l50.py": "129d58bd74269ca41f16116c8eae16aa52c9f8cc21fc236a8f797c1540af3b70",
-          "Data/levels/t85_rev4_1_w1_l01_l10.csv": "ee2a42294c371d668817848c17a1e3d2cef62f2d4cd0a057c7a1455318b4b937",
-          "Data/levels/t85_rev4_w1_l11_l50.csv": "843a0240ca59560d1e8f37d8d124fc0e08decb111f9cffabdcc45e19e0889998",
-          "Data/levels/t85_rev7_source_contract.json": "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea",
-          "Data/levels/t85_rev7_w1_l01_l50.csv": "55f2b51cad6aa721efef8b9dd55d4514f786057a8924e210a822bfb870ed4b2f",
-          "Data/levels/test_world1_l11_l50.py": "7c3834ef4e008d9740894eee810b2210370381f2ee41808456ba6169e82238a3",
-          "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
-          "Data/levels/verify_world1_l11_l50.py": "3531066ad16bbfd582d7c0baf898ace057b4243e3de2854723fd680f6a43f469",
-          "Data/levels/world1_l01_l10.json": "d6975dd2dc3de112a31d7d42bff9853e0a6e236e70913efb7c6153f0168b5a74",
-          "Data/levels/world1_l11_l50.json": "010abf5b6df5e9ec6bd345c43b5b247d099eb60cff5e822dd1919c6b6ff7a9d8",
-          "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
-        }
-      }
-    },
-    {
-      "capture_file": "critic-guard-minutes-field-fixed.json",
-      "capture_sha256": "17023b9d5b69c11f514ca63556af5357133955afb311e18602cdfaa3a6a32056",
-      "record": {
-        "scope": "same isolated extra-key mutation after restoring exact late minutes; no repository mutation",
-        "mutation": "L11.minutes.unrecognized_pacing_min = 9999",
-        "command": [
-          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-          "/workspace/scratch/3859c76cc924/HAVENLINE/Data/levels/verify_world1_l11_l50.py",
-          "--data-dir",
-          "/tmp/critic-guard-minutes-fixed-we0ohreo/Data/levels"
-        ],
-        "cwd": "/tmp/critic-guard-minutes-fixed-we0ohreo",
-        "exit_code": 1,
-        "stdout": "PASS  SOURCE  5 rev7 source hashes; independently extracted oracle; authorized PR119/rev7 CSV join\nPASS  CSV-JOIN  all PR119 L1-10 cells preserved; rev7-only columns retained; L11-50 exact rev7; early model total 157.4 min\nPASS  PIN119  4/4 files byte-for-byte at 18f8dc3b\nPASS  SCHEMA  closed authored schema; no hidden mechanics\nPASS  COVERAGE  L1-50 once each; L11-50 has 40 rows\nFAIL  ROWS  L11 minutes differs\nPASS  ITEMS  949/949 exact source bill steps\nPASS  M1  49/49 gross-minute and 49/49 wood-eq increases; minimum +0.604659091 min / +4.976846694 wood-eq\nPASS  M2  48/48 increases, L2->L3 through L49->L50; minimum +1 raw bundle\nPASS  M3  49/49 increases; zero dips; minimum +1; L11=2124, L50=13156\nPASS  CONTENT  42/42 content entries across all 40 levels; exact effects; 3/2 paid steps\nPASS  UNLOCKS  source equipment/recruit schedule; rubber/garage/truck L27, steel L31, frame L41; maximum 6 survivors\nPASS  DEMANDS  591 exact demands; jerky L11, caravan L23, contract L46; paid lane effect\nPASS  REPAIR  35/35 exact rounding cases; tools/truck/gates/fences/equipment; no free threshold\nPASS  OFFLINE  12/12 boundary cases; L11 start, owned 8->12h cap, raw-only 0.5x at 2.2x station rates\nPASS  DAILY  3 goals/day x 5 minutes; bank 3 days/9 goals; optional from L11; exact personas\nPASS  RECIPES  6/6 recipes; fuel/rubber refinery uses crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks\nPASS  RUBBER  21/21 rubber-bearing bills: L27 and L31-50 only; 1 crude -> 1 rubber in 3.0 s; active refinery fuel|rubber switch\nPASS  PLEDGE  no ad/reward, loot-box, energy-wall, purchase or timer mechanics in authored data\nPASS  CUT  all six cut categories absent; existing demands/raids retained\nPASS  JOINS  40/40 joins including L10->L11; no automatic early upgrade grant\nPASS  RAIDS  40/40 fixtures; fixed source combat bands and quiet gaps; visual upgrades add no combat stats\nPASS  TOTALS  40 levels; 42 content; 949 items; 591 demands; 284596 pieces; 12087.2 source p50 minutes\nPASS  S1  published-row S1; worst 5-level average +6.984%; single +11.401%\nPASS  NG1  39/39 source-content-adjusted increases <=12%; worst +11.425%\nPASS  NG1-L28  L27->L28 total wood-eq +10.016434% <=12%; no exemption or content subtraction\nPASS  PETS  no pet in bills, prerequisites or exits\nPASS  TRUCK  garage/truck paid at L27 only; false through L27 start, true from L27 end; active CSV yes from L28\nPASS  BOOST  40/40 source hand rates and multipliers; L28-33 1.08/1.16/1.25/1.38/1.44/1.5; 1.5 through L50\nPASS  UNITS  12/12 bill kinds documented; rubber bundle = 10 units; M3 counts actual bill pieces\nPASS  EXIT  40/40 paid-item/demand exits; executable acceptance command; no timer prerequisite\nRESULT: FAIL (30/31 guards)\n",
-        "stderr": "",
-        "duration_seconds": 0.14433884620666504,
-        "expected_guard": "ROWS",
-        "acceptance_passed": true,
-        "verifier_sha256": "3531066ad16bbfd582d7c0baf898ace057b4243e3de2854723fd680f6a43f469",
-        "tests_sha256": "7c3834ef4e008d9740894eee810b2210370381f2ee41808456ba6169e82238a3"
-      }
-    },
-    {
-      "capture_file": "critic-guard-minutes-field.json",
-      "capture_sha256": "9b09f63a872ccccb86a9994b3822600348635f83960c526e9cbda0154abc6e39",
-      "record": {
-        "scope": "one isolated extra-key mutation, no repository mutation",
-        "mutation": "L11.minutes.unrecognized_pacing_min = 9999",
-        "command": [
-          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-          "/workspace/scratch/3859c76cc924/HAVENLINE/Data/levels/verify_world1_l11_l50.py",
-          "--data-dir",
-          "/tmp/critic-guard-minutes-b_9el1a8/Data/levels"
-        ],
-        "cwd": "/tmp/critic-guard-minutes-b_9el1a8",
-        "exit_code": 0,
-        "stdout": "PASS  SOURCE  5 rev7 source hashes; independently extracted oracle; authorized PR119/rev7 CSV join\nPASS  CSV-JOIN  all PR119 L1-10 cells preserved; rev7-only columns retained; L11-50 exact rev7; early model total 157.4 min\nPASS  PIN119  4/4 files byte-for-byte at 18f8dc3b\nPASS  SCHEMA  closed authored schema; no hidden mechanics\nPASS  COVERAGE  L1-50 once each; L11-50 has 40 rows\nPASS  ROWS  50/50 bills and timing rows; all 40 new rows match published rev7 values\nPASS  ITEMS  949/949 exact source bill steps\nPASS  M1  49/49 gross-minute and 49/49 wood-eq increases; minimum +0.604659091 min / +4.976846694 wood-eq\nPASS  M2  48/48 increases, L2->L3 through L49->L50; minimum +1 raw bundle\nPASS  M3  49/49 increases; zero dips; minimum +1; L11=2124, L50=13156\nPASS  CONTENT  42/42 content entries across all 40 levels; exact effects; 3/2 paid steps\nPASS  UNLOCKS  source equipment/recruit schedule; rubber/garage/truck L27, steel L31, frame L41; maximum 6 survivors\nPASS  DEMANDS  591 exact demands; jerky L11, caravan L23, contract L46; paid lane effect\nPASS  REPAIR  35/35 exact rounding cases; tools/truck/gates/fences/equipment; no free threshold\nPASS  OFFLINE  12/12 boundary cases; L11 start, owned 8->12h cap, raw-only 0.5x at 2.2x station rates\nPASS  DAILY  3 goals/day x 5 minutes; bank 3 days/9 goals; optional from L11; exact personas\nPASS  RECIPES  6/6 recipes; fuel/rubber refinery uses crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks\nPASS  RUBBER  21/21 rubber-bearing bills: L27 and L31-50 only; 1 crude -> 1 rubber in 3.0 s; active refinery fuel|rubber switch\nPASS  PLEDGE  no ad/reward, loot-box, energy-wall, purchase or timer mechanics in authored data\nPASS  CUT  all six cut categories absent; existing demands/raids retained\nPASS  JOINS  40/40 joins including L10->L11; no automatic early upgrade grant\nPASS  RAIDS  40/40 fixtures; fixed source combat bands and quiet gaps; visual upgrades add no combat stats\nPASS  TOTALS  40 levels; 42 content; 949 items; 591 demands; 284596 pieces; 12087.2 source p50 minutes\nPASS  S1  published-row S1; worst 5-level average +6.984%; single +11.401%\nPASS  NG1  39/39 source-content-adjusted increases <=12%; worst +11.425%\nPASS  NG1-L28  L27->L28 total wood-eq +10.016434% <=12%; no exemption or content subtraction\nPASS  PETS  no pet in bills, prerequisites or exits\nPASS  TRUCK  garage/truck paid at L27 only; false through L27 start, true from L27 end; active CSV yes from L28\nPASS  BOOST  40/40 source hand rates and multipliers; L28-33 1.08/1.16/1.25/1.38/1.44/1.5; 1.5 through L50\nPASS  UNITS  12/12 bill kinds documented; rubber bundle = 10 units; M3 counts actual bill pieces\nPASS  EXIT  40/40 paid-item/demand exits; executable acceptance command; no timer prerequisite\nRESULT: PASS (31/31 guards)\n",
-        "stderr": "",
-        "duration_seconds": 0.17675113677978516
-      }
-    },
-    {
-      "capture_file": "development-regression-1.json",
-      "capture_sha256": "3ef7056b8f8dde471f25040028f6ad0bd7fac666e7cd9dde7f0965e80c9187f2",
-      "record": {
-        "command": [
-          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-          "Data/levels/test_world1_l11_l50.py"
-        ],
-        "stdout": "PASS  positive unmodified data from unrelated working directory: exit 0\nPASS  pinned early JSON tampering: exit 1; expected PIN119\nPASS  pinned early CSV tampering: exit 1; expected PIN119\nPASS  pinned early verifier tampering: exit 1; expected PIN119\nPASS  pinned early spec tampering: exit 1; expected PIN119\nPASS  rev7 joined CSV tampering: exit 1; expected SOURCE\nPASS  missing level: exit 1; expected COVERAGE\nPASS  duplicate level: exit 1; expected COVERAGE\nPASS  wrong level identity: exit 1; expected COVERAGE\nPASS  source bill drift: exit 1; expected ROWS\nPASS  item cost drift: exit 1; expected ITEMS\nPASS  duplicate item ID: exit 1; expected ITEMS\nPASS  M1 actual work dip: exit 1; expected M1\nPASS  M2 actual raw pile dip: exit 1; expected M2\nPASS  missing new content: exit 1; expected CONTENT\nPASS  missing material unlock: exit 1; expected UNLOCKS\nPASS  changed customer demand count: exit 1; expected DEMANDS\nPASS  changed frozen order size: exit 1; expected DEMANDS\nPASS  L10 to L11 camp-state break: exit 1; expected JOINS\nPASS  seventh survivor: exit 1; expected CUT\nPASS  raid seed drift: exit 1; expected RAIDS\nPASS  missing unit: exit 1; expected UNITS\nPASS  M3 old dip L32: exit 1; expected M3\nPASS  M3 old dip L36: exit 1; expected M3\nPASS  M3 old dip L39: exit 1; expected M3\nPASS  M3 old dip L40: exit 1; expected M3\nPASS  M3 old dip L42: exit 1; expected M3\nPASS  M3 old dip L46: exit 1; expected M3\nPASS  M3 old dip L48: exit 1; expected M3\nPASS  cut item forge: exit 1; expected CUT\nPASS  cut item metal_bench: exit 1; expected CUT\nPASS  cut item material_counter: exit 1; expected CUT\nPASS  cut item truck_dock: exit 1; expected CUT\nPASS  cut item survivor_7: exit 1; expected CUT\nPASS  post-L50 escalation: exit 1; expected CUT\nPASS  forbidden field rewarded_ads: exit 1; expected PLEDGE\nPASS  forbidden field loot_boxes: exit 1; expected PLEDGE\nPASS  forbidden field energy_wall: exit 1; expected PLEDGE\nPASS  forbidden mechanic in string value: exit 1; expected PLEDGE\nPASS  forbidden free-repair entry repair_free_at_or_below: exit 1; expected REPAIR\nPASS  forbidden free-repair entry free_repair_threshold: exit 1; expected REPAIR\nPASS  repair multiplier changed: exit 1; expected REPAIR\nPASS  repair rounds down: exit 1; expected REPAIR\nPASS  repair uses original price: exit 1; expected REPAIR\nPASS  repair missing tools: exit 1; expected REPAIR\nPASS  repair missing truck: exit 1; expected REPAIR\nPASS  repair missing gates: exit 1; expected REPAIR\nPASS  source contract tampering: exit 1; expected SOURCE\nPASS  source commit tampering: exit 1; expected SOURCE\nPASS  repair formula changed: exit 1; expected REPAIR\nPASS  offline starts before L11: exit 1; expected OFFLINE\nPASS  offline earns full active rate: exit 1; expected OFFLINE\nPASS  offline base cap changed: exit 1; expected OFFLINE\nPASS  storehouse cap given without ownership: exit 1; expected OFFLINE\nPASS  storehouse upgrade cap changed: exit 1; expected OFFLINE\nPASS  unowned stations produce offline: exit 1; expected OFFLINE\nPASS  station multiplier changed: exit 1; expected OFFLINE\nPASS  steel produced offline: exit 1; expected OFFLINE\nPASS  smelter no longer active-only: exit 1; expected OFFLINE\nPASS  backward clock produces credit: exit 1; expected OFFLINE\nPASS  offline damage introduced: exit 1; expected OFFLINE\nPASS  daily starts before L11: exit 1; expected DAILY\nPASS  daily goal count changed: exit 1; expected DAILY\nPASS  stale seven-minute daily reward: exit 1; expected DAILY\nPASS  daily bank exceeds three days: exit 1; expected DAILY\nPASS  daily bank exceeds nine goals: exit 1; expected DAILY\nPASS  daily becomes progression requirement: exit 1; expected DAILY\nPASS  refinery consumes coal: exit 1; expected RECIPES\nPASS  steel recipe changed: exit 1; expected RECIPES\nPASS  frame recipe changed: exit 1; expected RECIPES\nPASS  frame recipe permitted offline: exit 1; expected RECIPES\nPASS  visual tier acquires combat stats: exit 1; expected CONTENT\nPASS  coal kiln loses production: exit 1; expected CONTENT\nPASS  customer lane price share changed: exit 1; expected CONTENT\nPASS  customer lane multiplier changed: exit 1; expected DEMANDS\nPASS  timer gate introduced: exit 1; expected PLEDGE\nPASS  required pet purchase: exit 1; expected PETS\nPASS  truck unlock moved: exit 1; expected TRUCK\nPASS  aggregate demand total incorrect: exit 1; expected TOTALS\nPASS  level exit omits paid item: exit 1; expected EXIT\nPASS  S1 typical active-time spike: exit 1; expected S1\nPASS  NG1 content carve removed: exit 1; expected NG1\nPASS  PR119 CSV precedence L2 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L2 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L2 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L3 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L8 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 Model min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 p50 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV precedence L10 p90 min: exit 1; expected CSV-JOIN\nPASS  PR119 CSV source text drift: exit 1; expected CSV-JOIN\nPASS  rev7 late CSV value drift: exit 1; expected CSV-JOIN\nPASS  truck named items moved to L26: exit 1; expected TRUCK\nPASS  truck active at L27 start: exit 1; expected TRUCK\nPASS  truck owned at L26 end: exit 1; expected TRUCK\nPASS  truck absent at L27 end: exit 1; expected TRUCK\nPASS  truck absent at L28 start: exit 1; expected TRUCK\nPASS  truck state uses integer instead of boolean: exit 1; expected TRUCK\nPASS  truck price changed: exit 1; expected TRUCK\nPASS  garage item missing at L27: exit 1; expected TRUCK\nPASS  rubber unlock missing at L27: exit 1; expected UNLOCKS\nPASS  rubber bill before L27: exit 1; expected RUBBER\nPASS  rubber missing from L27: exit 1; expected RUBBER\nPASS  rubber incorrectly persists at L28: exit 1; expected RUBBER\nPASS  rubber missing from L31: exit 1; expected RUBBER\nPASS  rubber missing from L50: exit 1; expected RUBBER\nPASS  rubber consumes two crude: exit 1; expected RUBBER\nPASS  rubber craft time changed: exit 1; expected RUBBER\nPASS  rubber recipe no longer active-only: exit 1; expected RUBBER\nPASS  refinery rubber switch missing: exit 1; expected RUBBER\nPASS  rubber produced offline: exit 1; expected OFFLINE\nPASS  rubber removed from active-only policy: exit 1; expected OFFLINE\nPASS  rubber bundle conversion changed: exit 1; expected UNITS\nPASS  L28 actual growth spike despite requested exemption: exit 1; expected NG1-L28\nPASS  L28 cached growth spike: exit 1; expected NG1-L28\nPASS  truck boost enabled at L27: exit 1; expected BOOST\nPASS  truck ramp decreases at L29: exit 1; expected BOOST\nPASS  truck plateau begins too late: exit 1; expected BOOST\nPASS  truck plateau drifts at L50: exit 1; expected BOOST\nPASS  truck boost rule table changed: exit 1; expected BOOST\nPASS  truck full multiplier changed: exit 1; expected BOOST\nPASS  truck hand gather rate changed: exit 1; expected BOOST\nPASS  malformed JSON: exit 1; expected INPUT\nPASS  duplicate JSON key: exit 1; expected INPUT\nPASS  nonfinite JSON number: exit 1; expected INPUT\nPASS  unknown top-level field: exit 1; expected SCHEMA\nRESULT: PASS (128/128 tests)\n",
-        "stderr": "",
-        "exit_code": 0
-      }
-    },
-    {
-      "capture_file": "development-verifier-1.json",
-      "capture_sha256": "68a6c8c2509fac1506a9abea4ecc063d288d7b16e8b1953f78fe038d1e2fdbed",
-      "record": {
-        "command": [
-          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-          "Data/levels/verify_world1_l11_l50.py"
-        ],
-        "stdout": "PASS  SOURCE  5 rev7 source hashes; independently extracted oracle; authorized PR119/rev7 CSV join\nPASS  CSV-JOIN  all PR119 L1-10 cells preserved; rev7-only columns retained; L11-50 exact rev7; early model total 157.4 min\nPASS  PIN119  4/4 files byte-for-byte at 18f8dc3b\nPASS  SCHEMA  closed authored schema; no hidden mechanics\nPASS  COVERAGE  L1-50 once each; L11-50 has 40 rows\nPASS  ROWS  50/50 bills and timing rows; all 40 new rows match published rev7 values\nPASS  ITEMS  949/949 exact source bill steps\nPASS  M1  49/49 gross-minute and 49/49 wood-eq increases; minimum +0.604659091 min / +4.976846694 wood-eq\nPASS  M2  48/48 increases, L2->L3 through L49->L50; minimum +1 raw bundle\nPASS  M3  49/49 increases; zero dips; minimum +1; L11=2124, L50=13156\nPASS  CONTENT  42/42 content entries across all 40 levels; exact effects; 3/2 paid steps\nPASS  UNLOCKS  source equipment/recruit schedule; rubber/garage/truck L27, steel L31, frame L41; maximum 6 survivors\nPASS  DEMANDS  591 exact demands; jerky L11, caravan L23, contract L46; paid lane effect\nPASS  REPAIR  35/35 exact rounding cases; tools/truck/gates/fences/equipment; no free threshold\nPASS  OFFLINE  12/12 boundary cases; L11 start, owned 8->12h cap, raw-only 0.5x at 2.2x station rates\nPASS  DAILY  3 goals/day x 5 minutes; bank 3 days/9 goals; optional from L11; exact personas\nPASS  RECIPES  6/6 recipes; fuel/rubber refinery uses crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks\nPASS  RUBBER  21/21 rubber-bearing bills: L27 and L31-50 only; 1 crude -> 1 rubber in 3.0 s; active refinery fuel|rubber switch\nPASS  PLEDGE  no ad/reward, loot-box, energy-wall, purchase or timer mechanics in authored data\nPASS  CUT  all six cut categories absent; existing demands/raids retained\nPASS  JOINS  40/40 joins including L10->L11; no automatic early upgrade grant\nPASS  RAIDS  40/40 fixtures; fixed source combat bands and quiet gaps; visual upgrades add no combat stats\nPASS  TOTALS  40 levels; 42 content; 949 items; 591 demands; 284596 pieces; 12087.2 source p50 minutes\nPASS  S1  published-row S1; worst 5-level average +6.984%; single +11.401%\nPASS  NG1  39/39 source-content-adjusted increases <=12%; worst +11.425%\nPASS  NG1-L28  L27->L28 total wood-eq +10.016434% <=12%; no exemption or content subtraction\nPASS  PETS  no pet in bills, prerequisites or exits\nPASS  TRUCK  garage/truck paid at L27 only; false through L27 start, true from L27 end; active CSV yes from L28\nPASS  BOOST  40/40 source hand rates and multipliers; L28-33 1.08/1.16/1.25/1.38/1.44/1.5; 1.5 through L50\nPASS  UNITS  12/12 bill kinds documented; rubber bundle = 10 units; M3 counts actual bill pieces\nPASS  EXIT  40/40 paid-item/demand exits; executable acceptance command; no timer prerequisite\nRESULT: PASS (31/31 guards)\n",
-        "stderr": "",
-        "exit_code": 0
-      }
-    }
-  ],
-  "review_evidence_resolution": "The raw review runs/... evidence paths refer to matching capture_file entries in run_captures. Original rejected and fixed control stdout is preserved.",
+  "prior_acceptance_evidence": {
+    "commit": "d2ae48d5a751314e4337ce8a772d1730aedb95b8",
+    "receipt_url": "https://github.com/ksolo21-web/HAVENLINE/blob/d2ae48d5a751314e4337ce8a772d1730aedb95b8/Docs/Design/L11-50-rev7-validation.json",
+    "receipt_sha256": "482c2964f9a68c4ab82efb4b584ce66e731564f833b80f99e14cec3bee04ff70",
+    "explanation": "Immutable prior receipt preserves the original two final generator runs, byte comparison, earlier 129-case suite, full development captures, rejected critic findings and fix/retest evidence. Those runs are historical and were not repeated or relabelled as current in this follow-up. The PR body also retains all 14 previous stdout blocks verbatim."
+  },
   "commit_plan": [
     {
       "order": 1,
-      "message": "Update L11-50 tooling and source contract for T85 rev7",
+      "message": "Reconcile rev7 publication metadata with PR122",
       "paths": [
         "Data/levels/generate_world1_l11_l50.py",
         "Data/levels/verify_world1_l11_l50.py",
         "Data/levels/test_world1_l11_l50.py",
-        "Data/levels/verify_world1_l01_l10.py",
         "Data/levels/t85_rev7_source_contract.json",
-        "Data/levels/t85_rev6_source_contract.json"
-      ]
-    },
-    {
-      "order": 2,
-      "message": "Regenerate World 1 level data from rev7 with pinned PR119 early rows",
-      "paths": [
-        "Data/levels/world1_l11_l50.json",
         "Data/levels/t85_rev7_w1_l01_l50.csv",
-        "Data/levels/t85_rev6_w1_l01_l50.csv",
-        "Data/levels/world1_l01_l10.json",
-        "Data/levels/t85_rev4_1_w1_l01_l10.csv"
-      ]
-    },
-    {
-      "order": 3,
-      "message": "Document rev7 progression and exact regeneration evidence",
-      "paths": [
         "Docs/Design/L11-50-level-spec.md",
-        "Docs/Design/L1-10-level-spec.md",
         "Docs/Design/L11-50-rev7-validation.json"
       ]
     }
   ],
-  "publication_evidence": "Final commit SHAs, fast-forward result, draft status and full stdout are recorded in PR #118 body after publication. This receipt binds content by hash and does not claim a pre-publication remote state."
+  "publication_evidence": "This receipt binds content by hash. The new commit SHA, one-commit fast-forward result, exact remote blobs, unchanged main and open/draft PR state are verified after publication and recorded in PR #118 body. No pre-publication remote result is claimed here.",
+  "questions": []
 }

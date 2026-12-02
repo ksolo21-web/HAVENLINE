@@ -3,7 +3,9 @@
 
 The immutable source contract was extracted independently from the five pinned
 T85 files, not from the candidate generator. All guards inspect candidate data.
-This validates authored data, not Godot gameplay or device performance.
+The ca21ddd3 generation pin remains frozen; the published CSV reconciliation
+is separately pinned to eda2e86a. This validates authored data, not Godot
+gameplay or device performance.
 """
 import argparse
 import csv
@@ -18,7 +20,7 @@ from decimal import Decimal, ROUND_CEILING
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CONTRACT_SHA256 = "43b70791dab55318cd6272f88bdf609229b2c8b8eb4bf0a7b04d6f0c7edda7ea"
+CONTRACT_SHA256 = "0760f2fedf9b4c7772ff3fbaac8a8a1bd33f0ca154fdf60091eeb996c970a90e"
 KINDS = "wood stone meat planks blocks coal fuel slate metal steel frame rubber".split()
 RAW_FACTOR = dict.fromkeys(KINDS, 1) | {"steel": 3, "frame": 6}
 NAMED = {12: ("orbit_upgrade_9", {"stone": 18, "meat": 8}),
@@ -215,17 +217,20 @@ def validate(folder, results):
         demand(expected["source_commit"] in candidate["source"]["economy"] and candidate["source"]["economy_revision"] == 7, "rev7 pin")
         demand(expected["pr119_commit"] in candidate["source"]["schema_and_join"], "PR119 pin")
         exact(KINDS, expected["kinds"], "source bill kinds")
-        return "5 rev7 source hashes; independently extracted oracle; authorized PR119/rev7 CSV join"
+        demand(expected["csv_reconciliation"]["source_commit"] ==
+               "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf", "CSV reconciliation pin")
+        return "5 frozen generation source hashes at ca21ddd3; independent oracle; PR119/eda2e86a reconciled CSV"
     results.check("SOURCE", source_check)
 
     def csv_join():
         demand(len(csv_rows) == 50, "joined CSV requires 50 rows")
         for n, (row, source_row) in enumerate(zip(csv_rows, expected["source_csv_rows"]), 1):
             wanted = source_row | expected["pr119_csv_rows"][n-1] if n <= 10 else source_row
+            wanted = wanted | expected["csv_reconciliation"]["combined_cell_overrides"].get(str(n), {})
             exact(row, wanted, f"L{n} CSV source precedence")
         total = sum(Decimal(row["Model min"]) for row in csv_rows[:10])
         demand(total == Decimal("157.4"), "PR119 L1-10 model total")
-        return "all PR119 L1-10 cells preserved; rev7-only columns retained; L11-50 exact rev7; early model total 157.4 min"
+        return "PR119 L1-10 values with approved L10 Source annotation; eda2e86a extended columns/L11-50; early model total 157.4 min"
     results.check("CSV-JOIN", csv_join)
 
     def pin119():
@@ -640,6 +645,8 @@ def validate(folder, results):
     results.check("EXIT", exits)
     return {"candidate_sha256": sha((folder / "world1_l11_l50.json").read_bytes()),
             "source_commit": expected["source_commit"], "pr119_commit": expected["pr119_commit"],
+            "csv_reconciliation_commit": expected["csv_reconciliation"]["source_commit"],
+            "combined_csv_sha256": sha(csv_bytes),
             "source_contract_sha256": sha(contract_path.read_bytes())}
 
 

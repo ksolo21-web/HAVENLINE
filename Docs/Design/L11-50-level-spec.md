@@ -1,41 +1,41 @@
 # World 1, Levels 11–50 — T85 rev 7 level data
 
-**Authored-data PR only.** The source is T85 rev 7 at `ca21ddd39b9c6659b492fc196e8892597fa8c4b6`. The generator uses its frozen calibrated bills; it does not rebalance or recalibrate the economy. Gameplay loading, save migration, device performance and player testing remain separate implementation work.
+**Authored-data PR only.** The reconciled publication source is [PR #122](https://github.com/ksolo21-web/HAVENLINE/pull/122), T85 rev 7 at `eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf`. This design-review follow-up corrects three early typical-active cells and the L10 source attribution, and closes the former timing discrepancy. No level regeneration, rebalancing or recalibration ran. The previously approved L11–50 JSON and all four pinned L1–10 files remain byte-identical. Gameplay loading, save migration, device performance and player testing remain separate implementation work.
 
 ## Requirements and source precedence
 
-The task is to regenerate PR #118 on `chatgpt/l11-50-level-data-2026-11-30`, keep L1–10 exactly as PR #119, and publish with a normal push. Do not merge or change `main`.
+The original task regenerated PR #118 on `chatgpt/l11-50-level-data-2026-11-30` while preserving the four pinned PR #119 files. The current follow-up is publication-only: adopt the reconciled source citation, correct four CSV cells, close the discrepancy, rerun the verifiers/tests and append one normal commit. Do not merge or change `main`.
 
-GitHub checked at task start on 2026-12-02: #118 was open/draft at `c6a9762c5a7735ae288234db6f108249043e7017`; #119 was open/unmerged at `18f8dc3b9a45c294867b45fdfe90a898d9d2b358`; main was `172d3b56efe86f0c3c1436f2428781d43639f0da`. The four inherited L1–10 files in #118 were older than #119, so they were refreshed byte-for-byte from that exact PR head. They have no local tuning changes.
+GitHub checked at task start on 2026-12-02: #118 was open/draft at `d2ae48d5a751314e4337ce8a772d1730aedb95b8` for this follow-up; #119 was open/unmerged at `18f8dc3b9a45c294867b45fdfe90a898d9d2b358`; main was `172d3b56efe86f0c3c1436f2428781d43639f0da`. The prior regeneration refreshed the four inherited L1–10 files byte-for-byte from that exact PR head. This follow-up leaves them byte-identical, with no local tuning changes.
 
 Primary sources, all at the pinned rev 7 commit:
 
-- [Model code](https://github.com/ksolo21-web/HAVENLINE/blob/ca21ddd39b9c6659b492fc196e8892597fa8c4b6/sim/economy_sim.py)
-- [Model inputs](https://github.com/ksolo21-web/HAVENLINE/blob/ca21ddd39b9c6659b492fc196e8892597fa8c4b6/sim/economy_w1.json)
-- [Published 50-level CSV](https://github.com/ksolo21-web/HAVENLINE/blob/ca21ddd39b9c6659b492fc196e8892597fa8c4b6/sim/economy_w1_levels.csv)
-- [Economy design and decisions](https://github.com/ksolo21-web/HAVENLINE/blob/ca21ddd39b9c6659b492fc196e8892597fa8c4b6/Docs/Design/T85-world1-economy-model.md)
-- [Loom content and cut list](https://github.com/ksolo21-web/HAVENLINE/blob/ca21ddd39b9c6659b492fc196e8892597fa8c4b6/Docs/Design/T85-rev6-loom-asset-list.md)
+- [Model code](https://github.com/ksolo21-web/HAVENLINE/blob/eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf/sim/economy_sim.py)
+- [Model inputs](https://github.com/ksolo21-web/HAVENLINE/blob/eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf/sim/economy_w1.json)
+- [Published 50-level CSV](https://github.com/ksolo21-web/HAVENLINE/blob/eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf/sim/economy_w1_levels.csv)
+- [Economy design and decisions](https://github.com/ksolo21-web/HAVENLINE/blob/eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf/Docs/Design/T85-world1-economy-model.md)
+- [Loom content and cut list](https://github.com/ksolo21-web/HAVENLINE/blob/eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf/Docs/Design/T85-rev6-loom-asset-list.md)
 
-The JSON records all five SHA-256 pins. `Data/levels/t85_rev7_w1_l01_l50.csv` preserves the rev 7 header and all L11–50 cells. For L1–10 it overlays every one of PR #119’s 34 source columns, including `Source`, without changing any cell text. The eight extra rev 7 columns (rubber, typical day/minutes, offline/daily shares, new content, new demand types and demand types) have no PR #119 counterpart and retain their published rev 7 cells. The joined CSV has its own SHA-256, distinct from the raw rev 7 CSV pin. `t85_rev7_source_contract.json` is an independently extracted oracle containing exact source item-price hashes, content effects, work coefficients and reference values; the verifier pins its SHA-256. It is generated from the source model, not the candidate JSON or candidate generator. The old `t85_rev4_w1_l11_l50.csv` is superseded and retained only as historical evidence; no new generator or acceptance command reads it.
+The generated JSON retains its original frozen-model provenance and bytes; the model code, economy inputs and L11–50 source rows are unchanged in the designer’s reconciliation. The current CSV publication authority is `eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf`. The source contract separately pins the original generation inputs and the reconciled CSV/design-document hashes, so an attribution update cannot be mistaken for a new model run.
 
-### Owner-resolved rev 7 CSV discrepancy
+`Data/levels/t85_rev7_w1_l01_l50.csv` preserves the rev 7 header and all L11–50 cells. Its L1–10 numeric cells shared with PR #119 remain exact. The eight extended columns use the reconciled source, and L10’s `Source` cell carries that source’s published wording followed by `source T85 rev 7 @eda2e86a`, as explicitly requested in the design review. This narrow attribution override supersedes the original generated JSON’s historical `combined_csv_authority` annotation for that one text cell; it does not change the four standalone PR #119 files.
 
-Kaleb explicitly selected PR #119 at `18f8dc3b9a45c294867b45fdfe90a898d9d2b358` as the gated L1–10 source on 2026-12-02. These ten timing cells disagree with the raw rev 7 CSV and are copied from PR #119 in the combined CSV. The designer should reconcile the upstream rev 7 CSV; this PR does not retune either source or modify the source branch.
+`t85_rev7_source_contract.json` is an independently extracted oracle containing exact item-price hashes, content effects, work coefficients and reference values. Its new `csv_reconciliation` section records the approved publication changes and their source hashes; the verifier pins the complete contract. The old `t85_rev4_w1_l11_l50.csv` and rev 6 validation receipt remain historical evidence.
 
-| Level | Field | Raw rev 7 CSV | Authoritative PR #119 / combined CSV |
-|---|---|---:|---:|
-| L2 | Model min | 11.8 | 12.0 |
-| L2 | p50 min | 11.8 | 12.0 |
-| L2 | p90 min | 11.8 | 12.0 |
-| L3 | Model min | 13.2 | 13.0 |
-| L3 | p50 min | 13.2 | 13.0 |
-| L3 | p90 min | 13.2 | 13.0 |
-| L8 | p90 min | 18.0 | 18.2 |
-| L10 | Model min | 20.0 | 20.8 |
-| L10 | p50 min | 19.8 | 20.3 |
-| L10 | p90 min | 20.2 | 20.8 |
+### Timing discrepancy closed by PR #122
 
-The raw rev 7 CSV's L1–10 model-minute sum is **156.6**. PR #119 and this combined CSV sum to **157.4**, matching the rev 7 design document's L10-fold statement. PR #119's L10 `Source` text is also preserved verbatim. No other overlapping early numeric cell differs. `CSV-JOIN` verifies all **340** authoritative early cells, all **80** source-backed early extension cells, and every L11–50 source cell independently of the generator.
+**CLOSED:** the designer reconciled the ten early model/p50/p90 timing cells in PR #122 at `eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf`. The current published source, PR #119 and this combined CSV all total **157.4 L1–10 model minutes**. The former **156.6** total and ten-cell disagreement are historical, preserved in the [prior receipt](https://github.com/ksolo21-web/HAVENLINE/blob/d2ae48d5a751314e4337ce8a772d1730aedb95b8/Docs/Design/L11-50-rev7-validation.json); no designer reconciliation remains open.
+
+The combined CSV needed exactly four further cell edits:
+
+| Level | Cell | Previous value | Current value |
+|---|---|---|---|
+| L2 | Typical active min (p50) | 11.8 | 12.0 |
+| L3 | Typical active min (p50) | 13.2 | 13.0 |
+| L10 | Typical active min (p50) | 19.8 | 20.3 |
+| L10 | Source | Prior source attribution | Reconciled source text citing `eda2e86a` |
+
+`CSV-JOIN` verifies all 50 expected rows: **339 unchanged PR #119 cells plus one approved L10 source attribution**, all **80** reconciled extended early cells, and all **1,680** unchanged L11–50 source cells. Dedicated rollback cases reject the three stale typical-active values and the stale L10 source citation. The `combined_csv()` helper applies only these publication changes when reproducing the CSV; this follow-up did not invoke level generation.
 
 ### Prior accepted PR #118 rules retained
 
@@ -105,7 +105,7 @@ The launch cut list is enforced against authored content: forge, metal bench, se
 
 The source measures M1 using **gross work**, not the per-level hands-on p50. Published p50 dips can occur when earned production or session timing changes. No guard was weakened to accommodate those dips. The inherited early verifier still checks PR #119's model and p50 minutes against its own pinned CSV.
 
-L1–10 bills match the new source, while its ten conflicting timing cells are resolved below in favour of PR #119. The four early files remain byte-identical to that pin, and the combined CSV uses its early values. New L11–50 minutes and typical-persona pacing fields match the rev 7 CSV. The superseded 32–40-hour campaign acceptance band remains inactive. Published L11–50 p50 values sum to 12,087.2 minutes; that sum is not a simulated campaign median. Calendar, hands-on and gross-work quantities remain distinct.
+L1–10 bills and model/p50/p90 timing cells now agree between PR #119 and the reconciled publication source. The four early files remain byte-identical to that pin; the combined CSV includes the four approved publication corrections documented above. New L11–50 minutes and typical-persona pacing fields match the rev 7 CSV. The superseded 32–40-hour campaign acceptance band remains inactive. Published L11–50 p50 values sum to 12,087.2 minutes; that sum is not a simulated campaign median. Calendar, hands-on and gross-work quantities remain distinct.
 
 ## Per-level content and bill crosswalk
 
@@ -156,7 +156,15 @@ Full per-resource and per-step bills are in `Data/levels/world1_l11_l50.json`. G
 
 ## Executable acceptance
 
-Run from the repository root after making the pinned source commit available:
+For this publication-only follow-up, rerun both verifiers and the regression suite. No generator run is needed:
+
+```sh
+python3 Data/levels/verify_world1_l01_l10.py
+python3 Data/levels/verify_world1_l11_l50.py
+python3 Data/levels/test_world1_l11_l50.py
+```
+
+The following commands describe full reproduction of the earlier approved generation, including the current four-cell CSV overlay. They were not rerun for this follow-up. Run from the repository root after making the frozen generation source commit available:
 
 ```sh
 python3 Data/levels/generate_world1_l11_l50.py
@@ -171,7 +179,7 @@ python3 Data/levels/generate_world1_l11_l50.py --check
 
 The first verifier is the exact PR #119 script. The new verifier and negative-control suite return 0 only if every mandatory check passes; any violation returns nonzero. Both accept `--report PATH` for a JSON evidence record (the early verifier is unchanged and has its original CLI).
 
-The generator reads the five exact source files using `git show` at the pinned commit. If that commit is not present, fetch the immutable commit without changing a branch:
+The generator retains the five exact frozen-generation files using `git show` at its original source commit; the publication correction is a separate pinned CSV overlay. The reconciled source is cited above for current publication values. If that commit is not present, fetch the immutable commit without changing a branch:
 
 ```sh
 git fetch origin ca21ddd39b9c6659b492fc196e8892597fa8c4b6
@@ -192,11 +200,11 @@ An alternative is `--source-dir PATH`, where PATH contains the five exact source
 | No prohibited mechanics or cut items | PLEDGE, CUT, PETS, TRUCK; individual must-fail fixtures |
 | Accurate totals and source pacing | TOTALS, S1, NG1, NG1-L28, BOOST, UNITS; S1 uses published rows, not a claimed fresh simulation |
 | Real process failure on violation | Negative suite requires nonzero exit, the named FAIL guard, a final FAIL result and no traceback |
-| Reproducible generation | Two separate generator processes produce byte-identical JSON and joined CSV; generator --check also verifies the checked-in outputs |
+| Reproducible generation | Prior two-process generator evidence is historical; this follow-up preserves the approved JSON bytes and checks the CSV helper’s four-cell overlay without regenerating levels |
 | Independent review and final evidence | `L11-50-rev7-validation.json`, bound to candidate/test source hashes |
 
 ## Handoff and resumable checkpoint
 
 The remaining dependency is runtime integration: an actual loader, durable transactions, save migration, physically attainable resource routes, offline/daily state persistence, universal paid repairs and device evidence. This data PR implements none of those engine systems and does not mark them approved. Test vectors validate the data rules and reference arithmetic only.
 
-For resumption, read this spec, the validation receipt and the JSON source pins; compare the live #118/#119 heads before further changes. Re-run the generator reproducibility check, both verifiers and the regression suite after a relevant mutation. Preserve the current task scope and all earlier source evidence. A later defect reopens the affected acceptance. Publish three new commits in order: tooling/tests/contract, regenerated data, then docs/evidence. Keep verifier and data changes in separate commits. Publish only by normal fast-forward push to #118's existing branch; no merge, force-push or main update is part of this task.
+For resumption, read this spec, the validation receipt and the JSON source pins; compare the live #118/#119 heads before further changes. Re-run the generator reproducibility check, both verifiers and the regression suite after a relevant mutation. Preserve the current task scope and all earlier source evidence. A later defect reopens the affected acceptance. The original regeneration used three ordered commits: tooling/tests/contract, regenerated data, then docs/evidence. Kaleb authorized this subsequent publication correction as one new non-forced commit, with no level regeneration. Publish only by normal fast-forward push to #118's existing branch; no merge, force-push or main update is part of this task.

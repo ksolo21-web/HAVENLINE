@@ -306,8 +306,13 @@ def rev7_cases() -> list[Case]:
     ):
         cases.append(Case(f"PR119 CSV precedence L{n} {field}", "CSV-JOIN",
                           csv_cell(n, field, rev7_value)))
+    for n, stale_value in ((2, "11.8"), (3, "13.2"), (10, "19.8")):
+        cases.append(Case(f"reconciled typical active minutes L{n}", "CSV-JOIN",
+                          csv_cell(n, "Typical active min (p50)", stale_value)))
     cases.extend([
         Case("PR119 CSV source text drift", "CSV-JOIN", csv_cell(10, "Source", "wrong source")),
+        Case("stale L10 ca21ddd3 source annotation", "CSV-JOIN", csv_cell(10, "Source",
+             "PROPOSED curve; T85 rev 7 @ca21ddd3 folds the garage + truck into the two projects (truck at L27)")),
         Case("rev7 late CSV value drift", "CSV-JOIN", csv_cell(35, "Bill wood (b)", "1")),
         Case("unknown late minutes field", "ROWS",
              late(lambda d: level(d, 11)["minutes"].__setitem__("unrecognized_pacing_min", 9999))),

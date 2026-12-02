@@ -22,6 +22,19 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SOURCE_SHA = "ca21ddd39b9c6659b492fc196e8892597fa8c4b6"
 EARLY_SHA = "18f8dc3b9a45c294867b45fdfe90a898d9d2b358"
+# Publication-only corrections approved after the frozen JSON was generated.
+# Keep SOURCE_SHA and JSON provenance intact; these four cells affect only CSV.
+CSV_RECONCILIATION_SHA = "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf"
+CSV_RECONCILIATION_CELLS = {
+    2: {"Typical active min (p50)": "12.0"},
+    3: {"Typical active min (p50)": "13.0"},
+    10: {
+        "Typical active min (p50)": "20.3",
+        "Source": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b "
+                  "(T85 rev 7 folds garage + truck into the two projects; truck at L27); "
+                  "source T85 rev 7 @" + CSV_RECONCILIATION_SHA[:8],
+    },
+}
 SOURCE_HASHES = {
     "sim/economy_sim.py": "dd817f0480c917d1b5ff0c91be3e5f3f7168531ea7f4857fe18ce5d83b20b90a",
     "sim/economy_w1.json": "113d161a52c53c7540ff37324affa937307f18bbbc0f45e5ebc34d2f0fbc0b0a",
@@ -78,12 +91,13 @@ def load_source(source_dir=None):
 
 
 def combined_csv(rows):
-    """Copy PR119's complete early rows over rev7's schema, without retuning.
+    """Copy the approved early rows and publication corrections, without retuning.
 
     Kaleb resolved the ten early timing-cell disagreements in favour of PR119.
-    Its 34 existing columns take precedence, including its Source cell. The
-    eight additional rev7 columns have no PR119 counterpart and retain their
-    published values. L11–50 are copied wholly from rev7.
+    Its 34 existing columns initially take precedence. The subsequent design
+    review adopts eda2e86a's three corrected typical-active cells and updates
+    L10's source attribution. All other cells keep their approved provenance;
+    L11–50 and the frozen generated JSON remain unchanged.
     """
     early_csv = HERE / "t85_rev4_1_w1_l01_l10.csv"
     early_rows = list(csv.DictReader(io.StringIO(early_csv.read_text())))
@@ -94,6 +108,8 @@ def combined_csv(rows):
     joined = [dict(row) for row in rows]
     for row, authoritative in zip(joined, early_rows):
         row.update(authoritative)
+    for number, corrections in CSV_RECONCILIATION_CELLS.items():
+        joined[number - 1].update(corrections)
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\r\n")
     writer.writeheader()
