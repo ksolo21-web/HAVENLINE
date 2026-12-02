@@ -1,0 +1,47 @@
+{
+  "base": "5b05f3c58eff08c098fa0849c4b7849f1d84fb24",
+  "game_tree": "82afbc7218009de0909d50aee6d55bda24ace4ae",
+  "engine": "4.7.2",
+  "rows": {
+    "closed": {
+      "log_sha256": "e353233f89c699e01327096873aeb6af73bb5114969568dc10d3ef886f8f3d85",
+      "checkpoint": {
+        "caption_visible": true,
+        "damage_visible": true,
+        "flash_alpha": 0,
+        "hp_after": 29,
+        "hp_before": 30,
+        "modal": false,
+        "world_damage_on_screen": false
+      },
+      "checks": {
+        "both text cues were actually populated": true,
+        "damage caption and numeric notice visibility match the HUD mode": true,
+        "muted and reduced motion produce no sound or motion flash cue": true,
+        "native hit costs one HP and emits damage once": true,
+        "the requested mode and camera are active": true
+      }
+    },
+    "open": {
+      "log_sha256": "4225f8a668fd77b1454574a854f9963cac2d5ef29306bdafe6dd8ffedb10d6db",
+      "checkpoint": {
+        "caption_visible": false,
+        "damage_visible": false,
+        "flash_alpha": 0,
+        "hp_after": 29,
+        "hp_before": 30,
+        "modal": true,
+        "world_damage_on_screen": false
+      },
+      "checks": {
+        "both text cues were actually populated": true,
+        "damage caption and numeric notice visibility match the HUD mode": true,
+        "muted and reduced motion produce no sound or motion flash cue": true,
+        "native hit costs one HP and emits damage once": true,
+        "placement remains responsive and does not close itself": true,
+        "the requested mode and camera are active": true,
+        "world-space damage origin is outside the placement camera": true
+      }
+    }
+  }
+}
