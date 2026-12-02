@@ -145,7 +145,7 @@ static func is_wood_drop(token: String) -> bool:
 	var suffix := token.trim_prefix("wood-")
 	return token.begins_with("wood-") and suffix.is_valid_int() and suffix.to_int() > 0 and suffix == str(suffix.to_int())
 
-static func valid(state: Variant, paid_order: Array, credits: Dictionary, survivor_cost: int) -> bool:
+static func valid(state: Variant, paid_order: Array, credits: Dictionary, survivor_cost: int, version: int) -> bool:
 	if not state is Dictionary or state.size() != EMPTY.size() or not state.has_all(EMPTY.keys()):
 		return false
 	var refinery: Variant = state.refinery
@@ -188,7 +188,8 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 		if not (kind in WORKER_LOAD or kind in Logistics.STORE or kind=="money") or not _count(state.withdrawn[kind]): return false
 	if not Logistics.valid(state,paid_order): return false
 	if state.counter_stock>0 and not "expansion_2" in paid_order:return false
-	if (state.level != 1 and state.level != 2) or waiting_meals(state) < 0 or waiting_meals(state) > ROAST_RACK_CAPACITY:
+	var max_level := 2 if version < 18 else Logistics.P.WORLD_ONE_MAX_LEVEL
+	if state.level < 1 or state.level > max_level or waiting_meals(state) < 0 or waiting_meals(state) > ROAST_RACK_CAPACITY:
 		return false
 	if not state.get("worker_load") is Dictionary or state.worker_load.size() != WORKER_LOAD.size() or not state.worker_load.has_all(WORKER_LOAD.keys()): return false
 	for kind: String in WORKER_LOAD:
@@ -225,7 +226,9 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 	for id in state.worker_receipts:
 		if not id is String or not is_wood_drop(id) or unique.has(id) or credits.get(id) != "wood": return false
 		unique[id] = true
-	return state.level == 1 or _original_receipts(state,paid_order)
+	if state.level == 1 or _original_receipts(state,paid_order): return true
+	# V18 campaign saves can leave L1 without an owl, tower, or quarry.
+	return version >= 18 and state.rescued and state.worker_deliveries > 0 and state.served > 0 and state.processed_wood > 0 and ["orbit_upgrade","saw_bench","storage_meat"].all(func(id): return id in paid_order)
 
 static func ready_to_continue(state: Dictionary, paid_order: Array) -> bool:
 	return _original_receipts(state,paid_order) and ["camp_cooker","saw_bench","quarry_drill"].all(func(id): return id in paid_order)

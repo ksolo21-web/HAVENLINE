@@ -19,7 +19,8 @@ var world_transform: Transform
 ## field_save.load_into renames any older profile on disk (Progress.PLAYGROUND_RESET_BACKUP)
 ## and starts fresh. In-memory restore() keeps the historical migrations (the
 ## official test_oil v15 check) but no longer honours legacy_full_orbit.
-const SAVE_VERSION: = 17
+## V18 retains v17 inventory and quotes, and stores the World 1 campaign level.
+const SAVE_VERSION: = 18
 ## Kind lists come from field_resource_kinds.gd (Docs/Engineering/resource-registry.md).
 const ORIGINAL_KINDS: = Kinds.ORIGINAL_KINDS
 const MINERALS: = Kinds.MINERALS
@@ -228,8 +229,7 @@ func _pay_from(stock: Dictionary, id: String, kind: String, amount: int) -> bool
 	if staged and complete(id):
 		build_order.append(id)
 		if id == Progress.GARAGE:
-			settlement.truck_quote = _truck_quote_at_garage(build_order)
-			_apply_truck_quote(costs, settlement.truck_quote)
+			settlement.truck_quote = Settlement.TRUCK_QUOTE_STANDARD
 	return true
 
 static func _truck_quote_at_garage(order: Array) -> String:
@@ -268,8 +268,7 @@ func equipped_axes() -> int:
 func offer_open(id: String) -> bool:
 	if not costs.has(id) or complete(id): return false
 	if not staged: return true
-
-
+	if id in [Progress.GARAGE, Progress.TRUCK] and settlement.level < Progress.TRUCK_UNLOCK_LEVEL: return false
 	if id in Progress.STORAGE and Progress.next_storage(self) != id: return false
 	for predecessor in Progress.PREREQUISITES[id]:
 		if not complete(predecessor): return false
@@ -380,7 +379,7 @@ func restore(data: Variant) -> bool:
 	var old: bool = data.get("version") == 1
 	if not _natural(data.get("version")): return false
 	var version: = int(data.version)
-	var current: bool = version in [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, SAVE_VERSION]
+	var current: bool = version >= 6 and version <= SAVE_VERSION
 	var has_settlement: bool = current or data.get("version") == 4 or data.get("version") == 5
 	if old:
 		if data.size() != 5: return false
@@ -524,7 +523,7 @@ func restore(data: Variant) -> bool:
 	elif has_settlement and next_settlement is Dictionary:
 		old_preview = next_settlement.get("level") == 2
 	var survivor_due: = Progress.OLD_SURVIVOR_BUNDLES if Progress.SURVIVOR in contracts else Progress.SURVIVOR_BUNDLES
-	if not Settlement.valid(next_settlement, order, data.collected, survivor_due): return false
+	if not Settlement.valid(next_settlement, order, data.collected, survivor_due, version): return false
 	var refined: = int(next_settlement.refinery.batches)
 	var receipts: = 0
 	for token: String in data.collected:
@@ -541,8 +540,8 @@ func restore(data: Variant) -> bool:
 		next_settlement.market.order = {}
 	for product: String in product_bills:
 		if product_bills[product] != int(next_settlement.market.construction_products[product]): return false
-	if old_preview and next_settlement.level != 2: return false
-	if next_settlement.level == 2 and not old_preview and not Settlement.ready_to_continue(next_settlement, order): return false
+	if old_preview and next_settlement.level < 2: return false
+	if version < 18 and next_settlement.level == 2 and not old_preview and not Settlement.ready_to_continue(next_settlement, order): return false
 	for kind: String in Settlement.KINDS:
 		balances[kind] -= int(next_settlement.hoppers[kind]) + int(next_settlement.line_load[kind])
 	for kind: String in KINDS:
