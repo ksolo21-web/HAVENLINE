@@ -4,7 +4,7 @@ Usage (repo root):
   python3 Data/levels/verify_world1_l01_l10.py                       # rows in Data/levels/t85_rev4_1_w1_l01_l10.csv
   python3 Data/levels/verify_world1_l01_l10.py /tmp/t85.csv          # any T85 sim/economy_w1_levels.csv (e.g. a later rev)
 The default CSV is T85 rev 5.1 @d9dbd043 (sim/economy_w1_levels.csv rows, L1-L3 from the rev 4.1 retune: watchtower +
-quarry_drill move to L2, expansion_2 stays in L1), with the L10 item list from T85 rev 7 @ca21ddd3 (garage + truck at L27).
+quarry_drill move to L2, expansion_2 stays in L1), with the L10 item list from T85 rev 7 @8f9149b7e (fuel depot and cargo apron; garage and truck at L27).
 Prints one PASS/FAIL line per level, one per guard, and RESULT: PASS|FAIL; exit 1 on any failure.
 """
 import csv, json, sys
