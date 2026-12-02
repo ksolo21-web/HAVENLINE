@@ -8,6 +8,12 @@ const PRIMARY := "field-inventory-v1.json"
 const LOCK := "field-inventory-v1.lock"
 const COMPRESS_AT := 256 * 1024
 const APP_DIRECTORY := "Havenline-Level-1-Settlement-Trial"
+# The profile owner configures the store with its writer idle. Scene loads
+# drain the worker via flush_pending. Standalone callers must wait before
+# loading or reconfiguring a store with a scheduler of their own.
+# The on-disk claim admits one writer. Only that writer uses the receipt
+# cache; the scheduler reads committed_state after joining its task.
+# _publish protects the rename and the revision read by the live observer.
 var native_profile := false
 var guard := Profile.new()
 var directory := ""
@@ -158,11 +164,12 @@ func load_into(inventory: Inventory) -> Error:
 ## loaded or committed it. Checked on the main thread so a coalesced save
 ## cannot credit a pickup and only discover ERR_BUSY 750 ms later.
 func disk_revision_changed() -> bool:
-	if not _safe() or revision.is_empty():
+	if not _safe():
 		return false
 	var path := directory.path_join(PRIMARY)
 	_publish.lock()
-	var changed := not FileAccess.file_exists(path) or (not _verified_file_sha.is_empty() and FileAccess.get_sha256(path) != _verified_file_sha)
+	var changed := not revision.is_empty() and (not FileAccess.file_exists(path) or
+		(not _verified_file_sha.is_empty() and FileAccess.get_sha256(path) != _verified_file_sha))
 	_publish.unlock()
 	return changed
 
