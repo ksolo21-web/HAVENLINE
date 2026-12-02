@@ -1,0 +1,52 @@
+{
+ "note": "camera-fit trials, 2026-12-02 (Loom, local Warden-script runs; each STEP = fit + render_check + pixdiff + crowd_check). Values: crowd_vs_hero %, hero blotch %, crowd blotch % | transfer %.",
+ "settings": {
+  "a": "from v9, ER=2, clamp 40, grid 1024, sigma 1.5",
+  "b": "from a3, grid 2048, sigma 1.0",
+  "c": "from b3, ER=1 (1 px silhouette band)",
+  "d": "from c2, per-texel clamp map 10/40/56 (hopeless>75)",
+  "e": "from v9, dead-zone 22, clamp map 10/40/52",
+  "f": "from e5, dead-zone 18, clamp map 10/40/56",
+  "g": "from c2, clamp map 0/40/48 (hopeless>70)"
+ },
+ "runs": {
+  "a": [
+   "STEP 1 cvh/blotch/crowdblotch: 3.458 0.025 0.001 transfer: 0.408",
+   "STEP 2 cvh/blotch/crowdblotch: 3.254 0.025 0.003 transfer: 0.443",
+   "STEP 3 cvh/blotch/crowdblotch: 3.168 0.025 0.006 transfer: 0.444"
+  ],
+  "b": [
+   "STEP 1 cvh/blotch/crowdblotch: 3.057 0.025 0.006 transfer: 0.455",
+   "STEP 2 cvh/blotch/crowdblotch: 3.02 0.025 0.01 transfer: 0.476",
+   "STEP 3 cvh/blotch/crowdblotch: 2.992 0.025 0.007 transfer: 0.473"
+  ],
+  "c": [
+   "STEP 1 cvh/blotch/crowdblotch: 2.966 0.025 0.009 transfer: 0.473",
+   "STEP 2 cvh/blotch/crowdblotch: 2.946 0.025 0.009 transfer: 0.482"
+  ],
+  "d": [
+   "STEP 1 cvh/blotch/crowdblotch: 2.84 0.025 0.011 transfer: 0.506",
+   "STEP 2 cvh/blotch/crowdblotch: 2.873 0.025 0.013 transfer: 0.505",
+   "STEP 3 cvh/blotch/crowdblotch: 2.84 0.025 0.018 transfer: 0.523"
+  ],
+  "e": [
+   "STEP 1 cvh/blotch/crowdblotch: 3.735 0.025 0.002 transfer: 0.397",
+   "STEP 2 cvh/blotch/crowdblotch: 3.375 0.025 0.002 transfer: 0.404",
+   "STEP 3 cvh/blotch/crowdblotch: 3.253 0.025 0.002 transfer: 0.415",
+   "STEP 4 cvh/blotch/crowdblotch: 3.163 0.025 0.004 transfer: 0.426",
+   "STEP 5 cvh/blotch/crowdblotch: 3.125 0.025 0.004 transfer: 0.437"
+  ],
+  "f": [
+   "STEP 1 cvh/blotch/crowdblotch: 3.037 0.025 0.006 transfer: 0.479",
+   "STEP 2 cvh/blotch/crowdblotch: 3.068 0.025 0.006 transfer: 0.47",
+   "STEP 3 cvh/blotch/crowdblotch: 2.999 0.025 0.004 transfer: 0.495",
+   "STEP 4 cvh/blotch/crowdblotch: 3.024 0.025 0.004 transfer: 0.501"
+  ],
+  "g": [
+   "STEP 1 cvh/blotch/crowdblotch: 2.934 0.025 0.013 transfer: 0.488",
+   "STEP 2 cvh/blotch/crowdblotch: 2.92 0.025 0.013 transfer: 0.489"
+  ]
+ },
+ "chosen": "c step 2 (crowd_vs_hero 2.946, transfer 0.482)",
+ "frontier": "every variant that went below ~2.92% crowd_vs_hero pushed transfer above 0.49-0.5% (d1: 2.840 / 0.506 FAIL). Remaining core misses are face features (glasses rim, eyes, teeth) where the decimated crowd face shows a different hero colour at the camera than at the nearest hero surface point; they need >40 albedo change and so trade directly against transfer."
+}
