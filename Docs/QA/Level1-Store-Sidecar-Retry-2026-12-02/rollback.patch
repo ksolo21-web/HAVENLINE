@@ -1,0 +1,56 @@
+--- a/HavenlineLevel1/store/store_service.gd
++++ b/HavenlineLevel1/store/store_service.gd
+@@ -129,6 +129,7 @@
+ 
+ 
+ func unequip(product_id: String) -> bool:
++	var previous := [entitlements.equipped, entitlements.truck_paint, entitlements.garage_paint]
+ 	if not wearing(product_id):
+ 		return false
+ 	match String(catalog.get_item(product_id).kind):
+@@ -140,7 +141,7 @@
+ 			entitlements.garage_paint = ""
+ 		_:
+ 			return false
+-	return _persist()
++	return _persist_slots(previous)
+ 
+ 
+ func purchase(product_id: String) -> Dictionary:
+@@ -195,9 +196,10 @@
+ 
+ 
+ func select_look(look_id: String) -> bool:
++	var previous := [entitlements.equipped, entitlements.truck_paint, entitlements.garage_paint]
+ 	if look_id == FREE_LOOK:
+ 		entitlements.equipped = FREE_LOOK
+-		return _persist()
++		return _persist_slots(previous)
+ 	if not catalog.has_id(look_id) or not entitlements.owns(look_id):
+ 		return false
+ 	match String(catalog.get_item(look_id).get("kind", "")):
+@@ -209,7 +211,7 @@
+ 			entitlements.garage_paint = look_id
+ 		_:
+ 			return false
+-	return _persist()
++	return _persist_slots(previous)
+ 
+ 
+ func _adopt_slots() -> void:
+@@ -265,6 +267,15 @@
+ 	return _result("PURCHASED", product_id, true, "purchased")
+ 
+ 
++func _persist_slots(previous: Array) -> bool:
++	if _persist():
++		return true
++	entitlements.equipped = previous[0]
++	entitlements.truck_paint = previous[1]
++	entitlements.garage_paint = previous[2]
++	return false
++
++
+ func _persist() -> bool:
+ 	if billing.has_method("signing_secret"):
+ 		entitlements.test_signing_key = String(billing.signing_secret())

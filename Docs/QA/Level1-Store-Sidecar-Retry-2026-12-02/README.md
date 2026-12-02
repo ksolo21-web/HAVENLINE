@@ -1,0 +1,9 @@
+# Fake-store sidecar failure and retry
+
+On #123 at `72f16b9bebfb5b7b61fe4686062a64b349811a1a`, tested the actual Godot store service, catalog, fake billing and sidecar. During each explicit equip/unequip, redirected only the sidecar save buffer to a directory path (a deterministic write refusal). The original file's hash remained unchanged and a newly bound service read the prior selection. The live service nevertheless reported the new selection after both failed operations, for coat, truck paint, and garage paint. After a failed unequip the same action would not retry, because the live slot was already clear. Stock witness 37/37 assertions reproduced these mismatches. No actual purchase or Play calls.
+
+The staged scratch rollback restores three slot values when explicit equip/unequip persistence fails. With the same forced refusal, selection stayed consistent with the last file; retry succeeded and reopening saw the new value. 31/31 checks. These results cover refusal before a write, not a partial write or atomic sidecar replacement, UI errors, visible materials, or a full game scene.
+
+To reproduce, copy #123's `store/`, `billing/`, and `data/store/catalog_w1.json` into a disposable Godot project and run `godot --headless --audio-driver Dummy --path <project> --script res://probe.gd` with fresh XDG directories. Repeat with the scratch diff applied and add `-- --rollback` after the script path. No production, PR, or workflow changes.
+
+Separate input-order follow-up: #123 checks the store launcher before the map; #117 checks active Camp Move before the map. A future combined scene must give the modal first refusal, then test the old launcher rectangle with active Camp Move on touch and mouse, including the transition frame. This is a proposed integration gate, not a finding on either standalone PR.
