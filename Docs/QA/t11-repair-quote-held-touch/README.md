@@ -1,0 +1,7 @@
+# T11: a held gate repair can charge a higher price on release
+
+Engine base PR #117 at 2d0dc4932bfaf3694cb1fc43d467539c094297b3. The disposable checkout has the unrelated two-file counter restock overlay from daf99cafa; neither it nor this witness changes the raid repair service. Desktop Godot 4.7.2, no real saves. Stage owned camp, begin native raid damage and hold the actual east gate Repair HUD button. Before release, an additional hit takes the gate from 25/26 to 17/26 HP. The legacy repair bill increases from 1 wood + 1 stone to 3 wood + 1 stone. The pad updates its quantity, but the original pointer release still accepts the changed bill rather than requiring a fresh confirmation.
+
+With sufficient materials, the new higher amount is charged once, and full health is durable. With only the starting amount, the release does nothing and the damaged gate and full materials survive. Fourteen checks across four launches. These are legacy runtime quotes, not the T85 35-percent rule. This evidence covers touch identity and affordability, not a final repair implementation. Recommendation: bind the pending touch to site, HP/quote and gesture; if they change, keep the button usable for a new touch and never charge on stale release. Retain the insufficient-stock and cold-save controls. No engine or PR edits.
+
+Reproduce: bash run.sh IMPORTED_HAVENLINELEVEL1 --funded and again with --limited.
