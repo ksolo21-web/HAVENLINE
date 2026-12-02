@@ -1,357 +1,111 @@
 {
   "entries": {
-    "qa_field_auto_gates.gd": {
-      "status": "expected_fail",
-      "reason": "A marked disposable profile is required.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_counter.gd": {
-      "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Invalid access to property or key 'river' on a base object of type 'Nil'.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_environment.gd": {
-      "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Invalid access to property or key 'fuel' on a base object of type 'Dictionary'.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_inventory.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: accept overloaded pickup stress-fuel-0",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_lakeshore.gd": {
-      "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Invalid access to property or key 'encounters' on a base object of type 'Node3D (Fixture)'.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_pack_bounds.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: fuel uses the available shelf space at baseline zoom",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_processors.gd": {
-      "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Invalid access to property or key 'encounters' on a base object of type 'Node3D (Fixture)'.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_progression.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: v5 partial expansion and earned camp migrate, survivor 0",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_purchase_scene.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: Paid axes upgrade equips ten tools",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_stock_limits.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: fuel unique payment unit",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_field_survivor.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: Worker audit needs a marked disposable Level 1 profile.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_mining_return.gd": {
-      "status": "expected_fail",
-      "reason": "{\"checks\":{\"coal registered in real streamed districts\":true,\"historical loose bundles remain collectible exactly once\":true,\"legacy starter and unloaded quarry restored at five seconds\":false,\"legacy three-bundle source ground restored without retroactive reward\":false,\"metal registered in real streamed districts\":true,\"short saved timers retained\":true,\"slate registered in real streamed districts\":true,\"starter-stone both yields enter typed inventory only once\":true,\"starter-stone final contact releases four sections and clears intact source\":true,\"starter-stone first contact leaves the yield in the bank\":true,\"starter-stone first pick contact\":true,\"starter-stone five playable seconds incl reload\":true,\"starter-stone one return with original drops\":true,\"starter-stone one strike restored on real face\":true,\"starter-stone one typed scarcity yield\":true,\"starter-stone partial ledger restored\":true,\"starter-stone restored full collider\":true,\"starter-stone second contact leaves the yield in the bank\":true,\"starter-stone second fresh three-hit scarcity yield\":true,\"starter-stone stored balance unchanged\":true,\"starter-stone two remaining pick contacts\":true,\"starter-stone unhittable with collision off until availability\":true,\"starter-stone visible growing bank before reopening\":true,\"stone and all three distant minerals catalogued\":true,\"stone registered in real streamed districts\":true,\"world1/-7/-7/stone/1 both yields enter typed inventory only once\":true,\"world1/-7/-7/stone/1 cooldown continues across real streaming\":true,\"world1/-7/-7/stone/1 final contact releases four sections and clears intact source\":true,\"world1/-7/-7/stone/1 first contact leaves the yield in the bank\":true,\"world1/-7/-7/stone/1 first pick contact\":true,\"world1/-7/-7/stone/1 five playable seconds incl reload\":true,\"world1/-7/-7/stone/1 one return with original drops\":true,\"world1/-7/-7/stone/1 one strike restored on real face\":true,\"world1/-7/-7/stone/1 one typed scarcity yield\":true,\"world1/-7/-7/stone/1 partial ledger restored\":true,\"world1/-7/-7/stone/1 restored full collider\":true,\"world1/-7/-7/stone/1 second contact leaves the yield in the bank\":true,\"world1/-7/-7/stone/1 second fresh three-hit scarcity yield\":true,\"world1/-7/-7/stone/1 stored balance unchanged\":true,\"world1/-7/-7/stone/1 two remaining pick contacts\":true,\"world1/-7/-7/stone/1 unhittable with collision off until availability\":true,\"world1/-7/-7/stone/1 unloads partially worked face\":true,\"world1/-7/-7/stone/1 visible growing bank before reopening\":true,\"world1/4/-1/metal/0 both yields enter typed inventory only once\":true,\"world1/4/-1/metal/0 cooldown continues across real streaming\":true,\"world1/4/-1/metal/0 final contact releases four sections and clears intact source\":true,\"world1/4/-1/metal/0 first contact leaves the yield in the bank\":true,\"world1/4/-1/metal/0 first pick contact\":true,\"world1/4/-1/metal/0 five playable seconds incl reload\":true,\"world1/4/-1/metal/0 one return with original drops\":true,\"world1/4/-1/metal/0 one strike restored on real face\":true,\"world1/4/-1/metal/0 one typed scarcity yield\":true,\"world1/4/-1/metal/0 partial ledger restored\":true,\"world1/4/-1/metal/0 restored full collider\":true,\"world1/4/-1/metal/0 second contact leaves the yield in the bank\":true,\"world1/4/-1/metal/0 second fresh three-hit scarcity yield\":true,\"world1/4/-1/metal/0 stored balance unchanged\":true,\"world1/4/-1/metal/0 two remaining pick contacts\":true,\"world1/4/-1/metal/0 unhittable with collision off until availability\":true,\"world1/4/-1/metal/0 unloads partially worked face\":true,\"world1/4/-1/metal/0 visible growing bank before reopening\":true,\"world1/6/0/slate/0 both yields enter typed inventory only once\":true,\"world1/6/0/slate/0 cooldown continues across real streaming\":true,\"world1/6/0/slate/0 final contact releases four sections and clears intact source\":true,\"world1/6/0/slate/0 first contact leaves the yield in the bank\":true,\"world1/6/0/slate/0 first pick contact\":true,\"world1/6/0/slate/0 five playable seconds incl reload\":true,\"world1/6/0/slate/0 one return with original drops\":true,\"world1/6/0/slate/0 one strike restored on real face\":true,\"world1/6/0/slate/0 one typed scarcity yield\":true,\"world1/6/0/slate/0 partial ledger restored\":true,\"world1/6/0/slate/0 restored full collider\":true,\"world1/6/0/slate/0 second contact leaves the yield in the bank\":true,\"world1/6/0/slate/0 second fresh three-hit scarcity yield\":true,\"world1/6/0/slate/0 stored balance unchanged\":true,\"world1/6/0/slate/0 two remaining pick contacts\":true,\"world1/6/0/slate/0 unhittable with collision off until availability\":true,\"world1/6/0/slate/0 unloads partially worked face\":true,\"world1/6/0/slate/0 visible growing bank before reopening\":true,\"world1/7/-1/coal/0 both yields enter typed inventory only once\":false,\"world1/7/-1/coal/0 cooldown continues across real streaming\":true,\"world1/7/-1/coal/0 final contact releases four sections and clears intact source\":true,\"world1/7/-1/coal/0 first contact leaves the yield in the bank\":true,\"world1/7/-1/coal/0 first pick contact\":true,\"world1/7/-1/coal/0 five playable seconds incl reload\":true,\"world1/7/-1/coal/0 one return with original drops\":true,\"world1/7/-1/coal/0 one strike restored on real face\":true,\"world1/7/-1/coal/0 one typed scarcity yield\":false,\"world1/7/-1/coal/0 partial ledger restored\":true,\"world1/7/-1/coal/0 restored full collider\":true,\"world1/7/-1/coal/0 second contact leaves the yield in the bank\":true,\"world1/7/-1/coal/0 second fresh three-hit scarcity yield\":false,\"world1/7/-1/coal/0 stored balance unchanged\":true,\"world1/7/-1/coal/0 two remaining pick contacts\":true,\"world1/7/-1/coal/0 unhittable with collision off until availability\":true,\"world1/7/-1/coal/0 unloads partially worked face\":true,\"world1/7/-1/coal/0 visible growing bank before reopening\":true,\"writes legacy mine timers to disposable save\":true,\"writes short timers to disposable save\":true},\"evidence\":{\"starter-stone\":{\"at\":\"(-6.0, 0.0, 3.0)\",\"available_at_tick\":300,\"first_yield_ids\":[\"stone-1\",\"stone-2\",\"stone-3\",\"stone-4\",\"stone-5\",\"stone-6\"],\"initial_seconds\":5.0,\"kind\":\"stone\",\"natural_contacts\":[1,2],\"restored_before_available\":true,\"return_mesh_visible\":true,\"saved_remaining\":3.46666666666667,\"second_yield_ids\":[\"stone-18\",\"stone-19\",\"stone-20\",\"stone-21\",\"stone-22\",\"stone-23\"],\"streamed_away\":false},\"world1/-7/-7/stone/1\":{\"at\":\"(-201.0791, 0.0, -218.6376)\",\"available_at_tick\":300,\"first_yield_ids\":[\"stone-27\",\"stone-28\",\"stone-29\",\"stone-30\",\"stone-31\",\"stone-32\"],\"initial_seconds\":5.0,\"kind\":\"stone\",\"natural_contacts\":[1,2],\"restored_before_available\":true,\"return_mesh_visible\":true,\"saved_remaining\":3.46666666666667,\"second_yield_ids\":[\"stone-33\",\"stone-34\",\"stone-35\",\"stone-36\",\"stone-37\",\"stone-38\"],\"streamed_away\":true},\"world1/4/-1/metal/0\":{\"at\":\"(141.3579, 0.0, -5.61496)\",\"available_at_tick\":300,\"first_yield_ids\":[\"metal-39\",\"metal-40\",\"metal-41\",\"metal-42\",\"metal-43\",\"metal-44\",\"metal-45\",\"metal-46\"],\"initial_seconds\":5.0,\"kind\":\"metal\",\"natural_contacts\":[1,2],\"restored_before_available\":true,\"return_mesh_visible\":true,\"saved_remaining\":3.46666666666667,\"second_yield_ids\":[\"metal-50\",\"metal-51\",\"metal-52\",\"metal-53\",\"metal-54\",\"metal-55\",\"metal-56\",\"metal-57\"],\"streamed_away\":true},\"world1/6/0/slate/0\":{\"at\":\"(202.0679, 0.0, 13.44948)\",\"available_at_tick\":300,\"first_yield_ids\":[\"slate-88\",\"slate-89\",\"slate-90\",\"slate-91\",\"slate-92\",\"slate-93\",\"slate-94\"],\"initial_seconds\":5.0,\"kind\":\"slate\",\"natural_contacts\":[1,2],\"restored_before_available\":true,\"return_mesh_visible\":true,\"saved_remaining\":3.46666666666667,\"second_yield_ids\":[\"slate-100\",\"slate-101\",\"slate-95\",\"slate-96\",\"slate-97\",\"slate-98\",\"slate-99\"],\"streamed_away\":true},\"world1/7/-1/coal/0\":{\"at\":\"(234.6527, 0.0, -7.720181)\",\"available_at_tick\":300,\"first_yield_ids\":[\"coal-64\",\"coal-65\",\"coal-66\",\"coal-67\",\"coal-68\",\"coal-69\",\"coal-70\",\"coal-72\"],\"initial_seconds\":5.0,\"kind\":\"coal\",\"natural_contacts\":[1,2],\"restored_before_available\":true,\"return_mesh_visible\":true,\"saved_remaining\":3.46666666666667,\"second_yield_ids\":[\"coal-79\",\"coal-80\",\"coal-81\",\"coal-82\",\"coal-83\",\"coal-84\",\"coal-85\",\"coal-87\"],\"streamed_away\":true}},\"physics_hz\":60}",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_tree_return.gd": {
-      "status": "expected_fail",
-      "reason": "{\"checks\":{\"legacy loaded and unloaded wood capped to five\":true,\"legacy stone duration capped to five\":true,\"load prior save\":true,\"real remote pine selected\":true,\"starter-wood 5s elapsed\":true,\"starter-wood natural damaging contacts\":true,\"starter-wood one three-unit yield\":true,\"starter-wood return appears before available\":true,\"starter-wood stored quantities untouched\":true,\"typed quantities established through inventory API\":false,\"world1/3/-4/wood/1 5s elapsed\":true,\"world1/3/-4/wood/1 natural damaging contacts\":true,\"world1/3/-4/wood/1 one three-unit yield\":true,\"world1/3/-4/wood/1 return appears before available\":true,\"world1/3/-4/wood/1 stored quantities untouched\":true,\"world1/3/-4/wood/1 unload did not restart timer\":true},\"evidence\":{\"starter-wood\":{\"chips\":true,\"collected\":0,\"contact_events\":3,\"depletion_to_available_ticks\":300,\"fall_frame_seconds\":0.72,\"fell\":true,\"game_seconds\":5.0,\"loose\":3,\"matches_blade_position_and_travel\":true,\"return_visible\":true,\"stored\":{\"coal\":0,\"crude_oil\":0,\"fuel\":0,\"meat\":0,\"metal\":0,\"slate\":0,\"stone\":0,\"wood\":0},\"sway\":true,\"wall_seconds\":1.134558,\"yield_ids\":[\"wood-1\",\"wood-2\",\"wood-3\"]},\"world1/3/-4/wood/1\":{\"chips\":true,\"collected\":2,\"contact_events\":3,\"depletion_to_available_ticks\":300,\"fall_frame_seconds\":0.72,\"fell\":true,\"game_seconds\":5.0,\"loose\":1,\"matches_blade_position_and_travel\":true,\"return_visible\":true,\"stored\":{\"coal\":2,\"crude_oil\":0,\"fuel\":0,\"meat\":3,\"metal\":6,\"slate\":5,\"stone\":4,\"wood\":7},\"sway\":true,\"wall_seconds\":0.961743,\"yield_ids\":[\"wood-8\",\"wood-9\",\"wood-10\"]}},\"physics_hz\":60}",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "qa_world_lifecycle.gd": {
-      "status": "expected_fail",
-      "reason": "{\"audible_boss_tower_cue_starts\":{\"boss_arrival\":1,\"boss_defeat\":1,\"tower_fire\":1,\"tower_hit\":1},\"bosses\":97,\"checks\":{\"500_waves_camp_and_four_borders_have_room_and_clearance\":true,\"all_four_semantic_cues_started_on_actions\":true,\"boss_cannot_cross_third_perimeter\":true,\"boss_left_real_paw_imprints\":true,\"boss_model_health_hit_surface_and_real_paws\":true,\"corpse_retained_for_fall\":true,\"dead_actor_removed_from_orbit_and_pack\":true,\"dead_player_resumes_existing_recovery\":true,\"dedicated_boss_and_tower_cues_loaded\":true,\"each_formed_wave_rolls_its_own_boss\":true,\"exact_stone_timer_returns_actual_mesh\":true,\"forced_boss_wave\":true,\"forced_regular_wave\":true,\"full_cap_retries_without_boss_roll\":true,\"initial_wolves_have_track_registration\":true,\"invalid_saved_position_and_health_recover\":true,\"invalid_state_rejected_atomically\":true,\"json_lifecycle_resume\":true,\"legacy_v1_hp_0_migrates_once\":false,\"legacy_v1_hp_1_migrates_once\":false,\"legacy_v1_hp_2_migrates_once\":false,\"legacy_v1_hp_3_migrates_once\":false,\"legacy_v1_hp_4_migrates_once\":false,\"old_ground_loot_retired\":true,\"older_snapshot_no_position_keeps_start_state\":true,\"one_source_six_fresh_drops\":true,\"paid_tower_launches_authored_bolt_before_damage\":true,\"partial_source_survives_stream\":true,\"perimeter_expansion_synchronously_retires_encroaching_wolf\":true,\"pine_regrown_no_duplicate_loot\":true,\"regrown_round_new_loot\":true,\"repeated_depletion_cannot_grant_a_second_yield\":true,\"restored_actor_avoids_paid_closed_gate\":true,\"restored_fall_returns_home_alive\":true,\"returning_source_stays_unmineable_until_due\":true,\"sanctuary_cancels_windup_and_bite\":true,\"stone_hit_0\":true,\"stone_hit_1\":true,\"the_first_authored_bolt_deals_one_point_on_arrival\":false,\"third_hit_visual_depletion\":true,\"timer_while_unloaded\":true,\"tower_defeats_actual_alpha_and_credits_typed_meat_once\":true,\"tower_events_mark_launch_and_hit\":true,\"travel_while_pine_falling_resolves_once\":true,\"unpaid_tower_never_deals_damage\":true,\"version2_reopen_hp_0_and_fall\":true,\"version2_reopen_hp_1_and_fall\":true,\"version2_reopen_hp_2_and_fall\":true,\"version2_reopen_hp_3_and_fall\":true,\"version2_reopen_hp_4_and_fall\":true,\"wood_timer_held_until_due\":true},\"failed\":[\"the_first_authored_bolt_deals_one_point_on_arrival\",\"legacy_v1_hp_4_migrates_once\",\"legacy_v1_hp_3_migrates_once\",\"legacy_v1_hp_2_migrates_once\",\"legacy_v1_hp_1_migrates_once\",\"legacy_v1_hp_0_migrates_once\"],\"paw_marks_after\":6,\"paw_marks_before\":0,\"waves\":500}",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_approach_edges.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: Hearth east lip starts in motion",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_build15_economy_migration.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: unfunded old garage gets the new raw quote",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_build_offer_route.gd": {
-      "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Too few arguments for \"install()\" call. Expected at least 3 but received 2.",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_camp_arrival.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: launching an earned can does not claim that it landed",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_camp_layout.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: watchtower previews its physical destination",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_connected_camp_lines.gd": {
-      "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Invalid access to property or key 'wood' on a base object of type 'Dictionary'.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_conveyor_cash_retry.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: entered real pending public FIFO exchange",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_crew_haul.gd": {
-      "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Out of bounds get index '-9223372036854775807' (on base: 'PackedVector3Array')",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_field_audio_playback.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: step_snow reaches Master",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_field_clarity.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: fuel retains separate work label",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_field_market.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 2",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_field_minerals.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: existing native receipts and zero minerals",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
     "tests/qa_level1_completion.gd": {
       "status": "expected_fail",
-      "reason": "Use qa_level1_completion.py to create a disposable test profile.",
+      "category": "A",
+      "phase": "--settlement-qa=campaign-exit",
+      "diagnostic": "ERROR: W1-L01 exit accepts its nine paid offers and earned receipts without the owl, tower or drill",
+      "reason": "The live L1 exit still requires later equipment, processed stone and an owl hit; the corresponding save-loader change is under review in #126.",
       "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_mining_face.gd": {
-      "status": "expected_fail",
-      "reason": "MINING_REPLAY {\"at\":[-6.0,3.0],\"checks\":{\"bank reopens after 300 physical ticks\":true,\"contact-1 grants no stone\":true,\"contact-2 grants no stone\":true,\"four pieces cut from the original bank separate\":true,\"no second grant or retained collision during cooldown\":true,\"one physical break creates the full stone yield\":true,\"the player's automatic axes mine without an orbiting pickaxe\":true,\"three strikes from the original northern approach\":false,\"visible boulder and walking collision clear together\":true,\"walking over the actual drops banks each stone once\":true},\"display_size\":\"(64, 64)\",\"events\":{\"deplete_stone\":1,\"drop_stone\":1,\"regrow_stone\":1},\"frozen_reference\":\"25b4ec6/Docs/Design/ResourceTurnarounds/2026-11-23/reviewed-concepts/02-stone.png\",\"inventory\":{\"coal\":0,\"crude_oil\":0,\"fuel\":0,\"meat\":0,\"metal\":0,\"slate\":0,\"stone\":6,\"wood\":0},\"renderer\":\"\",\"source_at_release\":{\"bounds\":\"[P: (-0.743313, -0.218842, -0.833129), S: (1.539274, 0.889203, 1.61265)]\",\"collision_layer\":0,\"cut_chunks\":4,\"source_visible\":false,\"spawned_ids\":[\"stone-1\",\"stone-2\",\"stone-3\",\"stone-4\",\"stone-5\",\"stone-6\"]},\"source_id\":\"starter-stone\",\"ticks\":{\"break\":207,\"contact-1\":96,\"contact-2\":154,\"return\":507},\"working_position\":[-6.03232383728027,0.210830718278885]}",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_orbit.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 3",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_owl_contract.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: genuine_version9_paid_bundle_grandfathered",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_paid_conveyors.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 2",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_paid_workshops.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 2",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_personal_goods.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 2",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_player_carry_capacity.gd": {
-      "status": "expected_fail",
-      "reason": "Exceeded 240 seconds",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_production_balances.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: an old unserved receipt migrates onto its previous carrier",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_receiving_table.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 2",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_shelf_walk.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 2",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_snow_truck.gd": {
-      "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Invalid assignment of property or key 'attack_delay' with value of type 'float' on a base object of type 'Node3D (field_snow_truck.gd)'.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_staffed_ballista.gd": {
-      "status": "expected_fail",
-      "reason": "STAFFED_BALLISTA {\"checks\":{\"A fresh quarrel is seated before the next discharge\":true,\"Asset that leaves the stock is the displayed textured quarrel\":true,\"Bolt travels toward the live target before damage\":true,\"Both feet stay on the turning tread for a full revolution\":true,\"Both gloves follow the modeled controls while turning\":true,\"Bow has a two-limb silhouette wider than the operator\":true,\"Crew hips, chest and thighs stay behind the swept bow\":true,\"Crew works the stock while the next bolt loads\":true,\"Glove L stays within a gloved palm of the operating grip\":true,\"Glove R stays within a gloved palm of the operating grip\":true,\"No visible station, operator or fire before payment\":true,\"Purchased camp exposes an occupied open deck\":true,\"Purchased footings rise before the crew takes its station\":true,\"Real hit, contact flash and no duplicate damage\":false,\"Release originates at loaded bolt before the first travel tick\":true,\"See-through pass is attached to the operator's skinned surfaces\":true,\"Tower and launcher surfaces have no highlight pass or emission\":true},\"observed\":{\"glove_to_grip_L_m\":0.00000058400388525115,\"glove_to_grip_R_m\":0.000000533120157797384,\"max_glove_to_handle_across_traverse_m\":0.00000109257121039263,\"muzzle_error_m\":0.0,\"winding_hand_travel_m\":0.12370877712965}}",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_truck_quotes.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: old pending truck refunds every material once and opens the new raw quote",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_unattended_lines.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 2",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_worker_jobs.gd": {
-      "status": "expected_fail",
-      "reason": "Worker jobs jobs 9 checks; failures []",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_workshop_floor_access.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: wood remote player retains the matching raw material",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/qa_workshop_handoff.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 2",
-      "owner_pr": 126,
-      "added_date": "2026-12-02"
-    },
-    "tests/test_active_receiver_independent.gd": {
-      "status": "expected_fail",
-      "reason": "Godot exited 2",
-      "owner_pr": 124,
       "added_date": "2026-12-02"
     },
     "tests/test_compact_integrated_hud.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The compact integrated hud test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_field_dry_roundtrip.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The field dry roundtrip test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_gate_art_optin.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/test_gate_mechanics.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: moving body visual and collision align",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The gate art optin test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_hero_locomotion_preview.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The hero locomotion preview test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_integrated_disposable_opening.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The integrated disposable opening test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_integrated_manual_shore_route.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The integrated manual shore route test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_integrated_opening.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The integrated opening test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_integrated_tree_regrowth.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The integrated tree regrowth test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_loose_wood_contrast.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The loose wood contrast test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_manual_cast_input_preview.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The manual cast input preview test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     },
     "tests/test_manual_fishing_intent.gd": {
       "status": "expected_fail",
-      "reason": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/test_private_persistence.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: Supply exact disposable path; no file writes attempted",
-      "owner_pr": 124,
-      "added_date": "2026-12-02"
-    },
-    "tests/test_receiver_adapter.gd": {
-      "status": "expected_fail",
-      "reason": "ERROR: Required authorized disposable profile not present.",
-      "owner_pr": 124,
+      "category": "B",
+      "phase": "default",
+      "diagnostic": "SCRIPT ERROR: Parse Error: Preload file \"res://previews/loose_wood_contrast.gd\" does not exist.",
+      "reason": "The manual fishing intent test depends on the archived T07 opt-in preview; its replacement coverage needs a designer decision.",
+      "owner_pr": 132,
       "added_date": "2026-12-02"
     }
   }
