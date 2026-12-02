@@ -1,0 +1,22 @@
+{
+  "baseline": "5b05f3c58eff08c098fa0849c4b7849f1d84fb24",
+  "result": "11/11. Back followed by either application or window focus loss before the release discards the preview and disarms the touch, but Camp Move stays open. No debit or move from stale release; deliberate placement survives a separate-process reopen.",
+  "limits": "Injected engine notifications on desktop. The physical Android gesture dispatch sequence remains untested. No production changes.",
+  "tests": [
+    {
+      "focus loss disarms pending Place but leaves panel open 1005": true,
+      "focus loss disarms pending Place but leaves panel open 2017": true,
+      "fresh Place is possible after focus returns": true,
+      "held Place before notification 1005": true,
+      "held Place before notification 2017": true,
+      "legal cooker preview for notification 1005": true,
+      "legal cooker preview for notification 2017": true,
+      "new deliberate gesture moves once without a charge": true,
+      "stale release does not move or charge 1005": true,
+      "stale release does not move or charge 2017": true
+    },
+    {
+      "separate process recovers deliberate move and single existing receipt": true
+    }
+  ]
+}
