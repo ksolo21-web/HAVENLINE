@@ -1,7 +1,7 @@
 extends Node3D
 ## Character 1's visible rig for the existing survivor. The survivor owns its
 ## route, tools and receipts even while its original body is hidden.
-const Character = preload("res://assets/characters/Character1Fresh.glb")
+const Character = preload("res://assets/characters/Character1CoatA190.glb")
 const Motion = preload("res://field_character_motion.gd")
 const WorkSwing = preload("res://forester_work_swing.gd")
 const AXE_GRIPS := [Vector3(.392,-.19,0.), Vector3(.447,-.73,0.)]

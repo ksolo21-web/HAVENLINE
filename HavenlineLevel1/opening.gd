@@ -121,7 +121,7 @@ func create_opening_hud() -> OpeningHUD:
 	return OpeningHUD.new()
 
 func opening_character_scene() -> PackedScene:
-	return load("res://assets/characters/Character1.glb") as PackedScene
+	return load("res://assets/characters/Character1CoatA190.glb") as PackedScene
 
 func _ready() -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
