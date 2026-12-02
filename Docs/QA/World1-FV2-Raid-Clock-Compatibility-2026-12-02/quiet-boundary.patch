@@ -1,0 +1,24 @@
+--- a/HavenlineLevel1/field_raid_director.gd
++++ b/HavenlineLevel1/field_raid_director.gd
+@@ -3,9 +3,10 @@
+ 
+ const WARNING_SECONDS := 300.
+ const FIRST_WARNING_AFTER := 1200.
+-const REPEAT_MIN_WAIT := 2400.
+-const REPEAT_MAX_WAIT := 3300.
++const REPEAT_MIN_WAIT := 2100.
++const REPEAT_MAX_WAIT := 3000.
+ const FAILED_WAIT := 3300.
++const RESTORE_QUIET_MAX := 3300. # Historical valid saved times and unchanged failed-raid wait.
+ const ATTACK_SECONDS := 105.
+ const AWAY_DISTANCE := 24.
+ const MAX_HP := {
+@@ -145,7 +146,7 @@
+ 			return false
+ 	match data.phase:
+ 		"quiet":
+-			if data.get("entrance") != "" or data.seconds_left > REPEAT_MAX_WAIT or data.breaches:
++			if data.get("entrance") != "" or data.seconds_left > RESTORE_QUIET_MAX or data.breaches:
+ 				return false
+ 		"warning":
+ 			if data.get("entrance") not in ENTRANCES or data.seconds_left > WARNING_SECONDS or data.breaches:
