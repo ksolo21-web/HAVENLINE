@@ -1,0 +1,67 @@
+--- a/HavenlineLevel1/field_raid_notice.gd
++++ b/HavenlineLevel1/field_raid_notice.gd
+@@ -5,6 +5,8 @@
+ var notice := Label.new()
+ var repair := Button.new()
+ var repair_finger := -1
++var repair_target_id := ""
++var repair_touch_target := ""
+ 
+ func _ready() -> void:
+ 	name = "CampRaidHUD"
+@@ -25,7 +27,7 @@
+ 	notice.modulate = Color("#fff2dd")
+ 	panel.add_child(notice)
+ 	panel.hide()
+-	repair.focus_mode = Control.FOCUS_NONE
++	repair.focus_mode = Control.FOCUS_ALL
+ 	repair.add_theme_font_override("font", Typeface)
+ 	repair.add_theme_font_size_override("font_size", 22)
+ 	add_child(repair)
+@@ -52,16 +54,23 @@
+ 	if event.index==repair_finger:
+ 		if event is InputEventScreenTouch and (not event.pressed or event.canceled):
+ 			repair_finger=-1
+-			if not event.canceled and repair.is_visible_in_tree() and not repair.disabled and repair.get_global_rect().has_point(event.position):
++			var armed := repair_touch_target
++			repair_touch_target = ""
++			if not armed.is_empty() and armed == repair_target_id and not event.canceled and repair.is_visible_in_tree() and not repair.disabled and repair.get_global_rect().has_point(event.position):
+ 				repair.pressed.emit()
+ 		return true
+ 	if event is InputEventScreenTouch and event.pressed and not event.canceled and repair_finger==-1:
+ 		if repair.is_visible_in_tree() and not repair.disabled and repair.get_global_rect().has_point(event.position):
+ 			repair_finger=event.index
++			repair_touch_target=repair_target_id
+ 			return true
+ 	return false
+ 
+-func display(text: String, repair_text: String, can_repair: bool) -> void:
++func display(text: String, repair_text: String, can_repair: bool, target_id: String) -> void:
++	if repair_target_id != target_id or not can_repair:
++		if repair.has_focus(): repair.release_focus()
++		repair_touch_target = ""
++	repair_target_id = target_id
+ 	if notice.text != text or repair.visible == repair_text.is_empty():
+ 		_reflow()
+ 	if notice.text != text:
+@@ -71,3 +80,9 @@
+ 	repair.accessibility_name = repair_text
+ 	repair.visible = not repair_text.is_empty()
+ 	repair.disabled = not can_repair
++func _unhandled_key_input(event: InputEvent) -> void:
++	if not event is InputEventKey or not event.pressed or event.echo: return
++	if event.keycode != KEY_TAB or event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed: return
++	if not repair.is_visible_in_tree() or repair.disabled or get_viewport().gui_get_focus_owner(): return
++	repair.grab_focus()
++	get_viewport().set_input_as_handled()
+--- a/HavenlineLevel1/field_raid_sites.gd
++++ b/HavenlineLevel1/field_raid_sites.gd
+@@ -176,7 +176,7 @@
+ 	_set_repair_pad(id, bill)
+ 	var verb := "Rebuild " if director.is_down(id) and id in BUILDINGS else "Repair "
+ 	var quote := verb + title(id) if not id.is_empty() else ""
+-	notice.display(text, quote, _nearby_repair_valid(id, bill))
++	notice.display(text, quote, _nearby_repair_valid(id, bill), id)
+ 
+ func _repair_pressed() -> void:
+ 	repair(repair_target)
