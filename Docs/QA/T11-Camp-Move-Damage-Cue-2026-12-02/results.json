@@ -1,0 +1,30 @@
+{
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "candidate_base": "5b05f3c58eff08c098fa0849c4b7849f1d84fb24",
+  "font_git_blob": "082c76327d21d663948c8ccd2271fa527bd0c145",
+  "checks": {
+    "announces health without intercepting pointer": true,
+    "captions off numeric feedback": true,
+    "closing clears without delayed modal replay": true,
+    "cue expires while modal stays open": true,
+    "damage inside safe rect with raid and Place (336.0, 680.0)": true,
+    "damage inside safe rect with raid and Place (490.0, 780.0)": true,
+    "damage inside safe rect with raid and Place (648.0, 790.0)": true,
+    "damage inside safe rect with raid and Place (890.0, 510.0)": true,
+    "fatal hit leaves fall feedback ownership alone": true,
+    "feedback never disarms placement": true,
+    "inactive starts clear": true,
+    "inactive stays clear on damage": true,
+    "modal caption shows damage and health": true,
+    "one modal label coexists with raid banner": true,
+    "reopening does not replay the previous hit": true,
+    "subsequent hit reuses label": true,
+    "zero damage ignored": true
+  },
+  "sha256": {
+    "damage-cue.patch": "2fa2aa5d951a26d18ac0261acce7f09782728623d90dc9cf3f02099d7d7faf7e",
+    "HavenlineLevel1/probe.gd": "8cf9ebefee717553107ddb2774e73c60ff467fc21e32d5beb9edd58ad5e72183",
+    "three.patch": "7b2a175903f28eead7c4b29bfbe80682bb810431357c9cd968103e933de52bd0",
+    "proof.log": "176a6105b8883a4d942b0dfe3d408579673500cae19d30556384105e4e5105ce"
+  }
+}
