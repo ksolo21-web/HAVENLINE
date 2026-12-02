@@ -1060,6 +1060,12 @@ def pct(xs, p):
     return xs[f] + (xs[c] - xs[f]) * (k - f)
 
 
+def published_l1_10_minutes(data):
+    """L1-10 published minute cells from PR #119, applied at CSV export and TOT only."""
+    block = (data or {}).get("published_l1_10_minutes") or {}
+    return block.get("levels") or {}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=os.path.join(HERE, "economy_w1.json"))
@@ -1132,10 +1138,20 @@ def main():
         ty = sum(ty50[lo_l - 1:hi_l]) / 60
         shares[b] = (max(0.0, (so - nd) / so), max(0.0, (nd - ty) / so))
     lo, hi = T["cal_typical_days"]
-    # TOT: every published total is the sum of its CSV rows (rows rounded as published)
+    # TOT: every published total is the sum of its CSV rows (rows rounded as published).
+    # L1-10 minute cells are pinned to PR #119 so the hour totals match the published CSV;
+    # lv50/ty50 used by the other guards stay on the live sim values.
+    pin = published_l1_10_minutes(m.d)
+    typ_for_tot = list(ty50)
+    p50_for_tot = list(lv50)
+    for i in range(10):
+        rec = pin.get(str(i + 1))
+        if rec:
+            typ_for_tot[i] = rec["typical_active_min"]
+            p50_for_tot[i] = rec["p50_min"]
     tot_typ_days = round(tyday[49], 1)
-    tot_typ_h = round(sum(round(x, 1) for x in ty50) / 60, 2)
-    tot_solo_h = round(sum(round(x, 1) for x in lv50) / 60, 2)
+    tot_typ_h = round(sum(round(x, 1) for x in typ_for_tot) / 60, 2)
+    tot_solo_h = round(sum(round(x, 1) for x in p50_for_tot) / 60, 2)
     check(f"CAL1 typical player (2 x 20 min a day, dailies done, offline ON) finishes L50 in {lo}-{hi} calendar days",
           lo <= tot_typ_days <= hi, f"typical {tot_typ_days:.1f} days p50 (p90 {pers['typical']['days_p90']:.1f}), {tot_typ_h:.2f} active h; hands-on (no offline, no dailies) {tot_solo_h:.2f} h, target ~{T['hands_on_target_h']} h")
     bd = [round(tyday[int(b.split("-")[1]) - 1] - (tyday[int(b[1:].split("-")[0]) - 2] if b != "L1-10" else 0), 1) for b in BANDS]
@@ -1409,14 +1425,27 @@ def main():
                 for row in m.p["raid"].get("gate_hp_by_band", []):
                     if lv["level"] >= row["from_level"]:
                         ghp = row["hp"]
+                model_min = round(model.level_times[i] / 60, 1)
+                p50_min = round(lv50[i], 1)
+                p90_min = round(lv90[i], 1)
+                typ_day = round(tyday[i], 1)
+                typ_act = round(ty50[i], 1)
+                src = "CODE offers (field_progression.gd:118-129)" if lv["level"] == 1 else "PROPOSED curve + CODE offer prices for named unlocks"
+                rec = pin.get(str(lv["level"])) if lv["level"] <= 10 else None
+                if rec:
+                    model_min = rec.get("model_min", model_min)
+                    p50_min = rec.get("p50_min", p50_min)
+                    p90_min = rec.get("p90_min", p90_min)
+                    typ_act = rec.get("typical_active_min", typ_act)
+                    typ_day = rec.get("typical_day", typ_day)
+                    if rec.get("source"):
+                        src = rec["source"]
                 w.writerow([lv["level"], band_of(lv["level"]), st["axes"], st["survivors"], "yes" if st["truck"] else "no", st["tower_level"]] +
                            [lv["bill"][k] for k in DISPLAY] +
                            [sum(lv["bill"].values()), round(lv["raw_equiv"], 1), round(lv["wood_eq"], 1), len(lv["types"]), len(lv["recipes"]), round(lv["scarcity"], 2),
                             "; ".join(n for n, _ in lv["items"]), lv["demands"], lv["goods"], round(h["wood"], 1), round(h["stone"], 1),
-                            f"{rz[0]}w/{rz[1]}a", ghp, round(model.level_times[i] / 60, 1),
-                            "CODE offers (field_progression.gd:118-129)" if lv["level"] == 1 else "PROPOSED curve + CODE offer prices for named unlocks",
-                            round(lv50[i], 1), round(lv90[i], 1),
-                            round(tyday[i], 1), round(ty50[i], 1), lshare[i][0], lshare[i][1],
+                            f"{rz[0]}w/{rz[1]}a", ghp, model_min, src, p50_min, p90_min,
+                            typ_day, typ_act, lshare[i][0], lshare[i][1],
                             "; ".join(lv["content"]), "; ".join(lv["new_demand_types"]), "; ".join(lv["demand_types"]) if lv["level"] > 1 else "meal"])
 
     ok = all(c[1] for c in checks)

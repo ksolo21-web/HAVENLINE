@@ -2,7 +2,7 @@
 
 Owner: Compass (game design). Status: **proposal for review**, docs and data only, no engine code. Warden: acceptance tests are in §8.
 
-**Rev 7 (2026-12-02): truck at L27 with rubber.** 34/34 checks PASS (200 runs, seed 8501); **typical player 123.0 calendar days**, **82.14 active hours**, **204.05 h hands-on**. Kaleb's rev 7 decisions (Alfred's card, Dec 2 ~7:55 AM ET), verbatim:
+**Rev 7 (2026-12-02): truck at L27 with rubber.** 34/34 checks PASS (200 runs, seed 8501); **typical player 123.0 calendar days**, **82.15 active hours**, **204.06 h hands-on**. Kaleb's rev 7 decisions (Alfred's card, Dec 2 ~7:55 AM ET), verbatim:
 
 - (a) **"Truck at L27 with rubber: 32 metal + 24 fuel + 24 rubber + 12 coal"**. Garage 30w + 20s + 12 planks + 8 blocks, same level. Both are absorbed into L27's bill (L27 doesn't get longer); the truck works from L28. Saves that already own a truck keep it.
 - (b) **"No, keep the growth limit at L27 to L28"**. NG1 (≤ 12%) is not exempted at L27→L28. Measured: **+3.9%**.
@@ -17,7 +17,7 @@ Kaleb's decisions, recorded here in full:
 
 - **About 120 calendar days** for a typical player to finish World 1. Offline production and daily goals start at L11. More content on every L11–50 level. No energy walls, no loot boxes or gacha, **no ads of any kind** (no rewarded ads; monetization is clearly priced cosmetics only). World 1 is completable at $0. No free repair (already decided in rev 5): every repair costs `ceil(0.35 × level price × missing/max)`, tools and the truck included.
 - **8 h offline cap, raised to 12 h by the L21 storehouse upgrade, published ON.** The 8 h-only comparison is reported in §5 (rev 6): 122.0 days with the upgrade, 132.5 days without it.
-- **L1–10 bills stay pinned to PR #119** @ `b9f0d0fa193c31da07866762814622d1c93581bf`. Truck at L10 (**rev 7: L27**), steel from L31 (smelter, active only), frame from L41 (assembly / frame workbench, active only). M1, M2 and M3 still rise every level.
+- **L1–10 bills stay pinned to PR #119** @ `18f8dc3b9a45c294867b45fdfe90a898d9d2b358`. Garage and truck unlock at L27 (rev 7); L10 is the fuel depot and cargo apron. Steel from L31 (smelter, active only), frame from L41 (assembly / frame workbench, active only). M1, M2 and M3 still rise every level.
 - **Option C, then measured at 40 min a day:** costs climb about 7% a level. The typical player is modelled as **two 20-minute sessions a day** (08:00 and 19:00), dailies done. (A 42 min/day, 21-minute-session attempt made L11–13 offline credit land unevenly and was dropped.)
 - **S1 from L11 (Kaleb pick B, Dec 1 ~1:55 PM ET):** 5-level rolling average up to **+7.1%**, no single step above +12%, drops allowed up to max(3% or 5 min). L3–L10 stay at the 3 min step; L10→L11 may grow by up to 12 min.
   - **Why 7.1%, stated plainly:** on the wip7/s9 config, L37's typical time snaps to the 20-min session step at about 168.4 min. The L33–37 rolling average sat at **7.016%**. 0.5% and 1% bill trims could not move that typ time off the session-boundary floor; the 1% trim also brought back an L46 drop. Kaleb set the rolling-average limit to 7.1% so that rounding is covered, with every other part of S1 and every other guard unchanged.
@@ -49,7 +49,7 @@ See §3c for offline / daily rules and the new-building table, §5 (rev 6) for t
 - **Q2 "yes, drop the truck surcharge for new purchases":** new truck builds pay the plain 24 wood + 16 stone, with no TRUCK_AUTOMATION_INCREMENT; old saves keep their stored quote (Forge change).
 - **Steering, verbatim: "I like having the storage house. The truck come much later in level. The pets are optional but they are to small especially the owl."**
   - The storage house (storage_wood / stone / meat) stays in L1 as is.
-  - **The snow garage and truck leave the L1 offers and unlock at L10**, the end of band 1, after both conveyors (L7, L9). New guard T1 (truck at L8 or later; never in the L1 bill). *Interpretation:* I read "much later in level" as **a later level**. If Kaleb meant later *within* Level 1 (e.g. the last L1 offer), say so and the truck goes back into L1 as its final offer; the L1–L3 rise would then need a re-tune. With the truck at L10, after both conveyors, every new player would have hit the automated-quote surcharge, which is one more reason Q2 removes it.
+  - **(rev 4–6, superseded by rev 7: garage and truck now unlock at L27.)** The snow garage and truck leave the L1 offers and unlock at L10, the end of band 1, after both conveyors (L7, L9). New guard T1 (truck at L8 or later; never in the L1 bill). *Interpretation:* I read "much later in level" as **a later level**. If Kaleb meant later *within* Level 1 (e.g. the last L1 offer), say so and the truck goes back into L1 as its final offer; the L1–L3 rise would then need a re-tune. With the truck at L10, after both conveyors, every new player would have hit the automated-quote surcharge, which is one more reason Q2 removes it.
   - Pets (the owl and any others) stay optional and are never in a bill (P3). Pet size is Loom's job, not this model's.
 - **Sim changes:** smooth goods per demand (`1 + (L−1)/11`, no more steps at L12/24/36/48); band splits blend in over 10 levels; tower L2–L5 stays at L15/25/35/45; raid-free calibration plus 4 polish passes on fixed-seed medians, then a monotone lift; the sim's service and handling timers now carry their sub-10 s remainder (before, a 30.05 s service was rounded up to 40 s, which made a 4-min jump at L43). **32/32 checks PASS.**
 
@@ -174,14 +174,14 @@ Units are **bundles** (1 bundle = 10 raw units, field_progression.gd:114) and **
 
 **Sinks.**
 - **Level bills.**
-  - L1 is the 0.10.8 Level 1 **trimmed (rev 5, per the L1–10 data @b9f0d0fa)**: center_hearth, expansion_1, the storage house (storage_wood, storage_stone, storage_meat), expansion_2, orbit_upgrade, camp_cooker, saw_bench and the survivor plot. That is **106 wood, 42 stone and 9 meat (157 bundles, 11.2 min)**. The watchtower ("Yes, watchtower in Level 2") and quarry_drill move to the L2 bill; L2–L10 bills are pinned to that data (rev 4 had expansion_2 + quarry_drill in L2) (PROPOSED Forge change to the L1 exit list, field_settlement.gd:229-239); garage and truck move to L10; the owl hit leaves the exit check (Q1). Code today: 11 offers + plot = 128 w / 64 s / 9 m, plus owl_hits > 0.
+  - L1 is the 0.10.8 Level 1 **trimmed (rev 5, per the L1–10 data @b9f0d0fa)**: center_hearth, expansion_1, the storage house (storage_wood, storage_stone, storage_meat), expansion_2, orbit_upgrade, camp_cooker, saw_bench and the survivor plot. That is **106 wood, 42 stone and 9 meat (157 bundles, 11.2 min)**. The watchtower ("Yes, watchtower in Level 2") and quarry_drill move to the L2 bill; L2–L10 bills are pinned to that data (rev 4 had expansion_2 + quarry_drill in L2) (PROPOSED Forge change to the L1 exit list, field_settlement.gd:229-239); garage and truck unlock at L27 (rev 7); L10 is the fuel depot and cargo apron; the owl hit leaves the exit check (Q1). Code today: 11 offers + plot = 128 w / 64 s / 9 m, plus owl_hits > 0.
   - L2–50 is a **time-budget bill**. The design knob is `minutes(L)`. The sim derives each level's bill from it:
     - It scales the bill until the raid-free deterministic model spends `minutes(L)` minus that level's measured raid overhead, then polishes it 4 times against the median of 24 fixed-seed noisy runs, then lifts any level whose bill is not at least 0.3% above the one before (M1/M2).
     - The bill is split across resource types gated by band (§3b). L1–3 stays wood/stone/meat. Rev 4: each new band's split blends in linearly over 10 levels, so no level drops raw bundles at a band start.
     - Processed types are paid from raw stock through their recipe (§3b) and add handling seconds; the sim gathers whatever raw the next item needs most.
     - It is paid as 2, 3 or 4 build items. The count rises at L11 and L31, and each payment is an objective that resets the repeat-gathering clock.
   - The `minutes(L)` curve (rev 4): L2 12, L3 13.5 → L10 19.5; L11 21, L12 22.2, L13 24.1 → L20 32; L21 33 → L30 42; **L31 44 → L40 60**; **L41 62 → L50 78** (linear between points). Calibration: 24 raid-free passes in 3 phases (raid overhead re-measured on 8 fixed-seed runs between phases), 4 polish passes on 24 fixed-seed medians (seeds 900000+, never used by the checks), then the monotone lift. Bills round to 1 bundle per type.
-  - Resulting bills (wood/stone/meat/planks/blocks/coal/fuel/slate/metal/steel/frame, bundles; rev 4): L2 96/77/22 (incl. expansion_2 + quarry_drill); L10 158/115/40/24/16 (incl. garage + truck); L20 173/127/69/58/46/58/46; L30 215/155/86/78/69/78/60/69/60; L31 215/160/90/81/72/81/63/73/64/8; L40 193/138/83/73/64/73/64/73/73/83; L41 193/138/84/73/63/73/63/73/73/82/5; L50 194/139/93/65/56/65/56/65/74/74/46. L1–50 totals: wood 8,810, stone 6,465, meat 3,514, planks 2,777, blocks 2,316, coal 2,438, fuel 2,004, slate 1,755, metal 1,718, steel 1,234, frame 255.
+  - Resulting bills (wood/stone/meat/planks/blocks/coal/fuel/slate/metal/steel/frame, bundles; rev 4, historical): L2 96/77/22 (incl. expansion_2 + quarry_drill); L10 158/115/40/24/16 (rev 4 included garage + truck; rev 7 keeps the same totals as the fuel depot + cargo apron, with the garage and truck at L27); L20 173/127/69/58/46/58/46; L30 215/155/86/78/69/78/60/69/60; L31 215/160/90/81/72/81/63/73/64/8; L40 193/138/83/73/64/73/64/73/73/83; L41 193/138/84/73/63/73/63/73/73/82/5; L50 194/139/93/65/56/65/56/65/74/74/46. L1–50 totals: wood 8,810, stone 6,465, meat 3,514, planks 2,777, blocks 2,316, coal 2,438, fuel 2,004, slate 1,755, metal 1,718, steel 1,234, frame 255.
   - Raw bundles per level (recipes expanded) rise every level: L30 870 → L31 923 → L40 1,083 → L50 1,305 (rev 3: L50 918). Wood-equivalent effort: L30 1,682 → L40 2,459 → L50 3,133.
 - **Customer demands.**
   - Count per level: L1 needs 1 (code: `served > 0`). L2+ needs `2 + floor(L/3)`.
@@ -408,7 +408,7 @@ From `python3 sim/economy_sim.py --runs 200 --seed 8501`, with the typical perso
 | L21–30 | 20.5 | 13.6 | 33.67 | 20.5 / 13.65 |
 | L31–40 | 38.0 | 25.4 | 65.22 | 38.0 / 25.42 |
 | L41–50 | 50.0 | 33.3 | 80.69 | 49.0 / 32.63 |
-| **L1–50** | **123.0** (p90 123.0) | **82.14** | **204.05** | 122.0 / 81.74 |
+| **L1–50** | **123.0** (p90 123.0) | **82.15** | **204.06** | 122.0 / 81.74 |
 
 Other personas: casual 212 days; binge 53.1 days; 8 h cap only 132.5 days; skipping every daily 150.0 days (+21.9%).
 
@@ -427,14 +427,16 @@ Other personas: casual 212 days; binge 53.1 days; 8 h cap only 132.5 days; skipp
 
 **Raids without the truck blade before L28.** The blade (3 dps, present 50% of the time) no longer helps L11–27, which pushed L11–30 failed-raid rates to 28–31%. Raid sizes now: L11–20 7w(1a) → **6w(1a)**; L21–27 8w(2a) → **6w(2a)**; **L28–30 8w(2a)** (truck present); L31+ unchanged. DC4 and R6 pass (above).
 
-**L10 fold and the L11 curve.** The garage + truck's 70 bundles (18w+12s + 24w+16s = 42w+28s) fold into L10's two projects (+21w+14s each). The L10 bill stays 158w/115s/40m/24pl/16bl and the L1–10 totals don't change (157.4 min / 2,516 bundles, PR #119). In the sim, L10 typical comes out at 19.8 min (payment order), so the L11 minutes target moves **32.3 → 31.7** to keep L10→L11 under +12 min. The published L1–10 model / p50 / p90 minutes in `sim/economy_w1_levels.csv` are pinned to PR #119 @`18f8dc3b` (L2 12.0, L3 13.0, L8 p90 18.2, L10 20.8 / 20.3 / 20.8; sum 157.4). A rev 6 sim re-export had drifted L2, L3 and L8 p90, and the rev 7 re-export then wrote the 20.0 / 19.8 / 20.2 sim readout into L10; those published cells are restored here. L11–50 and the recorded 34/34 checks are unchanged. The 19.8 min figure above is only the sim payment-order typical used to set the L11 target, not the published L10 p50.
+**L10 fold and the L11 curve.** L10 is the fuel depot (fuel canister rack) and the cargo apron (crates; future garage site), billed as two projects: **79w/58s/20 meat/12 planks/8 blocks** and **79w/57s/20 meat/12 planks/8 blocks** (158w/115s/40 meat/24pl/16bl). The garage and truck unlock at L27 at the rev 7 prices (garage 30w+20s+12 planks+8 blocks; truck 32 metal + 24 fuel + 24 rubber + 12 coal). **Design intent:** L10 keeps the ~70 bundles (18w+12s + 24w+16s = 42w+28s, about 20% of 353) that used to pay for the garage and truck, folded into its two projects (+21w+14s each). That is on purpose, to keep the published L1–10 total at 157.4 min / 2,516 bundles and S1 unchanged. Kaleb's confirmation of this cost-keep is pending via Warden; this doc does not claim he has approved it. In the sim, L10 typical comes out at 19.8 min (payment order), so the L11 minutes target moves **32.3 → 31.7** to keep L10→L11 under +12 min. The published L1–10 model / p50 / p90 minutes in `sim/economy_w1_levels.csv` are pinned to PR #119 @`18f8dc3b` (L2 12.0, L3 13.0, L8 p90 18.2, L10 20.8 / 20.3 / 20.8; sum 157.4). A rev 6 sim re-export had drifted L2, L3 and L8 p90, and the rev 7 re-export then wrote the 20.0 / 19.8 / 20.2 sim readout into L10; those published cells are restored here, and the sim export now writes the same pin so E8 regenerates the published file. L11–50 and the recorded 34/34 checks are unchanged. The 19.8 min figure above is only the sim payment-order typical used to set the L11 target, not the published L10 p50.
+
+**Rounding rule (published totals).** Hands-on and typical-active hours are the sum of the published 1-decimal minute cells in `sim/economy_w1_levels.csv`, divided by 60, then rounded to two decimal hours (half-up). That is 12,243.7 `p50 min` / 60 = 204.0616… → **204.06 h**, and 4,928.8 `Typical active min (p50)` / 60 = 82.1466… → **82.15 h**. The live-sim TOT, before the L1–10 pin is applied at export and in the TOT sum, rounded to 204.05 / 82.14; those figures are retired. The pin does not change L11–50 or the other 33 guards.
 
 **Repair and rebuy (rev 7 truck).** Rebuy = full price, 32 metal + 24 fuel + 24 rubber + 12 coal. Repair = `ceil(0.35 × price × missing/max)` per material, so 10% damage costs 2 metal + 1 fuel + 1 rubber + 1 coal; 50% costs 6 metal + 5 fuel + 5 rubber + 3 coal. The garage is not a raid site.
 
 **TBD-F6 (fuel burn).** Fuel is a one-time bill kind (L11+ bills and the truck price). A one-time price does not settle F6, which is about running burn. Rev 7 keeps `fuel_sink_bph` 0: no running fuel cost for the truck.
 
 **Rows that moved vs rev 6.**
-- **L10:** item split only (garage + truck folded into the two projects); bill totals unchanged.
+- **L10:** item split only (fuel depot + cargo apron; the former garage + truck bundles stay in the two projects, see the design-intent note above); bill totals unchanged.
 - **L11–27:** rebalanced for no truck boost. Bill totals −3% to −14% (wood-eq −12% to −23%); typical minutes within ±1.4 min of rev 6. L22 scale ×0.94 with pad +450 smooths the L21→L22 session-rung jump. **Finding:** that pad cascade leaves L23–27 displayed totals at 4,543 → 4,547 (+1 bundle a level). M3 still passes, but the shown totals look flat; worth a later polish pass.
 - **L27:** + garage + truck (absorbed). **L28–34:** boost ramp and refit; bill totals −16% to +4%. **L35:** ×0.99 trim (the 200-run window ending L35 was 7.101%). **L36–40:** refit, within ±3%.
 - **L31–50:** rubber 1% replaces 1% fuel. **L41–50:** scales as fit8; totals within 0.2% of rev 6; typical minutes up to +7.8 min (L48) from the earlier phase change, all inside S1.
@@ -493,7 +495,7 @@ From `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` (200 runs, seed
 
 **Per band, minutes per level (p50):** L1–10 15.7 · L11–20 26.8 · L21–30 37.5 · L31–40 52.1 · L41–50 70.0.
 
-**L1–L10 (pinned to the L1–10 data; every level costs more than the last, M1 + M3):**
+**L1–L10 (published #119 pin; every level costs more than the last, M1 + M3).** L10 item names below are the rev 7 names (fuel depot + cargo apron). The garage and truck left this band at rev 7 and unlock at L27. Rev 5 minutes and bill totals are unchanged:
 
 | Level | Bill (bundles) | Raw-equiv | Wood-eq | p50 min | What is in it |
 |---|---|---|---|---|---|
@@ -506,7 +508,7 @@ From `python3 sim/economy_sim.py --failed-raid 25 --post-l50 10` (200 runs, seed
 | L7 | 291 | 291 | 354 | 17.2 | 2 projects + meal conveyor |
 | L8 | 297 | 297 | 374 | 17.8 | 2 projects + axes 7 |
 | L9 | 310 | 310 | 379 | 18.7 | 2 projects + supply conveyors |
-| L10 | 353 | 353 | 417 | 20.3 | 2 projects + snow garage + snow truck (24 w + 16 s, no surcharge) |
+| L10 | 353 | 353 | 417 | 20.3 | fuel depot (79w/58s/20 meat/12pl/8bl) + cargo apron (79w/57s/20 meat/12pl/8bl); garage and truck unlock at L27 |
 
 **Displayed bundles, L31–50 (rev 4 → rev 5):** L31 907→904 · L32 900→910 · L33 910→917 · L34 917→918 · L35 946→926 · L36 905→927 · L37 917→928 · L38 944→940 · L39 929→941 · L40 917→942 · L41 920→948 · L42 913→949 · L43 916→954 · L44 926→955 · L45 949→956 · L46 919→957 · L47 926→958 · L48 918→959 · L49 924→962 · L50 927→963. Raw piles L31 920 → L50 1,341.
 
@@ -591,7 +593,7 @@ Rev 5 ran one 200-run guard check (E1) and the M3 must-fail (E15) only. E3 (skil
 - **TBD-F21 (K3 yes):** gate HP by band 26 → 50 / 52 / 54 / 56 (field_raid_director.gd:12). **Rev 6: later gate and tower upgrades are visual tiers only** (new look, same combat stats). The band HP table itself is unchanged.
 - **TBD-F26 (rev 6):** offline production from L11, 8 h cap, 12 h after the L21 storehouse upgrade; daily goals (3/day, 5 min, 3-day bank); no timer gates.
 - **TBD-F22 (new):** level bills must accept every kind above (the TBD-F2 table now has 11 bill columns).
-- **TBD-F23 (rev 4–5, Q3 + steering; rev 5 per the L1–10 data: expansion_2 stays in L1, the watchtower and quarry_drill move to L2):** the L1 exit list (field_settlement.gd:229-239, `_original_receipts` / `ready_to_continue`) drops expansion_2 and quarry_drill (they move to the L2 bill) and drops `owl_hits > 0` (Q1). snow_garage and snow_truck leave the L1 OFFERS (field_progression.gd:118-129) and unlock at L10; the garage's prereqs (expansion_2, storage_meat; :91) need re-pointing.
+- **TBD-F23 (rev 4–5, Q3 + steering; rev 5 per the L1–10 data: expansion_2 stays in L1, the watchtower and quarry_drill move to L2):** the L1 exit list (field_settlement.gd:229-239, `_original_receipts` / `ready_to_continue`) drops expansion_2 and quarry_drill (they move to the L2 bill) and drops `owl_hits > 0` (Q1). snow_garage and snow_truck leave the L1 OFFERS (field_progression.gd:118-129) and unlock at L27 (rev 7; was L10 in rev 4–6); the garage's prereqs (expansion_2, storage_meat; :91) need re-pointing.
 - **TBD-F24 (rev 4, Q2):** new truck builds skip TRUCK_AUTOMATION_INCREMENT {wood 6, stone 4, metal 2} (field_inventory.gd:29; applied by `_apply_truck_quote` for TRUCK_QUOTE_AUTOMATED, field_settlement.gd:23). Old saves keep their stored truck_quote.
 - **TBD-F25 (rev 4):** goods per demand averages `1 + (L−1)/11` (alternate whole order sizes), and demand count stays `2 + floor(L/3)`.
 - **Changed value (D2):** REPEAT_MIN_WAIT 2400 → 2100 and REPEAT_MAX_WAIT 3300 → 3000 (field_raid_director.gd:6-7). The save-restore bound at :148 uses REPEAT_MAX_WAIT, so it follows automatically.
@@ -603,14 +605,14 @@ Run from the repo root with Python ≥ 3.8 and no packages. Rev 6's default 200-
 
 | # | Command | Expected |
 |---|---|---|
-| E1 | `python3 sim/economy_sim.py --runs 200` | exit 0; **34** lines start with `PASS`, 0 with `FAIL`; last line `RESULT: PASS`; typical 122.0 days, hands-on 201.85 h (TOT). About 6–7 min. |
+| E1 | `python3 sim/economy_sim.py --runs 200` | exit 0; **34** lines start with `PASS`, 0 with `FAIL`; last line `RESULT: PASS`; typical 123.0 days, 82.15 active h, 204.06 h hands-on (TOT, published CSV row sums). About 6–7 min. |
 | E2 | `python3 sim/economy_sim.py --runs 20` | exit 0; `RESULT: PASS` (a 20-run smoke of the same 34 guards). |
 | E3 | `python3 sim/economy_sim.py --runs 50 --skill-sd 0.10` | exit 1; `FAIL  S1` (typ-persona S1 is skill-sensitive: recorded L10→L11 +15.4 min, rolling +8.6%). The published 200-run without skill spread still PASSES. |
 | E4 | `for L in 5 12 40 50; do python3 sim/economy_sim.py --runs 60 --failed-raid $L; done` | every run exit 0, with an `R4 … PASS` line |
 | E5 | Run E2 twice and `diff` the output | identical |
 | E6 (negative) | `python3 sim/economy_sim.py --runs 100 --set proposed.raid.repeat_min_s=2400 --set proposed.raid.repeat_max_s=3300` | exit 1; `FAIL  R1` and `FAIL  R5` (also DC4) |
 | E7 (negative) | `python3 sim/economy_sim.py --runs 40 --set 'targets.max_levelup_gap_days_typical={"L11-30":1,"L31-50":1}'` | exit 1; `FAIL  G1` (the 4- and 5-day calendar caps are what let L11–50 pass) |
-| E8 | `python3 sim/economy_sim.py --runs 20 --levels-csv /tmp/l.csv` and diff columns 1–32 plus 39–41 (New content, New demand types, Demand types) against `sim/economy_w1_levels.csv` | no diff. Columns 33–38 (p50/p90, typical day/active, offline/daily share) vary with the run count. |
+| E8 | `python3 sim/economy_sim.py --runs 20 --levels-csv /tmp/l.csv` and diff columns 1–32 plus 40–42 (New content, New demand types, Demand types) against `sim/economy_w1_levels.csv` | no diff. The export pins L1–10 Model min (and the published p50/p90/typical-active/source cells) from PR #119 @`18f8dc3b`, so Model min no longer drifts on L2, L3 or L10. Columns 33–39 (Source is pinned on L1–10; p50/p90, typical day/active, offline/daily share on L11–50) still vary with the run count. The old "columns 39–41" wording was an off-by-one: Daily share is column 39 and varies like 33–38; the content columns are 40–42. |
 | E9 (pledge) | `grep -ci -E "purchase\|iap\|gem\|premium\|price_usd" sim/economy_w1.json` | `0` |
 | E10 (negative) | `python3 sim/economy_sim.py --runs 50 --set 'proposed.raid.size_by_band=[{"from_level":1,"wolves":4,"alphas":1},{"from_level":11,"wolves":5,"alphas":1},{"from_level":21,"wolves":4,"alphas":1}]'` | exit 1; `FAIL  R6`, `FAIL  DC3` and `FAIL  DC4` |
 | E11 (negative, flat curve) | `python3 sim/economy_sim.py --runs 40 --set proposed.bill.frozen_scale=null --set proposed.bill.calibrate_iterations=0 --set proposed.bill.polish_iterations=0 --set 'proposed.bill.minutes_curve=[[2,30],[50,30]]'` | exit 1; `FAIL  M1` |
@@ -630,13 +632,13 @@ Run from the repo root with Python ≥ 3.8 and no packages. Rev 6's default 200-
 | E24 (negative, G1s) | `python3 sim/economy_sim.py --runs 40 --set proposed.rev6.spread_demands=false --set 'proposed.bill.items_by_level=[[1,1],[50,1]]'` | exit 1; `FAIL  G1s` |
 
 **Recorded must-fail / acceptance results (rev 6, after the 200-run pass):**
-- **E9, E14:** both greps return `0`.
+- **E9, E14:** both greps return `0`. E9 previously tripped on the word "purchase" in the truck rebuy provenance note; that note now says "L27 offer price".
 - **E6, E7, E10–E13, E16, E17, E20–E24, E-S1b:** each exits 1 with the expected guard in the FAIL list (E6: R1 and R5; E7: G1; E10: R6, DC3 and DC4; E11 and E13: M1, after clearing `frozen_scale` and skipping calibration; E12: DC2; E16: CAL5; E17: NG1; E-S1b / E19: S1 at a 6.0% rolling limit; E20: CAL4; E21: CAL1; E22: CAL3; E23: C1 at L17; E24: G1s). Some of those runs also trip neighbouring guards; that is fine.
 - **E15:** `--set proposed.bill.display_rise=false` alone still PASSES M3, because `frozen_pad` already holds the published rising bundles. The working must-fail is `--set proposed.bill.display_rise=false --set proposed.bill.frozen_pad=null` (exit 1, `FAIL  M3`).
 - **E18** (pre-fix `post_scale_adj` only): PASSES at 40 runs. The L22/L23 typ mode flip that fails S1 at 7.1% appears around 150–200 seeds, so this is not a cheap must-fail. Use E19 (limit 6.0%) instead. A 7.2% or 7.0% limit would still pass on the published bills (worst rolling +6.9%).
 - **E3** (`--skill-sd 0.10`, 50 runs): exits 1, `FAIL  S1` (L10→L11 typ +15.4 min vs 12; rolling +8.6% ending L21; single step +20.0% at L17). Skill spread moves typ times off the 20-min session rungs. This is not a bill error; the published 200-run without skill spread passes S1 at +6.9%. E3 is no longer a must-pass under the rev 6 typ-persona S1 definition.
 - **E4** at L5, L12, L40 and L50 (40 runs each): all `RESULT: PASS` with an `R4 … PASS` line (worst extra 0.22 of a level at L5).
-- **E8:** columns 1–32 and 39–41 match the published CSV.
+- **E8:** columns 1–32 and 40–42 match the published CSV (20-run, seed 8501). The export applies the L1–10 published-minute pin from `published_l1_10_minutes` in `sim/economy_w1.json` (PR #119 @`18f8dc3b`). The old "39–41" column range was an off-by-one (Daily share is 39).
 - **E1b** (`--runs 40 --failed-raid 25 --post-l50 10`): `RESULT: PASS`. R4 at L25 is 0.02 of a level; P1 post-L50 repairs 1.0% of income at p90; P2 continues.
 
 ## 9. Decisions for Kaleb

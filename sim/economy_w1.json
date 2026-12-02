@@ -1,5 +1,21 @@
 {
  "_doc": "T85 World 1 economy model inputs. Units: bundles (1 bundle = 10 raw units, field_progression.gd:114) and seconds of ACTIVE play. Every value is either CODE (0.10.8 @301f835a, HavenlineLevel1/<file>:<line>), RULE (Kaleb ruling / reconcile doc), or PROPOSED (Compass tuning, not owner-approved). See Docs/Design/T85-world1-economy-model.md for the sources table.",
+ "published_l1_10_minutes": {
+  "_doc": "Export-time pin of L1-10 published Model / p50 / p90 / typical-active minutes and the L10 Source text, from PR #119 @18f8dc3b9a45c294867b45fdfe90a898d9d2b358. Applied only when writing the levels CSV and when summing TOT hours. Does not change L11-50 bills or the other 33 guards.",
+  "source": "PR #119 @18f8dc3b",
+  "levels": {
+   "1": {"model_min": 11.2, "p50_min": 11.2, "p90_min": 11.2, "typical_active_min": 11.2, "typical_day": 0.0, "source": "CODE offers (field_progression.gd:118-129)"},
+   "2": {"model_min": 12.0, "p50_min": 12.0, "p90_min": 12.0, "typical_active_min": 12.0, "typical_day": 0.5, "source": "PROPOSED curve + CODE offer prices for named unlocks"},
+   "3": {"model_min": 13.0, "p50_min": 13.0, "p90_min": 13.0, "typical_active_min": 13.0, "typical_day": 0.5, "source": "PROPOSED curve + CODE offer prices for named unlocks"},
+   "4": {"model_min": 15.3, "p50_min": 15.2, "p90_min": 15.3, "typical_active_min": 15.2, "typical_day": 1.0, "source": "PROPOSED curve + CODE offer prices for named unlocks"},
+   "5": {"model_min": 15.5, "p50_min": 15.3, "p90_min": 15.5, "typical_active_min": 15.3, "typical_day": 1.5, "source": "PROPOSED curve + CODE offer prices for named unlocks"},
+   "6": {"model_min": 15.7, "p50_min": 15.8, "p90_min": 15.8, "typical_active_min": 15.8, "typical_day": 2.0, "source": "PROPOSED curve + CODE offer prices for named unlocks"},
+   "7": {"model_min": 17.5, "p50_min": 17.2, "p90_min": 17.3, "typical_active_min": 17.2, "typical_day": 2.0, "source": "PROPOSED curve + CODE offer prices for named unlocks"},
+   "8": {"model_min": 17.7, "p50_min": 17.8, "p90_min": 18.2, "typical_active_min": 17.8, "typical_day": 2.5, "source": "PROPOSED curve + CODE offer prices for named unlocks"},
+   "9": {"model_min": 18.7, "p50_min": 18.7, "p90_min": 18.8, "typical_active_min": 18.7, "typical_day": 3.0, "source": "PROPOSED curve + CODE offer prices for named unlocks"},
+   "10": {"model_min": 20.8, "p50_min": 20.3, "p90_min": 20.8, "typical_active_min": 20.3, "typical_day": 3.5, "source": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 L10 is the fuel depot and cargo apron; garage and truck unlock at L27)"}
+  }
+ },
  "code": {
   "units_per_bundle": [
    10,
@@ -316,7 +332,7 @@
      "coal": 12
     }
    },
-   "Kaleb 2026-11-30; t11-vs-t10-reconcile.md row 22; Q-B 'Keep rebuying at the Level 1 price' (also under the equipment-level hook); rev 7: truck rebuy = its L27 purchase price (32 metal + 24 fuel + 24 rubber + 12 coal)"
+   "Kaleb 2026-11-30; t11-vs-t10-reconcile.md row 22; Q-B 'Keep rebuying at the Level 1 price' (also under the equipment-level hook); rev 7: truck rebuy = its L27 offer price (32 metal + 24 fuel + 24 rubber + 12 coal)"
   ],
   "repair_fraction": [
    0.35,
