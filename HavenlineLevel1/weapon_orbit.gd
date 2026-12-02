@@ -1,5 +1,5 @@
 extends RefCounted
-const AXE = preload("res://assets/tools/axe-field-grip.glb")
+const AXE = preload("res://assets/tools/axe-meshy.glb")
 const PICK = preload("res://assets/tools/pickaxe-meshy.glb")
 const HeadContacts = preload("res://orbit_head_contacts.gd")
 const Sweep = preload("res://orbit_surface_sweep.gd")
@@ -15,8 +15,14 @@ const RADIUS_SIDE := 2.19
 const RADIUS_DEPTH := 2.46
 # Model-space X crosses the blade, Y follows the shaft, Z is thickness.
 # Use the same local transform for the visible mesh and its swept contact samples.
-const AXE_SCALE := Vector3(.68, .74, .42)
-const PICK_SCALE := Vector3(.64, .83, .50)
+# Attack tools must match carried-tool world size (Kaleb). character_kit holds
+# the T09 axe/pick at 0.95 / 0.70 so the intended haft is 0.95 m. axe-meshy.glb
+# and pickaxe-meshy.glb shafts are 1.903081 m and 1.902848 m, so one uniform
+# scale s = 0.95 / 1.9029645 ≈ 0.50 puts both orbit meshes at ~0.951 m, within
+# 1.3% of the measured carried axe (0.964 m). The carried pick is longer
+# (1.086 m) only because the T09 pick mesh is 0.80 m, not the 0.70 m haft
+# reference; both orbit tools stay on the shared 0.95 m target.
+const TOOL_SCALE := 0.50
 const TRAIL_ARC := deg_to_rad(57.0)
 const TRAIL_WIDTH := .235
 const CAMERA_NEAR := Vector3(.53687549,0,.84366149)
@@ -145,9 +151,8 @@ func offset(angle: float) -> Vector3:
 
 func _tool_transform(center: Vector3, radial: Vector3) -> Transform3D:
 	var pick := equipped == "pickaxe"
-	var size := 1.92 / (1.902848 if pick else 1.903081)
 	var azimuth := Basis(Vector3.UP, atan2(radial.x,radial.z))
-	var basis := (azimuth * TOOL_PLANE).scaled_local((PICK_SCALE if pick else AXE_SCALE) * size)
+	var basis := (azimuth * TOOL_PLANE).scaled_local(Vector3.ONE * TOOL_SCALE)
 	var head := PICK_HEAD if pick else AXE_HEAD
 	return Transform3D(basis, center + radial - basis * head)
 
