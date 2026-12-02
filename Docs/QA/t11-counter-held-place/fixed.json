@@ -1,0 +1,28 @@
+[
+  {
+    "checkpoint": {
+      "auto_reenabled": true,
+      "placement": "(4.0, -9.0)",
+      "sold": 1,
+      "till": 1
+    },
+    "checks": {
+      "actual sale starts while original placement finger is held": true,
+      "customer ready but no food on counter": true,
+      "final relocation succeeds with exactly one sale and one coin": true,
+      "place touch captured without moving": true,
+      "preview starts ready before the competing operation": true,
+      "real restock starts under the held touch": true,
+      "sale closes during the held gesture and cash is conserved": true,
+      "stale release state matches the variant": true
+    },
+    "pid": 25
+  },
+  {
+    "checkpoint": {},
+    "checks": {
+      "cold load restores exactly one sale and intended placement": true
+    },
+    "pid": 68
+  }
+]
