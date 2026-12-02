@@ -231,6 +231,10 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 	return version >= 18 and state.rescued and state.worker_deliveries > 0 and state.served > 0 and state.processed_wood > 0 and ["orbit_upgrade","saw_bench","storage_meat"].all(func(id): return id in paid_order)
 
 static func ready_to_continue(state: Dictionary, paid_order: Array) -> bool:
+	var required := ["center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2", "orbit_upgrade", "camp_cooker", "saw_bench"]
+	return state.rescued and state.worker_deliveries > 0 and state.served > 0 and state.processed_wood > 0 and required.all(func(id): return id in paid_order)
+
+static func legacy_ready_to_continue(state: Dictionary, paid_order: Array) -> bool:
 	return _original_receipts(state,paid_order) and ["camp_cooker","saw_bench","quarry_drill"].all(func(id): return id in paid_order)
 
 # Previous trials could already have reached Level 2 with the original eight

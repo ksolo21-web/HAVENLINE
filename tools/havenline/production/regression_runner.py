@@ -31,6 +31,13 @@ def main():
     godot=resolve_godot(a.godot)
     if not godot: raise SystemExit("Godot 4.7.2 executable not found; use --plan-only or --godot")
     outdir=ROOT/"Docs/Production/Evidence/Regression/logs";outdir.mkdir(parents=True,exist_ok=True)
+    if "test_outpost_runtime" in impact["required_suites"]:
+        # The outpost depends on generated audio and crew motion. Match the
+        # headless CI setup on clean checkouts before instantiating its scene.
+        project = ROOT / "HavenlineGodot"
+        subprocess.run([sys.executable, str(ROOT / "tools/havenline/bake_outpost_audio.py")], check=True)
+        subprocess.run([godot, "--headless", "--editor", "--path", str(project), "--import", "--quit"], check=True, timeout=240)
+        subprocess.run([godot, "--headless", "--path", str(project), "--script", "res://tools/bake_crew_motion.gd"], check=True, timeout=120)
     failures=[]
     for suite in impact["required_suites"]:
         started=time.time()

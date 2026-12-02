@@ -100,10 +100,10 @@ func landed_feedback()->void:
 	# These real flight APIs exercise pending and credited states with a single disposable token.
 	place(field.gates[0].global_position+Vector3.BACK*3.)
 	compass.show_cargo_choice()
-	var accepted:bool=carry.pickup("arrival-physical-fuel","fuel",field.actor.global_position+Vector3.UP*.1)
-	verify("launching an earned can does not claim that it landed",accepted and hud.chapter_detail.text!="Pack +1 fuel")
+	var accepted:bool=carry.pickup("arrival-physical-crude","crude_oil",field.actor.global_position+Vector3.UP*.1)
+	verify("launching an earned can does not claim that it landed",accepted and hud.chapter_detail.text!="Pack +1 crude oil")
 	carry.advance(1.)
-	verify("a landed fuel can reports one in the pack",hud.chapter_detail.text=="Pack +1 fuel" and hud.chapter_detail.accessibility_name=="Pack +1 fuel")
+	verify("a landed crude oil can reports one in the pack",hud.chapter_detail.text=="Pack +1 crude oil" and hud.chapter_detail.accessibility_name=="Pack +1 crude oil")
 	verify("pickup receipt and optional choice occupy their separate existing surfaces",hud.chapter_detail.is_visible_in_tree() and hud.plate.get_global_rect().encloses(hud.chapter_detail.get_global_rect()) and hud.event_caption.is_visible_in_tree() and hud.objective.get_global_rect().encloses(hud.event_caption.get_global_rect()))
 	place(depot.apron.global_position)
 	depot.step(field.actor.global_position,carry.STOCK)
@@ -115,12 +115,12 @@ func landed_feedback()->void:
 		depot.step(field.actor.global_position,carry.STOCK)
 		var hint:String=depot.delivery_feedback()
 		if hint.begins_with("Unloading"):began=true
-		if (field.inventory.carried.wood>0 or field.inventory.carried.fuel>0) and hint.begins_with("Unloading ·"):partial=true
-		if (field.inventory.carried.wood>0 or field.inventory.carried.fuel>0) and hint.begins_with("Delivered"):early_done=true
+		if (field.inventory.carried.wood>0 or field.inventory.carried.crude_oil>0) and hint.begins_with("Unloading ·"):partial=true
+		if (field.inventory.carried.wood>0 or field.inventory.carried.crude_oil>0) and hint.begins_with("Delivered"):early_done=true
 	var final:String=depot.delivery_feedback()
 	var depot_pos:Vector3=depot.apron.global_position
 	verify("a pending store visit announces unloading and only landed types",began and partial and not early_done)
-	verify("the settled raw receipt names exact wood and fuel deltas",final.begins_with("Delivered") and final.contains("10 wood") and final.contains("1 fuel") and not final.contains("metal"))
+	verify("the settled raw receipt names exact wood and crude oil deltas",final.begins_with("Delivered") and final.contains("10 wood") and final.contains("1 crude oil") and not final.contains("metal"))
 	place(field.gates[0].global_position+Vector3.BACK*3.)
 	depot.step(field.actor.global_position,"")
 	verify("leaving the store clears the previous delivery confirmation",depot.delivery_feedback().is_empty())
@@ -140,6 +140,8 @@ func landed_feedback()->void:
 	depot.step(depot_pos,carry.STOCK)
 	carry.advance(1.)
 	verify("an older flight settles on its shelf after re-entry without a second visit receipt",sent and field.inventory.stored.wood==2 and depot.delivery_feedback().is_empty())
+	depot.advance_refinery(field.inventory.Settlement.REFINERY_SECONDS)
+	verify("the received crude oil finishes refining before the next receipt",field.inventory.stored.crude_oil==0 and field.inventory.stored.fuel==1)
 	var exchange=field.settlement_loop.exchange
 	exchange.stored_receipt="Stored · 2 planks"
 	exchange.stored_notice_left=1.
