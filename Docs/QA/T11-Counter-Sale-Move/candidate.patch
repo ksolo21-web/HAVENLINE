@@ -1,0 +1,16 @@
+--- a/HavenlineLevel1/field_layout_hud.gd
++++ b/HavenlineLevel1/field_layout_hud.gd
+@@ -76,7 +76,12 @@
+ 		layout.close()
+ 		return
+ 	if launcher.visible:launcher.hide()
+-	if layout.active: queue_redraw()
++	if layout.active:
++		# A sale may finish while the player is looking at the same preview.
++		# Only refresh this transient rejection; do not rerun layout search every frame.
++		if layout.preview_set and layout.chosen == layout.COUNTER and layout.candidate_reason == "Finish the current sale first" and layout.world.counter.sale_order == 0:
++			layout._preview_position(layout.candidate)
++		queue_redraw()
+ 
+ func sync() -> void:
+ 	if not layout or not layout.world: return
