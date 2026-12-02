@@ -1,0 +1,7 @@
+# Level 1 restore: ordinary and raid enemy positions
+
+#129 at `8a0517cd4d31b79186b20137869bc9f2cf15cc95` validates loose resource drop positions after vector conversion. Nested encounter rows on that revision still validate coordinates as scalars only, then construct Vector3 values for the saved point and home anchor. A finite scalar outside the engine vector's representable range can pass validation and become non-finite on conversion. Game-scene behavior after conversion was not exercised.
+
+The attached Godot fixture executes the exact pre-mutation block of `field_encounters.gd::restore`, with stand-ins for the world perimeter and enemy constants and the revision's real `field_raid_director.gd`. It compares the existing block with a two-vector finiteness check before existing actors are removed. Across ordinary and raid groups, both signs and all four point/anchor axes, the fixture validated 16 narrowing cases, two valid controls, and two invalid-HP controls. All 52 assertions passed on Godot 4.7.2. This is component evidence, not a complete load, full-scene repro, active PR change, or claim about real saves.
+
+To reproduce in a temporary minimal Godot project, put `probe.gd` and the pinned revision's `HavenlineLevel1/field_raid_director.gd` in the project root. Run `godot --headless --audio-driver Dummy --path <scratch-project> --script res://probe.gd` with new XDG directories. A future full-scene test should also assert that rejected data leaves the existing pack, wave, raid clock, and positions unchanged.
