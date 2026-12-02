@@ -128,7 +128,15 @@ func fire(_target: Vector3) -> void:
 	cycle_age = 0.
 	animate(0.)
 
-func update_sightline(feet: Vector3, camera: Camera3D, height := 1.75) -> void:
+func _layout_actor_height() -> float:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
+	if typeof(parsed) == TYPE_DICTIONARY and parsed.has("actor_height"):
+		return float(parsed.actor_height)
+	return 1.90
+
+func update_sightline(feet: Vector3, camera: Camera3D, height := -1.0) -> void:
+	if height < 0.0:
+		height = _layout_actor_height()
 	var local_feet := to_local(feet)
 	if not camera or absf(local_feet.x) > 4.0 or absf(local_feet.z) > 4.0:
 		player_marker.hide()

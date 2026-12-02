@@ -38,7 +38,7 @@ func run() -> void:
 	check(view.get_parent() == game.actor and view.find_children("*", "CollisionObject3D", true, false).is_empty(), "noncolliding actor-relative mount")
 	var box: AABB = view.fitted_bounds
 	var hero: AABB = view.measured_actor
-	check(is_equal_approx(hero.size.y, 1.75) and box.end.z <= hero.position.z - .0249 and box.size.x <= .4001 and box.size.y <= .2201 and box.size.z <= .2401, "normalized exact C1 and conservative rear bounds")
+	check(is_equal_approx(hero.size.y, float(game.layout.actor_height)) and box.end.z <= hero.position.z - .0249 and box.size.x <= .4001 and box.size.y <= .2201 and box.size.z <= .2401, "normalized exact C1 and conservative rear bounds")
 	var instance_before: Node3D = view.payload
 	game.actor.position = SAFE
 	for seq in range(1,4):
