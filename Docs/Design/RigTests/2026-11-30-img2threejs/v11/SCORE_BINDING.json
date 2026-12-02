@@ -1,0 +1,182 @@
+{
+  "candidate_sha": "0f5ca4f792cad703826e7f7fb7178bae3f08af6d",
+  "branch": "alfred/c1-coatA-handfix-2026-11-30",
+  "base_leg_checkpoint": "bc56c9f9a5ee1aac559b7be55daf5ebe03eba31a",
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_main_172d3b56": {
+    "POLICY": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+    "STANDARD": "6e0a65490d2516f754e096e63b5c4aad90c000f026c450282bf1ad7ee23ae41d",
+    "TEMPLATE": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+  },
+  "policy_f07bfef3_warden_prestage": {
+    "POLICY": "642ec9606d8f2d8da86d89bd09095c93d550fdd5a71eeeb8a5230144b1f4352d",
+    "STANDARD": "21a64346afe12b76b3db76f82329854c2e9d1d7036dde2705fdee11401cf8e05",
+    "TEMPLATE": "e2327c5a121e63dad620ba35167feaff3c3f02ffa40a1b9aa4c15579563f03d0"
+  },
+  "scorer": "/workspace/warden-c1v4m/v6-prestage/run_prestage.sh (Loom-run pre-stage; Warden to run the formal gate)",
+  "candidate": "v11 (v10 hero unchanged + joint ETC2/ASTC x ortho 6.5/13.0 refit of the 2048 crowd albedo)",
+  "hero_glb": {
+    "name": "c1_coatA_mobile_rigged_v11.glb",
+    "sha256": "5f239a464bb9b2e1d6908664d1c3f34131f3ee3942ec84bd9b2659e4d18ee41f",
+    "bytes": 3167860
+  },
+  "rollback": {
+    "candidate": "41b63e7ec74a5a915d3dd217cca85efc7ddbe203",
+    "binding": "9b80be64e721e9003064e4256c78da2124b38dce"
+  },
+  "prestage_summary": {
+    "run": "REPO=/workspace/havenline-c1-v11-wt SKIP_RENDER=1 run_prestage.sh 0f5ca4f792cad703826e7f7fb7178bae3f08af6d (2026-12-02 ~10:32 AM EST); renders by tools/v11camfit/render_cam.sh (Warden helper copy)",
+    "repo_binding_checks": "all PASS (1 WARN informational, same as v10); all 8 v11 GLB hashes + v10/v9 rollback hashes PASS",
+    "fist_cf": "PASS both hands (0 new pairs, UV p99 5.8 vs 6.2 L, 7.4 vs 7.6 R)",
+    "grips_holding_hand": "PASS x4, uniform scale PASS x4, identical to v10",
+    "crate": "PASS both (1.505 m)",
+    "budget": "PASS 433,924 / 440,000",
+    "height": "PASS 1.9015",
+    "crowd": {
+      "zero_uv_tris": 0,
+      "crowd_tris": 8496,
+      "crowd_tex": [
+        2048,
+        2048
+      ],
+      "texture_transfer_bad_area_pct_delta60": 0.487,
+      "texture_transfer_bad_area_pct_delta58": 0.526,
+      "bad_samples_delta60": "340/33984",
+      "bad_samples_delta58": "368/33984",
+      "provisional_floor": 0.5,
+      "v10": {
+        "delta60": 0.482,
+        "delta58": 0.517
+      }
+    },
+    "renders": {
+      "crowd_vs_hero_pct": {
+        "etc2_6.5": 3.149,
+        "etc2_13.0": 4.269,
+        "astc_6.5": 2.855,
+        "astc_13.0": 3.324,
+        "bc1_6.5_info": 2.932,
+        "bc1_13.0_info": 3.689
+      },
+      "bad_px": {
+        "etc2_6.5": "2828/89806",
+        "etc2_13.0": "958/22439",
+        "astc_6.5": "2564/89803",
+        "astc_13.0": "746/22442",
+        "bc1_6.5": "2633/89803",
+        "bc1_13.0": "828/22445"
+      },
+      "v10_cells": {
+        "etc2_6.5": 3.246,
+        "etc2_13.0": 4.568,
+        "astc_6.5": 2.89,
+        "astc_13.0": 3.444,
+        "bc1_6.5": 2.946,
+        "bc1_13.0": 3.934
+      },
+      "hero_blotch_shipping_path": "unchanged (hero byte-identical): ETC2 0.256%, ASTC 0.000% (Warden v10 report); not re-rendered",
+      "hero_renders_check": "my hero_default renders at all 4 shipping cells and both BC1 cells are byte-identical to Warden v10 evidence hero renders (etc2/astc), i.e. same import path"
+    },
+    "regressions_vs_v10": "none on hands/crate/budget/height/poses/props/clip animation. Transfer 0.482 -> 0.487 (d60), 0.517 -> 0.526 (d58)."
+  },
+  "renders_audit_copy": {
+    "dir": "/workspace/havenline-audit/evidence/0f5ca4f792cad703826e7f7fb7178bae3f08af6d/",
+    "SHA256SUMS": "in dir",
+    "files": {
+      "cells.json": {
+        "sha256": "4f9865e7ee671f6a3c33d73e1c2022d5e350e09b9163d8d5b8f7208e17a0293b",
+        "bytes": 1198
+      },
+      "crowd_58.json": {
+        "sha256": "d47f506b67030c5976a6570db5d0e7da52d11611af8431308dac989207cb00cf",
+        "bytes": 590
+      },
+      "crowd_60.json": {
+        "sha256": "b175d8e8ff227978aa9e7e58bcbf8d959b1c5e6eaaa8da9fb6f3be5e6dd30044",
+        "bytes": 590
+      },
+      "crowd_bad_uv.png": {
+        "sha256": "c6440356da3e1d2ad348719c0477c1a52e49d4c3766f10b28a916618a6af275c",
+        "bytes": 31771
+      },
+      "astc_130/crowd_default.png": {
+        "sha256": "175be92504d043389cf47d762af5bce45b781d4a4d57c32ba9320d2e2c41b7bb",
+        "bytes": 95716
+      },
+      "astc_130/godot_default.log": {
+        "sha256": "43bfd820a10b4951444d3f1c127afb293bb0aebfe879a3604bfe8d36073228bf",
+        "bytes": 772
+      },
+      "astc_130/hero_default.png": {
+        "sha256": "668cf9d985d6454e4f6b2d9774fa47019da60872110e82577bcda489217c2479",
+        "bytes": 97248
+      },
+      "astc_65/crowd_default.png": {
+        "sha256": "bfe2e28f960870c69a2e5aee3ef41e66fdf08fb23a95192342312b71d5fc2ac9",
+        "bytes": 232589
+      },
+      "astc_65/godot_default.log": {
+        "sha256": "43bfd820a10b4951444d3f1c127afb293bb0aebfe879a3604bfe8d36073228bf",
+        "bytes": 772
+      },
+      "astc_65/hero_default.png": {
+        "sha256": "c6eec4cb1b97e683eb06c89becec80e563b9bd2b5893f531392cc1c5e2449b66",
+        "bytes": 232103
+      },
+      "bc1_130/crowd_default.png": {
+        "sha256": "a3d295fade477bcfa6ba148a0059ed8b845cd39b27f808c8aa7e1f1f2db37eeb",
+        "bytes": 95898
+      },
+      "bc1_130/godot_default.log": {
+        "sha256": "30c6b8007ffa642e7558df11cef4edfcc070fc9832dd2edbf7a343d6f5135273",
+        "bytes": 772
+      },
+      "bc1_130/hero_default.png": {
+        "sha256": "2cc6c04167d213f96154462dcc6871cbd183821486b2105ed1807fe8933c6972",
+        "bytes": 97813
+      },
+      "bc1_65/crowd_default.png": {
+        "sha256": "ed043f62aea79f4d9e877b37fbb6e1c0478bf3d688720dd400c8518e224ffcc5",
+        "bytes": 231809
+      },
+      "bc1_65/godot_default.log": {
+        "sha256": "30c6b8007ffa642e7558df11cef4edfcc070fc9832dd2edbf7a343d6f5135273",
+        "bytes": 772
+      },
+      "bc1_65/hero_default.png": {
+        "sha256": "24aab205c6bea8108a0e358793ba33931f4b43dc4abd061dee8124c5b27f1ec9",
+        "bytes": 233729
+      },
+      "etc2_130/crowd_default.png": {
+        "sha256": "a49f85375e40ccc500c50d7dffb9790fde0d8583aa12976543bea5492e984eac",
+        "bytes": 96335
+      },
+      "etc2_130/godot_default.log": {
+        "sha256": "bcb338e80309b2bbd16a3106e6bcb3babf1ffb3ec47354abd55993dc1cb798c2",
+        "bytes": 2290
+      },
+      "etc2_130/hero_default.png": {
+        "sha256": "7a1d5e76ba45bfe4aaecc3d36252a8273b8acc1511f2d709cd17ffbd3d5f22a2",
+        "bytes": 98910
+      },
+      "etc2_65/crowd_default.png": {
+        "sha256": "bfeee68b1afc35aa8423caccb6eab75d6f060fb91a3b5b6412e1788f25fdad1c",
+        "bytes": 233759
+      },
+      "etc2_65/godot_default.log": {
+        "sha256": "bcb338e80309b2bbd16a3106e6bcb3babf1ffb3ec47354abd55993dc1cb798c2",
+        "bytes": 2290
+      },
+      "etc2_65/hero_default.png": {
+        "sha256": "c5c93b356fef57a351dee2fa2035727d5d42f78cb63c7e494baf8ef155be225f",
+        "bytes": 236498
+      }
+    },
+    "private_copy": "/home/box/havenline-private/c1-v11-2026-12-02/media/"
+  },
+  "crowd_glb": {
+    "name": "c1_coatA_mobile_rigged_crowd_v11.glb",
+    "sha256": "ce04be728e49eb18099a0bc341ed1bbff66646474261bcd9c2c8156026d8f65d"
+  },
+  "crowd_vs_hero_bar": "<=4.5% on the shipping texture path (ETC2 and ASTC decode) at ortho 6.5 AND ortho 13.0 (Warden 2026-12-02); worst cell counts; BC1 info only"
+}
