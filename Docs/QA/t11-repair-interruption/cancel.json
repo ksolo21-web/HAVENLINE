@@ -1,0 +1,30 @@
+[
+  {
+    "checkpoint": {
+      "east_hp": 26,
+      "interruption": "cancel",
+      "south_hp": 25,
+      "spent": {
+        "stone": 1,
+        "wood": 1
+      }
+    },
+    "checks": {
+      "both gates damaged and have the same price": true,
+      "duplicate release cannot repair the other gate": true,
+      "east gate repair initially enabled": true,
+      "east gate touch captured without debit": true,
+      "interruption drops the captured repair pointer": true,
+      "old release spends nothing and leaves the east gate damaged": true,
+      "release repairs currently selected gate once at unchanged price": true
+    },
+    "pid": 20
+  },
+  {
+    "checkpoint": {},
+    "checks": {
+      "cold reopen preserves only the actual repaired gate and one debit": true
+    },
+    "pid": 50
+  }
+]
