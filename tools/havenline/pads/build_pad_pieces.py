@@ -7,8 +7,10 @@ argv=sys.argv[sys.argv.index('--')+1:]
 SRC,OUT,REN=argv[:3]; ONLY=argv[3:]
 random.seed(1202)
 SPECS={
- 'log_stack_storehouse':dict(unit='field/wood.glb',target_w=0.53,grid=(3,2,3),pitch=(0.53,0.417,0.35),tris=1900),
- 'stone_pile_quarry_path':dict(unit='field/stone.glb',target_w=0.40,grid=(3,3,3),pitch=(0.40,0.313,0.259),tris=1400,pyramid=True),
+ 'log_stack_storehouse':dict(kind='logs',unit='field/wood.glb',target_w=0.53,grid=(3,2,3),pitch=(0.53,0.417,0.35),tris=2000,py_override=0.34,sides=9),
+ 'stone_pile_quarry_path':dict(kind='decimate',unit='field/stone.glb',target_w=0.40,grid=(3,3,3),pitch=(0.40,0.313,0.259),tris=1400,pyramid=True),
+ 'plank_stack_saw':dict(kind='plankbox',unit='shore_workshops/finished_planks.glb',target_w=0.48,grid=(3,6,4),pitch=(0.48,0.164,0.177),tris=1200,cross=True),
+ 'block_stack_drill':dict(kind='asis',unit='shore_workshops/dressed_block.glb',target_w=0.39,grid=(3,3,4),pitch=(0.39,0.268,0.195),tris=1200),
 }
 def clear():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -23,6 +25,56 @@ def tris(o):
 def bbox(o):
     cs=[o.matrix_world@Vector(c) for c in o.bound_box]
     return Vector((min(c.x for c in cs),min(c.y for c in cs),min(c.z for c in cs))),Vector((max(c.x for c in cs),max(c.y for c in cs),max(c.z for c in cs)))
+
+# measured from field/wood.glb (glTF Y-up, bundle of 3 logs along X): centre (y,z), radius, x0, x1 (model units, then scale 0.2766)
+LOGS=[((0.28,0.29),0.305,-0.94,0.97),((0.80,-0.01),0.305,-0.91,0.84),((0.31,-0.29),0.305,-0.88,0.93)]
+BARK=[(0.03,0.40,0.27,0.36),(0.05,0.42,0.40,0.47),(0.07,0.42,0.72,0.79)]
+CAPS=[(0.855,0.855),(0.905,0.495),(0.865,0.07),(0.865,0.375),(0.855,0.255),(0.855,0.745)]
+def make_log_bundle(sc, mat, sides=9):
+    import bmesh
+    me=bpy.data.meshes.new('bundle'); bm=bmesh.new(); uvl=bm.loops.layers.uv.new('UVMap')
+    for n,((gy,gz),r,x0,x1) in enumerate(LOGS):
+        cy,cz=gz*-1*sc,gy*sc          # blender y=-gz, z=gy
+        r=r*sc; xa,xb=x0*sc,x1*sc
+        rot=random.uniform(0,6.28/sides); ru=BARK[n]
+        ring=lambda x:[ (x,cy+r*random.uniform(0.97,1.0)*math.cos(rot+2*math.pi*k/sides),cz+r*random.uniform(0.97,1.0)*math.sin(rot+2*math.pi*k/sides)) for k in range(sides)]
+        ra,rb=ring(xa),ring(xb)
+        va=[bm.verts.new(p) for p in ra]; vb=[bm.verts.new(p) for p in rb]
+        for k in range(sides):
+            k2=(k+1)%sides
+            f=bm.faces.new((va[k],va[k2],vb[k2],vb[k]))
+            u0,u1,v0,v1=ru
+            for l,(u,v) in zip(f.loops,[(u0,v0),(u0,v1),(u1,v1),(u1,v0)]): l[uvl].uv=(u,1-v)
+        for cap,vs,cc in ((0,va,CAPS[n*2]),(1,vb,CAPS[n*2+1])):
+            f=bm.faces.new(vs if cap==0 else vs[::-1])
+            for l,k in zip(f.loops,range(sides)):
+                ang=2*math.pi*k/sides*(1 if cap==0 else -1)
+                l[uvl].uv=(cc[0]+0.036*math.cos(ang),1-(cc[1]+0.036*math.sin(ang)))
+    bm.normal_update(); 
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+    bmesh.ops.triangulate(bm,faces=bm.faces[:])
+    bm.to_mesh(me); bm.free(); me.materials.append(mat)
+    o=bpy.data.objects.new('bundle',me); bpy.context.collection.objects.link(o)
+    return o
+
+def make_plank_box(mat,tile,L=0.48,Wd=0.164,Hh=0.177):
+    import bmesh
+    me=bpy.data.meshes.new('plank'); bm=bmesh.new(); uvl=bm.loops.layers.uv.new('UVMap')
+    x,y,z=L/2,Wd/2,Hh/2
+    V=[bm.verts.new((sx*x,sy*y,sz*z+z)) for sx in(-1,1) for sy in(-1,1) for sz in(-1,1)]
+    g=lambda sx,sy,sz:V[((sx>0)*4)+((sy>0)*2)+(sz>0)]
+    u0=0.1*tile+0.012; u1=0.1*tile+0.088
+    faces=[ ((1,-1,-1),(1,1,-1),(1,1,1),(1,-1,1),'end'), ((-1,1,-1),(-1,-1,-1),(-1,-1,1),(-1,1,1),'end'),
+            ((-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1),'long'), ((-1,1,-1),(1,1,-1),(1,-1,-1),(-1,-1,-1),'long'),
+            ((-1,-1,-1),(1,-1,-1),(1,-1,1),(-1,-1,1),'long'), ((1,1,-1),(-1,1,-1),(-1,1,1),(1,1,1),'long')]
+    for a,b,c,d,kind in faces:
+        f=bm.faces.new([g(*a),g(*b),g(*c),g(*d)])
+        if kind=='end': uv=[(0.205,0.95),(0.295,0.95),(0.295,0.05),(0.205,0.05)]
+        else: uv=[(u0,0.08),(u0,0.92),(u1,0.92),(u1,0.08)]
+        for l,(uu,vv) in zip(f.loops,uv): l[uvl].uv=(uu,1-vv)
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]); bmesh.ops.triangulate(bm,faces=bm.faces[:])
+    bm.to_mesh(me); bm.free(); me.materials.append(mat)
+    o=bpy.data.objects.new('plank',me); bpy.context.collection.objects.link(o); return o
 def build(name,spec):
     clear()
     objs=import_unit(os.path.join(SRC,spec['unit']))
@@ -38,37 +90,59 @@ def build(name,spec):
     lo,hi=bbox(u)
     # recentre xy on origin, base on z=0
     u.location=(-(lo.x+hi.x)/2,-(lo.y+hi.y)/2,-lo.z); bpy.ops.object.transform_apply(location=True)
-    nx,ny_,nz=spec['grid']; px,py,pz=spec['pitch']   # blender: x=W, y=-Godot z (depth), z=up
+    nx,ny_,nz=spec['grid']; px,py,pz=spec['pitch']; py=spec.get('py_override',py)   # blender: x=W, y=-Godot z (depth), z=up
     raw=tris(u)
     print('UNITDIM',name,[round(x,3) for x in (hi-lo)],'scale',round(s,4),'raw_tris',raw)
-    n_units=0; cells=[]
+    kind=spec['kind']; place=[]
     if spec.get('pyramid'):
-        cells=[(i,j,0) for i in range(3) for j in range(3)]+[(i+0.5,j+0.5,1) for i in range(2) for j in range(2)]+[(1,1,2)]
+        for (i,j,k) in [(i,j,0) for i in range(3) for j in range(3)]+[(i+0.5,j+0.5,1) for i in range(2) for j in range(2)]+[(1,1,2)]:
+            place.append(((i-(nx-1)/2)*px,(j-(ny_-1)/2)*py,k*pz*0.85,random.choice([0,0.9,1.9,2.6,4.1])))
+    elif spec.get('cross'):
+        for k in range(nz):
+            if k%2==0:
+                for i in range(3):
+                    for j in range(6): place.append(((i-1)*px,(j-2.5)*py,k*pz,0.0))
+            else:
+                for i in range(9):
+                    for j in range(2): place.append(((i-4)*0.16,(j-0.5)*px,k*pz,math.pi/2))
     else:
         for k in range(nz):
             for j in range(ny_):
-                for i in range(nx): cells.append((i,j,k))
-    per=max(24,int(spec['tris']/len(cells)))
-    # decimate the single unit variants once per cell-rotation (4 variants for variety)
+                for i in range(nx): place.append(((i-(nx-1)/2)*px,(j-(ny_-1)/2)*py,k*pz,0.0))
     variants=[]
-    for v in range(3):
+    if kind=='logs':
+        mat=u.data.materials[0]
+        for v in range(3):
+            d=make_log_bundle(s,mat); vlo,vhi=bbox(d)
+            d.location=(-(vlo.x+vhi.x)/2,-(vlo.y+vhi.y)/2,-vlo.z); bpy.context.view_layer.objects.active=d; d.select_set(True); bpy.ops.object.transform_apply(location=True); variants.append(d)
+    elif kind=='decimate':
+        per=max(24,int(spec['tris']/len(place)))
+        for v in range(3):
+            d=u.copy(); d.data=u.data.copy(); bpy.context.collection.objects.link(d)
+            bpy.context.view_layer.objects.active=d
+            m=d.modifiers.new('dec','DECIMATE'); m.ratio=min(1.0,per/raw)
+            bpy.ops.object.modifier_apply(modifier='dec')
+            vlo,vhi=bbox(d); fit=min(px/(vhi.x-vlo.x),py/(vhi.y-vlo.y),pz/(vhi.z-vlo.z),1.0)
+            d.location=(-(vlo.x+vhi.x)/2,-(vlo.y+vhi.y)/2,-vlo.z); bpy.ops.object.transform_apply(location=True)
+            d.scale=(fit,fit,fit); bpy.ops.object.transform_apply(scale=True); variants.append(d)
+    elif kind=='plankbox':
+        mat=u.data.materials[0]
+        variants=[make_plank_box(mat,0),make_plank_box(mat,1)]
+    elif kind=='dissolve':
+        import bmesh
         d=u.copy(); d.data=u.data.copy(); bpy.context.collection.objects.link(d)
-        bpy.context.view_layer.objects.active=d
-        m=d.modifiers.new('dec','DECIMATE'); m.ratio=min(1.0,per/raw)
-        bpy.ops.object.modifier_apply(modifier='dec')
-        # decimation can overshoot the unit bbox: refit uniformly so no unit exceeds its catalog extent
-        vlo,vhi=bbox(d); fit=min(px/(vhi.x-vlo.x),py/(vhi.y-vlo.y),pz/(vhi.z-vlo.z),1.0)
-        d.location=(-(vlo.x+vhi.x)/2,-(vlo.y+vhi.y)/2,-vlo.z); bpy.ops.object.transform_apply(location=True)
-        d.scale=(fit,fit,fit); bpy.ops.object.transform_apply(scale=True)
-        variants.append(d)
+        bm=bmesh.new(); bm.from_mesh(d.data)
+        bmesh.ops.dissolve_limit(bm,angle_limit=math.radians(25),verts=bm.verts[:],edges=bm.edges[:])
+        bmesh.ops.triangulate(bm,faces=bm.faces[:]); bm.to_mesh(d.data); bm.free()
+        print('DISSOLVED unit tris',tris(d)); variants.append(d)
+    else:
+        d=u.copy(); d.data=u.data.copy(); bpy.context.collection.objects.link(d); variants.append(d)
     placed=[]
-    for (i,j,k) in cells:
+    for (ox,oy,oz,rz) in place:
         v=random.choice(variants); c=v.copy(); c.data=v.data; bpy.context.collection.objects.link(c)
-        ox=(i-(nx-1)/2)*px+random.uniform(-0.004,0.004)
-        oy=(j-(ny_-1)/2)*py+random.uniform(-0.004,0.004)
-        c.location=(ox,oy,k*pz*(1.0 if not spec.get('pyramid') else 0.85))
-        c.rotation_euler=Euler((0,0,0 if not spec.get('pyramid') else random.choice([0,0.9,1.9,2.6,4.1])))
+        c.location=(ox+random.uniform(-0.003,0.003),oy+random.uniform(-0.003,0.003),oz); c.rotation_euler=Euler((0,0,rz))
         placed.append(c)
+    cells=place
     for o in [u]+variants: bpy.data.objects.remove(o,do_unlink=True)
     bpy.ops.object.select_all(action='DESELECT')
     for o in placed: o.select_set(True)

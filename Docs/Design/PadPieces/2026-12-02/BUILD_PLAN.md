@@ -31,3 +31,9 @@ Candidate = commit SHA of the generator + manifest on art/l2-l5-pads-2026-12-02 
 
 ## Open flags (need an answer, none block the L2 pair)
 1. hearth_firewood_ring as 270 deg arc (buy-pad overlap). 2. Display LOD of reused units is required (raw crates 9.2k, palisade 14.7k). 3. Positions are TBD: no quarry/north-path/yard nodes exist.
+
+## Status 2026-12-02 (update)
+- BUILT (4 of 8): log_stack_storehouse (v2 clean rebuild), stone_pile_quarry_path, plank_stack_saw, block_stack_drill. See MANIFEST.json for tris, bounds, sha256.
+- Log stack: dimensions revised to 1.59 x 0.67 x 1.01 (bundle depth was inflated by rope knots in the kit mesh).
+- Remaining: L3 pair, L5 pair.
+- Run all four pieces in one Blender invocation, in order (a single seeded RNG makes the output reproducible only for a full run).

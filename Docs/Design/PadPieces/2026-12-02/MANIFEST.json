@@ -1,54 +1,51 @@
 {
- "schema": "pad-pieces-manifest/1",
+ "schema": "pad-pieces-manifest/2",
  "date": "2026-12-02",
  "author": "Loom",
- "status": "CANDIDATE (first pass, 2 of 8 L2-L5 pieces); not Warden-gated",
+ "status": "CANDIDATE (4 of 8 L2-L5 pieces: L2 pair + L4 pair); not Warden-gated",
  "base": {
   "main": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "previous_candidate": "bdcf49fe5402bfeb59dd9d7937a0f286e842947c",
   "level1_assets": "dd4b1a17b8fba9208d178116c463b1eadb76932e",
   "level_spec": "18f8dc3b9a45c294867b45fdfe90a898d9d2b358",
   "ports": "be7754b0eedd79b41b787002d37ab254aa3f5fde"
  },
- "rules": "No model binaries or renders in the repo. GLBs stay in /home/box/havenline-private/; evidence renders in /workspace/havenline-audit/evidence/<candidate-sha>/ (candidate = the commit that carries this manifest).",
- "generator": "tools/havenline/pads/build_pad_pieces.py (blender 4.2.9 -b -P ... -- <src> <out> <render>)",
- "scale_figure": "1.90 m capsule 0.62 dia beside each piece",
+ "rules": "No model binaries or renders in the repo. GLBs in /home/box/havenline-private/; evidence in /workspace/havenline-audit/evidence/<candidate-sha>/ (candidate = the commit carrying this manifest); sha256 of every evidence file is in that folder SHA256SUMS and the per-file list below.",
+ "generator": "tools/havenline/pads/build_pad_pieces.py (blender 4.2.9 -b -P ... -- <src> <out> <render>, all four pieces in one run)",
+ "godot_capture": "tools/havenline/pads/godot_capture/run.sh <glb_dir> <out_dir> <pieces> : Godot 4.7.2 Compatibility, xvfb, llvmpipe; ortho size 13 (cover 2520x1080 = 83.1 px/m) and 6.5 (2x close-up), camera offset (7,11,11), sun rot (-48,-28,0) shadows on; test lighting/ground, not the game snow shader or tonemap",
+ "scale_figure": "1.90 m x 0.62 m capsule beside each piece",
  "pieces": [
   {
    "piece": "log_stack_storehouse",
+   "method": "procedural: 3 nine-sided capped log prisms per bundle placed from measured wood.glb log axes/radii, kit atlas bark strips + end-grain circles; 18 bundles; no decimation",
    "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/log_stack_storehouse.glb",
-   "glb_sha256": "521c864a929087361798f6c68a0e9c82239fa0d077090c97fe23ed26208707a8",
-   "glb_bytes": 206540,
-   "tris": 1890,
+   "glb_sha256": "f7ff5f43b3912aa44faf9ba5f7351a478f4f0fc8245fc0cff98dd292cfe84871",
+   "glb_bytes": 214308,
+   "tris": 1728,
    "units": 18,
    "bounds_m": {
-    "W": 1.596,
-    "D": 0.837,
-    "H": 1.032
+    "W": 1.593,
+    "D": 0.663,
+    "H": 1.01
    },
    "materials": [
-    "wood",
-    "Honey end grain"
+    "wood"
    ],
    "source_unit": "HavenlineLevel1/assets/field/wood.glb",
    "source_unit_sha256_prefix": "7224bbdb2f",
-   "render_gamecam_cover": {
-    "file": "log_stack_storehouse_gamecam_cover.png",
-    "sha256": "14c6facfe088c4b72b232225d4c4f12d33dd13788f445e68046de365527242fd",
-    "camera": "ortho size 13 (vertical), offset (7,11,11), 2520x1080 = 83.1 px/m, sun rot (-48,-28,0), 48 spp Cycles CPU"
-   },
-   "closeup_2x": "log_stack_storehouse_closeup2x.png",
-   "closeup_2x_sha256": "27f6b62ff1a10df7133f7d4fbdc6b3da83bf5f320acbd7e44c8a46ed1c234571"
+   "blender_cover13_sha256": "2410078eeb3c7747d8c60fab08460cd2b80a08dd81ced7bec4b7510078e8c988"
   },
   {
    "piece": "stone_pile_quarry_path",
+   "method": "kit stone unit decimated per unit (collapse, bbox refit), 14 stones",
    "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/stone_pile_quarry_path.glb",
-   "glb_sha256": "35fa0ea0c0cc1dce7941935394f5bd6ce49617928bcaa900c8c5e17d1f036dda",
-   "glb_bytes": 100260,
+   "glb_sha256": "88eac95994644dc375bb80ac436b8fb9392ef21501a3ef68af1ba76fd809cd78",
+   "glb_bytes": 100256,
    "tris": 1400,
    "units": 14,
    "bounds_m": {
-    "W": 1.199,
-    "D": 0.942,
+    "W": 1.198,
+    "D": 0.943,
     "H": 0.696
    },
    "materials": [
@@ -56,13 +53,68 @@
    ],
    "source_unit": "HavenlineLevel1/assets/field/stone.glb",
    "source_unit_sha256_prefix": "92d4f685cb",
-   "render_gamecam_cover": {
-    "file": "stone_pile_quarry_path_gamecam_cover.png",
-    "sha256": "a195390f0683df9397d1139f5c1c44a3a9ebdd671177a9e186b421888caaca84",
-    "camera": "ortho size 13 (vertical), offset (7,11,11), 2520x1080 = 83.1 px/m, sun rot (-48,-28,0), 48 spp Cycles CPU"
+   "blender_cover13_sha256": "34db9ef3474a1624952f2a17a9a6304abca8a5f3f8d57085a881440157bcf073"
+  },
+  {
+   "piece": "plank_stack_saw",
+   "method": "12-tri board boxes with kit atlas grain/end-grain tiles, 72 boards cross-hatched",
+   "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/plank_stack_saw.glb",
+   "glb_sha256": "55bec68d91c578ba9c19894f2fc99e0e40bece9d60804fdd341539d3202f965b",
+   "glb_bytes": 127308,
+   "tris": 864,
+   "units": 72,
+   "bounds_m": {
+    "W": 1.446,
+    "D": 0.987,
+    "H": 0.708
    },
-   "closeup_2x": "stone_pile_quarry_path_closeup2x.png",
-   "closeup_2x_sha256": "ae93d12f639c21409e07fdc0978b5ef874d50df422f40f207c50ae16f6475eef"
+   "materials": [
+    "WeatheredWorkshop"
+   ],
+   "source_unit": "HavenlineLevel1/assets/shore_workshops/finished_planks.glb",
+   "source_unit_sha256_prefix": "a3fd09d12a",
+   "blender_cover13_sha256": "090b1a1f274431190fb8301b934b760f25e89e0d8d6e54051c6af316dcb521e7"
+  },
+  {
+   "piece": "block_stack_drill",
+   "method": "kit block unit as is, 36 units",
+   "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/block_stack_drill.glb",
+   "glb_sha256": "947da3f4d0ad7dddf8b4eadf35b453049349ffda9c275ec74ddac0f199403380",
+   "glb_bytes": 184340,
+   "tris": 1152,
+   "units": 36,
+   "bounds_m": {
+    "W": 1.176,
+    "D": 0.81,
+    "H": 0.78
+   },
+   "materials": [
+    "WeatheredWorkshop"
+   ],
+   "source_unit": "HavenlineLevel1/assets/shore_workshops/dressed_block.glb",
+   "source_unit_sha256_prefix": "bd0cc9a860",
+   "blender_cover13_sha256": "17af4b1b1489f722aee4a410743ead163f9a165edd7ac3230aa688212aa4515d"
   }
- ]
+ ],
+ "evidence_files": {
+  "blender_block_stack_drill_close2x.png": "b018632c6910799e04ae6d669d1ed86f5febdcb9cee908683abeb0622c293bf6",
+  "blender_block_stack_drill_cover13.png": "17af4b1b1489f722aee4a410743ead163f9a165edd7ac3230aa688212aa4515d",
+  "blender_log_stack_storehouse_close2x.png": "d525f95445cc0adba61d90ba9fea507b44cdf8b3593943aec71cccbed0338ca6",
+  "blender_log_stack_storehouse_cover13.png": "2410078eeb3c7747d8c60fab08460cd2b80a08dd81ced7bec4b7510078e8c988",
+  "blender_plank_stack_saw_close2x.png": "7722668a3ba400789dfb75026b51ba0532b5be87cc14f06d0de35f04d9c02435",
+  "blender_plank_stack_saw_cover13.png": "090b1a1f274431190fb8301b934b760f25e89e0d8d6e54051c6af316dcb521e7",
+  "blender_stone_pile_quarry_path_close2x.png": "b2d6aae16499f883b4d2302f896dc6825b234b582d32c33c03d4a6b6d32e712f",
+  "blender_stone_pile_quarry_path_cover13.png": "34db9ef3474a1624952f2a17a9a6304abca8a5f3f8d57085a881440157bcf073",
+  "build_report.json": "2983dc574317b3109452183214ad2d5209116c7c48f115ca96d7582416708fbb",
+  "godot_block_stack_drill_close2x.png": "3de39d8ad7c3b9809ec479dd9c4e9859e275ec68bfcbfd38740be792ca115450",
+  "godot_block_stack_drill_cover13.png": "30eed51cd48b844b4de60ae88f87779f225413de200072eabad57e7c4b8b07f5",
+  "godot_capture.log": "052211730d2e6bad1bb27d0ba1621ed54bb0ef792b898c4c8600ed8b3be20a67",
+  "godot_log_stack_storehouse_close2x.png": "faf8e71724af9b7fd431e7f9a7d7e927628efd60971a399c2f99dc9fdf949eac",
+  "godot_log_stack_storehouse_cover13.png": "9ee3f1bb76952459ce02acea6c39a2afe00d89b27ca25972468f342e44871994",
+  "godot_plank_stack_saw_close2x.png": "f77dbeb7ce09f3e46edf3fa87e8127c2e61bdcca6da9f99f27f0da91bb9d60fc",
+  "godot_plank_stack_saw_cover13.png": "d1b034336c99b1a08945e7c372342b877ca77c17d703512823e05a3a40ee90c6",
+  "godot_stone_pile_quarry_path_close2x.png": "da752485291232264821b054b81426ab32d92062b5b0c2c8d83823a04fde70cf",
+  "godot_stone_pile_quarry_path_cover13.png": "98e7f8373c349518213004347b3a2703737d212efc10a7921351b8286c5872d8"
+ },
+ "evidence_note": "godot_* = Godot 4.7.2 captures (primary); blender_* = Blender Cycles cross-check; the Blender cover/close images were produced by the same generator run that wrote the GLBs. build_report.json = generator output."
 }
