@@ -1,0 +1,34 @@
+{
+  "source": "ba312608ccf6ba166401f16f201eafa64f7342ed",
+  "scope": "exact ledger and clock, extracted eligibility predicates, no scene",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "checks": {
+    "L1 offer gate prevents even original timer": true,
+    "L2 exposes unpaid tower": true,
+    "clock counts from completed purchase, not open offer": true,
+    "clock snapshot restores same remaining value": true,
+    "completed tower still requires stage three": true,
+    "first warning starts after full 1200 seconds": true,
+    "in-progress warning retains finite timer on restore": true,
+    "latest pre-warning boundary stays quiet": true,
+    "new L1 timer stays at first warning value": true,
+    "normal ledger payment center_hearth": true,
+    "normal ledger payment expansion_1": true,
+    "normal ledger payment expansion_2": true,
+    "normal ledger payment storage_meat": true,
+    "normal ledger payment storage_stone": true,
+    "normal ledger payment storage_wood": true,
+    "one wood can fund the tower partially": true,
+    "paid-only rule does not start countdown merely for an open tower": true,
+    "partial tower payment does not start countdown": true,
+    "real inventory staged": true,
+    "tender gate alone still warns in L2 before tower purchase": true,
+    "tower completes by legitimate ledger payment": true
+  },
+  "old_after_l2_wait": {
+    "notification": "warning",
+    "phase": "warning",
+    "seconds_left": 300
+  },
+  "log_sha256": "5b0630a70ac60945ff666af55ba28d0f673e68d50156aa14c9bf5bed8baceb5b"
+}
