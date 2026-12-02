@@ -1,0 +1,134 @@
+{
+  "base": "5b05f3c58eff08c098fa0849c4b7849f1d84fb24",
+  "game_tree": "82afbc7218009de0909d50aee6d55bda24ace4ae",
+  "runs": {
+    "live-read": {
+      "sha256": "c0aebb00c34233b5002eb53ea67deac2f38b89ed78b8fa1dee689aac88605469",
+      "checks": {
+        "separate process reopens the exact checkpoint with one paid cooker": true,
+        "separate process restores moved placement and clears input state": true
+      },
+      "checkpoint": {
+        "bill": {
+          "stone": 8,
+          "wood": 12
+        },
+        "sha": "849f42237ccfdd50d6d39c0d0a86cfaabe4130431f2e32b1c6d0469d11f6cdeb",
+        "xy": [
+          4.75,
+          2.75
+        ]
+      },
+      "warnings": []
+    },
+    "live-write": {
+      "sha256": "8b6371e188a4d993502a2b6b2a50602f2728cb1daf33fa3d3c47b86746507b4d",
+      "checks": {
+        "Camp Move and paid cooker available": true,
+        "an occupied destination disables Place": true,
+        "commit rechecks occupation if actor enters after press": true,
+        "deliberate fresh tap moves one time without charging again": true,
+        "destination is legal before the actor enters": true,
+        "placement rule changes to clear without new player input": true,
+        "the same preview updated automatically": true
+      },
+      "checkpoint": {},
+      "warnings": []
+    },
+    "placement-read": {
+      "sha256": "9873131a4d4069bdd7c91e94d119070d8a77f06ab0ff7d71b4f5ba90a8f5209b",
+      "checks": {
+        "separate process reopens the exact checkpoint with one paid cooker": true,
+        "separate process restores moved placement and clears input state": true
+      },
+      "checkpoint": {
+        "bill": {
+          "stone": 8,
+          "wood": 12
+        },
+        "sha": "50344166de837d5d60f9b6908a8efc1d6e11eb5352049212b97db5668d1aaee9",
+        "xy": [
+          4.5,
+          2.75
+        ]
+      },
+      "warnings": []
+    },
+    "placement-write": {
+      "sha256": "225d23c8b27e335b8d81b72950289ac93ed1b35259c4a322eb84649520d39fb8",
+      "checks": {
+        "Enter confirms the keyboard preview without any new charge": true,
+        "Escape restores the gameplay camera and HUD": true,
+        "L opens placement without capturing movement joystick": true,
+        "Shift+Tab selects the previous owned building": true,
+        "Tab targets an owned paid cooker in the live scene": true,
+        "World Map cannot stack over open Camp Move": true,
+        "World Map hitbox is live before opening Camp Move": true,
+        "application pause disarms stale release and clears preview": true,
+        "arrow key changes only a preview with an accessible hint": true,
+        "can preview again after interruption": true,
+        "deliberate release moves the built node and working input together": true,
+        "different pointer cannot place the building": true,
+        "existing M binding opens World Map, not Camp Move": true,
+        "keyboard can reselect the paid building": true,
+        "keyboard creates a valid distinct quarter-grid placement": true,
+        "native touch route builds cooker with one exact receipt": true,
+        "on-map target previews the safe cooker location": true,
+        "opening Camp Move clears the previous Map capture": true,
+        "placement never spends or duplicates the native construction receipt": true,
+        "release outside does not place": true,
+        "released pointer can open Map again after Camp Move": true,
+        "same-frame tap on old Map hitbox cannot open it over Camp Move": true,
+        "second preview is still non-mutating": true,
+        "test has an in-flight Map gesture": true,
+        "touch cancellation clears preview and cannot place": true,
+        "touch down never commits": true,
+        "unowned cooker rejects placement and has no receipt": true
+      },
+      "checkpoint": {
+        "bill": {
+          "stone": 8,
+          "wood": 12
+        },
+        "sha": "50344166de837d5d60f9b6908a8efc1d6e11eb5352049212b97db5668d1aaee9",
+        "xy": [
+          4.5,
+          2.75
+        ]
+      },
+      "warnings": []
+    },
+    "triple-read": {
+      "sha256": "ab05f667cb627b183e563c98cf79b9ee2dcf9fccf7bcc691f5e374d22472ee52",
+      "checks": {
+        "cold reopen preserves the original cooker and receipt": true,
+        "cold reopen retains active warning and captions": true
+      },
+      "checkpoint": {},
+      "warnings": []
+    },
+    "triple-write": {
+      "sha256": "52560e020013a74509ef9261bccf140e78ff26a90cc1e807997a92b6f19b755f",
+      "checks": {
+        "Back closes without abandoning app or moving cooker": true,
+        "Cover banner doesn't capture touches": true,
+        "Cover warning is visible, in bounds and separate from controls": true,
+        "Inner banner doesn't capture touches": true,
+        "Inner warning is visible, in bounds and separate from controls": true,
+        "a fresh Place is armed before Back": true,
+        "captions enabled": true,
+        "new obstruction disarms the held Place": true,
+        "obstruction clearance did not revive the stale Place": true,
+        "placement is armed": true,
+        "preview valid while raid warning active": true,
+        "same preview becomes valid and warning stays visible": true,
+        "warning hands back to gameplay HUD": true
+      },
+      "checkpoint": {},
+      "warnings": [
+        "WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details)."
+      ]
+    }
+  },
+  "patch_sha256": "7b2a175903f28eead7c4b29bfbe80682bb810431357c9cd968103e933de52bd0"
+}
