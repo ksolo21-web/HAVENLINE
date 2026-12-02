@@ -1,0 +1,263 @@
+{
+  "status": "source verification passed; runtime acceptance not executed",
+  "late_source_sha256": "99499c9501e8ea2b7c5144a28e429fb161a1197857b059dd11fc009aa0f60a70",
+  "data": [
+    {
+      "key": [
+        "world_01",
+        6,
+        "survivor_recruit"
+      ],
+      "start": 1,
+      "end": 2,
+      "wood": 8
+    },
+    {
+      "key": [
+        "world_01",
+        14,
+        "survivor_recruit"
+      ],
+      "start": 2,
+      "end": 3,
+      "wood": 8
+    },
+    {
+      "key": [
+        "world_01",
+        22,
+        "survivor_recruit"
+      ],
+      "start": 3,
+      "end": 4,
+      "wood": 8
+    },
+    {
+      "key": [
+        "world_01",
+        30,
+        "survivor_recruit"
+      ],
+      "start": 4,
+      "end": 5,
+      "wood": 8
+    },
+    {
+      "key": [
+        "world_01",
+        38,
+        "survivor_recruit"
+      ],
+      "start": 5,
+      "end": 6,
+      "wood": 8
+    }
+  ],
+  "cases": [
+    {
+      "case": "L6 replacement only",
+      "initial": {
+        "wood": 16,
+        "house_cash": 0,
+        "progress_receipts": [],
+        "workers": {
+          "original": {
+            "alive": false,
+            "cash": 3
+          }
+        }
+      },
+      "expected_after": {
+        "wood": 8,
+        "house_cash": 0,
+        "progress_receipts": [],
+        "workers": {
+          "original": {
+            "alive": true,
+            "cash": 3
+          }
+        }
+      },
+      "must_still_need": [
+        "world_01",
+        6,
+        "survivor_recruit"
+      ],
+      "cold_reopen": true
+    },
+    {
+      "case": "L6 scheduled recruit only",
+      "initial": {
+        "wood": 16,
+        "house_cash": 0,
+        "progress_receipts": [],
+        "workers": {
+          "original": {
+            "alive": false,
+            "cash": 3
+          }
+        }
+      },
+      "expected_after": {
+        "wood": 8,
+        "house_cash": 0,
+        "progress_receipts": [
+          [
+            "world_01",
+            6,
+            "survivor_recruit"
+          ]
+        ],
+        "workers": {
+          "original": {
+            "alive": false,
+            "cash": 3
+          },
+          "new": {
+            "alive": true,
+            "cash": 0,
+            "pack": {}
+          }
+        }
+      },
+      "preserve_fallen_original": true,
+      "cold_reopen": true
+    },
+    {
+      "case": "replace original after L6 recruit",
+      "initial": {
+        "wood": 8,
+        "house_cash": 0,
+        "progress_receipts": [
+          [
+            "world_01",
+            6,
+            "survivor_recruit"
+          ]
+        ],
+        "workers": {
+          "original": {
+            "alive": false,
+            "cash": 3
+          },
+          "new": {
+            "alive": true,
+            "cash": 0,
+            "pack": {}
+          }
+        }
+      },
+      "expected_after": {
+        "wood": 0,
+        "house_cash": 0,
+        "progress_receipts": [
+          [
+            "world_01",
+            6,
+            "survivor_recruit"
+          ]
+        ],
+        "workers": {
+          "original": {
+            "alive": true,
+            "cash": 3
+          },
+          "new": {
+            "alive": true,
+            "cash": 0,
+            "pack": {}
+          }
+        }
+      },
+      "keep_second_slot": true,
+      "cold_reopen": true
+    },
+    {
+      "case": "original banks its three coins, then retry",
+      "initial": {
+        "wood": 0,
+        "house_cash": 0,
+        "progress_receipts": [
+          [
+            "world_01",
+            6,
+            "survivor_recruit"
+          ]
+        ],
+        "workers": {
+          "original": {
+            "alive": true,
+            "cash": 3
+          },
+          "new": {
+            "alive": true,
+            "cash": 0,
+            "pack": {}
+          }
+        }
+      },
+      "expected_after": {
+        "wood": 0,
+        "house_cash": 3,
+        "progress_receipts": [
+          [
+            "world_01",
+            6,
+            "survivor_recruit"
+          ]
+        ],
+        "workers": {
+          "original": {
+            "alive": true,
+            "cash": 0
+          },
+          "new": {
+            "alive": true,
+            "cash": 0,
+            "pack": {}
+          }
+        }
+      },
+      "repeat_expected_after": {
+        "wood": 0,
+        "house_cash": 3,
+        "progress_receipts": [
+          [
+            "world_01",
+            6,
+            "survivor_recruit"
+          ]
+        ],
+        "workers": {
+          "original": {
+            "alive": true,
+            "cash": 0
+          },
+          "new": {
+            "alive": true,
+            "cash": 0,
+            "pack": {}
+          }
+        }
+      },
+      "cold_reopen": true
+    },
+    {
+      "case": "L14 has its own purchase identity",
+      "existing_receipts": [
+        [
+          "world_01",
+          6,
+          "survivor_recruit"
+        ]
+      ],
+      "must_still_need": [
+        "world_01",
+        14,
+        "survivor_recruit"
+      ],
+      "wood_cost": 8,
+      "cold_reopen": true
+    }
+  ]
+}
