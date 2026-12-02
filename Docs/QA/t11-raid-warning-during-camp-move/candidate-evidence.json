@@ -1,0 +1,31 @@
+{
+  "baseline": "5b05f3c58eff08c098fa0849c4b7849f1d84fb24",
+  "candidate_local_only": true,
+  "changed_file": "HavenlineLevel1/field_layout_hud.gd",
+  "candidate_sha256": "5b6afc9babf3b28f391c4378f745db8c4fe5d98cf4a2807c18ec4d39264e9431",
+  "scope": "Camp Move-only readout of the native warning and active raid status; no changes to raid timing, caption preferences, repair, or payment",
+  "verification": "Godot 4.7.2 headless. 11/11 targeted assertions including separate-process reopen, plus 29/29 existing placement and cold-save checks. Emulated 1080x2520 and 1968x2184. No independent visual review, physical Fold7, TalkBack or full CI. Normal raid HUD remains the source outside Camp Move.",
+  "tests": [
+    {
+      "checkpoint": {},
+      "checks": {
+        "Cover banner doesn't capture touches": true,
+        "Cover warning is visible, in bounds and separate from controls": true,
+        "Inner banner doesn't capture touches": true,
+        "Inner warning is visible, in bounds and separate from controls": true,
+        "captions enabled": true,
+        "exit hides the Camp Move banner and restores the normal raid HUD": true,
+        "muted countdown shown with a stable accessibility label": true,
+        "no banner in quiet phase": true,
+        "timer updates without rewriting the phase label": true,
+        "warning transitions to the live attack status": true
+      }
+    },
+    {
+      "checkpoint": {},
+      "checks": {
+        "normal HUD restored after cold reopen": true
+      }
+    }
+  ]
+}
