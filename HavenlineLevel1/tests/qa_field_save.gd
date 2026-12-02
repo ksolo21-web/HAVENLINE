@@ -21,6 +21,38 @@ func write(path: String, content: String) -> void:
 	f.store_string(content)
 	f.close()
 
+# The coalesced writer and the scene both validate the same Store. Each
+# check must leave the configured guard's path intact, even on rejection.
+static func repeat_safe(store: Store, ready: Semaphore, peer_ready: Semaphore) -> bool:
+	ready.post()
+	var deadline := Time.get_ticks_msec() + 5000
+	while not peer_ready.try_wait():
+		if Time.get_ticks_msec() >= deadline: return false
+		OS.delay_usec(100)
+	for attempt in 64:
+		if not store._safe(): return false
+	return true
+
+func disposable_revalidation(path: String, store: Store) -> void:
+	var worker := Thread.new()
+	var main_ready := Semaphore.new()
+	var worker_ready := Semaphore.new()
+	var started := worker.start(repeat_safe.bind(store, worker_ready, main_ready))
+	check(started == OK, "start concurrent disposable validation")
+	if started != OK: return
+	var main_safe := repeat_safe(store, main_ready, worker_ready)
+	var worker_safe: bool = worker.wait_to_finish()
+	check(main_safe and worker_safe, "concurrent main and worker checks accept a valid profile")
+
+	var marker := path.path_join(Profile.SENTINEL)
+	write(marker, Profile.MARK.replace("V3", "V2"))
+	check(not store._safe(), "revalidation rejects a changed sentinel")
+	check(store.guard._dir == path, "failed revalidation preserves the configured guard")
+	DirAccess.remove_absolute(marker)
+	check(not store._safe(), "revalidation rejects a removed sentinel")
+	write(marker, Profile.MARK)
+	check(store._safe(), "revalidation accepts the restored sentinel")
+
 func receipt_cache_coverage(path: String, store: Store) -> void:
 	var inv := ledger()
 	var suffix := "x".repeat(96)
@@ -74,6 +106,7 @@ func _initialize() -> void:
 	check(not s.configure(args) and s.commit(inv) == ERR_UNAUTHORIZED,"no implicit access without sentinel")
 	write(path.path_join(Profile.SENTINEL),Profile.MARK)
 	check(s.configure(args) and s.load_into(inv) == ERR_FILE_NOT_FOUND,"authorized empty profile")
+	disposable_revalidation(path, s)
 	check(inv.collect("tree#1","wood") and inv.payment("hearth","wood",false) and s.commit(inv) == OK,"initial partial purchase committed")
 	var stale := Store.new()
 	var stale_state := ledger()
