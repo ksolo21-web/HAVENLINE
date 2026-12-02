@@ -1,0 +1,9 @@
+# T85 rev 6 daily-goal bank: integration witness
+
+Inputs: economy model dab2daa4f01222995bf5d2537ef71c0f877588e3 and draft PR #118 c6a9762c5a7735ae288234db6f108249043e7017. See result.json for hashes.
+
+The plan starts optional dailies at L11, three each day, five hands-on minutes of materials per completed goal, with up to nine missed goals banked. The PR verifies the constants, not the claim path. The simulator initializes a bank field but never uses it. Its session clock adds completed persona goals as seconds of pending reward, which the ordinary loop applies automatically, rather than earning and redeeming individual banked goals. A stress test advancing four day boundaries without running the reward application produces 60 pending minutes versus 45 minutes for nine goals. This deliberately bypasses the normal simulation loop; it does not show that a player can exceed the cap in a build or invalidate normal pacing runs.
+
+For runtime review: start from a disposable L10 save and cross into L11; no earlier claims. Exercise 1, 3, and 4 missed days with an injected calendar and confirm at most nine carried goals. Test current-day goals as a separate bucket; do not assume whether they are included without an explicit decision. On return, verify no automatic payout, pay only on completing a goal, cold-reopen before and after a completed claim, and repeat that same claim without another credit. A level change with banked goals must not leave objectives the player cannot fulfill; define whether to remap or expire those before integration. Skipping every goal must not block a handoff. Calendar policy, claim persistence and the Forge loader are not implemented by this evidence.
+
+Run: python3 probe.py /path/to/T85/sim/economy_sim.py /path/to/PR118/Data/levels/world1_l11_l50.json

@@ -1,0 +1,159 @@
+{
+  "scope": "pinned simulator session-boundary API, not a gameplay exploit or live claim test",
+  "inputs": {
+    "economy_sim.py": "386eee64a9b4df3d848c649bc13081a7e21479bda8d7f14ef93f47f128d5325e",
+    "economy_w1.json": "9b20e1a819012d1c301ac522fb6811d9a354b4fb84588ef735f59d1946885b8a",
+    "world1_l11_l50.json": "99499c9501e8ea2b7c5144a28e429fb161a1197857b059dd11fc009aa0f60a70"
+  },
+  "passed": 7,
+  "checks": {
+    "authored cap and optional start": true,
+    "L10 never credits daily rewards": true,
+    "second same-day session does not add daily credit": true,
+    "no-dailies persona earns no credit": true,
+    "three days yield 45 minutes in pending credit, not a claimable bank": true,
+    "four rollover stress advances exceed nine-goal equivalent in pending credit": true,
+    "bank field is only initialized in the simulator": true
+  },
+  "l10": [
+    {
+      "day": 0,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 0,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 1,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 1,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 2,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 2,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 3,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 3,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 4,
+      "bank": 0,
+      "pending_seconds": 0.0
+    }
+  ],
+  "l11": [
+    {
+      "day": 0,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 0,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 1,
+      "bank": 0,
+      "pending_seconds": 900.0
+    },
+    {
+      "day": 1,
+      "bank": 0,
+      "pending_seconds": 900.0
+    },
+    {
+      "day": 2,
+      "bank": 0,
+      "pending_seconds": 1800.0
+    },
+    {
+      "day": 2,
+      "bank": 0,
+      "pending_seconds": 1800.0
+    },
+    {
+      "day": 3,
+      "bank": 0,
+      "pending_seconds": 2700.0
+    },
+    {
+      "day": 3,
+      "bank": 0,
+      "pending_seconds": 2700.0
+    },
+    {
+      "day": 4,
+      "bank": 0,
+      "pending_seconds": 3600.0
+    }
+  ],
+  "l11_skip": [
+    {
+      "day": 0,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 0,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 1,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 1,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 2,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 2,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 3,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 3,
+      "bank": 0,
+      "pending_seconds": 0.0
+    },
+    {
+      "day": 4,
+      "bank": 0,
+      "pending_seconds": 0.0
+    }
+  ]
+}
