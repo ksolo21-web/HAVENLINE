@@ -119,6 +119,8 @@ def execute(project, name, output):
             cmds = [primary+['--lock'], primary+['--retry']]
             fixture_dir = Path(__file__).resolve().parents[2] / 'Connected-Camp-2026-11-27/Conveyors/Fixtures'
             demonstration_fixtures = {0:'Before-customer-two.json'}
+        # The carry stress case persists 2,500 refinery batches through the real save path.
+        timeout_seconds = 1800 if base == "qa_player_carry_capacity" else 300
         for i,command in enumerate(cmds):
             if i in demonstration_fixtures:
                 fixture = fixture_dir / demonstration_fixtures[i]
@@ -128,14 +130,14 @@ def execute(project, name, output):
                 shutil.copyfile(source,Path(private)/'field-inventory-v1.json')
             with subprocess.Popen(command,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True) as proc:
                 try:
-                    output_bytes, _ = proc.communicate(timeout=300)
+                    output_bytes, _ = proc.communicate(timeout=timeout_seconds)
                     exit_code = proc.returncode
                 except subprocess.TimeoutExpired:
                     # Some save-migration cases launch another Godot process. End
                     # the entire disposable test and keep the actual engine output.
                     os.killpg(proc.pid, signal.SIGKILL)
                     output_bytes, _ = proc.communicate()
-                    output_bytes += b"\nERROR: Test exceeded 300 seconds.\n"
+                    output_bytes += f"\nERROR: Test exceeded {timeout_seconds} seconds.\n".encode()
                     exit_code = 124
             text=output_bytes.decode(errors="replace")
             log=output/f'{base}-{i+1}.log'
