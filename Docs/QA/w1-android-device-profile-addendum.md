@@ -14,3 +14,15 @@ For the signed-artifact receipt, check [target API 36 or higher](https://support
 | --- | --- | --- | --- | --- | --- |
 | Fold7, cover and inner | pending | warm camp, fold, background, resume | pending | pending | not collected |
 | Supported lower-RAM phone | pending | same warm camp and background/resume | pending | pending | not collected |
+
+## Keep the three display measurements separate
+
+On the [current combined test build](https://github.com/ksolo21-web/HAVENLINE/blob/5b05f3c58eff08c098fa0849c4b7849f1d84fb24/HavenlineLevel1/orbit_visual_quality.gd#L113-L143), Ultra, High and Low all apply a 1.0× 3D scale. The logical UI canvas is not the rendered 3D target. The [World 1 release schedule](https://github.com/ksolo21-web/HAVENLINE/blob/172d3b56efe86f0c3c1436f2428781d43639f0da/Docs/Production/WORLD1_SCHEDULE_2026-11-30.md#L70-L78) separately calls for sustained 3840×2160 at 60 FPS under late-World-1 load.
+
+For every cover/inner scene and preset, record separately:
+
+1. **Measured internal 3D target:** width × height in pixels, renderer and scaling mode, scale at the start and end, and the evidence used to verify the dimensions. Do not use the UI canvas, a screenshot's size, or an assumed resolution.
+2. **Android display output:** app drawable/surface size, physical panel size and active display mode/refresh. The [Fold7 cover and inner panels](https://news.samsung.com/global/samsung-galaxy-z-fold7-raising-the-bar-for-smartphones#Specifications) are below a literal two-edge 4K internal target; changing orientation does not change pixel count.
+3. **Presented frame rate:** actual frames presented over the timed route and frame times, not the panel's selected refresh rate or a headless simulation tick. Attach the trace and note its duration.
+
+Keep device-native input, Back, save and memory checks running on current presets. Label them device-native, not 4K certification. Before the full T68/T69 run, distinguish a device-native mode, a fixed 16:9 internal capture, and a full-panel-aspect [supersampled](https://docs.godotengine.org/en/stable/tutorials/3d/resolution_scaling.html) target. For sizing only, a full-panel-aspect target with both edges at least 3840 and 2160 is nominally about 5040×2160 on cover and 3840×3461 on inner (axes may swap; actual drawable aspect controls). These are not approved presets or measured performance. No render, art, or release requirements changed.
