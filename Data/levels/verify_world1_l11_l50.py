@@ -4,7 +4,7 @@
 The immutable source contract was extracted independently from the five pinned
 T85 files, not from the candidate generator. All guards inspect candidate data.
 The ca21ddd3 generation pin remains frozen; the published CSV reconciliation
-is separately pinned to eda2e86a. This validates authored data, not Godot
+is separately pinned to 8f9149b7. This validates authored data, not Godot
 gameplay or device performance.
 """
 import argparse
@@ -20,7 +20,7 @@ from decimal import Decimal, ROUND_CEILING
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CONTRACT_SHA256 = "0760f2fedf9b4c7772ff3fbaac8a8a1bd33f0ca154fdf60091eeb996c970a90e"
+CONTRACT_SHA256 = "2f25b61744c23cd3d73b089db86e3972c586c9b14fd7b262851e6b1978a75db2"
 KINDS = "wood stone meat planks blocks coal fuel slate metal steel frame rubber".split()
 RAW_FACTOR = dict.fromkeys(KINDS, 1) | {"steel": 3, "frame": 6}
 NAMED = {12: ("orbit_upgrade_9", {"stone": 18, "meat": 8}),
@@ -218,8 +218,8 @@ def validate(folder, results):
         demand(expected["pr119_commit"] in candidate["source"]["schema_and_join"], "PR119 pin")
         exact(KINDS, expected["kinds"], "source bill kinds")
         demand(expected["csv_reconciliation"]["source_commit"] ==
-               "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf", "CSV reconciliation pin")
-        return "5 frozen generation source hashes at ca21ddd3; independent oracle; PR119/eda2e86a reconciled CSV"
+               "8f9149b7e0c65e1602f6f8917749594148b6edec", "CSV reconciliation pin")
+        return "5 frozen generation source hashes at ca21ddd3; independent oracle; PR119/8f9149b7 reconciled CSV"
     results.check("SOURCE", source_check)
 
     def csv_join():
@@ -230,7 +230,7 @@ def validate(folder, results):
             exact(row, wanted, f"L{n} CSV source precedence")
         total = sum(Decimal(row["Model min"]) for row in csv_rows[:10])
         demand(total == Decimal("157.4"), "PR119 L1-10 model total")
-        return "PR119 L1-10 values with approved L10 Source annotation; eda2e86a extended columns/L11-50; early model total 157.4 min"
+        return "PR119 L1-10 values with approved L10 Source annotation; 8f9149b7 extended columns/L11-50; early model total 157.4 min"
     results.check("CSV-JOIN", csv_join)
 
     def pin119():

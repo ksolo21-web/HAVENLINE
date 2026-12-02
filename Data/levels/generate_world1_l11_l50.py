@@ -24,14 +24,14 @@ SOURCE_SHA = "ca21ddd39b9c6659b492fc196e8892597fa8c4b6"
 EARLY_SHA = "18f8dc3b9a45c294867b45fdfe90a898d9d2b358"
 # Publication-only corrections approved after the frozen JSON was generated.
 # Keep SOURCE_SHA and JSON provenance intact; these four cells affect only CSV.
-CSV_RECONCILIATION_SHA = "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf"
+CSV_RECONCILIATION_SHA = "8f9149b7e0c65e1602f6f8917749594148b6edec"
 CSV_RECONCILIATION_CELLS = {
     2: {"Typical active min (p50)": "12.0"},
     3: {"Typical active min (p50)": "13.0"},
     10: {
         "Typical active min (p50)": "20.3",
         "Source": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b "
-                  "(T85 rev 7 folds garage + truck into the two projects; truck at L27); "
+                  "(T85 rev 7 L10 is the fuel depot and cargo apron; garage and truck unlock at L27); "
                   "source T85 rev 7 @" + CSV_RECONCILIATION_SHA[:8],
     },
 }
@@ -95,8 +95,8 @@ def combined_csv(rows):
 
     Kaleb resolved the ten early timing-cell disagreements in favour of PR119.
     Its 34 existing columns initially take precedence. The subsequent design
-    review adopts eda2e86a's three corrected typical-active cells and updates
-    L10's source attribution. All other cells keep their approved provenance;
+    review retains the three corrected typical-active cells and adopts
+    8f9149b7's L10 source wording and publication citation. All other cells keep their approved provenance;
     L11–50 and the frozen generated JSON remain unchanged.
     """
     early_csv = HERE / "t85_rev4_1_w1_l01_l10.csv"

@@ -14,9 +14,9 @@
     "Data/levels/verify_world1_l01_l10.py": "49829846659aa3f68b293422fe807e5f32136d83239ebab8133f35ddf76b45a7",
     "Docs/Design/L1-10-level-spec.md": "d54cdc135e978cd0cdf4f307f968c9571a3433a0a58c6e2df756b1e21f611db9"
   },
-  "combined_csv_sha256": "ee948b2e82bb83e8049175fb1979e66df4751f0753e142a20efe743d6b39f525",
+  "combined_csv_sha256": "2e15ce2f1e33451e338bfae70003da464af9fdd4f5502a2bc0dcd5105b996e96",
   "combined_csv_provenance": {
-    "l01_l10": "All numeric cells shared with PR #119 remain exact; its L10 Source cell is superseded by the approved eda2e86a source attribution. Extended columns come from the reconciled eda2e86a CSV.",
+    "l01_l10": "All numeric cells shared with PR #119 remain exact; its L10 Source cell is superseded by the approved 8f9149b7 source attribution. Extended columns come from the reconciled 8f9149b7 CSV.",
     "l11_l50": "Every cell is copied verbatim from the pinned rev 7 CSV.",
     "header_source": "sim/economy_w1_levels.csv",
     "line_ending": "CRLF",
@@ -30,11 +30,11 @@
       "New demand types",
       "Demand types"
     ],
-    "authority": "Kaleb design review adopts PR #122 @eda2e86a: closes the earlier timing discrepancy, corrects three typical-active values and updates the L10 source citation."
+    "authority": "Kaleb adopts PR #122 @8f9149b7 for current citations, L10 source wording and published totals. Prior PR #119 timing and typical-active corrections remain in place; no numeric CSV cells change in this follow-up."
   },
   "known_rev7_csv_discrepancy": {
     "status": "CLOSED",
-    "resolved_by_commit": "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf",
+    "resolved_by_commit": "8f9149b7e0c65e1602f6f8917749594148b6edec",
     "historical_source_commit": "ca21ddd39b9c6659b492fc196e8892597fa8c4b6",
     "historical_numeric_cells": [
       {
@@ -895,7 +895,7 @@
       "Raid size (w/a)": "3w/1a",
       "Gate HP": "26",
       "Model min": "20.8",
-      "Source": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 folds garage + truck into the two projects; truck at L27)",
+      "Source": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 L10 is the fuel depot and cargo apron; garage and truck unlock at L27)",
       "p50 min": "20.3",
       "p90 min": "20.8",
       "Typical day (p50)": "3.5",
@@ -6763,14 +6763,17 @@
     }
   ],
   "csv_reconciliation": {
-    "source_commit": "eda2e86aad63a4e80dac059df1fcfe98d3fd9fbf",
+    "source_commit": "8f9149b7e0c65e1602f6f8917749594148b6edec",
     "source_files_sha256": {
-      "sim/economy_w1_levels.csv": "72cedf282ca05e70029c19e6d082696f48648993ade7c7c1a4133bc2e47076d0",
-      "Docs/Design/T85-world1-economy-model.md": "2392f2dd88a454a7c647a37a88b7cfb0ea921f8fe112a0aa8a21c40b30caa727"
+      "sim/economy_sim.py": "35c5cdb46e129221d1823f959bbf6bbdcb470f677b1893b0dd3aa4bff29f439e",
+      "sim/economy_w1.json": "c1518b4aa2d0e594e63a9f876e1aeba4b3320985ff99fc7f71176efd1c49e28f",
+      "sim/economy_w1_levels.csv": "17de6d5e8113db5aa91b24c936bff2496811418c133db07a88fa7cb9145bfb78",
+      "Docs/Design/T85-world1-economy-model.md": "7ad0d8553c5ea23ae41a6ca68adae17b0f17bf570215a27ddba1aeedf3b07281",
+      "Docs/Design/T85-rev6-loom-asset-list.md": "a989fe996f23474667ec0b43f616863091dabea1b787408ae627b6528a554c75"
     },
     "combined_cell_overrides": {
       "10": {
-        "Source": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 folds garage + truck into the two projects; truck at L27); source T85 rev 7 @eda2e86a"
+        "Source": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 L10 is the fuel depot and cargo apron; garage and truck unlock at L27); source T85 rev 7 @8f9149b7"
       }
     },
     "applied_cells": [
@@ -6796,10 +6799,23 @@
         "level": 10,
         "column": "Source",
         "before": "PROPOSED curve; T85 rev 7 @ca21ddd3 folds the garage + truck into the two projects (truck at L27)",
-        "after": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 folds garage + truck into the two projects; truck at L27); source T85 rev 7 @eda2e86a"
+        "after": "PROPOSED curve; published minutes pinned to PR #119 @18f8dc3b (T85 rev 7 L10 is the fuel depot and cargo apron; garage and truck unlock at L27); source T85 rev 7 @8f9149b7"
       }
     ],
-    "scope": "Publication-only CSV correction. Frozen model source_commit, coefficients, item bills and generated L11-50 JSON remain unchanged.",
-    "authority": "Kaleb design review PASS with two doc-only fixes; no regeneration needed."
+    "scope": "Current publication citation and L10 source wording only; all numeric CSV cells are unchanged from 563be30fb9850204c77668aa324b2393c65a5fd1. The applied_cells list records cumulative publication overrides to the original frozen source. Frozen generation source_commit, coefficients, item bills and generated L11-50 JSON remain unchanged. The current upstream model files include publication export/TOT pin handling and explanatory text changes; their current hashes are recorded separately.",
+    "authority": "Kaleb designer update: use PR #122 @8f9149b7; published totals 204.06 h hands-on and 82.15 h typical-active; no numeric retuning or regeneration.",
+    "published_totals": {
+      "rounding": "Sum published one-decimal CSV minutes, divide by 60, then round half-up to two decimal hours.",
+      "hands_on": {
+        "csv_column": "p50 min",
+        "minutes": "12243.7",
+        "hours": "204.06"
+      },
+      "typical_active": {
+        "csv_column": "Typical active min (p50)",
+        "minutes": "4928.8",
+        "hours": "82.15"
+      }
+    }
   }
 }
