@@ -1,0 +1,62 @@
+{
+  "source": "ba312608ccf6ba166401f16f201eafa64f7342ed",
+  "scope": "isolated ledger component",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "seed": {
+    "checks": {
+      "normal prerequisites camp_cooker": true,
+      "normal prerequisites center_hearth": true,
+      "normal prerequisites expansion_1": true,
+      "normal prerequisites expansion_2": true,
+      "normal prerequisites saw_bench": true,
+      "normal prerequisites storage_meat": true,
+      "normal prerequisites storage_stone": true,
+      "normal prerequisites storage_wood": true,
+      "old garage can complete in L1": true,
+      "old truck accepts deposit in L1": true,
+      "old truck can complete in L1": true,
+      "production catalogue enabled": true
+    },
+    "hash": "35ae64a900ee3ca6431f809dd7ff1eb5f439cb8ea67d74a5a2f6965b4a2cd8ba"
+  },
+  "candidate": {
+    "checks": {
+      "L2 makes both station offers eligible": true,
+      "L2 permits normal drill tender": true,
+      "L2 permits normal tower tender": true,
+      "L2 still closes both vehicles": true,
+      "L26 still closes garage": true,
+      "L27 normal garage purchase opens truck": true,
+      "L27 opens garage but still requires it for truck": true,
+      "at L27 old partial contract reopens with same balance": true,
+      "legacy L1 garage remains owned": true,
+      "legacy partial truck contract keeps all three wood and quote": true,
+      "normal prerequisites camp_cooker": true,
+      "normal prerequisites center_hearth": true,
+      "normal prerequisites expansion_1": true,
+      "normal prerequisites expansion_2": true,
+      "normal prerequisites saw_bench": true,
+      "normal prerequisites storage_meat": true,
+      "normal prerequisites storage_stone": true,
+      "normal prerequisites storage_wood": true,
+      "old complete truck kept with no second purchase": true,
+      "old legacy-owned snapshot restores": true,
+      "old legacy-partial snapshot restores": true,
+      "production catalogue enabled": true,
+      "quarry_drill L1 prerequisites do not expose offer": true,
+      "quarry_drill rejects all eligible tender paths without debit": true,
+      "snow_garage L1 prerequisites do not expose offer": true,
+      "snow_garage rejects all eligible tender paths without debit": true,
+      "snow_truck L1 prerequisites do not expose offer": true,
+      "snow_truck rejects all eligible tender paths without debit": true,
+      "watchtower L1 prerequisites do not expose offer": true,
+      "watchtower rejects all eligible tender paths without debit": true,
+      "wood stocked in all tender channels": true
+    },
+    "hash": "f335fc862037692c8a4c33bb1ad177440a2e85bb761743c523884df198faebc4"
+  },
+  "fixture_sha256": {
+    "legacy-owned.json": "6b480130ddb09554d692f4dd65d02b01738eeddcf60169d5f6e8d379f8036e69",
+    "legacy-partial.json": "bee60de1f81a560f064d5f1dca11f801f87c32d72fc93ea8cb97e6cdddb67165"
+  }
+}

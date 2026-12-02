@@ -1,0 +1,12 @@
+--- a/HavenlineLevel1/field_inventory.gd
++++ b/HavenlineLevel1/field_inventory.gd
+@@ -269,7 +269,8 @@
+ func offer_open(id: String) -> bool:
+ 	if not costs.has(id) or complete(id): return false
+ 	if not staged: return true
+-
++	if id in ["watchtower", "quarry_drill"] and int(settlement.level) < 2: return false
++	if id in [Progress.GARAGE, Progress.TRUCK] and int(settlement.level) < 27: return false
+ 
+ 	if id in Progress.STORAGE and Progress.next_storage(self) != id: return false
+ 	for predecessor in Progress.PREREQUISITES[id]:
