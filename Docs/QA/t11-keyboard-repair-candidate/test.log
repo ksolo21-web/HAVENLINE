@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: enabled Repair is reachable with Tab
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/qa_storage_stream.gd:11)
+       [1] writer (/tmp/hn-repair-keyboard-candidate.Y8mByc/probe.gd:43)
+       [2] focus_with_tab (/tmp/hn-repair-keyboard-candidate.Y8mByc/probe.gd:24)
+       [3] stroke (/tmp/hn-repair-keyboard-candidate.Y8mByc/probe.gd:18)
+ERROR: Enter repairs only east gate and debits once
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/qa_storage_stream.gd:11)
+       [1] writer (/tmp/hn-repair-keyboard-candidate.Y8mByc/probe.gd:45)
+       [2] stroke (/tmp/hn-repair-keyboard-candidate.Y8mByc/probe.gd:18)
+ERROR: repeated Enter cannot charge again
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/qa_storage_stream.gd:11)
+       [1] writer (/tmp/hn-repair-keyboard-candidate.Y8mByc/probe.gd:47)
+       [2] stroke (/tmp/hn-repair-keyboard-candidate.Y8mByc/probe.gd:18)
+ERROR: touch south repairs exactly once
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] verify (res://tests/qa_storage_stream.gd:11)
+       [1] writer (/tmp/hn-repair-keyboard-candidate.Y8mByc/probe.gd:52)
+       [2] stroke (/tmp/hn-repair-keyboard-candidate.Y8mByc/probe.gd:18)
+T11_BASIC_PLACEMENT {"checkpoint":{},"checks":{"Enter repairs only east gate and debits once":false,"both gates damaged with one-unit repair bills":true,"enabled Repair is reachable with Tab":false,"repair initially disabled without funds":true,"repeated Enter cannot charge again":false,"south gate remains reachable by touch":true,"touch south repairs exactly once":false,"unfunded keyboard action leaves HP and spend unchanged":true},"pid":21}
