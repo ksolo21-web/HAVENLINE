@@ -22,7 +22,7 @@ def verify_manifest(project, manifest, source):
     return {"sha256": hash_file(manifest), "checked_files": len(receipt["files"])}
 
 
-def run_phase(project, fixture, profile, user_home, phase, output):
+def run_phase(project, fixture, profile, user_home, phase, output, historical_writer=False):
     env = os.environ.copy()
     for name in ("data", "config", "cache"):
         env["XDG_" + name.upper() + "_HOME"] = str(user_home / name)
@@ -33,6 +33,8 @@ def run_phase(project, fixture, profile, user_home, phase, output):
         "--script", str(fixture), "--", "--l1-disposable-profile=" + str(profile),
         "--settlement-qa=" + phase,
     ]
+    if historical_writer:
+        command.append("--settlement-v3-writer")
     result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=150)
     log = result.stdout + result.stderr
     filename = output / (phase + ".log")
@@ -87,7 +89,7 @@ def main():
         for phase in cases:
             build = args.baseline_project.resolve() if phase == "legacy" and args.baseline_project else project
             try:
-                row = run_phase(build, fixture, profile, private, phase, out)
+                row = run_phase(build, fixture, profile, private, phase, out, historical_writer=phase == "legacy" and args.baseline_project is not None)
             except (RuntimeError, subprocess.TimeoutExpired):
                 summary = {"source":args.source, "passed":False, "failed_phase":phase, "completed":rows}
                 (out / "Completion-results.json").write_text(json.dumps(summary,indent=2) + "\n")

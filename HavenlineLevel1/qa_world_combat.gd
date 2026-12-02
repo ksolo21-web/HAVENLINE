@@ -129,12 +129,7 @@ func run() -> void:
 	check("damaging_and_receiving_sound_bank",scene.sound.CUES.has("player_hurt") and scene.sound.CUES.has("enemy_attack") and scene.sound.CUES.has("hit") and scene.sound.CUES.has("reset") and scene.sound.CUES.has("player_fall"))
 	var ok:=not results.values().has(false)
 	print("WORLD_COMBAT ",JSON.stringify({"passed":ok,"checks":results,"observed":observations}))
-	scene.sound.stop_playback()
-	# The mixer releases stopped voices on its real-time audio thread even during a fixed-FPS test.
-	var release_deadline := Time.get_ticks_msec()+300
-	while Time.get_ticks_msec()<release_deadline:
-		OS.delay_msec(5)
-		await process_frame
+	await Session.drain_field_audio(self,scene)
 	scene.queue_free()
 	for i in 3: await process_frame
 	quit(0 if ok else 1)

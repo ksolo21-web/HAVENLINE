@@ -12,7 +12,12 @@ func check(label:String, ok:bool)->void:
  if not ok:push_error(label)
 
 func archived_cash(state:Dictionary)->Dictionary:
- return {"collected":state.collected.size(),"stored":state.stored,"carried":state.carried,"worker_meal":state.settlement.worker_meal,"served":state.settlement.served,"owl_hits":state.settlement.owl_hits}
+ var stored:Dictionary=Save.Inventory.EMPTY.duplicate()
+ var carried:Dictionary=Save.Inventory.EMPTY.duplicate()
+ for kind in Save.Inventory.KINDS:
+  stored[kind]=int(state.stored.get(kind,0))
+  carried[kind]=int(state.carried.get(kind,0))
+ return {"collected":state.collected.size(),"stored":stored,"carried":carried,"worker_meal":state.settlement.worker_meal,"served":state.settlement.served,"owl_hits":state.settlement.owl_hits}
 
 func run()->void:
  var args:=OS.get_cmdline_user_args()
@@ -30,6 +35,8 @@ func run()->void:
   Session.remove_owned(path)
   quit(code);return
  if not Save.Profile.new().configure(args):quit(2);return
+ if phase=="legacy" and not preload("res://tests/qa_workshop_profile.gd").prepare(args):
+  quit(2);return
  field=load("res://field_opening.tscn").instantiate()
  root.add_child(field)
  camera=field.camera

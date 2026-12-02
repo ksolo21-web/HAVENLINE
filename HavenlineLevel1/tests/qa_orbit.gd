@@ -17,10 +17,8 @@ var rows := []
 var frame := 0
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
-	if output.is_empty():
-		quit(3)
-		return
-	DirAccess.make_dir_recursive_absolute(output)
+	if not output.is_empty():
+		DirAccess.make_dir_recursive_absolute(output)
 	scene = Opening.instantiate()
 	root.add_child(scene)
 	await process_frame
@@ -40,7 +38,9 @@ func run() -> void:
 			alt.name="HostileB"
 		else:
 			body = scene.resource_tree if label == "tree" else scene.resource_rock
-		var range_m := 3.09 if label == "combat" else 2.50
+		# Reach eligibility is a bounding-box check; a hit requires the tool
+		# to cross an actual trunk triangle on the narrower side of its orbit.
+		var range_m: float = {"tree":scene.character_kit.RADIUS_SIDE, "rock":2.50, "combat":3.09}[label]
 		scene.character_kit.rest()
 		scene.actor.global_position = body.global_position + side * range_m
 		if label=="combat":
@@ -55,7 +55,7 @@ func run() -> void:
 				await RenderingServer.frame_post_draw
 			var kit = scene.character_kit
 			rows.append({"frame":frame,"case":label,"tool":kit.equipped,"turn":kit.turn_id,"time":kit.elapsed,"tip":str(kit.current_tip),"contacts":scene.contacts.size()-from})
-			if label != "combat" and DisplayServer.get_name()!="headless":
+			if not output.is_empty() and label != "combat" and DisplayServer.get_name()!="headless":
 				root.get_texture().get_image().save_jpg(output+"/" +"%04d.jpg"%frame, .94)
 			frame+=1
 		results[label] = scene.contacts.slice(from)
@@ -67,9 +67,10 @@ func run() -> void:
 		if not scene.character_kit.active:
 			quit(11)
 			return
-	var out := FileAccess.open(output+"/" +"results.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"hits":results,"frames":rows}, "  "))
-	out.close()
+	if not output.is_empty():
+		var out := FileAccess.open(output.path_join("results.json"),FileAccess.WRITE)
+		out.store_string(JSON.stringify({"hits":results,"frames":rows}, "  "))
+		out.close()
 	print("SWIRL ",results)
 	var ok: bool = results.tree.size()==3 and results.rock.size()==3 and scene.resource_rock.phase=="mined" and results.hostile_hp[0]<4 and results.hostile_hp[1]<4
 	quit(0 if ok else 12)

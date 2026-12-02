@@ -2,6 +2,7 @@ extends SceneTree
 const Shore=preload("res://field_lakeshore.gd")
 class Fixture:
 	extends Node3D
+	var encounters := preload("res://field_encounters.gd").new()
 	var inventory = preload("res://field_inventory.gd").new()
 	func _init():
 		inventory.configure(preload("res://field_progression.gd").offers())
