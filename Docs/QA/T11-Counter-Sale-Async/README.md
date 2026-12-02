@@ -1,0 +1,7 @@
+# Counter preview recovery with background Camp Move saves
+
+Follow-up to `afa9ed614772d1cdce07bd93be6a94ee4ae83983`, on the combined two cooker guards from `aa6f9f8a815a4d6a6b048196ad30f5c166d4734f` layered on async Camp Move `8a1553c4dcf40f04ce0e3689213807db20a4c1d2`. Base HUD SHA-256 `11355dad8303f7e62af814b38c2548dc79028fae92ce0f046996630c032b8931`; patched `6f89d48b1a8e17b1dac9fc0c4691aa8f8fe96e3cc3da990bcaaf9e8407186cbb`.
+
+Run `bash run.sh <imported combined project>`, then apply the patch in a disposable combined project and run with `--candidate` and `--candidate --fault`. The real counter starts a sale, preview remains blocked, and Enter cannot enqueue a move. After the sale completes, baseline requires a fresh tap; patched preview re-enables without a second tap. Enter enqueues a background write, leaves the counter in its original place before acknowledgement, and only moves after success. Actual writer lock in fault case leaves the counter in its original place and keeps the original customer payment. Fresh process confirms the correct location and exactly one payment in all three cases. 30 checked observations in six processes (11 baseline, 9 patched success, 10 patched fault).
+
+The patch is HUD only; it preserves existing cargo lockout and skips refresh while a move is already pending. This is not a review, merge, phone test, or production integration. No edits to #117, T85, or protected save code.

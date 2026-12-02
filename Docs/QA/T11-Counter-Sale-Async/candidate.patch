@@ -1,0 +1,11 @@
+--- a/HavenlineLevel1/field_layout_hud.gd
++++ b/HavenlineLevel1/field_layout_hud.gd
+@@ -79,6 +79,8 @@
+ 		return
+ 	if launcher.visible:launcher.hide()
+ 	if layout.active:
++		if not layout.placement_pending() and layout.preview_set and layout.chosen == layout.COUNTER and layout.candidate_reason == "Finish the current sale first" and layout.world.counter.sale_order == 0:
++			layout._preview_position(layout.candidate)
+ 		if transfer_waiting != (not layout.world.carry.flights.is_empty()): sync()
+ 		queue_redraw()
+ 
