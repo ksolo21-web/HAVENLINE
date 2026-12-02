@@ -1,0 +1,9 @@
+# World 1: verifying the revised #119 publication without regenerating data
+
+Read-only QA of [#118](https://github.com/ksolo21-web/HAVENLINE/pull/118) at `2a94f59d1989a36f433c3e9a11d10bee1da7f0dc` and [#119](https://github.com/ksolo21-web/HAVENLINE/pull/119) at `cf5061134d349b6cbefc7ed8f1fd5f9501747479`. No pull requests changed.
+
+The four early-level files were originally authenticated at `18f8dc3b9a45c294867b45fdfe90a898d9d2b358`. The later edition changes only the L10 source description in JSON, the verifier's docstring, and the design specification's citation. The CSV bytes, numeric level data, and executable verifier AST are identical. The old joined verifier correctly rejects the new source hashes (30/31, only PIN119).
+
+The local candidate keeps the original generation provenance and authenticates the newer edition as a separate set of four hashes. Both complete pinned editions pass 31/31; a mixed edition and an extra edit both fail PIN119. On the newer edition, the early verifier passed all 20 groups and the regression suite passed 133/133. The generated L11–50 JSON and combined CSV were left byte-identical. No level data regenerated, no change to any actual PR, and no changes to the published T85 totals or numeric cells.
+
+Reproduce in an isolated working directory. Put the #118 revision's listed `Data/levels` files and `Docs/Design/L1-10-level-spec.md` in `original/`; put the four #119 files in `successor/` from the exact revision above (paths listed by `pr119_files_sha256` in the source contract). Run `python prove.py` to create independent original-pin, successor-pin, inherited, mixed, and tamper cases. In each resulting folder run `python Data/levels/verify_world1_l11_l50.py`. In `repair-new/` also run the early verifier and regression script. This is a candidate for review, not a decision to adopt the newer pin.
