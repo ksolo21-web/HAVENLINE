@@ -1,0 +1,29 @@
+[
+  {
+    "checkpoint": {
+      "auto_reenabled": true,
+      "placement": "(4.0, -9.0)",
+      "sold": 1,
+      "till": 1
+    },
+    "checks": {
+      "autonomous delivery has a native receipt": true,
+      "customer ready but no food on counter": true,
+      "final relocation succeeds with exactly one sale and one coin": true,
+      "paid belt moved one meal without a player deposit": true,
+      "place touch captured without moving": true,
+      "preview starts ready before the competing operation": true,
+      "real sale starts while original placement finger is held": true,
+      "sale closes during the held gesture and cash is conserved": true,
+      "stale release state matches the variant": true
+    },
+    "pid": 22
+  },
+  {
+    "checkpoint": {},
+    "checks": {
+      "cold load restores exactly one sale and intended placement": true
+    },
+    "pid": 65
+  }
+]

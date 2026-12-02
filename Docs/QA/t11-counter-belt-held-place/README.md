@@ -1,0 +1,5 @@
+# A paid belt can sell during a held Camp Move confirmation
+
+Runtime base PR #117 `2d0dc4932bfaf3694cb1fc43d467539c094297b3`, plus the local counter placement candidate recorded in the preceding reviews. Only prerequisite purchases and one cooked meal in the warehouse were staged. The test holds Place while normal simulation advances; the paid belt dispatches and delivers one meal to the counter, a real sale closes and the till receives one coin. No direct player deposit or manual advance was used during the held interval.
+
+The earlier local two-file candidate moves the counter on releasing the old finger after the sale. The local disarm candidate discards the old confirmation and requires a fresh tap, without modifying the sale or the coin. Both cold processes recovered one sold meal, one coin, and the final intended position. Ten assertions per variant. Producer purchase gate is not a levels 7–50 verification. Blueprints and HUD changes are not part of this evidence commit, nor are device or independent review claims.
