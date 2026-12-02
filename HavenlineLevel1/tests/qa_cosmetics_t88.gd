@@ -108,6 +108,7 @@ func test_catalog_mask() -> void:
 	var spruce: Dictionary = catalog.get_item(SPRUCE)
 	check("ember coat mask is the art file", ember.coat_mask == Catalog.COAT_MASK_PATH and ember.coat_mask_placeholder == false)
 	check("spruce uses the same real mask", spruce.coat_mask == ember.coat_mask and spruce.coat_mask_placeholder == false)
+	check("coat colors live in the catalog", ember.shell == "#e44818" and ember.accent == "#ffc04a" and spruce.shell == "#0f6e38" and spruce.accent == "#e7c56a")
 	check("paint rows are not coat masks", not catalog.get_item(TRUCK).has("coat_mask") and not catalog.get_item(GARAGE).has("coat_mask"))
 	var raw := FileAccess.get_file_as_string(Catalog.PATH)
 	check("the old placeholder mask path is gone", not raw.contains("placeholder_coat_mask"))
@@ -119,7 +120,7 @@ func test_catalog_mask() -> void:
 	check("a coat without a mask path fails closed", not closed.load_data(stripped))
 	check("coat mask file matches the art sha256", FileAccess.get_sha256(Catalog.COAT_MASK_PATH) == "ec3dd3db6c4f489d49f2bbe0e363590805e3787bffcef73929af191d0161044b")
 	var shader := FileAccess.get_file_as_string("res://store/coat_tint.gdshader")
-	var shader_ok := shader.contains("texture(coat_mask, UV)") and shader.contains("step(0.5") and shader.contains("filter_nearest") and not shader.contains("coat_mask : filter_linear_mipmap") and not shader.contains("texture(coat_mask, UV2)")
+	var shader_ok := shader.contains("texture(coat_mask, UV)") and shader.contains("step(0.5") and shader.contains("filter_nearest") and shader.contains("shell_color") and shader.contains("accent_color") and not shader.contains("coat_mask : filter_linear_mipmap") and not shader.contains("texture(coat_mask, UV2)") and not shader.contains("base * coat_tint")
 	check("shader samples UV0 with a hard 0.5 mask and no mipmaps", shader_ok)
 	var import_text := FileAccess.get_file_as_string("res://data/store/coat_mask.png.import")
 	check("mask import is lossless, linear, and has no mipmaps", import_text.contains("compress/mode=0") and import_text.contains("compress/channel_pack=1") and import_text.contains("mipmaps/generate=false") and import_text.contains("process/hdr_as_srgb=true") and import_text.contains("detect_3d/compress_to=0"))
@@ -204,8 +205,14 @@ func test_models(stats_before: Dictionary) -> void:
 	var mask: Texture2D = coat.get_shader_parameter("coat_mask") if coat != null else null
 	var mask_image := mask.get_image() if mask != null else null
 	check("ember coat is a shader override on the fresh mesh", coat != null and String(coat.shader.resource_path).ends_with("coat_tint.gdshader"))
-	check("coat mask is the art texture", mask != null and String(mask.resource_path).ends_with("coat_mask.png"))
-	check("face, fur, and shell texels follow the art mask", _coat_texels(mesh, mask_image, Color(String(menu.service.catalog.get_item(EMBER).tint))))
+	var ember_item: Dictionary = menu.service.catalog.get_item(EMBER)
+	check("coat mask is the derived runtime mask", mask != null and mask_image != null and mask_image.get_width() == 2048 and String(mask.resource_path).is_empty())
+	check("the art mask file is unchanged", FileAccess.get_sha256(Catalog.COAT_MASK_PATH) == "ec3dd3db6c4f489d49f2bbe0e363590805e3787bffcef73929af191d0161044b")
+	check("face, fur, shell, and placket fringe follow the derived mask", _coat_texels(mesh, mask_image, Color(ember_item.shell), Color(ember_item.accent)))
+	var before_builds := Paint.derive_count
+	Paint.prepare_coat_mask(load(Catalog.COAT_MASK_PATH), mesh.mesh.surface_get_material(0).albedo_texture)
+	menu.refresh_if_changed()
+	check("the derived mask is built once and the camp tick does not build it again", before_builds == 1 and Paint.derive_count == 1)
 	check("coat override does not replace the imported material", _same_bases(hero_before, _records(hero)))
 	check("hero scale and mesh transform stay put", hero.scale == scale_before and mesh.transform == pose_before)
 	var opening := FileAccess.get_file_as_string("res://opening.gd")
@@ -397,35 +404,47 @@ func _joined_names(root: Node) -> String:
 const FACE := Vector2i(200, 1160)
 const FUR := Vector2i(1992, 1352)
 const SHELL := Vector2i(464, 200)
+const FRINGE := Vector2i(520, 23)
 
 
-func _coat_texels(mesh: MeshInstance3D, mask_image: Image, tint: Color) -> bool:
+func _coat_texels(mesh: MeshInstance3D, mask_image: Image, shell: Color, accent: Color) -> bool:
 	if mask_image == null or mask_image.get_width() != 2048 or mask_image.get_height() != 2048:
 		push_error("mask image size")
 		return false
-	var base := mesh.mesh.surface_get_material(0) as StandardMaterial3D
-	if base == null or base.albedo_texture == null:
+	var base_mat := mesh.mesh.surface_get_material(0) as StandardMaterial3D
+	if base_mat == null or base_mat.albedo_texture == null:
 		return false
-	var albedo := base.albedo_texture.get_image()
+	var albedo := base_mat.albedo_texture.get_image()
 	if albedo == null or albedo.get_width() != 2048:
 		push_error("albedo image")
 		return false
-	var face_ok := _texel_same(albedo, mask_image, FACE, tint, false)
-	var fur_ok := _texel_same(albedo, mask_image, FUR, tint, false)
-	var shell_ok := _texel_same(albedo, mask_image, SHELL, tint, true)
+	var art := (load(Catalog.COAT_MASK_PATH) as Texture2D).get_image()
+	var face_ok := _texel_same(albedo, mask_image, FACE, shell, accent, false)
+	var fur_ok := _texel_same(albedo, mask_image, FUR, shell, accent, false)
+	var shell_ok := _shell_recolored(albedo, mask_image, shell, accent)
+	var fringe_ok := art.get_pixel(FRINGE.x, FRINGE.y).r < 0.5 and _texel_same(albedo, mask_image, FRINGE, shell, accent, true)
 	if not face_ok:
 		push_error("face texel changed")
 	if not fur_ok:
 		push_error("fur texel changed")
 	if not shell_ok:
-		push_error("shell texel did not change")
-	return face_ok and fur_ok and shell_ok
+		push_error("shell texel did not change hue")
+	if not fringe_ok:
+		push_error("placket fringe was not recolored")
+	return face_ok and fur_ok and shell_ok and fringe_ok
 
 
-func _texel_same(albedo: Image, mask_image: Image, at: Vector2i, tint: Color, should_change: bool) -> bool:
+func _shell_recolored(albedo: Image, mask_image: Image, shell: Color, accent: Color) -> bool:
+	var base := albedo.get_pixel(SHELL.x, SHELL.y)
+	var mask_value := mask_image.get_pixel(SHELL.x, SHELL.y).r
+	var shaded := Paint.shaded_albedo(base, mask_value, shell, accent)
+	return mask_value >= 0.5 and base.b > base.r and shaded.r > shaded.b and shaded != base
+
+
+func _texel_same(albedo: Image, mask_image: Image, at: Vector2i, shell: Color, accent: Color, should_change: bool) -> bool:
 	var base := albedo.get_pixel(at.x, at.y)
 	var mask_value := mask_image.get_pixel(at.x, at.y).r
-	var shaded := Paint.shaded_albedo(base, mask_value, tint)
+	var shaded := Paint.shaded_albedo(base, mask_value, shell, accent)
 	if should_change:
 		return mask_value >= 0.5 and shaded != base
 	return mask_value < 0.5 and shaded == base

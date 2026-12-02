@@ -15,8 +15,8 @@ const ORDER := [
 ## Real coat mask. White is cloth. Black is everything else. Linear, lossless.
 const COAT_MASK_PATH := "res://data/store/coat_mask.png"
 const EXPECTED := {
-	"cos_c1_coat_ember": {"name": "Ember coat", "kind": "coat", "price_usd": "1.99", "tint": "#8c2f2a", "coat_mask": COAT_MASK_PATH},
-	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#2f6b45", "coat_mask": COAT_MASK_PATH},
+	"cos_c1_coat_ember": {"name": "Ember coat", "kind": "coat", "price_usd": "1.99", "tint": "#e44818", "shell": "#e44818", "accent": "#ffc04a", "coat_mask": COAT_MASK_PATH},
+	"cos_c1_coat_spruce": {"name": "Spruce coat", "kind": "coat", "price_usd": "1.99", "tint": "#0f6e38", "shell": "#0f6e38", "accent": "#e7c56a", "coat_mask": COAT_MASK_PATH},
 	"cos_truck_paint_aurora": {"name": "Aurora truck paint", "kind": "truck_paint", "price_usd": "2.99", "tint": "#3c7f8c"},
 	"cos_garage_paint_aurora": {"name": "Aurora garage paint", "kind": "garage_paint", "price_usd": "0.99", "tint": "#5b4d86"},
 }
@@ -107,6 +107,11 @@ func _accept(entry: Variant) -> Dictionary:
 			return {}
 		if not String(spec.coat_mask).begins_with("res://") or String(spec.coat_mask).ends_with(".glb"):
 			return {}
+		if String(entry.get("shell", "")) != String(spec.shell) or String(entry.get("accent", "")) != String(spec.accent):
+			return {}
 		row["coat_mask"] = String(spec.coat_mask)
 		row["coat_mask_placeholder"] = false
+		row["shell"] = String(spec.shell)
+		row["accent"] = String(spec.accent)
+		row["tint"] = String(spec.shell)
 	return row

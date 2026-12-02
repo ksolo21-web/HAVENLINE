@@ -404,9 +404,9 @@ func boot_contacts() -> PackedVector3Array:
 	return tread.contacts() if target else world.gait_motor.snow_contact_points()
 
 # ANVIL STORE. Coat tint on Character1Fresh. Does not rescale the 1.90 m path.
-func apply_coat(variant: String, tint: Color = Color.WHITE, mask: Texture2D = null) -> bool:
+func apply_coat(variant: String, shell: Color = Color.WHITE, accent: Color = Color.WHITE, mask: Texture2D = null) -> bool:
 	var hero: Node = world.hero_model if world != null and "hero_model" in world else null
 	if variant.is_empty() or variant == "look_18617":
 		CoatPaint.clear_coat(hero)
 		return true
-	return CoatPaint.apply_coat(hero, tint, mask)
+	return CoatPaint.apply_coat(hero, shell, accent, mask)

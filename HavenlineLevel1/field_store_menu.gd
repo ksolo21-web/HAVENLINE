@@ -66,6 +66,8 @@ func install(host) -> void:
 		world.opening_hud.place_store_launcher(launcher)
 	_sync_watch()
 	apply_launcher_rule()
+	# ANVIL STORE: build the derived coat mask during boot, before play.
+	_prebuild_coat_mask()
 	# ANVIL STORE: equipped cosmetics, after player_wardrobe.setup.
 	apply_equipped_looks()
 
@@ -691,14 +693,15 @@ func _apply_hero_coat() -> void:
 				Paint.clear_coat(hero)
 			_coat_applied = false
 		return
-	var tint := Color(String(item.tint))
-	var mask := Paint.resolve_coat_mask(item)
+	var shell := Color(String(item.get("shell", item.tint)))
+	var accent := Color(String(item.get("accent", item.tint)))
+	var mask := Paint.prepare_coat_mask(Paint.resolve_coat_mask(item), _albedo_tex(hero))
 	if mask == null:
 		return
 	if _wardrobe() != null:
-		_coat_applied = _wardrobe().apply_coat(id, tint, mask)
+		_coat_applied = _wardrobe().apply_coat(id, shell, accent, mask)
 	else:
-		_coat_applied = Paint.apply_coat(hero, tint, mask)
+		_coat_applied = Paint.apply_coat(hero, shell, accent, mask)
 
 
 func _apply_vehicle(variant: String, product_id: String, flag: String) -> void:
@@ -711,6 +714,24 @@ func _apply_vehicle(variant: String, product_id: String, flag: String) -> void:
 			set(flag, false)
 		return
 	set(flag, Art.apply_paint(model, variant, Color(String(item.tint))) > 0)
+
+
+func _prebuild_coat_mask() -> void:
+	var art := Paint.resolve_coat_mask({"coat_mask": "res://data/store/coat_mask.png"})
+	var albedo := _albedo_tex(_hero())
+	if art == null or albedo == null:
+		return
+	Paint.prepare_coat_mask(art, albedo)
+
+
+func _albedo_tex(hero: Node) -> Texture2D:
+	var mesh_node := Paint.coat_mesh(hero)
+	if mesh_node == null or mesh_node.mesh == null or mesh_node.mesh.get_surface_count() < 1:
+		return null
+	var base := mesh_node.mesh.surface_get_material(0)
+	if base is StandardMaterial3D:
+		return (base as StandardMaterial3D).albedo_texture
+	return null
 
 
 func _hero() -> Node:

@@ -4,7 +4,8 @@ extends RefCounted
 ## An empty slot does not touch the imported material, so the default look stays put.
 
 const SHADER := preload("res://store/coat_tint.gdshader")
-const COAT_STRENGTH := 0.85
+const COAT_MASK_PATH := "res://data/store/coat_mask.png"
+const GROW_PX := 3
 
 const TRUCK_TEXTURED: PackedStringArray = ["Material_0"]
 const TRUCK_ENAMEL: PackedStringArray = [
@@ -17,6 +18,9 @@ const GARAGE_ENAMEL: PackedStringArray = [
 
 static var _flat_normal: ImageTexture
 static var _flat_orm: ImageTexture
+static var _derived_mask: ImageTexture
+static var derive_count := 0
+static var derived_on_physics_frame := false
 
 
 static func apply_paint(model: Node, variant: String, tint: Color) -> int:
@@ -66,7 +70,7 @@ static func coat_mesh(root: Node) -> MeshInstance3D:
 	return null
 
 
-static func apply_coat(root: Node, tint: Color, mask: Texture2D) -> bool:
+static func apply_coat(root: Node, shell: Color, accent: Color, mask: Texture2D) -> bool:
 	var mesh_node := coat_mesh(root)
 	if mesh_node == null or mesh_node.mesh == null or mesh_node.mesh.get_surface_count() < 1:
 		return false
@@ -84,8 +88,8 @@ static func apply_coat(root: Node, tint: Color, mask: Texture2D) -> bool:
 	var orm: Texture2D = source.metallic_texture if source.metallic_texture != null else source.roughness_texture
 	mat.set_shader_parameter("orm_tex", orm if orm != null else _flat(false))
 	mat.set_shader_parameter("coat_mask", mask)
-	mat.set_shader_parameter("coat_tint", Vector3(tint.r, tint.g, tint.b))
-	mat.set_shader_parameter("coat_strength", COAT_STRENGTH)
+	mat.set_shader_parameter("shell_color", Vector3(shell.r, shell.g, shell.b))
+	mat.set_shader_parameter("accent_color", Vector3(accent.r, accent.g, accent.b))
 	mesh_node.set_surface_override_material(0, mat)
 	return true
 
@@ -104,21 +108,161 @@ static func resolve_coat_mask(item: Dictionary) -> Texture2D:
 	return loaded if loaded is Texture2D else null
 
 
-## Same mix as coat_tint.gdshader. mask >= 0.5 is cloth. Otherwise the albedo is unchanged.
-static func shaded_albedo(base: Color, mask_value: float, tint: Color) -> Color:
-	var coat := 1.0 if mask_value >= 0.5 else 0.0
-	var tinted := Color(
-		lerpf(base.r, base.r * tint.r, COAT_STRENGTH),
-		lerpf(base.g, base.g * tint.g, COAT_STRENGTH),
-		lerpf(base.b, base.b * tint.b, COAT_STRENGTH),
-		base.a
-	)
-	return Color(
-		lerpf(base.r, tinted.r, coat),
-		lerpf(base.g, tinted.g, coat),
-		lerpf(base.b, tinted.b, coat),
-		base.a
-	)
+## Same recolor as coat_tint.gdshader. mask < 0.5 leaves the albedo untouched.
+static func shaded_albedo(base: Color, mask_value: float, shell: Color, accent: Color) -> Color:
+	if mask_value < 0.5:
+		return base
+	var target := accent if _is_accent_color(base) else shell
+	return _recolor_hsv(base, target)
+
+
+static func prepare_coat_mask(art: Texture2D, albedo: Texture2D) -> Texture2D:
+	if _derived_mask != null:
+		return _derived_mask
+	if art == null or albedo == null:
+		return art
+	if Engine.is_in_physics_frame():
+		derived_on_physics_frame = true
+	var started := Time.get_ticks_usec()
+	var art_image := art.get_image()
+	var albedo_image := albedo.get_image()
+	if art_image == null or albedo_image == null or art_image.is_empty() or albedo_image.is_empty():
+		return art
+	var grown := _grow_coat_mask(art_image, albedo_image)
+	_derived_mask = ImageTexture.create_from_image(grown)
+	_derived_mask.resource_name = "derived coat mask"
+	derive_count += 1
+	print("COAT_MASK_BUILD us=", Time.get_ticks_usec() - started, " builds=", derive_count, " physics=", derived_on_physics_frame)
+	return _derived_mask
+
+
+static func _grow_coat_mask(mask_image: Image, albedo_image: Image) -> Image:
+	var width := mask_image.get_width()
+	var height := mask_image.get_height()
+	if mask_image.get_width() != albedo_image.get_width() or mask_image.get_height() != albedo_image.get_height():
+		return mask_image
+	var mask_bytes: PackedByteArray = mask_image.get_data()
+	if mask_image.get_format() != Image.FORMAT_L8:
+		var gray := mask_image.duplicate()
+		gray.convert(Image.FORMAT_L8)
+		mask_bytes = gray.get_data()
+	var rgb := albedo_image
+	if rgb.get_format() != Image.FORMAT_RGB8:
+		rgb = albedo_image.duplicate()
+		if rgb.is_compressed():
+			rgb.decompress()
+		rgb.convert(Image.FORMAT_RGB8)
+	var alb: PackedByteArray = rgb.get_data()
+	var near := PackedByteArray()
+	near.resize(width * height)
+	for y in height:
+		var row := y * width
+		for x in width:
+			if mask_bytes[row + x] < 128:
+				continue
+			var y0 := maxi(0, y - GROW_PX)
+			var y1 := mini(height - 1, y + GROW_PX)
+			var x0 := maxi(0, x - GROW_PX)
+			var x1 := mini(width - 1, x + GROW_PX)
+			for yy in range(y0, y1 + 1):
+				var base := yy * width
+				for xx in range(x0, x1 + 1):
+					near[base + xx] = 1
+	var out := mask_bytes.duplicate()
+	for y in height:
+		var row := y * width
+		for x in width:
+			var index := row + x
+			if mask_bytes[index] >= 128 or near[index] == 0:
+				continue
+			var rgb_index := index * 3
+			var red := int(alb[rgb_index])
+			var green := int(alb[rgb_index + 1])
+			var blue := int(alb[rgb_index + 2])
+			if _is_grow_texel(red, green, blue):
+				out[index] = 255
+	return Image.create_from_data(width, height, false, Image.FORMAT_L8, out)
+
+
+static func _is_grow_texel(red: int, green: int, blue: int) -> bool:
+	if _is_skin(red, green, blue) or _is_fur(red, green, blue) or _is_leather(red, green, blue) or _is_scarf(red, green, blue):
+		return false
+	return _is_orange(red, green, blue) or _is_navy(red, green, blue)
+
+
+static func _is_fur(red: int, green: int, blue: int) -> bool:
+	return mini(red, mini(green, blue)) > 165 and _sat(red, green, blue) < 50
+
+
+static func _is_skin(red: int, green: int, blue: int) -> bool:
+	if _is_fur(red, green, blue):
+		return false
+	if red <= green or red <= blue or red <= 80:
+		return false
+	return green > int(red * 0.42) and blue > 30 and blue > int(red * 0.16)
+
+
+static func _is_leather(red: int, green: int, blue: int) -> bool:
+	if _is_fur(red, green, blue) or _is_skin(red, green, blue):
+		return false
+	var span := _sat(red, green, blue)
+	return red > green and green > blue and red > 35 and red < 200 and green < 145 and blue < 95 and span > 20 and span < 150
+
+
+static func _is_scarf(red: int, green: int, blue: int) -> bool:
+	var peak := maxi(red, maxi(green, blue))
+	return peak < 120 and blue + 10 >= peak and _sat(red, green, blue) > 8 and blue < 130
+
+
+static func _is_orange(red: int, green: int, blue: int) -> bool:
+	return red > 145 and red > green + 40 and red > blue + 55 and blue < 100 and _sat(red, green, blue) > 95
+
+
+static func _is_navy(red: int, green: int, blue: int) -> bool:
+	return blue > red + 15 and blue > green and blue > 125 and _sat(red, green, blue) > 70
+
+
+static func _sat(red: int, green: int, blue: int) -> int:
+	return maxi(red, maxi(green, blue)) - mini(red, mini(green, blue))
+
+
+static func _is_accent_color(base: Color) -> bool:
+	return base.r > 0.57 and base.r > base.g + 0.15 and base.r > base.b + 0.20 and base.b < 0.40
+
+
+static func _recolor_hsv(base: Color, target: Color) -> Color:
+	var hsv := _rgb_to_hsv(base)
+	var goal := _rgb_to_hsv(target)
+	hsv.x = goal.x
+	hsv.y = goal.y
+	return _hsv_to_rgb(hsv, base.a)
+
+
+static func _rgb_to_hsv(c: Color) -> Vector3:
+	var k := Vector4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0)
+	var p4 := Vector4(c.b, c.g, k.w, k.z)
+	if c.g >= c.b:
+		p4 = Vector4(c.g, c.b, k.x, k.y)
+	var q4 := Vector4(p4.x, p4.y, p4.w, c.r)
+	if c.r >= p4.x:
+		q4 = Vector4(c.r, p4.y, p4.z, p4.x)
+	var d := q4.x - minf(q4.w, q4.y)
+	var e := 1.0e-10
+	return Vector3(absf(q4.z + (q4.w - q4.y) / (6.0 * d + e)), d / (q4.x + e), q4.x)
+
+
+static func _hsv_to_rgb(hsv: Vector3, alpha: float) -> Color:
+	var kx := 1.0
+	var ky := 2.0 / 3.0
+	var kz := 1.0 / 3.0
+	var kw := 3.0
+	var px := absf(fmod(hsv.x + kx, 1.0) * 6.0 - kw)
+	var py := absf(fmod(hsv.x + ky, 1.0) * 6.0 - kw)
+	var pz := absf(fmod(hsv.x + kz, 1.0) * 6.0 - kw)
+	var rx := hsv.z * lerpf(kx, clampf(px - kx, 0.0, 1.0), hsv.y)
+	var gy := hsv.z * lerpf(kx, clampf(py - kx, 0.0, 1.0), hsv.y)
+	var bz := hsv.z * lerpf(kx, clampf(pz - kx, 0.0, 1.0), hsv.y)
+	return Color(rx, gy, bz, alpha)
 
 
 static func _flat(normal_map: bool) -> ImageTexture:
