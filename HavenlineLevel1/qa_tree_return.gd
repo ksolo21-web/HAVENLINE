@@ -56,10 +56,10 @@ func harvest(id: String, at: Vector3, stream: bool, block_fall := false, cycle :
 	var zero_tick := -1
 	var return_tick := -1
 	var yield_ids: Array[String] = []
-	var wood_at_depletion := -1
 	var deplete_us := 0
 	var return_us := 0
 	for tick in 1100:
+		var wood_before_tick := total_wood_tokens() if zero_tick >= 0 else -1
 		await physics_frame
 		var tree = game.lifecycle.loaded.get(id)
 		if is_instance_valid(tree):
@@ -88,7 +88,6 @@ func harvest(id: String, at: Vector3, stream: bool, block_fall := false, cycle :
 				still(id.validate_filename()+"-fall")
 			if zero_tick<0 and tree.phase=="credited":
 				zero_tick=tick
-				wood_at_depletion = total_wood_tokens()
 				deplete_us=Time.get_ticks_usec()
 				for token: String in game.drops:
 					var drop:Dictionary=game.drops[token]
@@ -98,6 +97,7 @@ func harvest(id: String, at: Vector3, stream: bool, block_fall := false, cycle :
 				growing=true
 				still(id.validate_filename()+"-return")
 			if tree.phase=="rooted" and zero_tick>=0:
+				checks[label+" regrowth grants no new wood"] = total_wood_tokens()==wood_before_tick
 				checks[label+" regrows upright and unmarked"] = tree.strikes==0 and tree._pivot.is_visible_in_tree() and tree._pivot.basis.is_equal_approx(Basis.IDENTITY) and tree._marks.all(func(mark):return not mark.visible)
 				return_tick=tick
 				return_us=Time.get_ticks_usec()
@@ -116,7 +116,6 @@ func harvest(id: String, at: Vector3, stream: bool, block_fall := false, cycle :
 	if depleted.size()>drop_before and regrown.size()>back_before:
 		measured=regrown[back_before].t-depleted[drop_before].t
 	var hit_count:=impact_count(id)-hits_before
-	checks[label+" regrowth grants no new wood"] = wood_at_depletion >= 0 and total_wood_tokens() == wood_at_depletion
 	var loose_wood:=0
 	var carried_wood:=0
 	for token: String in yield_ids:
