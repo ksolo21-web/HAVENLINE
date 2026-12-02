@@ -32,8 +32,14 @@ Candidate = commit SHA of the generator + manifest on art/l2-l5-pads-2026-12-02 
 ## Open flags (need an answer, none block the L2 pair)
 1. hearth_firewood_ring as 270 deg arc (buy-pad overlap). 2. Display LOD of reused units is required (raw crates 9.2k, palisade 14.7k). 3. Positions are TBD: no quarry/north-path/yard nodes exist.
 
-## Status 2026-12-02 (update)
-- BUILT (4 of 8): log_stack_storehouse (v2 clean rebuild), stone_pile_quarry_path, plank_stack_saw, block_stack_drill. See MANIFEST.json for tris, bounds, sha256.
-- Log stack: dimensions revised to 1.59 x 0.67 x 1.01 (bundle depth was inflated by rope knots in the kit mesh).
-- Remaining: L3 pair, L5 pair.
-- Run all four pieces in one Blender invocation, in order (a single seeded RNG makes the output reproducible only for a full run).
+## Status 2026-12-02 (L3 pass)
+- BUILT (6 of 8): L2 pair (carried forward from 03f0dbe0), L4 pair v2 (block running bond + mortar gaps; plank irregular offsets), L3 pair (meat_drying_rack, hearth_firewood_ring). See MANIFEST.json for tris, bounds, sha256.
+- Log stack: 1.59 x 0.66 x 1.01, 1,728 tris (unchanged this pass).
+- Stone pile: 1.20 x 0.94 x 0.70, 1,400 tris (unchanged this pass).
+- Plank stack v2: 1.49 x 1.01 x 0.71, 864 tris.
+- Block stack v2: 1.41 x 0.85 x 0.82, 1,476 tris. Running bond so it does not read as a grey monolith at game distance.
+- Meat drying rack: 2.88 x 0.90 x 0.76, 1,345 tris, two kit materials. Beam ~0.64 m (kit is a rod stand).
+- Firewood ring: 3.03 x 2.53 x 0.64, 1,440 tris, 270 deg open to +Z, NW cut-back for the remeshed storehouse, origin at the hearth.
+- Remaining: L5 pair only. Stop after L3 as briefed.
+- Compass pose_world values are on the footprint sheet and are provisional until Warden gates the layout spec.
+- Godot evidence uses field_snow.gdshader (reveal=0) + capture_gallery lighting in a cheap harness, not the live Level 1 scene.

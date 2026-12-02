@@ -15,7 +15,7 @@ window/size/viewport_height=1080
 [rendering]
 renderer/rendering_method="gl_compatibility"
 P
-for p in ${PIECES//,/ }; do cp "$GD/$p.glb" "$T/$p.glb"; done; cp "$HERE/shot.gd" "$T/shot.gd"
+for p in ${PIECES//,/ }; do cp "$GD/$p.glb" "$T/$p.glb"; done; cp "$HERE/shot.gd" "$T/shot.gd"; cp "$HERE/field_snow.gdshader" "$T/field_snow.gdshader"
 (cd "$T" && xvfb-run -a -s "-screen 0 2520x1080x24" "$G" --path . --rendering-driver opengl3 --import >/dev/null 2>&1 || true)
 (cd "$T" && W_OUT="$OUT" W_PIECES="$PIECES" timeout 300 xvfb-run -a -s "-screen 0 2520x1080x24" "$G" --path . --rendering-driver opengl3 -s shot.gd >"$OUT/godot_capture.log" 2>&1 || true)
 ls -la "$OUT"/godot_*.png

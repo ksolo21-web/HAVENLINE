@@ -2,22 +2,32 @@
  "schema": "pad-pieces-manifest/2",
  "date": "2026-12-02",
  "author": "Loom",
- "status": "CANDIDATE (4 of 8 L2-L5 pieces: L2 pair + L4 pair); not Warden-gated",
+ "status": "CANDIDATE (6 of 8 L2-L5 pieces: L2 pair + L3 pair + L4 pair); L5 not started; not Warden-gated",
+ "previous_candidate": "03f0dbe0bc416c116172b1a1ca9cd3be811815cf",
  "base": {
   "main": "172d3b56efe86f0c3c1436f2428781d43639f0da",
-  "previous_candidate": "bdcf49fe5402bfeb59dd9d7937a0f286e842947c",
+  "previous_candidate": "03f0dbe0bc416c116172b1a1ca9cd3be811815cf",
   "level1_assets": "dd4b1a17b8fba9208d178116c463b1eadb76932e",
   "level_spec": "18f8dc3b9a45c294867b45fdfe90a898d9d2b358",
   "ports": "be7754b0eedd79b41b787002d37ab254aa3f5fde"
  },
  "rules": "No model binaries or renders in the repo. GLBs in /home/box/havenline-private/; evidence in /workspace/havenline-audit/evidence/<candidate-sha>/ (candidate = the commit carrying this manifest); sha256 of every evidence file is in that folder SHA256SUMS and the per-file list below.",
- "generator": "tools/havenline/pads/build_pad_pieces.py (blender 4.2.9 -b -P ... -- <src> <out> <render>, all four pieces in one run)",
- "godot_capture": "tools/havenline/pads/godot_capture/run.sh <glb_dir> <out_dir> <pieces> : Godot 4.7.2 Compatibility, xvfb, llvmpipe; ortho size 13 (cover 2520x1080 = 83.1 px/m) and 6.5 (2x close-up), camera offset (7,11,11), sun rot (-48,-28,0) shadows on; test lighting/ground, not the game snow shader or tonemap",
+ "generator": "tools/havenline/pads/build_pad_pieces.py (blender 4.2.9 -b -P ... -- <src> <out> <render> [piece...]). L2 GLBs carried forward from 03f0dbe0. plank_stack_saw, block_stack_drill, meat_drying_rack, hearth_firewood_ring rebuilt this pass (per-piece seeds 3302-3305).",
+ "godot_capture": "tools/havenline/pads/godot_capture/run.sh <glb_dir> <out_dir> <pieces> : Godot 4.7.2 Compatibility, xvfb, llvmpipe; ortho size 13 (cover 2520x1080 = 83.1 px/m) and 6.5 (2x close-up), camera offset (7,11,11). Lighting = capture_gallery outdoor (bg #4a6281, ambient #cbe3fb @ 0.69, key #fff4e5 at -54/-28, fill #b2cfff at -26/143). Ground = field_snow.gdshader with reveal=0 (plain snow). This is a cheap harness, NOT the live field_opening.tscn Level 1 scene.",
  "scale_figure": "1.90 m x 0.62 m capsule beside each piece",
+ "footprints_sheet": "/workspace/havenline-design/loom-l2-l10-footprints.json",
+ "footprints_sheet_sha256": "befc964448b187193dcc6d4c0555a7c5df52dd00334fd493b5dcd352b0b7850e",
+ "quality_notes": [
+  "block_stack_drill: running bond + gaps + tile-3 mortar so it no longer reads as one grey monolith at ortho 13.",
+  "plank_stack_saw: irregular board offsets applied.",
+  "meat_drying_rack: two kit materials (rack + meat). Kit A-frame is short (beam ~0.64 m, H 0.76 m) because fishing_rack is a rod stand; thigh/hip height on a 1.90 m survivor.",
+  "hearth_firewood_ring: 270 deg open to +Z; NW cut-back for storehouse remesh; origin is the hearth, AABB is not centred.",
+  "All Compass pose_world values recorded on the footprint sheet are provisional until Warden gates the layout spec."
+ ],
  "pieces": [
   {
    "piece": "log_stack_storehouse",
-   "method": "procedural: 3 nine-sided capped log prisms per bundle placed from measured wood.glb log axes/radii, kit atlas bark strips + end-grain circles; 18 bundles; no decimation",
+   "method": "procedural: 3 nine-sided capped log prisms per bundle placed from measured wood.glb log axes/radii, kit atlas bark strips + end-grain circles; 18 bundles; no decimation; carried forward from 03f0dbe0 (not rebuilt this pass)",
    "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/log_stack_storehouse.glb",
    "glb_sha256": "f7ff5f43b3912aa44faf9ba5f7351a478f4f0fc8245fc0cff98dd292cfe84871",
    "glb_bytes": 214308,
@@ -33,11 +43,13 @@
    ],
    "source_unit": "HavenlineLevel1/assets/field/wood.glb",
    "source_unit_sha256_prefix": "7224bbdb2f",
-   "blender_cover13_sha256": "2410078eeb3c7747d8c60fab08460cd2b80a08dd81ced7bec4b7510078e8c988"
+   "blender_cover13_sha256": "e735f63adeb4e505e198e29d98d5eadb181557522e999fdd4d50c0a661e6737d",
+   "godot_cover13_sha256": "32d6c6022c493f155888870c9295bc01035788bf90f324db63f33a19cc65ad0f",
+   "godot_close2x_sha256": "7aadb90e0218993bad86c8b85cdd5b3b0f40f312f559f8677b410172c81c3dc2"
   },
   {
    "piece": "stone_pile_quarry_path",
-   "method": "kit stone unit decimated per unit (collapse, bbox refit), 14 stones",
+   "method": "kit stone unit decimated per unit (collapse, bbox refit), 14 stones; carried forward from 03f0dbe0 (not rebuilt this pass)",
    "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/stone_pile_quarry_path.glb",
    "glb_sha256": "88eac95994644dc375bb80ac436b8fb9392ef21501a3ef68af1ba76fd809cd78",
    "glb_bytes": 100256,
@@ -53,68 +65,107 @@
    ],
    "source_unit": "HavenlineLevel1/assets/field/stone.glb",
    "source_unit_sha256_prefix": "92d4f685cb",
-   "blender_cover13_sha256": "34db9ef3474a1624952f2a17a9a6304abca8a5f3f8d57085a881440157bcf073"
+   "blender_cover13_sha256": "1e994ef1b59789b20b9e899381d5ec8f9abbb69631453d54d75406fe42f3f622",
+   "godot_cover13_sha256": "1420ca469e8b7ee331ff666c2397269dd64a0747fdb00727631739d536657893",
+   "godot_close2x_sha256": "5b3d5408c3a4a6383f9d98aa125137dcdaa7a5de4efdf6c1b2525a8c390292e4"
   },
   {
    "piece": "plank_stack_saw",
-   "method": "12-tri board boxes with kit atlas grain/end-grain tiles, 72 boards cross-hatched",
+   "method": "12-tri board boxes with kit atlas grain/end-grain tiles, 72 boards cross-hatched, irregular \u00b114-16 mm offsets and occasional 28 mm stick-out",
    "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/plank_stack_saw.glb",
-   "glb_sha256": "55bec68d91c578ba9c19894f2fc99e0e40bece9d60804fdd341539d3202f965b",
+   "glb_sha256": "e9ffcdfc510ce68d3fbb06919f1934576a18077d45ba067d5afbabbceb7a967a",
    "glb_bytes": 127308,
    "tris": 864,
    "units": 72,
    "bounds_m": {
-    "W": 1.446,
-    "D": 0.987,
-    "H": 0.708
+    "W": 1.486,
+    "D": 1.009,
+    "H": 0.714
    },
    "materials": [
     "WeatheredWorkshop"
    ],
    "source_unit": "HavenlineLevel1/assets/shore_workshops/finished_planks.glb",
    "source_unit_sha256_prefix": "a3fd09d12a",
-   "blender_cover13_sha256": "090b1a1f274431190fb8301b934b760f25e89e0d8d6e54051c6af316dcb521e7"
+   "blender_cover13_sha256": "2e3755442a2f3547dbbd526ebe49194a876b60b19514e037315c3a75fbacc5b0",
+   "godot_cover13_sha256": "217f872f48ced9e5f53ede99238a026dc6139aa9146ce7c8a763fc83f8bd3650",
+   "godot_close2x_sha256": "f4c3f2c8a7a0cd5a3c4659e2d35a884c62e1597747a0037df72e242b8d7b258c"
   },
   {
    "piece": "block_stack_drill",
-   "method": "kit block unit as is, 36 units",
+   "method": "running bond of kit dressed_block, 36 units, pitch 0.408x0.286x0.207 with bed/head gaps, odd courses shifted half a block, yaw jitter, darker joints from WeatheredWorkshop tile 3; one material",
    "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/block_stack_drill.glb",
-   "glb_sha256": "947da3f4d0ad7dddf8b4eadf35b453049349ffda9c275ec74ddac0f199403380",
-   "glb_bytes": 184340,
-   "tris": 1152,
+   "glb_sha256": "7d4dbe5116f5c1ec4f0ce63194e722025be20ee4a3aae071318aea2d1118e183",
+   "glb_bytes": 207020,
+   "tris": 1476,
    "units": 36,
    "bounds_m": {
-    "W": 1.176,
-    "D": 0.81,
-    "H": 0.78
+    "W": 1.414,
+    "D": 0.846,
+    "H": 0.816
    },
    "materials": [
     "WeatheredWorkshop"
    ],
    "source_unit": "HavenlineLevel1/assets/shore_workshops/dressed_block.glb",
    "source_unit_sha256_prefix": "bd0cc9a860",
-   "blender_cover13_sha256": "17af4b1b1489f722aee4a410743ead163f9a165edd7ac3230aa688212aa4515d"
+   "blender_cover13_sha256": "7bf128796b6e1813ea4e7f9e228a9efb85fcb58d6fa5bafd4d6bd76bd70eca8d",
+   "godot_cover13_sha256": "0575a57cebc10174e7a6d504273729ea2b7dd9b98af9af1d5509f5f80a37ffc3",
+   "godot_close2x_sha256": "98c59e2f386e35737cada917bde39ac24dea8f2df60cb211b2b5011b9adea40b"
+  },
+  {
+   "piece": "meat_drying_rack",
+   "method": "HSV wood filter of fishing_rack at game scale, 5 largest timber components (A-frames + beam); 10 catalog meat units decimated to 120 tris, hung 2x5 under the beam; two kit materials, no new texture",
+   "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/meat_drying_rack.glb",
+   "glb_sha256": "0fc2ef20b83c5b5ad248a646cface6abb5573b825808e78b7e91a2617dbfe872",
+   "glb_bytes": 1158408,
+   "tris": 1345,
+   "units": 10,
+   "bounds_m": {
+    "W": 2.876,
+    "D": 0.903,
+    "H": 0.755
+   },
+   "materials": [
+    "Material_0",
+    "meat"
+   ],
+   "source_unit": "HavenlineLevel1/assets/station_kit/fishing_rack.glb + customer_counter or station_kit meat",
+   "source_unit_sha256_prefix": "1a204d3f23 / f7aeb758",
+   "blender_cover13_sha256": "e20da109875634096ddfd922157995bd2dd750ba06a4aad54f72e2a020761f70",
+   "godot_cover13_sha256": "3b3a5117c0b68e4788c364f1a55536c7571331f1cac52ce5c269bdc54f7804e1",
+   "godot_close2x_sha256": "04b8b188f3894db9df68023da40c92ecba33847ee5b2cef4f786377aade7f59c"
+  },
+  {
+   "piece": "hearth_firewood_ring",
+   "method": "15 clean 9-sided log bundles in a 270 deg arc open to Godot +Z; NW sector skipped for remeshed storehouse keep-out; origin stays at the hearth",
+   "glb_private_path": "/home/box/havenline-private/l2-l5-pads-2026-12-02/out/hearth_firewood_ring.glb",
+   "glb_sha256": "537141116e4a800375b1f7a8445add9d1770fb8c6a3b9d428a410535905cc5f7",
+   "glb_bytes": 191844,
+   "tris": 1440,
+   "units": 15,
+   "bounds_m": {
+    "W": 3.03,
+    "D": 2.528,
+    "H": 0.64
+   },
+   "materials": [
+    "wood"
+   ],
+   "source_unit": "HavenlineLevel1/assets/field/wood.glb",
+   "source_unit_sha256_prefix": "7224bbdb2f",
+   "blender_cover13_sha256": "824bf7a0c6434345040f1ad817aadb0c5f28ca275f46cf1868aad72b4f6e6fdb",
+   "godot_cover13_sha256": "e87c1477b7caca2efd40e8dcfe6ef6c7828294ebb2214193b65b88b2efabfe73",
+   "godot_close2x_sha256": "09bcb61c0b5706e503b021f6f2f3a1a6bcb5c28b7b337ceeac7ab0f8df9b9bed",
+   "origin_policy": "hearth_origin",
+   "aabb_godot": {
+    "x_min": -1.51,
+    "x_max": 1.52,
+    "z_min": -1.49,
+    "z_max": 1.04,
+    "y_min": 0.0,
+    "y_max": 0.64
+   }
   }
- ],
- "evidence_files": {
-  "blender_block_stack_drill_close2x.png": "b018632c6910799e04ae6d669d1ed86f5febdcb9cee908683abeb0622c293bf6",
-  "blender_block_stack_drill_cover13.png": "17af4b1b1489f722aee4a410743ead163f9a165edd7ac3230aa688212aa4515d",
-  "blender_log_stack_storehouse_close2x.png": "d525f95445cc0adba61d90ba9fea507b44cdf8b3593943aec71cccbed0338ca6",
-  "blender_log_stack_storehouse_cover13.png": "2410078eeb3c7747d8c60fab08460cd2b80a08dd81ced7bec4b7510078e8c988",
-  "blender_plank_stack_saw_close2x.png": "7722668a3ba400789dfb75026b51ba0532b5be87cc14f06d0de35f04d9c02435",
-  "blender_plank_stack_saw_cover13.png": "090b1a1f274431190fb8301b934b760f25e89e0d8d6e54051c6af316dcb521e7",
-  "blender_stone_pile_quarry_path_close2x.png": "b2d6aae16499f883b4d2302f896dc6825b234b582d32c33c03d4a6b6d32e712f",
-  "blender_stone_pile_quarry_path_cover13.png": "34db9ef3474a1624952f2a17a9a6304abca8a5f3f8d57085a881440157bcf073",
-  "build_report.json": "2983dc574317b3109452183214ad2d5209116c7c48f115ca96d7582416708fbb",
-  "godot_block_stack_drill_close2x.png": "3de39d8ad7c3b9809ec479dd9c4e9859e275ec68bfcbfd38740be792ca115450",
-  "godot_block_stack_drill_cover13.png": "30eed51cd48b844b4de60ae88f87779f225413de200072eabad57e7c4b8b07f5",
-  "godot_capture.log": "052211730d2e6bad1bb27d0ba1621ed54bb0ef792b898c4c8600ed8b3be20a67",
-  "godot_log_stack_storehouse_close2x.png": "faf8e71724af9b7fd431e7f9a7d7e927628efd60971a399c2f99dc9fdf949eac",
-  "godot_log_stack_storehouse_cover13.png": "9ee3f1bb76952459ce02acea6c39a2afe00d89b27ca25972468f342e44871994",
-  "godot_plank_stack_saw_close2x.png": "f77dbeb7ce09f3e46edf3fa87e8127c2e61bdcca6da9f99f27f0da91bb9d60fc",
-  "godot_plank_stack_saw_cover13.png": "d1b034336c99b1a08945e7c372342b877ca77c17d703512823e05a3a40ee90c6",
-  "godot_stone_pile_quarry_path_close2x.png": "da752485291232264821b054b81426ab32d92062b5b0c2c8d83823a04fde70cf",
-  "godot_stone_pile_quarry_path_cover13.png": "98e7f8373c349518213004347b3a2703737d212efc10a7921351b8286c5872d8"
- },
- "evidence_note": "godot_* = Godot 4.7.2 captures (primary); blender_* = Blender Cycles cross-check; the Blender cover/close images were produced by the same generator run that wrote the GLBs. build_report.json = generator output."
+ ]
 }
