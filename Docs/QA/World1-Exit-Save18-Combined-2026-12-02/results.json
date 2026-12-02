@@ -1,0 +1,205 @@
+{
+  "candidate_only": true,
+  "production_prs_changed": false,
+  "base_pr125": "ba312608ccf6ba166401f16f201eafa64f7342ed",
+  "exit_pr126": "3ab84c28a9d16a582db6744dade045d969a0faaf",
+  "common_ancestor": "e31e4bdc5f0cb9a6a22e6cca4d68282ec7a42398",
+  "patch_sha256": "8cf68868402e9fe1b585bb6de9bfb2b5ec5e96ff06dfcde8ea43a956e5893918",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "completion": {
+    "phases": 26,
+    "checks": 577,
+    "phase_results": [
+      {
+        "phase": "ledger-edges",
+        "checks": 11,
+        "log_sha256": "527af88dd49293fe6cbfbbd2abdc09e12ca9dd2d68e6a2a0c6e5133878998e58",
+        "exit_code": 0
+      },
+      {
+        "phase": "legacy",
+        "checks": 135,
+        "log_sha256": "aed728e18712a19861a3d897ed592ff04598b4b93b3ec52b63c3252b483bfedf",
+        "exit_code": 0
+      },
+      {
+        "phase": "layout",
+        "checks": 40,
+        "log_sha256": "7d69f9fcb42a0456685c34803cf904b2360fb500997cd77fcb9ff3424644641e",
+        "exit_code": 0
+      },
+      {
+        "phase": "plot-partial",
+        "checks": 10,
+        "log_sha256": "feca679daec3e711adf3446b2c9ff531dc5edac69358956f3bf022fc9eac33cc",
+        "exit_code": 0
+      },
+      {
+        "phase": "claim",
+        "checks": 16,
+        "log_sha256": "9766d150a8a06d03d8355eeaa4049ba2fe38a387b6afbd92ac17b3052c7babf8",
+        "exit_code": 0
+      },
+      {
+        "phase": "delivery-interrupted",
+        "checks": 6,
+        "log_sha256": "63b2773369eaac2e9976d8df7a7aa4b2081d5060ebdb2cf8b26d44b633daf707",
+        "exit_code": 0
+      },
+      {
+        "phase": "load-cooker",
+        "checks": 14,
+        "log_sha256": "7985c37eda506c85d9d18a65274b9da299c0a725379f167889fb591aba3b9db0",
+        "exit_code": 0
+      },
+      {
+        "phase": "cook-interrupted",
+        "checks": 6,
+        "log_sha256": "41432803e1adf3c73e354cc4c45c6344d153aa04487d975c70b27e2075e95804",
+        "exit_code": 0
+      },
+      {
+        "phase": "cook",
+        "checks": 7,
+        "log_sha256": "31a40359c21b3f378e38b084550fdf2cced6daba5143788323adc7d686765d6d",
+        "exit_code": 0
+      },
+      {
+        "phase": "pickup-roast",
+        "checks": 6,
+        "log_sha256": "3a7c03cdbc65303dfa75c3d38daa011acf09d545ca2946492622ee1f0f3656f0",
+        "exit_code": 0
+      },
+      {
+        "phase": "interrupted",
+        "checks": 9,
+        "log_sha256": "6d2dfa802a431236e1c63d85d727d9f2b1deac26ff8ea8a3ce3111cdf56e3f3a",
+        "exit_code": 0
+      },
+      {
+        "phase": "serve",
+        "checks": 10,
+        "log_sha256": "7ceb7a99879b62463f5f7c5efc80bc7b2a7801c0fb0a131b7f87ad55563322c9",
+        "exit_code": 0
+      },
+      {
+        "phase": "machines-and-owl",
+        "checks": 20,
+        "log_sha256": "702333632a5ea3008d00c0be189f5b5eec967b7cf24d064289143df272780735",
+        "exit_code": 0
+      },
+      {
+        "phase": "handoff-interrupted",
+        "checks": 5,
+        "log_sha256": "1c16e95c91b2470b63b75ac443b6e34d2117b72677fd6a6eacc650cb9ccde2b5",
+        "exit_code": 0
+      },
+      {
+        "phase": "handoff",
+        "checks": 5,
+        "log_sha256": "2d17a239303ae98e9ff90a5a48b77b295f64141d551a395aee5801f68416833b",
+        "exit_code": 0
+      },
+      {
+        "phase": "second-launch",
+        "checks": 13,
+        "log_sha256": "cfac801f8c926383af55d701f30356949358cc3c3291a8ad14d705c0677bd525",
+        "exit_code": 0
+      },
+      {
+        "phase": "campaign-start",
+        "checks": 154,
+        "log_sha256": "49d2de231e895a12c2ba42ef8ea26f8a0bdc74cf2fd5243ee88c2111f7a06ec8",
+        "exit_code": 0
+      },
+      {
+        "phase": "campaign-plot-partial",
+        "checks": 10,
+        "log_sha256": "3c9bf3cb6954f13fd0db77df2122b04447a8c85d0448e58a427cd530420e6f57",
+        "exit_code": 0
+      },
+      {
+        "phase": "claim",
+        "checks": 16,
+        "log_sha256": "4698e562730280e7be07cf3f55bf5df69d733f20ce7fe0945e96c2246ec01061",
+        "exit_code": 0
+      },
+      {
+        "phase": "campaign-load-cooker",
+        "checks": 14,
+        "log_sha256": "b4136174b7484d7a1c3ec1c61cd2e09ba26d47013e2824304930e55395194453",
+        "exit_code": 0
+      },
+      {
+        "phase": "cook",
+        "checks": 7,
+        "log_sha256": "31a40359c21b3f378e38b084550fdf2cced6daba5143788323adc7d686765d6d",
+        "exit_code": 0
+      },
+      {
+        "phase": "pickup-roast",
+        "checks": 6,
+        "log_sha256": "3a7c03cdbc65303dfa75c3d38daa011acf09d545ca2946492622ee1f0f3656f0",
+        "exit_code": 0
+      },
+      {
+        "phase": "serve",
+        "checks": 10,
+        "log_sha256": "7ceb7a99879b62463f5f7c5efc80bc7b2a7801c0fb0a131b7f87ad55563322c9",
+        "exit_code": 0
+      },
+      {
+        "phase": "campaign-saw",
+        "checks": 8,
+        "log_sha256": "0f456ac293a3b4e494791a5e3aa61b01148c6fbe35fa2d23591c9abe69fb06f0",
+        "exit_code": 0
+      },
+      {
+        "phase": "campaign-handoff",
+        "checks": 13,
+        "log_sha256": "cbc583b899f784f5a4a9cf67ca970e1123feb45e91870d8c7470cbffaed4298e",
+        "exit_code": 0
+      },
+      {
+        "phase": "campaign-reopen",
+        "checks": 26,
+        "log_sha256": "ff606e9c9e37e9c0291d24681e473f3b0af71e3c3b83b353117f4d4e20834131",
+        "exit_code": 0
+      }
+    ]
+  },
+  "save18": {
+    "failures": []
+  },
+  "truck_quotes": {
+    "advanced quote accepts tender beyond the default bill": true,
+    "advanced tender and five-unit remainder restore": true,
+    "an already automated camp receives the advanced quote": true,
+    "complete replacement payment spends the exact quoted goods": true,
+    "completed legacy vehicle keeps its exact receipt and state": true,
+    "completed purchase conserves the advanced receipt": true,
+    "earlier v11 saves with the same installed lines keep the price they were shown": true,
+    "existing quote and partial payment restore": true,
+    "garage exposes the standard quote": true,
+    "later automation leaves the exposed quote and tender intact": true,
+    "later construction cannot forge an earlier automated quote": true,
+    "legacy automated price matches the old build": true,
+    "legacy tender outside the old quote is rejected": true,
+    "legacy truck can be replaced using the storehouse and playtest quote": true,
+    "legacy truck can be wrecked": true,
+    "legacy truck replacement finalizes on reload": true,
+    "old pending truck refunds every material once and opens the new raw quote": true,
+    "pre-quote funded save retains the original bill": true,
+    "reopening a migrated save does not refund a second time": true,
+    "replacement and original bill round-trip together": true,
+    "replacement honors the same quote instead of charging the default": true,
+    "standard quote accepts its first payment": true,
+    "unfunded quote survives reload at first exposure": true,
+    "wreck is an eligible replacement": true
+  },
+  "limits": [
+    "Headless disposable profiles only",
+    "No formal integration approval, real device test or full CI",
+    "Python host emitted Fontconfig writable cache notices; the tested Godot phases returned zero and the completion runner reported no scene warning/error."
+  ]
+}

@@ -1,0 +1,9 @@
+# Level 1 exit and Save 18: combined headless test
+
+This is QA evidence, not a merge or a gameplay update. [PR #126](https://github.com/ksolo21-web/HAVENLINE/pull/126) had conflicts against [PR #125](https://github.com/ksolo21-web/HAVENLINE/pull/125). The attached test patch resolves the four changed files against `ba312608ccf6ba166401f16f201eafa64f7342ed`, retaining the migration and applying the nine-purchase campaign exit from `3ab84c28a9d16a582db6744dade045d969a0faaf`. Their common ancestor was `e31e4bdc5f0cb9a6a22e6cca4d68282ec7a42398`. Build-offer route expectations remain identical to #125, including the subsequent garage offer.
+
+- Level 1 completion suite: **577 checks passed across 26 separate Godot launches**, including nine purchases plus four earned receipts; no paid watchtower, quarry drill or owl; new campaign persisted at Level 2 on cold reopen; historical preview retained; failed commits left durable bytes unchanged.
+- Version 17 to 18 migration suite: **PASS**, checking full save fields, repeat load, writer contention and level bounds. The migrated fixture kept the partial truck payment and conveyor load.
+- Truck quote suite: **24/24 passed**, including partial payment restore and preservation of existing truck ownership and purchase receipts.
+
+Reproduce with Godot 4.7.2 in a disposable checkout at the pinned #125 commit. Apply `combined.patch` with `git apply`, import `HavenlineLevel1` using isolated XDG directories, then run `python HavenlineLevel1/tests/qa_level1_completion.py HavenlineLevel1 <empty-output-dir>` and each of `res://tests/qa_w1_save_v17_to_v18.gd` and `res://tests/qa_truck_quotes.gd` with `godot --headless --audio-driver Dummy --path HavenlineLevel1 --script <test>`. Use no real save/profile. `results.json` records per-phase check counts and log hashes. This does not certify CI, a real device, or any later branch revision. Neither PR nor production workflow was changed.
