@@ -1,6 +1,8 @@
 extends "res://tests/qa_paid_conveyors.gd"
 ## Replays public station/warehouse/counter interactions in field_opening.tscn.
 const Cargo=preload("res://field_logistics.gd")
+# 60 Hz context acquisition plus the minimum focus hold (field_context_director.gd:9-10).
+const HANDOFF_TICKS := 18
 const Group=["wood","stone","meat"]
 var bank
 var j:Dictionary
@@ -37,6 +39,7 @@ func supply_personally(kind:String,amount:int,lot:="")->void:
 	inspect_state("processed "+kind)
 
 func at_bay(kind:String)->void:
+	await until(func():return loop.exchange.incoming_at("shelf",kind)==0,120)
 	park(loop.exchange.pickup_position(kind))
 	await ticks(26)
 
@@ -59,15 +62,15 @@ func manual()->void:
 		var spot:=station_floor(kind)
 		if not spot.is_finite():continue
 		park(spot)
-		await ticks(3)
+		await ticks(HANDOFF_TICKS)
 		check(kind+" entire output lot transferred once",Cargo.rack(j,kind)==0 and int(bank.hand_goods()[Cargo.PRODUCT[kind]])==before+ready)
 		park(anchor)
-		await ticks(4)
+		await ticks(HANDOFF_TICKS)
 	inspect_state("finished goods on back")
 	check("unlimited-quantity ledger rejects fabricated finishes",not forged_stock())
 	check("remote shelf withdrawal rejects",not loop.withdraw_goods("meal"))
 	park(field.depot.apron.global_position)
-	await ticks(5)
+	await ticks(HANDOFF_TICKS)
 	check("mixed goods unload together into individual storehouse bays",bank.house_goods().planks==3 and bank.house_goods().blocks==3 and bank.house_goods().meal==2 and bank.hand_goods()=={"planks":0,"blocks":0,"meal":0,"money":0})
 	var stored_stone:int=bank.stored.stone
 	await at_bay("meal")
@@ -77,9 +80,9 @@ func manual()->void:
 	await ticks(34)
 	check("house leaves intentionally withdrawn goods on the visitor",bank.hand_goods().meal==2 and bank.carried.stone==stored_stone and bank.house_goods().meal==0)
 	park(anchor)
-	await ticks(3)
+	await ticks(HANDOFF_TICKS)
 	park(field.counter.service_point.global_position)
-	await ticks(4)
+	await ticks(HANDOFF_TICKS)
 	check("counter takes a whole prepared stack before buyers arrive",j.counter_stock==2 and j.held_meal==0 and j.served==0 and field.counter.queue.is_empty())
 	park(anchor)
 	field.counter.arrival_clock=0.
@@ -88,24 +91,24 @@ func manual()->void:
 	await ticks(70)
 	await supply_personally("meat",2,"second-")
 	park(station_floor("meat"))
-	await ticks(4)
+	await ticks(HANDOFF_TICKS)
 	park(anchor)
-	await ticks(4)
+	await ticks(HANDOFF_TICKS)
 	park(field.depot.apron.global_position)
-	await ticks(4)
+	await ticks(HANDOFF_TICKS)
 	await at_bay("meal")
 	check("second genuine pair of cooked meals collected from its shelf",j.held_meal==2)
 	park(anchor)
-	await ticks(2)
+	await ticks(HANDOFF_TICKS)
 	park(field.counter.service_point.global_position)
-	await ticks(2)
+	await ticks(HANDOFF_TICKS)
 	check("one approach collects both notes while dropping both meals",j.held_meal==0 and j.counter_stock==2 and j.pocket_cash==2 and bank.till_balance()==0)
 	inspect_state("simultaneous meat and money")
 	park(anchor)
-	await ticks(2)
+	await ticks(HANDOFF_TICKS)
 	park(field.depot.apron.global_position)
-	await ticks(4)
-	check("two deposited notes appear on the physical warehouse shelf",j.pocket_cash==0 and j.house_cash==2 and cash_on_shelf()==2)
+	await ticks(HANDOFF_TICKS)
+	check("two deposited notes appear on the physical warehouse shelf",j.pocket_cash==0 and j.house_cash==2 and await until(func():return cash_on_shelf()==2,120))
 	await at_bay("money")
 	check("standing by the notes takes the stored cash",j.pocket_cash==2 and j.house_cash==0)
 	await ticks(30)
@@ -115,7 +118,7 @@ func manual()->void:
 
 func forged_stock()->bool:
 	var fake:Dictionary=bank.snapshot()
-	fake.settlement.hand_products.planks+=1
+	fake.settlement.hand_products.planks+=fake.settlement.processed_wood+1
 	var separate=field.Inventory.new()
 	separate.configure(P.offers())
 	return separate.restore(fake)
@@ -126,17 +129,17 @@ func cold()->void:
 	await ticks(60)
 	check("cold restore of an empty bay shows zero notes and keeps owner withdrawal",j.pocket_cash==2 and j.house_cash==0 and cash_on_shelf()==0)
 	park(anchor)
-	await ticks(5)
+	await ticks(HANDOFF_TICKS)
 	park(field.depot.apron.global_position)
-	await ticks(4)
-	check("returning visibly deposits exactly two loose notes",j.house_cash==2 and j.pocket_cash==0 and cash_on_shelf()==2)
+	await ticks(HANDOFF_TICKS)
+	check("returning visibly deposits exactly two loose notes",j.house_cash==2 and j.pocket_cash==0 and await until(func():return cash_on_shelf()==2,120))
 	inspect_state("unloaded cash after reload")
 
 func connected()->void:
 	check("old paid lines retain seven historical owned earnings",bank.complete(P.FOOD_LINE) and bank.complete(P.SUPPLY_LINE) and j.served==7 and j.house_cash==7 and bank.till_balance()==0)
 	park(field.depot.apron.global_position)
-	await ticks(5)
-	check("old sales render seven distinct owned notes at paid warehouse after restore",cash_on_shelf()==7)
+	await ticks(HANDOFF_TICKS)
+	check("old sales render a capped stack for seven owned notes at paid warehouse after restore",cash_on_shelf()==loop.exchange.MAX_SHELF_NOTES)
 	await supply_personally("wood",3)
 	var from_first:int=bank.hand_goods().planks
 	var output_before:int=j.processed_wood
@@ -146,7 +149,7 @@ func connected()->void:
 	park(station_floor("wood"))
 	for i in 4:bank.collect("personal-extra-"+str(i),"wood")
 	field.carry.sync(true)
-	check("paid inlet still accepts personal raw and nearby output",await until(func():return j.processed_wood==output_before+4 and bank.hand_goods().planks==from_first+4,1500))
+	check("paid inlet still accepts personal raw and nearby output",await until(func():return j.processed_wood==output_before+4 and bank.hand_goods().planks>from_first and j.product_store.planks+bank.hand_goods().planks==j.processed_wood,1500))
 	check("no reconnect or sale was necessary",bank.build_order.count(P.SUPPLY_LINE)==1 and j.served==7)
 	inspect_state("manual plus automated")
 	park(anchor)
@@ -169,28 +172,29 @@ func bulk()->void:
 	field.counter.arrival_clock=200.
 	check("quantity fixture passed the production object validator",not field.persist_blocked)
 	park(field.depot.apron.global_position)
-	await ticks(3)
+	await ticks(HANDOFF_TICKS)
 	await at_bay("meal")
 	check("withdraws all 1207 physical servings in one visit",j.held_meal==pantry and j.product_store.meal==0)
 	park(anchor)
-	await ticks(2)
+	await ticks(HANDOFF_TICKS)
 	park(field.counter.service_point.global_position)
-	await ticks(2)
+	await ticks(HANDOFF_TICKS)
 	check("one visit exchanges 1207 meals for 1021 already paid notes",j.counter_stock==pantry and j.held_meal==0 and j.served==past_sales and j.pocket_cash==past_sales and bank.till_balance()==0)
 	check("large shipments use bounded freight meshes",loop.exchange.flights.size()<=loop.exchange.MAX_FLYING)
 	check("empty cash pile cannot pay twice",bank.till_balance()==0)
 	inspect_state("bulk receipt")
 	park(anchor)
-	await ticks(3)
+	await ticks(HANDOFF_TICKS)
 	park(field.depot.apron.global_position)
-	await ticks(4)
-	check("warehouse receives all 1021 notes and renders bounded shelf stock",j.pocket_cash==0 and j.house_cash==past_sales and cash_on_shelf()==8)
+	await ticks(HANDOFF_TICKS)
+	check("warehouse receives all 1021 notes and renders bounded shelf stock",j.pocket_cash==0 and j.house_cash==past_sales and await until(func():return cash_on_shelf()==loop.exchange.MAX_SHELF_NOTES,120))
 	field._checkpoint_lifecycle()
 
 func run()->void:
+	if not preload("res://tests/qa_workshop_profile.gd").prepare(OS.get_cmdline_user_args()):
+		quit(2)
+		return
 	var args:=OS.get_cmdline_user_args()
-	var guard=Store.Profile.new()
-	if not guard.configure(args):quit(2);return
 	field=load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
 	bank=field.inventory

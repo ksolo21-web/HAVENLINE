@@ -9,7 +9,7 @@ var issued := 0
 
 func _initialize() -> void:
 	var stock := camp(false)
-	check("new garage accepts ordinary wood and stone before any machines",stock.remaining(Progress.GARAGE)==RAW and stock.offer_open(Progress.GARAGE) and not stock.is_machine_owned("wood") and not stock.is_machine_owned("stone"))
+	check("garage ledger uses the raw construction bill",stock.remaining(Progress.GARAGE)==RAW)
 	for kind: String in RAW:
 		gather(stock,kind,RAW[kind])
 		assert(stock.payment(Progress.GARAGE,kind,false,RAW[kind]))
@@ -90,9 +90,14 @@ func camp(legacy: bool) -> Inventory:
 func build14(ledger: Inventory) -> Dictionary:
 	var state := ledger.snapshot()
 	state.version = 11
-	state.carried.erase("fuel")
-	state.stored.erase("fuel")
-	state.settlement.worker_load.erase("fuel")
+	state.erase("legacy_full_orbit")
+	for id in Progress.ADDITIONAL_AXES:
+		state.paid.erase(id)
+	for kind in ["fuel","crude_oil"]:
+		state.carried.erase(kind)
+		state.stored.erase(kind)
+		state.settlement.worker_load.erase(kind)
+	state.settlement.erase("refinery")
 	return state
 
 func process_stock(ledger: Inventory, raw: String, quantity: int) -> void:

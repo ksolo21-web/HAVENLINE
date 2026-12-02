@@ -27,9 +27,16 @@ func _initialize() -> void:
 	var automated := camp()
 	for id: String in Progress.LINES: buy(automated,id)
 	buy(automated,Progress.GARAGE)
-	check("an already automated camp receives the advanced quote",automated.offer_open(Progress.TRUCK) and automated.remaining(Progress.TRUCK)==AUTOMATED)
+	check("a new truck costs 24 wood and 16 stone even with both lines",automated.offer_open(Progress.TRUCK) and automated.remaining(Progress.TRUCK)==STANDARD)
 	saved = automated.snapshot()
-	check("unfunded quote survives reload at first exposure",read(saved) and read(saved).remaining(Progress.TRUCK)==AUTOMATED)
+	# A v17 player who already saw the surcharge keeps that stored contract.
+	saved.version = 17
+	saved.settlement.truck_quote = "automated"
+	automated = read(saved)
+	check("stored v17 automated quote survives reload",automated and automated.remaining(Progress.TRUCK)==AUTOMATED)
+	if automated == null:
+		quit(1)
+		return
 	saved.settlement.erase("truck_quote")
 	check("earlier v11 saves with the same installed lines keep the price they were shown",read(saved) and read(saved).remaining(Progress.TRUCK)==STANDARD)
 	issue(automated,"wood",25)
@@ -57,7 +64,7 @@ func _initialize() -> void:
 		assert(old.payment(Progress.TRUCK,kind,false,tender[kind]))
 	saved = quote_legacy_save(old)
 	var migrated := read(saved)
-	check("old pending truck refunds every material once and opens the new raw quote",migrated and migrated.remaining(Progress.TRUCK)==AUTOMATED and migrated.offer_open(Progress.TRUCK) and migrated.carried=={"wood":50,"stone":14,"meat":0,"coal":2,"slate":0,"metal":9,"fuel":0})
+	check("old pending truck refunds every material once and opens the new raw quote",migrated and migrated.remaining(Progress.TRUCK)==AUTOMATED and migrated.offer_open(Progress.TRUCK) and migrated.carried=={"wood":50,"stone":14,"meat":0,"coal":2,"slate":0,"metal":9,"fuel":0,"crude_oil":0})
 	check("reopening a migrated save does not refund a second time",migrated and read(migrated.snapshot()) and read(migrated.snapshot()).carried==migrated.carried)
 	var invalid := saved.duplicate(true)
 	invalid.paid.snow_truck.metal=27
@@ -82,9 +89,14 @@ func _initialize() -> void:
 func quote_legacy_save(ledger: Inventory) -> Dictionary:
 	var saved := ledger.snapshot()
 	saved.version = 12
-	saved.carried.erase("fuel")
-	saved.stored.erase("fuel")
-	saved.settlement.worker_load.erase("fuel")
+	saved.erase("legacy_full_orbit")
+	for id in Progress.ADDITIONAL_AXES:
+		saved.paid.erase(id)
+	for kind in ["fuel","crude_oil"]:
+		saved.carried.erase(kind)
+		saved.stored.erase(kind)
+		saved.settlement.worker_load.erase(kind)
+	saved.settlement.erase("refinery")
 	return saved
 
 func check(label: String, valid: bool) -> void:
