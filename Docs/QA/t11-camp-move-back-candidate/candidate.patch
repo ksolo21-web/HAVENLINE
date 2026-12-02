@@ -1,0 +1,41 @@
+--- a/HavenlineLevel1/field_layout_hud.gd
++++ b/HavenlineLevel1/field_layout_hud.gd
+@@ -16,6 +16,8 @@
+ var hint := Label.new()
+ var tray := Panel.new()
+ var rail := Panel.new()
++var _owns_go_back := false
++var _previous_quit_on_go_back := true
+ 
+ func _skin(fill:Color, rim:Color, curve:int) -> StyleBoxFlat:
+ 	var face:=StyleBoxFlat.new()
+@@ -81,6 +83,12 @@
+ func sync() -> void:
+ 	if not layout or not layout.world: return
+ 	var active:bool=layout.active
++	if active and not _owns_go_back:
++		_previous_quit_on_go_back=get_tree().quit_on_go_back
++		get_tree().quit_on_go_back=false
++		_owns_go_back=true
++	elif not active:
++		_restore_go_back()
+ 	var host=layout.world
+ 	var safe:Rect2=host.opening_hud._safe_rect()
+ 	launcher.hide()
+@@ -152,3 +160,16 @@
+ 	var col:=GREEN if layout.candidate_reason.is_empty() else RED
+ 	for space:Rect2 in layout.service_areas(layout.chosen,point): _tile(layout.corners(space),GOLD,.14,true)
+ 	_tile(layout.footprint_outline(layout.chosen,point),col,.34)
++
++func _notification(what:int) -> void:
++	if what == NOTIFICATION_WM_GO_BACK_REQUEST and layout and layout.active:
++		layout.interrupt_gesture()
++		layout.close.call_deferred()
++
++func _restore_go_back() -> void:
++	if not _owns_go_back: return
++	get_tree().quit_on_go_back=_previous_quit_on_go_back
++	_owns_go_back=false
++
++func _exit_tree() -> void:
++	_restore_go_back()
