@@ -1,0 +1,7 @@
+# T11 placement: disposable save guard compatibility witness
+
+The proposed [#117](https://github.com/ksolo21-web/HAVENLINE/pull/117) merge tree still contains the mutable disposable-profile guard that [#127](https://github.com/ksolo21-web/HAVENLINE/pull/127) changes. #117's PR head contains the same function, and the proposed merge's unrelated save-lock changes do not remove it.
+
+Built a minimal scratch Godot project from the proposed merge's exact save script, save test, and their transitive local GDScript dependencies. Used a minimal project config because this is a headless test of the save component, not a scene run. Inserted the published #127 probe at the authorized empty profile check in both cases (see `probe.gd.txt`). Changed only `guard.configure` to `Profile.new().configure` in the candidate copy's disposable branch of `_safe()`. Ran `godot --headless --audio-driver Dummy --path <scratch-project> --script res://tests/qa_field_save.gd` with fresh XDG directories and the test's own disposable markers.
+
+All three unmodified save-component runs failed both concurrency/guard retention checks (exit 1). All three one-line overlay runs passed, including missing/changed marker rejection, restored-marker recovery, concurrent validation, and the existing fresh-process reopen (exit 0). These are automated QA profile behaviors; they do not establish a player save failure or certify the combined playable build. No change to PR #117, PR #127, or any production files.

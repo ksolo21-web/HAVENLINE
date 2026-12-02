@@ -1,0 +1,56 @@
+{
+  "merge": "5b05f3c58eff08c098fa0849c4b7849f1d84fb24",
+  "head": "2d0dc4932bfaf3694cb1fc43d467539c094297b3",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "save_component_merge_blob": "e7f4b832107dbab23f7b71cf478a859a2106d187",
+  "runs": {
+    "baseline-1": {
+      "log_sha256": "a57b39ec742458fd0cc82f5eb0625de3f1067651083e439df9453947d1ff382a",
+      "failures": [
+        "concurrent main and worker checks accept a valid profile",
+        "failed revalidation preserves the configured guard"
+      ]
+    },
+    "baseline-2": {
+      "log_sha256": "a57b39ec742458fd0cc82f5eb0625de3f1067651083e439df9453947d1ff382a",
+      "failures": [
+        "concurrent main and worker checks accept a valid profile",
+        "failed revalidation preserves the configured guard"
+      ]
+    },
+    "baseline-3": {
+      "log_sha256": "a57b39ec742458fd0cc82f5eb0625de3f1067651083e439df9453947d1ff382a",
+      "failures": [
+        "concurrent main and worker checks accept a valid profile",
+        "failed revalidation preserves the configured guard"
+      ]
+    },
+    "candidate-1": {
+      "log_sha256": "d8b37bc645e178689753728e810863e176da12768690c330b969395d1328e4e3",
+      "failures": []
+    },
+    "candidate-2": {
+      "log_sha256": "d8b37bc645e178689753728e810863e176da12768690c330b969395d1328e4e3",
+      "failures": []
+    },
+    "candidate-3": {
+      "log_sha256": "d8b37bc645e178689753728e810863e176da12768690c330b969395d1328e4e3",
+      "failures": []
+    }
+  },
+  "local_scripts": [
+    "field_save.gd",
+    "opening_save.gd",
+    "opening_ledger.gd",
+    "field_inventory.gd",
+    "tests/qa_field_save.gd",
+    "field_progression.gd",
+    "field_settlement.gd",
+    "field_world_transform.gd",
+    "field_crew.gd",
+    "field_raid_director.gd",
+    "field_market.gd",
+    "world_transform.gd",
+    "field_logistics.gd"
+  ]
+}
