@@ -31,8 +31,9 @@
   "demand_service_s": "18 + 2.5 per good (T85 PROPOSED)",
   "purchases_in_gameplay": "none; no spend input exists (pledge)",
   "pets": "optional; never in a bill or exit (Kaleb Q1)",
-  "truck_first_level": 10,
-  "save_version": "18 (TO-BUILD; 0.10.8 SAVE_VERSION 17 accepts levels 1-2 only, field_settlement.gd:190, field_inventory.gd:542-543)"
+  "truck_first_level": 27,
+  "save_version": "18 (TO-BUILD; 0.10.8 SAVE_VERSION 17 accepts levels 1-2 only, field_settlement.gd:190, field_inventory.gd:542-543)",
+  "truck_note": "T85 rev 7 (Kaleb Dec 2, via Alfred): 'Truck at L27 with rubber: 32 metal + 24 fuel + 24 rubber + 12 coal'. snow_garage + snow_truck are not in L1-10; they unlock at campaign level 27 (W1-L27, PR #118 lane). Saves that already own a truck keep it."
  },
  "test_harness": {
   "headless_cmd": "godot --headless --path HavenlineLevel1 --fixed-fps 60 -s res://tests/<script>.gd -- --seed=<seed> --fixture=<fixture>",
@@ -62,8 +63,8 @@
   "FV1": "Arm raids only once the watchtower is complete (field_raid_wave.gd:105 arms when the offer opens). Watchtower is now an L2 item, so L1 has no raids.",
   "FV2": "Quiet gap 2100-3000 s (field_raid_director.gd:6-7 today 2400/3300); the clock carries across level-ups",
   "FV3": "Keep 3 raiders incl. 1 alpha through L10 (field_raid_wave.gd:91; Kaleb K4 'yes, 3 wolves early')",
-  "FV4": "No TRUCK_AUTOMATION_INCREMENT for new truck builds (field_inventory.gd:29, :233-246; Kaleb Q2); old saves keep their stored quote",
-  "F23": "L1 offers = hearth, expansion_1, 3 storage tiers, expansion_2, orbit_upgrade, camp_cooker, saw_bench, survivor_plot. watchtower + quarry_drill open at L2; snow_garage + snow_truck at L10. New L1 exit per levels[0].exit. Prereqs unchanged (field_progression.gd:83-92); stage() still reaches 3 in L1.",
+  "FV4": "No TRUCK_AUTOMATION_INCREMENT for new truck builds (field_inventory.gd:29, :233-246; Kaleb Q2); old saves keep their stored quote; T85 rev 7: the new-build truck price is 32 metal + 24 fuel + 24 rubber + 12 coal at L27 (Forge ask), outside L1-10",
+  "F23": "L1 offers = hearth, expansion_1, 3 storage tiers, expansion_2, orbit_upgrade, camp_cooker, saw_bench, survivor_plot. watchtower + quarry_drill open at L2; snow_garage + snow_truck leave the L1 offers and unlock at campaign level 27 (T85 rev 7; TRUCK_UNLOCK_LEVEL 27), not in L1-10. New L1 exit per levels[0].exit. Prereqs unchanged (field_progression.gd:83-92); stage() still reaches 3 in L1.",
   "F24": "= FV4",
   "F25": "Goods per demand average 1+(L-1)/11 with frozen order_sizes_frozen; demand count 2+floor(L/3) (L1 = 1)"
  },
@@ -1336,7 +1337,7 @@
    "campaign_ordinal": 10,
    "band": "L1-10",
    "target_build": "M1-post-Dec11 (pending Alfred)",
-   "goal": "Garage and snow truck",
+   "goal": "Fuel depot and cargo apron",
    "bill_bundles": {
     "wood": 158,
     "stone": 115,
@@ -1355,17 +1356,17 @@
      "id": "L10_project_1",
      "title": "Camp works order 1 (level-up pad)",
      "bill": {
-      "wood": 58,
-      "stone": 44,
+      "wood": 79,
+      "stone": 58,
       "meat": 20,
       "planks": 12,
       "blocks": 8
      },
      "exists_in_0108": false,
-     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "source": "T85 rev 4 time-budget bill (PROPOSED) + rev 7 fold: the former snow_garage (18w+12s) + snow_truck (24w+16s) bundles split +21w+14s per project (truck moved to L27, Kaleb Dec 2)",
      "visible_piece": {
       "id": "fuel_canister_rack",
-      "description": "fuel canister rack at the garage",
+      "description": "fuel canister rack by the depot",
       "art": "REUSE station_kit 'fuel_canister'"
      }
     },
@@ -1373,39 +1374,19 @@
      "id": "L10_project_2",
      "title": "Camp works order 2 (level-up pad)",
      "bill": {
-      "wood": 58,
-      "stone": 43,
+      "wood": 79,
+      "stone": 57,
       "meat": 20,
       "planks": 12,
       "blocks": 8
      },
      "exists_in_0108": false,
-     "source": "T85 rev 4 time-budget bill (PROPOSED)",
+     "source": "T85 rev 4 time-budget bill (PROPOSED) + rev 7 fold: the former snow_garage (18w+12s) + snow_truck (24w+16s) bundles split +21w+14s per project (truck moved to L27, Kaleb Dec 2)",
      "visible_piece": {
       "id": "truck_apron_crates",
-      "description": "cleared truck apron with cargo crates",
+      "description": "cleared cargo apron with crates (future garage site, L27)",
       "art": "REUSE station_kit 'cargo_crate'"
      }
-    },
-    {
-     "id": "snow_garage",
-     "title": "Build snow garage",
-     "bill": {
-      "wood": 18,
-      "stone": 12
-     },
-     "exists_in_0108": true,
-     "source": "CODE offer, field_progression.gd:118-129 (price); :83-92 (prereq)"
-    },
-    {
-     "id": "snow_truck",
-     "title": "Build snow truck",
-     "bill": {
-      "wood": 24,
-      "stone": 16
-     },
-     "exists_in_0108": true,
-     "source": "CODE offer 24w+16s, field_progression.gd:118-129; no TRUCK_AUTOMATION_INCREMENT for new builds (Kaleb Q2, F24)"
     }
    ],
    "customer_demands": 5,
@@ -1436,7 +1417,7 @@
     "expansion_2": true,
     "meal_conveyor": true,
     "supply_conveyors": true,
-    "truck": true
+    "truck": false
    },
    "raid": {
     "raiders_incl_alphas": 3,
@@ -1456,14 +1437,10 @@
     "p90": 20.8,
     "max_allowed": 41.6
    },
-   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 10",
-   "unlocks": [
-    "snow_garage",
-    "snow_truck"
-   ],
+   "t85_source": "T85 rev 5 @d9dbd043 sim/economy_w1_levels.csv row 10 (minutes and bill totals); rev 7 @ca21ddd3 item split (garage + truck folded into the two projects)",
+   "unlocks": [],
    "prerequisites": [
-    "W1-L09 complete",
-    "expansion_2 + storage_meat owned (L1), for snow_garage; snow_garage before snow_truck"
+    "W1-L09 complete"
    ],
    "new_system": [
     "NS1",

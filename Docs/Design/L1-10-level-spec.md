@@ -3,13 +3,15 @@
 Owner: Compass (design). Status: **draft for Forge and Warden**. Doc and data only: no engine code, nothing wired to the runtime.
 Data: [`Data/levels/world1_l01_l10.json`](../../Data/levels/world1_l01_l10.json). Check it with `python3 Data/levels/verify_world1_l01_l10.py` (V1).
 
+**Rev 4.5 (T85 rev 7, Kaleb Dec 2):** the snow garage and truck leave L1–L10 and unlock at campaign level 27 ("Truck at L27 with rubber: 32 metal + 24 fuel + 24 rubber + 12 coal"). Their 70 bundles (18w+12s + 24w+16s) fold into L10's two projects (+21w+14s each), so L10's bill, wood-eq, minutes and the L1–L10 totals (157.4 min / 2516 bundles) are unchanged. `end_state.truck` is false at L10 and the verifier's G-truck now checks "not in L1–L10, unlock at L27". Note: the rev 7 sim reads L10 at 20.0 model / 19.8 p50 min with the folded items (payment order in the sim); this file keeps the published 20.8 / 20.3 so the L1–L10 totals hold.
+
 **What changed since e5f3daed (rev 3 data):** T85 rev 4 values; Kaleb's Q1–Q4 and steering; Forge's code review (expansion_2 stays in L1; units; v18 save; Dec 11 scope); Warden's testability review (`/workspace/havenline-audit/L1-10-spec-testability-2026-11-30.md`), applied test by test.
 
 ## Sources
 
 | Source | Branch | SHA | Files read |
 |---|---|---|---|
-| Economy | `compass/t85-economy-2026-11-30` | `75c1089e5615eddce6214eaeb17b86f8025af63d` (rev 4) | `Docs/Design/T85-world1-economy-model.md`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv`, `sim/economy_sim.py` (`Model._level`) |
+| Economy | `compass/t85-economy-2026-11-30` (PR #122) | `ca21ddd39b9c6659b492fc196e8892597fa8c4b6` (rev 7; L1–L10 rows unchanged since rev 5.1 @`d9dbd043`, first drafted from rev 4 @`75c1089e`) | `Docs/Design/T85-world1-economy-model.md`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv`, `sim/economy_sim.py` (`Model._level`) |
 | Economy rows used here | this branch | — | `Data/levels/t85_rev4_1_w1_l01_l10.csv`: rev 4 rows L3–L10 verbatim; L1–L2 from the rev 4.1 retune below |
 | Game code, 0.10.8 | `alfred/t10-0108-save-regress-2026-11-30` | `301f835a2065b4cc3567e27859ebca6859205a04` | `HavenlineLevel1/` field_progression, field_settlement, field_settlement_loop, field_inventory, field_raid_director, field_raid_wave, field_environment, `tests/qa_*` |
 | Frozen references (PR #116) | `compass/reference-freeze-2026-11-30` | `6a5b0bd8ed35c58b359984562f7e853fb13deef2` | `Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json` (targets, `comparison_render_setup`) |
@@ -19,10 +21,10 @@ Data: [`Data/levels/world1_l01_l10.json`](../../Data/levels/world1_l01_l10.json)
 ## Kaleb's decisions applied (verbatim)
 
 - **Q1** "yes, owl optional in Level 1": no pet is in any bill or exit. The owl stays in the game as an optional pet.
-- **Q2** "yes, drop the truck surcharge for new purchases": new trucks cost 24w+16s; old saves keep a stored quote.
+- **Q2** "yes, drop the truck surcharge for new purchases": new trucks cost 24w+16s; old saves keep a stored quote. *(T85 rev 7: the truck moves to L27 at 32 metal + 24 fuel + 24 rubber + 12 coal; saves that already own a truck keep it.)*
 - **Q3** "make every level cost more than the last": bill, wood-equivalent and minutes strictly rise L1 → L10 (verifier guards).
 - **Q4** "yes, each pad adds a visible stockpile or camp piece": every works-order pad names its piece (below).
-- **Steering** "I like having the storage house. The truck come much later in level. The pets are optional but they are to small especially the owl.": the three storehouse tiers stay in L1; garage and truck move to L10 (*interpretation:* "much later" = a later level, per T85 rev 4; if Kaleb meant later inside Level 1, the truck returns as L1's last offer and L1–L3 need another retune); pet size is Loom's.
+- **Steering** "I like having the storage house. The truck come much later in level. The pets are optional but they are to small especially the owl.": the three storehouse tiers stay in L1; garage and truck move to L10, **then to campaign level 27 in T85 rev 7** (Kaleb Dec 2: "its a truck, it will need like metal, rubber, gas, oil...etc. we may need to push getting the truck til like lvl 25 or 30") (*interpretation:* "much later" = a later level, per T85 rev 4; if Kaleb meant later inside Level 1, the truck returns as L1's last offer and L1–L3 need another retune); pet size is Loom's.
 - **K4** "yes, 3 wolves early": 3 raiders including 1 alpha, gate 26 HP, through L10. Tower level 2 comes at L15.
 
 ## Rev 4.1: the L1–L3 retune (Forge's code review)
@@ -92,8 +94,8 @@ Every test below names its target build. No AT-W1 result counts until it records
 | **FV1** | Arm raids when the watchtower is **complete** | L2+ | arms when the offer opens (field_raid_wave.gd:105) | reconcile item 6 |
 | **FV2** | Quiet gap 2100–3000 s; clock carries across level-ups | all | 2400/3300 (field_raid_director.gd:6-7) | Kaleb D2 |
 | **FV3** | 3 raiders incl. 1 alpha through L10 | L2–L10 | WAVE_LIMIT 4 after the first raid (field_raid_wave.gd:91) | K4 |
-| **FV4 = F24** | No `TRUCK_AUTOMATION_INCREMENT` for new trucks; old saves keep the stored quote | L10 | +6w +4s (+2 metal) when both lines precede the garage (field_inventory.gd:29, :233-246) | Q2 |
-| **F23 (rev 4.1)** | L1 offers = hearth, expansion_1, 3 storage tiers, **expansion_2**, orbit_upgrade, cooker, saw, survivor plot. Watchtower + quarry_drill open at L2; garage + truck at L10. New L1 exit (below). **Prerequisites and `stage()` unchanged.** | L1, L2, L10 | 11 offers + owl in the exit (field_settlement.gd:229-235) | TBD-F23 |
+| **FV4 = F24** | No `TRUCK_AUTOMATION_INCREMENT` for new trucks; old saves keep the stored quote (rev 7: the truck is bought at L27, outside this file) | L27 | +6w +4s (+2 metal) when both lines precede the garage (field_inventory.gd:29, :233-246) | Q2 |
+| **F23 (rev 4.1)** | L1 offers = hearth, expansion_1, 3 storage tiers, **expansion_2**, orbit_upgrade, cooker, saw, survivor plot. Watchtower + quarry_drill open at L2; garage + truck leave the L1 offers and open at campaign level 27 (T85 rev 7; `TRUCK_UNLOCK_LEVEL` 27). New L1 exit (below). **Prerequisites and `stage()` unchanged.** | L1, L2 | 11 offers + owl in the exit (field_settlement.gd:229-235) | TBD-F23 |
 | **F25** | Goods per demand average `1 + (L−1)/11` via frozen order sizes; count `2 + floor(L/3)` | L2+ | — | TBD-F25 |
 
 Also TBD (Forge): the `res://` path of the level data; measured gather and meat rates (TBD-F1, F11); a cash sink or "score only" (TBD-F7); the QA fixture loader for Fold7 debug builds; the 0.10.8 failed-raid wait (3300 s) under FV2.
@@ -111,7 +113,7 @@ Also TBD (Forge): the `res://` path of the level data; measured gather and meat 
 | W1-L07 | post-Dec11 | Automate meal service | `meal_conveyor` 10w+6s | 131/98/40/13/9 | 291 / 353.9 | 17.5 / 17.2 / 17.3 | 35.0 min | 4 × [2,2,1,1] | 3 / 1 |
 | W1-L08 | post-Dec11 | Seven axes | `orbit_upgrade_7` 12s+6m | 120/103/46/17/11 | 297 / 373.6 | 17.7 / 17.8 / 18.2 | 35.4 min | 4 × [2,2,2,1] | 3 / 1 |
 | W1-L09 | post-Dec11 | Connect storehouse supply | `supply_conveyors` 16w+12s | 134/101/41/20/14 | 310 / 378.6 | 18.7 / 18.7 / 18.8 | 37.4 min | 5 × [2,2,2,2,1] | 3 / 1 |
-| W1-L10 | post-Dec11 | Garage and snow truck | `snow_garage` 18w+12s, `snow_truck` 24w+16s (no surcharge) | 158/115/40/24/16 | 353 / 417.4 | 20.8 / 20.3 / 20.8 | 41.6 min | 5 × [2,2,2,2,1] | 3 / 1; truck blades (VC02) |
+| W1-L10 | post-Dec11 | Fuel depot and cargo apron | none (garage + truck folded into the two projects; they unlock at L27) | 158/115/40/24/16 | 353 / 417.4 | 20.8 / 20.3 / 20.8 | 41.6 min | 5 × [2,2,2,2,1] | 3 / 1 |
 
 Bill, wood-eq, p50 and model minutes all strictly rise L1 → L10 (verifier guards G-rise).
 
@@ -130,7 +132,7 @@ The JSON now has `start_state` (before anything in the level is bought) and `end
 | L7 | 5 | 2 | yes | yes | no → yes | no | no |
 | L8 | 5 → 7 | 2 | yes | yes | yes | no | no |
 | L9 | 7 | 2 | yes | yes | yes | no → yes | no |
-| L10 | 7 | 2 | yes | yes | yes | yes | no → yes |
+| L10 | 7 | 2 | yes | yes | yes | yes | no (truck at L27, T85 rev 7) |
 
 ## Level-up pad pieces (Q4, for Loom)
 
@@ -154,8 +156,8 @@ Each works-order pad, when fully paid, spawns one visible piece (`items[].visibl
 | L8_project_2 | iron hinges and latch on the gate | REUSE assets/field_camp `snowbound_hinges` + `snowbound_latch_keeper` |
 | L9_project_1 | plank-and-block bay beside the storehouse | REUSE station_kit `planks` + `blocks` + `pad_stock` |
 | L9_project_2 | side hatches on the storehouse | REUSE station_kit `storehouse_hatches` |
-| L10_project_1 | fuel canister rack at the garage | REUSE station_kit `fuel_canister` |
-| L10_project_2 | cleared truck apron with cargo crates | REUSE station_kit `cargo_crate` |
+| L10_project_1 | fuel canister rack by the depot | REUSE station_kit `fuel_canister` |
+| L10_project_2 | cleared cargo apron with crates (future garage site, L27) | REUSE station_kit `cargo_crate` |
 
 New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6–L8 ones are post-Dec 11. Kaleb's security rule applies: no model binaries in the public repo.
 
@@ -239,33 +241,33 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 - **AT-W1-L09 headless** — `qa_w1_l09_level.gd` (reuses `qa_unattended_lines.gd`, `qa_storage_stream.gd`), seed 113009, fixture `w1_l09_start_v18.json`. One stored wood bundle reaches the saw hopper with the player not carrying it. Disconnect the receiver: `line_load == 1`, progress frozen, stock unchanged; reconnect: the same bundle completes, the hopper rises by 1, no second debit. H1–H6 with 5 demands [2,2,2,2,1].
 - **AT-W1-L09 Fold7** — fixture `w1_l09_start_v18.json`. Pass iff one unattended delivery is logged, `level == 10` at `t ≤ 2244.0 s` + common clauses.
 
-### W1-L10: Garage and snow truck — post-Dec11
-- **Items:** `L10_project_1` 58w/44s/20m/12pl/8bl (fuel rack); `L10_project_2` 58w/43s/20m/12pl/8bl (truck apron); `snow_garage` 18w+12s; `snow_truck` 24w+16s. **Bill 158w/115s/40m/24pl/16bl (353).** No truck surcharge for new builds (Q2/FV4), even though both belts are owned.
-- **Prerequisites:** W1-L09 complete; expansion_2 + storage_meat (L1) for the garage (field_progression.gd:91, unchanged); garage before truck.
-- **AT-W1-L10 headless** — `qa_w1_l10_level.gd` (with `qa_truck_quotes.gd` updated in the same change), seed 113010, fixture `w1_l10_start_v18.json` (both belts owned). The garage debits exactly 18w+12s and the truck 24w+16s; a v17-migrated save whose `truck_quote == "automated"` still quotes 30w+20s. A park action at the garage dock moves cargo to storehouse stock once (a second park banks nothing). `field_env.travel_clear` stays true at both walk gates. H1–H6 with 5 demands [2,2,2,2,1]; `level == 11`.
-- **AT-W1-L10 Fold7** — fixture `w1_l10_start_v18.json`. Steps: buy garage and truck, drive from the dock through the south gate to a point ≥ 20 m outside the camp fence, return, park. Pass iff the truck is parked, cargo banked once, both walk gates `travel_clear`, `level == 11` at `t ≤ 2496.0 s` + common clauses.
+### W1-L10: Fuel depot and cargo apron — post-Dec11
+- **Items (T85 rev 7):** `L10_project_1` 79w/58s/20m/12pl/8bl (fuel rack); `L10_project_2` 79w/57s/20m/12pl/8bl (cargo apron). **Bill 158w/115s/40m/24pl/16bl (353)**, unchanged. The garage + truck bundles (18w+12s + 24w+16s) are folded in at +21w+14s per project; both unlock at campaign level 27.
+- **Prerequisites:** W1-L09 complete.
+- **AT-W1-L10 headless** — `qa_w1_l10_level.gd`, seed 113010, fixture `w1_l10_start_v18.json` (both belts owned). Each project debits exactly its bill and spawns its visible piece; no garage or truck offer is open at L10 (offer gate `TRUCK_UNLOCK_LEVEL` 27); a v17-migrated save that already owns a truck keeps it. H1–H6 with 5 demands [2,2,2,2,1]; `level == 11`.
+- **AT-W1-L10 Fold7** — fixture `w1_l10_start_v18.json`. Steps: pay both project pads, serve the 5 demands. Pass iff both pieces are visible, no garage/truck offer is shown, `level == 11` at `t ≤ 2496.0 s` + common clauses.
 
 ## Cross-level checks
 
 | ID | Script | Target | Pass iff |
 |---|---|---|---|
-| **V1 data** | `Data/levels/verify_world1_l01_l10.py` | none (data) | 10 PASS level lines; guards G-rise (bill, wood-eq, p50 and model minutes strictly rise), G-pet (no pet in any bill), G-owl (no owl in the L1 exit), G-truck (garage/truck not before L10), G-units; `RESULT: PASS` |
+| **V1 data** | `Data/levels/verify_world1_l01_l10.py` | none (data) | 10 PASS level lines; guards G-rise (bill, wood-eq, p50 and model minutes strictly rise), G-pet (no pet in any bill), G-owl (no owl in the L1 exit), G-truck (garage/truck not in any L1–L10 item, unlock or end state; `rules.truck_first_level` 27, T85 rev 7), G-units; `RESULT: PASS` |
 | **V2 pledge** | `qa_w1_pledge_scan.gd` (TO-BUILD) | M1-Dec11 | every pad title, HUD string and prompt in L1–L10 has no IAP, ad or SKU token; `enter_next_level` reads no elapsed time |
 | **V3 $0** | Fold7 chain of the 10 Fold7 tests | both | each level within its cap, frametime logged, zero spend in the receipt log; then reaches W1-L11 |
 | **V4 raids** | `qa_w1_raid_soak.gd` (TO-BUILD; extends `qa_camp_raid.gd`), seed 113100 | M1-Dec11 | simulation-clock soak L1 → L5 (L1 → L10 post-Dec 11): no raid before the tower is built; every raid 3 / 1; every quiet gap in [2100, 3000] s; level-ups never reset the clock |
 | **V5 repair/rebuy** | `qa_w1_repair_rebuy.gd` (TO-BUILD) | M1-Dec11 | any damage costs: 5% missing costs `ceil(0.35 × level price × 0.05)` (never 0 for a damaged item); 20% missing costs `ceil(0.35 × level price × 0.2)`; a destroyed cooker rebuys at 12w+8s |
-| **V6 save v17 → v18** | `qa_w1_save_v17_to_v18.gd` (TO-BUILD; extends `qa_field_save.gd`) | M1-Dec11 | a v17 save at level 1 mid-route and one at level 2 (old exit, owl_hits > 0, automated truck quote) load as v18 with level, balances, receipts and truck quote unchanged; v18 accepts levels 3–11; a v18 save never loads into a v17 build silently |
+| **V6 save v17 → v18** | `qa_w1_save_v17_to_v18.gd` (TO-BUILD; extends `qa_field_save.gd`) | M1-Dec11 | a v17 save at level 1 mid-route and one at level 2 (old exit, owl_hits > 0, automated truck quote) load as v18 with level, balances, receipts and truck quote unchanged (a save that already owns a truck keeps it, T85 rev 7); v18 accepts levels 3–11; a v18 save never loads into a v17 build silently |
 
 ## Existing `qa_*` suite (0.10.8 @301f835a): reuse, extend or update
 
 | Existing test | Action |
 |---|---|
 | `qa_level1_completion.gd` (+ `.py` runner) | **UPDATE** for F23: `ORDER` drops `watchtower`, `EQUIPMENT` drops `quarry_drill`; no `owl_hits` or `processed_stone` requirement; keep the "old save already at level 2" case. `qa_w1_l01_level.gd` extends it and reuses the `.py` commit-manifest runner for evidence. |
-| `qa_truck_quotes.gd` | **UPDATE** for FV4: "an already automated camp receives the advanced quote" becomes standard 24w+16s for new builds; keep the stored-quote case for old saves. |
+| `qa_truck_quotes.gd` | **UPDATE** (Forge, T85 rev 7): new builds quote 32 metal + 24 fuel + 24 rubber + 12 coal at L27; keep the stored-quote case for old saves. Not an L1–L10 test any more. |
 | `qa_camp_raid.gd` | **UPDATE** for FV1/FV2 (arm on tower complete; gaps 2100/3000). Keep the 1200 s first warning and the no-hit-during-warning checks; V4 extends it. |
 | `qa_build_offer_route.gd` | **UPDATE** (likely) for the new L1 offer list. |
 | `qa_field_save.gd` | **UPDATE** for v18; V6 extends it. |
-| `qa_snow_truck.gd` | **REUSE** for L10 drive and gates; update setup if it buys the truck through L1 offers. |
+| `qa_snow_truck.gd` | **UPDATE** (Forge, T85 rev 7): the L10 fixture checks move to an L27/L28 fixture; not an L1–L10 test any more. |
 | `qa_orbit.gd` | REUSE (L04, L08). |
 | `qa_paid_conveyors.gd`, `qa_unattended_lines.gd`, `qa_storage_stream.gd` | REUSE (L07, L09). |
 | `qa_worker_jobs.gd`, `qa_autonomous_worker.gd`, `qa_crew_haul.gd`, `qa_field_hearth.gd` | REUSE (L01 survivor and hearth); L06 extends for NS4. |
@@ -293,8 +295,8 @@ New art for Loom: 3 pieces (crew lean-to, lantern post, axe rack). Only the L6�
 | L08 | Fold7 | fixture, 2124.0 s | PARTIAL | fixed: `axes == 7` from state |
 | L09 | headless | `qa_w1_l09_level.gd` | PARTIAL | fixed: item, hopper, block/resume observables |
 | L09 | Fold7 | fixture, 2244.0 s | PARTIAL | fixed |
-| L10 | headless | `qa_w1_l10_level.gd` | PARTIAL | fixed: frozen 24w+16s (Q2), park/cargo once, `travel_clear`, qa_truck_quotes updated together |
-| L10 | Fold7 | fixture, route ≥ 20 m, 2496.0 s | NOT TESTABLE | fixed: route and end state defined |
+| L10 | headless | `qa_w1_l10_level.gd` | PARTIAL | rev 4.5: projects only; no garage/truck offer at L10 (truck at L27) |
+| L10 | Fold7 | fixture, 2496.0 s | PARTIAL | rev 4.5: drive route removed with the truck move |
 
 MD/JSON mismatches: L08 prerequisite now agrees; `camp_state_during_level` split into `start_state` / `end_state`; repair rule is the same in both files (every repair costs; no free threshold); owl resolved by Q1 (not in any bill or exit); `raid.armed` is now machine-readable (`armed_at_start` + `arms_when`). Units are stated per kind.
 
@@ -303,7 +305,7 @@ Every result is still blocked on its target build existing: no AT-W1 test can be
 ## Conflicts (unchanged from e5f3daed except where noted)
 
 1. The earlier T12 PSV spreads the opening across slots 1–11; T85 puts it in L1. *Resolution:* those slots are L1 FTUE beats.
-2. The PSV puts the supply belt at slot 13 and garage/truck at 16–17; T85 rev 4 puts them at L9 and L10. *Resolution:* follow T85.
+2. The PSV puts the supply belt at slot 13 and garage/truck at 16–17; T85 rev 4 put them at L9 and L10; T85 rev 7 moves garage/truck to L27. *Resolution:* follow T85.
 3. The PSV keeps multiple survivors until slot 44; T85 adds the second at L6. *Resolution:* follow T85; NS4 is post-Dec 11.
 4. The PSV has no works-order levels. *Resolution:* Q4 closed; each pad adds a piece.
 5. Old 100-level outcomes put fishing, crops, dog and owl in L1–10. *Resolution:* none are; the owl is an optional L1 pet.
@@ -311,7 +313,7 @@ Every result is still blocked on its target build existing: no AT-W1 test can be
 7. T12 FROZEN_SCOPE IDs `t12.level.NNN`. *Resolution:* superseded by `world_01` + local level; save mapping is T14's.
 8. The Level 100 ending. *Resolution:* removed; World 1 loops (#114).
 9. Old policy: three active pets and free restoration. *Resolution:* pets optional; every repair costs (Kaleb: no free repair).
-10. Build 13 put garage/truck in L41–50. *Resolution:* L10 per T85 rev 4 and Kaleb's steering.
+10. Build 13 put garage/truck in L41–50. *Resolution:* L27 per T85 rev 7 and Kaleb's Dec 2 decision (was L10 in rev 4).
 11. **New:** T85 rev 4 moved expansion_2 to L2, which the code cannot do. *Resolution:* rev 4.1 above; T85 needs a matching patch.
 
 ## Open items
