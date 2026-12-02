@@ -1,0 +1,212 @@
+--- a/HavenlineLevel1/field_opening.gd
++++ b/HavenlineLevel1/field_opening.gd
+@@ -840,10 +840,14 @@
+ 	player_invulnerability = 1.0
+ 	flash.color.a = 0.0 if access.values.reduced_motion else 0.33
+ 	_event("player_hurt", actor.position)
++	if player_hp > 0 and camp_layout and camp_layout.active:
++		camp_layout.overlay.show_player_damage(loss, player_hp, MAX_HP, access.values.captions)
+ 	if player_hp == 0:
+ 		settlement_loop.cancel_cooking()
+ 		_event("player_fall", actor.position)
+ 		reset_time = 1.05
++		if camp_layout and camp_layout.active:
++			camp_layout.close()
+ 		character_kit.rest()
+ 	_checkpoint_lifecycle()
+ 	_refresh_field()
+@@ -1080,7 +1084,8 @@
+ 
+ func _event(id: String, at: Vector3, audio_id: = "", source: Node3D = null) -> void :
+ 	_record_field_event(id, at, source)
+-	if access.values.captions and access.CAPTIONS.has(id):
++	var modal_damage: bool = id == "player_hurt" and camp_layout != null and camp_layout.active
++	if not modal_damage and access.values.captions and access.CAPTIONS.has(id):
+ 		opening_hud.show_event_caption(access.CAPTIONS[id])
+ 	sound.set_listener_position(actor.global_position)
+ 	sound.emit_event(id if audio_id.is_empty() else audio_id, at)
+--- a/HavenlineLevel1/field_camp_layout.gd
++++ b/HavenlineLevel1/field_camp_layout.gd
+@@ -345,7 +345,7 @@
+ 	else: positions[id]=at
+ 
+ func relocate(id:String, at:Vector2) -> bool:
+-	if world.persist_blocked or not owned(id) or not at.is_finite(): return false
++	if world.reset_time > 0.0 or world.persist_blocked or not owned(id) or not at.is_finite(): return false
+ 	var dest := _snap(id,at)
+ 	if not reason(id,dest).is_empty(): return false
+ 	var before := center(id)
+--- a/HavenlineLevel1/field_layout_hud.gd
++++ b/HavenlineLevel1/field_layout_hud.gd
+@@ -16,6 +16,14 @@
+ var hint := Label.new()
+ var tray := Panel.new()
+ var rail := Panel.new()
++var _owns_go_back := false
++var _previous_quit_on_go_back := true
++var raid_banner := Panel.new()
++var raid_text := Label.new()
++var raid_phase := ""
++var preview_refresh_left := 0.0
++var damage_cue := Label.new()
++var damage_cue_left := 0.0
+ 
+ func _skin(fill:Color, rim:Color, curve:int) -> StyleBoxFlat:
+ 	var face:=StyleBoxFlat.new()
+@@ -60,6 +68,28 @@
+ 		label.add_theme_font_size_override("font_size",29 if label==caption else 23)
+ 		label.add_theme_color_override("font_color",IVORY if label==caption else INK)
+ 		label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
++	raid_banner.mouse_filter=Control.MOUSE_FILTER_IGNORE
++	raid_banner.add_theme_stylebox_override("panel",_skin(Color("#693633"),GOLD,12))
++	add_child(raid_banner)
++	raid_text.mouse_filter=Control.MOUSE_FILTER_IGNORE
++	raid_text.add_theme_font_override("font",TYPE)
++	raid_text.add_theme_font_size_override("font_size",23)
++	raid_text.add_theme_color_override("font_color",IVORY)
++	raid_text.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
++	raid_text.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
++	raid_banner.add_child(raid_text)
++	raid_banner.hide()
++	damage_cue.mouse_filter=Control.MOUSE_FILTER_IGNORE
++	damage_cue.accessibility_live=AccessibilityServer.LIVE_POLITE
++	damage_cue.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
++	damage_cue.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
++	damage_cue.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
++	damage_cue.add_theme_font_override("font",TYPE)
++	damage_cue.add_theme_font_size_override("font_size",23)
++	damage_cue.add_theme_color_override("font_color",IVORY)
++	damage_cue.add_theme_stylebox_override("normal",_skin(Color("#693633"),GOLD,12))
++	add_child(damage_cue)
++	damage_cue.hide()
+ 	_button(launcher,"Move")
+ 	launcher.accessibility_name="Move camp equipment"
+ 	launcher.tooltip_text="Move camp equipment (M)"
+@@ -69,18 +99,88 @@
+ 	resized.connect(sync)
+ 	sync()
+ 
+-func _process(_dt:float) -> void:
++func _process(dt:float) -> void:
+ 	if not layout or not layout.world.field_ready: return
+ 	var available:bool=layout.world.camp_active and not layout.world.persist_blocked and layout.world.reset_time<=0
+ 	if layout.active and not available:
+ 		layout.close()
+ 		return
+ 	if launcher.visible:launcher.hide()
+-	if layout.active: queue_redraw()
++	if not layout.active or not layout.preview_set:
++		preview_refresh_left = 0.0
++	elif preview_refresh_left <= dt:
++		preview_refresh_left = .10
++		var latest: String = layout.reason(layout.chosen,layout.candidate)
++		if latest != layout.candidate_reason:
++			layout.candidate_reason = latest
++			if not latest.is_empty(): layout.pending_place = false
++			layout._update_ghost()
++			sync()
++	else:
++		preview_refresh_left -= dt
++	if layout.active:
++		var safe: Rect2=layout.world.opening_hud._safe_rect()
++		_sync_raid_banner(safe)
++		if damage_cue_left>0.0:
++			damage_cue_left=maxf(0.0,damage_cue_left-dt)
++			_place_damage_cue(safe)
++		queue_redraw()
++
++func _sync_raid_banner(safe: Rect2) -> void:
++	var raids = layout.world.encounters.raids
++	var phase: String = raids.clock.phase if layout.active else ""
++	var enabled: bool = phase in ["warning","attack"] and not raids.sites.raid_label.is_empty()
++	raid_banner.visible=enabled
++	if not enabled:
++		raid_phase=""
++		return
++	var text: String=raids.sites.raid_label
++	if raid_text.text!=text: raid_text.text=text
++	if raid_phase!=phase:
++		raid_phase=phase
++		raid_text.accessibility_name="Raid approaching" if phase=="warning" else "Raid in progress"
++	var width := minf(safe.size.x, maxf(240., raid_text.get_minimum_size().x+24.))
++	raid_banner.size=Vector2(width,40)
++	raid_banner.position=Vector2(safe.get_center().x-width*.5,maxf(rail.position.y+rail.size.y,done.position.y+done.size.y)+8.)
++	raid_text.size=raid_banner.size
++
++func show_player_damage(loss:int, hp:int, maximum:int, captions:bool) -> void:
++	if not layout or not layout.active or loss<=0 or hp<=0: return
++	var detail:="−%d HP · %d/%d" % [loss,hp,maximum]
++	damage_cue.text=("You took damage · "+detail) if captions else detail
++	damage_cue.accessibility_name="You took %d damage. Health %d of %d." % [loss,hp,maximum]
++	damage_cue_left=2.2
++	_place_damage_cue(layout.world.opening_hud._safe_rect())
++
++func _place_damage_cue(safe:Rect2) -> void:
++	if damage_cue_left<=0.0:
++		damage_cue.hide()
++		return
++	var top:=maxf(rail.get_rect().end.y,done.get_rect().end.y)
++	if raid_banner.visible: top=maxf(top,raid_banner.get_rect().end.y)
++	var ceiling:=tray.position.y
++	if back.visible: ceiling=minf(ceiling,back.position.y)
++	if place.visible: ceiling=minf(ceiling,place.position.y)
++	var natural:=damage_cue.get_theme_font("font").get_string_size(damage_cue.text,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x
++	var width:=minf(safe.size.x,maxf(200.0,ceilf(natural)+24.0))
++	damage_cue.size=Vector2(width,40)
++	var height:=maxf(40.0,damage_cue.get_minimum_size().y+4.0)
++	if top+8.0+height>minf(ceiling,safe.end.y):
++		damage_cue.hide()
++		return
++	damage_cue.size=Vector2(width,height)
++	damage_cue.position=Vector2(safe.get_center().x-width*0.5,top+8.0)
++	damage_cue.show()
+ 
+ func sync() -> void:
+ 	if not layout or not layout.world: return
+ 	var active:bool=layout.active
++	if active and not _owns_go_back:
++		_previous_quit_on_go_back=get_tree().quit_on_go_back
++		get_tree().quit_on_go_back=false
++		_owns_go_back=true
++	elif not active:
++		_restore_go_back()
+ 	var host=layout.world
+ 	var safe:Rect2=host.opening_hud._safe_rect()
+ 	launcher.hide()
+@@ -94,6 +194,10 @@
+ 	place.visible=selected and layout.preview_set
+ 	place.disabled=not layout.candidate_reason.is_empty()
+ 	if not active:
++		raid_banner.hide()
++		damage_cue_left=0.0
++		damage_cue.hide()
++		raid_phase=""
+ 		queue_redraw()
+ 		return
+ 	rail.position=safe.position
+@@ -123,6 +227,8 @@
+ 	tray.position=Vector2(safe.position.x,safe.end.y-tray.size.y-extra)
+ 	hint.position=tray.position+Vector2(16,0)
+ 	hint.size=tray.size-Vector2(32,0)
++	_sync_raid_banner(safe)
++	_place_damage_cue(safe)
+ 	queue_redraw()
+ 
+ func _poly(points:PackedVector2Array, y:float) -> PackedVector2Array:
+@@ -152,3 +258,16 @@
+ 	var col:=GREEN if layout.candidate_reason.is_empty() else RED
+ 	for space:Rect2 in layout.service_areas(layout.chosen,point): _tile(layout.corners(space),GOLD,.14,true)
+ 	_tile(layout.footprint_outline(layout.chosen,point),col,.34)
++
++func _notification(what:int) -> void:
++	if what == NOTIFICATION_WM_GO_BACK_REQUEST and layout and layout.active:
++		layout.interrupt_gesture()
++		layout.close.call_deferred()
++
++func _restore_go_back() -> void:
++	if not _owns_go_back: return
++	get_tree().quit_on_go_back=_previous_quit_on_go_back
++	_owns_go_back=false
++
++func _exit_tree() -> void:
++	_restore_go_back()
