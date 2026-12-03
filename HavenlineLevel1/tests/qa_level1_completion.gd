@@ -59,6 +59,18 @@ func seed_camp(purchases: Array) -> void:
 	check("prior independent stocks preserved", state.stored.meat==1 and state.carried.meat==2)
 	observed["schema"] = state.version
 
+func campaign_exit() -> void:
+	# W1-L01 F23: all three storehouse tiers stay in L1. The tower and drill belong to L2.
+	var paid := ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","orbit_upgrade","camp_cooker","saw_bench"]
+	var state: Dictionary = fresh_book().settlement.duplicate(true)
+	state.rescued = true
+	state.worker_deliveries = 1
+	state.served = 1
+	var settlement = preload("res://field_settlement.gd")
+	check("campaign exit waits for the first processed timber",not settlement.ready_to_continue(state,paid))
+	state.processed_wood = 1
+	check("W1-L01 exit accepts its nine paid offers and earned receipts without the owl, tower or drill",settlement.ready_to_continue(state,paid))
+
 func ledger_edges() -> void:
 	var book=fresh_book()
 	var opened=fresh_book()
@@ -608,6 +620,10 @@ func run() -> void:
 		if arg.begins_with("--settlement-qa="): stage=arg.trim_prefix("--settlement-qa=")
 	if stage in ["legacy", "campaign-start"]:
 		seed_camp(CAMPAIGN_ORDER if stage == "campaign-start" else ORDER)
+		await finish()
+		return
+	if stage=="campaign-exit":
+		campaign_exit()
 		await finish()
 		return
 	if stage=="ledger-edges":

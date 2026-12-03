@@ -46,6 +46,19 @@ func approach(at: Vector3) -> void:
 	drive(Vector3.ZERO)
 	for tick in ticks(.25): await physics_frame
 
+func authored_wood(drop: Node3D) -> bool:
+	var surfaces := {}
+	for part: MeshInstance3D in drop.find_children("*", "MeshInstance3D", true, false):
+		if not part.is_visible_in_tree() or not part.mesh: continue
+		for i in part.mesh.get_surface_count():
+			var visible := part.get_active_material(i) as StandardMaterial3D
+			var source := part.mesh.surface_get_material(i) as StandardMaterial3D
+			if not visible or not source or not visible.albedo_texture: return false
+			if visible.albedo_texture.resource_path != "res://assets/field/wood_0.jpg": return false
+			if visible.albedo_texture != source.albedo_texture or visible.albedo_color != source.albedo_color: return false
+			surfaces[source.resource_name] = true
+	return surfaces.has("wood") and surfaces.has("Honey end grain")
+
 func _run() -> void:
 	world = load("res://field_opening.tscn").instantiate()
 	root.add_child(world)
@@ -72,9 +85,12 @@ func _run() -> void:
 	var tree = row.live
 	var struck: bool = is_instance_valid(tree) and tree.strikes == 3
 	var dropped := false
+	var painted := true
 	for token in world.drops:
 		var drop: Dictionary = world.drops[token]
-		if drop.kind=="wood" and (drop.at as Vector3).distance_to(target)<.9: dropped = true
+		if drop.kind=="wood" and (drop.at as Vector3).distance_to(target)<.9:
+			dropped = true
+			painted = painted and authored_wood(drop.mesh)
 	await approach(target)
 	var picked: bool = world.inventory.carried.wood>0
 	await approach(Vector3(1.0,0,5.5))
@@ -82,9 +98,9 @@ func _run() -> void:
 	# One more real input movement lets the grove reconcile a regrown distant pine.
 	await approach(Vector3(1.3,0,5.7))
 	var restored := not is_instance_valid(row.live)
-	print(JSON.stringify({"physics_hz":Engine.physics_ticks_per_second,"scene":"field_opening.tscn","addressable_grove_pines":world.forest.records.size(),"tested_at":str(target),"three_cutting_contacts":struck,"typed_loose_wood":dropped,"wood_on_back":picked,"unloaded_back_to_batch_after_regrow":restored}))
+	print(JSON.stringify({"physics_hz":Engine.physics_ticks_per_second,"scene":"field_opening.tscn","addressable_grove_pines":world.forest.records.size(),"tested_at":str(target),"three_cutting_contacts":struck,"typed_loose_wood":dropped,"authored_wood_texture":dropped and painted,"wood_on_back":picked,"unloaded_back_to_batch_after_regrow":restored}))
 	world.queue_free()
 	for tick in 12:
 		OS.delay_msec(20)
 		await process_frame
-	quit(0 if struck and dropped and picked and restored else 1)
+	quit(0 if struck and dropped and painted and picked and restored else 1)

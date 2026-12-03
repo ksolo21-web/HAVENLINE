@@ -14,6 +14,7 @@ var evidence := {}
 
 func _initialize() -> void:
 	if Profile.new().configure(OS.get_cmdline_user_args()):
+		Isolated.prepare_headless_fields(self)
 		run.call_deferred()
 	elif not Isolated.isolated(self,"res://qa_mining_return.gd"):
 		run.call_deferred()

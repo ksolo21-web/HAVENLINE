@@ -36,7 +36,10 @@ func run() -> void:
 	var body := left.get_child(0) as AnimatableBody3D
 	var shape := body.get_child(0) as CollisionShape3D
 	var mesh := body.get_child(1) as MeshInstance3D
-	check(shape.global_transform.is_equal_approx(mesh.global_transform), "moving body visual and collision align")
+	var box := shape.shape as BoxShape3D
+	var mesh_to_collider := shape.global_transform.affine_inverse() * mesh.global_transform
+	var visual_bounds := mesh_to_collider * mesh.mesh.get_aabb()
+	check(visual_bounds.is_equal_approx(AABB(-box.size * 0.5, box.size)), "moving body visual and collision align")
 	check(body.collision_layer == 1 and body.global_position.z < 3.5, "open leaf collider rotates inward")
 	check(south.request_toggle(south_safe), "closing requested")
 	south.advance(.016, Vector3(-.8, 0, 3.5), .31)
