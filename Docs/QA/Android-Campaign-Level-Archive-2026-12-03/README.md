@@ -1,0 +1,9 @@
+# Android campaign asset check at the integration boundary
+
+The Android APK verifier at PR #133 head `c507c1cb19b0509ff688fe47f97fc5f9cbc8bfe7` verifies the old `assets/data/levels/world1_l01_l10.json` aggregate if the source scan finds a literal reference. The campaign loader at PR #137 head `b3a9aaa8d551e41bd4d81b04aa0e76a88c1a62b2` loads ten separate `res://levels/data/w1_lNN.json` files. The APK preset includes JSON; no missing entry in an actual APK is asserted.
+
+Result: 7/7 original tests plus 2/2 isolated checks. An archive with the old aggregate passed while missing only `assets/levels/data/w1_l07.json`. An archive with all ten new paths but no old aggregate failed when the old condition was on, and passed with level-data coverage reported false when it was off. Synthetic archived entries and signer metadata exercise the content verifier only; no package was signed, built, installed or shared.
+
+To reproduce, copy the two original Python files from `tools/havenline/level1/android` at #133 into a scratch directory as `android/verify_level1_apk.py` and `test_verify_level1_apk.py`. Add `HavenlineLevel1/levels/level_registry.gd` from #137 as `level_registry.gd` and this folder's test beside it. Run `python3 -m unittest -v test_verify_level1_apk test_campaign_boundary.CampaignArchiveBoundary.test_missing_only_level_seven_not_detected_by_old_verifier test_campaign_boundary.CampaignArchiveBoundary.test_new_files_do_not_satisfy_old_path_requirement`.
+
+Before claiming a packaged campaign is verified, resolve exact authoritative paths from the integrated loader and compare each archive JSON's bytes (or parsed canonical data) to the source revision. Include a missing/swapped L7 control and a campaign boot/transition test. Do not change the current hosted verdict, publish a debug APK, or treat this as Fold7 verification.
