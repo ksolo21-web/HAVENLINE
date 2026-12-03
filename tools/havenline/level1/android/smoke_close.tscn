@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="Animation" id="Run"]
+resource_name = "run"
+length = 5.1
+tracks/0/type = "method"
+tracks/0/path = NodePath(".")
+tracks/0/keys = {"times": PackedFloat32Array(5), "transitions": PackedFloat32Array(1), "values": [{"method": &"print_tree", "args": []}]}
+tracks/1/type = "method"
+tracks/1/path = NodePath("/root")
+tracks/1/keys = {"times": PackedFloat32Array(5), "transitions": PackedFloat32Array(1), "values": [{"method": &"emit_signal", "args": [&"close_requested"]}]}
+
+[sub_resource type="AnimationLibrary" id="Library"]
+_data = {&"run": SubResource("Run")}
+
+[node name="SmokeClose" type="Node"]
+
+[node name="CI_FRAME_300" type="Node" parent="."]
+
+[node name="Timeline" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("Library")}
+autoplay = "run"

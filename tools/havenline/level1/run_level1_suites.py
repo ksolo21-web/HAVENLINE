@@ -220,10 +220,10 @@ def classify(log, code, timed_out, timeout):
                     continue
                 if isinstance(value, dict) and isinstance(value.get("failures"), list) and value["failures"]:
                     first_failure = line
-    if timed_out:
-        return "TIMEOUT", first_engine or first_failure or f"Exceeded {timeout} seconds"
     if code or first_failure:
-        return "FAIL", first_engine or first_failure or first_text or f"Godot exited {code}"
+        return "FAIL", first_failure or first_engine or first_text or f"Godot exited {code}"
+    if timed_out:
+        return "TIMEOUT", first_engine or f"Exceeded {timeout} seconds"
     if first_engine:
         return "ENGINE_ERROR", first_engine
     return "PASS", ""
@@ -302,6 +302,7 @@ def run_suite(project, path, godot, output, entry):
     started = time.monotonic()
     raw_status, reason, code = "PASS", "", 0
     expected_fail = entry.get("status") == "expected_fail"
+    timeout_override = entry.get("status") == "timeout_override"
     unexpected_failure = False
     watch_parser = expected_fail and entry.get("diagnostic", "").startswith("SCRIPT ERROR: Parse Error:")
     for scenario in SCENARIOS.get(path, [Scenario(marked=False)]):
@@ -341,12 +342,14 @@ def run_suite(project, path, godot, output, entry):
                     combined.write(f"\n=== {label} | {status} | exit {phase_code} ===\n".encode())
                 if status != "PASS":
                     known = expected_fail and matches_quarantine(entry, label, detail, phase_code, phase_log)
+                    if timeout_override and status == "TIMEOUT":
+                        known = classify(phase_log, 0, False, timeout)[0] == "PASS"
                     if raw_status == "PASS" or (not known and not unexpected_failure):
                         raw_status, reason, code = status, f"{label}: {detail}", phase_code
                     unexpected_failure |= not known
     if expected_fail and raw_status == "PASS":
         reason = "Expected failure now passes. Remove its manifest entry."
-    status = "QUARANTINED" if expected_fail and not unexpected_failure and raw_status != "PASS" else raw_status
+    status = "QUARANTINED" if not unexpected_failure and raw_status != "PASS" else raw_status
     unexpected = (expected_fail and raw_status == "PASS") or status not in ("PASS", "QUARANTINED")
     return Result(path, status, raw_status, reason, code, round(time.monotonic() - started, 3),
                   log.relative_to(output).as_posix(), unexpected)

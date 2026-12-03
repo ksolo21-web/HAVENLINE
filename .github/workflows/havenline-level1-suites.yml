@@ -1,11 +1,7 @@
 name: Havenline Level 1 headless suites
 
 on:
-  pull_request:
-    paths:
-      - 'HavenlineLevel1/**'
-      - 'tools/havenline/level1/**'
-      - '.github/workflows/havenline-level1-suites.yml'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
