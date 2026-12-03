@@ -83,3 +83,23 @@ The validator uses continuous GEOS polygon clearance and connectivity. A conserv
 | L08 | 3 | axe_rack, gate_iron_fittings | 211 | 4 walk / 0 crossing findings |
 | L09 | 3 | storeyard_bay, storehouse_hatches | 235 | 6 walk / 2 crossing findings |
 | L10 | 2 | fuel_canister_rack, truck_apron_crates, vehicle_bay | 244 | 6 walk / 2 crossing findings |
+
+## Chunk 2 · L11–L20
+
+- Review the first generic yard, shared building pads, rail clearances, smokehouse and woodshed reservations, survivor 3 and counter lane 2.
+- At L11–L26, carry coal to the storehouse door and crude from the manual well to the depot intake. The current indoor refinery consumes the stored crude balance. Q4 still covers the eventual separate pump and refinery, and the switch to rubber at L27.
+- The coal delivery line is 146.73 m one way from the nearest detected coal bank to the depot, roughly 293 m for a loaded leg and an equivalent return. That distance needs a Compass decision for repeat hand hauling. The crude line is 27.78 m to the door, plus the 0.93 m depot-side handoff. The exact checker uses 1.40 m planar access. Snow grade, streamed source collisions and actual elapsed trip time need native confirmation under Q6.
+- The coal bank comes from generated district `[1,0]` at `(116.14,58.53)`, with five generated banks of the same kind in that district. The crude source is the existing manual well at `(13.15,-12.10)`, one site with a maximum stock of ten. No commercial deposit or production gate is assumed.
+
+| Level | New paid IDs | New piece or named reserve IDs | Record total | Route evidence |
+| --- | ---: | --- | ---: | --- |
+| L11 | 15 | smokehouse, oil_extractor, refinery | 316 | 7 walk / 2 crossing findings |
+| L12 | 16 | woodshed | 362 | 8 walk / 2 crossing findings |
+| L13 | 14 | fence_segment_1 | 406 | 8 walk / 2 crossing findings |
+| L14 | 16 | customer_lane_2 | 457 | 8 walk / 2 crossing findings |
+| L15 | 15 | tower_tier_2_fittings, tower_L2 | 500 | 8 walk / 2 crossing findings |
+| L16 | 14 | smokehouse_racks | 544 | 8 walk / 2 crossing findings |
+| L17 | 14 | fence_segment_2 | 588 | 8 walk / 2 crossing findings |
+| L18 | 14 | gate_visual_tier_1 | 632 | 8 walk / 2 crossing findings |
+| L19 | 14 | woodshed_2 | 676 | 9 walk / 2 crossing findings |
+| L20 | 14 | tower_visual_tier_1 | 717 | 11 walk / 2 crossing findings |

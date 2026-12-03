@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import itertools
 import json
-from math import dist
 from pathlib import Path
 import unittest
 
@@ -38,6 +37,11 @@ def rectangle(xz, footprint, yaw=0):
     x, z, width, depth = footprint
     local = box(x, z, x + width, z + depth)
     return affinity.translate(affinity.rotate(local, -yaw, origin=(0, 0)), *xz)
+
+
+def active_paths(level):
+    return {id: row for id, row in level["paths"].items()
+            if row.get("active_through") is None or level["first_level"] <= row["active_through"]}
 
 
 def line(row):
@@ -126,7 +130,13 @@ def obstruction_geometry(layout, level, bridge_openings):
             x, z = door["center_xz"]
             half = door["clear_span_m"] / 2
             if door["clearance_height_m"] >= layout["actor"]["height_m"]:
-                body = body.difference(box(x - half, z - 0.82, x + half, z + 0.1))
+                west, rear, east, front = body.bounds
+                t = 0.15  # Forge WALL_THICKNESS
+                body = unary_union([
+                    box(west, rear, east, rear + t), box(west, rear, west + t, front),
+                    box(east - t, rear, east, front), box(west, z - t, x - half, z),
+                    box(x + half, z - t, east, z),
+                ])
         if id == "snow_garage":
             # Existing vehicle bay uses wall strips and a roll-up door. The
             # short empty opening is distinct from the occupied truck hull.
@@ -136,7 +146,7 @@ def obstruction_geometry(layout, level, bridge_openings):
     for id, fence in fence_geometry(court).items():
         shapes[id] = walking[id] = fence
         records[id] = {"kind": "fence"}
-    for id, row in level["paths"].items():
+    for id, row in active_paths(level).items():
         if row["path_class"] != "belt_only":
             continue
         hull = corridor(row)
@@ -182,13 +192,13 @@ def clearance_issues(shapes, records, boundary):
 
 def crossing_issues(level, walking, bridge_openings):
     failures = []
-    for id, row in level["paths"].items():
+    for id, row in active_paths(level).items():
         if row["path_class"] == "belt_only":
             continue
         if row.get("width_m") != 1.40:
             continue
         path = corridor(row)
-        for belt, belt_row in level["paths"].items():
+        for belt, belt_row in active_paths(level).items():
             if belt_row["path_class"] != "belt_only":
                 continue
             accepted = [polygon for walkway, polygon in bridge_openings.get(belt, []) if id == walkway]
@@ -223,6 +233,8 @@ def walking_issues(layout, level, walking, openings):
         required.add(row["access_endpoint"])
         if row["clear_span_m"] < 1.4:
             issues.append(diagnostic("walker_width", [row["access_endpoint"]], "gate has less than 1.40 m clear span", Point(row["xz"])))
+    if 11 <= level["first_level"] <= 26:
+        required.add("fuel_handoff")
     if level["first_level"] >= 27:
         required.update(("garage_opening", "garage_apron", "truck_apron"))
     terrain = {id: Polygon(poly) for id, poly in layout.get("terrain_obstacles", {}).items()}
@@ -242,7 +254,7 @@ def walking_issues(layout, level, walking, openings):
                 issues.append(diagnostic("unreachable", [id], "no declared approach connects at 1.40 m with active belts and bridges", Point(row["xz"])))
     walk_ids = list(walking)
     obstacle_index = STRtree(list(walking.values()))
-    for id, row in level["paths"].items():
+    for id, row in active_paths(level).items():
         if row["path_class"] == "belt_only" or not row.get("required_geometry"):
             continue
         route = line(row)
@@ -394,6 +406,12 @@ class CampTests(unittest.TestCase):
         self.assertEqual(crossing_issues({"paths": paths}, {}, {}), [])
         paths["belt"] = {"path_class": "belt_only", "width_m": .96, "polyline_xz": [[0, -2], [0, 2]]}
         self.assertEqual([i["rule"] for i in crossing_issues({"paths": paths}, {}, {})], ["unbridged_crossing"])
+        domain = box(-3, -2, 3, 2)
+        open_floor = free_floor(domain, [])
+        self.assertTrue(open_floor.covers(LineString([(-2, 0), (2, 0)])))
+        obstructed = free_floor(domain, [corridor(paths["belt"])])
+        self.assertFalse(any(component.covers(Point(-2, 0)) and component.covers(Point(2, 0))
+                             for component in shapely.get_parts(obstructed)))
 
 
 for ordinal in range(1, 51):
