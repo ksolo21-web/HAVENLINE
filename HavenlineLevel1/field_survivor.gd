@@ -1799,6 +1799,7 @@ func _prepare_assistance(use_shelf := true) -> bool:
 		var loaded := false
 		var picked_up := {}
 		for kind: String in book.remaining(id):
+			if not book.settlement.worker_load.has(kind): continue
 			var due := _still_due(id,kind)
 			var carried := int(book.settlement.worker_load[kind])
 			var amount := 0
@@ -1843,7 +1844,7 @@ func _deliver_to_plot(dt: float) -> void:
 	if not is_instance_valid(transfer_mesh):
 		var due: Dictionary = book.remaining(assisted_plot)
 		for kind: String in due:
-			if _still_due(assisted_plot,kind) > 0 and book.settlement.worker_load[kind] > 0:
+			if book.settlement.worker_load.get(kind,0) > 0 and _still_due(assisted_plot,kind) > 0:
 				spend_kind = kind
 				break
 		if spend_kind.is_empty():

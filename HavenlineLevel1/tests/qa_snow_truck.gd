@@ -1,6 +1,8 @@
 extends "res://tests/field_route.gd"
 
 const Profile = preload("res://tests/lifecycle_test_profile.gd")
+const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
+const Registry = preload("res://levels/level_registry.gd")
 const TestScript := "res://tests/qa_snow_truck.gd"
 var checks := {}
 var truck
@@ -12,26 +14,6 @@ func _initialize() -> void:
 func _assert(key:String, predicate:bool) -> void:
 	checks[key] = predicate
 	if not predicate: print("FAILED TRUCK: ",key)
-
-func _fund(id:String) -> bool:
-	for kind in field.inventory.remaining(id):
-		var due: int = field.inventory.remaining(id)[kind]
-		if kind in field.inventory.KINDS:
-			for index in due:
-				field.inventory.collect("%s-%s-fixture-%d"%[id,kind,index],kind)
-			if not field.inventory.payment(id,kind,false,due):return false
-		else:
-			var raw := "wood" if kind=="planks" else "stone"
-			field.inventory.settlement["processed_"+raw] += due
-			for index in due:
-				var token := "%s-%s-fixture-%d"%[id,kind,index]
-				field.inventory.collected[token] = raw
-			field.inventory.settlement.hand_products[kind] += due
-			if not field.inventory.payment(id,kind,false,due):return false
-	field._inventory_changed()
-	if field.persist_blocked: return false
-	field._finish_purchase(id)
-	return field.inventory.complete(id)
 
 func _heading(direction: Vector3) -> Vector2:
 	var right := camera.global_basis.x
@@ -92,23 +74,36 @@ func _gate_escape() -> void:
 	truck.drive_speed = 0.
 
 func run() -> void:
+	# #137 gates purchases at 27 while preserving vehicles already in a save.
+	for id: String in ["snow_garage","snow_truck"]:
+		_assert(id+" is locked through L26",range(1,27).all(func(level):return not Registry.offer_available(id,level)))
+		_assert(id+" unlocks at L27",Registry.offer_available(id,27))
+	var legacy := ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","snow_garage","snow_truck"]
+	if not WorkshopProfile.install_legacy_start(OS.get_cmdline_user_args(),legacy):
+		push_error("Could not create the previously owned vehicle in the disposable profile")
+		quit(1)
+		return
 	field = load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
 	camera = field.camera
 	truck = field.snow_truck
 	origin = root.get_visible_rect().size * Vector2(.30,.72)
 	for count in 6:await physics_frame
-	_assert("a fresh camp boots",not field.persist_blocked)
-	_assert("garage and truck begin locked",not field.inventory.offer_open("snow_garage") and not field.inventory.offer_open("snow_truck"))
-	for id in ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2"]:
-		_assert("setup: "+id,_fund(id))
-		if id=="center_hearth":
-			for count in 14:await physics_frame
-	_assert("garage opens after expansion_2 and storage_meat",field.inventory.complete("expansion_2") and field.inventory.complete("storage_meat") and field.inventory.offer_open("snow_garage"))
-	_assert("truck stays locked until garage is built",not field.inventory.offer_open("snow_truck"))
-	_assert("pay separate garage offer",_fund("snow_garage"))
+	# #125 separates legacy paid receipts from the live vehicle placement. Use
+	# the shipping purchase hook to install its durable previously owned state.
+	truck.set_purchased()
+	field._inventory_changed()
+	field.flush_saves()
+	field.queue_free()
+	await process_frame
+	field = load("res://field_opening.tscn").instantiate()
+	root.add_child(field)
+	camera = field.camera
+	truck = field.snow_truck
+	for count in 6:await physics_frame
+	_assert("the existing owner's camp boots",not field.persist_blocked and field.inventory.build_order==legacy)
+	_assert("the garage and truck retain their distinct paid receipts",field.inventory.complete("snow_garage") and field.inventory.complete("snow_truck"))
 	_assert("garage replaces a fence section and keeps both walk gates",field.layout.walls_xz.size()==7 and field.gates.size()==2 and truck.garage.visible)
-	_assert("pay separate truck offer",_fund("snow_truck"))
 	for count in 5:await physics_frame
 	_assert("durable owned truck starts at full health",truck.state().purchases==1 and truck.state().hp==truck.MAX_HP and not field.persist_blocked)
 	_assert("whole new truck is parked in the bay",truck.parked())

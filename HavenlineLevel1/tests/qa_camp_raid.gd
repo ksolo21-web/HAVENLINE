@@ -4,6 +4,7 @@ const Guard = preload("res://tests/lifecycle_test_profile.gd")
 const Clock = preload("res://field_raid_director.gd")
 const Wolf = preload("res://field_enemy.gd")
 const Progress = preload("res://field_progression.gd")
+const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
 var field
 var results := {}
 
@@ -35,11 +36,13 @@ func _clock_checks() -> void:
 	returned.end_attack(false, 2800.)
 	check("repelled raid starts independent cooldown", returned.seconds_left == 2800.)
 	returned.end_attack(true, 2800.)
-	check("failed raid grants 60 minutes between attack end and earliest start", returned.seconds_left + Clock.WARNING_SECONDS == 3600.)
+	# #137 freezes a 3,000-second failed wait plus the next 300-second warning.
+	check("failed raid grants the frozen wait and warning", returned.seconds_left + Clock.WARNING_SECONDS == 3300.)
 
 func _fund(id: String) -> void:
 	for kind: String in field.inventory.remaining(id):
 		var units := int(field.inventory.remaining(id)[kind])
+		if units == 0: continue
 		for i in units:
 			field.inventory.collect("raid-fixture-" + id + "-" + kind + "-" + str(i), kind)
 		assert(field.inventory.payment(id,kind,false,units))
@@ -60,13 +63,7 @@ func _repair_site(id: String, total_spent: Dictionary) -> void:
 func _crew_target_order() -> void:
 	var worker = field.survivor
 	var ledger = field.inventory
-	for i in ledger.survivor_cost:
-		ledger.collect("raid-survivor-fee-" + str(i), "wood")
-	ledger.carried.wood -= ledger.survivor_cost
-	ledger.settlement.survivor_wood = ledger.survivor_cost
-	ledger.settlement.survivor_paid = true
-	field.actor.global_position = worker.actor.global_position
-	check("native proximity rescues the bought survivor", field.settlement_loop.rescue())
+	check("earned L2 save retains the rescued defender", ledger.settlement.survivor_paid and ledger.settlement.rescued)
 	worker.actor.global_position = Vector3(14.0, 0., -5.1)
 	var wolf_position := Vector3(13.8, 0., -3.25)
 	field.encounters.serial += 1
@@ -140,21 +137,27 @@ func _repeat_raid_fence(total_spent: Dictionary) -> void:
 
 func run() -> void:
 	_clock_checks()
+	# #137 arms raids only after the tower is paid in Level 2.
+	if not WorkshopProfile.install_earned_start(OS.get_cmdline_user_args(),2):
+		quit(2)
+		return
 	field=load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
 	await physics_frame
 	field.set_physics_process(false)
 	field.world_landscape.set_physics_process(false)
 	field.carry.set_physics_process(false)
-	for id: String in ["center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2"]:
-		_fund(id)
+	_fund("watchtower")
 	field._apply_hearth(true,false)
 	for wolf: Wolf in field.enemies.duplicate():
 		field.encounters._remove(wolf)
 	await process_frame
 	var raid = field.encounters.raids
 	field.encounters.remaining = 999.
-	field.actor.global_position = Vector3(-44.,0.,-19.)
+	# #137 requires a paid eastern tower. Approach from the north so the
+	# warning selects the southern gate for the original furnace approach.
+	field.actor.global_position = Vector3(0.,0.,-44.)
+	field.survivor.actor.global_position = Vector3(-26.,0.,-14.)
 	raid.clock.seconds_left = .005
 	field.encounters.advance(.016)
 	var id: String = raid.clock.entrance
@@ -168,6 +171,9 @@ func run() -> void:
 	check("the raid spawns real wolves at its warned camp", raid.clock.phase == "attack" and live_count >= 2)
 	check("no automatic hit on a distant player", field.player_hp == field.MAX_HP)
 	var entrance: Node3D = raid.sites.gate(id)
+	if not is_instance_valid(entrance):
+		quit(1)
+		return
 	var start_hp: int = raid.clock.hp(id)
 	var first_contact_tick := -1
 	var first_breach_tick := -1
@@ -191,7 +197,7 @@ func run() -> void:
 	check("a real raid wolf enters through the breach without the player nearby", entered)
 	check("furnace is attacked inside camp after entry", first_furnace_tick >= 0)
 	check("destroyed furnace extinguishes the healing fire", raid.clock.is_down("furnace") and not field.field_env.hearth_fire.fired)
-	print("RAID_NATIVE first-contact=", first_contact_tick, " breach=", first_breach_tick, " furnace=", first_furnace_tick, " entrance=", id)
+	print("RAID_NATIVE first-contact=", first_contact_tick, " breach=", first_breach_tick, " furnace=", first_furnace_tick, " entrance=", id, " condition=",raid.clock.condition," objectives=",_live().map(func(wolf): return [wolf.aim_role, wolf.state, str(wolf.position)]))
 	var full: Dictionary=JSON.parse_string(JSON.stringify(field.lifecycle.snapshot()))
 	check("live enemies and breached gate survive world snapshot", field.lifecycle.restore(full) and _live().size() > 0 and entrance.breached)
 	# Resolution must be driven by the same timed attack, not a direct health reset.

@@ -64,13 +64,26 @@ func _initialize() -> void:
 	var directory := Profile.make_directory()
 	var args := PackedStringArray([Store.Profile.FLAG + directory])
 	var path := directory.path_join(Store.PRIMARY)
-	for level in range(1,11):
+	for level in [1,2]:
 		campaign.settlement.level = float(level)
 		write_slot(path,campaign)
 		var cold := Store.new()
 		check("cold v18 level %d"%level,cold.configure(args) and cold.load_into(book)==OK and wire_state(book)==campaign)
 		historical.settlement.level = level
-		check("v17 level %d"%level,book.restore(historical)==(level<=2))
+		check("v17 level %d"%level,book.restore(historical))
+	# #137 validates campaign levels against their earned purchase history.
+	# Changing only the ordinal of a pre-campaign save must not unlock them.
+	var authored := Store.Inventory.new()
+	check("configure campaign ledger",authored.configure(Store.Progress.Levels.campaign_offers()))
+	for level in range(3,11):
+		campaign.settlement.level = level
+		historical.settlement.level = level
+		check("reject unearned v18 level %d"%level,not book.restore(campaign))
+		check("reject v17 level %d"%level,not book.restore(historical))
+		var earned: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES+"w1_l%02d_start_v18.json"%level))
+		write_slot(path,earned)
+		var cold := Store.new()
+		check("cold v18 restores earned level %d"%level,cold.configure(args) and cold.load_into(authored)==OK and wire_state(authored)==earned)
 	Profile.remove_owned(directory)
 	for invalid in [0,11,1.5]:
 		campaign.settlement.level = invalid

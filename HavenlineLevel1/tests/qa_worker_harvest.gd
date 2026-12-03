@@ -27,6 +27,7 @@ func run() -> void:
 	check(tools.axe==ApprovedTools.AXE.resource_path and tools.pickaxe==ApprovedTools.PICK.resource_path,"hired survivor holds the same approved Meshy meshes as the player")
 	game.actor.position=Vector3(-3.1,0,-3.9)
 	var player: Vector3 = game.actor.global_position
+	var pack_before: Dictionary = game.inventory.carried.duplicate()
 	var known_wood := {}
 	var known_stone := {}
 	var wood_deposited := 0
@@ -85,7 +86,8 @@ func run() -> void:
 	check(known_wood.size()>=2 and actual_chops>=6,"real axe edge contacts on at least two different trees")
 	check(actual_mines>=6,"real pick head contacts repeat across at least two stone-bank cycles")
 	check(wood_deposited>=4 and stone_deposited>=4,"autonomous worker delivered recurring timber and stone to the warehouse")
-	check(game.actor.global_position.is_equal_approx(player) and game.inventory.carried.stone==0 and game.inventory.carried.wood==0,"parked player supplied neither tool contact nor wallet receipts")
+	# #137 left unused materials in hand for the late-locked machinery.
+	check(game.actor.global_position.is_equal_approx(player) and game.inventory.carried==pack_before,"parked player supplied neither tool contact nor wallet receipts")
 	check(worker.can_defend() and not game.persist_blocked,"worker stays live and transfers are valid")
 	var restored=game.Inventory.new()
 	check(restored.configure(game.inventory.configured_costs) and restored.restore(game.inventory.snapshot()),"a cold ledger conserves the repeated work")

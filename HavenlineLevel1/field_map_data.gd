@@ -100,9 +100,9 @@ func _camp() -> void :
 		var direction: = - tower.get_center().normalized()
 		var clearance: = maxf(tower.size.x, tower.size.y) * 0.71 + 0.64
 		_put("watchtower", "Watchtower", "Camp", world.defense_tower.global_position, "", ground(tower.get_center() + direction * clearance))
-	if world.snow_truck.ready_garage():
+	if world.snow_truck.initialized and world.snow_truck.ready_garage():
 		_put("garage", "Snow garage", "Camp", world.snow_truck.garage.global_position, "", world.snow_truck.garage_return_approach())
-	if world.snow_truck.owned():
+	if world.snow_truck.initialized and world.snow_truck.owned():
 		var truck: Node3D = world.snow_truck.body
 		var stand: Vector3 = world.snow_truck._exit_position()
 		var status: = "" if stand.distance_to(truck.global_position) <= 3.0 else "Approach blocked"

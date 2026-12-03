@@ -58,8 +58,32 @@ Mark every applicable gate REQUIRED or N/A with rationale.
 - G10 SECURITY/ECONOMY
 - G11 ACCESSIBILITY/ADAPTIVE-UI
 - G12 CRITIC-COVERAGE
-- G13 SCORE (>9.0 unrounded in every mandatory dimension; target 10/10)
+- G13 SCORE (current REFERENCE_ACCEPTANCE_POLICY: reference-sensitive final dimensions >=9.9, existing visual exact-10 gates preserved, other mandatory specialist dimensions >=9.5; unrounded, no averaging, complete independent evidence; a reference-sensitive 9.5 result is interim only)
 - G14 INTEGRATION
+
+## Whole-game stakes, companions and resource value
+
+Resolve the task's forward addendum using `python3 tools/havenline/production/gameplay_depth.py task TASK_ID` and the [gameplay-depth standard](GAMEPLAY_DEPTH_STANDARD.md).
+
+- Applicable GD requirement IDs and owner/consumer responsibilities:
+- Specific actor/motion requirements and source-bound render selections:
+- Meaningful source/use/payoff and custody proof for each introduced item/currency:
+- Failure/recovery, full-cycle animation and intelligent-assistance scenarios:
+- Unfrozen decisions, selected values, rationale and normal-play evidence:
+- Exact candidate evidence and unresolved defects:
+
+Owner/consumer labels do not create dependency edges or change frozen historical scope. Introducing tasks resolve their own resource/job obligations before integration; T33/T31 later reconcile/integrate. The planning checker cannot certify runtime or approve a task. Use existing change/scope processes for changes to previously approved work.
+
+## Current selected decisions and gap closure
+
+Run `python3 tools/havenline/production/completeness.py task TASK_ID` and follow [COMPLETENESS_STANDARD.md](COMPLETENESS_STANDARD.md).
+
+- Applicable CG owner/consumer obligations and selected CD decisions:
+- Current source selector, live head and ownership reconciliation:
+- Relevant authored level outcomes, pet attack/specialty/render bindings and transaction boundaries:
+- Remaining numeric tuning, implementation evidence and known defects:
+
+Selected CD behavior supersedes earlier D01–D05 open behavior wording. This is forward planning, not task activation or gameplay approval; retain frozen scope and existing dependencies.
 
 ## Resource / tool / actor / animation contract
 Mark REQUIRED or N/A from `RESOURCE_ACTION_REGISTRY.json`.
@@ -80,9 +104,9 @@ Rules:
 - No resource may enter production without a valid collection method/tool/action.
 - Human helpers/survivors require role-distinct work/combat animations.
 - Animals may not use human-tool fallbacks.
-- Combat-capable animals require species-specific attack animations.
+- All seven pets require real species-specific attacks plus useful specialties; support-only fox/owl cannot pass.
 - T44-T52 must register every newly introduced biome resource before `INTEGRATION_READY`.
-- C5 is additionally mandatory for T09/T16/T19/T21/T23 and for T44-T52 whenever `animation_delta=true`.
+- C5 is mandatory for T09/T16/T19/T21/T23 and all seven pet attacks. In T44–T52, new actions or evaluated resource profiles require regional contact/use-state review even with approved clip reuse; `animation_delta=false` cannot waive it.
 - The already assigned T05 frozen scope is not expanded by this forward standard.
 
 Run:
@@ -167,3 +191,12 @@ runtime. Builder self-review is recorded separately and cannot satisfy them.
 - Unresolved mandatory defects:
 - Reconcile/rebase status against current integration head:
 - Integration-owner disposition:
+
+## Current reference acceptance packet
+
+- Freeze the controlling primary video moments, selected GitHub render commit/path/hash and explicit owner-approved adaptations for each requirement.
+- Name every mandatory view, use state, dimension and additional reference-sensitive dimension before review. Apply the union of graph/matrix/resource/action/style critic requirements; include C5 for the tasks and actions named in `REFERENCE_ACCEPTANCE_POLICY.json`.
+- Bind the exact candidate and current policy with `reference_acceptance.acceptance_binding()`; retain each independent raw review and evidence hash.
+- Record named deviations, responsible repair owner and retest evidence. Unobserved reference details stay labeled as authored decisions.
+- Use the actual in-game camera and meaningful multi-angle details, full cycles/transitions for motion, playback/listening for temporal/audio claims, and required device evidence.
+- A static render/archive score, partial clip, stale review, average or interim score cannot close this task. Final approval follows `REFERENCE_ACCEPTANCE_STANDARD.md` and preserves all stronger exact-10 requirements.

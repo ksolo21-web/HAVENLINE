@@ -8,6 +8,7 @@ const PLAN := "res://levels/data/world1_l01_l10.json"
 const DT := 1.0 / 60.0
 const FIXTURES := "res://tests/fixtures/w1_l%02d_start_v18.json"
 const STEP := "--w1-play="
+const VERIFY_PRIOR := "--w1-verify-prior"
 const RAW := ["wood", "stone", "meat"]
 var game
 var level := 0
@@ -49,7 +50,9 @@ func write_text(path: String, text: String) -> bool:
 	return file.get_error() == OK
 
 func wire(value: Variant) -> Variant:
-	return JSON.parse_string(JSON.stringify(value,"",true,true))
+	# FieldSave._encode_snapshot uses Godot's default JSON precision. Apply
+	# the same codec to the live journal before comparing the exact saved fields.
+	return JSON.parse_string(JSON.stringify(value))
 
 func cleanup_owned_run() -> void:
 	# The harness created this guarded tree, including the three engine caches.
@@ -69,6 +72,12 @@ func remove_cache(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 func isolated_run() -> void:
+	# This legitimate timer rounds differently if the live side takes an
+	# extra full-precision JSON round trip before the native write comparison.
+	var codec_probe := {"timer": 97.9914093017578125 - 184.0 / 60.0}
+	if not require(JSON.stringify(wire(codec_probe))==JSON.stringify(codec_probe),"checkpoint comparison preserves native JSON precision"):
+		quit(1)
+		return
 	var owned := directory.is_empty()
 	if owned: directory = Session.make_directory()
 	var guard := Store.Profile.new()
@@ -93,9 +102,13 @@ func isolated_run() -> void:
 	var started := Time.get_ticks_msec()
 	for ordinal in range(first_level(),last_level()+1):
 		level_started = Time.get_ticks_msec()
-		for step in ["partial","finish","verify"]:
+		var steps := ["partial","finish","verify"] if ordinal==last_level() else ["partial","finish"]
+		for step in steps:
 			var output: Array = []
 			var command := PackedStringArray(["--headless","--fixed-fps","60","--audio-driver","Dummy","--path",ProjectSettings.globalize_path("res://"),"--script",get_script().resource_path,"--",Store.Profile.FLAG+directory,STEP+"%d,%s"%[ordinal,step]])
+			# This fresh process is already opening the previous level's earned
+			# checkpoint. Verify it before touching the next level's first pad.
+			if step=="partial" and ordinal>first_level(): command.append(VERIFY_PRIOR)
 			var process_args := PackedStringArray(["-i", "PATH=/usr/local/bin:/usr/bin:/bin", "HOME=" + directory, "XDG_CONFIG_HOME=" + directory.path_join("config"), "XDG_DATA_HOME=" + directory.path_join("data"), "XDG_CACHE_HOME=" + directory.path_join("cache"), OS.get_executable_path()])
 			process_args.append_array(command)
 			var result := OS.execute("/usr/bin/env", process_args, output, true)
@@ -149,15 +162,34 @@ func disk_state() -> Dictionary:
 func record_checkpoint(name: String) -> void:
 	game._persist_world()
 	var saved := disk_state()
-	require(JSON.stringify(saved,"",true) == JSON.stringify(wire(inventory_state()),"",true),"published and live state agree")
 	var envelope:Variant=json_at(directory.path_join(Store.PRIMARY))
 	if not require(envelope is Dictionary and envelope.payload.sha256_text()==envelope.sha256,"durable payload checksum verified"):return
+	var published: Variant = JSON.parse_string(envelope.payload)
+	var live: Variant = wire(inventory_state())
+	if published != live:
+		require(false,"published and live state agree at %s" % first_different_key(published,live,"save"))
+	require(saved==wire(published),"native cold reader decodes the complete published state")
 	require(write_text(directory.path_join(name),envelope.payload),"checkpoint preserves exact production save payload")
+
+func first_different_key(saved: Variant, live: Variant, path: String) -> String:
+	if saved is Dictionary and live is Dictionary:
+		for key in saved:
+			if not live.has(key): return path+"."+str(key)
+			if JSON.stringify(saved[key],"",true)!=JSON.stringify(live[key],"",true):
+				return first_different_key(saved[key],live[key],path+"."+str(key))
+		for key in live:
+			if not saved.has(key): return path+"."+str(key)
+	elif saved is Array and live is Array:
+		for i in mini(saved.size(),live.size()):
+			if JSON.stringify(saved[i],"",true)!=JSON.stringify(live[i],"",true):
+				return first_different_key(saved[i],live[i],path+"[%d]"%i)
+	return path
 
 func verify_checkpoint(name: String) -> void:
 	var expected: Variant = json_at(directory.path_join(name))
-	require(expected is Dictionary and JSON.stringify(expected,"",true) == JSON.stringify(wire(inventory_state()),"",true),"cold start restores complete published state")
-	require(JSON.stringify(expected,"",true) == JSON.stringify(disk_state(),"",true),"cold reader leaves published state identical")
+	var normalized: Variant = wire(expected)
+	require(expected is Dictionary and normalized==wire(inventory_state()),"cold start restores complete published state")
+	require(normalized==disk_state(),"cold reader leaves published state identical")
 
 func collect(kind: String, amount: int) -> void:
 	var target := stock(kind) + amount
@@ -366,6 +398,18 @@ func produce(raw: String, amount: int) -> void:
 		loop.exchange.advance(DT)
 		simulated+=DT
 		if game.persist_blocked:break
+		# While all deliveries are stationary, wait on the earliest running
+		# recipe. Both its completion and the next transfer still use normal ticks.
+		if game.carry.flights.is_empty() and loop.exchange.flights.is_empty() and loop.exchange.pending.is_empty():
+			var quiet := INF
+			for kind: String in loop.Rules.KINDS:
+				if loop._running(kind):
+					quiet = minf(quiet,float(loop.Rules.CYCLE_SECONDS[kind])-float(journal.work_seconds[kind])-DT)
+			if is_finite(quiet) and quiet>DT:
+				game.carry.advance(quiet)
+				loop._advance_production(quiet)
+				loop.exchange.advance(quiet)
+				simulated+=quiet
 	require(int(game.inventory.hand_goods()[product])-before>=amount,"processed raw %s into %d carried %s"%[raw,amount,product])
 
 func produce_goods(product: String, amount: int) -> void:
@@ -501,6 +545,14 @@ func serve_orders() -> void:
 			require(loop.exchange.visit_counter(false,game.actor.global_position),"finished food reaches public counter")
 		var observed:=false
 		for tick in 15000:
+			# Advance the real demand countdown in an idle gap when the complete
+			# order is already held at the counter. Automated L7 runs every tick.
+			if level>1 and not unattended and counter.queue.is_empty() and counter.leaving.is_empty() \
+				and book.settlement.market.order.is_empty() and int(book.settlement.counter_stock)>=int(portion):
+				var quiet := maxf(0.0,float(book.settlement.campaign.next_order_in)-DT)
+				if quiet>0.0:
+					loop.advance_campaign_demand(quiet)
+					simulated+=quiet
 			loop.advance(DT)
 			game.carry.advance(DT)
 			simulated+=DT
@@ -611,7 +663,7 @@ func check_level_two_works(complete: bool) -> void:
 		require(visible_stacks.is_empty(), "partial Level 2 payment has no finished log stack")
 
 func play(stage: String) -> void:
-	enter_field()
+	if not is_instance_valid(game): enter_field()
 	var book=game.inventory
 	require(int(inventory_state().version)==18,"current campaign persists version 18")
 	var checkpoint:="partial-%02d.json"%level
@@ -628,11 +680,13 @@ func play(stage: String) -> void:
 	check_locked_vehicles()
 	if stage=="partial":
 		require(not game.enter_next_level(),"incomplete level refused")
+		game.set_physics_process(true)
 		pay(spec["items"][0],true)
 		if level==2:check_level_two_works(false)
 		if level==6:
 			for item: Dictionary in spec["items"]:
 				if item.id==game.Progress.Levels.LevelDef.RECRUIT_ID:pay(item,true)
+		game.set_physics_process(false)
 		record_checkpoint(checkpoint)
 		write_text(result_path,JSON.stringify({"seconds":simulated,"bill":totals}))
 		return
@@ -654,7 +708,13 @@ func play(stage: String) -> void:
 			var left:float=raid.clock.seconds_left
 			raid.advance(1.)
 			require(raid.clock.phase=="quiet" and is_equal_approx(left,raid.clock.seconds_left),"unpaid tower never starts countdown")
+		# These calls drive the live transaction path synchronously with no
+		# await between them. Keep its normal coalescing enabled, then flush
+		# the completed payment before yielding to the next real engine frame.
+		game.set_physics_process(true)
 		pay(item)
+		game.set_physics_process(false)
+		game.flush_saves()
 		await process_frame
 		if not failures.is_empty():return
 	if level==4 or level==8:
@@ -673,7 +733,10 @@ func play(stage: String) -> void:
 	check_locked_vehicles()
 	if level==1:require(not book.offer_open("watchtower") and not book.offer_open("quarry_drill") and book.settlement.owl_hits==0,"L1 preserves L2 unlocks and needs no owl combat")
 	require(not game.enter_next_level(),"paid projects still need earned orders")
+	game.set_physics_process(true)
 	serve_orders()
+	game.set_physics_process(false)
+	game.flush_saves()
 	if not failures.is_empty():return
 	require(wire(totals)==spec.bill_bundles,"observed pad debits match the published bill")
 	require(simulated<=float(spec.minutes.max_allowed)*60.0,"level completed within simulated time budget")
@@ -706,7 +769,16 @@ func run() -> void:
 		return
 	plan=json_at(PLAN)
 	spec=plan.levels[level-1]
-	await play(phase)
+	if phase=="partial" and VERIFY_PRIOR in args and level>first_level():
+		level-=1
+		spec=plan.levels[level-1]
+		phase="verify"
+		await play(phase)
+		print("W1_PHASE ",JSON.stringify({"level":level,"phase":phase,"failures":failures}))
+		level+=1
+		spec=plan.levels[level-1]
+		phase="partial"
+	if failures.is_empty(): await play(phase)
 	# The Dummy renderer consults surface RIDs as scene instances are released.
 	var held_surfaces: Array[Resource] = []
 	if is_instance_valid(game):

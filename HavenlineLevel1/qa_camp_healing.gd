@@ -63,7 +63,8 @@ func gate_return(index: int, outward: Vector3) -> void:
 
 func read_player_save() -> Dictionary:
 	var saved = world.Inventory.new()
-	saved.configure(world.Progress.offers())
+	# The shipping scene adopted #137's campaign ledger configuration.
+	saved.configure(world.inventory.configured_costs)
 	if world.field_save.load_into(saved) != OK: return {}
 	return saved.world_state
 
@@ -93,6 +94,9 @@ func run() -> void:
 	world._persist_world()
 	var disk:Dictionary=read_player_save()
 	check("save_keeps_partial_hp_and_elapsed",disk.get("player",{}).get("hp")==16 and is_equal_approx(float(disk.player.get("camp_heal_elapsed",-1)),.45))
+	if disk.is_empty():
+		quit(1)
+		return
 	world.camp_heal_elapsed=0.
 	world.player_hp=1
 	check("paid_profile_restored",world.lifecycle.restore(disk))

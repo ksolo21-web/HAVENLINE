@@ -2,6 +2,8 @@ extends "res://tests/field_route.gd"
 
 const Scene = preload("res://field_opening.tscn")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
+const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
+const PAID_WORKSHOPS := ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","camp_cooker","saw_bench","quarry_drill"]
 var checks := {}
 var measurements := {}
 var receipt_id := 0
@@ -115,9 +117,12 @@ func transactions() -> void:
  field.carry.sync()
  drive("survivor",field.settlement_loop.works.PLOT_AT,func():return inv.settlement.survivor_wood,inv.survivor_cost)
  verify("Survivor payment persisted exactly once",inv.settlement.survivor_paid and inv.carried.wood==0)
- var due:Dictionary=inv.remaining("watchtower")
- drive("plot",field.carry.receivers.watchtower.global_position,func():return inv.paid.watchtower.wood+inv.paid.watchtower.stone,due.wood+due.stone)
- verify("Purchase consumed the right shelf totals",inv.stored.wood==17-due.wood and inv.stored.stone==17-due.stone and inv.build_order.count("watchtower")==1)
+ # #137 moves new watchtower purchases to L2. Use the real L1 axe offer
+ # for a fresh mixed shelf-funded purchase in this archived workshop.
+ var id: String=field.Progress.AXES
+ var due:Dictionary=inv.remaining(id)
+ drive("plot",field.carry.receivers[id].global_position,func():return inv.paid[id].stone+inv.paid[id].meat,due.stone+due.meat)
+ verify("Purchase consumed the right shelf totals",inv.stored.wood==17 and inv.stored.stone==17-due.stone and inv.stored.meat==18-due.meat and inv.build_order.count(id)==1)
  field._persist_world()
  # An old high balance must finish without creating an object per receipt.
  supply("slate",205)
@@ -202,6 +207,10 @@ func machine_approaches() -> void:
   measurements[kind+"_touch"]={"resting":str(field.actor.position),"target":str(at),"stored_in_hopper":field.inventory.settlement.hoppers[kind]}
 
 func run() -> void:
+ var args := OS.get_cmdline_user_args()
+ if args.size()==1 and not WorkshopProfile.install_legacy_start(args,PAID_WORKSHOPS):
+  quit(2)
+  return
  field=Scene.instantiate()
  root.add_child(field)
  camera=field.camera

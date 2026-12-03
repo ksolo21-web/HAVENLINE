@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Check a private signed bundle and publish only its measured size receipts."""
+import csv
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+from asset_delivery import read_sparse
+
+MODULES = ("base", "field_core", "expanded_camp", "snow_vehicles")
+AUDIT = dict(zip(MODULES, (111_656_935, 133_849_583, 28_175_167, 22_598_198)))
+ABI_SPEC = {"supportedAbis": ["arm64-v8a"], "supportedLocales": ["en"], "screenDensity": 420, "sdkVersion": 36}
+CAP = 200_000_000
+
+
+def capture(stage, arguments, strict_engine=False, cwd=None, env=None):
+    try:
+        run = subprocess.run(arguments, capture_output=True, text=True, timeout=300, cwd=cwd, env=env)
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"{stage} exceeded its deadline") from None
+    if run.returncode:
+        # Never reproduce subprocess arguments or signing diagnostics.
+        raise ValueError(f"{stage} failed with exit {run.returncode}")
+    if strict_engine and re.search(r"^(ERROR:|SCRIPT ERROR|Parse Error)", run.stdout + "\n" + run.stderr, re.M):
+        raise ValueError(f"{stage} reported an engine diagnostic")
+    return run.stdout
+
+
+def bounds(table):
+    rows = list(csv.DictReader(line for line in table.splitlines() if line.strip()))
+    if len(rows) != 1:
+        raise ValueError("Expected one ARM64 device result from bundletool")
+    return {key.lower(): int(rows[0][key]) for key in ("MIN", "MAX")}
+
+
+def verify_boots(private, reports):
+    for tag, owned in (("offline", False), ("saved-owner", True)):
+        with tempfile.TemporaryDirectory(prefix="havenline-l1-v3-pad-", dir="/tmp") as profile:
+            profile = Path(profile)
+            (profile / "L1-DISPOSABLE").write_text("HAVENLINE-ALFRED-V3-DISPOSABLE\n")
+            isolated = {"PATH": os.environ["PATH"], "HOME": str(profile), "XDG_CONFIG_HOME": str(profile / "config"),
+                        "XDG_DATA_HOME": str(profile / "data"), "XDG_CACHE_HOME": str(profile / "cache")}
+            probe = Path(__file__).with_name("qa_asset_packs.gd").resolve()
+            args = ["godot", "--headless", "--audio-driver", "Dummy", "--fixed-fps", "60", "--main-pack",
+                    str(private / "offline.pck"), "--script", str(probe), "--", f"--l1-disposable-profile={profile}"]
+            if owned:
+                args.append("--owned")
+            logs = capture(f"Headless pack boot {tag}", args, strict_engine=True, cwd=profile, env=isolated)
+            receipt = next((line.split(" ", 1)[1] for line in logs.splitlines() if line.startswith("PAD_OFFLINE ")), "")
+            if not receipt:
+                raise ValueError(f"Pack boot lacked its {tag} receipt")
+            (reports / f"pack-boot-{tag}.json").write_text(receipt + "\n")
+    print("Verified both offline pack boots.")
+
+
+def verify_install_time(archive):
+    paths = set(archive.namelist())
+
+    def read_file(name):
+        entries = [f"{module}/assets/{name}" for module in ("base", "field_core")]
+        found = [entry for entry in entries if entry in paths]
+        if len(found) != 1:
+            raise ValueError(f"Install-time resource must exist exactly once: {name}")
+        return archive.read(found[0])
+
+    _, resources = read_sparse(read_file)
+    return {"resource_count": len(resources), "resource_bytes": sum(len(unit.data) for unit in resources.values())}
+
+
+def main():
+    private, reports, sha = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+    if sys.argv[4:] == ["--boot-only"]:
+        verify_boots(private, reports)
+        return
+    java = Path(os.environ["JAVA_HOME"]) / "bin"
+    bundletool = [str(java / "java"), "-jar", os.environ["BUNDLETOOL_JAR"]]
+    unsigned = private / "world-one.aab"
+    bundle = private / "review.aab"
+    apks = private / "review.apks"
+    spec = private / "arm64-device.json"
+    spec.write_text(json.dumps(ABI_SPEC))
+    key = private / "disposable.p12"
+    password = private / "signing-pass"
+    password.write_text(secrets.token_hex(24) + "\n")
+    capture("Disposable signing key", [str(java / "keytool"), "-genkeypair", "-storetype", "PKCS12",
+            "-keystore", str(key), "-storepass:file", str(password), "-alias", "review", "-keyalg", "RSA",
+            "-keysize", "2048", "-validity", "1", "-dname", "CN=Disposable Havenline review"])
+    capture("Private AAB signing", [str(java / "jarsigner"), "-keystore", str(key), "-storepass:file", str(password),
+            "-signedjar", str(bundle), str(unsigned), "review"])
+    capture("AAB validation", [*bundletool, "validate", f"--bundle={bundle}"])
+    capture("ARM64 APKS generation", [*bundletool, "build-apks", f"--bundle={bundle}", f"--output={apks}",
+            f"--device-spec={spec}", f"--ks={key}", "--ks-key-alias=review", f"--ks-pass=file:{password}",
+            f"--key-pass=file:{password}"])
+
+    sizes = {name: {"aab_payload_bytes": 0, "aab_compressed_bytes": 0, "audit_proxy_bytes": AUDIT[name]} for name in MODULES}
+    with zipfile.ZipFile(bundle) as archive:
+        for member in archive.infolist():
+            module = member.filename.split("/", 1)[0]
+            if member.is_dir() or module not in sizes:
+                continue
+            sizes[module]["aab_payload_bytes"] += member.file_size
+            sizes[module]["aab_compressed_bytes"] += member.compress_size
+        for name in MODULES[2:]:
+            if f"{name}/assets/{name}.pck" not in archive.namelist():
+                raise ValueError(f"Missing packaged {name} payload")
+        core_art = any(member.filename.startswith("field_core/assets/") and not member.is_dir() for member in archive.infolist())
+        if "base/assets/assets.sparsepck" not in archive.namelist() or not core_art:
+            raise ValueError("Missing install-time payload or Godot boot index")
+        install_time_resources = verify_install_time(archive)
+
+    query = [*bundletool, "get-size", "total", f"--apks={apks}", f"--device-spec={spec}"]
+    base = bounds(capture("Bundletool base download size", [*query, "--modules=base"]))
+    base_plus_pack = {name: bounds(capture(f"Bundletool base and {name} download size", [*query, f"--modules=base,{name}"]))
+                      for name in MODULES[1:]}
+    # Bundletool includes the base APKs when an asset module is selected.
+    estimates = {"base": base}
+    for name, bounds_with_pack in base_plus_pack.items():
+        estimates[name] = {key: bounds_with_pack[key] - base[key] for key in base}
+        if min(estimates[name].values()) <= 0:
+            raise ValueError(f"Bundletool could not isolate a positive download for {name}")
+    install = base_plus_pack["field_core"]
+
+    for name in MODULES:
+        sizes[name]["bundletool_download_bytes"] = estimates[name]
+    payload = {"commit": sha, "device": ABI_SPEC, "base_download_cap_bytes": CAP, "modules": sizes,
+               "bundletool_install_time_download_bytes": install, "base_below_download_cap": base["max"] < CAP,
+               "install_time_sparse_manifest_verified": install_time_resources,
+               "aliases": json.loads((private / "asset-aliases.json").read_text())}
+    (reports / "aab-size.json").write_text(json.dumps(payload, indent=2) + "\n")
+    lines = ["# World 1 Play Asset Delivery size", "", f"Commit `{sha}`. Device profile ARM64, API 36, 420 dpi.", "",
+             "| Module | AAB payload bytes | AAB compressed bytes | Bundletool max download bytes | Prior APK proxy bytes |",
+             "| --- | ---: | ---: | ---: | ---: |"]
+    for name, entry in sizes.items():
+        lines.append(f"| `{name}` | {entry['aab_payload_bytes']:,} | {entry['aab_compressed_bytes']:,} | {estimates[name]['max']:,} | {AUDIT[name]:,} |")
+    lines.extend(["", "Each pack download is the change in the bundletool result after adding that pack to `base`.",
+                  f"Bundletool install-time estimate is {install['max']:,} bytes at the high bound.",
+                  f"The base estimate is {base['max']:,} bytes against the 200,000,000-byte cap."])
+    (reports / "aab-size.md").write_text("\n".join(lines) + "\n")
+    if not payload["base_below_download_cap"]:
+        raise ValueError("The measured base APK download exceeds 200 MB")
+    print("Validated the private AAB and measured four modules.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except ValueError as error:
+        raise SystemExit(str(error)) from None

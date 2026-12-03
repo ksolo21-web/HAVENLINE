@@ -17,6 +17,8 @@ var redirect_rate := 4.45
 var skeleton: Skeleton3D
 var bind_transforms: Dictionary = {}
 var samples: Array = []
+var stance_vertices := PackedInt32Array([-1, -1])
+var stance_anchors := PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
 var contact_world: Node3D
 var floor_pending := false
 var redirecting := false
@@ -769,6 +771,33 @@ func _adjust_leg(chain: Array, delta: Vector3, turn: float, target_toe := Vector
 	skeleton.set_bone_global_pose(chain[2], boot)
 
 
+func _settle_authored_contacts() -> void:
+	var points := _contacts()
+	var lowest := PackedInt32Array([-1, -1])
+	for i in points.size():
+		var side := int(Vector3(samples[i][0]).x < 0)
+		if lowest[side] < 0 or points[i].y < points[lowest[side]].y:
+			lowest[side] = i
+	var floor_y: float = contact_world.actor.global_position.y
+	for side in 2:
+		var index := lowest[side]
+		if index < 0: continue
+		var lift := floor_y + .0002 - points[index].y
+		var correction := Vector3.UP * maxf(0.0, lift)
+		var planted := stance_vertices[side]
+		# Let the sole roll through heel strike and toe-off. Hold the same
+		# tread vertex only while it remains part of the loaded contact patch.
+		if planted >= 0 and points[planted].y <= floor_y + .005 and points[planted].y <= points[index].y + .004:
+			correction += (stance_anchors[side] - points[planted]).slide(Vector3.UP).limit_length(.12)
+		elif points[index].y <= floor_y + .003:
+			stance_vertices[side] = index
+			stance_anchors[side] = points[index]
+		else:
+			stance_vertices[side] = -1
+		if correction.length_squared() > .00000025:
+			_adjust_leg(leg_chains[side], correction, 0.0)
+
+
 func _settle_support() -> void:
 	# Bank the torso into a field turn while the boots follow their grounded
 	# track. The neck absorbs part of the roll so the gaze remains level.
@@ -801,8 +830,8 @@ func _settle_support() -> void:
 			preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton,upper_arms[side],arm.basis)
 	for chain: Array in glove_chains:
 		preload("res://field_glove_clearance.gd").solve(skeleton,contact_world.actor,chain,1.0,0.0,false)
-	if special.is_empty() and not bridge and not floor_pending and launch_remaining <= 0. and ground_grade.is_zero_approx():
-		return
+	var authored_flat := special.is_empty() and not bridge and not floor_pending and launch_remaining <= 0. and ground_grade.is_zero_approx()
+	if not authored_flat: stance_vertices.fill(-1)
 	# IK repositions and rotates the legs. Preserve the sampled local scales:
 	# repeatedly decomposing a world-space boot or toe transform can introduce
 	# shear that the animation mixer treats as the next frame's static scale.
@@ -812,7 +841,9 @@ func _settle_support() -> void:
 			sampled_scales[bone] = skeleton.get_bone_pose_scale(bone)
 	var dt := 1.0 / Engine.physics_ticks_per_second
 	var protected_step := procedural_steps_active
-	if not special.is_empty():
+	if authored_flat:
+		_settle_authored_contacts()
+	elif not special.is_empty():
 		_play_steps(dt)
 	elif bridge:
 		_release_last_foot(dt)
@@ -824,7 +855,7 @@ func _settle_support() -> void:
 		var heights := _heights()
 		for side in 2:
 			var lift: float = contact_world.actor.global_position.y - heights[side] + .0002
-			if lift > .001:
+			if lift > .0005:
 				_adjust_leg(leg_chains[side], Vector3.UP * lift, 0.0)
 
 	for bone: int in sampled_scales:
@@ -834,7 +865,7 @@ func _settle_support() -> void:
 		var heights := _heights()
 		var ground: float = contact_world.actor.global_position.y
 		var floor_gap := ground - minf(heights.x, heights.y)
-		if top_speed == MAX_SPEED and floor_gap > .001:
+		if top_speed == MAX_SPEED and floor_gap > .0005:
 			# At the exchange of support the ankle can reach its cuff limit
 			# before the whole outsole clears the snow. Raise the hips with
 			# both legs together, preserving the constrained boot rotations.

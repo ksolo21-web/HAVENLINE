@@ -33,6 +33,7 @@ func _initialize() -> void:
 		worker.commit(book)
 		quit(4)
 		return
+	if Profile.isolated(self,get_script().resource_path): return
 	if not setup(): return
 	var book := ledger()
 	var store := cold()

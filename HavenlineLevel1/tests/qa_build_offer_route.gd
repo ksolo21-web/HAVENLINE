@@ -1,6 +1,7 @@
 extends "res://tests/qa_storage_stream.gd"
 
-const BUILD_ORDER = ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","watchtower","orbit_upgrade","camp_cooker","saw_bench","quarry_drill"]
+## #137 authors nine L1 receipts, the tower/drill at L2, and the garage at L27.
+const BUILD_ORDER = ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","orbit_upgrade","camp_cooker","saw_bench"]
 var visits := []
 
 func point_for(id: String) -> Vector3:
@@ -117,13 +118,14 @@ func finish_build() -> void:
  for id in BUILD_ORDER.slice(5):
   verify_marker(id)
   await purchase(id)
- verify("All eleven offers retire with no duplicate purchases",inv.build_order==BUILD_ORDER and field.next_project==field.Progress.GARAGE and field.offer_floors[field.Progress.GARAGE].is_visible_in_tree() and field.offer_floors.keys().all(func(id):return id==field.Progress.GARAGE or not field.offer_floors[id].is_visible_in_tree()))
+ verify("All nine offers retire with no duplicate purchases",inv.build_order==BUILD_ORDER and field.next_project.is_empty() and field.offer_floors.values().all(func(mark):return not mark.is_visible_in_tree()))
+ verify("Later equipment stays locked at Level 1",[field.Progress.GARAGE,"quarry_drill","watchtower"].all(func(id):return not inv.offer_open(id)))
  verify("Late game directs an unpaid player to the remaining survivor objective",field.opening_hud.prompt.text.contains("80 wood") and field.settlement_loop.works.plot.is_visible_in_tree())
  field._persist_world()
 
 func final_cold() -> void:
  var inv=field.inventory
- verify("Completed world reopens with the same eleven receipts",inv.build_order==BUILD_ORDER and field.next_project==field.Progress.GARAGE and field.offer_floors[field.Progress.GARAGE].is_visible_in_tree() and field.depot.house.tier==3)
+ verify("Completed world reopens with the same nine receipts",inv.build_order==BUILD_ORDER and field.next_project.is_empty() and not field.offer_floors[field.Progress.GARAGE].is_visible_in_tree() and field.depot.house.tier==3)
  verify("Late restored profile keeps real unfinished objectives visible",not field.depot.upgrade_mark.visible and field.settlement_loop.works.plot.is_visible_in_tree() and field.opening_hud.prompt.text.contains("80 wood"))
  verify("No new plot until a genuine recipe exists",not field.ready_to_enter_level_2() if field.has_method("ready_to_enter_level_2") else not field.settlement_loop.ready())
 
