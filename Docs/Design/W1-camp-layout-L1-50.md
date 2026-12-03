@@ -52,3 +52,34 @@ Forge's west/east shell faces are −5.55/−0.55 and its rear/door faces are �
 | Cooker body, blocking | The fixed 2.82 × 1.34 m body meets the house's east face at X −0.55 over 0.17 m of Z. Shell distance is 0.00 m and the projected eave overlaps. The smallest shell-only translation is 0.30 m east. A 0.53 m east translation to `(1.39, -6.20)` clears the rounded roof envelope too. These are separate proposals and require Compass approval. The layout keeps the fixed cooker location. |
 | Drill, saw and hearth | The fixed drill body has 0.96 m shell clearance and 0.73 m to the rounded eave. The base drill gives 0.11 m shell clearance. The saw body clears the eave by 0.63 m horizontally, but its approach needs a separate apron check. The hearth's measured envelope also participates. |
 | Garage/truck | The old payment spots are `(4.20,4.00)` and `(3.00,2.80)`. The runtime fence garage origin is `(5.85,5.40)`, yaw 180°, with truck parked at `(5.85,2.68)`. Reserve the measured garage and parked-truck site from L10 and put the L10 projects beside it so they can remain after L27. |
+
+## Reading a level and its evidence
+
+`w1_camp_layout_l01_l50.json` uses stable, typed catalogs. A level lists its cumulative IDs in each catalog. Resolve those IDs against the same file to read one level without replaying the preceding levels. Offer keys are `Lnn/loader_id`; each row retains the exact loader ID and links its payment pad and finished piece, where there is one. Geometry for shared pieces appears once. Decorative changes to an existing object link to that object or to the relevant perimeter; values pending art keep the named reservation and its source. The record total sums the ten reference lists. It includes approaches and paths as well as paid geometry.
+
+The active court gives the fence and opening geometry. The camp envelope includes outside service and project yards; the larger travel envelope includes deposits. Old fence stages remain in the history and their active runs change with the stage selector. Within L1 the court order is stage 1, 2 and 3 as the existing expansion purchases are earned. The L1 test measures the post-purchase camp using stage 3. The stage 1 gate centres are south `(0,4)` and east `(5,0)`; both have 2.40 m clear span through all applicable stages. Stage 2 moves the north and west walls to Z −7.50 and X −6.45. Stage 3 moves them to Z −10.75 and X −10.00 and moves the east and south runs to X 10.10 and Z 5.40. The west has separate 2.40 m saw and quarry entries. The active-court polygons are in the data.
+
+The validator uses continuous GEOS polygon clearance and connectivity. A conservative 0.70 m erosion of floor space checks the 1.40 m traveler corridor. Round corners use 32 segments per quadrant with 0.25 mm inflation. The polygons include measured bodies, roof projections for planar spacing, and conservative native bank samples for travel. A same-build payment/finished pair, installed truck within its garage, fence corner joints and a belt's named machine terminal are designed connections. The validator measures all unrelated pairs. The plot red crosses correspond to the same failures the command prints and reports by ID.
+
+`python tools/havenline/layout/check_camp_layout.py --chunk 1` tests L1–L10 and the shared controls. The full command tests all 50 records and the consecutive comparisons. The draft workflow uploads technical PNGs and machine-readable findings even when a case fails. L2–L10 anchors are derived into the existing fields and `layout_pending.json`. Runtime still uses the provisional pad placer until the design is approved.
+
+## Chunk 1 · L1–L10
+
+- Review the storehouse apron, the relocated payment aprons for the saw and drill, the west entries, and the hearth and cooker clearances.
+- Review the meal line and the L9 supply candidates. The L9 drawing declares a 1.40 m clear bridge above the 0.66 m belt, with a 0.60 m deck and 1.90 m vertical clearance. Its model, ramps and landings require approval.
+- Confirm the L10 depot projects beside the future garage and the L27 reservation.
+- The fixed hearth/eave overlap is **0.01 m²** in plan. A separate shell-and-roof clearance proposal is to move the hearth 0.32 m south, from `(0.00,0.00)` to `(0.00,0.32)`, subject to the approach and payment layout. B01 retains the fixed cooker and reports the separate roof-inclusive alternative.
+- L9 contains an unresolved bundle of supply-line clashes. The 0.72 m pitch leaves 0.06 m between 0.66 m belts and even less space between their 0.96 m corridors. Review the terminal clearance exception, separated routes or staged operation before fixing a native crossing. The belt drawings retain specific candidate geometries so tests can flag each collision.
+
+| Level | New paid IDs | New piece or named reserve IDs | Record total | Route evidence |
+| --- | ---: | --- | ---: | --- |
+| L01 | 9 | center_hearth, storehouse, camp_cooker, saw_bench, north_counter | 131 | 0 walk / 0 crossing findings |
+| L02 | 4 | quarry_drill, watchtower, log_stack_storehouse, stone_pile_quarry_path | 153 | 0 walk / 0 crossing findings |
+| L03 | 2 | meat_drying_rack, hearth_firewood_ring | 161 | 0 walk / 0 crossing findings |
+| L04 | 3 | plank_stack_saw, block_stack_drill | 170 | 1 walk / 0 crossing findings |
+| L05 | 2 | palisade_reinforcement_south, cargo_crate_stack | 178 | 1 walk / 0 crossing findings |
+| L06 | 3 | crew_lean_to, crew_work_table | 190 | 2 walk / 0 crossing findings |
+| L07 | 3 | meal_crate_stack_counter, lantern_posts_north_path | 202 | 4 walk / 0 crossing findings |
+| L08 | 3 | axe_rack, gate_iron_fittings | 211 | 4 walk / 0 crossing findings |
+| L09 | 3 | storeyard_bay, storehouse_hatches | 235 | 6 walk / 2 crossing findings |
+| L10 | 2 | fuel_canister_rack, truck_apron_crates, vehicle_bay | 244 | 6 walk / 2 crossing findings |

@@ -1,0 +1,66 @@
+name: Havenline World 1 camp layout
+
+on:
+  pull_request:
+    paths:
+      - 'HavenlineLevel1/levels/data/w1_camp_layout_l01_l50.json'
+      - 'HavenlineLevel1/levels/data/layout_pending.json'
+      - 'HavenlineLevel1/levels/data/w1_l??.json'
+      - 'HavenlineLevel1/tests/qa_w1_truck_cold_reopen.gd'
+      - 'tools/havenline/layout/**'
+      - '.github/workflows/havenline-w1-camp-layout.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: w1-camp-layout-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m pip install shapely==2.1.2 matplotlib==3.10.7
+      - name: Validate World 1 and render all plan views
+        run: |
+          python tools/havenline/layout/check_camp_layout.py \
+            --report camp-layout-evidence/findings.json --plots camp-layout-evidence/plots
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: world-1-camp-layout-50-plans
+          path: camp-layout-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  truck-and-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Install verified Godot 4.7.2
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --output engine.zip \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo '9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  engine.zip' | sha512sum -c -
+          unzip -q engine.zip
+          install -m 755 Godot_v4.7.2-stable_linux.x86_64 godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Import and run save-reopen and Level 1 parity checks
+        run: |
+          python3 HavenlineLevel1/tools/hydrate_assets.py
+          godot --headless --audio-driver Dummy --path HavenlineLevel1 --editor --import --quit > "$RUNNER_TEMP/godot-import.log" 2>&1
+          godot --headless --audio-driver Dummy --path HavenlineLevel1 --script res://tests/qa_w1_truck_cold_reopen.gd
+          godot --headless --audio-driver Dummy --path HavenlineLevel1 --script res://tests/qa_level1_loader_parity.gd
