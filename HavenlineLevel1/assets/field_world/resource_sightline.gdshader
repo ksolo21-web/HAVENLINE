@@ -19,7 +19,6 @@ uniform float relief_depth = 1.0;
 uniform bool has_relief;
 uniform bool vertex_paint;
 uniform bool ultra_filter;
-uniform bool keep_working_trunk;
 uniform bool show_back_faces;
 varying vec3 world_position;
 
@@ -29,7 +28,7 @@ void vertex() {
 
 void fragment() {
 	if ((!FRONT_FACING && !show_back_faces) ||
-			covers_field_actor(world_position, FRAGCOORD.xy, INV_VIEW_MATRIX[2].xyz, keep_working_trunk)) {
+			covers_field_actor(world_position, FRAGCOORD.xy, INV_VIEW_MATRIX[2].xyz)) {
 		discard;
 	}
 	vec3 albedo = ultra_filter ? texture(paint_ultra, UV).rgb : texture(paint, UV).rgb;

@@ -2,10 +2,9 @@ extends RefCounted
 ## Live harvest meshes retain their original material overrides whenever they
 ## leave the character's sightline. Distant grove MultiMeshes stay batched.
 const CUTAWAY := preload("res://assets/field_world/resource_sightline.gdshader")
-var material_variants := {false:{}, true:{}}
+var material_variants := {}
 const SIGHTLINE := 1
 const FALLING_CROWN := 2
-const WORKING_TRUNK := 4
 var opened := {}
 var override_modes := {}
 var two_sided := {}
@@ -14,9 +13,8 @@ var last_eye := Vector3.INF
 var last_ultra := true
 var last_survivors := PackedVector3Array()
 
-func _cutaway(source: BaseMaterial3D, keep_working_trunk: bool) -> ShaderMaterial:
-	var materials: Dictionary = material_variants[keep_working_trunk]
-	if not materials.has(source):
+func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
+	if not material_variants.has(source):
 		var paint := ShaderMaterial.new()
 		paint.shader = CUTAWAY
 		paint.set_shader_parameter("paint", source.albedo_texture)
@@ -38,10 +36,9 @@ func _cutaway(source: BaseMaterial3D, keep_working_trunk: bool) -> ShaderMateria
 		if emission_map != null:
 			paint.set_shader_parameter("emission_map", emission_map)
 			paint.set_shader_parameter("multiply_emission", source.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY)
-		paint.set_shader_parameter("keep_working_trunk",keep_working_trunk)
 		paint.set_shader_parameter("show_back_faces",source.cull_mode == BaseMaterial3D.CULL_DISABLED)
-		materials[source] = paint
-	return materials[source]
+		material_variants[source] = paint
+	return material_variants[source]
 
 func observers(world: Node3D) -> PackedVector3Array:
 	var positions := PackedVector3Array([world.actor.global_position])
@@ -85,17 +82,10 @@ func update(world: Node3D) -> void:
 				var at := survivors[i]
 				value = Vector4(at.x, at.y, at.z, 1.0)
 			RenderingServer.global_shader_parameter_set("field_survivor_a" if i == 0 else "field_survivor_b", value)
-	var worksites := []
-	if is_instance_valid(world.survivor):
-		worksites.append(world.survivor.active_worksite())
-	if world.settlement_loop and is_instance_valid(world.settlement_loop.second_survivor):
-		worksites.append(world.settlement_loop.second_survivor.active_worksite())
-
 	if world.graphics.ultra != last_ultra:
 		last_ultra = world.graphics.ultra
-		for materials: Dictionary in material_variants.values():
-			for source: BaseMaterial3D in materials:
-				materials[source].set_shader_parameter("ultra_filter", source.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC)
+		for source: BaseMaterial3D in material_variants:
+			material_variants[source].set_shader_parameter("ultra_filter", source.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC)
 	for source in world.surfaces:
 		if not source.has_meta("field_source_id"):
 			continue
@@ -108,8 +98,7 @@ func update(world: Node3D) -> void:
 				if _near_sightline(part, observer, eye):
 					need_sightline = true
 					break
-			var show_working_trunk: bool = is_pine and need_sightline and source in worksites
-			var mode := (SIGHTLINE if need_sightline else 0) | (FALLING_CROWN if falling and part.is_visible_in_tree() else 0) | (WORKING_TRUNK if show_working_trunk else 0)
+			var mode := (SIGHTLINE if need_sightline else 0) | (FALLING_CROWN if falling and part.is_visible_in_tree() else 0)
 			_apply_mode(world, part, mode)
 	# Streamed-out sources can disappear between two render frames.
 	for part in opened.keys():
@@ -142,7 +131,6 @@ func _apply_mode(world: Node3D, part: MeshInstance3D, mode: int) -> void:
 				underside.cull_mode = BaseMaterial3D.CULL_DISABLED
 				two_sided[material] = world.graphics.filtered(underside)
 			material = two_sided[material]
-		var keep_bark := bool(mode & WORKING_TRUNK) and material.resource_name.to_lower() == "trunk"
-		part.set_surface_override_material(i, _cutaway(material, keep_bark) if mode & SIGHTLINE else material)
+		part.set_surface_override_material(i, _cutaway(material) if mode & SIGHTLINE else material)
 	opened[part] = originals
 	override_modes[part] = mode

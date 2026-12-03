@@ -22,17 +22,17 @@ float field_sightline_offset_sq(vec3 point, vec3 feet, vec3 eye) {
 	return dot(offset, offset);
 }
 
-bool covers_field_actor(vec3 point, vec2 pixel, vec3 pass_direction, bool keep_working_bark) {
+bool covers_field_actor(vec3 point, vec2 pixel, vec3 pass_direction) {
 	vec3 eye = field_player_eye;
 	// Keep intact light-space shadows and other views.
 	if (dot(eye, pass_direction) < 0.999) {
 		return false;
 	}
 	float radius_squared = field_sightline_offset_sq(point, field_player_feet, eye);
-	if (!keep_working_bark && field_survivor_a.w > 0.5) {
+	if (field_survivor_a.w > 0.5) {
 		radius_squared = min(radius_squared, field_sightline_offset_sq(point, field_survivor_a.xyz, eye));
 	}
-	if (!keep_working_bark && field_survivor_b.w > 0.5) {
+	if (field_survivor_b.w > 0.5) {
 		radius_squared = min(radius_squared, field_sightline_offset_sq(point, field_survivor_b.xyz, eye));
 	}
 	if (radius_squared >= 0.66 * 0.66) {

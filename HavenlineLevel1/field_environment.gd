@@ -469,13 +469,14 @@ func set_perimeter(stage: int, animate: bool, refresh_wall: = false) -> void :
 
 		if world.resource_tree:
 			var starter: Node3D = world.resource_tree
-			var radius: float = (starter.crown_size.x + 0.18 * starter.crown_size.y) * starter.TREE_SCALE
+			var size: Vector2 = starter.visual_dimensions()
+			var radius: float = size.x + 0.18 * size.y
 			if occupies_camp_ground(starter.position, radius):
 				starter.position.z = maxf(starter.position.z, r.w + radius + 0.35)
 				starter.position.x = minf(starter.position.x, - world.gates[0].HALF_SPAN - radius - 0.22)
 		for tree: Node3D in world.trees:
 			if tree.phase == "falling" and not tree.is_queued_for_deletion():
-				var size: Vector2 = tree.crown_size * tree.TREE_SCALE * tree.global_basis.get_scale().abs().x
+				var size: Vector2 = tree.visual_dimensions()
 				tree.fall_direction = tree_fall_direction(tree.position, tree.fall_direction, size.y, size.x)
 				var fraction: float = tree.falling_clock / tree.FALL_SECONDS
 				tree._pose(tree.FALL_MAX * fraction * fraction)

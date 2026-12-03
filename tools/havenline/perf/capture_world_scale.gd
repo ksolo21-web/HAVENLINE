@@ -165,6 +165,11 @@ func sightline_probes() -> void:
 	var fence: MultiMeshInstance3D = game.field_env.palisades
 	fence.layers = COVER_LAYER
 	var fence_at: Vector3 = fence.global_transform * fence.multimesh.get_instance_transform(0).origin
+	var gate: Node3D = game.gates[0]
+	gate.angle = 0.0
+	gate._update_hinges()
+	var gate_at := gate.to_global(Vector3(.55, 0, 0))
+	var gate_parts := gate.find_children("*", "MeshInstance3D", true, false)
 	for label in subjects:
 		var subject: Node3D = subjects[label]
 		var model: Node3D = game.hero_model if label == "C1" else worker
@@ -185,11 +190,26 @@ func sightline_probes() -> void:
 			for part: MeshInstance3D in live.visual_parts: part.layers = COVER_LAYER
 			fence.layers = 1
 			reports[label + " behind grove"] = await measure_subject(label + " behind grove")
+			if label == "survivor":
+				game.inventory.settlement.rescued = true
+				game.survivor.phase = "chopping"
+				game.survivor.tree = live
+				check(game.survivor.active_worksite() == live, "the survivor is assigned to the foreground tree")
+				reports["survivor behind active work tree"] = await measure_subject("survivor behind active work tree")
+				game.survivor.tree = null
+				game.survivor.phase = "waiting_rescue"
+				game.inventory.settlement.rescued = false
 			for part: MeshInstance3D in live.visual_parts: part.layers = 1
 		fence.layers = COVER_LAYER
 		subject.global_position = fence_at - planar
 		follow(subject)
 		reports[label + " behind palisade"] = await measure_subject(label + " behind palisade")
+		fence.layers = 1
+		for part: MeshInstance3D in gate_parts: part.layers = COVER_LAYER
+		subject.global_position = gate_at - planar
+		follow(subject)
+		reports[label + " behind closed gate"] = await measure_subject(label + " behind closed gate")
+		for part: MeshInstance3D in gate_parts: part.layers = 1
 		subject.global_position = initial_position
 		for entry in original:
 			entry[0].layers = entry[1]
