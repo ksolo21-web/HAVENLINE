@@ -185,7 +185,8 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 		if harvesting and not tool_pose.is_valid():
 			HarvestPose.drive(self, held, phase, mining)
 		else:
-			var target := to_local(work_strike_point) if work_strike_point.is_finite() else Vector3(0, .96, .64)
+			if not work_strike_point.is_finite(): return
+			var target := to_local(work_strike_point)
 			WorkSwing.drive(self, held, phase, mining, target)
 			if tool_pose.is_valid(): tool_pose.call(held, mining, phase)
 		return

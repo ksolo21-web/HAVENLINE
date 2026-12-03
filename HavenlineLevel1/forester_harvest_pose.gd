@@ -325,6 +325,12 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 			var lower_length := rig.get_bone_rest(actor.bones["Palm." + side]).origin.length()
 			var maximum := upper_length + lower_length - .018
 			middle -= separation - separation.limit_length(maximum)
+	# Retarget the contact beat; the approach and recovery retain their authored arc.
+	if actor.work_strike_point.is_finite():
+		var tip := preload("res://forester_work_swing.gd").PICK_TIP if mining else preload("res://forester_work_swing.gd").AXE_EDGE
+		var contact: Vector3 = actor.to_local(actor.work_strike_point) - tool_basis * (tip - grip_mid)
+		var weight := smoothstep(.32,.61,p) * (1. - smoothstep(.61,.87,p))
+		middle = middle.lerp(contact,weight)
 	tool.transform = Transform3D(tool_basis, middle - tool_basis * grip_mid)
 	var arm_times := PICK_HAND_TIMES if mining else AXE_HAND_TIMES
 	var arm_keys := PICK_HANDS if mining else AXE_HANDS
