@@ -1,0 +1,100 @@
+name: Havenline Level 1 software-GL profiles
+
+on:
+  pull_request:
+    paths:
+      - 'HavenlineLevel1/**'
+      - 'tools/havenline/perf/**'
+      - '.github/workflows/havenline-level1-perf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: level1-perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      levels: ${{ steps.registry.outputs.levels }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - &install
+        name: Install SHA-512 verified Godot 4.7.2 and software GL
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri mesa-vulkan-drivers
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 -o engine.zip \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo '9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  engine.zip' | sha512sum -c -
+          unzip -q engine.zip
+          install -m 755 Godot_v4.7.2-stable_linux.x86_64 godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Validate profiler and discover registered levels
+        id: registry
+        run: |
+          python3 -m unittest discover -s tools/havenline/perf -p 'test_*.py'
+          profile_home=$(mktemp -d)
+          isolated=(env -i "PATH=$PATH" "HOME=$profile_home" "XDG_CONFIG_HOME=$profile_home/config" "XDG_DATA_HOME=$profile_home/data" "XDG_CACHE_HOME=$profile_home/cache")
+          "${isolated[@]}" python3 HavenlineLevel1/tools/hydrate_assets.py
+          "${isolated[@]}" godot --headless --audio-driver Dummy --path HavenlineLevel1 --editor --import --quit
+          levels=$(python3 tools/havenline/perf/run_level_profiles.py --list-levels)
+          echo "levels=$levels" >> "$GITHUB_OUTPUT"
+
+  measure:
+    needs: discover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        ordinal: ${{ fromJSON(needs.discover.outputs.levels) }}
+        preset: [Ultra, High, Low]
+        screen: [cover, inner]
+    env:
+      ORDINAL: ${{ matrix.ordinal }}
+      PRESET: ${{ matrix.preset }}
+      SCREEN: ${{ matrix.screen }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - *install
+      - name: Record initial three-run calibration
+        run: |
+          profile_home=$(mktemp -d)
+          isolated=(env -i "PATH=$PATH" "HOME=$profile_home" "XDG_CONFIG_HOME=$profile_home/config" "XDG_DATA_HOME=$profile_home/data" "XDG_CACHE_HOME=$profile_home/cache")
+          "${isolated[@]}" python3 HavenlineLevel1/tools/hydrate_assets.py
+          "${isolated[@]}" godot --headless --audio-driver Dummy --path HavenlineLevel1 --editor --import --quit
+          python3 tools/havenline/perf/run_level_profiles.py --ordinal "$ORDINAL" --preset "$PRESET" --screen "$SCREEN" --repeats 3 --measure --output perf-results
+      - name: Summarize measurements
+        if: always()
+        run: |
+          for report in perf-base-results/perf-report.md perf-results/perf-report.md perf-reviewed-budget/perf-report.md; do
+            if test -f "$report"; then
+              echo "## $report" >> "$GITHUB_STEP_SUMMARY"
+              cat "$report" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: perf-l${{ matrix.ordinal }}-${{ matrix.preset }}-${{ matrix.screen }}
+          path: |
+            perf-base-results/perf-report.json
+            perf-base-results/perf-report.md
+            perf-results/perf-report.json
+            perf-results/perf-report.md
+            perf-reviewed-budget/perf-report.json
+            perf-reviewed-budget/perf-report.md
+          retention-days: 14

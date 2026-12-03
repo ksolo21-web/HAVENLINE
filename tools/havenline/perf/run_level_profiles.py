@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+"""Measure the shipping field route with a software GL context and compare the reports."""
+import argparse
+import hashlib
+import itertools
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import signal
+import statistics
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parents[2] / "HavenlineLevel1"
+SCRIPT = "res://tests/perf_profile_level.gd"
+PRESETS = ("Ultra", "High", "Low")
+SCREENS = {"cover": (1080, 2520), "inner": (1968, 2184)}
+ABSOLUTE = (
+    "draw_calls", "primitives", "objects", "nodes", "orphan_nodes",
+    "process_ms", "physics_process_ms", "physics_active_objects", "collision_pairs",
+    "texture_bytes", "buffer_bytes", "video_bytes", "static_peak_bytes",
+)
+WALL = ("wall_p50_ms", "wall_p95_ms", "wall_p99_ms", "wall_max_ms")
+METRICS = ABSOLUTE + WALL
+ENGINE_ERROR = re.compile(r"^(?:ERROR:|SCRIPT ERROR|Parse Error)", re.MULTILINE)
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def number(value):
+    return type(value) in (int, float) and math.isfinite(value) and value >= 0
+
+
+def private_env(home, executable_dir=None):
+    # xvfb-run creates DISPLAY/XAUTHORITY itself. Never forward the caller's environment.
+    path = str(executable_dir) + os.pathsep + os.defpath if executable_dir else os.defpath
+    return {"PATH": path, "HOME": str(home), "LANG": "C.UTF-8",
+            "XDG_CONFIG_HOME": str(home / "config"), "XDG_DATA_HOME": str(home / "data"),
+            "XDG_CACHE_HOME": str(home / "cache"), "TMPDIR": str(home),
+            "GODOT_SILENCE_ROOT_WARNING": "1", "LIBGL_ALWAYS_SOFTWARE": "1",
+            "GALLIUM_DRIVER": "llvmpipe", "LP_NUM_THREADS": "4", "OMP_NUM_THREADS": "1"}
+
+
+def engine_run(command, home, prefix, timeout):
+    with subprocess.Popen(command, cwd=home, env=private_env(home, Path(command[0]).parent),
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                          errors="replace", start_new_session=True) as proc:
+        try:
+            output, _ = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            # xvfb-run owns both the X server and Godot. All must stop before deleting the profile.
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.communicate()
+            raise ValueError(f"Godot exceeded the {timeout}-second deadline") from None
+    diagnostics = ENGINE_ERROR.findall(output)
+    require(proc.returncode == 0 and not diagnostics,
+            f"Godot exit {proc.returncode}, {len(diagnostics)} engine errors")
+    records = [line[len(prefix):] for line in output.splitlines() if line.startswith(prefix)]
+    require(len(records) == 1, f"expected exactly one {prefix.strip()} record")
+    return json.loads(records[0])
+
+
+def registered_levels(godot, project, script):
+    with tempfile.TemporaryDirectory() as d:
+        levels = engine_run([godot, "--headless", "--audio-driver", "Dummy", "--path", str(project),
+                             "--script", script, "--", "--list-levels"], Path(d), "PERF_LEVELS ", 90)
+    require(isinstance(levels, list) and levels and all(type(n) is int for n in levels)
+            and levels == list(range(1, len(levels) + 1)), "invalid ordered World 1 registry")
+    for level in levels:
+        path = project / f"levels/data/w1_l{level:02}.json"
+        require(path.is_file() and json.loads(path.read_text()).get("campaign_ordinal") == level,
+                f"registered Level {level} has no matching definition")
+        if level > 1:
+            require(fixture_path(project, level).is_file(), f"missing Level {level} start fixture")
+    return levels
+
+
+def fixture_path(project, level):
+    return project / f"tests/fixtures/w1_l{level:02}_start_v18.json"
+
+
+def stage_fixture(project, level, profile):
+    path = fixture_path(project, level)
+    if level == 1 and not path.exists():
+        return
+    source = json.loads(path.read_text())
+    if "payload" in source:
+        payload = source["payload"]
+        require(isinstance(payload, str) and source.get("format") == 1 and
+                hashlib.sha256(payload.encode()).hexdigest() == source.get("sha256"),
+                f"corrupt Level {level} fixture envelope")
+        snapshot = json.loads(payload)
+    else:
+        snapshot = source
+        payload = json.dumps(snapshot, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    require(isinstance(snapshot, dict) and snapshot.get("version") == 18 and
+            isinstance(snapshot.get("settlement"), dict) and snapshot["settlement"].get("level") == level,
+            f"wrong level or version in Level {level} fixture")
+    envelope = {"format": 1, "payload": payload, "sha256": hashlib.sha256(payload.encode()).hexdigest()}
+    (profile / "field-inventory-v1.json").write_text(json.dumps(envelope))
+
+
+def host_key(renderer, godot_version):
+    cpu = Path("/proc/cpuinfo")
+    model = next((line.partition(":")[2].strip() for line in cpu.read_text().splitlines()
+                  if line.startswith("model name")), "") if cpu.is_file() else platform.processor()
+    # Equal CPU models on different workers are insufficient for a wall-time comparison.
+    # The boot ID remains private and keeps paired checkouts comparable on this worker.
+    boot = Path("/proc/sys/kernel/random/boot_id")
+    require(boot.is_file(), "Linux worker boot identity is unavailable")
+    quota = Path("/sys/fs/cgroup/cpu.max")
+    identity = [platform.machine(), platform.release(), model, renderer, godot_version,
+                boot.read_text().strip(), quota.read_text().strip() if quota.is_file() else "",
+                "llvmpipe-four-threads"]
+    return hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+
+
+def check_sample(row, level, preset, screen):
+    require(isinstance(row, dict), "sample must be an object")
+    require((row.get("ordinal"), row.get("preset"), row.get("width"), row.get("height"), row.get("seed"))
+            == (level, preset, *SCREENS[screen], 113000 + level), "sample identity or viewport mismatch")
+    require(isinstance(row.get("renderer"), str) and "llvmpipe" in row["renderer"].lower(),
+            "sample did not use Mesa llvmpipe")
+    route = row.get("route")
+    require(isinstance(route, dict) and all(route.get(step) is True for step in
+            ("walk", "chop", "mine", "carry", "payment", "camera")), "mandatory route receipt missing")
+    for step in ("counter", "conveyor", "raid"):
+        observed = route.get(step)
+        allowed = {"disabled in L1"} if step == "raid" and level == 1 else {"locked at this start"} if step != "raid" else set()
+        require(observed is True or isinstance(observed, str) and observed in allowed, "invalid route receipt: " + step)
+    require(type(row.get("rendered_frames")) is int and row["rendered_frames"] > 0, "no sampled render frames")
+    metrics = row.get("metrics")
+    require(isinstance(metrics, dict) and set(metrics) == set(METRICS)
+            and all(number(v) for v in metrics.values()), "incomplete or invalid monitor sample")
+    require(metrics["draw_calls"] > 0 and metrics["primitives"] > 0, "renderer reported zero geometry")
+    times = [metrics[key] for key in WALL]
+    require(times[0] > 0 and times == sorted(times), "invalid wall frame percentiles")
+
+
+def measure(godot, xvfb, project, script, level, preset, screen, timeout):
+    width, height = SCREENS[screen]
+    with tempfile.TemporaryDirectory(dir="/tmp", prefix="havenline-l1-v3-") as d:
+        profile = Path(d)
+        home = profile / "home"
+        home.mkdir()
+        (profile / "L1-DISPOSABLE").write_text("HAVENLINE-ALFRED-V3-DISPOSABLE\n")
+        stage_fixture(project, level, profile)
+        args = [xvfb, "-a", "--server-args", f"-screen 0 {width}x{height}x24", godot,
+                "--rendering-method", "gl_compatibility", "--windowed", "--resolution", f"{width}x{height}",
+                "--audio-driver", "Dummy", "--fixed-fps", "60", "--path", str(project), "--script", script,
+                "--", "--l1-disposable-profile=" + str(profile), f"--ordinal={level}", "--preset=" + preset,
+                f"--seed={113000 + level}"]
+        row = engine_run(args, home, "PERF_SAMPLE ", timeout)
+        check_sample(row, level, preset, screen)
+        return row
+
+
+def summarize(samples):
+    result = {}
+    for metric in METRICS:
+        values = [row["metrics"][metric] for row in samples]
+        result[metric] = {"min": min(values), "median": statistics.median(values), "max": max(values)}
+    return result
+
+
+def cell_key(level, preset, screen):
+    return f"W1-L{level:02}/{preset}/{screen}"
+
+
+def baseline(report):
+    """Derive a first set of ceilings from an entire measured matrix. Never overwrite a baseline."""
+    expected = {cell_key(*args) for args in itertools.product(report["registered_levels"], PRESETS, SCREENS)}
+    require(expected and set(report["cells"]) == expected, "baseline requires the complete matrix")
+    budget = {"version": 1, "device_target": "Samsung Galaxy Z Fold7 / Snapdragon 8 Elite",
+              "scope": "CI software-GL counts and process times. Wall time is a same-host relative guard.",
+              "cells": {}}
+    for key, cell in report["cells"].items():
+        require(len(cell.get("samples", [])) >= 3 and not cell.get("error"),
+                "baseline requires at least three successful repeats per cell")
+        spread = cell["spread"]
+        limits = {}
+        for name in ABSOLUTE:
+            peak = spread[name]["max"]
+            if name.endswith("_ms"):
+                limits[name] = math.ceil(peak * 1.5 * 1000) / 1000
+            else:
+                limits[name] = math.ceil(peak * 1.3)
+        budget["cells"][key] = {
+            "absolute_limits": limits, "wall_baseline_ms": {m: spread[m]["median"] for m in WALL},
+            "host_key": cell["host_key"], "wall_factor": 1.5,
+            "justification": "Observed peak +30% for counts/bytes and +50% for process times; same-host median wall +50%.",
+        }
+    return budget
+
+
+def compare(cell, budget, key, reference=None):
+    require(isinstance(budget, dict) and budget.get("version") == 1 and
+            isinstance(budget.get("device_target"), str) and bool(budget["device_target"])
+            and isinstance(budget.get("cells"), dict), "malformed budget header")
+    require(key in budget["cells"], "missing budget for " + key)
+    entry = budget["cells"][key]
+    require(isinstance(entry, dict), "malformed budget for " + key)
+    limits = entry.get("absolute_limits")
+    wall = entry.get("wall_baseline_ms")
+    factor = entry.get("wall_factor")
+    require(isinstance(limits, dict) and set(limits) == set(ABSOLUTE) and all(number(v) for v in limits.values())
+            and isinstance(wall, dict) and set(wall) == set(WALL) and all(number(v) and v > 0 for v in wall.values())
+            and number(factor) and factor > 1 and isinstance(entry.get("host_key"), str) and bool(entry["host_key"])
+            and bool(entry.get("justification")), "malformed budget for " + key)
+    calibrated = entry["host_key"] == cell["host_key"]
+    if reference is not None:
+        other = reference.get("cells", {}).get(key)
+        require(isinstance(other, dict) and not other.get("error") and other.get("host_key") == cell["host_key"],
+                "missing or incompatible same-host wall reference for " + key)
+        wall = {m: other["spread"][m]["median"] for m in WALL}
+        calibrated = True
+    rows = {}
+    for name in METRICS:
+        is_wall = name in WALL
+        value = cell["spread"][name]["median" if is_wall else "max"]
+        ceiling = wall[name] * factor if is_wall and calibrated else (None if is_wall else limits[name])
+        if ceiling is None:
+            state = "UNCALIBRATED"
+        elif value > ceiling:
+            state = "BREACH"
+        elif value > 0.8 * ceiling:
+            state = "WARN"
+        else:
+            state = "PASS"
+        rows[name] = {"actual": value, "budget": ceiling, "margin": None if ceiling is None else ceiling - value,
+                      "status": state}
+    return rows
+
+
+def display(value):
+    return "—" if value is None else f"{value:,.3f}".rstrip("0").rstrip(".")
+
+
+def write_report(report, output):
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "perf-report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    lines = ["# Havenline software-GL profile", "",
+             "Counts and process times come from Mesa llvmpipe. Wall time is relative to a matched "
+             "host. These measurements do not establish Fold7 frame times.", ""]
+    if report.get("error"):
+        lines.extend([report["error"], ""])
+    for key, cell in report["cells"].items():
+        lines.extend(["## " + key, ""])
+        if cell.get("error"):
+            lines.extend(["Measurement failed: " + cell["error"], ""])
+            continue
+        lines.extend(["| Metric | Repeat min | Median | Max | Actual | Budget | Margin | Result |",
+                      "|---|---:|---:|---:|---:|---:|---:|---|"])
+        for name, spread in cell["spread"].items():
+            result = cell.get("comparison", {}).get(name, {})
+            actual = result.get("actual", spread["median" if name in WALL else "max"])
+            fields = [spread["min"], spread["median"], spread["max"], actual,
+                      result.get("budget"), result.get("margin")]
+            lines.append("| " + " | ".join([name, *map(display, fields), result.get("status", "MEASURED")]) + " |")
+        if cell.get("comparison_error"):
+            lines.extend(["", cell["comparison_error"]])
+        lines.append("")
+    (output / "perf-report.md").write_text("\n".join(lines) + "\n")
+
+
+def read_json(path):
+    return json.loads(path.read_text())
+
+
+def executable(name):
+    path = shutil.which(name)
+    require(path is not None, "command unavailable: " + name)
+    return str(Path(path).resolve())
+
+
+def replay(path):
+    report = read_json(path)
+    require(isinstance(report, dict) and not report.get("error") and report.get("version") == 1 and report.get("registered_levels")
+            and isinstance(report.get("cells"), dict) and report["cells"], "malformed measurement report")
+    for key, cell in report["cells"].items():
+        require(isinstance(cell, dict) and not cell.get("error") and cell.get("samples"),
+                "missing usable samples for " + key)
+        require(cell_key(cell["ordinal"], cell["preset"], cell["screen"]) == key, "cell identity mismatch")
+        require(cell["ordinal"] in report["registered_levels"] and cell["preset"] in PRESETS
+                and cell["screen"] in SCREENS, "unregistered report cell")
+        for row in cell["samples"]:
+            check_sample(row, cell["ordinal"], cell["preset"], cell["screen"])
+        require(isinstance(cell.get("host_key"), str) and len(cell["host_key"]) == 64,
+                "missing measurement host identity")
+        cell["spread"] = summarize(cell["samples"])
+        cell.pop("comparison", None)
+        cell.pop("comparison_error", None)
+    return report
+
+
+def run(args, report):
+    if args.from_report:
+        require(not args.list_levels, "--from-report is not a discovery source")
+        for source in args.from_report:
+            shard = replay(source)
+            if not report["cells"]:
+                report.update(shard)
+            else:
+                require(shard["registered_levels"] == report["registered_levels"]
+                        and shard.get("engine") == report.get("engine"), "incompatible report shards")
+                require(not (report["cells"].keys() & shard["cells"].keys()), "duplicate report cell")
+                report["cells"].update(shard["cells"])
+    else:
+        require(args.repeats > 0 and args.timeout > 0, "repeats and timeout must be positive")
+        project = args.project.resolve()
+        script = args.script if args.script.startswith("res://") else str(Path(args.script).resolve())
+        godot = executable(args.godot)
+        levels = registered_levels(godot, project, script)
+        if args.list_levels:
+            print(json.dumps(levels))
+            return 0
+        report["registered_levels"] = levels
+        ordinals = [args.ordinal] if args.ordinal is not None else levels
+        require(all(n in levels for n in ordinals), "requested level is not registered")
+        xvfb = executable("xvfb-run")
+        with tempfile.TemporaryDirectory() as directory:
+            engine = subprocess.check_output([godot, "--version"], env=private_env(Path(directory)),
+                                             text=True, timeout=30).strip()
+        require(engine.startswith("4.7.2.stable"), "Godot 4.7.2 stable is required")
+        report["engine"] = engine
+        for level, preset, screen in itertools.product(ordinals, [args.preset] if args.preset else PRESETS,
+                                                      [args.screen] if args.screen else SCREENS):
+            key = cell_key(level, preset, screen)
+            cell = {"ordinal": level, "preset": preset, "screen": screen, "samples": []}
+            report["cells"][key] = cell
+            try:
+                for index in range(args.repeats):
+                    print(f"{key} repeat {index + 1}/{args.repeats}", flush=True)
+                    result = measure(godot, xvfb, project, script, level, preset, screen, args.timeout)
+                    cell["samples"].append(result)
+                cell["spread"] = summarize(cell["samples"])
+                cell["host_key"] = host_key(result["renderer"], engine)
+            except (OSError, ValueError) as exc:
+                cell["error"] = str(exc)
+            write_report(report, args.output)
+    if args.write_budget:
+        require(args.measure, "--write-budget requires --measure")
+        generated = baseline(report)
+        with args.write_budget.open("x") as out:
+            json.dump(generated, out, indent=2, allow_nan=False)
+            out.write("\n")
+    budget = None if args.measure else read_json(args.budget)
+    reference = replay(args.wall_reference) if args.wall_reference else None
+    failed = False
+    print("Level/preset/screen           draw calls      primitives    result")
+    for key, cell in report["cells"].items():
+        if cell.get("error"):
+            print(f"{key:30} FAILED: {cell['error']}")
+            failed = True
+            continue
+        state = "MEASURED"
+        if not args.measure:
+            try:
+                comparison = compare(cell, budget, key, reference)
+                cell["comparison"] = comparison
+                states = {row["status"] for row in comparison.values()}
+                state = next(s for s in ("BREACH", "WARN", "UNCALIBRATED", "PASS") if s in states)
+                failed |= "BREACH" in states
+            except (ValueError, KeyError, TypeError) as exc:
+                cell["comparison_error"] = str(exc)
+                state = "INVALID: " + str(exc)
+                failed = True
+        print(f"{key:30} {cell['spread']['draw_calls']['max']:10,.0f} "
+              f"{cell['spread']['primitives']['max']:16,.0f}   {state}")
+    return int(failed)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, default=PROJECT)
+    parser.add_argument("--godot", default="godot")
+    parser.add_argument("--script", default=SCRIPT)
+    parser.add_argument("--list-levels", action="store_true")
+    parser.add_argument("--ordinal", type=int)
+    parser.add_argument("--preset", choices=PRESETS)
+    parser.add_argument("--screen", choices=SCREENS)
+    parser.add_argument("--output", type=Path, default=Path("perf-results"))
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--timeout", type=int, default=720, help="seconds per fresh process")
+    parser.add_argument("--budget", type=Path, default=HERE / "perf_budget.json")
+    parser.add_argument("--measure", action="store_true", help="measure without budget comparison")
+    parser.add_argument("--from-report", type=Path, action="append",
+                        help="revalidate a measured report without rerendering; repeat for disjoint shards")
+    parser.add_argument("--wall-reference", type=Path, help="paired same-host base-commit measurement report")
+    parser.add_argument("--write-budget", type=Path, help="write the first complete baseline to a new file")
+    args = parser.parse_args()
+    report = {"version": 1, "registered_levels": [], "cells": {}}
+    try:
+        code = run(args, report)
+    except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        report["error"] = str(exc)
+        print("Profile error: " + str(exc), file=sys.stderr)
+        code = 1
+    if not args.list_levels:
+        write_report(report, args.output)
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
