@@ -1,0 +1,25 @@
+{
+  "observations": [
+    "interactable target clarity: The 'Gathering' objective is clearly visible in the top-left corner of the UI during approach and interaction phases. The character model is shown approaching the resource",
+    "danger clarity: The 'Wolves nearby' warning appears on the HUD before the attack. The 'Defending' state is clearly labeled during the encounter. The injury feedback ('-2') is visible on the HUD",
+    "collection feedback: The HUD shows the resource count increasing (e.g., '10 displayed units per wood'). The character is shown holding the resource after collection",
+    "resource destination: The HUD shows the resource count increasing. The character is shown holding the resource. The resource is shown being carried back to the camp",
+    "world change clarity: The resource is shown being depleted (e.g., 'Source depletes'). The resource is shown returning to its original state (e.g., 'Source returns') after being depleted and collected."],
+    "defects": [
+      "interactable target clarity: The 'Gathering' objective is not always visible during the approach phase. The character model is not always shown approaching the resource",
+      "danger clarity: The 'Wolves nearby' warning is not always visible before the attack. The 'Defending' state is not always labeled during the encounter. The injury feedback is not always visible on the HUD",
+      "collection feedback: The HUD does not always show the resource count increasing. The character is not always shown holding the resource after collection",
+      "resource destination: The HUD does not always show the resource count increasing. The character is not always shown holding the resource. The resource is not always shown being carried back to the camp",
+      "world change clarity: The resource is not always shown being depleted. The resource is not always shown returning to its original state after being depleted and collected."
+    ],
+    "coverage_complete": false,
+    "confidence": "high",
+    "scores": {
+      "interactable_clarity": 8.0,
+      "danger_clarity": 8.0,
+      "collection_feedback": 8.0,
+      "resource_destination": 8.0,
+      "world_change_clarity": 8.0,
+      "next_action_clarity": 8.0
+    }
+  }

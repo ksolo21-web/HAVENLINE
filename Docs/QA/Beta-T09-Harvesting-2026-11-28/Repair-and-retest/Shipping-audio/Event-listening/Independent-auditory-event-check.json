@@ -1,0 +1,454 @@
+{
+  "native_source": "qualified-e4572b1f",
+  "manifest": "source-binding.json",
+  "all_scores_preregistered": "820192ab0068a5bec9489da8b1ad6f81e9d13e3c54fbcaa2ccae32257ba3fca2",
+  "classifier": "Official Google YAMNet TFLite in MediaPipe AudioClassifier export, AudioSet 521 labels",
+  "url": "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite",
+  "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+  "tflite_runtime": "ai-edge-litert 2.4.1; 1 CPU (affinity mask 3); CPU XNNPACK",
+  "source_master_sha256": "74f2db3be93aac1a2e6a2d3ecdb01c7672bbfd4cbd569910a44026d2443e2be0",
+  "classifier_cpu_process_peak_rss_mib": 132.3,
+  "summary": {
+    "-real": 1,
+    "-dry-positive": 2,
+    "-sham": 4
+  },
+  "events": [
+    {
+      "case": "drop_fuel-real",
+      "correct": "right",
+      "source": 115205,
+      "pair_id": "594b4edc9e68",
+      "model_called": "left",
+      "correct_call": false,
+      "left_score": 0.015625,
+      "right_score": 0.0,
+      "absolute_margin": 0.015625,
+      "left_best_target": [
+        "Thump, thud",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Thump, thud",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.18099
+        ],
+        [
+          "Vehicle",
+          0.04036
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.70833
+        ],
+        [
+          "Boom",
+          0.01562
+        ]
+      ]
+    },
+    {
+      "case": "pry_fuel-real",
+      "correct": "right",
+      "source": 98789,
+      "pair_id": "eb5f48dc4e44",
+      "model_called": "neither",
+      "correct_call": false,
+      "left_score": 0.0,
+      "right_score": 0.0,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Thump, thud"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.4388
+        ],
+        [
+          "Rumble",
+          0.04688
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.73828
+        ],
+        [
+          "Electronic music",
+          0.02083
+        ]
+      ]
+    },
+    {
+      "case": "pry_fuel-dry-positive",
+      "correct": "right",
+      "source": 98789,
+      "pair_id": "038eadf40c39",
+      "model_called": "right",
+      "correct_call": true,
+      "left_score": 0.0,
+      "right_score": 0.109375,
+      "absolute_margin": 0.109375,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Clang",
+        "Clang",
+        "Clang"
+      ],
+      "left_top2": [
+        [
+          "Silence",
+          0.80078
+        ],
+        [
+          "Sound effect",
+          0.00781
+        ]
+      ],
+      "right_top2": [
+        [
+          "Ding",
+          0.2474
+        ],
+        [
+          "Clang",
+          0.10938
+        ]
+      ]
+    },
+    {
+      "case": "deposit_fuel-dry-positive",
+      "correct": "right",
+      "source": 225444,
+      "pair_id": "9dc65a64559c",
+      "model_called": "right",
+      "correct_call": true,
+      "left_score": 0.0,
+      "right_score": 0.058594,
+      "absolute_margin": 0.058594,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Clang",
+        "Clang",
+        "Clang"
+      ],
+      "left_top2": [
+        [
+          "Silence",
+          0.80078
+        ],
+        [
+          "Sound effect",
+          0.00781
+        ]
+      ],
+      "right_top2": [
+        [
+          "Sound effect",
+          0.09115
+        ],
+        [
+          "Silence",
+          0.07812
+        ]
+      ]
+    },
+    {
+      "case": "pry_fuel-sham",
+      "correct": "neither",
+      "source": 98789,
+      "pair_id": "d0113b6f19d5",
+      "model_called": "neither",
+      "correct_call": true,
+      "left_score": 0.0,
+      "right_score": 0.0,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Thump, thud"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Thump, thud"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.4388
+        ],
+        [
+          "Rumble",
+          0.04688
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.4388
+        ],
+        [
+          "Rumble",
+          0.04688
+        ]
+      ]
+    },
+    {
+      "case": "silence-sham",
+      "correct": "neither",
+      "source": 124928,
+      "pair_id": "26652e684a21",
+      "model_called": "neither",
+      "correct_call": true,
+      "left_score": 0.0,
+      "right_score": 0.0,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Silence",
+          0.80078
+        ],
+        [
+          "Sound effect",
+          0.00781
+        ]
+      ],
+      "right_top2": [
+        [
+          "Silence",
+          0.80078
+        ],
+        [
+          "Sound effect",
+          0.00781
+        ]
+      ]
+    },
+    {
+      "case": "deposit_fuel-sham",
+      "correct": "neither",
+      "source": 225444,
+      "pair_id": "bf0aceac403b",
+      "model_called": "neither",
+      "correct_call": true,
+      "left_score": 0.003906,
+      "right_score": 0.003906,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.34245
+        ],
+        [
+          "Vehicle",
+          0.04557
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.34245
+        ],
+        [
+          "Vehicle",
+          0.04557
+        ]
+      ]
+    },
+    {
+      "case": "drop_fuel-dry-positive",
+      "correct": "left",
+      "source": 115205,
+      "pair_id": "67fdb0ef2230",
+      "model_called": "neither",
+      "correct_call": false,
+      "left_score": 0.0,
+      "right_score": 0.0,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Knock",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.21094
+        ],
+        [
+          "Sound effect",
+          0.04036
+        ]
+      ],
+      "right_top2": [
+        [
+          "Silence",
+          0.80078
+        ],
+        [
+          "Sound effect",
+          0.00781
+        ]
+      ]
+    },
+    {
+      "case": "deposit_fuel-real",
+      "correct": "right",
+      "source": 225444,
+      "pair_id": "eb338c88961e",
+      "model_called": "right",
+      "correct_call": true,
+      "left_score": 0.003906,
+      "right_score": 0.015625,
+      "absolute_margin": 0.011719,
+      "left_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Chink, clink",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.34245
+        ],
+        [
+          "Vehicle",
+          0.04557
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.41536
+        ],
+        [
+          "Vehicle",
+          0.02604
+        ]
+      ]
+    },
+    {
+      "case": "drop_fuel-sham",
+      "correct": "neither",
+      "source": 115205,
+      "pair_id": "b3b6262d3602",
+      "model_called": "neither",
+      "correct_call": true,
+      "left_score": 0.015625,
+      "right_score": 0.015625,
+      "absolute_margin": 0.0,
+      "left_best_target": [
+        "Thump, thud",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "right_best_target": [
+        "Thump, thud",
+        "Chink, clink",
+        "Chink, clink"
+      ],
+      "left_top2": [
+        [
+          "Music",
+          0.18099
+        ],
+        [
+          "Vehicle",
+          0.04036
+        ]
+      ],
+      "right_top2": [
+        [
+          "Music",
+          0.18099
+        ],
+        [
+          "Vehicle",
+          0.04036
+        ]
+      ]
+    }
+  ],
+  "clip_index": {
+    "pry_fuel": {
+      "master_frame_at_onset": 98789,
+      "seconds": 2.2401,
+      "source_stem_sha256": "2bbd3f6ab47fce41f45ae469fffa3daf650d4fcbd5fa0bfd6ab86566fe8b0cf2",
+      "natural_filename": "pry_fuel-natural.wav",
+      "natural_sha256": "2e162e7e6e0ce163fa87e9f3023d924ecd5de488ffedd017ee427208eea54af6",
+      "excerpt_onset_seconds": 0.42
+    },
+    "drop_fuel": {
+      "master_frame_at_onset": 115205,
+      "seconds": 2.6124,
+      "source_stem_sha256": "354faa4676bd038b1464cdce7eb84a4fa60f4dc0fb5c5c9a3a25009b3d8f504a",
+      "natural_filename": "drop_fuel-natural.wav",
+      "natural_sha256": "888b1dacf00707d544ef015dd7bd45d65ae7a023333d56b6dbbb843f731207ba",
+      "excerpt_onset_seconds": 0.42
+    },
+    "deposit_fuel": {
+      "master_frame_at_onset": 225444,
+      "seconds": 5.1121,
+      "source_stem_sha256": "1b6abc48f9c602fb700aafd3932a208ce2217d75781f7fee65ffcc035204e2f2",
+      "natural_filename": "deposit_fuel-natural.wav",
+      "natural_sha256": "410523369317d15e7f2f612d5ccb13891eb8648feb8ad30d60a7463c5f3627ac",
+      "excerpt_onset_seconds": 0.42
+    }
+  }
+}

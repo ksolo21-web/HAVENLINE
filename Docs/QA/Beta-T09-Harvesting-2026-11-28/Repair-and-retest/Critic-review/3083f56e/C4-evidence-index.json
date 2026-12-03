@@ -1,0 +1,121 @@
+{
+  "candidate_commit": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "critic_id": "C4",
+  "items": [
+    {
+      "category": "gameplay_state",
+      "description": "Unlanded active windup. The triangle pre-attack cue is attached to the existing hostile bar and is a shape rather than a color-only warning.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/01-Localized-windup-triangle-before-bite.png",
+      "sha256": "72fd8536f6f82dee5c2f5999e39905fb3a68ac1474c0a822705b22914055a465"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "The same real committed wolf takes four health from the player. Actual HP26, the minus-four chip and already-landed wood remain readable without motion flashes.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/02-Real-hit-readable-in-reduced-motion.png",
+      "sha256": "e427812e6e58f2e0d99865710354348f6b4f0a7f40fb90ae20db4b9b6699b7d2"
+    },
+    {
+      "category": "feedback_state",
+      "description": "Current real newly landed material notice and separate actual held total. Optional advice uses the existing objective line.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/03-Actual-pickup-delta-and-passive-next-action.png",
+      "sha256": "48b1a925a1d1634c79684bbcbf13a399d618eb757edd5e7b1785930888d31f03"
+    },
+    {
+      "category": "feedback_state",
+      "description": "Partial unloading lists the typed quantity already received while a real loaded rack and physical transfer are still present.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/04-Actual-partial-unload-in-progress.png",
+      "sha256": "a96ae03a6a641ff378b3e9765eadee04873b1431fc7e0e036ca85a1c45e077f5"
+    },
+    {
+      "category": "feedback_state",
+      "description": "Actual completed transfer with no pack, no pending flights and typed quantities in the confirmation.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/05-Exact-settlement-after-all-flights.png",
+      "sha256": "afc446254367d904db3ff8f10336331a773afdb0125bee52904fbf6632aa6e63"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "At an open inward threshold the current camp cue, physical transition and real carried materials all remain readable.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/06-Actual-gate-arrival-and-cargo.png",
+      "sha256": "30ba2b53c963680649574206c09fc13811272d154e43e6d2be1e1d0400aa4a07"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "Current cleared ore source and true carried receipt; the typed feedback and one storage route cue are distinct.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/07-Ore-cleared-with-earned-load.png",
+      "sha256": "bb409842f2eb4babc477028e59e35584f5541a5d65ee64fecfac227a300e4336"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "The actual same ore source is physically present again after its five-second cooldown. Valid active source label reads Mining metal ore.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/08-Same-ore-restored-and-working.png",
+      "sha256": "cc419da8e7cd9add49122d867fffc4dc764484c4fb285ed0c82fb643d71b3591"
+    },
+    {
+      "category": "locked_reference",
+      "description": "Direct original B 00:28. Warm perimeter, stark snow, pale hostile and its compact floating health strip.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/09-Locked-B-overhead-hostile-health-strip.png",
+      "sha256": "b6c24c0df75fd20b50bc863d19c9fb9a69685e9087ab8c3e5ea2496de1f250a4"
+    },
+    {
+      "category": "feedback_state",
+      "description": "Exact source resource and warning state, two continuous routes, actual native physical times.",
+      "kind": "json",
+      "path": "Evidence/Current-actual-gameplay-readback.json",
+      "sha256": "ce375ba27929cbbdaab83f69d7b92baccba0f564a76b44d77a85ce08d965c1fe"
+    },
+    {
+      "category": "reference_original",
+      "description": "Exact selected B source photo.",
+      "kind": "archived_image",
+      "path": "Evidence/B-028.00.png",
+      "sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18"
+    },
+    {
+      "category": "complete_native_playback",
+      "description": "Opening continuous one-axe natural tree harvest.",
+      "kind": "native_video",
+      "path": "Evidence/Opening/First-harvest.mp4",
+      "sha256": "1373c74bacc405e2619e12c2f2be2a4f105cebc0f8f0f34f397bc17fee8ec9ad"
+    },
+    {
+      "category": "complete_native_playback",
+      "description": "Short uninterrupted harvest sequence from the true earned late route.",
+      "kind": "native_video",
+      "path": "Evidence/Earned-multi-axe/Earned-multi-axe-cycle.mp4",
+      "sha256": "9f34510795915ef6adefa3a48cc12bed65173765efe6b4daf3ccba5fb2a67f5e"
+    },
+    {
+      "category": "complete_native_playback",
+      "description": "Continuous exact-source south normal terrain joystick to warehouse.",
+      "kind": "native_video",
+      "path": "Evidence/south/South-forest-to-warehouse.mp4",
+      "sha256": "5684bd4fdb12f8461ed86bcaef210509e3a703a91c6fc6b5cb7eef2484bedd29"
+    },
+    {
+      "category": "complete_native_playback",
+      "description": "Continuous exact-source east normal terrain joystick to warehouse.",
+      "kind": "native_video",
+      "path": "Evidence/east/East-ore-to-warehouse.mp4",
+      "sha256": "50dce9b30ed70932a2007b12e9d58d98e1a6db77e3378319bbf576ec61ed9243"
+    },
+    {
+      "category": "source_provenance",
+      "description": "Each immutable source frame, exact crop and native timing independently recorded.",
+      "kind": "archived_json",
+      "path": "Evidence/Native-C4-exhibits.json",
+      "sha256": "90aa8e89251aea094ef686d84249f4a400ddadca841fd0b893528977523ecd45"
+    }
+  ],
+  "observed_scope": "Review the exact latest localized wolf cue, target and hit clarity, collectible pickup amounts, storage/delivery distinction, world depletion and recovery, open-gate transition and passive next action.",
+  "project_tree": "a47b0d91aa80277e4fa1c35cafd237aa2d980082",
+  "task_id": "T09"
+}

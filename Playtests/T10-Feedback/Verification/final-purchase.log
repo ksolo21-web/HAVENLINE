@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIRST_PLAYABLE_US 7214951
+PURCHASE_SAMPLE camp_cooker {"aisles_replaced":false,"completed_event_us":533,"conveyor_tick_us":34,"disk_complete":true,"landing_through_save_and_hud_us":5382,"landing_us":5919,"remaining_world_tick_us":11924,"total_us":17877}
+GEOMETRY meal_conveyor [1412794221, 3366817011, 2389651920, 1841175714]
+PURCHASE_SAMPLE meal_conveyor {"aisles_replaced":true,"completed_event_us":505,"conveyor_tick_us":67384,"disk_complete":true,"landing_through_save_and_hud_us":7379,"landing_us":7919,"remaining_world_tick_us":4487,"total_us":79790}
+GEOMETRY saw_bench [1412794221, 2479374599, 2714701943, 3338609496]
+PURCHASE_SAMPLE saw_bench {"aisles_replaced":true,"completed_event_us":480,"conveyor_tick_us":37196,"disk_complete":true,"landing_through_save_and_hud_us":7248,"landing_us":7731,"remaining_world_tick_us":1577,"total_us":46504}
+GEOMETRY quarry_drill [1412794221, 993072323, 525898474, 3561486955]
+PURCHASE_SAMPLE quarry_drill {"aisles_replaced":true,"completed_event_us":498,"conveyor_tick_us":42095,"disk_complete":true,"landing_through_save_and_hud_us":7270,"landing_us":7771,"remaining_world_tick_us":2140,"total_us":52006}
+GEOMETRY snow_garage [1412794221, 993072323, 525898474, 3561486955]
+PURCHASE_SAMPLE snow_garage {"aisles_replaced":false,"completed_event_us":22342,"conveyor_tick_us":318,"disk_complete":true,"landing_through_save_and_hud_us":6411,"landing_us":28758,"remaining_world_tick_us":2011,"total_us":31087}
+GEOMETRY snow_truck [1412794221, 993072323, 525898474, 3561486955]
+PURCHASE_SAMPLE snow_truck {"aisles_replaced":false,"completed_event_us":726,"conveyor_tick_us":213,"disk_complete":true,"landing_through_save_and_hud_us":8160,"landing_us":8891,"remaining_world_tick_us":1801,"total_us":10905}
+FINAL_PAYMENTS {"camp_cooker":{"aisles_replaced":false,"completed_event_us":533,"conveyor_tick_us":34,"disk_complete":true,"landing_through_save_and_hud_us":5382,"landing_us":5919,"remaining_world_tick_us":11924,"total_us":17877},"meal_conveyor":{"aisles_replaced":true,"completed_event_us":505,"conveyor_tick_us":67384,"disk_complete":true,"landing_through_save_and_hud_us":7379,"landing_us":7919,"remaining_world_tick_us":4487,"total_us":79790},"quarry_drill":{"aisles_replaced":true,"completed_event_us":498,"conveyor_tick_us":42095,"disk_complete":true,"landing_through_save_and_hud_us":7270,"landing_us":7771,"remaining_world_tick_us":2140,"total_us":52006},"saw_bench":{"aisles_replaced":true,"completed_event_us":480,"conveyor_tick_us":37196,"disk_complete":true,"landing_through_save_and_hud_us":7248,"landing_us":7731,"remaining_world_tick_us":1577,"total_us":46504},"snow_garage":{"aisles_replaced":false,"completed_event_us":22342,"conveyor_tick_us":318,"disk_complete":true,"landing_through_save_and_hud_us":6411,"landing_us":28758,"remaining_world_tick_us":2011,"total_us":31087},"snow_truck":{"aisles_replaced":false,"completed_event_us":726,"conveyor_tick_us":213,"disk_complete":true,"landing_through_save_and_hud_us":8160,"landing_us":8891,"remaining_world_tick_us":1801,"total_us":10905}}
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+WARNING: 24 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

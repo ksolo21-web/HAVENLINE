@@ -1,0 +1,53 @@
+{
+  "approval_authority_granted": false,
+  "candidate_hash": "c9f14d268c480e4f07e519877b90e1c7fa20768f",
+  "complete_evidence_index_sha256": "8cf49c2443a0a028c050e488e11ba81c6a1631101450ba8e3efc70526984722b",
+  "confidence": "high",
+  "coverage_complete": true,
+  "critic_id": "C5",
+  "defects": [],
+  "format": "havenline-external-independent-review-v1",
+  "independent_runtime": true,
+  "input_manifest_hash": "9283c63ef992a0470a9409080130b3f3fc6288377499ed4a67b95e000f9c6feb",
+  "input_manifest_path": "Review/C5-input.json",
+  "model": "GPT-6",
+  "passed": true,
+  "provider": "OpenAI",
+  "raw_output_hash": "e9aaffc1e3efbd80ade5d1a99672255f789dfd585cb0050cfb4a63a66dbc9d80",
+  "raw_output_path": "Review/C5-raw-output.json",
+  "reference_acceptance": {
+    "phase": "final",
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "score_averaging_used": false,
+    "scores_unrounded": true
+  },
+  "reference_sensitive_dimensions": [
+    "full_cycle",
+    "foot_contact",
+    "lower_body_mechanics",
+    "upper_body_mechanics",
+    "weight_transfer",
+    "transitions",
+    "clipping",
+    "secondary_motion_contact"
+  ],
+  "request_or_run_id": "/root/readiness_review",
+  "review_transport": {
+    "kind": "external_independent_review_v1",
+    "session_path": "Review/C5-original-session.json",
+    "session_sha256": "50b9061e920e0b9ac848d20572af7633459d2f3ebb35e5a80c16a544d2d94e50"
+  },
+  "scores": {
+    "clipping": 10.0,
+    "foot_contact": 10.0,
+    "full_cycle": 10.0,
+    "lower_body_mechanics": 10.0,
+    "secondary_motion_contact": 10.0,
+    "transitions": 10.0,
+    "upper_body_mechanics": 10.0,
+    "weight_transfer": 10.0
+  },
+  "status": "PASS",
+  "task_id": "T09"
+}

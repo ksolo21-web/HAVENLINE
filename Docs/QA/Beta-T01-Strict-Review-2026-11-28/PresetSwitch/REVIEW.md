@@ -1,0 +1,5 @@
+# Graphics preset switch during a fall
+
+Candidate `43707b2` corrects texture filtering when the player switches presets with a tree already falling. The earlier two-sided material inherited the active Ultra texture filter as its fallback. A real input replay exposed that after switching to High and Low. The revised material uses the source filter as its fallback. The live preset sequence from Ultra to High, Low and back to Ultra passed on both direct and sightline materials for the sampled falling crowns. [Exact source](https://github.com/ksolo21-web/HAVENLINE/commit/43707b205226e39b17d26e4c04113db843a1953b) · [Before and after](preset-switch-replay.json)
+
+The exact latest candidate passed all 249 accessibility assertions and the scoped safeguard. The visual review and performance records below name their individual source commits. The canopy reference-fidelity gate and the full C6 gate remain open. [Accessibility](accessibility-gate.json) · [Four-scene review](../REVIEW.md) · [Falling crown retest](../FallRepair/REVIEW.md)

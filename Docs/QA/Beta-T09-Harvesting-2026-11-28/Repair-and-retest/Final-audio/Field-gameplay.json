@@ -1,0 +1,973 @@
+{
+  "commit": "9bd3b7b56ff6bd1a3cb1fc1b888c333e6308d42f",
+  "project_tree": "44cdcaf728a1db3ec1d8674f429f0f1f9662ab5e",
+  "kind": "Field",
+  "playback_source": "Lossless game Output stem and all other buses captured from the same native tick stream. Opus encode from this exact master.",
+  "source_blobs": {
+    "field_navigation.gd": "5b60c5c99660d1acfa927bfc99270531f490871f",
+    "field_audio.gd": "a1cf27ae71c35dabd9368538da28803aecc0ea99",
+    "field_opening.gd": "375c8974d63c441296dd2ae416a860d27e17a145",
+    "field_fuel_salvage.gd": "933868d935b5013f6693d160f3c60819f77a4af7",
+    "field_carry.gd": "f6c3da4b4291eb6dec42ab3297f9f1a92e1c3fcd",
+    "field_survivor.gd": "ec316d604030f885f438526d978d0512aef58337",
+    "field_hud_objective.gd": "8c22f7557481911e1e6b8e14da93a9a4c099b3f3",
+    "assets/audio/drop_fuel.wav": "1938f51c5adb95c9e7f98a1fcb400da6ce698073",
+    "assets/audio/deposit_fuel.wav": "21fbcf29e70df91da2afb12176349158e2dc36ff",
+    "assets/audio/pry_fuel.wav": "c85fec1ed6cfc41e3b1d7f8e543c88b8af6b55ca",
+    "assets/fuel_salvage/pry.glb": "e710ed74708a9d0e09907fccdd1a10a52dda3353"
+  },
+  "ogg_sha256": "bd5255644a4e11f018115e8ccd888fd7184a89ff5ed523f156430ea61b57dd2f",
+  "stems_sha256": {
+    "Key-actions.flac": "4d657fa6371f7891be7f6db389729d8c5aab9f232ed91df9b76497ff710da79d",
+    "SFX.flac": "142b1de041531990961417e2e74d3790af5dbe852449972aee4336174aac6c48",
+    "Ambience.flac": "d2c38ff2f0bf5bc8b45b41dc24ff46a8af36b0b0dad1a87bf841207eececa773",
+    "Music.flac": "fe19b8d4fa5890320ec46133ad38d2898f11de9d4113b048da875c0878325096",
+    "Output.flac": "42bba300106346f713ea5541428317315c64f40664b84ecd183e01f83f8418e1"
+  },
+  "audio": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "opus",
+        "sample_rate": "48000",
+        "channels": 2
+      }
+    ],
+    "format": {
+      "duration": "25.919979"
+    }
+  },
+  "cue_count": 114,
+  "events": [
+    "approach",
+    "swing",
+    "step_snow",
+    "impact_wood",
+    "step_snow",
+    "impact_wood",
+    "swing",
+    "step_snow",
+    "impact_wood",
+    "step_snow",
+    "impact_wood",
+    "step_snow",
+    "impact_wood",
+    "swing",
+    "impact_wood",
+    "impact_wood",
+    "impact_wood",
+    "swing",
+    "deplete_wood",
+    "drop_wood",
+    "impact_wood",
+    "deplete_wood",
+    "drop_wood",
+    "impact_wood",
+    "pickup_partial",
+    "pickup_full",
+    "swing",
+    "pickup_partial",
+    "pickup_full",
+    "carry",
+    "step_snow",
+    "deplete_wood",
+    "drop_wood",
+    "drop_wood",
+    "step_snow",
+    "step_snow",
+    "swing",
+    "swing",
+    "swing",
+    "swing",
+    "regrow_wood",
+    "impact_wood",
+    "swing",
+    "regrow_wood",
+    "swing",
+    "impact_wood",
+    "step_snow",
+    "impact_stone",
+    "step_snow",
+    "step_snow",
+    "swing",
+    "impact_stone",
+    "impact_stone",
+    "swing",
+    "impact_stone",
+    "deplete_stone",
+    "drop_stone",
+    "step_snow",
+    "swing",
+    "step_snow",
+    "pickup_partial",
+    "pickup_full",
+    "carry",
+    "impact_stone",
+    "deplete_stone",
+    "drop_stone",
+    "step_snow",
+    "step_snow",
+    "swing",
+    "impact_wood",
+    "step_snow",
+    "step_snow",
+    "swing",
+    "impact_wood",
+    "swing",
+    "deplete_wood",
+    "drop_wood",
+    "pickup_partial",
+    "pickup_full",
+    "carry",
+    "swing",
+    "swing",
+    "regrow_stone",
+    "swing",
+    "approach",
+    "step_snow",
+    "wolf_brace",
+    "enemy_attack",
+    "player_attack",
+    "hit",
+    "step_snow",
+    "player_hurt",
+    "step_snow",
+    "swing",
+    "step_snow",
+    "player_attack",
+    "hit",
+    "wolf_brace",
+    "swing",
+    "enemy_attack",
+    "step_snow",
+    "player_hurt",
+    "step_snow",
+    "defeat",
+    "meat",
+    "drop_meat",
+    "player_attack",
+    "hit",
+    "step_snow",
+    "swing",
+    "step_snow",
+    "pickup_partial",
+    "pickup_full",
+    "carry"
+  ],
+  "raw_capture": {
+    "cues": [
+      {
+        "at_ms": 265,
+        "clock": 0.0166666666666667,
+        "event": "approach",
+        "frame": 8192,
+        "voice": 0
+      },
+      {
+        "at_ms": 318,
+        "clock": 0.216666666666667,
+        "event": "swing",
+        "frame": 12288,
+        "voice": 1
+      },
+      {
+        "at_ms": 507,
+        "clock": 0.383333333333333,
+        "event": "step_snow",
+        "frame": 20480,
+        "voice": 2
+      },
+      {
+        "at_ms": 725,
+        "clock": 0.566666666666667,
+        "event": "impact_wood",
+        "frame": 28672,
+        "voice": 1
+      },
+      {
+        "at_ms": 1076,
+        "clock": 0.783333333333334,
+        "event": "step_snow",
+        "frame": 45056,
+        "voice": 0
+      },
+      {
+        "at_ms": 1135,
+        "clock": 0.833333333333334,
+        "event": "impact_wood",
+        "frame": 45056,
+        "voice": 2
+      },
+      {
+        "at_ms": 1458,
+        "clock": 1.1,
+        "event": "swing",
+        "frame": 61440,
+        "voice": 0
+      },
+      {
+        "at_ms": 1479,
+        "clock": 1.11666666666667,
+        "event": "step_snow",
+        "frame": 61440,
+        "voice": 1
+      },
+      {
+        "at_ms": 1688,
+        "clock": 1.28333333333333,
+        "event": "impact_wood",
+        "frame": 69632,
+        "voice": 2
+      },
+      {
+        "at_ms": 1797,
+        "clock": 1.36666666666667,
+        "event": "step_snow",
+        "frame": 73728,
+        "voice": 0
+      },
+      {
+        "at_ms": 1979,
+        "clock": 1.51666666666667,
+        "event": "impact_wood",
+        "frame": 81920,
+        "voice": 1
+      },
+      {
+        "at_ms": 2043,
+        "clock": 1.56666666666667,
+        "event": "step_snow",
+        "frame": 86016,
+        "voice": 2
+      },
+      {
+        "at_ms": 2257,
+        "clock": 1.73333333333333,
+        "event": "impact_wood",
+        "frame": 94208,
+        "voice": 0
+      },
+      {
+        "at_ms": 2548,
+        "clock": 1.98333333333333,
+        "event": "swing",
+        "frame": 106496,
+        "voice": 1
+      },
+      {
+        "at_ms": 2650,
+        "clock": 2.06666666666666,
+        "event": "impact_wood",
+        "frame": 110592,
+        "voice": 0
+      },
+      {
+        "at_ms": 3141,
+        "clock": 2.4,
+        "event": "impact_wood",
+        "frame": 131072,
+        "voice": 0
+      },
+      {
+        "at_ms": 3281,
+        "clock": 2.51666666666666,
+        "event": "impact_wood",
+        "frame": 139264,
+        "voice": 1
+      },
+      {
+        "at_ms": 3717,
+        "clock": 2.88333333333333,
+        "event": "swing",
+        "frame": 159744,
+        "voice": 0
+      },
+      {
+        "at_ms": 3774,
+        "clock": 2.93333333333333,
+        "event": "deplete_wood",
+        "frame": 159744,
+        "voice": 1
+      },
+      {
+        "at_ms": 3775,
+        "clock": 2.93333333333333,
+        "event": "drop_wood",
+        "frame": 159744,
+        "voice": 2
+      },
+      {
+        "at_ms": 4214,
+        "clock": 3.28333333333333,
+        "event": "impact_wood",
+        "frame": 180224,
+        "voice": 0
+      },
+      {
+        "at_ms": 4339,
+        "clock": 3.38333333333333,
+        "event": "deplete_wood",
+        "frame": 184320,
+        "voice": 3
+      },
+      {
+        "at_ms": 4339,
+        "clock": 3.38333333333333,
+        "event": "drop_wood",
+        "frame": 184320,
+        "voice": 4
+      },
+      {
+        "at_ms": 4481,
+        "clock": 3.49999999999999,
+        "event": "impact_wood",
+        "frame": 192512,
+        "voice": 2
+      },
+      {
+        "at_ms": 4491,
+        "clock": 3.49999999999999,
+        "event": "pickup_partial",
+        "frame": 192512,
+        "voice": 5
+      },
+      {
+        "at_ms": 4491,
+        "clock": 3.49999999999999,
+        "event": "pickup_full",
+        "frame": 192512,
+        "voice": 4
+      },
+      {
+        "at_ms": 4823,
+        "clock": 3.76666666666666,
+        "event": "swing",
+        "frame": 204800,
+        "voice": 0
+      },
+      {
+        "at_ms": 5145,
+        "clock": 3.94999999999999,
+        "event": "pickup_partial",
+        "frame": 221184,
+        "voice": 0
+      },
+      {
+        "at_ms": 5145,
+        "clock": 3.94999999999999,
+        "event": "pickup_full",
+        "frame": 221184,
+        "voice": 1
+      },
+      {
+        "at_ms": 5145,
+        "clock": 3.94999999999999,
+        "event": "carry",
+        "frame": 221184,
+        "voice": 2
+      },
+      {
+        "at_ms": 5164,
+        "clock": 3.96666666666666,
+        "event": "step_snow",
+        "frame": 221184,
+        "voice": 4
+      },
+      {
+        "at_ms": 5394,
+        "clock": 4.14999999999999,
+        "event": "deplete_wood",
+        "frame": 229376,
+        "voice": 3
+      },
+      {
+        "at_ms": 5394,
+        "clock": 4.14999999999999,
+        "event": "drop_wood",
+        "frame": 229376,
+        "voice": 5
+      },
+      {
+        "at_ms": 5663,
+        "clock": 4.36666666666666,
+        "event": "drop_wood",
+        "frame": 241664,
+        "voice": 0
+      },
+      {
+        "at_ms": 5688,
+        "clock": 4.38333333333332,
+        "event": "step_snow",
+        "frame": 241664,
+        "voice": 1
+      },
+      {
+        "at_ms": 6004,
+        "clock": 4.63333333333332,
+        "event": "step_snow",
+        "frame": 258048,
+        "voice": 2
+      },
+      {
+        "at_ms": 6028,
+        "clock": 4.64999999999999,
+        "event": "swing",
+        "frame": 258048,
+        "voice": 4
+      },
+      {
+        "at_ms": 7136,
+        "clock": 5.54999999999999,
+        "event": "swing",
+        "frame": 307200,
+        "voice": 0
+      },
+      {
+        "at_ms": 8301,
+        "clock": 6.43333333333332,
+        "event": "swing",
+        "frame": 356352,
+        "voice": 0
+      },
+      {
+        "at_ms": 9495,
+        "clock": 7.33333333333331,
+        "event": "swing",
+        "frame": 409600,
+        "voice": 0
+      },
+      {
+        "at_ms": 10243,
+        "clock": 7.93333333333331,
+        "event": "regrow_wood",
+        "frame": 442368,
+        "voice": 0
+      },
+      {
+        "at_ms": 10244,
+        "clock": 7.93333333333331,
+        "event": "impact_wood",
+        "frame": 442368,
+        "voice": 1
+      },
+      {
+        "at_ms": 10592,
+        "clock": 8.21666666666665,
+        "event": "swing",
+        "frame": 454656,
+        "voice": 2
+      },
+      {
+        "at_ms": 10795,
+        "clock": 8.38333333333333,
+        "event": "regrow_wood",
+        "frame": 466944,
+        "voice": 0
+      },
+      {
+        "at_ms": 11316,
+        "clock": 8.80000000000002,
+        "event": "swing",
+        "frame": 487424,
+        "voice": 0
+      },
+      {
+        "at_ms": 11749,
+        "clock": 8.93333333333336,
+        "event": "impact_wood",
+        "frame": 503808,
+        "voice": 0
+      },
+      {
+        "at_ms": 11798,
+        "clock": 8.95000000000002,
+        "event": "step_snow",
+        "frame": 507904,
+        "voice": 1
+      },
+      {
+        "at_ms": 12282,
+        "clock": 9.28333333333337,
+        "event": "impact_stone",
+        "frame": 528384,
+        "voice": 0
+      },
+      {
+        "at_ms": 12423,
+        "clock": 9.40000000000005,
+        "event": "step_snow",
+        "frame": 532480,
+        "voice": 1
+      },
+      {
+        "at_ms": 12711,
+        "clock": 9.56666666666672,
+        "event": "step_snow",
+        "frame": 544768,
+        "voice": 2
+      },
+      {
+        "at_ms": 12856,
+        "clock": 9.68333333333339,
+        "event": "swing",
+        "frame": 552960,
+        "voice": 0
+      },
+      {
+        "at_ms": 13522,
+        "clock": 10.1166666666667,
+        "event": "impact_stone",
+        "frame": 581632,
+        "voice": 0
+      },
+      {
+        "at_ms": 13681,
+        "clock": 10.2166666666668,
+        "event": "impact_stone",
+        "frame": 589824,
+        "voice": 1
+      },
+      {
+        "at_ms": 14337,
+        "clock": 10.5666666666668,
+        "event": "swing",
+        "frame": 614400,
+        "voice": 0
+      },
+      {
+        "at_ms": 14949,
+        "clock": 11.0166666666668,
+        "event": "impact_stone",
+        "frame": 643072,
+        "voice": 0
+      },
+      {
+        "at_ms": 15104,
+        "clock": 11.1000000000001,
+        "event": "deplete_stone",
+        "frame": 647168,
+        "voice": 1
+      },
+      {
+        "at_ms": 15105,
+        "clock": 11.1000000000001,
+        "event": "drop_stone",
+        "frame": 647168,
+        "voice": 2
+      },
+      {
+        "at_ms": 15309,
+        "clock": 11.2500000000001,
+        "event": "step_snow",
+        "frame": 659456,
+        "voice": 3
+      },
+      {
+        "at_ms": 15599,
+        "clock": 11.4666666666668,
+        "event": "swing",
+        "frame": 671744,
+        "voice": 0
+      },
+      {
+        "at_ms": 15660,
+        "clock": 11.5166666666668,
+        "event": "step_snow",
+        "frame": 671744,
+        "voice": 4
+      },
+      {
+        "at_ms": 15849,
+        "clock": 11.6666666666668,
+        "event": "pickup_partial",
+        "frame": 679936,
+        "voice": 2
+      },
+      {
+        "at_ms": 15849,
+        "clock": 11.6666666666668,
+        "event": "pickup_full",
+        "frame": 679936,
+        "voice": 3
+      },
+      {
+        "at_ms": 15849,
+        "clock": 11.6666666666668,
+        "event": "carry",
+        "frame": 679936,
+        "voice": 5
+      },
+      {
+        "at_ms": 16172,
+        "clock": 11.8500000000002,
+        "event": "impact_stone",
+        "frame": 696320,
+        "voice": 0
+      },
+      {
+        "at_ms": 16173,
+        "clock": 11.8500000000002,
+        "event": "deplete_stone",
+        "frame": 696320,
+        "voice": 1
+      },
+      {
+        "at_ms": 16173,
+        "clock": 11.8500000000002,
+        "event": "drop_stone",
+        "frame": 696320,
+        "voice": 2
+      },
+      {
+        "at_ms": 16301,
+        "clock": 11.9500000000002,
+        "event": "step_snow",
+        "frame": 700416,
+        "voice": 4
+      },
+      {
+        "at_ms": 16559,
+        "clock": 12.1500000000002,
+        "event": "step_snow",
+        "frame": 712704,
+        "voice": 3
+      },
+      {
+        "at_ms": 16816,
+        "clock": 12.3500000000002,
+        "event": "swing",
+        "frame": 720896,
+        "voice": 0
+      },
+      {
+        "at_ms": 17000,
+        "clock": 12.5000000000002,
+        "event": "impact_wood",
+        "frame": 729088,
+        "voice": 2
+      },
+      {
+        "at_ms": 17000,
+        "clock": 12.5000000000002,
+        "event": "step_snow",
+        "frame": 729088,
+        "voice": 3
+      },
+      {
+        "at_ms": 17303,
+        "clock": 12.7500000000002,
+        "event": "step_snow",
+        "frame": 745472,
+        "voice": 0
+      },
+      {
+        "at_ms": 17895,
+        "clock": 13.2333333333336,
+        "event": "swing",
+        "frame": 770048,
+        "voice": 0
+      },
+      {
+        "at_ms": 18216,
+        "clock": 13.3833333333336,
+        "event": "impact_wood",
+        "frame": 782336,
+        "voice": 0
+      },
+      {
+        "at_ms": 19089,
+        "clock": 14.1333333333336,
+        "event": "swing",
+        "frame": 819200,
+        "voice": 0
+      },
+      {
+        "at_ms": 19222,
+        "clock": 14.2500000000003,
+        "event": "deplete_wood",
+        "frame": 823296,
+        "voice": 1
+      },
+      {
+        "at_ms": 19223,
+        "clock": 14.2500000000003,
+        "event": "drop_wood",
+        "frame": 824320,
+        "voice": 2
+      },
+      {
+        "at_ms": 19889,
+        "clock": 14.816666666667,
+        "event": "pickup_partial",
+        "frame": 856064,
+        "voice": 0
+      },
+      {
+        "at_ms": 19889,
+        "clock": 14.816666666667,
+        "event": "pickup_full",
+        "frame": 856064,
+        "voice": 2
+      },
+      {
+        "at_ms": 19889,
+        "clock": 14.816666666667,
+        "event": "carry",
+        "frame": 856064,
+        "voice": 3
+      },
+      {
+        "at_ms": 20110,
+        "clock": 15.016666666667,
+        "event": "swing",
+        "frame": 864256,
+        "voice": 4
+      },
+      {
+        "at_ms": 21477,
+        "clock": 15.916666666667,
+        "event": "swing",
+        "frame": 921600,
+        "voice": 0
+      },
+      {
+        "at_ms": 21677,
+        "clock": 16.1000000000004,
+        "event": "regrow_stone",
+        "frame": 929792,
+        "voice": 1
+      },
+      {
+        "at_ms": 22168,
+        "clock": 16.516666666667,
+        "event": "swing",
+        "frame": 954368,
+        "voice": 0
+      },
+      {
+        "at_ms": 22169,
+        "clock": 16.516666666667,
+        "event": "approach",
+        "frame": 954368,
+        "voice": 1
+      },
+      {
+        "at_ms": 22337,
+        "clock": 16.666666666667,
+        "event": "step_snow",
+        "frame": 958464,
+        "voice": 2
+      },
+      {
+        "at_ms": 22376,
+        "clock": 16.7000000000003,
+        "event": "wolf_brace",
+        "frame": 962560,
+        "voice": 3
+      },
+      {
+        "at_ms": 22978,
+        "clock": 17.016666666667,
+        "event": "enemy_attack",
+        "frame": 987136,
+        "voice": 0
+      },
+      {
+        "at_ms": 23043,
+        "clock": 17.066666666667,
+        "event": "player_attack",
+        "frame": 987136,
+        "voice": 1
+      },
+      {
+        "at_ms": 23043,
+        "clock": 17.066666666667,
+        "event": "hit",
+        "frame": 987136,
+        "voice": 2
+      },
+      {
+        "at_ms": 23118,
+        "clock": 17.1333333333336,
+        "event": "step_snow",
+        "frame": 991232,
+        "voice": 3
+      },
+      {
+        "at_ms": 23193,
+        "clock": 17.2000000000003,
+        "event": "player_hurt",
+        "frame": 995328,
+        "voice": 4
+      },
+      {
+        "at_ms": 23386,
+        "clock": 17.366666666667,
+        "event": "step_snow",
+        "frame": 1003520,
+        "voice": 5
+      },
+      {
+        "at_ms": 23426,
+        "clock": 17.4000000000003,
+        "event": "swing",
+        "frame": 1007616,
+        "voice": 0
+      },
+      {
+        "at_ms": 23584,
+        "clock": 17.516666666667,
+        "event": "step_snow",
+        "frame": 1011712,
+        "voice": 1
+      },
+      {
+        "at_ms": 24034,
+        "clock": 17.8500000000003,
+        "event": "player_attack",
+        "frame": 1032192,
+        "voice": 0
+      },
+      {
+        "at_ms": 24034,
+        "clock": 17.8500000000003,
+        "event": "hit",
+        "frame": 1032192,
+        "voice": 1
+      },
+      {
+        "at_ms": 24249,
+        "clock": 18.0333333333336,
+        "event": "wolf_brace",
+        "frame": 1040384,
+        "voice": 2
+      },
+      {
+        "at_ms": 24554,
+        "clock": 18.2833333333336,
+        "event": "swing",
+        "frame": 1052672,
+        "voice": 0
+      },
+      {
+        "at_ms": 24656,
+        "clock": 18.3500000000002,
+        "event": "enemy_attack",
+        "frame": 1060864,
+        "voice": 1
+      },
+      {
+        "at_ms": 24797,
+        "clock": 18.4666666666669,
+        "event": "step_snow",
+        "frame": 1064960,
+        "voice": 2
+      },
+      {
+        "at_ms": 24955,
+        "clock": 18.5333333333336,
+        "event": "player_hurt",
+        "frame": 1073152,
+        "voice": 0
+      },
+      {
+        "at_ms": 25217,
+        "clock": 18.7166666666669,
+        "event": "step_snow",
+        "frame": 1085440,
+        "voice": 1
+      },
+      {
+        "at_ms": 25311,
+        "clock": 18.7833333333335,
+        "event": "defeat",
+        "frame": 1089536,
+        "voice": 2
+      },
+      {
+        "at_ms": 25311,
+        "clock": 18.7833333333335,
+        "event": "meat",
+        "frame": 1089536,
+        "voice": 3
+      },
+      {
+        "at_ms": 25312,
+        "clock": 18.7833333333335,
+        "event": "drop_meat",
+        "frame": 1089536,
+        "voice": 4
+      },
+      {
+        "at_ms": 25315,
+        "clock": 18.7833333333335,
+        "event": "player_attack",
+        "frame": 1089536,
+        "voice": 5
+      },
+      {
+        "at_ms": 25315,
+        "clock": 18.7833333333335,
+        "event": "hit",
+        "frame": 1089536,
+        "voice": 1
+      },
+      {
+        "at_ms": 25476,
+        "clock": 18.9166666666669,
+        "event": "step_snow",
+        "frame": 1093632,
+        "voice": 0
+      },
+      {
+        "at_ms": 25811,
+        "clock": 19.1833333333335,
+        "event": "swing",
+        "frame": 1110016,
+        "voice": 0
+      },
+      {
+        "at_ms": 25888,
+        "clock": 19.2500000000002,
+        "event": "step_snow",
+        "frame": 1114112,
+        "voice": 1
+      },
+      {
+        "at_ms": 26007,
+        "clock": 19.3500000000002,
+        "event": "pickup_partial",
+        "frame": 1118208,
+        "voice": 3
+      },
+      {
+        "at_ms": 26007,
+        "clock": 19.3500000000002,
+        "event": "pickup_full",
+        "frame": 1118208,
+        "voice": 4
+      },
+      {
+        "at_ms": 26007,
+        "clock": 19.3500000000002,
+        "event": "carry",
+        "frame": 1118208,
+        "voice": 5
+      }
+    ],
+    "frames": 1142784,
+    "hz": 44100.0,
+    "lost": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "frame_index_note": "Mixer write head at the Godot cue_started signal. The action can enter the next mixer block. All stems reset under the same AudioServer lock and are read in equal sample counts.",
+    "source_sha256": "6ed53626b228152954167a19150e6cee01c6dfc074f34d95bfc609bf0138af8e",
+    "fixture_sha256": "cec710ac261bb659c1941d85b095ea35e7a307f789cddfc6d5ef3e6418f63807"
+  },
+  "fixture": "/dev/shm/t09-fuel-audio/stems/field_stems.gd"
+}

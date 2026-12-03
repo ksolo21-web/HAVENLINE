@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: 'res://assets/fuel_salvage/field_canister.glb': In external resource #0, invalid UID: 'uid://qamr52v6xeqj' - using text path instead: 'res://assets/fuel_salvage/field_canister_0.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] make (res://field_art.gd:49)
+         [1] install (res://field_fuel_salvage.gd:95)
+         [2] _ready (res://field_opening.gd:209)
+         [3] run (res://tests/qa_storage_stream.gd:206)
+COLD_COAL 109 0.40960988402367 [(-1.9, 0.763, -3.2), (-1.9, 0.763, -3.2)] 3 0
+TRANSFER_VERDICT {"checks":{"Cold player renderer has never measured coal with all three on the worker":true,"Cold shelf landing is the authored pocket and the next slot respects true resource dimensions":true,"First coal packet leaves the measured worker rack":true,"First coal shelf target clips to its authentic rack height":true,"First fuel shelf target clips to its authentic rack height":true,"First meat shelf target clips to its authentic rack height":true,"First metal shelf target clips to its authentic rack height":true,"First slate shelf target clips to its authentic rack height":true,"First stone shelf target clips to its authentic rack height":true,"First wood shelf target clips to its authentic rack height":true,"Keeper walks to the actual coal shelf and withdraws all three":true,"The reversed transfer commits without double credit or duplicate withdrawal":true,"Three first-ever coal packets became shelf custody and visible coal":true},"measures":{}}

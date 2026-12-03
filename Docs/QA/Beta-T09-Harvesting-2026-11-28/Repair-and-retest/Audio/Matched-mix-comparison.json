@@ -1,0 +1,241 @@
+{
+  "purpose": "Check whether field and fuel actions are masked by the simultaneous score and ambience. This technical test supplies no subjective score.",
+  "method": "Capture buses together on the identical live mixer frames. A transparent extra unity-gain effects bus isolates priority actions. For fuel, individual monitoring buses isolate each of the three effects. Game audio capture indicates zero dropped frames in all four retained recordings. Lossless reconstruction of the mixed waveform from music, ambience and effects reaches >0.9999999 correlation after the expected 90-sample limiter delay.",
+  "window_s": 0.145,
+  "phone_band_hz": [
+    350,
+    4500
+  ],
+  "field": {
+    "impact_wood": {
+      "before": {
+        "total": 14,
+        "isolated": 13,
+        "median_vs_music_db": 1.84,
+        "median_vs_bed_db": 1.15,
+        "median_vs_bed_350_4500_hz_db": -1.34,
+        "under_music": 3,
+        "under_bed": 5
+      },
+      "after": {
+        "total": 14,
+        "isolated": 13,
+        "median_vs_music_db": 8.41,
+        "median_vs_bed_db": 6.8,
+        "median_vs_bed_350_4500_hz_db": 3.38,
+        "under_music": 1,
+        "under_bed": 1
+      }
+    },
+    "impact_stone": {
+      "before": {
+        "total": 5,
+        "isolated": 4,
+        "median_vs_music_db": 0.64,
+        "median_vs_bed_db": -1.33,
+        "median_vs_bed_350_4500_hz_db": 1.51,
+        "under_music": 1,
+        "under_bed": 3
+      },
+      "after": {
+        "total": 5,
+        "isolated": 4,
+        "median_vs_music_db": 8.45,
+        "median_vs_bed_db": 5.45,
+        "median_vs_bed_350_4500_hz_db": 6.83,
+        "under_music": 0,
+        "under_bed": 0
+      }
+    },
+    "pickup_full": {
+      "before": {
+        "total": 5,
+        "isolated": 0,
+        "median_vs_music_db": 3.35,
+        "median_vs_bed_db": 2.32,
+        "median_vs_bed_350_4500_hz_db": 8.05,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "after": {
+        "total": 5,
+        "isolated": 0,
+        "median_vs_music_db": 4.51,
+        "median_vs_bed_db": 3.36,
+        "median_vs_bed_350_4500_hz_db": 8.37,
+        "under_music": 0,
+        "under_bed": 0
+      }
+    },
+    "player_hurt": {
+      "before": {
+        "total": 2,
+        "isolated": 2,
+        "median_vs_music_db": 7.25,
+        "median_vs_bed_db": 6.43,
+        "median_vs_bed_350_4500_hz_db": 8.97,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "after": {
+        "total": 2,
+        "isolated": 2,
+        "median_vs_music_db": 9.64,
+        "median_vs_bed_db": 8.52,
+        "median_vs_bed_350_4500_hz_db": 8.05,
+        "under_music": 0,
+        "under_bed": 0
+      }
+    },
+    "swing": {
+      "before": {
+        "total": 23,
+        "isolated": 19,
+        "median_vs_music_db": -9.15,
+        "median_vs_bed_db": -10.53,
+        "median_vs_bed_350_4500_hz_db": -5.71,
+        "under_music": 18,
+        "under_bed": 18
+      },
+      "after": {
+        "total": 23,
+        "isolated": 17,
+        "median_vs_music_db": -9.67,
+        "median_vs_bed_db": -10.76,
+        "median_vs_bed_350_4500_hz_db": -5.1,
+        "under_music": 17,
+        "under_bed": 17
+      }
+    },
+    "step_snow": {
+      "before": {
+        "total": 25,
+        "isolated": 20,
+        "median_vs_music_db": -3.49,
+        "median_vs_bed_db": -4.99,
+        "median_vs_bed_350_4500_hz_db": -0.23,
+        "under_music": 18,
+        "under_bed": 18
+      },
+      "after": {
+        "total": 25,
+        "isolated": 21,
+        "median_vs_music_db": -1.48,
+        "median_vs_bed_db": -2.76,
+        "median_vs_bed_350_4500_hz_db": -0.71,
+        "under_music": 15,
+        "under_bed": 18
+      }
+    }
+  },
+  "fuel": {
+    "pry_fuel": {
+      "before": {
+        "cue_marker": 102400,
+        "signal_onset": 102795,
+        "onset_ms_from_marker": 9.0,
+        "cue_dbfs": -28.022,
+        "cue_vs_music_db": -0.913,
+        "cue_vs_bed_db": -1.496,
+        "cue_vs_bed_350_4500_hz_db": 6.091,
+        "cue_vs_rest_db": -4.182,
+        "cue_vs_rest_350_4500_hz_db": 4.669
+      },
+      "after": {
+        "cue_marker": 81920,
+        "signal_onset": 82315,
+        "onset_ms_from_marker": 9.0,
+        "cue_dbfs": -25.522,
+        "cue_vs_music_db": 4.931,
+        "cue_vs_bed_db": 3.559,
+        "cue_vs_bed_350_4500_hz_db": 7.783,
+        "cue_vs_rest_db": 3.684,
+        "cue_vs_rest_350_4500_hz_db": 7.753
+      }
+    },
+    "drop_fuel": {
+      "before": {
+        "cue_marker": 102400,
+        "signal_onset": 106178,
+        "onset_ms_from_marker": 85.7,
+        "cue_dbfs": -29.576,
+        "cue_vs_music_db": -2.262,
+        "cue_vs_bed_db": -2.958,
+        "cue_vs_bed_350_4500_hz_db": -2.221,
+        "cue_vs_rest_db": -4.377,
+        "cue_vs_rest_350_4500_hz_db": -7.629
+      },
+      "after": {
+        "cue_marker": 98304,
+        "signal_onset": 98730,
+        "onset_ms_from_marker": 9.7,
+        "cue_dbfs": -25.075,
+        "cue_vs_music_db": 8.585,
+        "cue_vs_bed_db": 6.392,
+        "cue_vs_bed_350_4500_hz_db": 3.674,
+        "cue_vs_rest_db": 2.107,
+        "cue_vs_rest_350_4500_hz_db": 0.669
+      }
+    },
+    "deposit_fuel": {
+      "before": {
+        "cue_marker": 241664,
+        "signal_onset": 241738,
+        "onset_ms_from_marker": 1.7,
+        "cue_dbfs": -27.631,
+        "cue_vs_music_db": -1.965,
+        "cue_vs_bed_db": -3.239,
+        "cue_vs_bed_350_4500_hz_db": -4.392,
+        "cue_vs_rest_db": -3.239,
+        "cue_vs_rest_350_4500_hz_db": -4.392
+      },
+      "after": {
+        "cue_marker": 204800,
+        "signal_onset": 204874,
+        "onset_ms_from_marker": 1.7,
+        "cue_dbfs": -23.131,
+        "cue_vs_music_db": 7.215,
+        "cue_vs_bed_db": 5.29,
+        "cue_vs_bed_350_4500_hz_db": 3.144,
+        "cue_vs_rest_db": 5.29,
+        "cue_vs_rest_350_4500_hz_db": 3.144
+      }
+    }
+  },
+  "final_peaks_dbfs": {
+    "field": -5.381,
+    "fuel": -7.61
+  },
+  "fuel_landing_game_seconds_after_pry": 0.3,
+  "valid_bank_direct_cues": 62,
+  "valid_aliases": 31,
+  "bank_failures": [],
+  "gain_controls": {
+    "measurements": {
+      "duck_db": -4.5,
+      "restored_delta_db": 4.94768270797863e-08
+    },
+    "passed": {
+      "ambience slider remains exact": true,
+      "effects slider remains exact": true,
+      "music disabled throughout event": true,
+      "music slider works during duck": true,
+      "rapid music duck": true,
+      "restored user music level": true
+    }
+  },
+  "hashes": {
+    "before/Output.flac": "e2f7efe817719945d78b76e72ca47831e517d8cb1177cde1154a3125e958fed6",
+    "before/markers.json": "fc8eae876848ad9e14cc1c30a1d4cc5cdb0c4419cb5589bf03ed52c7312c7a15",
+    "before/masking.json": "8bcb41c9e3f42d7b0691dd18dfec005a217c01744f96d0262c5a84efb128980a",
+    "final/Output.flac": "650ee97ef0bd0ac21f9342d4098f8d7374eb5038bcd74a20cee4bc1eb378e5a6",
+    "final/markers.json": "b84bf5579488c9b92f158275a67ece88977ea28b49a30f2de10d171c51dec5ee",
+    "final/masking.json": "fe2c392edad67eca8da87a282695c6c250e4da3fff24572d0b0f7328774bfaf0",
+    "fuel-before/Output.flac": "2532ff8e5b841e293fb6ec96ca92f65e1be4194d0b82320c388c35a2a4a7943b",
+    "fuel-before/markers.json": "6c9e6c96d9a13e62bbf8280360462f9ff9c691c0c724505958864dc44ff84448",
+    "fuel-before/masking.json": "3047fc3961640a977c6f0b9f78fbf079cd93fdd00680e6831ea813555b87c6cb",
+    "fuel-after/Output.flac": "59adb256a5781282b64106e9976421749a709f1a8b7111799e88e4cf1556fd3c",
+    "fuel-after/markers.json": "7c053f8581903e06700f10733d675af88a68fbf1fe338c58a40fd135eb8b476e",
+    "fuel-after/masking.json": "ae3b818e5b068c7f297d7877cefc148ed3a29d075e0737fbcb2b94f78b995559"
+  }
+}

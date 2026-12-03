@@ -1,0 +1,164 @@
+{
+  "source": "pine@-10800,10400",
+  "earned_upgrade": true,
+  "standing": {
+    "tick": 2,
+    "native_frame": 107,
+    "tool_count": 10,
+    "visible_axes": 10,
+    "displayed_stage": "rooted",
+    "tilt_radians": 0.0,
+    "visible_pack_bundles": 0
+  },
+  "three_accepted_impacts": [
+    {
+      "movie_process": 124,
+      "record": {
+        "event": "impact_wood",
+        "source_id": "pine@-10800,10400",
+        "t": 4.1,
+        "x": -10.76,
+        "z": 10.45
+      },
+      "tick": 35
+    },
+    {
+      "movie_process": 135,
+      "record": {
+        "event": "impact_wood",
+        "source_id": "pine@-10800,10400",
+        "t": 4.483,
+        "x": -10.75,
+        "z": 10.45
+      },
+      "tick": 58
+    },
+    {
+      "movie_process": 153,
+      "record": {
+        "event": "impact_wood",
+        "source_id": "pine@-10800,10400",
+        "t": 5.083,
+        "x": -10.75,
+        "z": 10.44
+      },
+      "tick": 94
+    }
+  ],
+  "progressive_tilt": {
+    "tick": 124,
+    "native_frame": 168,
+    "tool_count": 10,
+    "visible_axes": 10,
+    "displayed_stage": "falling",
+    "tilt_radians": 0.679976642131805,
+    "visible_pack_bundles": 2
+  },
+  "terminal_tilt": {
+    "tick": 138,
+    "native_frame": 175,
+    "tool_count": 10,
+    "visible_axes": 10,
+    "displayed_stage": "falling",
+    "tilt_radians": 1.4099999666214,
+    "visible_pack_bundles": 4
+  },
+  "cleared_and_yielding": {
+    "tick": 146,
+    "native_frame": 179,
+    "tool_count": 10,
+    "visible_axes": 10,
+    "displayed_stage": "credited",
+    "tilt_radians": 1.4099999666214,
+    "visible_pack_bundles": 4
+  },
+  "airborne_loot": {
+    "tick": 156,
+    "native_frame": 184,
+    "tool_count": 10,
+    "visible_axes": 10,
+    "displayed_stage": "credited",
+    "tilt_radians": 1.4099999666214,
+    "visible_pack_bundles": 4
+  },
+  "distinct_ground_tokens": {
+    "wood-118": [
+      -10.4328756332397,
+      0.0,
+      10.7092237472534
+    ],
+    "wood-119": [
+      -11.3924083709717,
+      0.0,
+      10.6143655776978
+    ],
+    "wood-120": [
+      -10.715765953064,
+      0.0,
+      9.92744827270508
+    ]
+  },
+  "matched_carry_flights": [
+    {
+      "token": "wood-118",
+      "sequence": 20,
+      "first_sample_tick": 166,
+      "first_native_frame": 189,
+      "origin": [
+        -10.4328756332397,
+        3.6739405577555e-17,
+        10.7092237472534
+      ],
+      "origin_distance_xz": 0.0,
+      "landing": {
+        "bundles": 1,
+        "kind": "wood",
+        "process": 197,
+        "sequence": 20,
+        "tick": 182,
+        "to": "carry"
+      }
+    },
+    {
+      "token": "wood-120",
+      "sequence": 21,
+      "first_sample_tick": 172,
+      "first_native_frame": 192,
+      "origin": [
+        -10.715765953064,
+        3.6739405577555e-17,
+        9.92744827270508
+      ],
+      "origin_distance_xz": 0.0,
+      "landing": {
+        "bundles": 1,
+        "kind": "wood",
+        "process": 200,
+        "sequence": 21,
+        "tick": 188,
+        "to": "carry"
+      }
+    },
+    {
+      "token": "wood-119",
+      "sequence": 22,
+      "first_sample_tick": 176,
+      "first_native_frame": 194,
+      "origin": [
+        -11.3924083709717,
+        3.6739405577555e-17,
+        10.6143655776978
+      ],
+      "origin_distance_xz": 0.0,
+      "landing": {
+        "bundles": 1,
+        "kind": "wood",
+        "process": 202,
+        "sequence": 22,
+        "tick": 191,
+        "to": "carry"
+      }
+    }
+  ],
+  "all_frames_unbroken": true
+}

@@ -1,0 +1,120 @@
+{
+  "task_id": "T09",
+  "candidate_commit": "e94f396f307e71d5e681772a6c2368f97391882a",
+  "project_tree": "ada64caed25efd4c801e0a3c30904e2830ae9f36",
+  "registry_source_commit": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+  "resource_actor_contract": {
+    "introduced_resource_ids": [],
+    "resource_ids_covered": [
+      "wood",
+      "stone",
+      "metal",
+      "fuel"
+    ],
+    "actor_keys_covered": [
+      "player_lead",
+      "core_human_companion",
+      "rescued_survivor_helper"
+    ],
+    "animation_profiles_covered": [
+      "human_player_chop",
+      "human_player_mine",
+      "human_player_dismantle"
+    ],
+    "animation_delta": true,
+    "registry_hashes": {
+      "resource_action_registry": "8e9feba3a92972b10ac7dc8589e43bd0f988c2981ffe0fcace2edb1100e3bd9d",
+      "actor_capability_matrix": "f319469be543267c6a21988d6b23f915550bd01c7d8513516b7410915680b1bf",
+      "animation_action_matrix": "57df079f213a88e58b87e01aa7b520ca2fe4d98a41368307fdbba433a57d46e5"
+    }
+  },
+  "playable_rigs": {
+    "1": {
+      "path": "assets/characters/Character1Fresh.glb",
+      "sha256": "639be377fe8d492370ff1e636ede6003f72b412addcdd769776f20c485b3b5e4"
+    },
+    "2": {
+      "path": "assets/characters/Character2Compact.glb",
+      "sha256": "6db93b6848b0b55090347e4679086e76efc36056ff164a5b0fe5d653b2b7d640"
+    },
+    "3": {
+      "path": "assets/characters/Character3Compact.glb",
+      "sha256": "07334aec518f0edec55eb8b87bdc7564cd7cb59f0376a3bd6259d2e195c3ed82"
+    },
+    "4": {
+      "path": "assets/characters/Character4Compact.glb",
+      "sha256": "a6d1e9ce727d60513211606e8208c5ebdc4b4793e383ccdade1464e9d681ea2f"
+    }
+  },
+  "active_beta_bindings": {
+    "player_lead": {
+      "variants": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "natural_weapon": "axe",
+      "attachment": "shared_orbit_slots",
+      "combat_weapon": "axe",
+      "fuel_interaction": "contextual salvage pry using the existing physical donor and hand fit",
+      "source": [
+        "field_opening.gd",
+        "weapon_orbit.gd",
+        "field_fuel_salvage.gd",
+        "field_player_wardrobe.gd"
+      ],
+      "evidence": [
+        "Shipping-art-120Hz.json",
+        "Salvage-boundaries.json",
+        "Current-harvest-reentry.json",
+        "Native-4K60/Fuel-art-native-4K60.json",
+        "../Fuel-rig-and-cargo/Orbit.json"
+      ]
+    },
+    "core_human_companion": {
+      "current_compatibility": "Optional Character 1 appearance for the paid survivor, available with a different selected lead",
+      "natural_tools": {
+        "wood": "two-handed axe",
+        "stone": "two-handed pickaxe"
+      },
+      "source": [
+        "field_survivor.gd",
+        "field_companion_motion.gd"
+      ],
+      "evidence": [
+        "../Fuel-rig-and-cargo/Transfer-and-compatibility.json",
+        "../Forester-grip-and-return/Independent-review.md"
+      ],
+      "final_motion_owners": [
+        "T31",
+        "T59",
+        "T60",
+        "T61"
+      ]
+    },
+    "rescued_survivor_helper": {
+      "current_compatibility": "Default paid forester with a two-handed axe and pickaxe",
+      "source": [
+        "field_survivor.gd",
+        "forester_harvest_pose.gd",
+        "forester_tool_staging.gd"
+      ],
+      "evidence": [
+        "../Fuel-rig-and-cargo/Transfer-and-compatibility.json",
+        "../Forester-grip-and-return/Independent-review.md"
+      ],
+      "final_motion_owners": [
+        "T23",
+        "T31"
+      ]
+    },
+    "additional_existing_resource_ids_in_runtime": [
+      "slate",
+      "coal"
+    ],
+    "owner_rule": "Playable Characters 1\u20134 use orbiting weapons. NPC survivors use their two-handed tool set.",
+    "scope": "This binds the current Godot field profiles and gameplay proofs to the T09 registry. The old single tool field for stone and metal predates the current owner-directed playable orbit and NPC pickaxe split. The rule applies to the current role-specific runtime binding."
+  },
+  "scope": "Declared resource and actor compatibility coverage. Independent full-scope motion evidence and final approval have their own gates."
+}

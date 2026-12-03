@@ -1,0 +1,115 @@
+{
+  "runtime": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "normal_view": "1280x720, default camera and motion, left touch stick.",
+  "conventions": "60 physics ticks/s and 30 rendered frames/s. Frame and tick numbers are absolute ordinals within the run.",
+  "published_source_video_clips": "5bf3e9523aa684310de0f216302fc6f5c799d425",
+  "danger": {
+    "same_actual_attacker": "Living ordinary hostile wolf 854, player primary target. The default local thin health bar remains present.",
+    "look_and_signal": "Hollow pursuit mark when tracking, outlined exclamation triangle while braced or before a committed bite resolves. Main HUD changes to Wolf attacking. Damage transaction adds actual numeric loss, reduces role health and (in this normal setting) briefly tints the scene. No manual attack prompt.",
+    "attack_1_escaped": {
+      "events_in_order": "Brace/visible triangle tick 12 (frame 112); launch with triangle tick 40 (frame 126); first settled shape tick 54 (frame 133); recovery tick 60 (frame 136). 28 ticks or 0.467 s from brace to launch.",
+      "elapsed_steering": "22 actual pointer-0 movements in input interval; character travels 3.8525 m, net 3.5277 m.",
+      "actual_outcome": "Player ran clear of the lunge. No injury transaction and HP remains 30. The HUD and local marker return to pursuit/recovery state."
+    },
+    "attack_2_lands": {
+      "events_in_order": "Brace tick 123; marker first rendered at sample tick 124 (frame 168); launch at tick 151 (frame 182); hit and numeric −4 at tick 164 (frame 188); recovery at tick 172 (frame 192). 28 ticks or 0.467 s from brace to launch; 41 ticks or 0.683 s from brace to actual wound.",
+      "elapsed_steering": "25 actual pointer-0 input events; character travels 3.0329 m, net 0.7508 m while turning back.",
+      "actual_outcome": "Bite physically lands when the player remains in the path. HP30 changes to 26 exactly once; triangle returns to the pursuit mark and a separate −4 is shown."
+    },
+    "locked_comparison": "B 00:28 pale hostile and compact floating health strip; B 00:16–00:24 supplies actual hostile and encounter motion language. T09 rules require readable danger and feedback and specify no fixed attack telegraph duration.",
+    "continuous_raw_playback": "Lossless chronological excerpts have 34 and 38 frames and preserve the decoded original viewing-file RGB plus stereo samples. Both excerpts are part of the same recorded South route. Exact ledger and both continuous excerpts are retained alongside the model-visible images."
+  },
+  "continuous_ordinary_routes": {
+    "south": {
+      "frames": 791,
+      "duration_seconds": 26.366666666666667,
+      "passed_gameplay_checks": 48,
+      "timings": {
+        "first_pickup": [
+          68,
+          140
+        ],
+        "first_attack_warning": [
+          12,
+          112
+        ],
+        "first_damage": [
+          164,
+          188
+        ],
+        "first_partial": [
+          1218,
+          715
+        ],
+        "first_final": [
+          1254,
+          733
+        ],
+        "first_combined_pickup_and_choice": [
+          250,
+          231
+        ]
+      },
+      "gathered_then_deposited_bundle_units": {
+        "stone": 6,
+        "wood": 27
+      },
+      "source_return_timings": {
+        "pine@-10800,10400": {
+          "empty": 146,
+          "returned": 446
+        },
+        "starter-stone": {
+          "empty": 634,
+          "returned": 934
+        }
+      },
+      "physical_route": "Continued gathering at quarry after reading Pack"
+    },
+    "east": {
+      "frames": 1235,
+      "duration_seconds": 41.166666666666664,
+      "passed_gameplay_checks": 42,
+      "timings": {
+        "first_pickup": [
+          128,
+          170
+        ],
+        "first_attack_warning": null,
+        "first_damage": null,
+        "first_partial": [
+          2110,
+          1161
+        ],
+        "first_final": [
+          2146,
+          1179
+        ],
+        "first_combined_pickup_and_choice": [
+          130,
+          171
+        ]
+      },
+      "gathered_then_deposited_bundle_units": {
+        "fuel": 1,
+        "metal": 8,
+        "stone": 6
+      },
+      "source_return_timings": {
+        "world1/4/-1/metal/0": {
+          "empty": 94,
+          "returned": 394
+        }
+      },
+      "physical_route": "Returned directly after reading Pack"
+    }
+  },
+  "adaptive_digital": {
+    "views": 60,
+    "scope": "digital UI and active field visibility",
+    "danger_and_damage_readouts": 60,
+    "compass_over_contact": 0,
+    "cover_or_overlap": 0,
+    "subjects_outside": 7
+  }
+}

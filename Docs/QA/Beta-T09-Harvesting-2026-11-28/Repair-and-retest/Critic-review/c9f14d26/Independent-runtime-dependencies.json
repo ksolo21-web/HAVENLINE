@@ -1,0 +1,338 @@
+{
+  "candidate": "c9f14d268c480e4f07e519877b90e1c7fa20768f",
+  "changed_runtime_motion_call_sites_read": {
+    "field_camp_layout.gd": "Existing route calculation now returns the whole path for the compass, with the previous next-waypoint behavior derived from that path.",
+    "field_context.gd": "Adds a watch on the selected already-registered source and real impact timestamps for truthful wording. No change to the existing action selector or damage input.",
+    "field_encounters.gd": "Danger summary retains the existing pursuit intent through the temporary guard pose. AI movement and attack timing are unchanged.",
+    "field_opening.gd": "After an already accepted player hit, the exact struck natural source gains a local presentation timestamp; existing damage, contact, drop, inventory and motion statements remain unchanged.",
+    "field_survivor.gd": "Two impact events carry the same struck node to the evidence recorder. Motion, targeting, scheduling and grip logic remain byte-equal."
+  },
+  "delta_from_superseded_adaptive_runtime": {
+    "field_navigation.gd": {
+      "after": "63ba842d3ecda9d7e76f63bae560a32748adc14d",
+      "before": "892633744ecfe9f1f72a4f89a832b2975a6e7892"
+    },
+    "tests/qa_camp_layout.gd": {
+      "after": "0599455d61068626fda7aa16cb3e1c247d47d23e",
+      "before": "8ca9baa6d38143f9b37b0954a10236231e6e1576"
+    },
+    "tests/qa_field_clarity.gd": {
+      "after": "07f50fe556a924fc8946b4d1702a9c41e48895a4",
+      "before": "8d1a5f945fc9f5db587951553fa940f9d10167c9"
+    }
+  },
+  "delta_from_superseded_danger_runtime": {
+    "field_encounters.gd": {
+      "after": "c27f3991929a9cc76a9010262d8fc0ba3a23a0f9",
+      "before": "a787c5538a2f408a559152235a3c9013cb1795c1"
+    },
+    "qa_world_combat.gd": {
+      "after": "b62a2e258d3f76c7214be9b965f023802bd7d5f3",
+      "before": "62f70efa48941d3a88806d64f335e8d05629c459"
+    }
+  },
+  "delta_from_superseded_edge_runtime": {
+    "field_context.gd": {
+      "after": "36de62a8bfdf9dfe3a725d3a7070c3b0e672cf15",
+      "before": "a724bc2d68b83cfd0191a194a0a30f83d42ab8e5"
+    },
+    "field_opening.gd": {
+      "after": "e3ba46d33cd7c18a881f570cf775d1e2f54bcca4",
+      "before": "869f0906e28fd7bbcacffdaff8d863bb63fd0bdd"
+    },
+    "tests/qa_field_clarity.gd": {
+      "after": "c6f10177c4b1d691b86b8fed8469fca763436c5f",
+      "before": "07f50fe556a924fc8946b4d1702a9c41e48895a4"
+    },
+    "tests/qa_gather_reach.gd": {
+      "after": "6e7624f8a05ba7d290d91ed9984034b2004270cb",
+      "before": null
+    }
+  },
+  "exact_unchanged_motion_asset_and_scene_bindings": {
+    "assets/characters/Character1.glb": {
+      "git_blob": "9d11c756195ffaac649b7f4c01d80f29d50dfec1",
+      "sha256": "159df47cd74d911999877a563b9714c9f5127288895aa04cdf34a68308940d11"
+    },
+    "assets/characters/Character1Fresh.glb": {
+      "git_blob": "36d97da29a7000c6e4d9c0d86df40ee3bb956b1c",
+      "sha256": "5f035024f31d1a9f6beb60dc0dba8dd3ccfd2a0a4dfc262035d2a15656bacb69"
+    },
+    "assets/characters/Character1Fresh.glb.import": {
+      "git_blob": "21aad233030d51a45fca997f34564e8aa5db2e1f",
+      "sha256": "1a11933f554d90a60039f1207c1dd48e5570e3b2efeb401eb8ef2baffdc22268"
+    },
+    "assets/characters/Character1_cartoon_character_3d_model_basecolor.jpg": {
+      "git_blob": "c072a5fc29beeab2a8ce0d152d63407511359f9c",
+      "sha256": "c9eff9b491226d56bdb9347760984b73cf3379f688dd4bf7629f3a2208387595"
+    },
+    "assets/characters/Character1_cartoon_character_3d_model_normal.jpg": {
+      "git_blob": "fc2e1676e56a565f63a05c5e88a298879e855773",
+      "sha256": "507b709505592267f92d95b3fd0517c5f5267296114b14643a3b8ebf071aa24d"
+    },
+    "assets/characters/Character1_cartoon_character_3d_model_rm.jpg": {
+      "git_blob": "6ecd04784ce2d193528479b8ab1aa3394f903cc2",
+      "sha256": "27a5e4b3ae8335ce637a0fc0a2a0e1d9e02a34a4f88a72928bbc73f351667617"
+    },
+    "assets/characters/Character2Compact.glb": {
+      "git_blob": "0814eae6eebd0af1f6a28282dbe092d1939644dc",
+      "sha256": "6db93b6848b0b55090347e4679086e76efc36056ff164a5b0fe5d653b2b7d640"
+    },
+    "assets/characters/Character2Compact.glb.import": {
+      "git_blob": "8162a678a9f26dcb1c8297a4faaebb9b9f76e13b",
+      "sha256": "56842ed0c6a2caa13a41c825a54c29889eca41bac27b88cbf0d10b04be39b1a4"
+    },
+    "assets/characters/Character2Compact_0.jpg": {
+      "git_blob": "f3fe5c76480cacc71cdeacc274523868514a877f",
+      "sha256": "9ddd7f7a7a6c3ef86ce151bfb63d53a44635b6cae0d9aece4bae13a061b92b0c"
+    },
+    "assets/characters/Character2Compact_0.jpg.import": {
+      "git_blob": "8dd317ad430b3850e07accd97789792b5c224b66",
+      "sha256": "0fcbe04824d6ef5b4cca71692f4e9810b932075c4e2d673af8456ed39e010487"
+    },
+    "assets/characters/Character2Compact_1.png": {
+      "git_blob": "84f96a96b14a21bb5a4c1097b3587eaf7b068b66",
+      "sha256": "e5bdbea804a8037db2cfd343b67288f676b8c021ee36e84818f39e4204d0d88b"
+    },
+    "assets/characters/Character2Compact_1.png.import": {
+      "git_blob": "2f895d962b9be4cccea67072312efddb21a6d169",
+      "sha256": "de21c4649e2fda99642671438bf9658760f32d623c022bac17bd647dfabc26e8"
+    },
+    "assets/characters/Character2Compact_2.png": {
+      "git_blob": "230146019718c4c63e3806249bddc0472650d9ac",
+      "sha256": "55d1323f77892eb61268ad15036b60245c2eab9570486a9181107f311ea1267c"
+    },
+    "assets/characters/Character2Compact_2.png.import": {
+      "git_blob": "beea95f7f875cf1cf33be953fa2609c35d100b39",
+      "sha256": "754ea0698cce05a5c9f8df10fad9283ab7715ae64827073d21d7cfddabba83f5"
+    },
+    "assets/characters/Character3Compact.glb": {
+      "git_blob": "9e8391042b167ac7d12b8f1784d3f3a6cf3eb211",
+      "sha256": "07334aec518f0edec55eb8b87bdc7564cd7cb59f0376a3bd6259d2e195c3ed82"
+    },
+    "assets/characters/Character3Compact.glb.import": {
+      "git_blob": "fa939402b20e113df6ed588584bb6e1391b64444",
+      "sha256": "1cfad1d6b416439f32a6d1fbc11e2bcaba5d9d9812da2af27e80dcb93137a39b"
+    },
+    "assets/characters/Character3Compact_0.jpg": {
+      "git_blob": "e8678c7b785506b6a90cf33f93304bf0fa0f39a1",
+      "sha256": "34777fec890779f37dac859c26e9135f366529ce15f12b2628fbfbf7b6a81549"
+    },
+    "assets/characters/Character3Compact_0.jpg.import": {
+      "git_blob": "1cb06a264567ae908bde4845846ed9cb8b664da6",
+      "sha256": "9064fe89e35f0b5fbe7a1ddd950915f282c69a11fc9d9fa2a6748fae7e5cfaca"
+    },
+    "assets/characters/Character3Compact_1.png": {
+      "git_blob": "da4dfd27436a5c82a786a5b6ce0365aa2451bd34",
+      "sha256": "5412fbad0b1d059cf0298a7927745986bd1d83e5d8d782cf9e4ee36a731eba22"
+    },
+    "assets/characters/Character3Compact_1.png.import": {
+      "git_blob": "06b83ec9bfd0bbcd855770d39a0200af8b26610e",
+      "sha256": "933b1880d1c08e2e16f2eb48f8d46639b1ace207006e6accb683241034b59088"
+    },
+    "assets/characters/Character3Compact_2.png": {
+      "git_blob": "d71a6297cc393079eeeb75159f785caa23d0fa0d",
+      "sha256": "d7a5449bf3803318759d19743edf294a733ff788aa7c7194738fcd32dc9d2a1b"
+    },
+    "assets/characters/Character3Compact_2.png.import": {
+      "git_blob": "e5388ec008ed7ccf88893a4f958537ea849351e7",
+      "sha256": "a32a8c56ba3088f09a21c0eaa3891db8435f39a9e679dfbe03ea2b3c9056480d"
+    },
+    "assets/characters/Character4Compact.glb": {
+      "git_blob": "a1f609208e5318fba650b905f8ea1c7908d9f575",
+      "sha256": "a6d1e9ce727d60513211606e8208c5ebdc4b4793e383ccdade1464e9d681ea2f"
+    },
+    "assets/characters/Character4Compact.glb.import": {
+      "git_blob": "2845b04dc122af5c2a1078e3897bff52e263d842",
+      "sha256": "3388d670406c4af0521b3b261e43f5a0042c941822533076887d6e102ac55f3c"
+    },
+    "assets/characters/Character4Compact_0.jpg": {
+      "git_blob": "fe6fb5f105d217c339cb819f74f80b1625dc4956",
+      "sha256": "5bce4fefb68aceaf7c61255f7b2ce3d1de3a9a6a909c6d2c3af34c3abec2c2d2"
+    },
+    "assets/characters/Character4Compact_0.jpg.import": {
+      "git_blob": "7c6bf6daf8acb129e26ef9c7fb812e686fd5ae09",
+      "sha256": "6bd4558e1f5b5a6319e907ea8874dfb7e9aedf5a9ee7455f20cae91195425c2a"
+    },
+    "assets/characters/Character4Compact_1.png": {
+      "git_blob": "db947a5fa60dc1293c682c921c08e798f345378b",
+      "sha256": "488c50b668cc01709f7a5e50ba77b7d67bd20d091fa68a5c48c237955e4eab02"
+    },
+    "assets/characters/Character4Compact_1.png.import": {
+      "git_blob": "c03f18e1249134e9f175542c343809a8713560b6",
+      "sha256": "3592f0651ca2c6e3005e94741c3c0e4e9532f8c4b1367f1d15f5f384f477a443"
+    },
+    "assets/characters/Character4Compact_2.png": {
+      "git_blob": "83130a06f8e2905191ba04f8079cc026ccec9047",
+      "sha256": "a09f7505280d009870a634c814c80bfc9e08005b8263365da96aa227955b859a"
+    },
+    "assets/characters/Character4Compact_2.png.import": {
+      "git_blob": "474c3e86bf42d25a20599ef8863623de4bed8ea6",
+      "sha256": "d9e2271175c70059b565659da66aef3179224b55e17282bbe93861febb5310fa"
+    },
+    "assets/characters/character1_sockets.json": {
+      "git_blob": "e075b7bb6cb824a853e3b81b4bdadd6fc9f886bb",
+      "sha256": "0ea40afc2b5ac940efbca1510d3fc4df5926c58a94ba0df5a60081debd8646e2"
+    },
+    "assets/fuel_salvage/pry.glb": {
+      "git_blob": "e710ed74708a9d0e09907fccdd1a10a52dda3353",
+      "sha256": "1da56cc25e36a6ffceb3c212aa657137b635a83ce0bda2fb620c54d816703f66"
+    },
+    "assets/tools/axe-field-grip.glb": {
+      "git_blob": "5671a2a09232258731f141db9f0d2476af08cfd2",
+      "sha256": "f168b18ad31bc500d39808e63a9fadf14a2e85b23090e6dea60ef64c3646cecc"
+    },
+    "assets/tools/axe-meshy.glb": {
+      "git_blob": "2b50d1ddf8f10afb3dd96ab67d2f405caf4aeea3",
+      "sha256": "a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064"
+    },
+    "assets/tools/axe.glb": {
+      "git_blob": "9d7ab5e3cbb42f64b3ce0451e6e5171954dc172e",
+      "sha256": "79a3c9e4d31c609f0dc552b8810ab4061256def22e2eb9e4cefc3c1a33f3677e"
+    },
+    "assets/tools/pickaxe-meshy.glb": {
+      "git_blob": "fb1a38fe4e39ea2bb1e8dc9b1d47036ea58f0e60",
+      "sha256": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623"
+    },
+    "assets/tools/pickaxe.glb": {
+      "git_blob": "f6e12004a1bcc261df842f3dc758fdabd4cd269f",
+      "sha256": "56494ab63e5b35257f619059af9038227b6350a9584bc2122315558e3de469c6"
+    },
+    "field_camera.gd": {
+      "git_blob": "5c907143febfedbaa9b63c2aa31f76cfc5608881",
+      "sha256": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969"
+    },
+    "field_carry.gd": {
+      "git_blob": "f6c3da4b4291eb6dec42ab3297f9f1a92e1c3fcd",
+      "sha256": "91d46d406ba64e2f36ef90bac4d4f158a466138871c82028fded2d395e435b42"
+    },
+    "field_character_motion.gd": {
+      "git_blob": "50d8c391a18e60654a972a7fea19ece7e98698b5",
+      "sha256": "f343196a45fab903a080588ac3f6f1b66d17c8efce93d6edb9eeb034be830fac"
+    },
+    "field_companion_motion.gd": {
+      "git_blob": "f5aeebd044d1e577122eef6d0144f04475418cf0",
+      "sha256": "04f4b564a148a81ece05164d01559ecdaebe631c4b9db998aecd3d43221f5ba4"
+    },
+    "field_fuel_salvage.gd": {
+      "git_blob": "933868d935b5013f6693d160f3c60819f77a4af7",
+      "sha256": "840f81d153c2cd7a6bb2e285654397c7719691a2446b85fcaf67861314f99b57"
+    },
+    "field_glove_clearance.gd": {
+      "git_blob": "58f814d382fba7a59cc443ea4dbc6e7dd382b382",
+      "sha256": "a111ead554469aa6a6f374df64117b060542419ae5cde7b45fdb4f35ecca4205"
+    },
+    "field_inventory.gd": {
+      "git_blob": "02ea8fb17ff724dbb870e336736731040fb77de6",
+      "sha256": "55e410fdc8c927986c7cb7012e5c553ded7cac1becac3d551b1b776c4840e49f"
+    },
+    "field_lifecycle.gd": {
+      "git_blob": "a814e6b9f19c376a6a29362e47325a87d9526c20",
+      "sha256": "8a94def15617c9c122e3f9d981a0bb5c8b260def968486bfee58650ab847232d"
+    },
+    "field_opening.tscn": {
+      "git_blob": "202546f4fbc2b51b383a95ca1b2338e6e83c1702",
+      "sha256": "3c96bf2883747ed3c9d3f7a5f9736d78b9804e39720cb0e27cee1b189eeabfc5"
+    },
+    "field_player_wardrobe.gd": {
+      "git_blob": "1834762110c8a0644ab2d34faed028dd12e6c2c6",
+      "sha256": "a382e6ab07d81ba7fd95af6bb6239d6fa9dcefaa7ba2d391eb864168a513f047"
+    },
+    "gait_motor.gd": {
+      "git_blob": "94809d302df460d921c4ba4516df7bcc3ee1f127",
+      "sha256": "a3937fc7b645949662ec103158feaa4f8a9eb4e61a32e06634fd6d84dc8ade89"
+    },
+    "orbit_locomotion.gd": {
+      "git_blob": "fee14e46bcb87e8aed616afc274135752eea6050",
+      "sha256": "ff9eeadfcb506c6e0e630936543e3c4f2b8ee4fddfc716a0ad2a125d8907414d"
+    },
+    "project.godot": {
+      "git_blob": "93d049d9d842a97e1ce1b2f8d5ef54c8878979fd",
+      "sha256": "c8a12b96cc7c2580b60d896965d77ac0c69dfeec1adcf8e2963710018b878137"
+    },
+    "resource_rock.gd": {
+      "git_blob": "72a4fd4dbba7befae9c2cc69fd1a2884c0144370",
+      "sha256": "f70949af47db0d3c5639c4c687c3e413cd3852dee26e195d1516df158fdc1089"
+    },
+    "resource_tree.gd": {
+      "git_blob": "fedc7e775edcac4119b828e36d5d4b4d96ca3b56",
+      "sha256": "ba45362120d803745a3866449564d32fcf760100e380753543710f77c4419aa2"
+    }
+  },
+  "matched_local_and_git_blobs": 978,
+  "predecessor": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+  "project_tree": "5f449a9f4540e0d106fdeadb5ad986b7efef2552",
+  "source_and_test_delta": {
+    "field_camp_dock.gd": {
+      "after": "e0bcf89d632ad30bbf9ff6d1eea18b745f126704",
+      "before": "a0d8db5ca72dad769d0cfba04dc3e0e939d426db"
+    },
+    "field_camp_layout.gd": {
+      "after": "c8aaec57cfd863001322619ce3de31abf678b3be",
+      "before": "b30dd56a52c293683bc202e721e6de9c4c367031"
+    },
+    "field_context.gd": {
+      "after": "36de62a8bfdf9dfe3a725d3a7070c3b0e672cf15",
+      "before": "a9aa0bce9fab52a7ef2ea342fd643794657d9067"
+    },
+    "field_depot.gd": {
+      "after": "b187bddf76adda422fe27d8482ec2d2da2037a97",
+      "before": "182866d5df592a15a949efc1bc851778c43da545"
+    },
+    "field_encounters.gd": {
+      "after": "c27f3991929a9cc76a9010262d8fc0ba3a23a0f9",
+      "before": "a787c5538a2f408a559152235a3c9013cb1795c1"
+    },
+    "field_hud.gd": {
+      "after": "9b659ace6b502ce0319dd67910901d5a26d1287c",
+      "before": "21383504a7217ecf198bb3cd6a0c5b78a2fd8aca"
+    },
+    "field_hud_objective.gd": {
+      "after": "f94d13ff1090a70f9af85450a2bc600ddfba5ae3",
+      "before": "8c22f7557481911e1e6b8e14da93a9a4c099b3f3"
+    },
+    "field_navigation.gd": {
+      "after": "63ba842d3ecda9d7e76f63bae560a32748adc14d",
+      "before": "5b60c5c99660d1acfa927bfc99270531f490871f"
+    },
+    "field_opening.gd": {
+      "after": "e3ba46d33cd7c18a881f570cf775d1e2f54bcca4",
+      "before": "375c8974d63c441296dd2ae416a860d27e17a145"
+    },
+    "field_survivor.gd": {
+      "after": "fd103bbe642f2db5eccddf5c1fa3ee7c83266cc4",
+      "before": "ec316d604030f885f438526d978d0512aef58337"
+    },
+    "qa_mining_return.gd": {
+      "after": "a05b8973608b5da3886301e2131150b98fb47637",
+      "before": "a77622d61c6f6e6ea50cc4ec20d9dfaa40fe04f0"
+    },
+    "qa_tree_return.gd": {
+      "after": "4ae8fc2ce610cff1439304ad18814dd9dc3f12c0",
+      "before": "41d6ef84e3caa0883264273a000b20cafa2b5a43"
+    },
+    "qa_world_combat.gd": {
+      "after": "b62a2e258d3f76c7214be9b965f023802bd7d5f3",
+      "before": "62f70efa48941d3a88806d64f335e8d05629c459"
+    },
+    "tests/qa_camp_layout.gd": {
+      "after": "0599455d61068626fda7aa16cb3e1c247d47d23e",
+      "before": "8ca9baa6d38143f9b37b0954a10236231e6e1576"
+    },
+    "tests/qa_field_clarity.gd": {
+      "after": "c6f10177c4b1d691b86b8fed8469fca763436c5f",
+      "before": null
+    },
+    "tests/qa_gather_reach.gd": {
+      "after": "6e7624f8a05ba7d290d91ed9984034b2004270cb",
+      "before": null
+    },
+    "tests/qa_warehouse_controls.gd": {
+      "after": "a80726fdf315a265436ff3e657c9195acdc759ad",
+      "before": "495a398d1a4f3960c87737da093133dc32a15bc0"
+    }
+  },
+  "superseded_adaptive_runtime": "fb9820fc3ae7b31acdb786d391ad2de2011d62ee",
+  "superseded_danger_runtime": "8b04c680ce64df552be16b4e9f9fa343c45653b5",
+  "superseded_edge_runtime": "df0bfdbd8fd3c2dcac606ca81f4db54d00979114"
+}

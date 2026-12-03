@@ -1,0 +1,10 @@
+# T09 route and accessibility evidence
+
+The correction binds gameplay commit `3083f56e7a578038b0fa2c36a3ba404a65e930dd` and project tree `a47b0d91aa80277e4fa1c35cafd237aa2d980082`. Every route event carries its own route ID, physics tick, native frame and exact elapsed playback fraction. Counts identify the observation and its denominator. The earlier specialist requests and verdicts remain unchanged. [Typed telemetry](Typed-c4-telemetry.json)
+
+- The simulated layout fixture shows threat and damage in 60 passing views out of 60, with zero failures. Seven center landmarks for an earlier quarry sit outside the safe rectangle during pinched defense. Six earlier quarry hits project beyond the canvas. The compass covers zero of 54 onscreen impact points and zero visible quarry geometry in the 55 views where it is present. These are digital checks under a staged defense fixture.
+- In South, the first wolf bite misses. The same wolf's next bite lowers HP from 30 to 26 at 2.700 seconds of South playback. The optional gather-or-store caption first appears at 4.133 seconds during a calm interval. Across 157 South samples that show this choice, zero also show an active threat or warning, and 74 have an active movement stick. The route continues to the quarry.
+- In East, there are zero recorded wolves, attacks and injuries. The first automatically landed ore is announced before the passive advice at 2.133 seconds. Across 89 East samples showing the choice, zero also show danger, and 15 have an active movement stick. The route heads to the Storehouse.
+- Both routes log zero input events on their first advice sample. The actual source makes the advice a touch-through label. Movement uses pointer 0. Pointer 2 opens and dismisses voluntary Pack and Storage inspection. The two films demonstrate the separate branches with no pickup confirmation prompt.
+
+The typed data reproduces the layout counts from six raw runs, reconciles the routes' own controller, gameplay, receipt and physical landings, and checks the raw verdict hashes. The original inputs and untouched reviewer results are preserved. [Rebuild script](rebuild-c4-telemetry.py)

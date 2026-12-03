@@ -1,0 +1,102 @@
+{
+  "checks": {
+    "a purchase retains the focus": true,
+    "active starter bank names its actual material": true,
+    "cargo continues to purchased house inside": true,
+    "cargo keeps real purchase and cost with one drawn and spoken bearing": true,
+    "cargo lane large UI 1.0x fold": true,
+    "cargo lane large UI 1.0x landscape": true,
+    "cargo lane large UI 1.0x square": true,
+    "cargo lane large UI 2.0x fold": true,
+    "cargo lane large UI 2.0x landscape": true,
+    "cargo lane large UI 2.0x square": true,
+    "closed gate immediately chooses other cargo path": true,
+    "danger outside preserves existing safety route": true,
+    "danger suppresses indoor cargo guidance": true,
+    "eligible loaded pack gives purpose before gate": true,
+    "empty pack keeps camp-gate guidance": true,
+    "explicit tracking wins": true,
+    "fuel retains separate work label": true,
+    "hostile focus retains priority": true,
+    "indoor path recomputes past movement threshold": true,
+    "loading area clears the return route": true,
+    "paid expansion invalidates old gate tail": true,
+    "pinned purchase bearing returns when cargo route clears": true,
+    "purposefully withdrawn load retains spending freedom": true,
+    "readable full cargo caption fold": true,
+    "readable full cargo caption landscape": true,
+    "readable full cargo caption square": true,
+    "relocated house invalidates gate tail": true,
+    "reopened nearer gate is immediate": true,
+    "second hit keeps threat fold": true,
+    "second hit keeps threat landscape": true,
+    "second hit keeps threat square": true,
+    "simultaneous visible accessible alerts fold": true,
+    "simultaneous visible accessible alerts landscape": true,
+    "simultaneous visible accessible alerts square": true,
+    "small indoor step reuses legal path": true,
+    "stationary gate-tail path reused across 120 updates": true,
+    "typed coal": true,
+    "typed metal": true,
+    "typed slate": true,
+    "typed stone": true,
+    "typed wood": true,
+    "unregistered focus cannot name another source": true
+  },
+  "observed": {
+    "after_expansion": {
+      "before": 2,
+      "build_count": 6,
+      "cached_revision": 3,
+      "caption": "Storehouse  10 m",
+      "gate": 0,
+      "layout_revision": 3,
+      "visible": true
+    },
+    "after_relocation": {
+      "before": "(-3.05, -3.45)",
+      "cached_revision": 4,
+      "caption": "Storehouse  13 m",
+      "layout_revision": 4,
+      "new": "(-3.75, -5.75)",
+      "persist_blocked": false,
+      "relocated": true
+    },
+    "fold": {
+      "damage_rect": "[P: (174.0, 96.0), S: (31.0, 27.0)]",
+      "screen": "(393, 873)",
+      "threat_rect": "[P: (25.0, 98.0), S: (106.0, 22.0)]"
+    },
+    "landscape": {
+      "damage_rect": "[P: (174.0, 96.0), S: (31.0, 27.0)]",
+      "screen": "(960, 600)",
+      "threat_rect": "[P: (25.0, 98.0), S: (106.0, 22.0)]"
+    },
+    "outdoor": {
+      "accessible": "Storehouse via camp gate, 10 metres, upper right on screen",
+      "carried": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 1
+      },
+      "danger": false,
+      "eligible": true,
+      "gate": 0,
+      "intent": {},
+      "label": "Storehouse  10 m",
+      "route_metres": 9.89165413379669,
+      "tier": 1
+    },
+    "square": {
+      "damage_rect": "[P: (174.0, 96.0), S: (31.0, 27.0)]",
+      "screen": "(720, 720)",
+      "threat_rect": "[P: (25.0, 98.0), S: (106.0, 22.0)]"
+    },
+    "stationary_compass_p95_us": 68
+  },
+  "source_commit": "fb9820fc3ae7b31acdb786d391ad2de2011d62ee"
+}

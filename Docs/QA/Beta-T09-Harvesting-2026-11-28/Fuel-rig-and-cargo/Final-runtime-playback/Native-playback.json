@@ -1,0 +1,71 @@
+{
+  "checks": {
+    "1": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    },
+    "2": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    },
+    "3": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    },
+    "4": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    }
+  },
+  "frames": 140,
+  "fit": {
+    "1": {
+      "contact_samples": 2,
+      "max_contact_error_m": 0.00634715100750327,
+      "max_palm_error_m": 5.96046447753906e-08,
+      "palm_samples": 51
+    },
+    "2": {
+      "contact_samples": 2,
+      "max_contact_error_m": 0.00705203553661704,
+      "max_palm_error_m": 5.96046447753906e-08,
+      "palm_samples": 51
+    },
+    "3": {
+      "contact_samples": 2,
+      "max_contact_error_m": 0.00669919513165951,
+      "max_palm_error_m": 9.5367431640625e-07,
+      "palm_samples": 51
+    },
+    "4": {
+      "contact_samples": 2,
+      "max_contact_error_m": 0.00681058317422867,
+      "max_palm_error_m": 9.5367431640625e-07,
+      "palm_samples": 51
+    }
+  },
+  "cargo_sha256": "fe3fee7ca27e48d3776ba1e5b71017ee76be914c6cfa59160ddee19d0927ce60",
+  "runtime": "cb3783a0240206f363c54912d88fa96c3545384f",
+  "ordinary_gameplay_sha256": "5e4c0f659741beacf6b9adb7d22d30c6902acca3c46f1dd548b6dc46d816f430",
+  "motion_sha256": "e20dd299c345d93a8bb84a4600dad440cfe7688d9cdf66e441ce43d83d8add4c",
+  "fuel_sha256": "2bd85366ee30e16c19432761500877058e217e3f632cbda8d08cba319c953ed6",
+  "baseline_runtime": "9a7846a01c47dc484ebfcebfc17f28ce4fe4a7ab",
+  "shader_sha256": "c87769b4bf11e0f5ac2d93a469f464820ec747b3f7cd9b6febabd80ef555f7a7",
+  "media": {
+    "width": 720,
+    "height": 416,
+    "r_frame_rate": "15/1",
+    "duration": "9.333333",
+    "nb_frames": "140"
+  },
+  "sha256": "c74fc8e9e31f660993f4caa9e800519b6980f04f14f6fb720b20da21271ad30a",
+  "setup": "Each playable lead approaches a live donor, completes a pry and recovery, starts the next cycle and cancels by moving away through actual joystick input. Repositioning between actors is omitted. The top row shows front, one profile and rear-quarter. The bottom row shows rear, opposite profile and front-quarter. Diagnostic cameras isolate the original live actor, tool and donor geometry."
+}

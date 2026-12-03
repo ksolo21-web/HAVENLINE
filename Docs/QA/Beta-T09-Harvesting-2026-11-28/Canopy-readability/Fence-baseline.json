@@ -1,0 +1,73 @@
+{
+  "accepted_target_hits": [
+    {
+      "seconds": 0.813333333333337,
+      "target": "HarvestStone",
+      "turn": 4
+    },
+    {
+      "seconds": 0.473333333333338,
+      "target": "HarvestStone",
+      "turn": 5
+    },
+    {
+      "seconds": 0.466666666666667,
+      "target": "HarvestStone",
+      "turn": 6
+    }
+  ],
+  "checks": {
+    "Moving onto open snow finds a reachable target": true,
+    "Normal touch arrives near the closed wall": true,
+    "The active orbit cannot debit a source through the wall": true,
+    "Three accepted turns deplete only the reachable material": true
+  },
+  "frames": 79,
+  "stages": [
+    {
+      "actor": "(8.1, 0.0, 2.48)",
+      "case": "out of range",
+      "frame": 4,
+      "orbit_active": true,
+      "select": "",
+      "strikes": 0,
+      "target": "(3.75, 0.0, 2.48)",
+      "tick": 14,
+      "tool": "axe",
+      "visible": true
+    },
+    {
+      "actor": "(5.610941, 0.0, 2.287285)",
+      "case": "solid wall blocks the active orbit",
+      "frame": 40,
+      "orbit_active": true,
+      "select": "",
+      "strikes": 0,
+      "target": "(3.75, 0.0, 2.48)",
+      "tick": 160,
+      "tool": "axe",
+      "visible": true
+    },
+    {
+      "actor": "(9.656166, -0.000754, 6.715869)",
+      "case": "reachable alternate source depleted",
+      "frame": 79,
+      "orbit_active": true,
+      "select": "grove@10520,8790",
+      "strikes": 3,
+      "target": "(8.45, 0.0, 6.48)",
+      "tick": 315,
+      "tool": "axe",
+      "visible": true
+    }
+  ],
+  "media": {
+    "width": 800,
+    "height": 450,
+    "r_frame_rate": "15/1",
+    "duration": "5.266667",
+    "nb_frames": "79"
+  },
+  "sha256": "bb63bd8eb2007ebceb4b958f0f30f1d41ff2575f83e5dc6a4fbf058d22100784",
+  "runtime": "9a7846a01c47dc484ebfcebfc17f28ce4fe4a7ab"
+}

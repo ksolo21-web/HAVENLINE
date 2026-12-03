@@ -1,0 +1,5 @@
+# Local wolf warning
+
+The reference-video lock, commit b80c61f13ba31bb0940792dd47976a8e2878dbf5, describes B 00:16–00:24 as large pale hostiles with health bars, attacks outside camp and a return to supply. The verified B 00:28 image (SHA256 3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18) shows a narrow green health strip attached to the creature near the upper-right edge. Independent reviewer confirmed those sources. No source establishes a specific pursuit or pre-bite glyph.
+
+The canonical C4 finding asked for a high-contrast indicator immediately signaling danger. This trial retains the health stripe’s fill, location and mounting. A hollow diamond and an outlined exclamation triangle use static light/dark geometry to distinguish an actual pursuing wolf from a committed bite. These symbols are a Havenline accessibility adaptation and retain the existing spoken attack warning. The visual state reads the actor’s current pursuit, target, health, bite and distance. It never triggers damage, clocks or sounds.

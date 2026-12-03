@@ -1,0 +1,82 @@
+{
+  "critic_id": "C3",
+  "candidate": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+  "passed": true,
+  "errors": [],
+  "record": {
+    "critic_id": "C3",
+    "provider": "unsloth/Qwen3.5-9B-GGUF",
+    "model": "Qwen/Qwen3.5-9B",
+    "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+    "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+    "runtime_release": "b10809",
+    "request_or_run_id": "local/specialist",
+    "candidate_hash": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+    "input_manifest_path": "Review/C3-input.json",
+    "input_manifest_hash": "9b23c630fd1eb4c54150b5b1794e4502f31642f3343f7e233e8ac021eaed565a",
+    "scores": {
+      "havenline_identity": 10.0,
+      "simple_context_controls": 10.0,
+      "physical_core_loop": 10.0,
+      "complexity_discipline": 10.0,
+      "world_response_readability": 10.0
+    },
+    "defects": [],
+    "coverage_complete": true,
+    "confidence": "high",
+    "independent_runtime": true,
+    "groups": [
+      {
+        "group": "complete-t09-source-and-loop",
+        "review": {
+          "observations": [
+            "The candidate demonstrates strict adherence to the 'one-joystick' philosophy. The control_state evidence confirms a single primary stick for movement, with pinch-to-zoom as the only secondary input. There is no evidence of button-heavy combat or complex manual inventory management.",
+            "The core physical loop (Gather -> Carry -> Deliver) is clearly visible in the loop_evidence. The 'normal_pinch_film' shows the player gathering resources (metal, stone, wood) and the 'dual_storage' section confirms the automatic transfer of these items to the warehouse upon arrival, fulfilling the 'Deliver' step.",
+            "The 'fuel_last_can' evidence shows a clear 'Gather' and 'Deliver' loop for fuel, with the can being ejected and the donor stock updating correctly. This validates the 'visible carry' and 'automatic interaction' aspects of the identity.",
+            "The 'optional_paid_companion' evidence shows that the companion works within the same physical constraints (penetration depth < 4.0mm), maintaining the 'simple context' philosophy even with added entities.",
+            "The 'field_danger_and_carry' section shows that combat (wolf encounters) is integrated into the loop without breaking the flow. The player takes damage ('real_bites') but the game state remains readable, and the loop continues (gaining resources). This supports the 'DEFEND' step of the permanent language without adding complexity."
+          ],
+          "defects": [],
+          "coverage_complete": true,
+          "confidence": "high",
+          "scores": {
+            "havenline_identity": 10.0,
+            "simple_context_controls": 10.0,
+            "physical_core_loop": 10.0,
+            "complexity_discipline": 10.0,
+            "world_response_readability": 10.0
+          }
+        },
+        "passed": true,
+        "errors": [],
+        "request_path": "Review/C3-specialist-retry/complete-t09-source-and-loop-request.json",
+        "request_sha256": "7ddc2916501ed27dfd3ad6d451b40fc6869447334eb69fa216aa6f276b8e8434",
+        "response_path": "Review/C3-specialist-retry/complete-t09-source-and-loop-raw.txt",
+        "response_sha256": "8f4128de649219616eba54098ad790bd374ce22d39787e4889295e93fcbc7444",
+        "lowest_score": 10.0
+      }
+    ],
+    "fatal_error": null,
+    "passed": true,
+    "task_id": "T09",
+    "reference_acceptance": {
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "phase": "final",
+      "scores_unrounded": true,
+      "score_averaging_used": false
+    },
+    "reference_sensitive_dimensions": [
+      "havenline_identity",
+      "simple_context_controls",
+      "physical_core_loop",
+      "complexity_discipline",
+      "world_response_readability"
+    ],
+    "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+    "status": "PASS",
+    "raw_output_path": "Review/C3-specialist-retry/raw-output.json",
+    "raw_output_hash": "3370caccc6564bb0329a83d55a0485ee08c11893e6079f3e054045b9c62196aa",
+    "approval_authority_granted": false
+  }
+}

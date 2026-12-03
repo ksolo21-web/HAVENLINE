@@ -1,0 +1,160 @@
+{
+  "scope": "QA-only correction for the public walk-up purchase of the camp cooker; all gameplay data and interaction tolerances are unchanged.",
+  "verified_at_utc": "2026-11-29T18:55:43.306853+00:00",
+  "inherited": {
+    "github_commit": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+    "commit_time_utc": "2026-11-29T15:52:20Z",
+    "project_tree": "06d0830006bdd5f32adbcc81cd53b3547fcfa35e",
+    "checked_project_blobs": 976,
+    "changed": [
+      "tests/qa_camp_layout.gd"
+    ],
+    "original_fixture_git_blob": "8ca9baa6d38143f9b37b0954a10236231e6e1576",
+    "obsolete_case": {
+      "log": "/dev/shm/t09-field-clarity/baseline-qa_camp_layout.log",
+      "log_sha256": "85d4c70101d4f814c476351babb36684556a94eff769d855f83888179e61ae7d",
+      "finished_utc": "2026-11-29T18:46:14.879890+00:00",
+      "checks_passed": 30,
+      "checks_total": 47,
+      "failures": [
+        "A customer pays for the real roast across the relocated fence",
+        "Cooker paid normally with the exact 120 wood and 80 stone",
+        "Meat handed off at relocated cooker produces a real meal",
+        "Model, guard, hopper, outfeed and both worker aprons move as a unit",
+        "Overlap rejected before it can persist",
+        "Warehouse owns the relocated cooker's entire delivered lot",
+        "camp_cooker committed by confirmation",
+        "camp_cooker picked by tapping its actual artwork",
+        "camp_cooker previews its physical destination",
+        "quarry_drill committed by confirmation",
+        "quarry_drill inputs, outputs and guard follow",
+        "quarry_drill picked by tapping its actual artwork",
+        "quarry_drill previews its physical destination",
+        "saw_bench committed by confirmation",
+        "saw_bench inputs, outputs and guard follow",
+        "saw_bench picked by tapping its actual artwork",
+        "saw_bench previews its physical destination"
+      ]
+    },
+    "diagnostic": {
+      "log": "/dev/shm/t09-cooker-approach/out/baseline-trace.log",
+      "log_sha256": "21e388b2e368a4e74a1f16e8b569c28efc4703ca5ee3c1fdb1e2a41268351e5c",
+      "release_target": "(0.55, 0.009, -3.86)",
+      "reached_target": false,
+      "paid": {
+        "stone": 0,
+        "wood": 0
+      },
+      "moving_samples_inside_printed_plot": [
+        36,
+        48,
+        84,
+        96,
+        132,
+        180
+      ],
+      "observed_rest": "(0.736475, 0.0, -3.268643)",
+      "observed_distance_to_printed_area_metres": 0.872503340244293,
+      "normal_pay_distance_metres": 0.72,
+      "collision_counts_for_crossing_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "routes": {
+      "live": {
+        "log": "/dev/shm/t09-cooker-approach/out/final-live.log",
+        "log_sha256": "f44c5d407b441e184d622cfb9b7d7f186e32d681d40f3495593899c898c883cc",
+        "finished_utc": "2026-11-29T18:53:46.861607+00:00",
+        "checks_passed": 48,
+        "checks_total": 48,
+        "failures": []
+      },
+      "cold": {
+        "log": "/dev/shm/t09-cooker-approach/out/final-cold.log",
+        "log_sha256": "42488f3e0a286a67c01b310557fb887b472d64ec5b7e9cf1e65421f11f35f4bb",
+        "finished_utc": "2026-11-29T18:53:59.109436+00:00",
+        "checks_passed": 4,
+        "checks_total": 4,
+        "failures": []
+      },
+      "tier": {
+        "log": "/dev/shm/t09-cooker-approach/out/final-tier.log",
+        "log_sha256": "614bfc033c7e6ef64d1727651af7e7ca9251e9744b71d717bfcd503807ef4094",
+        "finished_utc": "2026-11-29T18:54:15.245212+00:00",
+        "checks_passed": 4,
+        "checks_total": 4,
+        "failures": []
+      }
+    }
+  },
+  "current_shipping": {
+    "github_commit": "fb9820fc3ae7b31acdb786d391ad2de2011d62ee",
+    "commit_time_utc": "2026-11-29T18:52:14Z",
+    "project_tree": "f2de6f8eaed78e6527a882a4319b529b8fcb232c",
+    "all_977_project_blobs_binding": "/dev/shm/t09-clarity-verify/exact-source.json",
+    "binding_sha256": "0dc4297f040eafac370836de6afa75b74107fa88d5fc8f1c651ec065b89a840d",
+    "original_fixture_git_blob": "8ca9baa6d38143f9b37b0954a10236231e6e1576",
+    "native_project_unchanged": true,
+    "alternate_qa_entrypoint": "External --script /dev/shm/t09-cooker-approach/project/tests/qa_camp_layout.gd",
+    "routes": {
+      "live": {
+        "log": "/dev/shm/t09-cooker-approach/out/shipping-live.log",
+        "log_sha256": "ead38617ca9a90973c7d27425b64551de63dc5efaded79fa032d59567001f98d",
+        "finished_utc": "2026-11-29T18:55:04.140530+00:00",
+        "checks_passed": 48,
+        "checks_total": 48,
+        "failures": []
+      },
+      "cold": {
+        "log": "/dev/shm/t09-cooker-approach/out/shipping-cold.log",
+        "log_sha256": "c6d790c842554f0c1b5b2bbfc143cc6d29198b749ecae0296aea77c73231bf31",
+        "finished_utc": "2026-11-29T18:55:18.732327+00:00",
+        "checks_passed": 4,
+        "checks_total": 4,
+        "failures": []
+      },
+      "tier": {
+        "log": "/dev/shm/t09-cooker-approach/out/shipping-tier.log",
+        "log_sha256": "54520ea2212ae21df3dc95336c5d6b90d01a9c799627da4c53555b8f866acf74",
+        "finished_utc": "2026-11-29T18:55:31.716145+00:00",
+        "checks_passed": 4,
+        "checks_total": 4,
+        "failures": []
+      }
+    }
+  },
+  "corrected_fixture": {
+    "file": "/dev/shm/t09-cooker-approach/project/tests/qa_camp_layout.gd",
+    "sha256": "6e26b9150c5e11ea0e403d7ce16340c4342d0e36d7b90c6d5131f59b1cf2ca1f",
+    "git_blob": "0599455d61068626fda7aa16cb3e1c247d47d23e",
+    "patch": "/dev/shm/t09-cooker-approach/out/Cooker-approach.patch",
+    "patch_sha256": "636a8deb0e8d3041001ba60dc1a8bed9596a88dca9eef2cf0492d37cb543d4ef",
+    "normal_paid_native": {
+      "at": "(0.310804, 0.0, -4.438298)",
+      "edge": 0.0,
+      "payment": {
+        "stone": 8,
+        "wood": 12
+      },
+      "progress": [
+        "center_hearth",
+        "expansion_1",
+        "storage_wood",
+        "storage_stone",
+        "storage_meat",
+        "expansion_2",
+        "camp_cooker"
+      ]
+    },
+    "additional_assertions": [
+      "Released normal touch joystick within 0.10 m of the printed plot before payment",
+      "Persisted exact wood and stone amounts are 12 and 8 logical units (120/80 displayed), in addition to preexisting single completion receipt and cooker availability."
+    ]
+  },
+  "method": "Godot 4.7.2 official at fixed 60 Hz, headless dummy audio. Same funds and prerequisite fixture as the original. The subject purchase uses real screen touch/drag and normal spending. The cold case is a separate engine process that reloads the prior live result; the tier case starts with its own clean profile. No candidate game edits, commits, reference changes or graphics jobs."
+}

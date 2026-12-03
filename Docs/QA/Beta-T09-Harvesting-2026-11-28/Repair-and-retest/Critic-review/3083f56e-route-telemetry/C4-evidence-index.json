@@ -1,0 +1,128 @@
+{
+  "candidate_commit": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "critic_id": "C4",
+  "items": [
+    {
+      "category": "gameplay_state",
+      "description": "South. First wolf brace with the local exclamation triangle beside its health bar. Player HP 30.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/01-South-first-brace-visible.png",
+      "sha256": "aa265ef14e89b3322ac0213274f2a994cc99875312092a75c861f0e647ea2931"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "South. Recovery from first bite. Danger has downgraded to Wolves nearby, the local mark changes and HP stays 30.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/02-South-first-bite-missed.png",
+      "sha256": "459b22ab691d88c1b92b7a84a599b1182b893ba2ea3039038282bf9ddb42f795"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "South. A later committed brace by that same wolf. Exclamation triangle returns and HP is still 30.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/03-South-second-brace-visible.png",
+      "sha256": "f446b9d85fb3f159690fbecf3ddd1c612bb02790be7c8c4133173485a24ef110"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "South. Second bite lands. The small minus-four next to the warning, held cargo feedback and 26/30 HP are separate.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/04-South-second-bite-lands.png",
+      "sha256": "3888aa0b5eba75b5593d347cecaa68cbc3c2a75ac53e7ab6affa1dc850904bed"
+    },
+    {
+      "category": "feedback_state",
+      "description": "South. Later calm movement. A real Pack pickup receipt and optional gather or store advice occupy separate existing labels.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/05-South-quiet-passive-advice.png",
+      "sha256": "48b1a925a1d1634c79684bbcbf13a399d618eb757edd5e7b1785930888d31f03"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "South. The player keeps moving and actually mines stone after inspecting Pack. The label describes the new accepted source.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/06-South-continuing-to-mining.png",
+      "sha256": "26534bd33a9c8a83e692ed8eb19c04611033697899d8a172867bbc7b250c8111"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "East. Independent peaceful route. The first ore was automatically credited. The source has cleared and only then does optional advice appear.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/07-East-quiet-ore-after-auto-pickup.png",
+      "sha256": "bb409842f2eb4babc477028e59e35584f5541a5d65ee64fecfac227a300e4336"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "East. The same physical ore returned after five seconds and a genuine hit sets the context label Mining metal ore.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/08-East-same-ore-mining-after-renewal.png",
+      "sha256": "cc419da8e7cd9add49122d867fffc4dc764484c4fb285ed0c82fb643d71b3591"
+    },
+    {
+      "category": "gameplay_state",
+      "description": "East. The open perimeter crossing automatically shows In Camp and leaves the current carried materials visible.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/09-East-inward-open-gate.png",
+      "sha256": "30ba2b53c963680649574206c09fc13811272d154e43e6d2be1e1d0400aa4a07"
+    },
+    {
+      "category": "feedback_state",
+      "description": "East. Unloading has credited the first ten displayed stone units while six real physical shelf flights are still pending.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/10-East-partial-physical-shelf-arrival.png",
+      "sha256": "17b1eafae09ec24b304c73b6c8c0c630af801d7df4268b6c787154a3fd5259dd"
+    },
+    {
+      "category": "feedback_state",
+      "description": "East. Delivery is settled only after all shelf flights, with 60 displayed stone, 80 metal ore and one fuel can.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/11-East-settled-typed-inventory.png",
+      "sha256": "77786f8c496404138769bcf065917fdb908b41afd6143e7289c94a7e349a3984"
+    },
+    {
+      "category": "locked_reference",
+      "description": "Actual locked Reference B at 00:28. Pale hostile, snow, timber boundary and local green overhead health strip.",
+      "kind": "image",
+      "path": "Evidence/Native-C4-details/12-Locked-B-pale-hostile-health-strip.png",
+      "sha256": "b6c24c0df75fd20b50bc863d19c9fb9a69685e9087ab8c3e5ea2496de1f250a4"
+    },
+    {
+      "category": "feedback_state",
+      "description": "Exact current evidence scoped to separate named playback clocks and explicit validation counts.",
+      "kind": "text",
+      "path": "Evidence/Model-visible-route-facts.md",
+      "sha256": "10b2c4fc95e84d3bbd020e51aeca8b4f65a1e88f9f89d170428176fd44beb746"
+    },
+    {
+      "category": "source_provenance",
+      "description": "Typed counts, named clock fields and exact route/source provenance for direct verification.",
+      "kind": "archived_json",
+      "path": "Evidence/Typed-c4-telemetry.json",
+      "sha256": "ca93a089d455f7cc38bf40fe094a63ec04a7d7e3bd794939c200b428e5bafceb"
+    },
+    {
+      "category": "source_provenance",
+      "description": "Typed evidence readback for replay, with the source-checking script retained independently.",
+      "kind": "archived_text",
+      "path": "Evidence/Typed-c4-readback.md",
+      "sha256": "4ce9cf44785c420fec27e0e3301107f624d9092301f2a1272181b594d86a794d"
+    },
+    {
+      "category": "reference_original",
+      "description": "Exact original B sample retained for source custody.",
+      "kind": "archived_image",
+      "path": "Evidence/B-028.00.png",
+      "sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18"
+    },
+    {
+      "category": "source_provenance",
+      "description": "Each immutable source frame, exact crop and native timing independently recorded.",
+      "kind": "archived_json",
+      "path": "Evidence/Native-C4-exhibits.json",
+      "sha256": "e8141d1924e84a32329922c9cf8f645e4907e5fea13181999c3d543a4c99621f"
+    }
+  ],
+  "observed_scope": "Three different playback clocks stay separate. South wolf timing and continued mining, peaceful East mining and return through open gate with real warehouse settlement, and an independently simulated adaptive layout fixture.",
+  "project_tree": "a47b0d91aa80277e4fa1c35cafd237aa2d980082",
+  "task_id": "T09"
+}

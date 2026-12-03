@@ -1,0 +1,1449 @@
+{
+  "/tmp/t10-native/original.apk": {
+    "apk_sha256": "7782300ef477c364b4a67a1f5f170f97620ceea166bd7a6b9d29d4de2b61193b",
+    "sparse_index_sha256": "893abffad42dd85a4293928d46316e2f1a272fcd4346a6fdbdf7bc2eeb5f2748",
+    "file_count": 989,
+    "full_gdc_zstd_pass": 140,
+    "indexed_match": 989,
+    "inconsistent": [],
+    "unindexed_apk_assets": [
+      "_cl_",
+      "assets.sparsepck"
+    ],
+    "missing_assets": []
+  },
+  "/tmp/t10-native/patched.apk": {
+    "apk_sha256": "8ead2796fc968cedb28569db95a25a1f698df0354ae23bc85c30f86c18e93599",
+    "sparse_index_sha256": "893abffad42dd85a4293928d46316e2f1a272fcd4346a6fdbdf7bc2eeb5f2748",
+    "file_count": 989,
+    "full_gdc_zstd_pass": 140,
+    "indexed_match": 967,
+    "inconsistent": [
+      {
+        "name": "resource_rock.gdc",
+        "indexed_bytes": 3047,
+        "zip_bytes": 3097,
+        "length_delta_bytes": 50,
+        "indexed_md5": "76598a699b6e2bc544c9542917dcec66",
+        "zip_md5": "ee50d54555147cfb1354fadd45496927",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 10312,
+          "actual_uncompressed_payload": 10312,
+          "content_sha256": "674ef3afecb24e72f793e4dfa3313fcaeb3a10f51cac2e78fcf8ccf5cd93426a"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 10312,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "resource_tree.gdc",
+        "indexed_bytes": 8515,
+        "zip_bytes": 8534,
+        "length_delta_bytes": 19,
+        "indexed_md5": "63e1d0d8fa2fe4a63d2e9f1169b9a852",
+        "zip_md5": "ff0a00941d6ffaf1596c4c58a0b659e3",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 29460,
+          "actual_uncompressed_payload": 29460,
+          "content_sha256": "f0b4f742ba9e24bb7b76189fdc399c7937d3b2b29da1689cf449a410507b1d6e"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 29460,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "weapon_orbit.gdc",
+        "indexed_bytes": 11636,
+        "zip_bytes": 11696,
+        "length_delta_bytes": 60,
+        "indexed_md5": "da8f3ad2b6ab4677456ffea8b7da7e53",
+        "zip_md5": "a7ed8aa7aee1c469cf7b95ddf609d584",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 40092,
+          "actual_uncompressed_payload": 40092,
+          "content_sha256": "79f23582f1d0c02d02bba924eb8fd69e99e87e0969afa699fb151d170fcb1481"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 40092,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_carry.gdc",
+        "indexed_bytes": 27025,
+        "zip_bytes": 27312,
+        "length_delta_bytes": 287,
+        "indexed_md5": "541d70c7ff4e34c5a0648ca6d2d1f032",
+        "zip_md5": "7227ef1d78857fded22498b5a38ba4df",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 88328,
+          "actual_uncompressed_payload": 88328,
+          "content_sha256": "ca831a89fbef8a4c65ff98f2d2687a07129867bb00b63bdba511b5672c9ec4ae"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 88328,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_snow_truck.gdc",
+        "indexed_bytes": 27244,
+        "zip_bytes": 27561,
+        "length_delta_bytes": 317,
+        "indexed_md5": "d1aba59546d6d7272f955a96f524e0ca",
+        "zip_md5": "059c38c80ab5ff38c3fb603a3a68d749",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 92272,
+          "actual_uncompressed_payload": 92272,
+          "content_sha256": "2337d92959bb03ab58107a563e021ddb2829b786c57b651232293fa6ca3cd994"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 92272,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_worksites.gdc",
+        "indexed_bytes": 6196,
+        "zip_bytes": 6242,
+        "length_delta_bytes": 46,
+        "indexed_md5": "9c4a2619581f051b4393724687be7e46",
+        "zip_md5": "e99e0885d783c6e24a8cc7fa7fb68b76",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 22568,
+          "actual_uncompressed_payload": 22568,
+          "content_sha256": "e3498cf21e62b6dea6be5fb07b76dcc6bc6df1023db2f32b3c393887e5761e74"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 22568,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_reach.gdc",
+        "indexed_bytes": 936,
+        "zip_bytes": 1053,
+        "length_delta_bytes": 117,
+        "indexed_md5": "06ac6f5facfe18c72f46b86368dae508",
+        "zip_md5": "30b0fecedefd7ba6aba4170889786ce0",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 3488,
+          "actual_uncompressed_payload": 3488,
+          "content_sha256": "d721f79a9de6ea3d27a6eac03c1aa027edb9d0d28cc999885fb52a073d73417d"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 3488,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_lifecycle.gdc",
+        "indexed_bytes": 9942,
+        "zip_bytes": 9998,
+        "length_delta_bytes": 56,
+        "indexed_md5": "87201633059f03b81b371c0d606802fe",
+        "zip_md5": "c2d49e0e75e3b5e264825fa85b3852cc",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 37920,
+          "actual_uncompressed_payload": 37920,
+          "content_sha256": "98c45aeefd2f9194e35c124638ee77deea81d413c19543b57f739e515ca91fd9"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 37920,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_progression.gdc",
+        "indexed_bytes": 3472,
+        "zip_bytes": 3784,
+        "length_delta_bytes": 312,
+        "indexed_md5": "696357cb502649d4e4ea7a822fff5738",
+        "zip_md5": "ddeb544b2122e00440f4a9497b5b640c",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 13888,
+          "actual_uncompressed_payload": 13888,
+          "content_sha256": "4bc5a1a4205e5b90e022689d398cdb7fa0e780617fc1106488e69e6be3c3db58"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 13888,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_camp_dock.gdc",
+        "indexed_bytes": 25174,
+        "zip_bytes": 25483,
+        "length_delta_bytes": 309,
+        "indexed_md5": "c7561d18112da6dcb8cf3a301c1fe00f",
+        "zip_md5": "c9472402c5a1e831678be6b0d6dfe97f",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 82936,
+          "actual_uncompressed_payload": 82936,
+          "content_sha256": "7a8b1311d6c273758e79b0dcef18e0020cabc5ee9a1fa56f8cfb9cce1cc5ffec"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 82936,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_defense_tower.gdc",
+        "indexed_bytes": 4358,
+        "zip_bytes": 4708,
+        "length_delta_bytes": 350,
+        "indexed_md5": "dde61844c66b7476bed971d8cf164b0f",
+        "zip_md5": "63ed606b226290ed7e9dba4ab419d34a",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 16288,
+          "actual_uncompressed_payload": 16288,
+          "content_sha256": "c3b1e7c2f26afa823e112fc7d37ddc059488496dd961bddd002c8d480015b9a8"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 16288,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_opening.gdc",
+        "indexed_bytes": 43880,
+        "zip_bytes": 44370,
+        "length_delta_bytes": 490,
+        "indexed_md5": "0647ca6a24e91656ce435b7e96b0f689",
+        "zip_md5": "319998a1fac59945b5917302a4a3ed0b",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 157312,
+          "actual_uncompressed_payload": 157312,
+          "content_sha256": "afd403bb567e01ddf981b62c4635bff13829d3240415127c5646d8a07f70cc17"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 157312,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_survivor.gdc",
+        "indexed_bytes": 48394,
+        "zip_bytes": 48683,
+        "length_delta_bytes": 289,
+        "indexed_md5": "99ca99577e901cbd3decd978aeae497e",
+        "zip_md5": "fcd982473e0117e252474fbed626ddce",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 173816,
+          "actual_uncompressed_payload": 173816,
+          "content_sha256": "f953caf8557c9bc444c2fdd92aefb92835565b6a1c993d13010bc477dbe40eff"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 173816,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_offer_floor.gdc",
+        "indexed_bytes": 4204,
+        "zip_bytes": 4267,
+        "length_delta_bytes": 63,
+        "indexed_md5": "fbf691050dc00dcff73e49355927b0c6",
+        "zip_md5": "0c651eb35f3c54a4bc363dee3f5da708",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 14004,
+          "actual_uncompressed_payload": 14004,
+          "content_sha256": "7a9dbfd01bbc873bd8f61afcff9168163934e6e1605d863e6854e551fb97fd1a"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 14004,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_depot.gdc",
+        "indexed_bytes": 6732,
+        "zip_bytes": 6843,
+        "length_delta_bytes": 111,
+        "indexed_md5": "356a293e87a996be6979b00b47376beb",
+        "zip_md5": "68cb8accd11836b19bba810fe34b1c46",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 23976,
+          "actual_uncompressed_payload": 23976,
+          "content_sha256": "90d59d1ec4f35db62b33429ca286057c174f31ba8d7fb2d35a2b014435a3e2ad"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 23976,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_settlement_loop.gdc",
+        "indexed_bytes": 18407,
+        "zip_bytes": 18237,
+        "length_delta_bytes": -170,
+        "indexed_md5": "c3a3afc0699744807f13681203ccfc47",
+        "zip_md5": "2e69ea1d9626ae42ffc2dfd04b8d6a90",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 63800,
+          "actual_uncompressed_payload": 63800,
+          "content_sha256": "d89aed2647aa81f244f32e5388de42ee41b47fe981fa9458728a6e0f0f17f347"
+        },
+        "godot_pack_read": {
+          "status": "short-read-before-tokenizer",
+          "expected_bytes": 18407,
+          "returned_bytes": 18237
+        }
+      },
+      {
+        "name": "field_conveyor_network.gdc",
+        "indexed_bytes": 13635,
+        "zip_bytes": 17681,
+        "length_delta_bytes": 4046,
+        "indexed_md5": "510a4f27c4e517ab98e7811a2f10edb4",
+        "zip_md5": "076c0fc3d3f1db875edebb4267ae9656",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 57244,
+          "actual_uncompressed_payload": 57244,
+          "content_sha256": "f5d05a0a259f483d774e6b3e470d5eeb678b7588434d05626021e991f294b671"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 57244,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_context.gdc",
+        "indexed_bytes": 10965,
+        "zip_bytes": 11058,
+        "length_delta_bytes": 93,
+        "indexed_md5": "9af87158556aa50fe611c5abacd2b630",
+        "zip_md5": "ced2a2545003eedbae8ff009d9b1e391",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 39420,
+          "actual_uncompressed_payload": 39420,
+          "content_sha256": "127be3a659b980bae45ce72085a23e2e11beee04d22dad930929f23dc2b48e5f"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 39420,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_camp_layout.gdc",
+        "indexed_bytes": 20890,
+        "zip_bytes": 22797,
+        "length_delta_bytes": 1907,
+        "indexed_md5": "7b4a9c912df6f6048f5c404cbebcf01e",
+        "zip_md5": "cf2509fb2afe2fc104cb062517db8d77",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 76516,
+          "actual_uncompressed_payload": 76516,
+          "content_sha256": "8cb9d53634b2a01a305296bfb74f997f47b8536c20c69078761fbe8a0c67bc13"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 76516,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_conveyor_aisles.gdc",
+        "indexed_bytes": 9925,
+        "zip_bytes": 81340,
+        "length_delta_bytes": 71415,
+        "indexed_md5": "703c950f81d01a5e1c7fedf17d5c860e",
+        "zip_md5": "1b11fe34c6a83154edc6cfdbe94ee573",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 137424,
+          "actual_uncompressed_payload": 137424,
+          "content_sha256": "ea27909a0c1c6096ee9492d67ff83a644e7a86a1b9b130bffb89b429b2788d00"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 137424,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_inventory.gdc",
+        "indexed_bytes": 19118,
+        "zip_bytes": 19810,
+        "length_delta_bytes": 692,
+        "indexed_md5": "5550aa7a4410b0845fda535ec1ab5de6",
+        "zip_md5": "adc61bdd53eaf8c71393b80c4387d55a",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 69916,
+          "actual_uncompressed_payload": 69916,
+          "content_sha256": "ff6e2193bcb713e3fa7bccb53c57921460a6688c84cc52593b063e3c1556bf98"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 69916,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "opening.gdc",
+        "indexed_bytes": 17269,
+        "zip_bytes": 17146,
+        "length_delta_bytes": -123,
+        "indexed_md5": "b4e8c83a392c5a6c951cfade6a6da8f8",
+        "zip_md5": "5ca4430d52bb2f8defa3702fec8f5713",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 56324,
+          "actual_uncompressed_payload": 56324,
+          "content_sha256": "9ae4653d289df34e0b55c00e30cb466e9bfc3d61e8d6894ad43ec97e7c78823c"
+        },
+        "godot_pack_read": {
+          "status": "short-read-before-tokenizer",
+          "expected_bytes": 17269,
+          "returned_bytes": 17146
+        }
+      }
+    ],
+    "unindexed_apk_assets": [
+      "_cl_",
+      "assets.sparsepck",
+      "assets/conveyors/Meshy/fitted/corner.res",
+      "assets/conveyors/Meshy/fitted/incline.res",
+      "assets/conveyors/Meshy/fitted/left_corner.res",
+      "assets/conveyors/Meshy/fitted/straight.res"
+    ],
+    "missing_assets": []
+  },
+  "/tmp/t10-03-release/patched.apk": {
+    "apk_sha256": "3a2ad8d430738a4700608d28c48da6bebade508635860bf791933e6fb6862dc6",
+    "sparse_index_sha256": "893abffad42dd85a4293928d46316e2f1a272fcd4346a6fdbdf7bc2eeb5f2748",
+    "file_count": 989,
+    "full_gdc_zstd_pass": 140,
+    "indexed_match": 967,
+    "inconsistent": [
+      {
+        "name": "resource_rock.gdc",
+        "indexed_bytes": 3047,
+        "zip_bytes": 3097,
+        "length_delta_bytes": 50,
+        "indexed_md5": "76598a699b6e2bc544c9542917dcec66",
+        "zip_md5": "ee50d54555147cfb1354fadd45496927",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 10312,
+          "actual_uncompressed_payload": 10312,
+          "content_sha256": "674ef3afecb24e72f793e4dfa3313fcaeb3a10f51cac2e78fcf8ccf5cd93426a"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 10312,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "resource_tree.gdc",
+        "indexed_bytes": 8515,
+        "zip_bytes": 8534,
+        "length_delta_bytes": 19,
+        "indexed_md5": "63e1d0d8fa2fe4a63d2e9f1169b9a852",
+        "zip_md5": "ff0a00941d6ffaf1596c4c58a0b659e3",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 29460,
+          "actual_uncompressed_payload": 29460,
+          "content_sha256": "f0b4f742ba9e24bb7b76189fdc399c7937d3b2b29da1689cf449a410507b1d6e"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 29460,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "weapon_orbit.gdc",
+        "indexed_bytes": 11636,
+        "zip_bytes": 11696,
+        "length_delta_bytes": 60,
+        "indexed_md5": "da8f3ad2b6ab4677456ffea8b7da7e53",
+        "zip_md5": "a7ed8aa7aee1c469cf7b95ddf609d584",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 40092,
+          "actual_uncompressed_payload": 40092,
+          "content_sha256": "79f23582f1d0c02d02bba924eb8fd69e99e87e0969afa699fb151d170fcb1481"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 40092,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_carry.gdc",
+        "indexed_bytes": 27025,
+        "zip_bytes": 27312,
+        "length_delta_bytes": 287,
+        "indexed_md5": "541d70c7ff4e34c5a0648ca6d2d1f032",
+        "zip_md5": "7227ef1d78857fded22498b5a38ba4df",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 88328,
+          "actual_uncompressed_payload": 88328,
+          "content_sha256": "ca831a89fbef8a4c65ff98f2d2687a07129867bb00b63bdba511b5672c9ec4ae"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 88328,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_snow_truck.gdc",
+        "indexed_bytes": 27244,
+        "zip_bytes": 27561,
+        "length_delta_bytes": 317,
+        "indexed_md5": "d1aba59546d6d7272f955a96f524e0ca",
+        "zip_md5": "059c38c80ab5ff38c3fb603a3a68d749",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 92272,
+          "actual_uncompressed_payload": 92272,
+          "content_sha256": "2337d92959bb03ab58107a563e021ddb2829b786c57b651232293fa6ca3cd994"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 92272,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_worksites.gdc",
+        "indexed_bytes": 6196,
+        "zip_bytes": 6242,
+        "length_delta_bytes": 46,
+        "indexed_md5": "9c4a2619581f051b4393724687be7e46",
+        "zip_md5": "e99e0885d783c6e24a8cc7fa7fb68b76",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 22568,
+          "actual_uncompressed_payload": 22568,
+          "content_sha256": "e3498cf21e62b6dea6be5fb07b76dcc6bc6df1023db2f32b3c393887e5761e74"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 22568,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_reach.gdc",
+        "indexed_bytes": 936,
+        "zip_bytes": 1053,
+        "length_delta_bytes": 117,
+        "indexed_md5": "06ac6f5facfe18c72f46b86368dae508",
+        "zip_md5": "30b0fecedefd7ba6aba4170889786ce0",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 3488,
+          "actual_uncompressed_payload": 3488,
+          "content_sha256": "d721f79a9de6ea3d27a6eac03c1aa027edb9d0d28cc999885fb52a073d73417d"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 3488,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_lifecycle.gdc",
+        "indexed_bytes": 9942,
+        "zip_bytes": 9998,
+        "length_delta_bytes": 56,
+        "indexed_md5": "87201633059f03b81b371c0d606802fe",
+        "zip_md5": "c2d49e0e75e3b5e264825fa85b3852cc",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 37920,
+          "actual_uncompressed_payload": 37920,
+          "content_sha256": "98c45aeefd2f9194e35c124638ee77deea81d413c19543b57f739e515ca91fd9"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 37920,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_progression.gdc",
+        "indexed_bytes": 3472,
+        "zip_bytes": 3784,
+        "length_delta_bytes": 312,
+        "indexed_md5": "696357cb502649d4e4ea7a822fff5738",
+        "zip_md5": "ddeb544b2122e00440f4a9497b5b640c",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 13888,
+          "actual_uncompressed_payload": 13888,
+          "content_sha256": "4bc5a1a4205e5b90e022689d398cdb7fa0e780617fc1106488e69e6be3c3db58"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 13888,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_camp_dock.gdc",
+        "indexed_bytes": 25174,
+        "zip_bytes": 25483,
+        "length_delta_bytes": 309,
+        "indexed_md5": "c7561d18112da6dcb8cf3a301c1fe00f",
+        "zip_md5": "c9472402c5a1e831678be6b0d6dfe97f",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 82936,
+          "actual_uncompressed_payload": 82936,
+          "content_sha256": "7a8b1311d6c273758e79b0dcef18e0020cabc5ee9a1fa56f8cfb9cce1cc5ffec"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 82936,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_defense_tower.gdc",
+        "indexed_bytes": 4358,
+        "zip_bytes": 4424,
+        "length_delta_bytes": 66,
+        "indexed_md5": "dde61844c66b7476bed971d8cf164b0f",
+        "zip_md5": "f1bdbee74b6e2b90f3cf8df1239b7bfa",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 15308,
+          "actual_uncompressed_payload": 15308,
+          "content_sha256": "7d1cd7d1ed156ab6b927a1582b93c0efa71ea46662bddce3c69c315dd7db3141"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 15308,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_opening.gdc",
+        "indexed_bytes": 43880,
+        "zip_bytes": 44370,
+        "length_delta_bytes": 490,
+        "indexed_md5": "0647ca6a24e91656ce435b7e96b0f689",
+        "zip_md5": "319998a1fac59945b5917302a4a3ed0b",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 157312,
+          "actual_uncompressed_payload": 157312,
+          "content_sha256": "afd403bb567e01ddf981b62c4635bff13829d3240415127c5646d8a07f70cc17"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 157312,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_survivor.gdc",
+        "indexed_bytes": 48394,
+        "zip_bytes": 48683,
+        "length_delta_bytes": 289,
+        "indexed_md5": "99ca99577e901cbd3decd978aeae497e",
+        "zip_md5": "fcd982473e0117e252474fbed626ddce",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 173816,
+          "actual_uncompressed_payload": 173816,
+          "content_sha256": "f953caf8557c9bc444c2fdd92aefb92835565b6a1c993d13010bc477dbe40eff"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 173816,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_offer_floor.gdc",
+        "indexed_bytes": 4204,
+        "zip_bytes": 4267,
+        "length_delta_bytes": 63,
+        "indexed_md5": "fbf691050dc00dcff73e49355927b0c6",
+        "zip_md5": "0c651eb35f3c54a4bc363dee3f5da708",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 14004,
+          "actual_uncompressed_payload": 14004,
+          "content_sha256": "7a9dbfd01bbc873bd8f61afcff9168163934e6e1605d863e6854e551fb97fd1a"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 14004,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_depot.gdc",
+        "indexed_bytes": 6732,
+        "zip_bytes": 6843,
+        "length_delta_bytes": 111,
+        "indexed_md5": "356a293e87a996be6979b00b47376beb",
+        "zip_md5": "68cb8accd11836b19bba810fe34b1c46",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 23976,
+          "actual_uncompressed_payload": 23976,
+          "content_sha256": "90d59d1ec4f35db62b33429ca286057c174f31ba8d7fb2d35a2b014435a3e2ad"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 23976,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_settlement_loop.gdc",
+        "indexed_bytes": 18407,
+        "zip_bytes": 18237,
+        "length_delta_bytes": -170,
+        "indexed_md5": "c3a3afc0699744807f13681203ccfc47",
+        "zip_md5": "2e69ea1d9626ae42ffc2dfd04b8d6a90",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 63800,
+          "actual_uncompressed_payload": 63800,
+          "content_sha256": "d89aed2647aa81f244f32e5388de42ee41b47fe981fa9458728a6e0f0f17f347"
+        },
+        "godot_pack_read": {
+          "status": "short-read-before-tokenizer",
+          "expected_bytes": 18407,
+          "returned_bytes": 18237
+        }
+      },
+      {
+        "name": "field_conveyor_network.gdc",
+        "indexed_bytes": 13635,
+        "zip_bytes": 18009,
+        "length_delta_bytes": 4374,
+        "indexed_md5": "510a4f27c4e517ab98e7811a2f10edb4",
+        "zip_md5": "e76bb682f3fdd926b0c36f44773c5ea7",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 58096,
+          "actual_uncompressed_payload": 58096,
+          "content_sha256": "2bac025b08b95791818b4e915af57b006e6e666b5894673f80ef1915388e02d2"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 58096,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_context.gdc",
+        "indexed_bytes": 10965,
+        "zip_bytes": 11058,
+        "length_delta_bytes": 93,
+        "indexed_md5": "9af87158556aa50fe611c5abacd2b630",
+        "zip_md5": "ced2a2545003eedbae8ff009d9b1e391",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 39420,
+          "actual_uncompressed_payload": 39420,
+          "content_sha256": "127be3a659b980bae45ce72085a23e2e11beee04d22dad930929f23dc2b48e5f"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 39420,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_camp_layout.gdc",
+        "indexed_bytes": 20890,
+        "zip_bytes": 22797,
+        "length_delta_bytes": 1907,
+        "indexed_md5": "7b4a9c912df6f6048f5c404cbebcf01e",
+        "zip_md5": "cf2509fb2afe2fc104cb062517db8d77",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 76516,
+          "actual_uncompressed_payload": 76516,
+          "content_sha256": "8cb9d53634b2a01a305296bfb74f997f47b8536c20c69078761fbe8a0c67bc13"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 76516,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_conveyor_aisles.gdc",
+        "indexed_bytes": 9925,
+        "zip_bytes": 81340,
+        "length_delta_bytes": 71415,
+        "indexed_md5": "703c950f81d01a5e1c7fedf17d5c860e",
+        "zip_md5": "1b11fe34c6a83154edc6cfdbe94ee573",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 137424,
+          "actual_uncompressed_payload": 137424,
+          "content_sha256": "ea27909a0c1c6096ee9492d67ff83a644e7a86a1b9b130bffb89b429b2788d00"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 137424,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_inventory.gdc",
+        "indexed_bytes": 19118,
+        "zip_bytes": 19810,
+        "length_delta_bytes": 692,
+        "indexed_md5": "5550aa7a4410b0845fda535ec1ab5de6",
+        "zip_md5": "adc61bdd53eaf8c71393b80c4387d55a",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 69916,
+          "actual_uncompressed_payload": 69916,
+          "content_sha256": "ff6e2193bcb713e3fa7bccb53c57921460a6688c84cc52593b063e3c1556bf98"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 69916,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "opening.gdc",
+        "indexed_bytes": 17269,
+        "zip_bytes": 17146,
+        "length_delta_bytes": -123,
+        "indexed_md5": "b4e8c83a392c5a6c951cfade6a6da8f8",
+        "zip_md5": "5ca4430d52bb2f8defa3702fec8f5713",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 56324,
+          "actual_uncompressed_payload": 56324,
+          "content_sha256": "9ae4653d289df34e0b55c00e30cb466e9bfc3d61e8d6894ad43ec97e7c78823c"
+        },
+        "godot_pack_read": {
+          "status": "short-read-before-tokenizer",
+          "expected_bytes": 17269,
+          "returned_bytes": 17146
+        }
+      }
+    ],
+    "unindexed_apk_assets": [
+      "_cl_",
+      "assets.sparsepck",
+      "assets/conveyors/Meshy/fitted/corner.res",
+      "assets/conveyors/Meshy/fitted/incline.res",
+      "assets/conveyors/Meshy/fitted/left_corner.res",
+      "assets/conveyors/Meshy/fitted/straight.res"
+    ],
+    "missing_assets": []
+  },
+  "/tmp/t10-04-diag/patched.apk": {
+    "apk_sha256": "13d40b1d7abf5ddfc793913a8565a847a0c79c4ffa52fd767d9a597d6f1f9d65",
+    "sparse_index_sha256": "893abffad42dd85a4293928d46316e2f1a272fcd4346a6fdbdf7bc2eeb5f2748",
+    "file_count": 989,
+    "full_gdc_zstd_pass": 140,
+    "indexed_match": 967,
+    "inconsistent": [
+      {
+        "name": "resource_rock.gdc",
+        "indexed_bytes": 3047,
+        "zip_bytes": 3097,
+        "length_delta_bytes": 50,
+        "indexed_md5": "76598a699b6e2bc544c9542917dcec66",
+        "zip_md5": "ee50d54555147cfb1354fadd45496927",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 10312,
+          "actual_uncompressed_payload": 10312,
+          "content_sha256": "674ef3afecb24e72f793e4dfa3313fcaeb3a10f51cac2e78fcf8ccf5cd93426a"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 10312,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "resource_tree.gdc",
+        "indexed_bytes": 8515,
+        "zip_bytes": 8534,
+        "length_delta_bytes": 19,
+        "indexed_md5": "63e1d0d8fa2fe4a63d2e9f1169b9a852",
+        "zip_md5": "ff0a00941d6ffaf1596c4c58a0b659e3",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 29460,
+          "actual_uncompressed_payload": 29460,
+          "content_sha256": "f0b4f742ba9e24bb7b76189fdc399c7937d3b2b29da1689cf449a410507b1d6e"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 29460,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "weapon_orbit.gdc",
+        "indexed_bytes": 11636,
+        "zip_bytes": 11696,
+        "length_delta_bytes": 60,
+        "indexed_md5": "da8f3ad2b6ab4677456ffea8b7da7e53",
+        "zip_md5": "a7ed8aa7aee1c469cf7b95ddf609d584",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 40092,
+          "actual_uncompressed_payload": 40092,
+          "content_sha256": "79f23582f1d0c02d02bba924eb8fd69e99e87e0969afa699fb151d170fcb1481"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 40092,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_carry.gdc",
+        "indexed_bytes": 27025,
+        "zip_bytes": 27312,
+        "length_delta_bytes": 287,
+        "indexed_md5": "541d70c7ff4e34c5a0648ca6d2d1f032",
+        "zip_md5": "7227ef1d78857fded22498b5a38ba4df",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 88328,
+          "actual_uncompressed_payload": 88328,
+          "content_sha256": "ca831a89fbef8a4c65ff98f2d2687a07129867bb00b63bdba511b5672c9ec4ae"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 88328,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_snow_truck.gdc",
+        "indexed_bytes": 27244,
+        "zip_bytes": 27561,
+        "length_delta_bytes": 317,
+        "indexed_md5": "d1aba59546d6d7272f955a96f524e0ca",
+        "zip_md5": "059c38c80ab5ff38c3fb603a3a68d749",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 92272,
+          "actual_uncompressed_payload": 92272,
+          "content_sha256": "2337d92959bb03ab58107a563e021ddb2829b786c57b651232293fa6ca3cd994"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 92272,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_worksites.gdc",
+        "indexed_bytes": 6196,
+        "zip_bytes": 6242,
+        "length_delta_bytes": 46,
+        "indexed_md5": "9c4a2619581f051b4393724687be7e46",
+        "zip_md5": "e99e0885d783c6e24a8cc7fa7fb68b76",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 22568,
+          "actual_uncompressed_payload": 22568,
+          "content_sha256": "e3498cf21e62b6dea6be5fb07b76dcc6bc6df1023db2f32b3c393887e5761e74"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 22568,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_reach.gdc",
+        "indexed_bytes": 936,
+        "zip_bytes": 1053,
+        "length_delta_bytes": 117,
+        "indexed_md5": "06ac6f5facfe18c72f46b86368dae508",
+        "zip_md5": "30b0fecedefd7ba6aba4170889786ce0",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 3488,
+          "actual_uncompressed_payload": 3488,
+          "content_sha256": "d721f79a9de6ea3d27a6eac03c1aa027edb9d0d28cc999885fb52a073d73417d"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 3488,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_lifecycle.gdc",
+        "indexed_bytes": 9942,
+        "zip_bytes": 9998,
+        "length_delta_bytes": 56,
+        "indexed_md5": "87201633059f03b81b371c0d606802fe",
+        "zip_md5": "c2d49e0e75e3b5e264825fa85b3852cc",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 37920,
+          "actual_uncompressed_payload": 37920,
+          "content_sha256": "98c45aeefd2f9194e35c124638ee77deea81d413c19543b57f739e515ca91fd9"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 37920,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_progression.gdc",
+        "indexed_bytes": 3472,
+        "zip_bytes": 3784,
+        "length_delta_bytes": 312,
+        "indexed_md5": "696357cb502649d4e4ea7a822fff5738",
+        "zip_md5": "ddeb544b2122e00440f4a9497b5b640c",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 13888,
+          "actual_uncompressed_payload": 13888,
+          "content_sha256": "4bc5a1a4205e5b90e022689d398cdb7fa0e780617fc1106488e69e6be3c3db58"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 13888,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_camp_dock.gdc",
+        "indexed_bytes": 25174,
+        "zip_bytes": 25483,
+        "length_delta_bytes": 309,
+        "indexed_md5": "c7561d18112da6dcb8cf3a301c1fe00f",
+        "zip_md5": "c9472402c5a1e831678be6b0d6dfe97f",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 82936,
+          "actual_uncompressed_payload": 82936,
+          "content_sha256": "7a8b1311d6c273758e79b0dcef18e0020cabc5ee9a1fa56f8cfb9cce1cc5ffec"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 82936,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_defense_tower.gdc",
+        "indexed_bytes": 4358,
+        "zip_bytes": 4424,
+        "length_delta_bytes": 66,
+        "indexed_md5": "dde61844c66b7476bed971d8cf164b0f",
+        "zip_md5": "f1bdbee74b6e2b90f3cf8df1239b7bfa",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 15308,
+          "actual_uncompressed_payload": 15308,
+          "content_sha256": "7d1cd7d1ed156ab6b927a1582b93c0efa71ea46662bddce3c69c315dd7db3141"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 15308,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_opening.gdc",
+        "indexed_bytes": 43880,
+        "zip_bytes": 44370,
+        "length_delta_bytes": 490,
+        "indexed_md5": "0647ca6a24e91656ce435b7e96b0f689",
+        "zip_md5": "319998a1fac59945b5917302a4a3ed0b",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 157312,
+          "actual_uncompressed_payload": 157312,
+          "content_sha256": "afd403bb567e01ddf981b62c4635bff13829d3240415127c5646d8a07f70cc17"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 157312,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_survivor.gdc",
+        "indexed_bytes": 48394,
+        "zip_bytes": 48683,
+        "length_delta_bytes": 289,
+        "indexed_md5": "99ca99577e901cbd3decd978aeae497e",
+        "zip_md5": "fcd982473e0117e252474fbed626ddce",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 173816,
+          "actual_uncompressed_payload": 173816,
+          "content_sha256": "f953caf8557c9bc444c2fdd92aefb92835565b6a1c993d13010bc477dbe40eff"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 173816,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_offer_floor.gdc",
+        "indexed_bytes": 4204,
+        "zip_bytes": 4267,
+        "length_delta_bytes": 63,
+        "indexed_md5": "fbf691050dc00dcff73e49355927b0c6",
+        "zip_md5": "0c651eb35f3c54a4bc363dee3f5da708",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 14004,
+          "actual_uncompressed_payload": 14004,
+          "content_sha256": "7a9dbfd01bbc873bd8f61afcff9168163934e6e1605d863e6854e551fb97fd1a"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 14004,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_depot.gdc",
+        "indexed_bytes": 6732,
+        "zip_bytes": 6843,
+        "length_delta_bytes": 111,
+        "indexed_md5": "356a293e87a996be6979b00b47376beb",
+        "zip_md5": "68cb8accd11836b19bba810fe34b1c46",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 23976,
+          "actual_uncompressed_payload": 23976,
+          "content_sha256": "90d59d1ec4f35db62b33429ca286057c174f31ba8d7fb2d35a2b014435a3e2ad"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 23976,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_settlement_loop.gdc",
+        "indexed_bytes": 18407,
+        "zip_bytes": 18237,
+        "length_delta_bytes": -170,
+        "indexed_md5": "c3a3afc0699744807f13681203ccfc47",
+        "zip_md5": "2e69ea1d9626ae42ffc2dfd04b8d6a90",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 63800,
+          "actual_uncompressed_payload": 63800,
+          "content_sha256": "d89aed2647aa81f244f32e5388de42ee41b47fe981fa9458728a6e0f0f17f347"
+        },
+        "godot_pack_read": {
+          "status": "short-read-before-tokenizer",
+          "expected_bytes": 18407,
+          "returned_bytes": 18237
+        }
+      },
+      {
+        "name": "field_conveyor_network.gdc",
+        "indexed_bytes": 13635,
+        "zip_bytes": 18009,
+        "length_delta_bytes": 4374,
+        "indexed_md5": "510a4f27c4e517ab98e7811a2f10edb4",
+        "zip_md5": "e76bb682f3fdd926b0c36f44773c5ea7",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 58096,
+          "actual_uncompressed_payload": 58096,
+          "content_sha256": "2bac025b08b95791818b4e915af57b006e6e666b5894673f80ef1915388e02d2"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 58096,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_context.gdc",
+        "indexed_bytes": 10965,
+        "zip_bytes": 11058,
+        "length_delta_bytes": 93,
+        "indexed_md5": "9af87158556aa50fe611c5abacd2b630",
+        "zip_md5": "ced2a2545003eedbae8ff009d9b1e391",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 39420,
+          "actual_uncompressed_payload": 39420,
+          "content_sha256": "127be3a659b980bae45ce72085a23e2e11beee04d22dad930929f23dc2b48e5f"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 39420,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_camp_layout.gdc",
+        "indexed_bytes": 20890,
+        "zip_bytes": 22797,
+        "length_delta_bytes": 1907,
+        "indexed_md5": "7b4a9c912df6f6048f5c404cbebcf01e",
+        "zip_md5": "cf2509fb2afe2fc104cb062517db8d77",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 76516,
+          "actual_uncompressed_payload": 76516,
+          "content_sha256": "8cb9d53634b2a01a305296bfb74f997f47b8536c20c69078761fbe8a0c67bc13"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 76516,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_conveyor_aisles.gdc",
+        "indexed_bytes": 9925,
+        "zip_bytes": 81340,
+        "length_delta_bytes": 71415,
+        "indexed_md5": "703c950f81d01a5e1c7fedf17d5c860e",
+        "zip_md5": "1b11fe34c6a83154edc6cfdbe94ee573",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 137424,
+          "actual_uncompressed_payload": 137424,
+          "content_sha256": "ea27909a0c1c6096ee9492d67ff83a644e7a86a1b9b130bffb89b429b2788d00"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 137424,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "field_inventory.gdc",
+        "indexed_bytes": 19118,
+        "zip_bytes": 19810,
+        "length_delta_bytes": 692,
+        "indexed_md5": "5550aa7a4410b0845fda535ec1ab5de6",
+        "zip_md5": "adc61bdd53eaf8c71393b80c4387d55a",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 69916,
+          "actual_uncompressed_payload": 69916,
+          "content_sha256": "ff6e2193bcb713e3fa7bccb53c57921460a6688c84cc52593b063e3c1556bf98"
+        },
+        "godot_pack_read": {
+          "status": "zstd-error",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 69916,
+          "reason": "Src size is incorrect"
+        }
+      },
+      {
+        "name": "opening.gdc",
+        "indexed_bytes": 17269,
+        "zip_bytes": 17146,
+        "length_delta_bytes": -123,
+        "indexed_md5": "b4e8c83a392c5a6c951cfade6a6da8f8",
+        "zip_md5": "5ca4430d52bb2f8defa3702fec8f5713",
+        "complete_zip_read": {
+          "status": "ok",
+          "tokenizer_version": 101,
+          "expected_uncompressed_payload": 56324,
+          "actual_uncompressed_payload": 56324,
+          "content_sha256": "9ae4653d289df34e0b55c00e30cb466e9bfc3d61e8d6894ad43ec97e7c78823c"
+        },
+        "godot_pack_read": {
+          "status": "short-read-before-tokenizer",
+          "expected_bytes": 17269,
+          "returned_bytes": 17146
+        }
+      }
+    ],
+    "unindexed_apk_assets": [
+      "_cl_",
+      "assets.sparsepck",
+      "assets/conveyors/Meshy/fitted/corner.res",
+      "assets/conveyors/Meshy/fitted/incline.res",
+      "assets/conveyors/Meshy/fitted/left_corner.res",
+      "assets/conveyors/Meshy/fitted/straight.res"
+    ],
+    "missing_assets": []
+  }
+}

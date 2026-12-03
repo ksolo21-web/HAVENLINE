@@ -1,0 +1,32 @@
+{
+  "candidate_commit": "25200e87d70ae27a6025453af5386f1168f4e0bb",
+  "cpu_frame_ms": 725.846996,
+  "storage_download_mb": 298.749186,
+  "gpu_frame_ms_where_measurable": null,
+  "visible_triangles": 764284,
+  "draw_calls": 487,
+  "materials_visible": 84,
+  "texture_gpu_memory_mb": 829.728246688843,
+  "process_memory_mb": 2350.03515625,
+  "physics_active_bodies": 5.0,
+  "animated_rigs_active": 7,
+  "npc_companion_active_population": 4,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "render_scale": 1.0,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "scene_state": [
+    "east_crowd",
+    "founding_clearing",
+    "south_gate",
+    "west_forest"
+  ],
+  "measurement_method": "Maximum of per-scene nearest-rank p95 Linux scheduler CPU on the Godot main thread during complete ordinary rendered frame intervals. Godot rendering runs automatically and there is no forced draw or synchronization in the measured window. Each sample spans exactly one physics tick, one process frame and actual positive render work. Engine and software-driver calls executed on main are included. Aggregate CPU and CPU outside viewport submission on the same native frames are reported separately. GPU is unmeasurable on llvmpipe.",
+  "known_unmeasured_fields": [
+    "GPU frame time on an accelerated graphics device.",
+    "Phone refresh rate and thermal behavior."
+  ],
+  "lineage_sha256": "a1daff8e83228a50a878ebed1e745c30b8de609cdc7ca1db3b897d4c7519883d"
+}

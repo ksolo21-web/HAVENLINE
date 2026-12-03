@@ -1,0 +1,29 @@
+{
+  "runtime": "cb3783a0240206f363c54912d88fa96c3545384f",
+  "checks": {
+    "Cold resume loads the compact mixed delivery exactly once": true,
+    "Remaining at the apron leaves earned balances and the empty mount intact": true
+  },
+  "measures": {
+    "resumed": {
+      "carried": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 4,
+        "wood": 0
+      },
+      "stored": {
+        "coal": 0,
+        "fuel": 17,
+        "meat": 20,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 10
+      }
+    }
+  }
+}

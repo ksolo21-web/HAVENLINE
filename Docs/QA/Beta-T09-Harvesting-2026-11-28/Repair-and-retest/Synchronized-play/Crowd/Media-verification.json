@@ -1,0 +1,126 @@
+{
+  "scope": "Controlled encounter starting near the authentic source. Ordinary screen stick, unmodified production camera, live 60 Hz mechanics, default music and effects. Deterministic 30 fps movie writing on X11 llvmpipe, not measured device FPS.",
+  "avi": {
+    "file": "Same-run.avi",
+    "sha256": "e1b407837171b96ebd23cd396cece3d2e6811b121f2611fefc732dbe98939745",
+    "streams": [
+      "mjpeg",
+      "pcm_s16le"
+    ],
+    "frames": 187,
+    "native_audio_sample_frames": 299200,
+    "sample_rate": 48000
+  },
+  "mp4": {
+    "file": "Paid-crew-and-pack.mp4",
+    "sha256": "03a8eabad974c7df68229141efb56275ff46d3e01d9304c3f08e70e447987090",
+    "coded_size": [
+      1280,
+      720
+    ],
+    "frames": 167,
+    "video_duration": 5.566667,
+    "audio_duration": 5.566,
+    "channels": 2,
+    "fps": "30/1",
+    "stream_codecs": [
+      "h264",
+      "aac"
+    ]
+  },
+  "matching_slice": {
+    "first_frame_inclusive": 6,
+    "end_exclusive": 173,
+    "first_stereo_sample_frame": 9600,
+    "end_stereo_sample_frame_exclusive": 276800
+  },
+  "stereo_source_rms_dbfs": [
+    -21.270000457763672,
+    -21.290000915527344
+  ],
+  "transcode_source_channel_correlation": [
+    0.9995317432523733,
+    0.9995130537823675
+  ],
+  "checks": {
+    "both_roles_paid": true,
+    "two_threats_onscreen": true,
+    "genuine_gathering": true,
+    "real_combat": true,
+    "worker_and_owl_visible_with_threats": true,
+    "same_camera": true,
+    "music_active": true,
+    "source_pcm_and_transcoded_pcm_correlate": true,
+    "non_silent_stereo": true
+  },
+  "events": {
+    "spend_wood": 7,
+    "purchase": 2,
+    "survivor_rescued": 1,
+    "spend_meat": 5,
+    "owl_equip": 1,
+    "swing": 7,
+    "approach": 2,
+    "step_snow": 8,
+    "wolf_brace": 4,
+    "impact_wood": 3,
+    "enemy_attack": 3,
+    "owl_dive": 1,
+    "impact_stone": 6,
+    "player_attack": 5,
+    "hit": 5,
+    "player_hurt": 2,
+    "owl_hit": 1,
+    "defeat": 2,
+    "meat": 2,
+    "drop_meat": 2,
+    "pickup_partial": 16,
+    "pickup_full": 3,
+    "carry": 3,
+    "deplete_stone": 2,
+    "drop_stone": 2,
+    "deplete_wood": 1,
+    "drop_wood": 1,
+    "gate": 1,
+    "gate_latch": 1
+  },
+  "voice_allocations": {
+    "approach": 1,
+    "spend_wood": 1,
+    "purchase": 1,
+    "rescue_answer": 1,
+    "spend_meat": 1,
+    "owl_equip": 1,
+    "wolf_brace": 4,
+    "impact_wood": 3,
+    "enemy_attack": 3,
+    "owl_dive": 1,
+    "impact_stone": 6,
+    "player_attack": 5,
+    "hit": 5,
+    "player_hurt": 2,
+    "owl_hit": 1,
+    "swing": 4,
+    "defeat": 2,
+    "meat": 2,
+    "pickup_partial": 5,
+    "pickup_full": 3,
+    "deplete_stone": 1,
+    "drop_stone": 2,
+    "step_snow": 4,
+    "drop_meat": 1,
+    "deplete_wood": 1,
+    "carry": 1,
+    "gate": 1,
+    "gate_latch": 1
+  },
+  "final_carry": {
+    "coal": 0,
+    "fuel": 0,
+    "meat": 4,
+    "metal": 0,
+    "slate": 0,
+    "stone": 12,
+    "wood": 3
+  }
+}

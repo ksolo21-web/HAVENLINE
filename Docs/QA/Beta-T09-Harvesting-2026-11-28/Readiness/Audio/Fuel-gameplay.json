@@ -1,0 +1,123 @@
+{
+  "cues": [
+    {
+      "clock": 0.0166666666666667,
+      "event": "approach",
+      "time_ms": 189,
+      "voice": 0
+    },
+    {
+      "clock": 0.616666666666667,
+      "event": "step_snow",
+      "time_ms": 1323,
+      "voice": 0
+    },
+    {
+      "clock": 0.766666666666667,
+      "event": "step_snow",
+      "time_ms": 1495,
+      "voice": 1
+    },
+    {
+      "clock": 1.28333333333333,
+      "event": "gate_latch",
+      "time_ms": 2086,
+      "voice": 0
+    },
+    {
+      "clock": 1.28333333333333,
+      "event": "drop_stone",
+      "time_ms": 2086,
+      "voice": 1
+    },
+    {
+      "clock": 1.81666666666667,
+      "event": "swing",
+      "time_ms": 2695,
+      "voice": 0
+    },
+    {
+      "clock": 1.86666666666666,
+      "event": "pickup_full",
+      "time_ms": 2753,
+      "voice": 1
+    },
+    {
+      "clock": 1.86666666666666,
+      "event": "carry",
+      "time_ms": 2753,
+      "voice": 2
+    },
+    {
+      "clock": 1.96666666666666,
+      "event": "step_snow",
+      "time_ms": 2879,
+      "voice": 3
+    },
+    {
+      "clock": 2.16666666666666,
+      "event": "step_snow",
+      "time_ms": 3161,
+      "voice": 0
+    },
+    {
+      "clock": 2.48333333333333,
+      "event": "step_snow",
+      "time_ms": 3595,
+      "voice": 0
+    },
+    {
+      "clock": 2.63333333333333,
+      "event": "step_snow",
+      "time_ms": 3765,
+      "voice": 1
+    },
+    {
+      "clock": 2.7,
+      "event": "swing",
+      "time_ms": 3840,
+      "voice": 2
+    }
+  ],
+  "discarded": 0,
+  "game_events": [
+    {
+      "event": "pry_fuel",
+      "t": 1.283,
+      "x": 13.79,
+      "z": -12.1
+    },
+    {
+      "event": "drop_fuel",
+      "t": 1.283,
+      "x": 14.4,
+      "z": -12.1
+    },
+    {
+      "event": "pickup_full",
+      "t": 1.867,
+      "x": 14.38,
+      "z": -12.1
+    }
+  ],
+  "hz": 44100.0,
+  "phase_checks": {
+    "4": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    }
+  },
+  "samples": 167936,
+  "runtime": "e94f396f307e71d5e681772a6c2368f97391882a",
+  "sha256": "4c5610e99f000e656785c88903514dcb27ce1d9573cf36d26bece59f492f7f7c",
+  "format": {
+    "codec_name": "opus",
+    "sample_rate": "48000",
+    "channels": 2,
+    "duration": "3.814583"
+  },
+  "peak_dbfs": -10.1,
+  "subjective_listening_review": "pending"
+}

@@ -1,0 +1,96 @@
+{
+  "candidate": "e5c35e7016299fb186a90b8b63fde63acfd25a30",
+  "source_raster": [
+    1280,
+    720
+  ],
+  "method": "Two representative hand-selected interior fur and nearby snow rectangles per exact decoded native frame. Median linear-sRGB relative luminance; ratio is (brighter+.05)/(darker+.05). Samples avoid edges, axes, labels and paws. They quantify these sampled physical colors, without a whole-silhouette perceptual score.",
+  "cases": [
+    {
+      "source_frame": 112,
+      "state": "Visible live windup before player's injury",
+      "source": "Evidence/south/Live-originals/00112.jpg",
+      "sha256": "0ea10e505529d48bd309bb77dcbcc0034277d7f93ee7b31f0d0b1dab2579fae2",
+      "fur": {
+        "bounds_ltrb_native_pixels": [
+          701,
+          382,
+          754,
+          413
+        ],
+        "pixel_count": 1643,
+        "median_rgb": [
+          52,
+          48,
+          61
+        ],
+        "median_relative_srgb_luminance": 0.031918
+      },
+      "nearby_snow": {
+        "bounds_ltrb_native_pixels": [
+          807,
+          461,
+          841,
+          493
+        ],
+        "pixel_count": 1088,
+        "median_rgb": [
+          236.0,
+          249.0,
+          255.0
+        ],
+        "median_relative_srgb_luminance": 0.928042
+      },
+      "median_luminance_contrast": 11.939
+    },
+    {
+      "source_frame": 188,
+      "state": "Live attack contact during player's damage flash",
+      "source": "Evidence/south/Live-originals/00188.jpg",
+      "sha256": "273cda3483739c50baf509da18b441a02ef6036552cc0f0f692a86eae61592f0",
+      "fur": {
+        "bounds_ltrb_native_pixels": [
+          679,
+          375,
+          718,
+          430
+        ],
+        "pixel_count": 2145,
+        "median_rgb": [
+          98,
+          62,
+          76
+        ],
+        "median_relative_srgb_luminance": 0.065637
+      },
+      "nearby_snow": {
+        "bounds_ltrb_native_pixels": [
+          818,
+          411,
+          846,
+          440
+        ],
+        "pixel_count": 812,
+        "median_rgb": [
+          187.0,
+          165.0,
+          168.0
+        ],
+        "median_relative_srgb_luminance": 0.403022
+      },
+      "median_luminance_contrast": 3.918
+    }
+  ],
+  "source_damage": "field_opening.gd sets the existing full-screen flash alpha to .33 when ordinary motion is enabled, and zero in reduced motion, then records player_hurt. The native contact frame has actual HP26, −4, Wolf attacking, impact and the red full-view flash. The existing figure/HP indication has no separate little high-contrast shape that identifies the first preparatory attack state.",
+  "reference": {
+    "description": "GitHub locked B 00:28 reveals a saturated green, dark-backed overhead HP strip near a pale hostile on snow. B 16–24 canonical timeline documents large pale hostiles with bars, exterior attacks and required damage/contact feedback. The exact opened sample is partially framed and does not establish a separate windup glyph or its timing.",
+    "source": "Evidence/B-028.00.png",
+    "source_sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18",
+    "review_crop_ltrb": [
+      740,
+      440,
+      1080,
+      840
+    ]
+  }
+}

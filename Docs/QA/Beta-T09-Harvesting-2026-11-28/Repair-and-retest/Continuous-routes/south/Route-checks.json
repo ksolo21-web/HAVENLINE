@@ -1,0 +1,1026 @@
+{
+  "actual_lead_landed_units": {
+    "pack": {
+      "wood": 25,
+      "stone": 6
+    },
+    "warehouse": {
+      "wood": 25,
+      "stone": 6
+    }
+  },
+  "checks": {
+    "normal_gameplay_camera": true,
+    "empty_starting_cargo": true,
+    "monotonic_physics_samples": true,
+    "no_large_position_jump": true,
+    "gate_crossed_inward_at_open_leaf": true,
+    "carry_visible_before_crossing": true,
+    "each_source_has_real_contact": true,
+    "all_renewable_sources_observed_empty_and_returned_5s": true,
+    "actor_opens_pack_with_both_materials": true,
+    "storage_sheet_shows_earned_types": true,
+    "earned_stock_settled_in_visible_receiver_and_cargo_empty": true,
+    "correct_final_shelf_numbers": true,
+    "no_unsettled_transfers_at_end": true,
+    "ordinary_live_HUD_identifies_both_sources": true,
+    "warehouse_direction_outside_and_inside": true,
+    "warehouse_action_names_return_target": true,
+    "no_competing_build_bearing_with_warehouse_compass": true,
+    "live_threat_warning_and_real_damage": true,
+    "warning_and_damage_notice_together": true,
+    "all_defensive_frames_have_live_warning_and_threat_music": true,
+    "danger_clears_after_last_enemy_and_returns_to_field": true,
+    "every_active_harvest_label_has_recent_hit_on_that_live_source": true,
+    "approach_mineral_and_confirmed_mineral_text": true,
+    "matched_wood_pack_to_real_receiver": true,
+    "matched_stone_pack_to_real_receiver": true,
+    "three_initial_credited_contacts_pine@-10800,10400": true,
+    "three_initial_credited_contacts_starter-stone": true
+  },
+  "route": "south",
+  "physical_gate_crossing": [
+    [
+      {
+        "bay_positions": {
+          "fuel": {
+            "camera": "(799.6362, 140.5065)",
+            "shelf_shown": false,
+            "world": [
+              -1.89999997615814,
+              0.266000002622604,
+              -3.20000004768372
+            ]
+          },
+          "metal": {
+            "camera": "(812.4646, 74.82243)",
+            "shelf_shown": false,
+            "world": [
+              -2.36999988555908,
+              0.772000014781952,
+              -4.36999988555908
+            ]
+          },
+          "stone": {
+            "camera": "(716.2518, 50.96223)",
+            "shelf_shown": false,
+            "world": [
+              -4.19999980926514,
+              0.763000011444092,
+              -4.01000022888184
+            ]
+          },
+          "wood": {
+            "camera": "(692.1668, 75.36777)",
+            "shelf_shown": false,
+            "world": [
+              -4.19999980926514,
+              0.763000011444092,
+              -3.20000004768372
+            ]
+          }
+        },
+        "cargo": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 6,
+          "wood": 25
+        },
+        "clock": 0,
+        "compass": "Storehouse  7 m",
+        "compass_layout": {
+          "aligned_x": 517.0,
+          "logical_viewport": [
+            1280.0,
+            720.0
+          ],
+          "minimum_x": 244.0,
+          "physical_pixels": [
+            1280,
+            720
+          ],
+          "position": [
+            517.0,
+            79.0
+          ]
+        },
+        "cooldown_remaining": {
+          "fuel-salvage": 0.0,
+          "pine@-10800,10400": 0.0,
+          "starter-stone": 0.0
+        },
+        "cutaway": false,
+        "damage": false,
+        "damage_text": "",
+        "donor_stock": 10,
+        "focus_gather_hit_seconds": 18.5166666666669,
+        "game_swing_duration": 0.6,
+        "gate": "gate-south",
+        "gate_angle": 1.5707963267949,
+        "gate_open": true,
+        "hp": 26,
+        "inside": false,
+        "living_wolf_count": 0,
+        "modelled_carried": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 2,
+          "wood": 4
+        },
+        "movie_process": 624,
+        "music_state": "field",
+        "objective": "Chop wood",
+        "objective_bearing_drawn": false,
+        "position": [
+          0.0528333596885204,
+          0.0,
+          5.51543521881104
+        ],
+        "same_camera": true,
+        "sheet": "",
+        "sheet_title": "",
+        "shelf_labels": {
+          "fuel": "0",
+          "meat": "50",
+          "metal": "0",
+          "stone": "0",
+          "wood": "200"
+        },
+        "shown_quantities": {
+          "coal": {
+            "text": "0",
+            "visible": false
+          },
+          "fuel": {
+            "text": "0",
+            "visible": false
+          },
+          "meat": {
+            "text": "0",
+            "visible": true
+          },
+          "metal": {
+            "text": "0",
+            "visible": false
+          },
+          "slate": {
+            "text": "0",
+            "visible": false
+          },
+          "stone": {
+            "text": "60",
+            "visible": true
+          },
+          "wood": {
+            "text": "250",
+            "visible": true
+          }
+        },
+        "simulation_time": 20.7833333333334,
+        "source_status": {
+          "pine@-10800,10400": [
+            true,
+            "rooted"
+          ],
+          "starter-stone": [
+            true,
+            "seated"
+          ]
+        },
+        "step": "Cross open gate-south into camp",
+        "store": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 5,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 20
+        },
+        "tab": "",
+        "threat": false,
+        "tick": 1036,
+        "transfers": 0,
+        "visible_shelf_meshes": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 0
+        },
+        "visible_warning": false,
+        "warning": "Wolves nearby",
+        "world_action": {
+          "action_token": 13,
+          "actionable": false,
+          "activation_credit_seconds": 0.0,
+          "cancel_reason": "movement_owns_locomotion",
+          "cancelled": true,
+          "emits_gameplay_event": false,
+          "id": "starter-wood",
+          "identity": "gather:starter-wood",
+          "kind": "gather",
+          "metrics": {
+            "duplicate_identities": [],
+            "eligible_capped": false,
+            "eligible_count": 1,
+            "eligible_input_count": 1,
+            "input_count": 1,
+            "input_overflow": false,
+            "inspected_count": 1,
+            "invalid_count": 0,
+            "materialized_rank_count": 1,
+            "switch_count": 13
+          },
+          "position": "(-1.903538, 6.183905)",
+          "progress": 0.0,
+          "rank": {
+            "declared": 0.0,
+            "distance": 2.06742334365845,
+            "distance_score": 0.368879863343779,
+            "facing_score": -0.284200817346573,
+            "priority": 300,
+            "score": 30000003688.5144,
+            "target_relevance": 0.0
+          },
+          "reason": "movement_owns_locomotion",
+          "role": "player_lead",
+          "simulation_authoritative": true,
+          "state": "blocked_movement"
+        }
+      },
+      {
+        "bay_positions": {
+          "fuel": {
+            "camera": "(793.0834, 146.485)",
+            "shelf_shown": false,
+            "world": [
+              -1.89999997615814,
+              0.266000002622604,
+              -3.20000004768372
+            ]
+          },
+          "metal": {
+            "camera": "(805.9118, 80.8009)",
+            "shelf_shown": false,
+            "world": [
+              -2.36999988555908,
+              0.772000014781952,
+              -4.36999988555908
+            ]
+          },
+          "stone": {
+            "camera": "(709.699, 56.94068)",
+            "shelf_shown": false,
+            "world": [
+              -4.19999980926514,
+              0.763000011444092,
+              -4.01000022888184
+            ]
+          },
+          "wood": {
+            "camera": "(685.614, 81.34623)",
+            "shelf_shown": false,
+            "world": [
+              -4.19999980926514,
+              0.763000011444092,
+              -3.20000004768372
+            ]
+          }
+        },
+        "cargo": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 6,
+          "wood": 25
+        },
+        "clock": 0,
+        "compass": "Storehouse  7 m",
+        "compass_layout": {
+          "aligned_x": 517.0,
+          "logical_viewport": [
+            1280.0,
+            720.0
+          ],
+          "minimum_x": 261.0,
+          "physical_pixels": [
+            1280,
+            720
+          ],
+          "position": [
+            517.0,
+            79.0
+          ]
+        },
+        "cooldown_remaining": {
+          "fuel-salvage": 0.0,
+          "pine@-10800,10400": 0.0,
+          "starter-stone": 0.0
+        },
+        "cutaway": false,
+        "damage": false,
+        "damage_text": "",
+        "donor_stock": 10,
+        "focus_gather_hit_seconds": -1.0,
+        "game_swing_duration": 0.6,
+        "gate": "gate-south",
+        "gate_angle": 1.5707963267949,
+        "gate_open": true,
+        "hp": 26,
+        "inside": true,
+        "living_wolf_count": 0,
+        "modelled_carried": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 2,
+          "wood": 4
+        },
+        "movie_process": 625,
+        "music_state": "camp",
+        "objective": "Build cooker \u00b7 50 stone",
+        "objective_bearing_drawn": false,
+        "position": [
+          0.0442777462303638,
+          0.0,
+          5.30727767944336
+        ],
+        "same_camera": true,
+        "sheet": "",
+        "sheet_title": "",
+        "shelf_labels": {
+          "fuel": "0",
+          "meat": "50",
+          "metal": "0",
+          "stone": "0",
+          "wood": "200"
+        },
+        "shown_quantities": {
+          "coal": {
+            "text": "0",
+            "visible": false
+          },
+          "fuel": {
+            "text": "0",
+            "visible": false
+          },
+          "meat": {
+            "text": "0",
+            "visible": true
+          },
+          "metal": {
+            "text": "0",
+            "visible": false
+          },
+          "slate": {
+            "text": "0",
+            "visible": false
+          },
+          "stone": {
+            "text": "60",
+            "visible": true
+          },
+          "wood": {
+            "text": "250",
+            "visible": true
+          }
+        },
+        "simulation_time": 20.8166666666668,
+        "source_status": {
+          "pine@-10800,10400": [
+            true,
+            "rooted"
+          ],
+          "starter-stone": [
+            true,
+            "seated"
+          ]
+        },
+        "step": "Cross open gate-south into camp",
+        "store": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 5,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 20
+        },
+        "tab": "",
+        "threat": false,
+        "tick": 1038,
+        "transfers": 0,
+        "visible_shelf_meshes": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 0
+        },
+        "visible_warning": false,
+        "warning": "Wolves nearby",
+        "world_action": {
+          "action_token": 0,
+          "actionable": false,
+          "activation_credit_seconds": 0.0,
+          "emits_gameplay_event": false,
+          "id": "",
+          "identity": "",
+          "kind": "",
+          "metrics": {
+            "duplicate_identities": [],
+            "eligible_capped": false,
+            "eligible_count": 0,
+            "eligible_input_count": 0,
+            "input_count": 0,
+            "input_overflow": false,
+            "inspected_count": 0,
+            "invalid_count": 0,
+            "materialized_rank_count": 0,
+            "switch_count": 13
+          },
+          "position": "(0.0, 0.0)",
+          "progress": 0.0,
+          "reason": "no_eligible_context",
+          "role": "player_lead",
+          "simulation_authoritative": true,
+          "state": "idle"
+        }
+      }
+    ]
+  ],
+  "tracked_sources": [
+    "pine@-10800,10400",
+    "starter-stone"
+  ],
+  "source_returns": {
+    "pine@-10800,10400": {
+      "empty": 146,
+      "returned": 446
+    },
+    "starter-stone": {
+      "empty": 562,
+      "returned": 862
+    }
+  },
+  "harvest_cues_bound_to_specific_source": true,
+  "source_events": [
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-5400,13500",
+      "t": 3.917,
+      "x": -5.35,
+      "z": 13.54
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-8400,12000",
+      "t": 3.933,
+      "x": -8.43,
+      "z": 11.94
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-10800,10400",
+      "t": 4.1,
+      "x": -10.76,
+      "z": 10.45
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-8600,8500",
+      "t": 4.183,
+      "x": -8.54,
+      "z": 8.48
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-8400,12000",
+      "t": 4.483,
+      "x": -8.37,
+      "z": 12.06
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-10800,10400",
+      "t": 4.483,
+      "x": -10.75,
+      "z": 10.45
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-8600,8500",
+      "t": 4.55,
+      "x": -8.62,
+      "z": 8.44
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-10800,10400",
+      "t": 5.083,
+      "x": -10.75,
+      "z": 10.44
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-5000,9300",
+      "t": 5.567,
+      "x": -6.52,
+      "z": 9.16
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-5400,13500",
+      "t": 5.817,
+      "x": -5.36,
+      "z": 13.56
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-5000,9300",
+      "t": 5.917,
+      "x": -6.43,
+      "z": 9.07
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-5000,9300",
+      "t": 6.733,
+      "x": -6.53,
+      "z": 9.14
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-11300,6300",
+      "t": 6.867,
+      "x": -11.3,
+      "z": 6.37
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-11300,6300",
+      "t": 7.25,
+      "x": -11.27,
+      "z": 6.24
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-11300,6300",
+      "t": 7.667,
+      "x": -11.27,
+      "z": 6.24
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-8600,8500",
+      "t": 10.417,
+      "x": -8.55,
+      "z": 8.54
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-8600,8500",
+      "t": 10.767,
+      "x": -8.53,
+      "z": 8.51
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-10800,10400",
+      "t": 10.95,
+      "x": -10.76,
+      "z": 10.35
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "pine@-8600,8500",
+      "t": 11.1,
+      "x": -8.56,
+      "z": 8.55
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "survivor-work-pine",
+      "t": 11.567,
+      "x": -3.67,
+      "z": 9.06
+    },
+    {
+      "event": "impact_stone",
+      "source_id": "starter-stone",
+      "t": 11.8,
+      "x": -3.05,
+      "z": 11.32
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "starter-wood",
+      "t": 11.9,
+      "x": -2.7,
+      "z": 7.08
+    },
+    {
+      "event": "impact_stone",
+      "source_id": "starter-stone",
+      "t": 12.283,
+      "x": -2.98,
+      "z": 11.3
+    },
+    {
+      "event": "impact_stone",
+      "source_id": "starter-stone",
+      "t": 12.883,
+      "x": -2.93,
+      "z": 11.21
+    },
+    {
+      "event": "impact_stone",
+      "source_id": "starter-stone",
+      "t": 17.883,
+      "x": -2.19,
+      "z": 11.1
+    },
+    {
+      "event": "impact_stone",
+      "source_id": "starter-stone",
+      "t": 18.283,
+      "x": -2.7,
+      "z": 11.11
+    },
+    {
+      "event": "impact_wood",
+      "source_id": "starter-wood",
+      "t": 18.517,
+      "x": -2.59,
+      "z": 7.01
+    }
+  ],
+  "inventory_bundle_deltas": {
+    "coal": 0,
+    "fuel": 0,
+    "meat": 0,
+    "metal": 0,
+    "slate": 0,
+    "stone": 6,
+    "wood": 25
+  },
+  "actual_deposit_events": [
+    {
+      "event": "deposit_wood",
+      "t": 22.6,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_stone",
+      "t": 22.633,
+      "x": -4.2,
+      "z": -4.01
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.65,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_stone",
+      "t": 22.667,
+      "x": -4.2,
+      "z": -4.01
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.683,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_stone",
+      "t": 22.7,
+      "x": -4.2,
+      "z": -4.01
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.733,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_stone",
+      "t": 22.75,
+      "x": -4.2,
+      "z": -4.01
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.767,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_stone",
+      "t": 22.783,
+      "x": -4.2,
+      "z": -4.01
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.8,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_stone",
+      "t": 22.817,
+      "x": -4.2,
+      "z": -4.01
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.85,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.867,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.883,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.9,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.917,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.95,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.967,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 22.983,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.0,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.017,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.033,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.067,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.083,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.1,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.117,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.133,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.167,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.183,
+      "x": -4.2,
+      "z": -3.2
+    },
+    {
+      "event": "deposit_wood",
+      "t": 23.2,
+      "x": -4.2,
+      "z": -3.2
+    }
+  ],
+  "events": {
+    "player_attack": 7,
+    "hit": 7,
+    "step_snow": 25,
+    "wolf_brace": 2,
+    "swing": 29,
+    "impact_wood": 22,
+    "enemy_attack": 2,
+    "owl_dive": 2,
+    "pickup_full": 6,
+    "carry": 6,
+    "owl_hit": 1,
+    "spend_wood": 1,
+    "approach": 3,
+    "spend_stone": 1,
+    "deplete_wood": 9,
+    "drop_wood": 9,
+    "pickup_partial": 25,
+    "player_hurt": 1,
+    "defeat": 1,
+    "meat": 1,
+    "boss_defeat": 1,
+    "drop_meat": 1,
+    "gate": 6,
+    "regrow_wood": 9,
+    "gate_latch": 4,
+    "impact_stone": 5,
+    "deplete_stone": 1,
+    "drop_stone": 1,
+    "worker_pickup": 6,
+    "regrow_stone": 1,
+    "step_camp": 9,
+    "camp_heal": 2,
+    "deposit_wood": 25,
+    "deposit_stone": 6
+  },
+  "HUD_pack": [
+    "250 wood   \u00b7   60 stone   \u00b7   0 meat\n0 planks   \u00b7   0 blocks\n0 cooked meat   \u00b7   $0"
+  ],
+  "HUD_storage": [
+    "450 wood   \u00b7   60 stone   \u00b7   50 meat\n0 planks   \u00b7   0 blocks   \u00b7   0 meals   \u00b7   $0\nStop beside a stocked shelf to collect."
+  ],
+  "largest_probed_displacement_m": 0.20833412117739913,
+  "walked_path_m": 37.2174657407672,
+  "gameplay_seconds": 25.183333333333334,
+  "initial_carry": {
+    "coal": 0,
+    "fuel": 0,
+    "meat": 0,
+    "metal": 0,
+    "slate": 0,
+    "stone": 0,
+    "wood": 0
+  },
+  "initial_store": {
+    "coal": 0,
+    "fuel": 0,
+    "meat": 5,
+    "metal": 0,
+    "slate": 0,
+    "stone": 0,
+    "wood": 20
+  },
+  "final_carry": {
+    "coal": 0,
+    "fuel": 0,
+    "meat": 0,
+    "metal": 0,
+    "slate": 0,
+    "stone": 0,
+    "wood": 0
+  },
+  "final_store": {
+    "coal": 0,
+    "fuel": 0,
+    "meat": 5,
+    "metal": 0,
+    "slate": 0,
+    "stone": 6,
+    "wood": 45
+  },
+  "timeline_steps": [
+    [
+      0,
+      "Initial field approach"
+    ],
+    [
+      0,
+      "Approach pine@-10800,10400"
+    ],
+    [
+      50,
+      "Work pine@-10800,10400"
+    ],
+    [
+      146,
+      "Collect wood from pine@-10800,10400"
+    ],
+    [
+      197,
+      "Watch the empty pine@-10800,10400 return"
+    ],
+    [
+      446,
+      "Approach starter-stone"
+    ],
+    [
+      541,
+      "Work starter-stone"
+    ],
+    [
+      562,
+      "Collect stone from starter-stone"
+    ],
+    [
+      579,
+      "Watch the empty starter-stone return"
+    ],
+    [
+      862,
+      "Carry the earned load toward south gate"
+    ],
+    [
+      909,
+      "Read Pack quantities"
+    ],
+    [
+      1000,
+      "Reach outer gate leaf"
+    ],
+    [
+      1022,
+      "Cross open gate-south into camp"
+    ],
+    [
+      1046,
+      "Walk from gate to warehouse with carried supplies"
+    ],
+    [
+      1087,
+      "Warehouse entry and physical shelf receipts"
+    ],
+    [
+      1307,
+      "Walk inside the settled stockhouse"
+    ],
+    [
+      1390,
+      "Read Storage quantities"
+    ],
+    [
+      1511,
+      "Complete"
+    ]
+  ],
+  "trace_sha256": "b66ddfd9c54f942a528dd98219f22800e6257b3f915d2e20b753c508d5d68691"
+}

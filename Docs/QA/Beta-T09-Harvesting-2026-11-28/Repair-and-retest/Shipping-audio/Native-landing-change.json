@@ -1,0 +1,165 @@
+{
+  "scene": "Frozen d1c9 to e457 capsule only. Predecessor can FLAC and exact new can FLAC are aligned by cross-correlation. Exact new music, wind, competing effects and stereo gain supply both denominators to cancel time-dependent score phase.",
+  "source": {
+    "basis": "d1c9e961a52678a2466ca7212c6ce1513191a578",
+    "only_diff": "assets/audio/drop_fuel.wav",
+    "sha256_source_before_after": [
+      "e76e8348502ad71c93c50c34ddcd02485f4ecaf4feb38760b228c758b43c6844",
+      "93bf22a74da1d8642d34431c6b574f287fd9b5e79fff676b5edac2865aa6adea"
+    ],
+    "git_blobs_before_after": [
+      "1938f51c5adb95c9e7f98a1fcb400da6ce698073",
+      "04f400317118c505c44ae47355e1fe046bd10398"
+    ],
+    "cue_frames": 15170,
+    "rate_hz": 44100,
+    "changed_samples": 1997,
+    "start_sample": 360,
+    "last_changed_sample": 2359,
+    "tail_identical": true,
+    "source_true_peak_dbfs_before_after": [
+      -2.481,
+      -0.481
+    ],
+    "asset_46ms_phone_band_db_gain": 2.328,
+    "envelope_ms_db": [
+      [
+        0,
+        0.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        9.0,
+        2.0
+      ],
+      [
+        13.0,
+        3.5
+      ],
+      [
+        16.0,
+        3.5
+      ],
+      [
+        46.0,
+        0.0
+      ]
+    ],
+    "import_cache": {
+      "drop_fuel.wav-c6b57e5e6173f99a66059595d9b331a5.md5": {
+        "sha256": "f2c079e1bd0291715f4293c5d55811caa624e241e40c7741379f2ef834c853b2",
+        "predecessor_sha256": "a081946e74faab10291b8d9e049e58479fff327e164b4ae3ba24966db60835a4"
+      },
+      "drop_fuel.wav-c6b57e5e6173f99a66059595d9b331a5.sample": {
+        "sha256": "6b83a1e20084c8bb0a1115045826ef6849f877e76a9ef7b2e1fc45687fbc071a",
+        "predecessor_sha256": "bfbfb377eae4cc284a6679185c55eccc7173af8582800140215551540097fa3d"
+      }
+    },
+    "original_import_descriptor_unchanged": true
+  },
+  "native_frames": 249856,
+  "start": 115115,
+  "alignment_shift_samples": -49152,
+  "source_stems_sha256": [
+    "984d2ebe446ae1628beeeeb91d98bcf410c0ec9f55a5bd44f784df1cbfed8532",
+    "354faa4676bd038b1464cdce7eb84a4fa60f4dc0fb5c5c9a3a25009b3d8f504a"
+  ],
+  "window_phone_ratios": {
+    "0\u201346 ms": {
+      "before_w_same_final_background_db": 2.823,
+      "final_native_db": 4.654,
+      "cue_only_gain_db": 1.831,
+      "mono_l_r_crosscorr": 0.99469
+    },
+    "0\u2013145 ms": {
+      "before_w_same_final_background_db": -0.158,
+      "final_native_db": 1.162,
+      "cue_only_gain_db": 1.32,
+      "mono_l_r_crosscorr": 0.9915203
+    },
+    "65\u2013220 ms": {
+      "before_w_same_final_background_db": -1.384,
+      "final_native_db": -1.388,
+      "cue_only_gain_db": -0.004,
+      "mono_l_r_crosscorr": 0.9998377
+    }
+  },
+  "new_native_mix_4x_true_peak_dbfs": -8.282999992370605,
+  "decoded_ogg_4x_true_peak_dbfs": -8.043000221252441,
+  "decoded_ogg_rail_samples": 0,
+  "old_vs_new_native_uncontrolled": {
+    "previous": {
+      "pry_fuel": {
+        "cue_marker": 139264,
+        "signal_onset": 143755,
+        "onset_ms_from_marker": 101.8,
+        "cue_dbfs": -25.522,
+        "cue_vs_music_db": 3.486,
+        "cue_vs_bed_db": 2.37,
+        "cue_vs_bed_350_4500_hz_db": 7.499,
+        "cue_vs_rest_db": 2.37,
+        "cue_vs_rest_350_4500_hz_db": 7.499
+      },
+      "drop_fuel": {
+        "cue_marker": 163840,
+        "signal_onset": 164266,
+        "onset_ms_from_marker": 9.7,
+        "cue_dbfs": -25.075,
+        "cue_vs_music_db": 5.795,
+        "cue_vs_bed_db": 4.342,
+        "cue_vs_bed_350_4500_hz_db": 2.228,
+        "cue_vs_rest_db": 4.342,
+        "cue_vs_rest_350_4500_hz_db": 2.228
+      },
+      "deposit_fuel": {
+        "cue_marker": 315392,
+        "signal_onset": 315466,
+        "onset_ms_from_marker": 1.7,
+        "cue_dbfs": -23.131,
+        "cue_vs_music_db": 9.008,
+        "cue_vs_bed_db": 6.932,
+        "cue_vs_bed_350_4500_hz_db": 5.51,
+        "cue_vs_rest_db": 6.932,
+        "cue_vs_rest_350_4500_hz_db": 5.51
+      }
+    },
+    "current": {
+      "pry_fuel": {
+        "cue_marker": 98304,
+        "signal_onset": 98699,
+        "onset_ms_from_marker": 9.0,
+        "cue_dbfs": -25.522,
+        "cue_vs_music_db": 5.406,
+        "cue_vs_bed_db": 3.833,
+        "cue_vs_bed_350_4500_hz_db": 9.209,
+        "cue_vs_rest_db": 3.833,
+        "cue_vs_rest_350_4500_hz_db": 9.209
+      },
+      "drop_fuel": {
+        "cue_marker": 114688,
+        "signal_onset": 115115,
+        "onset_ms_from_marker": 9.7,
+        "cue_dbfs": -23.615,
+        "cue_vs_music_db": 6.193,
+        "cue_vs_bed_db": 4.909,
+        "cue_vs_bed_350_4500_hz_db": 1.162,
+        "cue_vs_rest_db": 4.909,
+        "cue_vs_rest_350_4500_hz_db": 1.162
+      },
+      "deposit_fuel": {
+        "cue_marker": 225280,
+        "signal_onset": 225354,
+        "onset_ms_from_marker": 1.7,
+        "cue_dbfs": -27.352,
+        "cue_vs_music_db": 2.888,
+        "cue_vs_bed_db": 0.267,
+        "cue_vs_bed_350_4500_hz_db": -0.495,
+        "cue_vs_rest_db": 0.267,
+        "cue_vs_rest_350_4500_hz_db": -0.495
+      }
+    }
+  }
+}

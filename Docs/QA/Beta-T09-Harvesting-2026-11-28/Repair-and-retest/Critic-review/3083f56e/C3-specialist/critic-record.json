@@ -1,0 +1,76 @@
+{
+  "critic_id": "C3",
+  "provider": "unsloth/Qwen3.5-9B-GGUF",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "runtime_release": "b10809",
+  "request_or_run_id": "local/specialist",
+  "candidate_hash": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "input_manifest_path": "Review/C3-input.json",
+  "input_manifest_hash": "6ef133f93d8fbce4f5b69fb38b43cdba925931ac8f87b8f91415b1a96a010783",
+  "scores": {
+    "havenline_identity": 10.0,
+    "simple_context_controls": 10.0,
+    "physical_core_loop": 10.0,
+    "complexity_discipline": 10.0,
+    "world_response_readability": 10.0
+  },
+  "defects": [],
+  "coverage_complete": true,
+  "confidence": "high",
+  "independent_runtime": true,
+  "groups": [
+    {
+      "group": "current-t09-c3-grounded-native-actions",
+      "review": {
+        "observations": [
+          "The provided evidence group (current-t09-c3-grounded-native-actions) contains 9 screenshots and 2 text blocks describing a gameplay loop involving chopping wood, fighting wolves, and carrying items.",
+          "The screenshots show a consistent isometric view with a single joystick on the left and a single axe icon on the right, adhering to the 'one-joystick/simple-context philosophy'.",
+          "The text evidence explicitly states 'frozen_core_input_policy': 'One primary movement joystick with contextual auto collection, gathering, attacks and unloading.' and 'established_actual_choices' show",
+          "The screenshots show the 'Havenline' UI with 'Camp Objective' changing from 'Chopping wood' to 'Defending', indicating the game handles context switching automatically.",
+          "The screenshots show wood bundles flying from the tree to the player's character, satisfying the 'VISIBLY CARRY' requirement of the permanent gameplay language (MOVE -> AUTO-INTERACT -> GATHER -> VISI"
+        ],
+        "defects": [],
+        "coverage_complete": true,
+        "confidence": "high",
+        "scores": {
+          "havenline_identity": 10.0,
+          "simple_context_controls": 10.0,
+          "physical_core_loop": 10.0,
+          "complexity_discipline": 10.0,
+          "world_response_readability": 10.0
+        }
+      },
+      "passed": true,
+      "errors": [],
+      "request_path": "Review/C3-specialist/current-t09-c3-grounded-native-actions-request.json",
+      "request_sha256": "b46ec5a71b0059eb45a6fcd3feb277efafe539f66f3f769191e373f1e2f30950",
+      "response_path": "Review/C3-specialist/current-t09-c3-grounded-native-actions-raw.txt",
+      "response_sha256": "bb2cc91059017ba7fb02ec11374a16d374d38157ee7a5b0f492d38a41878d597",
+      "lowest_score": 10.0
+    }
+  ],
+  "fatal_error": null,
+  "passed": true,
+  "task_id": "T09",
+  "reference_acceptance": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "phase": "final",
+    "scores_unrounded": true,
+    "score_averaging_used": false
+  },
+  "reference_sensitive_dimensions": [
+    "havenline_identity",
+    "simple_context_controls",
+    "physical_core_loop",
+    "complexity_discipline",
+    "world_response_readability"
+  ],
+  "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+  "status": "PASS",
+  "raw_output_path": "Review/C3-specialist/raw-output.json",
+  "raw_output_hash": "3b4886a18023a363b8377444c58ab5fcb5f01791ed5b4204f4bac3ab165e41e0",
+  "approval_authority_granted": false
+}

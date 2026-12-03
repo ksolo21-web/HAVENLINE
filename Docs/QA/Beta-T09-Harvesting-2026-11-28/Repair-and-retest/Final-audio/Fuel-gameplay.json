@@ -1,0 +1,248 @@
+{
+  "commit": "9bd3b7b56ff6bd1a3cb1fc1b888c333e6308d42f",
+  "project_tree": "44cdcaf728a1db3ec1d8674f429f0f1f9662ab5e",
+  "kind": "Fuel",
+  "playback_source": "Lossless game Output stem and all other buses captured from the same native tick stream. Opus encode from this exact master.",
+  "source_blobs": {
+    "field_navigation.gd": "5b60c5c99660d1acfa927bfc99270531f490871f",
+    "field_audio.gd": "a1cf27ae71c35dabd9368538da28803aecc0ea99",
+    "field_opening.gd": "375c8974d63c441296dd2ae416a860d27e17a145",
+    "field_fuel_salvage.gd": "933868d935b5013f6693d160f3c60819f77a4af7",
+    "field_carry.gd": "f6c3da4b4291eb6dec42ab3297f9f1a92e1c3fcd",
+    "field_survivor.gd": "ec316d604030f885f438526d978d0512aef58337",
+    "field_hud_objective.gd": "8c22f7557481911e1e6b8e14da93a9a4c099b3f3",
+    "assets/audio/drop_fuel.wav": "1938f51c5adb95c9e7f98a1fcb400da6ce698073",
+    "assets/audio/deposit_fuel.wav": "21fbcf29e70df91da2afb12176349158e2dc36ff",
+    "assets/audio/pry_fuel.wav": "c85fec1ed6cfc41e3b1d7f8e543c88b8af6b55ca",
+    "assets/fuel_salvage/pry.glb": "e710ed74708a9d0e09907fccdd1a10a52dda3353"
+  },
+  "ogg_sha256": "44be644c83a47e111b2d6d4d26daae8240cda4ccadd463eda6f86211f142611d",
+  "stems_sha256": {
+    "deposit_fuel.flac": "c9dd5892e03516616ff5d4d3188ea744f9bdbbad6103137896a4270ebc9cfe75",
+    "drop_fuel.flac": "984d2ebe446ae1628beeeeb91d98bcf410c0ec9f55a5bd44f784df1cbfed8532",
+    "pry_fuel.flac": "fa0465250c9f21f67058551793f7947e19f2abcf7f9a45c64830da8e61168082",
+    "SFX.flac": "9196bfe4c699209872512edb60e75d8ba5a3842da3cf10ec7f1374c8e933866d",
+    "Ambience.flac": "70e021e362cb9ff2614e003f16cf3629effcff0aa0e2c6b8ffa3898c15d4fc9b",
+    "Music.flac": "6aed797c08b06ce2592ec5f369164c5016ea8c1ffb2277439ee52c27546188b3",
+    "Output.flac": "85a0db57f0cc418936a4a3067b6b50f6ca099c4e496d11da8f877fc65bcdc799"
+  },
+  "audio": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "opus",
+        "sample_rate": "48000",
+        "channels": 2
+      }
+    ],
+    "format": {
+      "duration": "7.808417"
+    }
+  },
+  "cue_count": 18,
+  "events": [
+    "gate",
+    "approach",
+    "step_snow",
+    "step_snow",
+    "pry_fuel",
+    "drop_fuel",
+    "swing",
+    "pickup_full",
+    "carry",
+    "step_snow",
+    "step_snow",
+    "step_snow",
+    "swing",
+    "step_camp",
+    "gate",
+    "step_camp",
+    "step_camp",
+    "deposit_fuel"
+  ],
+  "raw_capture": {
+    "cues": [
+      {
+        "clock": 0.0166666666666667,
+        "event": "gate",
+        "frame": 16384,
+        "time_ms": 346,
+        "voice": 4
+      },
+      {
+        "clock": 0.0166666666666667,
+        "event": "approach",
+        "frame": 16384,
+        "time_ms": 349,
+        "voice": 5
+      },
+      {
+        "clock": 0.6,
+        "event": "step_snow",
+        "frame": 81920,
+        "time_ms": 1969,
+        "voice": 0
+      },
+      {
+        "clock": 0.766666666666667,
+        "event": "step_snow",
+        "frame": 98304,
+        "time_ms": 2394,
+        "voice": 0
+      },
+      {
+        "clock": 1.28333333333333,
+        "event": "pry_fuel",
+        "frame": 139264,
+        "time_ms": 3390,
+        "voice": 0
+      },
+      {
+        "clock": 1.58333333333333,
+        "event": "drop_fuel",
+        "frame": 163840,
+        "time_ms": 4012,
+        "voice": 0
+      },
+      {
+        "clock": 1.81666666666667,
+        "event": "swing",
+        "frame": 180224,
+        "time_ms": 4406,
+        "voice": 0
+      },
+      {
+        "clock": 1.86666666666666,
+        "event": "pickup_full",
+        "frame": 184320,
+        "time_ms": 4503,
+        "voice": 1
+      },
+      {
+        "clock": 1.86666666666666,
+        "event": "carry",
+        "frame": 184320,
+        "time_ms": 4503,
+        "voice": 2
+      },
+      {
+        "clock": 1.96666666666666,
+        "event": "step_snow",
+        "frame": 192512,
+        "time_ms": 4700,
+        "voice": 0
+      },
+      {
+        "clock": 2.31666666666666,
+        "event": "step_snow",
+        "frame": 229376,
+        "time_ms": 5563,
+        "voice": 0
+      },
+      {
+        "clock": 2.63333333333333,
+        "event": "step_snow",
+        "frame": 249856,
+        "time_ms": 6066,
+        "voice": 0
+      },
+      {
+        "clock": 2.7,
+        "event": "swing",
+        "frame": 253952,
+        "time_ms": 6192,
+        "voice": 1
+      },
+      {
+        "clock": 2.83333333333333,
+        "event": "step_camp",
+        "frame": 266240,
+        "time_ms": 6440,
+        "voice": 0
+      },
+      {
+        "clock": 3.06666666666666,
+        "event": "gate",
+        "frame": 278528,
+        "time_ms": 6814,
+        "voice": 0
+      },
+      {
+        "clock": 3.13333333333333,
+        "event": "step_camp",
+        "frame": 286720,
+        "time_ms": 6940,
+        "voice": 1
+      },
+      {
+        "clock": 3.44999999999999,
+        "event": "step_camp",
+        "frame": 303104,
+        "time_ms": 7359,
+        "voice": 1
+      },
+      {
+        "clock": 3.66666666666666,
+        "event": "deposit_fuel",
+        "frame": 315392,
+        "time_ms": 7621,
+        "voice": 0
+      }
+    ],
+    "discarded": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "game_events": [
+      {
+        "event": "pry_fuel",
+        "t": 1.283,
+        "x": 13.79,
+        "z": -12.1
+      },
+      {
+        "event": "drop_fuel",
+        "t": 1.583,
+        "x": 14.77,
+        "z": -11.79
+      },
+      {
+        "event": "pickup_full",
+        "t": 1.867,
+        "x": 14.38,
+        "z": -12.1
+      },
+      {
+        "event": "deposit_fuel",
+        "t": 3.667,
+        "x": -1.9,
+        "z": -3.2
+      }
+    ],
+    "hz": 44100.0,
+    "phase_checks": {
+      "4": {
+        "complete_cycle": true,
+        "interrupted_before_contact": true,
+        "one_contact": true,
+        "returned_to_orbit": true
+      },
+      "warehouse": {
+        "one_can_on_shelf": true,
+        "one_earned_can": true,
+        "pack_emptied": true
+      }
+    },
+    "samples": 344064,
+    "frame_index_note": "Mixer write head at the Godot cue_started signal. The action can enter the next mixer block. All stems reset under the same AudioServer lock and are read in equal sample counts.",
+    "source_sha256": "6ed53626b228152954167a19150e6cee01c6dfc074f34d95bfc609bf0138af8e",
+    "fixture_sha256": "3126ff405369b9253c263330502fc6471b9d4b339a020c854aaa7fa58df50829"
+  },
+  "fixture": "/dev/shm/t09-fuel-audio/stems/fuel_stems.gd"
+}

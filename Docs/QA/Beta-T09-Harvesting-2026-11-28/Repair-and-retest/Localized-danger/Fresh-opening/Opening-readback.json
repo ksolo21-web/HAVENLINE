@@ -1,0 +1,50 @@
+{
+  "source": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "inputs": {
+    "InputEventScreenTouch": 2,
+    "InputEventScreenDrag": 203
+  },
+  "one_axe_every_sample": true,
+  "save_fixture": "Fresh app data. No save, actor relocation, grants, purchases or enemy staging.",
+  "source_return_elapsed_physics_ticks": 300,
+  "physics_hz": 60,
+  "video_width": 1280,
+  "video_height": 720,
+  "rendered_frames": 250,
+  "start_camera": "ordinary native gameplay camera",
+  "wp": [
+    -2.0,
+    0.0,
+    6.0
+  ],
+  "input_replay_script_sha256": "7a125e6ff400890d7bdf4d9388aca1b8df6154ef59570ba4f87a78c048354d80",
+  "avi_sha256": "66b787bc9a4526dbe053b0868b474637154d2ed3ce9b9bb5b4b1004786a2d3c9",
+  "navigation": "one pointer through the normal movement joystick",
+  "video_sha256": "1373c74bacc405e2619e12c2f2be2a4f105cebc0f8f0f34f397bc17fee8ec9ad",
+  "stages": {
+    "01-Fresh-world": {
+      "native_frame": 6,
+      "tick": 0
+    },
+    "02-Axe-contact": {
+      "native_frame": 17,
+      "tick": 21
+    },
+    "03-Falling": {
+      "native_frame": 79,
+      "tick": 145
+    },
+    "04-Cleared-site": {
+      "native_frame": 99,
+      "tick": 186
+    },
+    "05-Wood-in-pack": {
+      "native_frame": 108,
+      "tick": 203
+    },
+    "06-Regrown": {
+      "native_frame": 249,
+      "tick": 486
+    }
+  }
+}

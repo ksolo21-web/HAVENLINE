@@ -1,0 +1,11 @@
+# T09 field and fuel listening
+
+Two complete native game recordings contain the final landing transient. The field route includes 114 dispatched cues over 24.99 seconds. The fuel route includes 17 over 5.67 seconds. Each stereo master was decoded in full. [Field recording](Field-gameplay.ogg) · [Fuel recording](Fuel-gameplay.ogg) · [Mixer and damage checks](Gameplay-audio-damage.json)
+
+An audio-capable Qwen2.5-Omni-3B process received blind 16 kHz mono PCM from each recording at normal speed. It described rhythmic background with changes in the field and a steadier electronic, mechanical character in the fuel route. Its unprompted descriptions did not identify pry, landing and shelving individually. The raw replies retain both PCM hashes. [Direct listening](Listening/Final-blind-listening.json)
+
+The listener had previously received an isolated, amplified can against silence in both orders. It reported a click in the first interval both times. In separate matched full-mix trials it reported no difference for all four pairs, including the sham. Those controls limit what its identification and subjective audibility judgments can establish. [Isolated controls](Listening/Isolated-can-controls.json) · [Counterbalanced controls](Listening/Paired-gameplay-controls.json) · [Spoken control](Listening/Spoken-control.json) · [Nonverbal control](Listening/Nonverbal-control.json)
+
+The 46 ms can onset was strengthened. The phone-frequency attack increased by 1.83 dB in a matched recording while the tail remained stable. An independent earlier take supplied templates for all three actions. A blind scan of the final full mix located each action within 8.1 ms of its separately measured audible onset, with higher correlations than the no-fuel field control. Those numbers establish that distinct sound reached the output. Individual recognition by a player remains ungraded. [Matched change](Native-landing-change.json) · [Full-mix scan](Fuel-template-readback.json)
+
+The GitHub original-source manifest labels Reference A silent. Verified B excerpts support visual comparison. The full original B soundtrack was unavailable in the searched sources. [GitHub reference search and exact LFS response](../References/GitHub-reference-custody.md)

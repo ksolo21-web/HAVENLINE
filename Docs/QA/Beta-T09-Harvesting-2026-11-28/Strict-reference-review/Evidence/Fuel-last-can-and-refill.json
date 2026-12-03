@@ -1,0 +1,90 @@
+{
+  "checks": {
+    "approached": true,
+    "empty": true,
+    "returned": true,
+    "withdrew": true
+  },
+  "frames": 70,
+  "marks": [
+    {
+      "display": "1 fuel left",
+      "display_visible": true,
+      "frame": 3,
+      "fuel": 0,
+      "phase": "last can before approach",
+      "stock": 1,
+      "stock_props": [
+        true,
+        false
+      ],
+      "tick": 9
+    },
+    {
+      "display": "Refills in 90s",
+      "display_visible": true,
+      "frame": 30,
+      "fuel": 1,
+      "phase": "last can picked up; donor depleted",
+      "stock": 0,
+      "stock_props": [
+        false,
+        false
+      ],
+      "tick": 90
+    },
+    {
+      "display": "Refills in 89s",
+      "display_visible": true,
+      "frame": 45,
+      "fuel": 1,
+      "phase": "at safe distance before restored countdown",
+      "stock": 0,
+      "stock_props": [
+        false,
+        false
+      ],
+      "tick": 134
+    },
+    {
+      "display": "Refills in 1s",
+      "display_visible": true,
+      "frame": 51,
+      "fuel": 1,
+      "phase": "valid countdown snapshot restored near refill",
+      "stock": 0,
+      "stock_props": [
+        false,
+        false
+      ],
+      "tick": 151
+    },
+    {
+      "display": "10 fuel left",
+      "display_visible": true,
+      "frame": 70,
+      "fuel": 1,
+      "phase": "donor visibly ready again",
+      "stock": 10,
+      "stock_props": [
+        true,
+        true
+      ],
+      "tick": 209
+    }
+  ],
+  "runtime": "e94f396f307e71d5e681772a6c2368f97391882a",
+  "project_tree": "ada64caed25efd4c801e0a3c30904e2830ae9f36",
+  "media": {
+    "width": 640,
+    "height": 360,
+    "avg_frame_rate": "20/1",
+    "duration": "3.500000",
+    "nb_read_frames": "70"
+  },
+  "sha256": "7fbaaedb05cd29c039ada8bf27a3bde64a29924192de1ca16e52443f52b0eeb2",
+  "blob": "694cf85dea04ce773235b742009daad781aecafb",
+  "bytes": 788144,
+  "capture_script": "strict_fuel_lifecycle.gd",
+  "capture_script_sha256": "92017554610251b2ac3f5fd66ed469ea2a69d8d384a02fa81214da68e66cafdf"
+}

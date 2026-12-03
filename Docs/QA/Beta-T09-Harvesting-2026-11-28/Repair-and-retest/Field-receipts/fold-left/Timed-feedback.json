@@ -1,0 +1,303 @@
+{
+  "scene": "res://field_opening.tscn",
+  "route": "south",
+  "duration_ticks": 1584,
+  "matching_physics": {
+    "lead_xyz_every_render_interval": false,
+    "all_native_field_event_payloads": true,
+    "all_physical_transfers": true
+  },
+  "first_pickup": [
+    68,
+    140
+  ],
+  "first_attack_warning": [
+    12,
+    112
+  ],
+  "first_damage": [
+    164,
+    188
+  ],
+  "first_partial": [
+    1218,
+    715
+  ],
+  "first_final": [
+    1254,
+    733
+  ],
+  "settled_receipts": [
+    "Delivered \u00b7 270 wood \u00b7 60 stone"
+  ],
+  "first_combined_pickup_and_choice": [
+    250,
+    231
+  ],
+  "C4_source_contact": {
+    "area_access": "",
+    "area_cue": "HAVENLINE",
+    "attackers": 0,
+    "bay_positions": {
+      "fuel": {
+        "camera": "(1543.092, 58.24953)",
+        "shelf_shown": false,
+        "world": [
+          -1.89999997615814,
+          0.266000002622604,
+          -3.20000004768372
+        ]
+      },
+      "metal": {
+        "camera": "(1565.402, -55.98359)",
+        "shelf_shown": false,
+        "world": [
+          -2.36999988555908,
+          0.772000014781952,
+          -4.36999988555908
+        ]
+      },
+      "stone": {
+        "camera": "(1398.076, -97.47955)",
+        "shelf_shown": false,
+        "world": [
+          -4.19999980926514,
+          0.763000011444092,
+          -4.01000022888184
+        ]
+      },
+      "wood": {
+        "camera": "(1356.188, -55.03513)",
+        "shelf_shown": false,
+        "world": [
+          -4.19999980926514,
+          0.763000011444092,
+          -3.20000004768372
+        ]
+      }
+    },
+    "caption_layout": {
+      "buttons_clear": true,
+      "fits": true,
+      "lines": 1,
+      "rect": "[P: (34.0, 110.0), S: (199.0, 23.0)]",
+      "safe": "[P: (16.0, 16.0), S: (594.087, 662.7826)]",
+      "visible_lines": 1
+    },
+    "cargo": {
+      "coal": 0,
+      "fuel": 0,
+      "meat": 0,
+      "metal": 0,
+      "slate": 0,
+      "stone": 0,
+      "wood": 14
+    },
+    "choice_contact": {
+      "age_ticks": 1,
+      "obscured": false,
+      "on_screen": true,
+      "screen": [
+        293.746032714844,
+        198.291580200195
+      ],
+      "source_id": "pine@-11300,6300",
+      "world": [
+        -11.2661609649658,
+        0.841406524181366,
+        6.24123668670654
+      ]
+    },
+    "choice_visible": true,
+    "choice_within_existing_card": true,
+    "clock": 0,
+    "compass": "Storehouse  18 m",
+    "compass_layout": {
+      "aligned_x": 243.086975097656,
+      "logical_viewport": [
+        626.086975097656,
+        694.782592773438
+      ],
+      "minimum_x": 261.0,
+      "physical_pixels": [
+        1968,
+        2184
+      ],
+      "position": [
+        16.0,
+        216.0
+      ]
+    },
+    "cooldown_remaining": {
+      "fuel-salvage": 0.0,
+      "pine@-10800,10400": 3.26666666666667,
+      "starter-stone": 0.0
+    },
+    "cutaway": false,
+    "damage": false,
+    "damage_text": "",
+    "deposit_flights": 0,
+    "donor_stock": 10,
+    "feedback_header": "Pack +80 wood",
+    "feedback_header_visible": true,
+    "focus_gather_hit_seconds": -1.0,
+    "game_swing_duration": 0.6,
+    "gate": "gate-south",
+    "gate_angle": 0.0,
+    "gate_open": false,
+    "hp": 26,
+    "hud_title_bounds": "[P: (94.0, 17.0), S: (131.0, 35.0)]",
+    "inside": false,
+    "landed_deltas": {},
+    "living_wolf_count": 0,
+    "modelled_carried": {
+      "coal": 0,
+      "fuel": 0,
+      "meat": 0,
+      "metal": 0,
+      "slate": 0,
+      "stone": 0,
+      "wood": 4
+    },
+    "movie_process": 231,
+    "music_state": "field",
+    "objective": "Build cooker \u00b7 50 stone",
+    "objective_bearing_drawn": false,
+    "orbit_active": true,
+    "orbit_permitted": true,
+    "pack_access": "",
+    "pickup_in_existing_plate": true,
+    "pickup_spoken": "Pack +80 wood",
+    "position": [
+      -9.39606380462646,
+      0.0,
+      8.77968311309814
+    ],
+    "same_camera": true,
+    "sheet": "",
+    "sheet_title": "",
+    "shelf_labels": {
+      "fuel": "0",
+      "meat": "50",
+      "metal": "0",
+      "stone": "0",
+      "wood": "200"
+    },
+    "shown_quantities": {
+      "coal": {
+        "text": "0",
+        "visible": false
+      },
+      "fuel": {
+        "text": "0",
+        "visible": false
+      },
+      "meat": {
+        "text": "0",
+        "visible": true
+      },
+      "metal": {
+        "text": "0",
+        "visible": false
+      },
+      "slate": {
+        "text": "0",
+        "visible": false
+      },
+      "stone": {
+        "text": "0",
+        "visible": true
+      },
+      "wood": {
+        "text": "140",
+        "visible": true
+      }
+    },
+    "simulation_time": 7.68333333333331,
+    "source_status": {
+      "pine@-10800,10400": [
+        false,
+        "credited"
+      ],
+      "starter-stone": [
+        true,
+        "seated"
+      ]
+    },
+    "step": "Watch the empty pine@-10800,10400 return",
+    "stick_clearance": {
+      "resting": true,
+      "right": false,
+      "ring_center": [
+        81.6399993896484,
+        543.782592773438
+      ],
+      "ring_edge_gap": 358.782592773438,
+      "thumb_center": [
+        81.6399993896484,
+        544.782592773438
+      ],
+      "thumb_edge_gap": 389.782592773438,
+      "visible": true
+    },
+    "store": {
+      "coal": 0,
+      "fuel": 0,
+      "meat": 5,
+      "metal": 0,
+      "slate": 0,
+      "stone": 0,
+      "wood": 20
+    },
+    "tab": "",
+    "threat": false,
+    "tick": 250,
+    "transfers": 0,
+    "visible_shelf_meshes": {
+      "coal": 0,
+      "fuel": 0,
+      "meat": 0,
+      "metal": 0,
+      "slate": 0,
+      "stone": 0,
+      "wood": 0
+    },
+    "visible_warning": false,
+    "warning": "Wolves nearby",
+    "wolf_bounds": [
+      {
+        "hp": 0,
+        "intersects": false,
+        "rect": "[P: (272.8081, 435.4254), S: (279.3599, 430.9481)]",
+        "state": "defeated"
+      }
+    ],
+    "world_action": {
+      "action_token": 0,
+      "actionable": false,
+      "activation_credit_seconds": 0.0,
+      "emits_gameplay_event": false,
+      "id": "",
+      "identity": "",
+      "kind": "",
+      "metrics": {
+        "duplicate_identities": [],
+        "eligible_capped": false,
+        "eligible_count": 0,
+        "eligible_input_count": 0,
+        "input_count": 0,
+        "input_overflow": false,
+        "inspected_count": 0,
+        "invalid_count": 0,
+        "materialized_rank_count": 0,
+        "switch_count": 4
+      },
+      "position": "(0.0, 0.0)",
+      "progress": 0.0,
+      "reason": "no_eligible_context",
+      "role": "player_lead",
+      "simulation_authoritative": true,
+      "state": "idle"
+    }
+  }
+}

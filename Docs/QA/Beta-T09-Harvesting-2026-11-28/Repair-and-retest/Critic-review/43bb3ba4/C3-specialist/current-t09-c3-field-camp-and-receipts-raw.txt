@@ -1,0 +1,24 @@
+{
+  "observations": [
+    "The evidence explicitly shows a 'real bite changes 30->26 HP' and states 'Defensive focus supersedes the material objective during actual danger.' This confirms the presence of a combat mechanic that,",
+    "The evidence explicitly states 'Separate purchase exercise has real terrain input and a prepared reachable starting inventory.' This confirms the existence of a separate, manual payment step required",
+    "The evidence shows 'Build cooker' as a distinct, deliberate action required to unlock the 'Paid cooker' state. This confirms the existence of a manual upgrade/purchase step.",
+    "The evidence shows 'Gather more or return to the storehouse' as a choice. This confirms the existence of a deliberate, binary choice mechanic.",
+    "The evidence shows 'Gather more or store cargo' as a choice. This confirms the existence of a deliberate, binary choice mechanic."
+  ],
+  "defects": [
+    "Combat Mechanic: The game implements a combat system ('real bite', HP loss) that violates the 'no button-heavy RPG combat' rule. The evidence shows this mechanic actively interrupts the core loop ('Defensive focus supersedes the material objective').",
+    "Manual Payment: The game requires a 'Separate purchase exercise' with 'real terrain input' and 'debit actual 120 wood and 80 stone'. This violates the 'no mandatory payment' rule.",
+    "Manual Upgrade: The game requires a 'Build cooker' action to unlock a paid service. This violates the 'no complicated manual inventory' and 'no mandatory payment' rules.",
+    "Deliberate Choice: The game presents 'Gather more or return' and 'Gather more or store cargo' choices. This violates the 'no complicated manual inventory' and 'no unnecessary control complexity' rules."
+  ],
+  "coverage_complete": true,
+  "confidence": "high",
+  "scores": {
+    "havenline_identity": 4.0,
+    "simple_context_controls": 3.0,
+    "physical_core_loop": 5.0,
+    "complexity_discipline": 2.0,
+    "world_response_readability": 8.0
+  }
+}

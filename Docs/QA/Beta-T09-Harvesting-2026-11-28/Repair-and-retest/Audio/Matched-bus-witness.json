@@ -1,0 +1,213 @@
+{
+  "commit": "dc44fa812697ed3dce3eb306e75b2f61e3b0fcc1",
+  "reference": "Per-tick stems from additional independently run normal gameplay routes using the same candidate and audio settings as the blind Opus recordings. Each group of stems reconstructs exactly its own output within the limiter delay.",
+  "field": {
+    "total_frames": 1093632,
+    "output_reconstruction_correlation": 0.999999999999543,
+    "peak_dbfs": -3.509,
+    "cue_groups": {
+      "defeat": {
+        "total": 1,
+        "isolated": 0,
+        "median_vs_music_db": 5.97,
+        "median_vs_bed_db": 3.51,
+        "median_vs_bed_350_4500_hz_db": 5.86,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "deplete_stone": {
+        "total": 2,
+        "isolated": 0,
+        "median_vs_music_db": 7.68,
+        "median_vs_bed_db": 6.33,
+        "median_vs_bed_350_4500_hz_db": 8.56,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "deplete_wood": {
+        "total": 4,
+        "isolated": 0,
+        "median_vs_music_db": 5.88,
+        "median_vs_bed_db": 3.8,
+        "median_vs_bed_350_4500_hz_db": 4.29,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "drop_stone": {
+        "total": 2,
+        "isolated": 0,
+        "median_vs_music_db": 7.68,
+        "median_vs_bed_db": 6.33,
+        "median_vs_bed_350_4500_hz_db": 8.56,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "drop_wood": {
+        "total": 5,
+        "isolated": 1,
+        "median_vs_music_db": 2.01,
+        "median_vs_bed_db": -0.01,
+        "median_vs_bed_350_4500_hz_db": -0.41,
+        "under_music": 0,
+        "under_bed": 1
+      },
+      "enemy_attack": {
+        "total": 2,
+        "isolated": 2,
+        "median_vs_music_db": 1.77,
+        "median_vs_bed_db": 0.16,
+        "median_vs_bed_350_4500_hz_db": 3.47,
+        "under_music": 0,
+        "under_bed": 1
+      },
+      "hit": {
+        "total": 3,
+        "isolated": 0,
+        "median_vs_music_db": 5.97,
+        "median_vs_bed_db": 3.51,
+        "median_vs_bed_350_4500_hz_db": 5.86,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "impact_stone": {
+        "total": 5,
+        "isolated": 4,
+        "median_vs_music_db": 4.98,
+        "median_vs_bed_db": 3.23,
+        "median_vs_bed_350_4500_hz_db": 3.79,
+        "under_music": 0,
+        "under_bed": 1
+      },
+      "impact_wood": {
+        "total": 14,
+        "isolated": 13,
+        "median_vs_music_db": 7.3,
+        "median_vs_bed_db": 6.32,
+        "median_vs_bed_350_4500_hz_db": 2.28,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "meat": {
+        "total": 1,
+        "isolated": 0,
+        "median_vs_music_db": 5.97,
+        "median_vs_bed_db": 3.51,
+        "median_vs_bed_350_4500_hz_db": 5.86,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "pickup_full": {
+        "total": 5,
+        "isolated": 0,
+        "median_vs_music_db": 7.0,
+        "median_vs_bed_db": 4.58,
+        "median_vs_bed_350_4500_hz_db": 8.67,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "pickup_partial": {
+        "total": 5,
+        "isolated": 0,
+        "median_vs_music_db": 7.0,
+        "median_vs_bed_db": 4.58,
+        "median_vs_bed_350_4500_hz_db": 8.67,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "player_attack": {
+        "total": 3,
+        "isolated": 0,
+        "median_vs_music_db": 5.97,
+        "median_vs_bed_db": 3.51,
+        "median_vs_bed_350_4500_hz_db": 5.86,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "player_hurt": {
+        "total": 2,
+        "isolated": 2,
+        "median_vs_music_db": 9.5,
+        "median_vs_bed_db": 7.54,
+        "median_vs_bed_350_4500_hz_db": 6.57,
+        "under_music": 0,
+        "under_bed": 0
+      },
+      "step_snow": {
+        "total": 25,
+        "isolated": 21,
+        "median_vs_music_db": -1.71,
+        "median_vs_bed_db": -2.95,
+        "median_vs_bed_350_4500_hz_db": -1.37,
+        "under_music": 14,
+        "under_bed": 17
+      },
+      "swing": {
+        "total": 23,
+        "isolated": 19,
+        "median_vs_music_db": -9.27,
+        "median_vs_bed_db": -9.96,
+        "median_vs_bed_350_4500_hz_db": -4.88,
+        "under_music": 18,
+        "under_bed": 18
+      }
+    }
+  },
+  "fuel": {
+    "sample_count": 253952,
+    "sum_correlation": 0.9999999999994938,
+    "delay_samples": 90,
+    "event_windows_seconds": 0.145,
+    "rows": {
+      "pry_fuel": {
+        "cue_marker": 98304,
+        "signal_onset": 98699,
+        "onset_ms_from_marker": 9.0,
+        "cue_dbfs": -25.522,
+        "cue_vs_music_db": 5.393,
+        "cue_vs_bed_db": 3.82,
+        "cue_vs_bed_350_4500_hz_db": 9.205,
+        "cue_vs_rest_db": 3.829,
+        "cue_vs_rest_350_4500_hz_db": 9.192
+      },
+      "drop_fuel": {
+        "cue_marker": 114688,
+        "signal_onset": 115114,
+        "onset_ms_from_marker": 9.7,
+        "cue_dbfs": -25.075,
+        "cue_vs_music_db": 4.733,
+        "cue_vs_bed_db": 3.449,
+        "cue_vs_bed_350_4500_hz_db": -0.159,
+        "cue_vs_rest_db": -0.547,
+        "cue_vs_rest_350_4500_hz_db": -1.995
+      },
+      "deposit_fuel": {
+        "cue_marker": 229376,
+        "signal_onset": 229450,
+        "onset_ms_from_marker": 1.7,
+        "cue_dbfs": -23.131,
+        "cue_vs_music_db": 6.395,
+        "cue_vs_bed_db": 4.056,
+        "cue_vs_bed_350_4500_hz_db": 0.748,
+        "cue_vs_rest_db": 4.056,
+        "cue_vs_rest_350_4500_hz_db": 0.748
+      }
+    },
+    "peak_dbfs": -6.602
+  },
+  "diagnostics": {
+    "phone_band_hz": [
+      350,
+      4500
+    ],
+    "window_seconds": 0.145,
+    "fuel_competition": "A gate closes roughly one physics tick after the can lands in this paid-warehouse test. Both game events are logged."
+  },
+  "hashes": {
+    "stems/exact-field/Output.flac": "74bd67df06826598090fb1c8897b4a73e72d21140aefbd5d9d2636df669059d5",
+    "stems/exact-field/markers.json": "070ae4ad16df12ba91651b43622aa24822925da7dba01264d9eaa19ff66c983f",
+    "stems/exact-field/masking.json": "271ed9341a6fe149a9eb493487573c4747c68c5e54e8969071848f3d0fe66129",
+    "stems/exact-fuel/Output.flac": "6d393c4c76a8ef56e1992fdac6998ec71bdcfb87a7baed7d911bbfe7b4a52e80",
+    "stems/exact-fuel/markers.json": "3dd8ce00e84bc9d471d6bf752f7d49d5cd07103f8eba2c81b6abf46ab6fa0f15",
+    "stems/exact-fuel/masking.json": "4e4338c43406a8c0f14095efdf1358d0c67f2e9b40510c5fb5b85e7c7a5fd5ae"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "critic_id": "C4",
+  "provider": "unsloth/Qwen3.5-9B-GGUF",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "runtime_release": "b10809",
+  "request_or_run_id": "local/specialist",
+  "candidate_hash": "c9f14d268c480e4f07e519877b90e1c7fa20768f",
+  "input_manifest_path": "Review/C4-input.json",
+  "input_manifest_hash": "799818418d31dd1cba01f98d654740e5bae08169a1cf390fac216868cea1cb3c",
+  "scores": {
+    "interactable_clarity": 9.5,
+    "danger_clarity": 9.5,
+    "collection_feedback": 9.5,
+    "resource_destination": 9.5,
+    "world_change_clarity": 8.5,
+    "next_action_clarity": 8.5
+  },
+  "defects": [
+    "current-t09-c4-complete-field-and-warehouse: The 'world_change_clarity' dimension is not fully supported by the evidence. While the transition from the forest to the warehouse is visible, there is no explicit indication of the world change, such as a loading screen or a clear visual cue that the player has entered a new area. The transition is seamless, which may be confusing for players who are not familiar with the game's mechanics.",
+    "current-t09-c4-complete-field-and-warehouse: The 'next_action_clarity' dimension is not fully supported by the evidence. While the 'Carried resources' UI panel provides information about the resources gathered, there is no explicit indication of the next action the player should take. The player may be unsure of what to do next, such as whether to continue gathering resources or to return to the warehouse."
+  ],
+  "coverage_complete": false,
+  "confidence": "high",
+  "independent_runtime": true,
+  "groups": [
+    {
+      "group": "current-t09-c4-complete-field-and-warehouse",
+      "review": {
+        "observations": [
+          "The evidence shows a clear, single joystick for movement and automatic collection/gathering, adhering to the 'MOVE -> AUTO-INTERACT -> GATHER' principle.",
+          "Danger is communicated via 'Wolves nearby' and a numeric damage indicator (-2) on the HUD, which is visible in the 'Live warning and actual damage' frame.",
+          "Collection feedback is provided through the 'Carried resources' UI panel, which updates in real-time as resources are gathered.",
+          "Resource destination is indicated by the 'Storehouse 46 m' compass and the 'Unload at the storehouse' prompt when near the warehouse.",
+          "World change clarity is evident in the transition from the forest to the warehouse area, with the camera following the player and the environment changing accordingly. However, the transition between "
+        ],
+        "defects": [
+          "The 'world_change_clarity' dimension is not fully supported by the evidence. While the transition from the forest to the warehouse is visible, there is no explicit indication of the world change, such as a loading screen or a clear visual cue that the player has entered a new area. The transition is seamless, which may be confusing for players who are not familiar with the game's mechanics.",
+          "The 'next_action_clarity' dimension is not fully supported by the evidence. While the 'Carried resources' UI panel provides information about the resources gathered, there is no explicit indication of the next action the player should take. The player may be unsure of what to do next, such as whether to continue gathering resources or to return to the warehouse."
+        ],
+        "coverage_complete": false,
+        "confidence": "high",
+        "scores": {
+          "interactable_clarity": 9.5,
+          "danger_clarity": 9.5,
+          "collection_feedback": 9.5,
+          "resource_destination": 9.5,
+          "world_change_clarity": 8.5,
+          "next_action_clarity": 8.5
+        }
+      },
+      "passed": false,
+      "errors": [
+        "interactable_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "danger_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "collection_feedback: must equal 10.0 exactly for final C4 visual acceptance",
+        "resource_destination: must equal 10.0 exactly for final C4 visual acceptance",
+        "world_change_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "next_action_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "mandatory evidence coverage is missing or incomplete",
+        "mandatory defects must be an explicit empty list",
+        "unresolved defects",
+        "coverage incomplete"
+      ],
+      "request_path": "Review/C4-specialist/current-t09-c4-complete-field-and-warehouse-request.json",
+      "request_sha256": "6dd2bf099e85950c577792cca081b76a17e2b7094ff32ddbd4c2bfc957088ca6",
+      "response_path": "Review/C4-specialist/current-t09-c4-complete-field-and-warehouse-raw.txt",
+      "response_sha256": "bd23067dde8f26ce15a3b1e751e01afb76a1abe17bb4aff90d300bc8b5e6e3b7",
+      "lowest_score": 8.5
+    }
+  ],
+  "fatal_error": null,
+  "passed": false,
+  "task_id": "T09",
+  "reference_acceptance": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "phase": "final",
+    "scores_unrounded": true,
+    "score_averaging_used": false
+  },
+  "reference_sensitive_dimensions": [
+    "interactable_clarity",
+    "danger_clarity",
+    "collection_feedback",
+    "resource_destination",
+    "world_change_clarity",
+    "next_action_clarity"
+  ],
+  "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+  "status": "BLOCKED",
+  "format": "havenline-specialist-report-v2"
+}

@@ -1,0 +1,202 @@
+{
+  "full_runtime": "c9f14d268c480e4f07e519877b90e1c7fa20768f",
+  "project_tree": "5f449a9f4540e0d106fdeadb5ad986b7efef2552",
+  "matched_git_blobs": 978,
+  "sample_utc": "2026-11-29T19:35:38.181515+00:00",
+  "gameplay_results": {
+    "damage_and_threat": 60,
+    "damage_visible": 60,
+    "threat_visible": 60,
+    "compass_ink_fits": 60,
+    "mismatched_balances": 0,
+    "resource_glyph_clips": 0,
+    "resource_icon_over_text": 0,
+    "unsafe": 0,
+    "overlap": 0,
+    "subjects_outside": 7,
+    "compass_over_original_rock_impact": 0,
+    "view_count": 60,
+    "largest_quarry_pct_under_compass": 0.0
+  },
+  "on_screen_positive_quarry_contacts": 54,
+  "covered_on_screen_quarry_contacts": 0,
+  "baseline_to_current_60_view_input_contact_and_text_differences": [],
+  "neutral_proved_miss_and_honest_activity": {
+    "wood": {
+      "labels": {
+        "miss": "Move closer to chop wood",
+        "selected": "Chop wood",
+        "working": "Chopping wood"
+      },
+      "stages_observed_in_order": true,
+      "actual_source_strikes_before_after": [
+        0,
+        1
+      ],
+      "prior_false_progressive": 0,
+      "mismatch_rendered_spoken": [],
+      "ten_view_miss_visibility_errors": [],
+      "maximum_miss_lines": 1,
+      "materials_own_hit_tick": 185
+    },
+    "stone": {
+      "labels": {
+        "miss": "Move closer to mine stone",
+        "selected": "Mine stone",
+        "working": "Mining stone"
+      },
+      "stages_observed_in_order": true,
+      "actual_source_strikes_before_after": [
+        0,
+        1
+      ],
+      "prior_false_progressive": 0,
+      "mismatch_rendered_spoken": [],
+      "ten_view_miss_visibility_errors": [],
+      "maximum_miss_lines": 1,
+      "materials_own_hit_tick": 185
+    },
+    "metal": {
+      "labels": {
+        "miss": "Move closer to mine metal ore",
+        "selected": "Mine metal ore",
+        "working": "Mining metal ore"
+      },
+      "stages_observed_in_order": true,
+      "actual_source_strikes_before_after": [
+        0,
+        1
+      ],
+      "prior_false_progressive": 0,
+      "mismatch_rendered_spoken": [],
+      "ten_view_miss_visibility_errors": [],
+      "maximum_miss_lines": 1,
+      "materials_own_hit_tick": 183
+    },
+    "slate": {
+      "labels": {
+        "miss": "Move closer to mine slate",
+        "selected": "Mine slate",
+        "working": "Mining slate"
+      },
+      "stages_observed_in_order": true,
+      "actual_source_strikes_before_after": [
+        0,
+        1
+      ],
+      "prior_false_progressive": 0,
+      "mismatch_rendered_spoken": [],
+      "ten_view_miss_visibility_errors": [],
+      "maximum_miss_lines": 1,
+      "materials_own_hit_tick": 183
+    },
+    "coal": {
+      "labels": {
+        "miss": "Move closer to mine coal",
+        "selected": "Mine coal",
+        "working": "Mining coal"
+      },
+      "stages_observed_in_order": true,
+      "actual_source_strikes_before_after": [
+        0,
+        1
+      ],
+      "prior_false_progressive": 0,
+      "mismatch_rendered_spoken": [],
+      "ten_view_miss_visibility_errors": [],
+      "maximum_miss_lines": 1,
+      "materials_own_hit_tick": 182
+    }
+  },
+  "positive_wolf_damage_in_all_six_cases": true,
+  "known_scope": "Quarry surface percentage is for the Storehouse compass. It does not include the camp objective card. A previous ore contact can go off camera after the runner leaves. Ten desktop software rasters at seven base aspects exercise folds and rotations. Physical devices, display density, and GPU timings are untested.",
+  "c9f14d_earned_return": {
+    "real_storehouse_plus_cooker_ticks_sampled": 259,
+    "double_direction_count": 0,
+    "accepted_earned_return": true
+  },
+  "anchors": {
+    "current_full_checkout": {
+      "commit": "c9f14d268c480e4f07e519877b90e1c7fa20768f",
+      "project_tree": "5f449a9f4540e0d106fdeadb5ad986b7efef2552",
+      "checked_local_registered_git_blobs": 978,
+      "missing": [],
+      "mismatches": [],
+      "timestamp_utc": "2026-11-29T19:19:29.526139+00:00",
+      "runtime_files": {
+        "field_hud.gd": "9b659ace6b502ce0319dd67910901d5a26d1287c",
+        "field_hud_objective.gd": "f94d13ff1090a70f9af85450a2bc600ddfba5ae3",
+        "field_navigation.gd": "63ba842d3ecda9d7e76f63bae560a32748adc14d",
+        "field_camp_dock.gd": "e0bcf89d632ad30bbf9ff6d1eea18b745f126704",
+        "field_context.gd": "36de62a8bfdf9dfe3a725d3a7070c3b0e672cf15",
+        "field_opening.gd": "e3ba46d33cd7c18a881f570cf775d1e2f54bcca4",
+        "field_depot.gd": "b187bddf76adda422fe27d8482ec2d2da2037a97",
+        "field_camera.gd": "5c907143febfedbaa9b63c2aa31f76cfc5608881",
+        "field_survivor.gd": "fd103bbe642f2db5eccddf5c1fa3ee7c83266cc4",
+        "field_accessibility.gd": "b862c179b9a195c2d6a711abe36c9073d76037bf",
+        "project.godot": "93d049d9d842a97e1ce1b2f8d5ef54c8878979fd"
+      }
+    },
+    "old_commit": "df0bfdbd8fd3c2dcac606ca81f4db54d00979114",
+    "identical_adaptive_sources": {
+      "field_hud.gd": {
+        "previous_sha256": "c53bcf971f907ee02bc61fd8f5a3225c5f9730cc715769168e12790dd912c6c1",
+        "current_sha256": "c53bcf971f907ee02bc61fd8f5a3225c5f9730cc715769168e12790dd912c6c1",
+        "equal": true
+      },
+      "field_hud_objective.gd": {
+        "previous_sha256": "e424803210f584f0c3f1550d8a7d082e9797c6d73b71601e8eee0f7171f0cfff",
+        "current_sha256": "e424803210f584f0c3f1550d8a7d082e9797c6d73b71601e8eee0f7171f0cfff",
+        "equal": true
+      },
+      "field_navigation.gd": {
+        "previous_sha256": "dd16118ed226dbc4cfa08a336494e135bec8bfcd47ae548d36e564f4911f1099",
+        "current_sha256": "dd16118ed226dbc4cfa08a336494e135bec8bfcd47ae548d36e564f4911f1099",
+        "equal": true
+      },
+      "field_camera.gd": {
+        "previous_sha256": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969",
+        "current_sha256": "91363dbe1a3c4aad1c87496e76a6c0a43c5b8b0afdd7e9824ee4924f9e881969",
+        "equal": true
+      },
+      "field_camp_dock.gd": {
+        "previous_sha256": "0213e4493cacab8bf01dcc3b91c6e496296b3d6a332c09b76438389bb127a66d",
+        "current_sha256": "0213e4493cacab8bf01dcc3b91c6e496296b3d6a332c09b76438389bb127a66d",
+        "equal": true
+      },
+      "field_encounters.gd": {
+        "previous_sha256": "8661a63a67f67f12aff5148c951a409a787db0b14e43f0fce621f1fa80349051",
+        "current_sha256": "8661a63a67f67f12aff5148c951a409a787db0b14e43f0fce621f1fa80349051",
+        "equal": true
+      },
+      "field_accessibility.gd": {
+        "previous_sha256": "f0ca77737dbca99f1da4549a7629ba2c864dedf5ab8c22169ed58dfa79d60c09",
+        "current_sha256": "f0ca77737dbca99f1da4549a7629ba2c864dedf5ab8c22169ed58dfa79d60c09",
+        "equal": true
+      },
+      "project.godot": {
+        "previous_sha256": "c8a12b96cc7c2580b60d896965d77ac0c69dfeec1adcf8e2963710018b878137",
+        "current_sha256": "c8a12b96cc7c2580b60d896965d77ac0c69dfeec1adcf8e2963710018b878137",
+        "equal": true
+      }
+    },
+    "changed_runtime": {
+      "field_opening.gd": {
+        "previous_sha256": "62613b5b636979ae711eefec2da3390fca033e53c80df051966625b8af60e202",
+        "current_sha256": "ebe1efc6945733714e1fcc1a4ba9074c8c2ee6426ef81ef82729045876db295c"
+      },
+      "field_context.gd": {
+        "previous_sha256": "b945745fb7b5c16ffdf1403319ae0ae5a8cce9274dc191090da50c06cf9abc30",
+        "current_sha256": "ac07896827acc5c26a66ba4651f206cce17d16690329896dd1c78f80e693b10d"
+      }
+    },
+    "tested_out_of_tree_sha256": {
+      "observe.gd": "14b164b87d215b8276e4e97f69f5c22d29b33082f916d7f6a60b6d853cb602de",
+      "edge_focus.gd": "ae86dd1752780253c00ec419b3b3e793e84705032c71c5b98942f937bd8e181a",
+      "edge_live_material.gd": "deaf15e7ac7b987fa99fdec38f5216c577e33b906495246308667d131c9114ad",
+      "edge_run.py": "b3bb1313a8ca8d1c99ce567deeabaacab1ebfe2ae6e2309974a1d5e400ef710f",
+      "edge_focus.py": "c4bca8c7f3c4ef39a9ba43ffbc90a150bdb27243a9f4c7a7464e2e59a707de25",
+      "edge_live_material.py": "8f889dd71c9adbfe61baa201bb0218715260039f6ebbc8a9e0b4c0cb4047a5cf"
+    }
+  }
+}

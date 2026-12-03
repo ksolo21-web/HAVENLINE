@@ -1,0 +1,79 @@
+{
+  "runtime": "c9f14d268c480e4f07e519877b90e1c7fa20768f",
+  "project_tree": "5f449a9f4540e0d106fdeadb5ad986b7efef2552",
+  "critics": {
+    "C2": {
+      "status": "PASS",
+      "scores": {
+        "clipping_seams": 10.0,
+        "cross_view_integrity": 10.0,
+        "geometry_contact": 10.0,
+        "intentional_gap_integrity": 10.0
+      },
+      "coverage_complete": true,
+      "canonical_passed": true,
+      "specialist_transport_error": null,
+      "independent_original": "Review/C2-raw-output.json",
+      "independent_original_sha256": "24ea55ad7b38fe002683d7e9b0903d320b884c3bf54fbc8c0e22a548e3cb4c8d",
+      "canonical_harness": "Review/C2-harness.json",
+      "canonical_harness_sha256": "cf6c29d70601680464c95ee060e76fda5c443f4861eafb1243f563bd0c0df7f6"
+    },
+    "C3": {
+      "status": "BLOCKED",
+      "scores": {
+        "havenline_identity": 0,
+        "simple_context_controls": 0,
+        "physical_core_loop": 0,
+        "complexity_discipline": 0,
+        "world_response_readability": 0
+      },
+      "coverage_complete": false,
+      "canonical_passed": false,
+      "specialist_transport_error": "RuntimeError: incomplete reviewer response",
+      "independent_original": "Review/C3-specialist/raw-output.json",
+      "independent_original_sha256": "d42b93a3cee328870114c5ca5e696d3e099809a0fd975ecf23f0fb14e071e745",
+      "canonical_harness": "Review/C3-harness.json",
+      "canonical_harness_sha256": "21ffcb07e0d5b41233f562d5bb88ca1f80d85655808f9baf06b841492390e1f8"
+    },
+    "C4": {
+      "status": "BLOCKED",
+      "scores": {
+        "interactable_clarity": 9.5,
+        "danger_clarity": 9.5,
+        "collection_feedback": 9.5,
+        "resource_destination": 9.5,
+        "world_change_clarity": 8.5,
+        "next_action_clarity": 8.5
+      },
+      "coverage_complete": false,
+      "canonical_passed": false,
+      "specialist_transport_error": null,
+      "independent_original": "Review/C4-specialist/raw-output.json",
+      "independent_original_sha256": "7b32881ed4ea6b22988e9be6408c30435b9b19dfd9eeced61c98592d8497dd25",
+      "canonical_harness": "Review/C4-harness.json",
+      "canonical_harness_sha256": "8f4644f69163a01c89bb6e49b48b89fd0bc58de0def12b08755ab0842836d057"
+    },
+    "C5": {
+      "status": "PASS",
+      "scores": {
+        "clipping": 10.0,
+        "foot_contact": 10.0,
+        "full_cycle": 10.0,
+        "lower_body_mechanics": 10.0,
+        "secondary_motion_contact": 10.0,
+        "transitions": 10.0,
+        "upper_body_mechanics": 10.0,
+        "weight_transfer": 10.0
+      },
+      "coverage_complete": true,
+      "canonical_passed": true,
+      "specialist_transport_error": null,
+      "independent_original": "Review/C5-raw-output.json",
+      "independent_original_sha256": "e9aaffc1e3efbd80ade5d1a99672255f789dfd585cb0050cfb4a63a66dbc9d80",
+      "canonical_harness": "Review/C5-harness.json",
+      "canonical_harness_sha256": "acaf18dc606b989339b4dc1c7f3a8ede7851be972d7c936de16db6b40263b515"
+    }
+  },
+  "combined_performance_gate": "T10",
+  "owner_signoff_included": false
+}

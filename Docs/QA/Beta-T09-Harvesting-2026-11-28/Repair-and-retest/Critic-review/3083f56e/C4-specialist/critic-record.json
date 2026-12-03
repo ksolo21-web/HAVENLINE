@@ -1,0 +1,97 @@
+{
+  "critic_id": "C4",
+  "provider": "unsloth/Qwen3.5-9B-GGUF",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "runtime_release": "b10809",
+  "request_or_run_id": "local/specialist",
+  "candidate_hash": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "input_manifest_path": "Review/C4-input.json",
+  "input_manifest_hash": "45e951276f5e520135d5d96cb7fd1bd9c72f613dda8ec72cd57e582f93465285",
+  "scores": {
+    "interactable_clarity": 10.0,
+    "danger_clarity": 8.0,
+    "collection_feedback": 10.0,
+    "resource_destination": 10.0,
+    "world_change_clarity": 10.0,
+    "next_action_clarity": 10.0
+  },
+  "defects": [
+    "current-t09-c4-grounded-native-actions: danger_clarity: Evidence shows 'wolf_state' transitions from 'stalk' to 'windup' to 'lunge' to 'defeated' with visible markers, but the 'windup' and 'lunge' states occur at 12 and 40 ticks respectively, which is < 60",
+    "current-t09-c4-grounded-native-actions: danger_clarity: Evidence shows 'marker_region_contrast' values of 15.45, 16.21, 13.62, 18.32, and null for defeated state, but no explicit 'danger_clarity' score is provided in the evidence",
+    "current-t09-c4-grounded-native-actions: danger_clarity: Evidence shows 'first_damage' at tick 164, but no explicit 'danger_clarity' score is provided in the evidence",
+    "current-t09-c4-grounded-native-actions: danger_clarity: Evidence shows 'first_attack_warning' at tick 12, but no explicit 'danger_clarity' score is provided in the evidence",
+    "current-t09-c4-grounded-native-actions: danger_clarity: Evidence shows 'first_combined_pickup_and_choice' at tick 250, but no explicit 'danger_clarity' score is provided in the evidence"
+  ],
+  "coverage_complete": false,
+  "confidence": "high",
+  "independent_runtime": true,
+  "groups": [
+    {
+      "group": "current-t09-c4-grounded-native-actions",
+      "review": {
+        "observations": [
+          "Evidence shows 'wolf_state' transitions from 'stalk' to 'windup' to 'lunge' to 'defeated' with visible markers, but the 'windup' and 'lunge' states occur at 12 and 40 ticks respectively, which is < 60",
+          "Evidence shows 'marker_region_contrast' values of 15.45, 16.21, 13.62, 18.32, and null for defeated state, but no explicit 'danger_clarity' score is provided in the evidence",
+          "Evidence shows 'first_damage' at tick 164, but no explicit 'danger_clarity' score is provided in the evidence",
+          "Evidence shows 'first_attack_warning' at tick 12, but no explicit 'danger_clarity' score is provided in the evidence",
+          "Evidence shows 'first_combined_pickup_and_choice' at tick 250, but no explicit 'danger_clarity' score is provided in the evidence"
+        ],
+        "defects": [
+          "danger_clarity: Evidence shows 'wolf_state' transitions from 'stalk' to 'windup' to 'lunge' to 'defeated' with visible markers, but the 'windup' and 'lunge' states occur at 12 and 40 ticks respectively, which is < 60",
+          "danger_clarity: Evidence shows 'marker_region_contrast' values of 15.45, 16.21, 13.62, 18.32, and null for defeated state, but no explicit 'danger_clarity' score is provided in the evidence",
+          "danger_clarity: Evidence shows 'first_damage' at tick 164, but no explicit 'danger_clarity' score is provided in the evidence",
+          "danger_clarity: Evidence shows 'first_attack_warning' at tick 12, but no explicit 'danger_clarity' score is provided in the evidence",
+          "danger_clarity: Evidence shows 'first_combined_pickup_and_choice' at tick 250, but no explicit 'danger_clarity' score is provided in the evidence"
+        ],
+        "coverage_complete": false,
+        "confidence": "high",
+        "scores": {
+          "interactable_clarity": 10.0,
+          "danger_clarity": 8.0,
+          "collection_feedback": 10.0,
+          "resource_destination": 10.0,
+          "world_change_clarity": 10.0,
+          "next_action_clarity": 10.0
+        }
+      },
+      "passed": false,
+      "errors": [
+        "danger_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+        "mandatory evidence coverage is missing or incomplete",
+        "mandatory defects must be an explicit empty list",
+        "unresolved defects",
+        "coverage incomplete"
+      ],
+      "request_path": "Review/C4-specialist/current-t09-c4-grounded-native-actions-request.json",
+      "request_sha256": "226ce843f57a1bb8c68b1c6658e5fd41500ba7d9e87b7e246001ff9fa3520086",
+      "response_path": "Review/C4-specialist/current-t09-c4-grounded-native-actions-raw.txt",
+      "response_sha256": "24757da2f7fe910b6948fc72e9fc8bc97332686b483ec7489028303bcd3a40ec",
+      "lowest_score": 8.0
+    }
+  ],
+  "fatal_error": null,
+  "passed": false,
+  "task_id": "T09",
+  "reference_acceptance": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "phase": "final",
+    "scores_unrounded": true,
+    "score_averaging_used": false
+  },
+  "reference_sensitive_dimensions": [
+    "interactable_clarity",
+    "danger_clarity",
+    "collection_feedback",
+    "resource_destination",
+    "world_change_clarity",
+    "next_action_clarity"
+  ],
+  "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+  "status": "BLOCKED",
+  "raw_output_path": "Review/C4-specialist/raw-output.json",
+  "raw_output_hash": "c1199fd9a7271fa31662ecfb2b56c1de0d71c382f450d70180853d879c8df6e5",
+  "approval_authority_granted": false
+}

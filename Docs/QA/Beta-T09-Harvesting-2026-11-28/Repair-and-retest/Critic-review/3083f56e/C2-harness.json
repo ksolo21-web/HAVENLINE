@@ -1,0 +1,51 @@
+{
+  "critic_id": "C2",
+  "candidate": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "passed": true,
+  "errors": [],
+  "record": {
+    "approval_authority_granted": false,
+    "candidate_hash": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+    "complete_evidence_index_sha256": "dc600c8d64bcb2a7d4373966fd705775b5d3ac599a3340c76c27a8d19149f365",
+    "confidence": "high",
+    "coverage_complete": true,
+    "critic_id": "C2",
+    "defects": [],
+    "format": "havenline-external-independent-review-v1",
+    "independent_runtime": true,
+    "input_manifest_hash": "b5536eb565824e3f5aecd18766015be52bf9119610f8ce4bbeadf036ae9281ee",
+    "input_manifest_path": "Review/C2-input.json",
+    "model": "GPT-6",
+    "passed": true,
+    "provider": "OpenAI",
+    "raw_output_hash": "4645f848acb329709577795ed357e1cd15b0bbb2e96faaaa573a007fff511c8a",
+    "raw_output_path": "Review/C2-raw-output.json",
+    "reference_acceptance": {
+      "phase": "final",
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "score_averaging_used": false,
+      "scores_unrounded": true
+    },
+    "reference_sensitive_dimensions": [
+      "geometry_contact",
+      "clipping_seams",
+      "intentional_gap_integrity",
+      "cross_view_integrity"
+    ],
+    "request_or_run_id": "/root/readiness_review/3083f56e7a578038b0fa2c36a3ba404a65e930dd/C2",
+    "review_transport": {
+      "kind": "external_independent_review_v1",
+      "session_path": "Review/C2-original-session.json",
+      "session_sha256": "892a1c09d95cd44971634f0e129c9957d95538aa1107b31d539e6f6cd160b096"
+    },
+    "scores": {
+      "clipping_seams": 10.0,
+      "cross_view_integrity": 10.0,
+      "geometry_contact": 10.0,
+      "intentional_gap_integrity": 10.0
+    },
+    "status": "PASS",
+    "task_id": "T09"
+  }
+}

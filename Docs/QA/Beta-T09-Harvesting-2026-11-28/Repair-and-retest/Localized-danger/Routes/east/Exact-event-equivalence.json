@@ -1,0 +1,15 @@
+{
+  "prior_committed_take": "e5c35e7016299fb186a90b8b63fde63acfd25a30",
+  "native_replay_intervals": 1236,
+  "checks": {
+    "no_local_bar_in_any_playback_interval": true,
+    "reference_has_zero_living_wolves_at_all_intervals": true,
+    "replayed_at_same_native_ticks": true,
+    "all_game_event_payloads": true,
+    "all_physical_landing_events": true,
+    "all_active_sound_tags": true,
+    "all_user_control_steps": true,
+    "all_compass_and_inventory_hud_state": true
+  },
+  "direct_sample_comparison": "This ledger verifies executed game state and event identity. It does not compare newly rendered audio or video samples."
+}

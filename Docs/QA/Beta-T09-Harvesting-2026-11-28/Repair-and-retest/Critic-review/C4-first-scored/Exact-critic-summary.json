@@ -1,0 +1,106 @@
+{
+  "scope": "Independent strict T09 critic review, candidate-specific",
+  "candidate": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+  "project_tree": "06d0830006bdd5f32adbcc81cd53b3547fcfa35e",
+  "policy": {
+    "git_source": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+    "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43"
+  },
+  "critics": {
+    "C2": {
+      "original_status": "PASS",
+      "validated_pass": true,
+      "scores": {
+        "clipping_seams": 10.0,
+        "cross_view_integrity": 10.0,
+        "geometry_contact": 10.0,
+        "intentional_gap_integrity": 10.0
+      },
+      "defects": [],
+      "execution_blocker": null,
+      "coverage_complete": true,
+      "original_score_record": "Review/C2-critic-record.json",
+      "original_score_record_sha256": "aa1cea0ff21baa095c1ff22ded763cd833363347b0df61bc0f33fb56067af42f",
+      "verification": "Review/C2-harness.json",
+      "verification_sha256": "d45506c713c867e83c24ee2e0d4b19c8b9a2114cacd2daccc89ce563f9fec05f"
+    },
+    "C3": {
+      "original_status": "PASS",
+      "validated_pass": true,
+      "scores": {
+        "havenline_identity": 10.0,
+        "simple_context_controls": 10.0,
+        "physical_core_loop": 10.0,
+        "complexity_discipline": 10.0,
+        "world_response_readability": 10.0
+      },
+      "defects": [],
+      "execution_blocker": null,
+      "coverage_complete": true,
+      "original_score_record": "Review/C3-specialist-retry/critic-record.json",
+      "original_score_record_sha256": "64cf109bbd2ef4fd3bab9107a146dc83b1eed886f4d3796e8680a2e2cd70dc6e",
+      "verification": "Review/C3-harness.json",
+      "verification_sha256": "8d374888a391eb02ecae61f36d511e1cd9936c35ebefa884765308f502f31154",
+      "prior_blocked_record": "Review/C3-specialist/critic-record.json",
+      "prior_blocked_record_sha256": "9d042134591abc85b5fbc17416153ac1e8ed35b6811f2b409fda44a5eb7b1756"
+    },
+    "C4": {
+      "original_status": "BLOCKED",
+      "validated_pass": false,
+      "scores": {
+        "interactable_clarity": 8.0,
+        "danger_clarity": 8.0,
+        "collection_feedback": 8.0,
+        "resource_destination": 8.0,
+        "world_change_clarity": 8.0,
+        "next_action_clarity": 8.0
+      },
+      "defects": [
+        "natural-resource-danger-and-custody: interactable target clarity: The 'Gathering' objective is not always visible during the approach phase. The character model is not always shown approaching the resource",
+        "natural-resource-danger-and-custody: danger clarity: The 'Wolves nearby' warning is not always visible before the attack. The 'Defending' state is not always labeled during the encounter. The injury feedback is not always visible on the HUD",
+        "natural-resource-danger-and-custody: collection feedback: The HUD does not always show the resource count increasing. The character is not always shown holding the resource after collection",
+        "natural-resource-danger-and-custody: resource destination: The HUD does not always show the resource count increasing. The character is not always shown holding the resource. The resource is not always shown being carried back to the camp",
+        "natural-resource-danger-and-custody: world change clarity: The resource is not always shown being depleted. The resource is not always shown returning to its original state after being depleted and collected."
+      ],
+      "execution_blocker": null,
+      "coverage_complete": false,
+      "original_score_record": "Review/C4-specialist-bounded/critic-record.json",
+      "original_score_record_sha256": "7acdeffa7a3234f4c97606099ebde155c7c529281cc9c9e65977e5d4dbbe8155",
+      "verification": "Review/C4-harness.json",
+      "verification_sha256": "9e937c1a030c69b23de9dfafb25ea6dac3a3a57fb8a3285820ba74fb5bc12d04",
+      "prior_blocked_record": "Review/C4-specialist/critic-record.json",
+      "prior_blocked_record_sha256": "bc837f2f387efac01e971282223263a435832ff661c49723a8b5c149fa71d818",
+      "intermediate_blocked_record": "Review/C4-specialist-focused/critic-record.json",
+      "intermediate_blocked_record_sha256": "ac3e2da8e0f63a85f4ed52574e98dd4fb0250ad18df42b828a13a10f4697df59",
+      "transport_schema_proof": "Review/C4-specialist-bounded/Transport-equality.json",
+      "transport_schema_proof_sha256": "aeb3249d1eb983f887373ddd3dccd11a22680c786ff5ca7ad67a5784a07d23d3"
+    },
+    "C5": {
+      "original_status": "PASS",
+      "validated_pass": true,
+      "scores": {
+        "clipping": 10.0,
+        "foot_contact": 10.0,
+        "full_cycle": 10.0,
+        "lower_body_mechanics": 10.0,
+        "secondary_motion_contact": 10.0,
+        "transitions": 10.0,
+        "upper_body_mechanics": 10.0,
+        "weight_transfer": 10.0
+      },
+      "defects": [],
+      "execution_blocker": null,
+      "coverage_complete": true,
+      "original_score_record": "Review/C5-critic-record.json",
+      "original_score_record_sha256": "3048af75bcccaff5ebd245700d2a5875eb8c0f6bd276c8e0321f62dc0317b08f",
+      "verification": "Review/C5-harness.json",
+      "verification_sha256": "7da97116d6608bf3afa548342d7ef6441fef043769f0997cc6b12bc8217d33ef"
+    }
+  },
+  "all_mandatory_critics_pass": false,
+  "integration_or_shipping_approval": false,
+  "separate_future_evidence": [
+    "T10 combined app and performance",
+    "owner sign-off"
+  ]
+}

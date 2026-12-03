@@ -1,0 +1,62 @@
+0.00.043.056 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.043.981 W srv  llama_server: -----------------
+0.00.043.994 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.043.994 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.043.994 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.043.995 W srv  llama_server: -----------------
+0.00.045.734 I srv    load_model: loading model '/home/agent/.cache/havenline-t01-qwen35/Qwen3.5-9B-Q5_K_M.gguf'
+0.03.288.187 I cmn          init: llama threadpool init, n_threads = 4
+0.03.827.408 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+0.03.827.426 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+0.03.827.426 W load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
+
+0.06.672.496 I srv    load_model: loaded multimodal model, '/home/agent/.cache/havenline-t01-qwen35/mmproj-F16.gguf'
+0.08.967.191 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 12288, kv_unified = 'false'
+0.08.972.582 I srv  llama_server: model loaded
+0.08.972.606 I srv  llama_server: listening on http://127.0.0.1:8080
+0.08.972.607 W srv  llama_server: NOTICE: server default port will be changed to :9931 in a future release
+0.08.972.607 W srv  llama_server:         ref: https://github.com/ggml-org/llama.cpp/pull/26508
+0.10.428.987 I slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = -1
+0.10.430.165 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+10.48.404.949 W find_slot: non-consecutive token position 4 after 3 for sequence 0 with 512 new tokens
+10.48.405.025 W find_slot: non-consecutive token position 4 after 4 for sequence 0 with 512 new tokens
+10.48.405.026 W find_slot: non-consecutive token position 4 after 4 for sequence 0 with 512 new tokens
+10.48.405.026 W find_slot: non-consecutive token position 4 after 4 for sequence 0 with 198 new tokens
+10.48.408.069 W find_slot: non-consecutive token position 4 after 3 for sequence 0 with 512 new tokens
+12.03.998.339 W find_slot: non-consecutive token position 4 after 4 for sequence 0 with 512 new tokens
+13.04.196.222 W find_slot: non-consecutive token position 4 after 4 for sequence 0 with 512 new tokens
+14.04.224.394 W find_slot: non-consecutive token position 4 after 4 for sequence 0 with 198 new tokens
+14.27.951.975 W find_slot: non-consecutive token position 566 after 4 for sequence 0 with 512 new tokens
+14.27.955.324 W find_slot: non-consecutive token position 566 after 4 for sequence 0 with 512 new tokens
+18.34.377.298 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   3786, progress = 0.63, t = 1103.94 s / 3.43 tokens per second
+22.45.967.927 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   5458, progress = 0.91, t = 1355.53 s / 4.03 tokens per second
+24.15.869.413 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =   5970, progress = 1.00, t = 1445.44 s / 4.13 tokens per second
+25.30.044.998 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =   1.36 t/s, tg_3s =   1.38 t/s
+25.33.085.361 I slot print_timing: id  0 | task 0 | n_gen =    109, tg =   1.43 t/s, tg_3s =   2.96 t/s
+25.36.294.185 I slot print_timing: id  0 | task 0 | n_gen =    119, tg =   1.50 t/s, tg_3s =   3.12 t/s
+25.39.464.300 I slot print_timing: id  0 | task 0 | n_gen =    129, tg =   1.56 t/s, tg_3s =   3.15 t/s
+25.42.689.994 I slot print_timing: id  0 | task 0 | n_gen =    138, tg =   1.61 t/s, tg_3s =   2.79 t/s
+25.45.860.159 I slot print_timing: id  0 | task 0 | n_gen =    148, tg =   1.66 t/s, tg_3s =   3.15 t/s
+25.49.035.157 I slot print_timing: id  0 | task 0 | n_gen =    158, tg =   1.72 t/s, tg_3s =   3.15 t/s
+25.52.187.277 I slot print_timing: id  0 | task 0 | n_gen =    168, tg =   1.76 t/s, tg_3s =   3.17 t/s
+25.55.349.571 I slot print_timing: id  0 | task 0 | n_gen =    178, tg =   1.81 t/s, tg_3s =   3.16 t/s
+25.58.506.781 I slot print_timing: id  0 | task 0 | n_gen =    188, tg =   1.85 t/s, tg_3s =   3.17 t/s
+26.01.648.298 I slot print_timing: id  0 | task 0 | n_gen =    198, tg =   1.89 t/s, tg_3s =   3.18 t/s
+26.04.841.195 I slot print_timing: id  0 | task 0 | n_gen =    207, tg =   1.92 t/s, tg_3s =   2.82 t/s
+26.08.056.011 I slot print_timing: id  0 | task 0 | n_gen =    217, tg =   1.95 t/s, tg_3s =   3.11 t/s
+26.11.260.396 I slot print_timing: id  0 | task 0 | n_gen =    227, tg =   1.99 t/s, tg_3s =   3.12 t/s
+26.14.449.278 I slot print_timing: id  0 | task 0 | n_gen =    237, tg =   2.02 t/s, tg_3s =   3.14 t/s
+26.17.740.157 I slot print_timing: id  0 | task 0 | n_gen =    247, tg =   2.05 t/s, tg_3s =   3.04 t/s
+26.20.894.059 I slot print_timing: id  0 | task 0 | n_gen =    257, tg =   2.07 t/s, tg_3s =   3.17 t/s
+26.24.050.797 I slot print_timing: id  0 | task 0 | n_gen =    267, tg =   2.10 t/s, tg_3s =   3.17 t/s
+26.27.227.110 I slot print_timing: id  0 | task 0 | n_gen =    277, tg =   2.13 t/s, tg_3s =   3.15 t/s
+26.30.383.568 I slot print_timing: id  0 | task 0 | n_gen =    287, tg =   2.15 t/s, tg_3s =   3.17 t/s
+26.33.537.314 I slot print_timing: id  0 | task 0 | n_gen =    297, tg =   2.18 t/s, tg_3s =   3.17 t/s
+26.36.757.805 I slot print_timing: id  0 | task 0 | n_gen =    307, tg =   2.20 t/s, tg_3s =   3.11 t/s
+26.39.927.129 I slot print_timing: id  0 | task 0 | n_gen =    317, tg =   2.22 t/s, tg_3s =   3.16 t/s
+26.42.445.708 I slot print_timing: id  0 | task 0 | prompt eval time = 1447078.90 ms /  5974 tokens (  242.23 ms per token,     4.13 tokens per second)
+26.42.445.725 I slot print_timing: id  0 | task 0 |        eval time =  144936.45 ms /   325 tokens (  447.33 ms per token,     2.24 tokens per second)
+26.42.445.728 I slot print_timing: id  0 | task 0 |       total time = 1592015.36 ms /  6299 tokens
+26.42.446.331 I slot print_timing: id  0 | task 0 |    graphs reused =        323
+26.42.448.164 I slot      release: id  0 | task 0 | stop processing: n_tokens = 6298, truncated = 0
+26.42.455.001 I srv    operator(): operator(): cleaning up before exit...

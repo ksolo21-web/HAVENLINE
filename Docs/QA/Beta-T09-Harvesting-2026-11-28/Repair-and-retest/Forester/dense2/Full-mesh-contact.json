@@ -1,0 +1,67 @@
+{
+  "body_asset": "res://assets/settlement_people/survivor_male_01.glb",
+  "body_sha256": "8768255badde45f66114c5fefbada73771873558ce117b8360bf4cea96acc88c",
+  "body_triangles": 29888,
+  "face_partition": {
+    "left_glove": 714,
+    "right_glove": 702,
+    "rest_of_body": 28472
+  },
+  "source_scene": "res://field_opening.tscn",
+  "method": "Skin matrices and rendered GLB inverse bind poses. Each triangle is assigned to the joint with the highest total skin weight across all three vertices. Every indexed triangle and the entire solid prop are covered. Proper edge-over-triangle crossing tests, including both directions. An incidental coplanar touch alone is not counted.",
+  "sample_hz": 120,
+  "results": {
+    "chop": {
+      "tool": "res://assets/tools/axe-field-grip.glb",
+      "sha256": "f168b18ad31bc500d39808e63a9fadf14a2e85b23090e6dea60ef64c3646cecc",
+      "prop_triangles": 29753,
+      "phase_range": [
+        0.0,
+        1.0
+      ],
+      "samples": 187,
+      "triangle_y_section_tool_local": {
+        "head": ">0.45 m",
+        "two_hand_shaft_band": "-1.05 to +0.36 m"
+      },
+      "counts": {
+        "left_glove_on_shaft": 187,
+        "right_glove_on_shaft": 187,
+        "non_glove_intersections": 0,
+        "tool_head_hits_glove": 0
+      },
+      "off_glove_bones_and_phases": {},
+      "non_gripping_phase_by_hand": {
+        "left_glove": [],
+        "right_glove": []
+      },
+      "pass": true
+    },
+    "mine": {
+      "tool": "res://assets/tools/pickaxe-meshy.glb",
+      "sha256": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623",
+      "prop_triangles": 29555,
+      "phase_range": [
+        0.0,
+        1.0
+      ],
+      "samples": 187,
+      "triangle_y_section_tool_local": {
+        "head": ">0.45 m",
+        "two_hand_shaft_band": "-1.05 to +0.36 m"
+      },
+      "counts": {
+        "left_glove_on_shaft": 187,
+        "right_glove_on_shaft": 187,
+        "non_glove_intersections": 0,
+        "tool_head_hits_glove": 0
+      },
+      "off_glove_bones_and_phases": {},
+      "non_gripping_phase_by_hand": {
+        "left_glove": [],
+        "right_glove": []
+      },
+      "pass": true
+    }
+  }
+}

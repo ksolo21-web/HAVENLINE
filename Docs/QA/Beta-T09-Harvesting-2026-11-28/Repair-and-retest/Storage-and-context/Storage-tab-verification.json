@@ -1,0 +1,698 @@
+{
+  "scope": "Storage drawer material accounting, accessibility and safe-area layout",
+  "base_commit": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+  "base_havenlinelevel1_tree": "06d0830006bdd5f32adbcc81cd53b3547fcfa35e",
+  "verified_against_git_tree": {
+    "tracked": 976,
+    "unchanged": 974,
+    "changed": [
+      {
+        "path": "field_camp_dock.gd",
+        "base": "a0d8db5ca72dad769d0cfba04dc3e0e939d426db",
+        "candidate": "e0bcf89d632ad30bbf9ff6d1eea18b745f126704",
+        "sha256": "0213e4493cacab8bf01dcc3b91c6e496296b3d6a332c09b76438389bb127a66d"
+      },
+      {
+        "path": "field_depot.gd",
+        "base": "182866d5df592a15a949efc1bc851778c43da545",
+        "candidate": "b187bddf76adda422fe27d8482ec2d2da2037a97",
+        "sha256": "22f1f07dcca80eb2b4cd80f1f40ee147bca38125431f348715e777e62e6f47c5"
+      }
+    ]
+  },
+  "patch": {
+    "file": "Storage-display.patch",
+    "sha256": "9a45efcfd88d0e46d73be8fd034607cfbd95e9b20a22e861fbdac92cefbd6015"
+  },
+  "draw_fixtures": {
+    "script": "../storage_tab.gd",
+    "sha256": "a48c6538e37df10da18afe3b1ca3a3f602e3cc1d82b629c5a3a48b6e130eca79",
+    "engine": "Godot 4.7.2, fixed 60 Hz. Native compatibility renderer for two JPEGs."
+  },
+  "runs": {
+    "baseline": {
+      "file": "storage-tab-before.log",
+      "sha256": "62391d2da6edab2f141c508fb91028676a8c56036bb778a8231c3912cf0579fb",
+      "passed": 13,
+      "total": 26,
+      "failures": [
+        "fold-inner accessibility carries exactly the visible storage description",
+        "fold-inner all raw processed cash and collection guidance expose correct quantities",
+        "fold-inner-large accessibility carries exactly the visible storage description",
+        "fold-inner-large all raw processed cash and collection guidance expose correct quantities",
+        "fold-outer-tall accessibility carries exactly the visible storage description",
+        "fold-outer-tall all raw processed cash and collection guidance expose correct quantities",
+        "fold-outer-wide accessibility carries exactly the visible storage description",
+        "fold-outer-wide all raw processed cash and collection guidance expose correct quantities",
+        "fold-outer-wide-large accessibility carries exactly the visible storage description",
+        "fold-outer-wide-large all raw processed cash and collection guidance expose correct quantities",
+        "landscape accessibility carries exactly the visible storage description",
+        "landscape all raw processed cash and collection guidance expose correct quantities",
+        "landscape panel text and every action fit the safe viewport without overlap"
+      ],
+      "states": [
+        {
+          "accessible": "",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (437.0, 440.0), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (437.0, 521.0), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "landscape",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 4,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [
+            "40 coal",
+            "20 slate",
+            "80 metal ore"
+          ],
+          "sheet": "[P: (423.0, 237.0), S: (465.0, 379.0)]",
+          "subtitle": "[P: (443.0, 307.0), S: (425.0, 2607.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (1248.0, 688.0)]",
+          "window": "(1280, 720)"
+        },
+        {
+          "accessible": "",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (30.0, 1340.0), S: (437.0, 96.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (30.0, 1441.0), S: (437.0, 96.0)]"
+            }
+          ],
+          "case": "fold-outer-tall",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 4,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [
+            "40 coal",
+            "20 slate",
+            "80 metal ore"
+          ],
+          "sheet": "[P: (16.0, 1117.0), S: (465.0, 439.0)]",
+          "subtitle": "[P: (36.0, 1207.0), S: (425.0, 127.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "window": "(540, 1260)"
+        },
+        {
+          "accessible": "",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (43.0, 440.0), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (43.0, 521.0), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-inner",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 4,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [
+            "40 coal",
+            "20 slate",
+            "80 metal ore"
+          ],
+          "sheet": "[P: (29.0, 237.0), S: (465.0, 379.0)]",
+          "subtitle": "[P: (49.0, 307.0), S: (425.0, 127.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (867.0, 688.0)]",
+          "window": "(1104, 884)"
+        },
+        {
+          "accessible": "",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (837.0, 440.0), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (837.0, 521.0), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-outer-wide",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 4,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [
+            "40 coal",
+            "20 slate",
+            "80 metal ore"
+          ],
+          "sheet": "[P: (823.0, 237.0), S: (465.0, 379.0)]",
+          "subtitle": "[P: (843.0, 307.0), S: (425.0, 127.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (1648.0, 688.0)]",
+          "window": "(1260, 540)"
+        },
+        {
+          "accessible": "",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (30.0, 346.087), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (30.0, 427.087), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-inner-large",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 4,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [
+            "40 coal",
+            "20 slate",
+            "80 metal ore"
+          ],
+          "sheet": "[P: (16.0, 143.087), S: (465.0, 379.0)]",
+          "subtitle": "[P: (36.0, 213.087), S: (425.0, 127.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (749.7391, 594.087)]",
+          "window": "(1104, 884)"
+        },
+        {
+          "accessible": "",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (617.8696, 346.087), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (617.8696, 427.087), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-outer-wide-large",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 4,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [
+            "40 coal",
+            "20 slate",
+            "80 metal ore"
+          ],
+          "sheet": "[P: (603.8696, 143.087), S: (465.0, 379.0)]",
+          "subtitle": "[P: (623.8696, 213.087), S: (425.0, 127.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (1428.87, 594.087)]",
+          "window": "(1260, 540)"
+        }
+      ]
+    },
+    "candidate_headless": {
+      "file": "storage-tab.log",
+      "sha256": "3acb1e22c32f38f544f44d6b00f49467d9e89b8bc1ecee74124116d4eab4f57e",
+      "passed": 26,
+      "total": 26,
+      "failures": [],
+      "states": [
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (437.0, 440.0), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (437.0, 521.0), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "landscape",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (423.0, 207.0), S: (465.0, 409.0)]",
+          "subtitle": "[P: (443.0, 277.0), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (1248.0, 688.0)]",
+          "window": "(1280, 720)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (30.0, 1340.0), S: (437.0, 96.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (30.0, 1441.0), S: (437.0, 96.0)]"
+            }
+          ],
+          "case": "fold-outer-tall",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (16.0, 1087.0), S: (465.0, 469.0)]",
+          "subtitle": "[P: (36.0, 1177.0), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "window": "(540, 1260)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (43.0, 440.0), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (43.0, 521.0), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-inner",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (29.0, 207.0), S: (465.0, 409.0)]",
+          "subtitle": "[P: (49.0, 277.0), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (867.0, 688.0)]",
+          "window": "(1104, 884)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (837.0, 440.0), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (837.0, 521.0), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-outer-wide",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (823.0, 207.0), S: (465.0, 409.0)]",
+          "subtitle": "[P: (843.0, 277.0), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (1648.0, 688.0)]",
+          "window": "(1260, 540)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (30.0, 346.087), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (30.0, 427.087), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-inner-large",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (16.0, 113.087), S: (465.0, 409.0)]",
+          "subtitle": "[P: (36.0, 183.087), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (749.7391, 594.087)]",
+          "window": "(1104, 884)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (617.8696, 346.087), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (617.8696, 427.087), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-outer-wide-large",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (603.8696, 113.087), S: (465.0, 409.0)]",
+          "subtitle": "[P: (623.8696, 183.087), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (1428.87, 594.087)]",
+          "window": "(1260, 540)"
+        }
+      ]
+    },
+    "candidate_rendered": {
+      "file": "storage-tab-render.log",
+      "sha256": "d75e08439ec6609f800c49fb3cbcae333aed97878df9c54583666dbd5ba87551",
+      "passed": 26,
+      "total": 26,
+      "failures": [],
+      "states": [
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (437.0, 440.0), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (437.0, 521.0), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "landscape",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (423.0, 207.0), S: (465.0, 409.0)]",
+          "subtitle": "[P: (443.0, 277.0), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (1248.0, 688.0)]",
+          "window": "(1280, 720)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (30.0, 1340.0), S: (437.0, 96.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (30.0, 1441.0), S: (437.0, 96.0)]"
+            }
+          ],
+          "case": "fold-outer-tall",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (16.0, 1087.0), S: (465.0, 469.0)]",
+          "subtitle": "[P: (36.0, 1177.0), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (688.0, 1648.0)]",
+          "window": "(540, 1260)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (43.0, 440.0), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (43.0, 521.0), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-inner",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (29.0, 207.0), S: (465.0, 409.0)]",
+          "subtitle": "[P: (49.0, 277.0), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (867.0, 688.0)]",
+          "window": "(1104, 884)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (837.0, 440.0), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (837.0, 521.0), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-outer-wide",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (823.0, 207.0), S: (465.0, 409.0)]",
+          "subtitle": "[P: (843.0, 277.0), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (1648.0, 688.0)]",
+          "window": "(1260, 540)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (30.0, 346.087), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (30.0, 427.087), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-inner-large",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (16.0, 113.087), S: (465.0, 409.0)]",
+          "subtitle": "[P: (36.0, 183.087), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (749.7391, 594.087)]",
+          "window": "(1104, 884)"
+        },
+        {
+          "accessible": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "actions": [
+            {
+              "accessibility_name": "Guide to loading apron",
+              "command": "depot",
+              "rect": "[P: (617.8696, 346.087), S: (437.0, 76.0)]"
+            },
+            {
+              "accessibility_name": "Advance storehouse  \u00b7  70 wood \u00b7 50 meat",
+              "command": "storage_meat",
+              "rect": "[P: (617.8696, 427.087), S: (437.0, 76.0)]"
+            }
+          ],
+          "case": "fold-outer-wide-large",
+          "description": "30 wood   \u00b7   60 stone   \u00b7   0 meat\n40 coal   \u00b7   20 slate   \u00b7   80 metal ore\n2 fuel\n3 planks   \u00b7   2 blocks   \u00b7   1 meals   \u00b7   $7\nStop beside a stocked shelf to collect.",
+          "house_tier": 2,
+          "line_count": 5,
+          "line_height": 27,
+          "line_widths": [
+            267.0,
+            300.0,
+            49.0,
+            317.0,
+            330.0
+          ],
+          "missing": [],
+          "sheet": "[P: (603.8696, 113.087), S: (465.0, 409.0)]",
+          "subtitle": "[P: (623.8696, 183.087), S: (425.0, 157.0)]",
+          "viewport": "[P: (16.0, 16.0), S: (1428.87, 594.087)]",
+          "window": "(1260, 540)"
+        }
+      ]
+    }
+  },
+  "images": [
+    {
+      "path": "Native/fold-inner.jpg",
+      "dimensions": [
+        1104,
+        884
+      ],
+      "sha256": "8d709c94822913649a1d77a2ffe40ee242ebb04e890ffd11eda33ae0a91fa1f0"
+    },
+    {
+      "path": "Native/fold-outer-tall.jpg",
+      "dimensions": [
+        540,
+        1260
+      ],
+      "sha256": "66e8ba11ffab5e8dc551f8d242e3cd9f71aca9fa211a9e97940fc61dbe06d1e1"
+    }
+  ],
+  "earlier_distinct_depot_test": {
+    "file": "Deposit-units-and-custody.json",
+    "sha256": "d58f7e953a2f3bea8872db24c33415d8c15f312a0ce0955f9e4a1f3170af87e2",
+    "result": "Corrected mixed-deposit objective 20/20; natural procedural ore and fuel donor custody 8/8. This earlier isolated build changed only field_depot.gd."
+  },
+  "notes": [
+    "The Storage tab and its guide action were opened through the public touch handler. Raw inventory started in the pack and followed physical automatic deposits. Finished stock and cash were seeded solely for display regression coverage.",
+    "The original Storage summary omitted 40 coal, 20 slate and 80 metal ore. The baseline had no explicit accessibility name for its visible balance label.",
+    "Every visible action and line remained within the native viewport safe region at the six tested sizes and text scales. The two JPEGs are native desktop Fold-aspect fixtures; physical Android readability, timing and platform assistive technology are separate checks.",
+    "Two native photographs were inspected at their delivered dimensions. The first-open populated Storage panel is above the persistent tabs in both, and both actions and balance rows are visible."
+  ]
+}
