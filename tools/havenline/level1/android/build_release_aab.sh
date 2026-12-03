@@ -18,6 +18,7 @@ reports="$RUNNER_TEMP/havenline-pad/reports"
 mkdir -p "$reports" "$work/source"
 trap 'rm -rf -- "$work"' EXIT
 export HOME="$work/home" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_CACHE_HOME="$work/cache"
+export GRADLE_USER_HOME="$work/gradle"
 mkdir -p "$HOME" "$XDG_DATA_HOME/godot/export_templates"
 ln -s "$PAD_TEMPLATE_DIR" "$XDG_DATA_HOME/godot/export_templates/4.7.2.stable"
 # Gradle and the wrapper use JVM proxy settings rather than the curl variables.
@@ -26,7 +27,7 @@ python3 - <<'PY'
 from pathlib import Path
 from urllib.parse import urlparse
 import os
-p=Path.home()/'.gradle/gradle.properties'
+p=Path(os.environ['GRADLE_USER_HOME'])/'gradle.properties'
 p.parent.mkdir()
 lines=['org.gradle.daemon=false','org.gradle.workers.max=2']
 for protocol in ['https','http']:
@@ -69,7 +70,12 @@ PY_ERROR
 }
 run_engine import 12m --path "$project" --editor --import --quit
 run_engine dependencies 3m --path "$project" --script "$support/audit_pad_dependencies.gd" -- "$reports/dependencies.json"
-run_engine aab 22m --path "$project" --export-release 'World 1 PAD Release' "$work/world-one.aab"
+aab_status=0
+run_engine aab 22m --path "$project" --export-release 'World 1 PAD Release' "$work/world-one.aab" || aab_status=$?
+if [[ -f "$work/offline.pck" ]]; then
+  python3 "$support/measure_asset_delivery.py" "$work" "$reports" "$sha" --boot-only
+fi
+(( aab_status == 0 ))
 # Sign only the private review bundle. Generate and use a disposable signing
 # identity in this process. The preset and the reports contain no credentials.
 python3 "$support/measure_asset_delivery.py" "$work" "$reports" "$sha"

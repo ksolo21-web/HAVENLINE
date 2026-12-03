@@ -17,9 +17,9 @@ ABI_SPEC = {"supportedAbis": ["arm64-v8a"], "supportedLocales": ["en"], "screenD
 CAP = 200_000_000
 
 
-def capture(stage, arguments, strict_engine=False):
+def capture(stage, arguments, strict_engine=False, cwd=None, env=None):
     try:
-        run = subprocess.run(arguments, capture_output=True, text=True, timeout=300)
+        run = subprocess.run(arguments, capture_output=True, text=True, timeout=300, cwd=cwd, env=env)
     except subprocess.TimeoutExpired:
         raise ValueError(f"{stage} exceeded its deadline") from None
     if run.returncode:
@@ -37,8 +37,31 @@ def bounds(table):
     return {key.lower(): int(rows[0][key]) for key in ("MIN", "MAX")}
 
 
+def verify_boots(private, reports):
+    for tag, owned in (("offline", False), ("saved-owner", True)):
+        with tempfile.TemporaryDirectory(prefix="havenline-l1-v3-pad-", dir="/tmp") as profile:
+            profile = Path(profile)
+            (profile / "L1-DISPOSABLE").write_text("HAVENLINE-ALFRED-V3-DISPOSABLE\n")
+            isolated = {"PATH": os.environ["PATH"], "HOME": str(profile), "XDG_CONFIG_HOME": str(profile / "config"),
+                        "XDG_DATA_HOME": str(profile / "data"), "XDG_CACHE_HOME": str(profile / "cache")}
+            probe = Path(__file__).with_name("qa_asset_packs.gd").resolve()
+            args = ["godot", "--headless", "--audio-driver", "Dummy", "--fixed-fps", "60", "--main-pack",
+                    str(private / "offline.pck"), "--script", str(probe), "--", f"--l1-disposable-profile={profile}"]
+            if owned:
+                args.append("--owned")
+            logs = capture(f"Headless pack boot {tag}", args, strict_engine=True, cwd=profile, env=isolated)
+            receipt = next((line.split(" ", 1)[1] for line in logs.splitlines() if line.startswith("PAD_OFFLINE ")), "")
+            if not receipt:
+                raise ValueError(f"Pack boot lacked its {tag} receipt")
+            (reports / f"pack-boot-{tag}.json").write_text(receipt + "\n")
+    print("Verified both offline pack boots.")
+
+
 def main():
     private, reports, sha = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+    if sys.argv[4:] == ["--boot-only"]:
+        verify_boots(private, reports)
+        return
     java = Path(os.environ["JAVA_HOME"]) / "bin"
     bundletool = [str(java / "java"), "-jar", os.environ["BUNDLETOOL_JAR"]]
     unsigned = private / "world-one.aab"
@@ -74,40 +97,35 @@ def main():
             raise ValueError("Missing install-time payload or Godot boot index")
 
     query = [*bundletool, "get-size", "total", f"--apks={apks}", f"--device-spec={spec}"]
-    estimates = {name: bounds(capture(f"Bundletool download size for {name}", [*query, f"--modules={name}"])) for name in MODULES}
-    install = bounds(capture("Bundletool install-time download size", [*query, "--modules=base,field_core"]))
-    if estimates["base"]["max"] >= CAP:
-        raise ValueError("The measured base APK download exceeds 200 MB")
-
-    for tag, owned in (("offline", False), ("saved-owner", True)):
-        with tempfile.TemporaryDirectory(prefix="havenline-l1-v3-pad-") as profile:
-            profile = Path(profile)
-            (profile / "L1-DISPOSABLE").write_text("HAVENLINE-ALFRED-V3-DISPOSABLE\n")
-            probe = Path(__file__).with_name("qa_asset_packs.gd").resolve()
-            args = ["godot", "--headless", "--audio-driver", "Dummy", "--fixed-fps", "60", "--main-pack",
-                    str(private / "offline.pck"), "--script", str(probe), "--", f"--l1-disposable-profile={profile}"]
-            if owned:
-                args.append("--owned")
-            logs = capture(f"Headless pack boot {tag}", args, strict_engine=True)
-            if "PAD_OFFLINE " not in logs:
-                raise ValueError(f"Pack boot lacked its {tag} receipt")
-            receipt = next(line.split(" ", 1)[1] for line in logs.splitlines() if line.startswith("PAD_OFFLINE "))
-            (reports / f"pack-boot-{tag}.json").write_text(receipt + "\n")
+    base = bounds(capture("Bundletool base download size", [*query, "--modules=base"]))
+    base_plus_pack = {name: bounds(capture(f"Bundletool base and {name} download size", [*query, f"--modules=base,{name}"]))
+                      for name in MODULES[1:]}
+    # Bundletool includes the base APKs when an asset module is selected.
+    estimates = {"base": base}
+    for name, bounds_with_pack in base_plus_pack.items():
+        estimates[name] = {key: bounds_with_pack[key] - base[key] for key in base}
+        if min(estimates[name].values()) <= 0:
+            raise ValueError(f"Bundletool could not isolate a positive download for {name}")
+    install = base_plus_pack["field_core"]
 
     for name in MODULES:
         sizes[name]["bundletool_download_bytes"] = estimates[name]
     payload = {"commit": sha, "device": ABI_SPEC, "base_download_cap_bytes": CAP, "modules": sizes,
-               "bundletool_install_time_download_bytes": install, "aliases": json.loads((private / "asset-aliases.json").read_text())}
+               "bundletool_install_time_download_bytes": install, "base_below_download_cap": base["max"] < CAP,
+               "aliases": json.loads((private / "asset-aliases.json").read_text())}
     (reports / "aab-size.json").write_text(json.dumps(payload, indent=2) + "\n")
     lines = ["# World 1 Play Asset Delivery size", "", f"Commit `{sha}`. Device profile ARM64, API 36, 420 dpi.", "",
              "| Module | AAB payload bytes | AAB compressed bytes | Bundletool max download bytes | Prior APK proxy bytes |",
              "| --- | ---: | ---: | ---: | ---: |"]
     for name, entry in sizes.items():
         lines.append(f"| `{name}` | {entry['aab_payload_bytes']:,} | {entry['aab_compressed_bytes']:,} | {estimates[name]['max']:,} | {AUDIT[name]:,} |")
-    lines.extend(["", f"Bundletool install-time estimate is {install['max']:,} bytes at the high bound.",
-                  f"The base estimate has {CAP - estimates['base']['max']:,} bytes of headroom below 200 MB."])
+    lines.extend(["", "Each pack download is the change in the bundletool result after adding that pack to `base`.",
+                  f"Bundletool install-time estimate is {install['max']:,} bytes at the high bound.",
+                  f"The base estimate is {base['max']:,} bytes against the 200,000,000-byte cap."])
     (reports / "aab-size.md").write_text("\n".join(lines) + "\n")
-    print("Validated the private AAB, measured four modules and verified both offline pack boots.")
+    if not payload["base_below_download_cap"]:
+        raise ValueError("The measured base APK download exceeds 200 MB")
+    print("Validated the private AAB and measured four modules.")
 
 
 if __name__ == "__main__":
