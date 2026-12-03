@@ -93,15 +93,25 @@ func test_capacity() -> void:
 	game.actor.position=worker.actor.position+Vector3(2.7,0,.8)
 	game.camera.position=game.actor.position+game.camera_follow_offset
 	var at:Vector3=worker.actor.position
+	# Fuel enters the ledger at the refinery. Move its earned stock into the
+	# worker fixture with the matching shelf debit before checking every lane.
+	for i in 51:
+		book.collect("worker-refinery-%d"%i,"crude_oil")
+		book.deposit("crude_oil")
+		game.depot.advance_refinery(book.Settlement.REFINERY_SECONDS)
+	check(book.stored.fuel==51,"all worker fuel is backed by refinery receipts")
+	book.settlement.worker_load.fuel = book.stored.fuel
+	book.stored.fuel = 0
 	for kind: String in book.KINDS:
+		if kind == "fuel": continue
 		for i in 49: book.collect("worker-stock-%s-%d"%[kind,i],kind)
 		book.carried[kind] -= 49
 		book.settlement.worker_load[kind] = 49
-		game._make_drops(kind,at,2)
+		game._make_drops(kind,at,2,kind!="crude_oil")
 	for d: Dictionary in game.drops.values(): d.age=.5
 	worker._sweep_drops()
 	for kind: String in book.KINDS:
-		check(book.settlement.worker_load[kind]==51,"both drops retained beyond the former "+kind+" limit")
+		check(book.settlement.worker_load[kind]==51,"51 earned "+kind+" retained beyond the former limit")
 		var units: Array=worker.pack.pieces[worker.pack.HAND+"/"+kind]
 		check(not units.is_empty() and units[0].visible and units[0].get_meta("field_material") == kind,"own visible rack lane "+kind)
 	await still("510-of-each-gameplay")
@@ -126,7 +136,7 @@ func test_capacity() -> void:
 			check(observations[pose].display_counts == packed_lanes,"all material rows retained across "+pose)
 	check(game.drops.is_empty(),"no registered material is stranded at the former limit")
 	var copy=game.Inventory.new()
-	check(copy.configure(book.configured_costs) and copy.restore(book.snapshot()),"all six independent full loads conserve receipts")
+	check(copy.configure(book.configured_costs) and copy.restore(book.snapshot()),"all independent full loads conserve receipts")
 	var bad=book.snapshot()
 	bad.settlement.worker_load.meat+=1
 	check(not copy.restore(bad),"an extra bundle without a matching source receipt cannot restore")
@@ -197,6 +207,7 @@ func test_stored_meal() -> void:
 	var b=game.inventory
 	var j:Dictionary=b.settlement
 	var belt=game.settlement_loop.conveyors
+	belt.frame_clock = func(): return roundi(timelapsed * 60.)
 	# Start a genuine porter trip before installing the kitchen connection.
 	worker.actor.global_position=worker._shelf_apron()
 	worker._load_hopper_stock("meat")

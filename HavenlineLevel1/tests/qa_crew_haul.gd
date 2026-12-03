@@ -71,9 +71,12 @@ func run()->void:
 		game._finish_purchase(id)
 	# Finish any deferred floor egress for these newly paid buildings before
 	# placing the stationary QA observer on an unobstructed public cell.
+	game.settlement_loop.conveyors.frame_clock = func(): return roundi(timelapsed * 60.)
 	await process_frame
 	var initial:Dictionary=inv.carried.duplicate()
 	var j:Dictionary=inv.settlement
+	# A worker heads home once its mixed wood/stone load reaches five bundles.
+	var mixed_return_units: int = game.Progress.units(5)
 	var return_load:=0
 	var landed_tick:=-1
 	var unload_tick:=-1
@@ -98,7 +101,7 @@ func run()->void:
 		if old_phase!=worker.phase:
 			route_rows.append({"tick":frame,"phase":worker.phase,"units":balances,"x":snappedf(worker.actor.position.x,.01),"z":snappedf(worker.actor.position.z,.01)})
 			old_phase=worker.phase
-		if frame>first_delivery_tick and first_delivery_tick>=0 and worker.phase in ["bulk_return","carrying"] and total>=120:
+		if frame>first_delivery_tick and first_delivery_tick>=0 and worker.phase in ["bulk_return","carrying"] and balances.wood>0 and balances.stone>0 and total>=mixed_return_units:
 			if freight_tick<0:freight_tick=frame
 			return_load=maxi(return_load,total)
 			var seen:bool=game.camera.is_position_in_frustum(worker.actor.global_position+Vector3.UP)
@@ -107,15 +110,15 @@ func run()->void:
 				await zooms("Loaded-return")
 		if recording and freight_tick>=0 and worker.phase=="bin_delivery" and not worker.delivery_stream.is_empty():await zooms("Shelf-transfer")
 		if recording and recording_walk and frames<34 and frame%5==0:await record_frame()
-		if freight_tick>=0 and worker.phase in ["unload","bin_delivery"] and unload_tick<0:unload_tick=frame
+		if freight_tick>=0 and not worker.delivery_stream.is_empty() and unload_tick<0:unload_tick=frame
 		if freight_tick>=0 and total==0 and worker.phase not in ["bin_delivery","unload"]:
 			if landed_tick<0:landed_tick=frame
 			discharged=true
 		if discharged and (not recording or frames>=34):break
 		if game.persist_blocked:break
 	check(first_delivery_tick>=0,"first wood delivery retained")
-	check(freight_tick>first_delivery_tick and return_load>=120,"a routine trip returns with at least 120 displayed units")
-	check(mixed_max>=120,"mixed resources stay aboard across productive stops")
+	check(freight_tick>first_delivery_tick and return_load>=mixed_return_units,"a routine trip returns with a full mixed load")
+	check(mixed_max>=mixed_return_units,"mixed resources stay aboard across productive stops")
 	check(discharged,"larger pack discharges through the ordinary storage or purchase path")
 	check(unload_tick>=0 and float(landed_tick-unload_tick)/60.<=.92,"complete mixed unload fits the reference transfer beat")
 	if recording:check(cameras.has_all(["Loaded-return","Shelf-transfer"]) and frames>=34,"both camera scales observe a full return and its visible discharge")

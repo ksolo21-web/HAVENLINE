@@ -1,6 +1,5 @@
 extends "res://tests/field_route.gd"
 ## The ordinary scene opens a returning camp, then walks through typed counter and survival states.
-const Store = preload("res://field_save.gd")
 const Market = preload("res://field_market.gd")
 const Profile = preload("res://tests/lifecycle_test_profile.gd")
 @warning_ignore("unused_private_class_variable")
@@ -50,8 +49,9 @@ func find_case() -> void:
 	quit(1 if false in checks.values() else 0)
 
 func run() -> void:
-	var guard := Store.Profile.new()
-	if not guard.configure(OS.get_cmdline_user_args()): quit(2); return
+	if not preload("res://tests/qa_workshop_profile.gd").prepare(OS.get_cmdline_user_args()):
+		quit(2)
+		return
 	field = PROJECT.instantiate()
 	root.add_child(field)
 	camera = field.camera
@@ -85,7 +85,7 @@ func check_everything() -> void:
 	journal.market.counter_products.planks += 1
 	journal.survivor_paid = true
 	journal.survivor_wood = ledger.survivor_cost
-	journal.rescued = true
+	journal.rescued = false
 	field.survivor.actor.global_position = home + Vector3(1,0,0)
 	field._inventory_changed()
 	check("paid fixture and new typed accounting agree",not field.persist_blocked)
@@ -95,8 +95,7 @@ func check_everything() -> void:
 	check("first displayed developed order asks for two meals",await wait_until(func():return journal.market.order.get("goods",{})=={"meal":2},360))
 	check("held goods do not make a customer pay",journal.served==8 and ledger.till_balance()==8)
 	park(counter.service_point.global_position)
-	await physics_frame
-	await physics_frame
+	await wait_until(func():return journal.pocket_cash == 8,60)
 	check("one visit stocks both meals and collects the old cash",journal.held_meal==0 and journal.counter_stock==2 and journal.pocket_cash==8 and ledger.till_balance()==0)
 	check("counter leaves the player's planks in the pack",journal.hand_products.planks==1 and journal.market.counter_products.planks==1 and not loop.counter_accepts("planks"))
 	park(home)
@@ -114,6 +113,7 @@ func check_everything() -> void:
 	check("reopening preserves the quoted whole basket",field.field_save.load_into(readback)==OK and readback.settlement.market.order==journal.market.order)
 	# Take the old payment and the full available meal stock via the survivor's station APIs.
 	field.survivor.actor.global_position = field.depot.apron.global_position
+	journal.rescued = true
 	var worked: bool = loop.collect_worker_meal()
 	check("owned worker loads both meals and leaves warehouse planks",worked and journal.worker_meal==2 and journal.product_store.planks==1 and journal.market.worker_products.planks==0)
 	field.survivor.actor.global_position = counter.service_point.global_position
@@ -129,5 +129,5 @@ func check_everything() -> void:
 		field.set_zoom_ratio(2.)
 		for tick in 9: await physics_frame
 		await photo("03-meal-only-order")
-	check("physical sale contains only the meal",counter.sale_goods.size()==1 and counter.sale_goods[0].kind=="meal")
+	check("physical sale contains only the meal",counter.sale_goods.size()==1 and counter.sale_goods[0].item==counter.meal)
 	check("cash and legacy stock pass exact save validation",not field.persist_blocked and readback.restore(ledger.snapshot()))

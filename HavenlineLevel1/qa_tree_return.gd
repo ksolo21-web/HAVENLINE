@@ -116,7 +116,7 @@ func stock_fixture() -> void:
 				ledger.payment(id,kind,false)
 		game._finish_purchase(id)
 	game._apply_hearth(true,false)
-	var stock := {"wood":7,"stone":4,"meat":3,"coal":2,"slate":5,"metal":6,"fuel":0}
+	var stock := {"wood":7,"stone":4,"meat":3,"coal":2,"slate":5,"metal":6,"fuel":0,"crude_oil":0}
 	for kind: String in stock:
 		for i in stock[kind]:
 			ledger.collect("tree-test-stored-%s-%d" % [kind,i],kind)

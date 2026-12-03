@@ -77,6 +77,9 @@ func verify_walks() -> void:
 		observations[label]={"goal":str(goal),"arrived":reach,"blocked_steps":blocked_steps,"travel_metres":distance,"travel_seconds":float(trace.size())/60.,"walk_xz":trace}
 
 func run()->void:
+	if not preload("res://tests/qa_workshop_profile.gd").prepare(OS.get_cmdline_user_args()):
+		quit(2)
+		return
 	field=load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
 	camera=field.camera

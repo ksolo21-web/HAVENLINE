@@ -80,16 +80,19 @@ func full_run()->void:
 	check("fixture is balanced on the ordinary inventory",not field.persist_blocked)
 	# Tender a finished roast and see a genuine staffed customer pay, then
 	# carry that note to the house. No cash is assigned by the harness.
-	park(station_floor("meat"))
-	await ticks(4)
+	var cooker:=station_floor("meat")
+	check("paid cooker has a walkable approach",cooker.is_finite())
+	if not cooker.is_finite():return
+	park(cooker)
+	check("earned roast reaches the player",await until(func():return j.held_meal==1,120))
 	park(field.counter.service_point.global_position)
-	await ticks(8)
+	check("roast reaches the public counter",await until(func():return j.counter_stock==1,120))
 	park(anchor)
 	field.counter.arrival_clock=0.
 	check("first genuine diner paid",await until(func():return j.served==1,1100))
 	await ticks(66)
 	park(field.counter.service_point.global_position)
-	await ticks(4)
+	await until(func():return j.pocket_cash==1,120)
 	check("actual note picked up at registered counter",j.pocket_cash==1)
 	park(house.to_global(Vector3(0,0,3.1)))
 	for n in 4:bank.collect("passer-timber-"+str(n),"wood")
@@ -200,7 +203,9 @@ func cold_cash()->void:
 
 func run()->void:
 	var args:=OS.get_cmdline_user_args()
-	if not Store.Profile.new().configure(args):quit(2);return
+	if not preload("res://tests/qa_workshop_profile.gd").prepare(args):
+		quit(2)
+		return
 	field=load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
 	current_scene=field

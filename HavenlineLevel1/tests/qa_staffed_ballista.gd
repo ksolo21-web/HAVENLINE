@@ -51,7 +51,7 @@ func run() -> void:
 	tower.advance(DT,true)
 	checks["Bolt travels toward the live target before damage"] = wolf.hp==initial_hp and tower.flights[0].mesh.global_position.distance_to(launch)>.15
 	for i in 39:tower.advance(DT,true)
-	checks["Real hit, contact flash and no duplicate damage"] = wolf.hp==initial_hp-1 and game.find_child("BallistaImpact",false,false) != null and tower.flights.is_empty()
+	checks["Real hit, contact flash and no duplicate damage"] = wolf.hp==maxi(0,initial_hp-tower.BOLT_DAMAGE) and game.find_child("BallistaImpact",false,false) != null and tower.flights.is_empty()
 	var hand_working:Vector3 = art.crew.rig.get_bone_global_pose(art.crew.bones["Palm.R"]).origin
 	observations["winding_hand_travel_m"]=hand_working.distance_to(hand_at_rest)
 	checks["Crew works the stock while the next bolt loads"] = hand_working.distance_to(hand_at_rest)>.035 and not art.bolt.visible

@@ -32,6 +32,7 @@ var shot_filter:=OS.get_environment("FIELD_QA_SHOT_FILTER").split(",",false)
 var action_stills:=OS.get_environment("FIELD_QA_DYNAMIC_STILLS")=="1"
 
 func _initialize()->void:
+ preload("res://tests/lifecycle_test_profile.gd").prepare_headless_fields(self)
  call_deferred("run")
 
 func touch(id:int,pos:Vector2,pressed:bool)->void:

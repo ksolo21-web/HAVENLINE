@@ -5,8 +5,7 @@ const Logistics = preload("res://field_logistics.gd")
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	var profile = Store.Profile.new()
-	if not profile.configure(args):
+	if not preload("res://tests/qa_workshop_profile.gd").prepare(args):
 		quit(2)
 		return
 	field = load("res://field_opening.tscn").instantiate()
