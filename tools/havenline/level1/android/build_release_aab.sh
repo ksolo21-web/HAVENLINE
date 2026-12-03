@@ -15,8 +15,10 @@ support="$root/tools/havenline/level1/android"
 sha=$(git -C "$root" rev-parse HEAD)
 work=$(mktemp -d "$RUNNER_TEMP/havenline-pad-private.XXXXXXXX")
 reports="$RUNNER_TEMP/havenline-pad/reports"
-mkdir -p "$reports" "$work/source"
+project="$work/source/HavenlineLevel1"
+mkdir -p "$reports" "$project"
 trap 'rm -rf -- "$work"' EXIT
+rm -f -- "$reports"/{dependencies,pack-boot-offline,pack-boot-saved-owner,aab-size}.json "$reports/aab-size.md"
 export HOME="$work/home" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_CACHE_HOME="$work/cache"
 export GRADLE_USER_HOME="$work/gradle"
 mkdir -p "$HOME" "$XDG_DATA_HOME/godot/export_templates"
@@ -30,17 +32,19 @@ import os
 p=Path(os.environ['GRADLE_USER_HOME'])/'gradle.properties'
 p.parent.mkdir()
 lines=['org.gradle.daemon=false','org.gradle.workers.max=2']
+uses_proxy = False
 for protocol in ['https','http']:
     proxy=urlparse(os.environ.get(protocol.upper()+'_PROXY',''))
     if proxy.hostname and proxy.port and not proxy.username:
         lines.extend((f'systemProp.{protocol}.proxyHost={proxy.hostname}',f'systemProp.{protocol}.proxyPort={proxy.port}'))
+        uses_proxy = True
+debian_trust = Path('/etc/ssl/certs/java/cacerts')
+if uses_proxy and debian_trust.is_file():
+    lines.append(f'systemProp.javax.net.ssl.trustStore={debian_trust}')
 p.write_text('\n'.join(lines)+'\n')
 PY
 cd "$root"
-git diff --quiet "$sha" -- HavenlineLevel1 || { echo 'The Level 1 worktree differs from the committed export source.' >&2; exit 1; }
-git ls-files -z -- HavenlineLevel1 | tar --null -T - -cf - | tar -xf - -C "$work/source"
-git diff --quiet "$sha" -- HavenlineLevel1 || { echo 'The Level 1 source changed during staging.' >&2; exit 1; }
-project="$work/source/HavenlineLevel1"
+git archive "$sha:HavenlineLevel1" | tar -xf - -C "$project"
 python3 "$project/tools/hydrate_assets.py"
 printf '\n[editor]\nexport/convert_text_resources_to_binary=false\n' >> "$project/project.godot"
 python3 "$support/configure_asset_delivery.py" "$project" "$PAD_TEMPLATE_DIR/android_source.zip" "$work"

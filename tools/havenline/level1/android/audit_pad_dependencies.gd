@@ -20,6 +20,7 @@ func _initialize() -> void:
 	var path_literals := {}
 	var uid_aliases := {}
 	var literals := RegEx.create_from_string('res://[A-Za-z0-9_./ -]+\\.(?:gd|tscn|tres|glb|jpg|png|wav|json)')
+	var preloads := RegEx.create_from_string("\\bpreload\\s*\\(\\s*[\"']((?:res|uid)://[^\"']+)[\"']\\s*\\)")
 	for path in files:
 		var refs := PackedStringArray()
 		for dependency in ResourceLoader.get_dependencies(path):
@@ -31,12 +32,25 @@ func _initialize() -> void:
 					resolved = ResourceUID.get_id_path(uid)
 					uid_aliases[id] = resolved
 			if resolved.begins_with("res://") and not refs.has(resolved): refs.append(resolved)
-		dependencies[path] = refs
 		if path.ends_with(".gd"):
+			var source := FileAccess.get_file_as_string(path)
+			# The ResourceLoader dependency API omits GDScript preload edges.
+			for m in preloads.search_all(source):
+				var resolved := m.get_string(1)
+				if resolved.begins_with("uid://"):
+					var uid := ResourceUID.text_to_id(resolved)
+					if not ResourceUID.has_id(uid):
+						push_error("Unresolved preload UID in " + path)
+						quit(1)
+						return
+					uid_aliases[resolved] = ResourceUID.get_id_path(uid)
+					resolved = uid_aliases[resolved]
+				if not refs.has(resolved): refs.append(resolved)
 			var paths := PackedStringArray()
-			for m in literals.search_all(FileAccess.get_file_as_string(path)):
+			for m in literals.search_all(source):
 				if not paths.has(m.get_string()): paths.append(m.get_string())
 			if not paths.is_empty(): path_literals[path] = paths
+		dependencies[path] = refs
 	var visited := {}
 	var stack := ["res://field_opening.tscn"]
 	while not stack.is_empty():
