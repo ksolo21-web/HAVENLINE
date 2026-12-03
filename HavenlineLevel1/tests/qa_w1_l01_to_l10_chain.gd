@@ -50,7 +50,9 @@ func write_text(path: String, text: String) -> bool:
 	return file.get_error() == OK
 
 func wire(value: Variant) -> Variant:
-	return JSON.parse_string(JSON.stringify(value,"",true,true))
+	# FieldSave._encode_snapshot uses Godot's default JSON precision. Apply
+	# the same codec to the live journal before comparing the exact saved fields.
+	return JSON.parse_string(JSON.stringify(value))
 
 func cleanup_owned_run() -> void:
 	# The harness created this guarded tree, including the three engine caches.
@@ -70,6 +72,12 @@ func remove_cache(path: String) -> void:
 	DirAccess.remove_absolute(path)
 
 func isolated_run() -> void:
+	# This legitimate timer rounds differently if the live side takes an
+	# extra full-precision JSON round trip before the native write comparison.
+	var codec_probe := {"timer": 97.9914093017578125 - 184.0 / 60.0}
+	if not require(JSON.stringify(wire(codec_probe))==JSON.stringify(codec_probe),"checkpoint comparison preserves native JSON precision"):
+		quit(1)
+		return
 	var owned := directory.is_empty()
 	if owned: directory = Session.make_directory()
 	var guard := Store.Profile.new()
@@ -154,15 +162,34 @@ func disk_state() -> Dictionary:
 func record_checkpoint(name: String) -> void:
 	game._persist_world()
 	var saved := disk_state()
-	require(JSON.stringify(saved,"",true) == JSON.stringify(wire(inventory_state()),"",true),"published and live state agree")
 	var envelope:Variant=json_at(directory.path_join(Store.PRIMARY))
 	if not require(envelope is Dictionary and envelope.payload.sha256_text()==envelope.sha256,"durable payload checksum verified"):return
+	var published: Variant = JSON.parse_string(envelope.payload)
+	var live: Variant = wire(inventory_state())
+	if published != live:
+		require(false,"published and live state agree at %s" % first_different_key(published,live,"save"))
+	require(saved==wire(published),"native cold reader decodes the complete published state")
 	require(write_text(directory.path_join(name),envelope.payload),"checkpoint preserves exact production save payload")
+
+func first_different_key(saved: Variant, live: Variant, path: String) -> String:
+	if saved is Dictionary and live is Dictionary:
+		for key in saved:
+			if not live.has(key): return path+"."+str(key)
+			if JSON.stringify(saved[key],"",true)!=JSON.stringify(live[key],"",true):
+				return first_different_key(saved[key],live[key],path+"."+str(key))
+		for key in live:
+			if not saved.has(key): return path+"."+str(key)
+	elif saved is Array and live is Array:
+		for i in mini(saved.size(),live.size()):
+			if JSON.stringify(saved[i],"",true)!=JSON.stringify(live[i],"",true):
+				return first_different_key(saved[i],live[i],path+"[%d]"%i)
+	return path
 
 func verify_checkpoint(name: String) -> void:
 	var expected: Variant = json_at(directory.path_join(name))
-	require(expected is Dictionary and JSON.stringify(expected,"",true) == JSON.stringify(wire(inventory_state()),"",true),"cold start restores complete published state")
-	require(JSON.stringify(expected,"",true) == JSON.stringify(disk_state(),"",true),"cold reader leaves published state identical")
+	var normalized: Variant = wire(expected)
+	require(expected is Dictionary and normalized==wire(inventory_state()),"cold start restores complete published state")
+	require(normalized==disk_state(),"cold reader leaves published state identical")
 
 func collect(kind: String, amount: int) -> void:
 	var target := stock(kind) + amount
