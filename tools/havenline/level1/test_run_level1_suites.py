@@ -24,6 +24,9 @@ if name.endswith("qa_fail.gd"):
     raise SystemExit(4)
 if name.endswith("qa_json.gd"):
     print('QA {{"failures": ["missing"]}}')
+if name.endswith("qa_cleanup_timeout.gd"):
+    print('QA {{"failures": ["missing"]}}', flush=True)
+    time.sleep(10)
 if name.endswith("qa_error.gd"):
     print("ERROR: Dummy renderer", file=sys.stderr)
 if name.endswith("qa_parse.gd"):
@@ -106,6 +109,21 @@ if name.endswith("qa_env.gd"):
         assigned = Counter(path for index in range(1, 5) for path in paths
                            if runner.shard_member(path, (index, 4)))
         self.assertEqual(assigned, Counter(paths))
+
+    def test_assertion_followed_by_cleanup_timeout_is_a_failure(self):
+        for manifest_status in (None, "timeout_override", "expected_fail"):
+            with self.subTest(manifest_status=manifest_status):
+                entry = {"timeout_seconds": 1}
+                if manifest_status is not None:
+                    entry["status"] = manifest_status
+                row = self.execute("qa_cleanup_timeout.gd", entry)
+                self.assertEqual((row.status, row.raw_status, row.unexpected), ("FAIL", "FAIL", True))
+                self.assertIn('"missing"', row.reason)
+                self.assertIsNone(row.exit_code)
+                junit = self.output / "cleanup-timeout.xml"
+                runner.write_junit(junit, [row])
+                self.assertIn('type="FAIL"', junit.read_text())
+                self.assertNotIn("<skipped", junit.read_text())
 
     def test_stale_manifest_entry_fails_even_when_suite_passed(self):
         self.write("qa_pass.gd", "extends SceneTree")

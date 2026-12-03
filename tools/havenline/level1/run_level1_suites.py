@@ -151,10 +151,10 @@ def classify(log, code, timed_out, timeout):
                     continue
                 if isinstance(value, dict) and isinstance(value.get("failures"), list) and value["failures"]:
                     first_failure = line
-    if timed_out:
-        return "TIMEOUT", first_engine or first_failure or f"Exceeded {timeout} seconds"
     if code or first_failure:
-        return "FAIL", first_engine or first_failure or first_text or f"Godot exited {code}"
+        return "FAIL", first_failure or first_engine or first_text or f"Godot exited {code}"
+    if timed_out:
+        return "TIMEOUT", first_engine or f"Exceeded {timeout} seconds"
     if first_engine:
         return "ENGINE_ERROR", first_engine
     return "PASS", ""
@@ -191,7 +191,8 @@ def run_suite(project, path, godot, output, entry):
         reason = "Expected failure now passes. Remove its manifest entry."
     accepted_timeout = (entry.get("status") == "timeout_override" and raw_status == "TIMEOUT"
                         and classify(log, 0, False, timeout)[0] == "PASS")
-    quarantined = (expected_fail and raw_status != "PASS") or accepted_timeout
+    failed_before_deadline = timed_out and raw_status == "FAIL"
+    quarantined = (expected_fail and raw_status != "PASS" and not failed_before_deadline) or accepted_timeout
     status = "QUARANTINED" if quarantined else raw_status
     unexpected = (expected_fail and raw_status == "PASS") or status not in ("PASS", "QUARANTINED")
     return Result(path, status, raw_status, reason, code, round(time.monotonic() - started, 3),
