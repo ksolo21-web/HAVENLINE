@@ -101,8 +101,11 @@ func advance(delta: float) -> bool:
 	if sync_paid_layout and world.camp_layout:
 		sync_paid_layout = false
 		sites.apply_condition()
+	if int(world.inventory.settlement.level) < 2:
+		# Even an old L1 save already in warning/attack cannot start an assault.
+		return false
 	var stage: int = world.field_env.perimeter_stage
-	var has_defenses: bool = stage >= 3 and int(world.inventory.settlement.level) >= 2 and world.inventory.complete("watchtower")
+	var has_defenses: bool = stage >= 3 and world.inventory.complete("watchtower")
 	var unattended := has_defenses and _camp_unattended()
 	var transition := clock.advance(delta, has_defenses, unattended, _pick_entrance)
 	match transition:

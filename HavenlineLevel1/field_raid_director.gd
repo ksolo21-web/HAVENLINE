@@ -82,8 +82,9 @@ func repair_bill(id: String) -> Dictionary:
 		return {}
 	var purchase: String = {"furnace":"center_hearth","cooker":"camp_cooker","saw":"saw_bench","drill":"quarry_drill","tower":"watchtower"}.get(id, "")
 	if purchase.is_empty():
-		# Gate/fence sections belong to their paid perimeter expansion.
-		purchase = "expansion_2" if id.contains("east") else "expansion_1"
+		# Gates and individual fence faces have no purchase receipt or authored
+		# unit price. Preserve their existing tariff until one is specified.
+		return {"wood":ceili(missing / 4.0), "stone":ceili(missing / 12.0)}
 	var price: Dictionary = preload("res://field_progression.gd").OFFERS[purchase]
 	if hp(id) == 0: return price.duplicate()
 	var bill := {}
