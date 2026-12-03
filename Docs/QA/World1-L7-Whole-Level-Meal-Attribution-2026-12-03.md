@@ -1,0 +1,7 @@
+# Level 7 whole-level meal attribution
+
+PR #137 at `b3a9aaa8d551e41bd4d81b04aa0e76a88c1a62b2`, source `HavenlineLevel1/levels/data/w1_l07.json` and committed earned `HavenlineLevel1/tests/fixtures/w1_l07_start_v18.json`.
+
+The four frozen orders consume **2 + 2 + 1 + 1 = 6 meals**. The earned fixture starts with **7 meals already on the counter** and 21 lifetime sales; direct and serial payloads and prepared shelf are all zero. A conservation-only no-refill control can meet every frozen order (cumulative 2, 4, 5, 6), finish with one meal and register all receipts without the cooker belt supplying a single sale. This is an accounting result, not a claim that the unmodified native chain passes. It matters even if the current first-order assertion is simply extended to wait through all four orders.
+
+Keep that earned fixture untouched and retain the strict chain. Separate two witnesses: (1) with prefill present, observe a specific direct dispatch progress, arrive, advance counter stock exactly once, and survive a cold reopen, without counting a prefill sale; (2) for a causal sale control use a separately earned starter state with less on-counter stock than the authored next order, and isolate the direct source. No direct delivery must leave the same sale unfilled; direct delivery must fill it once, including across restart. Do not clear the production ledger or add orders to the authored level. The existing sale ledger records quantities, not route of origin.
