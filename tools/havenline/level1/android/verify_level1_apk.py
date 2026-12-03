@@ -100,9 +100,18 @@ def main():
     report = inspect(args.apk, manifest, cert, hashlib.sha256(args.cert.read_bytes()).hexdigest(),
                      "0.0.0-ci+" + args.sha[:7], args.code, levels, scenes)
     report["commit"] = args.sha
+    # The inventory is text evidence from the finished APK. Include both byte
+    # counts so delivery planning can distinguish archived size from disk use.
+    with ZipFile(args.apk) as archive:
+        entries = [
+            {"path": item.filename, "apk_bytes": item.compress_size, "file_bytes": item.file_size}
+            for item in archive.infolist() if not item.is_dir()
+        ]
+    report["zip_entry_bytes"] = sorted(entries, key=lambda item: (-item["apk_bytes"], item["path"]))
     args.report.write_text(json.dumps(report, indent=2) + "\n")
     for key, value in report.items():
-        print(f"{key:20} {value}")
+        if key != "zip_entry_bytes":
+            print(f"{key:20} {value}")
 
 
 if __name__ == "__main__":
