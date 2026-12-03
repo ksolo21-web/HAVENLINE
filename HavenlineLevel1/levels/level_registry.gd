@@ -25,12 +25,21 @@ static func current(settlement: Dictionary) -> LevelDef:
 		return null
 	return by_ordinal(int(level))
 
+static func ledger_offers(definition: LevelDef) -> Dictionary:
+	var offers := definition.offers().duplicate()
+	if definition.ordinal() < VEHICLE_UNLOCK_LEVEL:
+		for id: String in VehiclePolicy.GRANDFATHERED_LEDGER_BILLS:
+			if offers.has(id): offers[id] = VehiclePolicy.GRANDFATHERED_LEDGER_BILLS[id]
+	offers.make_read_only()
+	return offers
+
 static func build_offer_index(definitions: Array[LevelDef]) -> Dictionary:
 	var index := {"offers": {}, "prerequisites": {}, "unlocks": {}, "rows": {}}
 	for definition: LevelDef in definitions:
-		for id: String in definition.offers():
+		var bills := ledger_offers(definition)
+		for id: String in bills:
 			var key := definition.purchase_key(id)
-			index.offers[key] = definition.offers()[id]
+			index.offers[key] = bills[id]
 			var required: Array = definition.prerequisites()[id].map(definition.purchase_key)
 			required.make_read_only()
 			index.prerequisites[key] = required
