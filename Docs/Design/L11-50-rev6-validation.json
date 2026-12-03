@@ -1,0 +1,727 @@
+{
+  "schema": "havenline.level_data.rev6.validation.v1",
+  "created_at_utc": "2026-12-01T20:18:26.546370+00:00",
+  "scope": "Authored World 1 level data, generator, executable acceptance and specification; no gameplay/device approval",
+  "publication_target": {
+    "repository": "ksolo21-web/HAVENLINE",
+    "pr": 118,
+    "branch": "chatgpt/l11-50-level-data-2026-11-30",
+    "base_head_sha": "fdd03ff288d5984347769a8860b15ab208654283",
+    "normal_fast_forward_only": true,
+    "merge_authorized": false,
+    "main_update_authorized": false
+  },
+  "github_observation_before_publication": {
+    "pr119_merged": false,
+    "pr119_head": "b9f0d0fa193c31da07866762814622d1c93581bf",
+    "main_head": "172d3b56efe86f0c3c1436f2428781d43639f0da"
+  },
+  "reviewed_files_sha256": {
+    "Data/levels/generate_world1_l11_l50.py": "c48e15fdd4d29c76588c32ed1dc02078bf75dbc16b393951cdf5aaefc6b7e28b",
+    "Data/levels/verify_world1_l11_l50.py": "67bb1008239347284e28aa4168a91365d2288fbb1b7e5d1e9e7fce03433d0671",
+    "Data/levels/test_world1_l11_l50.py": "6d2fce0de30199e21ab93b65b3a32d4af8e7efaaab415d4aebc7421f17f7a3cd",
+    "Data/levels/world1_l11_l50.json": "99499c9501e8ea2b7c5144a28e429fb161a1197857b059dd11fc009aa0f60a70",
+    "Data/levels/t85_rev6_source_contract.json": "347c822752a6acabc29431e852cc14d06a56600a057122276541787a2d58b32a",
+    "Data/levels/t85_rev6_w1_l01_l50.csv": "e778b6bf99c80273eb10f9daf51df2eea9c9de051cf56ba8f4e69039dd2e9300",
+    "Docs/Design/L11-50-level-spec.md": "fa2676815b709a6a48bb318acf0e82676cf839a2db0d6bf43f607595a5396ea9",
+    "Data/levels/world1_l01_l10.json": "f12d9b0fe6c7de48d25c4941bb6675b89da20d2c76410e5c753c02db4e3bf851",
+    "Data/levels/t85_rev4_1_w1_l01_l10.csv": "d4e38c4a60d000eae06ed2fb709f2cb28d5f46e7873bbf8631a451bab76b251f",
+    "Data/levels/verify_world1_l01_l10.py": "79ece1ef7f6a0e75335d808f3b79270821644fbd99cd739a9c1bc77690ac403b",
+    "Docs/Design/L1-10-level-spec.md": "270d473b4c0dbf634fb9cd51bf13c07a579e01e4e36ceb705d964ecadeb84e52"
+  },
+  "acceptance": {
+    "candidate_sha256": "99499c9501e8ea2b7c5144a28e429fb161a1197857b059dd11fc009aa0f60a70",
+    "source_commit": "dab2daa4f01222995bf5d2537ef71c0f877588e3",
+    "pr119_commit": "b9f0d0fa193c31da07866762814622d1c93581bf",
+    "source_contract_sha256": "347c822752a6acabc29431e852cc14d06a56600a057122276541787a2d58b32a",
+    "passed": true,
+    "passed_guards": 27,
+    "total_guards": 27,
+    "guards": [
+      {
+        "guard": "SOURCE",
+        "passed": true,
+        "detail": "5 source hashes; exact 50-row CSV; independently extracted oracle"
+      },
+      {
+        "guard": "PIN119",
+        "passed": true,
+        "detail": "4/4 files byte-for-byte at b9f0d0fa"
+      },
+      {
+        "guard": "SCHEMA",
+        "passed": true,
+        "detail": "closed authored schema; no hidden mechanics"
+      },
+      {
+        "guard": "COVERAGE",
+        "passed": true,
+        "detail": "L1-50 once each; L11-50 has 40 rows"
+      },
+      {
+        "guard": "ROWS",
+        "passed": true,
+        "detail": "50/50 bills; all 40 new rows match published rev6 values"
+      },
+      {
+        "guard": "ITEMS",
+        "passed": true,
+        "detail": "947/947 exact source bill steps"
+      },
+      {
+        "guard": "M1",
+        "passed": true,
+        "detail": "49/49 gross-minute and 49/49 wood-eq increases; minimum +0.604659091 min / +4.976846694 wood-eq"
+      },
+      {
+        "guard": "M2",
+        "passed": true,
+        "detail": "48/48 increases, L2->L3 through L49->L50; minimum +1 raw bundle"
+      },
+      {
+        "guard": "M3",
+        "passed": true,
+        "detail": "49/49 increases; zero dips; minimum +6; L11=2237, L50=13169"
+      },
+      {
+        "guard": "CONTENT",
+        "passed": true,
+        "detail": "42/42 content entries across all 40 levels; exact effects; 3/2 paid steps"
+      },
+      {
+        "guard": "UNLOCKS",
+        "passed": true,
+        "detail": "source equipment/recruit schedule; steel L31, frame L41; maximum 6 survivors"
+      },
+      {
+        "guard": "DEMANDS",
+        "passed": true,
+        "detail": "591 exact demands; jerky L11, caravan L23, contract L46; paid lane effect"
+      },
+      {
+        "guard": "REPAIR",
+        "passed": true,
+        "detail": "35/35 exact rounding cases; tools/truck/gates/fences/equipment; no free threshold"
+      },
+      {
+        "guard": "OFFLINE",
+        "passed": true,
+        "detail": "10/10 boundary cases; L11 start, owned 8->12h cap, raw-only 0.5x at 2.2x station rates"
+      },
+      {
+        "guard": "DAILY",
+        "passed": true,
+        "detail": "3 goals/day x 5 minutes; bank 3 days/9 goals; optional from L11; exact personas"
+      },
+      {
+        "guard": "RECIPES",
+        "passed": true,
+        "detail": "5/5 recipes; refinery crude only; steel 2 metal+1 coal; frame 1 steel+2 planks+1 blocks"
+      },
+      {
+        "guard": "PLEDGE",
+        "passed": true,
+        "detail": "no ad/reward, loot-box, energy-wall, purchase or timer mechanics in authored data"
+      },
+      {
+        "guard": "CUT",
+        "passed": true,
+        "detail": "all six cut categories absent; existing demands/raids retained"
+      },
+      {
+        "guard": "JOINS",
+        "passed": true,
+        "detail": "40/40 joins including L10->L11; no automatic early upgrade grant"
+      },
+      {
+        "guard": "RAIDS",
+        "passed": true,
+        "detail": "40/40 fixtures; fixed source combat bands and quiet gaps; visual upgrades add no combat stats"
+      },
+      {
+        "guard": "TOTALS",
+        "passed": true,
+        "detail": "40 levels; 42 content; 947 items; 591 demands; 292569 pieces; 11954.5 source p50 minutes"
+      },
+      {
+        "guard": "S1",
+        "passed": true,
+        "detail": "published-row S1; worst 5-level average +6.873%; single +9.784%"
+      },
+      {
+        "guard": "NG1",
+        "passed": true,
+        "detail": "39/39 source-content-adjusted increases <=12%; worst +10.963%"
+      },
+      {
+        "guard": "PETS",
+        "passed": true,
+        "detail": "no pet in bills, prerequisites or exits"
+      },
+      {
+        "guard": "TRUCK",
+        "passed": true,
+        "detail": "garage/truck at L10 only, retained through L50"
+      },
+      {
+        "guard": "UNITS",
+        "passed": true,
+        "detail": "11/11 bill kinds documented; M3 counts actual bill pieces"
+      },
+      {
+        "guard": "EXIT",
+        "passed": true,
+        "detail": "40/40 paid-item/demand exits; executable acceptance command; no timer prerequisite"
+      }
+    ],
+    "scope": "authored level data; no runtime/device simulation approval"
+  },
+  "regression_tests": {
+    "schema": "havenline.rev6.failure_tests.v1",
+    "passed": 86,
+    "failed": 0,
+    "total": 86,
+    "tests": [
+      {
+        "name": "positive unmodified data from unrelated working directory",
+        "passed": true,
+        "detail": "exit 0"
+      },
+      {
+        "name": "pinned early JSON tampering",
+        "passed": true,
+        "detail": "exit 1; expected PIN119"
+      },
+      {
+        "name": "pinned early CSV tampering",
+        "passed": true,
+        "detail": "exit 1; expected PIN119"
+      },
+      {
+        "name": "pinned early verifier tampering",
+        "passed": true,
+        "detail": "exit 1; expected PIN119"
+      },
+      {
+        "name": "pinned early spec tampering",
+        "passed": true,
+        "detail": "exit 1; expected PIN119"
+      },
+      {
+        "name": "rev6 CSV tampering",
+        "passed": true,
+        "detail": "exit 1; expected SOURCE"
+      },
+      {
+        "name": "missing level",
+        "passed": true,
+        "detail": "exit 1; expected COVERAGE"
+      },
+      {
+        "name": "duplicate level",
+        "passed": true,
+        "detail": "exit 1; expected COVERAGE"
+      },
+      {
+        "name": "wrong level identity",
+        "passed": true,
+        "detail": "exit 1; expected COVERAGE"
+      },
+      {
+        "name": "source bill drift",
+        "passed": true,
+        "detail": "exit 1; expected ROWS"
+      },
+      {
+        "name": "item cost drift",
+        "passed": true,
+        "detail": "exit 1; expected ITEMS"
+      },
+      {
+        "name": "duplicate item ID",
+        "passed": true,
+        "detail": "exit 1; expected ITEMS"
+      },
+      {
+        "name": "M1 actual work dip",
+        "passed": true,
+        "detail": "exit 1; expected M1"
+      },
+      {
+        "name": "M2 actual raw pile dip",
+        "passed": true,
+        "detail": "exit 1; expected M2"
+      },
+      {
+        "name": "missing new content",
+        "passed": true,
+        "detail": "exit 1; expected CONTENT"
+      },
+      {
+        "name": "missing material unlock",
+        "passed": true,
+        "detail": "exit 1; expected UNLOCKS"
+      },
+      {
+        "name": "changed customer demand count",
+        "passed": true,
+        "detail": "exit 1; expected DEMANDS"
+      },
+      {
+        "name": "changed frozen order size",
+        "passed": true,
+        "detail": "exit 1; expected DEMANDS"
+      },
+      {
+        "name": "L10 to L11 camp-state break",
+        "passed": true,
+        "detail": "exit 1; expected JOINS"
+      },
+      {
+        "name": "seventh survivor",
+        "passed": true,
+        "detail": "exit 1; expected CUT"
+      },
+      {
+        "name": "raid seed drift",
+        "passed": true,
+        "detail": "exit 1; expected RAIDS"
+      },
+      {
+        "name": "missing unit",
+        "passed": true,
+        "detail": "exit 1; expected UNITS"
+      },
+      {
+        "name": "M3 old dip L32",
+        "passed": true,
+        "detail": "exit 1; expected M3"
+      },
+      {
+        "name": "M3 old dip L36",
+        "passed": true,
+        "detail": "exit 1; expected M3"
+      },
+      {
+        "name": "M3 old dip L39",
+        "passed": true,
+        "detail": "exit 1; expected M3"
+      },
+      {
+        "name": "M3 old dip L40",
+        "passed": true,
+        "detail": "exit 1; expected M3"
+      },
+      {
+        "name": "M3 old dip L42",
+        "passed": true,
+        "detail": "exit 1; expected M3"
+      },
+      {
+        "name": "M3 old dip L46",
+        "passed": true,
+        "detail": "exit 1; expected M3"
+      },
+      {
+        "name": "M3 old dip L48",
+        "passed": true,
+        "detail": "exit 1; expected M3"
+      },
+      {
+        "name": "cut item forge",
+        "passed": true,
+        "detail": "exit 1; expected CUT"
+      },
+      {
+        "name": "cut item metal_bench",
+        "passed": true,
+        "detail": "exit 1; expected CUT"
+      },
+      {
+        "name": "cut item material_counter",
+        "passed": true,
+        "detail": "exit 1; expected CUT"
+      },
+      {
+        "name": "cut item truck_dock",
+        "passed": true,
+        "detail": "exit 1; expected CUT"
+      },
+      {
+        "name": "cut item survivor_7",
+        "passed": true,
+        "detail": "exit 1; expected CUT"
+      },
+      {
+        "name": "post-L50 escalation",
+        "passed": true,
+        "detail": "exit 1; expected CUT"
+      },
+      {
+        "name": "forbidden field rewarded_ads",
+        "passed": true,
+        "detail": "exit 1; expected PLEDGE"
+      },
+      {
+        "name": "forbidden field loot_boxes",
+        "passed": true,
+        "detail": "exit 1; expected PLEDGE"
+      },
+      {
+        "name": "forbidden field energy_wall",
+        "passed": true,
+        "detail": "exit 1; expected PLEDGE"
+      },
+      {
+        "name": "forbidden mechanic in string value",
+        "passed": true,
+        "detail": "exit 1; expected PLEDGE"
+      },
+      {
+        "name": "forbidden free-repair entry repair_free_at_or_below",
+        "passed": true,
+        "detail": "exit 1; expected REPAIR"
+      },
+      {
+        "name": "forbidden free-repair entry free_repair_threshold",
+        "passed": true,
+        "detail": "exit 1; expected REPAIR"
+      },
+      {
+        "name": "repair multiplier changed",
+        "passed": true,
+        "detail": "exit 1; expected REPAIR"
+      },
+      {
+        "name": "repair rounds down",
+        "passed": true,
+        "detail": "exit 1; expected REPAIR"
+      },
+      {
+        "name": "repair uses original price",
+        "passed": true,
+        "detail": "exit 1; expected REPAIR"
+      },
+      {
+        "name": "repair missing tools",
+        "passed": true,
+        "detail": "exit 1; expected REPAIR"
+      },
+      {
+        "name": "repair missing truck",
+        "passed": true,
+        "detail": "exit 1; expected REPAIR"
+      },
+      {
+        "name": "repair missing gates",
+        "passed": true,
+        "detail": "exit 1; expected REPAIR"
+      },
+      {
+        "name": "source contract tampering",
+        "passed": true,
+        "detail": "exit 1; expected SOURCE"
+      },
+      {
+        "name": "source commit tampering",
+        "passed": true,
+        "detail": "exit 1; expected SOURCE"
+      },
+      {
+        "name": "repair formula changed",
+        "passed": true,
+        "detail": "exit 1; expected REPAIR"
+      },
+      {
+        "name": "offline starts before L11",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "offline earns full active rate",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "offline base cap changed",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "storehouse cap given without ownership",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "storehouse upgrade cap changed",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "unowned stations produce offline",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "station multiplier changed",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "steel produced offline",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "smelter no longer active-only",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "backward clock produces credit",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "offline damage introduced",
+        "passed": true,
+        "detail": "exit 1; expected OFFLINE"
+      },
+      {
+        "name": "daily starts before L11",
+        "passed": true,
+        "detail": "exit 1; expected DAILY"
+      },
+      {
+        "name": "daily goal count changed",
+        "passed": true,
+        "detail": "exit 1; expected DAILY"
+      },
+      {
+        "name": "stale seven-minute daily reward",
+        "passed": true,
+        "detail": "exit 1; expected DAILY"
+      },
+      {
+        "name": "daily bank exceeds three days",
+        "passed": true,
+        "detail": "exit 1; expected DAILY"
+      },
+      {
+        "name": "daily bank exceeds nine goals",
+        "passed": true,
+        "detail": "exit 1; expected DAILY"
+      },
+      {
+        "name": "daily becomes progression requirement",
+        "passed": true,
+        "detail": "exit 1; expected DAILY"
+      },
+      {
+        "name": "refinery consumes coal",
+        "passed": true,
+        "detail": "exit 1; expected RECIPES"
+      },
+      {
+        "name": "steel recipe changed",
+        "passed": true,
+        "detail": "exit 1; expected RECIPES"
+      },
+      {
+        "name": "frame recipe changed",
+        "passed": true,
+        "detail": "exit 1; expected RECIPES"
+      },
+      {
+        "name": "frame recipe permitted offline",
+        "passed": true,
+        "detail": "exit 1; expected RECIPES"
+      },
+      {
+        "name": "visual tier acquires combat stats",
+        "passed": true,
+        "detail": "exit 1; expected CONTENT"
+      },
+      {
+        "name": "coal kiln loses production",
+        "passed": true,
+        "detail": "exit 1; expected CONTENT"
+      },
+      {
+        "name": "customer lane price share changed",
+        "passed": true,
+        "detail": "exit 1; expected CONTENT"
+      },
+      {
+        "name": "customer lane multiplier changed",
+        "passed": true,
+        "detail": "exit 1; expected DEMANDS"
+      },
+      {
+        "name": "timer gate introduced",
+        "passed": true,
+        "detail": "exit 1; expected PLEDGE"
+      },
+      {
+        "name": "required pet purchase",
+        "passed": true,
+        "detail": "exit 1; expected PETS"
+      },
+      {
+        "name": "truck unlock moved",
+        "passed": true,
+        "detail": "exit 1; expected TRUCK"
+      },
+      {
+        "name": "aggregate demand total incorrect",
+        "passed": true,
+        "detail": "exit 1; expected TOTALS"
+      },
+      {
+        "name": "level exit omits paid item",
+        "passed": true,
+        "detail": "exit 1; expected EXIT"
+      },
+      {
+        "name": "S1 typical active-time spike",
+        "passed": true,
+        "detail": "exit 1; expected S1"
+      },
+      {
+        "name": "NG1 content carve removed",
+        "passed": true,
+        "detail": "exit 1; expected NG1"
+      },
+      {
+        "name": "malformed JSON",
+        "passed": true,
+        "detail": "exit 1; expected INPUT"
+      },
+      {
+        "name": "duplicate JSON key",
+        "passed": true,
+        "detail": "exit 1; expected INPUT"
+      },
+      {
+        "name": "nonfinite JSON number",
+        "passed": true,
+        "detail": "exit 1; expected INPUT"
+      },
+      {
+        "name": "unknown top-level field",
+        "passed": true,
+        "detail": "exit 1; expected SCHEMA"
+      }
+    ]
+  },
+  "recorded_commands": [
+    {
+      "command": [
+        "python3",
+        "Data/levels/verify_world1_l01_l10.py"
+      ],
+      "exit_code": 0,
+      "output": "PASS  W1-L01\nPASS  W1-L02\nPASS  W1-L03\nPASS  W1-L04\nPASS  W1-L05\nPASS  W1-L06\nPASS  W1-L07\nPASS  W1-L08\nPASS  W1-L09\nPASS  W1-L10\nPASS  G-rise bill strictly rises L1->L10\nPASS  G-rise wood-eq strictly rises L1->L10\nPASS  G-rise minutes (p50) strictly rise L1->L10\nPASS  G-rise minutes (model) strictly rise L1->L10\nPASS  G-M2 raw project bundles strictly rise L3->L10 (one-off unlocks excluded)\nPASS  G-totals totals_l1_l10 equal the sum of the level rows\nPASS  G-pet no pet in any bill\nPASS  G-owl no owl/pet in the L1 exit\nPASS  G-truck garage/truck not before L10\nPASS  G-units every bill kind has a stated unit\nRESULT: PASS\n"
+    },
+    {
+      "command": [
+        "python3",
+        "Data/levels/generate_world1_l11_l50.py",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "PASS  reproducible output: world1_l11_l50.json\nPASS  reproducible output: t85_rev6_w1_l01_l50.csv\nRESULT: PASS\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "output": "",
+      "note": "The immutable source CSV uses CRLF. Recognize CR as its line ending while retaining all other whitespace checks. Source bytes remain exact."
+    }
+  ],
+  "independent_review": {
+    "reviewer": "/root/source_audit",
+    "review_kind": "separate read-only critic subagent within this assistant session",
+    "passed": true,
+    "score": 10,
+    "mandatory_failures": [],
+    "area_scores": {
+      "source_bills": 10,
+      "pr119_preservation": 10,
+      "paid_repairs": 10,
+      "M1": 10,
+      "M2": 10,
+      "M3": 10,
+      "content_unlocks_recipes": 10,
+      "offline_daily": 10,
+      "cut_list_pledge": 10,
+      "executable_acceptance": 10,
+      "reproducibility_oracle": 10,
+      "specification": 10
+    },
+    "direct_source_comparisons": {
+      "ordered_item_bills": 947,
+      "content_entries": 42,
+      "source_contract_rows": 50,
+      "work_coefficients": 1100,
+      "immutable_source_files": 5,
+      "pr119_files": 4,
+      "specification_rows": 40
+    },
+    "executed_results": {
+      "early_verifier": "20/20 PASS, exit0",
+      "new_verifier": "27/27 PASS, exit0",
+      "regression_suite": "86/86 PASS; all 85 corruptions exit1 with intended guard",
+      "generator_check": "both outputs PASS, exit0",
+      "git_diff_check": "exit0"
+    }
+  },
+  "source_conflicts": [
+    {
+      "area": "repair",
+      "resolution": "Current request applies ceil(0.35*current item-level price*missing/max) to tools/truck/gates/fences/equipment. Historical gate/fence formula is excluded from candidate rules. No prices were invented."
+    },
+    {
+      "area": "post_completion",
+      "resolution": "Current task and Loom cut list retain current demand/raid parameters; historical escalation config is not carried into candidate."
+    },
+    {
+      "area": "daily_reward",
+      "resolution": "Exact numeric rev6 field and current design use 5 minutes; stale 7-minute prose is excluded."
+    },
+    {
+      "area": "early_timing_metadata",
+      "resolution": "All 4 PR119 files remain byte-for-byte from b9f0d0fa; early verifier uses its own original CSV. Gross M1 is independently recomputed."
+    }
+  ],
+  "unverified_runtime_dependencies": [
+    "Godot loader and save migration",
+    "Actual payment/replay persistence",
+    "Runtime producer reachability and outages",
+    "Runtime offline/daily/repair systems",
+    "Fresh stochastic simulations using the new gate-repair rule",
+    "Physical-device performance and gameplay evidence"
+  ],
+  "acceptance_rule": "All mandatory data guards must pass; any observed defect reopens approval. No pending authorized data work remains before publication.",
+  "staged_blob_identity": {
+    "passed": true,
+    "files": 11,
+    "meaning": "Every staged reviewed file equals its reviewed SHA-256, including exact source CSV CRLF bytes."
+  }
+}
