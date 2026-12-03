@@ -214,9 +214,13 @@ static func _valid_fall(row: Variant) -> bool:
 
 func restore(data: Dictionary) -> bool:
 	if data.is_empty(): return true
-	if (data.get("version") != 1 and data.get("version") != 2 and data.get("version") != VERSION) or not data.get("cooling") is Dictionary or not data.get("drops") is Array or not data.get("pack") is Dictionary: return false
+	var version: Variant = data.get("version")
+	if not _number(version) or (version != 1 and version != 2 and version != VERSION): return false
+	if not data.get("cooling") is Dictionary or not data.get("drops") is Array or not data.get("pack") is Dictionary: return false
 	var river_time: Variant = data.get("river_time", 0.0)
-	if data.get("river_layout", world.river.LAYOUT_VERSION) != world.river.LAYOUT_VERSION or not _number(river_time) or river_time < 0.0 or river_time >= 400.0: return false
+	var river_layout: Variant = data.get("river_layout", world.river.LAYOUT_VERSION)
+	if not river_layout is String or river_layout != world.river.LAYOUT_VERSION: return false
+	if not _number(river_time) or river_time < 0.0 or river_time >= 400.0: return false
 	if not _number(data.get("serial")) or data.serial < 0 or data.serial != int(data.serial) or data.serial > 9007199254740991: return false
 	if data.cooling.size() > 8192: return false
 	for key in data.cooling:
@@ -225,6 +229,8 @@ func restore(data: Dictionary) -> bool:
 	for d in data.drops:
 		if not d is Array or d.size() != 5 or not d[0] is String or d[0].is_empty() or unique.has(d[0]) or d[1] not in Inventory.KINDS: return false
 		if not _number(d[2]) or not _number(d[3]) or not _number(d[4]) or d[4] < 0 or d[4] > DROP_LIFETIME_SECONDS: return false
+		# A finite JSON number can overflow a build's Vector3 components.
+		if not Vector2(d[2], d[3]).is_finite(): return false
 		unique[d[0]] = true
 	var hits: Variant = data.get("partial", {})
 	if not hits is Dictionary or hits.size() > 8192: return false
