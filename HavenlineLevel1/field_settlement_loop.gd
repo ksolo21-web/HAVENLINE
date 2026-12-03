@@ -9,6 +9,7 @@ const Survivor = preload("res://field_survivor.gd")
 const Transfers = preload("res://field_production_transfer.gd")
 const COOK_SECONDS: float = Rules.CYCLE_SECONDS.meat
 var world
+var second_survivor: Survivor
 var works
 var transfers
 var conveyors
@@ -60,8 +61,17 @@ func install(host: Node3D) -> void:
 func make_customer(choice: String) -> Node3D:
 	return world.survivor.make_customer(choice)
 
+func sync_second_survivor() -> void:
+	var journal: Dictionary = world.inventory.settlement
+	if not world.inventory.complete(Rules.Levels.SECOND_SURVIVOR_KEY) or not journal.has("campaign"): return
+	if journal.campaign.crew2.is_empty(): journal.campaign.crew2 = Rules.SECOND_CREW.duplicate(true)
+	if is_instance_valid(second_survivor): return
+	second_survivor = Survivor.new()
+	add_child(second_survivor)
+	second_survivor.setup_hauler(world)
+
 func ready() -> bool:
-	return Rules.ready_to_continue(world.inventory.settlement, world.inventory.build_order)
+	return Rules.current_exit_met(world.inventory.settlement, world.inventory.build_order)
 
 func can_transact() -> bool:
 	return _simulation_active() and world.reset_time <= 0
@@ -71,7 +81,7 @@ func _simulation_active() -> bool:
 
 func sync() -> void:
 	var journal: Dictionary = world.inventory.settlement
-	world.opening_hud.level_continue.visible = ready() and journal.level == 1 and not world.persist_blocked
+	world.opening_hud.level_continue.visible = ready() and not world.persist_blocked
 	world.opening_hud.settlement_status(journal,0)
 	world.opening_hud.reflow()
 
@@ -81,6 +91,7 @@ func advance(dt: float) -> void:
 	var selected: String = world.context.selected()
 	world.context.dispatching = true
 	world.survivor.advance(dt)
+	if is_instance_valid(second_survivor): second_survivor.advance_hauler(dt)
 	world.context.dispatching = false
 	world.owl.advance(dt)
 	# Existing jobs advance even when nobody is on an apron. A new handoff enters
@@ -98,7 +109,9 @@ func advance(dt: float) -> void:
 		world.encounters.raids.sites.repair(selected.trim_prefix("repair:"))
 	var progress := _present_production(dt)
 	world.counter.set_active(world.inventory.complete(Progress.SECOND),int(world.inventory.settlement.served))
-	if can_transact(): world.counter.advance(dt)
+	if can_transact():
+		advance_campaign_demand(dt)
+		world.counter.advance(dt)
 	world.counter.show_cash(world.inventory.till_balance())
 	world.counter.show_goods(world.inventory.settlement)
 	if ready() and not announced_finish:
@@ -112,7 +125,7 @@ func advance(dt: float) -> void:
 
 func sync_if_needed() -> void:
 	var journal: Dictionary = world.inventory.settlement
-	if world.opening_hud.level_continue.visible != (ready() and journal.level == 1 and not world.persist_blocked):
+	if world.opening_hud.level_continue.visible != (ready() and not world.persist_blocked):
 		sync()
 
 func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
@@ -257,11 +270,43 @@ func collect_meal() -> bool:
 	if not can_transact() or not world.lakeshore.at_output(world.actor.global_position): return false
 	return exchange.at_station()
 
+func advance_campaign_demand(dt: float) -> void:
+	var journal: Dictionary = world.inventory.settlement
+	if journal.level < 2 or not can_transact() or not world.counter.active or dt <= 0.0: return
+	var definition := Rules.Levels.current(journal)
+	if definition == null:
+		world.counter.arrival_clock = INF
+		return
+	if not journal.has("campaign"):
+		# Pre-campaign saves retain every existing customer and sale.
+		journal.campaign = Rules.CAMPAIGN.duplicate(true)
+		journal.campaign.start_served = int(journal.served)
+	var campaign: Dictionary = journal.campaign
+	campaign.next_order_in = maxf(0.0, float(campaign.next_order_in) - dt)
+	# The visitor queue owns movement, approach and payment. Admit the next
+	# guest only when the campaign's demand is due and the prior guest left.
+	var index := int(journal.served) - int(campaign.start_served)
+	if index >= definition.customer_demands() or campaign.next_order_in > 0 or not world.counter.queue.is_empty():
+		world.counter.arrival_clock = INF
+	else:
+		world.counter.arrival_clock = 0.0
+
 func prepare_order(id: int) -> Dictionary:
 	if not can_transact() or not world.counter.active: return {}
 	var journal: Dictionary = world.inventory.settlement
 	if id != int(journal.served) + 1: return {}
 	var existing: Dictionary = journal.market.order
+	if journal.level > 1:
+		var level := Rules.Levels.current(journal)
+		if level == null or not journal.has("campaign"): return {}
+		var index := int(journal.served) - int(journal.campaign.start_served)
+		if index < 0 or index >= level.customer_demands(): return {}
+		var portions := int(level.order_sizes_frozen()[index])
+		if Market.is_meal_order(existing): return existing
+		if journal.campaign.next_order_in > 0.0 or not _meals_attainable(portions): return {}
+		journal.market.order = Market.new_order(id, portions)
+		world._inventory_changed()
+		return {} if world.persist_blocked else journal.market.order
 	if Market.is_meal_order(existing) and _meals_attainable(int(existing.goods.meal)): return existing
 	var orders_growing: bool = int(journal.served) >= 8 or int(journal.level) > 1 and int(journal.served) >= 2
 	var meals_needed := 2 if orders_growing and id % 3 == 0 else 1
@@ -385,12 +430,26 @@ func _worker_can_trade() -> bool:
 
 func serve(order: int) -> bool:
 	if not can_transact() or not world.counter.awaiting_payment(order): return false
-	if not Market.sell(world.inventory.settlement, order): return false
+	var journal: Dictionary = world.inventory.settlement
+	if not Market.sell(journal, order): return false
+	if journal.level > 1 and journal.has("campaign"):
+		var definition := Rules.Levels.current(journal)
+		if definition != null: journal.campaign.next_order_in = definition.demand_arrival_s()
 	return commit_receipt("meal_served",world.counter.payment_rest.global_position)
 
 func enter_next_level() -> bool:
-	if not can_transact() or not ready() or world.inventory.settlement.level != 1: return false
-	world.inventory.settlement.level = 2
+	if not can_transact() or not ready(): return false
+	var journal: Dictionary = world.inventory.settlement
+	journal.level += 1
+	if not journal.has("campaign"): journal.campaign = Rules.CAMPAIGN.duplicate(true)
+	journal.campaign.start_served = int(journal.served)
+	var level := Rules.Levels.current(journal)
+	journal.campaign.next_order_in = level.demand_arrival_s() if level != null else 0.0
+	journal.market.order = {}
+	world.counter.set_active(false, int(journal.served))
+	world.counter.set_active(true, int(journal.served))
+	announced_finish = false
+	world.opening_hud.level_continue.text = "Continue to Level %d" % (int(journal.level) + 1)
 	return commit_receipt("next_level",world.actor.global_position)
 
 func handle_input(event: InputEvent) -> bool:
@@ -430,9 +489,9 @@ func hint(previous: String, danger: bool) -> String:
 	if conveyors and not conveyors.blocked_lane.is_empty() and world.field_env.is_inside_camp(world.actor.global_position):
 		return BLOCKED_BELT[conveyors.blocked_lane]
 	var journal: Dictionary = world.inventory.settlement
-	if journal.level == 2 and world.next_project.is_empty():
-		return "Level 2 preview · All Level 1 plots complete. The camp is open."
-	if ready(): return "Level 1 complete · Continue to Level 2."
+	if journal.level > Progress.WORLD_ONE_PLAYABLE_LEVELS:
+		return "Level %d pending · The camp is open." % int(journal.level)
+	if ready(): return "Level %d complete · Continue to Level %d." % [int(journal.level), int(journal.level)+1]
 	if works.owl_plot.visible and world.Reach.plot_distance(works.owl_plot,world.actor.position) <= world.Reach.NEAR:
 		return "Owl roost · %d meat left" % Progress.units(works.Crew.owl_due(journal))
 	if works.plot.visible and world.actor.position.distance_to(works.PLOT_AT) < 2.0:

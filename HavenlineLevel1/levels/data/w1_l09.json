@@ -1,0 +1,141 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 9,
+  "campaign_ordinal": 9,
+  "goal": "Connect storehouse supply",
+  "bill_bundles": {
+    "wood": 134,
+    "stone": 101,
+    "meat": 41,
+    "planks": 20,
+    "blocks": 14
+  },
+  "start_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": true,
+    "truck": false
+  },
+  "customer_demands": 5,
+  "order_sizes_frozen": [
+    2,
+    2,
+    2,
+    2,
+    1
+  ],
+  "demand_arrival_s": 70.0,
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+      "force_warning_at_s": 120,
+      "warning_s": 300,
+      "seed": 113009
+    }
+  },
+  "minutes": {
+    "model": 18.7,
+    "p50": 18.7,
+    "p90": 18.8,
+    "max_allowed": 37.4
+  },
+  "prerequisites": [
+    "W1-L08 complete",
+    "camp_cooker + storage_meat owned (L1)"
+  ],
+  "unlocks": [
+    "supply_conveyors"
+  ],
+  "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l09_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L09-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l09_start_v18.json (TO-BUILD)"
+  },
+  "pad_anchors": {},
+  "offers": [
+    {
+      "id": "L9_project_1",
+      "title": "Camp works order 1 (level-up pad)",
+      "bill": {
+        "wood": 59,
+        "stone": 45,
+        "meat": 21,
+        "planks": 10,
+        "blocks": 7
+      },
+      "prerequisites": [],
+      "unlock_level": 9,
+      "visible_piece": {
+        "id": "storeyard_bay",
+        "description": "plank-and-block bay beside the storehouse",
+        "art": "REUSE station_kit 'planks' + 'blocks' + 'pad_stock'"
+      },
+      "station_kit": [
+        "planks",
+        "blocks",
+        "pad_stock"
+      ]
+    },
+    {
+      "id": "L9_project_2",
+      "title": "Camp works order 2 (level-up pad)",
+      "bill": {
+        "wood": 59,
+        "stone": 44,
+        "meat": 20,
+        "planks": 10,
+        "blocks": 7
+      },
+      "prerequisites": [],
+      "unlock_level": 9,
+      "visible_piece": {
+        "id": "storehouse_hatches",
+        "description": "side hatches on the storehouse",
+        "art": "REUSE station_kit 'storehouse_hatches'"
+      },
+      "station_kit": [
+        "storehouse_hatches"
+      ]
+    },
+    {
+      "id": "supply_conveyors",
+      "title": "Supply belts (storehouse -> machines)",
+      "bill": {
+        "wood": 16,
+        "stone": 12
+      },
+      "prerequisites": [
+        "camp_cooker",
+        "storage_meat"
+      ],
+      "unlock_level": 9
+    }
+  ],
+  "exit_requires": {
+    "paid": [
+      "L9_project_1",
+      "L9_project_2",
+      "supply_conveyors"
+    ],
+    "state": []
+  }
+}

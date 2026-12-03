@@ -1,6 +1,8 @@
 extends RefCounted
 ## Constructed only after schema validation. Shared lookups are recursively read-only.
+const RECRUIT_ID := "survivor_recruit"
 var _data: Dictionary
+var _rows := {}
 var _offers := {}
 var _prerequisites := {}
 var _titles := {}
@@ -10,7 +12,7 @@ var _axe_costs := {}
 
 func _init(data: Dictionary) -> void:
 	_data = data
-	var by_id := {}
+	var by_id := _rows
 	for offer in data.offers:
 		by_id[offer.id] = offer
 		_offers[offer.id] = _integer_bill(offer.bill)
@@ -30,7 +32,7 @@ func _init(data: Dictionary) -> void:
 			legacy.old_offers[id] = _integer_bill(legacy.old_offers[id])
 	for index in data.order_sizes_frozen.size():
 		data.order_sizes_frozen[index] = int(data.order_sizes_frozen[index])
-	for container in [_data, _offers, _prerequisites, _titles, _anchors, _unlock_levels, _axe_costs]:
+	for container in [_data, _rows, _offers, _prerequisites, _titles, _anchors, _unlock_levels, _axe_costs]:
 		_freeze(container)
 
 static func _integer_bill(source: Dictionary) -> Dictionary:
@@ -49,6 +51,12 @@ static func _freeze(value: Variant) -> void:
 		value.make_read_only()
 
 func ordinal() -> int: return int(_data.campaign_ordinal)
+
+func purchase_key(id: String) -> String:
+	if id == RECRUIT_ID:
+		return "%s/%d/%s" % [_data.world_id, int(_data.local_level), id]
+	return id
+
 func offers() -> Dictionary: return _offers
 func prerequisites() -> Dictionary: return _prerequisites
 func titles() -> Dictionary: return _titles
@@ -63,3 +71,6 @@ func raid() -> Dictionary: return _data.raid
 func minutes() -> Dictionary: return _data.minutes
 func legacy_progression() -> Dictionary: return _data.legacy_progression
 func axe_ladder_costs() -> Dictionary: return _axe_costs
+
+func offer_definition(id: String) -> Dictionary: return _rows.get(id, {})
+func demand_arrival_s() -> float: return float(_data.demand_arrival_s)

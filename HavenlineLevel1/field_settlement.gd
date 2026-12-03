@@ -22,6 +22,11 @@ const CARGO_KINDS := Kinds.CARGO_KINDS
 const VEHICLE := {"hp":0,"park":[],"wreck":"","cargo":{},"salvage":{},"lost":{},"spent":{},"purchases":0}
 const TRUCK_QUOTE_STANDARD := "standard"
 const TRUCK_QUOTE_AUTOMATED := "automated"
+const Levels = preload("res://levels/level_registry.gd")
+const SECOND_CREW := {"id":"camp_hauler", "hp":Crew.SURVIVOR_HP, "job":"collect", "carry_token":"", "receipts":[]}
+const CAMPAIGN := {"start_served":0, "next_order_in":0.0, "crew2":{}}
+const L1_EXIT := ["center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat",
+	"expansion_2", "orbit_upgrade", "camp_cooker", "saw_bench"]
 const EMPTY := {
 	"vehicle":VEHICLE, "refinery":REFINERY_EMPTY, "truck_quote":"", "market":Market.EMPTY, "stag_health":3,
 	"survivor_hp":18,"owl_hp":12,"survivor_replacement_wood":0,"survivor_replacements":0,
@@ -146,7 +151,7 @@ static func is_wood_drop(token: String) -> bool:
 	return token.begins_with("wood-") and suffix.is_valid_int() and suffix.to_int() > 0 and suffix == str(suffix.to_int())
 
 static func valid(state: Variant, paid_order: Array, credits: Dictionary, survivor_cost: int, version: int) -> bool:
-	if not state is Dictionary or state.size() != EMPTY.size() or not state.has_all(EMPTY.keys()):
+	if not state is Dictionary or not state.has_all(EMPTY.keys()) or state.size() != EMPTY.size() + int(state.has("campaign")):
 		return false
 	var refinery: Variant = state.refinery
 	if not refinery is Dictionary or refinery.size() != REFINERY_EMPTY.size() or not refinery.has_all(REFINERY_EMPTY.keys()): return false
@@ -226,12 +231,61 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 	for id in state.worker_receipts:
 		if not id is String or not is_wood_drop(id) or unique.has(id) or credits.get(id) != "wood": return false
 		unique[id] = true
-	return state.level == 1 or _original_receipts(state,paid_order)
+	if not state.has("campaign"):
+		return state.level < Logistics.P.WORLD_ONE_MAX_LEVEL and (state.level == 1 or _original_receipts(state,paid_order))
+	var campaign: Variant = state.campaign
+	if not campaign is Dictionary or not campaign.has_all(CAMPAIGN.keys()) or campaign.size() != CAMPAIGN.size():
+		return false
+	if not _count(campaign.start_served) or campaign.start_served > state.served:
+		return false
+	if not valid_second_crew(campaign.crew2, paid_order, credits, state.worker_receipts): return false
+	var wait: Variant = campaign.next_order_in
+	if not (wait is int or wait is float) or not is_finite(float(wait)) or wait < 0.0 or wait > 70.0:
+		return false
+	return state.level == 1 or l1_exit(state,paid_order) or _original_receipts(state,paid_order)
 
+# The legacy restore API asks whether the saved level was earned. The live
+# Continue button checks the current level's exit independently.
 static func ready_to_continue(state: Dictionary, paid_order: Array) -> bool:
-	return _original_receipts(state,paid_order) and ["camp_cooker","saw_bench","quarry_drill"].all(func(id): return id in paid_order)
+	if state.level <= 1: return l1_exit(state,paid_order)
+	if not state.has("campaign"): return _original_receipts(state,paid_order)
+	if not l1_exit(state,paid_order): return false
+	for ordinal in range(2, int(state.level)):
+		var previous := Levels.by_ordinal(ordinal)
+		if previous == null or not previous.exit_conditions().paid.all(func(id): return previous.purchase_key(id) in paid_order): return false
+	return true
+
+static func current_exit_met(state: Dictionary, paid_order: Array) -> bool:
+	if state.level == 1:
+		return l1_exit(state, paid_order)
+	var definition := Levels.current(state)
+	if definition == null:
+		return false
+	if not state.has("campaign"): return false
+	var earned := int(state.served) - int(state.campaign.start_served)
+	return earned >= definition.customer_demands() and definition.exit_conditions().paid.all(func(id): return definition.purchase_key(id) in paid_order)
+
+static func l1_exit(state: Dictionary, paid_order: Array) -> bool:
+	return state.rescued and state.worker_deliveries > 0 and state.processed_wood > 0 and state.served > 0 and L1_EXIT.all(func(id): return id in paid_order)
 
 # Previous trials could already have reached Level 2 with the original eight
 # purchases. Preserve that earned level when those saves reopen.
 static func _original_receipts(state: Dictionary, paid_order: Array) -> bool:
 	return state.rescued and state.worker_deliveries > 0 and state.served > 0 and state.processed_wood > 0 and state.processed_stone > 0 and state.owl_hits > 0 and ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","watchtower","orbit_upgrade"].all(func(id): return id in paid_order)
+
+
+static func valid_second_crew(crew: Variant, paid: Array, credits: Dictionary, first_receipts: Array) -> bool:
+	if not crew is Dictionary: return false
+	if not Levels.SECOND_SURVIVOR_KEY in paid: return crew.is_empty()
+	if crew.size() != SECOND_CREW.size() or not crew.has_all(SECOND_CREW.keys()): return false
+	if crew.id != SECOND_CREW.id or not _count(crew.hp) or crew.hp > Crew.SURVIVOR_HP: return false
+	if crew.job not in ["collect", "deliver"] or not crew.carry_token is String: return false
+	if not crew.receipts is Array: return false
+	if crew.carry_token.is_empty() != (crew.job == "collect"): return false
+	if not crew.carry_token.is_empty() and (not is_wood_drop(crew.carry_token) or credits.has(crew.carry_token)): return false
+	var seen := {}
+	for token in crew.receipts:
+		if not token is String or not is_wood_drop(token) or credits.get(token) != "wood": return false
+		if seen.has(token) or token in first_receipts: return false
+		seen[token] = true
+	return true

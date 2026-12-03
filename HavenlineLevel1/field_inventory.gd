@@ -8,6 +8,7 @@ const Raid = preload("res://field_raid_director.gd")
 const Transform = preload("res://field_world_transform.gd")
 var settlement: = Settlement.EMPTY.duplicate(true)
 var staged: = false
+var campaign: bool = false
 var build_order: Array = []
 var legacy_axes: = false
 var legacy_level2: = false
@@ -58,12 +59,17 @@ func configure(offers: Dictionary) -> bool:
 			if (kind not in KINDS and kind not in Settlement.HAND_PRODUCTS) or not _natural(offers[id][kind]) or offers[id][kind] == 0:
 				return false
 	var next_staged: = offers.has(Progress.FIRST)
-	if next_staged and (offers.size() != Progress.PREREQUISITES.size() or not Progress.PREREQUISITES.keys().all( func(id): return offers.has(id))): return false
+	var authored: Dictionary = Progress.Levels.campaign_offers() if next_staged else {}
+	var next_campaign := next_staged and offers == authored
+	if next_staged and not next_campaign:
+		if offers.size() != Progress.PREREQUISITES.size() or not offers.has_all(Progress.PREREQUISITES.keys()):
+			return false
 	if next_staged:
 		var transform: = Transform.new()
 		if not transform.configure(offers, {}, []): return false
 		world_transform = transform
 	staged = next_staged
+	campaign = next_campaign
 	configured_costs = offers.duplicate(true)
 	costs = offers.duplicate(true)
 	for id in costs:
@@ -248,6 +254,7 @@ static func _apply_truck_quote(offers: Dictionary, quote: String) -> void :
 		if bill.has(kind): bill[kind] += TRUCK_AUTOMATION_INCREMENT[kind]
 
 func storage_open(kind: String) -> bool:
+	if campaign and kind in Settlement.HAND_PRODUCTS: return complete("storage_wood")
 	if kind not in KINDS: return false
 
 
@@ -271,10 +278,16 @@ func offer_open(id: String) -> bool:
 	if not staged: return true
 
 
+	if campaign and not Progress.Levels.offer_available(id, int(settlement.level)): return false
 	if id in Progress.STORAGE and Progress.next_storage(self) != id: return false
-	for predecessor in Progress.PREREQUISITES[id]:
+	for predecessor in _prerequisites(id):
 		if not complete(predecessor): return false
 	return true
+
+func _prerequisites(id: String) -> Array:
+	if campaign:
+		return Progress.Levels.campaign_prerequisites()[id]
+	return Progress.PREREQUISITES[id]
 
 func remaining(id: String) -> Dictionary:
 	var result: = {}
@@ -405,6 +418,13 @@ func restore(data: Variant) -> bool:
 		if not data.get("build_order") is Array or not data.get("world") is Dictionary or not data.get("legacy_axes") is bool: return false
 		order = data.build_order.duplicate()
 		old_axes = data.legacy_axes
+		if campaign and incoming.has(Progress.Levels.LevelDef.RECRUIT_ID):
+			var old_id: String = Progress.Levels.LevelDef.RECRUIT_ID
+			var key: String = Progress.Levels.SECOND_SURVIVOR_KEY
+			if incoming.has(key): return false
+			incoming[key] = incoming[old_id]
+			incoming.erase(old_id)
+			order = order.map(func(id): return key if id == old_id else id)
 
 
 	if staged and not old and int(data.version) < 7:
@@ -428,6 +448,13 @@ func restore(data: Variant) -> bool:
 		for id: String in Progress.ADDITIONAL_AXES:
 			if incoming.has(id): return false
 			incoming[id] = {"stone": 0, "meat": 0}
+	# Pre-campaign v18 saves had exactly the original set of payment receipts.
+	# Keep their paid amounts and append only the newly introduced zero columns.
+	if campaign and incoming.size() == Progress.OFFERS.size() and incoming.has_all(Progress.OFFERS.keys()):
+		for id in costs:
+			if incoming.has(id): continue
+			incoming[id] = {}
+			for kind in costs[id]: incoming[id][kind] = 0
 	if incoming.size() != costs.size():
 		return false
 
@@ -576,12 +603,16 @@ func restore(data: Variant) -> bool:
 		var earlier: Array = []
 		for id in order:
 			if not finished.has(id) or earlier.has(id): return false
-			var required: Array = [Progress.HEARTH] if id == Progress.AXES and old_axes else Progress.PREREQUISITES[id]
+			var required: Array = [Progress.HEARTH] if id == Progress.AXES and old_axes else _prerequisites(id)
 			for previous in required:
 				if not earlier.has(previous): return false
 			earlier.append(id)
 		for id in funded:
-			var required: Array = [Progress.HEARTH] if id == Progress.AXES and old_axes else Progress.PREREQUISITES[id]
+			# Legacy purchases are grandfathered. New works receipts can only
+			# appear after the corresponding campaign level was entered.
+			if campaign and not Progress.OFFERS.has(id) and not Progress.Levels.offer_available(id, int(next_settlement.level)):
+				return false
+			var required: Array = [Progress.HEARTH] if id == Progress.AXES and old_axes else _prerequisites(id)
 			for previous in required:
 				if not finished.has(previous): return false
 		if old_axes and not funded.has(Progress.AXES): return false
