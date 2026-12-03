@@ -3,7 +3,7 @@ extends "res://orbit_hud.gd"
 signal layout_finished
 
 const Ledger = preload("res://field_inventory.gd")
-const FACE = preload("res://assets/field_ui/camp_portrait.png")
+const FACE = preload("res://assets/field_ui/c1_coatA190_portrait.png")
 const PORTRAITS = {
 	1: FACE, 
 	2: preload("res://assets/field_ui/camp_portrait_c2.png"), 
