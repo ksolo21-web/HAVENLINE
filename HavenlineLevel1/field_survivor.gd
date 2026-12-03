@@ -1437,22 +1437,14 @@ func _harvest_heading(site: Node3D, mining: bool) -> float:
 func _work_face(site: Node3D, feet: Vector3, mining: bool) -> Vector3:
 	if not is_instance_valid(site) or not world.surfaces.has(site): return Vector3.INF
 	var geometry: MeshInstance3D=world.surfaces[site][0]
-	var surfaces: TriangleMesh=world.surfaces[site][1]
+	var solver = preload("res://field_hit_point.gd")
+	var rig: Skeleton3D = core_motion.motion.rig if is_instance_valid(core_motion) else actor.skeleton
+	var profile: Dictionary = solver.profile(float(world.layout.actor_height),rig,actor.global_position)
 	var toward := feet.direction_to(site.global_position).slide(Vector3.UP).normalized()
-	var levels := [.59,.49,.40,.30,.77] if mining else [.83,.75,.67,.96,.58]
-	for height: float in levels:
-		var start := Vector3(feet.x,height,feet.z)
-		var end := Vector3(site.global_position.x,height,site.global_position.z)+toward*.20
-		var result := surfaces.intersect_segment(geometry.to_local(start),geometry.to_local(end))
-		if result.is_empty(): continue
-		var face := geometry.to_global(result.position)
-		var depth := feet.distance_to(Vector3(face.x,feet.y,face.z))
-		var companion_pick := mining and is_instance_valid(core_motion)
-		var near := .60 if companion_pick else .25
-		var far := 1.08 if companion_pick else (.79 if mining else .87)
-		if depth < near or depth > far: continue
-		if not _travel_clear(feet,face,.035): continue
-		return face+toward*(.13 if mining else .052)
+	var hit: Dictionary = solver.solve(profile,feet,toward,{
+		"faces":world.surfaces[site][1], "bounds":geometry.get_aabb(), "transform":geometry.global_transform
+	},mining)
+	if hit.ok and _travel_clear(feet,hit.point,.035): return hit.point
 	return Vector3.INF
 
 func _swept_contact(site: Node3D, before: PackedVector3Array, after: PackedVector3Array) -> Dictionary:

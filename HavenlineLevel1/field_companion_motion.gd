@@ -76,6 +76,10 @@ func clear_tool_path(tool: Node3D, mining: bool, progress: float) -> void:
 		ready += Vector3(.10, .185, .015) * wind
 		point = point.lerp(ready, parked)
 		point.y += .15 * wind * (1. - parked)
+	if actor.work_strike_point.is_finite():
+		var contact: Vector3 = actor.to_local(actor.work_strike_point)
+		var weight := smoothstep(.47,.61,phase) * (1. - smoothstep(.61,.74,phase))
+		point = point.lerp(contact,weight)
 	tool.transform = Transform3D(basis, point - basis * tip)
 
 func advance(dt: float, job: String, landed: bool) -> void:
