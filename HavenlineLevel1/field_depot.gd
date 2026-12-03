@@ -7,8 +7,8 @@ const SITE := Vector3(-3.05,0,-3.45)
 const APRON := Vector3(-3.05,0,-1.18)
 const BALANCE_PIXEL_SIZE := .0046
 const Reach = preload("res://field_reach.gd")
-# Outer faces of the authored storehouse walls, in its local floor plane.
-const FOOTPRINT := Rect2(-1.63,-1.17,3.26,2.35)
+# Outer faces of the storehouse walls (approved 5.0 x 4.5 m), in its local floor plane.
+const FOOTPRINT := Rect2(-House.FOOTPRINT.x*.5,-House.FOOTPRINT.y*.5,House.FOOTPRINT.x,House.FOOTPRINT.y)
 const UPGRADE_AT := Vector3(-2.18,0,.65)
 var house
 var refinery: Node3D

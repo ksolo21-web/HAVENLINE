@@ -15,6 +15,28 @@ const LABELS := Kinds.LABELS
 const ROOF := ["Roof","Gables","Signs"]
 const CUTAWAY := ["Track","RightWall","Facade","DoorLeft","DoorRight","WholeRightPost"]
 const TIERS := ["starter","reinforced","advanced"]
+## Approved 5.0 x 4.5 m storehouse with a 2.12 m doorway (Kaleb, 2026-12-01).
+## FOOTPRINT is the outer wall faces, x by z, about the house origin. The door
+## keeps the 1.65 m opening between its piers; only its lintel is raised.
+const FOOTPRINT := Vector2(5.0,4.5)
+const DOOR_CLEAR_HEIGHT := 2.12
+const DOOR_HALF_WIDTH := .825
+const WALL_THICKNESS := .15
+const WALL_HEIGHT := 2.29
+# The authored shell (camp_storehouse.glb: outer faces x +-1.62, z -1.233..1.21,
+# lintel underside 1.688) is regrown at load. Vertices outside the door opening
+# and the rack zone move out to the new outer faces; the middle is stretched.
+const SHELL_HALF_X := 1.62
+const SHELL_OLD_LINTEL := 1.688
+const GROW_X := FOOTPRINT.x*.5-SHELL_HALF_X
+const GROW_BACK := FOOTPRINT.y*.5-1.233
+const GROW_FRONT := FOOTPRINT.y*.5-1.21
+const STRETCH_X := 1.36
+const STRETCH_Z_BACK := -1.04
+const STRETCH_Z_FRONT := .96
+const FLOOR_Y := .20
+const KEEP_AS_AUTHORED := ["Shelves","AdvancedShelves"]
+static var _reshaped := {}
 var actor: Node3D
 var model: Node3D
 var tier := 0
@@ -37,10 +59,44 @@ var dock_meshes := {}
 var dock_paints := {}
 var hatch_material:=ShaderMaterial.new()
 
+static func _map_x(x:float) -> float:
+	var a:=absf(x)
+	if a<=DOOR_HALF_WIDTH: return x
+	if a<=STRETCH_X: a=DOOR_HALF_WIDTH+(a-DOOR_HALF_WIDTH)*(STRETCH_X+GROW_X-DOOR_HALF_WIDTH)/(STRETCH_X-DOOR_HALF_WIDTH)
+	else: a+=GROW_X
+	return signf(x)*a
+
+static func _map_z(z:float) -> float:
+	if z<=STRETCH_Z_BACK: return z-GROW_BACK
+	if z>=STRETCH_Z_FRONT: return z+GROW_FRONT
+	return remap(z,STRETCH_Z_BACK,STRETCH_Z_FRONT,STRETCH_Z_BACK-GROW_BACK,STRETCH_Z_FRONT+GROW_FRONT)
+
+static func _map_y(y:float) -> float:
+	if y<=FLOOR_Y: return y
+	if y<=SHELL_OLD_LINTEL: return remap(y,FLOOR_Y,SHELL_OLD_LINTEL,FLOOR_Y,DOOR_CLEAR_HEIGHT)
+	return y+DOOR_CLEAR_HEIGHT-SHELL_OLD_LINTEL
+
+## Rebuilds a shell mesh at the approved size without touching the shared GLB.
+static func _reshape(mesh:Mesh) -> Mesh:
+	if _reshaped.has(mesh): return _reshaped[mesh]
+	var out:=ArrayMesh.new()
+	for i in mesh.get_surface_count():
+		var arrays:Array=mesh.surface_get_arrays(i)
+		var points:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		for j in points.size(): points[j]=Vector3(_map_x(points[j].x),_map_y(points[j].y),_map_z(points[j].z))
+		arrays[Mesh.ARRAY_VERTEX]=points
+		out.add_surface_from_arrays(mesh.surface_get_primitive_type(i),arrays)
+		out.surface_set_material(i,mesh.surface_get_material(i))
+	_reshaped[mesh]=out
+	return out
+
 func _ready() -> void:
 	model=SHELL.instantiate()
 	add_child(model)
-	for child in model.get_children(): parts[String(child.name)]=child
+	for child in model.get_children():
+		parts[String(child.name)]=child
+		if child is MeshInstance3D and not String(child.name) in KEEP_AS_AUTHORED and child.mesh:
+			child.mesh=_reshape(child.mesh)
 	var library:Node3D=CONNECTIONS.instantiate()
 	connection_roof=Node3D.new()
 	connection_roof.name="ConnectedSnowRoof"
@@ -49,6 +105,7 @@ func _ready() -> void:
 		if mesh_part.name in [&"ConnectedRoof",&"RearVent",&"SnowAndRoof"]:
 			mesh_part.owner=null
 			library.remove_child(mesh_part)
+			if mesh_part is MeshInstance3D and mesh_part.mesh: mesh_part.mesh=_reshape(mesh_part.mesh)
 			connection_roof.add_child(mesh_part)
 		elif mesh_part is MeshInstance3D:
 			var id:=String(mesh_part.name)
@@ -65,13 +122,22 @@ func _ready() -> void:
 	collision=StaticBody3D.new()
 	collision.name="StorehouseWalls"
 	add_child(collision)
-	# Leave the central threshold and its apron unobstructed. Rack backs are
-	# solid, protecting the aisle from clipping without sealing its doorway.
+	# Rack backs and counters stay as authored. The shell walls stand on the
+	# approved outer faces; the doorway keeps its 1.65 m opening and a lintel
+	# whose underside is DOOR_CLEAR_HEIGHT, so nothing blocks the 1.90 m hero.
 	_wall(Vector3(0,.85,-1.08),Vector3(3.05,1.70,.18))
 	for side in [-1.,1.]:
 		_wall(Vector3(side*1.36,.68,0),Vector3(.53,1.36,2.15))
-		_wall(Vector3(side*1.18,.85,1.08),Vector3(.71,1.70,.20))
 	_wall(Vector3(0,.55,-.87),Vector3(1.77,1.10,.40))
+	var half:=FOOTPRINT*.5
+	var depth:=half.y-WALL_THICKNESS*.5
+	var pier:=half.x-DOOR_HALF_WIDTH
+	_wall(Vector3(0,WALL_HEIGHT*.5,-depth),Vector3(FOOTPRINT.x,WALL_HEIGHT,WALL_THICKNESS))
+	for side in [-1.,1.]:
+		_wall(Vector3(side*(half.x-WALL_THICKNESS*.5),WALL_HEIGHT*.5,0),Vector3(WALL_THICKNESS,WALL_HEIGHT,FOOTPRINT.y))
+		_wall(Vector3(side*(DOOR_HALF_WIDTH+pier*.5),WALL_HEIGHT*.5,depth),Vector3(pier,WALL_HEIGHT,WALL_THICKNESS))
+	var lintel:=WALL_HEIGHT-DOOR_CLEAR_HEIGHT
+	_wall(Vector3(0,DOOR_CLEAR_HEIGHT+lintel*.5,depth),Vector3(DOOR_HALF_WIDTH*2.,lintel,WALL_THICKNESS))
 	for item in [["TIMBER",Vector3(-1.40,1.38,.524)],["STONE",Vector3(-1.39,1.38,-.486)],["SLATE",Vector3(-.68,1.38,-.756)],["FOOD",Vector3(0,1.38,-.756)],["METAL ORE",Vector3(.68,1.38,-.756)],["COAL",Vector3(1.12,1.38,.524)]]:
 		var label:=Label3D.new()
 		label.text=item[0]
@@ -152,16 +218,16 @@ func _physics_process(delta:float) -> void:
 	var p:=to_local(actor.global_position)
 	var was_open:=doors_open
 	if doors_open:
-		doors_open=absf(p.x)<2.18 and p.z> -1.44 and p.z<3.99
+		doors_open=absf(p.x)<2.18 and p.z> -1.44-GROW_BACK and p.z<3.99+GROW_FRONT
 	else:
-		doors_open=absf(p.x)<1.56 and p.z> -1.10 and p.z<3.70
+		doors_open=absf(p.x)<1.56 and p.z> -1.10-GROW_BACK and p.z<3.70+GROW_FRONT
 	if inside_view:
-		inside_view=absf(p.x)<2.03 and p.z> -1.25 and p.z<3.26
+		inside_view=absf(p.x)<2.03+GROW_X and p.z> -1.25-GROW_BACK and p.z<3.26+GROW_FRONT
 	else:
-		inside_view=absf(p.x)<1.39 and p.z> -1.03 and p.z<2.85
+		inside_view=absf(p.x)<1.39+GROW_X and p.z> -1.03-GROW_BACK and p.z<2.85+GROW_FRONT
 	rear_occlusion = _roof_covers_player(p)
 	if doors_open!=was_open:
-		door_motion.emit(doors_open,to_global(Vector3(0,1.1,1.22)))
+		door_motion.emit(doors_open,to_global(Vector3(0,1.1,1.22+GROW_FRONT)))
 	open_amount=move_toward(open_amount,1.0 if doors_open else 0.0,delta*2.65)
 	_apply()
 
@@ -169,7 +235,7 @@ func _physics_process(delta:float) -> void:
 # and the gameplay camera. Lift the same authored roof used by the front
 # cutaway, without opening the doors or displaying warehouse UI at the saw.
 func _roof_covers_player(p:Vector3) -> bool:
-	if p.z >= -1.15 or p.z < -5.5 or absf(p.x)>4.5: return false
+	if p.z >= -1.15-GROW_BACK or p.z < -5.5-GROW_BACK or absf(p.x)>4.5+GROW_X: return false
 	var camera := get_viewport().get_camera_3d()
 	if not camera: return false
 	var torso := p + Vector3.UP*.86
@@ -227,9 +293,9 @@ func _apply() -> void:
 func on_walkable_aisle(at:Vector3,radius:float)->bool:
 	if tier==0:return false
 	var p:=to_local(at)
-	if absf(p.y)>.55 or p.z<-.67+radius-.008 or p.z>1.50:return false
+	if absf(p.y)>.55 or p.z<-.67+radius-.008 or p.z>1.50+GROW_FRONT:return false
 	var side_limit:=1.095-radius
-	if p.z>.98-radius:side_limit=.825-radius
+	if p.z>.98+GROW_FRONT-radius:side_limit=DOOR_HALF_WIDTH-radius
 	return absf(p.x)<=side_limit+.008
 
 func is_interior_visible() -> bool:
