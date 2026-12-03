@@ -206,7 +206,6 @@ func show_event_caption(message: String, spoken: String = "", in_header: = false
 	if not event_caption:
 		event_caption = Label.new()
 		event_caption.name = "GameplayCaption"
-		event_caption.accessibility_live = AccessibilityServer.LIVE_POLITE
 		event_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_type(event_caption, 26, WHITE)
 		event_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -216,6 +215,8 @@ func show_event_caption(message: String, spoken: String = "", in_header: = false
 		add_child(event_caption)
 		event_caption.visibility_changed.connect(_refresh_caption_header)
 	caption_in_header = in_header
+	# Tutorial prompts already announce from their own persistent label.
+	event_caption.accessibility_live = AccessibilityServer.LIVE_OFF if in_header else AccessibilityServer.LIVE_POLITE
 	event_caption.add_theme_stylebox_override("normal", StyleBoxEmpty.new() if in_header else _skin(NAVY, ICE, 11))
 	event_caption.add_theme_color_override("font_color", INK if in_header else WHITE)
 	event_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if in_header else HORIZONTAL_ALIGNMENT_CENTER
@@ -598,7 +599,10 @@ func _objective_copy() -> void :
 	prompt.text = message
 	objective.accessibility_name = message
 
-func set_tutorial_prompt(message: String) -> void:
+func set_tutorial_prompt(message: String, announce: bool) -> void:
+	var live := AccessibilityServer.LIVE_POLITE if announce else AccessibilityServer.LIVE_OFF
+	if tutorial_prompt.accessibility_live != live:
+		tutorial_prompt.accessibility_live = live
 	if tutorial_prompt.text == message: return
 	tutorial_prompt.text = message
 	tutorial_prompt.accessibility_name = message
