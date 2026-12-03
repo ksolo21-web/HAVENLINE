@@ -78,8 +78,33 @@ func clear_tool_path(tool: Node3D, mining: bool, progress: float) -> void:
 		point.y += .15 * wind * (1. - parked)
 	if actor.work_strike_point.is_finite():
 		var contact: Vector3 = actor.to_local(actor.work_strike_point)
-		var weight := smoothstep(.47,.61,phase) * (1. - smoothstep(.61,.74,phase))
+		var weight := smoothstep(.47,.61,phase) * (1. - smoothstep(.69,.78,phase))
 		point = point.lerp(contact,weight)
+		# Turn the shaft toward the working shoulders without moving its tip.
+		# Between strikes the guard can move to keep both palms inside arm reach.
+		var rig := motion.rig
+		var shoulders: Array[Vector3] = []
+		var lengths: Array[float] = []
+		for chain: Array in motion.arms:
+			var shoulder := actor.to_local(rig.to_global(rig.get_bone_global_pose(chain[0]).origin))
+			var elbow := actor.to_local(rig.to_global(rig.get_bone_global_pose(chain[1]).origin))
+			var wrist := actor.to_local(rig.to_global(rig.get_bone_global_pose(chain[2]).origin))
+			shoulders.append(shoulder)
+			lengths.append(shoulder.distance_to(elbow) + elbow.distance_to(wrist))
+		var toward_hands := ((shoulders[0] + shoulders[1]) * .5 - point).normalized()
+		var handle := (basis * (grip_center - tip)).normalized()
+		if not toward_hands.is_zero_approx():
+			basis = Basis(Quaternion(handle,toward_hands)) * basis
+		var free_guard := 1. - smoothstep(.47,.61,phase) * (1. - smoothstep(.69,.78,phase))
+		for side in 2:
+			var delta: Vector3 = point + basis * (grips[side] - tip) - shoulders[side]
+			point -= (delta - delta.limit_length(lengths[side] * .85)) * free_guard
+		# Follow through across the surface after the contact beat, so the actual
+		# geometry sweep sees a crossing even on the rounded top of a bank.
+		if mining:
+			var inward := contact.slide(Vector3.UP).normalized()
+			var through := (inward + Vector3.DOWN).normalized()
+			point += through * .08 * smoothstep(.61,.67,phase) * (1. - smoothstep(.69,.78,phase))
 	tool.transform = Transform3D(basis, point - basis * tip)
 
 func advance(dt: float, job: String, landed: bool) -> void:
