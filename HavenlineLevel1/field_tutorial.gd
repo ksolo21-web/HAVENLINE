@@ -4,7 +4,7 @@ const FINISHED_KEY := "tutorial_finished"
 const HIGHLIGHT = preload("res://assets/field_ui/upgrade_glint.svg")
 const Settlement = preload("res://field_settlement.gd")
 const CAMP_OFFERS := ["expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2", "camp_cooker"]
-const LEVEL_TWO_OFFERS := ["L2_project_1", "quarry_drill", "watchtower"]
+const LEVEL_TWO_OFFERS := ["L2_project_1", "quarry_drill", "watchtower", "L2_project_2"]
 const PROMPTS := {
 	"move": "Drag the movement stick to walk.",
 	"tree": "Approach the pine, chop it, and collect the wood.",
@@ -27,6 +27,9 @@ const PROMPTS := {
 	"L2_project_1": "Fund the first Level 2 works order.",
 	"quarry_drill": "Fund the quarry drill pad.",
 	"watchtower": "Fund the watchtower pad.",
+	"L2_project_2": "Fund the second Level 2 works order.",
+	"L2_serve": "Finish the Level 2 customer orders.",
+	"L2_continue": "Tap Continue to enter Level 3.",
 }
 
 var world
@@ -35,7 +38,6 @@ var target: Node
 var marker := TextureRect.new()
 var start_position := Vector3.ZERO
 var learned_movement := false
-var guide_presented := false
 var caption := ""
 var skip_touch := -1
 
@@ -50,7 +52,7 @@ func install(host) -> void:
 	marker.size = Vector2(40, 40)
 	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world.opening_hud.add_child(marker)
-	world.opening_hud.tutorial_skip.pressed.connect(finish)
+	world.opening_hud.tutorial_skip.pressed.connect(ask_to_skip)
 	refresh()
 
 func _process(_dt: float) -> void:
@@ -65,6 +67,31 @@ func finish() -> void:
 	_present("")
 	world._persist_world()
 
+func complete_at_level_three() -> void:
+	# The caller commits this flag with the earned Level 3 transition.
+	world.inventory.world_state[FINISHED_KEY] = true
+	_present("")
+
+func ask_to_skip() -> void:
+	if finished() or world.persist_blocked or world.closing:
+		return
+	var dock = world.opening_hud.camp_dock
+	if not dock.tab.is_empty():
+		return
+	world.clear_touch()
+	dock.toggle("Tutorial skip")
+	dock.active_tab = "Camp"
+	refresh()
+
+func replay_live() -> bool:
+	if world.inventory.settlement.level > 2 or world.persist_blocked or world.closing:
+		return false
+	if finished():
+		world.inventory.world_state.erase(FINISHED_KEY)
+		world._persist_world()
+	start_position = world.actor.global_position
+	return true
+
 func handle_touch(event: InputEvent) -> bool:
 	if event is InputEventScreenDrag:
 		return event.index == skip_touch
@@ -76,7 +103,7 @@ func handle_touch(event: InputEvent) -> bool:
 	if not (event.pressed and not event.canceled and button.is_visible_in_tree() and button.get_global_rect().has_point(event.position)):
 		return false
 	skip_touch = event.index
-	finish()
+	ask_to_skip()
 	return true
 
 func refresh() -> void:
@@ -88,15 +115,16 @@ func refresh() -> void:
 	if journal.level > 2:
 		_present("")
 		return
-	if journal.level == 2 and LEVEL_TWO_OFFERS.all(world.inventory.complete):
-		if guide_presented: finish()
-		else: _present("")
-		return
 	if journal.level == 2:
 		for id: String in LEVEL_TWO_OFFERS:
 			if not world.inventory.complete(id):
 				_offer(id)
 				return
+		if world.settlement_loop.ready():
+			_present("L2_continue", hud.level_continue)
+		else:
+			_present("L2_serve", world.counter.service_point)
+		return
 	_level_one(journal)
 
 func _level_one(journal: Dictionary) -> void:
@@ -157,7 +185,6 @@ func _present(step: String, node: Node = null) -> void:
 	var hud = world.opening_hud
 	if step != active_step:
 		active_step = step
-		guide_presented = guide_presented or not step.is_empty()
 		hud.set_tutorial_prompt(PROMPTS.get(step, ""), world.access.values.captions)
 	target = node
 	var line: String = PROMPTS.get(step, "") if world.access.values.captions else ""
