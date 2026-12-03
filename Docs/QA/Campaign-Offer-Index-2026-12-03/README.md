@@ -1,0 +1,5 @@
+# Campaign offer index component check
+
+Exact PR #137 head: `c751336490b2c848c2005e244d555f01802c66cf`. Godot 4.7.2: **206 passed, 0 failed**. The source loader read all ten committed level definitions. The index retained 37 unique keys for 43 authored offers: the six reused Level 1 catalogue IDs correctly take the later bills' unlock levels while preserving their original matching amounts and prerequisites. All 19 pending placement IDs resolved to one authored key each, including the Level 6 recruit. The garage and truck both stayed unavailable before Level 27. Level 11 is not loaded by this registry.
+
+To reproduce, build a scratch Godot project with this probe and the exact head's `field_resource_kinds.gd`, `levels/*.gd`, `levels/data/w1_l01.json` through `w1_l10.json`, and `levels/data/layout_pending.json`. Use a disposable XDG location, and run `godot --headless --path . --script res://probe.gd`. This is not a full scene playthrough or an inventory save migration test. No runtime, source branches, or workflows changed.
