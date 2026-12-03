@@ -36,7 +36,9 @@ for protocol in ['https','http']:
 p.write_text('\n'.join(lines)+'\n')
 PY
 cd "$root"
-git archive "$sha" HavenlineLevel1 | tar -xf - -C "$work/source"
+git diff --quiet "$sha" -- HavenlineLevel1 || { echo 'The Level 1 worktree differs from the committed export source.' >&2; exit 1; }
+git ls-files -z -- HavenlineLevel1 | tar --null -T - -cf - | tar -xf - -C "$work/source"
+git diff --quiet "$sha" -- HavenlineLevel1 || { echo 'The Level 1 source changed during staging.' >&2; exit 1; }
 project="$work/source/HavenlineLevel1"
 python3 "$project/tools/hydrate_assets.py"
 printf '\n[editor]\nexport/convert_text_resources_to_binary=false\n' >> "$project/project.godot"

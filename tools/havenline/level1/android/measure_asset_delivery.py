@@ -17,11 +17,16 @@ ABI_SPEC = {"supportedAbis": ["arm64-v8a"], "supportedLocales": ["en"], "screenD
 CAP = 200_000_000
 
 
-def capture(stage, arguments):
-    run = subprocess.run(arguments, capture_output=True, text=True)
+def capture(stage, arguments, strict_engine=False):
+    try:
+        run = subprocess.run(arguments, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"{stage} exceeded its deadline") from None
     if run.returncode:
         # Never reproduce subprocess arguments or signing diagnostics.
         raise ValueError(f"{stage} failed with exit {run.returncode}")
+    if strict_engine and re.search(r"^(ERROR:|SCRIPT ERROR|Parse Error)", run.stdout + "\n" + run.stderr, re.M):
+        raise ValueError(f"{stage} reported an engine diagnostic")
     return run.stdout
 
 
@@ -83,9 +88,9 @@ def main():
                     str(private / "offline.pck"), "--script", str(probe), "--", f"--l1-disposable-profile={profile}"]
             if owned:
                 args.append("--owned")
-            logs = capture(f"Headless pack boot {tag}", args)
-            if re.search(r"^(ERROR:|SCRIPT ERROR|Parse Error)", logs, re.M) or "PAD_OFFLINE " not in logs:
-                raise ValueError(f"Pack boot had an engine diagnostic or lacked its {tag} receipt")
+            logs = capture(f"Headless pack boot {tag}", args, strict_engine=True)
+            if "PAD_OFFLINE " not in logs:
+                raise ValueError(f"Pack boot lacked its {tag} receipt")
             receipt = next(line.split(" ", 1)[1] for line in logs.splitlines() if line.startswith("PAD_OFFLINE "))
             (reports / f"pack-boot-{tag}.json").write_text(receipt + "\n")
 
