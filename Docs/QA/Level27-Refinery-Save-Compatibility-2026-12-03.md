@@ -1,0 +1,13 @@
+# Level 27 refinery: save compatibility before truck tender
+
+Source-only audit. [World 1 merged data](https://github.com/ksolo21-web/HAVENLINE/blob/c7749caf08782ef60b9bf2b00eb3a3816e540236/Data/levels/world1_l11_l50.json) first charges 24 rubber, all for the Level 27 truck. The preceding garage has no rubber cost. The [rev7 recipe](https://github.com/ksolo21-web/HAVENLINE/blob/0c6ef5ea8c53ccd93e1936b3be4a1b3c1e5bb04a/sim/economy_w1.json#L1069-L1075) is one crude to one rubber, three seconds, active only, with a refinery recipe switch. It must be obtainable before the truck itself. A returning owner is a distinct migration case, not a new truck purchase.
+
+The current [refinery write](https://github.com/ksolo21-web/HAVENLINE/blob/bde462d7eda5cda3ec29ec8a0f40cd6fd2dfc927/HavenlineLevel1/field_depot.gd#L239-L263) hardcodes fuel output and stamps a fuel receipt. The [save load](https://github.com/ksolo21-web/HAVENLINE/blob/bde462d7eda5cda3ec29ec8a0f40cd6fd2dfc927/HavenlineLevel1/field_inventory.gd#L565-L573) rejects any such receipt whose value is not fuel; the [state schema](https://github.com/ksolo21-web/HAVENLINE/blob/bde462d7eda5cda3ec29ec8a0f40cd6fd2dfc927/HavenlineLevel1/field_settlement.gd#L156-L160) accepts only batch count and seconds with the old fuel cycle bound. Changing the recipe picker or output alone cannot make a valid rubber save. This does not allege a current lost-save bug: the shipping candidate has no rubber transaction yet.
+
+Acceptance cases for the future implementation:
+1. Reopen a legitimate legacy save with fuel receipts and a partially completed fuel batch. Preserve counts, progress and contents. Do not reinterpret old fuel as rubber or reset its timer.
+2. Earn Level 27 with no rubber and no truck. Buy the garage without rubber, then produce 24 rubber under the approved unlock conditions before tendering the truck. The recipe should not require a truck to acquire its first output. Test fuel→rubber and rubber→fuel while a batch is in flight; bind the original recipe to the active batch or explicitly cancel progress without consuming inputs. Do not convert a completed fuel transaction into rubber.
+3. Save during a rubber batch and again immediately after landing: cold reopen verifies progress greater than the fuel cycle time is legal for rubber, one specific result for one crude, and no lost input or double output after a write refusal and retry. Verify rubber is active-only.
+4. With an already-owned carry-in truck, reopen all existing cargo and ownership and prevent duplicate payment. Keep the previously published paid-L2 truck migration test separate from first purchase at L27.
+
+No gameplay, prices, workflows or pull requests changed.
