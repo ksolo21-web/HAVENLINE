@@ -378,9 +378,18 @@ static func _restore_truck_contract(receipts: Dictionary, prices: Dictionary, qu
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary: return false
-	var old: bool = data.get("version") == 1
-	if not _natural(data.get("version")): return false
-	var version: = int(data.version)
+	var migrations := preload("res://save_migrations.gd")
+	var version: int = migrations.version_of(data.get("version"))
+	if version < 1 or version > SAVE_VERSION: return false
+	# Versions 2..16 retain their original in-memory epoch decoder. At the
+	# file boundary all staged versions below 17 follow the backup/reset policy.
+	if version >= 17:
+		if not migrations.finite_tree(data) or not migrations.matches_shape(data.get("settlement"), Settlement.EMPTY): return false
+		if version < SAVE_VERSION:
+			data = migrations.migrate(data, SAVE_VERSION, migrations.steps())
+			if data.is_empty(): return false
+			version = SAVE_VERSION
+	var old: bool = version == 1
 	var current: bool = version >= 6 and version <= SAVE_VERSION
 	var has_settlement: bool = current or data.get("version") == 4 or data.get("version") == 5
 	if old:

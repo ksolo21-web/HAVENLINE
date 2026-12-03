@@ -21,9 +21,10 @@ var revision := ""
 var committed_state := {}
 var _verified_file_sha := ""
 var _verified_payload_revision := ""
+var _last_backup_sha := ""
 var _receipt_history := {}
 var _encoded_receipts := ""
-## True after load_into renamed a pre-v17 profile (Kaleb 30 Nov: reset, never migrate).
+## The scene already displays the reset notice for a safely backed-up reset.
 var playground_reset := false
 ## Set by field_opening once the coalesced writer runs: any journal read first
 ## writes pending state (Warden 0.10.8 gate: test_oil/test_truck journal reads).
@@ -40,15 +41,30 @@ var _publish := Mutex.new()
 ## exports), so a release APK can never run an injected callable.
 var publish_probe := Callable()
 
+const Migrations = preload("res://save_migrations.gd")
+const BACKUP := "field-inventory-v1.bak"
+const MAX_BYTES := 32 * 1024 * 1024
+const CORRUPT := "field-inventory-v1.corrupt-%d.json"
+var recovery_outcome := ""
+var recovery_notice := ""
+var _backup_read_only := false
+var _json_strings := RegEx.create_from_string(r'"(?:[^"\\]++|\\.)*+"\s*(:)?')
+var _utf8 := RegEx.create_from_string(r'\A(?:[\x01-\x7f]++|[\xc2-\xdf][\x80-\xbf]|\xe0[\xa0-\xbf][\x80-\xbf]|[\xe1-\xec\xee-\xef][\x80-\xbf]{2}|\xed[\x80-\x9f][\x80-\xbf]|\xf0[\x90-\xbf][\x80-\xbf]{2}|[\xf1-\xf3][\x80-\xbf]{3}|\xf4[\x80-\x8f][\x80-\xbf]{2})*+\z')
+
 func requested(args: PackedStringArray) -> bool:
 	return guard.requested(args)
 
 func configure(args: PackedStringArray) -> bool:
+	recovery_outcome = ""
+	recovery_notice = ""
+	_backup_read_only = false
+	playground_reset = false
 	directory = ""
 	revision = ""
 	_verified_file_sha = ""
 	_verified_payload_revision = ""
 	committed_state = {}
+	_last_backup_sha = ""
 	_receipt_history = {}
 	_encoded_receipts = ""
 	native_profile = not guard.requested(args)
@@ -75,85 +91,209 @@ func _safe() -> bool:
 	var dir := DirAccess.open(directory)
 	return dir != null and not dir.is_link(PRIMARY) and not dir.is_link(LOCK)
 
-## Version field of the profile at path, or -1 when the file is not a valid
-## envelope (left to the normal corrupt-profile path).
+# GCPF uses a table of independently compressed Zstd frames. Check all lengths
+# before allocating so a torn header cannot control Godot's allocation size.
+func _file_bytes(path: String) -> PackedByteArray:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if not f or f.get_length() == 0 or f.get_length() > MAX_BYTES: return []
+	var raw := f.get_buffer(f.get_length())
+	if raw.size() < 4 or raw.decode_u32(0) != 0x46504347: return raw
+	if raw.size() < 24 or raw.decode_u32(4) != FileAccess.COMPRESSION_ZSTD or raw.decode_u32(raw.size()-4) != 0x46504347: return []
+	var block := raw.decode_u32(8)
+	var total := raw.decode_u32(12)
+	if block <= 0 or block > MAX_BYTES or total <= 0 or total > MAX_BYTES: return []
+	var count := int(total / block) + 1
+	var offset := 16 + 4 * count
+	if offset > raw.size() - 4: return []
+	var out := PackedByteArray()
+	for i in count:
+		var size := raw.decode_u32(16 + 4*i)
+		if size < 4 or size > raw.size() - 4 - offset or raw.decode_u32(offset) != 0xfd2fb528: return []
+		var frame := raw.slice(offset, offset + size)
+		offset += size
+		var expected := mini(block, total - out.size())
+		if expected == 0:
+			if frame.hex_encode() != "28b52ffd2000010000": return []
+		else:
+			var decoded := frame.decompress(expected, FileAccess.COMPRESSION_ZSTD)
+			if decoded.size() != expected: return []
+			out.append_array(decoded)
+	return out if offset == raw.size()-4 and out.size() == total else PackedByteArray()
+
+func _members(value: Variant) -> int:
+	var count := 0
+	if value is Dictionary:
+		count = value.size()
+		for item in value.values():
+			count += _members(item)
+	elif value is Array:
+		for item in value: count += _members(item)
+	return count
+
+func _object(text: String) -> Dictionary:
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary: return {}
+	# Godot accepts duplicate JSON members using the last value. Lex every
+	# quoted string (including escaped quotes), counting only actual keys.
+	var keys := 0
+	var offset := 0
+	while true:
+		var token := _json_strings.search(text, offset)
+		if not token: break
+		if token.get_start(1) >= 0: keys += 1
+		offset = token.get_end()
+	return json.data if keys == _members(json.data) else {}
+
+func _envelope(path: String) -> Dictionary:
+	var bytes := _file_bytes(path)
+	if bytes.is_empty(): return {}
+	# Latin-1 exposes every raw byte to this UTF-8 grammar without lossy decoding.
+	var octets := bytes.get_string_from_ascii()
+	if octets.length() != bytes.size() or not _utf8.search(octets): return {}
+	var envelope := _object(bytes.get_string_from_utf8())
+	if not envelope.has_all(["format","sha256","payload"]): return {}
+	if Migrations.version_of(envelope.format)!=1 or not envelope.payload is String or not envelope.sha256 is String: return {}
+	if envelope.sha256 != envelope.payload.sha256_text(): return {}
+	return envelope
+
+# Archived workshop QA explicitly imports a historical ledger in memory. Its
+# version probe and _read() retain that contract; live recovery never uses it.
 func _payload_version(path: String) -> int:
-	var f := FileAccess.open(path, FileAccess.READ)
-	if not f: return -1
-	if f.get_buffer(4).get_string_from_ascii() == "GCPF":
-		f = FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
-		if not f: return -1
-	else:
-		f.seek(0)
-	# Use JSON.parse, not parse_string: a corrupt probe (qa_field_save's
-	# "{bad-field-save") must return -1 quietly and leave lock/writer
-	# semantics to load_into/_read, not emit "Parse JSON failed".
-	var parsed := JSON.new()
-	if parsed.parse(f.get_as_text()) != OK: return -1
-	var envelope: Variant = parsed.data
-	if not envelope is Dictionary or envelope.get("format") != 1 or not envelope.get("payload") is String: return -1
-	if envelope.get("sha256") != String(envelope.payload).sha256_text(): return -1
-	if parsed.parse(envelope.payload) != OK: return -1
-	var data: Variant = parsed.data
-	if not data is Dictionary or not (data.get("version") is float or data.get("version") is int): return -1
-	return int(data.version)
+	if not FileAccess.file_exists(path): return -1
+	var envelope := _envelope(path)
+	if envelope.is_empty(): return -1
+	return Migrations.version_of(_object(envelope.payload).get("version"))
 
-## A staged playground profile written before SAVE_VERSION 17 is moved aside
-## (overwriting any earlier backup) so the game starts exactly as if no profile
-## existed. Version 1 is the unstaged compact journal (qa_field_save); it is
-## not a playground profile and still loads through the normal path.
-func _reset_stale(path: String) -> bool:
-	var version := _payload_version(path)
-	if version < 2 or version >= 17: return false
-	var dir := DirAccess.open(directory)
-	if not dir or dir.is_link(Progress.PLAYGROUND_RESET_BACKUP): return false
-	if dir.file_exists(Progress.PLAYGROUND_RESET_BACKUP) and dir.remove(Progress.PLAYGROUND_RESET_BACKUP) != OK: return false
-	if dir.rename(PRIMARY, Progress.PLAYGROUND_RESET_BACKUP) != OK: return false
-	playground_reset = true
-	return true
-
-func _read(inventory: Inventory, path: String, verified_revision := "") -> Dictionary:
-	var f := FileAccess.open(path, FileAccess.READ)
-	if not f:
-		return {}
-	# Small and historical slots are plain JSON. Large receipt histories use
-	# Godot's seekable block compression under the same atomic save contract.
-	if f.get_buffer(4).get_string_from_ascii() == "GCPF":
-		f = FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
-		if not f: return {}
-	else:
-		f.seek(0)
-	var parsed := JSON.new()
-	if parsed.parse(f.get_as_text()) != OK:
-		return {}
-	var envelope: Variant = parsed.data
-	if not envelope is Dictionary or envelope.get("format") != 1 or not envelope.get("payload") is String:
-		return {}
-	var payload: String = envelope.payload
-	var digest := payload.sha256_text()
-	if envelope.get("sha256") != digest:
-		return {}
-	# Both the existing revision and a just-staged payload already passed
-	# conservation validation. Still read and hash the actual on-disk bytes.
-	if digest == verified_revision:
-		return {"revision":digest}
+func _read(inventory: Inventory, path: String, verified_revision := "", decode_legacy := true) -> Dictionary:
+	var envelope := _envelope(path)
+	if envelope.is_empty(): return {}
+	if verified_revision != "" and envelope.sha256 == verified_revision: return {"revision":verified_revision}
+	var data := _object(envelope.payload)
+	var number: Variant = data.get("version")
+	if (number is int or number is float) and is_finite(float(number)) and number > Inventory.SAVE_VERSION and number == floor(number):
+		return {"version":Inventory.SAVE_VERSION + 1}
+	if envelope.size() != 3: return {}
+	var version := Migrations.version_of(number)
+	if version < 1 or (version == 1 and not Migrations.finite_tree(data)): return {}
+	if not decode_legacy and version >= 2 and version < 17:
+		return {"version":version}
 	var next := Inventory.new()
-	if parsed.parse(payload) != OK or not next.configure(inventory.configured_costs) or not next.restore(parsed.data):
-		return {}
-	return {"state":next.snapshot(), "revision":digest, "version":int(parsed.data.version)}
+	if not next.configure(inventory.configured_costs) or not next.restore(data): return {}
+	return {"state":next.snapshot(), "revision":envelope.sha256, "version":version}
+
+# Under the process claim, publish a byte-for-byte verified copy via rename.
+# An abandoned internal stage is never opened for truncation through a link.
+func _copy_locked(source: String, destination: String) -> Error:
+	var dir := DirAccess.open(directory)
+	var lock := DirAccess.open(directory.path_join(LOCK))
+	if not lock or lock.is_link("copy.stage") or dir.is_link(destination): return ERR_UNAUTHORIZED
+	var temp := directory.path_join(LOCK).path_join("copy.stage")
+	if lock.file_exists("copy.stage") and lock.remove("copy.stage") != OK: return ERR_CANT_CREATE
+	var err := DirAccess.copy_absolute(source,temp)
+	if err == OK:
+		var digest := FileAccess.get_sha256(source)
+		if digest.is_empty() or FileAccess.get_sha256(temp) != digest: err = ERR_FILE_CORRUPT
+	if err == OK: err = DirAccess.rename_absolute(temp,directory.path_join(destination))
+	if err != OK and FileAccess.file_exists(temp): DirAccess.remove_absolute(temp)
+	return err
+
+func _preserve_locked(source: String) -> Error:
+	var dir := DirAccess.open(directory)
+	var digest := FileAccess.get_sha256(source)
+	if digest.is_empty(): return ERR_FILE_CANT_READ
+	var available := ""
+	for number in range(1,4):
+		var name := CORRUPT % number
+		if dir.is_link(name) or dir.dir_exists(name): return ERR_UNAUTHORIZED
+		if not dir.file_exists(name):
+			if available.is_empty(): available = name
+		elif FileAccess.get_sha256(directory.path_join(name)) == digest: return OK
+	# Never evict someone's only copy to make room for another damaged file.
+	if available.is_empty(): return ERR_OUT_OF_MEMORY
+	return _copy_locked(source,available)
+
+func _refuse_newer() -> Error:
+	recovery_outcome = "refused-newer"
+	recovery_notice = "This save requires a newer version of Havenline."
+	if native_profile: push_warning(recovery_notice)
+	return ERR_UNAVAILABLE
+
+func _recover_locked(inventory: Inventory, path: String) -> Error:
+	var dir := DirAccess.open(directory)
+	if not _safe() or dir.is_link(BACKUP) or dir.is_link(Progress.PLAYGROUND_RESET_BACKUP): return ERR_UNAUTHORIZED
+	var present := dir.file_exists(PRIMARY)
+	var current := _read(inventory,path,"",false) if present else {}
+	var version: int = current.get("version",-1)
+	if version > Inventory.SAVE_VERSION: return _refuse_newer()
+	if current.has("state"): return ERR_BUSY # A different writer repaired it before the claim.
+	var old := version >= 2 and version < 17
+	var backup_path := directory.path_join(BACKUP)
+	var backup := _read(inventory,backup_path,"",false) if dir.file_exists(BACKUP) else {}
+	if backup.get("version",-1) > Inventory.SAVE_VERSION: return _refuse_newer()
+	if present:
+		var kept := _preserve_locked(path)
+		if kept != OK:
+			if kept == ERR_OUT_OF_MEMORY and not old and backup.has("state") and inventory.restore(backup.state):
+				_backup_read_only = true
+				recovery_outcome = "loaded-from-backup"
+				recovery_notice = "Backup opened read-only. Three earlier damaged saves have been preserved."
+				return OK
+			return kept
+	if not old and backup.has("state"):
+		var restored := _copy_locked(backup_path,PRIMARY)
+		if restored != OK: return restored
+		recovery_outcome = "loaded-from-backup"
+		recovery_notice = "Restored the previous verified save."
+		return OK
+	if not present: return ERR_FILE_NOT_FOUND
+	if old and not dir.file_exists(Progress.PLAYGROUND_RESET_BACKUP):
+		var kept := _copy_locked(path,Progress.PLAYGROUND_RESET_BACKUP)
+		if kept != OK: return kept
+	# A reset cannot leave a prior backup which would resurrect an older camp.
+	if dir.file_exists(BACKUP):
+		var kept := _preserve_locked(backup_path)
+		if kept != OK: return kept
+		var removed := dir.remove(BACKUP)
+		if removed != OK: return removed
+	var fresh := Inventory.new()
+	if not fresh.configure(inventory.configured_costs): return ERR_INVALID_DATA
+	var removed := dir.remove(PRIMARY)
+	if removed != OK: return removed
+	revision = ""
+	if not inventory.restore(fresh.snapshot()): return ERR_INVALID_DATA
+	playground_reset = true
+	recovery_outcome = "reset-with-backup"
+	recovery_notice = "The previous save was preserved before starting a fresh camp."
+	return ERR_FILE_NOT_FOUND
 
 func load_into(inventory: Inventory) -> Error:
 	if flush_pending.is_valid(): flush_pending.call()
+	_backup_read_only = false
 	_verified_file_sha = ""
 	_verified_payload_revision = ""
 	if not _safe():
 		return ERR_UNAUTHORIZED
 	var path := directory.path_join(PRIMARY)
-	if not FileAccess.file_exists(path) or _reset_stale(path):
-		revision = ""
-		return ERR_FILE_NOT_FOUND
-	var current := _read(inventory, path)
-	if current.is_empty(): return ERR_FILE_CORRUPT
+	playground_reset = false
+	recovery_outcome = ""
+	recovery_notice = ""
+	var dir := DirAccess.open(directory)
+	if dir.is_link(BACKUP): return ERR_UNAUTHORIZED
+	var current := _read(inventory,path,"",false) if dir.file_exists(PRIMARY) else {}
+	if current.get("version",-1) > Inventory.SAVE_VERSION: return _refuse_newer()
+	if not current.has("state"):
+		if not dir.file_exists(PRIMARY):
+			revision = ""
+			return ERR_FILE_NOT_FOUND
+		# An active journal must surface external replacement instead of
+		# destroying competing writes; recovery starts from a cold store.
+		if not revision.is_empty() and current.is_empty(): return ERR_FILE_CORRUPT
+		if not _claim(dir): return ERR_BUSY
+		var result := _recover_locked(inventory,path)
+		_release(dir)
+		if result != OK or _backup_read_only: return result
+		current = _read(inventory,path,"",false)
+		if not current.has("state"): return ERR_FILE_CORRUPT
 	if current.version == 17:
 		# Publish under the usual writer lock using the original file digest.
 		# A failed or competing write leaves the caller and old file intact.
@@ -166,12 +306,16 @@ func load_into(inventory: Inventory) -> Error:
 		if result != OK:
 			revision = prior_revision
 			return result
-		return OK if inventory.restore(current.state) else ERR_FILE_CORRUPT
+		if not inventory.restore(current.state): return ERR_FILE_CORRUPT
+		if recovery_outcome.is_empty(): recovery_outcome = "loaded"
+		return OK
 	if not inventory.restore(current.state):
 		return ERR_FILE_CORRUPT
 	revision = current.revision
+	committed_state = inventory.snapshot()
 	_verified_file_sha = FileAccess.get_sha256(path)
 	_verified_payload_revision = current.revision
+	if recovery_outcome.is_empty(): recovery_outcome = "loaded"
 	return OK
 
 ## True when another writer has replaced the journal since this store last
@@ -228,6 +372,7 @@ func _owner_alive(pid: int) -> bool:
 	return OS.execute("kill", PackedStringArray(["-0", str(pid)])) == 0
 
 func commit(inventory: Inventory) -> Error:
+	if _backup_read_only: return ERR_FILE_NO_PERMISSION
 	if not _safe():
 		return ERR_UNAUTHORIZED
 	var dir := DirAccess.open(directory)
@@ -241,22 +386,31 @@ func commit(inventory: Inventory) -> Error:
 		result = locked.remove("inventory.stage")
 	if result == OK:
 		result = _write_locked(inventory)
+	_release(dir)
+	return result
+
+func _release(dir: DirAccess) -> void:
+	var locked := DirAccess.open(directory.path_join(LOCK))
+	if locked:
+		for stage in ["inventory.stage","copy.stage"]:
+			if locked.file_exists(stage) or locked.is_link(stage): locked.remove(stage)
 	dir.remove(LOCK.path_join("owner-" + str(OS.get_process_id())))
 	dir.remove(LOCK)
-	return result
 
 func _write_locked(inventory: Inventory) -> Error:
 	var path := directory.path_join(PRIMARY)
 	var previous_revision := ""
-	if FileAccess.file_exists(path):
+	var previous_primary := FileAccess.file_exists(path)
+	var observed_sha := FileAccess.get_sha256(path) if previous_primary else ""
+	if previous_primary:
 		# Compare the complete on-disk file with the last byte-verified stage.
 		# A changed primary always takes the checksum and stale-writer path.
-		if not _verified_file_sha.is_empty() and FileAccess.get_sha256(path) == _verified_file_sha:
+		if not _verified_file_sha.is_empty() and observed_sha == _verified_file_sha:
 			previous_revision = _verified_payload_revision
 		else:
 			var current := _read(inventory,path,revision)
-			if current.is_empty():
-				return ERR_FILE_CORRUPT
+			if current.get("version",-1) > Inventory.SAVE_VERSION: return _refuse_newer()
+			if not current.has("revision"): return ERR_FILE_CORRUPT
 			previous_revision = current.revision
 	if previous_revision != revision:
 		return ERR_BUSY
@@ -264,6 +418,8 @@ func _write_locked(inventory: Inventory) -> Error:
 	if not pending.configure(inventory.configured_costs) or not pending.restore(inventory.snapshot()):
 		return ERR_INVALID_DATA
 	var snapshot := pending.snapshot()
+	# Keep historical number spelling, whitespace and compression on a no-op.
+	if not revision.is_empty() and snapshot == committed_state: return OK
 	var payload := _encode_snapshot(snapshot)
 	var digest := payload.sha256_text()
 	if revision == digest:
@@ -274,6 +430,7 @@ func _write_locked(inventory: Inventory) -> Error:
 	var stage := directory.path_join(LOCK).path_join("inventory.stage")
 	var envelope := JSON.stringify({"format":1,"sha256":digest,"payload":payload})
 	var file: FileAccess
+	if envelope.to_utf8_buffer().size() > MAX_BYTES: return ERR_OUT_OF_MEMORY
 	var compressed := envelope.length() >= COMPRESS_AT
 	if compressed:
 		file = FileAccess.open_compressed(stage, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
@@ -294,8 +451,26 @@ func _write_locked(inventory: Inventory) -> Error:
 		return error
 	# The rename and the sha/revision it publishes are one step for any
 	# main-thread disk_revision_changed() check.
+	var dir := DirAccess.open(directory)
+	if dir.file_exists(PRIMARY) != previous_primary or (previous_primary and FileAccess.get_sha256(path) != observed_sha):
+		return _refuse_newer() if _payload_version(path) > Inventory.SAVE_VERSION else ERR_BUSY
+	if dir.is_link(BACKUP): error = ERR_UNAUTHORIZED
+	elif dir.file_exists(BACKUP) and (not previous_primary or _last_backup_sha.is_empty() or FileAccess.get_sha256(directory.path_join(BACKUP)) != _last_backup_sha):
+		var previous_backup := _read(inventory,directory.path_join(BACKUP),"",false)
+		if previous_backup.get("version",-1) > Inventory.SAVE_VERSION: error = _refuse_newer()
+		elif not previous_primary or not previous_backup.has("state"): error = _preserve_locked(directory.path_join(BACKUP))
+	if error == OK:
+		error = _copy_locked(path if previous_primary else stage,BACKUP)
+		if error == OK: _last_backup_sha = FileAccess.get_sha256(directory.path_join(BACKUP))
+	if error != OK:
+		DirAccess.remove_absolute(stage)
+		return error
 	_publish.lock()
-	error = DirAccess.rename_absolute(stage, path)
+	if dir.file_exists(PRIMARY) != previous_primary or (previous_primary and FileAccess.get_sha256(path) != observed_sha):
+		error = ERR_BUSY
+	else:
+		error = DirAccess.rename_absolute(stage, path)
+	if error == OK and FileAccess.get_sha256(path) != stage_sha: error = ERR_FILE_CORRUPT
 	if error == OK:
 		if OS.is_debug_build() and publish_probe.is_valid(): publish_probe.call()
 		_verified_file_sha = stage_sha
