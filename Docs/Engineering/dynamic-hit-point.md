@@ -18,7 +18,7 @@ The field worker asks for one contact on the live resource mesh when selecting a
 
 The solver intersects horizontal rays against real triangles, starting with the highest comfortable slice within the transformed bounds. It tries the centre line and two pairs of offset rays for irregular banks. It selects the nearest reachable intersection at the highest admitted slice, respecting the resource distance and facing gates, measured arm length, elbow bend, held tool lever and available shoulder drop. The finite low-target allowance applies below 0.45 m. Normals use the inverse transpose so nonuniform mesh scaling preserves direction. The fixed orbital tool length and visual scale are inputs (0.95 m and 0.50).
 
-The forester and companion retain their timing and receive the solved point for the contact beat. The companion directs its shaft toward its own shoulders, keeps its untethered guard within arm reach, and follows through across rounded rock after contact. The lead's existing orbital contact uses geometry sweeps; the lead-rig test checks the solver envelope without moving or resizing the orbit.
+The forester and companion retain their timing and receive the solved point for the contact beat. The companion directs its shaft toward its own shoulders, keeps its untethered guard within arm reach, and follows through across rounded rock after contact. At the start of a turn the visible companion samples both sole heights and keeps the lower boot planted for the first step. The route keeps its heading, step duration and original 0.12 m correction cap. The lead's existing orbital contact uses geometry sweeps; the lead-rig test checks the solver envelope without moving or resizing the orbit.
 
 ## Verification
 

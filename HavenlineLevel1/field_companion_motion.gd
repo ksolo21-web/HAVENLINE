@@ -18,6 +18,7 @@ var last_contact := &""
 var character_kit: Dictionary
 var pivot_boots: Array[Transform3D] = []
 var pivot_toes: Array[Transform3D] = []
+var pivot_support := -1
 
 func bind(world: Node3D, worker: Node3D) -> bool:
 	actor = worker
@@ -37,6 +38,10 @@ func start_frame() -> void:
 	if actor.forester_gait.pivot_elapsed < 0.:
 		pivot_boots = [gait._boot_world(0), gait._boot_world(1)]
 		pivot_toes = [gait._toe_relative(0), gait._toe_relative(1)]
+		# The hidden forester's raised foot can be the tall rig's planted foot.
+		# Ground the turn on the lowest visible sole before the first step.
+		var heights: Vector2 = gait._heights()
+		pivot_support = 0 if heights.x < heights.y else 1
 
 func contact(action: StringName, at: Vector3) -> void:
 	last_contact = action
@@ -127,6 +132,9 @@ func advance(dt: float, job: String, landed: bool) -> void:
 	previous_feet = at
 	var steer = actor.forester_gait
 	if steer.pivot_frame and not pivot_boots.is_empty():
+		if pivot_support >= 0:
+			steer.pivot_first = 1 - pivot_support
+			pivot_support = -1
 		var step_length: float = steer.PIVOT_STEP
 		var elapsed: float = steer.pivot_elapsed if steer.pivot_elapsed >= 0. else 2. * step_length
 		gait.follow_pivot(pivot_boots, pivot_toes, steer.pivot_heading + steer.pivot_angle, steer.pivot_first, elapsed / step_length)
