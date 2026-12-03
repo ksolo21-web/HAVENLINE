@@ -183,10 +183,9 @@ func _ready() -> void :
 	encounters.setup(self)
 	access.load_preferences()
 	_apply_hud_scale()
-	# Older ledgers reject registry entries beyond their configured receipt set.
-	# Keep those profiles playable until the wider receipt format is supported.
 	if not inventory.configure(Progress.Levels.campaign_offers()):
-		inventory.configure(Progress.offers())
+		push_error("Invalid campaign offer ledger")
+		return
 	persist_requested = true
 	if not field_save.configure(OS.get_cmdline_user_args()):
 		persist_blocked = true
@@ -213,6 +212,8 @@ func _ready() -> void :
 	tracks.register_actor(actor, "human", 1.0, player_wardrobe.boot_contacts)
 	add_child(carry)
 	carry.setup(inventory, actor, FieldArt.take, opening_hud.objective, opening_hud.quality)
+	carry.product_shelf_position = func(kind: String) -> Vector3:
+		return settlement_loop.conveyors.shelf_position(kind)
 	carry.travel_clear = Callable(field_env, "travel_clear")
 	add_child(depot)
 	depot.install(self)
@@ -1121,7 +1122,8 @@ func _landed(kind: String, dest: String) -> void :
 			present_character_contact(&"deposit", depot.apron.global_position)
 		_:
 			var at: Vector3 = carry.receivers[dest].global_position
-			_event("spend_" + kind, at)
+			var spend_sound: String = {"planks": "wood", "blocks": "stone"}.get(kind, kind)
+			_event("spend_" + spend_sound, at)
 
 
 			if inventory.complete(dest):
@@ -1442,8 +1444,8 @@ func _refresh_hud_field(danger: bool) -> void :
 			hint = "All camp purchases complete."
 		for id in inventory.costs:
 			if id in Progress.STORAGE or not inventory.offer_open(id): continue
-			var anchor: Node3D = carry.receivers[id]
-			if anchor.is_visible_in_tree() and Reach.plot_distance(anchor, actor.position) <= Reach.NEAR:
+			var anchor: Node3D = carry.receivers.get(id)
+			if is_instance_valid(anchor) and anchor.is_visible_in_tree() and Reach.plot_distance(anchor, actor.position) <= Reach.NEAR:
 				hint = build_hint(id)
 		if depot.apron.visible and (depot.at_apron(actor.position) or depot.at_loading_area(actor.position) or (depot.upgrade_mark.visible and depot.on_upgrade_side(actor.position))): hint = depot.hint()
 	if settlement_loop and not persist_blocked and reset_time <= 0:
