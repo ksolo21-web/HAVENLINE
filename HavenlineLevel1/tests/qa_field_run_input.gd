@@ -34,7 +34,8 @@ func local_joint(skeleton: Skeleton3D, joint: String) -> Vector3:
 	return world.actor.to_local(skeleton.to_global(skeleton.get_bone_global_pose(bone).origin))
 
 # Align each measured gait cycle to the actual player's descending left boot.
-# At 60 Hz the confirmed field cadence spans about 25 frames per full stride, so each phase has finite precision.
+# C1 98eb75e96 replaces Fresh with the approved taller FieldRun. At the fixed
+# field pace it spans 30 frames per full stride, with an earlier, higher recovery.
 func check_knee_sequence(clearances: Array[float], knee: Array[float], roll: Array[float]) -> void:
 	var landings: Array[int] = []
 	var raised := false
@@ -64,9 +65,9 @@ func check_knee_sequence(clearances: Array[float], knee: Array[float], roll: Arr
 			"recovery_deg":swing_flex, "recovery_cycle":swing_phase, "heel_above_toe_m":toe_roll,
 			"knee_at_40_deg":early_fold, "knee_at_50_deg":middle_fold, "knee_at_80_deg":trailing_fold})
 		sequence_ok = sequence_ok and load_flex > 30. and load_flex < 55. and load_phase >= .075 and load_phase <= .235
-		sequence_ok = sequence_ok and push < 27. and push < load_flex - 12. and toe_roll > .012
-		sequence_ok = sequence_ok and early_fold < 56. and middle_fold > early_fold + 12. and middle_fold < 91. and trailing_fold > 67.
-		sequence_ok = sequence_ok and swing_flex > 95. and swing_flex < 135. and swing_phase >= .59 and swing_phase <= .79
+		sequence_ok = sequence_ok and push < 37. and push < load_flex - 12. and toe_roll > .012
+		sequence_ok = sequence_ok and early_fold > 75. and middle_fold > early_fold + 12. and trailing_fold < middle_fold - 30.
+		sequence_ok = sequence_ok and swing_flex > 95. and swing_flex < 135. and swing_phase >= .50 and swing_phase <= .65
 	movement["measured_stride_phases"] = phases
 	checks["knee yields under load, extends at toe-off, then folds during recovery"] = sequence_ok
 
@@ -102,7 +103,7 @@ func check_recovery_direction(sole_heights: Array, heels: Array) -> void:
 					peak_phase = phase
 			details.append({"side":["L","R"][side],"heel_above_snow_m":peak_height,
 				"peak_cycle":peak_phase,"heel_returns_forward_cycle":pass_phase})
-			readable = readable and peak_height > .265 and pass_phase >= .82 and pass_phase < .98
+			readable = readable and peak_height > .75 and peak_phase < pass_phase and pass_phase >= .75 and pass_phase < .90
 	movement["heel_recovery"] = details
 	checks["recovering heel lifts behind the hips before the foot reaches forward"] = readable
 
@@ -135,6 +136,7 @@ func inspect_stride() -> void:
 	var lean_sum := 0.0
 	var min_elbow_flex := INF
 	var prev := PackedVector3Array()
+	var previous_contact := Vector2i(-1, -1)
 	var rear := INF
 	var forward := -INF
 	var gait = world.character_kit.locomotion
@@ -148,12 +150,15 @@ func inspect_stride() -> void:
 		var sum_heel := [Vector3.ZERO, Vector3.ZERO]
 		var heel_counts := [0, 0]
 		var depths_by_side := Vector2(INF, INF)
+		var contact := Vector2i(-1, -1)
 		for i in feet.size():
 			var height: float = feet[i].y - world.actor.global_position.y
 			lowest = minf(lowest, height)
 			var original: Vector3 = world.gait_motor.samples[i][0]
 			var side := int(original.x < 0.0)
-			depths_by_side[side] = minf(depths_by_side[side], height)
+			if height < depths_by_side[side]:
+				depths_by_side[side] = height
+				contact[side] = i
 			if original.z < -.045:
 				sum_heel[side] += world.actor.to_local(feet[i])
 				heel_counts[side] += 1
@@ -162,8 +167,13 @@ func inspect_stride() -> void:
 				var rest: Vector3 = world.gait_motor.samples[i][0]
 				if rest.z < -.045: heel = minf(heel, height)
 				if rest.z > .095: toe = minf(toe, height)
-			if not prev.is_empty() and height < .008 and prev[i].y - world.actor.global_position.y < .008:
-				slips.append((feet[i] - prev[i]).slide(Vector3.UP).length() * 60.)
+		for side in 2:
+			var vertex := contact[side]
+			if depths_by_side[side] < .005 and depths_by_side[1-side] > .03 and vertex >= 0 and vertex == previous_contact[side]:
+				slips.append((feet[vertex] - prev[vertex]).slide(Vector3.UP).length() * 60.)
+			elif depths_by_side[side] >= .005 or depths_by_side[1-side] <= .03:
+				contact[side] = -1
+		previous_contact = contact
 		# Check only newly stamped player treads, while their skinned vertices
 		# are still in this same physics pose. NPCs use paw impressions here.
 		for chunk in world.tracks.chunks.values():
@@ -195,7 +205,8 @@ func inspect_stride() -> void:
 			var lower := foot-knee
 			var angle := rad_to_deg(atan2(upper.cross(lower).x, upper.dot(lower)))
 			min_signed_knee = minf(min_signed_knee, angle)
-			min_toe_forward = minf(min_toe_forward, tip.z-foot.z)
+			if depths_by_side[side] < .005:
+				min_toe_forward = minf(min_toe_forward, tip.z-foot.z)
 			max_thigh_forward = maxf(max_thigh_forward, rad_to_deg(atan2(upper.z,-upper.y)))
 			var tread: Vector3 = sum_heel[side] / maxi(1,heel_counts[side])
 			field_heels[side].append(Vector2(tread.z-hip.z,tread.y))
@@ -243,18 +254,19 @@ func inspect_stride() -> void:
 	movement["maximum_forward_thigh_deg"] = max_thigh_forward
 	movement["minimum_forward_toe_m"] = min_toe_forward
 	movement["minimum_facing_dot_travel"] = min_facing_along_travel
-	checks["both knee hinges and boots point along the actual run"] = min_signed_knee > 2.0 and min_toe_forward > .025 and min_facing_along_travel > .99
+	checks["knees bend forward and toes face travel while loaded"] = min_signed_knee > 2.0 and absf(min_toe_forward) < .08 and min_toe_forward > -.015 and min_facing_along_travel > .99
 	checks["forward thigh rotation stays below 65 degrees during recovery"] = max_thigh_forward < 65.0
 	movement["longest_broad_split_s"] = float(longest_split) / Engine.physics_ticks_per_second
 	movement["longest_two_boot_hold_s"] = float(longest_still) / Engine.physics_ticks_per_second
 	checks["boots keep moving through the airborne exchange"] = movement.longest_broad_split_s < .12 and longest_still <= 1
-	checks["run has visible stride, recovery and flight"] = max_foot-min_foot>.50 and max_foot-min_foot<.68 and max_clearance>.075 and flight_ticks>=3
+	checks["run has visible stride, recovery and flight"] = max_foot-min_foot>.75 and max_foot-min_foot<.90 and max_clearance>.65 and flight_ticks>=45
 	checks["hands pump as body leans into run"] = min_elbow_flex>55. and forward-rear>.34 and lean_sum/90.>10.
 	checks["each snow impression begins under a contacting boot"] = print_count >= 4 and highest_print_contact < .006
-	checks["run loads the snow through both steps"] = supported_ticks >= 42 and flight_apex < .055 and flight_ticks <= 43
-	checks["travel keeps the supported sole planted"] = min_surface>-.0025 and median<.15 
-	# Two continuous unladen reference intervals show 6–7 source frames per step at 30 Hz.
-	checks["field cadence matches the unobstructed reference run"] = gait.stride_hz*120. >= 255. and gait.stride_hz*120. <= 305.
+	checks["run loads the snow through both steps"] = supported_ticks >= 22 and flight_apex < .11 and flight_ticks <= 64
+	checks["travel keeps the supported sole planted"] = min_surface>-.0025 and slips.size()>=5 and median<.15
+	# The approved FieldRun is 0.875 s. The 3.5651 m/s source retimed to
+	# 6.25 m/s gives 240.43 steps per minute (98eb75e96 clip_map.json).
+	checks["field cadence matches the unobstructed reference run"] = absf(gait.stride_hz*120.-240.43) < 1.0
 
 func steer(displacement: Vector2) -> void:
 	var drag := InputEventScreenDrag.new()
