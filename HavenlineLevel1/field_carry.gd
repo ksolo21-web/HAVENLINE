@@ -574,7 +574,7 @@ func contribute(id: String) -> bool:
 	if cooldown > 0 or not receivers.has(id) or not inventory.offer_open(id):
 		return false
 	var needs: = inventory.remaining(id)
-	for kind: String in needs:
+	for kind: String in Inventory.KINDS + inventory.Settlement.HAND_PRODUCTS.keys():
 		if needs.get(kind, 0) <= _outstanding(kind, id, false):
 			continue
 		for origin: String in [HAND, STOCK]:

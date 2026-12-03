@@ -15,7 +15,6 @@ var simulated := 0.0
 var directory := ""
 var failures: Array[String] = []
 var level_started := 0
-var tokens := 0
 var plan: Dictionary
 var spec: Dictionary
 var totals: Dictionary = {}
@@ -124,6 +123,9 @@ func enter_field() -> void:
 	Session._prime_headless_models(game.get_instance_id())
 	game.set_physics_process(false)
 	game.carry.set_physics_process(false)
+	# Drive deferred lane rebuilds with the same fixed simulation clock as the
+	# calls to advance(). The scenario suppresses automatic physics callbacks.
+	game.settlement_loop.conveyors.frame_clock = func() -> int: return roundi(simulated / DT)
 	require(not game.persist_blocked,"live slot opened")
 
 
@@ -158,10 +160,86 @@ func verify_checkpoint(name: String) -> void:
 	require(JSON.stringify(expected,"",true) == JSON.stringify(disk_state(),"",true),"cold reader leaves published state identical")
 
 func collect(kind: String, amount: int) -> void:
-	for n in amount:
-		tokens+=1
-		if not require(game.inventory.collect("qa-%d-%s-%d"%[level,phase,tokens],kind),"earned raw input "+kind):return
-	game.carry.sync()
+	var target := stock(kind) + amount
+	while stock(kind) < target:
+		var before := stock(kind)
+		if kind == "meat":
+			hunt()
+		else:
+			harvest(kind)
+		if not require(stock(kind) > before, "gathered a native " + kind + " drop"):
+			return
+
+func harvest(kind: String) -> void:
+	var source: Node3D = game.resource_tree if kind == "wood" else game.resource_rock
+	var id: String = source.get_meta("field_source_id")
+	var waiting: float = game.lifecycle.cooling.get(id, 0.0)
+	if waiting > 0.0:
+		game.lifecycle.advance(waiting)
+		simulated += waiting
+	var feet := source.global_position + Vector3.RIGHT * 1.5
+	feet.y = 0.0
+	place(feet)
+	for strike in (3 - int(source.strikes)):
+		# Dispatch an already-confirmed player contact through the shipping
+		# depletion path. The normal strike strength and yield still apply.
+		if not require(game._verified_resource_contact(source, feet, source.global_position + Vector3.UP * 0.9), "native " + kind + " strike"):
+			return
+		for tick in (ceili(source.CONTACT_COOLDOWN / DT) + 1):
+			if kind == "wood":
+				source.advance(DT, feet, float(game.layout.actor_radius))
+			else:
+				source.advance(DT)
+			simulated += DT
+	if kind == "wood":
+		for tick in 180:
+			if source.phase == "ready_to_credit":
+				game._credit_tree(source)
+				break
+			source.advance(DT, feet, float(game.layout.actor_radius))
+			simulated += DT
+	gather_drops(kind)
+
+func hunt() -> void:
+	var victim: Node3D
+	for candidate in game.enemies:
+		if candidate.hp > 0 and not candidate.raid_member:
+			victim = candidate
+			break
+	if victim == null:
+		for candidate in game.enemies.duplicate():
+			if candidate.hp <= 0 and not candidate.raid_member:
+				game.encounters._remove(candidate)
+		var waiting: float = game.encounters.remaining
+		place(Vector3(32, 0, 32))
+		game.encounters.advance(waiting)
+		simulated += waiting
+		for candidate in game.enemies:
+			if candidate.hp > 0 and not candidate.raid_member:
+				victim = candidate
+				break
+	if not require(is_instance_valid(victim), "ambient wave supplied a huntable wolf"):
+		return
+	place(victim.global_position + Vector3.RIGHT * 1.4)
+	while victim.hp > 0:
+		if not require(victim.take_swirl_hit(victim.last_turn + 1), "native single-point wolf hit"):
+			return
+		simulated += 0.18
+	gather_drops("meat")
+
+func gather_drops(kind: String) -> void:
+	for token: String in game.drops.keys():
+		if not game.drops.has(token) or game.drops[token].kind != kind: continue
+		place(game.drops[token].at)
+		for tick in 50:
+			game.simulation_time += DT
+			game._step_drops(DT)
+			game.carry.advance(DT)
+			simulated += DT
+			if game.inventory.collected.has(token): break
+	for tick in 20:
+		game.carry.advance(DT)
+		simulated += DT
 
 func stock(kind: String) -> int:
 	var book=game.inventory
@@ -213,8 +291,11 @@ func pay(item: Dictionary, partial := false) -> void:
 		var count := int(due[kind])-int(previous.get(kind,0))
 		if partial:count = mini(count,20 if level==5 else 1) if kind=="wood" else 0
 		expected[kind]=int(previous.get(kind,0))+count
-		if kind in RAW:collect(kind,maxi(0,count-stock(kind)))
-		else: produce_goods(kind,count)
+		if kind not in RAW: produce_goods(kind,count)
+	# Production can consume ore and timber before the shipment takes off.
+	# Gather each raw payment after finishing the construction goods.
+	for kind: String in due:
+		if kind in RAW: collect(kind,maxi(0,int(expected[kind])-int(previous.get(kind,0))-stock(kind)))
 		consumed[kind]=stock(kind)
 	if not failures.is_empty():return
 	if id!="survivor_plot":
@@ -225,16 +306,19 @@ func pay(item: Dictionary, partial := false) -> void:
 		require(before_rejected==inventory_state(),"rejected offers cannot debit stock")
 	leave_pad()
 	place(receiver(id))
-	var limit:=180
-	for amount in due.values():limit+=int(amount)*60
-	for t in limit:
-		if bill_paid(id,expected):break
-		if id=="survivor_plot":
-			game.settlement_loop.works.advance(DT)
-			game.carry.advance(DT)
-			simulated+=DT
-		else:pad_tick()
-		if game.persist_blocked:break
+	if partial and id.begins_with("L"):
+		deliver_partial_wood(id, int(expected.wood))
+	else:
+		var limit:=180
+		for amount in due.values():limit+=int(amount)*60
+		for t in limit:
+			if bill_paid(id,expected):break
+			if id=="survivor_plot":
+				game.settlement_loop.works.advance(DT)
+				game.carry.advance(DT)
+				simulated+=DT
+			else:pad_tick()
+			if game.persist_blocked:break
 	if not require(bill_paid(id,expected),"%s paid exactly %s (observed %s)"%[id,expected,paid(id)]):return
 	for kind: String in due:
 		var delta := int(expected[kind])-int(previous.get(kind,0))
@@ -244,6 +328,25 @@ func pay(item: Dictionary, partial := false) -> void:
 	require(game.inventory.settlement.survivor_paid if id=="survivor_plot" else game.inventory.complete(id),"purchased "+id)
 	if id==game.Progress.HEARTH:
 		for i in 90:pad_tick()
+
+func deliver_partial_wood(id: String, target: int) -> void:
+	var carry = game.carry
+	var distance: float = game.Reach.payment_distance(carry.receivers[id], game.actor.global_position, game.layout.actor_radius)
+	if not require(distance <= game.context.NEAR and game.inventory.offer_open(id), "partial payment visits an open physical pad"):
+		return
+	# The scenario interrupts this shipment after an exact number of wood
+	# parcels. Use the live sender and landing path with the other stock idle.
+	while int(paid(id).wood) < target:
+		var before := int(paid(id).wood)
+		var source: String = carry.HAND if carry.available_to_station("wood") > 0 else carry.STOCK
+		if not require(carry._send("wood", source, id, 0), "launched one wood parcel to " + id):
+			return
+		for tick in 60:
+			carry.advance(DT)
+			simulated += DT
+			if int(paid(id).wood) != before: break
+		if not require(int(paid(id).wood) == before + 1, "partial parcel landed exactly once"):
+			return
 
 func produce(raw: String, amount: int) -> void:
 	if amount<=0:return
@@ -311,26 +414,42 @@ func check_crew() -> void:
 	require(had_distinct_jobs and crew.receipts.size()==receipts_before+1 and token in crew.receipts,"independent hauler deposited original loose log once")
 	require(not second.deliver_hauler_receipt(token) and token not in journal.worker_receipts,"duplicate hauler receipt rejected")
 
+func find_wood_disconnect() -> Dictionary:
+	var layout = game.camp_layout
+	var network = game.settlement_loop.conveyors.network
+	var court: Rect2 = layout.bounds().grow(-.245)
+	for id: String in ["storage_wood", "saw_bench"]:
+		var home: Vector2 = layout.center(id)
+		var terminals: Array[PackedVector3Array] = network._terminals("wood", network.DECK.wood)
+		var stub: Vector3 = terminals[0 if id == "storage_wood" else 1][-1]
+		var offset := Vector2(stub.x, stub.z) - home
+		for z in range(ceili(court.position.y * 4), floori(court.end.y * 4) + 1):
+			for x in range(ceili(court.position.x * 4), floori(court.end.x * 4) + 1):
+				var at := Vector2(x,z) * .25
+				if at == home or court.has_point(at + offset): continue
+				if layout.reason(id, at).is_empty(): return {"id":id,"at":at,"home":home}
+	# A newly placed building can also block an in-bounds rail port without
+	# blocking the physical walking route. Preview the real single-lane planner.
+	for id: String in ["storage_wood", "saw_bench"]:
+		var home: Vector2 = layout.center(id)
+		for z in range(ceili(court.position.y), floori(court.end.y) + 1):
+			for x in range(ceili(court.position.x), floori(court.end.x) + 1):
+				var at := Vector2(x,z)
+				if at == home or not layout.reason(id, at).is_empty(): continue
+				layout._apply(id, at)
+				var planned: Dictionary = network._plan(["wood"], ["wood"], network._boxes(), court)[0]
+				layout._apply(id, home)
+				if not planned.has("wood"): return {"id":id,"at":at,"home":home}
+	return {}
+
 func check_supply_line() -> void:
-	var layout=game.camp_layout
-	var belt=game.settlement_loop.conveyors
-	var journal:Dictionary=game.inventory.settlement
-	var home:Vector2=layout.center("storage_wood")
-	var bounds:Rect2=layout.bounds()
+	var layout = game.camp_layout
+	var belt = game.settlement_loop.conveyors
+	var journal: Dictionary = game.inventory.settlement
 	belt.refresh_paths()
-	var port:Vector3=belt.network._warehouse("wood",false,belt.network.DECK.wood)[-1]
-	var offset:=Vector2(port.x,port.z)-home
-	var side:=bounds.position.x if offset.x<0. else bounds.end.x
-	var move:=Vector2.INF
-	for ix in 14:
-		var x:=snappedf(side+signf(-offset.x)*(1.50+ix*.125),.25)
-		for iz in range(1,ceili(bounds.size.y*2)):
-			var proposed:=Vector2(x,snappedf(bounds.position.y+iz*.5,.25))
-			if not bounds.grow(-.245).has_point(proposed+offset) and layout.reason("storage_wood",proposed).is_empty():
-				move=proposed
-				break
-		if move.is_finite(): break
-	if not require(move.is_finite(),"found a legal move disconnecting the wood outlet"):return
+	place(Vector3(62,0,62))
+	var broken := find_wood_disconnect()
+	if not require(not broken.is_empty(), "found a legal move disconnecting the wood lane"): return
 	collect("wood",1)
 	require(game.inventory.deposit("wood"),"stocked one log")
 	place(Vector3(62,0,62))
@@ -342,11 +461,12 @@ func check_supply_line() -> void:
 	require(journal.line_load.wood==1,"one wood bundle dispatched")
 	var progress:float=journal.line_progress.wood
 	var shelf:int=game.inventory.stored.wood
-	require(layout.relocate("storage_wood",move),"player moved storehouse to disconnect the port")
+	require(layout.relocate(broken.id,broken.at),"player relocated a building to disconnect the port")
 	belt.refresh_paths()
+	require(belt.paths.wood.is_empty(), "wood route is physically disconnected")
 	for tick in 120: belt.advance(DT)
 	require(journal.line_load.wood==1 and is_equal_approx(progress,journal.line_progress.wood) and shelf==int(game.inventory.stored.wood),"disconnected bundle paused with no extra debit")
-	require(layout.relocate("storage_wood",home),"player returned storehouse to previous position")
+	require(layout.relocate(broken.id,broken.home),"player restored the building to its previous position")
 	belt.refresh_paths()
 	for tick in 1800:
 		belt.advance(DT)
@@ -479,7 +599,7 @@ func play(stage: String) -> void:
 	verify_checkpoint(checkpoint)
 	if level==5:
 		require(book.remaining("L5_project_1")=={"wood":36,"stone":42,"meat":17,"planks":3,"blocks":2},"20-wood partial pledge kept precise balance")
-		require(book.remaining("L5_project_2")==spec["items"][1].bill,"neighbor pad received no credit")
+		require(wire(book.remaining("L5_project_2"))==spec["items"][1].bill,"neighbor pad received no credit")
 	var prior: Dictionary=json_at(result_path)
 	totals=prior.bill
 	simulated=float(prior.seconds)
