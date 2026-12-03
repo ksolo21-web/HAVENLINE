@@ -50,7 +50,7 @@ def inspect(apk, manifest, certificate, expected_cert, version, code, needs_leve
     require(attributes.get("versionName") == version and attributes.get("versionCode") == str(code),
             "incorrect packaged version")
     require("android.permission.INTERNET" not in manifest, "unexpected INTERNET permission")
-    sdk = [re.search(rf"^{label}:'(\d+)'$", manifest, re.M) for label in ("sdkVersion", "targetSdkVersion")]
+    sdk = [re.search(rf"^{label}:'(\d+)'$", manifest, re.M) for label in ("(?:minSdkVersion|sdkVersion)", "targetSdkVersion")]
     require(all(sdk), "missing SDK levels")
     digests = re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)$", certificate, re.M)
     require([item.lower() for item in digests] == [expected_cert], "unexpected signing certificate")

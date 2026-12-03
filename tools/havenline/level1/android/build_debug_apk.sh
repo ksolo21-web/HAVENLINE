@@ -8,6 +8,9 @@ if [[ ${1:-} != --isolated ]]; then
     ANDROID_HOME="$ANDROID_HOME" GITHUB_RUN_NUMBER="${GITHUB_RUN_NUMBER:-1}" \
     bash "$0" --isolated
 fi
+export PATH="$JAVA_HOME/bin:$PATH"
+java_version=$(java --version)
+[[ $java_version =~ ^(openjdk|java)[[:space:]]17[.] ]] || { echo 'Java 17 is required.' >&2; exit 1; }
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 project=HavenlineLevel1
@@ -36,12 +39,17 @@ sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/;s/^version\/name=.
 godot_bin=$(command -v godot)
 python3 "$project/tools/hydrate_assets.py"
 run_engine() {
-  local step=$1
+  local step=$1 limit=10m
+  [[ $step != boot ]] || limit=90s
   shift
   # Suppress verbose tool output and all signing diagnostics; expose only stage status.
-  if ! timeout 10m "$godot_bin" --headless --audio-driver Dummy "$@" >"$scratch/engine.log" 2>&1 ||
+  if ! timeout "$limit" "$godot_bin" --headless --audio-driver Dummy "$@" >"$scratch/engine.log" 2>&1 ||
      grep -Eq '^(ERROR:|SCRIPT ERROR|Parse Error)' "$scratch/engine.log"; then
     echo "$step failed (engine exit or diagnostic)." | tee -a "$out/reports/build.log"
+    return 1
+  fi
+  if [[ $step == boot ]] && ! grep -Fxq CI_FRAME_300 "$scratch/engine.log"; then
+    echo "Game exited before the 300-frame checkpoint." | tee -a "$out/reports/build.log"
     return 1
   fi
   echo "$step passed." | tee -a "$out/reports/build.log"
@@ -58,8 +66,11 @@ start=$SECONDS
 run_engine apk --path "$project" --export-debug 'Android CI Debug' "$out/level1.apk"
 elapsed=$((SECONDS-start))
 run_engine pack --path "$project" --export-pack 'Android CI Debug' "$scratch/review.pck"
-# A clean directory prevents fallback to the source tree.
-(cd "$scratch" && run_engine boot --main-pack "$scratch/review.pck" --fixed-fps 60 --quit-after 300)
+# Launch the pack's configured main scene. The external timer emits the same
+# window close signal as a player after 5 seconds at a fixed 60 FPS.
+cp "$support/smoke_close.tscn" "$scratch/smoke_close.tscn"
+printf '%s\n' '[autoload]' 'SmokeClose="res://smoke_close.tscn"' > "$scratch/override.cfg"
+(cd "$scratch" && run_engine boot --main-pack "$scratch/review.pck" --fixed-fps 60)
 python3 "$support/verify_level1_apk.py" "$out/level1.apk" --project "$project" \
   --tools "$ANDROID_HOME/build-tools/35.0.1" --cert "$scratch/debug.der" --sha "$sha" --code "$GITHUB_RUN_NUMBER" \
   --report "$out/reports/apk-report.json" | tee "$out/reports/verify.log"

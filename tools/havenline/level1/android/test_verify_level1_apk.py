@@ -13,7 +13,7 @@ class PackageTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.apk = Path(temporary.name) / "fixture.zip"
         self.manifest = (f"package: name='{PACKAGE}' versionCode='8' versionName='v'\n"
-                         "sdkVersion:'24'\ntargetSdkVersion:'35'\n")
+                         "minSdkVersion:'24'\ntargetSdkVersion:'35'\n")
         self.sha = "c" * 64
         self.cert = "Signer #1 certificate SHA-256 digest: " + self.sha
         name, scene = b"application/run/main_scene", b"res://field_opening.tscn"
