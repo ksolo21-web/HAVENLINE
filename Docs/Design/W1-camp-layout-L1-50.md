@@ -37,3 +37,18 @@ The garage and truck are bought at L27. The garage bill is 30 wood, 20 stone, 12
 | Q11 | L9 bridge and all belts after L9 | Confirm native bridge geometry, future belt routes, storehouse port access and fittings. |
 
 The storehouse remesh, crew lean-to, lantern posts and axe rack remain separate art follow-ups.
+
+## Fixed geometry and clash decisions
+
+Fixed proposal coordinates are the counter `(2.80, -9.00)`, cooker `(0.86, -6.20)`, drill `(-7.85, -1.55)`, second survivor `(1.90, 4.70)`, and storehouse SITE `(-3.05, -3.45)`. The selected Godot base independently reports cooker `(0.55, -6.20)` and drill `(-7.00, -1.55)`, and `setup_hauler()` uses the depot apron for the second survivor. The proposal uses the brief's fixed coordinates. The hearth, storehouse, cooker, saw, drill, watchtower and counter are movable by the player. These coordinates are defaults for the design; existing save transforms keep their runtime meaning.
+
+Forge's west/east shell faces are −5.55/−0.55 and its rear/door faces are −5.70/−1.20. The +Z door is 1.65 m wide and 2.12 m high. It clears a 1.40 m path and the 1.90 m high, 0.31 m radius actor on a level approach. The reshaped GLB roof envelope is approximately X −5.78 to −0.32 and Z −5.96 to −0.91, with a maximum height of 3.57 m including the connected roof. The roof projection participates in planar clearance.
+
+| Clash | Evidence and proposed resolution |
+| --- | --- |
+| Storehouse apron | The 2.613 m-wide purchase bracket probes at 2.158 m deep on #143. At Z −1.18 its north edge is −2.26, overlapping the shell by 1.06 m. Move the apron lateral and south of the eave to leave the door axis clear. The Forge branch keeps the old apron constant. |
+| Existing court | Stage 1's north and west runs cross the shell. Stage 2 still clips it at X −5.50 and Z −5.50. Keep the original Stage 1 gate datum and treat the house as a Stage 2 purchase. Widen Stage 2 north and west, and carry the revised north provision forward as the camp expands. |
+| Cooker apron | The runtime cooker input apron is at `(-0.39, -5.04)` for the base cooker. Applying the fixed cooker offset puts it at `(-0.08, -5.04)` and still crosses the house. Separate the purchase platform and move the input approach east/south of the shell. |
+| Cooker body, blocking | The fixed 2.82 × 1.34 m body meets the house's east face at X −0.55 over 0.17 m of Z. Shell distance is 0.00 m and the projected eave overlaps. The smallest shell-only translation is 0.30 m east. A 0.53 m east translation to `(1.39, -6.20)` clears the rounded roof envelope too. These are separate proposals and require Compass approval. The layout keeps the fixed cooker location. |
+| Drill, saw and hearth | The fixed drill body has 0.96 m shell clearance and 0.73 m to the rounded eave. The base drill gives 0.11 m shell clearance. The saw body clears the eave by 0.63 m horizontally, but its approach needs a separate apron check. The hearth's measured envelope also participates. |
+| Garage/truck | The old payment spots are `(4.20,4.00)` and `(3.00,2.80)`. The runtime fence garage origin is `(5.85,5.40)`, yaw 180°, with truck parked at `(5.85,2.68)`. Reserve the measured garage and parked-truck site from L10 and put the L10 projects beside it so they can remain after L27. |
