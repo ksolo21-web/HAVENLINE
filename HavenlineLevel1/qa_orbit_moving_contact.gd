@@ -12,7 +12,15 @@ func run() -> void:
 		root.add_child(world)
 		await physics_frame
 		var target: Node3D = world.resource_tree if scenario == "walk" else world.resource_rock
-		var radius := 2.61
+		var kit = world.character_kit
+		var tool := "axe" if scenario == "walk" else "pickaxe"
+		kit.begin(tool)
+		# Use the displayed tip on the short axis so the moving route reaches
+		# the real mesh throughout the orbit instead of its former hidden reach.
+		var short_axis: Vector3 = kit.offset(PI * .5)
+		var tip: Vector3 = kit._tool_transform(Vector3.ZERO, short_axis) * kit.contact_geometry[tool].outer
+		var radius := tip.dot(short_axis.normalized())
+		kit.rest()
 		world.actor.global_position = target.global_position + Vector3.RIGHT * radius
 		var origin := Vector2(62,610)
 		var touch := InputEventScreenTouch.new()
