@@ -125,7 +125,7 @@ func enter_field() -> void:
 	game.set_physics_process(false)
 	game.carry.set_physics_process(false)
 	require(not game.persist_blocked,"live slot opened")
-	
+
 
 func place(at: Vector3) -> void:
 	game.actor.global_position = at
