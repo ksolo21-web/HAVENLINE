@@ -1,0 +1,7 @@
+# Level 11 coal: three harvests, one delivery
+
+Godot 4.7.2, exact automated #142 merge `2bd2f5eff37d2971fa5fa4f118c54b29ce9ecd78`, game tree `a37247866e4b5bac57306ed0f54675755675c8e0`. Started from the verified empty-energy earned Level 11 QA journal (SHA-256 `5624a48de4a17141838f335875b431339b9a86d5272adb3c1454dcf12a38a597`), without a truck. 31 assertions passed across two launches.
+
+The same streamed coal bank `world1/3/1/coal/0` yielded nine coal per harvest for three harvests. The first two cooldowns remained blocked at 4.99 seconds and released at five. Carrying never deposited during either repeat; all 27 fit. The native storehouse accepted 27 in one unload, and a cold restart kept 27 banked. The [merged bill](https://github.com/ksolo21-web/HAVENLINE/blob/c7749caf08782ef60b9bf2b00eb3a3816e540236/Data/levels/world1_l11_l50.json) asks for 21 coal; this witness covers quantity, not payment or Level 11 completion.
+
+Reproduce by copying the known journal and game-recognized marker into a new disposable QA profile. Run the adjacent Godot script with `--headless --fixed-fps 60 --audio-driver Dummy --path <imported HavenlineLevel1> --script <absolute script path> -- --l1-disposable-profile=<disposable profile>`; on the second process add `--coal-cold`. Keep XDG state isolated. The harness stages approach coordinates and calls the native verified contact dispatcher directly; it does not measure outbound or loaded return walking time, actual swings, or certify a final layout. No production data or game files changed.
