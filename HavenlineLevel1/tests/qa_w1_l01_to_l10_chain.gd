@@ -148,7 +148,9 @@ func record_checkpoint(name: String) -> void:
 	game._persist_world()
 	var saved := disk_state()
 	require(JSON.stringify(saved,"",true) == JSON.stringify(wire(inventory_state()),"",true),"published and live state agree")
-	require(write_text(directory.path_join(name),JSON.stringify(saved,"",true,true)),"checkpoint recorded")
+	var envelope:Variant=json_at(directory.path_join(Store.PRIMARY))
+	if not require(envelope is Dictionary and envelope.payload.sha256_text()==envelope.sha256,"durable payload checksum verified"):return
+	require(write_text(directory.path_join(name),envelope.payload),"checkpoint preserves exact production save payload")
 
 func verify_checkpoint(name: String) -> void:
 	var expected: Variant = json_at(directory.path_join(name))
