@@ -57,7 +57,7 @@ Forge's west/east shell faces are −5.55/−0.55 and its rear/door faces are �
 
 `w1_camp_layout_l01_l50.json` uses stable, typed catalogs. A level lists its cumulative IDs in each catalog. Resolve those IDs against the same file to read one level without replaying the preceding levels. Offer keys are `Lnn/loader_id`; each row retains the exact loader ID and links its payment pad and finished piece, where there is one. Geometry for shared pieces appears once. Decorative changes to an existing object link to that object or to the relevant perimeter; values pending art keep the named reservation and its source. The record total sums the ten reference lists. It includes approaches and paths as well as paid geometry.
 
-The active court gives the fence and opening geometry. The camp envelope includes outside service and project yards; the larger travel envelope includes deposits. Old fence stages remain in the history and their active runs change with the stage selector. Within L1 the court order is stage 1, 2 and 3 as the existing expansion purchases are earned. The L1 test measures the post-purchase camp using stage 3. The stage 1 gate centres are south `(0,4)` and east `(5,0)`; both have 2.40 m clear span through all applicable stages. Stage 2 moves the north and west walls to Z −7.50 and X −6.45. Stage 3 moves them to Z −10.75 and X −10.00 and moves the east and south runs to X 10.10 and Z 5.40. The west has separate 2.40 m saw and quarry entries. The added north work opening spans X −4.30 to −1.90. The active-court polygons are in the data.
+The active court gives the fence and opening geometry. The camp envelope includes outside service and project yards; the larger travel envelope includes deposits. Old fence stages remain in the history and their active runs change with the stage selector. Within L1 the court order is stage 1, 2 and 3 as the existing expansion purchases are earned. The L1 test measures the post-purchase camp using stage 3. The stage 1 gate centres are south `(0,4)` and east `(5,0)`; both have 2.40 m clear span through all applicable stages. Stage 2 moves the north and west walls to Z −7.50 and X −6.45. Stage 3 moves them to Z −10.75 and X −10.00 and moves the east and south runs to X 10.10 and Z 5.40. The west has separate 2.40 m saw and quarry entries. The added north work opening spans X −4.30 to −1.90. The added north work opening spans X −4.30 to −1.90. The active-court polygons are in the data.
 
 The validator uses continuous GEOS polygon clearance and connectivity. A conservative 0.70 m erosion of floor space checks the 1.40 m traveler corridor. Round corners use 32 segments per quadrant with 0.25 mm inflation. The polygons include measured bodies, roof projections for planar spacing, and conservative native bank samples for travel. A same-build payment/finished pair, installed truck within its garage, fence corner joints and a belt's named machine terminal are designed connections. The validator measures all unrelated pairs. The plot red crosses correspond to the same failures the command prints and reports by ID.
 
@@ -85,6 +85,7 @@ The validator uses continuous GEOS polygon clearance and connectivity. A conserv
 | L10 | 2 | fuel_canister_rack, truck_apron_crates, vehicle_bay | 245 | 3 walk / 2 crossing findings |
 
 
+
 ## Chunk 2 · L11–L20
 
 - Review the first generic yard, shared building pads, rail clearances, smokehouse and woodshed reservations, survivor 3 and counter lane 2.
@@ -106,11 +107,12 @@ The validator uses continuous GEOS polygon clearance and connectivity. A conserv
 | L20 | 14 | tower_visual_tier_1 | 719 | 3 walk / 2 crossing findings |
 
 
+
 ## Chunk 3 · L21–L30
 
 - Review the second project yard, the slate and metal district approaches and the greenhouse, workshop and cabin slots. The dry route to the selected slate bank stays south of the world river. The metal bank is `(-110.28,80.06)` in district `[-2,0]` with five metal banks. The slate bank is `(-136.59,-34.01)` in district `[-2,-1]` with two slate banks.
 - The L27 garage adds a south fence opening from X 3.40 to 8.30. The candidate keeps the installed truck park and the reserved wagon bay. B08 flags the inherited orbit pad inside the garage footprint, plus the truck nose obstructing the garage doorway at 1.40 m clearance. Buy and retain the garage and truck at L27 in the data. A separate proposal is to move the park 0.36 m north for the doorway alone, and place the garage east of the orbit pad with its centre at X 11.36 or farther. A shifted garage would require a new south opening and a full turning and neighboring-pad check.
-- Truck route lines use the 2.36 m chassis span. They remain Q6 candidates until the route is surveyed with the loaded turning footprint. L28 begins truck effects. It does not establish a persistent cleared or built path.
+- All four 2.36 m truck corridor lines pass the planar checks in L28–L33. At L34–L50 the metal route still passes. The expanded fence blocks the surveyed coal, crude and slate lines. Their routes still need dedicated vehicle gates or new approaches under Q6. All loaded turns and streamed terrain remain pending. L28 begins truck effects. It does not establish a persistent cleared or built path.
 - The save test runs separate Godot processes. An earned legacy Level 2 truck loads wood and coal, closes through the game's normal save path and reopens still owned with its cargo and damage state. A funded new-purchase probe stays locked through L26 and can open at L27.
 
 | Level | New paid IDs | New piece or named reserve IDs | Record total | Route evidence |
@@ -127,6 +129,7 @@ The validator uses continuous GEOS polygon clearance and connectivity. A conserv
 | L30 | 21 | tower_visual_tier_2 | 1403 | 7 walk / 2 crossing findings |
 
 
+
 ## Chunk 4 · L31–L40
 
 - Review the third generic yard, the smelter lips, kiln and cabin reservations, the shared kiln upgrade and survivors 5–6.
@@ -139,13 +142,14 @@ The validator uses continuous GEOS polygon clearance and connectivity. A conserv
 | L31 | 27 | smelter | 1498 | 7 walk / 2 crossing findings |
 | L32 | 27 | coal_kiln | 1582 | 7 walk / 2 crossing findings |
 | L33 | 27 | crew_cabin_1 | 1663 | 7 walk / 2 crossing findings |
-| L34 | 27 | expansion_zone | 1758 | 6 walk / 2 crossing findings |
-| L35 | 27 | tower_tier_4_fittings, tower_L4 | 1840 | 6 walk / 2 crossing findings |
-| L36 | 26 | coal_kiln_2, coal_kiln_2 | 1924 | 6 walk / 2 crossing findings |
-| L37 | 26 | expansion_zone_2 | 2019 | 7 walk / 2 crossing findings |
-| L38 | 27 | gate_visual_tier_3 | 2103 | 7 walk / 2 crossing findings |
-| L39 | 27 | crew_cabin_2 | 2187 | 7 walk / 2 crossing findings |
-| L40 | 26 | tower_visual_tier_3 | 2267 | 7 walk / 2 crossing findings |
+| L34 | 27 | expansion_zone | 1762 | 6 walk / 2 crossing findings |
+| L35 | 27 | tower_tier_4_fittings, tower_L4 | 1844 | 6 walk / 2 crossing findings |
+| L36 | 26 | coal_kiln_2, coal_kiln_2 | 1928 | 6 walk / 2 crossing findings |
+| L37 | 26 | expansion_zone_2 | 2027 | 7 walk / 2 crossing findings |
+| L38 | 27 | gate_visual_tier_3 | 2111 | 7 walk / 2 crossing findings |
+| L39 | 27 | crew_cabin_2 | 2195 | 7 walk / 2 crossing findings |
+| L40 | 26 | tower_visual_tier_3 | 2275 | 7 walk / 2 crossing findings |
+
 
 
 ## Chunk 5 · L41–L50
@@ -156,16 +160,17 @@ The validator uses continuous GEOS polygon clearance and connectivity. A conserv
 
 | Level | New paid IDs | New piece or named reserve IDs | Record total | Route evidence |
 | --- | ---: | --- | ---: | --- |
-| L41 | 33 | frame_workbench | 2382 | 7 walk / 2 crossing findings |
-| L42 | 32 | wall_segment_1 | 2483 | 7 walk / 2 crossing findings |
-| L43 | 33 | radio_tower_base, radio_tower_base | 2586 | 7 walk / 2 crossing findings |
-| L44 | 32 | wall_segment_2 | 2687 | 7 walk / 2 crossing findings |
-| L45 | 33 | tower_tier_5_fittings, tower_L5 | 2790 | 7 walk / 2 crossing findings |
-| L46 | 33 | contract_board | 2892 | 7 walk / 2 crossing findings |
-| L47 | 32 | radio_tower_mast | 2993 | 7 walk / 2 crossing findings |
-| L48 | 32 | gate_visual_tier_4 | 3094 | 8 walk / 2 crossing findings |
-| L49 | 32 | wall_segment_3 | 3195 | 8 walk / 2 crossing findings |
-| L50 | 32 | radio_tower_signal | 3296 | 8 walk / 2 crossing findings |
+| L41 | 33 | frame_workbench | 2390 | 7 walk / 2 crossing findings |
+| L42 | 32 | wall_segment_1 | 2491 | 7 walk / 2 crossing findings |
+| L43 | 33 | radio_tower_base, radio_tower_base | 2594 | 7 walk / 2 crossing findings |
+| L44 | 32 | wall_segment_2 | 2695 | 7 walk / 2 crossing findings |
+| L45 | 33 | tower_tier_5_fittings, tower_L5 | 2798 | 7 walk / 2 crossing findings |
+| L46 | 33 | contract_board | 2900 | 7 walk / 2 crossing findings |
+| L47 | 32 | radio_tower_mast | 3001 | 7 walk / 2 crossing findings |
+| L48 | 32 | gate_visual_tier_4 | 3102 | 8 walk / 2 crossing findings |
+| L49 | 32 | wall_segment_3 | 3203 | 8 walk / 2 crossing findings |
+| L50 | 32 | radio_tower_signal | 3304 | 8 walk / 2 crossing findings |
+
 
 
 ## Q1 · Yard capacity and density

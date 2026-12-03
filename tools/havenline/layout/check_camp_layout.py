@@ -258,14 +258,17 @@ def walking_issues(layout, level, walking, openings):
         if row["path_class"] == "belt_only" or not row.get("required_geometry"):
             continue
         route = line(row)
-        swept = circle_buffer(route, WALK_RADIUS)
+        truck = row["path_class"] == "truck_snow_corridor"
+        width = 2.36 if truck else 1.40
+        rule = "blocked_truck_polyline" if truck else "blocked_polyline"
+        swept = circle_buffer(route, width / 2)
         if not floor.covers(swept):
-            issues.append(diagnostic("blocked_polyline", [id], "route leaves the travel envelope", route.centroid))
+            issues.append(diagnostic(rule, [id], "route leaves the travel envelope", route.centroid))
         for i in obstacle_index.query(swept, predicate="intersects"):
             obstacle = walk_ids[i]
             overlap = walking[obstacle].intersection(swept)
             if overlap.area > EPSILON:
-                issues.append(diagnostic("blocked_polyline", [id, obstacle], "declared 1.40 m line intersects an obstacle", overlap.centroid))
+                issues.append(diagnostic(rule, [id, obstacle], f"declared {width:.2f} m line intersects an obstacle", overlap.centroid))
     return issues
 
 

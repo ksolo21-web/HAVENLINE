@@ -5,7 +5,7 @@ on:
     paths:
       - 'HavenlineLevel1/levels/data/w1_camp_layout_l01_l50.json'
       - 'HavenlineLevel1/levels/data/layout_pending.json'
-      - 'HavenlineLevel1/levels/data/w1_l??.json'
+      - 'HavenlineLevel1/levels/data/w1_l[0-9][0-9].json'
       - 'HavenlineLevel1/tests/qa_w1_truck_cold_reopen.gd'
       - 'tools/havenline/layout/**'
       - '.github/workflows/havenline-w1-camp-layout.yml'
