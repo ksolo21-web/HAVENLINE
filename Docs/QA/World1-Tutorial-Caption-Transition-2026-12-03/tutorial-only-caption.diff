@@ -1,0 +1,24 @@
+--- a/HavenlineLevel1/field_tutorial.gd
++++ b/HavenlineLevel1/field_tutorial.gd
+@@ -36,7 +36,6 @@
+ var start_position := Vector3.ZERO
+ var learned_movement := false
+ var guide_presented := false
+-var caption := ""
+ var skip_touch := -1
+ 
+ func install(host) -> void:
+@@ -160,13 +159,6 @@
+ 		guide_presented = guide_presented or not step.is_empty()
+ 		hud.set_tutorial_prompt(PROMPTS.get(step, ""), world.access.values.captions)
+ 	target = node
+-	var line: String = PROMPTS.get(step, "") if world.access.values.captions else ""
+-	if line != caption:
+-		if not line.is_empty():
+-			hud.show_event_caption(line, line, true, false)
+-		elif hud.event_caption and hud.event_caption.accessibility_name == caption:
+-			hud.hide_event_caption()
+-		caption = line
+ 	_position_marker()
+ 
+ func _position_marker() -> void:
