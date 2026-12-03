@@ -163,7 +163,7 @@ func _present(step: String, node: Node = null) -> void:
 	var line: String = PROMPTS.get(step, "") if world.access.values.captions else ""
 	if line != caption:
 		if not line.is_empty():
-			hud.show_event_caption(line, line, true)
+			hud.show_event_caption(line, line, true, false)
 		elif hud.event_caption and hud.event_caption.accessibility_name == caption:
 			hud.hide_event_caption()
 		caption = line
