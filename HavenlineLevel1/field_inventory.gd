@@ -525,7 +525,7 @@ func restore(data: Variant) -> bool:
 	elif has_settlement and next_settlement is Dictionary:
 		old_preview = next_settlement.get("level") == 2
 	var survivor_due: = Progress.OLD_SURVIVOR_BUNDLES if Progress.SURVIVOR in contracts else Progress.SURVIVOR_BUNDLES
-	if not Settlement.valid(next_settlement, order, data.collected, survivor_due, version): return false
+	if not Settlement.valid(next_settlement, order, data.collected, survivor_due, version, old_preview): return false
 	var refined: = int(next_settlement.refinery.batches)
 	var receipts: = 0
 	for token: String in data.collected:
@@ -543,7 +543,7 @@ func restore(data: Variant) -> bool:
 	for product: String in product_bills:
 		if product_bills[product] != int(next_settlement.market.construction_products[product]): return false
 	if old_preview and next_settlement.level < 2: return false
-	if next_settlement.level >= 2 and not old_preview and not Settlement.ready_to_continue(next_settlement, order): return false
+	if version < 18 and next_settlement.level == 2 and not old_preview and not Settlement.legacy_ready_to_continue(next_settlement, order): return false
 	for kind: String in Settlement.KINDS:
 		balances[kind] -= int(next_settlement.hoppers[kind]) + int(next_settlement.line_load[kind])
 	for kind: String in KINDS:

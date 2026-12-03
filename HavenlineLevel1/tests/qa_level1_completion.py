@@ -80,26 +80,39 @@ def main():
         baseline = json.loads(args.baseline_manifest.read_text())["commit"]
         baseline_binding = verify_manifest(args.baseline_project, args.baseline_manifest, baseline)
         baseline_binding["commit"] = baseline
-    with tempfile.TemporaryDirectory(prefix="havenline-l1-v3-finish-") as path:
-        profile = Path(path)
-        (profile / "L1-DISPOSABLE").write_text("HAVENLINE-ALFRED-V3-DISPOSABLE\n")
-        private = profile / "xdg"
-        cases = ["ledger-edges", "legacy", "layout", "plot-partial", "claim", "delivery-interrupted", "load-cooker", "cook-interrupted", "cook", "pickup-roast",
-                 "interrupted", "serve", "machines-and-owl", "handoff-interrupted", "handoff", "second-launch"]
-        for phase in cases:
-            build = args.baseline_project.resolve() if phase == "legacy" and args.baseline_project else project
-            try:
-                row = run_phase(build, fixture, profile, private, phase, out, historical_writer=phase == "legacy" and args.baseline_project is not None)
-            except (RuntimeError, subprocess.TimeoutExpired):
-                summary = {"source":args.source, "passed":False, "failed_phase":phase, "completed":rows}
-                (out / "Completion-results.json").write_text(json.dumps(summary,indent=2) + "\n")
-                raise
-            rows.append(row)
-            print(phase, len(row["checks"]), "checks", flush=True)
-        assert (profile / "opening-v3.json").exists() is False
-        by_phase = {row["phase"]: row for row in rows}
-        for checkpoint, failed in [("claim","delivery-interrupted"), ("load-cooker","cook-interrupted"), ("pickup-roast","interrupted"), ("machines-and-owl","handoff-interrupted")]:
-            assert by_phase[checkpoint]["durable_payload_sha256"] == by_phase[failed]["durable_payload_sha256"], "Interrupted attempt changed durable bytes"
+    original_phases = [
+        "ledger-edges", "legacy", "layout", "plot-partial", "claim", "delivery-interrupted",
+        "load-cooker", "cook-interrupted", "cook", "pickup-roast", "interrupted", "serve",
+        "machines-and-owl", "handoff-interrupted", "handoff", "second-launch",
+    ]
+    campaign_phases = [
+        "campaign-start", "campaign-plot-partial", "claim", "campaign-load-cooker",
+        "cook", "pickup-roast", "serve", "campaign-saw", "campaign-handoff", "campaign-reopen",
+    ]
+    for output, phases in ((out, original_phases), (out / "campaign", campaign_phases)):
+        output.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="havenline-l1-v3-finish-") as path:
+            profile = Path(path)
+            (profile / "L1-DISPOSABLE").write_text("HAVENLINE-ALFRED-V3-DISPOSABLE\n")
+            private = profile / "xdg"
+            for phase in phases:
+                historical_writer = phase == "legacy" and args.baseline_project is not None
+                build = args.baseline_project.resolve() if historical_writer else project
+                try:
+                    row = run_phase(build, fixture, profile, private, phase, output, historical_writer)
+                except (RuntimeError, subprocess.TimeoutExpired):
+                    summary = {"source": args.source, "passed": False, "failed_phase": phase,
+                               "failed_log": (output / (phase + ".log")).relative_to(out).as_posix(),
+                               "completed": rows}
+                    (out / "Completion-results.json").write_text(json.dumps(summary, indent=2) + "\n")
+                    raise
+                row["log"] = (output / row["log"]).relative_to(out).as_posix()
+                rows.append(row)
+                print(row["log"], len(row["checks"]), "checks", flush=True)
+            assert not (profile / "opening-v3.json").exists()
+    by_phase = {row["phase"]: row for row in rows[:len(original_phases)]}
+    for checkpoint, failed in [("claim","delivery-interrupted"), ("load-cooker","cook-interrupted"), ("pickup-roast","interrupted"), ("machines-and-owl","handoff-interrupted")]:
+        assert by_phase[checkpoint]["durable_payload_sha256"] == by_phase[failed]["durable_payload_sha256"], "Interrupted attempt changed durable bytes"
     summary = dict(source=args.source, engine=subprocess.check_output(["godot", "--version"], text=True).strip(),
                    actual_processes=len(rows), private_profile=True,
                    clean_legacy_opening_slot=True, passed=True, rows=rows)
