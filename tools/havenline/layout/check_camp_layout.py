@@ -278,9 +278,16 @@ def content_issues(layout, level):
         if expected != level["source_paid_ids"]:
             issues.append(diagnostic("source_paid_ids", [], "L1–L10 loader offers differ"))
         if number > 1:
+            pending = read(LEVEL_DATA / "layout_pending.json")
+            if (pending["status"] != STATUS or pending["authoritative"] or
+                    set(source["pad_anchors"]) != set(expected)):
+                issues.append(diagnostic("derived_anchor", [], "required anchors or proposed status missing"))
             for id, anchor in source["pad_anchors"].items():
                 entry = level["paid_ids"].get(f"L{number:02}/{id}")
-                if entry is None or anchor != level["placements"][entry["pad"]]["xz"]:
+                pending_key = f"L{number:02}/{id}"
+                proposed = pending["anchors"].get(pending_key, {})
+                if (entry is None or anchor != level["placements"][entry["pad"]]["xz"] or
+                        proposed != {"status": STATUS, "loader_id": id, "xz": anchor}):
                     issues.append(diagnostic("derived_anchor", [id], "pending anchor does not match its candidate pad"))
     else:
         expected = level["source_paid_ids"]
@@ -304,7 +311,7 @@ def content_issues(layout, level):
         for id, item in level[category].items():
             if item["status"] != STATUS or item["first_level"] > number:
                 issues.append(diagnostic("status_or_gate", [category, id], "unexpected status or future activation"))
-    if (layout["status"] != STATUS or level["status"] != STATUS or
+    if (layout["schema"] != "havenline.camp_layout.v1" or layout["status"] != STATUS or level["status"] != STATUS or
             level["record_count"] != sum(len(level[key]) for key in COLLECTIONS)):
         issues.append(diagnostic("snapshot", [], "status or record total differs"))
     for id, row in level["paths"].items():

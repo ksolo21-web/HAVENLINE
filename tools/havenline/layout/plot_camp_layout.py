@@ -8,7 +8,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Polygon as PolygonPatch
 from shapely.geometry import box
 
-from check_camp_layout import corridor, fence_geometry, geometry, load_level, rectangle
+from check_camp_layout import active_paths, corridor, fence_geometry, geometry, load_level, rectangle
 
 
 COLORS = {"pad": "#d3912e", "piece": "#426f94", "fence": "#59656f", "belt": "#79559a",
@@ -35,7 +35,7 @@ def panel(ax, layout, level, failures, limits, detail):
         if not detail:
             x, z, _, _ = row["bounds_xz"]
             ax.text(x + 1, z + 1, "L%02d–%02d" % tuple(row["level_range"]), fontsize=7)
-    for id, row in level["paths"].items():
+    for row in active_paths(level).values():
         kind = row["path_class"]
         if kind == "belt_only":
             polygon(ax, corridor(row), COLORS["belt"], .30)
