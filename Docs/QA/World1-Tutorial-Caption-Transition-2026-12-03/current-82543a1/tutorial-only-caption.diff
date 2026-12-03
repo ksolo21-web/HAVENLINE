@@ -1,0 +1,27 @@
+--- a/HavenlineLevel1/field_tutorial.gd
++++ b/HavenlineLevel1/field_tutorial.gd
+@@ -38,7 +38,6 @@
+ var marker := TextureRect.new()
+ var start_position := Vector3.ZERO
+ var learned_movement := false
+-var caption := ""
+ var skip_touch := -1
+ 
+ func install(host) -> void:
+@@ -185,15 +184,8 @@
+ 	var hud = world.opening_hud
+ 	if step != active_step:
+ 		active_step = step
+-		hud.set_tutorial_prompt(PROMPTS.get(step, ""), world.access.values.captions)
++	hud.set_tutorial_prompt(PROMPTS.get(step, ""), world.access.values.captions)
+ 	target = node
+-	var line: String = PROMPTS.get(step, "") if world.access.values.captions else ""
+-	if line != caption:
+-		if not line.is_empty():
+-			hud.show_event_caption(line, line, true, false)
+-		elif hud.event_caption and hud.event_caption.accessibility_name == caption:
+-			hud.hide_event_caption()
+-		caption = line
+ 	_position_marker()
+ 
+ func _position_marker() -> void:
