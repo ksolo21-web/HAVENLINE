@@ -1,6 +1,9 @@
 extends RefCounted
 const Kinds = preload("res://field_resource_kinds.gd")
 
+const Levels = preload("res://levels/level_registry.gd")
+static var _l1 := Levels.by_ordinal(1)
+
 ## 0.10.8 playground balance and feel values, in one place (folded into
 ## field_progression.gd so prepare_runtime.py can rebuild the shipped pack).
 ## Source: Compass, Docs/Design/0107-playground-fix-spec.md (finalised with
@@ -11,15 +14,10 @@ const AXE_LADDER_START := 1
 const AXE_LADDER_STEP := 2
 const AXE_LADDER_MAX := 9
 ## Bundles (x10 units). 1->3, 3->5, 5->7, 7->9.
-const AXE_LADDER_COSTS := {
-	"orbit_upgrade": {"stone": 6, "meat": 4},
-	"orbit_upgrade_5": {"stone": 12, "meat": 4},
-	"orbit_upgrade_7": {"stone": 12, "meat": 6},
-	"orbit_upgrade_9": {"stone": 18, "meat": 8},
-}
+static var AXE_LADDER_COSTS: Dictionary = _l1.axe_ladder_costs()
 
 # --- Playground save (Kaleb: stale saves are reset, not migrated) --------
-## field_inventory.SAVE_VERSION is 17. A profile below it is renamed to
+## Playground profiles below v17 are renamed to
 ## PLAYGROUND_RESET_BACKUP and the game starts fresh (field_save.load_into).
 const PLAYGROUND_RESET_BACKUP := "field-inventory-v1.pre-v17.json"
 const PLAYGROUND_RESET_NOTICE := "Playground reset for this test build."
@@ -74,41 +72,18 @@ const SECOND := "expansion_2"
 const TOWER := "watchtower"
 const AXES := "orbit_upgrade"
 const ADDITIONAL_AXES := ["orbit_upgrade_5", "orbit_upgrade_7", "orbit_upgrade_9"]
-const MACHINES := {"wood":"saw_bench", "stone":"quarry_drill", "meat":"camp_cooker"}
+static var MACHINES: Dictionary = _l1.legacy_progression().machines
 const FOOD_LINE := "meal_conveyor"
 const SUPPLY_LINE := "supply_conveyors"
-const LINES := [FOOD_LINE,SUPPLY_LINE]
+static var LINES: Array = _l1.legacy_progression().lines
+const WORLD_ONE_PLAYABLE_LEVELS := 10
+const WORLD_ONE_MAX_LEVEL := WORLD_ONE_PLAYABLE_LEVELS + 1
 const GARAGE := "snow_garage"
 const TRUCK := "snow_truck"
-const STORAGE := ["storage_wood", "storage_stone", "storage_meat"]
-const PREREQUISITES := {
-	"orbit_upgrade_5":["orbit_upgrade"], "orbit_upgrade_7":["orbit_upgrade_5"],
-	"orbit_upgrade_9":["orbit_upgrade_7"],
-	"center_hearth": [], "expansion_1": ["center_hearth"],
-	"storage_wood": ["expansion_1"], "storage_stone": ["expansion_1"], "storage_meat": ["expansion_1"],
-	"expansion_2": STORAGE, "watchtower": ["expansion_2"], "orbit_upgrade": ["expansion_2"],
-	"camp_cooker": ["expansion_2"], "saw_bench": ["camp_cooker"], "quarry_drill": ["saw_bench"],
-	"meal_conveyor": ["camp_cooker"], "supply_conveyors": ["camp_cooker","storage_meat"],
-	"snow_garage": ["expansion_2","storage_meat"], "snow_truck": ["snow_garage"]
-}
-const TITLES := {
-	"orbit_upgrade_5":"Equip 2 axes (5 total)", "orbit_upgrade_7":"Equip 2 axes (7 total)",
-	"orbit_upgrade_9":"Equip 2 axes (9 total)",
-	"center_hearth":"Build hearth", "expansion_1":"Expand camp", "expansion_2":"Expand east",
-	"storage_wood":"Build storehouse", "storage_stone":"Reinforce storehouse", "storage_meat":"Advance storehouse",
-	"watchtower":"Build watchtower", "orbit_upgrade":"Equip extra axes",
-	"camp_cooker":"Build cooker", "saw_bench":"Build saw bench", "quarry_drill":"Build quarry drill",
-	"meal_conveyor":"Automate meal service", "supply_conveyors":"Connect storehouse supply",
-	"snow_garage":"Build snow garage", "snow_truck":"Buy snow truck"
-}
-const POSITIONS := {
-	"orbit_upgrade_5":Vector2(7.6,2.9), "orbit_upgrade_7":Vector2(7.6,2.9),
-	"orbit_upgrade_9":Vector2(7.6,2.9),
-	"expansion_1":Vector2(2.6,-1.5), "expansion_2":Vector2(2.6,-1.5),
-	"watchtower":Vector2(8.1,-2.4), "orbit_upgrade":Vector2(7.6,2.9),
-	"camp_cooker":Vector2(.55,-5.22), "saw_bench":Vector2(-8.55,-5.05), "quarry_drill":Vector2(-7.15,.70),
-	"meal_conveyor":Vector2(3.65,-5.30), "supply_conveyors":Vector2(.25,-3.85),
-	"snow_garage":Vector2(4.2,4.0), "snow_truck":Vector2(3.0,2.8)}
+static var STORAGE: Array = _l1.legacy_progression().storage
+static var PREREQUISITES: Dictionary = _l1.prerequisites()
+static var TITLES: Dictionary = _l1.titles()
+static var POSITIONS: Dictionary = _l1.pad_anchors()
 
 # Receipts, carry meshes and machine inputs are physical bundles. Each bundle
 # contains ten raw units. The source sets how many bundles it awards.
@@ -116,18 +91,7 @@ const UNITS_PER_BUNDLE := 10
 const SURVIVOR := "survivor_plot"
 const SURVIVOR_BUNDLES := 8
 const OLD_SURVIVOR_BUNDLES := 2
-const OFFERS := {
-	"orbit_upgrade_5":AXE_LADDER_COSTS.orbit_upgrade_5, "orbit_upgrade_7":AXE_LADDER_COSTS.orbit_upgrade_7,
-	"orbit_upgrade_9":AXE_LADDER_COSTS.orbit_upgrade_9,
-	"center_hearth":{"wood":20}, "expansion_1":{"wood":12,"stone":6},
-	"storage_wood":{"wood":10}, "storage_stone":{"wood":8,"stone":6}, "storage_meat":{"wood":7,"meat":5},
-	"expansion_2":{"wood":15,"stone":10},
-	"camp_cooker":{"wood":12,"stone":8}, "saw_bench":{"wood":14,"stone":6}, "quarry_drill":{"wood":10,"stone":12},
-	"watchtower":{"wood":12,"stone":10}, "orbit_upgrade":AXE_LADDER_COSTS.orbit_upgrade,
-	"meal_conveyor":{"wood":10,"stone":6}, "supply_conveyors":{"wood":16,"stone":12},
-	"snow_garage":{"wood":18,"stone":12},
-	"snow_truck":{"wood":24,"stone":16}
-}
+static var OFFERS: Dictionary = _l1.offers()
 
 static func units(bundles: int) -> int:
 	return bundles * UNITS_PER_BUNDLE
@@ -138,9 +102,7 @@ static func offers(_opening_cost: Dictionary = {}) -> Dictionary:
 # Recipes printed in v1–v5. A previously offered price becomes a contract on
 # its first committed payment. Unfunded offers use the current recipes.
 static func old_offers() -> Dictionary:
-	return {HEARTH:{"wood":3}, FIRST:{"wood":3,"stone":1},
-		"storage_wood":{"wood":2}, "storage_stone":{"wood":2,"stone":1}, "storage_meat":{"wood":2,"meat":1},
-		SECOND:{"wood":3,"stone":2}, TOWER:{"wood":3,"stone":2}, AXES:{"stone":2,"meat":1}}
+	return _l1.legacy_progression().old_offers.duplicate(true)
 
 static func stage(ledger) -> int:
 	if ledger.complete(SECOND): return 3

@@ -46,6 +46,7 @@ var top_status: Control
 var inventory: Inventory
 var actor: Node3D
 var factory: Callable
+var product_shelf_position: Callable
 var storage_layout: Callable
 var storage_anchors: = {}
 var receivers: = {}
@@ -343,7 +344,11 @@ func _outstanding(kind: String, endpoint: String, outgoing: bool) -> int:
 	return n
 
 func _available(kind: String, where: String) -> int:
-	var counts: = inventory.carried if where == HAND else inventory.stored
+	var counts: Dictionary = inventory.carried if where == HAND else inventory.stored
+	if kind in inventory.Settlement.HAND_PRODUCTS:
+		counts = inventory.settlement.hand_products if where == HAND else inventory.settlement.product_store
+		var incoming := int(transfer_incoming.get(kind, 0)) if where == HAND else 0
+		return maxi(0, int(counts[kind]) - _outstanding(kind, where, true) - incoming)
 	var pending_pickups: = _outstanding(kind, HAND, false) if where == HAND else 0
 	return maxi(0, int(counts[kind]) - _outstanding(kind, where, true) - pending_pickups)
 
@@ -381,7 +386,7 @@ func _release_flight(kind: String, unit: Node3D) -> void :
 		FieldArt.give(unit)
 
 func _piece(kind: String) -> Node3D:
-	var node: Node3D = factory.call(kind, float(WIDTH[kind]))
+	var node: Node3D = factory.call(kind, float(FieldArt.WIDTHS[kind]))
 	if node:
 		node.set_meta("field_material", kind)
 		if not measured.has(kind):
@@ -415,11 +420,15 @@ func _pack_yaw(kind: String, index: int) -> float:
 	return _tier_yaw(kind, index)
 
 func _heading(endpoint: String, kind: String, index: int) -> float:
+	if kind in inventory.Settlement.HAND_PRODUCTS: return actor.global_rotation.y if endpoint == HAND else 0.0
 	if endpoint == HAND:
 		return actor.global_rotation.y + _pack_yaw(kind, _hand_slot(kind, index))
 	return _tier_yaw(kind, _stock_slot(kind, index)) if endpoint == STOCK else 0.0
 
 func _place(position_id: String, kind: String, n: int) -> Vector3:
+	if kind in inventory.Settlement.HAND_PRODUCTS:
+		if position_id == HAND: return finished_goods.transfer_point(kind, n + 1)
+		if position_id == STOCK: return product_shelf_position.call(kind)
 	if position_id == HAND:
 		return rack.to_global(_pack_position(kind, _hand_slot(kind, n)))
 	if position_id == STOCK:
@@ -491,7 +500,7 @@ func sync(_animate: = false) -> void :
 		_fit_shelves(seated)
 
 func _clear_segment(start: Vector3, end: Vector3, kind: String) -> bool:
-	return not travel_clear.is_valid() or travel_clear.call(start, end, float(WIDTH[kind]) * 0.38)
+	return not travel_clear.is_valid() or travel_clear.call(start, end, float(FieldArt.WIDTHS[kind]) * 0.38)
 
 func pickup(token: String, kind: String, start: Vector3, start_yaw: = 0.0) -> bool:
 	var accepted: = pickup_nearby([{"token": token, "kind": kind, "at": start, "yaw": start_yaw}])
@@ -565,11 +574,11 @@ func contribute(id: String) -> bool:
 	if cooldown > 0 or not receivers.has(id) or not inventory.offer_open(id):
 		return false
 	var needs: = inventory.remaining(id)
-	for kind: String in Inventory.KINDS:
+	for kind: String in Inventory.KINDS + inventory.Settlement.HAND_PRODUCTS.keys():
 		if needs.get(kind, 0) <= _outstanding(kind, id, false):
 			continue
 		for origin: String in [HAND, STOCK]:
-			if origin == STOCK and ( not storage_anchors.has(kind) or not inventory.storage_open(kind)):
+			if origin == STOCK and not _can_send_from_shelf(kind):
 				continue
 			if _available(kind, origin) > 0:
 				return _send(kind, origin, id, 0)
@@ -582,12 +591,13 @@ func _send(kind: String, source: String, dest: String, dest_index: int, amount: 
 		return false
 
 
-	if source == HAND and int(planned_counts.get(kind, 0)) != _available(kind, HAND) + _outstanding(kind, HAND, false):
+	var crafted := kind in inventory.Settlement.HAND_PRODUCTS
+	if source == HAND and not crafted and int(planned_counts.get(kind, 0)) != _available(kind, HAND) + _outstanding(kind, HAND, false):
 		sync(true)
 	var source_index: = _available(kind, source) - 1
 	var start: = _place(source, kind, source_index)
 	var start_yaw: = _heading(source, kind, source_index)
-	if source == HAND:
+	if source == HAND and not crafted:
 		var pool: Array = pieces[HAND + "/" + kind]
 		var carried_unit: Node3D = pool[_hand_slot(kind, source_index)]
 		start = carried_unit.global_position
@@ -785,6 +795,11 @@ func gesture_window(flight: Dictionary) -> Vector2:
 		arrival = maxf(arrival, visit_started + _last_release_wave() * _release_interval(flight.to) + duration)
 	return Vector2(start, arrival)
 
+func _can_send_from_shelf(kind: String) -> bool:
+	if not inventory.storage_open(kind): return false
+	if kind in inventory.Settlement.HAND_PRODUCTS: return product_shelf_position.is_valid()
+	return storage_anchors.has(kind)
+
 func _plan_visit(dest: String) -> void :
 	scheduled.clear()
 	next_piece = 0
@@ -795,7 +810,9 @@ func _plan_visit(dest: String) -> void :
 	var work: = dest.begins_with("work:")
 	if not work and dest != STOCK and not inventory.offer_open(dest): return
 	var needs: = inventory.remaining(dest) if not work and dest != STOCK else {}
-	for kind: String in Inventory.KINDS:
+	var kinds: Array = Inventory.KINDS
+	if not work and dest != STOCK: kinds = kinds + inventory.Settlement.HAND_PRODUCTS.keys()
+	for kind: String in kinds:
 		var available: = _available(kind, HAND)
 		var due: = available
 		if work:
@@ -808,7 +825,7 @@ func _plan_visit(dest: String) -> void :
 		var from_hand: = mini(available, due)
 		if from_hand > 0: rows.append({"kind": kind, "source": HAND, "units": from_hand})
 		total += from_hand
-		if work or dest == STOCK or not storage_anchors.has(kind) or not inventory.storage_open(kind): continue
+		if work or dest == STOCK or not _can_send_from_shelf(kind): continue
 		var from_shelf: = mini(due - from_hand, _available(kind, STOCK))
 		if from_shelf > 0: rows.append({"kind": kind, "source": STOCK, "units": from_shelf})
 		total += from_shelf

@@ -2,10 +2,15 @@ extends SceneTree
 ## Bound to a unique marked /tmp profile by qa_level1_completion.py.
 const Ledger = preload("res://field_inventory.gd")
 const Rules = preload("res://field_progression.gd")
+const Settlement = preload("res://field_settlement.gd")
 const Store = preload("res://field_save.gd")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 const ORDER := ["center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2", "watchtower", "orbit_upgrade"]
 const EQUIPMENT := ["camp_cooker","saw_bench","quarry_drill"]
+const CAMPAIGN_ORDER := [
+	"center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat",
+	"expansion_2", "orbit_upgrade", "camp_cooker", "saw_bench",
+]
 var checks := {}
 var failures: Array[String] = []
 var observed := {}
@@ -27,13 +32,15 @@ func fresh_book():
 	ledger.configure(Rules.offers({"wood":3}))
 	return ledger
 
-func legacy() -> void:
+func seed_camp(purchases: Array) -> void:
 	var book = fresh_book()
-	for id: String in ORDER:
+	if stage == "campaign-start":
+		check("campaign starts with an empty profile", not FileAccess.file_exists(folder.path_join(Store.PRIMARY)))
+	for id: String in purchases:
 		for kind: String in book.remaining(id):
 			for i in int(book.remaining(id)[kind]):
 				var token := "earned-%s-%s-%d" % [id, kind, i]
-				check("prior purchase " + token, book.collect(token, kind) and book.payment(id, kind, false))
+				check("purchase " + token, book.collect(token, kind) and book.payment(id, kind, false))
 	book.collect("stored-legacy-meat","meat")
 	book.deposit("meat")
 	book.collect("carried-legacy-meat","meat")
@@ -43,10 +50,26 @@ func legacy() -> void:
 			book.collect("legacy-spare-%s-%d"%[kind,i],kind)
 	var state: Dictionary = book.snapshot()
 	var store := Store.new()
-	check("prior build committed genuine version-3 save through its own writer",store.configure(OS.get_cmdline_user_args()) and store.commit(book)==OK and read_disk().version==3 and not state.has("settlement"))
-	check("prior eight purchases represented exactly once", state.build_order == ORDER and state.paid.size()==8)
+	if "--settlement-v3-writer" in OS.get_cmdline_user_args():
+		check("prior build wrote a genuine version-3 ledger",state.version==3 and not state.has("settlement") and state.paid.size()==8)
+	else:
+		check("current writer produced the supported save version",state.version==book.SAVE_VERSION and state.has("settlement"))
+	check("writer committed its own schema and inventory",store.configure(OS.get_cmdline_user_args()) and store.commit(book)==OK and read_disk().version==state.version and read_disk().paid==JSON.parse_string(JSON.stringify(state.paid)))
+	check("fixture purchases represented exactly once", state.build_order == purchases and purchases.all(func(id):return book.complete(id)))
 	check("prior independent stocks preserved", state.stored.meat==1 and state.carried.meat==2)
 	observed["schema"] = state.version
+
+func campaign_exit() -> void:
+	# W1-L01 F23: all three storehouse tiers stay in L1. The tower and drill belong to L2.
+	var paid := ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","orbit_upgrade","camp_cooker","saw_bench"]
+	var state: Dictionary = fresh_book().settlement.duplicate(true)
+	state.rescued = true
+	state.worker_deliveries = 1
+	state.served = 1
+	var settlement = preload("res://field_settlement.gd")
+	check("campaign exit waits for the first processed timber",not settlement.ready_to_continue(state,paid))
+	state.processed_wood = 1
+	check("W1-L01 exit accepts its nine paid offers and earned receipts without the owl, tower or drill",settlement.ready_to_continue(state,paid))
 
 func ledger_edges() -> void:
 	var book=fresh_book()
@@ -86,6 +109,11 @@ func finish() -> void:
 	if is_instance_valid(game) and game.get("sound"):
 		game.set_physics_process(false)
 		game.carry.set_physics_process(false)
+		# BootWarmup owns threaded resource requests until it retrieves each result.
+		# Short restart phases can finish before the requests have been drained.
+		var warmup = game.get_node("BootWarmup")
+		while not warmup.finished:
+			await process_frame
 		await Session.drain_field_audio(self, game)
 		game.queue_free()
 		for i in 8:
@@ -109,6 +137,7 @@ func wait_for(witness: Callable, limit: int) -> bool:
 	return witness.call()
 
 func read_disk() -> Dictionary:
+	if is_instance_valid(game): game.flush_saves()
 	var envelope = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(Store.PRIMARY)))
 	var payload: String = envelope.payload
 	assert(payload.sha256_text() == envelope.sha256)
@@ -129,11 +158,11 @@ func reject_corrupt_progress() -> void:
 	extra.settlement.cooked += 1
 	check("a cooked meal needs a matching consumed raw meat",not book.restore(extra) and book.snapshot()==initial)
 
-func plot_partial() -> void:
+func plot_partial(purchases: Array) -> void:
 	var ledger=game.inventory
-	check("legacy v3 started in Level 1",ledger.settlement.level==1 and not ledger.settlement.rescued and ledger.settlement.worker_deliveries==0 and ledger.settlement.served==0)
-	check("all original receipts and both raw stocks survived migration",ledger.build_order==ORDER + EQUIPMENT and ledger.stored.meat==1 and ledger.carried.meat==2)
-	check("eight purchases alone cannot enter the next level",not game.enter_next_level())
+	check("opening fixture started in Level 1",ledger.settlement.level==1 and not ledger.settlement.rescued and ledger.settlement.worker_deliveries==0 and ledger.settlement.served==0)
+	check("all purchase receipts and both raw stocks survived reopening",ledger.build_order==purchases and ledger.stored.meat==1 and ledger.carried.meat==2)
+	check("purchases alone cannot enter the next level",not game.enter_next_level())
 	place(Vector3(1.72,0,1.8))
 	check("rescue cannot be claimed remotely",not game.rescue_survivor())
 	check("no remote or duplicate worker grants before a physical pickup",not game.receive_worker_wood() and not game.claim_worker_wood("missing-drop"))
@@ -168,7 +197,6 @@ func unprocessed_meat_outside_pack(ledger) -> int:
 	return int(ledger.stored.meat) + int(ledger.settlement.worker_supply == "meat")
 
 func load_cooker() -> void:
-	purchase_equipment_fixture()
 	var ledger=game.inventory
 	var token: String=ledger.settlement.worker_carry_token
 	var before_wood: int = int(ledger.stored.wood) + int(ledger.settlement.worker_supply=="wood")
@@ -201,6 +229,7 @@ func finish_cooker(interrupted: bool) -> void:
 	if interrupted: lock_save()
 	check("unattended cooker reaches a durable transaction", await wait_for(func():return ledger.settlement.cooked==1 or game.persist_blocked,240))
 	if interrupted:
+		game.flush_saves()
 		check("interrupted output commit returns its input to the hopper",game.persist_blocked and ledger.settlement.hoppers.meat==1 and ledger.settlement.cooked==0 and ledger.carried.meat==1)
 		check("failed output left the previous envelope intact",FileAccess.get_file_as_bytes(folder.path_join(Store.PRIMARY))==previous)
 		release_save()
@@ -224,10 +253,15 @@ func park_worker_for_player_supply_test() -> void:
 func pickup_roast() -> void:
 	var ledger=game.inventory
 	check("output survived restart without teleporting to the player",ledger.settlement.held_meal==0 and ledger.settlement.cooked==1 and not is_instance_valid(game.counter.meal))
-	place(game.lakeshore.OUTPUT_APRON)
+	game.settlement_loop.works.toggle_handoff("meat")
+	place(game.lakeshore.output_apron_position())
+	check("output action collects only the finished meal",game.settlement_loop.exchange.collect_station("meat"))
 	check("collecting at the output apron seats the cooked meal in its own pack bay",await wait_for(func():return ledger.settlement.held_meal==1 and game.carry.finished_goods.pools.get("meal",[]).size()>0 and game.carry.finished_goods.visible,240))
 	place(Vector3(1.72,0,1.8))
 	check("pickup produces no payment or second input debit",read_disk().settlement.held_meal==1 and ledger.settlement.served==0 and ledger.carried.meat==1)
+	place(game.counter.service_point.global_position)
+	check("the paid counter receives one roast before checkout",game.settlement_loop.exchange.visit_counter(false,game.actor.global_position) and ledger.settlement.counter_stock==1 and ledger.settlement.held_meal==0)
+	game.flush_saves()
 
 func lock_save() -> void:
 	var dir := DirAccess.open(folder)
@@ -250,6 +284,7 @@ func interrupt_delivery() -> void:
 	for tick in 3000:
 		game.step_technical_gates(1./60.)
 		game.survivor.advance(1./60.)
+		if ledger.settlement.worker_deliveries>0: game.flush_saves()
 		if game.persist_blocked: break
 	check("interrupted shelf credit paused new grants",game.persist_blocked)
 	check("bank credit and receipt rolled back together",ledger.settlement.worker_carry_token==token and ledger.settlement.worker_deliveries==0 and ledger.stored.wood==0 and not ledger.collected.has(token))
@@ -259,7 +294,7 @@ func interrupt_delivery() -> void:
 
 func process_counter(interrupted: bool) -> void:
 	var ledger=game.inventory
-	check("ready-to-serve meal persisted independently of the raw stock",ledger.settlement.cooked==1 and ledger.settlement.served==0 and ledger.settlement.held_meal==1 and ledger.carried.meat==1 and unprocessed_meat_outside_pack(ledger)==1)
+	check("ready-to-serve meal persisted independently of the raw stock",ledger.settlement.cooked==1 and ledger.settlement.served==0 and ledger.settlement.counter_stock==1 and ledger.settlement.held_meal==0 and ledger.carried.meat==1 and unprocessed_meat_outside_pack(ledger)==1)
 	check("service cannot claim a future customer",not game.serve_meal(2))
 	game.set_physics_process(false)
 	place(Vector3(1.72,0,1.8))
@@ -275,6 +310,7 @@ func process_counter(interrupted: bool) -> void:
 		lock_save()
 	for tick in 2700:
 		game.counter.advance(1./60.)
+		if int(ledger.settlement.served)>0: game.flush_saves()
 		if game.persist_blocked or int(ledger.settlement.served)>0: break
 	if interrupted:
 		check("failed customer payment paused new grants",game.persist_blocked)
@@ -290,18 +326,28 @@ func process_counter(interrupted: bool) -> void:
 		check("finishing the sale waits for the player's Continue action",ledger.settlement.level==1)
 	observed["served"]=ledger.settlement.served
 
+func load_machine(kind: String) -> void:
+	var ledger=game.inventory
+	var before: int=ledger.carried[kind]
+	check("remote "+kind+" cannot grant an input receipt",not game.settlement_loop.works.receive(kind,kind,1))
+	place(game.processors.APRONS[kind])
+	check(kind+" loading apron is accessible inside the paid camp",game.field_env.is_inside_camp(game.actor.global_position) and game.processors.at_station(game.actor.global_position)==kind)
+	check(kind+" raw input transferred to its own hopper",await wait_for(func():return ledger.settlement.hoppers[kind]==1,90))
+	check(kind+" loading withdraws once from the player's pack",ledger.carried[kind]==before-1 and ledger.settlement["processed_"+kind]==0)
+	place(Vector3(1.72,0,1.8))
+
+func campaign_saw() -> void:
+	var ledger = game.inventory
+	check("campaign still needs the first plank after service", not game.enter_next_level() and not game.opening_hud.level_continue.is_visible_in_tree())
+	await load_machine("wood")
+	check("saw finishes while the player is away", await wait_for(func(): return ledger.settlement.processed_wood == 1, 180))
+	check("one plank and its consumed input were saved", ledger.settlement.hoppers.wood == 0 and read_disk().settlement.processed_wood == 1)
+
 func machines_and_owl() -> void:
 	var ledger=game.inventory
 	check("a sale alone leaves the new production objectives open",not game.enter_next_level() and not game.opening_hud.level_continue.is_visible_in_tree())
-	var batch := ["wood","stone"]
-	for kind: String in batch:
-		var before: int=ledger.carried[kind]
-		check("remote "+kind+" cannot grant an input receipt",not game.settlement_loop.works.receive(kind,kind,1))
-		place(game.processors.APRONS[kind])
-		check(kind+" loading apron is accessible inside the paid camp",game.field_env.is_inside_camp(game.actor.global_position) and game.processors.at_station(game.actor.global_position)==kind)
-		check(kind+" raw input transferred to its own hopper",await wait_for(func():return ledger.settlement.hoppers[kind]==1,90))
-		check(kind+" loading withdraws once from the player's pack",ledger.carried[kind]==before-1 and ledger.settlement["processed_"+kind]==0)
-		place(Vector3(1.72,0,1.8))
+	for kind: String in ["wood", "stone"]:
+		await load_machine(kind)
 	check("stocked saw and stone mill operate concurrently",ledger.settlement.hoppers.wood==1 and ledger.settlement.hoppers.stone==1 and await wait_for(func():return ledger.settlement.work_seconds.wood>0 and ledger.settlement.work_seconds.stone>0,12))
 	check("both machines finish while the player is away",await wait_for(func():return ledger.settlement.processed_wood==1 and ledger.settlement.processed_stone==1,180))
 	check("each completion consumes its own hopper input and saves its own product",ledger.settlement.hoppers.wood==0 and ledger.settlement.hoppers.stone==0 and read_disk().settlement.processed_wood==1 and read_disk().settlement.processed_stone==1)
@@ -340,16 +386,6 @@ func handoff(interrupted: bool) -> void:
 	check("first-reward receipt survived in a new process",ledger.settlement.served==1 and ledger.settlement.level==1)
 	var button: Button=game.opening_hud.level_continue
 	check("earned handoff button visible and enabled",button.is_visible_in_tree() and not button.disabled)
-	if not interrupted:
-		var gates = load("res://field_settlement.gd")
-		for key: String in ["rescued","worker_deliveries","served","processed_wood","processed_stone","owl_hits"]:
-			var missing: Dictionary = ledger.settlement.duplicate(true)
-			missing[key] = false if key == "rescued" else 0
-			check("continuation requires " + key, not gates.ready_to_continue(missing,ledger.build_order))
-		for id: String in ORDER + EQUIPMENT:
-			var shorter: Array = ledger.build_order.duplicate()
-			shorter.erase(id)
-			check("continuation requires camp purchase " + id, not gates.ready_to_continue(ledger.settlement,shorter))
 	if interrupted: lock_save()
 	var touch := InputEventScreenTouch.new()
 	touch.index = 7
@@ -359,11 +395,42 @@ func handoff(interrupted: bool) -> void:
 	touch.pressed = false
 	game._input(touch)
 	if interrupted:
+		game.flush_saves()
 		check("failed level write preserves the Level 1 completion and cash",game.persist_blocked and ledger.settlement.level==1 and ledger.settlement.served==1 and read_disk().settlement.level==1)
 		release_save()
 	else:
 		check("touching the displayed Continue button commits Level 2 once",ledger.settlement.level==2 and read_disk().settlement.level==2)
 		check("handoff cannot be applied twice",not game.enter_next_level())
+
+func check_campaign_purchases() -> void:
+	var ledger = game.inventory
+	check("campaign paid exactly the nine required offers", ledger.build_order == CAMPAIGN_ORDER)
+	for id: String in ["watchtower", "quarry_drill"]:
+		check("campaign never paid toward " + id, ledger.paid[id].values().all(func(amount): return amount == 0))
+	check("campaign earned no owl hit or stone output", ledger.settlement.owl_hits == 0 and ledger.settlement.processed_stone == 0)
+
+func campaign_handoff() -> void:
+	var ledger = game.inventory
+	check_campaign_purchases()
+	for key: String in ["rescued", "worker_deliveries", "served", "processed_wood"]:
+		var missing: Dictionary = ledger.settlement.duplicate(true)
+		missing[key] = false if key == "rescued" else 0
+		check("continuation requires " + key, not Settlement.ready_to_continue(missing, ledger.build_order))
+	handoff(false)
+
+func campaign_reopen() -> void:
+	var ledger = game.inventory
+	var saved := read_disk()
+	check("cold launch restored the v18 campaign at Level 2", saved.version == 18 and ledger.settlement.level == 2 and not saved.legacy_level2)
+	check_campaign_purchases()
+	check("all four campaign exit receipts survived", Settlement.ready_to_continue(ledger.settlement, ledger.build_order))
+	check("already-claimed campaign cannot continue twice", not game.opening_hud.level_continue.is_visible_in_tree() and not game.enter_next_level())
+	for id: String in CAMPAIGN_ORDER:
+		var missing: Array = ledger.build_order.duplicate()
+		missing.erase(id)
+		check("continuation requires camp purchase " + id, not Settlement.ready_to_continue(ledger.settlement, missing))
+		check("v18 load requires camp purchase " + id,
+			not Settlement.valid(ledger.settlement, missing, ledger.collected, ledger.survivor_cost, 18, false))
 
 func second_launch() -> void:
 	var ledger=game.inventory
@@ -371,13 +438,17 @@ func second_launch() -> void:
 	check("eight prior purchases and the banked delivery survived",ledger.build_order==ORDER + EQUIPMENT and ledger.settlement.worker_receipts.size()>=1)
 	check("served receipt unchanged on cold launch",ledger.settlement.served==1 and ledger.settlement.cooked==1)
 	check("both processed balances and companion contact persisted",ledger.settlement.processed_wood==1 and ledger.settlement.processed_stone==1 and ledger.settlement.owl_hits>0 and ledger.settlement.survivor_paid)
+	check("historical preview receipts remain valid in v18",
+		Settlement.valid(ledger.settlement, ORDER, ledger.collected, ledger.survivor_cost, 18, true))
+	check("a campaign save cannot use historical preview receipts without the preview marker",
+		not Settlement.valid(ledger.settlement, ORDER, ledger.collected, ledger.survivor_cost, 18, false))
 	check("already-claimed completion avoided a second transition",not game.opening_hud.level_continue.is_visible_in_tree() and not game.enter_next_level())
 	var labels := []
 	for label:Label in game.opening_hud.find_children("*","Label",true,false):
 		if label.is_visible_in_tree(): labels.append(label.text)
 	var hud = game.opening_hud
 	check("Level 2 arrives in the normal visible gameplay chapter",hud.chapter_detail.is_visible_in_tree() and hud.chapter_detail.text=="Camp  ·  Level 2")
-	check("the resumed field shows all Level 1 plots finished and camp open",labels.has("Level 2 preview · All Level 1 plots complete. The camp is open."))
+	check("the pre-v18 camp still offers its unpaid garage on reopening",game.next_project==Rules.GARAGE and ledger.offer_open(Rules.GARAGE) and game.carry.receivers[Rules.GARAGE].is_visible_in_tree())
 	var hand:Dictionary=ledger.hand_goods()
 	check("the paid order belongs to exactly one cash location and the HUD shows carried cash",ledger.till_balance()+int(hand.money)+int(ledger.house_goods().money)==1 and hud.outputs.cash.text==str(hand.money) and hud.outputs.cash.is_visible_in_tree()==(hand.money>0))
 	check("HUD distinguishes both carried finished goods from lifetime production",hud.outputs.planks.text==str(hand.planks) and hud.outputs.blocks.text==str(hand.blocks) and hud.outputs.planks.is_visible_in_tree()==(hand.planks>0) and hud.outputs.blocks.is_visible_in_tree()==(hand.blocks>0) and hud.display_goods.planks.art.texture.region!=hud.display_goods.blocks.art.texture.region)
@@ -547,13 +618,20 @@ func run() -> void:
 	folder=guard._dir
 	for arg in args:
 		if arg.begins_with("--settlement-qa="): stage=arg.trim_prefix("--settlement-qa=")
-	if stage=="legacy":
-		legacy()
+	if stage in ["legacy", "campaign-start"]:
+		seed_camp(CAMPAIGN_ORDER if stage == "campaign-start" else ORDER)
+		await finish()
+		return
+	if stage=="campaign-exit":
+		campaign_exit()
 		await finish()
 		return
 	if stage=="ledger-edges":
 		ledger_edges()
 		await finish()
+		return
+	if stage=="layout" and not load("res://tests/qa_workshop_profile.gd").prepare(args):
+		quit(2)
 		return
 	var main_scene: String=ProjectSettings.get_setting("application/run/main_scene")
 	if change_scene_to_file(main_scene)!=OK:
@@ -561,25 +639,33 @@ func run() -> void:
 		return
 	await scene_changed
 	game=current_scene
-	if stage in ["cook-interrupted","cook","pickup-roast","interrupted","serve","machines-and-owl","handoff-interrupted","handoff","second-launch","layout"]:
+	if stage in ["cook-interrupted","cook","pickup-roast","interrupted","serve","machines-and-owl","handoff-interrupted","handoff","second-launch","layout",
+			"campaign-saw", "campaign-handoff", "campaign-reopen"]:
 		park_worker_for_player_supply_test()
 	await physics_frame
 	check("shipping main scene loaded from disposable profile",game!=null and not game.persist_blocked and game.field_save.directory==folder)
 	if failures.is_empty():
 		match stage:
 			"layout": await inspect_service_aisles()
-			"plot-partial": await plot_partial()
+			"plot-partial": await plot_partial(ORDER + EQUIPMENT)
+			"campaign-plot-partial": await plot_partial(CAMPAIGN_ORDER)
 			"claim": await claim()
 			"delivery-interrupted": interrupt_delivery()
-			"load-cooker": await load_cooker()
+			"load-cooker":
+				purchase_equipment_fixture()
+				await load_cooker()
+			"campaign-load-cooker": await load_cooker()
 			"cook-interrupted": await finish_cooker(true)
 			"cook": await finish_cooker(false)
 			"pickup-roast": await pickup_roast()
 			"interrupted": process_counter(true)
 			"serve": process_counter(false)
 			"machines-and-owl": await machines_and_owl()
+			"campaign-saw": await campaign_saw()
 			"handoff-interrupted": handoff(true)
 			"handoff": handoff(false)
+			"campaign-handoff": campaign_handoff()
 			"second-launch": second_launch()
+			"campaign-reopen": campaign_reopen()
 			_: check("known fixture phase",false)
 	await finish()

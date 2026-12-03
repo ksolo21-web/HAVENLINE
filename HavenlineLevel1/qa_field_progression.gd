@@ -122,7 +122,12 @@ func _former_recipes() -> Dictionary:
 func historical_snapshot(book: Inventory) -> Dictionary:
 	var state := book.snapshot()
 	state.erase("legacy_level2")
-	for id in Rules.MACHINES.values()+Rules.LINES: state.paid.erase(id)
+	state.erase("legacy_full_orbit")
+	for id in state.paid.keys():
+		if not Rules.old_offers().has(id): state.paid.erase(id)
+	for kind in ["fuel","crude_oil"]:
+		state.carried.erase(kind)
+		state.stored.erase(kind)
 	# v5 stored the original field receipts plus these four workshop fields.
 	# Reconstruct its known schema independently of future live journal keys.
 	state.settlement = state.settlement.duplicate()

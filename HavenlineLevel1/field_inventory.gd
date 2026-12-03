@@ -8,6 +8,7 @@ const Raid = preload("res://field_raid_director.gd")
 const Transform = preload("res://field_world_transform.gd")
 var settlement: = Settlement.EMPTY.duplicate(true)
 var staged: = false
+var campaign: bool = false
 var build_order: Array = []
 var legacy_axes: = false
 var legacy_level2: = false
@@ -19,7 +20,8 @@ var world_transform: Transform
 ## field_save.load_into renames any older profile on disk (Progress.PLAYGROUND_RESET_BACKUP)
 ## and starts fresh. In-memory restore() keeps the historical migrations (the
 ## official test_oil v15 check) but no longer honours legacy_full_orbit.
-const SAVE_VERSION: = 17
+## V18 retains the v17 inventory and its stored truck quote.
+const SAVE_VERSION: = 18
 ## Kind lists come from field_resource_kinds.gd (Docs/Engineering/resource-registry.md).
 const ORIGINAL_KINDS: = Kinds.ORIGINAL_KINDS
 const MINERALS: = Kinds.MINERALS
@@ -57,12 +59,17 @@ func configure(offers: Dictionary) -> bool:
 			if (kind not in KINDS and kind not in Settlement.HAND_PRODUCTS) or not _natural(offers[id][kind]) or offers[id][kind] == 0:
 				return false
 	var next_staged: = offers.has(Progress.FIRST)
-	if next_staged and (offers.size() != Progress.PREREQUISITES.size() or not Progress.PREREQUISITES.keys().all( func(id): return offers.has(id))): return false
+	var authored: Dictionary = Progress.Levels.campaign_offers() if next_staged else {}
+	var next_campaign := next_staged and offers == authored
+	if next_staged and not next_campaign:
+		if offers.size() != Progress.PREREQUISITES.size() or not offers.has_all(Progress.PREREQUISITES.keys()):
+			return false
 	if next_staged:
 		var transform: = Transform.new()
 		if not transform.configure(offers, {}, []): return false
 		world_transform = transform
 	staged = next_staged
+	campaign = next_campaign
 	configured_costs = offers.duplicate(true)
 	costs = offers.duplicate(true)
 	for id in costs:
@@ -247,6 +254,7 @@ static func _apply_truck_quote(offers: Dictionary, quote: String) -> void :
 		if bill.has(kind): bill[kind] += TRUCK_AUTOMATION_INCREMENT[kind]
 
 func storage_open(kind: String) -> bool:
+	if campaign and kind in Settlement.HAND_PRODUCTS: return complete("storage_wood")
 	if kind not in KINDS: return false
 
 
@@ -270,10 +278,16 @@ func offer_open(id: String) -> bool:
 	if not staged: return true
 
 
+	if campaign and not Progress.Levels.offer_available(id, int(settlement.level)): return false
 	if id in Progress.STORAGE and Progress.next_storage(self) != id: return false
-	for predecessor in Progress.PREREQUISITES[id]:
+	for predecessor in _prerequisites(id):
 		if not complete(predecessor): return false
 	return true
+
+func _prerequisites(id: String) -> Array:
+	if campaign:
+		return Progress.Levels.campaign_prerequisites()[id]
+	return Progress.PREREQUISITES[id]
 
 func remaining(id: String) -> Dictionary:
 	var result: = {}
@@ -377,10 +391,19 @@ static func _restore_truck_contract(receipts: Dictionary, prices: Dictionary, qu
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary: return false
-	var old: bool = data.get("version") == 1
-	if not _natural(data.get("version")): return false
-	var version: = int(data.version)
-	var current: bool = version in [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, SAVE_VERSION]
+	var migrations := preload("res://save_migrations.gd")
+	var version: int = migrations.version_of(data.get("version"))
+	if version < 1 or version > SAVE_VERSION: return false
+	# Versions 2..16 retain their original in-memory epoch decoder. At the
+	# file boundary all staged versions below 17 follow the backup/reset policy.
+	if version >= 17:
+		if not migrations.finite_tree(data) or not migrations.matches_shape(data.get("settlement"), Settlement.EMPTY): return false
+		if version < SAVE_VERSION:
+			data = migrations.migrate(data, SAVE_VERSION, migrations.steps())
+			if data.is_empty(): return false
+			version = SAVE_VERSION
+	var old: bool = version == 1
+	var current: bool = version >= 6 and version <= SAVE_VERSION
 	var has_settlement: bool = current or data.get("version") == 4 or data.get("version") == 5
 	if old:
 		if data.size() != 5: return false
@@ -404,6 +427,13 @@ func restore(data: Variant) -> bool:
 		if not data.get("build_order") is Array or not data.get("world") is Dictionary or not data.get("legacy_axes") is bool: return false
 		order = data.build_order.duplicate()
 		old_axes = data.legacy_axes
+		if campaign and incoming.has(Progress.Levels.LevelDef.RECRUIT_ID):
+			var old_id: String = Progress.Levels.LevelDef.RECRUIT_ID
+			var key: String = Progress.Levels.SECOND_SURVIVOR_KEY
+			if incoming.has(key): return false
+			incoming[key] = incoming[old_id]
+			incoming.erase(old_id)
+			order = order.map(func(id): return key if id == old_id else id)
 
 
 	if staged and not old and int(data.version) < 7:
@@ -427,6 +457,13 @@ func restore(data: Variant) -> bool:
 		for id: String in Progress.ADDITIONAL_AXES:
 			if incoming.has(id): return false
 			incoming[id] = {"stone": 0, "meat": 0}
+	# Pre-campaign v18 saves had exactly the original set of payment receipts.
+	# Keep their paid amounts and append only the newly introduced zero columns.
+	if campaign and incoming.size() == Progress.OFFERS.size() and incoming.has_all(Progress.OFFERS.keys()):
+		for id in costs:
+			if incoming.has(id): continue
+			incoming[id] = {}
+			for kind in costs[id]: incoming[id][kind] = 0
 	if incoming.size() != costs.size():
 		return false
 
@@ -524,7 +561,7 @@ func restore(data: Variant) -> bool:
 	elif has_settlement and next_settlement is Dictionary:
 		old_preview = next_settlement.get("level") == 2
 	var survivor_due: = Progress.OLD_SURVIVOR_BUNDLES if Progress.SURVIVOR in contracts else Progress.SURVIVOR_BUNDLES
-	if not Settlement.valid(next_settlement, order, data.collected, survivor_due): return false
+	if not Settlement.valid(next_settlement, order, data.collected, survivor_due, version, old_preview): return false
 	var refined: = int(next_settlement.refinery.batches)
 	var receipts: = 0
 	for token: String in data.collected:
@@ -541,8 +578,8 @@ func restore(data: Variant) -> bool:
 		next_settlement.market.order = {}
 	for product: String in product_bills:
 		if product_bills[product] != int(next_settlement.market.construction_products[product]): return false
-	if old_preview and next_settlement.level != 2: return false
-	if next_settlement.level == 2 and not old_preview and not Settlement.ready_to_continue(next_settlement, order): return false
+	if old_preview and next_settlement.level < 2: return false
+	if version < 18 and next_settlement.level == 2 and not old_preview and not Settlement.legacy_ready_to_continue(next_settlement, order): return false
 	for kind: String in Settlement.KINDS:
 		balances[kind] -= int(next_settlement.hoppers[kind]) + int(next_settlement.line_load[kind])
 	for kind: String in KINDS:
@@ -575,12 +612,16 @@ func restore(data: Variant) -> bool:
 		var earlier: Array = []
 		for id in order:
 			if not finished.has(id) or earlier.has(id): return false
-			var required: Array = [Progress.HEARTH] if id == Progress.AXES and old_axes else Progress.PREREQUISITES[id]
+			var required: Array = [Progress.HEARTH] if id == Progress.AXES and old_axes else _prerequisites(id)
 			for previous in required:
 				if not earlier.has(previous): return false
 			earlier.append(id)
 		for id in funded:
-			var required: Array = [Progress.HEARTH] if id == Progress.AXES and old_axes else Progress.PREREQUISITES[id]
+			# Legacy purchases are grandfathered. New works receipts can only
+			# appear after the corresponding campaign level was entered.
+			if campaign and not Progress.OFFERS.has(id) and not Progress.Levels.offer_available(id, int(next_settlement.level)):
+				return false
+			var required: Array = [Progress.HEARTH] if id == Progress.AXES and old_axes else _prerequisites(id)
 			for previous in required:
 				if not finished.has(previous): return false
 		if old_axes and not funded.has(Progress.AXES): return false

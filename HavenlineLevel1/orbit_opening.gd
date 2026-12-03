@@ -10,7 +10,7 @@ func move_actor(input: Vector2, dt: float) -> float:
 	return gait_motor.step(self, input, dt)
 
 const Orbit = preload("res://weapon_orbit.gd")
-const FRESH_HERO = preload("res://assets/characters/Character1Fresh.glb")
+const FRESH_HERO = preload("res://assets/characters/Character1CoatA190.glb")
 @export var upgraded_orbit := false
 const SNOW_STONE = ResourceRockScript.STONE_BANK
 var surfaces := {}

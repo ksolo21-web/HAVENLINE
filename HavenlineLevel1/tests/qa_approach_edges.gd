@@ -8,11 +8,11 @@ func stop_and_wait(seconds: float) -> void:
 
 func approach(key: String, start: Vector3, goal: Vector3, kind: String, dest: String) -> void:
 	field.actor.position = start
+	field.previous_dry_position = start
 	field.actor.velocity = Vector3.ZERO
 	await stop_and_wait(.15)
 	var inv = field.inventory
-	var stored_before: int = inv.stored[kind]
-	var paid_before: int = 0 if dest == "storage" else inv.paid[dest][kind]
+	var before: int = inv.stored[kind] if dest == "storage" else inv.paid[dest][kind]
 	var starting_load: int = inv.carried[kind]
 	supply(kind, 3)
 	field.carry.sync(true)
@@ -25,20 +25,19 @@ func approach(key: String, start: Vector3, goal: Vector3, kind: String, dest: St
 		if not launch_at.is_finite() and field.carry.flights.any(func(f): return f.to == dest):
 			launch_at = field.actor.global_position
 			launch_speed = field.actor.velocity.slide(Vector3.UP).length()
-		if dest == "storage_stone" and field.runner_requested_motion:
-			paid_while_moving = paid_while_moving or launch_at.is_finite() or int(inv.paid[dest][kind]) != paid_before
+		if field.runner_requested_motion:
+			var current: int = inv.stored[kind] if dest == "storage" else inv.paid[dest][kind]
+			paid_while_moving = paid_while_moving or launch_at.is_finite() or current != before
 		if arrived: break
 	steer(Vector2.ZERO)
-	for tick in 66:
+	for tick in 150:
 		await physics_frame
 		if not launch_at.is_finite() and field.carry.flights.any(func(f): return f.to == dest):
 			launch_at = field.actor.global_position
 			launch_speed = field.actor.velocity.slide(Vector3.UP).length()
-	var delta: int = inv.stored[kind]-stored_before if dest == "storage" else int(inv.paid[dest][kind])-paid_before
-	if dest == "storage_stone":
-		verify(key+" purchases only after stopping",not paid_while_moving and launch_at.is_finite() and launch_speed < .3)
-	else:
-		verify(key+" starts in motion",launch_at.is_finite() and launch_speed > .4)
+	var after: int = inv.stored[kind] if dest == "storage" else inv.paid[dest][kind]
+	var delta := after - before
+	verify(key+" transfers only after stopping",not paid_while_moving and launch_at.is_finite() and launch_speed < field.Progress.STOP_SPEED)
 	verify(key+" commits the available load",delta >= 3 and delta <= 3 + starting_load)
 	evidence[key]={"first_takeoff":str(launch_at),"speed":launch_speed,"deposited":delta,"target":dest,"end":str(field.actor.global_position)}
 
@@ -48,12 +47,17 @@ func run() -> void:
 	current_scene = field
 	camera = field.camera
 	await physics_frame
+	origin = root.get_visible_rect().size * Vector2(.30,.72)
+	for wolf in field.enemies.duplicate(): field.encounters._remove(wolf)
+	field.encounters.remaining = 600.0
 	var pad: Node3D = field.field_env.buy_anchor
-	var e: Vector3 = pad.global_position
-	await approach("Hearth east lip",e+Vector3(3.6,0,0),e+Vector3(1.75,0,0),"wood","center_hearth")
-	await approach("Hearth west lip",e+Vector3(-3.6,0,0),e+Vector3(-1.75,0,0),"wood","center_hearth")
-	await approach("Hearth north lip",e+Vector3(0,0,-3.2),e+Vector3(0,0,-1.48),"wood","center_hearth")
-	await approach("Hearth south lip",e+Vector3(0,0,3.2),e+Vector3(0,0,1.48),"wood","center_hearth")
+	var bounds: Rect2 = field.Reach.approach_bounds(pad)
+	var sides := {"east":Vector2.RIGHT, "west":Vector2.LEFT, "north":Vector2.UP, "south":Vector2.DOWN}
+	for edge in sides:
+		var side: Vector2 = sides[edge]
+		var lip := bounds.get_center() + side * bounds.size * .5
+		var goal := pad.to_global(Vector3(lip.x, 0, lip.y))
+		await approach("Hearth "+edge+" lip",goal+Vector3(side.x,0,side.y)*2,goal,"wood","center_hearth")
 	# Pay the last instalments standing at the north edge, inside the future furnace.
 	var hearth: Vector3 = field.point(field.layout.furnace_xz)
 	field.actor.position = hearth + Vector3(0,0,.55)

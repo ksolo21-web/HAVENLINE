@@ -126,6 +126,9 @@ func reconnect_after_restart()->void:
  mark(0,"reconnected")
 
 func run()->void:
+ if not preload("res://tests/qa_workshop_profile.gd").prepare(OS.get_cmdline_user_args()):
+  quit(2)
+  return
  for arg:String in OS.get_cmdline_user_args():
   if arg.begins_with("--l1-disposable-profile="):profile_path=arg.trim_prefix("--l1-disposable-profile=")
  field=load("res://field_opening.tscn").instantiate()

@@ -30,6 +30,20 @@ func clear_gate() -> void:
 	for j in 108: game.step_technical_gates(DT)
 	await physics_frame
 
+func on_snow(feet: Vector3) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 0.1, feet + Vector3.DOWN * 0.1)
+	var exclude: Array[RID] = [game.actor.get_rid()]
+	var snow: StaticBody3D = game.get_node("SnowGround_NoPaintedPaths")
+	var space: PhysicsDirectSpaceState3D = game.actor.get_world_3d().direct_space_state
+	# A payment pad or a gate foot may sit above the shared ground mesh.
+	while true:
+		ray.exclude = exclude
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty(): return false
+		if hit.collider == snow: return absf(hit.position.y - feet.y) < 0.001
+		exclude.append(hit.rid)
+	return false
+
 func cross(gate,stage:int,side:float,at_speed:bool) -> void:
 	await clear_gate()
 	var title: String="%s stage %d from %s"%[gate.gate_id,stage,("outside" if side>0 else "inside")]
@@ -47,12 +61,17 @@ func cross(gate,stage:int,side:float,at_speed:bool) -> void:
 		game.actor.velocity=heading*game.gait_motor.top_speed
 	var ticks:=0
 	var touched_leaf:=false
+	var stayed_on_snow := true
 	while ticks<240:
 		await physics_frame
 		var previous:Vector3=game.actor.global_position
 		game.previous_dry_position=previous
 		game.move_actor(input,DT)
 		game.step_technical_gates(DT)
+		# The gate centreline can lie exactly on the snow triangles' shared edge.
+		# Sample beneath both sides of the actual capsule footprint.
+		var sole: Vector3 = game.actor.global_basis.x * float(game.layout.actor_radius) * 0.5
+		stayed_on_snow = stayed_on_snow and on_snow(game.actor.global_position + sole) and on_snow(game.actor.global_position - sole)
 		for i in game.actor.get_slide_collision_count():
 			var obstacle = game.actor.get_slide_collision(i).get_collider()
 			if obstacle is AnimatableBody3D and gate._leaf_bodies.has(obstacle):
@@ -60,6 +79,8 @@ func cross(gate,stage:int,side:float,at_speed:bool) -> void:
 		ticks+=1
 		if gate.to_local(game.actor.global_position).z*side < -1.85: break
 	check(ticks<240,title+" passes straight through")
+	check(stayed_on_snow,title+" keeps the floating motor feet at the physical snow surface")
+	check(gate._pivots.all(func(hinge):return on_snow(hinge.global_position)),title+" seats both working hinges on the physical snow surface")
 	check(not touched_leaf,title+" maintains capsule clearance")
 	check(not game.gate_button.visible,title+" has no gate button")
 	check(is_equal_approx(gate.angle,PI*.5),title+" is fully open")
@@ -98,6 +119,20 @@ func safety(gate) -> void:
 	for i in 60: gate.advance_automatic(DT,gate.global_position,.31,far,none)
 	check(gate.angle>1.56,"saved player at center seam is released")
 
+func check_field_gate_art(earned: bool) -> void:
+	for gate in game.gates:
+		check(gate._leaf_bodies.size() == 2, gate.gate_id + " has two moving leaves")
+		for leaf: AnimatableBody3D in gate._leaf_bodies:
+			var panels := 0
+			for child in leaf.get_children():
+				if not child is MeshInstance3D or not child.mesh: continue
+				if child.mesh.resource_path == "res://assets/field_camp/opening_gate_leaf.obj":
+					check(not child.visible, gate.gate_id + " technical panel stays hidden behind field art")
+				if child.mesh.resource_path == "res://assets/field_camp/snowbound_gate_leaf.obj":
+					panels += 1
+					check(child.is_visible_in_tree() == earned, gate.gate_id + " authored panel follows earned visibility")
+			check(panels == 1 and (leaf.collision_layer != 0) == earned, gate.gate_id + " panel and collision share a moving leaf")
+
 func run() -> void:
 	var guard:=preload("res://opening_save.gd").new()
 	if not guard.configure(OS.get_cmdline_user_args()):
@@ -114,8 +149,11 @@ func run() -> void:
 		game.encounters._remove(wolf)
 	await physics_frame
 	check(not game.gates[0].active and not game.gates[1].active,"unpaid gates stay inactive")
+	check([game.gates[0].gate_id, game.gates[1].gate_id] == ["gate-south", "gate-east"], "both field gate routes remain distinct")
+	check_field_gate_art(false)
 	pay("center_hearth")
 	game._apply_hearth(true,false)
+	check_field_gate_art(true)
 	for stage in [1,2,3]:
 		if stage==2: pay("expansion_1")
 		if stage==3:

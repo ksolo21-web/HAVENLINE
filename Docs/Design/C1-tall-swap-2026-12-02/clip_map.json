@@ -1,0 +1,30 @@
+{
+ "note": "orbit_locomotion.gd reads AnimationPlayer clips by lowercased name: idle, walk, run, fieldrun (all four required; the field player and companion use fieldrun via use_field_run()). Actions (chop/mine/deposit/build/repair/rescue/service/dismantle/attack_contact) are procedural in field_character_motion.gd and need no clips.",
+ "map": {
+  "Idle": {
+   "game_state": "idle",
+   "source": "c1_coatA_mobile_idle_v11legs.glb",
+   "retime": 1.0
+  },
+  "Walk": {
+   "game_state": "walk",
+   "source": "c1_coatA_mobile_walking_v11legs.glb",
+   "retime": 1.23411,
+   "why": "native stride 1.3822 m/s -> game WALK_SPEED 1.12",
+   "extra": "body lowered 11.4 mm, left boot IK-held, so the right outsole plants (source right sole never reached the floor, min 11.9 mm)"
+  },
+  "Run": {
+   "game_state": "run",
+   "source": "c1_coatA_mobile_running_v11legs.glb",
+   "retime": 1.70697,
+   "why": "native 4.8478 m/s -> RUN_SPEED 2.84"
+  },
+  "FieldRun": {
+   "game_state": "fieldrun",
+   "source": "c1_coatA_mobile_running_v11legs.glb",
+   "retime": 1.35979,
+   "why": "native 4.8478 m/s -> FIELD_STRIDE_SPEED 3.5651"
+  }
+ },
+ "not_present": "no baked chop/mine/carry/attack clips exist or are needed"
+}

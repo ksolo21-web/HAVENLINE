@@ -4,7 +4,7 @@ extends "res://tests/qa_worker_jobs.gd"
 const HERE := "res://tests/qa_t06_companion.gd"
 const Companion := preload("res://field_companion_motion.gd")
 const Motion := preload("res://field_character_motion.gd")
-const C1 := "res://assets/characters/Character1Fresh.glb"
+const C1 := "res://assets/characters/Character1CoatA190.glb"
 
 func run() -> void:
 	if not Save.Profile.new().configure(OS.get_cmdline_user_args()):

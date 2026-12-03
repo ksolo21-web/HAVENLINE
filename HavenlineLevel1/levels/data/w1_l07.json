@@ -1,0 +1,135 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 7,
+  "campaign_ordinal": 7,
+  "goal": "Automate meal service",
+  "bill_bundles": {
+    "wood": 131,
+    "stone": 98,
+    "meat": 40,
+    "planks": 13,
+    "blocks": 9
+  },
+  "start_state": {
+    "axes": 5,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 5,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "customer_demands": 4,
+  "order_sizes_frozen": [
+    2,
+    2,
+    1,
+    1
+  ],
+  "demand_arrival_s": 70.0,
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+      "force_warning_at_s": 120,
+      "warning_s": 300,
+      "seed": 113007
+    }
+  },
+  "minutes": {
+    "model": 17.5,
+    "p50": 17.2,
+    "p90": 17.3,
+    "max_allowed": 35.0
+  },
+  "prerequisites": [
+    "W1-L06 complete",
+    "camp_cooker owned (L1)"
+  ],
+  "unlocks": [
+    "meal_conveyor"
+  ],
+  "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l07_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L07-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l07_start_v18.json (TO-BUILD)"
+  },
+  "pad_anchors": {},
+  "offers": [
+    {
+      "id": "L7_project_1",
+      "title": "Camp works order 1 (level-up pad)",
+      "bill": {
+        "wood": 61,
+        "stone": 46,
+        "meat": 20,
+        "planks": 7,
+        "blocks": 5
+      },
+      "prerequisites": [],
+      "unlock_level": 7,
+      "visible_piece": {
+        "id": "meal_crate_stack_counter",
+        "description": "meal crate stack at the north counter",
+        "art": "REUSE station_kit 'meal' + 'cargo_crate'"
+      },
+      "station_kit": [
+        "meal",
+        "cargo_crate"
+      ]
+    },
+    {
+      "id": "L7_project_2",
+      "title": "Camp works order 2 (level-up pad)",
+      "bill": {
+        "wood": 60,
+        "stone": 46,
+        "meat": 20,
+        "planks": 6,
+        "blocks": 4
+      },
+      "prerequisites": [],
+      "unlock_level": 7,
+      "visible_piece": {
+        "id": "lantern_posts_north_path",
+        "description": "lantern post pair on the north path",
+        "art": "NEW (Loom)"
+      }
+    },
+    {
+      "id": "meal_conveyor",
+      "title": "Meal belt (cooker -> counter)",
+      "bill": {
+        "wood": 10,
+        "stone": 6
+      },
+      "prerequisites": [
+        "camp_cooker"
+      ],
+      "unlock_level": 7
+    }
+  ],
+  "exit_requires": {
+    "paid": [
+      "L7_project_1",
+      "L7_project_2",
+      "meal_conveyor"
+    ],
+    "state": []
+  }
+}

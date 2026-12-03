@@ -21,9 +21,20 @@ func stop_voices() -> void:
 	for voice: AudioStreamPlayer2D in bank._voices:
 		voice.stop()
 
+# Dummy mixes on a real-time audio thread, independently of --fixed-fps.
+# Give each simulated frame its real interval while the existing mix windows run.
+func wait_for_mix(seconds: float) -> void:
+	var start := Time.get_ticks_usec()
+	for frame_index in ceili(seconds * 60.0):
+		var deadline := start + roundi((frame_index + 1) * 1000000.0 / 60.0)
+		var remaining := deadline - Time.get_ticks_usec()
+		if remaining > 0:
+			OS.delay_usec(remaining)
+		await process_frame
+
 func measure(seconds: float) -> Dictionary:
 	tap.clear_buffer()
-	await create_timer(seconds).timeout
+	await wait_for_mix(seconds)
 	var samples := tap.get_buffer(tap.get_frames_available())
 	var squared := 0.0
 	var peak := 0.0
@@ -42,11 +53,11 @@ func run() -> void:
 	tap.buffer_length = 3.
 	tap_slot = AudioServer.get_bus_effect_count(0)
 	AudioServer.add_bus_effect(0,tap)
-	await create_timer(.18).timeout
+	await wait_for_mix(.18)
 	check(bank._ready_to_play,"all streams imported")
 	for id: String in FieldAudio.CUES:
 		stop_voices()
-		await create_timer(.075).timeout
+		await wait_for_mix(.075)
 		check(bank.emit_event(id),id+" accepted")
 		var sample: Dictionary = await measure(.29)
 		report.cues[id]=sample
@@ -55,7 +66,7 @@ func run() -> void:
 	bank.set_mix_levels(1,0,0,false)
 	for state in ["field","camp","threat"]:
 		bank.set_music_state(state)
-		await create_timer(1.5).timeout
+		await wait_for_mix(1.5)
 		var sample: Dictionary = await measure(.65)
 		report.music[state]=sample
 		check(sample.frames>2000 and sample.rms_dbfs > -55.,state+" music reaches Master")
@@ -68,10 +79,10 @@ func run() -> void:
 	var motor: AudioStreamPlayer = bank._loops.conveyor_motor
 	motor.bus = "QA Conveyor Monitor"
 	bank.set_conveyor_proximity(1.)
-	await create_timer(.9).timeout
+	await wait_for_mix(.9)
 	var running := await measure(.30)
 	bank.set_conveyor_proximity(0.)
-	await create_timer(1.8).timeout
+	await wait_for_mix(1.8)
 	var stopped := await measure(.30)
 	check(running.rms_dbfs > -42 and stopped.rms_dbfs < running.rms_dbfs - 35.,"moving conveyor is audible and idle conveyor fades")
 	report["conveyor_motor"] = {"working":running, "idle":stopped}
@@ -88,7 +99,7 @@ func run() -> void:
 		check(bank.emit_event(key) and last_cue==routing[key],key+" routes")
 		report.aliases[key]=last_cue
 	bank.set_muted(true,false)
-	await create_timer(.22).timeout
+	await wait_for_mix(.22)
 	var muted: Dictionary = await measure(.25)
 	check(muted.peak_dbfs < -100. and not bank.emit_event("owl_equip"), "muted field is silent")
 	check(bank.rejected_event_count==0 and tap.get_discarded_frames()==0, "complete cue routing with no discarded frames")
@@ -99,5 +110,5 @@ func run() -> void:
 	AudioServer.remove_bus_effect(0,tap_slot)
 	root.remove_child(bank)
 	bank.free()
-	await create_timer(.32).timeout
+	await wait_for_mix(.32)
 	quit(0 if errors.is_empty() else 1)

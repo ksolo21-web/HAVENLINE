@@ -4,7 +4,7 @@ extends RefCounted
 const Wolf = preload("res://field_enemy.gd")
 const Clock = preload("res://field_raid_director.gd")
 const Sites = preload("res://field_raid_sites.gd")
-const WAVE_LIMIT := 4
+const WAVE_LIMIT := 3
 const SPAWN_LANES := [
 	Vector2(-2.65, 6.2), Vector2(2.6, 6.8), Vector2(-.2, 9.1),
 	Vector2(3.50, 9.7), Vector2(-3.25, 10.3), Vector2(0.0, 12.2)
@@ -70,7 +70,7 @@ func _pick_entrance() -> String:
 	for door: Node3D in choices:
 		if not is_instance_valid(door):
 			continue
-		if not door.active or _spawn_points(door).size() < 2:
+		if not door.active or _spawn_points(door).size() < WAVE_LIMIT:
 			continue
 		var choice := door.global_position.distance_to(world.actor.global_position)
 		choice += (float(Clock.MAX_HP[door.gate_id]) - clock.hp(door.gate_id)) * .18
@@ -86,9 +86,9 @@ func _spawn() -> bool:
 	if not door:
 		return false
 	var points := _spawn_points(door)
-	if points.size() < 2:
+	if points.size() < WAVE_LIMIT:
 		return false
-	var count := mini(points.size(), 3 if clock.raids_started == 0 else WAVE_LIMIT)
+	var count := WAVE_LIMIT
 	clock.begin_attack()
 	for i in count:
 		encounters.serial += 1
@@ -101,8 +101,11 @@ func advance(delta: float) -> bool:
 	if sync_paid_layout and world.camp_layout:
 		sync_paid_layout = false
 		sites.apply_condition()
+	if int(world.inventory.settlement.level) < 2:
+		# Even an old L1 save already in warning/attack cannot start an assault.
+		return false
 	var stage: int = world.field_env.perimeter_stage
-	var has_defenses: bool = stage >= 3 and (world.inventory.offer_open("watchtower") or world.inventory.complete("watchtower"))
+	var has_defenses: bool = stage >= 3 and world.inventory.complete("watchtower")
 	var unattended := has_defenses and _camp_unattended()
 	var transition := clock.advance(delta, has_defenses, unattended, _pick_entrance)
 	match transition:
@@ -310,7 +313,7 @@ func damage_site(id: String, amount: int) -> bool:
 	var at := sites.site_position(id)
 	world._event("raid_site_broken" if clock.is_down(id) else "raid_site_hit", at, "deplete_wood" if clock.is_down(id) else "impact_wood")
 	if world.has_method("_combat_number"):
-		world._combat_number(at + Vector3.UP * 1.75, "−%d" % amount, Color("#ffbc7c"))
+		world._combat_number(at + Vector3.UP * (float(world.layout.actor_height) + 0.15), "−%d" % amount, Color("#ffbc7c"))
 	sites.apply_condition()
 	world._checkpoint_lifecycle()
 	return true

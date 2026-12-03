@@ -1,0 +1,237 @@
+name: Havenline Level 1 software-GL profiles
+
+on:
+  pull_request:
+    paths:
+      - 'HavenlineLevel1/**'
+      - 'tools/havenline/perf/**'
+      - '.github/workflows/havenline-level1-perf.yml'
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Exact comparison commit
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: level1-perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      cases: ${{ steps.registry.outputs.cases }}
+      base_sha: ${{ steps.registry.outputs.base_sha }}
+      missing: ${{ steps.registry.outputs.missing }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            HavenlineLevel1
+            tools/havenline/perf
+      - &install
+        name: Install SHA-512 verified Godot 4.7.2 and software GL
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri mesa-vulkan-drivers
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 -o engine.zip \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo '9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  engine.zip' | sha512sum -c -
+          unzip -q engine.zip
+          install -m 755 Godot_v4.7.2-stable_linux.x86_64 godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Validate profiler and discover registered levels
+        id: registry
+        env:
+          MANUAL_BASE_SHA: ${{ inputs.base_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            base_sha=$(git rev-parse HEAD^1)
+          else
+            base_sha=$MANUAL_BASE_SHA
+          fi
+          [[ "$base_sha" =~ ^[0-9a-f]{40}$ ]]
+          python3 -m unittest discover -s tools/havenline/perf -p 'test_*.py'
+          profile_home=$(mktemp -d)
+          isolated=(env -i "PATH=$PATH" "HOME=$profile_home" "XDG_CONFIG_HOME=$profile_home/config" "XDG_DATA_HOME=$profile_home/data" "XDG_CACHE_HOME=$profile_home/cache")
+          "${isolated[@]}" python3 HavenlineLevel1/tools/hydrate_assets.py
+          "${isolated[@]}" godot --headless --audio-driver Dummy --path HavenlineLevel1 --editor --import --quit
+          cases=$(python3 tools/havenline/perf/run_level_profiles.py --list-cases)
+          echo "cases=$cases" >> "$GITHUB_OUTPUT"
+          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+          missing=$(PYTHONPATH=tools/havenline/perf python3 - "$cases" <<'PY'
+          import itertools
+          import json
+          import sys
+          import run_level_profiles as profiles
+
+          routes = json.loads(sys.argv[1])
+          expected = {profiles.cell_key(route['ordinal'], preset, screen, route['scenario'])
+                      for route, preset, screen in itertools.product(routes, profiles.PRESETS, profiles.SCREENS)}
+          reviewed = profiles.read_json(profiles.HERE / 'perf_budget.json')['cells'].keys()
+          if not reviewed <= expected:
+              sys.exit('Budget contains cells outside the registered matrix')
+          print(len(expected - reviewed))
+          PY
+          )
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+
+  measure:
+    needs: discover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        route: ${{ fromJSON(needs.discover.outputs.cases) }}
+        preset: [Ultra, High, Low]
+        screen: [cover, inner]
+    env:
+      ORDINAL: ${{ matrix.route.ordinal }}
+      SCENARIO: ${{ matrix.route.scenario }}
+      PRESET: ${{ matrix.preset }}
+      SCREEN: ${{ matrix.screen }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            HavenlineLevel1
+            tools/havenline/perf
+          fetch-depth: 2
+      - *install
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          ref: ${{ needs.discover.outputs.base_sha }}
+          path: .perf-base
+          sparse-checkout: |
+            HavenlineLevel1
+            tools/havenline/perf
+      - name: Stage candidate and previous revision
+        run: |
+          set -euo pipefail
+          for project in "$PWD/.perf-base/HavenlineLevel1" "$PWD/HavenlineLevel1"; do
+            profile_home=$(mktemp -d)
+            isolated=(env -i "PATH=$PATH" "HOME=$profile_home" "XDG_CONFIG_HOME=$profile_home/config" "XDG_DATA_HOME=$profile_home/data" "XDG_CACHE_HOME=$profile_home/cache")
+            "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
+            "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" --editor --import --quit
+          done
+      - name: Compare the same route on the same worker
+        id: compare
+        run: |
+          set -euo pipefail
+          probe="$PWD/HavenlineLevel1/tests/perf_profile_level.gd"
+          runner="$PWD/tools/havenline/perf/run_level_profiles.py"
+          base="$PWD/.perf-base/HavenlineLevel1"
+          cell=(--ordinal "$ORDINAL" --scenario "$SCENARIO" --preset "$PRESET" --screen "$SCREEN" --repeats 3)
+          cell_in_budget() {
+            PYTHONPATH=tools/havenline/perf python3 - "$1" "$ORDINAL" "$PRESET" "$SCREEN" "$SCENARIO" <<'PY'
+          import sys
+          from pathlib import Path
+          from run_level_profiles import cell_key, read_json
+
+          key = cell_key(int(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5])
+          sys.exit(key not in read_json(Path(sys.argv[1]))['cells'])
+          PY
+          }
+          if ! cell_in_budget tools/havenline/perf/perf_budget.json; then
+            echo 'calibrating=true' >> "$GITHUB_OUTPUT"
+            python3 "$runner" --project "$base" --script "$probe" "${cell[@]}" --measure --output perf-calibration
+            exit 0
+          fi
+          python3 "$runner" --project "$base" --script "$probe" "${cell[@]}" --measure --output perf-base-results
+          reference=(--wall-reference perf-base-results/perf-report.json)
+          python3 "$runner" "${cell[@]}" "${reference[@]}" --output perf-results
+          # A ceiling edit cannot turn a regression against an existing base cell green.
+          previous_budget="$PWD/.perf-base/tools/havenline/perf/perf_budget.json"
+          if test -f "$previous_budget"; then
+            if cell_in_budget "$previous_budget"; then
+              python3 "$runner" --from-report perf-results/perf-report.json --budget "$previous_budget" \
+                "${reference[@]}" --output perf-reviewed-budget
+            fi
+          fi
+      - name: Summarize measurements
+        if: always()
+        run: |
+          for report in perf-calibration/perf-report.md perf-base-results/perf-report.md perf-results/perf-report.md perf-reviewed-budget/perf-report.md; do
+            if test -f "$report"; then
+              echo "## $report" >> "$GITHUB_STEP_SUMMARY"
+              cat "$report" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && steps.compare.outputs.calibrating != 'true'
+        with:
+          name: perf-l${{ matrix.route.ordinal }}-${{ matrix.preset }}-${{ matrix.screen }}-${{ matrix.route.scenario }}
+          path: |
+            perf-base-results/perf-report.json
+            perf-base-results/perf-report.md
+            perf-results/perf-report.json
+            perf-results/perf-report.md
+            perf-reviewed-budget/perf-report.json
+            perf-reviewed-budget/perf-report.md
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.compare.outputs.calibrating == 'true'
+        with:
+          name: perf-calibration-l${{ matrix.route.ordinal }}-${{ matrix.preset }}-${{ matrix.screen }}-${{ matrix.route.scenario }}
+          path: perf-calibration/perf-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+  gate:
+    if: always()
+    needs: [discover, measure]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MISSING_CELLS: ${{ needs.discover.outputs.missing }}
+      BASE_SHA: ${{ needs.discover.outputs.base_sha }}
+      DISCOVERY_RESULT: ${{ needs.discover.result }}
+      MEASUREMENT_RESULT: ${{ needs.measure.result }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: env.MISSING_CELLS != '' && env.MISSING_CELLS != '0'
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/havenline/perf
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        if: env.MISSING_CELLS != '' && env.MISSING_CELLS != '0'
+        with:
+          pattern: perf-calibration-*
+          path: calibration-reports
+      - name: Assemble the reviewed budget and new calibration receipts
+        if: env.MISSING_CELLS != '' && env.MISSING_CELLS != '0'
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          reports=()
+          for path in calibration-reports/*/perf-report.json; do
+            reports+=(--from-report "$path")
+          done
+          test "${#reports[@]}" -eq "$((MISSING_CELLS * 2))"
+          python3 tools/havenline/perf/run_level_profiles.py "${reports[@]}" --measure \
+            --calibration-sha "$BASE_SHA" --extend-budget tools/havenline/perf/perf_budget.json \
+            --write-budget combined-perf-budget.json --output combined-calibration
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: env.MISSING_CELLS != '' && env.MISSING_CELLS != '0'
+        with:
+          name: combined-software-gl-budget
+          path: combined-perf-budget.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Require reviewed budgets and passing cells for the complete matrix
+        run: |
+          test "$DISCOVERY_RESULT" = success && test "$MEASUREMENT_RESULT" = success && test "$MISSING_CELLS" = 0

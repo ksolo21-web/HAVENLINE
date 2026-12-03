@@ -98,7 +98,7 @@ func run() -> void:
 	for i in 100:
 		tower.advance(1.0/60,true)
 		if boss.hp<same: break
-	check("the_first_authored_bolt_deals_one_point_on_arrival",boss.hp==same-1 and tower.flights.is_empty())
+	check("the_first_authored_bolt_deals_three_points_on_arrival",boss.hp==same-3 and tower.flights.is_empty())
 	for i in 1200:
 		tower.advance(1.0/60,true)
 		if boss.hp==0:break
@@ -169,9 +169,9 @@ func run() -> void:
 		historical.player.hp = old_hp
 		historical.player.fall_left = .49 if old_hp == 0 else 0.
 		var expected := roundi(float(old_hp)*f.MAX_HP/4.)
-		check("legacy_v1_hp_%d_migrates_once"%old_hp,f.lifecycle.restore(historical) and f.player_hp==expected and f.lifecycle.snapshot().version==2)
+		check("legacy_v1_hp_%d_migrates_once"%old_hp,f.lifecycle.restore(historical) and f.player_hp==expected and f.lifecycle.snapshot().version==f.lifecycle.VERSION)
 		var upgraded: Dictionary = JSON.parse_string(JSON.stringify(f.lifecycle.snapshot()))
-		check("version2_reopen_hp_%d_and_fall"%old_hp,f.lifecycle.restore(upgraded) and f.player_hp==expected and (old_hp!=0 or is_equal_approx(f.reset_time,.49)))
+		check("current_version_reopen_hp_%d_and_fall"%old_hp,f.lifecycle.restore(upgraded) and f.player_hp==expected and (old_hp!=0 or is_equal_approx(f.reset_time,.49)))
 	f.lifecycle._restore_actor({"x":1.0e9,"z":0,"hp":99,"yaw":0.0})
 	check("invalid_saved_position_and_health_recover",f.actor.position==f.lifecycle.safe_start() and f.player_hp==f.MAX_HP)
 	f.lifecycle._restore_actor({"x":10.0,"z":0.0,"hp":2,"yaw":0.0})

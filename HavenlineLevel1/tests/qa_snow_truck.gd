@@ -62,20 +62,18 @@ func _blade_checks() -> void:
 	var bank := field.add_resource_source("truck-center-bank","stone",Vector2(bank_at.x,bank_at.z)) as Node3D
 	var side := field.add_resource_source("truck-side-pine","wood",Vector2(side_at.x,side_at.z)) as Node3D
 	var miss := field.add_resource_source("truck-miss-pine","wood",Vector2(miss_at.x,miss_at.z)) as Node3D
-	var wolf = field.encounters._add(wolf_at,false,998,wolf_at)
+	var wolf = field.encounters._add(wolf_at,true,998,wolf_at)
 	var hp: int = wolf.hp
-	truck.attack_delay = 0.
 	truck._sweep_blades()
-	_assert("central leading edge chops a rooted pine",pine.strikes==1)
-	_assert("central leading edge mines a bank",bank.strikes==1)
-	_assert("central leading edge damages a wolf once",wolf.hp==hp-2)
-	_assert("side blade still chops and a target beyond reach stays untouched",side.strikes==1 and miss.strikes==0)
+	_assert("central leading edge chops a rooted pine",pine.strikes==3)
+	_assert("central leading edge mines a bank",bank.phase=="mined" and field.lifecycle.cooling.has("truck-center-bank"))
+	_assert("central leading edge damages a wolf once",wolf.hp==hp-6)
+	_assert("side blade still chops and a target beyond reach stays untouched",side.strikes==3 and miss.strikes==0)
 	truck._sweep_blades()
-	_assert("blade cooldown prevents a duplicate hit",pine.strikes==1 and wolf.hp==hp-2)
+	_assert("blade cooldown prevents a duplicate hit",pine.strikes==3 and wolf.hp==hp-6)
 	for id in ["truck-center-pine","truck-center-bank","truck-side-pine","truck-miss-pine"]:
 		field.unload_resource_source(id)
 	field.encounters._remove(wolf)
-	truck.attack_delay = 0.
 
 func _gate_escape() -> void:
 	var gate: Node3D = field.gates[0]
@@ -106,7 +104,8 @@ func run() -> void:
 		_assert("setup: "+id,_fund(id))
 		if id=="center_hearth":
 			for count in 14:await physics_frame
-	_assert("truck stays locked until garage is built",field.inventory.offer_open("snow_garage") and not field.inventory.offer_open("snow_truck"))
+	_assert("garage opens after expansion_2 and storage_meat",field.inventory.complete("expansion_2") and field.inventory.complete("storage_meat") and field.inventory.offer_open("snow_garage"))
+	_assert("truck stays locked until garage is built",not field.inventory.offer_open("snow_truck"))
 	_assert("pay separate garage offer",_fund("snow_garage"))
 	_assert("garage replaces a fence section and keeps both walk gates",field.layout.walls_xz.size()==7 and field.gates.size()==2 and truck.garage.visible)
 	_assert("pay separate truck offer",_fund("snow_truck"))
@@ -126,10 +125,11 @@ func run() -> void:
 			if mark.tire and not field.field_env.is_inside_camp(mark.p):tire_prints+=1
 	_assert("moving truck leaves paired treads outside camp",tire_prints>=4)
 	_blade_checks()
+	var wood_before: int = truck.state().cargo.get("wood",0)
 	var drop_id := "truck-native-wood-1"
 	field._place_drop(drop_id,"wood",truck.body.position,truck.body.position,0.,0.)
 	for count in 23:await physics_frame
-	_assert("ground pickup goes into truck, not player pack",truck.state().cargo.get("wood",0)==1 and field.inventory.carried.wood==0 and not field.drops.has(drop_id))
+	_assert("ground pickup goes into truck, not player pack",truck.state().cargo.get("wood",0)==wood_before+1 and field.inventory.carried.wood==0 and not field.drops.has(drop_id))
 	var source_at := Vector2(truck.body.position.x,truck.body.position.z+3.32)
 	var ore: Node3D = field.add_resource_source("truck-test-ore","metal",source_at)
 	steer(_heading(Vector3.BACK))
@@ -140,22 +140,23 @@ func run() -> void:
 	for count in 29:await physics_frame
 	_assert("driven blades break a real metal bank",is_instance_valid(ore) and field.lifecycle.cooling.has("truck-test-ore"))
 	_assert("all eight metal bundles go to truck exactly once",truck.state().cargo.get("metal",0)==8)
-	var stock_before: int=field.inventory.stored.wood
-	var metal_before: int=field.inventory.stored.metal
+	var stock_before: Dictionary = field.inventory.stored.duplicate()
+	var inbound: Dictionary = truck.state().cargo.duplicate()
 	steer(_heading(Vector3.FORWARD))
 	for count in 260:
 		await physics_frame
+		if not truck.state().cargo.is_empty(): inbound = truck.state().cargo.duplicate()
 		if truck.body.position.z<=2.85: break
 	steer(Vector2.ZERO)
 	for count in 46:await physics_frame
 	print("SNOW TRUCK IN ",truck.body.position, " parked=",truck.parked()," door=",truck.opening)
 	_assert("reverse returns into garage and parks",truck.parked())
-	_assert("park transfers the entire cargo once",truck.state().cargo.is_empty() and field.inventory.stored.wood==stock_before+1 and field.inventory.stored.metal==metal_before+8 and not field.persist_blocked)
+	_assert("park transfers the entire cargo once",truck.state().cargo.is_empty() and stock_before.keys().all(func(kind):return field.inventory.stored[kind]==stock_before[kind]+inbound.get(kind,0)) and not field.persist_blocked)
 	await _hold(Vector3.FORWARD,125)
 	var limit: Rect2 = truck._garage_hull(truck.body.position,truck.body.basis)
 	_assert("held throttle docks fully and stops at rear while mounted",truck.mounted and truck.parked() and limit.end.y <= truck.BAY_DEPTH+.002 and limit.end.y>=truck.BAY_DEPTH-.08)
 	_assert("shutter closes after the entire vehicle clears the opening",is_zero_approx(truck.opening) and truck.door.collision_layer!=0)
-	_assert("remaining docked cannot credit the same cargo again",field.inventory.stored.wood==stock_before+1 and field.inventory.stored.metal==metal_before+8)
+	_assert("remaining docked cannot credit the same cargo again",stock_before.keys().all(func(kind):return field.inventory.stored[kind]==stock_before[kind]+inbound.get(kind,0)))
 	await _key()
 	_assert("restored player controls and backpack",not truck.mounted and field.hero_model.visible and field.carry.rack.visible and field.actor.collision_layer!=0)
 	field.inventory.vehicle_collect("truck-native-salvage","stone")
@@ -188,6 +189,7 @@ func run() -> void:
 	_assert("lethal contact applies after damage cooldown",fatal_contact)
 	_assert("outside wreck loses cargo without salvage",truck.state().wreck=="outside" and truck.state().cargo.is_empty() and truck.state().salvage.is_empty() and truck.state().lost.get("coal",0)==1)
 	_assert("save remains usable after all truck operations",not field.persist_blocked and not truck.mounted)
+	field.flush_saves()
 	var wreck_position:Vector3 = truck.body.position
 	await _close_field()
 	field = load("res://field_opening.tscn").instantiate()

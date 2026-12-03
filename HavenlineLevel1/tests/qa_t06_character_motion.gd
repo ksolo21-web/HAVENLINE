@@ -164,7 +164,7 @@ func run() -> void:
 	world.set_physics_process(false)
 	var motion: RefCounted = world.character_motion
 	motion.cancel()
-	checks.frozen_character_source = FileAccess.get_sha256("res://assets/characters/Character1Fresh.glb") == Motion.MODEL_SHA256
+	checks.frozen_character_source = FileAccess.get_sha256("res://assets/characters/Character1CoatA190.glb") == Motion.MODEL_SHA256
 	checks.bilateral_sockets = motion.sockets().size() == 6
 	checks.idle_walk_run_api = Motion.select(0., 0., 0., &"", 0., Motion.LEAD).action == &"idle" and Motion.select(1.12, 0., 0., &"", 0., Motion.COMPANION).action == &"walk" and Motion.select(6.25, 0., 0., &"", 0., Motion.LEAD).action == &"run"
 	for angle in [-179, -90, -30, 30, 90, 179]:

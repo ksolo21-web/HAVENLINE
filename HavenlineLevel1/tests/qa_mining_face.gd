@@ -36,7 +36,11 @@ func step_mine() -> void:
 	var total_before := int(counts.get("deplete_stone",0))
 	counts.clear()
 	for evt in field.events:
-		if Vector2(evt.x,evt.z).distance_to(Vector2(mine.position.x,mine.position.z)) > .04: continue
+		# Impact positions lie on the struck surface. Lifecycle events use the bank origin.
+		if evt.has("source_id"):
+			if evt.source_id != mine.get_meta("field_source_id"): continue
+		elif Vector2(evt.x,evt.z).distance_to(Vector2(mine.position.x,mine.position.z)) > .04:
+			continue
 		counts[evt.event] = counts.get(evt.event,0)+1
 	if mine.strikes != previous and mine.strikes in [1,2]:
 		var tag := "contact-"+str(mine.strikes)

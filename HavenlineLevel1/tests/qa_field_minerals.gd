@@ -5,6 +5,7 @@ const Inventory = preload("res://field_inventory.gd")
 const Store = preload("res://field_save.gd")
 const Rules = preload("res://field_progression.gd")
 const Scene = preload("res://field_opening.tscn")
+const Session := preload("res://tests/lifecycle_test_profile.gd")
 const SAMPLES := {"coal":3,"slate":4,"metal":5}
 var checks := {}
 
@@ -58,10 +59,13 @@ func old_profile(directory:String) -> void:
 	var state:=ledger.snapshot()
 	state.version=2
 	state.erase("legacy_level2")
-	for id: String in Rules.MACHINES.values() + Rules.LINES: state.paid.erase(id)
+	for id: String in state.paid.keys():
+		if not Rules.old_offers().has(id): state.paid.erase(id)
+	state.erase("legacy_full_orbit")
 	state.erase("legacy_prices")
 	state.erase("settlement")
-	for kind in Inventory.MINERALS:
+	for kind in Inventory.KINDS:
+		if kind in Inventory.ORIGINAL_KINDS: continue
 		state.stored.erase(kind)
 		state.carried.erase(kind)
 	var payload:=JSON.stringify(state)
@@ -70,17 +74,14 @@ func old_profile(directory:String) -> void:
 	file.close()
 
 func orchestrate() -> void:
-	var profile := OS.get_temp_dir().path_join("havenline-l1-v3-minerals-%s-%s"%[OS.get_process_id(),Time.get_ticks_usec()])
-	DirAccess.make_dir_absolute(profile)
-	var marker:=FileAccess.open(profile.path_join(Store.Profile.SENTINEL),FileAccess.WRITE)
-	marker.store_string(Store.Profile.MARK)
-	marker.close()
+	var profile := Session.make_directory()
+	if profile.is_empty():
+		quit(2)
+		return
 	old_profile(profile)
 	for mode in ["--mineral-migrate","--mineral-reopen"]:
-		var out := []
-		var code:=OS.execute(OS.get_executable_path(),PackedStringArray(["--headless","--path",ProjectSettings.globalize_path("res://project.godot").get_base_dir(),"--script","res://tests/qa_field_minerals.gd","--",Store.Profile.FLAG+profile,mode]),out,true)
-		for line in out: print(line)
-		check(mode,code==0)
+		check(mode,Session.child("res://tests/qa_field_minerals.gd",profile,mode)==0)
+	Session.remove_owned(profile)
 	print(JSON.stringify(checks))
 	quit(1 if false in checks.values() else 0)
 
@@ -91,6 +92,9 @@ func run() -> void:
 		return
 	if not Store.Profile.new().requested(args) and not FileAccess.file_exists(OS.get_user_data_dir().path_join("MINERAL-QA")):
 		push_error("Native mineral QA requires its own marked app-data directory.")
+		quit(2)
+		return
+	if "--mineral-migrate" in args and not preload("res://tests/qa_workshop_profile.gd").prepare(args):
 		quit(2)
 		return
 	var world=Scene.instantiate()
