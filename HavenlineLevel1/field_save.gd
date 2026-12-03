@@ -98,7 +98,7 @@ func _payload_version(path: String) -> int:
 ## not a playground profile and still loads through the normal path.
 func _reset_stale(path: String) -> bool:
 	var version := _payload_version(path)
-	if version < 2 or version >= Inventory.SAVE_VERSION: return false
+	if version < 2 or version >= 17: return false
 	var dir := DirAccess.open(directory)
 	if not dir or dir.is_link(Progress.PLAYGROUND_RESET_BACKUP): return false
 	if dir.file_exists(Progress.PLAYGROUND_RESET_BACKUP) and dir.remove(Progress.PLAYGROUND_RESET_BACKUP) != OK: return false
@@ -134,7 +134,7 @@ func _read(inventory: Inventory, path: String, verified_revision := "") -> Dicti
 	var next := Inventory.new()
 	if parsed.parse(payload) != OK or not next.configure(inventory.configured_costs) or not next.restore(parsed.data):
 		return {}
-	return {"state":next.snapshot(), "revision":digest}
+	return {"state":next.snapshot(), "revision":digest, "version":int(parsed.data.version)}
 
 func load_into(inventory: Inventory) -> Error:
 	if flush_pending.is_valid(): flush_pending.call()
@@ -147,7 +147,21 @@ func load_into(inventory: Inventory) -> Error:
 		revision = ""
 		return ERR_FILE_NOT_FOUND
 	var current := _read(inventory, path)
-	if current.is_empty() or not inventory.restore(current.state):
+	if current.is_empty(): return ERR_FILE_CORRUPT
+	if current.version == 17:
+		# Publish under the usual writer lock using the original file digest.
+		# A failed or competing write leaves the caller and old file intact.
+		var migrated := Inventory.new()
+		if not migrated.configure(inventory.configured_costs) or not migrated.restore(current.state):
+			return ERR_FILE_CORRUPT
+		var prior_revision := revision
+		revision = current.revision
+		var result := commit(migrated)
+		if result != OK:
+			revision = prior_revision
+			return result
+		return OK if inventory.restore(current.state) else ERR_FILE_CORRUPT
+	if not inventory.restore(current.state):
 		return ERR_FILE_CORRUPT
 	revision = current.revision
 	_verified_file_sha = FileAccess.get_sha256(path)
