@@ -1,0 +1,10 @@
+# World 1 level loader: pre-integration guards
+
+Eight Godot component assertions on exact #142 merge `2bd2f5eff37d2971fa5fa4f118c54b29ce9ecd78` (native game tree `a37247866e4b5bac57306ed0f54675755675c8e0`). The probe uses the real validator, level definition and offer index with purpose-built fixture rows, not real campaign data edits. No claim of a production soft lock in current Levels 1–10.
+
+- **Exit referential integrity:** Validator accepted a fixture requiring a receipt that no offer could produce. Even paying every fixture offer could not satisfy it. Reject unknown or not-yet-available required exit receipts and test the literal mapped receipt against the payable inventory.
+- **Explicit arrival timing:** A Level 11 fixture accepted an offer marked Level 12, but the index assigned the Level 11 ordinal. Either honor explicit unlock level or reject a mismatch. Don't silently permit an early purchase.
+- **Earlier dependencies:** A fixture for the planned Level 25 tower tier could name the Level 15 tier only when that earlier offer was supplied to the schema. The real loader currently only supplies earlier offers from Level 1; the index kept the correct tower ID when explicitly given both definitions. Build a complete prior-level catalogue when loading new content, including unambiguous level-scoped receipts.
+- **Repeated recruiting control:** Four recruit rows matching the planned ordinals 14, 22, 30 and 38 produced four distinct qualified keys. Preserve that behavior and confirm a preexisting earlier recruit never satisfies a later purchase.
+
+The [merged source data](https://github.com/ksolo21-web/HAVENLINE/blob/c7749caf08782ef60b9bf2b00eb3a3816e540236/Data/levels/world1_l11_l50.json) has 40 rows and 949 required paid entries. These are design inputs, not native level definitions. Run the adjacent script against the exact imported project using Godot 4.7.2 and `--headless --fixed-fps 60 --audio-driver Dummy --path <HavenlineLevel1> --script <absolute script path>`, with temporary XDG paths. Test hooks are not for player profiles. No loader files, prices, PR or workflow changed.
