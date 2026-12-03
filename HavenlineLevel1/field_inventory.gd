@@ -74,9 +74,6 @@ func configure(offers: Dictionary) -> bool:
 	campaign = next_campaign
 	configured_costs = offers.duplicate(true)
 	costs = offers.duplicate(true)
-	if campaign:
-		carried.rubber = 0
-		stored.rubber = 0
 	for id in costs:
 		paid[id] = {}
 		for kind in costs[id]:
@@ -88,14 +85,14 @@ func collect(source_token: String, kind: String) -> bool:
 		return false
 	if kind == "rubber" and not campaign: return false
 	collected[source_token] = kind
-	carried[kind] += 1
+	carried[kind] = int(carried.get(kind, 0)) + 1
 	return true
 
 func deposit(kind: String, amount: = 1) -> bool:
-	if kind not in PAYMENT_KINDS or amount <= 0 or carried[kind] < amount or not storage_open(kind):
+	if kind not in PAYMENT_KINDS or amount <= 0 or int(carried.get(kind, 0)) < amount or not storage_open(kind):
 		return false
 	carried[kind] -= amount
-	stored[kind] += amount
+	stored[kind] = int(stored.get(kind, 0)) + amount
 	return true
 
 func hand_goods() -> Dictionary:
@@ -164,13 +161,13 @@ func vehicle_repurchase() -> bool:
 	if not campaign: _apply_truck_quote(quote, settlement.truck_quote)
 	var bill: Dictionary = quote[OFFER]
 	for kind: String in bill:
-		var warehouse: = int(stored[kind]) if storage_open(kind) else 0
-		if int(carried[kind]) + warehouse < int(bill[kind]): return false
+		var warehouse := int(stored.get(kind, 0)) if storage_open(kind) else 0
+		if int(carried.get(kind, 0)) + warehouse < int(bill[kind]): return false
 	for kind: String in bill:
 		var amount: = int(bill[kind])
-		var from_pack: = mini(int(carried[kind]), amount)
-		carried[kind] -= from_pack
-		stored[kind] -= amount - from_pack
+		var from_pack := mini(int(carried.get(kind, 0)), amount)
+		if from_pack > 0: carried[kind] -= from_pack
+		if amount > from_pack: stored[kind] -= amount - from_pack
 		_add_vehicle_cargo(vehicle.spent, kind, amount)
 	vehicle.purchases += 1
 	vehicle.wreck = ""
@@ -180,7 +177,7 @@ func vehicle_pay_repair(bill: Dictionary) -> bool:
 	var vehicle: = vehicle_state()
 	if vehicle.hp <= 0 or bill.is_empty(): return false
 	for kind in bill:
-		if kind not in PAYMENT_KINDS or not _natural(bill[kind]) or int(bill[kind]) <= 0 or int(carried[kind]) < int(bill[kind]): return false
+		if kind not in PAYMENT_KINDS or not _natural(bill[kind]) or int(bill[kind]) <= 0 or int(carried.get(kind, 0)) < int(bill[kind]): return false
 	for kind: String in bill:
 		var amount: = int(bill[kind])
 		carried[kind] -= amount
@@ -733,10 +730,15 @@ func restore(data: Variant) -> bool:
 			settlement.hoppers[kind] = int(settlement.hoppers[kind])
 			settlement.work_seconds[kind] = float(settlement.work_seconds[kind])
 	collected = data.collected.duplicate()
-	for kind: String in PAYMENT_KINDS:
-		if kind == "rubber" and not campaign: continue
+	for kind: String in KINDS:
 		carried[kind] = int(pack.get(kind, 0))
 		stored[kind] = int(warehouse.get(kind, 0))
+	# Rubber becomes a stock entry when awarded. Empty early-camp stock
+	# dictionaries keep their original inventory slots.
+	carried.erase("rubber")
+	stored.erase("rubber")
+	if int(pack.get("rubber", 0)) > 0: carried.rubber = int(pack.rubber)
+	if int(warehouse.get("rubber", 0)) > 0: stored.rubber = int(warehouse.rubber)
 	for id in costs:
 		paid[id] = {}
 		for kind in costs[id]:
