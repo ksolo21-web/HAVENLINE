@@ -144,7 +144,8 @@ func read_disk() -> Dictionary:
 	return JSON.parse_string(payload)
 
 func reject_corrupt_progress() -> void:
-	var book = fresh_book()
+	var book := Ledger.new()
+	check("same build configures the live campaign offer set",book.configure(game.inventory.configured_costs))
 	var initial: Dictionary = game.inventory.snapshot()
 	check("same build accepts the valid snapshot",book.restore(initial))
 	for key in ["cooked","served","worker_deliveries","level"]:
@@ -448,7 +449,8 @@ func second_launch() -> void:
 		if label.is_visible_in_tree(): labels.append(label.text)
 	var hud = game.opening_hud
 	check("Level 2 arrives in the normal visible gameplay chapter",hud.chapter_detail.is_visible_in_tree() and hud.chapter_detail.text=="Camp  ·  Level 2")
-	check("the pre-v18 camp still offers its unpaid garage on reopening",game.next_project==Rules.GARAGE and ledger.offer_open(Rules.GARAGE) and game.carry.receivers[Rules.GARAGE].is_visible_in_tree())
+	# #137 preserves owned vehicles but gates new purchases at Level 27.
+	check("the pre-v18 camp keeps an unpaid garage locked at Level 2",not ledger.offer_open(Rules.GARAGE) and not game.carry.receivers[Rules.GARAGE].is_visible_in_tree())
 	var hand:Dictionary=ledger.hand_goods()
 	check("the paid order belongs to exactly one cash location and the HUD shows carried cash",ledger.till_balance()+int(hand.money)+int(ledger.house_goods().money)==1 and hud.outputs.cash.text==str(hand.money) and hud.outputs.cash.is_visible_in_tree()==(hand.money>0))
 	check("HUD distinguishes both carried finished goods from lifetime production",hud.outputs.planks.text==str(hand.planks) and hud.outputs.blocks.text==str(hand.blocks) and hud.outputs.planks.is_visible_in_tree()==(hand.planks>0) and hud.outputs.blocks.is_visible_in_tree()==(hand.blocks>0) and hud.display_goods.planks.art.texture.region!=hud.display_goods.blocks.art.texture.region)
@@ -619,7 +621,12 @@ func run() -> void:
 	for arg in args:
 		if arg.begins_with("--settlement-qa="): stage=arg.trim_prefix("--settlement-qa=")
 	if stage in ["legacy", "campaign-start"]:
-		seed_camp(CAMPAIGN_ORDER if stage == "campaign-start" else ORDER)
+		# Preserve an already-equipped legacy camp without buying its Level 2
+		# quarry early in the current campaign (#137).
+		var purchases := CAMPAIGN_ORDER if stage == "campaign-start" else ORDER
+		if stage == "legacy" and "--settlement-v3-writer" not in args:
+			purchases = ORDER + EQUIPMENT
+		seed_camp(purchases)
 		await finish()
 		return
 	if stage=="campaign-exit":

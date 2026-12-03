@@ -137,6 +137,14 @@ func run()->void:
  var phase:="initial"
  for arg:String in OS.get_cmdline_user_args():
   if arg.begins_with("--conveyor="):phase=arg.trim_prefix("--conveyor=")
+ # The runner installs a historical v7 camp. #137 now gates new meal and
+ # supply lines at L7/L9, covered by those campaign suites. Re-open the old
+ # catalog only for this archived serial-path purchase and reload scenario.
+ check("legacy fixture has no campaign demand journal",not j.has("campaign") and int(j.level)==1)
+ for id: String in book.costs.keys():
+  if not P.PREREQUISITES.has(id): book.costs.erase(id)
+ book.campaign=false
+ field._refresh_field()
  park(Vector3(1.15,0,.9))
  check("opened valid isolated save",not field.persist_blocked)
  if phase=="growth":

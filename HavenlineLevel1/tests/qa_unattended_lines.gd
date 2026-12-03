@@ -5,7 +5,10 @@ const Logistics = preload("res://field_logistics.gd")
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if not preload("res://tests/qa_workshop_profile.gd").prepare(args):
+	# #137 gates new supply conveyors at L9. The supply-only configuration is
+	# a previously owned installation, so prepare it through the legacy ledger.
+	var preowned := [P.SUPPLY_LINE] if "--automation=supply" in args else []
+	if not preload("res://tests/qa_workshop_profile.gd").prepare(args,preowned):
 		quit(2)
 		return
 	field = load("res://field_opening.tscn").instantiate()
@@ -26,7 +29,6 @@ func run() -> void:
 	check("no survivor or player carries production freight",not j.rescued and j.worker_supply=="" and j.held_meal==0 and j.worker_meal==0)
 	var observations := {"mode":mode,"initial":snapshot_values(),"player_xz":[origin_at.x,origin_at.z]}
 	if mode=="supply":
-		if not book.complete(P.SUPPLY_LINE):await buy(P.SUPPLY_LINE)
 		park(origin_at)
 		check("only paid workshop supply installed",book.complete(P.SUPPLY_LINE) and not book.complete(P.FOOD_LINE))
 		check("supply returns every purchased machine output",b.line_live("planks") and b.line_live("blocks") and b.line_live("meal_to_store") and not b.line_live("stored_meal"))

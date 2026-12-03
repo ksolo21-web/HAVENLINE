@@ -19,8 +19,15 @@ func _initialize() -> void:
 	check("later automation leaves the exposed quote and tender intact",standard.costs[Progress.TRUCK]==STANDARD and standard.remaining(Progress.TRUCK).wood==23)
 	var saved: Dictionary = standard.snapshot()
 	check("existing quote and partial payment restore",read(saved) and read(saved).remaining(Progress.TRUCK).wood==23)
-	saved.settlement.erase("truck_quote")
-	check("pre-quote funded save retains the original bill",read(saved) and read(saved).costs[Progress.TRUCK]==STANDARD)
+	# #125 preserves quotes in current saves, while earlier snapshots used
+	# the standard recipe without an explicit quote field.
+	var pre_quote := saved.duplicate(true)
+	pre_quote.version = 16
+	pre_quote.settlement.erase("truck_quote")
+	check("pre-quote funded save retains the original bill",read(pre_quote) and read(pre_quote).costs[Progress.TRUCK]==STANDARD)
+	var malformed := saved.duplicate(true)
+	malformed.settlement.erase("truck_quote")
+	check("v18 rejects a missing paid truck quote",not read(malformed))
 	saved.settlement.truck_quote = "automated"
 	check("later construction cannot forge an earlier automated quote",not read(saved))
 
@@ -30,8 +37,9 @@ func _initialize() -> void:
 	check("an already automated camp receives the advanced quote",automated.offer_open(Progress.TRUCK) and automated.remaining(Progress.TRUCK)==AUTOMATED)
 	saved = automated.snapshot()
 	check("unfunded quote survives reload at first exposure",read(saved) and read(saved).remaining(Progress.TRUCK)==AUTOMATED)
+	saved.version = 16
 	saved.settlement.erase("truck_quote")
-	check("earlier v11 saves with the same installed lines keep the price they were shown",read(saved) and read(saved).remaining(Progress.TRUCK)==STANDARD)
+	check("earlier saves with the same installed lines keep the price they were shown",read(saved) and read(saved).remaining(Progress.TRUCK)==STANDARD)
 	issue(automated,"wood",25)
 	check("advanced quote accepts tender beyond the default bill",automated.payment(Progress.TRUCK,"wood",false,25))
 	check("advanced tender and five-unit remainder restore",read(automated.snapshot()) and read(automated.snapshot()).remaining(Progress.TRUCK).wood==5)

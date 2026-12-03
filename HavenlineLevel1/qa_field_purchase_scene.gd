@@ -2,6 +2,8 @@ extends SceneTree
 
 const Scene = preload("res://field_opening.tscn")
 const Rules = preload("res://field_progression.gd")
+## #137 moves the tower and drill to Level 2. Keep the native cold read on L1.
+const CAMPAIGN_ORDER := [Rules.HEARTH,Rules.FIRST,"storage_wood","storage_stone","storage_meat",Rules.SECOND,Rules.AXES,"camp_cooker","saw_bench"]
 const TEST_OWNER := "owner-qa-field-purchase-interruption"
 const STAGE_CONTENT := "Interrupted purchase candidate; never published."
 var game
@@ -126,8 +128,8 @@ func run() -> void:
 		await exercise_partial_restart()
 		return
 	if "--native-resume-final" in OS.get_cmdline_user_args() or "--native-resume-legacy" in OS.get_cmdline_user_args():
-		var sequence: Array = ["storage_meat","storage_stone","storage_wood"] if "--native-resume-legacy" in OS.get_cmdline_user_args() else Rules.STORAGE
-		var expected_order := [Rules.HEARTH,Rules.FIRST]+sequence+[Rules.SECOND,Rules.TOWER,Rules.AXES] + ([] if "--native-resume-legacy" in OS.get_cmdline_user_args() else ["camp_cooker","saw_bench","quarry_drill"])
+		var legacy := "--native-resume-legacy" in OS.get_cmdline_user_args()
+		var expected_order := [Rules.HEARTH,Rules.FIRST,"storage_meat","storage_stone","storage_wood",Rules.SECOND,Rules.TOWER,Rules.AXES] if legacy else CAMPAIGN_ORDER
 		check("Independent native app slot reopened",game.field_save.native_profile and not game.persist_blocked)
 		check("Purchased projects restored in their original order",game.inventory.build_order==expected_order)
 		check("Existing paid upgrade restores three tools without another purchase",game.inventory.complete(Rules.AXES) and game.character_kit.count==3)
@@ -193,18 +195,17 @@ func run() -> void:
 	check("Original corner pads cannot accept payments or stock",game.find_children("*StoragePlot","",true,false).is_empty() and game.carry.receivers.storage_wood==game.depot.apron and game.carry.receivers.storage_stone==game.depot.upgrade_mark and game.carry.receivers.storage_meat==game.depot.upgrade_mark)
 	check("Second expansion is the next build",game.offer_floors[Rules.SECOND].is_visible_in_tree() and not game.offer_floors[Rules.TOWER].is_visible_in_tree())
 	approach(Rules.SECOND,370)
-	check("East tower and extra axe pads unlock together",game.offer_floors[Rules.TOWER].is_visible_in_tree() and game.offer_floors[Rules.AXES].is_visible_in_tree())
-	approach(Rules.TOWER,370)
+	check("Extra axes open before the Level 2 tower and drill",game.offer_floors[Rules.AXES].is_visible_in_tree() and not game.offer_floors[Rules.TOWER].is_visible_in_tree() and not game.inventory.offer_open("quarry_drill"))
 	approach(Rules.AXES,190)
 	check("Paid axes upgrade equips three tools",game.inventory.complete(Rules.AXES) and game.character_kit.count==3)
-	for id: String in ["camp_cooker","saw_bench","quarry_drill"]:
+	for id: String in ["camp_cooker","saw_bench"]:
 		approach(id,160)
 	var paid_plots: Array = game.offer_floors.keys().filter(func(id): return game.inventory.complete(id))
-	check("Paid construction retires and automation remains an optional purchase",game.inventory.build_order==[Rules.HEARTH,Rules.FIRST,"storage_wood","storage_stone","storage_meat",Rules.SECOND,Rules.TOWER,Rules.AXES,"camp_cooker","saw_bench","quarry_drill"] and paid_plots.all(func(id):return not game.offer_floors[id].visible) and Rules.LINES.all(func(id):return not game.inventory.complete(id)))
-	check("Existing unit flights and authored purchase cues executed",launched>0 and game.events.any(func(e):return e.event=="spend_meat") and game.events.filter(func(e):return e.event=="purchase").size()==11)
+	check("Paid construction retires and automation remains an optional purchase",game.inventory.build_order==CAMPAIGN_ORDER and paid_plots.all(func(id):return not game.offer_floors[id].visible) and Rules.LINES.all(func(id):return not game.inventory.complete(id)))
+	check("Existing unit flights and authored purchase cues executed",launched>0 and game.events.any(func(e):return e.event=="spend_meat") and game.events.filter(func(e):return e.event=="purchase").size()==CAMPAIGN_ORDER.size())
 	var loader=game.FieldSave.new()
 	var restored=game.Inventory.new()
-	restored.configure(Rules.offers({"wood":3}))
+	restored.configure(game.inventory.configured_costs)
 	var configured:bool=loader.configure(OS.get_cmdline_user_args())
 	var read_error:int=loader.load_into(restored)
 	var before:Dictionary=game.inventory.snapshot()

@@ -22,7 +22,12 @@ func _initialize() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "w1_l01.json"))
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "world1_l01_l10.json"))
 	check("schema", Schema.validate(data).is_empty())
-	check("layout copied from shipping scene source",data.layout == JSON.parse_string(FileAccess.get_file_as_string("res://layout.json")))
+	# C1 98eb75e96 changed the shipping actor height after #134 froze this
+	# reference. Confirm every other design field is still identical.
+	var shipping: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
+	check("approved shipping actor and frozen reference heights",is_equal_approx(shipping.actor_height,1.90) and is_equal_approx(data.layout.actor_height,1.75))
+	shipping.actor_height = data.layout.actor_height
+	check("layout copied from shipping scene source",data.layout == shipping)
 	check("integer, recursively immutable bills", level.offers().center_hearth.wood is int and level.offers().center_hearth.is_read_only())
 	check("typed anchor", level.pad_anchors().watchtower is Vector2)
 	check("stored future metadata",level.unlock_level("snow_truck") == 10 and level.unlock_level("snow_garage") == 10)
