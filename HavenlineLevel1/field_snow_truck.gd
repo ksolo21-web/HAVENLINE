@@ -84,7 +84,8 @@ func install(host) -> void:
 	_install_when_available()
 
 func _needs_vehicle() -> bool:
-	return owned() or ready_garage() or int(world.inventory.settlement.level) >= Progress.Levels.VEHICLE_UNLOCK_LEVEL
+	var request_level: int = Progress.Levels.VEHICLE_UNLOCK_LEVEL - 1
+	return owned() or ready_garage() or int(world.inventory.settlement.level) >= request_level
 
 func _install_when_available() -> void:
 	if initialized: return
