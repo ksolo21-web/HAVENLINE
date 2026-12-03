@@ -17,6 +17,7 @@ const BRAKING := 10.0
 const FOOT_RADIUS := .25
 const SUPPLIES := ["wood","stone","meat"]
 var world
+var worker_id := "forester"
 var actor: Node3D
 var core_motion: Node3D
 var tree
@@ -680,6 +681,7 @@ func _travel_clear(start: Vector3, end: Vector3, radius: float) -> bool:
 	return world.field_env.travel_clear(start,end,radius)
 
 func _has_cargo() -> bool:
+	if worker_id == "camp_hauler": return not world.inventory.settlement.campaign.crew2.carry_token.is_empty()
 	var journal: Dictionary = world.inventory.settlement
 	if _has_finished_goods() or _worker_cash()>0 or journal.worker_supply != "" or journal.worker_carry_token != "": return true
 	return journal.worker_load.values().any(func(amount): return amount > 0)
@@ -1886,3 +1888,64 @@ func _stop_plot_work() -> void:
 		_begin_bin_delivery()
 	else:
 		_return_to_shelf()
+
+# The second worker owns one independent pickup-and-delivery slot. The first
+# worker keeps its original job queue, receipts, and in-flight inventory.
+func setup_hauler(host: Node3D) -> void:
+	world = host
+	var crew: Dictionary = world.inventory.settlement.campaign.crew2
+	worker_id = crew.id
+	actor = Human.new()
+	actor.name = "CampHauler"
+	actor.configure("survivor_male_01")
+	actor.add_to_group("snow_track_survivors")
+	add_child(actor)
+	actor.global_position = world.depot.apron.global_position
+	phase = crew.job
+	actor.visible = crew.hp > 0
+
+func advance_hauler(dt: float) -> void:
+	if not world.settlement_loop.can_transact() or dt <= 0.0: return
+	var crew: Dictionary = world.inventory.settlement.campaign.crew2
+	if int(crew.hp) == 0: return
+	if crew.job == "deliver":
+		if _walk(_shelf_apron(),dt,true): deliver_hauler_receipt(crew.carry_token)
+		return
+	var best := INF
+	var choice := ""
+	for token: String in world.drops:
+		if not RAW_RULES.is_wood_drop(token) or token == world.survivor.pickup_token or token == world.survivor.forage_token: continue
+		if token == world.inventory.settlement.worker_carry_token or world.inventory.collected.has(token): continue
+		var drop: Dictionary = world.drops[token]
+		if drop.age < 0.41 or not world.field_env.is_inside_camp(drop.at): continue
+		var distance := actor.global_position.distance_squared_to(drop.at)
+		if distance < best:
+			best = distance
+			choice = token
+	if choice.is_empty():
+		actor.pose("idle",step_cycle)
+		return
+	if not _walk(world.drops[choice].at,dt): return
+	# The checkpoint must contain either the ground drop or its durable owner.
+	var drop: Dictionary = world.drops[choice]
+	world.drops.erase(choice)
+	crew.carry_token = choice
+	crew.job = "deliver"
+	if not world.settlement_loop.commit_receipt("worker_pickup", actor.global_position):
+		if not world.drops.has(choice): world.drops[choice] = drop
+		return
+	phase = crew.job
+	if is_instance_valid(drop.mesh): world.FieldArt.give(drop.mesh)
+
+func deliver_hauler_receipt(token: String) -> bool:
+	var crew: Dictionary = world.inventory.settlement.campaign.crew2
+	if not world.settlement_loop.can_transact() or crew.hp <= 0 or crew.job != "deliver": return false
+	if token.is_empty() or crew.carry_token != token or token in crew.receipts or world.inventory.collected.has(token): return false
+	if actor.global_position.distance_to(_shelf_apron()) > 0.23: return false
+	world.inventory.collected[token] = "wood"
+	world.inventory.stored.wood += 1
+	crew.receipts.append(token)
+	crew.carry_token = ""
+	crew.job = "collect"
+	phase = crew.job
+	return world.settlement_loop.commit_receipt("worker_delivery",world.depot.bins.wood.global_position)

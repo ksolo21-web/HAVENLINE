@@ -80,7 +80,7 @@ func buffer_position(slot:int=0)->Vector3:
 	return network.counter_buffer_position(slot) if world.inventory.complete(Progress.FOOD_LINE) else world.counter.delivery_position(slot)
 
 func line_live(lane:String)->bool:
-	return Logistics.allowed(lane,world.inventory.build_order)
+	return Logistics.allowed(lane,world.inventory.build_order,world.inventory.settlement.has("campaign"))
 
 func _layout_changed()->void:
 	purchase_count=-1

@@ -40,6 +40,10 @@ var world_landscape
 var tracks
 var depot: = preload("res://field_depot.gd").new()
 var offer_floors: = {}
+var campaign_pieces := {}
+var campaign_art := {}
+var campaign_layout_level := 0
+var campaign_pending: Array = []
 var exit_required: = {}
 var inventory: = Inventory.new()
 var carry: = Carry.new()
@@ -179,7 +183,9 @@ func _ready() -> void :
 	encounters.setup(self)
 	access.load_preferences()
 	_apply_hud_scale()
-	inventory.configure(Progress.offers())
+	if not inventory.configure(Progress.Levels.campaign_offers()):
+		push_error("Invalid campaign offer ledger")
+		return
 	persist_requested = true
 	if not field_save.configure(OS.get_cmdline_user_args()):
 		persist_blocked = true
@@ -206,12 +212,14 @@ func _ready() -> void :
 	tracks.register_actor(actor, "human", 1.0, player_wardrobe.boot_contacts)
 	add_child(carry)
 	carry.setup(inventory, actor, FieldArt.take, opening_hud.objective, opening_hud.quality)
+	carry.product_shelf_position = func(kind: String) -> Vector3:
+		return settlement_loop.conveyors.shelf_position(kind)
 	carry.travel_clear = Callable(field_env, "travel_clear")
 	add_child(depot)
 	depot.install(self)
 	carry.define_receiver(HEARTH_OFFER, field_env.buy_anchor)
 	for id in inventory.costs:
-		if id == HEARTH_OFFER or id in Progress.STORAGE: continue
+		if id == HEARTH_OFFER or id in Progress.STORAGE or not Progress.POSITIONS.has(id): continue
 		var anchor: Vector2 = Progress.POSITIONS[id]
 		var at: = Vector3(anchor.x, 0, anchor.y)
 		var floor_mark: = OfferFloor.new()
@@ -289,6 +297,13 @@ func _ready() -> void :
 	field_env.perimeter_changed.connect(camp_layout.place_vehicle_offers)
 	camp_layout.layout_changed.connect(camp_layout.place_vehicle_offers)
 	camp_layout.place_vehicle_offers()
+	for id: String in JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/layout_pending.json")).placements:
+		campaign_pending.append_array(Progress.Levels.purchase_keys(id))
+	for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/station_kit/catalog.json")).items:
+		campaign_art[entry.id] = entry.asset
+	camp_layout.layout_changed.connect(_rebuild_campaign_pads)
+	_rebuild_campaign_pads()
+	settlement_loop.sync_second_survivor()
 	player_wardrobe.setup(self)
 	survivor.sync_core_appearance()
 	gait_motor.field_launch_enabled = true
@@ -1108,7 +1123,8 @@ func _landed(kind: String, dest: String) -> void :
 			present_character_contact(&"deposit", depot.apron.global_position)
 		_:
 			var at: Vector3 = carry.receivers[dest].global_position
-			_event("spend_" + kind, at)
+			var spend_sound: String = {"planks": "wood", "blocks": "stone"}.get(kind, kind)
+			_event("spend_" + spend_sound, at)
 
 
 			if inventory.complete(dest):
@@ -1122,6 +1138,7 @@ func _persist_world() -> void :
 	_inventory_changed()
 
 func _inventory_changed() -> void :
+	if settlement_loop: settlement_loop.sync_second_survivor()
 	if field_ready and not persist_blocked:
 		if not snow_truck.mounted: _clear_paid_machine_site()
 		if snow_truck.initialized and snow_truck.owned():
@@ -1377,6 +1394,8 @@ func _clear_paid_machine_site() -> void :
 		return
 
 func _refresh_field() -> void :
+	if field_ready and not campaign_pending.is_empty() and campaign_layout_level != int(inventory.settlement.level):
+		_rebuild_campaign_pads()
 	if processors: processors.refresh_ownership()
 	if lakeshore: lakeshore.refresh_ownership()
 	next_project = Progress.next_build(inventory)
@@ -1390,6 +1409,7 @@ func _refresh_field() -> void :
 		if id in Progress.ADDITIONAL_AXES:
 			chosen = opening_hud.camp_dock.tracking == id or inventory.paid[id].values().any( func(value): return value > 0)
 		offer_floors[id].set_due(inventory, id, camp_active and chosen and inventory.offer_open(id))
+		if id in campaign_pending and inventory.complete(id): _present_paid_project(id)
 	last_notice = ""
 	_sync_reach_footprints()
 	_refresh_hud_field(current_music == "threat")
@@ -1425,8 +1445,8 @@ func _refresh_hud_field(danger: bool) -> void :
 			hint = "All camp purchases complete."
 		for id in inventory.costs:
 			if id in Progress.STORAGE or not inventory.offer_open(id): continue
-			var anchor: Node3D = carry.receivers[id]
-			if anchor.is_visible_in_tree() and Reach.plot_distance(anchor, actor.position) <= Reach.NEAR:
+			var anchor: Node3D = carry.receivers.get(id)
+			if is_instance_valid(anchor) and anchor.is_visible_in_tree() and Reach.plot_distance(anchor, actor.position) <= Reach.NEAR:
 				hint = build_hint(id)
 		if depot.apron.visible and (depot.at_apron(actor.position) or depot.at_loading_area(actor.position) or (depot.upgrade_mark.visible and depot.on_upgrade_side(actor.position))): hint = depot.hint()
 	if settlement_loop and not persist_blocked and reset_time <= 0:
@@ -1453,7 +1473,7 @@ func _refresh_hud_field(danger: bool) -> void :
 	opening_hud.field_status(inventory.carried, hint)
 
 func build_hint(id: String) -> String:
-	var title: String = Progress.TITLES[id]
+	var title: String = Progress.TITLES.get(id, Progress.Levels.offer_definition(id).get("title","Camp works"))
 	if id == Progress.GARAGE and not snow_truck.can_build(): return "Clear the garage site in Camp Layout."
 	var due: = inventory.remaining(id)
 	if id in inventory.Transform.OFFERS and inventory.offer_open(id):
@@ -1500,3 +1520,111 @@ func owl_contact(wolf, at: Vector3) -> bool:
 		inventory.settlement.owl_hits -= 1
 		return false
 	return settlement_loop.commit_receipt("owl_hit", at)
+
+# Recompute provisional pad positions from the shipping camp's walkable floor.
+# A later Compass layout can replace this without migrating any payment receipt.
+func _rebuild_campaign_pads() -> void:
+	campaign_layout_level = int(inventory.settlement.level)
+	for id: String in campaign_pending:
+		if not offer_floors.has(id): continue
+		carry.receivers.erase(id)
+		var old: Node3D = offer_floors[id]
+		offer_floors.erase(id)
+		campaign_pieces.erase(id)
+		old.hide()
+		old.queue_free()
+	if campaign_layout_level < 2 or camp_layout == null: return
+	var floor_bounds: Rect2 = camp_layout.bounds().grow(-float(layout.actor_radius))
+	var occupied: Array[Rect2] = camp_layout._fixed_clearance()
+	var reachable: Dictionary = camp_layout._vehicle_walkable_floor(floor_bounds, camp_layout.obstacles())
+	for building_id: String in camp_layout.NAMES:
+		var center: Vector2 = camp_layout.center(building_id)
+		occupied.append(camp_layout.footprint(building_id, center))
+		occupied.append_array(camp_layout.service_areas(building_id, center))
+	for id: String in campaign_pending:
+		if not inventory.costs.has(id) or not Progress.Levels.offer_available(id, campaign_layout_level): continue
+		var mark := OfferFloor.new()
+		field_env.add_child(mark)
+		var row := Progress.Levels.offer_definition(id)
+		mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
+		offer_floors[id] = mark
+		var base: Rect2 = camp_layout._plot_rect(mark,Vector2.ZERO)
+		if inventory.complete(id):
+			_present_paid_project(id)
+			var piece: Node3D = campaign_pieces[id]
+			if piece != mark:
+				# A finished stack no longer occupies its whole payment platform.
+				# Reserve the real fitted mesh bounds, including multi-part pieces.
+				var boxes: Array[AABB] = []
+				FieldArt._bounds(piece, Transform3D(mark.global_basis,Vector3.ZERO), boxes)
+				if not boxes.is_empty():
+					var bounds: AABB = boxes[0]
+					for box: AABB in boxes: bounds = bounds.merge(box)
+					base = Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
+		var placed := false
+		for cell: Vector2i in reachable:
+			var at: Vector2 = floor_bounds.position + Vector2(cell)*camp_layout.VEHICLE_WALK_STEP
+			var plot := Rect2(at + base.position, base.size)
+			if not floor_bounds.encloses(plot) or occupied.any(func(other: Rect2): return other.intersects(plot, true)): continue
+			var accessible := false
+			for side: Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+				var approach := plot.get_center() + side*(plot.size*0.5 + Vector2.ONE*float(layout.actor_radius))
+				if reachable.has(Vector2i(((approach-floor_bounds.position)/camp_layout.VEHICLE_WALK_STEP).round())):
+					accessible = true
+					break
+			if not accessible: continue
+			mark.position.x = at.x
+			mark.position.z = at.y
+			occupied.append(plot)
+			placed = true
+			break
+		if not placed:
+			offer_floors.erase(id)
+			campaign_pieces.erase(id)
+			mark.queue_free()
+			push_error("No reachable provisional placement for " + id)
+			continue
+		carry.define_receiver(id,mark)
+		mark.set_due(inventory,id,inventory.offer_open(id))
+		if inventory.complete(id): _present_paid_project(id)
+
+func _present_paid_project(id: String) -> void:
+	var mark: Node3D = offer_floors[id]
+	mark.show()
+	if campaign_pieces.has(id): return
+	var row := Progress.Levels.offer_definition(id)
+	var assets: Array = row.get("station_kit", [])
+	if assets.is_empty():
+		mark.price.hide()
+		mark.set_fill(1.0)
+		campaign_pieces[id] = mark
+		return
+	var piece := Node3D.new()
+	piece.name = row.visible_piece.id
+	mark.add_child(piece)
+	var top := 0.0
+	if "pad_stock" in assets:
+		var platform := preload("res://field_station_pad.gd").create("stock")
+		piece.add_child(platform)
+		var platform_bounds: AABB = platform.transform * platform.get_aabb()
+		top = platform_bounds.end.y
+	for asset: String in assets:
+		if asset == "pad_stock": continue
+		var packed := load(String(campaign_art[asset])) as PackedScene
+		var model := packed.instantiate() as Node3D
+		var boxes: Array[AABB] = []
+		FieldArt._bounds(model, Transform3D.IDENTITY, boxes)
+		if boxes.is_empty():
+			model.free()
+			continue
+		var bounds: AABB = boxes[0]
+		for box: AABB in boxes: bounds = bounds.merge(box)
+		var footprint: Rect2 = camp_layout._plot_rect(mark, Vector2.ZERO)
+		var fit := minf(1.0, minf(footprint.size.x / maxf(bounds.size.x,0.001), footprint.size.y / maxf(bounds.size.z,0.001)))
+		model.scale *= fit
+		model.position += Vector3(-bounds.get_center().x*fit, top-bounds.position.y*fit, -bounds.get_center().z*fit)
+		top += bounds.size.y * fit
+		piece.add_child(model)
+	for child: Node3D in mark.get_children():
+		if child != piece: child.hide()
+	campaign_pieces[id] = piece

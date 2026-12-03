@@ -376,7 +376,10 @@ func repair_or_replace() -> bool:
 		return true
 	if int(v.hp)>=MAX_HP or not parked():return false
 	var deficit := MAX_HP-int(v.hp)
-	var bill := {"wood":ceili(float(deficit)/10.0),"metal":ceili(float(deficit)/14.0)}
+	var price: Dictionary = world.inventory.costs[Progress.TRUCK]
+	var bill := {}
+	for kind: String in price:
+		bill[kind] = ceili(0.35 * int(price[kind]) * deficit / float(MAX_HP))
 	if world.inventory.vehicle_pay_repair(bill):
 		v.hp = MAX_HP
 		if _commit(): world._event("truck_repair",body.position,"build")
