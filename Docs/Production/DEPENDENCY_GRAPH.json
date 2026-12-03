@@ -648,7 +648,7 @@
         "C8",
         "C9"
       ],
-      "release_scope": "post_launch_unless_cosmetics_ship"
+      "release_scope": "post_launch_except_T88_launch_cosmetics_slice"
     },
     "T35": {
       "name": "Store, billing and entitlement system",
@@ -677,7 +677,7 @@
         "C8",
         "C9"
       ],
-      "release_scope": "post_launch_unless_cosmetics_ship"
+      "release_scope": "post_launch"
     },
     "T37": {
       "name": "LiveOps Director",
@@ -746,7 +746,7 @@
         "C9",
         "C10"
       ],
-      "release_scope": "post_launch_unless_cosmetics_ship"
+      "release_scope": "post_launch"
     },
     "T41": {
       "name": "Anti-cheat and economic-security foundation",
@@ -1257,7 +1257,7 @@
         "C6",
         "C11"
       ],
-      "release_scope": "world1_launch",
+      "release_scope": "world1_later_build_certification",
       "scope_title": "Sustained native4K/60 phone evidence for each affected release"
     },
     "T69": {
@@ -1271,7 +1271,7 @@
         "C6",
         "C11"
       ],
-      "release_scope": "world1_launch",
+      "release_scope": "world1_later_build_certification",
       "scope_title": "Sustained native4K/60 tablet/foldable evidence for each affected release"
     },
     "T70": {
@@ -1308,18 +1308,44 @@
       "4k need to be part of launch. there is no harm is the google warning",
       "we cannot spend years on world 1. we can get it done much sooner",
       "Repairs cost wood and stone by damage, free for small damage",
-      "A destroyed snow truck is rebought from level 1"
+      "A destroyed snow truck is rebought from level 1",
+      "No cosmetics at launch",
+      "im not posting to google immediately",
+      "its a looping sandbox. the user can just keep playing. more customer demands and challenges and raids. the road to level 50 for the user will be a hard fought battle and take a while",
+      "Truck unloads what fits and keeps the rest aboard",
+      "Truck blades are off by default in camp but can cut raiding wolves",
+      "Keep the store and billing in launch",
+      "i will challenge the team to finish world 1 before 2027",
+      "Allow a few priced cosmetics at launch after all",
+      "Character 1 is the Nov 26 bright blue 18617 look with belt and hip pouch",
+      "Survivors follow my Nov 27 Meshy fronts",
+      "Yes, make the attack tools the same size as the carried tools",
+      "Keep Dec 31 for a signed Fold7 build with L1-50 playable; some systems ship basic, polish and 4K certification follow",
+      "Yes, sims plus my Fold7 spot checks; full human no-spend runs continue afterward",
+      "Slip done until 4K/60 passes",
+      "Fold7 checks on Dec 11, 15, 21, 23 and 28-30",
+      "Dec 31 counts as World 1 done; certify 4K/60 in a later build",
+      "Ship the Ember and Spruce coats at $1.99, Aurora truck paint at $2.99 and Aurora garage paint at $0.99, no campfire flame",
+      "Keep Play fully on hold and test billing with a fake stand-in until I publish",
+      "the tall characters 2-4 is what i want just without the backpacks",
+      "Nov 27 Meshy faces and outfits, built tall",
+      "Use the Nov 27 Meshy faces and outfits but build characters 2-4 tall",
+      "1.90 m, same as Character 1",
+      "Make survivors 2-4 1.90 m, same as Character 1"
     ],
-    "note_4k": "The 4K item in the third answer was reversed by the fourth: T68/T69 native 4K stay in the World 1 launch scope with their edges into T70.",
-    "release_target": "T70 ships World 1 Frozen Home Camp, local Levels 1-50 only.",
+    "note_4k": "Kaleb 2026-11-30: \"Dec 31 counts as World 1 done; certify 4K/60 in a later build\". T68/T69 sustained native-4K/60 certification moves to a later build; it is not cut (native-4K assets stay). T70 (done) no longer waits on T68/T69; T67 regression still gates it. Superseded: Q6 \"Slip done until 4K/60 passes\".",
+    "release_target": "T70 = World 1 Frozen Home Camp, local Levels 1-50, complete and verified on Kaleb's Galaxy Z Fold7 (APK from ksolo21-web/havenline-builds) with 4K certified (T67/T68/T69). Play release date: TBD by Kaleb.",
     "scope_contract": "Docs/Production/WorldProgression/2026-11-28-10x50/WORLD_PROGRESSION_CONTRACT.json sha256 dc14be6be6093851355d79ef095fd5a1de72520b9fbdf65d9cf4ce89422a6fa1 (same bytes the T12 preflight pins)",
-    "reserved_ids": "T71-T80 remain SOURCE_NOT_FOUND and are not used. New tasks use T81-T87; they live here, outside tasks{}, because validate_migration.py requires tasks{} to be exactly T01-T70.",
+    "reserved_ids": "T71-T80 remain SOURCE_NOT_FOUND and are not used. New tasks use T81-T88; they live here, outside tasks{}, because validate_migration.py requires tasks{} to be exactly T01-T70.",
     "post_launch_tasks": [
       "T25",
       "T26",
       "T28",
       "T29",
       "T30",
+      "T34",
+      "T36",
+      "T40",
       "T44",
       "T45",
       "T46",
@@ -1334,12 +1360,8 @@
       "T60",
       "T61"
     ],
-    "post_launch_unless_cosmetics_ship": [
-      "T34",
-      "T36",
-      "T40"
-    ],
-    "cosmetic_only_rule": "T34 Gems, T36 VIP and T40 sales may only sell clearly priced cosmetics, with no countdown pressure; if no cosmetics ship at launch they stay post-launch. Rewarded ads, if any, are opt-in only.",
+    "post_launch_unless_cosmetics_ship": [],
+    "cosmetic_only_rule": "A few priced cosmetics at launch (Kaleb 2026-11-30: \"Allow a few priced cosmetics at launch after all\"), as T88 only: direct one-time non-consumable purchases, cosmetic only, no loot boxes, gacha, random rewards, hidden-content bundles, timers or urgency; price shown before purchase; every gameplay item earnable at $0. The rest of T34 Gems, T36 VIP and T40 sales stays post-launch, cosmetic-only with no countdown pressure when it ships. No ads of any kind; priced cosmetics only (rewarded ads ruled out by Kaleb, Dec 1).",
     "launch_pets": {
       "T24": "guardian dog",
       "T27": "owl",
@@ -1388,7 +1410,7 @@
     "proposed_tasks": {
       "T81": {
         "alias": null,
-        "name": "Release pipeline first: signed AAB build, versioning, internal-track upload, install on Kaleb Fold7 every build",
+        "name": "Release pipeline first: signed APK build, versioning, publish each build to the private ksolo21-web/havenline-builds releases, install on Kaleb Fold7 every build (AAB/internal-track upload is optional prep)",
         "owner_role": "Forge",
         "dependencies": [],
         "release_scope": "world1_launch",
@@ -1401,8 +1423,9 @@
         "dependencies": [
           "T81"
         ],
-        "release_scope": "world1_launch",
-        "status": "PROPOSED"
+        "release_scope": "optional_prep",
+        "status": "PROPOSED",
+        "optional_note": "Not needed for the Fold7 build: milestone builds are signed APKs sideloaded from the private ksolo21-web/havenline-builds repo (0.10.8 = 295 MB APK installs today). PAD/AAB matter only for a future Play release."
       },
       "T83": {
         "alias": "T42 early slice",
@@ -1416,7 +1439,7 @@
       },
       "T84": {
         "alias": null,
-        "name": "Always-on save and regression suite (no save resets after the first closed-test build)",
+        "name": "Always-on save and regression suite (no save resets on Kaleb's Fold7 after the M2 build)",
         "owner_role": "Warden",
         "dependencies": [
           "T81"
@@ -1453,8 +1476,22 @@
           "T82",
           "T83"
         ],
+        "release_scope": "optional_on_hold_until_kaleb_decides",
+        "status": "ON_HOLD_OPTIONAL",
+        "hold_note": "Kaleb 2026-11-30: \"im not posting to google immediately\". Play Console setup, the closed test and the production application are optional and on hold until Kaleb decides. They are not on the T70 build-complete path."
+      },
+      "T88": {
+        "alias": null,
+        "name": "Launch cosmetics set: 4 recolor cosmetics of existing kits (CS1 coat Ember $1.99, CS2 coat Spruce $1.99, CS3 truck paint Aurora $2.99, CS4 garage paint Aurora $0.99) sold as one-time non-consumables, wardrobe/garage toggle, entitlement save + restore",
+        "owner_role": "Compass (design) + Loom (texture variants) + Forge (build) + Warden (CS-A1..A12 on the fake billing adapter; CS-P1 post-publish)",
+        "dependencies": [
+          "T35",
+          "T41"
+        ],
         "release_scope": "world1_launch",
-        "status": "PROPOSED"
+        "status": "PROPOSED",
+        "source": "Pulled from T34/T36/T40 per Kaleb 2026-11-30: \"Allow a few priced cosmetics at launch after all\"",
+        "billing_test_rule": "Kaleb: \"Keep Play fully on hold and test billing with a fake stand-in until I publish\". Fake billing adapter only; no Play Console, test track or licence testers until Kaleb publishes."
       }
     },
     "additional_dependencies": {
@@ -1471,16 +1508,10 @@
       "T63": [
         "T85"
       ],
-      "T68": [
-        "T82"
-      ],
-      "T69": [
-        "T82"
-      ],
       "T70": [
         "T81",
-        "T82",
-        "T87"
+        "T88",
+        "T67"
       ]
     },
     "ordering_requirements": [
@@ -1489,6 +1520,133 @@
       "T63 runs a $0 World 1 test at every 10-level milestone and once more on the release candidate (T62 consumes it).",
       "T11 port onto 0.10.8 precedes T12/T22 build work."
     ],
-    "schedule": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md"
+    "schedule": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md",
+    "cosmetics_decision": {
+      "date": "2026-11-30",
+      "owner_quote": "Allow a few priced cosmetics at launch after all",
+      "supersedes": "No cosmetics at launch (for a small set only)",
+      "effect": "Minimal cosmetics scope pulled from T34/T36/T40 into launch as T88; T70<-T88. T34 Gems currency/server economy, T36 VIP and T40 rotations/sales stay post-launch. Pledge updated Dec 1: no ads of any kind; priced cosmetics only (rewarded ads ruled out by Kaleb, Dec 1).",
+      "proposed_set": "DECIDED (Kaleb Q9: \"Ship the Ember and Spruce coats at $1.99, Aurora truck paint at $2.99 and Aurora garage paint at $0.99, no campfire flame\"): CS1 coat Ember $1.99; CS2 coat Spruce $1.99; CS3 truck paint Aurora $2.99; CS4 garage paint Aurora $0.99.",
+      "details": "Docs/Production/PLAN_CONFLICTS_2026-11-30.md section 1",
+      "billing_tests": "Kaleb Q10: \"Keep Play fully on hold and test billing with a fake stand-in until I publish\""
+    },
+    "play_hold_removed_edges_2026_11_30": {
+      "T68": [
+        "T82"
+      ],
+      "T69": [
+        "T82"
+      ],
+      "T70": [
+        "T82",
+        "T87"
+      ]
+    },
+    "world1_endgame": "No fixed ending: looping sandbox; demands, challenges and raids continue after L50 (see Docs/Production/PLAN_CONFLICTS_2026-11-30.md section 3).",
+    "store_at_launch": "T35 store and billing stay in launch (Kaleb: \"Keep the store and billing in launch\") and sell the T88 set (CS1-CS4) via Google Play Billing one-time non-consumables; T41 scoped to receipt validation; tests run on a fake billing adapter until Kaleb publishes (Q10).",
+    "milestones": {
+      "recut_date": "2026-11-30",
+      "owner_quote": "i will challenge the team to finish world 1 before 2027",
+      "target": "Signed Fold7 build with L1-50 playable by Thu 2026-12-31; some systems ship basic (PLAN_CONFLICTS section 10); polish follows.",
+      "M0_foundation": "2026-12-05",
+      "M1_L1_10": "2026-12-11",
+      "M2_L11_20": "2026-12-15",
+      "M3_L21_30": "2026-12-19",
+      "M4_L31_40": "2026-12-23",
+      "holiday_no_kaleb_gates": [
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "M5_L41_50_content_complete": "2026-12-27",
+      "M6_T70_done_4k_certified_fold7_signoff": "2026-12-30 (done = signed Fold7 build, L1-50 playable, T67 regression, Kaleb sign-off; 4K/60 certification in a later build)",
+      "buffer": "2026-12-31",
+      "fallback_previous_plan": {
+        "M1": "2026-12-11",
+        "M2": "2026-12-18",
+        "M3": "2027-01-08",
+        "M4": "2027-01-15",
+        "M5": "2027-01-22",
+        "M6": "2027-02-12"
+      },
+      "play_release": "TBD by Kaleb",
+      "details": "Docs/Production/WORLD1_SCHEDULE_2026-11-30.md#milestones--dec-31-re-cut",
+      "capacity_reality": {
+        "forge_estimate": "about 1 engineer-year at today's pace; 1-2 h per one-task cycle",
+        "assumptions": "1 engineer-year ~2000 h = 1000-2000 cycles; 8-12 cycles/day, 7 days/week, serial integration",
+        "calendar_days_from_2026_12_01": "83-250 (best ~2027-02-21, midpoint ~2027-04-29, worst ~2027-08-07)",
+        "available_by_2026_12_31": "31 days ~250-370 cycles ~12-37% of estimate",
+        "decision": "PLAN_CONFLICTS_2026-11-30.md Q8"
+      },
+      "cosmetics_note": "Store, billing and the T88 cosmetics set (CS1-CS4) are At risk (not cut) by Dec 31; billing verified on the fake adapter, real Play post-publish.",
+      "status": "ACTIVE_PLAN (Kaleb Q8)",
+      "decisions": {
+        "Q8": "Keep Dec 31 for a signed Fold7 build with L1-50 playable; some systems ship basic, polish and 4K certification follow",
+        "Q5": "Yes, sims plus my Fold7 spot checks; full human no-spend runs continue afterward",
+        "Q7": "Fold7 checks on Dec 11, 15, 21, 23 and 28-30",
+        "Q6_4K": "Dec 31 counts as World 1 done; certify 4K/60 in a later build"
+      },
+      "decision_4k": {
+        "status": "DECIDED",
+        "owner_quote": "Dec 31 counts as World 1 done; certify 4K/60 in a later build",
+        "superseded_q6": "Slip done until 4K/60 passes",
+        "effect": "4K/60 certification (T68/T69) is a later-build item, not a cut; it does not block done on 2026-12-31."
+      }
+    },
+    "look_reference_targets": {
+      "character_1": {
+        "target": "18617-original.jpg at 1.90 m adult proportions (approved adaptation of its chibi silhouette)",
+        "sha256": "d73c3860d5aca2cdf92a7c337c9a720acdda477c08f5b54dd1695dd7f312447c",
+        "paths": [
+          "Docs/QA/Character-1-Fidelity-2026-11-26/References/18617-original.jpg @ alfred/c1-coatA-handfix-2026-11-30",
+          "Docs/Design/CharacterTurnarounds/2026-11-26/character-1-design-18617/sources/18617-original.jpg (added c983e2fe, art/character-1-2026-11-26)"
+        ],
+        "freeze": "pinned by sha256 in the upcoming reference freeze PR"
+      },
+      "survivors": {
+        "status": "DECIDED",
+        "owner_quotes": [
+          "Nov 27 Meshy faces and outfits, built tall",
+          "the tall characters 2-4 is what i want just without the backpacks"
+        ],
+        "face_hair_outfit": {
+          "C2": {
+            "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C2/front.png",
+            "ref": "301f835a",
+            "sha256": "f5169be8a00dc9a298d46f7497a3d5778ba9fab871217d16cacb1774754296fa"
+          },
+          "C3": {
+            "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C3/front.png",
+            "ref": "301f835a",
+            "sha256": "f36afabcd187ca4091f3900f0802a12cb1a81cdfc9ec979a62d0cf4575d88b4d"
+          },
+          "C4": {
+            "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/C4/front.png",
+            "ref": "301f835a",
+            "sha256": "c99c4c3e4aeefdae9a96a8967a1c83c629a4a45282b0d834b37b183cc15afab6"
+          }
+        },
+        "combined_sheet": {
+          "path": "Docs/QA/Camp-Field-2026-11-27/References/Owner-identity/Meshy/Derived-roster-fronts.png",
+          "ref": "301f835a",
+          "sha256": "942d9c96a1babf240ef50c939ea1c090c829055af138e8609a8178b260f6460b"
+        },
+        "proportions": "1.90 m adult, same as Character 1 (measured to top of hair; hats may go above), on the Coat A rig/hand template; supersedes the earlier 1.75 m",
+        "backpacks": "none, including the field wood/stone carry pack",
+        "nov24_sheets": "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/selected/character-2..4-* = proportion context only, not the target"
+      },
+      "tools": "Docs/Design/tool-lengths-2026-11-30.md @be2221bf: axe 0.85 m S 0.446644, pickaxe 0.98 m S 0.515017, carried and attack tools the same size"
+    },
+    "decision_4k_removed_edges_2026_11_30": {
+      "T70": [
+        "T68",
+        "T69"
+      ]
+    },
+    "repair_decision": {
+      "free_repair": "DECIDED NO",
+      "rule": "Every repair costs ceil(0.35 x level price x missing/max HP) in wood and stone, tools and truck included; no free threshold",
+      "superseded": "\"Repairs cost wood and stone by damage, free for small damage\" (free part only)"
+    },
+    "monetization_at_launch": "Clearly priced cosmetics (T88, CS1-CS4) ship at launch; no ads; priced cosmetics only; no loot boxes, gacha or energy walls. (Rewarded ads ruled out by Kaleb, Dec 1.)"
   }
 }
