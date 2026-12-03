@@ -91,7 +91,7 @@ const UNITS_PER_BUNDLE := 10
 const SURVIVOR := "survivor_plot"
 const SURVIVOR_BUNDLES := 8
 const OLD_SURVIVOR_BUNDLES := 2
-static var OFFERS: Dictionary = _l1.offers()
+static var OFFERS: Dictionary = Levels.ledger_offers(_l1)
 
 static func units(bundles: int) -> int:
 	return bundles * UNITS_PER_BUNDLE

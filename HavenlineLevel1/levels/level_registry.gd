@@ -2,12 +2,10 @@ extends RefCounted
 const Loader = preload("res://levels/level_loader.gd")
 const LevelDef = preload("res://levels/level_def.gd")
 const WORLD_01 := ["w1_l01.json", "w1_l02.json", "w1_l03.json", "w1_l04.json", "w1_l05.json", "w1_l06.json", "w1_l07.json", "w1_l08.json", "w1_l09.json", "w1_l10.json"]
-const VEHICLE_UNLOCK_LEVEL := 27
+const VehiclePolicy = preload("res://levels/vehicle_policy.gd")
+const VEHICLE_UNLOCK_LEVEL := VehiclePolicy.UNLOCK_LEVEL
+const VEHICLE_BILLS := VehiclePolicy.BILLS
 const SECOND_SURVIVOR_KEY := "world_01/6/survivor_recruit"
-const VEHICLE_BILLS := {
-	"snow_garage":{"wood":30,"stone":20,"planks":12,"blocks":8},
-	"snow_truck":{"metal":32,"fuel":24,"rubber":24,"coal":12}
-}
 static var _campaign_offers := {}
 static var _campaign_prerequisites := {}
 static var _unlock_levels := {}
@@ -27,12 +25,21 @@ static func current(settlement: Dictionary) -> LevelDef:
 		return null
 	return by_ordinal(int(level))
 
+static func ledger_offers(definition: LevelDef) -> Dictionary:
+	var offers := definition.offers().duplicate()
+	if definition.ordinal() < VEHICLE_UNLOCK_LEVEL:
+		for id: String in VehiclePolicy.GRANDFATHERED_LEDGER_BILLS:
+			if offers.has(id): offers[id] = VehiclePolicy.GRANDFATHERED_LEDGER_BILLS[id]
+	offers.make_read_only()
+	return offers
+
 static func build_offer_index(definitions: Array[LevelDef]) -> Dictionary:
 	var index := {"offers": {}, "prerequisites": {}, "unlocks": {}, "rows": {}}
 	for definition: LevelDef in definitions:
-		for id: String in definition.offers():
+		var bills := ledger_offers(definition)
+		for id: String in bills:
 			var key := definition.purchase_key(id)
-			index.offers[key] = definition.offers()[id]
+			index.offers[key] = bills[id]
 			var required: Array = definition.prerequisites()[id].map(definition.purchase_key)
 			required.make_read_only()
 			index.prerequisites[key] = required

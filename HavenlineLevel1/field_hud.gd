@@ -77,6 +77,8 @@ var counts_area: = Rect2()
 var group_rule: = ColorRect.new()
 var objective: = Panel.new()
 var ticket: = ObjectiveTicket.new()
+var tutorial_prompt := Label.new()
+var tutorial_skip := Button.new()
 var thumbstick: = MovementStick.new()
 var row: HBoxContainer
 var mineral_row: HBoxContainer
@@ -145,6 +147,8 @@ func apply_aurora(mode: String) -> void :
 		label.add_theme_color_override("font_color", aurora.ink)
 	for label in [chapter_detail, objective_caption]:
 		label.add_theme_color_override("font_color", aurora.muted)
+	tutorial_prompt.add_theme_color_override("font_color", aurora.ink)
+	Aurora.button(tutorial_skip, aurora)
 	accent.color = aurora.accent
 	group_rule.color = aurora.edge
 	ticket.ink = aurora.ink
@@ -198,11 +202,10 @@ func min_touch_canvas() -> float:
 	var scale: = get_viewport().get_stretch_transform().get_scale().abs()
 	return 48.0 * _pixels_per_dp() / maxf(0.01, minf(scale.x, scale.y))
 
-func show_event_caption(message: String, spoken: String = "", in_header: = false) -> void :
+func show_event_caption(message: String, spoken: String = "", in_header := false, announce := true) -> void:
 	if not event_caption:
 		event_caption = Label.new()
 		event_caption.name = "GameplayCaption"
-		event_caption.accessibility_live = AccessibilityServer.LIVE_POLITE
 		event_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_type(event_caption, 26, WHITE)
 		event_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -212,6 +215,7 @@ func show_event_caption(message: String, spoken: String = "", in_header: = false
 		add_child(event_caption)
 		event_caption.visibility_changed.connect(_refresh_caption_header)
 	caption_in_header = in_header
+	event_caption.accessibility_live = AccessibilityServer.LIVE_POLITE if announce else AccessibilityServer.LIVE_OFF
 	event_caption.add_theme_stylebox_override("normal", StyleBoxEmpty.new() if in_header else _skin(NAVY, ICE, 11))
 	event_caption.add_theme_color_override("font_color", INK if in_header else WHITE)
 	event_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if in_header else HORIZONTAL_ALIGNMENT_CENTER
@@ -463,6 +467,18 @@ func _ready() -> void :
 	_type(objective_caption, 17, Color("#59505a"))
 	objective_caption.text = "CAMP OBJECTIVE"
 	objective.add_child(objective_caption)
+	_type(tutorial_prompt, 23, INK)
+	tutorial_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tutorial_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	objective.add_child(tutorial_prompt)
+	tutorial_prompt.hide()
+	tutorial_skip.name = "SkipTutorial"
+	tutorial_skip.text = "Skip"
+	tutorial_skip.accessibility_name = "Skip tutorial"
+	tutorial_skip.add_theme_font_override("font", TYPE)
+	tutorial_skip.add_theme_font_size_override("font_size", 22)
+	objective.add_child(tutorial_skip)
+	tutorial_skip.hide()
 	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	accent.color = Color("#ff6907")
 	objective.add_child(accent)
@@ -581,6 +597,17 @@ func _objective_copy() -> void :
 		message = message.replace(ticket.bearing, "").replace(" \n", "\n").strip_edges()
 	prompt.text = message
 	objective.accessibility_name = message
+
+func set_tutorial_prompt(message: String, announce: bool) -> void:
+	var live := AccessibilityServer.LIVE_POLITE if announce else AccessibilityServer.LIVE_OFF
+	if tutorial_prompt.accessibility_live != live:
+		tutorial_prompt.accessibility_live = live
+	if tutorial_prompt.text == message: return
+	tutorial_prompt.text = message
+	tutorial_prompt.accessibility_name = message
+	tutorial_prompt.visible = not message.is_empty()
+	tutorial_skip.visible = tutorial_prompt.visible
+	reflow()
 
 func field_status(counts: Dictionary, message: String) -> void :
 	var changed: = false
@@ -813,9 +840,12 @@ func reflow() -> void :
 	operation.size = Vector2(87.0, 5.0)
 	var available: = minf(width - 100.0, 500.0)
 	var card_width: = clampf(ticket.natural_width(), 190.0, available)
-	var card_height: = ticket.content_height(card_width)
 	if ticket.fallback:
 		card_width = clampf(ticket.text_width(prompt.text, 24) + 30.0, 190.0, available)
+	if tutorial_prompt.visible:
+		card_width = maxf(card_width, minf(400.0, available))
+	var card_height: = ticket.content_height(card_width)
+	if ticket.fallback:
 		prompt.size = Vector2(card_width - 30.0, 0)
 		prompt.size.y = prompt.get_minimum_size().y
 		card_height = maxf(48.0, prompt.size.y + 20.0)
@@ -825,6 +855,17 @@ func reflow() -> void :
 	var base_height: = card_height
 	card_height += 27.0
 	objective_y = maxf(objective_y, resource_end + 6.0)
+	var regular_height := card_height
+	if tutorial_prompt.visible:
+		var skip_width := maxf(tutorial_skip.get_minimum_size().x, min_touch_canvas())
+		var line_width := maxf(1.0, card_width - skip_width - 31.0)
+		tutorial_prompt.size = Vector2(line_width, 0)
+		var row_height := maxf(tutorial_prompt.get_minimum_size().y + 6.0, min_touch_canvas())
+		tutorial_prompt.position = Vector2(19.0, card_height + 4.0)
+		tutorial_prompt.size.y = row_height
+		tutorial_skip.position = Vector2(card_width - skip_width, card_height + 4.0)
+		tutorial_skip.size = Vector2(skip_width, row_height)
+		card_height += row_height + 9.0
 	objective.size = Vector2(card_width + 10.0, card_height)
 	objective.position = Vector2(top.x, objective_y)
 	objective_caption.position = Vector2(18, 5)
@@ -835,7 +876,7 @@ func reflow() -> void :
 	ticket.size = Vector2(card_width, base_height - (6.0 if payment_track.visible else 0.0))
 	ticket.queue_redraw()
 	prompt.position = objective.position + Vector2(19.0, 30.0)
-	payment_track.position = objective.position + Vector2(15.0, card_height - 8.0)
+	payment_track.position = objective.position + Vector2(15.0, regular_height - 8.0)
 	payment_track.size = Vector2(card_width - 24.0, 4.0)
 	gate.position = Vector2(top.x, objective.position.y + objective.size.y + 56.0)
 	gate.size = Vector2(200, 54)

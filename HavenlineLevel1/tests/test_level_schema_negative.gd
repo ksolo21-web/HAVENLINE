@@ -24,6 +24,7 @@ func _initialize() -> void:
 	reject("positive integer required", func(d): d.offers[0].bill.stone = true)
 	reject("unknown missing_offer", func(d): d.offers[0].prerequisites = ["missing_offer"])
 	reject("prerequisites: cycle", func(d): d.offers[0].prerequisites = [d.offers[1].id])
+	reject("unknown resource kind", func(d): d.offers[0].bill["rubber"] = 1)
 	reject("unlock_level: expected", func(d): d.offers[0].unlock_level = 0)
 	reject("unlock_level: expected", func(d): d.offers[0].unlock_level = 501)
 	reject("nonempty bill required", func(d): d.offers[0].erase("bill"))

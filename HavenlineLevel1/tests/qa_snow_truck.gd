@@ -102,6 +102,9 @@ func run() -> void:
 	truck = field.snow_truck
 	for count in 6:await physics_frame
 	_assert("the existing owner's camp boots",not field.persist_blocked and field.inventory.build_order==legacy)
+	var actor_shape: CapsuleShape3D = field.actor_collider.shape
+	_assert("truck dismount probes use the full live actor capsule",
+		is_equal_approx(actor_shape.height, 1.90) and truck.eject_probe.shape == actor_shape)
 	_assert("the garage and truck retain their distinct paid receipts",field.inventory.complete("snow_garage") and field.inventory.complete("snow_truck"))
 	_assert("garage replaces a fence section and keeps both walk gates",field.layout.walls_xz.size()==7 and field.gates.size()==2 and truck.garage.visible)
 	for count in 5:await physics_frame

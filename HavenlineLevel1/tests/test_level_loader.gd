@@ -30,7 +30,12 @@ func _initialize() -> void:
 	check("layout copied from shipping scene source",data.layout == shipping)
 	check("integer, recursively immutable bills", level.offers().center_hearth.wood is int and level.offers().center_hearth.is_read_only())
 	check("typed anchor", level.pad_anchors().watchtower is Vector2)
-	check("stored future metadata",level.unlock_level("snow_truck") == 10 and level.unlock_level("snow_garage") == 10)
+	for id: String in Registry.VEHICLE_BILLS:
+		check("vehicle gate matches registry: " + id,
+			level.unlock_level(id) == Registry.VEHICLE_UNLOCK_LEVEL
+			and not Registry.offer_available(id, Registry.VEHICLE_UNLOCK_LEVEL - 1)
+			and Registry.offer_available(id, Registry.VEHICLE_UNLOCK_LEVEL))
+		check("vehicle bill matches registry: " + id, level.offers()[id] == Registry.VEHICLE_BILLS[id])
 	check("state blocks", level.start_state() == data.start_state and level.end_state() == data.end_state and level.exit_conditions() == data.exit_requires)
 	check("demand metadata",level.customer_demands() == 1 and level.order_sizes_frozen() == [1])
 	check("raid and time metadata",level.raid() == data.raid and level.minutes() == data.minutes)

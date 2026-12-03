@@ -42,3 +42,9 @@ The combined install-time download estimate is 263,955,367 bytes. Base has 80,66
 The signed bundle passed the sparse manifest audit and both offline pack-boot checks. The archived full Level 1 offline playthrough remains recorded with its original source commit.
 
 The Play delivery flow on a physical handset remains unverified. [JSON measurement and boot receipts](../../tools/havenline/level1/android/w1-asset-delivery-2026-12-03.json)
+
+## Signed size repeatability
+
+The original receipt reports 119,336,479 base download bytes. A fresh signed export at the final #141 head reported 119,336,503 bytes, a difference of 24. The two reports also show that the independent exports differed by 2 uncompressed base module bytes and 7 unpacked install-time resource bytes. Both accounted for 842 install-time resources. The same Godot source tree produced both builds with pinned tools and fresh signing keys. Those reports contain aggregate sizes, so the precise split between export differences and signing or compression differences is unknown. [Original receipt build](https://github.com/ksolo21-web/HAVENLINE/actions/runs/47144091617) · [Final #141 build](https://github.com/ksolo21-web/HAVENLINE/actions/runs/47145570726)
+
+The validator now uses one validated, hashed AAB and produces two ARM64 APK sets with independent disposable keys. It records both download ranges, the AAB SHA-256 and the largest change between corresponding bounds. The same-input repeatability gate allows 1,024 bytes for compression differences in signed splits, keeping that allowance below 0.001% of the measured base. Both measurements must stay below the original 200,000,000-byte download cap. The original checked-in receipt retains its build provenance.
