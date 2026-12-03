@@ -3,9 +3,10 @@ extends RefCounted
 
 const WARNING_SECONDS := 300.
 const FIRST_WARNING_AFTER := 1200.
-const REPEAT_MIN_WAIT := 2400.
-const REPEAT_MAX_WAIT := 3300.
-const FAILED_WAIT := 3300.
+const REPEAT_MIN_WAIT := 2100.
+const REPEAT_MAX_WAIT := 3000.
+const LEGACY_MAX_WAIT := 3300.
+const FAILED_WAIT := REPEAT_MAX_WAIT
 const ATTACK_SECONDS := 105.
 const AWAY_DISTANCE := 24.
 const MAX_HP := {
@@ -79,15 +80,16 @@ func repair_bill(id: String) -> Dictionary:
 	var missing: int = int(MAX_HP[id]) - hp(id)
 	if missing == 0:
 		return {}
-	if id == "furnace":
-		if hp(id) == 0:
-			return {"wood": 16, "stone": 25, "metal": 8}
-		return {"wood": ceili(missing / 9.), "stone": ceili(missing / 5.)}
-	if id.begins_with("gate") or id.begins_with("fence"):
-		return {"wood": ceili(missing / 4.), "stone": ceili(missing / 12.)}
-	if hp(id) == 0:
-		return {"wood": 12, "stone": 8, "metal": 5}
-	return {"wood": ceili(missing / 7.), "metal": ceili(missing / 10.)}
+	var purchase: String = {"furnace":"center_hearth","cooker":"camp_cooker","saw":"saw_bench","drill":"quarry_drill","tower":"watchtower"}.get(id, "")
+	if purchase.is_empty():
+		# Gate/fence sections belong to their paid perimeter expansion.
+		purchase = "expansion_2" if id.contains("east") else "expansion_1"
+	var price: Dictionary = preload("res://field_progression.gd").OFFERS[purchase]
+	if hp(id) == 0: return price.duplicate()
+	var bill := {}
+	for kind: String in price:
+		bill[kind] = ceili(0.35 * int(price[kind]) * missing / float(MAX_HP[id]))
+	return bill
 
 func finish_repair(id: String) -> void:
 	var bill := repair_bill(id)
@@ -145,7 +147,7 @@ func restore(data: Variant) -> bool:
 			return false
 	match data.phase:
 		"quiet":
-			if data.get("entrance") != "" or data.seconds_left > REPEAT_MAX_WAIT or data.breaches:
+			if data.get("entrance") != "" or data.seconds_left > LEGACY_MAX_WAIT or data.breaches:
 				return false
 		"warning":
 			if data.get("entrance") not in ENTRANCES or data.seconds_left > WARNING_SECONDS or data.breaches:
@@ -154,7 +156,7 @@ func restore(data: Variant) -> bool:
 			if data.get("entrance") not in ENTRANCES or data.seconds_left > ATTACK_SECONDS or data.raids_started < 1:
 				return false
 	phase = data.phase
-	seconds_left = float(data.seconds_left)
+	seconds_left = minf(float(data.seconds_left), REPEAT_MAX_WAIT) if phase == "quiet" else float(data.seconds_left)
 	entrance = data.entrance
 	raids_started = int(data.raids_started)
 	breaches_during_attack = data.breaches
