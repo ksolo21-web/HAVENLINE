@@ -1544,7 +1544,20 @@ func _rebuild_campaign_pads() -> void:
 		field_env.add_child(mark)
 		var row := Progress.Levels.offer_definition(id)
 		mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
+		offer_floors[id] = mark
 		var base: Rect2 = camp_layout._plot_rect(mark,Vector2.ZERO)
+		if inventory.complete(id):
+			_present_paid_project(id)
+			var piece: Node3D = campaign_pieces[id]
+			if piece != mark:
+				# A finished stack no longer occupies its whole payment platform.
+				# Reserve the real fitted mesh bounds, including multi-part pieces.
+				var boxes: Array[AABB] = []
+				FieldArt._bounds(piece, Transform3D(mark.global_basis,Vector3.ZERO), boxes)
+				if not boxes.is_empty():
+					var bounds: AABB = boxes[0]
+					for box: AABB in boxes: bounds = bounds.merge(box)
+					base = Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
 		var placed := false
 		for cell: Vector2i in reachable:
 			var at: Vector2 = floor_bounds.position + Vector2(cell)*camp_layout.VEHICLE_WALK_STEP
@@ -1563,10 +1576,11 @@ func _rebuild_campaign_pads() -> void:
 			placed = true
 			break
 		if not placed:
+			offer_floors.erase(id)
+			campaign_pieces.erase(id)
 			mark.queue_free()
 			push_error("No reachable provisional placement for " + id)
 			continue
-		offer_floors[id] = mark
 		carry.define_receiver(id,mark)
 		mark.set_due(inventory,id,inventory.offer_open(id))
 		if inventory.complete(id): _present_paid_project(id)
@@ -1586,6 +1600,11 @@ func _present_paid_project(id: String) -> void:
 	piece.name = row.visible_piece.id
 	mark.add_child(piece)
 	var top := 0.0
+	if "pad_stock" in assets:
+		var platform := preload("res://field_station_pad.gd").create("stock")
+		piece.add_child(platform)
+		var platform_bounds: AABB = platform.transform * platform.get_aabb()
+		top = platform_bounds.end.y
 	for asset: String in assets:
 		if asset == "pad_stock": continue
 		var packed := load(String(campaign_art[asset])) as PackedScene
