@@ -244,7 +244,18 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 		return false
 	return state.level == 1 or l1_exit(state,paid_order) or _original_receipts(state,paid_order)
 
+# The legacy restore API asks whether the saved level was earned. The live
+# Continue button checks the current level's exit independently.
 static func ready_to_continue(state: Dictionary, paid_order: Array) -> bool:
+	if state.level <= 1: return l1_exit(state,paid_order)
+	if not state.has("campaign"): return _original_receipts(state,paid_order)
+	if not l1_exit(state,paid_order): return false
+	for ordinal in range(2, int(state.level)):
+		var previous := Levels.by_ordinal(ordinal)
+		if previous == null or not previous.exit_conditions().paid.all(func(id): return id in paid_order): return false
+	return true
+
+static func current_exit_met(state: Dictionary, paid_order: Array) -> bool:
 	if state.level == 1:
 		return l1_exit(state, paid_order)
 	var definition := Levels.current(state)

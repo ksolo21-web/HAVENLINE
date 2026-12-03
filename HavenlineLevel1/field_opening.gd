@@ -183,7 +183,10 @@ func _ready() -> void :
 	encounters.setup(self)
 	access.load_preferences()
 	_apply_hud_scale()
-	inventory.configure(Progress.Levels.campaign_offers())
+	# Older ledgers reject registry entries beyond their configured receipt set.
+	# Keep those profiles playable until the wider receipt format is supported.
+	if not inventory.configure(Progress.Levels.campaign_offers()):
+		inventory.configure(Progress.offers())
 	persist_requested = true
 	if not field_save.configure(OS.get_cmdline_user_args()):
 		persist_blocked = true
@@ -1544,7 +1547,7 @@ func _rebuild_campaign_pads() -> void:
 		var base: Rect2 = camp_layout._plot_rect(mark,Vector2.ZERO)
 		var placed := false
 		for cell: Vector2i in reachable:
-			var at := floor_bounds.position + Vector2(cell)*camp_layout.VEHICLE_WALK_STEP
+			var at: Vector2 = floor_bounds.position + Vector2(cell)*camp_layout.VEHICLE_WALK_STEP
 			var plot := Rect2(at + base.position, base.size)
 			if not floor_bounds.encloses(plot) or occupied.any(func(other: Rect2): return other.intersects(plot, true)): continue
 			var accessible := false

@@ -71,7 +71,7 @@ func sync_second_survivor() -> void:
 	second_survivor.setup_hauler(world)
 
 func ready() -> bool:
-	return Rules.ready_to_continue(world.inventory.settlement, world.inventory.build_order)
+	return Rules.current_exit_met(world.inventory.settlement, world.inventory.build_order)
 
 func can_transact() -> bool:
 	return _simulation_active() and world.reset_time <= 0
