@@ -1,6 +1,6 @@
 # World 1 Play Asset Delivery
 
-Integration base `codex/w1-merge-readiness-2026-12-03` at `b99fbee57ce9d71794778f9b0d1a9c1a696b52ce`.
+Integration base PR #142 at `bde462d7eda5cda3ec29ec8a0f40cd6fd2dfc927`.
 
 | Module | Shipping contents | Delivery | Prior debug APK proxy |
 | --- | --- | --- | ---: |
@@ -28,15 +28,17 @@ Run `tools/havenline/level1/android/build_release_aab.sh` with Java 17, Android 
 
 ## Measured release
 
-The private release export and Google bundletool 1.18.3 validated packaging commit `4dc354375e2d4be43dabb976a58c209e240ca08b`. The device spec fixes ARM64, Android API 36, 420 dpi and English. AAB payload bytes are the unpacked module entries. The Play download estimates are the upper bounds for this device spec, expressed in bytes.
+Hosted run [47144091617](https://github.com/ksolo21-web/HAVENLINE/actions/runs/47144091617) built and measured `0bbeea08077ca34fd3ea276f3b0074dd56fb4b46` with Google bundletool 1.18.3.
+The device spec fixes ARM64, Android API 36, 420 dpi and English. The receipt update changes only documentation and evidence outside the measured Godot project tree.
 
-| Module | AAB payload bytes | AAB compressed bytes | Bundletool download bytes | #133 proxy bytes | Difference from proxy |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `base` | 182,467,007 | 119,252,427 | 119,335,883 | 111,656,935 | +7,678,948 |
-| `field_core` | 148,532,946 | 144,589,459 | 144,618,917 | 133,849,583 | +10,769,334 |
-| `expanded_camp` | 118,694 | 113,815 | 117,257 | 28,175,167 | -28,057,910 |
-| `snow_vehicles` | 22,600,616 | 22,456,465 | 22,459,918 | 22,598,198 | -138,280 |
+| Module | AAB payload bytes | AAB compressed bytes | Bundletool maximum download bytes |
+| --- | ---: | ---: | ---: |
+| `base` | 182,468,415 | 119,252,784 | 119,336,479 |
+| `field_core` | 148,532,923 | 144,589,418 | 144,618,888 |
+| `expanded_camp` | 118,694 | 113,817 | 117,259 |
+| `snow_vehicles` | 22,600,616 | 22,456,460 | 22,459,899 |
 
-Bundletool put the combined install-time download at 263,954,800 bytes. The equivalent #133 proxy was 245,506,518 bytes. Base has 80,664,117 bytes of headroom beneath the 200,000,000-byte base cap. Each pack estimate is the difference between selecting `base` and selecting `base` plus that pack.
+The combined install-time download estimate is 263,955,367 bytes. Base has 80,663,521 bytes of headroom.
+The signed bundle passed the sparse manifest audit and both offline pack-boot checks. The archived full Level 1 offline playthrough remains recorded with its original source commit.
 
-The signed AAB ZIP had one available install-time location for every one of the 842 files in the Godot boot manifest. The archived resources matched the sparse manifest’s hashes and totalled 251,166,182 bytes. The two offline pack boots passed. The owned v18 profile retained its truck and requested `snow_vehicles`. The packaged Level 1 playthrough paid all nine offers, used Continue, and reopened at Level 2 with both optional packs absent. The three phases passed with zero engine diagnostics and spent 106 wood, 42 stone and 9 meat in 377.14 simulated seconds. Android Play delivery on a physical handset remains unverified. [JSON measurement and boot receipts](../../tools/havenline/level1/android/w1-asset-delivery-2026-12-03.json)
+The Play delivery flow on a physical handset remains unverified. [JSON measurement and boot receipts](../../tools/havenline/level1/android/w1-asset-delivery-2026-12-03.json)
