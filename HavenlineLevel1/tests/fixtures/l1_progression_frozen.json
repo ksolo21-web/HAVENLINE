@@ -1,0 +1,428 @@
+{
+  "offers": {
+    "orbit_upgrade_5": {
+      "stone": 12,
+      "meat": 4
+    },
+    "orbit_upgrade_7": {
+      "stone": 12,
+      "meat": 6
+    },
+    "orbit_upgrade_9": {
+      "stone": 18,
+      "meat": 8
+    },
+    "center_hearth": {
+      "wood": 20
+    },
+    "expansion_1": {
+      "wood": 12,
+      "stone": 6
+    },
+    "storage_wood": {
+      "wood": 10
+    },
+    "storage_stone": {
+      "wood": 8,
+      "stone": 6
+    },
+    "storage_meat": {
+      "wood": 7,
+      "meat": 5
+    },
+    "expansion_2": {
+      "wood": 15,
+      "stone": 10
+    },
+    "camp_cooker": {
+      "wood": 12,
+      "stone": 8
+    },
+    "saw_bench": {
+      "wood": 14,
+      "stone": 6
+    },
+    "quarry_drill": {
+      "wood": 10,
+      "stone": 12
+    },
+    "watchtower": {
+      "wood": 12,
+      "stone": 10
+    },
+    "orbit_upgrade": {
+      "stone": 6,
+      "meat": 4
+    },
+    "meal_conveyor": {
+      "wood": 10,
+      "stone": 6
+    },
+    "supply_conveyors": {
+      "wood": 16,
+      "stone": 12
+    },
+    "snow_garage": {
+      "wood": 18,
+      "stone": 12
+    },
+    "snow_truck": {
+      "wood": 24,
+      "stone": 16
+    }
+  },
+  "prerequisites": {
+    "orbit_upgrade_5": [
+      "orbit_upgrade"
+    ],
+    "orbit_upgrade_7": [
+      "orbit_upgrade_5"
+    ],
+    "orbit_upgrade_9": [
+      "orbit_upgrade_7"
+    ],
+    "center_hearth": [],
+    "expansion_1": [
+      "center_hearth"
+    ],
+    "storage_wood": [
+      "expansion_1"
+    ],
+    "storage_stone": [
+      "expansion_1"
+    ],
+    "storage_meat": [
+      "expansion_1"
+    ],
+    "expansion_2": [
+      "storage_wood",
+      "storage_stone",
+      "storage_meat"
+    ],
+    "watchtower": [
+      "expansion_2"
+    ],
+    "orbit_upgrade": [
+      "expansion_2"
+    ],
+    "camp_cooker": [
+      "expansion_2"
+    ],
+    "saw_bench": [
+      "camp_cooker"
+    ],
+    "quarry_drill": [
+      "saw_bench"
+    ],
+    "meal_conveyor": [
+      "camp_cooker"
+    ],
+    "supply_conveyors": [
+      "camp_cooker",
+      "storage_meat"
+    ],
+    "snow_garage": [
+      "expansion_2",
+      "storage_meat"
+    ],
+    "snow_truck": [
+      "snow_garage"
+    ]
+  },
+  "titles": {
+    "orbit_upgrade_5": "Equip 2 axes (5 total)",
+    "orbit_upgrade_7": "Equip 2 axes (7 total)",
+    "orbit_upgrade_9": "Equip 2 axes (9 total)",
+    "center_hearth": "Build hearth",
+    "expansion_1": "Expand camp",
+    "expansion_2": "Expand east",
+    "storage_wood": "Build storehouse",
+    "storage_stone": "Reinforce storehouse",
+    "storage_meat": "Advance storehouse",
+    "watchtower": "Build watchtower",
+    "orbit_upgrade": "Equip extra axes",
+    "camp_cooker": "Build cooker",
+    "saw_bench": "Build saw bench",
+    "quarry_drill": "Build quarry drill",
+    "meal_conveyor": "Automate meal service",
+    "supply_conveyors": "Connect storehouse supply",
+    "snow_garage": "Build snow garage",
+    "snow_truck": "Buy snow truck"
+  },
+  "pad_anchors": {
+    "orbit_upgrade_5": [
+      7.599999904632568,
+      2.9000000953674316
+    ],
+    "orbit_upgrade_7": [
+      7.599999904632568,
+      2.9000000953674316
+    ],
+    "orbit_upgrade_9": [
+      7.599999904632568,
+      2.9000000953674316
+    ],
+    "expansion_1": [
+      2.5999999046325684,
+      -1.5
+    ],
+    "expansion_2": [
+      2.5999999046325684,
+      -1.5
+    ],
+    "watchtower": [
+      8.100000381469727,
+      -2.4000000953674316
+    ],
+    "orbit_upgrade": [
+      7.599999904632568,
+      2.9000000953674316
+    ],
+    "camp_cooker": [
+      0.550000011920929,
+      -5.21999979019165
+    ],
+    "saw_bench": [
+      -8.550000190734863,
+      -5.050000190734863
+    ],
+    "quarry_drill": [
+      -7.150000095367432,
+      0.699999988079071
+    ],
+    "meal_conveyor": [
+      3.6500000953674316,
+      -5.300000190734863
+    ],
+    "supply_conveyors": [
+      0.25,
+      -3.8499999046325684
+    ],
+    "snow_garage": [
+      4.199999809265137,
+      4.0
+    ],
+    "snow_truck": [
+      3.0,
+      2.799999952316284
+    ]
+  },
+  "old_offers": {
+    "center_hearth": {
+      "wood": 3
+    },
+    "expansion_1": {
+      "wood": 3,
+      "stone": 1
+    },
+    "storage_wood": {
+      "wood": 2
+    },
+    "storage_stone": {
+      "wood": 2,
+      "stone": 1
+    },
+    "storage_meat": {
+      "wood": 2,
+      "meat": 1
+    },
+    "expansion_2": {
+      "wood": 3,
+      "stone": 2
+    },
+    "watchtower": {
+      "wood": 3,
+      "stone": 2
+    },
+    "orbit_upgrade": {
+      "stone": 2,
+      "meat": 1
+    }
+  },
+  "storage": [
+    "storage_wood",
+    "storage_stone",
+    "storage_meat"
+  ],
+  "machines": {
+    "wood": "saw_bench",
+    "stone": "quarry_drill",
+    "meat": "camp_cooker"
+  },
+  "lines": [
+    "meal_conveyor",
+    "supply_conveyors"
+  ],
+  "axe_ladder_costs": {
+    "orbit_upgrade": {
+      "stone": 6,
+      "meat": 4
+    },
+    "orbit_upgrade_5": {
+      "stone": 12,
+      "meat": 4
+    },
+    "orbit_upgrade_7": {
+      "stone": 12,
+      "meat": 6
+    },
+    "orbit_upgrade_9": {
+      "stone": 18,
+      "meat": 8
+    }
+  },
+  "prefixes": [
+    {
+      "purchase": "",
+      "stage": 0,
+      "house_tier": 0,
+      "next_storage": "",
+      "next_build": "center_hearth",
+      "snapshot_sha256": "ede9727dbad5a7d6fe5ea49b0355e57005a04db0ab64b257985f90b53750cb74"
+    },
+    {
+      "purchase": "center_hearth",
+      "stage": 1,
+      "house_tier": 0,
+      "next_storage": "",
+      "next_build": "expansion_1",
+      "snapshot_sha256": "415ed1a0af70065a19429f72b970e7d078cea73586480ea4b5e2bd99758dfb21"
+    },
+    {
+      "purchase": "expansion_1",
+      "stage": 2,
+      "house_tier": 0,
+      "next_storage": "storage_wood",
+      "next_build": "storage_wood",
+      "snapshot_sha256": "3c2f8918c793314164b6556feeb2cfd0a8877a9d286f31d35a470d0d86902001"
+    },
+    {
+      "purchase": "storage_wood",
+      "stage": 2,
+      "house_tier": 1,
+      "next_storage": "storage_stone",
+      "next_build": "storage_stone",
+      "snapshot_sha256": "284d0472ffb6b60193d38312c5d4ba9f7d89836bbbf4c027b20284a57896252b"
+    },
+    {
+      "purchase": "storage_stone",
+      "stage": 2,
+      "house_tier": 2,
+      "next_storage": "storage_meat",
+      "next_build": "storage_meat",
+      "snapshot_sha256": "ef62b694e07dcccdd07ad3b7081a9619031fa649e61b6b78e0fefa809b69dbab"
+    },
+    {
+      "purchase": "storage_meat",
+      "stage": 2,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "expansion_2",
+      "snapshot_sha256": "60191f47b64395c4b730ab9ea49c70a4c9d80b1cb5f8c011ec57d5169f88f675"
+    },
+    {
+      "purchase": "expansion_2",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "camp_cooker",
+      "snapshot_sha256": "843fd90b6f1b4673ee2f06e7ffd0a8ade3c3a368d8439ac4e3065f03fcb44624"
+    },
+    {
+      "purchase": "watchtower",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "camp_cooker",
+      "snapshot_sha256": "9518339bc3984069c1d21b190a22f2ff0dc1773424174596193f7b1213e149f5"
+    },
+    {
+      "purchase": "orbit_upgrade",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "camp_cooker",
+      "snapshot_sha256": "55eb66290278ba6118eb979d5a0c8efeca83a5c9b47a3e57aa0381a14ea7e07d"
+    },
+    {
+      "purchase": "camp_cooker",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "saw_bench",
+      "snapshot_sha256": "b10e6be18fdeb9be2d9a47cff4eb17746500e085e3ee52d03e2a2b9915eb8cb3"
+    },
+    {
+      "purchase": "saw_bench",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "quarry_drill",
+      "snapshot_sha256": "24e2b20695dc069abad584fa7a4fd5556f030107b840b3b261864e3d6085f455"
+    },
+    {
+      "purchase": "quarry_drill",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "snow_garage",
+      "snapshot_sha256": "87a55986114a9983174b30044e4ea69c1c8b1d0ae8aa433761fdab1c61279304"
+    },
+    {
+      "purchase": "meal_conveyor",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "snow_garage",
+      "snapshot_sha256": "c12089072e13f235e504372a938e301f88ee1b8a4f37a513baa648674be3b71c"
+    },
+    {
+      "purchase": "supply_conveyors",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "snow_garage",
+      "snapshot_sha256": "86e2798d6fe5ad7cfe38a82ebd3b4e8b8f7a6b048a32b6433679a43c41093c06"
+    },
+    {
+      "purchase": "orbit_upgrade_5",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "snow_garage",
+      "snapshot_sha256": "482da8563566e76c9c0d91c4551ff37486bbd182b73541fe9efa0b4dc8ba65e3"
+    },
+    {
+      "purchase": "orbit_upgrade_7",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "snow_garage",
+      "snapshot_sha256": "874dd26b5f4167b507dbb6bacea154973107074e5d9eec07e7372e5e295643a6"
+    },
+    {
+      "purchase": "orbit_upgrade_9",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "snow_garage",
+      "snapshot_sha256": "a27171ff7e2c336d79d1a440dbdc1a3c2f1ec764f377cd74b0614200452fde9d"
+    },
+    {
+      "purchase": "snow_garage",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "snow_truck",
+      "snapshot_sha256": "dd62e099337c3c06dc07ef6ba61014a919460e6363861c207f0eb69842d220ac"
+    },
+    {
+      "purchase": "snow_truck",
+      "stage": 3,
+      "house_tier": 3,
+      "next_storage": "",
+      "next_build": "",
+      "snapshot_sha256": "61d960d7c77855559bec2c9c934a1599d2c5c3ae45492a74c376867975d4ee9a"
+    }
+  ]
+}
