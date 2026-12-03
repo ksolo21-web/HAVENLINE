@@ -210,11 +210,19 @@ func test_stored_meal() -> void:
 	var b=game.inventory
 	var j:Dictionary=b.settlement
 	var belt=game.settlement_loop.conveyors
+	# #137's earned start keeps old roasts at the station and counter. Stage
+	# those extras in the player's pack to isolate the two new porter portions.
+	var reserved: int = game.settlement_loop.Rules.waiting_meals(j) + int(j.counter_stock)-3
+	j.held_meal+=reserved
+	j.counter_stock=3
+	game._inventory_changed()
+	check(not game.persist_blocked and game.settlement_loop.Rules.waiting_meals(j)==0,"earned fixture preserves prior meals and leaves the cooker rack empty")
 	var stock_before: int = j.counter_stock
 	var cooked_before: int = j.cooked
 	var served_before: int = j.served
 	var sold_before: int = j.market.sold.meal
-	var two_orders: Array = game.Progress.Levels.by_ordinal(7).order_sizes_frozen().slice(0,2)
+	var next: int = served_before-int(j.campaign.start_served)
+	var two_orders: Array = game.Progress.Levels.by_ordinal(7).order_sizes_frozen().slice(next,next+2)
 	belt.frame_clock = func(): return roundi(timelapsed * 60.)
 	# Start a genuine porter trip before installing the kitchen connection.
 	worker.actor.global_position=worker._shelf_apron()
@@ -227,7 +235,7 @@ func test_stored_meal() -> void:
 	game._finish_purchase(game.Progress.FOOD_LINE)
 	game.counter.set_active(true,int(j.served))
 	game.counter.arrival_clock=180.
-	j.campaign.next_order_in=180.
+	j.campaign.next_order_in=70.
 	worker.advance(1./60.)
 	check(j.worker_supply.is_empty() or worker.phase=="supply_return","new connection recalls the existing porter supply to its own shelf")
 	var manual_cooker_trip:=false
@@ -244,7 +252,11 @@ func test_stored_meal() -> void:
 		tick(1./60.)
 		if j.served>=served_before+2:break
 	var sold: int = int(two_orders[0]) + int(two_orders[1])
-	check(j.served==served_before+2 and j.worker_meal==0 and j.market.sold.meal==sold_before+sold and j.counter_stock==stock_before+2-sold,"two genuine customers paid once after unattended stock arrived")
+	observations.stored_meal = {"served":j.served,"start_served":served_before,"sold":j.market.sold.meal-sold_before,"stock":j.counter_stock,"cooked":j.cooked-cooked_before,"in_hand":j.held_meal,"reserved":reserved,"next_order":j.campaign.next_order_in,"paused":game.persist_blocked}
+	# Between the two scheduled orders the Level 7 crew may land further raw
+	# meat. Count each cooked portion still in the actual belt/rack/store queue.
+	var in_system: int = j.counter_stock+j.product_store.meal+j.line_load.meal+j.line_load.stored_meal+j.line_load.meal_to_store+game.settlement_loop.Rules.waiting_meals(j)
+	check(j.served==served_before+2 and j.worker_meal==0 and j.market.sold.meal==sold_before+sold and in_system==stock_before+(j.cooked-cooked_before)-sold and j.held_meal==reserved,"two genuine customers paid once after unattended stock arrived")
 	var copy=game.Inventory.new()
 	check(not game.persist_blocked and copy.configure(b.configured_costs) and copy.restore(b.snapshot()),"stored-meal service conserved all paid resources")
 
@@ -385,7 +397,7 @@ func run() -> void:
 		await simulate(mode)
 	if checks.size() < 4: errors.append("scenario did not exercise the required transactions")
 	var result={"mode":mode,"checks":checks,"errors":errors,"elapsed":timelapsed,"phases":phases,"observations":observations,"ledger":game.inventory.settlement}
-	print("Worker jobs ",mode," ",checks.size()," checks; failures ",errors)
+	print("Worker jobs ",mode," ",checks.size()," checks; failures ",errors," ",observations.get("stored_meal",{}))
 	if not output.is_empty():
 		var f:=FileAccess.open(output.path_join(mode+".json"),FileAccess.WRITE)
 		f.store_string(JSON.stringify(result,"\t")+"\n")
