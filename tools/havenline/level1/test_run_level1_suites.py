@@ -30,6 +30,9 @@ if name.endswith("qa_parse.gd"):
     print("Parse Error: unexpected token", file=sys.stderr)
 if name.endswith("qa_script.gd"):
     print("SCRIPT ERROR: missing node", file=sys.stderr)
+if name.endswith("qa_slow_error.gd"):
+    print("ERROR: engine failure", file=sys.stderr, flush=True)
+    time.sleep(10)
 if name.endswith("qa_slow.gd"):
     time.sleep(10)
 if name.endswith("qa_env.gd"):
@@ -83,6 +86,20 @@ if name.endswith("qa_env.gd"):
                 row = self.execute(name, entry)
                 self.assertEqual((row.status, row.raw_status, row.unexpected), (status, raw, unexpected))
                 self.assertTrue((self.output / row.log).is_file())
+
+    def test_timeout_override_accepts_pass_or_clean_timeout(self):
+        entry = {"status": "timeout_override", "timeout_seconds": 1}
+        cases = (
+            ("qa_pass.gd", "PASS", "PASS", False),
+            ("qa_slow.gd", "QUARANTINED", "TIMEOUT", False),
+            ("qa_fail.gd", "FAIL", "FAIL", True),
+            ("qa_error.gd", "ENGINE_ERROR", "ENGINE_ERROR", True),
+            ("qa_slow_error.gd", "TIMEOUT", "TIMEOUT", True),
+        )
+        for name, status, raw, unexpected in cases:
+            with self.subTest(name=name):
+                row = self.execute(name, entry)
+                self.assertEqual((row.status, row.raw_status, row.unexpected), (status, raw, unexpected))
 
     def test_shard_partition_is_complete_and_disjoint(self):
         paths = [f"tests/qa_{index}.gd" for index in range(100)]

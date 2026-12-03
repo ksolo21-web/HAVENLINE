@@ -189,7 +189,10 @@ def run_suite(project, path, godot, output, entry):
     expected_fail = entry.get("status") == "expected_fail"
     if expected_fail and raw_status == "PASS":
         reason = "Expected failure now passes. Remove its manifest entry."
-    status = "QUARANTINED" if expected_fail and raw_status != "PASS" else raw_status
+    accepted_timeout = (entry.get("status") == "timeout_override" and raw_status == "TIMEOUT"
+                        and classify(log, 0, False, timeout)[0] == "PASS")
+    quarantined = (expected_fail and raw_status != "PASS") or accepted_timeout
+    status = "QUARANTINED" if quarantined else raw_status
     unexpected = (expected_fail and raw_status == "PASS") or status not in ("PASS", "QUARANTINED")
     return Result(path, status, raw_status, reason, code, round(time.monotonic() - started, 3),
                   log.relative_to(output).as_posix(), unexpected)

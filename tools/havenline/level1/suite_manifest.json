@@ -199,8 +199,9 @@
       "added_date": "2026-12-02"
     },
     "tests/qa_player_carry_capacity.gd": {
-      "status": "expected_fail",
-      "reason": "Exceeded 240 seconds",
+      "status": "timeout_override",
+      "timeout_seconds": 240,
+      "reason": "Native capacity stress test can finish or reach the deadline depending on worker speed.",
       "owner_pr": 124,
       "added_date": "2026-12-02"
     },
