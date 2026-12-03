@@ -1,100 +1,42 @@
-# HAVENLINE Agent Instructions — V3.1 Controlled Parallel Production
+# HAVENLINE consolidation entrypoint
 
-## Status/continuity fast path — apply before the full production bootstrap
+## Current world and render scope — 2026-11-28
 
-For a read-only question such as "update on T06", "where did we leave off?",
-"what failed?", "what is blocked?", or "what is the next action?", first read
-`Docs/Production/AGENT_EXECUTION_LOOP_GUARD.md` and use its authoritative
-status fast path.
+The owner-fixed structure is **10 worlds with 50 local levels each: 500 planned level positions**. Initial release focuses on **World 1, Frozen Home Camp, local Levels 1–50**; Worlds 2–10 are later connected updates. Read the [current world plan](Docs/Production/WorldProgression/2026-11-28-10x50/CURRENT_WORLD_PLAN.md), [machine-readable contract](Docs/Production/WorldProgression/2026-11-28-10x50/WORLD_PROGRESSION_CONTRACT.json), and [T01–T80 scope delta](Docs/Production/WorldProgression/2026-11-28-10x50/TASK_SCOPE_DELTA_T01_T80.md) / [JSON](Docs/Production/WorldProgression/2026-11-28-10x50/TASK_SCOPE_DELTA_T01_T80.json) before older count-specific task descriptions.
 
-A simple status/continuity request MUST NOT automatically trigger the full
-production reading order below. When the repository/task are already known,
-do not rediscover the repository, enumerate unrelated branches, repeatedly
-search commits, or widen retrieval merely because more history exists. Stop
-retrieving as soon as the current state, last verified milestone, blocker and
-next action are supportable.
+Current art work focuses on missing World 1 appearance-upgrade references. Preserve selected baseline designs and resource/conveyor scale. World levels, equipment levels and appearance stages are separate; do not infer fifty asset models, new upgrade caps or numeric unlocks. The earlier 100-level outcomes are preserved inputs. New source/schema/save migration and release-gate reconciliation remain required; global UI numbering is not fixed by the internal ordinal proposal. This update changes no gameplay source, owner assignment, dependency edge, historical receipt, workflow or task-activation state.
 
-The full production bootstrap becomes mandatory when the user asks to build,
-modify, integrate, review, repair or otherwise change production work.
+**Latest upgrade-value direction:** upgrades must show substantial appearance changes tied to real production input/output, defense/attack or useful work gains worth purchasing. The storage house is explicitly included. Multiple pets and multiple survivors must operate simultaneously with meaningful jobs and combat roles. Preserve baseline designs and ordinary resource/conveyor unit scale; upgraded footprint, silhouette and ports may change when benefit, attainable cost and safe routes are mapped. Cosmetic reinforcement alone is insufficient. New stats, asset caps, unlock levels and numeric actor limits remain unapproved; the prior staged three-pet/two-escort policy is retained for reconciliation with a separate local workforce. See the current world contract for exact owner messages and approval limits.
 
-## Required starting point for production work
+## Current acceptance instruction
 
-Read in this order before any Havenline production work:
+For new reviews, changed candidates and reapprovals, read `Docs/Production/REFERENCE_ACCEPTANCE_STANDARD.md` and use `REFERENCE_ACCEPTANCE_POLICY.json`. Reference-sensitive final dimensions must be >=9.9 unrounded; preserve all existing exact-10 visual requirements. A reference-sensitive 9.5 result is an interim checkpoint and cannot approve a task. Run the current forward gates on the exact candidate; preserve historical receipts, rejected evidence and active invalidations. This instruction authorizes no gameplay ownership change or archived-workflow activation.
 
-1. `Docs/Production/HAVENLINE_BUILD_PLAN_V2.md`
-2. `Docs/Production/AGENT_EXECUTION_LOOP_GUARD.md`
-3. `Docs/Production/ANTI_LOOP_ROOT_CAUSE_STANDARD.md`
-4. `Docs/Production/SEQUENTIAL_REPAIR_PLAN.md`
-5. `Docs/Production/FORWARD_EXECUTION_STANDARD.md`
-6. `Docs/Production/FORWARD_EXECUTION_PROFILES.json`
-7. `Docs/Production/FORWARD_GATE_RUNNERS.json`
-8. `Docs/Production/PRODUCTION_ARCHITECTURE_V3.md`
-9. `Docs/Production/PRODUCTION_ARCHITECTURE_V31_STANDARD.md`
-9a. `Docs/Production/PRODUCTION_ARCHITECTURE_V32_STANDARD.md`
-10. `Docs/Production/TASK_CAPABILITY_MATRIX.json`
-11. `Docs/Production/CAPABILITY_STATUS.json`
-12. `Docs/Production/PRODUCTION_SCHEDULER_POLICY.json`
-13. `Docs/Production/GATE_FINGERPRINT_POLICY.json`
-14. `Docs/Production/CONTRACT_REGISTRY.json`
-15. `Docs/Production/FAILURE_INTELLIGENCE.json`
-16. `Docs/Production/FLAKE_REGISTRY.json`
-17. `Docs/Production/PIPELINE_TELEMETRY_POLICY.json`
-18. `Docs/Production/CI_TOOLCHAIN_LOCK.json`
-19. `Docs/Production/EVIDENCE_RETENTION_POLICY.json`
-20. `Docs/Production/RUNTIME_DEPENDENCY_OBSERVATIONS.json`
-21. `Docs/Production/TASK_STATE_SCHEMA.json`
-22. `Docs/Production/MUTATION_CANARY_MATRIX.json`
-23. `Docs/Production/PROOF_INVALIDATION_POLICY.json`
-24. `Docs/Production/task-gates.json`
-25. `Docs/Production/GAME_MASTER_ACCOUNT_STANDARD.md`
-26. `Docs/Production/GAME_MASTER_POLICY.json`
-27. `Docs/Production/WORKSTREAM_REGISTRY.json`
-28. `Docs/Production/DEPENDENCY_GRAPH.json`
-29. `Docs/Production/PATH_OWNERSHIP.json`
-30. `Docs/Production/CRITIC_MATRIX.json`
-31. `Docs/Production/PERFORMANCE_BUDGETS.json`
-32. the active task packet/frozen scope
-33. `Docs/AI/HavenlineProjectContext.md`
-34. `Docs/Design/ReferenceVideoLock/REFERENCE_VIDEO_LOCK.md`, its source manifest, and actual reference pixels.
+For new planning and implementation, also read `Docs/Production/COMPLETENESS_STANDARD.md` and `WHOLE_GAME_COMPLETENESS.json`. All seven pets require real attacks plus useful specialties. Current selected CD decisions supersede only the older D01–D05 open behavior choices; numeric tuning and runtime evidence remain unproved.
 
-Inspect current source/evidence for newer work. `Docs/AI/UnityProjectContext.md` is historical.
+Kaleb authorized consolidation without disrupting active work and required preservation of the build plan, all task-plan material, references and renders.
 
-## Current production checkpoint
+## Source and work ownership
 
-T01, T02 and T03 are APPROVED at their recorded accepted sources. Do not
-restart or retroactively revoke them merely because the forward gate is
-stricter. T03 is accepted at
-`5df9726e0b1c33f0f8865385b1c49aca229fd461`; its verified record is
-`Docs/Production/T03/verified-completion.json`.
+- For gameplay continuation, use `Docs/Production/CURRENT_GAMEPLAY_SOURCE.json`: the user-selected newer Codex foundation is `trial/world-one-expansion-2026-11-26`, observed at `2f46e72e300a719f34ca9b0e9b718282a5a88ddd` (Build13 reported game source `2654f5019b7212968d28600cb071bf1c231c9030`), project `HavenlineLevel1/project.godot`, scene `res://field_opening.tscn`. Resolve its actual live head and active ownership before editing.
+- `alfred/level-1-replacement` and its imported `2706cd6b0c6bfa7b4e8ad31d792a365aaf456d08` files are preserved historical checkpoints, not the default continuation target. Main has not merged the newer gameplay source.
+- Resolve the current live branch head and its active ownership before modifying production work. This consolidation does not claim or reassign gameplay paths.
+- Read BUILD_GAME.md and REPOSITORY_INDEX.md first for navigation. The full build plan, forward policies and historical source records remain retained with their distinct authority.
+- Preserve all original task closeouts, current visual holds, reference locks, original assets and failed/rejected evidence. Do not normalize stale narrative status text into new approvals.
+- The authentic plan defines T01–T70; T71–T80 remain a documented missing-source question. Never invent those tasks or renumber existing work.
+- Production changes must follow the preserved task-specific instructions and current user scope. This snapshot is not a new gameplay, art, rigging, performance or release approval.
 
-T04 is APPROVED at accepted gameplay source
-`e08fd37e9a999d878644c03089c4b4b253bd7472`; its verified record is
-`Docs/Production/T04/verified-completion.json`.
+## Workflow and archive boundary
 
-T05 is APPROVED at accepted gameplay source
-`fa6fa70f154f3757d22303522ca3f6de2c3d391f`; its verified record is
-`Docs/Production/T05/verified-completion.json`.
+Do not activate or relocate historical workflow files automatically. Operational .github configuration remains absent on this snapshot so consolidation itself does not start inherited write-capable jobs.
 
-T06 is APPROVED at accepted isolated source
-`47f86fae25b099abb5c7096c37ca7495453b2b8f`, integrated and freshly regressed
-at `91f35f331aaabe2b1785b10c0d911f20da6f12d9`; its verified record is
-`Docs/Production/T06/verified-completion.json`.
+Docs/RepositoryArchive is inert preservation material. Its source code, historical instruction files, workflows, task packets and alternative assets must not be treated as live overrides or active assignments. Original entrypoints are retained under SourceEntrypoints with full blob identities.
 
-T07 is APPROVED at accepted isolated source
-`0a30dc0859541626eb6aa9a9bb749abc93dcb355`, integrated at
-`94b3f6c5097356a3857ebd13a77fb1e316eb06ae`; its verified record is
-`Docs/Production/T07/verified-completion.json`.
+The separate history-anchor branch must never be merged into main: it intentionally retains all historical heads for recovery, not production approval.
 
-T08 is APPROVED at exact integrated source
-`9d56ea8ae972d0a0705ff8b985e13fab31dde493`; its verified closure is recorded
-in `Docs/Production/T08/verified-completion.json` after 23 suites / 1535
-checks, all 44 locked frames, both locked recordings, G1-G14 and strict
-C2/C3/C4/C6 review.
+## Validation
 
-T09 is APPROVED at exact integrated source
-`5415d85838ecf4bea8b3c71662072670e61797a0`; its verified closure is recorded
-in `Docs/Production/T09/verified-completion.json`. Exact integrated source 5415d85838ecf4bea8b3c71662072670e61797a0 passed 17 suites / 1006 checks, 7/7 save cases, 6/6 device cases, 1193/1193 indexed hashes, G1-G14, and fresh independent C2/C3/C4/C5/C6 review with every mandatory dimension strictly above 9.0 and zero unresolved defects.
-T10+ runtime production remains LOCKED pending separate preparation, ownership, and activation.
+Before publishing a consolidation update, verify exact source-to-destination blob identity, all preserved task/reference/media coverage, operational .github absence, untouched active branches, PR base obligations and a genuinely separate review. Use an expected main SHA and normal fast-forward updates. Never force-push over concurrent work.
 
 T03 was the final legacy task grandfathered to finish directly on
 `codex/havenline-sequential-task-01`. T04 and all later runtime work use

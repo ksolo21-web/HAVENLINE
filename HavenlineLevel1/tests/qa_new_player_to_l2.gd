@@ -1,0 +1,233 @@
+extends "res://tests/qa_w1_l01_to_l10_chain.gd"
+
+const VARIANT := "--tutorial-variant="
+const Guide = preload("res://field_tutorial.gd")
+var variant := ""
+var guided := false
+var captions_seen: Dictionary = {}
+var checks := 0
+
+func require(ok: bool, label: String) -> bool:
+	checks += 1
+	return super.require(ok, label)
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	for arg in args:
+		if arg.begins_with(VARIANT): variant = arg.trim_prefix(VARIANT)
+		if arg.begins_with(Store.Profile.FLAG): directory = arg.trim_prefix(Store.Profile.FLAG)
+	if variant.is_empty():
+		_run_variants()
+		return
+	if not Store.Profile.new().configure(args):
+		quit(2)
+		return
+	phase = variant
+	level = 1
+	plan = json_at(PLAN)
+	spec = plan.levels[0]
+	if variant == "captions":
+		var config := ConfigFile.new()
+		for preference in ["captions", "large_ui", "reduced_motion"]:
+			config.set_value("accessibility", preference, true)
+		require(config.save("user://field-accessibility.cfg") == OK, "saved private accessibility preferences")
+	enter_field()
+	if variant == "skip-at-boot":
+		await _skip_at_boot()
+	else:
+		await _play_opening()
+	await _close_field()
+	print("TUTORIAL_CHECKS ", JSON.stringify({"variant": variant, "checks": checks, "failures": failures}))
+	quit(0 if failures.is_empty() else 1)
+
+func _run_variants() -> void:
+	var started := Time.get_ticks_msec()
+	for mode in ["guided", "captions", "skipped"]:
+		directory = Session.make_directory()
+		if directory.is_empty():
+			quit(2)
+			return
+		var stages := ["skip-at-boot", "skipped"] if mode == "skipped" else [mode]
+		for stage: String in stages:
+			if not _child(stage):
+				cleanup_owned_run()
+				quit(1)
+				return
+		cleanup_owned_run()
+	print("TUTORIAL_TOTAL ", JSON.stringify({"passed": 3, "wall_seconds": (Time.get_ticks_msec() - started) / 1000.0}))
+	quit()
+
+func _child(stage: String) -> bool:
+	var arguments := PackedStringArray(["-i", "PATH=/usr/local/bin:/usr/bin:/bin", "HOME=" + directory,
+		"XDG_CONFIG_HOME=" + directory.path_join("config"), "XDG_DATA_HOME=" + directory.path_join("data"),
+		"XDG_CACHE_HOME=" + directory.path_join("cache"), OS.get_executable_path(), "--headless",
+		"--fixed-fps", "60", "--audio-driver", "Dummy", "--path", ProjectSettings.globalize_path("res://"),
+		"--script", get_script().resource_path, "--", Store.Profile.FLAG + directory, VARIANT + stage])
+	var output: Array = []
+	var code := OS.execute("/usr/bin/env", arguments, output, true)
+	var engine_error := false
+	for chunk in output:
+		print(str(chunk).strip_edges())
+		for line in str(chunk).split("\n"):
+			engine_error = engine_error or line.begins_with("ERROR:") or line.begins_with("SCRIPT ERROR") or line.begins_with("Parse Error")
+	return code == 0 and not engine_error
+
+func _touch(index: int, position: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = position
+	event.pressed = pressed
+	root.push_input(event, true)
+
+func _tap(control: Control) -> void:
+	var center := control.get_global_rect().get_center()
+	_touch(17, center, true)
+	_touch(17, center, false)
+
+func _skip_at_boot() -> void:
+	_check_step("move")
+	require(game.opening_hud.tutorial_skip.visible and game.inventory.build_order.is_empty(), "Skip is available at the first prompt")
+	_tap(game.opening_hud.tutorial_skip)
+	await process_frame
+	require(game.touch_id == -1, "Skip never captures the movement stick")
+	require(game.tutorial.finished() and game.tutorial.active_step.is_empty(), "touch Skip dismisses the guide")
+	var saved := disk_state()
+	require(saved.version == 18 and saved.world.get(Guide.FINISHED_KEY) == true, "Skip persists through the v18 save path")
+	require(saved.build_order.is_empty() and saved.collected.is_empty(), "the skipped save contains no seeded progress")
+
+func _check_step(id: String) -> void:
+	game.tutorial.refresh()
+	var hud = game.opening_hud
+	var line: String = Guide.PROMPTS[id]
+	require(game.tutorial.active_step == id and hud.tutorial_prompt.visible and hud.tutorial_prompt.text == line, "HUD presents " + id)
+	if variant == "captions":
+		var visible_caption: bool = is_instance_valid(hud.event_caption) and hud.event_caption.visible and hud.event_caption.text == line and hud.event_caption.accessibility_name == line
+		if require(visible_caption, "live-region caption presents " + id): captions_seen[id] = true
+
+func _move_from_start() -> void:
+	for tick in 2: await process_frame
+	var stick: Control = game.opening_hud.thumbstick
+	if not require(stick.is_visible_in_tree() and game.tutorial.target == stick and game.tutorial.marker.visible, "first cue highlights the real stick"):
+		return
+	var start: Vector2 = stick.position
+	_touch(17, start, true)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 17
+	drag.position = start + Vector2(82, 0)
+	root.push_input(drag, true)
+	game.set_physics_process(true)
+	for tick in 30:
+		await physics_frame
+		simulated += DT
+		if game.tutorial.learned_movement: break
+	_touch(17, drag.position, false)
+	for tick in 3:
+		await physics_frame
+		simulated += DT
+	game.set_physics_process(false)
+	_check_step("tree")
+	require(game.tutorial.target == game.resource_tree, "chopping cue highlights the starter pine")
+
+func _pay(id: String) -> void:
+	if guided:
+		_check_step(id)
+		if level == 2:
+			require(game.tutorial.target == game.carry.receivers.get(id) and game.tutorial.marker.visible, "guide marks the live Level 2 pad for " + id)
+	for item: Dictionary in spec["items"]:
+		if item.id == id:
+			pay(item)
+			return
+	require(false, "authored bill exists for " + id)
+
+func collect(kind: String, amount: int) -> void:
+	super.collect(kind, amount)
+	if guided and level == 1 and kind == "meat" and game.inventory.complete("camp_cooker") and game.inventory.settlement.served == 0:
+		_check_step("cook")
+
+func produce(raw: String, amount: int) -> void:
+	super.produce(raw, amount)
+	if guided and level == 1 and raw == "meat" and game.inventory.settlement.served == 0:
+		_check_step("serve")
+
+func _play_opening() -> void:
+	guided = variant != "skipped"
+	var book = game.inventory
+	require(book.build_order.is_empty() and book.collected.is_empty() and book.settlement.level == 1, "fresh Level 1 with no paid fixture")
+	if guided:
+		_check_step("move")
+		if variant == "captions":
+			require(game.opening_hud.reduced_motion and is_equal_approx(root.content_scale_factor, 1.15), "guide inherits reduced motion and large UI")
+		await _move_from_start()
+		if not failures.is_empty(): return
+	else:
+		require(game.tutorial.finished() and not game.opening_hud.tutorial_skip.visible, "cold boot remembers Skip")
+	collect("wood", 1)
+	_pay("center_hearth")
+	for id: String in Guide.CAMP_OFFERS:
+		await process_frame
+		_pay(id)
+		if not failures.is_empty(): return
+	if guided: _check_step("cook")
+	serve_orders()
+	if not failures.is_empty(): return
+	_pay("survivor_plot")
+	if guided: _check_step("rescue")
+	place(game.survivor.RESCUE)
+	require(game.rescue_survivor(), "rescued a survivor after the real wood payment")
+	_pay("orbit_upgrade")
+	_pay("saw_bench")
+	if not failures.is_empty(): return
+	if guided: _check_step("plank")
+	produce("wood", 1)
+	if guided: _check_step("delivery")
+	_earn_delivery()
+	if not failures.is_empty(): return
+	require(wire(totals) == spec.bill_bundles, "paid the exact Level 1 bundle bill")
+	var l1_seconds := simulated
+	require(l1_seconds <= 22.4 * 60.0, "Level 1 stayed inside the simulation cap")
+	game.settlement_loop.sync()
+	if guided: _check_step("continue")
+	require(game.opening_hud.level_continue.visible, "four earned receipts expose Continue")
+	_tap(game.opening_hud.level_continue)
+	require(book.settlement.level == 2 and not game.enter_next_level(), "native Continue enters Level 2 exactly once")
+	level = 2
+	spec = plan.levels[1]
+	simulated = 0.0
+	totals.clear()
+	for id: String in Guide.LEVEL_TWO_OFFERS:
+		await process_frame
+		_pay(id)
+		if not failures.is_empty(): return
+	game.tutorial.refresh()
+	require(Guide.LEVEL_TWO_OFFERS.all(book.complete) and game.tutorial.finished(), "finished the guide after real works, quarry and tower payments")
+	require(game.tutorial.active_step.is_empty() and simulated <= 24.0 * 60.0, "guide is complete inside the Level 2 simulation cap")
+	require(disk_state().world.get(Guide.FINISHED_KEY) == true, "finished guide state is durable")
+	if variant == "captions":
+		require(captions_seen.has_all(Guide.PROMPTS.keys()), "every guide line was presented to the caption live region")
+	print("TUTORIAL_PLAY ", JSON.stringify({"variant": variant, "level_1_seconds": l1_seconds, "level_2_seconds": simulated,
+		"level_2_bill": totals, "captions": captions_seen.keys()}))
+
+func _earn_delivery() -> void:
+	place(game.field_env.hearth_footprint.global_position)
+	for tick in 6000:
+		if game.inventory.settlement.worker_deliveries > 0: break
+		game.lifecycle.advance(DT)
+		game.step_tree(DT)
+		game.step_technical_gates(DT)
+		game.survivor.advance(DT)
+		game._step_drops(DT)
+		game.carry.advance(DT)
+		simulated += DT
+	require(game.inventory.settlement.worker_deliveries > 0, "worker delivered earned wood")
+
+func _close_field() -> void:
+	var held_surfaces: Array[Resource] = []
+	for geom: MeshInstance3D in game.find_children("*", "MeshInstance3D", true, false):
+		if geom.mesh == null: continue
+		held_surfaces.append(geom.mesh)
+		for i in geom.mesh.get_surface_count():
+			var material := geom.get_active_material(i)
+			if material: held_surfaces.append(material)
+	await Session.drain_field_audio(self, game)
+	game.queue_free()
+	await process_frame

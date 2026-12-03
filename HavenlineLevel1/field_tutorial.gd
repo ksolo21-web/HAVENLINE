@@ -1,0 +1,183 @@
+extends Node
+
+const FINISHED_KEY := "tutorial_finished"
+const HIGHLIGHT = preload("res://assets/field_ui/upgrade_glint.svg")
+const Settlement = preload("res://field_settlement.gd")
+const CAMP_OFFERS := ["expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2", "camp_cooker"]
+const LEVEL_TWO_OFFERS := ["L2_project_1", "quarry_drill", "watchtower"]
+const PROMPTS := {
+	"move": "Drag the movement stick to walk.",
+	"tree": "Approach the pine, chop it, and collect the wood.",
+	"center_hearth": "Bring wood to the hearth pad.",
+	"expansion_1": "Pay the camp expansion pad.",
+	"storage_wood": "Build the storehouse at its apron.",
+	"storage_stone": "Reinforce the storehouse at its upgrade pad.",
+	"storage_meat": "Advance the storehouse at its upgrade pad.",
+	"expansion_2": "Fund the east camp expansion.",
+	"camp_cooker": "Fund the cooker pad.",
+	"cook": "Gather meat, then collect a meal from the cooker.",
+	"serve": "Take the meal to the customer counter.",
+	"survivor_plot": "Bring wood to the survivor's rescue pad.",
+	"rescue": "Approach the survivor to rescue them.",
+	"orbit_upgrade": "Fund the axe upgrade pad.",
+	"saw_bench": "Fund the saw bench pad.",
+	"plank": "Bring wood to the saw bench to make a plank.",
+	"delivery": "Let the survivor deliver a load of wood.",
+	"continue": "Tap Continue to enter Level 2.",
+	"L2_project_1": "Fund the first Level 2 works order.",
+	"quarry_drill": "Fund the quarry drill pad.",
+	"watchtower": "Fund the watchtower pad.",
+}
+
+var world
+var active_step := ""
+var target: Node
+var marker := TextureRect.new()
+var start_position := Vector3.ZERO
+var learned_movement := false
+var guide_presented := false
+var caption := ""
+var skip_touch := -1
+
+func install(host) -> void:
+	world = host
+	name = "FieldTutorial"
+	start_position = world.actor.global_position
+	marker.name = "TutorialTarget"
+	marker.texture = HIGHLIGHT
+	marker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	marker.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	marker.size = Vector2(40, 40)
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	world.opening_hud.add_child(marker)
+	world.opening_hud.tutorial_skip.pressed.connect(finish)
+	refresh()
+
+func _process(_dt: float) -> void:
+	refresh()
+
+func finished() -> bool:
+	return world.inventory.world_state.get(FINISHED_KEY, false) == true
+
+func finish() -> void:
+	if finished() or world.persist_blocked or world.closing: return
+	world.inventory.world_state[FINISHED_KEY] = true
+	_present("")
+	world._persist_world()
+
+func handle_touch(event: InputEvent) -> bool:
+	if event is InputEventScreenDrag:
+		return event.index == skip_touch
+	if not event is InputEventScreenTouch: return false
+	if event.index == skip_touch and not event.pressed:
+		skip_touch = -1
+		return true
+	var button: Button = world.opening_hud.tutorial_skip
+	if not (event.pressed and not event.canceled and button.is_visible_in_tree() and button.get_global_rect().has_point(event.position)):
+		return false
+	skip_touch = event.index
+	finish()
+	return true
+
+func refresh() -> void:
+	var hud = world.opening_hud
+	if finished() or world.persist_blocked or world.closing or world.reset_time > 0.0 or world.player_hp <= 0 or world.world_map.expanded or world.camp_layout.active or not hud.camp_dock.tab.is_empty():
+		_present("")
+		return
+	var journal: Dictionary = world.inventory.settlement
+	if journal.level > 2:
+		_present("")
+		return
+	if journal.level == 2 and LEVEL_TWO_OFFERS.all(world.inventory.complete):
+		if guide_presented: finish()
+		else: _present("")
+		return
+	if journal.level == 2:
+		for id: String in LEVEL_TWO_OFFERS:
+			if not world.inventory.complete(id):
+				_offer(id)
+				return
+	_level_one(journal)
+
+func _level_one(journal: Dictionary) -> void:
+	var book = world.inventory
+	if not book.complete("center_hearth"):
+		if book.carried.wood > 0 or world.carry.incoming("center_hearth", "wood") > 0:
+			_offer("center_hearth")
+			return
+		learned_movement = learned_movement or start_position.distance_to(world.actor.global_position) >= 0.35 or not book.collected.is_empty()
+		_present("tree" if learned_movement else "move", world.resource_tree if learned_movement else world.opening_hud.thumbstick)
+		return
+	for id: String in CAMP_OFFERS:
+		if not book.complete(id):
+			_offer(id)
+			return
+	if journal.served == 0:
+		if journal.held_meal > 0 or journal.counter_stock > 0 or journal.worker_meal > 0:
+			_present("serve", world.counter.service_point)
+		elif journal.product_store.meal > 0:
+			_present("serve", world.depot.apron)
+		elif Settlement.waiting_meals(journal) > 0:
+			_present("cook", world.lakeshore.cooker_output)
+		elif book.carried.meat > 0 or book.stored.meat > 0 or journal.hoppers.meat > 0:
+			_present("cook", world.lakeshore.cooker_input)
+		else:
+			var wolf: Node3D
+			for enemy in world.enemies:
+				if is_instance_valid(enemy) and enemy.hp > 0:
+					wolf = enemy
+					break
+			_present("cook", wolf)
+		return
+	if not journal.survivor_paid:
+		_present("survivor_plot", world.settlement_loop.works.plot)
+	elif not journal.rescued:
+		_present("rescue", world.survivor.actor)
+	elif not book.complete("orbit_upgrade"):
+		_offer("orbit_upgrade")
+	elif not book.complete("saw_bench"):
+		_offer("saw_bench")
+	elif journal.processed_wood == 0:
+		_present("plank", world.offer_floors.get("saw_bench"))
+	elif journal.worker_deliveries == 0:
+		_present("delivery", world.survivor.actor)
+	else:
+		_present("continue", world.opening_hud.level_continue)
+
+func _offer(id: String) -> void:
+	if not world.inventory.offer_open(id):
+		_present("")
+		return
+	var anchor: Node3D = world.carry.receivers.get(id)
+	if id == "storage_wood": anchor = world.depot.apron
+	elif id in ["storage_stone", "storage_meat"]: anchor = world.depot.upgrade_mark
+	_present(id, anchor)
+
+func _present(step: String, node: Node = null) -> void:
+	var hud = world.opening_hud
+	if step != active_step:
+		active_step = step
+		guide_presented = guide_presented or not step.is_empty()
+		hud.set_tutorial_prompt(PROMPTS.get(step, ""))
+	target = node
+	var line: String = PROMPTS.get(step, "") if world.access.values.captions else ""
+	if line != caption:
+		if not line.is_empty():
+			hud.show_event_caption(line, line, true)
+		elif hud.event_caption and hud.event_caption.accessibility_name == caption:
+			hud.hide_event_caption()
+		caption = line
+	_position_marker()
+
+func _position_marker() -> void:
+	if not is_instance_valid(target) or not target.is_visible_in_tree():
+		marker.hide()
+		return
+	var center: Vector2
+	if target is Node3D:
+		center = world.camera.unproject_position(target.global_position)
+	else:
+		center = target.get_global_rect().get_center()
+	var safe: Rect2 = world.opening_hud._safe_rect().grow(-marker.size.x * 0.5)
+	marker.position = center.clamp(safe.position, safe.end) - marker.size * 0.5
+	marker.show()

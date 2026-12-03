@@ -51,10 +51,10 @@ def configure(project, template, receipts):
                  'assetPacks = [":field_core", ":expanded_camp", ":snow_vehicles"]')
     replace_once(gradle, "\ndependencies {\n",
                  '\ndependencies {\n    implementation "com.google.android.play:asset-delivery:2.3.0"\n')
-    replace_once(build / "settings.gradle", "include ':assetPackInstallTime'", """include ':field_core', ':expanded_camp', ':snow_vehicles'
-project(':field_core').projectDir = file('assetPackInstallTime')""")
+    replace_once(build / "settings.gradle", "include ':assetPackInstallTime'",
+                 "include ':field_core', ':expanded_camp', ':snow_vehicles'")
     for pack, mode in DELIVERY.items():
-        folder = build / ("assetPackInstallTime" if pack == "field_core" else pack)
+        folder = build / pack
         folder.mkdir(exist_ok=True)
         (folder / "build.gradle").write_text(f'''plugins {{
     id 'com.android.asset-pack'

@@ -36,11 +36,13 @@ func _clock_checks() -> void:
 	returned.end_attack(false, 2800.)
 	check("repelled raid starts independent cooldown", returned.seconds_left == 2800.)
 	returned.end_attack(true, 2800.)
-	check("failed raid grants 60 minutes between attack end and earliest start", returned.seconds_left + Clock.WARNING_SECONDS == 3600.)
+	# #137 freezes a 3,000-second failed wait plus the next 300-second warning.
+	check("failed raid grants the frozen wait and warning", returned.seconds_left + Clock.WARNING_SECONDS == 3300.)
 
 func _fund(id: String) -> void:
 	for kind: String in field.inventory.remaining(id):
 		var units := int(field.inventory.remaining(id)[kind])
+		if units == 0: continue
 		for i in units:
 			field.inventory.collect("raid-fixture-" + id + "-" + kind + "-" + str(i), kind)
 		assert(field.inventory.payment(id,kind,false,units))
@@ -152,7 +154,10 @@ func run() -> void:
 	await process_frame
 	var raid = field.encounters.raids
 	field.encounters.remaining = 999.
-	field.actor.global_position = Vector3(-44.,0.,-19.)
+	# #137 requires a paid eastern tower. Approach from the north so the
+	# warning selects the southern gate for the original furnace approach.
+	field.actor.global_position = Vector3(0.,0.,-44.)
+	field.survivor.actor.global_position = Vector3(-26.,0.,-14.)
 	raid.clock.seconds_left = .005
 	field.encounters.advance(.016)
 	var id: String = raid.clock.entrance
@@ -192,7 +197,7 @@ func run() -> void:
 	check("a real raid wolf enters through the breach without the player nearby", entered)
 	check("furnace is attacked inside camp after entry", first_furnace_tick >= 0)
 	check("destroyed furnace extinguishes the healing fire", raid.clock.is_down("furnace") and not field.field_env.hearth_fire.fired)
-	print("RAID_NATIVE first-contact=", first_contact_tick, " breach=", first_breach_tick, " furnace=", first_furnace_tick, " entrance=", id)
+	print("RAID_NATIVE first-contact=", first_contact_tick, " breach=", first_breach_tick, " furnace=", first_furnace_tick, " entrance=", id, " condition=",raid.clock.condition," objectives=",_live().map(func(wolf): return [wolf.aim_role, wolf.state, str(wolf.position)]))
 	var full: Dictionary=JSON.parse_string(JSON.stringify(field.lifecycle.snapshot()))
 	check("live enemies and breached gate survive world snapshot", field.lifecycle.restore(full) and _live().size() > 0 and entrance.breached)
 	# Resolution must be driven by the same timed attack, not a direct health reset.

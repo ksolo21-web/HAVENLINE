@@ -29,11 +29,19 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install pinned Android build tools
         run: |
           set -euo pipefail
-          export JAVA_HOME="$JAVA_HOME_17_X64"
-          sdkmanager 'platforms;android-36' 'build-tools;36.1.0' 'ndk;29.0.14206865' >/dev/null 2>&1
+          sdk_root="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          manager="$(find "$sdk_root/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -n 1)"
+          test -x "$manager"
+          "$manager" --sdk_root="$sdk_root" 'platforms;android-36' 'build-tools;36.1.0' 'ndk;29.0.14206865' >/dev/null 2>&1
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
       - name: Install verified Godot and bundletool
         run: |
           set -euo pipefail
@@ -55,7 +63,6 @@ jobs:
       - name: Build and measure private AAB
         run: |
           set -euo pipefail
-          export JAVA_HOME="$JAVA_HOME_17_X64"
           export PAD_TEMPLATE_DIR="$RUNNER_TEMP/godot-pad-template"
           export BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
           bash tools/havenline/level1/android/build_release_aab.sh

@@ -1,6 +1,6 @@
 # World 1 Play Asset Delivery
 
-Integration base `codex/w1-merge-readiness-2026-12-03` at `b99fbee57ce9d71794778f9b0d1a9c1a696b52ce`.
+Integration base PR #142 at `bde462d7eda5cda3ec29ec8a0f40cd6fd2dfc927`.
 
 | Module | Shipping contents | Delivery | Prior debug APK proxy |
 | --- | --- | --- | ---: |
@@ -25,3 +25,20 @@ The export reuses canonical imported payloads while retaining each original reso
 | `eastern_watchtower_0.jpg` | `tower_bolt_0.jpg`, `tower_launcher_0.jpg` | `ceea34cadf38e6038c0fc5d07850d8c24466de4cc56171771df671575717ca5d` |
 
 Run `tools/havenline/level1/android/build_release_aab.sh` with Java 17, Android SDK platform 36/build tools 36.1.0, the verified Godot 4.7.2 templates, `BUNDLETOOL_JAR`, and a private `RUNNER_TEMP`. It generates an unsigned release-configured AAB, signs it only in the temporary workspace, verifies the bundle, and produces text download-size and pack-boot receipts. The bundle, APK set and signing files are deleted at exit. The final size gate is based on the ARM64/API 36 bundletool measurement.
+
+## Measured release
+
+Hosted run [47144091617](https://github.com/ksolo21-web/HAVENLINE/actions/runs/47144091617) built and measured `0bbeea08077ca34fd3ea276f3b0074dd56fb4b46` with Google bundletool 1.18.3.
+The device spec fixes ARM64, Android API 36, 420 dpi and English. The receipt update changes only documentation and evidence outside the measured Godot project tree.
+
+| Module | AAB payload bytes | AAB compressed bytes | Bundletool maximum download bytes |
+| --- | ---: | ---: | ---: |
+| `base` | 182,468,415 | 119,252,784 | 119,336,479 |
+| `field_core` | 148,532,923 | 144,589,418 | 144,618,888 |
+| `expanded_camp` | 118,694 | 113,817 | 117,259 |
+| `snow_vehicles` | 22,600,616 | 22,456,460 | 22,459,899 |
+
+The combined install-time download estimate is 263,955,367 bytes. Base has 80,663,521 bytes of headroom.
+The signed bundle passed the sparse manifest audit and both offline pack-boot checks. The archived full Level 1 offline playthrough remains recorded with its original source commit.
+
+The Play delivery flow on a physical handset remains unverified. [JSON measurement and boot receipts](../../tools/havenline/level1/android/w1-asset-delivery-2026-12-03.json)
