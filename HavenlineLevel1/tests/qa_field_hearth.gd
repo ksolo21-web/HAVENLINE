@@ -17,6 +17,9 @@ func check(criterion: String, success: bool) -> void:
 func run() -> void:
 	world = load("res://field_opening.tscn").instantiate()
 	root.add_child(world)
+	# Isolate the controlled outdoor hit before the opening pack can damage the player.
+	world.encounters.remaining=600.
+	for wolf in world.enemies.duplicate(): world.encounters._remove(wolf)
 	for tick in 3: await physics_frame
 	var fire = world.field_env.hearth_fire
 	check("Unpaid furnace produces no fire, light or recovery",not world.camp_active and not fire.fired and not fire.is_visible_in_tree() and not fire.chamber_light.is_visible_in_tree() and not world.is_camp_healing())
@@ -44,8 +47,6 @@ func run() -> void:
 	world.actor.position=gate.global_position+Vector3.BACK*1.25
 	world.actor.position.y=0.
 	world.previous_dry_position=world.actor.position
-	world.encounters.remaining=600.
-	for wolf in world.enemies.duplicate(): world.encounters._remove(wolf)
 	world._player_hit(7)
 	var hurt: int=world.player_hp
 	for tick in 65: await physics_frame
