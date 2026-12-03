@@ -1,0 +1,131 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 8,
+  "campaign_ordinal": 8,
+  "goal": "Seven axes",
+  "bill_bundles": {
+    "wood": 120,
+    "stone": 103,
+    "meat": 46,
+    "planks": 17,
+    "blocks": 11
+  },
+  "start_state": {
+    "axes": 5,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "customer_demands": 4,
+  "order_sizes_frozen": [
+    2,
+    2,
+    2,
+    1
+  ],
+  "demand_arrival_s": 70.0,
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+      "force_warning_at_s": 120,
+      "warning_s": 300,
+      "seed": 113008
+    }
+  },
+  "minutes": {
+    "model": 17.7,
+    "p50": 17.8,
+    "p90": 18.2,
+    "max_allowed": 35.4
+  },
+  "prerequisites": [
+    "W1-L07 complete",
+    "orbit_upgrade_5 owned (L4)"
+  ],
+  "unlocks": [
+    "orbit_upgrade_7"
+  ],
+  "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l08_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L08-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l08_start_v18.json (TO-BUILD)"
+  },
+  "pad_anchors": {},
+  "offers": [
+    {
+      "id": "L8_project_1",
+      "title": "Camp works order 1 (level-up pad)",
+      "bill": {
+        "wood": 60,
+        "stone": 46,
+        "meat": 20,
+        "planks": 9,
+        "blocks": 6
+      },
+      "prerequisites": [],
+      "unlock_level": 8,
+      "visible_piece": {
+        "id": "axe_rack",
+        "description": "axe rack holding the spare axes",
+        "art": "NEW (Loom; reuse the existing axe mesh)"
+      }
+    },
+    {
+      "id": "L8_project_2",
+      "title": "Camp works order 2 (level-up pad)",
+      "bill": {
+        "wood": 60,
+        "stone": 45,
+        "meat": 20,
+        "planks": 8,
+        "blocks": 5
+      },
+      "prerequisites": [],
+      "unlock_level": 8,
+      "visible_piece": {
+        "id": "gate_iron_fittings",
+        "description": "iron hinges and latch on the gate",
+        "art": "REUSE assets/field_camp/snowbound_hinges + snowbound_latch_keeper"
+      }
+    },
+    {
+      "id": "orbit_upgrade_7",
+      "title": "More axes (5->7)",
+      "bill": {
+        "stone": 12,
+        "meat": 6
+      },
+      "prerequisites": [
+        "orbit_upgrade_5"
+      ],
+      "unlock_level": 8
+    }
+  ],
+  "exit_requires": {
+    "paid": [
+      "L8_project_1",
+      "L8_project_2",
+      "orbit_upgrade_7"
+    ],
+    "state": []
+  }
+}
