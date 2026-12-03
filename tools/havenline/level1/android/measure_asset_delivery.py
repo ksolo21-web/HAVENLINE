@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check a private signed bundle and publish only its measured size receipts."""
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ MODULES = ("base", "field_core", "expanded_camp", "snow_vehicles")
 AUDIT = dict(zip(MODULES, (111_656_935, 133_849_583, 28_175_167, 22_598_198)))
 ABI_SPEC = {"supportedAbis": ["arm64-v8a"], "supportedLocales": ["en"], "screenDensity": 420, "sdkVersion": 36}
 CAP = 200_000_000
+REPEAT_TOLERANCE_BYTES = 1_024
 
 
 def capture(stage, arguments, strict_engine=False, cwd=None, env=None):
@@ -73,6 +75,25 @@ def verify_install_time(archive):
     return {"resource_count": len(resources), "resource_bytes": sum(len(unit.data) for unit in resources.values())}
 
 
+def generate_key(java, key, password):
+    capture("Disposable signing key", [str(java / "keytool"), "-genkeypair", "-storetype", "PKCS12",
+            "-keystore", str(key), "-storepass:file", str(password), "-alias", "review", "-keyalg", "RSA",
+            "-keysize", "2048", "-validity", "1", "-dname", "CN=Disposable Havenline review"])
+
+
+def build_apks(bundletool, bundle, output, spec, key, password):
+    capture("ARM64 APKS generation", [*bundletool, "build-apks", f"--bundle={bundle}", f"--output={output}",
+            f"--device-spec={spec}", f"--ks={key}", "--ks-key-alias=review", f"--ks-pass=file:{password}",
+            f"--key-pass=file:{password}"])
+    return [*bundletool, "get-size", "total", f"--apks={output}", f"--device-spec={spec}"]
+
+
+def base_repeatability(base, repeated):
+    delta = max(abs(base[bound] - repeated[bound]) for bound in base)
+    return {"initial": base, "independently_signed": repeated, "max_absolute_delta_bytes": delta,
+            "tolerance_bytes": REPEAT_TOLERANCE_BYTES, "within_tolerance": delta <= REPEAT_TOLERANCE_BYTES}
+
+
 def main():
     private, reports, sha = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
     if sys.argv[4:] == ["--boot-only"]:
@@ -88,15 +109,11 @@ def main():
     key = private / "disposable.p12"
     password = private / "signing-pass"
     password.write_text(secrets.token_hex(24) + "\n")
-    capture("Disposable signing key", [str(java / "keytool"), "-genkeypair", "-storetype", "PKCS12",
-            "-keystore", str(key), "-storepass:file", str(password), "-alias", "review", "-keyalg", "RSA",
-            "-keysize", "2048", "-validity", "1", "-dname", "CN=Disposable Havenline review"])
+    generate_key(java, key, password)
     capture("Private AAB signing", [str(java / "jarsigner"), "-keystore", str(key), "-storepass:file", str(password),
             "-signedjar", str(bundle), str(unsigned), "review"])
     capture("AAB validation", [*bundletool, "validate", f"--bundle={bundle}"])
-    capture("ARM64 APKS generation", [*bundletool, "build-apks", f"--bundle={bundle}", f"--output={apks}",
-            f"--device-spec={spec}", f"--ks={key}", "--ks-key-alias=review", f"--ks-pass=file:{password}",
-            f"--key-pass=file:{password}"])
+    query = build_apks(bundletool, bundle, apks, spec, key, password)
 
     sizes = {name: {"aab_payload_bytes": 0, "aab_compressed_bytes": 0, "audit_proxy_bytes": AUDIT[name]} for name in MODULES}
     with zipfile.ZipFile(bundle) as archive:
@@ -114,8 +131,15 @@ def main():
             raise ValueError("Missing install-time payload or Godot boot index")
         install_time_resources = verify_install_time(archive)
 
-    query = [*bundletool, "get-size", "total", f"--apks={apks}", f"--device-spec={spec}"]
     base = bounds(capture("Bundletool base download size", [*query, "--modules=base"]))
+    # Rebuild APKs from the same validated AAB so the second key isolates APK signing.
+    repeat_key = private / "repeat.p12"
+    generate_key(java, repeat_key, password)
+    repeat_query = build_apks(bundletool, bundle, private / "repeat.apks", spec, repeat_key, password)
+    repeat_base = bounds(capture("Bundletool independently signed base size", [*repeat_query, "--modules=base"]))
+    repeatability = base_repeatability(base, repeat_base)
+    with bundle.open("rb") as source:
+        repeatability["input_aab_sha256"] = hashlib.file_digest(source, "sha256").hexdigest()
     base_plus_pack = {name: bounds(capture(f"Bundletool base and {name} download size", [*query, f"--modules=base,{name}"]))
                       for name in MODULES[1:]}
     # Bundletool includes the base APKs when an asset module is selected.
@@ -129,8 +153,9 @@ def main():
     for name in MODULES:
         sizes[name]["bundletool_download_bytes"] = estimates[name]
     payload = {"commit": sha, "device": ABI_SPEC, "base_download_cap_bytes": CAP, "modules": sizes,
-               "bundletool_install_time_download_bytes": install, "base_below_download_cap": base["max"] < CAP,
-               "install_time_sparse_manifest_verified": install_time_resources,
+               "bundletool_install_time_download_bytes": install,
+               "base_below_download_cap": max(base["max"], repeat_base["max"]) < CAP,
+               "base_repeatability": repeatability, "install_time_sparse_manifest_verified": install_time_resources,
                "aliases": json.loads((private / "asset-aliases.json").read_text())}
     (reports / "aab-size.json").write_text(json.dumps(payload, indent=2) + "\n")
     lines = ["# World 1 Play Asset Delivery size", "", f"Commit `{sha}`. Device profile ARM64, API 36, 420 dpi.", "",
@@ -140,11 +165,16 @@ def main():
         lines.append(f"| `{name}` | {entry['aab_payload_bytes']:,} | {entry['aab_compressed_bytes']:,} | {estimates[name]['max']:,} | {AUDIT[name]:,} |")
     lines.extend(["", "Each pack download is the change in the bundletool result after adding that pack to `base`.",
                   f"Bundletool install-time estimate is {install['max']:,} bytes at the high bound.",
-                  f"The base estimate is {base['max']:,} bytes against the 200,000,000-byte cap."])
+                  f"The base estimate is {base['max']:,} bytes against the 200,000,000-byte cap.",
+                  f"Independent APK signing on the same AAB measured {repeat_base['max']:,} bytes.",
+                  f"The maximum difference was {repeatability['max_absolute_delta_bytes']:,} bytes "
+                  f"against the {REPEAT_TOLERANCE_BYTES:,}-byte repeatability tolerance."])
     (reports / "aab-size.md").write_text("\n".join(lines) + "\n")
     if not payload["base_below_download_cap"]:
         raise ValueError("The measured base APK download exceeds 200 MB")
-    print("Validated the private AAB and measured four modules.")
+    if not repeatability["within_tolerance"]:
+        raise ValueError("Independent APK signing exceeded the same-bundle measurement tolerance")
+    print("Validated the private AAB, confirmed base size repeatability, and measured four modules.")
 
 
 if __name__ == "__main__":

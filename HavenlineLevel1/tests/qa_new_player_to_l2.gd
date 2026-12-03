@@ -84,15 +84,49 @@ func _tap(control: Control) -> void:
 	_touch(17, center, true)
 	_touch(17, center, false)
 
+func _tap_dock_action(id: String, page_budget := 4) -> bool:
+	await process_frame
+	var dock = game.opening_hud.camp_dock
+	var more: Control
+	for command in dock.commands:
+		if command[1] == id:
+			_tap(command[0])
+			await process_frame
+			return true
+		if command[1] == "list_next":
+			more = command[0]
+	if more != null and page_budget > 0:
+		_tap(more)
+		return await _tap_dock_action(id, page_budget - 1)
+	require(false, "dock exposes " + id)
+	return false
+
+func _open_accessibility() -> void:
+	var dock = game.opening_hud.camp_dock
+	_tap(dock.tabs.Camp)
+	await _tap_dock_action("accessibility")
+	require(dock.tab == "Accessibility", "Camp opens Accessibility")
+
 func _skip_at_boot() -> void:
 	_check_step("move")
-	require(game.opening_hud.tutorial_skip.visible and game.inventory.build_order.is_empty(), "Skip is available at the first prompt")
-	_tap(game.opening_hud.tutorial_skip)
+	var hud = game.opening_hud
+	require(hud.tutorial_skip.visible and game.inventory.build_order.is_empty(), "Skip is available at the first prompt")
+	var save_file := directory.path_join(Store.PRIMARY)
+	var before := FileAccess.get_file_as_string(save_file) if FileAccess.file_exists(save_file) else ""
+	_tap(hud.tutorial_skip)
+	require(hud.camp_dock.tab == "Tutorial skip" and not game.tutorial.finished(), "touch Skip opens a confirmation without completing the guide")
+	var after := FileAccess.get_file_as_string(save_file) if FileAccess.file_exists(save_file) else ""
+	require(after == before, "opening confirmation does not write a save")
+	await _tap_dock_action("tutorial_keep")
+	_check_step("move")
+	require(not game.tutorial.finished(), "Keep tips returns to the guide without skipping")
+	_tap(hud.tutorial_skip)
+	await _tap_dock_action("tutorial_confirm")
 	await process_frame
-	require(game.touch_id == -1, "Skip never captures the movement stick")
-	require(game.tutorial.finished() and game.tutorial.active_step.is_empty(), "touch Skip dismisses the guide")
+	require(game.touch_id == -1, "Skip confirmation never captures the movement stick")
+	require(game.tutorial.finished() and game.tutorial.active_step.is_empty(), "confirmed Skip dismisses the guide")
 	var saved := disk_state()
-	require(saved.version == 18 and saved.world.get(Guide.FINISHED_KEY) == true, "Skip persists through the v18 save path")
+	require(saved.version == 18 and saved.world.get(Guide.FINISHED_KEY) == true, "confirmed Skip persists through the v18 save path")
 	require(saved.build_order.is_empty() and saved.collected.is_empty(), "the skipped save contains no seeded progress")
 
 func _check_step(id: String) -> void:
@@ -203,18 +237,47 @@ func _play_opening() -> void:
 	spec = plan.levels[1]
 	simulated = 0.0
 	totals.clear()
+	if variant == "skipped":
+		await _open_accessibility()
+		await _tap_dock_action("tutorial_replay")
+		require(not game.tutorial.finished(), "Replay tips resumes the live guide even after a cold-restored Skip")
+		guided = true
 	for id: String in Guide.LEVEL_TWO_OFFERS:
 		await process_frame
 		_pay(id)
 		if not failures.is_empty(): return
+	require(Guide.LEVEL_TWO_OFFERS.all(book.complete) and not game.tutorial.finished(), "guide stays active through both works orders, quarry, and watchtower")
+	require(wire(totals) == spec.bill_bundles, "paid the full authored Level 2 bundle bill")
+	require(not game.enter_next_level(), "Level 2 still requires its two earned customer orders")
+	_check_step("L2_serve")
+	serve_orders()
+	if not failures.is_empty(): return
+	require(int(book.settlement.served) - int(book.settlement.campaign.start_served) == 2, "earned both Level 2 customer orders")
+	game.settlement_loop.sync()
+	_check_step("L2_continue")
+	require(game.opening_hud.level_continue.visible and game.opening_hud.level_continue.text == "Continue to Level 3", "the native button leads to Level 3")
+	_tap(game.opening_hud.level_continue)
 	game.tutorial.refresh()
-	require(Guide.LEVEL_TWO_OFFERS.all(book.complete) and game.tutorial.finished(), "finished the guide after real works, quarry and tower payments")
-	require(game.tutorial.active_step.is_empty() and simulated <= 24.0 * 60.0, "guide is complete inside the Level 2 simulation cap")
-	require(disk_state().world.get(Guide.FINISHED_KEY) == true, "finished guide state is durable")
+	require(book.settlement.level == 3 and not game.enter_next_level(), "entered Level 3 exactly once")
+	require(game.tutorial.finished() and game.tutorial.active_step.is_empty() and simulated <= 24.0 * 60.0,
+		"guide finishes after reaching Level 3 within the Level 2 simulation cap")
+	var durable := disk_state()
+	require(durable.world.get(Guide.FINISHED_KEY) == true, "finished guide state is durable")
 	if variant == "captions":
 		require(captions_seen.has_all(Guide.PROMPTS.keys()), "every guide line was presented to the caption live region")
+	await _open_accessibility()
+	await _tap_dock_action("tutorial_replay")
+	var dock = game.opening_hud.camp_dock
+	require(dock.tab == "Tutorial replay" and dock.subtitle.text == Guide.PROMPTS.move, "Replay tips opens the opening recap at Level 3")
+	await _tap_dock_action("tutorial_next")
+	require(dock.subtitle.text == Guide.PROMPTS.tree, "replay moves to the next real tip")
+	await _tap_dock_action("tutorial_previous")
+	require(dock.subtitle.text == Guide.PROMPTS.move, "replay returns to the previous tip")
+	await _tap_dock_action("accessibility")
+	require(dock.tab == "Accessibility" and book.settlement.level == 3 and game.tutorial.finished() and disk_state() == durable,
+		"viewing the Level 3 recap preserves the earned level and saved completion")
 	print("TUTORIAL_PLAY ", JSON.stringify({"variant": variant, "level_1_seconds": l1_seconds, "level_2_seconds": simulated,
-		"level_2_bill": totals, "captions": captions_seen.keys()}))
+		"level_2_bill": totals, "level_reached": book.settlement.level, "captions": captions_seen.keys()}))
 
 func _earn_delivery() -> void:
 	place(game.field_env.hearth_footprint.global_position)

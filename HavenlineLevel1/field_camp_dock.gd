@@ -36,6 +36,7 @@ var commands: Array = []
 var finger: = -2
 var sheet_key: = ""
 var list_page: = 0
+var replay_tip := 0
 var poll_time: = 0.0
 var colors: Dictionary = Aurora.LIGHT
 var build_panel: = Panel.new()
@@ -255,6 +256,21 @@ func refresh() -> void :
 			list.append(_entry("Gameplay captions  ·  " + ("On" if world.access.values.captions else "Off"), "access:captions"))
 			list.append(_entry("Joystick side  ·  " + ("Right" if world.access.values.right_stick else "Left"), "access:right_stick"))
 			list.append(_entry("Appearance  ·  " + world.access.appearance, "appearance"))
+			list.append(_entry("Replay tips", "tutorial_replay"))
+		"Tutorial skip":
+			title.text = "Skip tutorial?"
+			description = "You can replay tips in Accessibility."
+			list.append(_entry("Keep tips", "tutorial_keep"))
+			list.append(_entry("Skip tips", "tutorial_confirm"))
+		"Tutorial replay":
+			title.text = "Replay tips"
+			var tips: Array = world.tutorial.PROMPTS.values()
+			description = str(tips[replay_tip])
+			if replay_tip > 0:
+				list.append(_entry("Previous tip", "tutorial_previous"))
+			if replay_tip < tips.size() - 1:
+				list.append(_entry("Next tip", "tutorial_next"))
+			list.append(_entry("Done", "accessibility"))
 		"Camp":
 			title.text = "Snow camp" if world.camp_active else "Found your camp"
 			description = "Level %d  •  %d camp purchases" % [journal.level, book.build_order.size()]
@@ -390,7 +406,7 @@ func refresh() -> void :
 	if tab in ["Pack", "Storage"]:
 		subtitle.size.x = minf(465.0, safe.size.x - 8.0) - 40.0
 	subtitle.text = description
-	subtitle.accessibility_name = description if tab in ["Pack", "Storage"] else ""
+	subtitle.accessibility_name = description if tab in ["Pack", "Storage", "Tutorial skip", "Tutorial replay"] else ""
 	subtitle.visible = not description.is_empty()
 	for child in actions.get_children():
 		actions.remove_child(child)
@@ -427,6 +443,24 @@ func refresh() -> void :
 		focus_row.grab_focus()
 
 func choose(id: String) -> void :
+	if id in ["tutorial_keep", "tutorial_confirm"] and tab == "Tutorial skip":
+		if id == "tutorial_confirm": world.tutorial.finish()
+		dismiss()
+		world.tutorial.refresh()
+		return
+	if id == "tutorial_replay" and tab == "Accessibility":
+		if world.tutorial.replay_live():
+			dismiss()
+			world.tutorial.refresh()
+		else:
+			replay_tip = 0
+			toggle("Tutorial replay")
+			active_tab = "Camp"
+		return
+	if id in ["tutorial_previous", "tutorial_next"] and tab == "Tutorial replay":
+		replay_tip += 1 if id == "tutorial_next" else -1
+		refresh()
+		return
 	if id == "appearance":
 		if world.change_appearance(): refresh()
 		else: hud.show_event_caption("Appearance could not be saved")
@@ -645,7 +679,7 @@ func handle(event: InputEvent) -> bool:
 	if build.get_global_rect().has_point(pt): finger = idx;toggle("Build");return true
 	for key: String in tabs:
 		if tabs[key].get_global_rect().has_point(pt): finger = idx;toggle(key);return true
-	if tab == "Accessibility":
+	if tab in ["Accessibility", "Tutorial skip", "Tutorial replay"]:
 		finger = idx
 		dismiss()
 		return true

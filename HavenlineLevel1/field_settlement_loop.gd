@@ -82,6 +82,8 @@ func _simulation_active() -> bool:
 func sync() -> void:
 	var journal: Dictionary = world.inventory.settlement
 	world.opening_hud.level_continue.visible = ready() and not world.persist_blocked
+	if int(journal.level) > 1:
+		world.opening_hud.level_continue.text = "Continue to Level %d" % (int(journal.level) + 1)
 	world.opening_hud.settlement_status(journal,0)
 	world.opening_hud.reflow()
 
@@ -450,6 +452,7 @@ func enter_next_level() -> bool:
 	world.counter.set_active(true, int(journal.served))
 	announced_finish = false
 	world.opening_hud.level_continue.text = "Continue to Level %d" % (int(journal.level) + 1)
+	if int(journal.level) == 3: world.tutorial.complete_at_level_three()
 	return commit_receipt("next_level",world.actor.global_position)
 
 func handle_input(event: InputEvent) -> bool:

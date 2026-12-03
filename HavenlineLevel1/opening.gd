@@ -22,6 +22,7 @@ var persist_blocked := false
 var persist_error := ""
 var layout: Dictionary
 var actor: CharacterBody3D
+var actor_collider: CollisionShape3D
 var camera: Camera3D
 const AUTHORED_CAMERA_OFFSET := Vector3(7,11,11)
 var camera_follow_offset := AUTHORED_CAMERA_OFFSET
@@ -121,7 +122,7 @@ func create_opening_hud() -> OpeningHUD:
 	return OpeningHUD.new()
 
 func opening_character_scene() -> PackedScene:
-	return load("res://assets/characters/Character1.glb") as PackedScene
+	return preload("res://assets/characters/Character1CoatA190.glb")
 
 func _ready() -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
@@ -150,10 +151,10 @@ func _ready() -> void:
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = float(layout.actor_radius)
 	capsule.height = float(layout.actor_height)
-	var shape := CollisionShape3D.new()
-	shape.position.y = capsule.height * 0.5 + 0.035
-	shape.shape = capsule
-	actor.add_child(shape)
+	actor_collider = CollisionShape3D.new()
+	actor_collider.position.y = capsule.height * 0.5 + 0.035
+	actor_collider.shape = capsule
+	actor.add_child(actor_collider)
 	var hero_visual := model(opening_character_scene(), actor, float(layout.actor_height))
 	wood_stock_view = WoodStockScript.new()
 	wood_stock_view.name = "TechnicalPublishedWoodStockView"
@@ -421,14 +422,14 @@ func request_tree_contact() -> void:
 		return
 	tree_input_sequence += 1
 	if resource_tree.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, tree_facing()):
-		character_kit.begin_action("chop")
+		character_kit.begin_action("chop", resource_tree.global_position)
 
 func request_rock_contact() -> void:
 	if not is_instance_valid(resource_rock) or persist_blocked:
 		return
 	rock_input_sequence += 1
 	if resource_rock.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.global_position, tree_facing()):
-		character_kit.begin_action("mine")
+		character_kit.begin_action("mine", resource_rock.global_position)
 
 func active_tool() -> String:
 	return character_kit.resolve_tool(_tree_is_target(), _rock_is_target())
