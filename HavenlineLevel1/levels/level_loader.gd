@@ -19,7 +19,12 @@ static func load_level(filename: String) -> LevelDef:
 	if json.parse(file.get_as_text()) != OK:
 		push_error("Level loader: %s:%d: %s" % [path,json.get_error_line(),json.get_error_message()])
 		return null
-	var problems := Schema.validate(json.data)
+	var earlier_offers := {}
+	if filename != "w1_l01.json" and json.data is Dictionary and json.data.get("campaign_ordinal", 0) != 1:
+		var opening := load_level("w1_l01.json")
+		if opening == null: return null
+		earlier_offers = opening.offers()
+	var problems := Schema.validate(json.data, earlier_offers)
 	if not problems.is_empty():
 		push_error("Level loader: %s: %s" % [path,"; ".join(problems)])
 		return null

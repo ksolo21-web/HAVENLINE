@@ -1,0 +1,130 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 6,
+  "campaign_ordinal": 6,
+  "goal": "A second survivor joins the crew",
+  "bill_bundles": {
+    "wood": 123,
+    "stone": 88,
+    "meat": 38,
+    "planks": 9,
+    "blocks": 6
+  },
+  "start_state": {
+    "axes": 5,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 5,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "customer_demands": 4,
+  "order_sizes_frozen": [
+    2,
+    2,
+    1,
+    1
+  ],
+  "demand_arrival_s": 70.0,
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+      "force_warning_at_s": 120,
+      "warning_s": 300,
+      "seed": 113006
+    }
+  },
+  "minutes": {
+    "model": 15.7,
+    "p50": 15.8,
+    "p90": 15.8,
+    "max_allowed": 31.4
+  },
+  "prerequisites": [
+    "W1-L05 complete"
+  ],
+  "unlocks": [
+    "survivor_recruit"
+  ],
+  "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l06_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L06-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l06_start_v18.json (TO-BUILD)"
+  },
+  "pad_anchors": {},
+  "offers": [
+    {
+      "id": "L6_project_1",
+      "title": "Camp works order 1 (level-up pad)",
+      "bill": {
+        "wood": 58,
+        "stone": 44,
+        "meat": 19,
+        "planks": 5,
+        "blocks": 3
+      },
+      "prerequisites": [],
+      "unlock_level": 6,
+      "visible_piece": {
+        "id": "crew_lean_to",
+        "description": "crew lean-to shelter for the two survivors",
+        "art": "NEW (Loom)"
+      }
+    },
+    {
+      "id": "L6_project_2",
+      "title": "Camp works order 2 (level-up pad)",
+      "bill": {
+        "wood": 57,
+        "stone": 44,
+        "meat": 19,
+        "planks": 4,
+        "blocks": 3
+      },
+      "prerequisites": [],
+      "unlock_level": 6,
+      "visible_piece": {
+        "id": "crew_work_table",
+        "description": "crew work table",
+        "art": "REUSE station_kit 'processing_counter'"
+      },
+      "station_kit": [
+        "processing_counter"
+      ]
+    },
+    {
+      "id": "survivor_recruit",
+      "title": "Recruit a second survivor",
+      "bill": {
+        "wood": 8
+      },
+      "prerequisites": [],
+      "unlock_level": 6
+    }
+  ],
+  "exit_requires": {
+    "paid": [
+      "L6_project_1",
+      "L6_project_2",
+      "survivor_recruit"
+    ],
+    "state": []
+  }
+}

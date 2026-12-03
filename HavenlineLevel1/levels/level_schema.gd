@@ -26,7 +26,7 @@ static func _bill(value: Variant, path: String, errors: PackedStringArray) -> vo
 		elif not _whole(value[kind]) or value[kind] <= 0:
 			errors.append("%s.%s: positive integer required" % [path, kind])
 
-static func validate(data: Variant) -> PackedStringArray:
+static func validate(data: Variant, earlier_offers: Dictionary = {}) -> PackedStringArray:
 	var errors := PackedStringArray()
 	if not data is Dictionary:
 		return PackedStringArray(["level: object required"])
@@ -75,7 +75,7 @@ static func validate(data: Variant) -> PackedStringArray:
 			graph[row.id] = row.prerequisites
 	for id in graph:
 		for predecessor in graph[id]:
-			if not graph.has(predecessor): errors.append("%s.prerequisites: unknown %s" % [id,predecessor])
+			if not graph.has(predecessor) and not earlier_offers.has(predecessor): errors.append("%s.prerequisites: unknown %s" % [id,predecessor])
 	var done := {}
 	for id in graph:
 		if _cycle(id,graph,{},done):
