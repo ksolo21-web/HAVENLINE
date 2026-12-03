@@ -1,0 +1,7 @@
+# Queued save after refusal
+
+Baseline scheduler: [field_save.gd, PR #137 b3a9aaa8](https://github.com/ksolo21-web/HAVENLINE/blob/b3a9aaa8d551e41bd4d81b04aa0e76a88c1a62b2/HavenlineLevel1/field_save.gd#L381-L425). Host ordering: [field_opening.gd](https://github.com/ksolo21-web/HAVENLINE/blob/b3a9aaa8d551e41bd4d81b04aa0e76a88c1a62b2/HavenlineLevel1/field_opening.gd#L1174-L1192). No PR or production edit.
+
+Run `python3 verify.py` with Godot on PATH. Godot 4.7.2: 14/14 baseline observations and 14/14 guarded observations. The test uses the exact scheduler with a real worker thread, an injected monotonic clock, stand-in inventory/store and a minimal caller rollback. A transient ERR_CANT_CREATE returns from the first write; with a second request pending and the 750 ms cadence elapsed, poll starts a second write before returning the first error. The caller then rolls live state to 35 paid, while the second worker can still accept 36 paid. The control guard returns the error before starting a second write; with first-write success both versions still coalesce normally. The ordering does not establish that a real filesystem failure clears at that exact moment.
+
+Before integration, replay a real earned Level 2 final parcel with a controlled transient refusal, test close/flush separately, compare live and cold state, and verify cues. No price/save schema or workflow change is needed to test this hypothesis.
