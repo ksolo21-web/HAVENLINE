@@ -61,7 +61,7 @@ class AssetDeliveryTests(unittest.TestCase):
             for name, payload in data.items():
                 (directory / name).write_bytes(payload.data)
             (directory / "assets.sparsepck").write_bytes(header + pad.directory_bytes(data))
-            self.assertEqual(pad.read_sparse(directory), (header, data))
+            self.assertEqual(pad.read_sparse(lambda name: (directory / name).read_bytes()), (header, data))
             dest = directory / "optional.pck"
             pad.write_pack(dest, header, data)
             output = dest.read_bytes()
@@ -70,7 +70,35 @@ class AssetDeliveryTests(unittest.TestCase):
             self.assertEqual(output[128:132], b"efgh")
             (directory / "one.bin").write_bytes(b"bad")
             with self.assertRaisesRegex(ValueError, "did not match its payload"):
-                pad.read_sparse(directory)
+                pad.read_sparse(lambda name: (directory / name).read_bytes())
+
+    def test_install_time_bytes_move_into_the_named_gradle_module(self):
+        core_name = "assets/tools/gathering.glb"
+        base_name = "project.binary"
+        resources = {core_name: pad.Resource(b"authored gathering model"),
+                     base_name: pad.Resource(b"the Godot project")}
+        for source, target in ((pad.EXPANDED_SCENE, ".godot/imported/canister.scn"),
+                               (pad.SNOW_PREFIX + "snow_truck.glb.import", ".godot/imported/truck.scn"),
+                               (pad.SNOW_PREFIX + "snow_garage.glb.import", ".godot/imported/garage.scn")):
+            resources[source] = pad.Resource(f'[remap]\npath="res://{target}"\n'.encode())
+            resources[target] = pad.Resource(f"scene for {source}".encode())
+        header = b"GDPC" + struct.pack("<5IQQ", 4, 4, 7, 2, 6, 0, pad.HEADER_SIZE)
+        header += bytes(pad.HEADER_SIZE - len(header))
+        with tempfile.TemporaryDirectory() as temp, patch.object(pad, "ALIASES", ()):
+            root = Path(temp)
+            assets = root / "assetPackInstallTime/src/main/assets"
+            for name, resource in resources.items():
+                output = assets / name
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(resource.data)
+            (assets / "assets.sparsepck").write_bytes(header + pad.directory_bytes(resources))
+            (assets / "_cl_").write_bytes(b"command-line options")
+            pad.partition(root, root)
+            self.assertEqual((root / "field_core/src/main/assets" / core_name).read_bytes(), resources[core_name].data)
+            self.assertEqual((root / "src/main/assets" / base_name).read_bytes(), resources[base_name].data)
+            self.assertEqual(list(assets.rglob("*.glb")), [])
+            self.assertTrue((root / "expanded_camp/src/main/assets/expanded_camp.pck").is_file())
+            self.assertTrue((root / "snow_vehicles/src/main/assets/snow_vehicles.pck").is_file())
 
 
 if __name__ == "__main__":

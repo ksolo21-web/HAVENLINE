@@ -4,7 +4,7 @@ umask 077
 if [[ ${1:-} != --isolated ]]; then
   : "${RUNNER_TEMP:?private temporary directory required}" "${JAVA_HOME:?Java 17 required}" "${ANDROID_HOME:?Android SDK required}" "${BUNDLETOOL_JAR:?bundletool jar required}"
   templates=${PAD_TEMPLATE_DIR:-"${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/4.7.2.stable"}
-  exec env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" JAVA_HOME="$JAVA_HOME" ANDROID_HOME="$ANDROID_HOME" \
+  exec env -i PATH="$PATH" LANG=C.UTF-8 LC_ALL=C.UTF-8 RUNNER_TEMP="$RUNNER_TEMP" JAVA_HOME="$JAVA_HOME" ANDROID_HOME="$ANDROID_HOME" \
     PAD_TEMPLATE_DIR="$templates" BUNDLETOOL_JAR="$BUNDLETOOL_JAR" HTTPS_PROXY="${HTTPS_PROXY:-}" \
     HTTP_PROXY="${HTTP_PROXY:-}" NO_PROXY="${NO_PROXY:-}" bash "$0" --isolated
 fi

@@ -11,6 +11,8 @@ import sys
 import tempfile
 import zipfile
 
+from asset_delivery import read_sparse
+
 MODULES = ("base", "field_core", "expanded_camp", "snow_vehicles")
 AUDIT = dict(zip(MODULES, (111_656_935, 133_849_583, 28_175_167, 22_598_198)))
 ABI_SPEC = {"supportedAbis": ["arm64-v8a"], "supportedLocales": ["en"], "screenDensity": 420, "sdkVersion": 36}
@@ -57,6 +59,20 @@ def verify_boots(private, reports):
     print("Verified both offline pack boots.")
 
 
+def verify_install_time(archive):
+    paths = set(archive.namelist())
+
+    def read_file(name):
+        entries = [f"{module}/assets/{name}" for module in ("base", "field_core")]
+        found = [entry for entry in entries if entry in paths]
+        if len(found) != 1:
+            raise ValueError(f"Install-time resource must exist exactly once: {name}")
+        return archive.read(found[0])
+
+    _, resources = read_sparse(read_file)
+    return {"resource_count": len(resources), "resource_bytes": sum(len(unit.data) for unit in resources.values())}
+
+
 def main():
     private, reports, sha = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
     if sys.argv[4:] == ["--boot-only"]:
@@ -93,8 +109,10 @@ def main():
         for name in MODULES[2:]:
             if f"{name}/assets/{name}.pck" not in archive.namelist():
                 raise ValueError(f"Missing packaged {name} payload")
-        if "base/assets/assets.sparsepck" not in archive.namelist() or not sizes["field_core"]["aab_payload_bytes"]:
+        core_art = any(member.filename.startswith("field_core/assets/") and not member.is_dir() for member in archive.infolist())
+        if "base/assets/assets.sparsepck" not in archive.namelist() or not core_art:
             raise ValueError("Missing install-time payload or Godot boot index")
+        install_time_resources = verify_install_time(archive)
 
     query = [*bundletool, "get-size", "total", f"--apks={apks}", f"--device-spec={spec}"]
     base = bounds(capture("Bundletool base download size", [*query, "--modules=base"]))
@@ -112,6 +130,7 @@ def main():
         sizes[name]["bundletool_download_bytes"] = estimates[name]
     payload = {"commit": sha, "device": ABI_SPEC, "base_download_cap_bytes": CAP, "modules": sizes,
                "bundletool_install_time_download_bytes": install, "base_below_download_cap": base["max"] < CAP,
+               "install_time_sparse_manifest_verified": install_time_resources,
                "aliases": json.loads((private / "asset-aliases.json").read_text())}
     (reports / "aab-size.json").write_text(json.dumps(payload, indent=2) + "\n")
     lines = ["# World 1 Play Asset Delivery size", "", f"Commit `{sha}`. Device profile ARM64, API 36, 420 dpi.", "",

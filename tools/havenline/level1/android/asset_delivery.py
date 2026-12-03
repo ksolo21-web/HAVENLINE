@@ -41,8 +41,8 @@ class Resource:
         return U32.pack(len(path)) + path + ENTRY.pack(offset, len(self.data), hashlib.md5(self.data).digest(), 0)
 
 
-def read_sparse(assets):
-    data = (assets / "assets.sparsepck").read_bytes()
+def read_sparse(read_file):
+    data = read_file("assets.sparsepck")
     if len(data) < HEADER_SIZE + 4 or data[:4] != b"GDPC" or struct.unpack_from("<5I", data, 4) != (4, 4, 7, 2, 6):
         raise ValueError("Expected the unencrypted Godot 4.7.2 sparse manifest")
     file_base, directory = struct.unpack_from("<QQ", data, 24)
@@ -61,7 +61,7 @@ def read_sparse(assets):
             raise ValueError("Invalid or repeated resource name in sparse manifest")
         offset, size, checksum, flags = ENTRY.unpack_from(data, pos)
         pos += ENTRY.size
-        payload = (assets / name).read_bytes()
+        payload = read_file(name)
         if offset or flags or size != len(payload) or hashlib.md5(payload).digest() != checksum:
             raise ValueError(f"Sparse resource entry did not match its payload: {name}")
         resources[name] = Resource(payload)
@@ -140,7 +140,7 @@ def alias_textures(resources):
 
 def partition(root, suite_export):
     assets = root / "assetPackInstallTime/src/main/assets"
-    header, source = read_sparse(assets)
+    header, source = read_sparse(lambda name: (assets / name).read_bytes())
     resources = dict(source)
     receipts = alias_textures(resources)
     snow = {name for name in resources if name.startswith(SNOW_PREFIX)}
@@ -161,15 +161,17 @@ def partition(root, suite_export):
         if name.endswith(".import"):
             core.update(targets(resources[name]))
     base = root / "src/main/assets"
+    field_core = root / "field_core/src/main/assets"
     base.mkdir(parents=True, exist_ok=True)
     for name, unit in resources.items():
         old = assets / name
-        dest = (assets if name in core else base) / name
-        if dest != old:
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            old.unlink()
-        if dest != old or unit != source[name]:
+        dest = (field_core if name in core else base) / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if unit == source[name]:
+            old.replace(dest)
+        else:
             dest.write_bytes(unit.data)
+            old.unlink()
     for name in source.keys() - resources.keys():
         (assets / name).unlink()
     (assets / "assets.sparsepck").unlink()
