@@ -11,6 +11,7 @@ var totals := {}
 var cells := 0
 var violations := {}
 var first_cases := {}
+var orbit_geometry := {}
 
 func record(condition: bool, label: String, cell: String) -> void:
 	if condition: return
@@ -42,6 +43,84 @@ func geometry_cases() -> Dictionary:
 	stump.height = .43
 	shapes["low stump"] = {"faces":stump.generate_triangle_mesh(),"transform":Transform3D(Basis.IDENTITY,Vector3.UP*stump.height*.5),"bounds":stump.get_aabb()}
 	return shapes
+
+func verify_live_orbit() -> void:
+	var kit = game.character_kit
+	var feet: Vector3 = game.actor.global_position
+	record(is_equal_approx(game.actor_collider.shape.height, 1.90) and
+		game.opening_character_scene().resource_path.ends_with("Character1CoatA190.glb"),
+		"approved lead rehearsal", "C1")
+	for tool in ["axe", "pickaxe"]:
+		var geometry: Dictionary = kit.contact_geometry[tool]
+		var distal: Vector3 = geometry.outer
+		var head_points: Array = geometry.head.duplicate()
+		head_points.append(distal)
+		head_points.append(geometry.edge)
+		var hit_samples := AABB(head_points[0], Vector3.ZERO)
+		for point: Vector3 in head_points.slice(0, -2): hit_samples = hit_samples.expand(point)
+		kit.set_count(1)
+		kit.begin(tool)
+		var node: Node3D = kit.slots[0][tool]
+		var vertices := PackedVector3Array()
+		for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			var local := node.global_transform.affine_inverse() * part.global_transform
+			for surface in part.mesh.get_surface_count():
+				for vertex: Vector3 in part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+					vertices.append(local * vertex)
+		record(not vertices.is_empty(), "imported orbit mesh", tool)
+		if vertices.is_empty(): continue
+		var bounds := AABB(vertices[0], Vector3.ZERO)
+		for vertex in vertices: bounds = bounds.expand(vertex)
+		var imported_vertices := Array(vertices)
+		for point: Vector3 in head_points:
+			record(imported_vertices.any(func(vertex): return point.distance_squared_to(vertex) <= 0.0000000001),
+				"orbit samples are direct mesh vertices", tool)
+		orbit_geometry[tool] = {"native_m": str(bounds.size), "visible_m": str(bounds.size * .5),
+			"visible_head_sample_span_m": str(hit_samples.size * .5)}
+
+		for count in [1, 10]:
+			kit.set_count(count)
+			kit.begin(tool)
+			for step in 32:
+				kit.advance(1.0 / 60.0, feet)
+				for slot: Dictionary in kit.slots.slice(0, count):
+					if not slot.clear: continue
+					var tool_mesh: Node3D = slot[tool]
+					var points: PackedVector3Array = slot.spokes
+					record(tool_mesh.global_basis.get_scale().is_equal_approx(Vector3.ONE * .50),
+						"orbit mesh keeps its approved uniform scale", tool)
+					record(not points.is_empty() and points[-1].distance_to(tool_mesh.to_global(distal)) <= .00001,
+						"live swept tip equals displayed distal vertex", "%s/%s/%s" % [tool,count,step])
+				kit.finish_turn()
+		kit.set_count(1)
+		kit.begin(tool)
+		var edge: Vector3 = geometry.edge
+		var start: Vector3 = node.to_global(edge)
+		kit.advance(1.0 / 60.0, feet)
+		var end: Vector3 = node.to_global(edge)
+		var center := (start + end) * .5
+		var direction := (end - start).normalized()
+		var side := direction.cross(Vector3.UP).normalized() * .006
+		var up := direction.cross(side).normalized() * .006
+		var probe := SurfaceTool.new()
+		probe.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var a := center + 2.0 * up
+		var b := center - up + 2.0 * side
+		var c := center - up - 2.0 * side
+		for point in [a,b,c,a,c,b]: probe.add_vertex(point)
+		var face := MeshInstance3D.new()
+		face.mesh = probe.commit()
+		root.add_child(face)
+		kit.slots[0].spokes = PackedVector3Array()
+		var triangle := face.mesh.generate_triangle_mesh()
+		record(kit.crosses_surface(face, triangle) and
+			kit.hit_position.distance_to(Geometry3D.get_closest_point_to_segment(kit.hit_position,start,end)) <= .00001,
+			"live head sweep matches mesh edge", tool)
+		face.position.y += .4
+		record(not kit.crosses_surface(face, triangle), "head sweep rejects an off-path surface", tool)
+		face.free()
+		kit.rest()
+	kit.set_count(1)
 
 func exercise(display, label: String, shape: Dictionary, mining: bool, depth: float, angle: float, stats: Dictionary) -> void:
 	cells += 1
@@ -123,6 +202,7 @@ func run() -> void:
 	current_scene = game
 	for i in 4: await physics_frame
 	game.set_physics_process(false)
+	verify_live_orbit()
 	worker = game.survivor
 	setup_camp()
 	for variant in game.CONIFERS.size():
@@ -161,7 +241,7 @@ func run() -> void:
 		worker.actor.tool_pose = Callable()
 		display.free()
 	verify_rigs()
-	print("HIT_MATRIX ",JSON.stringify({"cells":cells,"targets":shapes.keys(),"phases":PHASES,"rigs":totals,"violations":violations,"first":first_cases}))
+	print("HIT_MATRIX ",JSON.stringify({"cells":cells,"targets":shapes.keys(),"phases":PHASES,"rigs":totals,"orbit_geometry":orbit_geometry,"violations":violations,"first":first_cases}))
 	await Session.drain_field_audio(self,game)
 	game.free()
 	quit(int(not violations.is_empty()))
@@ -169,3 +249,4 @@ func run() -> void:
 
 func verify_rigs() -> void:
 	record(totals.size() == MODELS.size(),"rig coverage","all requested models")
+	record(cells == 990,"matrix coverage","990 measured rig and surface cells")
