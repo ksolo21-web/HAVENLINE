@@ -1926,11 +1926,16 @@ func advance_hauler(dt: float) -> void:
 		actor.pose("idle",step_cycle)
 		return
 	if not _walk(world.drops[choice].at,dt): return
+	# The checkpoint must contain either the ground drop or its durable owner.
+	var drop: Dictionary = world.drops[choice]
+	world.drops.erase(choice)
 	crew.carry_token = choice
 	crew.job = "deliver"
+	if not world.settlement_loop.commit_receipt("worker_pickup", actor.global_position):
+		if not world.drops.has(choice): world.drops[choice] = drop
+		return
 	phase = crew.job
-	world._remove_drop(choice)
-	world.settlement_loop.commit_receipt("worker_pickup", actor.global_position)
+	if is_instance_valid(drop.mesh): world.FieldArt.give(drop.mesh)
 
 func deliver_hauler_receipt(token: String) -> bool:
 	var crew: Dictionary = world.inventory.settlement.campaign.crew2
