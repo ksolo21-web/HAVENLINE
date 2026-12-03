@@ -219,14 +219,14 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 		"seed":fixed_seed,"route":route,"evidence":proof,"metrics":peaks,"rendered_frames":DRAWN_FRAMES}
 	print("PERF_SAMPLE ",JSON.stringify(result))
 	var valid: bool = not false in route.values() and peaks.draw_calls>0 and peaks.primitives>0 and not field.persist_blocked
-	field.set_physics_process(false)
-	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self,field)
-	field.queue_free()
-	for i in 4: await process_frame
 	if not valid:
 		stop("Paid-camp gameplay receipts or real renderer counters are missing")
 		return
-	quit()
+	# Use the shipping close callback to flush live saves and stop simulation
+	# before releasing the field. The callback owns the successful process exit.
+	field.set_physics_process(false)
+	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self,field)
+	field.get_window().close_requested.emit()
 
 func run() -> void:
 	if "--list-levels" in OS.get_cmdline_user_args():

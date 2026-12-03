@@ -20,11 +20,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     outputs:
-      levels: ${{ steps.registry.outputs.levels }}
+      cases: ${{ steps.registry.outputs.cases }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
+          sparse-checkout: |
+            HavenlineLevel1
+            tools/havenline/perf
       - &install
         name: Install SHA-512 verified Godot 4.7.2 and software GL
         shell: bash
@@ -47,8 +50,8 @@ jobs:
           isolated=(env -i "PATH=$PATH" "HOME=$profile_home" "XDG_CONFIG_HOME=$profile_home/config" "XDG_DATA_HOME=$profile_home/data" "XDG_CACHE_HOME=$profile_home/cache")
           "${isolated[@]}" python3 HavenlineLevel1/tools/hydrate_assets.py
           "${isolated[@]}" godot --headless --audio-driver Dummy --path HavenlineLevel1 --editor --import --quit
-          levels=$(python3 tools/havenline/perf/run_level_profiles.py --list-levels)
-          echo "levels=$levels" >> "$GITHUB_OUTPUT"
+          cases=$(python3 tools/havenline/perf/run_level_profiles.py --list-cases)
+          echo "cases=$cases" >> "$GITHUB_OUTPUT"
 
   measure:
     needs: discover
@@ -57,26 +60,70 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ordinal: ${{ fromJSON(needs.discover.outputs.levels) }}
+        route: ${{ fromJSON(needs.discover.outputs.cases) }}
         preset: [Ultra, High, Low]
         screen: [cover, inner]
     env:
-      ORDINAL: ${{ matrix.ordinal }}
+      ORDINAL: ${{ matrix.route.ordinal }}
+      SCENARIO: ${{ matrix.route.scenario }}
       PRESET: ${{ matrix.preset }}
       SCREEN: ${{ matrix.screen }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
+          sparse-checkout: |
+            HavenlineLevel1
+            tools/havenline/perf
           fetch-depth: 2
       - *install
-      - name: Calibrate the active Level 1 counter and lines
+      - name: Identify paired revision
+        id: previous
         run: |
-          profile_home=$(mktemp -d)
-          isolated=(env -i "PATH=$PATH" "HOME=$profile_home" "XDG_CONFIG_HOME=$profile_home/config" "XDG_DATA_HOME=$profile_home/data" "XDG_CACHE_HOME=$profile_home/cache")
-          "${isolated[@]}" python3 HavenlineLevel1/tools/hydrate_assets.py
-          "${isolated[@]}" godot --headless --audio-driver Dummy --path HavenlineLevel1 --editor --import --quit
-          python3 tools/havenline/perf/run_level_profiles.py --ordinal "$ORDINAL" --preset "$PRESET" --screen "$SCREEN" --scenario paid-camp --repeats 3 --measure --output perf-results
+          # PR checkouts use the merge commit, whose first parent is the actual base.
+          echo "sha=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          ref: ${{ steps.previous.outputs.sha }}
+          path: .perf-base
+          sparse-checkout: |
+            HavenlineLevel1
+            tools/havenline/perf
+      - name: Stage candidate and previous revision
+        run: |
+          set -euo pipefail
+          for project in "$PWD/.perf-base/HavenlineLevel1" "$PWD/HavenlineLevel1"; do
+            profile_home=$(mktemp -d)
+            isolated=(env -i "PATH=$PATH" "HOME=$profile_home" "XDG_CONFIG_HOME=$profile_home/config" "XDG_DATA_HOME=$profile_home/data" "XDG_CACHE_HOME=$profile_home/cache")
+            "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
+            "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" --editor --import --quit
+          done
+      - name: Compare the same route on the same worker
+        run: |
+          set -euo pipefail
+          probe="$PWD/HavenlineLevel1/tests/perf_profile_level.gd"
+          runner="$PWD/tools/havenline/perf/run_level_profiles.py"
+          base="$PWD/.perf-base/HavenlineLevel1"
+          cell=(--ordinal "$ORDINAL" --scenario "$SCENARIO" --preset "$PRESET" --screen "$SCREEN" --repeats 3)
+          reference=()
+          # A newly introduced ordinal has no previous route to time.
+          if test -f "$base/levels/level_registry.gd"; then
+            levels=$(python3 "$runner" --project "$base" --script "$probe" --list-levels)
+            if python3 -c 'import json,sys;sys.exit(int(sys.argv[2]) not in json.loads(sys.argv[1]))' "$levels" "$ORDINAL"; then
+              python3 "$runner" --project "$base" --script "$probe" "${cell[@]}" --measure --output perf-base-results
+              reference=(--wall-reference perf-base-results/perf-report.json)
+            fi
+          fi
+          python3 "$runner" "${cell[@]}" "${reference[@]}" --output perf-results
+          # A ceiling edit cannot turn a regression against an existing base cell green.
+          previous_budget="$PWD/.perf-base/tools/havenline/perf/perf_budget.json"
+          if test -f "$previous_budget"; then
+            if python3 -c 'import json,sys;d=json.load(open(sys.argv[1])); k=f"W1-L{int(sys.argv[2]):02}/{sys.argv[3]}/{sys.argv[4]}";k+=("" if sys.argv[5]=="opening" else "/"+sys.argv[5]);sys.exit(k not in d["cells"])' "$previous_budget" "$ORDINAL" "$PRESET" "$SCREEN" "$SCENARIO"; then
+              python3 "$runner" --from-report perf-results/perf-report.json --budget "$previous_budget" \
+                "${reference[@]}" --output perf-reviewed-budget
+            fi
+          fi
       - name: Summarize measurements
         if: always()
         run: |
@@ -89,7 +136,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: perf-paid-l${{ matrix.ordinal }}-${{ matrix.preset }}-${{ matrix.screen }}
+          name: perf-l${{ matrix.route.ordinal }}-${{ matrix.preset }}-${{ matrix.screen }}-${{ matrix.route.scenario }}
           path: |
             perf-base-results/perf-report.json
             perf-base-results/perf-report.md

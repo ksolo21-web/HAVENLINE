@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure the shipping field route with a software GL context and compare the reports."""
 import argparse
+from collections import Counter
 import hashlib
 import itertools
 import json
@@ -51,6 +52,51 @@ def private_env(home, executable_dir=None):
             "GALLIUM_DRIVER": "llvmpipe", "LP_NUM_THREADS": "4", "OMP_NUM_THREADS": "1"}
 
 
+# Emit fixed categories and actual stack-file basenames only. Child stdout may include
+# save content, host paths or URLs and must never be forwarded into CI artifacts.
+ERROR_CLASSES = (
+    ("wrong-rid-type", r"wrong.{0,20}rid|rid.{0,20}wrong|rid.{0,30}(?:of type|type mismatch)"),
+    ("uninitialized-rid", r"uninitialized.{0,30}rid|rid.{0,30}uninitialized"),
+    ("rid-leak", r"rid.*leak|leak.*rid"),
+    ("rid", r"\brid\b"),
+    ("thread-access", r"caller thread|not allowed from.*thread|must be.*main thread"),
+    ("cowdata", r"cowdata|cow data"),
+    ("audio", r"audio|playback"),
+    ("null-parameter", r"parameter.*null"),
+    ("freed-instance", r"freed instance|previously freed"),
+    ("resource-load", r"failed (?:loading|to load)|resource file not found"),
+    ("parse", r"parse error"),
+)
+STACK_SITE = re.compile(r"(?:[/\(])([a-z][a-z0-9_]{0,64}\.(?:gd|cpp|c|hpp|h)):(\d{1,6})\)")
+
+
+def engine_diagnostics(output, prefix):
+    fingerprints = Counter()
+    lines = output.splitlines()
+    reported = False
+    for index, line in enumerate(lines):
+        if line.startswith(prefix):
+            reported = True
+        if not ENGINE_ERROR.match(line):
+            continue
+        category = next((name for name, pattern in ERROR_CLASSES if re.search(pattern, line, re.I)), "engine")
+        sites = []
+        for stack in lines[index + 1:index + 9]:
+            stack = stack.strip()
+            if not stack or ENGINE_ERROR.match(stack) or stack.startswith(prefix):
+                break
+            if stack.startswith("at: ") or re.match(r"^\[\d+\] ", stack):
+                site = STACK_SITE.search(stack)
+                if site and len(sites) < 3:
+                    sites.append(":".join(site.groups()))
+        if category == "engine" and any("cowdata.h" in site for site in sites):
+            category = "cowdata"
+        fingerprints[(category, "after-sample" if reported else "before-sample", ",".join(sites))] += 1
+    detail = " | ".join(f"{count}x {kind}/{phase}" + (" " + sites if sites else "")
+                        for (kind, phase, sites), count in list(fingerprints.items())[:12])
+    return sum(fingerprints.values()), detail
+
+
 def engine_run(command, home, prefix, timeout):
     with subprocess.Popen(command, cwd=home, env=private_env(home, Path(command[0]).parent),
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -62,9 +108,9 @@ def engine_run(command, home, prefix, timeout):
             os.killpg(proc.pid, signal.SIGKILL)
             proc.communicate()
             raise ValueError(f"Godot exceeded the {timeout}-second deadline") from None
-    diagnostics = ENGINE_ERROR.findall(output)
-    require(proc.returncode == 0 and not diagnostics,
-            f"Godot exit {proc.returncode}, {len(diagnostics)} engine errors")
+    errors, detail = engine_diagnostics(output, prefix)
+    require(proc.returncode == 0 and not errors,
+            f"Godot exit {proc.returncode}, {errors} engine errors" + (": " + detail if detail else ""))
     records = [line[len(prefix):] for line in output.splitlines() if line.startswith(prefix)]
     require(len(records) == 1, f"expected exactly one {prefix.strip()} record")
     return json.loads(records[0])
@@ -157,16 +203,18 @@ def check_sample(row, level, preset, screen, scenario="opening"):
                 ("counter", "conveyor", "camera")), "paid-camp active route receipt missing")
         evidence = row.get("evidence")
         require(row.get("rendered_frames") == 16 and isinstance(evidence, dict), "paid-camp frame count or evidence missing")
-        keys = ("stock_before", "stock_after", "flight_progress", "moving_flight_draws", "customer_order",
+        keys = ("source_version", "loaded_version", "stock_before", "stock_after", "flight_progress", "moving_flight_draws", "customer_order",
                 "customer_travel_m", "served_after", "served_before", "active_queue_draws", "camera_travel_m",
                 "camera_zoom_before", "camera_zoom_after")
         require(all(number(evidence.get(k)) for k in keys), "invalid paid-camp measurement evidence")
+        require(evidence["source_version"] == 17 and evidence["loaded_version"] == 18,
+                "paid-camp source did not migrate from v17 to v18")
         require(evidence.get("lane") in ("meat", "wood", "stone")
                 and evidence["stock_before"] - evidence["stock_after"] == 1
-                and evidence["flight_progress"] > 0 and evidence["moving_flight_draws"] > 0,
+                and evidence["flight_progress"] > 0 and evidence["moving_flight_draws"] >= 2,
                 "paid-camp did not render a debited moving conveyor load")
         require(evidence["customer_order"] > 0 and evidence["active_queue_draws"] > 0
-                and (evidence["customer_travel_m"] > .02 or evidence["served_after"] > evidence["served_before"]),
+                and evidence["customer_travel_m"] > .02 and evidence["served_after"] > evidence["served_before"],
                 "paid-camp did not render an active customer")
         require(evidence["camera_travel_m"] > .02 and evidence["camera_zoom_before"] != evidence["camera_zoom_after"],
                 "paid-camp camera did not pan and zoom")
@@ -242,6 +290,8 @@ def baseline(report):
             "host_key": cell["host_key"], "wall_factor": 1.5,
             "justification": "Observed peak +30% for counts/bytes and +50% for process times; same-host median wall +50%.",
         }
+        if cell.get("mixed_workers"):
+            budget["cells"][key]["wall_reference_mode"] = "paired-only"
     return budget
 
 
@@ -257,12 +307,15 @@ def compare(cell, budget, key, reference=None):
     factor = entry.get("wall_factor")
     require(isinstance(limits, dict) and set(limits) == set(ABSOLUTE) and all(number(v) for v in limits.values())
             and isinstance(wall, dict) and set(wall) == set(WALL) and all(number(v) and v > 0 for v in wall.values())
-            and number(factor) and factor > 1 and isinstance(entry.get("host_key"), str) and bool(entry["host_key"])
+            and number(factor) and factor > 1
+            and ((isinstance(entry.get("host_key"), str) and re.fullmatch(r"[0-9a-f]{64}", entry["host_key"]))
+                 or (entry.get("host_key") is None and entry.get("wall_reference_mode") == "paired-only"))
             and bool(entry.get("justification")), "malformed budget for " + key)
-    calibrated = entry["host_key"] == cell["host_key"]
+    calibrated = bool(cell["host_key"]) and entry["host_key"] == cell["host_key"]
     if reference is not None:
         other = reference.get("cells", {}).get(key)
-        require(isinstance(other, dict) and not other.get("error") and other.get("host_key") == cell["host_key"],
+        require(isinstance(other, dict) and not other.get("error") and bool(cell["host_key"])
+                and other.get("host_key") == cell["host_key"],
                 "missing or incompatible same-host wall reference for " + key)
         wall = {m: other["spread"][m]["median"] for m in WALL}
         calibrated = True
@@ -338,8 +391,14 @@ def replay(path):
                 and cell["screen"] in SCREENS, "unregistered report cell")
         for row in cell["samples"]:
             check_sample(row, cell["ordinal"], cell["preset"], cell["screen"], scenario)
-        require(isinstance(cell.get("host_key"), str) and len(cell["host_key"]) == 64,
-                "missing measurement host identity")
+        if cell.get("mixed_workers"):
+            receipts = cell.get("sample_sources")
+            require(cell.get("host_key") is None and isinstance(receipts, list)
+                    and len(receipts) == len(cell["samples"]) and len(set(receipts)) >= 2,
+                    "mixed-worker baseline requires explicit sample sources")
+        else:
+            require(isinstance(cell.get("host_key"), str) and re.fullmatch(r"[0-9a-f]{64}", cell["host_key"]),
+                    "missing measurement host identity")
         cell["spread"] = summarize(cell["samples"])
         cell.pop("comparison", None)
         cell.pop("comparison_error", None)
@@ -389,9 +448,9 @@ def run(args, report):
                 for index in range(args.repeats):
                     print(f"{key} repeat {index + 1}/{args.repeats}", flush=True)
                     result = measure(godot, xvfb, project, script, level, preset, screen, args.timeout, scenario)
+                    cell["host_key"] = host_key(result["renderer"], engine)
                     cell["samples"].append(result)
-                cell["spread"] = summarize(cell["samples"])
-                cell["host_key"] = host_key(result["renderer"], engine)
+                    cell["spread"] = summarize(cell["samples"])
             except (OSError, ValueError) as exc:
                 cell["error"] = str(exc)
             write_report(report, args.output)

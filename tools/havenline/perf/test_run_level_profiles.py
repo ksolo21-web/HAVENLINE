@@ -23,9 +23,9 @@ def sample(level=1, preset="Ultra", screen="cover", scenario="opening"):
                                     "conveyor", "raid"), True)}
     if scenario == "paid-camp":
         row.update(scenario=scenario, rendered_frames=16, route={"camera": True, "counter": True, "conveyor": True},
-                   evidence={"lane":"wood", "stock_before":4, "stock_after":3, "flight_progress":.4,
+                   evidence={"source_version":17, "loaded_version":18, "lane":"wood", "stock_before":4, "stock_after":3, "flight_progress":.4,
                              "moving_flight_draws":4, "customer_order":1, "customer_travel_m":.7,
-                             "served_after":1, "served_before":1, "active_queue_draws":2,
+                             "served_after":2, "served_before":1, "active_queue_draws":2,
                              "camera_travel_m":.9, "camera_zoom_before":1, "camera_zoom_after":1.5})
     return row
 
@@ -56,6 +56,31 @@ class ProfileComparison(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, "1 engine errors"):
             perf.engine_run([sys.executable, "-c", "print('ERROR: failure'); print('PERF_LEVELS [1]')"],
                             Path(directory), "PERF_LEVELS ", 5)
+
+    def test_diagnostics_report_safe_fingerprints_and_phase_without_raw_text(self):
+        log = ("ERROR: Wrong type of RID raw-private-value\n"
+               "   at: action (/private/directory/mesh_storage.cpp:19)\n"
+               "   GDScript backtrace (most recent call first):\n"
+               "       [0] untrusted_label (res://tests/field_art.gd:81)\n"
+               "PERF_SAMPLE {}\n"
+               "ERROR: leaked 1 RID, raw-secret\n"
+               "   at: shutdown (/sensitive/path/dummy.cpp:92)\n")
+        count, text = perf.engine_diagnostics(log, "PERF_SAMPLE ")
+        self.assertEqual(count, 2)
+        self.assertIn("wrong-rid-type/before-sample mesh_storage.cpp:19,field_art.gd:81", text)
+        self.assertIn("rid-leak/after-sample dummy.cpp:92", text)
+        for private in ("raw-", "private", "sensitive", "untrusted", "res://", "directory"):
+            self.assertNotIn(private, text)
+
+    def test_mixed_worker_calibration_requires_a_paired_wall_reference(self):
+        self.cell.update(mixed_workers=True, host_key=None, sample_sources=["job-A", "job-B", "job-B"])
+        limits = perf.baseline(self.report)
+        self.assertEqual(limits["cells"][self.key]["wall_reference_mode"], "paired-only")
+        self.assertEqual(perf.compare(self.cell, limits, self.key)["wall_p50_ms"]["status"], "UNCALIBRATED")
+        candidate = copy.deepcopy(self.cell)
+        candidate.update(mixed_workers=False, host_key="c" * 64)
+        reference = {"cells":{self.key:candidate}}
+        self.assertEqual(perf.compare(candidate, limits, self.key, reference)["wall_p50_ms"]["status"], "PASS")
 
     def test_deadline_stops_xvfb_style_child_process(self):
         # A grandchild retains the stdout pipe after its launcher exits. Killing only the
@@ -193,7 +218,8 @@ class ProfileComparison(unittest.TestCase):
                            ("rendered_frames", 60), ("evidence", {})):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 perf.check_sample({**actual, key:value}, 1, "Ultra", "cover", "paid-camp")
-        for key, value in (("stock_after", 4), ("flight_progress", 0), ("customer_travel_m", 0),
+        for key, value in (("source_version", 18), ("loaded_version",17), ("stock_after", 4), ("flight_progress", 0),
+                           ("moving_flight_draws",1), ("customer_travel_m", 0), ("served_after",1),
                            ("camera_zoom_after",1), ("camera_travel_m",.01)):
             broken = copy.deepcopy(actual)
             broken["evidence"][key] = value
