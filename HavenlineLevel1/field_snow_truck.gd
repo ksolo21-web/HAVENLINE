@@ -81,6 +81,16 @@ var park_button: Button
 func install(host) -> void:
 	world = host
 	name = "SnowTruckWorkshop"
+	_install_when_available()
+
+func _needs_vehicle() -> bool:
+	return owned() or ready_garage() or int(world.inventory.settlement.level) >= Progress.Levels.VEHICLE_UNLOCK_LEVEL
+
+func _install_when_available() -> void:
+	if initialized: return
+	var Delivery = Art.Delivery
+	if not world.asset_delivery.available(Delivery.VEHICLES, Delivery.TRUCK, _needs_vehicle()): return
+	if not ResourceLoader.exists(Delivery.GARAGE): return
 	garage = Art.garage()
 	garage.name = "FenceLineGarage"
 	add_child(garage)
@@ -1121,6 +1131,7 @@ func _show_unload(cargo:Dictionary) -> void:
 		tween.tween_callback(LooseArt.give.bind(parcel))
 
 func step(dt:float) -> void:
+	if not initialized and _needs_vehicle(): _install_when_available()
 	if not initialized: return
 	damage_grace = maxf(0.,damage_grace-dt)
 	_step_door(dt)

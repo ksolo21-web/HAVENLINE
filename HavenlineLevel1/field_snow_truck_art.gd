@@ -1,8 +1,7 @@
 extends RefCounted
 
 const FieldArt = preload("res://field_art.gd")
-const TRUCK_SCENE = preload("res://assets/snow_truck/snow_truck.glb")
-const GARAGE_SCENE = preload("res://assets/snow_truck/snow_garage.glb")
+const Delivery = preload("res://field_asset_delivery.gd")
 const WHEELS := [&"WheelFrontLeft", &"WheelFrontRight", &"WheelRearLeft", &"WheelRearRight"]
 const BLADES := [&"BladeLeft", &"BladeRight"]
 const LOAD_WIDTH := 0.42
@@ -14,10 +13,10 @@ const LOAD_SLOTS := [
 ]
 
 static func truck() -> Node3D:
-	return TRUCK_SCENE.instantiate() as Node3D
+	return load(Delivery.TRUCK).instantiate() as Node3D
 
 static func garage() -> Node3D:
-	return GARAGE_SCENE.instantiate() as Node3D
+	return load(Delivery.GARAGE).instantiate() as Node3D
 
 static func set_motion(model: Node3D, wheel_angle: float, blade_angle: float) -> void:
 	for name in WHEELS:
