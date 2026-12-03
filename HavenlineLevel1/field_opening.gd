@@ -298,6 +298,7 @@ func _ready() -> void :
 		campaign_art[entry.id] = entry.asset
 	camp_layout.layout_changed.connect(_rebuild_campaign_pads)
 	_rebuild_campaign_pads()
+	settlement_loop.sync_second_survivor()
 	player_wardrobe.setup(self)
 	survivor.sync_core_appearance()
 	gait_motor.field_launch_enabled = true
@@ -1131,6 +1132,7 @@ func _persist_world() -> void :
 	_inventory_changed()
 
 func _inventory_changed() -> void :
+	if settlement_loop: settlement_loop.sync_second_survivor()
 	if field_ready and not persist_blocked:
 		if not snow_truck.mounted: _clear_paid_machine_site()
 		if snow_truck.initialized and snow_truck.owned():

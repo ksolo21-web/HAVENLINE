@@ -9,6 +9,7 @@ const Survivor = preload("res://field_survivor.gd")
 const Transfers = preload("res://field_production_transfer.gd")
 const COOK_SECONDS: float = Rules.CYCLE_SECONDS.meat
 var world
+var second_survivor: Survivor
 var works
 var transfers
 var conveyors
@@ -60,6 +61,15 @@ func install(host: Node3D) -> void:
 func make_customer(choice: String) -> Node3D:
 	return world.survivor.make_customer(choice)
 
+func sync_second_survivor() -> void:
+	var journal: Dictionary = world.inventory.settlement
+	if not world.inventory.complete("survivor_recruit") or not journal.has("campaign"): return
+	if journal.campaign.crew2.is_empty(): journal.campaign.crew2 = Rules.SECOND_CREW.duplicate(true)
+	if is_instance_valid(second_survivor): return
+	second_survivor = Survivor.new()
+	add_child(second_survivor)
+	second_survivor.setup_hauler(world)
+
 func ready() -> bool:
 	return Rules.ready_to_continue(world.inventory.settlement, world.inventory.build_order)
 
@@ -81,6 +91,7 @@ func advance(dt: float) -> void:
 	var selected: String = world.context.selected()
 	world.context.dispatching = true
 	world.survivor.advance(dt)
+	if is_instance_valid(second_survivor): second_survivor.advance_hauler(dt)
 	world.context.dispatching = false
 	world.owl.advance(dt)
 	# Existing jobs advance even when nobody is on an apron. A new handoff enters

@@ -23,7 +23,8 @@ const VEHICLE := {"hp":0,"park":[],"wreck":"","cargo":{},"salvage":{},"lost":{},
 const TRUCK_QUOTE_STANDARD := "standard"
 const TRUCK_QUOTE_AUTOMATED := "automated"
 const Levels = preload("res://levels/level_registry.gd")
-const CAMPAIGN := {"start_served":0, "next_order_in":0.0}
+const SECOND_CREW := {"id":"camp_hauler", "hp":Crew.SURVIVOR_HP, "job":"collect", "carry_token":"", "receipts":[]}
+const CAMPAIGN := {"start_served":0, "next_order_in":0.0, "crew2":{}}
 const L1_EXIT := ["center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat",
 	"expansion_2", "orbit_upgrade", "camp_cooker", "saw_bench"]
 const EMPTY := {
@@ -237,6 +238,7 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 		return false
 	if not _count(campaign.start_served) or campaign.start_served > state.served:
 		return false
+	if not valid_second_crew(campaign.crew2, paid_order, credits, state.worker_receipts): return false
 	var wait: Variant = campaign.next_order_in
 	if not (wait is int or wait is float) or not is_finite(float(wait)) or wait < 0.0 or wait > 70.0:
 		return false
@@ -259,3 +261,20 @@ static func l1_exit(state: Dictionary, paid_order: Array) -> bool:
 # purchases. Preserve that earned level when those saves reopen.
 static func _original_receipts(state: Dictionary, paid_order: Array) -> bool:
 	return state.rescued and state.worker_deliveries > 0 and state.served > 0 and state.processed_wood > 0 and state.processed_stone > 0 and state.owl_hits > 0 and ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","watchtower","orbit_upgrade"].all(func(id): return id in paid_order)
+
+
+static func valid_second_crew(crew: Variant, paid: Array, credits: Dictionary, first_receipts: Array) -> bool:
+	if not crew is Dictionary: return false
+	if not "survivor_recruit" in paid: return crew.is_empty()
+	if crew.size() != SECOND_CREW.size() or not crew.has_all(SECOND_CREW.keys()): return false
+	if crew.id != SECOND_CREW.id or not _count(crew.hp) or crew.hp > Crew.SURVIVOR_HP: return false
+	if crew.job not in ["collect", "deliver"] or not crew.carry_token is String: return false
+	if not crew.receipts is Array: return false
+	if crew.carry_token.is_empty() != (crew.job == "collect"): return false
+	if not crew.carry_token.is_empty() and (not is_wood_drop(crew.carry_token) or credits.has(crew.carry_token)): return false
+	var seen := {}
+	for token in crew.receipts:
+		if not token is String or not is_wood_drop(token) or credits.get(token) != "wood": return false
+		if seen.has(token) or token in first_receipts: return false
+		seen[token] = true
+	return true
