@@ -310,7 +310,7 @@ func damage_site(id: String, amount: int) -> bool:
 	var at := sites.site_position(id)
 	world._event("raid_site_broken" if clock.is_down(id) else "raid_site_hit", at, "deplete_wood" if clock.is_down(id) else "impact_wood")
 	if world.has_method("_combat_number"):
-		world._combat_number(at + Vector3.UP * 1.75, "−%d" % amount, Color("#ffbc7c"))
+		world._combat_number(at + Vector3.UP * (float(world.layout.actor_height) + 0.15), "−%d" % amount, Color("#ffbc7c"))
 	sites.apply_condition()
 	world._checkpoint_lifecycle()
 	return true

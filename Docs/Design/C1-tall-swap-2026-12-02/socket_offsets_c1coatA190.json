@@ -1,0 +1,270 @@
+{
+ "note": "Re-seat the four Coat A grips at Forge's uniform TOOL_SCALE 0.50 (axe-meshy, pickaxe-meshy ~0.95 m) and express them\nin Character1CoatA190 Hand.L/Hand.R axes.\n - axe_L, pick_L, pick_R: v6 grip_test2.py re-run at --scale 0.5 on the v11 hero rig (first-contact palm seat + digit closure),\n   hand centre kept at the approved palm-centre-from-butt distance in metres (v11 socket_offsets.json).\n - axe_R: grip_test2 run hung twice -> analytic rescale of the approved v11 socket: same palm-centre-from-butt distance (m),\n   same hand-space handle point, handle axis pushed off the palm by the handle-radius change.\n rel_new = inverse(HandNew_rest_world) @ HandV11_rest_world @ rel_mixamo   (glTF axes, metres, rest pose)\nusage: reseat_sockets_050.py v11_rig.glb Character1CoatA190.glb v11_socket_offsets.json grips_dir axe-meshy.glb out.json",
+ "bone_space": "Character1CoatA190.glb Hand.L / Hand.R rest axes; in-game hand-bone world scale 0.9992 (model 1.90/1.9016)",
+ "previous": "c660623a socket_offsets at Compass scales 0.446644 / 0.515017 (superseded)",
+ "sockets": {
+  "axemeshy_L": {
+   "tool": "res://assets/tools/axe-meshy.glb",
+   "hand_bone": "Hand.L",
+   "uniform_scale": 0.5,
+   "tool_length_m": 0.952,
+   "palm_centre_from_butt_cm": 12.5,
+   "rel_matrix_bone_local_4x4_row_major": [
+    [
+     0.04859,
+     -0.397496,
+     -0.299392,
+     -0.294147
+    ],
+    [
+     -0.155752,
+     -0.29785,
+     0.370171,
+     -0.077413
+    ],
+    [
+     -0.472631,
+     0.057289,
+     -0.152767,
+     0.107241
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "position_m_in_bone_axes": [
+    -0.29415,
+    -0.07741,
+    0.10724
+   ],
+   "rotation_quat_xyzw": [
+    0.706827,
+    -0.391361,
+    -0.546119,
+    -0.221329
+   ],
+   "scale_check": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "method": "grip_test2 --scale 0.5 --grip-y -0.702",
+   "contact": {
+    "seat_offset_mm": 148.25,
+    "hand_penetration_max_mm": 0.0,
+    "hand_verts_inside_gt_1mm": 0,
+    "palm_gap_mm": 0.645,
+    "new_hand_self_intersections": 0,
+    "digit_contact_gap_mm": {
+     "Index": 0.115,
+     "Middle": 0.219,
+     "Ring": 0.164,
+     "Pinky": 0.762,
+     "Thumb": 0.29
+    },
+    "checks": {
+     "no clipping: max <= 0.5 mm and 0 verts > 1 mm": true,
+     "palm/thenar seated: contact gap <= 1.0 mm": true,
+     "every digit in contact: gap <= 1.0 mm": true,
+     "no new hand self-intersections": true
+    }
+   }
+  },
+  "axemeshy_R": {
+   "tool": "res://assets/tools/axe-meshy.glb",
+   "hand_bone": "Hand.R",
+   "uniform_scale": 0.5,
+   "tool_length_m": 0.952,
+   "palm_centre_from_butt_cm": 29.4,
+   "rel_matrix_bone_local_4x4_row_major": [
+    [
+     -0.217235,
+     0.33894,
+     -0.296528,
+     0.206995
+    ],
+    [
+     -0.029869,
+     -0.339344,
+     -0.365997,
+     -0.00766
+    ],
+    [
+     -0.449352,
+     -0.141301,
+     0.167681,
+     0.033841
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "position_m_in_bone_axes": [
+    0.207,
+    -0.00766,
+    0.03384
+   ],
+   "rotation_quat_xyzw": [
+    -0.47667,
+    -0.324199,
+    0.782387,
+    -0.235694
+   ],
+   "scale_check": [
+    0.5,
+    0.500001,
+    0.5
+   ],
+   "method": "analytic rescale of v11 socket (palm centre 29.4 cm from butt kept; radius change -9.59 mm off the palm)",
+   "contact": {
+    "note": "contact NOT re-measured (grip_test2 hung twice); expected palm gap within the radius-model error, ~1-2 mm"
+   }
+  },
+  "pickaxemeshy_L": {
+   "tool": "res://assets/tools/pickaxe-meshy.glb",
+   "hand_bone": "Hand.L",
+   "uniform_scale": 0.5,
+   "tool_length_m": 0.952,
+   "palm_centre_from_butt_cm": 23.9,
+   "rel_matrix_bone_local_4x4_row_major": [
+    [
+     0.319353,
+     -0.380542,
+     0.05658,
+     -0.249075
+    ],
+    [
+     -0.354853,
+     -0.319763,
+     -0.147753,
+     0.00098
+    ],
+    [
+     0.148637,
+     0.054216,
+     -0.474308,
+     -0.113927
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "position_m_in_bone_axes": [
+    -0.24907,
+    0.00098,
+    -0.11393
+   ],
+   "rotation_quat_xyzw": [
+    0.898171,
+    -0.409385,
+    0.114241,
+    0.112434
+   ],
+   "scale_check": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "method": "grip_test2 --scale 0.5 --grip-y -0.474",
+   "contact": {
+    "seat_offset_mm": 107.56,
+    "hand_penetration_max_mm": 0.0,
+    "hand_verts_inside_gt_1mm": 0,
+    "palm_gap_mm": 0.511,
+    "new_hand_self_intersections": 0,
+    "digit_contact_gap_mm": {
+     "Index": 0.248,
+     "Middle": 0.177,
+     "Ring": 0.371,
+     "Pinky": 8.756,
+     "Thumb": 1.221
+    },
+    "checks": {
+     "no clipping: max <= 0.5 mm and 0 verts > 1 mm": true,
+     "palm/thenar seated: contact gap <= 1.0 mm": true,
+     "every digit in contact: gap <= 1.0 mm": false,
+     "no new hand self-intersections": true
+    }
+   }
+  },
+  "pickaxemeshy_R": {
+   "tool": "res://assets/tools/pickaxe-meshy.glb",
+   "hand_bone": "Hand.R",
+   "uniform_scale": 0.5,
+   "tool_length_m": 0.952,
+   "palm_centre_from_butt_cm": 52.4,
+   "rel_matrix_bone_local_4x4_row_major": [
+    [
+     0.293307,
+     0.400313,
+     -0.061,
+     -0.101639
+    ],
+    [
+     0.368391,
+     -0.295061,
+     -0.165006,
+     0.039532
+    ],
+    [
+     -0.168105,
+     0.051851,
+     -0.46803,
+     -0.056615
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "position_m_in_bone_axes": [
+    -0.10164,
+    0.03953,
+    -0.05662
+   ],
+   "rotation_quat_xyzw": [
+    0.882156,
+    0.435696,
+    -0.129855,
+    0.122913
+   ],
+   "scale_check": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "method": "grip_test2 --scale 0.5 --grip-y 0.096",
+   "contact": {
+    "seat_offset_mm": 77.8,
+    "hand_penetration_max_mm": 0.0,
+    "hand_verts_inside_gt_1mm": 0,
+    "palm_gap_mm": 0.987,
+    "new_hand_self_intersections": 0,
+    "digit_contact_gap_mm": {
+     "Index": 0.309,
+     "Middle": 0.17,
+     "Ring": 0.094,
+     "Pinky": 0.459,
+     "Thumb": 10.913
+    },
+    "checks": {
+     "no clipping: max <= 0.5 mm and 0 verts > 1 mm": true,
+     "palm/thenar seated: contact gap <= 1.0 mm": true,
+     "every digit in contact: gap <= 1.0 mm": false,
+     "no new hand self-intersections": true
+    }
+   }
+  }
+ }
+}

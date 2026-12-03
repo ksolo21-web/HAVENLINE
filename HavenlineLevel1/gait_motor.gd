@@ -325,7 +325,7 @@ func follow_pivot(boots: Array[Transform3D], toes: Array[Transform3D], heading: 
 		var reach := hip.distance_to(knee) + knee.distance_to(planted.origin) - .0015
 		var beyond := maxf(0., hip.distance_to(floor_boot.origin) - reach)
 		if beyond > .001:
-			support_action(hip.direction_to(floor_boot.origin) * minf(.12, beyond + .002))
+			support_action(hip.direction_to(floor_boot.origin) * minf(.30, beyond + .002))
 		_place_boot(support_side, floor_boot, toes_on_floor, false)
 
 

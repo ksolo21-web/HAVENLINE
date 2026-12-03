@@ -1,7 +1,7 @@
 extends Node3D
 ## Character 1's visible rig for the existing survivor. The survivor owns its
 ## route, tools and receipts even while its original body is hidden.
-const Character = preload("res://assets/characters/Character1Fresh.glb")
+const Character = preload("res://assets/characters/Character1CoatA190.glb")
 const Motion = preload("res://field_character_motion.gd")
 const WorkSwing = preload("res://forester_work_swing.gd")
 const AXE_GRIPS := [Vector3(.392,-.19,0.), Vector3(.447,-.73,0.)]
@@ -117,7 +117,7 @@ func advance(dt: float, job: String, landed: bool) -> void:
 		elif not landed:
 			last_contact = &""
 		motion.pose(Motion.select(0., actor.rotation.y, actor.rotation.y, cue, progress, Motion.COMPANION), .55, actor.work_strike_point)
-		motion.grip_tool(actor.mining_tool if mining else actor.tool, PICK_GRIPS if mining else AXE_GRIPS, .32 if mining else .21, mining, phase)
+		motion.grip_tool(actor.mining_tool if mining else actor.tool, PICK_GRIPS if mining else AXE_GRIPS, .65, mining, phase)
 	else:
 		cue = motion.action
 		motion.advance(dt, speed, false, Motion.COMPANION)
