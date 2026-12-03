@@ -3,18 +3,42 @@ import argparse
 import hashlib
 import json
 import re
+import struct
 import subprocess
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
 PACKAGE = "com.havenline.levelone.ci"
-BUDGET = 512 * 1024**2
+BUDGET = 352 * 1024**2
 LEVELS = "data/levels/world1_l01_l10.json"
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def main_scene(settings):
+    require(settings[:4] == b"ECFG", "invalid exported project settings")
+    count, = struct.unpack_from("<I", settings, 4)
+    cursor = 8
+
+    def field():
+        nonlocal cursor
+        length, = struct.unpack_from("<I", settings, cursor)
+        cursor += 4
+        require(cursor + length <= len(settings), "truncated project setting")
+        value = settings[cursor:cursor + length]
+        cursor += length
+        return value
+
+    for _ in range(count):
+        name, value = field(), field()
+        if name == b"application/run/main_scene":
+            kind, length = struct.unpack_from("<II", value)
+            require(kind == 4 and length <= len(value) - 8, "invalid main scene setting")
+            return value[8:8 + length].decode()
+    raise ValueError("missing main scene setting")
 
 
 def inspect(apk, manifest, certificate, expected_cert, version, code, needs_levels):
@@ -40,7 +64,7 @@ def inspect(apk, manifest, certificate, expected_cert, version, code, needs_leve
                         for p in paths), "excluded test or documentation is packaged")
         require(archive.read("assets/assets.sparsepck")[:4] == b"GDPC", "invalid Godot pack")
         scene = "field_opening.tscn"
-        require(("res://" + scene).encode() in archive.read("assets/project.binary"), "incorrect main scene")
+        require(main_scene(archive.read("assets/project.binary")) == "res://" + scene, "incorrect main scene")
         if "assets/" + scene not in names:
             remap = archive.read("assets/" + scene + ".remap").decode().strip("\0")
             target = re.search(r'^path="res://([^"]+)"', remap, re.M)

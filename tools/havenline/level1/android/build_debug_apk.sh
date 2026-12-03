@@ -20,6 +20,9 @@ fi
 scratch=$(mktemp -d "$RUNNER_TEMP/level1-signing.XXXXXXXX")
 out="$RUNNER_TEMP/level1-ci"
 mkdir -p "$out/reports"
+# Each report refers only to this invocation, including when a local run is retried.
+rm -f -- "$out/reports/apk-report.json" "$out/reports/verify.log"
+: > "$out/reports/build.log"
 trap 'rm -rf -- "$scratch"; rm -f -- "$preset"' EXIT
 templates="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/4.7.2.stable"
 export HOME="$scratch/home" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data" XDG_CACHE_HOME="$scratch/cache"

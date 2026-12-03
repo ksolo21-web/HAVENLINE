@@ -1,3 +1,4 @@
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,7 +16,11 @@ class PackageTest(unittest.TestCase):
                          "sdkVersion:'24'\ntargetSdkVersion:'35'\n")
         self.sha = "c" * 64
         self.cert = "Signer #1 certificate SHA-256 digest: " + self.sha
-        self.files = {"assets/assets.sparsepck": b"GDPC", "assets/project.binary": b"res://field_opening.tscn",
+        name, scene = b"application/run/main_scene", b"res://field_opening.tscn"
+        def field(data):
+            return struct.pack("<I", len(data)) + data
+        settings = b"ECFG" + struct.pack("<I", 1) + field(name) + field(struct.pack("<I", 4) + field(scene))
+        self.files = {"assets/assets.sparsepck": b"GDPC", "assets/project.binary": settings,
                       "assets/field_opening.tscn.remap": b'path="res://.godot/exported/field.scn"',
                       "assets/.godot/exported/field.scn": b"scene", "lib/arm64-v8a/libgodot_android.so": b"lib"}
 
