@@ -1,5 +1,6 @@
 extends RefCounted
 ## Constructed only after schema validation. Shared lookups are recursively read-only.
+const RECRUIT_ID := "survivor_recruit"
 var _data: Dictionary
 var _rows := {}
 var _offers := {}
@@ -50,6 +51,12 @@ static func _freeze(value: Variant) -> void:
 		value.make_read_only()
 
 func ordinal() -> int: return int(_data.campaign_ordinal)
+
+func purchase_key(id: String) -> String:
+	if id == RECRUIT_ID:
+		return "%s/%d/%s" % [_data.world_id, int(_data.local_level), id]
+	return id
+
 func offers() -> Dictionary: return _offers
 func prerequisites() -> Dictionary: return _prerequisites
 func titles() -> Dictionary: return _titles

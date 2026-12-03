@@ -63,7 +63,7 @@ func make_customer(choice: String) -> Node3D:
 
 func sync_second_survivor() -> void:
 	var journal: Dictionary = world.inventory.settlement
-	if not world.inventory.complete("survivor_recruit") or not journal.has("campaign"): return
+	if not world.inventory.complete(Rules.Levels.SECOND_SURVIVOR_KEY) or not journal.has("campaign"): return
 	if journal.campaign.crew2.is_empty(): journal.campaign.crew2 = Rules.SECOND_CREW.duplicate(true)
 	if is_instance_valid(second_survivor): return
 	second_survivor = Survivor.new()

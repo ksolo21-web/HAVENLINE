@@ -252,7 +252,7 @@ static func ready_to_continue(state: Dictionary, paid_order: Array) -> bool:
 	if not l1_exit(state,paid_order): return false
 	for ordinal in range(2, int(state.level)):
 		var previous := Levels.by_ordinal(ordinal)
-		if previous == null or not previous.exit_conditions().paid.all(func(id): return id in paid_order): return false
+		if previous == null or not previous.exit_conditions().paid.all(func(id): return previous.purchase_key(id) in paid_order): return false
 	return true
 
 static func current_exit_met(state: Dictionary, paid_order: Array) -> bool:
@@ -263,7 +263,7 @@ static func current_exit_met(state: Dictionary, paid_order: Array) -> bool:
 		return false
 	if not state.has("campaign"): return false
 	var earned := int(state.served) - int(state.campaign.start_served)
-	return earned >= definition.customer_demands() and definition.exit_conditions().paid.all(func(id): return id in paid_order)
+	return earned >= definition.customer_demands() and definition.exit_conditions().paid.all(func(id): return definition.purchase_key(id) in paid_order)
 
 static func l1_exit(state: Dictionary, paid_order: Array) -> bool:
 	return state.rescued and state.worker_deliveries > 0 and state.processed_wood > 0 and state.served > 0 and L1_EXIT.all(func(id): return id in paid_order)
@@ -276,7 +276,7 @@ static func _original_receipts(state: Dictionary, paid_order: Array) -> bool:
 
 static func valid_second_crew(crew: Variant, paid: Array, credits: Dictionary, first_receipts: Array) -> bool:
 	if not crew is Dictionary: return false
-	if not "survivor_recruit" in paid: return crew.is_empty()
+	if not Levels.SECOND_SURVIVOR_KEY in paid: return crew.is_empty()
 	if crew.size() != SECOND_CREW.size() or not crew.has_all(SECOND_CREW.keys()): return false
 	if crew.id != SECOND_CREW.id or not _count(crew.hp) or crew.hp > Crew.SURVIVOR_HP: return false
 	if crew.job not in ["collect", "deliver"] or not crew.carry_token is String: return false

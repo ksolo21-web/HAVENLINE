@@ -12,10 +12,10 @@ const STORE=Kinds.STORE
 const SPACE=Kinds.SPACE
 const WORK_RACK=4
 
-static func allowed(lane:String,purchases:Array)->bool:
+static func allowed(lane:String,purchases:Array,campaign:=false)->bool:
 	var meal:=P.FOOD_LINE in purchases
 	var supply:=P.SUPPLY_LINE in purchases
-	if lane=="meal":return meal and supply
+	if lane=="meal":return meal and (campaign or supply)
 	if lane=="stored_meal":return meal
 	# Either connection owned by the cooker provides its raw inlet and
 	# discharges finished roasts into the prepared-food bay.
@@ -70,7 +70,7 @@ static func valid(j:Dictionary,purchases:Array)->bool:
 		# Hand-delivered goods can occupy the deeper warehouse shelves.
 		if stock>0 and not purchases.any(func(id):return id in P.STORAGE):return false
 	for lane:String in TRANSIT:
-		if j.line_load[lane]>0 and not allowed(lane,purchases):return false
+		if j.line_load[lane]>0 and not allowed(lane,purchases,j.has("campaign")):return false
 	for raw:String in RAW:
 		if rack(j,raw)<0:return false
 	return j.line_load.meal+j.line_load.stored_meal<=1

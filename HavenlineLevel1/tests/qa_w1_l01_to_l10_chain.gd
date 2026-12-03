@@ -280,7 +280,7 @@ func bill_paid(id: String,bill: Dictionary) -> bool:
 	return true
 
 func pay(item: Dictionary, partial := false) -> void:
-	var id: String=item.id
+	var id: String=game.Progress.Levels.by_ordinal(level).purchase_key(item.id)
 	if id in game.Progress.LINES or id in game.Progress.ADDITIONAL_AXES:
 		game.opening_hud.camp_dock.choose(id)
 	var due: Dictionary=item.bill
@@ -481,15 +481,17 @@ func serve_orders() -> void:
 	var counter=game.counter
 	counter.set_active(true,int(book.settlement.served))
 	var unattended := level==7
+	var direct_arrivals := 0
+	var last_progress := 0.0
 	var last_order_at:=simulated
 	for portion in spec.order_sizes_frozen:
 		var order_id:int=int(book.settlement.served)+1
-		var moved := false
-		var last_progress := 0.0
 		var cash_before:int=book.settlement.market.earned
 		if unattended:
-			collect("meat",int(portion))
-			require(book.deposit("meat",int(portion)),"stored raw meat for unattended cooker")
+			var needed := maxi(0,int(portion)-int(book.settlement.counter_stock))
+			if needed>0:
+				collect("meat",needed)
+				require(book.deposit("meat",needed),"stored raw meat for unattended cooker")
 			place(Vector3(62,0,62))
 			require(book.settlement.held_meal==0 and game.actor.global_position.distance_to(counter.service_point.global_position)>=6.0,"player is clear of meal receiver")
 		else:
@@ -504,7 +506,8 @@ func serve_orders() -> void:
 			simulated+=DT
 			if unattended:
 				var progress:=float(book.settlement.line_progress.meal)
-				if progress>last_progress and last_progress>0.:moved=true
+				if last_progress>0. and progress==0. and book.settlement.line_load.meal==0:
+					direct_arrivals+=1
 				last_progress=progress
 			var order:Dictionary=book.settlement.market.order
 			if not order.is_empty() and int(order.id)==order_id:
@@ -514,11 +517,29 @@ func serve_orders() -> void:
 				observed=true
 			if book.settlement.served==order_id or not failures.is_empty():break
 		if unattended:
-			require(moved and book.settlement.held_meal==0 and book.settlement.market.earned>cash_before,"belt fed the public counter and the customer paid once")
-			unattended=false
+			require(book.settlement.held_meal==0 and book.settlement.market.earned>cash_before,"the unattended customer paid")
 		last_order_at=simulated
 		require(observed and book.settlement.served==order_id and not game.serve_meal(order_id),"earned exactly one service receipt %d"%order_id)
 		if not failures.is_empty():return
+	if unattended and direct_arrivals==0:
+		# A carried-over buffer can cover every scheduled order. After those
+		# customers make space, feed one fresh roast and observe the refill.
+		collect("meat",1)
+		require(book.deposit("meat"),"stored meat for the unattended counter refill")
+		place(Vector3(62,0,62))
+		var stock_before: int = book.settlement.counter_stock
+		for tick in 3600:
+			loop.advance(DT)
+			game.carry.advance(DT)
+			simulated+=DT
+			var progress:=float(book.settlement.line_progress.meal)
+			if last_progress>0. and progress==0. and book.settlement.line_load.meal==0:
+				direct_arrivals+=1
+				break
+			last_progress=progress
+		require(book.settlement.counter_stock==stock_before+1,"direct delivery added exactly one meal to the counter")
+	if unattended:
+		require(direct_arrivals>0,"direct cooker-to-counter lane replenished the unattended counter")
 
 func check_locked_vehicles() -> void:
 	require(not game.inventory.offer_open("snow_garage") and not game.inventory.offer_open("snow_truck"),"vehicles stay locked")
@@ -575,6 +596,20 @@ func check_pieces() -> void:
 		var piece=game.campaign_pieces.get(item.id)
 		require(is_instance_valid(piece) and piece.is_visible_in_tree(),"visible completion piece for "+item.id)
 
+func check_level_two_works(complete: bool) -> void:
+	const ID := "L2_project_1"
+	var pad: Node3D = game.offer_floors.get(ID)
+	var stacks: Array[Node] = game.field_env.find_children("log_stack_storehouse", "Node3D", true, false)
+	var visible_stacks := stacks.filter(func(node): return node.is_visible_in_tree())
+	if complete:
+		require(bill_paid(ID, spec.items[0].bill), "Level 2 keeps the exact completed works receipt")
+		require(visible_stacks.size()==1, "Level 2 shows exactly one completed log stack")
+	else:
+		require(is_instance_valid(pad) and pad.is_visible_in_tree() and game.carry.receivers.get(ID)==pad,
+			"first Level 2 build pad is visible and receives payments")
+		require(paid(ID)=={"wood":1,"stone":0,"meat":0}, "first Level 2 build pad records exactly one tendered wood")
+		require(visible_stacks.is_empty(), "partial Level 2 payment has no finished log stack")
+
 func play(stage: String) -> void:
 	enter_field()
 	var book=game.inventory
@@ -586,6 +621,7 @@ func play(stage: String) -> void:
 			require(is_instance_valid(game.settlement_loop.second_survivor) and book.settlement.campaign.crew2.receipts.size()>0,"both workers and receipts survived cold start")
 		verify_checkpoint("earned-start-%02d.json"%(level+1))
 		check_pieces()
+		if level==2:check_level_two_works(true)
 		require(book.settlement.level==level+1 and not game.enter_next_level(),"one durable level-up")
 		return
 	require(book.settlement.level==level,"expected starting level")
@@ -593,10 +629,19 @@ func play(stage: String) -> void:
 	if stage=="partial":
 		require(not game.enter_next_level(),"incomplete level refused")
 		pay(spec["items"][0],true)
+		if level==2:check_level_two_works(false)
+		if level==6:
+			for item: Dictionary in spec["items"]:
+				if item.id==game.Progress.Levels.LevelDef.RECRUIT_ID:pay(item,true)
 		record_checkpoint(checkpoint)
 		write_text(result_path,JSON.stringify({"seconds":simulated,"bill":totals}))
 		return
 	verify_checkpoint(checkpoint)
+	if level==2:check_level_two_works(false)
+	if level==6:
+		var key: String = game.Progress.Levels.SECOND_SURVIVOR_KEY
+		require(paid(key)=={"wood":1} and not book.complete(key) and not is_instance_valid(game.settlement_loop.second_survivor),
+			"cold start keeps the partial recruit payment on its own receipt")
 	if level==5:
 		require(book.remaining("L5_project_1")=={"wood":36,"stone":42,"meat":17,"planks":3,"blocks":2},"20-wood partial pledge kept precise balance")
 		require(wire(book.remaining("L5_project_2"))==spec["items"][1].bill,"neighbor pad received no credit")
@@ -617,6 +662,7 @@ func play(stage: String) -> void:
 		require(book.equipped_axes()==axes and game.character_kit.count==axes,"equipped axes match paid upgrade")
 	check_raid()
 	check_pieces()
+	if level==2:check_level_two_works(true)
 	if level==2:produce("stone",1)
 	if level==6:check_crew()
 	if level==9:check_supply_line()

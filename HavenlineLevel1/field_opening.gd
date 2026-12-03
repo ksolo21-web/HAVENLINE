@@ -297,7 +297,8 @@ func _ready() -> void :
 	field_env.perimeter_changed.connect(camp_layout.place_vehicle_offers)
 	camp_layout.layout_changed.connect(camp_layout.place_vehicle_offers)
 	camp_layout.place_vehicle_offers()
-	campaign_pending = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/layout_pending.json")).placements
+	for id: String in JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/layout_pending.json")).placements:
+		campaign_pending.append_array(Progress.Levels.purchase_keys(id))
 	for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/station_kit/catalog.json")).items:
 		campaign_art[entry.id] = entry.asset
 	camp_layout.layout_changed.connect(_rebuild_campaign_pads)

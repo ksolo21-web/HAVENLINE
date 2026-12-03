@@ -418,6 +418,13 @@ func restore(data: Variant) -> bool:
 		if not data.get("build_order") is Array or not data.get("world") is Dictionary or not data.get("legacy_axes") is bool: return false
 		order = data.build_order.duplicate()
 		old_axes = data.legacy_axes
+		if campaign and incoming.has(Progress.Levels.LevelDef.RECRUIT_ID):
+			var old_id: String = Progress.Levels.LevelDef.RECRUIT_ID
+			var key: String = Progress.Levels.SECOND_SURVIVOR_KEY
+			if incoming.has(key): return false
+			incoming[key] = incoming[old_id]
+			incoming.erase(old_id)
+			order = order.map(func(id): return key if id == old_id else id)
 
 
 	if staged and not old and int(data.version) < 7:

@@ -1,5 +1,6 @@
 extends SceneTree
 const Registry = preload("res://levels/level_registry.gd")
+const Inventory = preload("res://field_inventory.gd")
 const Clock = preload("res://field_raid_director.gd")
 const Materials := ["wood", "stone", "meat", "planks", "blocks"]
 const Bills := [
@@ -31,8 +32,48 @@ func check_raid_rules() -> void:
 	check(restored.restore(clock.snapshot()) and restored.seconds_left == 2400.0, "Quiet gap restored without redrawing")
 	check(restored.advance(2399.0,true,true,entrance).is_empty() and restored.advance(1.0,true,true,entrance) == "warning", "Quiet gap measured in simulation seconds")
 
+func check_recruit_receipts() -> void:
+	const ID := Registry.LevelDef.RECRUIT_ID
+	const LEVELS := [6, 14, 22, 30, 38]
+	var definitions: Array[Registry.LevelDef] = []
+	# The later recruits are authored in World 1's L11–50 plan. Only L6 is playable here.
+	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/w1_l06.json"))
+	var recruit: Dictionary = Registry.by_ordinal(6).offer_definition(ID)
+	for ordinal: int in LEVELS:
+		var data := source.duplicate(true)
+		data.local_level = ordinal
+		data.campaign_ordinal = ordinal
+		var offer := recruit.duplicate(true)
+		offer.unlock_level = ordinal
+		data.offers = [offer]
+		definitions.append(Registry.LevelDef.new(data))
+	var index := Registry.build_offer_index(definitions)
+	var keys: Array = []
+	for ordinal: int in LEVELS:
+		var key := "world_01/%d/%s" % [ordinal, ID]
+		check(index.offers.get(key) == {"wood": 8} and index.unlocks.get(key) == ordinal, "Separate recruit bill at L%d" % ordinal)
+		keys.append(key)
+	check(index.offers.size() == keys.size() and not index.offers.has(ID), "Recruit receipts are never shared across levels")
+	var book := Inventory.new()
+	if not book.configure(index.offers):
+		check(false, "Configure independent recruit bills")
+		return
+	var first: String = keys[0]
+	for unit in 8:
+		check(book.collect("recruit-tender-%d" % unit, "wood"), "Collect unique recruit tender")
+	check(book.payment(first, "wood", false, 3), "Partial payment on first recruit")
+	var resumed := Inventory.new()
+	if not resumed.configure(index.offers) or not resumed.restore(book.snapshot()):
+		check(false, "Restore partial scoped recruit receipt")
+		return
+	check(resumed.remaining(first) == {"wood": 5}, "Reopened bill remembers exactly three wood")
+	check(resumed.payment(first, "wood", false, 5) and resumed.complete(first), "Complete only the first recruit")
+	for key: String in keys.slice(1):
+		check(resumed.remaining(key) == {"wood": 8} and not resumed.complete(key), "Other recruit remains unpaid: " + key)
+
 func _initialize() -> void:
 	check_raid_rules()
+	check_recruit_receipts()
 	var canonical: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/world1_l01_l10.json"))
 	var total := 0
 	var minutes := 0.0
