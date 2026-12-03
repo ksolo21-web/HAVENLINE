@@ -73,6 +73,9 @@ SCENARIOS = {
         Scenario(("--personal-goods=manual", "--personal-goods=cold"), PAID),
         Scenario(("--personal-goods=connected",), SETTLED), Scenario(("--personal-goods=bulk",), PAID)],
     "tests/qa_receiving_table.gd": [Scenario(("", "--receiver=cold"), "tests/fixtures/camp_hud_paid.json")],
+    "tests/qa_save_corruption_matrix.gd": [Scenario()],
+    "tests/qa_save_fuzz.gd": [Scenario()],
+    "tests/qa_save_migrations.gd": [Scenario()],
     "tests/qa_shelf_walk.gd": [
         Scenario(("--walk-shelf=full",), PAID), Scenario(("--walk-shelf=money", "--walk-shelf=cold"), SETTLED),
         Scenario(("--walk-shelf=starter",), ARCHIVE + "Build10-earned-opening.json")],
