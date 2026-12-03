@@ -44,7 +44,7 @@ static func solve(actor_profile: Dictionary, feet: Vector3, facing: Vector3, tar
 		return rejected("target outside facing gate")
 	# The rear hand must remain on the shaft. Reserve elbow bend and use
 	# the shorter pick lever rather than budgeting the full tool for both palms.
-	var reach := arm * .90 + TOOL_REACH * (.74 if mining else .95)
+	var reach := arm * .90 + float(actor_profile.get("tool_reach",TOOL_REACH * (.74 if mining else .95)))
 	var bottom := maxf(.02,world_bounds.position.y - feet.y + .005)
 	var top := minf(world_bounds.end.y - feet.y - .005, shoulder - arm * (.43 if mining else .23))
 	if top < bottom: return rejected("target above comfortable reach")

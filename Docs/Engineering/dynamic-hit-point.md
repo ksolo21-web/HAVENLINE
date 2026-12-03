@@ -12,6 +12,7 @@ The field worker asks for one contact on the live resource mesh when selecting a
 | shoulder | Vertical rest shoulder height above the actor's feet. |
 | arm | Rest upper arm plus forearm length in world metres. |
 | hip | Standing pelvis height above the feet, used to estimate available shoulder drop. |
+| tool_reach (optional) | Distance from the cutting point to the nearer grip on the held tool. The forester uses its own grip pair and shaft scale. |
 
 `profile()` transforms UpperArm.R, Forearm.R, Hand.R (Palm.R on the forester) and Pelvis rest joints into world space. Without a bound arm chain, it uses 81%, 34% and 53% of standing height for shoulder height, arm reach and hip height, respectively. The matrix binds C1 hero (Character1CoatA190), companion reference (Character1Fresh), and Character2Compact, Character3Compact and Character4Compact independently at 1.90 m. In this base the actual companion also loads Character1CoatA190. No campaign character selection or asset binding changes are needed.
 

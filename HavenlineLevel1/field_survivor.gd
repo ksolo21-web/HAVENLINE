@@ -1440,6 +1440,12 @@ func _work_face(site: Node3D, feet: Vector3, mining: bool) -> Vector3:
 	var solver = preload("res://field_hit_point.gd")
 	var rig: Skeleton3D = core_motion.motion.rig if is_instance_valid(core_motion) else actor.skeleton
 	var profile: Dictionary = solver.profile(float(world.layout.actor_height),rig,actor.global_position)
+	if not is_instance_valid(core_motion):
+		# The forester carries a different shaft/grip assembly from the companion.
+		var pose = Human.HarvestPose
+		var grips: Array = pose.PICK_GRIPS if mining else pose.AXE_GRIPS
+		var tip: Vector3 = Human.WorkSwing.PICK_TIP if mining else Human.WorkSwing.AXE_EDGE
+		profile.tool_reach = minf(tip.distance_to(grips[0]),tip.distance_to(grips[1])) * (.50 if mining else .45)
 	var toward := feet.direction_to(site.global_position).slide(Vector3.UP).normalized()
 	var hit: Dictionary = solver.solve(profile,feet,toward,{
 		"faces":world.surfaces[site][1], "bounds":geometry.get_aabb(), "transform":geometry.global_transform
