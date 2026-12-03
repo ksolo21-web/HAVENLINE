@@ -266,14 +266,20 @@ def cell_key(level, preset, screen, scenario="opening"):
     return name if scenario == "opening" else name + "/" + scenario
 
 
-def baseline(report):
+def baseline(report, reviewed=None):
     """Derive a first set of ceilings from an entire measured matrix. Never overwrite a baseline."""
     expected = {cell_key(level, preset, screen, scenario) for level in report["registered_levels"]
                 for preset, screen, scenario in itertools.product(PRESETS, SCREENS, scenarios(level))}
-    require(expected and set(report["cells"]) == expected, "baseline requires the complete matrix")
-    budget = {"version": 1, "device_target": "Samsung Galaxy Z Fold7 / Snapdragon 8 Elite",
-              "scope": "CI software-GL counts and process times. Wall time is a same-host relative guard.",
-              "cells": {}}
+    if reviewed is None:
+        budget = {"version": 1, "device_target": "Samsung Galaxy Z Fold7 / Snapdragon 8 Elite",
+                  "scope": "CI software-GL counts and process times. Wall time is a same-host relative guard.",
+                  "cells": {}}
+    else:
+        require(isinstance(reviewed, dict) and reviewed.get("version") == 1
+                and isinstance(reviewed.get("cells"), dict), "malformed reviewed budget")
+        budget = {**reviewed, "cells": dict(reviewed["cells"])}
+    require(expected and budget["cells"].keys() <= expected and set(report["cells"]) == expected - budget["cells"].keys(),
+            "baseline requires the complete matrix, with measurements only for missing cells")
     for key, cell in report["cells"].items():
         require(len(cell.get("samples", [])) >= 3 and not cell.get("error"),
                 "baseline requires at least three successful repeats per cell")
@@ -343,6 +349,7 @@ def display(value):
 
 def write_report(report, output):
     output.mkdir(parents=True, exist_ok=True)
+    report["timing_backend"] = "software GL"
     (output / "perf-report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     lines = ["# Havenline software-GL profile", "",
              "Counts and process times come from Mesa llvmpipe. Wall time is relative to a matched "
@@ -361,7 +368,8 @@ def write_report(report, output):
             actual = result.get("actual", spread["median" if name in WALL else "max"])
             fields = [spread["min"], spread["median"], spread["max"], actual,
                       result.get("budget"), result.get("margin")]
-            lines.append("| " + " | ".join([name, *map(display, fields), result.get("status", "MEASURED")]) + " |")
+            label = name + " (software GL)" if name.endswith("_ms") else name
+            lines.append("| " + " | ".join([label, *map(display, fields), result.get("status", "MEASURED")]) + " |")
         if cell.get("comparison_error"):
             lines.extend(["", cell["comparison_error"]])
         lines.append("")
@@ -454,9 +462,14 @@ def run(args, report):
             except (OSError, ValueError) as exc:
                 cell["error"] = str(exc)
             write_report(report, args.output)
+    if args.extend_budget:
+        require(args.write_budget, "--extend-budget requires --write-budget")
     if args.write_budget:
         require(args.measure, "--write-budget requires --measure")
-        generated = baseline(report)
+        generated = baseline(report, read_json(args.extend_budget) if args.extend_budget else None)
+        if args.calibration_sha:
+            require(re.fullmatch(r"[0-9a-f]{40}", args.calibration_sha), "invalid calibration commit SHA")
+            generated["calibration_sha"] = args.calibration_sha
         with args.write_budget.open("x") as out:
             json.dump(generated, out, indent=2, allow_nan=False)
             out.write("\n")
@@ -506,6 +519,8 @@ def main():
                         help="revalidate a measured report without rerendering; repeat for disjoint shards")
     parser.add_argument("--wall-reference", type=Path, help="paired same-host base-commit measurement report")
     parser.add_argument("--write-budget", type=Path, help="write the first complete baseline to a new file")
+    parser.add_argument("--extend-budget", type=Path, help="preserve reviewed cells and calibrate only missing cells")
+    parser.add_argument("--calibration-sha", help="exact source commit for the measurements added to the budget")
     args = parser.parse_args()
     report = {"version": 1, "registered_levels": [], "cells": {}}
     try:

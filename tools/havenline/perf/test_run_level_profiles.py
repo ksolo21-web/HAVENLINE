@@ -159,6 +159,16 @@ class ProfileComparison(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "complete matrix"):
             perf.baseline(self.report)
 
+    def test_extension_preserves_the_reviewed_cells(self):
+        calibration = copy.deepcopy(self.report)
+        calibration["cells"].pop(self.key)
+        reviewed = {**self.budget, "cells": {self.key: self.budget["cells"][self.key]}}
+        combined = perf.baseline(calibration, reviewed)
+        self.assertEqual(combined["cells"], self.budget["cells"])
+        self.assertEqual(list(reviewed["cells"]), [self.key])
+        with self.assertRaisesRegex(ValueError, "only for missing cells"):
+            perf.baseline(self.report, reviewed)
+
     def test_zero_draws_primitives_and_bad_percentiles_rejected(self):
         for metric in ("draw_calls", "primitives", "wall_p95_ms"):
             row = sample()

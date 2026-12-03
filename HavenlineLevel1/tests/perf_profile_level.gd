@@ -65,7 +65,9 @@ func steer(pressed: bool) -> void:
 
 func position_for_payment() -> void:
 	var book = field.inventory
-	for candidate in Registry.by_ordinal(ordinal).offers():
+	var definition := Registry.by_ordinal(ordinal)
+	for id: String in definition.offers():
+		var candidate: String = definition.call("purchase_key",id) if definition.has_method("purchase_key") else id
 		if not book.offer_open(candidate): continue
 		for kind in book.remaining(candidate):
 			if book.remaining(candidate)[kind] > 0 and kind in ["wood","stone","meat"]:
@@ -84,6 +86,16 @@ func position_for_payment() -> void:
 		field._step_receivers()
 		field.carry.advance(STEP)
 	route.payment = book.paid[offer][unit] > payment_before
+
+func settle_harvest_points() -> void:
+	var tree = field.resource_tree
+	var rock = field.resource_rock
+	for tick in 360:
+		if tree.phase == "rooted" and tree.cooldown <= 0.0 and rock.phase == "seated" and rock.cooldown <= 0.0:
+			return
+		field.step_tree(STEP)
+		rock.advance(STEP)
+		field.lifecycle.advance(STEP)
 
 func stock_automation() -> void:
 	var belts = field.settlement_loop.conveyors
@@ -276,6 +288,7 @@ func run() -> void:
 		field.encounters.launch(false)
 	field.graphics.set_preset(index)
 	for i in 12: await RenderingServer.frame_post_draw
+	if ordinal > 1: settle_harvest_points()
 	first_position = field.actor.global_position
 	var camera_start: Vector3 = field.camera.global_position
 	var previous := Time.get_ticks_usec()
@@ -318,10 +331,9 @@ func run() -> void:
 	print("PERF_SAMPLE ", JSON.stringify(result))
 	var valid := route.has_all(["walk","chop","mine","carry","payment","camera","counter","conveyor","raid"])
 	valid = valid and not false in route.values() and peaks.draw_calls > 0 and peaks.primitives > 0
-	field.sound.stop_playback()
-	field.queue_free()
-	for i in 4: await process_frame
 	if not valid:
 		stop("Rendering counters or route receipts are missing")
 		return
-	quit()
+	field.set_physics_process(false)
+	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self,field)
+	field.get_window().close_requested.emit()
