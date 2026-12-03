@@ -42,6 +42,9 @@ var depot: = preload("res://field_depot.gd").new()
 var offer_floors: = {}
 var campaign_pieces := {}
 var campaign_art := {}
+const AssetDelivery = preload("res://field_asset_delivery.gd")
+var asset_delivery := AssetDelivery.new()
+var campaign_art_waiting := {}
 var campaign_layout_level := 0
 var campaign_pending: Array = []
 var exit_required: = {}
@@ -301,6 +304,7 @@ func _ready() -> void :
 		campaign_pending.append_array(Progress.Levels.purchase_keys(id))
 	for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/station_kit/catalog.json")).items:
 		campaign_art[entry.id] = entry.asset
+	asset_delivery.available(AssetDelivery.EXPANDED_CAMP, AssetDelivery.CAMP_PROBE)
 	camp_layout.layout_changed.connect(_rebuild_campaign_pads)
 	_rebuild_campaign_pads()
 	settlement_loop.sync_second_survivor()
@@ -893,6 +897,11 @@ func toggle_nearest_gate() -> void :
 func _physics_process(dt: float) -> void :
 	playground_reset_time = maxf(0.0, playground_reset_time - dt)
 	if not field_ready: return
+	if not campaign_art_waiting.is_empty() and asset_delivery.available(AssetDelivery.EXPANDED_CAMP, AssetDelivery.CAMP_PROBE):
+		for id: String in campaign_art_waiting.keys():
+			campaign_art_waiting.erase(id)
+			campaign_pieces.erase(id)
+			_present_paid_project(id)
 	character_motion.clear_pose()
 	fuel_salvage.clear_pose()
 	gait_motor.clear_hit_pose(hero_model)
@@ -1328,6 +1337,7 @@ func _step_receivers(action_id: Variant = null) -> void :
 		carry.visit(selected)
 
 func _can_fund_vehicle_offer(id: String) -> bool:
+	if not snow_truck.initialized: return false
 	if id == Progress.GARAGE and not snow_truck.can_build(): return false
 	var bill: = inventory.remaining(id)
 	for kind: String in bill:
@@ -1474,6 +1484,8 @@ func _refresh_hud_field(danger: bool) -> void :
 
 func build_hint(id: String) -> String:
 	var title: String = Progress.TITLES.get(id, Progress.Levels.offer_definition(id).get("title","Camp works"))
+	if id in [Progress.GARAGE, Progress.TRUCK] and not snow_truck.initialized:
+		return "Snow vehicle assets are being prepared."
 	if id == Progress.GARAGE and not snow_truck.can_build(): return "Clear the garage site in Camp Layout."
 	var due: = inventory.remaining(id)
 	if id in inventory.Transform.OFFERS and inventory.offer_open(id):
@@ -1525,6 +1537,7 @@ func owl_contact(wolf, at: Vector3) -> bool:
 # A later Compass layout can replace this without migrating any payment receipt.
 func _rebuild_campaign_pads() -> void:
 	campaign_layout_level = int(inventory.settlement.level)
+	campaign_art_waiting.clear()
 	for id: String in campaign_pending:
 		if not offer_floors.has(id): continue
 		carry.receivers.erase(id)
@@ -1598,6 +1611,14 @@ func _present_paid_project(id: String) -> void:
 		mark.price.hide()
 		mark.set_fill(1.0)
 		campaign_pieces[id] = mark
+		return
+	if assets.any(func(asset): return asset != "pad_stock" and not ResourceLoader.exists(String(campaign_art[asset]))):
+		# Keep the real payment marker and receipt available while Play supplies
+		# the optional finished asset. The final mesh fits inside this pad.
+		mark.price.hide()
+		mark.set_fill(1.0)
+		campaign_pieces[id] = mark
+		campaign_art_waiting[id] = true
 		return
 	var piece := Node3D.new()
 	piece.name = row.visible_piece.id

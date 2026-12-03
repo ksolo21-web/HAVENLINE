@@ -1,0 +1,148 @@
+{
+  "commit": "0bbeea08077ca34fd3ea276f3b0074dd56fb4b46",
+  "device": {
+    "supportedAbis": [
+      "arm64-v8a"
+    ],
+    "supportedLocales": [
+      "en"
+    ],
+    "screenDensity": 420,
+    "sdkVersion": 36
+  },
+  "base_download_cap_bytes": 200000000,
+  "modules": {
+    "base": {
+      "aab_payload_bytes": 182468415,
+      "aab_compressed_bytes": 119252784,
+      "audit_proxy_bytes": 111656935,
+      "bundletool_download_bytes": {
+        "min": 119336479,
+        "max": 119336479
+      }
+    },
+    "field_core": {
+      "aab_payload_bytes": 148532923,
+      "aab_compressed_bytes": 144589418,
+      "audit_proxy_bytes": 133849583,
+      "bundletool_download_bytes": {
+        "min": 144618888,
+        "max": 144618888
+      }
+    },
+    "expanded_camp": {
+      "aab_payload_bytes": 118694,
+      "aab_compressed_bytes": 113817,
+      "audit_proxy_bytes": 28175167,
+      "bundletool_download_bytes": {
+        "min": 117259,
+        "max": 117259
+      }
+    },
+    "snow_vehicles": {
+      "aab_payload_bytes": 22600616,
+      "aab_compressed_bytes": 22456460,
+      "audit_proxy_bytes": 22598198,
+      "bundletool_download_bytes": {
+        "min": 22459899,
+        "max": 22459899
+      }
+    }
+  },
+  "bundletool_install_time_download_bytes": {
+    "min": 263955367,
+    "max": 263955367
+  },
+  "base_below_download_cap": true,
+  "install_time_sparse_manifest_verified": {
+    "resource_count": 842,
+    "resource_bytes": 251167567
+  },
+  "aliases": [
+    {
+      "canonical_import": "assets/conveyors/Meshy/straight_Meshy_straight.jpg.import",
+      "alias_import": "assets/conveyors/Meshy/corner_Meshy_straight.jpg.import",
+      "sha256": "5f2e6494f4296250e2117d196130d2916f64a06fd0ceeff086a3f8a62129f758",
+      "deduplicated_resource_bytes": 2104692
+    },
+    {
+      "canonical_import": "assets/customer_counter/canonical_counter_CanonicalCounterPaint.jpg.import",
+      "alias_import": "assets/customer_counter/self_service_counter_CanonicalCounterPaint.jpg.import",
+      "sha256": "55e3a2ba9fc8b9f8191226006f5d2b993ff42e94c608aa863f25e850d688444b",
+      "deduplicated_resource_bytes": 299562
+    },
+    {
+      "canonical_import": "assets/shore_workshops/dressed_block_0.jpg.import",
+      "alias_import": "assets/shore_workshops/finished_planks_0.jpg.import",
+      "sha256": "8fcc714ef75065a230aa3b434ec9833acc952f15781c7bd30a5249ce002ade4c",
+      "deduplicated_resource_bytes": 248108
+    },
+    {
+      "canonical_import": "assets/shore_workshops/dressed_block_0.jpg.import",
+      "alias_import": "assets/paid_workshops/quarry_spindle_0.jpg.import",
+      "sha256": "8fcc714ef75065a230aa3b434ec9833acc952f15781c7bd30a5249ce002ade4c",
+      "deduplicated_resource_bytes": 248108
+    },
+    {
+      "canonical_import": "assets/shore_workshops/dressed_block_0.jpg.import",
+      "alias_import": "assets/shore_workshops/shore_quarry_drill_0.jpg.import",
+      "sha256": "8fcc714ef75065a230aa3b434ec9833acc952f15781c7bd30a5249ce002ade4c",
+      "deduplicated_resource_bytes": 248108
+    },
+    {
+      "canonical_import": "assets/shore_workshops/dressed_block_0.jpg.import",
+      "alias_import": "assets/shore_workshops/shore_saw_bench_0.jpg.import",
+      "sha256": "8fcc714ef75065a230aa3b434ec9833acc952f15781c7bd30a5249ce002ade4c",
+      "deduplicated_resource_bytes": 248108
+    },
+    {
+      "canonical_import": "assets/field_world/eastern_watchtower_0.jpg.import",
+      "alias_import": "assets/field_world/tower_bolt_0.jpg.import",
+      "sha256": "ceea34cadf38e6038c0fc5d07850d8c24466de4cc56171771df671575717ca5d",
+      "deduplicated_resource_bytes": 170936
+    },
+    {
+      "canonical_import": "assets/field_world/eastern_watchtower_0.jpg.import",
+      "alias_import": "assets/field_world/tower_launcher_0.jpg.import",
+      "sha256": "ceea34cadf38e6038c0fc5d07850d8c24466de4cc56171771df671575717ca5d",
+      "deduplicated_resource_bytes": 170936
+    }
+  ],
+  "hosted_run_id": 47144091617,
+  "project_tree": "13cb797dfc5b6d05dcf5047fc4124a7323995583",
+  "offline_pack_boots": [
+    {
+      "failures": [],
+      "owned": false,
+      "requests": [
+        "expanded_camp"
+      ]
+    },
+    {
+      "failures": [],
+      "owned": true,
+      "requests": [
+        "snow_vehicles",
+        "expanded_camp"
+      ]
+    }
+  ],
+  "offline_level_1_completion": {
+    "phases_passed": [
+      "partial",
+      "finish",
+      "verify"
+    ],
+    "phases_failed": [],
+    "engine_diagnostics": 0,
+    "paid_offers": 9,
+    "consumed_bundles": {
+      "wood": 106,
+      "stone": 42,
+      "meat": 9
+    },
+    "simulated_seconds": 377.14,
+    "reopened_campaign_level": 2,
+    "historical_source_commit": "4dc354375e2d4be43dabb976a58c209e240ca08b"
+  }
+}

@@ -1,0 +1,78 @@
+name: Havenline World 1 asset delivery
+
+on:
+  pull_request:
+    paths:
+      - 'HavenlineLevel1/field_asset_delivery.gd'
+      - 'tools/havenline/level1/android/asset_delivery.py'
+      - 'tools/havenline/level1/android/audit_pad_dependencies.gd'
+      - 'tools/havenline/level1/android/build_release_aab.sh'
+      - 'tools/havenline/level1/android/configure_asset_delivery.py'
+      - 'tools/havenline/level1/android/measure_asset_delivery.py'
+      - 'tools/havenline/level1/android/qa_asset_packs.gd'
+      - 'tools/havenline/level1/android/test_asset_delivery.py'
+      - '.github/workflows/havenline-w1-asset-delivery.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: w1-pad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned Android build tools
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          manager="$(find "$sdk_root/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -n 1)"
+          test -x "$manager"
+          "$manager" --sdk_root="$sdk_root" 'platforms;android-36' 'build-tools;36.1.0' 'ndk;29.0.14206865' >/dev/null 2>&1
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+      - name: Install verified Godot and bundletool
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base='https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable'
+          curl -fLsS --retry 3 "$base/Godot_v4.7.2-stable_linux.x86_64.zip" -o engine.zip
+          curl -fLsS --retry 3 "$base/Godot_v4.7.2-stable_export_templates.tpz" -o templates.tpz
+          echo '9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  engine.zip' | sha512sum -c -
+          echo 'ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079  templates.tpz' | sha512sum -c -
+          unzip -q engine.zip
+          install -m755 Godot_v4.7.2-stable_linux.x86_64 godot
+          mkdir -p godot-pad-template
+          unzip -jq templates.tpz templates/android_source.zip templates/version.txt -d godot-pad-template
+          curl -fLsS --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o bundletool.jar
+          echo 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  bundletool.jar' | sha256sum -c -
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify alias and existing Android verifier tests
+        run: env -i PATH="$PATH" python3 -m unittest discover -s tools/havenline/level1
+      - name: Build and measure private AAB
+        run: |
+          set -euo pipefail
+          export PAD_TEMPLATE_DIR="$RUNNER_TEMP/godot-pad-template"
+          export BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
+          bash tools/havenline/level1/android/build_release_aab.sh
+      - name: Upload measurement and dependency receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: world1-asset-delivery-evidence
+          path: |
+            ${{ runner.temp }}/havenline-pad/reports/*.md
+            ${{ runner.temp }}/havenline-pad/reports/*.json
+          if-no-files-found: ignore
+          retention-days: 14
