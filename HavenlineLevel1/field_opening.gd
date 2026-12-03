@@ -1139,7 +1139,7 @@ func _landed(kind: String, dest: String) -> void :
 			present_character_contact(&"deposit", depot.apron.global_position)
 		_:
 			var at: Vector3 = carry.receivers[dest].global_position
-			var spend_sound: String = {"planks": "wood", "blocks": "stone"}.get(kind, kind)
+			var spend_sound: String = {"planks": "wood", "blocks": "stone", "fuel": "stone", "rubber": "stone"}.get(kind, kind)
 			_event("spend_" + spend_sound, at)
 
 

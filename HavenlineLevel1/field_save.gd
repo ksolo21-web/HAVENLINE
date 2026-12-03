@@ -179,7 +179,8 @@ func _read(inventory: Inventory, path: String, verified_revision := "", decode_l
 		return {"version":version}
 	var next := Inventory.new()
 	if not next.configure(inventory.configured_costs) or not next.restore(data): return {}
-	return {"state":next.snapshot(), "revision":envelope.sha256, "version":version}
+	return {"state":next.snapshot(), "revision":envelope.sha256, "version":version,
+		"retired_locked_vehicles":next.retired_locked_vehicles}
 
 # Under the process claim, publish a byte-for-byte verified copy via rename.
 # An abandoned internal stage is never opened for truncation through a link.
@@ -294,7 +295,7 @@ func load_into(inventory: Inventory) -> Error:
 		if result != OK or _backup_read_only: return result
 		current = _read(inventory,path,"",false)
 		if not current.has("state"): return ERR_FILE_CORRUPT
-	if current.version == 17:
+	if current.version == 17 or current.get("retired_locked_vehicles", false):
 		# Publish under the usual writer lock using the original file digest.
 		# A failed or competing write leaves the caller and old file intact.
 		var migrated := Inventory.new()
@@ -307,6 +308,8 @@ func load_into(inventory: Inventory) -> Error:
 			revision = prior_revision
 			return result
 		if not inventory.restore(current.state): return ERR_FILE_CORRUPT
+		if current.get("retired_locked_vehicles", false):
+			print("Removed locked vehicle ownership and payment receipts from the saved camp.")
 		if recovery_outcome.is_empty(): recovery_outcome = "loaded"
 		return OK
 	if not inventory.restore(current.state):

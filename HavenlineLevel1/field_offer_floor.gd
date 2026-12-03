@@ -15,7 +15,7 @@ var payment_focus := false
 var worker_payment_focus := false
 
 func install(environment, id: String, at: Vector3) -> void:
-	install_custom(environment,id,at,Progress.TITLES[id],Progress.offers({})[id].keys())
+	install_custom(environment,id,at,Progress.TITLES[id],Progress.Levels.campaign_offers()[id].keys())
 	_install_glyph(id)
 
 func install_custom(environment, id:String, at:Vector3, caption:String, kinds:Array) -> void:
