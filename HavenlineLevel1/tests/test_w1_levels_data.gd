@@ -1,5 +1,6 @@
 extends SceneTree
 const Registry = preload("res://levels/level_registry.gd")
+const Clock = preload("res://field_raid_director.gd")
 const Materials := ["wood", "stone", "meat", "planks", "blocks"]
 const Bills := [
 	[106,42,9,0,0], [93,77,22,0,0], [95,73,30,0,0], [94,84,34,2,2], [111,83,34,6,4],
@@ -12,7 +13,26 @@ func check(ok: bool, label: String) -> void:
 		failures += 1
 		push_error(label)
 
+func check_raid_rules() -> void:
+	var clock := Clock.new()
+	var entrance := func(): return "gate-south"
+	check(clock.advance(2400.0, false, true, entrance).is_empty() and clock.seconds_left == 1200.0, "Unarmed raid clock stays at the first delay")
+	check(clock.advance(1199.0, true, true, entrance).is_empty(), "No early warning")
+	check(clock.advance(1.0, true, true, entrance) == "warning" and clock.seconds_left == 300.0, "First warning after 1200 s")
+	check(not clock.damage("cooker", 1), "Warning cannot damage camp")
+	check(clock.advance(300.0,true,true,entrance) == "launch", "Full five-minute warning")
+	clock.begin_attack()
+	check(clock.hp("gate-south") == 26 and clock.hp("gate-east") == 26, "Both gates retain 26 HP")
+	check(clock.damage("cooker",1) and clock.repair_bill("cooker") == {"wood":1,"stone":1}, "Light damage always costs both ingredients")
+	check(clock.damage("cooker",5) and clock.repair_bill("cooker") == {"wood":1,"stone":1}, "Cooker partial repair rounds up per ingredient")
+	check(clock.damage("cooker",22) and clock.repair_bill("cooker") == {"wood":12,"stone":8}, "Destroyed cooker rebuys at its actual purchase bill")
+	clock.end_attack(false,2400.0)
+	var restored := Clock.new()
+	check(restored.restore(clock.snapshot()) and restored.seconds_left == 2400.0, "Quiet gap restored without redrawing")
+	check(restored.advance(2399.0,true,true,entrance).is_empty() and restored.advance(1.0,true,true,entrance) == "warning", "Quiet gap measured in simulation seconds")
+
 func _initialize() -> void:
+	check_raid_rules()
 	var canonical: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/world1_l01_l10.json"))
 	var total := 0
 	var minutes := 0.0
