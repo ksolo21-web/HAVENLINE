@@ -294,6 +294,10 @@ def content_issues(layout, level):
                     issues.append(diagnostic("derived_anchor", [id], "pending anchor does not match its candidate pad"))
     else:
         expected = level["source_paid_ids"]
+    if number == 1:
+        if set(level["worksite_paid_ids"]) != {"survivor_plot", "owl_roost"}:
+            issues.append(diagnostic("source_paid_ids", [], "authored L1 worksites are missing"))
+        expected += level["worksite_paid_ids"]
     for id in expected:
         candidates = [row for row in layout["paid_ids"].values() if row["loader_id"] == id] if number == 1 else [level["paid_ids"].get(f"L{number:02}/{id}")]
         if len(candidates) == 0 or any(not row for row in candidates):
