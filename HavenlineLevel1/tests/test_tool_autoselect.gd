@@ -23,13 +23,17 @@ func run() -> void:
 	var game = Opening.instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
-	check(game.character_kit.ready, "character kit bound sockets and action clips")
+	check(game.character_kit.ready, "character kit bound the tall rig and shared locomotion")
 	check(is_instance_valid(game.resource_rock), "stone node is in the level")
-	var chop := StringName("l1_actions/chop")
-	var mine := StringName("l1_actions/mine")
-	check(game.character_kit._player.has_animation(chop) and game.character_kit._player.has_animation(mine), "chop and mine clips are on the rig")
-	check(game.character_kit._palm_l != null and game.character_kit._palm_r != null, "both palm sockets exist")
-	check(game.character_kit._palm_l.bone_name == "L_Hand" and game.character_kit._palm_r.bone_name == "R_Hand", "sockets are on the existing hand bones")
+	var kit = game.character_kit
+	var motion = kit._motion
+	check(game.opening_character_scene().resource_path.ends_with("/Character1CoatA190.glb"), "rehearsal uses the approved C1 scene")
+	check(kit.locomotion.current == "idle", "tall rig binds the idle gait")
+	check(motion.rig != null and motion.arms.size() == 2
+		and motion.rig.get_bone_name(motion.arms[0][2]) == "Hand.L"
+		and motion.rig.get_bone_name(motion.arms[1][2]) == "Hand.R",
+		"procedural harvest binds the tall rig hands")
+	check(is_equal_approx(game.actor_collider.shape.height, 1.90), "rehearsal uses the 1.90 m actor capsule")
 
 	game.actor.position = Vector3(-0.52, 0, 6)
 	face(game.actor, Vector3.LEFT)
@@ -38,7 +42,9 @@ func run() -> void:
 	check(game.active_tool() == "axe", "auto-select equips the axe at the tree")
 	game.request_tree_contact()
 	check(game.resource_tree.strikes == 1, "chop contact reaches the tree")
-	check(game.active_tool() == "axe" and game.character_kit.action == "chop", "chop state is the two-handed axe")
+	game._step_character(1.0 / 60.0, 0.0)
+	check(game.active_tool() == "axe" and kit.action == "chop" and motion.action == &"chop"
+		and kit._axe.visible and not kit._pick.visible, "chop poses the tall rig with the visible two-handed axe")
 
 	game.actor.position = game.resource_rock.global_position + Vector3(1.1, 0, 0)
 	face(game.actor, Vector3.LEFT)
@@ -50,7 +56,9 @@ func run() -> void:
 	check(game.active_tool() == "pickaxe", "auto-select equips the pickaxe at the rock")
 	game.request_rock_contact()
 	check(game.resource_rock.strikes == 1 and game.resource_rock.phase == "seated", "first mine strike counts and leaves the rock")
-	check(game.character_kit.action == "mine" and game.active_tool() == "pickaxe", "mine state is the two-handed pickaxe")
+	game._step_character(1.0 / 60.0, 0.0)
+	check(kit.action == "mine" and motion.action == &"mine" and game.active_tool() == "pickaxe"
+		and kit._pick.visible and not kit._axe.visible, "mine poses the tall rig with the visible two-handed pickaxe")
 	check(game.ledger.stock.wood == 0, "mining does not grant wood")
 	print("Tool autoselect checks: ", checks, ", failures: ", failures)
 	quit(0 if failures == 0 else 1)

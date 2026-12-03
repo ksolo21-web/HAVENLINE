@@ -2,12 +2,10 @@ extends RefCounted
 const Loader = preload("res://levels/level_loader.gd")
 const LevelDef = preload("res://levels/level_def.gd")
 const WORLD_01 := ["w1_l01.json", "w1_l02.json", "w1_l03.json", "w1_l04.json", "w1_l05.json", "w1_l06.json", "w1_l07.json", "w1_l08.json", "w1_l09.json", "w1_l10.json"]
-const VEHICLE_UNLOCK_LEVEL := 27
+const VehiclePolicy = preload("res://levels/vehicle_policy.gd")
+const VEHICLE_UNLOCK_LEVEL := VehiclePolicy.UNLOCK_LEVEL
+const VEHICLE_BILLS := VehiclePolicy.BILLS
 const SECOND_SURVIVOR_KEY := "world_01/6/survivor_recruit"
-const VEHICLE_BILLS := {
-	"snow_garage":{"wood":30,"stone":20,"planks":12,"blocks":8},
-	"snow_truck":{"metal":32,"fuel":24,"rubber":24,"coal":12}
-}
 static var _campaign_offers := {}
 static var _campaign_prerequisites := {}
 static var _unlock_levels := {}

@@ -6,6 +6,7 @@ const WORLD := "world_01"
 const LEVELS_PER_WORLD := 50
 const CAMPAIGN_LEVELS := 500
 const Kinds = preload("res://field_resource_kinds.gd")
+const VehiclePolicy = preload("res://levels/vehicle_policy.gd")
 
 static func _whole(value: Variant) -> bool:
 	return value is int or (value is float and is_finite(value) and floor(value) == value)
@@ -16,12 +17,12 @@ static func _ordinal(value: Variant, maximum: int) -> bool:
 static func _strings(value: Variant) -> bool:
 	return value is Array and value.all(func(item): return item is String and not item.is_empty())
 
-static func _bill(value: Variant, path: String, errors: PackedStringArray) -> void:
+static func _bill(value: Variant, path: String, errors: PackedStringArray, future_materials: Dictionary = {}) -> void:
 	if not value is Dictionary or value.is_empty():
 		errors.append(path + ": nonempty bill required")
 		return
 	for kind in value:
-		if not Kinds.DEFS.has(kind):
+		if not Kinds.DEFS.has(kind) and not future_materials.has(kind):
 			errors.append("%s.%s: unknown resource kind" % [path, kind])
 		elif not _whole(value[kind]) or value[kind] <= 0:
 			errors.append("%s.%s: positive integer required" % [path, kind])
@@ -66,7 +67,9 @@ static func validate(data: Variant, earlier_offers: Dictionary = {}) -> PackedSt
 		path += "." + row.id
 		if graph.has(row.id): errors.append(path + ": duplicate id")
 		if not row.get("title") is String or row.title.is_empty(): errors.append(path + ".title: nonempty string required")
-		_bill(row.get("bill"), path + ".bill", errors)
+		# Later vehicle policy may name materials absent from the live World 1 inventory.
+		var future_materials: Dictionary = VehiclePolicy.BILLS.get(row.id, {}) if row.get("unlock_level") == VehiclePolicy.UNLOCK_LEVEL else {}
+		_bill(row.get("bill"), path + ".bill", errors, future_materials)
 		if not _ordinal(row.get("unlock_level"), CAMPAIGN_LEVELS): errors.append(path + ".unlock_level: expected 1 through 500")
 		if not _strings(row.get("prerequisites")):
 			errors.append(path + ".prerequisites: string array required")

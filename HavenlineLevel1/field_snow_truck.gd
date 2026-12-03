@@ -119,11 +119,8 @@ func _install_when_available() -> void:
 	collision_probe.shape = shape
 	collision_probe.collision_mask = body.collision_mask
 	collision_probe.exclude = [body.get_rid(),world.actor.get_rid()]
-	var player_shape := CapsuleShape3D.new()
-	player_shape.height = 1.32
-	player_shape.radius = float(world.layout.actor_radius)
 	eject_probe = PhysicsShapeQueryParameters3D.new()
-	eject_probe.shape = player_shape
+	eject_probe.shape = world.actor_collider.shape
 	eject_probe.collision_mask = 1
 	eject_probe.exclude = collision_probe.exclude
 	art = Art.truck()
@@ -316,7 +313,7 @@ func _exit_position() -> Vector3:
 		var feet: Vector3 = body.to_global(offset)
 		if world.field_env.is_inside_camp(feet) != inside: continue
 		if world.river and not world.river.is_dry(Vector2(feet.x,feet.z),float(world.layout.actor_radius)): continue
-		eject_probe.transform = Transform3D(Basis.IDENTITY,feet+Vector3.UP*.85)
+		eject_probe.transform = Transform3D(world.actor.global_basis, feet) * world.actor_collider.transform
 		if world.get_world_3d().direct_space_state.intersect_shape(eject_probe,1).is_empty():
 			return feet
 	return world.lifecycle.safe_start()

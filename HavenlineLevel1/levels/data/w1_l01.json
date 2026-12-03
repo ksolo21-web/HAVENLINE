@@ -199,26 +199,30 @@
       "id": "snow_garage",
       "title": "Build snow garage",
       "bill": {
-        "wood": 18,
-        "stone": 12
+        "wood": 30,
+        "stone": 20,
+        "planks": 12,
+        "blocks": 8
       },
       "prerequisites": [
         "expansion_2",
         "storage_meat"
       ],
-      "unlock_level": 10
+      "unlock_level": 27
     },
     {
       "id": "snow_truck",
       "title": "Buy snow truck",
       "bill": {
-        "wood": 24,
-        "stone": 16
+        "metal": 32,
+        "fuel": 24,
+        "rubber": 24,
+        "coal": 12
       },
       "prerequisites": [
         "snow_garage"
       ],
-      "unlock_level": 10
+      "unlock_level": 27
     }
   ],
   "pad_anchors": {
