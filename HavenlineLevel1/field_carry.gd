@@ -350,7 +350,7 @@ func _available(kind: String, where: String) -> int:
 		var incoming := int(transfer_incoming.get(kind, 0)) if where == HAND else 0
 		return maxi(0, int(counts[kind]) - _outstanding(kind, where, true) - incoming)
 	var pending_pickups: = _outstanding(kind, HAND, false) if where == HAND else 0
-	return maxi(0, int(counts[kind]) - _outstanding(kind, where, true) - pending_pickups)
+	return maxi(0, int(counts.get(kind, 0)) - _outstanding(kind, where, true) - pending_pickups)
 
 func _departure_room() -> int:
 	var occupied: = 0
@@ -574,7 +574,7 @@ func contribute(id: String) -> bool:
 	if cooldown > 0 or not receivers.has(id) or not inventory.offer_open(id):
 		return false
 	var needs: = inventory.remaining(id)
-	for kind: String in Inventory.KINDS + inventory.Settlement.HAND_PRODUCTS.keys():
+	for kind: String in Inventory.PAYMENT_KINDS + inventory.Settlement.HAND_PRODUCTS.keys():
 		if needs.get(kind, 0) <= _outstanding(kind, id, false):
 			continue
 		for origin: String in [HAND, STOCK]:
@@ -585,6 +585,12 @@ func contribute(id: String) -> bool:
 	return false
 
 func _send(kind: String, source: String, dest: String, dest_index: int, amount: = 1) -> bool:
+	if kind == "rubber":
+		# Late vehicle tender has no physical carry piece in this build.
+		if not inventory.payment(dest, kind, source == STOCK, amount): return false
+		cooldown = PAYMENT_INTERVAL
+		_payment_landed(kind, dest)
+		return true
 	if _departure_room() <= 0: return false
 	var unit: = _take_flight(kind)
 	if not unit:
@@ -715,11 +721,13 @@ func _land(flight: Dictionary) -> void :
 		return
 	var accepted: = inventory.payment(dest, kind, flight.from == STOCK, flight.units)
 	sync(true)
-	if accepted:
-		inventory_changed.emit()
-		unit_landed.emit(kind, dest)
-		if dest not in [HAND, STOCK] and inventory.complete(dest):
-			purchase_completed.emit(dest)
+	if accepted: _payment_landed(kind, dest)
+
+func _payment_landed(kind: String, dest: String) -> void:
+	inventory_changed.emit()
+	unit_landed.emit(kind, dest)
+	if dest not in [HAND, STOCK] and inventory.complete(dest):
+		purchase_completed.emit(dest)
 
 func available_to_station(kind: String) -> int:
 	return _available(kind, HAND)
@@ -797,6 +805,7 @@ func gesture_window(flight: Dictionary) -> Vector2:
 
 func _can_send_from_shelf(kind: String) -> bool:
 	if not inventory.storage_open(kind): return false
+	if kind == "rubber": return true
 	if kind in inventory.Settlement.HAND_PRODUCTS: return product_shelf_position.is_valid()
 	return storage_anchors.has(kind)
 
@@ -811,7 +820,7 @@ func _plan_visit(dest: String) -> void :
 	if not work and dest != STOCK and not inventory.offer_open(dest): return
 	var needs: = inventory.remaining(dest) if not work and dest != STOCK else {}
 	var kinds: Array = Inventory.KINDS
-	if not work and dest != STOCK: kinds = kinds + inventory.Settlement.HAND_PRODUCTS.keys()
+	if not work and dest != STOCK: kinds = Inventory.PAYMENT_KINDS + inventory.Settlement.HAND_PRODUCTS.keys()
 	for kind: String in kinds:
 		var available: = _available(kind, HAND)
 		var due: = available

@@ -738,7 +738,7 @@ func cost_row(parent: Node3D, kinds: Array, z: float) -> Node3D:
 			glyph.region = Rect2((index % 4) * side, floori(index / 4.0) * side, side, side)
 			icon.texture = glyph
 		else:
-			icon.texture = preload("res://field_hud.gd").MATERIAL_ICONS[kind]
+			icon.texture = preload("res://field_hud.gd").MATERIAL_ICONS.get(kind)
 		icon.pixel_size = 0.0046
 		icon.position.x = center - 0.17
 		icon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -751,7 +751,9 @@ func cost_row(parent: Node3D, kinds: Array, z: float) -> Node3D:
 func show_costs(row: Node3D, due: Dictionary) -> void :
 	for kind in due:
 		var number: = row.get_node_or_null(NodePath(kind)) as Label3D
-		if number: number.text = str(int(due[kind]) if kind in ["planks", "blocks"] else Progress.units(due[kind]))
+		if number:
+			var units: int = int(due[kind]) if Progress.Kinds.form(kind) in ["piece", "unit"] else Progress.units(due[kind])
+			number.text = str(units) if preload("res://field_hud.gd").MATERIAL_ICONS.has(kind) or kind in ["planks", "blocks"] else "%d %s" % [units, Progress.Kinds.label(kind).to_lower()]
 
 func install_payment(anchor: Node3D, upgrade: bool) -> void :
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DONOR + "build_inlay.json"))

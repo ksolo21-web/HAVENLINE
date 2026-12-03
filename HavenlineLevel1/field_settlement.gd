@@ -23,6 +23,8 @@ const VEHICLE := {"hp":0,"park":[],"wreck":"","cargo":{},"salvage":{},"lost":{},
 const TRUCK_QUOTE_STANDARD := "standard"
 const TRUCK_QUOTE_AUTOMATED := "automated"
 const Levels = preload("res://levels/level_registry.gd")
+const WORLD_ONE_SAVE_LEVELS := 50
+const RETIRED_VEHICLE := "retired_vehicle"
 const SECOND_CREW := {"id":"camp_hauler", "hp":Crew.SURVIVOR_HP, "job":"collect", "carry_token":"", "receipts":[]}
 const CAMPAIGN := {"start_served":0, "next_order_in":0.0, "crew2":{}}
 const L1_EXIT := ["center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat",
@@ -118,7 +120,7 @@ static func from_pre_market(previous: Variant) -> Variant:
 
 static func vehicle_total(state: Dictionary, kind: String) -> int:
 	var vehicle: Dictionary = state.get("vehicle", {})
-	var total := 0
+	var total := int(state.get(RETIRED_VEHICLE, {}).get("cargo", {}).get(kind, 0))
 	for bucket: String in ["cargo","salvage","lost","spent"]:
 		total += int(vehicle.get(bucket, {}).get(kind, 0))
 	return total
@@ -132,7 +134,7 @@ static func _vehicle_valid(vehicle: Variant) -> bool:
 	for bucket: String in ["cargo","salvage","lost","spent"]:
 		if not vehicle[bucket] is Dictionary: return false
 		for kind in vehicle[bucket]:
-			if kind not in CARGO_KINDS or not _count(vehicle[bucket][kind]): return false
+			if (kind not in CARGO_KINDS and not (kind == "rubber" and bucket == "spent")) or not _count(vehicle[bucket][kind]): return false
 	if vehicle.purchases == 0:
 		return vehicle.hp == 0 and vehicle.wreck == "" and vehicle.park.is_empty() and ["cargo","salvage","lost","spent"].all(func(bucket): return vehicle[bucket].is_empty())
 	if vehicle.wreck != "":
@@ -141,6 +143,18 @@ static func _vehicle_valid(vehicle: Variant) -> bool:
 
 static func _count(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value == int(value) and value >= 0
+
+static func _retired_vehicle_valid(account: Variant) -> bool:
+	if not account is Dictionary or account.size() != 2: return false
+	for bucket in ["tender", "cargo"]:
+		if not account.get(bucket) is Dictionary: return false
+		for kind in account[bucket]:
+			# Archived payments may include crafted materials; cargo also records
+			# goods, cash, and material spent maintaining the previous vehicle.
+			if (kind not in CARGO_KINDS and kind != "rubber") or not _count(account[bucket][kind]):
+				return false
+			if bucket == "tender" and kind in ["meal", "money"]: return false
+	return not account.tender.is_empty() or not account.cargo.is_empty()
 
 static func waiting_meals(state: Dictionary) -> int:
 	return Logistics.rack(state,"meat")
@@ -151,8 +165,9 @@ static func is_wood_drop(token: String) -> bool:
 	return token.begins_with("wood-") and suffix.is_valid_int() and suffix.to_int() > 0 and suffix == str(suffix.to_int())
 
 static func valid(state: Variant, paid_order: Array, credits: Dictionary, survivor_cost: int, version: int, legacy_level2 := false) -> bool:
-	if not state is Dictionary or not state.has_all(EMPTY.keys()) or state.size() != EMPTY.size() + int(state.has("campaign")):
+	if not state is Dictionary or not state.has_all(EMPTY.keys()) or state.size() != EMPTY.size() + int(state.has("campaign")) + int(state.has(RETIRED_VEHICLE)):
 		return false
+	if state.has(RETIRED_VEHICLE) and (version < 18 or not _retired_vehicle_valid(state[RETIRED_VEHICLE])): return false
 	var refinery: Variant = state.refinery
 	if not refinery is Dictionary or refinery.size() != REFINERY_EMPTY.size() or not refinery.has_all(REFINERY_EMPTY.keys()): return false
 	if not _count(refinery.batches) or not (refinery.seconds is int or refinery.seconds is float): return false
@@ -193,7 +208,7 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 		if not (kind in WORKER_LOAD or kind in Logistics.STORE or kind=="money") or not _count(state.withdrawn[kind]): return false
 	if not Logistics.valid(state,paid_order): return false
 	if state.counter_stock>0 and not "expansion_2" in paid_order:return false
-	var max_level := 2 if version < 18 else Logistics.P.WORLD_ONE_MAX_LEVEL
+	var max_level := 2 if version < 18 else WORLD_ONE_SAVE_LEVELS
 	if state.level < 1 or state.level > max_level or waiting_meals(state) < 0 or waiting_meals(state) > ROAST_RACK_CAPACITY:
 		return false
 	if not state.get("worker_load") is Dictionary or state.worker_load.size() != WORKER_LOAD.size() or not state.worker_load.has_all(WORKER_LOAD.keys()): return false
@@ -250,7 +265,9 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 static func ready_to_continue(state: Dictionary, paid_order: Array) -> bool:
 	if state.level <= 1 or not state.has("campaign"): return l1_exit(state,paid_order)
 	if not l1_exit(state,paid_order): return false
-	for ordinal in range(2, int(state.level)):
+	# Future saves must still prove all currently published exit receipts.
+	# Only the level registry can supply or unlock live campaign content.
+	for ordinal in range(2, mini(int(state.level), Levels.WORLD_01.size() + 1)):
 		var previous := Levels.by_ordinal(ordinal)
 		if previous == null or not previous.exit_conditions().paid.all(func(id): return previous.purchase_key(id) in paid_order): return false
 	return true

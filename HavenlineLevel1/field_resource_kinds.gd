@@ -60,7 +60,7 @@ const DEFS := {
 	"fuel": {"order": 6, "label": "Fuel", "category": "fuel", "form": "unit", "epoch": 2, "in_inventory": true,
 		"carryable": true, "truck_cargo": true, "truck_load_order": 11,
 		"bay": Vector3(1.15, .266, .25), "bay_label": Vector3(1.09, .71, .73),
-		"inputs": {"crude_oil": 1}},
+		"inputs": {"crude_oil": 1}, "price_order": 9, "price_word": "fuel"},
 	"crude_oil": {"order": 7, "label": "Crude oil", "category": "fuel", "form": "unit", "epoch": 3, "in_inventory": true,
 		"carryable": true, "truck_cargo": true, "truck_load_order": 10,
 		"bay": Vector3(-1.15, .266, .43), "bay_label": Vector3(-1.10, .70, .82)},
@@ -84,6 +84,10 @@ const DEFS := {
 		"planned_lane": "steel", "inputs": {"metal": 2, "coal": 1}},
 	"frame": {"order": 13, "label": "Reinforced frame", "category": "product", "form": "piece", "status": "planned", "epoch": 4,
 		"planned_lane": "frame", "inputs": {"steel": 1, "planks": 2, "blocks": 1}},
+	# The vehicle ledger recognizes this tender. Its drop and carry art are
+	# supplied with the later material rollout.
+	"rubber": {"order": 14, "label": "Rubber", "category": "raw", "form": "piece",
+		"price_order": 10, "price_word": "rubber"},
 }
 
 # ---- DERIVED (paste `derived_source()` here; validate() proves equality) ----
@@ -114,7 +118,7 @@ const BAYS := {"wood": Vector3(-1.15, .763, .25), "stone": Vector3(-1.15, .763, 
 const LABELS := {"wood": Vector3(-1.10, 1.52, .66), "stone": Vector3(-1.09, 1.52, -.36), "meat": Vector3(0, 1.60, -.73),
 	"crude_oil": Vector3(-1.10, .70, .82), "fuel": Vector3(1.09, .71, .73), "coal": Vector3(.89, 1.52, .68), "slate": Vector3(-.68, 1.60, -.73), "metal": Vector3(.68, 1.60, -.73)}
 const PACK_BAYS := {"planks": -.738, "blocks": -.246, "meal": .246, "money": .738}
-const PRICE_KINDS := ["wood", "stone", "meat", "coal", "slate", "metal", "planks", "blocks"]
+const PRICE_KINDS := ["wood", "stone", "meat", "coal", "slate", "metal", "planks", "blocks", "fuel", "rubber"]
 # ---- END DERIVED ----
 
 static func ids() -> Array:

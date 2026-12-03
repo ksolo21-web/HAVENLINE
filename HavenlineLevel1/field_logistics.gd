@@ -25,7 +25,7 @@ static func allowed(lane:String,purchases:Array,campaign:=false)->bool:
 
 static func _vehicle_output(j: Dictionary, kind: String) -> int:
 	var vehicle: Dictionary = j.get("vehicle", {})
-	var total := 0
+	var total := int(j.get("retired_vehicle", {}).get("cargo", {}).get(kind, 0))
 	for bucket: String in ["cargo","salvage","lost","spent"]:
 		total += int(vehicle.get(bucket, {}).get(kind, 0))
 	return total

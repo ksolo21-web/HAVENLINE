@@ -22,7 +22,7 @@ static func _bill(value: Variant, path: String, errors: PackedStringArray, futur
 		errors.append(path + ": nonempty bill required")
 		return
 	for kind in value:
-		if not Kinds.DEFS.has(kind) and not future_materials.has(kind):
+		if (not Kinds.DEFS.has(kind) or kind == "rubber") and not future_materials.has(kind):
 			errors.append("%s.%s: unknown resource kind" % [path, kind])
 		elif not _whole(value[kind]) or value[kind] <= 0:
 			errors.append("%s.%s: positive integer required" % [path, kind])
