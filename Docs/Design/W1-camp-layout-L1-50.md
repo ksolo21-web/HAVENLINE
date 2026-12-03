@@ -123,3 +123,23 @@ The validator uses continuous GEOS polygon clearance and connectivity. A conserv
 | L28 | 20 | gate_visual_tier_2 | 1272 | 10 walk / 2 crossing findings |
 | L29 | 20 | workshop_yard | 1334 | 10 walk / 2 crossing findings |
 | L30 | 21 | tower_visual_tier_2 | 1400 | 10 walk / 2 crossing findings |
+
+## Chunk 4 · L31–L40
+
+- Review the third generic yard, the smelter lips, kiln and cabin reservations, the shared kiln upgrade and survivors 5–6.
+- L34 `expansion_zone` expands the fenced court to X −14.00 through 16.00 and Z −13.40 through 15.00. All four outer runs move. The proposal applies `fence_segment_1` to the west segments and `fence_segment_2` to the north segment west of the service opening. The south and east gate centres become `(0,15)` and `(16,0)` and the east yard opening is at Z 9.00–12.40. The earlier garage stays at its fixed origin, inside the expanded court.
+- L37 `expansion_zone_2` extends the runs to X −16.00 through 17.00 and Z −15.00 through 22.00. It carries the respective north and west segment roles forward, moves the east-of-gate south run for `fence_segment_3`, and moves the south and east gates to `(0,22)` and `(17,0)`. The four annex rectangles for each expansion are in the JSON.
+- Confirm the connection from the storehouse to the L31 smelter. Mouth transforms reserve the ports. Q11 keeps future routing and any additional crossings open.
+
+| Level | New paid IDs | New piece or named reserve IDs | Record total | Route evidence |
+| --- | ---: | --- | ---: | --- |
+| L31 | 27 | smelter | 1496 | 12 walk / 2 crossing findings |
+| L32 | 27 | coal_kiln | 1580 | 12 walk / 2 crossing findings |
+| L33 | 27 | crew_cabin_1 | 1661 | 12 walk / 2 crossing findings |
+| L34 | 27 | expansion_zone | 1752 | 19 walk / 2 crossing findings |
+| L35 | 27 | tower_tier_4_fittings, tower_L4 | 1834 | 19 walk / 2 crossing findings |
+| L36 | 26 | coal_kiln_2, coal_kiln_2 | 1918 | 19 walk / 2 crossing findings |
+| L37 | 26 | expansion_zone_2 | 2008 | 21 walk / 2 crossing findings |
+| L38 | 27 | gate_visual_tier_3 | 2092 | 22 walk / 2 crossing findings |
+| L39 | 27 | crew_cabin_2 | 2176 | 22 walk / 2 crossing findings |
+| L40 | 26 | tower_visual_tier_3 | 2256 | 22 walk / 2 crossing findings |
