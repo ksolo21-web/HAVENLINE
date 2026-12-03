@@ -103,6 +103,24 @@ func run() -> void:
 			clear_width >= 1.40 and game.field_env.GATE_POST_HEIGHT >= 2.12)
 		measured[gate.gate_id] = {"span_m": gate.HALF_SPAN * 2.0, "open_width_m": clear_width,
 			"post_top_m": posts}
+	var largest_trunk_ratio := 0.0
+	var tested_trunks := 0
+	for row: Dictionary in game.forest.records:
+		if row.get("occupied", false): continue
+		var streamed := is_instance_valid(row.live)
+		if not streamed: game.forest._open_pine(row)
+		var trunk := game.surfaces.get(row.live, []) as Array
+		if not trunk.is_empty():
+			var scale: Vector3 = trunk[0].global_basis.get_scale()
+			largest_trunk_ratio = maxf(largest_trunk_ratio, maxf(scale.x, scale.z) / row.trunk_scale)
+			tested_trunks += 1
+		if not streamed:
+			game.unload_resource_source(row.id)
+			row.live = null
+	check("promoted trees cap trunk growth relative to each original placement",
+		tested_trunks > 100 and largest_trunk_ratio <= 1.251)
+	measured["grove_trunks"] = {"tested": tested_trunks, "max_growth": largest_trunk_ratio}
+
 	print("W1_WORLD_SCALE ", JSON.stringify({"checks": checks, "measured": measured}))
 	await Session.drain_field_audio(self, game)
 	game.queue_free()

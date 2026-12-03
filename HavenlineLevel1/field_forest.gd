@@ -22,17 +22,20 @@ func install(host: Node3D) -> void :
 	var singles: = world.get_node("ExteriorExactT01Visuals")
 	for row in placements.instances:
 		var visual: = singles.get_node(String(row.id)) as Node3D
-		records.append({"source": visual, "index": -1, "variant": int(row.variant) - 1, "transform": visual.global_transform, "live": null})
+		records.append({"source": visual, "index": -1, "variant": int(row.variant) - 1,
+			"transform": visual.global_transform, "trunk_scale": float(row.scale), "live": null})
 	var groves: = world.get_node("PeripheralSnowForest")
 	for batch: MultiMeshInstance3D in groves.find_children("*", "MultiMeshInstance3D", true, false):
 		var variant: = int(batch.get_meta("tree_variant", -1))
 		var placements_cpu: Array = batch.get_meta("tree_placements", [])
-		if variant < 0 or placements_cpu.size() != batch.multimesh.instance_count:
+		var trunk_scales: Array = batch.get_meta("tree_trunk_scales", [])
+		if variant < 0 or placements_cpu.size() != batch.multimesh.instance_count or trunk_scales.size() != placements_cpu.size():
 			push_error("Forest batch is missing authored transforms for simulation.")
 			continue
 		for i in placements_cpu.size():
 			var at: Transform3D = batch.global_transform * placements_cpu[i]
-			records.append({"source": batch, "index": i, "variant": variant, "transform": at, "live": null})
+			records.append({"source": batch, "index": i, "variant": variant,
+				"transform": at, "trunk_scale": trunk_scales[i], "live": null})
 	for row in records:
 		var p: Vector3 = row.transform.origin
 		var key: = Vector2i(roundi(p.x * 1000), roundi(p.z * 1000))
@@ -77,7 +80,8 @@ func _open_pine(row: Dictionary) -> void :
 	var scene: PackedScene = world.field_env.pine_scenes[row.variant]
 	var height: float = world.field_env.pine_shapes[row.variant].y * at.basis.get_scale().y
 	var yaw := at.basis.orthonormalized().get_euler().y
-	var tree = world.add_resource_source(row.id, "wood", Vector2(at.origin.x, at.origin.z), row.variant, scene, height, yaw)
+	var tree = world.add_resource_source(row.id, "wood", Vector2(at.origin.x, at.origin.z),
+		row.variant, scene, height, yaw, row.trunk_scale)
 	world.field_env.tint_canopy(tree)
 	row.live = tree
 	_show_pine(row, false)

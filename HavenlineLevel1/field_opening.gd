@@ -392,7 +392,8 @@ func _exit_tree() -> void :
 func load_opening_profile(_args: PackedStringArray) -> void :
 	pass
 
-func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = null, height := 0.0, yaw := 0.0) -> ResourceTreeScript:
+func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = null,
+		height := 0.0, yaw := 0.0, trunk_scale := ResourceTreeScript.TREE_SCALE) -> ResourceTreeScript:
 	var tree: = ResourceTreeScript.new()
 	tree.name = "HarvestPine"
 	tree.position = Vector3(at.x, 0, at.y)
@@ -406,7 +407,7 @@ func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = 
 	else:
 		tree.build(scene if scene else CONIFERS[variant], true, height)
 	_configure_stem(tree)
-	var trunk := tree.orbit_trunk_surface()
+	var trunk := tree.orbit_trunk_surface(trunk_scale)
 	if not trunk.is_empty(): surfaces[tree] = trunk
 	trees.append(tree)
 	lifecycle.register(source_id, "wood", tree)
@@ -438,10 +439,11 @@ func make_mineral_model(kind: String) -> Node3D:
 	part.position.y = - part.mesh.get_aabb().position.y
 	return mount
 
-func add_resource_source(id: String, kind: String, at: Vector2, variant: = 0, pine_scene: PackedScene = null, pine_height := 0.0, pine_yaw := 0.0) -> Node3D:
+func add_resource_source(id: String, kind: String, at: Vector2, variant: = 0, pine_scene: PackedScene = null,
+		pine_height := 0.0, pine_yaw := 0.0, pine_trunk_scale := ResourceTreeScript.TREE_SCALE) -> Node3D:
 	if is_instance_valid(lifecycle.loaded.get(id)): return lifecycle.loaded[id]
 	if kind == "wood":
-		return _add_pine(at, clampi(variant, 0, CONIFERS.size() - 1), id, pine_scene, pine_height, pine_yaw)
+		return _add_pine(at, clampi(variant, 0, CONIFERS.size() - 1), id, pine_scene, pine_height, pine_yaw, pine_trunk_scale)
 	if kind not in MiningResources.KINDS or id.is_empty(): return null
 	var rock: = ResourceRockScript.new()
 	rock.name = "Harvest" + kind.capitalize()

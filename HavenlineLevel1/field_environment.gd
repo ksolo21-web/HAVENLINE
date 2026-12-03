@@ -35,6 +35,7 @@ const COURTS: = [Vector4(-5, -4, 5, 4), Vector4(-5.5, -5.5, 7.5, 5), Vector4(-10
 const FENCE_DEPTH: = 0.6
 const PALISADE_HEIGHT := 2.10
 const GATE_POST_HEIGHT := 2.20
+const ORIGINAL_BANK_TRUNK_SCALE := 1.05
 var counter_center_x: = CounterLayout.CENTER_X
 var perimeter_stage: = -1
 var wall_revision: = 0
@@ -624,12 +625,14 @@ func install_woods() -> void :
 	var variant_count: int = world.CONIFERS.size()
 
 	var relocated: Array[Transform3D] = []
+	var relocated_trunks: Array[float] = []
 	for i in SEASONAL_POCKETS.size():
 		var old_root: Vector2 = SEASONAL_SOURCE_ANCHORS[i]
 		var root: Vector2 = SEASONAL_POCKETS[i]
 		var source_id: = "pine@%d,%d" % [roundi(old_root.x * 1000), roundi(old_root.y * 1000)]
 		var height: float = world.ResourceTreeScript.height_at(hash(source_id))
 		var yaw: = i * 2.39996
+		var trunk_scale: float = world.ResourceTreeScript.TREE_SCALE * (1.05 + 0.2 * fposmod(i * 0.618, 1))
 		if root != old_root:
 
 			var key: = Vector2i(roundi(root.x * 1000), roundi(root.y * 1000))
@@ -637,10 +640,11 @@ func install_woods() -> void :
 			var mesh_scale := height / pine_shapes[variant_count].y
 			var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * mesh_scale)
 			relocated.append(Transform3D(basis, Vector3(root.x, 0.0, root.y)))
+			relocated_trunks.append(trunk_scale * ORIGINAL_BANK_TRUNK_SCALE)
 		else:
 			seasonal_source_ids[source_id] = true
 			if camp_state == 0 and world.has_method("_add_pine"):
-				var stem: Node3D = world._add_pine(root, 0, source_id, null, height, yaw)
+				var stem: Node3D = world._add_pine(root, 0, source_id, null, height, yaw, trunk_scale)
 				seasonal_pines.append(stem)
 	var blocked: Array[Vector2] = []
 	if "trees" in world:
@@ -655,10 +659,13 @@ func install_woods() -> void :
 		for enemy: Node3D in world.enemies:
 			blocked.append(Vector2(enemy.position.x, enemy.position.z))
 	var transforms: = []
+	var trunk_scales: Array[Array] = []
 	for variant in pine_scenes.size():
 		transforms.append([])
+		trunk_scales.append([])
 	var occupied: Array[Vector2] = []
 	var quarry_tree: = 0
+	var initial := positions.size()
 	for i in 32:
 		var offset: = Vector2(1.35, 0).rotated(2.39996 * i)
 		var candidate: Vector2 = positions[i] + offset
@@ -667,6 +674,7 @@ func install_woods() -> void :
 	positions.append_array(FOREST_BANKS)
 	var understory_start: = positions.size()
 	positions.append_array(FOREST_UNDERSTORY)
+	var far_bank_start := positions.size()
 
 
 	for row in range(-2, 4):
@@ -693,7 +701,17 @@ func install_woods() -> void :
 		var height: float = world.ResourceTreeScript.height_at(seed)
 		var basis := Basis(Vector3.UP, i * 2.39996).scaled(Vector3.ONE * (height / pine_shapes[variant].y))
 		transforms[variant].append(Transform3D(basis, Vector3(at.x, 0, at.y)))
+		# Preserve the original contact datum for this root when its visual grows.
+		var trunk_scale := (0.72 + 0.19 * fposmod(i * 0.618, 1)) if i < initial else (0.48 + 0.19 * fposmod(i * 0.414, 1))
+		if i >= far_bank_start:
+			trunk_scale = 0.76 + 0.14 * fposmod(i * 0.618, 1)
+		elif i >= understory_start:
+			trunk_scale = 0.63 + 0.1 * fposmod(i * 0.618, 1)
+		elif i >= existing_count:
+			trunk_scale = 0.75 + 0.15 * fposmod(i * 0.618, 1)
+		trunk_scales[variant].append(trunk_scale * (ORIGINAL_BANK_TRUNK_SCALE if faces_clearing else 1.0))
 	transforms[variant_count].append_array(relocated)
+	trunk_scales[variant_count].append_array(relocated_trunks)
 	for variant in pine_scenes.size():
 		var tree := prototypes[variant]
 		var parts: Array[MeshInstance3D] = []
@@ -710,6 +728,7 @@ func install_woods() -> void :
 			grove.multimesh = multi
 			grove.set_meta("tree_variant", variant)
 			grove.set_meta("tree_placements", transforms[variant])
+			grove.set_meta("tree_trunk_scales", trunk_scales[variant])
 			parent.add_child(grove)
 		tree.free()
 

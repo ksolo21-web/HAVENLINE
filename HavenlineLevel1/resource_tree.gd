@@ -5,7 +5,6 @@ const TREE_ID := "wood-a"
 const TREE_SCALE := 0.69
 const MIN_VISUAL_HEIGHT := 4.60
 const MAX_VISUAL_HEIGHT := 5.40
-const MAX_TRUNK_GROWTH := 1.25
 const FALL_DIR := Vector3(-0.953582665, 0, -0.301131367)
 const FALL_MAX := 1.41
 const MIN_REACH := 0.52
@@ -99,7 +98,7 @@ static func height_at(seed: int) -> float:
 func visual_dimensions() -> Vector2:
 	return crown_size * visual_scale * global_basis.get_scale().abs().x
 
-func orbit_trunk_surface() -> Array:
+func orbit_trunk_surface(original_scale := TREE_SCALE) -> Array:
 	for part in visual_parts:
 		var mesh := part.mesh
 		if not mesh: continue
@@ -116,15 +115,15 @@ func orbit_trunk_surface() -> Array:
 			triangle_mesh.create_from_faces(faces)
 			trunk_cache[mesh] = triangle_mesh
 
-		# Tool queries retain the native trunk triangles and a bounded footprint.
-		# The render mesh can be taller and wider without extending harvest reach.
+		# Keep the original contact footprint so a larger canopy cannot take
+		# gathering focus from a neighboring source beyond the original reach.
 		var contact := MeshInstance3D.new()
 		contact.name = "HarvestTrunkQuery"
 		contact.mesh = mesh
 		contact.hide()
 		_pivot.add_child(contact)
 		var pose := _pivot.global_transform.affine_inverse() * part.global_transform
-		var scale_cap := minf(1.0, TREE_SCALE * MAX_TRUNK_GROWTH / visual_scale)
+		var scale_cap := minf(1.0, original_scale / visual_scale)
 		contact.transform = Transform3D(pose.basis.scaled(Vector3.ONE * scale_cap), pose.origin * scale_cap)
 		return [contact, trunk_cache[mesh]]
 	return []
