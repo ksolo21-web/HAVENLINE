@@ -1,7 +1,7 @@
 extends RefCounted
 const Loader = preload("res://levels/level_loader.gd")
 const LevelDef = preload("res://levels/level_def.gd")
-const WORLD_01 := ["w1_l01.json", "w1_l02.json", "w1_l03.json", "w1_l04.json", "w1_l05.json"]
+const WORLD_01 := ["w1_l01.json", "w1_l02.json", "w1_l03.json", "w1_l04.json", "w1_l05.json", "w1_l06.json"]
 const VEHICLE_UNLOCK_LEVEL := 27
 const VEHICLE_BILLS := {
 	"snow_garage":{"wood":30,"stone":20,"planks":12,"blocks":8},
