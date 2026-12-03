@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+# The child receives only the Android toolchain and build parameters.
+if [[ ${1:-} != --isolated ]]; then
+  : "${RUNNER_TEMP:?set a private temporary build directory}" "${JAVA_HOME:?Java 17 required}" "${ANDROID_HOME:?Android SDK required}"
+  exec env -i PATH="$PATH" HOME="$HOME" RUNNER_TEMP="$RUNNER_TEMP" JAVA_HOME="$JAVA_HOME" \
+    ANDROID_HOME="$ANDROID_HOME" GITHUB_RUN_NUMBER="${GITHUB_RUN_NUMBER:-1}" \
+    bash "$0" --isolated
+fi
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+project=HavenlineLevel1
+support=tools/havenline/level1/android
+preset="$project/export_presets.cfg"
+if git ls-files --error-unmatch -- "$preset" >/dev/null 2>&1 || [[ -e "$preset" || -L "$preset" ]]; then
+  echo 'Refusing a tracked or existing Level 1 export preset.' >&2
+  exit 1
+fi
+scratch=$(mktemp -d "$RUNNER_TEMP/level1-signing.XXXXXXXX")
+out="$RUNNER_TEMP/level1-ci"
+mkdir -p "$out/reports"
+trap 'rm -rf -- "$scratch"; rm -f -- "$preset"' EXIT
+templates="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/4.7.2.stable"
+export HOME="$scratch/home" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data" XDG_CACHE_HOME="$scratch/cache"
+mkdir -p "$HOME" "$XDG_DATA_HOME/godot/export_templates"
+ln -s "$templates" "$XDG_DATA_HOME/godot/export_templates/4.7.2.stable"
+sha=$(git rev-parse HEAD)
+[[ $GITHUB_RUN_NUMBER =~ ^[1-9][0-9]*$ ]]
+grep -Fxq 'run/main_scene="res://field_opening.tscn"' "$project/project.godot"
+cp "$support/export_presets.cfg" "$preset"
+sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/;s/^version\/name=.*/version\/name=\"0.0.0-ci+${sha:0:7}\"/" "$preset"
+godot_bin=$(command -v godot)
+python3 "$project/tools/hydrate_assets.py"
+run_engine() {
+  local step=$1
+  shift
+  # Suppress verbose tool output and all signing diagnostics; expose only stage status.
+  if ! timeout 10m "$godot_bin" --headless --audio-driver Dummy "$@" >"$scratch/engine.log" 2>&1 ||
+     grep -Eq '^(ERROR:|SCRIPT ERROR|Parse Error)' "$scratch/engine.log"; then
+    echo "$step failed (engine exit or diagnostic)." | tee -a "$out/reports/build.log"
+    return 1
+  fi
+  echo "$step passed." | tee -a "$out/reports/build.log"
+}
+run_engine import --path "$project" --editor --import --quit
+if ! python3 tools/havenline/configure_android.py --sdk "$ANDROID_HOME" --java "$JAVA_HOME" --godot "$godot_bin" > /dev/null 2>&1; then
+  echo 'Debug editor configuration failed.' >&2
+  exit 1
+fi
+# Export only the ephemeral public certificate for the signer comparison.
+"$JAVA_HOME/bin/keytool" -exportcert -alias androiddebugkey -keystore "$XDG_CONFIG_HOME/godot/havenline-review.keystore" \
+  -storepass android -file "$scratch/debug.der" >/dev/null 2>&1
+start=$SECONDS
+run_engine apk --path "$project" --export-debug 'Android CI Debug' "$out/level1.apk"
+elapsed=$((SECONDS-start))
+run_engine pack --path "$project" --export-pack 'Android CI Debug' "$scratch/review.pck"
+# A clean directory prevents fallback to the source tree.
+(cd "$scratch" && run_engine boot --main-pack "$scratch/review.pck" --fixed-fps 60 --quit-after 300)
+python3 "$support/verify_level1_apk.py" "$out/level1.apk" --project "$project" \
+  --tools "$ANDROID_HOME/build-tools/35.0.1" --cert "$scratch/debug.der" --sha "$sha" --code "$GITHUB_RUN_NUMBER" \
+  --report "$out/reports/apk-report.json" | tee "$out/reports/verify.log"
+python3 - "$out/reports/apk-report.json" "$elapsed" "$scratch/review.pck" <<'PY'
+import json, subprocess, sys
+from pathlib import Path
+path = Path(sys.argv[1])
+report = json.loads(path.read_text())
+report.update(export_seconds=int(sys.argv[2]), pack_bytes=Path(sys.argv[3]).stat().st_size,
+              boot_frames=300, godot=subprocess.check_output(["godot","--version"],text=True).strip(),
+              build_tools="35.0.1", java=subprocess.check_output(["java","--version"],text=True).splitlines()[0])
+path.write_text(json.dumps(report, indent=2) + "\n")
+PY
