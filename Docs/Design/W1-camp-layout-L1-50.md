@@ -103,3 +103,23 @@ The validator uses continuous GEOS polygon clearance and connectivity. A conserv
 | L18 | 14 | gate_visual_tier_1 | 632 | 8 walk / 2 crossing findings |
 | L19 | 14 | woodshed_2 | 676 | 9 walk / 2 crossing findings |
 | L20 | 14 | tower_visual_tier_1 | 717 | 11 walk / 2 crossing findings |
+
+## Chunk 3 · L21–L30
+
+- Review the second project yard, the slate and metal district approaches and the greenhouse, workshop and cabin slots. The dry route to the selected slate bank stays south of the world river. The metal bank is `(-110.28,80.06)` in district `[-2,0]` with five metal banks. The slate bank is `(-136.59,-34.01)` in district `[-2,-1]` with two slate banks.
+- The L27 garage adds a south fence opening from X 3.40 to 8.30. The candidate keeps the installed truck park and the reserved wagon bay. B08 flags the inherited orbit pad inside the garage footprint, plus the truck nose obstructing the garage doorway at 1.40 m clearance. Buy and retain the garage and truck at L27 in the data. A separate proposal is to move the park 0.36 m north for the doorway alone, and place the garage east of the orbit pad with its centre at X 11.36 or farther. A shifted garage would require a new south opening and a full turning and neighboring-pad check.
+- Truck route lines use the 2.36 m chassis span. They remain Q6 candidates until the route is surveyed with the loaded turning footprint. L28 begins truck effects. It does not establish a persistent cleared or built path.
+- The save test runs separate Godot processes. An earned legacy Level 2 truck loads wood and coal, closes through the game's normal save path and reopens still owned with its cargo and damage state. A funded new-purchase probe stays locked through L26 and can open at L27.
+
+| Level | New paid IDs | New piece or named reserve IDs | Record total | Route evidence |
+| --- | ---: | --- | ---: | --- |
+| L21 | 20 | storehouse_upgrade | 793 | 5 walk / 2 crossing findings |
+| L22 | 24 | survivor_4_cabin, fence_segment_3 | 865 | 5 walk / 2 crossing findings |
+| L23 | 21 | caravan_post | 928 | 5 walk / 2 crossing findings |
+| L24 | 23 | greenhouse, workshop_tier_2 | 996 | 5 walk / 2 crossing findings |
+| L25 | 21 | tower_tier_3_fittings, tower_L3 | 1060 | 5 walk / 2 crossing findings |
+| L26 | 20 | greenhouse_beds_2 | 1125 | 5 walk / 2 crossing findings |
+| L27 | 22 | snow_garage, snow_truck, caravan_wagon_bay | 1206 | 9 walk / 2 crossing findings |
+| L28 | 20 | gate_visual_tier_2 | 1272 | 10 walk / 2 crossing findings |
+| L29 | 20 | workshop_yard | 1334 | 10 walk / 2 crossing findings |
+| L30 | 21 | tower_visual_tier_2 | 1400 | 10 walk / 2 crossing findings |

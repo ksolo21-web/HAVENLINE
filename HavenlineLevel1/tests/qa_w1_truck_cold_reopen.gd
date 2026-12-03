@@ -50,6 +50,7 @@ func check_new_purchase_gate() -> void:
 	check(fresh.configure(Registry.campaign_offers()), "configure fresh campaign ledger")
 	var truck := Store.Progress.TRUCK
 	var garage := Store.Progress.GARAGE
+	check(fresh.collect("new-truck-gate-metal", "metal"), "fund a fresh truck-debit probe")
 	# Satisfy the truck's predecessor in the isolated offer-rule probe so a
 	# closed truck offer proves the level gate, independently of its garage.
 	for kind: String in fresh.costs[garage]:
@@ -57,8 +58,11 @@ func check_new_purchase_gate() -> void:
 	for level in range(1, 27):
 		fresh.settlement.level = level
 		check(not fresh.offer_open(truck), "fresh truck purchase locked at L%d" % level)
+		check(not Registry.offer_available(garage, level), "fresh garage purchase locked at L%d" % level)
 		check(not fresh.payment(truck, "metal", false), "fresh truck debit rejected at L%d" % level)
+	check(fresh.carried.metal == 1, "locked attempts preserve the funded metal")
 	fresh.settlement.level = 27
+	check(Registry.offer_available(garage, 27), "fresh garage purchase opens at L27")
 	check(fresh.offer_open(truck), "fresh truck purchase opens at L27 with its predecessor")
 
 func run() -> void:
