@@ -14,8 +14,8 @@ java_version=$(java --version)
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 project=HavenlineLevel1
-support=tools/havenline/level1/android
-preset="$project/export_presets.cfg"
+support="$root/tools/havenline/level1/android"
+preset="$root/$project/export_presets.cfg"
 if git ls-files --error-unmatch -- "$preset" >/dev/null 2>&1 || [[ -e "$preset" || -L "$preset" ]]; then
   echo 'Refusing a tracked or existing Level 1 export preset.' >&2
   exit 1
@@ -37,15 +37,37 @@ grep -Fxq 'run/main_scene="res://field_opening.tscn"' "$project/project.godot"
 cp "$support/export_presets.cfg" "$preset"
 sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/;s/^version\/name=.*/version\/name=\"0.0.0-ci+${sha:0:7}\"/" "$preset"
 godot_bin=$(command -v godot)
+# The editor ignores override.cfg during export. Stage the committed project
+# privately and preserve its authored scenes as text. Only this editor/export
+# setting changes in the staged copy; the actual checkout stays untouched.
+mkdir "$scratch/source"
+git archive "$sha" "$project" | tar -xf - -C "$scratch/source"
+cd "$scratch/source"
+cp "$preset" "$project/export_presets.cfg"
+printf '\n[editor]\nexport/convert_text_resources_to_binary=false\n' >> "$project/project.godot"
 python3 "$project/tools/hydrate_assets.py"
 run_engine() {
   local step=$1 limit=10m
   [[ $step != boot ]] || limit=90s
   shift
   # Suppress verbose tool output and all signing diagnostics; expose only stage status.
-  if ! timeout "$limit" "$godot_bin" --headless --audio-driver Dummy "$@" >"$scratch/engine.log" 2>&1 ||
-     grep -Eq '^(ERROR:|SCRIPT ERROR|Parse Error)' "$scratch/engine.log"; then
-    echo "$step failed (engine exit or diagnostic)." | tee -a "$out/reports/build.log"
+  local status=0
+  timeout "$limit" "$godot_bin" --headless --audio-driver Dummy "$@" >"$scratch/engine.log" 2>&1 || status=$?
+  if (( status != 0 )) || grep -Eq '^(ERROR:|SCRIPT ERROR|Parse Error)' "$scratch/engine.log"; then
+    python3 - "$scratch/engine.log" <<'PY_ERROR' | tee -a "$out/reports/build.log"
+# Publish only error categories and repository resource identifiers. Android
+# tools may include temporary signing paths or arguments in their raw output.
+import re, sys
+log = open(sys.argv[1], errors="replace").read()
+for line in log.splitlines():
+    if not line.startswith(("ERROR:", "SCRIPT ERROR", "Parse Error")):
+        continue
+    category = next((s for s in ("Parse Error", "Failed to load script", "Failed loading resource",
+                                 "resources still in use", "Could not", "Cannot") if s in line), "engine diagnostic")
+    paths = re.findall(r"res://[A-Za-z0-9_./-]+", line)
+    print(category, *paths)
+PY_ERROR
+    echo "$step failed (exit $status or engine diagnostic)." | tee -a "$out/reports/build.log"
     return 1
   fi
   if [[ $step == boot ]] && ! grep -Fxq CI_FRAME_300 "$scratch/engine.log"; then
@@ -55,7 +77,7 @@ run_engine() {
   echo "$step passed." | tee -a "$out/reports/build.log"
 }
 run_engine import --path "$project" --editor --import --quit
-if ! python3 tools/havenline/configure_android.py --sdk "$ANDROID_HOME" --java "$JAVA_HOME" --godot "$godot_bin" > /dev/null 2>&1; then
+if ! python3 "$root/tools/havenline/configure_android.py" --sdk "$ANDROID_HOME" --java "$JAVA_HOME" --godot "$godot_bin" > /dev/null 2>&1; then
   echo 'Debug editor configuration failed.' >&2
   exit 1
 fi

@@ -20,15 +20,15 @@ class PackageTest(unittest.TestCase):
         def field(data):
             return struct.pack("<I", len(data)) + data
         settings = b"ECFG" + struct.pack("<I", 1) + field(name) + field(struct.pack("<I", 4) + field(scene))
+        self.scenes = {"field_opening.tscn": b"[gd_scene format=3]"}
         self.files = {"assets/assets.sparsepck": b"GDPC", "assets/project.binary": settings,
-                      "assets/field_opening.tscn.remap": b'path="res://.godot/exported/field.scn"',
-                      "assets/.godot/exported/field.scn": b"scene", "lib/arm64-v8a/libgodot_android.so": b"lib"}
+                      "assets/field_opening.tscn": self.scenes["field_opening.tscn"], "lib/arm64-v8a/libgodot_android.so": b"lib"}
 
     def verify(self, levels=False):
         with ZipFile(self.apk, "w") as archive:
             for path, data in self.files.items():
                 archive.writestr(path, data)
-        return inspect(self.apk, self.manifest, self.cert, self.sha, "v", 8, levels)
+        return inspect(self.apk, self.manifest, self.cert, self.sha, "v", 8, levels, self.scenes)
 
     def test_valid(self):
         self.assertLess(self.verify()["bytes"], BUDGET)
@@ -61,6 +61,11 @@ class PackageTest(unittest.TestCase):
         self.assertTrue(self.verify(True)["level_data_required"])
 
     def test_missing_scene(self):
-        del self.files["assets/.godot/exported/field.scn"]
+        del self.files["assets/field_opening.tscn"]
         with self.assertRaises(KeyError):
+            self.verify()
+
+    def test_scene_must_match_source(self):
+        self.files["assets/field_opening.tscn"] = b"a substitute scene"
+        with self.assertRaisesRegex(ValueError, "differs from its source"):
             self.verify()

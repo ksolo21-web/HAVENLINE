@@ -41,7 +41,7 @@ def main_scene(settings):
     raise ValueError("missing main scene setting")
 
 
-def inspect(apk, manifest, certificate, expected_cert, version, code, needs_levels):
+def inspect(apk, manifest, certificate, expected_cert, version, code, needs_levels, scenes):
     size = apk.stat().st_size
     require(0 < size < BUDGET, "APK exceeds size budget or is empty")
     package = re.search(r"^package: (.+)$", manifest, re.M)
@@ -65,10 +65,8 @@ def inspect(apk, manifest, certificate, expected_cert, version, code, needs_leve
         require(archive.read("assets/assets.sparsepck")[:4] == b"GDPC", "invalid Godot pack")
         scene = "field_opening.tscn"
         require(main_scene(archive.read("assets/project.binary")) == "res://" + scene, "incorrect main scene")
-        if "assets/" + scene not in names:
-            remap = archive.read("assets/" + scene + ".remap").decode().strip("\0")
-            target = re.search(r'^path="res://([^"]+)"', remap, re.M)
-            require(target and archive.getinfo("assets/" + target[1]).file_size > 0, "missing exported main scene")
+        for resource, source in scenes.items():
+            require(archive.read("assets/" + resource) == source, "exported scene differs from its source")
         if needs_levels:
             found = [n for n in names if n.lower() == "assets/" + LEVELS]
             require(len(found) == 1 and bool(json.loads(archive.read(found[0]))), "missing exported level data")
@@ -76,7 +74,7 @@ def inspect(apk, manifest, certificate, expected_cert, version, code, needs_leve
         digest = hashlib.file_digest(contents, "sha256").hexdigest()
     return dict(package=PACKAGE, version_name=version, version_code=int(code), min_sdk=int(sdk[0][1]),
                 target_sdk=int(sdk[1][1]), abi="arm64-v8a", internet=False, debug_signature=True,
-                main_scene=scene, level_data_required=needs_levels, bytes=size, budget_bytes=BUDGET, sha256=digest)
+                main_scene=scene, source_scenes_checked=len(scenes), level_data_required=needs_levels, bytes=size, budget_bytes=BUDGET, sha256=digest)
 
 
 def main():
@@ -95,8 +93,12 @@ def main():
     cert = output("apksigner", "verify", "--print-certs")
     levels = any("world1_l01_l10.json" in f.read_text() for f in args.project.rglob("*.gd")
                  if "tests" not in f.parts and not f.name.startswith("qa_"))
+    scenes = {"field_opening.tscn": (args.project / "field_opening.tscn").read_bytes()}
+    for preview in ("previews/integrated_opening.tscn", "previews/manual_cast_input_preview.tscn"):
+        if (args.project / preview).is_file():
+            scenes[preview] = (args.project / preview).read_bytes()
     report = inspect(args.apk, manifest, cert, hashlib.sha256(args.cert.read_bytes()).hexdigest(),
-                     "0.0.0-ci+" + args.sha[:7], args.code, levels)
+                     "0.0.0-ci+" + args.sha[:7], args.code, levels, scenes)
     report["commit"] = args.sha
     args.report.write_text(json.dumps(report, indent=2) + "\n")
     for key, value in report.items():
