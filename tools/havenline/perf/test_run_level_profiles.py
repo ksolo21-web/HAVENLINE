@@ -13,22 +13,29 @@ from unittest import mock
 import run_level_profiles as perf
 
 
-def sample(level=1, preset="Ultra", screen="cover"):
+def sample(level=1, preset="Ultra", screen="cover", scenario="opening"):
     width, height = perf.SCREENS[screen]
     metrics = {m: 10 for m in perf.METRICS}
-    return {"ordinal": level, "preset": preset, "width": width, "height": height,
+    row = {"ordinal": level, "preset": preset, "width": width, "height": height,
             "renderer": "llvmpipe (unit test)", "seed": 113000 + level, "metrics": metrics,
             "rendered_frames": 60,
             "route": dict.fromkeys(("walk", "chop", "mine", "carry", "payment", "camera", "counter",
                                     "conveyor", "raid"), True)}
+    if scenario == "paid-camp":
+        row.update(scenario=scenario, rendered_frames=16, route={"camera": True, "counter": True, "conveyor": True},
+                   evidence={"lane":"wood", "stock_before":4, "stock_after":3, "flight_progress":.4,
+                             "moving_flight_draws":4, "customer_order":1, "customer_travel_m":.7,
+                             "served_after":1, "served_before":1, "active_queue_draws":2,
+                             "camera_travel_m":.9, "camera_zoom_before":1, "camera_zoom_after":1.5})
+    return row
 
 
 def measured():
     report = {"version": 1, "registered_levels": [1], "cells": {}}
-    for preset, screen in itertools.product(perf.PRESETS, perf.SCREENS):
-        samples = [sample(1, preset, screen) for _ in range(3)]
-        report["cells"][perf.cell_key(1, preset, screen)] = {
-            "ordinal": 1, "preset": preset, "screen": screen, "samples": samples,
+    for preset, screen, scenario in itertools.product(perf.PRESETS, perf.SCREENS, perf.scenarios(1)):
+        samples = [sample(1, preset, screen, scenario) for _ in range(3)]
+        report["cells"][perf.cell_key(1, preset, screen, scenario)] = {
+            "ordinal": 1, "preset": preset, "screen": screen, "scenario": scenario, "samples": samples,
             "host_key": "b" * 64, "spread": perf.summarize(samples)}
     return report
 
@@ -177,6 +184,39 @@ class ProfileComparison(unittest.TestCase):
             self.assertEqual(json.loads((root / "budget.json").read_text()), self.budget)
             with mock.patch.object(sys, "argv", args + ["--from-report", str(path)]), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(perf.main(), 1)
+
+    def test_paid_camp_prevents_false_coverage(self):
+        actual = sample(scenario="paid-camp")
+        perf.check_sample(actual, 1, "Ultra", "cover", "paid-camp")
+        self.assertNotIn("scenario", sample())
+        for key, value in (("scenario", "opening"), ("route", {"counter": True}),
+                           ("rendered_frames", 60), ("evidence", {})):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                perf.check_sample({**actual, key:value}, 1, "Ultra", "cover", "paid-camp")
+        for key, value in (("stock_after", 4), ("flight_progress", 0), ("customer_travel_m", 0),
+                           ("camera_zoom_after",1), ("camera_travel_m",.01)):
+            broken = copy.deepcopy(actual)
+            broken["evidence"][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                perf.check_sample(broken, 1, "Ultra", "cover", "paid-camp")
+        with self.assertRaisesRegex(ValueError, "scenario mismatch"):
+            perf.check_sample(actual, 1, "Ultra", "cover")
+        self.assertEqual(perf.scenarios(2), ("opening",))
+
+    def test_paid_camp_stages_original_envelope_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "tests/fixtures/camp_hud_paid.json"
+            path.parent.mkdir(parents=True)
+            payload = json.dumps({"version":17,"settlement":{"level":1}})
+            envelope = json.dumps({"format":1,"payload":payload,"sha256":hashlib.sha256(payload.encode()).hexdigest()}, indent=2)+"\n"
+            path.write_text(envelope)
+            profile = root / "private"
+            profile.mkdir()
+            perf.stage_fixture(root, 1, profile, "paid-camp")
+            self.assertEqual((profile / "field-inventory-v1.json").read_text(), envelope)
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                perf.stage_fixture(root, 2, profile, "paid-camp")
 
     def test_first_budget_is_exclusive(self):
         with tempfile.TemporaryDirectory() as d:

@@ -70,13 +70,13 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
       - *install
-      - name: Record initial three-run calibration
+      - name: Calibrate the active Level 1 counter and lines
         run: |
           profile_home=$(mktemp -d)
           isolated=(env -i "PATH=$PATH" "HOME=$profile_home" "XDG_CONFIG_HOME=$profile_home/config" "XDG_DATA_HOME=$profile_home/data" "XDG_CACHE_HOME=$profile_home/cache")
           "${isolated[@]}" python3 HavenlineLevel1/tools/hydrate_assets.py
           "${isolated[@]}" godot --headless --audio-driver Dummy --path HavenlineLevel1 --editor --import --quit
-          python3 tools/havenline/perf/run_level_profiles.py --ordinal "$ORDINAL" --preset "$PRESET" --screen "$SCREEN" --repeats 3 --measure --output perf-results
+          python3 tools/havenline/perf/run_level_profiles.py --ordinal "$ORDINAL" --preset "$PRESET" --screen "$SCREEN" --scenario paid-camp --repeats 3 --measure --output perf-results
       - name: Summarize measurements
         if: always()
         run: |
@@ -89,7 +89,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: perf-l${{ matrix.ordinal }}-${{ matrix.preset }}-${{ matrix.screen }}
+          name: perf-paid-l${{ matrix.ordinal }}-${{ matrix.preset }}-${{ matrix.screen }}
           path: |
             perf-base-results/perf-report.json
             perf-base-results/perf-report.md

@@ -131,6 +131,103 @@ func exercise_raid() -> void:
 	if raids.clock.phase == "warning": raids.advance(raids.clock.seconds_left + STEP)
 	route.raid = raids.clock.phase == "attack" and field.enemies.any(func(e): return e.raid_member)
 
+# The paid L1 fixture already contains three moving loads. Observe a subsequent
+# dispatch debit and the progress of that specific flight, not just a loaded belt.
+func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
+	const DRAWN_FRAMES := 16
+	var book = field.inventory
+	var journal: Dictionary = book.settlement
+	var loop = field.settlement_loop
+	var belts = loop.conveyors
+	var counter = field.counter
+	var loaded_version := int(book.snapshot().version)
+	if source_version!=17 or loaded_version!=18 or ordinal != 1 or not book.complete("supply_conveyors") or not book.complete("meal_conveyor"):
+		stop("Paid-camp route needs the migrated L1 fixture with both conveyor receipts")
+		return
+	field.graphics.set_preset(preset_index)
+	for i in 6: await RenderingServer.frame_post_draw
+	if not counter.active:
+		stop("Paid-camp customer counter is inactive")
+		return
+	stage(counter.service_point.global_position)
+	if counter.queue.is_empty(): counter._admit()
+	if counter.queue.is_empty():
+		stop("Paid-camp counter did not admit a customer")
+		return
+	var visitor: Node3D = counter.queue[0].body
+	var guest_start := visitor.global_position
+	var order_id := int(counter.queue[0].order)
+	var served_before := int(journal.served)
+	var camera_start: Vector3 = field.camera.global_position
+	var size_before: float = field.camera.size
+	var proof := {
+		"source_version":source_version, "loaded_version":loaded_version,
+		"lane":"", "stock_before":0, "stock_after":0, "flight_progress":0.0,
+		"customer_order":order_id, "customer_travel_m":0.0, "served_before":served_before,
+		"moving_flight_draws":0, "active_queue_draws":0
+	}
+	var tracking_dispatch := false
+	var previous := Time.get_ticks_usec()
+	for frame in DRAWN_FRAMES:
+		if frame==5:
+			stage(field.depot.apron.global_position)
+			field.set_zoom_ratio(1.5)
+		# Run the same simulation interval irrespective of software-renderer fps.
+		# Shipments advance from real stock through normal dispatch and arrival.
+		for tick in 12:
+			var stock: Dictionary = book.stored.duplicate()
+			var in_flight: Dictionary = journal.line_load.duplicate()
+			loop.advance_unattended(.1)
+			for lane in ["wood","stone","meat"]:
+				if proof.lane.is_empty() and in_flight[lane]==0 and journal.line_load[lane]==1 and int(stock[lane])-int(book.stored[lane])==1:
+					proof.lane=lane
+					proof.stock_before=int(stock[lane])
+					proof.stock_after=int(book.stored[lane])
+					tracking_dispatch=true
+				if lane==proof.lane and tracking_dispatch:
+					var progress := float(journal.line_progress[lane])
+					if journal.line_load[lane]==0 or progress < float(proof.flight_progress):
+						tracking_dispatch=false
+					else:
+						proof.flight_progress=progress
+			counter.advance(.1)
+			if is_instance_valid(visitor): proof.customer_travel_m=maxf(proof.customer_travel_m,guest_start.distance_to(visitor.global_position))
+		await RenderingServer.frame_post_draw
+		if not counter.queue.is_empty(): proof.active_queue_draws+=1
+		if tracking_dispatch and journal.line_load[proof.lane]==1 and float(journal.line_progress[proof.lane])>0.0:
+			proof.moving_flight_draws+=1
+		var now := Time.get_ticks_usec()
+		intervals.append(float(now-previous)/1000.0)
+		previous=now
+		for metric in MONITORS:
+			var value := Performance.get_monitor(MONITORS[metric])
+			if metric in ["process_ms","physics_process_ms"]: value*=1000.0
+			peaks[metric]=maxf(peaks.get(metric,0.0),value)
+	proof.served_after=int(journal.served)
+	proof.camera_travel_m=camera_start.distance_to(field.camera.global_position)
+	proof.camera_zoom_before=size_before
+	proof.camera_zoom_after=field.camera.size
+	route.counter=proof.active_queue_draws>0 and proof.customer_travel_m>.02 and proof.served_after>served_before
+	route.conveyor=not proof.lane.is_empty() and proof.flight_progress>0.0 and proof.moving_flight_draws>0
+	route.camera=proof.camera_travel_m>.02 and not is_equal_approx(size_before,field.camera.size)
+	intervals.sort()
+	for q in [50,95,99,100]:
+		var name := "wall_max_ms" if q==100 else "wall_p%d_ms"%q
+		peaks[name]=intervals[ceili(intervals.size()*q/100.0)-1]
+	var result := {"scenario":"paid-camp","ordinal":ordinal,"preset":field.graphics.preset_name(),
+		"width":root.size.x,"height":root.size.y,"renderer":RenderingServer.get_video_adapter_name(),
+		"seed":fixed_seed,"route":route,"evidence":proof,"metrics":peaks,"rendered_frames":DRAWN_FRAMES}
+	print("PERF_SAMPLE ",JSON.stringify(result))
+	var valid: bool = not false in route.values() and peaks.draw_calls>0 and peaks.primitives>0 and not field.persist_blocked
+	field.set_physics_process(false)
+	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self,field)
+	field.queue_free()
+	for i in 4: await process_frame
+	if not valid:
+		stop("Paid-camp gameplay receipts or real renderer counters are missing")
+		return
+	quit()
+
 func run() -> void:
 	if "--list-levels" in OS.get_cmdline_user_args():
 		var levels := []
@@ -153,6 +250,16 @@ func run() -> void:
 	if DisplayServer.get_name() == "headless":
 		stop("Per-level rendering metrics require a real GL context")
 		return
+	var is_paid := "--paid-camp" in OS.get_cmdline_user_args() or argument("--scenario")=="paid-camp"
+	var source_version := 0
+	if is_paid:
+		var store_path := argument("--l1-disposable-profile").path_join(preload("res://field_save.gd").PRIMARY)
+		var envelope: Variant = JSON.parse_string(FileAccess.get_file_as_string(store_path))
+		if not envelope is Dictionary or not envelope.get("payload") is String or envelope.payload.sha256_text()!=envelope.get("sha256"):
+			stop("Paid-camp profile is missing its checksummed fixture payload")
+			return
+		var payload: Variant = JSON.parse_string(envelope.payload)
+		if payload is Dictionary: source_version=int(payload.get("version",0))
 	seed(fixed_seed)
 	field = Field.instantiate()
 	root.add_child(field)
@@ -160,6 +267,9 @@ func run() -> void:
 		stop("The field did not load its requested level fixture")
 		return
 	field.encounters.rng.seed = fixed_seed
+	if is_paid:
+		await paid_camp(index, fixed_seed, source_version)
+		return
 	if ordinal == 1:
 		# Fresh boot randomizes the opening pack; respawn it from this run's fixed seed.
 		for wolf in field.enemies.duplicate(): field.encounters._remove(wolf)

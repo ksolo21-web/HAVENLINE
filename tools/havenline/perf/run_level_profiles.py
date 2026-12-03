@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[2] / "HavenlineLevel1"
 SCRIPT = "res://tests/perf_profile_level.gd"
 PRESETS = ("Ultra", "High", "Low")
+SCENARIOS = ("opening", "paid-camp")
 SCREENS = {"cover": (1080, 2520), "inner": (1968, 2184)}
 ABSOLUTE = (
     "draw_calls", "primitives", "objects", "nodes", "orphan_nodes",
@@ -88,7 +89,25 @@ def fixture_path(project, level):
     return project / f"tests/fixtures/w1_l{level:02}_start_v18.json"
 
 
-def stage_fixture(project, level, profile):
+def scenarios(level):
+    return SCENARIOS if level == 1 else ("opening",)
+
+
+def stage_fixture(project, level, profile, scenario="opening"):
+    require(scenario in scenarios(level), f"scenario {scenario} unavailable for Level {level}")
+    if scenario == "paid-camp":
+        # Keep the original save envelope byte-for-byte. The game performs its v17 migration.
+        encoded = (project / "tests/fixtures/camp_hud_paid.json").read_bytes()
+        envelope = json.loads(encoded)
+        payload = envelope.get("payload")
+        require(isinstance(payload, str) and envelope.get("format") == 1
+                and hashlib.sha256(payload.encode()).hexdigest() == envelope.get("sha256"),
+                "corrupt paid-camp fixture envelope")
+        snapshot = json.loads(payload)
+        require(snapshot.get("version") == 17 and snapshot.get("settlement", {}).get("level") == 1,
+                "expected Level 1 paid-camp v17 snapshot")
+        (profile / "field-inventory-v1.json").write_bytes(encoded)
+        return
     path = fixture_path(project, level)
     if level == 1 and not path.exists():
         return
@@ -124,20 +143,41 @@ def host_key(renderer, godot_version):
     return hashlib.sha256(json.dumps(identity).encode()).hexdigest()
 
 
-def check_sample(row, level, preset, screen):
+def check_sample(row, level, preset, screen, scenario="opening"):
     require(isinstance(row, dict), "sample must be an object")
     require((row.get("ordinal"), row.get("preset"), row.get("width"), row.get("height"), row.get("seed"))
             == (level, preset, *SCREENS[screen], 113000 + level), "sample identity or viewport mismatch")
     require(isinstance(row.get("renderer"), str) and "llvmpipe" in row["renderer"].lower(),
             "sample did not use Mesa llvmpipe")
+    require(scenario in scenarios(level) and row.get("scenario", "opening") == scenario,
+            "sample scenario mismatch")
     route = row.get("route")
-    require(isinstance(route, dict) and all(route.get(step) is True for step in
-            ("walk", "chop", "mine", "carry", "payment", "camera")), "mandatory route receipt missing")
-    for step in ("counter", "conveyor", "raid"):
-        observed = route.get(step)
-        allowed = {"disabled in L1"} if step == "raid" and level == 1 else {"locked at this start"} if step != "raid" else set()
-        require(observed is True or isinstance(observed, str) and observed in allowed, "invalid route receipt: " + step)
-    require(type(row.get("rendered_frames")) is int and row["rendered_frames"] > 0, "no sampled render frames")
+    if scenario == "paid-camp":
+        require(isinstance(route, dict) and all(route.get(step) is True for step in
+                ("counter", "conveyor", "camera")), "paid-camp active route receipt missing")
+        evidence = row.get("evidence")
+        require(row.get("rendered_frames") == 16 and isinstance(evidence, dict), "paid-camp frame count or evidence missing")
+        keys = ("stock_before", "stock_after", "flight_progress", "moving_flight_draws", "customer_order",
+                "customer_travel_m", "served_after", "served_before", "active_queue_draws", "camera_travel_m",
+                "camera_zoom_before", "camera_zoom_after")
+        require(all(number(evidence.get(k)) for k in keys), "invalid paid-camp measurement evidence")
+        require(evidence.get("lane") in ("meat", "wood", "stone")
+                and evidence["stock_before"] - evidence["stock_after"] == 1
+                and evidence["flight_progress"] > 0 and evidence["moving_flight_draws"] > 0,
+                "paid-camp did not render a debited moving conveyor load")
+        require(evidence["customer_order"] > 0 and evidence["active_queue_draws"] > 0
+                and (evidence["customer_travel_m"] > .02 or evidence["served_after"] > evidence["served_before"]),
+                "paid-camp did not render an active customer")
+        require(evidence["camera_travel_m"] > .02 and evidence["camera_zoom_before"] != evidence["camera_zoom_after"],
+                "paid-camp camera did not pan and zoom")
+    else:
+        require(isinstance(route, dict) and all(route.get(step) is True for step in
+                ("walk", "chop", "mine", "carry", "payment", "camera")), "mandatory route receipt missing")
+        for step in ("counter", "conveyor", "raid"):
+            observed = route.get(step)
+            allowed = {"disabled in L1"} if step == "raid" and level == 1 else {"locked at this start"} if step != "raid" else set()
+            require(observed is True or isinstance(observed, str) and observed in allowed, "invalid route receipt: " + step)
+        require(type(row.get("rendered_frames")) is int and row["rendered_frames"] > 0, "no sampled render frames")
     metrics = row.get("metrics")
     require(isinstance(metrics, dict) and set(metrics) == set(METRICS)
             and all(number(v) for v in metrics.values()), "incomplete or invalid monitor sample")
@@ -146,21 +186,21 @@ def check_sample(row, level, preset, screen):
     require(times[0] > 0 and times == sorted(times), "invalid wall frame percentiles")
 
 
-def measure(godot, xvfb, project, script, level, preset, screen, timeout):
+def measure(godot, xvfb, project, script, level, preset, screen, timeout, scenario="opening"):
     width, height = SCREENS[screen]
     with tempfile.TemporaryDirectory(dir="/tmp", prefix="havenline-l1-v3-") as d:
         profile = Path(d)
         home = profile / "home"
         home.mkdir()
         (profile / "L1-DISPOSABLE").write_text("HAVENLINE-ALFRED-V3-DISPOSABLE\n")
-        stage_fixture(project, level, profile)
+        stage_fixture(project, level, profile, scenario)
         args = [xvfb, "-a", "--server-args", f"-screen 0 {width}x{height}x24", godot,
                 "--rendering-method", "gl_compatibility", "--windowed", "--resolution", f"{width}x{height}",
                 "--audio-driver", "Dummy", "--fixed-fps", "60", "--path", str(project), "--script", script,
                 "--", "--l1-disposable-profile=" + str(profile), f"--ordinal={level}", "--preset=" + preset,
-                f"--seed={113000 + level}"]
+                f"--seed={113000 + level}", "--scenario=" + scenario]
         row = engine_run(args, home, "PERF_SAMPLE ", timeout)
-        check_sample(row, level, preset, screen)
+        check_sample(row, level, preset, screen, scenario)
         return row
 
 
@@ -172,13 +212,16 @@ def summarize(samples):
     return result
 
 
-def cell_key(level, preset, screen):
-    return f"W1-L{level:02}/{preset}/{screen}"
+def cell_key(level, preset, screen, scenario="opening"):
+    # Preserve historical opening baseline keys, samples, and thresholds.
+    name = f"W1-L{level:02}/{preset}/{screen}"
+    return name if scenario == "opening" else name + "/" + scenario
 
 
 def baseline(report):
     """Derive a first set of ceilings from an entire measured matrix. Never overwrite a baseline."""
-    expected = {cell_key(*args) for args in itertools.product(report["registered_levels"], PRESETS, SCREENS)}
+    expected = {cell_key(level, preset, screen, scenario) for level in report["registered_levels"]
+                for preset, screen, scenario in itertools.product(PRESETS, SCREENS, scenarios(level))}
     require(expected and set(report["cells"]) == expected, "baseline requires the complete matrix")
     budget = {"version": 1, "device_target": "Samsung Galaxy Z Fold7 / Snapdragon 8 Elite",
               "scope": "CI software-GL counts and process times. Wall time is a same-host relative guard.",
@@ -289,11 +332,12 @@ def replay(path):
     for key, cell in report["cells"].items():
         require(isinstance(cell, dict) and not cell.get("error") and cell.get("samples"),
                 "missing usable samples for " + key)
-        require(cell_key(cell["ordinal"], cell["preset"], cell["screen"]) == key, "cell identity mismatch")
+        scenario = cell.get("scenario", "opening")
+        require(cell_key(cell["ordinal"], cell["preset"], cell["screen"], scenario) == key, "cell identity mismatch")
         require(cell["ordinal"] in report["registered_levels"] and cell["preset"] in PRESETS
                 and cell["screen"] in SCREENS, "unregistered report cell")
         for row in cell["samples"]:
-            check_sample(row, cell["ordinal"], cell["preset"], cell["screen"])
+            check_sample(row, cell["ordinal"], cell["preset"], cell["screen"], scenario)
         require(isinstance(cell.get("host_key"), str) and len(cell["host_key"]) == 64,
                 "missing measurement host identity")
         cell["spread"] = summarize(cell["samples"])
@@ -304,7 +348,7 @@ def replay(path):
 
 def run(args, report):
     if args.from_report:
-        require(not args.list_levels, "--from-report is not a discovery source")
+        require(not (args.list_levels or args.list_cases), "--from-report is not a discovery source")
         for source in args.from_report:
             shard = replay(source)
             if not report["cells"]:
@@ -320,8 +364,9 @@ def run(args, report):
         script = args.script if args.script.startswith("res://") else str(Path(args.script).resolve())
         godot = executable(args.godot)
         levels = registered_levels(godot, project, script)
-        if args.list_levels:
-            print(json.dumps(levels))
+        if args.list_levels or args.list_cases:
+            cases = [{"ordinal": n, "scenario": s} for n in levels for s in scenarios(n)]
+            print(json.dumps(cases if args.list_cases else levels))
             return 0
         report["registered_levels"] = levels
         ordinals = [args.ordinal] if args.ordinal is not None else levels
@@ -332,15 +377,18 @@ def run(args, report):
                                              text=True, timeout=30).strip()
         require(engine.startswith("4.7.2.stable"), "Godot 4.7.2 stable is required")
         report["engine"] = engine
-        for level, preset, screen in itertools.product(ordinals, [args.preset] if args.preset else PRESETS,
-                                                      [args.screen] if args.screen else SCREENS):
-            key = cell_key(level, preset, screen)
-            cell = {"ordinal": level, "preset": preset, "screen": screen, "samples": []}
+        cases = [(n, s) for n in ordinals for s in scenarios(n) if not args.scenario or args.scenario == s]
+        require(cases, "requested scenario is unavailable for the requested level")
+        for (level, scenario), preset, screen in itertools.product(
+            cases, [args.preset] if args.preset else PRESETS, [args.screen] if args.screen else SCREENS
+        ):
+            key = cell_key(level, preset, screen, scenario)
+            cell = {"ordinal": level, "preset": preset, "screen": screen, "scenario": scenario, "samples": []}
             report["cells"][key] = cell
             try:
                 for index in range(args.repeats):
                     print(f"{key} repeat {index + 1}/{args.repeats}", flush=True)
-                    result = measure(godot, xvfb, project, script, level, preset, screen, args.timeout)
+                    result = measure(godot, xvfb, project, script, level, preset, screen, args.timeout, scenario)
                     cell["samples"].append(result)
                 cell["spread"] = summarize(cell["samples"])
                 cell["host_key"] = host_key(result["renderer"], engine)
@@ -385,6 +433,8 @@ def main():
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--script", default=SCRIPT)
     parser.add_argument("--list-levels", action="store_true")
+    parser.add_argument("--list-cases", action="store_true", help="print registered ordinal/scenario matrix")
+    parser.add_argument("--scenario", choices=SCENARIOS)
     parser.add_argument("--ordinal", type=int)
     parser.add_argument("--preset", choices=PRESETS)
     parser.add_argument("--screen", choices=SCREENS)
@@ -405,7 +455,7 @@ def main():
         report["error"] = str(exc)
         print("Profile error: " + str(exc), file=sys.stderr)
         code = 1
-    if not args.list_levels:
+    if not (args.list_levels or args.list_cases):
         write_report(report, args.output)
     return code
 

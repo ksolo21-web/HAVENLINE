@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "device_target": "Samsung Galaxy Z Fold7 / Snapdragon 8 Elite",
+  "scope": "CI software-GL counts and process times. Wall time is a same-host relative guard.",
+  "cells": {
+    "W1-L01/High/cover": {
+      "absolute_limits": {
+        "draw_calls": 838,
+        "primitives": 700673,
+        "objects": 1021,
+        "nodes": 1640,
+        "orphan_nodes": 142,
+        "process_ms": 4574.762,
+        "physics_process_ms": 81.548,
+        "physics_active_objects": 3,
+        "collision_pairs": 16,
+        "texture_bytes": 834498528,
+        "buffer_bytes": 70243870,
+        "video_bytes": 904742397,
+        "static_peak_bytes": 244698600
+      },
+      "wall_baseline_ms": {
+        "wall_p50_ms": 1418.76,
+        "wall_p95_ms": 2343.214,
+        "wall_p99_ms": 3022.579,
+        "wall_max_ms": 3022.579
+      },
+      "host_key": "5261a325a7fb79d3463e607c645eef8d6eb39b92d850e1622b667d02b1f66e11",
+      "wall_factor": 1.5,
+      "justification": "Observed peak +30% for counts/bytes and +50% for process times; same-host median wall +50%."
+    },
+    "W1-L01/High/inner": {
+      "absolute_limits": {
+        "draw_calls": 814,
+        "primitives": 796375,
+        "objects": 998,
+        "nodes": 1640,
+        "orphan_nodes": 142,
+        "process_ms": 4212.464,
+        "physics_process_ms": 101.034,
+        "physics_active_objects": 3,
+        "collision_pairs": 16,
+        "texture_bytes": 898964329,
+        "buffer_bytes": 70238129,
+        "video_bytes": 969202458,
+        "static_peak_bytes": 259699664
+      },
+      "wall_baseline_ms": {
+        "wall_p50_ms": 1137.446,
+        "wall_p95_ms": 2090.991,
+        "wall_p99_ms": 2797.881,
+        "wall_max_ms": 2797.881
+      },
+      "host_key": "3194156674787e7ff4c2301607c35f442c68e39c051227a3f57c50b850272134",
+      "wall_factor": 1.5,
+      "justification": "Observed peak +30% for counts/bytes and +50% for process times; same-host median wall +50%."
+    },
+    "W1-L01/Low/cover": {
+      "absolute_limits": {
+        "draw_calls": 838,
+        "primitives": 651594,
+        "objects": 1020,
+        "nodes": 1640,
+        "orphan_nodes": 142,
+        "process_ms": 2932.772,
+        "physics_process_ms": 106.557,
+        "physics_active_objects": 3,
+        "collision_pairs": 16,
+        "texture_bytes": 777893262,
+        "buffer_bytes": 70243870,
+        "video_bytes": 848137132,
+        "static_peak_bytes": 244698543
+      },
+      "wall_baseline_ms": {
+        "wall_p50_ms": 331.436,
+        "wall_p95_ms": 1125.998,
+        "wall_p99_ms": 1925.895,
+        "wall_max_ms": 1925.895
+      },
+      "host_key": "a816a7a046c3b3f88d26528f4e595fd792428dbabfb53e10b5311aa322a8e742",
+      "wall_factor": 1.5,
+      "justification": "Observed peak +30% for counts/bytes and +50% for process times; same-host median wall +50%."
+    },
+    "W1-L01/Low/inner": {
+      "absolute_limits": {
+        "draw_calls": 814,
+        "primitives": 723175,
+        "objects": 996,
+        "nodes": 1640,
+        "orphan_nodes": 142,
+        "process_ms": 4474.231,
+        "physics_process_ms": 137.512,
+        "physics_active_objects": 3,
+        "collision_pairs": 16,
+        "texture_bytes": 809567614,
+        "buffer_bytes": 70238129,
+        "video_bytes": 879805743,
+        "static_peak_bytes": 259700200
+      },
+      "wall_baseline_ms": {
+        "wall_p50_ms": 503.462,
+        "wall_p95_ms": 1694.587,
+        "wall_p99_ms": 2923.364,
+        "wall_max_ms": 2923.364
+      },
+      "host_key": "4be425567bbb0fc786104eca059baa0c8a713551b0aeec5ab88430acd11e7d8d",
+      "wall_factor": 1.5,
+      "justification": "Observed peak +30% for counts/bytes and +50% for process times; same-host median wall +50%."
+    },
+    "W1-L01/Ultra/cover": {
+      "absolute_limits": {
+        "draw_calls": 835,
+        "primitives": 838225,
+        "objects": 1014,
+        "nodes": 1640,
+        "orphan_nodes": 142,
+        "process_ms": 7379.201,
+        "physics_process_ms": 150.195,
+        "physics_active_objects": 3,
+        "collision_pairs": 16,
+        "texture_bytes": 834328134,
+        "buffer_bytes": 70219222,
+        "video_bytes": 904547356,
+        "static_peak_bytes": 244959523
+      },
+      "wall_baseline_ms": {
+        "wall_p50_ms": 2153.469,
+        "wall_p95_ms": 3738.192,
+        "wall_p99_ms": 4902.365,
+        "wall_max_ms": 4902.365
+      },
+      "host_key": "0d56480cc90bdad14309b846fec8795ade3ba7b3dbfb76823992ca3eff4bf233",
+      "wall_factor": 1.5,
+      "justification": "Observed peak +30% for counts/bytes and +50% for process times; same-host median wall +50%."
+    },
+    "W1-L01/Ultra/inner": {
+      "absolute_limits": {
+        "draw_calls": 812,
+        "primitives": 838676,
+        "objects": 991,
+        "nodes": 1640,
+        "orphan_nodes": 142,
+        "process_ms": 4514.604,
+        "physics_process_ms": 104.088,
+        "physics_active_objects": 3,
+        "collision_pairs": 16,
+        "texture_bytes": 898282755,
+        "buffer_bytes": 70213481,
+        "video_bytes": 968496236,
+        "static_peak_bytes": 259270838
+      },
+      "wall_baseline_ms": {
+        "wall_p50_ms": 1308.867,
+        "wall_p95_ms": 2429.505,
+        "wall_p99_ms": 3003.524,
+        "wall_max_ms": 3003.524
+      },
+      "host_key": "895e562639fe99dd3f29cc10ab65f8beb6d70890c1317573a9eb772e337d2109",
+      "wall_factor": 1.5,
+      "justification": "Observed peak +30% for counts/bytes and +50% for process times; same-host median wall +50%."
+    }
+  }
+}
