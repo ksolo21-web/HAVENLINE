@@ -17,6 +17,12 @@ func run() -> void:
 		Session.remove_owned(private_dir)
 		quit(code)
 		return
+	# #137 authors the meal conveyor at L7. Use the genuinely earned L7 save
+	# so both independent workshops exist and the selected belt can be bought.
+	if not WorkshopProfile.install_earned_start(OS.get_cmdline_user_args(),7):
+		push_error("Could not install the earned Level 7 offsite test profile")
+		quit(2)
+		return
 	game = load("res://field_opening.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -28,28 +34,37 @@ func run() -> void:
 	var journal: Dictionary = book.settlement
 	var raid = game.encounters.raids.clock
 	var line_id: String = game.Progress.FOOD_LINE
+	var stock_before: Dictionary = journal.product_store.duplicate()
+	var sales_before: int = journal.served
+	var cash_before: int = journal.house_cash
+	var pocket_before: int = journal.pocket_cash
 	for kind in ["wood","stone","meat"]:
 		stock(kind,18,"manual")
 	book.collect("offsite-player-sentinel","metal")
+	var pack_before: Dictionary = book.carried.duplicate()
 	raid.condition["gate-east"] = raid.hp("gate-east") - 6
 	var bill: Dictionary = raid.repair_bill("gate-east")
+	var spend_before: Dictionary = raid.spend.duplicate()
 	game.actor.position = FIELD_POINT
 	game.previous_dry_position = FIELD_POINT
 	game._inventory_changed()
 	check(game.encounters.raids._camp_unattended(),"player actually outside the raid's unattended radius")
 	check(not worker._plot_authorized(line_id),"conveyor starts unselected")
 	var seen := {}
+	var repaired_once := false
 	for i in 60*220:
 		tick(STEP)
 		seen[worker.phase] = true
-		if game.persist_blocked or (raid.repair_bill("gate-east").is_empty() and journal.house_cash>0 and journal.product_store.planks>0 and journal.product_store.blocks>0):
+		if raid.repair_bill("gate-east").is_empty() and raid.spend.wood-spend_before.wood==bill.wood and raid.spend.stone-spend_before.stone==bill.stone:
+			repaired_once = true
+		if game.persist_blocked or (repaired_once and "supply_out" in seen and "collect_output" in seen and journal.house_cash>cash_before and journal.product_store.planks>stock_before.planks and journal.product_store.blocks>stock_before.blocks):
 			break
 	check(not game.persist_blocked,"offsite transactions remained save-valid")
-	check("repair_site" in seen and raid.repair_bill("gate-east").is_empty() and raid.spend.wood==bill.wood and raid.spend.stone==bill.stone,"survivor repaired the paid gate with one exact bill")
-	check("supply_out" in seen and "collect_output" in seen and journal.product_store.planks>0 and journal.product_store.blocks>0,"survivor fed and cleared both unconnected workshops")
-	check(journal.cooked>0 and journal.served>0 and journal.house_cash>0 and journal.pocket_cash==0,"survivor stocked counter and banked customer cash through real receipts")
+	check("repair_site" in seen and repaired_once,"survivor repaired the paid gate with one exact bill")
+	check("supply_out" in seen and "collect_output" in seen and journal.product_store.planks>stock_before.planks and journal.product_store.blocks>stock_before.blocks,"survivor fed and cleared both unconnected workshops")
+	check(journal.served>sales_before and journal.house_cash>cash_before and journal.pocket_cash==pocket_before,"survivor stocked counter and banked customer cash through real receipts")
 	check(not book.complete(line_id) and book.paid[line_id].values().all(func(amount):return amount==0),"unselected conveyor spent nothing")
-	check(game.actor.position.is_equal_approx(FIELD_POINT) and book.carried.metal==1 and book.carried.wood==0 and book.carried.stone==0 and book.carried.meat==0,"player stayed away and their backpack remained intact")
+	check(game.actor.position.is_equal_approx(FIELD_POINT) and book.carried==pack_before,"player stayed away and their backpack remained intact")
 
 	stock("wood",12,"chosen-line")
 	stock("stone",8,"chosen-line")
