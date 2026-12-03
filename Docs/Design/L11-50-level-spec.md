@@ -6,7 +6,7 @@
 
 The original task regenerated PR #118 on `chatgpt/l11-50-level-data-2026-11-30` while preserving the four pinned PR #119 files. The current follow-up is publication-only: adopt the latest reconciled source citation, update the single L10 `Source` text cell, document the published row-sum totals, rerun the verifiers/tests and append one normal commit. The timing discrepancy remains closed. Do not merge or change `main`.
 
-GitHub checked at this follow-up's start on 2026-12-02: #118 was open/draft at `563be30fb9850204c77668aa324b2393c65a5fd1`; main was `172d3b56efe86f0c3c1436f2428781d43639f0da`. The four inherited L1–10 files remain pinned byte-for-byte to PR #119 at `18f8dc3b9a45c294867b45fdfe90a898d9d2b358`. The preceding publication correction is preserved in [its immutable receipt](https://github.com/ksolo21-web/HAVENLINE/blob/563be30fb9850204c77668aa324b2393c65a5fd1/Docs/Design/L11-50-rev7-validation.json). This follow-up makes no local tuning changes.
+GitHub checked at this follow-up's start on 2026-12-02: #118 was open/draft at `563be30fb9850204c77668aa324b2393c65a5fd1`; main was `172d3b56efe86f0c3c1436f2428781d43639f0da`. The four inherited L1–10 files are pinned byte-for-byte to PR #119 as merged on main, `cf5061134d349b6cbefc7ed8f1fd5f9501747479` (identical to `b088439ee0714e8aeefe97b0d838f6dce7f59f9a` for those four files). The preceding publication correction is preserved in [its immutable receipt](https://github.com/ksolo21-web/HAVENLINE/blob/563be30fb9850204c77668aa324b2393c65a5fd1/Docs/Design/L11-50-rev7-validation.json). This follow-up makes no local tuning changes.
 
 Primary sources, all at the pinned rev 7 commit:
 

@@ -20,7 +20,7 @@ from decimal import Decimal, ROUND_CEILING
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CONTRACT_SHA256 = "2f25b61744c23cd3d73b089db86e3972c586c9b14fd7b262851e6b1978a75db2"
+CONTRACT_SHA256 = "700288e02ff315eed817f89a7e10931a110dcb08885e8cfce7fb776f2f055d1b"
 KINDS = "wood stone meat planks blocks coal fuel slate metal steel frame rubber".split()
 RAW_FACTOR = dict.fromkeys(KINDS, 1) | {"steel": 3, "frame": 6}
 NAMED = {12: ("orbit_upgrade_9", {"stone": 18, "meat": 8}),
@@ -236,7 +236,7 @@ def validate(folder, results):
     def pin119():
         for name, digest in expected["pr119_files_sha256"].items():
             demand(sha((repo / name).read_bytes()) == digest, f"changed PR119 file: {name}")
-        return "4/4 files byte-for-byte at 18f8dc3b"
+        return "4/4 files byte-for-byte at cf506113"
     results.check("PIN119", pin119)
 
     def schema():

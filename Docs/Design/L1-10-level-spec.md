@@ -11,7 +11,7 @@ Data: [`Data/levels/world1_l01_l10.json`](../../Data/levels/world1_l01_l10.json)
 
 | Source | Branch | SHA | Files read |
 |---|---|---|---|
-| Economy | `compass/t85-economy-2026-11-30` (PR #122) | `ca21ddd39b9c6659b492fc196e8892597fa8c4b6` (rev 7; L1–L10 rows unchanged since rev 5.1 @`d9dbd043`, first drafted from rev 4 @`75c1089e`) | `Docs/Design/T85-world1-economy-model.md`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv`, `sim/economy_sim.py` (`Model._level`) |
+| Economy | `compass/t85-economy-2026-11-30` (PR #122) | `8f9149b7e0c65e1602f6f8917749594148b6edec` (rev 7; L1–L10 rows unchanged since rev 5.1 @`d9dbd043`, first drafted from rev 4 @`75c1089e`) | `Docs/Design/T85-world1-economy-model.md`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv`, `sim/economy_sim.py` (`Model._level`) |
 | Economy rows used here | this branch | — | `Data/levels/t85_rev4_1_w1_l01_l10.csv`: rev 4 rows L3–L10 verbatim; L1–L2 from the rev 4.1 retune below |
 | Game code, 0.10.8 | `alfred/t10-0108-save-regress-2026-11-30` | `301f835a2065b4cc3567e27859ebca6859205a04` | `HavenlineLevel1/` field_progression, field_settlement, field_settlement_loop, field_inventory, field_raid_director, field_raid_wave, field_environment, `tests/qa_*` |
 | Frozen references (PR #116) | `compass/reference-freeze-2026-11-30` | `6a5b0bd8ed35c58b359984562f7e853fb13deef2` | `Docs/Production/REFERENCE_SET_FROZEN_2026-11-30.json` (targets, `comparison_render_setup`) |
