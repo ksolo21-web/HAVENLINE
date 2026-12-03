@@ -1,0 +1,79 @@
+{
+  "checks": {
+    "approached": true,
+    "empty": true,
+    "returned": true,
+    "withdrew": true
+  },
+  "frames": 70,
+  "marks": [
+    {
+      "display": "1 fuel left",
+      "display_visible": true,
+      "frame": 3,
+      "fuel": 0,
+      "phase": "last can before approach",
+      "stock": 1,
+      "stock_props": [
+        true,
+        false
+      ],
+      "tick": 9
+    },
+    {
+      "display": "Refills in 90s",
+      "display_visible": true,
+      "frame": 30,
+      "fuel": 1,
+      "phase": "last can picked up; donor depleted",
+      "stock": 0,
+      "stock_props": [
+        false,
+        false
+      ],
+      "tick": 90
+    },
+    {
+      "display": "Refills in 89s",
+      "display_visible": true,
+      "frame": 45,
+      "fuel": 1,
+      "phase": "at safe distance before restored countdown",
+      "stock": 0,
+      "stock_props": [
+        false,
+        false
+      ],
+      "tick": 134
+    },
+    {
+      "display": "Refills in 1s",
+      "display_visible": true,
+      "frame": 51,
+      "fuel": 1,
+      "phase": "valid countdown snapshot restored near refill",
+      "stock": 0,
+      "stock_props": [
+        false,
+        false
+      ],
+      "tick": 151
+    },
+    {
+      "display": "10 fuel left",
+      "display_visible": true,
+      "frame": 70,
+      "fuel": 1,
+      "phase": "donor visibly ready again",
+      "stock": 10,
+      "stock_props": [
+        true,
+        true
+      ],
+      "tick": 209
+    }
+  ],
+  "media_sha256": "ced9231869beb5f68f3b11759b8e33423ce917b05a4968914e3369dc54c5bc54",
+  "script_sha256": "92017554610251b2ac3f5fd66ed469ea2a69d8d384a02fa81214da68e66cafdf",
+  "runtime_commit": "9bd3b7b56ff6bd1a3cb1fc1b888c333e6308d42f"
+}

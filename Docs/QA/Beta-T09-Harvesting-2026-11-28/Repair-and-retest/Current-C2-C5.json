@@ -1,0 +1,66 @@
+{
+  "gameplay_commit": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "project_tree": "a47b0d91aa80277e4fa1c35cafd237aa2d980082",
+  "scope": "T09 C2-C5 gameplay and reference review",
+  "critics": {
+    "C2": {
+      "scores": {
+        "clipping_seams": 10.0,
+        "cross_view_integrity": 10.0,
+        "geometry_contact": 10.0,
+        "intentional_gap_integrity": 10.0
+      },
+      "coverage_complete": true,
+      "original_sha256": "4645f848acb329709577795ed357e1cd15b0bbb2e96faaaa573a007fff511c8a",
+      "harness_sha256": "75c1f456471601ba5cd57e22795f3217b9eefff741277fffc971a66f6a203633",
+      "harness": "Critic-review/3083f56e/C2-harness.json"
+    },
+    "C3": {
+      "scores": {
+        "havenline_identity": 10.0,
+        "simple_context_controls": 10.0,
+        "physical_core_loop": 10.0,
+        "complexity_discipline": 10.0,
+        "world_response_readability": 10.0
+      },
+      "coverage_complete": true,
+      "original_sha256": "3b4886a18023a363b8377444c58ab5fcb5f01791ed5b4204f4bac3ab165e41e0",
+      "harness_sha256": "ad6cd6b8b81b84020d4b06a1058bffe3e068126f5af0a793474d8041b0f39009",
+      "harness": "Critic-review/3083f56e/C3-harness.json"
+    },
+    "C4": {
+      "scores": {
+        "interactable_clarity": 10.0,
+        "danger_clarity": 10.0,
+        "collection_feedback": 10.0,
+        "resource_destination": 10.0,
+        "world_change_clarity": 10.0,
+        "next_action_clarity": 10.0
+      },
+      "coverage_complete": true,
+      "original_sha256": "503a1ccc21ad05b589ebcbacbb517ad0b911befdff0edaf85fb0309e709307b8",
+      "harness_sha256": "37572c43ad02b59bf33c1bf069cd229cfacd0336bdb0eaf6d251c1bd8f3cc010",
+      "harness": "Critic-review/3083f56e-route-telemetry/C4-harness.json"
+    },
+    "C5": {
+      "scores": {
+        "clipping": 10.0,
+        "foot_contact": 10.0,
+        "full_cycle": 10.0,
+        "lower_body_mechanics": 10.0,
+        "secondary_motion_contact": 10.0,
+        "transitions": 10.0,
+        "upper_body_mechanics": 10.0,
+        "weight_transfer": 10.0
+      },
+      "coverage_complete": true,
+      "original_sha256": "fc42896b90cfd8c0546eb90171900415d5520fca49494582f64a9209c84172f8",
+      "harness_sha256": "4b3b0204f7c287f8d7ec17f278d5537a8f56fc0539dffc2f2bd2361f0c27f46d",
+      "harness": "Critic-review/3083f56e/C5-harness.json"
+    }
+  },
+  "passing_dimensions": 23,
+  "required_dimensions": 23,
+  "latest_archive_sha256": "dd559fbe7184336bbf45d09c7b2ae0ab31dad41a0910eaf6dfc89c1646ef82d5",
+  "combined_performance_and_owner_signoff": "after T10"
+}

@@ -1,0 +1,195 @@
+{
+  "task_id": "T01",
+  "candidate_commit": "f74c96f4f6dd27c5a728076377befaa0b81a4169",
+  "critic_id": "C1",
+  "builder_identity": "/root",
+  "independent_reviewer_identity": "/root/gameplay_review",
+  "reference_sensitive_dimensions": [
+    "reference_fidelity",
+    "visual_language",
+    "cross_view_consistency"
+  ],
+  "complete_evidence_index_sha256": "c3d2d888564993e3c3a73b2f9d9daf705fe1df1057a1d7d896c398db7cbf0cda",
+  "groups": [
+    {
+      "id": "selected-reference",
+      "items": [
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/Locked-A5-B2-forest.webp",
+          "sha256": "25b0e78c93f13ddadb8b815e7e19daf68485471d2be3fed0dd99bde8d00c48af",
+          "kind": "image",
+          "category": "reference_pixels",
+          "description": "Locked A 5.000 s and B 2.000 s actual canopy crops from preserved recordings",
+          "role": "reference",
+          "reference_id": "A"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/Locked-B-006.00.png",
+          "sha256": "fd59dfe77a27d0e690954e473f680b62e7ee5c496dcd0e6fab3cacb1692b16ea",
+          "kind": "image",
+          "category": "reference_pixels",
+          "description": "Locked B 6.000 s founding clearing at gameplay scale",
+          "role": "reference",
+          "reference_id": "B"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/B-camp-purchase.mp4",
+          "sha256": "140eedc57630289a93ebb6d18187802ac5c64ec206e2efee15d3f02116ebc760",
+          "kind": "video",
+          "category": "reference_pixels",
+          "description": "Archived crop sequence of locked B 5.4\u20136.6 s, 13 original samples",
+          "role": "reference",
+          "reference_id": "B"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/forest-lake.png",
+          "sha256": "3a50f68dc23339d36fd8d7c1690e91ac71ba7c0afff7bda0fdd6df5f6056fbbf",
+          "kind": "image",
+          "category": "owner_render",
+          "description": "Pinned Havenline forest and lake art intent",
+          "role": "reference"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/SelectedReference/wood.png",
+          "sha256": "3b528ed8c5485f4c7433cb82223c7eb8081e5858bf5f90f7222778106719641b",
+          "kind": "image",
+          "category": "owner_render",
+          "description": "Pinned Havenline wood and log contact reference",
+          "role": "reference"
+        }
+      ]
+    },
+    {
+      "id": "native-gameplay",
+      "items": [
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/00-entry.jpg",
+          "sha256": "404d7af690f5ed8b278074dc1326a592f57c2966717993d8664d44520c87394b",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "South paid-camp gate approach, 1\u00d7",
+          "role": "candidate",
+          "camera": "south-gate-entry"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/01-forest-edge.jpg",
+          "sha256": "0a3068f9b0c7723a9011e887583051db594cefa023e41386dbb63ab4492db6f8",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "West woodland with orbit and live crown, 1\u00d7",
+          "role": "candidate",
+          "camera": "west-bank-1x"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/02-forest-edge-pinch.jpg",
+          "sha256": "a54f8d71bc451934484a199caf547168136a7da433309236b2527c17426f1cf3",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "Pinch detail of the same woodland encounter and actor contact, 2\u00d7",
+          "role": "candidate",
+          "camera": "west-bank-2x"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/West-source-depleted.jpg",
+          "sha256": "47d51b0d437f6e57cac5789e1eea7097940556a58a5d863bfedf12104098405b",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "Actual harvesting, grounded stump and material pickup",
+          "role": "candidate",
+          "camera": "west-depleted"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/West-source-recovered-away.jpg",
+          "sha256": "540e27c638377fe83c71c7417cb2097826dd9d2be77911e3f14a9fed2cf968a8",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "Reappearing forest at ordinary camera scale while away",
+          "role": "candidate",
+          "camera": "west-return-distant"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/West-source-return.jpg",
+          "sha256": "ab769bd2a1fa0c205cca0fb0381e420aaeaf546bae00c86eb5e7f72f1010fa4d",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "Actual regrown source on the player's return",
+          "role": "candidate",
+          "camera": "west-return-live"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/Founding-clearing.jpg",
+          "sha256": "7320a66a26b7dedc12d42ad3e829df9caf3905fc684148b661e86b2f78f86a30",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "Portrait founding pad one bundle short, controlled neutral contrast",
+          "role": "candidate",
+          "camera": "portrait-founding"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/Founding-camp-built.jpg",
+          "sha256": "71db48c4b71435baa682e2654360256f88027a61e3c28f79f84c407e71fb1620",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "Actual first buy and reveal from the portrait founding setup",
+          "role": "candidate",
+          "camera": "portrait-first-fence"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/East-bank-crowd.jpg",
+          "sha256": "df1a393c606010842eb48b9aa108fab45aa0ab34c5c1935cca80231fd5da11be",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "Live east bank encounter with staged threats including a larger wolf",
+          "role": "candidate",
+          "camera": "portrait-east-crowd"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Stills/East-clearing-exit.jpg",
+          "sha256": "80cf6628a731802733247a3eda8bc8383e6b7c444cafac038fc3d4fcb280d0ab",
+          "kind": "image",
+          "category": "gameplay_still",
+          "description": "East exit under movement and combat pressure",
+          "role": "candidate",
+          "camera": "portrait-east-exit"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Motion/West-live-canopy-60fps.mp4",
+          "sha256": "10435933831b11dd756e08804a7bf4a6748b70a456023a94a9d9d73f6deafd41",
+          "kind": "video",
+          "category": "gameplay_motion",
+          "description": "Actual 180 rendered Ultra 1280\u00d7720 frames at consecutive 1/60-second simulation steps",
+          "role": "candidate",
+          "camera": "west-canopy-approach-and-exit"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Motion/Partial-4K-west.mp4",
+          "sha256": "f07699c5c8cbe66e66cbbfea56e295360361790ede8bb214247a33cc75f13ca3",
+          "kind": "video",
+          "category": "gameplay_motion",
+          "description": "53-frame native 4K excerpt of the same west approach at fixed 60 Hz simulation",
+          "role": "candidate",
+          "camera": "west-approach-native-4k-excerpt"
+        }
+      ]
+    },
+    {
+      "id": "route-evidence",
+      "items": [
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Traces/witness.json",
+          "sha256": "ab873a2c5561fb6989dd6f97da29902996835e4f58d310eecc62ad2a24c2b29b",
+          "kind": "json",
+          "category": "functional_trace",
+          "description": "West touch route, camera, harvest and regrowth observations"
+        },
+        {
+          "path": "Docs/QA/Beta-T01-Strict-Review-2026-11-28/Repair/Traces/motion-frame-trace.json",
+          "sha256": "d2b5fdd540ed245ef3090ebae3699e37b2b19182a6d30620e746b046d6e387ea",
+          "kind": "json",
+          "category": "capture_timing",
+          "description": "Native frame size and original unrounded simulation step times"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+The synchronous probe moved the camera before its deferred 3D transform update. These initial files cannot establish the pictured source location. The parent directory contains the corrected capture and verified projections.

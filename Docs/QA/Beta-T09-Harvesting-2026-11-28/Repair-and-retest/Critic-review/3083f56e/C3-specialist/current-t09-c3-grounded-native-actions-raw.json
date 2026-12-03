@@ -1,0 +1,36 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"observations\": [\n    \"The provided evidence group (current-t09-c3-grounded-native-actions) contains 9 screenshots and 2 text blocks describing a gameplay loop involving chopping wood, fighting wolves, and carrying items.\",\n    \"The screenshots show a consistent isometric view with a single joystick on the left and a single axe icon on the right, adhering to the 'one-joystick/simple-context philosophy'.\",\n    \"The text evidence explicitly states 'frozen_core_input_policy': 'One primary movement joystick with contextual auto collection, gathering, attacks and unloading.' and 'established_actual_choices' show\",\n    \"The screenshots show the 'Havenline' UI with 'Camp Objective' changing from 'Chopping wood' to 'Defending', indicating the game handles context switching automatically.\",\n    \"The screenshots show wood bundles flying from the tree to the player's character, satisfying the 'VISIBLY CARRY' requirement of the permanent gameplay language (MOVE -> AUTO-INTERACT -> GATHER -> VISI\"\n  ],\n  \"defects\": [],\n  \"coverage_complete\": true,\n  \"confidence\": \"high\",\n  \"scores\": {\n    \"havenline_identity\": 10.0,\n    \"simple_context_controls\": 10.0,\n    \"physical_core_loop\": 10.0,\n    \"complexity_discipline\": 10.0,\n    \"world_response_readability\": 10.0\n  }\n}"
+      }
+    }
+  ],
+  "created": 1796003620,
+  "model": "/home/agent/.cache/havenline-t01-qwen35/Qwen3.5-9B-Q5_K_M.gguf",
+  "system_fingerprint": "b10809-5266f24da",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 325,
+    "prompt_tokens": 5974,
+    "total_tokens": 6299,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-ev5nJ6ZVxX7Skle39iU1IuyvwhNJxm1B",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 5974,
+    "prompt_ms": 1447078.904,
+    "prompt_per_token_ms": 242.22947840642786,
+    "prompt_per_second": 4.128316696129515,
+    "predicted_n": 325,
+    "predicted_ms": 144936.454,
+    "predicted_per_token_ms": 447.33473456790125,
+    "predicted_per_second": 2.235462446183484
+  }
+}

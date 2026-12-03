@@ -1,0 +1,147 @@
+{
+  "checks": {
+    "4": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    }
+  },
+  "fixed_camera": true,
+  "fps": 60,
+  "frames": 220,
+  "fuel": 1,
+  "markers": [
+    {
+      "frame": 0,
+      "fuel": 0,
+      "glint": false,
+      "orbit": true,
+      "phase": "approach",
+      "stock": 10,
+      "zoom": 1.0
+    },
+    {
+      "frame": 19,
+      "fuel": 0,
+      "glint": false,
+      "orbit": true,
+      "phase": "work",
+      "stock": 10,
+      "zoom": 1.0
+    },
+    {
+      "frame": 58,
+      "fuel": 0,
+      "glint": false,
+      "orbit": false,
+      "phase": "work",
+      "stock": 9,
+      "zoom": 1.0
+    },
+    {
+      "frame": 59,
+      "fuel": 0,
+      "glint": true,
+      "orbit": false,
+      "phase": "work",
+      "stock": 9,
+      "zoom": 1.0
+    },
+    {
+      "frame": 65,
+      "fuel": 0,
+      "glint": false,
+      "orbit": false,
+      "phase": "work",
+      "stock": 9,
+      "zoom": 1.0
+    },
+    {
+      "frame": 75,
+      "fuel": 0,
+      "glint": false,
+      "orbit": false,
+      "phase": "second_anticipation",
+      "stock": 9,
+      "zoom": 1.0
+    },
+    {
+      "frame": 76,
+      "fuel": 1,
+      "glint": false,
+      "orbit": false,
+      "phase": "second_anticipation",
+      "stock": 9,
+      "zoom": 1.0
+    },
+    {
+      "frame": 90,
+      "fuel": 1,
+      "glint": false,
+      "orbit": true,
+      "phase": "leave_before_contact",
+      "stock": 9,
+      "zoom": 1.0
+    },
+    {
+      "frame": 130,
+      "fuel": 1,
+      "glint": false,
+      "orbit": true,
+      "phase": "ordinary_orbit",
+      "stock": 9,
+      "zoom": 1.0
+    }
+  ],
+  "render_scale": 1.0,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "ultra": true,
+  "runtime": "e94f396f307e71d5e681772a6c2368f97391882a",
+  "media": {
+    "width": 3840,
+    "height": 2160,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "duration": "3.666667",
+    "nb_read_frames": "220"
+  },
+  "derived_native_still_frames": {
+    "approach": 9,
+    "impact": 59,
+    "pickup": 76,
+    "returned-orbit": 155
+  },
+  "media_blobs": {
+    "Fuel-salvage-4K60.mp4": {
+      "git_blob": "29bb875024774ac88c6de2ef9c0aaa715a567251",
+      "sha256": "ecd465c9ee9ccea8980bbcf531de1bb95d930923fd0ecaed3a99978fe8ea9f29",
+      "bytes": 12152751
+    },
+    "Fuel-approach-4K.jpg": {
+      "git_blob": "34a8b94f1feb1bde8262bb841271bf6a01b9683c",
+      "sha256": "673f1f8b4cf41257c3e88424a0c7bf75c4cbb94350c0d24c66d6b73d4b71e6f7",
+      "bytes": 353275
+    },
+    "Fuel-impact-4K.jpg": {
+      "git_blob": "37ad05cdfa6b2aec7f6fa6c76e215d0bea55fd24",
+      "sha256": "790d63b0ea5ce4fbbca8f8804951c858c7f0a71edbbb67504e799a6060b844a0",
+      "bytes": 343373
+    },
+    "Fuel-pickup-4K.jpg": {
+      "git_blob": "3be7f38330baab422153d9237c21d3f4673cc734",
+      "sha256": "690a352ecfd20006bedeb8b101dad7951a10b2012608e4f27d1a416ecf66a29a",
+      "bytes": 362152
+    },
+    "Fuel-returned-orbit-4K.jpg": {
+      "git_blob": "f9fd9672ddf5800f8bcc2cf75181f3acc3c9924b",
+      "sha256": "1a56dc94e498650cc0978036af1b939062c4df9d81889031c6003925fc6b3cde",
+      "bytes": 367124
+    }
+  },
+  "capture_method": "Every simulation tick rendered at scale 1 on the native 3840x2160 software-rendered gameplay window. The display and encoder may take longer than simulation time. Stills are selected frames of the native clip.",
+  "physical_performance_claim": false
+}

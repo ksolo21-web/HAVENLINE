@@ -1,0 +1,83 @@
+{
+  "checks": {},
+  "combat": {
+    "defeats": 1,
+    "expected": 2,
+    "meat_picked_up": 2,
+    "pass": true,
+    "registered_hits": [
+      {
+        "seconds": 0.516666666666667,
+        "target": "RidgeWolf841",
+        "turn": 2
+      },
+      {
+        "seconds": 0.526666666666668,
+        "target": "RidgeWolf841",
+        "turn": 3
+      },
+      {
+        "seconds": 0.503333333333335,
+        "target": "RidgeWolf841",
+        "turn": 4
+      }
+    ]
+  },
+  "frames": 50,
+  "markers": [
+    {
+      "action": "approach",
+      "frame": 0,
+      "kind": "enemy",
+      "phase_tick": 0,
+      "record": {}
+    },
+    {
+      "action": "meat carried",
+      "frame": 39,
+      "kind": "enemy",
+      "phase_tick": 153,
+      "record": {
+        "defeats": 1,
+        "expected": 2,
+        "meat_picked_up": 2,
+        "pass": true,
+        "registered_hits": [
+          {
+            "seconds": 0.516666666666667,
+            "target": "RidgeWolf841",
+            "turn": 2
+          },
+          {
+            "seconds": 0.526666666666668,
+            "target": "RidgeWolf841",
+            "turn": 3
+          },
+          {
+            "seconds": 0.503333333333335,
+            "target": "RidgeWolf841",
+            "turn": 4
+          }
+        ]
+      }
+    }
+  ],
+  "role": 1,
+  "visible_player_rig": true,
+  "wrong_tool_ticks": 0,
+  "zoom_at_source": {},
+  "runtime": "e94f396f307e71d5e681772a6c2368f97391882a",
+  "project_tree": "ada64caed25efd4c801e0a3c30904e2830ae9f36",
+  "media": {
+    "width": 640,
+    "height": 360,
+    "avg_frame_rate": "15/1",
+    "duration": "3.333333",
+    "nb_read_frames": "50"
+  },
+  "sha256": "5d7030653a86ce2a89362289be46f0423cf32f8df145024d3e2fc960f1302aef",
+  "blob": "d244f9a9805b73c2e099df88a3bb29321a3be1dc",
+  "bytes": 698413,
+  "capture_script": "loot_live_audio.gd",
+  "capture_script_sha256": "798149ffc27850dc1cba2922ea590be029557f9eeb06d21ca0523f50a1aeeb5f"
+}

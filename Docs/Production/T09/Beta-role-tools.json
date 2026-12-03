@@ -1,0 +1,79 @@
+{
+  "task_id": "T09",
+  "scope": "HavenlineLevel1/field_opening.tscn",
+  "status": "owner-directed presentation mapping for the active beta trial",
+  "applies_to_requirements": [
+    "T09-R01",
+    "T09-R03",
+    "T09-R04",
+    "T09-R09",
+    "T09-R10"
+  ],
+  "owner_instructions": [
+    "the main playable characters (character 1-4) uses the orbiting weapons.",
+    "the user will used th orbiting axes. the survivors will use the 2 handed equipment."
+  ],
+  "legacy_registry_commit": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+  "registry_sha256": {
+    "RESOURCE_ACTION_REGISTRY": "8e9feba3a92972b10ac7dc8589e43bd0f988c2981ffe0fcace2edb1100e3bd9d",
+    "ANIMATION_ACTION_MATRIX": "57df079f213a88e58b87e01aa7b520ca2fe4d98a41368307fdbba433a57d46e5",
+    "ACTOR_CAPABILITY_MATRIX": "f319469be543267c6a21988d6b23f915550bd01c7d8513516b7410915680b1bf"
+  },
+  "role_tools": {
+    "player_lead": {
+      "playable_characters": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "wood": "orbit_axe",
+      "stone": "orbit_axe",
+      "metal": "orbit_axe",
+      "fuel": "held_salvage_pry",
+      "combat": "orbit_axe"
+    },
+    "rescued_survivor_helper": {
+      "wood": "held_axe",
+      "stone": "held_pickaxe",
+      "metal": "held_pickaxe",
+      "actor_specific_motion": true
+    },
+    "core_human_companion": {
+      "wood": "held_axe",
+      "stone": "held_pickaxe",
+      "metal": "held_pickaxe",
+      "actor_specific_motion": true,
+      "review_scope": "Two-handed human helper compatibility. Final helper animation remains with its registered owner."
+    }
+  },
+  "assets": {
+    "orbit_axe": {
+      "project_path": "assets/tools/axe-field-grip.glb",
+      "sha256": "f168b18ad31bc500d39808e63a9fadf14a2e85b23090e6dea60ef64c3646cecc"
+    },
+    "held_axe": {
+      "project_path": "assets/tools/axe-field-grip.glb",
+      "sha256": "f168b18ad31bc500d39808e63a9fadf14a2e85b23090e6dea60ef64c3646cecc"
+    },
+    "held_pickaxe": {
+      "project_path": "assets/tools/pickaxe-meshy.glb",
+      "sha256": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623"
+    },
+    "held_salvage_pry": {
+      "project_path": "assets/fuel_salvage/pry.glb",
+      "sha256": "1da56cc25e36a6ffceb3c212aa657137b635a83ce0bda2fb620c54d816703f66"
+    }
+  },
+  "natural_work": {
+    "trigger": "automatic orbit sweep contacts the natural source",
+    "max_orbiting_axes": 10,
+    "one_axe_period_seconds": 0.89,
+    "ten_axes_period_seconds": 0.6
+  },
+  "fuel_work": {
+    "trigger": "contextual pry contact at the salvage donor",
+    "release": "restore orbit on cancellation or completion when allowed"
+  },
+  "ownership": "The shared registries supply resource identities, action keys and actor capabilities. This active-beta mapping selects the actual tool and mounting method per actor. The current packet still requires role-specific visual, motion, source, inventory and reference evidence. Tasks T23 and T31 retain ownership of the distinct worker and helper animation profiles."
+}

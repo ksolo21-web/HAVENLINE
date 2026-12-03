@@ -1,0 +1,37 @@
+{
+  "runtime": "e94f396f307e71d5e681772a6c2368f97391882a",
+  "checks": {
+    "A hidden actor receives no impact or fuel": true,
+    "A resumed countdown restores the source once without granting cargo": true,
+    "Character 2 starts a new supported cycle": true,
+    "Character 4 selected": true,
+    "Empty donor remains a rejected work face": true,
+    "Hiding the actor cancels and detaches the pry": true,
+    "Invalid donor snapshots are rejected": true,
+    "Last valid impact credits exactly one can and starts the refill timer": true,
+    "Lead switch immediately clears the prior pry": true,
+    "Pry visible before authoritative impact": true,
+    "Replayed and invalid typed pickup inputs leave inventory unchanged": true,
+    "Showing the actor permits a fresh approach": true
+  },
+  "stages": [
+    {
+      "fuel": 0,
+      "phase": "hidden",
+      "stock": 10
+    },
+    {
+      "fuel": 1,
+      "phase": "last credit",
+      "snapshot": {
+        "return_left": 89.7,
+        "stock": 0
+      }
+    },
+    {
+      "fuel": 1,
+      "phase": "refill",
+      "stock": 10
+    }
+  ]
+}

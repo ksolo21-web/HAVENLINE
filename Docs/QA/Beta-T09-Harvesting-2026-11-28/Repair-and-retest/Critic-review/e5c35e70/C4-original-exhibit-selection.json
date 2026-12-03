@@ -1,0 +1,232 @@
+{
+  "runtime": "e5c35e7016299fb186a90b8b63fde63acfd25a30",
+  "project_tree": "31263294a08d1157224e60277017dc635dfa943c",
+  "group": "current-t09-c4-observed-native-actions",
+  "observed_scope": "Current playable route and image evidence for interactables, threat, actual acquisition and settlement feedback, world change and next action. Same-scene timings and original captures retained.",
+  "frames": [
+    {
+      "id": "01-Wolf-injury-with-active-warning",
+      "original": "/dev/shm/t09-independent-e5c35e70/Evidence/south/Live-originals/00188.jpg",
+      "original_sha256": "273cda3483739c50baf509da18b441a02ef6036552cc0f0f692a86eae61592f0",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "native_frame": 188,
+        "route": "south",
+        "seconds": 2.7,
+        "sampled_physics_tick": 164
+      },
+      "observation": "Genuine exterior wolf injury: readable warning and real player HP decrease, with the corresponding enemy and ordinary scene."
+    },
+    {
+      "id": "02-Typed-pickup-and-optional-world-line",
+      "original": "/dev/shm/t09-independent-e5c35e70/Evidence/Fold/Pinched-left/02b-Choice-at-real-contact.jpg",
+      "original_sha256": "da5612a79fa293019c0635882f52a72ab33eef3abd4e7704136bd1f9ae93abd9",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "profile": "Pinched-left",
+        "pixels": [
+          1968,
+          2184
+        ],
+        "process": 231,
+        "render_tick": 250,
+        "tick": 250
+      },
+      "observation": "At a real wood contact, the existing top card has an optional next action, while Pack +80 describes the latest transfer and 140 is actual cargo.",
+      "crop_ltrb": [
+        10,
+        10,
+        1870,
+        1770
+      ]
+    },
+    {
+      "id": "03-Actual-wood-lands-and-count-changes",
+      "original": "/dev/shm/t09-independent-e5c35e70/Evidence/Fold/Pinched-left/02a-Landed-pickup.jpg",
+      "original_sha256": "7ca491e52be68487abe9ac341a9034b95027eda2bee6f564cabb8f8b2a000d4c",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "profile": "Pinched-left",
+        "pixels": [
+          1968,
+          2184
+        ],
+        "process": 140,
+        "render_tick": 68,
+        "tick": 68
+      },
+      "observation": "First accepted bundle is now carried. Pack +10 wood matches the material-specific inventory rise from 0 to 10, while the danger and hero remain visible.",
+      "crop_ltrb": [
+        10,
+        10,
+        1870,
+        1640
+      ]
+    },
+    {
+      "id": "04-Unloading-while-physical-cargo-pending",
+      "original": "/dev/shm/t09-independent-e5c35e70/Evidence/south/Live-originals/00715.jpg",
+      "original_sha256": "a645872ff6ed13bb53c9a7439cdefd5b4af1ac7e6c2e45baa993429b6ecba313",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "native_frame": 715,
+        "route": "south",
+        "seconds": 20.266666666666666,
+        "sampled_physics_tick": 1218
+      },
+      "observation": "Actual warehouse and carried rack. Unloading reports the material already placed while more cargo is physically in flight.",
+      "crop_ltrb": [
+        0,
+        0,
+        837,
+        540
+      ]
+    },
+    {
+      "id": "05-Delivered-after-final-flight",
+      "original": "/dev/shm/t09-independent-e5c35e70/Evidence/south/Live-originals/00733.jpg",
+      "original_sha256": "3fa2c38c4f8cfd1837f4fef8ff40b0ac53e31adcf630561e07e2b0c923e1cb1c",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "native_frame": 733,
+        "route": "south",
+        "seconds": 20.866666666666667,
+        "sampled_physics_tick": 1254
+      },
+      "observation": "Final stock is physically present. Delivered presents confirmed trip quantities after zero pending flights and zero carry.",
+      "crop_ltrb": [
+        0,
+        0,
+        837,
+        540
+      ]
+    },
+    {
+      "id": "06-Open-gate-into-warm-camp",
+      "original": "/dev/shm/t09-independent-e5c35e70/Evidence/east/Live-originals/01082.jpg",
+      "original_sha256": "55915c4f815043a9056741913f1fe5c1467c086729b300aff43677a6ea20cc83",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "native_frame": 1082,
+        "route": "east",
+        "seconds": 32.5,
+        "sampled_physics_tick": 1952
+      },
+      "observation": "Actual inward threshold with open leaf, outside snow, warmer camp and the IN CAMP indication. The automatic orbit is parked.",
+      "crop_ltrb": [
+        0,
+        0,
+        1023,
+        596
+      ]
+    },
+    {
+      "id": "07-Physically-empty-ore-origin",
+      "original": "/dev/shm/t09-independent-e5c35e70/Evidence/east/Live-originals/00171.jpg",
+      "original_sha256": "697a9e62d01a6b7997613ae4c28b18e7144cc30bcd554cde44ab107e319d6c20",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "native_frame": 171,
+        "route": "east",
+        "seconds": 2.1333333333333333,
+        "sampled_physics_tick": 130
+      },
+      "observation": "Same tracked metal ore origin after depletion and world removal following the last credited strike. Snow and neighboring trees persist.",
+      "crop_ltrb": [
+        0,
+        0,
+        1023,
+        575
+      ]
+    },
+    {
+      "id": "08-Same-ore-origin-regrows",
+      "original": "/dev/shm/t09-independent-e5c35e70/Evidence/east/Live-originals/00303.jpg",
+      "original_sha256": "d03cae6624abf6b6a164ac88d1e32235c6e663b9e46839a8d1485805aa1ac5df",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "timing": {
+        "native_frame": 303,
+        "route": "east",
+        "seconds": 6.533333333333333,
+        "sampled_physics_tick": 394
+      },
+      "observation": "Same tracked ore bank restored and hit again. The top-left actual label reads Mining metal ore. Persistent source identity and timing are in the route ledger.",
+      "crop_ltrb": [
+        0,
+        0,
+        1023,
+        575
+      ]
+    },
+    {
+      "id": "09-Locked-B-00m28",
+      "original": "/dev/shm/t09-independent-e5c35e70/Evidence/B-028.00.png",
+      "original_sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18",
+      "category": "locked_reference",
+      "scene": "locked Havenline source video",
+      "timing": {
+        "registered_time": "09-Locked-B-00m28",
+        "source": "Frozen A/B render from GitHub lock."
+      },
+      "observation": "Original B scene showing carried resources inside a warmer perimeter with wildlife visible outside, at the locked 00:28 mark.",
+      "crop_ltrb": [
+        0,
+        385,
+        1060,
+        1670
+      ]
+    }
+  ],
+  "supporting_items": [
+    {
+      "path": "Evidence/C4-compact-measured-state-path.json",
+      "kind": "json",
+      "category": "feedback_state",
+      "description": "Exact resource, attack, pickup, unloading, delivery and boundary transitions with native timing.",
+      "sha256": "86f258c07a875fb221930374a82a081ea5c5db505847884a4d89277bb4384505"
+    },
+    {
+      "path": "Evidence/south/South-forest-to-warehouse.mp4",
+      "kind": "native_video",
+      "category": "complete_native_playback",
+      "description": "The complete south ordinary-steer route with actual native gameplay and stereo mix.",
+      "sha256": "c3024d975481a49970962972384f73381f25fdfc7a7099788d25de16880aee58"
+    },
+    {
+      "path": "Evidence/east/East-ore-to-warehouse.mp4",
+      "kind": "native_video",
+      "category": "complete_native_playback",
+      "description": "The complete east ordinary-steer route with actual native gameplay and stereo mix.",
+      "sha256": "50dce9b30ed70932a2007b12e9d58d98e1a6db77e3378319bbf576ec61ed9243"
+    },
+    {
+      "path": "Evidence/A-003.00.png",
+      "kind": "archived_image",
+      "category": "reference_original",
+      "description": "Original frozen reference raster.",
+      "sha256": "1dc3c5c3572d49263c6eb8eb3116b44cd31fa17e2634caf1ed3b1a5860737b07"
+    },
+    {
+      "path": "Evidence/A-016.00.png",
+      "kind": "archived_image",
+      "category": "reference_original",
+      "description": "Original frozen reference raster.",
+      "sha256": "3afe3c0fe64702894b7cac3a0d1b271cac0b2d60e87490063a1def7ee111d5ba"
+    },
+    {
+      "path": "Evidence/B-028.00.png",
+      "kind": "archived_image",
+      "category": "reference_original",
+      "description": "Original frozen reference raster.",
+      "sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18"
+    }
+  ]
+}

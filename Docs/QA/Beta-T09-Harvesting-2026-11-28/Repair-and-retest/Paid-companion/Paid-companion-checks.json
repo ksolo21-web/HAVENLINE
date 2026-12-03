@@ -1,0 +1,83 @@
+{
+  "original_committed_motion_base": "e457",
+  "source_binding_sha256": {
+    "field_character_motion.gd": "f343196a45fab903a080588ac3f6f1b66d17c8efce93d6edb9eeb034be830fac",
+    "field_companion_motion.gd": "04f4b564a148a81ece05164d01559ecdaebe631c4b9db998aecd3d43221f5ba4",
+    "assets/characters/Character1Fresh.glb": "5f035024f31d1a9f6beb60dc0dba8dd3ccfd2a0a4dfc262035d2a15656bacb69",
+    "gait_motor.gd": "a3937fc7b645949662ec103158feaa4f8a9eb4e61a32e06634fd6d84dc8ade89",
+    "tests/qa_t06_companion.gd": "6c01c414858f6c8c429717b3f019caa1dff52c8a5472c0ca6ebde54b6528908d"
+  },
+  "old": {
+    "checks": [
+      "paid helper physically rescued",
+      "old saves keep the original forester",
+      "Character 1 cannot occupy both roles",
+      "alternate player character is available",
+      "Character 1 can join the paid survivor slot",
+      "companion uses the immutable Character 1 mesh",
+      "appearance changes no actor, cargo, payment or work records",
+      "visible companion runs, works both real tools and deposits",
+      "companion gloves stay on approved tools with planted boots",
+      "live pivots preserve one planted boot",
+      "lead switch restores forester while remembering choice",
+      "returning to a different lead restores the same hire",
+      "cold reload restores the chosen lead and companion",
+      "reload conserves paid companion cargo and receipts",
+      "forester can be explicitly reselected"
+    ],
+    "failures": [
+      "companion uses the immutable Character 1 mesh",
+      "companion gloves stay on approved tools with planted boots"
+    ],
+    "grip_error_m": {
+      "chop": 0.0157698672264814,
+      "mine": 2.0405343548191e-06
+    },
+    "pivot_gap_m": 0.000946632470004261,
+    "pivot_samples": 1088,
+    "pivot_slip_m": 0.000286040449282154,
+    "sole_penetration_m": 0.0137488562613726,
+    "work_contacts": {
+      "survivor_chop_contact": 18,
+      "survivor_mine_contact": 3
+    }
+  },
+  "corrected": {
+    "checks": [
+      "paid helper physically rescued",
+      "old saves keep the original forester",
+      "Character 1 cannot occupy both roles",
+      "alternate player character is available",
+      "Character 1 can join the paid survivor slot",
+      "companion uses the immutable Character 1 mesh",
+      "appearance changes no actor, cargo, payment or work records",
+      "visible companion runs, works both real tools and deposits",
+      "companion gloves stay on approved tools with planted boots",
+      "live pivots preserve one planted boot",
+      "lead switch restores forester while remembering choice",
+      "returning to a different lead restores the same hire",
+      "cold reload restores the chosen lead and companion",
+      "reload conserves paid companion cargo and receipts",
+      "forester can be explicitly reselected"
+    ],
+    "failures": [],
+    "grip_error_m": {
+      "chop": 0.0157698672264814,
+      "mine": 2.0405343548191e-06
+    },
+    "pivot_gap_m": 0.000936689670197666,
+    "pivot_samples": 1088,
+    "pivot_slip_m": 0.000281380082014948,
+    "sole_penetration_m": 0.000726493948604912,
+    "work_contacts": {
+      "survivor_chop_contact": 18,
+      "survivor_mine_contact": 3
+    }
+  },
+  "existing_gates": {
+    "worst_working_sole_penetration_m": 0.004,
+    "two_hand_grip_m": 0.035,
+    "turn_support_gap_m": 0.004,
+    "turn_support_slip_m": 0.015
+  }
+}

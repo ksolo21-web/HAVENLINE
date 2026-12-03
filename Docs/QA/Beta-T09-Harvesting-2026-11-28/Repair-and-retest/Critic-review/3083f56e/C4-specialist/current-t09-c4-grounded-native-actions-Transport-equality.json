@@ -1,0 +1,18 @@
+{
+  "candidate": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "manifest_sha256": "45e951276f5e520135d5d96cb7fd1bd9c72f613dda8ec72cd57e582f93465285",
+  "canonical_runner_sha256": "dba9905b8eaac47450afc5919d613831b1825503d6894bc5ed89019c9de9587c",
+  "prepared_original_request_sha256": "2342b4114a9f7e1893827d62998dcbd5917bd481d0e2b30fc4c530b718a72e40",
+  "actual_request_sha256": "226ce843f57a1bb8c68b1c6658e5fd41500ba7d9e87b7e246001ff9fa3520086",
+  "canonical_prepared_request_equal_before_bound": true,
+  "identical_request_except_observation_string_limit": true,
+  "json_change": {
+    "path": "/response_format/schema/properties/observations/items/maxLength",
+    "value": 200
+  },
+  "http_read_timeout_seconds": [
+    1200,
+    3600
+  ],
+  "model_response_altered": false
+}

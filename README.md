@@ -1,5 +1,8 @@
 # HAVENLINE
 
+**Level 1 settlement trial.** This branch has a playable snow camp, one paid survivor, an attacking owl, three lakeshore workstations and a north-fence service counter. [Playthrough and T01–T11 audit](Docs/QA/Level-1-Settlement-2026-11-26/README.md) · [Prepare the reviewed project](Docs/QA/Level-1-Settlement-2026-11-26/Source/README.md)
+
+The active Android migration is **Godot 4.7.2**, in [`HavenlineGodot/`](HavenlineGodot/). This project builds independently of Unity. The older Unity project remains here as historical source, outside the Android export root.
 ## Current final acceptance
 
 [Reference acceptance standard](Docs/Production/REFERENCE_ACCEPTANCE_STANDARD.md) · [Machine-readable policy](Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json). Final reference-sensitive dimensions require at least **9.9** individually; the existing mandatory visual **exact-10** rules remain stronger. **9.5 is an interim checkpoint for reference-sensitive work.** Complete independent evidence, every mandatory check and zero known unapproved deviations are required. Historical receipts and the dated reference-audit snapshot retain their original meaning.

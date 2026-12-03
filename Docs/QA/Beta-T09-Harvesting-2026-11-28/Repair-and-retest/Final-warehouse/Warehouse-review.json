@@ -1,0 +1,222 @@
+{
+  "fixture": "425 verified collect() entries distributed as 235 player/190 worker bundles. User controls steer the keeper from each approach. Worker follows live pathfinding, rack, receiving bays, ledger, and next purchase job. The fixture opens the required warehouse tiers and restores valid selection before the observed continuous sequence.",
+  "project_files": {
+    "field_survivor.gd": "ec316d604030f885f438526d978d0512aef58337",
+    "field_hud_objective.gd": "8c22f7557481911e1e6b8e14da93a9a4c099b3f3"
+  },
+  "sides": {
+    "left": {
+      "direct_source_probe_note": "Nine samples around the native rig head and each boot raycast against every visible triangle mesh of both racks, from the fixed game camera through the sample. Mesh count includes rigid carrier, braces, shelves and all authentic stock. Cinematic source is untouched and unmasked. The original values isolate the occlusion by the worker\u2019s own rack.",
+      "expected_bundles": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 75,
+        "metal": 0,
+        "slate": 0,
+        "stone": 175,
+        "wood": 175
+      },
+      "begin_custody": {
+        "keeper": {
+          "meat": 45,
+          "stone": 70,
+          "wood": 120
+        },
+        "worker": {
+          "meat": 30,
+          "stone": 105,
+          "wood": 55
+        }
+      },
+      "native_checks": {
+        "All delivered units are in the right bins or checked out for the next job": true,
+        "Both independently controlled streams overlap": true,
+        "Finished both deliveries before the worker starts a new assignment": true,
+        "No accidental plot payment": true,
+        "Worker transfers stay within the authored arc over the actual pack and visible shelf": true,
+        "Workers share a doorway without stacking the two actors": true
+      },
+      "frames": 33,
+      "approach_source": "d9d11671d4751de107c1fd7e46e0f69673b91763387ccb93f7555c1a04fed14d",
+      "visible_out_of_nine": {
+        "worker": {
+          "Foot.L": [
+            9,
+            9
+          ],
+          "Foot.R": [
+            9,
+            9
+          ],
+          "Head": [
+            8,
+            9
+          ]
+        },
+        "keeper": {
+          "Foot.L": [
+            5,
+            9
+          ],
+          "Foot.R": [
+            6,
+            9
+          ],
+          "Head": [
+            8,
+            9
+          ]
+        }
+      },
+      "before_worker_with_20_or_more_bundles": {
+        "Foot.L": [
+          9,
+          9
+        ],
+        "Foot.R": [
+          9,
+          9
+        ],
+        "Head": [
+          7,
+          7
+        ]
+      },
+      "simultaneous_physics_ticks_before_after": [
+        5,
+        27
+      ],
+      "minimum_separation": 2.3524866104126,
+      "former_status_bounds": "[P: (16.0, 105.0), S: (510.0, 108.0)]",
+      "current_status_bounds": "[P: (16.0, 105.0), S: (279.0, 97.0)]",
+      "no_plot_payment": true
+    },
+    "right": {
+      "direct_source_probe_note": "Nine samples around the native rig head and each boot raycast against every visible triangle mesh of both racks, from the fixed game camera through the sample. Mesh count includes rigid carrier, braces, shelves and all authentic stock. Cinematic source is untouched and unmasked. The original values isolate the occlusion by the worker\u2019s own rack.",
+      "expected_bundles": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 75,
+        "metal": 0,
+        "slate": 0,
+        "stone": 175,
+        "wood": 175
+      },
+      "begin_custody": {
+        "keeper": {
+          "meat": 45,
+          "stone": 70,
+          "wood": 120
+        },
+        "worker": {
+          "meat": 30,
+          "stone": 105,
+          "wood": 55
+        }
+      },
+      "native_checks": {
+        "All delivered units are in the right bins or checked out for the next job": true,
+        "Both independently controlled streams overlap": true,
+        "Finished both deliveries before the worker starts a new assignment": true,
+        "No accidental plot payment": true,
+        "Worker transfers stay within the authored arc over the actual pack and visible shelf": true,
+        "Workers share a doorway without stacking the two actors": true
+      },
+      "frames": 28,
+      "approach_source": "bbe99298043bacdefdeaaf95d3674d15f23fcde0d8e258b40a1cf2887738512d",
+      "visible_out_of_nine": {
+        "worker": {
+          "Foot.L": [
+            9,
+            9
+          ],
+          "Foot.R": [
+            9,
+            9
+          ],
+          "Head": [
+            7,
+            7
+          ]
+        },
+        "keeper": {
+          "Foot.L": [
+            2,
+            9
+          ],
+          "Foot.R": [
+            8,
+            9
+          ],
+          "Head": [
+            6,
+            9
+          ]
+        }
+      },
+      "before_worker_with_20_or_more_bundles": {
+        "Foot.L": [
+          2,
+          2
+        ],
+        "Foot.R": [
+          0,
+          0
+        ],
+        "Head": [
+          0,
+          0
+        ]
+      },
+      "simultaneous_physics_ticks_before_after": [
+        30,
+        46
+      ],
+      "minimum_separation": 2.25561285018921,
+      "former_status_bounds": "[P: (16.0, 105.0), S: (510.0, 108.0)]",
+      "current_status_bounds": "[P: (16.0, 105.0), S: (277.0, 97.0)]",
+      "no_plot_payment": true
+    }
+  },
+  "paid_layouts": {
+    "Build9-settled": {
+      "original_save_sha256": "72ce11028dede2ba810b6fa84d2673d9049917bf40c01b530ff7797659ae59fb",
+      "checks": {
+        "An installed supply and food line have live service paths": true,
+        "Loaded worker reserves one stable physical shoulder on side -1.0": true,
+        "Loaded worker reserves one stable physical shoulder on side 1.0": true,
+        "No incidental pricing or payment changes": true,
+        "Paid floor and connected loading access on side -1.0": true,
+        "Paid floor and connected loading access on side 1.0": true
+      },
+      "both_reserved_approaches": [
+        "CONNECTED_WORKER -1.0 (-3.07, 0.0, -1.23) (-4.45, 0.0, 0.11)",
+        "CONNECTED_WORKER 1.0 (-3.07, 0.0, -1.23) (-1.69, 0.0, 0.11)"
+      ]
+    },
+    "Build11-kitchen": {
+      "original_save_sha256": "b73c2df0dfe0b0aac858eae119e5ecec5dad9d228b54f858b997d98859d787c0",
+      "checks": {
+        "An installed supply and food line have live service paths": true,
+        "Loaded worker reserves one stable physical shoulder on side -1.0": true,
+        "Loaded worker reserves one stable physical shoulder on side 1.0": true,
+        "No incidental pricing or payment changes": true,
+        "Paid floor and connected loading access on side -1.0": true,
+        "Paid floor and connected loading access on side 1.0": true
+      },
+      "both_reserved_approaches": [
+        "CONNECTED_WORKER -1.0 (-3.07, 0.0, -1.23) (-4.45, 0.0, 0.11)",
+        "CONNECTED_WORKER 1.0 (-3.07, 0.0, -1.23) (-1.69, 0.0, 0.11)"
+      ]
+    }
+  },
+  "complete_all_kind_ticket_check": true,
+  "candidate": "d1c9e961a52678a2466ca7212c6ce1513191a578",
+  "verified_tree": "d32a7ee4eedfccb38cbb4aec0a02f4f5fe880aea",
+  "gameplay_recording": "Direct native rendered gameplay, 15 frames per second, 800 \u00d7 450; camera 1280 \u00d7 720 design space.",
+  "separately_qualified": [
+    "Build9-settled",
+    "Build11-kitchen",
+    "all-kind ticket; predecessor captures with unchanged warehouse scripts"
+  ]
+}

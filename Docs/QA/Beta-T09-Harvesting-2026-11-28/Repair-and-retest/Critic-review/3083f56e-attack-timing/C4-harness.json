@@ -1,0 +1,142 @@
+{
+  "critic_id": "C4",
+  "candidate": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "passed": false,
+  "errors": [
+    "interactable_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "danger_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "collection_feedback: must equal 10.0 exactly for final C4 visual acceptance",
+    "resource_destination: must equal 10.0 exactly for final C4 visual acceptance",
+    "world_change_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "next_action_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "mandatory evidence coverage is missing or incomplete",
+    "mandatory defects must be an explicit empty list",
+    "reviewer marked the record failed",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "bound final record requires explicit PASS and boolean passed=true",
+    "unresolved defects present",
+    "coverage incomplete",
+    "interactable_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "danger_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "collection_feedback: must equal 10.0 exactly for final C4 visual acceptance",
+    "resource_destination: must equal 10.0 exactly for final C4 visual acceptance",
+    "world_change_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "next_action_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "mandatory evidence coverage is missing or incomplete",
+    "mandatory defects must be an explicit empty list",
+    "reviewer marked the record failed",
+    "explicit non-PASS status cannot authorize current final approval",
+    "explicit passed disposition must be boolean true for final approval",
+    "bound final record requires explicit PASS and boolean passed=true",
+    "interactable_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "danger_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "collection_feedback: must equal 10.0 exactly for final C4 visual acceptance",
+    "resource_destination: must equal 10.0 exactly for final C4 visual acceptance",
+    "world_change_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "next_action_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+    "mandatory evidence coverage is missing or incomplete",
+    "mandatory defects must be an explicit empty list",
+    "critic record marked failed"
+  ],
+  "record": {
+    "critic_id": "C4",
+    "provider": "unsloth/Qwen3.5-9B-GGUF",
+    "model": "Qwen/Qwen3.5-9B",
+    "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+    "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+    "runtime_release": "b10809",
+    "request_or_run_id": "local/specialist",
+    "candidate_hash": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+    "input_manifest_path": "Review/C4-input.json",
+    "input_manifest_hash": "e819c2d78db615cac14f60f7615466c93d52224e9351cd1523f4051a167f67cf",
+    "scores": {
+      "interactable_clarity": 8.0,
+      "danger_clarity": 6.0,
+      "collection_feedback": 7.0,
+      "resource_destination": 9.0,
+      "world_change_clarity": 8.0,
+      "next_action_clarity": 8.0
+    },
+    "defects": [
+      "current-t09-c4-two-chronological-attacks: danger_clarity: The evidence states 'danger_and_damage_readouts' is 60, implying 60% of views fail to clearly communicate danger. Additionally, the text description of the first attack mentions a 'visible triangle' at tick 12, but the metadata lists 'first_attack_warning' as null, indicating a failure to consistently render the warning UI element required for clarity.",
+      "current-t09-c4-two-chronological-attacks: collection_feedback: The evidence shows 'first_combined_pickup_and_choice' occurring at frames 130-171 for the first attack and 250-231 for the second. The 'first_damage' occurs at 164-188. The overlap of 'first_combined_pickup_and_choice' (130-171) with the 'first_damage' (164-188) suggests the player is forced to make a choice (pickup) while simultaneously being attacked, which violates the 'MOVE -> AUTO-INTERACT' flow and creates a confusing feedback loop where the player must decide whether to pick up or defend during the attack window.",
+      "current-t09-c4-two-chronological-attacks: world_change_clarity: The evidence states 'first_combined_pickup_and_choice' occurs at frames 130-171 for the first attack and 250-231 for the second. The 'first_damage' occurs at 164-188. The overlap of 'first_combined_pickup_and_choice' (130-171) with the 'first_damage' (164-188) suggests the player is forced to make a choice (pickup) while simultaneously being attacked, which violates the 'MOVE -> AUTO-INTERACT' flow and creates a confusing feedback loop where the player must decide whether to pick up or defend during the attack window."
+    ],
+    "coverage_complete": false,
+    "confidence": "high",
+    "independent_runtime": true,
+    "groups": [
+      {
+        "group": "current-t09-c4-two-chronological-attacks",
+        "review": {
+          "observations": [
+            "The evidence explicitly states that 'danger_and_damage_readouts' is 60, indicating a significant portion of the 60 views lack clear danger communication.",
+            "The 'attack_1_escaped' event shows a 'Brace/visible triangle tick 12 (frame 112)' but the 'first_attack_warning' timing is null in the metadata, creating a contradiction between the text description (",
+            "Brace/visible triangle tick 12 (frame 112); launch with triangle tick 40 (frame 126); first settled shape tick 54 (frame 133); recovery tick 60 (frame 136). 28 ticks or 0.467 s from brace to launch."
+          ],
+          "defects": [
+            "danger_clarity: The evidence states 'danger_and_damage_readouts' is 60, implying 60% of views fail to clearly communicate danger. Additionally, the text description of the first attack mentions a 'visible triangle' at tick 12, but the metadata lists 'first_attack_warning' as null, indicating a failure to consistently render the warning UI element required for clarity.",
+            "collection_feedback: The evidence shows 'first_combined_pickup_and_choice' occurring at frames 130-171 for the first attack and 250-231 for the second. The 'first_damage' occurs at 164-188. The overlap of 'first_combined_pickup_and_choice' (130-171) with the 'first_damage' (164-188) suggests the player is forced to make a choice (pickup) while simultaneously being attacked, which violates the 'MOVE -> AUTO-INTERACT' flow and creates a confusing feedback loop where the player must decide whether to pick up or defend during the attack window.",
+            "world_change_clarity: The evidence states 'first_combined_pickup_and_choice' occurs at frames 130-171 for the first attack and 250-231 for the second. The 'first_damage' occurs at 164-188. The overlap of 'first_combined_pickup_and_choice' (130-171) with the 'first_damage' (164-188) suggests the player is forced to make a choice (pickup) while simultaneously being attacked, which violates the 'MOVE -> AUTO-INTERACT' flow and creates a confusing feedback loop where the player must decide whether to pick up or defend during the attack window."
+          ],
+          "coverage_complete": false,
+          "confidence": "high",
+          "scores": {
+            "interactable_clarity": 8.0,
+            "danger_clarity": 6.0,
+            "collection_feedback": 7.0,
+            "resource_destination": 9.0,
+            "world_change_clarity": 8.0,
+            "next_action_clarity": 8.0
+          }
+        },
+        "passed": false,
+        "errors": [
+          "interactable_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+          "danger_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+          "collection_feedback: must equal 10.0 exactly for final C4 visual acceptance",
+          "resource_destination: must equal 10.0 exactly for final C4 visual acceptance",
+          "world_change_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+          "next_action_clarity: must equal 10.0 exactly for final C4 visual acceptance",
+          "mandatory evidence coverage is missing or incomplete",
+          "mandatory defects must be an explicit empty list",
+          "unresolved defects",
+          "coverage incomplete"
+        ],
+        "request_path": "Review/C4-specialist/current-t09-c4-two-chronological-attacks-request.json",
+        "request_sha256": "e5212b091f0c69e6e5ee369a6c5a94db51c78243c5f38cf57bbfe30ac4273df3",
+        "response_path": "Review/C4-specialist/current-t09-c4-two-chronological-attacks-raw.txt",
+        "response_sha256": "797f2cd6e2f2f476b180cd5378ba47d7e3653243e487e4b2e92da6c3fe0fcc46",
+        "lowest_score": 6.0
+      }
+    ],
+    "fatal_error": null,
+    "passed": false,
+    "task_id": "T09",
+    "reference_acceptance": {
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "phase": "final",
+      "scores_unrounded": true,
+      "score_averaging_used": false
+    },
+    "reference_sensitive_dimensions": [
+      "interactable_clarity",
+      "danger_clarity",
+      "collection_feedback",
+      "resource_destination",
+      "world_change_clarity",
+      "next_action_clarity"
+    ],
+    "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+    "status": "BLOCKED",
+    "raw_output_path": "Review/C4-specialist/raw-output.json",
+    "raw_output_hash": "b254ee63603efaf87c4bec85a8f87794ada1006ff4a805305ee7165a328823ab",
+    "approval_authority_granted": false
+  }
+}

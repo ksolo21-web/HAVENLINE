@@ -1,0 +1,38 @@
+{
+  "model": "Qwen2.5-Omni-3B",
+  "prompt": "Listen to these two one-second intervals, separated by a pause. They share the same underlying game music and ambience. Does either interval contain an additional foreground sound compared to the other? Choose first, second, neither, or unsure, and briefly describe the sound you heard. Do not guess.",
+  "rows": [
+    {
+      "event": "drop_fuel",
+      "correct": "second",
+      "raw_response": "neither, both intervals contain the same sounds.",
+      "pcm_sha256": "91b776770d6bce3c92eb3ed2e9d81d870a222eb62ad267b7674bde67e6b7cf4e",
+      "source_master_sha256": "85a0db57f0cc418936a4a3067b6b50f6ca099c4e496d11da8f877fc65bcdc799",
+      "source_first_frame": 156067
+    },
+    {
+      "event": "zero",
+      "correct": "neither",
+      "raw_response": "neither, both intervals contain only the game music and ambient sounds without any additional foreground sounds.",
+      "pcm_sha256": "310a4f99daa755fbc6c5276c3a3848ba1c146ee4c71c64312536383163f77eac",
+      "source_master_sha256": "85a0db57f0cc418936a4a3067b6b50f6ca099c4e496d11da8f877fc65bcdc799",
+      "source_first_frame": 135262
+    },
+    {
+      "event": "pry_fuel",
+      "correct": "second",
+      "raw_response": "neither, neither interval contains an additional foreground sound.",
+      "pcm_sha256": "40b1b612f3f13429672a2b2c7c41c846221071aec2abdba0a1270b7df8404503",
+      "source_master_sha256": "85a0db57f0cc418936a4a3067b6b50f6ca099c4e496d11da8f877fc65bcdc799",
+      "source_first_frame": 135262
+    },
+    {
+      "event": "deposit_fuel",
+      "correct": "first",
+      "raw_response": "neither, neither interval contains an additional foreground sound.",
+      "pcm_sha256": "f5a4b50031f54f309281dfa8f5fb94a54c715e11f10facbad4bdd72c80b77240",
+      "source_master_sha256": "85a0db57f0cc418936a4a3067b6b50f6ca099c4e496d11da8f877fc65bcdc799",
+      "source_first_frame": 307279
+    }
+  ]
+}

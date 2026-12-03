@@ -1,0 +1,369 @@
+{
+  "scope": "Correct raw fuel count in the storehouse summary and verify natural ore and fuel fly to separate physical bays.",
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf; desktop headless at fixed 60 ticks/s. The objective accessibility text and visible native scene nodes (no rendered screenshot) were queried.",
+  "base_source": "b7d888cf57a8f2373373f2804e6f39513dfea950",
+  "base_project_tree": "06d0830006bdd5f32adbcc81cd53b3547fcfa35e",
+  "tracked_blobs_checked": 976,
+  "changed_runtime_files": [
+    {
+      "file": "field_depot.gd",
+      "original_git_blob": "182866d5df592a15a949efc1bc851778c43da545",
+      "corrected_git_blob": "b187bddf76adda422fe27d8482ec2d2da2037a97",
+      "sha256": "22f1f07dcca80eb2b4cd80f1f40ee147bca38125431f348715e777e62e6f47c5"
+    }
+  ],
+  "other_source_blobs_matched": 975,
+  "fixture_sha256": {
+    "inspect.gd": "98b25c1dff733d846252d7be44b45ca90c57a07eb27dc3660959f2334b6663c3",
+    "custody.gd": "d390ba4ea63bbffda4f9f2c625061ac766c1b180f33c81fe6cb2610d84cb48bf"
+  },
+  "scope_limits": "Mixed-load summary route starts with correctly recorded collection credits. The additional natural-source route uses three controlled starting positions to shorten travel but earns an actual ore harvest, a pry extraction and normal collection. Neither fixture claims continuous long-distance travel or a performance measurement.",
+  "notes": "The authenticated deposit ledger orders, item values and processed-goods implementation are unchanged by this one-line display correction. The baseline labels and actual stock were already correct. Both native runs include the same fallback-to-texture-path warning in the pre-existing Godot import cache.",
+  "runs": {
+    "before": {
+      "passed": 19,
+      "total": 20,
+      "failures": [
+        "Summary shows two cans in native raw display convention"
+      ],
+      "output_sha256": "7193ab67be912dd06da15ccfb512e39fd3232a3f5a893627235c33b3c4a00653",
+      "checks": {
+        "Advanced shell accepts all four raw harvests": true,
+        "Bays are separated for wood stone ore and fuel": true,
+        "No inadvertent expansion or recipe purchases": true,
+        "Reached base loading aisle by screen movement": true,
+        "Starter accepts fuel and timber": true,
+        "Starter holds metal and stone until reinforced": true,
+        "Summary maintains timber, stone and ore bundle conversion": true,
+        "Summary shows two cans in native raw display convention": false,
+        "fuel canonical count visible on signed shelf": true,
+        "fuel landed in typed storage with pack debited": true,
+        "fuel stock models parented and centered on correct authored rack": true,
+        "metal canonical count visible on signed shelf": true,
+        "metal landed in typed storage with pack debited": true,
+        "metal stock models parented and centered on correct authored rack": true,
+        "stone canonical count visible on signed shelf": true,
+        "stone landed in typed storage with pack debited": true,
+        "stone stock models parented and centered on correct authored rack": true,
+        "wood canonical count visible on signed shelf": true,
+        "wood landed in typed storage with pack debited": true,
+        "wood stock models parented and centered on correct authored rack": true
+      },
+      "measures": {
+        "actual_hud": "Stored \u00b7 30 wood \u00b7 60 stone \u00b7 0 meat \u00b7 0 coal \u00b7 0 slate \u00b7 80 metal ore \u00b7 20 fuel",
+        "bays": {
+          "fuel": {
+            "authored_bay_matches": true,
+            "carried": 0,
+            "container": "FuelShelf",
+            "label": "2",
+            "landing_packets": 2,
+            "position": [
+              -1.89999997615814,
+              0.266000002622604,
+              -3.20000004768372
+            ],
+            "stored": 2,
+            "visible_pieces": 1
+          },
+          "metal": {
+            "authored_bay_matches": true,
+            "carried": 0,
+            "container": "MetalShelf",
+            "label": "80",
+            "landing_packets": 8,
+            "position": [
+              -2.36999988555908,
+              0.772000014781952,
+              -4.36999988555908
+            ],
+            "stored": 8,
+            "visible_pieces": 1
+          },
+          "stone": {
+            "authored_bay_matches": true,
+            "carried": 0,
+            "container": "StoneShelf",
+            "label": "60",
+            "landing_packets": 6,
+            "position": [
+              -4.19999980926514,
+              0.763000011444092,
+              -4.01000022888184
+            ],
+            "stored": 6,
+            "visible_pieces": 1
+          },
+          "wood": {
+            "authored_bay_matches": true,
+            "carried": 0,
+            "container": "WoodShelf",
+            "label": "30",
+            "landing_packets": 3,
+            "position": [
+              -4.19999980926514,
+              0.763000011444092,
+              -3.20000004768372
+            ],
+            "stored": 3,
+            "visible_pieces": 1
+          }
+        },
+        "fixture": "Earned ingredient credits before positioning in the storehouse approach; normal screen movement feeds autonomous transfer and field rendering nodes on a headless native engine.",
+        "hero_position": "(-2.996973, 0.0, -2.85708)",
+        "summary": "Stored \u00b7 30 wood \u00b7 60 stone \u00b7 0 meat \u00b7 0 coal \u00b7 0 slate \u00b7 80 metal ore \u00b7 20 fuel",
+        "target": "load",
+        "tier": 3
+      }
+    },
+    "after": {
+      "passed": 20,
+      "total": 20,
+      "failures": [],
+      "output_sha256": "6382a7d92c75b70bceae46aa6766fe8ac6ad6c965d26b84f2aad8a00deaf691c",
+      "checks": {
+        "Advanced shell accepts all four raw harvests": true,
+        "Bays are separated for wood stone ore and fuel": true,
+        "No inadvertent expansion or recipe purchases": true,
+        "Reached base loading aisle by screen movement": true,
+        "Starter accepts fuel and timber": true,
+        "Starter holds metal and stone until reinforced": true,
+        "Summary maintains timber, stone and ore bundle conversion": true,
+        "Summary shows two cans in native raw display convention": true,
+        "fuel canonical count visible on signed shelf": true,
+        "fuel landed in typed storage with pack debited": true,
+        "fuel stock models parented and centered on correct authored rack": true,
+        "metal canonical count visible on signed shelf": true,
+        "metal landed in typed storage with pack debited": true,
+        "metal stock models parented and centered on correct authored rack": true,
+        "stone canonical count visible on signed shelf": true,
+        "stone landed in typed storage with pack debited": true,
+        "stone stock models parented and centered on correct authored rack": true,
+        "wood canonical count visible on signed shelf": true,
+        "wood landed in typed storage with pack debited": true,
+        "wood stock models parented and centered on correct authored rack": true
+      },
+      "measures": {
+        "actual_hud": "Stored \u00b7 30 wood \u00b7 60 stone \u00b7 0 meat \u00b7 0 coal \u00b7 0 slate \u00b7 80 metal ore \u00b7 2 fuel",
+        "bays": {
+          "fuel": {
+            "authored_bay_matches": true,
+            "carried": 0,
+            "container": "FuelShelf",
+            "label": "2",
+            "landing_packets": 2,
+            "position": [
+              -1.89999997615814,
+              0.266000002622604,
+              -3.20000004768372
+            ],
+            "stored": 2,
+            "visible_pieces": 1
+          },
+          "metal": {
+            "authored_bay_matches": true,
+            "carried": 0,
+            "container": "MetalShelf",
+            "label": "80",
+            "landing_packets": 8,
+            "position": [
+              -2.36999988555908,
+              0.772000014781952,
+              -4.36999988555908
+            ],
+            "stored": 8,
+            "visible_pieces": 1
+          },
+          "stone": {
+            "authored_bay_matches": true,
+            "carried": 0,
+            "container": "StoneShelf",
+            "label": "60",
+            "landing_packets": 6,
+            "position": [
+              -4.19999980926514,
+              0.763000011444092,
+              -4.01000022888184
+            ],
+            "stored": 6,
+            "visible_pieces": 1
+          },
+          "wood": {
+            "authored_bay_matches": true,
+            "carried": 0,
+            "container": "WoodShelf",
+            "label": "30",
+            "landing_packets": 3,
+            "position": [
+              -4.19999980926514,
+              0.763000011444092,
+              -3.20000004768372
+            ],
+            "stored": 3,
+            "visible_pieces": 1
+          }
+        },
+        "fixture": "Earned ingredient credits before positioning in the storehouse approach; normal screen movement feeds autonomous transfer and field rendering nodes on a headless native engine.",
+        "hero_position": "(-2.996973, 0.0, -2.85708)",
+        "summary": "Stored \u00b7 30 wood \u00b7 60 stone \u00b7 0 meat \u00b7 0 coal \u00b7 0 slate \u00b7 80 metal ore \u00b7 2 fuel",
+        "target": "load",
+        "tier": 3
+      }
+    },
+    "source-to-bays": {
+      "passed": 8,
+      "total": 8,
+      "failures": [],
+      "output_sha256": "de3ecd09b0bc6a3948eef7c924bec4de45d8c558c9e4f4c99d0b1b2ad198f8a3",
+      "checks": {
+        "All generated ore tokens credited to the carrier": true,
+        "Approach triggers natural three-impact ore depletion": true,
+        "Native pry and physical can pickup reduce donor stock by exactly one": true,
+        "Natural bank issues eight distinct raw pickup identities": true,
+        "Physical metal bank found in an eastern production chunk": true,
+        "Reached real open storehouse loading aisle": true,
+        "fuel source custody debits on landing at its visible authored bay": true,
+        "metal source custody debits on landing at its visible authored bay": true
+      },
+      "measures": {
+        "bays": {
+          "fuel": {
+            "bay_name": "FuelShelf",
+            "carried": 0,
+            "label": "1",
+            "landed_packets": 1,
+            "stored": 1,
+            "visible_models": 1
+          },
+          "metal": {
+            "bay_name": "MetalShelf",
+            "carried": 0,
+            "label": "80",
+            "landed_packets": 8,
+            "stored": 8,
+            "visible_models": 1
+          }
+        },
+        "fixture": "Three controlled start positions shorten transit. Actual natural district and fixed donor supply issued the raw objects. Regular movement, contact, floor pickup and automated depot deposits only. It does not time or film travel between the sites.",
+        "fuel_last_stock": 9,
+        "fuel_position": [
+          13.1499996185303,
+          0.0,
+          -12.1000003814697
+        ],
+        "fuel_start_stock": 10,
+        "fuel_unique_drop_ids": [
+          "fuel-9"
+        ],
+        "metal_unique_drop_ids": [
+          "metal-1",
+          "metal-2",
+          "metal-3",
+          "metal-4",
+          "metal-5",
+          "metal-6",
+          "metal-7",
+          "metal-8"
+        ],
+        "ore_position": [
+          115.063545227051,
+          0.0,
+          -137.745361328125
+        ],
+        "source_events": [
+          {
+            "event": "impact_metal",
+            "t": 0.633,
+            "x": 114.65,
+            "z": -138.47
+          },
+          {
+            "event": "impact_metal",
+            "t": 1.517,
+            "x": 114.59,
+            "z": -138.46
+          },
+          {
+            "event": "impact_metal",
+            "t": 2.417,
+            "x": 114.4,
+            "z": -138.41
+          },
+          {
+            "event": "deplete_metal",
+            "t": 2.417,
+            "x": 115.06,
+            "z": -137.75
+          },
+          {
+            "event": "drop_metal",
+            "t": 2.417,
+            "x": 115.06,
+            "z": -137.75
+          },
+          {
+            "event": "drop_fuel",
+            "t": 4.133,
+            "x": 14.77,
+            "z": -11.86
+          },
+          {
+            "event": "deposit_metal",
+            "t": 6.017,
+            "x": -2.37,
+            "z": -4.37
+          },
+          {
+            "event": "deposit_fuel",
+            "t": 6.1,
+            "x": -1.9,
+            "z": -3.2
+          },
+          {
+            "event": "deposit_metal",
+            "t": 6.167,
+            "x": -2.37,
+            "z": -4.37
+          },
+          {
+            "event": "deposit_metal",
+            "t": 6.25,
+            "x": -2.37,
+            "z": -4.37
+          },
+          {
+            "event": "deposit_metal",
+            "t": 6.317,
+            "x": -2.37,
+            "z": -4.37
+          },
+          {
+            "event": "deposit_metal",
+            "t": 6.4,
+            "x": -2.37,
+            "z": -4.37
+          },
+          {
+            "event": "deposit_metal",
+            "t": 6.467,
+            "x": -2.37,
+            "z": -4.37
+          },
+          {
+            "event": "deposit_metal",
+            "t": 6.533,
+            "x": -2.37,
+            "z": -4.37
+          },
+          {
+            "event": "deposit_metal",
+            "t": 6.617,
+            "x": -2.37,
+            "z": -4.37
+          }
+        ],
+        "source_id": "world1/3/-5/metal/0"
+      }
+    }
+  }
+}

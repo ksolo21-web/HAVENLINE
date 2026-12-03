@@ -1,0 +1,179 @@
+{
+  "base": "df0bfdbd8fd3c2dcac606ca81f4db54d00979114",
+  "changed_files_sha256": {
+    "field_context.gd": "ac07896827acc5c26a66ba4651f206cce17d16690329896dd1c78f80e693b10d",
+    "field_opening.gd": "ebe1efc6945733714e1fcc1a4ba9074c8c2ee6426ef81ef82729045876db295c",
+    "tests/qa_field_clarity.gd": "951866489f38604158c8a1cd761401b94c48716aac4bc62adc64c5365bdc72f6",
+    "tests/qa_gather_reach.gd": "6bd187460bdfb1627b3e349112dd8ec69974a14b5ff6a4b356fb436c50330111"
+  },
+  "fixture_sha256": "09f9a96ec53cbd306f5a494356b50b01b6852c16f40d65d1b65a7b4f33056d4b",
+  "native_snapshots": {
+    "Phone-1080p": [
+      {
+        "file": "Phone-1080p/01-target-selected.jpg",
+        "sha256": "3635322c82086fa797b4f7988ea89b53f3ec39e873bb6ac38596093167ab233c",
+        "native": [
+          1920,
+          1080
+        ],
+        "logical": [
+          1280.0,
+          720.0
+        ],
+        "tick": 11,
+        "resource_registry_id": "clarity-route-quarry",
+        "actual_selected_id": "clarity-route-quarry",
+        "actual_hits": 0,
+        "true_cues_in_this_tick": [],
+        "world": {
+          "feet": "(37.62945, 0.0, 34.83146)",
+          "bank": "(34.03, 0.0, 33.6)"
+        },
+        "displayed_and_accessible": "Mine stone"
+      },
+      {
+        "file": "Phone-1080p/02-missed-while-still.jpg",
+        "sha256": "310d275142213dd80b0e408518bdf46d21c3ffec9181480a90eb72589dd418dc",
+        "native": [
+          1920,
+          1080
+        ],
+        "logical": [
+          1280.0,
+          720.0
+        ],
+        "tick": 94,
+        "resource_registry_id": "clarity-route-quarry",
+        "actual_selected_id": "clarity-route-quarry",
+        "actual_hits": 0,
+        "true_cues_in_this_tick": [],
+        "world": {
+          "feet": "(37.31646, 0.0, 34.74496)",
+          "bank": "(34.03, 0.0, 33.6)"
+        },
+        "displayed_and_accessible": "Move closer to mine stone"
+      },
+      {
+        "file": "Phone-1080p/03-real-stone-hit-1.jpg",
+        "sha256": "71cfd8a85e0bebcce180448c85b735b566d8327f715f28a3a60df22ddd7c4a53",
+        "native": [
+          1920,
+          1080
+        ],
+        "logical": [
+          1280.0,
+          720.0
+        ],
+        "tick": 126,
+        "resource_registry_id": "clarity-route-quarry",
+        "actual_selected_id": "clarity-route-quarry",
+        "actual_hits": 1,
+        "true_cues_in_this_tick": [
+          {
+            "compass_covers": false,
+            "cue": "impact_stone",
+            "xy": [
+              620.673889160156,
+              335.428863525391
+            ]
+          }
+        ],
+        "world": {
+          "feet": "(36.57871, 0.0, 34.53639)",
+          "bank": "(34.03, 0.0, 33.6)"
+        },
+        "displayed_and_accessible": "Mining stone"
+      }
+    ],
+    "Fold-portrait-2x": [
+      {
+        "file": "Fold-portrait-2x/01-target-selected.jpg",
+        "sha256": "b50ac063dc0ec9f523c284455a97fa23be96d601ecd8588e4598badb328bd293",
+        "native": [
+          1968,
+          2184
+        ],
+        "logical": [
+          626.086975097656,
+          694.782592773438
+        ],
+        "tick": 11,
+        "resource_registry_id": "clarity-route-quarry",
+        "actual_selected_id": "clarity-route-quarry",
+        "actual_hits": 0,
+        "true_cues_in_this_tick": [],
+        "world": {
+          "feet": "(37.62945, 0.0, 34.83146)",
+          "bank": "(34.03, 0.0, 33.6)"
+        },
+        "displayed_and_accessible": "Mine stone"
+      },
+      {
+        "file": "Fold-portrait-2x/02-missed-while-still.jpg",
+        "sha256": "72da990ed12cfe7bcd7d17159530f2cf6c2a059ff3a6747517a184951f2f435a",
+        "native": [
+          1968,
+          2184
+        ],
+        "logical": [
+          626.086975097656,
+          694.782592773438
+        ],
+        "tick": 94,
+        "resource_registry_id": "clarity-route-quarry",
+        "actual_selected_id": "clarity-route-quarry",
+        "actual_hits": 0,
+        "true_cues_in_this_tick": [],
+        "world": {
+          "feet": "(37.31646, 0.0, 34.74496)",
+          "bank": "(34.03, 0.0, 33.6)"
+        },
+        "displayed_and_accessible": "Move closer to mine stone"
+      },
+      {
+        "file": "Fold-portrait-2x/03-real-stone-hit-1.jpg",
+        "sha256": "ea11338bc2759ef17d1fe1c4acbc997be29f9e53631762909f9aa5e9dad15cf9",
+        "native": [
+          1968,
+          2184
+        ],
+        "logical": [
+          626.086975097656,
+          694.782592773438
+        ],
+        "tick": 126,
+        "resource_registry_id": "clarity-route-quarry",
+        "actual_selected_id": "clarity-route-quarry",
+        "actual_hits": 1,
+        "true_cues_in_this_tick": [
+          {
+            "compass_covers": false,
+            "cue": "impact_stone",
+            "xy": [
+              279.432769775391,
+              280.269836425781
+            ]
+          }
+        ],
+        "world": {
+          "feet": "(36.57871, 0.0, 34.53639)",
+          "bank": "(34.03, 0.0, 33.6)"
+        },
+        "displayed_and_accessible": "Mining stone"
+      }
+    ]
+  },
+  "candidate_sha": "c9f14d268c480e4f07e519877b90e1c7fa20768f",
+  "verified_git_files_sha256": {
+    "field_context.gd": "ac07896827acc5c26a66ba4651f206cce17d16690329896dd1c78f80e693b10d",
+    "field_opening.gd": "ebe1efc6945733714e1fcc1a4ba9074c8c2ee6426ef81ef82729045876db295c",
+    "tests/qa_field_clarity.gd": "951866489f38604158c8a1cd761401b94c48716aac4bc62adc64c5365bdc72f6",
+    "tests/qa_gather_reach.gd": "6bd187460bdfb1627b3e349112dd8ec69974a14b5ff6a4b356fb436c50330111"
+  },
+  "candidate_entire_project_diff_names": [
+    "HavenlineLevel1/field_context.gd",
+    "HavenlineLevel1/field_opening.gd",
+    "HavenlineLevel1/tests/qa_field_clarity.gd",
+    "HavenlineLevel1/tests/qa_gather_reach.gd"
+  ]
+}

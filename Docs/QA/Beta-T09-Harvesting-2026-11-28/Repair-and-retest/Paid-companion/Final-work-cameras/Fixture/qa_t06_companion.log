@@ -1,0 +1,11 @@
+sh: 1: cannot create /dev/null: Permission denied
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: 'res://assets/fuel_salvage/field_canister.glb': In external resource #0, invalid UID: 'uid://qamr52v6xeqj' - using text path instead: 'res://assets/fuel_salvage/field_canister_0.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+     GDScript backtrace (most recent call first):
+         [0] make (res://field_art.gd:49)
+         [1] install (res://field_fuel_salvage.gd:96)
+         [2] _ready (res://field_opening.gd:209)
+         [3] run (res://tests/qa_t06_companion.gd:17)
+T06_COMPANION {"checks":["paid helper physically rescued","old saves keep the original forester","Character 1 cannot occupy both roles","alternate player character is available","Character 1 can join the paid survivor slot","companion uses the immutable Character 1 mesh","appearance changes no actor, cargo, payment or work records","visible companion runs, works both real tools and deposits","companion gloves stay on approved tools with planted boots","live pivots preserve one planted boot","lead switch restores forester while remembering choice","returning to a different lead restores the same hire","cold reload restores the chosen lead and companion","reload conserves paid companion cargo and receipts","forester can be explicitly reselected"],"failures":[],"grip_error_m":{"chop":0.0157698672264814,"mine":0.0000020405343548191},"pivot_gap_m":0.000936689670197666,"pivot_samples":1088,"pivot_slip_m":0.000281380082014948,"sole_penetration_m":0.000726493948604912,"work_contacts":{"survivor_chop_contact":18,"survivor_mine_contact":3}}

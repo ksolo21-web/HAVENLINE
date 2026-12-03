@@ -1,0 +1,9 @@
+# Field guidance in the playable Level 1 scene
+
+The selected pine or bank supplies its own material name. The objective and its accessible label distinguish chopping wood from mining stone, coal, slate and metal ore. Fuel salvage and enemy defense retain their own prompts. [Mining stone](mining-stone.jpg)
+
+A loaded player approaching a built camp sees the storehouse and distance along the route through an open gate and around the purchased equipment. In the test the gate was 3 m away and the full walking route was 9.89 m. The spoken text gave the gate, destination, distance and screen direction. Entering the camp changes the next waypoint to the real loading apron. Manually selected targets, active purchases, storage withdrawals and danger retain their own behavior. The compass supplies the visible and spoken direction during cargo guidance while the objective keeps its name and cost. [Fold](storehouse-fold.jpg) · [Large UI at 2×](storehouse-large-pinch-fold.jpg)
+
+An incoming hit keeps the wolf warning visible. The damage has its own contrasting badge and accessible label. The geometry checks cover Fold, square and 16:10 layouts. [Fold](threat-damage-fold.jpg) · [Square](threat-damage-square.jpg) · [16:10](threat-damage-landscape.jpg)
+
+The native scene at `fb9820fc3ae7b31acdb786d391ad2de2011d62ee` passed 42 focused checks. The unchanged context, navigation and HUD suites passed 23, 35 and 44 checks. The old camp layout fixture returned the same 47 outcomes on the starting commit and the candidate. In both runs its first cooker purchase timed out with the actor 0.873 m from the usable plot edge, beyond the 0.72 m reach, leaving 17 assertions failed. The focused route tests made real purchases and successfully moved the storehouse from (−3.05, −3.45) to (−3.75, −5.75). [Checks](Regression.json) · [Native measurements](Native-field-checks.json) · [Layout comparison](Legacy-layout-comparison.json) · [Source hashes](Source-digests.json)

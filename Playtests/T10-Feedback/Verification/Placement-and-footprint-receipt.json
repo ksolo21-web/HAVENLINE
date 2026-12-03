@@ -1,0 +1,796 @@
+{
+  "script_origins": {
+    "source": {
+      "zip_sha256": "73f773bf7c09fcd48130f9624ff86e1c86db9c720503a2b1e8b4ee555e1e4b7c",
+      "geometry_and_payment_scripts": {
+        "field_conveyor_aisles.gd": "40f09cbc91c155c0febc010bf3650462a1aee9c4419cd1ff7985ca125fb8f32c",
+        "field_context.gd": "71fabddbe7582747f5387e6828d1e59c608dafb7b16cd9e4bac3d8507ac6ef1c",
+        "field_reach.gd": "f2b34ccbf07650bc684d2c3f4485da65c9fd05e44e2ed2d9585640f96bd67805",
+        "field_worksites.gd": "b3d10ec5561b03308dab655826c55864739c00052821831bb457d949040ceeb5",
+        "field_depot.gd": "ff26fb5b6934f8b93b5fc613d15e944a5e029e5f5aec2822cc64d35a8a419659"
+      }
+    },
+    "next": {
+      "zip_sha256": "99ce0a058512cd87184d60af724a5a7b1a0b6e5ca74e427528f50b53c0d7f542",
+      "geometry_and_payment_scripts": {
+        "field_conveyor_aisles.gd": "e07022f6f276de93be4f61189c094999bf10f0f95ac5560dd1d9b98d7a7c475b",
+        "field_context.gd": "9d1a945b119c7b7131fb3cf6f9894368cf49fe69c4103dd69c299db06703c68f",
+        "field_reach.gd": "848af7e197d076719840c2f48e90fc671d732c2d27332fd830ef335aa627efe3",
+        "field_worksites.gd": "4787a5edf46d4717ab24ab46bce05ec5a69674980d1d079e13a89f293dc34fa1",
+        "field_depot.gd": "9d59d997d8d6e197b1213af62c2a8251369fe381799b2a3445577d66477a8439"
+      }
+    }
+  },
+  "geometry": {
+    "source": {
+      "bad_recovered": [
+        [
+          "(-10.0, 0.0, -9.0)",
+          "(-10.0, 0.0, -9.0)"
+        ],
+        [
+          "(-10.0, 0.0, -8.5)",
+          "(-10.0, 0.0, -8.5)"
+        ],
+        [
+          "(-10.0, 0.0, -8.0)",
+          "(-10.0, 0.0, -8.0)"
+        ],
+        [
+          "(-10.0, 0.0, -7.5)",
+          "(-10.0, 0.0, -7.5)"
+        ],
+        [
+          "(-10.0, 0.0, -7.0)",
+          "(-10.0, 0.0, -7.0)"
+        ],
+        [
+          "(-10.0, 0.0, -6.5)",
+          "(-10.0, 0.0, -6.5)"
+        ],
+        [
+          "(-10.0, 0.0, -6.0)",
+          "(-10.0, 0.0, -6.0)"
+        ],
+        [
+          "(-10.0, 0.0, -5.5)",
+          "(-10.0, 0.0, -5.5)"
+        ]
+      ],
+      "boundary": "[P: (-10.0, -9.0), S: (20.0, 14.4)]",
+      "clear_near_fence": 3874,
+      "collisions_pushed_across_wall": [],
+      "dead_end_stick": [
+        [
+          "(-6.1, 0.0, -7.9)",
+          "(-6.160095, 0.0, -7.839905)",
+          "(-6.160095, 0.0, -7.9)"
+        ],
+        [
+          "(8.5, 0.0, -6.2)",
+          "(8.439905, 0.0, -6.139905)",
+          "(8.5, 0.0, -6.139905)"
+        ]
+      ],
+      "diagonal_input": [
+        [
+          "(-6.1, -7.9)",
+          "(-6.1, 0.0, -7.9)"
+        ],
+        [
+          "(-6.160095, -7.9)",
+          "(-6.160095, 0.0, -7.9)"
+        ]
+      ],
+      "false_public_grid": 775,
+      "largest_step": 0.0850000381469727,
+      "services": {
+        "cooker_output": "(1.55, 0.0, -5.009999)",
+        "counter": "(7.710001, 0.0, -4.73)",
+        "meat": "(-0.41, 0.0, -5.009999)",
+        "stone": "(-6.849999, 0.0, 0.17)",
+        "store": "(-3.07, 0.0, -1.23)",
+        "wood": "(-8.53, 0.0, -5.429999)"
+      }
+    },
+    "next": {
+      "bad_recovered": [],
+      "boundary": "[P: (-10.0, -9.0), S: (20.0, 14.4)]",
+      "clear_near_fence": 3874,
+      "collisions_pushed_across_wall": [],
+      "dead_end_stick": [],
+      "diagonal_input": [
+        [
+          "(-6.1, -7.9)",
+          "(-6.160095, 0.0, -7.9)"
+        ],
+        [
+          "(-6.160095, -7.9)",
+          "(-6.160095, 0.0, -7.9)"
+        ]
+      ],
+      "false_public_grid": 0,
+      "largest_step": 0.0850000381469727,
+      "services": {
+        "cooker_output": "(1.55, 0.0, -5.009999)",
+        "counter": "(7.710001, 0.0, -4.73)",
+        "meat": "(-0.41, 0.0, -5.009999)",
+        "stone": "(-6.849999, 0.0, 0.17)",
+        "store": "(-3.07, 0.0, -1.23)",
+        "wood": "(-8.53, 0.0, -5.429999)"
+      }
+    }
+  },
+  "ordinary_belt_long_frame": {
+    "source": {
+      "bypassed": 14,
+      "cases": 14,
+      "examples": [
+        [
+          "(-9.01, 0.0, -5.6)",
+          "(-7.190001, 0.0, -5.6)",
+          "(-7.190001, 0.0, -5.6)"
+        ],
+        [
+          "(-9.01, 0.0, -5.3)",
+          "(-7.190001, 0.0, -5.3)",
+          "(-7.190001, 0.0, -5.3)"
+        ],
+        [
+          "(-8.71, 0.0, -5.6)",
+          "(-6.89, 0.0, -5.6)",
+          "(-6.89, 0.0, -5.6)"
+        ]
+      ]
+    },
+    "next": {
+      "bypassed": 0,
+      "cases": 14,
+      "examples": []
+    }
+  },
+  "real_gate_touch": [
+    {
+      "advance": 4.2,
+      "crossed": true,
+      "end": "(0.0, 0.0, 1.702204)",
+      "from": -1,
+      "gate": "gate-south",
+      "held": 0,
+      "lateral_at_plane": 0.0,
+      "peak_step": 0.104,
+      "reset_seen": false,
+      "seam_step": 0.104,
+      "sign": 1,
+      "solid_crossings": 0,
+      "stage": 3,
+      "stationary_obstacles": [],
+      "still": 0,
+      "style": "straight",
+      "ticks": 48
+    },
+    {
+      "advance": 4.19,
+      "crossed": true,
+      "end": "(-0.026943, 0.0, 1.705919)",
+      "from": -1,
+      "gate": "gate-south",
+      "held": 0,
+      "lateral_at_plane": 0.5,
+      "peak_step": 0.104,
+      "reset_seen": false,
+      "seam_step": 0.099,
+      "sign": 1,
+      "solid_crossings": 0,
+      "stage": 3,
+      "stationary_obstacles": [],
+      "still": 0,
+      "style": "grazing-diagonal",
+      "ticks": 52
+    },
+    {
+      "advance": 4.2,
+      "crossed": true,
+      "end": "(-0.0, 0.0, -1.702205)",
+      "from": 1,
+      "gate": "gate-south",
+      "held": 0,
+      "lateral_at_plane": 0.0,
+      "peak_step": 0.104,
+      "reset_seen": false,
+      "seam_step": 0.104,
+      "sign": 1,
+      "solid_crossings": 0,
+      "stage": 3,
+      "stationary_obstacles": [],
+      "still": 0,
+      "style": "straight",
+      "ticks": 48
+    },
+    {
+      "advance": 4.19,
+      "crossed": true,
+      "end": "(-0.027032, 0.0, -1.706037)",
+      "from": 1,
+      "gate": "gate-south",
+      "held": 0,
+      "lateral_at_plane": 0.5,
+      "peak_step": 0.104,
+      "reset_seen": false,
+      "seam_step": 0.099,
+      "sign": 1,
+      "solid_crossings": 0,
+      "stage": 3,
+      "stationary_obstacles": [],
+      "still": 0,
+      "style": "grazing-diagonal",
+      "ticks": 52
+    },
+    {
+      "advance": 4.2,
+      "crossed": true,
+      "end": "(-0.0, 0.0, 1.702263)",
+      "from": -1,
+      "gate": "gate-east",
+      "held": 0,
+      "lateral_at_plane": 0.0,
+      "peak_step": 0.104,
+      "reset_seen": false,
+      "seam_step": 0.104,
+      "sign": 1,
+      "solid_crossings": 0,
+      "stage": 3,
+      "stationary_obstacles": [],
+      "still": 0,
+      "style": "straight",
+      "ticks": 48
+    },
+    {
+      "advance": 4.2,
+      "crossed": true,
+      "end": "(0.105317, 0.0, 1.719584)",
+      "from": -1,
+      "gate": "gate-east",
+      "held": 0,
+      "lateral_at_plane": 0.46,
+      "peak_step": 0.601,
+      "reset_seen": false,
+      "seam_step": 0.104,
+      "sign": 1,
+      "solid_crossings": 0,
+      "stage": 3,
+      "stationary_obstacles": [],
+      "still": 0,
+      "style": "grazing-diagonal",
+      "ticks": 49
+    },
+    {
+      "advance": 4.2,
+      "crossed": true,
+      "end": "(0.0, 0.0, -1.702263)",
+      "from": 1,
+      "gate": "gate-east",
+      "held": 0,
+      "lateral_at_plane": 0.0,
+      "peak_step": 0.104,
+      "reset_seen": false,
+      "seam_step": 0.104,
+      "sign": 1,
+      "solid_crossings": 0,
+      "stage": 3,
+      "stationary_obstacles": [],
+      "still": 0,
+      "style": "straight",
+      "ticks": 48
+    },
+    {
+      "advance": 4.19,
+      "crossed": true,
+      "end": "(-0.027032, 0.0, -1.706036)",
+      "from": 1,
+      "gate": "gate-east",
+      "held": 0,
+      "lateral_at_plane": 0.5,
+      "peak_step": 0.104,
+      "reset_seen": false,
+      "seam_step": 0.099,
+      "sign": 1,
+      "solid_crossings": 0,
+      "stage": 3,
+      "stationary_obstacles": [],
+      "still": 0,
+      "style": "grazing-diagonal",
+      "ticks": 52
+    }
+  ],
+  "forester_walks": {
+    "cooker to counter": {
+      "arrived": true,
+      "blocked_steps": 0,
+      "goal": "(7.710001, 0.0, -4.73)",
+      "travel_metres": 8.10671127378009,
+      "travel_seconds": 3.68333333333333
+    },
+    "counter to store": {
+      "arrived": true,
+      "blocked_steps": 0,
+      "goal": "(-3.07, 0.0, -1.23)",
+      "travel_metres": 11.3149807644077,
+      "travel_seconds": 5.1
+    },
+    "saw to drill": {
+      "arrived": true,
+      "blocked_steps": 0,
+      "goal": "(-6.849999, 0.0, 0.17)",
+      "travel_metres": 7.38271123752929,
+      "travel_seconds": 3.7
+    },
+    "store to cooker": {
+      "arrived": true,
+      "blocked_steps": 0,
+      "goal": "(-0.41, 0.0, -5.009999)",
+      "travel_metres": 5.59094211645424,
+      "travel_seconds": 2.78333333333333
+    },
+    "store to saw": {
+      "arrived": true,
+      "blocked_steps": 0,
+      "goal": "(-8.53, 0.0, -5.429999)",
+      "travel_metres": 11.9244647203013,
+      "travel_seconds": 4.45
+    }
+  },
+  "plot_comparison": [
+    {
+      "direction": "(-1.0, 0.0)",
+      "physical_center_gap_m": 0.993122100830078,
+      "physical_boot_gap_m": 0.683122100830078,
+      "before_paid_bundles": 0,
+      "after_paid_bundles": 1,
+      "in_motion_paid": 0,
+      "flight_tick": 14,
+      "receipt_tick": 30
+    },
+    {
+      "direction": "(1.0, 0.0)",
+      "physical_center_gap_m": 0.993122100830078,
+      "physical_boot_gap_m": 0.683122100830078,
+      "before_paid_bundles": 0,
+      "after_paid_bundles": 1,
+      "in_motion_paid": 0,
+      "flight_tick": 14,
+      "receipt_tick": 30
+    },
+    {
+      "direction": "(0.0, -1.0)",
+      "physical_center_gap_m": 0.976944208145142,
+      "physical_boot_gap_m": 0.666944208145142,
+      "before_paid_bundles": 0,
+      "after_paid_bundles": 1,
+      "in_motion_paid": 0,
+      "flight_tick": 13,
+      "receipt_tick": 29
+    },
+    {
+      "direction": "(0.0, 1.0)",
+      "physical_center_gap_m": 0.761582136154175,
+      "physical_boot_gap_m": 0.451582136154175,
+      "before_paid_bundles": 0,
+      "after_paid_bundles": 1,
+      "in_motion_paid": 0,
+      "flight_tick": 15,
+      "receipt_tick": 31
+    },
+    {
+      "direction": "(-1.0, -1.0)",
+      "physical_center_gap_m": 0.885848164558411,
+      "physical_boot_gap_m": 0.575848164558411,
+      "before_paid_bundles": 0,
+      "after_paid_bundles": 1,
+      "in_motion_paid": 0,
+      "flight_tick": 14,
+      "receipt_tick": 30
+    },
+    {
+      "direction": "(1.0, -1.0)",
+      "physical_center_gap_m": 0.885848462581635,
+      "physical_boot_gap_m": 0.575848462581634,
+      "before_paid_bundles": 0,
+      "after_paid_bundles": 1,
+      "in_motion_paid": 0,
+      "flight_tick": 14,
+      "receipt_tick": 30
+    },
+    {
+      "direction": "(-1.0, 1.0)",
+      "physical_center_gap_m": 0.865586698055267,
+      "physical_boot_gap_m": 0.555586698055267,
+      "before_paid_bundles": 0,
+      "after_paid_bundles": 1,
+      "in_motion_paid": 0,
+      "flight_tick": 15,
+      "receipt_tick": 31
+    },
+    {
+      "direction": "(1.0, 1.0)",
+      "physical_center_gap_m": 0.865587651729584,
+      "physical_boot_gap_m": 0.555587651729584,
+      "before_paid_bundles": 0,
+      "after_paid_bundles": 1,
+      "in_motion_paid": 0,
+      "flight_tick": 15,
+      "receipt_tick": 31
+    }
+  ],
+  "source_checks": {
+    "deck-frozen.log": {
+      "a long correction cannot jump the narrow saw supply rail between two clear feet": true,
+      "a real player step cannot tunnel through the raised cabinet": true,
+      "actual saved bay carries its stock deck, both food paths and six usable stations": true,
+      "all eight lines restored at original positions": true,
+      "both bought networks expose all eight compatible routes": true,
+      "both food lines end at the separate self-service pickup": true,
+      "cold arrival recovers solid fence at (-10.0, 0.0, -9.0)": true,
+      "cold arrival recovers solid fence at (1.0, 0.0, 5.4)": true,
+      "cold arrival recovers solid fence at (10.0, 0.0, 2.0)": true,
+      "cold room keeps its matching narrow socket": true,
+      "default dock lips have continuous forward travel without folding back": true,
+      "default exterior cargo decks are all above the working floor": true,
+      "eight unique places in four real rows and two columns": true,
+      "every public cell fits an adult inside the actual standing fence": true,
+      "meal travels through its own high mouth then the common stock platform": true,
+      "meat cargo clears the standard warehouse throat": true,
+      "moved saw receives its material at its own new socket": true,
+      "new outer rail blocks pedestrian movement beyond the old footprint": true,
+      "normal paid counter mounts the industrial receiver": true,
+      "oblique input at the paid west loading corner keeps its clear westward component": true,
+      "open aisle from public courtyard to east gate": true,
+      "open aisle from south gate across public courtyard": true,
+      "open runs fit broad visible Meshy rollers": true,
+      "owned counter can move along its north fence": true,
+      "owned saw can move with a valid service footprint": true,
+      "reachable public floor at cooker_output": true,
+      "reachable public floor at counter": true,
+      "reachable public floor at meat": true,
+      "reachable public floor at stone": true,
+      "reachable public floor at store": true,
+      "reachable public floor at wood": true,
+      "relocated dock lips have continuous forward travel without folding back": true,
+      "relocated exterior cargo decks are all above the working floor": true,
+      "saw and quarry share the storehouse utility wing": true,
+      "saw can return to its original footprint": true,
+      "stock 0 is grounded in its own actual queue cell": true,
+      "stock 1 is grounded in its own actual queue cell": true,
+      "stock 2 is grounded in its own actual queue cell": true,
+      "stock 3 is grounded in its own actual queue cell": true,
+      "stock 4 is grounded in its own actual queue cell": true,
+      "stock 5 is grounded in its own actual queue cell": true,
+      "stock 6 is grounded in its own actual queue cell": true,
+      "stock 7 is grounded in its own actual queue cell": true,
+      "stock guard is wider than two metres and reserves its true floor": true,
+      "stone cargo clears the standard warehouse throat": true,
+      "stored_meal travels through its own high mouth then the common stock platform": true,
+      "the same roast size clears the full conveyor and appears on the warehouse shelf": true,
+      "two individually driven D01 heads lead to one descending D01 bed": true,
+      "two people fit through the front kitchen approach": true,
+      "wood cargo clears the standard warehouse throat": true
+    },
+    "next-walks.log": {
+      "cooker to counter clears the installed machinery and rails": true,
+      "cooker to counter reaches the real service spot on foot": true,
+      "counter to store clears the installed machinery and rails": true,
+      "counter to store reaches the real service spot on foot": true,
+      "paid warehouse exposes an accessible material apron": true,
+      "saw to drill clears the installed machinery and rails": true,
+      "saw to drill reaches the real service spot on foot": true,
+      "store to cooker clears the installed machinery and rails": true,
+      "store to cooker reaches the real service spot on foot": true,
+      "store to saw clears the installed machinery and rails": true,
+      "store to saw reaches the real service spot on foot": true
+    }
+  },
+  "storehouse_cold_reopen": {
+    "v2": {
+      "after": 2,
+      "before": 1,
+      "bought": true,
+      "edge_m": 0.910000443458557,
+      "error": "",
+      "expected": "(-0.833498, 0.0, -1.18)",
+      "initial_guard": "",
+      "last_guard": "",
+      "left": 0,
+      "point": "(-0.833498, 0.0, -1.18)",
+      "saved": true
+    },
+    "corrected_source": {
+      "after": 1,
+      "before": 1,
+      "bought": true,
+      "edge_m": 0.910000443458557,
+      "error": "",
+      "expected": "(-0.833498, 0.0, -1.18)",
+      "initial_guard": "done",
+      "last_guard_before_departure": "done",
+      "left_after_fresh_visit": 0,
+      "left_on_resume": 1,
+      "paid_after_fresh_visit": 2,
+      "point": "(-0.833498, 0.0, -1.18)",
+      "saved": true
+    }
+  },
+  "run_context": "All games used disposable profiles. HUD gesture routes use built-in gameplay camera and screen touch. The eight starter-plot sides/corners are separate quiet encounters with the living wolves moved to (25,22) before approaching, then normal ongoing enemy logic. A naturally interrupted east approach is preserved in packed-one.log.",
+  "frozen_source_sha256": {
+    "field_context.gd": "855b8b7aab67c028d648682c6d923d57e968385276d5a6e2aca4ae32c0d5280c",
+    "field_conveyor_aisles.gd": "7f1f0d77bad432b70d7b0e19ce0dcd3efc06c98a2efe27addc5fb3a0bc9b6145",
+    "field_depot.gd": "6a9b01e93923658a236239092a465dcd5147e0dee301b22fb013c159209c7158",
+    "field_reach.gd": "b6569f2852ef25ee49e44f148dccea5b6a033ff5547391a0548b019e78f94d8a",
+    "field_worksites.gd": "0e5e759fb4e7d4946b0463479d44d08798720e59aa7e5b1e597d0a8d3c6a4593",
+    "tests/qa_plot_funding_edges.gd": "d3410a7dfd62f78c5f889b6a08b1babc05f66ea80382e8513a05830e479efd2e",
+    "tests/qa_storehouse_edge_resume.gd": "acc5417bf3a294db19ad6e290bf3affa33b4ded255f620ac38ddc963c7f2083f",
+    "tests/qa_surface_conveyor_layout.gd": "fcc419cfe8c5d73fa0524a00bcddcbe022e448375b5ac33b021609687a70f6ae"
+  },
+  "final_package": {
+    "package": {
+      "zip_sha256": "c78a1bce921c763fbfd1db8103be1f8dfff8f762017efa1d568e0df29f76e9e3",
+      "geometry_and_payment_scripts": {
+        "field_conveyor_aisles.gd": "3fa1b7c0f60e4ca503668a9d81ecff293fb2ae9ebb79a2005b4ba264c9bb0a57",
+        "field_context.gd": "9d1a945b119c7b7131fb3cf6f9894368cf49fe69c4103dd69c299db06703c68f",
+        "field_reach.gd": "848af7e197d076719840c2f48e90fc671d732c2d27332fd830ef335aa627efe3",
+        "field_worksites.gd": "4787a5edf46d4717ab24ab46bce05ec5a69674980d1d079e13a89f293dc34fa1",
+        "field_depot.gd": "439d0df3954837c45fa5d7f6806c174af3d68f6e2d1d9c72573a9d4cc6f62b4c"
+      }
+    },
+    "partial_depot_depart_return": {
+      "after": 1,
+      "before": 1,
+      "bought": true,
+      "edge_m": 0.910000443458557,
+      "error": "",
+      "expected": "(-0.833498, 0.0, -1.18)",
+      "initial_guard": "done",
+      "last_guard_before_departure": "done",
+      "left_after_fresh_visit": 0,
+      "left_on_resume": 1,
+      "paid_after_fresh_visit": 2,
+      "point": "(-0.833498, 0.0, -1.18)",
+      "saved": true
+    },
+    "ordinary_belt_long_frame": {
+      "bypassed": 0,
+      "cases": 14,
+      "examples": []
+    },
+    "gate_joystick": [
+      {
+        "advance": 4.2,
+        "crossed": true,
+        "end": "(0.0, 0.0, 1.702204)",
+        "from": -1,
+        "gate": "gate-south",
+        "held": 0,
+        "lateral_at_plane": 0.0,
+        "peak_step": 0.104,
+        "reset_seen": false,
+        "seam_step": 0.104,
+        "sign": 1,
+        "solid_crossings": 0,
+        "stage": 3,
+        "stationary_obstacles": [],
+        "still": 0,
+        "style": "straight",
+        "ticks": 48
+      },
+      {
+        "advance": 4.19,
+        "crossed": true,
+        "end": "(-0.026943, 0.0, 1.705919)",
+        "from": -1,
+        "gate": "gate-south",
+        "held": 0,
+        "lateral_at_plane": 0.5,
+        "peak_step": 0.104,
+        "reset_seen": false,
+        "seam_step": 0.099,
+        "sign": 1,
+        "solid_crossings": 0,
+        "stage": 3,
+        "stationary_obstacles": [],
+        "still": 0,
+        "style": "grazing-diagonal",
+        "ticks": 52
+      },
+      {
+        "advance": 4.2,
+        "crossed": true,
+        "end": "(-0.0, 0.0, -1.702205)",
+        "from": 1,
+        "gate": "gate-south",
+        "held": 0,
+        "lateral_at_plane": 0.0,
+        "peak_step": 0.104,
+        "reset_seen": false,
+        "seam_step": 0.104,
+        "sign": 1,
+        "solid_crossings": 0,
+        "stage": 3,
+        "stationary_obstacles": [],
+        "still": 0,
+        "style": "straight",
+        "ticks": 48
+      },
+      {
+        "advance": 4.19,
+        "crossed": true,
+        "end": "(-0.027032, 0.0, -1.706037)",
+        "from": 1,
+        "gate": "gate-south",
+        "held": 0,
+        "lateral_at_plane": 0.5,
+        "peak_step": 0.104,
+        "reset_seen": false,
+        "seam_step": 0.099,
+        "sign": 1,
+        "solid_crossings": 0,
+        "stage": 3,
+        "stationary_obstacles": [],
+        "still": 0,
+        "style": "grazing-diagonal",
+        "ticks": 52
+      },
+      {
+        "advance": 4.2,
+        "crossed": true,
+        "end": "(-0.0, 0.0, 1.702263)",
+        "from": -1,
+        "gate": "gate-east",
+        "held": 0,
+        "lateral_at_plane": 0.0,
+        "peak_step": 0.104,
+        "reset_seen": false,
+        "seam_step": 0.104,
+        "sign": 1,
+        "solid_crossings": 0,
+        "stage": 3,
+        "stationary_obstacles": [],
+        "still": 0,
+        "style": "straight",
+        "ticks": 48
+      },
+      {
+        "advance": 4.2,
+        "crossed": true,
+        "end": "(0.105317, 0.0, 1.719584)",
+        "from": -1,
+        "gate": "gate-east",
+        "held": 0,
+        "lateral_at_plane": 0.46,
+        "peak_step": 0.601,
+        "reset_seen": false,
+        "seam_step": 0.104,
+        "sign": 1,
+        "solid_crossings": 0,
+        "stage": 3,
+        "stationary_obstacles": [],
+        "still": 0,
+        "style": "grazing-diagonal",
+        "ticks": 49
+      },
+      {
+        "advance": 4.2,
+        "crossed": true,
+        "end": "(0.0, 0.0, -1.702263)",
+        "from": 1,
+        "gate": "gate-east",
+        "held": 0,
+        "lateral_at_plane": 0.0,
+        "peak_step": 0.104,
+        "reset_seen": false,
+        "seam_step": 0.104,
+        "sign": 1,
+        "solid_crossings": 0,
+        "stage": 3,
+        "stationary_obstacles": [],
+        "still": 0,
+        "style": "straight",
+        "ticks": 48
+      },
+      {
+        "advance": 4.19,
+        "crossed": true,
+        "end": "(-0.027032, 0.0, -1.706036)",
+        "from": 1,
+        "gate": "gate-east",
+        "held": 0,
+        "lateral_at_plane": 0.5,
+        "peak_step": 0.104,
+        "reset_seen": false,
+        "seam_step": 0.099,
+        "sign": 1,
+        "solid_crossings": 0,
+        "stage": 3,
+        "stationary_obstacles": [],
+        "still": 0,
+        "style": "grazing-diagonal",
+        "ticks": 52
+      }
+    ],
+    "perimeter": {
+      "bad_recovered": [],
+      "boundary": "[P: (-10.0, -9.0), S: (20.0, 14.4)]",
+      "clear_near_fence": 3874,
+      "collisions_pushed_across_wall": [],
+      "dead_end_stick": [],
+      "diagonal_input": [
+        [
+          "(-6.1, -7.9)",
+          "(-6.160095, 0.0, -7.9)"
+        ],
+        [
+          "(-6.160095, -7.9)",
+          "(-6.160095, 0.0, -7.9)"
+        ]
+      ],
+      "false_public_grid": 0,
+      "largest_step": 0.0850000381469727,
+      "services": {
+        "cooker_output": "(1.55, 0.0, -5.009999)",
+        "counter": "(7.710001, 0.0, -4.73)",
+        "meat": "(-0.41, 0.0, -5.009999)",
+        "stone": "(-6.849999, 0.0, 0.17)",
+        "store": "(-3.07, 0.0, -1.23)",
+        "wood": "(-8.53, 0.0, -5.429999)"
+      }
+    },
+    "worker_checks": {
+      "cooker to counter clears the installed machinery and rails": true,
+      "cooker to counter reaches the real service spot on foot": true,
+      "counter to store clears the installed machinery and rails": true,
+      "counter to store reaches the real service spot on foot": true,
+      "paid warehouse exposes an accessible material apron": true,
+      "saw to drill clears the installed machinery and rails": true,
+      "saw to drill reaches the real service spot on foot": true,
+      "store to cooker clears the installed machinery and rails": true,
+      "store to cooker reaches the real service spot on foot": true,
+      "store to saw clears the installed machinery and rails": true,
+      "store to saw reaches the real service spot on foot": true
+    },
+    "foot_routes": {
+      "cooker to counter": {
+        "arrived": true,
+        "blocked_steps": 0,
+        "goal": "(7.710001, 0.0, -4.73)",
+        "travel_metres": 8.10671127378009,
+        "travel_seconds": 3.68333333333333
+      },
+      "counter to store": {
+        "arrived": true,
+        "blocked_steps": 0,
+        "goal": "(-3.07, 0.0, -1.23)",
+        "travel_metres": 11.3149807644077,
+        "travel_seconds": 5.1
+      },
+      "saw to drill": {
+        "arrived": true,
+        "blocked_steps": 0,
+        "goal": "(-6.849999, 0.0, 0.17)",
+        "travel_metres": 7.38271123752929,
+        "travel_seconds": 3.7
+      },
+      "store to cooker": {
+        "arrived": true,
+        "blocked_steps": 0,
+        "goal": "(-0.41, 0.0, -5.009999)",
+        "travel_metres": 5.59094211645424,
+        "travel_seconds": 2.78333333333333
+      },
+      "store to saw": {
+        "arrived": true,
+        "blocked_steps": 0,
+        "goal": "(-8.53, 0.0, -5.429999)",
+        "travel_metres": 11.9244647203013,
+        "travel_seconds": 4.45
+      }
+    }
+  }
+}

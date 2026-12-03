@@ -1,0 +1,70 @@
+{
+  "sha256": "655047d0ae77bb346a5fa4c7a61e7c27bc8506d3b2d547870c4cddb6d69bbb2c",
+  "media": {
+    "codec_name": "h264",
+    "width": 800,
+    "height": 800,
+    "avg_frame_rate": "15/1",
+    "duration": "3.266667",
+    "nb_read_frames": "49"
+  },
+  "presentation": "Original raster centered on a constant 800x800 matte. Resizing never scales or crops captured pixels. Native X11 window resize, not a physical folding-device benchmark.",
+  "checks": {
+    "all_rendered_frames_decode": true,
+    "all_three_resizes_release_pointer_and_retain_focus": true,
+    "default_large_return_plus_wide_sequence": true,
+    "safe_margin_contains_every_sampled_painted_control": true,
+    "simultaneous_active_threat_quarry_and_lead_inside_playable_area": true,
+    "clear_playfield_dock_closed": true,
+    "two_bites_and_three_stone_impacts": true,
+    "access_modes_retained": true
+  },
+  "resizes": [
+    {
+      "after_pixels": "(600, 600)",
+      "before_pixels": "(450, 800)",
+      "focus_after": "Defending",
+      "focus_before": "Defending",
+      "initial_touch": 0,
+      "new_touch": 0,
+      "released": true,
+      "stray_drag_ignored": true,
+      "threat": true,
+      "tick": 22,
+      "zoom": 2.0
+    },
+    {
+      "after_pixels": "(800, 450)",
+      "before_pixels": "(600, 600)",
+      "focus_after": "Defending",
+      "focus_before": "Defending",
+      "initial_touch": 0,
+      "new_touch": 0,
+      "released": true,
+      "stray_drag_ignored": true,
+      "threat": true,
+      "tick": 54,
+      "zoom": 2.0
+    },
+    {
+      "after_pixels": "(450, 800)",
+      "before_pixels": "(800, 450)",
+      "focus_after": "Defending",
+      "focus_before": "Defending",
+      "initial_touch": 0,
+      "new_touch": 0,
+      "released": true,
+      "stray_drag_ignored": true,
+      "threat": true,
+      "tick": 86,
+      "zoom": 2.0
+    }
+  ],
+  "layouts_in_order": [
+    "(450, 800)",
+    "(600, 600)",
+    "(800, 450)",
+    "(450, 800)"
+  ],
+  "delta_violations": []
+}

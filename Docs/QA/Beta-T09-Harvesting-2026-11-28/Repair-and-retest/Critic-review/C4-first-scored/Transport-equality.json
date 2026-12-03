@@ -1,0 +1,19 @@
+{
+  "canonical_manifest_sha256": "f712726581eb65cad4d105ee93dfe94658a4100acad211acc60614f923a01bd3",
+  "canonical_runner_sha256": "dba9905b8eaac47450afc5919d613831b1825503d6894bc5ed89019c9de9587c",
+  "original_focused_request_sha256": "527b86524b4f179f20d03fcabe3330c8e0df1cafae5f4d843fffc15908e20090",
+  "prepared_request_before_bound_sha256": "527b86524b4f179f20d03fcabe3330c8e0df1cafae5f4d843fffc15908e20090",
+  "actual_wire_request_sha256": "91ee26e22e457373b8fbf0fca8c73e9107c5bb51788ad4f730ab897b89908578",
+  "equal_original_bytes_before_schema_change": true,
+  "equal_all_request_fields_except_listed_schema_field": true,
+  "only_json_change": {
+    "path": "/response_format/schema/properties/observations/items/maxLength",
+    "original": "absent",
+    "submitted": 200
+  },
+  "only_http_client_change": {
+    "original_read_deadline_seconds": 1200,
+    "actual_read_deadline_seconds": 3600
+  },
+  "model_response_modified_by_launcher": false
+}

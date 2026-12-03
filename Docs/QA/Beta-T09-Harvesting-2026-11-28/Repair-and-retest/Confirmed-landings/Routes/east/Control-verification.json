@@ -1,0 +1,92 @@
+{
+  "route": "east",
+  "all_pointers_paired_and_released": true,
+  "all_drags_belong_to_held_pointer": true,
+  "correct_Pack_and_Storage_open_close_transitions": true,
+  "events_by_class": {
+    "InputEventScreenTouch": 50,
+    "InputEventScreenDrag": 178
+  },
+  "events_by_pointer": {
+    "0": 220,
+    "2": 8
+  },
+  "native_events": 228,
+  "touch_gestures": 25,
+  "menu_operations": [
+    {
+      "pointer": 2,
+      "down_tick": 1829,
+      "up_tick": 1830,
+      "phase": "Read Pack quantities",
+      "menu_at_down": "",
+      "menu_at_up": "Pack",
+      "down_physical_frame": 2042,
+      "up_physical_frame": 2043,
+      "down_position": [
+        640.0,
+        54.0
+      ],
+      "up_position": [
+        640.0,
+        54.0
+      ]
+    },
+    {
+      "pointer": 2,
+      "down_tick": 1903,
+      "up_tick": 1904,
+      "phase": "Read Pack quantities",
+      "menu_at_down": "Pack",
+      "menu_at_up": "",
+      "down_physical_frame": 2116,
+      "up_physical_frame": 2117,
+      "down_position": [
+        850.0,
+        326.0
+      ],
+      "up_position": [
+        850.0,
+        326.0
+      ]
+    },
+    {
+      "pointer": 2,
+      "down_tick": 2351,
+      "up_tick": 2352,
+      "phase": "Read Storage quantities",
+      "menu_at_down": "",
+      "menu_at_up": "Storage",
+      "down_physical_frame": 2564,
+      "up_physical_frame": 2565,
+      "down_position": [
+        708.075012207031,
+        666.0
+      ],
+      "up_position": [
+        708.075012207031,
+        666.0
+      ]
+    },
+    {
+      "pointer": 2,
+      "down_tick": 2425,
+      "up_tick": 2426,
+      "phase": "Read Storage quantities",
+      "menu_at_down": "Storage",
+      "menu_at_up": "",
+      "down_physical_frame": 2638,
+      "up_physical_frame": 2639,
+      "down_position": [
+        850.0,
+        356.0
+      ],
+      "up_position": [
+        850.0,
+        356.0
+      ]
+    }
+  ],
+  "same_field_events_and_transfers_as_43bb": true,
+  "raw_ledger_sha256": "84e996dbdfd839fc1449775ae4a941a09449290fb02532fd31450f1299ee09b9"
+}

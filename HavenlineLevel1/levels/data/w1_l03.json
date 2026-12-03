@@ -1,0 +1,115 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 3,
+  "campaign_ordinal": 3,
+  "goal": "Stock the camp",
+  "bill_bundles": {
+    "wood": 95,
+    "stone": 73,
+    "meat": 30
+  },
+  "start_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "customer_demands": 3,
+  "order_sizes_frozen": [
+    2,
+    1,
+    1
+  ],
+  "demand_arrival_s": 70.0,
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+      "force_warning_at_s": 120,
+      "warning_s": 300,
+      "seed": 113003
+    }
+  },
+  "minutes": {
+    "model": 13.0,
+    "p50": 13.0,
+    "p90": 13.0,
+    "max_allowed": 26.0
+  },
+  "prerequisites": [
+    "W1-L02 complete"
+  ],
+  "unlocks": [],
+  "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l03_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L03-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l03_start_v18.json (TO-BUILD)"
+  },
+  "pad_anchors": {},
+  "offers": [
+    {
+      "id": "L3_project_1",
+      "title": "Camp works order 1 (level-up pad)",
+      "bill": {
+        "wood": 48,
+        "stone": 37,
+        "meat": 15
+      },
+      "prerequisites": [],
+      "unlock_level": 3,
+      "visible_piece": {
+        "id": "meat_drying_rack",
+        "description": "meat drying rack by the cooker",
+        "art": "REUSE station_kit 'fishing_rack' + 'meat'"
+      },
+      "station_kit": [
+        "fishing_rack",
+        "meat"
+      ]
+    },
+    {
+      "id": "L3_project_2",
+      "title": "Camp works order 2 (level-up pad)",
+      "bill": {
+        "wood": 47,
+        "stone": 36,
+        "meat": 15
+      },
+      "prerequisites": [],
+      "unlock_level": 3,
+      "visible_piece": {
+        "id": "hearth_firewood_ring",
+        "description": "firewood ring around the hearth",
+        "art": "REUSE station_kit 'wood'"
+      },
+      "station_kit": [
+        "wood"
+      ]
+    }
+  ],
+  "exit_requires": {
+    "paid": [
+      "L3_project_1",
+      "L3_project_2"
+    ],
+    "state": []
+  }
+}

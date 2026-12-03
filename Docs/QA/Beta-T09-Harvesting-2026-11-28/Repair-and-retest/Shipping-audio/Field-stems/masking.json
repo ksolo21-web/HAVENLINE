@@ -1,0 +1,1373 @@
+{
+  "event_window_seconds": 0.145,
+  "band_hz": [
+    350,
+    4500
+  ],
+  "sampling": "Identical mixer frames across five unity-gain buses, ears combined. Isolated names exclude other prioritized cues within 70ms either side where available. These are energy ratios and do not determine a subjective score.",
+  "sample_count": 1101824,
+  "mix_sum_corr": 0.9999999999995296,
+  "limiter_delay_samples": 90,
+  "cue_groups": {
+    "defeat": {
+      "total": 1,
+      "isolated": 0,
+      "median_vs_music_db": 5.29,
+      "median_vs_bed_db": 3.73,
+      "median_vs_bed_350_4500_hz_db": 6.19,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "deplete_stone": {
+      "total": 2,
+      "isolated": 0,
+      "median_vs_music_db": 7.2,
+      "median_vs_bed_db": 5.82,
+      "median_vs_bed_350_4500_hz_db": 7.2,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "deplete_wood": {
+      "total": 4,
+      "isolated": 0,
+      "median_vs_music_db": 5.34,
+      "median_vs_bed_db": 3.35,
+      "median_vs_bed_350_4500_hz_db": 5.03,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "drop_stone": {
+      "total": 2,
+      "isolated": 0,
+      "median_vs_music_db": 7.2,
+      "median_vs_bed_db": 5.82,
+      "median_vs_bed_350_4500_hz_db": 7.2,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "drop_wood": {
+      "total": 5,
+      "isolated": 1,
+      "median_vs_music_db": 2.79,
+      "median_vs_bed_db": 0.92,
+      "median_vs_bed_350_4500_hz_db": 1.56,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "enemy_attack": {
+      "total": 2,
+      "isolated": 2,
+      "median_vs_music_db": 1.91,
+      "median_vs_bed_db": 0.11,
+      "median_vs_bed_350_4500_hz_db": 3.65,
+      "under_music": 0,
+      "under_bed": 1
+    },
+    "hit": {
+      "total": 3,
+      "isolated": 0,
+      "median_vs_music_db": 5.29,
+      "median_vs_bed_db": 3.73,
+      "median_vs_bed_350_4500_hz_db": 6.19,
+      "under_music": 1,
+      "under_bed": 1
+    },
+    "impact_stone": {
+      "total": 5,
+      "isolated": 4,
+      "median_vs_music_db": 5.54,
+      "median_vs_bed_db": 3.59,
+      "median_vs_bed_350_4500_hz_db": 5.68,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "impact_wood": {
+      "total": 14,
+      "isolated": 13,
+      "median_vs_music_db": 7.97,
+      "median_vs_bed_db": 6.91,
+      "median_vs_bed_350_4500_hz_db": 2.85,
+      "under_music": 0,
+      "under_bed": 1
+    },
+    "meat": {
+      "total": 1,
+      "isolated": 0,
+      "median_vs_music_db": 5.29,
+      "median_vs_bed_db": 3.73,
+      "median_vs_bed_350_4500_hz_db": 6.19,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "pickup_full": {
+      "total": 5,
+      "isolated": 0,
+      "median_vs_music_db": 6.85,
+      "median_vs_bed_db": 4.29,
+      "median_vs_bed_350_4500_hz_db": 7.5,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "pickup_partial": {
+      "total": 5,
+      "isolated": 0,
+      "median_vs_music_db": 6.85,
+      "median_vs_bed_db": 4.29,
+      "median_vs_bed_350_4500_hz_db": 7.5,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "player_attack": {
+      "total": 3,
+      "isolated": 0,
+      "median_vs_music_db": 5.29,
+      "median_vs_bed_db": 3.73,
+      "median_vs_bed_350_4500_hz_db": 6.19,
+      "under_music": 1,
+      "under_bed": 1
+    },
+    "player_hurt": {
+      "total": 2,
+      "isolated": 2,
+      "median_vs_music_db": 7.95,
+      "median_vs_bed_db": 6.02,
+      "median_vs_bed_350_4500_hz_db": 7.27,
+      "under_music": 0,
+      "under_bed": 0
+    },
+    "step_snow": {
+      "total": 25,
+      "isolated": 22,
+      "median_vs_music_db": -2.48,
+      "median_vs_bed_db": -4.0,
+      "median_vs_bed_350_4500_hz_db": -1.5,
+      "under_music": 19,
+      "under_bed": 20
+    },
+    "swing": {
+      "total": 23,
+      "isolated": 20,
+      "median_vs_music_db": -9.68,
+      "median_vs_bed_db": -10.7,
+      "median_vs_bed_350_4500_hz_db": -5.15,
+      "under_music": 20,
+      "under_bed": 20
+    }
+  },
+  "rows": [
+    {
+      "cue": "swing",
+      "frame": 12288,
+      "nearby_same_stem": [
+        "approach"
+      ],
+      "action_dbfs": -31.34,
+      "music_dbfs": -33.02,
+      "ambience_dbfs": -38.7,
+      "action_vs_music_db": 1.68,
+      "action_vs_bed_db": 1.09,
+      "action_vs_bed_350_4500_hz_db": 6.08
+    },
+    {
+      "cue": "step_snow",
+      "frame": 20480,
+      "nearby_same_stem": [],
+      "action_dbfs": -26.53,
+      "music_dbfs": -27.59,
+      "ambience_dbfs": -35.64,
+      "action_vs_music_db": 1.06,
+      "action_vs_bed_db": 0.39,
+      "action_vs_bed_350_4500_hz_db": 3.05
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 31232,
+      "nearby_same_stem": [],
+      "action_dbfs": -21.49,
+      "music_dbfs": -29.1,
+      "ambience_dbfs": -35.68,
+      "action_vs_music_db": 7.61,
+      "action_vs_bed_db": 6.98,
+      "action_vs_bed_350_4500_hz_db": 3.1
+    },
+    {
+      "cue": "step_snow",
+      "frame": 40960,
+      "nearby_same_stem": [],
+      "action_dbfs": -32.4,
+      "music_dbfs": -29.06,
+      "ambience_dbfs": -34.13,
+      "action_vs_music_db": -3.34,
+      "action_vs_bed_db": -3.96,
+      "action_vs_bed_350_4500_hz_db": -1.45
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 45056,
+      "nearby_same_stem": [],
+      "action_dbfs": -29.51,
+      "music_dbfs": -30.27,
+      "ambience_dbfs": -34.22,
+      "action_vs_music_db": 0.76,
+      "action_vs_bed_db": -0.64,
+      "action_vs_bed_350_4500_hz_db": -4.69
+    },
+    {
+      "cue": "swing",
+      "frame": 57344,
+      "nearby_same_stem": [],
+      "action_dbfs": -34.22,
+      "music_dbfs": -26.66,
+      "ambience_dbfs": -35.24,
+      "action_vs_music_db": -7.56,
+      "action_vs_bed_db": -8.2,
+      "action_vs_bed_350_4500_hz_db": -8.39
+    },
+    {
+      "cue": "step_snow",
+      "frame": 61440,
+      "nearby_same_stem": [],
+      "action_dbfs": -30.94,
+      "music_dbfs": -26.4,
+      "ambience_dbfs": -34.77,
+      "action_vs_music_db": -4.54,
+      "action_vs_bed_db": -5.13,
+      "action_vs_bed_350_4500_hz_db": -3.18
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 69632,
+      "nearby_same_stem": [],
+      "action_dbfs": -21.49,
+      "music_dbfs": -30.82,
+      "ambience_dbfs": -35.03,
+      "action_vs_music_db": 9.33,
+      "action_vs_bed_db": 8.04,
+      "action_vs_bed_350_4500_hz_db": 3.41
+    },
+    {
+      "cue": "step_snow",
+      "frame": 73728,
+      "nearby_same_stem": [],
+      "action_dbfs": -32.79,
+      "music_dbfs": -30.65,
+      "ambience_dbfs": -35.3,
+      "action_vs_music_db": -2.14,
+      "action_vs_bed_db": -3.6,
+      "action_vs_bed_350_4500_hz_db": -1.42
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 81920,
+      "nearby_same_stem": [],
+      "action_dbfs": -22.45,
+      "music_dbfs": -32.74,
+      "ambience_dbfs": -35.01,
+      "action_vs_music_db": 10.29,
+      "action_vs_bed_db": 8.29,
+      "action_vs_bed_350_4500_hz_db": 4.48
+    },
+    {
+      "cue": "step_snow",
+      "frame": 81920,
+      "nearby_same_stem": [],
+      "action_dbfs": -34.79,
+      "music_dbfs": -32.74,
+      "ambience_dbfs": -35.01,
+      "action_vs_music_db": -2.05,
+      "action_vs_bed_db": -4.05,
+      "action_vs_bed_350_4500_hz_db": -3.39
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 90112,
+      "nearby_same_stem": [],
+      "action_dbfs": -22.28,
+      "music_dbfs": -33.07,
+      "ambience_dbfs": -35.14,
+      "action_vs_music_db": 10.79,
+      "action_vs_bed_db": 8.78,
+      "action_vs_bed_350_4500_hz_db": 4.8
+    },
+    {
+      "cue": "swing",
+      "frame": 102400,
+      "nearby_same_stem": [],
+      "action_dbfs": -56.05,
+      "music_dbfs": -28.96,
+      "ambience_dbfs": -34.7,
+      "action_vs_music_db": -27.09,
+      "action_vs_bed_db": -28.04,
+      "action_vs_bed_350_4500_hz_db": -21.68
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 110592,
+      "nearby_same_stem": [],
+      "action_dbfs": -22.56,
+      "music_dbfs": -31.21,
+      "ambience_dbfs": -33.48,
+      "action_vs_music_db": 8.65,
+      "action_vs_bed_db": 6.91,
+      "action_vs_bed_350_4500_hz_db": 3.36
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 126976,
+      "nearby_same_stem": [],
+      "action_dbfs": -19.49,
+      "music_dbfs": -30.14,
+      "ambience_dbfs": -33.81,
+      "action_vs_music_db": 10.65,
+      "action_vs_bed_db": 8.75,
+      "action_vs_bed_350_4500_hz_db": 5.19
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 131072,
+      "nearby_same_stem": [],
+      "action_dbfs": -22.79,
+      "music_dbfs": -30.12,
+      "ambience_dbfs": -33.04,
+      "action_vs_music_db": 7.33,
+      "action_vs_bed_db": 5.36,
+      "action_vs_bed_350_4500_hz_db": 2.25
+    },
+    {
+      "cue": "swing",
+      "frame": 151552,
+      "nearby_same_stem": [],
+      "action_dbfs": -37.86,
+      "music_dbfs": -29.14,
+      "ambience_dbfs": -33.8,
+      "action_vs_music_db": -8.72,
+      "action_vs_bed_db": -9.62,
+      "action_vs_bed_350_4500_hz_db": -3.91
+    },
+    {
+      "cue": "deplete_wood",
+      "frame": 151552,
+      "nearby_same_stem": [
+        "drop_wood"
+      ],
+      "action_dbfs": -24.85,
+      "music_dbfs": -29.14,
+      "ambience_dbfs": -33.8,
+      "action_vs_music_db": 4.29,
+      "action_vs_bed_db": 3.39,
+      "action_vs_bed_350_4500_hz_db": 6.39
+    },
+    {
+      "cue": "drop_wood",
+      "frame": 151552,
+      "nearby_same_stem": [
+        "deplete_wood"
+      ],
+      "action_dbfs": -24.85,
+      "music_dbfs": -29.14,
+      "ambience_dbfs": -33.8,
+      "action_vs_music_db": 4.29,
+      "action_vs_bed_db": 3.39,
+      "action_vs_bed_350_4500_hz_db": 6.39
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 167936,
+      "nearby_same_stem": [],
+      "action_dbfs": -21.48,
+      "music_dbfs": -27.61,
+      "ambience_dbfs": -34.32,
+      "action_vs_music_db": 6.13,
+      "action_vs_bed_db": 5.55,
+      "action_vs_bed_350_4500_hz_db": 2.85
+    },
+    {
+      "cue": "deplete_wood",
+      "frame": 176128,
+      "nearby_same_stem": [
+        "drop_wood"
+      ],
+      "action_dbfs": -19.1,
+      "music_dbfs": -30.9,
+      "ambience_dbfs": -34.05,
+      "action_vs_music_db": 11.8,
+      "action_vs_bed_db": 10.3,
+      "action_vs_bed_350_4500_hz_db": 12.82
+    },
+    {
+      "cue": "drop_wood",
+      "frame": 176128,
+      "nearby_same_stem": [
+        "deplete_wood"
+      ],
+      "action_dbfs": -19.1,
+      "music_dbfs": -30.9,
+      "ambience_dbfs": -34.05,
+      "action_vs_music_db": 11.8,
+      "action_vs_bed_db": 10.3,
+      "action_vs_bed_350_4500_hz_db": 12.82
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 180224,
+      "nearby_same_stem": [
+        "pickup_partial",
+        "pickup_full"
+      ],
+      "action_dbfs": -18.72,
+      "music_dbfs": -30.94,
+      "ambience_dbfs": -33.86,
+      "action_vs_music_db": 12.22,
+      "action_vs_bed_db": 10.72,
+      "action_vs_bed_350_4500_hz_db": 13.24
+    },
+    {
+      "cue": "pickup_partial",
+      "frame": 180224,
+      "nearby_same_stem": [
+        "impact_wood",
+        "pickup_full"
+      ],
+      "action_dbfs": -18.72,
+      "music_dbfs": -30.94,
+      "ambience_dbfs": -33.86,
+      "action_vs_music_db": 12.22,
+      "action_vs_bed_db": 10.72,
+      "action_vs_bed_350_4500_hz_db": 13.24
+    },
+    {
+      "cue": "pickup_full",
+      "frame": 180224,
+      "nearby_same_stem": [
+        "impact_wood",
+        "pickup_partial"
+      ],
+      "action_dbfs": -18.72,
+      "music_dbfs": -30.94,
+      "ambience_dbfs": -33.86,
+      "action_vs_music_db": 12.22,
+      "action_vs_bed_db": 10.72,
+      "action_vs_bed_350_4500_hz_db": 13.24
+    },
+    {
+      "cue": "swing",
+      "frame": 192512,
+      "nearby_same_stem": [],
+      "action_dbfs": -57.17,
+      "music_dbfs": -30.39,
+      "ambience_dbfs": -33.04,
+      "action_vs_music_db": -26.78,
+      "action_vs_bed_db": -28.9,
+      "action_vs_bed_350_4500_hz_db": -24.0
+    },
+    {
+      "cue": "pickup_partial",
+      "frame": 204800,
+      "nearby_same_stem": [
+        "pickup_full"
+      ],
+      "action_dbfs": -23.44,
+      "music_dbfs": -30.29,
+      "ambience_dbfs": -31.9,
+      "action_vs_music_db": 6.85,
+      "action_vs_bed_db": 4.17,
+      "action_vs_bed_350_4500_hz_db": 6.61
+    },
+    {
+      "cue": "pickup_full",
+      "frame": 204800,
+      "nearby_same_stem": [
+        "pickup_partial"
+      ],
+      "action_dbfs": -23.44,
+      "music_dbfs": -30.29,
+      "ambience_dbfs": -31.9,
+      "action_vs_music_db": 6.85,
+      "action_vs_bed_db": 4.17,
+      "action_vs_bed_350_4500_hz_db": 6.61
+    },
+    {
+      "cue": "step_snow",
+      "frame": 204800,
+      "nearby_same_stem": [
+        "carry"
+      ],
+      "action_dbfs": -31.15,
+      "music_dbfs": -30.29,
+      "ambience_dbfs": -31.9,
+      "action_vs_music_db": -0.86,
+      "action_vs_bed_db": -3.54,
+      "action_vs_bed_350_4500_hz_db": -2.75
+    },
+    {
+      "cue": "deplete_wood",
+      "frame": 212992,
+      "nearby_same_stem": [
+        "drop_wood"
+      ],
+      "action_dbfs": -26.21,
+      "music_dbfs": -30.41,
+      "ambience_dbfs": -31.14,
+      "action_vs_music_db": 4.2,
+      "action_vs_bed_db": 1.22,
+      "action_vs_bed_350_4500_hz_db": 3.67
+    },
+    {
+      "cue": "drop_wood",
+      "frame": 212992,
+      "nearby_same_stem": [
+        "deplete_wood"
+      ],
+      "action_dbfs": -26.21,
+      "music_dbfs": -30.41,
+      "ambience_dbfs": -31.14,
+      "action_vs_music_db": 4.2,
+      "action_vs_bed_db": 1.22,
+      "action_vs_bed_350_4500_hz_db": 3.67
+    },
+    {
+      "cue": "drop_wood",
+      "frame": 225280,
+      "nearby_same_stem": [],
+      "action_dbfs": -25.96,
+      "music_dbfs": -28.75,
+      "ambience_dbfs": -31.27,
+      "action_vs_music_db": 2.79,
+      "action_vs_bed_db": 0.92,
+      "action_vs_bed_350_4500_hz_db": 1.56
+    },
+    {
+      "cue": "step_snow",
+      "frame": 225280,
+      "nearby_same_stem": [],
+      "action_dbfs": -29.77,
+      "music_dbfs": -28.75,
+      "ambience_dbfs": -31.27,
+      "action_vs_music_db": -1.02,
+      "action_vs_bed_db": -2.89,
+      "action_vs_bed_350_4500_hz_db": -0.44
+    },
+    {
+      "cue": "step_snow",
+      "frame": 241664,
+      "nearby_same_stem": [],
+      "action_dbfs": -34.85,
+      "music_dbfs": -24.35,
+      "ambience_dbfs": -31.12,
+      "action_vs_music_db": -10.5,
+      "action_vs_bed_db": -11.16,
+      "action_vs_bed_350_4500_hz_db": -8.43
+    },
+    {
+      "cue": "swing",
+      "frame": 245760,
+      "nearby_same_stem": [],
+      "action_dbfs": -31.18,
+      "music_dbfs": -24.64,
+      "ambience_dbfs": -31.72,
+      "action_vs_music_db": -6.54,
+      "action_vs_bed_db": -7.28,
+      "action_vs_bed_350_4500_hz_db": -2.33
+    },
+    {
+      "cue": "swing",
+      "frame": 294912,
+      "nearby_same_stem": [],
+      "action_dbfs": -35.94,
+      "music_dbfs": -26.98,
+      "ambience_dbfs": -34.2,
+      "action_vs_music_db": -8.96,
+      "action_vs_bed_db": -9.59,
+      "action_vs_bed_350_4500_hz_db": -3.02
+    },
+    {
+      "cue": "swing",
+      "frame": 339968,
+      "nearby_same_stem": [],
+      "action_dbfs": -38.32,
+      "music_dbfs": -26.81,
+      "ambience_dbfs": -34.92,
+      "action_vs_music_db": -11.51,
+      "action_vs_bed_db": -12.13,
+      "action_vs_bed_350_4500_hz_db": -4.51
+    },
+    {
+      "cue": "swing",
+      "frame": 389120,
+      "nearby_same_stem": [],
+      "action_dbfs": -35.92,
+      "music_dbfs": -26.02,
+      "ambience_dbfs": -33.61,
+      "action_vs_music_db": -9.9,
+      "action_vs_bed_db": -10.83,
+      "action_vs_bed_350_4500_hz_db": -3.9
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 421888,
+      "nearby_same_stem": [],
+      "action_dbfs": -21.24,
+      "music_dbfs": -31.26,
+      "ambience_dbfs": -33.9,
+      "action_vs_music_db": 10.02,
+      "action_vs_bed_db": 8.07,
+      "action_vs_bed_350_4500_hz_db": 2.02
+    },
+    {
+      "cue": "swing",
+      "frame": 438272,
+      "nearby_same_stem": [],
+      "action_dbfs": -37.86,
+      "music_dbfs": -27.04,
+      "ambience_dbfs": -34.2,
+      "action_vs_music_db": -10.82,
+      "action_vs_bed_db": -11.48,
+      "action_vs_bed_350_4500_hz_db": -7.19
+    },
+    {
+      "cue": "swing",
+      "frame": 466944,
+      "nearby_same_stem": [],
+      "action_dbfs": -57.17,
+      "music_dbfs": -24.66,
+      "ambience_dbfs": -32.09,
+      "action_vs_music_db": -32.51,
+      "action_vs_bed_db": -33.37,
+      "action_vs_bed_350_4500_hz_db": -29.78
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 475136,
+      "nearby_same_stem": [],
+      "action_dbfs": -23.54,
+      "music_dbfs": -26.11,
+      "ambience_dbfs": -31.08,
+      "action_vs_music_db": 2.57,
+      "action_vs_bed_db": 1.19,
+      "action_vs_bed_350_4500_hz_db": -1.36
+    },
+    {
+      "cue": "step_snow",
+      "frame": 479232,
+      "nearby_same_stem": [],
+      "action_dbfs": -31.75,
+      "music_dbfs": -29.3,
+      "ambience_dbfs": -31.07,
+      "action_vs_music_db": -2.45,
+      "action_vs_bed_db": -4.88,
+      "action_vs_bed_350_4500_hz_db": -3.09
+    },
+    {
+      "cue": "impact_stone",
+      "frame": 495616,
+      "nearby_same_stem": [],
+      "action_dbfs": -24.67,
+      "music_dbfs": -28.27,
+      "ambience_dbfs": -31.34,
+      "action_vs_music_db": 3.6,
+      "action_vs_bed_db": 1.92,
+      "action_vs_bed_350_4500_hz_db": 1.68
+    },
+    {
+      "cue": "step_snow",
+      "frame": 499712,
+      "nearby_same_stem": [],
+      "action_dbfs": -32.63,
+      "music_dbfs": -28.85,
+      "ambience_dbfs": -30.91,
+      "action_vs_music_db": -3.78,
+      "action_vs_bed_db": -6.06,
+      "action_vs_bed_350_4500_hz_db": -8.03
+    },
+    {
+      "cue": "step_snow",
+      "frame": 516096,
+      "nearby_same_stem": [],
+      "action_dbfs": -32.4,
+      "music_dbfs": -28.06,
+      "ambience_dbfs": -31.75,
+      "action_vs_music_db": -4.34,
+      "action_vs_bed_db": -5.9,
+      "action_vs_bed_350_4500_hz_db": -4.24
+    },
+    {
+      "cue": "swing",
+      "frame": 524288,
+      "nearby_same_stem": [],
+      "action_dbfs": -37.45,
+      "music_dbfs": -28.64,
+      "ambience_dbfs": -32.29,
+      "action_vs_music_db": -8.81,
+      "action_vs_bed_db": -10.43,
+      "action_vs_bed_350_4500_hz_db": -6.72
+    },
+    {
+      "cue": "impact_stone",
+      "frame": 548864,
+      "nearby_same_stem": [],
+      "action_dbfs": -24.88,
+      "music_dbfs": -31.2,
+      "ambience_dbfs": -33.46,
+      "action_vs_music_db": 6.32,
+      "action_vs_bed_db": 4.26,
+      "action_vs_bed_350_4500_hz_db": 6.53
+    },
+    {
+      "cue": "impact_stone",
+      "frame": 552960,
+      "nearby_same_stem": [],
+      "action_dbfs": -25.61,
+      "music_dbfs": -30.56,
+      "ambience_dbfs": -33.13,
+      "action_vs_music_db": 4.95,
+      "action_vs_bed_db": 2.92,
+      "action_vs_bed_350_4500_hz_db": 4.82
+    },
+    {
+      "cue": "swing",
+      "frame": 573440,
+      "nearby_same_stem": [],
+      "action_dbfs": -35.94,
+      "music_dbfs": -26.15,
+      "ambience_dbfs": -33.38,
+      "action_vs_music_db": -9.79,
+      "action_vs_bed_db": -10.57,
+      "action_vs_bed_350_4500_hz_db": -4.29
+    },
+    {
+      "cue": "impact_stone",
+      "frame": 602112,
+      "nearby_same_stem": [],
+      "action_dbfs": -23.08,
+      "music_dbfs": -29.2,
+      "ambience_dbfs": -35.13,
+      "action_vs_music_db": 6.12,
+      "action_vs_bed_db": 4.97,
+      "action_vs_bed_350_4500_hz_db": 7.7
+    },
+    {
+      "cue": "deplete_stone",
+      "frame": 606208,
+      "nearby_same_stem": [
+        "drop_stone"
+      ],
+      "action_dbfs": -24.61,
+      "music_dbfs": -29.63,
+      "ambience_dbfs": -34.88,
+      "action_vs_music_db": 5.02,
+      "action_vs_bed_db": 3.9,
+      "action_vs_bed_350_4500_hz_db": 5.66
+    },
+    {
+      "cue": "drop_stone",
+      "frame": 606208,
+      "nearby_same_stem": [
+        "deplete_stone"
+      ],
+      "action_dbfs": -24.61,
+      "music_dbfs": -29.63,
+      "ambience_dbfs": -34.88,
+      "action_vs_music_db": 5.02,
+      "action_vs_bed_db": 3.9,
+      "action_vs_bed_350_4500_hz_db": 5.66
+    },
+    {
+      "cue": "step_snow",
+      "frame": 614400,
+      "nearby_same_stem": [],
+      "action_dbfs": -31.81,
+      "music_dbfs": -29.18,
+      "ambience_dbfs": -35.35,
+      "action_vs_music_db": -2.63,
+      "action_vs_bed_db": -3.37,
+      "action_vs_bed_350_4500_hz_db": 0.77
+    },
+    {
+      "cue": "swing",
+      "frame": 626688,
+      "nearby_same_stem": [],
+      "action_dbfs": -29.92,
+      "music_dbfs": -27.26,
+      "ambience_dbfs": -34.33,
+      "action_vs_music_db": -2.66,
+      "action_vs_bed_db": -3.36,
+      "action_vs_bed_350_4500_hz_db": 0.78
+    },
+    {
+      "cue": "step_snow",
+      "frame": 630784,
+      "nearby_same_stem": [],
+      "action_dbfs": -27.26,
+      "music_dbfs": -27.73,
+      "ambience_dbfs": -34.36,
+      "action_vs_music_db": 0.47,
+      "action_vs_bed_db": -0.43,
+      "action_vs_bed_350_4500_hz_db": 4.4
+    },
+    {
+      "cue": "pickup_partial",
+      "frame": 638976,
+      "nearby_same_stem": [
+        "pickup_full"
+      ],
+      "action_dbfs": -27.0,
+      "music_dbfs": -34.21,
+      "ambience_dbfs": -33.77,
+      "action_vs_music_db": 7.21,
+      "action_vs_bed_db": 4.29,
+      "action_vs_bed_350_4500_hz_db": 6.54
+    },
+    {
+      "cue": "pickup_full",
+      "frame": 638976,
+      "nearby_same_stem": [
+        "pickup_partial"
+      ],
+      "action_dbfs": -27.0,
+      "music_dbfs": -34.21,
+      "ambience_dbfs": -33.77,
+      "action_vs_music_db": 7.21,
+      "action_vs_bed_db": 4.29,
+      "action_vs_bed_350_4500_hz_db": 6.54
+    },
+    {
+      "cue": "impact_stone",
+      "frame": 647168,
+      "nearby_same_stem": [
+        "deplete_stone",
+        "drop_stone"
+      ],
+      "action_dbfs": -20.59,
+      "music_dbfs": -29.97,
+      "ambience_dbfs": -34.03,
+      "action_vs_music_db": 9.38,
+      "action_vs_bed_db": 7.73,
+      "action_vs_bed_350_4500_hz_db": 8.74
+    },
+    {
+      "cue": "deplete_stone",
+      "frame": 647168,
+      "nearby_same_stem": [
+        "impact_stone",
+        "drop_stone"
+      ],
+      "action_dbfs": -20.59,
+      "music_dbfs": -29.97,
+      "ambience_dbfs": -34.03,
+      "action_vs_music_db": 9.38,
+      "action_vs_bed_db": 7.73,
+      "action_vs_bed_350_4500_hz_db": 8.74
+    },
+    {
+      "cue": "drop_stone",
+      "frame": 647168,
+      "nearby_same_stem": [
+        "impact_stone",
+        "deplete_stone"
+      ],
+      "action_dbfs": -20.59,
+      "music_dbfs": -29.97,
+      "ambience_dbfs": -34.03,
+      "action_vs_music_db": 9.38,
+      "action_vs_bed_db": 7.73,
+      "action_vs_bed_350_4500_hz_db": 8.74
+    },
+    {
+      "cue": "step_snow",
+      "frame": 651264,
+      "nearby_same_stem": [],
+      "action_dbfs": -32.4,
+      "music_dbfs": -29.71,
+      "ambience_dbfs": -33.65,
+      "action_vs_music_db": -2.69,
+      "action_vs_bed_db": -4.27,
+      "action_vs_bed_350_4500_hz_db": -2.03
+    },
+    {
+      "cue": "step_snow",
+      "frame": 663552,
+      "nearby_same_stem": [],
+      "action_dbfs": -31.81,
+      "music_dbfs": -27.72,
+      "ambience_dbfs": -33.39,
+      "action_vs_music_db": -4.09,
+      "action_vs_bed_db": -5.17,
+      "action_vs_bed_350_4500_hz_db": -1.44
+    },
+    {
+      "cue": "swing",
+      "frame": 675840,
+      "nearby_same_stem": [],
+      "action_dbfs": -35.92,
+      "music_dbfs": -26.35,
+      "ambience_dbfs": -33.21,
+      "action_vs_music_db": -9.57,
+      "action_vs_bed_db": -10.26,
+      "action_vs_bed_350_4500_hz_db": -3.5
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 684032,
+      "nearby_same_stem": [],
+      "action_dbfs": -21.38,
+      "music_dbfs": -28.88,
+      "ambience_dbfs": -33.88,
+      "action_vs_music_db": 7.5,
+      "action_vs_bed_db": 5.99,
+      "action_vs_bed_350_4500_hz_db": 2.83
+    },
+    {
+      "cue": "step_snow",
+      "frame": 684032,
+      "nearby_same_stem": [],
+      "action_dbfs": -29.77,
+      "music_dbfs": -28.88,
+      "ambience_dbfs": -33.88,
+      "action_vs_music_db": -0.89,
+      "action_vs_bed_db": -2.4,
+      "action_vs_bed_350_4500_hz_db": 0.67
+    },
+    {
+      "cue": "step_snow",
+      "frame": 696320,
+      "nearby_same_stem": [],
+      "action_dbfs": -32.4,
+      "music_dbfs": -26.27,
+      "ambience_dbfs": -34.07,
+      "action_vs_music_db": -6.13,
+      "action_vs_bed_db": -6.83,
+      "action_vs_bed_350_4500_hz_db": -1.77
+    },
+    {
+      "cue": "swing",
+      "frame": 716800,
+      "nearby_same_stem": [],
+      "action_dbfs": -61.66,
+      "music_dbfs": -25.8,
+      "ambience_dbfs": -33.29,
+      "action_vs_music_db": -35.86,
+      "action_vs_bed_db": -36.49,
+      "action_vs_bed_350_4500_hz_db": -29.3
+    },
+    {
+      "cue": "impact_wood",
+      "frame": 724992,
+      "nearby_same_stem": [],
+      "action_dbfs": -22.32,
+      "music_dbfs": -30.29,
+      "ambience_dbfs": -32.54,
+      "action_vs_music_db": 7.97,
+      "action_vs_bed_db": 5.89,
+      "action_vs_bed_350_4500_hz_db": 1.99
+    },
+    {
+      "cue": "swing",
+      "frame": 761856,
+      "nearby_same_stem": [],
+      "action_dbfs": -36.03,
+      "music_dbfs": -26.2,
+      "ambience_dbfs": -31.18,
+      "action_vs_music_db": -9.83,
+      "action_vs_bed_db": -11.07,
+      "action_vs_bed_350_4500_hz_db": -5.8
+    },
+    {
+      "cue": "deplete_wood",
+      "frame": 770048,
+      "nearby_same_stem": [
+        "drop_wood"
+      ],
+      "action_dbfs": -24.76,
+      "music_dbfs": -31.15,
+      "ambience_dbfs": -31.07,
+      "action_vs_music_db": 6.39,
+      "action_vs_bed_db": 3.32,
+      "action_vs_bed_350_4500_hz_db": 3.23
+    },
+    {
+      "cue": "drop_wood",
+      "frame": 770048,
+      "nearby_same_stem": [
+        "deplete_wood"
+      ],
+      "action_dbfs": -24.76,
+      "music_dbfs": -31.15,
+      "ambience_dbfs": -31.07,
+      "action_vs_music_db": 6.39,
+      "action_vs_bed_db": 3.32,
+      "action_vs_bed_350_4500_hz_db": 3.23
+    },
+    {
+      "cue": "pickup_partial",
+      "frame": 798720,
+      "nearby_same_stem": [
+        "pickup_full"
+      ],
+      "action_dbfs": -23.71,
+      "music_dbfs": -30.17,
+      "ambience_dbfs": -32.4,
+      "action_vs_music_db": 6.46,
+      "action_vs_bed_db": 4.67,
+      "action_vs_bed_350_4500_hz_db": 8.93
+    },
+    {
+      "cue": "pickup_full",
+      "frame": 798720,
+      "nearby_same_stem": [
+        "pickup_partial"
+      ],
+      "action_dbfs": -23.71,
+      "music_dbfs": -30.17,
+      "ambience_dbfs": -32.4,
+      "action_vs_music_db": 6.46,
+      "action_vs_bed_db": 4.67,
+      "action_vs_bed_350_4500_hz_db": 8.93
+    },
+    {
+      "cue": "swing",
+      "frame": 806912,
+      "nearby_same_stem": [],
+      "action_dbfs": -60.6,
+      "music_dbfs": -26.97,
+      "ambience_dbfs": -33.78,
+      "action_vs_music_db": -33.63,
+      "action_vs_bed_db": -34.2,
+      "action_vs_bed_350_4500_hz_db": -30.88
+    },
+    {
+      "cue": "swing",
+      "frame": 860160,
+      "nearby_same_stem": [],
+      "action_dbfs": -35.94,
+      "music_dbfs": -28.98,
+      "ambience_dbfs": -34.8,
+      "action_vs_music_db": -6.96,
+      "action_vs_bed_db": -8.08,
+      "action_vs_bed_350_4500_hz_db": -2.3
+    },
+    {
+      "cue": "swing",
+      "frame": 892928,
+      "nearby_same_stem": [
+        "approach"
+      ],
+      "action_dbfs": -28.62,
+      "music_dbfs": -30.96,
+      "ambience_dbfs": -34.23,
+      "action_vs_music_db": 2.34,
+      "action_vs_bed_db": 0.82,
+      "action_vs_bed_350_4500_hz_db": 4.85
+    },
+    {
+      "cue": "step_snow",
+      "frame": 901120,
+      "nearby_same_stem": [
+        "wolf_brace"
+      ],
+      "action_dbfs": -24.15,
+      "music_dbfs": -29.39,
+      "ambience_dbfs": -34.4,
+      "action_vs_music_db": 5.24,
+      "action_vs_bed_db": 4.38,
+      "action_vs_bed_350_4500_hz_db": 7.46
+    },
+    {
+      "cue": "enemy_attack",
+      "frame": 917504,
+      "nearby_same_stem": [],
+      "action_dbfs": -25.95,
+      "music_dbfs": -29.03,
+      "ambience_dbfs": -33.62,
+      "action_vs_music_db": 3.08,
+      "action_vs_bed_db": 1.8,
+      "action_vs_bed_350_4500_hz_db": 5.16
+    },
+    {
+      "cue": "player_attack",
+      "frame": 921600,
+      "nearby_same_stem": [
+        "hit"
+      ],
+      "action_dbfs": -21.66,
+      "music_dbfs": -28.52,
+      "ambience_dbfs": -33.61,
+      "action_vs_music_db": 6.86,
+      "action_vs_bed_db": 5.58,
+      "action_vs_bed_350_4500_hz_db": 10.37
+    },
+    {
+      "cue": "hit",
+      "frame": 921600,
+      "nearby_same_stem": [
+        "player_attack"
+      ],
+      "action_dbfs": -21.66,
+      "music_dbfs": -28.52,
+      "ambience_dbfs": -33.61,
+      "action_vs_music_db": 6.86,
+      "action_vs_bed_db": 5.58,
+      "action_vs_bed_350_4500_hz_db": 10.37
+    },
+    {
+      "cue": "step_snow",
+      "frame": 925696,
+      "nearby_same_stem": [],
+      "action_dbfs": -26.25,
+      "music_dbfs": -29.29,
+      "ambience_dbfs": -33.14,
+      "action_vs_music_db": 3.04,
+      "action_vs_bed_db": 1.31,
+      "action_vs_bed_350_4500_hz_db": 3.41
+    },
+    {
+      "cue": "player_hurt",
+      "frame": 929792,
+      "nearby_same_stem": [],
+      "action_dbfs": -19.66,
+      "music_dbfs": -29.19,
+      "ambience_dbfs": -33.52,
+      "action_vs_music_db": 9.53,
+      "action_vs_bed_db": 7.94,
+      "action_vs_bed_350_4500_hz_db": 6.79
+    },
+    {
+      "cue": "step_snow",
+      "frame": 937984,
+      "nearby_same_stem": [
+        "swing"
+      ],
+      "action_dbfs": -26.54,
+      "music_dbfs": -28.25,
+      "ambience_dbfs": -33.46,
+      "action_vs_music_db": 1.71,
+      "action_vs_bed_db": 0.53,
+      "action_vs_bed_350_4500_hz_db": 1.75
+    },
+    {
+      "cue": "swing",
+      "frame": 937984,
+      "nearby_same_stem": [
+        "step_snow"
+      ],
+      "action_dbfs": -26.54,
+      "music_dbfs": -28.25,
+      "ambience_dbfs": -33.46,
+      "action_vs_music_db": 1.71,
+      "action_vs_bed_db": 0.53,
+      "action_vs_bed_350_4500_hz_db": 1.75
+    },
+    {
+      "cue": "step_snow",
+      "frame": 950272,
+      "nearby_same_stem": [],
+      "action_dbfs": -31.8,
+      "music_dbfs": -29.82,
+      "ambience_dbfs": -34.02,
+      "action_vs_music_db": -1.98,
+      "action_vs_bed_db": -2.91,
+      "action_vs_bed_350_4500_hz_db": -0.87
+    },
+    {
+      "cue": "player_attack",
+      "frame": 983040,
+      "nearby_same_stem": [
+        "hit"
+      ],
+      "action_dbfs": -29.18,
+      "music_dbfs": -23.56,
+      "ambience_dbfs": -33.13,
+      "action_vs_music_db": -5.62,
+      "action_vs_bed_db": -5.93,
+      "action_vs_bed_350_4500_hz_db": -0.82
+    },
+    {
+      "cue": "hit",
+      "frame": 983040,
+      "nearby_same_stem": [
+        "player_attack"
+      ],
+      "action_dbfs": -29.18,
+      "music_dbfs": -23.56,
+      "ambience_dbfs": -33.13,
+      "action_vs_music_db": -5.62,
+      "action_vs_bed_db": -5.93,
+      "action_vs_bed_350_4500_hz_db": -0.82
+    },
+    {
+      "cue": "swing",
+      "frame": 1011712,
+      "nearby_same_stem": [],
+      "action_dbfs": -37.86,
+      "music_dbfs": -28.34,
+      "ambience_dbfs": -31.25,
+      "action_vs_music_db": -9.52,
+      "action_vs_bed_db": -11.29,
+      "action_vs_bed_350_4500_hz_db": -6.9
+    },
+    {
+      "cue": "enemy_attack",
+      "frame": 1015808,
+      "nearby_same_stem": [],
+      "action_dbfs": -28.98,
+      "music_dbfs": -29.72,
+      "ambience_dbfs": -31.42,
+      "action_vs_music_db": 0.74,
+      "action_vs_bed_db": -1.57,
+      "action_vs_bed_350_4500_hz_db": 2.14
+    },
+    {
+      "cue": "step_snow",
+      "frame": 1019904,
+      "nearby_same_stem": [],
+      "action_dbfs": -32.34,
+      "music_dbfs": -29.83,
+      "ambience_dbfs": -31.1,
+      "action_vs_music_db": -2.51,
+      "action_vs_bed_db": -4.85,
+      "action_vs_bed_350_4500_hz_db": -4.71
+    },
+    {
+      "cue": "player_hurt",
+      "frame": 1024000,
+      "nearby_same_stem": [],
+      "action_dbfs": -22.9,
+      "music_dbfs": -29.26,
+      "ambience_dbfs": -31.29,
+      "action_vs_music_db": 6.36,
+      "action_vs_bed_db": 4.09,
+      "action_vs_bed_350_4500_hz_db": 7.75
+    },
+    {
+      "cue": "step_snow",
+      "frame": 1036288,
+      "nearby_same_stem": [],
+      "action_dbfs": -29.31,
+      "music_dbfs": -28.62,
+      "ambience_dbfs": -31.55,
+      "action_vs_music_db": -0.69,
+      "action_vs_bed_db": -2.25,
+      "action_vs_bed_350_4500_hz_db": -1.54
+    },
+    {
+      "cue": "defeat",
+      "frame": 1040384,
+      "nearby_same_stem": [
+        "meat",
+        "player_attack",
+        "hit"
+      ],
+      "action_dbfs": -23.38,
+      "music_dbfs": -28.67,
+      "ambience_dbfs": -31.69,
+      "action_vs_music_db": 5.29,
+      "action_vs_bed_db": 3.73,
+      "action_vs_bed_350_4500_hz_db": 6.19
+    },
+    {
+      "cue": "meat",
+      "frame": 1040384,
+      "nearby_same_stem": [
+        "defeat",
+        "player_attack",
+        "hit"
+      ],
+      "action_dbfs": -23.38,
+      "music_dbfs": -28.67,
+      "ambience_dbfs": -31.69,
+      "action_vs_music_db": 5.29,
+      "action_vs_bed_db": 3.73,
+      "action_vs_bed_350_4500_hz_db": 6.19
+    },
+    {
+      "cue": "player_attack",
+      "frame": 1040384,
+      "nearby_same_stem": [
+        "defeat",
+        "meat",
+        "hit"
+      ],
+      "action_dbfs": -23.38,
+      "music_dbfs": -28.67,
+      "ambience_dbfs": -31.69,
+      "action_vs_music_db": 5.29,
+      "action_vs_bed_db": 3.73,
+      "action_vs_bed_350_4500_hz_db": 6.19
+    },
+    {
+      "cue": "hit",
+      "frame": 1040384,
+      "nearby_same_stem": [
+        "defeat",
+        "meat",
+        "player_attack"
+      ],
+      "action_dbfs": -23.38,
+      "music_dbfs": -28.67,
+      "ambience_dbfs": -31.69,
+      "action_vs_music_db": 5.29,
+      "action_vs_bed_db": 3.73,
+      "action_vs_bed_350_4500_hz_db": 6.19
+    },
+    {
+      "cue": "step_snow",
+      "frame": 1044480,
+      "nearby_same_stem": [],
+      "action_dbfs": -33.1,
+      "music_dbfs": -29.23,
+      "ambience_dbfs": -31.8,
+      "action_vs_music_db": -3.87,
+      "action_vs_bed_db": -5.71,
+      "action_vs_bed_350_4500_hz_db": -4.48
+    },
+    {
+      "cue": "swing",
+      "frame": 1064960,
+      "nearby_same_stem": [],
+      "action_dbfs": -30.44,
+      "music_dbfs": -28.17,
+      "ambience_dbfs": -32.49,
+      "action_vs_music_db": -2.27,
+      "action_vs_bed_db": -3.84,
+      "action_vs_bed_350_4500_hz_db": -0.45
+    },
+    {
+      "cue": "step_snow",
+      "frame": 1069056,
+      "nearby_same_stem": [],
+      "action_dbfs": -28.51,
+      "music_dbfs": -28.41,
+      "ambience_dbfs": -33.2,
+      "action_vs_music_db": -0.1,
+      "action_vs_bed_db": -1.3,
+      "action_vs_bed_350_4500_hz_db": 2.85
+    },
+    {
+      "cue": "pickup_partial",
+      "frame": 1073152,
+      "nearby_same_stem": [
+        "pickup_full"
+      ],
+      "action_dbfs": -26.61,
+      "music_dbfs": -32.21,
+      "ambience_dbfs": -34.05,
+      "action_vs_music_db": 5.6,
+      "action_vs_bed_db": 3.54,
+      "action_vs_bed_350_4500_hz_db": 7.5
+    },
+    {
+      "cue": "pickup_full",
+      "frame": 1073152,
+      "nearby_same_stem": [
+        "pickup_partial"
+      ],
+      "action_dbfs": -26.61,
+      "music_dbfs": -32.21,
+      "ambience_dbfs": -34.05,
+      "action_vs_music_db": 5.6,
+      "action_vs_bed_db": 3.54,
+      "action_vs_bed_350_4500_hz_db": 7.5
+    }
+  ],
+  "bed_full_rms_db": -26.54,
+  "worst_peak_dbfs": -3.239
+}

@@ -1,0 +1,136 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 4,
+  "campaign_ordinal": 4,
+  "goal": "Planks and blocks enter the bill; five axes",
+  "bill_bundles": {
+    "wood": 94,
+    "stone": 84,
+    "meat": 34,
+    "planks": 2,
+    "blocks": 2
+  },
+  "start_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 5,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "customer_demands": 3,
+  "order_sizes_frozen": [
+    2,
+    1,
+    1
+  ],
+  "demand_arrival_s": 70.0,
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+      "force_warning_at_s": 120,
+      "warning_s": 300,
+      "seed": 113004
+    }
+  },
+  "minutes": {
+    "model": 15.3,
+    "p50": 15.2,
+    "p90": 15.3,
+    "max_allowed": 30.6
+  },
+  "prerequisites": [
+    "W1-L03 complete",
+    "orbit_upgrade owned (L1)"
+  ],
+  "unlocks": [
+    "orbit_upgrade_5"
+  ],
+  "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l04_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L04-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l04_start_v18.json (TO-BUILD)"
+  },
+  "pad_anchors": {},
+  "offers": [
+    {
+      "id": "L4_project_1",
+      "title": "Camp works order 1 (level-up pad)",
+      "bill": {
+        "wood": 47,
+        "stone": 36,
+        "meat": 15,
+        "planks": 1,
+        "blocks": 1
+      },
+      "prerequisites": [],
+      "unlock_level": 4,
+      "visible_piece": {
+        "id": "plank_stack_saw",
+        "description": "plank stack beside the saw",
+        "art": "REUSE station_kit 'planks'"
+      },
+      "station_kit": [
+        "planks"
+      ]
+    },
+    {
+      "id": "L4_project_2",
+      "title": "Camp works order 2 (level-up pad)",
+      "bill": {
+        "wood": 47,
+        "stone": 36,
+        "meat": 15,
+        "planks": 1,
+        "blocks": 1
+      },
+      "prerequisites": [],
+      "unlock_level": 4,
+      "visible_piece": {
+        "id": "block_stack_drill",
+        "description": "block stack beside the drill",
+        "art": "REUSE station_kit 'blocks'"
+      },
+      "station_kit": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "orbit_upgrade_5",
+      "title": "More axes (3->5)",
+      "bill": {
+        "stone": 12,
+        "meat": 4
+      },
+      "prerequisites": [
+        "orbit_upgrade"
+      ],
+      "unlock_level": 4
+    }
+  ],
+  "exit_requires": {
+    "paid": [
+      "L4_project_1",
+      "L4_project_2",
+      "orbit_upgrade_5"
+    ],
+    "state": []
+  }
+}

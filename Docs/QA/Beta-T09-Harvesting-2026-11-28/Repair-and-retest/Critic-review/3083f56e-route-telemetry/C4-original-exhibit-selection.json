@@ -1,0 +1,337 @@
+{
+  "runtime": "3083f56e7a578038b0fa2c36a3ba404a65e930dd",
+  "project_tree": "a47b0d91aa80277e4fa1c35cafd237aa2d980082",
+  "group": "t09-c4-source-scoped-controls-geometry",
+  "observed_scope": "Three different playback clocks stay separate. South wolf timing and continued mining, peaceful East mining and return through open gate with real warehouse settlement, and an independently simulated adaptive layout fixture.",
+  "frames": [
+    {
+      "id": "01-South-first-brace-visible",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "South. First wolf brace with the local exclamation triangle beside its health bar. Player HP 30.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/01-South-first-brace-visible.png",
+      "original_sha256": "24ca1e94ea82a4dc33dca83ac7232620fac9a1e58cc67d89f140e45f25dddae2",
+      "crop_ltrb": [
+        0,
+        0,
+        915,
+        530
+      ],
+      "timing": {
+        "tick": 12,
+        "native_frame": 112,
+        "playback_frame": 5,
+        "actor_hp": 30,
+        "actor_position_m": [
+          -6.96470260620117,
+          0.0,
+          13.1699724197388
+        ],
+        "wolf_phase": "windup",
+        "local_shape": 2,
+        "bite_landed": false,
+        "hud_warning": "Wolf attacking",
+        "hud_defending": "Defending",
+        "damage_text": ""
+      }
+    },
+    {
+      "id": "02-South-first-bite-missed",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "South. Recovery from first bite. Danger has downgraded to Wolves nearby, the local mark changes and HP stays 30.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/02-South-first-bite-missed.png",
+      "original_sha256": "3ad11da3cee7077e758d7622881ba47c985a81e572320dafb1e1a18e77ba0922",
+      "crop_ltrb": [
+        0,
+        0,
+        930,
+        685
+      ],
+      "timing": {
+        "tick": 60,
+        "native_frame": 136,
+        "playback_frame": 29,
+        "actor_hp": 30,
+        "actor_position_m": [
+          -9.62277984619141,
+          0.0,
+          10.8506698608398
+        ],
+        "wolf_phase": "recover",
+        "local_shape": 1,
+        "bite_landed": false,
+        "hud_warning": "Wolves nearby",
+        "hud_defending": "Defending",
+        "damage_text": ""
+      }
+    },
+    {
+      "id": "03-South-second-brace-visible",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "South. A later committed brace by that same wolf. Exclamation triangle returns and HP is still 30.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/03-South-second-brace-visible.png",
+      "original_sha256": "5132acf0bc0e66c4a2defed93d8b436b82b8cf546888465a91df55fea483a29c",
+      "crop_ltrb": [
+        0,
+        0,
+        920,
+        575
+      ],
+      "timing": {
+        "tick": 124,
+        "native_frame": 168,
+        "playback_frame": 61,
+        "actor_hp": 30,
+        "actor_position_m": [
+          -8.83275413513184,
+          0.0,
+          10.6511278152466
+        ],
+        "wolf_phase": "windup",
+        "local_shape": 2,
+        "bite_landed": false,
+        "hud_warning": "Wolf attacking",
+        "hud_defending": "Defending",
+        "damage_text": ""
+      }
+    },
+    {
+      "id": "04-South-second-bite-lands",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "South. Second bite lands. The small minus-four next to the warning, held cargo feedback and 26/30 HP are separate.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/04-South-second-bite-lands.png",
+      "original_sha256": "28549a3865ea9999abf0c9251fcdd0e8065a4740bdbabb35027a03c69a24149f",
+      "crop_ltrb": [
+        0,
+        0,
+        900,
+        564
+      ],
+      "timing": {
+        "tick": 164,
+        "native_frame": 188,
+        "playback_frame": 81,
+        "actor_hp": 26,
+        "actor_position_m": [
+          -8.27543640136719,
+          0.0,
+          11.8687896728516
+        ],
+        "wolf_phase": "lunge",
+        "local_shape": 1,
+        "bite_landed": true,
+        "hud_warning": "Wolf attacking",
+        "hud_defending": "Defending",
+        "damage_text": "−4"
+      }
+    },
+    {
+      "id": "05-South-quiet-passive-advice",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "South. Later calm movement. A real Pack pickup receipt and optional gather or store advice occupy separate existing labels.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/05-South-quiet-passive-advice.jpg",
+      "original_sha256": "b8ab1eb8cc245d125d2b56d15e080b8245a2ec1aee4fa434243ac7d2486a11e5",
+      "crop_ltrb": [
+        0,
+        0,
+        1110,
+        610
+      ],
+      "timing": {
+        "view": "Landed pickup with optional choice",
+        "native_frame": 231,
+        "movie_frame": 124,
+        "seconds": 4.133333333333334,
+        "file": "Original-frames/00231-Landed-pickup-with-optional-choice.jpg",
+        "observed_physics_tick": 250
+      }
+    },
+    {
+      "id": "06-South-continuing-to-mining",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "South. The player keeps moving and actually mines stone after inspecting Pack. The label describes the new accepted source.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/06-South-continuing-to-mining.jpg",
+      "original_sha256": "152b4180a01600b70e22c32511e6c2ad214e9dbbae50f9526402908a548d33d8",
+      "crop_ltrb": [
+        0,
+        0,
+        1110,
+        610
+      ],
+      "timing": {
+        "route_id": "south",
+        "native_engine_render_frame": 415,
+        "video_time_from_first_kept_frame": {
+          "numerator": 308,
+          "denominator": 30,
+          "unit": "second"
+        }
+      }
+    },
+    {
+      "id": "07-East-quiet-ore-after-auto-pickup",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "East. Independent peaceful route. The first ore was automatically credited. The source has cleared and only then does optional advice appear.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/07-East-quiet-ore-after-auto-pickup.jpg",
+      "original_sha256": "697a9e62d01a6b7997613ae4c28b18e7144cc30bcd554cde44ab107e319d6c20",
+      "crop_ltrb": [
+        0,
+        0,
+        1023,
+        575
+      ],
+      "timing": {
+        "view": "Landed pickup with optional choice",
+        "native_frame": 171,
+        "movie_frame": 64,
+        "seconds": 2.1333333333333333,
+        "file": "Original-frames/00171-Landed-pickup-with-optional-choice.jpg",
+        "observed_physics_tick": 130
+      }
+    },
+    {
+      "id": "08-East-same-ore-mining-after-renewal",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "East. The same physical ore returned after five seconds and a genuine hit sets the context label Mining metal ore.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/08-East-same-ore-mining-after-renewal.jpg",
+      "original_sha256": "7726f4a10f0283633d74025de9247eedd208185521507aee6848f00be655ff17",
+      "crop_ltrb": [
+        0,
+        0,
+        1023,
+        575
+      ],
+      "timing": {
+        "view": "HUD Mining metal ore world1/4/-1/metal/0",
+        "native_frame": 307,
+        "movie_frame": 200,
+        "seconds": 6.666666666666667,
+        "file": "Original-frames/00307-HUD-Mining-metal-ore-world1_4_-1_metal_0.jpg"
+      }
+    },
+    {
+      "id": "09-East-inward-open-gate",
+      "category": "gameplay_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "East. The open perimeter crossing automatically shows In Camp and leaves the current carried materials visible.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/09-East-inward-open-gate.jpg",
+      "original_sha256": "8a325e6288bb22be0b9a57e4bc76a7554d17bff299afbf19fabe89dfa90975f9",
+      "crop_ltrb": [
+        0,
+        0,
+        1076,
+        610
+      ],
+      "timing": {
+        "view": "Gate threshold",
+        "native_frame": 1084,
+        "movie_frame": 977,
+        "seconds": 32.56666666666667,
+        "file": "Original-frames/01084-Gate-threshold.jpg"
+      }
+    },
+    {
+      "id": "10-East-partial-physical-shelf-arrival",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "East. Unloading has credited the first ten displayed stone units while six real physical shelf flights are still pending.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/10-East-partial-physical-shelf-arrival.jpg",
+      "original_sha256": "a9d5d31dd172e908e2f9f2367d392cf566fc6b28b1a49110ebf4d3ab1c09b5e9",
+      "crop_ltrb": [
+        0,
+        0,
+        1010,
+        597
+      ],
+      "timing": {
+        "route_id": "east",
+        "native_engine_render_frame": 1161,
+        "video_time_from_first_kept_frame": {
+          "numerator": 1054,
+          "denominator": 30,
+          "unit": "second"
+        },
+        "physics_tick_from_route_start": 2110
+      }
+    },
+    {
+      "id": "11-East-settled-typed-inventory",
+      "category": "feedback_state",
+      "scene": "res://field_opening.tscn",
+      "observation": "East. Delivery is settled only after all shelf flights, with 60 displayed stone, 80 metal ore and one fuel can.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/11-East-settled-typed-inventory.jpg",
+      "original_sha256": "1b24ece4c1de8e7467b74d838199e9f84be8f4e3c63535e48f3ea272f91bf166",
+      "crop_ltrb": [
+        0,
+        0,
+        1010,
+        597
+      ],
+      "timing": {
+        "route_id": "east",
+        "native_engine_render_frame": 1179,
+        "video_time_from_first_kept_frame": {
+          "numerator": 1072,
+          "denominator": 30,
+          "unit": "second"
+        },
+        "physics_tick_from_route_start": 2146
+      }
+    },
+    {
+      "id": "12-Locked-B-pale-hostile-health-strip",
+      "category": "locked_reference",
+      "scene": "Reference B",
+      "observation": "Actual locked Reference B at 00:28. Pale hostile, snow, timber boundary and local green overhead health strip.",
+      "original": "/tmp/t09-c4-typed.00MrFQ/Evidence/Originals/12-Locked-B-pale-hostile-health-strip.png",
+      "original_sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18",
+      "crop_ltrb": [
+        0,
+        385,
+        1060,
+        1670
+      ],
+      "timing": {
+        "locked_reference_seconds": 28,
+        "source": "B"
+      }
+    }
+  ],
+  "supporting_items": [
+    {
+      "path": "Evidence/Model-visible-route-facts.md",
+      "kind": "text",
+      "category": "feedback_state",
+      "description": "Exact current evidence scoped to separate named playback clocks and explicit validation counts.",
+      "sha256": "10b2c4fc95e84d3bbd020e51aeca8b4f65a1e88f9f89d170428176fd44beb746"
+    },
+    {
+      "path": "Evidence/Typed-c4-telemetry.json",
+      "kind": "archived_json",
+      "category": "source_provenance",
+      "description": "Typed counts, named clock fields and exact route/source provenance for direct verification.",
+      "sha256": "ca93a089d455f7cc38bf40fe094a63ec04a7d7e3bd794939c200b428e5bafceb"
+    },
+    {
+      "path": "Evidence/Typed-c4-readback.md",
+      "kind": "archived_text",
+      "category": "source_provenance",
+      "description": "Typed evidence readback for replay, with the source-checking script retained independently.",
+      "sha256": "4ce9cf44785c420fec27e0e3301107f624d9092301f2a1272181b594d86a794d"
+    },
+    {
+      "path": "Evidence/B-028.00.png",
+      "kind": "archived_image",
+      "category": "reference_original",
+      "description": "Exact original B sample retained for source custody.",
+      "sha256": "3e983101885a727eb32fcc0d132fcacf8be8c439d2dfefcb267b45326065ee18"
+    }
+  ]
+}

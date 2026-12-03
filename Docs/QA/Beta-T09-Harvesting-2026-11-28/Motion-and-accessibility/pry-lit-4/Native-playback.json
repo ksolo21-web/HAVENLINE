@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "4": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    }
+  },
+  "frames": 35,
+  "fit": {
+    "4": {
+      "contact_samples": 2,
+      "max_contact_error_m": 0.00720713147893548,
+      "max_palm_error_m": 9.5367431640625e-07,
+      "palm_samples": 51
+    }
+  },
+  "baseline_runtime": "9a7846a01c47dc484ebfcebfc17f28ce4fe4a7ab",
+  "shader_sha256": "c87769b4bf11e0f5ac2d93a469f464820ec747b3f7cd9b6febabd80ef555f7a7",
+  "media": {
+    "width": 720,
+    "height": 416,
+    "r_frame_rate": "15/1",
+    "duration": "2.333333",
+    "nb_frames": "35"
+  },
+  "sha256": "8ed914f3024e24287ecb8479a29ceb5fb87872ad864db1e4fad7511d31273079",
+  "setup": "Each playable lead approaches a live donor, completes a pry and recovery, starts the next cycle and cancels by moving away through actual joystick input. Repositioning between actors is omitted. The top row shows front, one profile and rear-quarter. The bottom row shows rear, opposite profile and front-quarter. Diagnostic cameras isolate the original live actor, tool and donor geometry."
+}

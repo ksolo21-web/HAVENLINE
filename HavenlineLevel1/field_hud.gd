@@ -1,0 +1,852 @@
+extends "res://orbit_hud.gd"
+
+signal layout_finished
+
+const Ledger = preload("res://field_inventory.gd")
+const FACE = preload("res://assets/field_ui/camp_portrait.png")
+const PORTRAITS = {
+	1: FACE, 
+	2: preload("res://assets/field_ui/camp_portrait_c2.png"), 
+	3: preload("res://assets/field_ui/camp_portrait_c3.png"), 
+	4: preload("res://assets/field_ui/camp_portrait_c4.png"), 
+	5: preload("res://assets/t06/midnight-man-portrait.png"), 
+	6: preload("res://assets/t06/briar-vale-portrait.png"), 
+}
+const FRAME = preload("res://assets/field_ui/portrait_medallion.gdshader")
+const TYPE = preload("res://assets/field_ui/type/BarlowSemiCondensed-SemiBold.ttf")
+const MATERIAL_ICONS: = {
+	"crude_oil": preload("res://assets/fuel_salvage/fuel_icon.svg"),
+	"fuel": preload("res://assets/fuel_salvage/fuel_icon.svg"), 
+	"wood": preload("res://assets/field_ui/wood.png"), 
+	"stone": preload("res://assets/field_ui/stone.png"), 
+	"meat": preload("res://assets/field_ui/meat.png"), 
+	"coal": preload("res://assets/field_ui/coal.png"), 
+	"slate": preload("res://assets/field_ui/slate.png"), 
+	"metal": preload("res://assets/field_ui/metal.png"), 
+}
+const NAVY: = Color("#15314a")
+const ICE: = Color("#7396a9")
+const AMBER: = Color("#ffcb76")
+const WHITE: = Color("#f5f6ed")
+const RUBY: = Color("#ff6c59")
+const HEALTH: = Color("#69db96")
+
+const ObjectiveTicket = preload("res://field_hud_objective.gd")
+const Aurora = preload("res://field_aurora.gd")
+const MovementStick = preload("res://field_thumbstick.gd")
+const PAPER: = Color("#fbf1e8")
+const INK: = Color("#142236")
+const OCHRE: = Color("#a15d22")
+
+class DisplayMark extends Control:
+	const GEAR = preload("res://assets/field_ui/modern/gear.png")
+	func _draw() -> void :
+		draw_texture_rect(GEAR, Rect2(Vector2.ZERO, size), false)
+
+class Supply extends Control:
+	var art: TextureRect
+	var amount: Label
+	func install(icon: TextureRect, label: Label) -> void :
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art = icon
+		amount = label
+		add_child(art)
+		add_child(amount)
+		resized.connect(arrange)
+		measure()
+	func measure() -> void :
+		custom_minimum_size = Vector2(ceilf(amount.get_minimum_size().x) + 69, 55)
+		arrange()
+	func arrange() -> void :
+		art.position = Vector2(5, 3)
+		art.size = Vector2(41, 47)
+		amount.position = Vector2(54, 3)
+		amount.size = Vector2(maxf(1.0, size.x - 58), 44)
+		queue_redraw()
+	func _draw() -> void :
+		if get_index() > 0: draw_line(Vector2(0, 12), Vector2(0, size.y - 12), Color("#d0c5c2"), 1.1, true)
+
+var portrait: = TextureRect.new()
+var camp_dock = preload("res://field_camp_dock.gd").new()
+var chapter_detail: = Label.new()
+var objective_caption: = Label.new()
+var accent: = ColorRect.new()
+var rail_backs: Array[Panel] = []
+var overflow: = Label.new()
+var counts_area: = Rect2()
+var group_rule: = ColorRect.new()
+var objective: = Panel.new()
+var ticket: = ObjectiveTicket.new()
+var thumbstick: = MovementStick.new()
+var row: HBoxContainer
+var mineral_row: HBoxContainer
+var numbers: = {}
+var cells: = {}
+var pulses: = {}
+var health_bar: = ProgressBar.new()
+var health_trail: = ProgressBar.new()
+var level_continue: Button
+var chapter: Label
+const GOODS = {"cash": 8, "planks": 9, "blocks": 10, "meals": 11}
+var stock_row: HBoxContainer
+var outputs: = {}
+var objective_icons: = MATERIAL_ICONS.duplicate()
+var display_goods: = {}
+var operation: = ProgressBar.new()
+var payment_track: = ProgressBar.new()
+var health_text: Label
+var damage_text: Label
+var threat_text: Label
+var health_fill: = StyleBoxFlat.new()
+var threat_chip: = Panel.new()
+var nearby_face: StyleBoxFlat
+var attack_face: StyleBoxFlat
+var quality_help: = Label.new()
+var quality_fade: Tween
+var quality_initialized: = false
+var graphics_profile: = ""
+var health_tween: Tween
+var hit_tween: Tween
+var shown_hp: = -1
+var hp_capacity: = -1
+var nearby_threat: = false
+var objective_message: = ""
+var shown_balances: Array[int] = []
+var shown_level: = -1
+var quality: Button
+var display_mark: = DisplayMark.new()
+var reduced_motion: = false
+var event_caption: Label
+var caption_timer: Tween
+var caption_in_header: = false
+var arrival_timer: Tween
+var recent_pickups: Dictionary = {}
+var last_pickup_tick: = -1000
+var aurora: Dictionary = Aurora.LIGHT
+var focus_before_map: = {}
+
+func set_map_focus(active: bool) -> void :
+	if active:
+		var map_node: Node = get_node("WorldMap")
+		for node in find_children("*", "BaseButton", true, false):
+			if not map_node.is_ancestor_of(node):
+				focus_before_map[node] = node.focus_mode
+				node.focus_mode = Control.FOCUS_NONE
+	else:
+		for node in focus_before_map:
+			if is_instance_valid(node): node.focus_mode = focus_before_map[node]
+		focus_before_map.clear()
+
+func apply_aurora(mode: String) -> void :
+	aurora = Aurora.palette(mode)
+	for panel in [plate, objective] + rail_backs:
+		panel.add_theme_stylebox_override("panel", _skin(aurora.panel, aurora.edge, 14))
+	for label in [chapter, health_text, prompt, overflow] + numbers.values() + outputs.values():
+		label.add_theme_color_override("font_color", aurora.ink)
+	for label in [chapter_detail, objective_caption]:
+		label.add_theme_color_override("font_color", aurora.muted)
+	accent.color = aurora.accent
+	group_rule.color = aurora.edge
+	ticket.ink = aurora.ink
+	ticket.secondary_ink = aurora.muted
+	ticket.divider = aurora.edge
+	ticket.queue_redraw()
+	thumbstick.queue_redraw()
+	health_fill.bg_color = RUBY if shown_hp * 3 <= hp_capacity else aurora.health
+	health_trail.add_theme_stylebox_override("background", _skin(aurora.track, aurora.track, 4, false))
+	if quality:
+		for state: String in ["normal", "pressed", "hover", "hover_pressed"]:
+			var skin: = quality.get_theme_stylebox(state).duplicate() as StyleBoxFlat
+			skin.bg_color = aurora.panel
+			skin.border_color = aurora.edge
+			quality.add_theme_stylebox_override(state, skin)
+		Aurora.tint_icon(display_mark, aurora.ink)
+	if event_caption: _theme_caption()
+	camp_dock.apply_aurora(aurora)
+	var compass: = get_node_or_null("HomeCompass")
+	if compass: compass.set_palette(aurora)
+	var map_node: = get_node_or_null("WorldMap")
+	if map_node:
+		map_node.set_palette(aurora)
+		reflow()
+
+func _theme_caption() -> void :
+	event_caption.add_theme_color_override("font_color", aurora.ink)
+	event_caption.add_theme_stylebox_override("normal", _skin(aurora.solid, aurora.edge, 11))
+
+func set_reduced_motion(enabled: bool) -> void :
+	reduced_motion = enabled
+	ticket.reduced_motion = enabled
+	if enabled:
+		if health_tween: health_tween.kill()
+		if is_instance_valid(health_trail): health_trail.value = health_bar.value
+		if ticket.intro_tween: ticket.intro_tween.kill()
+		ticket.intro = 1.0
+		ticket.queue_redraw()
+		for kind: String in pulses:
+			(pulses[kind] as Tween).kill()
+			cells[kind].modulate = Color.WHITE
+		pulses.clear()
+
+func _pixels_per_dp() -> float:
+	return maxf(1.0, DisplayServer.screen_get_dpi() / 160.0) if OS.has_feature("mobile") else 1.0
+
+func min_touch_canvas() -> float:
+
+	if DisplayServer.get_name() == "headless" and get_window().size == Vector2i(64, 64):
+		return 48.0
+	var scale: = get_viewport().get_stretch_transform().get_scale().abs()
+	return 48.0 * _pixels_per_dp() / maxf(0.01, minf(scale.x, scale.y))
+
+func show_event_caption(message: String, spoken: String = "", in_header: = false) -> void :
+	if not event_caption:
+		event_caption = Label.new()
+		event_caption.name = "GameplayCaption"
+		event_caption.accessibility_live = AccessibilityServer.LIVE_POLITE
+		event_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_type(event_caption, 26, WHITE)
+		event_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		event_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		event_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_theme_caption()
+		add_child(event_caption)
+		event_caption.visibility_changed.connect(_refresh_caption_header)
+	caption_in_header = in_header
+	event_caption.add_theme_stylebox_override("normal", StyleBoxEmpty.new() if in_header else _skin(NAVY, ICE, 11))
+	event_caption.add_theme_color_override("font_color", INK if in_header else WHITE)
+	event_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if in_header else HORIZONTAL_ALIGNMENT_CENTER
+	event_caption.autowrap_mode = TextServer.AUTOWRAP_OFF if in_header else TextServer.AUTOWRAP_WORD_SMART
+	event_caption.add_theme_font_size_override("font_size", 17 if in_header else 26)
+	if caption_timer: caption_timer.kill()
+	event_caption.text = message
+	event_caption.accessibility_name = message if spoken.is_empty() else spoken
+	event_caption.show()
+	_refresh_caption_header()
+	_place_event_caption()
+	caption_timer = create_tween()
+	caption_timer.tween_interval(2.2)
+	caption_timer.tween_callback(event_caption.hide)
+
+func hide_event_caption() -> void :
+	if caption_timer: caption_timer.kill()
+	if event_caption: event_caption.hide()
+
+func _refresh_caption_header() -> void :
+	objective_caption.visible = not (caption_in_header and event_caption and event_caption.visible)
+
+func show_pack_landing(kind: String, bundles: int) -> void :
+
+	if arrival_timer: arrival_timer.kill()
+	var tick: = Engine.get_physics_frames()
+	if tick - last_pickup_tick > roundi(0.45 * Engine.physics_ticks_per_second): recent_pickups.clear()
+	last_pickup_tick = tick
+	recent_pickups[kind] = int(recent_pickups.get(kind, 0)) + Ledger.display_units(kind, bundles)
+	var parts: = PackedStringArray()
+	for resource: String in Ledger.KINDS:
+		if recent_pickups.has(resource): parts.append("+%d %s" % [recent_pickups[resource], str(Ledger.TITLES[resource]).to_lower()])
+	var spoken: = "Pack " + " / ".join(parts)
+	var fit: = spoken.replace("metal ore", "ore")
+	var width: = plate.size.x - 86.0
+	var points: = 17
+	while points > 14 and TYPE.get_string_size(fit, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > width: points -= 1
+	if TYPE.get_string_size(fit, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > width: fit = "Pack +%d types" % parts.size() if parts.size() > 1 else "Pack received " + str(Ledger.TITLES[kind]).to_lower()
+	chapter_detail.add_theme_font_size_override("font_size", points)
+	chapter_detail.text = fit
+	chapter_detail.accessibility_name = spoken
+	chapter_detail.size = chapter_detail.get_minimum_size()
+	arrival_timer = create_tween()
+	arrival_timer.tween_interval(1.35)
+	arrival_timer.tween_callback(_finish_pack_landing)
+
+func _finish_pack_landing() -> void :
+	recent_pickups.clear()
+	chapter_detail.add_theme_font_size_override("font_size", 17)
+	chapter_detail.text = "Camp  ·  Level %d" % maxi(1, shown_level)
+	chapter_detail.accessibility_name = chapter_detail.text
+	chapter_detail.size = chapter_detail.get_minimum_size()
+
+func _place_event_caption() -> void :
+	if not event_caption or not event_caption.visible: return
+	if caption_in_header:
+
+		var area: = objective_caption.get_global_rect()
+		var text_size: = 17
+		while text_size > 12 and TYPE.get_string_size(event_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x > area.size.x:
+			text_size -= 1
+		event_caption.add_theme_font_size_override("font_size", text_size)
+		event_caption.position = area.position
+		event_caption.size = area.size
+		return
+	var safe: = _safe_rect()
+	var font: = event_caption.get_theme_font("font")
+	var points: = event_caption.get_theme_font_size("font_size")
+	var line_width: = font.get_string_size(event_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+	var width: = minf(safe.size.x - 8.0, maxf(210.0, ceilf(line_width) + 30.0))
+	event_caption.size.x = width
+	event_caption.size.y = maxf(48.0, event_caption.get_minimum_size().y)
+	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
+	var spot: = Vector2(safe.get_center().x - width * 0.5, safe.end.y - dock_height - event_caption.size.y - 12.0)
+	if thumbstick.is_visible_in_tree():
+
+		var radius: float = thumbstick.EDGE_MARGIN * thumbstick.scale.x + 6.0
+		var exclusion: = Rect2(thumbstick.position - Vector2.ONE * radius, Vector2.ONE * 2.0 * radius)
+		if Rect2(spot, event_caption.size).intersects(exclusion):
+			if exclusion.end.x + width <= safe.end.x:
+				spot.x = exclusion.end.x
+			elif exclusion.position.x - width >= safe.position.x:
+				spot.x = exclusion.position.x - width
+			else:
+				spot.y = maxf(safe.position.y, exclusion.position.y - event_caption.size.y)
+	if camp_dock and camp_dock.sheet.visible:
+		var panel: Rect2 = camp_dock.sheet.get_rect()
+		if Rect2(spot, event_caption.size).intersects(panel):
+			spot.y = maxf(safe.position.y, panel.position.y - event_caption.size.y - 10.0)
+	event_caption.position = spot
+
+
+func set_character_portrait(number: int) -> void :
+	portrait.texture = PORTRAITS.get(number, FACE)
+
+func _skin(fill: Color, outline: Color, radius: int, shadow: = true) -> StyleBoxFlat:
+	var skin: = StyleBoxFlat.new()
+	skin.bg_color = fill
+	skin.border_color = outline
+	skin.set_border_width_all(1)
+	skin.set_corner_radius_all(radius)
+	if shadow:
+		skin.shadow_color = Color("#0b172c64")
+		skin.shadow_size = 2
+		skin.shadow_offset = Vector2(0, 2)
+	return skin
+
+func _type(label: Label, points: int, tint: Color) -> void :
+	label.add_theme_font_override("font", TYPE)
+	label.add_theme_font_size_override("font_size", points)
+	label.add_theme_color_override("font_color", tint)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _label(points: int, tint: Color) -> Label:
+	var label: = _text_line(points, tint)
+	_type(label, points, tint)
+	return label
+
+func _action(button: Button, fill: Color, outline: Color, tint: Color) -> void :
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var face: = _skin(fill if state == "normal" else fill.lightened(0.13), outline, 17)
+		face.border_width_bottom = 3
+		face.expand_margin_top = -16.0
+		face.expand_margin_bottom = -16.0
+		if button == quality:
+			face.expand_margin_left = -12.0
+			face.expand_margin_right = -12.0
+			face.content_margin_left = 29.0
+			face.content_margin_right = 6.0
+		button.add_theme_stylebox_override(state, face)
+	button.add_theme_font_override("font", TYPE)
+	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_color_override("font_color", tint)
+	button.add_theme_color_override("font_hover_color", tint)
+
+func _material_row(kinds: Array, finished: = false) -> HBoxContainer:
+	var group: = HBoxContainer.new()
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	group.add_theme_constant_override("separation", 4)
+	add_child(group)
+	for kind: String in kinds:
+		var cell: = Supply.new()
+		cell.name = kind.capitalize()
+		group.add_child(cell)
+		var icon: = TextureRect.new()
+		if finished:
+			var atlas: = AtlasTexture.new()
+			atlas.atlas = ObjectiveTicket.ATLAS
+			var index: int = GOODS[kind]
+			var side: = ObjectiveTicket.TILE
+			atlas.region = Rect2((index % 4) * side, (index / 4) * side, side, side)
+			icon.texture = atlas
+			objective_icons[kind] = atlas
+		else:
+			icon.texture = MATERIAL_ICONS[kind]
+			if kind == "crude_oil": icon.modulate = Color("#9babbe")
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var amount: = Label.new()
+		_type(amount, 25, INK)
+		amount.text = "0"
+		amount.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.install(icon, amount)
+		cell.accessibility_name = kind.capitalize()
+		if finished:
+			outputs[kind] = amount
+			display_goods[kind] = cell
+			cell.hide()
+		else:
+			numbers[kind] = amount
+			cells[kind] = cell
+	return group
+
+func _ready() -> void :
+	super ()
+	stock.hide()
+	plate.name = "SurvivorStatus"
+	var hero_plate: = _skin(PAPER, Color("#bfbec1"), 13)
+	hero_plate.border_width_bottom = 1
+	plate.add_theme_stylebox_override("panel", hero_plate)
+	thumbstick.install(get_parent().get_parent())
+	add_child(thumbstick)
+	move_child(thumbstick, 0)
+	thumbstick.item_rect_changed.connect(_place_event_caption)
+	thumbstick.visibility_changed.connect(_place_event_caption)
+	portrait.name = "CharacterPortrait"
+	portrait.texture = FACE
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var enamel: = ShaderMaterial.new()
+	enamel.shader = FRAME
+	portrait.material = enamel
+	add_child(portrait)
+	chapter = _label(29, INK)
+	chapter.text = "HAVENLINE"
+	chapter.accessibility_live = AccessibilityServer.LIVE_POLITE
+	_type(chapter_detail, 17, Color("#5a5a65"))
+	chapter_detail.text = "Camp  ·  Level 1"
+	chapter_detail.accessibility_live = AccessibilityServer.LIVE_POLITE
+	add_child(chapter_detail)
+	health_text = _label(15, INK)
+	threat_text = _label(16, Color("#ffbd9f"))
+	threat_text.text = "Wolves nearby"
+	threat_text.accessibility_name = threat_text.text
+	threat_text.accessibility_live = AccessibilityServer.LIVE_ASSERTIVE
+	threat_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nearby_face = _skin(Color("#753b35f6"), Color("#e7b67e"), 9)
+	attack_face = _skin(Color("#8c222a"), Color("#ffe5a3"), 9)
+	threat_chip.add_theme_stylebox_override("panel", nearby_face)
+	add_child(threat_chip)
+	move_child(threat_text, -1)
+	threat_chip.hide()
+	threat_text.hide()
+	damage_text = _label(22, Color("#fff2df"))
+	var damage_style: = _skin(Color("#71342f"), Color("#efb386"), 8)
+	damage_style.content_margin_left = 7.0
+	damage_style.content_margin_right = 7.0
+	damage_style.content_margin_top = 0.0
+	damage_style.content_margin_bottom = 0.0
+	damage_text.add_theme_stylebox_override("normal", damage_style)
+	damage_text.hide()
+	for bar in [health_trail, health_bar, operation, payment_track]:
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.show_percentage = false
+		bar.step = 0.0
+		add_child(bar)
+	health_trail.name = "HealthLost"
+	health_bar.name = "PlayerHealth"
+	health_trail.add_theme_stylebox_override("background", _skin(Color("#081d29"), Color("#3d5d6b"), 4, false))
+	health_trail.add_theme_stylebox_override("fill", _skin(AMBER, AMBER, 4, false))
+	health_bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+	health_fill.set_corner_radius_all(4)
+	health_bar.add_theme_stylebox_override("fill", health_fill)
+	row = _material_row(Ledger.ORIGINAL_KINDS)
+	mineral_row = _material_row(Ledger.MINERALS + ["crude_oil", "fuel"])
+	cells.fuel.hide()
+	cells.crude_oil.hide()
+	mineral_row.name = "CarriedMinerals"
+	mineral_row.hide()
+	objective.name = "ObjectiveStrip"
+	objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var strip: = _skin(PAPER, Color("#cbbdbe"), 13)
+	strip.border_width_bottom = 1
+	objective.add_theme_stylebox_override("panel", strip)
+	add_child(objective)
+	objective.add_child(ticket)
+	_type(objective_caption, 17, Color("#59505a"))
+	objective_caption.text = "CAMP OBJECTIVE"
+	objective.add_child(objective_caption)
+	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	accent.color = Color("#ff6907")
+	objective.add_child(accent)
+	_type(prompt, 24, INK)
+	move_child(prompt, -1)
+	payment_track.name = "PurchaseProgress"
+	payment_track.max_value = 1.0
+	payment_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	payment_track.add_theme_stylebox_override("background", _skin(Color("#d5ccae"), Color("#d5ccae"), 3, false))
+	payment_track.add_theme_stylebox_override("fill", _skin(Color("#408b4e"), Color("#408b4e"), 3, false))
+	move_child(payment_track, -1)
+	payment_track.hide()
+	operation.name = "WorkshopProgress"
+	operation.accessibility_name = "Workshop cycle progress"
+	operation.max_value = 1.0
+	operation.add_theme_stylebox_override("background", _skin(Color("#1c3847"), Color("#1c3847"), 3, false))
+	operation.add_theme_stylebox_override("fill", _skin(AMBER, AMBER, 3, false))
+	move_child(operation, -1)
+	operation.hide()
+	stock_row = _material_row(GOODS.keys(), true)
+	stock_row.name = "FinishedGoods"
+	stock_row.hide()
+	for group: HBoxContainer in [row, mineral_row, stock_row]:
+		var rail: = Panel.new()
+		rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rail.add_theme_stylebox_override("panel", _skin(PAPER, Color("#c5bdbe"), 11))
+		add_child(rail)
+		move_child(rail, group.get_index())
+		rail_backs.append(rail)
+	_type(overflow, 22, INK)
+	overflow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	overflow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	overflow.hide()
+	add_child(overflow)
+	group_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	group_rule.color = Color("#d0c5c2")
+	add_child(group_rule)
+	add_child(camp_dock)
+	camp_dock.configure(get_parent().get_parent(), self)
+	level_continue = _button()
+	level_continue.name = "ContinueToLevel2"
+	level_continue.text = "Preview Level 2  ›"
+	_action(level_continue, Color("#94551e"), AMBER, Color("#fff0cd"))
+	reflow()
+
+func set_health(amount: int, maximum: int) -> void :
+	if not health_text or (amount == shown_hp and maximum == hp_capacity): return
+	var before: = shown_hp
+	shown_hp = amount
+	hp_capacity = maximum
+	health_text.text = "%d / %d" % [amount, maximum]
+	health_bar.accessibility_name = "Health %d of %d" % [amount, maximum]
+	for bar in [health_bar, health_trail]: bar.max_value = maximum
+	if health_tween: health_tween.kill()
+	health_bar.value = amount
+	health_fill.bg_color = RUBY if amount * 3 <= maximum else aurora.health
+	if before > amount:
+		if reduced_motion:
+			health_trail.value = amount
+		else:
+			health_trail.value = maxf(before, health_trail.value)
+			health_tween = create_tween()
+			health_tween.tween_interval(0.18)
+			health_tween.tween_property(health_trail, "value", float(amount), 0.43)
+		if hit_tween: hit_tween.kill()
+		damage_text.text = "−%d" % (before - amount)
+		damage_text.accessibility_name = "%d damage received" % (before - amount)
+		damage_text.size = damage_text.get_minimum_size()
+		damage_text.modulate.a = 1.0
+		damage_text.show()
+		reflow()
+		hit_tween = create_tween()
+		hit_tween.tween_interval(0.58)
+		hit_tween.tween_property(damage_text, "modulate:a", 0.0, 0.35)
+		hit_tween.tween_callback(_finish_damage_notice)
+	else:
+		health_trail.value = amount
+		_finish_damage_notice()
+
+func _finish_damage_notice() -> void :
+	if damage_text.visible:
+		damage_text.hide()
+		reflow()
+
+func set_camp_entry(active: bool) -> void :
+
+	var title: = "IN CAMP" if active else "HAVENLINE"
+	if chapter.text == title: return
+	chapter.text = title
+	chapter.accessibility_name = "Entered camp" if active else title
+
+func set_threat(nearby: bool, attacking: = false) -> void :
+	var warning: = "Wolf attacking" if attacking else "Wolves nearby"
+	var changed: = nearby_threat != nearby or (threat_text and threat_text.text != warning)
+	nearby_threat = nearby
+	if threat_text:
+		threat_text.text = warning
+		threat_text.accessibility_name = warning
+		threat_text.visible = nearby
+		threat_chip.visible = threat_text.visible
+	if changed:
+		threat_chip.add_theme_stylebox_override("panel", attack_face if attacking else nearby_face)
+		reflow()
+
+func prioritize_compass(active: bool) -> bool:
+	if ticket.compass_has_priority == active: return false
+	ticket.compass_has_priority = active
+	_objective_copy()
+	ticket.queue_redraw()
+	reflow()
+	return true
+
+func _objective_copy() -> void :
+	var message: = objective_message
+	if ticket.compass_has_priority and not ticket.bearing.is_empty():
+		message = message.replace(ticket.bearing, "").replace(" \n", "\n").strip_edges()
+	prompt.text = message
+	objective.accessibility_name = message
+
+func field_status(counts: Dictionary, message: String) -> void :
+	var changed: = false
+	for kind: String in numbers:
+		var amount: Label = numbers[kind]
+		var next: = str(Ledger.display_units(kind, counts.get(kind, 0)))
+		if amount.text != next:
+			if int(next) > int(amount.text) and not reduced_motion:
+				if pulses.has(kind): (pulses[kind] as Tween).kill()
+				var cell: Control = cells[kind]
+				cell.modulate = Color(1.24, 1.19, 0.8)
+				var pulse: = create_tween()
+				pulse.tween_property(cell, "modulate", Color.WHITE, 0.35)
+				pulses[kind] = pulse
+			amount.text = next
+			cells[kind].accessibility_name = "%s %s" % [Ledger.TITLES[kind], next]
+			cells[kind].measure()
+			changed = true
+	var show_fuel: bool = counts.get("fuel", 0) > 0
+	if cells.fuel.visible != show_fuel:
+		cells.fuel.visible = show_fuel
+		changed = true
+	var show_oil: bool = counts.get("crude_oil", 0) > 0
+	if cells.crude_oil.visible != show_oil:
+		cells.crude_oil.visible = show_oil
+		changed = true
+	var show_minerals: = show_fuel or show_oil or Ledger.MINERALS.any( func(k): return counts.get(k, 0) > 0)
+	if mineral_row.visible != show_minerals:
+		mineral_row.visible = show_minerals
+		changed = true
+	if objective_message != message:
+		objective_message = message
+		ticket.set_message(message, objective_icons)
+		var id = Ledger.Progress.TITLES.find_key(ticket.heading)
+		var world = get_parent().get_parent()
+		var fraction: = 0.0
+		if id != null and world.inventory.costs.has(id) and world.inventory.offer_open(id):
+			var total: = 0
+			var paid: = 0
+			for kind in world.inventory.costs[id]:
+				total += int(world.inventory.costs[id][kind])
+				paid += int(world.inventory.paid[id][kind])
+			fraction = float(paid) / maxi(1, total)
+		payment_track.value = fraction
+		payment_track.visible = fraction > 0.0
+		payment_track.accessibility_name = "%d percent paid" % roundi(fraction * 100)
+		_objective_copy()
+		prompt.visible = ticket.fallback
+		changed = true
+	if changed: reflow()
+
+func settlement_status(journal: Dictionary, activity: float) -> void :
+	if not chapter: return
+	var totals: Array[int] = [int(journal.pocket_cash), int(journal.hand_products.planks), 
+		int(journal.hand_products.blocks), int(journal.held_meal)]
+	operation.value = activity
+	if shown_balances == totals and shown_level == int(journal.level) and operation.visible == (activity > 0):
+		return
+	shown_balances = totals
+	shown_level = int(journal.level)
+	var heading: = "Camp  ·  Level 2" if shown_level == 2 else "Camp  ·  Level 1"
+	var quantity: = {"cash": totals[0], "planks": totals[1], "blocks": totals[2], "meals": totals[3]}
+	if recent_pickups.is_empty():
+		chapter_detail.text = heading
+		chapter_detail.accessibility_name = heading
+	stock_row.visible = totals.max() > 0
+	for kind: String in quantity:
+		var amount: int = quantity[kind]
+		var cell: Supply = display_goods[kind]
+		cell.visible = amount > 0
+		outputs[kind].text = str(amount)
+		cell.accessibility_name = "%s %d" % [kind.capitalize(), amount]
+		cell.measure()
+	operation.visible = activity > 0
+	reflow()
+
+func _platform_safe_area() -> Rect2:
+	return Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2()
+
+func _safe_rect() -> Rect2:
+	var area: = get_viewport_rect()
+	var window_size: = Vector2(get_window().size)
+	var window_origin: = Vector2(get_window().position)
+	var pixels: = _platform_safe_area().intersection(Rect2(window_origin, window_size))
+	if pixels.has_area() and window_size.x > 0 and window_size.y > 0:
+		var ratio: = area.size / window_size
+		area = Rect2(area.position + (pixels.position - window_origin) * ratio, pixels.size * ratio)
+	return area.grow( - EDGE)
+
+func _anchor_right(control: Control, right: float, y: float, width: float) -> void :
+	var natural: = control.get_combined_minimum_size()
+	control.size = natural
+	var factor: = minf(1.0, width / maxf(1.0, natural.x))
+	control.scale = Vector2.ONE * factor
+	control.position = Vector2(right - natural.x * factor, y)
+
+func position_quality_button(button: Button, ultra: bool, profile_name: = "") -> void :
+	var setting: = profile_name if not profile_name.is_empty() else ("Ultra" if ultra else "Standard")
+	if not is_instance_valid(quality):
+		quality = button
+		display_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		quality.add_child(display_mark)
+		display_mark.size = Vector2(32, 32)
+		display_mark.position = Vector2(32, 20)
+		_action(quality, PAPER, Color("#c5bdbe"), INK)
+		for state: String in ["normal", "pressed", "hover", "hover_pressed"]:
+			var gear_skin: = _skin(PAPER, Color("#c5bdbe"), 13)
+			gear_skin.expand_margin_left = -18.0
+			gear_skin.expand_margin_right = -18.0
+			gear_skin.expand_margin_top = -10.0
+			gear_skin.expand_margin_bottom = -30.0
+			quality.add_theme_stylebox_override(state, gear_skin)
+		_type(quality_help, 18, WHITE)
+		quality_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		quality_help.add_theme_stylebox_override("normal", _skin(NAVY, ICE, 8))
+		quality.add_child(quality_help)
+		quality_help.hide()
+	quality.text = ""
+	quality.accessibility_name = "Graphics quality, " + setting + ". Tap to switch."
+	quality.tooltip_text = quality.accessibility_name
+	if quality_initialized and graphics_profile != setting:
+		if quality_fade: quality_fade.kill()
+		quality_help.text = setting
+		quality_help.modulate.a = 1.0
+		quality_help.show()
+		quality_fade = create_tween()
+		quality_fade.tween_interval(1.1)
+		quality_fade.tween_property(quality_help, "modulate:a", 0.0, 0.25)
+		quality_fade.tween_callback(quality_help.hide)
+	graphics_profile = setting
+	quality_initialized = true
+	var safe: = _safe_rect()
+	_place_quality(safe)
+	quality_help.size = Vector2(74, 28)
+	quality_help.position = Vector2(-12, 64)
+
+func _place_quality(safe: Rect2) -> void :
+	var edge: = maxf(96.0, min_touch_canvas())
+	quality.size = Vector2.ONE * edge
+	var inset: = 0.0
+	var map_node: = get_node_or_null("WorldMap")
+	if map_node: inset = map_node.mini.size.y + 5.0
+	quality.position = Vector2(safe.end.x - edge, safe.position.y + inset)
+	display_mark.position = Vector2(32.0, 20.0) + Vector2.ONE * (edge - 96.0) * 0.5
+
+func reflow() -> void :
+	if not is_instance_valid(row) or not is_instance_valid(level_continue):
+		super ()
+		return
+	var safe: = _safe_rect()
+	var top: = safe.position
+	var right: = safe.end.x
+	var width: = safe.size.x
+	var hero_width: = 220.0
+	plate.position = top
+	plate.size = Vector2(hero_width, 78.0)
+	portrait.position = top + Vector2(5, 5)
+	portrait.size = Vector2(67, 67)
+	chapter.position = top + Vector2(78, 1)
+	chapter.size = chapter.get_minimum_size()
+	chapter_detail.position = top + Vector2(79, 32)
+	chapter_detail.size = chapter_detail.get_minimum_size()
+	health_text.position = top + Vector2(hero_width - 62.0, 51.0)
+	health_text.size = health_text.get_minimum_size()
+	for bar in [health_trail, health_bar]:
+		bar.position = top + Vector2(79, 62)
+		bar.size = Vector2(hero_width - 148, 7)
+	threat_text.position = top + Vector2(16, 83)
+	threat_chip.position = threat_text.position - Vector2(7, 1)
+	threat_chip.size = threat_text.get_minimum_size() + Vector2(14, 2)
+	threat_text.add_theme_color_override("font_color", Color("#ffddb0"))
+	threat_text.add_theme_color_override("font_outline_color", Color("#79363a"))
+	threat_text.add_theme_constant_override("outline_size", 0)
+	damage_text.position = top + Vector2(maxf(hero_width - 62.0, threat_chip.position.x - top.x + threat_chip.size.x + 8.0), 80.0)
+	damage_text.add_theme_constant_override("outline_size", 0)
+	var map_node: = get_node_or_null("WorldMap")
+	if map_node: map_node.reflow()
+	var map_reserve: = maxf(96.0, min_touch_canvas())
+	if map_node: map_reserve = map_node.mini.size.x
+	var narrow: = width < 650.0 and map_node != null
+	var rail_y: = top.y + ((112.0 if nearby_threat or damage_text.visible else 83.0) if narrow else 0.0)
+	var resource_width: = maxf(120.0, width - (0.0 if narrow else hero_width) - map_reserve - 12.0)
+	var rail_right: = right - map_reserve - 7.0
+	var groups: Array[HBoxContainer] = [row, stock_row, mineral_row]
+	var full_width: = 0.0
+	var extras: = 0
+	for group in groups:
+		if group.visible:
+			full_width += group.get_combined_minimum_size().x
+			if group != row:
+				for cell in group.get_children():
+					if cell.visible: extras += 1
+	var compressed: = extras > 0 and full_width * 0.82 > resource_width
+	var panel_width: = minf(full_width, resource_width)
+	var chip_width: = 53.0 if compressed else 0.0
+	if compressed: panel_width = minf(resource_width, row.get_combined_minimum_size().x + chip_width)
+	if width > 1100.0: rail_right = minf(rail_right, safe.get_center().x + panel_width * 0.5)
+	var x: = rail_right - panel_width
+	if narrow:
+		x = top.x
+		rail_right = x + panel_width
+	var start_x: = x
+	var factor: = minf(1.0, (panel_width - chip_width) / maxf(1.0, row.get_combined_minimum_size().x if compressed else full_width))
+	var rail_height: = 55.0 * factor
+	for group in groups:
+		group.modulate.a = 0.0 if compressed and group != row else 1.0
+		if not group.visible: continue
+		if group.modulate.a == 0.0:
+			group.position = Vector2(start_x, rail_y)
+			group.scale = Vector2.ONE * minf(1.0, panel_width / maxf(1.0, group.get_combined_minimum_size().x))
+			continue
+		group.size = group.get_combined_minimum_size()
+		group.scale = Vector2.ONE * factor
+		group.position = Vector2(x, rail_y)
+		x += group.size.x * factor
+	counts_area = Rect2(start_x, rail_y, panel_width, rail_height)
+	for i in rail_backs.size(): rail_backs[i].visible = i == 0
+	rail_backs[0].position = counts_area.position
+	rail_backs[0].size = counts_area.size
+	overflow.visible = compressed
+	overflow.text = "+%d" % extras
+	overflow.accessibility_name = "Show all carried resources and workshop goods"
+	overflow.position = Vector2(rail_right - chip_width, rail_y)
+	overflow.size = Vector2(chip_width, rail_height)
+	group_rule.visible = stock_row.visible or mineral_row.visible
+	group_rule.position = Vector2(start_x + row.size.x * factor, rail_y + 12.0 * factor)
+	group_rule.size = Vector2(1.0, 31.0 * factor)
+	var resource_end: = rail_y + rail_height
+	operation.position = Vector2(rail_right - 87.0, resource_end + 2.0)
+	operation.size = Vector2(87.0, 5.0)
+	var available: = minf(width - 100.0, 500.0)
+	var card_width: = clampf(ticket.natural_width(), 190.0, available)
+	var card_height: = ticket.content_height(card_width)
+	if ticket.fallback:
+		card_width = clampf(ticket.text_width(prompt.text, 24) + 30.0, 190.0, available)
+		prompt.size = Vector2(card_width - 30.0, 0)
+		prompt.size.y = prompt.get_minimum_size().y
+		card_height = maxf(48.0, prompt.size.y + 20.0)
+	if payment_track.visible: card_height += 6.0
+	var notice_offset: = 31.0 if nearby_threat or damage_text.visible else 0.0
+	var objective_y: = top.y + 89.0 + notice_offset
+	var base_height: = card_height
+	card_height += 27.0
+	objective_y = maxf(objective_y, resource_end + 6.0)
+	objective.size = Vector2(card_width + 10.0, card_height)
+	objective.position = Vector2(top.x, objective_y)
+	objective_caption.position = Vector2(18, 5)
+	objective_caption.size = Vector2(card_width - 28, 23)
+	accent.position = Vector2(5, 9)
+	accent.size = Vector2(4, card_height - 18.0)
+	ticket.position = Vector2(7, 25)
+	ticket.size = Vector2(card_width, base_height - (6.0 if payment_track.visible else 0.0))
+	ticket.queue_redraw()
+	prompt.position = objective.position + Vector2(19.0, 30.0)
+	payment_track.position = objective.position + Vector2(15.0, card_height - 8.0)
+	payment_track.size = Vector2(card_width - 24.0, 4.0)
+	gate.position = Vector2(top.x, objective.position.y + objective.size.y + 56.0)
+	gate.size = Vector2(200, 54)
+	tree.position = gate.position + Vector2(0, 60)
+	tree.size = gate.size
+	var touch_goal: = min_touch_canvas()
+	level_continue.size = Vector2(maxf(187.0, touch_goal), maxf(82.0, touch_goal))
+	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
+	level_continue.position = safe.end - Vector2(level_continue.size.x, maxf(167.0, dock_height + level_continue.size.y + 9.0))
+	if is_instance_valid(quality):
+		_place_quality(safe)
+	if is_instance_valid(camp_dock): camp_dock.reflow()
+	else: _place_event_caption()
+	layout_finished.emit()

@@ -1,0 +1,94 @@
+{
+  "critic_id": "C3",
+  "provider": "unsloth/Qwen3.5-9B-GGUF",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_revision_expected": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "model_revision_actual": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "runtime_release": "b10809",
+  "request_or_run_id": "local/specialist",
+  "candidate_hash": "43bb3ba45977c79d8ef5c45f04ae8574529125ba",
+  "input_manifest_path": "Review/C3-input.json",
+  "input_manifest_hash": "04051d176147acfdbed009609660673ce9610d281655a9b7444b4c91baf36b29",
+  "scores": {
+    "havenline_identity": 4.0,
+    "simple_context_controls": 3.0,
+    "physical_core_loop": 5.0,
+    "complexity_discipline": 2.0,
+    "world_response_readability": 8.0
+  },
+  "defects": [
+    "current-t09-c3-field-camp-and-receipts: Combat Mechanic: The game implements a combat system ('real bite', HP loss) that violates the 'no button-heavy RPG combat' rule. The evidence shows this mechanic actively interrupts the core loop ('Defensive focus supersedes the material objective').",
+    "current-t09-c3-field-camp-and-receipts: Manual Payment: The game requires a 'Separate purchase exercise' with 'real terrain input' and 'debit actual 120 wood and 80 stone'. This violates the 'no mandatory payment' rule.",
+    "current-t09-c3-field-camp-and-receipts: Manual Upgrade: The game requires a 'Build cooker' action to unlock a paid service. This violates the 'no complicated manual inventory' and 'no mandatory payment' rules.",
+    "current-t09-c3-field-camp-and-receipts: Deliberate Choice: The game presents 'Gather more or return' and 'Gather more or store cargo' choices. This violates the 'no complicated manual inventory' and 'no unnecessary control complexity' rules."
+  ],
+  "coverage_complete": true,
+  "confidence": "high",
+  "independent_runtime": true,
+  "groups": [
+    {
+      "group": "current-t09-c3-field-camp-and-receipts",
+      "review": {
+        "observations": [
+          "The evidence explicitly shows a 'real bite changes 30->26 HP' and states 'Defensive focus supersedes the material objective during actual danger.' This confirms the presence of a combat mechanic that,",
+          "The evidence explicitly states 'Separate purchase exercise has real terrain input and a prepared reachable starting inventory.' This confirms the existence of a separate, manual payment step required",
+          "The evidence shows 'Build cooker' as a distinct, deliberate action required to unlock the 'Paid cooker' state. This confirms the existence of a manual upgrade/purchase step.",
+          "The evidence shows 'Gather more or return to the storehouse' as a choice. This confirms the existence of a deliberate, binary choice mechanic.",
+          "The evidence shows 'Gather more or store cargo' as a choice. This confirms the existence of a deliberate, binary choice mechanic."
+        ],
+        "defects": [
+          "Combat Mechanic: The game implements a combat system ('real bite', HP loss) that violates the 'no button-heavy RPG combat' rule. The evidence shows this mechanic actively interrupts the core loop ('Defensive focus supersedes the material objective').",
+          "Manual Payment: The game requires a 'Separate purchase exercise' with 'real terrain input' and 'debit actual 120 wood and 80 stone'. This violates the 'no mandatory payment' rule.",
+          "Manual Upgrade: The game requires a 'Build cooker' action to unlock a paid service. This violates the 'no complicated manual inventory' and 'no mandatory payment' rules.",
+          "Deliberate Choice: The game presents 'Gather more or return' and 'Gather more or store cargo' choices. This violates the 'no complicated manual inventory' and 'no unnecessary control complexity' rules."
+        ],
+        "coverage_complete": true,
+        "confidence": "high",
+        "scores": {
+          "havenline_identity": 4.0,
+          "simple_context_controls": 3.0,
+          "physical_core_loop": 5.0,
+          "complexity_discipline": 2.0,
+          "world_response_readability": 8.0
+        }
+      },
+      "passed": false,
+      "errors": [
+        "havenline_identity: must equal 10.0 exactly for final C3 visual acceptance",
+        "simple_context_controls: must equal 10.0 exactly for final C3 visual acceptance",
+        "physical_core_loop: must equal 10.0 exactly for final C3 visual acceptance",
+        "complexity_discipline: must equal 10.0 exactly for final C3 visual acceptance",
+        "world_response_readability: must equal 10.0 exactly for final C3 visual acceptance",
+        "mandatory defects must be an explicit empty list",
+        "unresolved defects"
+      ],
+      "request_path": "Review/C3-specialist/current-t09-c3-field-camp-and-receipts-request.json",
+      "request_sha256": "a1c01948d5df7e9f47c70a67742b9e99d5af5f914a26e9c986bdcdf5b2286734",
+      "response_path": "Review/C3-specialist/current-t09-c3-field-camp-and-receipts-raw.txt",
+      "response_sha256": "eea2d575ce4a987937b2747f8cd2a5a99dfcfefb396af114170e0fad6adbcd14",
+      "lowest_score": 2.0
+    }
+  ],
+  "fatal_error": null,
+  "passed": false,
+  "task_id": "T09",
+  "reference_acceptance": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "phase": "final",
+    "scores_unrounded": true,
+    "score_averaging_used": false
+  },
+  "reference_sensitive_dimensions": [
+    "havenline_identity",
+    "simple_context_controls",
+    "physical_core_loop",
+    "complexity_discipline",
+    "world_response_readability"
+  ],
+  "acceptance_rule": "Every mandatory dimension >= 9.5 unrounded; reference-sensitive dimensions >= 9.9; C1,C2,C3,C4,C5,C11 every mandatory dimension exactly 10.0; no averaging or rounding; complete evidence; zero mandatory defects",
+  "status": "FAIL",
+  "raw_output_path": "Review/C3-specialist/raw-output.json",
+  "raw_output_hash": "1cd26803ac6e08c445a9ff4894ac73e57496a222740e102a76ee7a2742f32308",
+  "approval_authority_granted": false
+}

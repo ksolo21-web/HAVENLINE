@@ -1,0 +1,117 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 5,
+  "campaign_ordinal": 5,
+  "goal": "Shore up the camp",
+  "bill_bundles": {
+    "wood": 111,
+    "stone": 83,
+    "meat": 34,
+    "planks": 6,
+    "blocks": 4
+  },
+  "start_state": {
+    "axes": 5,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 5,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "customer_demands": 3,
+  "order_sizes_frozen": [
+    2,
+    1,
+    1
+  ],
+  "demand_arrival_s": 70.0,
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+      "force_warning_at_s": 120,
+      "warning_s": 300,
+      "seed": 113005
+    }
+  },
+  "minutes": {
+    "model": 15.5,
+    "p50": 15.3,
+    "p90": 15.5,
+    "max_allowed": 31.0
+  },
+  "prerequisites": [
+    "W1-L04 complete"
+  ],
+  "unlocks": [],
+  "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l05_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L05-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l05_start_v18.json (TO-BUILD)"
+  },
+  "pad_anchors": {},
+  "offers": [
+    {
+      "id": "L5_project_1",
+      "title": "Camp works order 1 (level-up pad)",
+      "bill": {
+        "wood": 56,
+        "stone": 42,
+        "meat": 17,
+        "planks": 3,
+        "blocks": 2
+      },
+      "prerequisites": [],
+      "unlock_level": 5,
+      "visible_piece": {
+        "id": "palisade_reinforcement_south",
+        "description": "reinforced palisade section on the south fence",
+        "art": "REUSE assets/field_camp/snowbound_palisade"
+      }
+    },
+    {
+      "id": "L5_project_2",
+      "title": "Camp works order 2 (level-up pad)",
+      "bill": {
+        "wood": 55,
+        "stone": 41,
+        "meat": 17,
+        "planks": 3,
+        "blocks": 2
+      },
+      "prerequisites": [],
+      "unlock_level": 5,
+      "visible_piece": {
+        "id": "cargo_crate_stack",
+        "description": "cargo crate stack in the yard",
+        "art": "REUSE station_kit 'cargo_crate'"
+      },
+      "station_kit": [
+        "cargo_crate"
+      ]
+    }
+  ],
+  "exit_requires": {
+    "paid": [
+      "L5_project_1",
+      "L5_project_2"
+    ],
+    "state": []
+  }
+}

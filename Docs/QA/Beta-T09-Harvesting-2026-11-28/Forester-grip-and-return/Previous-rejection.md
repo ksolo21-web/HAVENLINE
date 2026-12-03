@@ -1,0 +1,37 @@
+# Independent T09 forester motion review
+
+**C5 fails at 8.8/10 for the reviewed candidate. Cuff clearance passes.** Builder /root. Independent reviewer /root/motion_critic. This review covers the default paid forester performing his normal two-handed axe and pickaxe jobs, and the observed stance and work handoffs. The exact-10 T09 gate applies to each C5 row. The previous 8/10 report attached to the da18aa0 qualification checkpoint remains historical.
+
+## Candidate and reference
+
+Project for the exact probe is `cuff-checked/proj`. `forester_tool_staging.gd` SHA-256 `d3ee4988173dec7e343840242902d82ed7d4bc367abbbd89a5f7d476572a1bfd`. The exact-project runner checked the before/after file hashes in `critic-output/{before,after}.json`. The matching hash manifest covers staging, work pose, human and worker controllers, gait, work swing and all three model files.
+
+The selected male forester turnaround is at owner revision `01664a73ddf5087f17f7e159fa0b6b4ed71367b5`, `Docs/Design/RenderArchive/2026-11-23/selected/characters-survivors-npcs/survivor_male_01.png`. Owner axe and pick sheets are `Docs/Design/RenderArchive/2026-11-23/selected/equipment/{axe,pickaxe}.png` at `a868ae89cdf2f120b478aa0a48fff35e09cc465c`. The pixel index and full hashes are in `/run/lock/t09-reference-review/{source-contact.jpg,Sources.json}`. I checked the wedge axe, transverse pick and distinctive grips against these source pixels. The nearest internal work recording is the 30 fps `Docs/QA/Beta-T09-Harvesting-2026-11-28/Playback/Survivor-two-handed-harvest.mp4` retained at `200abbda` for runtime `92ec3d60`, axe frames 0–49, pick frames 50–98. The owned external comparison windows A 0–5 s and B 18–28 s establish contextual acquisition and return at gameplay scale. They leave the survivor's individual elbow path and work timing open.
+
+## Native evidence
+
+- Predecessor `/dev/shm/t09-fuel/critic/cuff-qualified/game/Worksite-normal-and-pinch.mp4` decoded 171 frames at 800 × 450, 20 fps. SHA-256 `93e43f1d8edcac70d503b023795e71432c7a0531340c20db25106888c8579f0a`. Normal gameplay framing and touch pinch 2× show continuous first and final work intervals, visible withdrawal, depletion and the drops.
+- Predecessor `/dev/shm/t09-fuel/critic/cuff-qualified/six/Six-angles.mp4` decoded 81 frames at 768 × 448, 15 fps. SHA-256 `f43087c806438ceba5ef07bdd47be9b4af683ea644401d09568f4e260238d20a`. The panels show the full actor from front, back, both profiles and both three-quarter angles. Exact-candidate code comparison limits its project delta to seven interpolated pick-draw keys in `forester_tool_staging.gd`. The axe and working cycles were unaffected by this delta.
+- Exact `critic-output/Exact-pick-draw.mp4` rendered eight consecutive 60 Hz ticks from all six angles at 768 × 448, spanning first mining draw ticks 3098–3105. SHA-256 `b5d2e04ed65b1381ca16ca34e0663af9f9db5fc97e9e12df5e6d8a791c933051`. Frame 3 covers corrected tick 3101. The elbow-to-coat overlap is absent in the corrected section. This targeted replay covers the older six-view recording's omitted sample alongside the full contextual clips.
+- Exact `critic-output/axe-ticks/Exact-axe-ticks.mp4` rendered 25 updates at 60 Hz and 768 × 448 from six angles. SHA-256 `426ed7385911c025172a240e142fcba62cc1641d9e0765f41c95e9e51e2875e7`. Frames 8–10 and 15–17 show the two visible rear (right) grip corrections. Frames 21–23 show fast withdrawal with the axe moving along with the driving hand. The time ledger is `critic-output/axe-ticks/frames.jsonl`. `axe-peak-grip.jpg` is a magnified front diagnostic of those exact three triplets, ordered from left to right. The source photography uses Godot 4.7.2 and Mesa llvmpipe with an isolated profile.
+
+## Observations and scores
+
+The exact 120 Hz sampled skin and physical props include 618 draw, work and stow samples, 546 with a tool visible. In the 546, `poses/{clearance,extremities,fur,contacts}.json` shows no sampled cuff, forearm, head, coat, upper-arm or leg intersections and no opposed forearm/palm collisions. The dominant mitten retains the shaft in all 546 visible poses. Both mittens retain their respective grip regions in all 372 working samples. Raw texture and geometry algorithms report some right cuff matches only after the prop is hidden. The visibility flag is taken from the actual held scene instance at each stored sample.
+
+The exact autonomous 60 Hz work route in `route/route.jsonl.gz` yields one credit per stroke: three axe credits at 0.9833 s and three pick credits at 0.8500 s. The first unrestricted sweep in each stroke coincides with its credit. None occurs before the working contact. Recoil and prop follow-through remain visible as the source responds. For both work cycles, the two boot and toe bones remain fixed in the sampled worksite, while the pelvis descends 2.50 cm and translates horizontally. Actual entry into travel after axe work moves the support bones 1.08 cm left and 0.36 cm right on the first tick. The sampled world feet, visible soles, separate boot silhouettes and supported crouch agree.
+
+At axe 1.3167 s, exact video frames 15–17 show the right mitten and pale cuff pulling down and across the handle in one update and settling immediately, while the left-hand grasp and axe silhouette are effectively still. A smaller related twitch is visible at 0.5167 s. Exact route readings put the right palm shift at 5.15 cm and 31.09° at the larger twitch and 2.97 cm and 24.69° at the smaller one. During the 120 Hz close probe, right wrist/elbow moves 5.17/3.83 cm while the axe pivot moves 0.05 cm at the larger twitch and 3.08/2.88 cm versus 0.04 cm at the smaller one. Both are within the live work motion, away from the actual impact. The visible hand speed contrast is sufficient to fail natural upper-body mechanics even with continuous geometry contact. Smooth the right-hand correction across adjacent ticks while retaining physical grip and the existing contact timing. Review the same angles after repair.
+
+| C5 criterion | Score | Evidence |
+|---|---:|---|
+| Full cycle | 10/10 | First draw, wind-up, delivery, recoil, resource response and final withdrawal are present for both automatic jobs. |
+| Foot contact | 10/10 | Both soles stay planted while working and the actual work-to-first-step changes are measured. |
+| Lower-body mechanics | 10/10 | Front, rear and both sides show separated legs, supported knee bends and stable ankles through the demonstrated work cycles. |
+| Upper-body mechanics | 8.8/10 | The right cuff and mitten twitch in two visible phases of the axe cycle. The major instance is at 1.3167 s. |
+| Weight transfer | 10/10 | The grounded stance, pelvis lowered by 2.50 cm and turning torso lead the work motion. |
+| Transitions | 10/10 | The captured tool draw and withdrawal, including corrected pick draw and first travel step, stay continuous. The failed correction occurs within the axe work phase. |
+| Clipping | 10/10 | Both original shafts clear both visible cuffs throughout the assessed draw, working and stow range. |
+| Secondary motion/contact | 10/10 | All six strokes connect to the actual surface at the expected time, with the prop and environmental response tracking the credited strike. |
+
+This verdict is limited to the tested forester work sequence. Lead orbit, other characters or roles, prying and hardware were outside this pass. No game source changes were made during the independent review.

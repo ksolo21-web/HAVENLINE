@@ -1,0 +1,59 @@
+{
+  "critic_id": "C5",
+  "candidate": "e5c35e7016299fb186a90b8b63fde63acfd25a30",
+  "passed": true,
+  "errors": [],
+  "record": {
+    "approval_authority_granted": false,
+    "candidate_hash": "e5c35e7016299fb186a90b8b63fde63acfd25a30",
+    "complete_evidence_index_sha256": "834f7933d9590969ae4bd7c81039c180f40abe6b60e026e99de1136f009c4247",
+    "confidence": "high",
+    "coverage_complete": true,
+    "critic_id": "C5",
+    "defects": [],
+    "format": "havenline-external-independent-review-v1",
+    "independent_runtime": true,
+    "input_manifest_hash": "e305eea84fe3d17b2c65d13f8f09fb50b5c0916d2c27291bcf973c5d8b9a5152",
+    "input_manifest_path": "Review/C5-input.json",
+    "model": "GPT-6",
+    "passed": true,
+    "provider": "OpenAI",
+    "raw_output_hash": "561906ef69d86a9cb4b355034712a4de52dee61e138d99c191caa303af8dde06",
+    "raw_output_path": "Review/C5-raw-output.json",
+    "reference_acceptance": {
+      "phase": "final",
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "score_averaging_used": false,
+      "scores_unrounded": true
+    },
+    "reference_sensitive_dimensions": [
+      "full_cycle",
+      "foot_contact",
+      "lower_body_mechanics",
+      "upper_body_mechanics",
+      "weight_transfer",
+      "transitions",
+      "clipping",
+      "secondary_motion_contact"
+    ],
+    "request_or_run_id": "/root/readiness_review/e5c35e7016299fb186a90b8b63fde63acfd25a30/C5",
+    "review_transport": {
+      "kind": "external_independent_review_v1",
+      "session_path": "Review/C5-original-session.json",
+      "session_sha256": "45ac1f01880e2768b4a7ad27ffdd2afa10c0d995de286afef9016b37b187fd96"
+    },
+    "scores": {
+      "clipping": 10.0,
+      "foot_contact": 10.0,
+      "full_cycle": 10.0,
+      "lower_body_mechanics": 10.0,
+      "secondary_motion_contact": 10.0,
+      "transitions": 10.0,
+      "upper_body_mechanics": 10.0,
+      "weight_transfer": 10.0
+    },
+    "status": "PASS",
+    "task_id": "T09"
+  }
+}

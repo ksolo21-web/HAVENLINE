@@ -1,0 +1,51 @@
+{
+  "source_commit": "e978a44b1b112bb598f9ec1724b3616ec80e6970",
+  "scene": "res://field_opening.tscn",
+  "method": "Deterministic isolated fixture seeds one earlier hit and a live alpha. On lethal contact the normal application closes during the fall. A second process observes the automatic recovery. A third verifies the recovered save. The paid case uses three normal inventory transactions.",
+  "observations": [
+    {
+      "hp": 0,
+      "paid": false,
+      "stage": "closed_while_dying",
+      "wolf": "recover"
+    },
+    {
+      "dead_on_load": true,
+      "hp": 4,
+      "paid": false,
+      "passed": true,
+      "position": [
+        0.0,
+        2.40000009536743
+      ],
+      "stage": "restart_completes_fall"
+    },
+    {
+      "paid": false,
+      "passed": true,
+      "stage": "third_process_full_health"
+    },
+    {
+      "hp": 0,
+      "paid": true,
+      "stage": "closed_while_dying",
+      "wolf": "recover"
+    },
+    {
+      "dead_on_load": true,
+      "hp": 4,
+      "paid": true,
+      "passed": true,
+      "position": [
+        1.72000002861023,
+        1.79999995231628
+      ],
+      "stage": "restart_completes_fall"
+    },
+    {
+      "paid": true,
+      "passed": true,
+      "stage": "third_process_full_health"
+    }
+  ]
+}

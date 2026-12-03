@@ -2,6 +2,8 @@ extends "res://opening.gd"
 ## Opt-in candidate with no save path and no default launch change.
 const HeroLocomotion = preload("res://previews/hero_locomotion.gd")
 const CompactHUD = preload("res://previews/compact_opening_hud.gd")
+const LooseWoodContrast = preload("res://previews/loose_wood_contrast.gd")
+const GateArtReview = preload("res://previews/gate_pair_study/gate_art_review.gd")
 const Terrain = preload("res://terrain_source.gd")
 const DrySweep = preload("res://previews/fixture_dry_shore_sweep.gd")
 const WORLD = preload("res://previews/terrain_water_preview.tscn")
@@ -110,6 +112,8 @@ func _ready() -> void:
 	wood_stock_view.name = "TechnicalPublishedWoodStockView"
 	actor.add_child(wood_stock_view)
 	wood_stock_view.install(hero_visual)
+	_setup_rock()
+	character_kit.install(self, hero_visual, hero_locomotion)
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 13.0
@@ -124,12 +128,15 @@ func _ready() -> void:
 			resource_tree.name = "StarterResourceTree_wood_a"
 			add_child(resource_tree)
 			resource_tree.position = point(row.xz)
-			resource_tree.build(CONIFERS[0])
+			resource_tree.build(CONIFERS[0], true)
 			continue
 		var piece := StarterGroundWoodView.new()
 		piece.name = "StarterGroundWood_%s" % String(row.id)
 		piece.position = point(row.xz)
 		add_child(piece)
+		if LooseWoodContrast.REVIEW_FLAG in OS.get_cmdline_user_args():
+			if not LooseWoodContrast.apply(piece):
+				push_warning("Loose wood contrast candidate withheld: exact surface binding failed.")
 		wood_visuals[row.id] = piece
 	purchase_pad_view = PadView.new()
 	purchase_pad_view.name = "ExactStudioV5_PresentationOnly"
@@ -180,6 +187,9 @@ func setup_camp() -> void:
 			hinge.position.y = float(hinge_on_terrain.height) - at.y
 			marker_at.y = float(Terrain.sample(Vector2(marker_at.x, marker_at.z)).height) + .72
 			block(camp_built, Vector3(.20, 1.44, .20), marker_at, Color("#47687a")).name = String(gate.id) + "-technical-marker"
+	if GateArtReview.REVIEW_FLAG in OS.get_cmdline_user_args():
+		if not GateArtReview.apply_all(gates, self, ground):
+			push_warning("Gate art candidate withheld: no technical gate visuals were changed.")
 	var vessel_root := Node3D.new()
 	vessel_root.name = "CenteredHearth_StudioTrialOnly"
 	camp_built.add_child(vessel_root)
@@ -218,7 +228,13 @@ func _physics_process(dt: float) -> void:
 		bound = false
 		push_error("Combined candidate foot ownership stopped outside admitted dry surface.")
 		return
-	hero_locomotion.observe(here.distance_to(observed) / dt, actor.is_on_floor())
+	var planar_speed := here.distance_to(observed) / dt
+	if character_kit.ready:
+		character_kit.drive(dt, planar_speed, actor.is_on_floor(), _tree_is_target(), _rock_is_target(), int(ledger.stock.wood) > 0)
+	else:
+		hero_locomotion.observe(planar_speed, actor.is_on_floor())
+	if is_instance_valid(resource_rock):
+		resource_rock.advance(dt)
 	step_technical_gates(dt)
 	if flat.length() > .05:
 		actor.rotation.y = atan2(flat.x, flat.z)

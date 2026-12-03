@@ -1,0 +1,344 @@
+{
+  "runtime": "e94f396f307e71d5e681772a6c2368f97391882a",
+  "adaptive_frames": [],
+  "checks": {
+    "metal": {
+      "approached": true,
+      "contacts": [
+        {
+          "seconds": 0.55,
+          "target": "HarvestMetal",
+          "turn": 27
+        },
+        {
+          "seconds": 0.390000000000004,
+          "target": "HarvestMetal",
+          "turn": 31
+        },
+        {
+          "seconds": 0.35,
+          "target": "HarvestMetal",
+          "turn": 32
+        }
+      ],
+      "depleted": true,
+      "expected": 8,
+      "hits_before_exit": 1,
+      "hits_during_pause": 1,
+      "no_ghost_hit": true,
+      "pass": true,
+      "quantity": 8,
+      "resumed": true,
+      "returned": true,
+      "stable_zoom": true,
+      "withdrew": true
+    },
+    "stone": {
+      "approached": true,
+      "contacts": [
+        {
+          "seconds": 0.516666666666667,
+          "target": "HarvestStone2",
+          "turn": 15
+        },
+        {
+          "seconds": 0.590000000000005,
+          "target": "HarvestStone2",
+          "turn": 19
+        },
+        {
+          "seconds": 0.6,
+          "target": "HarvestStone2",
+          "turn": 20
+        }
+      ],
+      "depleted": true,
+      "expected": 6,
+      "hits_before_exit": 1,
+      "hits_during_pause": 1,
+      "no_ghost_hit": true,
+      "pass": true,
+      "quantity": 6,
+      "resumed": true,
+      "returned": true,
+      "stable_zoom": true,
+      "withdrew": true
+    },
+    "wood": {
+      "approached": true,
+      "contacts": [
+        {
+          "seconds": 0.6,
+          "target": "HarvestPine15",
+          "turn": 2
+        },
+        {
+          "seconds": 0.490000000000004,
+          "target": "HarvestPine15",
+          "turn": 6
+        },
+        {
+          "seconds": 0.5,
+          "target": "HarvestPine15",
+          "turn": 7
+        }
+      ],
+      "depleted": true,
+      "expected": 3,
+      "hits_before_exit": 1,
+      "hits_during_pause": 1,
+      "no_ghost_hit": true,
+      "pass": true,
+      "quantity": 3,
+      "resumed": true,
+      "returned": true,
+      "stable_zoom": true,
+      "withdrew": true
+    }
+  },
+  "combat": {},
+  "frames": 0,
+  "markers": [
+    {
+      "action": "initial approach",
+      "frame": 0,
+      "kind": "wood",
+      "phase_tick": 0,
+      "record": {
+        "target": "HarvestPine15",
+        "zoom": 1.0
+      }
+    },
+    {
+      "action": "first impact",
+      "frame": 0,
+      "kind": "wood",
+      "phase_tick": 35,
+      "record": {
+        "at": "(36.05657, 0.0, 20.88206)",
+        "hits": 1
+      }
+    },
+    {
+      "action": "out of reach",
+      "frame": 0,
+      "kind": "wood",
+      "phase_tick": 107,
+      "record": {
+        "at": "(39.37894, 0.0, 24.1439)",
+        "hits": 1,
+        "orbit_envelope": 2.71,
+        "source_edge_distance": 4.28882360458374
+      }
+    },
+    {
+      "action": "pause complete",
+      "frame": 0,
+      "kind": "wood",
+      "phase_tick": 177,
+      "record": {
+        "hits": 1,
+        "no_ghost_hit": true
+      }
+    },
+    {
+      "action": "different flank and pinch",
+      "frame": 0,
+      "kind": "wood",
+      "phase_tick": 177,
+      "record": {
+        "zoom": 2.0
+      }
+    },
+    {
+      "action": "depleted",
+      "frame": 0,
+      "kind": "wood",
+      "phase_tick": 348,
+      "record": {
+        "actually_depleted": true,
+        "hits": 3
+      }
+    },
+    {
+      "action": "picked up",
+      "frame": 0,
+      "kind": "wood",
+      "phase_tick": 365,
+      "record": {
+        "units": 3
+      }
+    },
+    {
+      "action": "returned",
+      "frame": 0,
+      "kind": "wood",
+      "phase_tick": 648,
+      "record": {
+        "present": true
+      }
+    },
+    {
+      "action": "initial approach",
+      "frame": 0,
+      "kind": "stone",
+      "phase_tick": 0,
+      "record": {
+        "target": "HarvestStone2",
+        "zoom": 2.0
+      }
+    },
+    {
+      "action": "first impact",
+      "frame": 0,
+      "kind": "stone",
+      "phase_tick": 43,
+      "record": {
+        "at": "(44.33763, 0.0, 21.01888)",
+        "hits": 1
+      }
+    },
+    {
+      "action": "out of reach",
+      "frame": 0,
+      "kind": "stone",
+      "phase_tick": 121,
+      "record": {
+        "at": "(47.38232, 0.0, 17.8637)",
+        "hits": 1,
+        "orbit_envelope": 2.71,
+        "source_edge_distance": 4.08773708343506
+      }
+    },
+    {
+      "action": "pause complete",
+      "frame": 0,
+      "kind": "stone",
+      "phase_tick": 191,
+      "record": {
+        "hits": 1,
+        "no_ghost_hit": true
+      }
+    },
+    {
+      "action": "different flank and pinch",
+      "frame": 0,
+      "kind": "stone",
+      "phase_tick": 191,
+      "record": {
+        "zoom": 1.0
+      }
+    },
+    {
+      "action": "depleted",
+      "frame": 0,
+      "kind": "stone",
+      "phase_tick": 303,
+      "record": {
+        "actually_depleted": true,
+        "hits": 3
+      }
+    },
+    {
+      "action": "picked up",
+      "frame": 0,
+      "kind": "stone",
+      "phase_tick": 320,
+      "record": {
+        "units": 6
+      }
+    },
+    {
+      "action": "returned",
+      "frame": 0,
+      "kind": "stone",
+      "phase_tick": 603,
+      "record": {
+        "present": true
+      }
+    },
+    {
+      "action": "initial approach",
+      "frame": 0,
+      "kind": "metal",
+      "phase_tick": 0,
+      "record": {
+        "target": "HarvestMetal",
+        "zoom": 1.0
+      }
+    },
+    {
+      "action": "first impact",
+      "frame": 0,
+      "kind": "metal",
+      "phase_tick": 38,
+      "record": {
+        "at": "(60.40598, 0.014912, 21.03334)",
+        "hits": 1
+      }
+    },
+    {
+      "action": "out of reach",
+      "frame": 0,
+      "kind": "metal",
+      "phase_tick": 117,
+      "record": {
+        "at": "(63.38348, 0.056935, 24.10531)",
+        "hits": 1,
+        "orbit_envelope": 2.71,
+        "source_edge_distance": 4.03971815109253
+      }
+    },
+    {
+      "action": "pause complete",
+      "frame": 0,
+      "kind": "metal",
+      "phase_tick": 187,
+      "record": {
+        "hits": 1,
+        "no_ghost_hit": true
+      }
+    },
+    {
+      "action": "different flank and pinch",
+      "frame": 0,
+      "kind": "metal",
+      "phase_tick": 187,
+      "record": {
+        "zoom": 2.0
+      }
+    },
+    {
+      "action": "depleted",
+      "frame": 0,
+      "kind": "metal",
+      "phase_tick": 288,
+      "record": {
+        "actually_depleted": true,
+        "hits": 3
+      }
+    },
+    {
+      "action": "picked up",
+      "frame": 0,
+      "kind": "metal",
+      "phase_tick": 305,
+      "record": {
+        "units": 8
+      }
+    },
+    {
+      "action": "returned",
+      "frame": 0,
+      "kind": "metal",
+      "phase_tick": 588,
+      "record": {
+        "present": true
+      }
+    }
+  ],
+  "role": 1,
+  "visible_player_rig": true,
+  "wrong_tool_ticks": 0,
+  "zoom_at_source": {}
+}

@@ -1,0 +1,492 @@
+extends RefCounted
+
+const PATHS := {
+	"fuel": "res://assets/fuel_salvage/field_canister.glb",
+	"fuel_donor": "res://assets/station_kit/cargo_crate.glb",
+	"money": "res://assets/customer_counter/banded_notes.glb",
+	"meal": "res://assets/customer_counter/cooked_game_meat.glb",
+	"planks": "res://assets/shore_workshops/finished_planks.glb",
+	"blocks": "res://assets/shore_workshops/dressed_block.glb",
+	"wood": "res://assets/field/wood.glb",
+	"stone": "res://assets/field/stone.glb",
+	"meat": "res://assets/field/meat.glb",
+	"wolf": "res://assets/field/hostile_wolf.glb",
+	"coal": "res://assets/field/coal.glb",
+	"metal": "res://assets/field/metal.glb",
+	"slate": "res://assets/field/slate.glb",
+}
+# Compact item sizing from the owner's R4 core and selected raw/processed sheets.
+# Normalize the longest horizontal side once in model space.
+const WIDTHS := {"money": .44, "meal": .46, "planks": .48, "blocks": .48, "wood": .46, "stone": .50, "meat": .45, "wolf": 2.4, "coal": .53, "metal": .51, "slate": .59, "fuel": .39, "fuel_donor": 1.34, "crude_oil": .31}
+const GROUND_WIDTHS := {"wood": WIDTHS.wood, "stone": WIDTHS.stone, "meat": WIDTHS.meat, "coal": WIDTHS.coal, "metal": WIDTHS.metal, "slate": WIDTHS.slate, "fuel": WIDTHS.fuel, "crude_oil": WIDTHS.crude_oil}
+static var source_bounds := {}
+static var source_scenes := {}
+
+static func unit_extents(kind: String) -> Vector3:
+	if kind == "crude_oil": return Vector3(.31, .36, .31)
+	if not source_bounds.has(kind):
+		var probe := make(kind)
+		if not probe: return Vector3.ZERO
+		probe.free()
+	var raw: Vector3 = source_bounds[kind].size
+	return raw * (float(WIDTHS[kind]) / maxf(.0001, maxf(raw.x, raw.z)))
+
+static func _bounds(node: Node, parent_xform: Transform3D, found: Array[AABB]) -> void:
+	var transform := parent_xform
+	if node is Node3D:
+		transform *= (node as Node3D).transform
+	if node is MeshInstance3D and node.mesh:
+		found.append(transform * node.mesh.get_aabb())
+	for child in node.get_children():
+		_bounds(child, transform, found)
+
+static func make(kind: String, width: float = 0.0) -> Node3D:
+	if kind == "crude_oil":
+		var drum := _oil_drum()
+		if width > 0.0: drum.scale = Vector3.ONE * width / WIDTHS.crude_oil
+		return drum
+	if not PATHS.has(kind):
+		push_error("Unknown field asset " + kind)
+		return null
+	# Instances hold the mesh, not the PackedScene: retain the source while a
+	# stream of identical drops is loaded, carried or displayed on its shelf.
+	if not source_scenes.has(kind):
+		var scene := load(String(PATHS[kind])) as PackedScene
+		if not scene:
+			push_error("Cannot load field art for " + kind)
+			return null
+		source_scenes[kind] = scene
+	var model := (source_scenes[kind] as PackedScene).instantiate() as Node3D
+	if not source_bounds.has(kind):
+		var boxes: Array[AABB] = []
+		_bounds(model, Transform3D.IDENTITY, boxes)
+		if boxes.is_empty():
+			model.free()
+			return null
+		var combined: AABB = boxes[0]
+		for box in boxes:
+			combined = combined.merge(box)
+		source_bounds[kind] = combined
+	var bounds: AABB = source_bounds[kind]
+	var scale_factor := (width if width > 0.0 else float(WIDTHS[kind])) / maxf(.0001, maxf(bounds.size.x, bounds.size.z))
+	var anchor := Node3D.new()
+	anchor.name = kind.capitalize()
+	var normalization := Node3D.new()
+	normalization.name = "GroundedModel"
+	anchor.add_child(normalization)
+	normalization.add_child(model)
+	normalization.scale = Vector3.ONE * scale_factor
+	normalization.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * scale_factor
+	return anchor
+
+
+# 0.10.8: reuse loose drop and transfer-piece models instead of
+# instantiating a new GLB scene for every resource drop or flight.
+const POOL_LIMIT_PER_KEY := 48
+const POOL_KEY := &"field_art_pool_key"
+static var pool := {}
+static var pool_made := 0
+static var pool_reused := 0
+
+static func take(kind: String, width: float = 0.0) -> Node3D:
+	var key := "%s@%.3f" % [kind, width]
+	var spare: Array = pool.get(key, [])
+	while not spare.is_empty():
+		var reused := spare.pop_back() as Node3D
+		if is_instance_valid(reused):
+			reused.transform = Transform3D.IDENTITY
+			reused.visible = true
+			pool_reused += 1
+			return reused
+	var made := make(kind, width)
+	if made:
+		made.set_meta(POOL_KEY, key)
+		_crowd_range(made)
+		pool_made += 1
+	return made
+
+## Return a model obtained from take(). Models from make() are freed.
+static func give(node: Node3D) -> void:
+	if not is_instance_valid(node): return
+	if not node.has_meta(POOL_KEY):
+		node.queue_free()
+		return
+	var key: String = node.get_meta(POOL_KEY)
+	if not pool.has(key): pool[key] = []
+	var spare: Array = pool[key]
+	if spare.size() >= POOL_LIMIT_PER_KEY or spare.has(node):
+		if not spare.has(node): node.queue_free()
+		return
+	if node.get_parent(): node.get_parent().remove_child(node)
+	node.visible = false
+	spare.append(node)
+
+# Crowd culling for loose art (see the Warmup class below); presets untouched.
+static func _crowd_range(node: Node) -> void:
+	if node is GeometryInstance3D and (node as GeometryInstance3D).visibility_range_end <= 0.0:
+		(node as GeometryInstance3D).visibility_range_end = 48.0
+		(node as GeometryInstance3D).visibility_range_end_margin = 4.0
+	for child in node.get_children(): _crowd_range(child)
+
+## Free pooled models (scene teardown).
+static func drain_pool() -> void:
+	for key in pool:
+		for node in pool[key]:
+			if is_instance_valid(node): node.free()
+	pool.clear()
+
+static var drum_parts: Array[CylinderMesh] = []
+
+static func _oil_drum() -> Node3D:
+	if drum_parts.is_empty():
+		for spec in [[.145, .34, Color("#313948")], [.155, .035, Color("#8796a0")], [.149, .062, Color("#d38b3c")], [.041, .020, Color("#211c1a")]]:
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = spec[0]
+			mesh.bottom_radius = spec[0]
+			mesh.height = spec[1]
+			mesh.radial_segments = 12
+			mesh.rings = 0
+			var material := StandardMaterial3D.new()
+			material.albedo_color = spec[2]
+			material.metallic = .48
+			material.roughness = .55
+			mesh.material = material
+			drum_parts.append(mesh)
+	var drum := Node3D.new()
+	drum.name = "CrudeOilDrum"
+	for spec in [[0, .17], [1, .044], [1, .288], [2, .17], [3, .35]]:
+		var part := MeshInstance3D.new()
+		part.mesh = drum_parts[spec[0]]
+		part.position = Vector3(.058 if spec[0] == 3 else 0., spec[1], 0.)
+		drum.add_child(part)
+	return drum
+
+## 0.10.8 boot warm-up and crowd culling.
+##
+## Shader/pipeline compiles and first GLB instancing used to land on the
+## first frames a resource, machine, fracture or truck appeared. During the
+## boot frames this node streams those scenes with threaded loads, shows one
+## instance of each just in front of the camera for WARM_FRAMES rendered
+## frames (scaled to a speck so nothing is readable) so every material
+## compiles while the intro plays, then frees it. Loose art kinds are routed
+## through the FieldArt pool, so the first drops are already instantiated.
+##
+## Crowd culling: loose drops, flights and forest props get a visibility
+## range end well beyond the play camera's view, so far-off crowds stop
+## drawing. No graphics preset is changed (Ultra/High/Low untouched).
+## (0.10.8: inner class so prepare_runtime.py can rebuild the shipped field_art.gdc.)
+class Warmup extends Node3D:
+	# Outer statics (take/give) are reached through the cached outer script.
+	static func _art() -> GDScript:
+		return load("res://field_art.gd")
+
+	const WARM_DIRECTORIES := [
+		"res://assets/mining_fracture", "res://assets/paid_workshops", "res://assets/snow_truck",
+		"res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/field_world",
+		"res://assets/storage_house", "res://assets/shore_workshops", "res://assets/fuel_salvage",
+	]
+	const WARM_FRAMES := 3
+	const WARM_SCALE := .004
+	const MAX_INSTANCES_PER_FRAME := 1
+	const CROWD_VISIBILITY_END := 48.0
+	const CROWD_VISIBILITY_MARGIN := 4.0
+	const POOL_PRIME_PER_KIND := 8
+
+	var world
+	var queue: Array[String] = []
+	var pending: Array[String] = []
+	var showing: Array = []
+	var finished := false
+	var warmed: Array[String] = []
+	var warmed_break := false
+	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
+	# boot so a purchase never loads them from disk (cache hit).
+	const RESIDENT_DIRECTORIES := ["res://assets/paid_workshops", "res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/shore_workshops", "res://assets/storage_house"]
+	static var resident := {}
+	# 0.10.9: the boot pass above only drew the Ultra shaders. High draws the
+	# filtered material copies with each material's own texture filter (another
+	# BaseMaterial3D shader), and Low also switches to orthogonal shadows without
+	# MSAA, which changes every material's shader. On the compatibility renderer
+	# the first High or Low frame compiled all of those at once. After the Ultra
+	# pass, each mesh seen at boot that wears a copy is drawn once more as a speck
+	# with the High filter variant in the main view, and every distinct mesh and
+	# multimesh is drawn once in a tiny private world lit and sampled like Low.
+	# The variant materials stay referenced for the session so their shaders
+	# survive later switches. Nothing changes what any preset shows.
+	const VARIANT_MESHES_PER_FRAME := 12
+	const VARIANT_VIEW_SIZE := Vector2i(64, 64)
+	static var variants := {}
+	var variant_meshes := {}
+	var variant_queue: Array = []
+	var low_queue: Array = []
+	var low_shown := 0
+	var variants_started := false
+	var variants_shown := 0
+	var low_view: SubViewport
+	static func keeps_resident(path: String) -> bool:
+		return path.get_base_dir() in RESIDENT_DIRECTORIES
+
+	static func warm_paths() -> Array[String]:
+		var out: Array[String] = []
+		for dir: String in WARM_DIRECTORIES:
+			if not DirAccess.dir_exists_absolute(dir): continue
+			for file: String in ResourceLoader.list_directory(dir):
+				if file.ends_with("/"): continue
+				if file.get_extension() in ["glb", "res", "tscn", "scn"]:
+					out.append(dir.path_join(file))
+		return out
+
+	func install(field) -> void:
+		world = field
+		name = "BootWarmup"
+		queue = warm_paths()
+
+	func _request_streams() -> void:
+		# Only after the loose-art phase: never race a synchronous FieldArt load.
+		for path in queue:
+			if ResourceLoader.load_threaded_request(path, "", false) == OK:
+				pending.append(path)
+		queue.clear()
+
+	func _process(_dt: float) -> void:
+		if finished: return
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		# Retire instances that have been drawn for WARM_FRAMES frames.
+		for entry: Array in showing.duplicate():
+			entry[1] -= 1
+			if entry[1] <= 0:
+				showing.erase(entry)
+				_note_meshes(entry[0])
+				if entry[2]: _art().give(entry[0])
+				elif is_instance_valid(entry[0]): entry[0].queue_free()
+		var budget := MAX_INSTANCES_PER_FRAME
+		# Loose art first: prime the pool and compile its materials.
+		for kind: String in PATHS:
+			if budget <= 0: break
+			if ("art:" + kind) in warmed: continue
+			warmed.append("art:" + kind)
+			for i in POOL_PRIME_PER_KIND:
+				var piece: Node3D = _art().take(kind, float(GROUND_WIDTHS.get(kind, 0.0)))
+				if not piece: break
+				if i == 0:
+					_show(piece, camera, true)
+				else:
+					_art().give(piece)
+			budget -= 1
+		if budget > 0 and not warmed_break and warmed.size() >= PATHS.size():
+			warmed_break = true
+			_warm_break_materials(camera)
+			budget -= 1
+		if budget > 0 and not queue.is_empty() and warmed.size() >= PATHS.size():
+			_request_streams()
+		for path in pending.duplicate():
+			if budget <= 0: break
+			var status := ResourceLoader.load_threaded_get_status(path)
+			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
+			pending.erase(path)
+			if status != ResourceLoader.THREAD_LOAD_LOADED: continue
+			var res := ResourceLoader.load_threaded_get(path)
+			if res and keeps_resident(path): resident[path] = res
+			var node: Node3D
+			if res is PackedScene:
+				node = (res as PackedScene).instantiate() as Node3D
+			elif res is Mesh:
+				var m := MeshInstance3D.new()
+				m.mesh = res
+				node = m
+			if node:
+				_show(node, camera, false)
+				warmed.append(path)
+				budget -= 1
+		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
+			if not variants_started:
+				if showing.is_empty(): _start_variants()
+			elif not variant_queue.is_empty() or not low_queue.is_empty():
+				_show_variants(camera)
+			elif showing.is_empty():
+				_stop_low_view()
+				finished = true
+				set_process(false)
+
+	## Loom issue 4: compile the rock-break dust and chip materials behind the
+	## loading screen on one hidden quad each.
+	func _warm_break_materials(camera: Camera3D) -> void:
+		for material: Material in load("res://mining_break.gd").warm_materials():
+			var quad := MeshInstance3D.new()
+			quad.mesh = QuadMesh.new()
+			quad.material_override = material
+			_show(quad, camera, false)
+
+	func _graphics():
+		if world == null or not is_instance_valid(world): return null
+		var g = world.get("graphics")
+		return g if g != null and g.get("material_copies") != null else null
+
+	## Remember each mesh drawn during boot (already wearing the filtered copies).
+	func _note_meshes(node: Node) -> void:
+		if variants_started or not is_instance_valid(node) or _graphics() == null: return
+		var found: Array = node.find_children("*", "MeshInstance3D", true, false)
+		if node is MeshInstance3D: found.append(node)
+		for m: MeshInstance3D in found:
+			if m.mesh and not variant_meshes.has(m.mesh):
+				var surfaces: Array = []
+				for i in m.mesh.get_surface_count(): surfaces.append(m.get_active_material(i))
+				variant_meshes[m.mesh] = surfaces
+
+	func _start_variants() -> void:
+		variants_started = true
+		var graphics = _graphics()
+		if graphics == null: return
+		var scene: Node = graphics.scene if graphics.get("scene") else world
+		for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+			if m.mesh and not m.has_meta(&"warm_variant") and not variant_meshes.has(m.mesh):
+				var surfaces: Array = []
+				for i in m.mesh.get_surface_count(): surfaces.append(m.get_active_material(i))
+				variant_meshes[m.mesh] = surfaces
+		for copy: Material in graphics.originals:
+			var standard: int = graphics.originals[copy]
+			if standard == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC or variants.has(copy): continue
+			var low: BaseMaterial3D = copy.duplicate()
+			low.texture_filter = standard
+			var high: BaseMaterial3D = copy.duplicate()
+			high.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			variants[copy] = [low, high] # [High/Low filter, Ultra filter]
+		# High: same lights, shadows and MSAA as Ultra, so only meshes that wear a
+		# filtered copy need a second draw, in the main view.
+		for mesh: Mesh in variant_meshes:
+			var surfaces: Array = variant_meshes[mesh]
+			if surfaces.any(func(m): return variants.has(m)): variant_queue.append([mesh, surfaces])
+		# Low: orthogonal directional shadows and no MSAA change every material's
+		# shader, so every distinct mesh/material set is drawn once in a small
+		# private world lit and sampled like Low. Nothing in it reaches the field.
+		var seen := {}
+		for mesh: Mesh in variant_meshes:
+			var key: Array = [mesh] + variant_meshes[mesh]
+			if not seen.has(key):
+				seen[key] = true
+				low_queue.append([mesh, variant_meshes[mesh], null])
+		var omni_shadows := {}
+		for g: GeometryInstance3D in scene.find_children("*", "GeometryInstance3D", true, false):
+			if g.has_meta(&"warm_variant") or not g.is_visible_in_tree(): continue
+			if g is MultiMeshInstance3D:
+				if g.multimesh and g.multimesh.mesh and g.multimesh.instance_count > 0:
+					var key: Array = [g.multimesh, g.material_override]
+					if not seen.has(key):
+						seen[key] = true
+						low_queue.append([g.multimesh, [], g.material_override])
+			elif g is SpriteBase3D or g is Label3D or g is GPUParticles3D or g is CPUParticles3D:
+				# Billboards, labels and particles build their own materials from
+				# these flags; one stand-in per combination is enough.
+				var key: Array = [g.get_class(), g.material_override]
+				for flag in ["billboard", "shaded", "transparent", "alpha_cut", "double_sided", "no_depth_test", "fixed_size", "process_material", "draw_pass_1", "mesh"]:
+					key.append(g.get(flag))
+				if not seen.has(key):
+					seen[key] = true
+					# Copied now: the original may be gone before its turn.
+					var stand_in: GeometryInstance3D = g.duplicate(0)
+					for child in stand_in.get_children(): child.free()
+					low_queue.append([stand_in, [], null])
+		for light: OmniLight3D in scene.find_children("*", "OmniLight3D", true, false):
+			omni_shadows[light.shadow_enabled] = true
+		variant_meshes.clear()
+		if low_queue.is_empty(): return
+		low_view = SubViewport.new()
+		low_view.name = "LowPresetWarmView"
+		low_view.size = VARIANT_VIEW_SIZE
+		low_view.own_world_3d = true
+		low_view.world_3d = World3D.new()
+		var main_world := get_viewport().find_world_3d()
+		if main_world:
+			low_view.world_3d.environment = main_world.environment
+			low_view.world_3d.fallback_environment = main_world.fallback_environment
+		low_view.msaa_3d = Viewport.MSAA_DISABLED
+		low_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		var eye := Camera3D.new()
+		low_view.add_child(eye)
+		var sun := DirectionalLight3D.new()
+		sun.shadow_enabled = true
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance = 22.0
+		sun.rotation_degrees = Vector3(-55, 30, 0)
+		var field_sun = graphics.lights[0] if graphics.get("lights") and not graphics.lights.is_empty() else null
+		if field_sun:
+			sun.light_color = field_sun.light_color
+			sun.light_energy = field_sun.light_energy
+			sun.shadow_opacity = 1.0
+		low_view.add_child(sun)
+		for shadowed: bool in omni_shadows:
+			var lamp := OmniLight3D.new()
+			lamp.shadow_enabled = shadowed
+			lamp.omni_range = 6.0
+			lamp.position = Vector3(.5 if shadowed else -.5, .5, -1.5)
+			low_view.add_child(lamp)
+		add_child(low_view)
+		eye.current = true
+
+	func _show_variants(camera: Camera3D) -> void:
+		var budget := VARIANT_MESHES_PER_FRAME
+		while budget > 0 and not variant_queue.is_empty():
+			var job: Array = variant_queue.pop_back()
+			_show(_variant_speck(job[0], job[1], null), camera, false)
+			variants_shown += 1
+			budget -= 1
+		while budget > 0 and not low_queue.is_empty():
+			var job: Array = low_queue.pop_back()
+			var speck := _variant_speck(job[0], job[1], job[2])
+			low_view.add_child(speck)
+			# Front of the private camera; multimesh instances pulled into view.
+			var shrink := .001 if speck is MultiMeshInstance3D else .5
+			speck.transform = Transform3D(Basis().scaled(Vector3.ONE * shrink), Vector3(0, 0, -2))
+			showing.append([speck, WARM_FRAMES, false])
+			low_shown += 1
+			budget -= 1
+
+	func _variant_speck(source: Object, surfaces: Array, override: Material) -> GeometryInstance3D:
+		var speck: GeometryInstance3D
+		if source is GeometryInstance3D:
+			speck = source
+			if speck is GPUParticles3D: speck.emitting = true
+			elif speck is CPUParticles3D: speck.emitting = true
+		elif source is MultiMesh:
+			speck = MultiMeshInstance3D.new()
+			speck.multimesh = source
+		else:
+			speck = MeshInstance3D.new()
+			speck.mesh = source
+			for s in surfaces.size():
+				if variants.has(surfaces[s]): speck.set_surface_override_material(s, variants[surfaces[s]][0])
+				elif surfaces[s]: speck.set_surface_override_material(s, surfaces[s])
+		if override: speck.material_override = variants[override][0] if variants.has(override) else override
+		speck.set_meta(&"warm_variant", true)
+		return speck
+
+	func _exit_tree() -> void:
+		for job: Array in low_queue:
+			if job[0] is Node: job[0].free()
+		low_queue.clear()
+
+	func _stop_low_view() -> void:
+		for job: Array in low_queue:
+			if job[0] is Node: job[0].free()
+		low_queue.clear()
+		if low_view:
+			low_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			low_view.queue_free()
+			low_view = null
+
+	func _show(node: Node3D, camera: Camera3D, pooled: bool) -> void:
+		add_child(node)
+		if camera:
+			node.global_transform = camera.global_transform * Transform3D(Basis().scaled(Vector3.ONE * WARM_SCALE), Vector3(0, 0, -camera.near * 4.0 - .05))
+		showing.append([node, WARM_FRAMES, pooled])
+
+	## Visibility ranges for crowded scenes; harmless for anything on screen.
+	static func apply_crowd_range(node: Node) -> void:
+		if node is GeometryInstance3D:
+			var g := node as GeometryInstance3D
+			if g.visibility_range_end <= 0.0:
+				g.visibility_range_end = CROWD_VISIBILITY_END
+				g.visibility_range_end_margin = CROWD_VISIBILITY_MARGIN
+				g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		for child in node.get_children():
+			apply_crowd_range(child)

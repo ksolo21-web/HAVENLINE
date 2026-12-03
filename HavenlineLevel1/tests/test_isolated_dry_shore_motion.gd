@@ -6,8 +6,8 @@ const Terrain = preload("res://terrain_source.gd")
 const River = preload("res://river_geometry.gd")
 const GroundContact = preload("res://previews/terrain_contact_preview.gd")
 const Sweep = preload("res://previews/fixture_dry_shore_sweep.gd")
-const RADIUS := 0.31
-const HEIGHT := 1.75
+var RADIUS := 0.31
+var HEIGHT := 1.75
 const PHYSICS_HZ := 60.0
 const MIN_APPROACH_TICKS := 120
 const MAX_APPROACH_TICKS := 210
@@ -21,6 +21,12 @@ func _initialize() -> void:
 	call_deferred("_probe")
 
 func _probe() -> void:
+	var layout = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
+	if typeof(layout) == TYPE_DICTIONARY:
+		if layout.has("actor_radius"):
+			RADIUS = float(layout.actor_radius)
+		if layout.has("actor_height"):
+			HEIGHT = float(layout.actor_height)
 	_check(current_scene == null, "default game not started")
 	var fixture := Preview.instantiate() as Node3D
 	root.add_child(fixture)

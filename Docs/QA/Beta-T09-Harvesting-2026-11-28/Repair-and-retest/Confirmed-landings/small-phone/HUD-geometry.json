@@ -1,0 +1,143 @@
+{
+  "scene": "res://field_opening.tscn",
+  "layout": {
+    "large_ui": true,
+    "raster": [
+      360,
+      640
+    ],
+    "right_stick": false,
+    "zoom": 2.0
+  },
+  "sample_count": 792,
+  "interval_seconds": 0.03333333333333333,
+  "overlapping_intervals": [],
+  "critical_frames": {
+    "01b-Active-attack": {
+      "tick": 12,
+      "objective": "Defending",
+      "warning": "Wolf attacking",
+      "feedback_header": "Camp  \u00b7  Level 1",
+      "compass_layout": {
+        "aligned_x": 243.086975097656,
+        "compass_rect": "[P: (244.0, 79.0), S: (268.0, 47.0)]",
+        "logical_viewport": [
+          626.086975097656,
+          1113.04345703125
+        ],
+        "minimum_x": 244.0,
+        "objective_rect": "[P: (16.0, 136.0), S: (200.0, 76.0)]",
+        "overlap_area": 0.0,
+        "physical_pixels": [
+          360,
+          640
+        ],
+        "position": [
+          244.0,
+          79.0
+        ]
+      }
+    },
+    "02a-Landed-pickup": {
+      "tick": 68,
+      "objective": "Defending",
+      "warning": "Wolves nearby",
+      "feedback_header": "Pack +10 wood",
+      "compass_layout": {
+        "aligned_x": 243.086975097656,
+        "compass_rect": "[P: (244.0, 79.0), S: (268.0, 47.0)]",
+        "logical_viewport": [
+          626.086975097656,
+          1113.04345703125
+        ],
+        "minimum_x": 244.0,
+        "objective_rect": "[P: (16.0, 136.0), S: (200.0, 76.0)]",
+        "overlap_area": 0.0,
+        "physical_pixels": [
+          360,
+          640
+        ],
+        "position": [
+          244.0,
+          79.0
+        ]
+      }
+    },
+    "02b-Choice-at-real-contact": {
+      "tick": 250,
+      "objective": "Build cooker \u00b7 50 stone",
+      "warning": "Wolves nearby",
+      "feedback_header": "Pack +80 wood",
+      "compass_layout": {
+        "aligned_x": 243.086975097656,
+        "compass_rect": "[P: (16.0, 216.0), S: (268.0, 47.0)]",
+        "logical_viewport": [
+          626.086975097656,
+          1113.04345703125
+        ],
+        "minimum_x": 261.0,
+        "objective_rect": "[P: (16.0, 105.0), S: (237.0, 103.0)]",
+        "overlap_area": 0.0,
+        "physical_pixels": [
+          360,
+          640
+        ],
+        "position": [
+          16.0,
+          216.0
+        ]
+      }
+    },
+    "06b-Shelves-filling": {
+      "tick": 1218,
+      "objective": "Unloading \u00b7 10 wood",
+      "warning": "Wolves nearby",
+      "feedback_header": "Camp  \u00b7  Level 1",
+      "compass_layout": {
+        "aligned_x": 243.086975097656,
+        "compass_rect": "[P: (244.0, 75.0), S: (268.0, 47.0)]",
+        "logical_viewport": [
+          626.086975097656,
+          1113.04345703125
+        ],
+        "minimum_x": 244.0,
+        "objective_rect": "[P: (16.0, 105.0), S: (200.0, 97.0)]",
+        "overlap_area": 0.0,
+        "physical_pixels": [
+          360,
+          640
+        ],
+        "position": [
+          244.0,
+          75.0
+        ]
+      }
+    },
+    "06c-Shelves-delivered": {
+      "tick": 1254,
+      "objective": "Delivered \u00b7 270 wood \u00b7 60 stone",
+      "warning": "Wolves nearby",
+      "feedback_header": "Camp  \u00b7  Level 1",
+      "compass_layout": {
+        "aligned_x": 243.086975097656,
+        "compass_rect": "[P: (244.0, 79.0), S: (268.0, 47.0)]",
+        "logical_viewport": [
+          626.086975097656,
+          1113.04345703125
+        ],
+        "minimum_x": 244.0,
+        "objective_rect": "[P: (16.0, 105.0), S: (200.0, 97.0)]",
+        "overlap_area": 0.0,
+        "physical_pixels": [
+          360,
+          640
+        ],
+        "position": [
+          244.0,
+          79.0
+        ]
+      }
+    }
+  },
+  "passed": true
+}

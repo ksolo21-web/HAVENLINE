@@ -52,7 +52,7 @@ Current opening resource intent is:
 - wood -> axe/chop;
 - stone -> pickaxe/mine;
 - metal -> mine or dismantle; exact production tool is frozen by T09;
-- fuel -> extract or salvage; exact production tool is frozen by T09.
+- fuel -> refined from crude oil.
 
 Fishing and crop tools are frozen by T16 and T19 respectively.
 

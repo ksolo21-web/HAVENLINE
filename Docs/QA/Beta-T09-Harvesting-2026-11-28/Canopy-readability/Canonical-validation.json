@@ -1,0 +1,57 @@
+{
+  "task_id": "T09",
+  "candidate_commit": "762ea57fd7b7376ea524977a6cd77ffb27e9f7b6",
+  "applicable": true,
+  "validation_kind": "DECLARED_RESOURCE_ACTOR_COVERAGE",
+  "validator_sha256": "7a637cdfd2f31231de355a79c207fb01da9909a06f7984c4ccc0445e2454a434",
+  "approval_allowed": false,
+  "runtime_approval_allowed": false,
+  "motion_evidence_verified": false,
+  "registry_hashes": {
+    "resource_action_registry": "8e9feba3a92972b10ac7dc8589e43bd0f988c2981ffe0fcace2edb1100e3bd9d",
+    "actor_capability_matrix": "f319469be543267c6a21988d6b23f915550bd01c7d8513516b7410915680b1bf",
+    "animation_action_matrix": "57df079f213a88e58b87e01aa7b520ca2fe4d98a41368307fdbba433a57d46e5"
+  },
+  "errors": [],
+  "c5_required": true,
+  "c5_reasons": [
+    "resource_policy_always",
+    "critic_matrix_or_task_graph"
+  ],
+  "required_motion_critics": [
+    "C5"
+  ],
+  "required_resources": [
+    "fuel",
+    "metal",
+    "stone",
+    "wood"
+  ],
+  "required_actors": [
+    "core_human_companion",
+    "player_lead",
+    "rescued_survivor_helper"
+  ],
+  "required_animation_profiles": [
+    "human_player_chop",
+    "human_player_dismantle",
+    "human_player_mine"
+  ],
+  "deferred_resource_profiles": [
+    {
+      "resource_id": "fuel",
+      "field": "survivor_animation_profile",
+      "owner_task": "T23",
+      "placeholder": "T23_FREEZE_REQUIRED",
+      "motion_proven": false
+    },
+    {
+      "resource_id": "metal",
+      "field": "survivor_animation_profile",
+      "owner_task": "T23",
+      "placeholder": "T23_FREEZE_REQUIRED",
+      "motion_proven": false
+    }
+  ],
+  "passed": true
+}

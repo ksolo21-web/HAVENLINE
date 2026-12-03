@@ -1,0 +1,20 @@
+{
+  "observations": [
+    "Interactable targets (wolf, ore, storehouse) are clearly visible with distinct shapes and proximity indicators (e.g., ‘Camp gate 11 m’, ‘Storehouse 18 m’).",
+    "Danger clarity is strong: wolf brace appears with visual triangle, health bar tint, and numeric HP drop (30→26) upon hit. Passive advice appears post-hit without interrupting flow.",
+    "Collection feedback is immediate: ore auto-gathers, pack receipt updates visibly, and optional advice appears after collection completes.",
+    "Resource destination is unambiguous: arrows point to storehouse, labels indicate distance, and unloading shows partial/full completion with numeric receipts.",
+    "World change clarity is evident: gate crossing triggers ‘In Camp’ state, terrain transitions (snow→dirt), and building placement are visually distinct and contextually labeled."
+  ],
+  "defects": [],
+  "coverage_complete": true,
+  "confidence": "high",
+  "scores": {
+    "interactable_clarity": 10.0,
+    "danger_clarity": 10.0,
+    "collection_feedback": 10.0,
+    "resource_destination": 10.0,
+    "world_change_clarity": 10.0,
+    "next_action_clarity": 10.0
+  }
+}

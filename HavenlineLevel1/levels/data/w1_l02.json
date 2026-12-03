@@ -1,0 +1,144 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 2,
+  "campaign_ordinal": 2,
+  "goal": "Raise the watchtower and drill stone",
+  "bill_bundles": {
+    "wood": 93,
+    "stone": 77,
+    "meat": 22
+  },
+  "start_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": false,
+    "tower_level": 0,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "customer_demands": 2,
+  "order_sizes_frozen": [
+    1,
+    1
+  ],
+  "demand_arrival_s": 70.0,
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": false,
+    "arms_when": "watchtower complete (FV1); stage()>=3 also required (field_raid_wave.gd:105)",
+    "test_fixture": {
+      "force_warning_at_s": 120,
+      "warning_s": 300,
+      "seed": 113002
+    }
+  },
+  "minutes": {
+    "model": 12.0,
+    "p50": 12.0,
+    "p90": 12.0,
+    "max_allowed": 24.0
+  },
+  "prerequisites": [
+    "W1-L01 complete",
+    "saw_bench owned (L1) for quarry_drill; expansion_2 owned (L1) for watchtower"
+  ],
+  "unlocks": [
+    "quarry_drill",
+    "watchtower"
+  ],
+  "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l02_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L02-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l02_start_v18.json (TO-BUILD)"
+  },
+  "pad_anchors": {},
+  "offers": [
+    {
+      "id": "L2_project_1",
+      "title": "Camp works order 1 (level-up pad)",
+      "bill": {
+        "wood": 36,
+        "stone": 28,
+        "meat": 11
+      },
+      "prerequisites": [],
+      "unlock_level": 2,
+      "visible_piece": {
+        "id": "log_stack_storehouse",
+        "description": "log stack beside the storehouse",
+        "art": "REUSE station_kit 'wood' + 'pad_stock'"
+      },
+      "station_kit": [
+        "wood",
+        "pad_stock"
+      ]
+    },
+    {
+      "id": "L2_project_2",
+      "title": "Camp works order 2 (level-up pad)",
+      "bill": {
+        "wood": 35,
+        "stone": 27,
+        "meat": 11
+      },
+      "prerequisites": [],
+      "unlock_level": 2,
+      "visible_piece": {
+        "id": "stone_pile_quarry_path",
+        "description": "stone pile on the quarry path",
+        "art": "REUSE station_kit 'stone'"
+      },
+      "station_kit": [
+        "stone"
+      ]
+    },
+    {
+      "id": "quarry_drill",
+      "title": "Build quarry drill",
+      "bill": {
+        "wood": 10,
+        "stone": 12
+      },
+      "prerequisites": [
+        "saw_bench"
+      ],
+      "unlock_level": 2
+    },
+    {
+      "id": "watchtower",
+      "title": "Build watchtower",
+      "bill": {
+        "wood": 12,
+        "stone": 10
+      },
+      "prerequisites": [
+        "expansion_2"
+      ],
+      "unlock_level": 2
+    }
+  ],
+  "exit_requires": {
+    "paid": [
+      "L2_project_1",
+      "L2_project_2",
+      "quarry_drill",
+      "watchtower"
+    ],
+    "state": []
+  }
+}

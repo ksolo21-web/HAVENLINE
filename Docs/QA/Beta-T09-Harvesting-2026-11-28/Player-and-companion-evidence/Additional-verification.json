@@ -1,0 +1,1082 @@
+{
+  "task": "T09",
+  "runtime": "9a7846a01c47dc484ebfcebfc17f28ce4fe4a7ab",
+  "status": "Scoped evidence, full-task review open.",
+  "loading_apron": {
+    "checks": {
+      "Real joystick reaches current loading apron": true,
+      "Stored meat has its own shelf and the expected quantity": true,
+      "Wood and meat unload once through the loading apron": true
+    },
+    "measures": {
+      "receipt": {
+        "at": "(-2.950484, 0.0, -1.312554)",
+        "carried": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 4,
+          "wood": 0
+        },
+        "stored": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 20,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 10
+        },
+        "visit": "load"
+      }
+    }
+  },
+  "cold_same_save": {
+    "checks": {
+      "Cold reopen retains exact quantities": true,
+      "Remaining at loading apron grants no duplicate": true
+    },
+    "measures": {
+      "cold": {
+        "at": "(-2.950484, 0.0, -1.312554)",
+        "carried": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 0,
+          "metal": 0,
+          "slate": 0,
+          "stone": 4,
+          "wood": 0
+        },
+        "stored": {
+          "coal": 0,
+          "fuel": 0,
+          "meat": 20,
+          "metal": 0,
+          "slate": 0,
+          "stone": 0,
+          "wood": 10
+        }
+      }
+    }
+  },
+  "midfall_restore": {
+    "checks": {
+      "no camera swap after restored scene": true,
+      "resumed donor credits exactly three physical bundles": true,
+      "same donor resumes the same committed fall": true,
+      "the collision sweep makes all three accepted cuts": true,
+      "the same donor returned live after exactly 300 simulation ticks": true
+    },
+    "cuts": {
+      "background_cut": 72,
+      "regrowth_cut": 117
+    },
+    "saved_fall": 0.3,
+    "ticks": 157
+  },
+  "storage": {
+    "checks": {
+      "52 mixed commits the exact target": true,
+      "Each bulk wave is independently durable inside the reference window": true,
+      "Every bundle in the gameplay-sized stack has an individual flight": true,
+      "Large legacy load conserves each type within the visual budget": true,
+      "Large typed load follows the locked end time": true,
+      "Purchase consumed the right shelf totals": true,
+      "Simultaneous large stream preserves each resource": true,
+      "Site cannot invent a meat receipt": true,
+      "Site cannot invent a stone receipt": true,
+      "Site cannot invent a wood receipt": true,
+      "Survivor payment persisted exactly once": true,
+      "hopper-meat commits the exact target": true,
+      "hopper-meat streams a short overlapping load": true,
+      "hopper-stone commits the exact target": true,
+      "hopper-stone streams a short overlapping load": true,
+      "hopper-wood commits the exact target": true,
+      "hopper-wood streams a short overlapping load": true,
+      "meat fills its own hopper without consuming stored stock": true,
+      "plot commits the exact target": true,
+      "plot finishes in the measured plot window": true,
+      "stone fills its own hopper without consuming stored stock": true,
+      "survivor commits the exact target": true,
+      "survivor finishes in the measured plot window": true,
+      "wood fills its own hopper without consuming stored stock": true
+    },
+    "measures": {
+      "273 legacy bundles": {
+        "durable_landing_frames": [
+          17,
+          29,
+          41,
+          53
+        ],
+        "stored_metal": 68,
+        "stored_slate": 205,
+        "visual_packets": 12
+      },
+      "52 mixed": {
+        "end": 53,
+        "first": 17,
+        "launch": 0,
+        "launched_packets": 52,
+        "max_simultaneous": 25,
+        "seconds": 0.883333333333333
+      },
+      "hopper-meat": {
+        "end": 13,
+        "first": 9,
+        "launch": 0,
+        "launched_packets": 3,
+        "max_simultaneous": 3,
+        "seconds": 0.216666666666667
+      },
+      "hopper-stone": {
+        "end": 13,
+        "first": 9,
+        "launch": 0,
+        "launched_packets": 3,
+        "max_simultaneous": 3,
+        "seconds": 0.216666666666667
+      },
+      "hopper-wood": {
+        "end": 13,
+        "first": 9,
+        "launch": 0,
+        "launched_packets": 3,
+        "max_simultaneous": 3,
+        "seconds": 0.216666666666667
+      },
+      "plot": {
+        "end": 46,
+        "first": 24,
+        "launch": 7,
+        "launched_packets": 22,
+        "max_simultaneous": 17,
+        "seconds": 0.65
+      },
+      "survivor": {
+        "end": 39,
+        "first": 17,
+        "launch": 0,
+        "launched_packets": 8,
+        "max_simultaneous": 6,
+        "seconds": 0.65
+      }
+    }
+  },
+  "movement_input": {
+    "checks": {
+      "a real damage reaction tilts about the boot touching the snow": true,
+      "body leans into a moving turn and retains running speed": true,
+      "boots keep moving through the airborne exchange": true,
+      "both boots settle above the snow at multiple release phases": true,
+      "both boots stay within their measured pitch through quarter turns": true,
+      "both knee hinges and boots point along the actual run": true,
+      "braking keeps each knee on the anterior side throughout the stop": true,
+      "each snow impression begins under a contacting boot": true,
+      "field cadence matches the unobstructed reference run": true,
+      "forward thigh rotation stays below 65 degrees during recovery": true,
+      "full drag runs": true,
+      "hands pump as body leans into run": true,
+      "knee yields under load, extends at toe-off, then folds during recovery": true,
+      "recovering heel lifts behind the hips before the foot reaches forward": true,
+      "release comes to rest": true,
+      "release stops within half a metre": true,
+      "run has visible stride, recovery and flight": true,
+      "run loads the snow through both steps": true,
+      "short drag runs": true,
+      "touch jitter stays idle": true,
+      "travel keeps the supported sole planted": true
+    },
+    "motion": {
+      "actual_print_count": 6,
+      "airborne_ticks": 38,
+      "boot_front_back_m": 0.613079071044922,
+      "braking_distance_m": 0.393329948186874,
+      "forward_trunk_lean_deg": 11.5497279880077,
+      "hand_front_back_m": 0.430168151855469,
+      "heel_recovery": [
+        {
+          "heel_above_snow_m": 0.316678285598755,
+          "heel_returns_forward_cycle": 0.92,
+          "peak_cycle": 0.72,
+          "side": "L"
+        },
+        {
+          "heel_above_snow_m": 0.319401472806931,
+          "heel_returns_forward_cycle": 0.92,
+          "peak_cycle": 0.72,
+          "side": "L"
+        },
+        {
+          "heel_above_snow_m": 0.321018159389496,
+          "heel_returns_forward_cycle": 0.92,
+          "peak_cycle": 0.72,
+          "side": "L"
+        },
+        {
+          "heel_above_snow_m": 0.315950512886047,
+          "heel_returns_forward_cycle": 0.88,
+          "peak_cycle": 0.68,
+          "side": "R"
+        },
+        {
+          "heel_above_snow_m": 0.314622819423676,
+          "heel_returns_forward_cycle": 0.88,
+          "peak_cycle": 0.68,
+          "side": "R"
+        }
+      ],
+      "highest_print_contact_m": 0.00495772808790207,
+      "longest_broad_split_s": 0.05,
+      "longest_two_boot_hold_s": 0.0,
+      "maximum_forward_thigh_deg": 42.2047031828031,
+      "maximum_quarter_turn_lean_deg": 4.68036078263545,
+      "measured_stride_phases": [
+        {
+          "heel_above_toe_m": 0.127553733065724,
+          "knee_at_40_deg": 35.6288981548498,
+          "knee_at_50_deg": 67.0398794684171,
+          "knee_at_80_deg": 89.1272427535668,
+          "loaded_cycle": 0.16,
+          "loaded_deg": 42.7083209276763,
+          "push_deg": 22.7821319487562,
+          "recovery_cycle": 0.68,
+          "recovery_deg": 118.140069517462
+        },
+        {
+          "heel_above_toe_m": 0.124502129852772,
+          "knee_at_40_deg": 34.9845654293075,
+          "knee_at_50_deg": 65.9416875027166,
+          "knee_at_80_deg": 90.4499840184206,
+          "loaded_cycle": 0.16,
+          "loaded_deg": 42.3091646725808,
+          "push_deg": 22.1468150729183,
+          "recovery_cycle": 0.72,
+          "recovery_deg": 117.93032123824
+        },
+        {
+          "heel_above_toe_m": 0.121428817510605,
+          "knee_at_40_deg": 34.4675884110292,
+          "knee_at_50_deg": 64.892666068851,
+          "knee_at_80_deg": 91.8577201573061,
+          "loaded_cycle": 0.16,
+          "loaded_deg": 42.1822870785586,
+          "push_deg": 21.5115801593504,
+          "recovery_cycle": 0.72,
+          "recovery_deg": 118.684920537743
+        }
+      ],
+      "min_elbow_flex_deg": 56.4138604784939,
+      "minimum_facing_dot_travel": 1.0,
+      "minimum_forward_toe_m": 0.059046745300293,
+      "minimum_quarter_turn_speed_m_s": 5.15000009536743,
+      "minimum_signed_knee_deg": 13.0800411788562,
+      "minimum_signed_knee_during_release_deg": 2.97341470360315,
+      "minimum_sole_y_m": 0.000639964709989727,
+      "recoil_lowest_tread_m": -1.82590713393438e-06,
+      "recoil_peak_degrees": 18.6919413525002,
+      "simultaneous_flight_apex_m": 0.0380843542516232,
+      "stance_median_slip_m_s": 0.0245216209441423,
+      "steps_per_minute": 286.87690544571,
+      "supported_ticks": 45,
+      "swing_sole_clearance_m": 0.139742255210876,
+      "turn_and_brake_minimum_sole_m": -0.000563280424103141,
+      "world_speed": 6.25
+    },
+    "speeds_m_s": {
+      "full drag runs": 6.25,
+      "short drag runs": 6.25,
+      "touch jitter stays idle": 0.0
+    }
+  },
+  "fence": {
+    "cases": [
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 0,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 2.70718741416931,
+        "near_target_contact_frames": 2,
+        "physical_mesh_box_corner_sweeps": 432,
+        "site": "wall-1-tools",
+        "tool": "axe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 0,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 2.71332859992981,
+        "near_target_contact_frames": 8,
+        "physical_mesh_box_corner_sweeps": 432,
+        "site": "closed-east-1-tools",
+        "tool": "axe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 0,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 2.7236213684082,
+        "near_target_contact_frames": 6,
+        "physical_mesh_box_corner_sweeps": 432,
+        "site": "wall-1-tools",
+        "tool": "pickaxe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 0,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 2.72175717353821,
+        "near_target_contact_frames": 10,
+        "physical_mesh_box_corner_sweeps": 432,
+        "site": "closed-east-1-tools",
+        "tool": "pickaxe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 4,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 2.71332859992981,
+        "near_target_contact_frames": 8,
+        "physical_mesh_box_corner_sweeps": 432,
+        "site": "open-east-1-tools",
+        "tool": "axe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 4,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 2.73311066627502,
+        "near_target_contact_frames": 2,
+        "physical_mesh_box_corner_sweeps": 432,
+        "site": "snow-1-tools",
+        "tool": "axe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 7,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 2.72175717353821,
+        "near_target_contact_frames": 4,
+        "physical_mesh_box_corner_sweeps": 432,
+        "site": "open-east-1-tools",
+        "tool": "pickaxe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 3,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 2.75334024429321,
+        "near_target_contact_frames": 2,
+        "physical_mesh_box_corner_sweeps": 432,
+        "site": "snow-1-tools",
+        "tool": "pickaxe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 0,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 3.25438618659973,
+        "near_target_contact_frames": 20,
+        "physical_mesh_box_corner_sweeps": 744,
+        "site": "wall-10-tools",
+        "tool": "axe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 0,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 3.23949193954468,
+        "near_target_contact_frames": 20,
+        "physical_mesh_box_corner_sweeps": 624,
+        "site": "closed-east-10-tools",
+        "tool": "axe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 0,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 3.26766467094421,
+        "near_target_contact_frames": 12,
+        "physical_mesh_box_corner_sweeps": 584,
+        "site": "wall-10-tools",
+        "tool": "pickaxe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 0,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 3.24922680854797,
+        "near_target_contact_frames": 13,
+        "physical_mesh_box_corner_sweeps": 488,
+        "site": "closed-east-10-tools",
+        "tool": "pickaxe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 3,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 3.23949193954468,
+        "near_target_contact_frames": 20,
+        "physical_mesh_box_corner_sweeps": 624,
+        "site": "open-east-10-tools",
+        "tool": "axe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 26,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 3.29087162017822,
+        "near_target_contact_frames": 18,
+        "physical_mesh_box_corner_sweeps": 2880,
+        "site": "snow-10-tools",
+        "tool": "axe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 5,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 3.24922680854797,
+        "near_target_contact_frames": 13,
+        "physical_mesh_box_corner_sweeps": 536,
+        "site": "open-east-10-tools",
+        "tool": "pickaxe"
+      },
+      {
+        "blocked_mesh_corner_sweeps": 0,
+        "far_target_contact_frames": 26,
+        "hidden_tool_sweeps": 0,
+        "maximum_box_corner_radius": 3.30949401855469,
+        "near_target_contact_frames": 18,
+        "physical_mesh_box_corner_sweeps": 2880,
+        "site": "snow-10-tools",
+        "tool": "pickaxe"
+      }
+    ],
+    "failures": [],
+    "mesh_sweeps": 12816
+  },
+  "source_attribution": {
+    "checks": {
+      "coal": {
+        "accepted_target_contacts": [
+          {
+            "seconds": 0.483333333333333,
+            "target": "HarvestCoal",
+            "turn": 39
+          },
+          {
+            "seconds": 0.443333333333334,
+            "target": "HarvestCoal",
+            "turn": 40
+          },
+          {
+            "seconds": 0.436666666666669,
+            "target": "HarvestCoal",
+            "turn": 41
+          }
+        ],
+        "any_same_kind_cues": 3,
+        "contacts": 3,
+        "depleted": true,
+        "expected": 9,
+        "gathered": 9,
+        "pass": true,
+        "respawn": true,
+        "strikes": 3,
+        "target": "HarvestCoal"
+      },
+      "metal": {
+        "accepted_target_contacts": [
+          {
+            "seconds": 0.483333333333333,
+            "target": "HarvestMetal",
+            "turn": 30
+          },
+          {
+            "seconds": 0.443333333333334,
+            "target": "HarvestMetal",
+            "turn": 31
+          },
+          {
+            "seconds": 0.453333333333335,
+            "target": "HarvestMetal",
+            "turn": 32
+          }
+        ],
+        "any_same_kind_cues": 3,
+        "contacts": 3,
+        "depleted": true,
+        "expected": 8,
+        "gathered": 8,
+        "pass": true,
+        "respawn": true,
+        "strikes": 3,
+        "target": "HarvestMetal"
+      },
+      "slate": {
+        "accepted_target_contacts": [
+          {
+            "seconds": 0.55,
+            "target": "HarvestSlate",
+            "turn": 21
+          },
+          {
+            "seconds": 0.426666666666668,
+            "target": "HarvestSlate",
+            "turn": 22
+          },
+          {
+            "seconds": 0.436666666666669,
+            "target": "HarvestSlate",
+            "turn": 23
+          }
+        ],
+        "any_same_kind_cues": 3,
+        "contacts": 3,
+        "depleted": true,
+        "expected": 7,
+        "gathered": 7,
+        "pass": true,
+        "respawn": true,
+        "strikes": 3,
+        "target": "HarvestSlate"
+      },
+      "stone": {
+        "accepted_target_contacts": [
+          {
+            "seconds": 0.5,
+            "target": "HarvestStone2",
+            "turn": 12
+          },
+          {
+            "seconds": 0.543333333333334,
+            "target": "HarvestStone2",
+            "turn": 13
+          },
+          {
+            "seconds": 0.536666666666669,
+            "target": "HarvestStone2",
+            "turn": 14
+          }
+        ],
+        "any_same_kind_cues": 6,
+        "contacts": 3,
+        "depleted": true,
+        "expected": 6,
+        "gathered": 6,
+        "pass": true,
+        "respawn": true,
+        "strikes": 3,
+        "target": "HarvestStone2"
+      },
+      "wood": {
+        "accepted_target_contacts": [
+          {
+            "seconds": 0.633333333333334,
+            "target": "HarvestPine15",
+            "turn": 2
+          },
+          {
+            "seconds": 0.526666666666668,
+            "target": "HarvestPine15",
+            "turn": 3
+          },
+          {
+            "seconds": 0.536666666666669,
+            "target": "HarvestPine15",
+            "turn": 4
+          }
+        ],
+        "any_same_kind_cues": 13,
+        "contacts": 3,
+        "depleted": true,
+        "expected": 3,
+        "gathered": 3,
+        "pass": true,
+        "respawn": true,
+        "strikes": 3,
+        "target": "HarvestPine15"
+      }
+    },
+    "frames": 0,
+    "markers": [
+      {
+        "action": "approach",
+        "frame": 0,
+        "kind": "wood",
+        "phase_tick": 0,
+        "record": {}
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "wood",
+        "phase_tick": 71,
+        "record": {
+          "remaining": 1,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "wood",
+        "phase_tick": 84,
+        "record": {
+          "remaining": 2,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "wood",
+        "phase_tick": 138,
+        "record": {
+          "remaining": 3,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "depleted",
+        "frame": 0,
+        "kind": "wood",
+        "phase_tick": 190,
+        "record": {}
+      },
+      {
+        "action": "pickup",
+        "frame": 0,
+        "kind": "wood",
+        "phase_tick": 190,
+        "record": {
+          "actual": 3,
+          "expected": 3
+        }
+      },
+      {
+        "action": "returned",
+        "frame": 0,
+        "kind": "wood",
+        "phase_tick": 514,
+        "record": {
+          "accepted_target_contacts": [
+            {
+              "seconds": 0.633333333333334,
+              "target": "HarvestPine15",
+              "turn": 2
+            },
+            {
+              "seconds": 0.526666666666668,
+              "target": "HarvestPine15",
+              "turn": 3
+            },
+            {
+              "seconds": 0.536666666666669,
+              "target": "HarvestPine15",
+              "turn": 4
+            }
+          ],
+          "any_same_kind_cues": 13,
+          "contacts": 3,
+          "depleted": true,
+          "expected": 3,
+          "gathered": 3,
+          "pass": true,
+          "respawn": true,
+          "strikes": 3,
+          "target": "HarvestPine15"
+        }
+      },
+      {
+        "action": "approach",
+        "frame": 0,
+        "kind": "stone",
+        "phase_tick": 0,
+        "record": {}
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "stone",
+        "phase_tick": 39,
+        "record": {
+          "remaining": 1,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "stone",
+        "phase_tick": 86,
+        "record": {
+          "remaining": 2,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "stone",
+        "phase_tick": 139,
+        "record": {
+          "remaining": 3,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "depleted",
+        "frame": 0,
+        "kind": "stone",
+        "phase_tick": 139,
+        "record": {}
+      },
+      {
+        "action": "pickup",
+        "frame": 0,
+        "kind": "stone",
+        "phase_tick": 156,
+        "record": {
+          "actual": 6,
+          "expected": 6
+        }
+      },
+      {
+        "action": "returned",
+        "frame": 0,
+        "kind": "stone",
+        "phase_tick": 463,
+        "record": {
+          "accepted_target_contacts": [
+            {
+              "seconds": 0.5,
+              "target": "HarvestStone2",
+              "turn": 12
+            },
+            {
+              "seconds": 0.543333333333334,
+              "target": "HarvestStone2",
+              "turn": 13
+            },
+            {
+              "seconds": 0.536666666666669,
+              "target": "HarvestStone2",
+              "turn": 14
+            }
+          ],
+          "any_same_kind_cues": 6,
+          "contacts": 3,
+          "depleted": true,
+          "expected": 6,
+          "gathered": 6,
+          "pass": true,
+          "respawn": true,
+          "strikes": 3,
+          "target": "HarvestStone2"
+        }
+      },
+      {
+        "action": "approach",
+        "frame": 0,
+        "kind": "slate",
+        "phase_tick": 0,
+        "record": {}
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "slate",
+        "phase_tick": 71,
+        "record": {
+          "remaining": 1,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "slate",
+        "phase_tick": 79,
+        "record": {
+          "remaining": 2,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "slate",
+        "phase_tick": 133,
+        "record": {
+          "remaining": 3,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "depleted",
+        "frame": 0,
+        "kind": "slate",
+        "phase_tick": 133,
+        "record": {}
+      },
+      {
+        "action": "pickup",
+        "frame": 0,
+        "kind": "slate",
+        "phase_tick": 150,
+        "record": {
+          "actual": 7,
+          "expected": 7
+        }
+      },
+      {
+        "action": "returned",
+        "frame": 0,
+        "kind": "slate",
+        "phase_tick": 457,
+        "record": {
+          "accepted_target_contacts": [
+            {
+              "seconds": 0.55,
+              "target": "HarvestSlate",
+              "turn": 21
+            },
+            {
+              "seconds": 0.426666666666668,
+              "target": "HarvestSlate",
+              "turn": 22
+            },
+            {
+              "seconds": 0.436666666666669,
+              "target": "HarvestSlate",
+              "turn": 23
+            }
+          ],
+          "any_same_kind_cues": 3,
+          "contacts": 3,
+          "depleted": true,
+          "expected": 7,
+          "gathered": 7,
+          "pass": true,
+          "respawn": true,
+          "strikes": 3,
+          "target": "HarvestSlate"
+        }
+      },
+      {
+        "action": "approach",
+        "frame": 0,
+        "kind": "metal",
+        "phase_tick": 0,
+        "record": {}
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "metal",
+        "phase_tick": 58,
+        "record": {
+          "remaining": 1,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "metal",
+        "phase_tick": 80,
+        "record": {
+          "remaining": 2,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "metal",
+        "phase_tick": 134,
+        "record": {
+          "remaining": 3,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "depleted",
+        "frame": 0,
+        "kind": "metal",
+        "phase_tick": 134,
+        "record": {}
+      },
+      {
+        "action": "pickup",
+        "frame": 0,
+        "kind": "metal",
+        "phase_tick": 151,
+        "record": {
+          "actual": 8,
+          "expected": 8
+        }
+      },
+      {
+        "action": "returned",
+        "frame": 0,
+        "kind": "metal",
+        "phase_tick": 458,
+        "record": {
+          "accepted_target_contacts": [
+            {
+              "seconds": 0.483333333333333,
+              "target": "HarvestMetal",
+              "turn": 30
+            },
+            {
+              "seconds": 0.443333333333334,
+              "target": "HarvestMetal",
+              "turn": 31
+            },
+            {
+              "seconds": 0.453333333333335,
+              "target": "HarvestMetal",
+              "turn": 32
+            }
+          ],
+          "any_same_kind_cues": 3,
+          "contacts": 3,
+          "depleted": true,
+          "expected": 8,
+          "gathered": 8,
+          "pass": true,
+          "respawn": true,
+          "strikes": 3,
+          "target": "HarvestMetal"
+        }
+      },
+      {
+        "action": "approach",
+        "frame": 0,
+        "kind": "coal",
+        "phase_tick": 0,
+        "record": {}
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "coal",
+        "phase_tick": 71,
+        "record": {
+          "remaining": 1,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "coal",
+        "phase_tick": 80,
+        "record": {
+          "remaining": 2,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "impact",
+        "frame": 0,
+        "kind": "coal",
+        "phase_tick": 133,
+        "record": {
+          "remaining": 3,
+          "tool": "axe"
+        }
+      },
+      {
+        "action": "depleted",
+        "frame": 0,
+        "kind": "coal",
+        "phase_tick": 133,
+        "record": {}
+      },
+      {
+        "action": "pickup",
+        "frame": 0,
+        "kind": "coal",
+        "phase_tick": 150,
+        "record": {
+          "actual": 9,
+          "expected": 9
+        }
+      },
+      {
+        "action": "returned",
+        "frame": 0,
+        "kind": "coal",
+        "phase_tick": 457,
+        "record": {
+          "accepted_target_contacts": [
+            {
+              "seconds": 0.483333333333333,
+              "target": "HarvestCoal",
+              "turn": 39
+            },
+            {
+              "seconds": 0.443333333333334,
+              "target": "HarvestCoal",
+              "turn": 40
+            },
+            {
+              "seconds": 0.436666666666669,
+              "target": "HarvestCoal",
+              "turn": 41
+            }
+          ],
+          "any_same_kind_cues": 3,
+          "contacts": 3,
+          "depleted": true,
+          "expected": 9,
+          "gathered": 9,
+          "pass": true,
+          "respawn": true,
+          "strikes": 3,
+          "target": "HarvestCoal"
+        }
+      }
+    ]
+  },
+  "fuel_roles": {
+    "1": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    },
+    "2": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    },
+    "3": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    },
+    "4": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    }
+  },
+  "historical_interior_deposit_fixture": {
+    "baseline_and_current": {
+      "FOOD shelf shows authored meat and balance": false,
+      "Starter center and interior unload only FOOD and TIMBER": false,
+      "Touch joystick enters the actual starter building": true
+    },
+    "disposition": "This fixture expects unloads inside the withdrawal aisle. The current route uses the loading apron and reopens the same save."
+  }
+}

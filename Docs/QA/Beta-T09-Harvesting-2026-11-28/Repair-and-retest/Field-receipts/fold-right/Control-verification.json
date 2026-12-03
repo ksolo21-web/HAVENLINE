@@ -1,0 +1,130 @@
+{
+  "route": "south",
+  "all_pointers_paired_and_released": true,
+  "all_drags_belong_to_held_pointer": true,
+  "correct_Pack_and_Storage_open_close_transitions": true,
+  "events_by_class": {
+    "InputEventScreenTouch": 40,
+    "InputEventScreenDrag": 208
+  },
+  "events_by_pointer": {
+    "10": 3,
+    "11": 3,
+    "0": 230,
+    "2": 12
+  },
+  "native_events": 248,
+  "touch_gestures": 20,
+  "menu_operations": [
+    {
+      "pointer": 2,
+      "down_tick": 446,
+      "up_tick": 447,
+      "phase": "Read Pack before continuing to the quarry",
+      "menu_at_down": "",
+      "menu_at_up": "Pack",
+      "down_physical_frame": 659,
+      "up_physical_frame": 660,
+      "down_position": [
+        377.043487548828,
+        54.0
+      ],
+      "up_position": [
+        377.043487548828,
+        54.0
+      ]
+    },
+    {
+      "pointer": 2,
+      "down_tick": 520,
+      "up_tick": 521,
+      "phase": "Read Pack before continuing to the quarry",
+      "menu_at_down": "Pack",
+      "menu_at_up": "",
+      "down_physical_frame": 733,
+      "up_physical_frame": 734,
+      "down_position": [
+        443.0,
+        330.782592773438
+      ],
+      "up_position": [
+        443.0,
+        330.782592773438
+      ]
+    },
+    {
+      "pointer": 2,
+      "down_tick": 983,
+      "up_tick": 984,
+      "phase": "Read Pack quantities",
+      "menu_at_down": "",
+      "menu_at_up": "Pack",
+      "down_physical_frame": 1196,
+      "up_physical_frame": 1197,
+      "down_position": [
+        377.043487548828,
+        54.0
+      ],
+      "up_position": [
+        377.043487548828,
+        54.0
+      ]
+    },
+    {
+      "pointer": 2,
+      "down_tick": 1057,
+      "up_tick": 1058,
+      "phase": "Read Pack quantities",
+      "menu_at_down": "Pack",
+      "menu_at_up": "",
+      "down_physical_frame": 1270,
+      "up_physical_frame": 1271,
+      "down_position": [
+        443.0,
+        330.782592773438
+      ],
+      "up_position": [
+        443.0,
+        330.782592773438
+      ]
+    },
+    {
+      "pointer": 2,
+      "down_tick": 1463,
+      "up_tick": 1464,
+      "phase": "Read Storage quantities",
+      "menu_at_down": "",
+      "menu_at_up": "Storage",
+      "down_physical_frame": 1676,
+      "up_physical_frame": 1677,
+      "down_position": [
+        215.315643310547,
+        640.782592773438
+      ],
+      "up_position": [
+        215.315643310547,
+        640.782592773438
+      ]
+    },
+    {
+      "pointer": 2,
+      "down_tick": 1537,
+      "up_tick": 1538,
+      "phase": "Read Storage quantities",
+      "menu_at_down": "Storage",
+      "menu_at_up": "",
+      "down_physical_frame": 1750,
+      "up_physical_frame": 1751,
+      "down_position": [
+        443.0,
+        360.782592773438
+      ],
+      "up_position": [
+        443.0,
+        360.782592773438
+      ]
+    }
+  ],
+  "same_field_events_and_transfers_as_43bb": true,
+  "raw_ledger_sha256": "2c322a12aa0d8079e2891ee48668780f005cce30d8d1aa6be89d6e73d0c9467a"
+}

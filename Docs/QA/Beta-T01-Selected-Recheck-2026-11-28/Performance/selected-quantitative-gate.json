@@ -1,0 +1,44 @@
+{
+  "critic_id": "C6",
+  "candidate": "43707b205226e39b17d26e4c04113db843a1953b",
+  "passed": false,
+  "errors": [
+    "process_memory_mb must be finite, nonnegative and <= 2560",
+    "cpu_frame_ms must be finite, nonnegative and <= 10.0"
+  ],
+  "measurement": {
+    "candidate_commit": "43707b205226e39b17d26e4c04113db843a1953b",
+    "cpu_frame_ms": 837.468251,
+    "storage_download_mb": 299.27757,
+    "gpu_frame_ms_where_measurable": null,
+    "visible_triangles": 735648,
+    "draw_calls": 487,
+    "materials_visible": 84,
+    "texture_gpu_memory_mb": 1021.72522830963,
+    "process_memory_mb": 2637.77734375,
+    "physics_active_bodies": 5.0,
+    "animated_rigs_active": 7,
+    "npc_companion_active_population": 4,
+    "resolution": [
+      3840,
+      2160
+    ],
+    "render_scale": 1.0,
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "scene_state": [
+      "east_crowd",
+      "founding_clearing",
+      "south_gate",
+      "west_forest"
+    ],
+    "measurement_method": "Maximum of per-scene nearest-rank p95 Linux scheduler CPU on the Godot main thread during complete ordinary rendered frame intervals. Godot rendering runs automatically and there is no forced draw or synchronization in the measured window. Each sample spans exactly one physics tick, one process frame and actual positive render work. Engine and software-driver calls executed on main are included. Aggregate CPU and CPU outside viewport submission on the same native frames are reported separately. GPU is unmeasurable on llvmpipe.",
+    "known_unmeasured_fields": [
+      "Hardware GPU frame duration, unavailable on llvmpipe.",
+      "Physical-phone refresh, GPU and thermals."
+    ],
+    "lineage_sha256": "34309da334369bd3b83d3fe08324a107e8a22293119c6fa58fbf0df5877dbf48",
+    "lab_replay_sha256": "9809de6a5dd9c6bde81ba6d50fcf67b1e8c1e955014aeba87003ba502c2f56f0",
+    "download_receipt_sha256": "f873d8a69d04781e876595f86ed8d32c9e0be1d35aa4981eca99a6b20a7efadf"
+  },
+  "note": "Quantitative specialist gate; not T68/T69 certification."
+}

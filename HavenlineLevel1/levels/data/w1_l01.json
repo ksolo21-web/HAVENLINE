@@ -1,0 +1,545 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 1,
+  "campaign_ordinal": 1,
+  "offers": [
+    {
+      "id": "orbit_upgrade_5",
+      "title": "Equip 2 axes (5 total)",
+      "bill": {
+        "stone": 12,
+        "meat": 4
+      },
+      "prerequisites": [
+        "orbit_upgrade"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "orbit_upgrade_7",
+      "title": "Equip 2 axes (7 total)",
+      "bill": {
+        "stone": 12,
+        "meat": 6
+      },
+      "prerequisites": [
+        "orbit_upgrade_5"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "orbit_upgrade_9",
+      "title": "Equip 2 axes (9 total)",
+      "bill": {
+        "stone": 18,
+        "meat": 8
+      },
+      "prerequisites": [
+        "orbit_upgrade_7"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "center_hearth",
+      "title": "Build hearth",
+      "bill": {
+        "wood": 20
+      },
+      "prerequisites": [],
+      "unlock_level": 1
+    },
+    {
+      "id": "expansion_1",
+      "title": "Expand camp",
+      "bill": {
+        "wood": 12,
+        "stone": 6
+      },
+      "prerequisites": [
+        "center_hearth"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "storage_wood",
+      "title": "Build storehouse",
+      "bill": {
+        "wood": 10
+      },
+      "prerequisites": [
+        "expansion_1"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "storage_stone",
+      "title": "Reinforce storehouse",
+      "bill": {
+        "wood": 8,
+        "stone": 6
+      },
+      "prerequisites": [
+        "expansion_1"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "storage_meat",
+      "title": "Advance storehouse",
+      "bill": {
+        "wood": 7,
+        "meat": 5
+      },
+      "prerequisites": [
+        "expansion_1"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "expansion_2",
+      "title": "Expand east",
+      "bill": {
+        "wood": 15,
+        "stone": 10
+      },
+      "prerequisites": [
+        "storage_wood",
+        "storage_stone",
+        "storage_meat"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "camp_cooker",
+      "title": "Build cooker",
+      "bill": {
+        "wood": 12,
+        "stone": 8
+      },
+      "prerequisites": [
+        "expansion_2"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "saw_bench",
+      "title": "Build saw bench",
+      "bill": {
+        "wood": 14,
+        "stone": 6
+      },
+      "prerequisites": [
+        "camp_cooker"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "quarry_drill",
+      "title": "Build quarry drill",
+      "bill": {
+        "wood": 10,
+        "stone": 12
+      },
+      "prerequisites": [
+        "saw_bench"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "watchtower",
+      "title": "Build watchtower",
+      "bill": {
+        "wood": 12,
+        "stone": 10
+      },
+      "prerequisites": [
+        "expansion_2"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "orbit_upgrade",
+      "title": "Equip extra axes",
+      "bill": {
+        "stone": 6,
+        "meat": 4
+      },
+      "prerequisites": [
+        "expansion_2"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "meal_conveyor",
+      "title": "Automate meal service",
+      "bill": {
+        "wood": 10,
+        "stone": 6
+      },
+      "prerequisites": [
+        "camp_cooker"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "supply_conveyors",
+      "title": "Connect storehouse supply",
+      "bill": {
+        "wood": 16,
+        "stone": 12
+      },
+      "prerequisites": [
+        "camp_cooker",
+        "storage_meat"
+      ],
+      "unlock_level": 1
+    },
+    {
+      "id": "snow_garage",
+      "title": "Build snow garage",
+      "bill": {
+        "wood": 18,
+        "stone": 12
+      },
+      "prerequisites": [
+        "expansion_2",
+        "storage_meat"
+      ],
+      "unlock_level": 10
+    },
+    {
+      "id": "snow_truck",
+      "title": "Buy snow truck",
+      "bill": {
+        "wood": 24,
+        "stone": 16
+      },
+      "prerequisites": [
+        "snow_garage"
+      ],
+      "unlock_level": 10
+    }
+  ],
+  "pad_anchors": {
+    "orbit_upgrade_5": [
+      7.6,
+      2.9
+    ],
+    "orbit_upgrade_7": [
+      7.6,
+      2.9
+    ],
+    "orbit_upgrade_9": [
+      7.6,
+      2.9
+    ],
+    "expansion_1": [
+      2.6,
+      -1.5
+    ],
+    "expansion_2": [
+      2.6,
+      -1.5
+    ],
+    "watchtower": [
+      8.1,
+      -2.4
+    ],
+    "orbit_upgrade": [
+      7.6,
+      2.9
+    ],
+    "camp_cooker": [
+      0.55,
+      -5.22
+    ],
+    "saw_bench": [
+      -8.55,
+      -5.05
+    ],
+    "quarry_drill": [
+      -7.15,
+      0.7
+    ],
+    "meal_conveyor": [
+      3.65,
+      -5.3
+    ],
+    "supply_conveyors": [
+      0.25,
+      -3.85
+    ],
+    "snow_garage": [
+      4.2,
+      4.0
+    ],
+    "snow_truck": [
+      3.0,
+      2.8
+    ]
+  },
+  "layout": {
+    "camp_rect_xz": [
+      -5,
+      -4,
+      5,
+      4
+    ],
+    "furnace_xz": [
+      0,
+      0
+    ],
+    "furnace_cost": {
+      "wood": 3
+    },
+    "start_xz": [
+      0,
+      6
+    ],
+    "gates": [
+      {
+        "id": "gate-south",
+        "orientation": "x",
+        "center_xz": [
+          0,
+          4
+        ],
+        "clear_span": 2.4
+      },
+      {
+        "id": "gate-east",
+        "orientation": "z",
+        "center_xz": [
+          5,
+          0
+        ],
+        "clear_span": 2.4
+      }
+    ],
+    "walls_xz": [
+      [
+        -3.15,
+        4,
+        3.9,
+        0.3
+      ],
+      [
+        3.15,
+        4,
+        3.9,
+        0.3
+      ],
+      [
+        5,
+        -2.6,
+        0.3,
+        2.8
+      ],
+      [
+        5,
+        2.6,
+        0.3,
+        2.8
+      ],
+      [
+        0,
+        -4,
+        10,
+        0.3
+      ],
+      [
+        -5,
+        0,
+        0.3,
+        8
+      ]
+    ],
+    "wood_nodes": [
+      {
+        "id": "wood-a",
+        "xz": [
+          -2,
+          6
+        ]
+      },
+      {
+        "id": "wood-b",
+        "xz": [
+          -3,
+          7
+        ]
+      },
+      {
+        "id": "wood-c",
+        "xz": [
+          2,
+          7
+        ]
+      }
+    ],
+    "pad_xz": [
+      0,
+      2.4
+    ],
+    "actor_height": 1.75,
+    "actor_radius": 0.31,
+    "snow_extent_half": 512.0,
+    "private_travel_inset": 0.75
+  },
+  "legacy_progression": {
+    "prerequisite_order": [
+      "orbit_upgrade_5",
+      "orbit_upgrade_7",
+      "orbit_upgrade_9",
+      "center_hearth",
+      "expansion_1",
+      "storage_wood",
+      "storage_stone",
+      "storage_meat",
+      "expansion_2",
+      "watchtower",
+      "orbit_upgrade",
+      "camp_cooker",
+      "saw_bench",
+      "quarry_drill",
+      "meal_conveyor",
+      "supply_conveyors",
+      "snow_garage",
+      "snow_truck"
+    ],
+    "title_order": [
+      "orbit_upgrade_5",
+      "orbit_upgrade_7",
+      "orbit_upgrade_9",
+      "center_hearth",
+      "expansion_1",
+      "expansion_2",
+      "storage_wood",
+      "storage_stone",
+      "storage_meat",
+      "watchtower",
+      "orbit_upgrade",
+      "camp_cooker",
+      "saw_bench",
+      "quarry_drill",
+      "meal_conveyor",
+      "supply_conveyors",
+      "snow_garage",
+      "snow_truck"
+    ],
+    "storage": [
+      "storage_wood",
+      "storage_stone",
+      "storage_meat"
+    ],
+    "machines": {
+      "wood": "saw_bench",
+      "stone": "quarry_drill",
+      "meat": "camp_cooker"
+    },
+    "lines": [
+      "meal_conveyor",
+      "supply_conveyors"
+    ],
+    "old_offers": {
+      "center_hearth": {
+        "wood": 3
+      },
+      "expansion_1": {
+        "wood": 3,
+        "stone": 1
+      },
+      "storage_wood": {
+        "wood": 2
+      },
+      "storage_stone": {
+        "wood": 2,
+        "stone": 1
+      },
+      "storage_meat": {
+        "wood": 2,
+        "meat": 1
+      },
+      "expansion_2": {
+        "wood": 3,
+        "stone": 2
+      },
+      "watchtower": {
+        "wood": 3,
+        "stone": 2
+      },
+      "orbit_upgrade": {
+        "stone": 2,
+        "meat": 1
+      }
+    },
+    "axe_ladder": [
+      "orbit_upgrade",
+      "orbit_upgrade_5",
+      "orbit_upgrade_7",
+      "orbit_upgrade_9"
+    ]
+  },
+  "start_state": {
+    "axes": 1,
+    "survivors": 0,
+    "watchtower_built": false,
+    "tower_level": 0,
+    "expansion_2": false,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 3,
+    "survivors": 1,
+    "watchtower_built": false,
+    "tower_level": 0,
+    "expansion_2": true,
+    "meal_conveyor": false,
+    "supply_conveyors": false,
+    "truck": false
+  },
+  "customer_demands": 1,
+  "order_sizes_frozen": [
+    1
+  ],
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": false,
+    "arms_when": "watchtower complete (FV1); stage()>=3 also required (field_raid_wave.gd:105)",
+    "test_fixture": null
+  },
+  "minutes": {
+    "model": 11.2,
+    "p50": 11.2,
+    "p90": 11.2,
+    "max_allowed": 22.4
+  },
+  "exit_requires": {
+    "paid": [
+      "center_hearth",
+      "expansion_1",
+      "storage_wood",
+      "storage_stone",
+      "storage_meat",
+      "expansion_2",
+      "watchtower",
+      "orbit_upgrade",
+      "camp_cooker",
+      "saw_bench",
+      "quarry_drill"
+    ],
+    "state": [
+      "rescued",
+      "worker_deliveries>0",
+      "served>0",
+      "processed_wood>0",
+      "processed_stone>0",
+      "owl_hits>0"
+    ]
+  }
+}

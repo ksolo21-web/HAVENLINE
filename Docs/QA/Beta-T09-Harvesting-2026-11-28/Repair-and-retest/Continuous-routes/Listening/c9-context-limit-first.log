@@ -1,0 +1,29 @@
+p The audio features a continuous, rhythmic beat with a consistent tempo, accompanied by a repetitive, melodic guitar riff. The music is clear and free from any noticeable distortion or interference.
+{"error":{"code":400,"message":"request (1570 tokens) exceeds the available context size (1536 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":1570,"n_ctx":1536}}
+Traceback (most recent call last):
+  File "/dev/shm/t09-listen/blind.py", line 41, in <module>
+    run(items,sys.argv[1]+'.json','Listen to this entire recording. Describe what you actually hear over time: background, foreground sounds, changes, any harsh distortion, and anything difficult to distinguish. Give an honest short listening note. Avoid guesses about any visuals or unrecognizable objects.')
+  File "/dev/shm/t09-listen/blind.py", line 27, in run
+    ans=review(b,question)
+        ^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/t09-listen/blind.py", line 21, in review
+    try:ans=json.load(urllib.request.urlopen(r,timeout=500))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request

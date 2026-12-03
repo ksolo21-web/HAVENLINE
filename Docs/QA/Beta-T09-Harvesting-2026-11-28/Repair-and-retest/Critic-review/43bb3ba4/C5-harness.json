@@ -1,0 +1,59 @@
+{
+  "critic_id": "C5",
+  "candidate": "43bb3ba45977c79d8ef5c45f04ae8574529125ba",
+  "passed": true,
+  "errors": [],
+  "record": {
+    "approval_authority_granted": false,
+    "candidate_hash": "43bb3ba45977c79d8ef5c45f04ae8574529125ba",
+    "complete_evidence_index_sha256": "62e2c67f55997ba913179fcc3fe8df4c5b8c5c55d8acdcb31131393bdf37d575",
+    "confidence": "high",
+    "coverage_complete": true,
+    "critic_id": "C5",
+    "defects": [],
+    "format": "havenline-external-independent-review-v1",
+    "independent_runtime": true,
+    "input_manifest_hash": "44f9cda5651b6ba509f21a7e1131b8529da8dd5e4328980a00928bd358a6e5e6",
+    "input_manifest_path": "Review/C5-input.json",
+    "model": "GPT-6",
+    "passed": true,
+    "provider": "OpenAI",
+    "raw_output_hash": "14ebbbd169d1a7af0c9bf90f1b755cb674e8b0b998395a665f30935949b4cc8b",
+    "raw_output_path": "Review/C5-raw-output.json",
+    "reference_acceptance": {
+      "phase": "final",
+      "policy_id": "havenline-reference-acceptance-2026-11-27",
+      "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+      "score_averaging_used": false,
+      "scores_unrounded": true
+    },
+    "reference_sensitive_dimensions": [
+      "full_cycle",
+      "foot_contact",
+      "lower_body_mechanics",
+      "upper_body_mechanics",
+      "weight_transfer",
+      "transitions",
+      "clipping",
+      "secondary_motion_contact"
+    ],
+    "request_or_run_id": "/root/readiness_review",
+    "review_transport": {
+      "kind": "external_independent_review_v1",
+      "session_path": "Review/C5-original-session.json",
+      "session_sha256": "29fcacfb659c9e955aea5aee0542b79772855f29431d82a58ca54cb0fe4eb65a"
+    },
+    "scores": {
+      "clipping": 10.0,
+      "foot_contact": 10.0,
+      "full_cycle": 10.0,
+      "lower_body_mechanics": 10.0,
+      "secondary_motion_contact": 10.0,
+      "transitions": 10.0,
+      "upper_body_mechanics": 10.0,
+      "weight_transfer": 10.0
+    },
+    "status": "PASS",
+    "task_id": "T09"
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "runtime": "9a7846a01c47dc484ebfcebfc17f28ce4fe4a7ab",
+  "forester": {
+    "engine": "Godot 4.7.2",
+    "visibility_gated_geometry": {
+      "draw_work_and_stow_samples": 618,
+      "visible_samples": 546,
+      "visible_unintended_intersections": 0,
+      "samples_per_working_second": 120,
+      "driving_mitten_contacts": 546,
+      "two_handed_working_contacts": 372
+    },
+    "live_60_hz_contact": {
+      "chopping": {
+        "samples": 343,
+        "cycles": [
+          {
+            "attempt": 1,
+            "credited_seconds": [
+              0.9833
+            ],
+            "unrestricted_contact_seconds": [
+              0.9833,
+              1.0833,
+              1.1,
+              1.1167,
+              1.1333
+            ]
+          },
+          {
+            "attempt": 2,
+            "credited_seconds": [
+              0.9833
+            ],
+            "unrestricted_contact_seconds": [
+              0.9833,
+              1.1,
+              1.1333,
+              1.15,
+              1.1667
+            ]
+          },
+          {
+            "attempt": 3,
+            "credited_seconds": [
+              0.9833
+            ],
+            "unrestricted_contact_seconds": [
+              0.9833,
+              1.0,
+              1.1
+            ]
+          }
+        ],
+        "max_joint_step_m": {
+          "Palm.L": [
+            0.05389,
+            540,
+            1.7167,
+            "stow"
+          ],
+          "Palm.R": [
+            0.10056,
+            539,
+            1.7,
+            "stow"
+          ],
+          "Foot.L": [
+            0.003,
+            216,
+            -0.54,
+            "chop"
+          ],
+          "Foot.R": [
+            0.003,
+            216,
+            -0.54,
+            "chop"
+          ]
+        },
+        "max_joint_step_degrees": {
+          "Palm.L": [
+            14.06303,
+            542,
+            1.75,
+            "stow"
+          ],
+          "Palm.R": [
+            31.17026,
+            555,
+            1.9667,
+            "stow"
+          ],
+          "Foot.L": [
+            0.0,
+            558,
+            2.0167,
+            "stow"
+          ],
+          "Foot.R": [
+            0.0,
+            558,
+            2.0167,
+            "stow"
+          ]
+        }
+      },
+      "mining": {
+        "samples": 343,
+        "cycles": [
+          {
+            "attempt": 1,
+            "credited_seconds": [
+              0.85
+            ],
+            "unrestricted_contact_seconds": [
+              0.85,
+              1.0167,
+              1.15,
+              1.2167
+            ]
+          },
+          {
+            "attempt": 2,
+            "credited_seconds": [
+              0.85
+            ],
+            "unrestricted_contact_seconds": [
+              0.85,
+              1.0167,
+              1.15,
+              1.2167
+            ]
+          },
+          {
+            "attempt": 3,
+            "credited_seconds": [
+              0.85
+            ],
+            "unrestricted_contact_seconds": [
+              0.85,
+              1.0167,
+              1.15,
+              1.2167
+            ]
+          }
+        ],
+        "max_joint_step_m": {
+          "Palm.L": [
+            0.05499,
+            3397,
+            1.7167,
+            "stow"
+          ],
+          "Palm.R": [
+            0.06087,
+            3392,
+            1.6333,
+            "stow"
+          ],
+          "Foot.L": [
+            0.00022,
+            3092,
+            -0.2233,
+            "mine"
+          ],
+          "Foot.R": [
+            0.00022,
+            3092,
+            -0.2233,
+            "mine"
+          ]
+        },
+        "max_joint_step_degrees": {
+          "Palm.L": [
+            14.06225,
+            3399,
+            1.75,
+            "stow"
+          ],
+          "Palm.R": [
+            27.40359,
+            3412,
+            1.9667,
+            "stow"
+          ],
+          "Foot.L": [
+            0.0,
+            3415,
+            2.0167,
+            "stow"
+          ],
+          "Foot.R": [
+            0.0,
+            3415,
+            2.0167,
+            "stow"
+          ]
+        }
+      }
+    }
+  },
+  "accessibility": {
+    "passed": 95,
+    "total": 95
+  },
+  "resource_depletion_pickup_and_regrowth": {
+    "passed": 41,
+    "total": 41
+  },
+  "fuel_by_character": {
+    "1": {
+      "passed": 17,
+      "total": 17
+    },
+    "2": {
+      "passed": 17,
+      "total": 17
+    },
+    "3": {
+      "passed": 17,
+      "total": 17
+    },
+    "4": {
+      "passed": 17,
+      "total": 17
+    }
+  },
+  "worker_native_checks": {
+    "harvest": [
+      "paid helper physically rescued",
+      "hired survivor holds the same approved Meshy meshes as the player",
+      "real axe edge contacts on at least two different trees",
+      "real pick head contacts repeat across at least two stone-bank cycles",
+      "autonomous worker delivered recurring timber and stone to the warehouse",
+      "parked player supplied neither tool contact nor wallet receipts",
+      "worker stays live and transfers are valid",
+      "a cold ledger conserves the repeated work"
+    ],
+    "optional_companion": [
+      "paid helper physically rescued",
+      "old saves keep the original forester",
+      "Character 1 cannot occupy both roles",
+      "alternate player character is available",
+      "Character 1 can join the paid survivor slot",
+      "companion uses the immutable Character 1 mesh",
+      "appearance changes no actor, cargo, payment or work records",
+      "visible companion runs, works both real tools and deposits",
+      "companion gloves stay on approved tools with planted boots",
+      "live pivots preserve one planted boot",
+      "lead switch restores forester while remembering choice",
+      "returning to a different lead restores the same hire",
+      "cold reload restores the chosen lead and companion",
+      "reload conserves paid companion cargo and receipts",
+      "forester can be explicitly reselected"
+    ],
+    "hunt": [
+      "paid helper physically rescued",
+      "paid survivor proactively routes to prey",
+      "native carried axe sweep hits after proactive pursuit",
+      "defeated stag produces one four-bundle meat reward",
+      "real pickup packs the entire yield on its meat shelf",
+      "same native worker returns and stocks exactly four meat bundles",
+      "worker hunt credited no material to the distant player",
+      "actual moving stag sampled four rig hooves and left cloven prints",
+      "actual post-hunt save migration and conservation accept",
+      "cold state records the prey cooldown",
+      "native wildlife cooldown returned the same single prey alive"
+    ],
+    "jobs": 9
+  },
+  "fuel_custody": {
+    "passed": 10,
+    "total": 10
+  },
+  "dispatched_audio_bus": {
+    "accepted_hits": 2,
+    "drop_playbacks": 2,
+    "frames": 110592,
+    "invalid_cues": 0,
+    "metallic_contact_playbacks": 2,
+    "peak": 0.273610025644302
+  }
+}

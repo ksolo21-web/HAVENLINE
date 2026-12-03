@@ -1,0 +1,2103 @@
+{
+  "audio_driver": "Dummy",
+  "case": "fuel",
+  "end": {
+    "drawn": 93,
+    "physics": 186,
+    "process": 93
+  },
+  "events": [
+    {
+      "event": "swing",
+      "t": 0.167,
+      "x": 15.84,
+      "z": -12.1
+    },
+    {
+      "event": "step_snow",
+      "t": 0.45,
+      "x": 14.65,
+      "z": -12.26
+    },
+    {
+      "event": "step_snow",
+      "t": 0.633,
+      "x": 14.28,
+      "z": -11.88
+    },
+    {
+      "event": "pry_fuel",
+      "t": 1.133,
+      "x": 13.79,
+      "z": -12.1
+    },
+    {
+      "event": "swing",
+      "t": 1.15,
+      "x": 14.38,
+      "z": -12.1
+    },
+    {
+      "event": "step_snow",
+      "t": 1.3,
+      "x": 14.68,
+      "z": -11.97
+    },
+    {
+      "event": "drop_fuel",
+      "t": 1.433,
+      "x": 14.77,
+      "z": -11.79
+    },
+    {
+      "event": "pickup_full",
+      "t": 1.717,
+      "x": 15.43,
+      "z": -11.29
+    },
+    {
+      "event": "carry",
+      "t": 1.717,
+      "x": 15.43,
+      "z": -11.29
+    },
+    {
+      "event": "step_snow",
+      "t": 1.767,
+      "x": 15.87,
+      "z": -11.52
+    },
+    {
+      "event": "swing",
+      "t": 2.033,
+      "x": 15.83,
+      "z": -12.7
+    },
+    {
+      "event": "step_snow",
+      "t": 2.05,
+      "x": 15.58,
+      "z": -12.72
+    },
+    {
+      "event": "step_snow",
+      "t": 2.4,
+      "x": 14.86,
+      "z": -11.83
+    },
+    {
+      "event": "step_snow",
+      "t": 2.583,
+      "x": 16.02,
+      "z": -11.9
+    },
+    {
+      "event": "step_snow",
+      "t": 2.883,
+      "x": 15.84,
+      "z": -12.91
+    },
+    {
+      "event": "swing",
+      "t": 2.917,
+      "x": 15.78,
+      "z": -12.7
+    }
+  ],
+  "fuel_remaining": 9,
+  "mix_rate": 48000.0,
+  "movie_rate": 30,
+  "physics_rate": 60,
+  "scene": "res://field_opening.tscn",
+  "setup": {},
+  "start": {
+    "drawn": 5,
+    "physics": 11,
+    "process": 5
+  },
+  "states": [
+    {
+      "actor": [
+        15.8499994277954,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 5,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -11.4409999847412,
+          false
+        ],
+        "threat_score": [
+          true,
+          -10.0217113494873,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Gathering",
+      "output_muted": false,
+      "physics": 11,
+      "process": 5
+    },
+    {
+      "actor": [
+        15.7861108779907,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 7,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -8.46913051605225,
+          false
+        ],
+        "threat_score": [
+          true,
+          -11.9652118682861,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 15,
+      "process": 7
+    },
+    {
+      "actor": [
+        15.6199998855591,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 9,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -6.64100503921509,
+          false
+        ],
+        "threat_score": [
+          true,
+          -13.9331378936768,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 19,
+      "process": 9
+    },
+    {
+      "actor": [
+        15.3516664505005,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 11,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -5.41720628738403,
+          false
+        ],
+        "threat_score": [
+          true,
+          -15.9008407592773,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 23,
+      "process": 11
+    },
+    {
+      "actor": [
+        14.9811105728149,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 13,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -4.5518012046814,
+          false
+        ],
+        "threat_score": [
+          true,
+          -17.8682651519775,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 27,
+      "process": 13
+    },
+    {
+      "actor": [
+        14.6011095046997,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 15,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -3.9188027381897,
+          false
+        ],
+        "threat_score": [
+          true,
+          -19.8353385925293,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel · stop moving",
+      "output_muted": false,
+      "physics": 31,
+      "process": 15
+    },
+    {
+      "actor": [
+        14.4044427871704,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 17,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -3.44527888298035,
+          false
+        ],
+        "threat_score": [
+          true,
+          -21.8019714355469,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel · stop moving",
+      "output_muted": false,
+      "physics": 35,
+      "process": 17
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 19,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -3.08545422554016,
+          false
+        ],
+        "threat_score": [
+          true,
+          -23.7680549621582,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel",
+      "output_muted": false,
+      "physics": 39,
+      "process": 19
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 21,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -2.8089165687561,
+          false
+        ],
+        "threat_score": [
+          true,
+          -25.7334461212158,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel",
+      "output_muted": false,
+      "physics": 43,
+      "process": 21
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 23,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -2.59460258483887,
+          false
+        ],
+        "threat_score": [
+          true,
+          -27.6979732513428,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel",
+      "output_muted": false,
+      "physics": 47,
+      "process": 23
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 25,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -2.42746329307556,
+          false
+        ],
+        "threat_score": [
+          true,
+          -29.6614151000977,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel",
+      "output_muted": false,
+      "physics": 51,
+      "process": 25
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 27,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -2.29648852348328,
+          false
+        ],
+        "threat_score": [
+          true,
+          -31.623498916626,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel",
+      "output_muted": false,
+      "physics": 55,
+      "process": 27
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 29,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -2.19347381591797,
+          false
+        ],
+        "threat_score": [
+          true,
+          -33.5838813781738,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel",
+      "output_muted": false,
+      "physics": 59,
+      "process": 29
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 31,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -2.11221814155579,
+          false
+        ],
+        "threat_score": [
+          true,
+          -35.5421333312988,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel",
+      "output_muted": false,
+      "physics": 63,
+      "process": 31
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 33,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -2.04798245429993,
+          false
+        ],
+        "threat_score": [
+          true,
+          -37.4977188110352,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel",
+      "output_muted": false,
+      "physics": 67,
+      "process": 33
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 35,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.99711275100708,
+          false
+        ],
+        "threat_score": [
+          true,
+          -39.4499702453613,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel · stop moving",
+      "output_muted": false,
+      "physics": 71,
+      "process": 35
+    },
+    {
+      "actor": [
+        14.3794431686401,
+        0.0,
+        -12.1000003814697
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 37,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.95677244663239,
+          false
+        ],
+        "threat_score": [
+          true,
+          -41.3980522155762,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel · stop moving",
+      "output_muted": false,
+      "physics": 75,
+      "process": 37
+    },
+    {
+      "actor": [
+        14.3742980957031,
+        0.0,
+        -12.0964632034302
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 39,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.92474734783173,
+          false
+        ],
+        "threat_score": [
+          true,
+          -43.340934753418,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Salvage fuel · stop moving",
+      "output_muted": false,
+      "physics": 79,
+      "process": 39
+    },
+    {
+      "actor": [
+        14.3231801986694,
+        0.0,
+        -12.0296850204468
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 41,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.89930164813995,
+          false
+        ],
+        "threat_score": [
+          true,
+          -45.2773323059082,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 20 m",
+      "output_muted": false,
+      "physics": 83,
+      "process": 41
+    },
+    {
+      "actor": [
+        14.2752122879028,
+        0.0,
+        -11.8503875732422
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 0,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 43,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.87906992435455,
+          false
+        ],
+        "threat_score": [
+          true,
+          -47.2056579589844,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Gathering",
+      "output_muted": false,
+      "physics": 87,
+      "process": 43
+    },
+    {
+      "actor": [
+        14.3140707015991,
+        0.0,
+        -11.5770778656006
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 45,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.86297512054443,
+          false
+        ],
+        "threat_score": [
+          true,
+          -49.123950958252,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Gathering",
+      "output_muted": false,
+      "physics": 91,
+      "process": 45
+    },
+    {
+      "actor": [
+        14.5001049041748,
+        0.0,
+        -11.3069849014282
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 47,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.85016596317291,
+          false
+        ],
+        "threat_score": [
+          true,
+          -51.0298042297363,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Gathering",
+      "output_muted": false,
+      "physics": 95,
+      "process": 47
+    },
+    {
+      "actor": [
+        14.8462009429932,
+        0.0,
+        -11.1477460861206
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 49,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.83996820449829,
+          false
+        ],
+        "threat_score": [
+          true,
+          -52.9202842712402,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Gathering",
+      "output_muted": false,
+      "physics": 99,
+      "process": 49
+    },
+    {
+      "actor": [
+        15.251392364502,
+        0.0,
+        -11.1906824111938
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 51,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.83184719085693,
+          false
+        ],
+        "threat_score": [
+          true,
+          -54.7918281555176,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Gathering",
+      "output_muted": false,
+      "physics": 103,
+      "process": 51
+    },
+    {
+      "actor": [
+        15.5807580947876,
+        0.0,
+        -11.4380874633789
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 53,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.82537865638733,
+          false
+        ],
+        "threat_score": [
+          true,
+          -56.6401443481445,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Gathering",
+      "output_muted": false,
+      "physics": 107,
+      "process": 53
+    },
+    {
+      "actor": [
+        15.7520799636841,
+        0.0,
+        -11.8153162002563
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 55,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.82022559642792,
+          false
+        ],
+        "threat_score": [
+          true,
+          -58.4601364135742,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 111,
+      "process": 55
+    },
+    {
+      "actor": [
+        15.8756771087646,
+        0.0,
+        -12.1746549606323
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 57,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.81611979007721,
+          false
+        ],
+        "threat_score": [
+          true,
+          -60.2458000183105,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 115,
+      "process": 57
+    },
+    {
+      "actor": [
+        15.9314661026001,
+        0.0,
+        -12.4136219024658
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 59,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.8128479719162,
+          false
+        ],
+        "threat_score": [
+          true,
+          -61.9902038574219,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 119,
+      "process": 59
+    },
+    {
+      "actor": [
+        15.8640594482422,
+        0.0,
+        -12.6514148712158
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 61,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.81024062633514,
+          false
+        ],
+        "threat_score": [
+          true,
+          -63.6854782104492,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 123,
+      "process": 61
+    },
+    {
+      "actor": [
+        15.6839876174927,
+        0.0,
+        -12.8207149505615
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 63,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80816268920898,
+          false
+        ],
+        "threat_score": [
+          true,
+          -65.3229064941406,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 127,
+      "process": 63
+    },
+    {
+      "actor": [
+        15.4424238204956,
+        0.0,
+        -12.8733444213867
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 65,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80650651454926,
+          false
+        ],
+        "threat_score": [
+          true,
+          -66.8931503295898,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 131,
+      "process": 65
+    },
+    {
+      "actor": [
+        15.1981401443481,
+        0.0,
+        -12.7898035049438
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 67,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80518651008606,
+          false
+        ],
+        "threat_score": [
+          true,
+          -68.3865432739258,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 135,
+      "process": 67
+    },
+    {
+      "actor": [
+        15.0098123550415,
+        0.0,
+        -12.5659885406494
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 69,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80413436889648,
+          false
+        ],
+        "threat_score": [
+          true,
+          -69.793571472168,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 139,
+      "process": 69
+    },
+    {
+      "actor": [
+        14.9567260742188,
+        0.0,
+        -12.2386789321899
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 71,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80329573154449,
+          false
+        ],
+        "threat_score": [
+          true,
+          -71.10546875,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 143,
+      "process": 71
+    },
+    {
+      "actor": [
+        15.0898380279541,
+        0.0,
+        -11.9028177261353
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 73,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80262720584869,
+          false
+        ],
+        "threat_score": [
+          true,
+          -72.3148193359375,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 147,
+      "process": 73
+    },
+    {
+      "actor": [
+        15.3889513015747,
+        0.0,
+        -11.6729669570923
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 75,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80209422111511,
+          false
+        ],
+        "threat_score": [
+          true,
+          -73.4162063598633,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 151,
+      "process": 75
+    },
+    {
+      "actor": [
+        15.7631187438965,
+        0.0,
+        -11.628830909729
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 77,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80166935920715,
+          false
+        ],
+        "threat_score": [
+          true,
+          -74.4067001342773,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 155,
+      "process": 77
+    },
+    {
+      "actor": [
+        16.0825958251953,
+        0.0,
+        -11.7709293365479
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 79,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80133068561554,
+          false
+        ],
+        "threat_score": [
+          true,
+          -75.2861557006836,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 159,
+      "process": 79
+    },
+    {
+      "actor": [
+        16.2566013336182,
+        0.0,
+        -12.0183744430542
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 81,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.801060795784,
+          false
+        ],
+        "threat_score": [
+          true,
+          -76.0571975708008,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 163,
+      "process": 81
+    },
+    {
+      "actor": [
+        16.2756004333496,
+        0.0,
+        -12.2926816940308
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 83,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80084562301636,
+          false
+        ],
+        "threat_score": [
+          true,
+          -76.7249908447266,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 167,
+      "process": 83
+    },
+    {
+      "actor": [
+        16.1532497406006,
+        0.0,
+        -12.531756401062
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 85,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80067408084869,
+          false
+        ],
+        "threat_score": [
+          true,
+          -77.296760559082,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 171,
+      "process": 85
+    },
+    {
+      "actor": [
+        15.9221525192261,
+        0.0,
+        -12.6755809783936
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 87,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80053734779358,
+          false
+        ],
+        "threat_score": [
+          true,
+          -77.7811584472656,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 175,
+      "process": 87
+    },
+    {
+      "actor": [
+        15.6409683227539,
+        0.0,
+        -12.680118560791
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 89,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80042839050293,
+          false
+        ],
+        "threat_score": [
+          true,
+          -78.1876525878906,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 22 m",
+      "output_muted": false,
+      "physics": 179,
+      "process": 89
+    },
+    {
+      "actor": [
+        15.3874711990356,
+        0.0,
+        -12.5336380004883
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 91,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80034148693085,
+          false
+        ],
+        "threat_score": [
+          true,
+          -78.5259094238281,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 183,
+      "process": 91
+    },
+    {
+      "actor": [
+        15.2632436752319,
+        0.0,
+        -12.3420486450195
+      ],
+      "carry": {
+        "coal": 0,
+        "fuel": 1,
+        "meat": 0,
+        "metal": 0,
+        "slate": 0,
+        "stone": 0,
+        "wood": 0
+      },
+      "drawn": 93,
+      "hp": 30,
+      "music": {
+        "camp_score": [
+          true,
+          -80.0,
+          false
+        ],
+        "field_score": [
+          true,
+          -1.80027222633362,
+          false
+        ],
+        "threat_score": [
+          true,
+          -78.8053283691406,
+          false
+        ]
+      },
+      "music_muted": false,
+      "normal_camera": true,
+      "objective": "Build hearth · 200 wood  ← 21 m",
+      "output_muted": false,
+      "physics": 186,
+      "process": 93
+    }
+  ],
+  "voices": [
+    {
+      "allocated_voice": 0,
+      "cue": "approach",
+      "drawn": 1,
+      "game_audio_clock": 0.025,
+      "physics": 2,
+      "process": 1
+    },
+    {
+      "allocated_voice": 1,
+      "cue": "swing",
+      "drawn": 5,
+      "game_audio_clock": 0.159166666666667,
+      "physics": 11,
+      "process": 5
+    },
+    {
+      "allocated_voice": 1,
+      "cue": "step_snow",
+      "drawn": 14,
+      "game_audio_clock": 0.458333333333333,
+      "physics": 28,
+      "process": 14
+    },
+    {
+      "allocated_voice": 2,
+      "cue": "step_snow",
+      "drawn": 19,
+      "game_audio_clock": 0.625,
+      "physics": 39,
+      "process": 19
+    },
+    {
+      "allocated_voice": 0,
+      "cue": "pry_fuel",
+      "drawn": 34,
+      "game_audio_clock": 1.125,
+      "physics": 69,
+      "process": 34
+    },
+    {
+      "allocated_voice": 1,
+      "cue": "swing",
+      "drawn": 35,
+      "game_audio_clock": 1.15833333333333,
+      "physics": 70,
+      "process": 35
+    },
+    {
+      "allocated_voice": 2,
+      "cue": "step_snow",
+      "drawn": 39,
+      "game_audio_clock": 1.29166666666667,
+      "physics": 79,
+      "process": 39
+    },
+    {
+      "allocated_voice": 3,
+      "cue": "drop_fuel",
+      "drawn": 43,
+      "game_audio_clock": 1.425,
+      "physics": 87,
+      "process": 43
+    },
+    {
+      "allocated_voice": 0,
+      "cue": "pickup_full",
+      "drawn": 52,
+      "game_audio_clock": 1.725,
+      "physics": 104,
+      "process": 52
+    },
+    {
+      "allocated_voice": 1,
+      "cue": "carry",
+      "drawn": 52,
+      "game_audio_clock": 1.725,
+      "physics": 104,
+      "process": 52
+    },
+    {
+      "allocated_voice": 2,
+      "cue": "step_snow",
+      "drawn": 53,
+      "game_audio_clock": 1.75833333333334,
+      "physics": 107,
+      "process": 53
+    },
+    {
+      "allocated_voice": 1,
+      "cue": "swing",
+      "drawn": 61,
+      "game_audio_clock": 2.025,
+      "physics": 123,
+      "process": 61
+    },
+    {
+      "allocated_voice": 3,
+      "cue": "step_snow",
+      "drawn": 62,
+      "game_audio_clock": 2.05833333333334,
+      "physics": 124,
+      "process": 62
+    },
+    {
+      "allocated_voice": 0,
+      "cue": "step_snow",
+      "drawn": 72,
+      "game_audio_clock": 2.39166666666667,
+      "physics": 145,
+      "process": 72
+    },
+    {
+      "allocated_voice": 1,
+      "cue": "step_snow",
+      "drawn": 78,
+      "game_audio_clock": 2.59166666666667,
+      "physics": 156,
+      "process": 78
+    },
+    {
+      "allocated_voice": 0,
+      "cue": "step_snow",
+      "drawn": 87,
+      "game_audio_clock": 2.89166666666667,
+      "physics": 174,
+      "process": 87
+    },
+    {
+      "allocated_voice": 1,
+      "cue": "swing",
+      "drawn": 88,
+      "game_audio_clock": 2.925,
+      "physics": 176,
+      "process": 88
+    }
+  ]
+}

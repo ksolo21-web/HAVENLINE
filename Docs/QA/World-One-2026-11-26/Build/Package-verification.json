@@ -1,0 +1,157 @@
+{
+  "source_commit": "e978a44b1b112bb598f9ec1724b3616ec80e6970",
+  "scene": "res://field_opening.tscn",
+  "manifest_sha256": "c648569813e348666351bcd6406c23bf259b6b01c5a037e5f8a4607c62423974",
+  "reviewed_source_files_verified_by_prepare": 220,
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "deliverables": {
+    "Havenline-World-One-Linux-x86_64.tar.gz": {
+      "sha256": "0dfcbf6bf6eacb4579b5d645a6a59e64c9a1efa98c4ea5c9eabf83280a8c8753",
+      "bytes": 147678273
+    },
+    "Havenline-World-One-Android-arm64-debug.apk": {
+      "sha256": "2c3789197a166e0de61c4806baf02622ad9ef5d27c0463199f3da72298765575",
+      "bytes": 148829662
+    },
+    "Havenline-World-One-Godot-Source.zip": {
+      "sha256": "ec3dbd83af3e0cf8413321c16c80e1c86e3d85f4ac641a9a41538921ff246377",
+      "bytes": 77694522
+    }
+  },
+  "editor_source": {
+    "archive": "Havenline-World-One-Godot-Source.zip",
+    "project_root": "HavenlineLevel1/project.godot",
+    "manifested_files": 220,
+    "additional_files": [
+      "export_presets.cfg",
+      "export-artwork/field-icon-mono.png"
+    ],
+    "verification": "all 222 file entries read back and hashed; ZIP CRCs passed"
+  },
+  "linux": {
+    "format": "ELF x86_64 release, embedded Godot PCK",
+    "binary_sha256": "4fd3e5484059395ec98caa2ed62062dce1af5f54548cec900d45ca1cb136eaac",
+    "archive_check": "single executable, mode preserved, extracted-file digest equals tested executable",
+    "native_headless_start": "passed",
+    "headless_startup_exit_warnings": [],
+    "window_warnings": [
+      "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver."
+    ],
+    "game_window": "passed",
+    "normal_window_close": "WM_DELETE_WINDOW sent to the packaged game; exit code 0",
+    "saved_in_isolated_test_profile": true,
+    "window_image": {
+      "path": "Linux-packaged-opening.jpg",
+      "size": [
+        960,
+        540
+      ],
+      "sha256": "2c7db1d8df05b159d7c9f1f8e4d5a22cefb6cb6bd8fd091a3b9c36f3b50aaa16"
+    },
+    "renderer": [
+      "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)"
+    ],
+    "packed_probe": {
+      "checks": {
+        "assets/field/meat.glb": true,
+        "assets/field/stone.glb": true,
+        "assets/field/wood.glb": true,
+        "assets/field_camp/snowbound_gate_leaf.obj": true,
+        "assets/field_camp/snowbound_palisade.obj": true,
+        "assets/field_camp/snowbound_sliding_bolt.obj": true,
+        "assets/field_world/eastern_watchtower.glb": true,
+        "assets/field_world/snow_print.gdshader": true,
+        "assets/field_world/snow_prints.png": true,
+        "assets/field_world/tower_bolt.glb": true,
+        "audio samples and score in pack": true,
+        "default World One scene": true,
+        "earned purchase order in initial level": true,
+        "final bound storage slot at high balance": true,
+        "final representative stock geometry counts": true,
+        "five-second source cooldown": true,
+        "installed camp storehouse and typed bays": true,
+        "large carried balance retained with bounded visible cargo": true,
+        "native World One profile under isolated XDG": true,
+        "streamed 1024 metre field": true,
+        "three expansion geometries and two gates": true,
+        "world sources and encounter controller": true
+      },
+      "facts": {
+        "active_chunks": 9,
+        "music_and_ambience_loops": 5,
+        "scene": "res://field_opening.tscn",
+        "sound_effects": 52,
+        "storage_directory": "/tmp/hvn-world-release/session-e978a44b/data/Havenline-World-One-Review/world-one",
+        "surface_metres": 1024.0
+      }
+    }
+  },
+  "android": {
+    "package": "com.havenline.worldonereview",
+    "name": "Havenline · World One",
+    "template": "Godot debug review package",
+    "signed": true,
+    "certificate_sha256": "b605f0903414da28ac8b22001a1ba62ea3b2d2a61a0321f46e60a04eacaac938",
+    "signature_verification": [
+      "Verified using v1 scheme (JAR signing): false",
+      "Verified using v2 scheme (APK Signature Scheme v2): true",
+      "Verified using v3 scheme (APK Signature Scheme v3): true",
+      "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+      "Verified using v4 scheme (APK Signature Scheme v4): false"
+    ],
+    "version_name": "0.1.0-world-one-review",
+    "abi": [
+      "arm64-v8a"
+    ],
+    "launch_activity": "com.godot.game.GodotAppLauncher",
+    "archive_crc32": "all entries pass",
+    "archive_alignment": "zipalign -c -P 16 -v 4 passed",
+    "permissions": [],
+    "critical_imports": {
+      "field_camp/snowbound_palisade.obj": [
+        "assets/.godot/imported/snowbound_palisade.obj-3790019fbe7ecc42c5ad5090a13b8924.mesh"
+      ],
+      "field_camp/snowbound_gate_leaf.obj": [
+        "assets/.godot/imported/snowbound_gate_leaf.obj-efbdd086679e24efb48c72f2d96ece52.mesh"
+      ],
+      "field_camp/snowbound_sliding_bolt.obj": [
+        "assets/.godot/imported/snowbound_sliding_bolt.obj-d473a152a6deeb149bcd3d59ea6a4091.mesh"
+      ],
+      "field_world/eastern_watchtower.glb": [
+        "assets/.godot/imported/eastern_watchtower.glb-e324e382970ace676230378acea3aa7d.scn"
+      ],
+      "storage_house/camp_storehouse.glb": [
+        "assets/.godot/imported/camp_storehouse.glb-31a2755f93dbbc2082329839dee98bb7.scn"
+      ],
+      "field_world/snow_prints.png": [
+        "assets/.godot/imported/snow_prints.png-87d3a480bf895b4dece18d05f9c28781.ctex"
+      ],
+      "field/hostile_wolf.glb": [
+        "assets/.godot/imported/hostile_wolf.glb-7fb2376bee7547271293257c2a77dee8.scn"
+      ],
+      "audio/gate_latch.wav": [
+        "assets/.godot/imported/gate_latch.wav-00bd2f79d3dce5f74374b832db6cb102.sample"
+      ]
+    },
+    "physical_handset_runtime": "unverified; no device attached"
+  },
+  "reproduce": [
+    "python prepare.py /path/to/HAVENLINE /new/empty/project",
+    "godot --headless --editor --path /new/empty/project --import",
+    "godot --headless --path /new/empty/project --export-release \"Linux World One Review\" /output/Havenline-World-One.x86_64",
+    "godot --headless --path /new/empty/project --export-debug \"Android World One Review\" /output/Havenline-World-One-Android-arm64-debug.apk",
+    "sha256sum -c Package-SHA256SUMS.txt",
+    "apksigner verify --verbose --print-certs Havenline-World-One-Android-arm64-debug.apk",
+    "zipalign -c -P 16 -v 4 Havenline-World-One-Android-arm64-debug.apk"
+  ],
+  "reproduction_note": "A rebuilt APK may have a different archive digest or signing certificate, depending on the local signing key, timestamps and exporter. The supplied checksums identify these tested binaries.",
+  "storehouse_atlas_proof": {
+    "frozen_glb_sha256": "77a997ce275175cd8b26f96203b8aaabda720ba9a6d9bd4fc2ae56be993bd2b1",
+    "embedded_atlas_equals_importer_input": true,
+    "embedded_jpeg_sha256": "020be4e83ac3470efd6cf917a1a50403915bcf0d02e2bef60e0d936f8cf0a447",
+    "android_compiled_assets_identical_to_verified_import": {
+      "assets/storage_house/camp_storehouse.glb": "caaf9cd60bcf95e6df8346d407ae03888984e1e4acd8d3362b7324b5bea6911c",
+      "assets/storage_house/camp_storehouse_0.jpg": "ca7c4e883073335d24a4692b81cacd45b8c82f5336de1f3f71707a0ea1d25cb1"
+    }
+  }
+}

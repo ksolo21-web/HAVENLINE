@@ -1,0 +1,200 @@
+{
+  "cues": [
+    {
+      "clock": 0.0166666666666667,
+      "event": "gate",
+      "time_ms": 141,
+      "voice": 4
+    },
+    {
+      "clock": 0.0166666666666667,
+      "event": "approach",
+      "time_ms": 142,
+      "voice": 5
+    },
+    {
+      "clock": 0.6,
+      "event": "step_snow",
+      "time_ms": 1043,
+      "voice": 0
+    },
+    {
+      "clock": 0.683333333333334,
+      "event": "gate_latch",
+      "time_ms": 1140,
+      "voice": 1
+    },
+    {
+      "clock": 0.766666666666667,
+      "event": "step_snow",
+      "time_ms": 1243,
+      "voice": 2
+    },
+    {
+      "clock": 0.933333333333335,
+      "event": "gate",
+      "time_ms": 1437,
+      "voice": 0
+    },
+    {
+      "clock": 1.28333333333333,
+      "event": "pry_fuel",
+      "time_ms": 1854,
+      "voice": 1
+    },
+    {
+      "clock": 1.58333333333333,
+      "event": "drop_fuel",
+      "time_ms": 2221,
+      "voice": 0
+    },
+    {
+      "clock": 1.6,
+      "event": "gate_latch",
+      "time_ms": 2246,
+      "voice": 1
+    },
+    {
+      "clock": 1.81666666666667,
+      "event": "swing",
+      "time_ms": 2498,
+      "voice": 2
+    },
+    {
+      "clock": 1.86666666666666,
+      "event": "pickup_full",
+      "time_ms": 2559,
+      "voice": 1
+    },
+    {
+      "clock": 1.86666666666666,
+      "event": "carry",
+      "time_ms": 2559,
+      "voice": 3
+    },
+    {
+      "clock": 1.96666666666666,
+      "event": "step_snow",
+      "time_ms": 2687,
+      "voice": 0
+    },
+    {
+      "clock": 2.31666666666666,
+      "event": "step_snow",
+      "time_ms": 3137,
+      "voice": 0
+    },
+    {
+      "clock": 2.63333333333333,
+      "event": "step_snow",
+      "time_ms": 3505,
+      "voice": 0
+    },
+    {
+      "clock": 2.7,
+      "event": "swing",
+      "time_ms": 3584,
+      "voice": 1
+    },
+    {
+      "clock": 2.83333333333333,
+      "event": "step_camp",
+      "time_ms": 3741,
+      "voice": 2
+    },
+    {
+      "clock": 3.06666666666666,
+      "event": "gate",
+      "time_ms": 4095,
+      "voice": 0
+    },
+    {
+      "clock": 3.13333333333333,
+      "event": "step_camp",
+      "time_ms": 4168,
+      "voice": 1
+    },
+    {
+      "clock": 3.44999999999999,
+      "event": "step_camp",
+      "time_ms": 4532,
+      "voice": 1
+    },
+    {
+      "clock": 3.66666666666666,
+      "event": "deposit_fuel",
+      "time_ms": 4784,
+      "voice": 0
+    }
+  ],
+  "discarded": 0,
+  "game_events": [
+    {
+      "event": "pry_fuel",
+      "t": 1.283,
+      "x": 13.79,
+      "z": -12.1
+    },
+    {
+      "event": "drop_fuel",
+      "t": 1.583,
+      "x": 14.77,
+      "z": -11.79
+    },
+    {
+      "event": "pickup_full",
+      "t": 1.867,
+      "x": 14.38,
+      "z": -12.1
+    },
+    {
+      "event": "deposit_fuel",
+      "t": 3.667,
+      "x": -1.9,
+      "z": -3.2
+    }
+  ],
+  "hz": 44100.0,
+  "phase_checks": {
+    "4": {
+      "complete_cycle": true,
+      "interrupted_before_contact": true,
+      "one_contact": true,
+      "returned_to_orbit": true
+    },
+    "warehouse": {
+      "one_can_on_shelf": true,
+      "one_earned_can": true,
+      "pack_emptied": true
+    }
+  },
+  "samples": 233472,
+  "audio_sha256": "8870266182ce218a313546813c8bd5c2f4898ab829a3e37d25010934216b2542",
+  "fixture_sha256": "5835834c7558182d70aaf77821b4845588044db9f7fcee900c630449f0e96129",
+  "format": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "opus",
+        "sample_rate": "48000",
+        "channels": 2
+      }
+    ],
+    "format": {
+      "duration": "5.300667"
+    }
+  },
+  "gameplay_base": "eed0c820",
+  "candidate_commit": "dc44fa812697ed3dce3eb306e75b2f61e3b0fcc1",
+  "production_inputs": {
+    "field_audio.gd": "85c0e5de5b5cb2fd86375b82455fdb08a4f88177d7b8d272f72a169dd74dc307",
+    "field_fuel_salvage.gd": "a464e8cf65bf1ecb1eb5d7b8d788201e23b3e22d2e1447e2c08ab7e0947a9641",
+    "assets/fuel_salvage/pry.glb": "0c3c99f48009837bb34bd1295d693e53ae150afa42a33fa84fc2005fd7383412",
+    "assets/audio/drop_fuel.wav": "e76e8348502ad71c93c50c34ddcd02485f4ecaf4feb38760b228c758b43c6844",
+    "assets/audio/deposit_fuel.wav": "69faeac68d07d989c46a2e2d5d1e6eb3dc93b6badf66faa4eee974ad80b8ec1e",
+    "assets/audio/pry_fuel.wav": "c2b4741d397762bc9716f9d5cc5381be1cdc9437278eddf236755272a423a417"
+  },
+  "patched_field_audio_git_blob": "e231d0b9f01a5d7892cc138663db62955197b39f",
+  "listening_status": "PCM captured from the live field bus; subjective listening not evaluated here"
+}

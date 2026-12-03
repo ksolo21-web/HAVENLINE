@@ -1,0 +1,122 @@
+{
+  "schema": "havenline.level.v2",
+  "world_id": "world_01",
+  "local_level": 10,
+  "campaign_ordinal": 10,
+  "goal": "Fuel depot and cargo apron",
+  "bill_bundles": {
+    "wood": 158,
+    "stone": 115,
+    "meat": 40,
+    "planks": 24,
+    "blocks": 16
+  },
+  "start_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": true,
+    "truck": false
+  },
+  "end_state": {
+    "axes": 7,
+    "survivors": 2,
+    "watchtower_built": true,
+    "tower_level": 1,
+    "expansion_2": true,
+    "meal_conveyor": true,
+    "supply_conveyors": true,
+    "truck": false
+  },
+  "customer_demands": 5,
+  "order_sizes_frozen": [
+    2,
+    2,
+    2,
+    2,
+    1
+  ],
+  "demand_arrival_s": 70.0,
+  "raid": {
+    "raiders_incl_alphas": 3,
+    "alphas": 1,
+    "gate_hp": 26,
+    "armed_at_start": true,
+    "arms_when": "already armed",
+    "test_fixture": {
+      "force_warning_at_s": 120,
+      "warning_s": 300,
+      "seed": 113010
+    }
+  },
+  "minutes": {
+    "model": 20.8,
+    "p50": 20.3,
+    "p90": 20.8,
+    "max_allowed": 41.6
+  },
+  "prerequisites": [
+    "W1-L09 complete"
+  ],
+  "unlocks": [],
+  "acceptance_test": {
+    "headless": "HavenlineLevel1/tests/qa_w1_l10_level.gd (TO-BUILD)",
+    "fold7": "AT-W1-L10-F7 in Docs/Design/L1-10-level-spec.md",
+    "fixture": "HavenlineLevel1/tests/fixtures/w1_l10_start_v18.json (TO-BUILD)"
+  },
+  "pad_anchors": {},
+  "offers": [
+    {
+      "id": "L10_project_1",
+      "title": "Camp works order 1 (level-up pad)",
+      "bill": {
+        "wood": 79,
+        "stone": 58,
+        "meat": 20,
+        "planks": 12,
+        "blocks": 8
+      },
+      "prerequisites": [],
+      "unlock_level": 10,
+      "visible_piece": {
+        "id": "fuel_canister_rack",
+        "description": "fuel canister rack by the depot",
+        "art": "REUSE station_kit 'fuel_canister'"
+      },
+      "station_kit": [
+        "fuel_canister"
+      ]
+    },
+    {
+      "id": "L10_project_2",
+      "title": "Camp works order 2 (level-up pad)",
+      "bill": {
+        "wood": 79,
+        "stone": 57,
+        "meat": 20,
+        "planks": 12,
+        "blocks": 8
+      },
+      "prerequisites": [],
+      "unlock_level": 10,
+      "visible_piece": {
+        "id": "truck_apron_crates",
+        "description": "cleared cargo apron with crates (future garage site, L27)",
+        "art": "REUSE station_kit 'cargo_crate'"
+      },
+      "station_kit": [
+        "cargo_crate"
+      ]
+    }
+  ],
+  "exit_requires": {
+    "paid": [
+      "L10_project_1",
+      "L10_project_2"
+    ],
+    "state": []
+  }
+}
