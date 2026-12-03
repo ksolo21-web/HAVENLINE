@@ -101,8 +101,9 @@ func _check_step(id: String) -> void:
 	var line: String = Guide.PROMPTS[id]
 	require(game.tutorial.active_step == id and hud.tutorial_prompt.visible and hud.tutorial_prompt.text == line, "HUD presents " + id)
 	if variant == "captions":
-		var visible_caption: bool = is_instance_valid(hud.event_caption) and hud.event_caption.visible and hud.event_caption.text == line and hud.event_caption.accessibility_name == line
-		if require(visible_caption, "live-region caption presents " + id): captions_seen[id] = true
+		var live_caption: bool = hud.tutorial_prompt.accessibility_live == AccessibilityServer.LIVE_POLITE
+		if require(live_caption and hud.tutorial_prompt.accessibility_name == line, "live-region caption presents " + id):
+			captions_seen[id] = true
 
 func _move_from_start() -> void:
 	for tick in 2: await process_frame
@@ -127,6 +128,14 @@ func _move_from_start() -> void:
 	game.set_physics_process(false)
 	_check_step("tree")
 	require(game.tutorial.target == game.resource_tree, "chopping cue highlights the starter pine")
+	if variant == "captions":
+		var hud = game.opening_hud
+		var concurrent_caption := "Another gameplay event"
+		hud.show_event_caption(concurrent_caption)
+		_check_step("tree")
+		require(hud.event_caption.visible and hud.event_caption.text == concurrent_caption and
+			hud.event_caption.accessibility_live == AccessibilityServer.LIVE_POLITE,
+			"gameplay captions and tutorial announcements stay available together")
 
 func _pay(id: String) -> void:
 	if guided:

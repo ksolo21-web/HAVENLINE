@@ -158,7 +158,7 @@ func _present(step: String, node: Node = null) -> void:
 	if step != active_step:
 		active_step = step
 		guide_presented = guide_presented or not step.is_empty()
-		hud.set_tutorial_prompt(PROMPTS.get(step, ""))
+		hud.set_tutorial_prompt(PROMPTS.get(step, ""), world.access.values.captions)
 	target = node
 	var line: String = PROMPTS.get(step, "") if world.access.values.captions else ""
 	if line != caption:
