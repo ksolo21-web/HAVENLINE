@@ -12,6 +12,7 @@ const FieldEnemy = preload("res://field_enemy.gd")
 const FieldAudio = preload("res://field_audio.gd")
 var access: = preload("res://field_accessibility.gd").new()
 const FieldSave = preload("res://field_save.gd")
+const FieldTutorial = preload("res://field_tutorial.gd")
 const SaveScheduler = FieldSave.SaveScheduler
 const Tuning = preload("res://field_progression.gd")
 
@@ -98,6 +99,7 @@ var current_music: = ""
 var camp_entry_until: = -1.0
 var world_map
 var field_camera = preload("res://field_camera.gd").new()
+var tutorial := FieldTutorial.new()
 
 func follow_camera(dt: float) -> void :
 	if world_map and world_map.expanded: return
@@ -323,6 +325,8 @@ func _ready() -> void :
 	forest.install.call_deferred(self)
 	character_kit.set_count(inventory.equipped_axes())
 	_refresh_field()
+	add_child(tutorial)
+	tutorial.install(self)
 	world_landscape = load("res://world_landscape.gd").new()
 	add_child(world_landscape)
 	world_landscape.install.call_deferred(self)
@@ -492,6 +496,9 @@ func _input(event: InputEvent) -> void :
 
 		if not (event is InputEventKey and event.keycode in [KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]):
 			get_viewport().set_input_as_handled()
+		return
+	if tutorial.is_inside_tree() and tutorial.handle_touch(event):
+		get_viewport().set_input_as_handled()
 		return
 	if field_ready and opening_hud.camp_dock.tab == "Accessibility":
 		if opening_hud.camp_dock.handle(event) or event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouse or event is InputEventKey:
@@ -1169,7 +1176,10 @@ func _apply_crowd_ranges() -> void :
 			if is_instance_valid(node): FieldArt.Warmup.apply_crowd_range(node)
 
 func _capture_save() -> Dictionary:
-	if field_ready: inventory.world_state = lifecycle.snapshot()
+	if field_ready:
+		var tutorial_finished: bool = inventory.world_state.get(FieldTutorial.FINISHED_KEY, false) == true
+		inventory.world_state = lifecycle.snapshot()
+		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 	return {"costs": inventory.configured_costs.duplicate(true), "state": inventory.snapshot().duplicate(true)}
 
 func _save_outcome(outcome: Dictionary) -> void :
