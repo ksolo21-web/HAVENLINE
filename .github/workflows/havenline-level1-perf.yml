@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-          fetch-depth: 2
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           sparse-checkout: |
             HavenlineLevel1
             tools/havenline/perf
@@ -54,10 +54,11 @@ jobs:
         id: registry
         env:
           MANUAL_BASE_SHA: ${{ inputs.base_sha }}
+          PULL_REQUEST_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            base_sha=$(git rev-parse HEAD^1)
+            base_sha=$PULL_REQUEST_BASE_SHA
           else
             base_sha=$MANUAL_BASE_SHA
           fi
@@ -106,6 +107,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           sparse-checkout: |
             HavenlineLevel1
             tools/havenline/perf
