@@ -2,7 +2,9 @@ extends SceneTree
 ## Fork an earned in-transit receipt into normal delivery and a blocked loading bay.
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 const Save = preload("res://field_save.gd")
+const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
 const SELF := "res://tests/qa_worker_supply.gd"
+const WORKSHOP := ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","camp_cooker","saw_bench","quarry_drill","watchtower","orbit_upgrade"]
 var game
 var failures: Array[String] = []
 var checked := 0
@@ -14,13 +16,8 @@ func check(condition: bool, label: String) -> void:
 	checked += 1
 	if not condition: failures.append(label)
 
-func fund(id: String) -> void:
-	for kind: String in game.inventory.remaining(id):
-		for i in int(game.inventory.remaining(id)[kind]):
-			check(game.inventory.collect("supply-%s-%s-%d" % [id,kind,i],kind) and game.inventory.payment(id,kind,false),"fund "+id)
-
 func pickup() -> void:
-	for id in ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","camp_cooker","saw_bench","quarry_drill","watchtower","orbit_upgrade"]: fund(id)
+	check(WORKSHOP.all(func(id): return game.inventory.complete(id)),"historical paid workstations are available")
 	game._apply_hearth(true,false)
 	for i in game.inventory.survivor_cost: game.inventory.collect("supply-rescue-%d"%i,"wood")
 	game.inventory.carried.wood -= game.inventory.survivor_cost
@@ -80,7 +77,7 @@ func delivery(full: bool) -> void:
 	check(reached_input and entered_bay and lane_clear,"real survivor carried stone around the house to drill")
 	check(journal.worker_supply=="","in-transit receipt clears once")
 	var restored = game.Inventory.new()
-	check(restored.configure(game.inventory.costs) and restored.restore(game.inventory.snapshot()),"all material conserved after delivery")
+	check(restored.configure(game.inventory.configured_costs) and restored.restore(game.inventory.snapshot()),"all material conserved after delivery")
 	if full:
 		check(worker.actor.position.distance_to(game.depot.apron.global_position)<.04,"full hopper sends survivor back to the loading door")
 		check(game.inventory.stored.stone==1 and journal.hoppers.stone==4,"full hopper returns exactly one stone to shelf")
@@ -108,6 +105,11 @@ func run() -> void:
 		return
 	var guard = Save.Profile.new()
 	if not guard.configure(args):
+		quit(2)
+		return
+	# #137 locks new quarry and tower purchases until L2. An existing owner
+	# isolates the unaided stone-portering and blocked-hopper receipt paths.
+	if mode=="pickup" and not WorkshopProfile.install_legacy_start(args,WORKSHOP):
 		quit(2)
 		return
 	game = load("res://field_opening.tscn").instantiate()

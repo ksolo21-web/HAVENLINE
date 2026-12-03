@@ -2,6 +2,8 @@ extends SceneTree
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 const Save = preload("res://field_save.gd")
 const SELF := "res://tests/qa_worker_jobs.gd"
+const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
+const WORKER_CAMP := ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","camp_cooker","saw_bench","quarry_drill","watchtower","orbit_upgrade"]
 var game
 var worker
 var errors := PackedStringArray()
@@ -22,17 +24,18 @@ func check(ok: bool, label: String) -> void:
 
 func setup_camp(leave_tower := false) -> void:
 	var book = game.inventory
-	for id: String in ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","camp_cooker","saw_bench","quarry_drill","watchtower","orbit_upgrade"]:
+	for id: String in WORKER_CAMP:
 		if leave_tower and id == "watchtower": continue
 		for kind: String in book.remaining(id):
 			for i in int(book.remaining(id)[kind]):
 				book.collect("buy-%s-%s-%d"%[id,kind,i],kind)
 				book.payment(id,kind,false)
 	game._apply_hearth(true,false)
-	for i in book.survivor_cost: book.collect("rescue-wood-%d"%i,"wood")
-	book.carried.wood -= book.survivor_cost
-	book.settlement.survivor_wood = book.survivor_cost
-	book.settlement.survivor_paid = true
+	if not book.settlement.survivor_paid:
+		for i in book.survivor_cost: book.collect("rescue-wood-%d"%i,"wood")
+		book.carried.wood -= book.survivor_cost
+		book.settlement.survivor_wood = book.survivor_cost
+		book.settlement.survivor_paid = true
 	game.actor.position = worker.RESCUE
 	worker.advance(1./60.)
 	check(book.settlement.rescued,"paid helper physically rescued")
@@ -207,6 +210,11 @@ func test_stored_meal() -> void:
 	var b=game.inventory
 	var j:Dictionary=b.settlement
 	var belt=game.settlement_loop.conveyors
+	var stock_before: int = j.counter_stock
+	var cooked_before: int = j.cooked
+	var served_before: int = j.served
+	var sold_before: int = j.market.sold.meal
+	var two_orders: Array = game.Progress.Levels.by_ordinal(7).order_sizes_frozen().slice(0,2)
 	belt.frame_clock = func(): return roundi(timelapsed * 60.)
 	# Start a genuine porter trip before installing the kitchen connection.
 	worker.actor.global_position=worker._shelf_apron()
@@ -219,21 +227,24 @@ func test_stored_meal() -> void:
 	game._finish_purchase(game.Progress.FOOD_LINE)
 	game.counter.set_active(true,int(j.served))
 	game.counter.arrival_clock=180.
+	j.campaign.next_order_in=180.
 	worker.advance(1./60.)
 	check(j.worker_supply.is_empty() or worker.phase=="supply_return","new connection recalls the existing porter supply to its own shelf")
 	var manual_cooker_trip:=false
 	for i in 2600:
 		tick(1./60.)
 		manual_cooker_trip=manual_cooker_trip or worker.phase=="meal_collect" or j.worker_supply=="meat" and worker.phase in ["supply_out","supply_unload"]
-		if j.counter_stock==2 or game.persist_blocked:break
+		if j.counter_stock==stock_before+2 or game.persist_blocked:break
 	check(not manual_cooker_trip and j.worker_supply.is_empty() and j.worker_meal==0,"rescued worker ceded paid cooking and unloading to automation")
-	check(j.counter_stock==2 and j.cooked==2 and j.served==0 and game.counter.queue.is_empty(),"existing two portions move through kitchen into the empty service buffer")
+	check(j.counter_stock==stock_before+2 and j.cooked==cooked_before+2 and j.served==served_before and game.counter.queue.is_empty(),"existing two portions move through kitchen into the service buffer")
 	check(not worker._can_fetch_meal(),"paid food line keeps its warehouse dispatch separate from the forester")
 	game.counter.arrival_clock=0.
-	for i in 2400:
+	j.campaign.next_order_in=0.
+	for i in 60*160:
 		tick(1./60.)
-		if j.served>=2:break
-	check(j.served==2 and j.worker_meal==0 and j.counter_stock==0,"two genuine customers paid once after unattended stock arrived")
+		if j.served>=served_before+2:break
+	var sold: int = int(two_orders[0]) + int(two_orders[1])
+	check(j.served==served_before+2 and j.worker_meal==0 and j.market.sold.meal==sold_before+sold and j.counter_stock==stock_before+2-sold,"two genuine customers paid once after unattended stock arrived")
 	var copy=game.Inventory.new()
 	check(not game.persist_blocked and copy.configure(b.configured_costs) and copy.restore(b.snapshot()),"stored-meal service conserved all paid resources")
 
@@ -339,6 +350,19 @@ func run() -> void:
 	if not Save.Profile.new().configure(args):
 		quit(2)
 		return
+	# #137 gates the quarry and tower until L2. Preserve the old owned camp for
+	# job/production coverage and use earned L2 for an unbuilt tower.
+	if mode != "service":
+		var seeded: bool
+		if mode in ["assist", "stored_meal"]:
+			# #137 opens the watchtower at L2 and the meal conveyor at L7.
+			seeded = WorkshopProfile.install_earned_start(args,2 if mode=="assist" else 7)
+		else:
+			seeded = WorkshopProfile.install_legacy_start(args,WORKER_CAMP)
+		if not seeded:
+			push_error("Could not create the worker test's guarded starting camp")
+			quit(2)
+			return
 	game=load("res://field_opening.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)

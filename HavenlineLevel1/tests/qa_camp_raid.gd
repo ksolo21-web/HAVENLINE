@@ -4,6 +4,7 @@ const Guard = preload("res://tests/lifecycle_test_profile.gd")
 const Clock = preload("res://field_raid_director.gd")
 const Wolf = preload("res://field_enemy.gd")
 const Progress = preload("res://field_progression.gd")
+const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
 var field
 var results := {}
 
@@ -60,13 +61,7 @@ func _repair_site(id: String, total_spent: Dictionary) -> void:
 func _crew_target_order() -> void:
 	var worker = field.survivor
 	var ledger = field.inventory
-	for i in ledger.survivor_cost:
-		ledger.collect("raid-survivor-fee-" + str(i), "wood")
-	ledger.carried.wood -= ledger.survivor_cost
-	ledger.settlement.survivor_wood = ledger.survivor_cost
-	ledger.settlement.survivor_paid = true
-	field.actor.global_position = worker.actor.global_position
-	check("native proximity rescues the bought survivor", field.settlement_loop.rescue())
+	check("earned L2 save retains the rescued defender", ledger.settlement.survivor_paid and ledger.settlement.rescued)
 	worker.actor.global_position = Vector3(14.0, 0., -5.1)
 	var wolf_position := Vector3(13.8, 0., -3.25)
 	field.encounters.serial += 1
@@ -140,14 +135,17 @@ func _repeat_raid_fence(total_spent: Dictionary) -> void:
 
 func run() -> void:
 	_clock_checks()
+	# #137 arms raids only after the tower is paid in Level 2.
+	if not WorkshopProfile.install_earned_start(OS.get_cmdline_user_args(),2):
+		quit(2)
+		return
 	field=load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
 	await physics_frame
 	field.set_physics_process(false)
 	field.world_landscape.set_physics_process(false)
 	field.carry.set_physics_process(false)
-	for id: String in ["center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2"]:
-		_fund(id)
+	_fund("watchtower")
 	field._apply_hearth(true,false)
 	for wolf: Wolf in field.enemies.duplicate():
 		field.encounters._remove(wolf)
@@ -168,6 +166,9 @@ func run() -> void:
 	check("the raid spawns real wolves at its warned camp", raid.clock.phase == "attack" and live_count >= 2)
 	check("no automatic hit on a distant player", field.player_hp == field.MAX_HP)
 	var entrance: Node3D = raid.sites.gate(id)
+	if not is_instance_valid(entrance):
+		quit(1)
+		return
 	var start_hp: int = raid.clock.hp(id)
 	var first_contact_tick := -1
 	var first_breach_tick := -1

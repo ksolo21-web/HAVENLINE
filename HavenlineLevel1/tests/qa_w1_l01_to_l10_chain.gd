@@ -501,6 +501,14 @@ func serve_orders() -> void:
 			require(loop.exchange.visit_counter(false,game.actor.global_position),"finished food reaches public counter")
 		var observed:=false
 		for tick in 15000:
+			# Advance the real demand countdown in an idle gap when the complete
+			# order is already held at the counter. Automated L7 runs every tick.
+			if level>1 and not unattended and counter.queue.is_empty() and counter.leaving.is_empty() \
+				and book.settlement.market.order.is_empty() and int(book.settlement.counter_stock)>=int(portion):
+				var quiet := maxf(0.0,float(book.settlement.campaign.next_order_in)-DT)
+				if quiet>0.0:
+					loop.advance_campaign_demand(quiet)
+					simulated+=quiet
 			loop.advance(DT)
 			game.carry.advance(DT)
 			simulated+=DT

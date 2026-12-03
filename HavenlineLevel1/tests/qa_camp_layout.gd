@@ -83,6 +83,29 @@ func outlet_markers(id:String) -> Array:
 			var kind:String="wood" if id=="saw_bench" else "stone"
 			return [field.processors.input_position(kind),field.processors.output_position(kind),field.processors.apron_position(kind),field.processors.guards[kind].global_position]
 
+func enter_level_two_for_layout() -> bool:
+	var book=field.inventory
+	var journal: Dictionary = book.settlement
+	supply("wood",1)
+	field.carry.sync()
+	field.actor.global_position=field.processors.apron_position("wood")
+	for tick in 360:
+		if journal.processed_wood>0:break
+		await physics_frame
+	supply("wood",book.survivor_cost)
+	field.carry.sync()
+	field.actor.global_position=field.settlement_loop.works.plot.global_position
+	for tick in 900:
+		if journal.survivor_paid:break
+		await physics_frame
+	field.actor.global_position=field.survivor.RESCUE
+	if not journal.rescued and not field.rescue_survivor():return false
+	field.actor.global_position=field.field_env.hearth_footprint.global_position
+	for tick in 6000:
+		if journal.worker_deliveries>0:break
+		await physics_frame
+	return field.enter_next_level()
+
 func live() -> void:
 	# Seed only predecessors and gathered inputs. Buy the subject cooker through the game's
 	# normal approach, visible spending, receipt, and completion sequence.
@@ -164,11 +187,11 @@ func live() -> void:
 
 	field.actor.global_position=Vector3(1.72,0,1.8)
 	# Machine checkout does not turn these into free permanent unlocks. Seed their own recipes separately.
-	for id in ["saw_bench","quarry_drill","watchtower","orbit_upgrade"]:open_site(id)
+	for id in ["saw_bench","orbit_upgrade"]:open_site(id)
 	for i in 55:await physics_frame
 	await open_layout(true)
 	verify("Mouse opens identical layout controls",layout.active)
-	for row in [["saw_bench",Vector2(-3.5,2.5)],["quarry_drill",Vector2(7.75,-6.25)],["north_counter",Vector2(4.,-9.)],["storage_wood",Vector2(4.50,-2.50)]]:
+	for row in [["saw_bench",Vector2(-3.5,2.5)],["north_counter",Vector2(4.,-9.)],["storage_wood",Vector2(4.50,-2.50)]]:
 		var id:String=row[0]
 		var old:Vector2=layout.center(id)
 		before=outlet_markers(id)
@@ -178,11 +201,9 @@ func live() -> void:
 		translated=true
 		for i in before.size(): translated=translated and (after[i]-before[i]).distance_to(layout.on_ground(row[1]-old))<.001
 		verify(id+" inputs, outputs and guard follow",translated)
-	for row in [["center_hearth",Vector2(-2.75,-2.5)],["watchtower",TOWER_DESTINATION]]:
-		await select_building(row[0])
-		await place_at(row[0],row[1])
+	await select_building("center_hearth")
+	await place_at("center_hearth",Vector2(-2.75,-2.5))
 	verify("Relocated furnace light, art and solid footing stay together",layout.xz(field.field_env.hearth_footprint.global_position)==Vector2(-2.75,-2.5) and field.field_env.coal_glow.global_position.distance_to(field.field_env.hearth_footprint.global_position)<1.1)
-	verify("Tower's paid physical footings stay on the moved defense side",layout.xz(field.defense_tower.guard.global_position)==TOWER_DESTINATION and field.defense_tower.guard.collision_layer==1)
 	await photograph("05-paid-equipment-and-counter-rearranged")
 	await click(layout.overlay.done.get_global_rect().get_center())
 	verify("Service point and queue meet across the relocated north fence bay",field.counter.at_service(field.counter.service_point.global_position) and field.counter.customer_point.global_position.z<field.field_env.COURTS.back().y and field.field_env.counter_center_x==4.)
@@ -214,6 +235,27 @@ func live() -> void:
 	verify("A customer pays for the real roast across the relocated fence",int(j.served)>served_before and j.held_meal==0 and int(j.counter_stock)+int(j.served)-served_before==waiting_roasts)
 	verify("Moving the counter preserves each paid note",int(j.pocket_cash)+int(j.house_cash)+field.inventory.till_balance()==int(j.served))
 	await photograph("05b-service-at-relocated-north-counter")
+	# #137 locks the drill and the tower until the authored Level 2 handoff.
+	var reached_level_two := await enter_level_two_for_layout()
+	verify("The relocated camp earns Level 2 before buying the drill and tower",reached_level_two)
+	if not reached_level_two:return
+	for id in ["quarry_drill","watchtower"]:open_site(id)
+	for i in 55:await physics_frame
+	await open_layout(true)
+	var old_drill: Vector2 = layout.center("quarry_drill")
+	var before_drill := outlet_markers("quarry_drill")
+	var new_drill := Vector2(7.75,-6.25)
+	await select_building("quarry_drill")
+	await place_at("quarry_drill",new_drill)
+	var after_drill := outlet_markers("quarry_drill")
+	var drill_translated := after_drill.size()==before_drill.size()
+	for i in before_drill.size():
+		drill_translated=drill_translated and (after_drill[i]-before_drill[i]).distance_to(layout.on_ground(new_drill-old_drill))<.001
+	verify("quarry_drill inputs, outputs and guard follow",drill_translated)
+	await select_building("watchtower")
+	await place_at("watchtower",TOWER_DESTINATION)
+	verify("Tower's paid physical footings stay on the moved defense side",layout.xz(field.defense_tower.guard.global_position)==TOWER_DESTINATION and field.defense_tower.guard.collision_layer==1)
+	await click(layout.overlay.done.get_global_rect().get_center())
 	verify("Spawn, defense side and gate are protected",not layout.reason("center_hearth",Vector2(1.72,1.8)).is_empty() and not layout.reason("watchtower",Vector2(-3,1)).is_empty() and not layout.reason("center_hearth",Vector2(0,4)).is_empty())
 	var durable:Dictionary=layout.snapshot()
 	var start:=Vector3(-4.33,0,-2.50)
