@@ -18,33 +18,82 @@ func support_height(at: Vector2) -> float:
 	var hit := state.intersect_ray(ray)
 	return hit.position.y if not hit.is_empty() else INF
 
-func cross_with_controls(start: Vector2, end: Vector2) -> bool:
+func stage_actor(start: Vector2) -> void:
 	field.actor.global_position = Vector3(start.x,0.,start.y)
 	field.camera.global_position = field.actor.global_position + field.camera_follow_offset
 	field.previous_dry_position = field.actor.global_position
+	field.actor.velocity = Vector3.ZERO
+
+func press_cast_key() -> void:
+	# The retired preview's G key must have no economic effect at the live shore.
+	var key := InputEventKey.new()
+	key.keycode = KEY_G
+	key.pressed = true
+	root.push_input(key,true)
+	key.echo = true
+	root.push_input(key,true)
+	key.echo = false
+	key.pressed = false
+	root.push_input(key,true)
+
+func walk_to(end: Vector2, follow_bank := false) -> bool:
 	var press := InputEventScreenTouch.new()
 	press.index = 0
 	press.position = Vector2(360,535)
 	press.pressed = true
 	root.push_input(press,true)
 	await physics_frame
+	var passed := true
+	if follow_bank:
+		press_cast_key()
+		passed = field.touch_id == press.index
+		check("shore input leaves the player's active joystick attached",passed)
 	var drag := InputEventScreenDrag.new()
 	drag.index = 0
-	var right: Vector3 = field.camera.global_basis.x
-	var near: Vector3 = right.cross(Vector3.UP)
-	var forward := Vector3.FORWARD
-	drag.position = press.position + Vector2(forward.dot(right),forward.dot(near)) * 85.
-	root.push_input(drag,true)
-	var passed := true
 	for tick in 180:
-		await physics_frame
-		var at := Vector2(field.actor.global_position.x,field.actor.global_position.z)
+		var at := Vector2(field.actor.position.x,field.actor.position.z)
+		if follow_bank:
+			# The field moves the actor in XZ. Confirm actual ground under its feet.
+			var on_support := absf(field.actor.position.y - support_height(at)) < .025
+			passed = passed and at.y > field.river.banks_at(at.x).y and on_support
 		passed = passed and field.river.is_dry(at,float(field.layout.actor_radius))
-		if at.y <= end.y: break
+		if (follow_bank and at.distance_to(end) < .14) or (not follow_bank and at.y <= end.y): break
+		var right: Vector3 = field.camera.global_basis.x
+		var direction := Vector3(end.x-at.x,0.,end.y-at.y).normalized() if follow_bank else Vector3.FORWARD
+		drag.position = press.position + Vector2(direction.dot(right),direction.dot(right.cross(Vector3.UP))) * 85.
+		root.push_input(drag,true)
+		await physics_frame
 	press.pressed = false
 	root.push_input(press,true)
 	await physics_frame
-	return passed and field.actor.position.z <= end.y and field.touch_id < 0
+	var final := Vector2(field.actor.position.x,field.actor.position.z)
+	var reached := final.distance_to(end) < .25 if follow_bank else final.y <= end.y
+	return passed and reached and field.touch_id < 0
+
+func shore_round_trip(near: Vector2) -> void:
+	var radius := float(field.layout.actor_radius)
+	var river = field.river
+	var edge := Vector2(near.x,river.banks_at(near.x).y + river.BANK_WIDTH + radius * .5)
+	check("nominally dry shoreline rejects an overlapping player footprint",river.is_dry(edge) and not river.is_dry(edge,radius))
+	var start := near + Vector2(0,2.)
+	var turn := Vector2(start.x + 3.0,start.y)
+	stage_actor(start)
+	for frame in 8: await physics_frame
+	var before: Dictionary = field.inventory.snapshot()
+	check("ordinary movement follows the supported dry bank outward",await walk_to(turn,true))
+	# Let the ordinary release/braking animation finish before measuring the dwell.
+	for frame in 24: await physics_frame
+	var resting: Vector3 = field.actor.position
+	press_cast_key()
+	for frame in 12: await physics_frame
+	var at := Vector2(field.actor.position.x,field.actor.position.z)
+	var on_support := absf(field.actor.position.y - support_height(at)) < .025
+	check("standing at the bank stays grounded without owning the joystick",
+		on_support and field.actor.position.distance_to(resting) < .10 and field.touch_id < 0)
+	check("ordinary movement returns along the same supported dry bank",await walk_to(start,true))
+	var after: Dictionary = field.inventory.snapshot()
+	for key_name in ["collected","carried","stored","paid","build_order"]:
+		check("shore round trip preserves " + key_name,before[key_name] == after[key_name])
 
 func run() -> void:
 	if Session.isolated(self,"res://tests/qa_world_river.gd"): return
@@ -86,7 +135,9 @@ func run() -> void:
 	var stop: Vector3 = river.constrain_motion(Vector3(near.x,0,near.y),Vector3(shore_end.x,0,shore_end.y),.31)
 	check("blocked movement stays on the original dry bank",stop.z > banks.y and river.is_dry(Vector2(stop.x,stop.z),.31))
 	check("crossing preserves the wide truck envelope",river.travel_clear(approaches[0],approaches[1],field.snow_truck.HALF_WIDTH))
-	check("ordinary touch movement crosses from dry bank to dry bank",await cross_with_controls(approaches[1],approaches[0]))
+	await shore_round_trip(near)
+	stage_actor(approaches[1])
+	check("ordinary touch movement crosses from dry bank to dry bank",await walk_to(approaches[0]))
 	var after_crossing := Vector2(field.actor.position.x,field.actor.position.z)
 	check("the crossing never lifts the player off its support",absf(field.actor.position.y - support_height(after_crossing)) < .025)
 	var route = preload("res://field_home_route.gd").new()
