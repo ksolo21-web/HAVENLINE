@@ -1,0 +1,7 @@
+# Pause/close flush rollback witness
+
+Source: PR #137 `b3a9aaa8d551e41bd4d81b04aa0e76a88c1a62b2`. The test copies the exact SaveScheduler and host result callback; stand-in inventory and store inject a transient failure into a real worker-thread sequence. It complements the earlier poll-only guard and does not require that guard to reproduce.
+
+Godot 4.7.2: baseline 21/21 expected observations; candidate 21/21. A queued close/flush can finish and acknowledge a first successful commit of 36 paid, then refuse the new snapshot of 37 paid. The scheduler returns an error carrying the correctly committed 36, but the host restores its last acknowledged 35. A fresh read would see 36; the paused live ledger shows 35. If the first commit fails, flush correctly never starts the second. If neither fails, live and committed both reach 37.
+
+For a disposable run, copy both scripts into a new directory with a minimal project.godot ([application] and config/name), isolate HOME/XDG, and invoke `godot --headless --path . --script res://witness.gd` and then `res://candidate.gd`. Candidate restores the worker-reported most recent committed state when one exists, falling back to the host snapshot for an empty report. This is only a component candidate: no PR or production files changed. Verify on actual disk with failed-write injection, a cold load and campaign visuals/cues before considering integration. The poll guard is a separate requirement.
