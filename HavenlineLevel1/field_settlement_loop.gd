@@ -98,7 +98,9 @@ func advance(dt: float) -> void:
 		world.encounters.raids.sites.repair(selected.trim_prefix("repair:"))
 	var progress := _present_production(dt)
 	world.counter.set_active(world.inventory.complete(Progress.SECOND),int(world.inventory.settlement.served))
-	if can_transact(): world.counter.advance(dt)
+	if can_transact():
+		advance_campaign_demand(dt)
+		world.counter.advance(dt)
 	world.counter.show_cash(world.inventory.till_balance())
 	world.counter.show_goods(world.inventory.settlement)
 	if ready() and not announced_finish:
@@ -257,11 +259,43 @@ func collect_meal() -> bool:
 	if not can_transact() or not world.lakeshore.at_output(world.actor.global_position): return false
 	return exchange.at_station()
 
+func advance_campaign_demand(dt: float) -> void:
+	var journal: Dictionary = world.inventory.settlement
+	if journal.level < 2 or not can_transact() or not world.counter.active or dt <= 0.0: return
+	var definition := Rules.Levels.current(journal)
+	if definition == null:
+		world.counter.arrival_clock = INF
+		return
+	if not journal.has("campaign"):
+		# Pre-campaign saves retain every existing customer and sale.
+		journal.campaign = Rules.CAMPAIGN.duplicate(true)
+		journal.campaign.start_served = int(journal.served)
+	var campaign: Dictionary = journal.campaign
+	campaign.next_order_in = maxf(0.0, float(campaign.next_order_in) - dt)
+	# The visitor queue owns movement, approach and payment. Admit the next
+	# guest only when the campaign's demand is due and the prior guest left.
+	var index := int(journal.served) - int(campaign.start_served)
+	if index >= definition.customer_demands() or campaign.next_order_in > 0 or not world.counter.queue.is_empty():
+		world.counter.arrival_clock = INF
+	else:
+		world.counter.arrival_clock = 0.0
+
 func prepare_order(id: int) -> Dictionary:
 	if not can_transact() or not world.counter.active: return {}
 	var journal: Dictionary = world.inventory.settlement
 	if id != int(journal.served) + 1: return {}
 	var existing: Dictionary = journal.market.order
+	if journal.level > 1:
+		var level := Rules.Levels.current(journal)
+		if level == null or not journal.has("campaign"): return {}
+		var index := int(journal.served) - int(journal.campaign.start_served)
+		if index < 0 or index >= level.customer_demands(): return {}
+		var portions := int(level.order_sizes_frozen()[index])
+		if Market.is_meal_order(existing): return existing
+		if journal.campaign.next_order_in > 0.0 or not _meals_attainable(portions): return {}
+		journal.market.order = Market.new_order(id, portions)
+		world._inventory_changed()
+		return {} if world.persist_blocked else journal.market.order
 	if Market.is_meal_order(existing) and _meals_attainable(int(existing.goods.meal)): return existing
 	var orders_growing: bool = int(journal.served) >= 8 or int(journal.level) > 1 and int(journal.served) >= 2
 	var meals_needed := 2 if orders_growing and id % 3 == 0 else 1
@@ -385,7 +419,11 @@ func _worker_can_trade() -> bool:
 
 func serve(order: int) -> bool:
 	if not can_transact() or not world.counter.awaiting_payment(order): return false
-	if not Market.sell(world.inventory.settlement, order): return false
+	var journal: Dictionary = world.inventory.settlement
+	if not Market.sell(journal, order): return false
+	if journal.level > 1 and journal.has("campaign"):
+		var definition := Rules.Levels.current(journal)
+		if definition != null: journal.campaign.next_order_in = definition.demand_arrival_s()
 	return commit_receipt("meal_served",world.counter.payment_rest.global_position)
 
 func enter_next_level() -> bool:
@@ -394,8 +432,11 @@ func enter_next_level() -> bool:
 	journal.level += 1
 	if not journal.has("campaign"): journal.campaign = Rules.CAMPAIGN.duplicate(true)
 	journal.campaign.start_served = int(journal.served)
-	journal.campaign.next_order_in = 0.0
+	var level := Rules.Levels.current(journal)
+	journal.campaign.next_order_in = level.demand_arrival_s() if level != null else 0.0
 	journal.market.order = {}
+	world.counter.set_active(false, int(journal.served))
+	world.counter.set_active(true, int(journal.served))
 	announced_finish = false
 	world.opening_hud.level_continue.text = "Continue to Level %d" % (int(journal.level) + 1)
 	return commit_receipt("next_level",world.actor.global_position)
