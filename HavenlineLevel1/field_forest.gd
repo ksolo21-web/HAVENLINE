@@ -10,6 +10,8 @@ var records: Array[Dictionary] = []
 var occupied_sources: = {}
 var last_scan: = Vector3.INF
 var last_worker_scan: = Vector3.INF
+var last_sightline_observers := PackedVector3Array()
+var last_eye := Vector3.INF
 var elapsed: = 0.0
 var last_availability: = -1
 var worker_probe_offset: = 0
@@ -73,8 +75,9 @@ func refresh_camp(_animate: bool) -> void :
 func _open_pine(row: Dictionary) -> void :
 	var at: Transform3D = row.transform
 	var scene: PackedScene = world.field_env.pine_scenes[row.variant]
-	var tree = world.add_resource_source(row.id, "wood", Vector2(at.origin.x, at.origin.z), row.variant, scene)
-	tree.global_transform = Transform3D(at.basis.scaled(Vector3.ONE / tree.TREE_SCALE), at.origin)
+	var height: float = world.field_env.pine_shapes[row.variant].y * at.basis.get_scale().y
+	var yaw := at.basis.orthonormalized().get_euler().y
+	var tree = world.add_resource_source(row.id, "wood", Vector2(at.origin.x, at.origin.z), row.variant, scene, height, yaw)
 	world.field_env.tint_canopy(tree)
 	row.live = tree
 	_show_pine(row, false)
@@ -102,19 +105,38 @@ func advance(dt: float) -> void :
 	var here: Vector3 = world.actor.global_position
 	var worker: Vector3 = world.survivor.resource_observer() if is_instance_valid(world.survivor) else Vector3.INF
 	var worksite: Node3D = world.survivor.active_worksite() if is_instance_valid(world.survivor) else null
+	var observers: PackedVector3Array = world.field_env.resource_sightline.observers(world)
+	var eye: Vector3 = world.camera.global_basis.z.normalized()
 	var worker_unchanged: = worker == last_worker_scan or worker.distance_squared_to(last_worker_scan) < 0.04
-	if here.distance_squared_to(last_scan) < 0.04 and worker_unchanged and last_availability == world.lifecycle.availability_revision: return
+	if here.distance_squared_to(last_scan) < 0.04 and worker_unchanged and observers == last_sightline_observers \
+		and eye.is_equal_approx(last_eye) and last_availability == world.lifecycle.availability_revision: return
 	last_availability = world.lifecycle.availability_revision
 	last_scan = here
 	last_worker_scan = worker
+	last_sightline_observers = observers
+	last_eye = eye
 	for row in records:
 		if row.get("occupied", false): continue
 		var at: Transform3D = row.transform
 		var distance: = minf(at.origin.distance_squared_to(here), at.origin.distance_squared_to(worker))
-		if distance < LIVE_RADIUS * LIVE_RADIUS and not is_instance_valid(row.live):
+		var cutaway := _proxy_in_sightline(row, observers, eye)
+		if (distance < LIVE_RADIUS * LIVE_RADIUS or cutaway) and not is_instance_valid(row.live):
 			_open_pine(row)
-		elif distance > 40.0 and is_instance_valid(row.live) and row.live != worksite:
+		elif distance > 40.0 and not cutaway and is_instance_valid(row.live) and row.live != worksite:
 			world.unload_resource_source(row.id)
 			row.live = null
 		var show_proxy: bool = not is_instance_valid(row.live) and world.is_source_available(row.id)
 		if show_proxy != row.proxy_visible: _show_pine(row, show_proxy)
+
+# Promote only a projected foreground obstruction. This retains batching
+# across the unrelated trees and reuses the live tree's camera-only cutaway.
+func _proxy_in_sightline(row: Dictionary, observers: PackedVector3Array, eye: Vector3) -> bool:
+	var at: Transform3D = row.transform
+	var size: Vector2 = world.field_env.pine_shapes[row.variant] * at.basis.get_scale().y
+	var bounds := AABB(at.origin - Vector3(size.x, 0.0, size.x), Vector3(2.0 * size.x, size.y, 2.0 * size.x)).grow(0.58)
+	for feet in observers:
+		if at.origin.distance_squared_to(feet) > 64.0: continue
+		for height: float in [0.15, 0.95, 1.75]:
+			var from := feet + Vector3.UP * height
+			if bounds.intersects_segment(from, from + eye * 8.0) != null: return true
+	return false

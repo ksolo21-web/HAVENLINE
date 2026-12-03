@@ -33,10 +33,13 @@ const CounterLayout = preload("res://field_counter.gd")
 
 const COURTS: = [Vector4(-5, -4, 5, 4), Vector4(-5.5, -5.5, 7.5, 5), Vector4(-10, -9, 10, 5.4)]
 const FENCE_DEPTH: = 0.6
+const PALISADE_HEIGHT := 2.10
+const GATE_POST_HEIGHT := 2.20
 var counter_center_x: = CounterLayout.CENTER_X
 var perimeter_stage: = -1
 var wall_revision: = 0
 var palisades: MultiMeshInstance3D
+var palisade_transforms: Array[Transform3D] = []
 var garage_wall_half: StaticBody3D
 var perimeter_tween: Tween
 var camp_state: = -1
@@ -93,7 +96,6 @@ const FOREST_UNDERSTORY: = [
 	Vector2(9.49, 9.69), Vector2(10.52, 8.79), 
 	Vector2(3.58, 13.89), Vector2(5.57, 11.84), 
 ]
-const BANK_PINE_PROPORTIONS: = Vector3(1.05, 0.95, 1.05)
 const BANK_CONIFERS: = [
 	preload("res://assets/reference_forest/bank_pine_1.glb"), 
 	preload("res://assets/reference_forest/bank_pine_2.glb"), 
@@ -115,6 +117,8 @@ func _process(_delta: float) -> void :
 
 func _exit_tree() -> void :
 	RenderingServer.global_shader_parameter_set("field_player_eye", Vector3.ZERO)
+	RenderingServer.global_shader_parameter_set("field_survivor_a", Vector4.ZERO)
+	RenderingServer.global_shader_parameter_set("field_survivor_b", Vector4.ZERO)
 
 func receiver_position(kind: String) -> Vector2:
 	if kind == "upgrade": return UPGRADE
@@ -202,21 +206,26 @@ func install_walls() -> void :
 			var vis: = donor_mesh(DOOR)
 			leaf.add_child(vis)
 			gate_art.append(vis)
+			var leaf_y: float = gate.LEAF_HEIGHT / DOOR.get_aabb().end.y
 			vis.position.y = - gate.LEAF_HEIGHT * 0.5
+			vis.scale.y = leaf_y
 			vis.scale.x = (2.0 * gate.HALF_SPAN - gate.LEAF_LENGTH - 0.01) / 1.124
 			var sign_x: = -1 if i == 0 else 1
 			var hinge: = donor_mesh(HINGE)
 			leaf.add_child(hinge)
 			gate_art.append(hinge)
+			hinge.scale.y = leaf_y
 			hinge.position = Vector3(sign_x * 0.505, - gate.LEAF_HEIGHT * 0.5, 0.0)
 			var keeper: = donor_mesh(KEEPER)
 			leaf.add_child(keeper)
 			gate_art.append(keeper)
+			keeper.scale.y = leaf_y
 			keeper.position = Vector3( - sign_x * 0.537, - gate.LEAF_HEIGHT * 0.5, 0.0)
 			if i == 0:
 				var bolt: = donor_mesh(BOLT)
 				leaf.add_child(bolt)
 				gate_art.append(bolt)
+				bolt.scale.y = leaf_y
 				bolt.position = Vector3(gate.LEAF_LENGTH * 0.5, - gate.LEAF_HEIGHT * 0.5, 0.0)
 				gate.hinge_moved.connect( func(angle: float):
 					bolt.position.x = gate.LEAF_LENGTH * 0.5 - 0.34 * clampf(angle / 0.18, 0.0, 1.0))
@@ -225,7 +234,7 @@ func install_walls() -> void :
 			gate.add_child(post)
 			gate_art.append(post)
 			post.position = Vector3(sign_x * (gate.HALF_SPAN + 0.15), - 0.045, 0)
-			post.scale = Vector3.ONE
+			post.scale.y = (GATE_POST_HEIGHT - post.position.y) / POST.get_aabb().end.y
 	set_perimeter(0, false)
 
 func is_inside_camp(pos: Vector3) -> bool:
@@ -345,7 +354,10 @@ func tree_fall_direction(at: Vector3, wanted: Vector3, height: float, radius: fl
 	var ray: = Vector2(wanted.x, wanted.z) * height
 	var margin: = Vector2.ONE * (radius + 0.19)
 	if not _intersects_box(p, p + ray, Vector2(r.x, r.y) - margin, Vector2(r.z, r.w) + margin): return wanted
-	return Vector3(normal.x, 0, normal.y).normalized()
+	var outward := Vector3(normal.x, 0, normal.y).normalized()
+	# When the cut runs along the fence, steer diagonally out of camp so the
+	# enlarged crown clears the yard without sweeping back over the cutter.
+	return (outward + wanted.slide(outward)).normalized() if wanted.dot(outward) >= 0.0 else outward
 
 func safe_drop_origin(p: Vector3, radius: float) -> Vector3:
 	if world.river: p = world.river.safe_feet(p, radius)
@@ -401,10 +413,10 @@ func set_perimeter(stage: int, animate: bool, refresh_wall: = false) -> void :
 	for i in rows.size():
 		var row: Array = rows[i]
 		var body: StaticBody3D = world.camp_colliders[i] if i < 6 else garage_wall_half
-		body.position = Vector3(row[0], 0.475, row[1])
+		body.position = Vector3(row[0], PALISADE_HEIGHT * 0.5, row[1])
 		body.collision_layer = 1 if stage > 0 else 0
 		var collider: CollisionShape3D = body.get_child(1)
-		(collider.shape as BoxShape3D).size = Vector3(row[2], 0.95, row[3])
+		(collider.shape as BoxShape3D).size = Vector3(row[2], PALISADE_HEIGHT, row[3])
 		var along_x: = float(row[2]) > float(row[3])
 		var length: = maxf(row[2], row[3])
 
@@ -425,7 +437,9 @@ func set_perimeter(stage: int, animate: bool, refresh_wall: = false) -> void :
 				elif i == 5: angle = - PI * 0.5
 				var axes: = Basis(Vector3.UP, angle)
 				axes.x *= width / (count * 2.6)
+				axes.y *= PALISADE_HEIGHT / PANEL.get_aabb().end.y
 				transforms.append(Transform3D(axes, center))
+	palisade_transforms = transforms
 	var instances: = palisades.multimesh
 	instances.instance_count = transforms.size()
 	for i in transforms.size(): instances.set_instance_transform(i, transforms[i])
@@ -600,26 +614,33 @@ func install_woods() -> void :
 
 
 	tint_canopy(world.get_node("ExteriorExactT01Visuals"))
+	pine_scenes.assign(world.CONIFERS)
+	pine_scenes.append_array(BANK_CONIFERS)
+	var prototypes: Array[Node3D] = []
+	for scene in pine_scenes:
+		var tree := scene.instantiate() as Node3D
+		prototypes.append(tree)
+		pine_shapes.append(world.ResourceTreeScript.native_shape(scene, tree))
+	var variant_count: int = world.CONIFERS.size()
+
 	var relocated: Array[Transform3D] = []
 	for i in SEASONAL_POCKETS.size():
 		var old_root: Vector2 = SEASONAL_SOURCE_ANCHORS[i]
 		var root: Vector2 = SEASONAL_POCKETS[i]
 		var source_id: = "pine@%d,%d" % [roundi(old_root.x * 1000), roundi(old_root.y * 1000)]
-		var height_scale: = 1.05 + 0.2 * fposmod(i * 0.618, 1)
+		var height: float = world.ResourceTreeScript.height_at(hash(source_id))
 		var yaw: = i * 2.39996
 		if root != old_root:
 
 			var key: = Vector2i(roundi(root.x * 1000), roundi(root.y * 1000))
 			grove_source_aliases[key] = source_id
-			var mesh_scale: float = world.ResourceTreeScript.TREE_SCALE * height_scale
-			var basis: = Basis(Vector3.UP, yaw).scaled(BANK_PINE_PROPORTIONS * mesh_scale)
+			var mesh_scale := height / pine_shapes[variant_count].y
+			var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * mesh_scale)
 			relocated.append(Transform3D(basis, Vector3(root.x, 0.0, root.y)))
 		else:
 			seasonal_source_ids[source_id] = true
 			if camp_state == 0 and world.has_method("_add_pine"):
-				var stem: Node3D = world._add_pine(root, 0, source_id)
-				stem.scale = Vector3.ONE * height_scale
-				stem.rotation.y = yaw
+				var stem: Node3D = world._add_pine(root, 0, source_id, null, height, yaw)
 				seasonal_pines.append(stem)
 	var blocked: Array[Vector2] = []
 	if "trees" in world:
@@ -633,14 +654,10 @@ func install_woods() -> void :
 	if "enemies" in world:
 		for enemy: Node3D in world.enemies:
 			blocked.append(Vector2(enemy.position.x, enemy.position.z))
-	pine_scenes.assign(world.CONIFERS)
-	pine_scenes.append_array(BANK_CONIFERS)
-	var variant_count: int = world.CONIFERS.size()
 	var transforms: = []
 	for variant in pine_scenes.size():
 		transforms.append([])
 	var occupied: Array[Vector2] = []
-	var initial: = positions.size()
 	var quarry_tree: = 0
 	for i in 32:
 		var offset: = Vector2(1.35, 0).rotated(2.39996 * i)
@@ -650,7 +667,6 @@ func install_woods() -> void :
 	positions.append_array(FOREST_BANKS)
 	var understory_start: = positions.size()
 	positions.append_array(FOREST_UNDERSTORY)
-	var far_bank_start: = positions.size()
 
 
 	for row in range(-2, 4):
@@ -663,7 +679,7 @@ func install_woods() -> void :
 
 		var reserved_roots: = blocked if i < existing_count else permanent_roots
 		var root_clearance_squared: = 1.44 if i >= understory_start else 3.2
-		if reserved_roots.any( func(p: Vector2): return p.distance_squared_to(at) < root_clearance_squared) or occupied.any( func(p: Vector2): return p.distance_squared_to(at) < 1.25):
+		if reserved_roots.any( func(p: Vector2): return p.distance_squared_to(at) < root_clearance_squared) or occupied.any( func(p: Vector2): return p.distance_squared_to(at) < 1.60):
 			continue
 		occupied.append(at)
 
@@ -671,23 +687,15 @@ func install_woods() -> void :
 		if at.distance_squared_to(Vector2(-6, 3)) < 2.4 * 2.4 and quarry_tree < QUARRY_EDGE.size():
 			at = QUARRY_EDGE[quarry_tree]
 			quarry_tree += 1
-		var scale_factor: = (0.72 + 0.19 * fposmod(i * 0.618, 1)) if i < initial else (0.48 + 0.19 * fposmod(i * 0.414, 1))
-		if i >= far_bank_start:
-			scale_factor = 0.76 + 0.14 * fposmod(i * 0.618, 1)
-		elif i >= understory_start:
-			scale_factor = 0.63 + 0.1 * fposmod(i * 0.618, 1)
-		elif i >= existing_count:
-			scale_factor = 0.75 + 0.15 * fposmod(i * 0.618, 1)
-		var faces_clearing: = i >= existing_count or at.y < -3.8
-		var proportions: = BANK_PINE_PROPORTIONS if faces_clearing else Vector3.ONE
-		var basis: = Basis(Vector3.UP, i * 2.39996).scaled(proportions * scale_factor)
-		var variant: = i % variant_count + (variant_count if faces_clearing else 0)
+		var faces_clearing := i >= existing_count or at.y < -3.8
+		var variant := i % variant_count + (variant_count if faces_clearing else 0)
+		var seed := hash(Vector2i(roundi(at.x * 1000), roundi(at.y * 1000)))
+		var height: float = world.ResourceTreeScript.height_at(seed)
+		var basis := Basis(Vector3.UP, i * 2.39996).scaled(Vector3.ONE * (height / pine_shapes[variant].y))
 		transforms[variant].append(Transform3D(basis, Vector3(at.x, 0, at.y)))
 	transforms[variant_count].append_array(relocated)
 	for variant in pine_scenes.size():
-		var scene: = pine_scenes[variant]
-		var tree: = scene.instantiate() as Node3D
-		pine_shapes.append(preload("res://resource_tree.gd").native_shape(scene, tree))
+		var tree := prototypes[variant]
 		var parts: Array[MeshInstance3D] = []
 		world.meshes(tree, parts)
 		for part in parts:

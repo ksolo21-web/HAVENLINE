@@ -176,7 +176,7 @@ func _ready() -> void:
 			resource_tree.name = "StarterResourceTree_wood_a"
 			add_child(resource_tree)
 			resource_tree.position = point(row.xz)
-			resource_tree.build(CONIFERS[0])
+			resource_tree.build(CONIFERS[0], false, 5.0)
 			continue
 		var piece := StarterGroundWoodView.new()
 		piece.name = "StarterGroundWood_%s" % String(row.id)
@@ -226,7 +226,8 @@ func setup_exterior_conifers() -> void:
 		# Zero is the authored root datum, with native -0.18m mesh skirt below snow.
 		pine.position = point(row.xz, float(row.root_y))
 		pine.rotation_degrees.y = float(row.yaw_deg)
-		pine.scale = Vector3.ONE * float(row.scale)
+		var native := ResourceTreeScript.native_shape(scene, pine)
+		pine.scale = Vector3.ONE * (ResourceTreeScript.height_at(hash(row.id)) / native.y)
 
 func install_opening_hearth_visual(vessel_root: Node3D) -> void:
 	var studio_hearth := load("res://assets/studio/hearth_trial_02.glb") as PackedScene

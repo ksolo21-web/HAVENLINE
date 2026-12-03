@@ -3,6 +3,9 @@ const Finish = preload("res://field_finishes.gd")
 ## A successful axe contact drives one recoil, chip burst and notch.
 const TREE_ID := "wood-a"
 const TREE_SCALE := 0.69
+const MIN_VISUAL_HEIGHT := 4.60
+const MAX_VISUAL_HEIGHT := 5.40
+const MAX_TRUNK_GROWTH := 1.25
 const FALL_DIR := Vector3(-0.953582665, 0, -0.301131367)
 const FALL_MAX := 1.41
 const MIN_REACH := 0.52
@@ -38,6 +41,9 @@ var fall_away := false
 var safe_fall: Callable
 var crown_size := Vector2.ZERO # radius and height at the mesh's native unit scale
 static var shape_cache := {}
+static var trunk_cache := {}
+var visual_scale := TREE_SCALE
+var visual_parts: Array[MeshInstance3D] = []
 
 var blocked := false
 var regrows := false
@@ -46,19 +52,23 @@ var _regrow_remaining := 0.0
 var _pivot: Node3D
 var _marks: Array[Node3D] = []
 
-func build(source_mesh: PackedScene, allow_regrowth := false) -> void:
+func build(source_mesh: PackedScene, allow_regrowth := false, height := 0.0) -> void:
 	regrows = allow_regrowth
 	_pivot = Node3D.new()
 	add_child(_pivot)
 	var tree := source_mesh.instantiate() as Node3D
 	_pivot.add_child(tree)
 	crown_size = native_shape(source_mesh,tree)
-	tree.scale = Vector3.ONE * TREE_SCALE
+	if height > 0.0 and crown_size.y > 0.0:
+		visual_scale = height / crown_size.y
+	tree.scale = Vector3.ONE * visual_scale
+	visual_parts.assign(tree.find_children("*", "MeshInstance3D", true, false))
 	for i in range(2):
 		var mark := MeshInstance3D.new()
 		mark.mesh = NOTCH
 		mark.scale.z = 1.0 - .16 * float(i)
-		mark.position = Vector3(.151,.56 - .12 * float(i),.02)
+		var visual_ratio := visual_scale / TREE_SCALE
+		mark.position = Vector3(.151 * visual_ratio,.56 - .12 * float(i),.02 * visual_ratio)
 		if not notch_paint: notch_paint = Finish.paint(Color("#594131"),.94)
 		mark.material_override = notch_paint
 		_pivot.add_child(mark)
@@ -82,6 +92,42 @@ static func native_shape(scene: PackedScene, tree: Node3D) -> Vector2:
 				size.y = maxf(size.y,p.y)
 	shape_cache[scene.resource_path] = size
 	return size
+
+static func height_at(seed: int) -> float:
+	return lerpf(MIN_VISUAL_HEIGHT, MAX_VISUAL_HEIGHT, posmod(seed, 101) / 100.0)
+
+func visual_dimensions() -> Vector2:
+	return crown_size * visual_scale * global_basis.get_scale().abs().x
+
+func orbit_trunk_surface() -> Array:
+	for part in visual_parts:
+		var mesh := part.mesh
+		if not mesh: continue
+		if not trunk_cache.has(mesh):
+			var faces := PackedVector3Array()
+			for surface in mesh.get_surface_count():
+				var material := mesh.surface_get_material(surface)
+				if not material or material.resource_name.to_lower() != "trunk": continue
+				var arrays := mesh.surface_get_arrays(surface)
+				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				for index in arrays[Mesh.ARRAY_INDEX]: faces.append(vertices[index])
+			if faces.is_empty(): continue
+			var triangle_mesh := TriangleMesh.new()
+			triangle_mesh.create_from_faces(faces)
+			trunk_cache[mesh] = triangle_mesh
+
+		# Tool queries retain the native trunk triangles and a bounded footprint.
+		# The render mesh can be taller and wider without extending harvest reach.
+		var contact := MeshInstance3D.new()
+		contact.name = "HarvestTrunkQuery"
+		contact.mesh = mesh
+		contact.hide()
+		_pivot.add_child(contact)
+		var pose := _pivot.global_transform.affine_inverse() * part.global_transform
+		var scale_cap := minf(1.0, TREE_SCALE * MAX_TRUNK_GROWTH / visual_scale)
+		contact.transform = Transform3D(pose.basis.scaled(Vector3.ONE * scale_cap), pose.origin * scale_cap)
+		return [contact, trunk_cache[mesh]]
+	return []
 
 func can_address(feet: Vector3, facing: Vector3) -> bool:
 	if phase != "rooted":
@@ -113,7 +159,7 @@ func strike(source: String, sequence: int, feet: Vector3, facing: Vector3, trave
 			away.y = 0.0
 			if away.length_squared() > .0001: fall_direction = away.normalized()
 		if safe_fall.is_valid():
-			var size := crown_size*TREE_SCALE*global_basis.get_scale().abs().x
+			var size := visual_dimensions()
 			fall_direction = safe_fall.call(global_position,fall_direction,size.y,size.x)
 		phase = "falling"
 	return true
@@ -124,7 +170,13 @@ func sweep_clear(feet: Vector3, capsule_radius: float) -> bool:
 	var across := offset.dot(Vector3(-fall_direction.z, 0, fall_direction.x))
 	# Entire measured footprint: freezes proactively before any step. No push.
 	var heel := .18 if fall_away else 1.0
-	return along < -(heel + capsule_radius) or along > fall_reach + capsule_radius or absf(across) > 1.25 + capsule_radius
+	var reach := fall_reach
+	var breadth := 1.25
+	if visual_scale != TREE_SCALE:
+		var size := visual_dimensions()
+		reach = maxf(reach, size.y * sin(FALL_MAX) + size.x * cos(FALL_MAX))
+		breadth = maxf(breadth, size.x)
+	return along < -(heel + capsule_radius) or along > reach + capsule_radius or absf(across) > breadth + capsule_radius
 
 func advance(dt: float, feet: Vector3, capsule_radius: float) -> void:
 	var step := clampf(dt, 0.0, .04)
@@ -191,7 +243,7 @@ func restore_pending_fall(state: Array) -> void:
 	settle_clock = float(state[1])
 	fall_direction = Vector3(state[2],0.,state[3])
 	if safe_fall.is_valid():
-		var size := crown_size*TREE_SCALE*global_basis.get_scale().abs().x
+		var size := visual_dimensions()
 		fall_direction = safe_fall.call(global_position,fall_direction,size.y,size.x)
 	_pivot.show()
 	var progress := falling_clock/FALL_SECONDS

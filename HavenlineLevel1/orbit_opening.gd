@@ -32,21 +32,8 @@ func _ready() -> void:
 	resource_tree.set_meta("orbit_reach",character_kit.maximum_radius())
 	resource_rock.set_meta("orbit_reach",character_kit.maximum_radius())
 	# The trial preloads the same art, camera and resource mechanics as the equipment scene.
-	var tree_parts := resource_tree._pivot.find_children("*", "MeshInstance3D", true, false)
-	for part: MeshInstance3D in tree_parts:
-		var triangles := PackedVector3Array()
-		for surface in part.mesh.get_surface_count():
-			var material := part.mesh.surface_get_material(surface)
-			if material and material.resource_name.to_lower() == "trunk":
-				var arrays := part.mesh.surface_get_arrays(surface)
-				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-				for index in arrays[Mesh.ARRAY_INDEX]:
-					triangles.append(vertices[index])
-		if not triangles.is_empty():
-			var trunk := TriangleMesh.new()
-			trunk.create_from_faces(triangles)
-			surfaces[resource_tree] = [part, trunk]
-			break
+	var trunk := resource_tree.orbit_trunk_surface()
+	if not trunk.is_empty(): surfaces[resource_tree] = trunk
 	# Keep hits on the visible native rock surface, including after depletion reduces its size.
 	var rock_part: MeshInstance3D = resource_rock._mesh
 	resource_rock.attach_bank_body()

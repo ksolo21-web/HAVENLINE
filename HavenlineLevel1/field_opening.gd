@@ -392,38 +392,23 @@ func _exit_tree() -> void :
 func load_opening_profile(_args: PackedStringArray) -> void :
 	pass
 
-func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = null) -> ResourceTreeScript:
+func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = null, height := 0.0, yaw := 0.0) -> ResourceTreeScript:
 	var tree: = ResourceTreeScript.new()
 	tree.name = "HarvestPine"
 	tree.position = Vector3(at.x, 0, at.y)
+	tree.rotation.y = yaw
 	add_child(tree, true)
+	if source_id.is_empty(): source_id = "pine@%d,%d" % [roundi(at.x * 1000), roundi(at.y * 1000)]
+	if height <= 0.0: height = ResourceTreeScript.height_at(hash(source_id))
 	if source_id == "survivor-work-pine":
-		tree.build(preload("res://assets/reference_forest/forester_work_pine.glb"), true)
+		tree.build(preload("res://assets/reference_forest/forester_work_pine.glb"), true, height)
 		tree.fall_reach = 3.56
 	else:
-		tree.build(scene if scene else CONIFERS[variant], true)
+		tree.build(scene if scene else CONIFERS[variant], true, height)
 	_configure_stem(tree)
-	var parts: = tree._pivot.find_children("*", "MeshInstance3D", true, false)
-	for part: MeshInstance3D in parts:
-		var mesh: = part.mesh
-		if not mesh: continue
-		if not trunk_cache.has(mesh):
-			var faces: = PackedVector3Array()
-			for surface in mesh.get_surface_count():
-				var material: = mesh.surface_get_material(surface)
-				if material and material.resource_name.to_lower() == "trunk":
-					var arrays: = mesh.surface_get_arrays(surface)
-					var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-					for index in arrays[Mesh.ARRAY_INDEX]:
-						faces.append(vertices[index])
-			if faces.is_empty(): continue
-			var trunk: = TriangleMesh.new()
-			trunk.create_from_faces(faces)
-			trunk_cache[mesh] = trunk
-		surfaces[tree] = [part, trunk_cache[mesh]]
-		break
+	var trunk := tree.orbit_trunk_surface()
+	if not trunk.is_empty(): surfaces[tree] = trunk
 	trees.append(tree)
-	if source_id.is_empty(): source_id = "pine@%d,%d" % [roundi(at.x * 1000), roundi(at.y * 1000)]
 	lifecycle.register(source_id, "wood", tree)
 	return tree
 
@@ -453,10 +438,10 @@ func make_mineral_model(kind: String) -> Node3D:
 	part.position.y = - part.mesh.get_aabb().position.y
 	return mount
 
-func add_resource_source(id: String, kind: String, at: Vector2, variant: = 0, pine_scene: PackedScene = null) -> Node3D:
+func add_resource_source(id: String, kind: String, at: Vector2, variant: = 0, pine_scene: PackedScene = null, pine_height := 0.0, pine_yaw := 0.0) -> Node3D:
 	if is_instance_valid(lifecycle.loaded.get(id)): return lifecycle.loaded[id]
 	if kind == "wood":
-		return _add_pine(at, clampi(variant, 0, CONIFERS.size() - 1), id, pine_scene)
+		return _add_pine(at, clampi(variant, 0, CONIFERS.size() - 1), id, pine_scene, pine_height, pine_yaw)
 	if kind not in MiningResources.KINDS or id.is_empty(): return null
 	var rock: = ResourceRockScript.new()
 	rock.name = "Harvest" + kind.capitalize()
