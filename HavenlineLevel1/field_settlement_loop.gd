@@ -71,7 +71,7 @@ func _simulation_active() -> bool:
 
 func sync() -> void:
 	var journal: Dictionary = world.inventory.settlement
-	world.opening_hud.level_continue.visible = ready() and journal.level == 1 and not world.persist_blocked
+	world.opening_hud.level_continue.visible = ready() and not world.persist_blocked
 	world.opening_hud.settlement_status(journal,0)
 	world.opening_hud.reflow()
 
@@ -112,7 +112,7 @@ func advance(dt: float) -> void:
 
 func sync_if_needed() -> void:
 	var journal: Dictionary = world.inventory.settlement
-	if world.opening_hud.level_continue.visible != (ready() and journal.level == 1 and not world.persist_blocked):
+	if world.opening_hud.level_continue.visible != (ready() and not world.persist_blocked):
 		sync()
 
 func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
@@ -389,8 +389,15 @@ func serve(order: int) -> bool:
 	return commit_receipt("meal_served",world.counter.payment_rest.global_position)
 
 func enter_next_level() -> bool:
-	if not can_transact() or not ready() or world.inventory.settlement.level != 1: return false
-	world.inventory.settlement.level = 2
+	if not can_transact() or not ready(): return false
+	var journal: Dictionary = world.inventory.settlement
+	journal.level += 1
+	if not journal.has("campaign"): journal.campaign = Rules.CAMPAIGN.duplicate(true)
+	journal.campaign.start_served = int(journal.served)
+	journal.campaign.next_order_in = 0.0
+	journal.market.order = {}
+	announced_finish = false
+	world.opening_hud.level_continue.text = "Continue to Level %d" % (int(journal.level) + 1)
 	return commit_receipt("next_level",world.actor.global_position)
 
 func handle_input(event: InputEvent) -> bool:
@@ -430,9 +437,9 @@ func hint(previous: String, danger: bool) -> String:
 	if conveyors and not conveyors.blocked_lane.is_empty() and world.field_env.is_inside_camp(world.actor.global_position):
 		return BLOCKED_BELT[conveyors.blocked_lane]
 	var journal: Dictionary = world.inventory.settlement
-	if journal.level == 2 and world.next_project.is_empty():
-		return "Level 2 preview · All Level 1 plots complete. The camp is open."
-	if ready(): return "Level 1 complete · Continue to Level 2."
+	if journal.level > Progress.WORLD_ONE_PLAYABLE_LEVELS:
+		return "Level %d pending · The camp is open." % int(journal.level)
+	if ready(): return "Level %d complete · Continue to Level %d." % [int(journal.level), int(journal.level)+1]
 	if works.owl_plot.visible and world.Reach.plot_distance(works.owl_plot,world.actor.position) <= world.Reach.NEAR:
 		return "Owl roost · %d meat left" % Progress.units(works.Crew.owl_due(journal))
 	if works.plot.visible and world.actor.position.distance_to(works.PLOT_AT) < 2.0:
