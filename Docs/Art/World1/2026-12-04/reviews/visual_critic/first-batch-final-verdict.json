@@ -1,0 +1,115 @@
+{
+  "reviewer": "/root/visual_critic",
+  "date": "2026-12-04",
+  "independent": true,
+  "authored_or_edited_candidate": false,
+  "scope": "Requested static 2D first-batch concept sheets only",
+  "document_sha256": "584949afafad644e547840f8518e2d0fff840cefc38023feb5db9efee892354e",
+  "scores_are_similarity_percentages": false,
+  "averaging_used": false,
+  "all_mandatory_checks_required": true,
+  "applicable_stronger_gate_preserved": true,
+  "native_mesh_or_runtime_approval": false,
+  "candidates": [
+    {
+      "asset": "Smokehouse",
+      "candidate": "/workspace/scratch/fb73ceb43006/havenline_art/concepts/attempts/smokehouse-r6.png",
+      "sha256": "f7c35bffcdf2e071e25b7439cf187266d175268382863750bf7a2cea0971fc64",
+      "dimensions_px": [
+        2172,
+        724
+      ],
+      "disposition": "PASS_STATIC_CONCEPT",
+      "score": 10.0,
+      "all_mandatory_checks_pass": true,
+      "checks": {
+        "correct_asset_identity_and_clean_base_state": "PASS",
+        "four_complete_cardinal_views": "PASS",
+        "exact_external_asset_and_view_labels": "PASS",
+        "horizontal_orthographic_projection": "PASS",
+        "shared_scale_baseline_and_landmark_consistency": "PASS",
+        "cross_view_feature_and_repeated_part_consistency": "PASS",
+        "camp_visual_language_and_finished_materials": "PASS",
+        "plain_light_gray_background_and_even_light": "PASS",
+        "no_cast_shadow_clutter_environment_or_watermark": "PASS",
+        "all_views_and_meaningful_detail_evidence_inspected": "PASS"
+      },
+      "evidence_views": [
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/smokehouse-r6-front.png",
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/smokehouse-r6-back.png",
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/smokehouse-r6-left.png",
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/smokehouse-r6-right.png"
+      ],
+      "known_remaining_mandatory_defects": []
+    },
+    {
+      "asset": "Woodshed",
+      "candidate": "/workspace/scratch/fb73ceb43006/havenline_art/concepts/attempts/woodshed-r5.png",
+      "sha256": "bad11417c83f370c97f090abcabb65f6a0eddfadc7fd5f6ce7b0bfceaccc2d2c",
+      "dimensions_px": [
+        2172,
+        724
+      ],
+      "disposition": "PASS_STATIC_CONCEPT",
+      "score": 10.0,
+      "all_mandatory_checks_pass": true,
+      "checks": {
+        "correct_asset_identity_and_clean_base_state": "PASS",
+        "four_complete_cardinal_views": "PASS",
+        "exact_external_asset_and_view_labels": "PASS",
+        "horizontal_orthographic_projection": "PASS",
+        "shared_scale_baseline_and_landmark_consistency": "PASS",
+        "cross_view_feature_and_repeated_part_consistency": "PASS",
+        "camp_visual_language_and_finished_materials": "PASS",
+        "plain_light_gray_background_and_even_light": "PASS",
+        "no_cast_shadow_clutter_environment_or_watermark": "PASS",
+        "all_views_and_meaningful_detail_evidence_inspected": "PASS"
+      },
+      "evidence_views": [
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/woodshed-r5-front.png",
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/woodshed-r5-back.png",
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/woodshed-r5-left.png",
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/woodshed-r5-right.png"
+      ],
+      "known_remaining_mandatory_defects": []
+    },
+    {
+      "asset": "Crew Cabin — Survivor 4",
+      "candidate": "/workspace/scratch/fb73ceb43006/havenline_art/concepts/attempts/crew-cabin-r4.png",
+      "sha256": "2503d976c2571c58c205650f52df2b581ca48a1225508f9f6cf50d7cafd2ece1",
+      "dimensions_px": [
+        2172,
+        724
+      ],
+      "disposition": "PASS_STATIC_CONCEPT",
+      "score": 10.0,
+      "all_mandatory_checks_pass": true,
+      "checks": {
+        "correct_asset_identity_and_clean_base_state": "PASS",
+        "four_complete_cardinal_views": "PASS",
+        "exact_external_asset_and_view_labels": "PASS",
+        "horizontal_orthographic_projection": "PASS",
+        "shared_scale_baseline_and_landmark_consistency": "PASS",
+        "cross_view_feature_and_repeated_part_consistency": "PASS",
+        "camp_visual_language_and_finished_materials": "PASS",
+        "plain_light_gray_background_and_even_light": "PASS",
+        "no_cast_shadow_clutter_environment_or_watermark": "PASS",
+        "all_views_and_meaningful_detail_evidence_inspected": "PASS"
+      },
+      "evidence_views": [
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/crew-cabin-r4-front.png",
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/crew-cabin-r4-back.png",
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/crew-cabin-r4-left.png",
+        "/workspace/scratch/fb73ceb43006/havenline_art/reviews/visual_critic/crew-cabin-r4-right.png"
+      ],
+      "known_remaining_mandatory_defects": []
+    }
+  ],
+  "limits": [
+    "No native geometry or topology was supplied or verified.",
+    "Metric dimensions remain TBD; pixels do not prove meters.",
+    "PBR maps, rigging, animations, separable production parts, engine integration and device performance are not approved.",
+    "Any newly observed defect reopens the affected concept approval."
+  ],
+  "edge_interpretation": "Small remaining 1–3 pixel edge differences, occasionally about 4 at rounded/occluded band borders, were inspected in enlarged crops and judged ordinary raster/bevel/occlusion ambiguity at this image resolution, not demonstrated component redesign or independent view rescaling. This is not native geometric certification."
+}
