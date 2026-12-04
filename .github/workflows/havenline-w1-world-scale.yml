@@ -97,18 +97,20 @@ jobs:
         run: |
           set -euo pipefail
           script="$PWD/candidate/tools/havenline/perf/capture_world_scale.gd"
-          project="$PWD/candidate/HavenlineLevel1"
-          for screen in 960x540 1080x2520 1968x2184; do
-            profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
-            echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$profile/L1-DISPOSABLE"
-            dest="$PWD/scale-evidence/pine-$screen"
-            mkdir -p "$dest"
-            env -i "PATH=$PATH" "HOME=$profile" "XDG_CONFIG_HOME=$profile/config" \
-              "XDG_DATA_HOME=$profile/data" "XDG_CACHE_HOME=$profile/cache" \
-              LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 xvfb-run -a --server-args="-screen 0 ${screen}x24" \
-              godot --rendering-method gl_compatibility --windowed --resolution "$screen" --fixed-fps 60 \
-                --audio-driver Dummy --path "$project" --script "$script" -- \
-                "--l1-disposable-profile=$profile" "--capture-dir=$dest" --pine-presets > "$dest/capture.log" 2>&1
+          for side in previous candidate; do
+            project="$PWD/$side/HavenlineLevel1"
+            for screen in 960x540 1080x2520 1968x2184; do
+              profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
+              echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$profile/L1-DISPOSABLE"
+              dest="$PWD/scale-evidence/$side/pine-$screen"
+              mkdir -p "$dest"
+              env -i "PATH=$PATH" "HOME=$profile" "XDG_CONFIG_HOME=$profile/config" \
+                "XDG_DATA_HOME=$profile/data" "XDG_CACHE_HOME=$profile/cache" \
+                LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 xvfb-run -a --server-args="-screen 0 ${screen}x24" \
+                godot --rendering-method gl_compatibility --windowed --resolution "$screen" --fixed-fps 60 \
+                  --audio-driver Dummy --path "$project" --script "$script" -- \
+                  "--l1-disposable-profile=$profile" "--capture-dir=$dest" --pine-presets > "$dest/capture.log" 2>&1
+            done
           done
       - name: Verify the protected doorway on its approved revision
         run: |
@@ -199,11 +201,14 @@ jobs:
               failures.append("Native opening exceeded 520 draw calls")
           pine_views = {}
           for screen in ("960x540", "1080x2520", "1968x2184"):
-              receipt = json.loads((root / f"pine-{screen}/pine-measurements.json").read_text())
-              assert receipt["size"] == [int(n) for n in screen.split("x")]
-              assert set(receipt["presets"]) == {"Ultra", "High", "Low"}
-              pine_views[screen] = receipt["presets"]
-              for preset, metrics in receipt["presets"].items():
+              pine_views[screen] = {}
+              for side in ("previous", "candidate"):
+                  receipt = json.loads((root / side / f"pine-{screen}/pine-measurements.json").read_text())
+                  assert receipt["size"] == [int(n) for n in screen.split("x")]
+                  assert set(receipt["presets"]) == {"Ultra", "High", "Low"}
+                  failures.extend(f"{side} {screen}: {message}" for message in receipt["failures"])
+                  pine_views[screen][side] = receipt["presets"]
+              for preset, metrics in pine_views[screen]["candidate"].items():
                   depth = metrics["shaded"]
                   if not depth["depth_batches"] or depth["mean_fragments_per_screen_px"] > 1.5:
                       failures.append(f"{screen} {preset}: more than 1.5 shaded pine fragments per pixel")

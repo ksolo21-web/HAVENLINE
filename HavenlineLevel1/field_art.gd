@@ -251,6 +251,35 @@ class Warmup extends Node3D:
 				if world.counter.active:
 					customer_queue.assign(world.counter.CUSTOMER_PORTRAITS)
 				_queue_instance_samples.call_deferred()
+				_warm_field_visibility.call_deferred()
+
+	# Prime the real camp and nearby terrain at startup in a small, private
+	# viewport. Match the live lighting, meshes and sampling so moving the
+	# field camera into view of the camp does not compile those shaders in play.
+	func _warm_field_visibility() -> void:
+		var main_view := get_viewport()
+		var field_eye: Camera3D = world.camera
+		var probe := SubViewport.new()
+		probe.name = "FieldVisibilityWarmView"
+		probe.size = VARIANT_VIEW_SIZE
+		probe.world_3d = main_view.find_world_3d()
+		probe.msaa_3d = main_view.msaa_3d
+		probe.canvas_cull_mask = 0
+		probe.mesh_lod_threshold = main_view.mesh_lod_threshold
+		probe.render_target_update_mode = SubViewport.UPDATE_ONCE
+		add_child(probe)
+		var eye := Camera3D.new()
+		eye.projection = field_eye.projection
+		eye.near = field_eye.near
+		eye.far = field_eye.far
+		eye.size = 2.0 * field_eye.size
+		eye.h_offset = field_eye.h_offset
+		eye.v_offset = field_eye.v_offset
+		probe.add_child(eye)
+		eye.global_transform = field_eye.global_transform
+		eye.make_current()
+		await RenderingServer.frame_post_draw
+		probe.queue_free()
 
 	func _queue_instance_samples() -> void:
 		var network = world.settlement_loop.conveyors.network

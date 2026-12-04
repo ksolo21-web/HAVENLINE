@@ -23,7 +23,6 @@ var last_view := Transform3D(Basis.IDENTITY, Vector3.INF)
 var last_view_size := 0.0
 var last_viewport_size := Vector2.ZERO
 var render_window_dirty := true
-var last_depth_visible := false
 
 func install(host: Node3D) -> void :
 	world = host
@@ -53,7 +52,7 @@ func install(host: Node3D) -> void :
 			var render_pose := (placements_cpu[i] as Transform3D) * mesh_pose
 			var bounds := (batch.global_transform * render_pose) * mesh_bounds
 			var row := {"source": batch, "index": i, "variant": variant, "authored_index": author_order[i],
-				"transform": at, "render_pose": render_pose, "render_slot": i,
+				"transform": at, "render_pose": render_pose,
 				"bounds_center": bounds.get_center(), "bounds_extent": bounds.size * .5,
 				"trunk_scale": trunk_scales[i], "live": null}
 			render_rows.append(row)
@@ -63,8 +62,10 @@ func install(host: Node3D) -> void :
 			else:
 				grove_records.append(row)
 		if depth or cull_color:
+			var shadow := batch.get_node_or_null("PineShadowPass") as MultiMeshInstance3D
 			render_batches.append({"color": batch.multimesh if cull_color else null,
-				"depth": depth, "all_rows": render_rows, "submitted": render_rows})
+				"depth": depth, "shadow": shadow.multimesh if shadow else null,
+				"all_rows": render_rows, "submitted": render_rows, "shadow_rows": render_rows})
 	# Rendering groups do not change the authored source registration order
 	# used by save navigation and the survivor's resource selection.
 	exterior_records.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -92,19 +93,12 @@ func _show_pine(row: Dictionary, show: bool) -> void :
 	if row.proxy_visible == show: return
 	row.proxy_visible = show
 	var batch: MultiMeshInstance3D = row.source
-	var slot: int = row.render_slot
-	var local := _render_transform(row)
-	if batch.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
-		batch.multimesh.set_instance_transform(row.index, local)
-	else:
+	# Update all render proxies once on the next draw, after physics has
+	# finished promoting cutaways, opening the camp or retiring trees.
+	if batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 		render_window_dirty = true
-		if slot >= 0: batch.multimesh.set_instance_transform(slot, local)
-	if slot >= 0 and world.field_env.pine_depth_visible and batch.has_meta("pine_depth_pass"):
-		var depth: MultiMeshInstance3D = batch.get_meta("pine_depth_pass")
-		depth.multimesh.set_instance_transform(slot, local)
-	if batch.has_meta("pine_shadow_pass"):
-		var shadow: MultiMeshInstance3D = batch.get_meta("pine_shadow_pass")
-		shadow.multimesh.set_instance_transform(row.index, local)
+	else:
+		batch.multimesh.set_instance_transform(row.index, _render_transform(row))
 
 
 func _render_transform(row: Dictionary) -> Transform3D:
@@ -119,16 +113,13 @@ func update_render_window(camera: Camera3D) -> void:
 	if render_batches.is_empty(): return
 	var pose := camera.global_transform
 	var viewport_size := camera.get_viewport().get_visible_rect().size
-	var depth_visible: bool = world.field_env.pine_depth_visible
-	if not render_window_dirty and depth_visible == last_depth_visible \
+	if not render_window_dirty \
 			and pose.origin.distance_squared_to(last_view.origin) < VIEW_UPDATE_DISTANCE * VIEW_UPDATE_DISTANCE \
 			and pose.basis.is_equal_approx(last_view.basis) and camera.size == last_view_size \
 			and viewport_size == last_viewport_size:
 		return
-	# The inactive depth buffer skips transform writes until it is drawn again.
-	var resync_depth := depth_visible and not last_depth_visible
+	var refresh_shadows := render_window_dirty
 	render_window_dirty = false
-	last_depth_visible = depth_visible
 	last_view = pose
 	last_view_size = camera.size
 	last_viewport_size = viewport_size
@@ -136,12 +127,13 @@ func update_render_window(camera: Camera3D) -> void:
 	var normals: Array[Vector3] = []
 	for plane in planes: normals.append(plane.normal.abs())
 	for group in render_batches:
+		if refresh_shadows and group.shadow:
+			_compact_shadows(group)
 		var visible: Array[Dictionary] = []
 		var color: MultiMesh = group.color
-		var depth: MultiMesh = group.depth if depth_visible else null
+		var depth: MultiMesh = group.depth
 		var previous: Array[Dictionary] = group.submitted
 		for row: Dictionary in group.all_rows:
-			row.render_slot = -1
 			# A harvested, promoted or occupied root needs no standing draw.
 			if not row.proxy_visible: continue
 			var outside := false
@@ -152,15 +144,30 @@ func update_render_window(camera: Camera3D) -> void:
 			if outside: continue
 			var slot := visible.size()
 			visible.append(row)
-			row.render_slot = slot
 			var same_slot: bool = slot < previous.size() and previous[slot].index == row.index
-			if same_slot and not resync_depth: continue
+			if same_slot: continue
 			var transform: Transform3D = row.render_pose
-			if color and not same_slot: color.set_instance_transform(slot, transform)
+			if color: color.set_instance_transform(slot, transform)
 			if depth: depth.set_instance_transform(slot, transform)
 		if color: color.visible_instance_count = visible.size()
 		if depth: depth.visible_instance_count = visible.size()
 		group.submitted = visible
+
+
+# Shade every live pine that can cast onto the field, including off-camera
+# pines. Harvested roots and live cutaways no longer submit tiny proxies.
+func _compact_shadows(group: Dictionary) -> void:
+	var shadow: MultiMesh = group.shadow
+	var previous: Array[Dictionary] = group.shadow_rows
+	var visible: Array[Dictionary] = []
+	for row: Dictionary in group.all_rows:
+		if not row.proxy_visible: continue
+		var slot := visible.size()
+		visible.append(row)
+		if slot >= previous.size() or previous[slot].index != row.index:
+			shadow.set_instance_transform(slot, row.render_pose)
+	shadow.visible_instance_count = visible.size()
+	group.shadow_rows = visible
 
 func refresh_camp(_animate: bool) -> void :
 	for row in records:

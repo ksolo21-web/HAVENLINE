@@ -58,8 +58,6 @@ var resource_sightline: = preload("res://field_resource_sightline.gd").new()
 var seasonal_pines: Array[Node3D] = []
 var seasonal_source_ids: = {}
 var grove_source_aliases: Dictionary[Vector2i, String] = {}
-var pine_depth_passes: Array[MultiMeshInstance3D] = []
-var pine_depth_visible := true
 
 
 const SEASONAL_SOURCE_ANCHORS: = [
@@ -122,13 +120,6 @@ var ignition: = ShaderMaterial.new()
 
 func _process(_delta: float) -> void :
 	if world and world.camera and world.actor:
-		# Wide Ultra views benefit from depth priming. Portrait views use
-		# the same lit meshes and skip the extra geometry pass.
-		var use_depth: bool = world.graphics.ultra and world.camera.keep_aspect == Camera3D.KEEP_HEIGHT
-		if use_depth != pine_depth_visible:
-			pine_depth_visible = use_depth
-			for depth in pine_depth_passes:
-				depth.visible = use_depth
 		world.forest.update_render_window(world.camera)
 		resource_sightline.update(world)
 
@@ -801,8 +792,6 @@ func install_woods() -> void :
 				parent.add_child(grove)
 				if depth_mesh:
 					var depth := PineDepth.add_to(grove, depth_mesh)
-					depth.visible = pine_depth_visible
-					pine_depth_passes.append(depth)
 					grove.set_meta("pine_depth_pass", depth)
 					if not is_backdrop:
 						# One position-only surface replaces the three lit
