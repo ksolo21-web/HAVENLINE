@@ -1,13 +1,30 @@
-# T85: rubber chain, Option A finalised to Kaleb's picks (design only)
+# T85: rubber chain, Option A with the split cure: CHOSEN design (design only, built after the World 1 test build)
 
-- Author: Compass (design). Updated: Thu 2026-12-03, ET.
+- Author: Compass (design). Updated: Fri 2026-12-04, ET.
 - Branch `compass/rubber-chain-options-2026-12-03`, draft PR #149. Design and sim overlay only. No engine code, no bill data, no ChatGPT-owned L11–50 files and no published sim files (`sim/economy_sim.py`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv`) are changed.
 - **Kaleb's picks (his question card in Alfred's chat, 9:57 PM ET, Dec 3):**
   1. **Option A:** tap pine resin, mix it with crude at the refinery to make latex, cure the latex on the smokehouse racks.
   2. Rubber should also take longer: add the **attended cure, +5 to +6 s per bundle**; cut the **L31–40 rubber share from 1% to about 0.5%** so S1 passes.
   3. **Raids CAN hit the resin pines.** Spec damage and repair inside the existing R2/W3 rules.
   4. The **tap kit goes inside an existing L26 item**, with no bundles added.
-- **Result in one line: Option A as picked FAILS S1 in the real sim at both +5 s and +6 s, even with the 0.5% cut.** The cause is not the rubber minutes themselves. The extra attended time at L27 moves the typical player's offline and daily-goal credit between L29 and L30, which makes the L29→L30 typical step **+28%** (limit 12%). The largest extra attended time that passes every guard at 200 runs is **+0.75 s per bundle** with the 0.5% cut. Kaleb needs to choose (§6).
+- **Result in one line: the CHOSEN design (§0: Option A, visible 6.0 s cure with +0.75 s hands-on, 0.5% L31–40 cut, tap raids) PASSES S1, NG1, R2, R3 and W3** at 20 runs and at 200 runs (seed 8501), with a thin S1 single-step margin of about 0.1 points (§5.4). The earlier fully attended +5 to +6 s cure failed S1: the extra attended time at L27 moves the typical player's offline and daily-goal credit between L29 and L30, making the L29→L30 typical step **+28%** (limit 12%).
+
+## 0. CHOSEN design (Kaleb, 11:01 PM ET, Dec 3)
+
+**Kaleb's answer on Alfred's question card:** "5-6 s visible cure, only 0.75 s hands-on (Compass's pick)". This is §6 option 3. **Status: design only. It is built after the World 1 test build.**
+
+| Part | Chosen value |
+|---|---|
+| Chain | **Option A:** tap pine resin → 1 crude + 1 resin → 1 latex at the refinery → cure on the smokehouse racks |
+| Visible cure on the racks | **6.0 s per bundle** (exact value chosen from Kaleb's 5–6 s) |
+| Hands-on part of the cure | the player loads the latex and turns the sheets once: **+0.75 s** of active time per bundle, counted on top of rev 7 |
+| Background part of the cure | **5.25 s**, which runs while the player does other work **in the same session** |
+| Background cure while the game is closed | **No.** Session only, as rev 7 rubber was active only. If the session ends mid-cure, the cure pauses at its progress and resumes in the next session. |
+| L31–40 rubber share | **1% → 0.5%**: 510 rubber → 255, and 255 moved to fuel (§3). A **delta for ChatGPT**; this PR does not edit ChatGPT's files. |
+| Raids | raids **can** hit the resin taps, under the repair rules in §4 (unchanged) |
+| Tap kit | inside the existing L26 item `greenhouse_beds_2`, **no bundles added** (unchanged) |
+
+**Sim config for this design:** overlay `--extra 0.75 --share 0.5 --tap-raids` (hands-on +0.75 s per rubber bundle, L31–40 share halved, tap raids on). The 5.25 s background part adds no hands-on time, so it is not in the sim's time. Confirmation run in §5.4.
 
 ## 1. Rev 7 baseline (unchanged)
 
@@ -30,7 +47,7 @@ Published rev 7 guards, re-run here at 200 runs, seed 8501: S1 worst 5-level rol
 |---|---|---|---|---|---|
 | 1. Tap resin | 3 marked resin pines outside the palisade (east treeline), fitted with the L26 tap kit | tap → 1 resin bundle per bucket | bucket fills in 90 s of active session; collection visit ≈ 3 s per bucket (≈ 1 s per bundle when the 3 buckets are collected together) | visit only | **No** |
 | 2. Blend latex | existing **refinery** (switch: fuel \| **latex**) | 1 crude + 1 resin → 1 latex | 3.0 s (the rev 7 rubber craft time, kept) | yes | **No** |
-| 3. Cure | existing **smokehouse racks** (L16 upgrade), rubber curing tier | 1 latex → 1 rubber | **attended cure: +5 to +6 s (Kaleb pick 2)**; sim verdict in §5 | **yes, the player stays at the racks** | **No** |
+| 3. Cure | existing **smokehouse racks** (L16 upgrade), rubber curing tier | 1 latex → 1 rubber | **visible 6.0 s**: +0.75 s hands-on (load and turn the sheets), then 5.25 s in the background while the player works elsewhere in the session | hands-on for 0.75 s only | **No** (session only) |
 
 - **Rev 7 rubber seconds per bundle** (crude + 3 s craft): L27 15.0 s → 24 bundles = **6.0 min**.
 - **Option A attended, +5 s:** 20.0 s per bundle → L27 truck rubber **8.0 min**. **+6 s:** 21.0 s → **8.4 min**. (Resin visit ≈ 1 s is counted inside the +5 to +6 s, not on top.)
@@ -48,15 +65,15 @@ Repair basis for the taps: the tap kit's design price **20 wood + 10 stone** (§
 
 ### 2.3 Offline rules
 
-All three steps are **active only**, as rev 7 rubber is. Resin buckets fill only in an active session, the refinery blends only in session, and the racks cure only in session. Crude can still bank offline from the oil extractor, but it is not resin or rubber. If any step ran offline, rubber would cost fewer active minutes than rev 7, the opposite of Kaleb's pick 2.
+All three steps are **active only**, as rev 7 rubber is. Resin buckets fill only in an active session, the refinery blends only in session, and the racks cure only in session, including the 5.25 s background part of the 6.0 s cure. Crude can still bank offline from the oil extractor, but it is not resin or rubber. If any step ran offline, rubber would cost fewer active minutes than rev 7, the opposite of Kaleb's pick 2.
 
 ### 2.4 Loom: carry and visuals
 
 - Carried items: **resin bucket** (amber, lidded), **latex tray** (pale, milky), **rubber bundle** (dark sheets). All under the carry `PACK_TOP` 1.86 m.
 - Resin pines: with the tree scale-up (target about 5.0 m, 4.8–5.5 m), the tap hardware sits at **1.0–1.2 m** on the trunk, reachable by the 1.90 m lead. Trunk collision width stays at today's size. Diagonal bark cut, spout, hanging bucket; full bucket shows a resin line. **Damaged tap:** cracked bucket, resin drip on the trunk (§4).
 - Refinery: latex switch position with its icon, latex output tray.
-- Smokehouse racks: rubber sheets on one rack tier, light smoke wisp while curing, a progress ring for the attended cure.
-- Worker anims: tap and hang bucket, collect bucket, pour into refinery, hang and turn sheets on the racks (attended cure). Reuse existing carry and pour cycles.
+- Smokehouse racks: rubber sheets on one rack tier, light smoke wisp while curing, a progress ring for the 6.0 s visible cure that keeps filling after the player walks away in session, and a "cured" look when done.
+- Worker anims: tap and hang bucket, collect bucket, pour into refinery, hang and turn sheets on the racks (0.75 s hands-on). Reuse existing carry and pour cycles.
 
 ## 3. L31–40 rubber share delta for ChatGPT (0.5%)
 
@@ -170,7 +187,33 @@ The 20-run sampled pass gave the same picture: +5 s and +6 s with the 0.5% cut f
 
 The typical L31–50 delta is smaller than the hands-on delta because offline and daily credit absorb part of the extra time, and it moves between levels.
 
-## 6. Decision needed from Kaleb
+### 5.4 Chosen design confirmation (visible 6.0 s cure, +0.75 s hands-on, 0.5% cut, tap raids)
+
+Overlay switches: `--extra 0.75 --share 0.5 --tap-raids`, seed 8501. The 5.25 s background part of the cure adds no hands-on time and is not counted in the sim. Published sim files and pins untouched.
+
+| Guard | Rev 7 baseline, 200 runs | Chosen, 20 runs | Chosen, 200 runs | Limit | Margin (200 runs) |
+|---|---|---|---|---|---|
+| S1 rolling | +7.0% end L32 | +7.0% end L28 | **+7.0% end L35** | 7.1% | 0.1 |
+| S1 single | +11.4% L31 | +11.9% L31 | **+12.0% L31** (11.92%) | 12% | 0.08 |
+| S1 drop | −4.3 min L50 | −4.6 min L48 | **−4.7 min L49** | max(3%, 5 min) ≈ 6.1 | 1.4 min |
+| NG1 | +11.4% L37 | +11.4% L37 | **+11.4% L37** | 12% | 0.6 |
+| R2 worst | 2.7% | 3.0% | **3.0%** | 15% | 12.0 |
+| R3 worst | 9.3 min | 9.3 min | **9.3 min** | 30 (target 20) | 20.7 |
+| W3 worst | 20.5% | 12.7% | **13.8%** | 25% | 11.2 |
+| Verdict | PASS | PASS | **PASS** | | |
+
+| Minutes | Rev 7 baseline | Chosen (200 runs) |
+|---|---|---|
+| L27 truck rubber (24 bundles, hands-on) | 6.0 min | **6.3 min** (+0.3) |
+| L27 level, typical | 88.5 min | 88.8 min (+0.3) |
+| L31–50 typical delta | 0 | **+4.0 min** |
+| L31–50 hands-on delta | 0 | **+10.5 min** |
+| Total typical active | 82.15 h | **82.21 h** |
+| Total hands-on | 204.06 h | **204.25 h** |
+
+Bills: L31–40 rubber 510 → 255, fuel 5,558 → 5,813 (+255); L27 truck 24 rubber and L41–50 rubber (780) unchanged. Tap raids: 0 broken taps of 139,193 L26+ raids.
+
+## 6. Cure decision (resolved)
 
 Kaleb's pick 2 (+5 to +6 s attended cure with the 0.5% cut) fails S1. Options, smallest change first:
 
@@ -178,7 +221,9 @@ Kaleb's pick 2 (+5 to +6 s attended cure with the 0.5% cut) fails S1. Options, s
 2. **Keep +5 to +6 s attended and accept an S1 exception** for the L29→L30 typical step (+28%). Hands-on pacing stays smooth; only the typical player's offline/daily timing shifts. This needs Kaleb's explicit exception.
 3. **Keep +5 to +6 s, but make the cure attended only in part:** for example the player loads and turns the sheets once (≈ 0.75 s attended) and the rest of the 5–6 s cures while the player does other work in session (still active only). Same guard result as option 1 for pacing, while the rack shows a 5–6 s cure.
 
-My recommendation: **option 3**, because it keeps Kaleb's visible longer cure and his 3-step chain while passing the guards. Nothing changes until Kaleb decides.
+My recommendation: **option 3**, because it keeps Kaleb's visible longer cure and his 3-step chain while passing the guards.
+
+**Resolved: Kaleb picked option 3 (11:01 PM ET, Dec 3): "5-6 s visible cure, only 0.75 s hands-on (Compass's pick)".** Locked as the chosen design in §0: visible cure **6.0 s**, of which **+0.75 s** is hands-on and 5.25 s runs in the background in the same session (not while the game is closed), with the 0.5% L31–40 cut.
 
 ## 7. Acceptance tests (pass/fail per mechanic)
 
@@ -188,8 +233,9 @@ My recommendation: **option 3**, because it keeps Kaleb's visible longer cure an
 | AT-2 | Tap active-only | Hang 3 buckets, end session for 2 h (inside offline cap) | Buckets at the level they had at session end | Any resin gained while away |
 | AT-3 | Blend ratio | Load 1 crude + 1 resin at the refinery latex position | −1 crude, −1 resin, +1 latex, 3 s | Latex from one input alone |
 | AT-4 | No rubber shortcut | Try to get rubber from the refinery | Refinery has no rubber position; rubber only from racks | Rubber made at the refinery |
-| AT-5 | Attended cure | Load latex on the racks and walk away in session | Cure pauses when the player leaves the racks; 1 latex → 1 rubber after the chosen attended time | Cure advances while unattended, or runs offline |
-| AT-6 | Cure time | Time one bundle | Equals the value Kaleb picks (+5 to +6 s, or +0.75 s if option 1/3) | Other value |
+| AT-5 | Cure session-only | Load latex on the racks, close the game for 2 h (inside the offline cap), reopen | Cure progress is exactly where it was at close; no rubber gained while closed | Any cure progress while the game is closed |
+| AT-6 | Visible cure time | Time from loading latex to the rubber being ready, player staying or leaving in session | **6.0 s** visible | Other value |
+| AT-15 | Visible vs hands-on split | Load latex on the racks, then walk away and do other work in the same session; measure the player's busy time at the racks and the time until the rubber is ready | Player busy at the racks **≤ 0.75 s**; rubber ready **6.0 s** after loading; the player can move, gather and pay pads during the 5.25 s background part | Player held at the racks for more than 0.75 s, rubber ready before 6.0 s, or the background part stops when the player walks away in session |
 | AT-7 | Truck bill | L27 truck offer | 32 metal + 24 fuel + 24 rubber + 12 coal; rubber paid only from cured rubber | Different bill |
 | AT-8 | Share delta | L31–40 bills after ChatGPT applies §3 | Rubber and fuel per level match the §3 table; level totals unchanged; L27 and L41–50 unchanged | Any other level changed |
 | AT-9 | Raid hits taps | Let a raid reach the east treeline from L26 | Tap set takes 10% of gate-side damage; pine trunk undamaged | Pine felled, or taps never hit |
