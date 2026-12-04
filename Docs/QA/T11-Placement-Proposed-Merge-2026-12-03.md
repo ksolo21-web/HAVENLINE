@@ -18,3 +18,7 @@ Reproduce from an isolated exact checkout: import with `godot --headless --audio
 ## Paired repeats, 2026-12-04 UTC
 
 Alternated merge/head/merge/head on the same local installation. Each run used a new XDG profile, the unchanged test, fixed 60 fps and Godot 4.7.2. All four returned exit 0 and 22/22; minimum sole readings in run order: -0.760, -0.864, -0.703, -0.782 mm. The unchanged 2.5 mm limit passed in every repeat. Combined with the original pair: merge 2/3, head 3/3. An intermittent miss was observed once; these repeats do not establish a deterministic merge regression or erase the initial miss. No gameplay changes or formal approval.
+
+## Regressions specific to the newer base
+
+On the same exact merge and engine, ran the two unmodified regression scripts at `Playtests/T10-Feedback/Playground-0.10.8/tests/` against `HavenlineLevel1`, in separate marked disposable profiles and isolated XDG directories. The map legend passed 14/14 assertions, including closed-map no-reflow, first-open 56 px legend in the 54±4 px band, and re-open. Save publish passed 15/15: this process's own rename/hash interval was not mistaken for another writer, a real second writer still detected, carry continued, and the latest state reached the journal. Both scripts returned exit 0. The save script emitted one Godot resource still in use at exit, so this is an assertion pass, not a diagnostic-clean run. No files in the product tree or PR were changed.
