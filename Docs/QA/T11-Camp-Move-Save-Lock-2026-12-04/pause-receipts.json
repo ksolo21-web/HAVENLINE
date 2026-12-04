@@ -1,0 +1,149 @@
+[
+  {
+    "checkpoint": {
+      "bill": {
+        "stone": 8,
+        "wood": 12
+      },
+      "control": false,
+      "input_shift": 0,
+      "live_after_result": "(0.55, -6.2)",
+      "pause_ms": 6,
+      "persist_error": "Field progress paused. Save error 44.",
+      "reached_worker_checkpoint": true,
+      "route_revision_delta": 0,
+      "sha": "ac5c40430efb6d80947da3619ef706ff4cd205eb2a1b11fbbafba585048cb4fa",
+      "xy": [
+        0.550000011920929,
+        -6.19999980926514
+      ]
+    },
+    "checks": {
+      "L opens placement without capturing movement joystick": true,
+      "Shift+Tab selects the previous owned building": true,
+      "Tab targets an owned paid cooker in the live scene": true,
+      "World Map cannot stack over open Camp Move": true,
+      "World Map hitbox is live before opening Camp Move": true,
+      "application pause disarms stale release and clears preview": true,
+      "arrow key changes only a preview with an accessible hint": true,
+      "can preview again after interruption": true,
+      "different pointer cannot place the building": true,
+      "existing M binding opens World Map, not Camp Move": true,
+      "fixture holds a live owner marker": true,
+      "fixture takes lock": true,
+      "lock refusal keeps old live cooker and input and leaves journal untouched": true,
+      "native release queues move without moving cooker or input": true,
+      "native touch route builds cooker with one exact receipt": true,
+      "on-map target previews the safe cooker location": true,
+      "opening Camp Move clears the previous Map capture": true,
+      "pause checkpoint worker_reached an in-flight save with unchanged live position and input": true,
+      "placement never spends or duplicates cooker receipt": true,
+      "release outside does not place": true,
+      "resumed stale pointer and key leave no second preview or pending placement": true,
+      "same-frame tap on old Map hitbox cannot open it over Camp Move": true,
+      "second preview is still non-mutating": true,
+      "test has an in-flight Map gesture": true,
+      "touch cancellation clears preview and cannot place": true,
+      "touch down never commits": true,
+      "unowned cooker rejects placement and has no receipt": true
+    },
+    "pid": 13
+  },
+  {
+    "checkpoint": {
+      "bill": {
+        "stone": 8,
+        "wood": 12
+      },
+      "control": false,
+      "input_shift": 0,
+      "live_after_result": "(0.55, -6.2)",
+      "pause_ms": 6,
+      "persist_error": "Field progress paused. Save error 44.",
+      "reached_worker_checkpoint": true,
+      "route_revision_delta": 0,
+      "sha": "ac5c40430efb6d80947da3619ef706ff4cd205eb2a1b11fbbafba585048cb4fa",
+      "xy": [
+        0.550000011920929,
+        -6.19999980926514
+      ]
+    },
+    "checks": {
+      "cold process restores expected building and exactly one receipt": true
+    },
+    "pid": 58
+  },
+  {
+    "checkpoint": {
+      "bill": {
+        "stone": 8,
+        "wood": 12
+      },
+      "control": true,
+      "input_shift": 9.8864803314209,
+      "live_after_result": "(4.75, 2.75)",
+      "pause_ms": 13,
+      "persist_error": "",
+      "reached_worker_checkpoint": true,
+      "route_revision_delta": 1,
+      "sha": "bad3509e3c21fe97eb9e36bc032a74d98d114de42cc6e15f431864d16dcb015c",
+      "xy": [
+        4.75,
+        2.75
+      ]
+    },
+    "checks": {
+      "L opens placement without capturing movement joystick": true,
+      "Shift+Tab selects the previous owned building": true,
+      "Tab targets an owned paid cooker in the live scene": true,
+      "World Map cannot stack over open Camp Move": true,
+      "World Map hitbox is live before opening Camp Move": true,
+      "application pause disarms stale release and clears preview": true,
+      "arrow key changes only a preview with an accessible hint": true,
+      "can preview again after interruption": true,
+      "different pointer cannot place the building": true,
+      "existing M binding opens World Map, not Camp Move": true,
+      "native release queues move without moving cooker or input": true,
+      "native touch route builds cooker with one exact receipt": true,
+      "on-map target previews the safe cooker location": true,
+      "opening Camp Move clears the previous Map capture": true,
+      "pause checkpoint worker_reached an in-flight save with unchanged live position and input": true,
+      "placement never spends or duplicates cooker receipt": true,
+      "release outside does not place": true,
+      "resumed stale pointer and key leave no second preview or pending placement": true,
+      "same-frame tap on old Map hitbox cannot open it over Camp Move": true,
+      "second flush cannot move or republish again": true,
+      "second preview is still non-mutating": true,
+      "successful save moves cooker and input once and publishes a new checkpoint": true,
+      "test has an in-flight Map gesture": true,
+      "touch cancellation clears preview and cannot place": true,
+      "touch down never commits": true,
+      "unowned cooker rejects placement and has no receipt": true
+    },
+    "pid": 12
+  },
+  {
+    "checkpoint": {
+      "bill": {
+        "stone": 8,
+        "wood": 12
+      },
+      "control": true,
+      "input_shift": 9.8864803314209,
+      "live_after_result": "(4.75, 2.75)",
+      "pause_ms": 13,
+      "persist_error": "",
+      "reached_worker_checkpoint": true,
+      "route_revision_delta": 1,
+      "sha": "bad3509e3c21fe97eb9e36bc032a74d98d114de42cc6e15f431864d16dcb015c",
+      "xy": [
+        4.75,
+        2.75
+      ]
+    },
+    "checks": {
+      "cold process restores expected building and exactly one receipt": true
+    },
+    "pid": 42
+  }
+]
