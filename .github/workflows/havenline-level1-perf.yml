@@ -17,9 +17,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: level1-perf-${{ github.ref }}
-  # Retain the same-worker rounds already in progress for the scale review.
-  cancel-in-progress: ${{ github.event.pull_request.number != 147 }}
+  # Each scale revision keeps its verified same-worker round sequence.
+  group: level1-perf-${{ github.event.pull_request.number == 147 && github.event.pull_request.head.sha || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   discover:
