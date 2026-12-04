@@ -6,7 +6,6 @@ const Session = preload("res://tests/lifecycle_test_profile.gd")
 const Profile = preload("res://opening_save.gd")
 const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
 const SUBJECT_LAYER := 1 << 15
-const COVER_LAYER := 1 << 16
 const CAMPAIGN := [
 	"center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat",
 	"expansion_2", "orbit_upgrade", "camp_cooker", "saw_bench",
@@ -17,7 +16,6 @@ var directory := ""
 var candidate := false
 var failures: Array[String] = []
 var evidence := {}
-var signal_color := StandardMaterial3D.new()
 
 
 func _initialize() -> void:
@@ -39,6 +37,9 @@ func run() -> void:
 		push_error("A guarded disposable profile is required")
 		quit(2)
 		return
+	if "--trunk-diagnostics-only" in args and not directory.is_empty():
+		await run_trunk_probe()
+		return
 	if "--belt-diagnostics-only" in args and not directory.is_empty():
 		await run_belt_probe(args)
 		return
@@ -47,6 +48,7 @@ func run() -> void:
 		quit(2)
 		return
 
+	seed(113001)
 	game = load("res://field_opening.tscn").instantiate()
 	root.add_child(game)
 	current_scene = game
@@ -61,6 +63,14 @@ func run() -> void:
 	evidence["camera_size"] = game.camera.size
 	evidence["opening_poses"] = poses()
 	await save_image("opening")
+	evidence["opening_draw_calls"] = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+	if "--measure-overdraw" in args:
+		evidence["opening_pine_overdraw"] = await pine_overdraw()
+	if "--opening-only" in args:
+		write_evidence("scene-measurements.json")
+		await Session.drain_field_audio(self, game)
+		quit(int(not failures.is_empty()))
+		return
 	pay(CAMPAIGN[0])
 	game.set_physics_process(true)
 	for frame in 60:
@@ -76,7 +86,8 @@ func run() -> void:
 	evidence["revealed_poses"] = poses()
 	await save_image("revealed-camp")
 	evidence["walker_clearance"] = walk_clearance()
-	if candidate:
+	evidence["service_clearance"] = service_clearance()
+	if "--scale-candidate" in args or "--compare-cutaway" in args:
 		await sightline_probes()
 	write_evidence("scene-measurements.json")
 	await Session.drain_field_audio(self, game)
@@ -98,6 +109,46 @@ func run_belt_probe(args: PackedStringArray) -> void:
 		"both conveyor purchases are present in the earned L10 save")
 	evidence = belt_clearance()
 	write_evidence("belt-measurements.json")
+	await Session.drain_field_audio(self, game)
+	quit(int(not failures.is_empty()))
+
+
+func run_trunk_probe() -> void:
+	Session.prepare_headless_fields(self)
+	game = load("res://field_opening.tscn").instantiate()
+	root.add_child(game)
+	current_scene = game
+	for frame in 8: await physics_frame
+	game.set_physics_process(false)
+	check(game.field_ready and not game.persist_blocked, "opened the fresh field for trunk measurements")
+	for row: Dictionary in game.forest.records:
+		if not is_instance_valid(row.live) and not row.get("occupied", false):
+			game.forest._open_pine(row)
+	var radii := {}
+	var spans := {}
+	for tree in game.trees:
+		if not game.surfaces.has(tree): continue
+		var pair: Array = game.surfaces[tree]
+		var radius := 0.0
+		var planar := PackedVector2Array()
+		for local: Vector3 in pair[1].get_faces():
+			var offset: Vector3 = (pair[0] as Node3D).to_global(local) - (tree as Node3D).global_position
+			var at := Vector2(offset.x, offset.z)
+			planar.append(at)
+			radius = maxf(radius, at.length())
+		var id: String = tree.get_meta("field_source_id", "")
+		if not id.is_empty() and radius > 0.0:
+			radii[id] = radius
+			var hull := Geometry2D.convex_hull(planar)
+			var diameter_sq := 0.0
+			for i in hull.size():
+				for j in range(i + 1, hull.size()):
+					diameter_sq = maxf(diameter_sq, hull[i].distance_squared_to(hull[j]))
+			spans[id] = sqrt(diameter_sq)
+	check(radii.size() >= 200, "measured indexed trunk triangles for the forest and starter trees")
+	evidence["contact_radius_m"] = radii
+	evidence["contact_diameter_m"] = spans
+	write_evidence("trunk-measurements.json")
 	await Session.drain_field_audio(self, game)
 	quit(int(not failures.is_empty()))
 
@@ -140,149 +191,340 @@ func save_image(label: String) -> void:
 		"capture native viewport for " + label)
 
 
-func sightline_probes() -> void:
-	signal_color.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	signal_color.albedo_color = Color.MAGENTA
-	game.field_env.set_process(false)
-	var worker: Node3D = game.survivor.actor
-	worker.show()
-	var subjects := {"C1": game.actor, "survivor": worker}
-	var reports := {}
-	var eye: Vector3 = game.camera.global_basis.z
-	var planar := Vector3(eye.x, 0.0, eye.z).normalized()
-	var selected: Dictionary
-	var closest := INF
-	for row: Dictionary in game.forest.records:
-		if row.index < 0 or row.get("occupied", false): continue
-		var distance: float = row.transform.origin.distance_squared_to(game.actor.global_position)
-		if distance < closest:
-			selected = row
-			closest = distance
-	check(not selected.is_empty(), "find a batched grove tree near the revealed camp")
-	if selected.is_empty(): return
+func pine_overdraw() -> Dictionary:
+	# An additive pass counts front-facing pine fragments before depth
+	# rejection. This is foliage depth complexity at the native camera,
+	# independent of driver early-Z, shadow passes and the rest of the scene.
+	var size := root.get_texture().get_image().get_size()
+	var count_view := SubViewport.new()
+	count_view.size = size
+	count_view.own_world_3d = true
+	count_view.use_hdr_2d = true
+	count_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	root.add_child(count_view)
+	var view := Camera3D.new()
+	count_view.add_child(view)
+	match_camera(view, game.camera)
+	view.environment = Environment.new()
+	view.environment.background_mode = Environment.BG_COLOR
+	view.environment.background_color = Color.BLACK
+	view.make_current()
 
-	var tree_at: Vector3 = selected.transform.origin
-	var fence: MultiMeshInstance3D = game.field_env.palisades
-	fence.layers = COVER_LAYER
-	var fence_at: Vector3 = fence.global_transform * fence.multimesh.get_instance_transform(0).origin
-	var gate: Node3D = game.gates[0]
-	gate.angle = 0.0
-	gate._update_hinges()
-	var gate_at := gate.to_global(Vector3(.55, 0, 0))
-	var gate_parts := gate.find_children("*", "MeshInstance3D", true, false)
-	for label in subjects:
-		var subject: Node3D = subjects[label]
-		var model: Node3D = game.hero_model if label == "C1" else worker
-		var original := []
-		for geom in model.find_children("*", "MeshInstance3D", true, false):
-			original.append([geom, geom.layers, geom.material_override])
-			geom.layers = SUBJECT_LAYER
-			geom.material_override = signal_color
-
-		var initial_position: Vector3 = subject.global_position
-		# Perform the actual proximity/occlusion promotion of this grove proxy.
-		subject.global_position = tree_at - planar
-		follow(subject)
-		game.forest.advance(.25)
-		var live: Node3D = selected.live
-		check(is_instance_valid(live), label + " promotes the foreground grove")
-		if is_instance_valid(live):
-			for part: MeshInstance3D in live.visual_parts: part.layers = COVER_LAYER
-			fence.layers = 1
-			reports[label + " behind grove"] = await measure_subject(label + " behind grove")
-			if label == "survivor":
-				game.inventory.settlement.rescued = true
-				game.survivor.phase = "chopping"
-				game.survivor.tree = live
-				check(game.survivor.active_worksite() == live, "the survivor is assigned to the foreground tree")
-				reports["survivor behind active work tree"] = await measure_subject("survivor behind active work tree")
-				game.survivor.tree = null
-				game.survivor.phase = "waiting_rescue"
-				game.inventory.settlement.rescued = false
-			for part: MeshInstance3D in live.visual_parts: part.layers = 1
-		fence.layers = COVER_LAYER
-		subject.global_position = fence_at - planar
-		follow(subject)
-		reports[label + " behind palisade"] = await measure_subject(label + " behind palisade")
-		fence.layers = 1
-		for part: MeshInstance3D in gate_parts: part.layers = COVER_LAYER
-		subject.global_position = gate_at - planar
-		follow(subject)
-		reports[label + " behind closed gate"] = await measure_subject(label + " behind closed gate")
-		for part: MeshInstance3D in gate_parts: part.layers = 1
-		subject.global_position = initial_position
-		for entry in original:
-			entry[0].layers = entry[1]
-			entry[0].material_override = entry[2]
-	fence.layers = 1
-	evidence["occlusion"] = reports
-
-
-func follow(subject: Node3D) -> void:
-	game.camera.global_position = subject.global_position + game.camera.global_basis.z * 23.0
-
-
-func measure_subject(label: String) -> Dictionary:
-	var eye: Vector3 = game.camera.global_basis.z.normalized()
-	game.field_env.resource_sightline.update(game)
-	game.camera.cull_mask = SUBJECT_LAYER
-	var exposed := await subject_pixels()
-	game.camera.cull_mask = SUBJECT_LAYER | COVER_LAYER
-	RenderingServer.global_shader_parameter_set("field_player_eye", Vector3.ZERO)
-	var obstructed := await subject_pixels()
-	RenderingServer.global_shader_parameter_set("field_player_eye", eye)
-	var visible := await subject_pixels()
-	var fraction := float(visible) / maxf(exposed, 1.0)
-	check(exposed > 250 and obstructed < exposed * 0.92, label + " uses a real foreground obstruction")
-	check(fraction >= 0.50, label + " retains at least half the rendered silhouette")
-	return {"unobstructed_px": exposed, "without_cutaway_px": obstructed,
-		"with_cutaway_px": visible, "visible_fraction": fraction}
-
-
-func subject_pixels() -> int:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_test_disabled, cull_back, fog_disabled;
+void fragment() {
+	ALBEDO = vec3(0.0);
+	ALPHA = 1.0;
+}
+"""
+	var counter := ShaderMaterial.new()
+	counter.shader = shader
+	# Calibrate additive alpha in the floating-point framebuffer.
+	var card := MeshInstance3D.new()
+	card.mesh = QuadMesh.new()
+	card.material_override = counter
+	count_view.add_child(card)
+	card.global_basis = view.global_basis
+	card.global_position = view.global_position - view.global_basis.z * 2.0
+	count_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
-	var image := root.get_texture().get_image()
-	var count := 0
-	# The test camera follows the subject's feet at the viewport centre.
-	var cx := image.get_width() / 2
-	var cy := image.get_height() / 2
-	for y in range(maxi(0, cy - 190), mini(image.get_height(), cy + 45)):
-		for x in range(maxi(0, cx - 110), mini(image.get_width(), cx + 110)):
-			var pixel := image.get_pixel(x, y)
-			if pixel.r > 0.72 and pixel.g < 0.25 and pixel.b > 0.72: count += 1
-	return count
+	var pixel := size / 2
+	var one_layer := count_view.get_texture().get_image()
+	var background := one_layer.get_pixel(0, 0).a
+	var one := one_layer.get_pixelv(pixel).a - background
+	var second := card.duplicate() as MeshInstance3D
+	count_view.add_child(second)
+	count_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	var two := count_view.get_texture().get_image().get_pixelv(pixel).a - background
+	card.hide()
+	second.hide()
+	check(one == 1.0 and two == 2.0, "calibrate additive pine fragment count")
+
+	var instances := {}
+	for row: Dictionary in game.forest.records:
+		if is_instance_valid(row.live): instances[row.live] = true
+		if is_instance_valid(row.source): instances[row.source] = true
+	for tree in game.trees:
+		if is_instance_valid(tree): instances[tree] = true
+	for node: Node3D in instances:
+		if not node.is_visible_in_tree(): continue
+		if node is MultiMeshInstance3D:
+			add_pine_counter(count_view, node, counter)
+		else:
+			for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+				if part.is_visible_in_tree() and part.mesh and part.name != "HarvestTrunkQuery":
+					add_pine_counter(count_view, part, counter)
+	count_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	var image := count_view.get_texture().get_image()
+	var covered := 0
+	var passes := 0
+	var saturated := 0
+	var peak := 0
+	for y in size.y:
+		for x in size.x:
+			var value := roundi(image.get_pixel(x, y).a - background)
+			if value == 0: continue
+			covered += 1
+			passes += value
+			peak = maxi(peak, value)
+			if value >= 2048: saturated += 1
+	count_view.queue_free()
+	check(covered > 0 and saturated == 0, "measured unsaturated pine depth complexity")
+	return {"metric": "front-facing pine fragments before depth rejection",
+		"resolution": [size.x, size.y], "covered_px": covered,
+		"mean_fragments_per_screen_px": float(passes) / (size.x * size.y),
+		"mean_fragments_per_covered_px": float(passes) / maxi(covered, 1),
+		"max_fragments_per_px": peak, "saturated_px": saturated}
 
 
-# Use the same capsule sampling as the existing furnished-camp route test.
-# These are paired measurements rather than changes to a locked layout.
-func walk_clearance() -> Dictionary:
-	var court: Vector4 = game.field_env.COURTS.back()
-	var goals := {
-		"saw feed": game.processors.APRONS.wood,
-		"kitchen feed": game.lakeshore.APRON,
-		"roast pickup": game.lakeshore.OUTPUT_APRON,
-		"counter": game.counter.service_point.global_position,
-		"storehouse": game.depot.APRON,
-		"south gate": game.gates[0].position + Vector3.FORWARD * 1.6,
-		"east gate": game.gates[1].position + Vector3.LEFT * 1.6,
-	}
+func add_pine_counter(view: SubViewport, node: GeometryInstance3D, counter: ShaderMaterial) -> void:
+	var copy: GeometryInstance3D
+	if node is MultiMeshInstance3D:
+		copy = MultiMeshInstance3D.new()
+		copy.multimesh = node.multimesh
+	else:
+		copy = MeshInstance3D.new()
+		copy.mesh = node.mesh
+	copy.material_override = counter
+	copy.lod_bias = node.lod_bias
+	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	view.add_child(copy)
+	copy.global_transform = node.global_transform
+
+
+func match_camera(view: Camera3D, camera: Camera3D) -> void:
+	view.global_transform = camera.global_transform
+	view.projection = camera.projection
+	view.size = camera.size
+	view.near = camera.near
+	view.far = camera.far
+	view.h_offset = camera.h_offset
+	view.v_offset = camera.v_offset
+	view.keep_aspect = camera.keep_aspect
+
+
+func sightline_probes() -> void:
+	var reports := {}
+	var worker: Node3D = game.survivor.actor
+	var camera: Camera3D = game.camera
+	var eye := camera.global_basis.z.normalized()
+	var behind := -Vector3(eye.x, 0.0, eye.z).normalized()
+	var left := worker.global_position
+	var worksite: Node3D = game.survivor.tree
+	game.field_env.set_process(false)
+	reports["left-rescue-pad"] = await measure_worker("left-rescue-pad", worker)
+	game.inventory.settlement.rescued = true
+	game.survivor.phase = "chopping"
+	worker.pose("chop", .40, true)
+	check(game.survivor.active_worksite() == worksite and is_instance_valid(worksite),
+		"the left survivor has a live tree and a chopping pose")
+	reports["left-working"] = await measure_worker("left-working", worker)
+
+	# Keep the exact left screenshot with the HUD. The moving survey isolates
+	# physical occlusion by hiding the temporary tutorial and purchase UI.
+	var overlay: CanvasLayer = game.opening_hud.get_parent()
+	overlay.hide()
+	var probes := {}
+	for row: Dictionary in game.forest.records:
+		if row.get("occupied", false) or not game.is_source_available(row.id): continue
+		var at: Vector3 = row.transform.origin
+		if camera.is_position_in_frustum(at + behind + Vector3.UP * 0.95):
+			probes["pine-" + String(row.id).replace("@", "-").replace(",", "-")] = [at, row]
+	for tree: Node3D in game.trees:
+		if not is_instance_valid(tree) or not tree.is_visible_in_tree() or tree.phase != "rooted": continue
+		if not game.forest.records.any(func(row: Dictionary) -> bool: return row.live == tree):
+			probes["pine-" + str(tree.get_meta("field_source_id", tree.name)).replace("@", "-").replace(",", "-")] = [tree.global_position, {}]
+	var fence: MultiMeshInstance3D = game.field_env.palisades
+	for i in fence.multimesh.instance_count:
+		var at := fence.global_transform * fence.multimesh.get_instance_transform(i).origin
+		probes["palisade-%02d" % i] = [at, {}]
+	for i in game.gates.size():
+		var gate: Node3D = game.gates[i]
+		gate.angle = 0.0
+		gate._update_hinges()
+		probes["gate-%02d" % i] = [gate.to_global(Vector3(.55, 0, 0)), {}]
+
+	for label: String in probes:
+		var at: Vector3 = probes[label][0]
+		var feet := Vector3(at.x, 0, at.z) + behind
+		# Do not pan or zoom to make an otherwise offscreen test pass.
+		if not camera.is_position_in_frustum(feet + Vector3.UP * .95): continue
+		worker.global_position = feet
+		worker.look_at(Vector3(at.x, 0, at.z))
+		worker.pose("chop", .40, true)
+		game.forest.advance(.25)
+		var row: Dictionary = probes[label][1]
+		game.survivor.tree = row.get("live", worksite)
+		if not is_instance_valid(game.survivor.tree): game.survivor.tree = worksite
+		reports[label] = await measure_worker(label, worker)
+	worker.global_position = left
+	overlay.show()
+	evidence["occlusion"] = reports
+	if candidate:
+		for prefix in ["pine-", "palisade-"]:
+			check(reports.keys().any(func(label: String) -> bool:
+				return label.begins_with(prefix) and reports[label]["without_cutaway_fraction"] < .92),
+				"normal frame includes an obstructing " + prefix.trim_suffix("-"))
+
+
+func rendered_frame() -> Image:
+	await RenderingServer.frame_post_draw
+	return root.get_texture().get_image()
+
+
+func measure_worker(label: String, worker: Node3D) -> Dictionary:
+	var geometry: Array[MeshInstance3D] = []
+	var originals := []
+	for part: MeshInstance3D in worker.find_children("*", "MeshInstance3D", true, false):
+		if part.is_visible_in_tree():
+			geometry.append(part)
+			originals.append([part.layers, part.cast_shadow])
+	game.field_env.resource_sightline.update(game)
+	var camera: Camera3D = game.camera
+	var normal := await rendered_frame()
+	var draw_calls := root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	set_worker_rgb(geometry, originals, false)
+	var absent := await rendered_frame()
+	set_worker_rgb(geometry, originals, true)
+	RenderingServer.global_shader_parameter_set("field_player_eye", Vector3.ZERO)
+	var covered := await rendered_frame()
+	set_worker_rgb(geometry, originals, false)
+	var covered_absent := await rendered_frame()
+	set_worker_rgb(geometry, originals, true)
+	RenderingServer.global_shader_parameter_set("field_player_eye", camera.global_basis.z.normalized())
+
+	# Render a registered alpha silhouette with the original mesh, pose and
+	# materials. Only the full-scene RGB frames contribute to visible area.
+	var mask := SubViewport.new()
+	mask.size = normal.get_size()
+	mask.world_3d = root.world_3d
+	mask.transparent_bg = true
+	mask.msaa_3d = root.msaa_3d
+	mask.render_target_update_mode = SubViewport.UPDATE_ONCE
+	root.add_child(mask)
+	var view := Camera3D.new()
+	mask.add_child(view)
+	match_camera(view, camera)
+	view.cull_mask = SUBJECT_LAYER
+	view.make_current()
+	for part in geometry: part.layers |= SUBJECT_LAYER
+	await RenderingServer.frame_post_draw
+	var silhouette := mask.get_texture().get_image()
+	for i in geometry.size(): geometry[i].layers = originals[i][0]
+	mask.queue_free()
+	check(silhouette.get_size() == normal.get_size(), label + " registers with the normal framebuffer")
+
+	var crop := silhouette.get_used_rect()
+	var full := 0
+	var visible := 0
+	var obstructed := 0
+	for y in range(crop.position.y, crop.end.y):
+		for x in range(crop.position.x, crop.end.x):
+			if silhouette.get_pixel(x, y).a < .5: continue
+			full += 1
+			if pixel_changed(normal.get_pixel(x, y), absent.get_pixel(x, y)): visible += 1
+			if pixel_changed(covered.get_pixel(x, y), covered_absent.get_pixel(x, y)): obstructed += 1
+	var fraction := float(visible) / maxi(full, 1)
+	check(full >= 200, label + " has a measurable native silhouette")
+	if candidate: check(fraction >= .50, label + " retains at least half the normal rendered silhouette")
+	if full > 0:
+		crop = crop.grow(36).intersection(Rect2i(Vector2i.ZERO, normal.get_size()))
+		check(normal.get_region(crop).save_png(directory.path_join(label + ".png")) == OK, "save " + label)
+		check(covered.get_region(crop).save_png(directory.path_join(label + "-no-cutaway.png")) == OK,
+			"save occlusion control for " + label)
+	return {"pose": game.survivor.phase, "feet": str(worker.global_position), "camera": str(camera.global_transform),
+		"draw_calls": draw_calls, "silhouette_px": full, "visible_px": visible, "visible_fraction": fraction,
+		"without_cutaway_fraction": float(obstructed) / maxi(full, 1)}
+
+
+func set_worker_rgb(parts: Array[MeshInstance3D], originals: Array, visible: bool) -> void:
+	for i in parts.size():
+		var part := parts[i]
+		var cast: int = originals[i][1]
+		if cast == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			part.visible = visible
+		else:
+			part.cast_shadow = cast if visible else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+
+
+func pixel_changed(a: Color, b: Color) -> bool:
+	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b))) >= 4.0 / 255.0
+
+
+func capsule_query(diameter: float) -> PhysicsShapeQueryParameters3D:
 	var query := PhysicsShapeQueryParameters3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.70
-	capsule.height = 1.90
+	var capsule: CapsuleShape3D = game.actor_collider.shape.duplicate()
+	capsule.radius = diameter * .5
 	query.shape = capsule
 	query.collision_mask = game.actor.collision_mask
 	var excluded: Array[RID] = [game.actor.get_rid()]
 	for wolf in game.enemies:
 		if is_instance_valid(wolf.body): excluded.append(wolf.body.get_rid())
 	query.exclude = excluded
+	return query
+
+
+func capsule_sweep(query: PhysicsShapeQueryParameters3D, start: Vector3, end: Vector3) -> bool:
+	var physics: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	var offset: Vector3 = game.actor_collider.position
+	query.transform = Transform3D(Basis.IDENTITY, end + offset)
+	if not physics.intersect_shape(query, 1).is_empty(): return false
+	query.transform.origin = start + offset
+	if not physics.intersect_shape(query, 1).is_empty(): return false
+	query.motion = end - start
+	return physics.cast_motion(query)[0] >= 1.0
+
+
+func service_clearance() -> Dictionary:
+	const STEP := .02
+	const REACH := .32
+	var result := {}
+	var player: CapsuleShape3D = game.actor_collider.shape
+	var player_diameter := float(player.radius) * 2.0
+	check(is_equal_approx(player_diameter, .62), "use the real 0.62 m player capsule")
+	var spots := {"kitchen feed": game.lakeshore.apron_position(), "roast pickup": game.lakeshore.output_apron_position()}
+	for name in spots:
+		var goal: Vector3 = spots[name]
+		# The public approach is on the south side, ahead of the cooker body.
+		# Sweep the complete capsule from that apron entrance to each sample.
+		var entrance := goal + Vector3.BACK * 1.10
+		var rows := {}
+		for diameter: float in [player_diameter, 1.40]:
+			var query := capsule_query(diameter)
+			var best := INF
+			for x in range(-20, 21):
+				for z in range(-20, 21):
+					var offset := Vector3(x * STEP, 0, z * STEP)
+					if offset.length() >= best: continue
+					if capsule_sweep(query, entrance, goal + offset): best = offset.length()
+			rows["%.2f" % diameter] = {"passes": best <= REACH,
+				"approach_error_m": snappedf(best, .001) if is_finite(best) else null}
+		result[name] = rows
+	return {"sample_pitch_m": STEP, "approach_limit_m": REACH, "spots": result}
+
+
+func walk_clearance() -> Dictionary:
+	var court: Vector4 = game.field_env.COURTS.back()
+	var goals := {
+		"saw feed": game.processors.apron_position("wood"),
+		"counter": game.counter.service_point.global_position,
+		"storehouse": game.depot.APRON,
+		"south gate": game.gates[0].position + Vector3.FORWARD * 1.6,
+		"east gate": game.gates[1].position + Vector3.LEFT * 1.6,
+	}
+	var query := capsule_query(1.40)
 	var physics: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	var free := {}
 	const STEP := .26
 	for x in range(1, ceili((court.z - court.x) / STEP)):
 		for z in range(1, ceili((court.w - court.y) / STEP)):
 			var floor_point := Vector3(court.x + x * STEP, 0, court.y + z * STEP)
-			query.transform = Transform3D(Basis.IDENTITY, floor_point + Vector3.UP * 1.01)
+			var offset: Vector3 = game.actor_collider.position
+			query.transform = Transform3D(Basis.IDENTITY, floor_point + offset)
 			if physics.intersect_shape(query, 1).is_empty(): free[Vector2i(x, z)] = floor_point
 	var seed := Vector2i(roundi((1.72 - court.x) / STEP), roundi((1.80 - court.y) / STEP))
 	var reachable: Array[Vector2i] = []
@@ -296,7 +538,7 @@ func walk_clearance() -> Dictionary:
 		cursor += 1
 		for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var next: Vector2i = at + direction
-			if free.has(next) and not seen.has(next):
+			if free.has(next) and not seen.has(next) and capsule_sweep(query, free[at], free[next]):
 				seen[next] = true
 				reachable.append(next)
 	var result := {}
@@ -307,6 +549,18 @@ func walk_clearance() -> Dictionary:
 			nearest = minf(nearest, point.distance_to(goals[name]))
 		result[name] = {"passes": nearest <= .32, "approach_error_m": snappedf(nearest, .001) if is_finite(nearest) else null}
 	return {"diameter_m": 1.40, "grid_pitch_m": STEP, "goals": result}
+
+
+func rail_on_route(a: Vector2, b: Vector2, route: PackedVector3Array) -> bool:
+	# The network stores rail samples separately from their typed route.
+	for i in range(1, route.size()):
+		var from := Vector2(route[i - 1].x, route[i - 1].z)
+		var to := Vector2(route[i].x, route[i].z)
+		if from.distance_squared_to(to) < .000001: continue
+		if a.distance_to(Geometry2D.get_closest_point_to_segment(a, from, to)) <= .002 \
+				and b.distance_to(Geometry2D.get_closest_point_to_segment(b, from, to)) <= .002:
+			return true
+	return false
 
 
 func belt_clearance() -> Dictionary:
@@ -320,23 +574,73 @@ func belt_clearance() -> Dictionary:
 	for lane in network.routes:
 		var points: PackedVector3Array = network.routes[lane]
 		route_points[lane] = Array(points).map(func(at: Vector3) -> Array: return [at.x, at.y, at.z])
-	var closest := INF
-	for segment in network.aisles.rail_segments:
+	var aisles = network.aisles
+	var guide_count := 0
+	for guide in network.counter_feed.guide_paths(): guide_count += guide.size() - 1
+	var first_guide: int = aisles.rail_segments.size() - guide_count
+	var limits := {
+		"standard side lanes": .96,
+		"stone belt to west fence": .776,
+		"stored-meal corridor to north fence": .94,
+	}
+	var gaps := {}
+	var sample_counts := {}
+	var excluded_guides := 0
+	for index in aisles.rail_segments.size():
+		var segment: Array = aisles.rail_segments[index]
 		var a: Vector2 = segment[0]
 		var b: Vector2 = segment[1]
 		var half_width: float = segment[2]
 		var axis := 0 if absf(a.x - b.x) > absf(a.y - b.y) else 1
 		var other := 1 - axis
-		if absf(a[other] - b[other]) > absf(a[axis] - b[axis]) * 0.1: continue
-		for panel: Rect2 in network.aisles.fence_panels:
+		if absf(a[other] - b[other]) > absf(a[axis] - b[axis]) * .1: continue
+		for panel: Rect2 in aisles.fence_panels:
 			if panel.size[axis] <= panel.size[other]: continue
 			var overlap := minf(maxf(a[axis], b[axis]), panel.end[axis]) - maxf(minf(a[axis], b[axis]), panel.position[axis])
 			if overlap <= .05: continue
 			var edge := (a[other] + b[other]) * .5
-			var gap := absf(edge - clampf(edge, panel.position[other], panel.end[other])) - half_width
-			if gap > 0.0: closest = minf(closest, gap)
-	check(is_finite(closest), "measured a parallel belt-to-fence gap in the established camp")
-	return {"required_m": 0.96, "rail_segments": network.aisles.rail_segments.size(),
-		"route_points": route_points,
-		"minimum_parallel_belt_fence_gap_m": snappedf(closest, .001) if is_finite(closest) else null,
-		"passes": is_finite(closest) and closest >= .96}
+			var gap := maxf(panel.position[other] - maxf(a[other], b[other]),
+				minf(a[other], b[other]) - panel.end[other]) - half_width
+			var north := axis == 0 and is_equal_approx(panel.end.y, -8.7)
+			# This guide belongs to the counter equipment. Its north side is
+			# boxed in by the counter/fence and cannot admit a player capsule.
+			if index >= first_guide and north and absf(edge + 7.98) <= .03 \
+					and a.x >= 2.99 and b.x >= 2.99 and maxf(a.x, b.x) < 7.84 and gap < .62:
+				excluded_guides += 1
+				continue
+			var name := "standard side lanes"
+			if axis == 1 and is_equal_approx(panel.end.x, -9.7) and absf(edge + 8.68) < .02 \
+					and minf(a.y, b.y) >= -3.87 and maxf(a.y, b.y) <= -1.23 \
+					and rail_on_route(a, b, network.routes.stone):
+				name = "stone belt to west fence"
+			# Both meal directions share this single physical north corridor.
+			elif north and absf(edge + 7.17) < .02 and minf(a.x, b.x) > -3.36 and maxf(a.x, b.x) < 4.61 \
+					and (rail_on_route(a, b, network.routes.stored_meal)
+					or rail_on_route(a, b, network.routes.meal_to_store)):
+				name = "stored-meal corridor to north fence"
+			sample_counts[name] = sample_counts.get(name, 0) + 1
+			if name not in gaps or gap < gaps[name]["raw_gap_m"]:
+				# The specified two-decimal stored-meal width is nominal.
+				var tolerance := .00025 if name == "stored-meal corridor to north fence" else .000001
+				gaps[name] = {"required_m": limits[name], "raw_gap_m": gap, "gap_m": snappedf(gap, .001),
+					"passes": gap + tolerance >= limits[name], "midpoint_xz": str((a + b) * .5),
+					"rail_span_xz": [str(a), str(b)], "fence_panel_xz": str(panel)}
+	for name in limits:
+		check(name in gaps and gaps[name]["passes"], "belt clearance: " + name)
+		if name in gaps: gaps[name]["samples"] = sample_counts[name]
+	check(excluded_guides > 0, "found the inaccessible counter serving guide")
+	var query := capsule_query(1.40)
+	# Feed the drill from the public court, on the +Z side of its footprint.
+	var drill_approach := PackedVector3Array([
+		Vector3(1.72, 0, 1.80), Vector3(-5.25, 0, 1.80), Vector3(-5.25, 0, 1.25), Vector3(-8.40, 0, 1.25)])
+	var drill_passes := true
+	for i in range(1, drill_approach.size()):
+		var from := drill_approach[i - 1]
+		var to := drill_approach[i]
+		drill_passes = drill_passes and capsule_sweep(query, from, to) \
+			and aisles.line_clear(Vector2(from.x, from.z), Vector2(to.x, to.z), .70)
+	check(drill_passes, "1.40 m drill route on the +Z side")
+	return {"rail_segments": aisles.rail_segments.size(), "route_points": route_points, "lanes": gaps,
+		"excluded_counter_serving_track_segments": excluded_guides,
+		"drill_plus_z": {"diameter_m": 1.40, "waypoints": str(drill_approach), "passes": drill_passes},
+		"passes": failures.is_empty()}

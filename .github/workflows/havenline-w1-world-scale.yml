@@ -34,6 +34,13 @@ jobs:
           path: baseline
           sparse-checkout: HavenlineLevel1
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: github.event.pull_request.number == 147
+        with:
+          ref: ff61be79adac83aa9dad35c13a66f770f466763d
+          persist-credentials: false
+          path: previous
+          sparse-checkout: HavenlineLevel1
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           ref: 6941b62512e2a406efce877d1999c4ddd4659718
           persist-credentials: false
@@ -50,11 +57,13 @@ jobs:
           unzip -q engine.zip
           install -m 755 Godot_v4.7.2-stable_linux.x86_64 godot
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Capture the native default camera on both revisions
+      - name: Capture native frames and measure the furnished field
         run: |
           set -euo pipefail
           script="$PWD/candidate/tools/havenline/perf/capture_world_scale.gd"
-          for side in baseline candidate; do
+          sides=(baseline candidate)
+          if [[ -d previous/HavenlineLevel1 ]]; then sides+=(previous); fi
+          for side in "${sides[@]}"; do
             profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
             echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$profile/L1-DISPOSABLE"
             dest="$PWD/scale-evidence/$side"
@@ -63,21 +72,27 @@ jobs:
               "XDG_DATA_HOME=$profile/data" "XDG_CACHE_HOME=$profile/cache"
               LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4)
             project="$PWD/$side/HavenlineLevel1"
+            git -C "$PWD/$side" rev-parse HEAD > "$dest/revision.txt"
             "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
             "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" --editor --import --quit > "$dest/import.log" 2>&1
-            mode=()
-            if [[ "$side" == candidate ]]; then mode=(--scale-candidate); fi
+            mode=(--measure-overdraw)
+            if [[ "$side" == candidate ]]; then mode+=(--scale-candidate); fi
+            if [[ "$side" == previous ]]; then mode+=(--compare-cutaway); fi
             "${isolated[@]}" xvfb-run -a --server-args="-screen 0 960x540x24" \
               godot --rendering-method gl_compatibility --windowed --resolution 960x540 --fixed-fps 60 \
               --audio-driver Dummy --path "$project" --script "$script" -- \
-              "--l1-disposable-profile=$profile" "--capture-dir=$dest" "${mode[@]}" > "$dest/capture.log" 2>&1
-            belt_profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
-            echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$belt_profile/L1-DISPOSABLE"
-            env -i "PATH=$PATH" "HOME=$belt_profile" "XDG_CONFIG_HOME=$belt_profile/config" \
-              "XDG_DATA_HOME=$belt_profile/data" "XDG_CACHE_HOME=$belt_profile/cache" \
-              godot --headless --audio-driver Dummy --path "$project" --script "$script" -- \
-              "--l1-disposable-profile=$belt_profile" "--capture-dir=$dest" --belt-diagnostics-only > "$dest/belt.log" 2>&1
-            if grep -E '^(ERROR:|SCRIPT ERROR|Parse Error)' "$dest/capture.log" "$dest/belt.log"; then exit 1; fi
+              "--l1-disposable-profile=$profile" "--capture-dir=$dest" "${mode[@]}" > "$dest/capture.log" 2>&1 || \
+              echo "$side camera checks reported a failure. See the capture artifact." >&2
+            if [[ "$side" == previous ]]; then continue; fi
+            for probe in belt trunk; do
+              probe_profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
+              echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$probe_profile/L1-DISPOSABLE"
+              env -i "PATH=$PATH" "HOME=$probe_profile" "XDG_CONFIG_HOME=$probe_profile/config" \
+                "XDG_DATA_HOME=$probe_profile/data" "XDG_CACHE_HOME=$probe_profile/cache" \
+                godot --headless --audio-driver Dummy --path "$project" --script "$script" -- \
+                "--l1-disposable-profile=$probe_profile" "--capture-dir=$dest" "--$probe-diagnostics-only" \
+                > "$dest/$probe.log" 2>&1 || echo "$side $probe check failed. See the capture artifact." >&2
+            done
           done
       - name: Verify the protected doorway on its approved revision
         run: |
@@ -110,34 +125,70 @@ jobs:
               json.loads((root / side / "scene-measurements.json").read_text())
               for side in ("baseline", "candidate")
           )
+          failures = []
+          trunks = {}
+          diameters = {}
           for side, record in (("baseline", baseline), ("candidate", candidate)):
               assert record["camera_size"] == 13.0
               assert "llvmpipe" in record["renderer"].lower(), record["renderer"]
               record["belt_clearance"] = json.loads((root / side / "belt-measurements.json").read_text())
-          belt_poses_unchanged = (
-              baseline["belt_clearance"].pop("route_points") == candidate["belt_clearance"].pop("route_points")
-          )
+              trunk = json.loads((root / side / "trunk-measurements.json").read_text())
+              trunks[side] = trunk["contact_radius_m"]
+              diameters[side] = trunk["contact_diameter_m"]
+              for receipt in (record, record["belt_clearance"], trunk):
+                  failures.extend(f"{side}: {message}" for message in receipt["failures"])
+          belt_poses_unchanged = baseline["belt_clearance"].pop("route_points") == candidate["belt_clearance"].pop("route_points")
           poses_unchanged = all(baseline[key] == candidate[key] for key in ("opening_poses", "revealed_poses"))
-          for key in ("opening_poses", "revealed_poses"):
-              if baseline[key] != candidate[key]:
-                  print(key, "differs", file=__import__("sys").stderr)
           routes = {
-              "baseline": {key: baseline[key] for key in ("walker_clearance", "belt_clearance")},
-              "candidate": {key: candidate[key] for key in ("walker_clearance", "belt_clearance")},
+              side: {key: record[key] for key in ("walker_clearance", "service_clearance", "belt_clearance")}
+              for side, record in (("baseline", baseline), ("candidate", candidate))
           }
-          reasons = [name for name, row in routes["candidate"]["walker_clearance"]["goals"].items() if not row["passes"]]
+          for side, record in routes.items():
+              for name, row in record["walker_clearance"]["goals"].items():
+                  if not row["passes"]:
+                      failures.append(f"{side}: {name} walking path")
+              for name, sizes in record["service_clearance"]["spots"].items():
+                  for diameter, row in sizes.items():
+                      if not row["passes"]:
+                          failures.append(f"{side}: {name}, {diameter} m service capsule")
+              if not record["belt_clearance"]["passes"]:
+                  failures.append(f"{side}: belt clearance")
+          ratios = {tree: trunks["candidate"][tree] / trunks["baseline"][tree]
+                    for tree in trunks["baseline"].keys() & trunks["candidate"].keys()}
+          widest = max(ratios, key=ratios.get)
+          max_span_growth = max(diameters["candidate"][tree] / diameters["baseline"][tree] for tree in ratios)
+          visibility = candidate["occlusion"]
+          previous_record = root / "previous/scene-measurements.json"
+          previous_visibility = {}
+          if previous_record.is_file():
+              previous = json.loads(previous_record.read_text())
+              previous_visibility = previous["occlusion"]
+              for label in ("left-rescue-pad", "left-working"):
+                  assert previous_visibility[label]["feet"] == visibility[label]["feet"]
+                  assert previous_visibility[label]["camera"] == visibility[label]["camera"]
+              assert previous["camera_size"] == 13.0
+          if not poses_unchanged or not belt_poses_unchanged:
+              failures.append("A frozen pad, receiver, fence, gate or rail moved")
+          if len(ratios) < 200 or max(ratios[widest], max_span_growth) > 1.25:
+              failures.append("Indexed trunk footprint growth exceeded its limit")
+          if len(visibility) < 20 or any(item["visible_fraction"] < .50 for item in visibility.values()):
+              failures.append("Normal rendered silhouettes missed coverage or the 50% gate")
+
           result = {
               "base": os.environ["BASE_REVISION"], "candidate": os.environ["CANDIDATE_REVISION"],
-              "poses_unchanged": poses_unchanged,
-              "belt_poses_unchanged": belt_poses_unchanged,
-              "visibility": candidate["occlusion"], "paths": routes,
-              "walking_width_misses": reasons, "belt_width_passes": candidate["belt_clearance"]["passes"],
+              "poses_unchanged": poses_unchanged, "belt_poses_unchanged": belt_poses_unchanged,
+              "visibility": visibility, "previous_visibility": previous_visibility, "paths": routes,
+              "trunk_footprint": {"shared_ids": len(ratios), "widest_id": widest,
+                                  "measured_max_radius_ratio": ratios[widest],
+                                  "measured_max_diameter_ratio": max_span_growth, "limit": 1.25},
+              "opening_draw_calls": {"base": baseline["opening_draw_calls"],
+                                     "candidate": candidate["opening_draw_calls"]},
+              "opening_pine_overdraw": {"base": baseline["opening_pine_overdraw"],
+                                        "candidate": candidate["opening_pine_overdraw"]},
+              "failures": failures,
           }
           (root / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
           print(json.dumps(result, indent=2))
-          assert poses_unchanged, "The frozen pad or yard poses moved."
-          assert belt_poses_unchanged, "A frozen belt route moved."
-          assert all(item["visible_fraction"] >= .50 for item in candidate["occlusion"].values())
           PY
       - name: Upload paired screenshots and measurements
         if: always()
@@ -147,13 +198,13 @@ jobs:
           path: scale-evidence/
           if-no-files-found: error
           retention-days: 14
-      - name: Enforce the specified walker and belt clearances
+      - name: Enforce the paired scale checks
         run: |
           python3 - <<'PY'
           import json
           from pathlib import Path
 
           data = json.loads(Path("scale-evidence/comparison.json").read_text())
-          if data["walking_width_misses"] or not data["belt_width_passes"]:
-              raise SystemExit("The frozen furnished plan has routes below the requested widths. See the paired artifact.")
+          if data["failures"]:
+              raise SystemExit("\n".join(data["failures"]))
           PY
