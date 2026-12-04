@@ -60,6 +60,8 @@ var axe_ground_pass := false
 var hit_geometry: MeshInstance3D
 var hit_position := Vector3.ZERO
 var hit_travel := Vector3.ZERO
+var trail_refresh_pending := false
+var trail_time := 0.0
 
 func install(scene: Node, hero: Node3D, _unused) -> bool:
 	actor = hero.get_parent()
@@ -251,9 +253,6 @@ func pose(origin := Vector3.INF) -> void:
 	if perimeter: safe_planes = perimeter.orbit_planes(last_origin,maximum_radius()+.44)
 	var center := last_origin + Vector3.UP*height
 	var distal: Vector3 = contact_geometry[equipped].outer
-	# Leave a gap between neighboring trails, even at the maximum count.
-	var trail_arc := minf(TRAIL_ARC,TAU * (2.0 / 3.0) / count)
-	var trail_segments := ceili(Trail.SEGMENTS * trail_arc / TRAIL_ARC)
 	for i in count:
 		var s := slots[i]
 		var phase := TAU*(elapsed/duration + float(i)/count)
@@ -265,6 +264,28 @@ func pose(origin := Vector3.INF) -> void:
 			current_tip = node.to_global(distal)
 			primary_deflected = not safe_planes.is_empty() and not s.after.is_equal_approx(_tool_transform(center,radial))
 		s.clear = _has_clearance(s.after,i)
+	show_tools()
+	trail_time = elapsed
+	if trail_refresh_pending: return
+	if tool_parent.is_inside_tree():
+		trail_refresh_pending = true
+		tool_parent.get_tree().process_frame.connect(_redraw_trails, CONNECT_ONE_SHOT)
+	else:
+		_redraw_trails()
+
+
+# Trails use the latest posed tool geometry. Build only one strip per display
+# frame, outside physics. All spokes and hit tests still run at every tick.
+func _redraw_trails() -> void:
+	trail_refresh_pending = false
+	if not active or not is_instance_valid(tool_parent): return
+	var center := last_origin + Vector3.UP*height
+	# Leave a gap between neighboring trails, even at the maximum count.
+	var trail_arc := minf(TRAIL_ARC,TAU * (2.0 / 3.0) / count)
+	var trail_segments := ceili(Trail.SEGMENTS * trail_arc / TRAIL_ARC)
+	for i in count:
+		var s := slots[i]
+		var phase := TAU*(trail_time/duration + float(i)/count)
 		if not s.clear: continue
 		var points := PackedVector3Array()
 		var axes := PackedVector3Array()
@@ -280,7 +301,6 @@ func pose(origin := Vector3.INF) -> void:
 			axes.append(r.normalized())
 		if points.size() > 1: s.trail.redraw(points,axes,TRAIL_WIDTH,safe_planes)
 		else: s.trail.ribbon.clear_surfaces()
-	show_tools()
 
 func advance(dt: float, at := Vector3.INF) -> void:
 	if not active: return

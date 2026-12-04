@@ -2,12 +2,14 @@ extends MeshInstance3D
 ## Tapered white afterimage sampled in the weapon's horizontal plane.
 const SEGMENTS := 16
 var ribbon := ImmediateMesh.new()
-var finish := ShaderMaterial.new()
+static var finish: ShaderMaterial
 func _init() -> void:
 	mesh = ribbon
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if finish != null: return
 	var shader_source := Shader.new()
 	shader_source.code = "shader_type spatial; render_mode unshaded,cull_disabled,depth_draw_never; void fragment(){float soft=1.0-smoothstep(0.38,1.0,abs(UV.y*2.0-1.0)); ALBEDO=vec3(1.0); ALPHA=soft*pow(1.0-UV.x,0.53)*0.91;}"
+	finish = ShaderMaterial.new()
 	finish.shader = shader_source
 
 func redraw(positions: PackedVector3Array, radial_axes: PackedVector3Array, width: float, planes := PackedVector3Array()) -> void:
