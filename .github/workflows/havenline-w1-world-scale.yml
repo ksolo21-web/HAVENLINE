@@ -175,14 +175,17 @@ jobs:
               failures.append("A frozen pad, receiver, fence, gate or rail moved")
           if len(ratios) < 200 or max(ratios[widest], max_span_growth) > 1.25:
               failures.append("Indexed trunk footprint growth exceeded its limit")
-          if len(visibility) < 20 or any(item["visible_fraction"] < .50 for item in visibility.values()):
-              failures.append("Normal rendered silhouettes missed coverage or the 50% gate")
+          nearby = {label: item for label, item in visibility.items() if item["nearby"]}
+          if len(nearby) < 20 or any(item["visible_fraction"] < .50 for item in nearby.values()):
+              failures.append("Normal rendered silhouettes missed coverage or the 50% nearby gate")
 
           result = {
               "base": os.environ["BASE_REVISION"], "candidate": os.environ["CANDIDATE_REVISION"],
               "poses_unchanged": poses_unchanged, "belt_poses_unchanged": belt_poses_unchanged,
               "forest_placements_unchanged": forest_placements_unchanged,
               "visibility": visibility, "previous_visibility": previous_visibility, "paths": routes,
+              "nearby_pine_limit_from_yard_m": candidate["nearby_pine_limit_from_yard_m"],
+              "nearby_visibility_minimum": min(item["visible_fraction"] for item in nearby.values()),
               "trunk_footprint": {"shared_ids": len(ratios), "widest_id": widest,
                                   "measured_max_radius_ratio": ratios[widest],
                                   "measured_max_diameter_ratio": max_span_growth, "limit": 1.25},

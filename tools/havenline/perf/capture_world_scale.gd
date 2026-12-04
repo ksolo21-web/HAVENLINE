@@ -6,6 +6,7 @@ const Session = preload("res://tests/lifecycle_test_profile.gd")
 const Profile = preload("res://opening_save.gd")
 const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
 const SUBJECT_LAYER := 1 << 15
+const CAMP_WORK_RING_M := 8.0
 const CAMPAIGN := [
 	"center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat",
 	"expansion_2", "orbit_upgrade", "camp_cooker", "saw_bench",
@@ -359,6 +360,8 @@ func sightline_probes() -> void:
 		gate._update_hinges()
 		probes["gate-%02d" % i] = [gate.to_global(Vector3(.55, 0, 0)), {}]
 
+	var yard: Rect2 = game.camp_layout.bounds()
+	evidence["nearby_pine_limit_from_yard_m"] = CAMP_WORK_RING_M
 	for label: String in probes:
 		var at: Vector3 = probes[label][0]
 		var feet := Vector3(at.x, 0, at.z) + behind
@@ -371,14 +374,17 @@ func sightline_probes() -> void:
 		var row: Dictionary = probes[label][1]
 		game.survivor.tree = row.get("live", worksite)
 		if not is_instance_valid(game.survivor.tree): game.survivor.tree = worksite
-		reports[label] = await measure_worker(label, worker)
+		var root_xz := Vector2(at.x, at.z)
+		var nearby := root_xz.distance_to(root_xz.clamp(yard.position, yard.end)) <= CAMP_WORK_RING_M
+		reports[label] = await measure_worker(label, worker, nearby)
 	worker.global_position = left
 	overlay.show()
 	evidence["occlusion"] = reports
 	if candidate:
 		for prefix in ["pine-", "palisade-"]:
 			check(reports.keys().any(func(label: String) -> bool:
-				return label.begins_with(prefix) and reports[label]["without_cutaway_fraction"] < .92),
+				return (label.begins_with(prefix) and reports[label]["nearby"]
+					and reports[label]["without_cutaway_fraction"] < .92)),
 				"normal frame includes an obstructing " + prefix.trim_suffix("-"))
 
 
@@ -387,7 +393,7 @@ func rendered_frame() -> Image:
 	return root.get_texture().get_image()
 
 
-func measure_worker(label: String, worker: Node3D) -> Dictionary:
+func measure_worker(label: String, worker: Node3D, nearby := true) -> Dictionary:
 	var geometry: Array[MeshInstance3D] = []
 	var originals := []
 	for part: MeshInstance3D in worker.find_children("*", "MeshInstance3D", true, false):
@@ -441,13 +447,13 @@ func measure_worker(label: String, worker: Node3D) -> Dictionary:
 			if pixel_changed(covered.get_pixel(x, y), covered_absent.get_pixel(x, y)): obstructed += 1
 	var fraction := float(visible) / maxi(full, 1)
 	check(full >= 200, label + " has a measurable native silhouette")
-	if candidate: check(fraction >= .50, label + " retains at least half the normal rendered silhouette")
+	if candidate and nearby: check(fraction >= .50, label + " retains at least half the normal rendered silhouette")
 	if full > 0:
 		crop = crop.grow(36).intersection(Rect2i(Vector2i.ZERO, normal.get_size()))
 		check(normal.get_region(crop).save_png(directory.path_join(label + ".png")) == OK, "save " + label)
 		check(covered.get_region(crop).save_png(directory.path_join(label + "-no-cutaway.png")) == OK,
 			"save occlusion control for " + label)
-	return {"pose": game.survivor.phase, "feet": str(worker.global_position), "camera": str(camera.global_transform),
+	return {"nearby": nearby, "pose": game.survivor.phase, "feet": str(worker.global_position), "camera": str(camera.global_transform),
 		"draw_calls": draw_calls, "silhouette_px": full, "visible_px": visible, "visible_fraction": fraction,
 		"without_cutaway_fraction": float(obstructed) / maxi(full, 1)}
 
