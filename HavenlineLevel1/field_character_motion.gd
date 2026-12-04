@@ -1,7 +1,7 @@
 extends RefCounted
 
 
-const MODEL_SHA256: = "7ea6e4b45e71f2f8afe305140d33ebfca3bee7394de8f50ca1ed1c47be04f492"
+const MODEL_SHA256: = "7c08bdb38e4a021cac7f59c503923a7fa409f433b9428121fca2bbfa32a2945d"
 const GloveClearance = preload("res://field_glove_clearance.gd")
 const LEAD: = &"player_lead"
 const COMPANION: = &"core_human_companion"
