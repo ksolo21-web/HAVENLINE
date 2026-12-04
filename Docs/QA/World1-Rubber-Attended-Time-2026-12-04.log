@@ -1,0 +1,29 @@
+## 0-off.log
+PASS  S1 smooth ramp: L3-L10 p50 steps <= 3 min (>= -0.5); L10->L11 typical <= +12 min; from L11 typical play time 5-level rolling step <= +7.1%, no single step > +12%, no drop > max(3%, 5 min); L31-50 bills <= 1.15x  -- L3-10 largest +2.0 / smallest +0.2 min; L10->L11 typical 19.8 -> 31.7 (+11.8) min; worst rolling +7.0% ending L32; largest single +11.4% at L31; tightest drop -4.3 min at L50 (headroom 1.7 min); largest L31-50 bill ratio 1.124x
+RESULT: PASS
+## 5-on.log
+FAIL  S1 smooth ramp: L3-L10 p50 steps <= 3 min (>= -0.5); L10->L11 typical <= +12 min; from L11 typical play time 5-level rolling step <= +7.1%, no single step > +12%, no drop > max(3%, 5 min); L31-50 bills <= 1.15x  -- L3-10 largest +2.0 / smallest +0.2 min; L10->L11 typical 19.8 -> 31.7 (+11.8) min; worst rolling +9.7% ending L34; largest single +28.0% at L30; tightest drop -7.3 min at L48 (headroom -1.1 min); largest L31-50 bill ratio 1.124x
+RESULT: FAIL
+TAP RAID STATS {'raids_l26plus': 140216, 'tap_hit': 138903, 'tap_broken': 0, 'tap_repair_b': 342215.0}
+## sample-0.log
+PASS  S1 smooth ramp: L3-L10 p50 steps <= 3 min (>= -0.5); L10->L11 typical <= +12 min; from L11 typical play time 5-level rolling step <= +7.1%, no single step > +12%, no drop > max(3%, 5 min); L31-50 bills <= 1.15x  -- L3-10 largest +1.9 / smallest +0.2 min; L10->L11 typical 19.8 -> 31.7 (+11.8) min; worst rolling +7.0% ending L28; largest single +11.4% at L31; tightest drop -5.7 min at L49 (headroom 0.5 min); largest L31-50 bill ratio 1.124x
+RESULT: PASS
+## sample-0.75.log
+PASS  S1 smooth ramp: L3-L10 p50 steps <= 3 min (>= -0.5); L10->L11 typical <= +12 min; from L11 typical play time 5-level rolling step <= +7.1%, no single step > +12%, no drop > max(3%, 5 min); L31-50 bills <= 1.15x  -- L3-10 largest +1.9 / smallest +0.2 min; L10->L11 typical 19.8 -> 31.7 (+11.8) min; worst rolling +7.0% ending L28; largest single +11.9% at L31; tightest drop -4.6 min at L48 (headroom 1.6 min); largest L31-50 bill ratio 1.124x
+RESULT: PASS
+TAP RAID STATS {'raids_l26plus': 14102, 'tap_hit': 13964, 'tap_broken': 0, 'tap_repair_b': 34290.0}
+## sample-1.75.log
+FAIL  S1 smooth ramp: L3-L10 p50 steps <= 3 min (>= -0.5); L10->L11 typical <= +12 min; from L11 typical play time 5-level rolling step <= +7.1%, no single step > +12%, no drop > max(3%, 5 min); L31-50 bills <= 1.15x  -- L3-10 largest +1.9 / smallest +0.2 min; L10->L11 typical 19.8 -> 31.7 (+11.8) min; worst rolling +7.0% ending L28; largest single +12.3% at L31; tightest drop -6.6 min at L49 (headroom -0.5 min); largest L31-50 bill ratio 1.124x
+RESULT: FAIL
+TAP RAID STATS {'raids_l26plus': 14118, 'tap_hit': 13979, 'tap_broken': 0, 'tap_repair_b': 34370.0}
+## sample-5.log
+FAIL  S1 smooth ramp: L3-L10 p50 steps <= 3 min (>= -0.5); L10->L11 typical <= +12 min; from L11 typical play time 5-level rolling step <= +7.1%, no single step > +12%, no drop > max(3%, 5 min); L31-50 bills <= 1.15x  -- L3-10 largest +1.9 / smallest +0.2 min; L10->L11 typical 19.8 -> 31.7 (+11.8) min; worst rolling +9.7% ending L34; largest single +28.1% at L30; tightest drop -8.2 min at L48 (headroom -2.0 min); largest L31-50 bill ratio 1.124x
+RESULT: FAIL
+TAP RAID STATS {'raids_l26plus': 14213, 'tap_hit': 14072, 'tap_broken': 0, 'tap_repair_b': 34560.0}
+## sample-6.log
+FAIL  S1 smooth ramp: L3-L10 p50 steps <= 3 min (>= -0.5); L10->L11 typical <= +12 min; from L11 typical play time 5-level rolling step <= +7.1%, no single step > +12%, no drop > max(3%, 5 min); L31-50 bills <= 1.15x  -- L3-10 largest +1.9 / smallest +0.2 min; L10->L11 typical 19.8 -> 31.7 (+11.8) min; worst rolling +9.7% ending L34; largest single +27.5% at L30; tightest drop -4.6 min at L29 (headroom 0.4 min); largest L31-50 bill ratio 1.124x
+RESULT: FAIL
+TAP RAID STATS {'raids_l26plus': 14229, 'tap_hit': 14086, 'tap_broken': 0, 'tap_repair_b': 34637.0}
+35c5cdb46e129221d1823f959bbf6bbdcb470f677b1893b0dd3aa4bff29f439e  sim/economy_sim.py
+c1518b4aa2d0e594e63a9f876e1aeba4b3320985ff99fc7f71176efd1c49e28f  sim/economy_w1.json
+b66e9c0757763c78901cf446a5607696688b55c1bae2438291d3f3fa42076f45  sim/rubber_chain/rubber_chain_overlay.py
