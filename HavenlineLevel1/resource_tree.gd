@@ -43,6 +43,8 @@ static var shape_cache := {}
 static var trunk_cache := {}
 var visual_scale := TREE_SCALE
 var visual_parts: Array[MeshInstance3D] = []
+var render_standing_proxy: Callable
+var using_standing_proxy := false
 
 var blocked := false
 var regrows := false
@@ -128,6 +130,15 @@ func orbit_trunk_surface(original_scale := TREE_SCALE) -> Array:
 		return [contact, trunk_cache[mesh]]
 	return []
 
+func set_standing_proxy(enabled: bool) -> void:
+	if not render_standing_proxy.is_valid() or enabled == using_standing_proxy:
+		return
+	using_standing_proxy = enabled
+	for part in visual_parts:
+		part.visible = not enabled
+	render_standing_proxy.call(enabled)
+
+
 func can_address(feet: Vector3, facing: Vector3) -> bool:
 	if phase != "rooted":
 		return false
@@ -143,6 +154,8 @@ func strike(source: String, sequence: int, feet: Vector3, facing: Vector3, trave
 	last_sequence = sequence
 	if (cooldown > 0.0 and strength < 3) or phase != "rooted" or (not surface_contact and not can_address(feet, facing)):
 		return false
+	# Bring in the animated mesh before the first recoil and bark notch.
+	set_standing_proxy(false)
 	cooldown = CONTACT_COOLDOWN
 	strikes = mini(3,strikes + clampi(strength,1,3))
 	recoil_direction = travel if Vector2(travel.x,travel.z).length_squared()>.000001 else global_position-feet
@@ -178,6 +191,8 @@ func sweep_clear(feet: Vector3, capsule_radius: float) -> bool:
 	return along < -(heel + capsule_radius) or along > reach + capsule_radius or absf(across) > breadth + capsule_radius
 
 func advance(dt: float, feet: Vector3, capsule_radius: float) -> void:
+	if using_standing_proxy and (phase != "rooted" or strikes > 0):
+		set_standing_proxy(false)
 	var step := clampf(dt, 0.0, .04)
 	cooldown = maxf(cooldown - step, 0.0)
 	blocked = false

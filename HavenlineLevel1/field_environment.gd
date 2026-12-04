@@ -39,6 +39,8 @@ const ORIGINAL_BANK_TRUNK_SCALE := 1.05
 # Keep full-detail shadows on the yard ring. Background groves retain their
 # meshes and silhouettes but need not submit the same crowns to shadow maps.
 const YARD_SHADOW_BOUNDS := Rect2(-14.6, -13.6, 29.2, 25.0)
+const BACKDROP_CELL_METRES := 10.0
+const BACKDROP_LOD_BIAS := .6
 var counter_center_x: = CounterLayout.CENTER_X
 var perimeter_stage: = -1
 var wall_revision: = 0
@@ -50,6 +52,7 @@ var camp_state: = -1
 var palette: = {}
 var canopy_materials: = {}
 var pine_shapes: Array[Vector2] = []
+var pine_occluders: Array[Array] = []
 var pine_scenes: Array[PackedScene] = []
 var resource_sightline: = preload("res://field_resource_sightline.gd").new()
 var seasonal_pines: Array[Node3D] = []
@@ -625,7 +628,9 @@ func install_woods() -> void :
 	for scene in pine_scenes:
 		var tree := scene.instantiate() as Node3D
 		prototypes.append(tree)
-		pine_shapes.append(world.ResourceTreeScript.native_shape(scene, tree))
+		var shape: Vector2 = world.ResourceTreeScript.native_shape(scene, tree)
+		pine_shapes.append(shape)
+		pine_occluders.append(pine_occlusion_bands(tree, shape.y))
 	var variant_count: int = world.CONIFERS.size()
 
 	var relocated: Array[Transform3D] = []
@@ -720,24 +725,30 @@ func install_woods() -> void :
 		var tree := prototypes[variant]
 		var parts: Array[MeshInstance3D] = []
 		world.meshes(tree, parts)
-		var groups := [[], []]
+		var groups := {}
 		for i in transforms[variant].size():
 			var at: Vector3 = transforms[variant][i].origin
-			groups[int(is_backdrop_pine(at))].append(i)
+			# Cull shadowless backdrop cells together. Keep the yard as one
+			# batch per mesh so cutting the backdrop does not split yard shadows.
+			var cell := Vector3i.ZERO
+			if is_backdrop_pine(at):
+				cell = Vector3i(floori((at.x + 5.0) / BACKDROP_CELL_METRES),
+					1, floori((at.z + 5.0) / BACKDROP_CELL_METRES))
+			if not groups.has(cell): groups[cell] = []
+			groups[cell].append(i)
 		# Submit nearer opaque instances first so overlapping crowns can
 		# reject backdrop fragments through the ordinary depth buffer.
 		var eye: Vector3 = world.camera.global_basis.z
 		var authored: Array = transforms[variant]
-		for placements: Array in groups:
+		for placements: Array in groups.values():
 			placements.sort_custom(func(a: int, b: int) -> bool:
 				return eye.dot(authored[a].origin) > eye.dot(authored[b].origin))
 		for part in parts:
 			var lit_mesh := part.mesh.duplicate() as Mesh
 			for i in lit_mesh.get_surface_count():
 				lit_mesh.surface_set_material(i, canopy_ink(part.get_active_material(i)))
-			for group in groups.size():
+			for group: Vector3i in groups:
 				var placements: Array = groups[group]
-				if placements.is_empty(): continue
 				var multi := MultiMesh.new()
 				multi.transform_format = MultiMesh.TRANSFORM_3D
 				multi.mesh = lit_mesh
@@ -755,9 +766,41 @@ func install_woods() -> void :
 				grove.set_meta("tree_variant", variant)
 				grove.set_meta("tree_placements", roots)
 				grove.set_meta("tree_trunk_scales", contacts)
-				if group == 1: configure_backdrop_pine(grove)
+				grove.set_meta("tree_authored_indices", placements)
+				if group.y == 1:
+					configure_backdrop_pine(grove)
+					grove.lod_bias = BACKDROP_LOD_BIAS
 				parent.add_child(grove)
 		tree.free()
+
+func pine_occlusion_bands(tree: Node3D, height: float) -> Array[AABB]:
+	# Tight, conservative bounds keep the wide upper crowns from promoting
+	# every trunk that is merely near the camera ray at ground level.
+	const BAND_COUNT := 5
+	var band_height := height / BAND_COUNT
+	var bands: Array[AABB] = []
+	bands.resize(BAND_COUNT)
+	var parts: Array[MeshInstance3D] = []
+	world.meshes(tree, parts)
+	for part in parts:
+		var pose := part.transform
+		var parent := part.get_parent() as Node3D
+		while parent != tree:
+			pose = parent.transform * pose
+			parent = parent.get_parent() as Node3D
+		var faces := part.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			var bounds := AABB(pose * faces[i], Vector3.ZERO)
+			bounds = bounds.expand(pose * faces[i + 1]).expand(pose * faces[i + 2])
+			var first := clampi(floori(bounds.position.y / band_height), 0, BAND_COUNT - 1)
+			var last := clampi(floori(bounds.end.y / band_height), 0, BAND_COUNT - 1)
+			for j in range(first, last + 1):
+				var slab := bounds
+				slab.position.y = maxf(bounds.position.y, j * band_height) if j > 0 else bounds.position.y
+				slab.size.y = minf(bounds.end.y, (j + 1) * band_height) - slab.position.y
+				bands[j] = bands[j].merge(slab) if bands[j].has_surface() else slab
+	return bands
+
 
 func is_backdrop_pine(at: Vector3) -> bool:
 	return not YARD_SHADOW_BOUNDS.has_point(Vector2(at.x, at.z))
