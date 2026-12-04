@@ -4,10 +4,12 @@ extends RefCounted
 const CUTAWAY := preload("res://assets/field_world/resource_sightline.gdshader")
 var material_variants := {}
 var cutaway_shaders := {}
-const SIGHTLINE := 1
-const FALLING_CROWN := 2
+# Bit zero belongs to the falling crown. Each other bit controls one surface.
+const FALLING_CROWN := 1
+const FIRST_SIGHTLINE_SURFACE := 2
 var opened := {}
 var override_modes := {}
+var surface_bounds := {}
 var two_sided := {}
 var last_feet := Vector3.INF
 var last_eye := Vector3.INF
@@ -53,6 +55,17 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		material_variants[source] = paint
 	return material_variants[source]
 
+func warm_opaque_cutaways() -> Array[Material]:
+	var materials: Array[Material] = []
+	for cull: int in [BaseMaterial3D.CULL_BACK, BaseMaterial3D.CULL_DISABLED]:
+		for shadowless: bool in [false, true]:
+			var source := StandardMaterial3D.new()
+			source.cull_mode = cull
+			source.disable_receive_shadows = shadowless
+			materials.append(_cutaway(source))
+	return materials
+
+
 func observers(world: Node3D) -> PackedVector3Array:
 	var positions := PackedVector3Array([world.actor.global_position])
 	for survivor in world.get_tree().get_nodes_in_group("snow_track_survivors"):
@@ -71,6 +84,55 @@ func _near_sightline(part: MeshInstance3D, feet: Vector3, eye: Vector3) -> bool:
 		if bounds.intersects_segment(from, from + eye * 9.0) != null:
 			return true
 	return false
+
+func _material_bounds(mesh: Mesh) -> Array[AABB]:
+	if not surface_bounds.has(mesh):
+		var boxes: Array[AABB] = []
+		for i in mesh.get_surface_count():
+			var vertices: PackedVector3Array = mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			if vertices.is_empty():
+				boxes.append(mesh.get_aabb())
+				continue
+			var box := AABB(vertices[0], Vector3.ZERO)
+			for vertex in vertices: box = box.expand(vertex)
+			boxes.append(box)
+		surface_bounds[mesh] = boxes
+	return surface_bounds[mesh]
+
+
+func _projects_into_actor(box: AABB, feet: Vector3, eye: Vector3, right: Vector3, up: Vector3) -> bool:
+	# A conservative orthographic rectangle for the projected capsule in
+	# character_sightline.gdshaderinc, including its entire dithered rim.
+	const RIM := .66
+	var relative := box.get_center() - (feet + Vector3.UP * .16)
+	var half := box.size * .5
+	if absf(relative.dot(right)) > right.abs().dot(half) + RIM: return false
+	var vertical := relative.dot(up)
+	var vertical_extent := up.abs().dot(half) + RIM
+	if vertical < -vertical_extent or vertical > 1.58 * up.y + vertical_extent: return false
+	var depth := relative.dot(eye)
+	var depth_extent := eye.abs().dot(half)
+	return depth + depth_extent > 0.0 and depth - depth_extent <= 9.0
+
+
+func _sightline_surfaces(part: MeshInstance3D, positions: PackedVector3Array, eye: Vector3) -> int:
+	if part.mesh == null: return 0
+	var candidates := PackedVector3Array()
+	for observer in positions:
+		if _near_sightline(part, observer, eye): candidates.append(observer)
+	if candidates.is_empty(): return 0
+	var right := Vector3(eye.z, 0.0, -eye.x).normalized()
+	var up := eye.cross(right)
+	var mask := 0
+	var boxes := _material_bounds(part.mesh)
+	for i in boxes.size():
+		var bounds := (part.global_transform * boxes[i]).grow(.001)
+		for observer in candidates:
+			if _projects_into_actor(bounds, observer, eye, right, up):
+				mask |= FIRST_SIGHTLINE_SURFACE << i
+				break
+	return mask
+
 
 func _restore(part: MeshInstance3D, overrides: Array) -> void:
 	for i in overrides.size():
@@ -106,12 +168,8 @@ func update(world: Node3D) -> void:
 		var parts: Array = source.visual_parts if is_pine else [world.surfaces[source][0]]
 		var falling: bool = is_pine and source.phase in ["falling", "ready_to_credit"]
 		for part: MeshInstance3D in parts:
-			var need_sightline := false
-			for observer in positions:
-				if _near_sightline(part, observer, eye):
-					need_sightline = true
-					break
-			var mode := (SIGHTLINE if need_sightline else 0) | (FALLING_CROWN if falling and part.is_visible_in_tree() else 0)
+			var mode := _sightline_surfaces(part, positions, eye)
+			if falling and part.is_visible_in_tree(): mode |= FALLING_CROWN
 			_apply_mode(world, part, mode)
 	# Streamed-out sources can disappear between two render frames.
 	for part in opened.keys():
@@ -144,6 +202,6 @@ func _apply_mode(world: Node3D, part: MeshInstance3D, mode: int) -> void:
 				underside.cull_mode = BaseMaterial3D.CULL_DISABLED
 				two_sided[material] = world.graphics.filtered(underside)
 			material = two_sided[material]
-		part.set_surface_override_material(i, _cutaway(material) if mode & SIGHTLINE else material)
+		part.set_surface_override_material(i, _cutaway(material) if mode & (FIRST_SIGHTLINE_SURFACE << i) else material)
 	opened[part] = originals
 	override_modes[part] = mode

@@ -311,7 +311,10 @@ class Warmup extends Node3D:
 	## Loom issue 4: compile the rock-break dust and chip materials behind the
 	## loading screen on one hidden quad each.
 	func _warm_break_materials(camera: Camera3D) -> void:
-		for material: Material in load("res://mining_break.gd").warm_materials():
+		var paints: Array = load("res://mining_break.gd").warm_materials()
+		if DisplayServer.get_name() != "headless":
+			paints.append_array(world.field_env.resource_sightline.warm_opaque_cutaways())
+		for material: Material in paints:
 			var quad := MeshInstance3D.new()
 			quad.mesh = QuadMesh.new()
 			quad.material_override = material
