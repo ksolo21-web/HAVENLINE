@@ -1,0 +1,199 @@
+{
+  "dock": {
+    "checkpoint": {
+      "cases": [
+        {
+          "command": "storage_stone",
+          "emulated_window": "(360, 840)",
+          "layout": "cover",
+          "ledger_unchanged": true,
+          "logical_view": "(720.0, 1680.0)",
+          "resize_cleared": true,
+          "touch_owned_by_gameplay": false,
+          "touch_seen_by_camera": false,
+          "travel_m": 0,
+          "zoom_unchanged": true
+        },
+        {
+          "command": "storage_stone",
+          "emulated_window": "(720, 840)",
+          "layout": "inner",
+          "ledger_unchanged": true,
+          "logical_view": "(720.0, 840.0)",
+          "resize_cleared": true,
+          "touch_owned_by_gameplay": false,
+          "touch_seen_by_camera": false,
+          "travel_m": 0,
+          "zoom_unchanged": true
+        }
+      ]
+    },
+    "checks": {
+      "cover UI drag does not move the avatar": true,
+      "cover actual viewport resize and stale releases clear both contact owners": true,
+      "cover command has enough stock to purchase": true,
+      "cover first pointer owns Build, not the gameplay camera": true,
+      "cover no purchase, tracked command or zoom change": true,
+      "cover same finger ID can immediately steer after resizing": true,
+      "cover second start is on a real visible Build command": true,
+      "cover suppresses the second contact while the first owns Build": true,
+      "inner UI drag does not move the avatar": true,
+      "inner actual viewport resize and stale releases clear both contact owners": true,
+      "inner command has enough stock to purchase": true,
+      "inner first pointer owns Build, not the gameplay camera": true,
+      "inner first release does not orphan the secondary contact": true,
+      "inner no purchase, tracked command or zoom change": true,
+      "inner same finger ID can immediately steer after resizing": true,
+      "inner second start is on a real visible Build command": true,
+      "inner suppresses the second contact while the first owns Build": true,
+      "interruption 2015 disarms both contacts": true,
+      "interruption 2015 fixture owns both contacts": true,
+      "interruption 2017 disarms both contacts": true,
+      "interruption 2017 fixture owns both contacts": true,
+      "two-finger Build ownership matches the selected baseline or fixed expectation": true
+    }
+  },
+  "refusal-read": {
+    "checkpoint": {
+      "bill": {
+        "stone": 8,
+        "wood": 12
+      },
+      "control": false,
+      "input_shift": 0,
+      "live_after_result": "(0.55, -6.2)",
+      "pause_ms": 6,
+      "persist_error": "Field progress paused. Save error 44.",
+      "reached_worker_checkpoint": true,
+      "route_revision_delta": 0,
+      "sha": "d1729c25424c8f061c9a7c9af63f4ff8083cabeb00079f0c6650fcdb28ee1ece",
+      "xy": [
+        0.550000011920929,
+        -6.19999980926514
+      ]
+    },
+    "checks": {
+      "cold process restores expected building and exactly one receipt": true
+    }
+  },
+  "refusal-write": {
+    "checkpoint": {
+      "bill": {
+        "stone": 8,
+        "wood": 12
+      },
+      "control": false,
+      "input_shift": 0,
+      "live_after_result": "(0.55, -6.2)",
+      "pause_ms": 6,
+      "persist_error": "Field progress paused. Save error 44.",
+      "reached_worker_checkpoint": true,
+      "route_revision_delta": 0,
+      "sha": "d1729c25424c8f061c9a7c9af63f4ff8083cabeb00079f0c6650fcdb28ee1ece",
+      "xy": [
+        0.550000011920929,
+        -6.19999980926514
+      ]
+    },
+    "checks": {
+      "L opens placement without capturing movement joystick": true,
+      "Shift+Tab selects the previous owned building": true,
+      "Tab targets an owned paid cooker in the live scene": true,
+      "World Map cannot stack over open Camp Move": true,
+      "World Map hitbox is live before opening Camp Move": true,
+      "application pause disarms stale release and clears preview": true,
+      "arrow key changes only a preview with an accessible hint": true,
+      "can preview again after interruption": true,
+      "different pointer cannot place the building": true,
+      "existing M binding opens World Map, not Camp Move": true,
+      "fixture holds a live owner marker": true,
+      "fixture takes lock": true,
+      "lock refusal keeps old live cooker and input and leaves journal untouched": true,
+      "native release queues move without moving cooker or input": true,
+      "native touch route builds cooker with one exact receipt": true,
+      "on-map target previews the safe cooker location": true,
+      "opening Camp Move clears the previous Map capture": true,
+      "pause checkpoint worker_reached an in-flight save with unchanged live position and input": true,
+      "placement never spends or duplicates cooker receipt": true,
+      "release outside does not place": true,
+      "resumed stale pointer and key leave no second preview or pending placement": true,
+      "same-frame tap on old Map hitbox cannot open it over Camp Move": true,
+      "second preview is still non-mutating": true,
+      "test has an in-flight Map gesture": true,
+      "touch cancellation clears preview and cannot place": true,
+      "touch down never commits": true,
+      "unowned cooker rejects placement and has no receipt": true
+    }
+  },
+  "success-read": {
+    "checkpoint": {
+      "bill": {
+        "stone": 8,
+        "wood": 12
+      },
+      "control": true,
+      "input_shift": 9.8864803314209,
+      "live_after_result": "(4.75, 2.75)",
+      "pause_ms": 11,
+      "persist_error": "",
+      "reached_worker_checkpoint": true,
+      "route_revision_delta": 1,
+      "sha": "28e2f5d87e536390a794d8a5659771b93b7b38c53b33c92d8d02e419fc7487a5",
+      "xy": [
+        4.75,
+        2.75
+      ]
+    },
+    "checks": {
+      "cold process restores expected building and exactly one receipt": true
+    }
+  },
+  "success-write": {
+    "checkpoint": {
+      "bill": {
+        "stone": 8,
+        "wood": 12
+      },
+      "control": true,
+      "input_shift": 9.8864803314209,
+      "live_after_result": "(4.75, 2.75)",
+      "pause_ms": 11,
+      "persist_error": "",
+      "reached_worker_checkpoint": true,
+      "route_revision_delta": 1,
+      "sha": "28e2f5d87e536390a794d8a5659771b93b7b38c53b33c92d8d02e419fc7487a5",
+      "xy": [
+        4.75,
+        2.75
+      ]
+    },
+    "checks": {
+      "L opens placement without capturing movement joystick": true,
+      "Shift+Tab selects the previous owned building": true,
+      "Tab targets an owned paid cooker in the live scene": true,
+      "World Map cannot stack over open Camp Move": true,
+      "World Map hitbox is live before opening Camp Move": true,
+      "application pause disarms stale release and clears preview": true,
+      "arrow key changes only a preview with an accessible hint": true,
+      "can preview again after interruption": true,
+      "different pointer cannot place the building": true,
+      "existing M binding opens World Map, not Camp Move": true,
+      "native release queues move without moving cooker or input": true,
+      "native touch route builds cooker with one exact receipt": true,
+      "on-map target previews the safe cooker location": true,
+      "opening Camp Move clears the previous Map capture": true,
+      "pause checkpoint worker_reached an in-flight save with unchanged live position and input": true,
+      "placement never spends or duplicates cooker receipt": true,
+      "release outside does not place": true,
+      "resumed stale pointer and key leave no second preview or pending placement": true,
+      "same-frame tap on old Map hitbox cannot open it over Camp Move": true,
+      "second flush cannot move or republish again": true,
+      "second preview is still non-mutating": true,
+      "successful save moves cooker and input once and publishes a new checkpoint": true,
+      "test has an in-flight Map gesture": true,
+      "touch cancellation clears preview and cannot place": true,
+      "touch down never commits": true,
+      "unowned cooker rejects placement and has no receipt": true
+    }
+  }
+}
