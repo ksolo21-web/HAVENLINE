@@ -53,7 +53,7 @@ var _regrow_remaining := 0.0
 var _pivot: Node3D
 var _marks: Array[Node3D] = []
 
-func build(source_mesh: PackedScene, allow_regrowth := false, height := 0.0) -> void:
+func build(source_mesh: PackedScene, allow_regrowth := false, height := 0.0, show_notches := true) -> void:
 	regrows = allow_regrowth
 	_pivot = Node3D.new()
 	add_child(_pivot)
@@ -64,6 +64,7 @@ func build(source_mesh: PackedScene, allow_regrowth := false, height := 0.0) -> 
 		visual_scale = height / crown_size.y
 	tree.scale = Vector3.ONE * visual_scale
 	visual_parts.assign(tree.find_children("*", "MeshInstance3D", true, false))
+	if not show_notches: return
 	for i in range(2):
 		var mark := MeshInstance3D.new()
 		mark.mesh = NOTCH
@@ -106,28 +107,32 @@ func orbit_trunk_surface(original_scale := TREE_SCALE) -> Array:
 		if not mesh: continue
 		if not trunk_cache.has(mesh):
 			var faces := PackedVector3Array()
+			var query_geometry := ArrayMesh.new()
 			for surface in mesh.get_surface_count():
 				var material := mesh.surface_get_material(surface)
 				if not material or material.resource_name.to_lower() != "trunk": continue
 				var arrays := mesh.surface_get_arrays(surface)
 				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				for index in arrays[Mesh.ARRAY_INDEX]: faces.append(vertices[index])
+				query_geometry.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 			if faces.is_empty(): continue
 			var triangle_mesh := TriangleMesh.new()
 			triangle_mesh.create_from_faces(faces)
-			trunk_cache[mesh] = triangle_mesh
+			trunk_cache[mesh] = [query_geometry, triangle_mesh]
 
 		# Keep the original contact footprint so a larger canopy cannot take
 		# gathering focus from a neighboring source beyond the original reach.
 		var contact := MeshInstance3D.new()
 		contact.name = "HarvestTrunkQuery"
-		contact.mesh = mesh
+		# Tool selection and sweep broad phases use this mesh's bounds.
+		# Keep the original exact trunk triangles without testing the crown's box.
+		contact.mesh = trunk_cache[mesh][0]
 		contact.hide()
 		_pivot.add_child(contact)
 		var pose := _pivot.global_transform.affine_inverse() * part.global_transform
 		var scale_cap := minf(1.0, original_scale / visual_scale)
 		contact.transform = Transform3D(pose.basis.scaled(Vector3.ONE * scale_cap), pose.origin * scale_cap)
-		return [contact, trunk_cache[mesh]]
+		return [contact, trunk_cache[mesh][1]]
 	return []
 
 func set_standing_proxy(enabled: bool) -> void:

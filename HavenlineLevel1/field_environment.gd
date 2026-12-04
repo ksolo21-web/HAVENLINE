@@ -1,5 +1,6 @@
 extends Node3D
 const Finish = preload("res://field_finishes.gd")
+const PineDepth = preload("res://field_pine_depth.gd")
 
 signal perimeter_changed
 
@@ -39,9 +40,7 @@ const ORIGINAL_BANK_TRUNK_SCALE := 1.05
 # Keep full-detail shadows on the yard ring. Background groves retain their
 # meshes and silhouettes but need not submit the same crowns to shadow maps.
 const YARD_SHADOW_BOUNDS := Rect2(-14.6, -13.6, 29.2, 25.0)
-const BACKDROP_CELL_METRES := 10.0
 const BACKDROP_LOD_BIAS := .6
-const MERGED_BACKDROP := Vector3i(0, 2, 0)
 var counter_center_x: = CounterLayout.CENTER_X
 var perimeter_stage: = -1
 var wall_revision: = 0
@@ -59,9 +58,6 @@ var resource_sightline: = preload("res://field_resource_sightline.gd").new()
 var seasonal_pines: Array[Node3D] = []
 var seasonal_source_ids: = {}
 var grove_source_aliases: Dictionary[Vector2i, String] = {}
-var backdrop_cells: Array[MultiMeshInstance3D] = []
-var merged_backdrops: Array[MultiMeshInstance3D] = []
-var backdrop_merged := false
 
 
 const SEASONAL_SOURCE_ANCHORS: = [
@@ -124,11 +120,7 @@ var ignition: = ShaderMaterial.new()
 
 func _process(_delta: float) -> void :
 	if world and world.camera and world.actor:
-		var merge: bool = world.graphics.preset == world.graphics.Preset.LOW
-		if merge != backdrop_merged:
-			backdrop_merged = merge
-			for grove in backdrop_cells: grove.visible = not merge
-			for grove in merged_backdrops: grove.visible = merge
+		world.forest.update_render_window(world.camera)
 		resource_sightline.update(world)
 
 func _exit_tree() -> void :
@@ -632,7 +624,6 @@ func install_woods() -> void :
 		positions.append(Vector2(14.8 + sin(column * 1.42) * 0.5, 10.2 + column * 1.5))
 
 
-	tint_canopy(world.get_node("ExteriorExactT01Visuals"))
 	pine_scenes.assign(world.CONIFERS)
 	pine_scenes.append_array(BANK_CONIFERS)
 	var prototypes: Array[Node3D] = []
@@ -732,45 +723,49 @@ func install_woods() -> void :
 		trunk_scales[variant].append(trunk_scale * (ORIGINAL_BANK_TRUNK_SCALE if faces_clearing else 1.0))
 	transforms[variant_count].append_array(relocated)
 	trunk_scales[variant_count].append_array(relocated_trunks)
+	# The exterior trees use the same authored meshes as the grove. Keep their
+	# original transforms, shadow policy, and source registration order.
+	var exterior := world.get_node("ExteriorExactT01Visuals") as Node3D
+	var exact: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://conifers.json"))
+	var exterior_orders: Array[Dictionary] = []
+	for variant in pine_scenes.size(): exterior_orders.append({})
+	for i in exact.instances.size():
+		var row: Dictionary = exact.instances[i]
+		var variant := int(row.variant) - 1
+		var pine := exterior.get_node(String(row.id)) as Node3D
+		exterior_orders[variant][transforms[variant].size()] = i
+		transforms[variant].append(pine.global_transform)
+		trunk_scales[variant].append(float(row.scale))
+	exterior.hide()
+	var depth_enabled := DisplayServer.get_name() != "headless" \
+		and RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	for variant in pine_scenes.size():
 		var tree := prototypes[variant]
 		var parts: Array[MeshInstance3D] = []
 		world.meshes(tree, parts)
-		var groups := {}
-		var backdrop_indices: Array[int] = []
+		var yard: Array[int] = []
+		var backdrop: Array[int] = []
 		for i in transforms[variant].size():
 			var at: Vector3 = transforms[variant][i].origin
-			# Cull shadowless backdrop cells together. Keep the yard as one
-			# batch per mesh so cutting the backdrop does not split yard shadows.
-			var cell := Vector3i.ZERO
-			if is_backdrop_pine(at):
-				backdrop_indices.append(i)
-				cell = Vector3i(floori((at.x + 5.0) / BACKDROP_CELL_METRES),
-					1, floori((at.z + 5.0) / BACKDROP_CELL_METRES))
-			if not groups.has(cell): groups[cell] = []
-			groups[cell].append(i)
+			if not exterior_orders[variant].has(i) and is_backdrop_pine(at):
+				backdrop.append(i)
+			else:
+				yard.append(i)
 		# Submit nearer opaque instances first so overlapping crowns can
 		# reject backdrop fragments through the ordinary depth buffer.
 		var eye: Vector3 = world.camera.global_basis.z
 		var authored: Array = transforms[variant]
-		var order: Array = groups.keys()
-		var merged_slots := {}
-		if not backdrop_indices.is_empty():
-			# Low favors fewer submissions. The same transforms feed both
-			# batch layouts, so switching quality keeps the standing pines.
-			groups[MERGED_BACKDROP] = backdrop_indices
-			order.push_front(MERGED_BACKDROP)
-		for placements: Array in groups.values():
+		for placements: Array[int] in [yard, backdrop]:
 			placements.sort_custom(func(a: int, b: int) -> bool:
 				return eye.dot(authored[a].origin) > eye.dot(authored[b].origin))
-		for i in backdrop_indices.size(): merged_slots[backdrop_indices[i]] = i
 		for part in parts:
 			var lit_mesh := part.mesh.duplicate() as Mesh
 			for i in lit_mesh.get_surface_count():
 				lit_mesh.surface_set_material(i, canopy_ink(part.get_active_material(i)))
-			var merged_grove: MultiMeshInstance3D
-			for group: Vector3i in order:
-				var placements: Array = groups[group]
+			var depth_mesh := PineDepth.mesh_for(lit_mesh) if depth_enabled else null
+			for is_backdrop: bool in [false, true]:
+				var placements := backdrop if is_backdrop else yard
+				if placements.is_empty(): continue
 				var multi := MultiMesh.new()
 				multi.transform_format = MultiMesh.TRANSFORM_3D
 				multi.mesh = lit_mesh
@@ -789,20 +784,14 @@ func install_woods() -> void :
 				grove.set_meta("tree_placements", roots)
 				grove.set_meta("tree_trunk_scales", contacts)
 				grove.set_meta("tree_authored_indices", placements)
-				if group.y != 0:
+				grove.set_meta("tree_exterior_orders", exterior_orders[variant])
+				grove.set_meta("tree_mesh_pose", part.transform)
+				if is_backdrop:
 					configure_backdrop_pine(grove)
 					grove.lod_bias = BACKDROP_LOD_BIAS
-				if group == MERGED_BACKDROP:
-					merged_grove = grove
-					grove.set_meta("alternate_backdrop", true)
-					grove.visible = backdrop_merged
-					merged_backdrops.append(grove)
-				elif group.y == 1:
-					grove.set_meta("merged_backdrop", merged_grove)
-					grove.set_meta("merged_slots", placements.map(func(index: int) -> int: return merged_slots[index]))
-					grove.visible = not backdrop_merged
-					backdrop_cells.append(grove)
 				parent.add_child(grove)
+				if depth_mesh:
+					grove.set_meta("pine_depth_mesh", PineDepth.add_to(grove, depth_mesh))
 		tree.free()
 
 func pine_occlusion_bands(tree: Node3D, height: float) -> Array[AABB]:

@@ -5,6 +5,9 @@ extends RefCounted
 
 
 const LIVE_RADIUS: = 5.0
+const VIEW_UPDATE_DISTANCE := 0.40
+# Keep a guard band beyond the maximum camera motion between window updates.
+const VIEW_MARGIN := 0.85
 var world: Node3D
 var records: Array[Dictionary] = []
 var occupied_sources: = {}
@@ -15,59 +18,129 @@ var last_eye := Vector3.INF
 var elapsed: = 0.0
 var last_availability: = -1
 var worker_probe_offset: = 0
+var render_batches: Array[Dictionary] = []
+var last_view := Transform3D(Basis.IDENTITY, Vector3.INF)
+var last_view_size := 0.0
+var last_viewport_size := Vector2.ZERO
 
 func install(host: Node3D) -> void :
 	world = host
-	var placements: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://conifers.json"))
-	var singles: = world.get_node("ExteriorExactT01Visuals")
-	for row in placements.instances:
-		var visual: = singles.get_node(String(row.id)) as Node3D
-		records.append({"source": visual, "index": -1, "variant": int(row.variant) - 1,
-			"transform": visual.global_transform, "trunk_scale": float(row.scale), "live": null})
 	var groves: = world.get_node("PeripheralSnowForest")
+	var exterior_records: Array[Dictionary] = []
 	var grove_records: Array[Dictionary] = []
-	for batch: MultiMeshInstance3D in groves.find_children("*", "MultiMeshInstance3D", true, false):
-		if batch.has_meta("alternate_backdrop"): continue
+	for batch: MultiMeshInstance3D in groves.get_children():
 		var variant: = int(batch.get_meta("tree_variant", -1))
 		var placements_cpu: Array = batch.get_meta("tree_placements", [])
 		var trunk_scales: Array = batch.get_meta("tree_trunk_scales", [])
 		var author_order: Array = batch.get_meta("tree_authored_indices", [])
+		var exterior_orders: Dictionary = batch.get_meta("tree_exterior_orders", {})
+		var mesh_pose: Transform3D = batch.get_meta("tree_mesh_pose", Transform3D.IDENTITY)
+		var depth: MultiMesh
+		if batch.has_meta("pine_depth_mesh"): depth = batch.get_meta("pine_depth_mesh")
+		var backdrop := batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if variant < 0 or placements_cpu.size() != batch.multimesh.instance_count \
 				or trunk_scales.size() != placements_cpu.size() or author_order.size() != placements_cpu.size():
 			push_error("Forest batch is missing authored transforms for simulation.")
 			continue
+		var render_rows: Array[Dictionary] = []
+		var mesh_bounds := batch.multimesh.mesh.get_aabb()
 		for i in placements_cpu.size():
 			var at: Transform3D = batch.global_transform * placements_cpu[i]
-			grove_records.append({"source": batch, "index": i, "variant": variant, "authored_index": author_order[i],
-				"transform": at, "trunk_scale": trunk_scales[i], "live": null})
+			var render_pose := (placements_cpu[i] as Transform3D) * mesh_pose
+			var bounds := (batch.global_transform * render_pose) * mesh_bounds
+			var row := {"source": batch, "index": i, "variant": variant, "authored_index": author_order[i],
+				"transform": at, "render_pose": render_pose, "render_slot": i,
+				"bounds_center": bounds.get_center(), "bounds_radius": bounds.size.length() * .5,
+				"trunk_scale": trunk_scales[i], "live": null}
+			render_rows.append(row)
+			if exterior_orders.has(author_order[i]):
+				row.authored_index = exterior_orders[author_order[i]]
+				exterior_records.append(row)
+			else:
+				grove_records.append(row)
+		if depth or backdrop:
+			render_batches.append({"color": batch.multimesh if backdrop else null,
+				"depth": depth, "all_rows": render_rows, "submitted": render_rows})
 	# Rendering groups do not change the authored source registration order
 	# used by save navigation and the survivor's resource selection.
+	exterior_records.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.authored_index < b.authored_index)
 	grove_records.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a.authored_index < b.authored_index if a.variant == b.variant else a.variant < b.variant)
+	records.append_array(exterior_records)
 	records.append_array(grove_records)
 	for row in records:
 		var p: Vector3 = row.transform.origin
 		var key: = Vector2i(roundi(p.x * 1000), roundi(p.z * 1000))
 		row["id"] = world.field_env.grove_source_aliases.get(key, "grove@%d,%d" % [key.x, key.y])
 		row["proxy_visible"] = true
+		var local: Transform3D = row.transform.affine_inverse()
+		row["sightline_inverse"] = local
+		var aperture := .70 * local.basis.get_scale().abs().x
+		var bands: Array[AABB] = []
+		for band: AABB in world.field_env.pine_occluders[row.variant]:
+			bands.append(band.grow(aperture))
+		row["sightline_bands"] = bands
 	refresh_camp(false)
 	advance(0.25)
 
 func _show_pine(row: Dictionary, show: bool) -> void :
 	row.proxy_visible = show
-	if row.index < 0:
-		row.source.visible = show
-		return
 	var batch: MultiMeshInstance3D = row.source
-	var local: = batch.global_transform.affine_inverse() * (row.transform as Transform3D)
-	if not show:
+	var slot: int = row.render_slot
+	var local := _render_transform(row)
+	if batch.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		batch.multimesh.set_instance_transform(row.index, local)
+	elif slot >= 0:
+		batch.multimesh.set_instance_transform(slot, local)
+	if slot >= 0 and batch.has_meta("pine_depth_mesh"):
+		var depth: MultiMesh = batch.get_meta("pine_depth_mesh")
+		depth.set_instance_transform(slot, local)
+
+
+func _render_transform(row: Dictionary) -> Transform3D:
+	var local: Transform3D = row.render_pose
+	if not row.proxy_visible:
 		local.basis = local.basis.scaled(Vector3.ONE * 0.001)
 		local.origin.y -= 12.0
-	batch.multimesh.set_instance_transform(row.index, local)
-	if batch.has_meta("merged_backdrop"):
-		var merged: MultiMeshInstance3D = batch.get_meta("merged_backdrop")
-		var slot: int = batch.get_meta("merged_slots")[row.index]
-		merged.multimesh.set_instance_transform(slot, local)
+	return local
+
+
+func update_render_window(camera: Camera3D) -> void:
+	if render_batches.is_empty(): return
+	var pose := camera.global_transform
+	var viewport_size := camera.get_viewport().get_visible_rect().size
+	if pose.origin.distance_squared_to(last_view.origin) < VIEW_UPDATE_DISTANCE * VIEW_UPDATE_DISTANCE \
+			and pose.basis.is_equal_approx(last_view.basis) and camera.size == last_view_size \
+			and viewport_size == last_viewport_size:
+		return
+	last_view = pose
+	last_view_size = camera.size
+	last_viewport_size = viewport_size
+	var planes := camera.get_frustum()
+	for group in render_batches:
+		var visible: Array[Dictionary] = []
+		var color: MultiMesh = group.color
+		var depth: MultiMesh = group.depth
+		var previous: Array[Dictionary] = group.submitted
+		for row: Dictionary in group.all_rows:
+			row.render_slot = -1
+			var outside := false
+			for plane: Plane in planes:
+				if plane.distance_to(row.bounds_center) > row.bounds_radius + VIEW_MARGIN:
+					outside = true
+					break
+			if outside: continue
+			var slot := visible.size()
+			visible.append(row)
+			row.render_slot = slot
+			if slot < previous.size() and previous[slot].index == row.index: continue
+			var transform := _render_transform(row)
+			if color: color.set_instance_transform(slot, transform)
+			if depth: depth.set_instance_transform(slot, transform)
+		if color: color.visible_instance_count = visible.size()
+		if depth: depth.visible_instance_count = visible.size()
+		group.submitted = visible
 
 func refresh_camp(_animate: bool) -> void :
 	for row in records:
@@ -100,7 +173,7 @@ func _open_pine(row: Dictionary, cutaway := false) -> void :
 		for part: MeshInstance3D in tree.visual_parts:
 			world.field_env.configure_backdrop_pine(part)
 	row.live = tree
-	if row.index >= 0 and tree.global_position.is_equal_approx(at.origin):
+	if tree.global_position.is_equal_approx(at.origin):
 		tree.render_standing_proxy = func(show: bool) -> void: _show_pine(row, show)
 		if not cutaway and tree.phase == "rooted" and tree.strikes == 0:
 			tree.set_standing_proxy(true)
@@ -162,15 +235,13 @@ func advance(dt: float) -> void :
 # Promote only a projected foreground obstruction. This retains batching
 # across the unrelated trees and reuses the live tree's camera-only cutaway.
 func _proxy_in_sightline(row: Dictionary, observers: PackedVector3Array, eye: Vector3) -> bool:
-	var at: Transform3D = row.transform
-	var local := at.affine_inverse()
+	var origin: Vector3 = row.transform.origin
+	var local: Transform3D = row.sightline_inverse
 	var ray := local.basis * (eye * 9.0)
-	var aperture := .70 * local.basis.get_scale().abs().x
-	var bounds: Array = world.field_env.pine_occluders[row.variant]
 	for feet in observers:
-		if at.origin.distance_squared_to(feet) > 144.0: continue
+		if origin.distance_squared_to(feet) > 144.0: continue
 		for height: float in [.15, .95, 1.75]:
 			var start := local * (feet + Vector3.UP * height)
-			for band: AABB in bounds:
-				if band.grow(aperture).intersects_segment(start, start + ray) != null: return true
+			for band: AABB in row.sightline_bands:
+				if band.intersects_segment(start, start + ray) != null: return true
 	return false

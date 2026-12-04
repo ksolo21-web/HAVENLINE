@@ -402,10 +402,10 @@ func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = 
 	if source_id.is_empty(): source_id = "pine@%d,%d" % [roundi(at.x * 1000), roundi(at.y * 1000)]
 	if height <= 0.0: height = ResourceTreeScript.height_at(hash(source_id))
 	if source_id == "survivor-work-pine":
-		tree.build(preload("res://assets/reference_forest/forester_work_pine.glb"), true, height)
+		tree.build(preload("res://assets/reference_forest/forester_work_pine.glb"), true, height, false)
 		tree.fall_reach = 3.56
 	else:
-		tree.build(scene if scene else CONIFERS[variant], true, height)
+		tree.build(scene if scene else CONIFERS[variant], true, height, false)
 	_configure_stem(tree)
 	var trunk := tree.orbit_trunk_surface(trunk_scale)
 	if not trunk.is_empty(): surfaces[tree] = trunk
