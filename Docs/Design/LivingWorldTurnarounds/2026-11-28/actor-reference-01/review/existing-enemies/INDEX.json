@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "reviewer_agent": "/root/requirements_critic",
+  "scope": "15 existing enemy/stag static turnaround references; 14 original images reusable and one repaired replacement accepted. Other agents review new prey/pets/survivors.",
+  "originals_inspected": 15,
+  "originals_passed": 14,
+  "originals_rejected": 1,
+  "repairs_inspected": 1,
+  "final_passes": 15,
+  "minimum_final_dimension_score": 10.0,
+  "policy_binding": {
+    "commit": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "application": "Scoped static artwork comparison only; no task final closure, implementation, rig, motion, device or shipping approval. Stronger exact10 gates remain applicable to those later claims."
+  },
+  "reports": [
+    {
+      "design_id": "shield-raider",
+      "revision": "r2",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/generated/shield-raider-r2.png",
+        "sha256": "519bd2d66fedf75d21e24ca2776b90d9c72ac2752836ca657a7b44fe828efa91",
+        "size_bytes": 1881751
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/shield-raider-r2.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/shield-raider-r2.md"
+    },
+    {
+      "design_id": "harpoon-hunter",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/harpoon-hunter.png",
+        "sha256": "1e25e1b578a0631f5de0d4c44dfc180415991f72bc577d7e7f5fbd7e83428fc3",
+        "size_bytes": 1750050
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/harpoon-hunter-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/harpoon-hunter-r1.md"
+    },
+    {
+      "design_id": "powder-sapper",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/powder-sapper.png",
+        "sha256": "b2891960f3792ad3443f157819503d010391ebf892d445e08fb2bee57115ddee",
+        "size_bytes": 1943472
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/powder-sapper-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/powder-sapper-r1.md"
+    },
+    {
+      "design_id": "frost-stalker",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/frost-stalker.png",
+        "sha256": "f6453910e87076b31dd20a02ffa54d9e16d7f8203c09f77a1ab8c64f2b9615de",
+        "size_bytes": 2060275
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/frost-stalker-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/frost-stalker-r1.md"
+    },
+    {
+      "design_id": "musk-ox-rampager",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/musk-ox-rampager.png",
+        "sha256": "bf5191691a1274aecdf34ef228de8a273d64f6f225fbda28e1f4052345c304eb",
+        "size_bytes": 2099736
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/musk-ox-rampager-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/musk-ox-rampager-r1.md"
+    },
+    {
+      "design_id": "frostwing-raptor",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/frostwing-raptor.png",
+        "sha256": "17cfca8369bee4307647eaa729629843249684a848da40fea068d4166aaea720",
+        "size_bytes": 2108607
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/frostwing-raptor-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/frostwing-raptor-r1.md"
+    },
+    {
+      "design_id": "armored-ram-sled",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/armored-ram-sled.png",
+        "sha256": "db601515bb0eb3dc97ee02b01e97eb6506aab4e5d0dea18910c53647460c7998",
+        "size_bytes": 1896419
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/armored-ram-sled-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/armored-ram-sled-r1.md"
+    },
+    {
+      "design_id": "rival-leader",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/rival-leader.png",
+        "sha256": "450910b6c22e478c0c7bcb9027c645fe1d08335e4c16d70e90ebab79c46fcade",
+        "size_bytes": 1930493
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/rival-leader-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/rival-leader-r1.md"
+    },
+    {
+      "design_id": "tundra-stag",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/tundra-stag.png",
+        "sha256": "e1d4cde67ec69290e3227786a4f177d5a12fb02c585983420709caf62e3a235a",
+        "size_bytes": 1805649
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/tundra-stag-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/tundra-stag-r1.md"
+    },
+    {
+      "design_id": "hostile-wolf",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/hostile-wolf.png",
+        "sha256": "651772c7dc82f57632e093c92902d62d1391089e65fdb26886e363ac98737115",
+        "size_bytes": 2114853
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/hostile-wolf-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/hostile-wolf-r1.md"
+    },
+    {
+      "design_id": "raider",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/raider.png",
+        "sha256": "bf8ffb985d964e2046d8d5a86041fef69801ee6a82e16bbb1f9a973049651c2c",
+        "size_bytes": 1871246
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/raider-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/raider-r1.md"
+    },
+    {
+      "design_id": "ice-brute",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/ice-brute.png",
+        "sha256": "b0f7488b196d459ad58b5bb3822ef9047e6f40d77329f0689b9f64d021b409fb",
+        "size_bytes": 2156425
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/ice-brute-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/ice-brute-r1.md"
+    },
+    {
+      "design_id": "rival-rifleman",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/rival-rifleman.png",
+        "sha256": "764c806cba10cf0c018c55a5949429ac7c6a7a88bcc276d8da59c934588c2591",
+        "size_bytes": 1857152
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/rival-rifleman-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/rival-rifleman-r1.md"
+    },
+    {
+      "design_id": "hooded-swarmer",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/hooded-swarmer.png",
+        "sha256": "00c6ba1405f5db6f49714a5b99873e275ac53e819d84103b29d23c5bdcfb0d3b",
+        "size_bytes": 1879770
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/hooded-swarmer-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/hooded-swarmer-r1.md"
+    },
+    {
+      "design_id": "hooded-siege-boss",
+      "revision": "r1",
+      "verdict": "PASS_STATIC_REFERENCE",
+      "score": 10,
+      "image": {
+        "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/hooded-siege-boss.png",
+        "sha256": "e2cc1d7b2ae66c0efe15d756853bb1a81a2f2b1f1331919fc82d7ac714c10c41",
+        "size_bytes": 2054548
+      },
+      "report_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/hooded-siege-boss-r1.json",
+      "report_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/hooded-siege-boss-r1.md"
+    }
+  ],
+  "preserved_rejection": "shield-raider-r1-rejected.json",
+  "runtime_score": null,
+  "runtime_approval": false,
+  "native_geometry_or_exact_azimuth_certified": false,
+  "notes": "All listed candidates were actually opened at full-sheet scale and with targeted detail evidence. Manifest or prompts alone were not used to approve them."
+}

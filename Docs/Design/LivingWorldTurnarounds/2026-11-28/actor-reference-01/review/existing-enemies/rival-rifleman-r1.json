@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "design_id": "rival-rifleman",
+  "candidate_revision": "r1",
+  "reviewer_agent": "/root/requirements_critic",
+  "review_date": "2026-11-28",
+  "scope": "Static eight-angle concept/reference sheet only. Actual full-sheet pixels and targeted source-image crops inspected. No native mesh, exact camera transform, rig, animation, audio, device or shipping approval.",
+  "verdict": "PASS_STATIC_REFERENCE",
+  "score": 10.0,
+  "minimum_dimension_score": 10.0,
+  "minimum_required": 9.9,
+  "target": 10.0,
+  "all_mandatory_checks_passed": true,
+  "scores": {
+    "eight_view_coverage": 10.0,
+    "cardinal_and_opposite_side_readability": 10.0,
+    "cross_view_design_identity": 10.0,
+    "visible_anatomy_or_mechanical_construction": 10.0,
+    "pose_and_prop_consistency": 10.0,
+    "stylized_form_material_and_palette": 10.0,
+    "complete_framing_and_readable_labels": 10.0,
+    "source_identity_and_honest_scope": 10.0
+  },
+  "mandatory_checks": {
+    "all_eight_intended_views_present": true,
+    "front_rear_and_opposite_profiles_distinct": true,
+    "four_oblique_views_present_and_readable": true,
+    "design_species_material_and_major_features_consistent": true,
+    "visible_limbs_appendages_or_mechanics_coherent": true,
+    "static_pose_and_equipment_relationships_coherent": true,
+    "no_unintended_subject_crop_or_label_obstruction": true,
+    "full_sheet_and_meaningful_detail_inspected": true,
+    "exact_source_hash_verified": true
+  },
+  "image": {
+    "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/rival-rifleman.png",
+    "sha256": "764c806cba10cf0c018c55a5949429ac7c6a7a88bcc276d8da59c934588c2591",
+    "size_bytes": 1857152
+  },
+  "image_dimensions": [
+    1536,
+    1024
+  ],
+  "source_reference": {
+    "commit": "a868ae89cdf2f120b478aa0a48fff35e09cc465c",
+    "path": "Docs/Design/InvaderTurnarounds/2026-11-24/expansion/selected/rival-rifleman-turnaround.png",
+    "sha256": "764c806cba10cf0c018c55a5949429ac7c6a7a88bcc276d8da59c934588c2591",
+    "local_path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/rival-rifleman.png"
+  },
+  "policy_binding": {
+    "commit": "a4e643aeb563b6f9cfda8b840c0651d13326eec8",
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "application": "Scoped static artwork comparison only; no task final closure, implementation, rig, motion, device or shipping approval. Stronger exact10 gates remain applicable to those later claims."
+  },
+  "views_reviewed": [
+    "front",
+    "front_left",
+    "left",
+    "rear_left",
+    "rear",
+    "rear_right",
+    "right",
+    "front_right"
+  ],
+  "evidence": [
+    {
+      "type": "FULL_SHEET_ACTUAL_PIXEL_INSPECTION",
+      "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/references/rival-rifleman.png",
+      "sha256": "764c806cba10cf0c018c55a5949429ac7c6a7a88bcc276d8da59c934588c2591",
+      "size_bytes": 1857152
+    },
+    {
+      "type": "TARGETED_CARDINAL_DETAIL_CROP_ACTUAL_PIXEL_INSPECTION",
+      "path": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/existing-enemies/inspection-crops/rival-rifleman-gear-anatomy-details.png",
+      "sha256": "1a0288a801434c4bf69f82196df91587f323d01625027c565d261b5d8626d551",
+      "size_bytes": 648468,
+      "note": "Diagnostic crop/resizing only; source pixels were not edited. Intentional crop boundaries are not subject-framing claims."
+    }
+  ],
+  "observations": "Checked two-handed rifle grip, weapon side exposure, belt pouches, coat hem and boots. Red cap/coat and fur trim remain coherent across cardinal and oblique views; opposite profiles reveal the expected hand/stock/barrel relationship. Reverse views remain explicitly interpreted concepts.",
+  "known_unresolved_defects": [],
+  "runtime_score": null,
+  "runtime_approval": false,
+  "new_native_asset_created": false,
+  "new_owner_artwork_signoff_claimed": false,
+  "angle_scope": "Direction labels were judged against visible static projections. This is not a measured 3D azimuth or one-mesh geometry certification."
+}

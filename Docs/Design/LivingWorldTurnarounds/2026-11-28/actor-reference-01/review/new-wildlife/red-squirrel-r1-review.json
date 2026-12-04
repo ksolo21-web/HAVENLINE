@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/map_screen_design",
+  "independent_of_image_builder": true,
+  "reviewed_at_utc": "2026-11-28T15:33:52.364087+00:00",
+  "scope": "Static eight-heading raster design reference only",
+  "design_id": "red-squirrel",
+  "name": "Red Squirrel",
+  "source": {
+    "path": "generated/red-squirrel-r1.png",
+    "sha256": "eda4f1cafe3aa74b6fe21b224ba830046d83232a25e52c81905491699f56c6a3",
+    "git_blob_sha": "c418bf64173994719a29edd4d333d3427e98d3f4",
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "requirements_sha256": "57a12c320867d715e7112ede6c0a5c5682397917575e17e5a68bcfdd35722569",
+  "status": "PASS_STATIC_REFERENCE",
+  "score": 9.9,
+  "score_is_unrounded": true,
+  "required_minimum": 9.9,
+  "target": 10,
+  "mandatory_checks": [
+    {
+      "id": "eight_headings",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "All eight planned panels visually inspected on the full sheet."
+    },
+    {
+      "id": "cardinal_and_opposite_views",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Front, rear, left, right and coherent intermediate directions are visually distinguishable; labels are not treated as measured native camera poses."
+    },
+    {
+      "id": "design_and_anatomy_consistency",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Identity, proportions, coloration and species-specific structures remain coherent in full-sheet and detail inspection."
+    },
+    {
+      "id": "limbs_feet_tail_and_special_anatomy",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Complementary crops and full views show readable anatomy and grounded contact at static reference resolution."
+    },
+    {
+      "id": "complete_framing",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "No missing panel, duplicated substitute heading or visible cutoff found."
+    },
+    {
+      "id": "havenline_style",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Chunky rounded stylized 3D treatment matches inspected existing Tundra Stag and Guardian Dog reference vocabulary."
+    },
+    {
+      "id": "independent_actual_visual_review",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "Reviewer did not generate these images; actual originals and useful detail crops were viewed."
+    }
+  ],
+  "all_mandatory_checks_pass": true,
+  "observations": [
+    "Eight distinct headings include frontal and rear body views plus opposite side profiles; the tail creates plausible occlusion in the rear rather than substituting another front view.",
+    "Russet coat, pale throat/belly, head proportions, upright ears and large forward-curving tail maintain a coherent identity.",
+    "Four-limb seated posture, paw contact, folded hindquarters and the tail emerging from the rear body are readable across the sheet.",
+    "The complete tail plume fits inside every panel with no cutoff."
+  ],
+  "inspection_focus": "Tail curl and root, pale chest pattern, seated hindquarters and paws.",
+  "full_sheet_viewed": true,
+  "detail_evidence": [
+    {
+      "path": "review/new-wildlife/evidence/red-squirrel-r1-front-rear.png",
+      "sha256": "652c7e953edff6f442b6bb8e823b6e00824b462735b22c3ff09bafc44c7972f9",
+      "source_rectangles_xyxy": [
+        [
+          90,
+          80,
+          286,
+          420
+        ],
+        [
+          90,
+          490,
+          286,
+          825
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    },
+    {
+      "path": "review/new-wildlife/evidence/red-squirrel-r1-opposite-profiles.png",
+      "sha256": "2dd2d75cb2e3c404290453d9389ba251af00e41d88ac9975dee63f70fbff8831",
+      "source_rectangles_xyxy": [
+        [
+          730,
+          80,
+          1155,
+          415
+        ],
+        [
+          730,
+          490,
+          1155,
+          830
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    }
+  ],
+  "blocking_defects": [],
+  "nonblocking_limits": [
+    "Fine fur, feather or quill detail is pictorial; this review does not assert identical hidden topology across images.",
+    "A static raster sheet cannot certify native mesh, rig, animation, collisions, gait, combat, performance or runtime implementation."
+  ],
+  "geometry_or_rig_approval": false,
+  "runtime_approval": false,
+  "owner_art_selection": "PENDING_OWNER_REVIEW_AFTER_DELIVERY",
+  "next_action": "Eligible for inclusion as a passing static reference; retain exact original and provenance."
+}

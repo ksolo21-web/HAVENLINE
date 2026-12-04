@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-28",
+  "reviewer_agent": "/root/pet_roster_audit",
+  "independence": "Separate critic; did not generate, select historically, or modify these source images.",
+  "review_scope": "Fresh visual review for reuse of an existing static eight-heading 360 design-reference sheet only.",
+  "requirements_binding": {
+    "path": "REQUIREMENTS.json",
+    "sha256": "57a12c320867d715e7112ede6c0a5c5682397917575e17e5a68bcfdd35722569"
+  },
+  "policy_binding": {
+    "policy_id": "havenline-reference-acceptance-2026-11-27",
+    "path": "Docs/Production/REFERENCE_ACCEPTANCE_POLICY.json",
+    "sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43"
+  },
+  "source_binding_manifest": {
+    "path": "pet-survivor-source-bindings.json",
+    "sha256": "b5a5ac749f31b8070d6712878efe7c51d2c0643472907685cb393ee66a167a99"
+  },
+  "acceptance": {
+    "target": 10,
+    "minimum_reference_dimension": 9.9,
+    "exact_10_style_rules_preserved": true,
+    "averaging_used": false
+  },
+  "approval_boundary": {
+    "static_reference_reuse_eligible": true,
+    "runtime_approval": false,
+    "geometry_or_rig_approval": false,
+    "animation_or_playback_approval": false,
+    "production_task_closeout": false,
+    "new_owner_design_approval_claimed": false
+  },
+  "limitations": [
+    "This report judges the inspected raster reference sheets; it does not certify unseen geometry, animation, gameplay, combat combos, flight, equipment deformation, performance or in-game camera appearance.",
+    "Angle labels describe the intended eight headings. This is a concept reference rotation, not a measured native-model turntable.",
+    "Existing historical receipts retain their original scope; these scores come from this fresh inspection rather than from copied historical approval."
+  ],
+  "disposition": "PASS_STATIC_REFERENCE_REUSE",
+  "reviewed_actors": 9,
+  "full_sheets_inspected": 9,
+  "full_sheet_panels_inspected": 72,
+  "cardinal_closeup_panels_inspected": 36,
+  "passed_actors": 9,
+  "failed_actors": 0,
+  "required_repairs": [],
+  "reviews": [
+    {
+      "design_id": "guardian-dog",
+      "disposition": "PASS_STATIC_REFERENCE_REUSE",
+      "minimum_applicable_dimension_score": 10.0,
+      "mandatory_checks_passed": 7,
+      "mandatory_checks_required": 7,
+      "review_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/guardian-dog.json",
+      "review_json_sha256": "9da44e6df21bc100c5d7286ae830677894834753ba3c6f7c2073ef0b786d7647",
+      "review_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/guardian-dog.md",
+      "review_md_sha256": "83413a983be297e0cdd196d36fb37ed13c1b4a6dac7b255d4d222f79ea7e8c21",
+      "source_sha256": "eb473ec644445b0b4c38ed7ee1c6db512dd3a94be6b0347b5ee43073ad4490cf"
+    },
+    {
+      "design_id": "gray-wolf",
+      "disposition": "PASS_STATIC_REFERENCE_REUSE",
+      "minimum_applicable_dimension_score": 10.0,
+      "mandatory_checks_passed": 7,
+      "mandatory_checks_required": 7,
+      "review_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/gray-wolf.json",
+      "review_json_sha256": "a76ffa3b2e2d2f9312706930717d15dff7d28d00eaa96e3187e237f1838f088c",
+      "review_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/gray-wolf.md",
+      "review_md_sha256": "bd8644c343d650a08ade5ffe2718423dbd660028440616cd443fd2a6e80b2141",
+      "source_sha256": "fce42b24c4885ed5d816b47f35c40877c646c9946dfcc707a277d4c58faadff2"
+    },
+    {
+      "design_id": "fox",
+      "disposition": "PASS_STATIC_REFERENCE_REUSE",
+      "minimum_applicable_dimension_score": 10.0,
+      "mandatory_checks_passed": 7,
+      "mandatory_checks_required": 7,
+      "review_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/fox.json",
+      "review_json_sha256": "6bdbd4cb8569b48a27bbe9a026db7097bb96b83b5ff1a2e7d7829b1f10cab7e0",
+      "review_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/fox.md",
+      "review_md_sha256": "87e3d6fde2789b684831a05a6a8ed6c804189dd0b0c8e85256fe27520a6889fc",
+      "source_sha256": "93916095213a3c4fd6822f1594cd5a5b6d85a1b8ceb7e1d50c91ca05655aa038"
+    },
+    {
+      "design_id": "owl",
+      "disposition": "PASS_STATIC_REFERENCE_REUSE",
+      "minimum_applicable_dimension_score": 10.0,
+      "mandatory_checks_passed": 7,
+      "mandatory_checks_required": 7,
+      "review_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/owl.json",
+      "review_json_sha256": "51583ee5b2967e40f2a709288933b1984fc2a18e98c1c7625e789e6c3cc881f6",
+      "review_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/owl.md",
+      "review_md_sha256": "fca46c7a1e8de64b205cf2f7d3c4ad135983f132c3b92234d6a8b181ce3a8051",
+      "source_sha256": "0ae787ef27d7961ad3c8f760275c514457326b0a0aac9a371dd1470085529cd8"
+    },
+    {
+      "design_id": "male-lion",
+      "disposition": "PASS_STATIC_REFERENCE_REUSE",
+      "minimum_applicable_dimension_score": 10.0,
+      "mandatory_checks_passed": 7,
+      "mandatory_checks_required": 7,
+      "review_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/male-lion.json",
+      "review_json_sha256": "2edaa5185d9b40deb7d3a3c3e7e1d2ed27318556271a121d4268590d3dfa74f9",
+      "review_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/male-lion.md",
+      "review_md_sha256": "534c504dbd5e6fabea9d21414efac9f19eeba6bb583f6710cb356156b5335926",
+      "source_sha256": "5c9d5b6726ed2301e023e3fa9d2031f9d01680d444938ff67ba348cf1acc0eb5"
+    },
+    {
+      "design_id": "white-tiger",
+      "disposition": "PASS_STATIC_REFERENCE_REUSE",
+      "minimum_applicable_dimension_score": 10.0,
+      "mandatory_checks_passed": 7,
+      "mandatory_checks_required": 7,
+      "review_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/white-tiger.json",
+      "review_json_sha256": "6798fa085e4fed866b9900a0255f5db3cef17e7787de7f464974f53ea556804d",
+      "review_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/white-tiger.md",
+      "review_md_sha256": "b0d6a9ea100f09f91c17e3ff647309190cc81c4ab092e8b70473a26161cb8fb9",
+      "source_sha256": "44283f10feda7e8e916a9eeb14e110ab756ff9ded24d51281e710cd3f361d936"
+    },
+    {
+      "design_id": "brown-bear",
+      "disposition": "PASS_STATIC_REFERENCE_REUSE",
+      "minimum_applicable_dimension_score": 10.0,
+      "mandatory_checks_passed": 7,
+      "mandatory_checks_required": 7,
+      "review_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/brown-bear.json",
+      "review_json_sha256": "c75960ee586fb4a8840e1de592fc0e958468dd61efdd7f3f0794cec298230dfc",
+      "review_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/brown-bear.md",
+      "review_md_sha256": "b84a46d5c3bd042b5fa7a08db94786dd120c1a58d486decac58c1e65c21c6783",
+      "source_sha256": "7fd1fcfb469d4772ba04222fc92cdbe12fe0bef265d26cc7688a0bb8465d96e6"
+    },
+    {
+      "design_id": "survivor-male-01",
+      "disposition": "PASS_STATIC_REFERENCE_REUSE",
+      "minimum_applicable_dimension_score": 10.0,
+      "mandatory_checks_passed": 7,
+      "mandatory_checks_required": 7,
+      "review_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/survivor-male-01.json",
+      "review_json_sha256": "54e15cfb170eee6db9c7b82162db4d4237990e2a4d67554aa122acfa5d61f186",
+      "review_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/survivor-male-01.md",
+      "review_md_sha256": "73e9aa9cf7137395f2baa887c3ad6d1d363613fb237bb70d5ee1ead411839fc2",
+      "source_sha256": "03a84c4c781047b66f6c9f197f687010b4de52087f53027328cf8a45570cd27e"
+    },
+    {
+      "design_id": "survivor-female-01",
+      "disposition": "PASS_STATIC_REFERENCE_REUSE",
+      "minimum_applicable_dimension_score": 10.0,
+      "mandatory_checks_passed": 7,
+      "mandatory_checks_required": 7,
+      "review_json": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/survivor-female-01.json",
+      "review_json_sha256": "70fe7c20b94fcd8005e1819cc678dce0339f6ae2999d3dd52be4ea7945b3ca13",
+      "review_md": "/workspace/scratch/d9b3074da1a3/havenline-actor-turnarounds-2026-11-28/review/pets-survivors/survivor-female-01.md",
+      "review_md_sha256": "1675c3eaefeef4a73fe26ed404ff4ea419490f2b57d31961b5f1e87bda158390",
+      "source_sha256": "2c372b4de97428bcca3e3830e2e9de6d79fa1db3a6cbf7a142b8abd6b5a88cf1"
+    }
+  ],
+  "source_files_modified": false,
+  "external_services_modified": false,
+  "next_action": "Root may select these exact existing source sheets for the static 360 gallery; retain all historical references and survivor pose/hands supplements."
+}

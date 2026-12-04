@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/map_screen_design",
+  "independent_of_image_builder": true,
+  "reviewed_at_utc": "2026-11-28T15:33:52.364087+00:00",
+  "scope": "Static eight-heading raster design reference only",
+  "design_id": "porcupine",
+  "name": "Porcupine",
+  "source": {
+    "path": "generated/porcupine-r1.png",
+    "sha256": "c3c38fbdb22f7526e9d2e5c8fc1e767bb501c8790906b2cf7425973be3ba536a",
+    "git_blob_sha": "144ff63da3df166e5d9a2c587e52d6c27a879efb",
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "requirements_sha256": "57a12c320867d715e7112ede6c0a5c5682397917575e17e5a68bcfdd35722569",
+  "status": "PASS_STATIC_REFERENCE",
+  "score": 9.9,
+  "score_is_unrounded": true,
+  "required_minimum": 9.9,
+  "target": 10,
+  "mandatory_checks": [
+    {
+      "id": "eight_headings",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "All eight planned panels visually inspected on the full sheet."
+    },
+    {
+      "id": "cardinal_and_opposite_views",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Front, rear, left, right and coherent intermediate directions are visually distinguishable; labels are not treated as measured native camera poses."
+    },
+    {
+      "id": "design_and_anatomy_consistency",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Identity, proportions, coloration and species-specific structures remain coherent in full-sheet and detail inspection."
+    },
+    {
+      "id": "limbs_feet_tail_and_special_anatomy",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Complementary crops and full views show readable anatomy and grounded contact at static reference resolution."
+    },
+    {
+      "id": "complete_framing",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "No missing panel, duplicated substitute heading or visible cutoff found."
+    },
+    {
+      "id": "havenline_style",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Chunky rounded stylized 3D treatment matches inspected existing Tundra Stag and Guardian Dog reference vocabulary."
+    },
+    {
+      "id": "independent_actual_visual_review",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "Reviewer did not generate these images; actual originals and useful detail crops were viewed."
+    }
+  ],
+  "all_mandatory_checks_pass": true,
+  "observations": [
+    "Eight distinct headings include a direct rear body/tail view and opposite side silhouettes; the rear is not a repeated facial view.",
+    "Rounded brown body, small ears, blunt muzzle and cream-tipped backward-sweeping quills stay coherent around the sheet.",
+    "The long quilled tail reads as a continuation from the hindquarters in side views and as a centered extension in the rear view; it is not absent or replaced by a small hedgehog-like stump.",
+    "Paws and ground contact are visible across front, side and three-quarter views; no obvious floating limb or detached quill mass was found.",
+    "Quill tips, tail and feet remain fully inside their panels."
+  ],
+  "inspection_focus": "Tail root and extension, quill direction, rear silhouette and paws.",
+  "full_sheet_viewed": true,
+  "detail_evidence": [
+    {
+      "path": "review/new-wildlife/evidence/porcupine-r1-front-rear.png",
+      "sha256": "ea4517b0955c2a0f4624c31b4b033529bb8d94b74cd94af888d8730e3aaca3fe",
+      "source_rectangles_xyxy": [
+        [
+          50,
+          125,
+          320,
+          420
+        ],
+        [
+          65,
+          510,
+          305,
+          840
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    },
+    {
+      "path": "review/new-wildlife/evidence/porcupine-r1-opposite-profiles.png",
+      "sha256": "e716df9f5085b9c2ab835cdd8c651f3fc890608e42bd3de9b385a33f0f0c3645",
+      "source_rectangles_xyxy": [
+        [
+          725,
+          125,
+          1160,
+          420
+        ],
+        [
+          725,
+          510,
+          1160,
+          830
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    }
+  ],
+  "blocking_defects": [],
+  "nonblocking_limits": [
+    "Fine fur, feather or quill detail is pictorial; this review does not assert identical hidden topology across images.",
+    "A static raster sheet cannot certify native mesh, rig, animation, collisions, gait, combat, performance or runtime implementation."
+  ],
+  "geometry_or_rig_approval": false,
+  "runtime_approval": false,
+  "owner_art_selection": "PENDING_OWNER_REVIEW_AFTER_DELIVERY",
+  "next_action": "Eligible for inclusion as a passing static reference; retain exact original and provenance."
+}

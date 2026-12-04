@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/map_screen_design",
+  "independent_of_image_builder": true,
+  "reviewed_at_utc": "2026-11-28T15:33:52.364087+00:00",
+  "scope": "Static eight-heading raster design reference only",
+  "design_id": "snowshoe-hare",
+  "name": "Snowshoe Hare",
+  "source": {
+    "path": "generated/snowshoe-hare-r1.png",
+    "sha256": "bfd431d853880df06e2bf825fef999bcd5526d81d4ebe3bb8f61b74507566e6a",
+    "git_blob_sha": "2ad59abd6407e561867063538e206dd8af264c81",
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "requirements_sha256": "57a12c320867d715e7112ede6c0a5c5682397917575e17e5a68bcfdd35722569",
+  "status": "PASS_STATIC_REFERENCE",
+  "score": 9.9,
+  "score_is_unrounded": true,
+  "required_minimum": 9.9,
+  "target": 10,
+  "mandatory_checks": [
+    {
+      "id": "eight_headings",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "All eight planned panels visually inspected on the full sheet."
+    },
+    {
+      "id": "cardinal_and_opposite_views",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Front, rear, left, right and coherent intermediate directions are visually distinguishable; labels are not treated as measured native camera poses."
+    },
+    {
+      "id": "design_and_anatomy_consistency",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Identity, proportions, coloration and species-specific structures remain coherent in full-sheet and detail inspection."
+    },
+    {
+      "id": "limbs_feet_tail_and_special_anatomy",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Complementary crops and full views show readable anatomy and grounded contact at static reference resolution."
+    },
+    {
+      "id": "complete_framing",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "No missing panel, duplicated substitute heading or visible cutoff found."
+    },
+    {
+      "id": "havenline_style",
+      "pass": true,
+      "score": 9.9,
+      "evidence": "Chunky rounded stylized 3D treatment matches inspected existing Tundra Stag and Guardian Dog reference vocabulary."
+    },
+    {
+      "id": "independent_actual_visual_review",
+      "pass": true,
+      "score": 10.0,
+      "evidence": "Reviewer did not generate these images; actual originals and useful detail crops were viewed."
+    }
+  ],
+  "all_mandatory_checks_pass": true,
+  "observations": [
+    "Eight distinct, correctly ordered headings; front and rear are visibly different cardinal views and the two profiles face opposite ways.",
+    "White winter coat, dark ear tips, pink inner ears, rounded muzzle, seated hindquarters and short tail remain coherent around the sheet. Rear ears show their furred outer faces.",
+    "Forepaws and enlarged folded hind feet are readable in front, side and three-quarter views; rear tail and hind-foot contact remain attached and grounded.",
+    "No ear, paw, whisker or tail is cut by a panel boundary."
+  ],
+  "inspection_focus": "Ear front/back surfaces, paw contact, folded hind-leg shape and tail attachment.",
+  "full_sheet_viewed": true,
+  "detail_evidence": [
+    {
+      "path": "review/new-wildlife/evidence/snowshoe-hare-r1-front-rear.png",
+      "sha256": "369135e5238adff9656698fdccd8f783bb150cc9a3d1df922a10b95bd557dc98",
+      "source_rectangles_xyxy": [
+        [
+          95,
+          78,
+          285,
+          420
+        ],
+        [
+          95,
+          490,
+          285,
+          830
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    },
+    {
+      "path": "review/new-wildlife/evidence/snowshoe-hare-r1-opposite-profiles.png",
+      "sha256": "f3c52ac39f6a2608bada08e91ee53cc70cec2a3b0634196aa22aa7cff6d145cf",
+      "source_rectangles_xyxy": [
+        [
+          730,
+          80,
+          1155,
+          415
+        ],
+        [
+          730,
+          490,
+          1155,
+          830
+        ]
+      ],
+      "display_scale": 2,
+      "resampling": "Pillow LANCZOS",
+      "purpose": "Unretouched inspection crops only; source art unchanged."
+    }
+  ],
+  "blocking_defects": [],
+  "nonblocking_limits": [
+    "Fine fur, feather or quill detail is pictorial; this review does not assert identical hidden topology across images.",
+    "A static raster sheet cannot certify native mesh, rig, animation, collisions, gait, combat, performance or runtime implementation."
+  ],
+  "geometry_or_rig_approval": false,
+  "runtime_approval": false,
+  "owner_art_selection": "PENDING_OWNER_REVIEW_AFTER_DELIVERY",
+  "next_action": "Eligible for inclusion as a passing static reference; retain exact original and provenance."
+}
