@@ -200,6 +200,7 @@ class Warmup extends Node3D:
 	var warmed: Array[String] = []
 	var warmed_break := false
 	var cutaway_queue: Array[Material] = []
+	var pine_queue: Array[MultiMesh] = []
 	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
 	# boot so a purchase never loads them from disk (cache hit).
 	const RESIDENT_DIRECTORIES := ["res://assets/paid_workshops", "res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/shore_workshops", "res://assets/storage_house"]
@@ -244,6 +245,18 @@ class Warmup extends Node3D:
 		queue = warm_paths()
 		if DisplayServer.get_name() != "headless":
 			cutaway_queue = world.field_env.resource_sightline.warm_opaque_cutaways()
+			if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+				_queue_pines.call_deferred()
+
+	func _queue_pines() -> void:
+		var grove_root: Node3D = world.get_node_or_null("PeripheralSnowForest")
+		if not grove_root: return
+		var seen := {}
+		for grove: MultiMeshInstance3D in grove_root.get_children():
+			var mesh := grove.multimesh.mesh
+			if not seen.has(mesh):
+				seen[mesh] = true
+				pine_queue.append(grove.multimesh)
 
 	func _request_streams() -> void:
 		# Only after the loose-art phase: never race a synchronous FieldArt load.
@@ -268,6 +281,15 @@ class Warmup extends Node3D:
 			# A cutaway already drawn on Low needs no second Low stand-in.
 			var warm_for_low: bool = world.graphics.preset != world.graphics.Preset.LOW
 			_warm_material(cutaway_queue.pop_front(), camera, warm_for_low)
+		# Warm one real instanced mesh per frame before the first foreground grove draw.
+		if not pine_queue.is_empty():
+			var pine := MultiMeshInstance3D.new()
+			pine.multimesh = _warm_instance(pine_queue.pop_front())
+			pine.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			pine.set_meta(&"warm_variant", true)
+			_show(pine, camera, false, VARIANT_WARM_FRAMES)
+			var size := pine.multimesh.mesh.get_aabb().size
+			pine.scale /= maxf(maxf(size.x, size.y), maxf(size.z, 1.0))
 		var budget := MAX_INSTANCES_PER_FRAME
 		# Loose art first: prime the pool and compile its materials.
 		for kind: String in PATHS:
