@@ -191,7 +191,7 @@ func live() -> void:
 	for i in 55:await physics_frame
 	await open_layout(true)
 	verify("Mouse opens identical layout controls",layout.active)
-	for row in [["saw_bench",Vector2(-3.5,2.5)],["north_counter",Vector2(4.,-9.)],["storage_wood",Vector2(4.50,-2.50)]]:
+	for row in [["saw_bench",Vector2(-3.5,2.5)],["north_counter",Vector2(4.,field.field_env.COURTS.back().y)],["storage_wood",Vector2(4.50,-2.50)]]:
 		var id:String=row[0]
 		var old:Vector2=layout.center(id)
 		before=outlet_markers(id)
@@ -290,7 +290,7 @@ func upgrade() -> void:
 	log_entries.append(layout.snapshot())
 
 func cold() -> void:
-	verify("Cold process recovers relocated cooker, counter and storehouse",layout.center(COOKER)==Vector2(4.75,2.75) and layout.center("north_counter")==Vector2(4,-9) and layout.center("storage_wood")==Vector2(4.5,-2.5))
+	verify("Cold process recovers relocated cooker, counter and storehouse",layout.center(COOKER)==Vector2(4.75,2.75) and layout.center("north_counter")==Vector2(4.,field.field_env.COURTS.back().y) and layout.center("storage_wood")==Vector2(4.5,-2.5))
 	verify("Cold process recovers saw and drill collision",layout.center("saw_bench")==Vector2(-3.5,2.5) and layout.center("quarry_drill")==Vector2(7.75,-6.25))
 	verify("Cold process recovers moved furnace and defending tower",layout.center("center_hearth")==Vector2(-2.75,-2.5) and layout.center("watchtower")==TOWER_DESTINATION)
 	verify("Reloaded receipts and cooked meal survive relocation",int(field.inventory.settlement.cooked)>0 and field.inventory.complete(COOKER) and not field.persist_blocked)
