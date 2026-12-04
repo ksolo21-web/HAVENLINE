@@ -1,0 +1,762 @@
+{
+  "schema": "havenline-art-brief-inventory-v1",
+  "brief_date": "2026-12-04",
+  "counts": {
+    "characters": 4,
+    "kit": 1,
+    "core": 44,
+    "supplemental": 25,
+    "total": 74
+  },
+  "first_batch": [
+    "smokehouse",
+    "woodshed",
+    "survivor_4_cabin"
+  ],
+  "next_batch": [
+    "S01",
+    "S02"
+  ],
+  "assets": [
+    {
+      "brief": "B01",
+      "id": "smokehouse",
+      "name": "Smokehouse",
+      "level": "L11",
+      "type": "building / icon direction",
+      "priority": "P1.1",
+      "rank": 101,
+      "status": "queued"
+    },
+    {
+      "brief": "B02",
+      "id": "woodshed",
+      "name": "Woodshed",
+      "level": "L12",
+      "type": "building / icon direction",
+      "priority": "P1.2",
+      "rank": 102,
+      "status": "queued"
+    },
+    {
+      "brief": "B12",
+      "id": "survivor_4_cabin",
+      "name": "Crew Cabin — Survivor 4",
+      "level": "L22",
+      "type": "building / icon direction",
+      "priority": "P1.3",
+      "rank": 103,
+      "status": "queued"
+    },
+    {
+      "brief": "S01",
+      "id": "S01",
+      "name": "Oil pump / oil extractor",
+      "level": "L11",
+      "type": "Station",
+      "priority": "P1.4",
+      "rank": 104,
+      "status": "queued"
+    },
+    {
+      "brief": "S02",
+      "id": "S02",
+      "name": "Refinery — fuel and latex states",
+      "level": "L11 fuel; L26 latex capability in chosen design",
+      "type": "Station / recipe-state kit",
+      "priority": "P1.5",
+      "rank": 105,
+      "status": "queued"
+    },
+    {
+      "brief": "A1",
+      "id": "character_2",
+      "name": "Character 2",
+      "level": "World 1; unlock TBD",
+      "type": "Character / portrait",
+      "priority": "P1-parallel; P2 sockets",
+      "rank": 110,
+      "status": "queued"
+    },
+    {
+      "brief": "A2",
+      "id": "character_3",
+      "name": "Character 3",
+      "level": "World 1; unlock TBD",
+      "type": "Character / portrait",
+      "priority": "P1-parallel; P2 sockets",
+      "rank": 111,
+      "status": "queued"
+    },
+    {
+      "brief": "A3",
+      "id": "character_4",
+      "name": "Character 4",
+      "level": "World 1; unlock TBD",
+      "type": "Character / portrait",
+      "priority": "P1-parallel; P2 sockets",
+      "rank": 112,
+      "status": "queued"
+    },
+    {
+      "brief": "A4",
+      "id": "midnight_man",
+      "name": "Midnight Man — playable",
+      "level": "World 1; unlock TBD",
+      "type": "Character / portrait / clips",
+      "priority": "P1 recover; P2 Sweep; P3 combos",
+      "rank": 113,
+      "status": "queued"
+    },
+    {
+      "brief": "A5",
+      "id": "shadow_batarang",
+      "name": "Shadow Batarang and shadow trail",
+      "level": "Midnight Man; unlock TBD",
+      "type": "Prop / FX / icon direction",
+      "priority": "P1–P2 character support; FX after motion",
+      "rank": 114,
+      "status": "queued"
+    },
+    {
+      "brief": "S15",
+      "id": "S15",
+      "name": "Guardian dog — scope supplement",
+      "level": "World 1; exact optional free unlock TBD",
+      "type": "Companion / model and rig",
+      "priority": "P1-parallel — #152 week1 model start, week2 rig, week3 clips",
+      "rank": 120,
+      "status": "queued"
+    },
+    {
+      "brief": "S16",
+      "id": "S16",
+      "name": "Expedition owl — rescale and fit supplement",
+      "level": "L1 optional existing owl; no new L11–50 unlock specified",
+      "type": "Companion reuse / scale review",
+      "priority": "P1-parallel — #152 companion preparation",
+      "rank": 121,
+      "status": "queued"
+    },
+    {
+      "brief": "S03",
+      "id": "S03",
+      "name": "Coal bundle / pickup",
+      "level": "L11 first L11–50 bill use",
+      "type": "Resource prop; reuse audit",
+      "priority": "P1 — dependency for L11 content",
+      "rank": 135.03,
+      "status": "queued"
+    },
+    {
+      "brief": "S04",
+      "id": "S04",
+      "name": "Crude oil drum / pickup",
+      "level": "L11 dependency for fuel",
+      "type": "Resource container; reuse audit",
+      "priority": "P1 — oil-pump/refinery dependency",
+      "rank": 135.04,
+      "status": "queued"
+    },
+    {
+      "brief": "S05",
+      "id": "S05",
+      "name": "Fuel can / pickup",
+      "level": "L11",
+      "type": "Resource prop; reuse audit",
+      "priority": "P1 — refinery dependency",
+      "rank": 135.05,
+      "status": "queued"
+    },
+    {
+      "brief": "S08",
+      "id": "S08",
+      "name": "Jerky bundle / pickup",
+      "level": "L11",
+      "type": "Processed food prop",
+      "priority": "P1 — smokehouse dependency",
+      "rank": 135.08,
+      "status": "queued"
+    },
+    {
+      "brief": "S20",
+      "id": "S20",
+      "name": "Storehouse 12-hour offline-cap badge",
+      "level": "L21 when upgrade is owned",
+      "type": "2D icon / UI artwork",
+      "priority": "P1-support — preparation for owned L21 upgrade",
+      "rank": 135.2,
+      "status": "queued"
+    },
+    {
+      "brief": "S21",
+      "id": "S21",
+      "name": "Daily-goal complete tick",
+      "level": "L11",
+      "type": "2D icon / UI artwork",
+      "priority": "P1-support — daily-goals UI dependency",
+      "rank": 135.21,
+      "status": "queued"
+    },
+    {
+      "brief": "S23",
+      "id": "S23",
+      "name": "End-of-L10 offline / daily intro artwork",
+      "level": "End L10; explains L11",
+      "type": "2D icon / UI artwork",
+      "priority": "2D/UI support — #152 week1 foundation",
+      "rank": 135.23,
+      "status": "queued"
+    },
+    {
+      "brief": "S24",
+      "id": "S24",
+      "name": "Offline-return summary artwork",
+      "level": "L11",
+      "type": "2D icon / UI artwork",
+      "priority": "P1-support — offline UI dependency",
+      "rank": 135.24,
+      "status": "queued"
+    },
+    {
+      "brief": "B03",
+      "id": "fence_segment_1",
+      "name": "Fence Segment I",
+      "level": "L13",
+      "type": "upgrade / icon direction",
+      "priority": "P1-support",
+      "rank": 150.13,
+      "status": "queued"
+    },
+    {
+      "brief": "B04",
+      "id": "customer_lane_2",
+      "name": "Customer Counter — Second Lane",
+      "level": "L14",
+      "type": "building / icon direction",
+      "priority": "P1-support",
+      "rank": 150.14,
+      "status": "queued"
+    },
+    {
+      "brief": "B05",
+      "id": "tower_tier_2_fittings",
+      "name": "Watchtower — Ladder Tier 2 Fittings",
+      "level": "L15",
+      "type": "upgrade / icon direction",
+      "priority": "P1-support",
+      "rank": 150.15,
+      "status": "queued"
+    },
+    {
+      "brief": "B06",
+      "id": "smokehouse_racks",
+      "name": "Smokehouse Racks and Rubber Curing Tier",
+      "level": "L16",
+      "type": "upgrade / icon direction",
+      "priority": "P1-followup",
+      "rank": 150.16,
+      "status": "queued"
+    },
+    {
+      "brief": "B07",
+      "id": "fence_segment_2",
+      "name": "Fence Segment II",
+      "level": "L17",
+      "type": "upgrade / icon direction",
+      "priority": "P1-followup",
+      "rank": 150.17,
+      "status": "queued"
+    },
+    {
+      "brief": "B08",
+      "id": "gate_visual_tier_1",
+      "name": "Gate — Visual Tier 1",
+      "level": "L18",
+      "type": "upgrade / icon direction",
+      "priority": "P1-followup",
+      "rank": 150.18,
+      "status": "queued"
+    },
+    {
+      "brief": "B09",
+      "id": "woodshed_2",
+      "name": "Woodshed — Loft Upgrade",
+      "level": "L19",
+      "type": "upgrade / icon direction",
+      "priority": "P1-followup",
+      "rank": 150.19,
+      "status": "queued"
+    },
+    {
+      "brief": "B10",
+      "id": "tower_visual_tier_1",
+      "name": "Watchtower — Visual Tier 1",
+      "level": "L20",
+      "type": "upgrade / icon direction",
+      "priority": "P1-followup",
+      "rank": 150.2,
+      "status": "queued"
+    },
+    {
+      "brief": "B11",
+      "id": "storehouse_upgrade",
+      "name": "Storehouse — Capacity Extension",
+      "level": "L21",
+      "type": "upgrade / icon direction",
+      "priority": "P1-followup",
+      "rank": 150.21,
+      "status": "queued"
+    },
+    {
+      "brief": "B13",
+      "id": "fence_segment_3",
+      "name": "Fence Segment III",
+      "level": "L22",
+      "type": "upgrade / icon direction",
+      "priority": "P1-followup",
+      "rank": 150.22,
+      "status": "queued"
+    },
+    {
+      "brief": "B27",
+      "id": "crew_cabin_1",
+      "name": "Crew Cabin I",
+      "level": "L33",
+      "type": "building / icon direction",
+      "priority": "P1-followup",
+      "rank": 150.33,
+      "status": "queued"
+    },
+    {
+      "brief": "B33",
+      "id": "crew_cabin_2",
+      "name": "Crew Cabin II — Bunks and Mess",
+      "level": "L39",
+      "type": "building / icon direction",
+      "priority": "P1-followup",
+      "rank": 150.39,
+      "status": "queued"
+    },
+    {
+      "brief": "B15",
+      "id": "greenhouse",
+      "name": "Greenhouse",
+      "level": "L24",
+      "type": "building / icon direction",
+      "priority": "P2.1",
+      "rank": 201,
+      "status": "queued"
+    },
+    {
+      "brief": "B16",
+      "id": "workshop_tier_2",
+      "name": "Workshop — Tier 2",
+      "level": "L24",
+      "type": "upgrade / icon direction",
+      "priority": "P2.2",
+      "rank": 202,
+      "status": "queued"
+    },
+    {
+      "brief": "B14",
+      "id": "caravan_post",
+      "name": "Caravan Post",
+      "level": "L23",
+      "type": "building / icon direction",
+      "priority": "P2.3",
+      "rank": 203,
+      "status": "queued"
+    },
+    {
+      "brief": "B25",
+      "id": "smelter",
+      "name": "Steel Smelter",
+      "level": "L31",
+      "type": "building / icon direction",
+      "priority": "P2.4",
+      "rank": 204,
+      "status": "queued"
+    },
+    {
+      "brief": "B26",
+      "id": "coal_kiln",
+      "name": "Coal Kiln",
+      "level": "L32",
+      "type": "building / icon direction",
+      "priority": "P2.5",
+      "rank": 205,
+      "status": "queued"
+    },
+    {
+      "brief": "S06",
+      "id": "S06",
+      "name": "Slate bundle / pickup",
+      "level": "L21 first band use",
+      "type": "Resource prop; reuse audit",
+      "priority": "P2 — L21–30 dependency",
+      "rank": 235.06,
+      "status": "queued"
+    },
+    {
+      "brief": "S07",
+      "id": "S07",
+      "name": "Metal ore bundle / pickup",
+      "level": "L21 first band use",
+      "type": "Resource prop; reuse audit",
+      "priority": "P2 — L21–30 dependency",
+      "rank": 235.07,
+      "status": "queued"
+    },
+    {
+      "brief": "S09",
+      "id": "S09",
+      "name": "Steel ingot / pickup",
+      "level": "L31",
+      "type": "Processed resource prop",
+      "priority": "P2 — smelter batch dependency",
+      "rank": 235.09,
+      "status": "queued"
+    },
+    {
+      "brief": "S11",
+      "id": "S11",
+      "name": "Resin pine tap kit — three tree fixtures",
+      "level": "L26",
+      "type": "Harvest fixture / reuse tree variant",
+      "priority": "P2 — chosen rubber-chain dependency",
+      "rank": 235.11,
+      "status": "queued"
+    },
+    {
+      "brief": "S12",
+      "id": "S12",
+      "name": "Pine resin bucket — carried resource",
+      "level": "L26",
+      "type": "Intermediate resource prop",
+      "priority": "P2 — chosen rubber-chain dependency",
+      "rank": 235.12,
+      "status": "queued"
+    },
+    {
+      "brief": "S13",
+      "id": "S13",
+      "name": "Latex tray — carried intermediate",
+      "level": "L26 after tap-kit availability",
+      "type": "Intermediate resource prop",
+      "priority": "P2 — chosen rubber-chain dependency",
+      "rank": 235.13,
+      "status": "queued"
+    },
+    {
+      "brief": "S14",
+      "id": "S14",
+      "name": "Cured rubber sheet bundle",
+      "level": "L26 producible in chosen chain; first required L27",
+      "type": "Processed resource prop",
+      "priority": "P2 — truck/rubber-chain dependency",
+      "rank": 235.14,
+      "status": "queued"
+    },
+    {
+      "brief": "S17",
+      "id": "S17",
+      "name": "Caravan-order icon",
+      "level": "L23",
+      "type": "2D icon / UI artwork",
+      "priority": "P2 — caravan-post dependency",
+      "rank": 235.17,
+      "status": "queued"
+    },
+    {
+      "brief": "S18",
+      "id": "S18",
+      "name": "Greenhouse / food icon",
+      "level": "L24",
+      "type": "2D icon / UI artwork",
+      "priority": "P2 — greenhouse dependency",
+      "rank": 235.18,
+      "status": "queued"
+    },
+    {
+      "brief": "S22",
+      "id": "S22",
+      "name": "Refinery fuel / latex recipe glyph pair",
+      "level": "L11 fuel; L26 latex",
+      "type": "2D icon / UI artwork",
+      "priority": "P2 — recipe-state dependency",
+      "rank": 235.22,
+      "status": "queued"
+    },
+    {
+      "brief": "B17",
+      "id": "tower_tier_3_fittings",
+      "name": "Watchtower — Ladder Tier 3 Fittings",
+      "level": "L25",
+      "type": "upgrade / icon direction",
+      "priority": "P2-support",
+      "rank": 250.25,
+      "status": "queued"
+    },
+    {
+      "brief": "B18",
+      "id": "greenhouse_beds_2",
+      "name": "Greenhouse — Second Beds and L26 Tap-Kit Unlock",
+      "level": "L26",
+      "type": "upgrade / icon direction",
+      "priority": "P2-support",
+      "rank": 250.26,
+      "status": "queued"
+    },
+    {
+      "brief": "B19",
+      "id": "caravan_wagon_bay",
+      "name": "Caravan Wagon Bay",
+      "level": "L27",
+      "type": "upgrade / icon direction",
+      "priority": "P2-support",
+      "rank": 250.27,
+      "status": "queued"
+    },
+    {
+      "brief": "B20",
+      "id": "snow_garage",
+      "name": "Snow Garage",
+      "level": "L27",
+      "type": "unlock / icon direction",
+      "priority": "P2-support",
+      "rank": 250.27,
+      "status": "queued"
+    },
+    {
+      "brief": "B21",
+      "id": "snow_truck",
+      "name": "Snow Truck",
+      "level": "L27",
+      "type": "unlock / icon direction",
+      "priority": "P2-support",
+      "rank": 250.27,
+      "status": "queued"
+    },
+    {
+      "brief": "B22",
+      "id": "gate_visual_tier_2",
+      "name": "Gate — Visual Tier 2",
+      "level": "L28",
+      "type": "upgrade / icon direction",
+      "priority": "P2-support",
+      "rank": 250.28,
+      "status": "queued"
+    },
+    {
+      "brief": "B23",
+      "id": "workshop_yard",
+      "name": "Workshop Yard and Slate Splitter",
+      "level": "L29",
+      "type": "upgrade / icon direction",
+      "priority": "P2-support",
+      "rank": 250.29,
+      "status": "queued"
+    },
+    {
+      "brief": "B24",
+      "id": "tower_visual_tier_2",
+      "name": "Watchtower — Visual Tier 2",
+      "level": "L30",
+      "type": "upgrade / icon direction",
+      "priority": "P2-support",
+      "rank": 250.3,
+      "status": "queued"
+    },
+    {
+      "brief": "B30",
+      "id": "coal_kiln_2",
+      "name": "Coal Kiln II",
+      "level": "L36",
+      "type": "upgrade / icon direction",
+      "priority": "P2-followup",
+      "rank": 250.36,
+      "status": "queued"
+    },
+    {
+      "brief": "B28",
+      "id": "expansion_zone",
+      "name": "Expansion Zone",
+      "level": "L34",
+      "type": "building / icon direction",
+      "priority": "P3.1",
+      "rank": 301,
+      "status": "queued"
+    },
+    {
+      "brief": "B35",
+      "id": "frame_workbench",
+      "name": "Assembly Station — Reinforced Frame Workbench",
+      "level": "L41",
+      "type": "building / icon direction",
+      "priority": "P3.2",
+      "rank": 302,
+      "status": "queued"
+    },
+    {
+      "brief": "B36",
+      "id": "wall_segment_1",
+      "name": "Stone Wall Segment I",
+      "level": "L42",
+      "type": "upgrade / icon direction",
+      "priority": "P3.3",
+      "rank": 303,
+      "status": "queued"
+    },
+    {
+      "brief": "B37",
+      "id": "radio_tower_base",
+      "name": "Radio Tower — Base",
+      "level": "L43",
+      "type": "building / icon direction",
+      "priority": "P3.4",
+      "rank": 304,
+      "status": "queued"
+    },
+    {
+      "brief": "B40",
+      "id": "contract_board",
+      "name": "Contract Board",
+      "level": "L46",
+      "type": "building / icon direction",
+      "priority": "P3.5",
+      "rank": 305,
+      "status": "queued"
+    },
+    {
+      "brief": "S10",
+      "id": "S10",
+      "name": "Reinforced frame / pickup",
+      "level": "L41",
+      "type": "Processed resource prop",
+      "priority": "P3 — frame-workbench dependency",
+      "rank": 335.1,
+      "status": "queued"
+    },
+    {
+      "brief": "S19",
+      "id": "S19",
+      "name": "Contract icon / two-session badge",
+      "level": "L46",
+      "type": "2D icon / UI artwork",
+      "priority": "P3 — contract-board dependency",
+      "rank": 335.19,
+      "status": "queued"
+    },
+    {
+      "brief": "S25",
+      "id": "S25",
+      "name": "Radio signal / World 2 teaser artwork",
+      "level": "L50",
+      "type": "2D icon / UI artwork",
+      "priority": "P3 — radio-signal dependency; theme decision required",
+      "rank": 335.25,
+      "status": "queued"
+    },
+    {
+      "brief": "B29",
+      "id": "tower_tier_4_fittings",
+      "name": "Watchtower — Ladder Tier 4 Fittings",
+      "level": "L35",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.35,
+      "status": "queued"
+    },
+    {
+      "brief": "B31",
+      "id": "expansion_zone_2",
+      "name": "Expansion Zone II",
+      "level": "L37",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.37,
+      "status": "queued"
+    },
+    {
+      "brief": "B32",
+      "id": "gate_visual_tier_3",
+      "name": "Gate — Visual Tier 3",
+      "level": "L38",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.38,
+      "status": "queued"
+    },
+    {
+      "brief": "B34",
+      "id": "tower_visual_tier_3",
+      "name": "Watchtower — Visual Tier 3",
+      "level": "L40",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.4,
+      "status": "queued"
+    },
+    {
+      "brief": "B38",
+      "id": "wall_segment_2",
+      "name": "Stone Wall Segment II",
+      "level": "L44",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.44,
+      "status": "queued"
+    },
+    {
+      "brief": "B39",
+      "id": "tower_tier_5_fittings",
+      "name": "Watchtower — Ladder Tier 5 Fittings",
+      "level": "L45",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.45,
+      "status": "queued"
+    },
+    {
+      "brief": "B41",
+      "id": "radio_tower_mast",
+      "name": "Radio Tower — Mast",
+      "level": "L47",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.47,
+      "status": "queued"
+    },
+    {
+      "brief": "B42",
+      "id": "gate_visual_tier_4",
+      "name": "Gate — Visual Tier 4",
+      "level": "L48",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.48,
+      "status": "queued"
+    },
+    {
+      "brief": "B43",
+      "id": "wall_segment_3",
+      "name": "Stone Wall Segment III",
+      "level": "L49",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.49,
+      "status": "queued"
+    },
+    {
+      "brief": "B44",
+      "id": "radio_tower_signal",
+      "name": "Radio Tower — Signal Assembly",
+      "level": "L50",
+      "type": "upgrade / icon direction",
+      "priority": "P3-support",
+      "rank": 350.5,
+      "status": "queued"
+    }
+  ]
+}
