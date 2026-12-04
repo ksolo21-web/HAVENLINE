@@ -53,6 +53,12 @@ func run() -> void:
 	game = load("res://field_opening.tscn").instantiate()
 	root.add_child(game)
 	current_scene = game
+	# The deferred grove installation reserves the opening wolf positions.
+	# Replace that randomized pack with the profiler's fixed encounter seed
+	# before the first frame so both revisions survey the same grove.
+	for wolf in game.enemies.duplicate(): game.encounters._remove(wolf)
+	game.encounters.rng.seed = 113001
+	game.encounters.launch(false)
 	for i in 18: await physics_frame
 	check(game.field_ready and not game.persist_blocked, "field booted in the disposable profile")
 	if not failures.is_empty():
