@@ -3,6 +3,9 @@ extends RefCounted
 
 const MODEL_SHA256: = "7c08bdb38e4a021cac7f59c503923a7fa409f433b9428121fca2bbfa32a2945d"
 const GloveClearance = preload("res://field_glove_clearance.gd")
+# Matches gait_motor.IDLE_GLOVE_WIDTH: work-action glove envelope ramps from the relaxed idle width
+# to the original 0.416 m as the action window grows, so recovery into/out of idle stays continuous.
+const IDLE_GLOVE_WIDTH: = 0.55
 const LEAD: = &"player_lead"
 const COMPANION: = &"core_human_companion"
 
@@ -111,6 +114,7 @@ func bind(body: Node3D, model: Node3D, motor: RefCounted) -> bool:
 	actor = body
 	rig = found[0]
 	support_motor = motor
+	if motor and "arm_pose_owners" in motor and not motor.arm_pose_owners.has(self): motor.arm_pose_owners.append(self)
 	spine = rig.find_bone("Spine")
 	neck = rig.find_bone("Neck")
 	for side in [".L", ".R"]:
@@ -283,7 +287,7 @@ func _pose_arm(chain: Array, axes: Basis, wrist: Vector3, side: float, weight: f
 	_solve_arm(chain, hand.origin.lerp(desired, weight), outside, weight, axes.x * side)
 
 	var local_grip: = rig.get_bone_pose_rotation(chain[2])
-	GloveClearance.solve(rig, actor, chain)
+	GloveClearance.solve(rig, actor, chain, lerpf(IDLE_GLOVE_WIDTH, 1.0, clampf(weight, 0.0, 1.0)))
 	if cuff_relax > 0.001:
 		var fitted_grip: = rig.get_bone_pose_rotation(chain[2])
 		rig.set_bone_pose_rotation(chain[2], fitted_grip.slerp(local_grip, cuff_relax))
