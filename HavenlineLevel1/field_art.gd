@@ -188,6 +188,7 @@ class Warmup extends Node3D:
 	const WARM_FRAMES := 3
 	const WARM_SCALE := .004
 	const MAX_INSTANCES_PER_FRAME := 1
+	const MAX_PENDING_STREAMS := 3
 	const CROWD_VISIBILITY_END := 48.0
 	const CROWD_VISIBILITY_MARGIN := 4.0
 	const POOL_PRIME_PER_KIND := 8
@@ -259,11 +260,11 @@ class Warmup extends Node3D:
 				pine_queue.append(grove.multimesh)
 
 	func _request_streams() -> void:
-		# Only after the loose-art phase: never race a synchronous FieldArt load.
-		for path in queue:
+		# Start after loose art and leave worker capacity for the live field.
+		while pending.size() < MAX_PENDING_STREAMS and not queue.is_empty():
+			var path: String = queue.pop_front()
 			if ResourceLoader.load_threaded_request(path, "", false) == OK:
 				pending.append(path)
-		queue.clear()
 
 	func _process(_dt: float) -> void:
 		if finished: return
