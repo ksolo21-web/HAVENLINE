@@ -1,206 +1,213 @@
-# T85: rubber chain options (design only, draft for Kaleb)
+# T85: rubber chain, Option A finalised to Kaleb's picks (design only)
 
-- Author: Compass (design). Date: Thu 2026-12-03, ET.
-- Base: `main` @ `c7749caf` (contains T85 rev 7 via #122, and the L11–50 data via #118).
-- Status: **proposal. Nothing here is approved.** Only Kaleb approves. No code, no bill data and no ChatGPT-owned L11–50 files are changed by this doc.
-- Ask (Kaleb, via Alfred, Dec 3, 9:51 PM ET): the rev 7 rubber source is too easy. Propose 2–3 deeper rubber chains with several processing steps.
-- Guard numbers below are **analytic estimates, not simmed.** They add or remove rubber seconds on the published "Typical active min (p50)" column and recompute S1 on that series. No 20-run or 200-run sim was run (usage cap).
+- Author: Compass (design). Updated: Thu 2026-12-03, ET.
+- Branch `compass/rubber-chain-options-2026-12-03`, draft PR #149. Design and sim overlay only. No engine code, no bill data, no ChatGPT-owned L11–50 files and no published sim files (`sim/economy_sim.py`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv`) are changed.
+- **Kaleb's picks (his question card in Alfred's chat, 9:57 PM ET, Dec 3):**
+  1. **Option A:** tap pine resin, mix it with crude at the refinery to make latex, cure the latex on the smokehouse racks.
+  2. Rubber should also take longer: add the **attended cure, +5 to +6 s per bundle**; cut the **L31–40 rubber share from 1% to about 0.5%** so S1 passes.
+  3. **Raids CAN hit the resin pines.** Spec damage and repair inside the existing R2/W3 rules.
+  4. The **tap kit goes inside an existing L26 item**, with no bundles added.
+- **Result in one line: Option A as picked FAILS S1 in the real sim at both +5 s and +6 s, even with the 0.5% cut.** The cause is not the rubber minutes themselves. The extra attended time at L27 moves the typical player's offline and daily-goal credit between L29 and L30, which makes the L29→L30 typical step **+28%** (limit 12%). The largest extra attended time that passes every guard at 200 runs is **+0.75 s per bundle** with the 0.5% cut. Kaleb needs to choose (§6).
 
-## 1. What rev 7 does today
+## 1. Rev 7 baseline (unchanged)
 
 | Item | Rev 7 | Source |
 |---|---|---|
-| Recipe | 1 crude → 1 rubber at the refinery, 3.0 s, **active only**; refinery switch fuel \| rubber | T85-world1-economy-model.md §5 (rev 7) "Rubber"; L11-50-level-spec.md:96 |
+| Recipe | 1 crude → 1 rubber at the refinery, 3.0 s, active only; refinery switch fuel \| rubber | T85-world1-economy-model.md §5 (rev 7); L11-50-level-spec.md:96 |
 | Bundle | 1 bundle = 10 units | field_progression.gd:114 |
-| Crude rate | 5 b/min hand, including the walk (12 s per bundle); × truck boost from L28 | economy_w1.json `crude_hand_rate_bpm`; `truck_boost_by_level` |
-| Truck boost | 1.08 (L28), 1.16, 1.25, 1.38, 1.44, 1.5 from L33 | same |
-| Where rubber is billed | L27 truck 24 rubber (truck price 32 metal + 24 fuel + 24 rubber + 12 coal); 1% share of every L31–50 bill, taken from fuel | T85 §5 (rev 7) |
-| Rubber bundles L31–50 | **1,290** (L31 6 … L40 97 … L50 66) | `Data/levels/world1_l11_l50.json` |
-| Code | rubber has no gameplay source; not in `Inventory.KINDS` | field_carry.gd:589 (per brief) |
-| Garage | 30 wood + 20 stone + 12 planks + 8 blocks (no rubber) | rev 7 |
+| Crude rate | 5 b/min by hand, including the walk (12 s per bundle); × truck boost from L28 (1.08, 1.16, 1.25, 1.38, 1.44, 1.5 from L33) | economy_w1.json |
+| Where rubber is billed | L27 truck 24 rubber (truck 32 metal + 24 fuel + 24 rubber + 12 coal); 1% share of every L31–50 bill, taken from fuel | rev 7 |
+| Rubber bundles L31–50 | 1,290 (L31 6 … L40 97, L41 93 … L50 66); L31–40 = 510 | sim = `Data/levels/world1_l11_l50.json` |
+| Code | rubber has no gameplay source yet; not in `Inventory.KINDS` | field_carry.gd:589 |
 
-**Modelled rev 7 rubber time per bundle** = crude seconds + 3 s craft:
+Published rev 7 guards, re-run here at 200 runs, seed 8501: S1 worst 5-level rolling +7.0% ending L32 (limit 7.1%), largest single +11.4% at L31 (limit 12%), tightest drop −4.3 min at L50 (allowed up to max(3%, 5 min)); NG1 worst +11.4% at L37; R2 worst 2.7%; R3 6.4–9.3 min; W3 worst 20.5%. Totals: typical 82.15 active h, hands-on 204.06 h.
 
-| Level | Crude s/bundle | Rev 7 rubber s/bundle |
+## 2. Option A: CHOSEN. Pine resin + crude → latex → rubber
+
+### 2.1 Chain
+
+| Step | Station | Recipe | Time per bundle | Attended? | Offline? |
+|---|---|---|---|---|---|
+| 1. Tap resin | 3 marked resin pines outside the palisade (east treeline), fitted with the L26 tap kit | tap → 1 resin bundle per bucket | bucket fills in 90 s of active session; collection visit ≈ 3 s per bucket (≈ 1 s per bundle when the 3 buckets are collected together) | visit only | **No** |
+| 2. Blend latex | existing **refinery** (switch: fuel \| **latex**) | 1 crude + 1 resin → 1 latex | 3.0 s (the rev 7 rubber craft time, kept) | yes | **No** |
+| 3. Cure | existing **smokehouse racks** (L16 upgrade), rubber curing tier | 1 latex → 1 rubber | **attended cure: +5 to +6 s (Kaleb pick 2)**; sim verdict in §5 | **yes, the player stays at the racks** | **No** |
+
+- **Rev 7 rubber seconds per bundle** (crude + 3 s craft): L27 15.0 s → 24 bundles = **6.0 min**.
+- **Option A attended, +5 s:** 20.0 s per bundle → L27 truck rubber **8.0 min**. **+6 s:** 21.0 s → **8.4 min**. (Resin visit ≈ 1 s is counted inside the +5 to +6 s, not on top.)
+- The refinery's old "rubber" switch position is replaced by **latex**; rubber comes only from the racks. No new building. Nothing from the cut list (no forge, metal bench, material counter, truck dock).
+
+### 2.2 Stations, unlocks, prices
+
+| Station | Unlock | Price |
+|---|---|---|
+| Refinery (latex position) | already built before L26 | none |
+| Smokehouse racks (curing tier) | L16 (existing) | none |
+| **Tap kit** (spouts + buckets for 3 pines) | **L26**, one level before rubber is billed at L27 | **inside the existing L26 item `greenhouse_beds_2`** (65 wood + 48 stone + 27 meat + 23 planks + 20 blocks + 23 coal + 18 fuel + 12 slate + 10 metal across its 2 steps). **No bundles added** (Kaleb pick 4). |
+
+Repair basis for the taps: the tap kit's design price **20 wood + 10 stone** (§4). It is a repair basis only, not a bill.
+
+### 2.3 Offline rules
+
+All three steps are **active only**, as rev 7 rubber is. Resin buckets fill only in an active session, the refinery blends only in session, and the racks cure only in session. Crude can still bank offline from the oil extractor, but it is not resin or rubber. If any step ran offline, rubber would cost fewer active minutes than rev 7, the opposite of Kaleb's pick 2.
+
+### 2.4 Loom: carry and visuals
+
+- Carried items: **resin bucket** (amber, lidded), **latex tray** (pale, milky), **rubber bundle** (dark sheets). All under the carry `PACK_TOP` 1.86 m.
+- Resin pines: with the tree scale-up (target about 5.0 m, 4.8–5.5 m), the tap hardware sits at **1.0–1.2 m** on the trunk, reachable by the 1.90 m lead. Trunk collision width stays at today's size. Diagonal bark cut, spout, hanging bucket; full bucket shows a resin line. **Damaged tap:** cracked bucket, resin drip on the trunk (§4).
+- Refinery: latex switch position with its icon, latex output tray.
+- Smokehouse racks: rubber sheets on one rack tier, light smoke wisp while curing, a progress ring for the attended cure.
+- Worker anims: tap and hang bucket, collect bucket, pour into refinery, hang and turn sheets on the racks (attended cure). Reuse existing carry and pour cycles.
+
+## 3. L31–40 rubber share delta for ChatGPT (0.5%)
+
+Kaleb pick 2: cut the L31–40 rubber share from 1% to about 0.5%, returning the removed bundles to fuel. **This is a delta for ChatGPT to apply in #118 and the L1–10/L11–50 plan. This PR does not edit those files.** L27 truck (24 rubber) and L41–50 are unchanged.
+
+Rule used in the sim overlay: for each level L31–40, move `round_half_to_even(level rubber × 0.5)` rubber bundles to fuel, spread over the level's items in proportion to their rubber (largest remainder). Displayed level totals do not change.
+
+| Level | Rubber now | Rubber after | Moved to fuel | Fuel now | Fuel after |
+|---|---:|---:|---:|---:|---:|
+| L31 | 6 | 3 | 3 | 423 | 426 |
+| L32 | 15 | 7 | 8 | 493 | 501 |
+| L33 | 24 | 12 | 12 | 529 | 541 |
+| L34 | 34 | 17 | 17 | 565 | 582 |
+| L35 | 42 | 21 | 21 | 550 | 571 |
+| L36 | 52 | 26 | 26 | 555 | 581 |
+| L37 | 69 | 35 | 34 | 623 | 657 |
+| L38 | 80 | 40 | 40 | 619 | 659 |
+| L39 | 91 | 45 | 46 | 616 | 662 |
+| L40 | 97 | 49 | 48 | 585 | 633 |
+| **L31–40** | **510** | **255** | **255** | | |
+
+Per item (rubber before→after; each moved bundle is added to that item's fuel). Item ids match `Data/levels/world1_l11_l50.json`:
+
+- L31: L31_project_1 1→0; L31_project_2 1→0; L31_project_3 1→0
+- L32: coal_kiln_step1 1→0; L32_project_1..7 1→0
+- L33: crew_cabin_1_step1 1→0; L33_project_1..11 1→0
+- L34: expansion_zone_step1 1→0; expansion_zone_step2 1→0; L34_project_1..8 2→1; L34_project_9..15 1→0
+- L35: tower_tier_4_fittings_step1 2→1; tower_tier_4_fittings 1→0; L35_project_1..15 2→1; L35_project_16..19 1→0
+- L36: coal_kiln_2_step1 2→1; coal_kiln_2 1→0; L36_project_1 3→2; L36_project_2..24 2→1
+- L37: expansion_zone_2_step1 2→1; expansion_zone_2 2→1; L37_project_1..8 3→1; L37_project_9..17 3→2; L37_project_18..24 2→1
+- L38: gate_visual_tier_3_step1 3→1; gate_visual_tier_3 2→1; L38_project_1..3 4→2; L38_project_4..13 3→1; L38_project_14..24 3→2
+- L39: crew_cabin_2_step1 2→1; crew_cabin_2_step2 2→1; crew_cabin_2 1→0; L39_project_1..14 4→2; L39_project_15..19 3→1; L39_project_20..24 3→2
+- L40: tower_visual_tier_3_step1 3→1; tower_visual_tier_3 3→1; L40_project_1..19 4→2; L40_project_20 3→1; L40_project_21..24 3→2
+
+Note: because the band splits ramp over 10 levels, editing `split_by_band` for L31 would also move L41–50. The delta above is applied per level to L31–40 only, which is what the sim overlay did.
+
+## 4. Raids on the resin pines (Kaleb pick 3)
+
+**What a raid does**
+- From L26 (tap kit built) the 3 resin taps outside the palisade are exposed. A raid takes **10% of its gate-side damage** (gate share 0.7 of site damage, ±0.1 jitter) and puts it on the tap set. That slice is **moved off the gate**, so total raid damage per raid is unchanged.
+- **The pine itself is never damaged or felled.** Only the tap hardware (spout + bucket) takes damage.
+- Tap set HP: **24** (same as the saw). Damage does not carry over between raids in the sim; a repaired tap starts whole.
+
+**Repair cost** (existing equipment formula, no free repair):
+`ceil(0.35 × 20 wood × missing/24)` wood + `ceil(0.35 × 10 stone × missing/24)` stone.
+
+| Tap damage | Wood | Stone |
 |---|---:|---:|
-| L27 | 12.0 | **15.0** → 24 bundles = **6.0 min** |
-| L31 | 8.7 | 11.7 |
-| L40–50 | 8.0 | 11.0 |
+| 25% (6 HP) | 2 | 1 |
+| 50% (12 HP) | 4 | 2 |
+| 100% (broken, 24 HP) | 7 | 4 |
 
-L31–50 rev 7 rubber ≈ 236 min of typical active time (analytic).
+A broken tap is **repaired** with this formula, not rebought at full price.
 
-**Why it reads as too easy:** one input, one station, one 3 s craft, and the only choice is a switch position. Nothing is carried between stations and nothing is planned ahead.
+**Resin in progress**
+- Resin already collected (carried or in stock) is kept.
+- Latex in the refinery and rubber on the racks are kept (both are inside the palisade).
+- The resin in a **broken** tap's bucket spills and is lost (at most 1 bundle per tap, 3 bundles for the set). A damaged but not broken tap keeps its bucket.
 
-**Published rev 7 guards (200 runs, seed 8501), the baseline:**
-- S1: worst 5-level rolling **+7.0% ending L32** (limit 7.1%); largest single step **+11.4% at L31** (limit 12%); tightest drop −4.3 min at L50.
-- NG1: worst +11.4% at L37; L27→L28 +3.9%.
-- R3: truck rebuy 6.4 / 7.4 / 8.3 / 9.3 / 8.4 min of band income (target 20, limit 30).
+**W3:** a broken tap is **not** a failed-raid site. W3 still counts only the gate and owned camp equipment at 0 HP. The tap is a gathering fixture outside the fence, not a defensive structure.
 
-My analytic S1 on the published CSV gives rolling +6.98% and single +11.40%, which matches the published baseline closely.
+**No softlock**
+- The pine stays, so after the tap is repaired it fills again.
+- Tap repair costs only wood and stone, which can always be gathered.
+- The L27 truck's 24 rubber can always be produced. In the 200-run sims the tap set never reached 0 HP (0 broken of about 140,000 L26+ raids), because 10% of the gate-side damage is far below 24 HP.
 
-## 2. The budget for "deeper": how much time can rubber gain?
+**Sim result with tap raids (§5):** R2 rises from 2.7% to 3.0% in L31–50 (limit 15%); W3 falls from 20.5% to 13.6–14.3% because the gate takes less. Both pass.
 
-Adding seconds to every rubber bundle raises L27 and L31–50 together. The tight guard is the S1 5-level rolling average ending L35.
+## 5. Real sim results (replaces the earlier analytic estimates)
 
-| Extra serial seconds per rubber bundle | Worst rolling S1 | Largest single step | L27 rubber min (24 b) | L31–50 change |
-|---:|---:|---:|---:|---:|
-| 0 (rev 7) | +6.98% end L28 | +11.40% L31 | 6.0 | 0 |
-| +1.0 | +7.02% end L35 | +11.50% L31 | 6.4 | +21.5 min |
-| **+1.5** | **+7.07% end L35** | +11.55% L31 | 6.6 | +32 min |
-| +2.0 | **+7.12% end L35: FAIL** | +11.59% L31 | 6.8 | +43 min |
-| +5.0 | +7.43% end L35: FAIL | +11.88% L31 | 8.0 | +107 min |
+**How it was modelled.** `sim/rubber_chain/rubber_chain_overlay.py` imports the unchanged published sim and patches an in-memory copy after the model is built:
+- adds the extra attended seconds to the handling time of every item that shows rubber (L27 truck, L31–50 bills);
+- moves half of each L31–40 level's rubber to fuel (§3);
+- optionally moves 10% of gate-side raid damage to the taps (§4).
 
-**Finding:** with the bills as they are, rubber can gain at most about **+1.5 s per bundle** (+10%) before S1 fails. So the depth has to come from **more steps, a new raw input, carrying between stations and planning**, not from a much longer clock. A longer chain is possible only with a bill rebalance (§6).
+With all switches off it reproduces the published checks exactly (20 runs and 200 runs). The published sim files, the L1–10 pins and #122's data are untouched. Seed 8501. 20-run sampled pass first, then 200-run. No other heavy jobs were running.
 
-Also: a serial step that makes the player stand and wait is dead time on mobile. Every option below makes station steps **overlapped**: the player loads the station and can do other work while it runs, but it only advances during an active session.
+### 5.1 Guards, 200 runs
 
-## 3. Three options
+| Case | S1 rolling (≤7.1%) | S1 single (≤12%) | S1 drop | NG1 (≤12%) | R2 worst (≤15%) | R3 worst (≤30) | W3 worst (≤25%) | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Rev 7 baseline | +7.0% end L32 (margin 0.1) | +11.4% L31 (0.6) | −4.3 min L50 (1.7) | +11.4% L37 (0.6) | 2.7% (12.3) | 9.3 (20.7) | 20.5% (4.5) | PASS |
+| **+5 s, 0.5% cut, tap raids** | **+9.7% end L34 (−2.6)** | **+28.0% L30 (−16.0)** | −7.3 min L48 (−1.1) | +11.5% (0.5) | 3.0% (12.0) | 9.3 (20.7) | 14.3% (10.7) | **FAIL S1** |
+| **+6 s, 0.5% cut, tap raids** | **+9.7% end L34 (−2.6)** | **+27.2% L30 (−15.2)** | −4.5 min L29 (0.5) | +11.5% (0.5) | 3.0% (12.0) | 9.3 (20.7) | 14.2% (10.8) | **FAIL S1** |
+| +5 s, 0.5% cut, no tap raids | +9.7% | +28.0% L30 | −6.8 min L48 (−0.7) | +11.5% | 2.7% | 9.3 | 20.2% | FAIL S1 |
+| +6 s, 0.5% cut, no tap raids | +9.7% | +27.2% L30 | −4.5 min L29 | +11.5% | 2.7% | 9.3 | 20.4% | FAIL S1 |
+| 0 s, 0.5% cut only | +7.0% | +11.4% | **−12.2 min L45 (−6.3)** | +11.4% | 2.7% | 9.3 | 20.5% | FAIL S1 (drop) |
+| **+0.5 s, 0.5% cut** | +7.0% (0.1) | +11.8% (0.2) | −4.5 min (1.6) | +11.4% | 2.7% | 9.3 | 20.5% | PASS |
+| **+0.75 s, 0.5% cut** | +7.0% (0.1) | +12.0% (0.05) | −5.3 min (0.8) | +11.4% | 2.7% | 9.3 | 20.5% | **PASS (largest passing)** |
+| +1.0 s, 0.5% cut | +7.0% | **+12.1% L31 (−0.1)** | −5.2 min | +11.4% | 2.7% | 9.3 | 20.4% | FAIL S1 |
+| +0.75 s, 0.5% cut, tap raids | +7.0% (0.1) | +12.0% (0.05) | −4.7 min (1.4) | +11.4% (0.6) | 3.0% (12.0) | 9.3 (20.7) | 13.8% (11.2) | **PASS** |
+| +1.0 s, no cut (20 runs) | +7.3% (−0.2) | +12.2% (−0.2) | −4.2 min | +11.4% | 2.7% | 9.3 | 19.0% | FAIL S1 |
 
-All options: no forge, metal bench, material counter or truck dock. Nothing paid, no timers sold, no energy. Truck and garage prices unchanged. Rubber bill counts unchanged unless §6 says otherwise.
+The 20-run sampled pass gave the same picture: +5 s and +6 s with the 0.5% cut fail S1 (rolling +9.7%, single +28.1% / +27.4% at L30). The 20-run pass had +1.0 s passing; the 200-run confirmation shows +1.0 s fails (single +12.1%), so the passing ceiling is +0.75 s.
 
-### Option A (RECOMMENDED): pine resin + crude → latex → rubber, on the refinery and the smokehouse racks
+### 5.2 Why +5 to +6 s fails
 
-**Chain (3 player steps, 2 existing stations, 1 new raw input):**
+- Hands-on (no offline, no dailies) stays smooth. L29 and L30 hands-on p50 do not move (226.2 and 242.2 min).
+- The **typical** player (2 × 20 min sessions a day, offline production, daily goals) shows typical L29 **100.8 → 88.0 min** and L30 **103.5 → 112.7 min**. The extra 2 min at L27 shifts when sessions end, so the offline stock and daily-goal credit that used to land in L29 now land in L30. S1 is measured on typical active minutes, so the L29→L30 step reads +28%.
+- The 0.5% cut cannot fix this: L29 and L30 have no rubber. Tested at 20 runs, +5 s fails S1 with the L31–40 rubber share cut by 0%, 25%, 50% and 75% (single +28.1% in all four).
+- The cut on its own also fails the S1 drop at L45 (−12.2 min), so the cut helps only together with a small extra.
 
-| Step | Where | Recipe | Time | Offline? |
+### 5.3 Minutes and totals (200 runs)
+
+| Case | L27 truck rubber (24 b) | L27 level, typical | L31–50 typical delta | L31–50 hands-on delta | Total typical active | Total hands-on |
+|---|---|---|---|---|---|---|
+| Rev 7 baseline | 6.0 min | 88.5 min | 0 | 0 | 82.15 h | 204.06 h |
+| +5 s, 0.5% cut | **8.0 min** (+2.0) | 90.5 (+2.0) | +20.9 min | +65.2 min | 82.45 h | 205.17 h |
+| +6 s, 0.5% cut | **8.4 min** (+2.4) | 91.0 (+2.5) | +4.8 min | +79.3 min | 82.18 h | 205.41 h |
+| +0.75 s, 0.5% cut | 6.3 min (+0.3) | 88.8 (+0.3) | +4.1 min | +7.3 min | 82.21 h | 204.19 h |
+
+The typical L31–50 delta is smaller than the hands-on delta because offline and daily credit absorb part of the extra time, and it moves between levels.
+
+## 6. Decision needed from Kaleb
+
+Kaleb's pick 2 (+5 to +6 s attended cure with the 0.5% cut) fails S1. Options, smallest change first:
+
+1. **Smallest passing value: attended cure +0.75 s per bundle, with the 0.5% L31–40 cut.** All guards pass at 200 runs (S1 single +12.0%, margin 0.05 points, thin). L27 truck rubber 6.0 → 6.3 min. Rubber gets deeper through the 3 steps and the new resin input, but barely longer.
+2. **Keep +5 to +6 s attended and accept an S1 exception** for the L29→L30 typical step (+28%). Hands-on pacing stays smooth; only the typical player's offline/daily timing shifts. This needs Kaleb's explicit exception.
+3. **Keep +5 to +6 s, but make the cure attended only in part:** for example the player loads and turns the sheets once (≈ 0.75 s attended) and the rest of the 5–6 s cures while the player does other work in session (still active only). Same guard result as option 1 for pacing, while the rack shows a 5–6 s cure.
+
+My recommendation: **option 3**, because it keeps Kaleb's visible longer cure and his 3-step chain while passing the guards. Nothing changes until Kaleb decides.
+
+## 7. Acceptance tests (pass/fail per mechanic)
+
+| ID | Mechanic | Test | Pass | Fail |
 |---|---|---|---|---|
-| 1. Tap resin | 3 marked resin pines outside the palisade (east treeline) | tap → 1 resin bundle per bucket | bucket fills in 90 s while in session; collection visit ≈ 3 s per bundle | **No.** Buckets fill only during active sessions (see below). |
-| 2. Blend latex | existing **refinery** (third switch position: fuel \| rubber \| **latex**) | 1 crude + 1 resin → 1 latex | 3 s | No |
-| 3. Cure | existing **smokehouse racks** (L16 upgrade; rubber curing rack slot) | 1 latex → 1 rubber | 8 s rack time, **overlapped**; player load ≈ 1 s | No |
+| AT-1 | Tap unlock | Reach L26 and build `greenhouse_beds_2` | Tap kit appears on the 3 resin pines; L26 bill bundles unchanged from rev 7 | Kit missing, or L26 bundles increased |
+| AT-2 | Tap active-only | Hang 3 buckets, end session for 2 h (inside offline cap) | Buckets at the level they had at session end | Any resin gained while away |
+| AT-3 | Blend ratio | Load 1 crude + 1 resin at the refinery latex position | −1 crude, −1 resin, +1 latex, 3 s | Latex from one input alone |
+| AT-4 | No rubber shortcut | Try to get rubber from the refinery | Refinery has no rubber position; rubber only from racks | Rubber made at the refinery |
+| AT-5 | Attended cure | Load latex on the racks and walk away in session | Cure pauses when the player leaves the racks; 1 latex → 1 rubber after the chosen attended time | Cure advances while unattended, or runs offline |
+| AT-6 | Cure time | Time one bundle | Equals the value Kaleb picks (+5 to +6 s, or +0.75 s if option 1/3) | Other value |
+| AT-7 | Truck bill | L27 truck offer | 32 metal + 24 fuel + 24 rubber + 12 coal; rubber paid only from cured rubber | Different bill |
+| AT-8 | Share delta | L31–40 bills after ChatGPT applies §3 | Rubber and fuel per level match the §3 table; level totals unchanged; L27 and L41–50 unchanged | Any other level changed |
+| AT-9 | Raid hits taps | Let a raid reach the east treeline from L26 | Tap set takes 10% of gate-side damage; pine trunk undamaged | Pine felled, or taps never hit |
+| AT-10 | Tap repair | Damage the taps to 50% and to broken | Repair 4 wood + 2 stone (50%), 7 wood + 4 stone (broken); no free repair; broken tap repaired, not rebought | Free repair or rebuy |
+| AT-11 | Resin in progress | Break a tap with a full bucket; hold resin in stock | Bucket resin lost; stock, latex and rack rubber kept | Stock lost |
+| AT-12 | No softlock | Break all 3 taps before buying the L27 truck | Taps repairable with gathered wood/stone; truck rubber still obtainable | Rubber unreachable |
+| AT-13 | W3 | Count failed raids | Broken taps not counted; W3 ≤ 25% per band | Tap counted as failed site, or W3 > 25% |
+| AT-14 | Pacing | 200-run sim with the chosen cure value | S1 rolling ≤ 7.1%, single ≤ 12%, drop within max(3%, 5 min); NG1 ≤ 12%; R2 ≤ 15%; R3 ≤ 30; W3 ≤ 25% | Any guard fails |
 
-- If every step were serial, one rubber bundle at L27 would cost tap 3 + crude 12 + blend 3 + cure 8 = 26 s (+11 s vs rev 7), which fails S1.
-- **Pacing model used here:** the resin bucket fills while the player does other work (about 3 s of visits per 3 bundles, so ≈ 1 s per bundle), and the rack cure overlaps with other work (load ≈ 0.5 s). Modelled serial cost **+1.5 s per bundle**.
+## 8. Rejected alternatives (brief)
 
-**Stations, unlocks, prices:**
-- No new building. The refinery gains a third switch position; the smokehouse racks gain a curing slot.
-- **Tap kit** (spouts and buckets for 3 pines): unlock **L26**, so the player learns tapping one level before rubber is billed at L27. Proposed price **20 wood + 10 stone**, **paid inside L26's existing named item** (`greenhouse_beds_2`) with no added bundles. If Kaleb wants it as its own offer, it must swap an equal number of bundles out of L26 projects (ChatGPT-style delta; not applied).
+- **Option B, refinery two-pass (crude → latex → rubber, no new raw input):** rejected by Kaleb's pick of A. Shallowest; no new source; +5 s fails S1 without a bill change.
+- **Option C, resin-only (2 resin → latex → rubber, crude drops out):** rejected by Kaleb's pick of A. Decouples rubber from oil, doubles tree trips late, and needs a ruling on truck boost for tapping.
 
-**Offline:** all three rubber steps stay **active only**, as in rev 7. Crude can still bank offline from the oil extractor, but it is not rubber. Resin buckets do not fill while away and racks do not cure while away. Reason: letting any step run offline would make rubber cheaper in active minutes than rev 7, the opposite of Kaleb's concern.
+## 9. Sources
 
-**Tree scale-up check (2026-12-03):** resource trees go from 2.24 m to about **5.0 m** (4.8–5.5 m). Tap hardware sits at **1.0–1.2 m** on the trunk, reachable by the 1.90 m lead. Trunk collision width stays at today's size, so walking paths are unchanged. Resin pines are outside the palisade, so they do not crowd the yard.
-
-**Loom (carry and visuals):**
-- Carried items: **resin bucket** (amber, lidded), **latex tray** (pale, milky), **rubber bundle** (dark sheets). All stay under the carry `PACK_TOP` 1.86 m.
-- Tree: diagonal bark cut, spout, hanging bucket; full bucket shows a resin line.
-- Refinery: third switch lever position and a latex output tray.
-- Smokehouse racks: rubber sheets hanging on one rack tier, with a light smoke wisp while curing.
-- Worker anims: tap-and-hang bucket, pour bucket into refinery, hang sheets on racks. Reuse existing carry and pour cycles where possible.
-
-**Effect on bills:**
-- L27 truck 24 rubber: **6.0 → about 6.6 min** modelled (+1.5 s/bundle). The 24-bundle count is unchanged.
-- Garage: unchanged (no rubber).
-- L31–50: bundle counts unchanged; **about +32 min** typical active across L31–50 (analytic, +1.5 s/bundle).
-
-**Guards (analytic):** S1 rolling **+7.07%** (limit 7.1%), single **+11.55%** (limit 12%): **PASS, thin**. Drops unchanged (−4.3 min L50). NG1: rubber's wood-eq rises about 10%, and rubber is 1% of L31+ bills, so NG1 moves about +0.1%: **PASS**. R3: the 24 rubber in a rebuy add about 0.6 min, still far under 20: **PASS**.
-
-**Acceptance tests:**
-1. **AT-A1 tap active-only.** Start a session, hang 3 buckets, end the session for 2 h (inside the offline cap). Pass: all 3 buckets are empty or at the level they had at session end. Fail: any resin gained while away.
-2. **AT-A2 blend ratio.** Load 1 crude + 1 resin, run latex. Pass: −1 crude, −1 resin, +1 latex, 3 s. Fail: latex from crude alone or resin alone.
-3. **AT-A3 cure active-only and overlapped.** Load latex on the racks, leave. Pass: no rubber while away. In session, the player can move and pay pads while the rack cures, and 1 latex gives 1 rubber after 8 s.
-4. **AT-A4 truck bill.** At L27 the truck offer reads 32 metal + 24 fuel + 24 rubber + 12 coal, and rubber can only be paid from cured rubber.
-5. **AT-A5 pacing.** Recompute S1 on typical active minutes with the chain. Pass: rolling ≤ 7.1%, single ≤ 12%.
-6. **AT-A6 tap reach.** With trees at 5.0 m, the tap and bucket are between 1.0 and 1.2 m high and the trunk collision radius is unchanged.
-
-**Risks:**
-- S1 headroom is only about 0.03 points. If play tests show players standing at the racks, the modelled seconds rise and S1 fails.
-- A third refinery switch position can confuse players; needs clear icons.
-- Resin pines outside the fence are exposed during raids; decide if taps can be damaged (proposal: no, taps are not raid sites).
-- Rubber is still not in `Inventory.KINDS` or saves; Forge ask stays.
-
-### Option B: refinery two-pass, crude → latex → rubber (no new raw input, no new art beyond trays)
-
-**Chain (2 station passes at one existing station):**
-
-| Step | Where | Recipe | Time | Offline? |
-|---|---|---|---|---|
-| 1. First pass | refinery, switch position **latex** | 1 crude → 1 latex | 4 s | No |
-| 2. Carry | refinery output tray → refinery input | move 1 latex tray | ≈ 2 s | n/a |
-| 3. Second pass | refinery, switch position **rubber** | 1 latex → 1 rubber | 2 s | No |
-
-- Per bundle at L27: crude 12 + 4 + 2 + 2 = **20 s (+5 s)**. If the carry is skipped by belts at higher levels, +3 s.
-- Depth comes from the intermediate and the switch, but there is **no new raw source**. It is the shallowest answer to "too easy".
-
-**Stations, unlocks, prices:** none new. Refinery switch gets a latex position. No price.
-
-**Offline:** both passes active only, same as rev 7.
-
-**Loom:** latex tray (pale), refinery switch with 3 icons, rubber output. No tree work, no worker anims beyond existing refinery use.
-
-**Effect on bills:** counts unchanged. L27 rubber **6.0 → 7.2 min** (+5 s). L31–50 **about +65 min**.
-
-**Guards (analytic):** S1 rolling **+7.22% end L35: FAIL**; single +11.69%. NG1 about +0.05%: pass. R3 pass.
-**Rebalance to pass:** cut the L31–40 rubber share from 1% to about 0.5% (delta for ChatGPT), or make the second pass overlapped. With the L31–40 share halved, the earlier attended case passed at +7.02%. DC2 type count still rises because rubber stays above zero.
-
-**Acceptance tests:**
-1. **AT-B1:** latex cannot be used as rubber in any bill.
-2. **AT-B2:** second pass needs latex in the refinery input; crude alone in rubber position does nothing.
-3. **AT-B3:** neither pass advances while away.
-4. **AT-B4:** S1 recompute after the L31–40 share delta: rolling ≤ 7.1%.
-
-**Risks:** least depth; S1 fails without a bill change; moving trays inside one station can feel like busywork.
-
-### Option C: resin-only chain, tap → coagulate → cure (crude drops out of rubber)
-
-**Chain (3 steps, new raw from trees, smokehouse):**
-
-| Step | Where | Recipe | Time | Offline? |
-|---|---|---|---|---|
-| 1. Tap resin | 3 marked resin pines | tap → 1 resin bundle | ≈ 9 s per bundle including the walk | No |
-| 2. Coagulate | existing **smokehouse** (L11) | 2 resin → 1 latex | 3 s | No |
-| 3. Cure | existing **smokehouse racks** (L16) | 1 latex → 1 rubber | 6 s rack, overlapped; load ≈ 1 s | No |
-
-- Uses **2 resin bundles per 1 rubber bundle**, which doubles tap trips. That is where the depth comes from.
-- Per bundle at L27 with both taps: about 18 s + 3 + 1 ≈ 22 s if serial; with boosted, overlapped tapping about **14–15 s**.
-
-**Stations, unlocks, prices:** tap kit as in A (L26, inside existing L26 item). No new building.
-
-**Offline:** all active only.
-
-**Loom:** as A, plus a coagulating vat look on the smokehouse; no refinery change.
-
-**Effect on bills:** counts unchanged. L27 rubber about **5.6–6.0 min**. Because tapping does not get the truck boost unless we give it one, L31–50 can be **slower than rev 7 by up to about +20 to +85 min** depending on whether the truck boost applies to tapping.
-
-**Guards (analytic):** with truck-boosted tapping, S1 rolling **+7.07%**: pass, thin. Without the boost: **+7.30%: FAIL**. NG1 pass. R3 pass.
-
-**Acceptance tests:**
-1. **AT-C1:** 2 resin → 1 latex at the smokehouse; 1 latex → 1 rubber on racks.
-2. **AT-C2:** no rubber from crude.
-3. **AT-C3:** tapping and both smokehouse steps do not advance while away.
-4. **AT-C4:** if the truck is owned, check whether tap yield rises; the design says **no** unless Kaleb wants it.
-
-**Risks:** decouples rubber from oil, so the oil well loses a late sink. Needs a ruling on truck boost for tapping. Two resin per rubber is a lot of tree trips late (L40 has 97 rubber = 194 resin).
-
-## 4. Comparison
-
-| | A resin + crude (rec.) | B refinery two-pass | C resin-only |
-|---|---|---|---|
-| Player steps | 3 | 2–3 | 3 |
-| New raw input | resin | none | resin |
-| Stations used | refinery + smokehouse racks (existing) | refinery (existing) | smokehouse + racks (existing) |
-| New buildings | none | none | none |
-| L27 rubber min (modelled) | ≈ 6.6 | ≈ 7.2 | ≈ 5.6–6.0 |
-| L31–50 typical active change | ≈ +32 min | ≈ +65 min | 0 to +85 min |
-| S1 (analytic) | PASS +7.07% | FAIL +7.22% without rebalance | PASS +7.07% only if tapping gets truck boost |
-| NG1 / R3 | PASS / PASS | PASS / PASS | PASS / PASS |
-| Offline | all active only | all active only | all active only |
-
-## 5. Recommendation
-
-**Option A.** It answers Kaleb's "too easy" with a new raw input (tapped resin), a second input (crude) and a second station (smokehouse racks), while keeping the refinery in the chain. It needs no new building and no cut-list item. With overlapped curing and batched tapping it stays inside S1 by a small margin, and no bill counts change, so ChatGPT has nothing to re-pin unless Kaleb wants the longer variant.
-
-## 6. If Kaleb wants rubber to take clearly longer
-
-Analytic: an attended cure (+5 to +6 s per bundle) fails S1 (rolling +7.4% to +7.5%). It passes if the **L31–40 rubber share drops from 1% to 0.5%**, with the removed bundles returned to fuel. That is a **delta for ChatGPT** to apply in the L11–50 data; this doc does not edit those files. DC2 still rises because rubber remains a billed kind. Needs a 20-run check before it is published.
-
-## 7. Open questions for Kaleb
-
-1. Is depth from more steps enough, or should rubber also cost more minutes (needs the §6 delta)?
-2. Should resin pines be raid-proof (proposal: yes)?
-3. Tap kit as part of an existing L26 item, or its own small offer with an equal swap?
-
-## 8. Sources
-
-- `Docs/Design/T85-world1-economy-model.md` (rev 7, rubber, guards)
-- `Docs/Design/L11-50-level-spec.md:96` (recipes, active-only rubber)
-- `Data/levels/world1_l11_l50.json` (rubber bundles per level, station item sizes)
+- `Docs/Design/T85-world1-economy-model.md` (rev 7), `Docs/Design/L11-50-level-spec.md:96`
+- `Data/levels/world1_l11_l50.json` (rubber per item, L26 `greenhouse_beds_2`)
+- `sim/economy_sim.py`, `sim/economy_w1.json`, `sim/economy_w1_levels.csv` (published rev 7 sim, unchanged)
+- `sim/rubber_chain/rubber_chain_overlay.py` (this PR's sim overlay)
 - `/workspace/havenline-audit/c1-scale-vs-reference-2026-12-03.md` (tree target 4.8–5.5 m)
