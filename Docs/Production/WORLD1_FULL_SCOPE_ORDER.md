@@ -1,6 +1,6 @@
 # World 1 full scope, lane plan and build order (T01–T80)
 
-**Status: proposal (docs only), rev 4.** Compass, Fri 2026-12-04, about 6:00 PM ET (America/Detroit). Rev 4 adds Kaleb's rulings of 5:50 and 5:51 PM (R-N to R-U): backend approved, Meshy cap, Flip7 cover-screen play, always-online, no new T-numbers, resin-tap height and tree fade, and a new frame-rate bar that replaces 4K/60 on every screen. Kaleb merges. This changes no code, data, task state or dependency graph, and it edits none of the plan files it flags. I created no account and spent no Meshy credit (Loom has used 180 on the rubber batch, R-O).
+**Status: proposal (docs only), rev 5.** Compass, Fri 2026-12-04, about 6:10 PM ET (America/Detroit). Rev 5 locks Kaleb's 6:01 PM answers (R-V to R-AA) and corrects R-N: Kaleb owns the Supabase account, saves link through Google sign-in, 60 fps is the gate and 120 the target, the native-4K packs stay, and ChatGPT drafts the SQL. Rev 4 added the 5:50 and 5:51 PM rulings (R-N to R-U). Kaleb merges. This changes no code, data, task state or dependency graph, and it edits none of the plan files it flags. I created no account and spent no Meshy credit (Loom has used 180 on the rubber batch, R-O).
 
 **Everything dated below is an estimate. No velocity was measured.** Backend free-tier limits in section 7b come from the official pricing pages, read Dec 4, 2026; Meshy credit prices from Meshy's API pricing page, same day; the Supabase pause rule and terms from Supabase's docs, same day. Job hours are my guesses inside the 2–10 h band Alfred gave for Codex jobs. Confidence figures are judgement.
 
@@ -21,7 +21,7 @@
 | R-K | same | **Test phones are the Galaxy Z Fold7 and the Z Flip7.** The Flip7's cover screen and main screen join the perf and UI matrix. (Answers Q4; replaces "Fold7 only" in R-F. **Its 4K/60 perf wording is superseded by R-R.**) | same |
 | R-L | same | **Final art by Dec 31. No first-pass fallback.** (Answers Q5; the rev 2 fallback is removed.) | same |
 | R-M | same | **Server economy, LiveOps and cloud saves run on real servers by Dec 31, not local stubs.** Billing stays stubbed at $0 until the Google launch. (Answers Q6; replaces assumption A3.) | same |
-| R-N | 2026-12-04, 5:50 PM | **Backend approved (Q7).** The team creates ONE free Supabase account with the bot email mj1acfv5@mail.grokbot.com: no card, one organization, one project, anonymous sign-in on, **by Mon Dec 7**. **Forge owns backend setup.** Compass does not sign up. | Kaleb via Alfred |
+| R-N | 2026-12-04, 5:50 PM; **corrected 6:01 PM** | **Backend approved (Q7).** One free Supabase account: no card, one organization, one project, anonymous sign-in on. **Correction (6:01 PM): Kaleb created the account himself with his GitHub at 5:56 PM ET, not with the bot email.** Alfred connects it through the Supabase connector, and **Forge sets up the project through that connector.** Kaleb owns the account, so pause warnings go to his inbox. Compass does not sign up. | Kaleb via Alfred |
 | R-O | same | **Meshy (Q8).** Kaleb's earlier whole-plan cap of about **2,000 credits** stands, with **no per-batch approval while under it**. **180 are used** (Loom's rubber batch). **Loom uses the API.** | same |
 | R-P | same | **Flip7 cover screen (Q9).** The **full game must be playable on the cover screen.** Adds a Codex job for cover-screen layout and input, a Loom pass for UI and readability assets, and Warden tests. | same |
 | R-Q | same | **Flip7 performance (Q10).** No 4K/60 on the Flip7; a smooth 60 fps at native resolution on both Flip7 screens. **Superseded in full by R-R a minute later.** | same |
@@ -29,6 +29,12 @@
 | R-S | 2026-12-04, 5:50 PM | **Always online (Q11).** The game **requires a connection**; it is not offline-first. Plan for connection loss and retry, server-authoritative state, and keeping the free project from pausing (7 idle days). Replaces my offline default. | same |
 | R-T | same | **No new T-numbers (Q12).** Server-side items stay under the existing T59–T61 and T43. My proposed T89, T90 and T91 are withdrawn. | same |
 | R-U | same | **From the rubber calls:** resin taps sit at **1.0–1.2 m height on the pines**, and **Codex adds tree fading near the player.** Both go to the Codex queue and the rubber/tree specs (section 6). | same |
+| R-V | 2026-12-04, 6:01 PM | **Server authority (Q13): yes.** The server owns saves, time, ownership and progress checks; the phone runs the simulation (section 7c). | Kaleb via Alfred |
+| R-W | same | **Save linking (Q14): Google sign-in** links saves across the Fold7 and Flip7: anonymous sign-in first, then link to Google. **Kaleb-only step:** a Google Cloud OAuth client on Kaleb's account. **Nobody creates it without his OK.** | same |
+| R-X | same | **Frame rate (Q15): 60 fps is the gate, 120 fps is a target.** Confirms rev 4's reading of R-R. | same |
+| R-Y | same | **4K assets (Q16):** keep the existing native-4K packs (#141, T82); author **nothing new above 2K**. | same |
+| R-Z | same | **Supabase Pro (Q17):** $25/month noted as a **heads-up only**; no decision. | same |
+| R-AA | same | **ChatGPT drafts the SQL migrations and server functions.** Alfred writes that prompt; Forge applies them through the connector. About 14 h leave the Codex queue. | same |
 
 Earlier rules still in force: Kaleb's Dec 1 ruling (no ads of any kind, including rewarded); the cut list (no forge, metal bench, separate material counter, truck dock, survivor 7, post-L50 escalation); W1 completable at $0. R-F still holds for the Play work (no launch this year); its "Fold7 only" device scope is replaced by R-K.
 
@@ -233,11 +239,11 @@ Switching to `play` is a 2027 task (section 11).
 | SRV1 ledger authority | With the app's public key, a direct insert or update on the wallet, ledger or entitlement tables is refused (row-level security). Only the server functions change them |
 | SRV2 idempotency | The same test receipt or grant request sent twice gives one ledger row and one grant |
 | SRV3 server time | LiveOps windows and sale dates are decided on server time. Moving the phone clock a week forward or back opens or closes nothing |
-| SRV4 cloud save | Save on the Fold7, restore on the Flip7 **under the same linked account (Q14)**: level, inventory, cosmetics, Gems and VIP match exactly. A conflict keeps the newer save and a backup of the other |
+| SRV4 cloud save | Sign in anonymously on the Fold7, **link to Google (R-W)**, play; then sign in with the same Google account on the Flip7: level, inventory, cosmetics, Gems and VIP match exactly. A conflict keeps the newer save and a backup of the other. Linking never loses the anonymous progress |
 | SRV5 connection loss | Switch to airplane mode mid-raid for 10 minutes, then reconnect: play pauses within the grace window, no damage, loss or spend occurs, the same-seed state hash matches on resume, nothing is granted twice, and the player sees the pause overlay with a Retry button (section 7c) |
 | SRV6 no secrets | A static scan of the APK and the public repo finds only the public (anon) key; no service-role key, database password or function secret |
 | SRV7 spend-blind | Extends BILL7: the Challenge Director and level data never read server wallet, VIP or entitlement state |
-| SRV8 keep-alive | The daily health check (section 7c) shows a real read and write on each of the last 7 days, and no pause warning email is in the project owner inbox |
+| SRV8 keep-alive | The daily health check (section 7c) shows a real read and write on each of the last 7 days, and Kaleb has seen no Supabase pause warning in his inbox (Alfred asks him once a week) |
 | SRV9 reconnect is not a gate | After any loss and reconnect, no store, sale, VIP or Gems prompt appears, no timer or energy gate is added, and the offline claim (section 7c) is granted the same for a VIP and a non-VIP account |
 
 ## 7b. Backend choice (R-M): free options compared
@@ -263,11 +269,11 @@ Supabase risks and how the plan handles them:
 - **Backups.** Forge exports the schema and data weekly to a private location, never the public repo.
 - **Public repo.** Only the public (anon) key may appear in the build or repo; the service-role key and function secrets stay in the Supabase dashboard (SRV6).
 
-**Account (approved, R-N; not yet created):** one Supabase account with the bot email mj1acfv5@mail.grokbot.com at https://supabase.com/dashboard, one **Free** organization ("Havenline"), one project (for example "havenline-w1"), anonymous sign-ins on. No card, no paid plan. **Forge owns the setup by Mon Dec 7** and keeps the credentials out of the repo; Compass does not sign up. Pause warnings go to the project owner's email, so that inbox is read daily (section 7c).
+**Account (R-N, corrected):** **Kaleb created the Supabase account himself with his GitHub at 5:56 PM ET on Dec 4.** It holds one **Free** organization and one project (for example "havenline-w1"), anonymous sign-ins on, no card. Alfred connects it through the Supabase connector, and **Forge sets up the project through that connector**: migrations (drafted by ChatGPT, R-AA), row-level security, the Google auth provider once the OAuth client exists (R-W), and secrets kept out of the public repo. Pause warnings go to Kaleb's inbox, as the owner.
 
 ## 7c. Always online (R-S): connection loss, server authority, offline production, keep-alive
 
-**What "server-authoritative" means here (my reading; Q13).** A real-time camp game cannot run its moment-to-moment simulation on a free server: the Free plan has 500,000 Edge Function calls a month, and plain database calls (RPC) are not metered the same way but add latency. So the server is authoritative for **what you own, when things happen and what progress counts**: Gems, entitlements, purchases, level unlocks, event and sale windows, server time, saves, and the offline claim. The phone simulates the minute-to-minute play for feel, and the server checks it. If Kaleb wants the server to run the simulation itself, that is a different, much larger project and moves the date a lot.
+**What "server-authoritative" means here (confirmed by Kaleb, R-V).** A real-time camp game cannot run its moment-to-moment simulation on a free server: the Free plan has 500,000 Edge Function calls a month, and plain database calls (RPC) are not metered the same way but add latency. So the server is authoritative for **what you own, when things happen and what progress counts**: Gems, entitlements, purchases, level unlocks, event and sale windows, server time, saves, and the offline claim. The phone simulates the minute-to-minute play for feel, and the server checks it. If Kaleb wants the server to run the simulation itself, that is a different, much larger project and moves the date a lot.
 
 **1. Connection loss and retry UX (non-punishing).**
 - The phone keeps a **write-ahead journal** on disk: every state-changing action gets an id and is written locally first, so killing the app or losing signal loses nothing. The server replays the journal idempotently (same id twice, one effect).
@@ -296,14 +302,14 @@ Supabase risks and how the plan handles them:
 Approach, in order:
 - **Real use.** Warden and Forge play the test build daily on both phones through December, and every session makes real reads and writes (sign-in, server time, checkpoints).
 - **A scheduled health check, owned by Forge.** Once a day a job signs in with its own anonymous health user and calls a `health_check()` function that does **one real write (a row in a small `health` table) and one read**. Use real database queries, not a ping to the web root. Run it from a box routine or a scheduled job in Forge's pipeline, with only the public (anon) key. Log each run; two missed days is trigger S12. Do not run it more than a few times a day.
-- **Watch the pause warning.** Forge or Beacon reads the bot inbox (mj1acfv5@mail.grokbot.com) daily for Supabase warnings.
+- **Watch the pause warning.** Kaleb owns the account, so Supabase's warning email (about a week before a pause) goes to **Kaleb's inbox**, not to a bot. Alfred asks Kaleb once a week whether one arrived and passes any warning to Forge at once; Forge's health-check log is the daily signal the team can see itself.
 - **If it pauses anyway:** restore from the dashboard (data is kept), then raise it with Kaleb.
 - **Terms caveat.** I found no rule in Supabase's docs or terms of service that forbids a once-a-day health query, and Supabase does not describe it as a supported feature. The terms require use within the granted access and the plan's limits; a one-call-a-day check on our own project stays far inside the Free quotas. It is a workaround, not a guarantee, and Supabase's own advice is to move to Pro once real users depend on it. **Recommendation: Pro ($25/month) before any outside tester or the closed test**, which also removes this whole risk. Anonymous sign-ins also carry an IP rate limit of 30 per hour (https://supabase.com/docs/guides/auth/auth-anonymous), which testers sharing one network could hit; Forge raises it in the dashboard if needed.
-- **Anonymous accounts do not move between phones.** Supabase says an anonymous user loses the account on a new device or after clearing data. SRV4 (save on the Fold7, restore on the Flip7) therefore needs the player to **link a sign-in** to the anonymous account first (Q14).
+- **Save linking (R-W).** An anonymous Supabase user loses the account on a new device or after clearing data, so a player signs in anonymously first and then **links Google sign-in** (Supabase identity linking). The Flip7 then signs in with the same Google account and pulls the save. This needs a **Google Cloud OAuth client on Kaleb's account** (an Android client tied to the app's package name and Forge's signing-key fingerprint, plus a web client for Supabase's Google provider). **Only Kaleb creates it, and nobody does without his OK.** Until it exists, everything else runs on anonymous accounts and only SRV4 waits.
 
 ## 7d. Frame-rate bar and Warden's four-screen matrix (R-R)
 
-**The bar.** Native resolution on each screen. **60 fps minimum is the pass/fail gate; 120 fps is the target on any screen whose display allows it, measured and reported but not a gate** (Q15 confirms this reading). 4K is not a target anywhere, so no 4K evidence is on the critical path.
+**The bar.** Native resolution on each screen. **60 fps minimum is the pass/fail gate; 120 fps is the target on any screen whose display allows it, measured and reported but not a gate** (confirmed by Kaleb, R-X). 4K is not a target anywhere, so no 4K evidence is on the critical path.
 
 **Screens** (specs below are from memory of Samsung's published figures, unverified; Forge records the real resolution and refresh range on each device before the first run):
 
@@ -325,7 +331,7 @@ Approach, in order:
 
 **Frame-rate setting (Codex job).** A graphics setting **Auto / 60 / 120**. Auto asks Android for the display's highest rate the phone allows and **falls back to 60 when the phone gets hot** (thermal throttling) or battery saver is on. Render scale stays at native resolution; the game never trades resolution below native to hold the rate without telling the player. Frame pacing is steady, not just a high average. Warden's capture uses the same frame-time log.
 
-**Drop or reshape (Codex queue):** the three 4K jobs (4K render path, 4K sustained evidence, 4K tablet evidence, 15 h) become two: the **frame-rate policy and setting** (about 5 h) and a **performance pass to hold 60 and reach 120 where cheap** (about 7 h). A frame-rate cap/setting job is needed, and it is the first of the two. T68 and T69 stay as Flip7 and Fold7 frame-rate evidence runs (Warden). The dormant native-4K content in #141 and T82 is not touched here; whether it still ships is Q16.
+**Drop or reshape (Codex queue):** the three 4K jobs (4K render path, 4K sustained evidence, 4K tablet evidence, 15 h) become two: the **frame-rate policy and setting** (about 5 h) and a **performance pass to hold 60 and reach 120 where cheap** (about 7 h). A frame-rate cap/setting job is needed, and it is the first of the two. T68 and T69 stay as Flip7 and Fold7 frame-rate evidence runs (Warden). The existing native-4K packs in #141 and T82 stay (R-Y); nothing new is authored above 2K.
 
 ## 8. Lane plan to Dec 31
 
@@ -333,11 +339,11 @@ Approach, in order:
 
 - **A1.** Codex and ChatGPT/Dot run on Kaleb's side and are not charged to the team cap. The 12% per day cap applies to the agent lanes (Anvil, Forge, Loom, Warden, Beacon, Compass, Alfred). I cannot convert 12% into tasks. Working rule: each agent gets one batched deliverable per day; Warden gates per merge group, not per PR; Compass runs a 200-run sim only when level data or economy numbers change; Loom submits art in batches.
 - **A2.** Codex runs one job at a time, 2–10 h each. I assume Kaleb can keep a job running about 6.5–8 h of each day, holidays included.
-- **A3 (rev 3, replaces the stub assumption).** The economy ledger, LiveOps time and cloud saves run on the Supabase Free project in section 7b from week 2. Billing stays the `free_test` stub. Q7 is approved (R-N); Forge creates the account by **Mon Dec 7**. The game requires a connection (R-S).
+- **A3 (rev 3, replaces the stub assumption).** The economy ledger, LiveOps time and cloud saves run on the Supabase Free project in section 7b from week 2. Billing stays the `free_test` stub. Kaleb created the account (R-N); Forge sets up the project through the Supabase connector by **Mon Dec 7**. The game requires a connection (R-S).
 
 **Freed by moving Play release work to 2027 (R-F), given to the critical path:** Beacon's whole Dec 31 lane (T87 drafts: data safety, content rating, privacy policy, listing) becomes content support: store, VIP, event and onboarding copy, caption text, and a second Fold7 test-pass reader for Warden. Codex frees about two jobs (T82 finishing, T81 upload and Play vitals). ChatGPT frees about two slots (listing and policy copy). Forge frees about two days (PAD verification, internal-track upload). The store is kept (R-G), so Anvil, Codex and ChatGPT store work is not freed.
 
-### Codex queue (my estimate, rev 4)
+### Codex queue (my estimate, rev 5)
 
 | Group | Tasks | Jobs | Hours |
 |---|---|---|---|
@@ -353,8 +359,8 @@ Approach, in order:
 | Dog, owl | T24, T27 | 2 | 10 |
 | Population safety | T31 | 1 | 6 |
 | Characters 2–4, Midnight Man, **Briar Vale** | T59–T61 | **4** | **21** |
-| **Backend foundation**: schema migrations, row-level security, anonymous sign-in, `BackendService` client | T43 | 1 | 7 |
-| **Server ledger**: Gems wallet, receipts, entitlements as server functions, idempotency | T34, T41 | 1 | 7 |
+| **Backend client and anonymous sign-in**: `BackendService` over `HTTPRequest`, sign-in, server time, health call (SQL and server functions drafted by ChatGPT and applied by Forge, R-AA) | T43 | 1 | 4 |
+| **Google sign-in link (R-W)**: Android Google sign-in, link to the anonymous account, sign in on a second phone, SRV4 | T43 | 1 | 5 |
 | Store, Gems, VIP, sales on the server ledger, billing stub, BILL tests | T34–T36, T40 | 4 | 22 |
 | **VIP extras** (section 10 list) | T36, T88 | 2 | 10 |
 | LiveOps on server time (Director, composer, First Thaw, rotation) | T37–T40 | **4** | **20** |
@@ -369,23 +375,23 @@ Approach, in order:
 | **Performance pass (R-R):** hold 60 fps at native res on all four screens, reach 120 where cheap | T56, T68, T69 | 1 | 7 |
 | **Flip7 cover screen, full game (R-P):** layout, scalable HUD, input reach, context buttons, camera framing, menus and store | T55, T58 | 2 | 11 |
 | Integration and bug reserve (more with a server, four screens and connection loss) | — | 6 | 30 |
-| **Total** | | **54 jobs** | **about 284 h** |
+| **Total on Codex before offload** | | **54 jobs** | **about 279 h** |
 
-Rev 2 was 40 jobs and 204 h; rev 3 was 49 jobs and 254 h. **Rev 4 is 54 jobs and about 284 h (+30 h):** always-online +3 jobs and +17 h; cover-screen full play +1 job and +6 h; tree fade +1 job and +4 h; rubber taps and damage rules +1 h; integration reserve +1 job and +5 h; and the three 4K jobs (15 h) reshaped into two frame-rate jobs (12 h), so −1 job and −3 h.
+Rev 2 was 40 jobs and 204 h; rev 3 was 49 and 254 h; rev 4 was 54 and 284 h. **Rev 5:** the two backend jobs (foundation 7 h, server ledger 7 h) leave Codex because ChatGPT drafts the SQL and server functions (R-AA; about 14 h, now ChatGPT's and Forge's); Codex keeps a 4 h client job and gains a 5 h Google link job (R-W). So the whole plan is **56 jobs and about 293 h across all lanes**, and Codex's table is **54 jobs and about 279 h** before the Anvil and Forge offload.
 
-If Anvil takes the store, VIP-extras and connection-overlay UI skeletons (about 4 jobs) and Forge the build pipeline, the frame-time capture harness and the backend migrations deploy (about 3 jobs), **about 47 jobs and 250 h** stay with Codex. Over 27 days (Dec 5–31) that is **9.3 h a day with no day off** (10.5 h a day with no offload), against the 6.5–8 h in A2. That is the binding constraint, and it no longer fits.
+With Anvil taking the store, VIP-extras and connection-overlay UI skeletons (about 4 jobs) and Forge the build pipeline, the frame-time capture harness and the migrations deploy (about 3 jobs, 34 h together), **about 47 jobs and 245 h** stay with Codex. Over 27 days (Dec 5–31) that is **about 9.1 h a day with no day off** (10.3 h with no offload), against the 6.5–8 h in A2. That is the binding constraint, and it still does not fit.
 
 ### Parallel lanes (who does what, rev 4)
 
 | Lane | Dec 31 load |
 |---|---|
 | **Codex** | The queue above, one job at a time, in the order of section 9 |
-| **ChatGPT/Dot** | Art-brief pack (with a Meshy credit line per item, 2K textures), the six-playable character kit brief, store/VIP spec and the server data contract (SKU ids, ledger reason codes, event schedule format, journal action ids, checkpoint fields), LiveOps event content, #118 re-pins (ChatGPT owns the L11–50 data). **Lever, not counted:** ChatGPT/Dot can draft the SQL migrations and server functions as text for Forge to apply, which would lift about 14 h from the Codex backend jobs |
+| **ChatGPT/Dot** | Art-brief pack (with a Meshy credit line per item, nothing above 2K, R-Y), the six-playable character kit brief, store/VIP spec and the server data contract (SKU ids, ledger reason codes, event schedule format, journal action ids, checkpoint fields), LiveOps event content, #118 re-pins (ChatGPT owns the L11–50 data). **Now in the plan (R-AA): drafts the SQL migrations, row-level security and server functions** (ledger, grants, server time, offline claim, checkpoint checks, health check) from Alfred's prompt; Forge applies them and Warden runs SRV1–3 |
 | **Anvil** | Store and VIP-extras UI skeletons on #120/#123; sign-in/link, sync and **connection-loss overlay** screens; cover-screen store layout |
-| **Forge** | Signed builds for both phones; **creates the Supabase account and project with the bot email by Mon Dec 7 (R-N) and owns backend setup**, migrations deploy, secrets kept out of the repo, weekly export, the **daily keep-alive health check** and a daily read of the project owner inbox for pause warnings; records each screen's real resolution and refresh range; frame-time capture harness on both phones; confirms `field_camp_dock.gd` is the garage door, not the cut dock |
+| **Forge** | Signed builds for both phones; **sets up Kaleb's Supabase project through the connector Alfred connects (R-N)** and owns backend setup: applies ChatGPT's migrations, keeps secrets out of the repo, weekly export, the **daily keep-alive health check**; provides the signing-key fingerprint Kaleb needs for the Google OAuth client (R-W); records each screen's real resolution and refresh range; frame-time capture harness on both phones; confirms `field_camp_dock.gd` is the garage door, not the cut dock |
 | **Loom** | Final art (R-L) for section 6: 16 new models, 28 variants, dog, Midnight Man, **Briar Vale (model, rig, vine bones, 4 clips, 3 combos)**, C2–C4 fit and sockets, owl rescale, VIP extras, resin tap assembly at 1.0–1.2 m, **Flip7 cover-screen UI and readability assets for the full game (R-P)**, connection-loss overlay art. Meshy through the API within the 2,000 cap (180 used), no per-batch approval while under it |
 | **Warden** | Gates per merge group; BILL1–7 and **SRV1–9**; **UI and perf matrix on four screens (Fold7 cover and main, Flip7 cover and main): 60 fps gate at 16.67 ms and 120 fps target at 8.33 ms, per section 7d**; cover-screen full-game playthrough (R-P); connection-loss and reconnect tests; fold/unfold and flip open/close mid-play; T58, T63, T66, T68 (Flip7), T69 (Fold7) |
-| **Beacon** | Store, VIP, event, onboarding, sync and **connection-loss and retry copy**; captions; reads the backend inbox with Forge; a second test-pass reader on both phones |
+| **Beacon** | Store, VIP, event, onboarding, sync and **connection-loss and retry copy**; captions; a second test-pass reader on both phones |
 | **Compass** | L11–50 camp layout (#144), fishing placement, dog unlock level, VIP perk sign-off, sign-off of the offline-claim rule and checkpoint plausibility limits, sims only when data or economy numbers change, T33/T64 |
 | **Meshy** | About 1,590 planned credits still to spend plus 180 used, about 230 reserve under the 2,000 cap (section 6); API; no per-batch approval while under the cap |
 
@@ -393,19 +399,19 @@ If Anvil takes the store, VIP-extras and connection-overlay UI skeletons (about 
 
 **Week 1, Dec 5–11: fold, foundations, backend account, briefs.**
 - Kaleb merges **#142 as is (R-H)** after Warden's gate. #141 → #140 → leaves follow. L1–10 test build on the Fold7 and the Flip7 (M1, target Fri Dec 11).
-- Forge creates the Supabase Free account and project with the bot email by **Mon Dec 7** (R-N); the daily keep-alive check starts the same day.
-- CX: loader + save envelope (job 1); templates (job 2); backend foundation (job 2) once the account exists.
+- Kaleb's Supabase account exists (created 5:56 PM Dec 4, R-N). Alfred connects it; Forge sets up the project through the connector by **Mon Dec 7**, applies ChatGPT's first migrations, and starts the daily keep-alive check. Kaleb is asked when he can create the Google OAuth client (R-W), needed by Dec 18.
+- CX: loader + save envelope (job 1); templates (job 2); backend client and anonymous sign-in (job 2) once Forge has the project up.
 - GPT: art-brief pack; character kit brief for the six playables and the dog; store/VIP spec and data contract.
 - LOM: batch 1 to final (smokehouse, woodshed, crew cabin, pump, refinery); C2–C4 fit check; dog model start; recover or regenerate the Midnight Man and Briar Vale GLBs.
 - WAR: gate for the fold; install matrix on both phones. FRG: signed builds for both phones. ANV: store skeleton. BEA: copy.
 
 **Week 2, Dec 12–18: L11–30 playable, server ledger live.**
-- CX: templates, rubber chain with taps at 1.0–1.2 m, tree fade, Director retune, tower ladder tiers, truck/caravan L27, server ledger, connection manager and pause/retry (SRV5, SRV9), store core (BILL1–3 on the server, SRV1–2).
+- CX: templates, rubber chain with taps at 1.0–1.2 m, tree fade, Director retune, tower ladder tiers, truck/caravan L27, store wired to the ledger functions ChatGPT drafted and Forge applied, connection manager and pause/retry (SRV5, SRV9), store core (BILL1–3 on the server, SRV1–2).
 - LOM: batch 2 (greenhouse, workshop, caravan post, smelter, kiln); C2–C4 sockets; dog rig; Midnight Man and Briar Vale rigs; Flip7 cover HUD layout.
 - Milestone: **L1–30 playable on both phones**, store granting through the server, C2–C4 selectable.
 
 **Week 3, Dec 19–25: L31–50 content, every system present.**
-- CX: survivors to 6, dog and owl, population safety, VIP perks and extras (BILL4–5), LiveOps on server time (SRV3), server-computed offline claim, cloud saves (SRV4), checkpoint validation, audio, Flip7 cover-screen layout and input, frame-rate setting and performance pass.
+- CX: survivors to 6, dog and owl, population safety, VIP perks and extras (BILL4–5), LiveOps on server time (SRV3), server-computed offline claim, cloud saves and the Google link once Kaleb's OAuth client exists (SRV4), checkpoint validation, audio, Flip7 cover-screen layout and input, frame-rate setting and performance pass.
 - LOM: batch 3 (expansion zone, frame bench, walls, radio tower, contract board); dog clips; Midnight Man and Briar Vale clips and combos; VIP extras art.
 - Milestone: **L1–50 walkable end to end on both phones by Thu Dec 24, on the real server, final art where approved.**
 - Dec 25 assumed light.
@@ -423,37 +429,40 @@ If Anvil takes the store, VIP-extras and connection-overlay UI skeletons (about 
 4. Close **#124–#139** as contained, after confirming nothing unique remains (they sit on `alfred/t12-m1-levels-2026-12-01`, which is 23 commits behind main).
 5. **#145** (on `codex/w1-main-runtime-base-2026-12-03`) is independent; re-check it after step 1.
 6. Docs PRs (#149, #152) merge independently of the runtime.
-7. Then in code order: loader/save envelope → backend foundation → templates → server ledger → connection manager and server time → Director and tower ladder → L27 truck and rubber → survivors/pets → characters → store → LiveOps → cloud saves → checkpoint validation → frame-rate setting, cover screen and performance pass → gates.
+7. Then in code order: loader/save envelope → backend client → templates → connection manager and server time → Director and tower ladder → L27 truck and rubber → survivors/pets → characters → store → LiveOps → cloud saves → checkpoint validation → frame-rate setting, cover screen and performance pass → gates.
 
-Hard dependencies: T12 loader before any L11–50 content. **Forge's Supabase project (due Mon Dec 7) before any server job; backend foundation before the connection manager.** Server ledger before the store jobs. The VIP perk list (section 10) before the VIP job. Dog model and rig (LOM) before the dog jobs. Rigs and sockets for C2–C4, Midnight Man and Briar Vale before their integration jobs.
+Hard dependencies: T12 loader before any L11–50 content. **Forge's Supabase project (due Mon Dec 7) and ChatGPT's SQL before any server job; the backend client before the connection manager; Kaleb's Google OAuth client before the Google link job.** Server ledger before the store jobs. The VIP perk list (section 10) before the VIP job. Dog model and rig (LOM) before the dog jobs. Rigs and sockets for C2–C4, Midnight Man and Briar Vale before their integration jobs.
 
 ## 9. Critical path and slip triggers
 
-**Path 1, binding: the serial Codex queue.** About 47–54 jobs and 250–284 h inside 27 days, which needs **9.3–10.5 h of Codex a day, every day**. Order: fold #142 → loader/save envelope → backend foundation → templates → server ledger → connection manager and server time → Director, towers, L27 truck, rubber with taps, tree fade → survivors, pets → six playables → store and VIP extras → LiveOps on server time → cloud saves and checkpoint validation → Flip7 cover screen, frame-rate setting and performance pass → gates → handoff. A2 assumes 6.5–8 h a day, so this path alone is already past Dec 31.
+**Path 1, binding: the serial Codex queue.** About 47–54 jobs and 245–279 h inside 27 days, which needs **9.1–10.3 h of Codex a day, every day**. Order: fold #142 → loader/save envelope → backend client and anonymous sign-in → templates → connection manager and server time → Director, towers, L27 truck, rubber with taps, tree fade → survivors, pets → six playables → store and VIP extras (on ChatGPT's ledger functions) → LiveOps on server time → cloud saves, Google link and checkpoint validation → Flip7 cover screen, frame-rate setting and performance pass → gates → handoff. A2 assumes 6.5–8 h a day, so this path alone is already past Dec 31.
 
-**Path 2: final art and rigs (R-L), no fallback.** About 27 models, 6 rigs and 50–60 clips must reach final approval by about Dec 24 so week 4 is gates only, inside a Meshy cap with about 230 reserve. The Midnight Man and Briar Vale GLBs are the first link.
+**Path 2: final art and rigs (R-L), no fallback.** About 27 models, 6 rigs and 50–60 clips must reach final approval by about Dec 24, inside a Meshy reserve of about 230. The Midnight Man and Briar Vale GLBs are the first link.
 
-**Path 3: the backend, now with no offline mode.** The account is approved (R-N) and due Mon Dec 7. Every server job waits on it, and because the game requires a connection (R-S), **a paused or broken backend stops every build on every phone.** The keep-alive check is therefore on the critical path.
+**Path 3: the backend, now with no offline mode.** Kaleb's account exists (R-N). Forge's project setup through the connector (due Mon Dec 7) and ChatGPT's SQL drafts (R-AA) come before every server job. Because the game requires a connection (R-S), **a paused or broken backend stops every build on every phone**, so the keep-alive check is on this path.
 
-**Path 4: four-screen frame rate and the cover screen.** 60 fps at native resolution on four screens, and a full-game cover screen, are both device-bound and Codex-hour-bound. If a screen misses 60, the fix is renderer work. **4K/60 evidence is removed from the critical path (R-R).**
+**Path 3b: Kaleb's Google OAuth client (R-W).** Only Kaleb can create it, with Forge's signing-key fingerprint. It gates the Google link job and SRV4 (saves across phones), nothing else. Needed by **Fri Dec 18** so the link job runs in week 3.
+
+**Path 4: four-screen frame rate and the cover screen.** 60 fps at native resolution is the gate on all four screens (120 is a target, R-X), and the full game must play on the Flip7 cover screen. If a screen misses 60, the fix is renderer work. **No 4K evidence is on the critical path (R-R, R-Y).**
 
 **Slip triggers (each one means the Dec 31 bar is lost unless something else is cut):**
 
 | # | Date | Trigger |
 |---|---|---|
-| S1 | Mon Dec 7 | The Supabase project is not live (Forge) |
+| S1 | Mon Dec 7 | Forge has not set up the project through the Supabase connector, or ChatGPT's first migrations are not applied |
 | S2 | Tue Dec 8 | #142 not merged, or the fold gate red |
 | S3 | Wed Dec 9 | Midnight Man and Briar Vale GLBs neither recovered nor being regenerated |
-| S4 | any 3 days | Codex averages under 8 h a day (the plan needs 9.3; under 7 h it is plainly lost) |
+| S4 | any 3 days | Codex averages under 8 h a day (the plan needs 9.1; under 7 h it is plainly lost) |
 | S5 | Sun Dec 13 | Loom batch 1 (5 models) not approved at final quality |
-| S6 | Tue Dec 15 / Tue Dec 22 | Meshy running total, **including the 180 already used**, over 1,000 by Dec 15 or over 1,500 by Dec 22 (retries eating the 230 reserve) |
+| S6 | Tue Dec 15 / Tue Dec 22 | Meshy running total, **including the 180 already used**, over 1,000 by Dec 15 or over 1,500 by Dec 22 |
 | S7 | Fri Dec 18 | L1–30 not playable on both phones, the store not granting through the server, or the connection-loss pause (SRV5, SRV9) not working on a build |
 | S8 | Sun Dec 20 | Any of the four screens misses the 60 fps gate (p95 over 16.7 ms) in a 5-minute run on the then-current build |
 | S9 | Thu Dec 24 | L1–50 not walkable end to end on the real server |
 | S10 | any day after Dec 11 | New scope added |
-| S11 | Mon Dec 28 | Any BILL, SRV or frame-rate gate red |
-| S12 | any day | Two missed daily health checks, or a Supabase pause warning email |
+| S11 | Mon Dec 28 | Any BILL, SRV or 60 fps gate red |
+| S12 | any day | Two missed daily health checks in Forge's log, or **Kaleb reports a Supabase pause warning in his inbox** |
 | S13 | Sat Dec 19 | The full game (every context action, store, menus) not playable on the Flip7 cover screen |
+| S14 | Fri Dec 18 | **Kaleb's Google OAuth client not created** (a Kaleb-only step), so the Google link job and SRV4 cannot finish |
 
 ## 10. Pledge review of Gems, VIP and sales (flagged, not edited)
 
@@ -515,7 +524,7 @@ Prerequisites:
 1. Dec 31 Fold7 build accepted, with the T63/T66/T67/T69 evidence retained.
 2. Kaleb creates or confirms the Play Console account and the app record.
 3. **T82** Play Asset Delivery finished and verified with the native-4K content (#141 stays in the stack, dormant). The Play size warning stays accepted per Kaleb's earlier ruling.
-4. **Billing switch to `play`:** real Play Billing, SKUs with real prices, purchase tokens verified by the same server that runs the Dec 31 ledger (section 7b), restore and refund consistency. **Recommend moving the backend to Supabase Pro ($25/month) before any outside tester or the closed test:** the game requires a connection, so a pause would stop every player, and Supabase advises upgrading once users rely on a project (section 7c). Play listing and data-safety text must say the game is online-only. BILL1–BILL7 re-run in `play` mode on internal test accounts.
+4. **Billing switch to `play`:** real Play Billing, SKUs with real prices, purchase tokens verified by the same server that runs the Dec 31 ledger (section 7b), restore and refund consistency. **Supabase Pro ($25/month) before any outside tester or the closed test is a heads-up only (R-Z), not a decision:** the game requires a connection, so a pause would stop every player, and Supabase advises upgrading once users rely on a project (section 7c). Play listing and data-safety text must say the game is online-only. BILL1–BILL7 re-run in `play` mode on internal test accounts.
 5. **T83** Play Console vitals; **T81** internal-track upload.
 6. **T87** (Beacon drafts, Kaleb owns the account): app setup, data safety, target SDK, content rating, privacy policy, listing, review submission.
 7. **Closed test:** at least 12 testers opted in for 14 consecutive days. This clock cannot be compressed.
@@ -525,42 +534,38 @@ Prerequisites:
 
 ## 12. Resolved and open
 
-**Resolved:** late pets (R-B); Characters 2–4 and Midnight Man (R-C); Gems, VIP and sales stay as planned (R-D); target date and store scope (R-E, R-F, R-G). Rev 2's questions: **Q1** merge #142 as is (R-H); **Q2** Briar Vale in (R-I); **Q3** VIP list plus extras (R-J, section 10); **Q4** Fold7 and Flip7 (R-K); **Q5** no fallback, final art (R-L); **Q6** real servers, billing stubbed (R-M). Rev 3's questions: **Q7** Supabase approved (R-N); **Q8** Meshy cap and API (R-O); **Q9** full game on the cover screen (R-P); **Q10** replaced by the frame-rate bar (R-Q, R-R); **Q11** always online (R-S); **Q12** no new T-numbers (R-T). T16 fishing and the T24 dog stay as Compass planned: fishing placement and the dog's free, optional unlock level are set in the L11–50 data in week 1; pets never appear in a bill or exit.
+**Resolved:** late pets (R-B); Characters 2–4 and Midnight Man (R-C); Gems, VIP and sales stay as planned (R-D); target date and store scope (R-E, R-F, R-G). Rev 2's questions: **Q1** merge #142 as is (R-H); **Q2** Briar Vale in (R-I); **Q3** VIP list plus extras (R-J, section 10); **Q4** Fold7 and Flip7 (R-K); **Q5** no fallback, final art (R-L); **Q6** real servers, billing stubbed (R-M). Rev 3's questions: **Q7** Supabase approved, account Kaleb's own (R-N); **Q8** Meshy cap and API (R-O); **Q9** full game on the cover screen (R-P); **Q10** replaced by the frame-rate bar (R-Q, R-R); **Q11** always online (R-S); **Q12** no new T-numbers (R-T). Rev 4's questions: **Q13** server authority as read (R-V); **Q14** Google sign-in (R-W); **Q15** 60 gate, 120 target (R-X); **Q16** keep the 4K packs, nothing new above 2K (R-Y); **Q17** Pro as a heads-up (R-Z). Plus ChatGPT drafting the SQL (R-AA). T16 fishing and the T24 dog stay as Compass planned: fishing placement and the dog's free, optional unlock level are set in the L11–50 data in week 1; pets never appear in a bill or exit.
 
-**New questions for Kaleb:**
+**Open questions:** none.
 
-- **Q13 (what "server-authoritative" covers).** My reading (section 7c): the server owns what you own, time, progress checkpoints, saves and the offline claim, and checks the phone's play for plausibility; the phone runs the minute-to-minute simulation. A fully server-run simulation is a far larger job and would move the date by weeks. Confirm my reading.
-- **Q14 (moving a save between phones).** Anonymous Supabase accounts do not follow you to a new device. To move a save from the Fold7 to the Flip7, a player must link a sign-in. Which: an **email one-time code** (free; Supabase's built-in email sender is limited on the Free plan, Forge will check) or **Google sign-in** (free, but needs a Google Cloud OAuth setup that is a new account step for you to approve)? Default: email code.
-- **Q15 (120 fps: gate or target).** I read R-R as 60 fps minimum is the pass/fail gate and 120 is a measured target, not a gate. Right?
-- **Q16 (4K assets).** With 4K no longer the bar, do the dormant native-4K content packs (#141, T82) and any 4K textures stay in the Dec 31 build, or stop? Default: keep what exists, author nothing new above 2K, and let Forge report the size.
-- **Q17 (Pro plan timing, for money approval).** Supabase Pro is $25/month and removes the pause risk. I recommend it before any outside tester. You do not need to decide now; it is a 2027 spend unless a pause hurts December.
+**Kaleb-only step to schedule (not a question):** create the Google Cloud OAuth client on his account (R-W) by **Fri Dec 18**, using Forge's signing-key fingerprint. Nobody creates it for him.
 
 ## 13. Honest read on Dec 31
 
-Rev 4 adds always-online, full-game cover-screen play, tree fade and rubber taps, and replaces 4K/60 with a lighter frame-rate bar. Net, the queue grows, because the 4K saving is small beside what was added. The numbers that decide it:
-- **Codex:** 54 jobs and about 284 h, or 47 jobs and about 250 h if Anvil and Forge take the offload. Over Dec 5–31 that is **9.3 h a day (10.5 h with no offload)**, against 6.5–8 h in A2. At 8 h a day the queue ends about **Jan 5**; at 7 h about **Jan 9**; at 6.5 h about **Jan 12**.
-- **Loom:** about 27 models, 6 rigs and 50–60 clips to final, with a Meshy reserve of about 230 after the 180 already used.
-- **Backend:** the project is due Dec 7 and now every phone depends on it, so a pause or outage stops all testing.
+Rev 5 takes about 14 h of SQL off Codex (R-AA) and adds about 5 h for the Google link (R-W) plus a 4 h client job. The numbers that decide it:
+- **Codex:** 47 jobs and about **245 h** after the Anvil and Forge offload (54 jobs and 279 h before it; 56 jobs and 293 h across all lanes). Over Dec 5–31 that is **about 9.1 h a day**, against 6.5–8 h in A2. At 8 h a day the queue ends about **Jan 4**; at 7 h about **Jan 8**; at 6.5 h about **Jan 10**.
+- **Loom:** about 27 models, 6 rigs and 50–60 clips to final, with a Meshy reserve of about 230.
+- **Backend:** Kaleb's account exists; Forge's setup is due Dec 7, and every phone depends on it. Saves across phones also wait on Kaleb's Google OAuth client (S14).
 
 | Outcome on Dec 31 | My confidence |
 |---|---|
-| **The full bar:** every system on the real server and always online, L1–50 on both phones including the Flip7 cover screen, final art on everything, all critic scores, BILL and SRV green, 60 fps gate passed at native resolution on all four screens | **about 3%** (rev 3: 5%; rev 2: 10%) |
-| A forecast, not a plan: all systems on the real server and L1–50 playable on both phones, with some final-art approvals, critic scores, cover-screen polish and the 120 fps target still open | **about 20%** (rev 3: 30%; rev 2: 40%) |
+| **The full bar:** every system on the real server and always online, Google-linked saves across phones, L1–50 on both phones including the Flip7 cover screen, final art on everything, all critic scores, BILL and SRV green, the 60 fps gate passed at native resolution on all four screens | **about 4%** (rev 4: 3%; rev 3: 5%; rev 2: 10%) |
+| A forecast, not a plan: all systems on the real server and L1–50 playable on both phones, with some final-art approvals, critic scores, cover-screen polish and the 120 fps target still open | **about 22%** (rev 4: 20%; rev 3: 30%; rev 2: 40%) |
 
-**Slip date if the full bar slips: Feb 5 to Feb 26, 2027 (median about Feb 14).** Basis: Codex ends about Jan 5–12, then about two weeks of gates and fixes, with the late final-art batches and the two new playables running past mid-January. That is about five days later at the median than rev 3's Feb 1–19 (median Feb 9): about 30 more Codex hours, slightly offset by lighter frame-rate evidence than 4K. It is an estimate, not measured velocity.
+**Slip date if the full bar slips: Feb 3 to Feb 24, 2027 (median about Feb 12).** Basis: Codex ends about Jan 4–10, then about two weeks of gates and fixes, with the late final-art batches and the two new playables running past mid-January. About two days earlier at the median than rev 4 (Feb 5–26, median Feb 14), from about 5 net Codex hours saved. It is an estimate, not measured velocity.
 
-**What makes it slip, in order of likelihood:** Codex hours (S4), new scope or rework after phone testing (S10), Loom final approvals (S5), the backend going down or pausing (S1, S12), the Midnight Man and Briar Vale GLBs (S3), a screen missing 60 fps (S8) or the cover screen not being fully playable (S13), late gate failures (S11).
+**What makes it slip, in order of likelihood:** Codex hours (S4), new scope or rework after phone testing (S10), Loom final approvals (S5), the backend setup or a pause (S1, S12), the Midnight Man and Briar Vale GLBs (S3), a screen missing 60 fps (S8) or the cover screen not fully playable (S13), the Google OAuth client (S14), late gate failures (S11).
 
-**What would raise the odds, without breaking the pledge or a ruling:** a second Codex lane running at once (it would roughly halve path 1); ChatGPT/Dot drafting the SQL and server functions (about 14 h off Codex); answering Q15 as I read it so 120 fps stays a target; Forge delivering the backend by Dec 7 with the keep-alive running. Cutting scope is not on this list because every item is ruled in.
+**What would raise the odds, without breaking the pledge or a ruling:** a second Codex lane running at once (it would roughly halve path 1); Kaleb creating the Google OAuth client early; Forge delivering the backend by Dec 7 with the keep-alive running. Cutting scope is not on this list because every item is ruled in.
 
 ## 14. First jobs (re-ranked)
 
 **Codex, in priority order:**
 1. **Loader and save envelope.** From #142's head, load all 50 records from the #118 data; add `world_id`, local level and a cloud-ready save envelope (`save_version`, `updated_at`, `device_id`, `last_checkpoint_server_time`) with a migration. *Accept:* all 50 records load; schema rejection (14 cases) and Level 1 parity (692 checks) still pass; a v18 save migrates and reloads; a Level 10 replay still totals 353 bundles.
-2. **Backend foundation (moved up from third; account approved, R-N).** SQL migrations for players, saves, wallet, ledger, entitlements, events and `health` (one write, one read); row-level security that refuses client writes; anonymous sign-in; a server-time function; a `health_check()` function; one `BackendService` script over `HTTPRequest`. *Accept:* SRV1, SRV6 and the SRV8 health call pass against the real project; the client signs in on the Fold7 and the Flip7 and reads server time. If the project is not live when job 1 ends, the L11–50 template engine runs second instead.
+2. **Backend client and anonymous sign-in (reshaped; R-N, R-AA).** One `BackendService` script over `HTTPRequest`: anonymous sign-in, server time, the `health_check()` call, and hooks for the ledger functions, against the schema and server functions ChatGPT drafts and Forge applies (Codex no longer writes the SQL). About 4 h. *Accept:* SRV1, SRV6 and the SRV8 health call pass against Kaleb's project; the client signs in on the Fold7 and the Flip7 and reads server time. If the project or the first migrations are not live when job 1 ends, the L11–50 template engine runs second instead. The Google link is a later job (R-W), after Kaleb creates the OAuth client.
 3. **L11–50 template engine.** Multi-kind bills drawn from stock, offline production and daily goals from L11, storehouse offline cap 8 h → 12 h at L21, recipes (refinery, smelter, coal kiln, frame bench). *Accept:* `verify_world1_l11_l50.py` guards pass on the loaded data; a headless replay of L11–L20 matches the data bills; offline-cap and skip-dailies fixtures pass. (The offline claim itself becomes server-computed later, section 7c.)
 
-Why the swap: the server chain (foundation → ledger → store → LiveOps → cloud saves → connection manager → checkpoint validation) is about 14 jobs and 70 h, the longest single chain, and with always-online it gates every phone build. The templates gate content but not the backend. The store foundation stays fourth or later; the connection manager and frame-rate setting follow in week 2.
+Why backend second: the server chain (client → store → LiveOps → cloud saves → connection manager → checkpoint validation → Google link) is the longest single chain, and with always-online it gates every phone build. Rev 5 keeps the rev 4 order; only job 2's content changes (no SQL on Codex). The templates gate content but not the backend. The store foundation stays fourth or later; the connection manager and frame-rate setting follow in week 2.
 
 **ChatGPT/Dot, in priority order (unchanged from rev 3, with additions to job 3):**
 1. **Art-brief pack.** One brief per item: the 16 new models, 28 variants, icons, dog model/rig/10 clips, VIP extras art, resin tap assembly at 1.0–1.2 m, with references, belt and 1.90 m scale, reuse source, priority and a **Meshy credit line** per item (2K textures). *Accept:* covers the 42 entries plus pump, refinery, dog, icons and extras; Loom confirms it is buildable; the credit lines total at or under section 6.
@@ -569,7 +574,7 @@ Why the swap: the server chain (foundation → ledger → store → LiveOps → 
 
 ## 15. Top risks
 
-- **R1. The Codex queue.** 9.3–10.5 h a day needed, one job at a time, no slack (section 9).
+- **R1. The Codex queue.** About 9.1 h a day needed (10.3 h with no offload), one job at a time, no slack (section 9).
 - **R2. Final art with no fallback.** About 27 models, 6 rigs and 50–60 clips to final approval inside four weeks, with a thin Meshy reserve (about 230).
 - **R3. Backend dependence.** The game requires a connection, so a paused or failed free project stops all play. Keep-alive is a workaround, not a guarantee (section 7c); Pro is the real fix.
 - **R4. Four screens.** A 60 fps gate on four screens, a full-game cover screen, and fold and flip transitions in mid-play.
@@ -578,5 +583,5 @@ Why the swap: the server chain (foundation → ledger → store → LiveOps → 
 - **R7. Cut-list drift.** The runtime has `field_camp_dock.gd` and a truck "redock" QA fixture (`qa_0107_issue05_truck_redock.gd`) while the cut list says no truck dock. Forge should confirm it is the garage door and not the cut dock before L27.
 - **R8. Pledge wording.** `GAMEPLAY_DEPTH_STANDARD.md:109` stays a real conflict on paper until the perk list and the BILL tests make it moot (section 10).
 - **R9. Public repo.** The backend adds secrets; only the public key may ever be committed (SRV6).
-- **R10. Account linking.** Saves do not move between phones until Q14 is answered and built.
+- **R10. Account linking.** Saves move between phones only after Kaleb creates the Google OAuth client (R-W, S14) and the link job lands.
 
