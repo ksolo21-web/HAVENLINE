@@ -152,7 +152,9 @@ def main():
 
     for name in MODULES:
         sizes[name]["bundletool_download_bytes"] = estimates[name]
+    signed_bytes = bundle.stat().st_size
     payload = {"commit": sha, "device": ABI_SPEC, "base_download_cap_bytes": CAP, "modules": sizes,
+               "signed_aab_file_bytes": signed_bytes,
                "bundletool_install_time_download_bytes": install,
                "base_below_download_cap": max(base["max"], repeat_base["max"]) < CAP,
                "base_repeatability": repeatability, "install_time_sparse_manifest_verified": install_time_resources,
@@ -163,7 +165,7 @@ def main():
              "| --- | ---: | ---: | ---: | ---: |"]
     for name, entry in sizes.items():
         lines.append(f"| `{name}` | {entry['aab_payload_bytes']:,} | {entry['aab_compressed_bytes']:,} | {estimates[name]['max']:,} | {AUDIT[name]:,} |")
-    lines.extend(["", "Each pack download is the change in the bundletool result after adding that pack to `base`.",
+    lines.extend(["", f"The signed AAB file is {signed_bytes:,} bytes.", "Each pack download is the change in the bundletool result after adding that pack to `base`.",
                   f"Bundletool install-time estimate is {install['max']:,} bytes at the high bound.",
                   f"The base estimate is {base['max']:,} bytes against the 200,000,000-byte cap.",
                   f"Independent APK signing on the same AAB measured {repeat_base['max']:,} bytes.",
