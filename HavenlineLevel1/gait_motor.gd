@@ -62,6 +62,12 @@ var upper_arms: Array[int] = []
 var forearms: Array[int] = []
 var glove_chains: Array = []
 var field_arm_weight := 0.0
+const IDLE_GLOVE_WIDTH := 0.55
+var arm_pose_owners: Array = []
+func work_pose_active() -> bool:
+	for owner in arm_pose_owners:
+		if is_instance_valid(owner) and not owner.original_rotations.is_empty(): return true
+	return false
 var last_travel_speed := 0.0
 var recoil_height_offset := 0.0
 var tilting_for_hit := false
@@ -828,8 +834,16 @@ func _settle_support() -> void:
 			var close := clampf(angle-deg_to_rad(25.+4.*hip_level),0.,deg_to_rad(22.))*field_arm_weight
 			arm.basis=Basis(forward,-sign_x*close)*arm.basis
 			preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton,upper_arms[side],arm.basis)
+	# Coat A idle: the 0.416 m wrist envelope was fitted to the short explorer. At rest it holds the tall
+	# Coat A arms out to either side. Ease it back to the authored Idle clip while standing still.
+	var idle_relax:=1.-smoothstep(.02,.30,absf(last_travel_speed))
+	if not special.is_empty() or bridge: idle_relax=0.
+	# Only while no work action (chop, mine, carry, ...) is posing these arms: work poses and the
+	# T06 recovery checks keep the original 0.416 m wrist envelope.
+	if work_pose_active(): idle_relax=0.
+	var glove_width:=lerpf(1.0,IDLE_GLOVE_WIDTH,idle_relax)
 	for chain: Array in glove_chains:
-		preload("res://field_glove_clearance.gd").solve(skeleton,contact_world.actor,chain,1.0,0.0,false)
+		preload("res://field_glove_clearance.gd").solve(skeleton,contact_world.actor,chain,glove_width,0.0,false)
 	var authored_flat := special.is_empty() and not bridge and not floor_pending and launch_remaining <= 0. and ground_grade.is_zero_approx()
 	if not authored_flat: stance_vertices.fill(-1)
 	# IK repositions and rotates the legs. Preserve the sampled local scales:
