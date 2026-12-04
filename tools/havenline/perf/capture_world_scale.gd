@@ -74,6 +74,7 @@ func run() -> void:
 	evidence["opening_draw_calls"] = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	if "--measure-overdraw" in args:
 		evidence["opening_pine_overdraw"] = await pine_overdraw()
+		evidence["opening_pine_after_depth"] = await pine_overdraw(true)
 	if "--opening-only" in args:
 		write_evidence("scene-measurements.json")
 		await Session.drain_field_audio(self, game)
@@ -93,6 +94,10 @@ func run() -> void:
 	check(game.camp_active and game.field_env.perimeter_stage > 0 and game.field_env.palisades.visible and game.depot.house.tier > 0, "native purchases revealed the camp and storehouse")
 	evidence["revealed_poses"] = poses()
 	await save_image("revealed-camp")
+	game.set_zoom_ratio(2.0)
+	check(is_equal_approx(game.camera.size, 6.5), "native twofold pinch uses size 6.5")
+	await save_image("revealed-camp-pinch")
+	game.set_zoom_ratio(1.0)
 	evidence["walker_clearance"] = walk_clearance()
 	evidence["service_clearance"] = service_clearance()
 	if "--scale-candidate" in args or "--compare-cutaway" in args:
@@ -209,13 +214,14 @@ func save_image(label: String) -> void:
 		"capture native viewport for " + label)
 
 
-func pine_overdraw() -> Dictionary:
-	# An additive pass counts front-facing pine fragments before depth
-	# rejection. This is foliage depth complexity at the native camera,
-	# independent of driver early-Z, shadow passes and the rest of the scene.
+func pine_overdraw(with_depth_pass := false) -> Dictionary:
+	# Report geometric depth complexity and, separately, the fragments
+	# that survive the shipping pine depth pass. The latter is an upper
+	# bound on lit pine fragments before ordinary opaque scene depth tests.
 	var size := root.get_texture().get_image().get_size()
 	var count_view := SubViewport.new()
 	count_view.size = size
+	count_view.mesh_lod_threshold = root.mesh_lod_threshold
 	count_view.own_world_3d = true
 	count_view.use_hdr_2d = true
 	count_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -237,6 +243,8 @@ void fragment() {
 	ALPHA = 1.0;
 }
 """
+	if with_depth_pass:
+		shader.code = shader.code.replace("depth_test_disabled", "depth_draw_never")
 	var counter := ShaderMaterial.new()
 	counter.shader = shader
 	# Calibrate additive alpha in the floating-point framebuffer.
@@ -257,9 +265,23 @@ void fragment() {
 	count_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	var two := count_view.get_texture().get_image().get_pixelv(pixel).a - background
+	check(one == 1.0 and two == 2.0, "calibrate additive pine fragment count")
+	if with_depth_pass:
+		var occluder := card.duplicate() as MeshInstance3D
+		var opaque := StandardMaterial3D.new()
+		opaque.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		opaque.albedo_color = Color.BLACK
+		opaque.render_priority = -110
+		occluder.material_override = opaque
+		count_view.add_child(occluder)
+		occluder.global_position += view.global_basis.z * .25
+		count_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		var hidden := count_view.get_texture().get_image().get_pixelv(pixel).a - background
+		check(hidden == 0.0, "calibrate opaque depth rejection before counting pine fragments")
+		occluder.hide()
 	card.hide()
 	second.hide()
-	check(one == 1.0 and two == 2.0, "calibrate additive pine fragment count")
 
 	var instances := {}
 	for row: Dictionary in game.forest.records:
@@ -267,9 +289,22 @@ void fragment() {
 		if is_instance_valid(row.source): instances[row.source] = true
 	for tree in game.trees:
 		if is_instance_valid(tree): instances[tree] = true
+	# Earlier Low uses an alternate batch that isn't attached to a forest
+	# record. Include every visible authored batch in either audit mode.
+	for grove in game.get_node("PeripheralSnowForest").get_children():
+		if grove is MultiMeshInstance3D: instances[grove] = true
+	var depth_batches := 0
 	for node: Node3D in instances:
 		if not node.is_visible_in_tree(): continue
 		if node is MultiMeshInstance3D:
+			if with_depth_pass and node.has_meta("pine_depth_mesh"):
+				var depth := MultiMeshInstance3D.new()
+				depth.multimesh = node.get_meta("pine_depth_mesh")
+				depth.lod_bias = node.lod_bias
+				depth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				count_view.add_child(depth)
+				depth.global_transform = node.global_transform
+				depth_batches += 1
 			add_pine_counter(count_view, node, counter)
 		else:
 			for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
@@ -292,7 +327,8 @@ void fragment() {
 			if value >= 2048: saturated += 1
 	count_view.queue_free()
 	check(covered > 0 and saturated == 0, "measured unsaturated pine depth complexity")
-	return {"metric": "front-facing pine fragments before depth rejection",
+	var stage := "after the forest depth pass" if with_depth_pass else "before depth rejection"
+	return {"metric": "front-facing pine fragments " + stage, "depth_batches": depth_batches,
 		"resolution": [size.x, size.y], "covered_px": covered,
 		"mean_fragments_per_screen_px": float(passes) / (size.x * size.y),
 		"mean_fragments_per_covered_px": float(passes) / maxi(covered, 1),

@@ -10,6 +10,11 @@ REQUIRED_ROUNDS = {
     "W1-L01/High/cover", "W1-L01/High/inner",
     "W1-L01/Ultra/cover", "W1-L01/Ultra/inner",
     "W1-L02/Low/inner", "W1-L04/Ultra/inner", "W1-L08/Ultra/cover",
+    # Process and physics failures on b21dad0b.
+    "W1-L02/High/inner", "W1-L03/Low/inner", "W1-L04/High/inner",
+    "W1-L06/Low/cover", "W1-L06/Ultra/inner", "W1-L07/Low/cover", "W1-L10/Low/inner",
+    # The three passing cells with the largest paired p95 increases on b21dad0b.
+    "W1-L05/High/inner", "W1-L05/High/cover", "W1-L06/High/inner",
 }
 BUDGET = HERE / "perf_budget.json"
 

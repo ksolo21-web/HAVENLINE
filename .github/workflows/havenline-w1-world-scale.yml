@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         if: github.event.pull_request.number == 147
         with:
-          ref: ff61be79adac83aa9dad35c13a66f770f466763d
+          ref: b21dad0b8d92e7b663b96dbd8f3ceb79d0e9a53e
           persist-credentials: false
           path: previous
           sparse-checkout: HavenlineLevel1
@@ -114,6 +114,7 @@ jobs:
         env:
           BASE_REVISION: ${{ github.event.pull_request.base.sha }}
           CANDIDATE_REVISION: ${{ github.event.pull_request.head.sha }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
         run: |
           python3 - <<'PY'
           import json
@@ -178,6 +179,15 @@ jobs:
           nearby = {label: item for label, item in visibility.items() if item["nearby"]}
           if len(nearby) < 20 or any(item["visible_fraction"] < .50 for item in nearby.values()):
               failures.append("Normal rendered silhouettes missed coverage or the 50% nearby gate")
+          if os.environ["PULL_REQUEST"] == "147":
+              previous_nearby = {label for label, item in previous_visibility.items() if item["nearby"]}
+              if len(previous_nearby) != 31 or set(nearby) != previous_nearby:
+                  failures.append("The 31 existing close-range cutaway cases did not all run")
+              if candidate["opening_draw_calls"] > 520:
+                  failures.append("Native opening exceeded 520 draw calls")
+              depth = candidate["opening_pine_after_depth"]
+              if not depth["depth_batches"] or depth["mean_fragments_per_screen_px"] > 1.5:
+                  failures.append("More than 1.5 pine fragments per pixel remained after the depth pass")
 
           result = {
               "base": os.environ["BASE_REVISION"], "candidate": os.environ["CANDIDATE_REVISION"],
@@ -193,8 +203,14 @@ jobs:
                                      "candidate": candidate["opening_draw_calls"]},
               "opening_pine_overdraw": {"base": baseline["opening_pine_overdraw"],
                                         "candidate": candidate["opening_pine_overdraw"]},
+              "opening_pine_after_depth": {"base": baseline["opening_pine_after_depth"],
+                                           "candidate": candidate["opening_pine_after_depth"]},
               "failures": failures,
           }
+          if previous_record.is_file():
+              result["opening_draw_calls"]["previous"] = previous["opening_draw_calls"]
+              result["opening_pine_overdraw"]["previous"] = previous["opening_pine_overdraw"]
+              result["opening_pine_after_depth"]["previous"] = previous["opening_pine_after_depth"]
           (root / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
           print(json.dumps(result, indent=2))
           PY

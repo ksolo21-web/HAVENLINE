@@ -39,6 +39,7 @@ jobs:
             tools/havenline/perf
       - &install
         name: Install SHA-512 verified Godot 4.7.2 and software GL
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
