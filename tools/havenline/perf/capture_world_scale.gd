@@ -62,6 +62,7 @@ func run() -> void:
 	evidence["renderer"] = RenderingServer.get_video_adapter_name()
 	evidence["camera_size"] = game.camera.size
 	evidence["opening_poses"] = poses()
+	evidence["forest_placements"] = forest_placements()
 	await save_image("opening")
 	evidence["opening_draw_calls"] = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	if "--measure-overdraw" in args:
@@ -182,6 +183,16 @@ func poses() -> Dictionary:
 		points["receiver:" + id] = [str(at.origin), str(at.basis)]
 	return {"poses": points, "walls": game.layout.walls_xz.duplicate(true),
 		"court": game.layout.camp_rect_xz.duplicate(), "gates": game.layout.gates.duplicate(true)}
+
+
+func forest_placements() -> Array[String]:
+	var placements: Array[String] = []
+	for row: Dictionary in game.forest.records:
+		var at: Transform3D = row.transform
+		var height: float = game.field_env.pine_shapes[row.variant].y * at.basis.get_scale().y
+		placements.append("%s %s variant %d %.3f m" % [row.id, str(at.origin), row.variant, height])
+	placements.sort()
+	return placements
 
 
 func save_image(label: String) -> void:

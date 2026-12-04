@@ -17,7 +17,7 @@ concurrency:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -160,9 +160,13 @@ jobs:
           visibility = candidate["occlusion"]
           previous_record = root / "previous/scene-measurements.json"
           previous_visibility = {}
+          forest_placements_unchanged = None
           if previous_record.is_file():
               previous = json.loads(previous_record.read_text())
               previous_visibility = previous["occlusion"]
+              forest_placements_unchanged = previous["forest_placements"] == candidate["forest_placements"]
+              if not forest_placements_unchanged:
+                  failures.append("The authored pine placements or heights changed")
               for label in ("left-rescue-pad", "left-working"):
                   assert previous_visibility[label]["feet"] == visibility[label]["feet"]
                   assert previous_visibility[label]["camera"] == visibility[label]["camera"]
@@ -177,6 +181,7 @@ jobs:
           result = {
               "base": os.environ["BASE_REVISION"], "candidate": os.environ["CANDIDATE_REVISION"],
               "poses_unchanged": poses_unchanged, "belt_poses_unchanged": belt_poses_unchanged,
+              "forest_placements_unchanged": forest_placements_unchanged,
               "visibility": visibility, "previous_visibility": previous_visibility, "paths": routes,
               "trunk_footprint": {"shared_ids": len(ratios), "widest_id": widest,
                                   "measured_max_radius_ratio": ratios[widest],

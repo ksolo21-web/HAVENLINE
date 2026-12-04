@@ -100,7 +100,8 @@ def aggregate(artifacts, output):
         ]
         row = {
             "cell": key, "paired_rounds": len(measurements),
-            "median_p95_delta_pct": round(median_delta, 3), "p95_sign_agrees": consistent,
+            "median_p95_delta_pct": round(median_delta, 3),
+            "p95_sign_agrees": consistent if require_repeats and complete else "",
             "above_budget_and_worse": " ".join(worse),
             "passes": complete and not worse and consistent and (not opening_l1(key) or median_delta <= 10.0),
         }
@@ -113,7 +114,7 @@ def aggregate(artifacts, output):
                 "base_p95_ms": samples["wall_p95_ms"]["base"], "head_p95_ms": samples["wall_p95_ms"]["head"],
                 "base_draw_calls": samples["draw_calls"]["base"], "head_draw_calls": samples["draw_calls"]["head"],
                 "p95_delta_pct": round(p95_delta(samples), 3), "median_p95_delta_pct": round(median_delta, 3),
-                "sign_agrees": consistent,
+                "sign_agrees": consistent if complete else "",
             } for i, samples in enumerate(measurements, 1))
 
     output.mkdir(parents=True, exist_ok=True)
