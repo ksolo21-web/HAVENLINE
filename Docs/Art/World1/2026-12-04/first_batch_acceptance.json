@@ -1,0 +1,99 @@
+{
+  "schema": "havenline-first-batch-acceptance-v1",
+  "date": "2026-12-04",
+  "scope": "Static 2D concept references only",
+  "required_score": ">9.0 with all mandatory checks; stronger inherited reference gate >=9.9 preserved",
+  "document": {
+    "status": "pass",
+    "score": 10.0,
+    "sha256": "584949afafad644e547840f8518e2d0fff840cefc38023feb5db9efee892354e",
+    "report": "document-review-r1.md"
+  },
+  "concepts": [
+    {
+      "id": "smokehouse",
+      "name": "Smokehouse",
+      "attempt": "smokehouse-r6",
+      "path": "concepts/attempts/smokehouse-r6.png",
+      "sha256": "f7c35bffcdf2e071e25b7439cf187266d175268382863750bf7a2cea0971fc64",
+      "status": "pass",
+      "scores": {
+        "independent_critic": 10.0,
+        "visual_critic": 10.0
+      },
+      "checks": {
+        "four_cardinal_views": true,
+        "full_framing": true,
+        "correct_labels": true,
+        "orthographic_elevations": true,
+        "consistent_projected_geometry": true,
+        "consistent_repeated_details": true,
+        "source_supported_identity_and_palette": true,
+        "neutral_background_no_external_cast_shadow": true,
+        "actual_view_and_detail_review": true
+      }
+    },
+    {
+      "id": "woodshed",
+      "name": "Woodshed",
+      "attempt": "woodshed-r5",
+      "path": "concepts/attempts/woodshed-r5.png",
+      "sha256": "bad11417c83f370c97f090abcabb65f6a0eddfadc7fd5f6ce7b0bfceaccc2d2c",
+      "status": "pass",
+      "scores": {
+        "independent_critic": 10.0,
+        "visual_critic": 10.0
+      },
+      "checks": {
+        "four_cardinal_views": true,
+        "full_framing": true,
+        "correct_labels": true,
+        "orthographic_elevations": true,
+        "consistent_projected_geometry": true,
+        "consistent_repeated_details": true,
+        "source_supported_identity_and_palette": true,
+        "neutral_background_no_external_cast_shadow": true,
+        "actual_view_and_detail_review": true
+      }
+    },
+    {
+      "id": "survivor_4_cabin",
+      "name": "Crew Cabin — Survivor 4",
+      "attempt": "crew-cabin-r4",
+      "path": "concepts/attempts/crew-cabin-r4.png",
+      "sha256": "2503d976c2571c58c205650f52df2b581ca48a1225508f9f6cf50d7cafd2ece1",
+      "status": "pass",
+      "scores": {
+        "independent_critic": 10.0,
+        "visual_critic": 10.0
+      },
+      "checks": {
+        "four_cardinal_views": true,
+        "full_framing": true,
+        "correct_labels": true,
+        "orthographic_elevations": true,
+        "consistent_projected_geometry": true,
+        "consistent_repeated_details": true,
+        "source_supported_identity_and_palette": true,
+        "neutral_background_no_external_cast_shadow": true,
+        "actual_view_and_detail_review": true
+      }
+    }
+  ],
+  "unverified_future_integration": [
+    "native 3D mesh",
+    "metric dimensions",
+    "PBR maps",
+    "humanoid rigs and sockets",
+    "animation cycles and contacts",
+    "game engine import/performance"
+  ],
+  "review_reports": [
+    "reviews/first-batch-final-review.md",
+    "reviews/visual_critic/first-batch-final-review.md"
+  ],
+  "next_batch": [
+    "S01",
+    "S02"
+  ]
+}
