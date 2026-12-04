@@ -863,15 +863,17 @@ func flat_label(parent: Node3D, at: Vector3, px: float) -> Label3D:
 
 
 
+const PlotCostLabel = preload("res://plot_cost_label.gd")
+
 func cost_row(parent: Node3D, kinds: Array, z: float) -> Node3D:
 	var row: = Node3D.new()
 	row.position = Vector3(0, 0.009, z)
 	parent.add_child(row)
-	for i in kinds.size():
-		var kind: String = kinds[i]
-		var center: = (i - (kinds.size() - 1) * 0.5) * 0.88
+	for kind: String in kinds:
 		var icon: = Sprite3D.new()
+		icon.name = kind + "_icon"
 		icon.axis = Vector3.AXIS_Y
+		icon.centered = true
 		if kind in ["planks", "blocks"]:
 			const Atlas = preload("res://assets/field_ui/camp_goods.png")
 			var glyph: = AtlasTexture.new()
@@ -883,12 +885,13 @@ func cost_row(parent: Node3D, kinds: Array, z: float) -> Node3D:
 		else:
 			icon.texture = preload("res://field_hud.gd").MATERIAL_ICONS.get(kind)
 		icon.pixel_size = 0.0046
-		icon.position.x = center - 0.17
 		icon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		row.add_child(icon)
-		var number: = flat_label(row, Vector3(center + 0.21, 0, 0), 0.0092)
+		var number: = flat_label(row, Vector3.ZERO, 0.0092)
 		number.modulate = Color.WHITE
 		number.name = kind
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	PlotCostLabel.reflow(row)
 	return row
 
 func show_costs(row: Node3D, due: Dictionary) -> void :
@@ -897,6 +900,7 @@ func show_costs(row: Node3D, due: Dictionary) -> void :
 		if number:
 			var units: int = int(due[kind]) if Progress.Kinds.form(kind) in ["piece", "unit"] else Progress.units(due[kind])
 			number.text = str(units) if preload("res://field_hud.gd").MATERIAL_ICONS.has(kind) or kind in ["planks", "blocks"] else "%d %s" % [units, Progress.Kinds.label(kind).to_lower()]
+	PlotCostLabel.reflow(row)
 
 func install_payment(anchor: Node3D, upgrade: bool) -> void :
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DONOR + "build_inlay.json"))
