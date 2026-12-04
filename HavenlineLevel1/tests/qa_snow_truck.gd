@@ -250,6 +250,14 @@ func run() -> void:
 		field.inventory.complete(Garage) and field.inventory.complete(Truck)
 		and field.inventory.paid[Garage] == GARAGE_BILL and field.inventory.paid[Truck] == TRUCK_BILL)
 	_assert("canonical Level 27 full ownership survives reload",read_campaign(field.inventory.snapshot()) != null)
+	if "--pack-owner-fixture" in OS.get_cmdline_user_args():
+		var owner := field.inventory.snapshot() as Dictionary
+		owner.settlement.vehicle.hp = 40
+		var fixture := FileAccess.open(field.field_save.directory.path_join("pack-owner.json"), FileAccess.WRITE)
+		_assert("write the earned owner fixture for the offline pack boot", fixture != null and read_campaign(owner) != null)
+		if fixture:
+			fixture.store_string(JSON.stringify(owner))
+			fixture.close()
 	var later: Dictionary = field.inventory.snapshot()
 	later.settlement.level = 28
 	var reopened := read_campaign(later)

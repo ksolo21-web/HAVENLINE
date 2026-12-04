@@ -41,24 +41,45 @@ def bounds(table):
     return {key.lower(): int(rows[0][key]) for key in ("MIN", "MAX")}
 
 
+def guarded_env(profile):
+    (profile / "L1-DISPOSABLE").write_text("HAVENLINE-ALFRED-V3-DISPOSABLE\n")
+    return {"PATH": os.environ["PATH"], "HOME": str(profile), "XDG_CONFIG_HOME": str(profile / "config"),
+            "XDG_DATA_HOME": str(profile / "data"), "XDG_CACHE_HOME": str(profile / "cache")}
+
+
+def earned_owner_fixture(private):
+    project = private / "source" / "HavenlineLevel1"
+    with tempfile.TemporaryDirectory(prefix="havenline-l1-v3-pad-fixture-", dir="/tmp") as temporary:
+        profile = Path(temporary)
+        args = ["godot", "--headless", "--audio-driver", "Dummy", "--fixed-fps", "60",
+                "--path", str(project), "--script", "res://tests/qa_snow_truck.gd", "--",
+                f"--l1-disposable-profile={profile}", "--lifecycle-fixture", "--pack-owner-fixture"]
+        capture("Earned Level 27 vehicle fixture", args, strict_engine=True, cwd=profile, env=guarded_env(profile))
+        source = profile / "pack-owner.json"
+        if not source.is_file():
+            raise ValueError("Vehicle QA did not produce its earned owner fixture")
+        owner = private / "pack-owner.json"
+        owner.write_bytes(source.read_bytes())
+        return owner
+
+
 def verify_boots(private, reports):
-    for tag, owned in (("offline", False), ("saved-owner", True)):
+    owner = earned_owner_fixture(private)
+    cases = (("offline", []), ("retired-owner", ["--legacy-owner"]),
+             ("saved-owner", [f"--owner-snapshot={owner}"]))
+    for tag, options in cases:
         with tempfile.TemporaryDirectory(prefix="havenline-l1-v3-pad-", dir="/tmp") as profile:
             profile = Path(profile)
-            (profile / "L1-DISPOSABLE").write_text("HAVENLINE-ALFRED-V3-DISPOSABLE\n")
-            isolated = {"PATH": os.environ["PATH"], "HOME": str(profile), "XDG_CONFIG_HOME": str(profile / "config"),
-                        "XDG_DATA_HOME": str(profile / "data"), "XDG_CACHE_HOME": str(profile / "cache")}
             probe = Path(__file__).with_name("qa_asset_packs.gd").resolve()
             args = ["godot", "--headless", "--audio-driver", "Dummy", "--fixed-fps", "60", "--main-pack",
-                    str(private / "offline.pck"), "--script", str(probe), "--", f"--l1-disposable-profile={profile}"]
-            if owned:
-                args.append("--owned")
-            logs = capture(f"Headless pack boot {tag}", args, strict_engine=True, cwd=profile, env=isolated)
+                    str(private / "offline.pck"), "--script", str(probe), "--",
+                    f"--l1-disposable-profile={profile}", *options]
+            logs = capture(f"Headless pack boot {tag}", args, strict_engine=True, cwd=profile, env=guarded_env(profile))
             receipt = next((line.split(" ", 1)[1] for line in logs.splitlines() if line.startswith("PAD_OFFLINE ")), "")
             if not receipt:
                 raise ValueError(f"Pack boot lacked its {tag} receipt")
             (reports / f"pack-boot-{tag}.json").write_text(receipt + "\n")
-    print("Verified both offline pack boots.")
+    print("Verified fresh, retired-owner and earned-owner offline pack boots.")
 
 
 def verify_install_time(archive):
