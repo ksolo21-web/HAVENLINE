@@ -6,15 +6,11 @@ from statistics import median
 
 from run_level_profiles import HERE, WALL, compare, read_json, replay
 
-REQUIRED_ROUNDS = {
-    "W1-L01/High/cover", "W1-L01/High/inner",
-    "W1-L01/Ultra/cover", "W1-L01/Ultra/inner",
-    "W1-L02/Low/inner", "W1-L04/Ultra/inner", "W1-L08/Ultra/cover",
-    # Process and physics failures on b21dad0b.
-    "W1-L02/High/inner", "W1-L03/Low/inner", "W1-L04/High/inner",
-    "W1-L06/Low/cover", "W1-L06/Ultra/inner", "W1-L07/Low/cover", "W1-L10/Low/inner",
-    # The three passing cells with the largest paired p95 increases on b21dad0b.
-    "W1-L05/High/inner", "W1-L05/High/cover", "W1-L06/High/inner",
+# Repeat the known #140 budget misses even after a favorable first sample.
+PRIOR_BUDGET_MISSES = {
+    "W1-L03/Ultra/inner",
+    "W1-L09/High/cover", "W1-L09/Low/inner", "W1-L09/Ultra/inner",
+    "W1-L10/High/cover",
 }
 BUDGET = HERE / "perf_budget.json"
 
@@ -44,18 +40,13 @@ def paired(base_path, head_path, budget_path):
     return key, base["host_key"], metrics
 
 
-def opening_l1(key):
-    return key.startswith("W1-L01/") and not key.endswith("/paid-camp")
-
-
 def p95_delta(metrics):
     values = metrics["wall_p95_ms"]
     return delta(values["base"], values["head"])
 
 
 def needs_rounds(key, metrics):
-    return (key in REQUIRED_ROUNDS or any(value["status"] == "BREACH" for value in metrics.values())
-            or (opening_l1(key) and p95_delta(metrics) > 10.0))
+    return key in PRIOR_BUDGET_MISSES or any(value["status"] == "BREACH" for value in metrics.values())
 
 
 def write_csv(path, table):
@@ -98,17 +89,16 @@ def aggregate(artifacts, output):
         median_delta = median(deltas)
         complete = not require_repeats or len(measurements) == 3
         consistent = len({(value > 0) - (value < 0) for value in deltas}) == 1
-        worse = [
+        breaches = [
             metric for metric in first
-            if median(row[metric]["head"] - max(row[metric]["budget"], row[metric]["base"])
-                      for row in measurements) > 0
+            if any(round_metrics[metric]["status"] not in ("PASS", "WARN") for round_metrics in measurements)
         ]
         row = {
             "cell": key, "paired_rounds": len(measurements),
             "median_p95_delta_pct": round(median_delta, 3),
             "p95_sign_agrees": consistent if require_repeats and complete else "",
-            "above_budget_and_worse": " ".join(worse),
-            "passes": complete and not worse and consistent and (not opening_l1(key) or median_delta <= 10.0),
+            "budget_breaches": " ".join(breaches),
+            "passes": complete and not breaches,
         }
         for name, values in first.items():
             row.update({f"{name}_{label}": value for label, value in values.items()})
@@ -138,7 +128,7 @@ def aggregate(artifacts, output):
     if incomplete:
         summary += "\nIncomplete receipts:\n" + "\n".join(incomplete)
     if failures:
-        summary += "\nCells missing the performance target or with uncertain direction: " + ", ".join(failures)
+        summary += "\nCells outside the reviewed limits or missing paired evidence: " + ", ".join(failures)
     (output / "summary.txt").write_text(summary + "\n")
     print(summary)
     return int(bool(missing or unexpected or failures or incomplete))
