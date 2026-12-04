@@ -35,6 +35,8 @@ T13 may consume only the fields authorized by `T12_CONSUMER_BINDING.json`:
 
 T12 remains the source of progression context. T13 must not require T12 to calculate difficulty, spawn pressure, enemy tuning, adaptive challenge decisions, or payer-related state.
 
+For the current World 1 scope, `current_level_id` is a local level from 1 through 50 on that world's identity (`world_id` plus local level), per PR #152. This blueprint does not assign challenge-band numbers.
+
 ### 3.2 T13-owned performance window
 
 The runtime implementation should normalize gameplay observations into a deterministic, bounded `PerformanceWindow` owned by T13. The concrete event adapters are rebound at activation; the internal normalized shape should contain only gameplay-performance facts needed for challenge decisions, such as:
@@ -188,3 +190,6 @@ T13 is not complete merely because a difficulty number changes. Completion requi
 - required C2/C3/C4/C6/C7 critic evidence is exact-source;
 - every mandatory reviewed dimension is strictly greater than 9.0 unrounded, target 10/10;
 - zero unresolved mandatory defects.
+
+## Changelog
+- 2026-12-04: Recorded the World 1 local level span (1–50) on the T12 context T13 may read. Follows PR #152. The prepared `HavenlineGodot/` paths in section 2 were left in place: both `HavenlineGodot/` and `HavenlineLevel1/` exist on the #147 base, and the planned T13 filenames are not present at a one-to-one live path.

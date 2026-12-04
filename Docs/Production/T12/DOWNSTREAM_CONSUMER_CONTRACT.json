@@ -26,28 +26,34 @@
       "boundary": "T12 supplies stable IDs and deterministic component-local state; T14 owns global persistence/versioning/migration."
     },
     "T32": {
-      "name": "Opening-region/loop integration owner",
+      "name": "World 1 Frozen Home Camp owner",
       "may_read": ["current_level_id", "unlockable_level_ids", "current_region_band_id", "progression_intents"],
       "owned_band": "band_opening_frozen",
-      "owned_levels": [1,10],
-      "boundary": "T12 owns topology/hooks only; T32 authors/integrates the opening region and its concrete gameplay/content."
+      "world_index": 1,
+      "owned_levels": [1, 50],
+      "level_scope": "local",
+      "historical_global_levels": [1, 10],
+      "boundary": "T12 owns topology/hooks only; T32 authors/integrates World 1 local levels 1–50. The earlier global opening band 1–10 is historical, not the current world range."
     },
-    "T44": {"name":"Forest region owner","owned_band":"band_forest","owned_levels":[11,20],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T44 authors forest content."},
-    "T45": {"name":"Desert region owner","owned_band":"band_desert","owned_levels":[21,30],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T45 authors desert content."},
-    "T46": {"name":"Underwater region owner","owned_band":"band_underwater","owned_levels":[31,40],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T46 authors underwater content."},
-    "T47": {"name":"Sky region owner","owned_band":"band_sky","owned_levels":[41,50],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T47 authors sky content."},
-    "T48": {"name":"Volcanic region owner","owned_band":"band_volcanic","owned_levels":[51,60],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T48 authors volcanic content."},
-    "T49": {"name":"Swamp region owner","owned_band":"band_swamp","owned_levels":[61,70],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T49 authors swamp content."},
-    "T50": {"name":"Ruins region owner","owned_band":"band_ruins","owned_levels":[71,80],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T50 authors ruins content."},
-    "T51": {"name":"Underground region owner","owned_band":"band_underground","owned_levels":[81,90],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T51 authors underground content."},
-    "T52": {"name":"Alien region owner","owned_band":"band_alien","owned_levels":[91,100],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T52 authors alien content."},
+    "T44": {"name":"World 2 Forest and Lakeshore owner","owned_band":"band_forest","world_index":2,"owned_levels":[1,50],"level_scope":"local","historical_global_levels":[11,20],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T44 authors World 2 forest content on local levels 1–50. Earlier global 11–20 is historical, not the current world range."},
+    "T45": {"name":"World 3 Desert Canyons owner","owned_band":"band_desert","world_index":3,"owned_levels":[1,50],"level_scope":"local","historical_global_levels":[21,30],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T45 authors World 3 desert content on local levels 1–50. Earlier global 21–30 is historical, not the current world range."},
+    "T46": {"name":"World 4 Underwater Refuges owner","owned_band":"band_underwater","world_index":4,"owned_levels":[1,50],"level_scope":"local","historical_global_levels":[31,40],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T46 authors World 4 underwater content on local levels 1–50. Earlier global 31–40 is historical, not the current world range."},
+    "T47": {"name":"World 5 Sky Islands owner","owned_band":"band_sky","world_index":5,"owned_levels":[1,50],"level_scope":"local","historical_global_levels":[41,50],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T47 authors World 5 sky content on local levels 1–50. Earlier global 41–50 is historical, not the current world range."},
+    "T48": {"name":"World 6 Volcanic Forge owner","owned_band":"band_volcanic","world_index":6,"owned_levels":[1,50],"level_scope":"local","historical_global_levels":[51,60],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T48 authors World 6 volcanic content on local levels 1–50. Earlier global 51–60 is historical, not the current world range."},
+    "T49": {"name":"World 7 Swamp Boardwalks owner","owned_band":"band_swamp","world_index":7,"owned_levels":[1,50],"level_scope":"local","historical_global_levels":[61,70],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T49 authors World 7 swamp content on local levels 1–50. Earlier global 61–70 is historical, not the current world range."},
+    "T50": {"name":"World 8 Ruined Settlement owner","owned_band":"band_ruins","world_index":8,"owned_levels":[1,50],"level_scope":"local","historical_global_levels":[71,80],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T50 authors World 8 ruins content on local levels 1–50. Earlier global 71–80 is historical, not the current world range."},
+    "T51": {"name":"World 9 Underground Mines owner","owned_band":"band_underground","world_index":9,"owned_levels":[1,50],"level_scope":"local","historical_global_levels":[81,90],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T51 authors World 9 underground content on local levels 1–50. Earlier global 81–90 is historical, not the current world range."},
+    "T52": {"name":"World 10 Alien Frontier owner","owned_band":"band_alien","world_index":10,"owned_levels":[1,50],"level_scope":"local","historical_global_levels":[91,100],"may_read":["current_level_id","unlockable_level_ids","progression_intents"],"boundary":"T12 reserves stable progression slots only; T52 authors World 10 alien content on local levels 1–50. Earlier global 91–100 is historical, not the current world range."},
     "T62": {
-      "name": "Full Level 1–100 acceptance owner",
+      "name": "World 1 local Levels 1–50 acceptance owner",
       "may_read": ["current_level_id", "completed_level_ids", "completed_milestone_ids", "progression_intents"],
-      "must_not_require_from_T12": ["claim that all Levels 1–100 authored content is complete", "release certification"],
-      "boundary": "T12 proves progression architecture; T62 later owns complete Level 1–100 acceptance across authored content/systems."
+      "must_not_require_from_T12": ["claim that all World 1 local Levels 1–50 authored content is complete", "claim that the later 500-position campaign is complete", "release certification"],
+      "boundary": "T12 proves progression architecture; T62 owns World 1 local Levels 1–50 acceptance now, and later the full 500-position campaign, across authored content/systems."
     }
   },
+  "changelog": [
+    "2026-12-04: Region owners now use local levels 1–50 per world, following PR #152. Band IDs are unchanged. historical_global_levels keeps the old Level 1–100 slices and is not the current range. T62 acceptance is World 1 local Levels 1–50 now, and the 500-position campaign later."
+  ],
   "global_rules": [
     "Downstream consumers may read stable T12 outputs but cannot make purchase/VIP/premium-spend state a T12 eligibility input.",
     "T12 never calls downstream difficulty, persistence, economy or region-authoring mutators as part of level eligibility.",

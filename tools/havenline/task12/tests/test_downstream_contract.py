@@ -50,7 +50,7 @@ class T12DownstreamContractTests(unittest.TestCase):
             contract["consumers"]["T50"]["owned_levels"] = [70,80]
         result = self.validate(mutate)
         self.assertFalse(result["passed"])
-        self.assertTrue(any("T50" in error and "[71, 80]" in error for error in result["errors"]))
+        self.assertTrue(any("T50" in error and "[1, 50]" in error for error in result["errors"]))
 
     def test_rejects_t13_purchase_boundary_removal(self):
         def mutate(contract):

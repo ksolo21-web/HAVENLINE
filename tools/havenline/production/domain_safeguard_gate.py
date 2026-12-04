@@ -11,8 +11,8 @@ def main():
     p=(ROOT/a.record).resolve();d=json.loads(p.read_text());errors=[]
     need(errors,d.get('candidate_commit')==a.candidate,'candidate mismatch')
     if a.domain=='progression':
-        need(errors,d.get('level_cap')==100,'launch level cap must be 100')
-        need(errors,d.get('levels_1_to_100_defined') is True,'levels 1-100 not fully defined')
+        need(errors,d.get('level_cap')==50,'world local level cap must be 50')
+        need(errors,d.get('levels_1_to_50_defined') is True,'local levels 1-50 not fully defined')
         need(errors,d.get('f2p_completion_realistic') is True,'F2P completion not realistic')
         need(errors,d.get('max_visual_progression_gap_levels',999)<=3,'visual progression gap exceeds 3 levels')
         need(errors,d.get('max_major_milestone_gap_levels',999)<=10,'major milestone gap exceeds ~10 levels')
