@@ -22,6 +22,8 @@ var render_batches: Array[Dictionary] = []
 var last_view := Transform3D(Basis.IDENTITY, Vector3.INF)
 var last_view_size := 0.0
 var last_viewport_size := Vector2.ZERO
+var render_window_dirty := true
+var last_depth_visible := false
 
 func install(host: Node3D) -> void :
 	world = host
@@ -87,15 +89,17 @@ func install(host: Node3D) -> void :
 	advance(0.25)
 
 func _show_pine(row: Dictionary, show: bool) -> void :
+	if row.proxy_visible == show: return
 	row.proxy_visible = show
 	var batch: MultiMeshInstance3D = row.source
 	var slot: int = row.render_slot
 	var local := _render_transform(row)
 	if batch.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 		batch.multimesh.set_instance_transform(row.index, local)
-	elif slot >= 0:
-		batch.multimesh.set_instance_transform(slot, local)
-	if slot >= 0 and batch.has_meta("pine_depth_pass"):
+	else:
+		render_window_dirty = true
+		if slot >= 0: batch.multimesh.set_instance_transform(slot, local)
+	if slot >= 0 and world.field_env.pine_depth_visible and batch.has_meta("pine_depth_pass"):
 		var depth: MultiMeshInstance3D = batch.get_meta("pine_depth_pass")
 		depth.multimesh.set_instance_transform(slot, local)
 	if batch.has_meta("pine_shadow_pass"):
@@ -115,10 +119,16 @@ func update_render_window(camera: Camera3D) -> void:
 	if render_batches.is_empty(): return
 	var pose := camera.global_transform
 	var viewport_size := camera.get_viewport().get_visible_rect().size
-	if pose.origin.distance_squared_to(last_view.origin) < VIEW_UPDATE_DISTANCE * VIEW_UPDATE_DISTANCE \
+	var depth_visible: bool = world.field_env.pine_depth_visible
+	if not render_window_dirty and depth_visible == last_depth_visible \
+			and pose.origin.distance_squared_to(last_view.origin) < VIEW_UPDATE_DISTANCE * VIEW_UPDATE_DISTANCE \
 			and pose.basis.is_equal_approx(last_view.basis) and camera.size == last_view_size \
 			and viewport_size == last_viewport_size:
 		return
+	# The inactive depth buffer skips transform writes until it is drawn again.
+	var resync_depth := depth_visible and not last_depth_visible
+	render_window_dirty = false
+	last_depth_visible = depth_visible
 	last_view = pose
 	last_view_size = camera.size
 	last_viewport_size = viewport_size
@@ -128,10 +138,12 @@ func update_render_window(camera: Camera3D) -> void:
 	for group in render_batches:
 		var visible: Array[Dictionary] = []
 		var color: MultiMesh = group.color
-		var depth: MultiMesh = group.depth
+		var depth: MultiMesh = group.depth if depth_visible else null
 		var previous: Array[Dictionary] = group.submitted
 		for row: Dictionary in group.all_rows:
 			row.render_slot = -1
+			# A harvested, promoted or occupied root needs no standing draw.
+			if not row.proxy_visible: continue
 			var outside := false
 			for i in planes.size():
 				if planes[i].distance_to(row.bounds_center) > normals[i].dot(row.bounds_extent) + VIEW_MARGIN:
@@ -141,9 +153,10 @@ func update_render_window(camera: Camera3D) -> void:
 			var slot := visible.size()
 			visible.append(row)
 			row.render_slot = slot
-			if slot < previous.size() and previous[slot].index == row.index: continue
-			var transform := _render_transform(row)
-			if color: color.set_instance_transform(slot, transform)
+			var same_slot: bool = slot < previous.size() and previous[slot].index == row.index
+			if same_slot and not resync_depth: continue
+			var transform: Transform3D = row.render_pose
+			if color and not same_slot: color.set_instance_transform(slot, transform)
 			if depth: depth.set_instance_transform(slot, transform)
 		if color: color.visible_instance_count = visible.size()
 		if depth: depth.visible_instance_count = visible.size()

@@ -84,6 +84,18 @@ func warm_opaque_cutaways(world: Node3D) -> Array[Array]:
 	return jobs
 
 
+# Bank crowns have their own emission texture and a shadowless material
+# variant. Warm both the standing surface and its actor cutaway with that atlas.
+func warm_bank_crown(world: Node3D, mesh: Mesh) -> Array[Array]:
+	for i in mesh.get_surface_count():
+		var material := mesh.surface_get_material(i) as BaseMaterial3D
+		if not material or not material.has_meta(&"snow_pine_tinted") or material.emission_texture == null:
+			continue
+		var source := world.graphics.filtered(material) as BaseMaterial3D
+		return [[source, mesh], [_cutaway(source), mesh]]
+	return []
+
+
 func observers(world: Node3D) -> PackedVector3Array:
 	var positions := PackedVector3Array([world.actor.global_position])
 	for survivor in world.get_tree().get_nodes_in_group("snow_track_survivors"):

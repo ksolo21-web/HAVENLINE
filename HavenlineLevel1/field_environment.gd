@@ -122,9 +122,9 @@ var ignition: = ShaderMaterial.new()
 
 func _process(_delta: float) -> void :
 	if world and world.camera and world.actor:
-		# Ultra benefits from depth priming. High and Low save a geometry
-		# pass and use the same lit meshes and materials.
-		var use_depth: bool = world.graphics.ultra
+		# Wide Ultra views benefit from depth priming. Portrait views use
+		# the same lit meshes and skip the extra geometry pass.
+		var use_depth: bool = world.graphics.ultra and world.camera.keep_aspect == Camera3D.KEEP_HEIGHT
 		if use_depth != pine_depth_visible:
 			pine_depth_visible = use_depth
 			for depth in pine_depth_passes:

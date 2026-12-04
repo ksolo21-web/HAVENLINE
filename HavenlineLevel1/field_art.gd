@@ -201,7 +201,7 @@ class Warmup extends Node3D:
 	var warmed: Array[String] = []
 	var warmed_break := false
 	var cutaway_queue: Array[Array] = []
-	var pine_queue: Array[MultiMesh] = []
+	var instance_queue: Array[MultiMesh] = []
 	var customer_queue: Array[String] = []
 	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
 	# boot so a purchase never loads them from disk (cache hit).
@@ -217,7 +217,7 @@ class Warmup extends Node3D:
 	# multimesh is drawn once in a tiny private world lit and sampled like Low.
 	# The variant materials stay referenced for the session so their shaders
 	# survive later switches. Nothing changes what any preset shows.
-	const VARIANT_MESHES_PER_FRAME := 6
+	const VARIANT_MESHES_PER_FRAME := 3
 	const VARIANT_WARM_FRAMES := 1
 	const VARIANT_VIEW_SIZE := Vector2i(64, 64)
 	static var variants := {}
@@ -250,17 +250,29 @@ class Warmup extends Node3D:
 			if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 				if world.counter.active:
 					customer_queue.assign(world.counter.CUSTOMER_PORTRAITS)
-				_queue_pines.call_deferred()
+				_queue_instance_samples.call_deferred()
 
-	func _queue_pines() -> void:
+	func _queue_instance_samples() -> void:
+		var network = world.settlement_loop.conveyors.network
+		if is_instance_valid(network) and is_instance_valid(network.art):
+			for child: Node in network.art.fitted.get_children():
+				if child is MultiMeshInstance3D and child.multimesh.instance_count > 0:
+					instance_queue.append(child.multimesh)
+					break
 		var grove_root: Node3D = world.get_node_or_null("PeripheralSnowForest")
 		if not grove_root: return
 		var seen := {}
+		var needs_crown_warm := get_viewport().msaa_3d != Viewport.MSAA_DISABLED
 		for grove: MultiMeshInstance3D in grove_root.get_children():
 			var mesh := grove.multimesh.mesh
-			if not seen.has(mesh):
-				seen[mesh] = true
-				pine_queue.append(grove.multimesh)
+			if seen.has(mesh): continue
+			seen[mesh] = true
+			instance_queue.append(grove.multimesh)
+			if needs_crown_warm:
+				var crown: Array[Array] = world.field_env.resource_sightline.warm_bank_crown(world, mesh)
+				if not crown.is_empty():
+					cutaway_queue.append_array(crown)
+					needs_crown_warm = false
 
 	func _request_streams() -> void:
 		# Start after loose art and leave worker capacity for the live field.
@@ -280,25 +292,28 @@ class Warmup extends Node3D:
 				_note_meshes(entry[0])
 				if entry[2]: _art().give(entry[0])
 				elif is_instance_valid(entry[0]): entry[0].queue_free()
-	# Warm the real skinned portraits before a resumed camp needs them.
+		# Warm skinned portraits on Ultra and High before a resumed camp needs them.
 		if not customer_queue.is_empty():
-			var visitor: Node3D = world.counter.make_customer.call(customer_queue.pop_front())
-			if visitor: _show(visitor, camera, false, VARIANT_WARM_FRAMES)
-		# Avoid compiling all cutaway permutations in one render frame.
+			if world.graphics.preset == world.graphics.Preset.LOW:
+				customer_queue.clear()
+			else:
+				var visitor: Node3D = world.counter.make_customer.call(customer_queue.pop_front())
+				if visitor: _show(visitor, camera, false, VARIANT_WARM_FRAMES)
+		# Spread the harvest material variants across render frames.
 		if not cutaway_queue.is_empty():
 			# A cutaway already drawn on Low needs no second Low stand-in.
 			var warm_for_low: bool = world.graphics.preset != world.graphics.Preset.LOW
 			var job: Array = cutaway_queue.pop_front()
 			_warm_material(job[0], camera, warm_for_low, job[1])
-		# Warm one real instanced mesh per frame before the first foreground grove draw.
-		if not pine_queue.is_empty():
-			var pine := MultiMeshInstance3D.new()
-			pine.multimesh = _warm_instance(pine_queue.pop_front())
-			pine.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			pine.set_meta(&"warm_variant", true)
-			_show(pine, camera, false, VARIANT_WARM_FRAMES)
-			var size := pine.multimesh.mesh.get_aabb().size
-			pine.scale /= maxf(maxf(size.x, size.y), maxf(size.z, 1.0))
+		# Warm one authored instanced mesh per frame before it comes into view.
+		if not instance_queue.is_empty():
+			var sample := MultiMeshInstance3D.new()
+			sample.multimesh = _warm_instance(instance_queue.pop_front())
+			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			sample.set_meta(&"warm_variant", true)
+			_show(sample, camera, false, VARIANT_WARM_FRAMES)
+			var size := sample.multimesh.mesh.get_aabb().size
+			sample.scale /= maxf(maxf(size.x, size.y), maxf(size.z, 1.0))
 		var budget := MAX_INSTANCES_PER_FRAME
 		# Loose art first: prime the pool and compile its materials.
 		for kind: String in PATHS:
@@ -335,7 +350,12 @@ class Warmup extends Node3D:
 				m.mesh = res
 				node = m
 			if node:
-				_show(node, camera, false)
+				# A single Compatibility draw primes the multisampled path.
+				var frames := WARM_FRAMES
+				if get_viewport().msaa_3d != Viewport.MSAA_DISABLED \
+						and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+					frames = VARIANT_WARM_FRAMES
+				_show(node, camera, false, frames)
 				warmed.append(path)
 				budget -= 1
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
@@ -394,7 +414,7 @@ class Warmup extends Node3D:
 		else:
 			sample.set_instance_transform_2d(0, Transform2D.IDENTITY)
 		if sample.use_colors: sample.set_instance_color(0, Color.WHITE)
-		if sample.use_custom_data: sample.set_instance_custom_data(0, Color.WHITE)
+		if sample.use_custom_data: sample.set_instance_custom_data(0, source.get_instance_custom_data(0))
 		return sample
 
 	func _start_variants() -> void:
