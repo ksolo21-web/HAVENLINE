@@ -27,6 +27,7 @@ func install(host: Node3D) -> void :
 	var groves: = world.get_node("PeripheralSnowForest")
 	var grove_records: Array[Dictionary] = []
 	for batch: MultiMeshInstance3D in groves.find_children("*", "MultiMeshInstance3D", true, false):
+		if batch.has_meta("alternate_backdrop"): continue
 		var variant: = int(batch.get_meta("tree_variant", -1))
 		var placements_cpu: Array = batch.get_meta("tree_placements", [])
 		var trunk_scales: Array = batch.get_meta("tree_trunk_scales", [])
@@ -63,6 +64,10 @@ func _show_pine(row: Dictionary, show: bool) -> void :
 		local.basis = local.basis.scaled(Vector3.ONE * 0.001)
 		local.origin.y -= 12.0
 	batch.multimesh.set_instance_transform(row.index, local)
+	if batch.has_meta("merged_backdrop"):
+		var merged: MultiMeshInstance3D = batch.get_meta("merged_backdrop")
+		var slot: int = batch.get_meta("merged_slots")[row.index]
+		merged.multimesh.set_instance_transform(slot, local)
 
 func refresh_camp(_animate: bool) -> void :
 	for row in records:

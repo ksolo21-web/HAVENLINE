@@ -3,7 +3,7 @@ extends RefCounted
 ## leave the character's sightline. Distant grove MultiMeshes stay batched.
 const CUTAWAY := preload("res://assets/field_world/resource_sightline.gdshader")
 var material_variants := {}
-var cutaway_by_cull_mode := {}
+var cutaway_shaders := {}
 const SIGHTLINE := 1
 const FALLING_CROWN := 2
 var opened := {}
@@ -18,16 +18,19 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 	if not material_variants.has(source):
 		var paint := ShaderMaterial.new()
 		var cull := source.cull_mode
-		if cull == BaseMaterial3D.CULL_DISABLED:
+		var key := Vector2i(cull, int(source.disable_receive_shadows))
+		if cull == BaseMaterial3D.CULL_DISABLED and not source.disable_receive_shadows:
 			paint.shader = CUTAWAY
 		else:
-			# Use rasterizer culling before evaluating the aperture.
-			if not cutaway_by_cull_mode.has(cull):
+			if not cutaway_shaders.has(key):
 				var shader := Shader.new()
-				var mode := "cull_back" if cull == BaseMaterial3D.CULL_BACK else "cull_front"
+				var mode := "cull_disabled"
+				if cull == BaseMaterial3D.CULL_BACK: mode = "cull_back"
+				if cull == BaseMaterial3D.CULL_FRONT: mode = "cull_front"
+				if source.disable_receive_shadows: mode += ", shadows_disabled"
 				shader.code = CUTAWAY.code.replace("cull_disabled", mode)
-				cutaway_by_cull_mode[cull] = shader
-			paint.shader = cutaway_by_cull_mode[cull]
+				cutaway_shaders[key] = shader
+			paint.shader = cutaway_shaders[key]
 		paint.set_shader_parameter("paint", source.albedo_texture)
 		paint.set_shader_parameter("paint_ultra", source.albedo_texture)
 		paint.set_shader_parameter("tint", source.albedo_color)
