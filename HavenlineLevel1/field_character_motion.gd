@@ -263,6 +263,18 @@ func pose(state: Dictionary, weight: = 1.0, at: = Vector3.INF, prior: = {}, fit_
 	_rotate(spine, turn * rig.get_bone_global_pose(spine).basis)
 	var glance: = Basis(axes.x, - deg_to_rad(chest.x) * window * 0.52)
 	_rotate(neck, glance * rig.get_bone_global_pose(neck).basis)
+	# The relaxed Coat A Idle (re-authored Idle arm keys plus the eased rest glove envelope) is the
+	# incoming arm pose. Work-action arm IK keeps the incoming twist, so rebase the upper arm and
+	# forearm toward the #147 incoming rest by the action window: full-weight work poses then match
+	# #147, while partial windows blend from the relaxed Idle. original_rotations keeps the relaxed
+	# pose, so clear_pose() restores the relaxed Idle.
+	var rebase: = clampf(window, 0.0, 1.0)
+	if support_motor and "last_travel_speed" in support_motor:
+		rebase *= 1.0 - smoothstep(0.02, 0.30, absf(float(support_motor.last_travel_speed)))
+		if ("special" in support_motor and not str(support_motor.special).is_empty()) or ("bridge" in support_motor and bool(support_motor.bridge)):
+			rebase = 0.0
+	if rebase > 0.0:
+		_rebase_work_arms(rebase)
 	for side in 2:
 		if fit_pry_hand and side == 1: continue
 		var wrist: Vector3 = keys[side]
@@ -502,3 +514,18 @@ func _fit_pry_strike(chain: Array, at: Vector3, wanted: Vector3, tool_vector: Ve
 	var allowed: = acos(clampf(cosine, -1.0, 1.0))
 	var angle: = wanted.angle_to(ideal)
 	return ideal.slerp(wanted, clampf(allowed / maxf(0.001, angle), 0.0, 1.0)).normalized()
+
+# Local rotation taking the #147 (base) incoming arm rest to the relaxed Idle incoming rest, measured
+# in field_opening after rest(): relaxed = old * delta. Right-multiplied, so it is the bone's own twist.
+const OLD_REST_ARM_DELTA: = [
+	[Quaternion(-0.064487191, -0.016102659, -0.084588860, 0.994196576), Quaternion(-0.136333975, 0.002922164, -0.116639757, 0.983768100)],
+	[Quaternion(-0.106268781, 0.016239901, 0.081262055, 0.990878242), Quaternion(-0.095394507, 0.004968371, 0.096680030, 0.990721038)],
+]
+func _rebase_work_arms(amount: float) -> void :
+	for side in 2:
+		for j in 2:
+			var joint: int = arms[side][j]
+			if not original_rotations.has(joint):
+				original_rotations[joint] = rig.get_bone_pose_rotation(joint)
+			var undo: Quaternion = Quaternion.IDENTITY.slerp((OLD_REST_ARM_DELTA[side][j] as Quaternion).inverse(), amount)
+			rig.set_bone_pose_rotation(joint, (rig.get_bone_pose_rotation(joint) * undo).normalized())
