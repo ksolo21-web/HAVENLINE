@@ -49,3 +49,7 @@ The chosen PR149 design is resin plus crude to latex at the refinery, followed b
 
 The next named master batch is **Oil pump / oil extractor (S01)**, then **Refinery — fuel and latex states (S02)**. Continue the saved summary order afterward, including the character/pet parallel lane and state/icon variants. Later art remains queued; this turn delivers the complete written brief and the first three concept masters.
 
+
+## Images
+
+The concept and review PNGs for this pack are kept in private storage, not in the public repo (Kaleb, 2026-12-04). The paths in the JSON manifests still name the files as they were generated.
