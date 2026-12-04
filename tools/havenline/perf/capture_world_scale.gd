@@ -7,6 +7,9 @@ const Profile = preload("res://opening_save.gd")
 const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
 const SUBJECT_LAYER := 1 << 15
 const CAMP_WORK_RING_M := 8.0
+# The focus in b21dad0b's opening receipt. Keep the shipping camera basis,
+# zoom and aspect while registering the old and new disposable captures.
+const OPENING_FOCUS := Vector3(-0.689, 0.0, 5.059)
 const CAMPAIGN := [
 	"center_hearth", "expansion_1", "storage_wood", "storage_stone", "storage_meat",
 	"expansion_2", "orbit_upgrade", "camp_cooker", "saw_bench",
@@ -66,8 +69,10 @@ func run() -> void:
 		return
 	game.set_physics_process(false)
 	check(is_equal_approx(game.camera.size, 13.0), "default camera starts at size 13.0")
+	frame_opening_focus()
 	evidence["renderer"] = RenderingServer.get_video_adapter_name()
 	evidence["camera_size"] = game.camera.size
+	evidence["opening_camera"] = str(game.camera.global_transform)
 	evidence["opening_poses"] = poses()
 	evidence["forest_placements"] = forest_placements()
 	await save_image("opening")
@@ -92,6 +97,7 @@ func run() -> void:
 	# Let the ordinary fences and hearth complete their reveal animations.
 	for i in 72: await process_frame
 	check(game.camp_active and game.field_env.perimeter_stage > 0 and game.field_env.palisades.visible and game.depot.house.tier > 0, "native purchases revealed the camp and storehouse")
+	frame_opening_focus()
 	evidence["revealed_poses"] = poses()
 	await save_image("revealed-camp")
 	game.set_zoom_ratio(2.0)
@@ -212,6 +218,12 @@ func save_image(label: String) -> void:
 	var image := root.get_texture().get_image()
 	check(not image.is_empty() and image.save_png(directory.path_join(label + ".png")) == OK,
 		"capture native viewport for " + label)
+
+
+func frame_opening_focus() -> void:
+	game.camera.global_position = OPENING_FOCUS + game.camera_follow_offset
+	if game.forest.has_method("update_render_window"):
+		game.forest.update_render_window(game.camera)
 
 
 func pine_overdraw(with_depth_pass := false) -> Dictionary:

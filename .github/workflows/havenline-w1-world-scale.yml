@@ -172,6 +172,7 @@ jobs:
                   assert previous_visibility[label]["feet"] == visibility[label]["feet"]
                   assert previous_visibility[label]["camera"] == visibility[label]["camera"]
               assert previous["camera_size"] == 13.0
+              assert previous["opening_camera"] == candidate["opening_camera"]
           if not poses_unchanged or not belt_poses_unchanged:
               failures.append("A frozen pad, receiver, fence, gate or rail moved")
           if len(ratios) < 200 or max(ratios[widest], max_span_growth) > 1.25:
