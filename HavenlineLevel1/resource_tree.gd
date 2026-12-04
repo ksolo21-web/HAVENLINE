@@ -107,32 +107,32 @@ func orbit_trunk_surface(original_scale := TREE_SCALE) -> Array:
 		if not mesh: continue
 		if not trunk_cache.has(mesh):
 			var faces := PackedVector3Array()
-			var query_geometry := ArrayMesh.new()
 			for surface in mesh.get_surface_count():
 				var material := mesh.surface_get_material(surface)
 				if not material or material.resource_name.to_lower() != "trunk": continue
 				var arrays := mesh.surface_get_arrays(surface)
 				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				for index in arrays[Mesh.ARRAY_INDEX]: faces.append(vertices[index])
-				query_geometry.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 			if faces.is_empty(): continue
 			var triangle_mesh := TriangleMesh.new()
 			triangle_mesh.create_from_faces(faces)
-			trunk_cache[mesh] = [query_geometry, triangle_mesh]
+			var bounds := AABB(faces[0], Vector3.ZERO)
+			for vertex in faces: bounds = bounds.expand(vertex)
+			trunk_cache[mesh] = [triangle_mesh, bounds]
 
 		# Keep the original contact footprint so a larger canopy cannot take
 		# gathering focus from a neighboring source beyond the original reach.
 		var contact := MeshInstance3D.new()
 		contact.name = "HarvestTrunkQuery"
-		# Tool selection and sweep broad phases use this mesh's bounds.
-		# Keep the original exact trunk triangles without testing the crown's box.
-		contact.mesh = trunk_cache[mesh][0]
+		contact.mesh = mesh
+		# Preserve the source identity while bounding the exact indexed trunk.
+		contact.set_meta(&"orbit_contact_bounds", trunk_cache[mesh][1])
 		contact.hide()
 		_pivot.add_child(contact)
 		var pose := _pivot.global_transform.affine_inverse() * part.global_transform
 		var scale_cap := minf(1.0, original_scale / visual_scale)
 		contact.transform = Transform3D(pose.basis.scaled(Vector3.ONE * scale_cap), pose.origin * scale_cap)
-		return [contact, trunk_cache[mesh][1]]
+		return [contact, trunk_cache[mesh][0]]
 	return []
 
 func set_standing_proxy(enabled: bool) -> void:

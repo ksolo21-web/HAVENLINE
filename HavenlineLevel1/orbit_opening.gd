@@ -142,7 +142,7 @@ func reachable(body: Node3D) -> bool:
 	elif not body.is_in_group("swirl_hostiles") or not body.can_receive_swirl():
 		return false
 	var part: MeshInstance3D = surfaces[body][0]
-	var box: AABB = part.global_transform * part.mesh.get_aabb()
+	var box: AABB = part.global_transform * Orbit.contact_bounds(part)
 	var feet := actor.global_position
 	var nearest := feet.clamp(box.position,box.end)
 	# Conservative eligibility for tool selection only. Actual damage still
