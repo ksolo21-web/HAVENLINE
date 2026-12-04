@@ -122,9 +122,9 @@ var ignition: = ShaderMaterial.new()
 
 func _process(_delta: float) -> void :
 	if world and world.camera and world.actor:
-		# On Low, one opaque pass is cheaper than an extra round of geometry
-		# submissions. Both paths use the same lit mesh and materials.
-		var use_depth: bool = world.graphics.preset != world.graphics.Preset.LOW
+		# Ultra benefits from depth priming. High and Low save a geometry
+		# pass and use the same lit meshes and materials.
+		var use_depth: bool = world.graphics.ultra
 		if use_depth != pine_depth_visible:
 			pine_depth_visible = use_depth
 			for depth in pine_depth_passes:
