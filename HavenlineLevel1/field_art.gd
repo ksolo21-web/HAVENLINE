@@ -180,15 +180,16 @@ class Warmup extends Node3D:
 	static func _art() -> GDScript:
 		return load("res://field_art.gd")
 
+	const VEHICLE_ART_DIR := "res://assets/snow_truck"
 	const WARM_DIRECTORIES := [
-		"res://assets/mining_fracture", "res://assets/paid_workshops", "res://assets/snow_truck",
+		"res://assets/mining_fracture", "res://assets/paid_workshops", VEHICLE_ART_DIR,
 		"res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/field_world",
 		"res://assets/storage_house", "res://assets/shore_workshops", "res://assets/fuel_salvage",
 	]
 	const WARM_FRAMES := 3
 	const WARM_SCALE := .004
 	const MAX_INSTANCES_PER_FRAME := 1
-	const MAX_PENDING_STREAMS := 3
+	const MAX_PENDING_STREAMS := 1
 	const BACKGROUND_WARM_CAMERA_TRAVEL := 0.04
 	const CROWD_VISIBILITY_END := 48.0
 	const CROWD_VISIBILITY_MARGIN := 4.0
@@ -233,9 +234,10 @@ class Warmup extends Node3D:
 	static func keeps_resident(path: String) -> bool:
 		return path.get_base_dir() in RESIDENT_DIRECTORIES
 
-	static func warm_paths() -> Array[String]:
+	static func warm_paths(warm_vehicle_art: bool) -> Array[String]:
 		var out: Array[String] = []
 		for dir: String in WARM_DIRECTORIES:
+			if dir == VEHICLE_ART_DIR and not warm_vehicle_art: continue
 			if not DirAccess.dir_exists_absolute(dir): continue
 			for file: String in ResourceLoader.list_directory(dir):
 				if file.ends_with("/"): continue
@@ -246,7 +248,9 @@ class Warmup extends Node3D:
 	func install(field) -> void:
 		world = field
 		name = "BootWarmup"
-		queue = warm_paths()
+		# Respect the vehicle pack's request window. Warming its models in
+		# World 1 would load and draw art the player cannot access here.
+		queue = warm_paths(field.snow_truck._needs_vehicle())
 		if DisplayServer.get_name() != "headless":
 			cutaway_queue = world.field_env.resource_sightline.warm_opaque_cutaways(world)
 			if RenderingServer.get_current_rendering_method() == "gl_compatibility":

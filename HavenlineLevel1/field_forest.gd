@@ -222,11 +222,21 @@ func offer_worker_trees(origin: Vector3) -> bool:
 	last_scan = Vector3.INF
 	return true
 
-func advance(dt: float) -> void :
-	if not world: return
+func advance(dt: float, defer_streaming := false) -> void :
+	if not is_instance_valid(world): return
 	elapsed += dt
 	if elapsed < 0.16: return
 	elapsed = 0.0
+	if defer_streaming:
+		# The live radius leads the player's reach. Register and render new
+		# sources between simulation and display, before the next input step.
+		_scan_sources.call_deferred()
+	else:
+		_scan_sources()
+
+
+func _scan_sources() -> void:
+	if not is_instance_valid(world) or world.closing: return
 	var here: Vector3 = world.actor.global_position
 	var worker: Vector3 = world.survivor.resource_observer() if is_instance_valid(world.survivor) else Vector3.INF
 	var worksite: Node3D = world.survivor.active_worksite() if is_instance_valid(world.survivor) else null

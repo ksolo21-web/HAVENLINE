@@ -903,7 +903,7 @@ func _physics_process(dt: float) -> void :
 	_service_saves()
 	_check_egress(dt)
 	if not persist_blocked: lifecycle.advance(dt)
-	forest.advance(dt)
+	forest.advance(dt, true)
 	var last_turn: int = character_kit.turn_id
 	if reset_time > 0:
 		camp_entry_until = -1.0
