@@ -114,7 +114,7 @@ func bind(body: Node3D, model: Node3D, motor: RefCounted) -> bool:
 	actor = body
 	rig = found[0]
 	support_motor = motor
-	if motor and "arm_pose_owners" in motor and not motor.arm_pose_owners.has(self): motor.arm_pose_owners.append(self)
+	if motor and motor.has_method("track_work_pose"): motor.track_work_pose(self)
 	spine = rig.find_bone("Spine")
 	neck = rig.find_bone("Neck")
 	for side in [".L", ".R"]:

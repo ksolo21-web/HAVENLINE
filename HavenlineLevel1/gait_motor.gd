@@ -63,9 +63,17 @@ var forearms: Array[int] = []
 var glove_chains: Array = []
 var field_arm_weight := 0.0
 const IDLE_GLOVE_WIDTH := 0.55
-var arm_pose_owners: Array = []
+var arm_pose_owners: Array[WeakRef] = []
+func track_work_pose(owner: RefCounted) -> void:
+	for i in range(arm_pose_owners.size() - 1, -1, -1):
+		var tracked = arm_pose_owners[i].get_ref()
+		if not is_instance_valid(tracked): arm_pose_owners.remove_at(i)
+		elif tracked == owner: return
+	arm_pose_owners.append(weakref(owner))
+
 func work_pose_active() -> bool:
-	for owner in arm_pose_owners:
+	for reference in arm_pose_owners:
+		var owner = reference.get_ref()
 		if is_instance_valid(owner) and not owner.original_rotations.is_empty(): return true
 	return false
 var last_travel_speed := 0.0
