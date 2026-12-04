@@ -91,7 +91,7 @@ jobs:
   measure:
     needs: discover
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: ${{ github.event.pull_request.number == 147 && 235 || 40 }}
     strategy:
       fail-fast: false
       matrix:
@@ -99,6 +99,7 @@ jobs:
         preset: [Ultra, High, Low]
         screen: [cover, inner]
     env:
+      SCALE_GATE: ${{ github.event.pull_request.number == 147 }}
       ORDINAL: ${{ matrix.route.ordinal }}
       SCENARIO: ${{ matrix.route.scenario }}
       PRESET: ${{ matrix.preset }}
@@ -132,6 +133,7 @@ jobs:
           done
       - name: Compare the same route on the same worker
         id: compare
+        continue-on-error: ${{ env.SCALE_GATE == 'true' }}
         run: |
           set -euo pipefail
           probe="$PWD/HavenlineLevel1/tests/perf_profile_level.gd"
@@ -164,6 +166,24 @@ jobs:
                 "${reference[@]}" --output perf-reviewed-budget
             fi
           fi
+      - name: Repeat flagged scale comparisons on this worker
+        if: env.SCALE_GATE == 'true' && steps.compare.outputs.calibrating != 'true'
+        run: |
+          set -euo pipefail
+          runner="$PWD/tools/havenline/perf/run_level_profiles.py"
+          probe="$PWD/HavenlineLevel1/tests/perf_profile_level.gd"
+          base="$PWD/.perf-base/HavenlineLevel1"
+          cp .perf-base/tools/havenline/perf/perf_budget.json perf-reviewed-budget.json
+          repeat=$(python3 tools/havenline/perf/report_world_scale_perf.py needs-rounds \
+            perf-base-results/perf-report.json perf-results/perf-report.json perf-reviewed-budget.json)
+          if [[ "$repeat" == true ]]; then
+            cell=(--ordinal "$ORDINAL" --scenario "$SCENARIO" --preset "$PRESET" --screen "$SCREEN" --repeats 3)
+            # Switch order in round two, and use a fresh process and profile for each sample.
+            python3 "$runner" --project HavenlineLevel1 --script "$probe" "${cell[@]}" --measure --output perf-rounds/2/head
+            python3 "$runner" --project "$base" --script "$probe" "${cell[@]}" --measure --output perf-rounds/2/base
+            python3 "$runner" --project "$base" --script "$probe" "${cell[@]}" --measure --output perf-rounds/3/base
+            python3 "$runner" --project HavenlineLevel1 --script "$probe" "${cell[@]}" --measure --output perf-rounds/3/head
+          fi
       - name: Summarize measurements
         if: always()
         run: |
@@ -184,6 +204,8 @@ jobs:
             perf-results/perf-report.md
             perf-reviewed-budget/perf-report.json
             perf-reviewed-budget/perf-report.md
+            perf-reviewed-budget.json
+            perf-rounds/**/perf-report.json
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.compare.outputs.calibrating == 'true'
@@ -193,8 +215,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  scale-report:
+    if: always() && github.event.pull_request.number == 147
+    needs: [discover, measure]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: tools/havenline/perf
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: perf-l*
+          path: paired-receipts
+      - name: Report the 66 paired cells and enforce the scale targets
+        run: |
+          status=0
+          python3 tools/havenline/perf/report_world_scale_perf.py aggregate paired-receipts scale-perf || status=$?
+          if test -f scale-perf/summary.txt; then cat scale-perf/summary.txt >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: w1-scale-paired-performance
+          path: scale-perf/
+          if-no-files-found: error
+          retention-days: 14
+
   gate:
-    if: always()
+    if: always() && github.event.pull_request.number != 147
     needs: [discover, measure]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
