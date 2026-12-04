@@ -290,6 +290,7 @@ func run() -> void:
 	for i in 12: await RenderingServer.frame_post_draw
 	if ordinal > 1: settle_harvest_points()
 	first_position = field.actor.global_position
+	var previous_mine: float = field.resource_rock.get_meta(field.context.LAST_GATHER_HIT, -INF)
 	var camera_start: Vector3 = field.camera.global_position
 	var previous := Time.get_ticks_usec()
 	for frame in FRAMES:
@@ -304,7 +305,11 @@ func run() -> void:
 			16:
 				var rock = field.resource_rock
 				stage(rock.global_position + Vector3.RIGHT * 1.25)
-				route.mine = rock.strike(rock.ROCK_ID, rock.last_sequence+1, field.actor.global_position, Vector3.LEFT)
+				var scheduled_mine: bool = rock.strike(rock.ROCK_ID, rock.last_sequence+1, field.actor.global_position, Vector3.LEFT)
+				# The live orbit may have already mined this bank during the
+				# measured approach, putting this follow-up strike on cooldown.
+				var recorded_mine: bool = rock.get_meta(field.context.LAST_GATHER_HIT, -INF) > previous_mine
+				route.mine = scheduled_mine or recorded_mine
 			24: position_for_payment()
 			32: stock_automation()
 			40: exercise_raid()

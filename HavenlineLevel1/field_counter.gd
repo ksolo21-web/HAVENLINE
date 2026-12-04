@@ -8,6 +8,7 @@ const Art = preload("res://field_art.gd")
 const COUNTER = preload("res://assets/customer_counter/self_service_counter.glb")
 const ORDER_PLATE = preload("res://assets/customer_counter/order_plate.svg")
 const ORDER_ITEM = preload("res://assets/customer_counter/roast_order.png")
+const CUSTOMER_PORTRAITS := ["customer_female_01", "customer_male_01"]
 const CENTER_X: = 2.8
 const HALF_BAY: = 1.825
 const HALF_DEPTH: = 0.955
@@ -209,7 +210,7 @@ func _admit() -> void :
 	for other: Dictionary in queue:
 		if (other.body as Node3D).position.distance_to(entrance) < SPACING:
 			return
-	var asset: = "customer_male_01" if next_order % 2 == 1 else "customer_female_01"
+	var asset: String = CUSTOMER_PORTRAITS[next_order % CUSTOMER_PORTRAITS.size()]
 	var visitor: Node3D = make_customer.call(asset)
 	if not visitor:
 		return

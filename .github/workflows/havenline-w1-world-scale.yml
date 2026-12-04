@@ -1,0 +1,235 @@
+name: Havenline World 1 scale evidence
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/havenline-w1-world-scale.yml'
+      - 'HavenlineLevel1/tests/qa_w1_world_scale.gd'
+      - 'tools/havenline/perf/capture_world_scale.gd'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: w1-world-scale-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          path: candidate
+          sparse-checkout: |
+            HavenlineLevel1
+            tools/havenline/perf
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          path: baseline
+          sparse-checkout: HavenlineLevel1
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: github.event.pull_request.number == 147
+        with:
+          ref: b21dad0b8d92e7b663b96dbd8f3ceb79d0e9a53e
+          persist-credentials: false
+          path: previous
+          sparse-checkout: HavenlineLevel1
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: 6941b62512e2a406efce877d1999c4ddd4659718
+          persist-credentials: false
+          path: approved-doorway
+          sparse-checkout: HavenlineLevel1
+      - name: Install pinned Godot and Mesa software GL
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o engine.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo '9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  engine.zip' | sha512sum -c -
+          unzip -q engine.zip
+          install -m 755 Godot_v4.7.2-stable_linux.x86_64 godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Capture native frames and measure the furnished field
+        run: |
+          set -euo pipefail
+          script="$PWD/candidate/tools/havenline/perf/capture_world_scale.gd"
+          sides=(baseline candidate)
+          if [[ -d previous/HavenlineLevel1 ]]; then sides+=(previous); fi
+          for side in "${sides[@]}"; do
+            profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
+            echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$profile/L1-DISPOSABLE"
+            dest="$PWD/scale-evidence/$side"
+            mkdir -p "$dest"
+            isolated=(env -i "PATH=$PATH" "HOME=$profile" "XDG_CONFIG_HOME=$profile/config"
+              "XDG_DATA_HOME=$profile/data" "XDG_CACHE_HOME=$profile/cache"
+              LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4)
+            project="$PWD/$side/HavenlineLevel1"
+            git -C "$PWD/$side" rev-parse HEAD > "$dest/revision.txt"
+            "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
+            "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" --editor --import --quit > "$dest/import.log" 2>&1
+            mode=(--measure-overdraw)
+            if [[ "$side" == candidate ]]; then mode+=(--scale-candidate); fi
+            if [[ "$side" == previous ]]; then mode+=(--compare-cutaway); fi
+            "${isolated[@]}" xvfb-run -a --server-args="-screen 0 960x540x24" \
+              godot --rendering-method gl_compatibility --windowed --resolution 960x540 --fixed-fps 60 \
+              --audio-driver Dummy --path "$project" --script "$script" -- \
+              "--l1-disposable-profile=$profile" "--capture-dir=$dest" "${mode[@]}" > "$dest/capture.log" 2>&1 || \
+              echo "$side camera checks reported a failure. See the capture artifact." >&2
+            if [[ "$side" == previous ]]; then continue; fi
+            for probe in belt trunk; do
+              probe_profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
+              echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$probe_profile/L1-DISPOSABLE"
+              env -i "PATH=$PATH" "HOME=$probe_profile" "XDG_CONFIG_HOME=$probe_profile/config" \
+                "XDG_DATA_HOME=$probe_profile/data" "XDG_CACHE_HOME=$probe_profile/cache" \
+                godot --headless --audio-driver Dummy --path "$project" --script "$script" -- \
+                "--l1-disposable-profile=$probe_profile" "--capture-dir=$dest" "--$probe-diagnostics-only" \
+                > "$dest/$probe.log" 2>&1 || echo "$side $probe check failed. See the capture artifact." >&2
+            done
+          done
+      - name: Verify the protected doorway on its approved revision
+        run: |
+          set -euo pipefail
+          profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
+          echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$profile/L1-DISPOSABLE"
+          dest="$PWD/scale-evidence/approved-doorway"
+          mkdir -p "$dest"
+          isolated=(env -i "PATH=$PATH" "HOME=$profile" "XDG_CONFIG_HOME=$profile/config"
+            "XDG_DATA_HOME=$profile/data" "XDG_CACHE_HOME=$profile/cache")
+          project="$PWD/approved-doorway/HavenlineLevel1"
+          "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
+          "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" \
+            --editor --import --quit > "$dest/import.log" 2>&1
+          "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" \
+            --script res://tests/test_storehouse_door.gd -- "--l1-disposable-profile=$profile" > "$dest/doorway.log" 2>&1
+          if grep -E '^(ERROR:|SCRIPT ERROR|Parse Error)' "$dest/doorway.log"; then exit 1; fi
+      - name: Check fixed poses and compare the measured path widths
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE_REVISION: ${{ github.event.pull_request.head.sha }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("scale-evidence")
+          baseline, candidate = (
+              json.loads((root / side / "scene-measurements.json").read_text())
+              for side in ("baseline", "candidate")
+          )
+          failures = []
+          trunks = {}
+          diameters = {}
+          for side, record in (("baseline", baseline), ("candidate", candidate)):
+              assert record["camera_size"] == 13.0
+              assert "llvmpipe" in record["renderer"].lower(), record["renderer"]
+              record["belt_clearance"] = json.loads((root / side / "belt-measurements.json").read_text())
+              trunk = json.loads((root / side / "trunk-measurements.json").read_text())
+              trunks[side] = trunk["contact_radius_m"]
+              diameters[side] = trunk["contact_diameter_m"]
+              for receipt in (record, record["belt_clearance"], trunk):
+                  failures.extend(f"{side}: {message}" for message in receipt["failures"])
+          belt_poses_unchanged = baseline["belt_clearance"].pop("route_points") == candidate["belt_clearance"].pop("route_points")
+          poses_unchanged = all(baseline[key] == candidate[key] for key in ("opening_poses", "revealed_poses"))
+          routes = {
+              side: {key: record[key] for key in ("walker_clearance", "service_clearance", "belt_clearance")}
+              for side, record in (("baseline", baseline), ("candidate", candidate))
+          }
+          for side, record in routes.items():
+              for name, row in record["walker_clearance"]["goals"].items():
+                  if not row["passes"]:
+                      failures.append(f"{side}: {name} walking path")
+              for name, sizes in record["service_clearance"]["spots"].items():
+                  for diameter, row in sizes.items():
+                      if not row["passes"]:
+                          failures.append(f"{side}: {name}, {diameter} m service capsule")
+              if not record["belt_clearance"]["passes"]:
+                  failures.append(f"{side}: belt clearance")
+          ratios = {tree: trunks["candidate"][tree] / trunks["baseline"][tree]
+                    for tree in trunks["baseline"].keys() & trunks["candidate"].keys()}
+          widest = max(ratios, key=ratios.get)
+          max_span_growth = max(diameters["candidate"][tree] / diameters["baseline"][tree] for tree in ratios)
+          visibility = candidate["occlusion"]
+          previous_record = root / "previous/scene-measurements.json"
+          previous_visibility = {}
+          forest_placements_unchanged = None
+          if previous_record.is_file():
+              previous = json.loads(previous_record.read_text())
+              previous_visibility = previous["occlusion"]
+              forest_placements_unchanged = previous["forest_placements"] == candidate["forest_placements"]
+              if not forest_placements_unchanged:
+                  failures.append("The authored pine placements or heights changed")
+              for label in ("left-rescue-pad", "left-working"):
+                  assert previous_visibility[label]["feet"] == visibility[label]["feet"]
+                  assert previous_visibility[label]["camera"] == visibility[label]["camera"]
+              assert previous["camera_size"] == 13.0
+              assert previous["opening_camera"] == candidate["opening_camera"]
+          if not poses_unchanged or not belt_poses_unchanged:
+              failures.append("A frozen pad, receiver, fence, gate or rail moved")
+          if len(ratios) < 200 or max(ratios[widest], max_span_growth) > 1.25:
+              failures.append("Indexed trunk footprint growth exceeded its limit")
+          nearby = {label: item for label, item in visibility.items() if item["nearby"]}
+          if len(nearby) < 20 or any(item["visible_fraction"] < .50 for item in nearby.values()):
+              failures.append("Normal rendered silhouettes missed coverage or the 50% nearby gate")
+          if os.environ["PULL_REQUEST"] == "147":
+              previous_nearby = {label for label, item in previous_visibility.items() if item["nearby"]}
+              if len(previous_nearby) != 31 or set(nearby) != previous_nearby:
+                  failures.append("The 31 existing close-range cutaway cases did not all run")
+              if candidate["opening_draw_calls"] > 520:
+                  failures.append("Native opening exceeded 520 draw calls")
+              depth = candidate["opening_pine_after_depth"]
+              if not depth["depth_batches"] or depth["mean_fragments_per_screen_px"] > 1.5:
+                  failures.append("More than 1.5 pine fragments per pixel remained after the depth pass")
+
+          result = {
+              "base": os.environ["BASE_REVISION"], "candidate": os.environ["CANDIDATE_REVISION"],
+              "poses_unchanged": poses_unchanged, "belt_poses_unchanged": belt_poses_unchanged,
+              "forest_placements_unchanged": forest_placements_unchanged,
+              "visibility": visibility, "previous_visibility": previous_visibility, "paths": routes,
+              "nearby_pine_limit_from_yard_m": candidate["nearby_pine_limit_from_yard_m"],
+              "nearby_visibility_minimum": min(item["visible_fraction"] for item in nearby.values()),
+              "trunk_footprint": {"shared_ids": len(ratios), "widest_id": widest,
+                                  "measured_max_radius_ratio": ratios[widest],
+                                  "measured_max_diameter_ratio": max_span_growth, "limit": 1.25},
+              "opening_draw_calls": {"base": baseline["opening_draw_calls"],
+                                     "candidate": candidate["opening_draw_calls"]},
+              "opening_pine_overdraw": {"base": baseline["opening_pine_overdraw"],
+                                        "candidate": candidate["opening_pine_overdraw"]},
+              "opening_pine_after_depth": {"base": baseline["opening_pine_after_depth"],
+                                           "candidate": candidate["opening_pine_after_depth"]},
+              "failures": failures,
+          }
+          if previous_record.is_file():
+              result["opening_draw_calls"]["previous"] = previous["opening_draw_calls"]
+              result["opening_pine_overdraw"]["previous"] = previous["opening_pine_overdraw"]
+              result["opening_pine_after_depth"]["previous"] = previous["opening_pine_after_depth"]
+          (root / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
+          print(json.dumps(result, indent=2))
+          PY
+      - name: Upload paired screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: w1-world-scale-software-gl
+          path: scale-evidence/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Enforce the paired scale checks
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("scale-evidence/comparison.json").read_text())
+          if data["failures"]:
+              raise SystemExit("\n".join(data["failures"]))
+          PY

@@ -329,8 +329,12 @@ func finish_turn() -> void:
 		turn_id += 1
 		hit_this_turn.clear()
 
+static func contact_bounds(part: MeshInstance3D) -> AABB:
+	return part.get_meta(&"orbit_contact_bounds", part.mesh.get_aabb())
+
+
 func _spoke_contact(mesh: TriangleMesh, part: MeshInstance3D, local: Transform3D, points: PackedVector3Array) -> Vector3:
-	var box := part.mesh.get_aabb().grow(.00001)
+	var box := contact_bounds(part).grow(.00001)
 	for j in range(2, points.size(), 2):
 		var a := local * points[j-2]
 		var b := local * points[j-1]

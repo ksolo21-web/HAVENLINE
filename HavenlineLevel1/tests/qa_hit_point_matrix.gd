@@ -125,12 +125,17 @@ func run() -> void:
 	game.set_physics_process(false)
 	worker = game.survivor
 	setup_camp()
+	var pine_sources: PackedStringArray = []
 	for variant in game.CONIFERS.size():
-		game.add_resource_source("matrix-pine-%d"%variant,"wood",Vector2(30+variant,1),variant)
+		var specimen = game.add_resource_source("matrix-pine-%d"%variant,"wood",Vector2(30+variant,1),variant)
+		var visual: MeshInstance3D = specimen.visual_parts[0]
+		pine_sources.append(visual.mesh.resource_path)
 	for kind in game.MiningResources.KINDS:
 		game.add_resource_source("matrix-bank-"+kind,kind,Vector2(30,3))
 	var shapes := geometry_cases()
 	record(shapes.has("low stump") and shapes.size() > 3,"target coverage","scene")
+	for path in pine_sources:
+		record(not path.is_empty() and shapes.has(path), "authored pine contact coverage", path)
 	for name_key: String in MODELS:
 		var display := Display.new()
 		worker.actor.add_child(display)
