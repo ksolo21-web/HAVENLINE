@@ -3,6 +3,7 @@ extends RefCounted
 ## leave the character's sightline. Distant grove MultiMeshes stay batched.
 const CUTAWAY := preload("res://assets/field_world/resource_sightline.gdshader")
 var material_variants := {}
+var cutaway_by_cull_mode := {}
 const SIGHTLINE := 1
 const FALLING_CROWN := 2
 var opened := {}
@@ -16,7 +17,17 @@ var last_survivors := PackedVector3Array()
 func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 	if not material_variants.has(source):
 		var paint := ShaderMaterial.new()
-		paint.shader = CUTAWAY
+		var cull := source.cull_mode
+		if cull == BaseMaterial3D.CULL_DISABLED:
+			paint.shader = CUTAWAY
+		else:
+			# Use rasterizer culling before evaluating the aperture.
+			if not cutaway_by_cull_mode.has(cull):
+				var shader := Shader.new()
+				var mode := "cull_back" if cull == BaseMaterial3D.CULL_BACK else "cull_front"
+				shader.code = CUTAWAY.code.replace("cull_disabled", mode)
+				cutaway_by_cull_mode[cull] = shader
+			paint.shader = cutaway_by_cull_mode[cull]
 		paint.set_shader_parameter("paint", source.albedo_texture)
 		paint.set_shader_parameter("paint_ultra", source.albedo_texture)
 		paint.set_shader_parameter("tint", source.albedo_color)
@@ -36,7 +47,6 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		if emission_map != null:
 			paint.set_shader_parameter("emission_map", emission_map)
 			paint.set_shader_parameter("multiply_emission", source.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY)
-		paint.set_shader_parameter("show_back_faces",source.cull_mode == BaseMaterial3D.CULL_DISABLED)
 		material_variants[source] = paint
 	return material_variants[source]
 
@@ -50,12 +60,12 @@ func observers(world: Node3D) -> PackedVector3Array:
 	return positions
 
 func _near_sightline(part: MeshInstance3D, feet: Vector3, eye: Vector3) -> bool:
-	if not part.is_visible_in_tree() or part.global_position.distance_squared_to(feet) > 64.0:
+	if not part.is_visible_in_tree() or part.global_position.distance_squared_to(feet) > 144.0:
 		return false
-	var bounds := (part.global_transform * part.get_aabb()).grow(.62)
+	var bounds := (part.global_transform * part.get_aabb()).grow(.70)
 	for height: float in [0.16, 0.95, 1.74]:
 		var from := feet + Vector3.UP * height
-		if bounds.intersects_segment(from, from + eye * 8.0) != null:
+		if bounds.intersects_segment(from, from + eye * 9.0) != null:
 			return true
 	return false
 

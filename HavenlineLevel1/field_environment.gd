@@ -36,6 +36,9 @@ const FENCE_DEPTH: = 0.6
 const PALISADE_HEIGHT := 2.10
 const GATE_POST_HEIGHT := 2.20
 const ORIGINAL_BANK_TRUNK_SCALE := 1.05
+# Keep full-detail shadows on the yard ring. Background groves retain their
+# meshes and silhouettes but need not submit the same crowns to shadow maps.
+const YARD_SHADOW_BOUNDS := Rect2(-14.6, -13.6, 29.2, 25.0)
 var counter_center_x: = CounterLayout.CENTER_X
 var perimeter_stage: = -1
 var wall_revision: = 0
@@ -717,21 +720,52 @@ func install_woods() -> void :
 		var tree := prototypes[variant]
 		var parts: Array[MeshInstance3D] = []
 		world.meshes(tree, parts)
+		var groups := [[], []]
+		for i in transforms[variant].size():
+			var at: Vector3 = transforms[variant][i].origin
+			groups[int(is_backdrop_pine(at))].append(i)
+		# Submit nearer opaque instances first so overlapping crowns can
+		# reject backdrop fragments through the ordinary depth buffer.
+		var eye: Vector3 = world.camera.global_basis.z
+		var authored: Array = transforms[variant]
+		for placements: Array in groups:
+			placements.sort_custom(func(a: int, b: int) -> bool:
+				return eye.dot(authored[a].origin) > eye.dot(authored[b].origin))
 		for part in parts:
-			var multi: = MultiMesh.new()
-			multi.transform_format = MultiMesh.TRANSFORM_3D
-			var lit_mesh: = part.mesh.duplicate() as Mesh
-			for i in lit_mesh.get_surface_count(): lit_mesh.surface_set_material(i, canopy_ink(part.get_active_material(i)))
-			multi.mesh = lit_mesh
-			multi.instance_count = transforms[variant].size()
-			for i in multi.instance_count: multi.set_instance_transform(i, transforms[variant][i] * part.transform)
-			var grove: = MultiMeshInstance3D.new()
-			grove.multimesh = multi
-			grove.set_meta("tree_variant", variant)
-			grove.set_meta("tree_placements", transforms[variant])
-			grove.set_meta("tree_trunk_scales", trunk_scales[variant])
-			parent.add_child(grove)
+			var lit_mesh := part.mesh.duplicate() as Mesh
+			for i in lit_mesh.get_surface_count():
+				lit_mesh.surface_set_material(i, canopy_ink(part.get_active_material(i)))
+			for group in groups.size():
+				var placements: Array = groups[group]
+				if placements.is_empty(): continue
+				var multi := MultiMesh.new()
+				multi.transform_format = MultiMesh.TRANSFORM_3D
+				multi.mesh = lit_mesh
+				multi.instance_count = placements.size()
+				var roots: Array[Transform3D] = []
+				var contacts: Array[float] = []
+				for i in placements.size():
+					var index: int = placements[i]
+					var at: Transform3D = transforms[variant][index]
+					roots.append(at)
+					contacts.append(trunk_scales[variant][index])
+					multi.set_instance_transform(i, at * part.transform)
+				var grove := MultiMeshInstance3D.new()
+				grove.multimesh = multi
+				grove.set_meta("tree_variant", variant)
+				grove.set_meta("tree_placements", roots)
+				grove.set_meta("tree_trunk_scales", contacts)
+				if group == 1: configure_backdrop_pine(grove)
+				parent.add_child(grove)
 		tree.free()
+
+func is_backdrop_pine(at: Vector3) -> bool:
+	return not YARD_SHADOW_BOUNDS.has_point(Vector2(at.x, at.z))
+
+
+func configure_backdrop_pine(part: GeometryInstance3D) -> void:
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 
 func flat_label(parent: Node3D, at: Vector3, px: float) -> Label3D:
 	var label: = Label3D.new()

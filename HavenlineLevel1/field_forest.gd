@@ -83,6 +83,9 @@ func _open_pine(row: Dictionary) -> void :
 	var tree = world.add_resource_source(row.id, "wood", Vector2(at.origin.x, at.origin.z),
 		row.variant, scene, height, yaw, row.trunk_scale)
 	world.field_env.tint_canopy(tree)
+	if world.field_env.is_backdrop_pine(at.origin):
+		for part: MeshInstance3D in tree.visual_parts:
+			world.field_env.configure_backdrop_pine(part)
 	row.live = tree
 	_show_pine(row, false)
 
@@ -137,10 +140,10 @@ func advance(dt: float) -> void :
 func _proxy_in_sightline(row: Dictionary, observers: PackedVector3Array, eye: Vector3) -> bool:
 	var at: Transform3D = row.transform
 	var size: Vector2 = world.field_env.pine_shapes[row.variant] * at.basis.get_scale().y
-	var bounds := AABB(at.origin - Vector3(size.x, 0.0, size.x), Vector3(2.0 * size.x, size.y, 2.0 * size.x)).grow(0.58)
+	var bounds := AABB(at.origin - Vector3(size.x, 0.0, size.x), Vector3(2.0 * size.x, size.y, 2.0 * size.x)).grow(.70)
 	for feet in observers:
-		if at.origin.distance_squared_to(feet) > 64.0: continue
+		if at.origin.distance_squared_to(feet) > 144.0: continue
 		for height: float in [0.15, 0.95, 1.75]:
 			var from := feet + Vector3.UP * height
-			if bounds.intersects_segment(from, from + eye * 8.0) != null: return true
+			if bounds.intersects_segment(from, from + eye * 9.0) != null: return true
 	return false
