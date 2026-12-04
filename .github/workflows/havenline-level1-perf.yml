@@ -18,7 +18,8 @@ permissions:
 
 concurrency:
   group: level1-perf-${{ github.ref }}
-  cancel-in-progress: true
+  # Retain the same-worker rounds already in progress for the scale review.
+  cancel-in-progress: ${{ github.event.pull_request.number != 147 }}
 
 jobs:
   discover:
