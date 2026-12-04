@@ -108,6 +108,8 @@ def aggregate(artifacts, output):
                 "cell": key, "round": i, "samples_per_side": 3, "worker": worker,
                 "base_p95_ms": samples["wall_p95_ms"]["base"], "head_p95_ms": samples["wall_p95_ms"]["head"],
                 "base_draw_calls": samples["draw_calls"]["base"], "head_draw_calls": samples["draw_calls"]["head"],
+                "base_peak_process_ms": samples["process_ms"]["base"], "head_peak_process_ms": samples["process_ms"]["head"],
+                "base_peak_physics_ms": samples["physics_process_ms"]["base"], "head_peak_physics_ms": samples["physics_process_ms"]["head"],
                 "p95_delta_pct": round(p95_delta(samples), 3), "median_p95_delta_pct": round(median_delta, 3),
                 "sign_agrees": consistent if complete else "",
             } for i, samples in enumerate(measurements, 1))
