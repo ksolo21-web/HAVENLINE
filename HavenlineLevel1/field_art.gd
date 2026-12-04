@@ -199,7 +199,7 @@ class Warmup extends Node3D:
 	var finished := false
 	var warmed: Array[String] = []
 	var warmed_break := false
-	var cutaway_queue: Array[Material] = []
+	var cutaway_queue: Array[Array] = []
 	var pine_queue: Array[MultiMesh] = []
 	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
 	# boot so a purchase never loads them from disk (cache hit).
@@ -244,7 +244,7 @@ class Warmup extends Node3D:
 		name = "BootWarmup"
 		queue = warm_paths()
 		if DisplayServer.get_name() != "headless":
-			cutaway_queue = world.field_env.resource_sightline.warm_opaque_cutaways()
+			cutaway_queue = world.field_env.resource_sightline.warm_opaque_cutaways(world)
 			if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 				_queue_pines.call_deferred()
 
@@ -280,7 +280,8 @@ class Warmup extends Node3D:
 		if not cutaway_queue.is_empty():
 			# A cutaway already drawn on Low needs no second Low stand-in.
 			var warm_for_low: bool = world.graphics.preset != world.graphics.Preset.LOW
-			_warm_material(cutaway_queue.pop_front(), camera, warm_for_low)
+			var job: Array = cutaway_queue.pop_front()
+			_warm_material(job[0], camera, warm_for_low, job[1])
 		# Warm one real instanced mesh per frame before the first foreground grove draw.
 		if not pine_queue.is_empty():
 			var pine := MultiMeshInstance3D.new()
@@ -345,12 +346,15 @@ class Warmup extends Node3D:
 		for material: Material in load("res://mining_break.gd").warm_materials():
 			_warm_material(material, camera)
 
-	func _warm_material(material: Material, camera: Camera3D, warm_other_presets := true) -> void:
-		var quad := MeshInstance3D.new()
-		quad.mesh = QuadMesh.new()
-		quad.material_override = material
-		if not warm_other_presets: quad.set_meta(&"warm_variant", true)
-		_show(quad, camera, false)
+	func _warm_material(material: Material, camera: Camera3D, warm_other_presets := true, source_mesh: Mesh = null) -> void:
+		var sample := MeshInstance3D.new()
+		sample.mesh = source_mesh if source_mesh else QuadMesh.new()
+		sample.material_override = material
+		if not warm_other_presets: sample.set_meta(&"warm_variant", true)
+		_show(sample, camera, false)
+		if source_mesh:
+			var size := source_mesh.get_aabb().size
+			sample.scale /= maxf(maxf(size.x, size.y), maxf(size.z, 1.0))
 
 	func _graphics():
 		if world == null or not is_instance_valid(world): return null

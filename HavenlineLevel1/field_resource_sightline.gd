@@ -55,15 +55,33 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		material_variants[source] = paint
 	return material_variants[source]
 
-func warm_opaque_cutaways() -> Array[Material]:
-	var materials: Array[Material] = []
+# A draw with the original textures and vertex layout primes the renderer's
+# sampler and mesh variants before the first live cutaway.
+func warm_opaque_cutaways(world: Node3D) -> Array[Array]:
+	var jobs: Array[Array] = []
+	var represented := {}
+	var parts: Array[MeshInstance3D] = []
+	if is_instance_valid(world.resource_tree):
+		parts.append_array(world.resource_tree.visual_parts)
+	if world.resource_rock in world.surfaces:
+		parts.append(world.surfaces[world.resource_rock][0])
+	for part in parts:
+		if not part.mesh: continue
+		for i in part.mesh.get_surface_count():
+			var source := world.graphics.filtered(part.get_active_material(i)) as BaseMaterial3D
+			if not source: continue
+			var key := Vector2i(source.cull_mode, int(source.disable_receive_shadows))
+			if represented.has(key): continue
+			represented[key] = true
+			jobs.append([_cutaway(source), part.mesh])
 	for cull: int in [BaseMaterial3D.CULL_BACK, BaseMaterial3D.CULL_DISABLED]:
 		for shadowless: bool in [false, true]:
+			if represented.has(Vector2i(cull, int(shadowless))): continue
 			var source := StandardMaterial3D.new()
 			source.cull_mode = cull
 			source.disable_receive_shadows = shadowless
-			materials.append(_cutaway(source))
-	return materials
+			jobs.append([_cutaway(source), null])
+	return jobs
 
 
 func observers(world: Node3D) -> PackedVector3Array:
