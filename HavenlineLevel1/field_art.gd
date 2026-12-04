@@ -189,6 +189,7 @@ class Warmup extends Node3D:
 	const WARM_SCALE := .004
 	const MAX_INSTANCES_PER_FRAME := 1
 	const MAX_PENDING_STREAMS := 3
+	const BACKGROUND_WARM_CAMERA_TRAVEL := 0.04
 	const CROWD_VISIBILITY_END := 48.0
 	const CROWD_VISIBILITY_MARGIN := 4.0
 	const POOL_PRIME_PER_KIND := 8
@@ -228,6 +229,7 @@ class Warmup extends Node3D:
 	var variants_started := false
 	var variants_shown := 0
 	var low_view: SubViewport
+	var previous_camera_origin := Vector3.INF
 	static func keeps_resident(path: String) -> bool:
 		return path.get_base_dir() in RESIDENT_DIRECTORIES
 
@@ -343,6 +345,14 @@ class Warmup extends Node3D:
 			_show(sample, camera, false, VARIANT_WARM_FRAMES)
 			var size := sample.multimesh.mesh.get_aabb().size
 			sample.scale /= maxf(maxf(size.x, size.y), maxf(size.z, 1.0))
+		# Wait for a steady view before submitting background art and preset
+		# previews. The critical customer, pine and cutaway samples run above.
+		if DisplayServer.get_name() != "headless" and camera:
+			var camera_origin := camera.global_position
+			var moving := previous_camera_origin.is_finite() \
+				and camera_origin.distance_squared_to(previous_camera_origin) > BACKGROUND_WARM_CAMERA_TRAVEL * BACKGROUND_WARM_CAMERA_TRAVEL
+			previous_camera_origin = camera_origin
+			if moving or world.runner_requested_motion: return
 		var budget := MAX_INSTANCES_PER_FRAME
 		# Loose art first: prime the pool and compile its materials.
 		for kind: String in PATHS:
