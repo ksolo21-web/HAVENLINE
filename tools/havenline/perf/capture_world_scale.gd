@@ -309,14 +309,16 @@ void fragment() {
 	for node: Node3D in instances:
 		if not node.is_visible_in_tree(): continue
 		if node is MultiMeshInstance3D:
-			if with_depth_pass and node.has_meta("pine_depth_mesh"):
-				var depth := MultiMeshInstance3D.new()
-				depth.multimesh = node.get_meta("pine_depth_mesh")
-				depth.lod_bias = node.lod_bias
-				depth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				count_view.add_child(depth)
-				depth.global_transform = node.global_transform
-				depth_batches += 1
+			if with_depth_pass and node.has_meta("pine_depth_pass"):
+				var source: MultiMeshInstance3D = node.get_meta("pine_depth_pass")
+				if source.is_visible_in_tree():
+					var depth := MultiMeshInstance3D.new()
+					depth.multimesh = source.multimesh
+					depth.lod_bias = source.lod_bias
+					depth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					count_view.add_child(depth)
+					depth.global_transform = source.global_transform
+					depth_batches += 1
 			add_pine_counter(count_view, node, counter)
 		else:
 			for part: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):

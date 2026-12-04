@@ -6,17 +6,25 @@ extends RefCounted
 const DEPTH_SHADER := preload("res://assets/field_world/pine_depth.gdshader")
 const DEPTH_PRIORITY := -110
 static var depth_material: ShaderMaterial
+static var shadow_material: StandardMaterial3D
 
 
-static func add_to(grove: MultiMeshInstance3D, depth_mesh: ArrayMesh) -> MultiMesh:
+static func add_to(grove: MultiMeshInstance3D, depth_mesh: ArrayMesh,
+		shadows_only := false) -> MultiMeshInstance3D:
 	var pass_instance := MultiMeshInstance3D.new()
-	pass_instance.name = "PineDepthPass"
+	pass_instance.name = "PineShadowPass" if shadows_only else "PineDepthPass"
 	pass_instance.multimesh = grove.multimesh.duplicate() as MultiMesh
 	pass_instance.multimesh.mesh = depth_mesh
 	pass_instance.lod_bias = grove.lod_bias
-	pass_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if shadows_only:
+		if shadow_material == null:
+			shadow_material = StandardMaterial3D.new()
+		pass_instance.material_override = shadow_material
+		pass_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	else:
+		pass_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	grove.add_child(pass_instance)
-	return pass_instance.multimesh
+	return pass_instance
 
 
 static func mesh_for(source: Mesh) -> ArrayMesh:

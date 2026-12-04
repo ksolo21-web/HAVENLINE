@@ -7,7 +7,7 @@ extends RefCounted
 const LIVE_RADIUS: = 5.0
 const VIEW_UPDATE_DISTANCE := 0.40
 # Keep a guard band beyond the maximum camera motion between window updates.
-const VIEW_MARGIN := 0.85
+const VIEW_MARGIN := 0.60
 var world: Node3D
 var records: Array[Dictionary] = []
 var occupied_sources: = {}
@@ -36,8 +36,10 @@ func install(host: Node3D) -> void :
 		var exterior_orders: Dictionary = batch.get_meta("tree_exterior_orders", {})
 		var mesh_pose: Transform3D = batch.get_meta("tree_mesh_pose", Transform3D.IDENTITY)
 		var depth: MultiMesh
-		if batch.has_meta("pine_depth_mesh"): depth = batch.get_meta("pine_depth_mesh")
-		var backdrop := batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if batch.has_meta("pine_depth_pass"):
+			var pass_instance: MultiMeshInstance3D = batch.get_meta("pine_depth_pass")
+			depth = pass_instance.multimesh
+		var cull_color := batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if variant < 0 or placements_cpu.size() != batch.multimesh.instance_count \
 				or trunk_scales.size() != placements_cpu.size() or author_order.size() != placements_cpu.size():
 			push_error("Forest batch is missing authored transforms for simulation.")
@@ -50,7 +52,7 @@ func install(host: Node3D) -> void :
 			var bounds := (batch.global_transform * render_pose) * mesh_bounds
 			var row := {"source": batch, "index": i, "variant": variant, "authored_index": author_order[i],
 				"transform": at, "render_pose": render_pose, "render_slot": i,
-				"bounds_center": bounds.get_center(), "bounds_radius": bounds.size.length() * .5,
+				"bounds_center": bounds.get_center(), "bounds_extent": bounds.size * .5,
 				"trunk_scale": trunk_scales[i], "live": null}
 			render_rows.append(row)
 			if exterior_orders.has(author_order[i]):
@@ -58,8 +60,8 @@ func install(host: Node3D) -> void :
 				exterior_records.append(row)
 			else:
 				grove_records.append(row)
-		if depth or backdrop:
-			render_batches.append({"color": batch.multimesh if backdrop else null,
+		if depth or cull_color:
+			render_batches.append({"color": batch.multimesh if cull_color else null,
 				"depth": depth, "all_rows": render_rows, "submitted": render_rows})
 	# Rendering groups do not change the authored source registration order
 	# used by save navigation and the survivor's resource selection.
@@ -93,9 +95,12 @@ func _show_pine(row: Dictionary, show: bool) -> void :
 		batch.multimesh.set_instance_transform(row.index, local)
 	elif slot >= 0:
 		batch.multimesh.set_instance_transform(slot, local)
-	if slot >= 0 and batch.has_meta("pine_depth_mesh"):
-		var depth: MultiMesh = batch.get_meta("pine_depth_mesh")
-		depth.set_instance_transform(slot, local)
+	if slot >= 0 and batch.has_meta("pine_depth_pass"):
+		var depth: MultiMeshInstance3D = batch.get_meta("pine_depth_pass")
+		depth.multimesh.set_instance_transform(slot, local)
+	if batch.has_meta("pine_shadow_pass"):
+		var shadow: MultiMeshInstance3D = batch.get_meta("pine_shadow_pass")
+		shadow.multimesh.set_instance_transform(row.index, local)
 
 
 func _render_transform(row: Dictionary) -> Transform3D:
@@ -118,6 +123,8 @@ func update_render_window(camera: Camera3D) -> void:
 	last_view_size = camera.size
 	last_viewport_size = viewport_size
 	var planes := camera.get_frustum()
+	var normals: Array[Vector3] = []
+	for plane in planes: normals.append(plane.normal.abs())
 	for group in render_batches:
 		var visible: Array[Dictionary] = []
 		var color: MultiMesh = group.color
@@ -126,8 +133,8 @@ func update_render_window(camera: Camera3D) -> void:
 		for row: Dictionary in group.all_rows:
 			row.render_slot = -1
 			var outside := false
-			for plane: Plane in planes:
-				if plane.distance_to(row.bounds_center) > row.bounds_radius + VIEW_MARGIN:
+			for i in planes.size():
+				if planes[i].distance_to(row.bounds_center) > normals[i].dot(row.bounds_extent) + VIEW_MARGIN:
 					outside = true
 					break
 			if outside: continue

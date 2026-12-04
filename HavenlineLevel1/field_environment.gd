@@ -58,6 +58,8 @@ var resource_sightline: = preload("res://field_resource_sightline.gd").new()
 var seasonal_pines: Array[Node3D] = []
 var seasonal_source_ids: = {}
 var grove_source_aliases: Dictionary[Vector2i, String] = {}
+var pine_depth_passes: Array[MultiMeshInstance3D] = []
+var pine_depth_visible := true
 
 
 const SEASONAL_SOURCE_ANCHORS: = [
@@ -120,6 +122,13 @@ var ignition: = ShaderMaterial.new()
 
 func _process(_delta: float) -> void :
 	if world and world.camera and world.actor:
+		# On Low, one opaque pass is cheaper than an extra round of geometry
+		# submissions. Both paths use the same lit mesh and materials.
+		var use_depth: bool = world.graphics.preset != world.graphics.Preset.LOW
+		if use_depth != pine_depth_visible:
+			pine_depth_visible = use_depth
+			for depth in pine_depth_passes:
+				depth.visible = use_depth
 		world.forest.update_render_window(world.camera)
 		resource_sightline.update(world)
 
@@ -791,7 +800,15 @@ func install_woods() -> void :
 					grove.lod_bias = BACKDROP_LOD_BIAS
 				parent.add_child(grove)
 				if depth_mesh:
-					grove.set_meta("pine_depth_mesh", PineDepth.add_to(grove, depth_mesh))
+					var depth := PineDepth.add_to(grove, depth_mesh)
+					depth.visible = pine_depth_visible
+					pine_depth_passes.append(depth)
+					grove.set_meta("pine_depth_pass", depth)
+					if not is_backdrop:
+						# One position-only surface replaces the three lit
+						# surfaces in shadow maps. Off-camera pines still cast.
+						grove.set_meta("pine_shadow_pass", PineDepth.add_to(grove, depth_mesh, true))
+						grove.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		tree.free()
 
 func pine_occlusion_bands(tree: Node3D, height: float) -> Array[AABB]:
