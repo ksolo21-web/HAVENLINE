@@ -89,64 +89,95 @@
       "T12 metadata cannot claim later-owner content is already implemented"
     ]
   },
+  "region_band_changelog": "2026-12-04: approx_levels is local 1-50 per world, following PR #152. Band IDs and content owners are unchanged. historical_global_levels is the old Level 1-100 slice and is not the current range. product_contract level_max stays 100 because PR #152 does not re-author the 100-level preparation matrix.",
   "region_band_contract": [
     {
       "band": "opening-frozen",
-      "approx_levels": "1-10",
+      "world_index": 1,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "1-10",
       "content_owner": "T32",
       "t12_role": "reserve stable progression band and hooks only"
     },
     {
       "band": "forest",
-      "approx_levels": "11-20",
+      "world_index": 2,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "11-20",
       "content_owner": "T44",
       "t12_role": "reserve stable progression band and hooks only"
     },
     {
       "band": "desert",
-      "approx_levels": "21-30",
+      "world_index": 3,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "21-30",
       "content_owner": "T45",
       "t12_role": "reserve stable progression band and hooks only"
     },
     {
       "band": "underwater",
-      "approx_levels": "31-40",
+      "world_index": 4,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "31-40",
       "content_owner": "T46",
       "t12_role": "reserve stable progression band and hooks only"
     },
     {
       "band": "sky",
-      "approx_levels": "41-50",
+      "world_index": 5,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "41-50",
       "content_owner": "T47",
       "t12_role": "reserve stable progression band and hooks only"
     },
     {
       "band": "volcanic",
-      "approx_levels": "51-60",
+      "world_index": 6,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "51-60",
       "content_owner": "T48",
       "t12_role": "reserve stable progression band and hooks only"
     },
     {
       "band": "swamp",
-      "approx_levels": "61-70",
+      "world_index": 7,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "61-70",
       "content_owner": "T49",
       "t12_role": "reserve stable progression band and hooks only"
     },
     {
       "band": "ruins",
-      "approx_levels": "71-80",
+      "world_index": 8,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "71-80",
       "content_owner": "T50",
       "t12_role": "reserve stable progression band and hooks only"
     },
     {
       "band": "underground",
-      "approx_levels": "81-90",
+      "world_index": 9,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "81-90",
       "content_owner": "T51",
       "t12_role": "reserve stable progression band and hooks only"
     },
     {
       "band": "alien",
-      "approx_levels": "91-100",
+      "world_index": 10,
+      "approx_levels": "local 1-50",
+      "level_scope": "local",
+      "historical_global_levels": "91-100",
       "content_owner": "T52",
       "t12_role": "reserve stable progression band and hooks only"
     }

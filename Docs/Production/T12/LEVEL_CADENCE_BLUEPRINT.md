@@ -1,6 +1,8 @@
-# T12 non-shipping Level 1–100 cadence blueprint
+# T12 non-shipping per-world local-level cadence blueprint
 
 **Status:** PREPARATION ONLY. This is not `progression_levels_v1.json`, does not activate T12, and must not be treated as shipping progression data. Exact T10 is already approved/integrated but must still be re-verified on the activation base; T11 IDs remain provisional until T11 is approved/integrated and T12 activation reconciliation passes.
+
+**Changelog (2026-12-04):** The shipping level count and the reserved region ladder now follow PR #152. Each world has local levels 1–50. World 1 ships those 50 records; Worlds 2–10 are later record sets. Band IDs and task owners are unchanged. Earlier global slices (1–10, 11–20, … 91–100) are historical, not current ranges. The relative ten-level role pattern is unchanged. PR #152 does not set new absolute milestone level numbers.
 
 ## Purpose
 
@@ -8,7 +10,7 @@ Pre-decide the structural cadence T12 must enforce so the builder does not spend
 
 ## Permanent cadence constraints
 
-1. Exactly 100 ordered shipping levels, 1–100.
+1. Each world has exactly 50 ordered local levels, 1–50. World 1 ships those 50 records. Worlds 2–10 are later record sets with the same local range.
 2. Every level has at least one practical progression effect/unlock; counter-only filler is invalid.
 3. No more than three consecutive levels may pass without a declared visible-progression hook.
 4. Each ten-level band ends in a major milestone/transition hook unless an accepted design record explicitly moves that milestone within the same band.
@@ -16,7 +18,7 @@ Pre-decide the structural cadence T12 must enforce so the builder does not spend
 6. No energy-wall prerequisite and no logical carry-capacity progression.
 7. T13 owns adaptive difficulty; T12 may expose progression context to T13 but may not pre-tune Challenge Director behavior.
 8. T14 owns persistence/versioning; T12 IDs must be stable and persistence-ready but T12 must not define the global save schema.
-9. T44–T52 own authored later-region content; T12 reserves progression bands/hooks only.
+9. T32 owns World 1 (Frozen Home Camp), local levels 1–50. T44–T52 own Worlds 2–10, one world each, local levels 1–50, as later connected updates. T12 reserves progression bands and hooks only.
 
 ## Reusable ten-level role pattern
 
@@ -37,24 +39,26 @@ Each approximate ten-level band follows this architecture unless later accepted 
 
 This produces a default visible-progression cadence at relative levels x3, x6, x9 and x0, keeping the maximum ordinary gap at three levels while leaving downstream content owners freedom to add more visible changes.
 
-## Reserved connected-world bands
+## Reserved world bands
 
-| Levels | Stable preparation band ID | Shipping content owner | T12 preparation role |
-|---|---|---|---|
-| 1–10 | `band_opening_frozen` | T32 integrates the complete opening region/loop | Define topology and hooks; do not prebuild T32 content. |
-| 11–20 | `band_forest` | T44 | Reserve IDs/hooks only. |
-| 21–30 | `band_desert` | T45 | Reserve IDs/hooks only. |
-| 31–40 | `band_underwater` | T46 | Reserve IDs/hooks only. |
-| 41–50 | `band_sky` | T47 | Reserve IDs/hooks only. |
-| 51–60 | `band_volcanic` | T48 | Reserve IDs/hooks only. |
-| 61–70 | `band_swamp` | T49 | Reserve IDs/hooks only. |
-| 71–80 | `band_ruins` | T50 | Reserve IDs/hooks only. |
-| 81–90 | `band_underground` | T51 | Reserve IDs/hooks only. |
-| 91–100 | `band_alien` | T52 | Reserve IDs/hooks only. |
+Local levels are 1–50 inside each world. The historical global slice is the old Level 1–100 ladder and is not the current range. PR #152 does not replace these band IDs or assign new intra-world region boundaries.
 
-## Opening-band dependency-aware hooks
+| World | Local levels | Stable preparation band ID | Shipping content owner | T12 preparation role | Historical global slice |
+|---|---|---|---|---|---|
+| 1 Frozen Home Camp | 1–50 | `band_opening_frozen` | T32 integrates World 1 | Define topology and hooks; do not prebuild T32 content. | 1–10 |
+| 2 Forest and Lakeshore | 1–50 | `band_forest` | T44, later connected update | Reserve IDs/hooks only. | 11–20 |
+| 3 Desert Canyons | 1–50 | `band_desert` | T45, later connected update | Reserve IDs/hooks only. | 21–30 |
+| 4 Underwater Refuges | 1–50 | `band_underwater` | T46, later connected update | Reserve IDs/hooks only. | 31–40 |
+| 5 Sky Islands | 1–50 | `band_sky` | T47, later connected update | Reserve IDs/hooks only. | 41–50 |
+| 6 Volcanic Forge | 1–50 | `band_volcanic` | T48, later connected update | Reserve IDs/hooks only. | 51–60 |
+| 7 Swamp Boardwalks | 1–50 | `band_swamp` | T49, later connected update | Reserve IDs/hooks only. | 61–70 |
+| 8 Ruined Settlement | 1–50 | `band_ruins` | T50, later connected update | Reserve IDs/hooks only. | 71–80 |
+| 9 Underground Mines | 1–50 | `band_underground` | T51, later connected update | Reserve IDs/hooks only. | 81–90 |
+| 10 Alien Frontier | 1–50 | `band_alien` | T52, later connected update | Reserve IDs/hooks only. | 91–100 |
 
-The Level 1–10 architecture may eventually bind to accepted T07/T08/T10/T11 state, but preparation uses abstract hook classes only:
+## World 1 dependency-aware hooks
+
+The World 1 local-level architecture may eventually bind to accepted T07/T08/T10/T11 state, but preparation uses abstract hook classes only:
 
 - `context_action_completed` — read-only result from T07/integration authority.
 - `resource_delivery_completed` — authoritative delivered-resource result; never presentation stack count.
@@ -69,8 +73,8 @@ No concrete T10/T11 shipping IDs are frozen here.
 
 A future shipping progression manifest fails if any of these are true:
 
-- fewer or more than 100 shipping levels;
-- missing integer in 1–100;
+- fewer or more than 50 local levels in a world's shipping set;
+- missing local integer in 1–50;
 - duplicate `level` or `level_id`;
 - empty practical progression-effect set;\n- adjacent levels with an identical full progression-effect payload masquerading as separate progression;
 - prerequisite points to a missing level;

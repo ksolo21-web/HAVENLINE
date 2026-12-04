@@ -365,16 +365,16 @@ def validate_cross_contracts(checklist, prebuild=None, schema=None) -> list[str]
         errors.append("PREBUILD_CONTRACT milestone required_fields drifted from PROGRESSION_DATA_SCHEMA")
 
     expected_regions = [
-        ("opening-frozen", "1-10", "T32"),
-        ("forest", "11-20", "T44"),
-        ("desert", "21-30", "T45"),
-        ("underwater", "31-40", "T46"),
-        ("sky", "41-50", "T47"),
-        ("volcanic", "51-60", "T48"),
-        ("swamp", "61-70", "T49"),
-        ("ruins", "71-80", "T50"),
-        ("underground", "81-90", "T51"),
-        ("alien", "91-100", "T52"),
+        ("opening-frozen", "local 1-50", "T32"),
+        ("forest", "local 1-50", "T44"),
+        ("desert", "local 1-50", "T45"),
+        ("underwater", "local 1-50", "T46"),
+        ("sky", "local 1-50", "T47"),
+        ("volcanic", "local 1-50", "T48"),
+        ("swamp", "local 1-50", "T49"),
+        ("ruins", "local 1-50", "T50"),
+        ("underground", "local 1-50", "T51"),
+        ("alien", "local 1-50", "T52"),
     ]
     region_rows = prebuild.get("region_band_contract")
     actual_regions = []

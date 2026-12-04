@@ -8,16 +8,16 @@ import pathlib
 from typing import Any
 
 EXPECTED_REGION_CONSUMERS = {
-    "T32": ("band_opening_frozen", [1,10]),
-    "T44": ("band_forest", [11,20]),
-    "T45": ("band_desert", [21,30]),
-    "T46": ("band_underwater", [31,40]),
-    "T47": ("band_sky", [41,50]),
-    "T48": ("band_volcanic", [51,60]),
-    "T49": ("band_swamp", [61,70]),
-    "T50": ("band_ruins", [71,80]),
-    "T51": ("band_underground", [81,90]),
-    "T52": ("band_alien", [91,100]),
+    "T32": ("band_opening_frozen", [1, 50]),
+    "T44": ("band_forest", [1, 50]),
+    "T45": ("band_desert", [1, 50]),
+    "T46": ("band_underwater", [1, 50]),
+    "T47": ("band_sky", [1, 50]),
+    "T48": ("band_volcanic", [1, 50]),
+    "T49": ("band_swamp", [1, 50]),
+    "T50": ("band_ruins", [1, 50]),
+    "T51": ("band_underground", [1, 50]),
+    "T52": ("band_alien", [1, 50]),
 }
 REQUIRED_CONSUMERS = {"T13","T14","T62",*EXPECTED_REGION_CONSUMERS.keys()}
 REQUIRED_SHARED_OUTPUTS = {
@@ -82,8 +82,8 @@ def validate_contract(data: dict[str, Any]) -> dict[str, Any]:
 
     t62 = consumers.get("T62", {}) if isinstance(consumers.get("T62"), dict) else {}
     t62_blob = semantic_blob(t62)
-    if "full level 1–100 acceptance" not in t62_blob and "complete level 1–100 acceptance" not in t62_blob:
-        errors.append("T62 boundary must retain full Level 1–100 acceptance outside T12")
+    if "world 1 local levels 1–50 acceptance" not in t62_blob and "world 1 local levels 1-50 acceptance" not in t62_blob:
+        errors.append("T62 boundary must retain World 1 local Levels 1–50 acceptance outside T12")
     if "release certification" not in t62_blob:
         errors.append("T62 boundary must not infer release certification from T12")
 

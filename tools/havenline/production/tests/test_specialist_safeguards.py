@@ -148,7 +148,7 @@ class SpecialistSafeguards(unittest.TestCase):
             t=pathlib.Path(td);data={'candidate_commit':CANDIDATE,**data};p=t/'record.json';p.write_text(json.dumps(data));r=run(sys.executable,'tools/havenline/production/domain_safeguard_gate.py',domain,'--candidate',CANDIDATE,'--record',str(p.relative_to(ROOT)));self.assertEqual(r.returncode==0,expect,r.stdout)
 
     def test_progression_spend_blind_and_level100_gate(self):
-        good={'level_cap':100,'levels_1_to_100_defined':True,'f2p_completion_realistic':True,'max_visual_progression_gap_levels':3,'max_major_milestone_gap_levels':10,'impossible_spikes':0,'boring_stretches_over_limit':0,'meaningful_upgrades_preserved':True,'challenge_director_spend_inputs':[],'difficulty_is_not_hp_only':True}
+        good={'level_cap':50,'levels_1_to_50_defined':True,'f2p_completion_realistic':True,'max_visual_progression_gap_levels':3,'max_major_milestone_gap_levels':10,'impossible_spikes':0,'boring_stretches_over_limit':0,'meaningful_upgrades_preserved':True,'challenge_director_spend_inputs':[],'difficulty_is_not_hp_only':True}
         self._domain('progression',good,True);bad=dict(good,challenge_director_spend_inputs=['vip_level']);self._domain('progression',bad,False)
 
     def test_economy_fairness_gate_rejects_energy_and_miserable_f2p(self):
