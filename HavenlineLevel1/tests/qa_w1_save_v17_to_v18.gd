@@ -54,12 +54,50 @@ func migrate(state: Dictionary, fixture := {}) -> void:
 		check("cold migrated save matches the checked-in v18 fixture",wire_state(book)==fixture)
 	Profile.remove_owned(directory)
 
+func migrate_locked_vehicles(historical: Dictionary, completed: bool) -> void:
+	var state := historical.duplicate(true)
+	var truck := Store.Progress.TRUCK
+	var garage := Store.Progress.GARAGE
+	if completed:
+		var old_bill: Dictionary = Store.Progress.Levels.VehiclePolicy.HISTORICAL_BILLS[truck]
+		for kind in old_bill:
+			var outstanding := int(old_bill[kind]) - int(state.paid[truck][kind])
+			for unit in outstanding:
+				state.collected["old-truck-%s-%d" % [kind, unit]] = kind
+		state.paid[truck] = old_bill.duplicate()
+		state.build_order.append(truck)
+		state.settlement.vehicle.hp = 80
+		state.settlement.vehicle.purchases = 1
+	var dir := Profile.make_directory()
+	var args := PackedStringArray([Store.Profile.FLAG + dir])
+	var path := dir.path_join(Store.PRIMARY)
+	write_slot(path, state)
+	var store := Store.new()
+	var book := Store.Inventory.new()
+	var loaded := store.configure(args) and book.configure(Store.Progress.Levels.campaign_offers()) and store.load_into(book) == OK
+	var context := "completed truck" if completed else "partial truck"
+	check("v17 %s is loaded without resetting" % context, loaded and not store.playground_reset)
+	if loaded:
+		var wire := wire_state(book)
+		var order: Array = state.build_order.filter(func(id): return id not in [garage, truck])
+		check("v17 %s preserves non-vehicle state" % context, wire.world == state.world and wire.carried == state.carried \
+			and wire.stored == state.stored and wire.collected == state.collected and wire.build_order == order)
+		check("v17 %s drops vehicle ownership and tender" % context, not book.complete(garage) and not book.complete(truck) \
+			and book.vehicle_state().purchases == 0 and book.paid[garage].values().all(func(n): return n == 0) \
+			and book.paid[truck].values().all(func(n): return n == 0))
+		var cold := Store.new()
+		check("v17 %s cleanup survived the v18 reopen" % context, store._payload_version(path) == 18 \
+			and cold.configure(args) and cold.load_into(book) == OK and wire_state(book) == wire)
+	Profile.remove_owned(dir)
+
 func _initialize() -> void:
 	var l1_slot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES+"camp_hud_paid.json"))
 	migrate(JSON.parse_string(l1_slot.payload))
 	var historical: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES+"w1_l02_automated_v17.json"))
 	var campaign: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES+"w1_l02_automated_v18.json"))
 	migrate(historical, campaign)
+	migrate_locked_vehicles(historical, true)
+	migrate_locked_vehicles(historical, false)
 	var book := ledger()
 	var directory := Profile.make_directory()
 	var args := PackedStringArray([Store.Profile.FLAG + directory])

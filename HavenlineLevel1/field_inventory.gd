@@ -562,7 +562,14 @@ func restore(data: Variant) -> bool:
 		var submitted_quote: Variant = prior.get("truck_quote", default_quote)
 		if submitted_quote != default_quote and submitted_quote != chronology: return false
 		truck_quote = submitted_quote
-		if historical_truck: _apply_truck_quote(restored_costs, truck_quote)
+		# A locked campaign truck may have been completed at the fixed legacy
+		# bill even when the save recorded an automated quote at the garage.
+		if historical_truck:
+			var bill: Dictionary = restored_costs[Progress.TRUCK]
+			var tender: Dictionary = incoming[Progress.TRUCK]
+			var fixed_legacy_truck := locked_vehicles and Progress.TRUCK in order \
+				and bill.keys().all(func(kind): return tender.get(kind) == bill[kind])
+			if not fixed_legacy_truck: _apply_truck_quote(restored_costs, truck_quote)
 		var former: = Progress.old_offers()
 		for id in restored_costs:
 			var submitted: Variant = incoming.get(id)
