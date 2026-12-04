@@ -202,6 +202,7 @@ class Warmup extends Node3D:
 	var warmed_break := false
 	var cutaway_queue: Array[Array] = []
 	var pine_queue: Array[MultiMesh] = []
+	var customer_queue: Array[String] = []
 	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
 	# boot so a purchase never loads them from disk (cache hit).
 	const RESIDENT_DIRECTORIES := ["res://assets/paid_workshops", "res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/shore_workshops", "res://assets/storage_house"]
@@ -247,6 +248,8 @@ class Warmup extends Node3D:
 		if DisplayServer.get_name() != "headless":
 			cutaway_queue = world.field_env.resource_sightline.warm_opaque_cutaways(world)
 			if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+				if world.counter.active:
+					customer_queue.assign(world.counter.CUSTOMER_PORTRAITS)
 				_queue_pines.call_deferred()
 
 	func _queue_pines() -> void:
@@ -277,6 +280,10 @@ class Warmup extends Node3D:
 				_note_meshes(entry[0])
 				if entry[2]: _art().give(entry[0])
 				elif is_instance_valid(entry[0]): entry[0].queue_free()
+	# Warm the real skinned portraits before a resumed camp needs them.
+		if not customer_queue.is_empty():
+			var visitor: Node3D = world.counter.make_customer.call(customer_queue.pop_front())
+			if visitor: _show(visitor, camera, false, VARIANT_WARM_FRAMES)
 		# Avoid compiling all cutaway permutations in one render frame.
 		if not cutaway_queue.is_empty():
 			# A cutaway already drawn on Low needs no second Low stand-in.
