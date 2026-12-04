@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "review_id": "CONNECTED_CORE_OVERVIEW_R5",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_RETEST",
+  "group": "V07",
+  "candidate": {
+    "path": "attempts/connected-core-overview-r5.png",
+    "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+    "bytes": 2081800,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "actual_pixels_inspected": [
+    "Fresh full overview R5 at readable scale, all source/destination ports and states, raised rear span and supports compared directly with approved companion R5 and earlier overview R4."
+  ],
+  "score": 10.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Visible source-adjacent raised crest and continuous grounded blue supports agree with the opposed companion",
+    "Single stored-meal lane descends after the crest and reaches its correct receiver head; no duplicate low bypass",
+    "Saw to utility IN and utility OUT to plank counter remain distinct, physically coupled and supported",
+    "Raw-meat outlet to cooker and cooker output to its separate receiver head remain correct",
+    "Held/full three-position plank branch and ready eight-position food receiver remain independent",
+    "Front apron, player/customer approach and depicted vehicle exit remain open",
+    "Selected warehouse, saw, cooker, receiver and counter identities, ordinary cargo units and character scale remain intact"
+  ],
+  "defects": [],
+  "status": "PASS_STATIC_MAIN_VIEW_ONLY",
+  "approval_allowed": true,
+  "native_approval_allowed": false,
+  "notes": [
+    "Fresh matching-overview retest closes the V07 cross-view dependency with companion R5.",
+    "Static proposed layout only; exact native geometry, collision, transport and inventory are not established."
+  ]
+}

@@ -1,0 +1,756 @@
+{
+  "schema_version": 1,
+  "review_id": "LOCAL_PACKAGE_BINDING",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "LOCAL_STATIC_PACKAGE_DELIVERY_FIDELITY",
+  "status": "PASS_LOCAL_PACKAGE_BINDING",
+  "score": 10.0,
+  "native_approval_allowed": false,
+  "remote_publication_verified": false,
+  "inputs": [
+    {
+      "path": "GALLERY.md",
+      "sha256": "c15698a6e3dba489936ae4a8fff51e7c550a4e8c9a5f6839b84f94475ec47254",
+      "bytes": 10665
+    },
+    {
+      "path": "README.md",
+      "sha256": "b2146e6a2a2ca73929618dfe2e18f5561eacc5b45abc3f89c58f0501eaaa9e35",
+      "bytes": 373
+    },
+    {
+      "path": "SELECTED_RENDER_MANIFEST.json",
+      "sha256": "fbfc04ae2d9f0ef747c7f92c3fcd9cd4df36bce85fc430f70ec36ff126acb394",
+      "bytes": 21809
+    },
+    {
+      "path": "REQUIREMENTS.md",
+      "sha256": "23b323160f835ae85a39c2c4c8ef7f8f52d3f7d7c10f50a6915188a05063a4fb",
+      "bytes": 4330
+    },
+    {
+      "path": "handoff/BOT_HANDOFF.md",
+      "sha256": "43e2478c1559b4b8b9d631d463a8b5e2be5da26e19a45a7c7ff70e9c7c502265",
+      "bytes": 7033
+    },
+    {
+      "path": "sources/SOURCE_BINDING.json",
+      "sha256": "0fee6b77ef921894d6bb98cfe9a51289ce208d0988b5641f2cd5b7ba89a27264",
+      "bytes": 7062
+    },
+    {
+      "path": "selection_plan.json",
+      "sha256": "f55607c023028f47e555c19ea744286b7692fef4caa470d90376fa21c76d6f6a",
+      "bytes": 4832
+    }
+  ],
+  "counts": {
+    "selected_images": 11,
+    "referenced_images": 13,
+    "relative_link_occurrences": 78
+  },
+  "selected_results": [
+    {
+      "selected": {
+        "path": "selected/01-warehouse-exterior.png",
+        "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+        "bytes": 1942018
+      },
+      "source_attempt": "attempts/warehouse-exterior-r2.png",
+      "individual_review": "reviews/WAREHOUSE_EXTERIOR_R2_REVIEW.json",
+      "group_review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/02-warehouse-interior.png",
+        "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+        "bytes": 2109819
+      },
+      "source_attempt": "attempts/warehouse-interior-r3.png",
+      "individual_review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "group_review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/03-oil-refinery.png",
+        "sha256": "9b2f1203e99095015b51a69d7c8256851d356060adee99fded3b21fbc9863fd9",
+        "bytes": 2169249
+      },
+      "source_attempt": "attempts/oil-refinery-r2.png",
+      "individual_review": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "group_review": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/04-food-counter.png",
+        "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+        "bytes": 1983523
+      },
+      "source_attempt": "attempts/food-counter-connections-r3.png",
+      "individual_review": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "group_review": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/05-material-counter.png",
+        "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+        "bytes": 1926977
+      },
+      "source_attempt": "attempts/material-counter-connections-r3.png",
+      "individual_review": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "group_review": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/06-truck-dock.png",
+        "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+        "bytes": 2197560
+      },
+      "source_attempt": "attempts/truck-dock-r4.png",
+      "individual_review": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+      "group_review": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/07-industrial-adapters.png",
+        "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+        "bytes": 2223647
+      },
+      "source_attempt": "attempts/industrial-adapters-r4.png",
+      "individual_review": "reviews/INDUSTRIAL_ADAPTERS_R4_REVIEW.json",
+      "group_review": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/08-industrial-reverse.png",
+        "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+        "bytes": 2196175
+      },
+      "source_attempt": "attempts/industrial-reverse-r4.png",
+      "individual_review": "reviews/INDUSTRIAL_REVERSE_R4_REVIEW.json",
+      "group_review": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/09-industrial-open-inputs.png",
+        "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+        "bytes": 2107799
+      },
+      "source_attempt": "attempts/industrial-open-inputs-r4.png",
+      "individual_review": "reviews/INDUSTRIAL_OPEN_INPUTS_R4_REVIEW.json",
+      "group_review": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/10-connected-overview.png",
+        "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+        "bytes": 2081800
+      },
+      "source_attempt": "attempts/connected-core-overview-r5.png",
+      "individual_review": "reviews/CONNECTED_CORE_OVERVIEW_R5_REVIEW.json",
+      "group_review": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    },
+    {
+      "selected": {
+        "path": "selected/11-connected-details.png",
+        "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+        "bytes": 2134827
+      },
+      "source_attempt": "attempts/connected-core-details-r5.png",
+      "individual_review": "reviews/CONNECTED_CORE_DETAILS_R5_REVIEW.json",
+      "group_review": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "checks": {
+        "original_bytes_preserved": true,
+        "manifest_sha256_and_size": true,
+        "individual_receipt_sha256": true,
+        "group_receipt_sha256": true,
+        "individual_and_group_scope_explicit": true,
+        "current_group_selection": true,
+        "native_not_approved": true,
+        "nonempty_reference_chain": true,
+        "png_decodes_and_dimensions_match": true
+      }
+    }
+  ],
+  "referenced_images": [
+    {
+      "path": "inputs/warehouse/12-conveyor-storage.png",
+      "sha256": "489dc33bfbdbdd3ad9a0578512dc762804e11b2c56dcce357cf08ee9ddc270fa",
+      "bytes": 2043294
+    },
+    {
+      "path": "inputs/warehouse/12b-utility-wall-transfer.png",
+      "sha256": "e96baba254c57373537579251577a4f5c696aac4949f22c94f7056c6b41f80c0",
+      "bytes": 2029046
+    },
+    {
+      "path": "references/15b-conveyor-assembly-fuel.png",
+      "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5",
+      "bytes": 2249763
+    },
+    {
+      "path": "references/17-conveyor-counter.png",
+      "sha256": "10676f8021a20caea31413e13a4463950cfbae583a9dc0fb0aff8e4018d4fccd",
+      "bytes": 1878007
+    },
+    {
+      "path": "references/10-conveyor-transport-kit.png",
+      "sha256": "aae352dac6abcdc782f1862a1476d84e1b0661e29b1d541f6a01a74c1bf3bad2",
+      "bytes": 2179206
+    },
+    {
+      "path": "references/17b-material-counter.png",
+      "sha256": "97c959e12f275b4fb5af105e0fdae5b6dcd2b38adeffb55b67480b7f367c7ddf",
+      "bytes": 1858822
+    },
+    {
+      "path": "inputs/truck/snow-truck-360.png",
+      "sha256": "a17a4a3cea042a375f5a10252f0182537723373b366d217f38aa6f98bef80b84",
+      "bytes": 2023766
+    },
+    {
+      "path": "attempts/warehouse-exterior-r2.png",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "bytes": 1942018
+    },
+    {
+      "path": "references/15a-conveyor-metallurgy.png",
+      "sha256": "bb62e0903a5d90f88c2bdcc862883988efc50538c01400c422a59acafa2e36dc",
+      "bytes": 2208374
+    },
+    {
+      "path": "reviews/reference_inputs/05-assemblies-and-valuables.png",
+      "sha256": "b03b8badcc393d4dc5f2498cea222e631f659ddb96724036c90f04f57872e530",
+      "bytes": 1813334
+    },
+    {
+      "path": "references/13-conveyor-food-machines.png",
+      "sha256": "1d079c46d5c9e4a38bcf72095094157de4bede8f4ed93c8dbf99e400b3206dc6",
+      "bytes": 1947727
+    },
+    {
+      "path": "references/14-conveyor-utility-machines.png",
+      "sha256": "41ea7a8c64ffa49205fb3c02e6361372101d9c19d76ce338a36c7d4d0968a16f",
+      "bytes": 2300156
+    },
+    {
+      "path": "references/19-conveyor-crossing.png",
+      "sha256": "22f6a8099ae786dbbde58d02ab7db83a614d961bd22c3de9f664ac977ecd618f",
+      "bytes": 2069862
+    }
+  ],
+  "relative_link_results": [
+    {
+      "document": "GALLERY.md",
+      "target": "handoff/BOT_HANDOFF.md",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "SELECTED_RENDER_MANIFEST.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/FINAL_STATIC_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "sources/SOURCE_BINDING.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/01-warehouse-exterior.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/02-warehouse-interior.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/03-oil-refinery.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/04-food-counter.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/05-material-counter.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/06-truck-dock.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/07-industrial-adapters.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/08-industrial-reverse.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/09-industrial-open-inputs.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/10-connected-overview.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/11-connected-details.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/01-warehouse-exterior.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/WAREHOUSE_EXTERIOR_R2_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/01-warehouse-exterior.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/02-warehouse-interior.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/02-warehouse-interior.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/03-oil-refinery.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/OIL_REFINERY_R2_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/03-oil-refinery.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/04-food-counter.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/04-food-counter.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/05-material-counter.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/05-material-counter.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/06-truck-dock.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/TRUCK_DOCK_R4_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/06-truck-dock.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/07-industrial-adapters.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/INDUSTRIAL_ADAPTERS_R4_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/07-industrial-adapters.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/08-industrial-reverse.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/INDUSTRIAL_REVERSE_R4_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/08-industrial-reverse.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/09-industrial-open-inputs.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/INDUSTRIAL_OPEN_INPUTS_R4_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/09-industrial-open-inputs.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/10-connected-overview.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/CONNECTED_CORE_OVERVIEW_R5_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/10-connected-overview.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/11-connected-details.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/CONNECTED_CORE_DETAILS_R5_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "selected/11-connected-details.png",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "REQUIREMENTS.md",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/STATIC_ACCEPTANCE_MATRIX.json",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "sources/source-audit/CONVEYOR_EQUIPMENT_REVIEW.md",
+      "status": "PASS"
+    },
+    {
+      "document": "GALLERY.md",
+      "target": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "README.md",
+      "target": "GALLERY.md",
+      "status": "PASS"
+    },
+    {
+      "document": "README.md",
+      "target": "handoff/BOT_HANDOFF.md",
+      "status": "PASS"
+    },
+    {
+      "document": "README.md",
+      "target": "SELECTED_RENDER_MANIFEST.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "LOCAL_PACKAGE_BINDING_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "FINAL_STATIC_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "WAREHOUSE_INTERIOR_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "OIL_REFINERY_R2_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "FOOD_COUNTER_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "MATERIAL_COUNTER_R3_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "TRUCK_DOCK_R4_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "INDUSTRIAL_SUPPORT_INVALIDATION.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+      "status": "PASS"
+    },
+    {
+      "document": "reviews/STATIC_ACCEPTANCE_MATRIX.md",
+      "target": "FINAL_STATIC_REVIEW.json",
+      "status": "PASS"
+    }
+  ],
+  "content_checks": [
+    "Titles and descriptions match the actual selected panels and current group scopes",
+    "Selected industrial R4 replacements and invalidated R3 history are unambiguous",
+    "Coal-fed selected target versus current crude-only implementation remains explicit",
+    "Optional receiver, proposed material feeds/truck dock/raised access span and unchanged gates remain explicit",
+    "Source pins, current policy, native evidence boundary and no inferred bot acknowledgement remain accurate"
+  ],
+  "limitations": [
+    "Local link resolution and exact-byte identity only; remote commit and PR availability must be checked separately.",
+    "The handoff schedule link resolves in the intended repository layout; its pinned source was separately reviewed by the metadata critic.",
+    "This receipt is not a native gameplay or asset integration approval."
+  ]
+}

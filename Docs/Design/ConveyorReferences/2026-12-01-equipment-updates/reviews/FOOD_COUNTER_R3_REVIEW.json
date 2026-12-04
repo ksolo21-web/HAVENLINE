@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "review_id": "FOOD_COUNTER_R3",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V03",
+  "candidate": {
+    "path": "attempts/food-counter-connections-r3.png",
+    "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+    "bytes": 1983523,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "references": [
+    {
+      "path": "references/17-conveyor-counter.png",
+      "sha256": "10676f8021a20caea31413e13a4463950cfbae583a9dc0fb0aff8e4018d4fccd",
+      "bytes": 1878007,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "references/10-conveyor-transport-kit.png",
+      "sha256": "aae352dac6abcdc782f1862a1476d84e1b0661e29b1d541f6a01a74c1bf3bad2",
+      "bytes": 2179206,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "companion_evidence": [
+    {
+      "path": "handoff/BOT_HANDOFF.md",
+      "sha256": "8e147564900ed9c31f5303d6191c1b86e5629d522befaf620c46866a48d6611d",
+      "bytes": 6441
+    }
+  ],
+  "actual_pixels_inspected": [
+    "Full candidate, all named panels, prior changed candidates and full frozen selected reference images"
+  ],
+  "score": 10.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Exactly eight total positions (2x4) in front, rear and full receiver views",
+    "Cooker/stored physical inlet identities consistent under opposite view",
+    "Two separate elevated feed approaches join supported receiving guide",
+    "Green raised ready gates and amber lowered full gates are distinct",
+    "Compact no-receiver fallback retains selected counter identity",
+    "Separate cash tray and reachable customer/manual approaches",
+    "No unsupported geometric dimensions claimed in image; companion preserves authored constants accurately"
+  ],
+  "defects": [],
+  "notes": [
+    "Resolves food R1/R2 defects; no game behavior established by static gate states."
+  ],
+  "status": "PASS_STATIC_REFERENCE",
+  "approval_allowed": true,
+  "native_approval_allowed": false,
+  "mandatory_check_results": [
+    {
+      "check": "Exactly eight stock positions in twin receiver, not eight per inlet",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Both inlets feed receiving surface without unsupported intersection",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Optional selection and fallback are visibly or companion-text identified",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Meals retain selected ordinary unit scale and raw food is not mixed in",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Access and supported transition/guide clearance depicted",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Authored source offsets \u00b10.59 mean 1.18 center-to-center if dimensions are labeled; scene-unit constants not claimed measured new geometry",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    }
+  ]
+}

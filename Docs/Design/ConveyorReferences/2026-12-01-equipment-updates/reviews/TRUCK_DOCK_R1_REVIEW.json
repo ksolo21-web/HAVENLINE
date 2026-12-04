@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "review_id": "TRUCK_DOCK_R1",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V05",
+  "candidate": {
+    "path": "attempts/truck-dock-r1.png",
+    "sha256": "a67fbc17e5b2a366187e1bd475ea580fe06d05d7f1a1f67869a83a6ace548e2e",
+    "bytes": 2232649,
+    "dimensions": [
+      1672,
+      941
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "references": [
+    {
+      "path": "inputs/truck/snow-truck-360.png",
+      "sha256": "a17a4a3cea042a375f5a10252f0182537723373b366d217f38aa6f98bef80b84",
+      "bytes": 2023766,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "companion_evidence": [
+    {
+      "path": "handoff/BOT_HANDOFF.md",
+      "sha256": "8e147564900ed9c31f5303d6191c1b86e5629d522befaf620c46866a48d6611d",
+      "bytes": 6441
+    }
+  ],
+  "actual_pixels_inspected": [
+    "Full candidate, all named panels, prior changed candidates and full frozen selected reference images"
+  ],
+  "score": 8.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 6.5,
+    "depicted_clearance_and_access": 9.0,
+    "state_and_condition_coverage": 8.5,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Selected truck body/blade and warehouse material identity retained",
+    "Proposed advanced dock and source-gated scope labeled",
+    "Separate receiving tray roles and front access shown"
+  ],
+  "defects": [
+    {
+      "id": "TRUCK_DOCK_R1-D1",
+      "severity": "MANDATORY",
+      "finding": "Truck tailgate remains closed and bridge meets below cargo bed, so cargo cannot cross the depicted interface.",
+      "fix": "Open rear tailgate into a supported bed-height bridge and descend to utility IN.",
+      "status": "OPEN"
+    },
+    {
+      "id": "TRUCK_DOCK_R1-D2",
+      "severity": "MANDATORY",
+      "finding": "Raw-food/sealed-can trays lack explicit different-store handoff, risking ambiguous mixing into utility lane.",
+      "fix": "Label manual transfers to their correct stores or depict separate supported routing without adding phantom warehouse mouths.",
+      "status": "OPEN"
+    },
+    {
+      "id": "TRUCK_DOCK_R1-D3",
+      "severity": "MANDATORY",
+      "finding": "Full stop condition missing from held state.",
+      "fix": "Add full hold alongside moving/disabled/save-pending hold and preserve withdrawn bridge clearance.",
+      "status": "OPEN"
+    },
+    {
+      "id": "TRUCK_DOCK_R1-D4",
+      "severity": "MANDATORY",
+      "finding": "Incidental apple/sack/ingot cargo could imply unsupported goods in this current-source study.",
+      "fix": "Use current source-supported wood, stone, coal, raw meat and closed containers, preserving truck identity.",
+      "status": "OPEN"
+    }
+  ],
+  "notes": [
+    "Dock geometry authored/proposed; truck selected concept reference is not a native runtime approval."
+  ],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false
+}

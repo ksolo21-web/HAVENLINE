@@ -1,0 +1,21 @@
+{
+  "id": "truck-dock-r2",
+  "tool": "image_gen__imagegen",
+  "repair_of": "truck-dock-r1",
+  "builder_findings": [
+    "Closed tailgate and unproved bridge continuity",
+    "Incidental art cargo differs from inspected source materials"
+  ],
+  "input_roles": [
+    {
+      "path": "attempts/truck-dock-r1.png",
+      "role": "edit target"
+    },
+    {
+      "path": "inputs/truck/snow-truck-360.png",
+      "role": "truck identity invariant"
+    }
+  ],
+  "prompt": "Use case: precise-object-edit.\nEdit input image1, the HAVENLINE PROPOSED PARKED UNLOAD DOCK sheet. Input image2 is the exact snow-truck identity reference. Preserve the truck body silhouette, blue cab/orange fenders/navy bed, four tires, twin horizontal saw discs, warehouse identity, port placement, three-panel composition, labels, clear front access, ground scale and proposed/static footer.\nCorrect the physical unloading connection in TOP and LOWER LEFT panels:\n- The truck REAR TAILGATE must be OPEN and lowered to horizontal, directly aligning with a supported docking bridge at the cargo-bed floor height. Do not attach a bridge to the truck's side, bumper, rear lights or chassis. Show the actual rear bed floor, lowered tailgate and bridge as one continuous walkable/cargo-supporting plane. Rear light/bumper identity stays below the open tailgate.\n- The receiving platform is raised on visible legs to that same bed-deck height. The three separated receiving trays UTILITY / RAW FOOD / SEALED CANS are at this platform. Show the bridge-to-tray path unobstructed, with a small wood bundle held at the receiving stop.\n- A distinct SUPPORTED DOWNWARD orange/yellow roller ramp goes from only the utility receiving tray to the existing lower warehouse UTILITY IN aperture. Its rollers span continuously from upper platform to lower port, with no jump, gap or wall collision. Utility OUT remains a separate unobstructed lane. Raw food and sealed cans remain isolated staged trays; do not connect them to this utility ramp.\n- In the top scene use a slightly more elevated three-quarter view if needed so the open rear tailgate, bridge and dock connection are actually visible; preserve full front blades and warehouse front service access.\nIn LOWER RIGHT TRANSFER HELD panel keep the truck detached, tailgate CLOSED, bridge withdrawn and stop gate shut with red lamp; no cargo spanning the gap. Preserve the safe departure space.\nCargo correction across all three panels: retain only representative small actual source materials, such as tied log/plank bundles, rough gray stone, black coal pieces, pink raw meat within its clean lidded tray, and sealed drum/jerrycan within its restrained receiving tray. Remove incidental apple/fruit crates, beige grain sacks, and neat silver ingot stacks from the truck bed; replace them with those source material shapes. This does NOT change truck geometry or enlarge the cargo.\nNo new mechanical arms, cranes, pipes, sixth warehouse port or vehicle fueling. Correct ONLY these connection and cargo issues. Retain all exact existing titles/status captions/footer and the polished static concept-art style.",
+  "transparent_background": false
+}

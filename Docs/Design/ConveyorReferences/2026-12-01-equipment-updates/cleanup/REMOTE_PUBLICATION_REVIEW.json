@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "review_id": "HAVENLINE_CONVEYOR_CLEANUP_REMOTE_REVIEW_2026_12_01",
+  "reviewer_agent": "/root/cleanup_critic",
+  "observed_at_utc": "2026-12-01T14:23:07.880406+00:00",
+  "independence": "Reviewer did not publish the cleanup commit or edit PR metadata. Used independent read-only GitHub queries, the exact content-addressed fetched commit object, and the frozen local cleanup review.",
+  "status": "PASS_REMOTE_CLEANUP_PUBLICATION",
+  "score": 10,
+  "all_mandatory_publication_checks_pass": true,
+  "repository": "ksolo21-web/HAVENLINE",
+  "branch_at_observation": "art/conveyor-equipment-updates-2026-12-01",
+  "artifact_commit": "744b4f9ef9b7e6c29128e3eaaf7bcb3868102018",
+  "artifact_tree": "0158c014d86c3e54937a4ecf9c2907d660a4b4fd",
+  "parent_commit": "63b91a2451fedbb7fdb556c669e79414c2243f2d",
+  "package_path": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates",
+  "checks": [
+    {
+      "id": "P01",
+      "status": "PASS",
+      "evidence": "GitHub commit retrieval returned the exact artifact SHA. The corresponding read-only fetched Git commit object recomputed to that SHA and contains the exact reviewed final tree and single expected parent."
+    },
+    {
+      "id": "P02",
+      "status": "PASS",
+      "evidence": "GitHub comparison is one commit ahead and zero behind the pre-cleanup head. All36 changed paths exactly match the reviewed set:28 PNG removals,4 documentation modifications and4 new evidence files."
+    },
+    {
+      "id": "P03",
+      "status": "PASS",
+      "evidence": "The exact published tree equals the locally verified tree. All28 removal paths are absent; the11 selected PNGs,11 selected source-attempt PNGs,16 source-reference PNGs, exact manifest and54 original review-directory files retain their verified original blobs."
+    },
+    {
+      "id": "P04",
+      "status": "PASS",
+      "evidence": "The fresh PR121 read reports open, non-draft, unmerged, head744b4f9 on the expected art branch and main as base. Its exact body equals the reviewed PR_BODY.md including the terminal newline."
+    },
+    {
+      "id": "P05",
+      "status": "PASS",
+      "evidence": "Fetched cleanup README and frozen independent cleanup review match their exact reviewed UTF-8 contents and Git blob identities."
+    },
+    {
+      "id": "P06",
+      "status": "PASS",
+      "evidence": "The PR body links the current gallery, bot handoff, manifest, static review and cleanup record. All79 current relative link occurrences resolved in the exact final tree before publication, and that same tree is now published."
+    },
+    {
+      "id": "P07",
+      "status": "PASS",
+      "evidence": "The root-authored docs distinguish current selections from removed images and resolve historical review paths at63b91a2. All28 original image payloads were verified recoverable there during local review."
+    },
+    {
+      "id": "P08",
+      "status": "PASS",
+      "evidence": "No gameplay, selected/reference imagery, native acceptance or unrelated path changed. The cleanup is visible to authorized repository readers; no bot acknowledgement or implementation is inferred."
+    }
+  ],
+  "counts": {
+    "changed_paths": 36,
+    "removed_pngs": 28,
+    "rejected_or_invalidated": 27,
+    "superseded_partial_preview": 1,
+    "modified_docs": 4,
+    "new_evidence_files": 4,
+    "selected_pngs_preserved": 11,
+    "selected_source_attempts_preserved": 11,
+    "source_reference_pngs_preserved": 16,
+    "original_review_directory_files_preserved": 54,
+    "current_relative_link_occurrences": 79,
+    "unrelated_changed_paths": 0,
+    "publication_checks_passed": 8,
+    "publication_checks_required": 8
+  },
+  "bindings": [
+    {
+      "path": "cleanup/INDEPENDENT_CLEANUP_REVIEW.json",
+      "sha256": "f6f4acc2f21b4501e22d8d96a63c69cd367dc7c54e99e3b00dd62a1a01337d1b",
+      "git_blob": "cd0f95a2ffdd9edbebaeb1c297ddc79d58798c78"
+    },
+    {
+      "path": "cleanup/README.md",
+      "sha256": "ba76253df1a84878243d5b9143674515d5c089272a89aa7f9e8aa2102913eebd",
+      "git_blob": "66c47a4fbc2a2e6fa57cb07f58bcc020b184f4e8"
+    },
+    {
+      "path": "cleanup/INDEPENDENT_REMOVAL_INVENTORY.json",
+      "sha256": "21228c7700c9282eb696f8c3181a7b723fe68c71d1dcfab31338a4e7dd1cfae9"
+    },
+    {
+      "path": "SELECTED_RENDER_MANIFEST.json",
+      "sha256": "fbfc04ae2d9f0ef747c7f92c3fcd9cd4df36bce85fc430f70ec36ff126acb394"
+    }
+  ],
+  "pull_request": {
+    "number": 121,
+    "url": "https://github.com/ksolo21-web/HAVENLINE/pull/121",
+    "head_at_observation": "744b4f9ef9b7e6c29128e3eaaf7bcb3868102018",
+    "state": "open",
+    "draft": false,
+    "merged": false,
+    "commits_at_observation": 3,
+    "changed_files_from_main_at_observation": 192,
+    "body_sha256": "a068cb8a7ed96afe756144f483b158cdf12d9b2b87d8c2bc1562ad13d3277ced"
+  },
+  "availability": {
+    "cleanup_published": true,
+    "available_to_authorized_repository_readers_including_bot_team": true,
+    "bot_acknowledgement": "UNOBSERVED",
+    "bot_implementation": "UNOBSERVED",
+    "merged_into_main": false
+  },
+  "scope_limits": "This is the reviewed conveyor-package cleanup and bounded older-conveyor audit, not an all-branch or whole-repository deletion audit. Selected image approvals remain unchanged; no native geometry or runtime approval is granted.",
+  "receipt_append_scope": "This report observes artifact commit744b4f9. A later metadata-only child commit may append only this exact report. It must preserve the verified tree otherwise and verify the new remote report bytes; this report makes no claim about its own future commit hash.",
+  "defects": []
+}

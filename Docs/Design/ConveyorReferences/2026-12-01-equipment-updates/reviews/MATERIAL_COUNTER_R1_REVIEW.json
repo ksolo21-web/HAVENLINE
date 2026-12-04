@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "review_id": "MATERIAL_COUNTER_R1",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V04",
+  "candidate": {
+    "path": "attempts/material-counter-connections-r1.png",
+    "sha256": "13c9d6e617bb01754a405b46f788918cdcf8a6c0982756fbf8652ac2d4aaee14",
+    "bytes": 2012590,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "references": [
+    {
+      "path": "references/17b-material-counter.png",
+      "sha256": "97c959e12f275b4fb5af105e0fdae5b6dcd2b38adeffb55b67480b7f367c7ddf",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "references/10-conveyor-transport-kit.png",
+      "sha256": "aae352dac6abcdc782f1862a1476d84e1b0661e29b1d541f6a01a74c1bf3bad2",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "actual_pixels_inspected": [
+    "Full candidate and all labeled panels; fixed selected reference sheets; prior attempts where revised"
+  ],
+  "score": 8.8,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 9.7,
+    "port_and_cargo_readability": 8.7,
+    "depicted_clearance_and_access": 9.5,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0,
+    "state_and_condition_coverage": 8.5
+  },
+  "passed_checks": [
+    "Typed plank/block lanes and corresponding finite stock pads",
+    "Cash remains separate",
+    "Ready and full-gated states depicted",
+    "Manual/player/helper approach visible",
+    "New material feeds explicitly proposed"
+  ],
+  "defects": [
+    {
+      "id": "MATERIAL_COUNTER_R1-D1",
+      "severity": "MANDATORY",
+      "finding": "Right/block conveyor ends at an orange patch behind the counter without an unambiguous supported transfer plate joining its roller deck to block buffer.",
+      "fix": "Add an explicit silver bridge/coupler into block stock pad in each applicable view, separate from cash.",
+      "status": "OPEN"
+    },
+    {
+      "id": "MATERIAL_COUNTER_R1-D2",
+      "severity": "MANDATORY",
+      "finding": "Bottom-right hand-held block is poised over occupied positions rather than the visibly empty destination.",
+      "fix": "Align the carried block over the empty block slot so the intended handoff reads clearly.",
+      "status": "OPEN"
+    },
+    {
+      "id": "MATERIAL_COUNTER_R1-D3",
+      "severity": "MANDATORY",
+      "finding": "Required wrong-item hold example absent.",
+      "fix": "Use ordinary raw-log bundle held before PLANKS gate, with independent block lane ready/green; label wrong-cargo state.",
+      "status": "OPEN"
+    }
+  ],
+  "notes": [],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false
+}

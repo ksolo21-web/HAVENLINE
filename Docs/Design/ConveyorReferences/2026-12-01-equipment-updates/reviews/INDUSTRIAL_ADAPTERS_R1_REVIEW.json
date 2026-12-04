@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "review_id": "INDUSTRIAL_ADAPTERS_R1",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V06",
+  "candidate": {
+    "path": "attempts/industrial-adapters-r1.png",
+    "sha256": "2025f4bb36409f834f07754588b19fd9174056efda321ae244d505f7f7b24644",
+    "bytes": 2382136,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "references": [
+    {
+      "path": "references/15a-conveyor-metallurgy.png",
+      "sha256": "bb62e0903a5d90f88c2bdcc862883988efc50538c01400c422a59acafa2e36dc",
+      "bytes": 2208374,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "references/15b-conveyor-assembly-fuel.png",
+      "sha256": "361bfd0d3bcf1969790de6514790a5ab3d63afccf624bd5fd89a4326029b35e5",
+      "bytes": 2249763,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "companion_evidence": [],
+  "actual_pixels_inspected": [
+    "Full candidate, all named panels, prior changed candidates and full frozen selected reference images"
+  ],
+  "score": 8.5,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 9.0,
+    "port_and_cargo_readability": 8.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 0.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Selected industrial silhouettes/materials retained; smelter typed paths clear"
+  ],
+  "defects": [
+    {
+      "id": "INDUSTRIAL_ADAPTERS_R1-D1",
+      "severity": "MANDATORY",
+      "finding": "IRON IN forge ramp ends at hopper containing coal-like chunks.",
+      "fix": "Provide a distinct bar inlet; keep coal separate.",
+      "status": "OPEN"
+    },
+    {
+      "id": "INDUSTRIAL_ADAPTERS_R1-D2",
+      "severity": "MANDATORY",
+      "finding": "Parts bin has no supported visible chute from press.",
+      "fix": "Add an open parts chute into bin.",
+      "status": "OPEN"
+    },
+    {
+      "id": "INDUSTRIAL_ADAPTERS_R1-D3",
+      "severity": "MANDATORY",
+      "finding": "Assembly middle/lower input connections obscured by carry character and incomplete visual joins.",
+      "fix": "Expose three supported independent sockets and move person clear of junction.",
+      "status": "OPEN"
+    }
+  ],
+  "notes": [
+    "Opposed/service, alternative traction recipe, output-held companion evidence still pending; no passing scores for those absent views."
+  ],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false
+}

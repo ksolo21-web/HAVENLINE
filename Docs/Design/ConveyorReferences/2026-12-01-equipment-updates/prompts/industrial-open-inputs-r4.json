@@ -1,0 +1,14 @@
+{
+  "id": "industrial-open-inputs-r4",
+  "tool": "image_gen__imagegen",
+  "repair_of": "industrial-open-inputs-r3",
+  "critic_request": "Reopened missed floating support pads; add continuous grounded blue rack/cantilever supports, preserving all cargo/clearance/ports/body",
+  "input_roles": [
+    {
+      "path": "attempts/industrial-open-inputs-r3.png",
+      "role": "edit target"
+    }
+  ],
+  "prompt": "Use case: precise-object-edit.\nEdit ONLY THE CONVEYOR SUPPORT STRUCTURE in BOTH PANELS of this HAVENLINE ASSEMBLY OPEN INPUTS R3 sheet. Everything else is correct and MUST remain unchanged: full-size single steel ingot, full-size wooden parts crate with protruding gears, full-size sheet stack, their exact positions and proportions, generous middle-mouth headroom, all three open sockets, raised gates, continuous roller/bridge floors, machine body, spindle, hoist, bench, labels, two cameras, title and footer.\nDefect: the blue posts beneath the UPPER and MIDDLE conveyor magazines currently terminate in exposed flat foot pads suspended in mid-air. Repair this visibly:\nCreate one continuous, clearly load-bearing BLUE UPRIGHT RACK beneath the three input conveyor frames, with two slender blue vertical uprights joining the TOP, MIDDLE and BOTTOM frames to grounded gray foot pads on the floor. The uprights continue uninterrupted down to the same floor/ground plane as the machine's wooden base and lower conveyor feet. Short blue/silver horizontal cantilever brackets and diagonal braces connect each conveyor underside to those uprights. Put the rack behind/under the conveyor edges so it does not obstruct cargo, rollers, gates or ingredient labels.\nREMOVE the unused floating intermediate foot pads. Gray foot pads exist ONLY where the rack's uprights meet the actual floor. Do not leave any blue leg stub or flat foot plate hanging in air. Each upper and middle frame has an obvious complete support path down through the rack to visible floor contact.\nApply the SAME grounded rack topology in the THREE-QUARTER view and the SIDE CUTAWAY. Keep the floor contacts within both panels and do not crop them out. The rack is compact local adapter support, not a larger machine or new equipment. Do not move or resize the existing trays or change their elevations to make the rack fit.\nNo changes to cargo, machine ports, clearance, open gate state or roller path. No added fourth input. Keep the exact text and polished blue/orange reference style.",
+  "transparent_background": false
+}

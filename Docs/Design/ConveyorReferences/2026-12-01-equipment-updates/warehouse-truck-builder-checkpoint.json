@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "scope": "Four completed static image deliverables: warehouse exterior/interior, proposed truck dock, assembly open-input companion",
+  "builder_agent": "/root/grok_branch_identification",
+  "independent_visual_critic": "/root/conveyor_revision_check",
+  "tool": "built-in image_gen__imagegen",
+  "pixel_editing": false,
+  "source_pins": {
+    "art": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+    "observed_runtime": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+    "governance": "172d3b56efe86f0c3c1436f2428781d43639f0da"
+  },
+  "selected": [
+    "warehouse-exterior-r2",
+    "warehouse-interior-r3",
+    "truck-dock-r4",
+    "industrial-open-inputs-r4"
+  ],
+  "outputs": [
+    {
+      "id": "industrial-open-inputs-r1",
+      "path": "attempts/industrial-open-inputs-r1.png",
+      "sha256": "3c9f605304faf005276a7ce08488c04288e14ac6db90aa9d03ef11c2edf50126",
+      "status": "REJECTED_PRESERVED",
+      "prompt": "prompts/industrial-open-inputs-r1.json",
+      "provenance": "attempts/industrial-open-inputs-r1.provenance.json",
+      "review": null
+    },
+    {
+      "id": "industrial-open-inputs-r2",
+      "path": "attempts/industrial-open-inputs-r2.png",
+      "sha256": "072c9c484ee612110c332d70683fec7b37cd3d67124a56fa3c065bb453c91c17",
+      "status": "REJECTED_PRESERVED",
+      "prompt": "prompts/industrial-open-inputs-r2.json",
+      "provenance": "attempts/industrial-open-inputs-r2.provenance.json",
+      "review": null
+    },
+    {
+      "id": "industrial-open-inputs-r3",
+      "path": "attempts/industrial-open-inputs-r3.png",
+      "sha256": "fcd228382d1a6dbd85e88d24d35e1c193393056d030ae198092a19311564e4ab",
+      "status": "REJECTED_PRESERVED",
+      "prompt": "prompts/industrial-open-inputs-r3.json",
+      "provenance": "attempts/industrial-open-inputs-r3.provenance.json",
+      "review": null
+    },
+    {
+      "id": "industrial-open-inputs-r4",
+      "path": "attempts/industrial-open-inputs-r4.png",
+      "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+      "status": "PASSED_STATIC_INDEPENDENT_REVIEW",
+      "prompt": "prompts/industrial-open-inputs-r4.json",
+      "provenance": "attempts/industrial-open-inputs-r4.provenance.json",
+      "review": "reviews/INDUSTRIAL_OPEN_INPUTS_R4_REVIEW.json"
+    },
+    {
+      "id": "truck-dock-r1",
+      "path": "attempts/truck-dock-r1.png",
+      "sha256": "a67fbc17e5b2a366187e1bd475ea580fe06d05d7f1a1f67869a83a6ace548e2e",
+      "status": "REJECTED_PRESERVED",
+      "prompt": "prompts/truck-dock-r1.json",
+      "provenance": "attempts/truck-dock-r1.provenance.json",
+      "review": null
+    },
+    {
+      "id": "truck-dock-r2",
+      "path": "attempts/truck-dock-r2.png",
+      "sha256": "161c8f3d138c1ac908cb0cfbf69bac888c1ee4b5de5471ce51f54516fd72ef23",
+      "status": "REJECTED_PRESERVED",
+      "prompt": "prompts/truck-dock-r2.json",
+      "provenance": "attempts/truck-dock-r2.provenance.json",
+      "review": null
+    },
+    {
+      "id": "truck-dock-r3",
+      "path": "attempts/truck-dock-r3.png",
+      "sha256": "d051e219dc8c9053dc6c110f2da417ff178f0ed3824b28ddd5f859c673a6b1bf",
+      "status": "REJECTED_PRESERVED",
+      "prompt": "prompts/truck-dock-r3.json",
+      "provenance": "attempts/truck-dock-r3.provenance.json",
+      "review": null
+    },
+    {
+      "id": "truck-dock-r4",
+      "path": "attempts/truck-dock-r4.png",
+      "sha256": "dd6bc4f87ddcbc5d8b0820de78f888ac1441911370de9728e6c29483ea4e8fd7",
+      "status": "PASSED_STATIC_INDEPENDENT_REVIEW",
+      "prompt": "prompts/truck-dock-r4.json",
+      "provenance": "attempts/truck-dock-r4.provenance.json",
+      "review": "reviews/TRUCK_DOCK_R4_REVIEW.json"
+    },
+    {
+      "id": "warehouse-exterior-r1",
+      "path": "attempts/warehouse-exterior-r1.png",
+      "sha256": "b3f090d54738e385e1f8dea226634e550e0673290dadd8895e9c0d7d7636f2c9",
+      "status": "REJECTED_PRESERVED",
+      "prompt": "prompts/warehouse-exterior-r1.json",
+      "provenance": "attempts/warehouse-exterior-r1.provenance.json",
+      "review": null
+    },
+    {
+      "id": "warehouse-exterior-r2",
+      "path": "attempts/warehouse-exterior-r2.png",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "status": "PASSED_STATIC_INDEPENDENT_REVIEW",
+      "prompt": "prompts/warehouse-exterior-r2.json",
+      "provenance": "attempts/warehouse-exterior-r2.provenance.json",
+      "review": "reviews/WAREHOUSE_EXTERIOR_R2_REVIEW.json"
+    },
+    {
+      "id": "warehouse-interior-r1",
+      "path": "attempts/warehouse-interior-r1.png",
+      "sha256": "9a2e14edcf1e4c676aac60d9186ff788368ca3c951d1551f53ba25ba8a38b5a5",
+      "status": "REJECTED_PRESERVED",
+      "prompt": "prompts/warehouse-interior-r1.json",
+      "provenance": "attempts/warehouse-interior-r1.provenance.json",
+      "review": null
+    },
+    {
+      "id": "warehouse-interior-r2",
+      "path": "attempts/warehouse-interior-r2.png",
+      "sha256": "cafe03c559a42ce051c036d24f98901bda72f42121e5df5782aa83241e45a78c",
+      "status": "REJECTED_PRESERVED",
+      "prompt": "prompts/warehouse-interior-r2.json",
+      "provenance": "attempts/warehouse-interior-r2.provenance.json",
+      "review": null
+    },
+    {
+      "id": "warehouse-interior-r3",
+      "path": "attempts/warehouse-interior-r3.png",
+      "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+      "status": "PASSED_STATIC_INDEPENDENT_REVIEW",
+      "prompt": "prompts/warehouse-interior-r3.json",
+      "provenance": "attempts/warehouse-interior-r3.provenance.json",
+      "review": "reviews/WAREHOUSE_INTERIOR_R3_REVIEW.json"
+    }
+  ],
+  "original_byte_identity_verified": 13,
+  "static_status": "ALL_FOUR_DELIVERABLES_PASSED_SEPARATE_CRITIC_REVIEW",
+  "native_approval": false,
+  "reopened_history": "Open-input R3 initially passed, then root found unsupported pads. Separate critic reopened it; R4 repaired only supports and passed a fresh retest. Earlier files remain retained.",
+  "publication_status": "PENDING_PARENT_FINAL_PACKAGE",
+  "metadata_review": "reviews/PUBLICATION_METADATA_REVIEW.json",
+  "next_action": "Parent completes group-wide V06/V07 retests and gallery/manifest; this reviewer retests publication metadata and exact remote availability once candidate/PR supplied."
+}

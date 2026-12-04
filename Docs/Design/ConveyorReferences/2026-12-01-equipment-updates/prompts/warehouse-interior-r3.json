@@ -1,0 +1,18 @@
+{
+  "id": "warehouse-interior-r3",
+  "tool": "image_gen__imagegen",
+  "repair_of": "warehouse-interior-r2",
+  "critic_request": "Lower raw outlet to match exterior and source; isolate forward fuel service bay; preserve correct upper panels",
+  "input_roles": [
+    {
+      "path": "attempts/warehouse-interior-r2.png",
+      "role": "edit target"
+    },
+    {
+      "path": "attempts/warehouse-exterior-r2.png",
+      "role": "port heights and identity"
+    }
+  ],
+  "prompt": "Use case: precise-object-edit.\nEdit only the LOWER TWO PANELS of input image1, the warehouse internal handoffs R2 sheet. Input image2 is the exterior R2 height reference. Preserve both TOP PANELS exactly: utility handoff and rear elevated meals are correct. Preserve title/footer, palette, model identity, text style and panel layout.\nRequired correction: the RAW MEAT OUT conveyor is a LOW side outlet, lower than the utility deck and much lower than the elevated rear meal shelf. It must match the low right-side mouth in input image2. It is not at food-shelf height.\nLOWER LEFT \"RIGHT WALL / RAW MEAT ONLY\": remove the fuel cabinet completely from this closeup. Keep the dedicated RAW FOOD cabinet on the left, but visibly mount a small closed orange-and-blue vertical lowering lift beside it. Show one pink raw-meat bundle at the cabinet pickup aperture and one pink bundle on the lowered lift platform. The lift lowers the cargo to a LOW supported guide/roller conveyor just above the floor. The low conveyor continues horizontally RIGHT into the LOW orange-framed right-wall mouth labeled \"RAW MEAT OUT\". Show the mouth and its arrow at the same low deck as the conveyor. The low mouth must be near the stone footing, approximately half the previous height. The complete readable transfer is cabinet pickup -> lowering lift -> low roller guide -> low wall mouth. Supports stand on floor. Keep a clear physical gap from any other storage; no fuel cabinet, cans or fuel hardware in this closeup.\nLOWER RIGHT ACCESS OVERVIEW: revise ONLY the right-side module to match that low raw-food outlet and lowering lift. Place raw-food storage at rear-right, dedicated lowering lift beside it, low meat guide along right wall near the floor. There must be NO meat path or raw cabinet above the fuel cabinet. Put the separate closed cabinet labeled \"FUEL / CLOSED\" in the FORWARD right service bay, isolated from the rear raw-food mechanism by a full-height solid blue partition and a clear walk-up gap. The main aisle must stay broad and empty, including approach to that fuel cabinet. Keep the corrected high rear meal shelf and left utility module unchanged.\nEnsure front door leaves remain clearly slid laterally on their rail, parallel to the front wall; no outward hinge angle. Leave all cargo small, no sixth port, no new fuel transfer. Static authored 3D design; retain polished selected warehouse style.",
+  "transparent_background": false
+}

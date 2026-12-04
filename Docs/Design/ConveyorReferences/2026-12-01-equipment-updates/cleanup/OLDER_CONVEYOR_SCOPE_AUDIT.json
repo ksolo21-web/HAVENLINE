@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "review_id": "HAVENLINE_OLDER_CONVEYOR_CLEANUP_SCOPE_2026_12_01",
+  "reviewer_agent": "/root/older_render_audit",
+  "recorded_at_utc": "2026-12-01T14:08:35.766836+00:00",
+  "repository": "ksolo21-web/HAVENLINE",
+  "inspected_head": "63b91a2451fedbb7fdb556c669e79414c2243f2d",
+  "status": "PASS_BOUNDED_SCOPE_AUDIT",
+  "scope": "Read-only audit of older conveyor image paths present in the published branch tree, excluding Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/. This is not a repository-wide or all-branch cleanup audit.",
+  "method": [
+    "Read exact Git tree at inspected_head without changing the worktree or index.",
+    "Read root AGENTS.md and REPOSITORY_INDEX.md plus the older RenderArchive README, selected-status.json and image indexes.",
+    "Compared exact Git blob identities of both older conveyor PNG paths.",
+    "Read the current package source bindings and reference input manifest to distinguish retained sources from rejected output."
+  ],
+  "keep_paths": [
+    {
+      "path": "Docs/Design/RenderArchive/2026-11-23/candidates/equipment/conveyor_straight-r1.png",
+      "git_blob": "2cdb3aa2bcde1614655093accc27a8f8b5b00c65",
+      "sha256": "446b5cbe48ca9650fb90a25518102a475ed71edf00c36ab82bde286b649fc896",
+      "bytes": 1737624,
+      "decision": "KEEP",
+      "reason": "Exact alias of the historically selected PNG. Candidate directory name is not rejection evidence."
+    },
+    {
+      "path": "Docs/Design/RenderArchive/2026-11-23/selected/equipment/conveyor_straight.png",
+      "git_blob": "2cdb3aa2bcde1614655093accc27a8f8b5b00c65",
+      "sha256": "446b5cbe48ca9650fb90a25518102a475ed71edf00c36ab82bde286b649fc896",
+      "bytes": 1737624,
+      "decision": "KEEP",
+      "reason": "Historically selected reference; no explicit rejection established."
+    }
+  ],
+  "historical_selection_evidence": {
+    "path": "Docs/Design/RenderArchive/2026-11-23/selected-status.json",
+    "entry_id": "conveyor_straight",
+    "status": "PASS",
+    "score": 9.3,
+    "selected_path": "Docs/Design/RenderArchive/2026-11-23/selected/equipment/conveyor_straight.png",
+    "archived_candidate_paths": [
+      "Docs/Design/RenderArchive/2026-11-23/candidates/equipment/conveyor_straight-r1.png"
+    ],
+    "corroborating_index": "Docs/Design/RenderArchive/2026-11-23/image-index.json",
+    "approval_boundary": "Historical record only. This audit does not reapprove the image under the stricter current acceptance policy."
+  },
+  "additional_deletion_paths": [],
+  "result": "No additional older conveyor PNG in the inspected tree qualified for deletion as both unused and explicitly rejected.",
+  "retained_source_references": {
+    "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+    "source_package": "Docs/Design/ConveyorReferences/2026-11-27-reference-scale",
+    "source_package_present_in_inspected_tree": false,
+    "current_binding": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/sources/SOURCE_BINDING.json",
+    "current_reference_copies": "Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/references/",
+    "explanation": "The current package pins selected source images from the older art commit and includes reference copies. Their age or replacement by newer views does not establish rejection or nonuse."
+  },
+  "instruction_reconciliation": {
+    "latest_user_instruction": "if there are old renders that we dont use thats rejected, we need to remove them.",
+    "precedence": "This explicit cleanup instruction supersedes earlier general preservation instructions for the unused rejected images being removed from the active package. Existing Git history supplies recovery.",
+    "current_documents": "Update current gallery, requirements, handoff and active history wording so they describe removal accurately.",
+    "historical_reviews": "Preserve original historical receipts and their meaning. Resolve removed-image recovery against the pre-cleanup commit rather than implying deleted images still exist at current paths.",
+    "older_archive_readme": "No revision required for this bounded result because no image is deleted from that separate archive."
+  },
+  "scope_boundaries": [
+    "No other branches fetched or changed by this auditor.",
+    "No gameplay files, models, unrelated art, reference locks or archived workflows modified.",
+    "No visual reapproval, native geometry review or runtime testing claimed.",
+    "Current-package rejected attempt classification and final cleanup verification belong to the separate cleanup critic."
+  ],
+  "files_changed_by_audit": [
+    "conveyor-render-cleanup/OLDER_CONVEYOR_SCOPE_AUDIT.json"
+  ]
+}

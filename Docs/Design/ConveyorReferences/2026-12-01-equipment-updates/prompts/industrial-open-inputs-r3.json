@@ -1,0 +1,14 @@
+{
+  "id": "industrial-open-inputs-r3",
+  "tool": "image_gen__imagegen",
+  "repair_of": "industrial-open-inputs-r2",
+  "critic_request": "Raise middle aperture/header and open gate for visible gear-tip headroom without cargo shrinkage; preserve all other ports/body",
+  "input_roles": [
+    {
+      "path": "attempts/industrial-open-inputs-r2.png",
+      "role": "edit target"
+    }
+  ],
+  "prompt": "Use case: precise-object-edit.\nEdit ONLY the middle PARTS inlet in BOTH panels of this HAVENLINE ASSEMBLY OPEN INPUTS R2 sheet. Keep every other component, text, layout, steel sample, sheet sample, open top/bottom port, roller deck, machine body, hoist, base and camera unchanged.\nThe full-size wooden parts crate and ALL protruding gears MUST remain EXACTLY the same size, shape, angle and position. Do not shrink or lower the crate, gears or cargo. The existing part roller deck is correct and must remain aligned and continuous.\nRepair the clearance by RAISING and enlarging ONLY the TOP of the middle bolt-on rectangular socket. Move its upper silver aperture header UP far enough that a clearly visible band of DARK AIR is visible between the highest gear tooth and the inside top of the socket in both views. The entire full-size crate and gear envelope must fit inside the open mouth, with visible top and side clearance. No gear tip may touch, intersect, hide behind or protrude through the top frame.\nMove the middle socket's raised/open gate mechanism and its small posts upward correspondingly so the gate remains fully retracted, supported and clear of this enlarged mouth. Keep the neighboring upper steel passage unobstructed; do not overlap or block any other input. Retain compact local bolt-on hardware, not a taller overall machine. The lower edge/roller floor of the PARTS passage stays at exactly its current level.\nThis is a local aperture-height correction, NOT a cargo-size correction and NOT a machine redesign. The same intact crate continues unchanged through the hollow middle channel in both the three-quarter and SIDE CUTAWAY views. Preserve every title and footer word exactly.",
+  "transparent_background": false
+}

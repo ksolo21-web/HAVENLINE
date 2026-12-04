@@ -1,0 +1,93 @@
+{
+  "builder_agent": "/root/counter_render_builder",
+  "independent_critic": "/root/conveyor_revision_check",
+  "art_baseline_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+  "observed_runtime_commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+  "scope": "UPDATED_STATIC_REFERENCE_RENDERS",
+  "assets": [
+    {
+      "group": "V03",
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/attempts/food-counter-connections-r3.png",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91",
+      "bytes": 1983523,
+      "original_generated_path": "/workspace/scratch/d2f22662f195/generated_images/exec-9a955165-6623-4171-a535-359f5149b555.png",
+      "generation": "built-in image_gen; original bytes copied without raster editing",
+      "review_path": "/workspace/scratch/d2f22662f195/conveyor-render-update/reviews/FOOD_COUNTER_R3_REVIEW.json",
+      "status": "PASSED_STATIC_GROUP"
+    },
+    {
+      "group": "V04",
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/attempts/material-counter-connections-r3.png",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb",
+      "bytes": 1926977,
+      "original_generated_path": "/workspace/scratch/d2f22662f195/generated_images/exec-66cb4d08-d3f5-40b5-892b-cfb46d7cdcb3.png",
+      "generation": "built-in image_gen; original bytes copied without raster editing",
+      "review_path": "/workspace/scratch/d2f22662f195/conveyor-render-update/reviews/MATERIAL_COUNTER_R3_REVIEW.json",
+      "status": "PASSED_STATIC_GROUP"
+    },
+    {
+      "group": "V07",
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/attempts/connected-core-overview-r5.png",
+      "sha256": "3486ddcd0c3c8fc5559f47b7eda6b9cd043bf294c09f34cd403e0064ee36f899",
+      "bytes": 2081800,
+      "original_generated_path": "/workspace/scratch/d2f22662f195/generated_images/exec-57852ddc-a791-4d64-aa84-7bd7a2550439.png",
+      "generation": "built-in image_gen; original bytes copied without raster editing",
+      "review_path": "/workspace/scratch/d2f22662f195/conveyor-render-update/reviews/CONNECTED_CORE_OVERVIEW_R5_REVIEW.json",
+      "status": "PASSED_STATIC_GROUP_FINAL_PAIR_RETEST",
+      "reviewer_approval": "Independent critic /root/conveyor_revision_check confirmed final R5 cross-view pair passes all agreed static visual checks.",
+      "group_final_review": {
+        "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+        "sha256": "677289c7889cad86cf2f5b8dbf2239311cc9d8eb8595cbe1456245b85ce0313a"
+      }
+    },
+    {
+      "group": "V07",
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/attempts/connected-core-details-r5.png",
+      "sha256": "aef8ecb26e9d90d9bae891d398819b83b377ea03b16e96c52377c8c3cd02dc33",
+      "bytes": 2134827,
+      "original_generated_path": "/workspace/scratch/d2f22662f195/generated_images/exec-26be15f8-0ca2-4d27-af85-4c2f641b6679.png",
+      "generation": "built-in image_gen; original bytes copied without raster editing",
+      "review_path": "/workspace/scratch/d2f22662f195/conveyor-render-update/reviews/CONNECTED_CORE_DETAILS_R5_REVIEW.json",
+      "status": "PASSED_STATIC_GROUP_FINAL_PAIR_RETEST",
+      "reviewer_approval": "Independent critic /root/conveyor_revision_check confirmed final R5 cross-view pair passes all agreed static visual checks.",
+      "group_final_review": {
+        "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+        "sha256": "677289c7889cad86cf2f5b8dbf2239311cc9d8eb8595cbe1456245b85ce0313a"
+      }
+    }
+  ],
+  "requirements_and_sources": [
+    "attempts/counter-render-handoff.json",
+    "attempts/connected-core-scope.json",
+    "reviews/STATIC_ACCEPTANCE_MATRIX.json"
+  ],
+  "prompts": [
+    "attempts/counter-prompts-r1.json",
+    "attempts/counter-prompts-r2.json",
+    "attempts/food-counter-prompt-r3.txt",
+    "attempts/material-counter-prompt-r3.txt",
+    "attempts/connected-core-prompt-r1.txt",
+    "attempts/connected-core-prompt-r2.txt",
+    "attempts/connected-core-prompt-r3.txt",
+    "attempts/connected-core-prompt-r4.txt",
+    "attempts/connected-core-prompt-r5.txt",
+    "attempts/connected-details-prompt-r1.txt",
+    "attempts/connected-details-prompt-r2.txt",
+    "attempts/connected-details-prompt-r3.txt",
+    "attempts/connected-details-prompt-r4.txt",
+    "attempts/connected-details-prompt-r5.txt"
+  ],
+  "attempts": "All superseded PNGs and prompts retained in attempts; do not mark them selected.",
+  "not_approved": [
+    "native geometry or collision",
+    "runtime movement/transfer cycles",
+    "inventory conservation/save/reload",
+    "game integration/performance",
+    "new gameplay capacity/balance or unlocked recipes"
+  ],
+  "publication_owner": "/root",
+  "remaining": [
+    "Root publishes selected bytes and verifies remote hashes/discoverability"
+  ],
+  "all_builder_visual_work_status": "COMPLETE_WITH_INDEPENDENT_STATIC_ACCEPTANCE"
+}

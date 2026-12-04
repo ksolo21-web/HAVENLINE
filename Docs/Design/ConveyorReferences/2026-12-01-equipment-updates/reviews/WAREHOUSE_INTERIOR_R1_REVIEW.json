@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "review_id": "V01-WAREHOUSE-INTERIOR-R1",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "Independent static interior handoff reference review",
+  "candidate": {
+    "path": "attempts/warehouse-interior-r1.png",
+    "sha256": "9a2e14edcf1e4c676aac60d9186ff788368ca3c951d1551f53ba25ba8a38b5a5",
+    "bytes": 2136483,
+    "dimensions": [
+      1672,
+      941
+    ]
+  },
+  "references": [
+    {
+      "path": "inputs/warehouse/12-conveyor-storage.png",
+      "sha256": "489dc33bfbdbdd3ad9a0578512dc762804e11b2c56dcce357cf08ee9ddc270fa",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "inputs/warehouse/12b-utility-wall-transfer.png",
+      "sha256": "e96baba254c57373537579251577a4f5c696aac4949f22c94f7056c6b41f80c0",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "policy_id": "havenline-reference-acceptance-2026-11-27",
+  "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+  "actual_pixels_inspected": [
+    "Full selected12 and selected12b sheets",
+    "Full candidate cutaway, utility inset, meal inset and raw-meat inset",
+    "Warehouse exterior R1 for cross-view correspondence"
+  ],
+  "score": 8.0,
+  "dimension_scores": {
+    "reference_identity": 8.8,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 8.0,
+    "port_and_cargo_readability": 8.5,
+    "depicted_handoff_topology": 7.8,
+    "depicted_clearance_and_access": 9.5,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 9.5
+  },
+  "passed_checks": [
+    "Selected polished blue/orange material language retained",
+    "Five named exterior port roles represented",
+    "Central front aisle visibly open",
+    "Utility receive and dispatch separate rather than one immediate loop",
+    "Raw and cooked product forms visually distinct"
+  ],
+  "defects": [
+    {
+      "id": "V01-I1",
+      "severity": "MANDATORY",
+      "location": "Rear main cutaway and MEALS / SHELF SHUTTLE inset",
+      "finding": "Rear meal mouths repeat low exterior R1 height rather than selected elevated food shelf. Multi-tier stock is shown without a lift linking those tiers.",
+      "fix": "Use one clearly elevated shelf-height shuttle with supported inlet/outlet transitions and closed raw-food cabinets below; if multiple tiers remain, show an explicit supported lift.",
+      "status": "OPEN"
+    },
+    {
+      "id": "V01-I2",
+      "severity": "MANDATORY",
+      "location": "All interior IN arrows; rear port labels",
+      "finding": "Utility IN points back out through the wall. Rear IN-left/OUT-right copies the exterior viewpoint rather than reversing the order when viewed from inside; selected12 correctly shows interior OUT-left/IN-right.",
+      "fix": "Keep physical port sides consistent across views. For inside rear view show OUT at image-left and IN at image-right, with IN arrows from wall into room and OUT arrows toward wall. Correct utility IN arrow similarly.",
+      "status": "OPEN"
+    },
+    {
+      "id": "V01-I3",
+      "severity": "MANDATORY",
+      "location": "Right raw-meat outlet and RAW MEAT / ISOLATED OUTLET inset",
+      "finding": "Raw-meat tray has no visible source from a distinct raw-food cabinet or lift. Its placement over/against the fuel cabinet leaves storage custody and separation unexplained.",
+      "fix": "Show a distinct closed raw-food cabinet feeding a supported short lift/guide to RAW MEAT OUT; keep a visibly separate closed fuel bay and accessible hatch/service apron.",
+      "status": "OPEN"
+    },
+    {
+      "id": "V01-I4",
+      "severity": "MANDATORY_REFERENCE_CLARITY",
+      "location": "Rear gable and front door leaves",
+      "finding": "Rear cutaway repeats the front box emblem instead of the rear vent; front doors remain splayed despite selected sliding rail.",
+      "fix": "Retain rear vent identity and show front door leaves translated along rail parallel to the wall.",
+      "status": "OPEN"
+    }
+  ],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false,
+  "next_action": "Consolidated topology repair; a three-wall detail sheet with clear-aisle overview is acceptable if physical wall orientation remains explicit. Retest actual revised images."
+}

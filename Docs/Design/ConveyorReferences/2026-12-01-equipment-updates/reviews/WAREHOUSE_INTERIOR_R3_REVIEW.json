@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "review_id": "WAREHOUSE_INTERIOR_R3",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_RENDER_REFERENCE_REVIEW",
+  "group": "V01",
+  "candidate": {
+    "path": "attempts/warehouse-interior-r3.png",
+    "sha256": "5a64b7c2cb088992b96d0c32f7df4f960ff751ba6773ff9e952a20442bb4725c",
+    "bytes": 2109819,
+    "dimensions": [
+      1672,
+      941
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "references": [
+    {
+      "path": "inputs/warehouse/12-conveyor-storage.png",
+      "sha256": "489dc33bfbdbdd3ad9a0578512dc762804e11b2c56dcce357cf08ee9ddc270fa",
+      "bytes": 2043294,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "inputs/warehouse/12b-utility-wall-transfer.png",
+      "sha256": "e96baba254c57373537579251577a4f5c696aac4949f22c94f7056c6b41f80c0",
+      "bytes": 2029046,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "companion_evidence": [
+    {
+      "path": "attempts/warehouse-exterior-r2.png",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388",
+      "bytes": 1942018,
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "path": "handoff/BOT_HANDOFF.md",
+      "sha256": "8e147564900ed9c31f5303d6191c1b86e5629d522befaf620c46866a48d6611d",
+      "bytes": 6441
+    }
+  ],
+  "actual_pixels_inspected": [
+    "Full candidate, all named panels, prior changed candidates and full frozen selected reference images"
+  ],
+  "score": 10.0,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 10.0,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 10.0,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Low right raw-meat guide matches low exterior connection and has a lowering lift from distinct raw-food cabinet",
+    "Fuel bay moved to a separate forward-right location with its own front approach",
+    "Utility IN/OUT local receive/dispatch and indexed storage preserved",
+    "Rear interior OUT-left/IN-right is correct relative to rear exterior and arrows match directions",
+    "Single elevated meal shuttle and separate raw-food storage preserved",
+    "Front/center aisle and manual/service paths visibly open"
+  ],
+  "defects": [],
+  "notes": [
+    "Resolves interior R1/R2 known defects.",
+    "V01 pass covers this interior plus exterior R2, with all four exterior sides, wall details, held inputs and clear-aisle overview.",
+    "Qualitative rendered clearance only; no measured mesh or runtime claim."
+  ],
+  "status": "PASS_STATIC_REFERENCE",
+  "approval_allowed": true,
+  "native_approval_allowed": false,
+  "mandatory_check_results": [
+    {
+      "check": "Exactly two utility mouths on left, two prepared-food mouths at rear, one raw-meat outlet on right; no front conveyor mouth",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Port direction and resources visible; raw pink meat distinguished from cooked meals",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Each external mouth has a supported aligned local transfer; utility receive/dispatch remain separate and do not short-circuit each other",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Prepared-food shuttle separate from closed raw-food store; raw-meat path reaches its right-side outlet",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Front apron, center aisle, right service/fuel access remain visibly clear",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    },
+    {
+      "check": "Preserve selected compact blue/orange snowy warehouse identity and scale; new fifth port is authored adaptation",
+      "status": "PASS",
+      "evidence": "Reviewed candidate pixels and bound companion documents; static depiction only."
+    }
+  ]
+}

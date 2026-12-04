@@ -1,0 +1,674 @@
+{
+  "schema_version": 1,
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "effective_date": "2026-11-30",
+  "supersedes_policy_id": "havenline-reference-acceptance-2026-11-27",
+  "supersession": "This revision supersedes havenline-reference-acceptance-2026-11-27 only once Kaleb merges it to main. Until that merge, the 2026-11-27 policy remains the authority on main. Kaleb decides whether this revision merges.",
+  "authority": "Kaleb approved tightening after the reference acceptance recommendation in the 2026-11-27 session. On 2026-11-30 he approved the character-height, contact-limited-fist, natural-seating grip, Meshy tool-model, and chin-based carry-crate rulings recorded in decisions and changelog. A 2026-11-30 wording follow-up after PR #111 keeps this policy ID and does not change any score floor.",
+  "scope": "All new candidate reviews, reference-sensitive task completion, integration approval and reapprovals; applies across authentic T01-T70. T71-T80 remain undefined and cannot be approved.",
+  "final_acceptance": {
+    "minimum_dimension_score": 9.5,
+    "reference_minimum_dimension_score": 9.9,
+    "reference_sensitive_critic_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C11"
+    ],
+    "exact_score": 10.0,
+    "exact_score_critic_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C11"
+    ],
+    "exact_score_authority": [
+      "Docs/Production/REFERENCE_FIDELITY_STANDARD.json",
+      "Docs/Production/SHIPPING_VISUAL_APPROVAL_POLICY.json"
+    ],
+    "additional_reference_dimensions_allowed": true,
+    "weaker_override_allowed": false,
+    "forbid_averaging": true,
+    "require_unrounded": true,
+    "zero_unapproved_reference_deviations": true,
+    "all_mandatory_checks_pass": true,
+    "complete_evidence_required": true,
+    "independent_review_required": true,
+    "missing_evidence_disposition": "BLOCKED",
+    "score_range": [
+      0,
+      10
+    ],
+    "nonfinite_scores_allowed": false,
+    "reference_sensitive_dimensions": [
+      "reference_fidelity",
+      "visual_language",
+      "cross_view_consistency",
+      "camera_framing",
+      "proportions",
+      "silhouette",
+      "reference_timing",
+      "transfer_readability",
+      "render_match",
+      "reference_match",
+      "motion_match",
+      "ui_reference_match"
+    ]
+  },
+  "interim_review": {
+    "minimum_dimension_score": 9.5,
+    "approval_allowed": false,
+    "disposition": "INTERIM_CHECKPOINT_ONLY",
+    "style_requirements_are_not_waived": true,
+    "unresolved_work_must_be_named": true
+  },
+  "interpretation": {
+    "scores_are_measured_percent_similarity": false,
+    "exact_10_meaning": "Every required comparison passed across complete inspected evidence, with zero known unapproved deviations from the locked reference and explicit owner-approved adaptations. A later defect reopens the affected approval.",
+    "score_inflation_forbidden": true,
+    "unchanged_work_may_be_rescored_to_force_pass": false,
+    "strongest_applicable_requirement_controls": true,
+    "pure_numeric_pass_is_sufficient": false
+  },
+  "reference_authority": {
+    "owner_approved_adaptations_control_their_named_features": true,
+    "primary_video_manifest": "Docs/Design/ReferenceVideoLock/reference-video-sources.json",
+    "render_register": "Docs/Production/ReferenceRefresh/2026-11-27/RENDER_SOURCE_REGISTER.json",
+    "task_crosswalk": "Docs/Production/ReferenceRefresh/2026-11-27/TASK_REFERENCE_MATRIX_T01_T80.json",
+    "conflicts_require_explicit_resolution": true,
+    "unobserved_source_details_must_be_labeled_authored": true,
+    "reference_selection_must_be_frozen_before_review": true,
+    "visual_target": "The reference videos and images in this GitHub repository. See visual_target. List to be finalized by Loom."
+  },
+  "canonical_character_heights": {
+    "player": {
+      "identity": "Character 1 / Coat A",
+      "height_m": 1.9,
+      "source_mesh_height_m": 1.901645,
+      "normalization_shrink_allowed": false,
+      "forbidden_scale_example": 0.920257,
+      "notes": "Use the source mesh at 1.901645 m. Do not shrink Coat A to 1.75 m."
+    },
+    "hired_survivors_and_companions_2_to_4": {
+      "height_m": 1.75,
+      "source": "layout.json actor_height",
+      "notes": "Only the player is 1.90 m."
+    },
+    "source": {
+      "date": "2026-11-30",
+      "kaleb_in_alfred_chat": "i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter",
+      "also": "Kaleb confirmed the 1.90 m player height to Warden directly the same day."
+    }
+  },
+  "hand_reference": {
+    "id": "fist_cf",
+    "name": "contact-limited fist",
+    "replaces": "strict full fist",
+    "definition": "Fingers close until first contact and stop.",
+    "pass_qualitative": [
+      "no finger-on-finger or finger-on-palm penetration",
+      "a near-zero gap at the contact",
+      "no stretch regression against the rest pose"
+    ],
+    "warden_expectation": "fingers stop at first contact with no penetration, a near-zero gap at the contact, and no stretch regression compared with the rest pose",
+    "source": "Kaleb confirmed the contact-limited fist to Warden directly, 2026-11-30.",
+    "measurement_method": {
+      "prior_standard_had_numeric_floors": false,
+      "reuse": [
+        "non-adjacent triangle-triangle intersection counts per hand (left and right), measured with score_hands.py",
+        "penetration depth in millimetres at 0.1 mm resolution with score_hands.py",
+        "UV stretch p99 (texture-space distortion) of the deformed surface compared with the rest pose of the same mesh, measured with score_hands.py",
+        "closest distance from each finger pad to the surface it contacts, measured with score_hands.py, using the contact-gap mapping"
+      ],
+      "existing_tools": "Two scripts implement the Coat A method. Neither is committed on origin/main; do not invent a repo path. measure.py at /workspace/warden-c1v4m/measure.py inventories GLB contents only. score_hands.py at /workspace/warden-c1v4m/v6-prestage/score_hands.py measures intersection, penetration, contact gap, and UV stretch. The fist_cf search tolerance used to generate a contact-limited pose is not itself a pass floor.",
+      "stretch_metric": "UV stretch p99 (texture-space distortion), fist_cf <= rest pose on the same mesh. Edge-length ratio is 1.0 at rest by definition and is not used."
+    },
+    "numeric_pass_criteria": {
+      "status": "confirmed by Warden, 2026-11-30",
+      "new_intersections": {
+        "allowed": 0,
+        "rest_pose_exemption": "Pre-existing rest-pose intersections are exempt only if they are listed by triangle pair and get no deeper in the pose. Any intersection that appears only in the closed pose, or a rest-pose pair that gets deeper, fails."
+      },
+      "new_penetration_mm": {
+        "maximum": 0,
+        "resolution_mm": 0.1,
+        "tool": "score_hands.py"
+      },
+      "stretch_p99": {
+        "metric": "UV stretch p99 (texture-space distortion), fist_cf <= rest pose on the same mesh",
+        "rule": "fist_cf UV stretch p99 must be no higher than rest-pose UV stretch p99 on the same mesh",
+        "not_used": "edge-length ratio, which is 1.0 at rest by definition",
+        "if_physically_unreachable": "Changing this floor is Kaleb's call only, not Warden's or the artist's."
+      },
+      "maximum_contact_gap_mm": {
+        "maximum": 1.0,
+        "measurement": "closest distance from each finger pad to the surface it contacts, with score_hands.py",
+        "contact_mapping": {
+          "thumb_tip_pad": "nearest of palm, index, or middle",
+          "index_middle_ring_pinky_tip_pads": "nearest of palm or thumb",
+          "matches": "Warden score_hands.py contact_faces"
+        }
+      }
+    }
+  },
+  "tool_grips": {
+    "scoring": "natural seating at contact",
+    "palm_and_fingers": "sit on the real handle and stop at contact",
+    "clipping_penetration_allowed": false,
+    "floating_visible_gap_allowed": false,
+    "full_wrap_required": false,
+    "source_date": "2026-11-30",
+    "source_quote": "The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly.",
+    "machine_floors": {
+      "status": "confirmed by Warden, 2026-11-30",
+      "handle_penetration_mm": {
+        "maximum": 0,
+        "resolution_mm": 0.1,
+        "tool": "score_hands.py"
+      },
+      "palm_and_finger_pad_clearance_mm": {
+        "maximum": 1.0,
+        "measurement": "the palm and each finger pad facing the handle must be within 1.0 mm of it (closest distance)",
+        "tool": "score_hands.py"
+      },
+      "required_evidence": "close-up renders at the in-game camera",
+      "full_wrap_required": false
+    },
+    "scoring_binds_to": "The Scoring tool (axe-meshy.glb) and pickaxe scoring tool (pickaxe-meshy.glb) at the uniform in-game scale Forge ships. Scale is TBD by Forge wiring."
+  },
+  "tool_models": {
+    "authority": "Kaleb's Meshy tool models, exactly as authored",
+    "handle_thickness": "real authored thickness; no thinning or re-thickening by the team",
+    "already_committed_runtime_tools": "not removed by this policy; new or replacement tool sources follow the Meshy originals, the no-thinning rule, and the uniform-scale rule. axe-thin-grip.glb is not to be used.",
+    "source_quote": "Also do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy. The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly",
+    "resolved_2026_11_30": {
+      "status": "resolved",
+      "date": "2026-11-30",
+      "kaleb_answered_card_in_alfred_chat": "My Meshy tools exactly as I made them",
+      "loom_axe_thin_grip": "HavenlineLevel1/assets/tools/axe-thin-grip.glb is not a Kaleb Meshy file and is not to be used. It is Loom's 32-38 mm thinned derivative, committed in 6d35d68b on alfred/c1-coatA-handfix-2026-11-30."
+    },
+    "scoring_tool": {
+      "path": "HavenlineLevel1/assets/tools/axe-meshy.glb",
+      "sha256": "a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064",
+      "first_added_in": "dc2c7a2f0080690345adba29286aaf76052d4b9a",
+      "also_present_in": "73d79cb50311e1818bfb8545c60ad846c18641ef (same blob; not the first add)",
+      "meshy_task_id": "01a21601-1898-7299-b6d5-634e13ed2728",
+      "identification": "identified by Loom against Kaleb's Meshy tasks",
+      "overall_length_model_m": 1.9031,
+      "grip_region_diameter_model_mm_estimate": 146,
+      "grip_region_diameter_note": "Not a clean cylinder. Primary-shaft estimate is twice the peak of a 5-bin-smoothed radius histogram in the 15-90 mm radius band over Y in [-0.65, -0.20] m; 2 cm mid-window check 138 mm. Wraps extend farther (p50 diameter about 272 mm). In-game diameter is this figure times the uniform scale Forge ships. Warden measures the handle surface the palm seats on, on that shipped mesh.",
+      "in_game_scale": "TBD by Forge wiring; must be uniform (see uniform_scale)."
+    },
+    "pickaxe_scoring_tool": {
+      "path": "HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+      "sha256": "bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623",
+      "first_added_in": "dc2c7a2f0080690345adba29286aaf76052d4b9a",
+      "meshy_task_id": "01a21601-1254-714f-9a2b-ed492f320b80",
+      "identification": "identified by Loom against Kaleb's Meshy tasks",
+      "overall_length_model_m": 1.9028,
+      "grip_region_diameter_model_mm": null,
+      "grip_region_diameter_note": "Cross-section is multimodal (window histogram peak about 178 mm; 2 cm mid-window check about 54 mm; outer span about 260 mm). No single precise diameter is published here. Warden measures the handle surface the palm seats on, on the uniformly scaled shipped mesh.",
+      "in_game_scale": "TBD by Forge wiring; must be uniform (see uniform_scale)."
+    },
+    "uniform_scale": {
+      "rule": "Meshy tools must be used unmodified at a uniform scale, with no non-uniform squash.",
+      "pass_fail": "All three scale-axis absolute values must be equal to within 0.1%. The tool fails if max(sx,sy,sz)/min(sx,sy,sz) > 1.001.",
+      "in_game_scale": "TBD by Forge wiring. Grip scoring binds to the Meshy files at the uniform scale Forge ships.",
+      "current_code_fails": {
+        "branches": [
+          "origin/alfred/t10-0108-save-regress-2026-11-30",
+          "origin/review/t10-playground-feedback-2026-11-30",
+          "origin/alfred/t10-0107-fixes-2026-11-30"
+        ],
+        "file": "HavenlineLevel1/weapon_orbit.gd",
+        "source_literals": "const AXE_SCALE := Vector3(.68, .74, .42); const PICK_SCALE := Vector3(.64, .83, .50)",
+        "loom_reported_axe_scale": [
+          0.686,
+          0.747,
+          0.424
+        ],
+        "loom_note": "Loom's (0.686, 0.747, 0.424) does not appear as a source literal; the script writes .68, .74, .42. Either set fails the 0.1% test. This scale is being replaced by Forge."
+      },
+      "currently_equipped_not_scoring_files": {
+        "weapon_orbit.gd": "preloads axe-field-grip.glb and pickaxe-meshy.glb with the non-uniform AXE_SCALE / PICK_SCALE above",
+        "character_kit.gd": "preloads T09 generated axe.glb and pickaxe.glb; held-tool scale := 0.95 / 0.70 (x1.357, uniform)",
+        "axe-meshy.glb": "not referenced in game code yet; Forge is wiring in the Meshy tools"
+      }
+    },
+    "measured_handles_model_space": [
+      {
+        "path": "HavenlineLevel1/assets/tools/axe-meshy.glb",
+        "role": "Scoring tool",
+        "overall_length_m": 1.9031,
+        "grip_diameter_mm": "approx 146 (estimate)",
+        "notes": "2 cm mid-window check 138 mm; not a clean cylinder"
+      },
+      {
+        "path": "HavenlineLevel1/assets/tools/pickaxe-meshy.glb",
+        "role": "Pickaxe scoring tool",
+        "overall_length_m": 1.9028,
+        "grip_diameter_mm": "not a single precise value",
+        "notes": "multimodal cross-section"
+      },
+      {
+        "path": "HavenlineLevel1/assets/tools/axe-field-grip.glb",
+        "role": "currently equipped by weapon_orbit.gd; not the Meshy source",
+        "overall_length_m": 1.9031,
+        "grip_diameter_mm": "approx 106 (estimate)",
+        "notes": "added in 73d79cb5; 2 cm mid-window check 102 mm"
+      },
+      {
+        "path": "HavenlineLevel1/assets/tools/axe.glb",
+        "role": "T09, currently equipped by character_kit.gd",
+        "overall_length_m": 0.71,
+        "grip_diameter_mm": 142,
+        "notes": "clean cylinder; p50 142 mm, p95 146 mm; in game at x1.357: length 0.95 m, diameter about 193 mm"
+      },
+      {
+        "path": "HavenlineLevel1/assets/tools/pickaxe.glb",
+        "role": "T09, currently equipped by character_kit.gd",
+        "overall_length_m": 0.8,
+        "grip_diameter_mm": 144,
+        "notes": "clean cylinder; p50 and p95 144 mm; in game at x1.357: length about 1.086 m, diameter about 195 mm"
+      }
+    ]
+  },
+  "carry_crate": {
+    "source_commit": "41e3494896614c16a4a0a36cec6745c5ba5677aa",
+    "source_path": "Docs/Design/carry-crate-spec.md",
+    "source_branch": "compass/carry-crate-spec-2026-11-30",
+    "asset": "cargo_crate.glb",
+    "isotropic_scale": 0.418848,
+    "size_cm": {
+      "x": 40.0,
+      "y": 20.5,
+      "z": 29.5
+    },
+    "pose": "two-handed at the chest",
+    "crate_top_rule_m": "measured chin - 0.06",
+    "pass_window_m": {
+      "low": "chin - 0.10",
+      "high": "chin - 0.03"
+    },
+    "no_face_occlusion": true,
+    "no_coat_or_hand_intersection": true,
+    "survivor_chins": "measured on each rig; never scaled from Coat A or another mesh",
+    "coat_a_player": {
+      "height_m": 1.9,
+      "chin_m": 1.565,
+      "crate_top_m": 1.505,
+      "hold_center_m": 1.4,
+      "pass_window_m": [
+        1.465,
+        1.535
+      ],
+      "chin_source": "Loom measurement, 2026-11-30. The earlier 1.68 m figure lands on the nose tip, not the chin."
+    },
+    "fail_examples": [
+      "A crate top of 1.30 m on Coat A fails. That placement is a belly carry, 26.5 cm below the measured chin, and outside the pass window."
+    ]
+  },
+  "decisions": [
+    {
+      "date": "2026-11-30",
+      "id": "character_heights",
+      "ruling": "Player (Character 1 / Coat A) is 1.90 m, using the source mesh at 1.901645 m with no normalization shrink. Hired survivors and companions 2-4 are 1.75 m (layout.json actor_height).",
+      "source": "Kaleb in Alfred's chat, 2026-11-30: \"i want Coat A, which is player 1 i think, to be taller. the survivors can be shorter\". Kaleb also confirmed the 1.90 m height to Warden directly the same day."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "hand_reference_fist_cf",
+      "ruling": "The contact-limited fist (fist_cf), where the fingers close until first contact and stop, replaces the strict full fist. Numeric floors confirmed by Warden, 2026-11-30: 0 new intersections (rest-pose pairs exempt only if listed by triangle pair and no deeper in the pose); 0 mm new penetration at 0.1 mm resolution with measure.py; fist_cf stretch p99 no higher than rest-pose p99 on the same mesh (if physically unreachable, changing it is Kaleb's call only); maximum contact gap 1.0 mm, closest distance from each finger pad to the surface it contacts.",
+      "source": "Kaleb confirmed the contact-limited fist to Warden directly, 2026-11-30. Warden confirmed the numeric floors on 2026-11-30 in review of b91c8165."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "tool_grips_natural_seating",
+      "ruling": "Tool grips are scored on natural seating at contact. Palm and fingers sit on the real handle and stop at contact, with no clipping and no floating. A full wrap is not required. Machine floors confirmed by Warden, 2026-11-30: 0 mm penetration into the handle at 0.1 mm resolution; the palm and each finger pad facing the handle within 1.0 mm of it; plus close-up renders at the in-game camera.",
+      "source": "Kaleb, 2026-11-30: \"The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly.\" Warden confirmed the machine floors on 2026-11-30 in review of b91c8165."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "tool_models_meshy_authored",
+      "ruling": "Use Kaleb's Meshy tool models exactly as he authored them, with no thinning or re-thickening by the team. Loom's HavenlineLevel1/assets/tools/axe-thin-grip.glb (6d35d68b on alfred/c1-coatA-handfix-2026-11-30, Loom's 32-38 mm derivative) is not a Kaleb Meshy file and is not to be used. The Scoring tool is HavenlineLevel1/assets/tools/axe-meshy.glb (sha256 a7f2d7f194c06fdabbdae917ae1d6d1cd620958ddcbc63a4d32967f253527064, first added in dc2c7a2f, Meshy task 01a21601-1898-7299-b6d5-634e13ed2728). The pickaxe scoring tool is HavenlineLevel1/assets/tools/pickaxe-meshy.glb (sha256 bd7ee0799346d61c22d6ff54ba7c5a03305616c0c32ac19c7d3c1534b6f1c623, first added in the same commit, Meshy task 01a21601-1254-714f-9a2b-ed492f320b80). Both were identified by Loom against Kaleb's Meshy tasks. An earlier draft incorrectly named 73d79cb5 as the first add; that commit later carried the same blobs plus other tools. Meshy tools must be used unmodified at a uniform scale: all three scale axes equal to within 0.1%. The current weapon_orbit.gd AXE_SCALE Vector3(.68, .74, .42) and PICK_SCALE Vector3(.64, .83, .50) fail that rule and are being replaced by Forge. In-game scale is TBD by Forge wiring.",
+      "source": "Kaleb, 2026-11-30, quoted exactly: \"Also do use the really thin handle tools. i have them exactly the way i want them and they are on Meshy. The hand probably will not fully wrap around it but nether will a human hand it its to big. it just have to look natural and function properly.\" Resolved 2026-11-30 by Kaleb's answered card in Alfred's chat: \"My Meshy tools exactly as I made them.\""
+    },
+    {
+      "date": "2026-11-30",
+      "id": "carry_crate_chin_based",
+      "ruling": "Crate top sits at measured chin - 0.06 m on each rig. Pass window is chin - 0.10 m to chin - 0.03 m. On Coat A, chin is 1.565 m, top 1.505 m, hold center 1.40 m, window 1.465-1.535 m. The crate is cargo_crate.glb at x0.418848, 40 x 20.5 x 29.5 cm. Survivor chins are measured on each rig, never scaled. No face occlusion and no coat or hand intersection. A 1.30 m placement fails.",
+      "source": "Commit 41e3494896614c16a4a0a36cec6745c5ba5677aa (Docs/Design/carry-crate-spec.md on compass/carry-crate-spec-2026-11-30)."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "r2_warden_floors_and_binaries_key_removed",
+      "ruling": "Revision r2: fist_cf and grip numeric floors as confirmed by Warden are in force. The model_binaries_in_public_repo key from revision r1 is removed from this policy and the standard for lack of a Kaleb quote in the decisions log. Leaving that rule out of the policy is intentional; Alfred holds it as a standing team rule for the repo, but it is not a cited policy requirement here.",
+      "source": "Warden review of b91c8165, 2026-11-30; Alfred 2026-11-30: if not cited in the policy without a quote, leave it out of the policy, but it still applies to the repo."
+    },
+    {
+      "date": "2026-11-30",
+      "id": "visual_target_github_media",
+      "ruling": "The visual target for scoring is the reference videos and images in this GitHub repository. The definitive file list is to be finalized by Loom.",
+      "source": "Kaleb, 2026-11-30, quoted exactly: \"The reference videos and images are on github to that we should be matching.\""
+    },
+    {
+      "date": "2026-11-30",
+      "id": "tool_models_uniform_scale",
+      "ruling": "Meshy tools must be used unmodified at a uniform scale, with no non-uniform squash. All three scale axes must be equal to within 0.1% (fail if max/min > 1.001). The current weapon_orbit.gd AXE_SCALE Vector3(.68, .74, .42) and PICK_SCALE Vector3(.64, .83, .50) fail and are being replaced by Forge.",
+      "source": "Loom, 2026-11-30, as a pass/fail rule implementing Kaleb's Meshy-tools-as-authored ruling. Loom reported the current axe scale as (0.686, 0.747, 0.424); the source literals are .68, .74, .42."
+    }
+  ],
+  "diff_summary": {
+    "changed": [
+      "policy_id is now havenline-reference-acceptance-2026-11-30; effective_date is 2026-11-30; authority text now also names the 2026-11-30 rulings.",
+      "Added supersedes_policy_id, supersession, canonical_character_heights, hand_reference, tool_grips, tool_models, carry_crate, decisions, and this diff_summary.",
+      "Revision r2: fist_cf numeric floors confirmed by Warden (including 1.0 mm maximum contact gap); grip machine floors added; model_binaries_in_public_repo removed for lack of a Kaleb source; tool_models records Kaleb's 2026-11-30 card answer and that axe-thin-grip.glb is not to be used.",
+      "This revision supersedes havenline-reference-acceptance-2026-11-27 only once Kaleb merges it to main. FINAL_VISUAL_SIGNOFF_TEMPLATE.json is updated to the new policy ID in the same revision; dated 2026-11-27 snapshots are unedited.",
+      "Wording follow-up after PR #111: policy ID and all score floors unchanged. Stale pre-merge language that still treated the 2026-11-27 policy as the authority on main is corrected.",
+      "Stretch metric named UV stretch p99 (texture-space distortion), fist_cf <= rest on the same mesh; edge-length ratio is not used.",
+      "Contact-gap mapping named (thumb tip pad -> nearest of palm, index, or middle; index-to-pinky tip pads -> nearest of palm or thumb).",
+      "Measurement tools named: measure.py for GLB inventory; score_hands.py for intersection, penetration, contact gap, and UV stretch. Both cited at box paths; neither is on main.",
+      "Scoring tool set to axe-meshy.glb and pickaxe scoring tool to pickaxe-meshy.glb, with sha256, Meshy task IDs, first-add commit dc2c7a2f (73d79cb5 first-add claims corrected), identified by Loom against Kaleb's Meshy tasks. Current game code still equips other files in places; Forge is wiring the Meshy tools. In-game scale TBD by Forge wiring.",
+      "Uniform-scale pass/fail: all three scale axes equal to within 0.1%. Current weapon_orbit.gd AXE_SCALE and PICK_SCALE fail and are being replaced by Forge.",
+      "Visual target clause: repo reference videos and images, per Kaleb; list to be finalized by Loom."
+    ],
+    "unchanged": [
+      "schema_version remains 1.",
+      "All score floors and exact-10 visual gates (final_acceptance, interim_review, interpretation, evidence_requirements, required_motion_critics).",
+      "reference_authority paths and rules.",
+      "historical_preservation receipts, candidate SHAs, and receipt SHA-256 values.",
+      "enforcement_boundary."
+    ]
+  },
+  "evidence_requirements": [
+    "exact_candidate_commit",
+    "current_policy_id_and_sha256",
+    "complete_required_dimension_set",
+    "independent_critic_identity_and_raw_report_hash",
+    "reference_commit_path_hash_or_video_time_range",
+    "all_required_views_and_use_states",
+    "normal_gameplay_camera_and_meaningful_closeups",
+    "full_action_cycles_and_transitions_for_motion",
+    "actual_playback_or_listening_for_claimed_temporal_or_audio_evidence",
+    "named_deviations_and_closed_defects",
+    "no_reuse_after_affected_source_changes",
+    "whole_frame_and_integration_regression",
+    "all_required_owner_signoffs"
+  ],
+  "required_motion_critics": {
+    "always_add_C5_to_tasks": [
+      "T09",
+      "T16",
+      "T19",
+      "T21",
+      "T23"
+    ],
+    "new_actor_or_region_action_requires_C5": true
+  },
+  "historical_preservation": {
+    "source_commit": "7180d1315af56228e7629735c2bd50bda3c43596",
+    "exact_candidate_shas_by_task": {
+      "T01": [
+        "45ba7905cd468c229cd61364f4d1ac45b14d3e5e"
+      ],
+      "T02": [
+        "96f8d396a5015e136c590dc496214a689adb1e43"
+      ],
+      "T03": [
+        "e1e7bb2d68d1d53025d1242011ad4c885f08c307"
+      ],
+      "T04": [
+        "e08fd37e9a999d878644c03089c4b4b253bd7472"
+      ],
+      "T05": [
+        "fa6fa70f154f3757d22303522ca3f6de2c3d391f"
+      ],
+      "T06": [
+        "47f86fae25b099abb5c7096c37ca7495453b2b8f",
+        "91f35f331aaabe2b1785b10c0d911f20da6f12d9"
+      ],
+      "T07": [
+        "0a30dc0859541626eb6aa9a9bb749abc93dcb355",
+        "94b3f6c5097356a3857ebd13a77fb1e316eb06ae"
+      ],
+      "T08": [
+        "9d56ea8ae972d0a0705ff8b985e13fab31dde493"
+      ],
+      "T09": [
+        "5415d85838ecf4bea8b3c71662072670e61797a0"
+      ],
+      "T10": [
+        "eba0107def258824549fb10d81785290d0c81d97"
+      ],
+      "T11": [
+        "6d53da9d61af743a1d334d0b7bbfed14ef3a569f",
+        "4059e159cb2f47a5ff2e713e60d971132da6c421"
+      ]
+    },
+    "immutable_receipts": [
+      {
+        "task_id": "T01",
+        "path": "Docs/Production/T01/verified-completion.json",
+        "sha256": "83d379aabe59c4f2cbabf141f381251c6d6c233b51e3814880aa2aae7bb68e5e",
+        "candidate_shas": [
+          "45ba7905cd468c229cd61364f4d1ac45b14d3e5e"
+        ]
+      },
+      {
+        "task_id": "T02",
+        "path": "Docs/Production/T02/verified-completion.json",
+        "sha256": "fcbb8b4581fd31d196724988def8bb9b143bbb491608d57883807c27b5d507e2",
+        "candidate_shas": [
+          "96f8d396a5015e136c590dc496214a689adb1e43"
+        ]
+      },
+      {
+        "task_id": "T03",
+        "path": "Docs/Production/T03/verified-completion.json",
+        "sha256": "62b6386f5f970f9f317f9c57ccc21916e072931a4a993694f70cc43eb6c646a2",
+        "candidate_shas": [
+          "e1e7bb2d68d1d53025d1242011ad4c885f08c307"
+        ]
+      },
+      {
+        "task_id": "T04",
+        "path": "Docs/Production/T04/verified-completion.json",
+        "sha256": "8f2cbe51760912f0ce67f94c7388d3d4adc6558b454caac1927437b2ca0b2526",
+        "candidate_shas": [
+          "e08fd37e9a999d878644c03089c4b4b253bd7472"
+        ]
+      },
+      {
+        "task_id": "T05",
+        "path": "Docs/Production/T05/verified-completion.json",
+        "sha256": "18df53ae92bbbf5efecaa9a15ab06834b8849cea7fa507c22c246b1eb2f63a8f",
+        "candidate_shas": [
+          "fa6fa70f154f3757d22303522ca3f6de2c3d391f"
+        ]
+      },
+      {
+        "task_id": "T06",
+        "path": "Docs/Production/T06/verified-completion.json",
+        "sha256": "c1a02e580ae55287d2de0d2203bdbe6deaab25c2a7981686b0ca5d36574a8e92",
+        "candidate_shas": [
+          "47f86fae25b099abb5c7096c37ca7495453b2b8f",
+          "91f35f331aaabe2b1785b10c0d911f20da6f12d9"
+        ]
+      },
+      {
+        "task_id": "T07",
+        "path": "Docs/Production/T07/verified-completion.json",
+        "sha256": "a684b5e1484953d6b403a68ed20d23843ad358d4c1a7cf4c16c73ffbb45f4e75",
+        "candidate_shas": [
+          "0a30dc0859541626eb6aa9a9bb749abc93dcb355",
+          "94b3f6c5097356a3857ebd13a77fb1e316eb06ae"
+        ]
+      },
+      {
+        "task_id": "T08",
+        "path": "Docs/Production/T08/verified-completion.json",
+        "sha256": "ca721f762109b68273c46bc71359e78ed26601cbd9f175550068fa2170a93970",
+        "candidate_shas": [
+          "9d56ea8ae972d0a0705ff8b985e13fab31dde493"
+        ]
+      },
+      {
+        "task_id": "T09",
+        "path": "Docs/Production/T09/verified-completion.json",
+        "sha256": "2b69ffad9979b1620d3a48a77f049dc7756b85e1c7a6ee33c8c3dd75254c0059",
+        "candidate_shas": [
+          "5415d85838ecf4bea8b3c71662072670e61797a0"
+        ]
+      },
+      {
+        "task_id": "T10",
+        "path": "Docs/Production/T10/verified-completion.json",
+        "sha256": "d1d189502adcb8a0c0cc68a8dea656e58d47381bf402882f1f4d829c6dea748f",
+        "candidate_shas": [
+          "eba0107def258824549fb10d81785290d0c81d97"
+        ]
+      },
+      {
+        "task_id": "T11",
+        "path": "Docs/Production/T11/verified-completion.json",
+        "sha256": "7eedb105b2f4367362e1ecbd31a9c4a03feea0be3276e7c499afaa352268c789",
+        "candidate_shas": [
+          "6d53da9d61af743a1d334d0b7bbfed14ef3a569f",
+          "4059e159cb2f47a5ff2e713e60d971132da6c421"
+        ]
+      }
+    ],
+    "historical_validation_is_new_approval": false,
+    "candidate_sha_alone_allows_bypass": false,
+    "new_reviews_of_old_sources_use_current_policy": true,
+    "active_invalidations_remain_effective": true,
+    "receipts": [
+      {
+        "task_id": "T01",
+        "candidate_sha": "45ba7905cd468c229cd61364f4d1ac45b14d3e5e",
+        "path": "Docs/Production/T01/verified-completion.json",
+        "sha256": "83d379aabe59c4f2cbabf141f381251c6d6c233b51e3814880aa2aae7bb68e5e"
+      },
+      {
+        "task_id": "T02",
+        "candidate_sha": "96f8d396a5015e136c590dc496214a689adb1e43",
+        "path": "Docs/Production/T02/verified-completion.json",
+        "sha256": "fcbb8b4581fd31d196724988def8bb9b143bbb491608d57883807c27b5d507e2"
+      },
+      {
+        "task_id": "T03",
+        "candidate_sha": "e1e7bb2d68d1d53025d1242011ad4c885f08c307",
+        "path": "Docs/Production/T03/verified-completion.json",
+        "sha256": "62b6386f5f970f9f317f9c57ccc21916e072931a4a993694f70cc43eb6c646a2"
+      },
+      {
+        "task_id": "T04",
+        "candidate_sha": "e08fd37e9a999d878644c03089c4b4b253bd7472",
+        "path": "Docs/Production/T04/verified-completion.json",
+        "sha256": "8f2cbe51760912f0ce67f94c7388d3d4adc6558b454caac1927437b2ca0b2526"
+      },
+      {
+        "task_id": "T05",
+        "candidate_sha": "fa6fa70f154f3757d22303522ca3f6de2c3d391f",
+        "path": "Docs/Production/T05/verified-completion.json",
+        "sha256": "18df53ae92bbbf5efecaa9a15ab06834b8849cea7fa507c22c246b1eb2f63a8f"
+      },
+      {
+        "task_id": "T06",
+        "candidate_sha": "47f86fae25b099abb5c7096c37ca7495453b2b8f",
+        "path": "Docs/Production/T06/verified-completion.json",
+        "sha256": "c1a02e580ae55287d2de0d2203bdbe6deaab25c2a7981686b0ca5d36574a8e92"
+      },
+      {
+        "task_id": "T06",
+        "candidate_sha": "91f35f331aaabe2b1785b10c0d911f20da6f12d9",
+        "path": "Docs/Production/T06/verified-completion.json",
+        "sha256": "c1a02e580ae55287d2de0d2203bdbe6deaab25c2a7981686b0ca5d36574a8e92"
+      },
+      {
+        "task_id": "T07",
+        "candidate_sha": "0a30dc0859541626eb6aa9a9bb749abc93dcb355",
+        "path": "Docs/Production/T07/verified-completion.json",
+        "sha256": "a684b5e1484953d6b403a68ed20d23843ad358d4c1a7cf4c16c73ffbb45f4e75"
+      },
+      {
+        "task_id": "T07",
+        "candidate_sha": "94b3f6c5097356a3857ebd13a77fb1e316eb06ae",
+        "path": "Docs/Production/T07/verified-completion.json",
+        "sha256": "a684b5e1484953d6b403a68ed20d23843ad358d4c1a7cf4c16c73ffbb45f4e75"
+      },
+      {
+        "task_id": "T08",
+        "candidate_sha": "9d56ea8ae972d0a0705ff8b985e13fab31dde493",
+        "path": "Docs/Production/T08/verified-completion.json",
+        "sha256": "ca721f762109b68273c46bc71359e78ed26601cbd9f175550068fa2170a93970"
+      },
+      {
+        "task_id": "T09",
+        "candidate_sha": "5415d85838ecf4bea8b3c71662072670e61797a0",
+        "path": "Docs/Production/T09/verified-completion.json",
+        "sha256": "2b69ffad9979b1620d3a48a77f049dc7756b85e1c7a6ee33c8c3dd75254c0059"
+      },
+      {
+        "task_id": "T10",
+        "candidate_sha": "eba0107def258824549fb10d81785290d0c81d97",
+        "path": "Docs/Production/T10/verified-completion.json",
+        "sha256": "d1d189502adcb8a0c0cc68a8dea656e58d47381bf402882f1f4d829c6dea748f"
+      },
+      {
+        "task_id": "T11",
+        "candidate_sha": "6d53da9d61af743a1d334d0b7bbfed14ef3a569f",
+        "path": "Docs/Production/T11/verified-completion.json",
+        "sha256": "7eedb105b2f4367362e1ecbd31a9c4a03feea0be3276e7c499afaa352268c789"
+      },
+      {
+        "task_id": "T11",
+        "candidate_sha": "4059e159cb2f47a5ff2e713e60d971132da6c421",
+        "path": "Docs/Production/T11/verified-completion.json",
+        "sha256": "7eedb105b2f4367362e1ecbd31a9c4a03feea0be3276e7c499afaa352268c789"
+      }
+    ]
+  },
+  "enforcement_boundary": {
+    "historical_workflows_reactivated": false,
+    "runtime_asset_changes": false,
+    "remote_branch_protection_changed": false,
+    "live_development_branches_automatically_updated": false,
+    "candidate_must_run_current_gates": true
+  },
+  "visual_target": {
+    "ruling": "The visual target for scoring is the reference videos and images in this GitHub repository.",
+    "source_date": "2026-11-30",
+    "source_quote": "The reference videos and images are on github to that we should be matching",
+    "list_status": "list to be finalized by Loom",
+    "lock_folder": "Docs/Design/ReferenceVideoLock/",
+    "primary_video_manifest": "Docs/Design/ReferenceVideoLock/reference-video-sources.json",
+    "on_main": {
+      "videos_mp4_mov_webm": "none; git ls-files on current main found 0 files with those extensions, including under Reference folders",
+      "lock_documents_only": "Docs/Design/ReferenceVideoLock/ holds reference-video-sources.json (sources A and B: Screen_Recording_20260817_124839_YouTube.mp4 and Screen_Recording_20260817_124510_YouTube.mp4) plus the lock markdown",
+      "still_image_sets": [
+        "Docs/Production/T05/ReferenceFrames/ (seven png frames)",
+        "Docs/Design/RenderArchive/2026-11-23/native-reference/ (Character 1-4 turnaround pngs)",
+        "Docs/Design/CharacterTurnarounds/2026-11-24/reference-style-01/ (selected/, inputs/, and attempts/; review-evidence/critic/ is review evidence, not the visual target)"
+      ]
+    },
+    "on_t10_playground_branches_not_on_main": {
+      "branches": [
+        "origin/alfred/t10-0108-save-regress-2026-11-30",
+        "origin/review/t10-playground-feedback-2026-11-30"
+      ],
+      "folder": "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/",
+      "videos": [
+        "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/A-fishing-upgrade.mp4",
+        "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-axe-upgrade.mp4",
+        "Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/Locked-sequences/B-camp-purchase.mp4"
+      ],
+      "stills": "nine jpg stills in Docs/Design/ReferenceVideoLock/2026-11-26-field-loop/"
+    },
+    "excluded_unless_loom_final_list_says_otherwise": "Docs/RepositoryArchive/ copies and later QA capture videos"
+  }
+}

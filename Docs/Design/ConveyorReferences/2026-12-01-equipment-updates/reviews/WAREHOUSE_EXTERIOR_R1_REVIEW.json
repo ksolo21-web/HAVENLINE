@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "review_id": "V01-WAREHOUSE-EXTERIOR-R1",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "Independent static exterior reference review; interior, operation and native implementation not approved",
+  "candidate": {
+    "path": "attempts/warehouse-exterior-r1.png",
+    "sha256": "b3f090d54738e385e1f8dea226634e550e0673290dadd8895e9c0d7d7636f2c9",
+    "bytes": 1926054,
+    "dimensions": [
+      1672,
+      941
+    ]
+  },
+  "references": [
+    {
+      "path": "inputs/warehouse/12-conveyor-storage.png",
+      "sha256": "489dc33bfbdbdd3ad9a0578512dc762804e11b2c56dcce357cf08ee9ddc270fa",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    },
+    {
+      "path": "inputs/warehouse/12b-utility-wall-transfer.png",
+      "sha256": "e96baba254c57373537579251577a4f5c696aac4949f22c94f7056c6b41f80c0",
+      "source_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee"
+    }
+  ],
+  "policy_id": "havenline-reference-acceptance-2026-11-27",
+  "policy_sha256": "c34c0cbe5b6d473be40ee5f0f0e08aab8f6ff42f97cfe2e7c93b2694e4dbaf43",
+  "actual_pixels_inspected": [
+    "Full selected12 storage sheet",
+    "Full selected12b transfer detail",
+    "Full candidate four-view sheet including each front/left/rear/right panel"
+  ],
+  "score": 9.0,
+  "dimension_scores": {
+    "reference_identity": 9.4,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 9.5,
+    "port_height_and_transfer_readability": 8.8,
+    "depicted_clearance_and_access": 9.5,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Exactly two utility mouths on left, two meal mouths at rear, one raw meat mouth on right, no front conveyor mouth",
+    "IN/OUT arrows correspond to cargo movement",
+    "Raw pink meat distinct from plated browned meals",
+    "Selected blue walls, snowy blue roof, orange trim, silver bolted bands, dark rollers and blue bases preserved",
+    "Front apron and right-side hatch approach remain visibly clear",
+    "Footer correctly describes static study and purchase/route gates"
+  ],
+  "defects": [
+    {
+      "id": "V01-E1",
+      "severity": "MANDATORY",
+      "location": "Rear panel, both meal mouths and short feed ramps",
+      "finding": "Meal mouths sit near the stone footing at essentially utility deck height. Selected reference shows elevated prepared-food shelf mouths and longer rising approaches; pinned source defines meal y=.98 versus utility .45 and raw meat .35.",
+      "fix": "Raise both rear meal mouths together to elevated shelf height below the rear vent. Restore two supported rising roller approaches; preserve labels, direction and separate mouths.",
+      "evidence": "selected12 upper-right panel; observed runtime field_conveyor_network.gd endpoint values",
+      "status": "OPEN"
+    },
+    {
+      "id": "V01-E2",
+      "severity": "MANDATORY_REFERENCE_CLARITY",
+      "location": "Front panel, open door leaves",
+      "finding": "Open leaves appear splayed toward the viewer while the selected warehouse uses a top sliding rail. The picture does not clearly preserve the sliding-door mechanism.",
+      "fix": "Show both door leaves translated laterally along the rail, parallel to the front wall, leaving the central doorway and apron open.",
+      "evidence": "selected12 upper-left front entrance and candidate front panel",
+      "status": "OPEN"
+    }
+  ],
+  "coverage_pending": [
+    "Interior handoff topology for all five mouths",
+    "Full/held static state where included in companion sheet"
+  ],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false,
+  "next_action": "Repair rear height and sliding-door clarity; retest actual revised pixels alongside interior companion sheet. No unchanged-work rescore."
+}

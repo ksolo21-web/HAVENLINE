@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "id": "INDUSTRIAL_SUPPORT_INVALIDATION",
+  "created_utc": "2026-12-01T13:07:59.334721+00:00",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "reported_by": "/root",
+  "status": "RESOLVED_BY_FRESH_R4_RETESTS",
+  "scope": "Reopen only shared assembly adapter support structure and affected group gate. Preserve other passed industrial findings.",
+  "affected_receipts": [
+    {
+      "path": "reviews/INDUSTRIAL_ADAPTERS_R3_REVIEW.json",
+      "sha256": "a42fe05fc21075f83a1c4917154021909b2a75c9acc2bb8e1463b097054e121c",
+      "bytes": 2537
+    },
+    {
+      "path": "reviews/INDUSTRIAL_REVERSE_R3_REVIEW.json",
+      "sha256": "56e7af0b903049d2cad9b420f4b8e6fd67f1cba759b19cffbc7ed8348ad6f75a",
+      "bytes": 2537
+    },
+    {
+      "path": "reviews/INDUSTRIAL_OPEN_INPUTS_R3_REVIEW.json",
+      "sha256": "32c07b8e9411e50f9e3d88da629dbf95707166199a49bf4d0b880fcf7805ce4a",
+      "bytes": 1952
+    },
+    {
+      "path": "reviews/INDUSTRIAL_GROUP_FINAL_REVIEW.json",
+      "sha256": "674da7e2a94d05c581eada525f658f975baea46ffb2d7a47a182bb25ebdc434e",
+      "bytes": 6297
+    }
+  ],
+  "finding": "Upper/middle assembly feed frames terminate in exposed foot pads in mid-air. Machine flanges attach the sleeves but do not explain dangling unused feet. Same motif appears in small front/reverse assembly panels.",
+  "affected_dimensions": [
+    "depicted_clearance_and_access",
+    "cross_view_consistency",
+    "supported_handoff"
+  ],
+  "mandatory_check_failed": "V06 manual access/no unapproved redesign/supported interface depiction; actual grounded support must be coherent across views.",
+  "repair": "Use continuous grounded blue rack/cantilever braces consistently in front, reverse and open detail, preserving cargo, ports, clearances and core machine.",
+  "reapproval_requires": [
+    "Fresh open detail pixels with grounded rack",
+    "Matching front assembly support view",
+    "Matching reverse assembly support view"
+  ],
+  "scores_do_not_compensate": true,
+  "earlier_raw_receipts_preserved": true,
+  "native_scope_unchanged": true,
+  "resolved_utc": "2026-12-01T13:16:05.265232+00:00",
+  "resolution": "Grounded continuous rack and diagonal braces replace floating upper/middle feet consistently in front, reverse and open-input views. Fresh full-image retests retain resource scale, sockets, labels and core identities.",
+  "replacement_group_receipt": {
+    "path": "reviews/INDUSTRIAL_GROUP_RETEST_REVIEW.json",
+    "sha256": "eae37277e9f7a077834107919e93b3e71796a731daf1826ed3b1c2cb13b58103",
+    "bytes": 8125
+  },
+  "replacement_candidates": [
+    {
+      "path": "attempts/industrial-adapters-r4.png",
+      "sha256": "d8f3ed681b7d451df401984a37f7937f83bb0d2ed9d598e275d8092d8edfae9f",
+      "bytes": 2223647,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "attempts/industrial-reverse-r4.png",
+      "sha256": "86eedc4e345bd61021ccb8b44d02aa04c45491757918423ecd8980748a5e968c",
+      "bytes": 2196175,
+      "dimensions": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "path": "attempts/industrial-open-inputs-r4.png",
+      "sha256": "0e8f2db3f4a8eb0c8aef24a63569c10b31f5b52fe72e7a96d4e83427127d4e12",
+      "bytes": 2107799,
+      "dimensions": [
+        1672,
+        941
+      ]
+    }
+  ],
+  "original_receipts_remain_invalidated": true
+}

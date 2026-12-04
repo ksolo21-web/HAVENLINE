@@ -34,6 +34,7 @@ For the preserved earlier gameplay source `3fad812b384335bd8ca9b5e47dc9d9557110e
 
 | Need | Source |
 |---|---|
+| Updated conveyor connections — 2026-12-01 | [Render gallery](Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/GALLERY.md) · [Bot handoff](Docs/Design/ConveyorReferences/2026-12-01-equipment-updates/handoff/BOT_HANDOFF.md) — static design references; native integration pending |
 | Current world/progression and all-task scope | [10×50 world plan](Docs/Production/WorldProgression/2026-11-28-10x50/CURRENT_WORLD_PLAN.md) · [80-row scope delta](Docs/Production/WorldProgression/2026-11-28-10x50/TASK_SCOPE_DELTA_T01_T80.md) |
 | Current gameplay continuation | [Source selector](Docs/Production/CURRENT_GAMEPLAY_SOURCE.json): newer Codex field branch; resolve live head and ownership |
 | Historical Level 1 checkpoint on main | [Checkpoint README](HavenlineLevel1/README.md) and [one-camp design](HavenlineLevel1/docs/ONE_CAMP_DESIGN.md) |

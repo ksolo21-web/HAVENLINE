@@ -1,0 +1,140 @@
+{
+  "group": "V07",
+  "scope": "STATIC_PROPOSED_TIMBER_AND_MEAL_CORE_WORKCELL",
+  "agreed_with_independent_critic": true,
+  "generator_reference_limit": 5,
+  "art_commit": "b3da3c639c068aeb4b19f037a602d5d5f6ba5aee",
+  "runtime_commit": "3d1bf517c7e650437b529c994dc9477cba1bfd30",
+  "machines": [
+    "five-port warehouse",
+    "original timber circular-saw bench",
+    "original camp meat cooker",
+    "optional twin-inlet eight-slot food receiver with wooden cash counter",
+    "material self-service counter"
+  ],
+  "warehouse_ports": [
+    {
+      "wall": "left",
+      "id": "utility_in",
+      "active_cargo": "planks"
+    },
+    {
+      "wall": "left",
+      "id": "utility_out",
+      "active_cargo": "planks",
+      "status": "PROPOSED_CONFIGURED_DISPATCH"
+    },
+    {
+      "wall": "rear",
+      "id": "prepared_meals_in",
+      "status": "CAPPED_INACTIVE_IN_THIS_CONFIGURATION"
+    },
+    {
+      "wall": "rear",
+      "id": "prepared_meals_out",
+      "active_cargo": "meal"
+    },
+    {
+      "wall": "right",
+      "id": "raw_meat_out",
+      "active_cargo": "meat"
+    }
+  ],
+  "routes": [
+    {
+      "from": "player/helper",
+      "to": "saw_bench.physical_left_input",
+      "cargo": "wood",
+      "mode": "manual"
+    },
+    {
+      "from": "saw_bench.physical_right_output",
+      "to": "warehouse.utility_in",
+      "cargo": "planks",
+      "status": "SOURCE_SUPPORTED_WHEN_PURCHASED_AND_ROUTABLE"
+    },
+    {
+      "from": "warehouse.utility_out",
+      "to": "material_counter.planks",
+      "cargo": "planks",
+      "status": "PROPOSED_MATERIAL_RESTOCK_EXTENSION"
+    },
+    {
+      "from": "warehouse.raw_meat_out",
+      "to": "camp_cooker.physical_left_input",
+      "cargo": "meat",
+      "status": "SOURCE_SUPPORTED_WHEN_PURCHASED_AND_ROUTABLE"
+    },
+    {
+      "from": "camp_cooker.physical_right_output",
+      "to": "optional_receiver.cooker_meals_inlet",
+      "cargo": "meal",
+      "status": "SOURCE_SUPPORTED_WHEN_PURCHASED_AND_ROUTABLE"
+    },
+    {
+      "from": "warehouse.prepared_meals_out",
+      "to": "optional_receiver.stored_meals_inlet",
+      "cargo": "meal",
+      "status": "SOURCE_SUPPORTED_WHEN_PURCHASED_AND_ROUTABLE"
+    }
+  ],
+  "inactive_alternatives": [
+    "prepared-meals input capped; no duplicate current output split is drawn",
+    "blocks retain typed stock pad and capped inlet; alternate shared utility mode only"
+  ],
+  "visual_states": [
+    "planks receiving pad full; amber closed gate and one upstream held bundle",
+    "meal receiver partly occupied; green open gates, two distinct meal feeds",
+    "manual saw input and front cooker service access clear",
+    "warehouse front apron, exit lane and customers/service corridors clear"
+  ],
+  "references": [
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/attempts/warehouse-exterior-r2.png",
+      "sha256": "92456b45fd29471db213d6aa174b4282b1b4a2f1cdb50ede880e84fc03582388"
+    },
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/attempts/food-counter-connections-r3.png",
+      "sha256": "0bed2efba1b893dde04fa5cfea99bfcda8b6cdee2d6396e505ffdb505b50bd91"
+    },
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/attempts/material-counter-connections-r3.png",
+      "sha256": "aefb07a3962052b0a07a19c4c34b86a94f9a38261075037d00cc3ccddc09afdb"
+    },
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/references/13-conveyor-food-machines.png",
+      "sha256": "1d079c46d5c9e4a38bcf72095094157de4bede8f4ed93c8dbf99e400b3206dc6"
+    },
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/references/14-conveyor-utility-machines.png",
+      "sha256": "41ea7a8c64ffa49205fb3c02e6361372101d9c19d76ce338a36c7d4d0968a16f"
+    },
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/references/10-conveyor-transport-kit.png",
+      "sha256": "aae352dac6abcdc782f1862a1476d84e1b0661e29b1d541f6a01a74c1bf3bad2"
+    },
+    {
+      "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/references/19-conveyor-crossing.png",
+      "sha256": "22f6a8099ae786dbbde58d02ab7db83a614d961bd22c3de9f664ac977ecd618f"
+    }
+  ],
+  "native_status": "NOT_TESTED_NOT_APPROVED",
+  "next_action": "Root publication and published-hash/discoverability verification.",
+  "access_span": {
+    "status": "PROPOSED_STATIC_GEOMETRY_ADAPTATION",
+    "source": "existing true rear prepared-meals OUT",
+    "cargo_path": "rear OUT -> source curve/rise -> raised crest -> supported descent -> existing stored-meal route -> stored receiver head",
+    "pedestrian_path": "outside food-loop perimeter -> perpendicular underpass at full Character1 scale -> clear floor behind descent -> original right service-hatch apron",
+    "style": "existing orange/yellow dark-roller rise/bridge family on grounded blue supports",
+    "no_low_bypass": true,
+    "no_new_port_or_hatch": true,
+    "native_clearance": "NOT_MEASURED_OR_TESTED",
+    "detail_image": "attempts/connected-core-details-r5.png",
+    "matching_overview": "attempts/connected-core-overview-r5.png"
+  },
+  "visual_status": "PASSED_INDEPENDENT_STATIC_V07_PAIR_RETEST",
+  "group_final_review": {
+    "path": "/workspace/scratch/d2f22662f195/conveyor-render-update/reviews/CONNECTED_CORE_GROUP_FINAL_REVIEW.json",
+    "sha256": "677289c7889cad86cf2f5b8dbf2239311cc9d8eb8595cbe1456245b85ce0313a"
+  }
+}

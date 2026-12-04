@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "review_id": "CONNECTED_CORE_DETAILS_R2",
+  "reviewer_agent": "/root/conveyor_revision_check",
+  "scope": "INDEPENDENT_STATIC_OPPOSED_DETAIL_REVIEW",
+  "group": "V07",
+  "candidate": {
+    "path": "attempts/connected-core-details-r2.png",
+    "sha256": "62104ccc20b8b60b8923e81c7583a12637e619640a4ec152495fbb7f40ae7929",
+    "bytes": 2123549,
+    "dimensions": [
+      1536,
+      1024
+    ]
+  },
+  "policy_id": "havenline-reference-acceptance-2026-11-30",
+  "policy_sha256": "92b77c7782c6ee7f9ac779fcb6a28cceff094506d8abe34bf490aeaca2f265e4",
+  "policy_commit": "172d3b56efe86f0c3c1436f2428781d43639f0da",
+  "actual_pixels_inspected": [
+    "Fresh full candidate, top opposed food-circuit panel, lower utility coupler panel, lower head-first receiver panel; compared with approved warehouse/receiver references and prior companion."
+  ],
+  "score": 8.8,
+  "dimension_scores": {
+    "reference_identity": 10.0,
+    "visual_language": 10.0,
+    "resource_scale": 10.0,
+    "cross_view_consistency": 8.8,
+    "port_and_cargo_readability": 10.0,
+    "depicted_clearance_and_access": 8.5,
+    "state_and_condition_coverage": 10.0,
+    "presentation_legibility": 10.0,
+    "scope_and_source_accuracy": 10.0
+  },
+  "passed_checks": [
+    "Top cooker and stored routes now physically join the correct separate receiver heads",
+    "Lower receiver detail is truly head-first, with stored-left and cooker-right source assignments",
+    "Left utility IN and OUT routes are separately coupled",
+    "Stray pink cargo removed"
+  ],
+  "defects": [
+    {
+      "id": "V07-R2-GRID",
+      "severity": "mandatory",
+      "finding": "True head-first lower detail shows eight positions arranged 4 across by 2 deep instead of the selected 2 across by 4 deep arrangement.",
+      "fix": "Restore exactly 2 columns by 4 rows in the direction of flow without changing cargo scale."
+    },
+    {
+      "id": "V07-R2-ACCESS",
+      "severity": "mandatory",
+      "finding": "The low stored-meal loop encloses the right service apron; neither the service label nor the person standing inside proves an approach from outside the loop.",
+      "fix": "Add a physically continuous supported raised span with visible full-person clearance and a walkable path from outside to the original service hatch."
+    }
+  ],
+  "status": "REPAIR_REQUIRED",
+  "approval_allowed": false,
+  "native_approval_allowed": false,
+  "notes": [
+    "V07 group remains unapproved; existing unaffected local study approvals are retained. No native claims or measurements."
+  ]
+}
