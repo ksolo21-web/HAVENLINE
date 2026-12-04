@@ -32,7 +32,7 @@ var payment_costs: Node3D
 const CounterLayout = preload("res://field_counter.gd")
 
 
-const COURTS: = [Vector4(-5, -4, 5, 4), Vector4(-5.5, -5.5, 7.5, 5), Vector4(-10, -9, 10, 5.4)]
+const COURTS: = [Vector4(-5, -4, 5, 4), Vector4(-5.5, -5.5, 7.5, 5), Vector4(-10.50, -9.30, 10, 5.4)]
 const FENCE_DEPTH: = 0.6
 const PALISADE_HEIGHT := 2.10
 const GATE_POST_HEIGHT := 2.20

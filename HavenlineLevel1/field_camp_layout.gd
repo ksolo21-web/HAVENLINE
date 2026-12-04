@@ -17,6 +17,7 @@ const COUNTER := "north_counter"
 # older custom camps where the new kitchen would cover an existing purchase.
 const BUILD11_KITCHEN := Vector2(-.10,-7.22)
 const BUILD11_KITCHEN_PLOT := Vector2(-.10,-6.24)
+const PREVIOUS_NORTH_WALL := -9.0
 var previous_kitchen_site := false
 var world
 var active := false
@@ -380,7 +381,10 @@ func restore(data:Variant, saved_kitchen_site:Variant = null) -> bool:
 		if not raw is Array or raw.size()!=2: return false
 		for n in raw:
 			if not (n is int or n is float) or not is_finite(float(n)): return false
-		proposed[id] = Vector2(raw[0],raw[1])
+		var site := Vector2(raw[0], raw[1])
+		if id == COUNTER and is_equal_approx(site.y, PREVIOUS_NORTH_WALL):
+			site.y = original[COUNTER].y
+		proposed[id] = site
 	var kitchen: String = Rules.MACHINES.meat
 	var kitchen_plot: Node3D = world.offer_floors[kitchen]
 	# A normal incoming journal has no directive. An explicit true records a

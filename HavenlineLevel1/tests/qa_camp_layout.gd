@@ -263,6 +263,9 @@ func live() -> void:
 	var next: Vector3=layout.next_waypoint(start,goal,.26)
 	verify("Worker detours around the moved furnace without crossing its body",next.distance_to(goal)>.15 and next.distance_to(start)>.2 and absf(next.z+2.5)>.8)
 	verify("Malformed layout restore rejected without partial mutation",not layout.restore({"camp_cooker":[10,"bad"]}) and layout.snapshot()==durable)
+	var previous_wall := durable.duplicate(true)
+	previous_wall.north_counter[1] = -9.0
+	verify("Previous north wall keeps the saved service bay on the new fence", layout.restore(previous_wall) and layout.snapshot() == durable)
 	field._persist_world()
 	log_entries.append(durable)
 

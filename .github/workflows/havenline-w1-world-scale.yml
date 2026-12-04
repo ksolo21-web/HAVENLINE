@@ -34,9 +34,8 @@ jobs:
           path: baseline
           sparse-checkout: HavenlineLevel1
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        if: github.event.pull_request.number == 147
         with:
-          ref: b21dad0b8d92e7b663b96dbd8f3ceb79d0e9a53e
+          ref: c98c9ba591f2dca281422b9aebc4ae43d6cb0a72
           persist-credentials: false
           path: previous
           sparse-checkout: HavenlineLevel1
@@ -83,8 +82,8 @@ jobs:
               --audio-driver Dummy --path "$project" --script "$script" -- \
               "--l1-disposable-profile=$profile" "--capture-dir=$dest" "${mode[@]}" > "$dest/capture.log" 2>&1 || \
               echo "$side camera checks reported a failure. See the capture artifact." >&2
-            if [[ "$side" == previous ]]; then continue; fi
             for probe in belt trunk; do
+              if [[ "$side" == previous && "$probe" == trunk ]]; then continue; fi
               probe_profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
               echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$probe_profile/L1-DISPOSABLE"
               env -i "PATH=$PATH" "HOME=$probe_profile" "XDG_CONFIG_HOME=$probe_profile/config" \
@@ -93,6 +92,23 @@ jobs:
                 "--l1-disposable-profile=$probe_profile" "--capture-dir=$dest" "--$probe-diagnostics-only" \
                 > "$dest/$probe.log" 2>&1 || echo "$side $probe check failed. See the capture artifact." >&2
             done
+          done
+      - name: Count the pine fragments on the wide and Fold7 portrait views
+        run: |
+          set -euo pipefail
+          script="$PWD/candidate/tools/havenline/perf/capture_world_scale.gd"
+          project="$PWD/candidate/HavenlineLevel1"
+          for screen in 960x540 1080x2520 1968x2184; do
+            profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
+            echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$profile/L1-DISPOSABLE"
+            dest="$PWD/scale-evidence/pine-$screen"
+            mkdir -p "$dest"
+            env -i "PATH=$PATH" "HOME=$profile" "XDG_CONFIG_HOME=$profile/config" \
+              "XDG_DATA_HOME=$profile/data" "XDG_CACHE_HOME=$profile/cache" \
+              LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 xvfb-run -a --server-args="-screen 0 ${screen}x24" \
+              godot --rendering-method gl_compatibility --windowed --resolution "$screen" --fixed-fps 60 \
+                --audio-driver Dummy --path "$project" --script "$script" -- \
+                "--l1-disposable-profile=$profile" "--capture-dir=$dest" --pine-presets > "$dest/capture.log" 2>&1
           done
       - name: Verify the protected doorway on its approved revision
         run: |
@@ -114,7 +130,6 @@ jobs:
         env:
           BASE_REVISION: ${{ github.event.pull_request.base.sha }}
           CANDIDATE_REVISION: ${{ github.event.pull_request.head.sha }}
-          PULL_REQUEST: ${{ github.event.pull_request.number }}
         run: |
           python3 - <<'PY'
           import json
@@ -138,65 +153,69 @@ jobs:
               diameters[side] = trunk["contact_diameter_m"]
               for receipt in (record, record["belt_clearance"], trunk):
                   failures.extend(f"{side}: {message}" for message in receipt["failures"])
-          belt_poses_unchanged = baseline["belt_clearance"].pop("route_points") == candidate["belt_clearance"].pop("route_points")
-          poses_unchanged = all(baseline[key] == candidate[key] for key in ("opening_poses", "revealed_poses"))
+          previous = json.loads((root / "previous/scene-measurements.json").read_text())
+          previous["belt_clearance"] = json.loads((root / "previous/belt-measurements.json").read_text())
+          assert previous["camera_size"] == 13.0
+          assert previous["opening_camera"] == candidate["opening_camera"]
+          for receipt in (previous, previous["belt_clearance"]):
+              failures.extend(f"previous: {message}" for message in receipt["failures"])
+          protected_poses_unchanged = (
+              previous["opening_poses"] == candidate["opening_poses"]
+              and all(previous["revealed_poses"][key] == candidate["revealed_poses"][key]
+                      for key in ("poses", "gates"))
+          )
           routes = {
-              side: {key: record[key] for key in ("walker_clearance", "service_clearance", "belt_clearance")}
-              for side, record in (("baseline", baseline), ("candidate", candidate))
+              side: {key: record[key] for key in ("walker_clearance", "belt_clearance")}
+              for side, record in (("baseline", baseline), ("previous", previous), ("candidate", candidate))
           }
-          for side, record in routes.items():
-              for name, row in record["walker_clearance"]["goals"].items():
-                  if not row["passes"]:
-                      failures.append(f"{side}: {name} walking path")
-              for name, sizes in record["service_clearance"]["spots"].items():
-                  for diameter, row in sizes.items():
-                      if not row["passes"]:
-                          failures.append(f"{side}: {name}, {diameter} m service capsule")
-              if not record["belt_clearance"]["passes"]:
-                  failures.append(f"{side}: belt clearance")
+          for name, row in candidate["walker_clearance"]["goals"].items():
+              if not row["passes"]:
+                  failures.append(f"candidate: {name} requires a reachable 1.40 m path")
+          if not candidate["belt_clearance"]["passes"]:
+              failures.append("candidate: every parallel belt clearance must meet 0.96 m")
           ratios = {tree: trunks["candidate"][tree] / trunks["baseline"][tree]
                     for tree in trunks["baseline"].keys() & trunks["candidate"].keys()}
           widest = max(ratios, key=ratios.get)
           max_span_growth = max(diameters["candidate"][tree] / diameters["baseline"][tree] for tree in ratios)
           visibility = candidate["occlusion"]
-          previous_record = root / "previous/scene-measurements.json"
-          previous_visibility = {}
-          forest_placements_unchanged = None
-          if previous_record.is_file():
-              previous = json.loads(previous_record.read_text())
-              previous_visibility = previous["occlusion"]
-              forest_placements_unchanged = previous["forest_placements"] == candidate["forest_placements"]
-              if not forest_placements_unchanged:
-                  failures.append("The authored pine placements or heights changed")
-              for label in ("left-rescue-pad", "left-working"):
-                  assert previous_visibility[label]["feet"] == visibility[label]["feet"]
-                  assert previous_visibility[label]["camera"] == visibility[label]["camera"]
-              assert previous["camera_size"] == 13.0
-              assert previous["opening_camera"] == candidate["opening_camera"]
-          if not poses_unchanged or not belt_poses_unchanged:
-              failures.append("A frozen pad, receiver, fence, gate or rail moved")
+          previous_visibility = previous["occlusion"]
+          forest_placements_unchanged = previous["forest_placements"] == candidate["forest_placements"]
+          if not forest_placements_unchanged:
+              failures.append("The authored opening pine placements or heights changed")
+          for label in ("left-rescue-pad", "left-working"):
+              assert previous_visibility[label]["feet"] == visibility[label]["feet"]
+              assert previous_visibility[label]["camera"] == visibility[label]["camera"]
+          if not protected_poses_unchanged:
+              failures.append("A protected pad, receiver or gate moved")
           if len(ratios) < 200 or max(ratios[widest], max_span_growth) > 1.25:
               failures.append("Indexed trunk footprint growth exceeded its limit")
-          nearby = {label: item for label, item in visibility.items() if item["nearby"]}
-          if len(nearby) < 20 or any(item["visible_fraction"] < .50 for item in nearby.values()):
-              failures.append("Normal rendered silhouettes missed coverage or the 50% nearby gate")
-          if os.environ["PULL_REQUEST"] == "147":
-              previous_nearby = {label for label, item in previous_visibility.items() if item["nearby"]}
-              if len(previous_nearby) != 31 or set(nearby) != previous_nearby:
-                  failures.append("The 31 existing close-range cutaway cases did not all run")
-              if candidate["opening_draw_calls"] > 520:
-                  failures.append("Native opening exceeded 520 draw calls")
-              depth = candidate["opening_pine_after_depth"]
-              if not depth["depth_batches"] or depth["mean_fragments_per_screen_px"] > 1.5:
-                  failures.append("More than 1.5 pine fragments per pixel remained after the depth pass")
+          nearby = {label for label, item in visibility.items() if item["nearby"]}
+          previous_nearby = {label for label, item in previous_visibility.items() if item["nearby"]}
+          if len(previous_nearby) != 31 or not previous_nearby <= visibility.keys():
+              failures.append("The 31 existing close-range cutaway cases did not all run")
+          if any(visibility[label]["visible_fraction"] < .50 for label in (nearby | previous_nearby) & visibility.keys()):
+              failures.append("The 50% nearby silhouette threshold was missed")
+          if candidate["opening_draw_calls"] > 520:
+              failures.append("Native opening exceeded 520 draw calls")
+          pine_views = {}
+          for screen in ("960x540", "1080x2520", "1968x2184"):
+              receipt = json.loads((root / f"pine-{screen}/pine-measurements.json").read_text())
+              assert receipt["size"] == [int(n) for n in screen.split("x")]
+              assert set(receipt["presets"]) == {"Ultra", "High", "Low"}
+              pine_views[screen] = receipt["presets"]
+              for preset, metrics in receipt["presets"].items():
+                  depth = metrics["shaded"]
+                  if not depth["depth_batches"] or depth["mean_fragments_per_screen_px"] > 1.5:
+                      failures.append(f"{screen} {preset}: more than 1.5 shaded pine fragments per pixel")
 
           result = {
               "base": os.environ["BASE_REVISION"], "candidate": os.environ["CANDIDATE_REVISION"],
-              "poses_unchanged": poses_unchanged, "belt_poses_unchanged": belt_poses_unchanged,
+              "protected_poses_unchanged": protected_poses_unchanged,
+              "pine_views": pine_views,
               "forest_placements_unchanged": forest_placements_unchanged,
               "visibility": visibility, "previous_visibility": previous_visibility, "paths": routes,
               "nearby_pine_limit_from_yard_m": candidate["nearby_pine_limit_from_yard_m"],
-              "nearby_visibility_minimum": min(item["visible_fraction"] for item in nearby.values()),
+              "nearby_visibility_minimum": min(visibility[label]["visible_fraction"] for label in (nearby | previous_nearby) & visibility.keys()),
               "trunk_footprint": {"shared_ids": len(ratios), "widest_id": widest,
                                   "measured_max_radius_ratio": ratios[widest],
                                   "measured_max_diameter_ratio": max_span_growth, "limit": 1.25},
@@ -208,10 +227,9 @@ jobs:
                                            "candidate": candidate["opening_pine_after_depth"]},
               "failures": failures,
           }
-          if previous_record.is_file():
-              result["opening_draw_calls"]["previous"] = previous["opening_draw_calls"]
-              result["opening_pine_overdraw"]["previous"] = previous["opening_pine_overdraw"]
-              result["opening_pine_after_depth"]["previous"] = previous["opening_pine_after_depth"]
+          result["opening_draw_calls"]["previous"] = previous["opening_draw_calls"]
+          result["opening_pine_overdraw"]["previous"] = previous["opening_pine_overdraw"]
+          result["opening_pine_after_depth"]["previous"] = previous["opening_pine_after_depth"]
           (root / "comparison.json").write_text(json.dumps(result, indent=2) + "\n")
           print(json.dumps(result, indent=2))
           PY

@@ -9,6 +9,7 @@ const CAPACITY := 8
 const ROW_PITCH := .61
 const STOCK_Y := .66
 const PHYSICAL_END := 4.48
+const SERVICE_INSET := 2.98
 var origin := Vector3.ZERO
 var flow := Vector3.RIGHT
 var shell:Rect2
@@ -24,7 +25,7 @@ func inset(at:Vector3) -> bool:
 
 func position_for(world,direction:Vector3,offset:float=.40) -> bool:
 	flow=direction
-	origin=world.counter.global_position+flow*offset+Vector3.BACK*2.42
+	origin=world.counter.global_position+flow*offset+Vector3.BACK*SERVICE_INSET
 	var a:=point(0.,0.,-WIDTH*.5)
 	var b:=point(LENGTH,0.,WIDTH*.5)
 	shell=Rect2(Vector2(a.x,a.z),Vector2.ZERO).expand(Vector2(b.x,b.z)).abs()

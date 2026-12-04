@@ -7,8 +7,8 @@ var world
 const River=preload("res://assets/lakeshore/river_geometry.gd")
 const Cooker=preload("res://assets/paid_workshops/cooker_processor.glb")
 const COOKER_AT := Vector3(.55,0,-6.20)
-const APRON := Vector3(-.39,0,-5.04)
-const OUTPUT_APRON := Vector3(1.49,0,-5.04)
+const APRON := Vector3(-.39,0,-4.62)
+const OUTPUT_APRON := Vector3(1.49,0,-4.62)
 const ACCESS_RADIUS := .77
 const LAKE_XZ:=Vector2(-33.8,16.)
 const BODY := Rect2(-1.41,-.67,2.82,1.34)

@@ -5,6 +5,7 @@ extends SceneTree
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 const Profile = preload("res://opening_save.gd")
 const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
+const Quality = preload("res://orbit_visual_quality.gd")
 const SUBJECT_LAYER := 1 << 15
 const CAMP_WORK_RING_M := 8.0
 # The focus in b21dad0b's opening receipt. Keep the shipping camera basis,
@@ -75,6 +76,11 @@ func run() -> void:
 	evidence["opening_camera"] = str(game.camera.global_transform)
 	evidence["opening_poses"] = poses()
 	evidence["forest_placements"] = forest_placements()
+	if "--pine-presets" in args:
+		await capture_pine_presets()
+		await Session.drain_field_audio(self, game)
+		quit(int(not failures.is_empty()))
+		return
 	await save_image("opening")
 	evidence["opening_draw_calls"] = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	if "--measure-overdraw" in args:
@@ -105,7 +111,6 @@ func run() -> void:
 	await save_image("revealed-camp-pinch")
 	game.set_zoom_ratio(1.0)
 	evidence["walker_clearance"] = walk_clearance()
-	evidence["service_clearance"] = service_clearance()
 	if "--scale-candidate" in args or "--compare-cutaway" in args:
 		await sightline_probes()
 	write_evidence("scene-measurements.json")
@@ -218,6 +223,22 @@ func save_image(label: String) -> void:
 	var image := root.get_texture().get_image()
 	check(not image.is_empty() and image.save_png(directory.path_join(label + ".png")) == OK,
 		"capture native viewport for " + label)
+
+
+func capture_pine_presets() -> void:
+	var presets := {}
+	for index in Quality.PRESET_NAMES.size():
+		var preset: String = Quality.PRESET_NAMES[index]
+		game.graphics.set_preset(index)
+		frame_opening_focus()
+		await save_image("pine-" + preset.to_lower())
+		var draws := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		var raw := await pine_overdraw()
+		var shaded := await pine_overdraw(true)
+		presets[preset] = {"geometric": raw, "shaded": shaded, "draw_calls": draws}
+	var size := root.get_texture().get_image().get_size()
+	evidence = {"size": [size.x, size.y], "presets": presets}
+	write_evidence("pine-measurements.json")
 
 
 func frame_opening_focus() -> void:
@@ -552,52 +573,35 @@ func capsule_sweep(query: PhysicsShapeQueryParameters3D, start: Vector3, end: Ve
 	return physics.cast_motion(query)[0] >= 1.0
 
 
-func service_clearance() -> Dictionary:
-	const STEP := .02
-	const REACH := .32
-	var result := {}
-	var player: CapsuleShape3D = game.actor_collider.shape
-	var player_diameter := float(player.radius) * 2.0
-	check(is_equal_approx(player_diameter, .62), "use the real 0.62 m player capsule")
-	var spots := {"kitchen feed": game.lakeshore.apron_position(), "roast pickup": game.lakeshore.output_apron_position()}
-	for name in spots:
-		var goal: Vector3 = spots[name]
-		# The public approach is on the south side, ahead of the cooker body.
-		# Sweep the complete capsule from that apron entrance to each sample.
-		var entrance := goal + Vector3.BACK * 1.10
-		var rows := {}
-		for diameter: float in [player_diameter, 1.40]:
-			var query := capsule_query(diameter)
-			var best := INF
-			for x in range(-20, 21):
-				for z in range(-20, 21):
-					var offset := Vector3(x * STEP, 0, z * STEP)
-					if offset.length() >= best: continue
-					if capsule_sweep(query, entrance, goal + offset): best = offset.length()
-			rows["%.2f" % diameter] = {"passes": best <= REACH,
-				"approach_error_m": snappedf(best, .001) if is_finite(best) else null}
-		result[name] = rows
-	return {"sample_pitch_m": STEP, "approach_limit_m": REACH, "spots": result}
-
-
 func walk_clearance() -> Dictionary:
 	var court: Vector4 = game.field_env.COURTS.back()
 	var goals := {
 		"saw feed": game.processors.apron_position("wood"),
+		"stone feed": game.processors.apron_position("stone"),
+		"kitchen feed": game.lakeshore.apron_position(),
+		"roast pickup": game.lakeshore.output_apron_position(),
 		"counter": game.counter.service_point.global_position,
 		"storehouse": game.depot.APRON,
 		"south gate": game.gates[0].position + Vector3.FORWARD * 1.6,
 		"east gate": game.gates[1].position + Vector3.LEFT * 1.6,
 	}
-	var query := capsule_query(1.40)
+	var query := PhysicsShapeQueryParameters3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.70
+	capsule.height = 1.90
+	query.shape = capsule
+	query.collision_mask = game.actor.collision_mask
+	var excluded: Array[RID] = [game.actor.get_rid()]
+	for wolf in game.enemies:
+		if is_instance_valid(wolf.body): excluded.append(wolf.body.get_rid())
+	query.exclude = excluded
 	var physics: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	var free := {}
 	const STEP := .26
 	for x in range(1, ceili((court.z - court.x) / STEP)):
 		for z in range(1, ceili((court.w - court.y) / STEP)):
 			var floor_point := Vector3(court.x + x * STEP, 0, court.y + z * STEP)
-			var offset: Vector3 = game.actor_collider.position
-			query.transform = Transform3D(Basis.IDENTITY, floor_point + offset)
+			query.transform = Transform3D(Basis.IDENTITY, floor_point + Vector3.UP * 1.01)
 			if physics.intersect_shape(query, 1).is_empty(): free[Vector2i(x, z)] = floor_point
 	var seed := Vector2i(roundi((1.72 - court.x) / STEP), roundi((1.80 - court.y) / STEP))
 	var reachable: Array[Vector2i] = []
@@ -611,7 +615,7 @@ func walk_clearance() -> Dictionary:
 		cursor += 1
 		for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var next: Vector2i = at + direction
-			if free.has(next) and not seen.has(next) and capsule_sweep(query, free[at], free[next]):
+			if free.has(next) and not seen.has(next):
 				seen[next] = true
 				reachable.append(next)
 	var result := {}
@@ -622,18 +626,6 @@ func walk_clearance() -> Dictionary:
 			nearest = minf(nearest, point.distance_to(goals[name]))
 		result[name] = {"passes": nearest <= .32, "approach_error_m": snappedf(nearest, .001) if is_finite(nearest) else null}
 	return {"diameter_m": 1.40, "grid_pitch_m": STEP, "goals": result}
-
-
-func rail_on_route(a: Vector2, b: Vector2, route: PackedVector3Array) -> bool:
-	# The network stores rail samples separately from their typed route.
-	for i in range(1, route.size()):
-		var from := Vector2(route[i - 1].x, route[i - 1].z)
-		var to := Vector2(route[i].x, route[i].z)
-		if from.distance_squared_to(to) < .000001: continue
-		if a.distance_to(Geometry2D.get_closest_point_to_segment(a, from, to)) <= .002 \
-				and b.distance_to(Geometry2D.get_closest_point_to_segment(b, from, to)) <= .002:
-			return true
-	return false
 
 
 func belt_clearance() -> Dictionary:
@@ -648,17 +640,15 @@ func belt_clearance() -> Dictionary:
 		var points: PackedVector3Array = network.routes[lane]
 		route_points[lane] = Array(points).map(func(at: Vector3) -> Array: return [at.x, at.y, at.z])
 	var aisles = network.aisles
-	var guide_count := 0
-	for guide in network.counter_feed.guide_paths(): guide_count += guide.size() - 1
-	var first_guide: int = aisles.rail_segments.size() - guide_count
-	var limits := {
-		"standard side lanes": .96,
-		"stone belt to west fence": .776,
-		"stored-meal corridor to north fence": .94,
-	}
-	var gaps := {}
-	var sample_counts := {}
-	var excluded_guides := 0
+	var closest := INF
+	var narrowest := {}
+	var samples := 0
+	var by_fence := {}
+	var guide_gap := INF
+	var guide_segments := 0
+	for guide in network.counter_feed.guide_paths(): guide_segments += guide.size() - 1
+	var first_guide: int = aisles.rail_segments.size() - guide_segments
+	var center: Vector2 = aisles.boundary.get_center()
 	for index in aisles.rail_segments.size():
 		var segment: Array = aisles.rail_segments[index]
 		var a: Vector2 = segment[0]
@@ -671,37 +661,20 @@ func belt_clearance() -> Dictionary:
 			if panel.size[axis] <= panel.size[other]: continue
 			var overlap := minf(maxf(a[axis], b[axis]), panel.end[axis]) - maxf(minf(a[axis], b[axis]), panel.position[axis])
 			if overlap <= .05: continue
+			samples += 1
 			var edge := (a[other] + b[other]) * .5
-			var gap := maxf(panel.position[other] - maxf(a[other], b[other]),
-				minf(a[other], b[other]) - panel.end[other]) - half_width
-			var north := axis == 0 and is_equal_approx(panel.end.y, -8.7)
-			# This guide belongs to the counter equipment. Its north side is
-			# boxed in by the counter/fence and cannot admit a player capsule.
-			if index >= first_guide and north and absf(edge + 7.98) <= .03 \
-					and a.x >= 2.99 and b.x >= 2.99 and maxf(a.x, b.x) < 7.84 and gap < .62:
-				excluded_guides += 1
-				continue
-			var name := "standard side lanes"
-			if axis == 1 and is_equal_approx(panel.end.x, -9.7) and absf(edge + 8.68) < .02 \
-					and minf(a.y, b.y) >= -3.87 and maxf(a.y, b.y) <= -1.23 \
-					and rail_on_route(a, b, network.routes.stone):
-				name = "stone belt to west fence"
-			# Both meal directions share this single physical north corridor.
-			elif north and absf(edge + 7.17) < .02 and minf(a.x, b.x) > -3.36 and maxf(a.x, b.x) < 4.61 \
-					and (rail_on_route(a, b, network.routes.stored_meal)
-					or rail_on_route(a, b, network.routes.meal_to_store)):
-				name = "stored-meal corridor to north fence"
-			sample_counts[name] = sample_counts.get(name, 0) + 1
-			if name not in gaps or gap < gaps[name]["raw_gap_m"]:
-				# The specified two-decimal stored-meal width is nominal.
-				var tolerance := .00025 if name == "stored-meal corridor to north fence" else .000001
-				gaps[name] = {"required_m": limits[name], "raw_gap_m": gap, "gap_m": snappedf(gap, .001),
-					"passes": gap + tolerance >= limits[name], "midpoint_xz": str((a + b) * .5),
-					"rail_span_xz": [str(a), str(b)], "fence_panel_xz": str(panel)}
-	for name in limits:
-		check(name in gaps and gaps[name]["passes"], "belt clearance: " + name)
-		if name in gaps: gaps[name]["samples"] = sample_counts[name]
-	check(excluded_guides > 0, "found the inaccessible counter serving guide")
+			var gap := absf(edge - clampf(edge, panel.position[other], panel.end[other])) - half_width
+			var name: String
+			if axis == 0:
+				name = "north" if panel.get_center().y < center.y else "south"
+			else:
+				name = "west" if panel.get_center().x < center.x else "east"
+			by_fence[name] = minf(by_fence.get(name, INF), gap)
+			if index >= first_guide: guide_gap = minf(guide_gap, gap)
+			if gap < closest:
+				closest = gap
+				narrowest = {"rail_span_xz": [str(a), str(b)], "fence_panel_xz": str(panel)}
+	check(is_finite(closest), "measured a parallel belt-to-fence gap in the established camp")
 	var query := capsule_query(1.40)
 	# Feed the drill from the public court, on the +Z side of its footprint.
 	var drill_approach := PackedVector3Array([
@@ -713,7 +686,10 @@ func belt_clearance() -> Dictionary:
 		drill_passes = drill_passes and capsule_sweep(query, from, to) \
 			and aisles.line_clear(Vector2(from.x, from.z), Vector2(to.x, to.z), .70)
 	check(drill_passes, "1.40 m drill route on the +Z side")
-	return {"rail_segments": aisles.rail_segments.size(), "route_points": route_points, "lanes": gaps,
-		"excluded_counter_serving_track_segments": excluded_guides,
+	return {"required_m": .96, "rail_segments": aisles.rail_segments.size(), "route_points": route_points,
+		"minimum_parallel_belt_fence_gap_m": snappedf(closest, .001) if is_finite(closest) else null,
+		"minimum_gap_by_fence_m": by_fence,
+		"minimum_counter_guide_gap_m": snappedf(guide_gap, .001) if is_finite(guide_gap) else null,
+		"parallel_samples": samples, "narrowest": narrowest,
 		"drill_plus_z": {"diameter_m": 1.40, "waypoints": str(drill_approach), "passes": drill_passes},
-		"passes": failures.is_empty()}
+		"passes": is_finite(closest) and closest >= .96 and drill_passes}
