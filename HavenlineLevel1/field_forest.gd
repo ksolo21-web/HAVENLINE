@@ -52,7 +52,7 @@ func install(host: Node3D) -> void :
 			var render_pose := (placements_cpu[i] as Transform3D) * mesh_pose
 			var bounds := (batch.global_transform * render_pose) * mesh_bounds
 			var row := {"source": batch, "index": i, "variant": variant, "authored_index": author_order[i],
-				"transform": at, "render_pose": render_pose,
+				"transform": at, "render_pose": render_pose, "render_slot": i,
 				"bounds_center": bounds.get_center(), "bounds_extent": bounds.size * .5,
 				"trunk_scale": trunk_scales[i], "live": null}
 			render_rows.append(row)
@@ -93,12 +93,18 @@ func _show_pine(row: Dictionary, show: bool) -> void :
 	if row.proxy_visible == show: return
 	row.proxy_visible = show
 	var batch: MultiMeshInstance3D = row.source
-	# Update all render proxies once on the next draw, after physics has
-	# finished promoting cutaways, opening the camp or retiring trees.
+	var local := _render_transform(row)
+	var slot: int = row.render_slot
 	if batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 		render_window_dirty = true
+		if slot >= 0: batch.multimesh.set_instance_transform(slot, local)
 	else:
-		batch.multimesh.set_instance_transform(row.index, _render_transform(row))
+		batch.multimesh.set_instance_transform(row.index, local)
+	# Change the submitted color and depth together. A replaced standing
+	# proxy must stop writing depth as soon as its live cutaway is shown.
+	if slot >= 0 and batch.has_meta("pine_depth_pass"):
+		var depth: MultiMeshInstance3D = batch.get_meta("pine_depth_pass")
+		depth.multimesh.set_instance_transform(slot, local)
 
 
 func _render_transform(row: Dictionary) -> Transform3D:
@@ -134,6 +140,7 @@ func update_render_window(camera: Camera3D) -> void:
 		var depth: MultiMesh = group.depth
 		var previous: Array[Dictionary] = group.submitted
 		for row: Dictionary in group.all_rows:
+			row.render_slot = -1
 			# A harvested, promoted or occupied root needs no standing draw.
 			if not row.proxy_visible: continue
 			var outside := false
@@ -144,6 +151,7 @@ func update_render_window(camera: Camera3D) -> void:
 			if outside: continue
 			var slot := visible.size()
 			visible.append(row)
+			row.render_slot = slot
 			var same_slot: bool = slot < previous.size() and previous[slot].index == row.index
 			if same_slot: continue
 			var transform: Transform3D = row.render_pose

@@ -60,8 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           script="$PWD/candidate/tools/havenline/perf/capture_world_scale.gd"
-          sides=(baseline candidate)
-          if [[ -d previous/HavenlineLevel1 ]]; then sides+=(previous); fi
+          sides=(baseline previous candidate)
           for side in "${sides[@]}"; do
             profile=$(mktemp -d /tmp/havenline-l1-v3-scale-XXXXXXXX)
             echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$profile/L1-DISPOSABLE"
@@ -75,7 +74,9 @@ jobs:
             "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
             "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" --editor --import --quit > "$dest/import.log" 2>&1
             mode=(--measure-overdraw)
-            if [[ "$side" == candidate ]]; then mode+=(--scale-candidate); fi
+            if [[ "$side" == candidate ]]; then
+              mode+=(--scale-candidate "--reference-cutaways=$PWD/scale-evidence/previous/scene-measurements.json")
+            fi
             if [[ "$side" == previous ]]; then mode+=(--compare-cutaway); fi
             "${isolated[@]}" xvfb-run -a --server-args="-screen 0 960x540x24" \
               godot --rendering-method gl_compatibility --windowed --resolution 960x540 --fixed-fps 60 \
@@ -184,18 +185,24 @@ jobs:
           forest_placements_unchanged = previous["forest_placements"] == candidate["forest_placements"]
           if not forest_placements_unchanged:
               failures.append("The authored opening pine placements or heights changed")
-          for label in ("left-rescue-pad", "left-working"):
-              assert previous_visibility[label]["feet"] == visibility[label]["feet"]
-              assert previous_visibility[label]["camera"] == visibility[label]["camera"]
           if not protected_poses_unchanged:
               failures.append("A protected pad, receiver or gate moved")
           if len(ratios) < 200 or max(ratios[widest], max_span_growth) > 1.25:
               failures.append("Indexed trunk footprint growth exceeded its limit")
           nearby = {label for label, item in visibility.items() if item["nearby"]}
           previous_nearby = {label for label, item in previous_visibility.items() if item["nearby"]}
-          if len(previous_nearby) != 31 or not previous_nearby <= visibility.keys():
+          registered_names = {label: "reference-" + label if label.startswith("palisade-") else label
+                              for label in previous_nearby}
+          registered = set(registered_names.values())
+          if len(previous_nearby) != 31 or not registered <= visibility.keys():
               failures.append("The 31 existing close-range cutaway cases did not all run")
-          if any(visibility[label]["visible_fraction"] < .50 for label in (nearby | previous_nearby) & visibility.keys()):
+          for label, paired in registered_names.items():
+              if paired not in visibility:
+                  continue
+              if any(previous_visibility[label][key] != visibility[paired][key] for key in ("feet", "camera")):
+                  failures.append(f"{label} cutaway was sampled from a different position")
+          measured = (nearby | registered) & visibility.keys()
+          if any(visibility[label]["visible_fraction"] < .50 for label in measured):
               failures.append("The 50% nearby silhouette threshold was missed")
           if candidate["opening_draw_calls"] > 520:
               failures.append("Native opening exceeded 520 draw calls")
@@ -218,9 +225,10 @@ jobs:
               "protected_poses_unchanged": protected_poses_unchanged,
               "pine_views": pine_views,
               "forest_placements_unchanged": forest_placements_unchanged,
-              "visibility": visibility, "previous_visibility": previous_visibility, "paths": routes,
+              "visibility": visibility, "previous_visibility": previous_visibility,
+              "registered_cutaway_labels": registered_names, "paths": routes,
               "nearby_pine_limit_from_yard_m": candidate["nearby_pine_limit_from_yard_m"],
-              "nearby_visibility_minimum": min(visibility[label]["visible_fraction"] for label in (nearby | previous_nearby) & visibility.keys()),
+              "nearby_visibility_minimum": min(visibility[label]["visible_fraction"] for label in measured),
               "trunk_footprint": {"shared_ids": len(ratios), "widest_id": widest,
                                   "measured_max_radius_ratio": ratios[widest],
                                   "measured_max_diameter_ratio": max_span_growth, "limit": 1.25},

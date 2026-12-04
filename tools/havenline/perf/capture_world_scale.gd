@@ -35,8 +35,10 @@ func check(ok: bool, label: String) -> void:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
+	var reference_path := ""
 	for arg in args:
 		if arg.begins_with("--capture-dir="): directory = arg.trim_prefix("--capture-dir=")
+		if arg.begins_with("--reference-cutaways="): reference_path = arg.trim_prefix("--reference-cutaways=")
 	candidate = "--scale-candidate" in args
 	if not Profile.new().configure(args):
 		push_error("A guarded disposable profile is required")
@@ -112,7 +114,14 @@ func run() -> void:
 	game.set_zoom_ratio(1.0)
 	evidence["walker_clearance"] = walk_clearance()
 	if "--scale-candidate" in args or "--compare-cutaway" in args:
-		await sightline_probes()
+		var reference := {}
+		if not reference_path.is_empty():
+			var prior: Variant = JSON.parse_string(FileAccess.get_file_as_string(reference_path))
+			if prior is Dictionary and prior.get("occlusion") is Dictionary:
+				reference = prior.occlusion
+			else:
+				check(false, "load previous native cutaway cases")
+		await sightline_probes(reference)
 	write_evidence("scene-measurements.json")
 	await Session.drain_field_audio(self, game)
 	quit(int(not failures.is_empty()))
@@ -396,7 +405,7 @@ func match_camera(view: Camera3D, camera: Camera3D) -> void:
 	view.keep_aspect = camera.keep_aspect
 
 
-func sightline_probes() -> void:
+func sightline_probes(reference: Dictionary) -> void:
 	var reports := {}
 	var worker: Node3D = game.survivor.actor
 	var camera: Camera3D = game.camera
@@ -431,6 +440,12 @@ func sightline_probes() -> void:
 	for i in fence.multimesh.instance_count:
 		var at := fence.global_transform * fence.multimesh.get_instance_transform(i).origin
 		probes["palisade-%02d" % i] = [at, {}]
+	# The longer walls can change panel indices. Revisit the prior places
+	# as well as surveying the panels at their actual new positions.
+	for label: String in reference:
+		if not label.begins_with("palisade-") or not reference[label]["nearby"]: continue
+		var site: Array = reference[label]["site_xz"]
+		probes["reference-" + label] = [Vector3(site[0], 0.0, site[1]), {}]
 	for i in game.gates.size():
 		var gate: Node3D = game.gates[i]
 		gate.angle = 0.0
@@ -452,8 +467,10 @@ func sightline_probes() -> void:
 		game.survivor.tree = row.get("live", worksite)
 		if not is_instance_valid(game.survivor.tree): game.survivor.tree = worksite
 		var root_xz := Vector2(at.x, at.z)
-		var nearby := root_xz.distance_to(root_xz.clamp(yard.position, yard.end)) <= CAMP_WORK_RING_M
+		var nearby := label.begins_with("reference-") \
+			or root_xz.distance_to(root_xz.clamp(yard.position, yard.end)) <= CAMP_WORK_RING_M
 		reports[label] = await measure_worker(label, worker, nearby)
+		reports[label]["site_xz"] = [at.x, at.z]
 	worker.global_position = left
 	overlay.show()
 	evidence["occlusion"] = reports
