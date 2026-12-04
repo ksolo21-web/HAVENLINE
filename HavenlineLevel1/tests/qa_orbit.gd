@@ -40,11 +40,20 @@ func run() -> void:
 			body = scene.resource_tree if label == "tree" else scene.resource_rock
 		# Reach eligibility is a bounding-box check; a hit requires the tool
 		# to cross an actual trunk triangle on the narrower side of its orbit.
-		var range_m: float = {"tree":scene.character_kit.RADIUS_SIDE, "rock":2.50, "combat":3.09}[label]
-		scene.character_kit.rest()
+		var kit = scene.character_kit
+		var range_m: float = kit.RADIUS_SIDE if label == "tree" else 2.50
+		kit.rest()
+		if label == "combat":
+			kit.set_upgraded(true)
+			kit.begin("axe")
+			# Exercise both hostiles at the displayed short-axis tip of the
+			# fully deployed orbit, without extending combat reach.
+			var axis: Vector3 = kit.offset(PI * .5) * kit.UPGRADED_RADIUS / kit.reach_scale
+			var tip: Vector3 = kit._tool_transform(Vector3.ZERO, axis) * kit.contact_geometry.axe.outer
+			range_m = tip.dot(axis.normalized())
+			kit.rest()
 		scene.actor.global_position = body.global_position + side * range_m
 		if label=="combat":
-			scene.character_kit.set_upgraded(true)
 			alt.global_position=scene.actor.global_position-side.rotated(Vector3.UP,PI*.75)*range_m
 		scene.actor.rotation.y = atan2(-side.x,-side.z) + PI*.67
 		scene.camera.global_position=scene.actor.global_position + Vector3(7,11,11)
@@ -53,7 +62,6 @@ func run() -> void:
 			await process_frame
 			if DisplayServer.get_name()!="headless":
 				await RenderingServer.frame_post_draw
-			var kit = scene.character_kit
 			rows.append({"frame":frame,"case":label,"tool":kit.equipped,"turn":kit.turn_id,"time":kit.elapsed,"tip":str(kit.current_tip),"contacts":scene.contacts.size()-from})
 			if not output.is_empty() and label != "combat" and DisplayServer.get_name()!="headless":
 				root.get_texture().get_image().save_jpg(output+"/" +"%04d.jpg"%frame, .94)

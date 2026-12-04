@@ -82,8 +82,16 @@ func _initialize() -> void:
 		check("reject v17 level %d"%level,not book.restore(historical))
 		var earned: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES+"w1_l%02d_start_v18.json"%level))
 		write_slot(path,earned)
+		# These fixtures predate the canonical vehicle bills and contain empty
+		# entries shaped like their old prices. Expect only those slots to migrate.
+		var expected := earned.duplicate(true)
+		for id in Store.Progress.Levels.VEHICLE_BILLS:
+			check("earnings fixture has no vehicle tender for %s at level %d"%[id,level],
+				earned.paid[id].values().all(func(amount): return amount == 0))
+			expected.paid[id] = {}
+			for kind in Store.Progress.Levels.VEHICLE_BILLS[id]: expected.paid[id][kind] = 0.0
 		var cold := Store.new()
-		check("cold v18 restores earned level %d"%level,cold.configure(args) and cold.load_into(authored)==OK and wire_state(authored)==earned)
+		check("cold v18 restores earned level %d"%level,cold.configure(args) and cold.load_into(authored)==OK and wire_state(authored)==expected)
 	Profile.remove_owned(directory)
 	for invalid in [0,11,1.5]:
 		campaign.settlement.level = invalid

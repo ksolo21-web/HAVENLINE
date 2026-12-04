@@ -22,11 +22,6 @@ const RADIUS_DEPTH := 2.46
 # (1.086 m) only because the T09 pick mesh is 0.80 m, not the 0.70 m haft
 # reference; both orbit tools stay on the shared 0.95 m target.
 const TOOL_SCALE := 0.50
-# Sweep reach is independent of the visible mesh. These are the pre-uniform
-# orbit scales (authored squash * the 1.92 m shaft factor) so a smaller
-# visual tool does not shrink combat or harvest hits.
-const AXE_HIT_SCALE := Vector3(.68, .74, .42) * (1.92 / 1.903081)
-const PICK_HIT_SCALE := Vector3(.64, .83, .50) * (1.92 / 1.902848)
 const TRAIL_ARC := deg_to_rad(57.0)
 const TRAIL_WIDTH := .235
 const CAMERA_NEAR := Vector3(.53687549,0,.84366149)
@@ -47,6 +42,7 @@ var perimeter: Node3D
 var safe_planes := PackedVector3Array()
 var primary_deflected := false
 var model_boxes := {}
+var contact_geometry := {}
 var slots: Array[Dictionary] = []
 var count := 1
 var reach_scale := 1.0
@@ -87,7 +83,9 @@ func _create_missing_slots() -> void:
 		if i == 0:
 			model_boxes.axe = _bounds(axe)
 			model_boxes.pickaxe = _bounds(pick)
-		slots.append({"axe":axe,"pickaxe":pick,"trail":trail,"before":Transform3D.IDENTITY,"after":Transform3D.IDENTITY,"hit_before":Transform3D.IDENTITY,"hit_after":Transform3D.IDENTITY,"spokes":PackedVector3Array(),"clear":false})
+			contact_geometry.axe = _measure_contacts(axe, HeadContacts.AXE, AXE_OUTER, AXE_EDGE)
+			contact_geometry.pickaxe = _measure_contacts(pick, HeadContacts.PICKAXE, PICK_OUTER, PICK_TIP)
+		slots.append({"axe":axe,"pickaxe":pick,"trail":trail,"before":Transform3D.IDENTITY,"after":Transform3D.IDENTITY,"spokes":PackedVector3Array(),"clear":false})
 
 func _bounds(tool: Node3D) -> AABB:
 	var combined := AABB()
@@ -100,6 +98,31 @@ func _bounds(tool: Node3D) -> AABB:
 		combined = box if first else combined.merge(box)
 		first = false
 	return combined
+
+func _measure_contacts(tool: Node3D, anchors: Array, distal: Vector3, edge: Vector3) -> Dictionary:
+	var vertices := PackedVector3Array()
+	var parts := tool.find_children("*","MeshInstance3D",true,false)
+	if tool is MeshInstance3D: parts.append(tool)
+	for part: MeshInstance3D in parts:
+		var local := tool.global_transform.affine_inverse() * part.global_transform
+		for surface in part.mesh.get_surface_count():
+			for vertex: Vector3 in part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				vertices.append(local * vertex)
+	var measured: Array[Vector3] = []
+	# The authored anchors identify the blade vertices. Read the coordinates
+	# from the imported mesh, including any importer quantization.
+	for anchor: Vector3 in anchors + [distal, edge]:
+		var nearest := Vector3.INF
+		var best := INF
+		for vertex in vertices:
+			var distance := anchor.distance_squared_to(vertex)
+			if distance < best:
+				best = distance
+				nearest = vertex
+		measured.append(nearest)
+	var actual_edge: Vector3 = measured.pop_back()
+	var actual_outer: Vector3 = measured.pop_back()
+	return {"edge":actual_edge, "outer":actual_outer, "head":measured}
 
 func show_tools() -> void:
 	for i in slots.size():
@@ -136,7 +159,6 @@ func set_count(total: int) -> void:
 		pose()
 		for s in slots:
 			s.before=s.after
-			s.hit_before=s.hit_after
 
 func begin(tool: String) -> void:
 	var first := not active
@@ -149,7 +171,6 @@ func begin(tool: String) -> void:
 	pose()
 	for s in slots:
 		s.before=s.after
-		s.hit_before=s.hit_after
 
 func desired_height() -> float:
 	return .28 if equipped == "pickaxe" or axe_ground_pass else .89
@@ -157,16 +178,15 @@ func desired_height() -> float:
 func offset(angle: float) -> Vector3:
 	return (CAMERA_RIGHT*(sin(angle)*RADIUS_SIDE) + CAMERA_NEAR*(cos(angle)*RADIUS_DEPTH)) * reach_scale
 
-func _tool_transform(center: Vector3, radial: Vector3, hit := false) -> Transform3D:
+func _tool_transform(center: Vector3, radial: Vector3) -> Transform3D:
 	var pick := equipped == "pickaxe"
 	var azimuth := Basis(Vector3.UP, atan2(radial.x,radial.z))
-	var scale: Vector3 = (PICK_HIT_SCALE if pick else AXE_HIT_SCALE) if hit else Vector3.ONE * TOOL_SCALE
-	var basis := (azimuth * TOOL_PLANE).scaled_local(scale)
+	var basis := (azimuth * TOOL_PLANE).scaled_local(Vector3.ONE * TOOL_SCALE)
 	var head := PICK_HEAD if pick else AXE_HEAD
 	return Transform3D(basis, center + radial - basis * head)
 
-func _clear_pose(center: Vector3, radial: Vector3, hit := false) -> Transform3D:
-	var pose_at := _tool_transform(center,radial,hit)
+func _clear_pose(center: Vector3, radial: Vector3) -> Transform3D:
+	var pose_at := _tool_transform(center,radial)
 	if safe_planes.is_empty(): return pose_at
 	var head: Vector3 = PICK_HEAD if equipped=="pickaxe" else AXE_HEAD
 	var box: AABB = model_boxes[equipped]
@@ -180,7 +200,7 @@ func _clear_pose(center: Vector3, radial: Vector3, hit := false) -> Transform3D:
 	if tuck>0.:
 		var tangent := radial.rotated(Vector3.UP,PI*.5).normalized()
 		var turned := radial.rotated(Vector3.UP,tuck*1.24)
-		pose_at = _tool_transform(center,turned,hit)
+		pose_at = _tool_transform(center,turned)
 		pose_at.origin = center+radial+tangent*(.46*tuck)-pose_at.basis*head
 	var half := box.size*.5
 	# Project the whole measured mesh, including the butt and blade corners.
@@ -202,8 +222,8 @@ func _exposed(point: Vector3) -> bool:
 
 # The primary tool retains the tight, wall-following turn. Extra tools use the
 # open sectors instead of bunching together along a fence or gate leaf.
-func _orbit_pose(center: Vector3, radial: Vector3, slot: int, hit := false) -> Transform3D:
-	return _clear_pose(center,radial,hit) if slot == 0 else _tool_transform(center,radial,hit)
+func _orbit_pose(center: Vector3, radial: Vector3, slot: int) -> Transform3D:
+	return _clear_pose(center,radial) if slot == 0 else _tool_transform(center,radial)
 
 func _has_clearance(at: Transform3D, slot: int) -> bool:
 	if slot == 0 or safe_planes.is_empty(): return true
@@ -230,7 +250,7 @@ func pose(origin := Vector3.INF) -> void:
 	last_origin = actor.global_position if not origin.is_finite() else origin
 	if perimeter: safe_planes = perimeter.orbit_planes(last_origin,maximum_radius()+.44)
 	var center := last_origin + Vector3.UP*height
-	var distal := PICK_OUTER if equipped=="pickaxe" else AXE_OUTER
+	var distal: Vector3 = contact_geometry[equipped].outer
 	# Leave a gap between neighboring trails, even at the maximum count.
 	var trail_arc := minf(TRAIL_ARC,TAU * (2.0 / 3.0) / count)
 	var trail_segments := ceili(Trail.SEGMENTS * trail_arc / TRAIL_ARC)
@@ -241,7 +261,6 @@ func pose(origin := Vector3.INF) -> void:
 		var node: Node3D = s[equipped]
 		node.global_transform = _orbit_pose(center,radial,i)
 		s.after = node.global_transform
-		s.hit_after = _orbit_pose(center,radial,i,true)
 		if i == 0:
 			current_tip = node.to_global(distal)
 			primary_deflected = not safe_planes.is_empty() and not s.after.is_equal_approx(_tool_transform(center,radial))
@@ -273,7 +292,6 @@ func advance(dt: float, at := Vector3.INF) -> void:
 	var initial_time := elapsed
 	for s in slots:
 		s.before = s.after
-		s.hit_before = s.hit_after
 		s.previous_clear = s.clear
 	# Carry fractional time across loop boundaries so the measured period is not rounded to ticks.
 	reach_scale = move_toward(reach_scale, UPGRADED_RADIUS if count > 1 else 1.0, dt)
@@ -285,7 +303,7 @@ func advance(dt: float, at := Vector3.INF) -> void:
 	var warp := discontinuous(start_origin,at,dt)
 	var travel := TAU * dt / duration
 	var steps := maxi(1, ceili(absf(travel) / ARC_STEP))
-	var distal := PICK_OUTER if equipped == "pickaxe" else AXE_OUTER
+	var distal: Vector3 = contact_geometry[equipped].outer
 	for i in count:
 		var slot := slots[i]
 		if not slot.clear:
@@ -294,7 +312,6 @@ func advance(dt: float, at := Vector3.INF) -> void:
 		var fresh := warp or not bool(slot.previous_clear)
 		if fresh:
 			slot.before = slot.after
-			slot.hit_before = slot.hit_after
 		var points := PackedVector3Array()
 		var phi := TAU * (initial_time / duration + float(i) / count)
 		for j in range(steps+1):
@@ -305,11 +322,9 @@ func advance(dt: float, at := Vector3.INF) -> void:
 			var visual := _orbit_pose(center,r,i)
 			if not _has_clearance(visual,i):
 				slot.before = slot.after
-				slot.hit_before = slot.hit_after
 				points.clear()
 				continue
-			var sample := _orbit_pose(center,r,i,true)
-			var tip := sample * distal
+			var tip := visual * distal
 			points.append(Vector3(center.x,tip.y,center.z))
 			points.append(tip)
 		slot.spokes = points
@@ -358,17 +373,18 @@ func crosses_surface(part: MeshInstance3D, mesh: TriangleMesh) -> bool:
 	hit_geometry = null
 	if not active: return false
 	var local := part.global_transform.affine_inverse()
-	var samples: Array = HeadContacts.PICKAXE if equipped=="pickaxe" else HeadContacts.AXE
+	var geometry: Dictionary = contact_geometry[equipped]
+	var samples: Array = geometry.head
 	for i in count:
 		if not slots[i].clear: continue
-		var before: Transform3D = local * slots[i].hit_before
-		var after: Transform3D = local * slots[i].hit_after
+		var before: Transform3D = local * slots[i].before
+		var after: Transform3D = local * slots[i].after
 		var points: PackedVector3Array = slots[i].spokes
 		var spoke_hit := _spoke_contact(mesh,part,local,points)
 		if spoke_hit.is_finite() and _exposed(part.to_global(spoke_hit)):
 			hit_geometry = part
 			hit_position = part.to_global(spoke_hit)
-			hit_travel = after * (PICK_TIP if equipped=="pickaxe" else AXE_EDGE) - before * (PICK_TIP if equipped=="pickaxe" else AXE_EDGE)
+			hit_travel = after * geometry.edge - before * geometry.edge
 			hit_travel = part.global_basis * hit_travel
 			return true
 		for p: Vector3 in samples:
