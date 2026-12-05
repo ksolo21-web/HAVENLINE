@@ -12,6 +12,12 @@ L11_PATCH = frozenset(("roaming", "survivor_hunters", "scavengers"))
 LOSS_TYPES = frozenset({"scavengers", "spoilage"})
 BUCKETS = frozenset({"exposed_stock", "carried", "protected_stock"})
 COUNTER_PROVENANCE = "eligible_raw_bundle_counts_same_material_fixture_only"
+ZERO_LOSS_STATUSES = frozenset({
+    "away_or_paused",
+    "protected_material_or_storage",
+    "spoilage_only_affects_raw_meat",
+    "caps_or_reserve_protect_all",
+})
 
 
 def level11_fixture(*, keep_guard_continuity: bool) -> frozenset[str]:
@@ -68,6 +74,16 @@ class Witness:
     status: str
     would_apply: bool = False
 
+    def validate_replay(self) -> None:
+        require(self.would_apply is False, "loss witness is not inert")
+        require(type(self.status) is str
+                and (self.status == "proposal_only" or self.status in ZERO_LOSS_STATUSES),
+                "invalid loss witness status")
+        require(type(self.accepted_units) is int and 0 <= self.accepted_units <= self.event.requested,
+                "invalid loss witness units")
+        require((self.accepted_units > 0) == (self.status == "proposal_only"),
+                "loss witness status contradicts units")
+
 
 def propose_loss(snapshot: Snapshot, event: Event, witnessed: Mapping[str, Witness]) -> Witness:
     """Return an immutable loss proposal; C/D must perform admission and custody."""
@@ -76,6 +92,7 @@ def propose_loss(snapshot: Snapshot, event: Event, witnessed: Mapping[str, Witne
     if event.id in witnessed:
         previous = witnessed[event.id]
         require(type(previous) is Witness and previous.event == event, "loss event replay conflicts")
+        previous.validate_replay()
         return previous
     if not snapshot.active:
         return Witness(event, 0, "away_or_paused")

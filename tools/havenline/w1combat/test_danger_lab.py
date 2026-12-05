@@ -2,7 +2,7 @@ from dataclasses import replace
 import unittest
 
 from combat_lab import Refusal
-from danger_lab import Event, Snapshot, propose_loss, level11_fixture
+from danger_lab import Event, Snapshot, Witness, propose_loss, level11_fixture
 
 
 class DangerLabTests(unittest.TestCase):
@@ -60,6 +60,39 @@ class DangerLabTests(unittest.TestCase):
         for e, seen in ((replace(self.e, requested=99), {self.e.id: receipt}), (self.e, {self.e.id: None})):
             with self.subTest(seen=seen), self.assertRaisesRegex(Refusal, "replay conflicts"):
                 self.units(e=e, seen=seen)
+
+    def test_replay_rejects_out_of_bounds_authoritative_prior(self):
+        paused = Snapshot(False, 0, 0, 0, 1, 0, 0, 1, 0)
+        event = replace(self.e, requested=1)
+        prior = Witness(event, 999, "proposal_only", True)
+        self.assertEqual(self.units(s=paused, e=event), 0)
+        with self.assertRaisesRegex(Refusal, "not inert"):
+            self.units(s=paused, e=event, seen={event.id: prior})
+
+    def test_replay_rejects_bad_authority_status_and_units(self):
+        good = Witness(self.e, 1, "proposal_only")
+        for bad, reason in (
+            (replace(good, would_apply=0), "not inert"),
+            (replace(good, would_apply=None), "not inert"),
+            (replace(good, status=[]), "status"),
+            (replace(good, status="applied"), "status"),
+            (replace(good, accepted_units=True), "units"),
+            (replace(good, accepted_units=1.0), "units"),
+            (replace(good, accepted_units=-1), "units"),
+            (replace(good, accepted_units=self.e.requested + 1), "units"),
+            (replace(good, accepted_units=0), "contradicts"),
+            (replace(good, status="away_or_paused"), "contradicts"),
+        ):
+            with self.subTest(bad=bad), self.assertRaisesRegex(Refusal, reason):
+                self.units(seen={self.e.id: bad})
+
+    def test_replay_retains_valid_history_after_pause_or_depletion(self):
+        prior = propose_loss(self.s, self.e, {})
+        later = Snapshot(False, 0, 0, 0, 1, 0, 0, 1, 0)
+        self.assertIs(propose_loss(later, self.e, {self.e.id: prior}), prior)
+
+        original_zero = propose_loss(later, self.e, {})
+        self.assertIs(propose_loss(self.s, self.e, {self.e.id: original_zero}), original_zero)
 
     def test_fail_closed_invalid_snapshot_and_event(self):
         for s in (replace(self.s, session_losses=1), replace(self.s, carried=-1), replace(self.s, active=1)):
