@@ -1,0 +1,33 @@
+--- a/HavenlineLevel1/field_art.gd
++++ b/HavenlineLevel1/field_art.gd
+@@ -325 +325 @@
+-			if ResourceLoader.load_threaded_request(path, "", false) == OK:
++			if preload("res://tests/diagnostic_waits.gd").load_threaded_request(path, "", false) == OK:
+@@ -391 +391 @@
+-			var status := ResourceLoader.load_threaded_get_status(path)
++			var status := preload("res://tests/diagnostic_waits.gd").load_threaded_get_status(path)
+@@ -395 +395 @@
+-			var res := ResourceLoader.load_threaded_get(path)
++			var res := preload("res://tests/diagnostic_waits.gd").load_threaded_get(path)
+--- a/HavenlineLevel1/field_save.gd
++++ b/HavenlineLevel1/field_save.gd
+@@ -330,0 +331 @@
++	var sync_start := Time.get_ticks_usec()
+@@ -331,0 +333 @@
++	preload("res://field_wait_trace.gd").finish(&"Save.publish_mutex", sync_start)
+@@ -470,0 +473 @@
++	var sync_start := Time.get_ticks_usec()
+@@ -471,0 +475 @@
++	preload("res://field_wait_trace.gd").finish(&"Save.publish_mutex", sync_start)
+@@ -605,0 +610 @@
++		var sync_start := Time.get_ticks_usec()
+@@ -606,0 +612 @@
++		preload("res://field_wait_trace.gd").finish(&"Save.wait_for_task_completion", sync_start)
+--- a/HavenlineLevel1/field_conveyor_network.gd
++++ b/HavenlineLevel1/field_conveyor_network.gd
+@@ -53 +53 @@
+-		if ResourceLoader.load_threaded_request(FITTED_DIRECTORY + family + ".res", "ArrayMesh") != OK: return
++		if preload("res://tests/diagnostic_waits.gd").load_threaded_request(FITTED_DIRECTORY + family + ".res", "ArrayMesh") != OK: return
+@@ -67 +67 @@
+-		var mesh = ResourceLoader.load_threaded_get(path) if fitted_requested else ResourceLoader.load(path, "ArrayMesh")
++		var mesh = preload("res://tests/diagnostic_waits.gd").load_threaded_get(path) if fitted_requested else ResourceLoader.load(path, "ArrayMesh")

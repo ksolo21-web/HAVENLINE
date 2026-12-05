@@ -403,7 +403,7 @@ func _draw() -> void:
 	glyph_canvas_scale = scale_now
 	var item := RenderingServer.canvas_item_create()
 	var start := Time.get_ticks_usec()
-	const STATUS := "Wolves nearby Raid · South East gate in breached HP Repair Rebuild −0123456789:/"
+	const STATUS := "Wolves nearby Wolf attacking Raid · South East gate Northeast Southeast fence in breached HP Repair Rebuild −0123456789:/"
 	for points in [16, 22, 24]:
 		TYPE.draw_string(item, Vector2.ZERO, STATUS, HORIZONTAL_ALIGNMENT_LEFT, -1, points)
 	RenderingServer.free_rid(item)
