@@ -18,8 +18,7 @@ func check(condition: bool, description: String) -> void:
 		push_error(description)
 
 func stop_voices() -> void:
-	for voice: AudioStreamPlayer2D in bank._voices:
-		voice.stop()
+	bank._stop_voices()
 
 # Dummy mixes on a real-time audio thread, independently of --fixed-fps.
 # Give each simulated frame its real interval while the existing mix windows run.
@@ -36,12 +35,15 @@ func measure(seconds: float) -> Dictionary:
 	tap.clear_buffer()
 	await wait_for_mix(seconds)
 	var samples := tap.get_buffer(tap.get_frames_available())
-	var squared := 0.0
+	var left_squared := 0.0
+	var right_squared := 0.0
 	var peak := 0.0
 	for sample in samples:
-		squared += sample.length_squared()
+		left_squared += sample.x * sample.x
+		right_squared += sample.y * sample.y
 		peak = maxf(peak, maxf(absf(sample.x), absf(sample.y)))
-	return {"frames":samples.size(),"rms_dbfs":snappedf(linear_to_db(maxf(.0000001,sqrt(squared/maxi(1,samples.size()*2)))),.01),
+	return {"frames":samples.size(),"rms_dbfs":snappedf(linear_to_db(maxf(.0000001,sqrt((left_squared+right_squared)/maxi(1,samples.size()*2)))),.01),
+		"right_minus_left_db":snappedf(linear_to_db(sqrt(maxf(.0000001,right_squared)/maxf(.0000001,left_squared))),.01),
 		"peak_dbfs":snappedf(linear_to_db(maxf(.0000001,peak)),.01)}
 
 func run() -> void:
@@ -62,6 +64,15 @@ func run() -> void:
 		var sample: Dictionary = await measure(.29)
 		report.cues[id]=sample
 		check(sample.frames>2000 and sample.peak_dbfs > -65.0, id+" reaches Master")
+	report["gate_pan"] = {}
+	for direction in [-1, 0, 1]:
+		stop_voices()
+		await wait_for_mix(.17)
+		check(bank.emit_event("gate_latch", Vector3(9.0 * direction, 0.0, 0.0)), "spatial latch accepted")
+		var sample: Dictionary = await measure(.29)
+		report.gate_pan[str(direction)] = sample
+		check(sample.peak_dbfs > -65.0 and absf(sample.right_minus_left_db - 2.36 * direction) < .20,
+			"gate latch keeps its centered or directional balance")
 	stop_voices()
 	bank.set_mix_levels(1,0,0,false)
 	for state in ["field","camp","threat"]:
@@ -71,13 +82,9 @@ func run() -> void:
 		report.music[state]=sample
 		check(sample.frames>2000 and sample.rms_dbfs > -55.,state+" music reaches Master")
 	# Monitor the actual conveyor stem on its own while the other ambience is muted.
-	bank.set_mix_levels(0,0,0,false)
-	AudioServer.add_bus()
-	var monitor := AudioServer.bus_count-1
-	AudioServer.set_bus_name(monitor,"QA Conveyor Monitor")
-	AudioServer.set_bus_send(monitor,FieldAudio.OUTPUT)
-	var motor: AudioStreamPlayer = bank._loops.conveyor_motor
-	motor.bus = "QA Conveyor Monitor"
+	bank.set_mix_levels(0,1,0,false)
+	for key in ["wind", "fire"]:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(bank._loops[key].bus), true)
 	bank.set_conveyor_proximity(1.)
 	await wait_for_mix(.9)
 	var running := await measure(.30)
@@ -86,8 +93,8 @@ func run() -> void:
 	var stopped := await measure(.30)
 	check(running.rms_dbfs > -42 and stopped.rms_dbfs < running.rms_dbfs - 35.,"moving conveyor is audible and idle conveyor fades")
 	report["conveyor_motor"] = {"working":running, "idle":stopped}
-	motor.bus = FieldAudio.AMBIENCE
-	AudioServer.remove_bus(monitor)
+	for key in ["wind", "fire"]:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(bank._loops[key].bus), false)
 	bank.set_mix_levels(0,0,1,false)
 	var routing: Dictionary = FieldAudio.ALIASES.duplicate()
 	for kind: String in FieldAudio.ORE_PITCH:
