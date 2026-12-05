@@ -78,6 +78,14 @@ if name.endswith("qa_env.gd"):
         self.assertIn("helper", excluded["tests/field_route.gd"])
         self.assertIn("helper", excluded["tests/fixture_fake.gd"])
 
+    def test_nested_qa_requires_exact_reviewed_path(self):
+        approved = "tests/w1/a/qa_a1_registry.gd"
+        self.write(approved, "extends SceneTree")
+        self.write("tests/w1/a/qa_unreviewed.gd", "extends SceneTree")
+        self.write("tests/w1/b/qa_a1_registry.gd", "extends SceneTree")
+        entries, _excluded = runner.discover(self.project)
+        self.assertEqual(entries, [approved])
+
     def test_outcomes_and_raw_status_for_quarantine(self):
         cases = (
             ("qa_pass.gd", {}, "PASS", "PASS", False),

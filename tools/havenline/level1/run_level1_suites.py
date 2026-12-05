@@ -23,6 +23,8 @@ ERROR = re.compile(r"^(?:ERROR:|SCRIPT ERROR|Parse Error)")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 EXTENDS = re.compile(r'^\s*extends\s+(?:"([^"]+)"|([A-Za-z_]\w*))', re.M)
 DEFAULT_TIMEOUT = 240
+# Nested lane checks are opt-in by reviewed exact path. Do not crawl lane trees.
+WORLD1_EXPLICIT_SUITES = ("tests/w1/a/qa_a1_native_parity.gd", "tests/w1/a/qa_a1_registry.gd")
 # This stress case commits 2,500 real refinery batches (Truck-Access native runner).
 SUITE_TIMEOUTS = {"tests/qa_player_carry_capacity.gd": 1800}
 PROJECT = Path(__file__).resolve().parents[3] / "HavenlineLevel1"
@@ -139,6 +141,7 @@ def entry_status(project, path, seen=()):
 def discover(project):
     candidates = {*project.glob("qa_*.gd"), *(project / "tests").glob("qa_*.gd"),
                   *(project / "tests").glob("test_*.gd")}
+    candidates.update(project / path for path in WORLD1_EXPLICIT_SUITES if (project / path).is_file())
     entries, excluded = [], {}
     for script in sorted(candidates):
         path = script.relative_to(project).as_posix()
