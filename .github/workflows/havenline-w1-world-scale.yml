@@ -5,9 +5,16 @@ on:
     paths:
       - '.github/workflows/havenline-w1-world-scale.yml'
       - 'HavenlineLevel1/tests/qa_w1_world_scale.gd'
+      - 'HavenlineLevel1/assets/field_camp/field_snow.gdshader'
+      - 'HavenlineLevel1/assets/field_world/grove_surface.gdshader'
+      - 'HavenlineLevel1/field_art.gd'
+      - 'HavenlineLevel1/field_environment.gd'
       - 'HavenlineLevel1/field_forest.gd'
+      - 'HavenlineLevel1/field_hud.gd'
+      - 'HavenlineLevel1/field_pine_depth.gd'
       - 'HavenlineLevel1/field_resource_sightline.gd'
       - 'tools/havenline/perf/capture_world_scale.gd'
+      - 'tools/havenline/perf/pixel_evidence/**'
 
 permissions:
   contents: read
@@ -47,11 +54,18 @@ jobs:
           persist-credentials: false
           path: approved-doorway
           sparse-checkout: HavenlineLevel1
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          # Round 2 is the baseline of the original normal quarry review.
+          ref: 4edcae364d274015c58a9869360fdbd993b67840
+          persist-credentials: false
+          path: quarry-reference
+          sparse-checkout: HavenlineLevel1
       - name: Install pinned Godot and Mesa software GL
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri python3-pil
           cd "$RUNNER_TEMP"
           curl -fsSL --retry 3 -o engine.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
           echo '9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  engine.zip' | sha512sum -c -
@@ -59,6 +73,7 @@ jobs:
           install -m 755 Godot_v4.7.2-stable_linux.x86_64 godot
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Capture native frames and measure the furnished field
+        id: capture_field
         run: |
           set -euo pipefail
           script="$PWD/candidate/tools/havenline/perf/capture_world_scale.gd"
@@ -254,6 +269,53 @@ jobs:
         with:
           name: w1-world-scale-software-gl
           path: scale-evidence/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Capture the registered native quarry pair
+        id: capture_quarry
+        if: ${{ !cancelled() && steps.capture_field.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          script="$PWD/candidate/tools/havenline/perf/pixel_evidence/capture_quarry.gd"
+          mkdir -p pixel-evidence/capture-logs
+          for side in base head; do
+            checkout=quarry-reference
+            if [[ "$side" == head ]]; then checkout=candidate; fi
+            project="$PWD/$checkout/HavenlineLevel1"
+            profile=$(mktemp -d /tmp/havenline-l1-v3-pixels-XXXXXXXX)
+            echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$profile/L1-DISPOSABLE"
+            dest="$PWD/quarry-captures/$side"
+            mkdir -p "$dest"
+            git -C "$checkout" rev-parse HEAD > "$dest/revision.txt"
+            isolated=(env -i "PATH=$PATH" "HOME=$profile" "XDG_CONFIG_HOME=$profile/config"
+              "XDG_DATA_HOME=$profile/data" "XDG_CACHE_HOME=$profile/cache"
+              LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4)
+            if [[ "$side" == base ]]; then
+              "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
+              "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" \
+                --editor --import --quit > pixel-evidence/capture-logs/quarry-base-import.log 2>&1
+            fi
+            "${isolated[@]}" xvfb-run -a --server-args="-screen 0 984x1092x24" \
+              godot --rendering-method gl_compatibility --windowed --resolution 984x1092 --fixed-fps 60 \
+                --audio-driver Dummy --path "$project" --script "$script" -- \
+                "--l1-disposable-profile=$profile" "--capture-dir=$dest" "--revision=$(cat "$dest/revision.txt")" \
+                > "pixel-evidence/capture-logs/quarry-$side.log" 2>&1
+          done
+      - name: Build four registered RGB comparison triplets
+        if: ${{ !cancelled() && steps.capture_quarry.outcome == 'success' }}
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE_REVISION: ${{ github.event.pull_request.head.sha }}
+        run: |
+          /usr/bin/python3 candidate/tools/havenline/perf/pixel_evidence/compare.py \
+            --scale-input scale-evidence --quarry-input quarry-captures --output pixel-evidence \
+            --base-revision "$BASE_REVISION" --head-revision "$CANDIDATE_REVISION"
+      - name: Upload pixel comparison images and counts
+        if: ${{ always() && steps.capture_quarry.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: w1-pixel-comparisons
+          path: pixel-evidence/
           if-no-files-found: error
           retention-days: 14
       - name: Enforce the paired scale checks
