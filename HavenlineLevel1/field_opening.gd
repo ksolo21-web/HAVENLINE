@@ -921,7 +921,7 @@ func _physics_process(dt: float) -> void :
 		context.reset()
 		roster_action.reset(self)
 		if owl: owl.advance(dt)
-		if not persist_blocked: settlement_loop.advance_unattended(dt)
+		if not persist_blocked: settlement_loop.advance_unattended(dt, true)
 		var fall: = smoothstep(0.0, 0.44, 1.05 - reset_time)
 		hero_model.rotation.z = - recoil_side * 1.43 * fall
 		hero_model.rotation.x = - 0.2 * fall
@@ -991,7 +991,7 @@ func _physics_process(dt: float) -> void :
 			reveal_countdown = -1.0
 			_apply_hearth(true, true)
 			_event("reveal", Vector3.ZERO)
-	settlement_loop.advance(dt)
+	settlement_loop.advance(dt, true)
 	depot.advance_refinery(dt)
 	if not fuel_salvage.advance(dt): _step_character_motion(dt)
 	sound.set_hearth_proximity(clampf(1.0 - actor.global_position.distance_to(field_env.hearth_footprint.global_position) / 7.0, 0.0, 1.0) if camp_active else 0.0)

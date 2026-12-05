@@ -21,6 +21,7 @@ var cooking: float:
 		return float(world.inventory.settlement.work_seconds.meat) if world else 0.0
 var hot := false
 var announced_finish := false
+var production_frames: Array[Dictionary] = []
 var finger := -1
 
 func install(host: Node3D) -> void:
@@ -87,7 +88,7 @@ func sync() -> void:
 	world.opening_hud.settlement_status(journal,0)
 	world.opening_hud.reflow()
 
-func advance(dt: float) -> void:
+func advance(dt: float, present_on_display := false) -> void:
 	exchange.advance(dt)
 	world.context.tick(world,dt)
 	var selected: String = world.context.selected()
@@ -109,7 +110,7 @@ func advance(dt: float) -> void:
 	if can_transact(): exchange.visit(dt,selected)
 	if selected.begins_with("repair:"):
 		world.encounters.raids.sites.repair(selected.trim_prefix("repair:"))
-	var progress := _present_production(dt)
+	var progress := _present_production(dt, present_on_display)
 	world.counter.set_active(world.inventory.complete(Progress.SECOND),int(world.inventory.settlement.served))
 	if can_transact():
 		advance_campaign_demand(dt)
@@ -207,12 +208,12 @@ func _running(kind: String) -> bool:
 	if not _simulation_active() or not _producer_usable(kind) or journal.hoppers[kind] <= 0: return false
 	return Rules.Logistics.rack(journal,kind)<Rules.Logistics.WORK_RACK
 
-func advance_unattended(dt: float) -> void:
+func advance_unattended(dt: float, present_on_display := false) -> void:
 	exchange.advance(dt)
 	if not _simulation_active(): return
 	_advance_production(dt)
 	conveyors.advance(dt)
-	world.opening_hud.settlement_status(world.inventory.settlement,_present_production(dt))
+	world.opening_hud.settlement_status(world.inventory.settlement, _present_production(dt, present_on_display))
 
 func _can_cook() -> bool:
 	return _running("meat")
@@ -241,26 +242,42 @@ func _finish_cycle(kind: String) -> bool:
 	journal["processed_"+kind] += 1
 	return commit_receipt("process_done",world.processors.output_position(kind), "plank_out" if kind == "wood" else "block_out")
 
-func _present_production(dt: float) -> float:
-	exchange.present_cash()
-	transfers.set_meal_stock(Rules.waiting_meals(world.inventory.settlement))
+func _present_production(dt: float, present_on_display := false) -> float:
 	var progress := 0.0
+	var fractions := {}
 	for kind: String in Rules.KINDS:
-		var running := _running(kind)
 		var fraction := -1.0
-		if running:
+		if _running(kind):
 			fraction = float(world.inventory.settlement.work_seconds[kind]) / float(Rules.CYCLE_SECONDS[kind])
 			progress = maxf(progress, fraction)
-		transfers.show_cycle(kind,fraction)
-		if kind == "meat":
-			hot = running
-			world.lakeshore.update_activity(hot)
-		else:
-			world.processors.set_running(kind,running)
-	world.processors.tick(dt)
-	world.lakeshore.tick(dt)
+		fractions[kind] = fraction
+	hot = fractions.meat >= 0.0
+	# The river clock is saved with the field, so it still advances in the
+	# simulation. Workshop transforms and stock meshes are presentation.
+	if present_on_display:
+		production_frames.append({"dt": dt, "fractions": fractions})
+	else:
+		_draw_production(dt, fractions)
 	world.river.tick(dt)
 	return progress
+
+func _process(_dt: float) -> void:
+	for sample in production_frames:
+		_draw_production(sample.dt, sample.fractions)
+	production_frames.clear()
+
+func _draw_production(dt: float, fractions: Dictionary) -> void:
+	exchange.present_cash()
+	transfers.set_meal_stock(Rules.waiting_meals(world.inventory.settlement))
+	for kind: String in Rules.KINDS:
+		var fraction: float = fractions[kind]
+		transfers.show_cycle(kind, fraction)
+		if kind == "meat":
+			world.lakeshore.update_activity(fraction >= 0.0)
+		else:
+			world.processors.set_running(kind, fraction >= 0.0)
+	world.processors.tick(dt)
+	world.lakeshore.tick(dt)
 
 func cook() -> bool:
 	return _finish_cycle("meat")
