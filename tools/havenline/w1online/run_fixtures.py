@@ -15,6 +15,7 @@ SOURCES = (
     "w1/online/rpc_fixture_fence.gd",
     "w1/online/save_fixture_session.gd",
     "w1/online/deletion_fixture.gd",
+    "w1/online/elapsed_time_fixture.gd",
     "w1/store/wallet_fixture.gd",
     "w1/rewards/calendar_fixture.gd",
 )
@@ -22,6 +23,7 @@ SUITES = (
     ("rpc_fixture_fence", "RPC FENCE", 46),
     ("save_fixture_session", "SAVE SESSION", 40),
     ("deletion_fixture", "DELETION", 23),
+    ("elapsed_time_fixture", "ELAPSED TIME", 41),
     ("wallet_fixture", "WALLET", 37),
 )
 CALENDAR = ("calendar_fixture", "CALENDAR", 65)
