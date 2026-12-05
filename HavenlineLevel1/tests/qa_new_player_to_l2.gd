@@ -7,6 +7,13 @@ var guided := false
 var captions_seen: Dictionary = {}
 var checks := 0
 
+# Each row comes from the real single-point hits, drop creation and pickup path.
+var hunt_paths := {}
+
+func record_tutorial_hunt(alpha: bool, hits: int, drops: int, collected: int) -> void:
+	var key := "%s/%d hits/%d dropped/%d collected" % ["alpha" if alpha else "ordinary", hits, drops, collected]
+	hunt_paths[key] = int(hunt_paths.get(key, 0)) + 1
+
 func require(ok: bool, label: String) -> bool:
 	checks += 1
 	return super.require(ok, label)
@@ -33,7 +40,8 @@ func run() -> void:
 		require(config.save("user://field-accessibility.cfg") == OK, "saved private accessibility preferences")
 	enter_field()
 	# Alpha and ordinary wolves yield different meat and take different hit
-	# counts. Seed the fresh opening before its first tick. The skipped child
+	# counts. Seeds 2 and 9 make the accessibility and cold-save replays reproducible
+	# while exercising both native hunt paths (see TUTORIAL_HUNTS). The skipped child
 	# must exercise the pack restored from its real skip-at-boot save.
 	if variant != "skipped":
 		for wolf in game.enemies.duplicate(): game.encounters._remove(wolf)
@@ -45,7 +53,10 @@ func run() -> void:
 		await _skip_at_boot()
 	else:
 		await _play_opening()
+		require(hunt_paths.has("ordinary/3 hits/2 dropped/2 collected") and hunt_paths.has("alpha/8 hits/5 dropped/5 collected"),
+			"both wolf types paid their full native meat drops")
 	await _close_field()
+	print("TUTORIAL_HUNTS ", JSON.stringify({"variant": variant, "paths": hunt_paths}))
 	print("TUTORIAL_CHECKS ", JSON.stringify({"variant": variant, "checks": checks, "failures": failures}))
 	quit(0 if failures.is_empty() else 1)
 

@@ -253,11 +253,18 @@ func hunt() -> void:
 	if not require(is_instance_valid(victim), "ambient wave supplied a huntable wolf"):
 		return
 	place(victim.global_position + Vector3.RIGHT * 1.4)
+	var starting_hp: int = victim.hp
+	var was_alpha: bool = victim.is_boss
+	var drops_before: int = game.drops.size()
+	var collected_before: int = game.inventory.collected.size()
 	while victim.hp > 0:
 		if not require(victim.take_swirl_hit(victim.last_turn + 1), "native single-point wolf hit"):
 			return
 		simulated += 0.18
+	var dropped: int = game.drops.size() - drops_before
 	gather_drops("meat")
+	if has_method("record_tutorial_hunt"):
+		call("record_tutorial_hunt", was_alpha, starting_hp, dropped, game.inventory.collected.size() - collected_before)
 
 func gather_drops(kind: String) -> void:
 	for token: String in game.drops.keys():
