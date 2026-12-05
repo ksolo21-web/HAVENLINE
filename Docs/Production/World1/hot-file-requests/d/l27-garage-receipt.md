@@ -1,0 +1,7 @@
+# Lane D → A/Forge: enforce scoped L27 garage receipt on new truck purchase
+
+**Status: integration hold; no gameplay/price edits.** Checked the exact World 1 pack whose manifest is `4d01c8a7b7fdfb91803b7d3010ca46dd67e2e5502ded09d9e268d593abb2688f`, against the lane base `faa727d45d1f0af2ef4ee234cc59f960b133d5a0`. The L27 authored data lists `snow_garage` then `snow_truck`; the equipment contract also declares that order. The truck row itself contains no typed prerequisite for `snow_garage`. The purchase array order is not proof the loader enforces the rule.
+
+**Requested A2 compiler contract:** Represent a verified, paid `(world_01, 27, snow_garage)` as the prerequisite for a new `(world_01, 27, snow_truck)` receipt. Forge admission must accept that scope and reject unverified, pending, wrong-level or wrong-world duplicates. Keep both original bills and data pins unchanged. Lane D consumes the reviewed versioned authorization; it does not author an alternative grant or new payment path.
+
+**Acceptance:** Full truck stock alone without the correct garage receipt must not enable or debit the truck. Partial garage payment and a replay/different-scope receipt remain denied. A genuine paid garage unlocks the exact original truck bill with one debit; restart/retry does not charge twice. Valid legacy paid truck ownership remains readable without forcing a new purchase. A Day-30 vehicle/cosmetic is neither this ownership nor garage authorization. Repeat across a clean cold transition into L27 and on a valid returning save.
