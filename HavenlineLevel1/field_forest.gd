@@ -16,6 +16,7 @@ var last_worker_scan: = Vector3.INF
 var last_sightline_observers := PackedVector3Array()
 var last_eye := Vector3.INF
 var elapsed: = 0.0
+var scan_requested := false
 var last_availability: = -1
 var worker_probe_offset: = 0
 var render_batches: Array[Dictionary] = []
@@ -120,6 +121,9 @@ func _render_transform(row: Dictionary) -> Transform3D:
 
 
 func update_render_window(camera: Camera3D) -> void:
+	if scan_requested:
+		scan_requested = false
+		_scan_sources()
 	# Harvesting changes simulation immediately. Do the color/depth uploads
 	# together on the display pass so physics never submits MultiMesh data.
 	for row: Dictionary in pending_proxy_updates.values():
@@ -245,9 +249,10 @@ func advance(dt: float, defer_streaming := false) -> void :
 	if elapsed < 0.16: return
 	elapsed = 0.0
 	if defer_streaming:
-		# The live radius leads the player's reach. Register and render new
-		# sources between simulation and display, before the next input step.
-		_scan_sources.call_deferred()
+		# Deferred calls still drain inside a Godot physics step. Let the
+		# display update scan and promote pines before it submits the batches.
+		# The live radius leads tool reach even through catch-up ticks.
+		scan_requested = true
 	else:
 		_scan_sources()
 
