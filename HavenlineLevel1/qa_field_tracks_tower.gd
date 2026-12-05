@@ -166,12 +166,24 @@ func run():
 		c.force_update_transform()
 		await process_frame
 		plate("Eastern-watchtower-detail")
+	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self, game)
+	# Stage a real material-bearing asset immediately before the field closes.
+	var warmer = game.boot_warmup
+	var teardown_asset := "res://assets/field_world/tower_launcher.glb"
+	warmer.queue.push_front(teardown_asset)
+	var loaded: bool = warmer._warm_next(game.camera)
+	var pending: Array[String] = warmer.pending.duplicate()
+	if DisplayServer.get_name() == "headless":
+		record("headless warmup loads material art without a worker request", loaded and pending.is_empty())
+	else:
+		record("native warmup loads or begins streaming material art", loaded or not pending.is_empty())
+	game.queue_free()
+	for i in 5: await process_frame
+	record("field teardown leaves no art requests", ResourceLoader.load_threaded_get_status(teardown_asset) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+		and pending.all(func(path: String): return ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE))
 	results.checks=checks
 	var ok:=not checks.values().has(false);results.pass=ok
 	print("TRACK_TOWER ",JSON.stringify(results))
 	if not save_dir.is_empty():
 		var f:=FileAccess.open(save_dir.path_join("regression.json"),FileAccess.WRITE);f.store_string(JSON.stringify(results,"  "))
-	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self, game)
-	game.queue_free()
-	for i in 5:await process_frame
 	quit(0 if ok else 1)

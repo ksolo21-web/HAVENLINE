@@ -16,6 +16,7 @@ var last_worker_scan: = Vector3.INF
 var last_sightline_observers := PackedVector3Array()
 var last_eye := Vector3.INF
 var elapsed: = 0.0
+var scan_requested := false
 var last_availability: = -1
 var worker_probe_offset: = 0
 var render_batches: Array[Dictionary] = []
@@ -23,6 +24,7 @@ var last_view := Transform3D(Basis.IDENTITY, Vector3.INF)
 var last_view_size := 0.0
 var last_viewport_size := Vector2.ZERO
 var render_window_dirty := true
+var pending_proxy_updates := {}
 
 func install(host: Node3D) -> void :
 	world = host
@@ -92,6 +94,9 @@ func install(host: Node3D) -> void :
 func _show_pine(row: Dictionary, show: bool) -> void :
 	if row.proxy_visible == show: return
 	row.proxy_visible = show
+	pending_proxy_updates[row.id] = row
+
+func _submit_proxy_transform(row: Dictionary) -> void:
 	var batch: MultiMeshInstance3D = row.source
 	var local := _render_transform(row)
 	var slot: int = row.render_slot
@@ -115,7 +120,18 @@ func _render_transform(row: Dictionary) -> Transform3D:
 	return local
 
 
+func _flush_proxy_updates() -> void:
+	for row: Dictionary in pending_proxy_updates.values():
+		_submit_proxy_transform(row)
+	pending_proxy_updates.clear()
+
 func update_render_window(camera: Camera3D) -> void:
+	if scan_requested:
+		scan_requested = false
+		_scan_sources()
+	# Harvesting changes simulation immediately. Do the color/depth uploads
+	# together on the display pass so physics never submits MultiMesh data.
+	_flush_proxy_updates()
 	if render_batches.is_empty(): return
 	var pose := camera.global_transform
 	var viewport_size := camera.get_viewport().get_visible_rect().size
@@ -236,11 +252,14 @@ func advance(dt: float, defer_streaming := false) -> void :
 	if elapsed < 0.16: return
 	elapsed = 0.0
 	if defer_streaming:
-		# The live radius leads the player's reach. Register and render new
-		# sources between simulation and display, before the next input step.
-		_scan_sources.call_deferred()
+		# Deferred calls still drain inside a Godot physics step. Let the
+		# display update scan and promote pines before it submits the batches.
+		# The live radius leads tool reach even through catch-up ticks.
+		scan_requested = true
 	else:
 		_scan_sources()
+		# Explicit scans also serve cameras that paused the display callback.
+		_flush_proxy_updates()
 
 
 func _scan_sources() -> void:
@@ -281,10 +300,10 @@ func _scan_sources() -> void:
 # across the unrelated trees and reuses the live tree's camera-only cutaway.
 func _proxy_in_sightline(row: Dictionary, observers: PackedVector3Array, eye: Vector3) -> bool:
 	var origin: Vector3 = row.transform.origin
-	var local: Transform3D = row.sightline_inverse
-	var ray := local.basis * (eye * 9.0)
 	for feet in observers:
 		if origin.distance_squared_to(feet) > 144.0: continue
+		var local: Transform3D = row.sightline_inverse
+		var ray := local.basis * (eye * 9.0)
 		for height: float in [.15, .95, 1.75]:
 			var start := local * (feet + Vector3.UP * height)
 			for band: AABB in row.sightline_bands:

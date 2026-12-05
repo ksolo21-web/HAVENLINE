@@ -84,6 +84,8 @@ var closing: = false
 var camp_active: = false
 var reveal_countdown: = -1.0
 var boot_warmup: FieldArt.Warmup
+var hud_refresh_pending := false
+var hud_danger := false
 var flash: ColorRect
 var player_wardrobe = preload("res://field_player_wardrobe.gd").new()
 var roster_action = preload("res://field_roster_action.gd").new()
@@ -164,6 +166,7 @@ func move_actor(input: Vector2, dt: float) -> float:
 		var wish: = right * heading.x + near * heading.y
 		for gate in gates:
 			wish = gate.passage_heading(actor.global_position, wish)
+		encounters.prepare_gate_passage()
 		heading = Vector2(wish.dot(right), wish.dot(near))
 
 
@@ -889,6 +892,11 @@ func toggle_nearest_gate() -> void :
 
 	pass
 
+func _process(_dt: float) -> void:
+	if hud_refresh_pending and not closing:
+		hud_refresh_pending = false
+		_refresh_hud_field(hud_danger)
+
 func _physics_process(dt: float) -> void :
 	playground_reset_time = maxf(0.0, playground_reset_time - dt)
 	if not field_ready: return
@@ -913,7 +921,7 @@ func _physics_process(dt: float) -> void :
 		context.reset()
 		roster_action.reset(self)
 		if owl: owl.advance(dt)
-		if not persist_blocked: settlement_loop.advance_unattended(dt)
+		if not persist_blocked: settlement_loop.advance_unattended(dt, true)
 		var fall: = smoothstep(0.0, 0.44, 1.05 - reset_time)
 		hero_model.rotation.z = - recoil_side * 1.43 * fall
 		hero_model.rotation.x = - 0.2 * fall
@@ -983,7 +991,7 @@ func _physics_process(dt: float) -> void :
 			reveal_countdown = -1.0
 			_apply_hearth(true, true)
 			_event("reveal", Vector3.ZERO)
-	settlement_loop.advance(dt)
+	settlement_loop.advance(dt, true)
 	depot.advance_refinery(dt)
 	if not fuel_salvage.advance(dt): _step_character_motion(dt)
 	sound.set_hearth_proximity(clampf(1.0 - actor.global_position.distance_to(field_env.hearth_footprint.global_position) / 7.0, 0.0, 1.0) if camp_active else 0.0)
@@ -991,7 +999,10 @@ func _physics_process(dt: float) -> void :
 	if current_music != music:
 		current_music = music
 		sound.set_music_state(music)
-	_refresh_hud_field(danger)
+	# The hint, counter and threat labels only need the latest tick before
+	# display. Keep them out of movement, encounter and production timing.
+	hud_danger = danger
+	hud_refresh_pending = true
 
 func present_character_contact(action: StringName, target: Vector3) -> void :
 	if player_wardrobe.number == 1 and not snow_truck.mounted and reset_time <= 0.0 and not persist_blocked:

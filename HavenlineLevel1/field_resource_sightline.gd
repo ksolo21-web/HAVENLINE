@@ -105,13 +105,10 @@ func observers(world: Node3D) -> PackedVector3Array:
 			positions.append(at)
 	return positions
 
-func _near_sightline(part: MeshInstance3D, feet: Vector3, eye: Vector3) -> bool:
-	if not part.is_visible_in_tree() or part.global_position.distance_squared_to(feet) > 144.0:
-		return false
-	var bounds := (part.global_transform * part.get_aabb()).grow(.70)
+func _near_sightline(bounds: AABB, feet: Vector3, ray: Vector3) -> bool:
 	for height: float in [0.16, 0.95, 1.74]:
 		var from := feet + Vector3.UP * height
-		if bounds.intersects_segment(from, from + eye * 9.0) != null:
+		if bounds.intersects_segment(from, from + ray) != null:
 			return true
 	return false
 
@@ -146,19 +143,24 @@ func _projects_into_actor(box: AABB, feet: Vector3, eye: Vector3, right: Vector3
 
 
 func _sightline_surfaces(part: MeshInstance3D, positions: PackedVector3Array, eye: Vector3) -> int:
-	if part.mesh == null: return 0
+	if part.mesh == null or not part.is_visible_in_tree(): return 0
+	var pose := part.global_transform
+	var bounds := AABB()
+	var ray := eye * 9.0
 	var candidates := PackedVector3Array()
 	for observer in positions:
-		if _near_sightline(part, observer, eye): candidates.append(observer)
+		if pose.origin.distance_squared_to(observer) > 144.0: continue
+		if not bounds.has_volume(): bounds = (pose * part.get_aabb()).grow(.70)
+		if _near_sightline(bounds, observer, ray): candidates.append(observer)
 	if candidates.is_empty(): return 0
 	var right := Vector3(eye.z, 0.0, -eye.x).normalized()
 	var up := eye.cross(right)
 	var mask := 0
 	var boxes := _material_bounds(part.mesh)
 	for i in boxes.size():
-		var bounds := (part.global_transform * boxes[i]).grow(.001)
+		var surface_box := (pose * boxes[i]).grow(.001)
 		for observer in candidates:
-			if _projects_into_actor(bounds, observer, eye, right, up):
+			if _projects_into_actor(surface_box, observer, eye, right, up):
 				mask |= FIRST_SIGHTLINE_SURFACE << i
 				break
 	return mask

@@ -69,7 +69,8 @@ var patrol_goal: = Vector3.ZERO
 var attack_direction: = Vector3.FORWARD
 var bite_landed: = false
 var flank_sign: = 0.0
-var yielding_gate: = false
+var gate_runner: CharacterBody3D
+var gate_axis := Vector3.ZERO
 var pursuing: = false
 var route_clock: = 0.0
 var route_destination: = Vector2.INF
@@ -238,9 +239,6 @@ func configure(player: Node3D) -> void :
 func retarget(next: Node3D, role: String) -> void :
 	if target == next and aim_role == role:
 		return
-	if yielding_gate and is_instance_valid(target) and target is CharacterBody3D and is_instance_valid(body):
-		target.remove_collision_exception_with(body)
-	yielding_gate = false
 	flank_sign = 0.0
 	pursuing = false
 	route_destination = Vector2.INF
@@ -267,6 +265,7 @@ func receive_hit(amount: int = 1, impact: Vector3 = Vector3.ZERO, interrupt_wind
 	hurt_timer = 0.16
 	if surface: surface.material_overlay = _tint
 	if hp == 0:
+		clear_gate_passage()
 		_refresh_health()
 		state = "defeated"
 		if body: body.collision_layer = 0
@@ -354,7 +353,27 @@ func _target_point() -> Vector3:
 			return truck.nearest_hull_point(global_position)
 	return target.global_position
 
-func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed: = true, steer: Callable = Callable(), gate_axis: = Vector3.ZERO) -> void :
+func clear_gate_passage() -> void:
+	if is_instance_valid(gate_runner) and is_instance_valid(body):
+		gate_runner.remove_collision_exception_with(body)
+	gate_runner = null
+	gate_axis = Vector3.ZERO
+
+func update_gate_passage(runner: CharacterBody3D, axis: Vector3) -> void:
+	if not is_instance_valid(body): return
+	if not axis.is_zero_approx() and gate_runner != runner:
+		runner.add_collision_exception_with(body)
+		gate_runner = runner
+		flank_sign = 0.0
+	elif gate_runner == runner and axis.is_zero_approx():
+		var offset := global_position - runner.global_position
+		var clearance := .84 * size_factor() + .43
+		if Vector2(offset.x, offset.z).length_squared() > clearance * clearance:
+			clear_gate_passage()
+			flank_sign = 0.0
+	gate_axis = axis
+
+func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed: = true, steer: Callable = Callable()) -> void :
 	if not configured or not active or not is_instance_valid(target):
 		_refresh_health()
 		return
@@ -391,17 +410,7 @@ func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed:
 
 
 
-	var in_passage: = not gate_axis.is_zero_approx()
-	if target is CharacterBody3D and body:
-		if in_passage and not yielding_gate:
-			target.add_collision_exception_with(body)
-			yielding_gate = true
-			flank_sign = 0.0
-		elif yielding_gate and not in_passage and space.length() > 0.84 * size_factor() + 0.43:
-
-			target.remove_collision_exception_with(body)
-			yielding_gate = false
-			flank_sign = 0.0
+	var in_passage := target == gate_runner and not gate_axis.is_zero_approx()
 	var clearance: = (CONTACT_DISTANCE if state == "lunge" else STALK_STOP) + reach_bonus
 	if space.length() < clearance:
 		var away: = space.normalized() if space.length_squared() > 0.0025 else - global_basis.z
@@ -496,9 +505,7 @@ func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed:
 	_refresh_health()
 
 func reset_encounter() -> void :
-	if yielding_gate and is_instance_valid(target) and is_instance_valid(body):
-		target.remove_collision_exception_with(body)
-	yielding_gate = false
+	clear_gate_passage()
 	hp = max_hp()
 	state = "guard"
 	last_turn = -1
