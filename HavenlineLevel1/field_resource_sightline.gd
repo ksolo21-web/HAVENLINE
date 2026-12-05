@@ -2,23 +2,37 @@ extends RefCounted
 ## Live harvest meshes retain their original material overrides whenever they
 ## leave the character's sightline. Distant grove MultiMeshes stay batched.
 const CUTAWAY := preload("res://assets/field_world/resource_sightline.gdshader")
-var material_variants := {false:{}, true:{}}
-const SIGHTLINE := 1
-const FALLING_CROWN := 2
-const WORKING_TRUNK := 4
+var material_variants := {}
+var cutaway_shaders := {}
+# Bit zero belongs to the falling crown. Each other bit controls one surface.
+const FALLING_CROWN := 1
+const FIRST_SIGHTLINE_SURFACE := 2
 var opened := {}
 var override_modes := {}
+var surface_bounds := {}
 var two_sided := {}
 var last_feet := Vector3.INF
 var last_eye := Vector3.INF
 var last_ultra := true
-var worker_feet := Vector3.INF
+var last_survivors := PackedVector3Array()
 
-func _cutaway(source: BaseMaterial3D, keep_working_trunk: bool) -> ShaderMaterial:
-	var materials: Dictionary = material_variants[keep_working_trunk]
-	if not materials.has(source):
+func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
+	if not material_variants.has(source):
 		var paint := ShaderMaterial.new()
-		paint.shader = CUTAWAY
+		var cull := source.cull_mode
+		var key := Vector2i(cull, int(source.disable_receive_shadows))
+		if cull == BaseMaterial3D.CULL_DISABLED and not source.disable_receive_shadows:
+			paint.shader = CUTAWAY
+		else:
+			if not cutaway_shaders.has(key):
+				var shader := Shader.new()
+				var mode := "cull_disabled"
+				if cull == BaseMaterial3D.CULL_BACK: mode = "cull_back"
+				if cull == BaseMaterial3D.CULL_FRONT: mode = "cull_front"
+				if source.disable_receive_shadows: mode += ", shadows_disabled"
+				shader.code = CUTAWAY.code.replace("cull_disabled", mode)
+				cutaway_shaders[key] = shader
+			paint.shader = cutaway_shaders[key]
 		paint.set_shader_parameter("paint", source.albedo_texture)
 		paint.set_shader_parameter("paint_ultra", source.albedo_texture)
 		paint.set_shader_parameter("tint", source.albedo_color)
@@ -38,28 +52,117 @@ func _cutaway(source: BaseMaterial3D, keep_working_trunk: bool) -> ShaderMateria
 		if emission_map != null:
 			paint.set_shader_parameter("emission_map", emission_map)
 			paint.set_shader_parameter("multiply_emission", source.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY)
-		var surface_name := source.resource_name.to_lower()
-		paint.set_shader_parameter("canopy",surface_name in ["crown","lip"])
-		paint.set_shader_parameter("pine_bark",surface_name == "trunk")
-		paint.set_shader_parameter("keep_working_trunk",keep_working_trunk)
-		paint.set_shader_parameter("show_back_faces",source.cull_mode == BaseMaterial3D.CULL_DISABLED)
-		_apply_worker(paint)
-		materials[source] = paint
-	return materials[source]
+		material_variants[source] = paint
+	return material_variants[source]
 
-func _apply_worker(paint: ShaderMaterial) -> void:
-	paint.set_shader_parameter("worker_in_view",worker_feet.is_finite())
-	if worker_feet.is_finite(): paint.set_shader_parameter("worker_origin",worker_feet)
+# A draw with the original textures and vertex layout primes the renderer's
+# sampler and mesh variants before the first live cutaway.
+func warm_opaque_cutaways(world: Node3D) -> Array[Array]:
+	var jobs: Array[Array] = []
+	var represented := {}
+	var parts: Array[MeshInstance3D] = []
+	if is_instance_valid(world.resource_tree):
+		parts.append_array(world.resource_tree.visual_parts)
+	if world.resource_rock in world.surfaces:
+		parts.append(world.surfaces[world.resource_rock][0])
+	for part in parts:
+		if not part.mesh: continue
+		for i in part.mesh.get_surface_count():
+			var source := world.graphics.filtered(part.get_active_material(i)) as BaseMaterial3D
+			if not source: continue
+			var key := Vector2i(source.cull_mode, int(source.disable_receive_shadows))
+			if represented.has(key): continue
+			represented[key] = true
+			jobs.append([_cutaway(source), part.mesh])
+	for cull: int in [BaseMaterial3D.CULL_BACK, BaseMaterial3D.CULL_DISABLED]:
+		for shadowless: bool in [false, true]:
+			if represented.has(Vector2i(cull, int(shadowless))): continue
+			var source := StandardMaterial3D.new()
+			source.cull_mode = cull
+			source.disable_receive_shadows = shadowless
+			jobs.append([_cutaway(source), null])
+	return jobs
+
+
+# Bank crowns have their own emission texture and a shadowless material
+# variant. Warm both the standing surface and its actor cutaway with that atlas.
+func warm_bank_crown(world: Node3D, mesh: Mesh) -> Array[Array]:
+	for i in mesh.get_surface_count():
+		var material := mesh.surface_get_material(i) as BaseMaterial3D
+		if not material or not material.has_meta(&"snow_pine_tinted") or material.emission_texture == null:
+			continue
+		var source := world.graphics.filtered(material) as BaseMaterial3D
+		return [[source, mesh], [_cutaway(source), mesh]]
+	return []
+
+
+func observers(world: Node3D) -> PackedVector3Array:
+	var positions := PackedVector3Array([world.actor.global_position])
+	for survivor in world.get_tree().get_nodes_in_group("snow_track_survivors"):
+		if not survivor.is_visible_in_tree(): continue
+		var at: Vector3 = survivor.global_position
+		if world.camera.is_position_in_frustum(at + Vector3.UP * 0.95):
+			positions.append(at)
+	return positions
 
 func _near_sightline(part: MeshInstance3D, feet: Vector3, eye: Vector3) -> bool:
-	if not part.is_visible_in_tree() or part.global_position.distance_squared_to(feet) > 42.25:
+	if not part.is_visible_in_tree() or part.global_position.distance_squared_to(feet) > 144.0:
 		return false
-	var bounds := (part.global_transform * part.get_aabb()).grow(.62)
-	for height: float in [0.16, 0.90, 1.64]:
+	var bounds := (part.global_transform * part.get_aabb()).grow(.70)
+	for height: float in [0.16, 0.95, 1.74]:
 		var from := feet + Vector3.UP * height
-		if bounds.intersects_segment(from, from + eye * 8.0) != null:
+		if bounds.intersects_segment(from, from + eye * 9.0) != null:
 			return true
 	return false
+
+func _material_bounds(mesh: Mesh) -> Array[AABB]:
+	if not surface_bounds.has(mesh):
+		var boxes: Array[AABB] = []
+		for i in mesh.get_surface_count():
+			var vertices: PackedVector3Array = mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			if vertices.is_empty():
+				boxes.append(mesh.get_aabb())
+				continue
+			var box := AABB(vertices[0], Vector3.ZERO)
+			for vertex in vertices: box = box.expand(vertex)
+			boxes.append(box)
+		surface_bounds[mesh] = boxes
+	return surface_bounds[mesh]
+
+
+func _projects_into_actor(box: AABB, feet: Vector3, eye: Vector3, right: Vector3, up: Vector3) -> bool:
+	# A conservative orthographic rectangle for the projected capsule in
+	# character_sightline.gdshaderinc, including its entire dithered rim.
+	const RIM := .66
+	var relative := box.get_center() - (feet + Vector3.UP * .16)
+	var half := box.size * .5
+	if absf(relative.dot(right)) > right.abs().dot(half) + RIM: return false
+	var vertical := relative.dot(up)
+	var vertical_extent := up.abs().dot(half) + RIM
+	if vertical < -vertical_extent or vertical > 1.58 * up.y + vertical_extent: return false
+	var depth := relative.dot(eye)
+	var depth_extent := eye.abs().dot(half)
+	return depth + depth_extent > 0.0 and depth - depth_extent <= 9.0
+
+
+func _sightline_surfaces(part: MeshInstance3D, positions: PackedVector3Array, eye: Vector3) -> int:
+	if part.mesh == null: return 0
+	var candidates := PackedVector3Array()
+	for observer in positions:
+		if _near_sightline(part, observer, eye): candidates.append(observer)
+	if candidates.is_empty(): return 0
+	var right := Vector3(eye.z, 0.0, -eye.x).normalized()
+	var up := eye.cross(right)
+	var mask := 0
+	var boxes := _material_bounds(part.mesh)
+	for i in boxes.size():
+		var bounds := (part.global_transform * boxes[i]).grow(.001)
+		for observer in candidates:
+			if _projects_into_actor(bounds, observer, eye, right, up):
+				mask |= FIRST_SIGHTLINE_SURFACE << i
+				break
+	return mask
+
 
 func _restore(part: MeshInstance3D, overrides: Array) -> void:
 	for i in overrides.size():
@@ -74,63 +177,61 @@ func update(world: Node3D) -> void:
 	if eye != last_eye:
 		RenderingServer.global_shader_parameter_set("field_player_eye", eye)
 		last_eye = eye
-	var visible_worker := Vector3.INF
-	var worksite: Node3D
-	var worker: Node3D = world.survivor
-	if is_instance_valid(worker) and worker.can_defend():
-		var at: Vector3 = worker.actor.global_position
-		if world.camera.is_position_in_frustum(at + Vector3.UP * .9):
-			visible_worker = at
-			worksite = worker.active_worksite()
-	if visible_worker!=worker_feet:
-		worker_feet=visible_worker
-		for materials: Dictionary in material_variants.values():
-			for paint: ShaderMaterial in materials.values(): _apply_worker(paint)
-
+	var positions := observers(world)
+	var survivors := positions.slice(1)
+	if survivors != last_survivors:
+		last_survivors = survivors
+		for i in 2:
+			var value := Vector4.ZERO
+			if i < survivors.size():
+				var at := survivors[i]
+				value = Vector4(at.x, at.y, at.z, 1.0)
+			RenderingServer.global_shader_parameter_set("field_survivor_a" if i == 0 else "field_survivor_b", value)
 	if world.graphics.ultra != last_ultra:
 		last_ultra = world.graphics.ultra
-		for materials: Dictionary in material_variants.values():
-			for source: BaseMaterial3D in materials:
-				materials[source].set_shader_parameter("ultra_filter", source.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC)
+		for source: BaseMaterial3D in material_variants:
+			material_variants[source].set_shader_parameter("ultra_filter", source.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC)
 	for source in world.surfaces:
 		if not source.has_meta("field_source_id"):
 			continue
-		var part: MeshInstance3D = world.surfaces[source][0]
 		var is_pine: bool = source.get_meta("resource_kind", "") == "wood"
-		var clear_worker := is_pine and worker_feet.is_finite() and _near_sightline(part, worker_feet, eye)
-		var need_sightline := clear_worker or _near_sightline(part, feet, eye)
-		var falling: bool = is_pine and source.phase in ["falling", "ready_to_credit"] and part.is_visible_in_tree()
-		var show_working_trunk: bool = is_pine and need_sightline and source == worksite
-		var mode := (SIGHTLINE if need_sightline else 0) | (FALLING_CROWN if falling else 0) | (WORKING_TRUNK if show_working_trunk else 0)
-		if mode == override_modes.get(part, 0):
-			continue
-		if opened.has(part):
-			_restore(part, opened[part])
-			opened.erase(part)
-			override_modes.erase(part)
-		if mode == 0:
-			continue
-
-		world.graphics.configure_mesh(part)
-		var originals := []
-		for i in part.mesh.get_surface_count():
-			originals.append(part.get_surface_override_material(i))
-			var material := part.get_active_material(i) as BaseMaterial3D
-			if not material:
-				continue
-			if falling and material.resource_name.to_lower() in ["crown", "lip"]:
-				if not two_sided.has(material):
-					var underside := material.duplicate() as BaseMaterial3D
-					underside.texture_filter = world.graphics.originals.get(material, material.texture_filter)
-					underside.cull_mode = BaseMaterial3D.CULL_DISABLED
-					two_sided[material] = world.graphics.filtered(underside)
-				material = two_sided[material]
-			var keep_bark: bool = show_working_trunk and material.resource_name.to_lower() == "trunk"
-			part.set_surface_override_material(i, _cutaway(material,keep_bark) if need_sightline else material)
-		opened[part] = originals
-		override_modes[part] = mode
+		var parts: Array = source.visual_parts if is_pine else [world.surfaces[source][0]]
+		var falling: bool = is_pine and source.phase in ["falling", "ready_to_credit"]
+		for part: MeshInstance3D in parts:
+			var mode := _sightline_surfaces(part, positions, eye)
+			if falling and part.is_visible_in_tree(): mode |= FALLING_CROWN
+			_apply_mode(world, part, mode)
 	# Streamed-out sources can disappear between two render frames.
 	for part in opened.keys():
 		if not is_instance_valid(part):
 			opened.erase(part)
 			override_modes.erase(part)
+
+
+func _apply_mode(world: Node3D, part: MeshInstance3D, mode: int) -> void:
+	if mode == override_modes.get(part, 0):
+		return
+	if opened.has(part):
+		_restore(part, opened[part])
+		opened.erase(part)
+		override_modes.erase(part)
+	if mode == 0:
+		return
+
+	world.graphics.configure_mesh(part)
+	var originals := []
+	for i in part.mesh.get_surface_count():
+		originals.append(part.get_surface_override_material(i))
+		var material := part.get_active_material(i) as BaseMaterial3D
+		if not material:
+			continue
+		if mode & FALLING_CROWN and material.resource_name.to_lower() in ["crown", "lip"]:
+			if not two_sided.has(material):
+				var underside := material.duplicate() as BaseMaterial3D
+				underside.texture_filter = world.graphics.originals.get(material, material.texture_filter)
+				underside.cull_mode = BaseMaterial3D.CULL_DISABLED
+				two_sided[material] = world.graphics.filtered(underside)
+			material = two_sided[material]
+		part.set_surface_override_material(i, _cutaway(material) if mode & (FIRST_SIGHTLINE_SURFACE << i) else material)
+	opened[part] = originals
+	override_modes[part] = mode

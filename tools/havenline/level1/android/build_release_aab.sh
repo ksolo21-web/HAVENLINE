@@ -18,7 +18,7 @@ reports="$RUNNER_TEMP/havenline-pad/reports"
 project="$work/source/HavenlineLevel1"
 mkdir -p "$reports" "$project"
 trap 'rm -rf -- "$work"' EXIT
-rm -f -- "$reports"/{dependencies,pack-boot-offline,pack-boot-saved-owner,aab-size}.json "$reports/aab-size.md"
+rm -f -- "$reports"/{dependencies,pack-boot-offline,pack-boot-retired-owner,pack-boot-saved-owner,aab-size}.json "$reports/aab-size.md"
 export HOME="$work/home" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_CACHE_HOME="$work/cache"
 export GRADLE_USER_HOME="$work/gradle"
 mkdir -p "$HOME" "$XDG_DATA_HOME/godot/export_templates"

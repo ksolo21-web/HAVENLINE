@@ -26,7 +26,7 @@ func install(network) -> void :
 			var turn: Vector3 = receiver.point(receiver.LENGTH + 0.08, 0.822, - 0.93)
 			track.add_point(source, Vector3.ZERO, out * 0.32)
 			track.add_point(turn, Vector3.BACK * 0.29, Vector3.FORWARD * 0.23)
-			var return_belt: Vector3 = receiver.point(receiver.LENGTH - 0.34, 0.96, 1.02 - 2.42)
+			var return_belt: Vector3 = receiver.point(receiver.LENGTH - 0.34, 0.96, -1.40)
 			track.add_point(return_belt, out * 0.23, - out * 0.32)
 			var near_board: = Vector3(entry.x + out.x * 0.58, entry.y, return_belt.z)
 			track.add_point(near_board, out * 0.3, - out * 0.29)

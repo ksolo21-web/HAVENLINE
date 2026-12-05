@@ -91,7 +91,15 @@ const UNITS_PER_BUNDLE := 10
 const SURVIVOR := "survivor_plot"
 const SURVIVOR_BUNDLES := 8
 const OLD_SURVIVOR_BUNDLES := 2
-static var OFFERS: Dictionary = Levels.ledger_offers(_l1)
+static var OFFERS: Dictionary = historical_ledger_offers()
+
+static func historical_ledger_offers() -> Dictionary:
+	# Archived preview decoders and fixture helpers use the bills they issued.
+	# The live field configures its ledger through Levels.campaign_offers().
+	var bills := _l1.offers().duplicate()
+	bills.merge(Levels.VehiclePolicy.HISTORICAL_BILLS, true)
+	bills.make_read_only()
+	return bills
 
 static func units(bundles: int) -> int:
 	return bundles * UNITS_PER_BUNDLE
@@ -114,7 +122,7 @@ static func price_text(remaining: Dictionary) -> String:
 	for kind in Kinds.PRICE_KINDS:
 		var quantity := int(remaining.get(kind,0))
 		if quantity<=0:continue
-		var displayed:int = quantity if Kinds.form(kind) == "piece" else units(quantity)
+		var displayed:int = quantity if Kinds.form(kind) in ["piece", "unit"] else units(quantity)
 		words.append("%d %s" % [displayed, Kinds.attr(kind, "price_word")])
 	return " · ".join(words)
 

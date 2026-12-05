@@ -27,9 +27,8 @@ static func current(settlement: Dictionary) -> LevelDef:
 
 static func ledger_offers(definition: LevelDef) -> Dictionary:
 	var offers := definition.offers().duplicate()
-	if definition.ordinal() < VEHICLE_UNLOCK_LEVEL:
-		for id: String in VehiclePolicy.GRANDFATHERED_LEDGER_BILLS:
-			if offers.has(id): offers[id] = VehiclePolicy.GRANDFATHERED_LEDGER_BILLS[id]
+	for id: String in VEHICLE_BILLS:
+		if offers.has(id): offers[id] = VEHICLE_BILLS[id]
 	offers.make_read_only()
 	return offers
 

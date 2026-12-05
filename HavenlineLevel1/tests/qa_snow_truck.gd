@@ -3,6 +3,12 @@ extends "res://tests/field_route.gd"
 const Profile = preload("res://tests/lifecycle_test_profile.gd")
 const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
 const Registry = preload("res://levels/level_registry.gd")
+const Store = preload("res://field_save.gd")
+const Garage := "snow_garage"
+const Truck := "snow_truck"
+const GARAGE_BILL := {"wood":30,"stone":20,"planks":12,"blocks":8}
+const TRUCK_BILL := {"metal":32,"fuel":24,"rubber":24,"coal":12}
+var tender_sequence := 0
 const TestScript := "res://tests/qa_snow_truck.gd"
 var checks := {}
 var truck
@@ -73,35 +79,191 @@ func _gate_escape() -> void:
 	truck.body.rotation.y = truck.garage.rotation.y
 	truck.drive_speed = 0.
 
+func new_campaign() -> Store.Inventory:
+	var book := Store.Inventory.new()
+	assert(book.configure(Registry.campaign_offers()))
+	return book
+
+func read_campaign(state: Dictionary) -> Store.Inventory:
+	var book := new_campaign()
+	return book if book.restore(JSON.parse_string(JSON.stringify(state))) else null
+
+func issue_tender(book: Store.Inventory, kind: String, quantity: int) -> void:
+	for index in quantity:
+		tender_sequence += 1
+		var token := "truck-tender-%d" % tender_sequence
+		if kind in book.Settlement.HAND_PRODUCTS:
+			var raw: String = book.Kinds.INPUT_FOR[kind]
+			assert(book.collect(token, raw))
+			book.carried[raw] -= 1
+			book.settlement["processed_" + raw] += 1
+			book.settlement.hand_products[kind] += 1
+		elif kind == "fuel":
+			assert(book.collect(token, "crude_oil"))
+			book.carried.crude_oil -= 1
+			book.settlement.refinery.batches += 1
+			book.collected[book.Settlement.REFINERY_TOKEN + str(book.settlement.refinery.batches)] = "fuel"
+			book.carried.fuel += 1
+		else:
+			assert(book.collect(token, kind))
+
+func pay_bill(book: Store.Inventory, id: String) -> void:
+	for kind: String in book.remaining(id):
+		var amount: int = book.remaining(id)[kind]
+		if amount == 0: continue
+		issue_tender(book, kind, amount)
+		assert(book.payment(id, kind, false, amount))
+
+func pad_purchase(id: String) -> void:
+	var pad: Node3D = field.carry.receivers[id]
+	field.actor.global_position = pad.global_position.slide(Vector3.UP)
+	field.actor.velocity = Vector3.ZERO
+	for tick in 800:
+		field._step_receivers()
+		field.carry.advance(1.0 / 60.0)
+		if field.inventory.complete(id): break
+	field.carry.stop_visit(id)
+	field.flush_saves()
+
+func _open_field() -> void:
+	field = load("res://field_opening.tscn").instantiate()
+	root.add_child(field)
+	camera = field.camera
+	truck = field.snow_truck
+	for count in 6: await physics_frame
+
 func run() -> void:
-	# #137 gates purchases at 27 while preserving vehicles already in a save.
-	for id: String in ["snow_garage","snow_truck"]:
+	for id: String in [Garage, Truck]:
 		_assert(id+" is locked through L26",range(1,27).all(func(level):return not Registry.offer_available(id,level)))
 		_assert(id+" unlocks at L27",Registry.offer_available(id,27))
-	var legacy := ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","snow_garage","snow_truck"]
+	var legacy := ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2",Garage,Truck]
 	if not WorkshopProfile.install_legacy_start(OS.get_cmdline_user_args(),legacy):
-		push_error("Could not create the previously owned vehicle in the disposable profile")
+		push_error("Could not create the pre-L27 vehicle fixture")
 		quit(1)
 		return
-	field = load("res://field_opening.tscn").instantiate()
-	root.add_child(field)
-	camera = field.camera
-	truck = field.snow_truck
+	await _open_field()
 	origin = root.get_visible_rect().size * Vector2(.30,.72)
-	for count in 6:await physics_frame
-	# #125 separates legacy paid receipts from the live vehicle placement. Use
-	# the shipping purchase hook to install its durable previously owned state.
-	truck.set_purchased()
-	field._inventory_changed()
-	field.flush_saves()
-	field.queue_free()
-	await process_frame
-	field = load("res://field_opening.tscn").instantiate()
-	root.add_child(field)
-	camera = field.camera
-	truck = field.snow_truck
-	for count in 6:await physics_frame
-	_assert("the existing owner's camp boots",not field.persist_blocked and field.inventory.build_order==legacy)
+	_assert("legacy camp boots with both pre-L27 vehicles removed",not field.persist_blocked
+		and field.inventory.build_order == legacy.slice(0, 6) and not field.inventory.complete(Garage)
+		and not field.inventory.complete(Truck) and not truck.garage.visible and not truck.body.visible)
+	_assert("legacy tender is still accounted for without returning it to stock",
+		field.inventory.carried.wood == 0 and field.inventory.carried.stone == 0
+		and field.inventory.settlement.retired_vehicle.tender == {"wood":42,"stone":28})
+	await _close_field()
+	await _open_field()
+	_assert("the removal survives a second cold load",not field.persist_blocked and field.inventory.paid[Truck].values().all(func(n):return n == 0))
+	await _close_field()
+
+	var l10: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/w1_l10_start_v18.json"))
+	var lower := read_campaign(l10)
+	_assert("Level 10 fixture restores with registry bills",lower != null)
+	if lower == null:
+		quit(1)
+		return
+	_assert("live prices are the exact registry bills below unlock",lower.costs[Garage] == GARAGE_BILL and lower.costs[Truck] == TRUCK_BILL)
+	issue_tender(lower,"wood",1)
+	_assert("normal payment cannot debit the locked garage",not lower.payment(Garage,"wood",false) and not lower.offer_open(Truck))
+	var partial := lower.snapshot()
+	partial.carried.wood -= 1
+	partial.paid[Garage].wood = 1
+	var restored := read_campaign(partial)
+	_assert("Level 10 garage partial is rejected as payment with no added refund",restored != null
+		and restored.paid[Garage].wood == 0 and restored.carried.wood == partial.carried.wood)
+	partial.collected.erase("truck-tender-%d" % tender_sequence)
+	_assert("an unbacked Level 10 garage partial is rejected as a save",read_campaign(partial) == null)
+
+	var forged := l10.duplicate(true)
+	forged.paid[Garage] = {"wood":18,"stone":12}
+	forged.paid[Truck] = {"wood":30,"stone":20}
+	forged.build_order.append_array([Garage,Truck])
+	forged.settlement.truck_quote = "automated"
+	forged.settlement.vehicle.hp = 80
+	forged.settlement.vehicle.purchases = 1
+	for kind in ["wood","stone"]:
+		for index in int(forged.paid[Garage][kind]) + int(forged.paid[Truck][kind]):
+			forged.collected["locked-truck-%s-%d" % [kind,index]] = kind
+	forged.collected["locked-truck-cargo"] = "stone"
+	forged.settlement.vehicle.cargo.stone = 1
+	restored = read_campaign(forged)
+	_assert("forged full Level 10 truck ownership and its cargo are removed",restored != null
+		and not restored.complete(Truck) and not restored.complete(Garage) and restored.vehicle_state().purchases == 0
+		and restored.vehicle_state().cargo.is_empty() and restored.settlement.retired_vehicle.cargo == {"stone":1}
+		and read_campaign(restored.snapshot()) != null)
+	var converted := l10.duplicate(true)
+	converted.paid[Garage] = {"wood":9,"stone":9,"planks":12,"blocks":5}
+	converted.build_order.append(Garage)
+	converted.settlement.truck_quote = "automated"
+	for product in ["planks","blocks"]:
+		var raw: String = lower.Kinds.INPUT_FOR[product]
+		var amount: int = converted.paid[Garage][product]
+		converted.settlement["processed_" + raw] += amount
+		converted.settlement.market.construction_products[product] += amount
+		for index in amount + int(converted.paid[Garage][raw]):
+			converted.collected["converted-garage-%s-%d" % [raw,index]] = raw
+	restored = read_campaign(converted)
+	_assert("a previously converted mixed garage is retired with its construction history",
+		restored != null and not restored.complete(Garage) and restored.settlement.retired_vehicle.tender == converted.paid[Garage]
+		and read_campaign(restored.snapshot()) != null)
+
+	# Issue the published Level 10 exit tenders before constructing an earned
+	# future-level test save. The shipped registry still ends at Level 10.
+	var level_ten := Registry.by_ordinal(10)
+	for offer in level_ten.exit_conditions().paid:
+		var key := level_ten.purchase_key(offer)
+		if not lower.complete(key): pay_bill(lower,key)
+	lower.settlement.level = 27
+	var unopened := lower.snapshot()
+	var historical := unopened.duplicate(true)
+	historical.carried.wood -= 1
+	historical.paid[Garage] = {"wood":1,"stone":0}
+	_assert("Level 27 rejects the old wood and stone bill",read_campaign(historical) == null)
+	pay_bill(lower,Garage)
+	issue_tender(lower,"rubber",1)
+	_assert("registry rubber can fund a Level 27 partial",lower.payment(Truck,"rubber",false))
+	restored = read_campaign(lower.snapshot())
+	_assert("valid Level 27 partial restores at exact registry price",restored != null
+		and restored.paid[Truck].rubber == 1 and restored.remaining(Truck).rubber == 23)
+
+	var late := read_campaign(unopened)
+	if late == null:
+		quit(1)
+		return
+	for bill in [GARAGE_BILL,TRUCK_BILL]:
+		for kind in bill: issue_tender(late,kind,bill[kind])
+	var store := Store.new()
+	if not store.configure(OS.get_cmdline_user_args()) or store.load_into(new_campaign()) != OK or store.commit(late) != OK:
+		push_error("Could not install the valid Level 27 ledger")
+		quit(1)
+		return
+	await _open_field()
+	_assert("the Level 27 live field exposes the registry garage and truck bills",not field.persist_blocked
+		and field.inventory.remaining(Garage) == GARAGE_BILL and field.inventory.remaining(Truck) == TRUCK_BILL
+		and field.inventory.offer_open(Garage))
+	field.set_physics_process(false)
+	field.carry.set_physics_process(false)
+	await pad_purchase(Garage)
+	var price: Node3D = field.offer_floors[Truck].price
+	_assert("the truck pad displays its fuel and rubber prices",
+		price.get_node("fuel").text == "24" and price.get_node("rubber").text == "24 rubber")
+	await pad_purchase(Truck)
+	_assert("the native pad payments charge exactly the Level 27 registry bills",
+		field.inventory.complete(Garage) and field.inventory.complete(Truck)
+		and field.inventory.paid[Garage] == GARAGE_BILL and field.inventory.paid[Truck] == TRUCK_BILL)
+	_assert("canonical Level 27 full ownership survives reload",read_campaign(field.inventory.snapshot()) != null)
+	if "--pack-owner-fixture" in OS.get_cmdline_user_args():
+		var owner := field.inventory.snapshot() as Dictionary
+		owner.settlement.vehicle.hp = 40
+		var fixture := FileAccess.open(field.field_save.directory.path_join("pack-owner.json"), FileAccess.WRITE)
+		_assert("write the earned owner fixture for the offline pack boot", fixture != null and read_campaign(owner) != null)
+		if fixture:
+			fixture.store_string(JSON.stringify(owner))
+			fixture.close()
+	var later: Dictionary = field.inventory.snapshot()
+	later.settlement.level = 28
+	var reopened := read_campaign(later)
+	_assert("a valid later save keeps the registry vehicle ownership",reopened != null and reopened.complete(Garage) and reopened.complete(Truck))
+	field.set_physics_process(true)
+	field.carry.set_physics_process(true)
 	var actor_shape: CapsuleShape3D = field.actor_collider.shape
 	_assert("truck dismount probes use the full live actor capsule",
 		is_equal_approx(actor_shape.height, 1.90) and truck.eject_probe.shape == actor_shape)
@@ -124,10 +286,11 @@ func run() -> void:
 	_assert("moving truck leaves paired treads outside camp",tire_prints>=4)
 	_blade_checks()
 	var wood_before: int = truck.state().cargo.get("wood",0)
+	var packed_wood: int = field.inventory.carried.wood
 	var drop_id := "truck-native-wood-1"
 	field._place_drop(drop_id,"wood",truck.body.position,truck.body.position,0.,0.)
 	for count in 23:await physics_frame
-	_assert("ground pickup goes into truck, not player pack",truck.state().cargo.get("wood",0)==wood_before+1 and field.inventory.carried.wood==0 and not field.drops.has(drop_id))
+	_assert("ground pickup goes into truck, not player pack",truck.state().cargo.get("wood",0)==wood_before+1 and field.inventory.carried.wood==packed_wood and not field.drops.has(drop_id))
 	var source_at := Vector2(truck.body.position.x,truck.body.position.z+3.32)
 	var ore: Node3D = field.add_resource_source("truck-test-ore","metal",source_at)
 	steer(_heading(Vector3.BACK))
@@ -138,23 +301,28 @@ func run() -> void:
 	for count in 29:await physics_frame
 	_assert("driven blades break a real metal bank",is_instance_valid(ore) and field.lifecycle.cooling.has("truck-test-ore"))
 	_assert("all eight metal bundles go to truck exactly once",truck.state().cargo.get("metal",0)==8)
-	var stock_before: Dictionary = field.inventory.stored.duplicate()
-	var inbound: Dictionary = truck.state().cargo.duplicate()
 	steer(_heading(Vector3.FORWARD))
 	for count in 260:
 		await physics_frame
-		if not truck.state().cargo.is_empty(): inbound = truck.state().cargo.duplicate()
-		if truck.body.position.z<=2.85: break
+		if truck.parked(): break
 	steer(Vector2.ZERO)
-	for count in 46:await physics_frame
+	# Isolate the truck's timed unload from the already-earned Level 27
+	# conveyor network, which also spends warehouse stock while we drive.
+	field.set_physics_process(false)
+	var stock_before: Dictionary = field.inventory.stored.duplicate()
+	var inbound: Dictionary = truck.state().cargo.duplicate()
+	for count in 46: truck.step(1.0 / 60.0)
 	print("SNOW TRUCK IN ",truck.body.position, " parked=",truck.parked()," door=",truck.opening)
 	_assert("reverse returns into garage and parks",truck.parked())
-	_assert("park transfers the entire cargo once",truck.state().cargo.is_empty() and stock_before.keys().all(func(kind):return field.inventory.stored[kind]==stock_before[kind]+inbound.get(kind,0)) and not field.persist_blocked)
+	_assert("park transfers the entire cargo once",not inbound.is_empty() and truck.state().cargo.is_empty()
+		and stock_before.keys().all(func(kind):return field.inventory.stored[kind]==stock_before[kind]+inbound.get(kind,0)) and not field.persist_blocked)
+	for count in 46: truck.step(1.0 / 60.0)
+	_assert("remaining docked cannot credit the same cargo again",stock_before.keys().all(func(kind):return field.inventory.stored[kind]==stock_before[kind]+inbound.get(kind,0)))
+	field.set_physics_process(true)
 	await _hold(Vector3.FORWARD,125)
 	var limit: Rect2 = truck._garage_hull(truck.body.position,truck.body.basis)
 	_assert("held throttle docks fully and stops at rear while mounted",truck.mounted and truck.parked() and limit.end.y <= truck.BAY_DEPTH+.002 and limit.end.y>=truck.BAY_DEPTH-.08)
 	_assert("shutter closes after the entire vehicle clears the opening",is_zero_approx(truck.opening) and truck.door.collision_layer!=0)
-	_assert("remaining docked cannot credit the same cargo again",stock_before.keys().all(func(kind):return field.inventory.stored[kind]==stock_before[kind]+inbound.get(kind,0)))
 	await _key()
 	_assert("restored player controls and backpack",not truck.mounted and field.hero_model.visible and field.carry.rack.visible and field.actor.collision_layer!=0)
 	field.inventory.vehicle_collect("truck-native-salvage","stone")
@@ -166,9 +334,9 @@ func run() -> void:
 	await _key()
 	_assert("recover interior cargo exactly once",truck.state().salvage.is_empty() and field.inventory.carried.stone==stock_stone+1 and not field.persist_blocked)
 	for kind in field.inventory.costs.snow_truck:
-		for count in field.inventory.costs.snow_truck[kind]:
-			field.inventory.collect("truck-replacement-%s-%d"%[kind,count],kind)
+		issue_tender(field.inventory, kind, field.inventory.costs.snow_truck[kind])
 	_assert("affordable replacement at the garage",truck.repair_or_replace() and truck.state().hp==truck.MAX_HP and truck.state().purchases==2)
+	_assert("replacement charges the same registry bill",truck.state().spent == TRUCK_BILL)
 	field.actor.global_position=truck._exit_position()
 	field.actor.velocity=Vector3.ZERO
 	for frame in 4:await physics_frame

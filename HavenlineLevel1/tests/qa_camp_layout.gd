@@ -191,7 +191,7 @@ func live() -> void:
 	for i in 55:await physics_frame
 	await open_layout(true)
 	verify("Mouse opens identical layout controls",layout.active)
-	for row in [["saw_bench",Vector2(-3.5,2.5)],["north_counter",Vector2(4.,-9.)],["storage_wood",Vector2(4.50,-2.50)]]:
+	for row in [["saw_bench",Vector2(-3.5,2.5)],["north_counter",Vector2(4.,field.field_env.COURTS.back().y)],["storage_wood",Vector2(4.50,-2.50)]]:
 		var id:String=row[0]
 		var old:Vector2=layout.center(id)
 		before=outlet_markers(id)
@@ -263,6 +263,9 @@ func live() -> void:
 	var next: Vector3=layout.next_waypoint(start,goal,.26)
 	verify("Worker detours around the moved furnace without crossing its body",next.distance_to(goal)>.15 and next.distance_to(start)>.2 and absf(next.z+2.5)>.8)
 	verify("Malformed layout restore rejected without partial mutation",not layout.restore({"camp_cooker":[10,"bad"]}) and layout.snapshot()==durable)
+	var previous_wall := durable.duplicate(true)
+	previous_wall.north_counter[1] = -9.0
+	verify("Previous north wall keeps the saved service bay on the new fence", layout.restore(previous_wall) and layout.snapshot() == durable)
 	field._persist_world()
 	log_entries.append(durable)
 
@@ -287,7 +290,7 @@ func upgrade() -> void:
 	log_entries.append(layout.snapshot())
 
 func cold() -> void:
-	verify("Cold process recovers relocated cooker, counter and storehouse",layout.center(COOKER)==Vector2(4.75,2.75) and layout.center("north_counter")==Vector2(4,-9) and layout.center("storage_wood")==Vector2(4.5,-2.5))
+	verify("Cold process recovers relocated cooker, counter and storehouse",layout.center(COOKER)==Vector2(4.75,2.75) and layout.center("north_counter")==Vector2(4.,field.field_env.COURTS.back().y) and layout.center("storage_wood")==Vector2(4.5,-2.5))
 	verify("Cold process recovers saw and drill collision",layout.center("saw_bench")==Vector2(-3.5,2.5) and layout.center("quarry_drill")==Vector2(7.75,-6.25))
 	verify("Cold process recovers moved furnace and defending tower",layout.center("center_hearth")==Vector2(-2.75,-2.5) and layout.center("watchtower")==TOWER_DESTINATION)
 	verify("Reloaded receipts and cooked meal survive relocation",int(field.inventory.settlement.cooked)>0 and field.inventory.complete(COOKER) and not field.persist_blocked)

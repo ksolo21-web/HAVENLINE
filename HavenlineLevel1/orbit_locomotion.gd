@@ -1,6 +1,8 @@
 extends RefCounted
 ## Synchronize both sets of footfalls while blending from a walk into a run.
 const LOOP_LIBRARY := &"orbit_gait"
+const COAT_A := "res://assets/characters/Character1CoatA190.glb"
+const RELAXED_COAT_IDLE := preload("res://field_relaxed_coat_idle.tres")
 const WALK_SPEED := 1.12
 # Median backward outsole velocity of the authored Run at its native clip rate.
 const RUN_SPEED := 2.84
@@ -31,6 +33,14 @@ func bind(visual: Node3D) -> bool:
 		if state in ["idle","walk","run","fieldrun"]:
 			if library.has_animation(state): return false
 			var clip := player.get_animation(original).duplicate() as Animation
+			if state == "idle" and visual.scene_file_path == COAT_A:
+				# Apply the six authored arm curves to the shared Coat A rig.
+				for track in RELAXED_COAT_IDLE.get_track_count():
+					var path := RELAXED_COAT_IDLE.track_get_path(track)
+					var original_track := clip.find_track(path, Animation.TYPE_ROTATION_3D)
+					if original_track < 0: return false
+					clip.remove_track(original_track)
+					RELAXED_COAT_IDLE.copy_track(track, clip)
 			clip.loop_mode = Animation.LOOP_LINEAR
 			library.add_animation(state, clip)
 	if not library.has_animation("idle") or not library.has_animation("walk") or not library.has_animation("run"): return false

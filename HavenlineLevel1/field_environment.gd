@@ -1,5 +1,6 @@
 extends Node3D
 const Finish = preload("res://field_finishes.gd")
+const PineDepth = preload("res://field_pine_depth.gd")
 
 signal perimeter_changed
 
@@ -31,18 +32,27 @@ var payment_costs: Node3D
 const CounterLayout = preload("res://field_counter.gd")
 
 
-const COURTS: = [Vector4(-5, -4, 5, 4), Vector4(-5.5, -5.5, 7.5, 5), Vector4(-10, -9, 10, 5.4)]
+const COURTS: = [Vector4(-5, -4, 5, 4), Vector4(-5.5, -5.5, 7.5, 5), Vector4(-10.50, -9.30, 10, 5.4)]
 const FENCE_DEPTH: = 0.6
+const PALISADE_HEIGHT := 2.10
+const GATE_POST_HEIGHT := 2.20
+const ORIGINAL_BANK_TRUNK_SCALE := 1.05
+# Keep full-detail shadows on the yard ring. Background groves retain their
+# meshes and silhouettes but need not submit the same crowns to shadow maps.
+const YARD_SHADOW_BOUNDS := Rect2(-14.6, -13.6, 29.2, 25.0)
+const BACKDROP_LOD_BIAS := .6
 var counter_center_x: = CounterLayout.CENTER_X
 var perimeter_stage: = -1
 var wall_revision: = 0
 var palisades: MultiMeshInstance3D
+var palisade_transforms: Array[Transform3D] = []
 var garage_wall_half: StaticBody3D
 var perimeter_tween: Tween
 var camp_state: = -1
 var palette: = {}
 var canopy_materials: = {}
 var pine_shapes: Array[Vector2] = []
+var pine_occluders: Array[Array] = []
 var pine_scenes: Array[PackedScene] = []
 var resource_sightline: = preload("res://field_resource_sightline.gd").new()
 var seasonal_pines: Array[Node3D] = []
@@ -93,7 +103,6 @@ const FOREST_UNDERSTORY: = [
 	Vector2(9.49, 9.69), Vector2(10.52, 8.79), 
 	Vector2(3.58, 13.89), Vector2(5.57, 11.84), 
 ]
-const BANK_PINE_PROPORTIONS: = Vector3(1.05, 0.95, 1.05)
 const BANK_CONIFERS: = [
 	preload("res://assets/reference_forest/bank_pine_1.glb"), 
 	preload("res://assets/reference_forest/bank_pine_2.glb"), 
@@ -111,10 +120,13 @@ var ignition: = ShaderMaterial.new()
 
 func _process(_delta: float) -> void :
 	if world and world.camera and world.actor:
+		world.forest.update_render_window(world.camera)
 		resource_sightline.update(world)
 
 func _exit_tree() -> void :
 	RenderingServer.global_shader_parameter_set("field_player_eye", Vector3.ZERO)
+	RenderingServer.global_shader_parameter_set("field_survivor_a", Vector4.ZERO)
+	RenderingServer.global_shader_parameter_set("field_survivor_b", Vector4.ZERO)
 
 func receiver_position(kind: String) -> Vector2:
 	if kind == "upgrade": return UPGRADE
@@ -202,21 +214,26 @@ func install_walls() -> void :
 			var vis: = donor_mesh(DOOR)
 			leaf.add_child(vis)
 			gate_art.append(vis)
+			var leaf_y: float = gate.LEAF_HEIGHT / DOOR.get_aabb().end.y
 			vis.position.y = - gate.LEAF_HEIGHT * 0.5
+			vis.scale.y = leaf_y
 			vis.scale.x = (2.0 * gate.HALF_SPAN - gate.LEAF_LENGTH - 0.01) / 1.124
 			var sign_x: = -1 if i == 0 else 1
 			var hinge: = donor_mesh(HINGE)
 			leaf.add_child(hinge)
 			gate_art.append(hinge)
+			hinge.scale.y = leaf_y
 			hinge.position = Vector3(sign_x * 0.505, - gate.LEAF_HEIGHT * 0.5, 0.0)
 			var keeper: = donor_mesh(KEEPER)
 			leaf.add_child(keeper)
 			gate_art.append(keeper)
+			keeper.scale.y = leaf_y
 			keeper.position = Vector3( - sign_x * 0.537, - gate.LEAF_HEIGHT * 0.5, 0.0)
 			if i == 0:
 				var bolt: = donor_mesh(BOLT)
 				leaf.add_child(bolt)
 				gate_art.append(bolt)
+				bolt.scale.y = leaf_y
 				bolt.position = Vector3(gate.LEAF_LENGTH * 0.5, - gate.LEAF_HEIGHT * 0.5, 0.0)
 				gate.hinge_moved.connect( func(angle: float):
 					bolt.position.x = gate.LEAF_LENGTH * 0.5 - 0.34 * clampf(angle / 0.18, 0.0, 1.0))
@@ -225,7 +242,7 @@ func install_walls() -> void :
 			gate.add_child(post)
 			gate_art.append(post)
 			post.position = Vector3(sign_x * (gate.HALF_SPAN + 0.15), - 0.045, 0)
-			post.scale = Vector3.ONE
+			post.scale.y = (GATE_POST_HEIGHT - post.position.y) / POST.get_aabb().end.y
 	set_perimeter(0, false)
 
 func is_inside_camp(pos: Vector3) -> bool:
@@ -345,7 +362,10 @@ func tree_fall_direction(at: Vector3, wanted: Vector3, height: float, radius: fl
 	var ray: = Vector2(wanted.x, wanted.z) * height
 	var margin: = Vector2.ONE * (radius + 0.19)
 	if not _intersects_box(p, p + ray, Vector2(r.x, r.y) - margin, Vector2(r.z, r.w) + margin): return wanted
-	return Vector3(normal.x, 0, normal.y).normalized()
+	var outward := Vector3(normal.x, 0, normal.y).normalized()
+	# When the cut runs along the fence, steer diagonally out of camp so the
+	# enlarged crown clears the yard without sweeping back over the cutter.
+	return (outward + wanted.slide(outward)).normalized() if wanted.dot(outward) >= 0.0 else outward
 
 func safe_drop_origin(p: Vector3, radius: float) -> Vector3:
 	if world.river: p = world.river.safe_feet(p, radius)
@@ -401,10 +421,10 @@ func set_perimeter(stage: int, animate: bool, refresh_wall: = false) -> void :
 	for i in rows.size():
 		var row: Array = rows[i]
 		var body: StaticBody3D = world.camp_colliders[i] if i < 6 else garage_wall_half
-		body.position = Vector3(row[0], 0.475, row[1])
+		body.position = Vector3(row[0], PALISADE_HEIGHT * 0.5, row[1])
 		body.collision_layer = 1 if stage > 0 else 0
 		var collider: CollisionShape3D = body.get_child(1)
-		(collider.shape as BoxShape3D).size = Vector3(row[2], 0.95, row[3])
+		(collider.shape as BoxShape3D).size = Vector3(row[2], PALISADE_HEIGHT, row[3])
 		var along_x: = float(row[2]) > float(row[3])
 		var length: = maxf(row[2], row[3])
 
@@ -425,7 +445,9 @@ func set_perimeter(stage: int, animate: bool, refresh_wall: = false) -> void :
 				elif i == 5: angle = - PI * 0.5
 				var axes: = Basis(Vector3.UP, angle)
 				axes.x *= width / (count * 2.6)
+				axes.y *= PALISADE_HEIGHT / PANEL.get_aabb().end.y
 				transforms.append(Transform3D(axes, center))
+	palisade_transforms = transforms
 	var instances: = palisades.multimesh
 	instances.instance_count = transforms.size()
 	for i in transforms.size(): instances.set_instance_transform(i, transforms[i])
@@ -454,13 +476,14 @@ func set_perimeter(stage: int, animate: bool, refresh_wall: = false) -> void :
 
 		if world.resource_tree:
 			var starter: Node3D = world.resource_tree
-			var radius: float = (starter.crown_size.x + 0.18 * starter.crown_size.y) * starter.TREE_SCALE
+			var size: Vector2 = starter.visual_dimensions()
+			var radius: float = size.x + 0.18 * size.y
 			if occupies_camp_ground(starter.position, radius):
 				starter.position.z = maxf(starter.position.z, r.w + radius + 0.35)
 				starter.position.x = minf(starter.position.x, - world.gates[0].HALF_SPAN - radius - 0.22)
 		for tree: Node3D in world.trees:
 			if tree.phase == "falling" and not tree.is_queued_for_deletion():
-				var size: Vector2 = tree.crown_size * tree.TREE_SCALE * tree.global_basis.get_scale().abs().x
+				var size: Vector2 = tree.visual_dimensions()
 				tree.fall_direction = tree_fall_direction(tree.position, tree.fall_direction, size.y, size.x)
 				var fraction: float = tree.falling_clock / tree.FALL_SECONDS
 				tree._pose(tree.FALL_MAX * fraction * fraction)
@@ -533,6 +556,8 @@ func canopy_ink(material: Material) -> Material:
 		return material
 	if not canopy_materials.has(material):
 		var shaded: = material.duplicate() as BaseMaterial3D
+		# Use the painted snow tier shading while the crowns cast shadows.
+		shaded.disable_receive_shadows = true
 		var skirt: = material.resource_name.to_lower() == "lip"
 		var bank: = material.resource_path.begins_with("res://assets/reference_forest/bank_pine_")
 		if bank:
@@ -599,27 +624,38 @@ func install_woods() -> void :
 		positions.append(Vector2(14.8 + sin(column * 1.42) * 0.5, 10.2 + column * 1.5))
 
 
-	tint_canopy(world.get_node("ExteriorExactT01Visuals"))
+	pine_scenes.assign(world.CONIFERS)
+	pine_scenes.append_array(BANK_CONIFERS)
+	var prototypes: Array[Node3D] = []
+	for scene in pine_scenes:
+		var tree := scene.instantiate() as Node3D
+		prototypes.append(tree)
+		var shape: Vector2 = world.ResourceTreeScript.native_shape(scene, tree)
+		pine_shapes.append(shape)
+		pine_occluders.append(pine_occlusion_bands(tree, shape.y))
+	var variant_count: int = world.CONIFERS.size()
+
 	var relocated: Array[Transform3D] = []
+	var relocated_trunks: Array[float] = []
 	for i in SEASONAL_POCKETS.size():
 		var old_root: Vector2 = SEASONAL_SOURCE_ANCHORS[i]
 		var root: Vector2 = SEASONAL_POCKETS[i]
 		var source_id: = "pine@%d,%d" % [roundi(old_root.x * 1000), roundi(old_root.y * 1000)]
-		var height_scale: = 1.05 + 0.2 * fposmod(i * 0.618, 1)
+		var height: float = world.ResourceTreeScript.height_at(hash(source_id))
 		var yaw: = i * 2.39996
+		var trunk_scale: float = world.ResourceTreeScript.TREE_SCALE * (1.05 + 0.2 * fposmod(i * 0.618, 1))
 		if root != old_root:
 
 			var key: = Vector2i(roundi(root.x * 1000), roundi(root.y * 1000))
 			grove_source_aliases[key] = source_id
-			var mesh_scale: float = world.ResourceTreeScript.TREE_SCALE * height_scale
-			var basis: = Basis(Vector3.UP, yaw).scaled(BANK_PINE_PROPORTIONS * mesh_scale)
+			var mesh_scale := height / pine_shapes[variant_count].y
+			var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * mesh_scale)
 			relocated.append(Transform3D(basis, Vector3(root.x, 0.0, root.y)))
+			relocated_trunks.append(trunk_scale * ORIGINAL_BANK_TRUNK_SCALE)
 		else:
 			seasonal_source_ids[source_id] = true
 			if camp_state == 0 and world.has_method("_add_pine"):
-				var stem: Node3D = world._add_pine(root, 0, source_id)
-				stem.scale = Vector3.ONE * height_scale
-				stem.rotation.y = yaw
+				var stem: Node3D = world._add_pine(root, 0, source_id, null, height, yaw, trunk_scale)
 				seasonal_pines.append(stem)
 	var blocked: Array[Vector2] = []
 	if "trees" in world:
@@ -633,15 +669,14 @@ func install_woods() -> void :
 	if "enemies" in world:
 		for enemy: Node3D in world.enemies:
 			blocked.append(Vector2(enemy.position.x, enemy.position.z))
-	pine_scenes.assign(world.CONIFERS)
-	pine_scenes.append_array(BANK_CONIFERS)
-	var variant_count: int = world.CONIFERS.size()
 	var transforms: = []
+	var trunk_scales: Array[Array] = []
 	for variant in pine_scenes.size():
 		transforms.append([])
+		trunk_scales.append([])
 	var occupied: Array[Vector2] = []
-	var initial: = positions.size()
 	var quarry_tree: = 0
+	var initial := positions.size()
 	for i in 32:
 		var offset: = Vector2(1.35, 0).rotated(2.39996 * i)
 		var candidate: Vector2 = positions[i] + offset
@@ -650,7 +685,7 @@ func install_woods() -> void :
 	positions.append_array(FOREST_BANKS)
 	var understory_start: = positions.size()
 	positions.append_array(FOREST_UNDERSTORY)
-	var far_bank_start: = positions.size()
+	var far_bank_start := positions.size()
 
 
 	for row in range(-2, 4):
@@ -663,7 +698,7 @@ func install_woods() -> void :
 
 		var reserved_roots: = blocked if i < existing_count else permanent_roots
 		var root_clearance_squared: = 1.44 if i >= understory_start else 3.2
-		if reserved_roots.any( func(p: Vector2): return p.distance_squared_to(at) < root_clearance_squared) or occupied.any( func(p: Vector2): return p.distance_squared_to(at) < 1.25):
+		if reserved_roots.any( func(p: Vector2): return p.distance_squared_to(at) < root_clearance_squared) or occupied.any( func(p: Vector2): return p.distance_squared_to(at) < 1.60):
 			continue
 		occupied.append(at)
 
@@ -671,39 +706,136 @@ func install_woods() -> void :
 		if at.distance_squared_to(Vector2(-6, 3)) < 2.4 * 2.4 and quarry_tree < QUARRY_EDGE.size():
 			at = QUARRY_EDGE[quarry_tree]
 			quarry_tree += 1
-		var scale_factor: = (0.72 + 0.19 * fposmod(i * 0.618, 1)) if i < initial else (0.48 + 0.19 * fposmod(i * 0.414, 1))
-		if i >= far_bank_start:
-			scale_factor = 0.76 + 0.14 * fposmod(i * 0.618, 1)
-		elif i >= understory_start:
-			scale_factor = 0.63 + 0.1 * fposmod(i * 0.618, 1)
-		elif i >= existing_count:
-			scale_factor = 0.75 + 0.15 * fposmod(i * 0.618, 1)
-		var faces_clearing: = i >= existing_count or at.y < -3.8
-		var proportions: = BANK_PINE_PROPORTIONS if faces_clearing else Vector3.ONE
-		var basis: = Basis(Vector3.UP, i * 2.39996).scaled(proportions * scale_factor)
-		var variant: = i % variant_count + (variant_count if faces_clearing else 0)
+		var faces_clearing := i >= existing_count or at.y < -3.8
+		var variant := i % variant_count + (variant_count if faces_clearing else 0)
+		var seed := hash(Vector2i(roundi(at.x * 1000), roundi(at.y * 1000)))
+		var height: float = world.ResourceTreeScript.height_at(seed)
+		var basis := Basis(Vector3.UP, i * 2.39996).scaled(Vector3.ONE * (height / pine_shapes[variant].y))
 		transforms[variant].append(Transform3D(basis, Vector3(at.x, 0, at.y)))
+		# Preserve the original contact datum for this root when its visual grows.
+		var trunk_scale := (0.72 + 0.19 * fposmod(i * 0.618, 1)) if i < initial else (0.48 + 0.19 * fposmod(i * 0.414, 1))
+		if i >= far_bank_start:
+			trunk_scale = 0.76 + 0.14 * fposmod(i * 0.618, 1)
+		elif i >= understory_start:
+			trunk_scale = 0.63 + 0.1 * fposmod(i * 0.618, 1)
+		elif i >= existing_count:
+			trunk_scale = 0.75 + 0.15 * fposmod(i * 0.618, 1)
+		trunk_scales[variant].append(trunk_scale * (ORIGINAL_BANK_TRUNK_SCALE if faces_clearing else 1.0))
 	transforms[variant_count].append_array(relocated)
+	trunk_scales[variant_count].append_array(relocated_trunks)
+	# The exterior trees use the same authored meshes as the grove. Keep their
+	# original transforms, shadow policy, and source registration order.
+	var exterior := world.get_node("ExteriorExactT01Visuals") as Node3D
+	var exact: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://conifers.json"))
+	var exterior_orders: Array[Dictionary] = []
+	for variant in pine_scenes.size(): exterior_orders.append({})
+	for i in exact.instances.size():
+		var row: Dictionary = exact.instances[i]
+		var variant := int(row.variant) - 1
+		var pine := exterior.get_node(String(row.id)) as Node3D
+		exterior_orders[variant][transforms[variant].size()] = i
+		transforms[variant].append(pine.global_transform)
+		trunk_scales[variant].append(float(row.scale))
+	exterior.hide()
+	var depth_enabled := DisplayServer.get_name() != "headless" \
+		and RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	for variant in pine_scenes.size():
-		var scene: = pine_scenes[variant]
-		var tree: = scene.instantiate() as Node3D
-		pine_shapes.append(preload("res://resource_tree.gd").native_shape(scene, tree))
+		var tree := prototypes[variant]
 		var parts: Array[MeshInstance3D] = []
 		world.meshes(tree, parts)
+		var yard: Array[int] = []
+		var backdrop: Array[int] = []
+		for i in transforms[variant].size():
+			var at: Vector3 = transforms[variant][i].origin
+			if not exterior_orders[variant].has(i) and is_backdrop_pine(at):
+				backdrop.append(i)
+			else:
+				yard.append(i)
+		# Submit nearer opaque instances first so overlapping crowns can
+		# reject backdrop fragments through the ordinary depth buffer.
+		var eye: Vector3 = world.camera.global_basis.z
+		var authored: Array = transforms[variant]
+		for placements: Array[int] in [yard, backdrop]:
+			placements.sort_custom(func(a: int, b: int) -> bool:
+				return eye.dot(authored[a].origin) > eye.dot(authored[b].origin))
 		for part in parts:
-			var multi: = MultiMesh.new()
-			multi.transform_format = MultiMesh.TRANSFORM_3D
-			var lit_mesh: = part.mesh.duplicate() as Mesh
-			for i in lit_mesh.get_surface_count(): lit_mesh.surface_set_material(i, canopy_ink(part.get_active_material(i)))
-			multi.mesh = lit_mesh
-			multi.instance_count = transforms[variant].size()
-			for i in multi.instance_count: multi.set_instance_transform(i, transforms[variant][i] * part.transform)
-			var grove: = MultiMeshInstance3D.new()
-			grove.multimesh = multi
-			grove.set_meta("tree_variant", variant)
-			grove.set_meta("tree_placements", transforms[variant])
-			parent.add_child(grove)
+			var lit_mesh := part.mesh.duplicate() as Mesh
+			for i in lit_mesh.get_surface_count():
+				lit_mesh.surface_set_material(i, canopy_ink(part.get_active_material(i)))
+			var depth_mesh := PineDepth.mesh_for(lit_mesh) if depth_enabled else null
+			for is_backdrop: bool in [false, true]:
+				var placements := backdrop if is_backdrop else yard
+				if placements.is_empty(): continue
+				var multi := MultiMesh.new()
+				multi.transform_format = MultiMesh.TRANSFORM_3D
+				multi.mesh = lit_mesh
+				multi.instance_count = placements.size()
+				var roots: Array[Transform3D] = []
+				var contacts: Array[float] = []
+				for i in placements.size():
+					var index: int = placements[i]
+					var at: Transform3D = transforms[variant][index]
+					roots.append(at)
+					contacts.append(trunk_scales[variant][index])
+					multi.set_instance_transform(i, at * part.transform)
+				var grove := MultiMeshInstance3D.new()
+				grove.multimesh = multi
+				grove.set_meta("tree_variant", variant)
+				grove.set_meta("tree_placements", roots)
+				grove.set_meta("tree_trunk_scales", contacts)
+				grove.set_meta("tree_authored_indices", placements)
+				grove.set_meta("tree_exterior_orders", exterior_orders[variant])
+				grove.set_meta("tree_mesh_pose", part.transform)
+				if is_backdrop:
+					configure_backdrop_pine(grove)
+					grove.lod_bias = BACKDROP_LOD_BIAS
+				parent.add_child(grove)
+				if depth_mesh:
+					var depth := PineDepth.add_to(grove, depth_mesh)
+					grove.set_meta("pine_depth_pass", depth)
+					if not is_backdrop:
+						# One position-only surface replaces the three lit
+						# surfaces in shadow maps. Off-camera pines still cast.
+						grove.set_meta("pine_shadow_pass", PineDepth.add_to(grove, depth_mesh, true))
+						grove.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		tree.free()
+
+func pine_occlusion_bands(tree: Node3D, height: float) -> Array[AABB]:
+	# Tight, conservative bounds keep the wide upper crowns from promoting
+	# every trunk that is merely near the camera ray at ground level.
+	const BAND_COUNT := 5
+	var band_height := height / BAND_COUNT
+	var bands: Array[AABB] = []
+	bands.resize(BAND_COUNT)
+	var parts: Array[MeshInstance3D] = []
+	world.meshes(tree, parts)
+	for part in parts:
+		var pose := part.transform
+		var parent := part.get_parent() as Node3D
+		while parent != tree:
+			pose = parent.transform * pose
+			parent = parent.get_parent() as Node3D
+		var faces := part.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			var bounds := AABB(pose * faces[i], Vector3.ZERO)
+			bounds = bounds.expand(pose * faces[i + 1]).expand(pose * faces[i + 2])
+			var first := clampi(floori(bounds.position.y / band_height), 0, BAND_COUNT - 1)
+			var last := clampi(floori(bounds.end.y / band_height), 0, BAND_COUNT - 1)
+			for j in range(first, last + 1):
+				var slab := bounds
+				slab.position.y = maxf(bounds.position.y, j * band_height) if j > 0 else bounds.position.y
+				slab.size.y = minf(bounds.end.y, (j + 1) * band_height) - slab.position.y
+				bands[j] = bands[j].merge(slab) if bands[j].has_surface() else slab
+	return bands
+
+
+func is_backdrop_pine(at: Vector3) -> bool:
+	return not YARD_SHADOW_BOUNDS.has_point(Vector2(at.x, at.z))
+
+
+func configure_backdrop_pine(part: GeometryInstance3D) -> void:
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 
 func flat_label(parent: Node3D, at: Vector3, px: float) -> Label3D:
 	var label: = Label3D.new()
@@ -720,15 +852,17 @@ func flat_label(parent: Node3D, at: Vector3, px: float) -> Label3D:
 
 
 
+const PlotCostLabel = preload("res://plot_cost_label.gd")
+
 func cost_row(parent: Node3D, kinds: Array, z: float) -> Node3D:
 	var row: = Node3D.new()
 	row.position = Vector3(0, 0.009, z)
 	parent.add_child(row)
-	for i in kinds.size():
-		var kind: String = kinds[i]
-		var center: = (i - (kinds.size() - 1) * 0.5) * 0.88
+	for kind: String in kinds:
 		var icon: = Sprite3D.new()
+		icon.name = kind + "_icon"
 		icon.axis = Vector3.AXIS_Y
+		icon.centered = true
 		if kind in ["planks", "blocks"]:
 			const Atlas = preload("res://assets/field_ui/camp_goods.png")
 			var glyph: = AtlasTexture.new()
@@ -738,20 +872,24 @@ func cost_row(parent: Node3D, kinds: Array, z: float) -> Node3D:
 			glyph.region = Rect2((index % 4) * side, floori(index / 4.0) * side, side, side)
 			icon.texture = glyph
 		else:
-			icon.texture = preload("res://field_hud.gd").MATERIAL_ICONS[kind]
+			icon.texture = preload("res://field_hud.gd").MATERIAL_ICONS.get(kind)
 		icon.pixel_size = 0.0046
-		icon.position.x = center - 0.17
 		icon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		row.add_child(icon)
-		var number: = flat_label(row, Vector3(center + 0.21, 0, 0), 0.0092)
+		var number: = flat_label(row, Vector3.ZERO, 0.0092)
 		number.modulate = Color.WHITE
 		number.name = kind
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	PlotCostLabel.reflow(row)
 	return row
 
 func show_costs(row: Node3D, due: Dictionary) -> void :
 	for kind in due:
 		var number: = row.get_node_or_null(NodePath(kind)) as Label3D
-		if number: number.text = str(int(due[kind]) if kind in ["planks", "blocks"] else Progress.units(due[kind]))
+		if number:
+			var units: int = int(due[kind]) if Progress.Kinds.form(kind) in ["piece", "unit"] else Progress.units(due[kind])
+			number.text = str(units) if preload("res://field_hud.gd").MATERIAL_ICONS.has(kind) or kind in ["planks", "blocks"] else "%d %s" % [units, Progress.Kinds.label(kind).to_lower()]
+	PlotCostLabel.reflow(row)
 
 func install_payment(anchor: Node3D, upgrade: bool) -> void :
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DONOR + "build_inlay.json"))

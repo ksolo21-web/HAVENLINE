@@ -180,14 +180,17 @@ class Warmup extends Node3D:
 	static func _art() -> GDScript:
 		return load("res://field_art.gd")
 
+	const VEHICLE_ART_DIR := "res://assets/snow_truck"
 	const WARM_DIRECTORIES := [
-		"res://assets/mining_fracture", "res://assets/paid_workshops", "res://assets/snow_truck",
+		"res://assets/mining_fracture", "res://assets/paid_workshops", VEHICLE_ART_DIR,
 		"res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/field_world",
 		"res://assets/storage_house", "res://assets/shore_workshops", "res://assets/fuel_salvage",
 	]
 	const WARM_FRAMES := 3
 	const WARM_SCALE := .004
 	const MAX_INSTANCES_PER_FRAME := 1
+	const MAX_PENDING_STREAMS := 1
+	const BACKGROUND_WARM_CAMERA_TRAVEL := 0.04
 	const CROWD_VISIBILITY_END := 48.0
 	const CROWD_VISIBILITY_MARGIN := 4.0
 	const POOL_PRIME_PER_KIND := 8
@@ -199,6 +202,9 @@ class Warmup extends Node3D:
 	var finished := false
 	var warmed: Array[String] = []
 	var warmed_break := false
+	var cutaway_queue: Array[Array] = []
+	var instance_queue: Array[MultiMesh] = []
+	var customer_queue: Array[String] = []
 	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
 	# boot so a purchase never loads them from disk (cache hit).
 	const RESIDENT_DIRECTORIES := ["res://assets/paid_workshops", "res://assets/conveyors/Meshy", "res://assets/conveyors/Meshy/fitted", "res://assets/shore_workshops", "res://assets/storage_house"]
@@ -213,7 +219,8 @@ class Warmup extends Node3D:
 	# multimesh is drawn once in a tiny private world lit and sampled like Low.
 	# The variant materials stay referenced for the session so their shaders
 	# survive later switches. Nothing changes what any preset shows.
-	const VARIANT_MESHES_PER_FRAME := 12
+	const VARIANT_MESHES_PER_FRAME := 3
+	const VARIANT_WARM_FRAMES := 1
 	const VARIANT_VIEW_SIZE := Vector2i(64, 64)
 	static var variants := {}
 	var variant_meshes := {}
@@ -223,12 +230,15 @@ class Warmup extends Node3D:
 	var variants_started := false
 	var variants_shown := 0
 	var low_view: SubViewport
+	var previous_camera_origin := Vector3.INF
+	var camp_art_started := false
 	static func keeps_resident(path: String) -> bool:
 		return path.get_base_dir() in RESIDENT_DIRECTORIES
 
-	static func warm_paths() -> Array[String]:
+	static func warm_paths(warm_vehicle_art: bool) -> Array[String]:
 		var out: Array[String] = []
 		for dir: String in WARM_DIRECTORIES:
+			if dir == VEHICLE_ART_DIR and not warm_vehicle_art: continue
 			if not DirAccess.dir_exists_absolute(dir): continue
 			for file: String in ResourceLoader.list_directory(dir):
 				if file.ends_with("/"): continue
@@ -239,14 +249,81 @@ class Warmup extends Node3D:
 	func install(field) -> void:
 		world = field
 		name = "BootWarmup"
-		queue = warm_paths()
+		if world.camp_active:
+			start_camp_art()
+		if DisplayServer.get_name() != "headless":
+			cutaway_queue = world.field_env.resource_sightline.warm_opaque_cutaways(world)
+			if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+				if world.counter.active:
+					customer_queue.assign(world.counter.CUSTOMER_PORTRAITS)
+				_queue_instance_samples.call_deferred()
+				_warm_field_visibility.call_deferred()
+
+	func start_camp_art() -> void:
+		if camp_art_started: return
+		camp_art_started = true
+		# Wait until the camp unlocks its workshops and storage. The opening
+		# already warms its visible materials, cutaways and loose resources.
+		queue = warm_paths(world.snow_truck._needs_vehicle())
+		finished = false
+		set_process(true)
+
+	# Prime the real camp and nearby terrain at startup in a small, private
+	# viewport. Match the live lighting, meshes and sampling so moving the
+	# field camera into view of the camp does not compile those shaders in play.
+	func _warm_field_visibility() -> void:
+		var main_view := get_viewport()
+		var field_eye: Camera3D = world.camera
+		var probe := SubViewport.new()
+		probe.name = "FieldVisibilityWarmView"
+		probe.size = VARIANT_VIEW_SIZE
+		probe.world_3d = main_view.find_world_3d()
+		probe.msaa_3d = main_view.msaa_3d
+		probe.canvas_cull_mask = 0
+		probe.mesh_lod_threshold = main_view.mesh_lod_threshold
+		probe.render_target_update_mode = SubViewport.UPDATE_ONCE
+		add_child(probe)
+		var eye := Camera3D.new()
+		eye.projection = field_eye.projection
+		eye.near = field_eye.near
+		eye.far = field_eye.far
+		eye.size = 2.0 * field_eye.size
+		eye.h_offset = field_eye.h_offset
+		eye.v_offset = field_eye.v_offset
+		probe.add_child(eye)
+		eye.global_transform = field_eye.global_transform
+		eye.make_current()
+		await RenderingServer.frame_post_draw
+		probe.queue_free()
+
+	func _queue_instance_samples() -> void:
+		var network = world.settlement_loop.conveyors.network
+		if is_instance_valid(network) and is_instance_valid(network.art):
+			for child: Node in network.art.fitted.get_children():
+				if child is MultiMeshInstance3D and child.multimesh.instance_count > 0:
+					instance_queue.append(child.multimesh)
+					break
+		var grove_root: Node3D = world.get_node_or_null("PeripheralSnowForest")
+		if not grove_root: return
+		var seen := {}
+		var needs_crown_warm := get_viewport().msaa_3d != Viewport.MSAA_DISABLED
+		for grove: MultiMeshInstance3D in grove_root.get_children():
+			var mesh := grove.multimesh.mesh
+			if seen.has(mesh): continue
+			seen[mesh] = true
+			instance_queue.append(grove.multimesh)
+			if needs_crown_warm:
+				var crown: Array[Array] = world.field_env.resource_sightline.warm_bank_crown(world, mesh)
+				if not crown.is_empty():
+					cutaway_queue.append_array(crown)
+					needs_crown_warm = false
 
 	func _request_streams() -> void:
-		# Only after the loose-art phase: never race a synchronous FieldArt load.
-		for path in queue:
+		# Start after loose art and leave worker capacity for the live field.
+		while pending.size() < MAX_PENDING_STREAMS and not queue.is_empty():
+			var path: String = queue.pop_front()
 			if ResourceLoader.load_threaded_request(path, "", false) == OK:
 				pending.append(path)
-		queue.clear()
 
 	func _process(_dt: float) -> void:
 		if finished: return
@@ -259,6 +336,36 @@ class Warmup extends Node3D:
 				_note_meshes(entry[0])
 				if entry[2]: _art().give(entry[0])
 				elif is_instance_valid(entry[0]): entry[0].queue_free()
+		# Warm skinned portraits on Ultra and High before a resumed camp needs them.
+		if not customer_queue.is_empty():
+			if world.graphics.preset == world.graphics.Preset.LOW:
+				customer_queue.clear()
+			else:
+				var visitor: Node3D = world.counter.make_customer.call(customer_queue.pop_front())
+				if visitor: _show(visitor, camera, false, VARIANT_WARM_FRAMES)
+		# Spread the harvest material variants across render frames.
+		if not cutaway_queue.is_empty():
+			# A cutaway already drawn on Low needs no second Low stand-in.
+			var warm_for_low: bool = world.graphics.preset != world.graphics.Preset.LOW
+			var job: Array = cutaway_queue.pop_front()
+			_warm_material(job[0], camera, warm_for_low, job[1])
+		# Warm one authored instanced mesh per frame before it comes into view.
+		if not instance_queue.is_empty():
+			var sample := MultiMeshInstance3D.new()
+			sample.multimesh = _warm_instance(instance_queue.pop_front())
+			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			sample.set_meta(&"warm_variant", true)
+			_show(sample, camera, false, VARIANT_WARM_FRAMES)
+			var size := sample.multimesh.mesh.get_aabb().size
+			sample.scale /= maxf(maxf(size.x, size.y), maxf(size.z, 1.0))
+		# Wait for a steady view before submitting background art and preset
+		# previews. The critical customer, pine and cutaway samples run above.
+		if DisplayServer.get_name() != "headless" and camera:
+			var camera_origin := camera.global_position
+			var moving := previous_camera_origin.is_finite() \
+				and camera_origin.distance_squared_to(previous_camera_origin) > BACKGROUND_WARM_CAMERA_TRAVEL * BACKGROUND_WARM_CAMERA_TRAVEL
+			previous_camera_origin = camera_origin
+			if moving or world.runner_requested_motion: return
 		var budget := MAX_INSTANCES_PER_FRAME
 		# Loose art first: prime the pool and compile its materials.
 		for kind: String in PATHS:
@@ -295,11 +402,20 @@ class Warmup extends Node3D:
 				m.mesh = res
 				node = m
 			if node:
-				_show(node, camera, false)
+				# A single Compatibility draw primes the multisampled path.
+				var frames := WARM_FRAMES
+				if get_viewport().msaa_3d != Viewport.MSAA_DISABLED \
+						and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+					frames = VARIANT_WARM_FRAMES
+				_show(node, camera, false, frames)
 				warmed.append(path)
 				budget -= 1
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
-			if not variants_started:
+			if not camp_art_started:
+				if showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty():
+					finished = true
+					set_process(false)
+			elif not variants_started:
 				if showing.is_empty(): _start_variants()
 			elif not variant_queue.is_empty() or not low_queue.is_empty():
 				_show_variants(camera)
@@ -312,10 +428,17 @@ class Warmup extends Node3D:
 	## loading screen on one hidden quad each.
 	func _warm_break_materials(camera: Camera3D) -> void:
 		for material: Material in load("res://mining_break.gd").warm_materials():
-			var quad := MeshInstance3D.new()
-			quad.mesh = QuadMesh.new()
-			quad.material_override = material
-			_show(quad, camera, false)
+			_warm_material(material, camera)
+
+	func _warm_material(material: Material, camera: Camera3D, warm_other_presets := true, source_mesh: Mesh = null) -> void:
+		var sample := MeshInstance3D.new()
+		sample.mesh = source_mesh if source_mesh else QuadMesh.new()
+		sample.material_override = material
+		if not warm_other_presets: sample.set_meta(&"warm_variant", true)
+		_show(sample, camera, false)
+		if source_mesh:
+			var size := source_mesh.get_aabb().size
+			sample.scale /= maxf(maxf(size.x, size.y), maxf(size.z, 1.0))
 
 	func _graphics():
 		if world == null or not is_instance_valid(world): return null
@@ -328,10 +451,27 @@ class Warmup extends Node3D:
 		var found: Array = node.find_children("*", "MeshInstance3D", true, false)
 		if node is MeshInstance3D: found.append(node)
 		for m: MeshInstance3D in found:
-			if m.mesh and not variant_meshes.has(m.mesh):
+			if m.mesh and not m.has_meta(&"warm_variant") and not variant_meshes.has(m.mesh):
 				var surfaces: Array = []
 				for i in m.mesh.get_surface_count(): surfaces.append(m.get_active_material(i))
 				variant_meshes[m.mesh] = surfaces
+
+	# Several forest batches may use identical mesh and instance layout. Warm
+	# one representative draw so the preset caches still cover that layout.
+	func _warm_instance(source: MultiMesh) -> MultiMesh:
+		var sample := MultiMesh.new()
+		sample.mesh = source.mesh
+		sample.transform_format = source.transform_format
+		sample.use_colors = source.use_colors
+		sample.use_custom_data = source.use_custom_data
+		sample.instance_count = 1
+		if sample.transform_format == MultiMesh.TRANSFORM_3D:
+			sample.set_instance_transform(0, Transform3D.IDENTITY)
+		else:
+			sample.set_instance_transform_2d(0, Transform2D.IDENTITY)
+		if sample.use_colors: sample.set_instance_color(0, Color.WHITE)
+		if sample.use_custom_data: sample.set_instance_custom_data(0, source.get_instance_custom_data(0))
+		return sample
 
 	func _start_variants() -> void:
 		variants_started = true
@@ -341,7 +481,12 @@ class Warmup extends Node3D:
 		for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 			if m.mesh and not m.has_meta(&"warm_variant") and not variant_meshes.has(m.mesh):
 				var surfaces: Array = []
-				for i in m.mesh.get_surface_count(): surfaces.append(m.get_active_material(i))
+				var restored: Array = world.field_env.resource_sightline.opened.get(m, [])
+				for i in m.mesh.get_surface_count():
+					var material: Material = m.get_active_material(i)
+					if i < restored.size() and m.material_override == null:
+						material = restored[i] if restored[i] != null else m.mesh.surface_get_material(i)
+					surfaces.append(material)
 				variant_meshes[m.mesh] = surfaces
 		for copy: Material in graphics.originals:
 			var standard: int = graphics.originals[copy]
@@ -370,10 +515,11 @@ class Warmup extends Node3D:
 			if g.has_meta(&"warm_variant") or not g.is_visible_in_tree(): continue
 			if g is MultiMeshInstance3D:
 				if g.multimesh and g.multimesh.mesh and g.multimesh.instance_count > 0:
-					var key: Array = [g.multimesh, g.material_override]
+					var mm: MultiMesh = g.multimesh
+					var key: Array = [mm.mesh, mm.transform_format, mm.use_colors, mm.use_custom_data, g.material_override]
 					if not seen.has(key):
 						seen[key] = true
-						low_queue.append([g.multimesh, [], g.material_override])
+						low_queue.append([_warm_instance(mm), [], g.material_override])
 			elif g is SpriteBase3D or g is Label3D or g is GPUParticles3D or g is CPUParticles3D:
 				# Billboards, labels and particles build their own materials from
 				# these flags; one stand-in per combination is enough.
@@ -427,7 +573,7 @@ class Warmup extends Node3D:
 		var budget := VARIANT_MESHES_PER_FRAME
 		while budget > 0 and not variant_queue.is_empty():
 			var job: Array = variant_queue.pop_back()
-			_show(_variant_speck(job[0], job[1], null), camera, false)
+			_show(_variant_speck(job[0], job[1], null), camera, false, VARIANT_WARM_FRAMES)
 			variants_shown += 1
 			budget -= 1
 		while budget > 0 and not low_queue.is_empty():
@@ -435,9 +581,9 @@ class Warmup extends Node3D:
 			var speck := _variant_speck(job[0], job[1], job[2])
 			low_view.add_child(speck)
 			# Front of the private camera; multimesh instances pulled into view.
-			var shrink := .001 if speck is MultiMeshInstance3D else .5
+			var shrink := .04 if speck is MultiMeshInstance3D else .5
 			speck.transform = Transform3D(Basis().scaled(Vector3.ONE * shrink), Vector3(0, 0, -2))
-			showing.append([speck, WARM_FRAMES, false])
+			showing.append([speck, VARIANT_WARM_FRAMES, false])
 			low_shown += 1
 			budget -= 1
 
@@ -474,11 +620,11 @@ class Warmup extends Node3D:
 			low_view.queue_free()
 			low_view = null
 
-	func _show(node: Node3D, camera: Camera3D, pooled: bool) -> void:
+	func _show(node: Node3D, camera: Camera3D, pooled: bool, frames := WARM_FRAMES) -> void:
 		add_child(node)
 		if camera:
 			node.global_transform = camera.global_transform * Transform3D(Basis().scaled(Vector3.ONE * WARM_SCALE), Vector3(0, 0, -camera.near * 4.0 - .05))
-		showing.append([node, WARM_FRAMES, pooled])
+		showing.append([node, frames, pooled])
 
 	## Visibility ranges for crowded scenes; harmless for anything on screen.
 	static func apply_crowd_range(node: Node) -> void:

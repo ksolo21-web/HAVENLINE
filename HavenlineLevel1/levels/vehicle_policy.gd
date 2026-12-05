@@ -6,9 +6,8 @@ const BILLS := {
 	"snow_truck":{"metal":32,"fuel":24,"rubber":24,"coal":12}
 }
 
-# Existing saves retain the receipt keys and amounts issued before Level 27
-# is playable. The authored future policy above describes new purchases.
-const GRANDFATHERED_LEDGER_BILLS := {
+# Historic receipt denominations are decoded only when retiring locked vehicles.
+const HISTORICAL_BILLS := {
 	"snow_garage":{"wood":18,"stone":12},
 	"snow_truck":{"wood":24,"stone":16}
 }
