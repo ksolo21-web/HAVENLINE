@@ -6,10 +6,10 @@ from statistics import median
 
 from run_level_profiles import HERE, WALL, compare, read_json, replay
 
-# Repeat the known #140 budget misses even after a favorable first sample.
+# Repeat known budget misses even after a favorable first round.
 PRIOR_BUDGET_MISSES = {
     "W1-L03/Ultra/inner",
-    "W1-L09/High/cover", "W1-L09/Low/inner", "W1-L09/Ultra/inner",
+    "W1-L09/High/cover", "W1-L09/High/inner", "W1-L09/Low/inner", "W1-L09/Ultra/inner",
     "W1-L10/High/cover",
 }
 BUDGET = HERE / "perf_budget.json"

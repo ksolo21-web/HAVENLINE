@@ -1,6 +1,7 @@
 extends Node3D
 
 
+const Art = preload("res://field_art.gd")
 const Planner = preload("res://field_conveyor_planner.gd")
 const Aisles = preload("res://field_conveyor_aisles.gd")
 const Crossings = preload("res://field_conveyor_crossings.gd")
@@ -11,7 +12,7 @@ const DECK:= {"meal_to_store": 0.85, "stored_meal": 0.85, "meal": 0.85, "meat": 
 	"wood": 0.41, "stone": 0.41, "planks": 0.9, "blocks": 0.9}
 const FITTED_DIRECTORY := "res://assets/conveyors/Meshy/fitted/"
 const FITTED_FAMILIES := ["straight", "corner", "left_corner", "incline"]
-var fitted_requested := false
+var fitted_pending: Array[String] = []
 const STANDARD_PLANS: Dictionary = {
  "2cef856c1a4c28d4c46066d92180ce1e4b7f216c1349646989bd42cf784a4fc7": "H4sIAAAAAAACA0XSC1BUVRgH8A03K1bGFhwbEVGpmaAmBHYyK7z3FkOigaxLbILaDrJQEsIiBPkqRIjlZUhCLBKVu+4FC5yBKSmN84fFqADbcgIbMR65Fk7vxplmkKl7v8tud+ab+Z2Zc8/5n++cEJVK5bdQ8rdSqkVSqaXSSFVYlL8vy2zam5WRq3pAGgdIpdNlImH6AP96zgnIbrGl8Wpjn895gVfxyqXd5GntNYQ4MsgX5n/AO8xEDnZNoVm3i1ynn0HIinSyu+lHnD1mJKdVXUf4OQN5LNQDQ+9WsnWbB+P2KEG2w+LB6Eii4D+eSVYvZJQDm4ryTZRfGsvZQ6XyH3fxjXEa3m65CIdlni/RPE4OP+cnPLlqI+9nvyjtv1hQrXuKX7fhcymXvzAoxPN5Dw3BpgsQrIbNfIHlC7SxpUKSOYk/O/+ldD6toC3ext8YGEbxpUBhrDKV7+galfoRRBmXdX3ts9wbeY7s76k3WnKr1Bt5TdmXB6ZoL9la6o2/sg71ZjE5xXqdMssuXeWhs8ieTPZgdYUGXt86uhTeOYd2BMH776xnObxrZquC4d3r5doQeDPMWkLhzRZ3cjW8mVWqNb579vqbsA/I3nehXnhD0j0Uyb3fIFX8xz1Mp+vhEqa3AF8dYcl/i+SIlkL2+7CTu/OZZ7Ek1szqHac5kyURaYFGFnXYwV17biuy2zczd6qdm5nSw/AqzwoiT3GmuRRsv/EY0971PjdS8Tz+itWx7sl3uZRdOzDXEc0MvW1cxE6Tzx92luNeewx5eLYC58sfJQ+uqMTpmCfIP0db4XpNIBc9WIWwhxPI//xRhfhf9OSP3qiGJjedfHOmGnckmckBfjXYt3Kvzy/dLiZHra3BfVwpOetwDdrbyslhQbW4UmQlOydq8VNLDTnm2zpM/FlHNt48hu7db5KTg+sRO6k4z3jc5+oXnOBvKd7T5ET++nry/SNOJL6n2DnvhCvyOHlJhIidE4rPJIrYc6qBvPZFEfr9bynrl4gY3X6C/NshEXevafS54l/FeWUicseayOcbROxvfVvJ3ykicEsz2e0WUXVF8frbIrKftpE/eaQdTUcVF2a2w2ZTbDj5vy0bP0Wou5lhys5djb2AnINNLPKeDq4tvA953Q2sNbqL++5XBnNLHfNP7+GCDvYjJ6uSlZT1csv7B1CvL2WeM59xqT0uqOMKWMrlAa4sYRCdmzJY/9wQN31gEMu6hvqONC7iZf8HHxocTwwFAAA=",
  "baf493ed0ff721842c54d7db67f90dcaa71d17c4bc3f121acbeb58bad474ca8a": "H4sIAAAAAAACA0XSC1BUVRgH8A03K1bGFhwbEVGpmaAmBHYyK7z3FkOigaxLbILaDrJQEsIiBPkqRIjlZUhCLBKVu+4FC5yBKSmN84fFqADbcgIbMR65Fk7vxplmkKl7v8tud+ab+Z2Zc8/5n++cEJVK5bdQ8rdSqkVSqaXSSFVYlL8vy2zam5WRq3pAGgdIpdNlImH6AP96zgnIbrGl8Wpjn895gVfxyqXd5GntNYQ4MsgX5n/AO8xEDnZNoVm3i1ynn0HIinSyu+lHnD1mJKdVXUf4OQN5LNQDQ+9WsnWbB+P2KEG2w+LB6Eii4D+eSVYvZJQDm4ryTZRfGsvZQ6XyH3fxjXEa3m65CIdlni/RPE4OP+cnPLlqI+9nvyjtv1hQrXuKX7fhcymXvzAoxPN5Dw3BpgsQrIbNfIHlC7SxpUKSOYk/O/+ldD6toC3ext8YGEbxpUBhrDKV7+galfoRRBmXdX3ts9wbeY7s76k3WnKr1Bt5TdmXB6ZoL9la6o2/sg71ZjE5xXqdMssuXeWhs8ieTPZgdYUGXt86uhTeOYd2BMH776xnObxrZquC4d3r5doQeDPMWkLhzRZ3cjW8mVWqNb579vqbsA/I3nehXnhD0j0Uyb3fIFX8xz1Mp+vhEqa3AF8dYcl/i+SIlkL2+7CTu/OZZ7Ek1szqHac5kyURaYFGFnXYwV17biuy2zczd6qdm5nSw/AqzwoiT3GmuRRsv/EY0971PjdS8Tz+itWx7sl3uZRdOzDXEc0MvW1cxE6Tzx92luNeewx5eLYC58sfJQ+uqMTpmCfIP0db4XpNIBc9WIWwhxPI//xRhfhf9OSP3qiGJjedfHOmGnckmckBfjXYt3Kvzy/dLiZHra3BfVwpOetwDdrbyslhQbW4UmQlOydq8VNLDTnm2zpM/FlHNt48hu7db5KTg+sRO6k4z3jc5+oXnOBvKd7T5ET++nry/SNOJL6n2DnvhCvyOHlJhIidE4rPJIrYc6qBvPZFEfr9bynrl4gY3X6C/NshEXevafS54l/FeWUicseayOcbROxvfVvJ3ykicEsz2e0WUXVF8frbIrKftpE/eaQdTUcVF2a2w2ZTbDj5vy0bP0Wou5lhys5djb2AnINNLPKeDq4tvA953Q2sNbqL++5XBnNLHfNP7+GCDvYjJ6uSlZT1csv7B1CvL2WeM59xqT0uqOMKWMrlAa4sYRCdmzJY/9wQN31gEMu6hvqONC7iZf8HHxocTwwFAAA=",
@@ -46,12 +47,24 @@ func install(host) -> void :
 
 func _on_material_landed(_kind: String, destination: String) -> void:
 	if destination not in ["camp_cooker", "meal_conveyor", "supply_conveyors"]: return
-	if fitted_requested or not Geometry.Fittings.library.is_empty(): return
+	if not Art.can_stream_materials() or not fitted_pending.is_empty() or not Geometry.Fittings.library.is_empty(): return
 	for family: String in FITTED_FAMILIES:
 		if not ResourceLoader.exists(FITTED_DIRECTORY + family + ".res"): return
 	for family: String in FITTED_FAMILIES:
-		if ResourceLoader.load_threaded_request(FITTED_DIRECTORY + family + ".res", "ArrayMesh") != OK: return
-	fitted_requested = true
+		var path := FITTED_DIRECTORY + family + ".res"
+		if ResourceLoader.load_threaded_request(path, "ArrayMesh") != OK: return
+		fitted_pending.append(path)
+
+func _get_fitted_resource(path: String) -> Resource:
+	var start := Time.get_ticks_usec()
+	var resource := ResourceLoader.load_threaded_get(path)
+	Art.WaitTrace.finish(&"ConveyorNetwork.load_threaded_get", start)
+	return resource
+
+func _exit_tree() -> void:
+	for path: String in fitted_pending:
+		_get_fitted_resource(path)
+	fitted_pending.clear()
 
 # The archive contains the exact output of the donor's original CPU bake. Loading
 # starts on production construction payments, and a fallback to the original baker supports source checkouts.
@@ -64,7 +77,12 @@ func _install_fitted_meshes() -> void:
 		var entry: String = "corner" if family == "left_corner" else family
 		var path := FITTED_DIRECTORY + family + ".res"
 		if not ResourceLoader.exists(path): return
-		var mesh = ResourceLoader.load_threaded_get(path) if fitted_requested else ResourceLoader.load(path, "ArrayMesh")
+		var mesh: Resource
+		if fitted_pending.has(path):
+			fitted_pending.erase(path)
+			mesh = _get_fitted_resource(path)
+		else:
+			mesh = ResourceLoader.load(path, "ArrayMesh")
 		if not mesh is ArrayMesh or not specs.has(entry): return
 		result[family] = [specs[entry], mesh]
 	Geometry.Fittings.library = result

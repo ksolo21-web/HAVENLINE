@@ -1,5 +1,7 @@
 extends RefCounted
 
+const WaitTrace = preload("res://field_wait_trace.gd")
+
 const PATHS := {
 	"fuel": "res://assets/fuel_salvage/field_canister.glb",
 	"fuel_donor": "res://assets/station_kit/cargo_crate.glb",
@@ -21,6 +23,11 @@ const WIDTHS := {"money": .44, "meal": .46, "planks": .48, "blocks": .48, "wood"
 const GROUND_WIDTHS := {"wood": WIDTHS.wood, "stone": WIDTHS.stone, "meat": WIDTHS.meat, "coal": WIDTHS.coal, "metal": WIDTHS.metal, "slate": WIDTHS.slate, "fuel": WIDTHS.fuel, "crude_oil": WIDTHS.crude_oil}
 static var source_bounds := {}
 static var source_scenes := {}
+
+static func can_stream_materials() -> bool:
+	# Godot 4.7's dummy renderer allocates shader and material RIDs without
+	# locks. Headless still loads the same art, on the main thread (#124183).
+	return DisplayServer.get_name() != "headless"
 
 static func unit_extents(kind: String) -> Vector3:
 	if kind == "crude_oil": return Vector3(.31, .36, .31)
@@ -189,7 +196,6 @@ class Warmup extends Node3D:
 	const WARM_FRAMES := 3
 	const WARM_SCALE := .004
 	const MAX_INSTANCES_PER_FRAME := 1
-	const MAX_PENDING_STREAMS := 1
 	const BACKGROUND_WARM_CAMERA_TRAVEL := 0.04
 	const CROWD_VISIBILITY_END := 48.0
 	const CROWD_VISIBILITY_MARGIN := 4.0
@@ -198,6 +204,9 @@ class Warmup extends Node3D:
 	var world
 	var queue: Array[String] = []
 	var pending: Array[String] = []
+	# Observe completion on one process frame and consume that ticket on a
+	# later frame. Teardown always owns any unclaimed tickets.
+	var ready_frame := -1
 	var showing: Array = []
 	var finished := false
 	var warmed: Array[String] = []
@@ -318,12 +327,61 @@ class Warmup extends Node3D:
 					cutaway_queue.append_array(crown)
 					needs_crown_warm = false
 
-	func _request_streams() -> void:
-		# Start after loose art and leave worker capacity for the live field.
-		while pending.size() < MAX_PENDING_STREAMS and not queue.is_empty():
+	func _warm_next(camera: Camera3D) -> bool:
+		if not _art().can_stream_materials():
+			if queue.is_empty(): return false
 			var path: String = queue.pop_front()
-			if ResourceLoader.load_threaded_request(path, "", false) == OK:
-				pending.append(path)
+			return _show_loaded_art(path, ResourceLoader.load(path), camera)
+		if pending.is_empty():
+			if queue.is_empty(): return false
+			var path: String = queue.pop_front()
+			var start := Time.get_ticks_usec()
+			var result := ResourceLoader.load_threaded_request(path, "", false)
+			WaitTrace.finish(&"Warmup.load_threaded_request", start)
+			if result == OK: pending.append(path)
+			return false
+		var path := pending[0]
+		if ready_frame < 0:
+			var start := Time.get_ticks_usec()
+			var status := ResourceLoader.load_threaded_get_status(path)
+			WaitTrace.finish(&"Warmup.load_threaded_get_status", start)
+			if status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				ready_frame = Engine.get_process_frames()
+			return false
+		if Engine.get_process_frames() == ready_frame: return false
+		pending.pop_front()
+		ready_frame = -1
+		return _show_loaded_art(path, _get_requested_art(path), camera)
+
+	func _get_requested_art(path: String) -> Resource:
+		var start := Time.get_ticks_usec()
+		var resource := ResourceLoader.load_threaded_get(path)
+		WaitTrace.finish(&"Warmup.load_threaded_get", start)
+		return resource
+
+	func drain_pending() -> void:
+		for path: String in pending: _get_requested_art(path)
+		pending.clear()
+		ready_frame = -1
+
+	func _show_loaded_art(path: String, res: Resource, camera: Camera3D) -> bool:
+		if res and keeps_resident(path): resident[path] = res
+		var node: Node3D
+		if res is PackedScene:
+			node = (res as PackedScene).instantiate() as Node3D
+		elif res is Mesh:
+			var mesh := MeshInstance3D.new()
+			mesh.mesh = res
+			node = mesh
+		if not node: return false
+		# A single Compatibility draw primes the multisampled path.
+		var frames := WARM_FRAMES
+		if get_viewport().msaa_3d != Viewport.MSAA_DISABLED \
+				and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			frames = VARIANT_WARM_FRAMES
+		_show(node, camera, false, frames)
+		warmed.append(path)
+		return true
 
 	func _process(_dt: float) -> void:
 		if finished: return
@@ -336,13 +394,15 @@ class Warmup extends Node3D:
 				_note_meshes(entry[0])
 				if entry[2]: _art().give(entry[0])
 				elif is_instance_valid(entry[0]): entry[0].queue_free()
-		# Warm skinned portraits on Ultra and High before a resumed camp needs them.
+		# The first counter view can show both the skinned customer and their
+		# order card. Warm both on the selected preset before service starts.
 		if not customer_queue.is_empty():
-			if world.graphics.preset == world.graphics.Preset.LOW:
-				customer_queue.clear()
-			else:
-				var visitor: Node3D = world.counter.make_customer.call(customer_queue.pop_front())
-				if visitor: _show(visitor, camera, false, VARIANT_WARM_FRAMES)
+			var visitor: Node3D = world.counter.make_customer.call(customer_queue.pop_front())
+			if visitor:
+				var order: Node3D = world.counter._order_request(visitor)
+				var basket := order.get_node("OrderBasket") as Label3D
+				basket.text = "35"
+				_show(visitor, camera, false, VARIANT_WARM_FRAMES)
 		# Spread the harvest material variants across render frames.
 		if not cutaway_queue.is_empty():
 			# A cutaway already drawn on Low needs no second Low stand-in.
@@ -384,32 +444,8 @@ class Warmup extends Node3D:
 			warmed_break = true
 			_warm_break_materials(camera)
 			budget -= 1
-		if budget > 0 and not queue.is_empty() and warmed.size() >= PATHS.size():
-			_request_streams()
-		for path in pending.duplicate():
-			if budget <= 0: break
-			var status := ResourceLoader.load_threaded_get_status(path)
-			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
-			pending.erase(path)
-			if status != ResourceLoader.THREAD_LOAD_LOADED: continue
-			var res := ResourceLoader.load_threaded_get(path)
-			if res and keeps_resident(path): resident[path] = res
-			var node: Node3D
-			if res is PackedScene:
-				node = (res as PackedScene).instantiate() as Node3D
-			elif res is Mesh:
-				var m := MeshInstance3D.new()
-				m.mesh = res
-				node = m
-			if node:
-				# A single Compatibility draw primes the multisampled path.
-				var frames := WARM_FRAMES
-				if get_viewport().msaa_3d != Viewport.MSAA_DISABLED \
-						and RenderingServer.get_current_rendering_method() == "gl_compatibility":
-					frames = VARIANT_WARM_FRAMES
-				_show(node, camera, false, frames)
-				warmed.append(path)
-				budget -= 1
+		if budget > 0 and warmed.size() >= PATHS.size() and (not queue.is_empty() or not pending.is_empty()):
+			_warm_next(camera)
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
 			if not camp_art_started:
 				if showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty():
@@ -607,6 +643,9 @@ class Warmup extends Node3D:
 		return speck
 
 	func _exit_tree() -> void:
+		# Each successful request owns a loader token. Finish those requests
+		# while the renderer is alive, even when the field closes mid-warmup.
+		drain_pending()
 		for job: Array in low_queue:
 			if job[0] is Node: job[0].free()
 		low_queue.clear()

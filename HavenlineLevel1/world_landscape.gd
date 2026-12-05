@@ -21,6 +21,11 @@ var retained_worker_chunks: Array[Vector2i] = []
 var river_positions := {}
 var limit: int
 var next_scan := 0.0
+# Resource registration and collision release stay on their original physics tick.
+# MultiMesh construction, uploads and retirement belong to the display frame.
+var new_batches: Array[Dictionary] = []
+var retired_batches: Array[Node3D] = []
+var proxy_changes: Array[Array] = []
 
 func install(world: Node3D) -> void:
 	host = world
@@ -134,12 +139,27 @@ func _physics_process(dt: float) -> void:
 	next_scan -= dt
 	if next_scan <= 0.0:
 		next_scan = 0.15
-		_update_neighborhood()
+		_update_neighborhood(true)
+
+func _process(_dt: float) -> void:
+	_flush_visuals()
+
+func _flush_visuals() -> void:
+	for node in retired_batches: node.queue_free()
+	retired_batches.clear()
+	for chunk in new_batches:
+		if is_same(chunks.get(chunk.key), chunk): _build_batches(chunk)
+	new_batches.clear()
+	for change in proxy_changes:
+		var chunk: Dictionary = change[0]
+		if is_same(chunks.get(chunk.key), chunk):
+			_submit_proxy(chunk, change[1])
+	proxy_changes.clear()
 
 func chunk_for(pos: Vector3) -> Vector2i:
 	return Vector2i(floori(pos.x / CHUNK_METRES), floori(pos.z / CHUNK_METRES))
 
-func _update_neighborhood() -> void:
+func _update_neighborhood(display_later := false) -> void:
 	var here: Vector3 = host.actor.global_position
 	var center := chunk_for(here)
 	var worker: Vector3 = host.survivor.resource_observer() if is_instance_valid(host.survivor) else Vector3.INF
@@ -177,26 +197,34 @@ func _update_neighborhood() -> void:
 				row.live = null
 			var show_proxy: bool = not is_instance_valid(row.live) and host.is_source_available(row.id)
 			if show_proxy != row.proxy_visible:
-				_set_proxy(chunk, row, show_proxy)
+				row.proxy_visible = show_proxy
+				if chunk.node: proxy_changes.append([chunk, row])
+	if not display_later: _flush_visuals()
 
 func _unload_chunk(key: Vector2i) -> void:
 	var chunk: Dictionary = chunks[key]
 	for row: Dictionary in chunk.sources:
 		if is_instance_valid(row.live):
 			host.unload_resource_source(row.id)
-	chunk.node.queue_free()
+	if chunk.node: retired_batches.append(chunk.node)
 	chunks.erase(key)
 
 func _load_chunk(key: Vector2i) -> void:
+	var chunk := {"key":key, "node":null, "sources":describe_chunk(key), "batches":[]}
+	chunks[key] = chunk
+	new_batches.append(chunk)
+
+func _build_batches(chunk: Dictionary) -> void:
+	var key: Vector2i = chunk.key
 	var root := Node3D.new()
+	chunk.node = root
 	root.name = "Snow_%d_%d" % [key.x, key.y]
 	root.position = Vector3(key.x*CHUNK_METRES, 0, key.y*CHUNK_METRES)
 	add_child(root)
-	var rows := describe_chunk(key)
-	var batches := []
+	var rows: Array = chunk.sources
+	var batches: Array = chunk.batches
 	for variant in templates.size():
 		batches.append([])
-	var chunk := {"node":root, "sources":rows, "batches":batches}
 	for variant in templates.size():
 		var count := 0
 		for row in rows:
@@ -214,22 +242,20 @@ func _load_chunk(key: Vector2i) -> void:
 			root.add_child(visual)
 			chunk.batches[variant].append({"mesh":batch, "local":part.local})
 	for row in rows:
-		_set_proxy(chunk, row, true)
-	chunks[key] = chunk
+		_submit_proxy(chunk, row)
 
-func _set_proxy(chunk: Dictionary, row: Dictionary, shown: bool) -> void:
+func _submit_proxy(chunk: Dictionary, row: Dictionary) -> void:
 	var remaining_scale := 1.0
 	if row.kind != "wood":
 		remaining_scale -= .18 * int(host.lifecycle.partial.get(row.id,0))
 	var basis := Basis(Vector3.UP, row.yaw).scaled(Vector3.ONE * float(row.scale) * remaining_scale)
 	var local: Vector3 = row.position - chunk.node.position
-	if not shown:
+	if not row.proxy_visible:
 		local.y = -10.0
 		basis = basis.scaled(Vector3.ONE * 0.001)
 	var pose := Transform3D(basis, local)
 	for part: Dictionary in chunk.batches[row.variant]:
 		part.mesh.set_instance_transform(row.index, pose * part.local)
-	row.proxy_visible = shown
 
 func _outside_opening(at: Vector2) -> bool:
 	return maxf(absf(at.x), absf(at.y)) > OPENING_RADIUS
@@ -263,7 +289,14 @@ func describe_chunk(key: Vector2i) -> Array[Dictionary]:
 	var rows := _seeded_chunk(key)
 	# Filter after the seeded draws so existing deposits elsewhere keep their poses.
 	if host and host.lakeshore:
-		rows.assign(rows.filter(func(row): return not host.lakeshore.reserves(row.position) and (not host.processors or not host.processors.reserves(row.position))))
+		# Seeded positions still lie in their original cell here. Distant
+		# cells cannot overlap a camp reservation, even after the player has
+		# moved a machine. Only intersecting cells need point-level queries.
+		var cell := Rect2(Vector2(key) * CHUNK_METRES, Vector2.ONE * CHUNK_METRES)
+		if cell.intersects(host.lakeshore.reservation_bounds(), true):
+			rows.assign(rows.filter(func(row): return not host.lakeshore.reserves(row.position)))
+		if host.processors and host.processors.available and cell.intersects(host.processors.reservation_bounds(), true):
+			rows.assign(rows.filter(func(row): return not host.processors.reserves(row.position)))
 	for row in rows:
 		if river_positions.has(row.id): row.position = river_positions[row.id]
 	return rows

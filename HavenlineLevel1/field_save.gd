@@ -328,7 +328,9 @@ func disk_revision_changed() -> bool:
 	if not _safe():
 		return false
 	var path := directory.path_join(PRIMARY)
+	var lock_start := Time.get_ticks_usec()
 	_publish.lock()
+	preload("res://field_wait_trace.gd").finish(&"FieldSave.publish_lock", lock_start)
 	var changed := not revision.is_empty() and (not FileAccess.file_exists(path) or
 		(not _verified_file_sha.is_empty() and FileAccess.get_sha256(path) != _verified_file_sha))
 	_publish.unlock()
@@ -468,7 +470,9 @@ func _write_locked(inventory: Inventory) -> Error:
 	if error != OK:
 		DirAccess.remove_absolute(stage)
 		return error
+	var lock_start := Time.get_ticks_usec()
 	_publish.lock()
+	preload("res://field_wait_trace.gd").finish(&"FieldSave.publish_lock", lock_start)
 	if dir.file_exists(PRIMARY) != previous_primary or (previous_primary and FileAccess.get_sha256(path) != observed_sha):
 		error = ERR_BUSY
 	else:
@@ -603,7 +607,9 @@ class SaveScheduler extends RefCounted:
 		_worker_result = store.commit(copy)
 
 	func _finish() -> Dictionary:
+		var start := Time.get_ticks_usec()
 		WorkerThreadPool.wait_for_task_completion(task_id)
+		preload("res://field_wait_trace.gd").finish(&"SaveScheduler.wait_for_task_completion", start)
 		task_id = -1
 		_costs = {}
 		_state = {}

@@ -10,9 +10,13 @@ const SFX := "Field Effects"
 const NO_SOURCE := Vector3.INF
 const VOICES := 8
 const RESERVED := 2
+const ROUTES_PER_VOICE := 2
 # Keep the player's own approach sensor at full volume on either gate leaf.
 const GATE_NEAR := 3.5
 const GATE_AUDIBLE := 12.0
+const CUE_SCREEN_RADIUS := 6000.0
+const CUE_SCREEN_ATTENUATION := .01
+const CUE_PAN_STRENGTH := .72
 
 # [variation count, minimum interval, playback gain in dB, importance]
 # Tier 3 events can use the two reserved voices; routine Foley leaves them free.
@@ -57,7 +61,10 @@ const SETTINGS_PATH := "user://field-audio.cfg"
 
 var _bank: Dictionary = {}
 var _loops: Dictionary = {}
-var _voices: Array[AudioStreamPlayer2D] = []
+var _voices: Array[AudioStreamPlayer] = []
+var _voice_pans: Array[AudioEffectPanner] = []
+var _active_voice: Array[int] = []
+var _pending_voices: Array[int] = []
 var _starts: Array[float] = []
 var _importance: Array[int] = []
 var _last: Dictionary = {}
@@ -104,14 +111,18 @@ func _ready() -> void:
 				return
 			variants.append(clip)
 		_bank[cue] = variants
-	for i in VOICES:
-		var voice := AudioStreamPlayer2D.new()
-		voice.bus = SFX
-		voice.max_distance = 6000
-		voice.attenuation = .01
-		voice.panning_strength = .72
+	for i in VOICES * ROUTES_PER_VOICE:
+		var voice := AudioStreamPlayer.new()
+		var bus_name := "Field Voice %d" % i
+		_make_bus(bus_name, SFX)
+		var pan := AudioEffectPanner.new()
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(bus_name), pan)
+		voice.bus = bus_name
 		add_child(voice)
 		_voices.append(voice)
+		_voice_pans.append(pan)
+	for i in VOICES:
+		_active_voice.append(i * ROUTES_PER_VOICE)
 		_starts.append(-100.0)
 		_importance.append(-1)
 	for key: String in LOOP_NAMES:
@@ -124,8 +135,10 @@ func _ready() -> void:
 		loop.loop_end = roundi(track.get_length()*track.mix_rate)
 		var player := AudioStreamPlayer.new()
 		player.stream = loop
-		player.bus = AMBIENCE if key in ["wind","fire","conveyor_motor"] else MUSIC
-		player.volume_db = -80.0
+		var bus_name := "Field Stem " + key
+		_make_bus(bus_name, AMBIENCE if key in ["wind","fire","conveyor_motor"] else MUSIC)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus_name), -80.0)
+		player.bus = bus_name
 		add_child(player)
 		_loops[key] = player
 	# One transport start keeps every arranged stem on the same 96-BPM beat grid.
@@ -184,8 +197,12 @@ func _sync_silence() -> void:
 	for player: AudioStreamPlayer in _loops.values():
 		player.stream_paused = silent
 	if silent:
-		for voice in _voices:
-			voice.stop()
+		_stop_voices()
+
+func _stop_voices() -> void:
+	_pending_voices.clear()
+	for voice in _voices:
+		voice.stop()
 
 func set_listener_position(world_position: Vector3) -> void:
 	_listener = world_position
@@ -198,6 +215,21 @@ func set_hearth_proximity(gain: float) -> void:
 
 func set_music_state(value: String) -> void:
 	if value in ["field","camp","threat"]: _state = value
+
+func loop_gain_db(key: String) -> float:
+	var player: AudioStreamPlayer = _loops[key]
+	return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(player.bus))
+
+func _physics_process(_dt: float) -> void:
+	if _pending_voices.is_empty(): return
+	if _muted or not _focused or get_tree().paused:
+		_pending_voices.clear()
+		return
+	# Spatial cues have always begun on a physics tick. Leave the route fixed
+	# for the lifetime of each playback to avoid the 4.7.2 mixer bus-data race.
+	for slot in _pending_voices:
+		_voices[_active_voice[slot]].play()
+	_pending_voices.clear()
 
 func _process(dt: float) -> void:
 	if not _ready_to_play: return
@@ -222,14 +254,17 @@ func _process(dt: float) -> void:
 	}
 	for key: String in LOOP_NAMES:
 		var player: AudioStreamPlayer = _loops[key]
-		var gain := lerpf(db_to_linear(player.volume_db),db_to_linear(target[key]),1.0-exp(-dt*3.4))
-		player.volume_db = linear_to_db(maxf(.0001,gain))
+		var index := AudioServer.get_bus_index(player.bus)
+		var gain := lerpf(db_to_linear(AudioServer.get_bus_volume_db(index)),db_to_linear(target[key]),1.0-exp(-dt*3.4))
+		# A bus fader updates a gain directly. Updating a playing stream's gain
+		# replaces the mixer routing data that the audio thread may be reading.
+		AudioServer.set_bus_volume_db(index,linear_to_db(maxf(.0001,gain)))
 
 func _available_voice(priority: int) -> int:
 	var slots := VOICES if priority >= 3 else VOICES-RESERVED
 	var best := -1
 	for i in range(slots):
-		if not _voices[i].playing: return i
+		if not _voices[_active_voice[i]].playing and not _pending_voices.has(i): return i
 		if _importance[i] > priority: continue
 		if best == -1 or _importance[i] < _importance[best] or (_importance[i] == _importance[best] and _starts[i] < _starts[best]):
 			best = i
@@ -257,7 +292,15 @@ func emit_event(requested: String, world_position := NO_SOURCE) -> bool:
 	if _clock-float(_last.get(cue,-100.0)) < float(params[1]): return false
 	var slot := _available_voice(int(params[3]))
 	if slot < 0: return false
-	var voice := _voices[slot]
+	if not _pending_voices.has(slot):
+		# Godot fades out stopped playbacks in the mixer. The other route
+		# leaves that tail at its original gain and pan when a cue steals a slot.
+		var previous := _active_voice[slot]
+		_voices[previous].stop()
+		_active_voice[slot] = slot * ROUTES_PER_VOICE + (previous + 1) % ROUTES_PER_VOICE
+		_pending_voices.append(slot)
+	var route := _active_voice[slot]
+	var voice := _voices[route]
 	var serial := int(_counts.get(cue,0))
 	var variants: Array = _bank[cue]
 	voice.stream = variants[serial % variants.size()]
@@ -266,9 +309,14 @@ func emit_event(requested: String, world_position := NO_SOURCE) -> bool:
 	var screen := get_viewport().get_visible_rect().size
 	var camera := get_viewport().get_camera_3d()
 	var lateral := delta.dot(camera.global_basis.x) if camera else delta.x
-	voice.position = screen*.5 + Vector2(clampf(lateral/12.0,-.75,.75)*screen.x*.5,0)
-	voice.volume_db = float(params[2])+gate_gain_db-minf(28.0,maxf(0,distance-5.0)*.65)
-	voice.play()
+	var screen_fraction := clampf(lateral/12.0,-.75,.75)*.5
+	var pan_strength := float(ProjectSettings.get_setting("audio/general/2d_panning_strength", .5))
+	_voice_pans[route].pan = clampf(screen_fraction*CUE_PAN_STRENGTH*pan_strength,-1.0,1.0)
+	var screen_gain := pow(maxf(0.0,1.0-absf(screen_fraction*screen.x)/CUE_SCREEN_RADIUS),CUE_SCREEN_ATTENUATION)
+	var cue_gain_db := float(params[2])+gate_gain_db-minf(28.0,maxf(0,distance-5.0)*.65)
+	# Imported cues are mono. The bus panner starts from unity in each ear,
+	# so halve the input to reproduce AudioStreamPlayer2D's center gain.
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(voice.bus),cue_gain_db+linear_to_db(screen_gain*.5))
 	_last[cue] = _clock
 	_counts[cue] = serial+1
 	_starts[slot] = _clock
@@ -280,8 +328,8 @@ func emit_event(requested: String, world_position := NO_SOURCE) -> bool:
 
 func stop_playback() -> void:
 	_ready_to_play = false
+	_stop_voices()
 	for voice in _voices:
-		voice.stop()
 		voice.stream = null
 	for player: AudioStreamPlayer in _loops.values():
 		player.stop()

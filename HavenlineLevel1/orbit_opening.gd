@@ -37,7 +37,11 @@ func _ready() -> void:
 	# Keep hits on the visible native rock surface, including after depletion reduces its size.
 	var rock_part: MeshInstance3D = resource_rock._mesh
 	resource_rock.attach_bank_body()
-	surfaces[resource_rock] = [rock_part, rock_part.mesh.generate_triangle_mesh()]
+	var bank_surface := rock_part.mesh.generate_triangle_mesh()
+	surfaces[resource_rock] = [rock_part, bank_surface]
+	# The bank is in reach on the opening route. Build its exact sweep index
+	# alongside the collider so the first pickaxe swing only queries it.
+	character_kit.prepare_sweep(bank_surface)
 	opening_hud.show_status(0, "Approach a resource to gather.")
 	tree_button.hide()
 	add_child(graphics)

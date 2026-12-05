@@ -75,6 +75,4 @@ static func drain_field_audio(tree: SceneTree, field: Node) -> void:
 	var warmup = field.get_node_or_null("BootWarmup")
 	if warmup:
 		warmup.set_process(false)
-		for path: String in warmup.pending:
-			ResourceLoader.load_threaded_get(path)
-		warmup.pending.clear()
+		warmup.drain_pending()

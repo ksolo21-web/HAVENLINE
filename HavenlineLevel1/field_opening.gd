@@ -84,6 +84,8 @@ var closing: = false
 var camp_active: = false
 var reveal_countdown: = -1.0
 var boot_warmup: FieldArt.Warmup
+var hud_refresh_pending := false
+var hud_danger := false
 var flash: ColorRect
 var player_wardrobe = preload("res://field_player_wardrobe.gd").new()
 var roster_action = preload("res://field_roster_action.gd").new()
@@ -164,6 +166,7 @@ func move_actor(input: Vector2, dt: float) -> float:
 		var wish: = right * heading.x + near * heading.y
 		for gate in gates:
 			wish = gate.passage_heading(actor.global_position, wish)
+		encounters.prepare_gate_passage()
 		heading = Vector2(wish.dot(right), wish.dot(near))
 
 
@@ -176,11 +179,54 @@ func move_actor(input: Vector2, dt: float) -> float:
 		carried_units += count
 	return gait_motor.step(self, heading, dt, smoothstep(0.0, 12.0, float(carried_units)))
 
+# A kinematic recovery query after a discontinuity can visit the 6,386-face
+# starter bank even when the new capsule and its entire motion miss the bank.
+# Keep the exact triangle test for nearby banks and for slides/recovery.
+var bank_motion := PhysicsTestMotionParameters3D.new()
+
+func _slide_field_actor() -> void:
+	var capsule := actor_collider.shape as CapsuleShape3D
+	if not capsule or actor.get_slide_collision_count() or rocks.is_empty():
+		actor.move_and_slide()
+		return
+	var dt := actor.get_physics_process_delta_time() if Engine.is_in_physics_frame() else actor.get_process_delta_time()
+	var extent := Vector3(capsule.radius, capsule.height * .5, capsule.radius)
+	var start: AABB = actor_collider.global_transform * AABB(-extent, extent * 2.)
+	var motion: Vector3 = actor.velocity * dt
+	var path := start.merge(AABB(start.position + motion, start.size)).grow(actor.safe_margin + .01)
+	var distant: Array[PhysicsBody3D] = []
+	var ids: Array[RID] = []
+	for rock in rocks:
+		var bank: StaticBody3D = rock.bank_body
+		if not bank or bank.collision_layer == 0: continue
+		var surface: MeshInstance3D = rock._mesh
+		if path.intersects(surface.global_transform * surface.mesh.get_aabb()): continue
+		distant.append(bank)
+		ids.append(bank.get_rid())
+	if not distant.is_empty():
+		bank_motion.from = actor.global_transform
+		bank_motion.motion = motion
+		bank_motion.margin = actor.safe_margin
+		bank_motion.recovery_as_collision = true
+		bank_motion.exclude_bodies = ids
+		# A wall, moving body or recovery can redirect the capsule beyond the
+		# linear bounds. In that case use the unfiltered original solver.
+		if not PhysicsServer3D.body_test_motion(actor.get_rid(), bank_motion):
+			var existing := actor.get_collision_exceptions()
+			for bank in distant:
+				if not existing.has(bank): actor.add_collision_exception_with(bank)
+			actor.move_and_slide()
+			for bank in distant:
+				if not existing.has(bank): actor.remove_collision_exception_with(bank)
+			return
+	actor.move_and_slide()
+
 func install_opening_hearth_visual(_vessel_root: Node3D) -> void :
 
 	pass
 
 func _ready() -> void :
+	gait_motor.slide_body = _slide_field_actor
 	graphics.field_presets = true
 	super ()
 	character_kit.locomotion.use_field_run()
@@ -889,6 +935,11 @@ func toggle_nearest_gate() -> void :
 
 	pass
 
+func _process(_dt: float) -> void:
+	if hud_refresh_pending and not closing:
+		hud_refresh_pending = false
+		_refresh_hud_field(hud_danger)
+
 func _physics_process(dt: float) -> void :
 	playground_reset_time = maxf(0.0, playground_reset_time - dt)
 	if not field_ready: return
@@ -913,7 +964,7 @@ func _physics_process(dt: float) -> void :
 		context.reset()
 		roster_action.reset(self)
 		if owl: owl.advance(dt)
-		if not persist_blocked: settlement_loop.advance_unattended(dt)
+		if not persist_blocked: settlement_loop.advance_unattended(dt, true)
 		var fall: = smoothstep(0.0, 0.44, 1.05 - reset_time)
 		hero_model.rotation.z = - recoil_side * 1.43 * fall
 		hero_model.rotation.x = - 0.2 * fall
@@ -983,7 +1034,7 @@ func _physics_process(dt: float) -> void :
 			reveal_countdown = -1.0
 			_apply_hearth(true, true)
 			_event("reveal", Vector3.ZERO)
-	settlement_loop.advance(dt)
+	settlement_loop.advance(dt, true)
 	depot.advance_refinery(dt)
 	if not fuel_salvage.advance(dt): _step_character_motion(dt)
 	sound.set_hearth_proximity(clampf(1.0 - actor.global_position.distance_to(field_env.hearth_footprint.global_position) / 7.0, 0.0, 1.0) if camp_active else 0.0)
@@ -991,7 +1042,10 @@ func _physics_process(dt: float) -> void :
 	if current_music != music:
 		current_music = music
 		sound.set_music_state(music)
-	_refresh_hud_field(danger)
+	# The hint, counter and threat labels only need the latest tick before
+	# display. Keep them out of movement, encounter and production timing.
+	hud_danger = danger
+	hud_refresh_pending = true
 
 func present_character_contact(action: StringName, target: Vector3) -> void :
 	if player_wardrobe.number == 1 and not snow_truck.mounted and reset_time <= 0.0 and not persist_blocked:

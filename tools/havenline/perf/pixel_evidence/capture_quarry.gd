@@ -1,0 +1,160 @@
+extends SceneTree
+## Replay the registered Round 3 quarry captures using the live field.
+
+const Profile := preload("res://opening_save.gd")
+const Session := preload("res://tests/lifecycle_test_profile.gd")
+const Field := preload("res://field_opening.tscn")
+const SEED := 113001
+const WALK_FINGER := 5
+
+var field
+var directory := ""
+var shots := {}
+var failures: Array[String] = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
+		push_error(message)
+
+
+func _wait_ticks(count: int) -> void:
+	for tick in count:
+		await physics_frame
+
+
+func _touch(index: int, at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = at
+	event.pressed = pressed
+	root.push_input(event, true)
+
+
+func _drag(index: int, from: Vector2, to: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = to
+	event.relative = to - from
+	event.screen_relative = event.relative
+	root.push_input(event, true)
+
+
+func _pinch() -> void:
+	var center := root.get_visible_rect().get_center()
+	var first := center - Vector2(47.0, 0.0)
+	var second := center + Vector2(47.0, 0.0)
+	var spread := second + Vector2(94.0, 0.0)
+	_touch(0, first, true)
+	_touch(1, second, true)
+	_drag(1, second, spread)
+	_touch(0, first, false)
+	_touch(1, spread, false)
+	_check(is_equal_approx(float(field.camera.size), 6.5), "Two-finger spread reached 2× zoom")
+	_check(int(field.touch_id) < 0, "Pinch released the movement stick")
+
+
+func _draw_frame() -> void:
+	await process_frame
+	RenderingServer.force_draw(false)
+
+
+func _save_quarry(label: String) -> void:
+	await _draw_frame()
+	var frame := root.get_texture().get_image()
+	_check(frame != null and not frame.is_empty(), "Captured native " + label)
+	if frame and not frame.is_empty():
+		_check(frame.save_png(directory.path_join(label + ".png")) == OK, "Saved " + label)
+	shots[label] = {
+		"time": field.simulation_time,
+		"actor": str(field.actor.global_transform),
+		"camera": str(field.camera.global_transform),
+		"orthographic_size": field.camera.size,
+		"visible_stick": field.touch_id,
+	}
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var revision := ""
+	for arg: String in args:
+		if arg.begins_with("--capture-dir="): directory = arg.trim_prefix("--capture-dir=")
+		if arg.begins_with("--revision="): revision = arg.trim_prefix("--revision=")
+	if directory.is_empty() or revision.is_empty() or not Profile.new().configure(args) \
+			or DisplayServer.get_name() == "headless":
+		push_error("The quarry capture requires a display, output directory and guarded disposable profile")
+		quit(2)
+		return
+
+	seed(SEED)
+	Engine.physics_ticks_per_second = 60
+	field = Field.instantiate()
+	root.add_child(field)
+	current_scene = field
+	field.encounters.rng.seed = SEED
+	for wolf in field.enemies.duplicate(): field.encounters._remove(wolf)
+	field.encounters.launch(false)
+	_check(field.field_ready and not field.persist_blocked and field.player_character() == 1,
+		"Booted a disposable C1 opening")
+	_check(root.size == Vector2i(984, 1092), "Registered half-resolution Fold7 inner viewport")
+	_check(is_equal_approx(float(field.camera.size), 13.0), "Opening camera uses size 13.0")
+	for frame in 14: await RenderingServer.frame_post_draw
+
+	# Match the original visual review's rendered checkpoints and touch route
+	# before staging the quarry position from the Ultra inner profile.
+	RenderingServer.render_loop_enabled = false
+	for wolf in field.enemies.duplicate(): field.encounters._remove(wolf)
+	field.encounters.remaining = 120.0
+	await _draw_frame()
+	var start: Vector3 = field.actor.global_position
+	var stick := root.get_visible_rect().size * Vector2(0.16, 0.72)
+	_touch(WALK_FINGER, stick, true)
+	_drag(WALK_FINGER, stick, stick + Vector2(82.0, 0.0))
+	await _wait_ticks(15)
+	await _draw_frame()
+	_touch(WALK_FINGER, stick, false)
+	await _wait_ticks(18)
+	await _draw_frame()
+	var movement := start.distance_to(field.actor.global_position)
+	_check(movement > 0.15 and int(field.touch_id) < 0, "Normal movement and release registered")
+	_pinch()
+	await _draw_frame()
+
+	field.set_zoom_ratio(1.0)
+	var quarry := Vector3(-4.75, 0.0, 3.0)
+	field.actor.global_position = quarry
+	field.actor.velocity = Vector3.ZERO
+	field.previous_dry_position = quarry
+	field.actor.rotation.y = -PI * 0.5
+	field.camera.global_position = quarry + field.camera_follow_offset
+	await _wait_ticks(8)
+	await _save_quarry("quarry-normal")
+	_pinch()
+	await _save_quarry("quarry-pinch")
+
+	var receipt := {
+		"revision": revision,
+		"renderer": RenderingServer.get_video_adapter_name(),
+		"viewport": [root.size.x, root.size.y],
+		"preset": field.graphics.preset_name(),
+		"seed": SEED,
+		"movement_m": movement,
+		"shots": shots,
+		"failures": failures,
+	}
+	var file := FileAccess.open(directory.path_join("receipt.json"), FileAccess.WRITE)
+	if not file:
+		push_error("Could not write quarry receipt")
+		quit(1)
+		return
+	file.store_string(JSON.stringify(receipt, "  ") + "\n")
+	file.close()
+	field.set_physics_process(false)
+	RenderingServer.render_loop_enabled = true
+	await Session.drain_field_audio(self, field)
+	quit(int(not failures.is_empty()))
