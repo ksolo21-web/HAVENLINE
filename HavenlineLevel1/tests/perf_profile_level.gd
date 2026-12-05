@@ -22,6 +22,135 @@ const MONITORS := {
 	"static_peak_bytes": Performance.MEMORY_STATIC_MAX,
 }
 
+# Read-only observation of the ordinary engine (no debugger). Physics is
+# bracketed by the scene's physics signal and the following physics/process
+# signal. Process includes drawing through frame_post_draw. Engine TIME_*
+# monitors below remain the source of the normal gate's full-engine peaks.
+class FrameTrace extends RefCounted:
+	var rows: Array[Dictionary] = []
+	var field
+	var areas: Array[Area3D] = []
+	var physics_start := 0
+	# Linux exposes task CPU time and runnable-queue delay through schedstat.
+	# Reading the main thread here separates waiting for CPU from executing.
+	var sched: FileAccess
+	var step_sched := PackedInt64Array()
+	var cpu_us := 0
+	var wait_us := 0
+	var process_start := 0
+	var step_us: Array[int] = []
+	var physics_nodes := 0
+	var physics_meshes := 0
+	var area_events := 0
+	var warmed := 0
+	var initial_objects := 0
+	var previous_chunk := Vector2i.ZERO
+
+	func observe_area(area: Area3D) -> void:
+		areas.append(area)
+		area.area_entered.connect(on_overlap)
+		area.body_entered.connect(on_overlap)
+
+	func on_overlap(_other: Node3D) -> void:
+		area_events += 1
+
+	func on_node(node: Node) -> void:
+		if node is Area3D: observe_area(node)
+		if Engine.is_in_physics_frame():
+			physics_nodes += 1
+			if node is MeshInstance3D: physics_meshes += 1
+
+	func scheduler_sample() -> PackedInt64Array:
+		if not sched: return PackedInt64Array()
+		sched.seek(0)
+		var values := sched.get_buffer(128).get_string_from_ascii().strip_edges().split(" ", false)
+		if values.size() < 2: return PackedInt64Array()
+		return PackedInt64Array([values[0].to_int(), values[1].to_int()])
+
+	func end_step(now: int) -> void:
+		if not physics_start: return
+		step_us.append(now - physics_start)
+		var end := scheduler_sample()
+		if end.size() == 2 and step_sched.size() == 2:
+			cpu_us += (end[0] - step_sched[0]) / 1000
+			wait_us += (end[1] - step_sched[1]) / 1000
+
+	func physics_begin() -> void:
+		var now := Time.get_ticks_usec()
+		end_step(now)
+		step_sched = scheduler_sample()
+		physics_start = now
+
+	func process_begin() -> void:
+		process_start = Time.get_ticks_usec()
+		end_step(process_start)
+		physics_start = 0
+
+	func record(index: int, action: String) -> void:
+		var now := Time.get_ticks_usec()
+		var overlaps := 0
+		for area in areas:
+			if is_instance_valid(area) and area.monitoring and area.is_inside_tree():
+				overlaps += area.get_overlapping_bodies().size() + area.get_overlapping_areas().size()
+		var warmer = field.get_node_or_null("BootWarmup")
+		var loaded: int = warmer.warmed.size() if warmer else 0
+		var objects := int(Performance.get_monitor(Performance.OBJECT_COUNT))
+		var chunk: Vector2i = field.world_landscape.center_chunk
+		rows.append({"frame":index, "route_action":action,
+			"physics_ms":float(step_us.max())/1000. if not step_us.is_empty() else 0.,
+			"physics_thread_cpu_ms":cpu_us/1000. if step_sched.size()==2 else null,
+			"physics_thread_runqueue_ms":wait_us/1000. if step_sched.size()==2 else null,
+			"physics_steps":step_us.size(), "physics_step_us":step_us,
+			"process_ms":(now-process_start)/1000.,
+			"engine_physics_monitor_ms":Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.,
+			"engine_process_monitor_ms":Performance.get_monitor(Performance.TIME_PROCESS)*1000.,
+			"active_bodies":Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS),
+			"collision_pairs":Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS),
+			"area_overlaps":overlaps, "area_enter_events":area_events,
+			"navigation_agents":Performance.get_monitor(Performance.NAVIGATION_AGENT_COUNT),
+			"navigation_map_iteration":NavigationServer3D.map_get_iteration_id(field.get_world_3d().navigation_map),
+			"active_enemies":field.enemies.size(), "live_rocks":field.rocks.size(), "live_trees":field.trees.size(),
+			"player_x":field.actor.global_position.x, "player_z":field.actor.global_position.z,
+			"chunk_center_changed":chunk != previous_chunk, "chunk_x":chunk.x, "chunk_z":chunk.y,
+			"warm_entries_added":loaded-warmed, "pending_art_loads":warmer.pending.size() if warmer else 0,
+			"nodes_added_in_physics":physics_nodes, "meshes_added_in_physics":physics_meshes,
+			"object_count_delta":objects-initial_objects, "static_bytes":Performance.get_monitor(Performance.MEMORY_STATIC)})
+		previous_chunk = chunk
+		warmed = loaded
+		initial_objects = objects
+		step_us = []
+		cpu_us = 0
+		wait_us = 0
+		physics_nodes = 0
+		physics_meshes = 0
+		area_events = 0
+
+var trace := FrameTrace.new()
+
+func start_trace() -> void:
+	trace.field = field
+	if OS.get_name() == "Linux" and FileAccess.file_exists("/proc/thread-self/schedstat"):
+		trace.sched = FileAccess.open("/proc/thread-self/schedstat", FileAccess.READ)
+	var warmer = field.get_node_or_null("BootWarmup")
+	trace.warmed = warmer.warmed.size() if warmer else 0
+	trace.previous_chunk = field.world_landscape.center_chunk
+	trace.initial_objects = int(Performance.get_monitor(Performance.OBJECT_COUNT))
+	for area in field.find_children("*", "Area3D", true, false): trace.observe_area(area)
+	node_added.connect(trace.on_node)
+	physics_frame.connect(trace.physics_begin)
+	process_frame.connect(trace.process_begin)
+
+func finish_trace(result: Dictionary) -> void:
+	var ranked := trace.rows.duplicate()
+	ranked.sort_custom(func(a,b): return a.physics_ms > b.physics_ms)
+	result.frame_timing_source = "SceneTree physics_frame to process_frame (per-step max), process_frame to frame_post_draw; engine monitors are rolling maxima. Allocation and GC event counts unavailable."
+	result.frame_trace = trace.rows
+	result.top_physics_frames = ranked.slice(0,10)
+	node_added.disconnect(trace.on_node)
+	physics_frame.disconnect(trace.physics_begin)
+	process_frame.disconnect(trace.process_begin)
+	trace.field = null
+
 var field
 var ordinal: int
 var route := {}
@@ -179,6 +308,7 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 		"moving_flight_draws":0, "active_queue_draws":0
 	}
 	var tracking_dispatch := false
+	start_trace()
 	var previous := Time.get_ticks_usec()
 	for frame in DRAWN_FRAMES:
 		if frame==5:
@@ -205,6 +335,7 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 			counter.advance(.1)
 			if is_instance_valid(visitor): proof.customer_travel_m=maxf(proof.customer_travel_m,guest_start.distance_to(visitor.global_position))
 		await RenderingServer.frame_post_draw
+		trace.record(frame, "camera" if frame == 5 else "paid-camp")
 		if not counter.queue.is_empty(): proof.active_queue_draws+=1
 		if tracking_dispatch and journal.line_load[proof.lane]==1 and float(journal.line_progress[proof.lane])>0.0:
 			proof.moving_flight_draws+=1
@@ -229,6 +360,7 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 	var result := {"scenario":"paid-camp","ordinal":ordinal,"preset":field.graphics.preset_name(),
 		"width":root.size.x,"height":root.size.y,"renderer":RenderingServer.get_video_adapter_name(),
 		"seed":fixed_seed,"route":route,"evidence":proof,"metrics":peaks,"rendered_frames":DRAWN_FRAMES}
+	finish_trace(result)
 	print("PERF_SAMPLE ",JSON.stringify(result))
 	var valid: bool = not false in route.values() and peaks.draw_calls>0 and peaks.primitives>0 and not field.persist_blocked
 	if not valid:
@@ -292,6 +424,7 @@ func run() -> void:
 	first_position = field.actor.global_position
 	var previous_mine: float = field.resource_rock.get_meta(field.context.LAST_GATHER_HIT, -INF)
 	var camera_start: Vector3 = field.camera.global_position
+	start_trace()
 	var previous := Time.get_ticks_usec()
 	for frame in FRAMES:
 		match frame:
@@ -319,6 +452,7 @@ func run() -> void:
 				route.camera = (camera_start.distance_to(field.camera.global_position) > .02
 					and not is_equal_approx(old_size, field.camera.size))
 		await RenderingServer.frame_post_draw
+		trace.record(frame, {0:"walk",8:"chop",16:"mine",24:"payment",32:"automation",40:"raid",48:"zoom"}.get(frame, "advance"))
 		var now := Time.get_ticks_usec()
 		intervals.append(float(now - previous) / 1000.)
 		previous = now
@@ -333,6 +467,7 @@ func run() -> void:
 	var result := {"ordinal":ordinal, "preset":field.graphics.preset_name(), "width":root.size.x,
 		"height":root.size.y, "renderer":RenderingServer.get_video_adapter_name(), "seed":fixed_seed,
 		"route":route, "metrics":peaks, "rendered_frames":FRAMES}
+	finish_trace(result)
 	print("PERF_SAMPLE ", JSON.stringify(result))
 	var valid := route.has_all(["walk","chop","mine","carry","payment","camera","counter","conveyor","raid"])
 	valid = valid and not false in route.values() and peaks.draw_calls > 0 and peaks.primitives > 0

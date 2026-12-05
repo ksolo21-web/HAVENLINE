@@ -212,6 +212,15 @@ func _rect(kind:String,radius:float) -> Rect2:
 	var c:Vector3=machines[kind].global_position
 	return Rect2(rect.position+Vector2(c.x,c.z),rect.size).grow(radius)
 
+func reservation_bounds() -> Rect2:
+	var bounds := Rect2()
+	for kind: String in APRONS:
+		var apron := apron_position(kind)
+		var access := Rect2(Vector2(apron.x, apron.z), Vector2.ZERO).grow(ACCESS_RADIUS)
+		var station := _rect(kind, .35).merge(access)
+		bounds = station if not bounds.has_area() else bounds.merge(station)
+	return bounds
+
 func reserves(at:Vector3) -> bool:
 	if not available: return false
 	var p:=Vector2(at.x,at.z)

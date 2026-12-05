@@ -179,11 +179,54 @@ func move_actor(input: Vector2, dt: float) -> float:
 		carried_units += count
 	return gait_motor.step(self, heading, dt, smoothstep(0.0, 12.0, float(carried_units)))
 
+# A kinematic recovery query after a discontinuity can visit the 6,386-face
+# starter bank even when the new capsule and its entire motion miss the bank.
+# Keep the exact triangle test for nearby banks and for slides/recovery.
+var bank_motion := PhysicsTestMotionParameters3D.new()
+
+func _slide_field_actor() -> void:
+	var capsule := actor_collider.shape as CapsuleShape3D
+	if not capsule or actor.get_slide_collision_count() or rocks.is_empty():
+		actor.move_and_slide()
+		return
+	var dt := actor.get_physics_process_delta_time() if Engine.is_in_physics_frame() else actor.get_process_delta_time()
+	var extent := Vector3(capsule.radius, capsule.height * .5, capsule.radius)
+	var start: AABB = actor_collider.global_transform * AABB(-extent, extent * 2.)
+	var motion: Vector3 = actor.velocity * dt
+	var path := start.merge(AABB(start.position + motion, start.size)).grow(actor.safe_margin + .01)
+	var distant: Array[PhysicsBody3D] = []
+	var ids: Array[RID] = []
+	for rock in rocks:
+		var bank: StaticBody3D = rock.bank_body
+		if not bank or bank.collision_layer == 0: continue
+		var surface: MeshInstance3D = rock._mesh
+		if path.intersects(surface.global_transform * surface.mesh.get_aabb()): continue
+		distant.append(bank)
+		ids.append(bank.get_rid())
+	if not distant.is_empty():
+		bank_motion.from = actor.global_transform
+		bank_motion.motion = motion
+		bank_motion.margin = actor.safe_margin
+		bank_motion.recovery_as_collision = true
+		bank_motion.exclude_bodies = ids
+		# A wall, moving body or recovery can redirect the capsule beyond the
+		# linear bounds. In that case use the unfiltered original solver.
+		if not PhysicsServer3D.body_test_motion(actor.get_rid(), bank_motion):
+			var existing := actor.get_collision_exceptions()
+			for bank in distant:
+				if not existing.has(bank): actor.add_collision_exception_with(bank)
+			actor.move_and_slide()
+			for bank in distant:
+				if not existing.has(bank): actor.remove_collision_exception_with(bank)
+			return
+	actor.move_and_slide()
+
 func install_opening_hearth_visual(_vessel_root: Node3D) -> void :
 
 	pass
 
 func _ready() -> void :
+	gait_motor.slide_body = _slide_field_actor
 	graphics.field_presets = true
 	super ()
 	character_kit.locomotion.use_field_run()

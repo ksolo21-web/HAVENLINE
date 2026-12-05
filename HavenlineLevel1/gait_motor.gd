@@ -903,6 +903,8 @@ func _settle_support() -> void:
 				support_step_serial += 1
 
 
+var slide_body: Callable
+
 func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_grade := Vector2.ZERO) -> float:
 	ground_grade = surface_grade.limit_length(.25) if surface_grade.is_finite() else Vector2.ZERO
 	var body: CharacterBody3D = world.actor
@@ -1007,7 +1009,8 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		field_turn_lean = lerpf(field_turn_lean, lean_target, 1. - exp(-15. * dt))
 	body.rotation.y = next_heading
 	body.velocity = forward * speed
-	body.move_and_slide()
+	if slide_body.is_valid(): slide_body.call()
+	else: body.move_and_slide()
 	world.constrain_private_snow_travel()
 	var traveled := (body.global_position - start).slide(Vector3.UP)
 	# A wall or the edge of the map can shorten a stride. Drive the gait from that result.

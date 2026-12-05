@@ -45,7 +45,13 @@ class Scenario:
     marked: bool = True
 
 
+# Seed 259 also exercises the mixer regression seen in the original soak.
+# The pre-seeding east-gate failure did not record its random state.
+GATE_SEEDS = (1, 2, 3, 7, 11, 17, 23, 31, 37, 47, 59, 71, 89, 101, 127, 149,
+              173, 197, 223, 251, 259, 277, 307, 337, 367, 397, 431, 463, 499, 2001, 2237, 2500)
+
 SCENARIOS = {
+    "tests/qa_gate_corner_controls.gd": [Scenario((f"--seed={seed}",)) for seed in GATE_SEEDS],
     "qa_field_auto_gates.gd": [Scenario()],
     "qa_field_survivor.gd": [Scenario()],
     "qa_field_purchase_scene.gd": [Scenario(("", "--native-resume-final"), marked=False),

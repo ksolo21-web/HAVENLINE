@@ -53,6 +53,12 @@ jobs:
           python3 tools/havenline/level1/run_level1_suites.py --shard "$SHARD/4" \
             --out level1-suite-results --json level1-suite-results/results.json \
             --junit level1-suite-results/junit.xml
+      - name: Verify 20 cold native tracks and tower loads
+        if: matrix.shard == 4
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri
+          python3 tools/havenline/level1/check_field_stress.py stream --out level1-suite-results/stream
       - name: Collect counts
         id: counts
         if: always()

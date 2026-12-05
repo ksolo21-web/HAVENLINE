@@ -155,6 +155,10 @@ func _footprint(radius:float) -> Rect2:
 	var at := guard.position if not guard.is_inside_tree() else guard.global_position
 	return Rect2(Vector2(at.x,at.z)+BODY.position,BODY.size).grow(radius)
 
+func reservation_bounds() -> Rect2:
+	var lake := bounds.grow(1.45)
+	return lake.merge(_footprint(maxf(.35, Reach.NEAR))) if available else lake
+
 func reserves(at:Vector3) -> bool:
 	var p := Vector2(at.x,at.z)
 	if available and (_footprint(.35).has_point(p) or at_cooker(at) or at_output(at)):
