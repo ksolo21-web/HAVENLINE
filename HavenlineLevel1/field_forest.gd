@@ -120,15 +120,18 @@ func _render_transform(row: Dictionary) -> Transform3D:
 	return local
 
 
+func _flush_proxy_updates() -> void:
+	for row: Dictionary in pending_proxy_updates.values():
+		_submit_proxy_transform(row)
+	pending_proxy_updates.clear()
+
 func update_render_window(camera: Camera3D) -> void:
 	if scan_requested:
 		scan_requested = false
 		_scan_sources()
 	# Harvesting changes simulation immediately. Do the color/depth uploads
 	# together on the display pass so physics never submits MultiMesh data.
-	for row: Dictionary in pending_proxy_updates.values():
-		_submit_proxy_transform(row)
-	pending_proxy_updates.clear()
+	_flush_proxy_updates()
 	if render_batches.is_empty(): return
 	var pose := camera.global_transform
 	var viewport_size := camera.get_viewport().get_visible_rect().size
@@ -255,6 +258,8 @@ func advance(dt: float, defer_streaming := false) -> void :
 		scan_requested = true
 	else:
 		_scan_sources()
+		# Explicit scans also serve cameras that paused the display callback.
+		_flush_proxy_updates()
 
 
 func _scan_sources() -> void:
