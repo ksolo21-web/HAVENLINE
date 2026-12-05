@@ -91,8 +91,22 @@ func travel(stage:int, g, side:float,sign_x:float, spec:Array, filmmable:bool)->
 	samples.append({"stage":stage,"gate":g.gate_id,"from":int(side),"sign":int(sign_x),"style":spec[3],"crossed":crossed,"ticks":tick_index+1,"advance":snappedf(progress,.01),"still":max_still,"held":max_hold,"peak_step":snappedf(peak_step,.001),"seam_step":snappedf(seam_step,.001),"solid_crossings":solid_crossings,"reset_seen":reset_seen,"stationary_obstacles":stationary_obstacles.keys(),"lateral_at_plane":snappedf(first.x,.01) if first.is_finite() else null,"end":str(g.to_local(field.actor.position))})
 
 func run()->void:
+	var encounter_seed := 1
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--seed="):
+			encounter_seed = arg.trim_prefix("--seed=").to_int()
+	seed(encounter_seed)
 	field=load("res://field_opening.tscn").instantiate()
 	root.add_child(field);camera=field.camera
+	# The opening scene starts a randomly seeded pack in _ready. Recreate
+	# it before the first tick so the entire route can replay a given seed.
+	var encounters = field.encounters
+	for wolf in field.enemies.duplicate():
+		encounters._remove(wolf)
+	encounters.rng.seed = encounter_seed
+	encounters.serial = 0
+	encounters.wave = 0
+	encounters.launch(false)
 	origin=root.get_visible_rect().size*Vector2(.30,.72)
 	for i in 4:await physics_frame
 	if OS.get_environment("HL_GATE_LOADED") == "1":

@@ -122,10 +122,22 @@ jobs:
           sparse-checkout: |
             HavenlineLevel1
             tools/havenline/perf
-      - name: Stage candidate and previous revision
+      - name: Check out the pre-scale L09 reference
+        if: matrix.route.ordinal == 9 && matrix.screen == 'inner'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          ref: 82543a1574187c63b8ed306d11817699add444ef
+          path: .perf-pre-scale
+          sparse-checkout: HavenlineLevel1
+      - name: Stage candidate and performance references
         run: |
           set -euo pipefail
-          for project in "$PWD/.perf-base/HavenlineLevel1" "$PWD/HavenlineLevel1"; do
+          projects=("$PWD/.perf-base/HavenlineLevel1" "$PWD/HavenlineLevel1")
+          if test -d "$PWD/.perf-pre-scale/HavenlineLevel1"; then
+            projects+=("$PWD/.perf-pre-scale/HavenlineLevel1")
+          fi
+          for project in "${projects[@]}"; do
             profile_home=$(mktemp -d)
             isolated=(env -i "PATH=$PATH" "HOME=$profile_home" "XDG_CONFIG_HOME=$profile_home/config" "XDG_DATA_HOME=$profile_home/data" "XDG_CACHE_HOME=$profile_home/cache")
             "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
@@ -190,6 +202,13 @@ jobs:
             done
             exit "$status"
           fi
+      - name: Record one same-worker round on the pre-scale reference
+        if: ${{ !cancelled() && matrix.route.ordinal == 9 && matrix.screen == 'inner' }}
+        run: |
+          python3 tools/havenline/perf/run_level_profiles.py \
+            --project "$PWD/.perf-pre-scale/HavenlineLevel1" --script "$PWD/HavenlineLevel1/tests/perf_profile_level.gd" \
+            --ordinal "$ORDINAL" --scenario "$SCENARIO" --preset "$PRESET" --screen "$SCREEN" \
+            --repeats 3 --measure --output perf-pre-scale
       - name: Summarize measurements
         if: always()
         run: |
@@ -212,6 +231,7 @@ jobs:
             perf-reviewed-budget/perf-report.md
             perf-reviewed-budget.json
             perf-rounds/**/perf-report.json
+            perf-pre-scale/perf-report.json
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.compare.outputs.calibrating == 'true'

@@ -53,7 +53,8 @@ func install(world: Node3D, hud: Control) -> void:
 
 func on_node_added(node: Node) -> void:
 	# Boot warm specks already carry the exact High/Low material variants.
-	if node is MeshInstance3D and scene.is_ancestor_of(node) and not node.has_meta(&"warm_variant"):
+	if node is MeshInstance3D and scene.is_ancestor_of(node) \
+			and not node.has_meta(&"warm_variant") and not node.has_meta(&"orbit_contact_bounds"):
 		_configure_added_mesh.call_deferred(node.get_instance_id())
 
 func _configure_added_mesh(id: int) -> void:
@@ -76,7 +77,7 @@ func filtered(source: Material) -> Material:
 	return copy
 
 func configure_mesh(geometry: MeshInstance3D) -> void:
-	if not is_instance_valid(geometry) or geometry.mesh == null:
+	if not is_instance_valid(geometry) or geometry.mesh == null or geometry.has_meta(&"orbit_contact_bounds"):
 		return
 	if geometry.material_override:
 		geometry.material_override = filtered(geometry.material_override)
