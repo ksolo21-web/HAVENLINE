@@ -372,13 +372,15 @@ class Warmup extends Node3D:
 				_note_meshes(entry[0])
 				if entry[2]: _art().give(entry[0])
 				elif is_instance_valid(entry[0]): entry[0].queue_free()
-		# Warm skinned portraits on Ultra and High before a resumed camp needs them.
+		# The first counter view can show both the skinned customer and their
+		# order card. Warm both on the selected preset before service starts.
 		if not customer_queue.is_empty():
-			if world.graphics.preset == world.graphics.Preset.LOW:
-				customer_queue.clear()
-			else:
-				var visitor: Node3D = world.counter.make_customer.call(customer_queue.pop_front())
-				if visitor: _show(visitor, camera, false, VARIANT_WARM_FRAMES)
+			var visitor: Node3D = world.counter.make_customer.call(customer_queue.pop_front())
+			if visitor:
+				var order: Node3D = world.counter._order_request(visitor)
+				var basket := order.get_node("OrderBasket") as Label3D
+				basket.text = "35"
+				_show(visitor, camera, false, VARIANT_WARM_FRAMES)
 		# Spread the harvest material variants across render frames.
 		if not cutaway_queue.is_empty():
 			# A cutaway already drawn on Low needs no second Low stand-in.
