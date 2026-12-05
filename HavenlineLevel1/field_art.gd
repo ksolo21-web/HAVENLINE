@@ -22,6 +22,11 @@ const GROUND_WIDTHS := {"wood": WIDTHS.wood, "stone": WIDTHS.stone, "meat": WIDT
 static var source_bounds := {}
 static var source_scenes := {}
 
+static func can_stream_materials() -> bool:
+	# Godot 4.7's dummy renderer allocates shader and material RIDs without
+	# locks. Headless still loads the same art, on the main thread (#124183).
+	return DisplayServer.get_name() != "headless"
+
 static func unit_extents(kind: String) -> Vector3:
 	if kind == "crude_oil": return Vector3(.31, .36, .31)
 	if not source_bounds.has(kind):
@@ -318,12 +323,43 @@ class Warmup extends Node3D:
 					cutaway_queue.append_array(crown)
 					needs_crown_warm = false
 
-	func _request_streams() -> void:
+	func _warm_next(camera: Camera3D) -> bool:
+		if not _art().can_stream_materials():
+			if queue.is_empty(): return false
+			var path: String = queue.pop_front()
+			return _show_loaded_art(path, ResourceLoader.load(path), camera)
 		# Start after loose art and leave worker capacity for the live field.
 		while pending.size() < MAX_PENDING_STREAMS and not queue.is_empty():
 			var path: String = queue.pop_front()
 			if ResourceLoader.load_threaded_request(path, "", false) == OK:
 				pending.append(path)
+		for path in pending.duplicate():
+			var status := ResourceLoader.load_threaded_get_status(path)
+			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
+			pending.erase(path)
+			var res := ResourceLoader.load_threaded_get(path)
+			if status == ResourceLoader.THREAD_LOAD_LOADED and _show_loaded_art(path, res, camera):
+				return true
+		return false
+
+	func _show_loaded_art(path: String, res: Resource, camera: Camera3D) -> bool:
+		if res and keeps_resident(path): resident[path] = res
+		var node: Node3D
+		if res is PackedScene:
+			node = (res as PackedScene).instantiate() as Node3D
+		elif res is Mesh:
+			var mesh := MeshInstance3D.new()
+			mesh.mesh = res
+			node = mesh
+		if not node: return false
+		# A single Compatibility draw primes the multisampled path.
+		var frames := WARM_FRAMES
+		if get_viewport().msaa_3d != Viewport.MSAA_DISABLED \
+				and RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			frames = VARIANT_WARM_FRAMES
+		_show(node, camera, false, frames)
+		warmed.append(path)
+		return true
 
 	func _process(_dt: float) -> void:
 		if finished: return
@@ -384,32 +420,8 @@ class Warmup extends Node3D:
 			warmed_break = true
 			_warm_break_materials(camera)
 			budget -= 1
-		if budget > 0 and not queue.is_empty() and warmed.size() >= PATHS.size():
-			_request_streams()
-		for path in pending.duplicate():
-			if budget <= 0: break
-			var status := ResourceLoader.load_threaded_get_status(path)
-			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
-			pending.erase(path)
-			var res := ResourceLoader.load_threaded_get(path)
-			if status != ResourceLoader.THREAD_LOAD_LOADED: continue
-			if res and keeps_resident(path): resident[path] = res
-			var node: Node3D
-			if res is PackedScene:
-				node = (res as PackedScene).instantiate() as Node3D
-			elif res is Mesh:
-				var m := MeshInstance3D.new()
-				m.mesh = res
-				node = m
-			if node:
-				# A single Compatibility draw primes the multisampled path.
-				var frames := WARM_FRAMES
-				if get_viewport().msaa_3d != Viewport.MSAA_DISABLED \
-						and RenderingServer.get_current_rendering_method() == "gl_compatibility":
-					frames = VARIANT_WARM_FRAMES
-				_show(node, camera, false, frames)
-				warmed.append(path)
-				budget -= 1
+		if budget > 0 and warmed.size() >= PATHS.size() and (not queue.is_empty() or not pending.is_empty()):
+			_warm_next(camera)
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
 			if not camp_art_started:
 				if showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty():
