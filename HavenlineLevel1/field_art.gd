@@ -391,8 +391,8 @@ class Warmup extends Node3D:
 			var status := ResourceLoader.load_threaded_get_status(path)
 			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
 			pending.erase(path)
-			if status != ResourceLoader.THREAD_LOAD_LOADED: continue
 			var res := ResourceLoader.load_threaded_get(path)
+			if status != ResourceLoader.THREAD_LOAD_LOADED: continue
 			if res and keeps_resident(path): resident[path] = res
 			var node: Node3D
 			if res is PackedScene:
@@ -607,6 +607,11 @@ class Warmup extends Node3D:
 		return speck
 
 	func _exit_tree() -> void:
+		# Each successful request owns a loader token. Finish those requests
+		# while the renderer is alive, even when the field closes mid-warmup.
+		for path: String in pending:
+			ResourceLoader.load_threaded_get(path)
+		pending.clear()
 		for job: Array in low_queue:
 			if job[0] is Node: job[0].free()
 		low_queue.clear()

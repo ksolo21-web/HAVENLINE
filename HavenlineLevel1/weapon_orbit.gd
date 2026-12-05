@@ -365,7 +365,13 @@ func finish_turn() -> void:
 		hit_this_turn.clear()
 
 static func contact_bounds(part: MeshInstance3D) -> AABB:
-	return part.get_meta(&"orbit_contact_bounds", part.mesh.get_aabb())
+	if part.has_meta(&"orbit_contact_bounds"):
+		return part.get_meta(&"orbit_contact_bounds")
+	return part.mesh.get_aabb()
+
+func prepare_sweep(mesh: TriangleMesh) -> void:
+	if not sweep_cache.has(mesh):
+		sweep_cache[mesh] = Sweep.new(mesh)
 
 
 func _spoke_contact(mesh: TriangleMesh, part: MeshInstance3D, local: Transform3D, points: PackedVector3Array) -> Vector3:
@@ -381,8 +387,7 @@ func _spoke_contact(mesh: TriangleMesh, part: MeshInstance3D, local: Transform3D
 			if (pair[0] as Vector3).is_equal_approx(pair[1]): continue
 			var edge := mesh.intersect_segment(pair[0],pair[1])
 			if not edge.is_empty(): return edge.position
-		if not sweep_cache.has(mesh):
-			sweep_cache[mesh] = Sweep.new(mesh)
+		prepare_sweep(mesh)
 		var cut = sweep_cache[mesh]
 		var hit: Vector3 = cut.triangle_contact(a,b,c)
 		if not hit.is_finite(): hit = cut.triangle_contact(a,c,d)

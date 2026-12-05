@@ -175,6 +175,7 @@ func _remove(wolf: Wolf) -> void:
 	world.surfaces.erase(wolf)
 	world.enemies.erase(wolf)
 	wolf.active=false
+	wolf.clear_gate_passage()
 	wolf.hide()
 	wolf.remove_from_group("swirl_hostiles")
 	wolf.queue_free()
@@ -184,14 +185,25 @@ func _gate_flank(wolf: Wolf, runner: Vector3) -> Vector3:
 	if wolf.global_position.distance_squared_to(runner) > 16.0:
 		return Vector3.ZERO
 	for gate in world.gates:
-		if not gate.active or gate.angle < PI * .25:
-			continue
+		if not gate.active or gate.breached: continue
 		var player_at: Vector3 = gate.to_local(runner)
+		# Diagonal approaches are committed by passage_heading before the
+		# player reaches the aperture or the leaves are halfway open.
+		var approaching: bool = gate.approach_side != 0.0
+		var in_open_passage: bool = gate.angle >= PI * .25 and absf(player_at.x) <= gate.HALF_SPAN + world.layout.actor_radius
+		if not (approaching or in_open_passage) or absf(player_at.z) > gate.APPROACH_DEPTH + .15:
+			continue
 		var wolf_at: Vector3 = gate.to_local(wolf.global_position)
-		if absf(player_at.x) <= gate.HALF_SPAN + world.layout.actor_radius and absf(player_at.z) <= gate.APPROACH_DEPTH:
-			if absf(wolf_at.x) <= gate.HALF_SPAN + wolf.sanctuary_margin() and absf(wolf_at.z) <= gate.APPROACH_DEPTH + wolf.sanctuary_margin():
-				return gate.global_basis.x.normalized()
+		var margin := wolf.sanctuary_margin()
+		if absf(wolf_at.x) <= gate.HALF_SPAN + margin and absf(wolf_at.z) <= gate.APPROACH_DEPTH + margin:
+			return gate.global_basis.x.normalized()
 	return Vector3.ZERO
+
+func prepare_gate_passage() -> void:
+	var runner: CharacterBody3D = world.actor
+	for wolf: Wolf in world.enemies:
+		if not wolf.raid_member and wolf.active and wolf.hp > 0:
+			wolf.update_gate_passage(runner, _gate_flank(wolf, runner.global_position))
 
 func advance(dt: float) -> bool:
 	var pos: Vector3 = world.actor.position
@@ -215,8 +227,7 @@ func advance(dt: float) -> bool:
 			continue
 		var prev: String=wolf.state
 		var allowed := _ambient_target(wolf, not hero_safe)
-		var gate_axis := _gate_flank(wolf,pos) if wolf.aim_role == "player" else Vector3.ZERO
-		wolf.advance(dt,can_walk.bind(wolf),allowed,_steer,gate_axis)
+		wolf.advance(dt,can_walk.bind(wolf),allowed,_steer)
 		_observe_transition(wolf, prev)
 		# Guard is the one-tick handoff out of stagger/recovery during an ongoing pursuit.
 		var engaged_guard: bool = wolf.state == "guard" and wolf.pursuing and allowed

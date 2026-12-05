@@ -166,12 +166,22 @@ func run():
 		c.force_update_transform()
 		await process_frame
 		plate("Eastern-watchtower-detail")
+	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self, game)
+	# Close on the same turn as a real warmup request, before _process can
+	# collect the result. The scene must still release the loader's request.
+	var warmer = game.boot_warmup
+	var teardown_asset := "res://assets/field_world/tower_launcher.glb"
+	if warmer.pending.is_empty():
+		warmer.queue.push_front(teardown_asset)
+		warmer._request_streams()
+	var pending: Array[String] = warmer.pending.duplicate()
+	game.free()
+	for i in 5: await process_frame
+	record("field teardown consumes outstanding art requests", not pending.is_empty() and pending.all(
+		func(path: String): return ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE))
 	results.checks=checks
 	var ok:=not checks.values().has(false);results.pass=ok
 	print("TRACK_TOWER ",JSON.stringify(results))
 	if not save_dir.is_empty():
 		var f:=FileAccess.open(save_dir.path_join("regression.json"),FileAccess.WRITE);f.store_string(JSON.stringify(results,"  "))
-	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self, game)
-	game.queue_free()
-	for i in 5:await process_frame
 	quit(0 if ok else 1)
