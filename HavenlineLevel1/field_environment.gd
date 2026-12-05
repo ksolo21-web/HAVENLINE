@@ -594,15 +594,20 @@ var grove_shaders := {}
 func _grove_paint(source: BaseMaterial3D) -> Material:
 	if grove_paints.has(source): return grove_paints[source]
 	grove_paints[source] = source
-	if not source.normal_enabled or not source.normal_texture or not source.albedo_texture \
+	if source.uv1_scale != Vector3.ONE or source.uv1_offset != Vector3.ZERO \
+			or source.uv2_scale != Vector3.ONE or source.uv2_offset != Vector3.ZERO \
+			or source.cull_mode != BaseMaterial3D.CULL_BACK \
+			or source.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
+			or not source.normal_enabled or not source.normal_texture or not source.albedo_texture \
 			or source.roughness_texture or source.metallic_texture \
 			or source.texture_filter != BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
 		return source
 	var start := Time.get_ticks_usec()
 	var image := source.normal_texture.get_image()
 	preload("res://field_wait_trace.gd").finish(&"Forest.normal_texture.get_image", start)
-	if not image: return source
-	if image.is_compressed() and image.decompress() != OK: return source
+	# Only literal three/four-channel normal images are eligible. A two-channel
+	# normal (including BC5/RGTC_RG) reconstructs Z in the source shader.
+	if not image or image.get_format() not in [Image.FORMAT_RGB8, Image.FORMAT_RGBA8]: return source
 	var normal := image.get_pixel(0, 0)
 	var uniform_image := Image.create_empty(image.get_width(), image.get_height(), false, image.get_format())
 	uniform_image.fill(normal)

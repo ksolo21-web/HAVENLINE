@@ -35,6 +35,8 @@ static func mesh_for(source: Mesh) -> ArrayMesh:
 	var surface_lods: Array[Dictionary] = []
 	var thresholds := {}
 	for surface in source.get_surface_count():
+		var material := source.surface_get_material(surface)
+		var reuse := material != null and material.has_meta(&"grove_source")
 		var arrays := source.surface_get_arrays(surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -44,6 +46,10 @@ static func mesh_for(source: Mesh) -> ArrayMesh:
 		remap.resize(points.size())
 		for i in points.size():
 			var point := points[i]
+			if not reuse:
+				remap[i] = vertices.size()
+				vertices.append(point)
+				continue
 			if not position_index.has(point):
 				position_index[point] = vertices.size()
 				vertices.append(point)
