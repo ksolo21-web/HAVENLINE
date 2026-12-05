@@ -98,7 +98,7 @@ func read_field()->Dictionary:
   var loops:Dictionary={}
   for name in mixer._loops:
    var sound:AudioStreamPlayer=mixer._loops[name]
-   loops[name]=[sound.playing,snappedf(sound.volume_db,.01)]
+   loops[name]=[sound.playing,snappedf(mixer.loop_gain_db(name),.01)]
   st["music"]={"state":mixer._state,"stems":loops}
  if field.carry:
   var items:={}
@@ -294,7 +294,10 @@ func observe_audio()->void:
   if stream_id!=String(mix_states.get(id,"")):
    mix_states[id]=stream_id
    if not stream_id.is_empty():
-    event("audio_stream",{"path":stream_id,"bus":String(node.bus),"gain_db":float(node.volume_db),"player":str(node.get_path())})
+    var gain_db:float=node.volume_db
+    if node.get_parent()==mixer:
+     gain_db+=AudioServer.get_bus_volume_db(AudioServer.get_bus_index(node.bus))
+    event("audio_stream",{"path":stream_id,"bus":String(node.bus),"gain_db":gain_db,"player":str(node.get_path())})
 
 func run()->void:
  var shots:=OS.get_environment("FIELD_QA_STILLS")
