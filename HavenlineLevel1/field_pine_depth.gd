@@ -29,6 +29,7 @@ static func add_to(grove: MultiMeshInstance3D, depth_mesh: ArrayMesh,
 
 static func mesh_for(source: Mesh) -> ArrayMesh:
 	var vertices := PackedVector3Array()
+	var position_index := {}
 	var base_indices := PackedInt32Array()
 	var surface_indices: Array[PackedInt32Array] = []
 	var surface_lods: Array[Dictionary] = []
@@ -37,9 +38,17 @@ static func mesh_for(source: Mesh) -> ArrayMesh:
 		var arrays := source.surface_get_arrays(surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		var first := vertices.size()
-		vertices.append_array(points)
-		for i in indices.size(): indices[i] += first
+		# UV and normal seams have no inputs in either position-only pass.
+		# Keep the original triangle order, including in every shadow LOD.
+		var remap := PackedInt32Array()
+		remap.resize(points.size())
+		for i in points.size():
+			var point := points[i]
+			if not position_index.has(point):
+				position_index[point] = vertices.size()
+				vertices.append(point)
+			remap[i] = position_index[point]
+		for i in indices.size(): indices[i] = remap[indices[i]]
 		base_indices.append_array(indices)
 		surface_indices.append(indices)
 
@@ -54,7 +63,7 @@ static func mesh_for(source: Mesh) -> ArrayMesh:
 			var lod_indices := PackedInt32Array()
 			for offset in range(0, bytes.size(), stride):
 				var index := bytes.decode_u16(offset) if stride == 2 else bytes.decode_u32(offset)
-				lod_indices.append(first + index)
+				lod_indices.append(remap[index])
 			levels[edge_length] = lod_indices
 			thresholds[edge_length] = true
 		surface_lods.append(levels)

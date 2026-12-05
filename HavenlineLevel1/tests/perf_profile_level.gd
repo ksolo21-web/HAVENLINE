@@ -45,6 +45,7 @@ class FrameTrace extends RefCounted:
 	var warmed := 0
 	var initial_objects := 0
 	var previous_chunk := Vector2i.ZERO
+	var waits: Array = []
 
 	func observe_area(area: Area3D) -> void:
 		areas.append(area)
@@ -96,7 +97,7 @@ class FrameTrace extends RefCounted:
 		var loaded: int = warmer.warmed.size() if warmer else 0
 		var objects := int(Performance.get_monitor(Performance.OBJECT_COUNT))
 		var chunk: Vector2i = field.world_landscape.center_chunk
-		rows.append({"frame":index, "route_action":action,
+		rows.append({"frame":index, "route_action":action, "sync_waits":waits.duplicate(),
 			"physics_ms":float(step_us.max())/1000. if not step_us.is_empty() else 0.,
 			"physics_thread_cpu_ms":cpu_us/1000. if step_sched.size()==2 else null,
 			"physics_thread_runqueue_ms":wait_us/1000. if step_sched.size()==2 else null,
@@ -115,6 +116,7 @@ class FrameTrace extends RefCounted:
 			"warm_entries_added":loaded-warmed, "pending_art_loads":warmer.pending.size() if warmer else 0,
 			"nodes_added_in_physics":physics_nodes, "meshes_added_in_physics":physics_meshes,
 			"object_count_delta":objects-initial_objects, "static_bytes":Performance.get_monitor(Performance.MEMORY_STATIC)})
+		waits.clear()
 		previous_chunk = chunk
 		warmed = loaded
 		initial_objects = objects
@@ -128,6 +130,7 @@ class FrameTrace extends RefCounted:
 var trace := FrameTrace.new()
 
 func start_trace() -> void:
+	Engine.set_meta(&"havenline_frame_waits", trace.waits)
 	trace.field = field
 	if OS.get_name() == "Linux" and FileAccess.file_exists("/proc/thread-self/schedstat"):
 		trace.sched = FileAccess.open("/proc/thread-self/schedstat", FileAccess.READ)
@@ -141,6 +144,7 @@ func start_trace() -> void:
 	process_frame.connect(trace.process_begin)
 
 func finish_trace(result: Dictionary) -> void:
+	Engine.remove_meta(&"havenline_frame_waits")
 	var ranked := trace.rows.duplicate()
 	ranked.sort_custom(func(a,b): return a.physics_ms > b.physics_ms)
 	result.frame_timing_source = "SceneTree physics_frame to process_frame (per-step max), process_frame to frame_post_draw; engine monitors are rolling maxima. Allocation and GC event counts unavailable."

@@ -32,6 +32,15 @@ func run() -> void:
 			config.set_value("accessibility", preference, true)
 		require(config.save("user://field-accessibility.cfg") == OK, "saved private accessibility preferences")
 	enter_field()
+	# Alpha and ordinary wolves yield different meat and take different hit
+	# counts. Seed the fresh opening before its first tick. The skipped child
+	# must exercise the pack restored from its real skip-at-boot save.
+	if variant != "skipped":
+		for wolf in game.enemies.duplicate(): game.encounters._remove(wolf)
+		game.encounters.rng.seed = 9 if variant == "skip-at-boot" else 2
+		game.encounters.serial = 0
+		game.encounters.wave = 0
+		game.encounters.launch(false)
 	if variant == "skip-at-boot":
 		await _skip_at_boot()
 	else:

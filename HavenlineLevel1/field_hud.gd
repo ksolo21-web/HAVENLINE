@@ -391,8 +391,27 @@ func _material_row(kinds: Array, finished: = false) -> HBoxContainer:
 			cells[kind] = cell
 	return group
 
+# Font atlases are sized for the actual canvas. Drawing a new raid/status
+# glyph can update a texture still in use by the previous GL frame. Prime
+# those glyphs at the current display scale before the first encounter.
+var glyph_canvas_scale := Vector2.ZERO
+
+func _draw() -> void:
+	if DisplayServer.get_name() == "headless": return
+	var scale_now := get_viewport().get_stretch_transform().basis_xform(Vector2.ONE)
+	if glyph_canvas_scale.is_equal_approx(scale_now): return
+	glyph_canvas_scale = scale_now
+	var item := RenderingServer.canvas_item_create()
+	var start := Time.get_ticks_usec()
+	const STATUS := "Wolves nearby Raid · South East gate in breached HP Repair Rebuild −0123456789:/"
+	for points in [16, 22, 24]:
+		TYPE.draw_string(item, Vector2.ZERO, STATUS, HORIZONTAL_ALIGNMENT_LEFT, -1, points)
+	RenderingServer.free_rid(item)
+	preload("res://field_wait_trace.gd").finish(&"FieldHUD.prime_status_atlas", start)
+
 func _ready() -> void :
 	super ()
+	get_viewport().size_changed.connect(queue_redraw)
 	stock.hide()
 	plate.name = "SurvivorStatus"
 	var hero_plate: = _skin(PAPER, Color("#bfbec1"), 13)

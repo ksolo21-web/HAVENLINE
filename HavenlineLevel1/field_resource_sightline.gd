@@ -88,7 +88,8 @@ func warm_opaque_cutaways(world: Node3D) -> Array[Array]:
 # variant. Warm both the standing surface and its actor cutaway with that atlas.
 func warm_bank_crown(world: Node3D, mesh: Mesh) -> Array[Array]:
 	for i in mesh.get_surface_count():
-		var material := mesh.surface_get_material(i) as BaseMaterial3D
+		var surface := mesh.surface_get_material(i)
+		var material := (surface.get_meta(&"grove_source") if surface and surface.has_meta(&"grove_source") else surface) as BaseMaterial3D
 		if not material or not material.has_meta(&"snow_pine_tinted") or material.emission_texture == null:
 			continue
 		var source := world.graphics.filtered(material) as BaseMaterial3D

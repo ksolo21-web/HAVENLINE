@@ -55,9 +55,15 @@ func _on_material_landed(_kind: String, destination: String) -> void:
 		if ResourceLoader.load_threaded_request(path, "ArrayMesh") != OK: return
 		fitted_pending.append(path)
 
+func _get_fitted_resource(path: String) -> Resource:
+	var start := Time.get_ticks_usec()
+	var resource := ResourceLoader.load_threaded_get(path)
+	Art.WaitTrace.finish(&"ConveyorNetwork.load_threaded_get", start)
+	return resource
+
 func _exit_tree() -> void:
 	for path: String in fitted_pending:
-		ResourceLoader.load_threaded_get(path)
+		_get_fitted_resource(path)
 	fitted_pending.clear()
 
 # The archive contains the exact output of the donor's original CPU bake. Loading
@@ -74,7 +80,7 @@ func _install_fitted_meshes() -> void:
 		var mesh: Resource
 		if fitted_pending.has(path):
 			fitted_pending.erase(path)
-			mesh = ResourceLoader.load_threaded_get(path)
+			mesh = _get_fitted_resource(path)
 		else:
 			mesh = ResourceLoader.load(path, "ArrayMesh")
 		if not mesh is ArrayMesh or not specs.has(entry): return

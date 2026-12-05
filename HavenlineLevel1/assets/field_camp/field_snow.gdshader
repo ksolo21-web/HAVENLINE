@@ -19,15 +19,20 @@ void fragment(){
 	vec2 p=field_xz;
 	float broad=snow_noise(p*.42)-.5;
 	float fine=snow_noise(p*7.8)-.5;
-	vec2 q=abs(p-court_center)-half_court+vec2(.32);
-	float edge=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.)-.32;
-	float boundary=edge+.045*broad;
-	float court=(1.-smoothstep(-.13,.02,boundary))*smoothstep(min(length(p)*.12,.79),min(length(p)*.12,.79)+.18,reveal);
-	vec3 snow=vec3(1.002,1.060,1.092)+broad*vec3(.032,.023,.012)+fine*.01;
-	vec3 packed=vec3(.95,.705,.57)+broad*vec3(.047,.038,.021)+fine*.016;
-	float amber=(1.-smoothstep(.04,.19,abs(reveal-min(length(p)*.12,.79)-.08)))*smoothstep(0.,.12,reveal)*(1.-smoothstep(.80,1.,reveal));
-	vec3 color=mix(snow,packed,court);
-	color=mix(color,vec3(.98,.69,.34),amber*court*.67);
+	vec3 color=vec3(1.002,1.060,1.092)+broad*vec3(.032,.023,.012)+fine*.01;
+	float court=0.;
+	// Before payment every sample is ordinary snow, including the center.
+	if (reveal > 0.) {
+		vec2 q=abs(p-court_center)-half_court+vec2(.32);
+		float edge=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.)-.32;
+		float boundary=edge+.045*broad;
+		float distance_fade=min(length(p)*.12,.79);
+		court=(1.-smoothstep(-.13,.02,boundary))*smoothstep(distance_fade,distance_fade+.18,reveal);
+		vec3 packed=vec3(.95,.705,.57)+broad*vec3(.047,.038,.021)+fine*.016;
+		float amber=(1.-smoothstep(.04,.19,abs(reveal-distance_fade-.08)))*smoothstep(0.,.12,reveal)*(1.-smoothstep(.80,1.,reveal));
+		color=mix(color,packed,court);
+		color=mix(color,vec3(.98,.69,.34),amber*court*.67);
+	}
 	ALBEDO=OUTPUT_IS_SRGB?color:pow(color,vec3(2.2));
 	EMISSION=mix(vec3(.052,.054,.058),vec3(.040,.026,.020),court);
 	ROUGHNESS=.94;

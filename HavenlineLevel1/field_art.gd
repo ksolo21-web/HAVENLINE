@@ -1,5 +1,7 @@
 extends RefCounted
 
+const WaitTrace = preload("res://field_wait_trace.gd")
+
 const PATHS := {
 	"fuel": "res://assets/fuel_salvage/field_canister.glb",
 	"fuel_donor": "res://assets/station_kit/cargo_crate.glb",
@@ -194,7 +196,6 @@ class Warmup extends Node3D:
 	const WARM_FRAMES := 3
 	const WARM_SCALE := .004
 	const MAX_INSTANCES_PER_FRAME := 1
-	const MAX_PENDING_STREAMS := 1
 	const BACKGROUND_WARM_CAMERA_TRAVEL := 0.04
 	const CROWD_VISIBILITY_END := 48.0
 	const CROWD_VISIBILITY_MARGIN := 4.0
@@ -203,6 +204,9 @@ class Warmup extends Node3D:
 	var world
 	var queue: Array[String] = []
 	var pending: Array[String] = []
+	# Observe completion on one process frame and consume that ticket on a
+	# later frame. Teardown always owns any unclaimed tickets.
+	var ready_frame := -1
 	var showing: Array = []
 	var finished := false
 	var warmed: Array[String] = []
@@ -328,19 +332,37 @@ class Warmup extends Node3D:
 			if queue.is_empty(): return false
 			var path: String = queue.pop_front()
 			return _show_loaded_art(path, ResourceLoader.load(path), camera)
-		# Start after loose art and leave worker capacity for the live field.
-		while pending.size() < MAX_PENDING_STREAMS and not queue.is_empty():
+		if pending.is_empty():
+			if queue.is_empty(): return false
 			var path: String = queue.pop_front()
-			if ResourceLoader.load_threaded_request(path, "", false) == OK:
-				pending.append(path)
-		for path in pending.duplicate():
+			var start := Time.get_ticks_usec()
+			var result := ResourceLoader.load_threaded_request(path, "", false)
+			WaitTrace.finish(&"Warmup.load_threaded_request", start)
+			if result == OK: pending.append(path)
+			return false
+		var path := pending[0]
+		if ready_frame < 0:
+			var start := Time.get_ticks_usec()
 			var status := ResourceLoader.load_threaded_get_status(path)
-			if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
-			pending.erase(path)
-			var res := ResourceLoader.load_threaded_get(path)
-			if status == ResourceLoader.THREAD_LOAD_LOADED and _show_loaded_art(path, res, camera):
-				return true
-		return false
+			WaitTrace.finish(&"Warmup.load_threaded_get_status", start)
+			if status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				ready_frame = Engine.get_process_frames()
+			return false
+		if Engine.get_process_frames() == ready_frame: return false
+		pending.pop_front()
+		ready_frame = -1
+		return _show_loaded_art(path, _get_requested_art(path), camera)
+
+	func _get_requested_art(path: String) -> Resource:
+		var start := Time.get_ticks_usec()
+		var resource := ResourceLoader.load_threaded_get(path)
+		WaitTrace.finish(&"Warmup.load_threaded_get", start)
+		return resource
+
+	func drain_pending() -> void:
+		for path: String in pending: _get_requested_art(path)
+		pending.clear()
+		ready_frame = -1
 
 	func _show_loaded_art(path: String, res: Resource, camera: Camera3D) -> bool:
 		if res and keeps_resident(path): resident[path] = res
@@ -623,9 +645,7 @@ class Warmup extends Node3D:
 	func _exit_tree() -> void:
 		# Each successful request owns a loader token. Finish those requests
 		# while the renderer is alive, even when the field closes mid-warmup.
-		for path: String in pending:
-			ResourceLoader.load_threaded_get(path)
-		pending.clear()
+		drain_pending()
 		for job: Array in low_queue:
 			if job[0] is Node: job[0].free()
 		low_queue.clear()

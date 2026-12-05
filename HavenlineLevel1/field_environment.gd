@@ -1,5 +1,6 @@
 extends Node3D
 const Finish = preload("res://field_finishes.gd")
+const GroveSurface = preload("res://assets/field_world/grove_surface.gdshader")
 const PineDepth = preload("res://field_pine_depth.gd")
 
 signal perimeter_changed
@@ -584,6 +585,54 @@ func canopy_ink(material: Material) -> Material:
 		canopy_materials[material] = shaded
 	return canopy_materials[material]
 
+# Static forest batches use three painted PBR surfaces. Their normal atlases
+# are constant across every texel. Preserve that exact tangent-space sample
+# and its strength, while omitting the absent metallic/roughness texture reads.
+var grove_paints := {}
+var grove_shaders := {}
+
+func _grove_paint(source: BaseMaterial3D) -> Material:
+	if grove_paints.has(source): return grove_paints[source]
+	grove_paints[source] = source
+	if not source.normal_enabled or not source.normal_texture or not source.albedo_texture \
+			or source.roughness_texture or source.metallic_texture \
+			or source.texture_filter != BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
+		return source
+	var start := Time.get_ticks_usec()
+	var image := source.normal_texture.get_image()
+	preload("res://field_wait_trace.gd").finish(&"Forest.normal_texture.get_image", start)
+	if not image: return source
+	if image.is_compressed() and image.decompress() != OK: return source
+	var normal := image.get_pixel(0, 0)
+	var uniform_image := Image.create_empty(image.get_width(), image.get_height(), false, image.get_format())
+	uniform_image.fill(normal)
+	if image.has_mipmaps(): uniform_image.generate_mipmaps()
+	if image.get_data() != uniform_image.get_data(): return source
+	var key := Vector2i(source.diffuse_mode, int(source.disable_receive_shadows))
+	if not grove_shaders.has(key):
+		var modes := "diffuse_lambert_wrap" if source.diffuse_mode == BaseMaterial3D.DIFFUSE_LAMBERT_WRAP else "diffuse_burley"
+		if source.disable_receive_shadows: modes += ", shadows_disabled"
+		var shader := Shader.new()
+		shader.code = GroveSurface.code.replace("diffuse_burley", modes)
+		grove_shaders[key] = shader
+	var paint := ShaderMaterial.new()
+	paint.shader = grove_shaders[key]
+	paint.set_shader_parameter("paint", source.albedo_texture)
+	paint.set_shader_parameter("tint", source.albedo_color)
+	paint.set_shader_parameter("vertex_paint", source.vertex_color_use_as_albedo)
+	paint.set_shader_parameter("metallic", source.metallic)
+	paint.set_shader_parameter("roughness", source.roughness)
+	paint.set_shader_parameter("specular", source.metallic_specular)
+	paint.set_shader_parameter("sampled_normal", Vector3(normal.r, normal.g, normal.b))
+	paint.set_shader_parameter("normal_depth", source.normal_scale)
+	paint.set_shader_parameter("emission_color", source.emission)
+	paint.set_shader_parameter("emission_energy", source.emission_energy_multiplier if source.emission_enabled else 0.0)
+	paint.set_shader_parameter("fill_mapped", source.emission_texture != null)
+	if source.emission_texture: paint.set_shader_parameter("snow_fill", source.emission_texture)
+	paint.set_meta(&"grove_source", source)
+	grove_paints[source] = paint
+	return paint
+
 func tint_canopy(node: Node3D) -> void :
 	var parts: Array[MeshInstance3D] = []
 	world.meshes(node, parts)
@@ -761,7 +810,9 @@ func install_woods() -> void :
 		for part in parts:
 			var lit_mesh := part.mesh.duplicate() as Mesh
 			for i in lit_mesh.get_surface_count():
-				lit_mesh.surface_set_material(i, canopy_ink(part.get_active_material(i)))
+				var paint := canopy_ink(part.get_active_material(i))
+				if depth_enabled and paint is BaseMaterial3D: paint = _grove_paint(paint)
+				lit_mesh.surface_set_material(i, paint)
 			var depth_mesh := PineDepth.mesh_for(lit_mesh) if depth_enabled else null
 			for is_backdrop: bool in [false, true]:
 				var placements := backdrop if is_backdrop else yard

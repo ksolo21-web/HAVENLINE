@@ -187,7 +187,10 @@ jobs:
           if ! test -f perf-results/perf-report.json; then exit 1; fi
           repeat=$(python3 tools/havenline/perf/report_world_scale_perf.py needs-rounds \
             perf-base-results/perf-report.json perf-results/perf-report.json perf-reviewed-budget.json)
-          if [[ "$repeat" == true ]]; then
+          # The mining route exceeded its process budget in all nine samples
+          # on Dec 5. Keep three measured rounds even when round one passes.
+          mining_route="$ORDINAL/$SCENARIO/$PRESET/$SCREEN"
+          if [[ "$repeat" == true || "$mining_route" == 1/opening/Ultra/inner ]]; then
             cell=(--ordinal "$ORDINAL" --scenario "$SCENARIO" --preset "$PRESET" --screen "$SCREEN" --repeats 3)
             # Switch order in round two, and use a fresh process and profile for each sample.
             python3 "$runner" --project HavenlineLevel1 --script "$probe" "${cell[@]}" --measure --output perf-rounds/2/head
