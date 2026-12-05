@@ -83,6 +83,7 @@ var original_auto_quit: = true
 var closing: = false
 var camp_active: = false
 var reveal_countdown: = -1.0
+var boot_warmup: FieldArt.Warmup
 var flash: ColorRect
 var player_wardrobe = preload("res://field_player_wardrobe.gd").new()
 var roster_action = preload("res://field_roster_action.gd").new()
@@ -335,9 +336,9 @@ func _ready() -> void :
 	add_child(world_landscape)
 	world_landscape.install.call_deferred(self)
 	# 0.10.8: compile materials and prime the drop pool during the boot frames.
-	var warmup: = FieldArt.Warmup.new()
-	add_child(warmup)
-	warmup.install(self)
+	boot_warmup = FieldArt.Warmup.new()
+	add_child(boot_warmup)
+	boot_warmup.install(self)
 	_apply_crowd_ranges.call_deferred()
 
 func _notification(what: int) -> void :
@@ -1263,6 +1264,7 @@ func _upgrade_sparks() -> void :
 
 func _apply_hearth(built: bool, animate: bool) -> void :
 	camp_active = built
+	if built and is_instance_valid(boot_warmup): boot_warmup.start_camp_art()
 	camp_built.process_mode = Node.PROCESS_MODE_INHERIT if built else Node.PROCESS_MODE_DISABLED
 	for body in camp_colliders:
 		body.collision_layer = 1 if built else 0

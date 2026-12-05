@@ -231,6 +231,7 @@ class Warmup extends Node3D:
 	var variants_shown := 0
 	var low_view: SubViewport
 	var previous_camera_origin := Vector3.INF
+	var camp_art_started := false
 	static func keeps_resident(path: String) -> bool:
 		return path.get_base_dir() in RESIDENT_DIRECTORIES
 
@@ -248,9 +249,8 @@ class Warmup extends Node3D:
 	func install(field) -> void:
 		world = field
 		name = "BootWarmup"
-		# Respect the vehicle pack's request window. Warming its models in
-		# World 1 would load and draw art the player cannot access here.
-		queue = warm_paths(field.snow_truck._needs_vehicle())
+		if world.camp_active:
+			start_camp_art()
 		if DisplayServer.get_name() != "headless":
 			cutaway_queue = world.field_env.resource_sightline.warm_opaque_cutaways(world)
 			if RenderingServer.get_current_rendering_method() == "gl_compatibility":
@@ -258,6 +258,15 @@ class Warmup extends Node3D:
 					customer_queue.assign(world.counter.CUSTOMER_PORTRAITS)
 				_queue_instance_samples.call_deferred()
 				_warm_field_visibility.call_deferred()
+
+	func start_camp_art() -> void:
+		if camp_art_started: return
+		camp_art_started = true
+		# Wait until the camp unlocks its workshops and storage. The opening
+		# already warms its visible materials, cutaways and loose resources.
+		queue = warm_paths(world.snow_truck._needs_vehicle())
+		finished = false
+		set_process(true)
 
 	# Prime the real camp and nearby terrain at startup in a small, private
 	# viewport. Match the live lighting, meshes and sampling so moving the
@@ -402,7 +411,11 @@ class Warmup extends Node3D:
 				warmed.append(path)
 				budget -= 1
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
-			if not variants_started:
+			if not camp_art_started:
+				if showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty():
+					finished = true
+					set_process(false)
+			elif not variants_started:
 				if showing.is_empty(): _start_variants()
 			elif not variant_queue.is_empty() or not low_queue.is_empty():
 				_show_variants(camera)
