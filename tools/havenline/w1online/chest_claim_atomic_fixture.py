@@ -69,6 +69,8 @@ def claim_bundle(db, level, view, request, catalog, *, stop_after=None):
         if conn.execute("select 1 from bundle where key=?", (key,)).fetchone():
             return key
         conn.execute("insert into bundle values (?,?)", (key, request))
+        if stop_after == -1:
+            raise RuntimeError("simulated interruption after receipt")
         for slot, line in enumerate(lines):
             conn.execute("insert into grant_line values (?,?,?)",
                          (key, slot, json.dumps(line, sort_keys=True, ensure_ascii=False)))
@@ -80,6 +82,11 @@ def claim_bundle(db, level, view, request, catalog, *, stop_after=None):
 def bundle_state(db):
     with closing(sqlite3.connect(db)) as conn:
         return conn.execute("select key,slot,payload from grant_line order by key,slot").fetchall()
+
+
+def bundle_receipts(db):
+    with closing(sqlite3.connect(db)) as conn:
+        return conn.execute("select key,request from bundle order by key").fetchall()
 
 
 def verify_full_bundles(chapters):
@@ -98,22 +105,29 @@ def verify_full_bundles(chapters):
                 insert into profile values (0);
             """)
         expected = []
-        for level, (key, lines) in catalog.items():
+        receipts = []
+        for level, (key, lines) in sorted(catalog.items()):
             first, second = ("level", "chapter") if level % 20 else ("chapter", "level")
             same(claim_bundle(db, level, first, f"early-{level}", catalog), None, "early bundle blocked")
             same(bundle_state(db), expected, "early bundle grants nothing")
+            same(bundle_receipts(db), receipts, "early bundle records no receipt")
             with closing(sqlite3.connect(db)) as conn, conn:
                 conn.execute("update profile set top_completed=?", (level,))
-            for slot in range(len(lines)):
+            for slot in range(-1, len(lines)):
                 try:
                     claim_bundle(db, level, first, f"abort-{level}-{slot}", catalog, stop_after=slot)
                 except RuntimeError as exc:
-                    same(str(exc), "simulated interruption", "injected stop after grant line")
+                    same(str(exc), "simulated interruption after receipt" if slot == -1
+                         else "simulated interruption", "injected stop after write")
                 else:
                     raise ValueError("interruption failed to fire")
                 same(bundle_state(db), expected, "partial bundle rolled back")
+                same(bundle_receipts(db), receipts, "receipt write also rolled back")
             same(claim_bundle(db, level, first, f"ok-{level}", catalog), key, "complete bundle")
+            receipts.append((key, f"ok-{level}"))
+            same(bundle_receipts(db), receipts, "first receipt persisted")
             same(claim_bundle(db, level, second, f"retry-{level}", catalog), key, "other view cold retry")
+            same(bundle_receipts(db), receipts, "retry did not replace or duplicate its receipt")
             expected.extend((key, slot, json.dumps(line, sort_keys=True, ensure_ascii=False))
                             for slot, line in enumerate(lines))
             same(bundle_state(db), expected, "exact projected reward slots")
@@ -127,7 +141,7 @@ def verify_full_bundles(chapters):
              ["guardian_dog", "owl"], "L20 dog coat is not another pet grant")
         later, = (line for line in decoded if line["kind"] == "later_world_token")
         same(later["usable_in_world1"], False, "L50 token remains later-world only")
-    print("PASS: 5 full chapter bundles, 23 interruption points; 15 free Gems and 2 pets exactly once.")
+    print("PASS: 5 full chapter bundles, 28 receipt/grant interruption points; 15 free Gems and 2 pets exactly once.")
 
 
 def verify(pack):
