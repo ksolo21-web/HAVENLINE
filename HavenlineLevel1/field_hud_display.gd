@@ -22,8 +22,9 @@ func read(window: Window) -> void:
 	safe = Rect2(DisplayServer.get_display_safe_area())
 	safe.position -= origin
 	cutouts.clear()
-	for cutout in DisplayServer.get_display_cutouts():
-		cutouts.append(Rect2(Vector2(cutout.position) - origin, cutout.size))
+	if safe.has_area():
+		for cutout in DisplayServer.get_display_cutouts():
+			cutouts.append(Rect2(Vector2(cutout.position) - origin, cutout.size))
 	if OS.has_feature("havenline_window_metrics"):
 		if bridge == null:
 			bridge = Engine.get_singleton("JavaClassWrapper").wrap("com.godot.game.HavenlineWindow")

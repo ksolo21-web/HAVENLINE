@@ -231,6 +231,7 @@ func _scale_display_font(control: Control) -> void:
 	control.set_meta(&"display_scaled_points", scaled)
 	if current != scaled:
 		control.add_theme_font_size_override("font_size", scaled)
+		if control == chapter or control == chapter_detail: reflow.call_deferred()
 
 func _process(delta: float) -> void:
 	if not OS.has_feature("mobile"): return
@@ -323,7 +324,7 @@ func _place_event_caption() -> void :
 
 		var area: = objective_caption.get_global_rect()
 		var text_size: = 17
-		while text_size > 12 and TYPE.get_string_size(event_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x > area.size.x:
+		while text_size > 12 and TYPE.get_string_size(event_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(text_size * applied_font_scale)).x > area.size.x:
 			text_size -= 1
 		event_caption.add_theme_font_size_override("font_size", text_size)
 		event_caption.position = area.position
@@ -844,34 +845,42 @@ func reflow() -> void :
 	var top: = safe.position
 	var right: = safe.end.x
 	var width: = safe.size.x
-	var hero_width: = 220.0
+	var hero_width := 220.0
+	var detail_y := 32.0
+	var health_y := 51.0
+	var extra_height := 0.0
+	if applied_font_scale > 1.0:
+		hero_width = maxf(hero_width, 88.0 + maxf(chapter.get_minimum_size().x, chapter_detail.get_minimum_size().x))
+		detail_y = maxf(detail_y, chapter.get_minimum_size().y + 3.0)
+		health_y = maxf(health_y, detail_y + chapter_detail.get_minimum_size().y + 2.0)
+		extra_height = maxf(0.0, health_y + health_text.get_minimum_size().y + 4.0 - 78.0)
 	plate.position = top
-	plate.size = Vector2(hero_width, 78.0)
+	plate.size = Vector2(hero_width, 78.0 + extra_height)
 	portrait.position = top + Vector2(5, 5)
 	portrait.size = Vector2(67, 67)
 	chapter.position = top + Vector2(78, 1)
 	chapter.size = chapter.get_minimum_size()
-	chapter_detail.position = top + Vector2(79, 32)
+	chapter_detail.position = top + Vector2(79, detail_y)
 	chapter_detail.size = chapter_detail.get_minimum_size()
-	health_text.position = top + Vector2(hero_width - 62.0, 51.0)
+	health_text.position = top + Vector2(hero_width - 62.0, health_y)
 	health_text.size = health_text.get_minimum_size()
 	for bar in [health_trail, health_bar]:
-		bar.position = top + Vector2(79, 62)
+		bar.position = top + Vector2(79, health_y + 11.0)
 		bar.size = Vector2(hero_width - 148, 7)
-	threat_text.position = top + Vector2(16, 83)
+	threat_text.position = top + Vector2(16, 83 + extra_height)
 	threat_chip.position = threat_text.position - Vector2(7, 1)
 	threat_chip.size = threat_text.get_minimum_size() + Vector2(14, 2)
 	threat_text.add_theme_color_override("font_color", Color("#ffddb0"))
 	threat_text.add_theme_color_override("font_outline_color", Color("#79363a"))
 	threat_text.add_theme_constant_override("outline_size", 0)
-	damage_text.position = top + Vector2(maxf(hero_width - 62.0, threat_chip.position.x - top.x + threat_chip.size.x + 8.0), 80.0)
+	damage_text.position = top + Vector2(maxf(hero_width - 62.0, threat_chip.position.x - top.x + threat_chip.size.x + 8.0), 80.0 + extra_height)
 	damage_text.add_theme_constant_override("outline_size", 0)
 	var map_node: = get_node_or_null("WorldMap")
 	if map_node: map_node.reflow()
 	var map_reserve: = maxf(96.0, min_touch_canvas())
 	if map_node: map_reserve = map_node.mini.size.x
 	var narrow: = width < 650.0 and map_node != null
-	var rail_y: = top.y + ((112.0 if nearby_threat or damage_text.visible else 83.0) if narrow else 0.0)
+	var rail_y: = top.y + ((112.0 if nearby_threat or damage_text.visible else 83.0) + extra_height if narrow else 0.0)
 	var resource_width: = maxf(120.0, width - (0.0 if narrow else hero_width) - map_reserve - 12.0)
 	var rail_right: = right - map_reserve - 7.0
 	var right_pane := hud_pane(safe, true)
@@ -937,7 +946,7 @@ func reflow() -> void :
 		card_height = maxf(48.0, prompt.size.y + 20.0)
 	if payment_track.visible: card_height += 6.0
 	var notice_offset: = 31.0 if nearby_threat or damage_text.visible else 0.0
-	var objective_y: = top.y + 89.0 + notice_offset
+	var objective_y: = top.y + 89.0 + extra_height + notice_offset
 	var base_height: = card_height
 	card_height += 27.0
 	objective_y = maxf(objective_y, resource_end + 6.0)

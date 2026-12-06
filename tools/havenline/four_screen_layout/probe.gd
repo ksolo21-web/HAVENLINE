@@ -61,6 +61,11 @@ func inspect(state: String) -> void:
 		else:
 			reserved.append(Rect2(0,(vp.size.y-band)/2,vp.size.x,band))
 	if spec.panel.ends_with("cover"): reserved.append(Rect2(0,0,vp.size.x,24.0*dp))
+	if float(spec.get("font_scale", 1.0)) > 1.0:
+		var plate := window_rect(hud.plate)
+		var title := window_rect(hud.chapter)
+		var detail := window_rect(hud.chapter_detail)
+		check("text_overflow", plate.encloses(title) and plate.encloses(detail) and title.end.y <= detail.position.y, state+"/scaled portrait plate")
 	var rows := []
 	for node in field.find_children("*","Control",true,false):
 		var c := node as Control
