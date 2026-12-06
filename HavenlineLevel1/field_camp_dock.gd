@@ -385,7 +385,7 @@ func refresh() -> void :
 	var target: = touch_height(safe)
 	var description_height: = 0.0 if description.is_empty() else 30.0 * description.split("\n").size() + 7.0
 	if description.length() > 45 and not description.contains("\n"): description_height += 24.0
-	var usable: = safe.size.y - target - 30.0 - maxf(63.0, target) - description_height
+	var usable: float = hud.dock_pane(safe).size.y - target - 30.0 - maxf(63.0, target) - description_height
 	var slots: = maxi(2, floori(usable / (maxf(57.0, target) + 5.0)))
 	if list.size() > slots:
 		var per_page: = slots - 1
@@ -559,6 +559,9 @@ func tracked_point() -> Vector3:
 	return node.global_position if is_instance_valid(node) else Vector3.INF
 
 func touch_height(safe: Rect2) -> float:
+	if hud.dock_pane(safe) != safe:
+		# The sheet and dock share the lower half of a horizontal fold.
+		return maxf(hud.min_touch_canvas(), 68.0)
 	return maxf(hud.min_touch_canvas(), 96.0 if safe.size.y > safe.size.x * 1.65 else 76.0)
 
 func reflow() -> void :
@@ -608,7 +611,11 @@ func reflow() -> void :
 	build_panel.size = Vector2(build_w, h - 6.0)
 	build_caption.position = Vector2(23, 0)
 	build_caption.size = build_panel.size - Vector2(23, 0)
-	build_icon.position = build_panel.size * 0.5 + Vector2(-36, -3)
+	var caption_points := build_caption.get_theme_font_size("font_size")
+	var extra_width := 0.0
+	if caption_points != 28:
+		extra_width = TYPE.get_string_size(build_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, caption_points).x - TYPE.get_string_size(build_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	build_icon.position = build_panel.size * 0.5 + Vector2(-36 - extra_width * 0.5, -3)
 	pack_button.size.y = target
 	if not sheet.visible:
 		hud._place_event_caption()
@@ -624,7 +631,7 @@ func reflow() -> void :
 		desc_height = maxf(desc_height, subtitle.get_minimum_size().y + 7.0)
 	var row_height: = maxf(57.0, target)
 	var height: = head_height + desc_height + commands.size() * (row_height + 5.0) + 14.0
-	height = minf(height, safe.size.y - target - 12.0)
+	height = minf(height, hud.dock_pane(safe).size.y - target - 12.0)
 	var left: = nav.position.x if tab != "Build" else build.position.x + build.size.x - panel_w
 	sheet.position = Vector2(clampf(left, pane.position.x, pane.end.x - panel_w), safe.end.y - target - height - 12.0)
 	sheet.size = Vector2(panel_w, height)

@@ -29,6 +29,7 @@ var compass_has_priority: = false
 const CAPTION_SIZE: = 27
 const COST_SIZE: = 22
 const PAD: = 15.0
+var font_scale := 1.0
 var heading: = ""
 var bearing: = ""
 var costs: Array[Dictionary] = []
@@ -102,7 +103,7 @@ func _reveal(value: float) -> void :
 
 
 func text_width(value: String, points: int) -> float:
-	return TYPE.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+	return TYPE.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(points * font_scale)).x
 
 
 func natural_width() -> float:
@@ -131,13 +132,13 @@ func art_width() -> float:
 func cost_positions(width: float) -> Array[Vector2]:
 	var positions: Array[Vector2] = []
 	var x: = 0.0
-	var y: = 39.0
+	var y: = 39.0 * font_scale
 	var available: = maxf(1.0, width - PAD * 2.0 - art_width())
 	for item in costs:
 		var cell_width: = 33.0 + text_width(item.amount, COST_SIZE) + 11.0
 		if x > 0.0 and x + cell_width > available:
 			x = 0.0
-			y += 29.0
+			y += 29.0 * font_scale
 		positions.append(Vector2(PAD + art_width() + x, y))
 		x += cell_width
 	return positions
@@ -145,8 +146,8 @@ func cost_positions(width: float) -> Array[Vector2]:
 
 func content_height(width: float) -> float:
 	var positions: = cost_positions(width)
-	var last_row: = positions[-1].y if not positions.is_empty() else 39.0
-	return last_row + 31.0 + (26.0 if not next_upgrade.is_empty() else 0.0)
+	var last_row: = positions[-1].y if not positions.is_empty() else 39.0 * font_scale
+	return last_row + 31.0 * font_scale + (26.0 if not next_upgrade.is_empty() else 0.0)
 
 
 func shows_bearing() -> bool:
@@ -169,14 +170,14 @@ func _draw() -> void :
 		draw_line(Vector2(72, 11), Vector2(72, height - 11), divider, 1.5, true)
 		text_x += 65.0
 	draw_string(
-		TYPE, Vector2(text_x, 33.0), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_SIZE, ink
+		TYPE, Vector2(text_x, 33.0 * font_scale), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(CAPTION_SIZE * font_scale), ink
 	)
 	var positions: = cost_positions(size.x)
 	for index in costs.size():
 		var item: Dictionary = costs[index]
 		var pos: = positions[index]
 		draw_texture_rect(icons[item.kind], Rect2(pos + Vector2(0, -2), Vector2(31, 28)), false)
-		draw_string(TYPE, pos + Vector2(33, 20), item.amount, HORIZONTAL_ALIGNMENT_LEFT, -1, COST_SIZE, secondary_ink)
+		draw_string(TYPE, pos + Vector2(33, 20), item.amount, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(COST_SIZE * font_scale), secondary_ink)
 
 	if not next_upgrade.is_empty():
 		draw_string(
@@ -185,7 +186,7 @@ func _draw() -> void :
 			"Next · " + next_upgrade, 
 			HORIZONTAL_ALIGNMENT_LEFT, 
 			-1, 
-			19, 
+			roundi(19 * font_scale),
 			secondary_ink
 		)
 	if shows_bearing():
@@ -197,7 +198,7 @@ func _draw() -> void :
 				bearing, 
 				HORIZONTAL_ALIGNMENT_LEFT, 
 				-1, 
-				19, 
+				roundi(19 * font_scale),
 				secondary_ink
 			)
 		else:
@@ -207,6 +208,6 @@ func _draw() -> void :
 				bearing, 
 				HORIZONTAL_ALIGNMENT_LEFT, 
 				-1, 
-				19, 
+				roundi(19 * font_scale),
 				secondary_ink
 			)

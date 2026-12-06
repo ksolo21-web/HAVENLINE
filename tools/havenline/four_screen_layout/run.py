@@ -9,7 +9,17 @@ from tempfile import TemporaryDirectory
 
 here = Path(__file__).resolve().parent
 project, cell = Path(sys.argv[1]).resolve(), sys.argv[2]
-w, h, dpi, _ = json.loads((here / "screens.json").read_text())[cell]
+screens = json.loads((here / "screens.json").read_text())
+if cell == "--panel":
+    panel = sys.argv[3]
+    cells = [name for name, spec in screens.items() if spec["panel"] == panel]
+    if not cells:
+        sys.exit(f"No cells configured for {panel}")
+    results = [subprocess.run([sys.executable, __file__, str(project), name]).returncode for name in cells]
+    sys.exit(int(any(results)))
+spec = screens[cell]
+w, h = spec["size"]
+dpi = spec["density"]
 out = here / "output" / cell
 out.mkdir(parents=True, exist_ok=True)
 with TemporaryDirectory(prefix="havenline-l1-v3-four-screen-") as private:
@@ -27,6 +37,8 @@ with TemporaryDirectory(prefix="havenline-l1-v3-four-screen-") as private:
     with (out / "engine.log").open("w") as log:
         code = subprocess.run(args,cwd=profile,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=480).returncode
     errors = any(line.startswith(("ERROR:", "SCRIPT ERROR:")) for line in (out/"engine.log").read_text().splitlines())
+    if not (out/"layout.json").exists():
+        sys.exit(f"{cell} produced no layout.json (engine exit {code}). See engine.log.")
     report = json.loads((out/"layout.json").read_text())
     print(cell, report["checks"], "assertion failures", len(report["failures"]))
     sys.exit(int(bool(code or errors or not all(report["checks"].values()))))

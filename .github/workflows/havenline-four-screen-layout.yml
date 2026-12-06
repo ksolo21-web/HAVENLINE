@@ -9,6 +9,9 @@ on:
       - 'HavenlineLevel1/*layout*.gd'
       - 'HavenlineLevel1/field_camp_dock.gd'
       - 'HavenlineLevel1/field_world_map.gd'
+      - 'HavenlineLevel1/field_navigation.gd'
+      - 'tools/havenline/level1/android/HavenlineWindow.java'
+      - 'tools/havenline/level1/android/configure_asset_delivery.py'
       - 'HavenlineLevel1/field_opening.*'
       - 'HavenlineLevel1/**/layout.json'
 permissions:
@@ -51,11 +54,11 @@ jobs:
           cp tools/havenline/four_screen_layout/{probe.gd,screens.json} "$project/four_screen_probe/"
           python3 "$project/tools/hydrate_assets.py"
           godot --headless --path "$project" --editor --import --quit
-          python3 tools/havenline/four_screen_layout/run.py "$project" "${{ matrix.screen }}"
+          python3 tools/havenline/four_screen_layout/run.py "$project" --panel "${{ matrix.screen }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: four-screen-${{ matrix.screen }}
-          path: tools/havenline/four_screen_layout/output/${{ matrix.screen }}/
+          path: tools/havenline/four_screen_layout/output/${{ matrix.screen }}*/
           if-no-files-found: error
           retention-days: 14

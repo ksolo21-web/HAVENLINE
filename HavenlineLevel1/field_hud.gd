@@ -192,21 +192,63 @@ func set_reduced_motion(enabled: bool) -> void :
 			cells[kind].modulate = Color.WHITE
 		pulses.clear()
 
-func _pixels_per_dp() -> float:
-	# Two Samsung displays share the tall portrait grid. Reserve space for
-	# the denser Fold cover on both so either retains a physical 48 dp target.
-	match get_window().size:
-		Vector2i(1080, 2520): return 422.0 / 160.0
-		Vector2i(1968, 2184): return 368.0 / 160.0
-		Vector2i(948, 1048): return 342.0 / 160.0
-	return maxf(1.0, DisplayServer.screen_get_dpi() / 160.0) if OS.has_feature("mobile") else 1.0
+var display_metrics = preload("res://field_hud_display.gd").new()
+var applied_font_scale := 1.0
+var metrics_elapsed := 0.0
+
+func _refresh_display() -> void:
+	display_metrics.read(get_window())
+	if not is_equal_approx(applied_font_scale, display_metrics.font_scale):
+		apply_display_fonts()
+
+func apply_display_fonts() -> void:
+	applied_font_scale = display_metrics.font_scale
+	var tree := get_tree()
+	if not tree.node_added.is_connected(_watch_display_font):
+		tree.node_added.connect(_watch_display_font)
+	for control in find_children("*", "Control", true, false):
+		_watch_display_font(control)
+	if ticket:
+		ticket.font_scale = applied_font_scale
+	reflow.call_deferred()
+
+func _watch_display_font(node: Node) -> void:
+	if not (node is Label or node is Button) or not is_ancestor_of(node): return
+	var control := node as Control
+	var apply := _scale_display_font.bind(control)
+	if not control.theme_changed.is_connected(apply):
+		control.theme_changed.connect(apply, CONNECT_DEFERRED)
+	apply.call_deferred()
+
+func _scale_display_font(control: Control) -> void:
+	if not is_instance_valid(control): return
+	var current := control.get_theme_font_size("font_size")
+	var nominal := current
+	if current == int(control.get_meta(&"display_scaled_points", -1)):
+		nominal = int(control.get_meta(&"display_nominal_points"))
+	var scaled := maxi(1, roundi(nominal * applied_font_scale))
+	control.set_meta(&"display_nominal_points", nominal)
+	control.set_meta(&"display_scaled_points", scaled)
+	if current != scaled:
+		control.add_theme_font_size_override("font_size", scaled)
+
+func _process(delta: float) -> void:
+	if not OS.has_feature("mobile"): return
+	metrics_elapsed += delta
+	if metrics_elapsed < 0.25: return
+	metrics_elapsed = 0
+	var before := [_safe_rect(), _fold_band(), min_touch_canvas()]
+	_refresh_display()
+	if before != [_safe_rect(), _fold_band(), min_touch_canvas()]:
+		if is_instance_valid(camp_dock) and camp_dock.world:
+			camp_dock.world._release_field_gestures()
+		reflow()
 
 func min_touch_canvas() -> float:
-
 	if DisplayServer.get_name() == "headless" and get_window().size == Vector2i(64, 64):
 		return 48.0
-	var scale: = get_viewport().get_stretch_transform().get_scale().abs()
-	return ceilf(48.0 * _pixels_per_dp() / maxf(0.01, minf(scale.x, scale.y)))
+	var scale := get_viewport().get_stretch_transform().get_scale().abs()
+	return ceilf(52.0 * display_metrics.px_per_dp() / maxf(0.01, minf(scale.x, scale.y)))
 
 func show_event_caption(message: String, spoken: String = "", in_header := false, announce := true) -> void:
 	if not event_caption:
@@ -287,7 +329,7 @@ func _place_event_caption() -> void :
 		event_caption.position = area.position
 		event_caption.size = area.size
 		return
-	var safe := hud_pane(_safe_rect(), true)
+	var safe := dock_pane(hud_pane(_safe_rect(), true))
 	var font: = event_caption.get_theme_font("font")
 	var points: = event_caption.get_theme_font_size("font_size")
 	var line_width: = font.get_string_size(event_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
@@ -416,6 +458,9 @@ func _draw() -> void:
 	preload("res://field_wait_trace.gd").finish(&"FieldHUD.prime_status_atlas", start)
 
 func _ready() -> void :
+	set_process(OS.has_feature("mobile"))
+	_refresh_display()
+	get_viewport().size_changed.connect(_refresh_display)
 	super ()
 	get_viewport().size_changed.connect(queue_redraw)
 	stock.hide()
@@ -709,34 +754,31 @@ func settlement_status(journal: Dictionary, activity: float) -> void :
 	operation.visible = activity > 0
 	reflow()
 
-func _platform_safe_area() -> Rect2:
-	return Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2()
-
 func _safe_rect() -> Rect2:
-	var area: = get_viewport_rect()
-	var window_size: = Vector2(get_window().size)
-	var window_origin: = Vector2(get_window().position)
-	var pixels: = _platform_safe_area().intersection(Rect2(window_origin, window_size))
-	if pixels.has_area() and window_size.x > 0 and window_size.y > 0:
-		var ratio: = area.size / window_size
-		area = Rect2(area.position + (pixels.position - window_origin) * ratio, pixels.size * ratio)
-	area = area.grow(-EDGE)
-	if get_window().size in [Vector2i(1080, 2520), Vector2i(948, 1048)]:
-		var top := ceilf(24.0 * _pixels_per_dp() * get_viewport_rect().size.y / window_size.y)
-		var end_y := area.end.y
-		area.position.y = maxf(area.position.y, top)
-		area.size.y = end_y - area.position.y
-	return area
+	var extent := Vector2(get_window().size)
+	var ratio := get_viewport_rect().size / extent
+	var pixels: Rect2 = display_metrics.usable_pixels(extent)
+	return Rect2(pixels.position * ratio, pixels.size * ratio).intersection(get_viewport_rect().grow(-EDGE))
+
+func _fold_band() -> Rect2:
+	var extent := Vector2(get_window().size)
+	var ratio := get_viewport_rect().size / extent
+	var band: Rect2 = display_metrics.fold_band(extent)
+	return Rect2(band.position * ratio, band.size * ratio)
 
 func hud_pane(safe: Rect2, right: bool) -> Rect2:
-	if get_window().size != Vector2i(1968, 2184): return safe
-	var canvas_width := get_viewport_rect().size.x
-	var half_crease := 4.0 * _pixels_per_dp() * canvas_width / float(get_window().size.x)
-	var center := get_viewport_rect().get_center().x
+	var band := _fold_band()
+	if not band.intersects(safe): return safe
+	if band.size.x >= band.size.y: return safe
 	if right:
-		var left := ceilf(center + half_crease)
-		return Rect2(left, safe.position.y, safe.end.x - left, safe.size.y)
-	return Rect2(safe.position, Vector2(floorf(center - half_crease) - safe.position.x, safe.size.y))
+		return Rect2(Vector2(ceilf(band.end.x), safe.position.y), Vector2(safe.end.x-ceilf(band.end.x), safe.size.y))
+	return Rect2(safe.position, Vector2(floorf(band.position.x)-safe.position.x, safe.size.y))
+
+func dock_pane(safe: Rect2) -> Rect2:
+	var band := _fold_band()
+	if not band.intersects(safe) or band.size.y >= band.size.x: return safe
+	var top := ceilf(band.end.y)
+	return Rect2(safe.position.x, top, safe.size.x, safe.end.y-top)
 
 func _anchor_right(control: Control, right: float, y: float, width: float) -> void :
 	var natural: = control.get_combined_minimum_size()
