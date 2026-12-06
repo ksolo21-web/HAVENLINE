@@ -51,3 +51,10 @@ was actually found, not from stale bytes after an unknown read result.
 Conflicts remain held. This adds six cases (29 deletion and 258 total with
 the pinned Calendar CSV). Witness values are fixture inputs only; no disk
 read, cleanup, account creation, server call or deletion is implemented.
+
+The elapsed-time boundary suite now checks one second below, at, and above
+both caps, and immutable same-account replay after reauthentication. It retains
+the exact earlier award even if later vault proof is present; an old epoch
+cannot read it and the capped tail does not become a new interval. The runner
+requires **56** elapsed-time assertions (**273** total with the pinned Calendar
+CSV). These are isolated Godot fixture results, not backend acceptance.
