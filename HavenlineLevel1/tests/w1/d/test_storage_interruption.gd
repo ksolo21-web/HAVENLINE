@@ -31,7 +31,7 @@ func run() -> void:
  var mode := OS.get_environment("BULK_PHASE")
  var args := OS.get_cmdline_user_args()
  var guard := Save.new()
- if mode not in ["seed", "pause", "kill", "reopen_pause", "reopen_kill"] or args.size() != 1 or not guard.requested(args) or not guard.configure(args):
+ if mode not in ["seed", "pause", "kill", "reopen_pause", "reopen_kill", "verify_pause", "verify_kill"] or args.size() != 1 or not guard.requested(args) or not guard.configure(args):
   printerr("Requires one valid disposable profile and an explicit test phase.")
   quit(2)
   return
@@ -55,6 +55,23 @@ func run() -> void:
   field.flush_saves()
   verify("seed all in hand", _same(inv.carried, AMOUNTS) and _units(inv.stored)==0)
   _split("SEEDED")
+  await _quit_safe()
+  return
+ if mode.begins_with("verify_"):
+  verify("second cold launch restores every stored type",_same(inv.stored,AMOUNTS))
+  verify("second cold launch has empty carried stock and no flights",_units(inv.carried)==0 and field.carry.flights.is_empty())
+  # Move away and re-enter the real transfer apron; no source remains to replay.
+  field.actor.global_position=Vector3(0,0,4)
+  for i in 12: await physics_frame
+  verify("scripted actor is outside loading area",not field.depot.at_loading_area(field.actor.global_position))
+  field.actor.global_position=field.depot.apron.global_position
+  for i in 90: await physics_frame
+  verify("scripted actor returned to loading area",field.depot.at_loading_area(field.actor.global_position))
+  verify("no deposit event replayed",not field.events.any(func(e: Dictionary): return str(e.get("event","")).begins_with("deposit_")))
+  verify("re-entry cannot restart completed transfer",_same(inv.stored,AMOUNTS) and _units(inv.carried)==0 and field.carry.flights.is_empty())
+  field.flush_saves()
+  verify("no new resource balance on flush",not field.persist_blocked and _same(inv.stored,AMOUNTS) and _units(inv.carried)==0)
+  _split("SECOND_COLD")
   await _quit_safe()
   return
  if mode.begins_with("reopen_"):

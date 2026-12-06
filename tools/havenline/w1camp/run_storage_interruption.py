@@ -12,7 +12,7 @@ import time
 MARK = "HAVENLINE-ALFRED-V3-DISPOSABLE\n"
 SAVE = "field-inventory-v1.json"
 ZERO = {"wood": 0, "stone": 0, "meat": 0}
-CHECK_COUNTS = {"seed": 2, "pause": 6, "kill": 5, "reopen_pause": 4, "reopen_kill": 4}
+CHECK_COUNTS = {"seed": 2, "pause": 6, "kill": 5, "reopen_pause": 4, "reopen_kill": 4, "verify_pause": 8, "verify_kill": 8}
 
 
 def run(godot, project, script, profile, phase, logs, expected=None):
@@ -45,7 +45,7 @@ def run(godot, project, script, profile, phase, logs, expected=None):
             or (cut and "BULK CUT READY" not in lines)
             or len(verdicts) != 1 or len(verdicts[0]) != CHECK_COUNTS[phase]
             or any(value is not True for value in verdicts[0].values())
-            or any("SCRIPT ERROR" in line for line in lines)):
+            or any(line.lstrip().startswith(("ERROR:", "SCRIPT ERROR:", "FATAL:")) for line in lines)):
         raise RuntimeError(f"{phase} failed (status {code}); see {name}")
     print(f"{phase}: {CHECK_COUNTS[phase]}/{CHECK_COUNTS[phase]}")
     return lines
@@ -54,7 +54,7 @@ def run(godot, project, script, profile, phase, logs, expected=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path, help="Imported HavenlineLevel1 project")
-    parser.add_argument("logs", type=Path, help="New directory for five phase logs")
+    parser.add_argument("logs", type=Path, help="New directory for seven phase logs")
     parser.add_argument("--godot", default="godot")
     args = parser.parse_args()
     project = args.project.resolve(strict=True)
@@ -79,7 +79,8 @@ def main():
                 row = next(line for line in rows if line.startswith("BULK PAUSED "))
                 expected = json.loads(row.removeprefix("BULK PAUSED "))["stored"]
             run(args.godot, project, script, profile, "reopen_" + phase, logs, expected)
-    print("PASS: 21/21 desktop storage interruption checks")
+            run(args.godot, project, script, profile, "verify_" + phase, logs)
+    print("PASS: 37/37 desktop storage interruption checks")
 
 
 if __name__ == "__main__":
