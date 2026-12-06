@@ -404,8 +404,13 @@ func _draw() -> void:
 	var item := RenderingServer.canvas_item_create()
 	var start := Time.get_ticks_usec()
 	const STATUS := "Wolves nearby Wolf attacking Raid · South East gate Northeast Southeast fence in breached HP Repair Rebuild −0123456789:/"
+	# Shape one copy of each distinct character. The unclipped draw still
+	# populates the viewport-specific raster atlas at each of the three sizes.
+	var glyphs := ""
+	for ch in STATUS:
+		if not glyphs.contains(ch): glyphs += ch
 	for points in [16, 22, 24]:
-		TYPE.draw_string(item, Vector2.ZERO, STATUS, HORIZONTAL_ALIGNMENT_LEFT, -1, points)
+		TYPE.draw_string(item, Vector2.ZERO, glyphs, HORIZONTAL_ALIGNMENT_LEFT, -1, points)
 	RenderingServer.free_rid(item)
 	preload("res://field_wait_trace.gd").finish(&"FieldHUD.prime_status_atlas", start)
 

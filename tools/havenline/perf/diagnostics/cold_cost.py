@@ -4,6 +4,7 @@ import json
 from statistics import median
 import tempfile
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -56,7 +57,7 @@ def instrument(src, dst, mode):
     (dst / "field_hud.gd").write_text(hud)
 
 
-def run(project, out, modes, rounds):
+def run(project, out, modes, rounds, driver=None):
     out.mkdir(parents=True, exist_ok=True)
     for n in range(rounds):
         for mode in modes[n % len(modes):] + modes[:n % len(modes)]:
@@ -74,7 +75,14 @@ def run(project, out, modes, rounds):
                         "--windowed", "--resolution", "1968x2184", "--fixed-fps", "60",
                         "--audio-driver", "Dummy", "--script", str(HERE / "cold_probe.gd"),
                         "--", "--l1-disposable-profile=" + str(root)]
+                if driver:
+                    counters = home / "driver-counters"
+                    counters.write_bytes(bytes(48))
+                    args[3:3] = [executable("env"), f"LD_AUDIT={driver}", f"COLD_GL_COUNTERS={counters}"]
                 receipt = engine_run(args, home, "COLD_PROBE ", 420)
+                if driver:
+                    start, _, end = receipt["driver_snapshots"]
+                    assert start and all(end[k]["calls"] > start[k]["calls"] for k in start), (start, end)
                 (out / f"{mode}-{n+1}.json").write_text(json.dumps(receipt))
                 events = receipt["events"]
                 if mode == "verify":
@@ -95,7 +103,15 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--modes", nargs="+", default=["both", "no-glyph", "no-pine"])
+    p.add_argument("--driver-profile", action="store_true",
+                   help="Separate attribution run outside the timing medians")
     args = p.parse_args()
+    if args.driver_profile:
+        with tempfile.TemporaryDirectory() as temp:
+            driver = Path(temp) / "cold-gl.so"
+            subprocess.run(["cc", "-O2", "-shared", "-fPIC", str(HERE / "cold_gl.c"), "-o", str(driver)], check=True)
+            run(args.project.resolve(), args.out, args.modes, args.rounds, driver)
+        sys.exit(0)
     run(args.project.resolve(), args.out, args.modes, args.rounds)
     if set(args.modes) == {"no-glyph", "no-pine", "both"}:
         run(args.project.resolve(), args.out, ["verify"], 1)
@@ -104,7 +120,9 @@ if __name__ == "__main__":
             metrics = {}
             for n in range(1, args.rounds + 1):
                 r = json.loads((args.out / f"{mode}-{n}.json").read_text())
-                values = {"boot_ms": r["boot_12_draw_ms"], "first_gameplay_ms": r["first_gameplay"]["ms"],
+                values = {"setup_ms": r["setup_ms"], "first_draw_ms": r["first_draw"]["ms"],
+                          "remaining_11_draw_ms": r["remaining_11_draw_ms"], "boot_ms": r["boot_12_draw_ms"],
+                          "first_gameplay_ms": r["first_gameplay"]["ms"],
                           "first_gameplay_static_bytes": r["first_gameplay"]["static_bytes"],
                           "first_gameplay_video_bytes": r["first_gameplay"]["video_bytes"]}
                 for i, phase in enumerate(("fold", "unfold")):

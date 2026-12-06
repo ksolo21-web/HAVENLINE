@@ -54,13 +54,6 @@ jobs:
           persist-credentials: false
           path: approved-doorway
           sparse-checkout: HavenlineLevel1
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          # Round 2 is the baseline of the original normal quarry review.
-          ref: 4edcae364d274015c58a9869360fdbd993b67840
-          persist-credentials: false
-          path: quarry-reference
-          sparse-checkout: HavenlineLevel1
       - name: Install pinned Godot and Mesa software GL
         run: |
           set -euo pipefail
@@ -279,7 +272,7 @@ jobs:
           script="$PWD/candidate/tools/havenline/perf/pixel_evidence/capture_quarry.gd"
           mkdir -p pixel-evidence/capture-logs
           for side in base head; do
-            checkout=quarry-reference
+            checkout=baseline
             if [[ "$side" == head ]]; then checkout=candidate; fi
             project="$PWD/$checkout/HavenlineLevel1"
             profile=$(mktemp -d /tmp/havenline-l1-v3-pixels-XXXXXXXX)
@@ -290,11 +283,6 @@ jobs:
             isolated=(env -i "PATH=$PATH" "HOME=$profile" "XDG_CONFIG_HOME=$profile/config"
               "XDG_DATA_HOME=$profile/data" "XDG_CACHE_HOME=$profile/cache"
               LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4)
-            if [[ "$side" == base ]]; then
-              "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
-              "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" \
-                --editor --import --quit > pixel-evidence/capture-logs/quarry-base-import.log 2>&1
-            fi
             "${isolated[@]}" xvfb-run -a --server-args="-screen 0 984x1092x24" \
               godot --rendering-method gl_compatibility --windowed --resolution 984x1092 --fixed-fps 60 \
                 --audio-driver Dummy --path "$project" --script "$script" -- \
