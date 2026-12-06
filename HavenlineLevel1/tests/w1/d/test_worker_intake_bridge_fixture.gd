@@ -32,6 +32,7 @@ func _initialize() -> void:
 	check(cold.worker.balances("w1-l14", "jerky").source == 0 and cold.worker.balances("w1-l22", "meals").source == 0, "no private stock remains after both credits")
 	check_repeated_batches()
 	check_paused_worker()
+	check_restore_envelope()
 	print("WORKER INTAKE BRIDGE: %d/%d checks (mock only)" % [checks - failures, checks])
 	quit(1 if failures else 0)
 
@@ -74,6 +75,26 @@ func check_paused_worker() -> void:
 	check(pair.intake.credit("w1-l14--order-1") and handoff(pair, first) and handoff(pair, second), "each worker receipt is replay safe")
 	check(pair.intake.balances("jerky").credited + pair.intake.balances("meals").credited == 55, "exact batch credit after pause")
 
+func check_restore_envelope() -> void:
+	var pair := restore_pair({})
+	var first := ["w1-l14", "jerky", 32, "order-1"]
+	check(handoff(pair, first), "seed one accepted delivery")
+	var genuine := snapshot(pair)
+	var broken := [
+		{"worker": genuine.worker},
+		{"intake": genuine.intake},
+		{"worker": null, "intake": genuine.intake},
+		{"worker": genuine.worker, "intake": []},
+		{"worker": genuine.worker, "intake": genuine.intake, "extra": true},
+	]
+	for i in broken.size():
+		var malformed: Dictionary = bytes_to_var(var_to_bytes(broken[i]))
+		check(restore_pair(malformed).is_empty(), "refuse malformed persisted envelope %d" % i)
+	check(snapshot(pair) == genuine, "malformed restores leave accepted pair untouched")
+	var cold := restore_pair(bytes_to_var(var_to_bytes(genuine)))
+	check(not cold.is_empty() and handoff(cold, first), "genuine envelope still restores and replays")
+	check(cold.intake.balances("jerky").intake == 32, "valid restore preserves exact accepted quantity")
+
 func handoff(pair: Dictionary, batch: Array, interrupt := false) -> bool:
 	var next := restore_pair(snapshot(pair))
 	var scope: String = batch[0]
@@ -103,9 +124,11 @@ func restore_pair(raw: Dictionary) -> Dictionary:
 	var intake := Intake.new()
 	if not worker.configure(roster) or not intake.configure(limits, 52):
 		return {}
-	if not raw.is_empty() and (not worker.restore(raw.worker) or not intake.restore(raw.intake)):
-		return {}
 	if not raw.is_empty():
+		if raw.size() != 2 or not raw.get("worker") is Dictionary or not raw.get("intake") is Dictionary:
+			return {}
+		if not worker.restore(raw.worker) or not intake.restore(raw.intake):
+			return {}
 		var intake_ops: Dictionary = intake.snapshot().operations
 		var joined := {}
 		var worker_slots: Dictionary = worker.snapshot().slots
