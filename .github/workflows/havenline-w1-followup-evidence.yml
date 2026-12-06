@@ -77,6 +77,21 @@ jobs:
           python3 tools/havenline/perf/diagnostics/material_table.py "$RUNNER_TEMP/pine-audit.log" evidence
       - name: Measure boot and resize independently of the gameplay gate
         run: python3 tools/havenline/perf/diagnostics/cold_cost.py HavenlineLevel1 evidence/cold
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          path: boot-reference
+          sparse-checkout: HavenlineLevel1
+      - name: Attribute driver work in separate fresh processes
+        run: |
+          set -euo pipefail
+          ref=boot-reference/HavenlineLevel1
+          python3 "$ref/tools/hydrate_assets.py"
+          godot --headless --path "$ref" --editor --import --quit
+          script=tools/havenline/perf/diagnostics/cold_cost.py
+          python3 "$script" "$ref" evidence/driver/base --driver-profile --rounds 1
+          python3 "$script" HavenlineLevel1 evidence/driver/head --driver-profile --rounds 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

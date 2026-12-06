@@ -1,6 +1,13 @@
 extends Node3D
 const Finish = preload("res://field_finishes.gd")
-const GroveSurface = preload("res://assets/field_world/grove_surface.gdshader")
+const GROVE_BURLEY := [
+	"res://assets/field_world/grove_surface.gdshader",
+	"res://assets/field_world/grove_burley_unshadowed.gdshader",
+]
+const GROVE_WRAP := [
+	"res://assets/field_world/grove_wrap.gdshader",
+	"res://assets/field_world/grove_wrap_unshadowed.gdshader",
+]
 const PineDepth = preload("res://field_pine_depth.gd")
 
 signal perimeter_changed
@@ -590,6 +597,33 @@ func canopy_ink(material: Material) -> Material:
 # and its strength, while omitting the absent metallic/roughness texture reads.
 var grove_paints := {}
 var grove_shaders := {}
+# Keyed by texture identity during forest construction. Ineligible
+# images keep the source material on every surface sharing that image.
+var grove_normals := {}
+
+func _uniform_grove_normal(texture: Texture2D) -> Variant:
+	if grove_normals.has(texture): return grove_normals[texture]
+	grove_normals[texture] = null
+	var start := Time.get_ticks_usec()
+	var image := texture.get_image()
+	preload("res://field_wait_trace.gd").finish(&"Forest.normal_texture.get_image", start)
+	if not image or image.get_format() not in [Image.FORMAT_RGB8, Image.FORMAT_RGBA8]: return null
+	var normal := image.get_pixel(0, 0)
+	var uniform_image := Image.create_empty(image.get_width(), image.get_height(), false, image.get_format())
+	uniform_image.fill(normal)
+	if image.has_mipmaps(): uniform_image.generate_mipmaps()
+	if image.get_data() == uniform_image.get_data():
+		grove_normals[texture] = Vector3(normal.r, normal.g, normal.b)
+	return grove_normals[texture]
+
+func _grove_shader_path(source: BaseMaterial3D) -> String:
+	# Preserve the general shader for materials outside the authored trunk
+	# and crown combinations. Avoid compiling dead branches for the grove.
+	if source.diffuse_mode == BaseMaterial3D.DIFFUSE_BURLEY and not source.emission_texture:
+		if source.disable_receive_shadows: return "res://assets/field_world/grove_snow.gdshader"
+		return "res://assets/field_world/grove_bark.gdshader"
+	var shaders := GROVE_WRAP if source.diffuse_mode == BaseMaterial3D.DIFFUSE_LAMBERT_WRAP else GROVE_BURLEY
+	return shaders[int(source.disable_receive_shadows)]
 
 func _grove_paint(source: BaseMaterial3D) -> Material:
 	if grove_paints.has(source): return grove_paints[source]
@@ -602,33 +636,22 @@ func _grove_paint(source: BaseMaterial3D) -> Material:
 			or source.roughness_texture or source.metallic_texture \
 			or source.texture_filter != BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
 		return source
-	var start := Time.get_ticks_usec()
-	var image := source.normal_texture.get_image()
-	preload("res://field_wait_trace.gd").finish(&"Forest.normal_texture.get_image", start)
-	# Only literal three/four-channel normal images are eligible. A two-channel
-	# normal (including BC5/RGTC_RG) reconstructs Z in the source shader.
-	if not image or image.get_format() not in [Image.FORMAT_RGB8, Image.FORMAT_RGBA8]: return source
-	var normal := image.get_pixel(0, 0)
-	var uniform_image := Image.create_empty(image.get_width(), image.get_height(), false, image.get_format())
-	uniform_image.fill(normal)
-	if image.has_mipmaps(): uniform_image.generate_mipmaps()
-	if image.get_data() != uniform_image.get_data(): return source
-	var key := Vector2i(source.diffuse_mode, int(source.disable_receive_shadows))
-	if not grove_shaders.has(key):
-		var modes := "diffuse_lambert_wrap" if source.diffuse_mode == BaseMaterial3D.DIFFUSE_LAMBERT_WRAP else "diffuse_burley"
-		if source.disable_receive_shadows: modes += ", shadows_disabled"
-		var shader := Shader.new()
-		shader.code = GroveSurface.code.replace("diffuse_burley", modes)
-		grove_shaders[key] = shader
+	var normal: Variant = _uniform_grove_normal(source.normal_texture)
+	if normal == null: return source
+	# Allocate shader RIDs in original surface order, including on a cold
+	# load. Reordering opaque ties changes a few antialiased edge pixels.
+	var path := _grove_shader_path(source)
+	if not grove_shaders.has(path):
+		grove_shaders[path] = load(path)
 	var paint := ShaderMaterial.new()
-	paint.shader = grove_shaders[key]
+	paint.shader = grove_shaders[path]
 	paint.set_shader_parameter("paint", source.albedo_texture)
 	paint.set_shader_parameter("tint", source.albedo_color)
 	paint.set_shader_parameter("vertex_paint", source.vertex_color_use_as_albedo)
 	paint.set_shader_parameter("metallic", source.metallic)
 	paint.set_shader_parameter("roughness", source.roughness)
 	paint.set_shader_parameter("specular", source.metallic_specular)
-	paint.set_shader_parameter("sampled_normal", Vector3(normal.r, normal.g, normal.b))
+	paint.set_shader_parameter("sampled_normal", normal)
 	paint.set_shader_parameter("normal_depth", source.normal_scale)
 	paint.set_shader_parameter("emission_color", source.emission)
 	paint.set_shader_parameter("emission_energy", source.emission_energy_multiplier if source.emission_enabled else 0.0)
