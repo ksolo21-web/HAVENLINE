@@ -1,0 +1,41 @@
+name: Supabase deletion retention
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/supabase-retention.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  retention:
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    timeout-minutes: 15
+    steps:
+      - name: Install PostgreSQL 17 and pg_cron
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y --no-install-recommends postgresql-common git ca-certificates
+          echo 'create_main_cluster = false' >> /etc/postgresql-common/createcluster.conf
+          apt-get install -y --no-install-recommends postgresql-17 postgresql-17-cron
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: supabase
+      - name: Verify live migration checksum and exercise disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'a2aad221638fab57bc0a5d82f3d97906690b26faa3fac0949a3527942e6b923a  supabase/migrations/20261206201406_w1_anonymized_retention_hour_round.sql' | sha256sum -c -
+          export PATH="/usr/lib/postgresql/17/bin:$PATH"
+          cluster=$(mktemp -d)
+          chown postgres:postgres "$cluster"
+          runuser -u postgres -- initdb --no-locale -A trust -D "$cluster/data" >/dev/null
+          runuser -u postgres -- pg_ctl -D "$cluster/data" -l "$cluster/server.log" -w start \
+            -o "-k $cluster -c listen_addresses='' -c shared_preload_libraries=pg_cron -c cron.database_name=postgres -c cron.timezone=UTC -c cron.launch_active_jobs=off"
+          trap 'runuser -u postgres -- pg_ctl -D "$cluster/data" -m fast -w stop' EXIT
+          psql -X -h "$cluster" -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/retention.sql
