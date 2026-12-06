@@ -576,10 +576,18 @@ func reflow() -> void :
 	if safe.size.x > 1000.0: x = safe.end.x - nav_w - build_w - 14.0
 	nav.position = Vector2(x, y + 3.0)
 	nav.size = Vector2(nav_w, h - 6.0)
+	var left_pane: Rect2 = hud.hud_pane(safe, false)
+	var right_pane: Rect2 = hud.hud_pane(safe, true)
 	var used: = 0.0
 	for key: String in tabs:
 		var btn: Button = tabs[key]
 		var w: = nav_w * ({"Camp": 0.285, "Storage": 0.335, "Survivors": 0.38}[key] as float)
+		if left_pane != safe:
+			if key == "Survivors":
+				used = right_pane.position.x - x
+				w = nav_w - used
+			else:
+				w = (left_pane.end.x - x) * (0.46 if key == "Camp" else 0.54)
 		btn.position = Vector2(used, safe.end.y - target - nav.position.y)
 		btn.size = Vector2(w, target)
 		used += w
@@ -605,7 +613,8 @@ func reflow() -> void :
 	if not sheet.visible:
 		hud._place_event_caption()
 		return
-	var panel_w: = minf(465.0, safe.size.x - 8.0)
+	var pane := right_pane if tab == "Build" else left_pane
+	var panel_w := minf(465.0, pane.size.x - 8.0)
 	var head_height: = maxf(63.0, target)
 	var desc_height: = 0.0
 	if subtitle.visible:
@@ -617,7 +626,7 @@ func reflow() -> void :
 	var height: = head_height + desc_height + commands.size() * (row_height + 5.0) + 14.0
 	height = minf(height, safe.size.y - target - 12.0)
 	var left: = nav.position.x if tab != "Build" else build.position.x + build.size.x - panel_w
-	sheet.position = Vector2(clampf(left, safe.position.x, safe.end.x - panel_w), safe.end.y - target - height - 12.0)
+	sheet.position = Vector2(clampf(left, pane.position.x, pane.end.x - panel_w), safe.end.y - target - height - 12.0)
 	sheet.size = Vector2(panel_w, height)
 	title.position = Vector2(20, 9)
 	close.position = Vector2(panel_w - target, 0.0)

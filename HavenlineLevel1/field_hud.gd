@@ -193,6 +193,12 @@ func set_reduced_motion(enabled: bool) -> void :
 		pulses.clear()
 
 func _pixels_per_dp() -> float:
+	# Two Samsung displays share the tall portrait grid. Reserve space for
+	# the denser Fold cover on both so either retains a physical 48 dp target.
+	match get_window().size:
+		Vector2i(1080, 2520): return 422.0 / 160.0
+		Vector2i(1968, 2184): return 368.0 / 160.0
+		Vector2i(948, 1048): return 342.0 / 160.0
 	return maxf(1.0, DisplayServer.screen_get_dpi() / 160.0) if OS.has_feature("mobile") else 1.0
 
 func min_touch_canvas() -> float:
@@ -200,7 +206,7 @@ func min_touch_canvas() -> float:
 	if DisplayServer.get_name() == "headless" and get_window().size == Vector2i(64, 64):
 		return 48.0
 	var scale: = get_viewport().get_stretch_transform().get_scale().abs()
-	return 48.0 * _pixels_per_dp() / maxf(0.01, minf(scale.x, scale.y))
+	return ceilf(48.0 * _pixels_per_dp() / maxf(0.01, minf(scale.x, scale.y)))
 
 func show_event_caption(message: String, spoken: String = "", in_header := false, announce := true) -> void:
 	if not event_caption:
@@ -281,7 +287,7 @@ func _place_event_caption() -> void :
 		event_caption.position = area.position
 		event_caption.size = area.size
 		return
-	var safe: = _safe_rect()
+	var safe := hud_pane(_safe_rect(), true)
 	var font: = event_caption.get_theme_font("font")
 	var points: = event_caption.get_theme_font_size("font_size")
 	var line_width: = font.get_string_size(event_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
@@ -714,7 +720,23 @@ func _safe_rect() -> Rect2:
 	if pixels.has_area() and window_size.x > 0 and window_size.y > 0:
 		var ratio: = area.size / window_size
 		area = Rect2(area.position + (pixels.position - window_origin) * ratio, pixels.size * ratio)
-	return area.grow( - EDGE)
+	area = area.grow(-EDGE)
+	if get_window().size in [Vector2i(1080, 2520), Vector2i(948, 1048)]:
+		var top := ceilf(24.0 * _pixels_per_dp() * get_viewport_rect().size.y / window_size.y)
+		var end_y := area.end.y
+		area.position.y = maxf(area.position.y, top)
+		area.size.y = end_y - area.position.y
+	return area
+
+func hud_pane(safe: Rect2, right: bool) -> Rect2:
+	if get_window().size != Vector2i(1968, 2184): return safe
+	var canvas_width := get_viewport_rect().size.x
+	var half_crease := 4.0 * _pixels_per_dp() * canvas_width / float(get_window().size.x)
+	var center := get_viewport_rect().get_center().x
+	if right:
+		var left := ceilf(center + half_crease)
+		return Rect2(left, safe.position.y, safe.end.x - left, safe.size.y)
+	return Rect2(safe.position, Vector2(floorf(center - half_crease) - safe.position.x, safe.size.y))
 
 func _anchor_right(control: Control, right: float, y: float, width: float) -> void :
 	var natural: = control.get_combined_minimum_size()
@@ -810,6 +832,9 @@ func reflow() -> void :
 	var rail_y: = top.y + ((112.0 if nearby_threat or damage_text.visible else 83.0) if narrow else 0.0)
 	var resource_width: = maxf(120.0, width - (0.0 if narrow else hero_width) - map_reserve - 12.0)
 	var rail_right: = right - map_reserve - 7.0
+	var right_pane := hud_pane(safe, true)
+	if right_pane != safe:
+		resource_width = rail_right - right_pane.position.x
 	var groups: Array[HBoxContainer] = [row, stock_row, mineral_row]
 	var full_width: = 0.0
 	var extras: = 0
@@ -857,7 +882,7 @@ func reflow() -> void :
 	var resource_end: = rail_y + rail_height
 	operation.position = Vector2(rail_right - 87.0, resource_end + 2.0)
 	operation.size = Vector2(87.0, 5.0)
-	var available: = minf(width - 100.0, 500.0)
+	var available := minf(minf(width - 100.0, 500.0), hud_pane(safe, false).size.x - 12.0)
 	var card_width: = clampf(ticket.natural_width(), 190.0, available)
 	if ticket.fallback:
 		card_width = clampf(ticket.text_width(prompt.text, 24) + 30.0, 190.0, available)
