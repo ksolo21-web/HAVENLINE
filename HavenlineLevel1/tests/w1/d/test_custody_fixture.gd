@@ -102,5 +102,28 @@ func _run() -> void:
 	_check("valid restore survives malformed attempts", failed.restore(saved) and _conserved(failed))
 	saved.operations["belt-1"].units = 5
 	_check("checkpoint cannot mutate restored operations", failed.balances("wood").intake == 60)
+	# Both batches fit separately. They cannot reserve 71 of 70 units together.
+	for winning_units in [35, 36]:
+		var losing_units: int = 71 - winning_units
+		var contested := _ledger()
+		var label := "%d first" % winning_units
+		_check(label + ": first batch reserves", contested.reserve("winner", "wood", winning_units))
+		var once: Dictionary = contested.snapshot()
+		_check(label + ": oversubscribed request changes nothing",
+			not contested.reserve("waiting", "wood", losing_units)
+			and contested.snapshot() == once and _conserved(contested))
+		var reopened := _ledger()
+		var encoded: Variant = bytes_to_var(var_to_bytes(once))
+		_check(label + ": restored reservation still protects the source",
+			reopened.restore(encoded) and not reopened.reserve("waiting", "wood", losing_units)
+			and reopened.snapshot() == once and _conserved(reopened))
+		_check(label + ": cancel releases units only once",
+			reopened.cancel("winner") and reopened.cancel("winner")
+			and reopened.balances("wood").source == 70 and _conserved(reopened))
+		_check(label + ": waiting batch can then move and settle once",
+			reopened.reserve("waiting", "wood", losing_units) and reopened.dispatch("waiting")
+			and reopened.arrive("waiting") and reopened.credit("waiting") and reopened.credit("waiting")
+			and reopened.balances("wood").credited == losing_units
+			and reopened.balances("wood").source == 70 - losing_units and _conserved(reopened))
 	print("W1_LANE_D_CUSTODY %d pass, %d fail (isolated Godot fixture, no production wiring)" % [_passes, _failures])
 	quit(1 if _failures else 0)
