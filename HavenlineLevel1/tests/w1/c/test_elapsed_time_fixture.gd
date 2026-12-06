@@ -50,6 +50,31 @@ func _initialize() -> void:
 	check(scenario(21, vault(21, Clock.FINAL_VAULT_ID, START), START) == -1, "zero elapsed denied")
 	check(scenario(21, {}, START - 1) == -1, "negative elapsed denied")
 	check(scenario(51, {}, END) == -1, "unapproved World 1 level denied")
+	# Each exact boundary gets its own account fixture. The full interval
+	# closes even when the cap truncates the number of eligible seconds.
+	for upgraded in [false, true]:
+		var cap := Clock.FINAL_VAULT_CAP if upgraded else Clock.BASE_CAP
+		for offset in [-1, 0, 1]:
+			var end: int = START + cap + offset
+			var proof := vault(21, Clock.FINAL_VAULT_ID, START) if upgraded else {}
+			check(scenario(21, proof, end) == mini(end - START, cap),
+				"cap boundary: %s, offset %s" % [cap, offset])
+	var switched := Clock.new()
+	switched.bind_verified_session(1)
+	switched.observe_server_sample(1, true, true, START)
+	switched.pin_accepted_checkpoint(1, START)
+	switched.observe_server_sample(1, true, true, END)
+	var first := switched.offline_receipt(1, true, "closed", START, 21, {})
+	check(first.get("end") == END and first.get("eligible_seconds") == Clock.BASE_CAP, "full elapsed interval closed once")
+	check(switched.bind_verified_session(2), "reauth of the same synthetic account")
+	check(switched.offline_receipt(1, true, "closed", START, 21, {}).is_empty(), "old epoch cannot read the replay")
+	check(switched.offline_receipt(2, false, "closed", START, 21, {}).is_empty(), "current epoch still requires authenticated reentry")
+	var same := switched.offline_receipt(2, true, "closed", START, 21, vault(21, Clock.FINAL_VAULT_ID, START))
+	check(same.get("replayed", false) and same.get("end") == END and same.get("eligible_seconds") == Clock.BASE_CAP, "reauth and vault proof cannot reprice accepted interval")
+	check(switched.shared_decision_time(2) == 0, "reading replay does not authorize a new claim")
+	check(switched.observe_server_sample(2, true, true, END + 10), "new decision clock admitted")
+	check(switched.offline_receipt(2, true, "discarded", START + Clock.BASE_CAP, 21, {}).is_empty(), "reauth cannot reclaim capped tail")
+	check(switched.offline_receipt(2, true, "fresh", END, 21, {}).get("eligible_seconds") == 10, "next interval starts at true accepted endpoint")
 	var expired := Clock.new()
 	expired.bind_verified_session(1)
 	expired.observe_server_sample(1, true, true, START)
