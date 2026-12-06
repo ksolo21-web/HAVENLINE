@@ -31,6 +31,7 @@ func _initialize() -> void:
 	check(cold.intake.balances("jerky").credited + cold.intake.balances("meals").credited == 55, "exactly 55 shared credits")
 	check(cold.worker.balances("w1-l14", "jerky").source == 0 and cold.worker.balances("w1-l22", "meals").source == 0, "no private stock remains after both credits")
 	check_repeated_batches()
+	check_paused_worker()
 	print("WORKER INTAKE BRIDGE: %d/%d checks (mock only)" % [checks - failures, checks])
 	quit(1 if failures else 0)
 
@@ -55,6 +56,23 @@ func check_repeated_batches() -> void:
 	check(handoff(pair, second) and handoff(pair, second), "new ID accepts second equal batch after restart")
 	check(pair.intake.credit("w1-l14--order-2") and handoff(pair, first), "no credit or restaging after replaying first batch")
 	check(pair.intake.balances("jerky").credited == 64 and pair.worker.balances("w1-l14", "jerky").source == 0, "both legitimate batches credit once")
+
+func check_paused_worker() -> void:
+	roster = ROSTER.duplicate(true)
+	limits = LIMITS.duplicate(true)
+	var pair := restore_pair({})
+	var first := ["w1-l14", "jerky", 32, "order-1"]
+	var second := ["w1-l22", "meals", 23, "order-1"]
+	check(pair.worker.set_paused("w1-l14", true), "pause one worker only")
+	var paused := snapshot(pair)
+	check(not handoff(pair, first) and snapshot(pair) == paused, "paused worker cannot begin delivery")
+	check(handoff(pair, second) and pair.intake.balances("meals").intake == 23, "other worker can deliver")
+	pair = restore_pair(bytes_to_var(var_to_bytes(snapshot(pair))))
+	check(not handoff(pair, first) and pair.worker.balances("w1-l14", "jerky").source == 32, "pause and stock persist on restart")
+	check(pair.worker.set_paused("w1-l14", false) and not handoff(pair, first), "resume still respects capacity")
+	check(pair.intake.credit("w1-l22--order-1") and handoff(pair, first), "unpaused worker resumes after space frees")
+	check(pair.intake.credit("w1-l14--order-1") and handoff(pair, first) and handoff(pair, second), "each worker receipt is replay safe")
+	check(pair.intake.balances("jerky").credited + pair.intake.balances("meals").credited == 55, "exact batch credit after pause")
 
 func handoff(pair: Dictionary, batch: Array, interrupt := false) -> bool:
 	var next := restore_pair(snapshot(pair))
