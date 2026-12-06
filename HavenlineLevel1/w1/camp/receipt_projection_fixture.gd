@@ -73,3 +73,15 @@ func fixture_grants() -> Dictionary:
 		"extra_survivors": recruit_count,
 		"native_rescue": _owned(1, "survivor_plot"),
 	}
+
+
+func fixture_survivor_slots() -> Array[String]:
+	# These are scoped purchase identities, not live actor IDs or spend authority.
+	# A replacement event cannot add a roster slot through this projection.
+	var slots: Array[String] = []
+	if _owned(1, "survivor_plot"):
+		slots.append(_scope("world_01", 1, "survivor_plot"))
+	for level in [6, 14, 22, 30, 38]:
+		if _owned(level, "survivor_recruit"):
+			slots.append(_scope("world_01", level, "survivor_recruit"))
+	return slots
