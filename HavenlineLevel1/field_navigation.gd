@@ -95,7 +95,8 @@ func reflow() -> void :
 		var minimum_x: = ceilf(maxf(hud.plate.position.x + hud.plate.size.x, hud.objective.position.x + hud.objective.size.x) + 8.0)
 
 		var x: = maxf(floorf(aligned_x), minimum_x)
-		if x <= ceilf(aligned_x) and x + size.x <= safe.end.x:
+		var pane: Rect2 = hud.hud_pane(safe, true)
+		if x >= pane.position.x and x <= ceilf(aligned_x) and x + size.x <= safe.end.x:
 			position = Vector2(x, ceilf(right.y + 8.0))
 
 func _process(_dt: float) -> void :
