@@ -17,6 +17,7 @@ SOURCES = (
     "w1/online/deletion_fixture.gd",
     "w1/online/elapsed_time_fixture.gd",
     "w1/store/wallet_fixture.gd",
+    "w1/store/creator_role_fixture.gd",
     "w1/rewards/calendar_fixture.gd",
 )
 SUITES = (
@@ -25,6 +26,7 @@ SUITES = (
     ("deletion_fixture", "DELETION", 29),
     ("elapsed_time_fixture", "ELAPSED TIME", 56),
     ("wallet_fixture", "WALLET", 37),
+    ("creator_role_fixture", "CREATOR ROLE", 30),
 )
 CALENDAR = ("calendar_fixture", "CALENDAR", 65)
 CALENDAR_DIGEST = "a4cb7fe0c29d24abf09a7c823d38f8e16bdaa7d9669b6640e778262886c8ab58"
