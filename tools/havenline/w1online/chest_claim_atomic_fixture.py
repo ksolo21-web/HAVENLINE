@@ -57,10 +57,84 @@ def state(db, acct):
                 conn.execute("select count(*) from pets where acct=?", (acct,)).fetchone()[0])
 
 
+def claim_bundle(db, level, view, request, catalog, *, stop_after=None):
+    """Mock one complete authored bundle, not a client or server endpoint."""
+    if view not in VIEWS or not request or level not in catalog:
+        return None
+    key, lines = catalog[level]
+    with closing(sqlite3.connect(db, timeout=5)) as conn, conn:
+        conn.execute("begin immediate")
+        if conn.execute("select top_completed from profile").fetchone()[0] < level:
+            return None
+        if conn.execute("select 1 from bundle where key=?", (key,)).fetchone():
+            return key
+        conn.execute("insert into bundle values (?,?)", (key, request))
+        for slot, line in enumerate(lines):
+            conn.execute("insert into grant_line values (?,?,?)",
+                         (key, slot, json.dumps(line, sort_keys=True, ensure_ascii=False)))
+            if stop_after == slot:
+                raise RuntimeError("simulated interruption")
+        return key
+
+
+def bundle_state(db):
+    with closing(sqlite3.connect(db)) as conn:
+        return conn.execute("select key,slot,payload from grant_line order by key,slot").fetchall()
+
+
+def verify_full_bundles(chapters):
+    catalog = {row["completion_level"]: (row["chest_claim_key"], row["chest_rewards"])
+               for row in chapters}
+    same(sorted(catalog), [10, 20, 30, 40, 50], "five completion thresholds")
+    same(len({key for key, _ in catalog.values()}), 5, "five canonical claim keys")
+    with TemporaryDirectory() as tmp:
+        db = Path(tmp) / "full-bundles.sqlite"
+        with closing(sqlite3.connect(db)) as conn, conn:
+            conn.executescript("""
+                create table profile (top_completed integer not null);
+                create table bundle (key text primary key, request text not null);
+                create table grant_line (key text, slot integer, payload text,
+                                         primary key (key, slot));
+                insert into profile values (0);
+            """)
+        expected = []
+        for level, (key, lines) in catalog.items():
+            first, second = ("level", "chapter") if level % 20 else ("chapter", "level")
+            same(claim_bundle(db, level, first, f"early-{level}", catalog), None, "early bundle blocked")
+            same(bundle_state(db), expected, "early bundle grants nothing")
+            with closing(sqlite3.connect(db)) as conn, conn:
+                conn.execute("update profile set top_completed=?", (level,))
+            for slot in range(len(lines)):
+                try:
+                    claim_bundle(db, level, first, f"abort-{level}-{slot}", catalog, stop_after=slot)
+                except RuntimeError as exc:
+                    same(str(exc), "simulated interruption", "injected stop after grant line")
+                else:
+                    raise ValueError("interruption failed to fire")
+                same(bundle_state(db), expected, "partial bundle rolled back")
+            same(claim_bundle(db, level, first, f"ok-{level}", catalog), key, "complete bundle")
+            same(claim_bundle(db, level, second, f"retry-{level}", catalog), key, "other view cold retry")
+            expected.extend((key, slot, json.dumps(line, sort_keys=True, ensure_ascii=False))
+                            for slot, line in enumerate(lines))
+            same(bundle_state(db), expected, "exact projected reward slots")
+        with closing(sqlite3.connect(db)) as conn:
+            same(conn.execute("select count(*) from bundle").fetchone()[0], 5, "five receipts")
+        decoded = [json.loads(payload) for _, _, payload in bundle_state(db)]
+        same(len(decoded), 23, "23 distinct authored reward lines")
+        same(sum(line["amount"] for line in decoded if line["kind"] == "free_gems"),
+             15, "15 free Gems awarded once across chests")
+        same([line["pet_id"] for line in decoded if line["kind"] == "pet_entitlement"],
+             ["guardian_dog", "owl"], "L20 dog coat is not another pet grant")
+        later, = (line for line in decoded if line["kind"] == "later_world_token")
+        same(later["usable_in_world1"], False, "L50 token remains later-world only")
+    print("PASS: 5 full chapter bundles, 23 interruption points; 15 free Gems and 2 pets exactly once.")
+
+
 def verify(pack):
     raw = (Path(pack) / "rewards_chapters.json").read_bytes()
     same(hashlib.sha256(raw).hexdigest(), SHA, "approved input pin")
-    chapter = next(row for row in json.loads(raw)["chapters"] if row["completion_level"] == 10)
+    chapters = json.loads(raw)["chapters"]
+    chapter = next(row for row in chapters if row["completion_level"] == 10)
     key = chapter["chest_claim_key"]
     reward, = (x["amount"] for x in chapter["chest_rewards"] if x["kind"] == "free_gems")
     pet, = (x["pet_id"] for x in chapter["chest_rewards"] if x["kind"] == "pet_entitlement")
@@ -96,6 +170,7 @@ def verify(pack):
     same(119 + reward * 2, CAP, "cap alone does not catch one duplicate")
     print("PASS: both screen orders, distinct request IDs, simultaneous claims, atomic rollback and cold retry.")
     print("L10 witness: one receipt, 122 lifetime Gems, one dog; disposable local SQLite only.")
+    verify_full_bundles(chapters)
 
 
 if __name__ == "__main__":
