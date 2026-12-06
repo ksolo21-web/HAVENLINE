@@ -8,7 +8,8 @@ import shutil
 import sys
 import tempfile
 import unittest
-from decimal import Decimal as D
+from decimal import Decimal as D, localcontext
+from itertools import product
 from pathlib import Path
 
 from combat_lab import (
@@ -175,6 +176,40 @@ class LabTests(unittest.TestCase):
         field = threat_fixture(self.src, 1, STATS, "field", "normal_fixture")
         self.assertGreater(raid["threat"], field["threat"])
         self.assertGreater(field["threat"], 1)
+
+    def test_threat_sweep_has_no_artificial_steps_or_phase_leak(self):
+        attack_hp = tuple(map(D, ("0", ".000000000001", ".05", ".20", "1", "10")))
+        defenses = tuple(map(D, ("0", ".000000000001", ".1", ".25", ".4", ".599999999999", ".6")))
+        prior = {}
+        with localcontext() as ctx:
+            ctx.prec = 72
+            for status in product(attack_hp, attack_hp, defenses):
+                a, h, d = status
+                stats = dict(zip(STATS, status, strict=True))
+                power = (1 + a) * (1 + h) / (1 - d)
+                values = {}
+                for phase in ("field", "raid"):
+                    result = threat_fixture(self.src, 21, stats, phase, "normal_fixture")
+                    with self.subTest(status=status, phase=phase):
+                        self.assertEqual(result["status"], "fixture_only")
+                        self.assertEqual(result["emergency_extra"], 0)
+                        # Check integer-power identities, independent of the
+                        # implementation's fractional exponent operation.
+                        actual = result["threat"] ** (5 if phase == "field" else 2)
+                        expected = power ** (2 if phase == "field" else 1)
+                        self.assertLess(abs(actual / expected - 1), D("1e-34"))
+                    values[phase] = result["threat"]
+                for axis, choices in enumerate((attack_hp, attack_hp, defenses)):
+                    index = choices.index(status[axis])
+                    if index:
+                        predecessor = list(status)
+                        predecessor[axis] = choices[index - 1]
+                        for phase in values:
+                            self.assertGreater(values[phase], prior[tuple(predecessor)][phase])
+                self.assertGreaterEqual(values["raid"], values["field"])
+                prior[status] = values
+        self.assertEqual(len(prior), 252)
+        print("Threat fixture sweep: 252 stat profiles, 504 phase checks")
 
     def test_gm_multiplier_and_capability_scope(self):
         gm = threat_fixture(self.src, 2, {k: 0 for k in STATS}, "raid", "sanitized_gm_fixture")
