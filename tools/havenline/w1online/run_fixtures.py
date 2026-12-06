@@ -22,7 +22,7 @@ SOURCES = (
 SUITES = (
     ("rpc_fixture_fence", "RPC FENCE", 46),
     ("save_fixture_session", "SAVE SESSION", 40),
-    ("deletion_fixture", "DELETION", 23),
+    ("deletion_fixture", "DELETION", 29),
     ("elapsed_time_fixture", "ELAPSED TIME", 41),
     ("wallet_fixture", "WALLET", 37),
 )

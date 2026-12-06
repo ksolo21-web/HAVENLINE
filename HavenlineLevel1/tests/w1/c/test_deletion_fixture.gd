@@ -3,11 +3,14 @@ extends SceneTree
 const Model = preload("../../../w1/online/deletion_fixture.gd")
 const State = Model.State
 const Receipt = Model.Receipt
+const MarkerRead = Model.MarkerRead
 var checked := 0
 var failures := 0
 
 func _initialize() -> void:
 	var model := Model.new()
+	check(not model.can_start_progress_or_guest(), "unread boot cannot start a profile")
+	model.restore("", MarkerRead.CONFIRMED_ABSENT)
 	check(model.begin_confirmation(1, true).is_empty(), "signed-in session required")
 	var epoch: int = model.bind_verified_session()
 	check(model.begin_confirmation(epoch, false).is_empty(), "explicit confirmation required")
@@ -31,12 +34,22 @@ func _initialize() -> void:
 	check(model.local_purge_verified() == Model.COMPLETE_MARKER, "purge witness produces identifier-free latch")
 	check(not model.completed_marker_written(Model.PENDING_MARKER), "wrong completion latch rejected")
 	check(model.completed_marker_written(Model.COMPLETE_MARKER), "completion latch does not create a guest")
-	model.restore(Model.PENDING_MARKER)
+	model.restore(Model.PENDING_MARKER, MarkerRead.FOUND)
 	check(model.state() == State.UNCERTAIN and not model.can_start_progress_or_guest(), "pending crash restores read-only hold")
-	model.restore("future-incompatible")
+	model.restore("future-incompatible", MarkerRead.FOUND)
 	check(model.state() == State.UNCERTAIN and not model.can_start_progress_or_guest(), "malformed marker fails closed")
-	model.restore(Model.COMPLETE_MARKER)
+	model.restore(Model.COMPLETE_MARKER, MarkerRead.FOUND)
 	check(model.state() == State.COMPLETE and not model.can_start_progress_or_guest(), "verified completed deletion survives boot")
+	model.restore("")
+	check(model.state() == State.UNCERTAIN and not model.can_start_progress_or_guest(), "ambiguous empty read cannot start a profile")
+	model.restore("", MarkerRead.FOUND)
+	check(model.state() == State.UNCERTAIN and not model.can_start_progress_or_guest(), "empty existing marker cannot start a profile")
+	model.restore(Model.COMPLETE_MARKER, MarkerRead.UNKNOWN)
+	check(model.state() == State.UNCERTAIN, "unconfirmed marker bytes cannot finish recovery")
+	model.restore(Model.PENDING_MARKER, MarkerRead.CONFIRMED_ABSENT)
+	check(model.state() == State.UNCERTAIN, "contradictory evidence stays held")
+	model.restore("", MarkerRead.CONFIRMED_ABSENT)
+	check(model.state() == State.READY and model.can_start_progress_or_guest(), "verified absence preserves normal first boot")
 	print("W1 C DELETION: %s (%d/%d checks; fixture only, no deletion)" % ["PASS" if failures == 0 else "FAIL", checked - failures, checked])
 	quit(int(failures > 0))
 

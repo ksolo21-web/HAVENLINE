@@ -4,10 +4,11 @@ extends RefCounted
 
 enum State { READY, MARK_PENDING, PENDING, UNCERTAIN, PURGE_PENDING, MARK_COMPLETE, COMPLETE }
 enum Receipt { UNKNOWN, VERIFIED_REMOVED, VERIFIED_NOT_STARTED }
+enum MarkerRead { UNKNOWN, CONFIRMED_ABSENT, FOUND }
 const PENDING_MARKER := "w1-delete-pending-v1"
 const COMPLETE_MARKER := "w1-delete-complete-v1"
 
-var _state := State.READY
+var _state := State.UNCERTAIN
 var _epoch := 0
 var _signed_in := false
 var _needs_dispatch := false
@@ -21,15 +22,16 @@ func session_epoch() -> int:
 func can_start_progress_or_guest() -> bool:
 	return _state == State.READY
 
-func restore(raw_marker: String) -> void:
-	# Restore is fixture boot only. Unknown markers cannot unblock progression.
+func restore(raw_marker: String, read_result: MarkerRead = MarkerRead.UNKNOWN) -> void:
+	# The mock caller must explicitly distinguish absence from empty/unreadable bytes.
 	_epoch += 1
 	_signed_in = false
 	_needs_dispatch = false
-	match raw_marker:
-		"": _state = State.READY
-		COMPLETE_MARKER: _state = State.COMPLETE
-		_: _state = State.UNCERTAIN
+	_state = State.UNCERTAIN
+	if read_result == MarkerRead.CONFIRMED_ABSENT and raw_marker.is_empty():
+		_state = State.READY
+	elif read_result == MarkerRead.FOUND and raw_marker == COMPLETE_MARKER:
+		_state = State.COMPLETE
 
 func bind_verified_session() -> int:
 	if _state in [State.PURGE_PENDING, State.MARK_COMPLETE, State.COMPLETE]:
