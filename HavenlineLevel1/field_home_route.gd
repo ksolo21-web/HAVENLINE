@@ -5,6 +5,7 @@ const CLEARANCE := .76
 const GATE_APPROACH := 1.12
 
 var stage := -1
+var camp_level := -1
 var gate_mask := -1
 var points := PackedVector2Array()
 var cost := PackedFloat32Array()
@@ -43,6 +44,7 @@ func _clear(a: Vector2,b: Vector2) -> bool:
 
 func _rebuild(world, perimeter_stage: int, active_gates: int, vehicle: bool) -> void:
 	stage = perimeter_stage
+	camp_level = world.field_env.camp_layout_level
 	gate_mask = active_gates
 	vehicle_route = vehicle
 	actor_radius = world.snow_truck.HALF_WIDTH if vehicle else float(world.layout.actor_radius)
@@ -102,16 +104,13 @@ func _rebuild(world, perimeter_stage: int, active_gates: int, vehicle: bool) -> 
 				exit_id[i] = goal
 
 func _outside_for_routing(feet: Vector2) -> Vector2:
-	if stage==0 or not fence.has_point(feet): return feet
-	# An actor physically touching the outer wall starts inside our planning clearance.
-	# Project them to the same exterior face rather than drawing a shortcut across camp.
-	var actual := fence.grow(-route_clearance)
-	var p := feet
-	if feet.x <= actual.position.x: p.x = fence.position.x-.01
-	if feet.x >= actual.end.x: p.x = fence.end.x+.01
-	if feet.y <= actual.position.y: p.y = fence.position.y-.01
-	if feet.y >= actual.end.y: p.y = fence.end.y+.01
-	return p
+	if stage == 0 or not fence.has_point(feet) or not Geometry2D.is_point_in_polygon(feet, fence_outline):
+		return feet
+	# A wall-adjacent actor can already be inside our planning clearance.
+	# Use the closest actual face, including faces in a concave part of the camp.
+	var edge := preload("res://field_camp_catalog.gd").nearest_edge(fence_outline, feet)
+	return edge + feet.direction_to(edge) * 0.01
+
 
 func update(world, feet: Vector2, vehicle := false) -> bool:
 	var active := 0
@@ -128,7 +127,8 @@ func update(world, feet: Vector2, vehicle := false) -> bool:
 		for i in world.gates.size():
 			if world.gates[i].active: active |= 1<<i
 	var current_stage: int = world.field_env.perimeter_stage if world.camp_active else 0
-	if current_stage != stage or active != gate_mask or vehicle != vehicle_route: _rebuild(world,current_stage,active,vehicle)
+	if current_stage != stage or camp_level != world.field_env.camp_layout_level or active != gate_mask or vehicle != vehicle_route:
+		_rebuild(world,current_stage,active,vehicle)
 	if stage > 0 and active == 0: return false
 	var start := _outside_for_routing(feet)
 	if not last_feet.is_finite() or start.distance_squared_to(last_feet)>.19*.19:

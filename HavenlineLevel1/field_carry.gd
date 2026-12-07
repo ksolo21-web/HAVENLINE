@@ -611,10 +611,10 @@ func _send(kind: String, source: String, dest: String, dest_index: int, amount: 
 	var landing := _place(dest, kind, dest_index)
 	if not _clear_segment(start, landing, kind):
 		var pad: Node3D = receivers.get(dest)
-		var exterior_payment: bool = source == HAND and is_instance_valid(pad) and pad.get_meta(&"outside_camp_payment", false)
+		var from_pack_at_wall: bool = source == HAND and (dest == STOCK or (is_instance_valid(pad) and pad.get_meta(&"outside_camp_payment", false)))
 		# A pack mesh can overhang the palisade while the player stands clear.
 		var centered := Vector3(actor.global_position.x, start.y, actor.global_position.z)
-		if not exterior_payment or not _clear_segment(centered, landing, kind):
+		if not from_pack_at_wall or not _clear_segment(centered, landing, kind):
 			_release_flight(kind, unit)
 			return false
 		start = centered
