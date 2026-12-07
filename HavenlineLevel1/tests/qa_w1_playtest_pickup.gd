@@ -23,6 +23,14 @@ func run() -> void:
 	world._refuse_pickup(next,"flight")
 	ok = ok and caption.text == "Can't reach that - walk around the fence"
 	world.simulation_time += 7.0
+	world.last_flight_landing = Engine.get_physics_frames()
+	world._refuse_pickup(next,"flight")
+	ok = ok and caption.text == "Can't reach that - walk around the fence"
+	world.last_flight_landing = -1
+	world.access.values.captions = false
+	world._refuse_pickup(next,"flight")
+	ok = ok and caption.text == "Can't reach that - walk around the fence"
+	world.access.values.captions = true
 	world._refuse_pickup(next,"flight")
 	ok = ok and caption.text == "Hands full - wait a moment"
 	await Session.drain_field_audio(self,world)
