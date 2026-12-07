@@ -1,6 +1,6 @@
 # World 1 account gateway
 
-This change adds a dormant Edge endpoint and two additive migrations. The
+This change adds a dormant Edge endpoint and three additive migrations. The
 existing account migrations were kept outside this repository by Forge. These
 migrations depend on the existing `public.players(user_id)`,
 `public.owned_asset_catalog(asset_key)`, and `havenline_internal` schema. The
@@ -55,46 +55,13 @@ rules from Data/levels. The approved December 7 catalog contains 51 land and wor
 The server applies the 8× ratio floor to the base price and then escalates by 1.15 per prior same-level Class B Gem purchase, rounded half up. Either L8 or L9 plot costs 4 Gems as the first shortcut and 5 as the second. Confirmation checks the count again under the player lock, even when rounding would give the same price.
 
 Reward display rows retain their reviewed order, quantity, label and
-metadata. Only the existing `gems` asset has a known ledger mapping. The
-other asset mappings are null and prevent confirmation for their level.
-All seeded offers and levels are inactive.
+metadata. Migration `20261207120002_w1_verified_authority.sql` maps each reward to the owned asset catalog, sharing Gems and equal-duration tokens. It also seeds disabled canonical exit rules for catalog version `w1_camp_20261207`. Approval and minimum verified active seconds must come from the rule owner. The checkpoint producer must supply the exact required bill and state keys for that version.
 
-The Edge flag `HAVENLINE_W1_ACCOUNT_GATEWAY` and database
-`w1_gateway_config.enabled` are independent and default off. The database
-store mode defaults to `test`. Enabling the gateway requires Kaleb's separate
-approval, verified deployed schema and source receipts,
-canonical asset mapping and role checks. The live instance was not used for
-this implementation or its tests.
+The private adapters follow the December 7 schema snapshot. A player row lock serializes account writers. Completion checks the current cloud revision and checksum against trusted checkpoint evidence, versioned approved exit rules, active time, eligible orders, exact paid bills and prior completion. The client witness identifies a retry. The submitted revision must identify the verified server checkpoint. Trusted non-plot Class B writers record their canonical ledger request in `w1_nonplot_spends` inside their purchase transaction.
 
-The following owner-controlled adapters must be mapped to Forge's canonical
-implementation before the gateway can serve a request. Their checked-in
-fixture definitions illustrate the interface and have no deployment role.
+Debits and rewards call the postgres-only `apply_verified_asset_delta` and require its accepted status. Admission calls `complete_verified_w1_level`, the sole writer of canonical advancement. L50 calls that writer in the final reward transaction to close the world. The public service role can execute only the four gateway wrappers in this integration.
 
-| Adapter in `havenline_internal` | Contract |
-| --- | --- |
-| `w1_authority_progress(uuid)` | Returns canonical `level integer` and `revision bigint` for this account. |
-| `w1_authority_plot_open(uuid,text)` | Reads authoritative eligibility, including an existing equivalent resource payment. |
-| `w1_authority_verify_exit(uuid,integer,bigint,text,jsonb)` | Validates the exact account, stored verified proof, revision and pinned exit requirements. A client-computed hash is a lookup reference, not proof. |
-| `w1_authority_non_plot_gem_receipt_count(uuid,integer)` | Counts distinct committed Class B Gem receipts for non-plot purchases such as axes and exits for this user and level. Count only successful ledger spends. All equivalent payment writers lock the same player row. |
-| `w1_authority_apply_delta(uuid,uuid,text,text,text,integer)` | Delegates to the existing verified asset ledger path. Arguments are user, request UUID, asset, reason, source reference and signed units. |
-| `w1_authority_admit(uuid,integer,text)` | Delegates to the canonical one-time progression writer in the same transaction. |
-
-The existing postgres-only definitions of `apply_verified_asset_delta`,
-`complete_verified_w1_level` and `store_purchase_free_test` are required
-before wiring these adapters. Preserve their existing public ACLs and
-transactional behavior. Completion verifies and credits without advancing.
-Only the admission adapter can advance canonical progression. The game's
-local journal projects the admitted level after its save publication. Forge
-must establish the mapping between the local witness revision and the server's
-verified progression revision. Neither the client stand-in nor a client-written
-cloud save constitutes verification. The close of World 1 at L50 has a
-completion receipt, with no L51 admission on this gateway.
-
-This PR does not contain the original 13 migration files. Import their exact
-version history from the build engineer's canonical snapshots before any
-promotion. The seed script's `--check` verifies the checked-in source
-snapshot. After any migration is applied, future catalog changes belong in
-a new migration.
+Both activation flags default off. Plot checkout also requires the canonical free-test store mode. Promotion, rule thresholds, real authenticated native transport and service-role enablement require separate review. The retention migration and cron job are outside this change.
 
 ## Disposable tests
 
