@@ -49,6 +49,9 @@ func window(id: String) -> void:
 			worst = elapsed
 			slow_index = frame
 	results[id] = {"worst_ms":worst,"frame":slow_index}
+	# perf_budget.json has host-relative route maxima, not an offer-flip budget.
+	if DisplayServer.get_name() != "headless" and worst > 1000.0 / 30.0:
+		trace_errors.append("%s exceeded two 60 Hz frames: %.3f ms" % [id,worst])
 	print("HITCH_WINDOW ",id," ",JSON.stringify(results[id]))
 
 func run() -> void:
