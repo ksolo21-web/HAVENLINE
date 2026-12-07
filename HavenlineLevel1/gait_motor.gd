@@ -3,8 +3,11 @@ extends RefCounted
 const PREVIEW_TOP_SPEED := 2.80
 const MAX_SPEED := 6.25
 const DEAD_ZONE := 0.035
-const MOVING_TURN := 5.9
-const PIVOT_TURN := 10.8
+const MOVING_TURN := 5.6
+const PIVOT_TURN := 8.0
+const FIELD_PIVOT_RATE := 6.0
+const TURN_RAMP_SECONDS := 0.12
+var yaw_velocity := 0.0
 const FIELD_LAUNCH_SECONDS := .16
 
 var top_speed := PREVIEW_TOP_SPEED
@@ -105,7 +108,7 @@ func use_field_run() -> void:
 	top_speed = MAX_SPEED
 	acceleration = 23.0
 	braking = 44.0
-	redirect_rate = 8.1
+	redirect_rate = MOVING_TURN
 
 
 func _boot_world(side: int) -> Transform3D:
@@ -213,7 +216,7 @@ func _brief_targets() -> void:
 			)
 			endpoint.origin += facing * forecast / 60.
 	if special == "pivot":
-		var yaw := rotate_toward(body.rotation.y, final_heading, 6.2 * beat_duration * 1.35)
+		var yaw := rotate_toward(body.rotation.y, final_heading, FIELD_PIVOT_RATE * beat_duration * 1.35)
 		endpoint.basis = Basis(Vector3.UP, yaw)
 	if special == "turn":
 		var yaw := body.rotation.y
@@ -957,11 +960,19 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		if special == "turn" or running_turn:
 			turn_speed = redirect_rate
 		if special == "pivot":
-			turn_speed = 6.2
+			turn_speed = FIELD_PIVOT_RATE
 		if initial_hold > 0.0:
 			initial_hold -= dt
 		else:
-			next_heading = rotate_toward(body.rotation.y, atan2(wish.x, wish.z), turn_speed * dt)
+			var error := angle_difference(body.rotation.y, heading)
+			var desired := signf(error) * minf(turn_speed,absf(error)/dt)
+			yaw_velocity = move_toward(yaw_velocity,desired,turn_speed * dt / TURN_RAMP_SECONDS)
+			var turn := yaw_velocity * dt
+			if absf(turn) >= absf(error) and signf(turn) == signf(error):
+				next_heading = heading
+				yaw_velocity = 0.0
+			else:
+				next_heading += turn
 		forward = Vector3(sin(next_heading), 0.0, cos(next_heading))
 		# Preserve running cadence through the turn. At a standing start the
 		# body still pivots before carrying momentum into its first stride.
@@ -973,6 +984,7 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		elif special == "turn":
 			turn_floor = .38
 		requested *= lerpf(turn_floor, 1.0, smoothstep(-0.45, 0.85, forward.dot(wish)))
+	if input.length() <= DEAD_ZONE: yaw_velocity = 0.0
 	if input.length() <= DEAD_ZONE and previous_request and previous_speed > .30 and skeleton:
 		_prepare_steps("brake", body.rotation.y)
 	previous_request = input.length() > DEAD_ZONE
