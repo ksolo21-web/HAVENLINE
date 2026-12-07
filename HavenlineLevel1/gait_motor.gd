@@ -821,10 +821,10 @@ func _settle_support() -> void:
 		var right: Vector3 = local_axes.x.normalized()
 		var spine := skeleton.get_bone_global_pose(spine_index)
 		spine.basis = Basis(forward, -field_turn_lean) * Basis(right, field_pitch) * spine.basis
-		skeleton.set_bone_global_pose(spine_index, spine)
+		preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton, spine_index, spine.basis)
 		var neck := skeleton.get_bone_global_pose(neck_index)
 		neck.basis = Basis(right, -field_pitch * .60) * Basis(forward, field_turn_lean * .50) * neck.basis
-		skeleton.set_bone_global_pose(neck_index, neck)
+		preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton, neck_index, neck.basis)
 	if field_arm_weight > .001:
 		var axes: Basis = skeleton.global_basis.inverse() * contact_world.actor.global_basis
 		var up := axes.y.normalized()
