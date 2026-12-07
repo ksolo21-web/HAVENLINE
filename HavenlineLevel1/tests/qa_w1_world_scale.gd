@@ -86,6 +86,8 @@ func run() -> void:
 		if game.camp_active: break
 	game.set_physics_process(false)
 	check("the paid hearth reveals the starter camp", game.camp_active)
+	var reveal: Tween = game.field_env.reveal_tween
+	if reveal and reveal.is_running(): await reveal.finished
 	check("the revealed starter camp uses its 8 m play span", is_equal_approx(camera.size, 8.0))
 	game.set_zoom_ratio(2.0)
 	check("the revealed starter camp keeps an exact 2× zoom", is_equal_approx(camera.size, 4.0))
