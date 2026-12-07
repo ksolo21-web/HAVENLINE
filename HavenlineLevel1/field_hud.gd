@@ -657,9 +657,11 @@ func _place_level_complete(safe: Rect2) -> void:
 	var offset := 10.0
 	for label: Label in [complete_caption, complete_rewards, complete_test_label]:
 		if not label.visible: continue
-		label.size = Vector2(panel_width - 24.0, 0.0)
+		label.size.x = panel_width - 24.0
+		var height := label.get_minimum_size().y
+		label.size.y = height
 		label.position = Vector2(12.0, offset)
-		offset += label.get_minimum_size().y + 7.0
+		offset += height + 7.0
 	level_complete_panel.size = Vector2(panel_width, maxf(touch, offset + 3.0))
 	var panel_x := pane.end.x - panel_width
 	var column := Rect2(panel_x, pane.position.y, panel_width, pane.size.y)
