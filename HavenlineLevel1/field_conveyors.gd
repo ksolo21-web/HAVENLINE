@@ -234,7 +234,7 @@ func _launch(lane:String)->bool:
 		if not network.uses_catalog_tracks() and (lane=="planks" and j.line_load.blocks>0 or lane=="blocks" and j.line_load.planks>0):return false
 		if Logistics.rack(j,Logistics.INPUT_FOR[lane])<1 or not Logistics.receiving_space(j,lane):return false
 	elif lane=="meal_to_store":
-		if Rules.waiting_meals(j)<1 or not Logistics.receiving_space(j,"meal"):return false
+		if Rules.waiting_roasts(j)<1 or not Logistics.receiving_space(j,"meal"):return false
 		# A full buffer, an occupied merge or a disconnected express path
 		# diverts the next roast to storage. Orders decide the sale only.
 		if lengths.get("meal",0.)>0. and _buffer_needs_meal(j):return false
@@ -243,7 +243,12 @@ func _launch(lane:String)->bool:
 		if lane=="stored_meal":
 			if loop.exchange._shelf_amount("meal")<1:return false
 			j.product_store.meal-=1
-		elif Rules.waiting_meals(j)<1:return false
+		else:
+			if Rules.waiting_meals(j) < 1: return false
+			var fish: Dictionary = j.get(Rules.FISH_MEAL, {})
+			if int(fish.get("ready", 0)) > 0:
+				fish.ready -= 1
+				fish.on_belt = true
 	j.line_load[lane]=1
 	j.line_progress[lane]=0.
 	j.dispatch_cursor=(LANES.find(lane)+1)%LANES.size()
@@ -259,6 +264,10 @@ func _arrive(lane:String)->bool:
 	elif lane=="meal" or lane=="stored_meal":
 		if j.counter_stock>=buffer_capacity():return false
 		if network.receiver:destination=network.counter_buffer_position(network.receiver.position_in_queue(j.counter_stock,j.market.sold.meal))
+		var fish: Dictionary = j.get(Rules.FISH_MEAL, {})
+		if lane == "meal" and fish.get("on_belt", false):
+			fish.counter.append(int(j.market.sold.meal) + int(j.counter_stock))
+			fish.on_belt = false
 		Market.add_to_counter(j,"meal",1)
 	else:
 		var product: String="meal" if lane=="meal_to_store" else lane

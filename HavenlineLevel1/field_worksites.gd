@@ -95,7 +95,7 @@ func _site() -> String:
 			rank = 0
 		elif world.carry.available_to_station(kind) > 0 and world.settlement_loop.available_to_feeder(kind):
 			rank = 1
-		elif kind == "meat" and world.inventory.settlement.held_meal == 0 and world.settlement_loop.Rules.waiting_meals(world.inventory.settlement) > 0:
+		elif kind == "meat" and world.inventory.settlement.held_meal == 0 and world.settlement_loop.Rules.waiting_roasts(world.inventory.settlement) > 0:
 			rank = 2
 		var tied_active := kind == active and is_equal_approx(distance,best_distance)
 		if rank < best_rank or (rank == best_rank and (distance < best_distance or tied_active)):

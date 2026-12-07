@@ -19,7 +19,7 @@ var belt_audio_initialized := false
 var belt_was_blocked := false
 var cooking: float:
 	get:
-		return float(world.inventory.settlement.work_seconds.meat) if world else 0.0
+		return maxf(float(world.inventory.settlement.work_seconds.meat), world.shore_catch.cook_seconds) if world else 0.0
 var hot := false
 var announced_finish := false
 var production_frames: Array[Dictionary] = []
@@ -217,10 +217,15 @@ func advance_unattended(dt: float, present_on_display := false) -> void:
 	world.opening_hud.settlement_status(world.inventory.settlement, _present_production(dt, present_on_display))
 
 func _can_cook() -> bool:
-	return _running("meat")
+	return _running("meat") or world.shore_catch.recipe_can_run()
 
 func _advance_production(dt: float) -> void:
 	for kind: String in Rules.KINDS:
+		if kind == "meat":
+			if world.shore_catch.recipe_can_run():
+				if not world.shore_catch.advance_recipe(dt): return
+				continue
+			if world.shore_catch.cook_seconds > 0.0: continue
 		if not _running(kind): continue
 		var seconds: float = Rules.CYCLE_SECONDS[kind]
 		var elapsed: Dictionary = world.inventory.settlement.work_seconds
@@ -248,31 +253,35 @@ func _present_production(dt: float, present_on_display := false) -> float:
 	var fractions := {}
 	for kind: String in Rules.KINDS:
 		var fraction := -1.0
-		if _running(kind):
+		if kind == "meat" and world.shore_catch.cook_seconds > 0.0:
+			fraction = world.shore_catch.cook_seconds / COOK_SECONDS if world.shore_catch.recipe_can_run() else -1.0
+		elif _running(kind):
 			fraction = float(world.inventory.settlement.work_seconds[kind]) / float(Rules.CYCLE_SECONDS[kind])
+		if fraction >= 0.0:
 			progress = maxf(progress, fraction)
 		fractions[kind] = fraction
 	hot = fractions.meat >= 0.0
+	var fish_recipe: bool = hot and world.shore_catch.cook_seconds > 0.0
 	# The river clock is saved with the field, so it still advances in the
 	# simulation. Workshop transforms and stock meshes are presentation.
 	if present_on_display:
-		production_frames.append({"dt": dt, "fractions": fractions})
+		production_frames.append({"dt": dt, "fractions": fractions, "fish_recipe": fish_recipe})
 	else:
-		_draw_production(dt, fractions)
+		_draw_production(dt, fractions, fish_recipe)
 	world.river.tick(dt)
 	return progress
 
 func _process(_dt: float) -> void:
 	for sample in production_frames:
-		_draw_production(sample.dt, sample.fractions)
+		_draw_production(sample.dt, sample.fractions, sample.fish_recipe)
 	production_frames.clear()
 
-func _draw_production(dt: float, fractions: Dictionary) -> void:
+func _draw_production(dt: float, fractions: Dictionary, fish_recipe: bool) -> void:
 	exchange.present_cash()
 	transfers.set_meal_stock(Rules.waiting_meals(world.inventory.settlement))
 	for kind: String in Rules.KINDS:
 		var fraction: float = fractions[kind]
-		transfers.show_cycle(kind, fraction)
+		transfers.show_cycle(kind, fraction, fish_recipe)
 		if kind == "meat":
 			world.lakeshore.update_activity(fraction >= 0.0)
 		else:
@@ -367,7 +376,7 @@ func market_worker_product_source() -> Vector3:
 	if not world.counter.active or worker_market_needs("meal") <= 0: return Vector3.INF
 	if exchange._shelf_amount("meal") > 0 and not conveyors.line_live("stored_meal"):
 		return world.depot.apron.global_position
-	if not conveyors.line_live("meal_to_store") and not conveyors.line_live("meal") and Rules.waiting_meals(journal) > 0:
+	if not conveyors.line_live("meal_to_store") and not conveyors.line_live("meal") and Rules.waiting_roasts(journal) > 0:
 		return world.lakeshore.cooker_output.global_position
 	return Vector3.INF
 
@@ -379,7 +388,7 @@ func collect_worker_meal() -> bool:
 	var from_store: bool = available_meals > 0 and world.depot.at_loading_area(at) and not conveyors.line_live("stored_meal")
 	var at_cooker: bool = world.lakeshore.at_output(at) and not conveyors.line_live("meal_to_store") and not conveyors.line_live("meal")
 	if not from_store and not at_cooker: return false
-	var supply: int = available_meals if from_store else Rules.waiting_meals(journal)
+	var supply: int = available_meals if from_store else Rules.waiting_roasts(journal)
 	if supply <= 0: return false
 	var source: Vector3 = exchange._shelf("meal") if from_store else world.lakeshore.cooker_output.global_position
 	if from_store: journal.product_store.meal -= supply
@@ -452,6 +461,7 @@ func serve(order: int) -> bool:
 	if not can_transact() or not world.counter.awaiting_payment(order): return false
 	var journal: Dictionary = world.inventory.settlement
 	if not Market.sell(journal, order): return false
+	Rules.sell_fish_meals(journal)
 	if journal.level > 1 and journal.has("campaign"):
 		var definition := Rules.Levels.current(journal)
 		if definition != null: journal.campaign.next_order_in = definition.demand_arrival_s()
@@ -569,7 +579,7 @@ func hint(previous: String, danger: bool) -> String:
 	elif conveyors.line_live("meal_to_store") and journal.product_store.meal>0 and conveyors.unclaimed_orders()>0:
 		hint_ = "Collect a roast at the storehouse for the north counter."
 		target = world.depot.apron.global_position
-	elif not conveyors.line_live("meal_to_store") and Rules.waiting_meals(journal) > 0:
+	elif not conveyors.line_live("meal_to_store") and Rules.waiting_roasts(journal) > 0:
 		hint_ = "Collect a roast from the cooker outfeed."
 		target = world.lakeshore.output_apron_position()
 	elif hot:

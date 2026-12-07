@@ -11,7 +11,7 @@ const BELT_CONNECTIONS := {
 	"meal": ["process.cooker", "logistics.meal_receiver"],
 	"saw": ["intake.storehouse", "process.saw"],
 	"drill": ["intake.storehouse", "process.drill"],
-	"catch": ["shore.dock", "shore.rack", "shore.winch", "shore.catch_crate"],
+	"catch": ["shore.dock", "shore.rack", "shore.catch_crate", "shore.cooker_inlet"],
 	"mill": ["intake.storehouse", "process.feed_mill"],
 	"sawmill": ["intake.storehouse", "process.sawmill"],
 	"truck": ["intake.storehouse", "vehicle.snow_truck"],
@@ -81,6 +81,16 @@ func check_geometry(level: int, plan: Dictionary, fence: PackedVector2Array) -> 
 				expect(axis[i].x >= house.end.x + 0.31, "L%d %s stays beyond the T2 mouth after leaving its wall" % [level, key])
 		else:
 			expect(axis.size() in [3, 4], "L%d %s uses two or three segments" % [level, key])
+		if key == "catch":
+			expect(level >= 11 and absf(Catalog.path_length(axis) - 9.10) <= 0.05, "L%d has one 9.10 m cooking feeder" % level)
+			expect(sites["shore.catch_crate"].has_point(axis[0]), "L%d fish feeder starts at the catch crate" % level)
+			expect(sites["shore.cooker_inlet"].has_point(axis[-1]), "L%d fish feeder ends in the west inlet" % level)
+			var rack: Rect2 = sites["shore.rack"]
+			var rack_edge := PackedVector2Array([rack.position, Vector2(rack.end.x, rack.position.y), rack.end, Vector2(rack.position.x, rack.end.y)])
+			for segment in range(1, axis.size()):
+				expect(not rack.has_point(axis[segment]) and clearance(axis[segment - 1], axis[segment], rack_edge) > 0.31,
+					"L%d fish feeder leaves the rack footprint clear" % level)
+
 		for i in range(1, axis.size()):
 			var a := axis[i - 1]
 			var b := axis[i]

@@ -2,9 +2,12 @@ extends Node3D
 
 const Progress = preload("res://field_progression.gd")
 const StationPad = preload("res://field_station_pad.gd")
+const ClassB := preload("res://field_class_b_plots.gd")
+const Catalog := preload("res://field_camp_catalog.gd")
 var title: Label3D
 var icon: Sprite3D
 var price: Node3D
+var dual_price: Label3D
 var shown_id := ""
 var floor_art
 var ink: ShaderMaterial
@@ -41,6 +44,7 @@ func install_custom(environment, id:String, at:Vector3, caption:String, kinds:Ar
 	title.modulate = Color.WHITE
 	price = environment.cost_row(self,kinds,.58)
 	price.position.y += StationPad.FACE_Y
+	_install_dual_price(id)
 	hide()
 
 func _set_platform(id: String) -> void:
@@ -90,9 +94,18 @@ func change_project(id: String, ledger) -> void:
 	price.queue_free()
 	price = floor_art.cost_row(self,ledger.costs[id].keys(),.58)
 	price.position.y += StationPad.FACE_Y
+	_install_dual_price(id)
+
+func _install_dual_price(id: String) -> void:
+	if ClassB.by_receipt(id).is_empty() or is_instance_valid(dual_price): return
+	dual_price = floor_art.flat_label(self, Vector3(0, 0.18, -0.55), 0.005)
+	dual_price.name = "DualPrice"
+	dual_price.text = Catalog.LOCKED_COPY
+	dual_price.hide()
 
 func set_due(ledger, id: String, active: bool) -> void:
 	visible = active
+	if is_instance_valid(dual_price): dual_price.visible = active and ledger.gem_plot_open(id)
 	if not active: return
 	var due: Dictionary = ledger.remaining(id)
 	floor_art.show_costs(price,due)

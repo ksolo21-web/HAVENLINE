@@ -294,11 +294,16 @@ func _prerequisites(id: String) -> Array:
 	return Progress.PREREQUISITES[id]
 
 const CampCatalog := preload("res://field_camp_catalog.gd")
+const ClassBPlots := preload("res://field_class_b_plots.gd")
 const GEM_PLOTS := "confirmed_gem_plots"
 
+func gem_plot_open(id: String) -> bool:
+	var plot := ClassBPlots.by_receipt(id)
+	return (campaign and not plot.is_empty() and int(plot.level) == int(settlement.level)
+		and offer_open(id))
+
 func record_confirmed_gem_plot(id: String, receipt: String) -> bool:
-	if not campaign or not offer_open(id) or not id in CampCatalog.PLOT_RECEIPTS.values() or not _valid_gem_receipt(receipt):
-		return false
+	if not gem_plot_open(id) or not _valid_gem_receipt(receipt): return false
 	var receipts: Dictionary = world_state.get(GEM_PLOTS, {})
 	if receipt in receipts.values(): return false
 	receipts[id] = receipt
@@ -676,7 +681,8 @@ func restore(data: Variant) -> bool:
 	for kind in raid_spend:
 		if kind not in KINDS or not _natural(raid_spend[kind]): return false
 		balances[kind] -= int(raid_spend[kind])
-	balances.meat -= int(next_settlement.cooked) + int(next_settlement.owl_meat) + int(next_settlement.owl_replacements) * Crew.OWL_MEAT + int(next_settlement.owl_replacement_meat)
+	var cooked_meat := int(next_settlement.cooked) - Settlement.cooked_fish_meals(next_settlement)
+	balances.meat -= cooked_meat + int(next_settlement.owl_meat) + int(next_settlement.owl_replacements) * Crew.OWL_MEAT + int(next_settlement.owl_replacement_meat)
 	balances.wood -= int(next_settlement.survivor_wood) + int(next_settlement.processed_wood) + int(next_settlement.survivor_replacements) * survivor_due + int(next_settlement.survivor_replacement_wood)
 	balances.stone -= int(next_settlement.processed_stone)
 	balances.crude_oil -= refined
@@ -687,8 +693,12 @@ func restore(data: Variant) -> bool:
 	if not gem_plots is Dictionary: return false
 	var gem_receipts := {}
 	for id: Variant in gem_plots:
-		if not campaign or not id in CampCatalog.PLOT_RECEIPTS.values() or not _valid_gem_receipt(gem_plots[id]) \
-				or not Progress.Levels.offer_available(id, int(next_settlement.level)) or gem_plots[id] in gem_receipts:
+		if not campaign or not id is String or not restored_costs.has(id) or not _valid_gem_receipt(gem_plots[id]):
+			return false
+		# Pilot saves already used the construction receipt key, including
+		# the narrower trial set's belt and final-extent keys.
+		if ClassBPlots.by_receipt(id).is_empty() and id not in CampCatalog.PLOT_RECEIPTS.values(): return false
+		if not Progress.Levels.offer_available(id, int(next_settlement.level)) or gem_plots[id] in gem_receipts:
 			return false
 		gem_receipts[gem_plots[id]] = true
 	if staged:

@@ -1594,7 +1594,8 @@ func _sync_shore_dressing() -> void:
 	var kit := preload("res://field_station_kit.gd")
 	var models := {"shore.ice_barrel": "cargo_crate", "shore.ice_saw": "fishing_winch"}
 	if level >= 11:
-		models = {"shore.rack": "fishing_rack", "shore.winch": "fishing_winch", "shore.catch_crate": "fish_crate_empty"}
+		models = {"shore.rack": "fishing_rack", "shore.winch": "fishing_winch",
+			"shore.catch_crate": "fish_crate_empty", "shore.cooker_inlet": "fish_crate_empty"}
 		var dock := CampCatalog.slot(field_env.camp_plan(), "shore.dock")
 		shore_dressing.add_child(kit.dock_deck(CampCatalog.point(dock.xz), CampCatalog.point(dock.size)))
 		var geometry := preload("res://field_conveyor_geometry.gd").new()
@@ -1619,6 +1620,9 @@ func _sync_shore_dressing() -> void:
 		if key == "shore.catch_crate":
 			shore_catch.empty_crate = fixture
 			fixture.visible = shore_catch.ready_count == 0
+		elif key == "shore.cooker_inlet":
+			shore_catch.empty_inlet = fixture
+			fixture.visible = shore_catch.raw_inlet == 0
 
 func _sync_core_pads() -> void:
 	if not camp_layout: return
@@ -1842,9 +1846,6 @@ func publish_campaign_stage(stage: Dictionary) -> void:
 		offer_floors[id] = mark
 		carry.define_receiver(id, mark)
 		mark.set_due(inventory, id, inventory.offer_open(id))
-		if not String(offer.plot).is_empty() and not inventory.complete(id):
-			var price := field_env.flat_label(mark, Vector3(0, 0.18, -0.55), 0.005)
-			price.text = CampCatalog.LOCKED_COPY
 		if inventory.complete(id) and not showing_plot and pending_plot_extent == 0: _present_paid_project(id, stage.assets)
 	stage.root.queue_free()
 
