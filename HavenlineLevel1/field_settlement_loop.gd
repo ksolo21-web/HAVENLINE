@@ -494,6 +494,7 @@ func handle_input(event: InputEvent) -> bool:
 			enter_next_level()
 			return true
 		return false
+	if event.device == InputEvent.DEVICE_ID_EMULATION: return false
 	var pointer := MOUSE_POINTER
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		pointer = event.index

@@ -385,6 +385,8 @@ func _ready() -> void :
 	boot_warmup = FieldArt.Warmup.new()
 	add_child(boot_warmup)
 	boot_warmup.install(self)
+	if "--playtest-frame-trace" in OS.get_cmdline_user_args():
+		add_child(preload("res://field_playtest_trace.gd").new())
 	_apply_crowd_ranges.call_deferred()
 
 func _notification(what: int) -> void :
@@ -557,6 +559,7 @@ func _input(event: InputEvent) -> void :
 		get_viewport().set_input_as_handled()
 		return
 	if field_ready and settlement_loop.handle_input(event):
+		get_viewport().set_input_as_handled()
 		return
 	super (event)
 
