@@ -11,6 +11,7 @@ const RUN_REDIRECT_MIN_SPEED := 3.2
 const RUN_TURN_RAMP_SECONDS := 0.12
 const RUN_LEAN_DEGREES := 9.0
 var run_redirect_rate := 0.0
+var run_redirect_lean := 0.0
 const FIELD_LAUNCH_SECONDS := .16
 
 var top_speed := PREVIEW_TOP_SPEED
@@ -208,7 +209,7 @@ func _hold_support_tread(side: int) -> void:
 		return
 	var ankle := _boot_world(side)
 	ankle.origin += drift.limit_length(.16)
-	_place_boot(side, ankle, _toe_relative(side), false)
+	_place_boot(side, ankle, _toe_relative(side), special == "brake" and field_run_brake)
 
 
 func _brief_targets() -> void:
@@ -1040,6 +1041,9 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 					room_to_turn = false
 					break
 		if running_turn and room_to_turn and (run_redirect_rate > 0.0 or speed >= RUN_REDIRECT_MIN_SPEED):
+			if is_zero_approx(run_redirect_rate):
+				var reversal := smoothstep(0.0, 1.0, -forward.dot(wish))
+				run_redirect_lean = lerpf(6.0, RUN_LEAN_DEGREES, reversal)
 			run_redirect_rate = move_toward(run_redirect_rate, RUN_REDIRECT_RATE, RUN_REDIRECT_RATE * dt / RUN_TURN_RAMP_SECONDS)
 			turn_speed = run_redirect_rate
 		else:
@@ -1093,7 +1097,7 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 	if top_speed == MAX_SPEED:
 		var steer_rate := angle_difference(body.rotation.y, next_heading) / maxf(dt, .00001)
 		var leaning_into_run := run_redirect_rate > 0.0
-		var lean_limit := RUN_LEAN_DEGREES if leaning_into_run else 5.0
+		var lean_limit := run_redirect_lean if leaning_into_run else 5.0
 		var lean_reference := RUN_REDIRECT_RATE if leaning_into_run else redirect_rate
 		var lean_target := deg_to_rad(lean_limit) * clampf(steer_rate / lean_reference, -1.0, 1.0) * smoothstep(1.4, 5.0, speed)
 		field_turn_lean = lerpf(field_turn_lean, lean_target, 1. - exp(-15. * dt))
