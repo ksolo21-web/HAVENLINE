@@ -320,7 +320,7 @@ DECLARE
   revision bigint;
   previous havenline_internal.w1_admission_receipts%ROWTYPE;
   confirmed havenline_internal.w1_level_receipts%ROWTYPE;
-  current_level integer;
+  progress record;
   result jsonb;
 BEGIN
   IF NOT havenline_internal.w1_gateway_ready(false) THEN RETURN havenline_internal.w1_unavailable(); END IF;
@@ -342,12 +342,16 @@ BEGIN
     RETURN previous.response;
   END IF;
   SELECT * INTO confirmed FROM havenline_internal.w1_level_receipts WHERE user_id = p_user_id AND level = completed_level;
-  IF NOT FOUND OR confirmed.exit_receipt_hash IS DISTINCT FROM witness OR confirmed.client_revision IS DISTINCT FROM revision THEN
+  IF NOT FOUND OR confirmed.exit_receipt_hash IS DISTINCT FROM witness THEN
     RETURN havenline_internal.w1_rejected('confirmation_required');
   END IF;
-  SELECT p.level INTO current_level FROM havenline_internal.w1_authority_progress(p_user_id) AS p;
-  IF current_level IS DISTINCT FROM completed_level OR completed_level >= 50 THEN
+  SELECT * INTO progress FROM havenline_internal.w1_authority_progress(p_user_id);
+  IF progress.level IS DISTINCT FROM completed_level OR completed_level >= 50 THEN
     RETURN havenline_internal.w1_rejected('admission_unavailable');
+  END IF;
+  -- A replay may use the current canonical revision after a saved restart.
+  IF revision IS DISTINCT FROM confirmed.client_revision AND revision IS DISTINCT FROM progress.revision THEN
+    RETURN havenline_internal.w1_rejected('stale_revision');
   END IF;
   -- Canonical advancement belongs solely to the owner-controlled adapter.
   -- It must use the existing canonical progression writer in this transaction.

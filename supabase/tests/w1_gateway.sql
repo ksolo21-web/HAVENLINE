@@ -105,8 +105,12 @@ BEGIN
   UPDATE havenline_internal.fixture_progress SET admit_ok=false WHERE user_id=player;
   PERFORM pg_temp.assert_true('admission helper failure rolls back current level', public.admit_next_level(player,admission) ->> 'status'='rejected'
     AND (SELECT level FROM havenline_internal.fixture_progress WHERE user_id=player)=1);
-  UPDATE havenline_internal.fixture_progress SET admit_ok=true WHERE user_id=player;
-  reply := public.admit_next_level(player,admission);
+  UPDATE havenline_internal.fixture_progress SET admit_ok=true, revision=8 WHERE user_id=player;
+  PERFORM pg_temp.assert_true('existing confirm can replay after another canonical save',
+    public.confirm_level_complete(player,completion||'{"client_revision":8}')=reply);
+  PERFORM pg_temp.assert_true('unrelated revision cannot admit a confirmed level',
+    public.admit_next_level(player,admission||'{"client_revision":9}') ->> 'status'='rejected');
+  reply := public.admit_next_level(player,admission||'{"client_revision":8}');
   PERFORM pg_temp.assert_true('admission advances only once', reply->>'status'='ok'
     AND public.admit_next_level(player,admission)=reply
     AND (SELECT level FROM havenline_internal.fixture_progress WHERE user_id=player)=2);
