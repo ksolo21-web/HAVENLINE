@@ -231,7 +231,7 @@ func _scale_display_font(control: Control) -> void:
 	control.set_meta(&"display_scaled_points", scaled)
 	if current != scaled:
 		control.add_theme_font_size_override("font_size", scaled)
-		if control == chapter or control == chapter_detail: reflow.call_deferred()
+		if control in [chapter, chapter_detail, level_continue]: reflow.call_deferred()
 
 func _process(delta: float) -> void:
 	if not OS.has_feature("mobile"): return
@@ -591,6 +591,7 @@ func _ready() -> void :
 	camp_dock.configure(get_parent().get_parent(), self)
 	level_continue = _button()
 	level_continue.name = "ContinueToLevel2"
+	level_continue.clip_text = false
 	level_continue.text = "Continue to Level 2"
 	_action(level_continue, Color("#94551e"), AMBER, Color("#fff0cd"))
 	reflow()
