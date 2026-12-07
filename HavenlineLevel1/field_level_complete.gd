@@ -17,6 +17,7 @@ var pending_action := ""
 var pending_age := 0.0
 var elapsed := 0.0
 var compact := false
+var requested_unsafe_reveal := false
 var skip := false
 var confirmed := false
 var rejected := false
@@ -73,6 +74,7 @@ func begin() -> void:
 	compact = _unsafe()
 	if milestone():
 		effects.warm(Effects.CRATE)
+		if level == 3: effects.warm_guardian()
 		if level == 7: effects.warm(Effects.OWL)
 	prepare = Prepare.new(world, level + 1)
 	world._event("level_complete", world.actor.global_position)
@@ -147,7 +149,8 @@ func advance(dt: float) -> void:
 		pending_age += dt
 		_poll()
 	if not active(): return
-	if not compact and _unsafe():
+	if not _unsafe(): requested_unsafe_reveal = false
+	if not compact and not requested_unsafe_reveal and _unsafe():
 		compact = true
 		elapsed = 0.0
 		effects.clear()
@@ -176,7 +179,7 @@ func advance(dt: float) -> void:
 			_start_request("admit_next_level")
 
 func _show_grants() -> bool:
-	return confirmed and elapsed >= (0.0 if skip else 1.0)
+	return not compact and confirmed and elapsed >= (0.0 if skip else 1.0)
 
 func _ready_to_accept() -> bool:
 	var read_at := duration() if compact or skip else (3.20 if milestone() else 2.40)
@@ -191,6 +194,10 @@ func press() -> bool:
 		_start_request(retry)
 	elif prepare != null and prepare.failed:
 		layout_changed()
+	elif compact and confirmed and elapsed >= 1.2:
+		compact = false
+		requested_unsafe_reveal = true
+		elapsed = 0.0
 	elif can_admit():
 		_start_request("admit_next_level")
 	elif _ready_to_accept():
@@ -201,6 +208,7 @@ func press() -> bool:
 	return true
 
 func _summary() -> String:
+	if grants.is_empty() and int(request.level) == 50: return "World 1 complete."
 	if grants.is_empty(): return "The camp is ready for Level %d." % (int(request.level) + 1)
 	var lines := PackedStringArray()
 	for row: Dictionary in grants:
@@ -227,6 +235,8 @@ func _present() -> void:
 	elif retry == "admit_next_level":
 		copy = "Couldn’t open the next level."
 		action = "Retry"
+	elif compact:
+		copy = "Level %d complete" % int(request.level)
 	elif not confirmed or (elapsed >= 0.4 and not show_items):
 		copy = "Confirming camp record…"
 	elif show_items:
@@ -238,7 +248,7 @@ func _present() -> void:
 			copy = "Couldn’t prepare the next stretch."
 			action = "Retry"
 	if action.is_empty() and confirmed and not rejected and save_level == 0:
-		action = "Continue to Level %d" % (int(request.level) + 1)
+		action = "Continue" if compact or int(request.level) == 50 else "Continue to Level %d" % (int(request.level) + 1)
 	world.opening_hud.level_complete_compact = compact
 	world.opening_hud.present_level_complete(copy, _summary() if show_items else "", TEST_LABEL if backend.is_test() else "", action, (_ready_to_accept() and not continue_requested) or retry == "level_complete" or (confirmed and prepare.failed), _teaser())
 
@@ -258,6 +268,7 @@ func clear() -> void:
 	confirmed = false
 	rejected = false
 	compact = false
+	requested_unsafe_reveal = false
 	skip = false
 	revealed = false
 	auto_requested = false

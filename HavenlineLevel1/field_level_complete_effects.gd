@@ -2,6 +2,9 @@ extends Node3D
 
 const CRATE := "res://assets/station_kit/cargo_crate.glb"
 const OWL := "res://assets/settlement_people/expedition_owl_authored.glb"
+const GUARDIAN := "res://HavenlineLevel1/assets/pets/guardian_dog.glb"
+const PROJECT_GUARDIAN := "res://assets/pets/guardian_dog.glb"
+var guardian_path := ""
 var world
 var embers: GPUParticles3D
 var vessel: Node3D
@@ -15,6 +18,47 @@ func warm(path: String) -> void:
 	if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
 		loading.append(path)
 		set_process(true)
+
+func warm_guardian() -> void:
+	for path in [GUARDIAN, PROJECT_GUARDIAN]:
+		if ResourceLoader.exists(path):
+			guardian_path = path
+			warm(path)
+			return
+
+func _show_guardian() -> void:
+	var authored := models.has(guardian_path)
+	var dog := Node3D.new()
+	dog.name = "ConfirmedGuardianDog" if authored else "GuardianDogStandIn"
+	var model: Node3D = models[guardian_path if authored else CRATE].instantiate()
+	dog.add_child(model)
+	vessel.add_child(dog)
+	if not authored:
+		model.scale *= 0.45
+		var label := Label3D.new()
+		label.text = "Guardian dog · placeholder"
+		label.position.y = 0.65
+		label.font_size = 26
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		dog.add_child(label)
+	var rest := Vector3(0.85, -0.35, 0.0)
+	dog.position = rest
+	var players := model.find_children("*", "AnimationPlayer", true, false)
+	if reduced_motion:
+		_play_dog_motion(players, "idle")
+		return
+	dog.position += Vector3(1.1, 0, 0.35)
+	_play_dog_motion(players, "walk")
+	var walk := dog.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	walk.tween_property(dog, "position", rest, 0.7)
+	walk.tween_callback(_play_dog_motion.bind(players, "idle"))
+
+func _play_dog_motion(players: Array, motion: String) -> void:
+	for player: AnimationPlayer in players:
+		for clip in player.get_animation_list():
+			if motion in clip.to_lower():
+				player.play(clip)
+				return
 
 func _ready() -> void:
 	set_process(false)
@@ -84,7 +128,11 @@ func _show_vessel() -> void:
 	if not models.has(CRATE): return
 	if not is_instance_valid(vessel):
 		_place_crate()
+	if reveal.any(func(row): return row.kind == "pet" and row.get("species") == "dog"):
+		if guardian_path in loading: return
+		_show_guardian()
 	if models.has(OWL) and reveal.any(func(row): return row.kind == "pet" and row.get("species") == "owl"):
+		vessel.global_position = _hearth() + Vector3(1.15, 0.0, 0.0)
 		var owl: Node3D = models[OWL].instantiate()
 		owl.name = "ConfirmedOwl"
 		var spread: Node3D = owl.find_child("SkyboundSentinel", true, false)
