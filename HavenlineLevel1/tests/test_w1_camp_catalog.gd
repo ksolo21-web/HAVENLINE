@@ -87,7 +87,11 @@ func run() -> void:
 	environment.perimeter_changed.connect(func():
 		presentation["floor_exists"] = environment.is_inside_camp(Vector3(9, 0, 4))
 		presentation["drill_visible"] = world.processors.machines.stone.visible, CONNECT_ONE_SHOT)
+	world.encounters.raids.clock.phase = "warning"
 	world._refresh_field()
+	expect(world.pending_plot_extent == 2 and presentation.is_empty(), "Raid warnings defer plot presentation")
+	world.encounters.raids.clock.phase = "quiet"
+	world.step_technical_gates(1.0 / 60.0)
 	expect(presentation.get("floor_exists", false) and not presentation.get("drill_visible", true),
 		"Confirmation commits the expanded floor before showing the drill")
 	expect(world.processors.machines.stone.visible, "Paid drill is presented after floor")

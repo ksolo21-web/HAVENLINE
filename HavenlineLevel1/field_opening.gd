@@ -917,7 +917,7 @@ func _player_hit(amount: int, attacker: Node3D = null) -> void :
 	_refresh_field()
 
 func step_technical_gates(dt: float) -> void :
-	if pending_plot_extent > 0 and not enemies.any(func(enemy): return enemy.active and enemy.hp > 0 and enemy.raid_member):
+	if pending_plot_extent > 0 and _plot_presentation_safe():
 		_commit_plot_extent()
 		_refresh_field()
 	var helper: = Vector3.INF
@@ -1265,6 +1265,9 @@ func _save_outcome(outcome: Dictionary) -> void :
 		if persist_blocked: return
 		persist_blocked = true
 		inventory.restore(last_good)
+		pending_plot_extent = 0
+		showing_plot = false
+		_sync_camp_plan(false)
 		carry.set_physics_process(false)
 		carry.cancel_transfers()
 		persist_error = "Field progress paused. Save error %d." % result
@@ -1500,14 +1503,17 @@ func _request_plot_extent() -> void:
 	var extent := CampCatalog.extent_level(inventory)
 	if extent == field_env.camp_layout_level: return
 	pending_plot_extent = extent
-	if not enemies.any(func(enemy): return enemy.active and enemy.hp > 0 and enemy.raid_member):
+	if _plot_presentation_safe():
 		_commit_plot_extent()
 
-func _commit_plot_extent() -> void:
+func _plot_presentation_safe() -> bool:
+	return not persist_blocked and reset_time <= 0.0 and player_hp > MAX_HP * 0.25 and encounters.raids.clock.phase == "quiet"
+
+func _commit_plot_extent(animate := true) -> void:
 	if pending_plot_extent == 0 or showing_plot: return
 	pending_plot_extent = 0
 	_event("gate_latch", Vector3(0, 0, field_env.south_gate_z()))
-	if access.values.reduced_motion or not is_physics_processing():
+	if not animate or access.values.reduced_motion or not is_physics_processing():
 		_sync_camp_plan(false)
 		return
 	showing_plot = true

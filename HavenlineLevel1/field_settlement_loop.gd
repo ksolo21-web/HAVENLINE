@@ -459,6 +459,8 @@ func serve(order: int) -> bool:
 
 func enter_next_level() -> bool:
 	if not can_transact() or not ready(): return false
+	if world.showing_plot: return false
+	world._commit_plot_extent(false)
 	var journal: Dictionary = world.inventory.settlement
 	journal.level += 1
 	if not journal.has("campaign"): journal.campaign = Rules.CAMPAIGN.duplicate(true)
