@@ -8,6 +8,7 @@ var vessel: Node3D
 var models := {}
 var loading: Array[String] = []
 var reveal: Array = []
+var reduced_motion := false
 
 func warm(path: String) -> void:
 	if models.has(path) or path in loading or not ResourceLoader.exists(path): return
@@ -70,7 +71,8 @@ func burst(cap: int) -> void:
 	embers.global_position = _hearth()
 	embers.emitting = true
 
-func open(grants: Array) -> void:
+func open(grants: Array, reduce_motion: bool) -> void:
+	reduced_motion = reduce_motion
 	if not grants.any(func(row): return row.kind in ["gems", "pet", "pet_token"]): return
 	reveal = grants.duplicate(true)
 	warm(CRATE)
@@ -84,9 +86,20 @@ func _show_vessel() -> void:
 		_place_crate()
 	if models.has(OWL) and reveal.any(func(row): return row.kind == "pet" and row.get("species") == "owl"):
 		var owl: Node3D = models[OWL].instantiate()
+		owl.name = "ConfirmedOwl"
+		var spread: Node3D = owl.find_child("SkyboundSentinel", true, false)
+		var folded: Node3D = owl.find_child("FrostwingPathfinder", true, false)
+		spread.visible = not reduced_motion
+		folded.visible = reduced_motion
 		owl.scale = Vector3.ONE * 1.8
 		owl.position = Vector3.UP * 0.45
 		vessel.add_child(owl)
+		if not reduced_motion:
+			owl.position += Vector3(0.0, 0.55, 0.35)
+			var landing := owl.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			landing.tween_property(owl, "position", Vector3.UP * 0.45, 0.5)
+			landing.tween_callback(spread.hide)
+			landing.tween_callback(folded.show)
 	if OWL not in loading: reveal = []
 
 func _place_crate() -> void:

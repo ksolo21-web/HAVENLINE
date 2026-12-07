@@ -188,9 +188,9 @@ func apply_metrics(key: String) -> void:
 
 func completion_layout() -> void:
 	const NOTICE := "TEST GRANT — not a live server record."
-	const ITEMS := "30-min token\n3 Gems\nHearthkeeper II\nCamp banner\nDog"
+	const ITEMS := "30-min token\n3 Gems\nHearthkeeper II\nCamp banner"
 	hud.hide_event_caption()
-	hud.present_level_complete("Camp complete", ITEMS, NOTICE, "Continue to Level 11", true)
+	hud.present_level_complete("Camp complete · Fuel depot and Storehouse Tier 2", ITEMS, NOTICE, "Continue to Level 11", true, "Next: the fishing dock and the smokehouse.")
 	await settle()
 	inspect("level-complete")
 	var vessel := window_rect(hud.level_complete_panel)

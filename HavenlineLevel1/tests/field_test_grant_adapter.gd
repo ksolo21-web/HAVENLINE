@@ -10,7 +10,7 @@ var rows := {}
 var records := ConfigFile.new()
 
 func _init() -> void:
-	enabled = OS.has_feature(Gate.TEST_FEATURE)
+	enabled = OS.is_debug_build() and OS.has_feature(Gate.TEST_FEATURE)
 	assert(enabled, "Test reward adapter requires the havenline_test_grant feature.")
 	if not enabled: return
 	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE))
