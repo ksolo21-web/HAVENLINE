@@ -732,6 +732,10 @@ func play(stage: String) -> void:
 		game.set_physics_process(false)
 		game.flush_saves()
 		await process_frame
+		for frame in 90:
+			if not game.showing_plot: break
+			await process_frame
+		require(not game.showing_plot, "paid plot presentation completed before the next works order")
 		if not failures.is_empty():return
 	if level==4 or level==8:
 		var axes:=5 if level==4 else 7
