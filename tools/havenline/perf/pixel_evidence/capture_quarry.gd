@@ -102,6 +102,7 @@ func _run() -> void:
 	_check(field.field_ready and not field.persist_blocked and field.player_character() == 1,
 		"Booted a disposable C1 opening")
 	_check(root.size == Vector2i(984, 1092), "Registered half-resolution Fold7 inner viewport")
+	print("Opening camera size ", field.camera.size, ", collider height ", field.actor_collider.shape.height)
 	# The quarry RGB comparison registers the original framing on both
 	# revisions. The gameplay camera keeps its authored camp-wide span.
 	if "play_span" in field.trial_camera:

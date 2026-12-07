@@ -127,7 +127,7 @@ jobs:
                 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 xvfb-run -a --server-args="-screen 0 ${screen}x24" \
                 godot --rendering-method gl_compatibility --windowed --resolution "$screen" --fixed-fps 60 \
                   --audio-driver Dummy --path "$project" --script "$script" -- \
-                  "--l1-disposable-profile=$profile" "--capture-dir=$dest" --pine-presets > "$dest/capture.log" 2>&1
+                  "--l1-disposable-profile=$profile" "--capture-dir=$dest" --pine-presets > "$dest/capture.log" 2>&1 || { cat "$dest/capture.log"; exit 1; }
             done
           done
       - name: Verify the protected doorway on its approved revision

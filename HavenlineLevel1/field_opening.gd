@@ -372,8 +372,7 @@ func _ready() -> void :
 	camp_layout.layout_changed.connect(_rebuild_campaign_pads)
 	_rebuild_campaign_pads()
 	_sync_shore_dressing()
-	trial_camera.play_span = CampCatalog.play_span(field_env.camp_plan())
-	trial_camera.set_ratio(camera, trial_camera.zoom_ratio)
+	_sync_play_camera()
 	settlement_loop.sync_second_survivor()
 	player_wardrobe.setup(self)
 	survivor.sync_core_appearance()
@@ -1366,6 +1365,7 @@ func _upgrade_sparks() -> void :
 
 func _apply_hearth(built: bool, animate: bool) -> void :
 	camp_active = built
+	_sync_play_camera()
 	if built and is_instance_valid(boot_warmup): boot_warmup.start_camp_art()
 	camp_built.process_mode = Node.PROCESS_MODE_INHERIT if built else Node.PROCESS_MODE_DISABLED
 	for body in camp_colliders:
@@ -1504,6 +1504,10 @@ func _clear_paid_machine_site() -> void :
 		previous_dry_position = actor.global_position
 		return
 
+func _sync_play_camera() -> void:
+	trial_camera.play_span = CampCatalog.play_span(field_env.camp_plan()) if camp_active else trial_camera.NORMAL_SPAN
+	trial_camera.set_ratio(camera, trial_camera.zoom_ratio)
+
 func _sync_camp_plan(animate: bool) -> void:
 	if not camp_layout: return
 	var extent := CampCatalog.extent_level(inventory)
@@ -1514,8 +1518,7 @@ func _sync_camp_plan(animate: bool) -> void:
 	_sync_core_pads()
 	if not showing_plot:
 		_sync_shore_dressing()
-	trial_camera.play_span = CampCatalog.play_span(field_env.camp_plan())
-	trial_camera.set_ratio(camera, trial_camera.zoom_ratio)
+	_sync_play_camera()
 	if tracks: tracks.refresh_surface()
 	camp_layout.layout_changed.emit()
 
