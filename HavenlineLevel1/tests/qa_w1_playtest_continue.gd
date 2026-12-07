@@ -6,6 +6,9 @@ class TestLoop extends "res://field_settlement_loop.gd":
 	var entries := 0
 	func ready() -> bool: return earned
 	func can_transact() -> bool: return false
+	func sync() -> void:
+		super.sync()
+		world.opening_hud.show_action(earned, int(world.inventory.settlement.level))
 	func enter_next_level() -> bool:
 		if not earned: return false
 		entries += 1
@@ -15,6 +18,9 @@ class TestLoop extends "res://field_settlement_loop.gd":
 
 class Hud extends Control:
 	var level_continue := Button.new()
+	func show_action(visible_now: bool, level: int) -> void:
+		level_continue.text = "Continue to Level %d" % (level + 1)
+		level_continue.visible = visible_now
 	func settlement_status(_journal, _progress): pass
 	func reflow(): pass
 
@@ -56,9 +62,11 @@ func run() -> void:
 	root.add_child(hud)
 	hud.add_child(hud.level_continue)
 	hud.level_continue.size = Vector2(190, 90)
+	hud.level_continue.hide()
 	root.add_child(loop)
 	loop.world = {"inventory":{"settlement":{"level":1}}, "opening_hud":hud,
-		"simulation_time":0.0, "persist_blocked":false}
+		"simulation_time":0.0, "persist_blocked":false, "touch_id":-1}
+	hud.level_continue.visibility_changed.connect(loop._track_continue_visibility)
 	for level in range(1,4):
 		loop.world.inventory.settlement.level = level
 		loop.sync()
@@ -85,6 +93,15 @@ func run() -> void:
 		drag(inside)
 	touch(inside, false)
 	check("crossing during ten seconds of movement cannot enter", loop.entries == 0)
+	hud.level_continue.disabled = true
+	touch(inside, true)
+	hud.level_continue.disabled = false
+	touch(inside, false)
+	check("a press while the ceremony disables Continue cannot confirm", loop.entries == 0)
+	loop.world.touch_id = 1
+	check("the walking finger keeps its ownership over Continue", not touch(inside, true))
+	touch(inside, false)
+	loop.world.touch_id = -1
 	touch(inside, true)
 	touch(inside, false, 2)
 	check("different finger cannot confirm", loop.entries == 0)
