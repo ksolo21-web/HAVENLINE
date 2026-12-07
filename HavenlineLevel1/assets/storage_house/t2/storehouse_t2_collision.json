@@ -1,0 +1,117 @@
+{
+ "frame": "Godot, origin = floor centre of the slot, +X east, +Y up, +Z south (door side). Matches field_depot / #166 (house unrotated).",
+ "door_gap": {
+  "x": [
+   -1.06,
+   1.06
+  ],
+  "clear_height": 2.3
+ },
+ "boxes": [
+  {
+   "name": "ColBackWall",
+   "center": [
+    0,
+    1.4,
+    -2.1
+   ],
+   "size": [
+    5.0,
+    2.8,
+    0.3
+   ]
+  },
+  {
+   "name": "ColWestWall",
+   "center": [
+    -2.35,
+    1.4,
+    0.15
+   ],
+   "size": [
+    0.3,
+    2.8,
+    4.2
+   ]
+  },
+  {
+   "name": "ColEastWall",
+   "center": [
+    2.35,
+    1.4,
+    0.15
+   ],
+   "size": [
+    0.3,
+    2.8,
+    4.2
+   ]
+  },
+  {
+   "name": "ColFrontLeft",
+   "center": [
+    -1.63,
+    1.4,
+    2.1
+   ],
+   "size": [
+    1.14,
+    2.8,
+    0.3
+   ]
+  },
+  {
+   "name": "ColFrontRight",
+   "center": [
+    1.63,
+    1.4,
+    2.1
+   ],
+   "size": [
+    1.14,
+    2.8,
+    0.3
+   ]
+  },
+  {
+   "name": "ColRacksBack",
+   "center": [
+    0,
+    0.975,
+    -1.7
+   ],
+   "size": [
+    4.4,
+    1.95,
+    0.5
+   ]
+  },
+  {
+   "name": "ColRacksWest",
+   "center": [
+    -1.95,
+    0.55,
+    0.32
+   ],
+   "size": [
+    0.5,
+    1.1,
+    2.66
+   ]
+  },
+  {
+   "name": "ColRoof",
+   "center": [
+    0,
+    3.3,
+    0
+   ],
+   "size": [
+    5.0,
+    1.0,
+    4.5
+   ]
+  }
+ ],
+ "note": "Each box is also in the GLB as <name>-convcolonly (Godot import makes a StaticBody3D + ConvexPolygonShape3D, mesh hidden). ColRoof is optional (camera/projectile blocker); drop it if the player body must not touch it."
+}
