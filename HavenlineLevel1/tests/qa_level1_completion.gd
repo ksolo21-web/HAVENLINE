@@ -383,6 +383,11 @@ func machines_and_owl() -> void:
 	observed["last_owl_contact"]=game.events.filter(func(e):return e.event=="owl_hit").back() if ledger.settlement.owl_hits>start_hits else {}
 
 func handoff(interrupted: bool) -> void:
+	if interrupted:
+		# Advance the ceremony independently so a combat or pickup receipt cannot
+		# overwrite the previous checkpoint before the admission fault is injected.
+		game.set_physics_process(false)
+		game.carry.set_physics_process(false)
 	var ledger=game.inventory
 	check("first-reward receipt survived in a new process",ledger.settlement.served==1 and ledger.settlement.level==1)
 	preload("res://tests/support/level_complete_session.gd").inject(game)
