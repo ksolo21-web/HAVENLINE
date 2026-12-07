@@ -569,6 +569,7 @@ func serve_orders() -> void:
 				if quiet>0.0:
 					loop.advance_campaign_demand(quiet)
 					simulated+=quiet
+			game.step_technical_gates(DT)
 			loop.advance(DT)
 			game.carry.advance(DT)
 			simulated+=DT
@@ -597,6 +598,7 @@ func serve_orders() -> void:
 		place(Vector3(62,0,62))
 		var stock_before: int = book.settlement.counter_stock
 		for tick in 3600:
+			game.step_technical_gates(DT)
 			loop.advance(DT)
 			game.carry.advance(DT)
 			simulated+=DT

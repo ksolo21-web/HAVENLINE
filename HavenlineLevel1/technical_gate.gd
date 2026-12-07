@@ -170,9 +170,9 @@ func advance_automatic(dt:float,player:Vector3,radius:float,helper:Vector3,bysta
 	var pet_near := _near_aperture(local_pet)
 	if player_near or helper_near or pet_near:
 		if is_zero_approx(angle):
-			# Each pair opens away from its first arriving traveler.
 			var first := local_player if player_near else (local_helper if helper_near else local_pet)
-			swing_direction = -1. if first.z < 0. else 1.
+			# The civilian gate swings outward to clear the turn along the wall.
+			swing_direction = -1. if gate_id == "gate-west-civilian" or first.z < 0. else 1.
 		target_open = true
 		clear_time = 0.
 	else:
