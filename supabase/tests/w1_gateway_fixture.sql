@@ -31,6 +31,14 @@ CREATE TABLE havenline_internal.fixture_balances (
 CREATE TABLE havenline_internal.fixture_failure (
   asset_key text PRIMARY KEY
 );
+CREATE TABLE havenline_internal.fixture_class_b_receipts (
+  user_id uuid NOT NULL REFERENCES public.players,
+  level integer NOT NULL,
+  purchase_kind text NOT NULL CHECK (purchase_kind IN ('axe','exit','unrelated')),
+  tender text NOT NULL CHECK (tender IN ('gems','resources','soft_currency')),
+  receipt_id uuid NOT NULL,
+  PRIMARY KEY (user_id, receipt_id)
+);
 
 CREATE FUNCTION havenline_internal.w1_authority_progress(p_user uuid)
 RETURNS TABLE (level integer, revision bigint) LANGUAGE sql SET search_path = '' AS $$
@@ -38,7 +46,17 @@ RETURNS TABLE (level integer, revision bigint) LANGUAGE sql SET search_path = ''
 $$;
 CREATE FUNCTION havenline_internal.w1_authority_plot_open(p_user uuid,p_offer text)
 RETURNS boolean LANGUAGE sql SET search_path = '' AS $$
-  SELECT plot_open AND p_offer IN ('fixture_plot','fixture_plot_two') FROM havenline_internal.fixture_progress WHERE user_id = p_user
+  SELECT plot_open AND p_offer IN ('fixture_plot','fixture_plot_two',
+    'shore_approach','south_timber','east_logistics','north_lot')
+  FROM havenline_internal.fixture_progress WHERE user_id = p_user
+$$;
+CREATE FUNCTION havenline_internal.w1_authority_non_plot_gem_receipt_count(p_user uuid,p_level integer)
+RETURNS integer LANGUAGE sql SET search_path = '' AS $$
+  SELECT count(*)::integer
+  FROM havenline_internal.fixture_class_b_receipts AS r
+  JOIN public.owned_asset_ledger AS l ON l.user_id = r.user_id AND l.request_id = r.receipt_id
+  WHERE r.user_id = p_user AND r.level = p_level AND r.purchase_kind IN ('axe','exit')
+    AND r.tender = 'gems' AND l.asset_key = 'gems' AND l.reason = 'store_spend' AND l.delta < 0
 $$;
 CREATE FUNCTION havenline_internal.w1_authority_verify_exit(p_user uuid,p_level integer,p_revision bigint,p_proof text,p_rule jsonb)
 RETURNS boolean LANGUAGE sql SET search_path = '' AS $$
@@ -78,6 +96,19 @@ BEGIN
     AND p_key = 'admit_next_level:' || user_id::text || ':' || level || ':' || proof
   RETURNING admit_ok INTO allowed;
   RETURN COALESCE(allowed,false);
+END
+$$;
+CREATE FUNCTION havenline_internal.fixture_gem_purchase(
+  p_user uuid,p_level integer,p_kind text,p_receipt uuid,p_amount integer
+)
+RETURNS void LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  PERFORM 1 FROM public.players WHERE user_id = p_user FOR UPDATE;
+  IF havenline_internal.w1_authority_apply_delta(
+    p_user,p_receipt,'gems','store_spend','fixture:' || p_kind,-p_amount
+  ) THEN
+    INSERT INTO havenline_internal.fixture_class_b_receipts VALUES (p_user,p_level,p_kind,'gems',p_receipt);
+  END IF;
 END
 $$;
 REVOKE ALL ON SCHEMA havenline_internal FROM PUBLIC,anon,authenticated,service_role;

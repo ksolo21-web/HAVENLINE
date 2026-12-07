@@ -12,8 +12,14 @@ BEGIN
   IF (SELECT count(*) FROM havenline_internal.w1_level_catalog WHERE NOT active) <> 50 THEN
     RAISE EXCEPTION 'incomplete dormant level catalog';
   END IF;
-  IF (SELECT count(*) FROM havenline_internal.w1_plot_catalog WHERE NOT active AND gems IS NULL) <> 8 THEN
+  IF (SELECT count(*) FROM havenline_internal.w1_plot_catalog WHERE NOT active AND base_gems > 0) <> 51
+     OR (SELECT sum(base_gems) FROM havenline_internal.w1_plot_catalog) <> 122
+     OR (SELECT count(DISTINCT receipt_id) FROM havenline_internal.w1_plot_catalog) <> 51 THEN
     RAISE EXCEPTION 'plot catalog contains unintended prices or active offers';
+  END IF;
+  IF EXISTS (SELECT FROM havenline_internal.w1_plot_catalog WHERE base_gems IS DISTINCT FROM
+    havenline_internal.w1_plot_base_price(typ_minutes,bill_total_bundles,resources)) THEN
+    RAISE EXCEPTION 'approved first-checkout price differs from the Class B formula';
   END IF;
   IF NOT EXISTS (
     SELECT FROM havenline_internal.w1_level_catalog
@@ -33,6 +39,6 @@ BEGIN
     WHERE (asset_key IS DISTINCT FROM 'gems' AND display->>'kind'='gems')
       OR (asset_key IS NOT NULL AND display->>'kind'<>'gems')
   ) THEN RAISE EXCEPTION 'seed guessed an asset mapping'; END IF;
-  RAISE NOTICE 'passed: 50 inactive exit rows, 8 inactive unpriced plots, reviewed pet and reward mappings';
+  RAISE NOTICE 'passed: 50 inactive exit rows, 51 approved plots totaling 122 base Gems, reviewed pet and reward mappings';
 END
 $$;

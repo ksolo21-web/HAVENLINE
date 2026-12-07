@@ -12,8 +12,12 @@ INSERT INTO havenline_internal.w1_gateway_config DEFAULT VALUES;
 CREATE TABLE havenline_internal.w1_plot_catalog (
   offer_id text PRIMARY KEY CHECK (offer_id ~ '^[a-zA-Z0-9_]{1,80}$'),
   level integer NOT NULL CHECK (level BETWEEN 1 AND 50),
-  gems integer CHECK (gems > 0),
-  active boolean NOT NULL DEFAULT false CHECK (NOT active OR gems IS NOT NULL)
+  receipt_id text NOT NULL UNIQUE CHECK (receipt_id <> ''),
+  resources jsonb NOT NULL CHECK (jsonb_typeof(resources) = 'object'),
+  typ_minutes numeric NOT NULL CHECK (typ_minutes > 0 AND typ_minutes < 'Infinity'::numeric),
+  bill_total_bundles integer NOT NULL CHECK (bill_total_bundles > 0),
+  base_gems integer NOT NULL CHECK (base_gems > 0),
+  active boolean NOT NULL DEFAULT false
 );
 CREATE TABLE havenline_internal.w1_level_catalog (
   level integer PRIMARY KEY CHECK (level BETWEEN 1 AND 50),
@@ -37,6 +41,10 @@ CREATE TABLE havenline_internal.w1_plot_quotes (
   quote_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES public.players ON DELETE CASCADE,
   offer_id text NOT NULL REFERENCES havenline_internal.w1_plot_catalog,
+  level integer NOT NULL CHECK (level BETWEEN 1 AND 50),
+  receipt_id text NOT NULL,
+  base_gems integer NOT NULL CHECK (base_gems > 0),
+  class_b_count bigint NOT NULL CHECK (class_b_count >= 0),
   gems integer NOT NULL CHECK (gems > 0),
   expires_at timestamptz NOT NULL,
   UNIQUE (user_id, offer_id)
@@ -44,6 +52,7 @@ CREATE TABLE havenline_internal.w1_plot_quotes (
 CREATE TABLE havenline_internal.w1_plot_receipts (
   user_id uuid NOT NULL REFERENCES public.players ON DELETE CASCADE,
   offer_id text NOT NULL REFERENCES havenline_internal.w1_plot_catalog,
+  level integer NOT NULL CHECK (level BETWEEN 1 AND 50),
   quote_id uuid NOT NULL UNIQUE,
   idempotency_key text NOT NULL UNIQUE,
   gems integer NOT NULL CHECK (gems > 0),
@@ -107,6 +116,9 @@ RETURNS boolean LANGUAGE sql STABLE SET search_path = '' AS $$
   AND pg_catalog.to_regprocedure('havenline_internal.w1_authority_verify_exit(uuid,integer,bigint,text,jsonb)') IS NOT NULL
   AND pg_catalog.to_regprocedure('havenline_internal.w1_authority_apply_delta(uuid,uuid,text,text,text,integer)') IS NOT NULL
   AND pg_catalog.to_regprocedure('havenline_internal.w1_authority_admit(uuid,integer,text)') IS NOT NULL
+  AND (NOT p_plot OR pg_catalog.to_regprocedure(
+    'havenline_internal.w1_authority_non_plot_gem_receipt_count(uuid,integer)'
+  ) IS NOT NULL)
 $$;
 CREATE FUNCTION havenline_internal.w1_rejected(p_error text)
 RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path = '' AS $$
@@ -122,6 +134,55 @@ RETURNS uuid LANGUAGE sql IMMUTABLE STRICT SET search_path = '' AS $$
   SELECT left(encode(sha256(convert_to('havenline:w1:' || p_key, 'UTF8')), 'hex'), 32)::uuid
 $$;
 
+CREATE FUNCTION havenline_internal.w1_plot_base_price(
+  p_typ_minutes numeric, p_bill_total_bundles integer, p_resources jsonb
+)
+RETURNS integer LANGUAGE sql IMMUTABLE STRICT SET search_path = '' AS $$
+  WITH item AS (
+    SELECT p_typ_minutes * sum(
+      CASE WHEN jsonb_typeof(value) = 'number' AND value::text ~ '^[1-9][0-9]*$'
+        THEN value::text::numeric END
+    ) AS weighted_minutes
+    FROM jsonb_each(p_resources)
+    HAVING count(*) > 0 AND bool_and(jsonb_typeof(value) = 'number' AND value::text ~ '^[1-9][0-9]*$')
+  ), pricing AS (
+    SELECT weighted_minutes, p_bill_total_bundles * (8 * 0.25) AS ratio_denominator
+    FROM item
+  ), first_price AS (
+    SELECT greatest(1, div(2 * weighted_minutes + ratio_denominator, 2 * ratio_denominator)) AS raw_gems,
+      div(weighted_minutes, ratio_denominator) AS ratio_max
+    FROM pricing
+  )
+  SELECT CASE WHEN ratio_max = 0 THEN 1
+    WHEN least(raw_gems, ratio_max) <= 2147483647 THEN least(raw_gems, ratio_max)::integer END
+  FROM first_price
+$$;
+
+CREATE FUNCTION havenline_internal.w1_class_b_count(p_user_id uuid, p_level integer)
+RETURNS bigint LANGUAGE plpgsql SET search_path = '' AS $$
+DECLARE
+  external_count integer;
+  plot_count bigint;
+BEGIN
+  -- All purchase writers must hold the same players row lock. The authority
+  -- counts canonical axe and exit receipts only. Native plot receipts live here.
+  external_count := havenline_internal.w1_authority_non_plot_gem_receipt_count(p_user_id, p_level);
+  IF external_count IS NULL OR external_count < 0 THEN RETURN NULL; END IF;
+  SELECT count(*) INTO plot_count FROM havenline_internal.w1_plot_receipts
+  WHERE user_id = p_user_id AND level = p_level;
+  RETURN plot_count + external_count;
+END
+$$;
+
+CREATE FUNCTION havenline_internal.w1_plot_gem_price(p_base_gems integer, p_class_b_count bigint)
+RETURNS integer LANGUAGE sql IMMUTABLE STRICT SET search_path = '' AS $$
+  -- Even a 1-Gem base is above the ledger integer range by exponent 154.
+  SELECT CASE WHEN p_base_gems > 0 AND p_class_b_count BETWEEN 0 AND 153 THEN (
+    SELECT CASE WHEN amount <= 2147483647 THEN amount::integer END
+    FROM (SELECT round(p_base_gems * power(1.15::numeric, p_class_b_count::numeric)) AS amount) AS pricing
+  ) END
+$$;
+
 CREATE FUNCTION public.quote_plot_gems(p_user_id uuid, p_request jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
@@ -130,6 +191,8 @@ DECLARE
   quote havenline_internal.w1_plot_quotes%ROWTYPE;
   previous havenline_internal.w1_plot_receipts%ROWTYPE;
   current_level integer;
+  class_b_count bigint;
+  current_gems integer;
   at_time timestamptz;
 BEGIN
   IF NOT havenline_internal.w1_gateway_ready(true) THEN RETURN havenline_internal.w1_unavailable(); END IF;
@@ -139,25 +202,38 @@ BEGIN
   -- Recover a lost response after the client discarded its local quote.
   SELECT * INTO previous FROM havenline_internal.w1_plot_receipts WHERE user_id = p_user_id AND offer_id = offer;
   IF FOUND THEN
-    RETURN jsonb_build_object('ok', true, 'status', 'ok', 'offer_id', offer, 'quote_id', previous.quote_id, 'gems', previous.gems);
+    RETURN jsonb_build_object('ok', true, 'status', 'ok', 'offer_id', offer,
+      'quote_id', previous.quote_id, 'gems', previous.gems, 'receipt_id', previous.response ->> 'receipt_id');
   END IF;
   SELECT p.level INTO current_level FROM havenline_internal.w1_authority_progress(p_user_id) AS p;
-  SELECT * INTO price FROM havenline_internal.w1_plot_catalog WHERE offer_id = offer AND active;
+  SELECT * INTO price FROM havenline_internal.w1_plot_catalog WHERE offer_id = offer AND active FOR SHARE;
   IF NOT FOUND OR current_level IS DISTINCT FROM price.level OR
       havenline_internal.w1_authority_plot_open(p_user_id, offer) IS DISTINCT FROM true THEN
     RETURN havenline_internal.w1_rejected('offer_unavailable');
   END IF;
+  class_b_count := havenline_internal.w1_class_b_count(p_user_id, current_level);
+  IF price.base_gems IS DISTINCT FROM havenline_internal.w1_plot_base_price(
+      price.typ_minutes, price.bill_total_bundles, price.resources) THEN
+    RETURN havenline_internal.w1_unavailable();
+  END IF;
+  current_gems := havenline_internal.w1_plot_gem_price(price.base_gems, class_b_count);
+  IF current_gems IS NULL THEN RETURN havenline_internal.w1_unavailable(); END IF;
   at_time := pg_catalog.clock_timestamp();
   SELECT * INTO quote FROM havenline_internal.w1_plot_quotes WHERE user_id = p_user_id AND offer_id = offer;
-  IF NOT FOUND OR quote.expires_at <= at_time OR quote.gems <> price.gems THEN
-    INSERT INTO havenline_internal.w1_plot_quotes (user_id, offer_id, gems, expires_at)
-    VALUES (p_user_id, offer, price.gems, at_time + interval '10 minutes')
+  IF NOT FOUND OR quote.expires_at <= at_time OR quote.gems <> current_gems OR quote.class_b_count <> class_b_count
+      OR quote.base_gems <> price.base_gems OR quote.level <> current_level OR quote.receipt_id <> price.receipt_id THEN
+    INSERT INTO havenline_internal.w1_plot_quotes
+      (user_id, offer_id, level, receipt_id, base_gems, class_b_count, gems, expires_at)
+    VALUES (p_user_id, offer, current_level, price.receipt_id, price.base_gems, class_b_count, current_gems,
+      at_time + interval '10 minutes')
     ON CONFLICT (user_id, offer_id) DO UPDATE
-      SET quote_id = EXCLUDED.quote_id, gems = EXCLUDED.gems, expires_at = EXCLUDED.expires_at
+      SET quote_id = EXCLUDED.quote_id, level = EXCLUDED.level, receipt_id = EXCLUDED.receipt_id,
+        base_gems = EXCLUDED.base_gems, class_b_count = EXCLUDED.class_b_count, gems = EXCLUDED.gems,
+        expires_at = EXCLUDED.expires_at
     RETURNING * INTO quote;
   END IF;
   RETURN jsonb_build_object('ok', true, 'status', 'ok', 'offer_id', offer,
-    'quote_id', quote.quote_id, 'gems', quote.gems, 'expires_at', quote.expires_at,
+    'quote_id', quote.quote_id, 'gems', quote.gems, 'receipt_id', price.receipt_id, 'expires_at', quote.expires_at,
     'server_time', floor(extract(epoch FROM at_time))::bigint);
 END
 $$;
@@ -172,7 +248,9 @@ DECLARE
   expected_quote uuid;
   amount integer;
   current_level integer;
-  quote_level integer;
+  class_b_count bigint;
+  current_gems integer;
+  price havenline_internal.w1_plot_catalog%ROWTYPE;
   result jsonb;
 BEGIN
   IF NOT havenline_internal.w1_gateway_ready(true) THEN RETURN havenline_internal.w1_unavailable(); END IF;
@@ -200,10 +278,21 @@ BEGIN
     RETURN havenline_internal.w1_rejected('quote_invalid');
   END IF;
   SELECT p.level INTO current_level FROM havenline_internal.w1_authority_progress(p_user_id) AS p;
-  SELECT level INTO quote_level FROM havenline_internal.w1_plot_catalog WHERE offer_id = offer AND active;
-  IF NOT FOUND OR current_level IS DISTINCT FROM quote_level OR
+  SELECT * INTO price FROM havenline_internal.w1_plot_catalog WHERE offer_id = offer AND active FOR SHARE;
+  IF NOT FOUND OR current_level IS DISTINCT FROM price.level OR
       havenline_internal.w1_authority_plot_open(p_user_id, offer) IS DISTINCT FROM true THEN
     RETURN havenline_internal.w1_rejected('offer_unavailable');
+  END IF;
+  class_b_count := havenline_internal.w1_class_b_count(p_user_id, current_level);
+  IF price.base_gems IS DISTINCT FROM havenline_internal.w1_plot_base_price(
+      price.typ_minutes, price.bill_total_bundles, price.resources) THEN
+    RETURN havenline_internal.w1_unavailable();
+  END IF;
+  current_gems := havenline_internal.w1_plot_gem_price(price.base_gems, class_b_count);
+  IF current_gems IS NULL THEN RETURN havenline_internal.w1_unavailable(); END IF;
+  IF quote.class_b_count <> class_b_count OR quote.base_gems <> price.base_gems OR quote.gems <> current_gems
+      OR quote.level <> current_level OR quote.receipt_id <> price.receipt_id THEN
+    RETURN havenline_internal.w1_rejected('quote_stale');
   END IF;
   BEGIN
     IF havenline_internal.w1_authority_apply_delta(
@@ -213,10 +302,10 @@ BEGIN
       RAISE SQLSTATE 'P0H01';
     END IF;
     result := jsonb_build_object('ok', true, 'status', 'ok', 'offer_id', offer, 'gems', quote.gems,
-      'idempotency_key', request_key, 'receipt', gen_random_uuid(),
+      'idempotency_key', request_key, 'receipt', gen_random_uuid(), 'receipt_id', price.receipt_id,
       'server_time', floor(extract(epoch FROM pg_catalog.clock_timestamp()))::bigint);
-    INSERT INTO havenline_internal.w1_plot_receipts (user_id, offer_id, quote_id, idempotency_key, gems, response)
-    VALUES (p_user_id, offer, quote.quote_id, request_key, quote.gems, result);
+    INSERT INTO havenline_internal.w1_plot_receipts (user_id, offer_id, level, quote_id, idempotency_key, gems, response)
+    VALUES (p_user_id, offer, current_level, quote.quote_id, request_key, quote.gems, result);
     DELETE FROM havenline_internal.w1_plot_quotes WHERE user_id = p_user_id AND offer_id = offer;
   EXCEPTION WHEN SQLSTATE 'P0H01' THEN
     RETURN havenline_internal.w1_rejected('ledger_declined');
@@ -371,7 +460,9 @@ END
 $$;
 
 REVOKE ALL ON FUNCTION havenline_internal.w1_gateway_ready(boolean),
-  havenline_internal.w1_rejected(text), havenline_internal.w1_unavailable(), havenline_internal.w1_ledger_id(text)
+  havenline_internal.w1_rejected(text), havenline_internal.w1_unavailable(), havenline_internal.w1_ledger_id(text),
+  havenline_internal.w1_plot_base_price(numeric,integer,jsonb), havenline_internal.w1_class_b_count(uuid,integer),
+  havenline_internal.w1_plot_gem_price(integer,bigint)
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.quote_plot_gems(uuid,jsonb), public.confirm_plot_gems(uuid,jsonb),
   public.confirm_level_complete(uuid,jsonb), public.admit_next_level(uuid,jsonb)

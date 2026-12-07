@@ -51,8 +51,9 @@ in a response. It uses environment-provided Supabase configuration.
 The seed snapshots the checked-in reward design for all 50 levels. L01 uses
 the pinned Data/levels F23 exit rule. L02–L10 use the playable LevelDefs with
 their earned customer demand counts. L11–L50 retain the pinned draft exit
-rules from Data/levels. The 8 plot IDs come from the camp catalog. The seed
-records null plot prices until the reviewed Gem price table is provided.
+rules from Data/levels. The approved December 7 catalog contains 51 land and works offers, including two each at L8 and L9. Their first-checkout prices sum to 122 Gems. Each resource bill comes directly from its existing receipt. Quotes use missions typical-active minutes (4,929.7 in the published one-decimal rows, rounded to 4,930).
+The server applies the 8× ratio floor to the base price and then escalates by 1.15 per prior same-level Class B Gem purchase, rounded half up. Either L8 or L9 plot costs 4 Gems as the first shortcut and 5 as the second. Confirmation checks the count again under the player lock, even when rounding would give the same price.
+
 Reward display rows retain their reviewed order, quantity, label and
 metadata. Only the existing `gems` asset has a known ledger mapping. The
 other asset mappings are null and prevent confirmation for their level.
@@ -61,7 +62,7 @@ All seeded offers and levels are inactive.
 The Edge flag `HAVENLINE_W1_ACCOUNT_GATEWAY` and database
 `w1_gateway_config.enabled` are independent and default off. The database
 store mode defaults to `test`. Enabling the gateway requires Kaleb's separate
-approval, verified deployed schema and source receipts, reviewed prices,
+approval, verified deployed schema and source receipts,
 canonical asset mapping and role checks. The live instance was not used for
 this implementation or its tests.
 
@@ -72,8 +73,9 @@ fixture definitions illustrate the interface and have no deployment role.
 | Adapter in `havenline_internal` | Contract |
 | --- | --- |
 | `w1_authority_progress(uuid)` | Returns canonical `level integer` and `revision bigint` for this account. |
-| `w1_authority_plot_open(uuid,text)` | Reads authoritative eligibility, including existing equivalent resource payment or partial payment restrictions. |
+| `w1_authority_plot_open(uuid,text)` | Reads authoritative eligibility, including an existing equivalent resource payment. |
 | `w1_authority_verify_exit(uuid,integer,bigint,text,jsonb)` | Validates the exact account, stored verified proof, revision and pinned exit requirements. A client-computed hash is a lookup reference, not proof. |
+| `w1_authority_non_plot_gem_receipt_count(uuid,integer)` | Counts distinct committed Class B Gem receipts for non-plot purchases such as axes and exits for this user and level. Count only successful ledger spends. All equivalent payment writers lock the same player row. |
 | `w1_authority_apply_delta(uuid,uuid,text,text,text,integer)` | Delegates to the existing verified asset ledger path. Arguments are user, request UUID, asset, reason, source reference and signed units. |
 | `w1_authority_admit(uuid,integer,text)` | Delegates to the canonical one-time progression writer in the same transaction. |
 

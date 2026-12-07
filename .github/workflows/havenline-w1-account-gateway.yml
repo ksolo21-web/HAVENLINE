@@ -1,12 +1,18 @@
 name: Havenline W1 account gateway
 
 on:
+  push:
+    branches: ["codex/w1-camp-layout-2026-12-07"]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/havenline-w1-account-gateway.yml"
+      - "HavenlineLevel1/levels/data/w1_class_b_plots.json"
   pull_request:
     paths:
       - "supabase/**"
       - ".github/workflows/havenline-w1-account-gateway.yml"
       - "HavenlineLevel1/tests/data/w1_level_complete_grants.json"
-      - "HavenlineLevel1/field_camp_catalog.gd"
+      - "HavenlineLevel1/levels/data/w1_class_b_plots.json"
       - "HavenlineLevel1/levels/data/w1_l*.json"
       - "Data/levels/world1_l*.json"
 
