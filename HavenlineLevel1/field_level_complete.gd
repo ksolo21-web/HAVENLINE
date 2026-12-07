@@ -26,6 +26,7 @@ var prepare: Prepare
 var retired: Array[Prepare] = []
 var effects: Effects
 var camera_shift := 0.0
+var screen_reader_active := func() -> bool: return DisplayServer.accessibility_screen_reader_active()
 var revealed := false
 var auto_requested := false
 var continue_requested := false
@@ -168,7 +169,7 @@ func advance(dt: float) -> void:
 		if world.access.values.captions: world.opening_hud.show_event_caption(_summary())
 	_present()
 	if can_admit() and retry.is_empty():
-		if continue_requested or (skip and not compact and not auto_requested and not DisplayServer.accessibility_screen_reader_active()):
+		if continue_requested or (skip and not compact and not auto_requested and not screen_reader_active.call()):
 			auto_requested = true
 			continue_requested = false
 			_start_request("admit_next_level")
@@ -231,6 +232,7 @@ func _present() -> void:
 			action = "Retry"
 	if action.is_empty() and confirmed and not rejected and save_level == 0:
 		action = "Continue to Level %d" % (int(request.level) + 1)
+	world.opening_hud.level_complete_compact = compact
 	world.opening_hud.present_level_complete(copy, _summary() if show_items else "", TEST_LABEL if backend.is_test() else "", action, (_ready_to_accept() and not continue_requested) or retry == "level_complete" or (confirmed and prepare.failed))
 
 func published(ordinal: int) -> void:
@@ -259,4 +261,5 @@ func clear() -> void:
 	camera_shift = 0.0
 	grants.clear()
 	effects.clear()
+	world.opening_hud.level_complete_compact = false
 	world.opening_hud.present_level_complete("", "", "", "", false)

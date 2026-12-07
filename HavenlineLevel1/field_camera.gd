@@ -119,7 +119,9 @@ static func quality_plate(button: Button) -> Rect2:
 
 static func _panel_rects(hud, canvas: Rect2, span: Vector2) -> Array[Rect2]:
 	var controls: = [hud.plate, hud.objective, hud.camp_dock.nav, hud.camp_dock.build, 
-		hud.level_continue, hud.level_complete_panel, hud.get_node_or_null("HomeCompass")]
+		hud.get_node_or_null("HomeCompass")]
+	if not hud.level_complete_compact:
+		controls.append_array([hud.level_continue, hud.level_complete_panel])
 	var map: = hud.get_node_or_null("WorldMap") as Control
 	if map: controls.append(map.mini)
 	var result: Array[Rect2] = [_screen_rect(hud.counts_area.grow(7.0), canvas, span)]
