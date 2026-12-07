@@ -35,9 +35,14 @@ func run() -> void:
 			if wood: body.advance(1.0/60.0,game.actor.position,game.layout.actor_radius)
 			else: body.advance(1.0/60.0)
 		if game.accept_contact(body): accepted += 1
+	motion.cancel()
+	game.character_kit.rest()
+	game._step_character_motion(1.0/60.0)
+	var missed: bool = not game.accept_contact(game.resource_rock) and motion.action.is_empty()
+	print("Rejected contact stayed idle=",missed)
 	print("Accepted contacts=",accepted," same-frame cue and pose markers=",matches)
 	await Session.drain_field_audio(self,game)
 	game.queue_free()
 	await process_frame
 	await process_frame
-	quit(int(accepted!=50 or matches!=50))
+	quit(int(accepted!=50 or matches!=50 or not missed))
