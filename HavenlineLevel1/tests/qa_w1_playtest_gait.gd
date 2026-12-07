@@ -5,6 +5,12 @@ const DT := 1.0/60.0
 func _initialize() -> void:
 	if not Session.isolated(self,"res://tests/qa_w1_playtest_gait.gd"): run.call_deferred()
 
+func planted_speed(previous: PackedVector3Array, current: PackedVector3Array) -> float:
+	var lowest := 0
+	for i in previous.size():
+		if previous[i].y < previous[lowest].y: lowest = i
+	return (current[lowest]-previous[lowest]).slide(Vector3.UP).length()/DT
+
 func run() -> void:
 	var field = load("res://field_opening.tscn").instantiate()
 	root.add_child(field)
@@ -37,6 +43,7 @@ func run() -> void:
 		var duration := 0.0
 		for tick in 120:
 			motor.step(field,Vector2.LEFT,DT)
+			field._step_character(DT,motor.last_travel_speed)
 			var angle := absf(angle_difference(prior,field.actor.rotation.y))
 			if first == 0.0 and angle > 0.00001: first = angle
 			peak = maxf(peak,angle)
@@ -44,14 +51,22 @@ func run() -> void:
 			if absf(angle_difference(start,prior)) > PI-0.01:
 				duration = (tick+1)*DT
 				break
-		for tick in 120: motor.step(field,Vector2.ZERO,DT)
+		var stop_tick := -1
+		var stop_speed := INF
+		var slip := INF
 		var tread: PackedVector3Array = motor._contacts()
-		motor.step(field,Vector2.ZERO,DT)
-		var next: PackedVector3Array = motor._contacts()
-		var slip := 0.0
-		for i in tread.size():
-			if tread[i].y < .005 and next[i].y < .005: slip = maxf(slip,tread[i].distance_to(next[i])/DT)
-		print("running=",moving," reversal_s=",duration," initial_deg=",rad_to_deg(first)," max_deg=",rad_to_deg(peak)," settled_sole_m_s=",slip)
+		for tick in 120:
+			motor.step(field,Vector2.ZERO,DT)
+			field._step_character(DT,motor.last_travel_speed)
+			var next: PackedVector3Array = motor._contacts()
+			if stop_tick < 0 and field.actor.velocity.length_squared() < .000001:
+				stop_tick = tick
+				stop_speed = planted_speed(tread,next)
+			if stop_tick >= 0 and tick >= stop_tick+8 and motor.special.is_empty() and not motor.bridge:
+				slip = planted_speed(tread,next)
+				break
+			tread = next
+		print("running=",moving," reversal_s=",duration," initial_deg=",rad_to_deg(first)," max_deg=",rad_to_deg(peak)," capsule_stop_tick=",stop_tick," stop_sole_m_s=",stop_speed," settled_sole_m_s=",slip)
 		if moving:
 			print("upper-arm ranges in degrees: sagittal=",rad_to_deg(sagittal.y-sagittal.x)," frontal=",rad_to_deg(frontal.y-frontal.x))
 			ok = ok and sagittal.y-sagittal.x > frontal.y-frontal.x
