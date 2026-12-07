@@ -980,7 +980,7 @@ func reflow() -> void :
 	var touch_goal: = min_touch_canvas()
 	level_continue.size = Vector2(maxf(187.0, touch_goal), maxf(82.0, touch_goal))
 	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
-	var stick_on_right: bool = is_instance_valid(thumbstick.world) and thumbstick.world.access.values.right_stick
+	var stick_on_right: bool = is_instance_valid(thumbstick.world) and "access" in thumbstick.world and thumbstick.world.access.values.right_stick
 	var continue_pane := dock_pane(hud_pane(safe, not stick_on_right))
 	level_continue.position = Vector2(
 		continue_pane.get_center().x - level_continue.size.x * 0.5,

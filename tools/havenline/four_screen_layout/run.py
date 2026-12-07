@@ -29,7 +29,7 @@ with TemporaryDirectory(prefix="havenline-l1-v3-four-screen-") as private:
            "GALLIUM_DRIVER":"llvmpipe", "LP_NUM_THREADS":"4", "LANG":"C.UTF-8"}
     for key in ("DATA", "CONFIG", "CACHE"):
         env[f"XDG_{key}_HOME"] = str(profile / key.lower())
-    args = ["xvfb-run", "-a", "--server-args", f"-screen 0 2200x2600x24 -dpi {dpi}",
+    args = ["xvfb-run", "-a", "--server-args", f"-screen 0 {max(2200,w)}x{max(2600,h)}x24 -dpi {dpi}",
             shutil.which("godot"), "--rendering-method", "gl_compatibility", "--windowed",
             "--resolution", f"{w}x{h}", "--fixed-fps", "60", "--audio-driver", "Dummy",
             "--path", str(project), "--script", "res://four_screen_probe/probe.gd", "--",

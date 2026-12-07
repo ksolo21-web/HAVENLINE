@@ -217,6 +217,8 @@ func run() -> void:
 		hud.camp_dock.dismiss(false)
 	# Isolate input/resize from unrelated simulation clocks while rendering stays live.
 	field.set_physics_process(false)
+	hud.display_metrics.font_scale = 1.3
+	hud.apply_display_fonts()
 	hud.level_continue.show()
 	var original_stick: bool = field.access.values.right_stick
 	for right_stick in [false,true]:
@@ -234,6 +236,7 @@ func run() -> void:
 			check("safe_area", not button.intersects(control.get_global_rect()), state+"/"+control.name)
 	field.access.values.right_stick = original_stick
 	hud.level_continue.hide()
+	apply_metrics(device)
 	hud.reflow()
 	for mode in ["movement","modal","pinch"]:
 		await transition(mode,specs[device].to)
