@@ -15,3 +15,24 @@ In the unmodified active-base runtime, the real Camp dock opens Camp Move, then 
 An isolated control called the existing shared gesture release immediately at the handoff: it stopped the held-finger case, but a fresh tap at the still-live Map hitbox could still open Map. Adding a fixture-only suppression of that hitbox made both cases pass (6 held + 5 fresh assertions). This is evidence that clearing old captures and suppressing new Map input are separate requirements. It is not a production patch. The normal reopen-after-close control remains covered by the earlier candidate test.
 
 Recommended scoped integration: when Camp Move takes ownership, clear the previous Map capture, block the active modal from opening through another input handler, and preserve fresh Map input (including keyboard and assistive activation) when Camp Move closes. Do not replace the active input dispatcher: it also routes tutorial and Accessibility controls. No change to gameplay, button layout, price, save authority, or CI is proposed by this evidence update.
+
+## Narrow local port and old-save proof
+
+A three-file local rehearsal keeps the active branch's North-wall migration and newer Tutorial and Accessibility dispatch. The port applies the modal priority only while Camp Move is active and retains Map's keyboard focus exception outside it. This is not an authorization to edit A's shared dispatcher or publish the port.
+
+The scratch port passed 49 headless Godot 4.7.2 checks on the exact active base: keyboard 13; held and fresh Map input 6 + 5; simulated pause 6; touch 16; and separate-process cooker recovery 3. Touch cancellation clears the preview, so a deliberate new preview is required before Place can commit. Keyboard Enter cannot steal an active touch placement. The cooker moves and saves at (4.75, 2.75) with its original single receipt. These checks do not cover physical touch/fold, TalkBack, renderer performance, or hosted CI.
+
+The [standalone North-wall save fixture](../../../../../HavenlineLevel1/tests/w1/d/qa_north_wall_cold.gd) adds a distinct cold-boot check. The native journal writer stored the paid synthetic counter at the previous (4.0, −9.0) coordinate and read it back unchanged (5 setup checks). The same journal cold-booted on active World 1 and on the narrow port (4 checks each): the bay and guard moved to (4.0, −9.3) without a duplicate paid receipt or progress lock. A negative control that removed only the two migration lines still loaded the receipt, but locked progress with “Saved camp layout could not be restored.” Do not drop that migration when integrating the placement change. This does not establish that the older PR was broken on its own baseline.
+
+Run the fixture outside normal gameplay with a fresh marked disposable profile, then a new process using its exact journal. The script refuses a pre-existing primary or backup for seed and checks the cold primary still contains the exact old coordinate before starting the game.
+
+```bash
+sandbox=$(mktemp -d)
+export XDG_DATA_HOME="$sandbox/data" XDG_CONFIG_HOME="$sandbox/config" XDG_CACHE_HOME="$sandbox/cache"
+profile=$(mktemp -d /tmp/havenline-l1-v3-north-wall-XXXXXXXX)
+printf 'HAVENLINE-ALFRED-V3-DISPOSABLE\n' > "$profile/L1-DISPOSABLE"
+godot --headless --path HavenlineLevel1 --script res://tests/w1/d/qa_north_wall_cold.gd -- "--l1-disposable-profile=$profile" --north-migration-seed
+godot --headless --path HavenlineLevel1 --script res://tests/w1/d/qa_north_wall_cold.gd -- "--l1-disposable-profile=$profile" --layout-cold
+```
+
+A and D should review the three-file scope together before any integration; Forge and Warden still own their normal review and exact candidate gates.
