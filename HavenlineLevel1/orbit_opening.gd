@@ -225,7 +225,8 @@ func _resolve_swirl_contacts() -> void:
 			continue
 		var part: MeshInstance3D = surfaces[body][0]
 		var mesh: TriangleMesh = surfaces[body][1]
-		if character_kit.crosses_surface(part, mesh) and accept_contact(body):
+		var bank_pass: bool = body is ResourceRockScript and (character_kit.axe_ground_pass or character_kit.equipped == "pickaxe")
+		if character_kit.crosses_surface(part, mesh, bank_pass) and accept_contact(body):
 			character_kit.hit_this_turn[body] = true
 			contacts.append({"target":body.name, "turn":character_kit.turn_id, "seconds":character_kit.elapsed})
 			if contacts.size()>1024: contacts.pop_front()

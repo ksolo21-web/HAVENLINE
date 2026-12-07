@@ -175,7 +175,7 @@ func begin(tool: String) -> void:
 		s.before=s.after
 
 func desired_height() -> float:
-	return .28 if equipped == "pickaxe" or axe_ground_pass else .89
+	return .89
 
 func offset(angle: float) -> Vector3:
 	return (CAMERA_RIGHT*(sin(angle)*RADIUS_SIDE) + CAMERA_NEAR*(cos(angle)*RADIUS_DEPTH)) * reach_scale
@@ -394,10 +394,14 @@ func _spoke_contact(mesh: TriangleMesh, part: MeshInstance3D, local: Transform3D
 		if hit.is_finite(): return hit
 	return Vector3.INF
 
-func crosses_surface(part: MeshInstance3D, mesh: TriangleMesh) -> bool:
+func crosses_surface(part: MeshInstance3D, mesh: TriangleMesh, bank_pass := false) -> bool:
 	hit_geometry = null
 	if not active: return false
 	var local := part.global_transform.affine_inverse()
+	# Short banks use the original mining contact plane. Keep exposure and impact
+	# points on the bank mesh, independently of the waist-high display pose.
+	if bank_pass:
+		local = local.translated_local(Vector3.DOWN * (height - 0.28))
 	var geometry: Dictionary = contact_geometry[equipped]
 	var samples: Array = geometry.head
 	for i in count:
