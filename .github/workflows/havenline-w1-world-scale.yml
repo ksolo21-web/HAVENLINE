@@ -15,6 +15,12 @@ on:
       - 'HavenlineLevel1/field_resource_sightline.gd'
       - 'tools/havenline/perf/capture_world_scale.gd'
       - 'tools/havenline/perf/pixel_evidence/**'
+  workflow_dispatch:
+    inputs:
+      comparison_base:
+        description: Baseline commit SHA for the paired capture
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -27,10 +33,13 @@ jobs:
   compare:
     runs-on: ubuntu-24.04
     timeout-minutes: 55
+    env:
+      BASE_REVISION: ${{ github.event.pull_request.base.sha || inputs.comparison_base }}
+      CANDIDATE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ env.CANDIDATE_REVISION }}
           persist-credentials: false
           path: candidate
           sparse-checkout: |
@@ -38,7 +47,7 @@ jobs:
             tools/havenline/perf
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ env.BASE_REVISION }}
           persist-credentials: false
           path: baseline
           sparse-checkout: HavenlineLevel1
@@ -147,9 +156,6 @@ jobs:
             --script res://tests/test_storehouse_door.gd -- "--l1-disposable-profile=$profile" > "$dest/doorway.log" 2>&1
           if grep -E '^(ERROR:|SCRIPT ERROR|Parse Error)' "$dest/doorway.log"; then exit 1; fi
       - name: Check fixed poses and compare the measured path widths
-        env:
-          BASE_REVISION: ${{ github.event.pull_request.base.sha }}
-          CANDIDATE_REVISION: ${{ github.event.pull_request.head.sha }}
         run: |
           python3 - <<'PY'
           import json
@@ -303,9 +309,6 @@ jobs:
           done
       - name: Build four registered RGB comparison triplets
         if: ${{ !cancelled() && steps.capture_quarry.outcome == 'success' }}
-        env:
-          BASE_REVISION: ${{ github.event.pull_request.base.sha }}
-          CANDIDATE_REVISION: ${{ github.event.pull_request.head.sha }}
         run: |
           /usr/bin/python3 candidate/tools/havenline/perf/pixel_evidence/compare.py \
             --scale-input scale-evidence --quarry-input quarry-captures --output pixel-evidence \

@@ -43,10 +43,10 @@ func run() -> void:
 
 	var camera: Camera3D = game.camera
 	var collider: CapsuleShape3D = game.actor_collider.shape
-	check("native Level 1 camera and actor dimensions", camera.projection == Camera3D.PROJECTION_ORTHOGONAL
-		and is_equal_approx(camera.size, 8.0) and is_equal_approx(collider.height, 1.90))
+	check("native opening camera and actor dimensions", camera.projection == Camera3D.PROJECTION_ORTHOGONAL
+		and is_equal_approx(camera.size, 13.0) and is_equal_approx(collider.height, 1.90))
 	game.set_zoom_ratio(2.0)
-	check("native Level 1 close-up remains an exact 2× zoom", is_equal_approx(camera.size, 4.0))
+	check("native opening keeps its 6.5 m close-up", is_equal_approx(camera.size, 6.5))
 	game.set_zoom_ratio(1.0)
 	check("shipping shadow distances retained", Quality.SHADOW_MAX_DISTANCE == [36.0, 30.0, 22.0])
 
@@ -80,7 +80,16 @@ func run() -> void:
 		check("live tree height matches the proxy range", true)
 
 	buy(game, "center_hearth")
-	for frame in 4: await physics_frame
+	game.set_physics_process(true)
+	for frame in 60:
+		await physics_frame
+		if game.camp_active: break
+	game.set_physics_process(false)
+	check("the paid hearth reveals the starter camp", game.camp_active)
+	check("the revealed starter camp uses its 8 m play span", is_equal_approx(camera.size, 8.0))
+	game.set_zoom_ratio(2.0)
+	check("the revealed starter camp keeps an exact 2× zoom", is_equal_approx(camera.size, 4.0))
+	game.set_zoom_ratio(1.0)
 	var panels: MultiMesh = game.field_env.palisades.multimesh
 	var top: float = game.field_env.palisade_transforms[0].basis.y.length() * panels.mesh.get_aabb().end.y
 	var at: Vector3 = game.field_env.palisade_transforms[0].origin
