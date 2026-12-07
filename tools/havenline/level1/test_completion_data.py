@@ -1,4 +1,5 @@
 """Exercise the published level cards and the pinned bill/pace guards in Level 1 CI."""
+import hashlib
 import json
 import subprocess
 import sys
@@ -21,6 +22,11 @@ class CompletionData(unittest.TestCase):
         cards = json.loads((SHIPPED / "world1_level_cards.json").read_text())
         self.assertEqual((DATA / "world1_l01_l10.json").read_bytes(),
                          (SHIPPED / "world1_l01_l10.json").read_bytes())
+        headlines = [cards[str(i)]["teaser"]["headline"] for i in range(1, 50)]
+        # Exact ordered copy approved in missions §2.1 on December 7.
+        self.assertEqual(hashlib.sha256("\n".join(headlines).encode()).hexdigest(),
+                         "a53c752f2d4cccaf04d09cb17a6e483a964476b9c5f7483a7db10192e5102de1")
+        self.assertNotIn("teaser", cards.get("50", {}))
         for name in ("l01_l10", "l11_l50"):
             for row in json.loads((DATA / f"world1_{name}.json").read_text())["levels"]:
                 ordinal = row["local_level"]
