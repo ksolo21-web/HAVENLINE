@@ -15,6 +15,7 @@ var checks := {}
 var failures: Array[String] = []
 var observed := {}
 var folder := ""
+const PLAYER_IDLE := Vector3(3.1, 0, 0.55)
 var game
 var stage := ""
 
@@ -164,7 +165,7 @@ func plot_partial(purchases: Array) -> void:
 	check("opening fixture started in Level 1",ledger.settlement.level==1 and not ledger.settlement.rescued and ledger.settlement.worker_deliveries==0 and ledger.settlement.served==0)
 	check("all purchase receipts and both raw stocks survived reopening",ledger.build_order==purchases and ledger.stored.meat==1 and ledger.carried.meat==2)
 	check("purchases alone cannot enter the next level",not game.enter_next_level())
-	place(Vector3(1.72,0,1.8))
+	place(PLAYER_IDLE)
 	check("rescue cannot be claimed remotely",not game.rescue_survivor())
 	check("no remote or duplicate worker grants before a physical pickup",not game.receive_worker_wood() and not game.claim_worker_wood("missing-drop"))
 	check("remote cook and remote sale rejected",not game.cook_meal() and not game.serve_meal(1))
@@ -183,7 +184,8 @@ func claim() -> void:
 	place(Vector3(-5.1,0,9.9))
 	check("rescue performed by reaching the survivor",await wait_for(func():return ledger.settlement.rescued,300))
 	check("rescue is idempotent",not game.rescue_survivor())
-	place(Vector3(1.72,0,1.8))
+	place(PLAYER_IDLE)
+	check("waiting for the worker does not select the storehouse", game.depot.target_at(game.actor.global_position).is_empty())
 	check("worker claimed a real pine drop",await wait_for(eligible_for_claim,4000))
 	game.set_physics_process(false)
 	var token: String=ledger.settlement.worker_carry_token
@@ -206,7 +208,7 @@ func load_cooker() -> void:
 	check("one wood delivery credited exactly once, including any immediately reserved for a machine",int(ledger.stored.wood)+int(ledger.settlement.worker_supply=="wood")==before_wood+1 and ledger.collected.get(token)=="wood" and ledger.settlement.worker_receipts.count(token)==1 and ledger.settlement.worker_carry_token=="")
 	check("finished token cannot pay a second time",not game.claim_worker_wood(token) and not game.receive_worker_wood())
 	park_worker_for_player_supply_test()
-	place(game.lakeshore.APRON)
+	place(game.lakeshore.apron_position())
 	check("first raw portion can reserve a transfer", game.carry.deposit_storage("meat"))
 	game.carry.advance(.17)
 	check("all remaining raw meat can be reserved without cooking it", game.carry.deposit_storage("meat") and game.carry.available_to_station("meat")==0)
@@ -215,7 +217,7 @@ func load_cooker() -> void:
 	game.carry.cancel_transfers()
 	check("cancelled flights restored the two carried portions", ledger.carried.meat==2 and unprocessed_meat_outside_pack(ledger)==1)
 	check("cooker accepts one raw portion through its loading apron",await wait_for(func():return ledger.settlement.hoppers.meat==1,100))
-	place(Vector3(1.72,0,1.8))
+	place(PLAYER_IDLE)
 	check("loading a real hopper debits exactly one carried raw meat",ledger.carried.meat==1 and unprocessed_meat_outside_pack(ledger)==1 and read_disk().settlement.hoppers.meat==1)
 	check("cook advances after the player leaves", await wait_for(func():return game.settlement_loop.cooking>=.5,75))
 	check("visible HUD displays the unattended production cycle",game.opening_hud.operation.is_visible_in_tree() and game.opening_hud.operation.value>0)
@@ -224,7 +226,7 @@ func load_cooker() -> void:
 
 func finish_cooker(interrupted: bool) -> void:
 	var ledger=game.inventory
-	place(Vector3(1.72,0,1.8))
+	place(PLAYER_IDLE)
 	check("queued meat and its running clock survived a fresh launch",ledger.settlement.hoppers.meat==1 and ledger.settlement.work_seconds.meat>0 and ledger.carried.meat==1)
 	var previous := FileAccess.get_file_as_bytes(folder.path_join(Store.PRIMARY))
 	if interrupted: lock_save()
@@ -258,7 +260,7 @@ func pickup_roast() -> void:
 	place(game.lakeshore.output_apron_position())
 	check("output action collects only the finished meal",game.settlement_loop.exchange.collect_station("meat"))
 	check("collecting at the output apron seats the cooked meal in its own pack bay",await wait_for(func():return ledger.settlement.held_meal==1 and game.carry.finished_goods.pools.get("meal",[]).size()>0 and game.carry.finished_goods.visible,240))
-	place(Vector3(1.72,0,1.8))
+	place(PLAYER_IDLE)
 	check("pickup produces no payment or second input debit",read_disk().settlement.held_meal==1 and ledger.settlement.served==0 and ledger.carried.meat==1)
 	place(game.counter.service_point.global_position)
 	check("the paid counter receives one roast before checkout",game.settlement_loop.exchange.visit_counter(false,game.actor.global_position) and ledger.settlement.counter_stock==1 and ledger.settlement.held_meal==0)
@@ -298,11 +300,12 @@ func process_counter(interrupted: bool) -> void:
 	check("ready-to-serve meal persisted independently of the raw stock",ledger.settlement.cooked==1 and ledger.settlement.served==0 and ledger.settlement.counter_stock==1 and ledger.settlement.held_meal==0 and ledger.carried.meat==1 and unprocessed_meat_outside_pack(ledger)==1)
 	check("service cannot claim a future customer",not game.serve_meal(2))
 	game.set_physics_process(false)
-	place(Vector3(1.72,0,1.8))
+	place(PLAYER_IDLE)
 	for tick in 500:
+		game.step_technical_gates(1./60.)
 		game.counter.advance(1./60.)
 		if game.counter.front_ready(1): break
-	check("actual first customer reached the outside marker",game.counter.front_ready(1))
+	check("actual first customer walks through the civilian gate to the counter",game.counter.front_ready(1))
 	place(game.counter.customer_point.global_position)
 	check("waiting customer cannot be served from the wrong side",not game.serve_meal(1) and ledger.settlement.served==0)
 	place(game.counter.service_point.global_position)
@@ -331,11 +334,11 @@ func load_machine(kind: String) -> void:
 	var ledger=game.inventory
 	var before: int=ledger.carried[kind]
 	check("remote "+kind+" cannot grant an input receipt",not game.settlement_loop.works.receive(kind,kind,1))
-	place(game.processors.APRONS[kind])
+	place(game.processors.apron_position(kind))
 	check(kind+" loading apron is accessible inside the paid camp",game.field_env.is_inside_camp(game.actor.global_position) and game.processors.at_station(game.actor.global_position)==kind)
 	check(kind+" raw input transferred to its own hopper",await wait_for(func():return ledger.settlement.hoppers[kind]==1,90))
 	check(kind+" loading withdraws once from the player's pack",ledger.carried[kind]==before-1 and ledger.settlement["processed_"+kind]==0)
-	place(Vector3(1.72,0,1.8))
+	place(PLAYER_IDLE)
 
 func campaign_saw() -> void:
 	var ledger = game.inventory

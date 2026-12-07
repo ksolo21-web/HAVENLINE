@@ -250,18 +250,25 @@ func run() -> void:
 		field.inventory.complete(Garage) and field.inventory.complete(Truck)
 		and field.inventory.paid[Garage] == GARAGE_BILL and field.inventory.paid[Truck] == TRUCK_BILL)
 	_assert("canonical Level 27 full ownership survives reload",read_campaign(field.inventory.snapshot()) != null)
+	var later: Dictionary = field.inventory.snapshot()
+	var later_level := later.duplicate(true)
+	later_level.settlement.level = 28
+	var reopened := read_campaign(later_level)
+	_assert("a valid later save keeps the registry vehicle ownership",reopened != null and reopened.complete(Garage) and reopened.complete(Truck))
 	if "--pack-owner-fixture" in OS.get_cmdline_user_args():
-		var owner := field.inventory.snapshot() as Dictionary
+		# The offline export checks boot from this earned save. Vehicle
+		# handling and salvage remain covered by the normal suite.
+		var owner := later.duplicate(true)
 		owner.settlement.vehicle.hp = 40
 		var fixture := FileAccess.open(field.field_save.directory.path_join("pack-owner.json"), FileAccess.WRITE)
 		_assert("write the earned owner fixture for the offline pack boot", fixture != null and read_campaign(owner) != null)
 		if fixture:
 			fixture.store_string(JSON.stringify(owner))
 			fixture.close()
-	var later: Dictionary = field.inventory.snapshot()
-	later.settlement.level = 28
-	var reopened := read_campaign(later)
-	_assert("a valid later save keeps the registry vehicle ownership",reopened != null and reopened.complete(Garage) and reopened.complete(Truck))
+		await _close_field()
+		print("SNOW_TRUCK_NATIVE ", JSON.stringify({"checks": checks}))
+		quit(0 if checks.values().all(func(p): return p) else 1)
+		return
 	field.set_physics_process(true)
 	field.carry.set_physics_process(true)
 	var actor_shape: CapsuleShape3D = field.actor_collider.shape

@@ -102,7 +102,12 @@ func _run() -> void:
 	_check(field.field_ready and not field.persist_blocked and field.player_character() == 1,
 		"Booted a disposable C1 opening")
 	_check(root.size == Vector2i(984, 1092), "Registered half-resolution Fold7 inner viewport")
-	_check(is_equal_approx(float(field.camera.size), 13.0), "Opening camera uses size 13.0")
+	# The quarry RGB comparison registers the original framing on both
+	# revisions. The gameplay camera keeps its authored camp-wide span.
+	if "play_span" in field.trial_camera:
+		field.trial_camera.play_span = 13.0
+	field.set_zoom_ratio(1.0)
+	_check(is_equal_approx(float(field.camera.size), 13.0), "Registered quarry camera uses size 13.0")
 	for frame in 14: await RenderingServer.frame_post_draw
 
 	# Match the original visual review's rendered checkpoints and touch route
