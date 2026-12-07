@@ -8,16 +8,25 @@ var deepest := 0.0
 func _initialize() -> void:
 	if not Session.isolated(self,"res://tests/qa_w1_playtest_occlusion.gd"): run.call_deferred()
 
-func probe(part: Mesh, at: Transform3D, bounds: AABB, start: Vector3, end: Vector3, covered: bool) -> void:
+func probe(part: Mesh, at: Transform3D, bounds: AABB, start: Vector3, end: Vector3, mask: int) -> void:
 	if bounds.intersects_segment(start,end) == null: return
-	if not triangles.has(part): triangles[part] = part.generate_triangle_mesh()
+	if not triangles.has(part):
+		var surfaces := []
+		for index in part.get_surface_count():
+			var geometry := SurfaceTool.new()
+			geometry.create_from(part,index)
+			surfaces.append(geometry.commit().generate_triangle_mesh())
+		triangles[part] = surfaces
 	var inv := at.affine_inverse()
-	var hit: Dictionary = triangles[part].intersect_segment(inv*end,inv*start)
-	if not hit.is_empty():
+	var local_end := inv * end
+	var local_start := inv * start
+	for index in part.get_surface_count():
+		var hit: Dictionary = triangles[part][index].intersect_segment(local_end,local_start)
+		if hit.is_empty(): continue
 		var depth := start.distance_to(at * Vector3(hit.position))
 		deepest = maxf(deepest,depth)
 		crossings += 1
-		if not covered or depth > 9.0: uncovered += 1
+		if (mask & (2 << index)) == 0 or depth > 9.0: uncovered += 1
 
 func run() -> void:
 	var field = load("res://field_opening.tscn").instantiate()
@@ -46,11 +55,11 @@ func run() -> void:
 						var start := feet+Vector3.UP*height
 						var end := start+eye*eye.dot(field.camera.global_position-start)
 						if row.proxy_visible:
-							probe(row.source.multimesh.mesh,row.source.global_transform*row.render_pose,bounds,start,end,false)
+							probe(row.source.multimesh.mesh,row.source.global_transform*row.render_pose,bounds,start,end,0)
 						elif is_instance_valid(row.live):
 							for part: MeshInstance3D in row.live.visual_parts:
 								if not part.is_visible_in_tree(): continue
-								probe(part.mesh,part.global_transform,part.global_transform*part.get_aabb(),start,end,sight.override_modes.get(part,0) >= sight.FIRST_SIGHTLINE_SURFACE)
+								probe(part.mesh,part.global_transform,part.global_transform*part.get_aabb(),start,end,sight.override_modes.get(part,0))
 			await process_frame
 	print("Grove view samples=882 mesh crossings=",crossings," opaque crossings=",uncovered," deepest=",deepest)
 	await Session.drain_field_audio(self,field)
