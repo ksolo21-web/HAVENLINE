@@ -37,6 +37,7 @@ var ghost_material := Finish.tinted(Finish.PREVIEW,Color.WHITE)
 var pointer := -2
 var start_pointer := Vector2.ZERO
 var dragging := false
+var pending_place := false # Place is armed until the owning pointer releases.
 var on_button := false
 var graph_rects: Array[Rect2] = []
 var graph := AStar2D.new()
@@ -683,6 +684,7 @@ func confirm() -> void:
 	overlay.sync()
 
 func cancel_gesture() -> void:
+	pending_place=false
 	pointer=-2
 	dragging=false
 	on_button=false
@@ -694,7 +696,7 @@ func handle_input(event:InputEvent) -> bool:
 			close()
 			return true
 		if active and event.physical_keycode==KEY_ENTER:
-			confirm()
+			if pointer==-2: confirm()
 			return true
 		if event.physical_keycode==KEY_M and world.camp_active:
 			if active: close()
@@ -721,7 +723,12 @@ func handle_input(event:InputEvent) -> bool:
 	if not event.pressed:
 		if idx!=pointer: return active
 		if active and dragging and not on_button: preview(event.position)
+		var place: bool = (
+			active and pending_place and overlay.place.is_visible_in_tree() and not overlay.place.disabled
+			and overlay.place.get_global_rect().has_point(event.position)
+		)
 		cancel_gesture()
+		if place: confirm()
 		return true
 	if pointer!=-2: return active
 	var point:Vector2 = event.position
@@ -735,7 +742,8 @@ func handle_input(event:InputEvent) -> bool:
 	start_pointer=point
 	on_button=true
 	if overlay.done.get_global_rect().has_point(point): close()
-	elif overlay.place.visible and overlay.place.get_global_rect().has_point(point): confirm()
+	elif overlay.place.is_visible_in_tree() and overlay.place.get_global_rect().has_point(point):
+		pending_place=not overlay.place.disabled
 	elif overlay.back.visible and overlay.back.get_global_rect().has_point(point):
 		chosen=""
 		ghost.hide()
