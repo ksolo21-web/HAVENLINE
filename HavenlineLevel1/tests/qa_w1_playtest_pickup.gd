@@ -33,6 +33,9 @@ func run() -> void:
 	world.access.values.captions = true
 	world._refuse_pickup(next,"flight")
 	ok = ok and caption.text == "Hands full - wait a moment"
+	world._refuse_pickup(next, "")
+	ok = ok and next.retry_at == world.simulation_time + world.PICKUP_RETRY_SECONDS
+	ok = ok and next.refused == world._pickup_state("wood") and not next.has("refused_since")
 	await Session.drain_field_audio(self,world)
 	world.queue_free()
 	await process_frame

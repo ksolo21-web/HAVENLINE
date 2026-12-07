@@ -5,7 +5,7 @@ const Profile := preload("res://opening_save.gd")
 const Session := preload("res://tests/lifecycle_test_profile.gd")
 const Field := preload("res://field_opening.tscn")
 const SEED := 113001
-const WALK_FINGER := 5
+const ENTRANCE_STEP := Vector3(0.025, 0, 0)
 
 var field
 var directory := ""
@@ -105,23 +105,25 @@ func _run() -> void:
 	_check(is_equal_approx(float(field.camera.size), 13.0), "Opening camera uses size 13.0")
 	for frame in 14: await RenderingServer.frame_post_draw
 
-	# Match the original visual review's rendered checkpoints and touch route
+	# Match the visual review's rendered checkpoints and camera approach
 	# before staging the quarry position from the Ultra inner profile.
 	RenderingServer.render_loop_enabled = false
 	for wolf in field.enemies.duplicate(): field.encounters._remove(wolf)
 	field.encounters.remaining = 120.0
 	await _draw_frame()
 	var start: Vector3 = field.actor.global_position
-	var stick := root.get_visible_rect().size * Vector2(0.16, 0.72)
-	_touch(WALK_FINGER, stick, true)
-	_drag(WALK_FINGER, stick, stick + Vector2(82.0, 0.0))
-	await _wait_ticks(15)
+	# Register the same collision-checked camera approach on both revisions.
+	# Player input and braking are measured separately in the locomotion suites.
+	field.set_physics_process(false)
+	for tick in 15:
+		await physics_frame
+		field.actor.move_and_collide(ENTRANCE_STEP)
 	await _draw_frame()
-	_touch(WALK_FINGER, stick, false)
 	await _wait_ticks(18)
 	await _draw_frame()
 	var movement := start.distance_to(field.actor.global_position)
-	_check(movement > 0.15 and int(field.touch_id) < 0, "Normal movement and release registered")
+	_check(movement > 0.15 and int(field.touch_id) < 0, "Quarry entrance traversed")
+	field.set_physics_process(true)
 	_pinch()
 	await _draw_frame()
 

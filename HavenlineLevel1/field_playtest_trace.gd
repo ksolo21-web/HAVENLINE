@@ -10,6 +10,7 @@ var physics_usec := 0
 var steps := 0
 
 func _ready() -> void:
+	print("PLAYTEST_FRAME_TRACE enabled; pause the app to emit PLAYTEST_SLOWEST_FRAMES")
 	field = get_parent()
 	get_tree().physics_frame.connect(begin_step)
 	get_tree().process_frame.connect(begin_process)

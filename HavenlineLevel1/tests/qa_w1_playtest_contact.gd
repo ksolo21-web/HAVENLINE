@@ -66,6 +66,18 @@ func run() -> void:
 	ok = ok and by_clip.chop.all(func(frame):return frame == 30)
 	ok = ok and by_clip.mine.all(func(frame):return frame == 33)
 	ok = ok and matching_impacts == 50 and lead_ins == 50 and stood_through_transfer == 50 and cancelled
+	# Populate a distant cell, then acquire on every tick in empty ground.
+	# Only the two movable starter sources should be visited here.
+	for i in 24:
+		game.add_resource_source("scan-far-%d" % i, "stone", Vector2(70+i,70))
+	var visited := 0
+	for tick in 60:
+		game._step_gather_stroke(DT)
+		visited += int(game.gather_scan_count)
+	print("GATHER_EMPTY_CELL scanned=", visited, " over 60 ticks sources=",game.trees.size()+game.rocks.size())
+	ok = ok and visited == 120
+	for candidate in game.swirl_candidates():
+		ok = ok and not candidate in game.trees and not candidate in game.rocks
 	await Session.drain_field_audio(self,game)
 	game.queue_free()
 	await process_frame

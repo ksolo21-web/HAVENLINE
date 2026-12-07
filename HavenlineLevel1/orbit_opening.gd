@@ -221,8 +221,11 @@ func _record_swirl_contact(body: Node3D) -> void:
 	contacts.append({"target":body.name, "turn":character_kit.turn_id, "seconds":character_kit.elapsed})
 	if contacts.size() > 1024: contacts.pop_front()
 
+func swirl_candidates() -> Variant:
+	return surfaces
+
 func _resolve_swirl_contacts() -> void:
-	for body: Node3D in surfaces:
+	for body: Node3D in swirl_candidates():
 		if character_kit.hit_this_turn.has(body) or not reachable(body):
 			continue
 		if not orbit_can_contact(body):

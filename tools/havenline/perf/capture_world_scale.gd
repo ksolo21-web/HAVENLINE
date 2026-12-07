@@ -59,9 +59,8 @@ func run() -> void:
 	game = load("res://field_opening.tscn").instantiate()
 	root.add_child(game)
 	current_scene = game
-	# The deferred grove installation reserves the opening wolf positions.
-	# Replace that randomized pack with the profiler's fixed encounter seed
-	# before the first frame so both revisions survey the same grove.
+	# Reproduce the profiler encounter on both revisions. Older reference
+	# builds also used this pack when reserving grove positions.
 	for wolf in game.enemies.duplicate(): game.encounters._remove(wolf)
 	game.encounters.rng.seed = 113001
 	game.encounters.launch(false)

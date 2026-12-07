@@ -55,6 +55,8 @@ func window(id: String) -> void:
 	print("HITCH_WINDOW ",id," ",JSON.stringify(results[id]))
 
 func run() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("HITCH TRACE ONLY (headless): no rendered frame-time verdict for B7/B8. Phone capture: -- --playtest-frame-trace")
 	field = Field.instantiate()
 	root.add_child(field)
 	for tick in 30: await physics_frame

@@ -78,6 +78,7 @@ const IDLE_GLOVE_WIDTH := 0.55
 const RUN_GLOVE_WIDTH := 0.62
 const RUN_ARM_FLOOR_DEGREES := 14.0
 const UPPER_SCALE_TOLERANCE := 0.02
+var scale_recoveries := 0
 var guarded_upper_bones: Array[int] = []
 var arm_pose_owners: Array[WeakRef] = []
 func track_work_pose(owner: RefCounted) -> void:
@@ -896,6 +897,9 @@ func _settle_support() -> void:
 		var rest := skeleton.get_bone_rest(bone).basis.get_scale()
 		var delta := (scale / rest - Vector3.ONE).abs()
 		if not scale.is_finite() or maxf(delta.x, maxf(delta.y, delta.z)) > UPPER_SCALE_TOLERANCE:
+			scale_recoveries += 1
+			print_debug("BONE_SCALE_RECOVERY count=", scale_recoveries, " bone=", skeleton.get_bone_name(bone),
+				" physics_tick=", Engine.get_physics_frames(), " observed=", scale, " rest=", rest)
 			skeleton.set_bone_pose_scale(bone, rest)
 	# Bank the torso into a field turn while the boots follow their grounded
 	# track. The neck absorbs part of the roll so the gaze remains level.

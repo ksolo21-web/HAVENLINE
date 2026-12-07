@@ -75,6 +75,37 @@ var lifecycle: = preload("res://field_lifecycle.gd").new()
 var encounters: = preload("res://field_encounters.gd").new()
 var defense_tower: = preload("res://field_defense_tower.gd").new()
 var rocks: Array[Node3D] = []
+# Streamed roots are stationary. Index their full contact footprint plus the
+# largest equipped reach. Starter sources move with the camp and stay explicit.
+const GATHER_CELL := 4.0
+var rock_cells := {}
+var tree_cells := {}
+var gather_scan_count := 0
+
+func _gather_cell(at: Vector3) -> Vector2i:
+	return Vector2i(floori(at.x / GATHER_CELL), floori(at.z / GATHER_CELL))
+
+func _index_source(body: Node3D, cells: Dictionary) -> void:
+	if not surfaces.has(body): return
+	var part: MeshInstance3D = surfaces[body][0]
+	var bounds: AABB = part.global_transform * Orbit.contact_bounds(part)
+	bounds = bounds.grow(Orbit.RADIUS_DEPTH * Orbit.UPGRADED_RADIUS + 0.25)
+	var first := _gather_cell(bounds.position)
+	var last := _gather_cell(bounds.end)
+	var occupied: Array[Vector2i] = []
+	for x in range(first.x, last.x + 1):
+		for z in range(first.y, last.y + 1):
+			var cell := Vector2i(x,z)
+			if not cells.has(cell): cells[cell] = []
+			cells[cell].append(body)
+			occupied.append(cell)
+	body.set_meta(&"gather_cells", occupied)
+
+func _unindex_source(body: Node3D, cells: Dictionary) -> void:
+	for cell: Vector2i in body.get_meta(&"gather_cells", []):
+		cells[cell].erase(body)
+		if cells[cell].is_empty(): cells.erase(cell)
+
 var events: Array[Dictionary] = []
 var boot_raised_for_audio: Array[bool] = [false, false]
 var first_physics: = true
@@ -462,6 +493,7 @@ func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = 
 	var trunk := tree.orbit_trunk_surface(trunk_scale)
 	if not trunk.is_empty(): surfaces[tree] = trunk
 	trees.append(tree)
+	_index_source(tree, tree_cells)
 	lifecycle.register(source_id, "wood", tree)
 	return tree
 
@@ -469,6 +501,7 @@ func retire_tree(tree: ResourceTreeScript, animate: bool) -> void :
 	if tree.phase in ["falling", "ready_to_credit"]:
 		_credit_tree(tree)
 	lifecycle.loaded.erase(tree.get_meta("field_source_id", ""))
+	_unindex_source(tree, tree_cells)
 	trees.erase(tree)
 	surfaces.erase(tree)
 	if animate and tree.visible and tree._pivot.visible:
@@ -509,6 +542,7 @@ func add_resource_source(id: String, kind: String, at: Vector2, variant: = 0, pi
 	rock.attach_bank_body()
 	surfaces[rock] = [part, trunk_cache[part.mesh]]
 	rocks.append(rock)
+	_index_source(rock, rock_cells)
 	lifecycle.register(id, kind, rock)
 	return rock
 
@@ -519,6 +553,7 @@ func unload_resource_source(id: String) -> void :
 		retire_tree(node, false)
 	else:
 		lifecycle.loaded.erase(id)
+		_unindex_source(node, rock_cells)
 		rocks.erase(node)
 		surfaces.erase(node)
 		node.queue_free()
@@ -575,6 +610,12 @@ func _site_starter_quarry() -> void :
 func selected_tool() -> String:
 	return "axe"
 
+func swirl_candidates() -> Variant:
+	# C1 gathers at the authored strike marker. Only hostiles can accept a
+	# separate orbit hit. reachable() still checks this field's registration.
+	if player_character() == 1: return get_tree().get_nodes_in_group(&"swirl_hostiles")
+	return super()
+
 func orbit_can_contact(body: Node3D) -> bool:
 	if player_character() == 1 and (body is ResourceTreeScript or body is ResourceRockScript):
 		return false
@@ -601,6 +642,7 @@ func _gather_surface(body: Node3D) -> Vector3:
 	return point
 
 func _step_gather_stroke(dt: float) -> void:
+	gather_scan_count = 0
 	var motion = character_motion
 	var enabled: bool = field_ready and player_character() == 1 and character_kit.active and hurt_time <= 0.0 and not persist_blocked
 	if not enabled:
@@ -618,8 +660,13 @@ func _step_gather_stroke(dt: float) -> void:
 	var closest: Node3D
 	var near := INF
 	var contact := Vector3.INF
-	for group: Array in [rocks, trees]:
-		for body: Node3D in group:
+	var cell := _gather_cell(actor.global_position)
+	for mineral in [true, false]:
+		var cells := rock_cells if mineral else tree_cells
+		var group: Array = cells.get(cell, [])
+		for i in range(-1, group.size()):
+			var body: Node3D = group[i] if i >= 0 else (resource_rock if mineral else resource_tree)
+			gather_scan_count += 1
 			if body.cooldown > 0.0: continue
 			var distance := actor.global_position.distance_squared_to(body.global_position)
 			if distance >= near: continue
@@ -648,8 +695,9 @@ func _land_gather_stroke(body: Node3D) -> Vector3:
 	return at
 
 func quarry_in_reach() -> bool:
-
-	for rock in rocks:
+	var local: Array = rock_cells.get(_gather_cell(actor.global_position), [])
+	for i in range(-1, local.size()):
+		var rock: Node3D = local[i] if i >= 0 else resource_rock
 		if not reachable(rock): continue
 		var part: MeshInstance3D = surfaces[rock][0]
 		var bounds: AABB = part.global_transform * part.mesh.get_aabb()
@@ -854,8 +902,8 @@ func _step_drops(dt: float) -> void :
 		return
 	var claimed: = carry.pickup_nearby(nearby)
 	for item: Dictionary in nearby:
-		if not claimed.has(item.token) and drops.has(item.token) and item.has("refusal"):
-			_refuse_pickup(drops[item.token], item.refusal)
+		if not claimed.has(item.token) and drops.has(item.token):
+			_refuse_pickup(drops[item.token], item.get("refusal", ""))
 	if claimed.is_empty(): return
 
 
@@ -884,6 +932,10 @@ var last_flight_landing := -1
 func _refuse_pickup(drop: Dictionary, reason := "wall") -> void :
 	drop.refused = _pickup_state(drop.kind)
 	drop.retry_at = simulation_time + PICKUP_RETRY_SECONDS
+	if reason.is_empty():
+		drop.erase("refused_since")
+		drop.erase("refusal")
+		return
 	if not drop.has("refused_since") or drop.get("refusal") != reason:
 		drop.refused_since = simulation_time
 		drop.refusal = reason
