@@ -277,12 +277,29 @@ func refresh() -> void :
 			list.append(_entry("Guide to camp" if world.camp_active else "Find the hearth plot", "home"))
 			list.append(_entry("Accessibility", "accessibility"))
 			if world.camp_active: list.append(_entry("Move equipment", "move"))
+			if world.shore_catch.working(): list.append(_entry("Fishing dock", "fishing"))
+			if not world.plot_purchase.offer().is_empty(): list.append(_entry("Plot price in Gems", "plot_gems"))
 			if book.complete(P.SECOND):
 				list.append(_entry("Workshops", "workshops"))
 				for id in [P.GARAGE, P.TRUCK]:
 					if book.offer_open(id): list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
 			if not world.player_wardrobe.CHARACTERS.is_empty():
 				list.append(_entry("Choose character", "character_open"))
+		"Gems":
+			title.text = "Expansion plot"
+			description = world.plot_purchase.message
+			if not world.plot_purchase.offer().is_empty():
+				if world.plot_purchase.quote.is_empty(): list.append(_entry("Check Gem price", "plot_gems_retry"))
+				else: list.append(_entry("Confirm Gem purchase", "plot_gems_confirm"))
+		"Fishing":
+			title.text = "Fishing dock"
+			var catch_run = world.shore_catch
+			description = "%d in the crate · %d landed" % [catch_run.ready_count, catch_run.landed_count]
+			if catch_run.in_transit: description += "\nCatch on the belt"
+			if catch_run.can_cast(): list.append(_entry("Cast from the rack", "fish_cast"))
+			else: list.append(_entry("Guide to the rack", "fish_rack"))
+			if catch_run.can_unload(): list.append(_entry("Unload catch crate", "fish_unload"))
+			else: list.append(_entry("Guide to the crate", "fish_crate"))
 		"Workshops":
 			title.text = "Workshops"
 			for raw: String in WORKSHOPS:
@@ -379,6 +396,8 @@ func refresh() -> void :
 				for line: String in P.LINES:
 					if book.offer_open(line): list.append(_entry(P.TITLES[line] + "  ·  " + P.price_text(book.remaining(line)), line))
 			if world.camp_active: list.append(_entry("Move equipment", "move"))
+			if world.shore_catch.working(): list.append(_entry("Fishing dock", "fishing"))
+			if not world.plot_purchase.offer().is_empty(): list.append(_entry("Plot price in Gems", "plot_gems"))
 			if list.is_empty(): description = "All available camp purchases are complete."
 
 	var safe: Rect2 = hud._safe_rect()
@@ -443,6 +462,26 @@ func refresh() -> void :
 		focus_row.grab_focus()
 
 func choose(id: String) -> void :
+	if id in ["plot_gems", "plot_gems_retry"]:
+		world.plot_purchase.request_quote()
+		if id == "plot_gems":
+			toggle("Gems")
+			active_tab = "Camp"
+		else: refresh()
+		return
+	if id == "plot_gems_confirm":
+		if world.plot_purchase.confirm(): dismiss()
+		else: refresh()
+		return
+	if id == "fishing":
+		toggle("Fishing")
+		active_tab = "Camp"
+		return
+	if id in ["fish_cast", "fish_unload"]:
+		if id == "fish_cast": world.shore_catch.cast_line()
+		else: world.shore_catch.unload()
+		refresh()
+		return
 	if id in ["tutorial_keep", "tutorial_confirm"] and tab == "Tutorial skip":
 		if id == "tutorial_confirm": world.tutorial.finish()
 		dismiss()
@@ -526,7 +565,7 @@ func choose(id: String) -> void :
 	var update_orbit_plot: = id in P.ADDITIONAL_AXES or tracking in P.ADDITIONAL_AXES
 	tracking = id
 	if update_orbit_plot: world._refresh_field()
-	tracking_name = {"home": "Camp", "depot": "Storehouse", "worker": "Survivor", "rescue": "Rescue plot", Crew.OWL_PLOT: "Owl roost"}.get(id, P.TITLES.get(id, "Camp"))
+	tracking_name = {"home": "Camp", "depot": "Storehouse", "worker": "Survivor", "rescue": "Rescue plot", "fish_rack": "Fishing rack", "fish_crate": "Catch crate", Crew.OWL_PLOT: "Owl roost"}.get(id, P.TITLES.get(id, "Camp"))
 	if id.begins_with("machine_"):
 		var raw: = id.get_slice(":", 1)
 		tracking_name = WORKSHOPS[raw][0] + (" input" if id.begins_with("machine_input:") else " output")
@@ -541,6 +580,8 @@ func tracked_point() -> Vector3:
 			return world.lakeshore.apron_position() if tracking.begins_with("machine_input:") else world.lakeshore.output_apron_position()
 		return world.processors.apron_position(raw)
 	match tracking:
+		"fish_rack": return world.shore_catch.rack_at
+		"fish_crate": return world.shore_catch.crate_at
 		"": return Vector3.INF
 		"home":
 			return Vector3(1.72, 0, 1.8) if world.camp_active else world.field_env.buy_anchor.global_position

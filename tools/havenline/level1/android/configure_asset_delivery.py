@@ -4,6 +4,8 @@ import argparse
 import json
 import os
 from pathlib import Path
+from grant_export import check_presets, release_preset
+
 import shlex
 import zipfile
 
@@ -92,9 +94,10 @@ exec "$build/gradlew.original" "$@"
     preset = preset.replace('package/name="Havenline CI Debug"', 'package/name="Havenline World 1 Review"', 1)
     # Sign the completed AAB outside Godot, so credentials never cross its
     # Gradle subprocess arguments or appear in exporter diagnostics.
-    preset = preset.replace("runnable=true", 'runnable=true\ncustom_features="havenline_window_metrics"', 1)
+    preset = release_preset(preset)
     preset = preset.replace("package/signed=true", "package/signed=false", 1)
     (project / "export_presets.cfg").write_text(preset)
+    check_presets([project / "export_presets.cfg"])
     setting = Path(os.environ["XDG_CONFIG_HOME"]) / "godot/editor_settings-4.7.tres"
     setting.parent.mkdir(parents=True, exist_ok=True)
     sdk = json.dumps(os.environ["ANDROID_HOME"])

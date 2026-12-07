@@ -293,8 +293,25 @@ func _prerequisites(id: String) -> Array:
 		return Progress.Levels.campaign_prerequisites()[id]
 	return Progress.PREREQUISITES[id]
 
+const CampCatalog := preload("res://field_camp_catalog.gd")
+const GEM_PLOTS := "confirmed_gem_plots"
+
+func record_confirmed_gem_plot(id: String, receipt: String) -> bool:
+	if not campaign or not offer_open(id) or not id in CampCatalog.PLOT_RECEIPTS.values() or not _valid_gem_receipt(receipt):
+		return false
+	var receipts: Dictionary = world_state.get(GEM_PLOTS, {})
+	if receipt in receipts.values(): return false
+	receipts[id] = receipt
+	world_state[GEM_PLOTS] = receipts
+	build_order.append(id)
+	return true
+
+static func _valid_gem_receipt(value: Variant) -> bool:
+	return value is String and not value.is_empty() and value.length() <= 256
+
 func remaining(id: String) -> Dictionary:
 	var result: = {}
+	if id in world_state.get(GEM_PLOTS, {}): return result
 	for kind in costs.get(id, {}):
 		var due: = int(costs[id][kind]) - int(paid[id][kind])
 		if not campaign and id == Progress.GARAGE and kind in LEGACY_GARAGE_BILL and due == 0: continue
@@ -666,6 +683,14 @@ func restore(data: Variant) -> bool:
 	if balances.values().any( func(n): return n != 0):
 		return false
 	var removed_vehicles := false
+	var gem_plots: Variant = data.get("world", {}).get(GEM_PLOTS, {})
+	if not gem_plots is Dictionary: return false
+	var gem_receipts := {}
+	for id: Variant in gem_plots:
+		if not campaign or not id in CampCatalog.PLOT_RECEIPTS.values() or not _valid_gem_receipt(gem_plots[id]) \
+				or not Progress.Levels.offer_available(id, int(next_settlement.level)) or gem_plots[id] in gem_receipts:
+			return false
+		gem_receipts[gem_plots[id]] = true
 	if staged:
 		var finished: Array = []
 		var funded: Array = []
@@ -674,7 +699,8 @@ func restore(data: Variant) -> bool:
 			for kind in restored_costs[id]:
 				if int(incoming[id][kind]) > 0 and not funded.has(id): funded.append(id)
 				if int(incoming[id][kind]) != int(restored_costs[id][kind]): full = false
-			if full: finished.append(id)
+			if full and id in gem_plots: return false
+			if full or id in gem_plots: finished.append(id)
 		if old:
 			order = finished.duplicate()
 			old_axes = funded.has(Progress.AXES)

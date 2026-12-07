@@ -121,6 +121,8 @@ func snapshot() -> Dictionary:
 		"navigation": world.world_map.data.save_state() if world.world_map else {}, 
 		"layout": world.camp_layout.snapshot() if world.camp_layout else {}, "player": player, "cooling": cooling.duplicate(), "partial": partial.duplicate(), "drops": ground, "serial": world.drop_id, "pack": world.encounters.snapshot()}
 	state["oil_site"] = world.fuel_salvage.snapshot()
+	var catch_state: Dictionary = world.shore_catch.snapshot()
+	if not catch_state.is_empty(): state[world.shore_catch.KEY] = catch_state
 	if not falling_timber.is_empty():
 		var falls: = falling_timber.duplicate(true)
 		for id: String in falls:
@@ -229,6 +231,7 @@ func restore(data: Dictionary) -> bool:
 		if _saved_source_kind(id, loaded.get(id)) not in ["", "wood"] or not _valid_fall(falls[id]): return false
 	var fuel: Variant = data.get("oil_site", data.get("fuel_salvage", {}))
 	if not world.fuel_salvage.valid_state(fuel): return false
+	if not world.shore_catch.restore(data.get(world.shore_catch.KEY, {})): return false
 	if not world.encounters.restore(data.pack): return false
 	world.fuel_salvage.restore(fuel)
 	world.river.flow_time = float(river_time)

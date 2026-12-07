@@ -50,8 +50,10 @@ const CampCatalog := preload("res://field_camp_catalog.gd")
 var campaign_layout_level := 0
 var pending_plot_extent := 0
 var showing_plot := false
+var plot_purchase := preload("res://field_plot_purchase.gd").new()
 var shore_dressing := Node3D.new()
 var shore_dressing_level := 0
+var shore_catch := preload("res://field_shore_catch.gd").new()
 
 func gate_clear_span() -> float:
 	return 2.12
@@ -319,6 +321,8 @@ func _ready() -> void :
 	add_child(defense_tower)
 	defense_tower.setup(self)
 	_apply_hearth(inventory.complete(HEARTH_OFFER), false)
+	shore_catch.install(self)
+	add_child(shore_catch)
 	if inventory.world_state.is_empty():
 		encounters.launch(false)
 	elif not lifecycle.restore(inventory.world_state):
@@ -332,6 +336,7 @@ func _ready() -> void :
 	settlement_loop = preload("res://field_settlement_loop.gd").new()
 	add_child(settlement_loop)
 	settlement_loop.install(self)
+	plot_purchase.install(self)
 	camp_layout = preload("res://field_camp_layout.gd").new()
 	camp_layout.install(self)
 	if not camp_layout.restore(inventory.world_state.get("layout", {}), inventory.world_state.get("previous_kitchen_site")):
@@ -917,7 +922,7 @@ func _player_hit(amount: int, attacker: Node3D = null) -> void :
 	_refresh_field()
 
 func step_technical_gates(dt: float) -> void :
-	if pending_plot_extent > 0 and _plot_presentation_safe():
+	if pending_plot_extent > 0 and _plot_presentation_safe() and not settlement_loop.ready():
 		_commit_plot_extent()
 		_refresh_field()
 	var helper: = Vector3.INF
@@ -978,6 +983,8 @@ func _physics_process(dt: float) -> void :
 	gait_motor.clear_hit_pose(hero_model)
 	simulation_time += dt
 	_service_saves()
+	settlement_loop.check_completion()
+	settlement_loop.completion.advance(dt)
 	_check_egress(dt)
 	if not persist_blocked: lifecycle.advance(dt)
 	forest.advance(dt, true)
@@ -1254,9 +1261,18 @@ func _apply_crowd_ranges() -> void :
 func _capture_save() -> Dictionary:
 	if field_ready:
 		var tutorial_finished: bool = inventory.world_state.get(FieldTutorial.FINISHED_KEY, false) == true
+		var seen: Dictionary = inventory.world_state.get("level_complete_seen", {})
+		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
 		inventory.world_state = lifecycle.snapshot()
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
-	return {"costs": inventory.configured_costs.duplicate(true), "state": inventory.snapshot().duplicate(true)}
+		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
+		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
+	var state := inventory.snapshot().duplicate(true)
+	if settlement_loop and settlement_loop.completion.save_level > 0:
+		var ordinal: int = settlement_loop.completion.save_level
+		state.settlement = settlement_loop.next_journal(ordinal)
+		if ordinal == 3: state.world[FieldTutorial.FINISHED_KEY] = true
+	return {"costs": inventory.configured_costs.duplicate(true), "state": state}
 
 func _save_outcome(outcome: Dictionary) -> void :
 	if outcome.is_empty(): return
@@ -1265,15 +1281,18 @@ func _save_outcome(outcome: Dictionary) -> void :
 		if persist_blocked: return
 		persist_blocked = true
 		inventory.restore(last_good)
+		shore_catch.restore(inventory.world_state.get(shore_catch.KEY, {}))
 		pending_plot_extent = 0
 		showing_plot = false
 		_sync_camp_plan(false)
 		carry.set_physics_process(false)
 		carry.cancel_transfers()
+		if settlement_loop and settlement_loop.completion.active(): settlement_loop.completion.clear()
 		persist_error = "Field progress paused. Save error %d." % result
 		_refresh_field()
 	else:
 		last_good = outcome.state
+		if settlement_loop: settlement_loop.completion.published(int(last_good.settlement.level))
 
 func _service_saves() -> void :
 	if not persist_requested: return
@@ -1504,13 +1523,13 @@ func _request_plot_extent() -> void:
 	var extent := CampCatalog.extent_level(inventory)
 	if extent == field_env.camp_layout_level: return
 	pending_plot_extent = extent
-	if _plot_presentation_safe():
+	if _plot_presentation_safe() and not settlement_loop.ready():
 		_commit_plot_extent()
 
 func _plot_presentation_safe() -> bool:
 	return not persist_blocked and reset_time <= 0.0 and player_hp > MAX_HP * 0.25 and encounters.raids.clock.phase == "quiet"
 
-func _commit_plot_extent(animate := true) -> void:
+func _commit_plot_extent(animate := true, reveal_time := 0.85) -> void:
 	if pending_plot_extent == 0 or showing_plot: return
 	pending_plot_extent = 0
 	_event("gate_latch", Vector3(0, 0, field_env.south_gate_z()))
@@ -1518,6 +1537,18 @@ func _commit_plot_extent(animate := true) -> void:
 		_sync_camp_plan(false)
 		return
 	showing_plot = true
+	var unlocked: String = CampCatalog.PLOT_RECEIPTS.get(CampCatalog.extent_level(inventory), "")
+	var project: Dictionary = CampCatalog.plan(int(inventory.settlement.level)).projects.get(unlocked, {})
+	var lock_label: Label3D = field_env.locked_plots.get_node_or_null(NodePath(String(project.get("plot", "_"))))
+	if lock_label != null:
+		var dropped := lock_label.duplicate() as Label3D
+		field_env.add_child(dropped)
+		dropped.global_position = lock_label.global_position
+		dropped.text = "🔒"
+		var chains := create_tween().set_parallel()
+		chains.tween_property(dropped, "position:y", dropped.position.y - 0.38, 0.20)
+		chains.tween_property(dropped, "modulate:a", 0.0, 0.20)
+		chains.chain().tween_callback(dropped.queue_free)
 	# The floor is committed before the paid art is presented. This timer
 	# affects only presentation, so coming back to an earned receipt is safe.
 	var old_floor: Mesh = field_env.packed_floor.mesh
@@ -1525,7 +1556,7 @@ func _commit_plot_extent(animate := true) -> void:
 	if old_floor == field_env.packed_floor.mesh:
 		showing_plot = false
 		return
-	await get_tree().create_timer(0.85, false).timeout
+	await get_tree().create_timer(reveal_time, false).timeout
 	showing_plot = false
 	_rebuild_campaign_pads()
 	_sync_shore_dressing()
@@ -1543,14 +1574,13 @@ func _sync_shore_dressing() -> void:
 	var kit := preload("res://field_station_kit.gd")
 	var models := {"shore.ice_barrel": "cargo_crate", "shore.ice_saw": "fishing_winch"}
 	if level >= 11:
-		models = {"shore.rack": "fishing_rack", "shore.winch": "fishing_winch", "shore.catch_crate": "fish_crate"}
+		models = {"shore.rack": "fishing_rack", "shore.winch": "fishing_winch", "shore.catch_crate": "fish_crate_empty"}
 		var dock := CampCatalog.slot(field_env.camp_plan(), "shore.dock")
 		shore_dressing.add_child(kit.dock_deck(CampCatalog.point(dock.xz), CampCatalog.point(dock.size)))
 		var geometry := preload("res://field_conveyor_geometry.gd").new()
 		shore_dressing.add_child(geometry)
-		var path := PackedVector3Array()
-		for site: Array in field_env.camp_plan().spine.catch:
-			path.append(Vector3(site[0], 0.49, site[1]))
+		if shore_catch.path.is_empty(): shore_catch.build(field_env.camp_plan())
+		var path := shore_catch.path
 		if path.size() >= 2:
 			var gauge := preload("res://field_conveyor_gauge.gd").new()
 			gauge.setup(self, {"catch": path}, Vector3.INF)
@@ -1566,6 +1596,9 @@ func _sync_shore_dressing() -> void:
 		var fixture := kit.instantiate(models[key])
 		shore_dressing.add_child(fixture)
 		fixture.position = Vector3(at.x, 0.0, at.y)
+		if key == "shore.catch_crate":
+			shore_catch.empty_crate = fixture
+			fixture.visible = shore_catch.ready_count == 0
 
 func _sync_core_pads() -> void:
 	for id in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
@@ -1586,19 +1619,6 @@ func _campaign_payment_position(at: Vector2) -> Vector2:
 	var edge := CampCatalog.nearest_edge(field_env.camp_fence, at)
 	# Keep the player and a carried parcel clear of the wall during a payment.
 	return edge + edge.direction_to(at) * 1.25 if edge.distance_to(at) < 1.25 else at
-
-func prepare_next_camp() -> void:
-	var next := int(inventory.settlement.level) + 1
-	Progress.Levels.by_ordinal(next)
-	var projects: Dictionary = CampCatalog.plan(next).projects
-	for id: String in projects:
-		if int(projects[id].level) != next: continue
-		var offer := Progress.Levels.offer_definition(id)
-		for asset: String in offer.get("station_kit", []):
-			var path: String = campaign_art.get(asset, "")
-			if not path.is_empty() and ResourceLoader.exists(path) and not ResourceLoader.has_cached(path):
-				ResourceLoader.load_threaded_request(path, "PackedScene")
-
 
 func _refresh_field() -> void :
 	if field_ready and not showing_plot and CampCatalog.extent_level(inventory) != field_env.camp_layout_level:
@@ -1736,7 +1756,32 @@ func owl_contact(wolf, at: Vector3) -> bool:
 # Positions come from the authored reservations. Pending outlying pads stay
 # at the perimeter until their paid extent exists.
 func _rebuild_campaign_pads() -> void:
-	campaign_layout_level = int(inventory.settlement.level)
+	var stage := campaign_stage(int(inventory.settlement.level))
+	for id: String in stage.ids: _stage_campaign_pad(stage, id)
+	publish_campaign_stage(stage)
+
+func campaign_stage(ordinal: int) -> Dictionary:
+	var stage := {"ordinal": ordinal, "root": Node3D.new(), "ids": [], "marks": {}, "assets": {}}
+	stage.root.name = "PreparedCampaign"
+	stage.root.hide()
+	field_env.add_child(stage.root)
+	if ordinal < 2 or camp_layout == null: return stage
+	var projects: Dictionary = CampCatalog.plan(ordinal).projects
+	for id: String in campaign_pending:
+		if projects.has(id) and inventory.costs.has(id) and Progress.Levels.offer_available(id, ordinal):
+			stage.ids.append(id)
+	return stage
+
+func _stage_campaign_pad(stage: Dictionary, id: String) -> bool:
+	var mark := OfferFloor.new()
+	stage.root.add_child(mark)
+	var row := Progress.Levels.offer_definition(id)
+	mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
+	stage.marks[id] = mark
+	return true
+
+func publish_campaign_stage(stage: Dictionary) -> void:
+	campaign_layout_level = stage.ordinal
 	campaign_art_waiting.clear()
 	for id: String in campaign_pending:
 		if not offer_floors.has(id): continue
@@ -1746,20 +1791,15 @@ func _rebuild_campaign_pads() -> void:
 		campaign_pieces.erase(id)
 		old.hide()
 		old.queue_free()
-	if camp_layout == null: return
 	_sync_core_pads()
-	if campaign_layout_level < 2: return
 	var projects: Dictionary = CampCatalog.plan(campaign_layout_level).projects
-	for id: String in campaign_pending:
-		if not projects.has(id) or not inventory.costs.has(id) or not Progress.Levels.offer_available(id, campaign_layout_level):
-			continue
+	for id: String in stage.marks:
 		var offer: Dictionary = projects[id]
 		var at := CampCatalog.point(offer.xz)
 		if not inventory.complete(id): at = _campaign_payment_position(at)
-		var mark := OfferFloor.new()
-		field_env.add_child(mark)
-		var row := Progress.Levels.offer_definition(id)
-		mark.install_custom(field_env, id, Vector3(at.x, 0.0, at.y), row.title, row.bill.keys())
+		var mark: Node3D = stage.marks[id]
+		mark.reparent(field_env, false)
+		mark.position = Vector3(at.x, 0.0, at.y)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		offer_floors[id] = mark
 		carry.define_receiver(id, mark)
@@ -1767,9 +1807,10 @@ func _rebuild_campaign_pads() -> void:
 		if not String(offer.plot).is_empty() and not inventory.complete(id):
 			var price := field_env.flat_label(mark, Vector3(0, 0.18, -0.55), 0.005)
 			price.text = CampCatalog.LOCKED_COPY
-		if inventory.complete(id) and not showing_plot and pending_plot_extent == 0: _present_paid_project(id)
+		if inventory.complete(id) and not showing_plot and pending_plot_extent == 0: _present_paid_project(id, stage.assets)
+	stage.root.queue_free()
 
-func _present_paid_project(id: String) -> void:
+func _present_paid_project(id: String, prepared := {}) -> void:
 	var mark: Node3D = offer_floors[id]
 	mark.show()
 	if campaign_pieces.has(id): return
@@ -1799,7 +1840,8 @@ func _present_paid_project(id: String) -> void:
 		top = platform_bounds.end.y
 	for asset: String in assets:
 		if asset == "pad_stock": continue
-		var packed := load(String(campaign_art[asset])) as PackedScene
+		var packed: PackedScene = prepared.get(asset)
+		if packed == null: packed = load(String(campaign_art[asset])) as PackedScene
 		var model := packed.instantiate() as Node3D
 		var boxes: Array[AABB] = []
 		FieldArt._bounds(model, Transform3D.IDENTITY, boxes)

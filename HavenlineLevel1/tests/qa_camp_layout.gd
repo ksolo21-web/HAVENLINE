@@ -104,7 +104,9 @@ func enter_level_two_for_layout() -> bool:
 	for tick in 6000:
 		if journal.worker_deliveries>0:break
 		await physics_frame
-	return field.enter_next_level()
+	var completion := preload("res://tests/support/level_complete_session.gd")
+	completion.inject(field)
+	return await completion.wait_for_continue(self, field) and field.enter_next_level()
 
 func live() -> void:
 	# Seed only predecessors and gathered inputs. Buy the subject cooker through the game's

@@ -3,6 +3,7 @@ extends SceneTree
 ## is passed between phases; earned v18 ledgers are read from the live store.
 const Scene = preload("res://field_opening.tscn")
 const Store = preload("res://field_save.gd")
+const CompletionSession = preload("res://tests/support/level_complete_session.gd")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 const PLAN := "res://levels/data/world1_l01_l10.json"
 const DT := 1.0 / 60.0
@@ -136,6 +137,7 @@ func enter_field() -> void:
 	Session._prime_headless_models(game.get_instance_id())
 	game.set_physics_process(false)
 	game.carry.set_physics_process(false)
+	CompletionSession.inject(game)
 	# Drive deferred lane rebuilds with the same fixed simulation clock as the
 	# calls to advance(). The scenario suppresses automatic physics callbacks.
 	game.settlement_loop.conveyors.frame_clock = func() -> int: return roundi(simulated / DT)
@@ -739,6 +741,7 @@ func play(stage: String) -> void:
 	require(wire(totals)==spec.bill_bundles,"observed pad debits match the published bill")
 	require(simulated<=float(spec.minutes.max_allowed)*60.0,"level completed within simulated time budget")
 	var raid_clock:Dictionary=game.encounters.raids.clock.snapshot()
+	require(await CompletionSession.wait_for_continue(self, game),"confirmed level exit is ready")
 	require(game.enter_next_level(),"earned level exit")
 	require(book.settlement.level==level+1 and not game.enter_next_level(),"exit cannot be claimed again")
 	require(game.encounters.raids.clock.snapshot()==raid_clock,"transition preserves raid clock")

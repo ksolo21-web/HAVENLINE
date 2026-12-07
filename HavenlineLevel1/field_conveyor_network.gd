@@ -301,6 +301,8 @@ func _catalog_plan(live: Array, moving := "", delta := Vector2.ZERO) -> Dictiona
 	var plan: Dictionary = world.camp_layout.plan()
 	var physical := {}
 	var axes: Array[PackedVector2Array] = []
+	if plan.spine.has("catch"):
+		axes.append(Catalog.polygon(plan.spine.catch))
 	var reasons := {}
 	var kitchen_receiver
 	for lane: String in CATALOG_TRACKS:
@@ -350,6 +352,13 @@ func relocation_reason(id: String, at: Vector2) -> String:
 	var delta: Vector2 = at - world.camp_layout.center(id)
 	if uses_catalog_tracks():
 		var active: Array[String] = []
+		var plan: Dictionary = world.camp_layout.plan()
+		if plan.spine.has("catch"):
+			var catch_axis := Catalog.polygon(plan.spine.catch)
+			var body: Rect2 = world.camp_layout.placement_footprint(id, at)
+			for i in range(1, catch_axis.size()):
+				if _guide_hits_footprint(catch_axis[i - 1], catch_axis[i], body, float(Catalog.data.belt.gap)):
+					return "belt_gap"
 		for lane: String in CATALOG_TRACKS:
 			if world.settlement_loop.conveyors.line_live(lane): active.append(lane)
 		var candidate := _catalog_plan(active, id, delta)

@@ -133,6 +133,15 @@ func footprint(id:String, at:Vector2) -> Rect2:
 		"north_counter": size = Rect2(-world.counter.HALF_BAY,-.955,world.counter.HALF_BAY*2.,1.91)
 	return Rect2(size.position+at,size.size)
 
+func placement_footprint(id: String, at: Vector2) -> Rect2:
+	if id == "storage_wood" and world.field_env.camp_layout_level >= 10:
+		# Reserve the authored chapter footprint while the existing shell
+		# continues to supply the actual collision and loading surfaces.
+		var slot := Catalog.slot(world.field_env.camp_plan(), id)
+		var size := Catalog.point(slot.size)
+		return Rect2(at - size * 0.5, size)
+	return footprint(id, at)
+
 func footprint_outline(id:String, at:Vector2) -> PackedVector2Array:
 	if id!=Rules.HEARTH: return corners(footprint(id,at))
 	var ring:=PackedVector2Array()
@@ -237,7 +246,7 @@ func place_vehicle_offers() -> void:
 	var reached:=_vehicle_walkable_floor(floor,solids)
 	for building_id: String in NAMES:
 		var at := center(building_id)
-		occupied.append(footprint(building_id,at))
+		occupied.append(placement_footprint(building_id, at))
 		occupied.append_array(service_areas(building_id,at))
 	# 0.10.8 (spec e.8): the built garage and its door court are never a plot site.
 	if world.inventory.complete(Rules.GARAGE):
@@ -304,7 +313,7 @@ func _snap(id: String, raw: Vector2) -> Vector2:
 
 func reason(id:String, at:Vector2, proposed:Dictionary = {}, people:=true) -> String:
 	if not owned(id): return "Purchase this building first"
-	var body := footprint(id,at)
+	var body := placement_footprint(id, at)
 	var aisle := service_areas(id,at)
 	var row := Catalog.slot(plan(), id)
 	var target := _near_slot(at)
@@ -327,7 +336,7 @@ func reason(id:String, at:Vector2, proposed:Dictionary = {}, people:=true) -> St
 	for other:String in NAMES:
 		if other == id or not owned(other): continue
 		var other_at:Vector2 = proposed.get(other,center(other))
-		var their_body := footprint(other,other_at)
+		var their_body := placement_footprint(other, other_at)
 		# An unpaid pad can become a real machine later. Preserve its landing footprint.
 		var collision:bool = _intersects(their_body,true,body,CLEARANCE) if other==Rules.HEARTH else _intersects(body,id==Rules.HEARTH,their_body,CLEARANCE)
 		if collision: return "lane"
