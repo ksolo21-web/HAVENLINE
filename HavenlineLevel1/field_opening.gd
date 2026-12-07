@@ -585,7 +585,7 @@ func orbit_can_contact(body: Node3D) -> bool:
 func _step_character(dt: float, speed: float) -> void :
 	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
 	super (dt, speed)
-	_step_gather_stroke(dt, speed)
+	_step_gather_stroke(dt)
 
 func _gather_surface(body: Node3D) -> Vector3:
 	if not reachable(body): return Vector3.INF
@@ -600,7 +600,7 @@ func _gather_surface(body: Node3D) -> Vector3:
 	if not point.is_finite() or not field_env.travel_clear(at, point): return Vector3.INF
 	return point
 
-func _step_gather_stroke(dt: float, speed: float) -> void:
+func _step_gather_stroke(dt: float) -> void:
 	var motion = character_motion
 	var enabled: bool = field_ready and player_character() == 1 and character_kit.active and hurt_time <= 0.0 and not persist_blocked
 	if not enabled:
@@ -614,9 +614,7 @@ func _step_gather_stroke(dt: float, speed: float) -> void:
 		else:
 			motion.advance_gather(dt, _land_gather_stroke)
 		return
-	# Finish an already-started stroke if its target is still reachable.
-	# A sprint uses the running pose until the player slows to gather.
-	if not motion.action.is_empty() or speed >= gait_motor.RUN_REDIRECT_MIN_SPEED: return
+	if not motion.action.is_empty(): return
 	var closest: Node3D
 	var near := INF
 	var contact := Vector3.INF

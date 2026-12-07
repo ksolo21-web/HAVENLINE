@@ -313,7 +313,9 @@ func _place_boot(side: int, target: Transform3D, toe: Transform3D, limit_ankle :
 		# A quaternion decomposed at ±180° must retain the same end stop.
 		var neutral_pitch := deg_to_rad(-81.)
 		var pitch := neutral_pitch + angle_difference(neutral_pitch, angles.x)
-		angles.x = clampf(pitch, deg_to_rad(-124.), deg_to_rad(-38.))
+		# Leave room for the loaded brake boot's final scale restore.
+		var heel_limit := -120.0 if special == "brake" and field_run_brake else -124.0
+		angles.x = clampf(pitch, deg_to_rad(heel_limit), deg_to_rad(-38.0))
 		angles.y = clampf(angles.y, deg_to_rad(-8.), deg_to_rad(8.))
 		angles.z = clampf(angles.z, deg_to_rad(-10.), deg_to_rad(10.))
 		boot.basis = shin.basis * Basis.from_euler(angles, EULER_ORDER_ZYX).scaled_local(relative.get_scale())
@@ -364,9 +366,32 @@ func follow_pivot(boots: Array[Transform3D], toes: Array[Transform3D], heading: 
 		_place_boot(support_side, floor_boot, toes_on_floor, false)
 
 
+func _planted_work_shift(offset: Vector3) -> Vector3:
+	var local := skeleton.global_basis.inverse() * offset
+	var travel := local.length_squared()
+	if travel < .0000001: return Vector3.ZERO
+	var fraction := 1.0
+	for chain: Array in leg_chains:
+		var hip := skeleton.get_bone_global_pose(chain[0]).origin
+		var knee := skeleton.get_bone_global_pose(chain[1]).origin
+		var boot := skeleton.get_bone_global_pose(chain[2]).origin
+		var limit := hip.distance_to(knee) + knee.distance_to(boot) - .0012
+		var leg := hip - boot
+		var along := local.dot(leg)
+		var slack := limit * limit - leg.length_squared()
+		var discriminant := along * along + travel * slack
+		if discriminant < 0.0: return Vector3.ZERO
+		# Largest fraction of the requested pelvis shift reachable by this boot.
+		fraction = minf(fraction, maxf(0.0, (sqrt(discriminant) - along) / travel))
+	return offset * fraction
+
+
 func support_action(world_offset: Vector3) -> Dictionary:
 	# The hips can load or shift between the boots without moving the capsule
 	# or dragging either outsole through a standing reach.
+	if not brake_stance.is_empty():
+		world_offset = _planted_work_shift(world_offset)
+		if world_offset.length_squared() < .0000001: return {}
 	var boots := [_boot_world(0), _boot_world(1)]
 	var toes := [_toe_relative(0), _toe_relative(1)]
 	var bones: Array = [pelvis_index] + leg_chains[0] + leg_chains[1]
@@ -1114,8 +1139,10 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		# releases it at a stop while the head continues looking down the trail.
 		var acceleration_ratio := clampf((actual_speed-last_travel_speed) / (dt*acceleration), -1., 1.)
 		var load_pitch := deg_to_rad(7.0) * pack_load * smoothstep(.10, 3.1, actual_speed)
+		# Keep the authored forward run line with the narrower arm envelope.
+		var run_pitch := deg_to_rad(.8) * smoothstep(3.2, 6.0, actual_speed)
 		var push_pitch := deg_to_rad(4.0) * acceleration_ratio
-		field_pitch = lerpf(field_pitch, load_pitch + push_pitch, 1.-exp(-11.*dt))
+		field_pitch = lerpf(field_pitch, run_pitch + load_pitch + push_pitch, 1.-exp(-11.*dt))
 		field_arm_weight = lerpf(field_arm_weight, smoothstep(.3, 3.2, actual_speed), 1.-exp(-13.*dt))
 	last_travel_speed = actual_speed
 	return actual_speed
