@@ -79,8 +79,9 @@ func run() -> void:
 		check(lod.find_children("*", "MeshInstance3D", true, false).size() == 16, "LOD%d has the same 16 nodes" % [i + 1])
 		var shared := true
 		for mesh: MeshInstance3D in lod.find_children("*", "MeshInstance3D", true, false):
-			shared = shared and mesh.get_surface_override_material(0) == base_mats[String(mesh.name)]
-		check(shared, "LOD%d uses LOD0's materials" % [i + 1])
+			var mat: Material = mesh.mesh.surface_get_material(0)
+			shared = shared and mat == base_mats[String(mesh.name)] and mat.resource_path.begins_with(T2.DIR + "materials/")
+		check(shared, "LOD%d uses LOD0's external material resources" % [i + 1])
 		var mesh0: MeshInstance3D = lod.get_node("Frame")
 		check(is_equal_approx(mesh0.visibility_range_begin, T2.LOD_RANGES[i]) and is_equal_approx(mesh0.visibility_range_end, T2.LOD_RANGES[i + 1]), "LOD%d covers %.0f to %.0f m" % [i + 1, T2.LOD_RANGES[i], T2.LOD_RANGES[i + 1]])
 	var frame0: MeshInstance3D = house.shell.get_node("Frame")
@@ -90,6 +91,21 @@ func run() -> void:
 		for t: Texture2D in [mat.albedo_texture, mat.normal_texture, mat.metallic_texture]:
 			if t: tex[t] = Vector2i(t.get_width(), t.get_height())
 	check(tex.size() == 6 and tex.values().all(func(v): return v == Vector2i(1024, 1024)), "six 1024 x 1024 maps on two materials")
+	# One shared texture set for all three LODs: the LOD scenes bring in no textures of their own.
+	var all_tex := {}
+	for lod: Node3D in [house.shell] + house.lods:
+		for mesh: MeshInstance3D in lod.find_children("*", "MeshInstance3D", true, false):
+			var m: BaseMaterial3D = mesh.mesh.surface_get_material(0)
+			for t: Texture2D in [m.albedo_texture, m.normal_texture, m.metallic_texture, m.roughness_texture]:
+				if t: all_tex[t] = t.resource_path
+	check(all_tex.size() == 6 and all_tex.values().all(func(p): return String(p).begins_with(T2.DIR + "shared/")), "LOD0, LOD1 and LOD2 together use exactly 6 textures, all under t2/shared/ (%d)" % all_tex.size())
+	var raw_mats := {}
+	for path in [T2.SHELL_PATH] + T2.LOD_PATHS:
+		var raw: Node = (load(path) as PackedScene).instantiate()
+		for mesh: MeshInstance3D in raw.find_children("*", "MeshInstance3D", true, false):
+			raw_mats[mesh.mesh.surface_get_material(0)] = true
+		raw.free()
+	check(raw_mats.size() == 2, "the three GLBs resolve to the same two material resources (%d)" % raw_mats.size())
 
 	# Footprint: the visible shell stays inside the slot rectangle.
 	var bounds := AABB()

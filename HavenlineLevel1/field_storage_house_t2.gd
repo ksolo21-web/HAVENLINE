@@ -109,23 +109,15 @@ func _build_collision(with_roof: bool) -> void:
 
 func _build_lods() -> void:
 	_set_range(shell, 0.0, LOD_RANGES[0])
-	var by_name := {}
-	for mesh: MeshInstance3D in shell.find_children("*", "MeshInstance3D", true, false):
-		by_name[String(mesh.name)] = mesh
 	for i in LOD_PATHS.size():
 		if not ResourceLoader.exists(LOD_PATHS[i]): continue
 		var lod := (load(LOD_PATHS[i]) as PackedScene).instantiate() as Node3D
 		lod.name = "StorehouseT2LOD%d" % (i + 1)
 		add_child(lod)
 		lods.append(lod)
+		# All three GLBs import with the same external materials (materials/*.tres)
+		# and one shared texture set (shared/), set in their .glb.import files.
 		_set_range(lod, LOD_RANGES[i], LOD_RANGES[i + 1])
-		# Reuse LOD0's two materials so the LOD files' own copies of the same six
-		# 1K maps are dropped once this scene is built.
-		for mesh: MeshInstance3D in lod.find_children("*", "MeshInstance3D", true, false):
-			var base: MeshInstance3D = by_name.get(String(mesh.name))
-			if base == null: continue
-			for s in mesh.mesh.get_surface_count():
-				mesh.set_surface_override_material(s, base.mesh.surface_get_material(s))
 
 func _set_range(root: Node, begin: float, end: float) -> void:
 	for mesh: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
