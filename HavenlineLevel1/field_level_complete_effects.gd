@@ -4,6 +4,7 @@ const CRATE := "res://assets/station_kit/cargo_crate.glb"
 const OWL := "res://assets/settlement_people/expedition_owl_authored.glb"
 const GUARDIAN := "res://HavenlineLevel1/assets/pets/guardian_dog.glb"
 const PROJECT_GUARDIAN := "res://assets/pets/guardian_dog.glb"
+const GuardianMotion := preload("res://guardian_dog_motion.gd")
 var guardian_path := ""
 var world
 var embers: GPUParticles3D
@@ -43,15 +44,18 @@ func _show_guardian() -> void:
 		dog.add_child(label)
 	var rest := Vector3(0.85, -0.35, 0.0)
 	dog.position = rest
+	# The confirmed v4f dog reads its gait from its actual travel (idle, walk
+	# 0.75 m/s, run 5.0 m/s), so the in-place clips keep their paws planted.
+	var motion = GuardianMotion.attach(dog, model) if authored else null
 	var players := model.find_children("*", "AnimationPlayer", true, false)
 	if reduced_motion:
-		_play_dog_motion(players, "idle")
+		if motion == null: _play_dog_motion(players, "idle")
 		return
 	dog.position += Vector3(1.1, 0, 0.35)
-	_play_dog_motion(players, "walk")
+	if motion == null: _play_dog_motion(players, "walk")
 	var walk := dog.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	walk.tween_property(dog, "position", rest, 0.7)
-	walk.tween_callback(_play_dog_motion.bind(players, "idle"))
+	if motion == null: walk.tween_callback(_play_dog_motion.bind(players, "idle"))
 
 func _play_dog_motion(players: Array, motion: String) -> void:
 	for player: AnimationPlayer in players:

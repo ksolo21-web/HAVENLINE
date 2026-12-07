@@ -1,6 +1,6 @@
 # Guardian dog (v4f)
 
-`res://assets/pets/guardian_dog.glb` is the rigged and animated Guardian Dog for Forge to import. When the project root is `HavenlineLevel1/`, this is `res://assets/pets/guardian_dog.glb`. Godot generates the `.import` file on first import, and none is committed here.
+`res://assets/pets/guardian_dog.glb` is the rigged and animated Guardian Dog for Forge to import. When the project root is `HavenlineLevel1/`, this is `res://assets/pets/guardian_dog.glb`. Forge committed the generated `guardian_dog.glb.import`. The embedded textures are extracted on import and are not committed, like the other Meshy GLBs.
 
 ## Provenance
 - Mesh: Meshy image-to-3D task `01a25099-a358-7475-bc06-446bebcd93fe` (v4). The earlier v3 mesh was task `01a2505f`.
@@ -15,7 +15,7 @@
 | `idle_loop` | 6.000 s | yes | Standing idle. |
 | `bite_lunge` | 1.333 s | no | One-shot lunge and bite. |
 
-Godot 4.7.2 imports all four as animations on one `AnimationPlayer` (the names are `run_loop`, `walk_loop`, `idle_loop` and `bite_lunge`).
+Godot 4.7.2 imports all four as animations on one `AnimationPlayer`. The importer strips the `_loop` suffix and sets linear looping from it, so the imported names are `run`, `walk`, `idle` (looping) and `bite_lunge` (no loop). `guardian_dog_motion.gd` drives them from the dog's actual ground speed.
 
 ## Specs
 - Size: 1.45 m nose to tail.
