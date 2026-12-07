@@ -128,6 +128,8 @@ func _install_when_available() -> void:
 	_install_hud()
 	restore_scene()
 	initialized = true
+	if ready_garage():
+		world.field_env.set_perimeter(world.inventory.world_transform.perimeter_stage(), false, true)
 
 func _wall(at: Vector3, size: Vector3) -> StaticBody3D:
 	var wall := StaticBody3D.new()

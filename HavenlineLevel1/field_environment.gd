@@ -503,7 +503,19 @@ func _edge_group(center: Vector2, outward: Vector2) -> String:
 	if outward.y < 0.0: return "fence-north"
 	return "fence-south-west" if center.x < 0.0 else "fence-south-east"
 
-func _wall_runs(gaps: Array[Vector2]) -> Array:
+func garage_fence_exit() -> Vector2:
+	var x: float = world.snow_truck.GARAGE_X
+	var bounds := Catalog.bounds(camp_fence)
+	var north := Vector2(x, bounds.position.y - 1.0)
+	var south := Vector2(x, bounds.end.y + 1.0)
+	var exit_at := Vector2(x, -INF)
+	for i in camp_fence.size():
+		var hit: Variant = Geometry2D.segment_intersects_segment(north, south, camp_fence[i], camp_fence[(i + 1) % camp_fence.size()])
+		if hit is Vector2 and hit.y > exit_at.y:
+			exit_at = hit
+	return exit_at
+
+func _wall_runs(gaps: Array[Vector2], garage_exit: Vector2) -> Array:
 	var rows: Array = []
 	for i in camp_fence.size():
 		var a := camp_fence[i]
@@ -513,19 +525,27 @@ func _wall_runs(gaps: Array[Vector2]) -> Array:
 		var outward := direction.orthogonal()
 		if Catalog.inside(camp_fence, midpoint + outward * 0.1): outward = -outward
 		var length := a.distance_to(b)
-		var cuts: Array[Vector2] = [Vector2(0, length)]
+		var openings: Array[Vector2] = []
 		for gap in gaps:
 			var nearest := Geometry2D.get_closest_point_to_segment(gap, a, b)
 			if not nearest.is_equal_approx(gap): continue
 			var center := a.distance_to(gap)
 			var pitch := float(Catalog.data.door_clear) * 0.5
-			cuts = [Vector2(0, center - pitch), Vector2(center + pitch, length)]
-			break
-		for cut in cuts:
-			var span := cut.y - cut.x
-			if span <= 0.001: continue
-			var center := a + direction * (cut.x + cut.y) * 0.5
-			rows.append([center.x, center.y, span, FENCE_DEPTH, -direction.angle(), _edge_group(center, outward)])
+			openings.append(Vector2(center - pitch, center + pitch))
+		if garage_exit.is_finite() and Geometry2D.get_closest_point_to_segment(garage_exit, a, b).is_equal_approx(garage_exit):
+			var center := a.distance_to(garage_exit)
+			var half_door: float = world.snow_truck.HALF_DOOR
+			openings.append(Vector2(center - half_door, center + half_door))
+		openings.sort_custom(func(first: Vector2, second: Vector2) -> bool: return first.x < second.x)
+		openings.append(Vector2(length, length))
+		var start := 0.0
+		for opening in openings:
+			var end := minf(opening.x, length)
+			var span := end - start
+			if span > 0.001:
+				var center := a + direction * (start + end) * 0.5
+				rows.append([center.x, center.y, span, FENCE_DEPTH, -direction.angle(), _edge_group(center, outward)])
+			start = maxf(start, opening.y)
 	return rows
 
 func _rebuild_walls(rows: Array) -> void:
@@ -646,7 +666,10 @@ func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 		if not available: continue
 		gaps.append(at)
 		gate.position = Vector3(at.x, 0.0, at.y)
-	var rows := _wall_runs(gaps)
+	var garage_exit := Vector2.INF
+	if stage > 0 and world.snow_truck.initialized and world.inventory.complete("snow_garage"):
+		garage_exit = garage_fence_exit()
+	var rows := _wall_runs(gaps, garage_exit)
 	world.layout.walls_xz = rows
 	_rebuild_walls(rows)
 	palisades.visible = stage > 0
