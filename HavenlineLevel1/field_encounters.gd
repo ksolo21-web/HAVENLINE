@@ -8,7 +8,8 @@ var routes := {}
 const LIVE_CAP := 4
 const WAVE_SECONDS := 24.0
 const BOSS_CHANCE := .18
-const MIN_PLAYER_GAP := 5.2
+const MIN_PLAYER_GAP := 26.0
+const SPAWN_SEPARATION := 6.0
 const RETIRE_RANGE := 32.0
 var world: Node3D
 var rng := RandomNumberGenerator.new()
@@ -101,22 +102,39 @@ func can_walk(from: Vector3,to: Vector3,wolf: Wolf) -> bool:
 			return false
 	return true
 
+func spawn_clear(pos: Vector3, player: Vector3, occupied: Array) -> bool:
+	if pos.distance_squared_to(player) < MIN_PLAYER_GAP * MIN_PLAYER_GAP or not outside(pos,2.0): return false
+	for other: Vector3 in occupied:
+		if pos.distance_squared_to(other) < SPAWN_SEPARATION * SPAWN_SEPARATION: return false
+	var camera: Camera3D = world.camera
+	var viewport := camera.get_viewport().get_visible_rect()
+	# Leave a whole wolf outside the window, including its head on sloping ground.
+	var pixel_margin := 2.0 * maxf(viewport.size.x,viewport.size.y) / camera.size
+	for height: float in [0.0,2.0]:
+		var at := pos + Vector3.UP * height
+		if not camera.is_position_behind(at) and viewport.grow(pixel_margin).has_point(camera.unproject_position(at)): return false
+	for trunk in world.trees:
+		if trunk.global_position.distance_squared_to(pos) < 4.0: return false
+	for row in world.forest.records:
+		if not row.get("occupied",false) and pos.distance_squared_to(row.transform.origin) < 4.0: return false
+	for flight in world.carry.flights:
+		var dest: Vector3 = world.carry._place(flight.to,flight.kind,flight.index)
+		if pos.distance_squared_to(Geometry3D.get_closest_point_to_segment(pos,flight.start,dest)) < 4.0: return false
+	return true
+
 func _plan(anchor: Vector3, player: Vector3, occupied: Array, capacity: int) -> Array:
 	var result: Array = []
 	if capacity <= 0: return result
 	var count := mini(capacity,rng.randi_range(2,4))
 	# Consider the largest footprint before rolling. A blocked spawn never consumes a boss roll.
-	for _attempt in range(56):
-		var angle := rng.randf_range(0,TAU)
-		var r := rng.randf_range(2.0,5.2)
-		var pos := anchor + Vector3(cos(angle)*r,0,sin(angle)*r)
-		if pos.distance_to(player)<MIN_PLAYER_GAP or not outside(pos,2.0): continue
-		var gap := true
-		for other in occupied + result:
-			if pos.distance_squared_to(other)<15.21:
-				gap=false
-				break
-		if not gap: continue
+	var base_angle := atan2(anchor.z-player.z,anchor.x-player.x)
+	for attempt in range(56):
+		# Sample alternating sectors around the player. At a map corner the
+		# remaining attempts fan inward along the two accessible edges.
+		var angle := base_angle + float(attempt % 4) * PI/2.0 + rng.randf_range(-PI/4,PI/4)
+		var radius := rng.randf_range(MIN_PLAYER_GAP,RETIRE_RANGE-1.0)
+		var pos := player + Vector3(cos(angle)*radius,0,sin(angle)*radius)
+		if not spawn_clear(pos,player,occupied+result): continue
 		result.append(pos)
 		if result.size()==count: break
 	if not result.is_empty():

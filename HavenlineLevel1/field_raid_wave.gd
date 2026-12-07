@@ -6,8 +6,8 @@ const Clock = preload("res://field_raid_director.gd")
 const Sites = preload("res://field_raid_sites.gd")
 const WAVE_LIMIT := 3
 const SPAWN_LANES := [
-	Vector2(-2.65, 6.2), Vector2(2.6, 6.8), Vector2(-.2, 9.1),
-	Vector2(3.50, 9.7), Vector2(-3.25, 10.3), Vector2(0.0, 12.2)
+	Vector2(-9,27), Vector2(9,27), Vector2(0,29),
+	Vector2(-17,30), Vector2(17,30), Vector2(0,37)
 ]
 var world
 var encounter_ref: WeakRef
@@ -47,13 +47,13 @@ func _spawn_points(door: Node3D) -> PackedVector3Array:
 	var result := PackedVector3Array()
 	var outward := sites.outside_normal(door)
 	var right := door.global_basis.x.normalized()
+	var occupied: Array = []
+	for wolf: Wolf in world.enemies:
+		if wolf.hp > 0: occupied.append(wolf.global_position)
 	for lane: Vector2 in SPAWN_LANES:
 		var spot := door.global_position + outward * lane.y + right * lane.x
-		if spot.distance_squared_to(world.actor.global_position) < 5.2 * 5.2 or not encounters.outside(spot, 1.975):
-			continue
-		var occupied: bool = world.enemies.any(func(wolf: Wolf): return wolf.hp > 0 and wolf.global_position.distance_squared_to(spot) < 5.1)
-		if occupied:
-			continue
+		if not encounters.spawn_clear(spot,world.actor.global_position,occupied): continue
+		occupied.append(spot)
 		result.append(spot)
 		if result.size() == WAVE_LIMIT:
 			break
