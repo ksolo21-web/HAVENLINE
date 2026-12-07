@@ -934,10 +934,6 @@ func install_woods() -> void :
 				blocked.append(Vector2(tree.position.x, tree.position.z))
 
 	if not seasonal_pines.is_empty(): blocked.append_array(SEASONAL_SOURCE_ANCHORS)
-	var permanent_roots: = blocked.duplicate()
-	if "enemies" in world:
-		for enemy: Node3D in world.enemies:
-			blocked.append(Vector2(enemy.position.x, enemy.position.z))
 	var transforms: = []
 	var trunk_scales: Array[Array] = []
 	for variant in pine_scenes.size():
@@ -965,9 +961,11 @@ func install_woods() -> void :
 	for i in positions.size():
 		var at: Vector2 = positions[i]
 
-		var reserved_roots: = blocked if i < existing_count else permanent_roots
+		# Preserve the opening east clearing and the original indices used for
+		# yaw, variant and generated neighbours, regardless of encounter state.
+		if at == Vector2(9.8, 3.95): continue
 		var root_clearance_squared: = 1.44 if i >= understory_start else 3.2
-		if reserved_roots.any( func(p: Vector2): return p.distance_squared_to(at) < root_clearance_squared) or occupied.any( func(p: Vector2): return p.distance_squared_to(at) < 1.60):
+		if blocked.any( func(p: Vector2): return p.distance_squared_to(at) < root_clearance_squared) or occupied.any( func(p: Vector2): return p.distance_squared_to(at) < 1.60):
 			continue
 		occupied.append(at)
 

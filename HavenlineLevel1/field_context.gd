@@ -274,7 +274,10 @@ func feedback(world) -> String:
 		var hit_time: float = source.get_meta(LAST_GATHER_HIT, - INF)
 		var since_hit: float = world.simulation_time - hit_time
 
-		var fresh: float = world.character_kit.duration + 2.0 / Engine.physics_ticks_per_second
+		var cadence: float = world.character_kit.duration
+		if world.player_character() == 1 and world.character_motion.gather_target == source:
+			cadence = maxf(cadence, float(world.character_motion.CLIPS[world.character_motion.action][0]))
+		var fresh: float = cadence + 3.0 / Engine.physics_ticks_per_second
 		if gather_source == source.get_instance_id() and hit_time >= gather_since and since_hit >= 0.0 and since_hit <= fresh:
 			return "Chopping wood" if material == "wood" else "Mining " + title
 		if state == "blocked_range" or (gather_source == source.get_instance_id() and stationary_turns >= 1.0):

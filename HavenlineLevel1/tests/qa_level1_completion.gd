@@ -398,6 +398,7 @@ func handoff(interrupted: bool) -> void:
 	var button: Button=game.opening_hud.level_continue
 	check("earned handoff button visible and enabled",button.is_visible_in_tree() and not button.disabled)
 	if interrupted: lock_save()
+	game.simulation_time += game.settlement_loop.CONTINUE_DELAY + 1.0/60.0
 	var touch := InputEventScreenTouch.new()
 	touch.index = 7
 	touch.position = button.get_global_rect().get_center()

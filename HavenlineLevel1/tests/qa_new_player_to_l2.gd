@@ -252,6 +252,7 @@ func _play_opening() -> void:
 	game.settlement_loop.sync()
 	if guided: _check_step("continue")
 	require(game.opening_hud.level_continue.visible, "four earned receipts expose Continue")
+	game.simulation_time += game.settlement_loop.CONTINUE_DELAY + DT
 	_tap(game.opening_hud.level_continue)
 	game.flush_saves()
 	require(book.settlement.level == 2 and not game.enter_next_level(), "native Continue enters Level 2 exactly once")
@@ -279,6 +280,7 @@ func _play_opening() -> void:
 	game.settlement_loop.sync()
 	_check_step("L2_continue")
 	require(game.opening_hud.level_continue.visible and game.opening_hud.level_continue.text == "Continue to Level 3", "the native button leads to Level 3")
+	game.simulation_time += game.settlement_loop.CONTINUE_DELAY + DT
 	_tap(game.opening_hud.level_continue)
 	game.flush_saves()
 	game.tutorial.refresh()

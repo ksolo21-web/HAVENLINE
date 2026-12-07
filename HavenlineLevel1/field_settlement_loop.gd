@@ -23,16 +23,21 @@ var cooking: float:
 var hot := false
 var announced_finish := false
 var production_frames: Array[Dictionary] = []
+const CONTINUE_DELAY := 0.35
+const TAP_SLOP := 7.0 # Same canvas-space tolerance as the camp map.
+const MOUSE_POINTER := -2
 var finger := -1
 var completion: Completion
-var press_at := Vector2.ZERO
-var moved := false
+var press_origin := Vector2.ZERO
+var tap_eligible := false
+var visible_since := INF
 
 func install(host: Node3D) -> void:
 	world = host
 	completion = Completion.new()
 	add_child(completion)
 	completion.install(self)
+	world.opening_hud.level_continue.visibility_changed.connect(_track_continue_visibility)
 	world.lakeshore = Shore.new()
 	add_child(world.lakeshore)
 	world.lakeshore.setup(world)
@@ -495,42 +500,48 @@ func publish_next_level(ordinal: int, prepared) -> void:
 	world.carry.sync(true)
 	world._event("next_level", world.actor.global_position)
 
+func _track_continue_visibility() -> void:
+	if world.opening_hud.level_continue.is_visible_in_tree():
+		visible_since = world.simulation_time
+	else:
+		visible_since = INF
+		tap_eligible = false
+
 func handle_input(event: InputEvent) -> bool:
 	if conveyors and conveyors.menu.handle(event): return true
 	if can_transact(): exchange.observe_stock_pointer(event)
 	var button: Button = world.opening_hud.level_continue
-	if event is InputEventScreenDrag and event.index == finger:
-		moved = moved or event.position.distance_to(press_at) > 16.0
-		return true
-	if event is InputEventScreenTouch and event.index == finger:
-		if not event.pressed:
-			finger = -1
-			if not moved and not event.canceled and button.visible and button.get_global_rect().has_point(event.position):
-				enter_next_level()
-		return true
-	if event is InputEventMouseMotion and finger == -2:
-		moved = moved or event.position.distance_to(press_at) > 16.0
-		return true
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		var inside := button.visible and button.get_global_rect().has_point(event.position)
-		if event.pressed and inside and finger == -1:
-			finger = -2
-			press_at = event.position
-			moved = button.disabled
+	var armed: bool = button.is_visible_in_tree() and not button.disabled and world.simulation_time - visible_since >= CONTINUE_DELAY
+	if event is InputEventKey:
+		if armed and event.pressed and not event.echo and event.physical_keycode == KEY_ENTER:
+			enter_next_level()
 			return true
-		if not event.pressed and finger == -2:
+		return false
+	if event.device == InputEvent.DEVICE_ID_EMULATION: return false
+	var pointer := MOUSE_POINTER
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		pointer = event.index
+	elif event is InputEventMouseButton:
+		if event.button_index != MOUSE_BUTTON_LEFT: return false
+	elif not event is InputEventMouseMotion:
+		return false
+	var rect := button.get_global_rect()
+	if finger != -1:
+		if pointer != finger: return false
+		if event.position.distance_to(press_origin) > TAP_SLOP or not rect.has_point(event.position):
+			tap_eligible = false
+		if (event is InputEventScreenTouch or event is InputEventMouseButton) and not event.pressed:
 			finger = -1
-			if inside and not moved: enter_next_level()
-			return true
-	if not button.visible: return false
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ENTER:
-		return enter_next_level()
-	if event is InputEventScreenTouch and event.pressed and not event.canceled and button.get_global_rect().has_point(event.position):
-		if finger == -1 and event.index != world.touch_id:
-			finger = event.index
-			press_at = event.position
-			moved = button.disabled
+			var confirm: bool = armed and tap_eligible and not event.canceled
+			tap_eligible = false
+			if confirm: enter_next_level()
 		return true
+	if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed and not event.canceled:
+		if button.is_visible_in_tree() and rect.has_point(event.position) and pointer != world.touch_id:
+			finger = pointer
+			press_origin = event.position
+			tap_eligible = armed
+			return true
 	return false
 
 const BLOCKED_BELT := {

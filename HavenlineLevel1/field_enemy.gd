@@ -317,7 +317,8 @@ func _walk_to(goal: Vector3, dt: float, sweep: Callable, steer: Callable) -> voi
 	var way: Vector3 = steer.call(self, goal) if steer.is_valid() else goal - global_position
 	if way.length_squared() > 0.0001:
 		_face(way, dt)
-		_pursue(way.normalized(), minf(way.length(), dt * WALK_SPEED), sweep)
+		var pace := CHASE_SPEED if state == "return" and global_position.distance_squared_to(home) > 7.0 * 7.0 else WALK_SPEED
+		_pursue(way.normalized(), minf(way.length(), dt * pace), sweep)
 	_play("Walk")
 
 func _watch_ground(dt: float, sweep: Callable, steer: Callable) -> void :
