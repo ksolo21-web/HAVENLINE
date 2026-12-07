@@ -299,7 +299,7 @@ func pad_tick() -> void:
 	simulated += DT
 
 func leave_pad() -> void:
-	place(Vector3(9,0,9))
+	place(game.resource_tree.global_position + Vector3.RIGHT * 1.5)
 	for tick in 45:pad_tick()
 
 func receiver(id: String) -> Vector3:
@@ -335,7 +335,14 @@ func pay(item: Dictionary, partial := false) -> void:
 		var count := int(due[kind])-int(previous.get(kind,0))
 		if partial:count = mini(count,20 if level==5 else 1) if kind=="wood" else 0
 		expected[kind]=int(previous.get(kind,0))+count
-		if kind not in RAW: produce_goods(kind,count,carry_to_plot)
+		if kind not in RAW:
+			var carry = game.carry
+			# Carry finished goods from the workshop when the wall blocks shelf delivery.
+			var hand_delivery := carry_to_plot
+			if count > 0 and carry.receivers.has(id):
+				hand_delivery = hand_delivery or not carry._clear_segment(
+					carry._place(carry.STOCK, kind, 0), carry._place(id, kind, 0), kind)
+			produce_goods(kind,count,hand_delivery)
 	# Production can consume ore and timber before the shipment takes off.
 	# Gather each raw payment after finishing the construction goods.
 	for kind: String in due:
