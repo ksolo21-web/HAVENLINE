@@ -182,7 +182,10 @@ func launch(announce := true) -> bool:
 	wave+=1
 	for i in plans.size():
 		serial+=1
-		var wolf = _add(plans[i],last_roll and i==0,serial,plans[i])
+		# Enter from outside the view and travel to a normal patrol ground.
+		var home := player + player.direction_to(plans[i]) * 10.0
+		if not outside(home,2.0): home = plans[i]
+		var wolf = _add(plans[i],last_roll and i==0,serial,home)
 		if announce and wolf.is_boss: world._event("boss_arrival",wolf.position)
 	if announce: world._event("wolf_return",plans[0])
 	world.enemy=world.enemies.front()
