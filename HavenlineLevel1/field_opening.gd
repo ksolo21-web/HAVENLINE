@@ -585,7 +585,7 @@ func orbit_can_contact(body: Node3D) -> bool:
 func _step_character(dt: float, speed: float) -> void :
 	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
 	super (dt, speed)
-	_step_gather_stroke(dt)
+	_step_gather_stroke(dt, speed)
 
 func _gather_surface(body: Node3D) -> Vector3:
 	if not reachable(body): return Vector3.INF
@@ -600,7 +600,7 @@ func _gather_surface(body: Node3D) -> Vector3:
 	if not point.is_finite() or not field_env.travel_clear(at, point): return Vector3.INF
 	return point
 
-func _step_gather_stroke(dt: float) -> void:
+func _step_gather_stroke(dt: float, speed: float) -> void:
 	var motion = character_motion
 	var enabled: bool = field_ready and player_character() == 1 and character_kit.active and hurt_time <= 0.0 and not persist_blocked
 	if not enabled:
@@ -614,11 +614,13 @@ func _step_gather_stroke(dt: float) -> void:
 		else:
 			motion.advance_gather(dt, _land_gather_stroke)
 		return
-	if not motion.action.is_empty(): return
+	# Finish an already-started stroke if its target is still reachable.
+	# A sprint uses the running pose until the player slows to gather.
+	if not motion.action.is_empty() or speed >= gait_motor.RUN_REDIRECT_MIN_SPEED: return
 	var closest: Node3D
 	var near := INF
 	var contact := Vector3.INF
-	for group: Array in [trees, rocks]:
+	for group: Array in [rocks, trees]:
 		for body: Node3D in group:
 			if body.cooldown > 0.0: continue
 			var distance := actor.global_position.distance_squared_to(body.global_position)
@@ -628,6 +630,9 @@ func _step_gather_stroke(dt: float) -> void:
 			near = distance
 			contact = point
 			closest = body
+		# A reachable quarry is the active low tool pass. Give it the
+		# stroke before considering the nearby pine at waist height.
+		if closest: break
 	if closest:
 		motion.begin_gather(&"chop" if closest is ResourceTreeScript else &"mine", closest, contact)
 		motion.advance_gather(dt, _land_gather_stroke)
@@ -636,6 +641,10 @@ func _land_gather_stroke(body: Node3D) -> Vector3:
 	var at := _gather_surface(body)
 	if not at.is_finite() or not _verified_resource_contact(body, actor.global_position, at):
 		return Vector3.INF
+	# Retain the accepted point and travel used by the source's chip and
+	# recoil effects, just as the orbit path does for a swept contact.
+	character_kit.hit_position = at
+	character_kit.hit_travel = body.global_position - actor.global_position
 	_record_swirl_contact(body)
 	gather_impact_time = simulation_time
 	return at
@@ -1311,7 +1320,7 @@ func _inventory_changed() -> void :
 	_refresh_field()
 
 func _apply_crowd_ranges() -> void :
-	for group: Array in [trees, rocks]:
+	for group: Array in [rocks, trees]:
 		for node in group:
 			if is_instance_valid(node): FieldArt.Warmup.apply_crowd_range(node)
 
