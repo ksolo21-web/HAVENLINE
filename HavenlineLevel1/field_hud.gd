@@ -89,6 +89,7 @@ var health_bar: = ProgressBar.new()
 var health_trail: = ProgressBar.new()
 var level_continue: Button
 var level_complete_panel: Panel
+var level_complete_compact := false
 var complete_caption: Label
 var complete_rewards: Label
 var complete_test_label: Label

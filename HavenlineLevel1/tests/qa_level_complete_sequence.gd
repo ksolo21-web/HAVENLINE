@@ -108,17 +108,29 @@ func run() -> void:
 	held.held = false
 	await tick(0.5)
 	check(sequence.can_admit() and sequence.camera_shift == 0 and world.inventory.settlement.level == 1, "ordinary first view waits after ease-out")
-	completed(3)
+	completed(1)
 	backend.confirmation = {"status":"ok","grants":[ITEM],"sequence_seen":{"ordinary":true},"previously_seen":true}
 	world.settlement_loop.check_completion()
 	check(sequence.skip and sequence.duration() == 0.8 and sequence.camera_shift == 0, "confirmed seen enables per-class toast")
+	await tick(0.4)
+	check(world.inventory.settlement.level == 1, "the full summary beat precedes automatic entry")
+	sequence.screen_reader_active = func() -> bool: return true
+	await tick(1.0)
+	check(sequence.can_admit() and world.inventory.settlement.level == 1, "screen reader keeps the deliberate Continue action")
+	sequence.screen_reader_active = func() -> bool: return false
+	for frame in 360:
+		if world.inventory.settlement.level == 2: break
+		sequence.advance(1.0 / 60.0)
+		await process_frame
+	check(world.inventory.settlement.level == 2, "later ordinary viewing can advance after preparation")
+	check(world.opening_hud.camp_dock.tab.is_empty(), "completion never opens a store")
 	completed(10)
 	backend.confirmation = {"status":"ok","grants":[{"id":"dog","kind":"pet","species":"dog","qty":1,"label":"Dog"}]}
 	world.access.values.reduced_motion = true
 	world.encounters.raids.clock.phase = "attack"
 	world.settlement_loop.check_completion()
 	await tick(0.6)
-	check(sequence.compact and sequence.duration() == 1.2 and sequence.camera_shift == 0 and sequence.effects.embers == null, "raid uses compact presentation")
+	check(sequence.compact and sequence.duration() == 1.2 and sequence.camera_shift == 0 and sequence.effects.embers == null and hud.level_complete_compact, "raid uses compact presentation")
 	world.encounters.raids.clock.phase = "quiet"
 	await tick(0.7)
 	check(not sequence.compact and sequence.duration() == 4.8 and not sequence.skip and sequence.camera_shift == 0, "first dog chest runs the milestone timeline in reduced motion")
