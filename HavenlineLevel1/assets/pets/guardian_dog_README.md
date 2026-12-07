@@ -21,4 +21,5 @@ Godot 4.7.2 imports all four as animations on one `AnimationPlayer` (the names a
 - Size: 1.45 m nose to tail.
 - Rig: 33 bones, one skin, 5 surfaces.
 - Triangles: 18,554.
+- Textures: 1024². The three maps (base color JPEG, metallic-roughness PNG, normal PNG) were Lanczos-downscaled from the original 2048² maps. Mesh, rig and clips are unchanged. At the game camera this is indistinguishable from 2K; VRAM is about one quarter (16 MiB vs 64 MiB as uncompressed RGBA8 with mipmaps, or about 4 MiB vs 16 MiB if Godot uses BC7-style compression).
 - The run is in place. **Set the in-game run speed to 5.0 m/s** so the paws plant without sliding. The walk is authored for 0.75 m/s.
