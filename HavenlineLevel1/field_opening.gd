@@ -1523,8 +1523,13 @@ func _sync_camp_plan(animate: bool) -> void:
 	camp_layout.layout_changed.emit()
 
 func _request_plot_extent() -> void:
+	# A payment can refresh the field before its purchase callback returns.
+	# The active reveal owns the extent until its floor and finished art publish.
+	if showing_plot: return
 	var extent := CampCatalog.extent_level(inventory)
-	if extent == field_env.camp_layout_level: return
+	if extent == field_env.camp_layout_level:
+		pending_plot_extent = 0
+		return
 	pending_plot_extent = extent
 	if _plot_presentation_safe() and not settlement_loop.ready():
 		_commit_plot_extent()

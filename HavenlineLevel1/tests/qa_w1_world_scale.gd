@@ -43,10 +43,10 @@ func run() -> void:
 
 	var camera: Camera3D = game.camera
 	var collider: CapsuleShape3D = game.actor_collider.shape
-	check("native camera and actor dimensions", camera.projection == Camera3D.PROJECTION_ORTHOGONAL
-		and is_equal_approx(camera.size, 13.0) and is_equal_approx(collider.height, 1.90))
+	check("native Level 1 camera and actor dimensions", camera.projection == Camera3D.PROJECTION_ORTHOGONAL
+		and is_equal_approx(camera.size, 8.0) and is_equal_approx(collider.height, 1.90))
 	game.set_zoom_ratio(2.0)
-	check("native close-up remains 6.5", is_equal_approx(camera.size, 6.5))
+	check("native Level 1 close-up remains an exact 2× zoom", is_equal_approx(camera.size, 4.0))
 	game.set_zoom_ratio(1.0)
 	check("shipping shadow distances retained", Quality.SHADOW_MAX_DISTANCE == [36.0, 30.0, 22.0])
 

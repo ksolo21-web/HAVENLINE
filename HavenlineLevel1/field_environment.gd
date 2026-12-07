@@ -633,7 +633,9 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 func _move_harvest(plan: Dictionary) -> void:
 	var wood := Catalog.point(plan.wood_a)
 	if is_instance_valid(world.resource_tree):
-		world.resource_tree.position = Vector3(wood.x, world.resource_tree.position.y, wood.y)
+		# Keep the gathering route anchored at wood-a and the trunk beyond the notch.
+		var crown: Vector2 = world.resource_tree.visual_dimensions()
+		world.resource_tree.position = Vector3(wood.x, world.resource_tree.position.y, wood.y + crown.x)
 	if is_instance_valid(world.survivor):
 		world.survivor.update_harvest_sites(wood)
 	for tree: Node3D in world.trees:
