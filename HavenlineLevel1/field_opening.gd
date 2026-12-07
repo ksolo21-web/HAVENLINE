@@ -60,6 +60,7 @@ var playground_reset_time: = 0.0
 var enemy: FieldEnemy
 var enemies: Array[FieldEnemy] = []
 var trees: Array[Node3D] = []
+var gather_impact_time := -INF
 var fuel_salvage: = preload("res://field_fuel_salvage.gd").new()
 var forest: = preload("res://field_forest.gd").new()
 var trunk_cache: = {}
@@ -635,6 +636,7 @@ func _land_gather_stroke(body: Node3D) -> Vector3:
 	if not at.is_finite() or not _verified_resource_contact(body, actor.global_position, at):
 		return Vector3.INF
 	_record_swirl_contact(body)
+	gather_impact_time = simulation_time
 	return at
 
 func quarry_in_reach() -> bool:
@@ -1127,10 +1129,16 @@ func _physics_process(dt: float) -> void :
 	hud_refresh_pending = true
 
 func present_character_contact(action: StringName, target: Vector3, new_strike := false) -> void :
+	# Damage and transfer receipts may share a simulation tick. The committed
+	# gather strike owns the contact pose that frame.
+	if gather_impact_time == simulation_time: return
 	if player_wardrobe.number == 1 and not snow_truck.mounted and reset_time <= 0.0 and not persist_blocked:
 		character_motion.contact(action, target, new_strike)
 
 func _step_character_motion(dt: float) -> void :
+	if gather_impact_time == simulation_time:
+		character_motion.advance(dt, gait_motor.last_travel_speed, false)
+		return
 	if player_wardrobe.number != 1 or snow_truck.mounted or hurt_time > 0.0 or persist_blocked:
 		character_motion.cancel()
 		return

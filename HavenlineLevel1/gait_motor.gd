@@ -203,7 +203,7 @@ func _hold_support_tread(side: int) -> void:
 		return
 	# A winter boot can pivot on the snow. An ankle hinge above the tread
 	# would otherwise sweep the entire sole across the floor as the hip turns.
-	var tread := _contacts()[planted_tread]
+	var tread := _tread_point(planted_tread)
 	var drift := (planted_at - tread).slide(Vector3.UP)
 	if drift.length_squared() < .00000025:
 		return
@@ -576,8 +576,10 @@ func _hold_brake_stance() -> void:
 		var tread := brake_treads[side]
 		if tread < 0: continue
 		var boot := _boot_world(side)
-		boot.origin += brake_anchors[side] - _contacts()[tread]
-		_place_boot(side, boot, brake_toes[side], false)
+		var correction := brake_anchors[side] - _tread_point(tread)
+		if correction.length_squared() > .0000000001:
+			boot.origin += correction
+			_place_boot(side, boot, brake_toes[side], false)
 
 func _release_last_foot(dt: float) -> void:
 	var live := _boot_world(bridge_side)
@@ -687,6 +689,16 @@ func _bind_soles(world: Node3D, visual: Node3D = null) -> void:
 		graph.connect_node("transfer_speed", 0, "movement")
 		graph.connect_node("output", 0, "transfer_speed")
 		gait_tree.mixer_applied.connect(_settle_support)
+
+
+func _tread_point(index: int) -> Vector3:
+	var sample: Array = samples[index]
+	var point := Vector3.ZERO
+	for binding: int in sample[1]:
+		var bind: Array = bind_transforms[binding]
+		var local := skeleton.get_bone_global_pose(bind[0]) * (bind[1] * Vector3(sample[0]))
+		point += local * float(sample[1][binding])
+	return skeleton.to_global(point)
 
 
 func _contacts() -> PackedVector3Array:
