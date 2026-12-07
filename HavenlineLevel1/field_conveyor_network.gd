@@ -2,6 +2,7 @@ extends Node3D
 
 
 const Art = preload("res://field_art.gd")
+const Catalog := preload("res://field_camp_catalog.gd")
 const Planner = preload("res://field_conveyor_planner.gd")
 const Aisles = preload("res://field_conveyor_aisles.gd")
 const Crossings = preload("res://field_conveyor_crossings.gd")
@@ -184,33 +185,111 @@ func _terminals(lane: String, deck: float) -> Array[PackedVector3Array]:
 		"blocks": return [_machine("stone", false, deck), _warehouse("stone", true, deck)]
 	return [_warehouse(lane, false, deck), _machine(lane, true, deck)]
 
-func _boxes() -> Array[Rect2]:
+func _boxes(moving := "", destination := Vector2.ZERO) -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	var layout = world.camp_layout
 	for id: String in layout.NAMES:
 		if not layout.owned(id): continue
-		result.append(layout.footprint(id, layout.center(id)).grow(Planner.PAD))
-
-
+		var center: Vector2 = destination if id == moving else layout.center(id)
+		result.append(layout.footprint(id, center).grow(Planner.PAD))
 		if id in ["storage_wood", "camp_cooker"]:
-			for aisle: Rect2 in layout.service_areas(id, layout.center(id)):
+			for aisle: Rect2 in layout.service_areas(id, center):
 				result.append(aisle.grow(0.21))
-				if id == "camp_cooker":
-
-
-					var entry:= Vector2(aisle.get_center().x + 0.22, aisle.end.y)
-					result.append(Rect2(entry - Vector2(0.58, 0.03), Vector2(1.16, 2.55)))
-	var court: Rect2 = layout.bounds()
-	var gap: float = world.gates[0].HALF_SPAN + 0.2
-	result.append(Rect2( - gap, court.end.y - 2.65, 2 * gap, 2.65).grow(0.23))
-	result.append(Rect2(court.end.x - 2.65, - gap, 2.65, 2 * gap).grow(0.23))
-	result.append(Rect2(1.25, 1.33, 0.94, 0.94).grow(0.23))
+	var south := Vector2(0.0, world.field_env.south_gate_z())
+	result.append(Rect2(south - Vector2(1.06, 1.4), Vector2(2.12, 1.4)))
+	result.append(Catalog.lane_rect())
 	return result
 
-func _plan(live_lanes: Array, ordering: Array, boxes: Array[Rect2], court: Rect2) -> Array:
+const ROUTE_BUILDINGS := {
+	"meal_to_store": ["camp_cooker", "storage_wood"],
+	"stored_meal": ["storage_wood", "north_counter"],
+	"meal": ["camp_cooker", "north_counter"],
+	"wood": ["storage_wood", "saw_bench"],
+	"planks": ["saw_bench", "storage_wood"],
+	"stone": ["storage_wood", "quarry_drill"],
+	"blocks": ["quarry_drill", "storage_wood"],
+	"meat": ["storage_wood", "camp_cooker"],
+}
+
+func _translated_terminals(lane: String, deck: float, moving: String, delta: Vector2) -> Array[PackedVector3Array]:
+	var terminals := _terminals(lane, deck)
+	for i in terminals.size():
+		if ROUTE_BUILDINGS[lane][i] != moving: continue
+		for j in terminals[i].size():
+			terminals[i][j] += Vector3(delta.x, 0.0, delta.y)
+	return terminals
+
+# The approved spine identifies the physical corridor for each paired line.
+# Keep working machine ports as the terminals. The proposed runway is tried
+# before the local reroute so snap geometry is stable across reloads.
+func _authored_axis(lane: String, source: Vector2, destination: Vector2, boxes: Array[Rect2]) -> PackedVector2Array:
+	var key: String = {"meal": "meal", "wood": "saw", "planks": "saw",
+		"stone": "drill", "blocks": "drill"}.get(lane, "")
+	var plan: Dictionary = world.camp_layout.plan()
+	if key.is_empty() or not plan.spine.has(key): return PackedVector2Array()
+	var spine := Catalog.polygon(plan.spine[key])
+	if lane in ["planks", "blocks"]: spine.reverse()
+	var axis := PackedVector2Array([source])
+	for i in range(1, spine.size() - 1):
+		if not axis[-1].is_equal_approx(spine[i]): axis.append(spine[i])
+	if not axis[-1].is_equal_approx(destination): axis.append(destination)
+	for i in range(1, axis.size()):
+		if not Planner.clear(axis[i - 1], axis[i], boxes): return PackedVector2Array()
+	return axis
+
+func _flat_path(path: PackedVector3Array) -> PackedVector2Array:
+	var flat := PackedVector2Array()
+	for at in path:
+		var point := Vector2(at.x, at.z)
+		if flat.is_empty() or not flat[-1].is_equal_approx(point):
+			flat.append(point)
+	return flat
+
+func _path_reason(path: PackedVector2Array, existing: Array) -> String:
+	var fence: PackedVector2Array = world.field_env.camp_fence
+	var length := Catalog.path_length(path)
+	if length < float(Catalog.data.belt.min) or length > float(Catalog.data.belt.max):
+		return "belt_len"
+	var total := length
+	var clearance := float(Catalog.data.belt.gap)
+	for i in range(1, path.size()):
+		var a := path[i - 1]
+		var b := path[i]
+		if not Catalog.inside(fence, a): return "belt_gap"
+		for j in fence.size():
+			var closest := Geometry2D.get_closest_points_between_segments(a, b, fence[j], fence[(j + 1) % fence.size()])
+			if closest[0].distance_to(closest[1]) < clearance: return "belt_gap"
+		for other: PackedVector2Array in existing:
+			for j in range(1, other.size()):
+				var collision = Geometry2D.segment_intersects_segment(a, b, other[j - 1], other[j])
+				if collision == null: continue
+				var terminal: bool = collision.is_equal_approx(path[0]) or collision.is_equal_approx(path[-1])
+				var other_terminal: bool = collision.is_equal_approx(other[0]) or collision.is_equal_approx(other[-1])
+				if not (terminal and other_terminal): return "belt_cross"
+	for other: PackedVector2Array in existing: total += Catalog.path_length(other)
+	if total > Catalog.caps(world.field_env.camp_layout_level).y: return "belt_cap"
+	return ""
+
+func relocation_reason(id: String, at: Vector2) -> String:
+	var delta: Vector2 = at - world.camp_layout.center(id)
+	var boxes := _boxes(id, at)
+	if receiver: boxes.append(receiver.shell.grow(Planner.PAD))
+	var active: Array[String] = []
+	for lane: String in ORDER:
+		if world.settlement_loop.conveyors.line_live(lane): active.append(lane)
+	if active.is_empty(): return ""
+	var trial := _plan(active, ORDER, boxes, world.camp_layout.bounds().grow(-0.245), id, delta)
+	if trial[0].size() == active.size(): return ""
+	for lane: String in ORDER:
+		if lane in trial[2]: return trial[2][lane]
+	return "belt_gap"
+
+func _plan(live_lanes: Array, ordering: Array, boxes: Array[Rect2], court: Rect2, moving := "", delta := Vector2.ZERO) -> Array:
 	var check = Crossings.new()
 	var result: Dictionary = {}
 	var occupied: Array = []
+	var flatten: Array[PackedVector2Array] = []
+	var rejected := {}
 	for lane: String in ordering:
 		if not lane in live_lanes: continue
 		var path: PackedVector3Array = PackedVector3Array()
@@ -222,7 +301,7 @@ func _plan(live_lanes: Array, ordering: Array, boxes: Array[Rect2], court: Rect2
 			if occupied.is_empty():
 				if attempted_empty_decks.has(deck): continue
 				attempted_empty_decks.append(deck)
-			var pair:= _terminals(lane, deck)
+			var pair := _translated_terminals(lane, deck, moving, delta)
 			start = pair[0]
 			end = pair[1]
 			var lane_court:= court
@@ -239,23 +318,35 @@ func _plan(live_lanes: Array, ordering: Array, boxes: Array[Rect2], court: Rect2
 			if not Planner.clear(source, source, boxes) or not Planner.clear(destination, destination, boxes): continue
 			var leave:= Planner.xz(start[-1] - start[-2]).normalized()
 			var arrive:= Planner.xz(end[-1] - end[-2]).normalized()
-			var axis:= Planner.route(Planner.xz(start[-1]), Planner.xz(end[-1]), lane_court, boxes, occupied, deck, trial[1], leave, arrive)
-			if axis.is_empty(): continue
+			var axes: Array[PackedVector2Array] = []
+			var spine := _authored_axis(lane, source, destination, boxes)
+			if not spine.is_empty(): axes.append(spine)
+			var alternate := Planner.route(source, destination, lane_court, boxes, occupied, deck, trial[1], leave, arrive)
+			if not alternate.is_empty() and alternate != spine: axes.append(alternate)
 			end.reverse()
-			path = check.fit(lane, Planner.shaped(start, axis, end, deck))
+			for axis in axes:
+				var shaped := Planner.shaped(start, axis, end, deck)
+				var flat := _flat_path(shaped)
+				var reason := _path_reason(flat, flatten)
+				if not reason.is_empty():
+					rejected[lane] = reason
+					continue
+				path = check.fit(lane, shaped)
+				if not path.is_empty(): break
 			if not path.is_empty():
 				check.failures.erase(lane)
 				break
 		if path.is_empty(): continue
 		result[lane] = path
+		flatten.append(_flat_path(path))
 		Planner.mark(path, occupied)
-	return [result, check]
+	return [result, check, rejected]
 
 
 func _signature(lanes: Array) -> String:
 	var ids:= lanes.duplicate()
 	ids.sort()
-	var fields: Array = [ids, world.camp_layout.bounds(), world.counter.active]
+	var fields: Array = [ids, world.field_env.camp_layout_level, world.camp_layout.bounds(), world.counter.active]
 	for id: String in world.camp_layout.NAMES:
 		if world.camp_layout.owned(id): fields.append([id, world.camp_layout.center(id)])
 	return str(fields)
@@ -309,10 +400,9 @@ func rebuild(live_lanes: Array) -> Dictionary:
 	var best_receiver
 	var options: Array = []
 	if needs_pickup:
-		for offset: float in [0.4, - 0.8, 1.6, -2.0]:
-			for direction: Vector3 in [Vector3.RIGHT, Vector3.LEFT]:
-				var machine:= Receiver.new()
-				if machine.position_for(world, direction, offset): options.append(machine)
+		for direction: Vector3 in [Vector3.LEFT, Vector3.RIGHT]:
+			var machine := Receiver.new()
+			if machine.position_for(world, direction): options.append(machine)
 	options.append_array([false, true])
 	var fingerprint: Array = [signature, live_lanes, boxes, court, work_area]
 	for option in options:

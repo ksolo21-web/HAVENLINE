@@ -40,7 +40,7 @@ func is_structure_down(id: String) -> bool:
 	return raids.clock.is_down(id)
 
 func wall_breached(index: int) -> bool:
-	return index in [2, 3] and raids.clock.is_down(raids.Sites.FENCE_IDS[index])
+	return world.field_env.wall_is_breached(index)
 
 func is_machine_down(kind: String) -> bool:
 	match kind:

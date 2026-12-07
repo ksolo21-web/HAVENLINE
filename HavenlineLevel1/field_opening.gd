@@ -46,7 +46,15 @@ var campaign_art := {}
 const AssetDelivery = preload("res://field_asset_delivery.gd")
 var asset_delivery := AssetDelivery.new()
 var campaign_art_waiting := {}
+const CampCatalog := preload("res://field_camp_catalog.gd")
 var campaign_layout_level := 0
+var pending_plot_extent := 0
+var showing_plot := false
+var shore_dressing := Node3D.new()
+var shore_dressing_level := 0
+
+func gate_clear_span() -> float:
+	return 2.12
 var campaign_pending: Array = []
 var exit_required: = {}
 var inventory: = Inventory.new()
@@ -303,9 +311,11 @@ func _ready() -> void :
 	_configure_stem(resource_tree)
 	trees.append(resource_tree)
 
-	_add_pine(Vector2(-6.47, 9.12), 0, "pine@-5000,9300")
-	for pos in [Vector2(-8.6, 8.5), Vector2(-8.4, 12), Vector2(-5.4, 13.5), Vector2(-11.3, 6.3), Vector2(-10.8, 10.4), Vector2(-8.9, 15), Vector2(-12.5, 13.1)]:
-		_add_pine(pos)
+	var starter_pine := _add_pine(Vector2(-6.47, 9.12), 0, "pine@-5000,9300")
+	starter_pine.set_meta(&"camp_harvest_home", 9.12)
+	for pos: Vector2 in [Vector2(-8.6, 8.5), Vector2(-8.4, 12), Vector2(-5.4, 13.5), Vector2(-11.3, 6.3), Vector2(-10.8, 10.4), Vector2(-8.9, 15), Vector2(-12.5, 13.1)]:
+		var pine := _add_pine(pos)
+		if pos.y >= 8.5: pine.set_meta(&"camp_harvest_home", pos.y)
 	add_child(defense_tower)
 	defense_tower.setup(self)
 	_apply_hearth(inventory.complete(HEARTH_OFFER), false)
@@ -349,13 +359,16 @@ func _ready() -> void :
 	field_env.perimeter_changed.connect(camp_layout.place_vehicle_offers)
 	camp_layout.layout_changed.connect(camp_layout.place_vehicle_offers)
 	camp_layout.place_vehicle_offers()
-	for id: String in JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/layout_pending.json")).placements:
+	for id: String in CampCatalog.plan(10).projects:
 		campaign_pending.append_array(Progress.Levels.purchase_keys(id))
 	for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/station_kit/catalog.json")).items:
 		campaign_art[entry.id] = entry.asset
 	asset_delivery.available(AssetDelivery.EXPANDED_CAMP, AssetDelivery.CAMP_PROBE)
 	camp_layout.layout_changed.connect(_rebuild_campaign_pads)
 	_rebuild_campaign_pads()
+	_sync_shore_dressing()
+	trial_camera.play_span = CampCatalog.play_span(field_env.camp_plan())
+	trial_camera.set_ratio(camera, trial_camera.zoom_ratio)
 	settlement_loop.sync_second_survivor()
 	player_wardrobe.setup(self)
 	survivor.sync_core_appearance()
@@ -564,7 +577,7 @@ func _site_starter_quarry() -> void :
 
 
 	if field_env.perimeter_stage > 0:
-		resource_rock.position = Vector3(-2.3, 0.0, 11.75)
+		resource_rock.position = Vector3(-2.3, 0.0, field_env.wood_a_position().y + 4.45)
 
 func selected_tool() -> String:
 	return "axe"
@@ -904,6 +917,9 @@ func _player_hit(amount: int, attacker: Node3D = null) -> void :
 	_refresh_field()
 
 func step_technical_gates(dt: float) -> void :
+	if pending_plot_extent > 0 and not enemies.any(func(enemy): return enemy.active and enemy.hp > 0 and enemy.raid_member):
+		_commit_plot_extent()
+		_refresh_field()
 	var helper: = Vector3.INF
 	if survivor and survivor.can_defend():
 		helper = survivor.actor.global_position
@@ -919,7 +935,16 @@ func step_technical_gates(dt: float) -> void :
 		var previous: = gate.angle
 		var bird: = Vector3.INF
 		if is_instance_valid(owl) and owl.gate_request == gate: bird = owl.global_position
-		gate.advance_automatic(dt, actor.global_position, float(layout.actor_radius), helper, bystanders, bird)
+		var side_feet := bystanders
+		if gate.gate_id == "gate-west-civilian":
+			side_feet = counter.gate_visitors()
+			if not side_feet.is_empty():
+				var guest: Vector4 = side_feet[0]
+				for feet: Vector4 in side_feet:
+					if Vector3(feet.x, feet.y, feet.z).distance_squared_to(gate.global_position) < Vector3(guest.x, guest.y, guest.z).distance_squared_to(gate.global_position):
+						guest = feet
+				bird = Vector3(guest.x, guest.y, guest.z)
+		gate.advance_automatic(dt, actor.global_position, float(layout.actor_radius), helper, side_feet, bird)
 		if gate.interaction_in_range(actor.global_position):
 			nearest_gate = gate
 		if not field_ready or is_equal_approx(gate.angle, previous): continue
@@ -1026,7 +1051,7 @@ func _physics_process(dt: float) -> void :
 	snow_truck.step(dt)
 	var danger: = encounters.advance(dt)
 	if reset_time > 0.0: return
-	defense_tower.advance(dt, inventory.complete("watchtower"))
+	defense_tower.advance(dt, inventory.complete("watchtower") and not showing_plot and pending_plot_extent == 0)
 	_step_drops(dt)
 	if reveal_countdown >= 0:
 		reveal_countdown -= dt
@@ -1296,6 +1321,7 @@ func _finish_purchase(id: String, player_contact: = false) -> void :
 		_event("build", anchor.global_position)
 		_event("rise", anchor.global_position)
 		_event("victory" if id == UPGRADE_OFFER else "reveal", anchor.global_position)
+	_request_plot_extent()
 	_refresh_field()
 
 func _upgrade_sparks() -> void :
@@ -1456,9 +1482,114 @@ func _clear_paid_machine_site() -> void :
 		previous_dry_position = actor.global_position
 		return
 
+func _sync_camp_plan(animate: bool) -> void:
+	if not camp_layout: return
+	var extent := CampCatalog.extent_level(inventory)
+	if extent == field_env.camp_layout_level: return
+	var stage: int = inventory.world_transform.perimeter_stage() if camp_active else 0
+	field_env.set_perimeter(stage, animate and not access.values.reduced_motion)
+	camp_layout.apply_defaults()
+	if not showing_plot:
+		_sync_shore_dressing()
+	trial_camera.play_span = CampCatalog.play_span(field_env.camp_plan())
+	trial_camera.set_ratio(camera, trial_camera.zoom_ratio)
+	if tracks: tracks.refresh_surface()
+	camp_layout.layout_changed.emit()
+
+func _request_plot_extent() -> void:
+	var extent := CampCatalog.extent_level(inventory)
+	if extent == field_env.camp_layout_level: return
+	pending_plot_extent = extent
+	if not enemies.any(func(enemy): return enemy.active and enemy.hp > 0 and enemy.raid_member):
+		_commit_plot_extent()
+
+func _commit_plot_extent() -> void:
+	if pending_plot_extent == 0 or showing_plot: return
+	pending_plot_extent = 0
+	_event("gate_latch", Vector3(0, 0, field_env.south_gate_z()))
+	if access.values.reduced_motion or not is_physics_processing():
+		_sync_camp_plan(false)
+		return
+	showing_plot = true
+	# The floor is committed before the paid art is presented. This timer
+	# affects only presentation, so coming back to an earned receipt is safe.
+	var old_floor: Mesh = field_env.packed_floor.mesh
+	_sync_camp_plan(true)
+	if old_floor == field_env.packed_floor.mesh:
+		showing_plot = false
+		return
+	await get_tree().create_timer(0.85, false).timeout
+	showing_plot = false
+	_rebuild_campaign_pads()
+	_sync_shore_dressing()
+	_refresh_field()
+
+func _sync_shore_dressing() -> void:
+	var level: int = field_env.camp_layout_level
+	if level == shore_dressing_level: return
+	shore_dressing_level = level
+	if shore_dressing.get_parent() == null: add_child(shore_dressing)
+	for child in shore_dressing.get_children():
+		shore_dressing.remove_child(child)
+		child.queue_free()
+	if level < 8: return
+	var kit := preload("res://field_station_kit.gd")
+	var models := {"shore.ice_barrel": "cargo_crate", "shore.ice_saw": "fishing_winch"}
+	if level >= 11:
+		models = {"shore.rack": "fishing_rack", "shore.winch": "fishing_winch", "shore.catch_crate": "fish_crate"}
+		var geometry := preload("res://field_conveyor_geometry.gd").new()
+		shore_dressing.add_child(geometry)
+		var path := PackedVector3Array()
+		for site: Array in field_env.camp_plan().spine.catch:
+			path.append(Vector3(site[0], 0.49, site[1]))
+		if path.size() >= 2:
+			var gauge := preload("res://field_conveyor_gauge.gd").new()
+			gauge.setup(self, {"catch": path}, Vector3.INF)
+			geometry.gauge = gauge
+			geometry.fitted.gauge = gauge
+			geometry.setup()
+			geometry.survey({"catch": path})
+			geometry.track(path)
+			geometry.finish()
+	for key: String in models:
+		var slot := CampCatalog.slot(field_env.camp_plan(), key)
+		var at := CampCatalog.point(slot.xz)
+		var fixture := kit.instantiate(models[key])
+		shore_dressing.add_child(fixture)
+		fixture.position = Vector3(at.x, 0.0, at.y)
+
+func _sync_core_pads() -> void:
+	for id in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
+		var mark: Node3D = offer_floors.get(id)
+		if not is_instance_valid(mark): continue
+		var slot := CampCatalog.slot(CampCatalog.plan(campaign_layout_level), id)
+		if slot.is_empty(): continue
+		var at := CampCatalog.point(slot.xz) + Vector2(0.0, float(slot.size[1]) * 0.5 + 0.87)
+		if not camp_layout.inside(at):
+			var edge := CampCatalog.nearest_edge(field_env.camp_fence, at)
+			at = edge.move_toward(at, 0.8)
+		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		Reach.forget(mark)
+
+func prepare_next_camp() -> void:
+	var next := int(inventory.settlement.level) + 1
+	Progress.Levels.by_ordinal(next)
+	var projects: Dictionary = CampCatalog.plan(next).projects
+	for id: String in projects:
+		if int(projects[id].level) != next: continue
+		var offer := Progress.Levels.offer_definition(id)
+		for asset: String in offer.get("station_kit", []):
+			var path: String = campaign_art.get(asset, "")
+			if not path.is_empty() and ResourceLoader.exists(path) and not ResourceLoader.has_cached(path):
+				ResourceLoader.load_threaded_request(path, "PackedScene")
+
+
 func _refresh_field() -> void :
+	if field_ready and not showing_plot and CampCatalog.extent_level(inventory) != field_env.camp_layout_level:
+		_request_plot_extent()
 	if field_ready and not campaign_pending.is_empty() and campaign_layout_level != int(inventory.settlement.level):
 		_rebuild_campaign_pads()
+	if pending_plot_extent > 0 or showing_plot: return
 	if processors: processors.refresh_ownership()
 	if lakeshore: lakeshore.refresh_ownership()
 	next_project = Progress.next_build(inventory)
@@ -1586,8 +1717,8 @@ func owl_contact(wolf, at: Vector3) -> bool:
 		return false
 	return settlement_loop.commit_receipt("owl_hit", at)
 
-# Recompute provisional pad positions from the shipping camp's walkable floor.
-# A later Compass layout can replace this without migrating any payment receipt.
+# Positions come from the authored reservations. Pending outlying pads stay
+# at the perimeter until their paid extent exists.
 func _rebuild_campaign_pads() -> void:
 	campaign_layout_level = int(inventory.settlement.level)
 	campaign_art_waiting.clear()
@@ -1599,60 +1730,29 @@ func _rebuild_campaign_pads() -> void:
 		campaign_pieces.erase(id)
 		old.hide()
 		old.queue_free()
-	if campaign_layout_level < 2 or camp_layout == null: return
-	var floor_bounds: Rect2 = camp_layout.bounds().grow(-float(layout.actor_radius))
-	var occupied: Array[Rect2] = camp_layout._fixed_clearance()
-	var reachable: Dictionary = camp_layout._vehicle_walkable_floor(floor_bounds, camp_layout.obstacles())
-	for building_id: String in camp_layout.NAMES:
-		var center: Vector2 = camp_layout.center(building_id)
-		occupied.append(camp_layout.footprint(building_id, center))
-		occupied.append_array(camp_layout.service_areas(building_id, center))
+	if camp_layout == null: return
+	_sync_core_pads()
+	if campaign_layout_level < 2: return
+	var projects: Dictionary = CampCatalog.plan(campaign_layout_level).projects
 	for id: String in campaign_pending:
-		if not inventory.costs.has(id) or not Progress.Levels.offer_available(id, campaign_layout_level): continue
+		if not projects.has(id) or not inventory.costs.has(id) or not Progress.Levels.offer_available(id, campaign_layout_level):
+			continue
+		var offer: Dictionary = projects[id]
+		var at := CampCatalog.point(offer.xz)
+		if not inventory.complete(id) and not camp_layout.inside(at):
+			var edge := CampCatalog.nearest_edge(field_env.camp_fence, at)
+			at = edge.move_toward(at, 0.75)
 		var mark := OfferFloor.new()
 		field_env.add_child(mark)
 		var row := Progress.Levels.offer_definition(id)
-		mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
+		mark.install_custom(field_env, id, Vector3(at.x, 0.0, at.y), row.title, row.bill.keys())
 		offer_floors[id] = mark
-		var base: Rect2 = camp_layout._plot_rect(mark,Vector2.ZERO)
-		if inventory.complete(id):
-			_present_paid_project(id)
-			var piece: Node3D = campaign_pieces[id]
-			if piece != mark:
-				# A finished stack no longer occupies its whole payment platform.
-				# Reserve the real fitted mesh bounds, including multi-part pieces.
-				var boxes: Array[AABB] = []
-				FieldArt._bounds(piece, Transform3D(mark.global_basis,Vector3.ZERO), boxes)
-				if not boxes.is_empty():
-					var bounds: AABB = boxes[0]
-					for box: AABB in boxes: bounds = bounds.merge(box)
-					base = Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
-		var placed := false
-		for cell: Vector2i in reachable:
-			var at: Vector2 = floor_bounds.position + Vector2(cell)*camp_layout.VEHICLE_WALK_STEP
-			var plot := Rect2(at + base.position, base.size)
-			if not floor_bounds.encloses(plot) or occupied.any(func(other: Rect2): return other.intersects(plot, true)): continue
-			var accessible := false
-			for side: Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
-				var approach := plot.get_center() + side*(plot.size*0.5 + Vector2.ONE*float(layout.actor_radius))
-				if reachable.has(Vector2i(((approach-floor_bounds.position)/camp_layout.VEHICLE_WALK_STEP).round())):
-					accessible = true
-					break
-			if not accessible: continue
-			mark.position.x = at.x
-			mark.position.z = at.y
-			occupied.append(plot)
-			placed = true
-			break
-		if not placed:
-			offer_floors.erase(id)
-			campaign_pieces.erase(id)
-			mark.queue_free()
-			push_error("No reachable provisional placement for " + id)
-			continue
-		carry.define_receiver(id,mark)
-		mark.set_due(inventory,id,inventory.offer_open(id))
-		if inventory.complete(id): _present_paid_project(id)
+		carry.define_receiver(id, mark)
+		mark.set_due(inventory, id, inventory.offer_open(id))
+		if not String(offer.plot).is_empty() and not inventory.complete(id):
+			var price := field_env.flat_label(mark, Vector3(0, 0.18, -0.55), 0.005)
+			price.text = CampCatalog.LOCKED_COPY
+		if inventory.complete(id) and not showing_plot and pending_plot_extent == 0: _present_paid_project(id)
 
 func _present_paid_project(id: String) -> void:
 	var mark: Node3D = offer_floors[id]

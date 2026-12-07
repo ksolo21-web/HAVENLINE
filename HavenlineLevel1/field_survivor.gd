@@ -3,11 +3,21 @@ extends Node3D
 const Human = preload("res://field_human.gd")
 const Crew = preload("res://field_crew.gd")
 const Wildlife = preload("res://field_wildlife.gd")
-const RESCUE := Vector3(-5.10,0,9.90)
-const PINE := Vector2(-3.60,9.10)
+const RESCUE_OFFSET := Vector3(-5.10, 0, 2.60)
+const PINE_OFFSET := Vector2(-3.60, 1.80)
 # A three-quarter flank keeps both gloves and the contact side of the trunk visible.
-const STANCE := Vector3(-4.34,0,9.04)
-const PINE_APPROACH := Vector3(-3.17,0,10.24)
+const STANCE_OFFSET := Vector3(-4.34, 0, 1.74)
+const PINE_APPROACH_OFFSET := Vector3(-3.17, 0, 2.94)
+var harvest_base := Vector3.ZERO
+var RESCUE: Vector3:
+	get: return harvest_base + RESCUE_OFFSET
+
+func update_harvest_sites(wood: Vector2) -> void:
+	harvest_base = Vector3(wood.x, 0.0, wood.y)
+	if is_instance_valid(tree) and tree.phase != "falling":
+		tree.position = harvest_base + Vector3(PINE_OFFSET.x, 0.0, PINE_OFFSET.y)
+	if is_instance_valid(actor) and world and not world.inventory.settlement.rescued:
+		actor.position = RESCUE
 const READY := Vector3(-2.7,0,1.72)
 # Workers have their own travel pace in world metres per second.
 const EMPTY_SPEED := 3.6
@@ -113,7 +123,7 @@ func setup(host: Node3D) -> void:
 	world = host
 	actor = Human.new()
 	actor.name = "RescuedForester"
-	actor.position = RESCUE
+	update_harvest_sites(world.field_env.wood_a_position())
 	actor.rotation.y = -.50
 	actor.configure("survivor_male_01")
 	actor.add_to_group("snow_track_survivors")
@@ -142,7 +152,7 @@ func setup(host: Node3D) -> void:
 	var journal: Dictionary = world.inventory.settlement
 	camp_cursor = posmod(int(journal.served)+int(journal.processed_wood)+int(journal.processed_stone),CAMP_DUTIES.size())
 	field_cursor = posmod(int(journal.worker_deliveries),FIELD_DUTIES.size())
-	tree = world.add_resource_source("survivor-work-pine","wood",PINE,1)
+	tree = world.add_resource_source("survivor-work-pine","wood",PINE_OFFSET + Vector2(harvest_base.x, harvest_base.z),1)
 	if journal.rescued and not Crew.survivor_alive(journal):
 		phase = "fallen"
 		actor.hide()
@@ -155,7 +165,7 @@ func setup(host: Node3D) -> void:
 		actor.position = _shelf_apron()
 		_begin_supply_run(world.inventory.settlement.worker_supply)
 	elif not world.inventory.settlement.worker_carry_token.is_empty():
-		actor.position = STANCE
+		actor.position = (harvest_base + STANCE_OFFSET)
 		_begin_inbound(true)
 	elif _has_finished_goods() or _worker_cash()>0:
 		actor.position = READY
@@ -1322,8 +1332,8 @@ func _dispatch_field_route(outdoors: Array[Vector3]) -> bool:
 	if _in_work_area(origin):
 		route = outdoors.duplicate()
 	else:
-		var preserve_pine_approach := PINE_APPROACH in outdoors
-		route = _camp_route(origin,PINE_APPROACH if preserve_pine_approach else outdoors[-1])
+		var preserve_pine_approach := (harvest_base + PINE_APPROACH_OFFSET) in outdoors
+		route = _camp_route(origin,(harvest_base + PINE_APPROACH_OFFSET) if preserve_pine_approach else outdoors[-1])
 		if preserve_pine_approach and not route.is_empty(): route.append(outdoors[-1])
 	return not route.is_empty()
 
@@ -1478,11 +1488,11 @@ func _choose_tree(origin: Vector3, look_beyond_live := true) -> bool:
 		if score>=best: continue
 		var proposed: Array[Vector3]=[]
 		var outward: Vector3=pine.global_position.direction_to(origin)
-		var practice_stance: Vector3 = STANCE if core_motion else pine.global_position + pine.global_position.direction_to(STANCE) * .936
+		var practice_stance: Vector3 = (harvest_base + STANCE_OFFSET) if core_motion else pine.global_position + pine.global_position.direction_to((harvest_base + STANCE_OFFSET)) * .936
 		if id=="survivor-work-pine" and _work_face(pine,practice_stance,false).is_finite():
 			proposed=_outdoor_path(origin,practice_stance)
-			if first and not proposed.is_empty() and _clear_outdoor_leg(Vector2(PINE_APPROACH.x,PINE_APPROACH.z),Vector2(practice_stance.x,practice_stance.z)):
-				var visible_path := _outdoor_path(origin,PINE_APPROACH)
+			if first and not proposed.is_empty() and _clear_outdoor_leg(Vector2(harvest_base.x + PINE_APPROACH_OFFSET.x, harvest_base.z + PINE_APPROACH_OFFSET.z),Vector2(practice_stance.x,practice_stance.z)):
+				var visible_path := _outdoor_path(origin,harvest_base + PINE_APPROACH_OFFSET)
 				if not visible_path.is_empty():
 					proposed=visible_path
 					proposed.append(practice_stance)

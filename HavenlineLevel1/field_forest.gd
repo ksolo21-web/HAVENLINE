@@ -88,6 +88,7 @@ func install(host: Node3D) -> void :
 		for band: AABB in world.field_env.pine_occluders[row.variant]:
 			bands.append(band.grow(aperture))
 		row["sightline_bands"] = bands
+	shift_south_rows(world.field_env.wood_a_position().y - 7.30)
 	refresh_camp(false)
 	advance(0.25)
 
@@ -192,6 +193,28 @@ func _compact_shadows(group: Dictionary) -> void:
 			shadow.set_instance_transform(slot, row.render_pose)
 	shadow.visible_instance_count = visible.size()
 	group.shadow_rows = visible
+
+# Preserve source IDs and accepted receipts while the gathering edge moves.
+func shift_south_rows(offset: float) -> void:
+	for row in records:
+		var pose: Transform3D = row.transform
+		var previous := float(row.get("south_shift", 0.0))
+		if pose.origin.z - previous < 12.0 or absf(pose.origin.x) > 17.0:
+			continue
+		var delta := offset - previous
+		if is_zero_approx(delta): continue
+		row.south_shift = offset
+		pose.origin.z += delta
+		row.transform = pose
+		var render_pose: Transform3D = row.render_pose
+		render_pose.origin.z += delta
+		row.render_pose = render_pose
+		row.bounds_center.z += delta
+		row.sightline_inverse = pose.affine_inverse()
+		if is_instance_valid(row.live) and row.live.phase != "falling":
+			row.live.global_position.z += delta
+		pending_proxy_updates[row.id] = row
+		render_window_dirty = true
 
 func refresh_camp(_animate: bool) -> void :
 	for row in records:

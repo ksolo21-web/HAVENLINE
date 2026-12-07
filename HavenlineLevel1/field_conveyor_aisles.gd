@@ -40,8 +40,9 @@ func install(host, routes: Dictionary, gauge, serving_guides: Array[PackedVector
 
 
 	for row: Array in world.layout.walls_xz:
-		var size:= Vector2(row[2], row[3])
-		fence_panels.append(Rect2(Vector2(row[0], row[1]) - size * 0.5, size))
+		var size := Vector2(row[2], row[3])
+		var transform := Transform2D(-float(row[4]), Vector2(row[0], row[1]))
+		fence_panels.append(transform * Rect2(-size * 0.5, size))
 	hearth = world.camp_layout.footprint("center_hearth", world.camp_layout.center("center_hearth"))
 	buildings.erase(hearth)
 	if gauge.receiver:

@@ -233,6 +233,9 @@ func install_opening_hearth_visual(vessel_root: Node3D) -> void:
 	var studio_hearth := load("res://assets/studio/hearth_trial_02.glb") as PackedScene
 	model(studio_hearth, vessel_root, 1.8)
 
+func gate_clear_span() -> float:
+	return 2.0 * Gate.HALF_SPAN
+
 func setup_camp() -> void:
 	var r: Array = layout.camp_rect_xz
 	var w := float(r[2]) - float(r[0])
@@ -248,7 +251,7 @@ func setup_camp() -> void:
 		camp_built.add_child(mechanism)
 		mechanism.position = at
 		mechanism.rotation_degrees.y = 0.0 if gate.orientation == "x" else 90.0
-		mechanism.build(String(gate.id))
+		mechanism.build(String(gate.id), gate_clear_span())
 		gates.append(mechanism)
 		var axis := Vector3.RIGHT if gate.orientation == "x" else Vector3.BACK
 		for side in [-1, 1]:

@@ -12,6 +12,8 @@ const INTERACTION_RANGE := 2.75
 const SAFETY_MARGIN := 0.12
 const APPROACH_DEPTH := 3.15
 const CLEAR_DELAY := .80
+var half_span := HALF_SPAN
+var leaf_length := LEAF_LENGTH
 var swing_direction := 1.
 var clear_time := 0.
 var approach_side := 0.
@@ -24,14 +26,16 @@ var holding_for_occupancy := false
 var _leaf_bodies: Array[AnimatableBody3D] = []
 var _pivots: Array[Node3D] = []
 
-func build(id: String) -> void:
+func build(id: String, clear_span := 2.0 * HALF_SPAN) -> void:
+	half_span = clear_span * 0.5
+	leaf_length = half_span - (HALF_SPAN - LEAF_LENGTH)
 	gate_id = id
 	name = id
 	for side in [-1.0, 1.0]:
 		var pivot := Node3D.new()
 		pivot.name = "HingeLeft" if side < 0 else "HingeRight"
 		add_child(pivot)
-		pivot.position.x = side * HALF_SPAN
+		pivot.position.x = side * half_span
 		_pivots.append(pivot)
 		var body := AnimatableBody3D.new()
 		body.sync_to_physics = false
@@ -39,10 +43,10 @@ func build(id: String) -> void:
 		body.collision_mask = 0
 		pivot.add_child(body)
 		_leaf_bodies.append(body)
-		body.position = Vector3(-side * LEAF_LENGTH * 0.5, LEAF_HEIGHT * 0.5, 0)
+		body.position = Vector3(-side * leaf_length * 0.5, LEAF_HEIGHT * 0.5, 0)
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		box.size = Vector3(LEAF_LENGTH, LEAF_HEIGHT, LEAF_DEPTH)
+		box.size = Vector3(leaf_length, LEAF_HEIGHT, LEAF_DEPTH)
 		shape.shape = box
 		body.add_child(shape)
 		var mesh := MeshInstance3D.new()
@@ -96,7 +100,7 @@ func sweep_clear(feet: Vector3, capsule_radius: float) -> bool:
 	# Freeze rather than pushing or teleporting any actor. This slice has only C1.
 	var at := to_local(feet)
 	var margin := capsule_radius + SAFETY_MARGIN + LEAF_DEPTH * 0.5
-	return absf(at.x) > HALF_SPAN + margin or at.z < -LEAF_LENGTH - margin or at.z > margin
+	return absf(at.x) > half_span + margin or at.z < -leaf_length - margin or at.z > margin
 
 func advance(dt: float, feet: Vector3, capsule_radius: float) -> void:
 	var wanted := PI * 0.5 if target_open else 0.0
@@ -110,7 +114,7 @@ func advance(dt: float, feet: Vector3, capsule_radius: float) -> void:
 	_update_hinges()
 
 func _near_aperture(at:Vector3) -> bool:
-	return absf(at.x)<=HALF_SPAN+.08 and absf(at.z)<=APPROACH_DEPTH
+	return absf(at.x)<=half_span+.08 and absf(at.z)<=APPROACH_DEPTH
 
 # Keep a committed diagonal runner in the clear width until both hinged
 # leaves are behind the capsule. A turn away, lateral run or release cancels it.
@@ -120,12 +124,12 @@ func passage_heading(feet: Vector3, wish: Vector3) -> Vector3:
 	if not active or breached or absf(local.z)<.50 or absf(at.z)>APPROACH_DEPTH+.15:
 		approach_side = 0.
 		return wish
-	if approach_side != 0. and (local.z*approach_side >= 0. or at.z*approach_side < -LEAF_LENGTH-.55):
+	if approach_side != 0. and (local.z*approach_side >= 0. or at.z*approach_side < -leaf_length-.55):
 		approach_side = 0.
 	if approach_side == 0.:
 		if at.z*local.z >= 0. or absf(at.x)>2.85: return wish
 		var projected := at.x-at.z*local.x/local.z
-		if absf(projected) > HALF_SPAN+.12: return wish
+		if absf(projected) > half_span+.12: return wish
 		approach_side = signf(at.z)
 	var forward := -approach_side
 	# Aim at an interior point ahead; allow a straight, slightly off-centre
@@ -137,12 +141,12 @@ func passage_heading(feet: Vector3, wish: Vector3) -> Vector3:
 	return (global_basis*Vector3(slope,0.,forward)).normalized()
 
 func _leaf_clearance(at:Vector2,side:float,radians:float) -> float:
-	var hinge := Vector2(side*HALF_SPAN,0.)
-	var tip := hinge + Vector2(-side*cos(radians),-swing_direction*sin(radians))*LEAF_LENGTH
+	var hinge := Vector2(side*half_span,0.)
+	var tip := hinge + Vector2(-side*cos(radians),-swing_direction*sin(radians))*leaf_length
 	return at.distance_to(Geometry2D.get_closest_point_to_segment(at,hinge,tip))
 
 func _safe_step(at:Vector3,radius:float,next_angle:float) -> bool:
-	if absf(at.x)>HALF_SPAN+radius+.24 or absf(at.z)>LEAF_LENGTH+radius+.24:
+	if absf(at.x)>half_span+radius+.24 or absf(at.z)>leaf_length+radius+.24:
 		return true
 	var feet := Vector2(at.x,at.z)
 	var limit := radius + SAFETY_MARGIN + LEAF_DEPTH*.5

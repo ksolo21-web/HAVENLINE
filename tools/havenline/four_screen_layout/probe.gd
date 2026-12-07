@@ -9,7 +9,7 @@ var hud
 var device: String
 var specs: Dictionary
 var output: String
-var checks := {"safe_area":true,"hinge_cutout":true,"text_overflow":true,"touch_target":true,"continuity":true}
+var checks := {"safe_area":true,"hinge_cutout":true,"text_overflow":true,"touch_target":true,"continuity":true,"camp_fit":true}
 var report := {"states":{}, "transitions":[], "failures":[]}
 
 func _initialize() -> void:
@@ -122,6 +122,28 @@ func inspect(state: String) -> void:
 	report.states[state]={"viewport":box(vp),"ppi":ppi,"safe_rect_px":box(safe),"min_touch_px":48.0*ppi/160.0,
 		"reserved_px":reserved.map(func(r):return box(r)), "controls":rows}
 
+func check_camp_fit() -> void:
+	var layout = field.camp_layout
+	layout.active = true
+	layout._fit_map()
+	var view: Camera3D = layout.map_camera
+	var catalog = layout.Catalog
+	var bounds: Rect2 = catalog.overview_bounds(layout.plan()).grow(1.0)
+	var viewport := root.get_visible_rect()
+	var safe: Rect2 = hud._safe_rect().intersection(viewport)
+	var span_px := absf(view.unproject_position(Vector3.UP * 1.9).y - view.unproject_position(Vector3.ZERO).y)
+	var ppi := float(specs[device].ppi)
+	var minimum := 48.0 * ppi / 160.0 * viewport.size.y / root.size.y
+	var fits := true
+	for corner: Vector2 in layout.corners(bounds):
+		for height: float in [0.0, 3.1]:
+			var at := Vector3(corner.x, height, corner.y)
+			fits = fits and safe.grow(1.0).has_point(view.unproject_position(at))
+	var can_pan: bool = layout.overview_pan_limit.length_squared() > 0.0
+	check("camp_fit", (fits or can_pan) and span_px + 1.0 >= minimum, "camp-fit envelope and actor scale")
+	report.camp_fit = {"fits": fits, "can_pan": can_pan, "actor_px": span_px, "min_px": minimum}
+	layout.active = false
+
 func plot_costs() -> void:
 	var costs := []
 	for label in field.find_children("*","Label3D",true,false):
@@ -202,6 +224,7 @@ func run() -> void:
 	if specs[device].has("font_scale"):
 		check("text_overflow", hud.tutorial_skip.get_theme_font_size("font_size") == roundi(22 * specs[device].font_scale), "scaled SkipTutorial font")
 	inspect("opening")
+	check_camp_fit()
 	plot_costs()
 	var image := root.get_texture().get_image()
 	check("safe_area",image.get_size()==root.size and image.save_png(output+"/opening.png")==OK,"native capture")

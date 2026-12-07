@@ -77,12 +77,14 @@ func _camp() -> void :
 		_put("offer:" + Progress.HEARTH, "Hearth plot", "Build", env.buy_anchor.global_position)
 	for i in world.gates.size():
 		var gate = world.gates[i]
-		if env.perimeter_stage > 0:
-			var outward: = Vector3.BACK if i == 0 else Vector3.RIGHT
-			var at: Vector3 = gate.global_position
-			var approach: = at + outward * 1.35
-			if env.is_inside_camp(feet()): approach = at - outward * 1.35
-			_put("gate:%d" % i, ["South gate", "East gate"][i], "Camp", at, "" if gate.active or gate.breached else "Locked", approach)
+		if env.perimeter_stage <= 0 or not (gate.active or gate.breached): continue
+		var at: Vector3 = gate.global_position
+		var outward: Vector3 = gate.global_basis.z
+		if env.is_inside_camp(at + outward): outward = -outward
+		var approach := at + outward * (1.35 if not env.is_inside_camp(feet()) else -1.35)
+		var title: String = {"gate-south": "South gate", "gate-east": "East gate",
+			"gate-west-civilian": "Civilian gate"}[gate.gate_id]
+		_put("gate:%d" % i, title, "Camp", at, "", approach)
 	if world.camp_active:
 		_put("store", "Storehouse" if world.depot.house.tier > 0 else "Storehouse plot", "Camp", 
 			world.depot.house.global_position, "" if world.depot.house.tier > 0 else "Locked", _service("store", world.depot.apron.global_position))

@@ -84,10 +84,10 @@ func run() -> void:
 			for id in ["storage_wood","storage_stone","storage_meat","expansion_2"]: pay_fixture(game,id)
 		env.set_perimeter(stage,false)
 		for i in 3: await physics_frame
-		var rect: Vector4 = env.COURTS[stage-1]
-		check(env.is_inside_camp(Vector3.ZERO),"center")
-		check(env.is_inside_camp(Vector3(rect.z,0,0)),"east threshold")
-		check(not env.is_inside_camp(Vector3(rect.z+.01,0,0)),"outside east threshold")
+		var box: Rect2 = env.Catalog.bounds(env.camp_fence)
+		check(env.is_inside_camp(Vector3.ZERO), "center")
+		check(not env.is_inside_camp(Vector3(box.end.x + .01, 0, 0)), "outside east bound")
+		check(not env.is_inside_camp(Vector3(box.end.x - .01, 0, box.position.y + .01)), "empty AABB corner")
 		var record := {"stage":stage,"rect":game.layout.camp_rect_xz.duplicate(),"panel_modules":env.palisades.multimesh.instance_count,"gates":[]}
 		for wall in game.layout.walls_xz:
 			var at := Vector3(wall[0],.5,wall[1])
@@ -96,6 +96,7 @@ func run() -> void:
 			query.collision_mask = 1
 			check(not game.get_world_3d().direct_space_state.intersect_point(query).is_empty(),"wall collider %s" % at)
 		for gate in game.gates:
+			if not gate.active: continue
 			var normal: Vector3 = gate.global_basis.z
 			var start: Vector3 = gate.position+Vector3.UP*.55+normal*1.8
 			var end: Vector3 = gate.position+Vector3.UP*.55-normal*1.8
@@ -124,7 +125,7 @@ func run() -> void:
 			await stand(game,Vector3(2,0,-2),105)
 		rows.append(record)
 		if OS.get_environment("CAMP_STAGE_STILLS") != "" and rows.size() <= 3:
-			game.actor.position = Vector3(1.7,0,rect.w+1.45)
+			game.actor.position = Vector3(1.7,0,box.end.y+1.45)
 			for i in 65: await physics_frame
 			var folder := OS.get_environment("CAMP_STAGE_STILLS")
 			save_frame(folder,"stage-%d"%stage)

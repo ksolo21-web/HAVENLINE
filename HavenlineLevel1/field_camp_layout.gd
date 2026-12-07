@@ -4,6 +4,7 @@ const Finish = preload("res://field_finishes.gd")
 ## The original building nodes continue owning their receivers, stock and state.
 signal layout_changed
 
+const Catalog := preload("res://field_camp_catalog.gd")
 const Rules = preload("res://field_progression.gd")
 const LayoutHUD = preload("res://field_layout_hud.gd")
 const NAMES := {"center_hearth":"Furnace","storage_wood":"Storehouse","camp_cooker":"Cooker",
@@ -29,6 +30,8 @@ var positions := {}
 var original := {}
 var overlay
 var map_camera := Camera3D.new()
+var overview_pan := Vector2.ZERO
+var overview_pan_limit := Vector2.ZERO
 var ghost := Node3D.new()
 var ghost_material := Finish.tinted(Finish.PREVIEW,Color.WHITE)
 var pointer := -2
@@ -48,7 +51,7 @@ func install(host) -> void:
 	name = "CampLayout"
 	for id: String in NAMES:
 		original[id] = xz(building(id).global_position)
-	original[COUNTER] = Vector2(world.counter.CENTER_X,world.field_env.COURTS.back().y)
+	apply_defaults()
 	add_child(ghost)
 	ghost.name = "BuildingPreview"
 	ghost.hide()
@@ -62,6 +65,31 @@ func install(host) -> void:
 	world.get_viewport().size_changed.connect(_fit_map)
 	world.get_window().focus_exited.connect(cancel_gesture)
 	world.field_env.perimeter_changed.connect(_invalidate_routes)
+
+func plan() -> Dictionary:
+	return world.field_env.camp_plan()
+
+func _slot_center(row: Dictionary) -> Vector2:
+	return Catalog.point(row.xz)
+
+func apply_defaults() -> void:
+	var prior := positions.duplicate()
+	for id: String in NAMES:
+		var row := Catalog.slot(plan(), id)
+		if row.is_empty(): continue
+		original[id] = _slot_center(row)
+		_apply(id, original[id])
+	# Keep old free placements when the grown plan can still reach them.
+	for id: String in prior:
+		if owned(id) and reason(id, prior[id], {}, false).is_empty():
+			_apply(id, prior[id])
+	_invalidate_routes()
+
+func inside(at: Vector2) -> bool:
+	return Catalog.inside(world.field_env.camp_fence, at)
+
+func fits(rect: Rect2, margin := 0.0) -> bool:
+	return Catalog.fits_rect(world.field_env.camp_fence, rect.grow(margin))
 
 static func xz(at:Vector3) -> Vector2:
 	return Vector2(at.x,at.z)
@@ -89,8 +117,7 @@ func center(id:String) -> Vector2:
 	return positions.get(id,original[id])
 
 func bounds() -> Rect2:
-	var r: Array = world.layout.camp_rect_xz
-	return Rect2(r[0],r[1],r[2]-r[0],r[3]-r[1])
+	return Catalog.bounds(world.field_env.camp_fence)
 
 func footprint(id:String, at:Vector2) -> Rect2:
 	var size: Rect2
@@ -143,15 +170,14 @@ func _plot_rect(mark:Node3D, at:Vector2) -> Rect2:
 	return Rect2(at+Vector2(box.position.x,box.position.z),Vector2(box.size.x,box.size.z))
 
 func _fixed_clearance() -> Array[Rect2]:
-	var r := bounds()
-	var gap:float = world.gates[0].HALF_SPAN+.20
-	var list:Array[Rect2] = [
-		Rect2(-gap,r.end.y-2.65,gap*2.,2.65),
-		Rect2(r.end.x-2.65,-gap,2.65,gap*2.),
-		Rect2(1.72-.47,1.8-.47,.94,.94)
+	var gate_z: float = world.field_env.south_gate_z()
+	var gap := float(Catalog.data.door_clear) * 0.5
+	var list: Array[Rect2] = [
+		Rect2(-gap, gate_z - 1.4, gap * 2.0, 1.4),
+		Catalog.lane_rect(),
 	]
 	if world.inventory.complete(Rules.GARAGE):
-		list.append(world.snow_truck.garage_footprint(world.field_env.COURTS[2].w))
+		list.append(world.snow_truck.garage_footprint(world.field_env.south_gate_z()))
 	for id:String in world.offer_floors:
 		if id in [Rules.GARAGE,Rules.TRUCK] or world.inventory.complete(id): continue
 		var plot:Node3D = world.offer_floors[id]
@@ -166,13 +192,14 @@ func _vehicle_walkable_floor(floor: Rect2, solids: Array[Rect2]) -> Dictionary:
 	var network = world.settlement_loop.conveyors.network if world.settlement_loop and world.settlement_loop.conveyors else null
 	var grown_solids:Array[Rect2]=[]
 	for rect in solids: grown_solids.append(rect.grow(radius))
-	var entry := Vector2(0.,floor.end.y-.32)
+	var entry := Vector2(0.,world.field_env.south_gate_z()-.32)
 	var nearest := INF
 	var seed := Vector2i.ZERO
 	for x in range(ceili(floor.size.x/VEHICLE_WALK_STEP)):
 		for y in range(ceili(floor.size.y/VEHICLE_WALK_STEP)):
 			var cell := Vector2i(x,y)
 			var at := floor.position+Vector2(cell)*VEHICLE_WALK_STEP
+			if not inside(at): continue
 			var blocked:=false
 			for solid in grown_solids:
 				if solid.has_point(at):
@@ -206,7 +233,7 @@ func place_vehicle_offers() -> void:
 	var occupied := _fixed_clearance()
 	var solids:=obstacles()
 	if world.inventory.complete(Rules.GARAGE):
-		solids.append(world.snow_truck.garage_footprint(world.field_env.COURTS[2].w))
+		solids.append(world.snow_truck.garage_footprint(world.field_env.south_gate_z()))
 	var reached:=_vehicle_walkable_floor(floor,solids)
 	for building_id: String in NAMES:
 		var at := center(building_id)
@@ -214,7 +241,7 @@ func place_vehicle_offers() -> void:
 		occupied.append_array(service_areas(building_id,at))
 	# 0.10.8 (spec e.8): the built garage and its door court are never a plot site.
 	if world.inventory.complete(Rules.GARAGE):
-		occupied.append(world.snow_truck.garage_footprint(world.field_env.COURTS[2].w).grow(preload("res://field_progression.gd").VEHICLE_PLOT_GARAGE_MARGIN))
+		occupied.append(world.snow_truck.garage_footprint(world.field_env.south_gate_z()).grow(preload("res://field_progression.gd").VEHICLE_PLOT_GARAGE_MARGIN))
 	for id in [Rules.GARAGE,Rules.TRUCK]:
 		if not world.inventory.offer_open(id): continue
 		var mark: Node3D = world.offer_floors[id]
@@ -252,47 +279,71 @@ func _vehicle_fallback(id: String, mark: Node3D) -> Vector2:
 	push_warning("Vehicle plot %s: no legal cell, keeping %s" % [id, mark.global_position])
 	return Vector2.INF
 
-func _snap(id:String, raw:Vector2) -> Vector2:
-	if id!=COUNTER: return raw.snapped(Vector2(.25,.25))
-	var r := bounds()
-	var offset:float = world.counter.HALF_BAY+.50
-	var x := snappedf(raw.x,.5)
-	if absf(raw.y-r.position.y)>1.55 or x<r.position.x+offset or x>r.end.x-offset: return raw.snapped(Vector2(.25,.25))
-	return Vector2(x,r.position.y)
+func _near_slot(at: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var distance := 0.85
+	for row: Dictionary in plan().slots:
+		var candidate := at.distance_to(_slot_center(row))
+		if candidate < distance:
+			best = row
+			distance = candidate
+	return best
+
+func _slot_available(row: Dictionary, id: String) -> bool:
+	var home := Catalog.slot(plan(), id)
+	if row.is_empty() or home.is_empty() or row.role != home.role: return false
+	var at := _slot_center(row)
+	for other: String in NAMES:
+		if other != id and owned(other) and center(other).is_equal_approx(at): return false
+	return true
+
+func _snap(id: String, raw: Vector2) -> Vector2:
+	var row := _near_slot(raw)
+	if _slot_available(row, id): return _slot_center(row)
+	return raw.snapped(Vector2(0.25, 0.25))
 
 func reason(id:String, at:Vector2, proposed:Dictionary = {}, people:=true) -> String:
 	if not owned(id): return "Purchase this building first"
 	var body := footprint(id,at)
 	var aisle := service_areas(id,at)
-	var floor := bounds().grow(-.32)
-	if id == COUNTER:
-		if absf(at.y-bounds().position.y)>.001 or body.position.x<floor.position.x or body.end.x>floor.end.x:
-			return "Use the north fence"
-		if people and world.counter.sale_order!=0: return "Finish the current sale first"
-	elif not floor.encloses(body): return "Keep the building inside the fence"
-	if id=="watchtower" and at.x < bounds().end.x-4.: return "Keep the tower on the threat side"
-	for use:Rect2 in aisle:
-		if not floor.encloses(use): return "Leave space for loading"
+	var row := Catalog.slot(plan(), id)
+	var target := _near_slot(at)
+	if not target.is_empty() and not _slot_available(target, id): return "role_mismatch"
+	if id == COUNTER and (row.is_empty() or not at.is_equal_approx(_slot_center(row))):
+		return "customer_lane"
+	if id == COUNTER and people and world.counter.sale_order != 0:
+		return "customer_lane"
+	if not fits(body, 0.05):
+		return "outside"
+	if id != COUNTER and body.grow(0.1).intersects(Catalog.lane_rect()):
+		return "customer_lane"
+	if id == "watchtower" and at.distance_to(Vector2(0.0, world.field_env.south_gate_z())) > 13.0:
+		return "role_mismatch"
+	for use: Rect2 in aisle:
+		if not fits(use):
+			return "lane"
+	var route_reason := _network_reason(id, at)
+	if not route_reason.is_empty(): return route_reason
 	for other:String in NAMES:
-		if other==id: continue
+		if other == id or not owned(other): continue
 		var other_at:Vector2 = proposed.get(other,center(other))
 		var their_body := footprint(other,other_at)
 		# An unpaid pad can become a real machine later. Preserve its landing footprint.
 		var collision:bool = _intersects(their_body,true,body,CLEARANCE) if other==Rules.HEARTH else _intersects(body,id==Rules.HEARTH,their_body,CLEARANCE)
-		if collision: return "Leave room for the "+NAMES[other].to_lower()
+		if collision: return "lane"
 		for use:Rect2 in aisle:
-			if _intersects(their_body,other==Rules.HEARTH,use,.08): return "Clear the loading side"
+			if _intersects(their_body,other==Rules.HEARTH,use,.08): return "lane"
 		for other_use:Rect2 in service_areas(other,other_at):
-			if _intersects(body,id==Rules.HEARTH,other_use,.08): return "Keep the "+NAMES[other].to_lower()+" accessible"
+			if _intersects(body,id==Rules.HEARTH,other_use,.08): return "lane"
 	for blocked:Rect2 in _fixed_clearance():
-		if _intersects(body,id==Rules.HEARTH,blocked,.10): return "Keep the gate, plot and rescue lanes clear"
+		if _intersects(body,id==Rules.HEARTH,blocked,.10): return "door"
 		for use:Rect2 in aisle:
-			if use.intersects(blocked): return "Keep the working aisle clear"
+			if use.intersects(blocked): return "lane"
 	var key: Array = [id,at,world.inventory.build_order.size(),proposed.hash()]
 	if not access_cache.has(key):
 		if access_cache.size()>=128: access_cache.clear()
 		access_cache[key]=_can_reach_working_sides(id,at,proposed)
-	if not access_cache[key]: return "Keep a walking route to every station"
+	if not access_cache[key]: return "lane"
 	if people:
 		var walkers:Array = [world.actor]
 		if world.survivor and world.survivor.actor.visible: walkers.append(world.survivor.actor)
@@ -302,6 +353,19 @@ func reason(id:String, at:Vector2, proposed:Dictionary = {}, people:=true) -> St
 			var feet := Rect2(xz(walker.global_position),Vector2(.001,.001))
 			if _intersects(body,id==Rules.HEARTH,feet,float(world.layout.actor_radius)+.07): return "Someone is standing here"
 	return ""
+
+func _network_reason(id: String, at: Vector2) -> String:
+	var row := Catalog.slot(plan(), id)
+	if row.is_empty() or at.is_equal_approx(_slot_center(row)): return ""
+	var lap := Catalog.polygon(plan().lap)
+	var delta := at - _slot_center(row)
+	if id == Rules.STORAGE[0]:
+		for i in [2, 3, 4]: lap[i] += delta
+	if id == COUNTER: lap[-1] += delta
+	var caps := Catalog.caps(world.field_env.camp_layout_level)
+	if Catalog.path_length(lap) > caps.x: return "lap_cap"
+	var network = world.settlement_loop.conveyors.network if world.settlement_loop and world.settlement_loop.conveyors else null
+	return network.relocation_reason(id, at) if network else ""
 
 # A legal-looking gap can still trap a worker if two buildings pinch the
 # only path to a loading face. Check the paid layout with a player-sized disc.
@@ -313,7 +377,14 @@ func _can_reach_working_sides(moving:String, at:Vector2, proposed:Dictionary) ->
 	grid.region=Rect2i(Vector2i.ZERO,count)
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
-	var goals:Array[Vector2]=[Vector2(0.,floor.end.y-.55),Vector2(floor.end.x-.55,0.)]
+	for x in count.x:
+		for y in count.y:
+			var cell := Vector2i(x, y)
+			var point := floor.position + Vector2(cell) * CELL
+			if not inside(point) or Catalog.nearest_edge(world.field_env.camp_fence, point).distance_to(point) < 0.7:
+				grid.set_point_solid(cell)
+	var entry := Vector2(0.0, world.field_env.south_gate_z() - 0.90)
+	var goals: Array[Vector2] = []
 	for offer:String in world.offer_floors:
 		if offer in [Rules.GARAGE,Rules.TRUCK]: continue
 		var pad:Vector2=xz(world.offer_floors[offer].global_position)
@@ -326,7 +397,7 @@ func _can_reach_working_sides(moving:String, at:Vector2, proposed:Dictionary) ->
 		var end:=Vector2i(((body.end-floor.position)/CELL).floor()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
 		if begin.x<=end.x and begin.y<=end.y: grid.fill_solid_region(Rect2i(begin,end-begin+Vector2i.ONE))
 		for use:Rect2 in service_areas(other,pos): goals.append(use.get_center())
-	var start:=Vector2i(((Vector2(1.72,1.8)-floor.position)/CELL).round()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
+	var start:=Vector2i(((entry-floor.position)/CELL).round()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
 	if grid.is_point_solid(start): return false
 	for goal:Vector2 in goals:
 		var end:=Vector2i(((goal-floor.position)/CELL).round()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
@@ -338,7 +409,7 @@ func _apply(id:String, at:Vector2) -> void:
 	match id:
 		"storage_wood": world.depot.position = on_ground(at-xz(world.depot.SITE))
 		"camp_cooker": world.lakeshore.move_cooker(on_ground(at))
-		"north_counter": world.counter.move_to_bay(at.x)
+		"north_counter": world.counter.move_to_civilian_lane(at)
 		_: node.global_position = Vector3(at.x,node.global_position.y,at.y)
 	if at.is_equal_approx(original[id]): positions.erase(id)
 	else: positions[id]=at
@@ -359,54 +430,48 @@ func relocate(id:String, at:Vector2) -> bool:
 	return true
 
 func snapshot() -> Dictionary:
-	var result := {}
-	for id:String in positions:
-		var p:Vector2 = positions[id]
-		result[id] = [p.x,p.y]
+	var plots: Array[String] = []
+	for level: int in Catalog.PLOT_RECEIPTS:
+		var receipt: String = Catalog.PLOT_RECEIPTS[level]
+		if world.inventory.complete(receipt):
+			plots.append(receipt)
+	var result := {"_plots": plots}
+	for id: String in NAMES:
+		if not owned(id): continue
+		var p := center(id)
+		var row := _near_slot(p)
+		if _slot_available(row, id) and p.is_equal_approx(_slot_center(row)):
+			result[id] = {"slot": row.id}
+		elif positions.has(id):
+			result[id] = [p.x, p.y]
 	return result
 
-func _valid_custom_sites(data: Dictionary, proposed: Dictionary) -> bool:
-	for id: String in data:
-		if not reason(id, proposed[id], proposed, false).is_empty():
-			return false
-	return true
-
-func restore(data:Variant, saved_kitchen_site:Variant = null) -> bool:
+func restore(data: Variant, saved_kitchen_site: Variant = null) -> bool:
 	if saved_kitchen_site != null and not saved_kitchen_site is bool: return false
-	if not data is Dictionary or data.size()>NAMES.size(): return false
-	var proposed := original.duplicate()
+	if not data is Dictionary or data.size() > NAMES.size() + 1: return false
+	if data.has("_plots"):
+		if not data._plots is Array: return false
+		for receipt in data._plots:
+			if not receipt is String or not receipt in Catalog.PLOT_RECEIPTS.values() or not world.inventory.complete(receipt): return false
+	var proposed := {}
 	for id in data:
+		if id == "_plots": continue
 		if not id is String or not NAMES.has(id) or not owned(id): return false
 		var raw: Variant = data[id]
-		if not raw is Array or raw.size()!=2: return false
+		if raw is Dictionary:
+			var row := Catalog.slot(plan(), String(raw.get("slot", "")))
+			if row.is_empty() or not _slot_available(row, id): return false
+			if not _slot_center(row).is_equal_approx(original[id]): proposed[id] = _slot_center(row)
+			continue
+		if not raw is Array or raw.size() != 2: return false
 		for n in raw:
 			if not (n is int or n is float) or not is_finite(float(n)): return false
-		var site := Vector2(raw[0], raw[1])
-		if id == COUNTER and is_equal_approx(site.y, PREVIOUS_NORTH_WALL):
-			site.y = original[COUNTER].y
-		proposed[id] = site
-	var kitchen: String = Rules.MACHINES.meat
-	var kitchen_plot: Node3D = world.offer_floors[kitchen]
-	# A normal incoming journal has no directive. An explicit true records a
-	# required legacy default, even when that workshop hasn't been bought yet.
-	if saved_kitchen_site == true or not _valid_custom_sites(data, proposed):
-		if saved_kitchen_site == false or data.has(kitchen) and saved_kitchen_site != true:
-			return false
-		var old_plot := kitchen_plot.global_position
-		var prev := original[kitchen] as Vector2
-		kitchen_plot.global_position = Vector3(BUILD11_KITCHEN_PLOT.x, old_plot.y, BUILD11_KITCHEN_PLOT.y)
-		original[kitchen] = BUILD11_KITCHEN
-		if not data.has(kitchen): proposed[kitchen] = BUILD11_KITCHEN
-		access_cache.clear()
-		if not _valid_custom_sites(data, proposed):
-			kitchen_plot.global_position = old_plot
-			original[kitchen] = prev
-			access_cache.clear()
-			return false
-		previous_kitchen_site = true
-		if not data.has(kitchen): world.lakeshore.move_cooker(on_ground(BUILD11_KITCHEN))
-	for id:String in NAMES:
-		if not center(id).is_equal_approx(proposed[id]): _apply(id,proposed[id])
+		proposed[id] = Vector2(raw[0], raw[1])
+	# A pre-polygon move is a free placement. If it no longer fits, use the
+	# authored slot rather than fail the save or discard the building receipt.
+	for id: String in proposed:
+		if reason(id, proposed[id], proposed, false).is_empty():
+			_apply(id, proposed[id])
 	_invalidate_routes()
 	layout_changed.emit()
 	return true
@@ -445,7 +510,7 @@ func _prepare_graph(radius:float) -> void:
 	var index := 0
 	for rect:Rect2 in graph_rects:
 		for p in corners(rect.grow(.035)):
-			if floor.has_point(p) and not graph_rects.any(func(r):return r.has_point(p)):
+			if floor.has_point(p) and inside(p) and not graph_rects.any(func(r):return r.has_point(p)):
 				graph.add_point(index,p)
 				index+=1
 	for i in index:
@@ -478,26 +543,39 @@ func next_waypoint(from:Vector3, to:Vector3, radius:=.26) -> Vector3:
 
 func _fit_map() -> void:
 	if not active or not is_inside_tree() or not map_camera.is_inside_tree() or not world.camera.is_inside_tree(): return
-	var court := bounds()
-	var focus := on_ground(court.get_center()) + Vector3.UP*.65
-	var facing:Vector3 = world.camera.global_basis.z.normalized()
-	map_camera.global_position = focus + facing*49.
+	var court := Catalog.overview_bounds(plan())
+	var focus := on_ground(court.get_center()) + Vector3.UP * 0.65
+	var facing: Vector3 = world.camera.global_basis.z.normalized()
+	map_camera.global_position = focus + facing * 49.0
 	map_camera.look_at(focus)
-	var screen := get_viewport().get_visible_rect().size
+	var viewport := get_viewport().get_visible_rect()
+	var safe: Rect2 = world.opening_hud._safe_rect().intersection(viewport)
+	if not safe.has_area(): safe = viewport
 	var envelope := Rect2()
 	var first := true
-	for corner in corners(court.grow(.70)):
-		for height:float in [0.,3.1]:
-			var point := map_camera.to_local(on_ground(corner)+Vector3.UP*height)
-			var p := Vector2(point.x,-point.y)
-			envelope = Rect2(p,Vector2.ZERO) if first else envelope.expand(p)
-			first=false
-	var aspect := screen.aspect()
-	map_camera.size = maxf(envelope.size.x/aspect,envelope.size.y)*1.08
+	for corner in corners(court.grow(1.0)):
+		for height: float in [0.0, 3.1]:
+			var local := map_camera.to_local(on_ground(corner) + Vector3.UP * height)
+			var p := Vector2(local.x, -local.y)
+			envelope = Rect2(p, Vector2.ZERO) if first else envelope.expand(p)
+			first = false
+	var needed := maxf(envelope.size.x * viewport.size.y / safe.size.x,
+		envelope.size.y * viewport.size.y / safe.size.y)
+	var density := maxf(DisplayServer.screen_get_dpi(), 160.0) / 160.0
+	var walker_height := absf(map_camera.global_basis.y.dot(Vector3.UP * 1.90))
+	var readable := walker_height * viewport.size.y / (48.0 * density)
+	map_camera.size = minf(needed, readable)
+	var metres_per_pixel := map_camera.size / viewport.size.y
+	overview_pan_limit = ((envelope.size - safe.size * metres_per_pixel) * 0.5).max(Vector2.ZERO)
+	overview_pan = overview_pan.clamp(-overview_pan_limit, overview_pan_limit)
+	var safe_center := (safe.get_center() - viewport.get_center()) * metres_per_pixel
+	var local_shift := envelope.get_center() - safe_center + overview_pan
+	map_camera.global_position += map_camera.global_basis.x * local_shift.x - map_camera.global_basis.y * local_shift.y
 
 func open() -> void:
 	if active or not world.field_ready or not world.camp_active or world.persist_blocked or world.reset_time>0: return
 	active=true
+	overview_pan = Vector2.ZERO
 	chosen=""
 	preview_set=false
 	candidate_reason=""
@@ -614,9 +692,14 @@ func handle_input(event:InputEvent) -> bool:
 		if idx==pointer: cancel_gesture()
 		return active
 	if event is InputEventScreenDrag or event is InputEventMouseMotion:
-		if active and idx==pointer and not on_button and not chosen.is_empty() and event.position.distance_to(start_pointer)>12.:
-			dragging=true
-			preview(event.position)
+		if active and idx == pointer and not on_button and event.position.distance_to(start_pointer) > 12.0:
+			if chosen.is_empty() and overview_pan_limit != Vector2.ZERO:
+				var scale := map_camera.size / get_viewport().get_visible_rect().size.y
+				overview_pan -= event.relative * scale
+				_fit_map()
+			elif not chosen.is_empty():
+				dragging = true
+				preview(event.position)
 		return active
 	if not event.pressed:
 		if idx!=pointer: return active

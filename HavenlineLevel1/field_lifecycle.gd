@@ -137,11 +137,9 @@ func _closed_boundary_clearance() -> float:
 
 func _near_closed_boundary(p: Vector3) -> bool:
 	if not world.camp_active: return false
-	var r: Array = world.layout.camp_rect_xz
-	var pad: = _closed_boundary_clearance()
-	var along_x: bool = p.x >= r[0] - pad and p.x <= r[2] + pad
-	var along_z: bool = p.z >= r[1] - pad and p.z <= r[3] + pad
-	return (along_x and minf(absf(p.z - r[1]), absf(p.z - r[3])) < pad) or (along_z and minf(absf(p.x - r[0]), absf(p.x - r[2])) < pad)
+	var point := Vector2(p.x, p.z)
+	var near: Vector2 = world.field_env.Catalog.nearest_edge(world.field_env.camp_fence, point)
+	return point.distance_to(near) < _closed_boundary_clearance()
 
 func safe_start() -> Vector3:
 	if world.inventory.complete(world.HEARTH_OFFER):
@@ -158,20 +156,8 @@ func _restore_actor(state: Variant, version: int = VERSION) -> void :
 		if absf(candidate.x) <= limit and absf(candidate.z) <= limit:
 			if not _near_closed_boundary(candidate):
 				pos = candidate
-			elif not world.field_env.is_inside_camp(candidate):
-
-
-				var bounds: Array = world.layout.camp_rect_xz
-				var clear: = _closed_boundary_clearance()
-				pos = candidate
-				if pos.x < bounds[0]: pos.x = minf(pos.x, bounds[0] - clear)
-				if pos.x > bounds[2]: pos.x = maxf(pos.x, bounds[2] + clear)
-				if pos.z > bounds[3]: pos.z = maxf(pos.z, bounds[3] + clear)
-				if pos.z < bounds[1]:
-
-					if world.field_env.perimeter_stage == 3 and absf(pos.x - world.field_env.counter_center_x) < world.field_env.CounterLayout.HALF_BAY + clear:
-						clear += 0.9
-					pos.z = minf(pos.z, bounds[1] - clear)
+			else:
+				pos = world.field_env.safe_drop_origin(candidate, _closed_boundary_clearance())
 	if world.camp_active:
 		pos = world.field_env.clear_hearth_footprint(pos)
 	if world.counter and world.counter.active:

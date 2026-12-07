@@ -119,6 +119,7 @@ func advance(dt: float, present_on_display := false) -> void:
 	world.counter.show_goods(world.inventory.settlement)
 	if ready() and not announced_finish:
 		announced_finish = true
+		world.prepare_next_camp()
 		world._event("level_complete",world.actor.global_position)
 	sync_if_needed()
 	if not works.active.is_empty():

@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the live presentation across a real north perimeter, with isolated sale receipts.
+## Exercise the live presentation at the west civilian queue, with isolated sale receipts.
 const Counter = preload("res://field_counter.gd")
 const Human = preload("res://field_human.gd")
 const FieldEnvironment = preload("res://field_environment.gd")
@@ -106,20 +106,23 @@ func run() -> void:
 	counter.setup(host, visitor_model, host.sale, host.quote)
 	check("counter hidden and harmless before expansion",not counter.visible and counter.guard.collision_layer==0)
 	counter.set_active(true,0)
-	var north: float = FieldEnvironment.COURTS[-1].y
-	check("north plane and both stances",is_equal_approx(counter.position.z,north) and counter.service_point.global_position.z > north and counter.customer_point.global_position.z < north)
+	var bay := FieldEnvironment.Catalog.slot(FieldEnvironment.Catalog.plan(1), "north_counter")
+	var at := FieldEnvironment.Catalog.point(bay.xz)
+	check("west counter bay and lane entry", counter.position.is_equal_approx(Vector3(at.x, 0.0, at.y))
+		and is_equal_approx(counter.customer_point.global_position.x, float(FieldEnvironment.Catalog.data.lane.x))
+		and is_equal_approx(counter.civilian_gate_position().x, -6.80))
 	await check_paid_counter_barrier()
 	for i in 4: counter.set_active(true,0)
-	simulate(7.)
-	check("three physical waiting bodies",counter.queue.size()==3 and sighted(1))
+	simulate(17.)
+	check("eight physical waiting positions",counter.queue.size()==Counter.CAPACITY and sighted(1))
 	check("authored visitors have both actual palms",counter.queue.size() >= 2 and counter.queue[0].right != null and counter.queue[0].left != null and counter.queue[0].body.identity != counter.queue[1].body.identity)
 	check("waiting guest alone cannot collect a payment",not counter.awaiting_payment(1))
-	var outside := true
+	var aligned := true
 	for i in range(counter.queue.size()):
 		var body: Node3D = counter.queue[i].body
-		outside = outside and body.global_position.z < north-1. and body.is_inside_tree()
-		if i: outside=outside and body.position.distance_to(counter.queue[i-1].body.position)>=Counter.SPACING-.005
-	check("outside FIFO with physical spacing",outside)
+		aligned = aligned and is_equal_approx(body.global_position.x, counter.customer_point.global_position.x) and body.is_inside_tree()
+		if i: aligned=aligned and body.position.distance_to(counter.queue[i-1].body.position)>=Counter.SPACING-.005
+	check("civilian FIFO with physical spacing",aligned)
 	var journal: Dictionary = host.inventory.settlement
 	journal.cooked = 1
 	journal.held_meal = 1
@@ -132,7 +135,7 @@ func run() -> void:
 	check("unstaffed worktop settles physical goods and payment once",host.calls==[1] and counter.sale_committed and is_instance_valid(counter.cash))
 	simulate(1.)
 	check("self-service retires first guest with the purchased food",not counter.queue.is_empty() and counter.queue[0].order==2 and not counter.leaving.is_empty() and counter.leaving[0].food.size()==1)
-	simulate(7.)
+	simulate(12.)
 	check("no duplicate payment or diner",host.calls==[1] and counter.leaving.is_empty() and sighted(2))
 	counter.set_active(false,1)
 	check("visual and queue cleanup",counter.queue.is_empty() and counter.leaving.is_empty() and not counter.visible and counter.guard.collision_layer==0)

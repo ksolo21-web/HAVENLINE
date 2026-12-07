@@ -56,9 +56,9 @@ func _rebuild(world, perimeter_stage: int, active_gates: int, vehicle: bool) -> 
 		points.append(Vector2(plot.x,plot.z))
 		goal_count = 1
 	else:
-		var bounds: Vector4 = world.field_env.COURTS[stage-1]
-		fence = Rect2(bounds.x,bounds.y,bounds.z-bounds.x,bounds.w-bounds.y).grow(route_clearance)
-		fence_outline = _rect_vertices(fence)
+		var outlines := Geometry2D.offset_polygon(world.field_env.camp_fence, route_clearance)
+		fence_outline = outlines[0] if not outlines.is_empty() else world.field_env.camp_fence
+		fence = world.field_env.Catalog.bounds(fence_outline)
 		if vehicle:
 			var approach: Vector3 = world.snow_truck.garage_return_approach()
 			points.append(Vector2(approach.x,approach.z))
@@ -66,10 +66,13 @@ func _rebuild(world, perimeter_stage: int, active_gates: int, vehicle: bool) -> 
 		else:
 			for i in world.gates.size():
 				var pos: Vector3 = world.gates[i].global_position
-				var outward := Vector2.DOWN if i==0 else Vector2.RIGHT
+				var forward: Vector3 = world.gates[i].global_basis.z
+				if world.field_env.is_inside_camp(pos + forward): forward = -forward
+				var outward := Vector2(forward.x, forward.z)
 				points.append(Vector2(pos.x,pos.z)+outward*GATE_APPROACH)
 		goal_count = points.size()
-		points.append_array(_rect_vertices(fence.grow(.18)))
+		var outer := Geometry2D.offset_polygon(fence_outline, .18)
+		if not outer.is_empty(): points.append_array(outer[0])
 	if world.lakeshore:
 		var shore: Array[PackedVector2Array] = Geometry2D.offset_polygon(world.lakeshore.shore,actor_radius)
 		if not shore.is_empty():

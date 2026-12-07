@@ -4,6 +4,7 @@ extends RefCounted
 const NORMAL_SPAN := 13.0
 const MAX_ZOOM := 2.0
 var zoom_ratio := 1.0
+var play_span := NORMAL_SPAN
 var fingers: Dictionary = {}
 var pair: Array = []
 var pinching := false
@@ -14,7 +15,7 @@ func set_ratio(camera: Camera3D, value: float) -> void:
 	if not is_finite(value):
 		return
 	zoom_ratio = clampf(value, 1.0, MAX_ZOOM)
-	camera.size = NORMAL_SPAN / zoom_ratio
+	camera.size = play_span / zoom_ratio
 
 func reset_gesture() -> void:
 	fingers.clear()

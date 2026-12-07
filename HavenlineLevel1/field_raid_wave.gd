@@ -29,7 +29,7 @@ func hp(id: String) -> int:
 func _camp_unattended() -> bool:
 	if world.field_env.perimeter_stage < 1:
 		return false
-	var court: Vector4 = world.field_env.COURTS[world.field_env.perimeter_stage - 1]
+	var court: PackedVector2Array = world.field_env.camp_fence
 	if not _away(world.actor.global_position, court):
 		return false
 	var owl = world.owl
@@ -39,9 +39,11 @@ func permits_worker_target(wolf: Wolf) -> bool:
 	var worker = world.survivor
 	return is_instance_valid(worker) and worker.can_defend() and (worker.provoked(wolf) or _camp_unattended())
 
-func _away(at: Vector3, court: Vector4) -> bool:
-	var closest := Vector2(clampf(at.x, court.x, court.z), clampf(at.z, court.y, court.w))
-	return closest.distance_squared_to(Vector2(at.x, at.z)) >= Clock.AWAY_DISTANCE * Clock.AWAY_DISTANCE
+func _away(at: Vector3, court: PackedVector2Array) -> bool:
+	if world.field_env.is_inside_camp(at): return false
+	var feet := Vector2(at.x, at.z)
+	var closest: Vector2 = world.field_env.Catalog.nearest_edge(court, feet)
+	return closest.distance_to(feet) >= Clock.AWAY_DISTANCE
 
 func _spawn_points(door: Node3D) -> PackedVector3Array:
 	var result := PackedVector3Array()
@@ -62,11 +64,13 @@ func _spawn_points(door: Node3D) -> PackedVector3Array:
 func _pick_entrance() -> String:
 	var selected := ""
 	var best := -INF
+	var ids: Array[String] = ["gate-south"]
+	var sides: Array = world.field_env.camp_plan().raid_sides
+	if "east" in sides:
+		ids.append_array(["gate-east", "fence-east-north", "fence-east-south"])
+	if "north" in sides: ids.append("fence-north")
 	var choices: Array[Node3D] = []
-	choices.assign(world.gates)
-	if clock.raids_started > 0:
-		choices.append(sites.gate("fence-east-north"))
-		choices.append(sites.gate("fence-east-south"))
+	for id in ids: choices.append(sites.gate(id))
 	for door: Node3D in choices:
 		if not is_instance_valid(door):
 			continue
