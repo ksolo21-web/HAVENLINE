@@ -52,14 +52,21 @@ func run() -> void:
 
 	var heights: Array[float] = []
 	var ratios: Array[float] = []
+	var placements: Array[String] = []
 	var uniform := true
 	for row: Dictionary in game.forest.records:
 		var at: Transform3D = row.transform
 		var size: Vector3 = at.basis.get_scale()
 		uniform = uniform and size.is_equal_approx(Vector3.ONE * size.y)
 		var height: float = game.field_env.pine_shapes[row.variant].y * size.y
+		placements.append("%s %s variant %d %.3f m" % [row.id, str(at.origin), row.variant, height])
 		heights.append(height)
 		ratios.append(projected_height(camera, at.origin, height) / projected_height(camera, at.origin, collider.height))
+	placements.sort()
+	# The complete sorted opening placement receipt at base 8d5a1152, world-scale
+	# artifact 16052676713. Includes source id, root, variant and height.
+	check("opening forest matches all 228 registered baseline placements",
+		"\n".join(placements).sha256_text() == "83547f4865259a54cf760d4a16bb18fb39c6fe5a65b43d8a385323910352c082")
 	check("uniform scale on every forest placement", uniform)
 	check("every forest tree tip stays within 4.60–5.40 m", not heights.is_empty()
 		and heights.min() >= 4.599 and heights.max() <= 5.401 and heights.max() - heights.min() >= 0.65)

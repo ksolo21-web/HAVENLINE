@@ -217,6 +217,35 @@ func run() -> void:
 		hud.camp_dock.dismiss(false)
 	# Isolate input/resize from unrelated simulation clocks while rendering stays live.
 	field.set_physics_process(false)
+	hud.display_metrics.font_scale = 1.3
+	hud.apply_display_fonts()
+	hud.level_continue.show()
+	var original_stick: bool = field.access.values.right_stick
+	for right_stick in [false,true]:
+		field.access.values.right_stick = right_stick
+		hud.show_event_caption("Purchase complete", "", false, false)
+		hud.reflow()
+		await settle()
+		var state := "level-complete-" + ("right" if right_stick else "left")
+		inspect(state)
+		var complete_view := root.get_texture().get_image()
+		check("safe_area", complete_view.save_png(output+"/"+state+".png") == OK, state+"/capture")
+		var button: Rect2 = hud.level_continue.get_global_rect()
+		check("safe_area",hud.event_caption.is_visible_in_tree() and not button.intersects(hud.event_caption.get_global_rect()),state+"/caption clearance")
+		hud.hide_event_caption()
+		await settle()
+		inspect(state+"-caption-cleared")
+		check("safe_area", root.get_texture().get_image().save_png(output+"/"+state+"-caption-cleared.png") == OK,state+"/clear capture")
+		var stick = hud.thumbstick
+		var radius: float = stick.EDGE_MARGIN * stick.scale.x
+		var stick_rect := Rect2(stick.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+		check("safe_area", stick.is_visible_in_tree() and not button.intersects(stick_rect), state+"/movement")
+		for control: Control in hud.camp_dock.tabs.values() + [hud.camp_dock.build]:
+			check("safe_area", not button.intersects(control.get_global_rect()), state+"/"+control.name)
+	field.access.values.right_stick = original_stick
+	hud.level_continue.hide()
+	apply_metrics(device)
+	hud.reflow()
 	for mode in ["movement","modal","pinch"]:
 		await transition(mode,specs[device].to)
 		await transition(mode,device)

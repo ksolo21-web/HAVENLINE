@@ -231,7 +231,7 @@ func _scale_display_font(control: Control) -> void:
 	control.set_meta(&"display_scaled_points", scaled)
 	if current != scaled:
 		control.add_theme_font_size_override("font_size", scaled)
-		if control == chapter or control == chapter_detail: reflow.call_deferred()
+		if control in [chapter, chapter_detail, level_continue]: reflow.call_deferred()
 
 func _process(delta: float) -> void:
 	if not OS.has_feature("mobile"): return
@@ -354,6 +354,10 @@ func _place_event_caption() -> void :
 		var panel: Rect2 = camp_dock.sheet.get_rect()
 		if Rect2(spot, event_caption.size).intersects(panel):
 			spot.y = maxf(safe.position.y, panel.position.y - event_caption.size.y - 10.0)
+	if is_instance_valid(level_continue) and level_continue.visible:
+		var action_rect := level_continue.get_rect()
+		if Rect2(spot, event_caption.size).intersects(action_rect):
+			spot.y = maxf(safe.position.y, action_rect.position.y - event_caption.size.y - 8.0)
 	event_caption.position = spot
 
 
@@ -591,7 +595,8 @@ func _ready() -> void :
 	camp_dock.configure(get_parent().get_parent(), self)
 	level_continue = _button()
 	level_continue.name = "ContinueToLevel2"
-	level_continue.text = "Preview Level 2  ›"
+	level_continue.clip_text = false
+	level_continue.text = "Continue to Level 2"
 	_action(level_continue, Color("#94551e"), AMBER, Color("#fff0cd"))
 	reflow()
 
@@ -980,7 +985,11 @@ func reflow() -> void :
 	var touch_goal: = min_touch_canvas()
 	level_continue.size = Vector2(maxf(187.0, touch_goal), maxf(82.0, touch_goal))
 	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
-	level_continue.position = safe.end - Vector2(level_continue.size.x, maxf(167.0, dock_height + level_continue.size.y + 9.0))
+	var stick_on_right: bool = is_instance_valid(thumbstick.world) and "access" in thumbstick.world and thumbstick.world.access.values.right_stick
+	var continue_pane := dock_pane(hud_pane(safe, not stick_on_right))
+	level_continue.position = Vector2(
+		continue_pane.get_center().x - level_continue.size.x * 0.5,
+		continue_pane.end.y - dock_height - level_continue.size.y - 9.0)
 	if is_instance_valid(quality):
 		_place_quality(safe)
 	if is_instance_valid(camp_dock): camp_dock.reflow()

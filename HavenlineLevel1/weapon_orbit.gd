@@ -175,7 +175,7 @@ func begin(tool: String) -> void:
 		s.before=s.after
 
 func desired_height() -> float:
-	return .28 if equipped == "pickaxe" or axe_ground_pass else .89
+	return .89
 
 func offset(angle: float) -> Vector3:
 	return (CAMERA_RIGHT*(sin(angle)*RADIUS_SIDE) + CAMERA_NEAR*(cos(angle)*RADIUS_DEPTH)) * reach_scale
@@ -351,6 +351,22 @@ func advance(dt: float, at := Vector3.INF) -> void:
 	if standalone:
 		finish_turn()
 
+func gather_surface(part: MeshInstance3D, mesh: TriangleMesh, center: Vector3, heading: Vector3) -> Vector3:
+	var phi := atan2(heading.dot(CAMERA_RIGHT) / RADIUS_SIDE, heading.dot(CAMERA_NEAR) / RADIUS_DEPTH)
+	var local := part.global_transform.affine_inverse()
+	var geometry: Dictionary = contact_geometry[equipped]
+	var points := PackedVector3Array()
+	# Cover the bearing of the resource with the same spoke geometry as the
+	# live orbit, at the authored contact height and independent of lap phase.
+	for sample in range(-6, 7):
+		var radial := offset(phi + sample * ARC_STEP * 2.0)
+		var pose_at := _orbit_pose(center, radial, 0)
+		var tip := pose_at * Vector3(geometry.outer)
+		points.append(Vector3(center.x, tip.y, center.z))
+		points.append(tip)
+	var hit := _spoke_contact(mesh, part, local, points)
+	return part.to_global(hit) if hit.is_finite() else Vector3.INF
+
 func maximum_radius() -> float:
 	# Conservative upper bound of both measured tool tips, independent of phase.
 	return RADIUS_DEPTH * reach_scale + .25
@@ -394,10 +410,14 @@ func _spoke_contact(mesh: TriangleMesh, part: MeshInstance3D, local: Transform3D
 		if hit.is_finite(): return hit
 	return Vector3.INF
 
-func crosses_surface(part: MeshInstance3D, mesh: TriangleMesh) -> bool:
+func crosses_surface(part: MeshInstance3D, mesh: TriangleMesh, bank_pass := false) -> bool:
 	hit_geometry = null
 	if not active: return false
 	var local := part.global_transform.affine_inverse()
+	# Short banks use the original mining contact plane. Keep exposure and impact
+	# points on the bank mesh, independently of the waist-high display pose.
+	if bank_pass:
+		local = local.translated_local(Vector3.DOWN * (height - 0.28))
 	var geometry: Dictionary = contact_geometry[equipped]
 	var samples: Array = geometry.head
 	for i in count:
