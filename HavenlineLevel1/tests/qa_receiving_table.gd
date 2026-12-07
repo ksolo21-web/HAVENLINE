@@ -1,6 +1,6 @@
 extends "res://tests/qa_paid_conveyors.gd"
 ## This is a cold pair: stage an eight-place machine from a real field stock
-## and earned drops, then reload that exact file, relocate it and sell it down.
+## and earned drops, then reload that exact file, attempt relocation and sell it down.
 var j:Dictionary
 var belts
 var observations:Dictionary={}
@@ -77,12 +77,14 @@ func run() -> void:
 		check("cold reload restores the same eight occupied slots and warehouse overflow",j.counter_stock==8 and j.product_store.meal>=2 and _visible().size()==8 and j.cooked==j.counter_stock+j.product_store.meal+j.served)
 		var saved:Vector2=field.camp_layout.center("north_counter")
 		var total:int=j.counter_stock+j.product_store.meal
-		check("a full machine can be moved into a constrained paid counter bay",field.camp_layout.relocate("north_counter",Vector2(-2.,saved.y)))
+		var staged_slots:=_visible()
+		var rejected_at:=Vector2(-2.,saved.y)
+		check("counter placement reserves the west customer lane",field.camp_layout.reason("north_counter",rejected_at)=="customer_lane")
+		check("moving the paid receiver out of its bay is refused",not field.camp_layout.relocate("north_counter",rejected_at))
 		belts.refresh_paths()
-		check("narrow bay keeps its two-place feeder and all pre-existing manually deep stock",belts.buffer_capacity()==2 and j.counter_stock==8 and belts.network.routes.size()==8)
-		check("original workshop bay can be restored",field.camp_layout.relocate("north_counter",saved))
-		belts.refresh_paths()
-		check("return to the large receiver restores all eight physical positions",belts.buffer_capacity()==8 and j.counter_stock==8)
+		check("rejected move retains the original paid counter",field.camp_layout.center("north_counter")==saved)
+		check("all eight occupied positions and transport routes survive the rejected move",
+			belts.buffer_capacity()==8 and j.counter_stock==8 and belts.network.routes.size()==8 and _visible()==staged_slots)
 		var paid:int=j.served
 		var credit:int=field.inventory.till_balance()
 		var sold_records:={}
