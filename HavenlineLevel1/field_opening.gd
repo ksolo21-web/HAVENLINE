@@ -614,7 +614,7 @@ func accept_contact(body: Node3D) -> bool:
 		return false
 	if body in trees or body in rocks:
 		_record_resource_contact(body, impact)
-		present_character_contact(&"chop" if body in trees else &"mine", impact)
+		present_character_contact(&"chop" if body in trees else &"mine", impact, true)
 	else:
 		_event("player_attack", body.global_position)
 		_event("hit", body.global_position)
@@ -1066,9 +1066,9 @@ func _physics_process(dt: float) -> void :
 	hud_danger = danger
 	hud_refresh_pending = true
 
-func present_character_contact(action: StringName, target: Vector3) -> void :
+func present_character_contact(action: StringName, target: Vector3, new_strike := false) -> void :
 	if player_wardrobe.number == 1 and not snow_truck.mounted and reset_time <= 0.0 and not persist_blocked:
-		character_motion.contact(action, target)
+		character_motion.contact(action, target, new_strike)
 
 func _step_character_motion(dt: float) -> void :
 	if player_wardrobe.number != 1 or snow_truck.mounted or hurt_time > 0.0 or persist_blocked:

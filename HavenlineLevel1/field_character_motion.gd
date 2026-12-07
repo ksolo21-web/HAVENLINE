@@ -1,6 +1,8 @@
 extends RefCounted
 
 
+signal contact_marker(action_name: StringName, at: Vector3)
+
 const MODEL_SHA256: = "7ea6e4b45e71f2f8afe305140d33ebfca3bee7394de8f50ca1ed1c47be04f492"
 const GloveClearance = preload("res://field_glove_clearance.gd")
 # Matches gait_motor.IDLE_GLOVE_WIDTH: work-action glove envelope ramps from the relaxed idle width
@@ -184,16 +186,20 @@ func aim(new_action: StringName, at: Vector3, destination: String, window: Vecto
 	seconds = maxf(seconds, preview_contact * progress)
 
 
-func contact(new_action: StringName, at: Vector3) -> void :
+static func contact_phase(clip_name: StringName) -> float:
+	return float(CLIPS[clip_name][2])
+
+func contact(new_action: StringName, at: Vector3, new_strike := false) -> void :
 	if not LIVE_GAINS.has(new_action) or not at.is_finite(): return
-	if action == new_action and has_contact and seconds < float(CLIPS[action][0]) * float(CLIPS[action][3]): return
+	if not new_strike and action == new_action and has_contact and seconds < float(CLIPS[action][0]) * float(CLIPS[action][3]): return
 	if action == &"rescue" and new_action == &"deposit" and has_contact: return
 	var clip: Array = CLIPS[new_action]
 	_begin_action(new_action)
 	target = at
-	seconds = float(clip[0]) * float(clip[2])
+	seconds = float(clip[0]) * contact_phase(new_action)
 	has_contact = true
 	transfer = false
+	contact_marker.emit(new_action, at)
 
 func advance(dt: float, speed: float, transferring: bool, role: = LEAD) -> void :
 	if action.is_empty() or rig == null: return
