@@ -105,6 +105,7 @@ func storage_port(kind: String, inbound: bool) -> Vector3:
 
 
 func local_transfer(lane: String) -> PackedVector3Array:
+	if uses_catalog_tracks(): return PackedVector3Array()
 	var house: Vector3 = world.depot.house.global_position
 	var cooked:= Vector3(0.04, 0.98, - 0.92) + house
 	var inside:= PackedVector3Array()
@@ -270,8 +271,92 @@ func _path_reason(path: PackedVector2Array, existing: Array) -> String:
 	if total > Catalog.caps(world.field_env.camp_layout_level).y: return "belt_cap"
 	return ""
 
+const CATALOG_TRACKS := {
+	"meal": {"guide": "meal", "source": "camp_cooker", "target": "logistics.meal_receiver", "deck": 0.89},
+	"wood": {"guide": "saw", "source": "storage_wood", "target": "saw_bench", "deck": 0.45},
+	"stone": {"guide": "drill", "source": "storage_wood", "target": "quarry_drill", "deck": 0.45},
+}
+const RETURN_TRACKS := {"planks": "wood", "blocks": "stone"}
+
+func uses_catalog_tracks() -> bool:
+	return world.inventory.campaign and world.field_env.camp_layout_level >= 7
+
+func _moved_guide_end(plan: Dictionary, slot: String, moving: String, delta: Vector2) -> Vector2:
+	if not world.camp_layout.NAMES.has(slot): return Vector2.ZERO
+	var authored := Catalog.slot(plan, slot)
+	if authored.is_empty(): return Vector2.ZERO
+	var motion: Vector2 = world.camp_layout.center(slot) - Catalog.point(authored.xz)
+	return motion + delta if slot == moving else motion
+
+func _guide_hits_footprint(a: Vector2, b: Vector2, footprint: Rect2, gap: float) -> bool:
+	if footprint.has_point(a) or footprint.has_point(b): return true
+	var corners := PackedVector2Array([footprint.position, Vector2(footprint.end.x, footprint.position.y),
+		footprint.end, Vector2(footprint.position.x, footprint.end.y)])
+	for i in corners.size():
+		var closest := Geometry2D.get_closest_points_between_segments(a, b, corners[i], corners[(i + 1) % corners.size()])
+		if closest[0].distance_to(closest[1]) < gap: return true
+	return false
+
+func _catalog_plan(live: Array, moving := "", delta := Vector2.ZERO) -> Dictionary:
+	var plan: Dictionary = world.camp_layout.plan()
+	var physical := {}
+	var axes: Array[PackedVector2Array] = []
+	var reasons := {}
+	var kitchen_receiver
+	for lane: String in CATALOG_TRACKS:
+		if lane not in live: continue
+		var track: Dictionary = CATALOG_TRACKS[lane]
+		if not plan.spine.has(track.guide): continue
+		var axis := Catalog.polygon(plan.spine[track.guide])
+		var from_delta := _moved_guide_end(plan, track.source, moving, delta)
+		var to_delta := _moved_guide_end(plan, track.target, moving, delta)
+		axis[0] += from_delta
+		axis[-1] += to_delta
+		if lane == "meal":
+			var machine := Receiver.new()
+			if not machine.position_for(world, Vector3.LEFT):
+				reasons[lane] = "belt_gap"
+				continue
+			kitchen_receiver = machine
+			# Fit the designated guide to the east inlet of the authored receiver.
+			# Extending the bend compensates for the length of the inlet fitting.
+			axis[1].x += 0.495
+			axis[2] = Vector2(axis[1].x, machine.inlet(lane).z)
+			axis[-1] = Planner.xz(machine.inlet(lane))
+		var reason := _path_reason(axis, axes)
+		var clearance := float(Catalog.data.belt.gap)
+		if reason.is_empty():
+			for slot: Dictionary in plan.slots:
+				if slot.id in [track.source, track.target] or slot.offer in [track.source, track.target]: continue
+				var size := Catalog.point(slot.size)
+				var center := Catalog.point(slot.xz) + _moved_guide_end(plan, slot.offer, moving, delta)
+				var rectangle := Rect2(center - size * 0.5, size)
+				for i in range(1, axis.size()):
+					if _guide_hits_footprint(axis[i - 1], axis[i], rectangle, clearance):
+						reason = "belt_gap"
+						break
+				if not reason.is_empty(): break
+		if not reason.is_empty():
+			reasons[lane] = reason
+			continue
+		axes.append(axis)
+		var rail := PackedVector3Array()
+		for point in axis:
+			rail.append(Vector3(point.x, float(track.deck), point.y))
+		physical[lane] = rail
+	return {"physical": physical, "reasons": reasons, "receiver": kitchen_receiver if physical.has("meal") else null}
+
 func relocation_reason(id: String, at: Vector2) -> String:
 	var delta: Vector2 = at - world.camp_layout.center(id)
+	if uses_catalog_tracks():
+		var active: Array[String] = []
+		for lane: String in CATALOG_TRACKS:
+			if world.settlement_loop.conveyors.line_live(lane): active.append(lane)
+		var candidate := _catalog_plan(active, id, delta)
+		for lane: String in active:
+			if candidate.reasons.has(lane): return candidate.reasons[lane]
+			if not candidate.physical.has(lane): return "belt_gap"
+		return ""
 	var boxes := _boxes(id, at)
 	if receiver: boxes.append(receiver.shell.grow(Planner.PAD))
 	var active: Array[String] = []
@@ -374,70 +459,22 @@ func rebuild(live_lanes: Array) -> Dictionary:
 	add_child(art)
 	_install_fitted_meshes()
 	art.setup()
-	var boxes:= _boxes()
-	var court: Rect2 = world.camp_layout.bounds().grow( - 0.245)
-
-
-	var priorities:= [["stored_meal", "meal_to_store", "meal", "stone", "wood", "planks", "blocks", "meat"], 
-		["stone", "wood", "meat", "meal_to_store", "stored_meal", "meal", "planks", "blocks"], 
-		["planks", "blocks", "stone", "wood", "stored_meal", "meal_to_store", "meal", "meat"], 
-		ORDER, ["blocks", "planks", "stone", "wood", "meat", "meal", "stored_meal", "meal_to_store"]]
-	# Empty lanes cannot affect route selection. Try each distinct active priority once.
-	var active_orders: Array = []
-	for order: Array in priorities:
-		var active: Array = []
-		for lane: String in order:
-			if lane in live_lanes: active.append(lane)
-		if not active_orders.has(active): active_orders.append(active)
-	var work_area:= Rect2()
-	for id: String in ["north_counter", "storage_wood", "camp_cooker", "saw_bench", "quarry_drill"]:
-		if not world.camp_layout.owned(id): continue
-		var rect: Rect2 = world.camp_layout.footprint(id, world.camp_layout.center(id))
-		work_area = rect if not work_area.has_area() else work_area.merge(rect)
-	work_area = work_area.grow(0.83).intersection(court)
-	var best_from_east:= false
-	var needs_pickup:= "meal" in live_lanes or "stored_meal" in live_lanes
-	var best_receiver
-	var options: Array = []
-	if needs_pickup:
-		for direction: Vector3 in [Vector3.LEFT, Vector3.RIGHT]:
-			var machine := Receiver.new()
-			if machine.position_for(world, direction): options.append(machine)
-	options.append_array([false, true])
-	var fingerprint: Array = [signature, live_lanes, boxes, court, work_area]
-	for option in options:
-		receiver = option if option is Receiver else null
-		receive_from_east = option == true if option is bool else false
-		fingerprint.append([receiver.shell, receiver.flow] if receiver else option)
-		for lane: String in live_lanes: fingerprint.append(_terminals(lane, DECK[lane]))
-	var plan_key:= var_to_bytes(fingerprint).hex_encode().sha256_text()
-	if STANDARD_PLANS.has(plan_key):
-		var data: Array = bytes_to_var(Marshalls.base64_to_raw(STANDARD_PLANS[plan_key]).decompress_dynamic(1048576, FileAccess.COMPRESSION_GZIP))
-		var choice = options[data[0]]
-		best_receiver = choice if choice is Receiver else null
-		best_from_east = choice == true if choice is bool else false
-		crossings = Crossings.new()
-		for lane: String in data[1]: routes[lane] = crossings.fit(lane, data[1][lane])
-	for option in options:
-		if routes.size() == live_lanes.size(): break
-		receiver = option if option is Receiver else null
-		receive_from_east = option == true if option is bool else false
-		var obstacles:= boxes.duplicate()
-		if receiver: obstacles.append(receiver.shell.grow(Planner.PAD))
-
-		for allowed: Rect2 in [work_area, court]:
-			for order: Array in active_orders:
-				var candidate:= _plan(live_lanes, order, obstacles, allowed)
-				if not crossings or candidate[0].size() > routes.size():
-					routes = candidate[0]
-					crossings = candidate[1]
-					best_from_east = receive_from_east
-					best_receiver = receiver
-				if routes.size() == live_lanes.size(): break
-			if routes.size() == live_lanes.size(): break
-		if routes.size() == live_lanes.size() or not needs_pickup: break
-	receive_from_east = best_from_east
-	receiver = best_receiver
+	var installed: Dictionary
+	if uses_catalog_tracks():
+		var plan := _catalog_plan(live_lanes)
+		installed = plan.physical
+		receiver = plan.receiver
+		receive_from_east = receiver != null
+		routes = installed.duplicate()
+		for lane: String in RETURN_TRACKS:
+			var physical_lane: String = RETURN_TRACKS[lane]
+			if lane not in live_lanes or not installed.has(physical_lane): continue
+			var returning: PackedVector3Array = installed[physical_lane].duplicate()
+			returning.reverse()
+			routes[lane] = returning
+	else:
+		_build_legacy_routes(live_lanes)
+		installed = routes
 	gauge = preload("res://field_conveyor_gauge.gd").new()
 	gauge.receiver = receiver
 	gauge.setup(world, routes, counter_buffer_position(0))
@@ -450,11 +487,11 @@ func rebuild(live_lanes: Array) -> Dictionary:
 		counter_feed.install(self)
 		counter_feed.retain_if_unchanged(previous_feed)
 		serving_guides = counter_feed.guide_paths()
-	aisles.install(world, routes, gauge, serving_guides)
-	art.survey(routes)
+	aisles.install(world, installed, gauge, serving_guides)
+	art.survey(installed)
 	var modeled_ports: Dictionary = {}
-	for lane: String in routes:
-		var path: PackedVector3Array = routes[lane]
+	for lane: String in installed:
+		var path: PackedVector3Array = installed[lane]
 		var start:= PackedVector3Array([path[0], path[1]])
 		var end:= PackedVector3Array([path[-2], path[-1]])
 		art.track(path)
@@ -493,10 +530,10 @@ func rebuild(live_lanes: Array) -> Dictionary:
 			lifts[key] = [art.movable("LiftTray", base, Vector3.BACK), base, maxf(a.y, b.y)]
 
 
-	if "wood" in routes and "stone" in routes:
+	if not uses_catalog_tracks() and "wood" in routes and "stone" in routes:
 		var stem:= _warehouse("wood", false, DECK.wood)
 		art.component("Diverter", stem[-1], Vector3.LEFT)
-	if "planks" in routes and "blocks" in routes:
+	if not uses_catalog_tracks() and "planks" in routes and "blocks" in routes:
 		var stem:= _warehouse("wood", true, DECK.planks)
 		art.component("Diverter", stem[-1], Vector3.RIGHT)
 	if "meal" in routes and "meal_to_store" in routes:
@@ -531,6 +568,72 @@ func rebuild(live_lanes: Array) -> Dictionary:
 		set_buffer_full(false)
 	art.finish()
 	return routes
+
+func _build_legacy_routes(live_lanes: Array) -> void:
+	var boxes:= _boxes()
+	var court: Rect2 = world.camp_layout.bounds().grow( - 0.245)
+
+
+	var priorities:= [["stored_meal", "meal_to_store", "meal", "stone", "wood", "planks", "blocks", "meat"],
+		["stone", "wood", "meat", "meal_to_store", "stored_meal", "meal", "planks", "blocks"],
+		["planks", "blocks", "stone", "wood", "stored_meal", "meal_to_store", "meal", "meat"],
+		ORDER, ["blocks", "planks", "stone", "wood", "meat", "meal", "stored_meal", "meal_to_store"]]
+	# Empty lanes cannot affect route selection. Try each distinct active priority once.
+	var active_orders: Array = []
+	for order: Array in priorities:
+		var active: Array = []
+		for lane: String in order:
+			if lane in live_lanes: active.append(lane)
+		if not active_orders.has(active): active_orders.append(active)
+	var work_area:= Rect2()
+	for id: String in ["north_counter", "storage_wood", "camp_cooker", "saw_bench", "quarry_drill"]:
+		if not world.camp_layout.owned(id): continue
+		var rect: Rect2 = world.camp_layout.footprint(id, world.camp_layout.center(id))
+		work_area = rect if not work_area.has_area() else work_area.merge(rect)
+	work_area = work_area.grow(0.83).intersection(court)
+	var best_from_east:= false
+	var needs_pickup:= "meal" in live_lanes or "stored_meal" in live_lanes
+	var best_receiver
+	var options: Array = []
+	if needs_pickup:
+		for direction: Vector3 in [Vector3.LEFT, Vector3.RIGHT]:
+			var machine := Receiver.new()
+			if machine.position_for(world, direction): options.append(machine)
+	options.append_array([false, true])
+	var fingerprint: Array = [route_signature, live_lanes, boxes, court, work_area]
+	for option in options:
+		receiver = option if option is Receiver else null
+		receive_from_east = option == true if option is bool else false
+		fingerprint.append([receiver.shell, receiver.flow] if receiver else option)
+		for lane: String in live_lanes: fingerprint.append(_terminals(lane, DECK[lane]))
+	var plan_key:= var_to_bytes(fingerprint).hex_encode().sha256_text()
+	if STANDARD_PLANS.has(plan_key):
+		var data: Array = bytes_to_var(Marshalls.base64_to_raw(STANDARD_PLANS[plan_key]).decompress_dynamic(1048576, FileAccess.COMPRESSION_GZIP))
+		var choice = options[data[0]]
+		best_receiver = choice if choice is Receiver else null
+		best_from_east = choice == true if choice is bool else false
+		crossings = Crossings.new()
+		for lane: String in data[1]: routes[lane] = crossings.fit(lane, data[1][lane])
+	for option in options:
+		if routes.size() == live_lanes.size(): break
+		receiver = option if option is Receiver else null
+		receive_from_east = option == true if option is bool else false
+		var obstacles:= boxes.duplicate()
+		if receiver: obstacles.append(receiver.shell.grow(Planner.PAD))
+
+		for allowed: Rect2 in [work_area, court]:
+			for order: Array in active_orders:
+				var candidate:= _plan(live_lanes, order, obstacles, allowed)
+				if not crossings or candidate[0].size() > routes.size():
+					routes = candidate[0]
+					crossings = candidate[1]
+					best_from_east = receive_from_east
+					best_receiver = receiver
+				if routes.size() == live_lanes.size(): break
+			if routes.size() == live_lanes.size(): break
+		if routes.size() == live_lanes.size() or not needs_pickup: break
+	receive_from_east = best_from_east
+	receiver = best_receiver
 
 func set_buffer_full(full: bool) -> void :
 	if not is_instance_valid(stop_arm): return

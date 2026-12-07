@@ -475,42 +475,19 @@ func check_crew() -> void:
 	require(had_distinct_jobs and crew.receipts.size()==receipts_before+1 and token in crew.receipts,"independent hauler deposited original loose log once")
 	require(not second.deliver_hauler_receipt(token) and token not in journal.worker_receipts,"duplicate hauler receipt rejected")
 
-func find_wood_disconnect() -> Dictionary:
-	var layout = game.camp_layout
-	var network = game.settlement_loop.conveyors.network
-	var court: Rect2 = layout.bounds().grow(-.245)
-	for id: String in ["storage_wood", "saw_bench"]:
-		var home: Vector2 = layout.center(id)
-		var terminals: Array[PackedVector3Array] = network._terminals("wood", network.DECK.wood)
-		var stub: Vector3 = terminals[0 if id == "storage_wood" else 1][-1]
-		var offset := Vector2(stub.x, stub.z) - home
-		for z in range(ceili(court.position.y * 4), floori(court.end.y * 4) + 1):
-			for x in range(ceili(court.position.x * 4), floori(court.end.x * 4) + 1):
-				var at := Vector2(x,z) * .25
-				if at == home or court.has_point(at + offset): continue
-				if layout.reason(id, at).is_empty(): return {"id":id,"at":at,"home":home}
-	# A newly placed building can also block an in-bounds rail port without
-	# blocking the physical walking route. Preview the real single-lane planner.
-	for id: String in ["storage_wood", "saw_bench"]:
-		var home: Vector2 = layout.center(id)
-		for z in range(ceili(court.position.y), floori(court.end.y) + 1):
-			for x in range(ceili(court.position.x), floori(court.end.x) + 1):
-				var at := Vector2(x,z)
-				if at == home or not layout.reason(id, at).is_empty(): continue
-				layout._apply(id, at)
-				var planned: Dictionary = network._plan(["wood"], ["wood"], network._boxes(), court)[0]
-				layout._apply(id, home)
-				if not planned.has("wood"): return {"id":id,"at":at,"home":home}
-	return {}
-
 func check_supply_line() -> void:
 	var layout = game.camp_layout
 	var belt = game.settlement_loop.conveyors
 	var journal: Dictionary = game.inventory.settlement
 	belt.refresh_paths()
 	place(Vector3(62,0,62))
-	var broken := find_wood_disconnect()
-	if not require(not broken.is_empty(), "found a legal move disconnecting the wood lane"): return
+	for lanes: Array in [["wood", "planks"], ["stone", "blocks"]]:
+		var outbound: PackedVector3Array = belt.network.routes.get(lanes[0], PackedVector3Array())
+		var inbound: PackedVector3Array = belt.network.routes.get(lanes[1], PackedVector3Array())
+		outbound.reverse()
+		require(inbound.size() >= 3 and inbound == outbound, "shared physical track for " + lanes[0])
+	var route: PackedVector3Array = belt.paths.wood.duplicate()
+	if not require(route.size() >= 3, "paid saw route is connected"): return
 	collect("wood",1)
 	require(game.inventory.deposit("wood"),"stocked one log")
 	place(Vector3(62,0,62))
@@ -519,21 +496,19 @@ func check_supply_line() -> void:
 		belt.advance(DT)
 		simulated+=DT
 		if journal.line_load.wood==1 and journal.line_progress.wood>.02:break
-	require(journal.line_load.wood==1,"one wood bundle dispatched")
-	var progress:float=journal.line_progress.wood
+	if not require(journal.line_load.wood==1,"one wood bundle dispatched"): return
+	var home: Vector2 = layout.center("saw_bench")
+	var blocked := Vector2(0.0, game.field_env.south_gate_z())
+	require(not layout.relocate("saw_bench", blocked) and layout.center("saw_bench") == home,
+		"the south gate cannot be occupied by a paid machine")
+	require(belt.paths.wood == route and not belt._launch("planks"),
+		"rejected relocation preserves the route and an occupied track holds returns")
 	var shelf:int=game.inventory.stored.wood
-	require(layout.relocate(broken.id,broken.at),"player relocated a building to disconnect the port")
-	belt.refresh_paths()
-	require(belt.paths.wood.is_empty(), "wood route is physically disconnected")
-	for tick in 120: belt.advance(DT)
-	require(journal.line_load.wood==1 and is_equal_approx(progress,journal.line_progress.wood) and shelf==int(game.inventory.stored.wood),"disconnected bundle paused with no extra debit")
-	require(layout.relocate(broken.id,broken.home),"player restored the building to its previous position")
-	belt.refresh_paths()
 	for tick in 1800:
 		belt.advance(DT)
 		simulated+=DT
 		if journal.hoppers.wood>before:break
-	require(journal.hoppers.wood==before+1 and shelf==int(game.inventory.stored.wood),"same bundle arrived after reconnect")
+	require(journal.hoppers.wood==before+1 and shelf==int(game.inventory.stored.wood),"same bundle arrived without a second debit")
 	simulated+=2.
 
 func serve_orders() -> void:

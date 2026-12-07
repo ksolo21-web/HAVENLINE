@@ -9,6 +9,7 @@ const PRODUCT_FORM := {"stored_meal": "meal", "meal_to_store": "meal"}
 const LANES=Logistics.LANES
 const SPEED:=3.6
 const COOKER_HEADWAY:=.62
+const SHARED_RETURN := {"wood": "planks", "planks": "wood", "stone": "blocks", "blocks": "stone"}
 const SHELVES={"planks":Vector3(-1.15,.39,.25),"blocks":Vector3(-1.15,.39,-.56),"meal":Vector3(.04,.98,-.92)}
 var world
 var loop
@@ -122,12 +123,38 @@ func refresh_paths()->void:
 					route=local
 				else:
 					route.append_array(local.slice(1))
-		if lane in live and route.size()<2 and blocked_lane.is_empty():blocked_lane=lane
+		if lane in live and route.size()<2 and blocked_lane.is_empty():
+			if not network.uses_catalog_tracks() or lane in ["meal", "wood", "stone", "planks", "blocks"]:
+				blocked_lane = lane
 		paths[lane]=route
 		var length:=0.
 		for i in range(1,route.size()):length+=route[i].distance_to(route[i-1])
 		lengths[lane]=length
 		route_changed.emit(lane,route)
+	if network.uses_catalog_tracks():
+		_reconcile_shared_loads()
+
+func _reconcile_shared_loads() -> void:
+	var book = world.inventory
+	var journal: Dictionary = book.settlement
+	var changed := false
+	for lane: String in ["meat", "stored_meal", "meal_to_store", "wood", "stone"]:
+		var load_count := int(journal.line_load[lane])
+		if load_count == 0: continue
+		var no_track: bool = lengths[lane] <= 0.0
+		var opposite_loaded := SHARED_RETURN.has(lane) and int(journal.line_load[SHARED_RETURN[lane]]) > 0
+		if not no_track and not opposite_loaded: continue
+		if lane in Logistics.RAW:
+			book.stored[lane] += load_count
+		elif lane == "stored_meal":
+			journal.product_store.meal += load_count
+		# An in-flight roast to storage reserves the cooker output in place.
+		# Clearing that reservation makes it available at the cooker again.
+		journal.line_load[lane] = 0
+		journal.line_progress[lane] = 0.0
+		changed = true
+	if changed:
+		world._persist_world.call_deferred()
 
 func _sample(lane:String,progress:float)->Vector3:
 	var route:PackedVector3Array=paths[lane]
@@ -191,16 +218,18 @@ func _launch(lane:String)->bool:
 	var book=world.inventory
 	var j:Dictionary=book.settlement
 	if not line_live(lane) or lengths.get(lane,0.)<=0. or j.line_load[lane]!=0:return false
+	if network.uses_catalog_tracks() and SHARED_RETURN.has(lane):
+		if j.line_load[SHARED_RETURN[lane]] > 0: return false
 	if lane=="meal" or lane=="meal_to_store":
 		# The two destinations share the cooker's physical discharge throat.
 		var other:="meal_to_store" if lane=="meal" else "meal"
 		if j.line_load[other]>0 and float(j.line_progress[other])*float(lengths.get(other,0.))<COOKER_HEADWAY:return false
 	if lane in Logistics.RAW:
-		if lane=="wood" and j.line_load.stone>0 or lane=="stone" and j.line_load.wood>0:return false
+		if not network.uses_catalog_tracks() and (lane=="wood" and j.line_load.stone>0 or lane=="stone" and j.line_load.wood>0):return false
 		if world.carry.available_on_shelf(lane)<1 or not loop.available_to_feeder(lane):return false
 		book.stored[lane]-=1
 	elif lane in Logistics.INPUT_FOR:
-		if lane=="planks" and j.line_load.blocks>0 or lane=="blocks" and j.line_load.planks>0:return false
+		if not network.uses_catalog_tracks() and (lane=="planks" and j.line_load.blocks>0 or lane=="blocks" and j.line_load.planks>0):return false
 		if Logistics.rack(j,Logistics.INPUT_FOR[lane])<1 or not Logistics.receiving_space(j,lane):return false
 	elif lane=="meal_to_store":
 		if Rules.waiting_meals(j)<1 or not Logistics.receiving_space(j,"meal"):return false
