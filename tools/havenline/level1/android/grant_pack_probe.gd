@@ -30,16 +30,18 @@ func run() -> void:
 	elif "--tagged" in args:
 		check(OS.has_feature("havenline_test_grant") and backend.is_test(), "Tagged debug preset must activate only the fixture.")
 		if backend.is_test():
-			for level: int in [1, 3, 10, 30, 50]:
+			for level: int in [1, 2, 3, 7, 10, 20, 30, 40, 50]:
 				var request := _request(level, "level_complete")
 				var receipt: Dictionary = backend.confirm_level_complete(request)
 				check(receipt == backend.confirm_level_complete(request), "Replay must return one grant receipt.")
 				var labels: Array = receipt.get("grants", []).map(func(grant): return grant.label)
 				match level:
 					1: check(labels == ["Hearthkeeper"], "L1 title only.")
-					3: check(labels == ["Camp pennant"], "L3 camp pennant only.")
-					10: check(labels == ["30-min token", "Gems", "Hearthkeeper II", "Camp banner", "Dog"] and receipt.grants[1].qty == 3, "L10 chapter chest grants the dog.")
-					30: check("Owl" in labels and not "Dog" in labels, "L30 chapter chest grants the owl.")
+					2: check("Dog" not in labels, "L2 has no dog.")
+					3: check(labels == ["Dog"] and receipt.grants[0].id == "pet_dog", "L3 Guardian dog cache.")
+					7: check(labels == ["Owl"] and receipt.grants[0].id == "pet_owl", "L7 owl cache.")
+					10: check(labels == ["30-min token", "Gems", "Hearthkeeper II", "Camp banner"] and receipt.grants[1].qty == 3, "L10 chapter chest has no pet.")
+					20, 30, 40: check("Owl" not in labels and "Dog" not in labels, "Chapter chests have no pet.")
 					50: check(not receipt.grants.back().world_one_redeemable, "L50 token is locked in World 1.")
 				var admission := _request(level, "admit_next_level")
 				var admitted: Dictionary = backend.admit_next_level(admission)

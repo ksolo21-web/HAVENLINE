@@ -4,7 +4,7 @@ extends RefCounted
 const TEST_FEATURE := "havenline_test_grant"
 
 static func create() -> RefCounted:
-	if OS.has_feature(TEST_FEATURE):
+	if OS.is_debug_build() and OS.has_feature(TEST_FEATURE):
 		var adapter := load("res://tests/field_test_grant_adapter.gd") as GDScript
 		if adapter: return adapter.new()
 	return new()

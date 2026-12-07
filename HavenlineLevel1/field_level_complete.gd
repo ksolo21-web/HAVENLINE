@@ -1,5 +1,6 @@
 extends Node
 
+const Cards = preload("res://levels/level_completion_cards.gd")
 const Grants = preload("res://field_level_complete_grants.gd")
 const Prepare = preload("res://field_campaign_prepare.gd")
 const Haptics = preload("res://field_haptics.gd")
@@ -51,7 +52,7 @@ func _unsafe() -> bool:
 	return world.reset_time > 0 or world.player_hp <= world.MAX_HP * 0.25 or world.encounters.raids.clock.phase in ["warning", "attack"]
 
 func milestone() -> bool:
-	return int(request.level) in [10, 20, 30, 40, 50] or grants.any(func(row): return row.get("kind") in ["chapter_chest", "pet", "pet_token"])
+	return int(request.level) in [3, 7, 10, 20, 30, 40, 50] or grants.any(func(row): return row.get("kind") in ["chapter_chest", "pet", "pet_token"])
 
 func duration() -> float:
 	return 1.2 if compact else 0.8 if skip else 4.8 if milestone() else 3.6
@@ -72,7 +73,7 @@ func begin() -> void:
 	compact = _unsafe()
 	if milestone():
 		effects.warm(Effects.CRATE)
-		if level == 30: effects.warm(Effects.OWL)
+		if level == 7: effects.warm(Effects.OWL)
 	prepare = Prepare.new(world, level + 1)
 	world._event("level_complete", world.actor.global_position)
 	if world.access.values.get("haptics", true): Haptics.tick(0.65)
@@ -160,9 +161,9 @@ func advance(dt: float) -> void:
 	camera_shift = 0.0
 	if not compact and not _unsafe() and not skip and not world.access.values.reduced_motion:
 		camera_shift = 0.8 * smoothstep(0.0, 0.4, elapsed) * (1.0 - smoothstep(duration()-0.4, duration(), elapsed))
-	if _show_grants() and not revealed:
+	if _show_grants() and not compact and not revealed:
 		revealed = true
-		if not compact and not skip: effects.open(grants)
+		if not skip: effects.open(grants, world.access.values.reduced_motion)
 		if world.access.values.get("haptics", true):
 			for group in mini(grants.size(), 3):
 				get_tree().create_timer(0.09 * group).timeout.connect(func(): Haptics.tick(0.32))
@@ -178,7 +179,7 @@ func _show_grants() -> bool:
 	return confirmed and elapsed >= (0.0 if skip else 1.0)
 
 func _ready_to_accept() -> bool:
-	var read_at := duration() if compact or skip else (3.60 if milestone() else 2.40)
+	var read_at := duration() if compact or skip else (3.20 if milestone() else 2.40)
 	return confirmed and not rejected and save_level == 0 and pending_action.is_empty() and prepare != null and prepare.ready() and elapsed + 0.00001 >= read_at
 
 func can_admit() -> bool:
@@ -207,6 +208,11 @@ func _summary() -> String:
 		if row.has("detail"): lines.append(str(row.detail))
 	return "\n".join(lines)
 
+func _teaser() -> String:
+	if not confirmed or rejected or compact or (not skip and elapsed + 0.00001 < (3.2 if milestone() else 2.4)):
+		return ""
+	return Cards.teaser(int(request.level))
+
 func _present() -> void:
 	var copy := ""
 	var action := ""
@@ -224,7 +230,8 @@ func _present() -> void:
 	elif not confirmed or (elapsed >= 0.4 and not show_items):
 		copy = "Confirming camp record…"
 	elif show_items:
-		copy = "Camp complete"
+		var headline := Cards.goal(int(request.level))
+		copy = "Camp complete" if headline.is_empty() else "Camp complete · " + headline
 		if elapsed >= (1.2 if compact else 0.8 if skip else 2.4) and not prepare.ready():
 			copy = "Preparing the next stretch…"
 		if prepare.failed:
@@ -233,7 +240,7 @@ func _present() -> void:
 	if action.is_empty() and confirmed and not rejected and save_level == 0:
 		action = "Continue to Level %d" % (int(request.level) + 1)
 	world.opening_hud.level_complete_compact = compact
-	world.opening_hud.present_level_complete(copy, _summary() if show_items else "", TEST_LABEL if backend.is_test() else "", action, (_ready_to_accept() and not continue_requested) or retry == "level_complete" or (confirmed and prepare.failed))
+	world.opening_hud.present_level_complete(copy, _summary() if show_items else "", TEST_LABEL if backend.is_test() else "", action, (_ready_to_accept() and not continue_requested) or retry == "level_complete" or (confirmed and prepare.failed), _teaser())
 
 func published(ordinal: int) -> void:
 	if ordinal != save_level or ordinal == 0: return

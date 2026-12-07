@@ -91,6 +91,7 @@ var level_continue: Button
 var level_complete_panel: Panel
 var level_complete_compact := false
 var complete_caption: Label
+var complete_teaser: Label
 var complete_rewards: Label
 var complete_test_label: Label
 var chapter: Label
@@ -607,6 +608,7 @@ func _ready() -> void :
 	complete_caption = _complete_line("RecordStatus", 21)
 	complete_caption.accessibility_live = AccessibilityServer.LIVE_POLITE
 	complete_rewards = _complete_line("ConfirmedRewards", 19)
+	complete_teaser = _complete_line("NextUnlockPreview", 17)
 	complete_test_label = _complete_line("TestGrant", 17)
 	level_complete_panel.hide()
 	reflow()
@@ -619,10 +621,12 @@ func _complete_line(id: String, points: int) -> Label:
 	line.reparent(level_complete_panel, false)
 	return line
 
-func present_level_complete(status: String, items: String, test_label: String, action: String, enabled: bool) -> void:
-	if complete_caption.text == status and complete_rewards.text == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled:
+func present_level_complete(status: String, items: String, test_label: String, action: String, enabled: bool, teaser := "") -> void:
+	if complete_teaser.text == teaser and complete_caption.text == status and complete_rewards.text == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled:
 		return
 	complete_caption.text = status
+	complete_teaser.text = teaser
+	complete_teaser.visible = not teaser.is_empty()
 	complete_rewards.text = items
 	complete_test_label.text = test_label
 	complete_caption.visible = not status.is_empty()
@@ -647,7 +651,7 @@ func _place_level_complete(safe: Rect2) -> void:
 	if not level_complete_panel.visible: return
 	var panel_width := minf(382.0, pane.size.x)
 	var offset := 10.0
-	for label: Label in [complete_caption, complete_rewards, complete_test_label]:
+	for label: Label in [complete_caption, complete_rewards, complete_teaser, complete_test_label]:
 		if not label.visible: continue
 		label.size.x = panel_width - 24.0
 		var height := label.get_minimum_size().y

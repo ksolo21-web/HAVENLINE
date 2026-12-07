@@ -70,6 +70,21 @@ func run() -> void:
 	check(sequence.backend.confirm_level_complete({}).status == "pending" and sequence.backend.admit_next_level({}).status == "pending", "release seam fails closed")
 	backend = Transport.inject(world)
 	var hud = world.opening_hud
+	var titles := {10:"Fuel depot and Storehouse Tier 2",12:"Build the Feed Mill",19:"Build the Parallel Sawmill",
+		20:"Raise Storehouse Tier 3",27:"The garage and the truck",30:"Raise Storehouse Tier 4",40:"Raise Storehouse Tier 5, Logistics Hall"}
+	for ordinal in titles:
+		check(sequence.Cards.goal(ordinal) == titles[ordinal], "approved level card at L%d" % ordinal)
+	check(sequence.Cards.display_id(12,"woodshed_step2") == "saw_mk2_step2" and sequence.Cards.display_id(19,"woodshed_2") == "saw_mk3", "old mill receipts resolve for display")
+	check(sequence.Cards.row(27).content.slice(0,2) == ["snow_garage","snow_truck"], "garage and truck lead the card")
+	var fixtures: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/data/w1_level_complete_grants.json"))
+	for n in range(1, 51):
+		var row: Dictionary = fixtures.levels[str(n)]
+		var pets: Array = row.grants.filter(func(g): return g.kind == "pet").map(func(g): return g.id)
+		var expected := ["pet_dog"] if n == 3 else ["pet_owl"] if n == 7 else []
+		check(pets == expected, "pet allocation at L%d" % n)
+		if n in [10, 20, 30, 40]: check(row["class"] == "chapter_chest", "chapter seen class at L%d" % n)
+	var token: Dictionary = fixtures.levels["50"].grants.back()
+	check(token.kind == "pet_token" and token.world_one_redeemable == false and token.detail == "Redeemable when that world opens. It does nothing in World 1.", "terminal token disclosure")
 	completed(1)
 	backend.confirmation = {"status":"pending"}
 	world.settlement_loop.check_completion()
@@ -77,7 +92,7 @@ func run() -> void:
 	check(backend.confirm_count == 1 and hud.complete_rewards.text.is_empty() and not world.enter_next_level(), "confirm begins without grants or admission")
 	var key: String = backend.last_confirm.idempotency_key
 	await tick(3.0)
-	check(hud.complete_caption.text == "Confirming camp record…" and not hud.complete_rewards.visible, "three-second pending stays empty")
+	check(hud.complete_caption.text == "Confirming camp record…" and not hud.complete_rewards.visible and not hud.complete_teaser.visible, "three-second pending stays empty")
 	await tick(5.1)
 	check(hud.complete_caption.text == "Couldn’t confirm the camp record." and hud.level_continue.text == "Retry" and world.inventory.settlement.level == 1, "eight-second timeout offers retry")
 	backend.confirmation = {"status":"ok","grants":[ITEM], "sequence_seen":{"ordinary":true}}
@@ -101,7 +116,10 @@ func run() -> void:
 	sequence.prepare.cancel()
 	var held := HeldPrepare.new(world, 2)
 	sequence.prepare = held
-	await tick(4.5)
+	check(not hud.complete_teaser.visible, "ordinary preview waits for the read beat")
+	await tick(1.2)
+	check(hud.complete_teaser.text == "Next: the watchtower" and not hud.complete_rewards.text.contains("Next:"), "read beat separates preview from confirmed grants")
+	await tick(3.3)
 	check(not sequence.can_admit() and hud.level_continue.disabled and hud.complete_caption.text == "Preparing the next stretch…",
 		"the button stays disabled two seconds past ease-out while the layout is incomplete")
 	check(not held.stage.root.visible and world.inventory.settlement.level == 1, "the delayed layout stays hidden")
@@ -113,7 +131,7 @@ func run() -> void:
 	world.settlement_loop.check_completion()
 	check(sequence.skip and sequence.duration() == 0.8 and sequence.camera_shift == 0, "confirmed seen enables per-class toast")
 	await tick(0.4)
-	check(world.inventory.settlement.level == 1, "the full summary beat precedes automatic entry")
+	check(hud.complete_teaser.visible and hud.complete_rewards.text == ITEM.label and world.inventory.settlement.level == 1, "the full summary beat precedes automatic entry")
 	sequence.screen_reader_active = func() -> bool: return true
 	await tick(1.0)
 	check(sequence.can_admit() and world.inventory.settlement.level == 1, "screen reader keeps the deliberate Continue action")
@@ -124,7 +142,29 @@ func run() -> void:
 		await process_frame
 	check(world.inventory.settlement.level == 2, "later ordinary viewing can advance after preparation")
 	check(world.opening_hud.camp_dock.tab.is_empty(), "completion never opens a store")
-	completed(10)
+	for ordinal in [3, 7, 10]:
+		completed(ordinal)
+		var species := "dog" if ordinal == 3 else "owl"
+		var grant := {"id":"pet_" + species,"kind":"pet","species":species,"qty":1,"label":species.capitalize()}
+		backend.confirmation = {"status":"pending"}
+		world.settlement_loop.check_completion()
+		await tick(1.1)
+		check(sequence.effects.vessel == null and not hud.complete_teaser.visible, "no pet or teaser while pending at L%d" % ordinal)
+		backend.confirmation = {"status":"ok","grants":[ITEM if ordinal == 10 else grant]}
+		await tick(2.0)
+		if ordinal == 7:
+			while not sequence.effects.loading.is_empty(): await process_frame
+			var owl: Node3D = sequence.effects.vessel.get_node("ConfirmedOwl")
+			check(owl.scale.is_equal_approx(Vector3.ONE * 1.80), "confirmed owl preserved authored scale")
+			await create_timer(0.55).timeout
+			check(owl.position.is_equal_approx(Vector3.UP * 0.45) and owl.find_child("FrostwingPathfinder", true, false).visible and not owl.find_child("SkyboundSentinel", true, false).visible, "owl lands on the perch with one folded mesh")
+		check(not hud.complete_teaser.visible and sequence.duration() == 4.8, "milestone waits for read at L%d" % ordinal)
+		await tick(0.1)
+		check(hud.complete_teaser.visible and hud.complete_teaser.text == sequence.Cards.teaser(ordinal) and not hud.complete_rewards.text.contains("Next:"), "separate read preview at L%d" % ordinal)
+		await tick(1.6)
+		check(world.inventory.settlement.level == ordinal, "first milestone waits at L%d" % ordinal)
+	check(sequence.Cards.teaser(50).is_empty(), "last chest has no further unlock")
+	completed(3)
 	backend.confirmation = {"status":"ok","grants":[{"id":"dog","kind":"pet","species":"dog","qty":1,"label":"Dog"}]}
 	world.access.values.reduced_motion = true
 	world.encounters.raids.clock.phase = "attack"
@@ -133,7 +173,7 @@ func run() -> void:
 	check(sequence.compact and sequence.duration() == 1.2 and sequence.camera_shift == 0 and sequence.effects.embers == null and hud.level_complete_compact, "raid uses compact presentation")
 	world.encounters.raids.clock.phase = "quiet"
 	await tick(0.7)
-	check(not sequence.compact and sequence.duration() == 4.8 and not sequence.skip and sequence.camera_shift == 0, "first dog chest runs the milestone timeline in reduced motion")
+	check(not sequence.compact and sequence.duration() == 4.8 and not sequence.skip and sequence.camera_shift == 0, "first dog cache runs the milestone timeline in reduced motion")
 	completed(1)
 	backend.confirmation = {"status":"rejected"}
 	world.settlement_loop.check_completion()
