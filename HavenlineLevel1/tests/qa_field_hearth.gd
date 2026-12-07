@@ -41,10 +41,10 @@ func run() -> void:
 	check("Fire breathes steadily at full health",hi-lo>.10 and lo>.65 and world.player_hp==world.MAX_HP)
 	var stock:Dictionary=world.inventory.carried.duplicate()
 	var wallet: int=world.inventory.settlement.served
-	# Take a native combat hit on outside snow, then re-enter through the south gate.
+	# Take a native combat hit on outside snow, then re-enter through the west gate, clear of the starter timber pickup.
 	world.player_invulnerability=0.
-	var gate: Node3D=world.gates[0]
-	world.actor.position=gate.global_position+Vector3.BACK*1.25
+	var gate: Node3D=world.encounters.raids.sites.gate("gate-west-civilian")
+	world.actor.position=gate.global_position+Vector3.LEFT*1.25
 	world.actor.position.y=0.
 	world.previous_dry_position=world.actor.position
 	world._player_hit(7)
@@ -53,7 +53,7 @@ func run() -> void:
 	check("Outdoor hits persist while the furnace burns inside",hurt==world.MAX_HP-7 and world.player_hp==hurt)
 	var start := root.get_visible_rect().size * Vector2(.25,.7)
 	var right: Vector3 = world.camera.global_basis.x
-	var heading := Vector2(Vector3.FORWARD.dot(right),Vector3.FORWARD.dot(right.cross(Vector3.UP)))
+	var heading := Vector2(Vector3.RIGHT.dot(right),Vector3.RIGHT.dot(right.cross(Vector3.UP)))
 	var touch := InputEventScreenTouch.new()
 	touch.index=1; touch.position=start; touch.pressed=true
 	world._input(touch)
@@ -62,7 +62,7 @@ func run() -> void:
 	world._input(drag)
 	for tick in 90:
 		await physics_frame
-		if world.actor.position.z < gate.global_position.z-.7:break
+		if world.actor.position.x > gate.global_position.x+.7:break
 	touch.pressed=false
 	world._input(touch)
 	check("Crossing the gate starts camp-wide hearth recovery",world.is_camp_healing())

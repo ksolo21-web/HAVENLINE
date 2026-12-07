@@ -11,6 +11,7 @@ var staged: = false
 var campaign: bool = false
 var build_order: Array = []
 var legacy_axes: = false
+var legacy_owl_contract := false
 var legacy_level2: = false
 var world_state: = {}
 var world_transform: Transform
@@ -338,6 +339,7 @@ func snapshot() -> Dictionary:
 	if staged:
 		state.version = SAVE_VERSION
 		state.legacy_level2 = legacy_level2
+		if legacy_owl_contract: state.legacy_owl_contract = true
 		state.legacy_prices = legacy_prices.duplicate()
 		state.build_order = build_order.duplicate()
 		state.legacy_axes = legacy_axes
@@ -456,7 +458,9 @@ func restore(data: Variant) -> bool:
 	var has_settlement: bool = current or data.get("version") == 4 or data.get("version") == 5
 	if old:
 		if data.size() != 5: return false
-	elif not staged or (version != 2 and version != 3 and not has_settlement) or data.size() != (12 if version >= 15 else (11 if current and version >= 7 else (10 if current else (9 if has_settlement else 8)))):
+	elif data.has("legacy_owl_contract") and (version < 18 or not is_same(data.legacy_owl_contract, true)):
+		return false
+	elif not staged or (version != 2 and version != 3 and not has_settlement) or data.size() - int(data.has("legacy_owl_contract")) != (12 if version >= 15 else (11 if current and version >= 7 else (10 if current else (9 if has_settlement else 8)))):
 		return false
 	for key in ["collected", "carried", "stored", "paid"]:
 		if not data.get(key) is Dictionary:
@@ -512,7 +516,8 @@ func restore(data: Variant) -> bool:
 			incoming[id] = {"stone": 0, "meat": 0}
 	# Pre-campaign v18 saves had exactly the original set of payment receipts.
 	# Keep their paid amounts and append only the newly introduced zero columns.
-	if campaign and incoming.size() == Progress.OFFERS.size() and incoming.has_all(Progress.OFFERS.keys()):
+	var migrating_original_offers := campaign and incoming.size() == Progress.OFFERS.size() and incoming.has_all(Progress.OFFERS.keys())
+	if migrating_original_offers:
 		for id in costs:
 			if incoming.has(id): continue
 			incoming[id] = {}
@@ -745,6 +750,7 @@ func restore(data: Variant) -> bool:
 		legacy_axes = old_axes
 		legacy_level2 = old_preview
 		world_state = {} if old else data.world.duplicate(true)
+		legacy_owl_contract = migrating_original_offers or data.get("legacy_owl_contract", false) == true
 		settlement = next_settlement.duplicate(true)
 		settlement.refinery.batches = refined
 

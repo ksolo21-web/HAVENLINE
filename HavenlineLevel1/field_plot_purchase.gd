@@ -61,7 +61,10 @@ func confirm() -> bool:
 			message = "Gem purchase was declined. Check the current price."
 			quote = {}
 		return false
-	if reply.get("offer_id") != offer_id or reply.get("gems") != quote.gems 			or reply.get("idempotency_key") != request.idempotency_key or not reply.get("receipt") is String 			or not world.inventory.record_confirmed_gem_plot(plot.receipt_id, reply.receipt):
+	if (reply.get("offer_id") != offer_id or reply.get("gems") != quote.gems
+			or reply.get("idempotency_key") != request.idempotency_key
+			or not reply.get("receipt") is String
+			or not world.inventory.record_confirmed_gem_plot(plot.receipt_id, reply.receipt)):
 		message = "The plot receipt couldn’t be verified."
 		return false
 	quote = {}

@@ -33,7 +33,8 @@ func refresh() -> void:
 	var owl_due := Crew.owl_due(journal)
 	plot.visible = world.camp_active and survivor_due > 0
 	# World 1 campaign pets are Level Cache rewards.
-	owl_plot.visible = world.camp_active and not world.inventory.campaign and owl_due > 0
+	var legacy_contract: bool = not world.inventory.campaign or world.inventory.legacy_owl_contract or journal.owl_meat > 0 or journal.owl_legacy
+	owl_plot.visible = world.camp_active and legacy_contract and owl_due > 0
 	plot.title.text = "Hire survivor again" if journal.rescued else "Rescue survivor"
 	owl_plot.title.text = "Befriend another owl" if Crew.ever_owned_owl(journal) and owl_due > 0 else "Befriend owl"
 	var owl_paid:=Crew.OWL_MEAT-owl_due

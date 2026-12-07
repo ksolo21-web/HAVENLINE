@@ -43,6 +43,8 @@ func record() -> void:
 
 func run() -> void:
  if not study.is_empty():DirAccess.make_dir_recursive_absolute(study.path_join("frames"))
+ if not preload("res://tests/qa_workshop_profile.gd").install_legacy_start(OS.get_cmdline_user_args(),[]):
+  quit(2);return
  field=load("res://field_opening.tscn").instantiate()
  root.add_child(field)
  await physics_frame

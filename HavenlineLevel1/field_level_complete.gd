@@ -54,6 +54,7 @@ func _unsafe() -> bool:
 	return world.reset_time > 0 or world.player_hp <= world.MAX_HP * 0.25 or world.encounters.raids.clock.phase in ["warning", "attack"]
 
 func milestone() -> bool:
+	if not active(): return false
 	return int(request.level) in [3, 7, 10, 20, 30, 40, 50] or grants.any(func(row): return row.get("kind") in ["chapter_chest", "pet", "pet_token"])
 
 func duration() -> float:
