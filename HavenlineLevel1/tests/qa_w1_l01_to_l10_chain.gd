@@ -320,6 +320,8 @@ func bill_paid(id: String,bill: Dictionary) -> bool:
 
 func pay(item: Dictionary, partial := false) -> void:
 	var id: String=game.Progress.Levels.by_ordinal(level).purchase_key(item.id)
+	var pad: Node3D = game.offer_floors.get(id)
+	var carry_to_plot := is_instance_valid(pad) and pad.has_meta(&"outside_camp_payment")
 	if id in game.Progress.LINES or id in game.Progress.ADDITIONAL_AXES:
 		game.opening_hud.camp_dock.choose(id)
 	var due: Dictionary=item.bill
@@ -330,7 +332,7 @@ func pay(item: Dictionary, partial := false) -> void:
 		var count := int(due[kind])-int(previous.get(kind,0))
 		if partial:count = mini(count,20 if level==5 else 1) if kind=="wood" else 0
 		expected[kind]=int(previous.get(kind,0))+count
-		if kind not in RAW: produce_goods(kind,count)
+		if kind not in RAW: produce_goods(kind,count,carry_to_plot)
 	# Production can consume ore and timber before the shipment takes off.
 	# Gather each raw payment after finishing the construction goods.
 	for kind: String in due:
@@ -419,8 +421,14 @@ func produce(raw: String, amount: int) -> void:
 				simulated+=quiet
 	require(int(game.inventory.hand_goods()[product])-before>=amount,"processed raw %s into %d carried %s"%[raw,amount,product])
 
-func produce_goods(product: String, amount: int) -> void:
+func produce_goods(product: String, amount: int, carry_to_plot := false) -> void:
 	produce("wood" if product=="planks" else "stone",maxi(0,amount-stock(product)))
+	if carry_to_plot:
+		if int(game.inventory.hand_goods()[product]) < amount:
+			var exchange = game.settlement_loop.exchange
+			place(exchange.pickup_position(product))
+			require(exchange.withdraw(product), "withdraw construction goods for the exterior plot")
+		return
 	if amount>0 and game.inventory.hand_goods()[product]>0:
 		place(game.depot.apron.global_position)
 		game.settlement_loop.exchange.visit(DT,"pad:"+game.carry.STOCK)

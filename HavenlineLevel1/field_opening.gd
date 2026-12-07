@@ -1757,6 +1757,8 @@ func _rebuild_campaign_pads() -> void:
 		field_env.add_child(mark)
 		var row := Progress.Levels.offer_definition(id)
 		mark.install_custom(field_env, id, Vector3(at.x, 0.0, at.y), row.title, row.bill.keys())
+		if not camp_layout.inside(at):
+			mark.set_meta(&"outside_camp_payment", true)
 		offer_floors[id] = mark
 		carry.define_receiver(id, mark)
 		mark.set_due(inventory, id, inventory.offer_open(id))

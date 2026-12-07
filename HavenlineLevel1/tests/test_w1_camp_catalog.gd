@@ -56,6 +56,14 @@ func check_geometry(level: int, plan: Dictionary, fence: PackedVector2Array) -> 
 		if slot.id == "logistics.meal_receiver":
 			expect(Catalog.fits_rect(fence, rect.grow(0.38)), "L%d receiver has its 0.38 m margin" % level)
 		sites[slot.id] = rect
+	var lap := Catalog.polygon(plan.lap)
+	for id: String in sites:
+		if id in ["intake.storehouse", "service.counter_w"]: continue
+		var rect: Rect2 = sites[id]
+		var outline := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+		for i in range(1, lap.size()):
+			expect(not rect.has_point(lap[i - 1]) and clearance(lap[i - 1], lap[i], outline) >= 0.309,
+				"L%d gather lap clears %s" % [level, id])
 	var axes := {}
 	for key: String in plan.spine:
 		var axis := Catalog.polygon(plan.spine[key])

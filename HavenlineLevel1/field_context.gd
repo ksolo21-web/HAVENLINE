@@ -213,7 +213,11 @@ func _candidates(world, feet: Vector3, rows: Array) -> void :
 		if distance > NEAR:
 			world.exit_required.erase(id)
 			if distance > NEAR + Director.RELEASE_MARGIN or director.current_identity != "build:pad:" + id: continue
-		if world.exit_required.has(id) or (world.camp_active and not inside): continue
+		if world.exit_required.has(id): continue
+		if world.camp_active:
+			var outside_pad: bool = anchor.has_meta(&"outside_camp_payment")
+			if inside == outside_pad: continue
+			if outside_pad and not world.field_env.travel_clear(feet, anchor.global_position, 0.1): continue
 		if id in [world.Progress.GARAGE, world.Progress.TRUCK] and not world._can_fund_vehicle_offer(id): continue
 		if anchor.is_visible_in_tree() and _bill_available(world, id):
 			_add(rows, "build", "pad:" + id, _edge(feet, anchor.global_position, distance), NEAR, _progress(world, id))

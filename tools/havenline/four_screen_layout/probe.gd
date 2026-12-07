@@ -122,8 +122,10 @@ func inspect(state: String) -> void:
 	report.states[state]={"viewport":box(vp),"ppi":ppi,"safe_rect_px":box(safe),"min_touch_px":48.0*ppi/160.0,
 		"reserved_px":reserved.map(func(r):return box(r)), "controls":rows}
 
-func check_camp_fit() -> void:
+func check_camp_fit(level: int) -> void:
 	var layout = field.camp_layout
+	var previous_level: int = field.field_env.camp_layout_level
+	field.field_env.camp_layout_level = level
 	layout.active = true
 	layout._fit_map()
 	var view: Camera3D = layout.map_camera
@@ -140,9 +142,13 @@ func check_camp_fit() -> void:
 			var at := Vector3(corner.x, height, corner.y)
 			fits = fits and safe.grow(1.0).has_point(view.unproject_position(at))
 	var can_pan: bool = layout.overview_pan_limit.length_squared() > 0.0
-	check("camp_fit", (fits or can_pan) and span_px + 1.0 >= minimum, "camp-fit envelope and actor scale")
-	report.camp_fit = {"fits": fits, "can_pan": can_pan, "actor_px": span_px, "min_px": minimum}
+	var flip_cover: bool = specs[device].panel == "flip7_cover"
+	var passes := (fits or (flip_cover and can_pan)) and (not flip_cover or span_px + 1.0 >= minimum)
+	check("camp_fit", passes, "L%d camp-fit envelope and actor scale" % level)
+	if not report.has("camp_fit"): report.camp_fit = {}
+	report.camp_fit[str(level)] = {"fits": fits, "can_pan": can_pan, "actor_px": span_px, "min_px": minimum}
 	layout.active = false
+	field.field_env.camp_layout_level = previous_level
 
 func plot_costs() -> void:
 	var costs := []
@@ -224,7 +230,7 @@ func run() -> void:
 	if specs[device].has("font_scale"):
 		check("text_overflow", hud.tutorial_skip.get_theme_font_size("font_size") == roundi(22 * specs[device].font_scale), "scaled SkipTutorial font")
 	inspect("opening")
-	check_camp_fit()
+	for level in [1, 10]: check_camp_fit(level)
 	plot_costs()
 	var image := root.get_texture().get_image()
 	check("safe_area",image.get_size()==root.size and image.save_png(output+"/opening.png")==OK,"native capture")
