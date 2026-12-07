@@ -771,7 +771,9 @@ func _step_drops(dt: float) -> void :
 		if t < 1.0 or reset_time > 0.0 or float(drop.age) < 0.3 + float(drop.get("rest", 0.0)): continue
 		var distance: = snow_truck.pickup_distance_squared(unit.position) if snow_truck.mounted else actor.position.distance_squared_to(unit.position)
 		var pickup_limit: = 1.05 if snow_truck.mounted else PICKUP_RADIUS
-		if distance > pickup_limit * pickup_limit: continue
+		if distance > pickup_limit * pickup_limit:
+			drop.erase("refused_since")
+			continue
 		if not snow_truck.mounted and simulation_time < float(drop.get("retry_at", -1.0)) and drop.get("refused", []) == _pickup_state(drop.kind): continue
 		if field_env.travel_clear(actor.position, unit.position, 0.06):
 			nearby.append({"token": token, "kind": drop.kind, "at": unit.position, "yaw": unit.global_rotation.y})
@@ -783,7 +785,8 @@ func _step_drops(dt: float) -> void :
 		return
 	var claimed: = carry.pickup_nearby(nearby)
 	for item: Dictionary in nearby:
-		if not claimed.has(item.token) and drops.has(item.token): _refuse_pickup(drops[item.token])
+		if not claimed.has(item.token) and drops.has(item.token) and item.has("refusal"):
+			_refuse_pickup(drops[item.token], item.refusal)
 	if claimed.is_empty(): return
 
 
@@ -802,9 +805,25 @@ const PICKUP_RETRY_SECONDS: = 0.25
 func _pickup_state(kind: String) -> Array:
 	return [actor.global_transform, field_env.wall_revision, carry.flights.size(), int(inventory.carried.get(kind, 0)), carry.cooldown > 0.0]
 
-func _refuse_pickup(drop: Dictionary) -> void :
+const PICKUP_REFUSAL_TEXT := {
+	"wall": "Can't reach that - walk around the fence",
+	"flight": "Hands full - wait a moment",
+}
+var next_pickup_caption := 0.0
+var last_flight_landing := -1
+
+func _refuse_pickup(drop: Dictionary, reason := "wall") -> void :
 	drop.refused = _pickup_state(drop.kind)
 	drop.retry_at = simulation_time + PICKUP_RETRY_SECONDS
+	if not drop.has("refused_since") or drop.get("refusal") != reason:
+		drop.refused_since = simulation_time
+		drop.refusal = reason
+	if not access.values.captions or simulation_time - float(drop.refused_since) <= 1.0 or simulation_time < next_pickup_caption: return
+	if last_flight_landing == Engine.get_physics_frames(): return
+	for flight in carry.flights:
+		if (1.0 - float(flight.t)) * float(flight.duration) <= get_physics_process_delta_time(): return
+	opening_hud.show_event_caption(PICKUP_REFUSAL_TEXT[reason])
+	next_pickup_caption = simulation_time + 8.0
 
 func _wolf_defeated(at: Vector3, wolf: FieldEnemy) -> void :
 	_event("defeat", at)
@@ -1168,6 +1187,7 @@ func _raw_landed(kind: String, destination: String, bundles: int, sequence: int)
 		if field_ready: _refresh_hud_field(opening_hud.nearby_threat)
 
 func _landed(kind: String, dest: String) -> void :
+	last_flight_landing = Engine.get_physics_frames()
 	if persist_blocked: return
 	match dest:
 		"carry":

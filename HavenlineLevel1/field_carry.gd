@@ -517,7 +517,9 @@ func pickup_nearby(candidates: Array) -> Array[String]:
 		if kind not in Inventory.KINDS or item.token.is_empty() or inventory.collected.has(item.token):
 			continue
 		var destination: = _place(HAND, kind, int(inventory.carried[kind]))
-		if not _clear_segment(item.at, destination, kind): continue
+		if not _clear_segment(item.at, destination, kind):
+			item.refusal = "wall"
+			continue
 		if not families.has(kind): families[kind] = []
 		families[kind].append(item)
 	var accepted: Array[String] = []
@@ -540,7 +542,10 @@ func pickup_nearby(candidates: Array) -> Array[String]:
 		var reserved: = Inventory.KINDS.size() - arrivals.size() - int(incoming.is_empty())
 		for offset in range(0, items.size(), group_size):
 			var visual: = _take_flight(kind) if flights.size() + reserved < MAX_ACTIVE_FLIGHTS else null
-			if not visual and incoming.is_empty(): continue
+			if not visual and incoming.is_empty():
+				for i in range(offset, mini(offset + group_size, items.size())):
+					items[i].refusal = "flight"
+				continue
 			var count: = 0
 			var first: Dictionary = items[offset]
 			for i in range(offset, mini(offset + group_size, items.size())):
