@@ -51,11 +51,10 @@ var planted_tread := -1
 var planted_at := Vector3.ZERO
 var brake_hip_offset := Vector3.ZERO
 var field_run_brake := false
-var brake_stance: Array[Transform3D] = []
+var brake_stance := {}
 var brake_stance_origin := Vector3.INF
-var brake_toes: Array[Transform3D] = []
-var brake_treads := PackedInt32Array([-1, -1])
-var brake_anchors := PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
+var brake_stance_yaw := 0.0
+var lock_brake_after_settle := false
 var neutral_ankles: Array[Transform3D] = []
 var boot_from: Array[Transform3D] = []
 var toe_from: Array[Transform3D] = []
@@ -535,16 +534,7 @@ func _play_steps(dt: float) -> void:
 		beat_time = minf(beat_duration, beat_time + dt)
 		return
 	if finish_run_brake:
-		brake_stance_origin = contact_world.actor.global_position
-		brake_stance = [_boot_world(0), _boot_world(1)]
-		brake_toes = [_toe_relative(0), _toe_relative(1)]
-		var points := _contacts()
-		brake_treads.fill(-1)
-		for index in points.size():
-			var side := int(Vector3(samples[index][0]).x < 0.0)
-			if brake_treads[side] < 0 or points[index].y < points[brake_treads[side]].y:
-				brake_treads[side] = index
-				brake_anchors[side] = points[index]
+		lock_brake_after_settle = true
 		special = ""
 		return
 	if last_beat:
@@ -570,16 +560,16 @@ func _play_steps(dt: float) -> void:
 	_brief_targets()
 
 
-func _hold_brake_stance() -> void:
-	for side in 2:
-		_place_boot(side, brake_stance[side], brake_toes[side], false)
-		var tread := brake_treads[side]
-		if tread < 0: continue
-		var boot := _boot_world(side)
-		var correction := brake_anchors[side] - _tread_point(tread)
-		if correction.length_squared() > .0000000001:
-			boot.origin += correction
-			_place_boot(side, boot, brake_toes[side], false)
+func _lock_brake_stance() -> void:
+	lock_brake_after_settle = false
+	brake_stance_origin = contact_world.actor.global_position
+	brake_stance_yaw = contact_world.actor.rotation.y
+	var joints: Array = [pelvis_index]
+	for chain: Array in leg_chains:
+		joints.append_array(chain)
+	for bone: int in joints:
+		brake_stance[bone] = [skeleton.get_bone_pose_position(bone),
+			skeleton.get_bone_pose_rotation(bone), skeleton.get_bone_pose_scale(bone)]
 
 func _release_last_foot(dt: float) -> void:
 	var live := _boot_world(bridge_side)
@@ -931,7 +921,13 @@ func _settle_support() -> void:
 	var dt := 1.0 / Engine.physics_ticks_per_second
 	var protected_step := procedural_steps_active
 	if not brake_stance.is_empty():
-		_hold_brake_stance()
+		# The mixer keeps sampling idle after touchdown. Preserve the loaded
+		# leg poses until the capsule moves, rather than re-solving held feet.
+		for bone: int in brake_stance:
+			var pose: Array = brake_stance[bone]
+			skeleton.set_bone_pose_position(bone, pose[0])
+			skeleton.set_bone_pose_rotation(bone, pose[1])
+			skeleton.set_bone_pose_scale(bone, pose[2])
 	elif authored_flat:
 		_settle_authored_contacts()
 	elif not special.is_empty():
@@ -949,8 +945,9 @@ func _settle_support() -> void:
 			if lift > .0005:
 				_adjust_leg(leg_chains[side], Vector3.UP * lift, 0.0)
 
-	for bone: int in sampled_scales:
-		skeleton.set_bone_pose_scale(bone, sampled_scales[bone])
+	if brake_stance.is_empty():
+		for bone: int in sampled_scales:
+			skeleton.set_bone_pose_scale(bone, sampled_scales[bone])
 
 	if protected_step:
 		var heights := _heights()
@@ -970,6 +967,8 @@ func _settle_support() -> void:
 			elif lifted[side] and heights[side] <= ground + .008:
 				lifted[side] = false
 				support_step_serial += 1
+	if lock_brake_after_settle:
+		_lock_brake_stance()
 
 
 var slide_body: Callable
@@ -988,6 +987,7 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 	travel_speed = requested
 	if not brake_stance.is_empty() and (
 		requested > 0.0 or start.distance_squared_to(brake_stance_origin) > .000625
+		or absf(angle_difference(brake_stance_yaw, body.rotation.y)) > .001
 		or not ground_grade.is_zero_approx()
 	):
 		brake_stance.clear()

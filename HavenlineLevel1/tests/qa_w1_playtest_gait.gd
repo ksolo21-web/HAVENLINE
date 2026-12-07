@@ -128,6 +128,10 @@ func brake(field) -> Dictionary:
 	var last_positions: Array[Transform3D] = [motor._boot_world(0), motor._boot_world(1)]
 	var traveled := Vector2.ZERO
 	var creep := 0.0
+	var stop_tread := -1
+	var stop_anchor := Vector3.ZERO
+	var held_treads := PackedInt32Array([-1, -1])
+	var held_anchors := PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
 	for tick in 90:
 		await drive(field, Vector2.ZERO)
 		var boots: Array[Transform3D] = [motor._boot_world(0), motor._boot_world(1)]
@@ -136,19 +140,26 @@ func brake(field) -> Dictionary:
 				var delta := last_positions[side].origin.distance_to(boots[side].origin)
 				if delta >= CREEP_RESOLUTION_M: last_motion = tick
 				traveled[side] += delta
-			if motor.planted_tread >= 0:
-				var tread: Vector3 = motor._contacts()[motor.planted_tread]
-				var drift: float = (tread - motor.planted_at).slide(Vector3.UP).length()
+			if stop_tread >= 0 and motor.planted_tread == stop_tread:
+				var tread: Vector3 = motor._contacts()[stop_tread]
+				var drift := (tread - stop_anchor).slide(Vector3.UP).length()
 				creep = maxf(creep, drift)
 			if "brake_stance" in motor and not motor.brake_stance.is_empty():
+				var points: PackedVector3Array = motor._contacts()
+				if held_treads[0] < 0:
+					for vertex in points.size():
+						var side := int(Vector3(motor.samples[vertex][0]).x < 0.0)
+						if held_treads[side] < 0 or points[vertex].y < held_anchors[side].y:
+							held_treads[side] = vertex
+							held_anchors[side] = points[vertex]
 				for side in 2:
-					var vertex: int = motor.brake_treads[side]
-					if vertex < 0: continue
-					var drift: Vector3 = motor._tread_point(vertex) - motor.brake_anchors[side]
+					var drift := points[held_treads[side]] - held_anchors[side]
 					creep = maxf(creep, drift.slide(Vector3.UP).length())
 		elif field.actor.velocity.length_squared() < 0.000001:
 			stop_tick = tick
 			last_motion = tick
+			stop_tread = motor.planted_tread
+			if stop_tread >= 0: stop_anchor = motor._contacts()[stop_tread]
 		last_positions = boots
 	return {"capsule_stop_tick":stop_tick, "settle_s":(last_motion-stop_tick)*DT,
 		"support_travel_m":traveled[motor.support], "trailing_travel_m":traveled[1-motor.support],
