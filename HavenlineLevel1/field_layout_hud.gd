@@ -86,7 +86,9 @@ func sync() -> void:
 	var target: float=host.opening_hud.min_touch_canvas()
 	launcher.size=Vector2(maxf(93.,target),maxf(50.,target))
 	var continued:bool = host.opening_hud.level_continue and host.opening_hud.level_continue.visible
-	launcher.position=Vector2(safe.end.x-launcher.size.x,safe.end.y-(225. if continued else 131.))
+	launcher.position = Vector2(safe.end.x-launcher.size.x, safe.end.y-131.)
+	if continued and launcher.get_rect().intersects(host.opening_hud.level_continue.get_rect()):
+		launcher.position.y = host.opening_hud.level_continue.position.y - launcher.size.y - 9.0
 	for node in [done,rail,caption,tray,hint]: node.visible=active
 	var selected:bool=active and not layout.chosen.is_empty()
 	back.visible=selected

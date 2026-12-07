@@ -217,6 +217,24 @@ func run() -> void:
 		hud.camp_dock.dismiss(false)
 	# Isolate input/resize from unrelated simulation clocks while rendering stays live.
 	field.set_physics_process(false)
+	hud.level_continue.show()
+	var original_stick: bool = field.access.values.right_stick
+	for right_stick in [false,true]:
+		field.access.values.right_stick = right_stick
+		hud.reflow()
+		await settle()
+		var state := "level-complete-" + ("right" if right_stick else "left")
+		inspect(state)
+		var button: Rect2 = hud.level_continue.get_global_rect()
+		var stick = hud.thumbstick
+		var radius: float = stick.EDGE_MARGIN * stick.scale.x
+		var stick_rect := Rect2(stick.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+		check("safe_area", stick.is_visible_in_tree() and not button.intersects(stick_rect), state+"/movement")
+		for control: Control in hud.camp_dock.tabs.values() + [hud.camp_dock.build]:
+			check("safe_area", not button.intersects(control.get_global_rect()), state+"/"+control.name)
+	field.access.values.right_stick = original_stick
+	hud.level_continue.hide()
+	hud.reflow()
 	for mode in ["movement","modal","pinch"]:
 		await transition(mode,specs[device].to)
 		await transition(mode,device)

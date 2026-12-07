@@ -591,7 +591,7 @@ func _ready() -> void :
 	camp_dock.configure(get_parent().get_parent(), self)
 	level_continue = _button()
 	level_continue.name = "ContinueToLevel2"
-	level_continue.text = "Preview Level 2  ›"
+	level_continue.text = "Continue to Level 2"
 	_action(level_continue, Color("#94551e"), AMBER, Color("#fff0cd"))
 	reflow()
 
@@ -980,7 +980,10 @@ func reflow() -> void :
 	var touch_goal: = min_touch_canvas()
 	level_continue.size = Vector2(maxf(187.0, touch_goal), maxf(82.0, touch_goal))
 	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
-	level_continue.position = safe.end - Vector2(level_continue.size.x, maxf(167.0, dock_height + level_continue.size.y + 9.0))
+	var continue_pane := dock_pane(hud_pane(safe, true))
+	level_continue.position = Vector2(
+		continue_pane.get_center().x - level_continue.size.x * 0.5,
+		continue_pane.end.y - dock_height - level_continue.size.y - 9.0)
 	if is_instance_valid(quality):
 		_place_quality(safe)
 	if is_instance_valid(camp_dock): camp_dock.reflow()
