@@ -288,6 +288,7 @@ func stock(kind: String) -> int:
 func pad_tick() -> void:
 	game._step_receivers()
 	game.carry.advance(DT)
+	game.settlement_loop.exchange.advance(DT)
 	if game.reveal_countdown >= 0:
 		game.reveal_countdown -= DT
 		if game.reveal_countdown <= 0:
@@ -321,7 +322,7 @@ func bill_paid(id: String,bill: Dictionary) -> bool:
 func pay(item: Dictionary, partial := false) -> void:
 	var id: String=game.Progress.Levels.by_ordinal(level).purchase_key(item.id)
 	var pad: Node3D = game.offer_floors.get(id)
-	var carry_to_plot := is_instance_valid(pad) and pad.has_meta(&"outside_camp_payment")
+	var carry_to_plot: bool = is_instance_valid(pad) and pad.get_meta(&"outside_camp_payment", false)
 	if id in game.Progress.LINES or id in game.Progress.ADDITIONAL_AXES:
 		game.opening_hud.camp_dock.choose(id)
 	var due: Dictionary=item.bill

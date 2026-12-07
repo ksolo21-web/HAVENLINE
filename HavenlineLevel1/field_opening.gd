@@ -1492,6 +1492,7 @@ func _sync_camp_plan(animate: bool) -> void:
 	var stage: int = inventory.world_transform.perimeter_stage() if camp_active else 0
 	field_env.set_perimeter(stage, animate and not access.values.reduced_motion)
 	camp_layout.apply_defaults()
+	_sync_core_pads()
 	if not showing_plot:
 		_sync_shore_dressing()
 	trial_camera.play_span = CampCatalog.play_span(field_env.camp_plan())
@@ -1572,12 +1573,19 @@ func _sync_core_pads() -> void:
 		if not is_instance_valid(mark): continue
 		var slot := CampCatalog.slot(CampCatalog.plan(campaign_layout_level), id)
 		if slot.is_empty(): continue
-		var at := CampCatalog.point(slot.xz) + Vector2(0.0, float(slot.size[1]) * 0.5 + 0.87)
-		if not camp_layout.inside(at):
-			var edge := CampCatalog.nearest_edge(field_env.camp_fence, at)
-			at = edge.move_toward(at, 0.8)
+		var size := CampCatalog.point(slot.size)
+		var approach := Vector2(-size.x * 0.5 - 0.87, 0.0) if id == "watchtower" else Vector2(0.0, size.y * 0.5 + 0.87)
+		var at := CampCatalog.point(slot.xz) + approach
+		at = _campaign_payment_position(at)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
+
+func _campaign_payment_position(at: Vector2) -> Vector2:
+	if camp_layout.inside(at): return at
+	var edge := CampCatalog.nearest_edge(field_env.camp_fence, at)
+	# Keep the player and a carried parcel clear of the wall during a payment.
+	return edge + edge.direction_to(at) * 1.25 if edge.distance_to(at) < 1.25 else at
 
 func prepare_next_camp() -> void:
 	var next := int(inventory.settlement.level) + 1
@@ -1747,18 +1755,12 @@ func _rebuild_campaign_pads() -> void:
 			continue
 		var offer: Dictionary = projects[id]
 		var at := CampCatalog.point(offer.xz)
-		if not inventory.complete(id) and not camp_layout.inside(at):
-			var edge := CampCatalog.nearest_edge(field_env.camp_fence, at)
-			# A pack can sit behind the player at the pad. Keep both the
-			# standing position and the parcel hop clear of the palisade.
-			if edge.distance_to(at) < 1.25:
-				at = edge + edge.direction_to(at) * 1.25
+		if not inventory.complete(id): at = _campaign_payment_position(at)
 		var mark := OfferFloor.new()
 		field_env.add_child(mark)
 		var row := Progress.Levels.offer_definition(id)
 		mark.install_custom(field_env, id, Vector3(at.x, 0.0, at.y), row.title, row.bill.keys())
-		if not camp_layout.inside(at):
-			mark.set_meta(&"outside_camp_payment", true)
+		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		offer_floors[id] = mark
 		carry.define_receiver(id, mark)
 		mark.set_due(inventory, id, inventory.offer_open(id))
