@@ -52,7 +52,10 @@ func run() -> void:
 		for i in tread.size():
 			if tread[i].y < .005 and next[i].y < .005: slip = maxf(slip,tread[i].distance_to(next[i])/DT)
 		print("running=",moving," reversal_s=",duration," initial_deg=",rad_to_deg(first)," max_deg=",rad_to_deg(peak)," settled_sole_m_s=",slip)
-		if moving: print("upper-arm ranges in degrees: sagittal=",rad_to_deg(sagittal.y-sagittal.x)," frontal=",rad_to_deg(frontal.y-frontal.x))
+		if moving:
+			print("upper-arm ranges in degrees: sagittal=",rad_to_deg(sagittal.y-sagittal.x)," frontal=",rad_to_deg(frontal.y-frontal.x))
+			ok = ok and sagittal.y-sagittal.x > frontal.y-frontal.x
+		ok = ok and slip < 0.01
 		ok = ok and first < peak*.75 and duration >= (.5 if moving else .35)
 	await Session.drain_field_audio(self,field)
 	field.queue_free()
