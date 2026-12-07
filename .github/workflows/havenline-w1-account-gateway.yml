@@ -1,0 +1,60 @@
+name: Havenline W1 account gateway
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - ".github/workflows/havenline-w1-account-gateway.yml"
+      - "HavenlineLevel1/tests/data/w1_level_complete_grants.json"
+      - "HavenlineLevel1/field_camp_catalog.gd"
+      - "HavenlineLevel1/levels/data/w1_l*.json"
+      - "Data/levels/world1_l*.json"
+
+permissions:
+  contents: read
+
+jobs:
+  gateway:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432/tcp
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            supabase
+            Data/levels
+            HavenlineLevel1/levels/data
+            HavenlineLevel1/tests/data
+            HavenlineLevel1/field_camp_catalog.gd
+      - name: Test the Edge authorization boundary
+        run: |
+          work="$(mktemp -d)"
+          curl -fsSL 'https://registry.npmjs.org/@deno/linux-x64-glibc/-/linux-x64-glibc-2.5.6.tgz' -o "$work/deno.tgz"
+          echo "c966a610a3b773728826074d6d34a78b552f42b72de97027bac88d86167fbfe0  $work/deno.tgz" | sha256sum -c -
+          tar -xzf "$work/deno.tgz" -C "$work"
+          "$work/package/deno" fmt --check supabase/functions/w1-account-gateway
+          "$work/package/deno" lint supabase/functions/w1-account-gateway
+          "$work/package/deno" check supabase/functions/w1-account-gateway/index.ts
+          "$work/package/deno" test supabase/functions/w1-account-gateway
+      - name: Test transactions and dormant source catalogs in disposable PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          PGUSER: postgres
+        run: |
+          python3 supabase/generate_w1_gateway_catalog.py --check
+          createdb w1_gateway_fixture
+          createdb w1_catalog_fixture
+          PGDATABASE=w1_gateway_fixture psql -X -v ON_ERROR_STOP=1 -f supabase/tests/w1_gateway.sql
+          PGDATABASE=w1_gateway_fixture python3 supabase/tests/w1_gateway_race.py
+          PGDATABASE=w1_catalog_fixture psql -X -v ON_ERROR_STOP=1 -f supabase/tests/w1_catalog_seed.sql
