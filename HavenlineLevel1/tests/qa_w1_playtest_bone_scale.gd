@@ -20,15 +20,7 @@ func run() -> void:
 	for bone in skeleton.get_bone_count():
 		rest.append(skeleton.get_bone_global_rest(bone).basis)
 	var fail := ""
-	var guarding := true
-	for bone_name in ["Spine", "Chest", "Neck", "Head"]:
-		var bone := skeleton.find_bone(bone_name)
-		guarding = guarding and bone >= 0
-		if bone < 0: continue
-		var authored := skeleton.get_bone_rest(bone).basis.get_scale()
-		skeleton.set_bone_pose_scale(bone, authored * Vector3(.9, 1.1, 1.0))
-		field.gait_motor._settle_support()
-		guarding = guarding and skeleton.get_bone_pose_scale(bone).is_equal_approx(authored)
+
 	for tick in ticks:
 		var phase := tick % 300
 		if phase == 0:
@@ -55,6 +47,15 @@ func run() -> void:
 				fail = "bone=%s tick=%d action=%s phase=%d" % [skeleton.get_bone_name(bone),tick,field.character_motion.action,phase]
 				break
 		if not fail.is_empty(): break
+	var guarding := true
+	for bone_name in ["Spine", "Chest", "Neck", "Head"]:
+		var bone := skeleton.find_bone(bone_name)
+		guarding = guarding and bone >= 0
+		if bone < 0: continue
+		var authored := skeleton.get_bone_rest(bone).basis.get_scale()
+		skeleton.set_bone_pose_scale(bone, authored * Vector3(.9, 1.1, 1.0))
+		field.gait_motor._settle_support()
+		guarding = guarding and skeleton.get_bone_pose_scale(bone).is_equal_approx(authored)
 	print("C1 bones=",rest.size()," requested ticks=",ticks," min scale=",smallest," max scale=",worst," max shear cosine=",shear," max relative determinant=",max_det," guard recovered=",guarding," failure=",fail)
 	await Session.drain_field_audio(self,field)
 	field.queue_free()
