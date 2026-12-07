@@ -63,8 +63,12 @@ func run() -> void:
 	for frame in 6: await physics_frame
 	expect(world.field_ready and not world.persist_blocked, "Field scene opens with a new profile")
 	var environment = world.field_env
+	var inventory = world.inventory
 	world.set_physics_process(false)
-	environment.set_perimeter(1, false)
+	var hearth_cost: int = inventory.costs["center_hearth"].wood
+	inventory.carried.wood = hearth_cost
+	expect(inventory.payment("center_hearth", "wood", false, hearth_cost), "Hearth uses the normal payment path")
+	world._apply_hearth(true, false)
 	expect(environment.is_inside_camp(Vector3(0.8, 0.0, -0.3)), "Hearth is inside the authored fence")
 	expect(not environment.is_inside_camp(Vector3(5.0, 0.0, -5.0)), "AABB corner stays outside the irregular fence")
 	expect(is_equal_approx(world.camera.size, 8.0), "Playable L1 camera uses the plan")
@@ -72,6 +76,25 @@ func run() -> void:
 	expect(not environment.travel_clear(Vector3(4.0, 0.0, 4.0), Vector3(4.0, 0.0, 7.0), 0.3),
 		"Angled palisade blocks travel")
 	expect(world.counter.CAPACITY == 8, "Civilian queue reserves eight slots")
+	expect(environment.palisades.multimesh.mesh.get_surface_count() == 1,
+		"Palisade is one batched material")
+
+	inventory.settlement.level = 2
+	expect(Catalog.extent_level(inventory) == 1, "Entering L2 alone does not open the east wing")
+	expect(not environment.is_inside_camp(Vector3(9, 0, 4)), "Unbought east wing stays outside")
+	inventory.paid["quarry_drill"] = inventory.costs["quarry_drill"].duplicate()
+	var presentation := {}
+	environment.perimeter_changed.connect(func():
+		presentation["floor_exists"] = environment.is_inside_camp(Vector3(9, 0, 4))
+		presentation["drill_visible"] = world.processors.machines.stone.visible, CONNECT_ONE_SHOT)
+	world._refresh_field()
+	expect(presentation.get("floor_exists", false) and not presentation.get("drill_visible", true),
+		"Confirmation commits the expanded floor before showing the drill")
+	expect(world.processors.machines.stone.visible, "Paid drill is presented after floor")
+	var at: Vector2 = world.camp_layout.center("quarry_drill")
+	expect(not world.camp_layout.relocate("quarry_drill", Vector2(0, environment.south_gate_z())),
+		"Relocate rejects the south gate")
+	expect(world.camp_layout.center("quarry_drill") == at, "Rejected relocation preserves the current snap")
 	await Session.drain_field_audio(self, world)
 	world.queue_free()
 	for frame in 4: await process_frame
