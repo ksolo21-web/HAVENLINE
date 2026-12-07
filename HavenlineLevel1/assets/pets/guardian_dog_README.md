@@ -1,0 +1,24 @@
+# Guardian dog (v4f)
+
+`res://assets/pets/guardian_dog.glb` is the rigged and animated Guardian Dog for Forge to import. When the project root is `HavenlineLevel1/`, this is `res://assets/pets/guardian_dog.glb`. Godot generates the `.import` file on first import, and none is committed here.
+
+## Provenance
+- Mesh: Meshy image-to-3D task `01a25099-a358-7475-bc06-446bebcd93fe` (v4). The earlier v3 mesh was task `01a2505f`.
+- Credits: 60 Meshy credits in total for v3 and v4. Rigging and animation cost 0 credits because they were hand-keyed in Blender (33-bone armature, procedural keys with hind-leg IK, baked to the clips below).
+- This file is version v4f: the v4e polish plus about 6–7 mm of natural hind-knee splay on the run tuck. Walk, idle and bite are identical to v4e.
+
+## Clips
+| Clip | Length | Loops | Notes |
+|---|---|---|---|
+| `run_loop` | 0.433 s (13 frames at 30 fps) | yes | In place. Authored for 5.0 m/s. Planted paws are locked with no slip. |
+| `walk_loop` | 0.800 s | yes | In place. Authored for 0.75 m/s. |
+| `idle_loop` | 6.000 s | yes | Standing idle. |
+| `bite_lunge` | 1.333 s | no | One-shot lunge and bite. |
+
+Godot 4.7.2 imports all four as animations on one `AnimationPlayer` (the names are `run_loop`, `walk_loop`, `idle_loop` and `bite_lunge`).
+
+## Specs
+- Size: 1.45 m nose to tail.
+- Rig: 33 bones, one skin, 5 surfaces.
+- Triangles: 18,554.
+- The run is in place. **Set the in-game run speed to 5.0 m/s** so the paws plant without sliding. The walk is authored for 0.75 m/s.
