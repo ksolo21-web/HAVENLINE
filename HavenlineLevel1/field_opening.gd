@@ -1036,6 +1036,7 @@ func _physics_process(dt: float) -> void :
 	forest.advance(dt, true)
 	var last_turn: int = character_kit.turn_id
 	if reset_time > 0:
+		character_motion.cancel()
 		camp_entry_until = -1.0
 		opening_hud.set_camp_entry(false)
 		fuel_salvage.cancel()

@@ -1080,7 +1080,10 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		gait_tree.set("parameters/transfer_speed/scale", scale_rate)
 	if top_speed == MAX_SPEED:
 		var steer_rate := angle_difference(body.rotation.y, next_heading) / maxf(dt, .00001)
-		var lean_target := deg_to_rad(RUN_LEAN_DEGREES) * clampf(steer_rate / RUN_REDIRECT_RATE, -1., 1.) * smoothstep(1.4, 5., speed)
+		var leaning_into_run := run_redirect_rate > 0.0
+		var lean_limit := RUN_LEAN_DEGREES if leaning_into_run else 5.0
+		var lean_reference := RUN_REDIRECT_RATE if leaning_into_run else redirect_rate
+		var lean_target := deg_to_rad(lean_limit) * clampf(steer_rate / lean_reference, -1.0, 1.0) * smoothstep(1.4, 5.0, speed)
 		field_turn_lean = lerpf(field_turn_lean, lean_target, 1. - exp(-15. * dt))
 	body.rotation.y = next_heading
 	body.velocity = forward * speed

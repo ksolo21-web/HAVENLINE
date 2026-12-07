@@ -182,7 +182,7 @@ func run() -> void:
 	var ok: bool = absf(arms.wrist_offset_m - .258) <= .04 and absf(arms.maximum_arm_spread_deg - 18.0) <= 3.0
 	ok = ok and is_finite(arms.coat_clearance_m) and arms.coat_clearance_m > 0.0
 	ok = ok and stop.capsule_stop_tick >= 0 and stop.settle_s <= .30 and maxf(stop.support_travel_m, stop.trailing_travel_m) <= .25
-	ok = ok and stop.planted_creep_mm < CREEP_RESOLUTION_M * 1000.0
+	ok = ok and stop.planted_creep_mm < .05
 	ok = ok and not pivot.is_empty() and not turn.is_empty()
 	ok = ok and turn.get("peak_rad_s", INF) <= 5.51 and turn.get("first_rad_s", INF) < turn.get("peak_rad_s", 0.0) * .75
 	await Session.drain_field_audio(self,field)
