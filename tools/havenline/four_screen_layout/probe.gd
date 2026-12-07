@@ -227,6 +227,8 @@ func run() -> void:
 		await settle()
 		var state := "level-complete-" + ("right" if right_stick else "left")
 		inspect(state)
+		var complete_view := root.get_texture().get_image()
+		check("safe_area", complete_view.save_png(output+"/"+state+".png") == OK, state+"/capture")
 		var button: Rect2 = hud.level_continue.get_global_rect()
 		var stick = hud.thumbstick
 		var radius: float = stick.EDGE_MARGIN * stick.scale.x
