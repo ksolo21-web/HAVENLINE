@@ -55,6 +55,11 @@ func run() -> void:
 					if bank.phase == "seated": failures.append("early regrow")
 					field.lifecycle.advance(0.01)
 					if bank.phase != "seated": failures.append("missing regrow")
+	# A selected bank with no accepted strike must never report "Mining stone".
+	field.context.descriptor = {"kind":"gather","id":"test-bank","state":"blocked_range"}
+	field.simulation_time += 2.0
+	if field.context.feedback(field) != "Move closer to mine stone":
+		failures.append("no range guidance for the selected bank")
 	for reason in failures: printerr(reason)
 	await Session.drain_field_audio(self,field)
 	field.queue_free()
