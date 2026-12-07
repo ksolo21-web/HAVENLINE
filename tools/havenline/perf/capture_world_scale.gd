@@ -122,7 +122,7 @@ func run() -> void:
 	for tick in 4: await physics_frame
 	evidence["walker_clearance"] = walk_clearance()
 	if candidate and "camp_fence" in game.field_env:
-		for goal: String in ["storehouse", "gate-south", "kitchen feed", "saw feed", "gate-west-civilian"]:
+		for goal: String in ["storehouse", "gate-south", "kitchen feed", "saw feed", "stone feed", "gate-west-civilian"]:
 			check(evidence.walker_clearance.goals[goal].passes, "the 1.40 m storehouse walk reaches " + goal)
 	if "--scale-candidate" in args or "--compare-cutaway" in args:
 		var reference := {}
@@ -621,6 +621,14 @@ func walk_clearance() -> Dictionary:
 		"counter": game.counter.service_point.global_position,
 		"storehouse": game.depot.apron.global_position,
 	}
+	# Before the east wing opens, the stone handoff is in the storehouse aisle.
+	var stone_shelf := Vector3.ZERO
+	var uses_stone_bay: bool = "camp_fence" in game.field_env and not game.inventory.is_machine_owned("stone")
+	if uses_stone_bay:
+		stone_shelf = game.settlement_loop.exchange.pickup_position("stone")
+		var aisle: Vector3 = game.depot.house.to_local(stone_shelf)
+		aisle.x *= 0.5  # Stand between the stone shelf face and the aisle center.
+		goals["stone feed"] = game.depot.house.to_global(aisle)
 	var inward := {"gate-south": Vector3.FORWARD, "gate-west-civilian": Vector3.RIGHT, "gate-east": Vector3.LEFT}
 	for gate in game.gates:
 		if gate.active:
@@ -673,6 +681,10 @@ func walk_clearance() -> Dictionary:
 		var nearest := INF
 		for cell in reachable:
 			var point: Vector3 = free[cell]
+			if name == "stone feed" and uses_stone_bay:
+				if not game.depot.at_loading_area(point) or not game.depot.house.on_walkable_aisle(point, capsule.radius):
+					continue
+				if point.distance_to(stone_shelf) >= game.Reach.NEAR: continue
 			nearest = minf(nearest, point.distance_to(goals[name]))
 		result[name] = {"passes": nearest <= .32, "approach_error_m": snappedf(nearest, .001) if is_finite(nearest) else null}
 	return {"diameter_m": 1.40, "grid_pitch_m": STEP, "goals": result}
@@ -730,6 +742,12 @@ func belt_clearance() -> Dictionary:
 	var drill_approach := PackedVector3Array([
 		Vector3(1.72, 0, 1.80), Vector3(-5.25, 0, 1.80), Vector3(-5.25, 0, 1.25), Vector3(-8.40, 0, 1.25)])
 	var drill_passes := true
+	if "camp_fence" in game.field_env:
+		var feed: Vector3 = game.processors.apron_position("stone")
+		var court := Vector3(1.72, 0, 1.80)
+		var east_aisle := feed + Vector3.RIGHT * 4.0
+		drill_approach = PackedVector3Array([court, Vector3(east_aisle.x, 0, court.z), east_aisle, feed])
+		drill_passes = game.processors.at_station(feed) == "stone"
 	for i in range(1, drill_approach.size()):
 		var from := drill_approach[i - 1]
 		var to := drill_approach[i]
