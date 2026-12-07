@@ -119,8 +119,9 @@ func create_opening_hud() -> OpeningHUD:
 	return preload("res://field_hud.gd").new()
 
 func set_player_character(number: int) -> bool:
+	var switched := number != player_character()
 	if not field_ready or not player_wardrobe.choose(number): return false
-	character_kit.rest()
+	if switched: character_kit.rest()
 	context.reset()
 	fuel_salvage.cancel()
 	roster_action.reset(self)
