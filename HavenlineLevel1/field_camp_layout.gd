@@ -9,8 +9,9 @@ const Rules = preload("res://field_progression.gd")
 const LayoutHUD = preload("res://field_layout_hud.gd")
 const NAMES := {"center_hearth":"Furnace","storage_wood":"Storehouse","camp_cooker":"Cooker",
 	"saw_bench":"Saw bench","quarry_drill":"Quarry drill","watchtower":"Watchtower","north_counter":"Customer counter"}
-const HEIGHT := {"center_hearth":1.70,"storage_wood":3.20,"camp_cooker":1.85,
+const HEIGHT := {"center_hearth":1.70,"storage_wood":5.09,"camp_cooker":1.85,
 	"saw_bench":1.65,"quarry_drill":2.55,"watchtower":3.25,"north_counter":1.44}
+const STARTER_STOREHOUSE_HEIGHT := 3.20
 const CLEARANCE := .33
 const VEHICLE_WALK_STEP := .32
 const COUNTER := "north_counter"
@@ -142,6 +143,13 @@ func placement_footprint(id: String, at: Vector2) -> Rect2:
 		var size := Catalog.point(slot.size)
 		return Rect2(at - size * 0.5, size)
 	return footprint(id, at)
+
+func building_height(id: String) -> float:
+	if id == "storage_wood":
+		var slot := Catalog.slot(world.field_env.camp_plan(), id)
+		if slot.get("form") != "storehouse_t2":
+			return STARTER_STOREHOUSE_HEIGHT
+	return HEIGHT[id]
 
 func footprint_outline(id:String, at:Vector2) -> PackedVector2Array:
 	if id!=Rules.HEARTH: return corners(footprint(id,at))
@@ -648,8 +656,8 @@ func select(at:Vector2) -> bool:
 	var nearest := INF
 	for id:String in NAMES:
 		if not owned(id): continue
-		var rect := footprint(id,center(id))
-		var volume := AABB(on_ground(rect.position),Vector3(rect.size.x,HEIGHT[id],rect.size.y))
+		var rect := placement_footprint(id, center(id))
+		var volume := AABB(on_ground(rect.position), Vector3(rect.size.x, building_height(id), rect.size.y))
 		var hit:Variant = volume.intersects_ray(ray,dir)
 		if hit!=null and ray.distance_squared_to(hit)<nearest:
 			picked = id

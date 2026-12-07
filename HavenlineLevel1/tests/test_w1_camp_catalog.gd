@@ -67,7 +67,20 @@ func check_geometry(level: int, plan: Dictionary, fence: PackedVector2Array) -> 
 	var axes := {}
 	for key: String in plan.spine:
 		var axis := Catalog.polygon(plan.spine[key])
-		expect(axis.size() in [3, 4], "L%d %s uses two or three segments" % [level, key])
+		var t2_supply := level in range(10, 20) and key in ["saw", "drill"]
+		if t2_supply:
+			var house: Rect2 = sites["intake.storehouse"]
+			var mouth_z := house.get_center().y - (1.70 if key == "drill" else 0.0)
+			expect(axis[0].is_equal_approx(Vector2(house.end.x, mouth_z))
+				and is_equal_approx(axis[1].y, mouth_z) and axis[1].x > axis[0].x,
+				"L%d %s leaves its east mouth square to the Storehouse T2 wall" % [level, key])
+			expect(axis.size() == (5 if key == "saw" else 3), "L%d %s has its authored T2 mouth and approach" % [level, key])
+			expect(is_equal_approx(Catalog.path_length(axis), 7.0 if key == "saw" else 8.05),
+				"L%d %s matches its approved T2 run length" % [level, key])
+			for i in range(1, axis.size()):
+				expect(axis[i].x >= house.end.x + 0.31, "L%d %s stays beyond the T2 mouth after leaving its wall" % [level, key])
+		else:
+			expect(axis.size() in [3, 4], "L%d %s uses two or three segments" % [level, key])
 		for i in range(1, axis.size()):
 			var a := axis[i - 1]
 			var b := axis[i]

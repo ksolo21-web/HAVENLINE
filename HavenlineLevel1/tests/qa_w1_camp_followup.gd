@@ -3,6 +3,7 @@ extends SceneTree
 const Scene := preload("res://field_opening.tscn")
 const Session := preload("res://tests/lifecycle_test_profile.gd")
 const Transport := preload("res://tests/support/level_complete_session.gd")
+const Catalog := preload("res://field_camp_catalog.gd")
 const L2_PLOT := "L2_project_1"
 
 class PlotBackend extends Transport.Backend:
@@ -19,6 +20,7 @@ class PlotBackend extends Transport.Backend:
 
 var world
 var failures := PackedStringArray()
+var measurements := {}
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -30,6 +32,7 @@ func check(condition: bool, label: String) -> void:
 
 func fence_with_gems() -> void:
 	var book = world.inventory
+	check(is_equal_approx(world.camp_layout.building_height("storage_wood"), 3.20), "L1 keeps the starter storehouse pick height")
 	var loop = world.settlement_loop
 	var sequence = loop.completion
 	var level = loop.Rules.Levels.by_ordinal(2)
@@ -80,6 +83,31 @@ func fence_with_gems() -> void:
 	world._sync_camp_plan(false)
 	check(world.camp_layout.placement_footprint("storage_wood", Vector2.ZERO).size == Vector2(5.0, 4.5), "L10 reserves the chapter storehouse footprint")
 
+func t2_supply() -> void:
+	check(is_equal_approx(world.camp_layout.building_height("storage_wood"), 5.09), "T2 uses its authored pick height")
+	var network = world.settlement_loop.conveyors.network
+	var lanes := ["meal", "wood", "planks", "stone", "blocks"]
+	var installed: Dictionary = network._catalog_plan(lanes)
+	var routes: Dictionary = network.rebuild(lanes)
+	check(installed.reasons.is_empty() and installed.physical.size() == 3,
+		"L10 fits all three physical belts without obstructions or crossings")
+	var total := 0.0
+	for lane: String in installed.physical:
+		var length := Catalog.path_length(network._flat_path(installed.physical[lane]))
+		measurements[lane + "_m"] = snappedf(length, 0.001)
+		total += length
+	for pair: Array in [["wood", "planks", 7.0], ["stone", "blocks", 8.05]]:
+		var outbound: PackedVector3Array = routes.get(pair[0], PackedVector3Array())
+		check(is_equal_approx(Catalog.path_length(network._flat_path(outbound)), float(pair[2])),
+			"L10 " + pair[0] + " follows its approved live route")
+		outbound.reverse()
+		check(not outbound.is_empty() and outbound == routes.get(pair[1], PackedVector3Array()),
+			"L10 " + pair[1] + " returns on the same physical track")
+	measurements["l10_total_m"] = snappedf(total, 0.001)
+	check(absf(float(measurements.get("meal_m", 0.0)) - 6.36) <= 0.01, "L10 meal belt keeps its authored length")
+	check(total <= Catalog.caps(10).y, "L10 installed belts fit the 36 m cap")
+
+
 func fish_lane() -> void:
 	var catch_run = world.shore_catch
 	check(not catch_run.working() and not catch_run.cast_line(), "L10 has no active catch route")
@@ -113,9 +141,10 @@ func run() -> void:
 	world._apply_hearth(true, false)
 	world.encounters.raids.clock.phase = "quiet"
 	await fence_with_gems()
+	t2_supply()
 	fish_lane()
 	await Session.drain_field_audio(self, world)
 	world.queue_free()
 	await process_frame
-	print("W1_CAMP_FOLLOWUP ", JSON.stringify({"failures": failures}))
+	print("W1_CAMP_FOLLOWUP ", JSON.stringify({"failures": failures, "measurements": measurements}))
 	quit(0 if failures.is_empty() else 1)
