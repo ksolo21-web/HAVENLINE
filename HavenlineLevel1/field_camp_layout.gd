@@ -509,6 +509,24 @@ func _invalidate_routes() -> void:
 static func corners(rect:Rect2) -> PackedVector2Array:
 	return PackedVector2Array([rect.position,Vector2(rect.end.x,rect.position.y),rect.end,Vector2(rect.position.x,rect.end.y)])
 
+# Plan around open leaves even while a gate is shut. A worker who has just
+# crossed the threshold must be able to turn without clipping either leaf.
+func _open_leaves_clear(a: Vector2, b: Vector2) -> bool:
+	for gate in world.gates:
+		if not gate.active or gate.breached or gate.gate_id == "gate-west-civilian": continue
+		var clearance: float = route_radius + gate.LEAF_DEPTH * 0.5
+		for side in [-1.0, 1.0]:
+			var hinge := Vector3(side * gate.half_span, 0.0, 0.0)
+			var tip := hinge + Vector3(0.0, 0.0, -gate.leaf_length)
+			var start := xz(gate.to_global(hinge))
+			var end := xz(gate.to_global(tip))
+			if not Rect2(start, Vector2.ZERO).expand(end).grow(clearance).intersects(Rect2(a, Vector2.ZERO).expand(b).grow(0.001)):
+				continue
+			var closest := Geometry2D.get_closest_points_between_segments(a, b, start, end)
+			if closest[0].distance_squared_to(closest[1]) <= clearance * clearance:
+				return false
+	return true
+
 func _clear(a:Vector2,b:Vector2) -> bool:
 	var span := Rect2(a,Vector2.ZERO).expand(b).grow(.001)
 	for wall: Dictionary in graph_walls:
@@ -523,7 +541,7 @@ func _clear(a:Vector2,b:Vector2) -> bool:
 		for index in 4:
 			if Geometry2D.segment_intersects_segment(a,b,poly[index],poly[(index+1)%4])!=null:
 				return false
-	return true
+	return _open_leaves_clear(a, b)
 
 func _prepare_graph(radius:float) -> void:
 	graph.clear()
@@ -556,6 +574,13 @@ func _prepare_graph(radius:float) -> void:
 			if floor.has_point(p) and inside(p) and not graph_rects.any(func(r):return r.has_point(p)):
 				graph.add_point(index,p)
 				index+=1
+	for gate in world.gates:
+		if not gate.active or gate.breached or gate.gate_id == "gate-west-civilian": continue
+		var distance: float = gate.leaf_length + radius + 0.15
+		var point := xz(gate.to_global(Vector3(0.0, 0.0, -distance)))
+		if floor.has_point(point) and inside(point) and not graph_rects.any(func(rect: Rect2): return rect.has_point(point)):
+			graph.add_point(index, point)
+			index += 1
 	for i in index:
 		for j in i:
 			if _clear(graph.get_point_position(i),graph.get_point_position(j)): graph.connect_points(i,j)

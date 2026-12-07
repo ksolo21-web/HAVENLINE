@@ -439,17 +439,26 @@ func _service_apron(kind: String, ordinary: Vector3) -> Vector3:
 	return Vector3(ordinary.x,0,ordinary.z)
 
 func _shelf_apron() -> Vector3:
-	var at := _service_apron("store",world.depot.apron.global_position)
-	# The south gate leaf can touch the outer lip of the loading apron.
-	# Approach the same receipt from its house-facing side.
-	if at.is_finite() and not _travel_clear(at, at, FOOT_RADIUS):
-		var toward: Vector3 = world.depot.house.global_position - at
+	var apron := _service_apron("store", world.depot.apron.global_position)
+	if not apron.is_finite(): return apron
+	var gate = world.gates[0]
+	var local: Vector3 = gate.to_local(apron)
+	if not _paid_walkways() and gate.active and absf(local.x) < gate.half_span and local.z < 0.0 and local.z >= -gate.leaf_length:
+		# The loading mat shares the gate throat in the compact camp.
+		# Use a shoulder to start the next trip clear of the open leaves.
+		var wall: Rect2 = world.depot.FOOTPRINT
+		for side in [wall.position.x - FOOT_RADIUS - 0.11, wall.end.x + FOOT_RADIUS + 0.11]:
+			var shoulder: Vector3 = world.depot.house.to_global(Vector3(side, 0.0, wall.end.y + 0.44))
+			if world.field_env.is_inside_camp(shoulder) and world.depot.at_loading_area(shoulder) and _travel_clear(shoulder, shoulder, FOOT_RADIUS):
+				return shoulder
+	if not _travel_clear(apron, apron, FOOT_RADIUS):
+		var toward: Vector3 = world.depot.house.global_position - apron
 		toward.y = 0.0
 		for step in range(1, 16):
-			var landing := at + toward.normalized() * (step * 0.02)
+			var landing := apron + toward.normalized() * (step * 0.02)
 			if _travel_clear(landing, landing, FOOT_RADIUS):
 				return landing
-	return at
+	return apron
 
 func _cooked_apron() -> Vector3:
 	return _service_apron("cooker_output",world.lakeshore.output_apron_position())
@@ -461,7 +470,25 @@ func _supply_apron(kind: String) -> Vector3:
 	var ordinary: Vector3 = world.lakeshore.apron_position() if kind == "meat" else world.processors.apron_position(kind)
 	# A worker can also carry building tender to a machine's unbuilt plot.
 	if not world.inventory.is_machine_owned(kind): return ordinary
-	return _service_apron(kind,ordinary)
+	var network = _paid_walkways()
+	if network: return network.accessible_service(kind)
+	if world.field_env.is_inside_camp(ordinary) and _travel_clear(ordinary, ordinary, FOOT_RADIUS): return ordinary
+	var layout = world.camp_layout
+	var offer: String = world.Progress.MACHINES[kind]
+	var run: Rect2 = layout.footprint(offer, layout.center(offer)).grow(FOOT_RADIUS + 0.10)
+	var center := run.get_center()
+	var best := Vector3.INF
+	var nearest := INF
+	for side in [Vector2(run.position.x, center.y), Vector2(run.end.x, center.y),
+			Vector2(center.x, run.position.y), Vector2(center.x, run.end.y)]:
+		var at := Vector3(side.x, 0.0, side.y)
+		if not world.field_env.is_inside_camp(at) or not _travel_clear(at, at, FOOT_RADIUS): continue
+		var recognized: bool = world.lakeshore.at_cooker(at) if kind == "meat" else world.processors.at_station(at) == kind
+		var distance := ordinary.distance_squared_to(at)
+		if recognized and distance < nearest:
+			nearest = distance
+			best = at
+	return best
 
 func _available_surplus(kind: String) -> int:
 	var stock: int = world.carry.available_on_shelf(kind)
@@ -1835,7 +1862,7 @@ func _prepare_assistance(use_shelf := true) -> bool:
 		if not world.settlement_loop.commit_receipt("worker_pickup",actor.position): return true
 		for kind: String in picked_up:
 			_draw_shelf_pickup(kind,picked_up[kind])
-		route.assign([pad.global_position])
+		route.clear()
 		phase = "assist_plot"
 		waiting = 0.
 		return true
@@ -1857,8 +1884,9 @@ func _deliver_to_plot(dt: float) -> void:
 	var stance: Vector3 = pad.global_position
 	if assisted_plot in world.Progress.MACHINES.values():
 		stance = _supply_apron(world.Progress.MACHINES.find_key(assisted_plot))
-	route.assign([stance])
-	if not _walk_route(dt,true) or not _travel_clear(actor.position,pad.global_position,.035):
+	if route.is_empty() or not route[-1].is_equal_approx(stance):
+		route = _camp_route(actor.global_position, stance)
+	if route.is_empty() or not _walk_route(dt,true) or not _travel_clear(actor.position,pad.global_position,.035):
 		_pause_plot_transfer()
 		return
 	if not is_instance_valid(transfer_mesh):
