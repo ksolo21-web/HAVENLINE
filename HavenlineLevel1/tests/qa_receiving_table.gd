@@ -94,6 +94,7 @@ func run() -> void:
 		for tick in 10300:
 			var previous:int=j.served
 			var receipt:Dictionary=j.market.order.duplicate(true)
+			field.step_technical_gates(1./60.)
 			loop.advance(1./60.)
 			if j.served>previous and receipt.get("id",-1)==j.served:
 				sold_records[j.served]=receipt
