@@ -62,6 +62,10 @@ const PLOT_RECEIPTS := {
 
 static func extent_level(inventory) -> int:
 	var level := clampi(int(inventory.settlement.get("level", 1)), 1, 50)
+	# Grandfathered workshops can own the drill or tower before the campaign
+	# unlock. Use the published east-wing floor containing their service slots.
+	if level == 1 and (inventory.complete("quarry_drill") or inventory.complete("watchtower")):
+		return 2
 	var receipt: String = PLOT_RECEIPTS.get(level, "")
 	# Admission implies earlier levels' required receipts, including saves
 	# created before layouts stored a slot ID.

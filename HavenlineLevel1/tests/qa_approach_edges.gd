@@ -72,7 +72,7 @@ func run() -> void:
 	var site: Vector3 = field.depot.SITE
 	await approach("Storehouse right wall",site+Vector3(3.5,0,-.48),site+Vector3(2.05,0,-.48),"meat","storage")
 	await approach("Storehouse left wall",site+Vector3(-2.12,0,3.80),site+Vector3(-2.04,0,.52),"meat","storage")
-	await approach("Storehouse front",site+Vector3(-1.20,0,4.60),site+Vector3(-1.20,0,2.20),"meat","storage")
+	await approach("Storehouse front",site+Vector3(-3.4,0,1.95),site+Vector3(-1.20,0,2.20),"meat","storage")
 	field.actor.position = Vector3(-5.9,0,-3.45)
 	await stop_and_wait(.2)
 	supply("meat",1)
@@ -81,7 +81,7 @@ func run() -> void:
 	await stop_and_wait(.75)
 	verify("Outside palisade cannot feed through wall",prev==field.inventory.stored.meat)
 	var up: Vector3 = field.depot.UPGRADE_AT
-	await approach("Storehouse upgrade east lip",up+Vector3(3.15,0,1.8),up+Vector3(1.45,0,.70),"stone","storage_stone")
+	await approach("Storehouse upgrade east lip",up+Vector3(2.95,0,-.6),up+Vector3(1.05,0,-.16),"stone","storage_stone")
 	field.set_physics_process(false)
 	field.carry.set_physics_process(false)
 	await Session.drain_field_audio(self,field)

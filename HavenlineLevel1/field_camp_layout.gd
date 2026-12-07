@@ -39,6 +39,7 @@ var start_pointer := Vector2.ZERO
 var dragging := false
 var on_button := false
 var graph_rects: Array[Rect2] = []
+var graph_walls: Array[Dictionary] = []
 var graph := AStar2D.new()
 var route_radius := -1.
 var route_stage := -1
@@ -166,10 +167,10 @@ func service_areas(id:String, at:Vector2) -> Array[Rect2]:
 		"north_counter":
 			result.append(Rect2(at+Vector2(-1.61,.955),Vector2(3.22,1.03)))
 		"storage_wood":
-			var delta := at-xz(world.depot.SITE)
+			var delta := at-xz(world.depot.LOCAL_SITE)
 			for mark in [world.depot.apron,world.depot.upgrade_mark]:
 				if mark==world.depot.upgrade_mark and Rules.next_storage(world.inventory).is_empty(): continue
-				var p:Vector2 = xz(world.depot.APRON if mark==world.depot.apron else world.depot.upgrade_anchor())
+				var p:Vector2 = xz(world.depot.LOCAL_APRON if mark==world.depot.apron else world.depot.upgrade_anchor())
 				result.append(_plot_rect(mark,delta+p))
 	return result
 
@@ -416,10 +417,11 @@ func _can_reach_working_sides(moving:String, at:Vector2, proposed:Dictionary) ->
 func _apply(id:String, at:Vector2) -> void:
 	var node := building(id)
 	match id:
-		"storage_wood": world.depot.position = on_ground(at-xz(world.depot.SITE))
+		"storage_wood": world.depot.position = on_ground(at-xz(world.depot.LOCAL_SITE))
 		"camp_cooker": world.lakeshore.move_cooker(on_ground(at))
 		"north_counter": world.counter.move_to_civilian_lane(at)
 		_: node.global_position = Vector3(at.x,node.global_position.y,at.y)
+	if id == "center_hearth": world.layout.furnace_xz = [at.x, at.y]
 	if at.is_equal_approx(original[id]): positions.erase(id)
 	else: positions[id]=at
 
@@ -501,6 +503,12 @@ static func corners(rect:Rect2) -> PackedVector2Array:
 
 func _clear(a:Vector2,b:Vector2) -> bool:
 	var span := Rect2(a,Vector2.ZERO).expand(b).grow(.001)
+	for wall: Dictionary in graph_walls:
+		if not span.intersects(wall.bounds): continue
+		var center: Vector2 = wall.center
+		var half: Vector2 = wall.half
+		if world.field_env._intersects_box((a - center).rotated(wall.angle), (b - center).rotated(wall.angle), -half, half):
+			return false
 	for rect:Rect2 in graph_rects:
 		if not span.intersects(rect) or rect.has_point(a) or rect.has_point(b): continue
 		var poly := corners(rect)
@@ -512,11 +520,29 @@ func _clear(a:Vector2,b:Vector2) -> bool:
 func _prepare_graph(radius:float) -> void:
 	graph.clear()
 	graph_rects.clear()
+	graph_walls.clear()
 	route_radius = radius
 	route_stage = world.inventory.build_order.size()
-	var floor := bounds().grow(-.19-radius)
+	var fence: PackedVector2Array = world.field_env.camp_fence
+	var floor := bounds().grow(-.07-radius)
 	for solid in obstacles(): graph_rects.append(solid.grow(radius+.05))
+	# Use the same oriented, radius-expanded palisade boxes as travel_clear.
+	for row: Array in world.layout.walls_xz:
+		var center := Vector2(row[0], row[1])
+		var half := Vector2(row[2], row[3]) * .5 + Vector2.ONE * radius
+		var angle: float = row[4]
+		var axis := Vector2.from_angle(angle).abs()
+		var bounds_half := half.x * axis + half.y * Vector2(axis.y, axis.x)
+		graph_walls.append({"center": center, "half": half, "angle": angle,
+			"bounds": Rect2(center - bounds_half, bounds_half * 2.0)})
 	var index := 0
+	var lane_inset: float = radius + world.field_env.FENCE_DEPTH * .5 + .035
+	var lanes := Geometry2D.offset_polygon(fence, -lane_inset, Geometry2D.JOIN_MITER)
+	for lane in lanes:
+		for point in lane:
+			if not graph_rects.any(func(rect): return rect.has_point(point)):
+				graph.add_point(index, point)
+				index += 1
 	for rect:Rect2 in graph_rects:
 		for p in corners(rect.grow(.035)):
 			if floor.has_point(p) and inside(p) and not graph_rects.any(func(r):return r.has_point(p)):

@@ -439,7 +439,17 @@ func _service_apron(kind: String, ordinary: Vector3) -> Vector3:
 	return Vector3(ordinary.x,0,ordinary.z)
 
 func _shelf_apron() -> Vector3:
-	return _service_apron("store",world.depot.apron.global_position)
+	var at := _service_apron("store",world.depot.apron.global_position)
+	# The south gate leaf can touch the outer lip of the loading apron.
+	# Approach the same receipt from its house-facing side.
+	if at.is_finite() and not _travel_clear(at, at, FOOT_RADIUS):
+		var toward: Vector3 = world.depot.house.global_position - at
+		toward.y = 0.0
+		for step in range(1, 16):
+			var landing := at + toward.normalized() * (step * 0.02)
+			if _travel_clear(landing, landing, FOOT_RADIUS):
+				return landing
+	return at
 
 func _cooked_apron() -> Vector3:
 	return _service_apron("cooker_output",world.lakeshore.output_apron_position())

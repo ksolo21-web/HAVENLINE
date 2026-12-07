@@ -3,19 +3,26 @@ extends Node3D
 const House = preload("res://field_storage_house.gd")
 const Rules = preload("res://field_progression.gd")
 const Offer = preload("res://field_offer_floor.gd")
-const SITE := Vector3(-3.05,0,-3.45)
-const APRON := Vector3(-3.05,0,-1.18)
+const LOCAL_SITE := Vector3(-3.05,0,-3.45)
+const LOCAL_APRON := Vector3(-3.05,0,-1.18)
 const BALANCE_PIXEL_SIZE := .0046
 const Reach = preload("res://field_reach.gd")
 # Outer faces of the authored storehouse walls, in its local floor plane.
 const FOOTPRINT := Rect2(-1.63,-1.17,3.26,2.35)
-const UPGRADE_AT := Vector3(-2.18,0,.65)
+const LOCAL_UPGRADE := Vector3(-2.18,0,.65)
 const CAMPAIGN_UPGRADE_OFFSET := Vector3(2.10, 0.0, 1.90)
 var house
 var refinery: Node3D
 var refinery_lamp: StandardMaterial3D
 var apron: Node3D
 var upgrade_mark: Node3D
+# World-space service points follow the storehouse when its authored slot changes.
+var SITE: Vector3:
+	get: return house.global_position
+var APRON: Vector3:
+	get: return apron.global_position
+var UPGRADE_AT: Vector3:
+	get: return upgrade_mark.global_position
 var paused_on_upgrade := false
 var shelves := Node3D.new()
 var bins := {}
@@ -34,7 +41,7 @@ func install(host) -> void:
 	house = House.new()
 	house.name = "NorthwestStorehouse"
 	add_child(house)
-	house.position = SITE
+	house.position = LOCAL_SITE
 	house.configure(world.actor)
 	_mount_refinery()
 	house.door_motion.connect(func(opening:bool, at:Vector3):
@@ -54,7 +61,7 @@ func install(host) -> void:
 		labels[kind] = label
 	apron = Offer.new()
 	add_child(apron)
-	apron.install(world.field_env,Rules.STORAGE[0],APRON)
+	apron.install(world.field_env,Rules.STORAGE[0],LOCAL_APRON)
 	apron.name = "StorehouseApron"
 	upgrade_mark = Offer.new()
 	add_child(upgrade_mark)
@@ -65,7 +72,7 @@ func install(host) -> void:
 	world.carry.set_storage_layout(landing_position)
 
 func upgrade_anchor() -> Vector3:
-	return SITE + CAMPAIGN_UPGRADE_OFFSET if world.inventory.campaign else UPGRADE_AT
+	return LOCAL_SITE + CAMPAIGN_UPGRADE_OFFSET if world.inventory.campaign else LOCAL_UPGRADE
 
 func landing_position(kind: String, index: int) -> Vector3:
 	var size: Vector3 = world.FieldArt.unit_extents(kind)
