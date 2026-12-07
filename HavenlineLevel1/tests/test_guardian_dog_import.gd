@@ -4,7 +4,7 @@ extends SceneTree
 ## flags and lengths, and the gait keeps planted paws at the ground speed.
 const Effects := preload("res://field_level_complete_effects.gd")
 const Motion := preload("res://guardian_dog_motion.gd")
-const GLB_SHA256 := "4eb4370cae492f21779f2e36811de25c32d101b57b2902db13f5ab3cd9b866fc"
+const GLB_SHA256 := "0e1733d5a35597e407782317fdee68835523350e46224304e720b3b3f706ed07"
 const PAWS := ["Fingers.L", "Fingers.R", "Toes.L", "Toes.R"]
 var checks := 0
 var failures := 0
@@ -23,7 +23,7 @@ func run() -> void:
 	root.add_child(effects)
 	effects.warm_guardian()
 	check(effects.guardian_path == Effects.PROJECT_GUARDIAN, "the real Guardian GLB resolves at res://assets/pets/guardian_dog.glb (repo HavenlineLevel1/assets/pets/guardian_dog.glb)")
-	check(FileAccess.get_sha256(Effects.PROJECT_GUARDIAN) == GLB_SHA256 and FileAccess.get_file_as_bytes(Effects.PROJECT_GUARDIAN).size() == 12798240, "the GLB is Loom's approved v4f file")
+	check(FileAccess.get_sha256(Effects.PROJECT_GUARDIAN) == GLB_SHA256 and FileAccess.get_file_as_bytes(Effects.PROJECT_GUARDIAN).size() == 4764736, "the GLB is Loom's approved v4f 1K-texture file")
 	var started := Time.get_ticks_msec()
 	while not effects.loading.is_empty() and Time.get_ticks_msec() - started < 60000:
 		await process_frame
