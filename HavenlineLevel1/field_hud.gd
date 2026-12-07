@@ -354,6 +354,10 @@ func _place_event_caption() -> void :
 		var panel: Rect2 = camp_dock.sheet.get_rect()
 		if Rect2(spot, event_caption.size).intersects(panel):
 			spot.y = maxf(safe.position.y, panel.position.y - event_caption.size.y - 10.0)
+	if is_instance_valid(level_continue) and level_continue.visible:
+		var action_rect := level_continue.get_rect()
+		if Rect2(spot, event_caption.size).intersects(action_rect):
+			spot.y = maxf(safe.position.y, action_rect.position.y - event_caption.size.y - 8.0)
 	event_caption.position = spot
 
 
