@@ -605,6 +605,8 @@ func tracked_point() -> Vector3:
 	if not world.inventory.offer_open(tracking):
 		tracking = ""
 		return Vector3.INF
+	if tracking == world.depot.offer and world.depot.upgrade_mark.visible:
+		return world.depot.upgrade_approach()
 	var node: Node3D = world.carry.receivers.get(tracking)
 	return node.global_position if is_instance_valid(node) else Vector3.INF
 

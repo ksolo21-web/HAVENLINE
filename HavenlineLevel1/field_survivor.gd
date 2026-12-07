@@ -304,12 +304,21 @@ func _probe_repair() -> Vector3:
 		if ok: return at
 	return Vector3.INF
 
+func _assistance_candidates() -> Array:
+	var book = world.inventory
+	var candidates := [world.Progress.next_build(book)]
+	var selected: String = world.settlement_loop.conveyors.menu.selected
+	if selected in world.Progress.LINES and book.offer_open(selected):
+		candidates.erase(selected)
+		candidates.push_front(selected)
+	for id: String in book.paid:
+		if not candidates.has(id): candidates.append(id)
+	return candidates
+
 func _probe_assistance() -> bool:
 	var book = world.inventory
 	if not book.settlement.rescued: return false
-	var candidates := [world.Progress.next_build(book)]
-	for id: String in book.paid:
-		if id != candidates[0]: candidates.append(id)
+	var candidates := _assistance_candidates()
 	for id: String in candidates:
 		if not book.offer_open(id) or not _plot_authorized(id): continue
 		if id in ["snow_garage","snow_truck"]: continue
@@ -725,7 +734,9 @@ func _advance_supply(dt: float) -> void:
 					_sync_pack()
 					_start_field_job()
 		"supply_back":
-			if _walk_route(dt,false): _leave_shelf()
+			var destination := _shelf_apron() if world.inventory.storage_open("wood") else READY
+			if _walk_route(dt,false) and actor.global_position.distance_to(destination) < .20:
+				_leave_shelf()
 
 func _travel_clear(start: Vector3, end: Vector3, radius: float) -> bool:
 	return world.field_env.travel_clear(start,end,radius)
@@ -1074,7 +1085,7 @@ func _advance_tasks(dt: float) -> void:
 		var door := _shelf_apron()
 		if phase == "bin_delivery": door = _shared_unload_position(door)
 		if not route.is_empty(): route[-1] = door
-		elif actor.global_position.distance_to(door) > .20: route.assign([door])
+		elif actor.global_position.distance_to(door) > .20: route = _camp_route(actor.global_position, door)
 	match phase:
 		"waiting_rescue":
 			step_cycle=fposmod(step_cycle+dt*.45,1)
@@ -1146,7 +1157,9 @@ func _advance_tasks(dt: float) -> void:
 		"assist_plot":
 			_deliver_to_plot(dt)
 		"supply_pickup":
-			if _walk_route(dt,false): _leave_shelf()
+			var destination := _shelf_apron() if world.inventory.storage_open("wood") else READY
+			if _walk_route(dt,false) and actor.global_position.distance_to(destination) < .20:
+				_leave_shelf()
 		"supply_out","supply_unload","supply_return","supply_back":
 			_advance_supply(dt)
 		"to_tree":
@@ -1325,7 +1338,8 @@ func _go_to_counter() -> void:
 	phase = "meal_serve"
 
 func _return_to_shelf() -> void:
-	route.assign([_shelf_apron() if world.inventory.storage_open("wood") else READY])
+	var door := _shelf_apron() if world.inventory.storage_open("wood") else READY
+	route = _camp_route(actor.global_position, door)
 	phase = "supply_pickup"
 
 func _rack_from(kind: String) -> Vector3:
@@ -1837,9 +1851,7 @@ func _prepare_assistance(use_shelf := true) -> bool:
 	if not book.settlement.rescued: return false
 	# Prefer the published next offer, including partially funded contracts.
 	# Other visible projects may progress when the next one needs unavailable stock.
-	var candidates := [world.Progress.next_build(book)]
-	for id: String in book.paid:
-		if id != candidates[0]: candidates.append(id)
+	var candidates := _assistance_candidates()
 	for id: String in candidates:
 		if not book.offer_open(id): continue
 		if not _plot_authorized(id): continue

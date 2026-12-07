@@ -74,6 +74,14 @@ func install(host) -> void:
 func upgrade_anchor() -> Vector3:
 	return LOCAL_SITE + CAMPAIGN_UPGRADE_OFFSET if world.inventory.campaign else LOCAL_UPGRADE
 
+func upgrade_approach() -> Vector3:
+	var pad := upgrade_mark.global_position
+	# Approach the compact yard's upgrade pad from inside the palisade.
+	var inward := upgrade_mark.to_global(Vector3.FORWARD * 0.60)
+	if world.field_env.is_inside_camp(inward) and world.field_env.travel_clear(inward, pad, 0.20):
+		return inward
+	return pad
+
 func landing_position(kind: String, index: int) -> Vector3:
 	var size: Vector3 = world.FieldArt.unit_extents(kind)
 	var bay: Node3D = bins[kind]
