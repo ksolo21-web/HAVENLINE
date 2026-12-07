@@ -398,6 +398,7 @@ func produce(raw: String, amount: int) -> void:
 	collect(raw,amount)
 	var apr:Vector3=game.lakeshore.apron_position() if raw=="meat" else game.processors.apron_position(raw)
 	place(apr)
+	loop.exchange.visit(DT, "")
 	var before:=int(game.inventory.hand_goods()[product])
 	for tick in (amount+1)*300:
 		if int(game.inventory.hand_goods()[product])-before>=amount:break

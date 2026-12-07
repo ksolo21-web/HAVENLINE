@@ -17,6 +17,7 @@ const CUSTOMER_Z := 0.955
 const CampCatalog := preload("res://field_camp_catalog.gd")
 const CAPACITY := 8
 const SPACING := 0.85
+const CIVILIAN_GATE_LANDING := 1.55
 const APPROACH_SPEED: = 1.65
 const FOOD_TO_BOARD: = 0.36
 const EXCHANGE_TIME: = 0.88
@@ -214,7 +215,7 @@ func _admit() -> void :
 
 	if queue.size() >= CAPACITY:
 		return
-	var entrance := to_local(civilian_gate_position() + Vector3.LEFT * 1.10)
+	var entrance := to_local(civilian_gate_position() + Vector3.LEFT * CIVILIAN_GATE_LANDING)
 	for other: Dictionary in queue:
 		if (other.body as Node3D).position.distance_to(entrance) < SPACING:
 			return
@@ -260,11 +261,19 @@ func _walk_queue(dt: float) -> void :
 		_admit()
 		arrival_clock = 1.4
 	queue_clock += dt
+	var gate_open: bool = world.field_env.perimeter_stage < 1
+	if not gate_open:
+		for gate in world.gates:
+			if gate.gate_id != "gate-west-civilian": continue
+			gate_open = gate.breached or gate.angle >= PI * 0.5 - 0.01
+			break
 	for i in queue.size():
 		queue[i].request.visible = i == 0 and not sale_committed
 		var entry := queue[i]
 		var target := _slot(i)
 		if entry.get("entering", false):
+			# Guests wait outside the sweep before they walk through the opening.
+			if not gate_open: continue
 			var threshold := to_local(civilian_gate_position())
 			threshold.x = target.x
 			if _step_visitor(entry, threshold, dt): entry.entering = false
@@ -274,8 +283,9 @@ func _walk_queue(dt: float) -> void :
 		_step_visitor(entry, target, dt)
 	for i in range(leaving.size() - 1, -1, -1):
 		var entry := leaving[i]
+		if entry.leg == 1 and not gate_open: continue
 		var threshold := to_local(civilian_gate_position())
-		var target := Vector3(customer_point.position.x, 0, threshold.z) if entry.leg == 0 else threshold + Vector3.LEFT * 1.1
+		var target := Vector3(customer_point.position.x, 0, threshold.z) if entry.leg == 0 else threshold + Vector3.LEFT * CIVILIAN_GATE_LANDING
 		if _step_visitor(entry, target, dt):
 			if entry.leg == 0:
 				entry.leg = 1
