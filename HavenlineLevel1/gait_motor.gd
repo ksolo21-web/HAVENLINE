@@ -3,11 +3,14 @@ extends RefCounted
 const PREVIEW_TOP_SPEED := 2.80
 const MAX_SPEED := 6.25
 const DEAD_ZONE := 0.035
-const MOVING_TURN := 5.6
-const PIVOT_TURN := 8.0
-const FIELD_PIVOT_RATE := 6.0
-const TURN_RAMP_SECONDS := 0.12
-var yaw_velocity := 0.0
+const MOVING_TURN := 5.9
+const PIVOT_TURN := 10.8
+const FIELD_PIVOT_RATE := 6.2
+const RUN_REDIRECT_RATE := 5.25
+const RUN_REDIRECT_MIN_SPEED := 3.2
+const RUN_TURN_RAMP_SECONDS := 0.12
+const RUN_LEAN_DEGREES := 9.0
+var run_redirect_rate := 0.0
 const FIELD_LAUNCH_SECONDS := .16
 
 var top_speed := PREVIEW_TOP_SPEED
@@ -108,7 +111,7 @@ func use_field_run() -> void:
 	top_speed = MAX_SPEED
 	acceleration = 23.0
 	braking = 44.0
-	redirect_rate = MOVING_TURN
+	redirect_rate = 8.1
 
 
 func _boot_world(side: int) -> Transform3D:
@@ -132,8 +135,7 @@ func _prepare_steps(mode: String, heading: float) -> void:
 	special = mode
 	beat = 0
 	beat_time = 0.0
-	# The field yaw ramp supplies the planted onset without a second dead interval.
-	initial_hold = .035 if mode == "pivot" and top_speed != MAX_SPEED else 0.0
+	initial_hold = .035 if mode == "pivot" else 0.0
 	final_heading = heading
 	boot_from = [_boot_world(0), _boot_world(1)]
 	toe_from = [_toe_relative(0), _toe_relative(1)]
@@ -962,18 +964,15 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 			turn_speed = redirect_rate
 		if special == "pivot":
 			turn_speed = FIELD_PIVOT_RATE
+		if running_turn and (run_redirect_rate > 0.0 or speed >= RUN_REDIRECT_MIN_SPEED):
+			run_redirect_rate = move_toward(run_redirect_rate, RUN_REDIRECT_RATE, RUN_REDIRECT_RATE * dt / RUN_TURN_RAMP_SECONDS)
+			turn_speed = run_redirect_rate
+		else:
+			run_redirect_rate = 0.0
 		if initial_hold > 0.0:
 			initial_hold -= dt
 		else:
-			var error := angle_difference(body.rotation.y, heading)
-			var desired := signf(error) * minf(turn_speed,absf(error)/dt)
-			yaw_velocity = move_toward(yaw_velocity,desired,turn_speed * dt / TURN_RAMP_SECONDS)
-			var turn := yaw_velocity * dt
-			if absf(turn) >= absf(error) and signf(turn) == signf(error):
-				next_heading = heading
-				yaw_velocity = 0.0
-			else:
-				next_heading += turn
+			next_heading = rotate_toward(body.rotation.y, heading, turn_speed * dt)
 		forward = Vector3(sin(next_heading), 0.0, cos(next_heading))
 		# Preserve running cadence through the turn. At a standing start the
 		# body still pivots before carrying momentum into its first stride.
@@ -985,7 +984,7 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		elif special == "turn":
 			turn_floor = .38
 		requested *= lerpf(turn_floor, 1.0, smoothstep(-0.45, 0.85, forward.dot(wish)))
-	if input.length() <= DEAD_ZONE: yaw_velocity = 0.0
+	if input.length() <= DEAD_ZONE or not redirecting: run_redirect_rate = 0.0
 	if input.length() <= DEAD_ZONE and previous_request and previous_speed > .30 and skeleton:
 		_prepare_steps("brake", body.rotation.y)
 	previous_request = input.length() > DEAD_ZONE
@@ -1018,7 +1017,7 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		gait_tree.set("parameters/transfer_speed/scale", scale_rate)
 	if top_speed == MAX_SPEED:
 		var steer_rate := angle_difference(body.rotation.y, next_heading) / maxf(dt, .00001)
-		var lean_target := deg_to_rad(5.) * clampf(steer_rate / redirect_rate, -1., 1.) * smoothstep(1.4, 5., speed)
+		var lean_target := deg_to_rad(RUN_LEAN_DEGREES) * clampf(steer_rate / RUN_REDIRECT_RATE, -1., 1.) * smoothstep(1.4, 5., speed)
 		field_turn_lean = lerpf(field_turn_lean, lean_target, 1. - exp(-15. * dt))
 	body.rotation.y = next_heading
 	body.velocity = forward * speed
