@@ -1958,7 +1958,7 @@ func campaign_stage(ordinal: int) -> Dictionary:
 	if ordinal < 2 or camp_layout == null: return stage
 	var projects: Dictionary = CampCatalog.plan(ordinal).projects
 	for id: String in campaign_pending:
-		if projects.has(id) and inventory.costs.has(id) and Progress.Levels.offer_available(id, ordinal):
+		if projects.has(Progress.Levels.offer_definition(id).id) and inventory.costs.has(id) and Progress.Levels.offer_available(id, ordinal):
 			stage.ids.append(id)
 	return stage
 
@@ -1984,7 +1984,7 @@ func publish_campaign_stage(stage: Dictionary) -> void:
 	_sync_core_pads()
 	var projects: Dictionary = CampCatalog.plan(campaign_layout_level).projects
 	for id: String in stage.marks:
-		var offer: Dictionary = projects[id]
+		var offer: Dictionary = projects[Progress.Levels.offer_definition(id).id]
 		var at := CampCatalog.point(offer.xz)
 		if not inventory.complete(id): at = _campaign_payment_position(at)
 		var mark: Node3D = stage.marks[id]

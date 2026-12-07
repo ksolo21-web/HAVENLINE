@@ -321,6 +321,11 @@ func bill_paid(id: String,bill: Dictionary) -> bool:
 		if int(paid(id).get(kind,0))!=int(bill[kind]):return false
 	return true
 
+func shelf_route_blocked(id: String, kind: String, slot: int) -> bool:
+	var carry = game.carry
+	return carry.receivers.has(id) and not carry._clear_segment(
+		carry._place(carry.STOCK, kind, slot), carry._place(id, kind, 0), kind)
+
 func pay(item: Dictionary, partial := false) -> void:
 	var id: String=game.Progress.Levels.by_ordinal(level).purchase_key(item.id)
 	var pad: Node3D = game.offer_floors.get(id)
@@ -336,19 +341,15 @@ func pay(item: Dictionary, partial := false) -> void:
 		if partial:count = mini(count,20 if level==5 else 1) if kind=="wood" else 0
 		expected[kind]=int(previous.get(kind,0))+count
 		if kind not in RAW:
-			var carry = game.carry
-			# Carry finished goods from the workshop when the wall blocks shelf delivery.
-			var hand_delivery := carry_to_plot
-			if count > 0 and carry.receivers.has(id):
-				hand_delivery = hand_delivery or not carry._clear_segment(
-					carry._place(carry.STOCK, kind, 0), carry._place(id, kind, 0), kind)
+			var hand_delivery := carry_to_plot or (count > 0 and shelf_route_blocked(id,kind,0))
 			produce_goods(kind,count,hand_delivery)
 	# Production can consume ore and timber before the shipment takes off.
 	# Gather each raw payment after finishing the construction goods.
 	for kind: String in due:
 		if kind in RAW: collect(kind,maxi(0,int(expected[kind])-int(previous.get(kind,0))-stock(kind)))
 		consumed[kind]=stock(kind)
-		if carry_to_plot and not partial and kind in RAW and int(expected[kind])-int(previous.get(kind,0)) > int(game.inventory.carried[kind]):
+		if kind in RAW and int(expected[kind])-int(previous.get(kind,0)) > int(game.inventory.carried[kind]):
+			if not carry_to_plot and not shelf_route_blocked(id,kind,int(game.inventory.stored[kind])-1): continue
 			var exchange = game.settlement_loop.exchange
 			place(exchange.pickup_position(kind))
 			require(exchange.withdraw(kind), "withdraw raw " + kind + " for the exterior plot")
@@ -361,7 +362,7 @@ func pay(item: Dictionary, partial := false) -> void:
 		require(before_rejected==inventory_state(),"rejected offers cannot debit stock")
 	leave_pad()
 	place(receiver(id))
-	if partial and id.begins_with("L"):
+	if partial and id in game.campaign_pending:
 		deliver_partial_wood(id, int(expected.wood))
 	else:
 		var limit:=180

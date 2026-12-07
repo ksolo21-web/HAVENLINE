@@ -1971,7 +1971,8 @@ func advance_hauler(dt: float) -> void:
 	var crew: Dictionary = world.inventory.settlement.campaign.crew2
 	if int(crew.hp) == 0: return
 	if crew.job == "deliver":
-		if _walk(_shelf_apron(),dt,true): deliver_hauler_receipt(crew.carry_token)
+		if world.depot.at_loading_area(actor.global_position) or _walk(_shelf_apron(),dt,true):
+			deliver_hauler_receipt(crew.carry_token)
 		return
 	var best := INF
 	var choice := ""
@@ -2003,7 +2004,7 @@ func deliver_hauler_receipt(token: String) -> bool:
 	var crew: Dictionary = world.inventory.settlement.campaign.crew2
 	if not world.settlement_loop.can_transact() or crew.hp <= 0 or crew.job != "deliver": return false
 	if token.is_empty() or crew.carry_token != token or token in crew.receipts or world.inventory.collected.has(token): return false
-	if actor.global_position.distance_to(_shelf_apron()) > 0.23: return false
+	if not world.depot.at_loading_area(actor.global_position) and actor.global_position.distance_to(_shelf_apron()) > 0.23: return false
 	world.inventory.collected[token] = "wood"
 	world.inventory.stored.wood += 1
 	crew.receipts.append(token)
