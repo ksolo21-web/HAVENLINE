@@ -82,8 +82,9 @@ func buffer_position(slot:int=0)->Vector3:
 	return network.counter_buffer_position(slot) if world.inventory.complete(Progress.FOOD_LINE) else world.counter.delivery_position(slot)
 
 func line_live(lane:String)->bool:
-	if lane in SERIAL_FOOD_LANES and network and network.uses_catalog_tracks(): return false
-	return Logistics.allowed(lane,world.inventory.build_order,world.inventory.settlement.has("campaign"))
+	# A pre-campaign serial installation keeps its original purchase scope.
+	var campaign_orders: bool = world.inventory.campaign and int(world.inventory.settlement.level) >= 7
+	return Logistics.allowed(lane,world.inventory.build_order,campaign_orders)
 
 func _layout_changed()->void:
 	purchase_count=-1
@@ -290,10 +291,25 @@ func advance(dt:float)->void:
 		if not line_live(lane) or lengths.get(lane,0.)<=0.:continue
 		var j:Dictionary=world.inventory.settlement
 		if j.line_load[lane]==0:_launch(lane)
-		elif dt>0:
+		elif dt>0 and _can_advance(lane, j):
 			j.line_progress[lane]=minf(1.,float(j.line_progress[lane])+SPEED*dt/float(lengths[lane]))
 			if j.line_progress[lane]>=1.:_arrive(lane)
 	present()
+
+# The food shuttle is reversible. A second job can reserve its dock while
+# the carrier is on the other run, including across a save/reopen.
+func _can_advance(lane: String, journal: Dictionary) -> bool:
+	if lane not in SERIAL_FOOD_LANES or not network.uses_catalog_tracks():
+		return true
+	if journal.line_progress[lane] > 0.0:
+		return true
+	for other: String in SERIAL_FOOD_LANES:
+		if other == lane or journal.line_load[other] == 0:
+			continue
+		var progress: float = journal.line_progress[other]
+		if progress > 0.0 and progress < 1.0:
+			return false
+	return true
 
 func present()->void:
 	var j:Dictionary=world.inventory.settlement

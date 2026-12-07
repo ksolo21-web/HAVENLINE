@@ -113,7 +113,17 @@ func run() -> void:
 	check(is_equal_approx(game.camera.size, 6.5), "native twofold pinch uses size 6.5")
 	await save_image("revealed-camp-pinch")
 	game.set_zoom_ratio(1.0)
+	# Measure the occupied camp with the gate in the state a walker uses.
+	var visitors: Array[Vector4] = []
+	for gate in game.gates:
+		if gate.active:
+			for tick in 90:
+				gate.advance_automatic(1.0 / 60.0, gate.to_global(Vector3(0, 0, -1.5)), .7, Vector3.INF, visitors)
+	for tick in 4: await physics_frame
 	evidence["walker_clearance"] = walk_clearance()
+	if candidate and "camp_fence" in game.field_env:
+		for goal: String in ["storehouse", "gate-south", "kitchen feed", "saw feed", "gate-west-civilian"]:
+			check(evidence.walker_clearance.goals[goal].passes, "the 1.40 m storehouse walk reaches " + goal)
 	if "--scale-candidate" in args or "--compare-cutaway" in args:
 		var reference := {}
 		if not reference_path.is_empty():

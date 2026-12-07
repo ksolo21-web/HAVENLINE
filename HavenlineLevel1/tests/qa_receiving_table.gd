@@ -10,6 +10,9 @@ func _visible() -> Dictionary:
 		if unit.visible:slots[str(unit.global_position.snapped(Vector3.ONE*.005))]=true
 	return slots
 func run() -> void:
+	if not preload("res://tests/qa_workshop_profile.gd").prepare(OS.get_cmdline_user_args()):
+		quit(2)
+		return
 	var profile=Store.Profile.new()
 	if not profile.configure(OS.get_cmdline_user_args()):quit(2);return
 	field=load("res://field_opening.tscn").instantiate()

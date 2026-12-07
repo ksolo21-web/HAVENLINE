@@ -64,6 +64,10 @@ static func extent_level(inventory) -> int:
 	var level := clampi(int(inventory.settlement.get("level", 1)), 1, 50)
 	# Grandfathered workshops can own the drill or tower before the campaign
 	# unlock. Use the published east-wing floor containing their service slots.
+	if level < 9 and inventory.complete("supply_conveyors"):
+		return 9
+	if level < 7 and inventory.complete("meal_conveyor"):
+		return 7
 	if level == 1 and (inventory.complete("quarry_drill") or inventory.complete("watchtower")):
 		return 2
 	var receipt: String = PLOT_RECEIPTS.get(level, "")
