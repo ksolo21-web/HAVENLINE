@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dx4xomd3e8rxm"]
+
+[ext_resource type="Texture2D" uid="uid://banbtipqchmbk" path="res://assets/storage_house/t2/shared/snow_albedo.png" id="1_a6sqx"]
+[ext_resource type="Texture2D" uid="uid://brj56ved4mlgw" path="res://assets/storage_house/t2/shared/snow_arm.jpg" id="2_jqcxt"]
+[ext_resource type="Texture2D" uid="uid://bwdl4dm2oresw" path="res://assets/storage_house/t2/shared/snow_normal.jpg" id="3_pi14l"]
+
+[resource]
+resource_name = "M_Snow"
+cull_mode = 2
+albedo_texture = ExtResource("1_a6sqx")
+metallic = 1.0
+metallic_texture = ExtResource("2_jqcxt")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_jqcxt")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_pi14l")
+metadata/_gltf_primary_texture_coord = 0
