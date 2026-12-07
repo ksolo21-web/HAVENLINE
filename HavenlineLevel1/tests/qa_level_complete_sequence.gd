@@ -83,6 +83,16 @@ func run() -> void:
 		var expected := ["pet_dog"] if n == 3 else ["pet_owl"] if n == 7 else []
 		check(pets == expected, "pet allocation at L%d" % n)
 		if n in [10, 20, 30, 40]: check(row["class"] == "chapter_chest", "chapter seen class at L%d" % n)
+		sequence.request = {"level":n}
+		sequence.confirmed = false
+		var read_at := 3.2 if sequence.milestone() else 2.4
+		sequence.elapsed = read_at
+		check(sequence._teaser().is_empty(), "no unconfirmed read at L%d" % n)
+		sequence.confirmed = true
+		sequence.elapsed = read_at - 0.01
+		check(sequence._teaser().is_empty(), "preview waits for Read at L%d" % n)
+		sequence.elapsed = read_at
+		check(sequence._teaser() == sequence.Cards.teaser(n) and sequence._teaser().is_empty() == (n == 50), "approved preview at L%d" % n)
 	var token: Dictionary = fixtures.levels["50"].grants.back()
 	check(token.kind == "pet_token" and token.world_one_redeemable == false and token.detail == "Redeemable when that world opens. It does nothing in World 1.", "terminal token disclosure")
 	completed(1)
@@ -152,6 +162,15 @@ func run() -> void:
 		check(sequence.effects.vessel == null and not hud.complete_teaser.visible, "no pet or teaser while pending at L%d" % ordinal)
 		backend.confirmation = {"status":"ok","grants":[ITEM if ordinal == 10 else grant]}
 		await tick(2.0)
+		if ordinal == 3:
+			while not sequence.effects.loading.is_empty(): await process_frame
+			var dog: Node3D = sequence.effects.vessel.get_node_or_null("GuardianDogStandIn" if sequence.effects.guardian_path.is_empty() else "ConfirmedGuardianDog")
+			check(dog != null, "L3 walk-in works when the Guardian model is absent")
+			if dog != null:
+				if sequence.effects.guardian_path.is_empty():
+					check(dog.find_children("*", "Label3D", true, false)[0].text.contains("placeholder"), "the fallback identifies itself")
+				await create_timer(0.8).timeout
+				check(dog.position.is_equal_approx(Vector3(0.85, -0.35, 0)), "Guardian walk-in settles during the reveal")
 		if ordinal == 7:
 			while not sequence.effects.loading.is_empty(): await process_frame
 			var owl: Node3D = sequence.effects.vessel.get_node("ConfirmedOwl")
@@ -163,6 +182,8 @@ func run() -> void:
 		check(hud.complete_teaser.visible and hud.complete_teaser.text == sequence.Cards.teaser(ordinal) and not hud.complete_rewards.text.contains("Next:"), "separate read preview at L%d" % ordinal)
 		await tick(1.6)
 		check(world.inventory.settlement.level == ordinal, "first milestone waits at L%d" % ordinal)
+		if ordinal == 3:
+			check(sequence.press() and world.inventory.settlement.level == 4, "L3 admits after the placeholder walk-in")
 	check(sequence.Cards.teaser(50).is_empty(), "last chest has no further unlock")
 	completed(3)
 	backend.confirmation = {"status":"ok","grants":[{"id":"dog","kind":"pet","species":"dog","qty":1,"label":"Dog"}]}
