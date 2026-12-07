@@ -140,6 +140,12 @@ func brake(field) -> Dictionary:
 				var tread: Vector3 = motor._contacts()[motor.planted_tread]
 				var drift: float = (tread - motor.planted_at).slide(Vector3.UP).length()
 				creep = maxf(creep, drift)
+			if "brake_stance" in motor and not motor.brake_stance.is_empty():
+				for side in 2:
+					var vertex: int = motor.brake_treads[side]
+					if vertex < 0: continue
+					var drift: Vector3 = motor._tread_point(vertex) - motor.brake_anchors[side]
+					creep = maxf(creep, drift.slide(Vector3.UP).length())
 		elif field.actor.velocity.length_squared() < 0.000001:
 			stop_tick = tick
 			last_motion = tick
