@@ -104,7 +104,10 @@ func enter_level_two_for_layout() -> bool:
 	for tick in 6000:
 		if journal.worker_deliveries>0:break
 		await physics_frame
-	return field.enter_next_level()
+	await preload("res://tests/support/level_complete_session.gd").wait_for_continue(self, field)
+	var entered: bool = field.enter_next_level()
+	field.flush_saves()
+	return entered
 
 func live() -> void:
 	# Seed only predecessors and gathered inputs. Buy the subject cooker through the game's
@@ -300,6 +303,7 @@ func cold() -> void:
 func run() -> void:
 	field=Scene.instantiate()
 	root.add_child(field)
+	preload("res://tests/support/level_complete_session.gd").inject(field)
 	current_scene=field
 	camera=field.camera
 	layout=field.camp_layout

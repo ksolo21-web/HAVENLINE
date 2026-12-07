@@ -88,6 +88,10 @@ var pulses: = {}
 var health_bar: = ProgressBar.new()
 var health_trail: = ProgressBar.new()
 var level_continue: Button
+var level_complete_panel: Panel
+var complete_caption: Label
+var complete_rewards: Label
+var complete_test_label: Label
 var chapter: Label
 const GOODS = {"cash": 8, "planks": 9, "blocks": 10, "meals": 11}
 var stock_row: HBoxContainer
@@ -591,9 +595,80 @@ func _ready() -> void :
 	camp_dock.configure(get_parent().get_parent(), self)
 	level_continue = _button()
 	level_continue.name = "ContinueToLevel2"
-	level_continue.text = "Preview Level 2  ›"
+	level_continue.text = "Continue to Level 2"
 	_action(level_continue, Color("#94551e"), AMBER, Color("#fff0cd"))
+	level_continue.hide()
+	level_complete_panel = Panel.new()
+	level_complete_panel.name = "LevelCompleteVessel"
+	level_complete_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	level_complete_panel.add_theme_stylebox_override("panel", _skin(PAPER, AMBER, 12))
+	add_child(level_complete_panel)
+	complete_caption = _complete_line("RecordStatus", 21)
+	complete_caption.accessibility_live = AccessibilityServer.LIVE_POLITE
+	complete_rewards = _complete_line("ConfirmedRewards", 19)
+	complete_test_label = _complete_line("TestGrant", 17)
+	level_complete_panel.hide()
 	reflow()
+
+func _complete_line(id: String, points: int) -> Label:
+	var line := _label(points, INK)
+	line.name = id
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_watch_display_font(line)
+	line.reparent(level_complete_panel, false)
+	return line
+
+func present_level_complete(status: String, items: String, test_label: String, action: String, enabled: bool) -> void:
+	if complete_caption.text == status and complete_rewards.text == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled:
+		return
+	complete_caption.text = status
+	complete_rewards.text = items
+	complete_test_label.text = test_label
+	complete_caption.visible = not status.is_empty()
+	complete_rewards.visible = not items.is_empty()
+	complete_test_label.visible = not test_label.is_empty()
+	level_complete_panel.visible = not (status.is_empty() and items.is_empty() and test_label.is_empty())
+	level_continue.visible = not action.is_empty()
+	level_continue.disabled = not enabled
+	if not action.is_empty(): level_continue.text = action
+	reflow()
+
+func _place_level_complete(safe: Rect2) -> void:
+	var pane := hud_pane(dock_pane(safe), true)
+	var touch := min_touch_canvas()
+	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
+	var font := level_continue.get_theme_font("font")
+	var label_width := font.get_string_size(level_continue.text, HORIZONTAL_ALIGNMENT_LEFT, -1, level_continue.get_theme_font_size("font_size")).x
+	var button_width := maxf(touch, maxf(240.0, label_width + 24.0))
+	level_continue.size = Vector2(minf(pane.size.x, button_width), maxf(82.0, touch))
+	var button_bottom := pane.end.y - maxf(205.0, dock_height + 128.0)
+	level_continue.position = Vector2(pane.end.x - level_continue.size.x, maxf(pane.position.y, button_bottom - level_continue.size.y))
+	if not level_complete_panel.visible: return
+	var panel_width := minf(382.0, pane.size.x)
+	var offset := 10.0
+	for label: Label in [complete_caption, complete_rewards, complete_test_label]:
+		if not label.visible: continue
+		label.size = Vector2(panel_width - 24.0, 0.0)
+		label.position = Vector2(12.0, offset)
+		offset += label.get_minimum_size().y + 7.0
+	level_complete_panel.size = Vector2(panel_width, maxf(touch, offset + 3.0))
+	var panel_x := pane.end.x - panel_width
+	var column := Rect2(panel_x, pane.position.y, panel_width, pane.size.y)
+	var panel_top := pane.position.y
+	var obstacles := [plate, objective, event_caption]
+	var host = camp_dock.world
+	if host and host.encounters: obstacles.append(host.encounters.raids.sites.notice)
+	for obstacle in obstacles:
+		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(column):
+			panel_top = maxf(panel_top, obstacle.get_global_rect().end.y + 10.0)
+	level_complete_panel.position = Vector2(panel_x, minf(panel_top, pane.end.y - dock_height - level_complete_panel.size.y - 10.0))
+
+	if level_continue.visible and level_complete_panel.get_rect().grow(8.0).intersects(level_continue.get_rect()):
+		if pane.size.x >= panel_width + level_continue.size.x + 10.0:
+			level_continue.position.x = pane.position.x
+		else:
+			level_continue.position.y = minf(level_complete_panel.get_rect().end.y + 8.0, pane.end.y - dock_height - level_continue.size.y - 10.0)
+
 
 func set_health(amount: int, maximum: int) -> void :
 	if not health_text or (amount == shown_hp and maximum == hp_capacity): return
@@ -977,10 +1052,7 @@ func reflow() -> void :
 	gate.size = Vector2(200, 54)
 	tree.position = gate.position + Vector2(0, 60)
 	tree.size = gate.size
-	var touch_goal: = min_touch_canvas()
-	level_continue.size = Vector2(maxf(187.0, touch_goal), maxf(82.0, touch_goal))
-	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
-	level_continue.position = safe.end - Vector2(level_continue.size.x, maxf(167.0, dock_height + level_continue.size.y + 9.0))
+	_place_level_complete(safe)
 	if is_instance_valid(quality):
 		_place_quality(safe)
 	if is_instance_valid(camp_dock): camp_dock.reflow()

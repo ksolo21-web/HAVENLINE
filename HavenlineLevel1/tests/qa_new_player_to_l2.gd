@@ -248,10 +248,12 @@ func _play_opening() -> void:
 	require(wire(totals) == spec.bill_bundles, "paid the exact Level 1 bundle bill")
 	var l1_seconds := simulated
 	require(l1_seconds <= 22.4 * 60.0, "Level 1 stayed inside the simulation cap")
+	await preload("res://tests/support/level_complete_session.gd").wait_for_continue(self, game)
 	game.settlement_loop.sync()
 	if guided: _check_step("continue")
 	require(game.opening_hud.level_continue.visible, "four earned receipts expose Continue")
 	_tap(game.opening_hud.level_continue)
+	game.flush_saves()
 	require(book.settlement.level == 2 and not game.enter_next_level(), "native Continue enters Level 2 exactly once")
 	level = 2
 	spec = plan.levels[1]
@@ -273,10 +275,12 @@ func _play_opening() -> void:
 	serve_orders()
 	if not failures.is_empty(): return
 	require(int(book.settlement.served) - int(book.settlement.campaign.start_served) == 2, "earned both Level 2 customer orders")
+	await preload("res://tests/support/level_complete_session.gd").wait_for_continue(self, game)
 	game.settlement_loop.sync()
 	_check_step("L2_continue")
 	require(game.opening_hud.level_continue.visible and game.opening_hud.level_continue.text == "Continue to Level 3", "the native button leads to Level 3")
 	_tap(game.opening_hud.level_continue)
+	game.flush_saves()
 	game.tutorial.refresh()
 	require(book.settlement.level == 3 and not game.enter_next_level(), "entered Level 3 exactly once")
 	require(game.tutorial.finished() and game.tutorial.active_step.is_empty() and simulated <= 24.0 * 60.0,

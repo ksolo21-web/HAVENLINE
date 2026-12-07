@@ -385,6 +385,8 @@ func machines_and_owl() -> void:
 func handoff(interrupted: bool) -> void:
 	var ledger=game.inventory
 	check("first-reward receipt survived in a new process",ledger.settlement.served==1 and ledger.settlement.level==1)
+	preload("res://tests/support/level_complete_session.gd").inject(game)
+	await preload("res://tests/support/level_complete_session.gd").wait_for_continue(self, game)
 	var button: Button=game.opening_hud.level_continue
 	check("earned handoff button visible and enabled",button.is_visible_in_tree() and not button.disabled)
 	if interrupted: lock_save()
@@ -395,6 +397,7 @@ func handoff(interrupted: bool) -> void:
 	game._input(touch)
 	touch.pressed = false
 	game._input(touch)
+	game.flush_saves()
 	if interrupted:
 		game.flush_saves()
 		check("failed level write preserves the Level 1 completion and cash",game.persist_blocked and ledger.settlement.level==1 and ledger.settlement.served==1 and read_disk().settlement.level==1)
@@ -417,7 +420,7 @@ func campaign_handoff() -> void:
 		var missing: Dictionary = ledger.settlement.duplicate(true)
 		missing[key] = false if key == "rescued" else 0
 		check("continuation requires " + key, not Settlement.ready_to_continue(missing, ledger.build_order))
-	handoff(false)
+	await handoff(false)
 
 func campaign_reopen() -> void:
 	var ledger = game.inventory
@@ -669,9 +672,9 @@ func run() -> void:
 			"serve": process_counter(false)
 			"machines-and-owl": await machines_and_owl()
 			"campaign-saw": await campaign_saw()
-			"handoff-interrupted": handoff(true)
-			"handoff": handoff(false)
-			"campaign-handoff": campaign_handoff()
+			"handoff-interrupted": await handoff(true)
+			"handoff": await handoff(false)
+			"campaign-handoff": await campaign_handoff()
 			"second-launch": second_launch()
 			"campaign-reopen": campaign_reopen()
 			_: check("known fixture phase",false)
