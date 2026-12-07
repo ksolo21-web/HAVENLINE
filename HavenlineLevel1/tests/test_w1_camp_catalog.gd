@@ -104,6 +104,9 @@ func run() -> void:
 			expect(absf(Catalog.play_span(plan) - EXPECTED_SPANS[level]) <= 0.01, "L%d camera span" % level)
 		var lap := Catalog.path_length(Catalog.polygon(plan.lap))
 		expect(lap <= caps.x, "L%d lap cap" % level)
+		if level in [27, 30, 50]:
+			var target: float = Catalog.data.lap_targets_m.get(str(level), -1.0)
+			expect(absf(lap - target) <= 0.0005, "L%d lap %.3f m matches the %.3f m target" % [level, lap, target])
 		var belt := 0.0
 		for path: Array in plan.spine.values():
 			var length := Catalog.path_length(Catalog.polygon(path))

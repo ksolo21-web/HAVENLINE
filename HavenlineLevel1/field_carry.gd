@@ -608,9 +608,16 @@ func _send(kind: String, source: String, dest: String, dest_index: int, amount: 
 		var carried_unit: Node3D = pool[_hand_slot(kind, source_index)]
 		start = carried_unit.global_position
 		start_yaw = carried_unit.global_rotation.y
-	if not _clear_segment(start, _place(dest, kind, dest_index), kind):
-		_release_flight(kind, unit)
-		return false
+	var landing := _place(dest, kind, dest_index)
+	if not _clear_segment(start, landing, kind):
+		var pad: Node3D = receivers.get(dest)
+		var exterior_payment: bool = source == HAND and is_instance_valid(pad) and pad.get_meta(&"outside_camp_payment", false)
+		# A pack mesh can overhang the palisade while the player stands clear.
+		var centered := Vector3(actor.global_position.x, start.y, actor.global_position.z)
+		if not exterior_payment or not _clear_segment(centered, landing, kind):
+			_release_flight(kind, unit)
+			return false
+		start = centered
 	cooldown = INTERVAL if dest == STOCK else PAYMENT_INTERVAL
 	var duration: = HOPPER_FLIGHT if dest in ["work:wood", "work:stone", "work:meat"] else SEND_TIME
 	_start(unit, kind, source, dest, start, dest_index, duration, start_yaw, amount)

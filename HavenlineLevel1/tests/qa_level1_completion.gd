@@ -471,7 +471,7 @@ func check_saw_sightline() -> void:
 	var house=game.depot.house
 	for zoom in [1,2]:
 		game.set_zoom_ratio(zoom)
-		place(game.processors.APRONS.wood)
+		place(game.processors.apron_position("wood"))
 		for frame in 3: await physics_frame
 		var visible := true
 		var toward_camera: Vector3 = game.camera.global_basis.z.normalized()
@@ -506,78 +506,43 @@ func purchase_equipment_fixture() -> void:
 		game._finish_purchase(id)
 	game._persist_world()
 
-func inspect_service_aisles() -> void:
+func inspect_camp_approaches() -> void:
 	purchase_equipment_fixture()
 	game.set_physics_process(false)
 	await check_saw_sightline()
-	var court: Vector4 = game.field_env.COURTS.back()
 	var goals := {
-		"saw feed": game.processors.APRONS.wood, "stone feed": game.processors.APRONS.stone,
-		"kitchen feed": game.lakeshore.APRON, "roast pickup": game.lakeshore.OUTPUT_APRON,
-		"counter service": game.counter.service_point.global_position, "storehouse": game.depot.APRON,
-		"south gate": game.gates[0].position + Vector3.FORWARD*1.6,
-		"east gate": game.gates[1].position + Vector3.LEFT*1.6,
+		"saw feed": game.processors.apron_position("wood"), "stone feed": game.processors.apron_position("stone"),
+		"kitchen feed": game.lakeshore.apron_position(), "roast pickup": game.lakeshore.output_apron_position(),
+		"counter service": game.counter.service_point.global_position, "storehouse": game.depot.apron.global_position,
 	}
+	var gate_inward := {"gate-south": Vector3.FORWARD, "gate-west-civilian": Vector3.RIGHT, "gate-east": Vector3.LEFT}
+	for gate in game.gates:
+		if gate.active: goals[gate.gate_id] = gate.global_position + gate_inward[gate.gate_id] * 1.6
 	for key: String in goals:
 		check(key+" is inside the safe camp",game.field_env.is_inside_camp(goals[key]) and not game.orbit_permitted_at(goals[key]))
-	check("the customer queue stays on the opposite side of the north fence",not game.field_env.is_inside_camp(game.counter.customer_point.global_position))
+	var entrance: Vector3 = game.counter.civilian_gate_position() + Vector3.LEFT * game.counter.CIVILIAN_GATE_LANDING
+	check("customers approach from outside the west gate", not game.field_env.is_inside_camp(entrance))
+	for index in game.counter.CAPACITY:
+		var slot: Vector3 = game.counter.to_global(game.counter._slot(index))
+		check("civilian queue slot %d is inside the west lane" % index,
+			game.field_env.is_inside_camp(slot) and is_equal_approx(slot.x, float(game.field_env.Catalog.data.lane.x)))
 	check("the retired shore sites have no loading actions",not game.lakeshore.at_cooker(Vector3(-19.65,0,16.65)) and game.processors.at_station(Vector3(-15.19,0,21.2)).is_empty() and game.processors.at_station(Vector3(-18.57,0,25.55)).is_empty())
-	var space:PhysicsDirectSpaceState3D=game.actor.get_world_3d().direct_space_state
-	var query:=PhysicsShapeQueryParameters3D.new()
-	var capsule:CapsuleShape3D=game.actor.find_children("*","CollisionShape3D",false,false)[0].shape.duplicate()
-	capsule.radius=maxf(.48,capsule.radius)
-	query.shape=capsule
-	# This test measures fixed camp geometry. The settled world can leave a
-	# live hunter parked across a gate while the world simulation is paused.
+	# The former rectangular-court flood fill required a 0.96 m capsule at
+	# legacy machine marker centers. World 1 uses authored slots and narrower
+	# service approaches. test_w1_camp_catalog.gd covers the polygon, slot
+	# clearance and civilian lane. Keep this fixture's live gate traversals.
 	var hunters: Array[PhysicsBody3D] = []
-	var excluded: Array[RID] = [game.actor.get_rid()]
 	var hunter_paths := PackedStringArray()
 	for wolf in game.enemies:
 		var body: PhysicsBody3D = wolf.body
 		if is_instance_valid(body):
 			hunters.append(body)
 			hunter_paths.append(str(body.get_path()))
-			excluded.append(body.get_rid())
 			game.actor.add_collision_exception_with(body)
-	query.exclude = excluded
-	observed["hunters_excluded_from_static_geometry"] = hunter_paths
-	query.collision_mask=game.actor.collision_mask
-	var grid:Dictionary={}
-	var step:=.26
-	for ix in range(1,ceili((court.z-court.x)/step)):
-		for iz in range(1,ceili((court.w-court.y)/step)):
-			var point:=Vector3(court.x+ix*step,0,court.y+iz*step)
-			query.transform=Transform3D(Basis(),point+Vector3.UP*(capsule.height*.5+.06))
-			if space.intersect_shape(query,1).is_empty():
-				grid[Vector2i(ix,iz)]=point
-	var anchor:=Vector3(1.72,0,1.8)
-	var seed:=Vector2i(roundi((anchor.x-court.x)/step),roundi((anchor.z-court.y)/step))
-	var seen: Dictionary={}
-	var visit:Array[Vector2i]=[]
-	if grid.has(seed):
-		visit.append(seed)
-		seen[seed]=true
-	var index:=0
-	while index<visit.size():
-		var current:=visit[index]
-		index+=1
-		for direction:Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
-			var next:=current+direction
-			if grid.has(next) and not seen.has(next):
-				seen[next]=true
-				visit.append(next)
-	for key:String in goals:
-		var goal:Vector3=goals[key]
-		var nearest:=INF
-		for cell:Vector2i in visit:
-			nearest=minf(nearest,Vector2(goal.x,goal.z).distance_to(Vector2(grid[cell].x,grid[cell].z)))
-		check(key+" connects to the same 0.96 m clear aisle",nearest<=.32)
-		observed[key+"_sampling_error_m"]=snappedf(nearest,.001)
-	observed["aisle_probe_diameter_m"]=2*capsule.radius
-	observed["reachable_samples"]=seen.size()
-	observed["grid_pitch_m"]=step
+	observed["hunters_excluded_from_gate_traversal"] = hunter_paths
 	for gate in game.gates:
-		var inward:=Vector3.FORWARD if gate.gate_id=="gate-south" else Vector3.LEFT
+		if not gate.active: continue
+		var inward: Vector3 = gate_inward[gate.gate_id]
 		var exit:Vector3=gate.global_position-inward*1.8
 		var entry:Vector3=gate.global_position+inward*1.8
 		place(exit)
@@ -661,7 +626,7 @@ func run() -> void:
 	check("shipping main scene loaded from disposable profile",game!=null and not game.persist_blocked and game.field_save.directory==folder)
 	if failures.is_empty():
 		match stage:
-			"layout": await inspect_service_aisles()
+			"layout": await inspect_camp_approaches()
 			"plot-partial": await plot_partial(ORDER + EQUIPMENT)
 			"campaign-plot-partial": await plot_partial(CAMPAIGN_ORDER)
 			"claim": await claim()
