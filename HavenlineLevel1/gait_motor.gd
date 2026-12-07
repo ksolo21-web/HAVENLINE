@@ -696,7 +696,7 @@ func _tread_point(index: int) -> Vector3:
 	var point := Vector3.ZERO
 	for binding: int in sample[1]:
 		var bind: Array = bind_transforms[binding]
-		var local := skeleton.get_bone_global_pose(bind[0]) * (bind[1] * Vector3(sample[0]))
+		var local: Vector3 = skeleton.get_bone_global_pose(bind[0]) * (bind[1] * Vector3(sample[0]))
 		point += local * float(sample[1][binding])
 	return skeleton.to_global(point)
 
