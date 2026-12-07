@@ -31,8 +31,10 @@ def early_source_bytes(path):
         card = approved.get(str(row["local_level"]), {})
         if row.pop("teaser", None) != card.get("teaser"):
             raise ValueError("PR119 teaser differs from approved copy")
-        if row["local_level"] == 10:
+        original_titles = {4: "Planks and blocks enter the bill; five axes",
+                           10: "Fuel depot and cargo apron"}
+        if row["local_level"] in original_titles:
             if row["goal"] != card["goal"]:
-                raise ValueError("L10 card differs from approved title")
-            row["goal"] = "Fuel depot and cargo apron"
+                raise ValueError("Pinned level card differs from approved title")
+            row["goal"] = original_titles[row["local_level"]]
     return encoded()
