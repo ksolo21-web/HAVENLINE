@@ -1,0 +1,86 @@
+name: Havenline World 1 diagnostic evidence
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'HavenlineLevel1/**'
+      - 'tools/havenline/perf/diagnostics/**'
+      - '.github/workflows/havenline-w1-followup-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  paired-stalls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - &checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            HavenlineLevel1
+            tools/havenline/perf
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: 8ebf8c755a32b0183215902b9722f518750d78f7
+          persist-credentials: false
+          path: reference
+          sparse-checkout: HavenlineLevel1
+      - &install
+        name: Install SHA-512 verified Godot 4.7.2 and software GL
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri mesa-vulkan-drivers
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 -o engine.zip \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo '9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  engine.zip' | sha512sum -c -
+          unzip -q engine.zip
+          install -m 755 Godot_v4.7.2-stable_linux.x86_64 godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Install observers on the reference and import both projects
+        run: |
+          set -euo pipefail
+          d="$PWD/tools/havenline/perf/diagnostics"
+          git -C reference apply --unidiff-zero "$d/base-wait-observers.patch"
+          cp HavenlineLevel1/field_wait_trace.gd reference/HavenlineLevel1/
+          cp "$d/diagnostic_waits.gd" reference/HavenlineLevel1/tests/
+          for project in reference/HavenlineLevel1 HavenlineLevel1; do
+            python3 "$project/tools/hydrate_assets.py"
+            godot --headless --path "$project" --editor --import --quit
+          done
+      - name: Record alternating diagnostic rounds
+        run: python3 tools/havenline/perf/diagnostics/paired_l09.py reference/HavenlineLevel1 HavenlineLevel1 evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l09-paired-stall-diagnostic
+          path: evidence/
+          if-no-files-found: error
+  native-startup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - *checkout
+      - *install
+      - name: Import assets and record audited materials
+        run: |
+          set -euo pipefail
+          python3 HavenlineLevel1/tools/hydrate_assets.py
+          godot --headless --path HavenlineLevel1 --editor --import --quit
+          mkdir -p evidence
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --rendering-method gl_compatibility --audio-driver Dummy \
+            --path HavenlineLevel1 --script "$PWD/tools/havenline/perf/diagnostics/pine_audit.gd" > "$RUNNER_TEMP/pine-audit.log" 2>&1
+          python3 tools/havenline/perf/diagnostics/material_table.py "$RUNNER_TEMP/pine-audit.log" evidence
+      - name: Measure boot and resize independently of the gameplay gate
+        run: python3 tools/havenline/perf/diagnostics/cold_cost.py HavenlineLevel1 evidence/cold
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-cold-start-and-material-audit
+          path: evidence/
+          if-no-files-found: error
