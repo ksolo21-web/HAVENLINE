@@ -18,6 +18,7 @@ var empty_crate: Node3D
 var in_transit := false
 var progress := 0.0
 var ready_count := 0
+var carried_count := 0
 var landed_count := 0
 
 func install(host) -> void:
@@ -50,7 +51,13 @@ func can_cast() -> bool:
 		and ready_count < CRATE_CAPACITY and _near(rack_at)
 
 func can_unload() -> bool:
-	return working() and world.settlement_loop.can_transact() and ready_count > 0 and _near(crate_at)
+	return working() and world.settlement_loop.can_transact() and carried_count == 0 and ready_count > 0 and _near(crate_at)
+
+func delivery_at() -> Vector3:
+	return world.lakeshore.apron_position()
+
+func can_deliver() -> bool:
+	return working() and world.settlement_loop.can_transact() and carried_count > 0 and _near(delivery_at())
 
 func _near(at: Vector3) -> bool:
 	var player: Vector3 = world.actor.global_position
@@ -65,10 +72,16 @@ func cast_line() -> bool:
 
 func unload() -> bool:
 	if not can_unload(): return false
-	landed_count += ready_count
+	carried_count = ready_count
 	ready_count = 0
 	_present()
 	return world.settlement_loop.commit_receipt("shore_catch_unloaded", crate_at)
+
+func deliver() -> bool:
+	if not can_deliver(): return false
+	landed_count += carried_count
+	carried_count = 0
+	return world.settlement_loop.commit_receipt("shore_catch_delivered", delivery_at())
 
 func advance(dt: float) -> void:
 	if not in_transit or not working() or not world.settlement_loop.can_transact(): return
@@ -100,8 +113,8 @@ func _present() -> void:
 		distance -= span
 
 func snapshot() -> Dictionary:
-	if not in_transit and ready_count == 0 and landed_count == 0: return {}
-	return {"in_transit": in_transit, "progress": progress, "ready": ready_count, "landed": landed_count}
+	if not in_transit and ready_count == 0 and carried_count == 0 and landed_count == 0: return {}
+	return {"in_transit": in_transit, "progress": progress, "ready": ready_count, "carried": carried_count, "landed": landed_count}
 
 func restore(state: Variant) -> bool:
 	if not state is Dictionary: return false
@@ -109,19 +122,23 @@ func restore(state: Variant) -> bool:
 		in_transit = false
 		progress = 0.0
 		ready_count = 0
+		carried_count = 0
 		landed_count = 0
 	else:
 		if int(world.inventory.settlement.level) < 11 or not state.get("in_transit") is bool: return false
 		var fraction: Variant = state.get("progress")
 		var ready: Variant = state.get("ready")
+		var carried: Variant = state.get("carried", 0)
 		var landed: Variant = state.get("landed")
 		if not _number(fraction) or fraction < 0.0 or fraction >= 1.0: return false
 		if not _number(ready) or ready < 0 or ready > CRATE_CAPACITY or ready != int(ready): return false
+		if not _number(carried) or carried < 0 or carried > CRATE_CAPACITY or carried != int(carried): return false
 		if not _number(landed) or landed < 0 or landed >= 9007199254740000 or landed != int(landed): return false
 		if (not state.in_transit and fraction > 0.0) or (state.in_transit and ready >= CRATE_CAPACITY): return false
 		in_transit = state.in_transit
 		progress = float(fraction)
 		ready_count = int(ready)
+		carried_count = int(carried)
 		landed_count = int(landed)
 	_present()
 	return true

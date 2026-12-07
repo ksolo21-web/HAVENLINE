@@ -10,6 +10,7 @@ const Reach = preload("res://field_reach.gd")
 # Outer faces of the authored storehouse walls, in its local floor plane.
 const FOOTPRINT := Rect2(-1.63,-1.17,3.26,2.35)
 const UPGRADE_AT := Vector3(-2.18,0,.65)
+const CAMPAIGN_UPGRADE_OFFSET := Vector3(2.10, 0.0, 1.90)
 var house
 var refinery: Node3D
 var refinery_lamp: StandardMaterial3D
@@ -57,11 +58,14 @@ func install(host) -> void:
 	apron.name = "StorehouseApron"
 	upgrade_mark = Offer.new()
 	add_child(upgrade_mark)
-	upgrade_mark.install(world.field_env,"storage_stone",UPGRADE_AT)
+	upgrade_mark.install(world.field_env,"storage_stone",upgrade_anchor())
 	upgrade_mark.name = "StorehouseUpgradePlot"
 	for id: String in Rules.STORAGE:
 		world.carry.define_receiver(id,apron if id == Rules.STORAGE[0] else upgrade_mark)
 	world.carry.set_storage_layout(landing_position)
+
+func upgrade_anchor() -> Vector3:
+	return SITE + CAMPAIGN_UPGRADE_OFFSET if world.inventory.campaign else UPGRADE_AT
 
 func landing_position(kind: String, index: int) -> Vector3:
 	var size: Vector3 = world.FieldArt.unit_extents(kind)

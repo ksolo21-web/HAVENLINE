@@ -1548,7 +1548,10 @@ func _commit_plot_extent(animate := true, reveal_time := 0.85) -> void:
 		var chains := create_tween().set_parallel()
 		chains.tween_property(dropped, "position:y", dropped.position.y - 0.38, 0.20)
 		chains.tween_property(dropped, "modulate:a", 0.0, 0.20)
-		chains.chain().tween_callback(dropped.queue_free)
+		await chains.finished
+		dropped.queue_free()
+		if persist_blocked or not showing_plot: return
+		reveal_time -= 0.20
 	# The floor is committed before the paid art is presented. This timer
 	# affects only presentation, so coming back to an earned receipt is safe.
 	var old_floor: Mesh = field_env.packed_floor.mesh
@@ -1557,6 +1560,7 @@ func _commit_plot_extent(animate := true, reveal_time := 0.85) -> void:
 		showing_plot = false
 		return
 	await get_tree().create_timer(reveal_time, false).timeout
+	if persist_blocked: return
 	showing_plot = false
 	_rebuild_campaign_pads()
 	_sync_shore_dressing()
@@ -1601,6 +1605,16 @@ func _sync_shore_dressing() -> void:
 			fixture.visible = shore_catch.ready_count == 0
 
 func _sync_core_pads() -> void:
+	if not camp_layout: return
+	for id: String in [Progress.FIRST, Progress.SECOND, Progress.AXES] + Progress.ADDITIONAL_AXES:
+		var mark: Node3D = offer_floors.get(id)
+		if not is_instance_valid(mark): continue
+		# Legacy payment positions can land on the exterior side of an
+		# irregular wall. Keep the plate and its approach on the same side.
+		var at := _campaign_payment_position(Progress.POSITIONS[id])
+		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
+		Reach.forget(mark)
 	for id in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
 		var mark: Node3D = offer_floors.get(id)
 		if not is_instance_valid(mark): continue

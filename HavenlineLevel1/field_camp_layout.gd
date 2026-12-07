@@ -169,7 +169,7 @@ func service_areas(id:String, at:Vector2) -> Array[Rect2]:
 			var delta := at-xz(world.depot.SITE)
 			for mark in [world.depot.apron,world.depot.upgrade_mark]:
 				if mark==world.depot.upgrade_mark and Rules.next_storage(world.inventory).is_empty(): continue
-				var p:Vector2 = xz(world.depot.APRON if mark==world.depot.apron else world.depot.UPGRADE_AT)
+				var p:Vector2 = xz(world.depot.APRON if mark==world.depot.apron else world.depot.upgrade_anchor())
 				result.append(_plot_rect(mark,delta+p))
 	return result
 

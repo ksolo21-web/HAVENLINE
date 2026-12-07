@@ -294,12 +294,14 @@ func refresh() -> void :
 		"Fishing":
 			title.text = "Fishing dock"
 			var catch_run = world.shore_catch
-			description = "%d in the crate · %d landed" % [catch_run.ready_count, catch_run.landed_count]
+			description = "%d in the crate · %d carried · %d delivered" % [catch_run.ready_count, catch_run.carried_count, catch_run.landed_count]
 			if catch_run.in_transit: description += "\nCatch on the belt"
 			if catch_run.can_cast(): list.append(_entry("Cast from the rack", "fish_cast"))
 			else: list.append(_entry("Guide to the rack", "fish_rack"))
 			if catch_run.can_unload(): list.append(_entry("Unload catch crate", "fish_unload"))
 			else: list.append(_entry("Guide to the crate", "fish_crate"))
+			if catch_run.can_deliver(): list.append(_entry("Deliver catch", "fish_deliver"))
+			elif catch_run.carried_count > 0: list.append(_entry("Guide to the cooker", "fish_cooker"))
 		"Workshops":
 			title.text = "Workshops"
 			for raw: String in WORKSHOPS:
@@ -477,9 +479,11 @@ func choose(id: String) -> void :
 		toggle("Fishing")
 		active_tab = "Camp"
 		return
-	if id in ["fish_cast", "fish_unload"]:
-		if id == "fish_cast": world.shore_catch.cast_line()
-		else: world.shore_catch.unload()
+	if id in ["fish_cast", "fish_unload", "fish_deliver"]:
+		match id:
+			"fish_cast": world.shore_catch.cast_line()
+			"fish_unload": world.shore_catch.unload()
+			"fish_deliver": world.shore_catch.deliver()
 		refresh()
 		return
 	if id in ["tutorial_keep", "tutorial_confirm"] and tab == "Tutorial skip":
@@ -565,7 +569,7 @@ func choose(id: String) -> void :
 	var update_orbit_plot: = id in P.ADDITIONAL_AXES or tracking in P.ADDITIONAL_AXES
 	tracking = id
 	if update_orbit_plot: world._refresh_field()
-	tracking_name = {"home": "Camp", "depot": "Storehouse", "worker": "Survivor", "rescue": "Rescue plot", "fish_rack": "Fishing rack", "fish_crate": "Catch crate", Crew.OWL_PLOT: "Owl roost"}.get(id, P.TITLES.get(id, "Camp"))
+	tracking_name = {"home": "Camp", "depot": "Storehouse", "worker": "Survivor", "rescue": "Rescue plot", "fish_rack": "Fishing rack", "fish_crate": "Catch crate", "fish_cooker": "Cooker", Crew.OWL_PLOT: "Owl roost"}.get(id, P.TITLES.get(id, "Camp"))
 	if id.begins_with("machine_"):
 		var raw: = id.get_slice(":", 1)
 		tracking_name = WORKSHOPS[raw][0] + (" input" if id.begins_with("machine_input:") else " output")
@@ -582,6 +586,7 @@ func tracked_point() -> Vector3:
 	match tracking:
 		"fish_rack": return world.shore_catch.rack_at
 		"fish_crate": return world.shore_catch.crate_at
+		"fish_cooker": return world.shore_catch.delivery_at()
 		"": return Vector3.INF
 		"home":
 			return Vector3(1.72, 0, 1.8) if world.camp_active else world.field_env.buy_anchor.global_position

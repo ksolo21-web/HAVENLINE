@@ -156,7 +156,7 @@ func advance(dt: float) -> void:
 		compact = true
 		elapsed = 0.0
 		effects.clear()
-	if compact and not _unsafe() and elapsed >= 1.2:
+	if compact and not continue_requested and not _unsafe() and elapsed >= 1.2:
 		elapsed = 0.0
 		compact = false
 		if not skip and not world.access.values.reduced_motion:
@@ -195,7 +195,7 @@ func can_admit() -> bool:
 	return _ready_to_accept() and elapsed + 0.00001 >= duration() and world.pending_plot_extent == 0 and not world.showing_plot
 
 func press() -> bool:
-	if not active() or world.persist_blocked: return false
+	if not active() or world.persist_blocked or continue_requested or save_level > 0: return false
 	if retry == "level_complete":
 		_start_request(retry)
 	elif prepare != null and prepare.failed:

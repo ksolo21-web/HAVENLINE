@@ -10,6 +10,7 @@ const LANES=Logistics.LANES
 const SPEED:=3.6
 const COOKER_HEADWAY:=.62
 const SHARED_RETURN := {"wood": "planks", "planks": "wood", "stone": "blocks", "blocks": "stone"}
+const SERIAL_FOOD_LANES := ["meat", "meal_to_store", "stored_meal"]
 const SHELVES={"planks":Vector3(-1.15,.39,.25),"blocks":Vector3(-1.15,.39,-.56),"meal":Vector3(.04,.98,-.92)}
 var world
 var loop
@@ -81,6 +82,7 @@ func buffer_position(slot:int=0)->Vector3:
 	return network.counter_buffer_position(slot) if world.inventory.complete(Progress.FOOD_LINE) else world.counter.delivery_position(slot)
 
 func line_live(lane:String)->bool:
+	if lane in SERIAL_FOOD_LANES and network and network.uses_catalog_tracks(): return false
 	return Logistics.allowed(lane,world.inventory.build_order,world.inventory.settlement.has("campaign"))
 
 func _layout_changed()->void:

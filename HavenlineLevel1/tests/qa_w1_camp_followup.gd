@@ -87,7 +87,10 @@ func fish_lane() -> void:
 	check(not catch_run.in_transit and catch_run.ready_count == 1 and catch_run.stock.visible, "fish arrives in the shore crate")
 	check(not catch_run.unload(), "the crate cannot be unloaded from the rack")
 	world.actor.global_position = catch_run.crate_at
-	check(catch_run.unload() and not catch_run.unload() and catch_run.landed_count == 1, "one unload consumes the stock exactly once")
+	check(catch_run.unload() and not catch_run.unload() and catch_run.carried_count == 1, "one unload reserves the catch exactly once")
+	check(not catch_run.deliver(), "catch cannot transfer to the cooker from the crate")
+	world.actor.global_position = catch_run.delivery_at()
+	check(catch_run.deliver() and not catch_run.deliver() and catch_run.landed_count == 1, "the carried catch reaches the cooker once")
 
 func run() -> void:
 	Session.prepare_headless_fields(self)
