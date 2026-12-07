@@ -10,6 +10,7 @@ const Reach = preload("res://field_reach.gd")
 # Outer faces of the authored storehouse walls, in its local floor plane.
 const FOOTPRINT := Rect2(-1.63,-1.17,3.26,2.35)
 const LOCAL_UPGRADE := Vector3(-2.18,0,.65)
+const STARTER_SHELL_OFFSET := Vector3(0.0, 0.0, -0.65)
 const CAMPAIGN_UPGRADE_OFFSET := Vector3(2.10, 0.0, 1.90)
 var house
 var refinery: Node3D
@@ -136,6 +137,8 @@ func target_at(at: Vector3) -> String:
 func refresh(active: bool) -> void:
 	var ledger = world.inventory
 	var tier: int = Rules.house_tier(ledger) if active else 0
+	var slot: Dictionary = world.field_env.Catalog.slot(world.field_env.camp_plan(), "storage_wood") if tier > 0 and world.field_env.camp_layout_level >= 10 else {}
+	house.use_tier_two(house.TierTwo.is_t2_slot(slot))
 	house.update_state(tier, ledger.stored)
 	offer = Rules.next_storage(ledger) if active else ""
 	apron.visible = active and ledger.complete(Rules.FIRST)

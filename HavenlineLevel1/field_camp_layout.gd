@@ -72,7 +72,10 @@ func plan() -> Dictionary:
 	return world.field_env.camp_plan()
 
 func _slot_center(row: Dictionary) -> Vector2:
-	return Catalog.point(row.xz)
+	var at := Catalog.point(row.xz)
+	if row.offer == "storage_wood" and world.field_env.camp_layout_level == 1:
+		at += xz(world.depot.STARTER_SHELL_OFFSET)
+	return at
 
 func apply_defaults() -> void:
 	var prior := positions.duplicate()
@@ -169,7 +172,10 @@ func service_areas(id:String, at:Vector2) -> Array[Rect2]:
 		"camp_cooker":
 			result.append(Rect2(at+Vector2(-1.38,.68),Vector2(2.76,.95)))
 		"saw_bench":
-			result.append(Rect2(at+Vector2(-.10,.85),Vector2(1.10,.96)))
+			if world.field_env.camp_layout_level == 1:
+				result.append(Rect2(at + xz(world.processors.apron_offset("wood")) - Vector2(.43,.48), Vector2(.86,.96)))
+			else:
+				result.append(Rect2(at+Vector2(-.10,.85),Vector2(1.10,.96)))
 		"quarry_drill":
 			result.append(Rect2(at+Vector2(-.45,1.10),Vector2(1.40,.98)))
 		"north_counter":
@@ -178,7 +184,7 @@ func service_areas(id:String, at:Vector2) -> Array[Rect2]:
 			var delta := at-xz(world.depot.LOCAL_SITE)
 			for mark in [world.depot.apron,world.depot.upgrade_mark]:
 				if mark==world.depot.upgrade_mark and Rules.next_storage(world.inventory).is_empty(): continue
-				var p:Vector2 = xz(world.depot.LOCAL_APRON if mark==world.depot.apron else world.depot.upgrade_anchor())
+				var p:Vector2 = xz(mark.position)
 				result.append(_plot_rect(mark,delta+p))
 	return result
 
@@ -425,7 +431,12 @@ func _can_reach_working_sides(moving:String, at:Vector2, proposed:Dictionary) ->
 func _apply(id:String, at:Vector2) -> void:
 	var node := building(id)
 	match id:
-		"storage_wood": world.depot.position = on_ground(at-xz(world.depot.LOCAL_SITE))
+		"storage_wood":
+			var depot = world.depot
+			depot.position = on_ground(at - xz(depot.LOCAL_SITE))
+			var offset: Vector3 = depot.STARTER_SHELL_OFFSET if world.field_env.camp_layout_level == 1 else Vector3.ZERO
+			depot.apron.position = depot.LOCAL_APRON - offset + Vector3.UP * depot.apron.position.y
+			depot.upgrade_mark.position = depot.upgrade_anchor() - offset + Vector3.UP * depot.upgrade_mark.position.y
 		"camp_cooker": world.lakeshore.move_cooker(on_ground(at))
 		"north_counter": world.counter.move_to_civilian_lane(at)
 		_: node.global_position = Vector3(at.x,node.global_position.y,at.y)

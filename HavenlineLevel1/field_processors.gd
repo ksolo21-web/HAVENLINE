@@ -143,8 +143,13 @@ static func reveal(machine: Node3D) -> void:
 func input_position(kind:String) -> Vector3:
 	return machines[kind].to_global(INPUT[kind])
 
+func apron_offset(kind: String) -> Vector3:
+	if kind == "wood" and world.field_env.camp_layout_level == 1:
+		return Vector3(-1.8, 0.0, 0.4)
+	return APRONS[kind] - CENTERS[kind]
+
 func apron_position(kind:String) -> Vector3:
-	var at:Vector3 = machines[kind].global_position + APRONS[kind] - CENTERS[kind]
+	var at:Vector3 = machines[kind].global_position + apron_offset(kind)
 	return Vector3(at.x,0,at.z)
 
 func output_position(kind:String) -> Vector3:

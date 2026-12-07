@@ -729,6 +729,14 @@ func play(stage: String) -> void:
 	if level==2:produce("stone",1)
 	if level==6:check_crew()
 	if level==9:check_supply_line()
+	if level==10:
+		var house = game.depot.house
+		require(is_instance_valid(house.tier_two) and house.tier_two.is_visible_in_tree()
+			and not house.tier_two.fallback_used and not house.model.visible
+			and house.tier_two.collision.collision_layer == 1 and house.collision.collision_layer == 0,
+			"the paid L10 storehouse uses the imported T2 shell and its collision")
+		require(is_equal_approx(game.camp_layout.building_height("storage_wood"), 5.09),
+			"the T2 slot reports 5.09 m")
 	if level==1:
 		produce("wood",1)
 		rescue_and_deliver()
