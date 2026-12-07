@@ -1556,10 +1556,18 @@ func _commit_plot_extent(animate := true, reveal_time := 0.85) -> void:
 	# affects only presentation, so coming back to an earned receipt is safe.
 	var old_floor: Mesh = field_env.packed_floor.mesh
 	_sync_camp_plan(true)
-	if old_floor == field_env.packed_floor.mesh:
+	var new_floor: Mesh = field_env.packed_floor.mesh
+	if old_floor == new_floor:
 		showing_plot = false
 		return
-	await get_tree().create_timer(reveal_time, false).timeout
+	var opened_extent := field_env.camp_layout_level
+	field_env.packed_floor.mesh = old_floor
+	var wall_time := minf(0.25, reveal_time * 0.5)
+	await get_tree().create_timer(wall_time, false).timeout
+	if field_env.camp_layout_level == opened_extent:
+		field_env.packed_floor.mesh = new_floor
+	if persist_blocked: return
+	await get_tree().create_timer(reveal_time - wall_time, false).timeout
 	if persist_blocked: return
 	showing_plot = false
 	_rebuild_campaign_pads()
@@ -1611,7 +1619,11 @@ func _sync_core_pads() -> void:
 		if not is_instance_valid(mark): continue
 		# Legacy payment positions can land on the exterior side of an
 		# irregular wall. Keep the plate and its approach on the same side.
-		var at := _campaign_payment_position(Progress.POSITIONS[id])
+		var preferred: Vector2 = Progress.POSITIONS[id]
+		if inventory.campaign and id not in [Progress.FIRST, Progress.SECOND]:
+			# Shelf-funded upgrades need a clear path from the storehouse.
+			preferred = CampCatalog.point(CampCatalog.data.orbit_upgrade_xz)
+		var at := _campaign_payment_position(preferred)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
@@ -1622,6 +1634,9 @@ func _sync_core_pads() -> void:
 		if slot.is_empty(): continue
 		var size := CampCatalog.point(slot.size)
 		var approach := Vector2(-size.x * 0.5 - 0.87, 0.0) if id == "watchtower" else Vector2(0.0, size.y * 0.5 + 0.87)
+		if id == "saw_bench" and campaign_layout_level < 7:
+			# Use the walk gap by the storehouse, clear of the south palisade.
+			approach = Vector2(-size.x * 0.5 - 0.75, 0.30)
 		var at := CampCatalog.point(slot.xz) + approach
 		at = _campaign_payment_position(at)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
