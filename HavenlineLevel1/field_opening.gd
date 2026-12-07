@@ -1520,6 +1520,8 @@ func _sync_camp_plan(animate: bool) -> void:
 	camp_layout.layout_changed.emit()
 
 func _request_plot_extent() -> void:
+	# The reveal's final refresh reconciles any genuinely newer extent.
+	if showing_plot: return
 	var extent := CampCatalog.extent_level(inventory)
 	if extent == field_env.camp_layout_level: return
 	pending_plot_extent = extent
