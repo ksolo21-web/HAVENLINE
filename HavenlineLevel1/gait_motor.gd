@@ -132,7 +132,8 @@ func _prepare_steps(mode: String, heading: float) -> void:
 	special = mode
 	beat = 0
 	beat_time = 0.0
-	initial_hold = .035 if mode == "pivot" else 0.0
+	# The field yaw ramp supplies the planted onset without a second dead interval.
+	initial_hold = .035 if mode == "pivot" and top_speed != MAX_SPEED else 0.0
 	final_heading = heading
 	boot_from = [_boot_world(0), _boot_world(1)]
 	toe_from = [_toe_relative(0), _toe_relative(1)]
