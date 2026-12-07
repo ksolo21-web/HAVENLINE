@@ -1785,6 +1785,7 @@ func owl_contact(wolf, at: Vector3) -> bool:
 # Positions come from the authored reservations. Pending outlying pads stay
 # at the perimeter until their paid extent exists.
 func _rebuild_campaign_pads() -> void:
+	if showing_plot: return
 	var stage := campaign_stage(int(inventory.settlement.level))
 	for id: String in stage.ids: _stage_campaign_pad(stage, id)
 	publish_campaign_stage(stage)

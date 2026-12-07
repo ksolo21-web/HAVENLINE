@@ -62,8 +62,17 @@ func fence_with_gems() -> void:
 	loop.check_completion()
 	sequence.advance(1.30)
 	check(world.field_env.packed_floor.mesh == floor_before, "fence waits for the confirmed beat")
+	world.set_physics_process(true)
 	sequence.advance(0.06)
+	world.set_physics_process(false)
+	check(world.showing_plot and world.field_env.camp_layout_level == 1, "the lock drops before the fence moves")
+	await create_timer(0.28).timeout
+	check(world.field_env.camp_layout_level == 2 and world.field_env.packed_floor.mesh == floor_before, "the fence starts moving before the floor extends")
+	await create_timer(0.27).timeout
 	check(world.field_env.camp_layout_level == 2 and world.field_env.packed_floor.mesh != floor_before, "fence and floor open during the reveal window")
+	check(world.showing_plot and not world.campaign_pieces.has(L2_PLOT), "station dressing waits for the new floor")
+	await create_timer(0.40).timeout
+	check(not world.showing_plot and world.campaign_pieces.has(L2_PLOT), "paid station appears after the floor")
 	check(sequence.active() and sequence.duration() == 3.6 and book.build_order == already_paid, "fence reveal adds no second purchase or ceremony time")
 	sequence.clear()
 	book.settlement.level = 10
@@ -103,7 +112,7 @@ func run() -> void:
 	world.camp_active = true
 	world._apply_hearth(true, false)
 	world.encounters.raids.clock.phase = "quiet"
-	fence_with_gems()
+	await fence_with_gems()
 	fish_lane()
 	await Session.drain_field_audio(self, world)
 	world.queue_free()

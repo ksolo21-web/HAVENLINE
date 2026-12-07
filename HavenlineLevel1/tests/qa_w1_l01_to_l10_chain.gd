@@ -341,6 +341,10 @@ func pay(item: Dictionary, partial := false) -> void:
 	for kind: String in due:
 		if kind in RAW: collect(kind,maxi(0,int(expected[kind])-int(previous.get(kind,0))-stock(kind)))
 		consumed[kind]=stock(kind)
+		if carry_to_plot and not partial and kind in RAW and int(expected[kind])-int(previous.get(kind,0)) > int(game.inventory.carried[kind]):
+			var exchange = game.settlement_loop.exchange
+			place(exchange.pickup_position(kind))
+			require(exchange.withdraw(kind), "withdraw raw " + kind + " for the exterior plot")
 	if not failures.is_empty():return
 	if id!="survivor_plot":
 		var first_kind:String=due.keys()[0]
@@ -721,7 +725,6 @@ func play(stage: String) -> void:
 		var axes:=5 if level==4 else 7
 		require(book.equipped_axes()==axes and game.character_kit.count==axes,"equipped axes match paid upgrade")
 	check_raid()
-	check_pieces()
 	if level==2:check_level_two_works(true)
 	if level==2:produce("stone",1)
 	if level==6:check_crew()
@@ -742,6 +745,7 @@ func play(stage: String) -> void:
 	require(simulated<=float(spec.minutes.max_allowed)*60.0,"level completed within simulated time budget")
 	var raid_clock:Dictionary=game.encounters.raids.clock.snapshot()
 	require(await CompletionSession.wait_for_continue(self, game),"confirmed level exit is ready")
+	check_pieces()
 	require(game.enter_next_level(),"earned level exit")
 	require(book.settlement.level==level+1 and not game.enter_next_level(),"exit cannot be claimed again")
 	require(game.encounters.raids.clock.snapshot()==raid_clock,"transition preserves raid clock")
