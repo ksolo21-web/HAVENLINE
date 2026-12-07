@@ -107,7 +107,7 @@ const EXEMPT_VISIBLE := {
 	"meal_ready": "The finished meal appears at the outfeed.",
 	"meal_served": "The customer and till show the sale.",
 	"next_level": "The chapter indicator changes to Level 2.",
-	"level_complete": "The Continue button and objective announce completion.",
+	"level_complete": "Camp complete. Confirming the camp record.",
 	"process_wood": "The saw and its progress bar are visible.",
 	"process_stone": "The drill and its progress bar are visible.",
 	"process_done": "The finished product appears at the outfeed.",

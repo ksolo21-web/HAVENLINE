@@ -1,0 +1,56 @@
+extends SceneTree
+## Run from a temporary directory against the debug or release pack.
+const Fixture := "res://tests/field_test_grant_adapter.gd"
+const Table := "res://tests/data/w1_level_complete_grants.json"
+const Seam := "res://field_level_complete_grants.gd"
+var failures := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		printerr(message)
+
+func _request(level: int, action: String, salt := "") -> Dictionary:
+	var hash := ("fixture-%.3s-%d" % [salt, level]).sha256_text()
+	return {
+		"account_id": "test-local", "level": level, "exit_receipt_hash": hash,
+		"idempotency_key": "%s:test-local:%d:%s" % [action, level, hash], "client_revision": "fixture"
+	}
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var factory := load(Seam) as GDScript
+	var backend = factory.create()
+	if "--probe-direct" in args:
+		var direct = (load(Fixture) as GDScript).new()
+		check(not direct.is_test() and direct.confirm_level_complete(_request(1, "level_complete")).status == "rejected", "The untagged adapter cannot confirm.")
+	elif "--tagged" in args:
+		check(OS.has_feature("havenline_test_grant") and backend.is_test(), "Tagged debug preset must activate only the fixture.")
+		if backend.is_test():
+			for level: int in [1, 3, 10, 30, 50]:
+				var request := _request(level, "level_complete")
+				var receipt: Dictionary = backend.confirm_level_complete(request)
+				check(receipt == backend.confirm_level_complete(request), "Replay must return one grant receipt.")
+				var labels: Array = receipt.get("grants", []).map(func(grant): return grant.label)
+				match level:
+					1: check(labels == ["Hearthkeeper"], "L1 title only.")
+					3: check(labels == ["Camp pennant"], "L3 camp pennant only.")
+					10: check(labels == ["30-min token", "Gems", "Hearthkeeper II", "Camp banner", "Dog"] and receipt.grants[1].qty == 3, "L10 chapter chest grants the dog.")
+					30: check("Owl" in labels and not "Dog" in labels, "L30 chapter chest grants the owl.")
+					50: check(not receipt.grants.back().world_one_redeemable, "L50 token is locked in World 1.")
+				var admission := _request(level, "admit_next_level")
+				var admitted: Dictionary = backend.admit_next_level(admission)
+				check(admitted.get("next_level_admitted") == true and admitted == backend.admit_next_level(admission), "Replay must return one admission.")
+			backend.rows.erase("10")
+			check(backend.confirm_level_complete(_request(10, "level_complete", "new")).status == "retry", "Missing rows fail closed.")
+			var hud_script := load("res://field_level_complete.gd") as GDScript
+			check(hud_script.TEST_LABEL == "TEST GRANT — not a live server record.", "The active stand-in has a distinct HUD notice.")
+	else:
+		check(not OS.has_feature("havenline_test_grant") and not backend.is_test(), "Untagged release factory must fail closed.")
+		check(not ResourceLoader.exists(Fixture) and not FileAccess.file_exists(Table), "Untagged release cannot reach the fixture.")
+		check(backend.confirm_level_complete({}).status == "pending", "Release has no grants.")
+	print("GRANT_PACK_PROBE ", "PASS" if failures == 0 else "FAIL")
+	quit(1 if failures else 0)

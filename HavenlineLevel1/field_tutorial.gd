@@ -121,7 +121,7 @@ func refresh() -> void:
 				_offer(id)
 				return
 		if world.settlement_loop.ready():
-			_present("L2_continue", hud.level_continue)
+			_present_continue("L2_continue", hud.level_continue)
 		else:
 			_present("L2_serve", world.counter.service_point)
 		return
@@ -170,7 +170,13 @@ func _level_one(journal: Dictionary) -> void:
 	elif journal.worker_deliveries == 0:
 		_present("delivery", world.survivor.actor)
 	else:
-		_present("continue", world.opening_hud.level_continue)
+		_present_continue("continue", world.opening_hud.level_continue)
+
+func _present_continue(step: String, control: Button) -> void:
+	if control.visible and not control.disabled and control.text.begins_with("Continue"):
+		_present(step, control)
+	else:
+		_present("")
 
 func _offer(id: String) -> void:
 	if not world.inventory.offer_open(id):
