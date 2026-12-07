@@ -194,7 +194,9 @@ func _choose_target(wolf: Wolf) -> void:
 			aim = Node3D.new()
 			aim.name = marker_name
 			door.add_child(aim)
-			aim.position.x = (lane - 1) * .66
+			var span: float = door.half_span if door is not Sites.FencePort else door.HALF_SPAN
+			# Leave room for the gate returns and the raider’s swept radius.
+			aim.position.x = (lane - 1) * clampf(span - .30 - .395 * wolf.size_factor(), 0., .66)
 		wolf.retarget(aim, clock.entrance)
 		return
 	var building := _nearest_objective(wolf)
@@ -232,7 +234,7 @@ func _advance_raider(wolf: Wolf, delta: float) -> void:
 
 func _near_opening(wolf: Wolf, door: Node3D) -> bool:
 	var at := door.to_local(wolf.global_position)
-	return absf(at.x) <= door.HALF_SPAN + .65 and absf(at.z) < 4.3
+	return absf(at.x) <= door.HALF_SPAN + wolf.sanctuary_margin() and absf(at.z) < 4.3 + wolf.sanctuary_margin()
 
 func _steer(wolf: Wolf, goal: Vector3) -> Vector3:
 	var door := sites.gate(clock.entrance)
@@ -247,6 +249,11 @@ func _steer(wolf: Wolf, goal: Vector3) -> Vector3:
 		return pass_point - here
 	if from_inside:
 		return goal - here
+	if wolf.aim_role == clock.entrance and door is not Sites.FencePort:
+		var approach := door.global_position + outward * 3.0
+		var local := door.to_local(here)
+		if absf(local.x) > .20 and (here - approach).dot(outward) > -.2:
+			return approach - here
 	if _near_opening(wolf, door) and wolf.aim_role == clock.entrance:
 		return goal - here
 	return encounters._steer(wolf, goal)

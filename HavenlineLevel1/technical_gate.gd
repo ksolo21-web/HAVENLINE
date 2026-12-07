@@ -171,8 +171,10 @@ func advance_automatic(dt:float,player:Vector3,radius:float,helper:Vector3,bysta
 	if player_near or helper_near or pet_near:
 		if is_zero_approx(angle):
 			var first := local_player if player_near else (local_helper if helper_near else local_pet)
-			# The civilian gate swings outward to clear the turn along the wall.
-			swing_direction = -1. if gate_id == "gate-west-civilian" or first.z < 0. else 1.
+			# Customers need the outward swing to turn along their queue. When
+			# nobody is joining the queue, swing away from the first entrant.
+			var customer_turn := gate_id == "gate-west-civilian" and pet_near
+			swing_direction = -1. if customer_turn or first.z < 0. else 1.
 		target_open = true
 		clear_time = 0.
 	else:

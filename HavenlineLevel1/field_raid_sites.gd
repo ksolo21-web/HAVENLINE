@@ -100,7 +100,13 @@ func repair_position(id: String) -> Vector3:
 		if world.field_env.is_inside_camp(point + normal * 0.15):
 			return point + normal * 1.9
 		return point - normal * 1.9
-	return point + Vector3(0., 0., 2.40)
+	# Keep the repair pad on an approachable face in every authored yard.
+	var radius: float = world.layout.actor_radius
+	for offset: Vector3 in [Vector3.BACK, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD]:
+		var candidate := point + offset * 2.40
+		if world.field_env.is_inside_camp(candidate) and world.field_env.travel_clear(candidate, candidate, radius):
+			return candidate
+	return Vector3.INF
 
 func _nearby_damaged_site() -> String:
 	if not world.camp_active or not world.field_env.is_inside_camp(world.actor.global_position):

@@ -474,6 +474,9 @@ func _supply_apron(kind: String) -> Vector3:
 	if network: return network.accessible_service(kind)
 	if world.field_env.is_inside_camp(ordinary) and _travel_clear(ordinary, ordinary, FOOT_RADIUS): return ordinary
 	var layout = world.camp_layout
+	# Saved cargo resumes during settlement setup. The first supply tick resolves
+	# its destination after the camp has restored its paid building positions.
+	if not is_instance_valid(layout): return Vector3.INF
 	var offer: String = world.Progress.MACHINES[kind]
 	var run: Rect2 = layout.footprint(offer, layout.center(offer)).grow(FOOT_RADIUS + 0.10)
 	var center := run.get_center()

@@ -217,7 +217,9 @@ func shift_south_rows(offset: float) -> void:
 		render_window_dirty = true
 
 func refresh_camp(_animate: bool) -> void :
+	var streamed := {}
 	for row in records:
+		if is_instance_valid(row.live): streamed[row.live] = true
 		var size: Vector2 = world.field_env.pine_shapes[row.variant]
 		var at: Transform3D = row.transform
 		var radius: = (size.x + 0.18 * size.y) * at.basis.get_scale().abs().x
@@ -233,6 +235,15 @@ func refresh_camp(_animate: bool) -> void :
 			world.retire_tree(row.live, false)
 			row.live = null
 		_show_pine(row, not occupied and not is_instance_valid(row.live) and world.is_source_available(row.id))
+	# Standalone quarry pines do not have a MultiMesh row to retire them when
+	# the authored polygon reaches their crowns. The starter tree follows the
+	# harvest edge, and the first reveal owns removal of the seasonal pines.
+	for tree in world.trees.duplicate():
+		if tree == world.resource_tree or tree in world.field_env.seasonal_pines or streamed.has(tree): continue
+		var crown: Vector2 = tree.visual_dimensions()
+		if world.field_env.occupies_camp_ground(tree.global_position, crown.x):
+			tree.hide()
+			world.retire_tree(tree, false)
 	last_scan = Vector3.INF
 
 func _open_pine(row: Dictionary, cutaway := false) -> void :

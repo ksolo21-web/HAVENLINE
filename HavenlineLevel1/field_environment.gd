@@ -451,25 +451,34 @@ func occupies_camp_ground(pos: Vector3, crown_radius: = 0.17) -> bool:
 		if gate.active and absf(at.x) < gate.half_span + crown_radius and absf(at.z) < 2.15 + crown_radius: return true
 	return false
 
+func _fall_clears_fence(start: Vector2, direction: Vector3, height: float, padding: float) -> bool:
+	var endpoint := start + Vector2(direction.x, direction.z) * height
+	for i in camp_fence.size():
+		var a := camp_fence[i]
+		var b := camp_fence[(i + 1) % camp_fence.size()]
+		var closest := Geometry2D.get_closest_points_between_segments(start, endpoint, a, b)
+		if closest[0].distance_to(closest[1]) <= padding: return false
+	return true
+
 func tree_fall_direction(at: Vector3, wanted: Vector3, height: float, radius: float) -> Vector3:
 	if perimeter_stage < 1: return wanted
 	var p := Vector2(at.x, at.z)
 	var normal := p - Catalog.nearest_edge(camp_fence, p)
 	if normal.is_zero_approx() or Catalog.inside(camp_fence, p): return wanted
-	var endpoint := p + Vector2(wanted.x, wanted.z) * height
-	var near := false
-	for i in camp_fence.size():
-		var a := camp_fence[i]
-		var b := camp_fence[(i + 1) % camp_fence.size()]
-		var closest := Geometry2D.get_closest_points_between_segments(p, endpoint, a, b)
-		if closest[0].distance_to(closest[1]) <= radius + 0.19:
-			near = true
-			break
-	if not near: return wanted
+	var padding := radius + 0.19
+	if _fall_clears_fence(p, wanted, height, padding): return wanted
 	var outward := Vector3(normal.x, 0, normal.y).normalized()
 	# When the cut runs along the fence, steer diagonally out of camp so the
 	# enlarged crown clears the yard without sweeping back over the cutter.
-	return (outward + wanted.slide(outward)).normalized() if wanted.dot(outward) >= 0.0 else outward
+	var preferred := (outward + wanted.slide(outward)).normalized() if wanted.dot(outward) >= 0.0 else outward
+	if _fall_clears_fence(p, preferred, height, padding): return preferred
+	# By a notch, the preferred exit can sweep into another edge. Find the
+	# closest clear bearing around the outward normal of the rooted tree.
+	for step in range(1, 9):
+		for side in [-1.0, 1.0]:
+			var alternate := preferred.rotated(Vector3.UP, step * side * PI / 12.0)
+			if _fall_clears_fence(p, alternate, height, padding): return alternate
+	return preferred
 
 func safe_drop_origin(p: Vector3, radius: float) -> Vector3:
 	if world.river: p = world.river.safe_feet(p, radius)
