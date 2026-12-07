@@ -1,48 +1,70 @@
 extends SceneTree
+
 const Session = preload("res://tests/lifecycle_test_profile.gd")
+const DT := 1.0 / 60.0
 var game
-var matches := 0
+var matching_impacts := 0
 
 func _initialize() -> void:
-	if not Session.isolated(self,"res://tests/qa_w1_playtest_contact.gd"): run.call_deferred()
+	if not Session.isolated(self, "res://tests/qa_w1_playtest_contact.gd"):
+		run.call_deferred()
 
-func marker(action: StringName, at: Vector3) -> void:
-	var kind := "impact_wood" if action == &"chop" else "impact_stone"
-	var cue: Dictionary = game.events.back()
+func gather_marker(clip: StringName, at: Vector3) -> void:
 	var motion = game.character_motion
-	if cue.event == kind and is_equal_approx(cue.t,snappedf(game.simulation_time,.001)) and motion.target == at and is_equal_approx(motion.seconds,motion.CLIPS[action][0]*motion.CLIPS[action][2]):
-		matches += 1
+	var expected := "impact_wood" if clip == &"chop" else "impact_stone"
+	var event: Dictionary = game.events.back()
+	if event.event == expected and is_equal_approx(event.t, snappedf(game.simulation_time, .001)) and motion.target == at:
+		if is_equal_approx(motion.seconds, motion.CLIPS[clip][0] * motion.CLIPS[clip][2]):
+			matching_impacts += 1
+
+func step() -> void:
+	game.simulation_time += DT
+	game.step_tree(DT)
+	game._step_character(DT, 0.0)
+	game._step_character_motion(DT)
+
+func setup_stroke(target: Node3D, wood: bool) -> void:
+	game.character_motion.cancel()
+	game.character_kit.rest()
+	target.cooldown = 0.0
+	if wood: target.restore_notches(0)
+	else: target.restore_strikes(0)
+	game.actor.global_position = target.global_position + Vector3.BACK * 1.5
 
 func run() -> void:
 	game = load("res://field_opening.tscn").instantiate()
 	root.add_child(game)
 	await physics_frame
+	game.set_physics_process(false)
 	var motion = game.character_motion
-	if motion.has_signal("contact_marker"): motion.connect("contact_marker",marker)
-	var accepted := 0
-	for index in 50:
-		var wood := index % 2 == 0
-		var body = game.resource_tree if wood else game.resource_rock
-		if wood: body.restore_notches(0)
-		else: body.restore_strikes(0)
-		game.actor.global_position = body.global_position + Vector3.BACK * 1.5
-		game.simulation_time += .5
-		game.character_kit.begin("axe")
-		game.character_kit.hit_geometry = game.surfaces[body][0]
-		game.character_kit.hit_position = body.global_position + Vector3.UP*.6
-		game.character_kit.hit_travel = Vector3.RIGHT
-		for tick in 30:
-			if wood: body.advance(1.0/60.0,game.actor.position,game.layout.actor_radius)
-			else: body.advance(1.0/60.0)
-		if game.accept_contact(body): accepted += 1
-	motion.cancel()
-	game.character_kit.rest()
-	game._step_character_motion(1.0/60.0)
-	var missed: bool = not game.accept_contact(game.resource_rock) and motion.action.is_empty()
-	print("Rejected contact stayed idle=",missed)
-	print("Accepted contacts=",accepted," same-frame cue and pose markers=",matches)
+	motion.contact_marker.connect(gather_marker)
+	var by_clip := {"chop":[], "mine":[]}
+	var lead_ins := 0
+	for trial in 50:
+		var wood := trial % 2 == 0
+		var target: Node3D = game.resource_tree if wood else game.resource_rock
+		var clip := "chop" if wood else "mine"
+		setup_stroke(target, wood)
+		for frame in range(1,61):
+			step()
+			if target.strikes > 0:
+				by_clip[clip].append(frame)
+				break
+			if frame == 10 and String(motion.action) == clip: lead_ins += 1
+	var rock: Node3D = game.resource_rock
+	setup_stroke(rock, false)
+	for tick in 12: step()
+	game.actor.global_position = Vector3(42,0,25)
+	for tick in 45: step()
+	var cancelled: bool = rock.strikes == 0 and motion.action.is_empty()
+	print("GATHER_STRIKE ", JSON.stringify({"contact_frames":by_clip, "matched_tick_events":matching_impacts,
+		"visible_windups":lead_ins,"out_of_reach_cancelled":cancelled}))
+	var ok: bool = by_clip.chop.size() == 25 and by_clip.mine.size() == 25
+	ok = ok and by_clip.chop.all(func(frame):return frame == 30)
+	ok = ok and by_clip.mine.all(func(frame):return frame == 33)
+	ok = ok and matching_impacts == 50 and lead_ins == 50 and cancelled
 	await Session.drain_field_audio(self,game)
 	game.queue_free()
 	await process_frame
 	await process_frame
-	quit(int(accepted!=50 or matches!=50 or not missed))
+	quit(int(not ok))

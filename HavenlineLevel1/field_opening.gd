@@ -119,6 +119,7 @@ func create_opening_hud() -> OpeningHUD:
 
 func set_player_character(number: int) -> bool:
 	if not field_ready or not player_wardrobe.choose(number): return false
+	character_kit.rest()
 	context.reset()
 	fuel_salvage.cancel()
 	roster_action.reset(self)
@@ -573,6 +574,8 @@ func selected_tool() -> String:
 	return "axe"
 
 func orbit_can_contact(body: Node3D) -> bool:
+	if player_character() == 1 and (body is ResourceTreeScript or body is ResourceRockScript):
+		return false
 	if roster_action.enabled(self):
 		return player_character() == 6 and body == context.field_targets.get(context.selected()) and not body is FieldEnemy
 	return character_kit.equipped == "axe"
@@ -580,6 +583,59 @@ func orbit_can_contact(body: Node3D) -> bool:
 func _step_character(dt: float, speed: float) -> void :
 	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
 	super (dt, speed)
+	_step_gather_stroke(dt)
+
+func _gather_surface(body: Node3D) -> Vector3:
+	if not reachable(body): return Vector3.INF
+	var part: MeshInstance3D = surfaces[body][0]
+	var mesh: TriangleMesh = surfaces[body][1]
+	var at := actor.global_position
+	var center := part.to_global(Orbit.contact_bounds(part).get_center())
+	var heading := (center - at).slide(Vector3.UP).normalized()
+	if heading.is_zero_approx(): heading = actor.global_basis.z.slide(Vector3.UP).normalized()
+	var height: float = 0.28 if body is ResourceRockScript else character_kit.desired_height()
+	var point: Vector3 = character_kit.gather_surface(part, mesh, at + Vector3.UP * height, heading)
+	if not point.is_finite() or not field_env.travel_clear(at, point): return Vector3.INF
+	return point
+
+func _step_gather_stroke(dt: float) -> void:
+	var motion = character_motion
+	var enabled: bool = field_ready and player_character() == 1 and character_kit.active and hurt_time <= 0.0 and not persist_blocked
+	if not enabled:
+		if motion.action in [&"chop", &"mine"]: motion.cancel()
+		return
+	if motion.gather_target != null:
+		if not is_instance_valid(motion.gather_target):
+			motion.cancel()
+		elif not motion.has_contact and not reachable(motion.gather_target):
+			motion.cancel()
+		else:
+			motion.advance_gather(dt, _land_gather_stroke)
+		return
+	if not motion.action.is_empty(): return
+	var closest: Node3D
+	var near := INF
+	var contact := Vector3.INF
+	for group: Array in [trees, rocks]:
+		for body: Node3D in group:
+			if body.cooldown > 0.0: continue
+			var distance := actor.global_position.distance_squared_to(body.global_position)
+			if distance >= near: continue
+			var point := _gather_surface(body)
+			if not point.is_finite(): continue
+			near = distance
+			contact = point
+			closest = body
+	if closest:
+		motion.begin_gather(&"chop" if closest is ResourceTreeScript else &"mine", closest, contact)
+		motion.advance_gather(dt, _land_gather_stroke)
+
+func _land_gather_stroke(body: Node3D) -> Vector3:
+	var at := _gather_surface(body)
+	if not at.is_finite() or not _verified_resource_contact(body, actor.global_position, at):
+		return Vector3.INF
+	_record_swirl_contact(body)
+	return at
 
 func quarry_in_reach() -> bool:
 

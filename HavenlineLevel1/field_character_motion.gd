@@ -108,6 +108,7 @@ var transfer_window: = Vector2.ZERO
 var target: = Vector3.INF
 var transfer: = false
 var previous_action: = {}
+var gather_target: Node3D
 
 func bind(body: Node3D, model: Node3D, motor: RefCounted) -> bool:
 	var found: = model.find_children("*", "Skeleton3D", true, false)
@@ -150,6 +151,7 @@ func clear_pose() -> void :
 	support_base.clear()
 
 func cancel() -> void :
+	gather_target = null
 	clear_pose()
 	action = &""
 	seconds = 0.0
@@ -194,12 +196,43 @@ func contact(new_action: StringName, at: Vector3, new_strike := false) -> void :
 	if not new_strike and action == new_action and has_contact and seconds < float(CLIPS[action][0]) * float(CLIPS[action][3]): return
 	if action == &"rescue" and new_action == &"deposit" and has_contact: return
 	var clip: Array = CLIPS[new_action]
+	gather_target = null
 	_begin_action(new_action)
 	target = at
 	seconds = float(clip[0]) * contact_phase(new_action)
 	has_contact = true
 	transfer = false
 	contact_marker.emit(new_action, at)
+
+func begin_gather(next: StringName, body: Node3D, at: Vector3) -> void:
+	_begin_action(next)
+	gather_target = body
+	target = at
+	seconds = 0.0
+	has_contact = false
+	transfer = false
+
+func advance_gather(dt: float, strike: Callable) -> void:
+	if not is_instance_valid(gather_target):
+		cancel()
+		return
+	var duration: float = CLIPS[action][0]
+	var impact_time := duration * contact_phase(action)
+	var next := seconds + dt
+	if not has_contact and next >= impact_time:
+		var impact: Vector3 = strike.call(gather_target)
+		if not impact.is_finite():
+			cancel()
+			return
+		# Sample the exact authored pose on the tick that commits the strike.
+		target = impact
+		seconds = impact_time
+		has_contact = true
+		contact_marker.emit(action, target)
+		return
+	seconds = next
+	if seconds >= duration:
+		cancel()
 
 func advance(dt: float, speed: float, transferring: bool, role: = LEAD) -> void :
 	if action.is_empty() or rig == null: return
@@ -218,7 +251,7 @@ func advance(dt: float, speed: float, transferring: bool, role: = LEAD) -> void 
 	if not previous_action.is_empty():
 		previous_action.elapsed += dt
 		if previous_action.elapsed > 0.105: previous_action.clear()
-	if not transfer or has_contact:
+	if not is_instance_valid(gather_target) and (not transfer or has_contact):
 		seconds = minf(seconds + dt, limit)
 	if phase >= 1.0:
 		action = &""

@@ -217,6 +217,10 @@ func orbit_can_contact(body: Node3D) -> bool:
 		return character_kit.equipped == "axe"
 	return true
 
+func _record_swirl_contact(body: Node3D) -> void:
+	contacts.append({"target":body.name, "turn":character_kit.turn_id, "seconds":character_kit.elapsed})
+	if contacts.size() > 1024: contacts.pop_front()
+
 func _resolve_swirl_contacts() -> void:
 	for body: Node3D in surfaces:
 		if character_kit.hit_this_turn.has(body) or not reachable(body):
@@ -228,6 +232,5 @@ func _resolve_swirl_contacts() -> void:
 		var bank_pass: bool = body is ResourceRockScript and (character_kit.axe_ground_pass or character_kit.equipped == "pickaxe")
 		if character_kit.crosses_surface(part, mesh, bank_pass) and accept_contact(body):
 			character_kit.hit_this_turn[body] = true
-			contacts.append({"target":body.name, "turn":character_kit.turn_id, "seconds":character_kit.elapsed})
-			if contacts.size()>1024: contacts.pop_front()
+			_record_swirl_contact(body)
 		character_kit.hit_geometry = null
