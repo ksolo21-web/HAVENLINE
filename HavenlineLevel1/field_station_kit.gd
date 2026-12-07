@@ -1,6 +1,7 @@
 extends RefCounted
 ## Static fixture scenes and attachment points shared by the inlet and kit proofs.
 const Art = preload("res://field_art.gd")
+const Finish = preload("res://field_finishes.gd")
 const PARTS := {
 	"fishing_rack": {
 		"scene": "res://assets/station_kit/fishing_rack.glb",
@@ -96,6 +97,24 @@ static func instantiate(id: String) -> Node3D:
 	for label: String in definition.sockets:
 		marker(result,label,definition.sockets[label])
 	return result
+
+static func dock_deck(at: Vector2, size: Vector2) -> MultiMeshInstance3D:
+	var count := maxi(1, roundi(size.x / 0.23))
+	var pitch := size.x / count
+	var plank := BoxMesh.new()
+	plank.size = Vector3(pitch - 0.012, 0.14, size.y)
+	plank.material = Finish.paint(Color("#876441"), 0.94)
+	var boards := MultiMesh.new()
+	boards.transform_format = MultiMesh.TRANSFORM_3D
+	boards.mesh = plank
+	boards.instance_count = count
+	for i in count:
+		boards.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3((i + 0.5) * pitch - size.x * 0.5, 0, 0)))
+	var deck := MultiMeshInstance3D.new()
+	deck.name = "FishingDockDeck"
+	deck.multimesh = boards
+	deck.position = Vector3(at.x, 0.075, at.y)
+	return deck
 
 static func install_inlet(parent: Node3D, shore: PackedVector2Array) -> Node3D:
 	var group := Node3D.new()

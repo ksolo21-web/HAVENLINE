@@ -393,7 +393,7 @@ func produce(raw: String, amount: int) -> void:
 	var journal:Dictionary=game.inventory.settlement
 	var product:String={"wood":"planks","stone":"blocks","meat":"meal"}[raw]
 	collect(raw,amount)
-	var apr:Vector3=game.lakeshore.APRON if raw=="meat" else game.processors.APRONS[raw]
+	var apr:Vector3=game.lakeshore.apron_position() if raw=="meat" else game.processors.apron_position(raw)
 	place(apr)
 	var before:=int(game.inventory.hand_goods()[product])
 	for tick in (amount+1)*300:

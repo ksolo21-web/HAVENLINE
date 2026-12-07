@@ -56,7 +56,7 @@ static func slot(layout: Dictionary, key: String) -> Dictionary:
 
 # Existing resource purchase receipts are the plot authority on this branch.
 const PLOT_RECEIPTS := {
-	2: "quarry_drill", 3: "L3_project_1", 4: "L4_project_1", 6: "L6_project_1",
+	2: "L2_project_1", 3: "L3_project_1", 4: "L4_project_1", 6: "L6_project_1",
 	7: "meal_conveyor", 8: "L8_project_1", 9: "supply_conveyors", 10: "L10_project_2",
 }
 

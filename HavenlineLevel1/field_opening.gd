@@ -1543,6 +1543,8 @@ func _sync_shore_dressing() -> void:
 	var models := {"shore.ice_barrel": "cargo_crate", "shore.ice_saw": "fishing_winch"}
 	if level >= 11:
 		models = {"shore.rack": "fishing_rack", "shore.winch": "fishing_winch", "shore.catch_crate": "fish_crate"}
+		var dock := CampCatalog.slot(field_env.camp_plan(), "shore.dock")
+		shore_dressing.add_child(kit.dock_deck(CampCatalog.point(dock.xz), CampCatalog.point(dock.size)))
 		var geometry := preload("res://field_conveyor_geometry.gd").new()
 		shore_dressing.add_child(geometry)
 		var path := PackedVector3Array()
@@ -1747,7 +1749,10 @@ func _rebuild_campaign_pads() -> void:
 		var at := CampCatalog.point(offer.xz)
 		if not inventory.complete(id) and not camp_layout.inside(at):
 			var edge := CampCatalog.nearest_edge(field_env.camp_fence, at)
-			at = edge.move_toward(at, 0.75)
+			# A pack can sit behind the player at the pad. Keep both the
+			# standing position and the parcel hop clear of the palisade.
+			if edge.distance_to(at) < 1.25:
+				at = edge + edge.direction_to(at) * 1.25
 		var mark := OfferFloor.new()
 		field_env.add_child(mark)
 		var row := Progress.Levels.offer_definition(id)

@@ -3,9 +3,19 @@ extends SceneTree
 const Catalog := preload("res://field_camp_catalog.gd")
 const Session := preload("res://tests/lifecycle_test_profile.gd")
 const EXPECTED_AREAS := {
-	1: 113.1, 7: 219.0, 8: 432.3, 9: 645.7, 10: 857.4, 11: 887.8,
+	1: 113.1, 2: 137.9, 3: 150.0, 4: 155.3, 5: 155.3, 6: 164.1, 7: 219.0,
+	8: 432.3, 9: 645.7, 10: 857.4, 11: 887.9, 12: 930.8, 20: 1033.6, 27: 1136.8, 30: 1205.1, 50: 1344.1,
 }
 const EXPECTED_SPANS := {1: 8.0, 8: 14.04, 9: 16.74, 10: 18.0}
+const BELT_CONNECTIONS := {
+	"meal": ["process.cooker", "logistics.meal_receiver"],
+	"saw": ["intake.storehouse", "process.saw"],
+	"drill": ["intake.storehouse", "process.drill"],
+	"catch": ["shore.dock", "shore.rack", "shore.winch", "shore.catch_crate"],
+	"mill": ["intake.storehouse", "process.feed_mill"],
+	"sawmill": ["intake.storehouse", "process.sawmill"],
+	"truck": ["intake.storehouse", "vehicle.snow_truck"],
+}
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -23,6 +33,51 @@ func area(fence: PackedVector2Array) -> float:
 		sum += fence[i].cross(fence[(i + 1) % fence.size()])
 	return absf(sum) * 0.5
 
+func clearance(a: Vector2, b: Vector2, boundary: PackedVector2Array) -> float:
+	var distance := INF
+	for i in boundary.size():
+		var closest := Geometry2D.get_closest_points_between_segments(a, b, boundary[i], boundary[(i + 1) % boundary.size()])
+		distance = minf(distance, closest[0].distance_to(closest[1]))
+	return distance
+
+func footprint(row: Dictionary) -> Rect2:
+	var size := Catalog.point(row.size)
+	return Rect2(Catalog.point(row.xz) - size * 0.5, size)
+
+func check_geometry(level: int, plan: Dictionary, fence: PackedVector2Array) -> void:
+	var sites := {}
+	for slot: Dictionary in plan.slots:
+		var rect := footprint(slot)
+		expect(Catalog.fits_rect(fence, rect), "L%d %s footprint is enclosed" % [level, slot.id])
+		if slot.id != "service.counter_w":
+			expect(not rect.intersects(Catalog.lane_rect()), "L%d %s keeps the eight-slot civilian lane clear" % [level, slot.id])
+		if String(slot.id).begins_with("shore."):
+			expect(rect.position.x >= -22.50, "L%d %s observes the inlet setback" % [level, slot.id])
+		if slot.id == "logistics.meal_receiver":
+			expect(Catalog.fits_rect(fence, rect.grow(0.38)), "L%d receiver has its 0.38 m margin" % level)
+		sites[slot.id] = rect
+	var axes := {}
+	for key: String in plan.spine:
+		var axis := Catalog.polygon(plan.spine[key])
+		expect(axis.size() in [3, 4], "L%d %s uses two or three segments" % [level, key])
+		for i in range(1, axis.size()):
+			var a := axis[i - 1]
+			var b := axis[i]
+			expect(Catalog.inside(fence, a) and clearance(a, b, fence) >= 1.025,
+				"L%d %s keeps the fence clear" % [level, key])
+			for id: String in sites:
+				if id in BELT_CONNECTIONS[key]: continue
+				var rect: Rect2 = sites[id]
+				var corners := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+				expect(not rect.has_point(a) and clearance(a, b, corners) >= 1.025,
+					"L%d %s keeps %s clear" % [level, key, id])
+			for other: String in axes:
+				var trace: PackedVector2Array = axes[other]
+				for j in range(1, trace.size()):
+					var points := Geometry2D.get_closest_points_between_segments(a, b, trace[j - 1], trace[j])
+					expect(points[0].distance_to(points[1]) > 0.001, "L%d %s and %s do not cross" % [level, key, other])
+		axes[key] = axis
+
 func run() -> void:
 	var summary := {}
 	var prior_area := 0.0
@@ -32,6 +87,7 @@ func run() -> void:
 		var extent := area(fence)
 		var caps := Catalog.caps(level)
 		expect(not Geometry2D.triangulate_polygon(fence).is_empty(), "L%d fence must triangulate" % level)
+		check_geometry(level, plan, fence)
 		expect(extent >= prior_area - 0.001, "L%d fence must keep the prior extent" % level)
 		prior_area = extent
 		if EXPECTED_AREAS.has(level):
@@ -82,6 +138,7 @@ func run() -> void:
 	inventory.settlement.level = 2
 	expect(Catalog.extent_level(inventory) == 1, "Entering L2 alone does not open the east wing")
 	expect(not environment.is_inside_camp(Vector3(9, 0, 4)), "Unbought east wing stays outside")
+	inventory.paid["L2_project_1"] = inventory.costs["L2_project_1"].duplicate()
 	inventory.paid["quarry_drill"] = inventory.costs["quarry_drill"].duplicate()
 	var presentation := {}
 	environment.perimeter_changed.connect(func():

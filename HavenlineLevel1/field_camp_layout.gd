@@ -561,9 +561,10 @@ func _fit_map() -> void:
 			first = false
 	var needed := maxf(envelope.size.x * viewport.size.y / safe.size.x,
 		envelope.size.y * viewport.size.y / safe.size.y)
-	var density := maxf(DisplayServer.screen_get_dpi(), 160.0) / 160.0
+	var density: float = world.opening_hud.display_metrics.px_per_dp()
+	var window_to_viewport := viewport.size.y / maxf(1.0, float(get_window().size.y))
 	var walker_height := absf(map_camera.global_basis.y.dot(Vector3.UP * 1.90))
-	var readable := walker_height * viewport.size.y / (48.0 * density)
+	var readable := walker_height * viewport.size.y / (48.0 * density * window_to_viewport)
 	map_camera.size = minf(needed, readable)
 	var metres_per_pixel := map_camera.size / viewport.size.y
 	overview_pan_limit = ((envelope.size - safe.size * metres_per_pixel) * 0.5).max(Vector2.ZERO)
