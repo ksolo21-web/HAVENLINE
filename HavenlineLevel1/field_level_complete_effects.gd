@@ -2,9 +2,7 @@ extends Node3D
 
 const CRATE := "res://assets/station_kit/cargo_crate.glb"
 const OWL := "res://assets/settlement_people/expedition_owl_authored.glb"
-const GUARDIAN := "res://HavenlineLevel1/assets/pets/guardian_dog.glb"
-const PROJECT_GUARDIAN := "res://assets/pets/guardian_dog.glb"
-var guardian_path := ""
+const GUARDIAN := "res://assets/pets/guardian_dog.glb"
 var world
 var embers: GPUParticles3D
 var vessel: Node3D
@@ -20,17 +18,14 @@ func warm(path: String) -> void:
 		set_process(true)
 
 func warm_guardian() -> void:
-	for path in [GUARDIAN, PROJECT_GUARDIAN]:
-		if ResourceLoader.exists(path):
-			guardian_path = path
-			warm(path)
-			return
+	if ResourceLoader.exists(GUARDIAN):
+		warm(GUARDIAN)
 
 func _show_guardian() -> void:
-	var authored := models.has(guardian_path)
+	var authored := models.has(GUARDIAN)
 	var dog := Node3D.new()
 	dog.name = "ConfirmedGuardianDog" if authored else "GuardianDogStandIn"
-	var model: Node3D = models[guardian_path if authored else CRATE].instantiate()
+	var model: Node3D = models[GUARDIAN if authored else CRATE].instantiate()
 	dog.add_child(model)
 	vessel.add_child(dog)
 	if not authored:
@@ -129,7 +124,7 @@ func _show_vessel() -> void:
 	if not is_instance_valid(vessel):
 		_place_crate()
 	if reveal.any(func(row): return row.kind == "pet" and row.get("species") == "dog"):
-		if guardian_path in loading: return
+		if GUARDIAN in loading: return
 		_show_guardian()
 	if models.has(OWL) and reveal.any(func(row): return row.kind == "pet" and row.get("species") == "owl"):
 		vessel.global_position = _hearth() + Vector3(1.15, 0.0, 0.0)
