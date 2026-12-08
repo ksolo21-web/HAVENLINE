@@ -185,6 +185,20 @@ jobs:
           assert previous["opening_camera"] == candidate["opening_camera"]
           for receipt in (previous, previous["belt_clearance"]):
               failures.extend(f"previous: {message}" for message in receipt["failures"])
+          # Retain the c98c9ba5 capture for all unapproved measurements. Only
+          # overlay the individually reviewed authored relocations from the
+          # immutable db35003d receipt onto this in-memory reference.
+          approval = json.loads(Path("candidate/tools/havenline/perf/w1_approved_camp_layout_reference.json").read_text())
+          if (root / "previous/revision.txt").read_text().strip() != approval["reference_capture"]:
+              raise SystemExit("World 1 reference revision does not match the approved delta")
+          for change in approval["changes"]:
+              cursor = previous
+              for key in change["path"][:-1]:
+                  cursor = cursor[key]
+              key = change["path"][-1]
+              if cursor[key] != change["previous"]:
+                  raise SystemExit(f"Original world-scale capture changed at {change['path']}")
+              cursor[key] = change["approved"]
           protected_poses_unchanged = (
               previous["opening_poses"] == candidate["opening_poses"]
               and all(previous["revealed_poses"][key] == candidate["revealed_poses"][key]
@@ -246,6 +260,11 @@ jobs:
           result = {
               "base": os.environ["BASE_REVISION"], "candidate": os.environ["CANDIDATE_REVISION"],
               "protected_poses_unchanged": protected_poses_unchanged,
+              "approved_position_reference": {
+                  "old_capture": approval["reference_capture"],
+                  "approved_capture": approval["approved_capture"],
+                  "hosted_run": approval["hosted_run"],
+              },
               "pine_views": pine_views,
               "forest_placements_unchanged": forest_placements_unchanged,
               "visibility": visibility, "previous_visibility": previous_visibility,
@@ -318,7 +337,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: w1-pixel-comparisons
-          path: pixel-evidence/
+          path: |
+            pixel-evidence/
+            quarry-captures/base/receipt.json
+            quarry-captures/head/receipt.json
           if-no-files-found: error
           retention-days: 14
       - name: Enforce the paired scale checks

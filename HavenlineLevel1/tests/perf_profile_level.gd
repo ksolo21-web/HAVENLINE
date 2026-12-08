@@ -336,6 +336,11 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 						tracking_dispatch=false
 					else:
 						proof.flight_progress=progress
+			# Fixed-step proof must advance normal gate automation alongside
+			# its customers; actual rendered frames alone only advance 0.27 s.
+			# The new west route waits for the leaves to clear before entering.
+			if field.has_method("step_technical_gates"):
+				field.step_technical_gates(.1)
 			counter.advance(.1)
 			if is_instance_valid(visitor): proof.customer_travel_m=maxf(proof.customer_travel_m,guest_start.distance_to(visitor.global_position))
 		await RenderingServer.frame_post_draw

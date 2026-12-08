@@ -109,7 +109,7 @@ func run() -> void:
 		check(env.is_inside_camp(Vector3.ZERO), "center")
 		check(not env.is_inside_camp(Vector3(box.end.x + .01, 0, 0)), "outside east bound")
 		check(not env.is_inside_camp(Vector3(box.end.x - .01, 0, box.position.y + .01)), "empty AABB corner")
-		var record := {"stage":env.perimeter_stage,"level":level,"rect":game.layout.camp_rect_xz.duplicate(),"panel_modules":env.palisades.multimesh.instance_count,"gates":[]}
+		var record := {"stage":env.perimeter_stage,"level":level,"rect":game.layout.camp_rect_xz.duplicate(),"panel_modules":env.palisade_transforms.size(),"gates":[]}
 		for wall in game.layout.walls_xz:
 			var at := Vector3(wall[0],.5,wall[1])
 			var query := PhysicsPointQueryParameters3D.new()

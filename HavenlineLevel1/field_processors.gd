@@ -144,9 +144,12 @@ func input_position(kind:String) -> Vector3:
 	return machines[kind].to_global(INPUT[kind])
 
 func apron_offset(kind: String) -> Vector3:
-	if kind == "wood" and world.field_env.camp_layout_level == 1:
+	var camp = world.get("field_env") if is_instance_valid(world) else null
+	if not is_instance_valid(camp):
+		return APRONS[kind] - CENTERS[kind]
+	if kind == "wood" and camp.camp_layout_level == 1:
 		return Vector3(-1.8, 0.0, 0.4)
-	if kind == "stone" and world.field_env.camp_layout_level >= 9:
+	if kind == "stone" and camp.camp_layout_level >= 9:
 		# The 0.70 m capsule clears the guard and remains within the 0.72 m feed reach.
 		return Vector3(0.25, 0.0, FOOTPRINT.stone.end.y + 0.71)
 	return APRONS[kind] - CENTERS[kind]

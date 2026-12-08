@@ -54,6 +54,11 @@ var counter_center_x: = CounterLayout.CENTER_X
 var perimeter_stage: = -1
 var wall_revision: = 0
 var palisades: MultiMeshInstance3D
+var palisade_root: Node3D
+var palisade_chunks: Array[MultiMeshInstance3D] = []
+# Each authored panel remains indexed by row for reveal/breach updates.
+var panel_draw_slots: Array[Vector2i] = []
+const PALISADE_CHUNK_METRES := 5.2
 var palisade_transforms: Array[Transform3D] = []
 var perimeter_tween: Tween
 var camp_state: = -1
@@ -248,22 +253,34 @@ func _batched_panel_mesh() -> ArrayMesh:
 	material.set_shader_parameter("ground_bounce", 0.43)
 	material.set_shader_parameter("emission_color", Vector3(0.048, 0.033, 0.017))
 	material.set_shader_parameter("reference_grain", GRAIN)
-	batched_panel = ArrayMesh.new()
-	batched_panel.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
-	batched_panel.surface_set_material(0, material)
+	# Use the same authored positions, normals, UVs, palette and material.
+	# Keep the full mesh when close; a distant panel can use fewer triangles.
+	var imported := ImporterMesh.new()
+	imported.add_surface(Mesh.PRIMITIVE_TRIANGLES, out, [], {}, material)
+	imported.generate_lods(25.0, 60.0, [])
+	batched_panel = imported.get_mesh()
 	return batched_panel
 
-func install_walls() -> void :
-	palisades = MultiMeshInstance3D.new()
-	palisades.name = "SnowboundPalisades"
-	var instances: = MultiMesh.new()
+func _make_palisade_chunk() -> MultiMeshInstance3D:
+	var chunk := MultiMeshInstance3D.new()
+	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
 	instances.mesh = _batched_panel_mesh()
-	palisades.multimesh = instances
-	world.camp_built.add_child(palisades)
+	chunk.multimesh = instances
+	palisade_root.add_child(chunk)
+	palisade_chunks.append(chunk)
+	return chunk
+
+
+func install_walls() -> void :
+	palisade_root = Node3D.new()
+	palisade_root.name = "SnowboundPalisades"
+	world.camp_built.add_child(palisade_root)
+	palisades = _make_palisade_chunk()
 	for i in world.layout.walls_xz.size():
 		var old: StaticBody3D = world.camp_colliders.pop_front()
 		old.collision_layer = 0
+		old.collision_mask = 0
 		old.hide()
 		old.queue_free()
 	var civilian := preload("res://technical_gate.gd").new()
@@ -343,12 +360,12 @@ func set_wall_breached(index: int, broken: bool) -> void:
 	if body.collision_layer != layer:
 		body.collision_layer = layer
 		wall_revision += 1
-	var instances := palisades.multimesh
 	for i in panel_ranges[index].x:
 		var panel_index := panel_ranges[index].y + i
+		var draw_slot := panel_draw_slots[panel_index]
 		var transform := palisade_transforms[panel_index]
 		transform.origin.y = -16.0 if broken else 0.0
-		instances.set_instance_transform(panel_index, transform)
+		palisade_chunks[draw_slot.x].multimesh.set_instance_transform(draw_slot.y, transform)
 
 
 func travel_clear(from: Vector3, to: Vector3, radius: = 0.0) -> bool:
@@ -563,6 +580,9 @@ func _rebuild_walls(rows: Array) -> void:
 	for i in rows.size():
 		if i == polygon_walls.size():
 			var body := StaticBody3D.new()
+			# Keep the wall layer for actor movement/direct queries. An immobile
+			# wall never scans for other bodies, including adjacent wall boxes.
+			body.collision_mask = 0
 			var shape := CollisionShape3D.new()
 			shape.shape = BoxShape3D.new()
 			body.add_child(shape)
@@ -585,9 +605,39 @@ func _rebuild_walls(rows: Array) -> void:
 	for i in range(rows.size(), polygon_walls.size()):
 		polygon_walls[i].collision_layer = 0
 	palisade_transforms = transforms
-	palisades.multimesh.instance_count = transforms.size()
+	_refresh_palisade_chunks()
 	for i in rows.size():
 		set_wall_breached(i, wall_is_breached(i))
+
+
+func _refresh_palisade_chunks() -> void:
+	# One MultiMesh has one aggregate culling box. Keep the authored panels
+	# and single material, but bound each batch tightly so an off-camera wing
+	# isn't drawn (and needn't all be submitted for shadow culling).
+	var bucket_by_cell: Dictionary = {}
+	var indices: Array[PackedInt32Array] = []
+	panel_draw_slots.resize(palisade_transforms.size())
+	for i in palisade_transforms.size():
+		var p := palisade_transforms[i].origin
+		var cell := Vector2i(floori(p.x / PALISADE_CHUNK_METRES), floori(p.z / PALISADE_CHUNK_METRES))
+		if not bucket_by_cell.has(cell):
+			bucket_by_cell[cell] = indices.size()
+			indices.append(PackedInt32Array())
+		var bucket: int = bucket_by_cell[cell]
+		var row := indices[bucket]
+		panel_draw_slots[i] = Vector2i(bucket, row.size())
+		row.append(i)
+		indices[bucket] = row
+	for i in indices.size():
+		var chunk := palisade_chunks[i] if i < palisade_chunks.size() else _make_palisade_chunk()
+		var row := indices[i]
+		chunk.multimesh.instance_count = row.size()
+		for j in row.size():
+			chunk.multimesh.set_instance_transform(j, palisade_transforms[row[j]])
+		chunk.show()
+	for i in range(indices.size(), palisade_chunks.size()):
+		palisade_chunks[i].multimesh.instance_count = 0
+		palisade_chunks[i].hide()
 
 func _floor_mesh(outlines: Array[PackedVector2Array]) -> ArrayMesh:
 	var surface := SurfaceTool.new()
@@ -683,7 +733,7 @@ func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 	var rows := _wall_runs(gaps, garage_exit)
 	world.layout.walls_xz = rows
 	_rebuild_walls(rows)
-	palisades.visible = stage > 0
+	palisade_root.visible = stage > 0
 	var outlines: Array[PackedVector2Array] = [camp_fence]
 	for outline: Array in plan.apron:
 		outlines.append(Catalog.polygon(outline))
@@ -703,10 +753,10 @@ func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 	if perimeter_tween: perimeter_tween.kill()
 	if animate and previous > 0 and grew:
 		perimeter_tween = create_tween()
-		palisades.scale.y = 0.12
-		perimeter_tween.tween_property(palisades, "scale:y", 1.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		palisade_root.scale.y = 0.12
+		perimeter_tween.tween_property(palisade_root, "scale:y", 1.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
-		palisades.scale.y = 1.0
+		palisade_root.scale.y = 1.0
 	perimeter_changed.emit()
 
 
@@ -1277,8 +1327,8 @@ func set_built(built: bool, animate: = true) -> void :
 		reveal_tween.tween_method( func(t: float): ignition.set_shader_parameter("heat", t), 0.0, 1.0, 0.06).set_delay(0.035)
 		reveal_tween.tween_method( func(t: float): ignition.set_shader_parameter("heat", t), 1.0, 0.0, 0.33).set_delay(0.18)
 		reveal_tween.tween_method( func(t: float): floor_ink.set_shader_parameter("reveal", t), 0.0, 1.0, 0.34).set_delay(0.075)
-		palisades.position.y = -1.55
-		reveal_tween.tween_property(palisades, "position:y", 0.0, 0.23).set_delay(0.23).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		palisade_root.position.y = -1.55
+		reveal_tween.tween_property(palisade_root, "position:y", 0.0, 0.23).set_delay(0.23).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		for mesh in gate_art:
 			var y: = mesh.position.y
 			mesh.position.y = y - 1.55

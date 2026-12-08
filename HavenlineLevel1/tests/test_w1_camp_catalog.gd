@@ -168,6 +168,15 @@ func run() -> void:
 	expect(world.counter.CAPACITY == 8, "Civilian queue reserves eight slots")
 	expect(environment.palisades.multimesh.mesh.get_surface_count() == 1,
 		"Palisade is one batched material")
+	var mesh: ArrayMesh = environment.palisades.multimesh.mesh
+	var panel_count := 0
+	for chunk: MultiMeshInstance3D in environment.palisade_chunks:
+		expect(chunk.multimesh.mesh == mesh, "Each visible regional palisade batch shares the same material and mesh")
+		panel_count += chunk.multimesh.instance_count
+	expect(panel_count == environment.palisade_transforms.size() and environment.palisade_chunks.size() > 1,
+		"Each authored panel is represented exactly once in a bounded regional batch")
+	expect(mesh.surface_get_array_index_len(0) == 14680 * 3,
+		"Near camera palisade retains all donor triangles")
 
 	inventory.settlement.level = 2
 	expect(Catalog.extent_level(inventory) == 1, "Entering L2 alone does not open the east wing")
