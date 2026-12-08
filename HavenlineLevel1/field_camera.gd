@@ -56,6 +56,23 @@ func _airborne_context(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
 		subjects.append(_box(target + Vector3.UP * 0.75, feet, basis, Vector2(0.65, 0.63)))
 	return subjects
 
+func _counter_closeup(counter, feet: Vector3, basis: Basis) -> Array[Rect2]:
+	# At this zoom, keep the live order, meal and guest faces readable first.
+	# Full-body silhouette coverage stays secondary to those interaction points.
+	var points: Array[Rect2] = []
+	var margin := Vector2(0.025, 0.025)
+	for item in counter.queue:
+		var order: Node3D = item.request
+		if is_instance_valid(order) and order.visible:
+			points.append(_box(order.global_position, feet, basis, margin))
+			break
+	points.append(_box(counter.food_rest.global_position, feet, basis, margin))
+	for index in mini(3, counter.queue.size()):
+		var guest: Node3D = counter.queue[index].body
+		if is_instance_valid(guest):
+			points.append(_box(guest.global_position + Vector3.UP * 1.52, feet, basis, margin))
+	return points
+
 func _context(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
 	var tracked: Vector3 = world.opening_hud.camp_dock.tracked_point()
 	if tracked.is_finite() and feet.distance_to(tracked) <= TARGET_RANGE:
@@ -63,6 +80,8 @@ func _context(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
 	var counter = world.counter
 	if counter.active and not counter.queue.is_empty() and world.field_env.is_inside_camp(feet):
 		if feet.distance_to(counter.service_point.global_position) <= 3.8 or counter.at_service(feet):
+			if world.opening_hud.counter_objective_relocated:
+				return _counter_closeup(counter, feet, basis)
 			var result: Array[Rect2] = [_box(counter.food_rest.global_position, feet, basis, Vector2(0.48, 0.26))]
 			var waiting: Array[Rect2] = []
 			for item in counter.queue:
@@ -200,6 +219,9 @@ func update(world, dt: float) -> void :
 	if ground_up.length_squared() < 0.01: return
 	var span: = view_span(camera.size, canvas.size)
 	var hud = world.opening_hud
+	var counter = world.counter
+	var closeup: bool = int(world.inventory.settlement.level) == 1 and world.get_zoom_ratio() > 1.5 and counter.active and not counter.queue.is_empty() and counter.at_service(feet)
+	hud.set_counter_camera_focus(closeup)
 	var inset: = minf(canvas.size.x, canvas.size.y) * 0.027
 	var view: = _screen_rect(hud._safe_rect().intersection(canvas).grow( - inset), canvas, span)
 	var warp: = not previous_feet.is_finite() or feet.distance_squared_to(previous_feet) > DISCONTINUITY_METRES * DISCONTINUITY_METRES

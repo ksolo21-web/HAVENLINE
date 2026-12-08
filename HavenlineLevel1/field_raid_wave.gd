@@ -101,12 +101,30 @@ func _spawn() -> bool:
 	world._checkpoint_lifecycle()
 	return true
 
+func _resolve_committed_entrance() -> Node3D:
+	var door := sites.gate(clock.entrance)
+	if is_instance_valid(door) or clock.entrance != "gate-east":
+		return door
+	# Supported older saves could commit to East before its new L11 gate
+	# exists. Keep the raid and the original East damage/repair ledger,
+	# routing only its approach to a live opening, preferring the same side.
+	for replacement: String in ["fence-east-south", "fence-east-north", "gate-south"]:
+		door = sites.gate(replacement)
+		if is_instance_valid(door):
+			clock.entrance = replacement
+			return door
+	return null
+
 func advance(delta: float) -> bool:
 	if sync_paid_layout and world.camp_layout:
 		sync_paid_layout = false
 		sites.apply_condition()
 	if int(world.inventory.settlement.level) < 2:
 		# Even an old L1 save already in warning/attack cannot start an assault.
+		return false
+	# Do not tick or aim a committed wave while it has no physical entrance.
+	# A later valid perimeter can resume it without losing time or progress.
+	if clock.phase != "quiet" and not is_instance_valid(_resolve_committed_entrance()):
 		return false
 	var stage: int = world.field_env.perimeter_stage
 	var has_defenses: bool = stage >= 3 and world.inventory.complete("watchtower")
@@ -375,10 +393,10 @@ func reconcile_perimeter() -> void:
 		sites.apply_condition()
 	# The authored gate may move on camp expansion. A raised fence cannot
 	# strand or erase a live raid actor associated with the same siege.
-	if clock.phase != "attack":
+	if clock.phase == "quiet" or int(world.inventory.settlement.level) < 2:
 		return
-	var door := sites.gate(clock.entrance)
-	if not door:
+	var door := _resolve_committed_entrance()
+	if not is_instance_valid(door) or clock.phase != "attack":
 		return
 	var outward := sites.outside_normal(door)
 	var row := 0
