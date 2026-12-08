@@ -117,3 +117,10 @@ func check_live() -> void:
 	game.camera.force_update_transform()
 	check(game.encounters.raids.drive_profile_spawn(), "the profile raid route spawns a real pressure enemy")
 	await process_frame
+	# The grab, the kill and the approach cues are still in the mixer's queue.
+	# Fixed-FPS frames return before that thread drops the WAVs, so the four
+	# streams (approach, defeat, meat, drop_meat) stay in use at exit.
+	await Session.drain_field_audio(self, game)
+	game.queue_free()
+	for _frame in 4:
+		await process_frame

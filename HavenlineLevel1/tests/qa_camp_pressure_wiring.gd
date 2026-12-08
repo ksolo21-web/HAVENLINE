@@ -40,8 +40,10 @@ func run() -> void:
 	check_surge_and_calm()
 	check_offline()
 	check_gate_damage_and_sides()
-	check_tower()
+	await check_tower()
 	await check_idle()
+	for _flush in 2:
+		await physics_frame
 	print("CAMP_PRESSURE_WIRING ", JSON.stringify({"passed": passed, "failed": failures.size(), "failures": failures}))
 	quit(0 if failures.is_empty() else 1)
 
@@ -145,6 +147,8 @@ func check_gate_damage_and_sides() -> void:
 	check(wolf.set_pressure_type("wolf") and alpha.set_pressure_type("alpha_wolf"), "pressure types bind")
 	check(wolf.site_damage() == 2 and alpha.site_damage() == 5, "catalog gate damage is wolf 2 and alpha 5")
 	check(raid.gate_damage_for(wolf, 99) == 2 and raid.gate_damage_for(alpha, 99) == 5, "live gate hit ignores the bite and the old x2")
+	wolf.free()
+	alpha.free()
 	var source := FileAccess.get_file_as_string("res://field_raid_wave.gd")
 	check(not source.contains("amount * 2"), "legacy x2 gate-damage multiplier is gone")
 	var openings: Array = [
@@ -185,10 +189,14 @@ func check_tower() -> void:
 	world.enemies = [border]
 	check(tower.nearest(Pressure.tower_stats(1, 9)) == null, "13.2 m is outside the L9 13.0 m radius")
 	check(tower.nearest(Pressure.tower_stats(1, 10)) == border, "13.2 m is inside the L10 13.5 m radius")
-	near.free()
-	far.free()
-	border.free()
-	world.free()
+	# free() in the frame the body entered the tree leaves a GodotBody3D RID
+	# with the physics server. queue_free and let a physics frame release it.
+	near.queue_free()
+	far.queue_free()
+	border.queue_free()
+	world.queue_free()
+	for _flush in 2:
+		await physics_frame
 
 func _body(kind: String, id: int, at: Vector3) -> Wolf:
 	var body := Wolf.new()
@@ -213,8 +221,8 @@ func check_idle() -> void:
 			for sample in 24:
 				low = minf(low, _lowest(model, float(sample) / 24.0))
 			check(low >= -TOLERANCE and low <= TOLERANCE, "%s idle feet sit on the ground (%.4f m)" % [kind, low])
-		body.free()
-		await process_frame
+		body.queue_free()
+		await physics_frame
 
 func _lowest(model: Node3D, where: float) -> float:
 	var player := Ground.find_first(model, "AnimationPlayer") as AnimationPlayer

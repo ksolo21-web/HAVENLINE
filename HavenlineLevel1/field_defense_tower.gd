@@ -5,7 +5,7 @@ const FOOTPRINT := Rect2(-.98,-.98,1.96,2.04)
 const Pressure := preload("res://field_camp_pressure.gd")
 const BOLT_SPEED := 13.0
 var world: Node3D
-var guard := StaticBody3D.new()
+var guard: StaticBody3D
 var art: Node3D
 var active := false
 var presented := false
@@ -18,6 +18,9 @@ func setup(host: Node3D) -> void:
 	world=host
 	last_campaign_level = int(world.inventory.settlement.level)
 	position=EAST_SITE
+	# The footing body allocates its physics RID in the constructor. Create it
+	# here, where it is parented, so a tower that is only queried never leaks it.
+	guard = StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var base := BoxShape3D.new()
 	base.size = Vector3(FOOTPRINT.size.x,1.75,FOOTPRINT.size.y)

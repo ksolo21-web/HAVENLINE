@@ -332,8 +332,10 @@ func _step_pilfer(wolf: Wolf, delta: float) -> bool:
 func drive_profile_spawn() -> bool:
 	if not world.inventory.has_method("complete") or not world.inventory.complete("watchtower"):
 		return false
+	# The profile sets encounters.rng.seed before this call. Apply it even when
+	# boot already armed the scheduler, so the measured spawn uses that seed.
+	pressure.rng.seed = encounters.rng.seed
 	if not pressure.armed:
-		pressure.rng.seed = encounters.rng.seed
 		advance(0.25)
 	if not pressure.armed or _pressure_targets().is_empty():
 		return false
@@ -352,6 +354,21 @@ func drive_profile_spawn() -> bool:
 			if enemy.raid_member and enemy.hp > 0 and not enemy.pressure_type.is_empty():
 				live += 1
 		if live > before:
+			return true
+	return false
+
+## Used by the L09 cold probe. Steps the live scheduler until the surge warning
+## banner is up (spec §2: 20 s before the best-defended gate). Returns true only
+## when that banner is the real "Raid ·" notice.
+func drive_profile_warning() -> bool:
+	if not world.inventory.has_method("complete") or not world.inventory.complete("watchtower"):
+		return false
+	if not pressure.armed:
+		pressure.rng.seed = encounters.rng.seed
+	# 300 s ±15% plus the warning lead, stepped at the scheduler's max tick.
+	for _tick in 1600:
+		advance(0.25)
+		if clock.phase == "warning" and String(sites.raid_label).begins_with("Raid ·"):
 			return true
 	return false
 
