@@ -14,12 +14,30 @@ func run() -> void:
 	current_scene = game
 	for i in 5:await physics_frame
 	game.set_physics_process(false)
+	var journal: Dictionary = game.inventory.settlement
+	journal.campaign = game.settlement_loop.Rules.CAMPAIGN.duplicate(true)
+	journal.campaign.crew2 = game.settlement_loop.Rules.SECOND_CREW.duplicate(true)
+	var hauler = load("res://field_survivor.gd").new()
+	game.add_child(hauler)
+	hauler.setup_hauler(game)
+	for worker in [game.survivor.actor, hauler.actor]:
+		var body: MeshInstance3D = worker.body_model.find_children("*", "MeshInstance3D", true, false)[0]
+		var height: float = (body.global_transform * body.get_aabb()).size.y
+		observations[str(worker.name) + "_height_m"] = height
+		checks[str(worker.name) + " body measures 1.90 m"] = absf(height - 1.90) <= .01
+	hauler.queue_free()
 	var tower = game.defense_tower
 	var art = tower.art
 	for enemy in game.enemies:enemy.active = false
 	tower.advance(DT,false)
 	var at:Vector3 = tower.global_position+Vector3(6.8,0.,4.1)
 	var wolf = game.encounters._add(at,false,998,at)
+	var west: Vector3 = tower.global_position + Vector3(-3.0, 0.0, 0.0)
+	var first = game.encounters._add(west, false, 997, west)
+	var tied = game.encounters._add(west, false, 996, west)
+	checks["Selects the nearest west-side hostile and breaks ties by spawn ID"] = tower.nearest() == tied
+	first.active = false
+	tied.active = false
 	for i in 120:tower.advance(DT,false)
 	checks["No visible station, operator or fire before payment"] = not art.visible and tower.flights.is_empty() and wolf.hp==wolf.max_hp()
 	tower.advance(DT,true)
