@@ -6,6 +6,10 @@ const BASE := "res://assets/conveyors/Meshy/"
 const SHADER := preload("res://assets/conveyors/fitted_transport.gdshader")
 const Gauge = preload("res://field_conveyor_gauge.gd")
 const WIDTH := Gauge.SOCKET
+# Fitted D01 deck and motor can hang .373 m below the roller line.
+# Keep that underside above the 1.90 m player and grounded collision offset.
+const WALK_UNDER_RAIL_Y := 2.40
+const PUBLIC_AISLE_SPAN_Y := 2.50
 var gauge
 var specs:Dictionary={}
 var meshes:Dictionary={}

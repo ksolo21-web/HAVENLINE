@@ -236,7 +236,7 @@ func install_opening_hearth_visual(vessel_root: Node3D) -> void:
 func gate_clear_span() -> float:
 	return 2.0 * Gate.HALF_SPAN
 
-func setup_camp() -> void:
+func setup_trial_camp_ground() -> void:
 	var r: Array = layout.camp_rect_xz
 	var w := float(r[2]) - float(r[0])
 	var d := float(r[3]) - float(r[1])
@@ -245,6 +245,9 @@ func setup_camp() -> void:
 	for row in layout.walls_xz:
 		var wall := _install_fence_block(Vector3(float(row[2]),.95,float(row[3])),Vector3(float(row[0]),.475,float(row[1])))
 		camp_colliders.append(wall)
+
+func setup_camp() -> void:
+	setup_trial_camp_ground()
 	for gate in layout.gates:
 		var at := point(gate.center_xz)
 		var mechanism := Gate.new()

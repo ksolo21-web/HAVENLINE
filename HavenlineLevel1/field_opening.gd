@@ -55,6 +55,10 @@ var shore_dressing := Node3D.new()
 var shore_dressing_level := 0
 var shore_catch := preload("res://field_shore_catch.gd").new()
 
+# The live field builds the occupied floor and wall collision from CampCatalog.
+func setup_trial_camp_ground() -> void:
+	pass
+
 func gate_clear_span() -> float:
 	return 2.12
 var campaign_pending: Array = []

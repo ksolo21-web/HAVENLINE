@@ -133,7 +133,7 @@ func _poll() -> void:
 				retry = action
 
 func layout_changed() -> void:
-	if not active() or save_level: return
+	if not active() or save_level or prepare == null or prepare.stage.is_empty(): return
 	prepare.restage()
 
 func advance(dt: float) -> void:

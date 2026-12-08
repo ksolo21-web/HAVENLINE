@@ -3,6 +3,7 @@ extends RefCounted
 
 const STEP:= 0.14
 const Gauge = preload("res://field_conveyor_gauge.gd")
+const Fittings = preload("res://field_conveyor_fittings.gd")
 const SOLE:= 0.31
 # Match start validation to route validation, or a sub-millimetre
 # correction at the hearth repeatedly invalidates the chosen waypoint.
@@ -52,11 +53,16 @@ func install(host, routes: Dictionary, gauge, serving_guides: Array[PackedVector
 		stock_machine = gauge.receiver.shell
 		buildings.append(stock_machine)
 	for path: PackedVector3Array in routes.values():
+		var walk_under := 1.96
+		for point: Vector3 in path:
+			if point.y >= Fittings.PUBLIC_AISLE_SPAN_Y:
+				walk_under = Fittings.WALK_UNDER_RAIL_Y
+				break
 		path = Walk.resample(path)
 		for i in range(1, path.size()):
 			var a:= path[i - 1]
 			var b:= path[i]
-			if maxf(a.y, b.y) < - 0.12 or minf(a.y, b.y) > 1.96: continue
+			if maxf(a.y, b.y) < - 0.12 or minf(a.y, b.y) >= walk_under: continue
 			var half_width:= maxf(gauge.at(a), gauge.at(b)) * 0.5 + 0.002
 			_index_rail(a, b, half_width)
 	for path in serving_guides:

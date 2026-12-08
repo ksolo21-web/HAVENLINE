@@ -100,7 +100,10 @@ func set_active(enabled: bool, last_served: int) -> void :
 	guard.collision_layer = 1 if enabled else 0
 	if enabled:
 		var bay := CampCatalog.slot(world.field_env.camp_plan(), "north_counter")
-		move_to_civilian_lane(CampCatalog.point(bay.xz))
+		var at := CampCatalog.point(bay.xz)
+		if world.camp_layout and world.camp_layout.positions.has("north_counter"):
+			at = world.camp_layout.center("north_counter")
+		move_to_civilian_lane(at)
 		next_order = last_served + 1
 		arrival_clock = 0.0
 		return

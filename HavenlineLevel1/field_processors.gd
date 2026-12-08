@@ -140,7 +140,14 @@ static func reveal(machine: Node3D) -> void:
 		lift.tween_property(beam,"modulate:a",0.,.26).set_delay(.14)
 		lift.chain().tween_callback(beam.queue_free)
 
-func input_position(kind:String) -> Vector3:
+func input_position(kind: String) -> Vector3:
+	if world and world.settlement_loop and world.settlement_loop.conveyors:
+		var network = world.settlement_loop.conveyors.network
+		if network and network.uses_catalog_tracks() and network.routes.has(kind):
+			# Both the delivery animation and the machine handoff use the
+			# installed port, including after a legal relocation.
+			var track: PackedVector3Array = network.routes[kind]
+			if not track.is_empty(): return track[-1]
 	return machines[kind].to_global(INPUT[kind])
 
 func apron_offset(kind: String) -> Vector3:
