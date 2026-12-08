@@ -170,7 +170,7 @@ func plot_costs() -> void:
 
 func project_pad_part(part: GeometryInstance3D, camera: Camera3D, pixels: Vector2) -> Rect2:
 	var frame := part.get_aabb()
-	var billboard := part is Label3D and part.billboard == BaseMaterial3D.BILLBOARD_ENABLED
+	var billboard: bool = part is Label3D and part.billboard == BaseMaterial3D.BILLBOARD_ENABLED
 	if part is Label3D and (billboard or frame.size.is_zero_approx()) and not part.text.is_empty():
 		# A billboard's culling bounds cover every camera orientation.
 		# Reconstruct its visible planar quad from the same font and scale.
