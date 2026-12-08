@@ -22,7 +22,7 @@ func admit_next_level(_request: Dictionary) -> Dictionary:
 	return {"status":"pending", "ok":false, "error":"transport_unavailable"}
 
 func quote_plot_gems(_request: Dictionary) -> Dictionary:
-	return {"status": "pending", "error": "transport_unavailable"}
+	return {"status": "pending", "ok": false, "error": "transport_unavailable"}
 
 func confirm_plot_gems(_request: Dictionary) -> Dictionary:
-	return {"status": "pending", "error": "transport_unavailable"}
+	return {"status": "pending", "ok": false, "error": "transport_unavailable"}

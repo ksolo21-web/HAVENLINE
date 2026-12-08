@@ -214,6 +214,27 @@ func apply_metrics(key: String) -> void:
 	var hinge: Array = spec.get("hinge", [0,0,0,0])
 	metrics.fold = Rect2(hinge[0],hinge[1],hinge[2],hinge[3])
 
+func completion_layout() -> void:
+	const NOTICE := "TEST GRANT — not a live server record."
+	const ITEMS := "30-min token\n3 Gems\nHearthkeeper II\nCamp banner\nFirst Hearth furnishings set"
+	hud.hide_event_caption()
+	hud.present_level_complete("Camp complete · Fuel depot and Storehouse Tier 2", ITEMS, NOTICE, "Continue to Level 11", true, "Next: the fishing dock and the smokehouse")
+	await settle()
+	inspect("level-complete")
+	var vessel := window_rect(hud.level_complete_panel)
+	var button := window_rect(hud.level_continue)
+	check("safe_area",not vessel.intersects(window_rect(hud.plate)), "level-complete/vessel clears health")
+	check("safe_area",not vessel.intersects(window_rect(hud.camp_dock.nav)), "level-complete/vessel clears dock")
+	check("safe_area",not vessel.intersects(button), "level-complete/vessel clears Continue")
+	check("safe_area",hud.complete_test_label.visible, "level-complete/test grant notice")
+	var canvas := root.get_visible_rect()
+	var camera_panels := preload("res://field_camera.gd")._panel_rects(hud,canvas,canvas.size)
+	check("safe_area",camera_panels.has(preload("res://field_camera.gd")._screen_rect(hud.level_complete_panel.get_global_rect().grow(7.0),canvas,canvas.size)), "level-complete/camera avoids vessel")
+	hud.present_level_complete("Couldn’t confirm the camp record.", "", NOTICE, "Retry", true)
+	await settle()
+	inspect("level-complete-retry")
+	hud.present_level_complete("", "", "", "", false)
+
 func run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--screen="):device=a.trim_prefix("--screen=")
@@ -244,6 +265,7 @@ func run() -> void:
 		check("text_overflow",hud.camp_dock.sheet.is_visible_in_tree() and hud.camp_dock.tab==tab,tab)
 		inspect(tab)
 		hud.camp_dock.dismiss(false)
+	await completion_layout()
 	# Isolate input/resize from unrelated simulation clocks while rendering stays live.
 	field.set_physics_process(false)
 	hud.display_metrics.font_scale = 1.3

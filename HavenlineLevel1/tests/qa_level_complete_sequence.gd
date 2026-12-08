@@ -164,10 +164,12 @@ func run() -> void:
 		await tick(2.0)
 		if ordinal == 3:
 			while not sequence.effects.loading.is_empty(): await process_frame
-			var dog: Node3D = sequence.effects.vessel.get_node_or_null("GuardianDogStandIn" if sequence.effects.guardian_path.is_empty() else "ConfirmedGuardianDog")
+			check(sequence.effects.GUARDIAN == "res://assets/pets/guardian_dog.glb", "the Guardian uses the project-relative resource path")
+			var uses_model: bool = sequence.effects.models.has(sequence.effects.GUARDIAN)
+			var dog: Node3D = sequence.effects.vessel.get_node_or_null("ConfirmedGuardianDog" if uses_model else "GuardianDogStandIn")
 			check(dog != null, "L3 walk-in works when the Guardian model is absent")
 			if dog != null:
-				if sequence.effects.guardian_path.is_empty():
+				if not uses_model:
 					check(dog.find_children("*", "Label3D", true, false)[0].text.contains("placeholder"), "the fallback identifies itself")
 				await create_timer(0.8).timeout
 				check(dog.position.is_equal_approx(Vector3(0.85, -0.35, 0)), "Guardian walk-in settles during the reveal")

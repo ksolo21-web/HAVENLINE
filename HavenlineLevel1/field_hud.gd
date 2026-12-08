@@ -648,15 +648,18 @@ func present_level_complete(status: String, items: String, test_label: String, a
 	reflow()
 
 func _place_level_complete(safe: Rect2) -> void:
-	var pane := hud_pane(dock_pane(safe), true)
+	var stick_on_right: bool = is_instance_valid(thumbstick.world) and "access" in thumbstick.world and thumbstick.world.access.values.right_stick
+	var pane := dock_pane(hud_pane(safe, not stick_on_right))
 	var touch := min_touch_canvas()
 	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
 	var font := level_continue.get_theme_font("font")
 	var label_width := font.get_string_size(level_continue.text, HORIZONTAL_ALIGNMENT_LEFT, -1, level_continue.get_theme_font_size("font_size")).x
 	var button_width := maxf(touch, maxf(240.0, label_width + 24.0))
 	level_continue.size = Vector2(minf(pane.size.x, button_width), maxf(82.0, touch))
-	var button_bottom := pane.end.y - maxf(205.0, dock_height + 128.0)
-	level_continue.position = Vector2(pane.end.x - level_continue.size.x, maxf(pane.position.y, button_bottom - level_continue.size.y))
+	var button_bottom := pane.end.y - dock_height - 9.0
+	level_continue.position = Vector2(
+		pane.get_center().x - level_continue.size.x * 0.5,
+		maxf(pane.position.y, button_bottom - level_continue.size.y))
 	if not level_complete_panel.visible: return
 	var panel_width := minf(382.0, pane.size.x)
 	var offset := 10.0

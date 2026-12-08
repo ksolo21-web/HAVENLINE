@@ -107,6 +107,15 @@ func run() -> void:
 		drag(inside)
 	touch(inside, false)
 	check("crossing during ten seconds of movement cannot enter", loop.entries == 0)
+	hud.level_continue.disabled = true
+	touch(inside, true)
+	hud.level_continue.disabled = false
+	touch(inside, false)
+	check("a press while the ceremony disables Continue cannot confirm", loop.entries == 0)
+	loop.world.touch_id = 1
+	check("the walking finger keeps its ownership over Continue", not touch(inside, true))
+	touch(inside, false)
+	loop.world.touch_id = -1
 	touch(inside, true)
 	touch(inside, false, 2)
 	check("different finger cannot confirm", loop.entries == 0)
