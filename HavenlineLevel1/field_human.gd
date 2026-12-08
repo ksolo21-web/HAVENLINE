@@ -6,7 +6,7 @@ const PORTRAITS := {
 	"customer_male_01": preload("res://assets/settlement_people/customer_male_01.glb")
 }
 # The authored forester mesh has a 1.50 m standing height at import.
-const FORESTER_HEIGHT_M := 1.75
+const FORESTER_HEIGHT_M := 1.90
 const FORESTER_SOURCE_HEIGHT_M := 1.50
 const CHOP_SECONDS := 1.55
 const EQUIP_SECONDS := .54

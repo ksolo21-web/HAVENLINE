@@ -65,6 +65,6 @@ func run() -> void:
 	var locks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/locks.json"))
 	var ok := height.values().all(func(metres): return absf(metres - locks.survivor_height_m) <= .01)
 	print("BUY_PLOT_SURVIVOR_HEIGHT ",JSON.stringify(height))
-	if not ok: push_error("The rendered buy-plot survivors must measure 1.75 m")
+	if not ok: push_error("The rendered buy-plot survivors must measure 1.90 m")
 	await Session.drain_field_audio(self,field)
 	quit(int(not ok))
