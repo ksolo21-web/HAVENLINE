@@ -80,6 +80,15 @@ func configure(id: String) -> void:
 		bundle.hide()
 	pose("idle",0)
 
+func actor_point_to_rig(point: Vector3) -> Vector3:
+	return skeleton.to_local(to_global(point))
+
+func rig_point_to_actor(point: Vector3) -> Vector3:
+	return to_local(skeleton.to_global(point))
+
+func rig_length_scale() -> float:
+	return (global_transform.affine_inverse() * skeleton.global_transform).basis.y.length()
+
 func travel_pose(phase: float, pace: float, loaded: bool) -> void:
 	if not forester_gait: return
 	pose("travel",phase)
@@ -158,7 +167,7 @@ func change_harvesting_grip(mining: bool, drawing: bool, amount: float) -> void:
 	else:
 		marker.y += .31 * smoothstep(.46, .73, engaged) * (1. - smoothstep(.93, 1., engaged))
 	marker.y += turn.z
-	var wrist := tool_transform * marker - skeleton.position - glove * anchor
+	var wrist := actor_point_to_rig(tool_transform * marker) - glove * anchor
 	var joints := [int(bones["UpperArm.R"]), int(bones["Forearm.R"]), int(bones["Palm.R"])]
 	var ordinary: Array[Transform3D] = []
 	for joint in joints:
@@ -247,7 +256,7 @@ func _hold_bundle() -> void:
 		var shoulder := skeleton.get_bone_global_pose(arm).origin
 		var upper := skeleton.get_bone_rest(forearm).origin
 		var lower := skeleton.get_bone_rest(hand).origin
-		var palm := Vector3(sign_x*.206,.650,.231)-skeleton.position
+		var palm := actor_point_to_rig(Vector3(sign_x*.206,.650,.231))
 		var reach := palm-shoulder
 		var distance := clampf(reach.length(),.001,upper.length()+lower.length()-.001)
 		var axis := reach.normalized()

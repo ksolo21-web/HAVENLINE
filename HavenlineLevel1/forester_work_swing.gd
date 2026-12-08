@@ -61,26 +61,28 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool, impac
 		middle+=Vector3(.145,-.044,.028)*withdraw
 	var spin := _basis(shafts[i],cuts[i]).slerp(_basis(shafts[i+1],cuts[i+1]),t)
 	var tool_basis := spin.scaled(Vector3.ONE*size)
+	var rig_scale: float = actor.rig_length_scale()
 	# Keep both hands within bone reach by moving the whole held tool, so one
 	# glove cannot silently slip away from the shaft when the other is extended.
 	for pass_ in 4:
 		for side_index in 2:
 			var side := "L" if side_index==0 else "R"
 			var wrist: Vector3 = middle+tool_basis*(grips[side_index]-grip_mid)
-			var shoulder := rig.get_bone_global_pose(actor.bones["UpperArm."+side]).origin+rig.position
+			var shoulder: Vector3 = actor.rig_point_to_actor(rig.get_bone_global_pose(actor.bones["UpperArm."+side]).origin)
 			var separation := wrist-shoulder
 			var side_clearance := Vector2(separation.x,separation.y).length()
 			var front_limit := lerpf(.13,-.23,smoothstep(.045,.21,side_clearance))
 			var front_offset := maxf(0.,front_limit-separation.z)
 			middle.z+=front_offset
 			separation.z+=front_offset
-			var maximum := rig.get_bone_rest(actor.bones["Forearm."+side]).origin.length()+rig.get_bone_rest(actor.bones["Palm."+side]).origin.length()-.018
+			var arm_length := rig.get_bone_rest(actor.bones["Forearm."+side]).origin.length() + rig.get_bone_rest(actor.bones["Palm."+side]).origin.length()
+			var maximum := arm_length * rig_scale - .018
 			middle-=separation-separation.limit_length(maximum)
 	tool.transform=Transform3D(tool_basis,middle-tool_basis*grip_mid)
 	var elbow_hint := Vector3(.87,-.21,.41) if mining else Vector3(.56,-.86,-.21)
 	for side_index in 2:
 		var side := "L" if side_index==0 else "R"
-		var palm: Vector3 = tool.transform*grips[side_index]-rig.position
+		var palm: Vector3 = actor.actor_point_to_rig(tool.transform*grips[side_index])
 		_fit_arm(actor,side,palm,spin,elbow_hint)
 
 static func _fit_arm(actor: Node3D, side: String, palm: Vector3, held_basis: Basis, elbow_hint: Vector3) -> void:
