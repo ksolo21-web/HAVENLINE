@@ -1568,8 +1568,13 @@ func _swept_contact(site: Node3D, before: PackedVector3Array, after: PackedVecto
 	var surface: MeshInstance3D=world.surfaces[site][0]
 	var faces: TriangleMesh=world.surfaces[site][1]
 	for i in mini(before.size(),after.size()):
-		var impact := faces.intersect_segment(surface.to_local(before[i]),surface.to_local(after[i]))
-		if impact.is_empty(): continue
+		var start := surface.to_local(before[i])
+		var step := surface.to_local(after[i]) - start
+		var length := step.length()
+		if length == 0.0: continue
+		# Normalize the ray for short animated steps and bound it to the sweep.
+		var impact := faces.intersect_ray(start, step / length)
+		if impact.is_empty() or start.distance_squared_to(impact.position) > length * length: continue
 		var hit := surface.to_global(impact.position)
 		if _travel_clear(actor.global_position,hit,.035): return {"position":hit,"direction":after[i]-before[i]}
 	return {}
