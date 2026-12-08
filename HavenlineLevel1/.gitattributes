@@ -2,3 +2,15 @@
 *.jpg -filter -diff -merge -text
 *.part[0-9][0-9] -filter -diff -merge -text
 assets/storage_house/t2/shared/*.png -filter -diff -merge -text
+# Loom survivor and enemy finals stored in Git LFS (Kaleb approved 2026-12-08)
+assets/settlement_people/crew_forester_m.glb filter=lfs diff=lfs merge=lfs -text
+assets/settlement_people/crew_hauler_f.glb filter=lfs diff=lfs merge=lfs -text
+assets/settlement_people/crew_ballista_m.glb filter=lfs diff=lfs merge=lfs -text
+assets/settlement_people/cust_bald_m.glb filter=lfs diff=lfs merge=lfs -text
+assets/settlement_people/cust_brown_f.glb filter=lfs diff=lfs merge=lfs -text
+assets/settlement_people/cust_bun_f.glb filter=lfs diff=lfs merge=lfs -text
+assets/field/raider.glb filter=lfs diff=lfs merge=lfs -text
+assets/field/pilferer.glb filter=lfs diff=lfs merge=lfs -text
+assets/field/pilferer_sacks.glb filter=lfs diff=lfs merge=lfs -text
+assets/field/alpha_wolf.glb filter=lfs diff=lfs merge=lfs -text
+assets/field/polar_bear.glb filter=lfs diff=lfs merge=lfs -text
