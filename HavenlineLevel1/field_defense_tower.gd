@@ -2,13 +2,8 @@ extends Node3D
 ## Only a paid tower fires. Flight resolves against the same living enemy it targeted.
 const EAST_SITE := Vector3(8.1,0,-2.4)
 const FOOTPRINT := Rect2(-.98,-.98,1.96,2.04)
-const REACH := 13.0
 const Pressure := preload("res://field_camp_pressure.gd")
-const Tuning = preload("res://field_progression.gd")
-# 0.10.8: Kaleb 2026-11-30 08:50 ET, 3 damage every 1.65 s (wolf 1 bolt, boss 3).
-const RELOAD := Tuning.TOWER_RELOAD_SECONDS
 const BOLT_SPEED := 13.0
-const BOLT_DAMAGE := Tuning.TOWER_BOLT_DAMAGE
 var world: Node3D
 var guard := StaticBody3D.new()
 var art: Node3D
@@ -16,10 +11,12 @@ var active := false
 var presented := false
 var raising := 1.0
 var reload := .45
+var last_campaign_level := 1
 var flights: Array[Dictionary] = []
 
 func setup(host: Node3D) -> void:
 	world=host
+	last_campaign_level = int(world.inventory.settlement.level)
 	position=EAST_SITE
 	var shape := CollisionShape3D.new()
 	var base := BoxShape3D.new()
@@ -56,6 +53,11 @@ func nearest(stats: Dictionary = {}) -> Node3D:
 	return best
 
 func advance(dt: float, paid: bool) -> void:
+	var level := int(world.inventory.settlement.level)
+	if paid and last_campaign_level < 10 and level >= 10:
+		var reach: float = Pressure.tower_stats(1, level).radius_m
+		world.opening_hud.show_event_caption("Watchtower range increased to %.1f m" % reach)
+	last_campaign_level = level
 	paid = paid and not world.encounters.is_structure_down("tower")
 	if active!=paid:
 		active=paid
@@ -85,7 +87,7 @@ func advance(dt: float, paid: bool) -> void:
 		art.set_build_progress(raising)
 		return
 	reload=maxf(0.0,reload-dt)
-	var stats := Pressure.tower_stats(1, int(world.inventory.settlement.level))
+	var stats := Pressure.tower_stats(1, level)
 	var target := nearest(stats)
 	if is_instance_valid(target):
 		var aim: Vector3=body_anchor(target)
