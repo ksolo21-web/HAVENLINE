@@ -21,6 +21,8 @@ const IDLE_LIFT := {
 	"pilferer": 0.0354,
 }
 const META := &"havenline_idle_ground_lift"
+## Spawn-path call counts, keyed by enemy kind. Tests read this; it is not saved.
+static var applied := {}
 
 
 static func find_first(node: Node, type: String) -> Node:
@@ -34,6 +36,7 @@ static func find_first(node: Node, type: String) -> Node:
 ## Lifts the Idle clip of an instantiated enemy model. Safe to call for every
 ## instance: the shared Animation resource is corrected only once.
 static func correct_idle(model: Node3D, kind: String) -> void:
+	applied[kind] = int(applied.get(kind, 0)) + 1
 	var lift: float = IDLE_LIFT.get(kind, 0.0)
 	if lift <= 0.0: return
 	var player := find_first(model, "AnimationPlayer") as AnimationPlayer

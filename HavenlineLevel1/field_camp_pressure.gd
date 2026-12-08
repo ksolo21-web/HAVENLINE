@@ -1,6 +1,7 @@
 extends RefCounted
-## Shared, scene-independent camp pressure scheduler. The caller owns targets,
-## collision checks and enemy life cycles. Only active session time enters here.
+## Shared, scene-independent camp pressure scheduler (spec §2, camp-enemy-spec v3).
+## The caller owns targets, collision checks and enemy life cycles. Only active
+## session time enters here. A closed or paused session does not catch up (§1 R3).
 
 const DATA_PATH := "res://levels/data/camp_pressure.json"
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
@@ -14,6 +15,8 @@ var hold_s := 0.0
 var warning_target := ""
 var surge_pending := false
 var group := {}
+## Spec §1 R3. While false, advance() consumes no time (offline / paused).
+var session_open := true
 
 func _init(random: RandomNumberGenerator = null) -> void:
 	rng = random if random else RandomNumberGenerator.new()
@@ -48,6 +51,27 @@ static func coverage(target: Vector3, towers: Array) -> float:
 		var position: Vector3 = tower.position
 		score += maxf(0.0, float(tower.radius) - Vector2(position.x, position.z).distance_to(point))
 	return score
+
+## Openings whose side is listed in the camp catalog raid_sides (spec §1 A5, §2).
+static func openings_on_sides(sides: Array, openings: Array) -> Array:
+	var allowed := {}
+	for side in sides:
+		allowed[String(side)] = true
+	var result := []
+	for row: Dictionary in openings:
+		if not bool(row.get("active", true)):
+			continue
+		if not allowed.has(String(row.get("side", ""))):
+			continue
+		result.append(row)
+	return result
+
+## Alive threat points. Spawns stop at credit_cap (400) so a group cannot stack past it.
+static func alive_credit(alive: Dictionary) -> float:
+	var total := 0.0
+	for id: String in data.enemy_types:
+		total += float(alive.get(id, 0)) * float(data.enemy_types[id].tp)
+	return total
 
 static func best_target(targets: Array, towers: Array) -> String:
 	var best := ""
@@ -112,6 +136,9 @@ func _finish_group(row: Dictionary) -> void:
 func advance(delta: float, level: int, lowest_tier: int, targets: Array, towers: Array,
 		validate: Callable, alive: Dictionary) -> Dictionary:
 	var result := {"spawn": {}, "warning": ""}
+	# Spec §1 R3 / §2: no offline catch-up. A paused session holds the clocks.
+	if not session_open:
+		return result
 	if lowest_tier < 1 or level < 2 or level > int(data.max_level) or targets.is_empty():
 		return result
 	var pacing := pacing_level(level, lowest_tier)
@@ -171,6 +198,11 @@ func advance(delta: float, level: int, lowest_tier: int, targets: Array, towers:
 		id = draw_type(level, budget, group.seen, alive, group.surge)
 		group.pending = id
 	if id.is_empty():
+		_finish_group(row)
+		return result
+	# Credit cap: alive threat plus this draw stays at or under 400.
+	var credit_cap := float(data.get("credit_cap", 400))
+	if alive_credit(alive) + float(data.enemy_types[id].tp) > credit_cap + 0.00001:
 		_finish_group(row)
 		return result
 	var ring: Array = data.placement.ring_m
