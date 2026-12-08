@@ -1,5 +1,8 @@
 extends Node3D
 
+const STRONGBOX := "res://assets/level_complete/strongbox.glb"
+const STRONGBOX_LID_OPEN := 130.0
+const STRONGBOX_LID_TIME := 0.45
 const CRATE := "res://assets/station_kit/cargo_crate.glb"
 const OWL := "res://assets/settlement_people/expedition_owl_authored.glb"
 const GUARDIAN := "res://assets/pets/guardian_dog.glb"
@@ -115,12 +118,13 @@ func open(grants: Array, reduce_motion: bool) -> void:
 	if not grants.any(func(row): return row.kind in ["gems", "pet", "pet_token"]): return
 	reveal = grants.duplicate(true)
 	warm(CRATE)
+	warm(STRONGBOX)
 	if reveal.any(func(row): return row.kind == "pet" and row.get("species") == "owl"):
 		warm(OWL)
 	_show_vessel()
 
 func _show_vessel() -> void:
-	if not models.has(CRATE): return
+	if not models.has(CRATE) or STRONGBOX in loading: return
 	if not is_instance_valid(vessel):
 		_place_crate()
 	if reveal.any(func(row): return row.kind == "pet" and row.get("species") == "dog"):
@@ -146,10 +150,29 @@ func _show_vessel() -> void:
 	if OWL not in loading: reveal = []
 
 func _place_crate() -> void:
-	vessel = models[CRATE].instantiate() as Node3D
-	vessel.name = "ConfirmedCompletionCrate"
+	# Loom's strongbox (cargo_crate split into body + lid) replaces the grey crate. The plain crate
+	# stays only as the fallback if the strongbox failed to load, and as the dog stand-in model.
+	var strongbox: bool = models.has(STRONGBOX)
+	vessel = models[STRONGBOX if strongbox else CRATE].instantiate() as Node3D
+	vessel.name = "ConfirmedCompletionStrongbox" if strongbox else "ConfirmedCompletionCrate"
 	add_child(vessel)
 	vessel.global_position = _hearth() + Vector3(0.7, 0.0, 0.0)
+	if strongbox: _open_strongbox_lid()
+
+func _open_strongbox_lid() -> void:
+	# The glTF vertex paint is imported but left off; same fix as field_station_kit.gd.
+	for mesh: MeshInstance3D in vessel.find_children("*", "MeshInstance3D", true, false):
+		var paint := mesh.get_active_material(0) as BaseMaterial3D
+		if paint != null and paint.resource_name == "Havenline Supply Paint":
+			paint.vertex_color_use_as_albedo = true
+	var hinge := vessel.find_child("LidHinge", true, false) as Node3D
+	if hinge == null: return
+	if reduced_motion:
+		hinge.rotation_degrees.x = -STRONGBOX_LID_OPEN
+		return
+	var lid := hinge.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	lid.tween_property(hinge, "rotation_degrees:x", -STRONGBOX_LID_OPEN, STRONGBOX_LID_TIME)
+
 func clear() -> void:
 	reveal = []
 	for effect in [embers, vessel]:
