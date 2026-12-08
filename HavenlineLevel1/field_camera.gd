@@ -119,7 +119,9 @@ static func quality_plate(button: Button) -> Rect2:
 
 static func _panel_rects(hud, canvas: Rect2, span: Vector2) -> Array[Rect2]:
 	var controls: = [hud.plate, hud.objective, hud.camp_dock.nav, hud.camp_dock.build, 
-		hud.level_continue, hud.get_node_or_null("HomeCompass")]
+		hud.get_node_or_null("HomeCompass")]
+	if not hud.level_complete_compact:
+		controls.append_array([hud.level_continue, hud.level_complete_panel])
 	var map: = hud.get_node_or_null("WorldMap") as Control
 	if map: controls.append(map.mini)
 	var result: Array[Rect2] = [_screen_rect(hud.counts_area.grow(7.0), canvas, span)]
@@ -210,6 +212,7 @@ func update(world, dt: float) -> void :
 	if world.snow_truck.mounted: lead = Rect2(Vector2(-1.15, -1.7), Vector2(2.3, 1.98))
 	var wish: = screen_offset((travel * LEAD_SECONDS).limit_length(MAX_LEAD_METRES), basis)
 	wish.y -= minf(span.y * 0.05, camera.size * 0.13)
+	if world.settlement_loop: wish.x += world.settlement_loop.completion.camera_shift
 	var subjects: Array[Rect2] = [lead]
 	var context: = _airborne_context(world, feet, basis)
 	context.append_array(_context(world, feet, basis))

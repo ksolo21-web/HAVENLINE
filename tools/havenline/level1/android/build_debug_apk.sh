@@ -34,6 +34,8 @@ ln -s "$templates" "$XDG_DATA_HOME/godot/export_templates/4.7.2.stable"
 sha=$(git rev-parse HEAD)
 [[ $GITHUB_RUN_NUMBER =~ ^[1-9][0-9]*$ ]]
 grep -Fxq 'run/main_scene="res://field_opening.tscn"' "$project/project.godot"
+python3 "$support/grant_export.py" --debug-preset "$support/export_presets.cfg" \
+  --release-preset "$root/Docs/QA/Beta-T07-Release-Art-2026-11-28/export_presets.cfg"
 cp "$support/export_presets.cfg" "$preset"
 sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/;s/^version\/name=.*/version\/name=\"0.0.0-ci+${sha:0:7}\"/" "$preset"
 godot_bin=$(command -v godot)
@@ -77,6 +79,14 @@ PY_ERROR
   echo "$step passed." | tee -a "$out/reports/build.log"
 }
 run_engine import --path "$project" --editor --import --quit
+# Direct construction in an untagged editor emits one expected assertion.
+# The probe also checks that the resulting object cannot return a grant.
+timeout 90s "$godot_bin" --headless --audio-driver Dummy --path "$project" \
+  --script "$support/grant_pack_probe.gd" -- --probe-direct >"$scratch/grant-no-tag.log" 2>&1
+grep -Fq 'Test reward adapter requires the havenline_test_grant feature.' "$scratch/grant-no-tag.log"
+grep -Fxq 'GRANT_PACK_PROBE PASS' "$scratch/grant-no-tag.log"
+echo 'Untagged test fixture denied.' | tee -a "$out/reports/build.log"
+
 if ! python3 "$root/tools/havenline/configure_android.py" --sdk "$ANDROID_HOME" --java "$JAVA_HOME" --godot "$godot_bin" > /dev/null 2>&1; then
   echo 'Debug editor configuration failed.' >&2
   exit 1
@@ -88,6 +98,7 @@ start=$SECONDS
 run_engine apk --path "$project" --export-debug 'Android CI Debug' "$out/level1.apk"
 elapsed=$((SECONDS-start))
 run_engine pack --path "$project" --export-pack 'Android CI Debug' "$scratch/review.pck"
+(cd "$scratch" && run_engine grant-fixture --main-pack "$scratch/review.pck" --script "$support/grant_pack_probe.gd" -- --tagged)
 # Launch the pack's configured main scene. The external timer emits the same
 # window close signal as a player after 5 seconds at a fixed 60 FPS.
 cp "$support/smoke_close.tscn" "$scratch/smoke_close.tscn"

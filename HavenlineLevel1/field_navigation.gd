@@ -95,8 +95,15 @@ func reflow() -> void :
 		var minimum_x: = ceilf(maxf(hud.plate.position.x + hud.plate.size.x, hud.objective.position.x + hud.objective.size.x) + 8.0)
 
 		var x: = maxf(floorf(aligned_x), minimum_x)
-		if x <= ceilf(aligned_x) and x + size.x <= safe.end.x:
+		var pane: Rect2 = hud.hud_pane(safe, true)
+		if x >= pane.position.x and x <= ceilf(aligned_x) and x + size.x <= safe.end.x:
 			position = Vector2(x, ceilf(right.y + 8.0))
+
+	# Large text can push the objective and its compass onto the horizontal
+	# Fold crease. Resume directly below the reserved band in that case.
+	var band: Rect2 = hud._fold_band()
+	if band.size.x > band.size.y and Rect2(position,size).intersects(band):
+		position.y = ceilf(band.end.y)
 
 func _process(_dt: float) -> void :
 	refresh()

@@ -7,6 +7,11 @@ import struct
 import subprocess
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
+if __package__:
+    from .grant_export import STAND_IN, TABLE
+else:
+    from grant_export import STAND_IN, TABLE
+
 
 PACKAGE = "com.havenline.levelone.ci"
 BUDGET = 352 * 1024**2
@@ -60,7 +65,8 @@ def inspect(apk, manifest, certificate, expected_cert, version, code, needs_leve
         abis = {p.parts[1] for p in paths if p.suffix == ".so" and len(p.parts) >= 3 and p.parts[0] == "lib"}
         require(abis == {"arm64-v8a"} and "lib/arm64-v8a/libgodot_android.so" in names, "incorrect native ABI")
         require(len(names) == len(set(names)), "duplicate archive entries")
-        require(not any("tests" in p.parts or "docs" in p.parts or re.match(r"qa_.*\.gd(?:$|[c.]|\.remap)", p.name)
+        allowed = {"assets/" + name for name in (STAND_IN, STAND_IN + ".remap", STAND_IN + ".uid", TABLE)}
+        require(not any(str(p) not in allowed and ("tests" in p.parts or "docs" in p.parts or re.match(r"qa_.*\.gd(?:$|[c.]|\.remap)", p.name))
                         for p in paths), "excluded test or documentation is packaged")
         require(archive.read("assets/assets.sparsepck")[:4] == b"GDPC", "invalid Godot pack")
         scene = "field_opening.tscn"

@@ -80,6 +80,8 @@ if [[ -f "$work/offline.pck" ]]; then
   python3 "$support/measure_asset_delivery.py" "$work" "$reports" "$sha" --boot-only
 fi
 (( aab_status == 0 ))
+python3 "$support/grant_export.py" --release-preset "$project/export_presets.cfg" --release-artifact "$work/world-one.aab"
+(cd "$work" && run_engine release-grant-boundary 90s --main-pack "$work/offline.pck" --script "$support/grant_pack_probe.gd")
 # Sign only the private review bundle. Generate and use a disposable signing
 # identity in this process. The preset and the reports contain no credentials.
 python3 "$support/measure_asset_delivery.py" "$work" "$reports" "$sha"

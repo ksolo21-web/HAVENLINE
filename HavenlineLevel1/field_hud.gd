@@ -3,7 +3,7 @@ extends "res://orbit_hud.gd"
 signal layout_finished
 
 const Ledger = preload("res://field_inventory.gd")
-const FACE = preload("res://assets/field_ui/camp_portrait.png")
+const FACE = preload("res://assets/field_ui/c1_coatA190_portrait.png")
 const PORTRAITS = {
 	1: FACE, 
 	2: preload("res://assets/field_ui/camp_portrait_c2.png"), 
@@ -88,6 +88,12 @@ var pulses: = {}
 var health_bar: = ProgressBar.new()
 var health_trail: = ProgressBar.new()
 var level_continue: Button
+var level_complete_panel: Panel
+var level_complete_compact := false
+var complete_caption: Label
+var complete_teaser: Label
+var complete_rewards: Label
+var complete_test_label: Label
 var chapter: Label
 const GOODS = {"cash": 8, "planks": 9, "blocks": 10, "meals": 11}
 var stock_row: HBoxContainer
@@ -192,15 +198,64 @@ func set_reduced_motion(enabled: bool) -> void :
 			cells[kind].modulate = Color.WHITE
 		pulses.clear()
 
-func _pixels_per_dp() -> float:
-	return maxf(1.0, DisplayServer.screen_get_dpi() / 160.0) if OS.has_feature("mobile") else 1.0
+var display_metrics = preload("res://field_hud_display.gd").new()
+var applied_font_scale := 1.0
+var metrics_elapsed := 0.0
+
+func _refresh_display() -> void:
+	display_metrics.read(get_window())
+	if not is_equal_approx(applied_font_scale, display_metrics.font_scale):
+		apply_display_fonts()
+
+func apply_display_fonts() -> void:
+	applied_font_scale = display_metrics.font_scale
+	var tree := get_tree()
+	if not tree.node_added.is_connected(_watch_display_font):
+		tree.node_added.connect(_watch_display_font)
+	for control in find_children("*", "Control", true, false):
+		_watch_display_font(control)
+	if ticket:
+		ticket.font_scale = applied_font_scale
+	reflow.call_deferred()
+
+func _watch_display_font(node: Node) -> void:
+	if not (node is Label or node is Button) or not is_ancestor_of(node): return
+	var control := node as Control
+	var apply := _scale_display_font.bind(control)
+	if not control.theme_changed.is_connected(apply):
+		control.theme_changed.connect(apply, CONNECT_DEFERRED)
+	apply.call_deferred()
+
+func _scale_display_font(control: Control) -> void:
+	if not is_instance_valid(control): return
+	var current := control.get_theme_font_size("font_size")
+	var nominal := current
+	if current == int(control.get_meta(&"display_scaled_points", -1)):
+		nominal = int(control.get_meta(&"display_nominal_points"))
+	var scaled := maxi(1, roundi(nominal * applied_font_scale))
+	control.set_meta(&"display_nominal_points", nominal)
+	control.set_meta(&"display_scaled_points", scaled)
+	if current != scaled:
+		control.add_theme_font_size_override("font_size", scaled)
+		if control in [chapter, chapter_detail, level_continue]: reflow.call_deferred()
+
+func _process(delta: float) -> void:
+	if not OS.has_feature("mobile"): return
+	metrics_elapsed += delta
+	if metrics_elapsed < 0.25: return
+	metrics_elapsed = 0
+	var before := [_safe_rect(), _fold_band(), min_touch_canvas()]
+	_refresh_display()
+	if before != [_safe_rect(), _fold_band(), min_touch_canvas()]:
+		if is_instance_valid(camp_dock) and camp_dock.world:
+			camp_dock.world._release_field_gestures()
+		reflow()
 
 func min_touch_canvas() -> float:
-
 	if DisplayServer.get_name() == "headless" and get_window().size == Vector2i(64, 64):
 		return 48.0
-	var scale: = get_viewport().get_stretch_transform().get_scale().abs()
-	return 48.0 * _pixels_per_dp() / maxf(0.01, minf(scale.x, scale.y))
+	var scale := get_viewport().get_stretch_transform().get_scale().abs()
+	return ceilf(52.0 * display_metrics.px_per_dp() / maxf(0.01, minf(scale.x, scale.y)))
 
 func show_event_caption(message: String, spoken: String = "", in_header := false, announce := true) -> void:
 	if not event_caption:
@@ -275,13 +330,13 @@ func _place_event_caption() -> void :
 
 		var area: = objective_caption.get_global_rect()
 		var text_size: = 17
-		while text_size > 12 and TYPE.get_string_size(event_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x > area.size.x:
+		while text_size > 12 and TYPE.get_string_size(event_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(text_size * applied_font_scale)).x > area.size.x:
 			text_size -= 1
 		event_caption.add_theme_font_size_override("font_size", text_size)
 		event_caption.position = area.position
 		event_caption.size = area.size
 		return
-	var safe: = _safe_rect()
+	var safe := dock_pane(hud_pane(_safe_rect(), true))
 	var font: = event_caption.get_theme_font("font")
 	var points: = event_caption.get_theme_font_size("font_size")
 	var line_width: = font.get_string_size(event_caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
@@ -305,6 +360,10 @@ func _place_event_caption() -> void :
 		var panel: Rect2 = camp_dock.sheet.get_rect()
 		if Rect2(spot, event_caption.size).intersects(panel):
 			spot.y = maxf(safe.position.y, panel.position.y - event_caption.size.y - 10.0)
+	if is_instance_valid(level_continue) and level_continue.visible:
+		var action_rect := level_continue.get_rect()
+		if Rect2(spot, event_caption.size).intersects(action_rect):
+			spot.y = maxf(safe.position.y, action_rect.position.y - event_caption.size.y - 8.0)
 	event_caption.position = spot
 
 
@@ -410,6 +469,9 @@ func _draw() -> void:
 	preload("res://field_wait_trace.gd").finish(&"FieldHUD.prime_status_atlas", start)
 
 func _ready() -> void :
+	set_process(OS.has_feature("mobile"))
+	_refresh_display()
+	get_viewport().size_changed.connect(_refresh_display)
 	super ()
 	get_viewport().size_changed.connect(queue_redraw)
 	stock.hide()
@@ -539,9 +601,89 @@ func _ready() -> void :
 	camp_dock.configure(get_parent().get_parent(), self)
 	level_continue = _button()
 	level_continue.name = "ContinueToLevel2"
-	level_continue.text = "Preview Level 2  ›"
+	level_continue.clip_text = false
+	level_continue.text = "Continue to Level 2"
 	_action(level_continue, Color("#94551e"), AMBER, Color("#fff0cd"))
+	level_continue.hide()
+	level_complete_panel = Panel.new()
+	level_complete_panel.name = "LevelCompleteVessel"
+	level_complete_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	level_complete_panel.add_theme_stylebox_override("panel", _skin(PAPER, AMBER, 12))
+	add_child(level_complete_panel)
+	complete_caption = _complete_line("RecordStatus", 21)
+	complete_caption.accessibility_live = AccessibilityServer.LIVE_POLITE
+	complete_rewards = _complete_line("ConfirmedRewards", 19)
+	complete_teaser = _complete_line("NextUnlockPreview", 17)
+	complete_test_label = _complete_line("TestGrant", 17)
+	level_complete_panel.hide()
 	reflow()
+
+func _complete_line(id: String, points: int) -> Label:
+	var line := _label(points, INK)
+	line.name = id
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_watch_display_font(line)
+	line.reparent(level_complete_panel, false)
+	return line
+
+func present_level_complete(status: String, items: String, test_label: String, action: String, enabled: bool, teaser := "") -> void:
+	if complete_teaser.text == teaser and complete_caption.text == status and complete_rewards.text == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled:
+		return
+	complete_caption.text = status
+	complete_teaser.text = teaser
+	complete_teaser.visible = not teaser.is_empty()
+	complete_rewards.text = items
+	complete_test_label.text = test_label
+	complete_caption.visible = not status.is_empty()
+	complete_rewards.visible = not items.is_empty()
+	complete_test_label.visible = not test_label.is_empty()
+	level_complete_panel.visible = not (status.is_empty() and items.is_empty() and test_label.is_empty())
+	level_continue.visible = not action.is_empty()
+	level_continue.disabled = not enabled
+	if not action.is_empty(): level_continue.text = action
+	reflow()
+
+func _place_level_complete(safe: Rect2) -> void:
+	var stick_on_right: bool = is_instance_valid(thumbstick.world) and "access" in thumbstick.world and thumbstick.world.access.values.right_stick
+	var pane := dock_pane(hud_pane(safe, not stick_on_right))
+	var touch := min_touch_canvas()
+	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
+	var font := level_continue.get_theme_font("font")
+	var label_width := font.get_string_size(level_continue.text, HORIZONTAL_ALIGNMENT_LEFT, -1, level_continue.get_theme_font_size("font_size")).x
+	var button_width := maxf(touch, maxf(240.0, label_width + 24.0))
+	level_continue.size = Vector2(minf(pane.size.x, button_width), maxf(82.0, touch))
+	var button_bottom := pane.end.y - dock_height - 9.0
+	level_continue.position = Vector2(
+		pane.get_center().x - level_continue.size.x * 0.5,
+		maxf(pane.position.y, button_bottom - level_continue.size.y))
+	if not level_complete_panel.visible: return
+	var panel_width := minf(382.0, pane.size.x)
+	var offset := 10.0
+	for label: Label in [complete_caption, complete_rewards, complete_teaser, complete_test_label]:
+		if not label.visible: continue
+		label.size.x = panel_width - 24.0
+		var height := label.get_minimum_size().y
+		label.size.y = height
+		label.position = Vector2(12.0, offset)
+		offset += height + 7.0
+	level_complete_panel.size = Vector2(panel_width, maxf(touch, offset + 3.0))
+	var panel_x := pane.end.x - panel_width
+	var column := Rect2(panel_x, pane.position.y, panel_width, pane.size.y)
+	var panel_top := pane.position.y
+	var obstacles := [plate, objective, event_caption]
+	var host = camp_dock.world
+	if host and host.encounters: obstacles.append(host.encounters.raids.sites.notice)
+	for obstacle in obstacles:
+		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(column):
+			panel_top = maxf(panel_top, obstacle.get_global_rect().end.y + 10.0)
+	level_complete_panel.position = Vector2(panel_x, minf(panel_top, pane.end.y - dock_height - level_complete_panel.size.y - 10.0))
+
+	if level_continue.visible and level_complete_panel.get_rect().grow(8.0).intersects(level_continue.get_rect()):
+		if pane.size.x >= panel_width + level_continue.size.x + 10.0:
+			level_continue.position.x = pane.position.x
+		else:
+			level_continue.position.y = minf(level_complete_panel.get_rect().end.y + 8.0, pane.end.y - dock_height - level_continue.size.y - 10.0)
+
 
 func set_health(amount: int, maximum: int) -> void :
 	if not health_text or (amount == shown_hp and maximum == hp_capacity): return
@@ -703,18 +845,31 @@ func settlement_status(journal: Dictionary, activity: float) -> void :
 	operation.visible = activity > 0
 	reflow()
 
-func _platform_safe_area() -> Rect2:
-	return Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2()
-
 func _safe_rect() -> Rect2:
-	var area: = get_viewport_rect()
-	var window_size: = Vector2(get_window().size)
-	var window_origin: = Vector2(get_window().position)
-	var pixels: = _platform_safe_area().intersection(Rect2(window_origin, window_size))
-	if pixels.has_area() and window_size.x > 0 and window_size.y > 0:
-		var ratio: = area.size / window_size
-		area = Rect2(area.position + (pixels.position - window_origin) * ratio, pixels.size * ratio)
-	return area.grow( - EDGE)
+	var extent := Vector2(get_window().size)
+	var ratio := get_viewport_rect().size / extent
+	var pixels: Rect2 = display_metrics.usable_pixels(extent)
+	return Rect2(pixels.position * ratio, pixels.size * ratio).intersection(get_viewport_rect().grow(-EDGE))
+
+func _fold_band() -> Rect2:
+	var extent := Vector2(get_window().size)
+	var ratio := get_viewport_rect().size / extent
+	var band: Rect2 = display_metrics.fold_band(extent)
+	return Rect2(band.position * ratio, band.size * ratio)
+
+func hud_pane(safe: Rect2, right: bool) -> Rect2:
+	var band := _fold_band()
+	if not band.intersects(safe): return safe
+	if band.size.x >= band.size.y: return safe
+	if right:
+		return Rect2(Vector2(ceilf(band.end.x), safe.position.y), Vector2(safe.end.x-ceilf(band.end.x), safe.size.y))
+	return Rect2(safe.position, Vector2(floorf(band.position.x)-safe.position.x, safe.size.y))
+
+func dock_pane(safe: Rect2) -> Rect2:
+	var band := _fold_band()
+	if not band.intersects(safe) or band.size.y >= band.size.x: return safe
+	var top := ceilf(band.end.y)
+	return Rect2(safe.position.x, top, safe.size.x, safe.end.y-top)
 
 func _anchor_right(control: Control, right: float, y: float, width: float) -> void :
 	var natural: = control.get_combined_minimum_size()
@@ -780,36 +935,47 @@ func reflow() -> void :
 	var top: = safe.position
 	var right: = safe.end.x
 	var width: = safe.size.x
-	var hero_width: = 220.0
+	var hero_width := 220.0
+	var detail_y := 32.0
+	var health_y := 51.0
+	var extra_height := 0.0
+	if applied_font_scale > 1.0:
+		hero_width = maxf(hero_width, 88.0 + maxf(chapter.get_minimum_size().x, chapter_detail.get_minimum_size().x))
+		detail_y = maxf(detail_y, chapter.get_minimum_size().y + 3.0)
+		health_y = maxf(health_y, detail_y + chapter_detail.get_minimum_size().y + 2.0)
+		extra_height = maxf(0.0, health_y + health_text.get_minimum_size().y + 4.0 - 78.0)
 	plate.position = top
-	plate.size = Vector2(hero_width, 78.0)
+	plate.size = Vector2(hero_width, 78.0 + extra_height)
 	portrait.position = top + Vector2(5, 5)
 	portrait.size = Vector2(67, 67)
 	chapter.position = top + Vector2(78, 1)
 	chapter.size = chapter.get_minimum_size()
-	chapter_detail.position = top + Vector2(79, 32)
+	chapter_detail.position = top + Vector2(79, detail_y)
 	chapter_detail.size = chapter_detail.get_minimum_size()
-	health_text.position = top + Vector2(hero_width - 62.0, 51.0)
+	health_text.position = top + Vector2(hero_width - 62.0, health_y)
 	health_text.size = health_text.get_minimum_size()
 	for bar in [health_trail, health_bar]:
-		bar.position = top + Vector2(79, 62)
+		bar.position = top + Vector2(79, health_y + 11.0)
 		bar.size = Vector2(hero_width - 148, 7)
-	threat_text.position = top + Vector2(16, 83)
+	threat_text.position = top + Vector2(16, 83 + extra_height)
 	threat_chip.position = threat_text.position - Vector2(7, 1)
 	threat_chip.size = threat_text.get_minimum_size() + Vector2(14, 2)
 	threat_text.add_theme_color_override("font_color", Color("#ffddb0"))
 	threat_text.add_theme_color_override("font_outline_color", Color("#79363a"))
 	threat_text.add_theme_constant_override("outline_size", 0)
-	damage_text.position = top + Vector2(maxf(hero_width - 62.0, threat_chip.position.x - top.x + threat_chip.size.x + 8.0), 80.0)
+	damage_text.position = top + Vector2(maxf(hero_width - 62.0, threat_chip.position.x - top.x + threat_chip.size.x + 8.0), 80.0 + extra_height)
 	damage_text.add_theme_constant_override("outline_size", 0)
 	var map_node: = get_node_or_null("WorldMap")
 	if map_node: map_node.reflow()
 	var map_reserve: = maxf(96.0, min_touch_canvas())
 	if map_node: map_reserve = map_node.mini.size.x
 	var narrow: = width < 650.0 and map_node != null
-	var rail_y: = top.y + ((112.0 if nearby_threat or damage_text.visible else 83.0) if narrow else 0.0)
+	var rail_y: = top.y + ((112.0 if nearby_threat or damage_text.visible else 83.0) + extra_height if narrow else 0.0)
 	var resource_width: = maxf(120.0, width - (0.0 if narrow else hero_width) - map_reserve - 12.0)
 	var rail_right: = right - map_reserve - 7.0
+	var right_pane := hud_pane(safe, true)
+	if right_pane != safe:
+		resource_width = rail_right - right_pane.position.x
 	var groups: Array[HBoxContainer] = [row, stock_row, mineral_row]
 	var full_width: = 0.0
 	var extras: = 0
@@ -857,7 +1023,7 @@ func reflow() -> void :
 	var resource_end: = rail_y + rail_height
 	operation.position = Vector2(rail_right - 87.0, resource_end + 2.0)
 	operation.size = Vector2(87.0, 5.0)
-	var available: = minf(width - 100.0, 500.0)
+	var available := minf(minf(width - 100.0, 500.0), hud_pane(safe, false).size.x - 12.0)
 	var card_width: = clampf(ticket.natural_width(), 190.0, available)
 	if ticket.fallback:
 		card_width = clampf(ticket.text_width(prompt.text, 24) + 30.0, 190.0, available)
@@ -870,7 +1036,7 @@ func reflow() -> void :
 		card_height = maxf(48.0, prompt.size.y + 20.0)
 	if payment_track.visible: card_height += 6.0
 	var notice_offset: = 31.0 if nearby_threat or damage_text.visible else 0.0
-	var objective_y: = top.y + 89.0 + notice_offset
+	var objective_y: = top.y + 89.0 + extra_height + notice_offset
 	var base_height: = card_height
 	card_height += 27.0
 	objective_y = maxf(objective_y, resource_end + 6.0)
@@ -901,10 +1067,7 @@ func reflow() -> void :
 	gate.size = Vector2(200, 54)
 	tree.position = gate.position + Vector2(0, 60)
 	tree.size = gate.size
-	var touch_goal: = min_touch_canvas()
-	level_continue.size = Vector2(maxf(187.0, touch_goal), maxf(82.0, touch_goal))
-	var dock_height: float = camp_dock.touch_height(safe) if camp_dock else 76.0
-	level_continue.position = safe.end - Vector2(level_continue.size.x, maxf(167.0, dock_height + level_continue.size.y + 9.0))
+	_place_level_complete(safe)
 	if is_instance_valid(quality):
 		_place_quality(safe)
 	if is_instance_valid(camp_dock): camp_dock.reflow()

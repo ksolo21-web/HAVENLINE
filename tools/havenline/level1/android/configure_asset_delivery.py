@@ -4,6 +4,8 @@ import argparse
 import json
 import os
 from pathlib import Path
+from grant_export import check_presets, release_preset
+
 import shlex
 import zipfile
 
@@ -50,7 +52,7 @@ def configure(project, template, receipts):
     replace_once(gradle, 'assetPacks = [":assetPackInstallTime"]',
                  'assetPacks = [":field_core", ":expanded_camp", ":snow_vehicles"]')
     replace_once(gradle, "\ndependencies {\n",
-                 '\ndependencies {\n    implementation "com.google.android.play:asset-delivery:2.3.0"\n')
+                 '\ndependencies {\n    implementation "com.google.android.play:asset-delivery:2.3.0"\n    implementation "androidx.window:window-java:1.5.1"\n')
     replace_once(build / "settings.gradle", "include ':assetPackInstallTime'",
                  "include ':field_core', ':expanded_camp', ':snow_vehicles'")
     for pack, mode in DELIVERY.items():
@@ -69,6 +71,8 @@ assetPack {{
 ''')
     java = build / "src/main/java/com/godot/game/HavenlinePacks.java"
     java.write_text(BRIDGE)
+    window = Path(__file__).with_name("HavenlineWindow.java")
+    java.with_name(window.name).write_text(window.read_text())
     wrapper = build / "gradlew"
     wrapper.rename(build / "gradlew.original")
     (build / "gradlew.original").chmod(0o755)
@@ -90,8 +94,10 @@ exec "$build/gradlew.original" "$@"
     preset = preset.replace('package/name="Havenline CI Debug"', 'package/name="Havenline World 1 Review"', 1)
     # Sign the completed AAB outside Godot, so credentials never cross its
     # Gradle subprocess arguments or appear in exporter diagnostics.
+    preset = release_preset(preset)
     preset = preset.replace("package/signed=true", "package/signed=false", 1)
     (project / "export_presets.cfg").write_text(preset)
+    check_presets([project / "export_presets.cfg"])
     setting = Path(os.environ["XDG_CONFIG_HOME"]) / "godot/editor_settings-4.7.tres"
     setting.parent.mkdir(parents=True, exist_ok=True)
     sdk = json.dumps(os.environ["ANDROID_HOME"])

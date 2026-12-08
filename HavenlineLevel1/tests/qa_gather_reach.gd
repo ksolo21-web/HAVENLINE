@@ -112,7 +112,10 @@ func mixed_focus() -> void:
 	check("chosen second lead's live skinned material resolves its own normal map",real_skin)
 	observed["roster"]={"normal_maps":normal_sources,"live_skin":real_skin,"swapped":swapped,"lead":field.player_character(),"old_receipt":receipt,"now":field.simulation_time,"physical_receipt":a.get_meta(field.context.LAST_GATHER_HIT,-INF),"labels":labels(),"selected":field.context.descriptor}
 	check("swapping the selected lead clears the previous lead's recent hit",swapped and field.player_character()==2 and not inherited and a.get_meta(field.context.LAST_GATHER_HIT,-INF)==receipt and labels()==["Mine stone","Mine stone"])
-	put(b.global_position-dir*3.55)
+	# Use the unstruck part of the broad-phase rim. The marker clock
+	# changes the incidental axe phase at lead swap, so a nearer bearing
+	# can legitimately be struck during the four-tick acquisition.
+	put(b.global_position-dir*3.80)
 	for frame in 4:await physics_frame
 	check("the unstruck neighbor supplies its own true material and neutral cue",field.context.descriptor.id=="adjacent-coal" and not b.has_meta(field.context.LAST_GATHER_HIT) and labels()==["Mine coal","Mine coal"])
 	put(a.global_position+dir*3.55)

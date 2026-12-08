@@ -60,6 +60,7 @@ var playground_reset_time: = 0.0
 var enemy: FieldEnemy
 var enemies: Array[FieldEnemy] = []
 var trees: Array[Node3D] = []
+var gather_impact_time := -INF
 var fuel_salvage: = preload("res://field_fuel_salvage.gd").new()
 var forest: = preload("res://field_forest.gd").new()
 var trunk_cache: = {}
@@ -74,6 +75,37 @@ var lifecycle: = preload("res://field_lifecycle.gd").new()
 var encounters: = preload("res://field_encounters.gd").new()
 var defense_tower: = preload("res://field_defense_tower.gd").new()
 var rocks: Array[Node3D] = []
+# Streamed roots are stationary. Index their full contact footprint plus the
+# largest equipped reach. Starter sources move with the camp and stay explicit.
+const GATHER_CELL := 4.0
+var rock_cells := {}
+var tree_cells := {}
+var gather_scan_count := 0
+
+func _gather_cell(at: Vector3) -> Vector2i:
+	return Vector2i(floori(at.x / GATHER_CELL), floori(at.z / GATHER_CELL))
+
+func _index_source(body: Node3D, cells: Dictionary) -> void:
+	if not surfaces.has(body): return
+	var part: MeshInstance3D = surfaces[body][0]
+	var bounds: AABB = part.global_transform * Orbit.contact_bounds(part)
+	bounds = bounds.grow(Orbit.RADIUS_DEPTH * Orbit.UPGRADED_RADIUS + 0.25)
+	var first := _gather_cell(bounds.position)
+	var last := _gather_cell(bounds.end)
+	var occupied: Array[Vector2i] = []
+	for x in range(first.x, last.x + 1):
+		for z in range(first.y, last.y + 1):
+			var cell := Vector2i(x,z)
+			if not cells.has(cell): cells[cell] = []
+			cells[cell].append(body)
+			occupied.append(cell)
+	body.set_meta(&"gather_cells", occupied)
+
+func _unindex_source(body: Node3D, cells: Dictionary) -> void:
+	for cell: Vector2i in body.get_meta(&"gather_cells", []):
+		cells[cell].erase(body)
+		if cells[cell].is_empty(): cells.erase(cell)
+
 var events: Array[Dictionary] = []
 var boot_raised_for_audio: Array[bool] = [false, false]
 var first_physics: = true
@@ -118,7 +150,9 @@ func create_opening_hud() -> OpeningHUD:
 	return preload("res://field_hud.gd").new()
 
 func set_player_character(number: int) -> bool:
+	var switched := number != player_character()
 	if not field_ready or not player_wardrobe.choose(number): return false
+	if switched: character_kit.rest()
 	context.reset()
 	fuel_salvage.cancel()
 	roster_action.reset(self)
@@ -225,6 +259,11 @@ func install_opening_hearth_visual(_vessel_root: Node3D) -> void :
 
 	pass
 
+const CAPTURE_FLAG := "--l1-capture"
+
+static func capture_run_requires_save(args: PackedStringArray, write_movie_path: String) -> bool:
+	return CAPTURE_FLAG in args or not write_movie_path.is_empty()
+
 func _ready() -> void :
 	gait_motor.slide_body = _slide_field_actor
 	graphics.field_presets = true
@@ -242,6 +281,13 @@ func _ready() -> void :
 	if not field_save.configure(OS.get_cmdline_user_args()):
 		persist_blocked = true
 		persist_error = "Field save directory unavailable."
+		# Capture / movie runs must not silently continue with an unwritable save
+		# (the error would otherwise only show up as the HUD objective text).
+		# Normal player builds keep the behaviour above.
+		if capture_run_requires_save(OS.get_cmdline_user_args(), Engine.get_write_movie_path()):
+			push_error("Capture run aborted: Field save directory unavailable (user:// is not writable).")
+			get_tree().quit(3)
+			return
 	else:
 		save_scheduler.configure(field_save)
 		var result: = field_save.load_into(inventory)
@@ -385,6 +431,8 @@ func _ready() -> void :
 	boot_warmup = FieldArt.Warmup.new()
 	add_child(boot_warmup)
 	boot_warmup.install(self)
+	if "--playtest-frame-trace" in OS.get_cmdline_user_args():
+		add_child(preload("res://field_playtest_trace.gd").new())
 	_apply_crowd_ranges.call_deferred()
 
 func _notification(what: int) -> void :
@@ -457,6 +505,7 @@ func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = 
 	var trunk := tree.orbit_trunk_surface(trunk_scale)
 	if not trunk.is_empty(): surfaces[tree] = trunk
 	trees.append(tree)
+	_index_source(tree, tree_cells)
 	lifecycle.register(source_id, "wood", tree)
 	return tree
 
@@ -464,6 +513,7 @@ func retire_tree(tree: ResourceTreeScript, animate: bool) -> void :
 	if tree.phase in ["falling", "ready_to_credit"]:
 		_credit_tree(tree)
 	lifecycle.loaded.erase(tree.get_meta("field_source_id", ""))
+	_unindex_source(tree, tree_cells)
 	trees.erase(tree)
 	surfaces.erase(tree)
 	if animate and tree.visible and tree._pivot.visible:
@@ -504,6 +554,7 @@ func add_resource_source(id: String, kind: String, at: Vector2, variant: = 0, pi
 	rock.attach_bank_body()
 	surfaces[rock] = [part, trunk_cache[part.mesh]]
 	rocks.append(rock)
+	_index_source(rock, rock_cells)
 	lifecycle.register(id, kind, rock)
 	return rock
 
@@ -514,6 +565,7 @@ func unload_resource_source(id: String) -> void :
 		retire_tree(node, false)
 	else:
 		lifecycle.loaded.erase(id)
+		_unindex_source(node, rock_cells)
 		rocks.erase(node)
 		surfaces.erase(node)
 		node.queue_free()
@@ -557,6 +609,7 @@ func _input(event: InputEvent) -> void :
 		get_viewport().set_input_as_handled()
 		return
 	if field_ready and settlement_loop.handle_input(event):
+		get_viewport().set_input_as_handled()
 		return
 	super (event)
 
@@ -569,7 +622,15 @@ func _site_starter_quarry() -> void :
 func selected_tool() -> String:
 	return "axe"
 
+func swirl_candidates() -> Variant:
+	# C1 gathers at the authored strike marker. Only hostiles can accept a
+	# separate orbit hit. reachable() still checks this field's registration.
+	if player_character() == 1: return get_tree().get_nodes_in_group(&"swirl_hostiles")
+	return super()
+
 func orbit_can_contact(body: Node3D) -> bool:
+	if player_character() == 1 and (body is ResourceTreeScript or body is ResourceRockScript):
+		return false
 	if roster_action.enabled(self):
 		return player_character() == 6 and body == context.field_targets.get(context.selected()) and not body is FieldEnemy
 	return character_kit.equipped == "axe"
@@ -577,10 +638,78 @@ func orbit_can_contact(body: Node3D) -> bool:
 func _step_character(dt: float, speed: float) -> void :
 	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
 	super (dt, speed)
+	_step_gather_stroke(dt)
+
+func _gather_surface(body: Node3D) -> Vector3:
+	if not reachable(body): return Vector3.INF
+	var part: MeshInstance3D = surfaces[body][0]
+	var mesh: TriangleMesh = surfaces[body][1]
+	var at := actor.global_position
+	var center := part.to_global(Orbit.contact_bounds(part).get_center())
+	var heading := (center - at).slide(Vector3.UP).normalized()
+	if heading.is_zero_approx(): heading = actor.global_basis.z.slide(Vector3.UP).normalized()
+	var height: float = 0.28 if body is ResourceRockScript else character_kit.desired_height()
+	var point: Vector3 = character_kit.gather_surface(part, mesh, at + Vector3.UP * height, heading)
+	if not point.is_finite() or not field_env.travel_clear(at, point): return Vector3.INF
+	return point
+
+func _step_gather_stroke(dt: float) -> void:
+	gather_scan_count = 0
+	var motion = character_motion
+	var enabled: bool = field_ready and player_character() == 1 and character_kit.active and hurt_time <= 0.0 and not persist_blocked
+	if not enabled:
+		if motion.action in [&"chop", &"mine"]: motion.cancel()
+		return
+	if motion.gather_target != null:
+		if not is_instance_valid(motion.gather_target):
+			motion.cancel()
+		elif not motion.has_contact and not reachable(motion.gather_target):
+			motion.cancel()
+		else:
+			motion.advance_gather(dt, _land_gather_stroke)
+		return
+	if not motion.action.is_empty(): return
+	var closest: Node3D
+	var near := INF
+	var contact := Vector3.INF
+	var cell := _gather_cell(actor.global_position)
+	for mineral in [true, false]:
+		var cells := rock_cells if mineral else tree_cells
+		var group: Array = cells.get(cell, [])
+		for i in range(-1, group.size()):
+			var body: Node3D = group[i] if i >= 0 else (resource_rock if mineral else resource_tree)
+			gather_scan_count += 1
+			if body.cooldown > 0.0: continue
+			var distance := actor.global_position.distance_squared_to(body.global_position)
+			if distance >= near: continue
+			var point := _gather_surface(body)
+			if not point.is_finite(): continue
+			near = distance
+			contact = point
+			closest = body
+		# A reachable quarry is the active low tool pass. Give it the
+		# stroke before considering the nearby pine at waist height.
+		if closest: break
+	if closest:
+		motion.begin_gather(&"chop" if closest is ResourceTreeScript else &"mine", closest, contact)
+		motion.advance_gather(dt, _land_gather_stroke)
+
+func _land_gather_stroke(body: Node3D) -> Vector3:
+	var at := _gather_surface(body)
+	if not at.is_finite() or not _verified_resource_contact(body, actor.global_position, at):
+		return Vector3.INF
+	# Retain the accepted point and travel used by the source's chip and
+	# recoil effects, just as the orbit path does for a swept contact.
+	character_kit.hit_position = at
+	character_kit.hit_travel = body.global_position - actor.global_position
+	_record_swirl_contact(body)
+	gather_impact_time = simulation_time
+	return at
 
 func quarry_in_reach() -> bool:
-
-	for rock in rocks:
+	var local: Array = rock_cells.get(_gather_cell(actor.global_position), [])
+	for i in range(-1, local.size()):
+		var rock: Node3D = local[i] if i >= 0 else resource_rock
 		if not reachable(rock): continue
 		var part: MeshInstance3D = surfaces[rock][0]
 		var bounds: AABB = part.global_transform * part.mesh.get_aabb()
@@ -614,7 +743,7 @@ func accept_contact(body: Node3D) -> bool:
 		return false
 	if body in trees or body in rocks:
 		_record_resource_contact(body, impact)
-		present_character_contact(&"chop" if body in trees else &"mine", impact)
+		present_character_contact(&"chop" if body in trees else &"mine", impact, true)
 	else:
 		_event("player_attack", body.global_position)
 		_event("hit", body.global_position)
@@ -771,7 +900,9 @@ func _step_drops(dt: float) -> void :
 		if t < 1.0 or reset_time > 0.0 or float(drop.age) < 0.3 + float(drop.get("rest", 0.0)): continue
 		var distance: = snow_truck.pickup_distance_squared(unit.position) if snow_truck.mounted else actor.position.distance_squared_to(unit.position)
 		var pickup_limit: = 1.05 if snow_truck.mounted else PICKUP_RADIUS
-		if distance > pickup_limit * pickup_limit: continue
+		if distance > pickup_limit * pickup_limit:
+			drop.erase("refused_since")
+			continue
 		if not snow_truck.mounted and simulation_time < float(drop.get("retry_at", -1.0)) and drop.get("refused", []) == _pickup_state(drop.kind): continue
 		if field_env.travel_clear(actor.position, unit.position, 0.06):
 			nearby.append({"token": token, "kind": drop.kind, "at": unit.position, "yaw": unit.global_rotation.y})
@@ -783,7 +914,8 @@ func _step_drops(dt: float) -> void :
 		return
 	var claimed: = carry.pickup_nearby(nearby)
 	for item: Dictionary in nearby:
-		if not claimed.has(item.token) and drops.has(item.token): _refuse_pickup(drops[item.token])
+		if not claimed.has(item.token) and drops.has(item.token):
+			_refuse_pickup(drops[item.token], item.get("refusal", ""))
 	if claimed.is_empty(): return
 
 
@@ -802,9 +934,29 @@ const PICKUP_RETRY_SECONDS: = 0.25
 func _pickup_state(kind: String) -> Array:
 	return [actor.global_transform, field_env.wall_revision, carry.flights.size(), int(inventory.carried.get(kind, 0)), carry.cooldown > 0.0]
 
-func _refuse_pickup(drop: Dictionary) -> void :
+const PICKUP_REFUSAL_TEXT := {
+	"wall": "Can't reach that - walk around the fence",
+	"flight": "Hands full - wait a moment",
+}
+var next_pickup_caption := 0.0
+var last_flight_landing := -1
+
+func _refuse_pickup(drop: Dictionary, reason := "wall") -> void :
 	drop.refused = _pickup_state(drop.kind)
 	drop.retry_at = simulation_time + PICKUP_RETRY_SECONDS
+	if reason.is_empty():
+		drop.erase("refused_since")
+		drop.erase("refusal")
+		return
+	if not drop.has("refused_since") or drop.get("refusal") != reason:
+		drop.refused_since = simulation_time
+		drop.refusal = reason
+	if not access.values.captions or simulation_time - float(drop.refused_since) <= 1.0 or simulation_time < next_pickup_caption: return
+	if last_flight_landing == Engine.get_physics_frames(): return
+	for flight in carry.flights:
+		if (1.0 - float(flight.t)) * float(flight.duration) <= get_physics_process_delta_time(): return
+	opening_hud.show_event_caption(PICKUP_REFUSAL_TEXT[reason])
+	next_pickup_caption = simulation_time + 8.0
 
 func _wolf_defeated(at: Vector3, wolf: FieldEnemy) -> void :
 	_event("defeat", at)
@@ -953,11 +1105,14 @@ func _physics_process(dt: float) -> void :
 	gait_motor.clear_hit_pose(hero_model)
 	simulation_time += dt
 	_service_saves()
+	if reset_time > 0: settlement_loop.check_completion()
+	settlement_loop.completion.advance(dt)
 	_check_egress(dt)
 	if not persist_blocked: lifecycle.advance(dt)
 	forest.advance(dt, true)
 	var last_turn: int = character_kit.turn_id
 	if reset_time > 0:
+		character_motion.cancel()
 		camp_entry_until = -1.0
 		opening_hud.set_camp_entry(false)
 		fuel_salvage.cancel()
@@ -1047,11 +1202,17 @@ func _physics_process(dt: float) -> void :
 	hud_danger = danger
 	hud_refresh_pending = true
 
-func present_character_contact(action: StringName, target: Vector3) -> void :
+func present_character_contact(action: StringName, target: Vector3, new_strike := false) -> void :
+	# Damage and transfer receipts may share a simulation tick. The committed
+	# gather strike owns the contact pose that frame.
+	if gather_impact_time == simulation_time: return
 	if player_wardrobe.number == 1 and not snow_truck.mounted and reset_time <= 0.0 and not persist_blocked:
-		character_motion.contact(action, target)
+		character_motion.contact(action, target, new_strike)
 
 func _step_character_motion(dt: float) -> void :
+	if gather_impact_time == simulation_time:
+		character_motion.advance(dt, gait_motor.last_travel_speed, false)
+		return
 	if player_wardrobe.number != 1 or snow_truck.mounted or hurt_time > 0.0 or persist_blocked:
 		character_motion.cancel()
 		return
@@ -1168,6 +1329,7 @@ func _raw_landed(kind: String, destination: String, bundles: int, sequence: int)
 		if field_ready: _refresh_hud_field(opening_hud.nearby_threat)
 
 func _landed(kind: String, dest: String) -> void :
+	last_flight_landing = Engine.get_physics_frames()
 	if persist_blocked: return
 	match dest:
 		"carry":
@@ -1222,16 +1384,23 @@ func _inventory_changed() -> void :
 	_refresh_field()
 
 func _apply_crowd_ranges() -> void :
-	for group: Array in [trees, rocks]:
+	for group: Array in [rocks, trees]:
 		for node in group:
 			if is_instance_valid(node): FieldArt.Warmup.apply_crowd_range(node)
 
 func _capture_save() -> Dictionary:
 	if field_ready:
 		var tutorial_finished: bool = inventory.world_state.get(FieldTutorial.FINISHED_KEY, false) == true
+		var seen: Dictionary = inventory.world_state.get("level_complete_seen", {})
 		inventory.world_state = lifecycle.snapshot()
+		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
-	return {"costs": inventory.configured_costs.duplicate(true), "state": inventory.snapshot().duplicate(true)}
+	var state := inventory.snapshot().duplicate(true)
+	if settlement_loop and settlement_loop.completion.save_level > 0:
+		var ordinal: int = settlement_loop.completion.save_level
+		state.settlement = settlement_loop.next_journal(ordinal)
+		if ordinal == 3: state.world[FieldTutorial.FINISHED_KEY] = true
+	return {"costs": inventory.configured_costs.duplicate(true), "state": state}
 
 func _save_outcome(outcome: Dictionary) -> void :
 	if outcome.is_empty(): return
@@ -1243,9 +1412,11 @@ func _save_outcome(outcome: Dictionary) -> void :
 		carry.set_physics_process(false)
 		carry.cancel_transfers()
 		persist_error = "Field progress paused. Save error %d." % result
+		if settlement_loop and settlement_loop.completion.active(): settlement_loop.completion.clear()
 		_refresh_field()
 	else:
 		last_good = outcome.state
+		if settlement_loop: settlement_loop.completion.published(int(last_good.settlement.level))
 
 func _service_saves() -> void :
 	if not persist_requested: return
@@ -1589,8 +1760,80 @@ func owl_contact(wolf, at: Vector3) -> bool:
 # Recompute provisional pad positions from the shipping camp's walkable floor.
 # A later Compass layout can replace this without migrating any payment receipt.
 func _rebuild_campaign_pads() -> void:
-	campaign_layout_level = int(inventory.settlement.level)
-	campaign_art_waiting.clear()
+	var stage := campaign_stage(int(inventory.settlement.level))
+	for id: String in stage.ids: _stage_campaign_pad(stage, id)
+	publish_campaign_stage(stage)
+	if settlement_loop and settlement_loop.completion:
+		settlement_loop.completion.layout_changed()
+
+func campaign_stage(ordinal: int) -> Dictionary:
+	var stage := {"ordinal": ordinal, "root": Node3D.new(), "ids": [], "marks": {},
+		"pieces": {}, "waiting": {}, "assets": {}, "bounds": Rect2(),
+		"occupied": [], "reachable": {}}
+	var root: Node3D = stage.root
+	root.name = "PreparedCampaign"
+	root.hide()
+	field_env.add_child(root)
+	if ordinal < 2 or camp_layout == null: return stage
+	stage.bounds = camp_layout.bounds().grow(-float(layout.actor_radius))
+	stage.occupied = camp_layout._fixed_clearance()
+	stage.reachable = camp_layout._vehicle_walkable_floor(stage.bounds, camp_layout.obstacles())
+	for building_id: String in camp_layout.NAMES:
+		var center: Vector2 = camp_layout.center(building_id)
+		stage.occupied.append(camp_layout.footprint(building_id, center))
+		stage.occupied.append_array(camp_layout.service_areas(building_id, center))
+	for id: String in campaign_pending:
+		if inventory.costs.has(id) and Progress.Levels.offer_available(id, ordinal): stage.ids.append(id)
+	return stage
+
+func _stage_campaign_pad(stage: Dictionary, id: String) -> bool:
+	var mark := OfferFloor.new()
+	stage.root.add_child(mark)
+	var row := Progress.Levels.offer_definition(id)
+	mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
+	var floor_bounds: Rect2 = stage.bounds
+	var occupied: Array = stage.occupied
+	var reachable: Dictionary = stage.reachable
+	var base: Rect2 = camp_layout._plot_rect(mark,Vector2.ZERO)
+	if inventory.complete(id):
+		var piece: Node3D = _make_campaign_piece(id, mark, stage.waiting, stage.assets)
+		stage.pieces[id] = piece
+		if piece != mark:
+			# A finished stack no longer occupies its whole payment platform.
+			# Reserve the real fitted mesh bounds, including multi-part pieces.
+			var boxes: Array[AABB] = []
+			FieldArt._bounds(piece, Transform3D(mark.global_basis,Vector3.ZERO), boxes)
+			if not boxes.is_empty():
+				var bounds: AABB = boxes[0]
+				for box: AABB in boxes: bounds = bounds.merge(box)
+				base = Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
+	var placed := false
+	for cell: Vector2i in reachable:
+		var at: Vector2 = floor_bounds.position + Vector2(cell)*camp_layout.VEHICLE_WALK_STEP
+		var plot := Rect2(at + base.position, base.size)
+		if not floor_bounds.encloses(plot) or occupied.any(func(other: Rect2): return other.intersects(plot, true)): continue
+		var accessible := false
+		for side: Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+			var approach := plot.get_center() + side*(plot.size*0.5 + Vector2.ONE*float(layout.actor_radius))
+			if reachable.has(Vector2i(((approach-floor_bounds.position)/camp_layout.VEHICLE_WALK_STEP).round())):
+				accessible = true
+				break
+		if not accessible: continue
+		mark.position.x = at.x
+		mark.position.z = at.y
+		occupied.append(plot)
+		placed = true
+		break
+	if not placed:
+		stage.pieces.erase(id)
+		mark.queue_free()
+		return false
+	stage.marks[id] = mark
+	return true
+
+func publish_campaign_stage(stage: Dictionary) -> void:
+	campaign_layout_level = stage.ordinal
+	campaign_art_waiting = stage.waiting
 	for id: String in campaign_pending:
 		if not offer_floors.has(id): continue
 		carry.receivers.erase(id)
@@ -1599,80 +1842,37 @@ func _rebuild_campaign_pads() -> void:
 		campaign_pieces.erase(id)
 		old.hide()
 		old.queue_free()
-	if campaign_layout_level < 2 or camp_layout == null: return
-	var floor_bounds: Rect2 = camp_layout.bounds().grow(-float(layout.actor_radius))
-	var occupied: Array[Rect2] = camp_layout._fixed_clearance()
-	var reachable: Dictionary = camp_layout._vehicle_walkable_floor(floor_bounds, camp_layout.obstacles())
-	for building_id: String in camp_layout.NAMES:
-		var center: Vector2 = camp_layout.center(building_id)
-		occupied.append(camp_layout.footprint(building_id, center))
-		occupied.append_array(camp_layout.service_areas(building_id, center))
-	for id: String in campaign_pending:
-		if not inventory.costs.has(id) or not Progress.Levels.offer_available(id, campaign_layout_level): continue
-		var mark := OfferFloor.new()
-		field_env.add_child(mark)
-		var row := Progress.Levels.offer_definition(id)
-		mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
+	for id: String in stage.marks:
+		var mark: Node3D = stage.marks[id]
+		mark.reparent(field_env, false)
 		offer_floors[id] = mark
-		var base: Rect2 = camp_layout._plot_rect(mark,Vector2.ZERO)
-		if inventory.complete(id):
-			_present_paid_project(id)
-			var piece: Node3D = campaign_pieces[id]
-			if piece != mark:
-				# A finished stack no longer occupies its whole payment platform.
-				# Reserve the real fitted mesh bounds, including multi-part pieces.
-				var boxes: Array[AABB] = []
-				FieldArt._bounds(piece, Transform3D(mark.global_basis,Vector3.ZERO), boxes)
-				if not boxes.is_empty():
-					var bounds: AABB = boxes[0]
-					for box: AABB in boxes: bounds = bounds.merge(box)
-					base = Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
-		var placed := false
-		for cell: Vector2i in reachable:
-			var at: Vector2 = floor_bounds.position + Vector2(cell)*camp_layout.VEHICLE_WALK_STEP
-			var plot := Rect2(at + base.position, base.size)
-			if not floor_bounds.encloses(plot) or occupied.any(func(other: Rect2): return other.intersects(plot, true)): continue
-			var accessible := false
-			for side: Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
-				var approach := plot.get_center() + side*(plot.size*0.5 + Vector2.ONE*float(layout.actor_radius))
-				if reachable.has(Vector2i(((approach-floor_bounds.position)/camp_layout.VEHICLE_WALK_STEP).round())):
-					accessible = true
-					break
-			if not accessible: continue
-			mark.position.x = at.x
-			mark.position.z = at.y
-			occupied.append(plot)
-			placed = true
-			break
-		if not placed:
-			offer_floors.erase(id)
-			campaign_pieces.erase(id)
-			mark.queue_free()
-			push_error("No reachable provisional placement for " + id)
-			continue
-		carry.define_receiver(id,mark)
-		mark.set_due(inventory,id,inventory.offer_open(id))
-		if inventory.complete(id): _present_paid_project(id)
+		carry.define_receiver(id, mark)
+		mark.set_due(inventory, id, inventory.offer_open(id))
+		if stage.pieces.has(id):
+			campaign_pieces[id] = stage.pieces[id]
+			mark.show()
+	stage.root.queue_free()
 
 func _present_paid_project(id: String) -> void:
 	var mark: Node3D = offer_floors[id]
 	mark.show()
 	if campaign_pieces.has(id): return
+	campaign_pieces[id] = _make_campaign_piece(id, mark, campaign_art_waiting, {})
+
+func _make_campaign_piece(id: String, mark: Node3D, waiting: Dictionary, prepared: Dictionary) -> Node3D:
 	var row := Progress.Levels.offer_definition(id)
 	var assets: Array = row.get("station_kit", [])
 	if assets.is_empty():
 		mark.price.hide()
 		mark.set_fill(1.0)
-		campaign_pieces[id] = mark
-		return
+		return mark
 	if assets.any(func(asset): return asset != "pad_stock" and not ResourceLoader.exists(String(campaign_art[asset]))):
 		# Keep the real payment marker and receipt available while Play supplies
 		# the optional finished asset. The final mesh fits inside this pad.
 		mark.price.hide()
 		mark.set_fill(1.0)
-		campaign_pieces[id] = mark
-		campaign_art_waiting[id] = true
-		return
+		waiting[id] = true
+		return mark
 	var piece := Node3D.new()
 	piece.name = row.visible_piece.id
 	mark.add_child(piece)
@@ -1684,7 +1884,9 @@ func _present_paid_project(id: String) -> void:
 		top = platform_bounds.end.y
 	for asset: String in assets:
 		if asset == "pad_stock": continue
-		var packed := load(String(campaign_art[asset])) as PackedScene
+		var packed: PackedScene = prepared.get(asset)
+		if packed == null:
+			packed = load(String(campaign_art[asset])) as PackedScene
 		var model := packed.instantiate() as Node3D
 		var boxes: Array[AABB] = []
 		FieldArt._bounds(model, Transform3D.IDENTITY, boxes)
@@ -1701,4 +1903,4 @@ func _present_paid_project(id: String) -> void:
 		piece.add_child(model)
 	for child: Node3D in mark.get_children():
 		if child != piece: child.hide()
-	campaign_pieces[id] = piece
+	return piece
