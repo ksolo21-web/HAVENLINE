@@ -2,6 +2,7 @@ extends RefCounted
 ## The account quote uses a public offer ID. The confirmed plot still publishes
 ## the same camp, construction and campaign receipt as its resource bill.
 const Plots := preload("res://field_class_b_plots.gd")
+const NOT_CONNECTED := "Gems checkout is not connected yet. You can still build with resources."
 var world
 var quote := {}
 var message := ""
@@ -33,9 +34,12 @@ func request_quote(offer_id := "") -> void:
 	var service = world.settlement_loop.completion.backend
 	var account: String = service.account_id()
 	if account.is_empty():
-		message = "Gem price couldn’t be confirmed."
+		message = NOT_CONNECTED
 		return
 	var reply: Dictionary = service.quote_plot_gems({"account_id": account, "offer_id": selected_offer})
+	if reply.get("error") == "transport_unavailable":
+		message = NOT_CONNECTED
+		return
 	var gems: Variant = reply.get("gems")
 	var priced: bool = (gems is int or gems is float) and is_finite(float(gems)) and gems > 0 and gems == int(gems)
 	if (reply.get("status") != "ok" or reply.get("offer_id") != selected_offer
@@ -55,6 +59,9 @@ func confirm() -> bool:
 	var request := quote.duplicate()
 	request.idempotency_key = "plot_gems:%s:%s" % [request.account_id, offer_id]
 	var reply: Dictionary = service.confirm_plot_gems(request)
+	if reply.get("error") == "transport_unavailable":
+		message = NOT_CONNECTED
+		return false
 	if reply.get("status") != "ok":
 		message = "Gem purchase hasn’t been confirmed. Retry to check its status."
 		if reply.get("status") == "rejected":

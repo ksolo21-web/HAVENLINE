@@ -15,7 +15,51 @@ else:
 
 PACKAGE = "com.havenline.levelone.ci"
 BUDGET = 352 * 1024**2
-LEVELS = "data/levels/world1_l01_l10.json"
+LEVELS = tuple(f"assets/levels/data/w1_l{level:02d}.json" for level in range(1, 11))
+LEGACY_PATHS = (
+    "opening.tscn",
+    "orbit_opening.tscn",
+    "opening.gd",
+    "orbit_opening.gd",
+    "opening_hud.gd",
+    "orbit_hud.gd",
+    "levels/data/world1_l01_l10.json",
+    "levels/data/layout_pending.json",
+    "accepted_t02_surface.gd",
+    "customer/first_arrival_reconciliation.gd",
+    "customer/first_counter_admission.gd",
+    "customer/first_service_guard.gd",
+    "customer/spatial_queue.gd",
+    "field_conveyor_route.gd",
+    "field_counter_attendant.gd",
+    "field_roster_rider.gd",
+    "field_stock_layout.gd",
+    "resources/cooker_station_interface.gd",
+    "resources/resource_precommit.gd",
+    "resources/typed_receiver.gd",
+    "river_geometry.gd",
+    "terrain_source.gd",
+    "assets/characters/Character1.glb",
+    "assets/characters/Character1Fresh.glb",
+    "assets/characters/Character1Fresh_Image_0.png",
+    "assets/characters/Character1Fresh_Image_1.png",
+    "assets/characters/Character1Fresh_Image_2.png",
+    "assets/characters/Character1_cartoon_character_3d_model_basecolor.jpg",
+    "assets/characters/Character1_cartoon_character_3d_model_normal.jpg",
+    "assets/characters/Character1_cartoon_character_3d_model_rm.jpg",
+    "assets/settlement_people/expedition_owl.glb",
+    "assets/settlement_people/expedition_owl_strike.glb",
+    "assets/settlement_people/expedition_owl_OwlEightViewPlumage.jpg",
+    "assets/field_ui/character1_portrait.png",
+)
+LIVE_IMPORTS = {
+    "Character1CoatA190.glb": ".scn",
+    "expedition_owl_authored.glb": ".scn",
+    "camp_portrait.png": ".ctex",
+    "camp_portrait_c2.png": ".ctex",
+    "camp_portrait_c3.png": ".ctex",
+    "camp_portrait_c4.png": ".ctex",
+}
 
 
 def require(condition, message):
@@ -23,7 +67,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def main_scene(settings):
+def project_setting(settings, key):
     require(settings[:4] == b"ECFG", "invalid exported project settings")
     count, = struct.unpack_from("<I", settings, 4)
     cursor = 8
@@ -39,14 +83,38 @@ def main_scene(settings):
 
     for _ in range(count):
         name, value = field(), field()
-        if name == b"application/run/main_scene":
+        if name == key.encode():
             kind, length = struct.unpack_from("<II", value)
-            require(kind == 4 and length <= len(value) - 8, "invalid main scene setting")
+            require(kind == 4 and length <= len(value) - 8, "invalid project setting: " + key)
             return value[8:8 + length].decode()
-    raise ValueError("missing main scene setting")
+    raise ValueError("missing project setting: " + key)
 
 
-def inspect(apk, manifest, certificate, expected_cert, version, code, needs_levels, scenes):
+def check_world1_contents(names):
+    root_paths = {name.lower() for name in names}
+    imported = {PurePosixPath(name).name: name for name in root_paths
+                if name.startswith("assets/.godot/imported/")}
+    legacy = {name for name in root_paths if name.startswith("assets/previews/")}
+    for source in LEGACY_PATHS:
+        path = "assets/" + source.lower()
+        variants = {path, *(path + suffix for suffix in (".uid", ".import", ".remap"))}
+        if path.endswith(".gd"):
+            variants.add(path + "c")
+            variants.add(path + "e")
+        legacy.update(variants & root_paths)
+        stem = PurePosixPath(path).name + "-"
+        legacy.update(full for name, full in imported.items() if name.startswith(stem))
+    require(not legacy, "old playground content is packaged: " + ", ".join(sorted(legacy)))
+    instances = {}
+    for file, suffix in LIVE_IMPORTS.items():
+        matches = sorted(full for name, full in imported.items()
+                         if name.startswith(file.lower() + "-") and name.endswith(suffix))
+        require(matches, "missing live imported asset: " + file)
+        instances[file] = matches
+    return instances
+
+
+def inspect(apk, manifest, certificate, expected_cert, version, code, scenes, build_date=""):
     size = apk.stat().st_size
     require(0 < size < BUDGET, "APK exceeds size budget or is empty")
     package = re.search(r"^package: (.+)$", manifest, re.M)
@@ -70,17 +138,25 @@ def inspect(apk, manifest, certificate, expected_cert, version, code, needs_leve
                         for p in paths), "excluded test or documentation is packaged")
         require(archive.read("assets/assets.sparsepck")[:4] == b"GDPC", "invalid Godot pack")
         scene = "field_opening.tscn"
-        require(main_scene(archive.read("assets/project.binary")) == "res://" + scene, "incorrect main scene")
+        settings = archive.read("assets/project.binary")
+        require(project_setting(settings, "application/run/main_scene") == "res://" + scene,
+                "incorrect main scene")
+        if build_date:
+            require(project_setting(settings, "havenline/build/commit") == version.removeprefix("0.0.0-ci+")
+                    and project_setting(settings, "havenline/build/date") == build_date,
+                    "in-game build stamp differs from APK version or build date")
         for resource, source in scenes.items():
             require(archive.read("assets/" + resource) == source, "exported scene differs from its source")
-        if needs_levels:
-            found = [n for n in names if n.lower() == "assets/" + LEVELS]
-            require(len(found) == 1 and bool(json.loads(archive.read(found[0]))), "missing exported level data")
+        live = check_world1_contents(names)
+        for level in LEVELS:
+            require(level in names and bool(json.loads(archive.read(level))), "missing live level data: " + level)
+
     with apk.open("rb") as contents:
         digest = hashlib.file_digest(contents, "sha256").hexdigest()
     return dict(package=PACKAGE, version_name=version, version_code=int(code), min_sdk=int(sdk[0][1]),
                 target_sdk=int(sdk[1][1]), abi="arm64-v8a", internet=False, debug_signature=True,
-                main_scene=scene, source_scenes_checked=len(scenes), level_data_required=needs_levels, bytes=size, budget_bytes=BUDGET, sha256=digest)
+                main_scene=scene, source_scenes_checked=len(scenes), level_data_files=len(LEVELS), legacy_paths_found=0,
+                live_imported_assets=live, bytes=size, budget_bytes=BUDGET, sha256=digest)
 
 
 def main():
@@ -89,6 +165,7 @@ def main():
     p.add_argument("--tools", type=Path, required=True)
     p.add_argument("--cert", type=Path, required=True, help="ephemeral public certificate (DER)")
     p.add_argument("--sha", required=True)
+    p.add_argument("--build-date", required=True)
     p.add_argument("--code", type=int, required=True)
     p.add_argument("--project", type=Path, required=True)
     p.add_argument("--report", type=Path, required=True)
@@ -97,15 +174,11 @@ def main():
         return subprocess.check_output([args.tools / binary, *flags, args.apk], text=True, stderr=subprocess.DEVNULL)
     manifest = output("aapt2", "dump", "badging")
     cert = output("apksigner", "verify", "--print-certs")
-    levels = any("world1_l01_l10.json" in f.read_text() for f in args.project.rglob("*.gd")
-                 if "tests" not in f.parts and not f.name.startswith("qa_"))
     scenes = {"field_opening.tscn": (args.project / "field_opening.tscn").read_bytes()}
-    for preview in ("previews/integrated_opening.tscn", "previews/manual_cast_input_preview.tscn"):
-        if (args.project / preview).is_file():
-            scenes[preview] = (args.project / preview).read_bytes()
     report = inspect(args.apk, manifest, cert, hashlib.sha256(args.cert.read_bytes()).hexdigest(),
-                     "0.0.0-ci+" + args.sha[:7], args.code, levels, scenes)
+                     "0.0.0-ci+" + args.sha[:7], args.code, scenes, args.build_date)
     report["commit"] = args.sha
+    report["build_date"] = args.build_date
     # The inventory is text evidence from the finished APK. Include both byte
     # counts so delivery planning can distinguish archived size from disk use.
     with ZipFile(args.apk) as archive:

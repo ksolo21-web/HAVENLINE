@@ -58,7 +58,7 @@ func run() -> void:
 	checks["thaw retires seasonal trees from harvest"] = world.trees.size()==base_trees and camp.seasonal_pines.is_empty() and temporary.all(func(tree): return not world.surfaces.has(tree))
 	for frame in 24: await physics_frame
 	checks["thaw removes retired grove from occupied plots"] = temporary.all(func(tree): return not is_instance_valid(tree))
-	checks["hearth centered in newly paid court"] = world.camp_built.get_node("CenteredHearth_StudioTrialOnly/RecoveredStoneFurnace").is_visible_in_tree() and not camp.buy_anchor.is_visible_in_tree() and not camp.upgrade_anchor.is_visible_in_tree()
+	checks["hearth centered in newly paid court"] = world.camp_built.get_node("CenteredHearth/RecoveredStoneFurnace").is_visible_in_tree() and not camp.buy_anchor.is_visible_in_tree() and not camp.upgrade_anchor.is_visible_in_tree()
 	# Use the same scene targets and visibility as the purchase transition. No
 	# inventory or world state from this fixture is persisted.
 	checks["hearth shows no free stockrooms"] = not world.depot.apron.is_visible_in_tree() and not world.depot.house.is_visible_in_tree()

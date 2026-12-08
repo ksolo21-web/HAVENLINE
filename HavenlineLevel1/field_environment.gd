@@ -802,7 +802,7 @@ func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 
 
 func install_hearth() -> void :
-	var base: Node3D = world.camp_built.get_node("CenteredHearth_StudioTrialOnly")
+	var base: Node3D = world.camp_built.get_node("CenteredHearth")
 	for child in base.get_children():
 		if not child is StaticBody3D: child.hide()
 	const HEARTH_SCALE: = 0.76

@@ -1,4 +1,4 @@
-extends "res://orbit_opening.gd"
+extends "res://field_orbit_scene.gd"
 
 const Progress = preload("res://field_progression.gd")
 const OfferFloor = preload("res://field_offer_floor.gd")
@@ -54,10 +54,6 @@ var plot_purchase := preload("res://field_plot_purchase.gd").new()
 var shore_dressing := Node3D.new()
 var shore_dressing_level := 0
 var shore_catch := preload("res://field_shore_catch.gd").new()
-
-# The live field builds the occupied floor and wall collision from CampCatalog.
-func setup_trial_camp_ground() -> void:
-	pass
 
 func gate_clear_span() -> float:
 	return 2.12
@@ -1434,10 +1430,13 @@ func _capture_save() -> Dictionary:
 		var tutorial_finished: bool = inventory.world_state.get(FieldTutorial.FINISHED_KEY, false) == true
 		var seen: Dictionary = inventory.world_state.get("level_complete_seen", {})
 		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
+		var pending_key: String = settlement_loop.completion.PENDING_REWARDS
+		var pending_rewards: Variant = inventory.world_state.get(pending_key, {})
 		inventory.world_state = lifecycle.snapshot()
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
+		if pending_rewards is Dictionary and not pending_rewards.is_empty(): inventory.world_state[pending_key] = pending_rewards
 	var state := inventory.snapshot().duplicate(true)
 	if settlement_loop and settlement_loop.completion.save_level > 0:
 		var ordinal: int = settlement_loop.completion.save_level

@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from zipfile import ZipFile
 
-from android.verify_level1_apk import BUDGET, PACKAGE, inspect
+from android.verify_level1_apk import BUDGET, LEVELS, LIVE_IMPORTS, PACKAGE, inspect
 
 
 class PackageTest(unittest.TestCase):
@@ -24,11 +24,15 @@ class PackageTest(unittest.TestCase):
         self.files = {"assets/assets.sparsepck": b"GDPC", "assets/project.binary": settings,
                       "assets/field_opening.tscn": self.scenes["field_opening.tscn"], "lib/arm64-v8a/libgodot_android.so": b"lib"}
 
-    def verify(self, levels=False):
+        self.files.update({path: b'{"ordinal":1}' for path in LEVELS})
+        self.files.update({f"assets/.godot/imported/{name}-0123456789{suffix}": b"resource"
+                           for name, suffix in LIVE_IMPORTS.items()})
+
+    def verify(self):
         with ZipFile(self.apk, "w") as archive:
             for path, data in self.files.items():
                 archive.writestr(path, data)
-        return inspect(self.apk, self.manifest, self.cert, self.sha, "v", 8, levels, self.scenes)
+        return inspect(self.apk, self.manifest, self.cert, self.sha, "v", 8, self.scenes)
 
     def test_valid(self):
         self.assertLess(self.verify()["bytes"], BUDGET)
@@ -55,10 +59,32 @@ class PackageTest(unittest.TestCase):
             self.verify()
 
     def test_required_level_data(self):
-        with self.assertRaises(ValueError):
-            self.verify(True)
-        self.files["assets/Data/levels/world1_l01_l10.json"] = b'{"levels":[1]}'
-        self.assertTrue(self.verify(True)["level_data_required"])
+        self.assertEqual(self.verify()["level_data_files"], 10)
+        del self.files[LEVELS[-1]]
+        with self.assertRaisesRegex(ValueError, "missing live level data"):
+            self.verify()
+
+    def test_old_scenes_art_and_import_outputs_are_denied(self):
+        for path in ("assets/previews/manual_cast_input_preview.tscn", "assets/orbit_opening.gdc",
+                     "assets/river_geometry.gd", "assets/levels/data/world1_l01_l10.json",
+                     "assets/.godot/imported/Character1.glb-0123456789.scn",
+                     "assets/.godot/imported/character1_portrait.png-0123456789.ctex"):
+            with self.subTest(path=path):
+                self.files[path] = b"old resource"
+                with self.assertRaisesRegex(ValueError, "old playground content"):
+                    self.verify()
+                del self.files[path]
+        self.files["assets/assets/lakeshore/river_geometry.gd"] = b"live resource"
+        self.assertEqual(self.verify()["legacy_paths_found"], 0)
+
+    def test_requires_each_live_imported_model_and_portrait(self):
+        for name, suffix in LIVE_IMPORTS.items():
+            with self.subTest(name=name):
+                path = f"assets/.godot/imported/{name}-0123456789{suffix}"
+                del self.files[path]
+                with self.assertRaisesRegex(ValueError, "missing live imported asset"):
+                    self.verify()
+                self.files[path] = b"resource"
 
     def test_missing_scene(self):
         del self.files["assets/field_opening.tscn"]

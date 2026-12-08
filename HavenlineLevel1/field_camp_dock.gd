@@ -257,6 +257,9 @@ func refresh() -> void :
 			list.append(_entry("Storage details", "storage_details"))
 		"Accessibility":
 			title.text = "Accessibility"
+			var commit := str(ProjectSettings.get_setting("havenline/build/commit", ""))
+			var date := str(ProjectSettings.get_setting("havenline/build/date", ""))
+			description = "build %s · %s" % [commit,date] if commit.length() == 7 and date.length() == 10 else "build dev"
 			list.append(_entry("HUD size  ·  " + ("Large" if world.access.values.large_ui else "Standard"), "access:large_ui"))
 			list.append(_entry("Reduced motion  ·  " + ("On" if world.access.values.reduced_motion else "Off"), "access:reduced_motion"))
 			list.append(_entry("Gameplay captions  ·  " + ("On" if world.access.values.captions else "Off"), "access:captions"))

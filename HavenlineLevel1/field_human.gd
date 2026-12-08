@@ -5,6 +5,9 @@ const PORTRAITS := {
 	"customer_female_01": preload("res://assets/settlement_people/customer_female_01.glb"),
 	"customer_male_01": preload("res://assets/settlement_people/customer_male_01.glb")
 }
+# The authored forester mesh has a 1.50 m standing height at import.
+const FORESTER_HEIGHT_M := 1.75
+const FORESTER_SOURCE_HEIGHT_M := 1.50
 const CHOP_SECONDS := 1.55
 const EQUIP_SECONDS := .54
 const STOW_SECONDS := .48
@@ -38,6 +41,8 @@ func configure(id: String) -> void:
 	if not PORTRAITS.has(id) or skeleton: return
 	identity = id
 	var model: Node3D = PORTRAITS[id].instantiate()
+	if id == "survivor_male_01":
+		model.scale *= FORESTER_HEIGHT_M / FORESTER_SOURCE_HEIGHT_M
 	add_child(model)
 	body_model = model
 	skeleton = model.find_children("*","Skeleton3D",true,false)[0]
