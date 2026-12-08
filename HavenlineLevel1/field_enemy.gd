@@ -413,7 +413,7 @@ func receive_hit(amount: int = 1, impact: Vector3 = Vector3.ZERO, interrupt_wind
 		if body: body.collision_layer = 0
 		timer = float(_pressure_kind.get("death_hide_s", 0.72))
 		set_loot_loaded(false)
-		_play("Fall", true)
+		_play("Fall", _native_pressure_body())
 		defeated.emit(global_position)
 	elif _native_pressure_body() or state not in ["windup", "lunge"] or (interrupt_windup and state == "windup"):
 		state = "stagger"
