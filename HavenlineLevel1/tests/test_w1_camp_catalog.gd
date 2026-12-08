@@ -3,8 +3,8 @@ extends SceneTree
 const Catalog := preload("res://field_camp_catalog.gd")
 const Session := preload("res://tests/lifecycle_test_profile.gd")
 const EXPECTED_AREAS := {
-	1: 113.1, 2: 137.9, 3: 150.0, 4: 155.3, 5: 155.3, 6: 164.1, 7: 219.0,
-	8: 432.3, 9: 645.7, 10: 857.4, 11: 887.9, 12: 930.8, 20: 1033.6, 27: 1136.8, 30: 1205.1, 50: 1344.1,
+	1: 121.2, 2: 146.0, 3: 158.2, 4: 163.4, 5: 163.4, 6: 172.2, 7: 227.1,
+	8: 449.9, 9: 665.4, 10: 878.6, 11: 909.2, 12: 952.0, 20: 1056.4, 27: 1160.5, 30: 1229.4, 50: 1370.4,
 }
 const EXPECTED_SPANS := {1: 8.0, 8: 14.04, 9: 16.74, 10: 18.0}
 const BELT_CONNECTIONS := {
@@ -145,6 +145,11 @@ func run() -> void:
 		expect(belt <= caps.y, "L%d authored belt total" % level)
 		expect(("meal" in plan.belt_bays) == (level >= 7), "L%d meal bay timing" % level)
 		expect(("supply" in plan.belt_bays) == (level >= 9), "L%d supply bay timing" % level)
+		var house := Catalog.slot(plan, "intake.storehouse")
+		var house_front: float = float(house.xz[1]) + float(house.size[1]) * 0.5
+		var gate_gap: float = float(plan.south_gate_z) - house_front
+		expect(gate_gap >= 3.0 - 0.0005, "L%d storehouse front clears the south gate by %.3f m (needs 3.0)" % [level, gate_gap])
+		expect(gate_gap >= float(Catalog.data.door_clear), "L%d storehouse-to-gate gap exceeds door_clear" % level)
 		var wood := Catalog.point(plan.wood_a)
 		expect(not Catalog.inside(fence, wood), "L%d wood-a must be outside the palisade" % level)
 		for outline: Array in plan.apron:
@@ -152,8 +157,8 @@ func run() -> void:
 		if level in [1, 7, 8, 9, 10, 11, 12, 20, 27, 30, 50]:
 			summary[level] = {"area": extent, "lap": lap, "belt": belt, "span": Catalog.play_span(plan)}
 	expect(Catalog.plan(1).fence.size() == 23, "L1 authored vertex count")
-	expect(Catalog.bounds(Catalog.polygon(Catalog.plan(1).fence)).size.is_equal_approx(Vector2(13.3, 13.7)),
-		"L1 authored 13.3 by 13.7 envelope")
+	expect(Catalog.bounds(Catalog.polygon(Catalog.plan(1).fence)).size.is_equal_approx(Vector2(13.3, 15.3)),
+		"L1 authored 13.3 by 15.3 envelope")
 	expect(Catalog.LOCKED_COPY == "resources, or Gems" and "$" not in Catalog.LOCKED_COPY, "Locked pad copy")
 	var world = preload("res://field_opening.tscn").instantiate()
 	root.add_child(world)
