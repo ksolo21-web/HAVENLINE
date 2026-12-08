@@ -1,6 +1,12 @@
 extends SceneTree
 
 # Isolate input ownership from the durable transaction (covered by qa_new_player_to_l2).
+const CompletionSession := preload("res://tests/support/level_complete_session.gd")
+
+class TestCompletion extends "res://field_level_complete.gd":
+	# Keep the real ceremony copy; only readiness is fixed for these input cases.
+	func _ready_to_accept() -> bool: return confirmed
+
 class TestLoop extends "res://field_settlement_loop.gd":
 	var earned := true
 	var entries := 0
@@ -8,7 +14,9 @@ class TestLoop extends "res://field_settlement_loop.gd":
 	func can_transact() -> bool: return false
 	func sync() -> void:
 		super.sync()
-		world.opening_hud.show_action(earned, int(world.inventory.settlement.level))
+		completion.request = {"level": int(world.inventory.settlement.level)}
+		completion.confirmed = earned
+		completion._present()
 	func enter_next_level() -> bool:
 		if not earned: return false
 		entries += 1
@@ -18,9 +26,11 @@ class TestLoop extends "res://field_settlement_loop.gd":
 
 class Hud extends Control:
 	var level_continue := Button.new()
-	func show_action(visible_now: bool, level: int) -> void:
-		level_continue.text = "Continue to Level %d" % (level + 1)
-		level_continue.visible = visible_now
+	var level_complete_compact := false
+	func present_level_complete(_status, _items, _test_label, action: String, enabled: bool, _teaser) -> void:
+		level_continue.text = action
+		level_continue.disabled = not enabled
+		level_continue.visible = not action.is_empty()
 	func settlement_status(_journal, _progress): pass
 	func reflow(): pass
 
@@ -66,6 +76,10 @@ func run() -> void:
 	root.add_child(loop)
 	loop.world = {"inventory":{"settlement":{"level":1}}, "opening_hud":hud,
 		"simulation_time":0.0, "persist_blocked":false, "touch_id":-1}
+	loop.completion = TestCompletion.new()
+	loop.add_child(loop.completion)
+	loop.completion.world = loop.world
+	loop.completion.backend = CompletionSession.Backend.new()
 	hud.level_continue.visibility_changed.connect(loop._track_continue_visibility)
 	for level in range(1,4):
 		loop.world.inventory.settlement.level = level

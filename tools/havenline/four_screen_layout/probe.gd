@@ -1,4 +1,7 @@
 extends SceneTree
+const OfferFloor := preload("res://field_offer_floor.gd")
+const Catalog := preload("res://field_camp_catalog.gd")
+const Levels := preload("res://levels/level_registry.gd")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 class SimulatedDisplay extends "res://field_hud_display.gd":
 	func read(_window: Window) -> void:
@@ -9,7 +12,7 @@ var hud
 var device: String
 var specs: Dictionary
 var output: String
-var checks := {"safe_area":true,"hinge_cutout":true,"text_overflow":true,"touch_target":true,"continuity":true}
+var checks := {"safe_area":true,"hinge_cutout":true,"text_overflow":true,"touch_target":true,"continuity":true,"camp_fit":true,"plot_pads":true}
 var report := {"states":{}, "transitions":[], "failures":[]}
 
 func _initialize() -> void:
@@ -107,7 +110,7 @@ func inspect(state: String) -> void:
 			if wrapped:
 				fits = c.get_line_count() <= c.get_visible_line_count()
 			else:
-				var dims := font.get_multiline_string_size(text_value,HORIZONTAL_ALIGNMENT_LEFT,-1,points)
+				var dims: Vector2 = font.get_multiline_string_size(text_value,HORIZONTAL_ALIGNMENT_LEFT,-1,points)
 				fits = text_value.is_empty() or (dims.x <= content.x+0.01 and dims.y <= content.y+0.01)
 		if c == hud.ticket and not c.fallback:
 			fits = c.text_width(c.heading,c.CAPTION_SIZE)+c.PAD+c.art_width() <= c.size.x and c.content_height(c.size.x) <= c.size.y
@@ -121,6 +124,34 @@ func inspect(state: String) -> void:
 	check("safe_area",not rows.is_empty() and hud.objective.is_visible_in_tree(),state+"/required HUD")
 	report.states[state]={"viewport":box(vp),"ppi":ppi,"safe_rect_px":box(safe),"min_touch_px":48.0*ppi/160.0,
 		"reserved_px":reserved.map(func(r):return box(r)), "controls":rows}
+
+func check_camp_fit(level: int) -> void:
+	var layout = field.camp_layout
+	var previous_level: int = field.field_env.camp_layout_level
+	field.field_env.camp_layout_level = level
+	layout.active = true
+	layout._fit_map()
+	var view: Camera3D = layout.map_camera
+	var catalog = layout.Catalog
+	var bounds: Rect2 = catalog.overview_bounds(layout.plan()).grow(1.0)
+	var viewport := root.get_visible_rect()
+	var safe: Rect2 = hud._safe_rect().intersection(viewport)
+	var span_px := absf(view.unproject_position(Vector3.UP * 1.9).y - view.unproject_position(Vector3.ZERO).y)
+	var ppi := float(specs[device].ppi)
+	var minimum := 48.0 * ppi / 160.0 * viewport.size.y / root.size.y
+	var fits := true
+	for corner: Vector2 in layout.corners(bounds):
+		for height: float in [0.0, 3.1]:
+			var at := Vector3(corner.x, height, corner.y)
+			fits = fits and safe.grow(1.0).has_point(view.unproject_position(at))
+	var can_pan: bool = layout.overview_pan_limit.length_squared() > 0.0
+	var flip_cover: bool = specs[device].panel == "flip7_cover"
+	var passes := (fits or (flip_cover and can_pan)) and (not flip_cover or span_px + 1.0 >= minimum)
+	check("camp_fit", passes, "L%d camp-fit envelope and actor scale" % level)
+	if not report.has("camp_fit"): report.camp_fit = {}
+	report.camp_fit[str(level)] = {"fits": fits, "can_pan": can_pan, "actor_px": span_px, "min_px": minimum}
+	layout.active = false
+	field.field_env.camp_layout_level = previous_level
 
 func plot_costs() -> void:
 	var costs := []
@@ -136,6 +167,132 @@ func plot_costs() -> void:
 		costs.append({"path":str(field.get_path_to(label)), "text":label.text, "gap_m":left-right,"fits":fits})
 	report["plot_costs"]=costs
 	check("text_overflow",not costs.is_empty(),"plot cost coverage")
+
+func project_pad_part(part: GeometryInstance3D, camera: Camera3D, pixels: Vector2) -> Rect2:
+	var frame := part.get_aabb()
+	var billboard: bool = part is Label3D and part.billboard == BaseMaterial3D.BILLBOARD_ENABLED
+	if part is Label3D and (billboard or frame.size.is_zero_approx()) and not part.text.is_empty():
+		# A billboard's culling bounds cover every camera orientation.
+		# Reconstruct its visible planar quad from the same font and scale.
+		var font: Font = part.font if part.font else ThemeDB.fallback_font
+		var dims: Vector2 = font.get_multiline_string_size(part.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+			part.font_size) * part.pixel_size
+		frame = AABB(Vector3(-dims.x * .5, -dims.y * .5, 0), Vector3(dims.x, dims.y, 0))
+	var placement := part.global_transform
+	if billboard:
+		placement.basis = camera.global_basis.scaled(part.global_basis.get_scale())
+	var result := Rect2(camera.unproject_position(placement * frame.position) * pixels, Vector2.ZERO)
+	for corner in 8:
+		result = result.expand(camera.unproject_position(placement * frame.get_endpoint(corner)) * pixels)
+	return result
+
+func pad_measure(rect: Rect2, dp: float) -> Dictionary:
+	return {"px": box(rect), "dp": box(Rect2(rect.position / dp, rect.size / dp)),
+		"px_area": rect.get_area(), "dp_area": rect.get_area() / (dp * dp)}
+
+func plot_pads() -> void:
+	var camera: Camera3D = field.camera
+	var prior := camera.global_transform
+	var prior_span := camera.size
+	var prior_level: int = field.field_env.camp_layout_level
+	var prior_journal: int = field.inventory.settlement.level
+	var ticking: bool = field.is_physics_processing()
+	field.set_physics_process(false)
+	var prior_fence: PackedVector2Array = field.field_env.camp_fence
+	var viewport := root.get_visible_rect()
+	var pixels := Vector2(root.size) / viewport.size
+	var window := Rect2(Vector2.ZERO, Vector2(root.size))
+	var safe_canvas: Rect2 = hud.hud_pane(hud._safe_rect(), true)
+	var safe := Rect2(safe_canvas.position * pixels, safe_canvas.size * pixels)
+	var dp := float(specs[device].ppi) / 160.0
+	var rows := []
+	for level in range(1, 11):
+		var definition := Levels.by_ordinal(level)
+		var plan := Catalog.plan(level)
+		field.inventory.settlement.level = level
+		field.field_env.camp_layout_level = level
+		field.field_env.camp_fence = Catalog.polygon(plan.fence)
+		field.field_env._sync_locked_plots(plan)
+		camera.size = Catalog.play_span(plan)
+		var witnesses := []
+		for id: String in definition.offers():
+			var row := definition.offer_definition(id)
+			var key := definition.purchase_key(id)
+			if id in Levels.VEHICLE_BILLS:
+				rows.append({"level": level, "id": id, "status": "N/A", "reason": "Unlocks at L27"})
+				continue
+			var mark := OfferFloor.new()
+			field.field_env.add_child(mark)
+			var at: Vector2 = definition.pad_anchors().get(id, Vector2.ZERO)
+			if field.offer_floors.has(key):
+				var live: Vector3 = field.offer_floors[key].position
+				at = Vector2(live.x, live.z)
+			if plan.projects.has(id):
+				at = Catalog.point(plan.projects[id].xz)
+			mark.install_custom(field.field_env, key, Vector3(at.x, 0.0, at.y), row.title, row.bill.keys())
+			mark.show()
+			field.field_env.show_costs(mark.price, row.bill)
+			if mark.dual_price: mark.dual_price.show()
+			witnesses.append({"mark": mark, "at": at, "id": id, "key": key})
+		# Label3D constructs its geometry on a deferred update.
+		await process_frame
+		for witness: Dictionary in witnesses:
+			var mark: Node3D = witness.mark
+			var at: Vector2 = witness.at
+			var id: String = witness.id
+			var key: String = witness.key
+			camera.global_transform = prior
+			var ray := camera.project_ray_origin(safe_canvas.get_center())
+			var aim := camera.project_ray_normal(safe_canvas.get_center())
+			var plane_point := ray - aim * (ray.y / aim.y)
+			camera.global_position += Vector3(at.x, 0.0, at.y) - plane_point
+			var parts := {"title": mark.title}
+			for node in mark.price.get_children(): parts["price/" + str(node.name)] = node
+			if mark.dual_price: parts["gems"] = mark.dual_price
+			var frame := project_pad_part(mark.platform, camera, pixels).grow(1.0)
+			var content := {}
+			var price_rect := Rect2()
+			var names := {}
+			var failures := 0
+			for name in parts:
+				var rect := project_pad_part(parts[name], camera, pixels)
+				if rect.has_area():
+					names[name] = rect
+					if String(name).begins_with("price/"):
+						price_rect = rect if not price_rect.has_area() else price_rect.merge(rect)
+				var bounds_ok := rect.has_area() and frame.encloses(rect) and window.encloses(rect) and safe.encloses(rect)
+				failures += int(not bounds_ok)
+				content[name] = {"rect": pad_measure(rect, dp), "bounds_ok": bounds_ok}
+			for locked in field.field_env.locked_plots.get_children():
+				if not locked is Label3D: continue
+				var rect := project_pad_part(locked, camera, pixels)
+				names["locked/" + str(locked.name)] = rect
+				content["locked/" + str(locked.name)] = {"rect": pad_measure(rect, dp), "in_window": window.encloses(rect)}
+			var pairs := []
+			var names_array := names.keys()
+			for first in names_array.size():
+				for second in range(first + 1, names_array.size()):
+					var a: String = names_array[first]
+					var b: String = names_array[second]
+					if a.begins_with("locked/") and b.begins_with("locked/"): continue
+					var intersection: Rect2 = names[a].intersection(names[b])
+					pairs.append({"a": a, "b": b, "intersection": pad_measure(intersection, dp)})
+					failures += int(intersection.has_area())
+			rows.append({"level": level, "id": id, "key": key, "fixture": "authored offer renderer",
+				"content": content, "frame": pad_measure(frame, dp), "price_row": pad_measure(price_rect, dp),
+				"pairs": pairs, "failures": failures})
+			check("plot_pads", failures == 0, "L%d/%s" % [level, id])
+			mark.free()
+	field.inventory.settlement.level = prior_journal
+	field.set_physics_process(ticking)
+	field.field_env.camp_layout_level = prior_level
+	field.field_env.camp_fence = prior_fence
+	field.field_env._sync_locked_plots(Catalog.plan(prior_level))
+	camera.global_transform = prior
+	camera.size = prior_span
+	report.plot_pads = rows
+	report.pad_projection_revision = 2
+	check("plot_pads", rows.size() == 43, "43 offer rows including two locked L27 vehicles")
 
 func down(id: int, pos: Vector2) -> void:
 	var e := InputEventScreenTouch.new()
@@ -207,6 +364,12 @@ func completion_layout() -> void:
 	inspect("level-complete-retry")
 	hud.present_level_complete("", "", "", "", false)
 
+func write_probe_report() -> void:
+	report["checks"] = checks
+	var file := FileAccess.open(output + "/layout.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(report, "  "))
+	file.close()
+
 func run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--screen="):device=a.trim_prefix("--screen=")
@@ -218,12 +381,23 @@ func run() -> void:
 	hud.display_metrics = SimulatedDisplay.new()
 	apply_metrics(device)
 	hud.reflow()
+	if "--pads-only" in OS.get_cmdline_user_args():
+		field.set_physics_process(false)
+		root.size = Vector2i(specs[device].size[0], specs[device].size[1])
+		await process_frame
+		await process_frame
+		await plot_pads()
+		write_probe_report()
+		quit(int(not checks.plot_pads))
+		return
 	await settle()
 	check("safe_area",root.size==Vector2i(specs[device].size[0],specs[device].size[1]),"official viewport")
 	if specs[device].has("font_scale"):
 		check("text_overflow", hud.tutorial_skip.get_theme_font_size("font_size") == roundi(22 * specs[device].font_scale), "scaled SkipTutorial font")
 	inspect("opening")
+	for level in [1, 10]: check_camp_fit(level)
 	plot_costs()
+	await plot_pads()
 	var image := root.get_texture().get_image()
 	check("safe_area",image.get_size()==root.size and image.save_png(output+"/opening.png")==OK,"native capture")
 	hud.show_event_caption("Purchase complete", "", false, false)
@@ -235,6 +409,16 @@ func run() -> void:
 		await settle()
 		check("text_overflow",hud.camp_dock.sheet.is_visible_in_tree() and hud.camp_dock.tab==tab,tab)
 		inspect(tab)
+		if tab == "Accessibility":
+			check("text_overflow",hud.camp_dock.subtitle.text == "build dev","unstamped build")
+			ProjectSettings.set_setting("havenline/build/commit", "9edf6b5")
+			ProjectSettings.set_setting("havenline/build/date", "2026-12-08")
+			hud.camp_dock.refresh()
+			await settle()
+			check("text_overflow",hud.camp_dock.subtitle.text == "build 9edf6b5 · 2026-12-08","stamped build")
+			inspect("stamped-build")
+			ProjectSettings.clear("havenline/build/commit")
+			ProjectSettings.clear("havenline/build/date")
 		hud.camp_dock.dismiss(false)
 	await completion_layout()
 	# Isolate input/resize from unrelated simulation clocks while rendering stays live.

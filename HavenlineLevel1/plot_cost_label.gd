@@ -36,22 +36,40 @@ static func reflow(row: Node3D) -> void:
 	var count := numbers.size()
 	if count == 0:
 		return
-	var widths: PackedFloat32Array = PackedFloat32Array()
-	widths.resize(count)
-	var total := 0.0
-	for i in count:
-		var width := icon_width(icons[i]) + GAP + text_width(numbers[i])
-		widths[i] = width
-		total += width
-	if count > 1:
-		total += PAIR_GAP * float(count - 1)
-	var cursor := -total * 0.5
-	for i in count:
-		var number := numbers[i]
-		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var icon_w := icon_width(icons[i])
-		var text_w := text_width(number)
-		var left := cursor
-		icons[i].position.x = left + icon_w * 0.5
-		number.position.x = left + icon_w + GAP + text_w * 0.5
-		cursor += widths[i] + PAIR_GAP
+	var limit: float = row.get_meta(&"content_width", INF)
+	var pair_gap := 0.22 if is_finite(limit) else GAP
+	var between := 0.24 if is_finite(limit) else PAIR_GAP
+	var per_line := ceili(count / 2.0) if count >= 4 and is_finite(limit) else count
+	for first in range(0, count, per_line):
+		var last := mini(count, first + per_line)
+		var icon_sizes: PackedFloat32Array = []
+		var amount_sizes: PackedFloat32Array = []
+		var spacing := between * float(last - first - 1) + pair_gap * float(last - first)
+		var content := 0.0
+		for i in range(first, last):
+			var icon := icons[i]
+			var amount := numbers[i]
+			if is_finite(limit):
+				# Restore the default before measuring each new bill.
+				icon.pixel_size = 0.0030
+				amount.pixel_size = 0.0068
+			icon_sizes.append(icon_width(icon))
+			amount_sizes.append(text_width(amount))
+			content += icon_sizes[-1] + amount_sizes[-1]
+		var fit := minf(1.0, maxf(0.001, limit - spacing) / maxf(0.001, content))
+		var cursor := -(spacing + content * fit) * 0.5
+		var z := -0.28 if per_line < count and first == 0 else (0.28 if per_line < count else 0.0)
+		for i in range(first, last):
+			var number := numbers[i]
+			var icon := icons[i]
+			var icon_w := icon_sizes[i - first] * fit
+			var text_w := amount_sizes[i - first] * fit
+			number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			if is_finite(limit):
+				icon.pixel_size *= fit
+				number.pixel_size *= fit
+			icon.position.x = cursor + icon_w * 0.5
+			number.position.x = cursor + icon_w + pair_gap + text_w * 0.5
+			icon.position.z = z
+			number.position.z = z
+			cursor += icon_w + text_w + pair_gap + between

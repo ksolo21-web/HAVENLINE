@@ -33,6 +33,20 @@ W1_ART = (
     "assets/app_icon/main_192x192.png",
     "assets/app_icon/monochrome_432x432_alt_firebox_cutout.png",
 )
+W1_MODELS_REF = "d4cc9546a6b3d71e6e5fbf81117e8e2c3466bfcf"
+W1_MODELS = (
+    "assets/settlement_people/crew_forester_m.glb",
+    "assets/settlement_people/crew_hauler_f.glb",
+    "assets/settlement_people/crew_ballista_m.glb",
+    "assets/settlement_people/cust_bald_m.glb",
+    "assets/settlement_people/cust_brown_f.glb",
+    "assets/settlement_people/cust_bun_f.glb",
+    "assets/field/raider.glb",
+    "assets/field/pilferer.glb",
+    "assets/field/pilferer_sacks.glb",
+    "assets/field/alpha_wolf.glb",
+    "assets/field/polar_bear.glb",
+)
 LFS_POINTER = re.compile(
     rb"version https://git-lfs.github.com/spec/v1\noid sha256:([0-9a-f]{64})\nsize ([0-9]+)\n"
 )
@@ -40,9 +54,14 @@ LFS_POINTER = re.compile(
 
 def hydrate_w1_art(project=None):
     project = PROJECT if project is None else project
-    for relative in W1_ART:
+    _hydrate_lfs(project, W1_ART_REF, W1_ART)
+    _hydrate_lfs(project, W1_MODELS_REF, W1_MODELS)
+
+
+def _hydrate_lfs(project, revision, assets):
+    for relative in assets:
         target = project / relative
-        # Older revisions do not carry these six files.
+        # Skip assets absent from historical checkouts.
         if not target.is_file() or target.stat().st_size > 256:
             continue
         pointer = LFS_POINTER.fullmatch(target.read_bytes())
@@ -52,7 +71,7 @@ def hydrate_w1_art(project=None):
         size = int(size_bytes)
         if not 0 < size <= 16 * 1024 * 1024:
             raise SystemExit(f"Invalid LFS byte count: {relative}")
-        url = f"https://media.githubusercontent.com/media/ksolo21-web/HAVENLINE/{W1_ART_REF}/HavenlineLevel1/{relative}"
+        url = f"https://media.githubusercontent.com/media/ksolo21-web/HAVENLINE/{revision}/HavenlineLevel1/{relative}"
         with urlopen(url, timeout=30) as response:
             payload = response.read(size + 1)
         if len(payload) != size or hashlib.sha256(payload).hexdigest().encode("ascii") != digest:

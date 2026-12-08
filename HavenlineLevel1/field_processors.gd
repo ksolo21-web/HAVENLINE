@@ -140,11 +140,30 @@ static func reveal(machine: Node3D) -> void:
 		lift.tween_property(beam,"modulate:a",0.,.26).set_delay(.14)
 		lift.chain().tween_callback(beam.queue_free)
 
-func input_position(kind:String) -> Vector3:
+func input_position(kind: String) -> Vector3:
+	var settlement = world.get("settlement_loop") if world else null
+	if settlement and settlement.conveyors:
+		var network = settlement.conveyors.network
+		if network and network.uses_catalog_tracks() and network.routes.has(kind):
+			# Both the delivery animation and the machine handoff use the
+			# installed port, including after a legal relocation.
+			var track: PackedVector3Array = network.routes[kind]
+			if not track.is_empty(): return track[-1]
 	return machines[kind].to_global(INPUT[kind])
 
+func apron_offset(kind: String) -> Vector3:
+	var camp = world.get("field_env") if is_instance_valid(world) else null
+	if not is_instance_valid(camp):
+		return APRONS[kind] - CENTERS[kind]
+	if kind == "wood" and camp.camp_layout_level == 1:
+		return Vector3(-1.8, 0.0, 0.4)
+	if kind == "stone" and camp.camp_layout_level >= 9:
+		# The 0.70 m capsule clears the guard and remains within the 0.72 m feed reach.
+		return Vector3(0.25, 0.0, FOOTPRINT.stone.end.y + 0.71)
+	return APRONS[kind] - CENTERS[kind]
+
 func apron_position(kind:String) -> Vector3:
-	var at:Vector3 = machines[kind].global_position + APRONS[kind] - CENTERS[kind]
+	var at:Vector3 = machines[kind].global_position + apron_offset(kind)
 	return Vector3(at.x,0,at.z)
 
 func output_position(kind:String) -> Vector3:

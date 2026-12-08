@@ -208,7 +208,8 @@ func advance(dt: float, feet: Vector3, capsule_radius: float) -> void:
 		var t := recoil_elapsed/RECOIL_SECONDS
 		var lean := sin(t*TAU*1.23)*pow(1.-t,1.7)*(.15+.025*strikes)
 		var local := global_basis.inverse()*recoil_direction
-		_pivot.basis = Basis(Vector3.UP.cross(local).normalized(),lean)
+		var axis := Vector3.UP.cross(local).normalized()
+		_pivot.basis = Basis.IDENTITY if axis.is_zero_approx() else Basis(axis, lean)
 	if regrows and phase == "credited":
 		_regrow_remaining = maxf(_regrow_remaining - maxf(dt, 0.0), 0.0)
 		show_return(_regrow_remaining)

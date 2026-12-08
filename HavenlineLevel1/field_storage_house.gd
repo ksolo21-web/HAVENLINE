@@ -15,6 +15,8 @@ const LABELS := Kinds.LABELS
 const ROOF := ["Roof","Gables","Signs"]
 const CUTAWAY := ["Track","RightWall","Facade","DoorLeft","DoorRight","WholeRightPost"]
 const TIERS := ["starter","reinforced","advanced"]
+const TierTwo = preload("res://field_storage_house_t2.gd")
+var tier_two: TierTwo
 var actor: Node3D
 var model: Node3D
 var tier := 0
@@ -137,6 +139,14 @@ func connection_frame(prepared_food:bool,inbound:bool=false) -> MeshInstance3D:
 	frame.add_child(label)
 	return frame
 
+func use_tier_two(enabled: bool) -> void:
+	if enabled and not tier_two:
+		tier_two = TierTwo.new()
+		add_child(tier_two)
+	if tier_two:
+		tier_two.visible = enabled
+	model.visible = not enabled
+
 func update_state(new_tier:int, stock:Dictionary) -> void:
 	tier=clampi(new_tier,0,3)
 	last_stock=stock.duplicate()
@@ -181,7 +191,9 @@ func _roof_covers_player(p:Vector3) -> bool:
 
 func _apply() -> void:
 	visible=tier>0
-	collision.collision_layer=1 if tier>0 else 0
+	collision.collision_layer=1 if tier>0 and model.visible else 0
+	if tier_two:
+		tier_two.collision.collision_layer = int(tier > 0 and tier_two.visible)
 	var roof_visible := tier>0 and not inside_view and not rear_occlusion
 	if last_tier != tier or last_roof_visible != roof_visible:
 		connection_roof.visible=roof_visible and connections_paid

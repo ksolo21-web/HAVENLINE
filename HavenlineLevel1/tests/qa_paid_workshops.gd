@@ -3,6 +3,7 @@ extends "res://tests/field_route.gd"
 const Store = preload("res://field_save.gd")
 const Progress = preload("res://field_progression.gd")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
+const PlotWalk = preload("res://tests/support/paid_plot_walk.gd")
 var checks := {}
 var events_paid := {}
 var frame_index := 0
@@ -25,10 +26,16 @@ func tick_once() -> void:
 
 func walk_into_plot(kind: String, id: String) -> void:
  var plot: Node3D = field.offer_floors[id]
- var destination := plot.global_position
- # Stage outside this station's approach zone. Contact, payment, and the
- # following reveal are driven only through screen touch events in the real scene.
- field.actor.position = plot.global_position + Vector3.BACK*2.2
+ var box:Rect2 = field.lakeshore._footprint(field.layout.actor_radius) if kind=="meat" else field.processors._rect(kind,field.layout.actor_radius)
+ var path := {"start":plot.global_position+Vector3.BACK*2.2,"goal":plot.global_position}
+ if kind=="stone":
+  var route:=PlotWalk.approach(field, id, plot, box)
+  check(kind+" has an unobstructed approach outside the final solid",not route.is_empty())
+  if route.is_empty(): return
+  path=route
+ var destination:Vector3 = path.goal
+ # Start outside payment reach and walk into it by screen touch.
+ field.actor.position = path.start
  field.actor.velocity = Vector3.ZERO
  field.previous_dry_position = field.actor.position
  field.camera.position=field.actor.position+Vector3(7,11,11)
@@ -55,7 +62,6 @@ func walk_into_plot(kind: String, id: String) -> void:
  steer(Vector2.ZERO)
  if not field.inventory.complete(id):print("Unpaid ",id," here=",field.actor.position," goal=",destination," due=",field.inventory.remaining(id)," context=",field.context.descriptor)
  check(kind+" final receipt paid on nearby edge",field.inventory.complete(id) and not field.persist_blocked)
- var box:Rect2 = field.lakeshore._footprint(field.layout.actor_radius) if kind=="meat" else field.processors._rect(kind,field.layout.actor_radius)
  check(kind+" buyer outside final solid on purchase frame",not box.has_point(Vector2(field.actor.position.x,field.actor.position.z)))
  events_paid[kind]={"elapsed_frames":frame_index,"landed":field.inventory.paid[id].duplicate(),"actor":pt(field.actor.position)}
  for i in 25:
@@ -71,12 +77,51 @@ func walk_into_plot(kind: String, id: String) -> void:
  var start:Vector3=field.actor.position
  var aisle:Vector3=Vector3((1.35 if kind=="wood" else start.x),0.,-4.9)
  if kind=="wood":aisle.z=-5.58
+ if kind=="stone":aisle=path.start
  for i in 30:
   move_to([aisle.x,aisle.z],.15)
   await tick_once()
   if start.distance_to(field.actor.position)>.55:break
  steer(Vector2.ZERO)
  check(kind+" buyer can leave following construction", start.distance_to(field.actor.position)>.32 and not box.has_point(Vector2(field.actor.position.x,field.actor.position.z)))
+
+func fund_current_receipt(id: String, receipt_prefix: String, use_shelf := true) -> void:
+ var book=field.inventory
+ for item:String in book.remaining(id):
+  var missing:=maxi(0,book.remaining(id)[item]-book.carried[item]-(book.stored[item] if use_shelf else 0))
+  for i in missing:
+   book.collect("play-"+receipt_prefix+item+str(i),item)
+   if use_shelf and i%2==0:book.deposit(item)
+ field.carry.sync()
+
+func earn_east_wing(quarry: String) -> void:
+ var id: String = field.CampCatalog.PLOT_RECEIPTS[2]
+ var mark: Node3D = field.offer_floors[id]
+ check("quarry is not offered before the paid East wing",not field.inventory.offer_open(quarry) and not field.offer_floors[quarry].visible)
+ var path := PlotWalk.approach(field, id, mark, Rect2(), true, .19)
+ check("East wing has a public payment approach",not path.is_empty())
+ if path.is_empty(): return
+ field.actor.position = path.start
+ field.actor.velocity = Vector3.ZERO
+ field.previous_dry_position = field.actor.position
+ field.camera.position = field.actor.position + Vector3(7,11,11)
+ # This pad is outside the palisade; a warehouse flight cannot cross it.
+ fund_current_receipt(id,"east-wing",false)
+ for i in 7:await tick_once()
+ var goal:Vector3 = path.goal
+ # 75 bundles at the unchanged 4-frame transfer cadence need over 300 frames.
+ for i in range(75 * 4 + 120):
+  if field.inventory.complete(id):break
+  if field.Reach.plot_distance(mark,field.actor.position)<=.4 and field.field_env.travel_clear(field.actor.position,mark.global_position,.19):steer(Vector2.ZERO)
+  else:move_to([goal.x,goal.z],.08)
+  await tick_once()
+ steer(Vector2.ZERO)
+ check("East wing paid through actual plot",field.inventory.complete(id) and not field.persist_blocked)
+ # Let the real chains/floor ceremony and its offer refresh finish.
+ for i in 120:
+  if field.field_env.camp_layout_level==2 and not field.showing_plot and field.offer_floors[quarry].visible:break
+  await tick_once()
+ check("Paid East wing exposes the quarry",field.field_env.camp_layout_level==2 and field.inventory.offer_open(quarry) and field.offer_floors[quarry].visible)
 
 func verify_edges(kind:String) -> void:
  var box:Rect2=field.lakeshore._footprint(0.) if kind=="meat" else field.processors._rect(kind,0.)
@@ -118,14 +163,10 @@ func run()->void:
    var id:String=Progress.MACHINES[kind]
    var machine:Node3D=field.lakeshore.cooker if kind=="meat" else field.processors.machines[kind]
    check("future "+kind+" model absent",not machine.is_visible_in_tree())
-   # Only stage the materials for the current offer, with half the further
-   # receipts in the store. No purchase state or input method is mocked.
-   for item:String in book.remaining(id):
-    var missing:=maxi(0,book.remaining(id)[item]-book.carried[item]-book.stored[item])
-    for i in missing:
-     book.collect("play-"+kind+item+str(i),item)
-     if i%2==0:book.deposit(item)
-   field.carry.sync()
+   if kind=="stone" and book.quarry_requires_east_wing():await earn_east_wing(id)
+   # Only stage the materials for the current offer; the transfer and save
+   # receipts still come from the actual on-foot purchase.
+   fund_current_receipt(id,kind)
    await walk_into_plot(kind,id)
    check(kind+" model and collision earned",machine.is_visible_in_tree() and (field.lakeshore.guard.collision_layer==1 if kind=="meat" else field.processors.guards[kind].collision_layer==1))
    verify_edges(kind)

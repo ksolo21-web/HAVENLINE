@@ -29,7 +29,7 @@ func hp(id: String) -> int:
 func _camp_unattended() -> bool:
 	if world.field_env.perimeter_stage < 1:
 		return false
-	var court: Vector4 = world.field_env.COURTS[world.field_env.perimeter_stage - 1]
+	var court: PackedVector2Array = world.field_env.camp_fence
 	if not _away(world.actor.global_position, court):
 		return false
 	var owl = world.owl
@@ -39,9 +39,11 @@ func permits_worker_target(wolf: Wolf) -> bool:
 	var worker = world.survivor
 	return is_instance_valid(worker) and worker.can_defend() and (worker.provoked(wolf) or _camp_unattended())
 
-func _away(at: Vector3, court: Vector4) -> bool:
-	var closest := Vector2(clampf(at.x, court.x, court.z), clampf(at.z, court.y, court.w))
-	return closest.distance_squared_to(Vector2(at.x, at.z)) >= Clock.AWAY_DISTANCE * Clock.AWAY_DISTANCE
+func _away(at: Vector3, court: PackedVector2Array) -> bool:
+	if world.field_env.is_inside_camp(at): return false
+	var feet := Vector2(at.x, at.z)
+	var closest: Vector2 = world.field_env.Catalog.nearest_edge(court, feet)
+	return closest.distance_to(feet) >= Clock.AWAY_DISTANCE
 
 func _spawn_points(door: Node3D) -> PackedVector3Array:
 	var result := PackedVector3Array()
@@ -62,11 +64,13 @@ func _spawn_points(door: Node3D) -> PackedVector3Array:
 func _pick_entrance() -> String:
 	var selected := ""
 	var best := -INF
+	var ids: Array[String] = ["gate-south"]
+	var sides: Array = world.field_env.camp_plan().raid_sides
+	if "east" in sides:
+		ids.append_array(["gate-east", "fence-east-north", "fence-east-south"])
+	if "north" in sides: ids.append("fence-north")
 	var choices: Array[Node3D] = []
-	choices.assign(world.gates)
-	if clock.raids_started > 0:
-		choices.append(sites.gate("fence-east-north"))
-		choices.append(sites.gate("fence-east-south"))
+	for id in ids: choices.append(sites.gate(id))
 	for door: Node3D in choices:
 		if not is_instance_valid(door):
 			continue
@@ -97,12 +101,30 @@ func _spawn() -> bool:
 	world._checkpoint_lifecycle()
 	return true
 
+func _resolve_committed_entrance() -> Node3D:
+	var door := sites.gate(clock.entrance)
+	if is_instance_valid(door) or clock.entrance != "gate-east":
+		return door
+	# Supported older saves could commit to East before its new L11 gate
+	# exists. Keep the raid and the original East damage/repair ledger,
+	# routing only its approach to a live opening, preferring the same side.
+	for replacement: String in ["fence-east-south", "fence-east-north", "gate-south"]:
+		door = sites.gate(replacement)
+		if is_instance_valid(door):
+			clock.entrance = replacement
+			return door
+	return null
+
 func advance(delta: float) -> bool:
 	if sync_paid_layout and world.camp_layout:
 		sync_paid_layout = false
 		sites.apply_condition()
 	if int(world.inventory.settlement.level) < 2:
 		# Even an old L1 save already in warning/attack cannot start an assault.
+		return false
+	# Do not tick or aim a committed wave while it has no physical entrance.
+	# A later valid perimeter can resume it without losing time or progress.
+	if clock.phase != "quiet" and not is_instance_valid(_resolve_committed_entrance()):
 		return false
 	var stage: int = world.field_env.perimeter_stage
 	var has_defenses: bool = stage >= 3 and world.inventory.complete("watchtower")
@@ -190,7 +212,9 @@ func _choose_target(wolf: Wolf) -> void:
 			aim = Node3D.new()
 			aim.name = marker_name
 			door.add_child(aim)
-			aim.position.x = (lane - 1) * .66
+			var span: float = door.half_span if door is not Sites.FencePort else door.HALF_SPAN
+			# Leave room for the gate returns and the raider’s swept radius.
+			aim.position.x = (lane - 1) * clampf(span - .30 - .395 * wolf.size_factor(), 0., .66)
 		wolf.retarget(aim, clock.entrance)
 		return
 	var building := _nearest_objective(wolf)
@@ -224,11 +248,19 @@ func _advance_raider(wolf: Wolf, delta: float) -> void:
 		if wolf.global_position.distance_squared_to(exit) < .60:
 			encounters._remove(wolf)
 		return
-	wolf.advance(delta, _can_walk.bind(wolf), _can_contact(wolf, false), _steer)
+	wolf.advance(delta, _can_walk.bind(wolf), _can_contact(wolf, false), _steer, _strike_ready)
+
+func _strike_ready(wolf: Wolf, distance: float) -> bool:
+	if wolf.aim_role != clock.entrance: return true
+	var door := sites.gate(clock.entrance)
+	if door is Sites.FencePort: return true
+	# Close the distance before committing to a bite. The inset aperture
+	# can require a lateral correction before the final lunge can reach it.
+	return distance <= Wolf.BITE_RANGE + (0.54 if wolf.is_boss else 0.0) + 0.18
 
 func _near_opening(wolf: Wolf, door: Node3D) -> bool:
 	var at := door.to_local(wolf.global_position)
-	return absf(at.x) <= door.HALF_SPAN + .65 and absf(at.z) < 4.3
+	return absf(at.x) <= door.HALF_SPAN + wolf.sanctuary_margin() and absf(at.z) < 4.3 + wolf.sanctuary_margin()
 
 func _steer(wolf: Wolf, goal: Vector3) -> Vector3:
 	var door := sites.gate(clock.entrance)
@@ -240,9 +272,47 @@ func _steer(wolf: Wolf, goal: Vector3) -> Vector3:
 		var pass_point := door.global_position + outward * (1.2 if from_inside else -1.2)
 		if not from_inside and not _near_opening(wolf, door):
 			return encounters._steer(wolf, door.global_position + outward * 2.45)
+		if not from_inside and door is not Sites.FencePort and door.exterior_return_depth > .3:
+			var local := door.to_local(here)
+			# A recessed opening with two returns is single file at full wolf
+			# footprint. Followers yield outward instead of trying to enter
+			# abreast and mutually blocking the leading wolf's lateral re-fit.
+			var lead := wolf
+			var depth := local.z
+			for other: Wolf in world.enemies:
+				if other == wolf or not other.raid_member or other.hp <= 0: continue
+				var candidate := door.to_local(other.global_position)
+				if candidate.z < 0. or absf(candidate.x) > 3.: continue
+				if candidate.z < depth - .001 or (absf(candidate.z - depth) <= .001 and other.spawn_id < lead.spawn_id):
+					lead = other
+					depth = candidate.z
+			if lead != wolf:
+				var yield_side := signf(local.x) if absf(local.x) > .1 else (1. if wolf.spawn_id % 2 == 0 else -1.)
+				var queue_z: float = door.exterior_return_depth + 2.15
+				if local.z >= queue_z: return Vector3.ZERO
+				return door.to_global(Vector3(yield_side * 2., 0., queue_z)) - here
+			var lateral_clearance := maxf(.06, door.half_span - world.field_env.FENCE_DEPTH * .5 - .395 * wolf.size_factor() - .05)
+			if local.z > door.exterior_return_depth and absf(local.x) > lateral_clearance:
+				# Align outside of the inset shoulders before the full-radius
+				# body enters. A diagonal to the gate plane clips the return.
+				return door.to_global(Vector3(0., 0., local.z)) - here
 		return pass_point - here
 	if from_inside:
 		return goal - here
+	if wolf.aim_role == clock.entrance and door is not Sites.FencePort:
+		var local := door.to_local(here)
+		if door.exterior_return_depth > .3:
+			# Route each wolf to its own contact lane before the inset timber
+			# shoulder; aiming straight at the leaf from the flank clips it.
+			var contact_lane := door.to_local(goal)
+			var staging_z: float = door.exterior_return_depth + .96
+			if local.z > door.exterior_return_depth and absf(local.x - contact_lane.x) > .15:
+				var approach := door.to_global(Vector3(contact_lane.x, 0., minf(local.z, staging_z)))
+				return approach - here
+		else:
+			var approach := door.global_position + outward * 3.0
+			if absf(local.x) > .20 and (here - approach).dot(outward) > -.2:
+				return approach - here
 	if _near_opening(wolf, door) and wolf.aim_role == clock.entrance:
 		return goal - here
 	return encounters._steer(wolf, goal)
@@ -323,10 +393,10 @@ func reconcile_perimeter() -> void:
 		sites.apply_condition()
 	# The authored gate may move on camp expansion. A raised fence cannot
 	# strand or erase a live raid actor associated with the same siege.
-	if clock.phase != "attack":
+	if clock.phase == "quiet" or int(world.inventory.settlement.level) < 2:
 		return
-	var door := sites.gate(clock.entrance)
-	if not door:
+	var door := _resolve_committed_entrance()
+	if not is_instance_valid(door) or clock.phase != "attack":
 		return
 	var outward := sites.outside_normal(door)
 	var row := 0

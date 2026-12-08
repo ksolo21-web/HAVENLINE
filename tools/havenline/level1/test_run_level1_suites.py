@@ -146,6 +146,21 @@ else:
                            if runner.shard_member(path, (index, 4)))
         self.assertEqual(assigned, Counter(paths))
 
+    def test_gate_corner_shards_run_every_seed_once_without_splitting_cases(self):
+        name = runner.GATE_CORNER_SUITE
+        expected = Counter((f"--seed={seed}",) for seed in runner.GATE_SEEDS)
+        for shard_count in (1, 4, 35):
+            partitions = [runner.suite_scenarios(name, (i, shard_count))
+                          for i in range(1, shard_count + 1)]
+            observed = Counter(item.modes for rows in partitions for item in rows)
+            self.assertEqual(observed, expected)
+            self.assertTrue(all(item.marked and item.fixture is None
+                                for rows in partitions for item in rows))
+            self.assertEqual(sum(bool(rows) for rows in partitions),
+                             min(shard_count, len(runner.GATE_SEEDS)))
+        self.assertEqual([len(runner.suite_scenarios(name, (i, 4)))
+                          for i in range(1, 5)], [8, 8, 8, 8])
+
     def test_assertion_followed_by_cleanup_timeout_is_a_failure(self):
         for manifest_status in (None, "timeout_override", "expected_fail"):
             with self.subTest(manifest_status=manifest_status):

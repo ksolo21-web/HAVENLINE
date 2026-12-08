@@ -6,6 +6,7 @@ signal damaged(amount: int)
 signal defeated(at: Vector3)
 const Pressure := preload("res://field_camp_pressure.gd")
 const Art = preload("res://field_art.gd")
+const ApprovedTools := preload("res://weapon_orbit.gd")
 const MAX_HEALTH: = 3
 const BOSS_HEALTH: = 8
 const BITE_DAMAGE: = 2
@@ -114,10 +115,96 @@ func _init() -> void :
 func _ready() -> void :
 	_setup_visual()
 
+var sack_empty: Node3D
+var sack_loaded: Node3D
+var carrying_loot := false
+
+func _native_pressure_body() -> bool:
+	return _pressure_kind.has("model_scale")
+
+func _make_visual() -> Node3D:
+	if _pressure_kind.is_empty():
+		return Art.make("wolf", 2.4 * size_factor())
+	var scene := load(String(_pressure_kind.model_path)) as PackedScene
+	if scene == null: return null
+	var model := scene.instantiate() as Node3D
+	if _native_pressure_body():
+		model.scale *= float(_pressure_kind.model_scale)
+		return model
+	# Wolf rigs retain their authored ground datum and horizontal fit.
+	var boxes: Array[AABB] = []
+	Art._bounds(model, Transform3D.IDENTITY, boxes)
+	if boxes.is_empty():
+		model.free()
+		return null
+	var bounds := boxes[0]
+	for box: AABB in boxes.slice(1):
+		bounds = bounds.merge(box)
+	var fit := 2.4 * size_factor() / maxf(bounds.size.x, bounds.size.z)
+	var anchor := Node3D.new()
+	var ground := Node3D.new()
+	anchor.name = "Wolf"
+	ground.name = "GroundedModel"
+	anchor.add_child(ground)
+	ground.add_child(model)
+	ground.scale = Vector3.ONE * fit
+	ground.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * fit
+	return anchor
+
+func _socket(id: String) -> Node3D:
+	var socket := visual.find_child(id, true, false) as Node3D
+	if socket: return socket
+	var rig := visual.find_children("*", "Skeleton3D", true, false).front() as Skeleton3D
+	if rig == null or rig.find_bone(id) < 0: return null
+	var attachment := BoneAttachment3D.new()
+	attachment.name = id
+	attachment.bone_name = id
+	rig.add_child(attachment)
+	return attachment
+
+func _attach_pressure_art() -> void:
+	match pressure_type:
+		"raider":
+			var socket := _socket("Socket_Weapon_R")
+			if socket == null: return
+			var weapon := ApprovedTools.AXE.instantiate() as Node3D
+			weapon.name = "RaiderAxe"
+			socket.add_child(weapon)
+			weapon.rotation_degrees.z = 164.0
+			weapon.scale = Vector3.ONE * .48
+			weapon.position = -(weapon.basis * Vector3(.484, -.54, 0.))
+		"pilferer":
+			var socket := _socket("Socket_Sack")
+			if socket == null: return
+			var source := load(String(_pressure_kind.sack_path)) as PackedScene
+			var sacks := source.instantiate() as Node3D
+			socket.add_child(sacks)
+			sacks.scale = Vector3.ONE * float(_pressure_kind.sack_scale)
+			sack_empty = sacks.find_child("SackEmpty", true, false) as Node3D
+			sack_loaded = sacks.find_child("SackLoaded", true, false) as Node3D
+			set_loot_loaded(false)
+
+func set_loot_loaded(loaded: bool) -> void:
+	carrying_loot = loaded
+	if sack_empty: sack_empty.visible = not loaded
+	if sack_loaded: sack_loaded.visible = loaded
+
+func grab_loot() -> void:
+	if pressure_type != "pilferer": return
+	state = "grab"
+	timer = animator.get_animation("Grab").length
+	_play("Grab", true)
+
+func finish_grab(loaded: bool) -> void:
+	if pressure_type != "pilferer": return
+	set_loot_loaded(loaded)
+	state = "flee"
+	_play("Run")
+
 func _setup_visual() -> void :
 	if visual: return
 	hp = max_hp()
-	visual = Art.make("wolf", 2.4 * size_factor())
+	visual = _make_visual()
 	if not visual: return
 	add_child(visual)
 	body = AnimatableBody3D.new()
@@ -148,9 +235,8 @@ func _setup_visual() -> void :
 		animator = players[0] as AnimationPlayer
 
 		animator.deterministic = true
-		for clip in ["Walk", "Idle"]:
-			if animator.has_animation(clip):
-				animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		for clip in animator.get_animation_list():
+			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if clip in ["Idle", "Walk", "Run"] else Animation.LOOP_NONE
 	if surface:
 		if not _pressure_kind.is_empty():
 			var tint := Color(_pressure_kind.stand_in.tint)
@@ -169,9 +255,10 @@ func _setup_visual() -> void :
 	health_bar.shaded = false
 	health_bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	health_bar.pixel_size = 0.0095
-	health_bar.position.y = 1.78 * size_factor()
+	health_bar.position.y = float(_pressure_kind.get("health_y_m", 1.78 * size_factor()))
 	health_bar.pixel_size *= 1.32 if is_boss else 1.0
 	add_child(health_bar)
+	_attach_pressure_art()
 	_refresh_health()
 	_tint = Finish.tinted(Finish.FLASH, Color(1.0, 0.36, 0.18, 0.36))
 	_play("Idle")
@@ -245,16 +332,40 @@ func contact_segment(a: Vector3, b: Vector3, _radius: float = 0.0) -> bool:
 	if not can_receive_swirl() or not hit_surface: return false
 	return not hit_surface.intersect_segment(surface.to_local(a), surface.to_local(b)).is_empty()
 
-func _play(clip: String) -> void :
-	if animator and animator.has_animation(clip):
-		animator.speed_scale = chase_speed() / WALK_SPEED if clip == "Walk" and state == "stalk" else 1.0
-		if animator.current_animation != clip:
-			animator.play(clip, 0.1)
+func _play(clip: String, restart := false) -> void:
+	if not animator: return
+	if _native_pressure_body():
+		if clip == "Fall": clip = "Death"
+		elif clip == "Hurt":
+			clip = "Hit"
+			restart = true
+		elif clip == "Walk" and state == "stalk": clip = "Run"
+	if not animator.has_animation(clip): return
+	var pace := 1.0
+	if clip == "Walk" and state == "stalk": pace = chase_speed() / WALK_SPEED
+	if clip == "Run" and state == "flee" and carrying_loot:
+		pace = float(_pressure_kind.flee_speed_scale)
+	animator.speed_scale = pace
+	if restart:
+		animator.stop()
+	if animator.current_animation != clip:
+		animator.play(clip, 0.0 if restart else 0.1)
 
-
-
-func _attack_pose(clip: String, elapsed_fraction: float) -> void :
-	if not animator or not animator.has_animation(clip): return
+func _attack_pose(clip: String, elapsed_fraction: float) -> void:
+	if not animator: return
+	if _pressure_kind.has("attack_impact_fraction"):
+		var brace := _brace_duration()
+		var bite := _bite_duration()
+		var cycle: float = _pressure_kind.cycle_s
+		var impact_time := brace + bite * JAW_CONTACT / BITE_DURATION
+		var elapsed := elapsed_fraction * brace
+		if clip == "Bite": elapsed = brace + elapsed_fraction * bite
+		if clip == "Recover": elapsed = brace + bite + elapsed_fraction * _recovery_duration()
+		var impact: float = _pressure_kind.attack_impact_fraction
+		elapsed_fraction = (lerpf(0.0, impact, elapsed / impact_time) if elapsed <= impact_time
+			else lerpf(impact, 1.0, inverse_lerp(impact_time, cycle, elapsed)))
+		clip = "Attack"
+	if not animator.has_animation(clip): return
 	if animator.current_animation != clip:
 		animator.play(clip, 0.0)
 	animator.speed_scale = 0.0
@@ -300,15 +411,16 @@ func receive_hit(amount: int = 1, impact: Vector3 = Vector3.ZERO, interrupt_wind
 		_refresh_health()
 		state = "defeated"
 		if body: body.collision_layer = 0
-		timer = 0.72
-		_play("Fall")
+		timer = float(_pressure_kind.get("death_hide_s", 0.72))
+		set_loot_loaded(false)
+		_play("Fall", true)
 		defeated.emit(global_position)
-	elif state not in ["windup", "lunge"] or (interrupt_windup and state == "windup"):
+	elif _native_pressure_body() or state not in ["windup", "lunge"] or (interrupt_windup and state == "windup"):
 		state = "stagger"
 		timer = 0.18
 		if impact != Vector3.ZERO:
 			_face(impact - global_position, 0.1)
-		_play("Hurt")
+		_play("Hurt", _native_pressure_body())
 	_refresh_health()
 	return true
 
@@ -405,7 +517,7 @@ func update_gate_passage(runner: CharacterBody3D, axis: Vector3) -> void:
 			flank_sign = 0.0
 	gate_axis = axis
 
-func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed: = true, steer: Callable = Callable()) -> void :
+func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed: = true, steer: Callable = Callable(), strike_ready: Callable = Callable()) -> void :
 	if not configured or not active or not is_instance_valid(target):
 		_refresh_health()
 		return
@@ -415,8 +527,10 @@ func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed:
 	if hurt_timer <= 0.0 and surface and surface.material_overlay: surface.material_overlay = null
 	timer = maxf(0.0, timer - dt)
 	if state == "defeated":
-		if visual: visual.rotation.z = lerp_angle(visual.rotation.z, 0.94, minf(dt * 13, 1.0))
+		if visual and not _native_pressure_body(): visual.rotation.z = lerp_angle(visual.rotation.z, 0.94, minf(dt * 13, 1.0))
 		if timer <= 0.0: hide()
+		return
+	if state in ["grab", "flee"]:
 		return
 	if poison_ticks > 0:
 		poison_clock -= dt
@@ -516,7 +630,7 @@ func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed:
 			var local_pursuit: = distance <= (GIVE_UP_RADIUS if pursuing else NOTICE_RADIUS) and target.global_position.distance_to(home) <= LEASH
 			pursuing = player_exposed and (raid_member or local_pursuit)
 			if pursuing:
-				if distance <= STRIKE_START + reach_bonus + 0.025:
+				if pressure_type != "pilferer" and distance <= STRIKE_START + reach_bonus + 0.025 and (not strike_ready.is_valid() or strike_ready.call(self, distance)):
 					state = "windup"
 					timer = _brace_duration()
 					attack_direction = toward
@@ -554,6 +668,7 @@ func reset_encounter() -> void :
 	route_stage = -1
 	waypoints.clear()
 	active = true
+	set_loot_loaded(false)
 	if body: body.collision_layer = 1
 	if configured: global_position = home
 	if visual: visual.rotation.z = 0.0

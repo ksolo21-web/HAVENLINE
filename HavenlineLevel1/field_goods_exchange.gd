@@ -319,7 +319,7 @@ func _machine_at(at:Vector3)->String:
 
 func _pickup_machine(raw:String)->bool:
 	var j:Dictionary=world.inventory.settlement
-	var quantity:=Logistics.rack(j,raw)
+	var quantity := Rules.waiting_roasts(j) if raw == "meat" else Logistics.rack(j, raw)
 	if quantity<=0:return false
 	var product:String=Logistics.PRODUCT[raw]
 	var outlet:Vector3=world.lakeshore.cooker_output.global_position if raw=="meat" else world.processors.output_position(raw)

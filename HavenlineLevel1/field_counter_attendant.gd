@@ -14,7 +14,7 @@ var phase := 0.
 var lift_clock := 0.
 
 func install(counter: Node3D, factory: Callable) -> void:
-	body = factory.call("customer_female_01")
+	body = factory.call("cust_brown_f")
 	body.name = "CounterAttendant"
 	counter.add_child(body)
 	body.position = BOARD_STANCE

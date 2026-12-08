@@ -109,13 +109,13 @@ func transactions() -> void:
  for kind:String in ["wood","stone","meat"]:
   supply(kind,3)
   field.carry.sync()
-  var at:Vector3=field.lakeshore.APRON if kind=="meat" else field.processors.APRONS[kind]
+  var at:Vector3=field.lakeshore.apron_position() if kind=="meat" else field.processors.apron_position(kind)
   verify("Site cannot invent a "+kind+" receipt", not field.settlement_loop.works.receive(kind,kind,1))
   drive("hopper-"+kind,at,func():return inv.settlement.hoppers[kind],3)
   verify(kind+" fills its own hopper without consuming stored stock",inv.carried[kind]==0 and inv.stored[kind]==(18 if kind=="meat" else 17))
  supply("wood",8)
  field.carry.sync()
- drive("survivor",field.settlement_loop.works.PLOT_AT,func():return inv.settlement.survivor_wood,inv.survivor_cost)
+ drive("survivor",field.settlement_loop.works.plot.global_position,func():return inv.settlement.survivor_wood,inv.survivor_cost)
  verify("Survivor payment persisted exactly once",inv.settlement.survivor_paid and inv.carried.wood==0)
  # #137 moves new watchtower purchases to L2. Use the real L1 axe offer
  # for a fresh mixed shelf-funded purchase in this archived workshop.
@@ -191,7 +191,7 @@ func leave_upgrade() -> void:
 func machine_approaches() -> void:
  for id in ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","camp_cooker","saw_bench","quarry_drill"]: open_site(id)
  for kind:String in ["wood","meat","stone"]:
-  var at:Vector3 = field.lakeshore.APRON if kind=="meat" else field.processors.APRONS[kind]
+  var at:Vector3 = field.lakeshore.apron_position() if kind=="meat" else field.processors.apron_position(kind)
   # Start on the actual work aisle. All subsequent positions come from the
   # shipping joystick, actor collisions and run acceleration.
   field.actor.position=at+(Vector3(1.70,0,.15) if kind=="wood" else Vector3(0,0,1.75))

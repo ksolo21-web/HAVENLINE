@@ -268,6 +268,8 @@ func _play_opening() -> void:
 	for id: String in Guide.LEVEL_TWO_OFFERS:
 		await process_frame
 		_pay(id)
+		if id == "watchtower" and variant == "captions":
+			_repair_tutorial_gate()
 		if not failures.is_empty(): return
 	require(Guide.LEVEL_TWO_OFFERS.all(book.complete) and not game.tutorial.finished(), "guide stays active through both works orders, quarry, and watchtower")
 	require(wire(totals) == spec.bill_bundles, "paid the full authored Level 2 bundle bill")
@@ -304,6 +306,23 @@ func _play_opening() -> void:
 		"viewing the Level 3 recap preserves the earned level and saved completion")
 	print("TUTORIAL_PLAY ", JSON.stringify({"variant": variant, "level_1_seconds": l1_seconds, "level_2_seconds": simulated,
 		"level_2_bill": totals, "level_reached": book.settlement.level, "captions": captions_seen.keys()}))
+
+func _repair_tutorial_gate() -> void:
+	var raids = game.encounters.raids
+	var gate := "gate-south"
+	raids.clock.begin_attack()
+	require(raids.clock.damage(gate, 1), "the watchtower lesson can lead to a damaged gate")
+	raids.clock.end_attack(false, 2400.0)
+	var bill: Dictionary = raids.clock.repair_bill(gate)
+	for kind: String in bill:
+		collect(kind, maxi(0, int(bill[kind]) - int(game.inventory.carried[kind])))
+	place(raids.sites.repair_position(gate))
+	raids.sites.update_notice(0.0)
+	_check_step("repair")
+	require(game.tutorial.target == raids.sites.repair_pad, "the repair cue highlights the actual gate repair pad")
+	require(raids.sites.repair(gate), "the gate repair accepts its ordinary wood and stone bill")
+	raids.sites.update_notice(0.0)
+	_check_step("L2_project_2")
 
 func _earn_delivery() -> void:
 	place(game.field_env.hearth_footprint.global_position)

@@ -3,6 +3,9 @@ extends "res://tests/field_route.gd"
 const Session := preload("res://tests/lifecycle_test_profile.gd")
 const CameraPolicy := preload("res://field_camera.gd")
 const TEST := "res://tests/qa_field_camera_composition.gd"
+# The paid Level 1 camp is authored at 8 m. Do not take this expected
+# value from the live camera; the test still detects scale regressions.
+const PAID_L1_SPAN := 8.0
 const DISPLAYS := [Vector2i(360,840),Vector2i(492,546),Vector2i(896,672),Vector2i(960,540),
 	Vector2i(1000,450),Vector2i(960,600),Vector2i(840,360),Vector2i(546,492)]
 var checks := {}
@@ -40,13 +43,25 @@ func record(label: String, zoom: float, basis: Basis, context: PackedVector3Arra
 	var head := feet+Vector3.UP*float(field.layout.actor_height)
 	var view := root.get_visible_rect()
 	var player_span := camera.unproject_position(head).distance_to(camera.unproject_position(feet)) / minf(view.size.x,view.size.y)
-	var baseline := float(field.layout.actor_height)*basis.y.y/13.0
+	var baseline := float(field.layout.actor_height)*basis.y.y/PAID_L1_SPAN
 	var count := 0
 	for point in context:
 		if visible(point): count += 1
 	checks[label+" uses fixed orthographic angle and body scale"] = camera.projection==Camera3D.PROJECTION_ORTHOGONAL and camera.global_basis.is_equal_approx(basis) and absf(player_span-baseline*zoom)<.002
 	checks[label+" keeps the player and nearby action clear of HUD"] = visible(feet) and visible(head) and count>=minimum
 	samples.append({"view":label,"screen":str(root.size),"zoom":field.get_zoom_ratio(),"lead_height_short_axis":player_span,"visible_points":count,"context_points":context.size()})
+
+func parked_ticket_fits() -> bool:
+	var hud = field.opening_hud
+	var card: Rect2 = hud.objective.get_global_rect()
+	if not hud.counter_objective_relocated or not hud._safe_rect().encloses(card): return false
+	var stick: Control = hud.thumbstick
+	var radius: float = stick.EDGE_MARGIN * stick.scale.x
+	if stick.visible and card.intersects(Rect2(stick.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)): return false
+	if hud.tutorial_skip.visible and not card.encloses(hud.tutorial_skip.get_global_rect()): return false
+	if hud.tutorial_prompt.visible and hud.tutorial_prompt.get_line_count() > hud.tutorial_prompt.get_visible_line_count(): return false
+	if hud.ticket.fallback: return hud.prompt.get_line_count() <= hud.prompt.get_visible_line_count()
+	return hud.ticket.content_height(hud.ticket.size.x) <= hud.ticket.size.y
 
 func pinch() -> void:
 	var center := root.get_visible_rect().size*.5
@@ -69,9 +84,23 @@ func run() -> void:
 	for id in ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","camp_cooker"]: pay(id)
 	field.reveal_countdown = -1.0
 	field._apply_hearth(true,false)
+	checks["paid Level 1 uses its fixed authored 8 m span"] = is_equal_approx(camera.size, PAID_L1_SPAN)
 	field.settlement_loop.advance(1.0/60.0)
-	for i in 385: field.counter.advance(1.0/60.0)
+	# Stage the same three guests by ordinary admission, then let them walk the
+	# longer authored route before freezing their poses for camera measurements.
+	var queue_settled := false
+	for i in 600:
+		if field.counter.queue.size() == 3: field.counter.arrival_clock = INF
+		field.step_technical_gates(1.0/60.0)
+		field.counter.advance(1.0/60.0)
+		queue_settled = field.counter.queue.size() == 3
+		for slot in field.counter.queue.size():
+			var guest: Dictionary = field.counter.queue[slot]
+			var feet: Vector3 = guest.body.position
+			queue_settled = queue_settled and not guest.entering and feet.is_equal_approx(field.counter._slot(slot))
+		if queue_settled: break
 	checks["ordinary camp purchases expose a live three-customer queue"] = field.counter.active and field.counter.queue.size()==3
+	checks["three admitted guests reach their live queue slots"] = queue_settled
 	var queue := PackedVector3Array([field.counter.food_rest.global_position])
 	for visitor in field.counter.queue:
 		queue.append(visitor.body.global_position+Vector3.UP*1.52)
@@ -89,14 +118,26 @@ func run() -> void:
 		checks["display %s clears old touch coordinates" % str(screen)] = old_screen==root.size or field.touch_id<0
 		await pose(service)
 		record("queue %s normal" % str(screen),1.,basis,queue,4)
+		checks["display %s keeps the header at normal zoom" % str(screen)] = not field.opening_hud.counter_objective_relocated
 		pinch()
 		await pose(service)
 		record("queue %s pinch" % str(screen),2.,basis,queue,4)
 		checks["display %s keeps the paying order visible at pinch" % str(screen)] = is_instance_valid(first_order) and visible(first_order.global_position)
+		checks["display %s parked ticket fits with the default stick" % str(screen)] = parked_ticket_fits()
+		var original_stick: bool = field.access.values.right_stick
+		field.access.values.right_stick = not original_stick
+		field.opening_hud.reflow()
+		await pose(service)
+		record("queue %s mirrored-stick pinch" % str(screen),2.,basis,queue,4)
+		checks["display %s keeps the paying order visible with the mirrored stick" % str(screen)] = is_instance_valid(first_order) and visible(first_order.global_position)
+		checks["display %s parked ticket fits with the mirrored stick" % str(screen)] = parked_ticket_fits()
+		field.access.values.right_stick = original_stick
+		field.opening_hud.reflow()
 		var source: Node3D = field.carry.receivers.get(field.next_project)
 		if is_instance_valid(source) and source.visible:
 			await pose(source.global_position + basis.x*2.72 + Vector3.BACK*.78)
 			record("plot %s pinch" % str(screen),2.,basis,PackedVector3Array([source.global_position]),1)
+			checks["display %s restores the header outside service at pinch" % str(screen)] = not field.opening_hud.counter_objective_relocated
 	field.set_zoom_ratio(1.)
 	for direction in [-1.0,1.0]:
 		var origin_ := Vector3(-4.0*direction,0,2.7)

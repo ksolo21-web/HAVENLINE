@@ -26,10 +26,19 @@ def capture(stage, arguments, strict_engine=False, cwd=None, env=None):
         run = subprocess.run(arguments, capture_output=True, text=True, timeout=300, cwd=cwd, env=env)
     except subprocess.TimeoutExpired:
         raise ValueError(f"{stage} exceeded its deadline") from None
+    if strict_engine:
+        output = run.stdout + "\n" + run.stderr
+        checks = re.findall(r"^FAILED TRUCK: ([A-Za-z0-9 ,.()'_-]+)$", output, re.M)
+        diagnostics = re.findall(r"^(?:ERROR:|SCRIPT ERROR|Parse Error)[^\n]*", output, re.M)
+        if checks:
+            print(f"{stage} failed checks: {', '.join(dict.fromkeys(checks))}")
+        if diagnostics:
+            references = sorted(set(re.findall(r"res://[A-Za-z0-9_./-]+", "\n".join(diagnostics))))
+            print(f"{stage} reported {len(diagnostics)} engine diagnostics", *references[:8])
     if run.returncode:
         # Never reproduce subprocess arguments or signing diagnostics.
         raise ValueError(f"{stage} failed with exit {run.returncode}")
-    if strict_engine and re.search(r"^(ERROR:|SCRIPT ERROR|Parse Error)", run.stdout + "\n" + run.stderr, re.M):
+    if strict_engine and diagnostics:
         raise ValueError(f"{stage} reported an engine diagnostic")
     return run.stdout
 

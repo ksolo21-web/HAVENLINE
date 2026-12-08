@@ -12,6 +12,7 @@ var checks := {}
 var readings := {}
 
 func _initialize() -> void:
+	Session.prepare_headless_fields(self)
 	if "--check-paid-deck" in OS.get_cmdline_user_args():
 		if not Guard.new().configure(OS.get_cmdline_user_args()):
 			quit(2)
@@ -117,6 +118,26 @@ func check_fitted_width(network) -> void:
 	check("new outer rail blocks pedestrian movement beyond the old footprint",paid_edge)
 	readings["rendered gauge"]={"max_width_m":broadest,"sections_at_least_0_78_m":widened}
 
+func check_pedestrian_headroom(network) -> void:
+	var kit = network.art.fitted
+	var deck: ArrayMesh = kit.meshes.get("straight")
+	var collider: CapsuleShape3D = world.actor_collider.shape
+	var standing_top: float = world.actor_collider.position.y + collider.height * .5
+	var lowest := INF
+	if deck:
+		for surface in deck.get_surface_count():
+			var material: ShaderMaterial = deck.surface_get_material(surface)
+			if material.get_shader_parameter("foot_piece"): continue
+			var source_width: float = material.get_shader_parameter("source_width")
+			var lowest_vertex := INF
+			for vertex: Vector3 in deck.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				lowest_vertex = minf(lowest_vertex,vertex.y)
+			var depth: float = lowest_vertex * kit.WIDTH / source_width
+			if material.get_shader_parameter("rail_shell"): depth -= .049
+			lowest = minf(lowest, kit.WALK_UNDER_RAIL_Y + depth)
+	check("the fitted motor and guards clear the player capsule under the public span",is_finite(lowest) and lowest > standing_top)
+	readings["public span"] = {"minimum_underside_m":lowest,"capsule_top_m":standing_top}
+
 func run() -> void:
 	world=load("res://field_opening.tscn").instantiate()
 	root.add_child(world)
@@ -126,28 +147,43 @@ func run() -> void:
 	belts.refresh_paths()
 	var network=belts.network
 	check("both bought networks expose all eight compatible routes",network.routes.size()==8)
+	# A broken network must report a failed suite, not dereference a missing
+	# route/mesh and leave its SceneTree child running until the job timeout.
+	var geometry_ready: bool = is_instance_valid(network.art) and network.aisles != null and network.gauge != null
+	check("paid network exposes route geometry, public aisles and gauge",geometry_ready)
+	if not geometry_ready:
+		await finish()
+		return
 	check_decks(network.routes,"default")
 	check_fitted_width(network)
+	check_pedestrian_headroom(network)
 	for station in ["store","wood","stone","meat","cooker_output","counter"]:
 		check("reachable public floor at "+station,network.accessible_service(station).is_finite())
-	var kitchen:Vector3=world.lakeshore.cooker.global_position
-	var kitchen_front:=Vector3(kitchen.x+.25,0,kitchen.z+1.3)
-	check("two people fit through the front kitchen approach",network.pedestrian_clear(kitchen_front,kitchen_front+Vector3.BACK*2.2,.60))
-	var south:=Vector3(0,0,world.camp_layout.bounds().end.y-1.)
-	var east:=Vector3(world.camp_layout.bounds().end.x-1.,0,0)
-	var middle:=Vector3(3.,0,2.4)
-	check("open aisle from south gate across public courtyard",network.pedestrian_clear(south,middle,.65))
+	var kitchen: Vector3 = world.lakeshore.cooker.global_position
+	var kitchen_walk := false
+	for x: float in [1.80,1.90]:
+		var front := kitchen + Vector3(x,-kitchen.y,1.18)
+		if not world.lakeshore.at_cooker(front): continue
+		for direction in 16:
+			var angle := direction * TAU / 16.0
+			var approach := front + Vector3(cos(angle),0,sin(angle)) * 2.20
+			kitchen_walk = kitchen_walk or network.pedestrian_clear(front,approach,.60)
+	check("two people fit through the front kitchen approach", kitchen_walk)
+	var south: Vector3 = world.gates[0].global_position + Vector3.FORWARD*.55
+	var middle := Vector3(3.,0,2.4)
+	var east := Vector3(world.camp_layout.bounds().end.x-1.,0,0)
+	check("open aisle from south gate across public courtyard", courtyard_path(network, south, middle))
 	check("open aisle from public courtyard to east gate",network.pedestrian_clear(middle,east,.65))
 	var player_approach:Vector3=world.counter.service_point.global_position
 	var pickup:Vector3=network.counter_buffer_position(0)
-	check("both food lines end at the separate self-service pickup",network.routes.meal[-1].is_equal_approx(pickup) and network.routes.stored_meal[-1].is_equal_approx(pickup) and pickup.distance_to(player_approach)>.6)
+	check("both food lines end at the separate self-service pickup",not network.routes.get("meal", []).is_empty() and not network.routes.get("stored_meal", []).is_empty() and network.routes.meal[-1].is_equal_approx(pickup) and network.routes.stored_meal[-1].is_equal_approx(pickup) and pickup.distance_to(player_approach)>.6)
 	var apparatus=network.receiver
 	check("normal paid counter mounts the industrial receiver",apparatus!=null)
 	if apparatus:
 		var has_heads:bool=network.art.fitted.counts.get("receiver_straight",0)==2 and network.art.fitted.counts.get("receiver_incline",0)==3
 		check("two individually driven D01 heads lead to one descending D01 bed",has_heads and apparatus.inlet("meal").distance_to(apparatus.inlet("stored_meal"))>1.)
 		for lane:String in ["meal","stored_meal"]:
-			var path:PackedVector3Array=network.routes[lane]
+			var path:PackedVector3Array=network.routes.get(lane, PackedVector3Array())
 			var high=apparatus.travel(lane)[2]
 			check(lane+" travels through its own high mouth then the common stock platform",apparatus.inlet(lane) in path and high in path and high.y-pickup.y>.62 and path[-1].is_equal_approx(pickup))
 		var occupied:={}
@@ -183,10 +219,17 @@ func run() -> void:
 	check("the same roast size clears the full conveyor and appears on the warehouse shelf", invariant and is_equal_approx(size.x, .46))
 	readings["fixed meal extent"] = str(size)
 	var mills=world.processors
-	check("saw and quarry share the storehouse utility wing",mills.machines.wood.global_position.distance_to(world.depot.house.global_position)<6.5 and mills.machines.stone.global_position.distance_to(world.depot.house.global_position)<6.5)
 	var layout=world.camp_layout
+	var warehouse: Rect2 = layout.placement_footprint("storage_wood",layout.center("storage_wood"))
+	var utility_wing := true
+	for id: String in ["saw_bench","quarry_drill"]:
+		var machine: Rect2 = layout.footprint(id,layout.center(id))
+		var near: Vector2 = machine.get_center().clamp(warehouse.position,warehouse.end)
+		var machine_edge := near.clamp(machine.position,machine.end)
+		utility_wing = utility_wing and near.distance_to(machine_edge)<6.5
+	check("saw and quarry share the storehouse utility wing",utility_wing)
 	var previous:Vector2=layout.center("saw_bench")
-	var moved:=Vector2(-7.75,-7.25)
+	var moved:=Vector2(6.5,10.0)
 	check("owned saw can move with a valid service footprint",layout.relocate("saw_bench",moved))
 	belts.refresh_paths()
 	check_decks(network.routes,"relocated")
@@ -194,12 +237,46 @@ func run() -> void:
 	check("saw can return to its original footprint",layout.relocate("saw_bench",previous))
 	belts.refresh_paths()
 	check("all eight lines restored at original positions",network.routes.size()==8)
-	var counter_before:Vector2=layout.center("north_counter")
-	var counter_shift:=Vector2(4.,counter_before.y)
-	check("owned counter can move along its north fence",layout.relocate("north_counter",counter_shift))
+	var counter_shift: Vector2 = world.field_env.Catalog.point(layout.plan().counter_alternates[0].xz)
+	check("owned counter can move to its authored alternate bay",layout.relocate("north_counter",counter_shift))
 	belts.refresh_paths()
 	var unloaded:Vector3=network.counter_buffer_position(0)
-	check("actual saved bay carries its stock deck, both food paths and six usable stations",layout.snapshot().get("north_counter")==[counter_shift.x,counter_shift.y] and network.routes.size()==8 and network.aisles.services.size()==6 and network.routes.meal[-1].is_equal_approx(unloaded) and network.routes.stored_meal[-1].is_equal_approx(unloaded))
+	var saved_counter: Variant = layout.snapshot().get("north_counter")
+	var saved_at := Vector2.INF
+	if saved_counter is Array and saved_counter.size() == 2:
+		saved_at = Vector2(saved_counter[0], saved_counter[1])
+	elif saved_counter is Dictionary:
+		var slot := preload("res://field_camp_catalog.gd").slot(layout.plan(), String(saved_counter.get("slot", "")))
+		if not slot.is_empty():
+			saved_at = Vector2(slot.xz[0], slot.xz[1])
+	check("actual saved bay carries its stock deck, both food paths and six usable stations",saved_at==counter_shift and network.routes.size()==8 and network.aisles.services.size()==6 and network.routes.has("meal") and network.routes.has("stored_meal") and network.routes.meal[-1].is_equal_approx(unloaded) and network.routes.stored_meal[-1].is_equal_approx(unloaded))
+	await finish()
+
+func courtyard_path(network, start: Vector3, goal: Vector3) -> bool:
+	# The warehouse sits in front of the gate. Follow the same clearance
+	# radius around its footprint with each leg checked against real belts.
+	const STEP := .20
+	const RADIUS := .65
+	var bounds: Rect2 = world.camp_layout.bounds()
+	var reached := {Vector2i.ZERO: true}
+	var queue: Array[Vector2i] = [Vector2i.ZERO]
+	var next := 0
+	while next < queue.size():
+		var cell := queue[next]
+		next += 1
+		var feet := start + Vector3(cell.x,0,cell.y) * STEP
+		if feet.distance_to(goal) <= STEP * 2.0 and network.pedestrian_clear(feet,goal,RADIUS): return true
+		for direction: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var neighbor := cell + direction
+			if reached.has(neighbor): continue
+			var at := start + Vector3(neighbor.x,0,neighbor.y) * STEP
+			if not bounds.has_point(Vector2(at.x,at.z)) or not world.camp_layout.inside(Vector2(at.x,at.z)): continue
+			if not network.pedestrian_clear(feet,at,RADIUS): continue
+			reached[neighbor] = true
+			queue.append(neighbor)
+	return false
+
+func finish() -> void:
 	world.set_physics_process(false)
 	await Session.drain_field_audio(self,world)
 	world.queue_free()

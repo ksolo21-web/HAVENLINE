@@ -7,6 +7,7 @@ signal raw_landed(kind: String, destination: String, bundles: int, sequence: int
 
 const Inventory = preload("res://field_inventory.gd")
 const FieldArt = preload("res://field_art.gd")
+const PlotReach = preload("res://field_reach.gd")
 const FRAME_PATH: = "res://assets/field_pack/carry_frame.glb"
 const WORN_RESOURCE: = preload("res://assets/field_pack/worn_resource.gdshader")
 const RACK_SHADER: = preload("res://assets/field_pack/portable_material.gdshader")
@@ -589,6 +590,29 @@ func contribute(id: String) -> bool:
 				return _send(kind, origin, id, 0)
 	return false
 
+# Some old saves keep an exterior plot beside a new wall. Preserve the
+# protected plot centre; only a real, clear part of its printed mat may
+# receive a carried bundle if the centre itself cannot take it.
+func _legacy_exterior_landing(pad: Node3D, start: Vector3, nominal: Vector3, kind: String) -> Vector3:
+	if inventory.campaign or not is_instance_valid(pad) or not pad.get_meta(&"outside_camp_payment",false):
+		return Vector3.INF
+	if PlotReach.plot_distance(pad,actor.global_position) > PlotReach.NEAR:
+		return Vector3.INF
+	var footprint := PlotReach.approach_bounds(pad).grow(-.12)
+	if not footprint.has_area(): return Vector3.INF
+	var best := Vector3.INF
+	var best_distance := INF
+	for u: float in [0.,.25,.5,.75,1.]:
+		for v: float in [0.,.25,.5,.75,1.]:
+			var point := footprint.position + footprint.size * Vector2(u,v)
+			var world_point := pad.to_global(Vector3(point.x,0.,point.y))
+			world_point.y = nominal.y
+			var toward := world_point.distance_squared_to(nominal)
+			if toward >= best_distance or not _clear_segment(start,world_point,kind): continue
+			best = world_point
+			best_distance = toward
+	return best
+
 func _send(kind: String, source: String, dest: String, dest_index: int, amount: = 1) -> bool:
 	if kind == "rubber":
 		# Late vehicle tender has no physical carry piece in this build.
@@ -613,12 +637,29 @@ func _send(kind: String, source: String, dest: String, dest_index: int, amount: 
 		var carried_unit: Node3D = pool[_hand_slot(kind, source_index)]
 		start = carried_unit.global_position
 		start_yaw = carried_unit.global_rotation.y
-	if not _clear_segment(start, _place(dest, kind, dest_index), kind):
-		_release_flight(kind, unit)
-		return false
+	var landing := _place(dest, kind, dest_index)
+	var alternate_landing := Vector3.INF
+	if not _clear_segment(start, landing, kind):
+		var pad: Node3D = receivers.get(dest)
+		var from_pack_at_wall: bool = source == HAND and (dest == STOCK or (is_instance_valid(pad)
+			and (pad.get_meta(&"outside_camp_payment", false) or PlotReach.plot_distance(pad, actor.global_position) <= PlotReach.NEAR)))
+		# A pack mesh can overhang the palisade while the player stands clear.
+		# Use the displayed payment footprint rather than its origin; a wide
+		# pad must still pass the same body-to-destination collision guard.
+		var centered := Vector3(actor.global_position.x, start.y, actor.global_position.z)
+		if not from_pack_at_wall:
+			_release_flight(kind, unit)
+			return false
+		if not _clear_segment(centered,landing,kind):
+			alternate_landing = _legacy_exterior_landing(pad,centered,landing,kind)
+			if not alternate_landing.is_finite():
+				_release_flight(kind, unit)
+				return false
+		start = centered
 	cooldown = INTERVAL if dest == STOCK else PAYMENT_INTERVAL
 	var duration: = HOPPER_FLIGHT if dest in ["work:wood", "work:stone", "work:meat"] else SEND_TIME
 	_start(unit, kind, source, dest, start, dest_index, duration, start_yaw, amount)
+	if alternate_landing.is_finite(): flights[-1]["landing_override"] = alternate_landing
 	return true
 
 func _start(unit: Node3D, kind: String, source: String, dest: String, start: Vector3, index: int, duration: float, start_yaw: float, amount: = 1, refresh: = true) -> void :
@@ -677,7 +718,7 @@ func advance(delta: float) -> void :
 			else:
 				index = next_pickup_slot[flight.kind]
 			next_pickup_slot[flight.kind] = index + int(flight.units)
-		var dest: = _place(flight.to, flight.kind, index)
+		var dest: Vector3 = flight["landing_override"] if flight.has("landing_override") else _place(flight.to,flight.kind,index)
 		var arc: = 0.2 if flight.to == HAND else 0.4
 		var unit: Node3D = flight.mesh
 		var next: = (flight.start as Vector3).lerp(dest, t) + Vector3.UP * (4.0 * t * (1.0 - t) * arc)

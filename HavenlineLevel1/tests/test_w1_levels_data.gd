@@ -1,6 +1,7 @@
 extends SceneTree
 const Registry = preload("res://levels/level_registry.gd")
 const Inventory = preload("res://field_inventory.gd")
+const Settlement = preload("res://field_settlement.gd")
 const Clock = preload("res://field_raid_director.gd")
 const Materials := ["wood", "stone", "meat", "planks", "blocks"]
 const Bills := [
@@ -71,7 +72,22 @@ func check_recruit_receipts() -> void:
 	for key: String in keys.slice(1):
 		check(resumed.remaining(key) == {"wood": 8} and not resumed.complete(key), "Other recruit remains unpaid: " + key)
 
+func check_level_one_exit() -> void:
+	var level: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/w1_l01.json"))
+	var required := {"rescued":true,"worker_deliveries":1,"processed_wood":1,"served":1}
+	var state := required.keys().map(func(key): return key if required[key] is bool else key + ">0")
+	check(level.exit_requires == {"paid":Settlement.L1_EXIT,"state":state}, "L1 JSON exactly matches the playable exit")
+	check(Settlement.l1_exit(required,Settlement.L1_EXIT), "L1 can finish without drill, tower, owl or stone output")
+	for key: String in required:
+		var pending := required.duplicate()
+		pending[key] = false if required[key] is bool else 0
+		check(not Settlement.l1_exit(pending,Settlement.L1_EXIT), "L1 exit requires " + key)
+	for id: String in Settlement.L1_EXIT:
+		var incomplete := Settlement.L1_EXIT.filter(func(paid): return paid != id)
+		check(not Settlement.l1_exit(required,incomplete), "L1 exit requires paid " + id)
+
 func _initialize() -> void:
+	check_level_one_exit()
 	check_raid_rules()
 	check_recruit_receipts()
 	var canonical: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/world1_l01_l10.json"))

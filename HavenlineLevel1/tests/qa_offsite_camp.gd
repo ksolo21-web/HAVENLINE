@@ -72,8 +72,10 @@ func check_offsite_workshops() -> void:
 		stock(kind,18,"manual")
 	book.collect("offsite-player-sentinel","metal")
 	var pack_before: Dictionary = book.carried.duplicate()
-	raid.condition["gate-east"] = raid.hp("gate-east") - 6
-	var bill: Dictionary = raid.repair_bill("gate-east")
+	var repair_gate: String = game.gates[0].gate_id
+	check(game.gates[0].active, "the resource gate is present before damage")
+	raid.condition[repair_gate] = raid.hp(repair_gate) - 6
+	var bill: Dictionary = raid.repair_bill(repair_gate)
 	var spend_before: Dictionary = raid.spend.duplicate()
 	game.actor.position = FIELD_POINT
 	game.previous_dry_position = FIELD_POINT
@@ -90,7 +92,7 @@ func check_offsite_workshops() -> void:
 		for kind: String in supplied:
 			if journal.hoppers[kind]>hopper_before[kind]: supplied[kind] = true
 			hopper_before[kind] = journal.hoppers[kind]
-		if raid.repair_bill("gate-east").is_empty() and raid.spend.get("wood",0)-spend_before.get("wood",0)==bill.get("wood",0) and raid.spend.get("stone",0)-spend_before.get("stone",0)==bill.get("stone",0):
+		if raid.repair_bill(repair_gate).is_empty() and raid.spend.get("wood",0)-spend_before.get("wood",0)==bill.get("wood",0) and raid.spend.get("stone",0)-spend_before.get("stone",0)==bill.get("stone",0):
 			repaired_once = true
 		if game.persist_blocked or (repaired_once and supplied.wood and supplied.stone and "collect_output" in seen and journal.house_cash>cash_before and journal.product_store.planks>stock_before.planks and journal.product_store.blocks>stock_before.blocks):
 			break

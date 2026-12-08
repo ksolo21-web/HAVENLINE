@@ -33,7 +33,15 @@ var payment_costs: Node3D
 const CounterLayout = preload("res://field_counter.gd")
 
 
-const COURTS: = [Vector4(-5, -4, 5, 4), Vector4(-5.5, -5.5, 7.5, 5), Vector4(-10.50, -9.30, 10, 5.4)]
+const Catalog := preload("res://field_camp_catalog.gd")
+var camp_layout_level := 0
+var camp_fence := PackedVector2Array()
+var polygon_walls: Array[StaticBody3D] = []
+var panel_ranges: Array[Vector2i] = []
+var packed_floor: MeshInstance3D
+var floor_ink := ShaderMaterial.new()
+var locked_plots: Node3D
+var plot_ink := StandardMaterial3D.new()
 const FENCE_DEPTH: = 0.6
 const PALISADE_HEIGHT := 2.10
 const GATE_POST_HEIGHT := 2.20
@@ -44,10 +52,16 @@ const YARD_SHADOW_BOUNDS := Rect2(-14.6, -13.6, 29.2, 25.0)
 const BACKDROP_LOD_BIAS := .6
 var counter_center_x: = CounterLayout.CENTER_X
 var perimeter_stage: = -1
+var wall_query_bounds := PackedVector4Array()
 var wall_revision: = 0
 var palisades: MultiMeshInstance3D
+var palisade_root: Node3D
+var palisade_chunks: Array[MultiMeshInstance3D] = []
+var palisade_shadow_chunks: Array[MultiMeshInstance3D] = []
+# Each authored panel remains indexed by row for reveal/breach updates.
+var panel_draw_slots: Array[Vector2i] = []
+const PALISADE_CHUNK_METRES := 5.2
 var palisade_transforms: Array[Transform3D] = []
-var garage_wall_half: StaticBody3D
 var perimeter_tween: Tween
 var camp_state: = -1
 var palette: = {}
@@ -144,9 +158,18 @@ func install(host: Node3D) -> void :
 	snow_mesh.scale = Vector3(backdrop_width, 1.0, backdrop_width)
 	snow.shader = SNOW
 	snow_mesh.material_override = snow
-	world.camp_built.get_node("CampOnlySurface").hide()
-	for child in world.camp_built.get_children():
-		if "technical-marker" in str(child.name): child.hide()
+	floor_ink.shader = SNOW
+	floor_ink.set_shader_parameter("packed_floor", true)
+	packed_floor = MeshInstance3D.new()
+	packed_floor.material_override = floor_ink
+	packed_floor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	packed_floor.name = "AuthoredCampFloor"
+	world.camp_built.add_child(packed_floor)
+	plot_ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	plot_ink.albedo_color = Color("#a7773a")
+	locked_plots = Node3D.new()
+	locked_plots.name = "LockedExpansionPlots"
+	add_child(locked_plots)
 	install_walls()
 	install_hearth()
 	install_woods.call_deferred()
@@ -183,42 +206,110 @@ func donor_mesh(source: Mesh) -> MeshInstance3D:
 		vis.set_surface_override_material(i, palette[code])
 	return vis
 
-func install_walls() -> void :
-	var template: = donor_mesh(PANEL)
-	var panel_mesh: = PANEL.duplicate() as Mesh
-	for surface in panel_mesh.get_surface_count():
-		panel_mesh.surface_set_material(surface, template.get_active_material(surface))
-	template.free()
-	palisades = MultiMeshInstance3D.new()
-	palisades.name = "SnowboundPalisades"
-	var instances: = MultiMesh.new()
+# A panel keeps its authored four surface colors in a single MultiMesh draw.
+static var batched_panel: ArrayMesh
+static var panel_shadow: ArrayMesh
+
+func _batched_panel_mesh() -> ArrayMesh:
+	if batched_panel: return batched_panel
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var uv := PackedVector2Array()
+	var palette_ids := PackedVector2Array()
+	var triangles := PackedInt32Array()
+	for i in PANEL.get_surface_count():
+		var arrays := PANEL.surface_get_arrays(i)
+		var imported := PANEL.surface_get_material(i)
+		var material_name := imported.resource_name.to_lower()
+		var color_index := ["timber", "timber_dark", "snow", "rope"].find(material_name)
+		var count: int = arrays[Mesh.ARRAY_VERTEX].size()
+		var vertex_base := vertices.size()
+		vertices.append_array(arrays[Mesh.ARRAY_VERTEX])
+		normals.append_array(arrays[Mesh.ARRAY_NORMAL])
+		for j in count:
+			colors.append(arrays[Mesh.ARRAY_COLOR][j] if arrays[Mesh.ARRAY_COLOR] != null else Color.WHITE)
+			uv.append(arrays[Mesh.ARRAY_TEX_UV][j])
+			palette_ids.append(Vector2(maxi(0, color_index), 0.0))
+		if arrays[Mesh.ARRAY_INDEX] == null:
+			for j in count: triangles.append(vertex_base + j)
+		else:
+			for j: int in arrays[Mesh.ARRAY_INDEX]: triangles.append(vertex_base + j)
+	out[Mesh.ARRAY_VERTEX] = vertices
+	out[Mesh.ARRAY_NORMAL] = normals
+	out[Mesh.ARRAY_COLOR] = colors
+	out[Mesh.ARRAY_TEX_UV] = uv
+	out[Mesh.ARRAY_TEX_UV2] = palette_ids
+	out[Mesh.ARRAY_INDEX] = triangles
+	var material := ShaderMaterial.new()
+	material.shader = TIMBER
+	material.set_shader_parameter("vertex_palette", true)
+	material.set_shader_parameter("dark_timber_tint", Color("#af7740"))
+	material.set_shader_parameter("snow_tint", Color("#e8f2f6"))
+	material.set_shader_parameter("rope_tint", Color("#efd0a1"))
+	material.set_shader_parameter("detail_strength", 0.012)
+	material.set_shader_parameter("ground_bounce", 0.43)
+	material.set_shader_parameter("emission_color", Vector3(0.048, 0.033, 0.017))
+	material.set_shader_parameter("reference_grain", GRAIN)
+	# Use the same authored positions, normals, UVs, palette and material.
+	# Keep the full mesh when close; a distant panel can use fewer triangles.
+	var imported := ImporterMesh.new()
+	imported.add_surface(Mesh.PRIMITIVE_TRIANGLES, out, [], {}, material)
+	imported.generate_lods(25.0, 60.0, [])
+	batched_panel = imported.get_mesh()
+	# The visible mesh keeps all donor triangles. A simplified donor
+	# silhouette casts the shadow from the same regional transforms.
+	var shadow_arrays := out.duplicate()
+	var last_lod := imported.get_surface_lod_count(0) - 1
+	if last_lod >= 0:
+		shadow_arrays[Mesh.ARRAY_INDEX] = imported.get_surface_lod_indices(0, last_lod)
+	panel_shadow = ArrayMesh.new()
+	panel_shadow.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, shadow_arrays)
+	return batched_panel
+
+func _make_palisade_chunk() -> MultiMeshInstance3D:
+	var chunk := MultiMeshInstance3D.new()
+	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
-	instances.mesh = panel_mesh
-	palisades.multimesh = instances
-	world.camp_built.add_child(palisades)
-	garage_wall_half = StaticBody3D.new()
-	garage_wall_half.name = "SnowGarageSouthFenceEnd"
-	garage_wall_half.collision_layer = 0
-	world.camp_built.add_child(garage_wall_half)
-	garage_wall_half.add_child(Node3D.new())
-	var garage_wall_shape: = CollisionShape3D.new()
-	garage_wall_shape.shape = BoxShape3D.new()
-	garage_wall_half.add_child(garage_wall_shape)
-	for i in world.layout.walls_xz.size():
-		world.camp_colliders[i].get_child(0).hide()
+	instances.mesh = _batched_panel_mesh()
+	chunk.multimesh = instances
+	chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	palisade_root.add_child(chunk)
+	palisade_chunks.append(chunk)
+	var shadow := MultiMeshInstance3D.new()
+	var shadow_instances := MultiMesh.new()
+	shadow_instances.transform_format = MultiMesh.TRANSFORM_3D
+	shadow_instances.mesh = panel_shadow
+	shadow.multimesh = shadow_instances
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	chunk.add_child(shadow)
+	palisade_shadow_chunks.append(shadow)
+	return chunk
+
+
+func install_walls() -> void :
+	palisade_root = Node3D.new()
+	palisade_root.name = "SnowboundPalisades"
+	world.camp_built.add_child(palisade_root)
+	palisades = _make_palisade_chunk()
+	var civilian := preload("res://technical_gate.gd").new()
+	world.camp_built.add_child(civilian)
+	civilian.rotation.y = -PI * 0.5
+	civilian.build("gate-west-civilian", 2.12)
+	world.gates.append(civilian)
 	for gate in world.gates:
 		gate.hinge_moved.connect( func(_angle: float): wall_revision += 1)
 		for i in 2:
 			var leaf: AnimatableBody3D = gate._leaf_bodies[i]
-			for child in leaf.get_children():
-				if child is MeshInstance3D: child.hide()
 			var vis: = donor_mesh(DOOR)
 			leaf.add_child(vis)
 			gate_art.append(vis)
 			var leaf_y: float = gate.LEAF_HEIGHT / DOOR.get_aabb().end.y
 			vis.position.y = - gate.LEAF_HEIGHT * 0.5
 			vis.scale.y = leaf_y
-			vis.scale.x = (2.0 * gate.HALF_SPAN - gate.LEAF_LENGTH - 0.01) / 1.124
+			vis.scale.x = (2.0 * gate.half_span - gate.leaf_length - 0.01) / 1.124
 			var sign_x: = -1 if i == 0 else 1
 			var hinge: = donor_mesh(HINGE)
 			leaf.add_child(hinge)
@@ -235,22 +326,56 @@ func install_walls() -> void :
 				leaf.add_child(bolt)
 				gate_art.append(bolt)
 				bolt.scale.y = leaf_y
-				bolt.position = Vector3(gate.LEAF_LENGTH * 0.5, - gate.LEAF_HEIGHT * 0.5, 0.0)
+				bolt.position = Vector3(gate.leaf_length * 0.5, - gate.LEAF_HEIGHT * 0.5, 0.0)
 				gate.hinge_moved.connect( func(angle: float):
-					bolt.position.x = gate.LEAF_LENGTH * 0.5 - 0.34 * clampf(angle / 0.18, 0.0, 1.0))
+					bolt.position.x = gate.leaf_length * 0.5 - 0.34 * clampf(angle / 0.18, 0.0, 1.0))
 
 			var post: = donor_mesh(POST)
 			gate.add_child(post)
 			gate_art.append(post)
-			post.position = Vector3(sign_x * (gate.HALF_SPAN + 0.15), - 0.045, 0)
+			post.position = Vector3(sign_x * (gate.half_span + 0.15), - 0.045, 0)
 			post.scale.y = (GATE_POST_HEIGHT - post.position.y) / POST.get_aabb().end.y
 	set_perimeter(0, false)
 
-func is_inside_camp(pos: Vector3) -> bool:
-	if perimeter_stage < 1: return false
-	var r: Vector4 = COURTS[perimeter_stage - 1]
-	return pos.x >= r.x and pos.x <= r.z and pos.z >= r.y and pos.z <= r.w
+func camp_plan() -> Dictionary:
+	return Catalog.plan(maxi(1, camp_layout_level))
 
+func south_gate_z() -> float:
+	return float(camp_plan().south_gate_z)
+
+func wood_a_position() -> Vector2:
+	return Catalog.point(camp_plan().wood_a)
+
+func is_inside_camp(pos: Vector3) -> bool:
+	return perimeter_stage > 0 and Catalog.inside(camp_fence, Vector2(pos.x, pos.z))
+
+func wall_rows(group: String) -> Array[int]:
+	var indices: Array[int] = []
+	for i in world.layout.walls_xz.size():
+		if world.layout.walls_xz[i][5] == group:
+			indices.append(i)
+	return indices
+
+func wall_is_breached(index: int) -> bool:
+	return world.encounters.is_structure_down(world.layout.walls_xz[index][5])
+
+func wall_local(index: int, at: Vector2) -> Vector2:
+	var row: Array = world.layout.walls_xz[index]
+	return (at - Vector2(row[0], row[1])).rotated(row[4])
+
+func set_wall_breached(index: int, broken: bool) -> void:
+	var body := polygon_walls[index]
+	var layer := 0 if broken or perimeter_stage < 1 else 1
+	if body.collision_layer != layer:
+		body.collision_layer = layer
+		wall_revision += 1
+	for i in panel_ranges[index].x:
+		var panel_index := panel_ranges[index].y + i
+		var draw_slot := panel_draw_slots[panel_index]
+		var transform := palisade_transforms[panel_index]
+		transform.origin.y = -16.0 if broken else 0.0
+		palisade_chunks[draw_slot.x].multimesh.set_instance_transform(draw_slot.y, transform)
+		palisade_shadow_chunks[draw_slot.x].multimesh.set_instance_transform(draw_slot.y, transform)
 
 
 func travel_clear(from: Vector3, to: Vector3, radius: = 0.0) -> bool:
@@ -259,25 +384,31 @@ func travel_clear(from: Vector3, to: Vector3, radius: = 0.0) -> bool:
 	radius = maxf(0.0, radius)
 	if world.river and not world.river.travel_clear(a, b, radius): return false
 	if perimeter_stage < 1: return true
+	# Conservative broad phase only. The old exact local slab test below
+	# still decides every candidate, including contacts on an end or corner.
+	var inflation := radius * sqrt(2.) + .0001
+	var query := Vector4(minf(a.x,b.x)-inflation, minf(a.y,b.y)-inflation,
+		maxf(a.x,b.x)+inflation, maxf(a.y,b.y)+inflation)
 	for i in world.layout.walls_xz.size():
-		if world.encounters.has_method("wall_breached") and world.encounters.wall_breached(i): continue
+		var bounds := wall_query_bounds[i]
+		if query.z < bounds.x or query.x > bounds.z or query.w < bounds.y or query.y > bounds.w: continue
+		if wall_is_breached(i): continue
 		var row: Array = world.layout.walls_xz[i]
-		var center: = Vector2(row[0], row[1])
-		var half: = Vector2(float(row[2]), float(row[3])) * 0.5
-		if _intersects_box(a, b, center - half - Vector2.ONE * radius, center + half + Vector2.ONE * radius):
+		var half := Vector2(row[2], row[3]) * 0.5 + Vector2.ONE * radius
+		if _intersects_box(wall_local(i, a), wall_local(i, b), -half, half):
 			return false
 	for gate in world.gates:
-		if gate.get("breached") == true: continue
+		if not gate.active or gate.breached: continue
 		var local_a: Vector3 = gate.to_local(from)
 		var local_b: Vector3 = gate.to_local(to)
 		var u: = Vector2(local_a.x, local_a.z)
 		var v: = Vector2(local_b.x, local_b.z)
 		var limit: float = radius + gate.LEAF_DEPTH * 0.5
-		if not _intersects_box(u, v, Vector2( - gate.HALF_SPAN, - gate.LEAF_LENGTH) - Vector2.ONE * limit, Vector2(gate.HALF_SPAN, gate.LEAF_LENGTH) + Vector2.ONE * limit):
+		if not _intersects_box(u, v, Vector2( - gate.half_span, - gate.leaf_length) - Vector2.ONE * limit, Vector2(gate.half_span, gate.leaf_length) + Vector2.ONE * limit):
 			continue
 		for side: float in [-1.0, 1.0]:
-			var hinge: = Vector2(side * gate.HALF_SPAN, 0.0)
-			var tip: = hinge + Vector2( - side * cos(gate.angle), - gate.swing_direction * sin(gate.angle)) * float(gate.LEAF_LENGTH)
+			var hinge: = Vector2(side * gate.half_span, 0.0)
+			var tip: = hinge + Vector2( - side * cos(gate.angle), - gate.swing_direction * sin(gate.angle)) * float(gate.leaf_length)
 			if u.is_equal_approx(v):
 				if u.distance_squared_to(Geometry2D.get_closest_point_to_segment(u, hinge, tip)) <= limit * limit: return false
 			else:
@@ -291,22 +422,22 @@ func travel_clear(from: Vector3, to: Vector3, radius: = 0.0) -> bool:
 func orbit_planes(feet: Vector3, reach: float) -> PackedVector3Array:
 	var planes: = PackedVector3Array()
 	if perimeter_stage < 1: return planes
-	var rect: Vector4 = COURTS[perimeter_stage - 1]
-	if feet.x < rect.x - reach or feet.x > rect.z + reach or feet.z < rect.y - reach or feet.z > rect.w + reach: return planes
-	var p: = Vector2(feet.x, feet.z)
+	var p := Vector2(feet.x, feet.z)
+	if not Catalog.bounds(camp_fence).grow(reach).has_point(p): return planes
 	for i in world.layout.walls_xz.size():
-		if world.encounters.has_method("wall_breached") and world.encounters.wall_breached(i): continue
+		if wall_is_breached(i): continue
 		var row: Array = world.layout.walls_xz[i]
-		var center: = Vector2(row[0], row[1])
-		var half: = Vector2(row[2], row[3]) * 0.5
-		_add_orbit_plane(planes, p, p.clamp(center - half, center + half), 0.0, reach)
+		var center := Vector2(row[0], row[1])
+		var half := Vector2(row[2], row[3]) * 0.5
+		var local := wall_local(i, p).clamp(-half, half)
+		_add_orbit_plane(planes, p, center + local.rotated(-float(row[4])), 0.0, reach)
 	for gate in world.gates:
-		if gate.get("breached") == true: continue
+		if not gate.active or gate.breached: continue
 		var local: Vector3 = gate.to_local(feet)
-		if absf(local.x) > reach + gate.HALF_SPAN or absf(local.z) > reach + gate.LEAF_LENGTH: continue
+		if absf(local.x) > reach + gate.half_span or absf(local.z) > reach + gate.leaf_length: continue
 		for side: float in [-1.0, 1.0]:
-			var hinge: = Vector2(side * gate.HALF_SPAN, 0.0)
-			var tip: = hinge + Vector2( - side * cos(gate.angle), - gate.swing_direction * sin(gate.angle)) * float(gate.LEAF_LENGTH)
+			var hinge: = Vector2(side * gate.half_span, 0.0)
+			var tip: = hinge + Vector2( - side * cos(gate.angle), - gate.swing_direction * sin(gate.angle)) * float(gate.leaf_length)
 			var point: = Geometry2D.get_closest_point_to_segment(Vector2(local.x, local.z), hinge, tip)
 			var nearest: Vector3 = gate.to_global(Vector3(point.x, 0, point.y))
 			_add_orbit_plane(planes, p, Vector2(nearest.x, nearest.z), gate.LEAF_DEPTH * 0.5, reach)
@@ -342,31 +473,46 @@ func _intersects_box(a: Vector2, b: Vector2, low: Vector2, high: Vector2) -> boo
 
 func occupies_camp_ground(pos: Vector3, crown_radius: = 0.17) -> bool:
 	if perimeter_stage < 1: return false
-	var r: Vector4 = COURTS[perimeter_stage - 1]
-	var p: = Vector2(pos.x, pos.z)
-	if perimeter_stage == 3:
-		var queue: = Rect2(Vector2(counter_center_x - 1.25, r.y - 8.25), Vector2(4.79, 8.25)).grow(crown_radius)
-		if queue.has_point(p): return true
-	var nearest: = p.clamp(Vector2(r.x, r.y), Vector2(r.z, r.w))
-	if p.distance_to(nearest) <= crown_radius + 0.19: return true
+	var p := Vector2(pos.x, pos.z)
+	if Catalog.inside(camp_fence, p) or p.distance_to(Catalog.nearest_edge(camp_fence, p)) <= crown_radius + 0.19:
+		return true
+	for outline: Array in camp_plan().apron:
+		var poly := Catalog.polygon(outline)
+		if Catalog.inside(poly, p) or p.distance_to(Catalog.nearest_edge(poly, p)) <= crown_radius + 0.19:
+			return true
 	for gate in world.gates:
 		var at: Vector3 = gate.to_local(pos)
-		if absf(at.x) < gate.HALF_SPAN + crown_radius and absf(at.z) < 2.15 + crown_radius: return true
+		if gate.active and absf(at.x) < gate.half_span + crown_radius and absf(at.z) < 2.15 + crown_radius: return true
 	return false
+
+func _fall_clears_fence(start: Vector2, direction: Vector3, height: float, padding: float) -> bool:
+	var endpoint := start + Vector2(direction.x, direction.z) * height
+	for i in camp_fence.size():
+		var a := camp_fence[i]
+		var b := camp_fence[(i + 1) % camp_fence.size()]
+		var closest := Geometry2D.get_closest_points_between_segments(start, endpoint, a, b)
+		if closest[0].distance_to(closest[1]) <= padding: return false
+	return true
 
 func tree_fall_direction(at: Vector3, wanted: Vector3, height: float, radius: float) -> Vector3:
 	if perimeter_stage < 1: return wanted
-	var r: Vector4 = COURTS[perimeter_stage - 1]
-	var p: = Vector2(at.x, at.z)
-	var normal: = p - p.clamp(Vector2(r.x, r.y), Vector2(r.z, r.w))
-	if normal.is_zero_approx(): return wanted
-	var ray: = Vector2(wanted.x, wanted.z) * height
-	var margin: = Vector2.ONE * (radius + 0.19)
-	if not _intersects_box(p, p + ray, Vector2(r.x, r.y) - margin, Vector2(r.z, r.w) + margin): return wanted
+	var p := Vector2(at.x, at.z)
+	var normal := p - Catalog.nearest_edge(camp_fence, p)
+	if normal.is_zero_approx() or Catalog.inside(camp_fence, p): return wanted
+	var padding := radius + 0.19
+	if _fall_clears_fence(p, wanted, height, padding): return wanted
 	var outward := Vector3(normal.x, 0, normal.y).normalized()
 	# When the cut runs along the fence, steer diagonally out of camp so the
 	# enlarged crown clears the yard without sweeping back over the cutter.
-	return (outward + wanted.slide(outward)).normalized() if wanted.dot(outward) >= 0.0 else outward
+	var preferred := (outward + wanted.slide(outward)).normalized() if wanted.dot(outward) >= 0.0 else outward
+	if _fall_clears_fence(p, preferred, height, padding): return preferred
+	# By a notch, the preferred exit can sweep into another edge. Find the
+	# closest clear bearing around the outward normal of the rooted tree.
+	for step in range(1, 9):
+		for side in [-1.0, 1.0]:
+			var alternate := preferred.rotated(Vector3.UP, step * side * PI / 12.0)
+			if _fall_clears_fence(p, alternate, height, padding): return alternate
+	return preferred
 
 func safe_drop_origin(p: Vector3, radius: float) -> Vector3:
 	if world.river: p = world.river.safe_feet(p, radius)
@@ -393,110 +539,266 @@ func clip_travel(from: Vector3, to: Vector3, radius: float) -> Vector3:
 	stop.y = to.y
 	return stop
 
-func set_perimeter(stage: int, animate: bool, refresh_wall: = false) -> void :
-	stage = clampi(stage, 0, COURTS.size())
-	if stage == perimeter_stage and not refresh_wall: return
-	var previous: = perimeter_stage
-	perimeter_stage = stage
-	wall_revision += 1
-	var r: Vector4 = COURTS[maxi(0, stage - 1)]
+func _edge_group(center: Vector2, outward: Vector2) -> String:
+	if absf(outward.x) > absf(outward.y):
+		if outward.x < 0.0: return "fence-west"
+		return "fence-east-north" if center.y < 0.0 else "fence-east-south"
+	if outward.y < 0.0: return "fence-north"
+	return "fence-south-west" if center.x < 0.0 else "fence-south-east"
 
+func garage_fence_exit() -> Vector2:
+	var x: float = world.snow_truck.GARAGE_X
+	var bounds := Catalog.bounds(camp_fence)
+	var north := Vector2(x, bounds.position.y - 1.0)
+	var south := Vector2(x, bounds.end.y + 1.0)
+	var exit_at := Vector2(x, -INF)
+	for i in camp_fence.size():
+		var hit: Variant = Geometry2D.segment_intersects_segment(north, south, camp_fence[i], camp_fence[(i + 1) % camp_fence.size()])
+		if hit is Vector2 and hit.y > exit_at.y:
+			exit_at = hit
+	return exit_at
 
-	var gap: = float(world.gates[0].HALF_SPAN)
-	var rows: = [
-		[(r.x - gap) * 0.5, r.w, - gap - r.x, FENCE_DEPTH], [(gap + r.z) * 0.5, r.w, r.z - gap, FENCE_DEPTH], 
-		[r.z, (r.y - gap) * 0.5, FENCE_DEPTH, - gap - r.y], [r.z, (gap + r.w) * 0.5, FENCE_DEPTH, r.w - gap], 
-		[(r.x + r.z) * 0.5, r.y, r.z - r.x, FENCE_DEPTH], [r.x, (r.y + r.w) * 0.5, FENCE_DEPTH, r.w - r.y]
-	]
-	garage_wall_half.collision_layer = 0
-	if stage == 3 and world.inventory.complete("snow_garage"):
-		var left: float = world.snow_truck.GARAGE_X - world.snow_truck.HALF_DOOR
-		var right: float = world.snow_truck.GARAGE_X + world.snow_truck.HALF_DOOR
-		rows[1] = [(gap + left) * 0.5, r.w, left - gap, FENCE_DEPTH]
-		rows.append([(right + r.z) * 0.5, r.w, r.z - right, FENCE_DEPTH])
-	world.layout.camp_rect_xz = [r.x, r.y, r.z, r.w]
-	world.layout.walls_xz = rows
-	world.layout.gates[0].center_xz = [0.0, r.w]
-	world.layout.gates[1].center_xz = [r.z, 0.0]
+func _wall_runs(gaps: Array[Vector2], garage_exit: Vector2) -> Array:
+	var rows: Array = []
+	for i in camp_fence.size():
+		var a := camp_fence[i]
+		var b := camp_fence[(i + 1) % camp_fence.size()]
+		var midpoint := a.lerp(b, 0.5)
+		var direction := (b - a).normalized()
+		var outward := direction.orthogonal()
+		if Catalog.inside(camp_fence, midpoint + outward * 0.1): outward = -outward
+		var length := a.distance_to(b)
+		var openings: Array[Vector2] = []
+		for gap in gaps:
+			var nearest := Geometry2D.get_closest_point_to_segment(gap, a, b)
+			if not nearest.is_equal_approx(gap): continue
+			var center := a.distance_to(gap)
+			var pitch := float(Catalog.data.door_clear) * 0.5
+			openings.append(Vector2(center - pitch, center + pitch))
+		if garage_exit.is_finite() and Geometry2D.get_closest_point_to_segment(garage_exit, a, b).is_equal_approx(garage_exit):
+			var center := a.distance_to(garage_exit)
+			var half_door: float = world.snow_truck.HALF_DOOR
+			openings.append(Vector2(center - half_door, center + half_door))
+		openings.sort_custom(func(first: Vector2, second: Vector2) -> bool: return first.x < second.x)
+		openings.append(Vector2(length, length))
+		var start := 0.0
+		for opening in openings:
+			var end := minf(opening.x, length)
+			var span := end - start
+			if span > 0.001:
+				var center := a + direction * (start + end) * 0.5
+				rows.append([center.x, center.y, span, FENCE_DEPTH, -direction.angle(), _edge_group(center, outward)])
+			start = maxf(start, opening.y)
+	return rows
+
+func _rebuild_walls(rows: Array) -> void:
 	var transforms: Array[Transform3D] = []
+	panel_ranges.clear()
+	for i in rows.size():
+		if i == polygon_walls.size():
+			var body := StaticBody3D.new()
+			# Keep the wall layer for actor movement/direct queries. An immobile
+			# wall never scans for other bodies, including adjacent wall boxes.
+			body.collision_mask = 0
+			var shape := CollisionShape3D.new()
+			shape.shape = BoxShape3D.new()
+			body.add_child(shape)
+			world.camp_built.add_child(body)
+			polygon_walls.append(body)
+		var row: Array = rows[i]
+		var body := polygon_walls[i]
+		body.position = Vector3(row[0], PALISADE_HEIGHT * 0.5, row[1])
+		body.rotation.y = row[4]
+		(body.get_child(0).shape as BoxShape3D).size = Vector3(row[2], PALISADE_HEIGHT, row[3])
+		var count := maxi(1, roundi(float(row[2]) / 2.6))
+		panel_ranges.append(Vector2i(count, transforms.size()))
+		for j in count:
+			var axis := Basis(Vector3.UP, row[4])
+			var center := body.position + axis.x * (float(row[2]) * ((j + 0.5) / count - 0.5))
+			axis.x *= float(row[2]) / (count * 2.6)
+			axis.y *= PALISADE_HEIGHT / PANEL.get_aabb().end.y
+			center.y = 0.0
+			transforms.append(Transform3D(axis, center))
+	for i in range(rows.size(), polygon_walls.size()):
+		polygon_walls[i].collision_layer = 0
+	palisade_transforms = transforms
+	_refresh_palisade_chunks()
+	for i in rows.size():
+		set_wall_breached(i, wall_is_breached(i))
+
+
+func _refresh_palisade_chunks() -> void:
+	# One MultiMesh has one aggregate culling box. Keep the authored panels
+	# and single material, but bound each batch tightly so an off-camera wing
+	# isn't drawn (and needn't all be submitted for shadow culling).
+	var bucket_by_cell: Dictionary = {}
+	var indices: Array[PackedInt32Array] = []
+	panel_draw_slots.resize(palisade_transforms.size())
+	for i in palisade_transforms.size():
+		var p := palisade_transforms[i].origin
+		var cell := Vector2i(floori(p.x / PALISADE_CHUNK_METRES), floori(p.z / PALISADE_CHUNK_METRES))
+		if not bucket_by_cell.has(cell):
+			bucket_by_cell[cell] = indices.size()
+			indices.append(PackedInt32Array())
+		var bucket: int = bucket_by_cell[cell]
+		var row := indices[bucket]
+		panel_draw_slots[i] = Vector2i(bucket, row.size())
+		row.append(i)
+		indices[bucket] = row
+	for i in indices.size():
+		var chunk := palisade_chunks[i] if i < palisade_chunks.size() else _make_palisade_chunk()
+		var row := indices[i]
+		var shadow := palisade_shadow_chunks[i].multimesh
+		chunk.multimesh.instance_count = row.size()
+		shadow.instance_count = row.size()
+		for j in row.size():
+			chunk.multimesh.set_instance_transform(j, palisade_transforms[row[j]])
+			shadow.set_instance_transform(j, palisade_transforms[row[j]])
+		chunk.show()
+	for i in range(indices.size(), palisade_chunks.size()):
+		palisade_chunks[i].multimesh.instance_count = 0
+		palisade_shadow_chunks[i].multimesh.instance_count = 0
+		palisade_chunks[i].hide()
+
+func _floor_mesh(outlines: Array[PackedVector2Array]) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for outline in outlines:
+		var indices := Geometry2D.triangulate_polygon(outline)
+		for i in indices:
+			var vertex := outline[i]
+			surface.set_normal(Vector3.UP)
+			surface.add_vertex(Vector3(vertex.x, 0.008, vertex.y))
+	return surface.commit() if not outlines.is_empty() else null
+
+func _sync_locked_plots(plan: Dictionary) -> void:
+	for child in locked_plots.get_children():
+		locked_plots.remove_child(child)
+		child.queue_free()
+	if plan.locked.is_empty(): return
+	var lines := ImmediateMesh.new()
+	lines.surface_begin(Mesh.PRIMITIVE_LINES, plot_ink)
+	var drawn := false
+	for plot: Dictionary in plan.locked:
+		var outline := Catalog.polygon(plot.verts)
+		var outside := Geometry2D.clip_polygons(outline, camp_fence)
+		if outside.is_empty(): continue
+		drawn = true
+		for loop: PackedVector2Array in outside:
+			for i in loop.size():
+				var a := loop[i]
+				var b := loop[(i + 1) % loop.size()]
+				lines.surface_add_vertex(Vector3(a.x, 0.023, a.y))
+				lines.surface_add_vertex(Vector3(b.x, 0.023, b.y))
+		var plot_center := Catalog.bounds(outside[0]).get_center()
+		var label := Label3D.new()
+		label.name = plot.id
+		label.text = "🔒 %s\n%s" % [plot.title, Catalog.LOCKED_COPY]
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.font_size = 28
+		label.pixel_size = 0.008
+		label.outline_size = 5
+		label.modulate = Color("#f8e6c4")
+		locked_plots.add_child(label)
+		label.position = Vector3(plot_center.x, 1.05 if plot.id == "crew_alcove" else 0.38, plot_center.y)
+	if drawn:
+		lines.surface_end()
+		var overlay := MeshInstance3D.new()
+		overlay.mesh = lines
+		overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		locked_plots.add_child(overlay)
+
+# Starter trunk offset from wood-a in the registered opening layout.
+const STARTER_TRUNK_SETBACK_M := 2.066831
+
+func _move_harvest(plan: Dictionary) -> void:
+	var wood := Catalog.point(plan.wood_a)
+	if is_instance_valid(world.resource_tree):
+		# Keep the harvest target at its authored offset as the yard grows.
+		world.resource_tree.position = Vector3(wood.x, world.resource_tree.position.y, wood.y + STARTER_TRUNK_SETBACK_M)
+	if is_instance_valid(world.survivor):
+		world.survivor.update_harvest_sites(wood)
+	for tree: Node3D in world.trees:
+		if tree.has_meta(&"camp_harvest_home") and tree.phase != "falling":
+			tree.position.z = float(tree.get_meta(&"camp_harvest_home")) + wood.y - 7.30
+		if tree.phase == "falling" and not tree.is_queued_for_deletion():
+			var size: Vector2 = tree.visual_dimensions()
+			tree.fall_direction = tree_fall_direction(tree.position, tree.fall_direction, size.y, size.x)
+			var fraction: float = tree.falling_clock / tree.FALL_SECONDS
+			tree._pose(tree.FALL_MAX * fraction * fraction)
+
+func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
+	var level := Catalog.extent_level(world.inventory)
+	if stage == perimeter_stage and level == camp_layout_level and not refresh_wall: return
+	var previous := perimeter_stage
+	var grew := level > camp_layout_level or stage > previous
+	perimeter_stage = stage
+	camp_layout_level = level
+	wall_revision += 1
+	var plan := camp_plan()
+	camp_fence = Catalog.polygon(plan.fence)
+	var r := Catalog.bounds(camp_fence)
+	# Legacy broad-phase readers may use this box. Occupancy uses camp_fence.
+	world.layout.camp_rect_xz = [r.position.x, r.position.y, r.end.x, r.end.y]
+	var gaps: Array[Vector2] = []
+	for gate in world.gates:
+		var at := Catalog.gate_position(plan, gate.gate_id)
+		var available: bool = at.is_finite() and (gate.gate_id != "gate-east" or level >= 11)
+		gate.set_earned(stage > 0 and available)
+		if not available: continue
+		gaps.append(at)
+		gate.position = Vector3(at.x, 0.0, at.y)
+		if gate.gate_id == "gate-south":
+			var side_x := float(Catalog.data.door_clear) * 0.5
+			gate.exterior_return_depth = 0.0
+			for vertex in camp_fence:
+				if is_equal_approx(absf(vertex.x), side_x):
+					gate.exterior_return_depth = maxf(gate.exterior_return_depth, vertex.y - at.y)
+
+	var garage_exit := Vector2.INF
+	if stage > 0 and world.snow_truck.initialized and world.inventory.complete("snow_garage"):
+		garage_exit = garage_fence_exit()
+	var rows := _wall_runs(gaps, garage_exit)
+	world.layout.walls_xz = rows
+	wall_query_bounds.resize(rows.size())
 	for i in rows.size():
 		var row: Array = rows[i]
-		var body: StaticBody3D = world.camp_colliders[i] if i < 6 else garage_wall_half
-		body.position = Vector3(row[0], PALISADE_HEIGHT * 0.5, row[1])
-		body.collision_layer = 1 if stage > 0 else 0
-		var collider: CollisionShape3D = body.get_child(1)
-		(collider.shape as BoxShape3D).size = Vector3(row[2], PALISADE_HEIGHT, row[3])
-		var along_x: = float(row[2]) > float(row[3])
-		var length: = maxf(row[2], row[3])
-
-
-		var spans: = [Vector2( - length * 0.5, length * 0.5)]
-		if i == 4 and stage == 3:
-			var dock_offset: = counter_center_x - float(row[0])
-			spans = [Vector2( - length * 0.5, dock_offset - CounterLayout.HALF_BAY), Vector2(dock_offset + CounterLayout.HALF_BAY, length * 0.5)]
-		for span: Vector2 in spans:
-			var width: = span.y - span.x
-			var count: = maxi(1, roundi(width / 2.6))
-			for j in count:
-				var offset: = span.x + width * (j + 0.5) / count
-				var center: = Vector3(row[0] + (offset if along_x else 0.0), 0.0, row[1] + (0.0 if along_x else offset))
-				var angle: = 0.0
-				if i in [2, 3]: angle = PI * 0.5
-				elif i == 4: angle = PI
-				elif i == 5: angle = - PI * 0.5
-				var axes: = Basis(Vector3.UP, angle)
-				axes.x *= width / (count * 2.6)
-				axes.y *= PALISADE_HEIGHT / PANEL.get_aabb().end.y
-				transforms.append(Transform3D(axes, center))
-	palisade_transforms = transforms
-	var instances: = palisades.multimesh
-	instances.instance_count = transforms.size()
-	for i in transforms.size(): instances.set_instance_transform(i, transforms[i])
-	palisades.visible = stage > 0
-	for i in world.gates.size():
-		var gate = world.gates[i]
-		gate.position = world.point(world.layout.gates[i].center_xz)
-		gate.set_earned(stage > 0)
-	var half_size: = Vector2((r.z - r.x) * 0.5, (r.w - r.y) * 0.5)
-	var center: = Vector2((r.x + r.z) * 0.5, (r.y + r.w) * 0.5)
-	if perimeter_tween: perimeter_tween.kill()
-	if animate and previous > 0 and stage > previous:
-		perimeter_tween = create_tween().set_parallel(true)
-		perimeter_tween.tween_method( func(v: Vector2): snow.set_shader_parameter("half_court", v), snow.get_shader_parameter("half_court"), half_size, 0.46)
-		perimeter_tween.tween_method( func(v: Vector2): snow.set_shader_parameter("court_center", v), snow.get_shader_parameter("court_center"), center, 0.46)
-		palisades.scale.y = 0.12
-		perimeter_tween.tween_property(palisades, "scale:y", 1.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	else:
-		palisades.scale.y = 1.0
-		snow.set_shader_parameter("half_court", half_size)
-		snow.set_shader_parameter("court_center", center)
+		var center := Vector2(row[0], row[1])
+		var half := Vector2(row[2], row[3]) * .5
+		var c := absf(cos(row[4]))
+		var s := absf(sin(row[4]))
+		var pad := Vector2(c * half.x + s * half.y, s * half.x + c * half.y)
+		wall_query_bounds[i] = Vector4(center.x-pad.x, center.y-pad.y, center.x+pad.x, center.y+pad.y)
+	_rebuild_walls(rows)
+	palisade_root.visible = stage > 0
+	var outlines: Array[PackedVector2Array] = [camp_fence]
+	for outline: Array in plan.apron:
+		outlines.append(Catalog.polygon(outline))
+	packed_floor.mesh = _floor_mesh(outlines)
+	packed_floor.visible = stage > 0
+	_sync_locked_plots(plan)
+	_move_harvest(plan)
 	if world.forest and not world.forest.records.is_empty():
+		world.forest.shift_south_rows(wood_a_position().y - 7.30)
 		world.forest.refresh_camp(animate)
 	if stage > 0:
-
-
-		if world.resource_tree:
-			var starter: Node3D = world.resource_tree
-			var size: Vector2 = starter.visual_dimensions()
-			var radius: float = size.x + 0.18 * size.y
-			if occupies_camp_ground(starter.position, radius):
-				starter.position.z = maxf(starter.position.z, r.w + radius + 0.35)
-				starter.position.x = minf(starter.position.x, - world.gates[0].HALF_SPAN - radius - 0.22)
-		for tree: Node3D in world.trees:
-			if tree.phase == "falling" and not tree.is_queued_for_deletion():
-				var size: Vector2 = tree.visual_dimensions()
-				tree.fall_direction = tree_fall_direction(tree.position, tree.fall_direction, size.y, size.x)
-				var fraction: float = tree.falling_clock / tree.FALL_SECONDS
-				tree._pose(tree.FALL_MAX * fraction * fraction)
 		for drop: Dictionary in world.drops.values():
 			var radius: float = world.loose_clearance(drop.kind)
-			var start: = safe_drop_origin(drop.from, radius)
+			var start := safe_drop_origin(drop.from, radius)
 			drop.from = start
 			drop.at = clip_travel(start, drop.at, radius)
+	if perimeter_tween: perimeter_tween.kill()
+	if animate and previous > 0 and grew:
+		perimeter_tween = create_tween()
+		palisade_root.scale.y = 0.12
+		perimeter_tween.tween_property(palisade_root, "scale:y", 1.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		palisade_root.scale.y = 1.0
 	perimeter_changed.emit()
 
+
 func install_hearth() -> void :
-	var base: Node3D = world.camp_built.get_node("CenteredHearth_StudioTrialOnly")
+	var base: Node3D = world.camp_built.get_node("CenteredHearth")
 	for child in base.get_children():
 		if not child is StaticBody3D: child.hide()
 	const HEARTH_SCALE: = 0.76
@@ -552,7 +854,18 @@ func _bank_snow_fill() -> ImageTexture:
 		bank_snow_fill = ImageTexture.create_from_image(image)
 	return bank_snow_fill
 
-func canopy_ink(material: Material) -> Material:
+static func _is_pbr_pine(material: Material) -> bool:
+	if material == null: return false
+	var path := material.resource_path
+	return material.has_meta(&"havenline_pbr_pine") or (
+		path.begins_with("res://assets/reference_forest/")
+		and ("bank_pine_" in path or "/pine_" in path or "forester_work_pine" in path))
+
+func canopy_ink(material: Material, imported_material: Material = null) -> Material:
+	# The graphics preset may have cloned a material and cleared its path.
+	# Its originating mesh surface still identifies the authored PBR asset.
+	if _is_pbr_pine(material) or _is_pbr_pine(imported_material):
+		return material
 	if not material is BaseMaterial3D or material.has_meta(&"snow_pine_tinted") or material.resource_name.to_lower() not in ["crown", "lip"]:
 		return material
 	if not canopy_materials.has(material):
@@ -644,7 +957,7 @@ func tint_canopy(node: Node3D) -> void :
 	for part in parts:
 		for i in part.mesh.get_surface_count():
 			var material: = part.get_active_material(i)
-			var shaded: = canopy_ink(material)
+			var shaded := canopy_ink(material, part.mesh.surface_get_material(i))
 			if material != shaded: part.set_surface_override_material(i, shaded)
 
 func install_woods() -> void :
@@ -1061,9 +1374,9 @@ func set_built(built: bool, animate: = true) -> void :
 		ignition.set_shader_parameter("heat", 0.0)
 		reveal_tween.tween_method( func(t: float): ignition.set_shader_parameter("heat", t), 0.0, 1.0, 0.06).set_delay(0.035)
 		reveal_tween.tween_method( func(t: float): ignition.set_shader_parameter("heat", t), 1.0, 0.0, 0.33).set_delay(0.18)
-		reveal_tween.tween_method( func(t: float): snow.set_shader_parameter("reveal", t), 0.0, 1.0, 0.34).set_delay(0.075)
-		palisades.position.y = -1.55
-		reveal_tween.tween_property(palisades, "position:y", 0.0, 0.23).set_delay(0.23).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		reveal_tween.tween_method( func(t: float): floor_ink.set_shader_parameter("reveal", t), 0.0, 1.0, 0.34).set_delay(0.075)
+		palisade_root.position.y = -1.55
+		reveal_tween.tween_property(palisade_root, "position:y", 0.0, 0.23).set_delay(0.23).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		for mesh in gate_art:
 			var y: = mesh.position.y
 			mesh.position.y = y - 1.55
@@ -1071,7 +1384,7 @@ func set_built(built: bool, animate: = true) -> void :
 		reveal_tween.chain().tween_callback(_clear_ignition)
 	else:
 		_clear_ignition()
-		snow.set_shader_parameter("reveal", 1.0 if built else 0.0)
+		floor_ink.set_shader_parameter("reveal", 1.0 if built else 0.0)
 
 func _clear_ignition() -> void :
 	for mesh in hearth_stones:

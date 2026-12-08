@@ -3,15 +3,21 @@ extends RefCounted
 
 const STEP:= 0.14
 const Gauge = preload("res://field_conveyor_gauge.gd")
+const Fittings = preload("res://field_conveyor_fittings.gd")
 const SOLE:= 0.31
+# Match start validation to route validation, or a sub-millimetre
+# correction at the hearth repeatedly invalidates the chosen waypoint.
+const WAYPOINT_BODY_RADIUS := 0.332
 const Walk = preload("res://field_conveyor_crossings.gd")
 var world
 var grid:= AStarGrid2D.new()
 var boundary:= Rect2()
 var rail_segments: Array = []
 var rail_cells: Dictionary = {}
+var indexed_rails: Dictionary = {}
 var buildings: Array[Rect2] = []
 var fence_panels: Array[Rect2] = []
+var fence_cells: Dictionary = {}
 var hearth:= Rect2()
 var stock_machine:= Rect2()
 var services: Dictionary = {}
@@ -40,19 +46,34 @@ func install(host, routes: Dictionary, gauge, serving_guides: Array[PackedVector
 
 
 	for row: Array in world.layout.walls_xz:
-		var size:= Vector2(row[2], row[3])
-		fence_panels.append(Rect2(Vector2(row[0], row[1]) - size * 0.5, size))
+		var size := Vector2(row[2], row[3])
+		var transform := Transform2D(-float(row[4]), Vector2(row[0], row[1]))
+		var panel := transform * Rect2(-size * 0.5, size)
+		fence_panels.append(panel)
+		var area := panel.grow(SOLE)
+		var first := _bucket(area.position)
+		var last := _bucket(area.end)
+		for x in range(first.x,last.x + 1):
+			for y in range(first.y,last.y + 1):
+				var cell := Vector2i(x,y)
+				if not fence_cells.has(cell): fence_cells[cell] = []
+				fence_cells[cell].append(panel)
 	hearth = world.camp_layout.footprint("center_hearth", world.camp_layout.center("center_hearth"))
 	buildings.erase(hearth)
 	if gauge.receiver:
 		stock_machine = gauge.receiver.shell
 		buildings.append(stock_machine)
 	for path: PackedVector3Array in routes.values():
+		var walk_under := 1.96
+		for point: Vector3 in path:
+			if point.y >= Fittings.PUBLIC_AISLE_SPAN_Y:
+				walk_under = Fittings.WALK_UNDER_RAIL_Y
+				break
 		path = Walk.resample(path)
 		for i in range(1, path.size()):
 			var a:= path[i - 1]
 			var b:= path[i]
-			if maxf(a.y, b.y) < - 0.12 or minf(a.y, b.y) > 1.96: continue
+			if maxf(a.y, b.y) < - 0.12 or minf(a.y, b.y) >= walk_under: continue
 			var half_width:= maxf(gauge.at(a), gauge.at(b)) * 0.5 + 0.002
 			_index_rail(a, b, half_width)
 	for path in serving_guides:
@@ -320,11 +341,17 @@ func route_out_ok(at: Vector3, radius: float) -> bool:
 func _index_rail(a: Vector3, b: Vector3, half_width: float) -> void :
 	var first:= Walk.flat(a)
 	var second:= Walk.flat(b)
+	var record := [first, second, half_width]
+	rail_segments.append(record)
+	# Legacy forward and return lanes share portions of the same physical
+	# track. Each clearance probe needs only one copy of an identical rail.
+	var ascending := first.x < second.x or (first.x == second.x and first.y <= second.y)
+	var rail_key := [first, second, half_width] if ascending else [second, first, half_width]
+	if indexed_rails.has(rail_key): return
+	indexed_rails[rail_key] = true
 	var reach:= Vector2.ONE * (half_width + 0.66)
 	var low:= _bucket(first.min(second) - reach)
 	var high:= _bucket(first.max(second) + reach)
-	var record:= [first, second, half_width]
-	rail_segments.append(record)
 	for x in range(low.x, high.x + 1):
 		for z in range(low.y, high.y + 1):
 			var key:= Vector2i(x, z)
@@ -333,7 +360,7 @@ func _index_rail(a: Vector3, b: Vector3, half_width: float) -> void :
 			rail_cells[key].append(record)
 
 func _body_clear(p: Vector2, margin:= 0.323) -> bool:
-	for panel: Rect2 in fence_panels:
+	for panel: Rect2 in fence_cells.get(_bucket(p), []):
 		if panel.grow(minf(margin, SOLE)).has_point(p): return false
 	if p.distance_squared_to(hearth.get_center()) < pow(hearth.size.x * 0.5 + margin, 2): return false
 	for box: Rect2 in buildings:
@@ -355,7 +382,7 @@ func _body_line(a: Vector2, b: Vector2, margin: float) -> bool:
 	return true
 
 func _step_clear(a: Vector2, b: Vector2) -> bool:
-	return _body_line(a, b, 0.331) and line_clear(a, b, 0.309)
+	return _body_line(a, b, WAYPOINT_BODY_RADIUS) and line_clear(a, b, 0.309)
 
 
 
@@ -483,7 +510,7 @@ func waypoint(from: Vector3, to: Vector3) -> Vector3:
 	if not boundary.grow(0.6).has_point(start) or not boundary.grow(0.6).has_point(aim):
 		return world.camp_layout.next_waypoint(from, to)
 	if _step_clear(start, aim): return to
-	if not _body_clear(start, 0.332) or not disc_clear(start, 0.309):
+	if not _body_clear(start, WAYPOINT_BODY_RADIUS) or not disc_clear(start, 0.309):
 		var escape:= _escape(start, aim)
 		if escape.distance_to(start) > 0.045: return Vector3(escape.x, to.y, escape.y)
 	var a:= _free_cell(start, false)

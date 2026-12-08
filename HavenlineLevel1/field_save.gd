@@ -376,6 +376,13 @@ func _owner_alive(pid: int) -> bool:
 	# existence without sending any signal to it.
 	return OS.execute("kill", PackedStringArray(["-0", str(pid)])) == 0
 
+func write_access_available() -> bool:
+	if _backup_read_only or not _safe(): return false
+	var dir := DirAccess.open(directory)
+	if not _claim(dir): return false
+	_release(dir)
+	return true
+
 func commit(inventory: Inventory) -> Error:
 	if _backup_read_only: return ERR_FILE_NO_PERMISSION
 	if not _safe():

@@ -66,7 +66,13 @@ func run() -> void:
 	for stage in [1,2,3]:
 		world.field_env.set_perimeter(stage,false)
 		test_threshold(world,world.gates[0],Vector3.BACK,stage)
-		test_threshold(world,world.gates[1],Vector3.RIGHT,stage)
+		test_threshold(world,world.gates[2],Vector3.LEFT,stage)
+	world.inventory.settlement.level = 11
+	world.field_env.set_perimeter(3,false)
+	check(world.gates[1].active, "earned east gate opens on its authored polygon")
+	test_threshold(world,world.gates[1],Vector3.RIGHT,3)
+	world.inventory.settlement.level = 1
+	world.field_env.set_perimeter(3,false)
 	world.actor.global_position = Vector3.ZERO
 	var event_start: int = world.events.size()
 	var contacts_start: int = world.contacts.size()

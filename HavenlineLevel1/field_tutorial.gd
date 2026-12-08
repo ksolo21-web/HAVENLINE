@@ -27,6 +27,7 @@ const PROMPTS := {
 	"L2_project_1": "Fund the first Level 2 works order.",
 	"quarry_drill": "Fund the quarry drill pad.",
 	"watchtower": "Fund the watchtower pad.",
+	"repair": "Repair damaged buildings. Repairs cost wood and stone by damage.",
 	"L2_project_2": "Fund the second Level 2 works order.",
 	"L2_serve": "Finish the Level 2 customer orders.",
 	"L2_continue": "Tap Continue to enter Level 3.",
@@ -116,11 +117,17 @@ func refresh() -> void:
 		_present("")
 		return
 	if journal.level == 2:
+		var ready: bool = world.settlement_loop.ready()
 		for id: String in LEVEL_TWO_OFFERS:
+			if id == "L2_project_2" and not ready:
+				var pad: Node3D = world.encounters.raids.sites.repair_pad
+				if is_instance_valid(pad) and pad.is_visible_in_tree():
+					_present("repair", pad)
+					return
 			if not world.inventory.complete(id):
 				_offer(id)
 				return
-		if world.settlement_loop.ready():
+		if ready:
 			_present_continue("L2_continue", hud.level_continue)
 		else:
 			_present("L2_serve", world.counter.service_point)

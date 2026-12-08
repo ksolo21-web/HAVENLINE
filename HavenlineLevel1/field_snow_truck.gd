@@ -96,7 +96,7 @@ func _install_when_available() -> void:
 	garage.name = "FenceLineGarage"
 	add_child(garage)
 	garage.rotation.y = PI
-	garage.position = Vector3(GARAGE_X,0,world.field_env.COURTS[2].w)
+	garage.position = Vector3(GARAGE_X,0,world.field_env.Catalog.plan(27).south_gate_z)
 	door = _wall(Vector3(0,1.12,0),Vector3(HALF_DOOR*2.0,2.24,.20))
 	_wall(Vector3(-1.61,1.12,2.60),Vector3(.27,2.24,5.20))
 	_wall(Vector3(1.61,1.12,2.60),Vector3(.27,2.24,5.20))
@@ -106,7 +106,7 @@ func _install_when_available() -> void:
 	body = CharacterBody3D.new()
 	body.name = "DriveableSnowTruck"
 	body.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
-	body.collision_mask = 1 | VEHICLE_STOP_LAYER
+	body.collision_mask = 0
 	body.collision_layer = 0
 	add_child(body)
 	var shape := BoxShape3D.new()
@@ -117,7 +117,7 @@ func _install_when_available() -> void:
 	body.add_child(hull)
 	collision_probe = PhysicsShapeQueryParameters3D.new()
 	collision_probe.shape = shape
-	collision_probe.collision_mask = body.collision_mask
+	collision_probe.collision_mask = 1 | VEHICLE_STOP_LAYER
 	collision_probe.exclude = [body.get_rid(),world.actor.get_rid()]
 	eject_probe = PhysicsShapeQueryParameters3D.new()
 	eject_probe.shape = world.actor_collider.shape
@@ -128,6 +128,8 @@ func _install_when_available() -> void:
 	_install_hud()
 	restore_scene()
 	initialized = true
+	if ready_garage():
+		world.field_env.set_perimeter(world.inventory.world_transform.perimeter_stage(), false, true)
 
 func _wall(at: Vector3, size: Vector3) -> StaticBody3D:
 	var wall := StaticBody3D.new()
@@ -225,7 +227,7 @@ func garage_footprint(boundary:float) -> Rect2:
 
 func can_build() -> bool:
 	if not world.camp_layout:return false
-	var footprint := garage_footprint(world.field_env.COURTS[2].w).grow(.12)
+	var footprint := garage_footprint(world.field_env.Catalog.plan(27).south_gate_z).grow(.12)
 	for id in world.camp_layout.NAMES:
 		if not world.camp_layout.owned(id):continue
 		var at:Vector2 = world.camp_layout.center(id)
@@ -260,7 +262,11 @@ func restore_scene() -> void:
 	var v := state()
 	var has_wreck := not String(v.get("wreck","")).is_empty()
 	body.visible = owned() and (int(v.get("hp",0))>0 or has_wreck)
-	body.collision_layer = 1 if body.visible and not has_wreck else 0
+	var driveable := body.visible and not has_wreck
+	body.collision_layer = 1 if driveable else 0
+	# Collision layers only determine who can find this body. A hidden or
+	# wrecked truck must also stop scanning terrain/fence with its own mask.
+	body.collision_mask = collision_probe.collision_mask if driveable else 0
 	var at: Array = v.get("park",[])
 	if at.size() == 3:
 		body.position = Vector3(float(at[0]),0,float(at[1]))
@@ -1060,6 +1066,7 @@ func receive_damage(amount:int) -> bool:
 		world.inventory.vehicle_wreck(inside)
 		_dismount()
 		body.collision_layer = 0
+		body.collision_mask = 0
 		Art.set_load(art,{})
 		world._event("truck_wreck",body.position,"player_fall")
 	else:

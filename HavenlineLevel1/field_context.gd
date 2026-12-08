@@ -213,7 +213,24 @@ func _candidates(world, feet: Vector3, rows: Array) -> void :
 		if distance > NEAR:
 			world.exit_required.erase(id)
 			if distance > NEAR + Director.RELEASE_MARGIN or director.current_identity != "build:pad:" + id: continue
-		if world.exit_required.has(id) or (world.camp_active and not inside): continue
+		if world.exit_required.has(id): continue
+		if world.camp_active:
+			var outside_pad: bool = (not world.field_env.is_inside_camp(anchor.global_position)
+				if id in world.Progress.LINES else anchor.get_meta(&"outside_camp_payment", false))
+			if inside == outside_pad: continue
+			if outside_pad and not world.field_env.travel_clear(feet, anchor.global_position, 0.1):
+				if world.inventory.campaign: continue
+				# Keep the same physical wall check as the handoff. A
+				# grandfathered exterior mat can have a clear printed edge.
+				var loose := false
+				var due: Dictionary = world.inventory.remaining(id)
+				for resource: String in due:
+					if int(due[resource])<=0 or world.carry.available_to_station(resource)<=0:continue
+					if not resource in world.carry.Inventory.KINDS:continue
+					if world.carry._legacy_exterior_landing(anchor,feet,anchor.global_position,resource).is_finite():
+						loose = true
+						break
+				if not loose: continue
 		if id in [world.Progress.GARAGE, world.Progress.TRUCK] and not world._can_fund_vehicle_offer(id): continue
 		if anchor.is_visible_in_tree() and _bill_available(world, id):
 			_add(rows, "build", "pad:" + id, _edge(feet, anchor.global_position, distance), NEAR, _progress(world, id))

@@ -1,16 +1,9 @@
 extends RefCounted
-## Calibrated to the forester's compact legs. Passage is animated in place;
+## Calibrated to the crew rigs. Passage is animated in place;
 ## the world mover advances the same distance per cycle used by the stance foot.
-const STRIDE := .94
-const JOG_STRIDE := 1.82
+const STRIDE := 1.45
+const JOG_STRIDE := 2.25
 const JOG_SUPPORT := .31
-# Each entry is (sole Y, sole Z, toe weight) relative to its ankle. The points
-# span the actual sole's supporting hull over the heel-to-toe pitch range.
-const FORESTER_SOLES := [
-	[Vector3(-0.10423,-0.14002,0.00000), Vector3(-0.10423,0.11562,0.18798), Vector3(-0.10423,0.11485,0.17620), Vector3(-0.10423,0.11408,0.16470), Vector3(-0.10423,0.12409,0.33171), Vector3(-0.10423,0.14103,0.65226), Vector3(-0.10423,0.12486,0.34586), Vector3(-0.10423,0.12948,0.43263), Vector3(-0.10500,0.01398,0.00000), Vector3(-0.10423,0.12640,0.37422), Vector3(-0.10423,0.10638,0.06762), Vector3(-0.10423,0.13641,0.56542), Vector3(-0.10423,0.13256,0.49159), Vector3(-0.10423,0.13025,0.44740), Vector3(-0.10423,0.13333,0.50645), Vector3(-0.10423,0.14565,0.73477), Vector3(-0.10423,0.19802,1.00000)],
-	[Vector3(-0.10423,-0.13848,0.00000), Vector3(-0.10500,-0.13463,0.00000), Vector3(-0.10500,0.05479,0.00000), Vector3(-0.10423,0.10638,0.06762), Vector3(-0.10423,0.12178,0.29011), Vector3(-0.10423,0.13641,0.56542), Vector3(-0.10423,0.14488,0.72138), Vector3(-0.10423,0.11485,0.17620), Vector3(-0.10423,0.11716,0.21231), Vector3(-0.10423,0.13179,0.47673), Vector3(-0.10423,0.14103,0.65226), Vector3(-0.10423,0.12409,0.33171), Vector3(-0.10423,0.12486,0.34586), Vector3(-0.10423,0.13333,0.50645), Vector3(-0.10423,0.19802,1.00000)],
-]
-
 # Full-stride forester knee landmarks. The slopes are single-valued at each
 # key and reverse only at load, push-off and the peak of recovery.
 const RUN_KNEE := [
@@ -36,6 +29,7 @@ func _knee_at(p: float) -> float:
 	return (2.*t3-3.*t2+1.)*a.y+(t3-2.*t2+t)*(b.x-a.x)*start+(-2.*t3+3.*t2)*b.y+(t3-t2)*(b.x-a.x)*end
 
 var legs := []
+var soles := [[], []]
 var skeleton: Skeleton3D
 
 func bind(rig: Skeleton3D) -> void:
@@ -45,6 +39,45 @@ func bind(rig: Skeleton3D) -> void:
 		for bone in ["Thigh","Shin","Foot","Toe"]:
 			ids.append(rig.find_bone(bone+"."+side))
 		legs.append(ids)
+
+# Support points use the lowest foot-weighted vertex in each 2 cm Z strip.
+func calibrate_soles(surface: MeshInstance3D) -> void:
+	var skin := surface.skin
+	var bind_bones := PackedInt32Array()
+	if skin:
+		for slot in skin.get_bind_count():
+			var name := skin.get_bind_name(slot)
+			bind_bones.append(skeleton.find_bone(name) if not name.is_empty() else skin.get_bind_bone(slot))
+	for side in 2:
+		var foot: int = legs[side][2]
+		var toe: int = legs[side][3]
+		var ankle := skeleton.get_bone_global_rest(foot).origin
+		var bins := {}
+		for surface_index in surface.mesh.get_surface_count():
+			var arrays := surface.mesh.surface_get_arrays(surface_index)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			if vertices.is_empty() or indices.is_empty(): continue
+			var influences := indices.size() / vertices.size()
+			for i in vertices.size():
+				var v := vertices[i]
+				if (v.x > 0.) != (side == 0) or v.y > ankle.y: continue
+				var foot_weight := 0.0
+				var toe_weight := 0.0
+				for k in influences:
+					var index := i * influences + k
+					var slot := indices[index]
+					var bone := bind_bones[slot] if slot < bind_bones.size() else slot
+					if bone == foot: foot_weight += weights[index]
+					elif bone == toe: toe_weight += weights[index]
+				var support := foot_weight + toe_weight
+				if support < .5: continue
+				var strip := floori((v.z - ankle.z) / .02)
+				var point := Vector3(v.y - ankle.y, v.z - ankle.z, toe_weight / support)
+				if not bins.has(strip) or point.x < bins[strip].x:
+					bins[strip] = point
+		soles[side] = bins.values()
 
 # A worker changes direction by moving one boot and then the other. Keep each
 # supporting ankle in world space while the hips turn around the grounded boot.
@@ -175,7 +208,7 @@ func _sole_drop(side: int, pitch: float, toe_pitch: float) -> float:
 	var toe_rest := skeleton.get_bone_rest(legs[side][3]).origin
 	var pivot := Vector2(toe_rest.y,toe_rest.z)
 	var low := INF
-	for hint: Vector3 in FORESTER_SOLES[side]:
+	for hint: Vector3 in soles[side]:
 		var point := Vector2(hint.x,hint.y)
 		var turned := pivot+(point-pivot).rotated(toe_pitch)
 		low=minf(low,point.lerp(turned,hint.z).rotated(pitch).x)

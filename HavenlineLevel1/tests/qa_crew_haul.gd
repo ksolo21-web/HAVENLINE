@@ -111,7 +111,9 @@ func run()->void:
 		if recording and freight_tick>=0 and worker.phase=="bin_delivery" and not worker.delivery_stream.is_empty():await zooms("Shelf-transfer")
 		if recording and recording_walk and frames<34 and frame%5==0:await record_frame()
 		if freight_tick>=0 and not worker.delivery_stream.is_empty() and unload_tick<0:unload_tick=frame
-		if freight_tick>=0 and total==0 and worker.phase not in ["bin_delivery","unload"]:
+		# The last deposit can immediately reserve the next trip's cargo.
+		# Time the returned shipment by its landed packets.
+		if unload_tick >= 0 and worker.next_packet == worker.unload_packets.size() and worker.delivery_stream.is_empty() and worker.phase not in ["bin_delivery", "unload"]:
 			if landed_tick<0:landed_tick=frame
 			discharged=true
 		if discharged and (not recording or frames>=34):break

@@ -41,7 +41,7 @@ func is_structure_down(id: String) -> bool:
 	return raids.clock.is_down(id)
 
 func wall_breached(index: int) -> bool:
-	return index in [2, 3] and raids.clock.is_down(raids.Sites.FENCE_IDS[index])
+	return world.field_env.wall_is_breached(index)
 
 func is_machine_down(kind: String) -> bool:
 	match kind:
@@ -59,7 +59,7 @@ func _point_inside(p: Vector3) -> bool:
 func _terrain(radius: float) -> PackRoute:
 	if not routes.has(radius): routes[radius]=PackRoute.new()
 	var terrain: PackRoute = routes[radius]
-	terrain.configure(world,radius)
+	terrain.configure(world,radius,true)
 	return terrain
 
 func _steer(wolf: Wolf, goal: Vector3) -> Vector3:
@@ -154,11 +154,13 @@ func anchor_for(pos: Vector3) -> Vector3:
 	var offset := Vector3(-8.8 if pos.x+8.8>limit else 8.8,0,-1.8 if pos.z>0 else 1.8)
 	return Vector3(clampf(pos.x+offset.x,-limit,limit),0,clampf(pos.z+offset.z,-limit,limit))
 
-func _add(p: Vector3, boss: bool, id: int, home: Vector3, member := false) -> Wolf:
+func _add(p: Vector3, boss: bool, id: int, home: Vector3, member := false, pressure_type := "") -> Wolf:
 	var wolf := Wolf.new()
 	wolf.name = ("AlphaWolf" if boss else "RidgeWolf")+str(id)
 	wolf.is_boss=boss
 	wolf.raid_member=member
+	if not pressure_type.is_empty():
+		wolf.set_pressure_type(pressure_type)
 	wolf.spawn_id=id
 	wolf.position=p
 	world.add_child(wolf)

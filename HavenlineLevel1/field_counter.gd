@@ -8,14 +8,16 @@ const Art = preload("res://field_art.gd")
 const COUNTER = preload("res://assets/customer_counter/self_service_counter.glb")
 const ORDER_PLATE = preload("res://assets/customer_counter/order_plate.svg")
 const ORDER_ITEM = preload("res://assets/customer_counter/roast_order.png")
-const CUSTOMER_PORTRAITS := ["customer_female_01", "customer_male_01"]
+const CUSTOMER_PORTRAITS := ["cust_bald_m", "cust_brown_f", "cust_bun_f"]
 const CENTER_X: = 2.8
 const HALF_BAY: = 1.825
 const HALF_DEPTH: = 0.955
 const GUARD_HEIGHT: = 2.4
-const CUSTOMER_Z: = -1.6
-const CAPACITY: = 3
-const SPACING: = 1.15
+const CUSTOMER_Z := 0.955
+const CampCatalog := preload("res://field_camp_catalog.gd")
+const CAPACITY := 8
+const SPACING := 0.85
+const CIVILIAN_GATE_LANDING := 1.55
 const APPROACH_SPEED: = 1.65
 const FOOD_TO_BOARD: = 0.36
 const EXCHANGE_TIME: = 0.88
@@ -60,7 +62,7 @@ func setup(host, visitor_factory: Callable, sale_callback: Callable, order_callb
 		cap.position = Vector3(x, 0, 0)
 		add_child(cap)
 	_add_marker(service_point, "WorkerInside", Vector3(0, 0, 1.54))
-	_add_marker(customer_point, "CustomerOutside", Vector3(0, 0, CUSTOMER_Z))
+	_add_marker(customer_point, "CustomerInside", Vector3(0, 0, CUSTOMER_Z))
 
 	_add_marker(food_rest, "MealOnBoard", Vector3(0, 1.08, 0))
 	_add_marker(payment_rest, "NotesOnBoard", Vector3(1.16, 1.085, - 0.1))
@@ -97,7 +99,12 @@ func set_active(enabled: bool, last_served: int) -> void :
 	visible = enabled
 	guard.collision_layer = 1 if enabled else 0
 	if enabled:
-		position = Vector3(world.field_env.counter_center_x, 0, world.field_env.COURTS.back().y)
+		var bay := CampCatalog.slot(world.field_env.camp_plan(), "north_counter")
+		var at := CampCatalog.point(bay.xz)
+		var layout = world.get("camp_layout")
+		if layout and layout.positions.has("north_counter"):
+			at = layout.center("north_counter")
+		move_to_civilian_lane(at)
 		next_order = last_served + 1
 		arrival_clock = 0.0
 		return
@@ -109,16 +116,33 @@ func set_active(enabled: bool, last_served: int) -> void :
 
 
 
-func move_to_bay(x: float) -> void :
-	if not sale_committed and sale_order != 0:
-		_clear_presentations()
-	var shift: = Vector3(x - global_position.x, 0, 0)
-	global_position += shift
-	for group: Array in [queue, leaving]:
-		for visitor: Dictionary in group:
-			visitor.body.global_position -= shift
-	world.field_env.counter_center_x = x
-	world.field_env.set_perimeter(world.field_env.perimeter_stage, false, true)
+func move_to_civilian_lane(at: Vector2) -> void:
+	# Visitors hold their world-space feet on a camp move; persistent
+	# order IDs, food and cash belong to the existing counter.
+	var saved_feet := {}
+	for visitors in [queue, leaving]:
+		for entry: Dictionary in visitors:
+			var guest := entry.body as Node3D
+			if is_instance_valid(guest):
+				saved_feet[guest] = guest.global_position
+	global_position = Vector3(at.x, 0.0, at.y)
+	var lane := CampCatalog.counter_lane(world.field_env.camp_plan(), at)
+	customer_point.position.x = float(lane.x) - at.x
+	for guest: Node3D in saved_feet:
+		guest.global_position = saved_feet[guest]
+	world.field_env.counter_center_x = at.x
+
+func civilian_gate_position() -> Vector3:
+	var at := CampCatalog.gate_position(world.field_env.camp_plan(), "gate-west-civilian")
+	return Vector3(at.x, 0, at.y)
+
+func gate_visitors() -> Array[Vector4]:
+	var feet: Array[Vector4] = []
+	for group in [queue, leaving]:
+		for entry: Dictionary in group:
+			var at: Vector3 = entry.body.global_position
+			feet.append(Vector4(at.x, at.y, at.z, 0.21))
+	return feet
 
 func _clear_presentations() -> void :
 	for entry in sale_goods:
@@ -171,7 +195,7 @@ func awaiting_payment(order: int) -> bool:
 	return order == sale_order and not sale_committed and sale_elapsed >= FOOD_TO_BOARD and front_ready(order)
 
 func _slot(i: int) -> Vector3:
-	return customer_point.position + Vector3(0, 0, - i * SPACING)
+	return customer_point.position + Vector3(0, 0, i * SPACING)
 
 func _order_request(visitor: Node3D) -> Node3D:
 	var card: = Node3D.new()
@@ -206,7 +230,7 @@ func _admit() -> void :
 
 	if queue.size() >= CAPACITY:
 		return
-	var entrance: = _slot(CAPACITY - 1) + Vector3(0, 0, -1.72)
+	var entrance := to_local(civilian_gate_position() + Vector3.LEFT * CIVILIAN_GATE_LANDING)
 	for other: Dictionary in queue:
 		if (other.body as Node3D).position.distance_to(entrance) < SPACING:
 			return
@@ -219,7 +243,7 @@ func _admit() -> void :
 	visitor.position = entrance
 	add_child(visitor)
 	queue.append({"order": next_order, "body": visitor, "phase": 0.0, "request": _order_request(visitor), 
-		"right": _attach_to_palm(visitor, "Palm.R"), "left": _attach_to_palm(visitor, "Palm.L")})
+		"right": _attach_to_palm(visitor, "Palm.R"), "left": _attach_to_palm(visitor, "Palm.L"), "entering": true})
 	next_order += 1
 
 func _step_visitor(entry: Dictionary, target: Vector3, dt: float) -> bool:
@@ -252,21 +276,31 @@ func _walk_queue(dt: float) -> void :
 		_admit()
 		arrival_clock = 1.4
 	queue_clock += dt
+	var gate_open: bool = world.field_env.perimeter_stage < 1
+	if not gate_open:
+		for gate in world.gates:
+			if gate.gate_id != "gate-west-civilian": continue
+			gate_open = gate.breached or gate.angle >= PI * 0.5 - 0.01
+			break
 	for i in queue.size():
 		queue[i].request.visible = i == 0 and not sale_committed
-		var target: = _slot(i)
+		var entry := queue[i]
+		var target := _slot(i)
+		if entry.get("entering", false):
+			# Guests wait outside the sweep before they walk through the opening.
+			if not gate_open: continue
+			var threshold := to_local(civilian_gate_position())
+			threshold.x = target.x
+			if _step_visitor(entry, threshold, dt): entry.entering = false
+			continue
 		if i > 0:
-
-			target.z = minf(target.z, (queue[i - 1].body as Node3D).position.z - SPACING)
-		elif not leaving.is_empty():
-			var previous: Node3D = leaving.back().body
-			if absf(previous.position.x) < SPACING:
-
-				target.z = minf(target.z, CUSTOMER_Z - SPACING + absf(previous.position.x))
-		_step_visitor(queue[i], target, dt)
+			target.z = maxf(target.z, queue[i - 1].body.position.z + SPACING)
+		_step_visitor(entry, target, dt)
 	for i in range(leaving.size() - 1, -1, -1):
-		var entry: Dictionary = leaving[i]
-		var target: = Vector3(2.44, 0, CUSTOMER_Z - 0.31) if entry.leg == 0 else Vector3(2.44, 0, -7.1)
+		var entry := leaving[i]
+		if entry.leg == 1 and not gate_open: continue
+		var threshold := to_local(civilian_gate_position())
+		var target := Vector3(customer_point.position.x, 0, threshold.z) if entry.leg == 0 else threshold + Vector3.LEFT * CIVILIAN_GATE_LANDING
 		if _step_visitor(entry, target, dt):
 			if entry.leg == 0:
 				entry.leg = 1
