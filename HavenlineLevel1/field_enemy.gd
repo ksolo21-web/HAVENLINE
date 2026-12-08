@@ -5,6 +5,7 @@ signal player_hit(damage: int)
 signal damaged(amount: int)
 signal defeated(at: Vector3)
 const Pressure := preload("res://field_camp_pressure.gd")
+const Ground := preload("res://enemy_idle_ground.gd")
 const Art = preload("res://field_art.gd")
 const ApprovedTools := preload("res://weapon_orbit.gd")
 const MAX_HEALTH: = 3
@@ -118,6 +119,7 @@ func _ready() -> void :
 var sack_empty: Node3D
 var sack_loaded: Node3D
 var carrying_loot := false
+var gate_away := 0.0
 
 func _native_pressure_body() -> bool:
 	return _pressure_kind.has("model_scale")
@@ -177,6 +179,7 @@ func _attach_pressure_art() -> void:
 			var socket := _socket("Socket_Sack")
 			if socket == null: return
 			var source := load(String(_pressure_kind.sack_path)) as PackedScene
+			if source == null: return
 			var sacks := source.instantiate() as Node3D
 			socket.add_child(sacks)
 			sacks.scale = Vector3.ONE * float(_pressure_kind.sack_scale)
@@ -207,6 +210,13 @@ func _setup_visual() -> void :
 	visual = _make_visual()
 	if not visual: return
 	add_child(visual)
+	# Spec spawn path: Forge's idle correction once the model is in the tree,
+	# so the Idle clip's feet sit on the ground (enemy_idle_ground.gd).
+	var subject: Node3D = visual
+	var grounded := visual.find_child("GroundedModel", true, false)
+	if grounded and grounded.get_child_count() > 0:
+		subject = grounded.get_child(0)
+	Ground.correct_idle(subject, pressure_type)
 	body = AnimatableBody3D.new()
 	body.name = "WolfTorso"
 	body.sync_to_physics = false
