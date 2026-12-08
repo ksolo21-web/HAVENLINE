@@ -259,6 +259,11 @@ func install_opening_hearth_visual(_vessel_root: Node3D) -> void :
 
 	pass
 
+const CAPTURE_FLAG := "--l1-capture"
+
+static func capture_run_requires_save(args: PackedStringArray, write_movie_path: String) -> bool:
+	return CAPTURE_FLAG in args or not write_movie_path.is_empty()
+
 func _ready() -> void :
 	gait_motor.slide_body = _slide_field_actor
 	graphics.field_presets = true
@@ -276,6 +281,13 @@ func _ready() -> void :
 	if not field_save.configure(OS.get_cmdline_user_args()):
 		persist_blocked = true
 		persist_error = "Field save directory unavailable."
+		# Capture / movie runs must not silently continue with an unwritable save
+		# (the error would otherwise only show up as the HUD objective text).
+		# Normal player builds keep the behaviour above.
+		if capture_run_requires_save(OS.get_cmdline_user_args(), Engine.get_write_movie_path()):
+			push_error("Capture run aborted: Field save directory unavailable (user:// is not writable).")
+			get_tree().quit(3)
+			return
 	else:
 		save_scheduler.configure(field_save)
 		var result: = field_save.load_into(inventory)
