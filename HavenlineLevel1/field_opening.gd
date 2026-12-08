@@ -1800,7 +1800,13 @@ func _sync_core_pads(layout_level := 0) -> void:
 		var mark: Node3D = offer_floors.get(id)
 		if not is_instance_valid(mark): continue
 		var slot := CampCatalog.slot(CampCatalog.plan(pad_level), id)
-		if slot.is_empty(): continue
+		if slot.is_empty():
+			if not inventory.campaign:
+				# A legacy-only plot can keep its original coordinates, but
+				# payment must approach from its real side of the new fence.
+				var old := Vector2(mark.global_position.x,mark.global_position.z)
+				mark.set_meta(&"outside_camp_payment", not camp_layout.inside(old))
+			continue
 		var size := CampCatalog.point(slot.size)
 		var approach := Vector2(-size.x * 0.5 - 0.87, 0.0) if id == "watchtower" else Vector2(0.0, size.y * 0.5 + 0.87)
 		if id == "saw_bench" and pad_level < 7:

@@ -279,7 +279,9 @@ const CATALOG_TRACKS := {
 const RETURN_TRACKS := {"planks": "wood", "blocks": "stone"}
 
 func uses_catalog_tracks() -> bool:
-	return world.inventory.campaign and world.field_env.camp_layout_level >= 7
+	# Use the installed physical corridor when old paid receipts open the
+	# same authored footprint. Legacy orders still use the serial links.
+	return world.field_env.camp_layout_level >= 7
 
 func _moved_guide_end(plan: Dictionary, slot: String, moving: String, delta: Vector2) -> Vector2:
 	if not world.camp_layout.NAMES.has(slot): return Vector2.ZERO
