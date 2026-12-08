@@ -22,7 +22,7 @@ func check(ok: bool, label: String) -> void:
 	checks.append(label)
 	if not ok: errors.append(label)
 
-func setup_camp(leave_tower := false) -> void:
+func setup_camp(leave_tower := false, seed_meat := true) -> void:
 	var book = game.inventory
 	for id: String in WORKER_CAMP:
 		if leave_tower and id == "watchtower": continue
@@ -42,6 +42,7 @@ func setup_camp(leave_tower := false) -> void:
 	game.actor.position=Vector3(4,0,1)
 	game.camera.position=game.actor.position+game.camera_follow_offset
 	for kind: String in ["stone","meat","wood"]:
+		if kind == "meat" and not seed_meat: continue
 		for i in 2:
 			book.collect("ingredients-%s-%d"%[kind,i],kind)
 			book.deposit(kind)
@@ -263,43 +264,87 @@ func test_stored_meal() -> void:
 func test_relocation() -> void:
 	var moved := {}
 	var journal: Dictionary = game.inventory.settlement
+	var book = game.inventory
+	var laid_wood := false
+	var fed_meat := false
+	var picked_meal := false
+	var wood_before := 0
+	var cooked_before := 0
+	var served_before := 0
+	var created_meat := false
+	var stocked_moved_counter := false
+	# The earned L2 profile starts with L1's cooked balance and one queued
+	# raw unit. Finish that ordinary batch and let the player hold the roasts
+	# before measuring, so they cannot satisfy the new worker-order witness.
+	if game.Inventory.Settlement.waiting_roasts(journal) > 0 or journal.hoppers.meat > 0:
+		var parked: Vector3 = game.actor.global_position
+		for step in 180:
+			if journal.hoppers.meat == 0: break
+			game.settlement_loop._advance_production(1.0/60.0)
+		game.actor.global_position = worker._cooked_apron()
+		var collected := bool(game.settlement_loop.collect_meal())
+		game.actor.global_position = parked
+		check(collected and journal.held_meal > 0 and journal.hoppers.meat == 0 and game.Inventory.Settlement.waiting_roasts(journal) == 0,
+			"starting kitchen stock conserved in player hands before worker relocation")
 	for frame in 60*145:
+		var last_at: Vector3 = worker.actor.global_position
+		var last_wood: int = book.stored.wood
+		var last_meat: int = journal.hoppers.meat
+		var last_meal: int = journal.worker_meal
 		tick(1./60.)
-		var id := ""
-		var at := Vector2.ZERO
-		if worker.phase=="carrying":
-			id="storage_wood"
-			at=Vector2(4.50,-2.50)
-		elif worker.phase=="supply_out" and journal.worker_supply=="meat":
-			id="camp_cooker"
-			if not moved.has(id):
-				var cooker_center: Vector2 = game.camp_layout.center(id)
-				at=Vector2.INF
-				for x in range(-9,10):
-					for z in range(-10,8):
-						var candidate := Vector2(x*.75,z*.75)
-						if candidate.distance_to(cooker_center)>1.5 and game.camp_layout.reason(id,candidate).is_empty():
-							at=candidate
-							break
-					if at.is_finite(): break
-		elif worker.phase=="meal_serve":
-			id="north_counter"
-			at=Vector2(4.,-9.)
-		if id!="" and not moved.has(id):
-			var layout=game.camp_layout
-			var old:Vector2=layout.center(id)
-			moved[id]=at.is_finite() and layout.relocate(id,at)
-			if not moved[id]:
-				print("Relocation ",id,": ",layout.reason(id,at) if at.is_finite() else "No legal alternate site"," at ",at)
-			observations[id]={"old":str(old),"new":str(layout.center(id)),"worker":str(worker.actor.position)}
-			check(moved[id] and layout.center(id).distance_to(old)>1.,"paid "+id+" moved during the worker's actual route")
-		if journal.served>0 or game.persist_blocked: break
-	check(journal.worker_deliveries>0 and moved.get("storage_wood",false),"credited earned logs at relocated door")
-	check(journal.cooked>0 and moved.get("camp_cooker",false),"fed meat, cooked and collected a meal at relocated cooker")
-	check(journal.served>0 and moved.get("north_counter",false) and not game.counter.at_service(game.actor.position),"served waiting customer at relocated counter with player elsewhere")
+		if not moved.has("storage_wood") and worker.phase in ["carrying","bulk_return"] and (journal.worker_load.wood > 0 or not journal.worker_carry_token.is_empty()):
+			var at := Vector2(-3.25,2.25)
+			var old: Vector2 = game.camp_layout.center("storage_wood")
+			moved.storage_wood = at.is_finite() and game.camp_layout.relocate("storage_wood",at) and game.camp_layout.center("storage_wood").distance_to(old)>1.
+			wood_before = book.stored.wood
+			observations.storage = {"dest":str(at), "baseline":wood_before, "phase":worker.phase}
+			check(moved.storage_wood,"paid storage moved during loaded return")
+		if bool(moved.get("storage_wood",false)) and book.stored.wood > maxi(wood_before,last_wood) and game.depot.at_loading_area(last_at):
+			laid_wood = true
+		if laid_wood and not created_meat and worker.phase == "bin_delivery" and game.depot.at_loading_area(worker.actor.global_position) and journal.worker_supply.is_empty() and game.settlement_loop.available_to_feeder("meat"):
+			# Add source-backed raw stock; the real dispatch loop must choose
+			# to load the meat without any test call to move the worker.
+			var received := true
+			for i in 2:
+				if book.collect("relocation-witness-meat-%d"%i,"meat"):
+					book.deposit("meat")
+				else:
+					received = false
+			check(received,"relocated cooker feed is backed by two source receipts")
+			game._inventory_changed()
+			created_meat = true
+			observations.load = {"at":str(worker.actor.position),"phase":worker.phase,"service":str(worker._supply_apron("meat"))}
+		if created_meat and not moved.has("camp_cooker") and worker.phase=="supply_out" and journal.worker_supply=="meat":
+			var at := Vector2(-3.0,-0.75)
+			var old: Vector2 = game.camp_layout.center("camp_cooker")
+			moved.camp_cooker = at.is_finite() and game.camp_layout.relocate("camp_cooker",at) and game.camp_layout.center("camp_cooker").distance_to(old)>1.5
+			cooked_before = journal.cooked
+			observations.cooker = {"dest":str(at),"baseline":cooked_before,"service":str(worker._supply_apron("meat"))}
+			check(moved.camp_cooker,"paid cooker moved during loaded outbound route")
+		if bool(moved.get("camp_cooker",false)) and journal.hoppers.meat > last_meat and game.lakeshore.at_cooker(last_at):
+			fed_meat = true
+		if fed_meat and journal.cooked > cooked_before and journal.worker_meal > last_meal and game.lakeshore.at_output(last_at):
+			picked_meal = true
+		if picked_meal and worker.phase=="meal_serve" and not moved.has("north_counter"):
+			var alt: Dictionary = game.field_env.Catalog.slot(game.camp_layout.plan(),"service.counter_w_alt")
+			var at: Vector2 = game.field_env.Catalog.point(alt.xz) if not alt.is_empty() else Vector2.INF
+			var old: Vector2 = game.camp_layout.center("north_counter")
+			moved.north_counter = at.is_finite() and game.camp_layout.relocate("north_counter",at) and game.camp_layout.center("north_counter").distance_to(old)>1.
+			served_before = journal.served
+			observations.counter = {"dest":str(at), "why":game.camp_layout.reason("north_counter",at) if at.is_finite() and not moved.north_counter else ""}
+			check(moved.north_counter,"paid counter moved during real meal route")
+		if moved.get("north_counter",false) and journal.worker_meal < last_meal and game.counter.at_service(last_at):
+			stocked_moved_counter = true
+		if stocked_moved_counter and journal.served > served_before: break
+		if game.persist_blocked: break
+	check(laid_wood,"earned wood deposited after move at the relocated door")
+	check(fed_meat and picked_meal,"raw meat land, cook and meal pickup after the cooker moved")
+	check(stocked_moved_counter and journal.served > served_before and not game.counter.at_service(game.actor.position),"customer paid at moved counter while player stayed away")
 	var restored=game.Inventory.new()
-	check(not game.persist_blocked and restored.configure(game.inventory.configured_costs) and restored.restore(game.inventory.snapshot()),"conserved all shelf, hopper and customer receipts after moves")
+	check(not game.persist_blocked and restored.configure(book.configured_costs) and restored.restore(book.snapshot()),"conserved all shelf, hopper and customer receipts after moves")
 	observations["relocated"]=moved
+
+
 
 func simulate(stop: String) -> void:
 	var journal: Dictionary = game.inventory.settlement
@@ -366,9 +411,9 @@ func run() -> void:
 	# job/production coverage and use earned L2 for an unbuilt tower.
 	if mode != "service":
 		var seeded: bool
-		if mode in ["assist", "stored_meal"]:
+		if mode in ["assist", "stored_meal", "relocate"]:
 			# #137 opens the watchtower at L2 and the meal conveyor at L7.
-			seeded = WorkshopProfile.install_earned_start(args,2 if mode=="assist" else 7)
+			seeded = WorkshopProfile.install_earned_start(args,7 if mode=="stored_meal" else 2)
 		else:
 			seeded = WorkshopProfile.install_legacy_start(args,WORKER_CAMP)
 		if not seeded:
@@ -381,7 +426,15 @@ func run() -> void:
 	game.set_process(false)
 	for i in 3: await process_frame
 	worker=game.survivor
-	if mode != "service": setup_camp(mode == "assist")
+	if mode != "service":
+		# For relocation, buy the real L2 east wing before moving sites; the
+		# historical rectangular space can't supply those three simultaneous
+		# alternate sites in the authored starter fence.
+		if mode == "relocate":
+			check(WorkshopProfile.fund_legacy(game.inventory, ["L2_project_1"]) and game.inventory.complete("L2_project_1"),
+				"all three jobs run on the earned east-wing receipt")
+			game._finish_purchase("L2_project_1")
+		setup_camp(mode == "assist", mode != "relocate")
 	if mode == "assist":
 		test_assistance()
 	elif mode == "capacity":

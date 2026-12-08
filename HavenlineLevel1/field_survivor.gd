@@ -473,7 +473,17 @@ func _shelf_apron() -> Vector3:
 	return apron
 
 func _cooked_apron() -> Vector3:
-	return _service_apron("cooker_output",world.lakeshore.output_apron_position())
+	var network = _paid_walkways()
+	if network: return network.accessible_service("cooker_output")
+	var landing: Vector3 = world.lakeshore.output_apron_position()
+	var toward: Vector3 = world.lakeshore.guard.global_position - landing
+	toward.y = 0.
+	# Walk completion permits a 15 mm residual. Leave room inside the
+	# transaction reach so an oblique approach can collect the cooked lot.
+	var inside_reach := landing + toward.normalized() * 0.04
+	if world.lakeshore.at_output(inside_reach) and _travel_clear(inside_reach, inside_reach, FOOT_RADIUS):
+		return inside_reach
+	return Vector3(landing.x, 0., landing.z)
 
 func _counter_apron() -> Vector3:
 	return _service_apron("counter",world.counter.service_point.global_position)
@@ -1074,9 +1084,16 @@ func _advance_tasks(dt: float) -> void:
 		return
 	if not restored_service.is_empty():
 		var network = _paid_walkways()
-		if network:
-			var floor_point: Vector3 = network.accessible_service(restored_service)
-			if floor_point.is_finite(): actor.global_position = floor_point
+		var floor_point: Vector3
+		if network: floor_point = network.accessible_service(restored_service)
+		elif restored_service == "cooker_output":
+			floor_point = _cooked_apron()
+			# Restore uses the rebuilt camp, not the constructor's vanilla
+			# cooker position. Either working side can resume a meal delivery.
+			if not floor_point.is_finite() or not world.lakeshore.at_output(floor_point) or not _travel_clear(floor_point, floor_point, FOOT_RADIUS):
+				floor_point = _supply_apron("meat")
+		else: floor_point = _shelf_apron()
+		if floor_point.is_finite(): actor.global_position = floor_point
 		restored_service = ""
 	var journal: Dictionary = world.inventory.settlement
 	if phase in ["to_tree","work_ready","chopping","falling","pickup","foraging","mining_approach","mining","hunt_approach","hunt_strike","hunt_pickup"]:
