@@ -142,7 +142,7 @@ func enter_field() -> void:
 	# Drive deferred lane rebuilds with the same fixed simulation clock as the
 	# calls to advance(). The scenario suppresses automatic physics callbacks.
 	game.settlement_loop.conveyors.frame_clock = func() -> int: return roundi(simulated / DT)
-	require(not game.persist_blocked,"live slot opened")
+	require(not game.persist_blocked,"live slot opened: %s" % game.persist_error)
 
 
 func place(at: Vector3) -> void:
@@ -656,9 +656,12 @@ func check_raid() -> void:
 		require(stock("wood")==start_wood-12 and stock("stone")==start_stone-8,"rebuild debits exact inputs")
 		clock.phase="quiet"
 		clock.entrance=""
+		clock.breaches_during_attack=false
 	for enemy in game.enemies.duplicate():
 		if enemy.raid_member:game.encounters._remove(enemy)
 	clock.phase="quiet"
+	clock.entrance=""
+	clock.breaches_during_attack=false
 
 func check_pieces() -> void:
 	for item: Dictionary in spec["items"]:
