@@ -371,6 +371,9 @@ func _ready() -> void :
 	plot_purchase.install(self)
 	camp_layout = preload("res://field_camp_layout.gd").new()
 	camp_layout.install(self)
+	# Validate recovered moves against the same authored core pads that a
+	# live preview uses, not the provisional placements created at boot.
+	_sync_core_pads(int(inventory.settlement.level))
 	if not camp_layout.restore(inventory.world_state.get("layout", {}), inventory.world_state.get("previous_kitchen_site")):
 		persist_blocked = true
 		persist_error = "Saved camp layout could not be restored."
@@ -1777,8 +1780,9 @@ func _sync_shore_dressing() -> void:
 			shore_catch.empty_inlet = fixture
 			fixture.visible = shore_catch.raw_inlet == 0
 
-func _sync_core_pads() -> void:
+func _sync_core_pads(layout_level := 0) -> void:
 	if not camp_layout: return
+	var pad_level := layout_level if layout_level > 0 else campaign_layout_level
 	for id: String in [Progress.FIRST, Progress.SECOND, Progress.AXES] + Progress.ADDITIONAL_AXES:
 		var mark: Node3D = offer_floors.get(id)
 		if not is_instance_valid(mark): continue
@@ -1795,11 +1799,11 @@ func _sync_core_pads() -> void:
 	for id in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
 		var mark: Node3D = offer_floors.get(id)
 		if not is_instance_valid(mark): continue
-		var slot := CampCatalog.slot(CampCatalog.plan(campaign_layout_level), id)
+		var slot := CampCatalog.slot(CampCatalog.plan(pad_level), id)
 		if slot.is_empty(): continue
 		var size := CampCatalog.point(slot.size)
 		var approach := Vector2(-size.x * 0.5 - 0.87, 0.0) if id == "watchtower" else Vector2(0.0, size.y * 0.5 + 0.87)
-		if id == "saw_bench" and campaign_layout_level < 7:
+		if id == "saw_bench" and pad_level < 7:
 			# Use the walk gap by the storehouse, clear of the south palisade.
 			approach = Vector2(-size.x * 0.5 - 0.75, 0.30)
 		var at := CampCatalog.point(slot.xz) + approach
