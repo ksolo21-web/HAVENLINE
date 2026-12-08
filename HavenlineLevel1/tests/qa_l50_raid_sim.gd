@@ -29,8 +29,10 @@ func _initialize() -> void:
 		failures.append("results schema or source hashes differ")
 	if results.get("status") != calibration.status or recorded.get("hashes") != report.hashes:
 		failures.append("recorded verdict or calibration fixtures differ")
-	if JSON.stringify(recorded.calibration.tier_a)!=JSON.stringify(JSON.parse_string(JSON.stringify(calibration.tier_a))):
-		failures.append("live Tier A observations differ from the recorded calibration")
+	if recorded.calibration != JSON.parse_string(JSON.stringify(calibration, "", true, true)):
+		failures.append("live Tier A or Tier B observations differ from the recorded calibration")
+	if recorded.geometry != JSON.parse_string(JSON.stringify(geometry, "", true, true)):
+		failures.append("live geometry observations differ from the recorded geometry receipt")
 	var forbidden := RegEx.create_from_string("\\b(?:defense\\.tower_"+"e|tower_"+"se_standalone|tower_"+"core_standalone)\\b")
 	for name: String in Report.INPUTS+["calibration","results"]:
 		if forbidden.search(FileAccess.get_file_as_string(Report.FIX+name+".json")) != null: failures.append("obsolete identifier in "+name)
