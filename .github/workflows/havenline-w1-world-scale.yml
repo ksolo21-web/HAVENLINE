@@ -88,6 +88,7 @@ jobs:
               LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4)
             project="$PWD/$side/HavenlineLevel1"
             git -C "$PWD/$side" rev-parse HEAD > "$dest/revision.txt"
+            "${isolated[@]}" python3 "$PWD/candidate/HavenlineLevel1/tools/hydrate_assets.py" --w1-art-only "$project"
             "${isolated[@]}" python3 "$project/tools/hydrate_assets.py"
             "${isolated[@]}" godot --headless --audio-driver Dummy --path "$project" --editor --import --quit > "$dest/import.log" 2>&1
             mode=(--measure-overdraw)
