@@ -52,6 +52,7 @@ const YARD_SHADOW_BOUNDS := Rect2(-14.6, -13.6, 29.2, 25.0)
 const BACKDROP_LOD_BIAS := .6
 var counter_center_x: = CounterLayout.CENTER_X
 var perimeter_stage: = -1
+var wall_query_bounds := PackedVector4Array()
 var wall_revision: = 0
 var palisades: MultiMeshInstance3D
 var palisade_root: Node3D
@@ -374,7 +375,14 @@ func travel_clear(from: Vector3, to: Vector3, radius: = 0.0) -> bool:
 	radius = maxf(0.0, radius)
 	if world.river and not world.river.travel_clear(a, b, radius): return false
 	if perimeter_stage < 1: return true
+	# Conservative broad phase only. The old exact local slab test below
+	# still decides every candidate, including contacts on an end or corner.
+	var inflation := radius * sqrt(2.) + .0001
+	var query := Vector4(minf(a.x,b.x)-inflation, minf(a.y,b.y)-inflation,
+		maxf(a.x,b.x)+inflation, maxf(a.y,b.y)+inflation)
 	for i in world.layout.walls_xz.size():
+		var bounds := wall_query_bounds[i]
+		if query.z < bounds.x or query.x > bounds.z or query.w < bounds.y or query.y > bounds.w: continue
 		if wall_is_breached(i): continue
 		var row: Array = world.layout.walls_xz[i]
 		var half := Vector2(row[2], row[3]) * 0.5 + Vector2.ONE * radius
@@ -727,11 +735,27 @@ func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 		if not available: continue
 		gaps.append(at)
 		gate.position = Vector3(at.x, 0.0, at.y)
+		if gate.gate_id == "gate-south":
+			var side_x := float(Catalog.data.door_clear) * 0.5
+			gate.exterior_return_depth = 0.0
+			for vertex in camp_fence:
+				if is_equal_approx(absf(vertex.x), side_x):
+					gate.exterior_return_depth = maxf(gate.exterior_return_depth, vertex.y - at.y)
+
 	var garage_exit := Vector2.INF
 	if stage > 0 and world.snow_truck.initialized and world.inventory.complete("snow_garage"):
 		garage_exit = garage_fence_exit()
 	var rows := _wall_runs(gaps, garage_exit)
 	world.layout.walls_xz = rows
+	wall_query_bounds.resize(rows.size())
+	for i in rows.size():
+		var row: Array = rows[i]
+		var center := Vector2(row[0], row[1])
+		var half := Vector2(row[2], row[3]) * .5
+		var c := absf(cos(row[4]))
+		var s := absf(sin(row[4]))
+		var pad := Vector2(c * half.x + s * half.y, s * half.x + c * half.y)
+		wall_query_bounds[i] = Vector4(center.x-pad.x, center.y-pad.y, center.x+pad.x, center.y+pad.y)
 	_rebuild_walls(rows)
 	palisade_root.visible = stage > 0
 	var outlines: Array[PackedVector2Array] = [camp_fence]

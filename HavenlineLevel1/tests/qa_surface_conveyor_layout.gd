@@ -12,6 +12,7 @@ var checks := {}
 var readings := {}
 
 func _initialize() -> void:
+	Session.prepare_headless_fields(self)
 	if "--check-paid-deck" in OS.get_cmdline_user_args():
 		if not Guard.new().configure(OS.get_cmdline_user_args()):
 			quit(2)
@@ -126,6 +127,13 @@ func run() -> void:
 	belts.refresh_paths()
 	var network=belts.network
 	check("both bought networks expose all eight compatible routes",network.routes.size()==8)
+	# A broken network must report a failed suite, not dereference a missing
+	# route/mesh and leave its SceneTree child running until the job timeout.
+	var geometry_ready: bool = is_instance_valid(network.art) and network.aisles != null and network.gauge != null
+	check("paid network exposes route geometry, public aisles and gauge",geometry_ready)
+	if not geometry_ready:
+		await finish()
+		return
 	check_decks(network.routes,"default")
 	check_fitted_width(network)
 	for station in ["store","wood","stone","meat","cooker_output","counter"]:
@@ -140,14 +148,14 @@ func run() -> void:
 	check("open aisle from public courtyard to east gate",network.pedestrian_clear(middle,east,.65))
 	var player_approach:Vector3=world.counter.service_point.global_position
 	var pickup:Vector3=network.counter_buffer_position(0)
-	check("both food lines end at the separate self-service pickup",network.routes.meal[-1].is_equal_approx(pickup) and network.routes.stored_meal[-1].is_equal_approx(pickup) and pickup.distance_to(player_approach)>.6)
+	check("both food lines end at the separate self-service pickup",not network.routes.get("meal", []).is_empty() and not network.routes.get("stored_meal", []).is_empty() and network.routes.meal[-1].is_equal_approx(pickup) and network.routes.stored_meal[-1].is_equal_approx(pickup) and pickup.distance_to(player_approach)>.6)
 	var apparatus=network.receiver
 	check("normal paid counter mounts the industrial receiver",apparatus!=null)
 	if apparatus:
 		var has_heads:bool=network.art.fitted.counts.get("receiver_straight",0)==2 and network.art.fitted.counts.get("receiver_incline",0)==3
 		check("two individually driven D01 heads lead to one descending D01 bed",has_heads and apparatus.inlet("meal").distance_to(apparatus.inlet("stored_meal"))>1.)
 		for lane:String in ["meal","stored_meal"]:
-			var path:PackedVector3Array=network.routes[lane]
+			var path:PackedVector3Array=network.routes.get(lane, PackedVector3Array())
 			var high=apparatus.travel(lane)[2]
 			check(lane+" travels through its own high mouth then the common stock platform",apparatus.inlet(lane) in path and high in path and high.y-pickup.y>.62 and path[-1].is_equal_approx(pickup))
 		var occupied:={}
@@ -199,7 +207,18 @@ func run() -> void:
 	check("owned counter can move along its north fence",layout.relocate("north_counter",counter_shift))
 	belts.refresh_paths()
 	var unloaded:Vector3=network.counter_buffer_position(0)
-	check("actual saved bay carries its stock deck, both food paths and six usable stations",layout.snapshot().get("north_counter")==[counter_shift.x,counter_shift.y] and network.routes.size()==8 and network.aisles.services.size()==6 and network.routes.meal[-1].is_equal_approx(unloaded) and network.routes.stored_meal[-1].is_equal_approx(unloaded))
+	var saved_counter: Variant = layout.snapshot().get("north_counter")
+	var saved_at := Vector2.INF
+	if saved_counter is Array and saved_counter.size() == 2:
+		saved_at = Vector2(saved_counter[0], saved_counter[1])
+	elif saved_counter is Dictionary:
+		var slot := preload("res://field_camp_catalog.gd").slot(layout.plan(), String(saved_counter.get("slot", "")))
+		if not slot.is_empty():
+			saved_at = Vector2(slot.xz[0], slot.xz[1])
+	check("actual saved bay carries its stock deck, both food paths and six usable stations",saved_at==counter_shift and network.routes.size()==8 and network.aisles.services.size()==6 and network.routes.has("meal") and network.routes.has("stored_meal") and network.routes.meal[-1].is_equal_approx(unloaded) and network.routes.stored_meal[-1].is_equal_approx(unloaded))
+	await finish()
+
+func finish() -> void:
 	world.set_physics_process(false)
 	await Session.drain_field_audio(self,world)
 	world.queue_free()

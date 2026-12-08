@@ -59,7 +59,7 @@ func _point_inside(p: Vector3) -> bool:
 func _terrain(radius: float) -> PackRoute:
 	if not routes.has(radius): routes[radius]=PackRoute.new()
 	var terrain: PackRoute = routes[radius]
-	terrain.configure(world,radius)
+	terrain.configure(world,radius,true)
 	return terrain
 
 func _steer(wolf: Wolf, goal: Vector3) -> Vector3:

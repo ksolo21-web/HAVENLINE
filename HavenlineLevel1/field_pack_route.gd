@@ -16,7 +16,7 @@ var actor_radius := 0.0
 func _corners(r: Rect2) -> PackedVector2Array:
 	return PackedVector2Array([r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)])
 
-func configure(world, size: float) -> void:
+func configure(world, size: float, square_camp_footprint := false) -> void:
 	var current: int = world.field_env.perimeter_stage
 	if stage == current and layout_revision == world.field_env.camp_layout_level and (not bank.is_empty() or not world.lakeshore): return
 	layout_revision = world.field_env.camp_layout_level
@@ -32,7 +32,10 @@ func configure(world, size: float) -> void:
 	bounds.clear()
 	graph.clear()
 	if current>0:
-		var outlines := Geometry2D.offset_polygon(world.field_env.camp_fence, size)
+		# Ambient wolves' full XZ shoulder box clears diagonal fence returns;
+		# a circular offset of one half-width can clip a corner of that box.
+		var camp_clearance := size * sqrt(2.) if square_camp_footprint else size
+		var outlines := Geometry2D.offset_polygon(world.field_env.camp_fence, camp_clearance)
 		if not outlines.is_empty():
 			fence_outline = outlines[0]
 			fence = world.field_env.Catalog.bounds(fence_outline)

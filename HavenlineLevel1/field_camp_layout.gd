@@ -465,7 +465,10 @@ func snapshot() -> Dictionary:
 		var receipt: String = Catalog.PLOT_RECEIPTS[level]
 		if world.inventory.complete(receipt):
 			plots.append(receipt)
-	var result := {"_plots": plots}
+	# No receipt list is needed when no campaign plots were bought. Preserve
+	# the existing empty-layout wire bytes; the reader accepts either form.
+	var result := {}
+	if not plots.is_empty(): result["_plots"] = plots
 	for id: String in NAMES:
 		if not owned(id): continue
 		var p := center(id)

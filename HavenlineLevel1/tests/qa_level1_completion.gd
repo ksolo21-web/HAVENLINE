@@ -448,6 +448,10 @@ func campaign_reopen() -> void:
 func second_launch() -> void:
 	var ledger=game.inventory
 	check("cold launch restored Level 2",ledger.settlement.level==2 and not game.persist_blocked)
+	check("supported preview retains the owned east-wing slots without fabricating a plot receipt",
+		not ledger.complete("L2_project_1") and game.field_env.camp_layout_level == 2
+		and game.camp_layout.snapshot().get("quarry_drill") == {"slot":"process.drill"}
+		and game.camp_layout.snapshot().get("watchtower") == {"slot":"defense.tower_se"})
 	check("eight prior purchases and the banked delivery survived",ledger.build_order==ORDER + EQUIPMENT and ledger.settlement.worker_receipts.size()>=1)
 	check("served receipt unchanged on cold launch",ledger.settlement.served==1 and ledger.settlement.cooked==1)
 	check("both processed balances and companion contact persisted",ledger.settlement.processed_wood==1 and ledger.settlement.processed_stone==1 and ledger.settlement.owl_hits>0 and ledger.settlement.survivor_paid)

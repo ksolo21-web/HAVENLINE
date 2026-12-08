@@ -114,7 +114,9 @@ func live() -> void:
 	for id in ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2"]:
 		open_site(id)
 	field.camp_layout.overlay.sync()
-	field.actor.global_position=Vector3(.65,0,-3.20)
+	# The former northwest approach is beyond the authored L1 fence.
+	field.actor.global_position = field.field_env.clear_hearth_footprint(Vector3(-2.1, 0, 1.30))
+	field.previous_dry_position = field.actor.global_position
 	camera=field.camera
 	supply("wood",12)
 	supply("stone",8)
@@ -145,13 +147,14 @@ func live() -> void:
 	await hold(26)
 	var before:=outlet_markers(COOKER)
 	var home:Vector2=layout.center(COOKER)
+	var layout_before_invalid: Dictionary = layout.snapshot().duplicate(true)
 	var bad:=Vector2(0,0)
 	await tap(layout.map_camera.unproject_position(layout.on_ground(bad)))
 	verify("Overlap rejected before it can persist",not layout.candidate_reason.is_empty() and layout.overlay.place.disabled and layout.center(COOKER)==home)
 	await photograph("02-blocked-by-furnace")
 	await hold(55)
 	await tap(layout.overlay.place.get_global_rect().get_center())
-	verify("Invalid destination leaves all equipment untouched",layout.snapshot().is_empty() and layout.center(COOKER)==home)
+	verify("Invalid destination leaves all equipment untouched",layout.snapshot()==layout_before_invalid and layout.center(COOKER)==home)
 	var dest:=Vector2(4.75,2.75)
 	await place_at(COOKER,dest)
 	await hold(45)
@@ -193,7 +196,7 @@ func live() -> void:
 	for i in 55:await physics_frame
 	await open_layout(true)
 	verify("Mouse opens identical layout controls",layout.active)
-	for row in [["saw_bench",Vector2(-3.5,2.5)],["north_counter",Vector2(4.,field.field_env.COURTS.back().y)],["storage_wood",Vector2(4.50,-2.50)]]:
+	for row in [["saw_bench",Vector2(-3.5,2.5)],["north_counter",Vector2(4.,field.camp_layout.bounds().position.y)],["storage_wood",Vector2(4.50,-2.50)]]:
 		var id:String=row[0]
 		var old:Vector2=layout.center(id)
 		before=outlet_markers(id)
@@ -208,7 +211,7 @@ func live() -> void:
 	verify("Relocated furnace light, art and solid footing stay together",layout.xz(field.field_env.hearth_footprint.global_position)==Vector2(-2.75,-2.5) and field.field_env.coal_glow.global_position.distance_to(field.field_env.hearth_footprint.global_position)<1.1)
 	await photograph("05-paid-equipment-and-counter-rearranged")
 	await click(layout.overlay.done.get_global_rect().get_center())
-	verify("Service point and queue meet across the relocated north fence bay",field.counter.at_service(field.counter.service_point.global_position) and field.counter.customer_point.global_position.z<field.field_env.COURTS.back().y and field.field_env.counter_center_x==4.)
+	verify("Service point and queue meet across the relocated north fence bay",field.counter.at_service(field.counter.service_point.global_position) and field.counter.customer_point.global_position.z<field.camp_layout.bounds().position.y and field.field_env.counter_center_x==4.)
 	verify("Storehouse at new position accepts side loading",field.depot.at_loading_area(field.depot.apron.global_position))
 	# Use the relocated doors, and serve an actual waiting customer at the new north-wall slot.
 	var load_start:Vector3=field.depot.apron.global_position
@@ -292,7 +295,7 @@ func upgrade() -> void:
 	log_entries.append(layout.snapshot())
 
 func cold() -> void:
-	verify("Cold process recovers relocated cooker, counter and storehouse",layout.center(COOKER)==Vector2(4.75,2.75) and layout.center("north_counter")==Vector2(4.,field.field_env.COURTS.back().y) and layout.center("storage_wood")==Vector2(4.5,-2.5))
+	verify("Cold process recovers relocated cooker, counter and storehouse",layout.center(COOKER)==Vector2(4.75,2.75) and layout.center("north_counter")==Vector2(4.,field.camp_layout.bounds().position.y) and layout.center("storage_wood")==Vector2(4.5,-2.5))
 	verify("Cold process recovers saw and drill collision",layout.center("saw_bench")==Vector2(-3.5,2.5) and layout.center("quarry_drill")==Vector2(7.75,-6.25))
 	verify("Cold process recovers moved furnace and defending tower",layout.center("center_hearth")==Vector2(-2.75,-2.5) and layout.center("watchtower")==TOWER_DESTINATION)
 	verify("Reloaded receipts and cooked meal survive relocation",int(field.inventory.settlement.cooked)>0 and field.inventory.complete(COOKER) and not field.persist_blocked)

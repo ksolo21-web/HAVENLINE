@@ -365,8 +365,6 @@ func _ready() -> void :
 
 	depot.refresh(camp_active)
 
-	if not inventory.world_state.is_empty() and ((depot.house.tier == 0 and depot.at_apron(actor.position)) or depot.on_upgrade_side(actor.position)):
-		depot.pause_purchase(actor.position)
 	settlement_loop = preload("res://field_settlement_loop.gd").new()
 	add_child(settlement_loop)
 	settlement_loop.install(self)
@@ -389,6 +387,13 @@ func _ready() -> void :
 				_clear_paid_machine_site()
 			camera.global_position = actor.global_position + camera_follow_offset
 			tracks.reset_actor(actor)
+	# Authored/saved placement moves both depot pads. Arm the cold-visit
+	# safeguard only after pads and the recovered actor feet are in place.
+	if not inventory.world_state.is_empty() and not persist_blocked:
+		if depot.on_upgrade_print(actor.position) or depot.on_upgrade_side(actor.position):
+			depot.pause_purchase(actor.position, depot.upgrade_mark)
+		elif depot.house.tier == 0 and depot.at_apron(actor.position):
+			depot.pause_purchase(actor.position, depot.apron)
 	previous_dry_position = actor.position
 	field_ready = true
 	opening_hud.set_reduced_motion(access.values.reduced_motion)

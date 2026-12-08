@@ -162,6 +162,7 @@ func run() -> void:
 	_assert("legacy camp boots with both pre-L27 vehicles removed",not field.persist_blocked
 		and field.inventory.build_order == legacy.slice(0, 6) and not field.inventory.complete(Garage)
 		and not field.inventory.complete(Truck) and not truck.garage.visible and not truck.body.visible)
+	_assert("a locked hidden truck does not enter physics pairs", truck.body.collision_layer == 0 and truck.body.collision_mask == 0)
 	_assert("legacy tender is still accounted for without returning it to stock",
 		field.inventory.carried.wood == 0 and field.inventory.carried.stone == 0
 		and field.inventory.settlement.retired_vehicle.tender == {"wood":42,"stone":28})
@@ -297,6 +298,7 @@ func run() -> void:
 		field.layout.walls_xz.size() == intact_wall_count + 1 and _walk_gate_layout() == pedestrian_gates and truck.garage.visible)
 	for count in 5:await physics_frame
 	_assert("durable owned truck starts at full health",truck.state().purchases==1 and truck.state().hp==truck.MAX_HP and not field.persist_blocked)
+	_assert("owning the truck restores its full driving mask", truck.body.collision_mask == truck.collision_probe.collision_mask and truck.body.collision_mask != 0)
 	_assert("whole new truck is parked in the bay",truck.parked())
 	field.actor.global_position = truck.body.position + Vector3(0,0,-1.9)
 	await physics_frame
@@ -355,6 +357,7 @@ func run() -> void:
 	var stock_stone: int=field.inventory.carried.stone
 	truck.receive_damage(truck.MAX_HP)
 	_assert("interior wreck retains salvage",truck.state().wreck=="inside" and truck.state().salvage.get("stone",0)==1)
+	_assert("a wreck does not enter physics pairs", truck.body.collision_layer == 0 and truck.body.collision_mask == 0)
 	field.actor.global_position=truck.body.position+Vector3(0,0,-1.83)
 	await physics_frame
 	await _key()

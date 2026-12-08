@@ -49,6 +49,21 @@ func boot() -> void:
 	world.lifecycle.falling_timber = {"pine@falling": [0.1, 0.0, 1.0, 0.0]}
 	var dropped: Array[String] = world._make_drops("wood", Vector3(17, 0, 16), 1, false)
 	world.drops[dropped[0]].age = 1.0
+	# Preserve the e2de6033 byte fixture's saved pine sighting, not the
+	# position of a live object. Check that the live map already discovered
+	# the authored pine before replaying this one historical map record.
+	var map = world.world_map.data
+	# The actual trunk is offset from the authored gather point by its crown.
+	var trunk: Vector3 = world.resource_tree.global_position
+	var authored_sightings := 0
+	for area: String in map.resources.keys():
+		var sighting: Array = map.resources[area]
+		if sighting[0] != "starter-wood": continue
+		if sighting[2].is_equal_approx(Vector2(trunk.x, trunk.z)):
+			authored_sightings += 1
+		map.resources.erase(area)
+	check(authored_sightings == 1, "live map discovers the authored starter pine")
+	map.restore({"world":"world_01", "resources":{"wood:-1:0":["starter-wood","wood",-2.0,6.0]}})
 	base = world.lifecycle.snapshot()
 	check(world.lifecycle.restore(base), "initial played-in fixture restores")
 	base = world.lifecycle.snapshot()

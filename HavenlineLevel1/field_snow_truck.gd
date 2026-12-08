@@ -106,7 +106,7 @@ func _install_when_available() -> void:
 	body = CharacterBody3D.new()
 	body.name = "DriveableSnowTruck"
 	body.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
-	body.collision_mask = 1 | VEHICLE_STOP_LAYER
+	body.collision_mask = 0
 	body.collision_layer = 0
 	add_child(body)
 	var shape := BoxShape3D.new()
@@ -117,7 +117,7 @@ func _install_when_available() -> void:
 	body.add_child(hull)
 	collision_probe = PhysicsShapeQueryParameters3D.new()
 	collision_probe.shape = shape
-	collision_probe.collision_mask = body.collision_mask
+	collision_probe.collision_mask = 1 | VEHICLE_STOP_LAYER
 	collision_probe.exclude = [body.get_rid(),world.actor.get_rid()]
 	eject_probe = PhysicsShapeQueryParameters3D.new()
 	eject_probe.shape = world.actor_collider.shape
@@ -262,7 +262,11 @@ func restore_scene() -> void:
 	var v := state()
 	var has_wreck := not String(v.get("wreck","")).is_empty()
 	body.visible = owned() and (int(v.get("hp",0))>0 or has_wreck)
-	body.collision_layer = 1 if body.visible and not has_wreck else 0
+	var driveable := body.visible and not has_wreck
+	body.collision_layer = 1 if driveable else 0
+	# Collision layers only determine who can find this body. A hidden or
+	# wrecked truck must also stop scanning terrain/fence with its own mask.
+	body.collision_mask = collision_probe.collision_mask if driveable else 0
 	var at: Array = v.get("park",[])
 	if at.size() == 3:
 		body.position = Vector3(float(at[0]),0,float(at[1]))
@@ -1062,6 +1066,7 @@ func receive_damage(amount:int) -> bool:
 		world.inventory.vehicle_wreck(inside)
 		_dismount()
 		body.collision_layer = 0
+		body.collision_mask = 0
 		Art.set_load(art,{})
 		world._event("truck_wreck",body.position,"player_fall")
 	else:

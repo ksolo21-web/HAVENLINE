@@ -1,5 +1,6 @@
 extends SceneTree
 const Session = preload("res://tests/lifecycle_test_profile.gd")
+const CompletionSession = preload("res://tests/support/level_complete_session.gd")
 
 func _initialize() -> void:
 	if not Session.isolated(self,"res://tests/qa_w1_playtest_tool_nodes.gd"): run.call_deferred()
@@ -44,7 +45,9 @@ func run() -> void:
 		lifecycle_ok = field.player_wardrobe.choose(2,false) and field.player_wardrobe.choose(1,false) and lifecycle_ok
 		await process_frame
 	var stable: bool = kit.slots.size() == 3 and slot_ids == kit.slots.map(func(s):return [s.axe.get_instance_id(),s.pickaxe.get_instance_id()])
-	lifecycle_ok = field.enter_next_level() and lifecycle_ok
+	CompletionSession.inject(field)
+	var continue_ready: bool = await CompletionSession.wait_for_continue(self, field)
+	lifecycle_ok = continue_ready and field.enter_next_level() and lifecycle_ok
 	field.flush_saves()
 	await Session.drain_field_audio(self,field)
 	field.queue_free()

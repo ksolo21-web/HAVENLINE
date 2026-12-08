@@ -23,6 +23,7 @@ var breached := false
 var target_open := false
 var angle := 0.0
 var holding_for_occupancy := false
+var exterior_return_depth := 0.0
 var _leaf_bodies: Array[AnimatableBody3D] = []
 var _pivots: Array[Node3D] = []
 

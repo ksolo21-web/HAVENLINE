@@ -93,22 +93,40 @@ func run()->void:
 	game._apply_hearth(true,false)
 	kit=game.character_kit
 	env=game.field_env
-	var gate=game.gates[1]
-	var p:Vector3=gate.global_position
-	var approach:=p+Vector3.RIGHT*.62
+	var wall: Array = []
+	for row: Array in game.layout.walls_xz:
+		if row[5] == "fence-west" and (wall.is_empty() or row[2] > wall[2]): wall = row
+	ensure(not wall.is_empty(), "authored west wall exists")
+	var face := Vector3(wall[0], 0, wall[1])
+	var axis := Basis(Vector3.UP, wall[4])
+	var outward := axis.z
+	if game.field_env.is_inside_camp(face + outward * .85): outward = -outward
 	var empty:Array[Vector4]=[]
 	var far:=Vector3(38,0,41)
 	var snow:=Vector3(27,0,26)
 	for upgraded in [false,true]:
 		kit.set_upgraded(upgraded)
+		for tool in ["axe","pickaxe"]:
+			await run_turn("wall", face + outward * .70, face - outward * .59, face + outward * 1.93 + axis.x * .15, true, tool)
+			await run_turn("snow",snow,snow+Vector3.LEFT*.82,snow+Vector3.BACK*1.9,false,tool)
+	# Keep the same mesh-vs-leaf checks on the new first real East gate,
+	# rather than exercising an inactive early-level node.
+	game.inventory.settlement.level = 11
+	game.field_env.set_perimeter(3, false)
+	game.camp_layout.apply_defaults()
+	var gate = game.gates[1]
+	ensure(gate.active, "east gate activates at Level 11")
+	var approach: Vector3 = gate.to_global(Vector3(0,0,.62))
+	var behind: Vector3 = gate.to_global(Vector3(0,0,-.59))
+	var near: Vector3 = gate.to_global(Vector3(.16,0,1.68))
+	for upgraded in [false,true]:
+		kit.set_upgraded(upgraded)
 		for i in 120:gate.advance_automatic(1./60.,far,.31,Vector3.INF,empty)
 		for tool in ["axe","pickaxe"]:
-			await run_turn("wall",p+Vector3(.57,0.,2.48),p+Vector3(-.60,0.,2.48),p+Vector3(1.82,0.,2.63),true,tool)
-			await run_turn("closed-east",approach,p-Vector3.RIGHT*.59,p+Vector3(1.68,0,.16),true,tool)
-		for i in 100:gate.advance_automatic(1./60.,p+Vector3.RIGHT*2.,.31,Vector3.INF,empty)
+			await run_turn("closed-east",approach,behind,near,true,tool)
+		for i in 100:gate.advance_automatic(1./60.,gate.to_global(Vector3(0,0,2.)),.31,Vector3.INF,empty)
 		for tool in ["axe","pickaxe"]:
-			await run_turn("open-east",approach,p-Vector3.RIGHT*.59,p+Vector3(1.68,0,.16),false,tool)
-			await run_turn("snow",snow,snow+Vector3.LEFT*.82,snow+Vector3.BACK*1.9,false,tool)
+			await run_turn("open-east",approach,behind,near,false,tool)
 	print("FENCE_ORBIT ",JSON.stringify({"failures":failures,"cases":rows,"mesh_sweeps":geometry_samples}))
 	await Session.drain_field_audio(self,game)
 	game.queue_free()

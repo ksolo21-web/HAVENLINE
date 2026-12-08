@@ -64,21 +64,25 @@ func run() -> void:
  checks["purchase_unlocks_owl"]=not field.inventory.settlement.survivor_paid and field.owl.Crew.owns_owl(field.inventory.settlement) and field.owl.visible and field.inventory.carried.meat==0 and not field.settlement_loop.works.owl_plot.visible
  if not checks.purchase_unlocks_owl: print("FAILED_UNLOCK ",field.inventory.settlement);quit(2);return
  for w in field.enemies.duplicate(): field.encounters._remove(w)
- var gate:Vector3=field.gates[1].global_position
- field.actor.position=gate-Vector3.RIGHT*2.2
+ # East does not unlock until L11; this is the live early civilian opening.
+ var gate:Node3D=field.gates[2]
+ field.actor.position=gate.to_global(Vector3(0,0,-2.2))
+ var hold:Vector3=gate.to_global(Vector3(0,0,-.9))
+ var outside:Vector3=gate.to_global(Vector3(1.25,0,4.1))
+ var return_inside:Vector3=gate.to_global(Vector3(0,0,-2.65))
  field.encounters.remaining=55.
  for i in 110: await physics_frame
- var pos:Vector3=gate+Vector3(4.8,0,.81)
+ var pos:Vector3=gate.to_global(Vector3(.81,0,4.8))
  field.encounters.serial+=1
  wolf=field.encounters._add(pos,false,field.encounters.serial,pos)
  var events_at:int=field.events.size()
  var waiting := false
  for j in 290:
   if not waiting:
-   if field.actor.position.x > gate.x-1.28:
+   if gate.to_local(field.actor.position).z > -1.28:
     waiting=true
     steer(Vector2.ZERO)
-   else: move_to([gate.x-.9,gate.z],.12)
+   else: move_to([hold.x,hold.z],.12)
   await physics_frame
   await record()
  steer(Vector2.ZERO)
@@ -86,7 +90,7 @@ func run() -> void:
  checks["owl_scores_from_safe_gate_without_hero_or_tower"]=field.inventory.settlement.owl_hits>0 and not field.character_kit.active and not field.inventory.complete("watchtower") and field.field_env.is_inside_camp(field.actor.global_position)
  audit["inside_gate"]={"owl_hits":field.inventory.settlement.owl_hits,"wolf_hp":(wolf.hp if is_instance_valid(wolf) else -1),"player_at":str(field.actor.position),"perch":str(field.owl.position)}
  for i in 250:
-  move_to([gate.x+4.1,gate.z+1.25],.27)
+  move_to([outside.x,outside.z],.27)
   await physics_frame
   await record()
  steer(Vector2.ZERO)
@@ -98,7 +102,7 @@ func run() -> void:
  # another ordinary threat well outside the orbit of a stationary explorer.
  var hurt_before:int=field.player_hp
  if hurt_before==field.MAX_HP:
-  var near:Vector3=field.actor.position+Vector3(1.2,0,.15)
+  var near:Vector3=field.actor.position+gate.global_basis*Vector3(.15,0,1.2)
   field.encounters.serial+=1
   wolf=field.encounters._add(near,true,field.encounters.serial,near)
   for i in 270:
@@ -107,7 +111,7 @@ func run() -> void:
  checks["explorer_wounded_in_a_live_encounter"]=field.player_hp<field.MAX_HP and field.events.any(func(row):return row.event=="player_hurt")
  var wounded_hp:int=field.player_hp
  var hits_before:int=field.inventory.settlement.owl_hits
- var wide:Vector3=field.actor.position+Vector3(6.0,0,0.9)
+ var wide:Vector3=field.actor.position+gate.global_basis*Vector3(.9,0,6.0)
  field.encounters.serial+=1
  wolf=field.encounters._add(wide,true,field.encounters.serial,wide)
  for i in 540:
@@ -117,7 +121,7 @@ func run() -> void:
  for w in field.enemies.duplicate():field.encounters._remove(w)
  field.encounters.remaining=400.
  for i in 320:
-  if move_to([gate.x-2.65,gate.z],.25):break
+  if move_to([return_inside.x,return_inside.z],.25):break
   await physics_frame;await record()
  steer(Vector2.ZERO)
  for i in 390:

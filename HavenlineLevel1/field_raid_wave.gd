@@ -230,7 +230,15 @@ func _advance_raider(wolf: Wolf, delta: float) -> void:
 		if wolf.global_position.distance_squared_to(exit) < .60:
 			encounters._remove(wolf)
 		return
-	wolf.advance(delta, _can_walk.bind(wolf), _can_contact(wolf, false), _steer)
+	wolf.advance(delta, _can_walk.bind(wolf), _can_contact(wolf, false), _steer, _strike_ready)
+
+func _strike_ready(wolf: Wolf, distance: float) -> bool:
+	if wolf.aim_role != clock.entrance: return true
+	var door := sites.gate(clock.entrance)
+	if door is Sites.FencePort: return true
+	# Close the distance before committing to a bite. The inset aperture
+	# can require a lateral correction before the final lunge can reach it.
+	return distance <= Wolf.BITE_RANGE + (0.54 if wolf.is_boss else 0.0) + 0.18
 
 func _near_opening(wolf: Wolf, door: Node3D) -> bool:
 	var at := door.to_local(wolf.global_position)
@@ -246,14 +254,47 @@ func _steer(wolf: Wolf, goal: Vector3) -> Vector3:
 		var pass_point := door.global_position + outward * (1.2 if from_inside else -1.2)
 		if not from_inside and not _near_opening(wolf, door):
 			return encounters._steer(wolf, door.global_position + outward * 2.45)
+		if not from_inside and door is not Sites.FencePort and door.exterior_return_depth > .3:
+			var local := door.to_local(here)
+			# A recessed opening with two returns is single file at full wolf
+			# footprint. Followers yield outward instead of trying to enter
+			# abreast and mutually blocking the leading wolf's lateral re-fit.
+			var lead := wolf
+			var depth := local.z
+			for other: Wolf in world.enemies:
+				if other == wolf or not other.raid_member or other.hp <= 0: continue
+				var candidate := door.to_local(other.global_position)
+				if candidate.z < 0. or absf(candidate.x) > 3.: continue
+				if candidate.z < depth - .001 or (absf(candidate.z - depth) <= .001 and other.spawn_id < lead.spawn_id):
+					lead = other
+					depth = candidate.z
+			if lead != wolf:
+				var yield_side := signf(local.x) if absf(local.x) > .1 else (1. if wolf.spawn_id % 2 == 0 else -1.)
+				var queue_z: float = door.exterior_return_depth + 2.15
+				if local.z >= queue_z: return Vector3.ZERO
+				return door.to_global(Vector3(yield_side * 2., 0., queue_z)) - here
+			var lateral_clearance := maxf(.06, door.half_span - world.field_env.FENCE_DEPTH * .5 - .395 * wolf.size_factor() - .05)
+			if local.z > door.exterior_return_depth and absf(local.x) > lateral_clearance:
+				# Align outside of the inset shoulders before the full-radius
+				# body enters. A diagonal to the gate plane clips the return.
+				return door.to_global(Vector3(0., 0., local.z)) - here
 		return pass_point - here
 	if from_inside:
 		return goal - here
 	if wolf.aim_role == clock.entrance and door is not Sites.FencePort:
-		var approach := door.global_position + outward * 3.0
 		var local := door.to_local(here)
-		if absf(local.x) > .20 and (here - approach).dot(outward) > -.2:
-			return approach - here
+		if door.exterior_return_depth > .3:
+			# Route each wolf to its own contact lane before the inset timber
+			# shoulder; aiming straight at the leaf from the flank clips it.
+			var contact_lane := door.to_local(goal)
+			var staging_z: float = door.exterior_return_depth + .96
+			if local.z > door.exterior_return_depth and absf(local.x - contact_lane.x) > .15:
+				var approach := door.to_global(Vector3(contact_lane.x, 0., minf(local.z, staging_z)))
+				return approach - here
+		else:
+			var approach := door.global_position + outward * 3.0
+			if absf(local.x) > .20 and (here - approach).dot(outward) > -.2:
+				return approach - here
 	if _near_opening(wolf, door) and wolf.aim_role == clock.entrance:
 		return goal - here
 	return encounters._steer(wolf, goal)

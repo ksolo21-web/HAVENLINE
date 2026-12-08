@@ -63,13 +63,25 @@ const PLOT_RECEIPTS := {
 static func extent_level(inventory) -> int:
 	var level := clampi(int(inventory.settlement.get("level", 1)), 1, 50)
 	# Grandfathered workshops can own the drill or tower before the campaign
-	# unlock. Use the published east-wing floor containing their service slots.
+	# unlock. Use the published east-wing floor containing their service slots,
+	# including the same paid slots in a Level 2 admission saved before the
+	# plot is bought. Entering Level 2 or merely buying equipment there does
+	# not open the wing; an existing supported save must attest its old slot.
 	if level < 9 and inventory.complete("supply_conveyors"):
 		return 9
 	if level < 7 and inventory.complete("meal_conveyor"):
 		return 7
 	if level == 1 and (inventory.complete("quarry_drill") or inventory.complete("watchtower")):
 		return 2
+	if level == 2 and not inventory.complete(PLOT_RECEIPTS[2]):
+		var saved_layout: Variant = inventory.world_state.get("layout", {})
+		if saved_layout is Dictionary:
+			for equipment: String in ["quarry_drill", "watchtower"]:
+				var saved_slot: Variant = saved_layout.get(equipment)
+				if not saved_slot is Dictionary or not inventory.complete(equipment): continue
+				var authored := slot(plan(2), equipment)
+				if not authored.is_empty() and saved_slot.get("slot") == authored.id:
+					return 2
 	var receipt: String = PLOT_RECEIPTS.get(level, "")
 	# Admission implies earlier levels' required receipts, including saves
 	# created before layouts stored a slot ID.
