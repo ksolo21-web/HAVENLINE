@@ -405,7 +405,7 @@ func update_gate_passage(runner: CharacterBody3D, axis: Vector3) -> void:
 			flank_sign = 0.0
 	gate_axis = axis
 
-func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed: = true, steer: Callable = Callable()) -> void :
+func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed: = true, steer: Callable = Callable(), strike_ready: Callable = Callable()) -> void :
 	if not configured or not active or not is_instance_valid(target):
 		_refresh_health()
 		return
@@ -516,7 +516,7 @@ func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed:
 			var local_pursuit: = distance <= (GIVE_UP_RADIUS if pursuing else NOTICE_RADIUS) and target.global_position.distance_to(home) <= LEASH
 			pursuing = player_exposed and (raid_member or local_pursuit)
 			if pursuing:
-				if distance <= STRIKE_START + reach_bonus + 0.025:
+				if distance <= STRIKE_START + reach_bonus + 0.025 and (not strike_ready.is_valid() or strike_ready.call(self, distance)):
 					state = "windup"
 					timer = _brace_duration()
 					attack_direction = toward

@@ -6,6 +6,13 @@ const Session := preload("res://tests/lifecycle_test_profile.gd")
 const Field := preload("res://field_opening.tscn")
 const SEED := 113001
 const ENTRANCE_STEP := Vector3(0.025, 0, 0)
+# Registered camera origins from the pinned Round 2 base at 984×1092.
+# Live camera composition is measured separately; it must not change the
+# viewpoint for a paired world/asset pixel comparison.
+const CAMERA_ORIGINS := {
+	"quarry-normal": Vector3(2.274605, 11.74563, 13.90079),
+	"quarry-pinch": Vector3(2.271357, 11.74563, 13.93002),
+}
 
 var field
 var directory := ""
@@ -65,7 +72,13 @@ func _draw_frame() -> void:
 
 
 func _save_quarry(label: String) -> void:
-	await _draw_frame()
+	await process_frame
+	_check(field.actor.global_position.is_equal_approx(Vector3(-4.75, 0.0, 3.0)), label + " actor stayed on the quarry mark")
+	var zoom: float = 13.0 if label == "quarry-normal" else 6.5
+	_check(is_equal_approx(field.camera.size, zoom) and field.touch_id < 0, label + " camera zoom and released stick")
+	var live_camera_origin: Vector3 = field.camera.global_position
+	field.camera.global_position = CAMERA_ORIGINS[label]
+	RenderingServer.force_draw(false)
 	var frame := root.get_texture().get_image()
 	_check(frame != null and not frame.is_empty(), "Captured native " + label)
 	if frame and not frame.is_empty():
@@ -76,7 +89,9 @@ func _save_quarry(label: String) -> void:
 		"camera": str(field.camera.global_transform),
 		"orthographic_size": field.camera.size,
 		"visible_stick": field.touch_id,
+		"live_camera_origin": str(live_camera_origin),
 	}
+	field.camera.global_position = live_camera_origin
 
 
 func _run() -> void:
@@ -102,7 +117,13 @@ func _run() -> void:
 	_check(field.field_ready and not field.persist_blocked and field.player_character() == 1,
 		"Booted a disposable C1 opening")
 	_check(root.size == Vector2i(984, 1092), "Registered half-resolution Fold7 inner viewport")
-	_check(is_equal_approx(float(field.camera.size), 13.0), "Opening camera uses size 13.0")
+	print("Opening camera size ", field.camera.size, ", collider height ", field.actor_collider.shape.height)
+	# The quarry RGB comparison registers the original framing on both
+	# revisions. The gameplay camera keeps its authored camp-wide span.
+	if "play_span" in field.trial_camera:
+		field.trial_camera.play_span = 13.0
+	field.set_zoom_ratio(1.0)
+	_check(is_equal_approx(float(field.camera.size), 13.0), "Registered quarry camera uses size 13.0")
 	for frame in 14: await RenderingServer.frame_post_draw
 
 	# Match the visual review's rendered checkpoints and camera approach

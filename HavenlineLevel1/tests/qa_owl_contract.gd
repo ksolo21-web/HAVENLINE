@@ -35,6 +35,8 @@ func run()->void:
   Session.remove_owned(path)
   quit(code);return
  if not Save.Profile.new().configure(args):quit(2);return
+ if phase=="partial" and not preload("res://tests/qa_workshop_profile.gd").install_legacy_start(args,[]):
+  quit(2);return
  if phase=="legacy" and not preload("res://tests/qa_workshop_profile.gd").prepare(args):
   quit(2);return
  field=load("res://field_opening.tscn").instantiate()

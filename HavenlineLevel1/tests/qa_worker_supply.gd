@@ -35,7 +35,7 @@ func pickup() -> void:
 		game.survivor.advance(1./60.)
 		if game.survivor.phase == "supply_out": break
 	check(journal.worker_supply=="stone" and game.inventory.stored.stone==0,"physical withdrawal debits one stone and persists cargo")
-	check(game.survivor.actor.position.distance_to(game.depot.apron.global_position)<.03,"survivor walked to the loading door")
+	check(game.depot.at_loading_area(game.survivor.actor.position) and game.survivor.actor.position.distance_to(game.survivor._shelf_apron())<.03,"survivor walked to the loading door")
 	check(game.survivor.supply_model.get_child_count()>0,"worker carries the stone asset")
 	# A stationary turn can precede the first stride. Observe the real cross-yard
 	# transit before the carrier reaches the drill loading apron.
@@ -45,7 +45,7 @@ func pickup() -> void:
 		game.survivor.advance(1./60.)
 		var feet:Vector3=game.survivor.actor.position
 		before_inlet=before_inlet and journal.hoppers.stone==0 and journal.worker_supply=="stone"
-		if feet.distance_to(game.depot.apron.global_position)>=.7 and feet.distance_to(game.processors.apron_position("stone"))>.55:
+		if feet.distance_to(game.survivor._shelf_apron())>=.7 and feet.distance_to(game.survivor._supply_apron("stone"))>.55:
 			crossed=true
 			break
 	check(crossed and before_inlet and game.survivor.phase=="supply_out","ordinary porter physically crosses the yard with stone and no early hopper credit")
@@ -72,14 +72,14 @@ func delivery(full: bool) -> void:
 		lane_clear = lane_clear and game.field_env.is_inside_camp(pos) and not in_house_wall
 		if worker.phase == "supply_unload":
 			reached_input = true
-			entered_bay = pos.distance_to(game.processors.apron_position("stone"))<.04
+			entered_bay = game.processors.at_station(pos)=="stone" and pos.distance_to(worker._supply_apron("stone"))<.04
 		if journal.worker_supply=="": break
 	check(reached_input and entered_bay and lane_clear,"real survivor carried stone around the house to drill")
 	check(journal.worker_supply=="","in-transit receipt clears once")
 	var restored = game.Inventory.new()
 	check(restored.configure(game.inventory.configured_costs) and restored.restore(game.inventory.snapshot()),"all material conserved after delivery")
 	if full:
-		check(worker.actor.position.distance_to(game.depot.apron.global_position)<.04,"full hopper sends survivor back to the loading door")
+		check(game.depot.at_loading_area(worker.actor.position) and worker.actor.position.distance_to(worker._shelf_apron())<.04,"full hopper sends survivor back to the loading door")
 		check(game.inventory.stored.stone==1 and journal.hoppers.stone==4,"full hopper returns exactly one stone to shelf")
 	else:
 		check(game.inventory.stored.stone==0 and journal.hoppers.stone==1,"completed trip feeds one stone without player input")

@@ -29,6 +29,7 @@ var compass_has_priority: = false
 const CAPTION_SIZE: = 27
 const COST_SIZE: = 22
 const PAD: = 15.0
+const ART_RECT := Rect2(4.0, 2.0, 66.0, 66.0)
 var font_scale := 1.0
 var heading: = ""
 var bearing: = ""
@@ -147,7 +148,13 @@ func cost_positions(width: float) -> Array[Vector2]:
 func content_height(width: float) -> float:
 	var positions: = cost_positions(width)
 	var last_row: = positions[-1].y if not positions.is_empty() else 39.0 * font_scale
-	return last_row + 31.0 * font_scale + (26.0 if not next_upgrade.is_empty() else 0.0)
+	var body_height := last_row + 31.0 * font_scale
+	if art_width() > 0.0:
+		body_height = maxf(body_height, ART_RECT.end.y)
+	var upgrade_height := 26.0 * font_scale if not next_upgrade.is_empty() else 0.0
+	# Control.size is a Vector2; round up so its float components never under-allocate
+	# the measured height (e.g. a 1.3× font scale with one resource row).
+	return ceilf(body_height + upgrade_height)
 
 
 func shows_bearing() -> bool:
@@ -160,13 +167,12 @@ func _draw() -> void :
 	var text_x: = PAD + 5.0 * (1.0 - intro)
 	var height: = size.y
 	if art_width() > 0.0:
-		var art_rect: = Rect2(Vector2(4, 2), Vector2(66, 66))
 		if heading in LINE_TITLES:
-			draw_texture_rect(CONVEYOR_MARK, art_rect, false)
+			draw_texture_rect(CONVEYOR_MARK, ART_RECT, false)
 		else:
 			var index: int = ART[heading]
 			var region: = Rect2((index % 4) * TILE, (index / 4) * TILE, TILE, TILE)
-			draw_texture_rect_region(ATLAS, art_rect, region)
+			draw_texture_rect_region(ATLAS, ART_RECT, region)
 		draw_line(Vector2(72, 11), Vector2(72, height - 11), divider, 1.5, true)
 		text_x += 65.0
 	draw_string(

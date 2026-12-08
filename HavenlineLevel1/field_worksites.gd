@@ -32,7 +32,9 @@ func refresh() -> void:
 	var survivor_due := Crew.survivor_due(journal,world.inventory.survivor_cost)
 	var owl_due := Crew.owl_due(journal)
 	plot.visible = world.camp_active and survivor_due > 0
-	owl_plot.visible = world.camp_active and owl_due > 0
+	# World 1 campaign pets are Level Cache rewards.
+	var legacy_contract: bool = not world.inventory.campaign or world.inventory.legacy_owl_contract or journal.owl_meat > 0 or journal.owl_legacy
+	owl_plot.visible = world.camp_active and legacy_contract and owl_due > 0
 	plot.title.text = "Hire survivor again" if journal.rescued else "Rescue survivor"
 	owl_plot.title.text = "Befriend another owl" if Crew.ever_owned_owl(journal) and owl_due > 0 else "Befriend owl"
 	var owl_paid:=Crew.OWL_MEAT-owl_due
@@ -94,7 +96,7 @@ func _site() -> String:
 			rank = 0
 		elif world.carry.available_to_station(kind) > 0 and world.settlement_loop.available_to_feeder(kind):
 			rank = 1
-		elif kind == "meat" and world.inventory.settlement.held_meal == 0 and world.settlement_loop.Rules.waiting_meals(world.inventory.settlement) > 0:
+		elif kind == "meat" and world.inventory.settlement.held_meal == 0 and world.settlement_loop.Rules.waiting_roasts(world.inventory.settlement) > 0:
 			rank = 2
 		var tied_active := kind == active and is_equal_approx(distance,best_distance)
 		if rank < best_rank or (rank == best_rank and (distance < best_distance or tied_active)):

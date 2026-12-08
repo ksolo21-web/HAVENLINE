@@ -2,8 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform float reveal : hint_range(0.,1.) = 0.;
-uniform vec2 half_court = vec2(5.,4.);
-uniform vec2 court_center = vec2(0.);
+uniform bool packed_floor = false;
 varying vec2 field_xz;
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
@@ -22,12 +21,9 @@ void fragment(){
 	vec3 color=vec3(1.002,1.060,1.092)+broad*vec3(.032,.023,.012)+fine*.01;
 	float court=0.;
 	// Before payment every sample is ordinary snow, including the center.
-	if (reveal > 0.) {
-		vec2 q=abs(p-court_center)-half_court+vec2(.32);
-		float edge=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.)-.32;
-		float boundary=edge+.045*broad;
+	if (packed_floor && reveal > 0.) {
 		float distance_fade=min(length(p)*.12,.79);
-		court=(1.-smoothstep(-.13,.02,boundary))*smoothstep(distance_fade,distance_fade+.18,reveal);
+		court=smoothstep(distance_fade,distance_fade+.18,reveal);
 		vec3 packed=vec3(.95,.705,.57)+broad*vec3(.047,.038,.021)+fine*.016;
 		float amber=(1.-smoothstep(.04,.19,abs(reveal-distance_fade-.08)))*smoothstep(0.,.12,reveal)*(1.-smoothstep(.80,1.,reveal));
 		color=mix(color,packed,court);

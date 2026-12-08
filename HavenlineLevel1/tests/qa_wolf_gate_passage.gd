@@ -23,8 +23,17 @@ func run() -> void:
 		pay(id)
 	for tick in 6:
 		await physics_frame
-	var gate = field.gates[0 if OS.get_environment("HAVENLINE_THREAT_GATE") == "south" else 1]
-	var hunter_at: Vector3 = gate.to_global(Vector3(0,0,2.1))
+	var want_east := OS.get_environment("HAVENLINE_THREAT_GATE") != "south"
+	if want_east:
+		var ready := await start_level_eleven(1)
+		if not ready:
+			push_error("Wolf gate fixture needs the commissioned East gate")
+			quit(1)
+			return
+	var gate = field.gates[1 if want_east else 0]
+	# The square alpha footprint now needs its corners clear. At 2.10 m
+	# encounter restore silently discarded the alpha, leaving a regular wolf.
+	var hunter_at: Vector3 = gate.to_global(Vector3(0,0,2.8 if want_east else 4.1))
 	# Restore a valid encounter with an alpha parked at the outer lip.
 	# The other live pack members start far enough outside to identify the
 	# damage from this particular wolf. All hunters keep normal AI and physics.
@@ -40,11 +49,19 @@ func run() -> void:
 	var id: int = encounter.live.back()[0]
 	encounter.live[-1] = [id,true,preload("res://field_enemy.gd").BOSS_HEALTH,hunter_at.x,hunter_at.z,hunter_at.x,hunter_at.z]
 	checks["normal encounter restore accepts the live pack"] = field.encounters.restore(encounter)
-	var hunter = field.enemies.back()
+	var hunter: Node3D
+	for wolf in field.enemies:
+		if wolf.spawn_id == id and wolf.is_boss:
+			hunter = wolf
+			break
+	if hunter == null:
+		push_error("Encounter restore dropped the exact parked alpha")
+		quit(1)
+		return
 	hunter.player_hit.connect(func(_amount):
 		witnessed_bites += 1
 		bite_cost += maxi(0, previously_healthy - int(field.player_hp)))
-	checks["hunter starts legally outside sanctuary"] = field.encounters.outside(hunter_at,hunter.sanctuary_margin())
+	checks["hunter starts legally outside sanctuary"] = field.encounters.outside(hunter_at,hunter.sanctuary_margin()) and hunter.global_position.is_equal_approx(hunter_at)
 	var start: Vector3 = gate.to_global(Vector3(0,0,-2.6))
 	field.actor.global_position = start
 	field.previous_dry_position = start

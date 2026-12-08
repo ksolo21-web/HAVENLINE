@@ -20,9 +20,14 @@ func run() -> void:
 	for wolf in f.enemies: all_initial_registered=all_initial_registered and f.tracks.living.has(wolf)
 	check("initial_wolves_have_track_registration",not f.enemies.is_empty() and all_initial_registered)
 	f.field_env.set_perimeter(2,false)
-	var boundary_wolf=e._add(Vector3(9.8,0,.3),false,100000,Vector3(11,0,.3))
+	var annex := Vector3(9.5,0,3.5)
+	check("future_east_wing_starts_outside", not f.field_env.is_inside_camp(annex))
+	var boundary_wolf=e._add(annex,false,100000,Vector3(12,0,3.5))
+	f.inventory.settlement.level = 3
 	f.field_env.set_perimeter(3,false)
 	check("perimeter_expansion_synchronously_retires_encroaching_wolf",not f.enemies.has(boundary_wolf) and not boundary_wolf.visible and not f.surfaces.has(boundary_wolf))
+	f.inventory.settlement.level = 1
+	f.field_env.set_perimeter(3,false)
 	f.camp_active=true
 	var boss_count:=0
 	var blocked:=0
@@ -174,8 +179,9 @@ func run() -> void:
 		check("current_version_reopen_hp_%d_and_fall"%old_hp,f.lifecycle.restore(upgraded) and f.player_hp==expected and (old_hp!=0 or is_equal_approx(f.reset_time,.49)))
 	f.lifecycle._restore_actor({"x":1.0e9,"z":0,"hp":99,"yaw":0.0})
 	check("invalid_saved_position_and_health_recover",f.actor.position==f.lifecycle.safe_start() and f.player_hp==f.MAX_HP)
-	f.lifecycle._restore_actor({"x":10.0,"z":0.0,"hp":2,"yaw":0.0})
-	check("restored_actor_avoids_paid_closed_gate",f.actor.position==f.lifecycle.safe_start() and f.player_hp==2)
+	var gate: Vector3 = f.gates[0].global_position
+	f.lifecycle._restore_actor({"x":gate.x,"z":gate.z,"hp":2,"yaw":0.0})
+	check("restored_actor_avoids_paid_closed_gate",f.field_env.travel_clear(f.actor.position,f.actor.position,f.layout.actor_radius) and f.actor.position.distance_to(gate)>f.layout.actor_radius and f.player_hp==2)
 	f.lifecycle._restore_actor({"x":-35.0,"z":5.0,"hp":0,"yaw":0.0})
 	check("dead_player_resumes_existing_recovery",f.reset_time>0.0 and f.player_hp==0)
 	for _i in 75: f._physics_process(1.0/60)

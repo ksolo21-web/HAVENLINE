@@ -11,6 +11,7 @@ var staged: = false
 var campaign: bool = false
 var build_order: Array = []
 var legacy_axes: = false
+var legacy_owl_contract := false
 var legacy_level2: = false
 var world_state: = {}
 var world_transform: Transform
@@ -277,12 +278,19 @@ func equipped_axes() -> int:
 		equipped = mini(equipped + Progress.AXE_LADDER_STEP, Progress.AXE_LADDER_MAX)
 	return equipped
 
+func quarry_requires_east_wing() -> bool:
+	# L2 admission alone leaves the quarry's authored slot outside the
+	# palisade. A grandfathered paid machine is kept, never sold twice.
+	return campaign and int(settlement.level) == 2 and not complete(Progress.MACHINES.stone) \
+		and not complete(CampCatalog.PLOT_RECEIPTS[2])
+
 func offer_open(id: String) -> bool:
 	if not costs.has(id) or complete(id): return false
 	if not staged: return true
 
 
 	if campaign and not Progress.Levels.offer_available(id, int(settlement.level)): return false
+	if id == Progress.MACHINES.stone and quarry_requires_east_wing(): return false
 	if id in Progress.STORAGE and Progress.next_storage(self) != id: return false
 	for predecessor in _prerequisites(id):
 		if not complete(predecessor): return false
@@ -293,8 +301,30 @@ func _prerequisites(id: String) -> Array:
 		return Progress.Levels.campaign_prerequisites()[id]
 	return Progress.PREREQUISITES[id]
 
+const CampCatalog := preload("res://field_camp_catalog.gd")
+const ClassBPlots := preload("res://field_class_b_plots.gd")
+const GEM_PLOTS := "confirmed_gem_plots"
+
+func gem_plot_open(id: String) -> bool:
+	var plot := ClassBPlots.by_receipt(id)
+	return (campaign and not plot.is_empty() and int(plot.level) == int(settlement.level)
+		and offer_open(id))
+
+func record_confirmed_gem_plot(id: String, receipt: String) -> bool:
+	if not gem_plot_open(id) or not _valid_gem_receipt(receipt): return false
+	var receipts: Dictionary = world_state.get(GEM_PLOTS, {})
+	if receipt in receipts.values(): return false
+	receipts[id] = receipt
+	world_state[GEM_PLOTS] = receipts
+	build_order.append(id)
+	return true
+
+static func _valid_gem_receipt(value: Variant) -> bool:
+	return value is String and not value.is_empty() and value.length() <= 256
+
 func remaining(id: String) -> Dictionary:
 	var result: = {}
+	if id in world_state.get(GEM_PLOTS, {}): return result
 	for kind in costs.get(id, {}):
 		var due: = int(costs[id][kind]) - int(paid[id][kind])
 		if not campaign and id == Progress.GARAGE and kind in LEGACY_GARAGE_BILL and due == 0: continue
@@ -316,6 +346,7 @@ func snapshot() -> Dictionary:
 	if staged:
 		state.version = SAVE_VERSION
 		state.legacy_level2 = legacy_level2
+		if legacy_owl_contract: state.legacy_owl_contract = true
 		state.legacy_prices = legacy_prices.duplicate()
 		state.build_order = build_order.duplicate()
 		state.legacy_axes = legacy_axes
@@ -434,7 +465,9 @@ func restore(data: Variant) -> bool:
 	var has_settlement: bool = current or data.get("version") == 4 or data.get("version") == 5
 	if old:
 		if data.size() != 5: return false
-	elif not staged or (version != 2 and version != 3 and not has_settlement) or data.size() != (12 if version >= 15 else (11 if current and version >= 7 else (10 if current else (9 if has_settlement else 8)))):
+	elif data.has("legacy_owl_contract") and (version < 18 or not is_same(data.legacy_owl_contract, true)):
+		return false
+	elif not staged or (version != 2 and version != 3 and not has_settlement) or data.size() - int(data.has("legacy_owl_contract")) != (12 if version >= 15 else (11 if current and version >= 7 else (10 if current else (9 if has_settlement else 8)))):
 		return false
 	for key in ["collected", "carried", "stored", "paid"]:
 		if not data.get(key) is Dictionary:
@@ -490,7 +523,8 @@ func restore(data: Variant) -> bool:
 			incoming[id] = {"stone": 0, "meat": 0}
 	# Pre-campaign v18 saves had exactly the original set of payment receipts.
 	# Keep their paid amounts and append only the newly introduced zero columns.
-	if campaign and incoming.size() == Progress.OFFERS.size() and incoming.has_all(Progress.OFFERS.keys()):
+	var migrating_original_offers := campaign and incoming.size() == Progress.OFFERS.size() and incoming.has_all(Progress.OFFERS.keys())
+	if migrating_original_offers:
 		for id in costs:
 			if incoming.has(id): continue
 			incoming[id] = {}
@@ -659,13 +693,26 @@ func restore(data: Variant) -> bool:
 	for kind in raid_spend:
 		if kind not in KINDS or not _natural(raid_spend[kind]): return false
 		balances[kind] -= int(raid_spend[kind])
-	balances.meat -= int(next_settlement.cooked) + int(next_settlement.owl_meat) + int(next_settlement.owl_replacements) * Crew.OWL_MEAT + int(next_settlement.owl_replacement_meat)
+	var cooked_meat := int(next_settlement.cooked) - Settlement.cooked_fish_meals(next_settlement)
+	balances.meat -= cooked_meat + int(next_settlement.owl_meat) + int(next_settlement.owl_replacements) * Crew.OWL_MEAT + int(next_settlement.owl_replacement_meat)
 	balances.wood -= int(next_settlement.survivor_wood) + int(next_settlement.processed_wood) + int(next_settlement.survivor_replacements) * survivor_due + int(next_settlement.survivor_replacement_wood)
 	balances.stone -= int(next_settlement.processed_stone)
 	balances.crude_oil -= refined
 	if balances.values().any( func(n): return n != 0):
 		return false
 	var removed_vehicles := false
+	var gem_plots: Variant = data.get("world", {}).get(GEM_PLOTS, {})
+	if not gem_plots is Dictionary: return false
+	var gem_receipts := {}
+	for id: Variant in gem_plots:
+		if not campaign or not id is String or not restored_costs.has(id) or not _valid_gem_receipt(gem_plots[id]):
+			return false
+		# Pilot saves already used the construction receipt key, including
+		# the narrower trial set's belt and final-extent keys.
+		if ClassBPlots.by_receipt(id).is_empty() and id not in CampCatalog.PLOT_RECEIPTS.values(): return false
+		if not Progress.Levels.offer_available(id, int(next_settlement.level)) or gem_plots[id] in gem_receipts:
+			return false
+		gem_receipts[gem_plots[id]] = true
 	if staged:
 		var finished: Array = []
 		var funded: Array = []
@@ -674,7 +721,8 @@ func restore(data: Variant) -> bool:
 			for kind in restored_costs[id]:
 				if int(incoming[id][kind]) > 0 and not funded.has(id): funded.append(id)
 				if int(incoming[id][kind]) != int(restored_costs[id][kind]): full = false
-			if full: finished.append(id)
+			if full and id in gem_plots: return false
+			if full or id in gem_plots: finished.append(id)
 		if old:
 			order = finished.duplicate()
 			old_axes = funded.has(Progress.AXES)
@@ -709,6 +757,7 @@ func restore(data: Variant) -> bool:
 		legacy_axes = old_axes
 		legacy_level2 = old_preview
 		world_state = {} if old else data.world.duplicate(true)
+		legacy_owl_contract = migrating_original_offers or data.get("legacy_owl_contract", false) == true
 		settlement = next_settlement.duplicate(true)
 		settlement.refinery.batches = refined
 

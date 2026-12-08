@@ -70,7 +70,8 @@ func run() -> void:
 		quit(1)
 		return
 	game.set_physics_process(false)
-	check(is_equal_approx(game.camera.size, 13.0), "default camera starts at size 13.0")
+	register_capture_camera()
+	check(is_equal_approx(game.camera.size, 13.0), "registered camera starts at size 13.0")
 	frame_opening_focus()
 	evidence["renderer"] = RenderingServer.get_video_adapter_name()
 	evidence["camera_size"] = game.camera.size
@@ -104,6 +105,7 @@ func run() -> void:
 	# Let the ordinary fences and hearth complete their reveal animations.
 	for i in 72: await process_frame
 	check(game.camp_active and game.field_env.perimeter_stage > 0 and game.field_env.palisades.visible and game.depot.house.tier > 0, "native purchases revealed the camp and storehouse")
+	register_capture_camera()
 	frame_opening_focus()
 	evidence["revealed_poses"] = poses()
 	await save_image("revealed-camp")
@@ -111,7 +113,17 @@ func run() -> void:
 	check(is_equal_approx(game.camera.size, 6.5), "native twofold pinch uses size 6.5")
 	await save_image("revealed-camp-pinch")
 	game.set_zoom_ratio(1.0)
+	# Measure the occupied camp with the gate in the state a walker uses.
+	var visitors: Array[Vector4] = []
+	for gate in game.gates:
+		if gate.active:
+			for tick in 90:
+				gate.advance_automatic(1.0 / 60.0, gate.to_global(Vector3(0, 0, -1.5)), .7, Vector3.INF, visitors)
+	for tick in 4: await physics_frame
 	evidence["walker_clearance"] = walk_clearance()
+	if candidate and "camp_fence" in game.field_env:
+		for goal: String in ["storehouse", "gate-south", "kitchen feed", "saw feed", "stone feed", "gate-west-civilian"]:
+			check(evidence.walker_clearance.goals[goal].passes, "the 1.40 m storehouse walk reaches " + goal)
 	if "--scale-candidate" in args or "--compare-cutaway" in args:
 		var reference := {}
 		if not reference_path.is_empty():
@@ -247,6 +259,14 @@ func capture_pine_presets() -> void:
 	var size := root.get_texture().get_image().get_size()
 	evidence = {"size": [size.x, size.y], "presets": presets}
 	write_evidence("pine-measurements.json")
+
+
+func register_capture_camera() -> void:
+	# Compare the same exposure across revisions even when the gameplay
+	# camera follows the authored camp extent.
+	if "play_span" in game.trial_camera:
+		game.trial_camera.play_span = 13.0
+	game.set_zoom_ratio(1.0)
 
 
 func frame_opening_focus() -> void:
@@ -590,17 +610,29 @@ func capsule_sweep(query: PhysicsShapeQueryParameters3D, start: Vector3, end: Ve
 
 
 func walk_clearance() -> Dictionary:
-	var court: Vector4 = game.field_env.COURTS.back()
+	var fence_bounds: Array = game.layout.camp_rect_xz
+	var bounds := Rect2(Vector2(fence_bounds[0], fence_bounds[1]),
+		Vector2(fence_bounds[2] - fence_bounds[0], fence_bounds[3] - fence_bounds[1]))
 	var goals := {
 		"saw feed": game.processors.apron_position("wood"),
 		"stone feed": game.processors.apron_position("stone"),
 		"kitchen feed": game.lakeshore.apron_position(),
 		"roast pickup": game.lakeshore.output_apron_position(),
 		"counter": game.counter.service_point.global_position,
-		"storehouse": game.depot.APRON,
-		"south gate": game.gates[0].position + Vector3.FORWARD * 1.6,
-		"east gate": game.gates[1].position + Vector3.LEFT * 1.6,
+		"storehouse": game.depot.apron.global_position,
 	}
+	# Before the east wing opens, the stone handoff is in the storehouse aisle.
+	var stone_shelf := Vector3.ZERO
+	var uses_stone_bay: bool = "camp_fence" in game.field_env and not game.inventory.is_machine_owned("stone")
+	if uses_stone_bay:
+		stone_shelf = game.settlement_loop.exchange.pickup_position("stone")
+		var aisle: Vector3 = game.depot.house.to_local(stone_shelf)
+		aisle.x *= 0.5  # Stand between the stone shelf face and the aisle center.
+		goals["stone feed"] = game.depot.house.to_global(aisle)
+	var inward := {"gate-south": Vector3.FORWARD, "gate-west-civilian": Vector3.RIGHT, "gate-east": Vector3.LEFT}
+	for gate in game.gates:
+		if gate.active:
+			goals[gate.gate_id] = gate.global_position + inward[gate.gate_id] * 1.6
 	var query := PhysicsShapeQueryParameters3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.70
@@ -614,12 +646,22 @@ func walk_clearance() -> Dictionary:
 	var physics: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	var free := {}
 	const STEP := .26
-	for x in range(1, ceili((court.z - court.x) / STEP)):
-		for z in range(1, ceili((court.w - court.y) / STEP)):
-			var floor_point := Vector3(court.x + x * STEP, 0, court.y + z * STEP)
+	for x in range(1, ceili(bounds.size.x / STEP)):
+		for z in range(1, ceili(bounds.size.y / STEP)):
+			var station := bounds.position + Vector2(x, z) * STEP
+			var floor_point := Vector3(station.x, 0, station.y)
+			if not game.field_env.is_inside_camp(floor_point): continue
 			query.transform = Transform3D(Basis.IDENTITY, floor_point + Vector3.UP * 1.01)
 			if physics.intersect_shape(query, 1).is_empty(): free[Vector2i(x, z)] = floor_point
-	var seed := Vector2i(roundi((1.72 - court.x) / STEP), roundi((1.80 - court.y) / STEP))
+	var seed := Vector2i(((Vector2(1.72, 1.80) - bounds.position) / STEP).round())
+	if "camp_fence" in game.field_env:
+		var south_entry: Vector3 = goals["gate-south"]
+		var closest := INF
+		for cell: Vector2i in free:
+			var distance: float = south_entry.distance_to(free[cell])
+			if distance < closest:
+				closest = distance
+				seed = cell
 	var reachable: Array[Vector2i] = []
 	var seen := {}
 	if free.has(seed):
@@ -639,6 +681,10 @@ func walk_clearance() -> Dictionary:
 		var nearest := INF
 		for cell in reachable:
 			var point: Vector3 = free[cell]
+			if name == "stone feed" and uses_stone_bay:
+				if not game.depot.at_loading_area(point) or not game.depot.house.on_walkable_aisle(point, capsule.radius):
+					continue
+				if point.distance_to(stone_shelf) >= game.Reach.NEAR: continue
 			nearest = minf(nearest, point.distance_to(goals[name]))
 		result[name] = {"passes": nearest <= .32, "approach_error_m": snappedf(nearest, .001) if is_finite(nearest) else null}
 	return {"diameter_m": 1.40, "grid_pitch_m": STEP, "goals": result}
@@ -696,6 +742,12 @@ func belt_clearance() -> Dictionary:
 	var drill_approach := PackedVector3Array([
 		Vector3(1.72, 0, 1.80), Vector3(-5.25, 0, 1.80), Vector3(-5.25, 0, 1.25), Vector3(-8.40, 0, 1.25)])
 	var drill_passes := true
+	if "camp_fence" in game.field_env:
+		var feed: Vector3 = game.processors.apron_position("stone")
+		var court := Vector3(1.72, 0, 1.80)
+		var east_aisle := feed + Vector3.RIGHT * 4.0
+		drill_approach = PackedVector3Array([court, Vector3(east_aisle.x, 0, court.z), east_aisle, feed])
+		drill_passes = game.processors.at_station(feed) == "stone"
 	for i in range(1, drill_approach.size()):
 		var from := drill_approach[i - 1]
 		var to := drill_approach[i]

@@ -67,8 +67,19 @@ func walk_to_equipment_plot(id:String,site:Node3D) -> void:
  var network=field.settlement_loop.conveyors.network
  var grid=network.aisles
  var goal:Vector3=site.global_position if not grid else Vector3.INF
+ var exterior:bool=site.get_meta(&"outside_camp_payment",false)
  var nearest:=INF
- for cell:Vector2i in (grid.public_cells if grid else {}):
+ if exterior:
+  for offset:float in [.35,.50,.65,.80,1.0,1.20]:
+   for sample in 16:
+    var bearing:=Vector2.from_angle(TAU*float(sample)/16.0)
+    var outside:=site.global_position+Vector3(bearing.x,0.,bearing.y)*offset
+    if field.field_env.is_inside_camp(outside) or field.Reach.plot_distance(site,outside)>.4:continue
+    if not field.field_env.travel_clear(outside,outside,field.layout.actor_radius):continue
+    goal=outside
+    break
+   if goal.is_finite():break
+ for cell:Vector2i in (grid.public_cells if grid and not exterior else {}):
   var floor_xy:Vector2=grid._at(cell)
   var point:=Vector3(floor_xy.x,0.,floor_xy.y)
   if field.Reach.plot_distance(site,point)>.4:continue
@@ -79,8 +90,33 @@ func walk_to_equipment_plot(id:String,site:Node3D) -> void:
    goal=point
  check(id+" has a public payment edge beside the live tracks",goal.is_finite())
  if not goal.is_finite():return
- if id in P.LINES:
-  park(site.global_position+Vector3.BACK*2.2)
+ if id in P.LINES or exterior:
+  # The authored camp can put the old fixed spawn in the hearth. Keep
+  # starting over two metres out, on real floor on the paying side.
+  var radius:float=field.layout.actor_radius
+  var inside:bool=field.field_env.is_inside_camp(goal)
+  var departure:=Vector3.INF
+  for distance:float in [2.2,2.6,3.0,3.4]:
+   for index in 16:
+    var bearing:=Vector2.from_angle(PI*.5+TAU*float(index)/16.0)
+    var at:=site.global_position+Vector3(bearing.x,0.,bearing.y)*distance
+    if field.field_env.is_inside_camp(at)!=inside or field.Reach.plot_distance(site,at)<=.47:continue
+    if not field.field_env.travel_clear(at,at,radius):continue
+    if not network.pedestrian_clear(at,at,radius):continue
+    if field.camp_layout.obstacles().any(func(r:Rect2):return r.grow(radius+.02).has_point(Vector2(at.x,at.z))):continue
+    if exterior:
+     if not field.field_env.travel_clear(at,goal,radius) or not network.pedestrian_clear(at,goal,radius):continue
+    elif grid:
+     var first:Vector2i=grid._free_cell(Vector2(at.x,at.z),true,radius)
+     var last:Vector2i=grid._free_cell(Vector2(goal.x,goal.z),true,radius)
+     if not grid.grid.region.has_point(first) or not grid.grid.region.has_point(last):continue
+     if first!=last and grid.grid.get_id_path(first,last).is_empty():continue
+    departure=at
+    break
+   if departure.is_finite():break
+  check(id+" starts on clear floor beyond payment reach",departure.is_finite())
+  if not departure.is_finite():return
+  park(departure)
   if not outdir.is_empty() and id==P.FOOD_LINE:await shot("Chosen-purchase-plot")
  var from:Vector3=field.actor.global_position
  var received_at:=Vector3.INF
@@ -91,7 +127,7 @@ func walk_to_equipment_plot(id:String,site:Node3D) -> void:
    steer(Vector2.ZERO)
    if not received_at.is_finite():received_at=feet
   else:
-   var waypoint:Vector3=network.walker_waypoint(feet,goal)
+   var waypoint:Vector3=goal if exterior else network.walker_waypoint(feet,goal)
    move_to([waypoint.x,waypoint.z],.038)
   await physics_frame
  steer(Vector2.ZERO)

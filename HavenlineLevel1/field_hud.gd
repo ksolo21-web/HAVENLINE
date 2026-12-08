@@ -1,4 +1,4 @@
-extends "res://orbit_hud.gd"
+extends "res://field_orbit_hud.gd"
 
 signal layout_finished
 
@@ -119,6 +119,8 @@ var shown_hp: = -1
 var hp_capacity: = -1
 var nearby_threat: = false
 var objective_message: = ""
+var counter_camera_focus := false
+var counter_objective_relocated := false
 var shown_balances: Array[int] = []
 var shown_level: = -1
 var quality: Button
@@ -364,6 +366,8 @@ func _place_event_caption() -> void :
 		var action_rect := level_continue.get_rect()
 		if Rect2(spot, event_caption.size).intersects(action_rect):
 			spot.y = maxf(safe.position.y, action_rect.position.y - event_caption.size.y - 8.0)
+	if counter_objective_relocated and Rect2(spot, event_caption.size).intersects(objective.get_rect()):
+		spot.y = maxf(safe.position.y, objective.position.y - event_caption.size.y - 8.0)
 	event_caption.position = spot
 
 
@@ -496,7 +500,7 @@ func _ready() -> void :
 	chapter.text = "HAVENLINE"
 	chapter.accessibility_live = AccessibilityServer.LIVE_POLITE
 	_type(chapter_detail, 17, Color("#5a5a65"))
-	chapter_detail.text = "Camp  ·  Level 1"
+	chapter_detail.text = "Camp  ·  Level %d" % maxi(1, shown_level)
 	chapter_detail.accessibility_live = AccessibilityServer.LIVE_POLITE
 	add_child(chapter_detail)
 	health_text = _label(15, INK)
@@ -829,7 +833,7 @@ func settlement_status(journal: Dictionary, activity: float) -> void :
 		return
 	shown_balances = totals
 	shown_level = int(journal.level)
-	var heading: = "Camp  ·  Level 2" if shown_level == 2 else "Camp  ·  Level 1"
+	var heading := "Camp  ·  Level %d" % maxi(1, shown_level)
 	var quantity: = {"cash": totals[0], "planks": totals[1], "blocks": totals[2], "meals": totals[3]}
 	if recent_pickups.is_empty():
 		chapter_detail.text = heading
@@ -926,6 +930,11 @@ func _place_quality(safe: Rect2) -> void :
 	if map_node: inset = map_node.mini.size.y + 5.0
 	quality.position = Vector2(safe.end.x - edge, safe.position.y + inset)
 	display_mark.position = Vector2(32.0, 20.0) + Vector2.ONE * (edge - 96.0) * 0.5
+
+func set_counter_camera_focus(active: bool) -> void:
+	if counter_camera_focus == active: return
+	counter_camera_focus = active
+	reflow()
 
 func reflow() -> void :
 	if not is_instance_valid(row) or not is_instance_valid(level_continue):
@@ -1029,6 +1038,16 @@ func reflow() -> void :
 		card_width = clampf(ticket.text_width(prompt.text, 24) + 30.0, 190.0, available)
 	if tutorial_prompt.visible:
 		card_width = maxf(card_width, minf(400.0, available))
+	var compass := get_node_or_null("HomeCompass") as Control
+	var park_counter: bool = counter_camera_focus and camp_dock.tab.is_empty() and camp_dock.tracking.is_empty() and not nearby_threat and not level_continue.visible and not level_complete_panel.visible and (not compass or not compass.visible)
+	if park_counter:
+		# Narrow only if the heading, art, bearing, and upgrade row still fit.
+		# Costs and the tutorial hint use their existing measured wrapping.
+		var header: float = 0.0 if ticket.fallback else ticket.text_width(ticket.heading, ticket.CAPTION_SIZE)
+		if ticket.shows_bearing(): header += ticket.text_width(ticket.bearing, 19) + 18.0
+		var upgrade: float = ticket.text_width("Next · " + ticket.next_upgrade, 19) if not ticket.next_upgrade.is_empty() else 0.0
+		var minimum_width: float = ticket.art_width() + ticket.PAD * 2.0 + maxf(header + 5.0, upgrade)
+		card_width = minf(card_width, maxf(300.0, minimum_width))
 	var card_height: = ticket.content_height(card_width)
 	if ticket.fallback:
 		prompt.size = Vector2(card_width - 30.0, 0)
@@ -1053,6 +1072,22 @@ func reflow() -> void :
 		card_height += row_height + 9.0
 	objective.size = Vector2(card_width + 10.0, card_height)
 	objective.position = Vector2(top.x, objective_y)
+	counter_objective_relocated = false
+	if park_counter:
+		# Park the full ticket just inboard of the movement stick while
+		# leaving the upper counter view clear for the paying customer.
+		var stick_on_right: bool = camp_dock.world.access.values.right_stick
+		var dock_pane_rect := dock_pane(safe)
+		var pane := hud_pane(dock_pane_rect, false)
+		var dock_height := maxf(65.0, camp_dock.touch_height(safe))
+		var stick_side := 0.0 if stick_on_right else 2.0 * MovementStick.EDGE_MARGIN + 8.0
+		var corner := Vector2(pane.position.x + stick_side, pane.end.y - dock_height - objective.size.y - 10.0)
+		if not stick_on_right and not pane.encloses(Rect2(corner, objective.size)):
+			pane = hud_pane(dock_pane_rect, true)
+			corner.x = pane.end.x - objective.size.x
+		if corner.y >= objective_y and pane.encloses(Rect2(corner, objective.size)):
+			objective.position = corner
+			counter_objective_relocated = true
 	objective_caption.position = Vector2(18, 5)
 	objective_caption.size = Vector2(card_width - 28, 23)
 	accent.position = Vector2(5, 9)
@@ -1063,7 +1098,7 @@ func reflow() -> void :
 	prompt.position = objective.position + Vector2(19.0, 30.0)
 	payment_track.position = objective.position + Vector2(15.0, regular_height - 8.0)
 	payment_track.size = Vector2(card_width - 24.0, 4.0)
-	gate.position = Vector2(top.x, objective.position.y + objective.size.y + 56.0)
+	gate.position = Vector2(top.x, objective_y + objective.size.y + 56.0)
 	gate.size = Vector2(200, 54)
 	tree.position = gate.position + Vector2(0, 60)
 	tree.size = gate.size
@@ -1073,3 +1108,6 @@ func reflow() -> void :
 	if is_instance_valid(camp_dock): camp_dock.reflow()
 	else: _place_event_caption()
 	layout_finished.emit()
+
+func _save_banner_bounds() -> Rect2:
+	return hud_pane(_safe_rect(), true)

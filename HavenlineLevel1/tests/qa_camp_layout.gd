@@ -1,7 +1,14 @@
 extends "res://tests/qa_storage_stream.gd"
 
 const COOKER := "camp_cooker"
-const TOWER_DESTINATION := Vector2(8.5,-3.0)
+const COOKER_DESTINATION := Vector2(-2.0,-.75)
+const SAW_DESTINATION := Vector2(5.25,2.5)
+const COUNTER_DESTINATION := Vector2(-3.85,-3.80)
+const WAREHOUSE_DESTINATION := Vector2(-1.5,2.25)
+const TIER_DESTINATION := Vector2(-3.25,2.25)
+const HEARTH_DESTINATION := Vector2(-4.50,4.0)
+const DRILL_DESTINATION := Vector2(7.75,3.0)
+const TOWER_DESTINATION := Vector2(-3.5,1.5)
 var layout
 var log_entries: Array = []
 var shot_dir := OS.get_environment("LAYOUT_PICTURES")
@@ -55,8 +62,24 @@ func photograph(label:String) -> void:
 	root.get_texture().get_image().save_jpg(shot_dir.path_join(label+".jpg"),.92)
 
 func select_building(id:String,mouse:=false) -> void:
-	var target:Vector3 = layout.on_ground(layout.center(id)) + Vector3.UP*float(layout.HEIGHT[id])*.48
-	var at:Vector2=layout.map_camera.unproject_position(target)
+	var center: Vector2 = layout.center(id)
+	var at: Vector2 = layout.map_camera.unproject_position(layout.on_ground(center) + Vector3.UP * float(layout.HEIGHT[id]) * .48)
+	if layout.building_at_screen(at) != id:
+		# A compact polygon can put the warehouse in front of a lower
+		# building. Tap an exposed point on the same model's footprint.
+		var footprint: Rect2 = layout.footprint(id,center)
+		var found := false
+		for y: float in [.8,.5,.2]:
+			for x: float in [.2,.5,.8]:
+				for z: float in [.2,.5,.8]:
+					var sample := footprint.position + footprint.size * Vector2(x,z)
+					var pixel: Vector2 = layout.map_camera.unproject_position(layout.on_ground(sample) + Vector3.UP * float(layout.HEIGHT[id]) * y)
+					if layout.building_at_screen(pixel) != id: continue
+					at = pixel
+					found = true
+					break
+				if found: break
+			if found: break
 	if mouse: await click(at)
 	else: await tap(at)
 	verify(id+" picked by tapping its actual artwork",layout.chosen==id)
@@ -83,39 +106,15 @@ func outlet_markers(id:String) -> Array:
 			var kind:String="wood" if id=="saw_bench" else "stone"
 			return [field.processors.input_position(kind),field.processors.output_position(kind),field.processors.apron_position(kind),field.processors.guards[kind].global_position]
 
-func enter_level_two_for_layout() -> bool:
-	var book=field.inventory
-	var journal: Dictionary = book.settlement
-	supply("wood",1)
-	field.carry.sync()
-	field.actor.global_position=field.processors.apron_position("wood")
-	for tick in 360:
-		if journal.processed_wood>0:break
-		await physics_frame
-	supply("wood",book.survivor_cost)
-	field.carry.sync()
-	field.actor.global_position=field.settlement_loop.works.plot.global_position
-	for tick in 900:
-		if journal.survivor_paid:break
-		await physics_frame
-	field.actor.global_position=field.survivor.RESCUE
-	if not journal.rescued and not field.rescue_survivor():return false
-	field.actor.global_position=field.field_env.hearth_footprint.global_position
-	for tick in 6000:
-		if journal.worker_deliveries>0:break
-		await physics_frame
-	await preload("res://tests/support/level_complete_session.gd").wait_for_continue(self, field)
-	var entered: bool = field.enter_next_level()
-	field.flush_saves()
-	return entered
-
 func live() -> void:
 	# Seed only predecessors and gathered inputs. Buy the subject cooker through the game's
 	# normal approach, visible spending, receipt, and completion sequence.
 	for id in ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2"]:
 		open_site(id)
 	field.camp_layout.overlay.sync()
-	field.actor.global_position=Vector3(.65,0,-3.20)
+	# The former northwest approach is beyond the authored L1 fence.
+	field.actor.global_position = field.field_env.clear_hearth_footprint(Vector3(-2.1, 0, 1.30))
+	field.previous_dry_position = field.actor.global_position
 	camera=field.camera
 	supply("wood",12)
 	supply("stone",8)
@@ -146,14 +145,15 @@ func live() -> void:
 	await hold(26)
 	var before:=outlet_markers(COOKER)
 	var home:Vector2=layout.center(COOKER)
+	var layout_before_invalid: Dictionary = layout.snapshot().duplicate(true)
 	var bad:=Vector2(0,0)
 	await tap(layout.map_camera.unproject_position(layout.on_ground(bad)))
 	verify("Overlap rejected before it can persist",not layout.candidate_reason.is_empty() and layout.overlay.place.disabled and layout.center(COOKER)==home)
 	await photograph("02-blocked-by-furnace")
 	await hold(55)
 	await tap(layout.overlay.place.get_global_rect().get_center())
-	verify("Invalid destination leaves all equipment untouched",layout.snapshot().is_empty() and layout.center(COOKER)==home)
-	var dest:=Vector2(4.75,2.75)
+	verify("Invalid destination leaves all equipment untouched",layout.snapshot()==layout_before_invalid and layout.center(COOKER)==home)
+	var dest := COOKER_DESTINATION
 	await place_at(COOKER,dest)
 	await hold(45)
 	var after:=outlet_markers(COOKER)
@@ -165,10 +165,11 @@ func live() -> void:
 	recording=false
 	verify("Exit returns player's gameplay camera and controls",not layout.active and field.camera.current and field.opening_hud.is_visible_in_tree())
 	# Walk to the new rear side carrying real meat, and wait for the unattended cooker.
-	field.actor.global_position=Vector3(5.0,0,-.45)
+	var cooker_apron: Vector3 = field.lakeshore.apron_position()
+	field.actor.global_position = cooker_apron + Vector3.BACK * .80
 	supply("meat",2)
 	field.carry.sync()
-	await walk_to(Vector3(4.75,0,1.52))
+	await walk_to(cooker_apron)
 	for i in 260: await physics_frame
 	verify("Meat handed off at relocated cooker produces a real meal",int(field.inventory.settlement.cooked)>0)
 	await photograph("04-serving-relocated-cooker")
@@ -188,13 +189,13 @@ func live() -> void:
 	await photograph("04b-cooker-at-gameplay-pinch")
 	field.set_zoom_ratio(1.)
 
-	field.actor.global_position=Vector3(1.72,0,1.8)
+	field.actor.global_position=Vector3(0,0,field.field_env.south_gate_z()+1.10)
 	# Machine checkout does not turn these into free permanent unlocks. Seed their own recipes separately.
 	for id in ["saw_bench","orbit_upgrade"]:open_site(id)
 	for i in 55:await physics_frame
 	await open_layout(true)
 	verify("Mouse opens identical layout controls",layout.active)
-	for row in [["saw_bench",Vector2(-3.5,2.5)],["north_counter",Vector2(4.,field.field_env.COURTS.back().y)],["storage_wood",Vector2(4.50,-2.50)]]:
+	for row in [["north_counter",COUNTER_DESTINATION],["storage_wood",WAREHOUSE_DESTINATION],["saw_bench",SAW_DESTINATION]]:
 		var id:String=row[0]
 		var old:Vector2=layout.center(id)
 		before=outlet_markers(id)
@@ -202,18 +203,29 @@ func live() -> void:
 		await place_at(id,row[1],true)
 		after=outlet_markers(id)
 		translated=true
-		for i in before.size(): translated=translated and (after[i]-before[i]).distance_to(layout.on_ground(row[1]-old))<.001
+		for i in before.size():
+			if id == "north_counter" and i == 1:
+				var lane: Dictionary = layout.plan().counter_alternates[0].lane
+				translated = translated and after[i].distance_to(Vector3(lane.x, before[i].y, lane.z)) < .001
+			elif id == "storage_wood" and i < 2:
+				var expected: Vector3 = layout.on_ground(row[1]) + layout._warehouse_service_offset(row[1], i == 1)
+				expected.y = before[i].y
+				translated = translated and after[i].distance_to(expected) < .001
+			else:
+				translated = translated and (after[i]-before[i]).distance_to(layout.on_ground(row[1]-old)) < .001
 		verify(id+" inputs, outputs and guard follow",translated)
-	await select_building("center_hearth")
-	await place_at("center_hearth",Vector2(-2.75,-2.5))
-	verify("Relocated furnace light, art and solid footing stay together",layout.xz(field.field_env.hearth_footprint.global_position)==Vector2(-2.75,-2.5) and field.field_env.coal_glow.global_position.distance_to(field.field_env.hearth_footprint.global_position)<1.1)
 	await photograph("05-paid-equipment-and-counter-rearranged")
 	await click(layout.overlay.done.get_global_rect().get_center())
-	verify("Service point and queue meet across the relocated north fence bay",field.counter.at_service(field.counter.service_point.global_position) and field.counter.customer_point.global_position.z<field.field_env.COURTS.back().y and field.field_env.counter_center_x==4.)
+	var lane: Dictionary = layout.plan().counter_alternates[0].lane
+	var customer: Vector3 = field.counter.customer_point.global_position
+	verify("Service point and queue meet across the relocated west counter bay",
+		field.counter.at_service(field.counter.service_point.global_position)
+		and Vector2(customer.x,customer.z).is_equal_approx(Vector2(lane.x,lane.z))
+		and is_equal_approx(field.field_env.counter_center_x,COUNTER_DESTINATION.x))
 	verify("Storehouse at new position accepts side loading",field.depot.at_loading_area(field.depot.apron.global_position))
 	# Use the relocated doors, and serve an actual waiting customer at the new north-wall slot.
 	var load_start:Vector3=field.depot.apron.global_position
-	field.actor.global_position=load_start+Vector3(0,0,1.67)
+	field.actor.global_position=load_start+Vector3(0,0,.75)
 	supply("meat",2)
 	field.carry.sync()
 	var stock_before:=int(field.inventory.stored.meat)
@@ -231,23 +243,26 @@ func live() -> void:
 	for i in 40:await physics_frame
 	verify("Entering the moved warehouse collects its actual roasts at the stocked shelf",j.held_meal==waiting_roasts and j.product_store.meal==0)
 	var counter_tip:Vector3=field.counter.service_point.global_position
-	field.actor.global_position=counter_tip+Vector3(0,0,2.)
+	field.actor.global_position=counter_tip+Vector3(-.55,0,.65)
 	var served_before:=int(field.inventory.settlement.served)
 	await walk_to(counter_tip)
 	for i in 250: await physics_frame
 	verify("A customer pays for the real roast across the relocated fence",int(j.served)>served_before and j.held_meal==0 and int(j.counter_stock)+int(j.served)-served_before==waiting_roasts)
 	verify("Moving the counter preserves each paid note",int(j.pocket_cash)+int(j.house_cash)+field.inventory.till_balance()==int(j.served))
 	await photograph("05b-service-at-relocated-north-counter")
-	# #137 locks the drill and the tower until the authored Level 2 handoff.
-	var reached_level_two := await enter_level_two_for_layout()
-	verify("The relocated camp earns Level 2 before buying the drill and tower",reached_level_two)
-	if not reached_level_two:return
-	for id in ["quarry_drill","watchtower"]:open_site(id)
+	field._persist_world()
+	log_entries.append(layout.snapshot())
+
+func level_two() -> void:
+	for id in ["L2_project_1","L2_project_2","quarry_drill","watchtower"]: open_site(id)
+	verify("Drill and tower have their paid works receipts after Level 2 admission",
+		field.inventory.settlement.level == 2 and field.inventory.complete("quarry_drill") and field.inventory.complete("watchtower"))
+	field.actor.global_position = Vector3(0,0,field.field_env.south_gate_z()+1.10)
 	for i in 55:await physics_frame
 	await open_layout(true)
 	var old_drill: Vector2 = layout.center("quarry_drill")
 	var before_drill := outlet_markers("quarry_drill")
-	var new_drill := Vector2(7.75,-6.25)
+	var new_drill := DRILL_DESTINATION
 	await select_building("quarry_drill")
 	await place_at("quarry_drill",new_drill)
 	var after_drill := outlet_markers("quarry_drill")
@@ -258,16 +273,25 @@ func live() -> void:
 	await select_building("watchtower")
 	await place_at("watchtower",TOWER_DESTINATION)
 	verify("Tower's paid physical footings stay on the moved defense side",layout.xz(field.defense_tower.guard.global_position)==TOWER_DESTINATION and field.defense_tower.guard.collision_layer==1)
+	await select_building("center_hearth")
+	await place_at("center_hearth",HEARTH_DESTINATION)
+	verify("Relocated furnace light, art and solid footing stay together",layout.xz(field.field_env.hearth_footprint.global_position)==HEARTH_DESTINATION and field.field_env.coal_glow.global_position.distance_to(field.field_env.hearth_footprint.global_position)<1.1)
 	await click(layout.overlay.done.get_global_rect().get_center())
-	verify("Spawn, defense side and gate are protected",not layout.reason("center_hearth",Vector2(1.72,1.8)).is_empty() and not layout.reason("watchtower",Vector2(-3,1)).is_empty() and not layout.reason("center_hearth",Vector2(0,4)).is_empty())
+	var spawn := Vector2(field.layout.start_xz[0],field.layout.start_xz[1])
+	var gate := Vector2(0,field.field_env.south_gate_z())
+	var remote := Vector2(layout.bounds().end.x,layout.bounds().position.y)
+	verify("Spawn, defense side and gate are protected",not layout.reason("center_hearth",spawn).is_empty()
+		and remote.distance_to(gate)>13.0 and not layout.reason("watchtower",remote).is_empty()
+		and not layout.reason("center_hearth",gate).is_empty())
 	var durable:Dictionary=layout.snapshot()
-	var start:=Vector3(-4.33,0,-2.50)
-	var goal:=Vector3(-1.1,0,-2.50)
+	var center := Vector3(HEARTH_DESTINATION.x,0,HEARTH_DESTINATION.y)
+	var start := center + Vector3.LEFT * 1.30
+	var goal := center + Vector3.RIGHT * 1.30
 	var next: Vector3=layout.next_waypoint(start,goal,.26)
-	verify("Worker detours around the moved furnace without crossing its body",next.distance_to(goal)>.15 and next.distance_to(start)>.2 and absf(next.z+2.5)>.8)
+	verify("Worker detours around the moved furnace without crossing its body",next.distance_to(goal)>.15 and next.distance_to(start)>.2 and absf(next.z-center.z)>.8)
 	verify("Malformed layout restore rejected without partial mutation",not layout.restore({"camp_cooker":[10,"bad"]}) and layout.snapshot()==durable)
 	var previous_wall := durable.duplicate(true)
-	previous_wall.north_counter[1] = -9.0
+	previous_wall.north_counter = [COUNTER_DESTINATION.x, -9.0]
 	verify("Previous north wall keeps the saved service bay on the new fence", layout.restore(previous_wall) and layout.snapshot() == durable)
 	field._persist_world()
 	log_entries.append(durable)
@@ -279,28 +303,37 @@ func upgrade() -> void:
 	var old_mark:Vector3=field.depot.upgrade_mark.global_position
 	await open_layout()
 	await select_building("storage_wood")
-	await place_at("storage_wood",Vector2(-3.50,-3.0))
+	await place_at("storage_wood",TIER_DESTINATION)
 	await tap(layout.overlay.done.get_global_rect().get_center())
 	var new_mark:Vector3=field.depot.upgrade_mark.global_position
 	supply("wood",8)
 	supply("stone",6)
 	field.carry.sync()
 	camera=field.camera
-	field.actor.global_position=new_mark+Vector3(-.12,0,2.43)
+	field.actor.global_position=new_mark+Vector3(0,0,.80)
 	await walk_to(new_mark)
 	for i in 90: await physics_frame
-	verify("Storehouse tier grows at the moved site through the moved upgrade plot",field.inventory.complete("storage_stone") and field.depot.house.tier==2 and layout.center("storage_wood")==Vector2(-3.50,-3.0) and new_mark.distance_to(old_mark)>.6)
+	verify("Storehouse tier grows at the moved site through the moved upgrade plot",field.inventory.complete("storage_stone") and field.depot.house.tier==2 and layout.center("storage_wood")==TIER_DESTINATION and new_mark.distance_to(old_mark)>.6)
 	log_entries.append(layout.snapshot())
 
 func cold() -> void:
-	verify("Cold process recovers relocated cooker, counter and storehouse",layout.center(COOKER)==Vector2(4.75,2.75) and layout.center("north_counter")==Vector2(4.,field.field_env.COURTS.back().y) and layout.center("storage_wood")==Vector2(4.5,-2.5))
-	verify("Cold process recovers saw and drill collision",layout.center("saw_bench")==Vector2(-3.5,2.5) and layout.center("quarry_drill")==Vector2(7.75,-6.25))
-	verify("Cold process recovers moved furnace and defending tower",layout.center("center_hearth")==Vector2(-2.75,-2.5) and layout.center("watchtower")==TOWER_DESTINATION)
+	verify("Cold process recovers relocated cooker, counter and storehouse",layout.center(COOKER)==COOKER_DESTINATION and layout.center("north_counter")==COUNTER_DESTINATION and layout.center("storage_wood")==WAREHOUSE_DESTINATION)
+	verify("Cold process recovers relocated saw collision",layout.center("saw_bench")==SAW_DESTINATION and field.processors.guards.wood.collision_layer==1)
 	verify("Reloaded receipts and cooked meal survive relocation",int(field.inventory.settlement.cooked)>0 and field.inventory.complete(COOKER) and not field.persist_blocked)
 	await photograph("06-cold-reload")
 	log_entries.append(layout.snapshot())
 
+func cold_level_two() -> void:
+	verify("Cold process recovers relocated drill collision",layout.center("quarry_drill")==DRILL_DESTINATION and field.processors.guards.stone.collision_layer==1)
+	verify("Cold process recovers moved furnace and defending tower",layout.center("center_hearth")==HEARTH_DESTINATION and layout.center("watchtower")==TOWER_DESTINATION)
+	log_entries.append(layout.snapshot())
+
 func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if "--layout-l2" in args and not WorkshopProfile.install_earned_start(args,2):
+		push_error("Camp Move Level 2 needs the earned-start fixture")
+		quit(2)
+		return
 	field=Scene.instantiate()
 	root.add_child(field)
 	preload("res://tests/support/level_complete_session.gd").inject(field)
@@ -309,7 +342,9 @@ func run() -> void:
 	layout=field.camp_layout
 	await physics_frame
 	if "--layout-cold" in OS.get_cmdline_user_args(): await cold()
-	elif "--layout-tier" in OS.get_cmdline_user_args(): await upgrade()
+	elif "--layout-tier" in args: await upgrade()
+	elif "--layout-l2" in args: await level_two()
+	elif "--layout-cold-l2" in args: await cold_level_two()
 	else: await live()
 	field.set_physics_process(false)
 	field.carry.set_physics_process(false)

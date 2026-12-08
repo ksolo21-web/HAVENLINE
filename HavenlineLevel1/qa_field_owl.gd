@@ -6,6 +6,10 @@ const Wolf := preload("res://field_enemy.gd")
 class Gate extends Node3D:
 	const HALF_SPAN := 1.20
 	const LEAF_LENGTH := 1.18
+	# The authored runtime resolves active gates and their instance dimensions.
+	var active := true
+	var half_span := HALF_SPAN
+	var leaf_length := LEAF_LENGTH
 
 class Host extends Node3D:
 	var actor := Node3D.new()

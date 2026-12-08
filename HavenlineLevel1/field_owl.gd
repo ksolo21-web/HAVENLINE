@@ -111,7 +111,7 @@ func _tips() -> PackedVector3Array:
 
 func _perch() -> Vector3:
 	var gate: Node3D = world.gates[post_index]
-	return gate.to_global(Vector3(-float(gate.HALF_SPAN)-.15,1.718,0))
+	return gate.to_global(Vector3(-float(gate.half_span)-.15,1.718,0))
 
 func _switch(next: String) -> void:
 	state = next
@@ -121,8 +121,11 @@ func _eligible(wolf: Node3D) -> bool:
 	return is_instance_valid(wolf) and not wolf.is_queued_for_deletion() and wolf.can_receive_swirl() and world.encounters.outside(wolf.global_position,wolf.sanctuary_margin())
 
 func _pick_post(player: Vector3) -> float:
-	var nearest_distance := player.distance_to(world.gates[post_index].global_position)
+	var nearest_distance := INF
+	if world.gates[post_index].active:
+		nearest_distance = player.distance_to(world.gates[post_index].global_position)
 	for i in world.gates.size():
+		if not world.gates[i].active: continue
 		var distance := player.distance_to(world.gates[i].global_position)
 		if distance + POST_SWITCH_MARGIN < nearest_distance:
 			post_index = i
@@ -177,32 +180,38 @@ func _outward(gate: Node3D) -> Vector3:
 	return gate.global_basis.z.slide(Vector3.UP).normalized()
 
 func _post_entry(gate: Node3D) -> Vector3:
-	return gate.to_global(Vector3(-float(gate.HALF_SPAN)-.15,2.40,0)) + _outward(gate)*(float(gate.LEAF_LENGTH)+.52)
+	return gate.to_global(Vector3(-float(gate.half_span)-.15,2.40,0)) + _outward(gate)*(float(gate.leaf_length)+.52)
 
 func _outside_waypoint(goal: Vector3) -> Vector3:
 	var env = world.field_env
 	# The post top is a landing surface. Take off along its outside face, and
 	# approach that same face before folding the wings for a landing.
 	for gate: Node3D in world.gates:
-		var post := gate.to_global(Vector3(-float(gate.HALF_SPAN)-.15,1.718,0))
+		if not gate.active: continue
+		var post := gate.to_global(Vector3(-float(gate.half_span)-.15,1.718,0))
 		var entry := _post_entry(gate)
 		var out := _outward(gate)
 		var here := (global_position-post).slide(Vector3.UP)
 		var there := (goal-post).slide(Vector3.UP)
 		var landing := there.length_squared() < .03
-		if absf(here.dot(out.cross(Vector3.UP))) < .19 and absf(here.dot(out)) < float(gate.LEAF_LENGTH)+.65 and global_position.y > 1.6:
+		if absf(here.dot(out.cross(Vector3.UP))) < .19 and absf(here.dot(out)) < float(gate.leaf_length)+.65 and global_position.y > 1.6:
 			if landing: return goal
-			if here.dot(out)<float(gate.LEAF_LENGTH)+.43: return entry
+			if here.dot(out)<float(gate.leaf_length)+.43: return entry
 		if landing: goal = entry
 	if env.travel_clear(global_position,goal,FLIGHT_CLEARANCE): return goal
 	# A growing camp may enclose a bird already in flight. It can request the
 	# same auto gate while approaching its centre line; closed leaves still block it.
 	if env.is_inside_camp(global_position):
 		if env.is_inside_camp(goal): return env.clip_travel(global_position,goal,FLIGHT_CLEARANCE)
-		var closest: Node3D = world.gates[0]
+		var closest: Node3D
+		var distance := INF
 		for gate: Node3D in world.gates:
-			if gate.global_position.distance_to(global_position)+gate.global_position.distance_to(goal) < closest.global_position.distance_to(global_position)+closest.global_position.distance_to(goal):
+			if not gate.active: continue
+			var cost := gate.global_position.distance_to(global_position) + gate.global_position.distance_to(goal)
+			if cost < distance:
 				closest = gate
+				distance = cost
+		if not closest: return env.clip_travel(global_position, goal, FLIGHT_CLEARANCE)
 		gate_request = closest
 		var line := closest.global_position
 		line.y = maxf(global_position.y,1.85)
@@ -222,7 +231,7 @@ func _outside_waypoint(goal: Vector3) -> Vector3:
 	if (stop-global_position).slide(Vector3.UP).length_squared() >= .000025: return stop
 	# Near a fence corner the old heading can be blocked even when the owl
 	# is just clear. Step away from the actual wall before requesting a route.
-	var clear_at: Vector3 = env.safe_drop_origin(global_position,FLIGHT_CLEARANCE+.04)
+	var clear_at: Vector3 = env.safe_drop_origin(global_position, route_margin)
 	if env.travel_clear(global_position,clear_at,FLIGHT_CLEARANCE): return Vector3(clear_at.x,goal.y,clear_at.z)
 	return stop
 

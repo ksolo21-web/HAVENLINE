@@ -5,6 +5,8 @@ var obstacles: Array[PackedVector2Array] = []
 var bounds: Array[Rect2] = []
 var graph := AStar2D.new()
 var fence := Rect2()
+var fence_outline := PackedVector2Array()
+var layout_revision := -1
 var stage := -1
 var bank := PackedVector2Array()
 var bank_bounds := Rect2()
@@ -14,9 +16,10 @@ var actor_radius := 0.0
 func _corners(r: Rect2) -> PackedVector2Array:
 	return PackedVector2Array([r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)])
 
-func configure(world, size: float) -> void:
+func configure(world, size: float, square_camp_footprint := false) -> void:
 	var current: int = world.field_env.perimeter_stage
-	if stage == current and (not bank.is_empty() or not world.lakeshore): return
+	if stage == current and layout_revision == world.field_env.camp_layout_level and (not bank.is_empty() or not world.lakeshore): return
+	layout_revision = world.field_env.camp_layout_level
 	stage = current
 	river = world.river
 	actor_radius = size
@@ -29,12 +32,18 @@ func configure(world, size: float) -> void:
 	bounds.clear()
 	graph.clear()
 	if current>0:
-		var r: Vector4 = world.field_env.COURTS[current-1]
-		fence = Rect2(r.x,r.y,r.z-r.x,r.w-r.y).grow(size)
-		obstacles.append(_corners(fence))
-		bounds.append(fence)
+		# Ambient wolves' full XZ shoulder box clears diagonal fence returns;
+		# a circular offset of one half-width can clip a corner of that box.
+		var camp_clearance := size * sqrt(2.) if square_camp_footprint else size
+		var outlines := Geometry2D.offset_polygon(world.field_env.camp_fence, camp_clearance)
+		if not outlines.is_empty():
+			fence_outline = outlines[0]
+			fence = world.field_env.Catalog.bounds(fence_outline)
+			obstacles.append(fence_outline)
+			bounds.append(fence)
 	else:
 		fence = Rect2()
+		fence_outline.clear()
 	if not bank.is_empty():
 		obstacles.append(bank)
 		bounds.append(bank_bounds)
@@ -52,7 +61,7 @@ func configure(world, size: float) -> void:
 
 func is_clear_ground(p: Vector2) -> bool:
 	if river and not river.is_dry(p,actor_radius): return false
-	return (not fence.has_area() or not fence.has_point(p)) and (bank.is_empty() or not bank_bounds.has_point(p) or not Geometry2D.is_point_in_polygon(p,bank))
+	return (not fence.has_area() or not Geometry2D.is_point_in_polygon(p, fence_outline)) and (bank.is_empty() or not bank_bounds.has_point(p) or not Geometry2D.is_point_in_polygon(p,bank))
 
 func clear_segment(a: Vector2,b: Vector2) -> bool:
 	if river and not river.travel_clear(a,b,actor_radius): return false

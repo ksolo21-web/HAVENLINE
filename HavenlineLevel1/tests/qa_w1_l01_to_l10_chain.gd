@@ -3,6 +3,7 @@ extends SceneTree
 ## is passed between phases; earned v18 ledgers are read from the live store.
 const Scene = preload("res://field_opening.tscn")
 const Store = preload("res://field_save.gd")
+const CompletionSession = preload("res://tests/support/level_complete_session.gd")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 const PLAN := "res://levels/data/world1_l01_l10.json"
 const DT := 1.0 / 60.0
@@ -137,6 +138,7 @@ func enter_field() -> void:
 	Session._prime_headless_models(game.get_instance_id())
 	game.set_physics_process(false)
 	game.carry.set_physics_process(false)
+	CompletionSession.inject(game)
 	# Drive deferred lane rebuilds with the same fixed simulation clock as the
 	# calls to advance(). The scenario suppresses automatic physics callbacks.
 	game.settlement_loop.conveyors.frame_clock = func() -> int: return roundi(simulated / DT)
@@ -289,6 +291,7 @@ func stock(kind: String) -> int:
 func pad_tick() -> void:
 	game._step_receivers()
 	game.carry.advance(DT)
+	game.settlement_loop.exchange.advance(DT)
 	if game.reveal_countdown >= 0:
 		game.reveal_countdown -= DT
 		if game.reveal_countdown <= 0:
@@ -297,7 +300,7 @@ func pad_tick() -> void:
 	simulated += DT
 
 func leave_pad() -> void:
-	place(Vector3(9,0,9))
+	place(game.resource_tree.global_position + Vector3.RIGHT * 1.5)
 	for tick in 45:pad_tick()
 
 func receiver(id: String) -> Vector3:
@@ -319,8 +322,15 @@ func bill_paid(id: String,bill: Dictionary) -> bool:
 		if int(paid(id).get(kind,0))!=int(bill[kind]):return false
 	return true
 
+func shelf_route_blocked(id: String, kind: String, slot: int) -> bool:
+	var carry = game.carry
+	return carry.receivers.has(id) and not carry._clear_segment(
+		carry._place(carry.STOCK, kind, slot), carry._place(id, kind, 0), kind)
+
 func pay(item: Dictionary, partial := false) -> void:
 	var id: String=game.Progress.Levels.by_ordinal(level).purchase_key(item.id)
+	var pad: Node3D = game.offer_floors.get(id)
+	var carry_to_plot: bool = is_instance_valid(pad) and pad.get_meta(&"outside_camp_payment", false)
 	if id in game.Progress.LINES or id in game.Progress.ADDITIONAL_AXES:
 		game.opening_hud.camp_dock.choose(id)
 	var due: Dictionary=item.bill
@@ -331,12 +341,19 @@ func pay(item: Dictionary, partial := false) -> void:
 		var count := int(due[kind])-int(previous.get(kind,0))
 		if partial:count = mini(count,20 if level==5 else 1) if kind=="wood" else 0
 		expected[kind]=int(previous.get(kind,0))+count
-		if kind not in RAW: produce_goods(kind,count)
+		if kind not in RAW:
+			var hand_delivery := carry_to_plot or (count > 0 and shelf_route_blocked(id,kind,0))
+			produce_goods(kind,count,hand_delivery)
 	# Production can consume ore and timber before the shipment takes off.
 	# Gather each raw payment after finishing the construction goods.
 	for kind: String in due:
 		if kind in RAW: collect(kind,maxi(0,int(expected[kind])-int(previous.get(kind,0))-stock(kind)))
 		consumed[kind]=stock(kind)
+		if kind in RAW and int(expected[kind])-int(previous.get(kind,0)) > int(game.inventory.carried[kind]):
+			if not carry_to_plot and not shelf_route_blocked(id,kind,int(game.inventory.stored[kind])-1): continue
+			var exchange = game.settlement_loop.exchange
+			place(exchange.pickup_position(kind))
+			require(exchange.withdraw(kind), "withdraw raw " + kind + " for the exterior plot")
 	if not failures.is_empty():return
 	if id!="survivor_plot":
 		var first_kind:String=due.keys()[0]
@@ -346,7 +363,7 @@ func pay(item: Dictionary, partial := false) -> void:
 		require(before_rejected==inventory_state(),"rejected offers cannot debit stock")
 	leave_pad()
 	place(receiver(id))
-	if partial and id.begins_with("L"):
+	if partial and id in game.campaign_pending:
 		deliver_partial_wood(id, int(expected.wood))
 	else:
 		var limit:=180
@@ -394,8 +411,9 @@ func produce(raw: String, amount: int) -> void:
 	var journal:Dictionary=game.inventory.settlement
 	var product:String={"wood":"planks","stone":"blocks","meat":"meal"}[raw]
 	collect(raw,amount)
-	var apr:Vector3=game.lakeshore.APRON if raw=="meat" else game.processors.APRONS[raw]
+	var apr:Vector3=game.lakeshore.apron_position() if raw=="meat" else game.processors.apron_position(raw)
 	place(apr)
+	loop.exchange.visit(DT, "")
 	var before:=int(game.inventory.hand_goods()[product])
 	for tick in (amount+1)*300:
 		if int(game.inventory.hand_goods()[product])-before>=amount:break
@@ -420,8 +438,14 @@ func produce(raw: String, amount: int) -> void:
 				simulated+=quiet
 	require(int(game.inventory.hand_goods()[product])-before>=amount,"processed raw %s into %d carried %s"%[raw,amount,product])
 
-func produce_goods(product: String, amount: int) -> void:
+func produce_goods(product: String, amount: int, carry_to_plot := false) -> void:
 	produce("wood" if product=="planks" else "stone",maxi(0,amount-stock(product)))
+	if carry_to_plot:
+		if int(game.inventory.hand_goods()[product]) < amount:
+			var exchange = game.settlement_loop.exchange
+			place(exchange.pickup_position(product))
+			require(exchange.withdraw(product), "withdraw construction goods for the exterior plot")
+		return
 	if amount>0 and game.inventory.hand_goods()[product]>0:
 		place(game.depot.apron.global_position)
 		game.settlement_loop.exchange.visit(DT,"pad:"+game.carry.STOCK)
@@ -466,42 +490,19 @@ func check_crew() -> void:
 	require(had_distinct_jobs and crew.receipts.size()==receipts_before+1 and token in crew.receipts,"independent hauler deposited original loose log once")
 	require(not second.deliver_hauler_receipt(token) and token not in journal.worker_receipts,"duplicate hauler receipt rejected")
 
-func find_wood_disconnect() -> Dictionary:
-	var layout = game.camp_layout
-	var network = game.settlement_loop.conveyors.network
-	var court: Rect2 = layout.bounds().grow(-.245)
-	for id: String in ["storage_wood", "saw_bench"]:
-		var home: Vector2 = layout.center(id)
-		var terminals: Array[PackedVector3Array] = network._terminals("wood", network.DECK.wood)
-		var stub: Vector3 = terminals[0 if id == "storage_wood" else 1][-1]
-		var offset := Vector2(stub.x, stub.z) - home
-		for z in range(ceili(court.position.y * 4), floori(court.end.y * 4) + 1):
-			for x in range(ceili(court.position.x * 4), floori(court.end.x * 4) + 1):
-				var at := Vector2(x,z) * .25
-				if at == home or court.has_point(at + offset): continue
-				if layout.reason(id, at).is_empty(): return {"id":id,"at":at,"home":home}
-	# A newly placed building can also block an in-bounds rail port without
-	# blocking the physical walking route. Preview the real single-lane planner.
-	for id: String in ["storage_wood", "saw_bench"]:
-		var home: Vector2 = layout.center(id)
-		for z in range(ceili(court.position.y), floori(court.end.y) + 1):
-			for x in range(ceili(court.position.x), floori(court.end.x) + 1):
-				var at := Vector2(x,z)
-				if at == home or not layout.reason(id, at).is_empty(): continue
-				layout._apply(id, at)
-				var planned: Dictionary = network._plan(["wood"], ["wood"], network._boxes(), court)[0]
-				layout._apply(id, home)
-				if not planned.has("wood"): return {"id":id,"at":at,"home":home}
-	return {}
-
 func check_supply_line() -> void:
 	var layout = game.camp_layout
 	var belt = game.settlement_loop.conveyors
 	var journal: Dictionary = game.inventory.settlement
 	belt.refresh_paths()
 	place(Vector3(62,0,62))
-	var broken := find_wood_disconnect()
-	if not require(not broken.is_empty(), "found a legal move disconnecting the wood lane"): return
+	for lanes: Array in [["wood", "planks"], ["stone", "blocks"]]:
+		var outbound: PackedVector3Array = belt.network.routes.get(lanes[0], PackedVector3Array())
+		var inbound: PackedVector3Array = belt.network.routes.get(lanes[1], PackedVector3Array())
+		outbound.reverse()
+		require(inbound.size() >= 3 and inbound == outbound, "shared physical track for " + lanes[0])
+	var route: PackedVector3Array = belt.paths.wood.duplicate()
+	if not require(route.size() >= 3, "paid saw route is connected"): return
 	collect("wood",1)
 	require(game.inventory.deposit("wood"),"stocked one log")
 	place(Vector3(62,0,62))
@@ -510,21 +511,19 @@ func check_supply_line() -> void:
 		belt.advance(DT)
 		simulated+=DT
 		if journal.line_load.wood==1 and journal.line_progress.wood>.02:break
-	require(journal.line_load.wood==1,"one wood bundle dispatched")
-	var progress:float=journal.line_progress.wood
+	if not require(journal.line_load.wood==1,"one wood bundle dispatched"): return
+	var home: Vector2 = layout.center("saw_bench")
+	var blocked := Vector2(0.0, game.field_env.south_gate_z())
+	require(not layout.relocate("saw_bench", blocked) and layout.center("saw_bench") == home,
+		"the south gate cannot be occupied by a paid machine")
+	require(belt.paths.wood == route and not belt._launch("planks"),
+		"rejected relocation preserves the route and an occupied track holds returns")
 	var shelf:int=game.inventory.stored.wood
-	require(layout.relocate(broken.id,broken.at),"player relocated a building to disconnect the port")
-	belt.refresh_paths()
-	require(belt.paths.wood.is_empty(), "wood route is physically disconnected")
-	for tick in 120: belt.advance(DT)
-	require(journal.line_load.wood==1 and is_equal_approx(progress,journal.line_progress.wood) and shelf==int(game.inventory.stored.wood),"disconnected bundle paused with no extra debit")
-	require(layout.relocate(broken.id,broken.home),"player restored the building to its previous position")
-	belt.refresh_paths()
 	for tick in 1800:
 		belt.advance(DT)
 		simulated+=DT
 		if journal.hoppers.wood>before:break
-	require(journal.hoppers.wood==before+1 and shelf==int(game.inventory.stored.wood),"same bundle arrived after reconnect")
+	require(journal.hoppers.wood==before+1 and shelf==int(game.inventory.stored.wood),"same bundle arrived without a second debit")
 	simulated+=2.
 
 func serve_orders() -> void:
@@ -561,6 +560,7 @@ func serve_orders() -> void:
 				if quiet>0.0:
 					loop.advance_campaign_demand(quiet)
 					simulated+=quiet
+			game.step_technical_gates(DT)
 			loop.advance(DT)
 			game.carry.advance(DT)
 			simulated+=DT
@@ -589,6 +589,7 @@ func serve_orders() -> void:
 		place(Vector3(62,0,62))
 		var stock_before: int = book.settlement.counter_stock
 		for tick in 3600:
+			game.step_technical_gates(DT)
 			loop.advance(DT)
 			game.carry.advance(DT)
 			simulated+=DT
@@ -724,16 +725,27 @@ func play(stage: String) -> void:
 		game.set_physics_process(false)
 		game.flush_saves()
 		await process_frame
+		for frame in 90:
+			if not game.showing_plot: break
+			await process_frame
+		require(not game.showing_plot, "paid plot presentation completed before the next works order")
 		if not failures.is_empty():return
 	if level==4 or level==8:
 		var axes:=5 if level==4 else 7
 		require(book.equipped_axes()==axes and game.character_kit.count==axes,"equipped axes match paid upgrade")
 	check_raid()
-	check_pieces()
 	if level==2:check_level_two_works(true)
 	if level==2:produce("stone",1)
 	if level==6:check_crew()
 	if level==9:check_supply_line()
+	if level==10:
+		var house = game.depot.house
+		require(is_instance_valid(house.tier_two) and house.tier_two.is_visible_in_tree()
+			and not house.tier_two.fallback_used and not house.model.visible
+			and house.tier_two.collision.collision_layer == 1 and house.collision.collision_layer == 0,
+			"the paid L10 storehouse uses the imported T2 shell and its collision")
+		require(is_equal_approx(game.camp_layout.building_height("storage_wood"), 5.09),
+			"the T2 slot reports 5.09 m")
 	if level==1:
 		produce("wood",1)
 		rescue_and_deliver()
@@ -749,7 +761,8 @@ func play(stage: String) -> void:
 	require(wire(totals)==spec.bill_bundles,"observed pad debits match the published bill")
 	require(simulated<=float(spec.minutes.max_allowed)*60.0,"level completed within simulated time budget")
 	var raid_clock:Dictionary=game.encounters.raids.clock.snapshot()
-	await preload("res://tests/support/level_complete_session.gd").wait_for_continue(self, game)
+	require(await CompletionSession.wait_for_continue(self, game),"confirmed level exit is ready")
+	check_pieces()
 	require(game.enter_next_level(),"earned level exit")
 	game.flush_saves()
 	require(book.settlement.level==level+1 and not game.enter_next_level(),"exit cannot be claimed again")

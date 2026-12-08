@@ -308,13 +308,14 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 	var release_offset := Vector3(0., -.06, .035) if mining else Vector3(.045, -.018, .065)
 	middle += release_offset * smoothstep(.28, .49, p) * (1. - smoothstep(.75, .94, p))
 	var tool_basis := spin.scaled(Vector3.ONE*size)
+	var rig_scale: float = actor.rig_length_scale()
 	# Keep both hands within bone reach by moving the whole held tool, so one
 	# glove cannot silently slip away from the shaft when the other is extended.
 	for _correction in 4:
 		for side_index in 2:
 			var side := "L" if side_index == 0 else "R"
 			var wrist: Vector3 = middle+tool_basis*(grips[side_index]-grip_mid)
-			var shoulder := rig.get_bone_global_pose(actor.bones["UpperArm."+side]).origin+rig.position
+			var shoulder: Vector3 = actor.rig_point_to_actor(rig.get_bone_global_pose(actor.bones["UpperArm."+side]).origin)
 			var separation := wrist - shoulder
 			var side_clearance := Vector2(separation.x,separation.y).length()
 			var front_limit := lerpf(.13,-.23,smoothstep(.045,.21,side_clearance))
@@ -323,7 +324,7 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 			separation.z+=front_offset
 			var upper_length := rig.get_bone_rest(actor.bones["Forearm." + side]).origin.length()
 			var lower_length := rig.get_bone_rest(actor.bones["Palm." + side]).origin.length()
-			var maximum := upper_length + lower_length - .018
+			var maximum := (upper_length + lower_length) * rig_scale - .018
 			middle -= separation - separation.limit_length(maximum)
 	# Retarget the contact beat; the approach and recovery retain their authored arc.
 	if actor.work_strike_point.is_finite():
@@ -353,7 +354,7 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 			rotation = Vector2(joint.x, joint.y)
 			grip.y += joint.z
 		glove *= Basis(Vector3.RIGHT, rotation.y)
-		var wrist := tool.transform * grip - rig.position - glove * anchor
+		var wrist: Vector3 = actor.actor_point_to_rig(tool.transform * grip) - glove * anchor
 		_fit_arm(actor, side, wrist, glove, rotation.x)
 
 static func _fit_arm(actor: Node3D, side: String, palm: Vector3, hand_basis: Basis, swivel: float) -> void:

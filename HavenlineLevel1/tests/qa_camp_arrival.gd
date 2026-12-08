@@ -20,7 +20,7 @@ func record_crossing(index_: int, entering: bool, before_feet: Vector3, before_o
 
 func crossing(index_: int) -> void:
 	var gate: Node3D = field.gates[index_]
-	var outer := Vector3.BACK if index_ == 0 else Vector3.RIGHT
+	var outer := gate.global_basis.z.normalized()
 	var hud=field.opening_hud
 	place(gate.global_position+outer*3.)
 	for frame in 4:await physics_frame
@@ -87,9 +87,10 @@ func optional_choice()->void:
 	compass.refresh()
 	verify("threat suppresses both cargo choices without clearing the gate route",not compass.can_offer_cargo_choice() and not field.opening_hud.event_caption.visible and compass.visible)
 	field.opening_hud.set_threat(false)
-	for gate in field.gates:gate.set_earned(false)
+	var available: Array = field.gates.filter(func(gate): return gate.active)
+	for gate in available:gate.set_earned(false)
 	verify("absent passable entrances suppress the new return choice",not compass.can_offer_cargo_choice())
-	for gate in field.gates:gate.set_earned(true)
+	for gate in available:gate.set_earned(true)
 	place(field.depot.apron.global_position)
 	verify("already inside or loading does not offer a field return",not compass.can_offer_cargo_choice())
 
@@ -169,7 +170,7 @@ func run()->void:
 	place(Vector3.ZERO)
 	for frame in 12:await physics_frame
 	verify("paid spawn, placement or stationary perimeter change does not announce entry",field.opening_hud.chapter.text=="HAVENLINE")
-	for index_ in 2:await crossing(index_)
+	for index_ in [0,2]:await crossing(index_)
 	verify("camp without an earned storehouse never promises unloading",not compass.can_offer_cargo_choice())
 	optional_choice()
 	landed_feedback()

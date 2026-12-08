@@ -1,0 +1,373 @@
+{
+  "rules": {
+    "dual_price": {
+      "class": "B",
+      "minutes_per_gem": 0.25,
+      "min_ratio": 8,
+      "target_max_ratio": 12.5,
+      "same_level_multiplier": 1.15,
+      "rounding": "half_up",
+      "escalation_basis": "prior_class_b_gem_receipts_on_current_level"
+    }
+  },
+  "typ_active_minutes": [
+    11.2,
+    12.0,
+    13.0,
+    15.3,
+    15.5,
+    15.7,
+    17.5,
+    17.7,
+    18.7,
+    20.8,
+    31.7,
+    34.5,
+    36.5,
+    39.0,
+    41.4,
+    44.2,
+    47.2,
+    50.0,
+    53.7,
+    57.0,
+    60.5,
+    64.8,
+    67.3,
+    73.3,
+    78.0,
+    83.0,
+    88.5,
+    94.3,
+    100.8,
+    103.5,
+    115.3,
+    123.8,
+    126.5,
+    138.8,
+    144.2,
+    157.0,
+    166.3,
+    174.8,
+    187.0,
+    190.7,
+    194.0,
+    200.0,
+    200.2,
+    198.9,
+    199.5,
+    200.5,
+    201.5,
+    204.8,
+    201.8,
+    197.5
+  ],
+  "offers": [
+    {
+      "offer_id": "east_wing",
+      "level": 2,
+      "receipt_id": "L2_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "north_rim",
+      "level": 3,
+      "receipt_id": "L3_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "se_stock",
+      "level": 4,
+      "receipt_id": "L4_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "sh_addon_a",
+      "level": 5,
+      "receipt_id": "L5_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "crew_alcove",
+      "level": 6,
+      "receipt_id": "L6_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "meal_bay",
+      "level": 7,
+      "receipt_id": "L7_project_1",
+      "gems": 4
+    },
+    {
+      "offer_id": "shore_approach",
+      "level": 8,
+      "receipt_id": "L8_project_1",
+      "gems": 4
+    },
+    {
+      "offer_id": "south_timber",
+      "level": 8,
+      "receipt_id": "L8_project_2",
+      "gems": 4
+    },
+    {
+      "offer_id": "east_logistics",
+      "level": 9,
+      "receipt_id": "L9_project_1",
+      "gems": 4
+    },
+    {
+      "offer_id": "north_lot",
+      "level": 9,
+      "receipt_id": "L9_project_2",
+      "gems": 4
+    },
+    {
+      "offer_id": "south_apron",
+      "level": 10,
+      "receipt_id": "L10_project_1",
+      "gems": 5
+    },
+    {
+      "offer_id": "shore_dock",
+      "level": 11,
+      "receipt_id": "L11_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "mill_bay",
+      "level": 12,
+      "receipt_id": "L12_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "yard_L13",
+      "level": 13,
+      "receipt_id": "L13_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "yard_L14",
+      "level": 14,
+      "receipt_id": "L14_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "add_on_b",
+      "level": 15,
+      "receipt_id": "L15_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "yard_L16",
+      "level": 16,
+      "receipt_id": "L16_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "yard_L17",
+      "level": 17,
+      "receipt_id": "L17_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "yard_L18",
+      "level": 18,
+      "receipt_id": "L18_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "sawmill_bay",
+      "level": 19,
+      "receipt_id": "L19_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "service_2",
+      "level": 20,
+      "receipt_id": "L20_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "defense_plot",
+      "level": 21,
+      "receipt_id": "L21_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "yard_L22",
+      "level": 22,
+      "receipt_id": "L22_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "yard_L23",
+      "level": 23,
+      "receipt_id": "L23_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "yard_L24",
+      "level": 24,
+      "receipt_id": "L24_project_1",
+      "gems": 1
+    },
+    {
+      "offer_id": "add_on_c",
+      "level": 25,
+      "receipt_id": "L25_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "yard_L26",
+      "level": 26,
+      "receipt_id": "L26_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "truck_annex",
+      "level": 27,
+      "receipt_id": "L27_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "yard_L28",
+      "level": 28,
+      "receipt_id": "L28_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "yard_L29",
+      "level": 29,
+      "receipt_id": "L29_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "storehouse_t4",
+      "level": 30,
+      "receipt_id": "L30_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "yard_L31",
+      "level": 31,
+      "receipt_id": "L31_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "yard_L32",
+      "level": 32,
+      "receipt_id": "L32_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "yard_L33",
+      "level": 33,
+      "receipt_id": "L33_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "yard_L34",
+      "level": 34,
+      "receipt_id": "L34_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "add_on_d",
+      "level": 35,
+      "receipt_id": "L35_project_1",
+      "gems": 2
+    },
+    {
+      "offer_id": "yard_L36",
+      "level": 36,
+      "receipt_id": "L36_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L37",
+      "level": 37,
+      "receipt_id": "L37_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L38",
+      "level": 38,
+      "receipt_id": "L38_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L39",
+      "level": 39,
+      "receipt_id": "L39_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "logistics_hall",
+      "level": 40,
+      "receipt_id": "L40_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L41",
+      "level": 41,
+      "receipt_id": "L41_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L42",
+      "level": 42,
+      "receipt_id": "L42_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L43",
+      "level": 43,
+      "receipt_id": "L43_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L44",
+      "level": 44,
+      "receipt_id": "L44_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "add_on_e",
+      "level": 45,
+      "receipt_id": "L45_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L46",
+      "level": 46,
+      "receipt_id": "L46_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L47",
+      "level": 47,
+      "receipt_id": "L47_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L48",
+      "level": 48,
+      "receipt_id": "L48_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "yard_L49",
+      "level": 49,
+      "receipt_id": "L49_project_1",
+      "gems": 3
+    },
+    {
+      "offer_id": "close_dressing",
+      "level": 50,
+      "receipt_id": "L50_project_1",
+      "gems": 3
+    }
+  ]
+}

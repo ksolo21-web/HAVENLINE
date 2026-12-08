@@ -63,67 +63,48 @@ func test_pressure()->void:
  check("warehouse cannot hold more blocks than all completed drilling receipts",not book.restore(forged))
  mark(0,"backpressure and selective demand")
 
-func find_break()->Dictionary:
- var layout=field.camp_layout
- var bounds:Rect2=layout.bounds()
- var installed=field.settlement_loop.conveyors.network
- var home:Vector2=layout.center("storage_wood")
- var limit:=bounds.grow(-.245)
- # Which exterior side is available depends on the approved station layout.
- # Find a legal move whose actual live warehouse port cannot fit along a wall.
- for raw:String in ["wood","meat"]:
-  var stub:Vector3=installed._warehouse(raw,false,installed.DECK[raw])[-1]
-  var offset:=Vector2(stub.x,stub.z)-home
-  var x_edge:float=bounds.position.x if offset.x<0. else bounds.end.x
-  var inward:=1. if offset.x<0. else -1.
-  for ix in range(14):
-   var x:=snappedf(x_edge+inward*(1.50+ix*.125),.25)
-   for iz in range(1,ceili(bounds.size.y*2)):
-    var at:=Vector2(x,snappedf(bounds.position.y+iz*.5,.25))
-    if limit.has_point(at+offset) or at.is_equal_approx(home):continue
-    if layout.reason("storage_wood",at).is_empty():return {"raw":raw,"at":at}
- return {}
-
 func live_break()->void:
  var b=field.settlement_loop.conveyors
+ var layout=field.camp_layout
  var j:Dictionary=field.inventory.settlement
- var home:Vector2=field.camp_layout.center("storage_wood")
- var invalid_route:=find_break()
- check("found a legal warehouse placement that obstructs its input port",not invalid_route.is_empty())
- if invalid_route.is_empty():return
- var raw:String=invalid_route.raw
- var bad:Vector2=invalid_route.at
- check("input is genuinely travelling before its port is disconnected",await until(func():return j.line_load[raw]>0 and j.line_progress[raw]>.02))
- var previous:float=j.line_progress[raw]
- var shelf:int=field.inventory.stored[raw]
- check("normally placed storehouse can disconnect a paid line",field.camp_layout.relocate("storage_wood",bad))
+ var home:Vector2=layout.center("storage_wood")
+ check("raw timber is already travelling on its purchased line",await until(func():return j.line_load.wood==1 and j.line_progress.wood>.02))
+ var previous:float=j.line_progress.wood
+ var shelf:int=field.inventory.stored.wood
+ var rail:PackedVector3Array=b.paths.wood.duplicate()
+ # Find a snapped position inside the court at which a paid route fails its
+ # actual length or clearance check, independently of the placement UI.
+ var bad:=Vector2.INF
+ for x in range(-12,13):
+  for z in range(-12,13):
+   var at:Vector2=layout._snap("storage_wood",home+Vector2(x,z)*.5)
+   if at==home or not layout.fits(layout.placement_footprint("storage_wood",at),.05):continue
+   if b.network.relocation_reason("storage_wood",at) in ["belt_len","belt_gap","belt_cross","belt_cap"]:
+    bad=at
+    break
+  if bad.is_finite():break
+ check("fixture proposes an in-court move that strands a paid belt",bad.is_finite())
+ if not bad.is_finite():return
+ check("stranding a paid belt rejects the move",not layout.relocate("storage_wood",bad))
  b.refresh_paths()
- check("disconnected lane is visible to HUD and unavailable for dispatch",not b.blocked_lane.is_empty() and b.paths[raw].is_empty())
- await ticks(120)
- check("stranded load pauses without spending again",j.line_load[raw]==1 and is_equal_approx(j.line_progress[raw],previous) and field.inventory.stored[raw]==shelf)
- mark(120,"cut route")
+ check("refused move retains house and physical route",layout.center("storage_wood")==home and rail==b.paths.wood and b.blocked_lane.is_empty())
+ check("refused move retains the same in-flight timber and shelf balance",j.line_load.wood==1 and j.line_progress.wood==previous and field.inventory.stored.wood==shelf)
  field._checkpoint_lifecycle()
  var receipt:=FileAccess.open(profile_path.path_join("route-hold-qa.json"),FileAccess.WRITE)
- receipt.store_string(JSON.stringify({"raw":raw,"fraction":previous,"shelf":shelf,"home":[home.x,home.y]}))
+ receipt.store_string(JSON.stringify({"fraction":previous,"shelf":shelf,"home":[home.x,home.y],"processed":j.processed_wood}))
  receipt.close()
 
 func reconnect_after_restart()->void:
  var b=field.settlement_loop.conveyors
  var j:Dictionary=field.inventory.settlement
  var saved:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(profile_path.path_join("route-hold-qa.json")))
- var raw:String=saved.raw
- var result_key: String="cooked" if raw=="meat" else "processed_"+raw
- var completed_before:=int(j[result_key])
  var home:=Vector2(saved.home[0],saved.home[1])
  b.refresh_paths()
- check("physical disconnection survives restart",b.paths[raw].is_empty() and not b.blocked_lane.is_empty())
- await ticks(90)
- check("closed app and fresh launch did not debit again or bank movement",j.line_load[raw]==1 and is_equal_approx(j.line_progress[raw],saved.fraction) and field.inventory.stored[raw]==int(saved.shelf))
- check("relocated house can be restored",field.camp_layout.relocate("storage_wood",home))
- b.refresh_paths()
- check("original rail reconnects without resetting ownership",b.paths[raw].size()>1 and j.line_load[raw]==1)
- check("paused bundle reaches its proper paid machine",await until(func():return j[result_key]>completed_before,1600))
- mark(0,"reconnected")
+ check("cold restore retains the original connected paid line",field.camp_layout.center("storage_wood")==home and b.paths.wood.size()>1 and b.blocked_lane.is_empty())
+ check("cold restore preserves transit progress and shelf debit",j.line_load.wood==1 and is_equal_approx(j.line_progress.wood,saved.fraction) and field.inventory.stored.wood==int(saved.shelf))
+ check("restored timber reaches the paid saw",await until(func():return j.processed_wood>int(saved.processed),1600))
+ check("restored delivery balances survive journal validation",field.inventory.restore(field.inventory.snapshot()))
+ mark(0,"delivered after rejected relocation")
 
 func run()->void:
  if not preload("res://tests/qa_workshop_profile.gd").prepare(OS.get_cmdline_user_args()):

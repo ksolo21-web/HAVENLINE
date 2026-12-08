@@ -228,7 +228,10 @@ func _build_surfaces(world: Node3D, snow: Material) -> void :
 	rim.generate_normals()
 	rim.index()
 	flow.index()
-	var ground: Node3D = world.get_node("SnowGround_NoPaintedPaths")
+	var ground: StaticBody3D = world.get_node("SnowGround_NoPaintedPaths")
+	# Walkers and vehicles query this terrain's layer. The static support mesh
+	# does not initiate contacts; keep its layer and full collision shape.
+	ground.collision_mask = 0
 	var visible_ground: MeshInstance3D = ground.find_children("*", "MeshInstance3D", false, false)[0]
 	visible_ground.mesh = land.commit()
 

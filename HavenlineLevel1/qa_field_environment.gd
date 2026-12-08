@@ -58,7 +58,7 @@ func run() -> void:
 	checks["thaw retires seasonal trees from harvest"] = world.trees.size()==base_trees and camp.seasonal_pines.is_empty() and temporary.all(func(tree): return not world.surfaces.has(tree))
 	for frame in 24: await physics_frame
 	checks["thaw removes retired grove from occupied plots"] = temporary.all(func(tree): return not is_instance_valid(tree))
-	checks["hearth centered in newly paid court"] = world.camp_built.get_node("CenteredHearth_StudioTrialOnly/RecoveredStoneFurnace").is_visible_in_tree() and not camp.buy_anchor.is_visible_in_tree() and not camp.upgrade_anchor.is_visible_in_tree()
+	checks["hearth centered in newly paid court"] = world.camp_built.get_node("CenteredHearth/RecoveredStoneFurnace").is_visible_in_tree() and not camp.buy_anchor.is_visible_in_tree() and not camp.upgrade_anchor.is_visible_in_tree()
 	# Use the same scene targets and visibility as the purchase transition. No
 	# inventory or world state from this fixture is persisted.
 	checks["hearth shows no free stockrooms"] = not world.depot.apron.is_visible_in_tree() and not world.depot.house.is_visible_in_tree()
@@ -76,12 +76,12 @@ func run() -> void:
 	world.actor.position=Vector3.ZERO
 	storehouse._physics_process(.4)
 	var events_before := int(world.events.size())
-	world.actor.position=world.depot.APRON
+	world.actor.position=world.depot.apron.global_position
 	for i in 4: storehouse._physics_process(.15)
 	world.actor.position=Vector3.ZERO
 	for i in 4: storehouse._physics_process(.15)
 	var cues: Array = world.events.slice(events_before)
-	checks["one spatial door cue per open and close"] = cues.size()==2 and cues[0].event=="gate" and cues[1].event=="gate_latch" and absf(cues[0].x-world.depot.SITE.x)<.01
+	checks["one spatial door cue per open and close"] = cues.size()==2 and cues[0].event=="gate" and cues[1].event=="gate_latch" and absf(cues[0].x-storehouse.global_position.x)<.01
 	world.inventory.collect("world-storehouse-first","wood")
 	world.carry.sync()
 	checks["one earned unit launches toward timber shelf"] = world.carry.deposit_storage("wood")
@@ -89,11 +89,17 @@ func run() -> void:
 	world.carry.advance(.35)
 	var displayed: Node3D = world.carry.pieces["storage/wood"][0]
 	checks["earned display lands at the same shelf size position and count"] = world.inventory.stored.wood==1 and displayed.get_parent()==world.depot.bins.wood and displayed.global_position.is_equal_approx(deposit.mesh.global_position) and displayed.scale.is_equal_approx(deposit.mesh.scale) and world.depot.labels.wood.text=="10"
-	checks["east expansion can spend timber from its actual shelf"] = world.carry.contribute("expansion_2")
-	var debit: Dictionary = world.carry.flights[0]
-	checks["spend originates at visible shelf mesh"] = debit.from=="storage" and debit.mesh.global_position.is_equal_approx(displayed.global_position) and debit.mesh.scale.is_equal_approx(displayed.scale)
+	checks["closed palisade blocks direct payment from the shelf to the exterior expansion"] = not world.carry.contribute("expansion_2") and world.inventory.stored.wood == 1 and world.inventory.paid.expansion_2.wood == 0
+	var exchange = world.settlement_loop.exchange
+	world.actor.position = exchange.pickup_position("wood")
+	var withdrew: bool = exchange.withdraw("wood")
+	checks["one wood leaves the visible shelf for the player's pack"] = withdrew and exchange.flights.any(func(flight): return flight.kind == "wood" and flight.to_pack and flight.from.is_equal_approx(displayed.global_position))
+	exchange.advance(.5)
+	world.actor.position = world.carry.receivers.expansion_2.global_position
+	world.carry.sync(true)
+	checks["player can spend the withdrawn wood at the east expansion"] = world.carry.contribute("expansion_2")
 	world.carry.advance(.35)
-	checks["shelf empties and east expansion receives exactly one unit"] = world.inventory.stored.wood==0 and world.inventory.paid.expansion_2.wood==1 and world.depot.labels.wood.text=="0" and not displayed.visible
+	checks["shelf empties and east expansion receives exactly one unit"] = world.inventory.stored.wood == 0 and world.inventory.carried.wood == 0 and world.inventory.paid.expansion_2.wood == 1 and world.depot.labels.wood.text == "0" and not displayed.visible
 	var counts := {"wood":1000000,"stone":100001,"meat":101,"coal":1123,"slate":8900,"metal":999999,"fuel":65,"crude_oil":42}
 	world.inventory.stored.merge(counts,true)
 	world.depot.refresh(true)
@@ -118,6 +124,7 @@ func run() -> void:
 		world.encounters._remove(wolf)
 	await physics_frame
 	for gate in world.gates:
+		if not gate.active: continue
 		var outside: Vector3 = gate.global_basis.z.normalized()
 		var at: Vector3 = gate.global_position
 		world.actor.position = at + outside*1.45
@@ -130,7 +137,7 @@ func run() -> void:
 		checks[gate.gate_id+" inward crossing"] = open and (world.actor.global_position-at).dot(outside)<-.85
 		await walk(outside,80)
 		checks[gate.gate_id+" outward crossing"] = (world.actor.global_position-at).dot(outside)>.85
-	print(JSON.stringify({"suite":"actual_field_court","checks":checks}))
+	print(JSON.stringify({"suite":"actual_field_camp","checks":checks}))
 	var code := 1 if checks.values().has(false) else 0
 	world.sound.stop_playback()
 	world.queue_free()
