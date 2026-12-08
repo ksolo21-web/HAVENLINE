@@ -14,7 +14,8 @@ func _init() -> void:
 	assert(enabled, "Test reward adapter requires the havenline_test_grant feature.")
 	if not enabled: return
 	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE))
-	if table is Dictionary and table.get("test_only") == true: rows = table.get("levels", {})
+	if table is Dictionary and table.get("test_only") == true and table.get("levels") is Dictionary:
+		rows = table.levels
 	records.load(TEST_JOURNAL)
 
 func is_test() -> bool:
@@ -29,6 +30,17 @@ func _matches(request: Dictionary, action: String) -> bool:
 		and request.get("idempotency_key") == "%s:%s:%d:%s" % [
 			action, account_id(), request.level, request.exit_receipt_hash]
 
+# Approval is checked before a new receipt or a replay, for both actions.
+# Missing, malformed, pending and unrecognized rows all deny advancement.
+func _approved_row(level: int) -> Dictionary:
+	var row: Variant = rows.get(str(level))
+	if not row is Dictionary or row.get("status") != "approved" or not row.get("grants") is Array or not row.get("class") is String:
+		return {}
+	return row
+
+func _unavailable() -> Dictionary:
+	return {"status":"retry","ok":false,"error":"test_record_unavailable"}
+
 func _publish() -> int:
 	var result := records.save(TEST_TEMP)
 	if result != OK: return result
@@ -36,12 +48,11 @@ func _publish() -> int:
 
 func confirm_level_complete(request: Dictionary) -> Dictionary:
 	if not _matches(request, "level_complete"): return {"status":"rejected","ok":false,"error":"invalid_request"}
+	var row := _approved_row(request.level)
+	if row.is_empty(): return _unavailable()
 	var key: String = request.idempotency_key
 	var old: Dictionary = records.get_value("confirms", key, {})
 	if not old.is_empty(): return old.duplicate(true)
-	var row: Variant = rows.get(str(request.level))
-	if not row is Dictionary or not row.get("grants") is Array or not row.get("class") is String:
-		return {"status":"retry","ok":false,"error":"test_record_unavailable"}
 	var seen: Dictionary = records.get_value("viewing", "classes", {}).duplicate(true)
 	var previous := bool(seen.get(row["class"], false))
 	seen[row["class"]] = true
@@ -59,6 +70,7 @@ func confirm_level_complete(request: Dictionary) -> Dictionary:
 
 func admit_next_level(request: Dictionary) -> Dictionary:
 	if not _matches(request, "admit_next_level"): return {"status":"rejected","ok":false,"error":"invalid_request"}
+	if _approved_row(request.level).is_empty(): return _unavailable()
 	var key: String = request.idempotency_key
 	var confirm := "level_complete:%s:%d:%s" % [account_id(), request.level, request.exit_receipt_hash]
 	if not records.has_section_key("confirms", confirm): return {"status":"rejected","ok":false,"error":"invalid_request"}

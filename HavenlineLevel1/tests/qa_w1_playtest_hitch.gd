@@ -1,5 +1,6 @@
 extends "res://tests/perf_profile_level.gd"
 const Session = preload("res://tests/lifecycle_test_profile.gd")
+const CompletionSession = preload("res://tests/support/level_complete_session.gd")
 const Fixtures = preload("res://tests/qa_workshop_profile.gd")
 const OFFER_CHAIN := ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","camp_cooker","saw_bench","orbit_upgrade"]
 var results := {}
@@ -20,12 +21,10 @@ func flip(id: String) -> void:
 		field.add_resource_source("trace-pine","wood",Vector2(35,31))
 		stage(bank.global_position+Vector3.BACK*1.5)
 	elif id == "level-2":
-		# The durable exit transaction has separate journal/receipt coverage.
-		field.inventory.settlement.rescued = true
-		field.inventory.settlement.worker_deliveries = 1
-		field.inventory.settlement.processed_wood = 1
-		field.inventory.settlement.served = 1
-		if not field.enter_next_level(): trace_errors.append(id)
+		# Readiness is awaited outside this frame window; measure Continue and publication.
+		var entered: bool = field.enter_next_level()
+		field.flush_saves()
+		if not entered or field.inventory.settlement.level != 2: trace_errors.append(id)
 	else:
 		if not Fixtures.fund_legacy(field.inventory,[id]):
 			trace_errors.append(id)
@@ -65,6 +64,15 @@ func run() -> void:
 	start_trace()
 	await window("mixed-gather")
 	for id in OFFER_CHAIN: await window(id)
+	# Wait for the actual grant/prepare ceremony, without treating its designed
+	# duration as a single frame hitch or moving the Continue action off frame 30.
+	field.inventory.settlement.rescued = true
+	field.inventory.settlement.worker_deliveries = 1
+	field.inventory.settlement.processed_wood = 1
+	field.inventory.settlement.served = 1
+	CompletionSession.inject(field)
+	if not await CompletionSession.wait_for_continue(self, field):
+		trace_errors.append("level-2: Continue not ready")
 	await window("level-2")
 	await window("quarry_drill")
 	var captured := {}
