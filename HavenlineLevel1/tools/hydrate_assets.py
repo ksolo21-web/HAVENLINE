@@ -1,4 +1,5 @@
 """Restore versioned Level 1 assets before importing the Godot project."""
+import argparse
 import hashlib
 import os
 import re
@@ -37,9 +38,10 @@ LFS_POINTER = re.compile(
 )
 
 
-def hydrate_w1_art():
+def hydrate_w1_art(project=None):
+    project = PROJECT if project is None else project
     for relative in W1_ART:
-        target = PROJECT / relative
+        target = project / relative
         # Older revisions do not carry these six files.
         if not target.is_file() or target.stat().st_size > 256:
             continue
@@ -48,6 +50,8 @@ def hydrate_w1_art():
             continue
         digest, size_bytes = pointer.groups()
         size = int(size_bytes)
+        if not 0 < size <= 16 * 1024 * 1024:
+            raise SystemExit(f"Invalid LFS byte count: {relative}")
         url = f"https://media.githubusercontent.com/media/ksolo21-web/HAVENLINE/{W1_ART_REF}/HavenlineLevel1/{relative}"
         with urlopen(url, timeout=30) as response:
             payload = response.read(size + 1)
@@ -103,4 +107,10 @@ def main():
     print("Verified all four Level 1 studio assets.")
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--w1-art-only", type=Path, metavar="PROJECT")
+    arguments = parser.parse_args()
+    if arguments.w1_art_only is None:
+        main()
+    else:
+        hydrate_w1_art(arguments.w1_art_only)

@@ -105,6 +105,18 @@ func run() -> void:
 		for surface in [CROWN_SURFACE, LIP_SURFACE]:
 			check_paint(meshes[index].get_active_material(surface), original[index][surface],
 				"tint_canopy " + PINES[index].resource_path)
+		# The live grass/snow renderer can install this pathless graphics
+		# copy before the deferred grove pass tints nearby harvest trees.
+		field.graphics.configure_mesh(meshes[index])
+		var filtered := {}
+		for surface in [CROWN_SURFACE, LIP_SURFACE]:
+			var paint := meshes[index].get_active_material(surface) as BaseMaterial3D
+			expect(paint.resource_path.is_empty(), "Graphics copy must exercise the pathless material case")
+			filtered[surface] = [paint, paint_values(paint)]
+		environment.tint_canopy(specimens[index])
+		for surface in [CROWN_SURFACE, LIP_SURFACE]:
+			check_paint(meshes[index].get_active_material(surface), filtered[surface],
+				"tint_canopy after graphics setup " + PINES[index].resource_path)
 		specimens[index].free()
 
 	var warm_jobs: Array[Array] = environment.resource_sightline.warm_opaque_cutaways(field)

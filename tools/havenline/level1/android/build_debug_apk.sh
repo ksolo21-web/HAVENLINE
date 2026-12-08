@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-# The child receives only the Android toolchain and build parameters.
+# Isolate the Android toolchain and build parameters. Hydration can also
+# use the host's configured proxy to retrieve the pinned public LFS art.
 if [[ ${1:-} != --isolated ]]; then
   : "${RUNNER_TEMP:?set a private temporary build directory}" "${JAVA_HOME:?Java 17 required}" "${ANDROID_HOME:?Android SDK required}"
   exec env -i PATH="$PATH" HOME="$HOME" RUNNER_TEMP="$RUNNER_TEMP" JAVA_HOME="$JAVA_HOME" \
     ANDROID_HOME="$ANDROID_HOME" GITHUB_RUN_NUMBER="${GITHUB_RUN_NUMBER:-1}" \
     HAVENLINE_PR_HEAD_SHA="${HAVENLINE_PR_HEAD_SHA:-}" \
+    HTTPS_PROXY="${HTTPS_PROXY:-${https_proxy:-}}" HTTP_PROXY="${HTTP_PROXY:-${http_proxy:-}}" \
+    NO_PROXY="${NO_PROXY:-${no_proxy:-}}" \
     bash "$0" --isolated
 fi
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -54,6 +57,7 @@ cp "$preset" "$project/export_presets.cfg"
 printf '\n[editor]\nexport/convert_text_resources_to_binary=false\n' >> "$project/project.godot"
 printf '\n[havenline]\nbuild/commit="%s"\nbuild/date="%s"\nbuild/allow_local_continue=true\n' "${sha:0:7}" "$build_date" >> "$project/project.godot"
 python3 "$project/tools/hydrate_assets.py"
+unset HTTPS_PROXY HTTP_PROXY NO_PROXY
 run_engine() {
   local step=$1 limit=10m
   [[ $step != boot ]] || limit=90s

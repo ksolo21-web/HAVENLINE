@@ -1,6 +1,12 @@
 extends SceneTree
 
 # Isolate input ownership from the durable transaction (covered by qa_new_player_to_l2).
+const CompletionSession := preload("res://tests/support/level_complete_session.gd")
+
+class TestCompletion extends "res://field_level_complete.gd":
+	# Keep the real ceremony copy; only readiness is fixed for these input cases.
+	func _ready_to_accept() -> bool: return confirmed
+
 class TestLoop extends "res://field_settlement_loop.gd":
 	var earned := true
 	var entries := 0
