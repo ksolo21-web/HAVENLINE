@@ -1,8 +1,10 @@
-"""Restore the exact Level 1 furnace from its versioned GitHub parts."""
+"""Restore versioned Level 1 assets before importing the Godot project."""
 import hashlib
 import os
+import re
 from pathlib import Path
 import tempfile
+from urllib.request import urlopen
 
 PROJECT = Path(__file__).resolve().parents[1]
 STUDIO = PROJECT / "assets" / "studio"
@@ -19,6 +21,48 @@ EXPECTED = {
     "wood_bundle_v3.glb": "1004ea2f41751bf79ad10ab0165c60a05e5ee581d35095913a0794f16931abd9",
 }
 
+# The W1 portrait and launch icons are LFS objects in #170. CI checks out
+# the studio assets directly and fetches this small, pinned set separately.
+W1_ART_REF = "b8970f04c88af6adef57d2c40470cf0135d4b857"
+W1_ART = (
+    "assets/field_ui/c1_coatA190_portrait.png",
+    "assets/app_icon/adaptive_background_432x432.png",
+    "assets/app_icon/adaptive_foreground_432x432.png",
+    "assets/app_icon/icon.png",
+    "assets/app_icon/main_192x192.png",
+    "assets/app_icon/monochrome_432x432_alt_firebox_cutout.png",
+)
+LFS_POINTER = re.compile(
+    rb"version https://git-lfs.github.com/spec/v1\noid sha256:([0-9a-f]{64})\nsize ([0-9]+)\n"
+)
+
+
+def hydrate_w1_art():
+    for relative in W1_ART:
+        target = PROJECT / relative
+        # Older revisions do not carry these six files.
+        if not target.is_file() or target.stat().st_size > 256:
+            continue
+        pointer = LFS_POINTER.fullmatch(target.read_bytes())
+        if not pointer:
+            continue
+        digest, size_bytes = pointer.groups()
+        size = int(size_bytes)
+        url = f"https://media.githubusercontent.com/media/ksolo21-web/HAVENLINE/{W1_ART_REF}/HavenlineLevel1/{relative}"
+        with urlopen(url, timeout=30) as response:
+            payload = response.read(size + 1)
+        if len(payload) != size or hashlib.sha256(payload).hexdigest().encode("ascii") != digest:
+            raise SystemExit(f"LFS object does not match its pointer: {relative}")
+        fd, tmp_name = tempfile.mkstemp(prefix=".w1-art-", dir=target.parent)
+        temporary = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "wb") as output:
+                output.write(payload)
+            temporary.replace(target)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
 def verify(path, expected):
     with path.open("rb") as handle:
         actual = hashlib.file_digest(handle, "sha256").hexdigest()
@@ -26,6 +70,7 @@ def verify(path, expected):
         raise SystemExit(f"Checksum mismatch: {path.name}")
 
 def main():
+    hydrate_w1_art()
     for name, digest in EXPECTED.items():
         if name != FURNACE:
             verify(STUDIO / name, digest)
