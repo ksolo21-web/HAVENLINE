@@ -5,7 +5,7 @@ const StationPad = preload("res://field_station_pad.gd")
 const ClassB := preload("res://field_class_b_plots.gd")
 const PlotCost := preload("res://plot_cost_label.gd")
 const INSET_WIDTH := 2.03 / 0.86
-const View := preload("res://opening.gd")
+const View := preload("res://field_scene_base.gd")
 const Catalog := preload("res://field_camp_catalog.gd")
 var readout: Node3D
 var title: Label3D
