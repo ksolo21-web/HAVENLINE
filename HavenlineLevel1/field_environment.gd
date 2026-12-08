@@ -678,7 +678,6 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 				lines.surface_add_vertex(Vector3(a.x, 0.023, a.y))
 				lines.surface_add_vertex(Vector3(b.x, 0.023, b.y))
 		var plot_center := Catalog.bounds(outside[0]).get_center()
-		var edge := Catalog.nearest_edge(camp_fence, plot_center)
 		var label := Label3D.new()
 		label.name = plot.id
 		label.text = "🔒 %s\n%s" % [plot.title, Catalog.LOCKED_COPY]
@@ -688,8 +687,7 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 		label.outline_size = 5
 		label.modulate = Color("#f8e6c4")
 		locked_plots.add_child(label)
-		var at := edge.move_toward(plot_center, 0.8)
-		label.position = Vector3(at.x, 0.38, at.y)
+		label.position = Vector3(plot_center.x, 0.38, plot_center.y)
 	if drawn:
 		lines.surface_end()
 		var overlay := MeshInstance3D.new()

@@ -56,5 +56,38 @@ func run() -> void:
 				await create_timer(Effects.STRONGBOX_LID_TIME + 0.3).timeout
 				check(is_equal_approx(hinge.rotation_degrees.x, -Effects.STRONGBOX_LID_OPEN), "normal motion: the lid finishes open")
 		effects.clear()
+	var effects = world.settlement_loop.completion.effects
+	check(ResourceLoader.exists(Effects.GUARDIAN), "guardian dog resolves at its project-relative path")
+	effects.open([{"id": "guardian_dog", "kind": "pet", "species": "dog", "qty": 1}], false)
+	var dog: Node3D
+	var deadline := Time.get_ticks_msec() + 60000
+	while dog == null and Time.get_ticks_msec() < deadline:
+		await process_frame
+		dog = effects.find_child("ConfirmedGuardianDog", true, false)
+	check(dog != null and effects.find_child("GuardianDogStandIn", true, false) == null,
+		"L3 pet reveal uses the imported dog")
+	if dog != null:
+		var animations: Array[Node] = dog.find_children("*", "AnimationPlayer", true, false)
+		var clips := PackedStringArray()
+		for player: AnimationPlayer in animations:
+			clips.append_array(player.get_animation_list())
+		for motion in ["walk", "idle"]:
+			check(Array(clips).any(func(clip): return String(clip).to_lower().contains(motion)),
+				"Guardian has a %s animation" % motion)
+	effects.clear()
+	var hud = world.opening_hud
+	for level in range(3, 11):
+		var journal: Dictionary = world.inventory.settlement.duplicate(true)
+		journal.level = level
+		hud.settlement_status(journal, 0)
+		check(hud.chapter_detail.text == "Camp  ·  Level %d" % level, "HUD reports level %d" % level)
+	hud.field_status(world.inventory.carried, "Return to the hearth.")
+	var original: String = hud.objective_message
+	hud.set_save_error("Field save directory unavailable.")
+	check(hud.save_banner.visible and hud.save_retry.visible and hud.save_retry.text == "Retry",
+		"Save errors expose the separate Retry control")
+	check(hud.objective_message == original, "Save errors leave the objective text intact")
+	hud.set_save_error("")
+	check(not hud.save_banner.visible, "Recovered saves hide the banner")
 	print("STRONGBOX checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

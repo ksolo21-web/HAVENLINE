@@ -592,6 +592,7 @@ func _configure_stem(tree: ResourceTreeScript) -> void :
 	tree._marks.clear()
 
 func _input(event: InputEvent) -> void :
+	if persist_blocked: return
 	if world_map and world_map.handle(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -1442,7 +1443,6 @@ func _save_outcome(outcome: Dictionary) -> void :
 		_sync_camp_plan(false)
 		carry.set_physics_process(false)
 		carry.cancel_transfers()
-		if settlement_loop and settlement_loop.completion.active(): settlement_loop.completion.clear()
 		persist_error = "Field progress paused. Save error %d." % result
 		if settlement_loop and settlement_loop.completion.active(): settlement_loop.completion.clear()
 		_refresh_field()
@@ -1870,8 +1870,8 @@ func _sync_reach_footprints() -> void :
 func _refresh_hud_field(danger: bool) -> void :
 	opening_hud.set_health(player_hp, MAX_HP)
 	var hint: = ""
-	if persist_blocked: hint = persist_error
-	elif playground_reset_time > 0.0: hint = Progress.PLAYGROUND_RESET_NOTICE
+	opening_hud.set_save_error(persist_error if persist_blocked else "")
+	if playground_reset_time > 0.0: hint = Progress.PLAYGROUND_RESET_NOTICE
 	elif reset_time > 0: hint = "Returning to camp…" if camp_active else "Returning to the hearth plot…"
 	else:
 		if not next_project.is_empty():

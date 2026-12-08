@@ -193,6 +193,7 @@ func _ready() -> void:
 	add_child(overlay)
 	opening_hud = create_opening_hud()
 	overlay.add_child(opening_hud)
+	opening_hud.save_retry_requested.connect(_retry_save)
 	gate_button = opening_hud.gate
 	tree_button = opening_hud.tree
 	get_viewport().size_changed.connect(clear_touch)
@@ -284,6 +285,7 @@ func clear_touch() -> void:
 	touch_now = Vector2.ZERO
 
 func _input(event: InputEvent) -> void:
+	if persist_blocked: return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F:
 		if _rock_is_target() and not _tree_is_target():
 			request_rock_contact()
@@ -514,4 +516,12 @@ func toggle_nearest_gate() -> void:
 
 func refresh_hud() -> void:
 	var state := "Fell one tree (F), collect two pickups, then reach the build marker." if ledger.receipt.is_empty() else "Hearth paid once. Check the South and East passages."
-	opening_hud.show_status(int(ledger.stock.wood), persist_error if persist_blocked else state)
+	opening_hud.set_save_error(persist_error if persist_blocked else "")
+	opening_hud.show_status(int(ledger.stock.wood), state)
+
+
+func _retry_save() -> void:
+	if not persist_blocked or not get_tree().current_scene: return
+	# Read the authoritative profile again through the startup path. It owns
+	# configuration, recovery and revision checks after a failed write.
+	get_tree().reload_current_scene()

@@ -500,7 +500,7 @@ func _ready() -> void :
 	chapter.text = "HAVENLINE"
 	chapter.accessibility_live = AccessibilityServer.LIVE_POLITE
 	_type(chapter_detail, 17, Color("#5a5a65"))
-	chapter_detail.text = "Camp  ·  Level 1"
+	chapter_detail.text = "Camp  ·  Level %d" % maxi(1, shown_level)
 	chapter_detail.accessibility_live = AccessibilityServer.LIVE_POLITE
 	add_child(chapter_detail)
 	health_text = _label(15, INK)
@@ -833,7 +833,7 @@ func settlement_status(journal: Dictionary, activity: float) -> void :
 		return
 	shown_balances = totals
 	shown_level = int(journal.level)
-	var heading: = "Camp  ·  Level 2" if shown_level == 2 else "Camp  ·  Level 1"
+	var heading := "Camp  ·  Level %d" % maxi(1, shown_level)
 	var quantity: = {"cash": totals[0], "planks": totals[1], "blocks": totals[2], "meals": totals[3]}
 	if recent_pickups.is_empty():
 		chapter_detail.text = heading
@@ -1108,3 +1108,6 @@ func reflow() -> void :
 	if is_instance_valid(camp_dock): camp_dock.reflow()
 	else: _place_event_caption()
 	layout_finished.emit()
+
+func _save_banner_bounds() -> Rect2:
+	return hud_pane(_safe_rect(), true)

@@ -10,6 +10,11 @@ var prompt: Label
 var gate: Button
 var tree: Button
 var plate: Panel
+var save_banner: Panel
+var save_message: Label
+var save_retry: Button
+
+signal save_retry_requested
 
 func _ready() -> void:
 	name = "OpeningResponsiveHUD"
@@ -24,6 +29,49 @@ func _ready() -> void:
 	gate = _button()
 	tree = _button()
 	reflow()
+
+func set_save_error(message: String) -> void:
+	if message.is_empty():
+		if save_banner: save_banner.hide()
+		return
+	if not save_banner:
+		save_banner = Panel.new()
+		save_banner.name = "SaveErrorBanner"
+		save_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		save_banner.add_theme_stylebox_override("panel", _plate_style(Color("#482634"), Color("#efad91")))
+		add_child(save_banner)
+		save_message = Label.new()
+		save_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		save_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		save_message.add_theme_font_size_override("font_size", 17)
+		save_message.accessibility_live = AccessibilityServer.LIVE_ASSERTIVE
+		save_banner.add_child(save_message)
+		save_retry = Button.new()
+		save_retry.name = "RetrySave"
+		save_retry.text = "Retry"
+		save_retry.pressed.connect(func(): save_retry_requested.emit())
+		save_banner.add_child(save_retry)
+		get_viewport().size_changed.connect(_place_save_banner)
+	save_message.text = message + " Progress isn’t being saved."
+	save_banner.show()
+	_place_save_banner()
+
+func _save_banner_bounds() -> Rect2:
+	return get_viewport_rect().grow(-MARGIN)
+
+func _place_save_banner() -> void:
+	if not save_banner or not save_banner.visible: return
+	var bounds := _save_banner_bounds()
+	var width := minf(480.0, bounds.size.x)
+	const BUTTON_WIDTH := 74.0
+	const PADDING := 10.0
+	save_message.position = Vector2(PADDING, PADDING)
+	save_message.size = Vector2(maxf(1.0, width - BUTTON_WIDTH - 3.0 * PADDING), 0.0)
+	var height := maxf(save_message.size.y, 48.0) + 2.0 * PADDING
+	save_retry.size = Vector2(BUTTON_WIDTH, 48)
+	save_retry.position = Vector2(width - BUTTON_WIDTH - PADDING, (height - 48.0) * 0.5)
+	save_banner.position = Vector2(bounds.get_center().x - width * 0.5, bounds.end.y - height)
+	save_banner.size = Vector2(width, height)
 
 func _plate_style(fill: Color, outline: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

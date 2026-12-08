@@ -23,7 +23,8 @@ func create_opening_hud() -> OpeningHUD:
 	return preload("res://orbit_hud.gd").new()
 
 func refresh_hud() -> void:
-	opening_hud.show_status(int(ledger.stock.wood), persist_error if persist_blocked else "Approach a resource to gather.")
+	opening_hud.set_save_error(persist_error if persist_blocked else "")
+	opening_hud.show_status(int(ledger.stock.wood), "Approach a resource to gather.")
 
 func _ready() -> void:
 	character_kit = Orbit.new()
@@ -75,6 +76,7 @@ func clear_touch() -> void:
 	hud_fingers.clear()
 
 func _input(event: InputEvent) -> void:
+	if persist_blocked: return
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		if event.device == InputEvent.DEVICE_ID_EMULATION:
 			return

@@ -1,4 +1,7 @@
 extends SceneTree
+const OfferFloor := preload("res://field_offer_floor.gd")
+const Catalog := preload("res://field_camp_catalog.gd")
+const Levels := preload("res://levels/level_registry.gd")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 class SimulatedDisplay extends "res://field_hud_display.gd":
 	func read(_window: Window) -> void:
@@ -9,7 +12,7 @@ var hud
 var device: String
 var specs: Dictionary
 var output: String
-var checks := {"safe_area":true,"hinge_cutout":true,"text_overflow":true,"touch_target":true,"continuity":true,"camp_fit":true}
+var checks := {"safe_area":true,"hinge_cutout":true,"text_overflow":true,"touch_target":true,"continuity":true,"camp_fit":true,"plot_pads":true}
 var report := {"states":{}, "transitions":[], "failures":[]}
 
 func _initialize() -> void:
@@ -165,6 +168,109 @@ func plot_costs() -> void:
 	report["plot_costs"]=costs
 	check("text_overflow",not costs.is_empty(),"plot cost coverage")
 
+func project_pad_part(part: GeometryInstance3D, camera: Camera3D, pixels: Vector2) -> Rect2:
+	var frame := part.get_aabb()
+	var placement := part.global_transform
+	if part is Label3D and part.billboard == BaseMaterial3D.BILLBOARD_ENABLED:
+		placement.basis = camera.global_basis.scaled(part.global_basis.get_scale())
+	var result := Rect2(camera.unproject_position(placement * frame.position) * pixels, Vector2.ZERO)
+	for corner in 8:
+		result = result.expand(camera.unproject_position(placement * frame.get_endpoint(corner)) * pixels)
+	return result
+
+func pad_measure(rect: Rect2, dp: float) -> Dictionary:
+	return {"px": box(rect), "dp": box(Rect2(rect.position / dp, rect.size / dp)),
+		"px_area": rect.get_area(), "dp_area": rect.get_area() / (dp * dp)}
+
+func plot_pads() -> void:
+	var camera: Camera3D = field.camera
+	var prior := camera.global_transform
+	var prior_span := camera.size
+	var prior_level: int = field.field_env.camp_layout_level
+	var prior_fence: PackedVector2Array = field.field_env.camp_fence
+	var viewport := root.get_visible_rect()
+	var pixels := Vector2(root.size) / viewport.size
+	var window := Rect2(Vector2.ZERO, Vector2(root.size))
+	var safe_canvas: Rect2 = hud.hud_pane(hud._safe_rect(), true)
+	var safe := Rect2(safe_canvas.position * pixels, safe_canvas.size * pixels)
+	var dp := float(specs[device].ppi) / 160.0
+	var rows := []
+	for level in range(1, 11):
+		var definition := Levels.by_ordinal(level)
+		var plan := Catalog.plan(level)
+		field.field_env.camp_layout_level = level
+		field.field_env.camp_fence = Catalog.polygon(plan.fence)
+		field.field_env._sync_locked_plots(plan)
+		var spans := Catalog.bounds(field.field_env.camp_fence).size
+		camera.size = clampf(maxf(spans.x, spans.y) * .45, 8.0, 18.0)
+		for id: String in definition.offers():
+			var row := definition.offer_definition(id)
+			var key := definition.purchase_key(id)
+			if id in Levels.VEHICLE_BILLS:
+				rows.append({"level": level, "id": id, "status": "N/A", "reason": "Unlocks at L27"})
+				continue
+			var mark := OfferFloor.new()
+			field.field_env.add_child(mark)
+			var at: Vector2 = definition.pad_anchors().get(id, Vector2.ZERO)
+			if field.offer_floors.has(key):
+				var live: Vector3 = field.offer_floors[key].position
+				at = Vector2(live.x, live.z)
+			if plan.projects.has(id):
+				at = Catalog.point(plan.projects[id].xz)
+			mark.install_custom(field.field_env, key, Vector3(at.x, 0.0, at.y), row.title, row.bill.keys())
+			mark.show()
+			field.field_env.show_costs(mark.price, row.bill)
+			if mark.dual_price: mark.dual_price.show()
+			camera.global_transform = prior
+			var ray := camera.project_ray_origin(safe_canvas.get_center())
+			var aim := camera.project_ray_normal(safe_canvas.get_center())
+			var plane_point := ray - aim * (ray.y / aim.y)
+			camera.global_position += Vector3(at.x, 0.0, at.y) - plane_point
+			var parts := {"title": mark.title}
+			for node in mark.price.get_children(): parts["price/" + str(node.name)] = node
+			if mark.dual_price: parts["gems"] = mark.dual_price
+			var frame := project_pad_part(mark.platform, camera, pixels).grow(1.0)
+			var content := {}
+			var price_rect := Rect2()
+			var names := {}
+			var failures := 0
+			for name in parts:
+				var rect := project_pad_part(parts[name], camera, pixels)
+				if rect.has_area():
+					names[name] = rect
+					if String(name).begins_with("price/"):
+						price_rect = rect if not price_rect.has_area() else price_rect.merge(rect)
+				var bounds_ok := rect.has_area() and frame.encloses(rect) and window.encloses(rect) and safe.encloses(rect)
+				failures += int(not bounds_ok)
+				content[name] = {"rect": pad_measure(rect, dp), "bounds_ok": bounds_ok}
+			for locked in field.field_env.locked_plots.get_children():
+				if not locked is Label3D: continue
+				var rect := project_pad_part(locked, camera, pixels)
+				names["locked/" + str(locked.name)] = rect
+				content["locked/" + str(locked.name)] = {"rect": pad_measure(rect, dp), "in_window": window.encloses(rect)}
+			var pairs := []
+			var names_array := names.keys()
+			for first in names_array.size():
+				for second in range(first + 1, names_array.size()):
+					var a: String = names_array[first]
+					var b: String = names_array[second]
+					if a.begins_with("locked/") and b.begins_with("locked/"): continue
+					var intersection: Rect2 = names[a].intersection(names[b])
+					pairs.append({"a": a, "b": b, "intersection": pad_measure(intersection, dp)})
+					failures += int(intersection.has_area())
+			rows.append({"level": level, "id": id, "key": key, "fixture": "authored offer renderer",
+				"content": content, "frame": pad_measure(frame, dp), "price_row": pad_measure(price_rect, dp),
+				"pairs": pairs, "failures": failures})
+			check("plot_pads", failures == 0, "L%d/%s" % [level, id])
+			mark.free()
+	field.field_env.camp_layout_level = prior_level
+	field.field_env.camp_fence = prior_fence
+	field.field_env._sync_locked_plots(Catalog.plan(prior_level))
+	camera.global_transform = prior
+	camera.size = prior_span
+	report.plot_pads = rows
+	check("plot_pads", rows.size() == 43, "43 offer rows including two locked L27 vehicles")
+
 func down(id: int, pos: Vector2) -> void:
 	var e := InputEventScreenTouch.new()
 	e.index=id
@@ -253,6 +359,7 @@ func run() -> void:
 	inspect("opening")
 	for level in [1, 10]: check_camp_fit(level)
 	plot_costs()
+	plot_pads()
 	var image := root.get_texture().get_image()
 	check("safe_area",image.get_size()==root.size and image.save_png(output+"/opening.png")==OK,"native capture")
 	hud.show_event_caption("Purchase complete", "", false, false)

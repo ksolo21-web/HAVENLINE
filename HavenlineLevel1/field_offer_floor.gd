@@ -3,6 +3,8 @@ extends Node3D
 const Progress = preload("res://field_progression.gd")
 const StationPad = preload("res://field_station_pad.gd")
 const ClassB := preload("res://field_class_b_plots.gd")
+const PlotCost := preload("res://plot_cost_label.gd")
+const INSET_WIDTH := 2.03 / 0.86
 const Catalog := preload("res://field_camp_catalog.gd")
 var title: Label3D
 var icon: Sprite3D
@@ -39,11 +41,11 @@ func install_custom(environment, id:String, at:Vector3, caption:String, kinds:Ar
 				mesh.material_override = corners
 				corners.set_shader_parameter("pigment",StationPad.bracket_color(false))
 	_set_platform(id)
-	title = environment.flat_label(self,Vector3(0,StationPad.FACE_Y+.008,-.70),.0061)
-	title.text = caption
+	title = environment.flat_label(self, Vector3(0, StationPad.FACE_Y + .008, -.80), .0061)
+	title.name = "Title"
+	_set_title(caption)
 	title.modulate = Color.WHITE
-	price = environment.cost_row(self,kinds,.58)
-	price.position.y += StationPad.FACE_Y
+	_set_price_row(kinds)
 	_install_dual_price(id)
 	hide()
 
@@ -88,19 +90,34 @@ func _install_glyph(id: String) -> void:
 func change_project(id: String, ledger) -> void:
 	if id == shown_id: return
 	shown_id = id
-	title.text = Progress.TITLES[id]
+	_set_title(Progress.TITLES[id])
 	_set_platform(id)
 	remove_child(price)
 	price.queue_free()
-	price = floor_art.cost_row(self,ledger.costs[id].keys(),.58)
-	price.position.y += StationPad.FACE_Y
+	_set_price_row(ledger.costs[id].keys())
 	_install_dual_price(id)
 
+func _set_title(caption: String) -> void:
+	title.text = caption.trim_suffix(" (level-up pad)")
+	title.pixel_size = .0061
+	title.pixel_size *= minf(1.0, INSET_WIDTH / maxf(.001, PlotCost.text_width(title)))
+
+func _set_price_row(kinds: Array) -> void:
+	price = floor_art.cost_row(self, kinds, .67)
+	price.name = "Prices"
+	price.position.y += StationPad.FACE_Y
+	price.set_meta(&"content_width", INSET_WIDTH)
+	PlotCost.reflow(price)
+
 func _install_dual_price(id: String) -> void:
-	if ClassB.by_receipt(id).is_empty() or is_instance_valid(dual_price): return
-	dual_price = floor_art.flat_label(self, Vector3(0, 0.18, -0.55), 0.005)
+	if is_instance_valid(dual_price):
+		dual_price.hide()
+		return
+	if ClassB.by_receipt(id).is_empty(): return
+	dual_price = floor_art.flat_label(self, Vector3(0, StationPad.FACE_Y + .008, .03), .0045)
 	dual_price.name = "DualPrice"
 	dual_price.text = Catalog.LOCKED_COPY
+	dual_price.pixel_size *= minf(1.0, INSET_WIDTH / maxf(.001, PlotCost.text_width(dual_price)))
 	dual_price.hide()
 
 func set_due(ledger, id: String, active: bool) -> void:

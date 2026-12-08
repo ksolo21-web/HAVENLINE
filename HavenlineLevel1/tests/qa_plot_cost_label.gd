@@ -1,6 +1,7 @@
 extends SceneTree
 ## Buy-plot cost label: icon and amount stay separated for 1–4 digit prices.
 const Env = preload("res://field_environment.gd")
+const OfferFloor := preload("res://field_offer_floor.gd")
 const PlotCost = preload("res://plot_cost_label.gd")
 const AMOUNTS := [5, 50, 200, 1000, 9999]
 
@@ -58,6 +59,8 @@ func run() -> void:
 			await _assert_pair(String(view.name), int(amount), float(view.pixel))
 	await _assert_hearth_bill()
 	await _assert_two_resources()
+	env.install_payment(env.buy_anchor, false)
+	await _assert_camp_pad()
 	print("PLOT_COST_LABEL ", JSON.stringify(checks))
 	var failed := 0
 	for passed in checks.values():
@@ -133,3 +136,30 @@ func _assert_two_resources() -> void:
 	check("two prices do not overlap each other", wood_num.end.x + PlotCost.PAIR_GAP - 0.001 <= stone_icon.position.x)
 	check("two prices stay centered as one group", absf((left + right) * 0.5) <= 0.001)
 	_drop(row)
+
+func _assert_camp_pad() -> void:
+	var kinds := ["wood", "stone", "meat", "planks", "blocks"]
+	for count in [3, 4, 5]:
+		var mark := OfferFloor.new()
+		host.add_child(mark)
+		var kinds_here := kinds.slice(0, count)
+		mark.install_custom(env, "L9_project_1", Vector3.ZERO, "Camp works order 1 (level-up pad)", kinds_here)
+		var bill := {}
+		for kind in kinds_here: bill[kind] = 999
+		env.show_costs(mark.price, bill)
+		for i in 2: await process_frame
+		var parts: Array[Node] = mark.price.get_children()
+		parts.append(mark.title)
+		if mark.dual_price:
+			parts.append(mark.dual_price)
+			check("%d resources retain the dual price copy" % count, mark.dual_price.text == "resources, or Gems")
+		else:
+			check("%d resources have a Gem label" % count, false)
+		for i in parts.size():
+			var rect := xz_rect(parts[i])
+			check("%d resources: %s lies inside the visual inset" % [count, parts[i].name],
+				absf(rect.get_center().x) + rect.size.x * .5 <= 1.015 + .015 and rect.end.y < 1.063)
+			for j in range(i + 1, parts.size()):
+				check("%d resources: %s and %s are separated" % [count, parts[i].name, parts[j].name],
+					not rect.intersects(xz_rect(parts[j])))
+		_drop(mark)

@@ -119,6 +119,8 @@ func open(grants: Array, reduce_motion: bool) -> void:
 	reveal = grants.duplicate(true)
 	warm(CRATE)
 	warm(STRONGBOX)
+	if reveal.any(func(row): return row.kind == "pet" and row.get("species") == "dog"):
+		warm_guardian()
 	if reveal.any(func(row): return row.kind == "pet" and row.get("species") == "owl"):
 		warm(OWL)
 	_show_vessel()
