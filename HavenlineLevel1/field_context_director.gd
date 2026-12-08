@@ -14,7 +14,6 @@ const MOVEMENT_CANCEL_THRESHOLD := preload("res://field_progression.gd").INTERAC
 const STOP_SPEED := 0.20
 const RELEASE_MARGIN := 0.55
 const SWITCH_MARGIN := 0.16
-const RANK_COLUMNS := ["priority_band", "declared_priority", "distance_score", "target_relevance", "facing_score"]
 
 const ROLE_CAPABILITIES := {
 	"player_lead": ["gather_with_tools", "carry", "deposit", "build", "repair", "rescue", "attack", "hunt"],
@@ -121,18 +120,6 @@ static func _ranked(candidate: Dictionary, identity: String, delta: Vector2, dis
 		"rank_score":float(band) * 100000000.0 + declared * 1000000.0 + distance_score * 10000.0 + relevance * 100.0 + facing_score,
 		"switch_score":declared * 0.01 + distance_score * 2.0 + relevance * 0.8 + facing_score * 0.2}
 
-static func _better(left: Dictionary, right: Dictionary) -> bool:
-	if right.is_empty():
-		return true
-	for key in RANK_COLUMNS:
-		var a := float(left[key])
-		var b := float(right[key])
-		# Exact finite comparison makes this a strict total ordering suitable for
-		# adversarial near-equal inputs. Approximate equality is not transitive.
-		if a != b:
-			return a > b
-	return String(left.identity) < String(right.identity)
-
 static func _blocked(role: String, state: String, reason: String, metrics: Dictionary = {}) -> Dictionary:
 	return {
 		"kind": "", "id": "", "position": Vector2.ZERO, "progress": 0.0,
@@ -169,8 +156,16 @@ static func _sanitize(candidates: Array, actor_position: Vector2, facing: Vector
 		counts[identity] = int(counts.get(identity, 0)) + 1
 		valid_indices.append(index)
 		identities.append(identity)
-	var best: Dictionary = {}
+	var best_candidate: Dictionary = {}
+	var best_delta := Vector2.ZERO
+	var best_distance := 0.0
 	var retained: Dictionary = {}
+	var best_identity := ""
+	var best_band := -1
+	var best_priority := 0.0
+	var best_distance_score := 0.0
+	var best_relevance := 0.0
+	var best_facing := 0.0
 	var eligible_input_count := 0
 	var duplicates: Array = []
 	for identity in counts:
@@ -193,16 +188,42 @@ static func _sanitize(candidates: Array, actor_position: Vector2, facing: Vector
 		var radius := float(candidate.radius)
 		var keeps_focus := identity == retained_identity and distance <= radius + RELEASE_MARGIN
 		if distance > radius and not keeps_focus:continue
-		var ranked := _ranked(candidate,identity,delta,distance,heading)
 		if keeps_focus:
-			retained = ranked
-		# Release-only rows cannot consume the acquire population. All in-range
-		# rows are inspected so the winning result is independent of producer
-		# order; only the winner and an optional retained focus are materialized.
-		if distance <= radius:
-			eligible_input_count += 1
-			if _better(ranked, best):
-				best = ranked
+			retained = _ranked(candidate, identity, delta, distance, heading)
+		if distance > radius: continue
+		eligible_input_count += 1
+		# Reject losing ranks before building their descriptor dictionaries.
+		# Each comparison uses the same exact ordering as the public ranking.
+		var band := int(KIND_PRIORITY[candidate.kind])
+		if band < best_band: continue
+		var priority := clampf(float(candidate.priority), -100.0, 100.0)
+		var distance_score := clampf(1.0 - distance / radius, -1.0, 1.0)
+		var relevance := clampf(float(candidate.get("target_relevance", 0.0)), -1.0, 1.0)
+		var direction := delta / distance if distance > 0.00001 else heading
+		var facing_score := clampf(heading.dot(direction), -1.0, 1.0)
+		if band == best_band:
+			if priority != best_priority:
+				if priority < best_priority: continue
+			elif distance_score != best_distance_score:
+				if distance_score < best_distance_score: continue
+			elif relevance != best_relevance:
+				if relevance < best_relevance: continue
+			elif facing_score != best_facing:
+				if facing_score < best_facing: continue
+			elif identity >= best_identity:
+				continue
+		best_band = band
+		best_priority = priority
+		best_distance_score = distance_score
+		best_relevance = relevance
+		best_facing = facing_score
+		best_identity = identity
+		best_candidate = candidate
+		best_delta = delta
+		best_distance = distance
+	var best := {}
+	if not best_candidate.is_empty():
+		best = retained if best_identity == retained_identity else _ranked(best_candidate, best_identity, best_delta, best_distance, heading)
 	return {
 		"best": best,
 		"retained": retained,
