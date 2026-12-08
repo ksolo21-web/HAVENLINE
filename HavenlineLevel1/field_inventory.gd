@@ -278,12 +278,19 @@ func equipped_axes() -> int:
 		equipped = mini(equipped + Progress.AXE_LADDER_STEP, Progress.AXE_LADDER_MAX)
 	return equipped
 
+func quarry_requires_east_wing() -> bool:
+	# L2 admission alone leaves the quarry's authored slot outside the
+	# palisade. A grandfathered paid machine is kept, never sold twice.
+	return campaign and int(settlement.level) == 2 and not complete(Progress.MACHINES.stone) \
+		and not complete(CampCatalog.PLOT_RECEIPTS[2])
+
 func offer_open(id: String) -> bool:
 	if not costs.has(id) or complete(id): return false
 	if not staged: return true
 
 
 	if campaign and not Progress.Levels.offer_available(id, int(settlement.level)): return false
+	if id == Progress.MACHINES.stone and quarry_requires_east_wing(): return false
 	if id in Progress.STORAGE and Progress.next_storage(self) != id: return false
 	for predecessor in _prerequisites(id):
 		if not complete(predecessor): return false

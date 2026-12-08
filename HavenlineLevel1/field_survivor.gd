@@ -325,6 +325,9 @@ func _probe_assistance() -> bool:
 		var pad: Node3D = world.carry.receivers.get(id)
 		if not pad or not pad.is_visible_in_tree(): continue
 		for kind: String in book.remaining(id):
+			# Probe the same raw pack kinds as _prepare_assistance; refined
+			# plot ingredients have no worker_load entries.
+			if not book.settlement.worker_load.has(kind): continue
 			var due := _still_due(id,kind)
 			var carried := int(book.settlement.worker_load[kind])
 			var amount := mini(maxi(0,due-carried),world.carry.available_on_shelf(kind)) if book.storage_open(kind) else 0

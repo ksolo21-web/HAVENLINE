@@ -62,6 +62,7 @@
         {"id": "process.cooker","role": "process","offer": "camp_cooker","form": "cooker","xz": [-1.6,-1.8],"size": [2.82,1.34],"from": 1},
         {"id": "process.saw","role": "process","offer": "saw_bench","form": "saw","xz": [4.53,3.125],"size": [2.3,1.69],"from": 1},
         {"id": "service.counter_w","role": "service","offer": "north_counter","form": "counter","xz": [-3.925,-4.825],"size": [3.65,1.91],"from": 1}],
+      "counter_alternates": [{"id":"service.counter_w_alt","role":"service","offer":"north_counter","form":"counter","xz":[-3.85,-3.80],"size":[3.65,1.91],"from":1,"lane":{"x":-5.30,"z":-2.845},"lap_end":[-3.85,-2.26]}],
       "projects": {},
       "locked": [{"id": "east_wing","level": 2,"verts": [[6.5,1.0],[6.5,4.7],[11.4,5.4],[11.4,3.2],[11.0,1.0]],"title": "East wing"},
         {"id": "north_rim","level": 3,"verts": [[-6.3,-6.9],[-6.3,-9.5],[-2.2,-9.5],[-2.2,-6.9]],"title": "North rim"},
@@ -71,7 +72,7 @@
       "raid_sides": ["south"]
     },
     "2": {
-      "fence": [[11.4,5.4],[9.2,6.1],[2.8,5.2],[2.2,6.8],[1.06,6.8],[1.06,5.5],[-1.06,5.5],[-1.06,6.8],[-2.2,6.8],[-3.0,5.2],[-4.6,5.0],[-6.8,4.2],[-6.8,2.08],[-6.8,-1.2],[-6.4,-5.5],[-5.0,-6.9],[-2.2,-6.9],[-2.0,-5.3],[-1.65,-3.0],[0.2,-2.4],[2.2,-1.8],[3.2,-0.4],[6.5,1.2],[11.0,1.0],[11.4,3.2]],
+      "fence": [[11.4,5.4],[9.2,6.1],[2.8,5.2],[2.2,6.8],[1.06,6.8],[1.06,5.5],[-1.06,5.5],[-1.06,6.8],[-2.2,6.8],[-3.0,5.2],[-4.6,5.0],[-6.8,4.2],[-6.8,2.08],[-6.8,-1.2],[-6.4,-5.5],[-5.0,-6.9],[-2.2,-6.9],[-2.0,-5.3],[-1.65,-3.0],[0.2,-2.4],[2.2,-1.8],[3.2,-0.4],[5.12,-0.27],[8.7,-0.27],[11.0,1.0],[11.4,3.2]],
       "south_gate_z": 5.5,
       "apron": [],
       "wood_a": [0.0,7.3],
@@ -83,6 +84,7 @@
         {"id": "process.drill","role": "process","offer": "quarry_drill","form": "drill","xz": [7.0,2.55],"size": [2.68,2.2],"from": 2},
         {"id": "service.counter_w","role": "service","offer": "north_counter","form": "counter","xz": [-3.925,-4.825],"size": [3.65,1.91],"from": 1},
         {"id": "defense.tower_se","role": "defense","offer": "watchtower","form": "tower","xz": [9.6,4.2],"size": [1.96,2.04],"from": 2}],
+      "counter_alternates": [{"id":"service.counter_w_alt","role":"service","offer":"north_counter","form":"counter","xz":[-3.85,-3.80],"size":[3.65,1.91],"from":1,"lane":{"x":-5.30,"z":-2.845},"lap_end":[-3.85,-2.26]}],
       "projects": {"L2_project_1": {"plot": "east_wing","xz": [7.0,4.2],"level": 2},
         "L2_project_2": {"plot": "","xz": [2.95,1.72],"level": 2}},
       "locked": [{"id": "north_rim","level": 3,"verts": [[-6.3,-6.9],[-6.3,-9.5],[-2.2,-9.5],[-2.2,-6.9]],"title": "North rim"},

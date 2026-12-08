@@ -113,8 +113,19 @@ func set_active(enabled: bool, last_served: int) -> void :
 
 
 func move_to_civilian_lane(at: Vector2) -> void:
+	# Visitors hold their world-space feet on a camp move; persistent
+	# order IDs, food and cash belong to the existing counter.
+	var saved_feet := {}
+	for visitors in [queue, leaving]:
+		for entry: Dictionary in visitors:
+			var guest := entry.body as Node3D
+			if is_instance_valid(guest):
+				saved_feet[guest] = guest.global_position
 	global_position = Vector3(at.x, 0.0, at.y)
-	customer_point.position.x = float(CampCatalog.data.lane.x) - at.x
+	var lane := CampCatalog.counter_lane(world.field_env.camp_plan(), at)
+	customer_point.position.x = float(lane.x) - at.x
+	for guest: Node3D in saved_feet:
+		guest.global_position = saved_feet[guest]
 	world.field_env.counter_center_x = at.x
 
 func civilian_gate_position() -> Vector3:

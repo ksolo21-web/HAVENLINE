@@ -179,7 +179,7 @@ func service_areas(id:String, at:Vector2) -> Array[Rect2]:
 		"quarry_drill":
 			result.append(Rect2(at+Vector2(-.45,1.10),Vector2(1.40,.98)))
 		"north_counter":
-			result.append(Rect2(at+Vector2(-1.61,.955),Vector2(3.22,1.03)))
+			result.append(Rect2(at+Vector2(-.70,.955),Vector2(1.40,1.03)))
 		"storage_wood":
 			var delta := at-xz(world.depot.LOCAL_SITE)
 			for mark in [world.depot.apron,world.depot.upgrade_mark]:
@@ -193,12 +193,12 @@ func _plot_rect(mark:Node3D, at:Vector2) -> Rect2:
 	var box := Transform3D(mark.global_basis * edges.transform.basis,Vector3.ZERO) * edges.get_aabb()
 	return Rect2(at+Vector2(box.position.x,box.position.z),Vector2(box.size.x,box.size.z))
 
-func _fixed_clearance() -> Array[Rect2]:
+func _fixed_clearance(counter_at := Vector2.INF) -> Array[Rect2]:
 	var gate_z: float = world.field_env.south_gate_z()
 	var gap := float(Catalog.data.door_clear) * 0.5
 	var list: Array[Rect2] = [
 		Rect2(-gap, gate_z - 1.4, gap * 2.0, 1.4),
-		Catalog.lane_rect(),
+		Catalog.lane_rect(plan(), counter_at if counter_at.is_finite() else center(COUNTER)),
 	]
 	if world.inventory.complete(Rules.GARAGE):
 		list.append(world.snow_truck.garage_footprint(world.field_env.south_gate_z()))
@@ -306,7 +306,7 @@ func _vehicle_fallback(id: String, mark: Node3D) -> Vector2:
 func _near_slot(at: Vector2) -> Dictionary:
 	var best: Dictionary = {}
 	var distance := 0.85
-	for row: Dictionary in plan().slots:
+	for row: Dictionary in plan().slots + plan().get("counter_alternates", []):
 		var candidate := at.distance_to(_slot_center(row))
 		if candidate < distance:
 			best = row
@@ -333,13 +333,16 @@ func reason(id:String, at:Vector2, proposed:Dictionary = {}, people:=true) -> St
 	var row := Catalog.slot(plan(), id)
 	var target := _near_slot(at)
 	if not target.is_empty() and not _slot_available(target, id): return "role_mismatch"
-	if id == COUNTER and (row.is_empty() or not at.is_equal_approx(_slot_center(row))):
+	var counter_at := at if id == COUNTER else center(COUNTER)
+	var counter_lane := Catalog.lane_rect(plan(), counter_at)
+	if id == COUNTER and (row.is_empty() or (
+			not at.is_equal_approx(_slot_center(row)) and Catalog.counter_site(plan(), at).is_empty())):
 		return "customer_lane"
 	if id == COUNTER and people and world.counter.sale_order != 0:
 		return "customer_lane"
 	if not fits(body, 0.05):
 		return "outside"
-	if id != COUNTER and body.grow(0.1).intersects(Catalog.lane_rect()):
+	if id != COUNTER and body.grow(0.1).intersects(counter_lane):
 		return "customer_lane"
 	if id == "watchtower" and at.distance_to(Vector2(0.0, world.field_env.south_gate_z())) > 13.0:
 		return "role_mismatch"
@@ -359,8 +362,11 @@ func reason(id:String, at:Vector2, proposed:Dictionary = {}, people:=true) -> St
 			if _intersects(their_body,other==Rules.HEARTH,use,.08): return "lane"
 		for other_use:Rect2 in service_areas(other,other_at):
 			if _intersects(body,id==Rules.HEARTH,other_use,.08): return "lane"
-	for blocked:Rect2 in _fixed_clearance():
-		if _intersects(body,id==Rules.HEARTH,blocked,.10): return "door"
+	for blocked:Rect2 in _fixed_clearance(counter_at):
+		if id == COUNTER and blocked == counter_lane:
+			# The two surfaces abut; customer and service clearance remain separate.
+			if body.intersects(blocked.grow(-.005)): return "customer_lane"
+		elif _intersects(body,id==Rules.HEARTH,blocked,.10): return "door"
 		for use:Rect2 in aisle:
 			if use.intersects(blocked): return "lane"
 	var key: Array = [id,at,world.inventory.build_order.size(),proposed.hash()]
@@ -385,7 +391,9 @@ func _network_reason(id: String, at: Vector2) -> String:
 	var delta := at - _slot_center(row)
 	if id == Rules.STORAGE[0]:
 		for i in [2, 3, 4]: lap[i] += delta
-	if id == COUNTER: lap[-1] += delta
+	if id == COUNTER:
+		var alternate := Catalog.counter_site(plan(), at)
+		lap[-1] = Catalog.point(alternate.lap_end) if not alternate.is_empty() else lap[-1] + delta
 	var caps := Catalog.caps(world.field_env.camp_layout_level)
 	if Catalog.path_length(lap) > caps.x: return "lap_cap"
 	var network = world.settlement_loop.conveyors.network if world.settlement_loop and world.settlement_loop.conveyors else null
@@ -408,11 +416,16 @@ func _can_reach_working_sides(moving:String, at:Vector2, proposed:Dictionary) ->
 			if not inside(point) or Catalog.nearest_edge(world.field_env.camp_fence, point).distance_to(point) < 0.7:
 				grid.set_point_solid(cell)
 	var entry := Vector2(0.0, world.field_env.south_gate_z() - 0.90)
-	var goals: Array[Vector2] = []
+	var service_goals: Array[Rect2] = []
+	var open_pads: Array[Node3D] = []
 	for offer:String in world.offer_floors:
 		if offer in [Rules.GARAGE,Rules.TRUCK]: continue
-		var pad:Vector2=xz(world.offer_floors[offer].global_position)
-		if world.inventory.offer_open(offer) and floor.has_point(pad): goals.append(pad)
+		var mark: Node3D = world.offer_floors[offer]
+		var pad := xz(mark.global_position)
+		# A concave pocket can fall in the AABB while being outside the
+		# fence. Those purchase pads use the separate through-gate route.
+		if world.inventory.offer_open(offer) and floor.has_point(pad) and inside(pad):
+			open_pads.append(mark)
 	for other:String in NAMES:
 		if not owned(other): continue
 		var pos:Vector2=at if other==moving else proposed.get(other,center(other))
@@ -420,12 +433,48 @@ func _can_reach_working_sides(moving:String, at:Vector2, proposed:Dictionary) ->
 		var begin:=Vector2i(((body.position-floor.position)/CELL).ceil()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
 		var end:=Vector2i(((body.end-floor.position)/CELL).floor()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
 		if begin.x<=end.x and begin.y<=end.y: grid.fill_solid_region(Rect2i(begin,end-begin+Vector2i.ONE))
-		for use:Rect2 in service_areas(other,pos): goals.append(use.get_center())
+		for use: Rect2 in service_areas(other, pos): service_goals.append(use)
 	var start:=Vector2i(((entry-floor.position)/CELL).round()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
 	if grid.is_point_solid(start): return false
-	for goal:Vector2 in goals:
-		var end:=Vector2i(((goal-floor.position)/CELL).round()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
-		if grid.is_point_solid(end) or grid.get_id_path(start,end).is_empty(): return false
+	for goal in service_goals:
+		# A service rectangle can touch a gate throat, with its painted centre
+		# nearer the leaf than a walking disc. Require a genuinely reachable
+		# standing cell inside that same service area, not necessarily centre.
+		var begin := Vector2i(((goal.position-floor.position)/CELL).ceil()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
+		var end := Vector2i(((goal.end-floor.position)/CELL).floor()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
+		var reachable := false
+		for x in range(begin.x,end.x+1):
+			for z in range(begin.y,end.y+1):
+				var cell := Vector2i(x,z)
+				if grid.is_point_solid(cell) or not goal.has_point(floor.position + Vector2(cell)*CELL):
+					continue
+				if grid.get_id_path(start,cell).is_empty(): continue
+				reachable = true
+				break
+			if reachable: break
+		if not reachable: return false
+	# Reaching the printed centre isn't required to pay. Require a reachable
+	# cell in the real capsule-aware payment zone, with the same solid
+	# lattice used for every workstation.
+	var reach: float = world.Reach.NEAR + float(world.layout.actor_radius)
+	for mark in open_pads:
+		var pad := xz(mark.global_position)
+		var area := _plot_rect(mark, pad).grow(reach)
+		var begin := Vector2i(((area.position-floor.position)/CELL).ceil()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
+		var end := Vector2i(((area.end-floor.position)/CELL).floor()).clamp(Vector2i.ZERO,count-Vector2i.ONE)
+		var can_pay := false
+		for x in range(begin.x, end.x+1):
+			for z in range(begin.y, end.y+1):
+				var cell := Vector2i(x,z)
+				if grid.is_point_solid(cell): continue
+				var feet := on_ground(floor.position + Vector2(cell)*CELL)
+				if world.Reach.payment_distance(mark, feet, float(world.layout.actor_radius)) > world.Reach.NEAR:
+					continue
+				if grid.get_id_path(start,cell).is_empty(): continue
+				can_pay = true
+				break
+			if can_pay: break
+		if not can_pay: return false
 	return true
 
 func _apply(id:String, at:Vector2) -> void:

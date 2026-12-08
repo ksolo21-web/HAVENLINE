@@ -130,9 +130,23 @@ func passage_heading(feet: Vector3, wish: Vector3) -> Vector3:
 	if approach_side == 0.:
 		if at.z*local.z >= 0. or absf(at.x)>2.85: return wish
 		var projected := at.x-at.z*local.x/local.z
-		if absf(projected) > half_span+.12: return wish
+		if absf(projected) > half_span+.20: return wish
 		approach_side = signf(at.z)
 	var forward := -approach_side
+	# Center before the nearest throat, not only at the gate plane. The
+	# inset south return and a civilian leaf already swung toward this
+	# approach both present a solid corner well ahead of the aperture.
+	var throat_depth := exterior_return_depth if approach_side > 0.0 else 0.0
+	if approach_side == -swing_direction and angle > .25:
+		throat_depth = maxf(throat_depth, leaf_length * sin(angle))
+	var depth := at.z * approach_side
+	if throat_depth > 0.0 and depth > throat_depth:
+		if absf(at.x) > .42:
+			var available := maxf(.07, depth - throat_depth - .30)
+			var lateral := clampf(-at.x / available, -2.45, 2.45)
+			return (global_basis * Vector3(lateral, 0.0, forward)).normalized()
+		return (global_basis * Vector3(clampf(-at.x, -.40, .40), 0.0, forward)).normalized()
+
 	# Aim at an interior point ahead; allow a straight, slightly off-centre
 	# approach when the handle and shoulder both clear the open panel.
 	var lookahead := maxf(.42,at.z*approach_side+.68)
@@ -165,7 +179,9 @@ func advance_automatic(dt:float,player:Vector3,radius:float,helper:Vector3,bysta
 	if not active or breached: return
 	var local_player := to_local(player)
 	var local_helper := to_local(helper) if helper.is_finite() else Vector3.INF
-	var player_near := _near_aperture(local_player)
+	var player_near := _near_aperture(local_player) or (approach_side != 0.
+		and local_player.z * approach_side >= 0. and absf(local_player.z) <= APPROACH_DEPTH
+		and absf(local_player.x) <= half_span + radius + .35)
 	var helper_near := _near_aperture(local_helper)
 	var local_pet := to_local(pet) if pet.is_finite() else Vector3.INF
 	var pet_near := _near_aperture(local_pet)
@@ -174,7 +190,7 @@ func advance_automatic(dt:float,player:Vector3,radius:float,helper:Vector3,bysta
 			var first := local_player if player_near else (local_helper if helper_near else local_pet)
 			# Customers need the outward swing to turn along their queue. When
 			# nobody is joining the queue, swing away from the first entrant.
-			var customer_turn := gate_id == "gate-west-civilian" and pet_near
+			var customer_turn := gate_id == "gate-west-civilian" and pet_near and not player_near
 			swing_direction = -1. if customer_turn or first.z < 0. else 1.
 		target_open = true
 		clear_time = 0.

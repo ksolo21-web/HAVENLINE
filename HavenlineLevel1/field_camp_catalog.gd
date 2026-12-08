@@ -51,6 +51,10 @@ static func slot(layout: Dictionary, key: String) -> Dictionary:
 	for row: Dictionary in layout.slots:
 		if key == row.offer or key == row.id:
 			return row
+	# Optional placements never replace the default provider's offer lookup.
+	for row: Dictionary in layout.get("counter_alternates", []):
+		if key == row.id:
+			return row
 	return {}
 
 
@@ -105,9 +109,22 @@ static func gate_position(layout: Dictionary, id: String) -> Vector2:
 	return Vector2.INF
 
 
-static func lane_rect() -> Rect2:
+static func counter_site(layout: Dictionary, at: Vector2) -> Dictionary:
+	for row: Dictionary in layout.get("counter_alternates", []):
+		if point(row.xz).is_equal_approx(at):
+			return row
+	return {}
+
+
+static func counter_lane(layout: Dictionary = {}, at := Vector2.INF) -> Dictionary:
 	_init_data()
 	var lane: Dictionary = data.lane
+	var alternate := counter_site(layout, at)
+	return lane.merged(alternate.lane, true) if not alternate.is_empty() else lane
+
+
+static func lane_rect(layout: Dictionary = {}, at := Vector2.INF) -> Rect2:
+	var lane := counter_lane(layout, at)
 	return Rect2(float(lane.x) - 0.5 * float(lane.width), float(lane.z), float(lane.width),
 		(float(lane.slots) - 1) * float(lane.pitch))
 

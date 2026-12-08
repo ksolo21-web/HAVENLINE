@@ -4,6 +4,9 @@ extends RefCounted
 const STEP:= 0.14
 const Gauge = preload("res://field_conveyor_gauge.gd")
 const SOLE:= 0.31
+# Match start validation to route validation, or a sub-millimetre
+# correction at the hearth repeatedly invalidates the chosen waypoint.
+const WAYPOINT_BODY_RADIUS := 0.332
 const Walk = preload("res://field_conveyor_crossings.gd")
 var world
 var grid:= AStarGrid2D.new()
@@ -356,7 +359,7 @@ func _body_line(a: Vector2, b: Vector2, margin: float) -> bool:
 	return true
 
 func _step_clear(a: Vector2, b: Vector2) -> bool:
-	return _body_line(a, b, 0.331) and line_clear(a, b, 0.309)
+	return _body_line(a, b, WAYPOINT_BODY_RADIUS) and line_clear(a, b, 0.309)
 
 
 
@@ -484,7 +487,7 @@ func waypoint(from: Vector3, to: Vector3) -> Vector3:
 	if not boundary.grow(0.6).has_point(start) or not boundary.grow(0.6).has_point(aim):
 		return world.camp_layout.next_waypoint(from, to)
 	if _step_clear(start, aim): return to
-	if not _body_clear(start, 0.332) or not disc_clear(start, 0.309):
+	if not _body_clear(start, WAYPOINT_BODY_RADIUS) or not disc_clear(start, 0.309):
 		var escape:= _escape(start, aim)
 		if escape.distance_to(start) > 0.045: return Vector3(escape.x, to.y, escape.y)
 	var a:= _free_cell(start, false)

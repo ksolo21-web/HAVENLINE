@@ -1898,6 +1898,8 @@ func _refresh_hud_field(danger: bool) -> void :
 
 func build_hint(id: String) -> String:
 	var title: String = Progress.TITLES.get(id, Progress.Levels.offer_definition(id).get("title","Camp works"))
+	if id == CampCatalog.PLOT_RECEIPTS[2] and inventory.quarry_requires_east_wing():
+		title = "East wing · Unlocks the quarry drill"
 	if id in [Progress.GARAGE, Progress.TRUCK] and not snow_truck.initialized:
 		return "Snow vehicle assets are being prepared."
 	if id == Progress.GARAGE and not snow_truck.can_build(): return "Clear the garage site in Camp Layout."

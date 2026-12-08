@@ -7,6 +7,7 @@ signal raw_landed(kind: String, destination: String, bundles: int, sequence: int
 
 const Inventory = preload("res://field_inventory.gd")
 const FieldArt = preload("res://field_art.gd")
+const PlotReach = preload("res://field_reach.gd")
 const FRAME_PATH: = "res://assets/field_pack/carry_frame.glb"
 const WORN_RESOURCE: = preload("res://assets/field_pack/worn_resource.gdshader")
 const RACK_SHADER: = preload("res://assets/field_pack/portable_material.gdshader")
@@ -617,8 +618,10 @@ func _send(kind: String, source: String, dest: String, dest_index: int, amount: 
 	if not _clear_segment(start, landing, kind):
 		var pad: Node3D = receivers.get(dest)
 		var from_pack_at_wall: bool = source == HAND and (dest == STOCK or (is_instance_valid(pad)
-			and (pad.get_meta(&"outside_camp_payment", false) or actor.global_position.distance_to(pad.global_position) <= Inventory.Progress.PAYMENT_REACH)))
+			and (pad.get_meta(&"outside_camp_payment", false) or PlotReach.plot_distance(pad, actor.global_position) <= PlotReach.NEAR)))
 		# A pack mesh can overhang the palisade while the player stands clear.
+		# Use the displayed payment footprint rather than its origin; a wide
+		# pad must still pass the same body-to-destination collision guard.
 		var centered := Vector3(actor.global_position.x, start.y, actor.global_position.z)
 		if not from_pack_at_wall or not _clear_segment(centered, landing, kind):
 			_release_flight(kind, unit)

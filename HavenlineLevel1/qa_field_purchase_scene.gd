@@ -100,17 +100,27 @@ func check_loose_wood() -> void:
 		game.carry.advance(1./60.)
 	check("Staying by two landed wood bundles earns each exactly once and clears its ground copy",tokens.size()==2 and tokens.all(func(token):return game.inventory.collected.get(token)=="wood" and not game.drops.has(token)) and game.inventory.carried.wood==wood_before+2)
 
+func gate_named(id: String):
+	for gate in game.gates:
+		if gate.gate_id == id: return gate
+	return null
+
+func shut(gate) -> bool:
+	return is_instance_valid(gate) and not gate.target_open and is_zero_approx(gate.angle)
+
 func check_paid_gates() -> void:
-	var south = game.gates[0]
-	var east = game.gates[1]
+	var south = gate_named("gate-south")
+	var west = gate_named("gate-west-civilian")
+	var east = gate_named("gate-east")
 	var primary: String = game.field_save.directory.path_join(game.FieldSave.PRIMARY)
 	var published := FileAccess.get_file_as_bytes(primary)
-	check("One paid hearth is visible with its tender retired and both earned gates closed",game.inventory.build_order.count(Rules.HEARTH)==1 and game.camp_built.visible and not game.field_env.buy_anchor.visible and [south,east].all(func(gate): return gate.active and not gate.target_open and is_zero_approx(gate.angle)))
+	check("One paid hearth is visible with its tender retired and both earned gates closed",game.inventory.build_order.count(Rules.HEARTH)==1 and game.camp_built.visible and not game.field_env.buy_anchor.visible and [south,west].all(func(gate): return shut(gate) and gate.active) and shut(east) and not east.active)
+	if not is_instance_valid(south): return
 	approach(Rules.HEARTH,90)
 	check("Revisiting the retired hearth leaves the primary byte-for-byte unchanged",FileAccess.get_file_as_bytes(primary)==published and game.carry.flights.is_empty())
 	game.actor.global_position = south.to_global(Vector3(0,0,1.3))
 	for tick in 90: game.step_technical_gates(1./60.)
-	check("Only the approached south gate opens without rewriting paid progress",south.target_open and south.angle>1.56 and not east.target_open and is_zero_approx(east.angle) and not published.is_empty() and FileAccess.get_file_as_bytes(primary)==published)
+	check("Only the approached south gate opens without rewriting paid progress",south.target_open and south.angle>1.56 and shut(west) and shut(east) and not published.is_empty() and FileAccess.get_file_as_bytes(primary)==published)
 
 func run() -> void:
 	var partial_restart := "--house-partial-read" in OS.get_cmdline_user_args() or "--house-partial-write" in OS.get_cmdline_user_args()
@@ -182,24 +192,37 @@ func run() -> void:
 		game.inventory.collect("fresh-load-"+kind,kind)
 		stand(game.depot.APRON + Vector3(-.55,0,0),420)
 		check(id+" left-side re-entry deposits through the shared apron",game.inventory.stored[kind]>paid_stock[kind] and game.depot.visit=="load")
-	game.inventory.collect("probe-retired-corners","wood")
-	var receipts_before: Dictionary=game.inventory.paid.duplicate(true)
-	var stored_before: Dictionary=game.inventory.stored.duplicate()
-	# The northwest corner now contains the real, enterable storehouse.
-	for empty_corner in [Vector3(5.5,0,-3.5),Vector3(-3.6,0,3.2)]:
-		game.actor.position=empty_corner
-		for step in 60:
-			game._step_receivers()
-			game.carry.advance(1./60.)
-	check("Visits to retired corner positions cause no debit or deposit",game.inventory.paid==receipts_before and game.inventory.stored==stored_before and game.carry.flights.is_empty())
+	# The historical east corner now sits within reach of the live exterior
+	# expansion. Walk both legacy centres after that real offer has retired,
+	# so this negative control cannot accidentally exercise the live pad.
+	var retired_corners := [Vector3(5.5,0,-3.5), Vector3(-3.6,0,3.2)]
+	check("Retired corners are not a shared stock intake even with the expansion live",
+		retired_corners.all(func(at): return game.depot.target_at(at).is_empty()))
 	check("Original corner pads cannot accept payments or stock",game.find_children("*StoragePlot","",true,false).is_empty() and game.carry.receivers.storage_wood==game.depot.apron and game.carry.receivers.storage_stone==game.depot.upgrade_mark and game.carry.receivers.storage_meat==game.depot.upgrade_mark)
 	check("Second expansion is the next build",game.offer_floors[Rules.SECOND].is_visible_in_tree() and not game.offer_floors[Rules.TOWER].is_visible_in_tree())
+	# Shelf flights cannot cross the closed palisade. Withdraw through the
+	# normal exchange at each visible shelf, then spend from the pack.
+	var exchange = game.settlement_loop.exchange
+	for kind: String in ["wood","stone","meat"]:
+		game.actor.global_position = exchange.pickup_position(kind)
+		check(kind + " withdrawn from the authored shelf for the remaining construction", exchange.withdraw(kind))
+		exchange.advance(.5)
+		game.carry.sync(true)
 	approach(Rules.SECOND,370)
 	check("Extra axes open before the Level 2 tower and drill",game.offer_floors[Rules.AXES].is_visible_in_tree() and not game.offer_floors[Rules.TOWER].is_visible_in_tree() and not game.inventory.offer_open("quarry_drill"))
 	approach(Rules.AXES,190)
 	check("Paid axes upgrade equips three tools",game.inventory.complete(Rules.AXES) and game.character_kit.count==3)
 	for id: String in ["camp_cooker","saw_bench"]:
 		approach(id,160)
+	stand(Vector3.ZERO,60)
+	check("Probe starts with no residual construction flights", game.carry.flights.is_empty())
+	check("Retired corner probe carries real unspent wood", game.inventory.carried.wood > 0)
+	var receipts_before: Dictionary=game.inventory.paid.duplicate(true)
+	var stored_before: Dictionary=game.inventory.stored.duplicate()
+	var carried_before: Dictionary=game.inventory.carried.duplicate()
+	for empty_corner in retired_corners:
+		stand(empty_corner,60)
+	check("Visits to retired corner positions cause no debit or deposit",game.inventory.paid==receipts_before and game.inventory.stored==stored_before and game.inventory.carried==carried_before and game.carry.flights.is_empty())
 	var paid_plots: Array = game.offer_floors.keys().filter(func(id): return game.inventory.complete(id))
 	check("Paid construction retires and automation remains an optional purchase",game.inventory.build_order==CAMPAIGN_ORDER and paid_plots.all(func(id):return not game.offer_floors[id].visible) and Rules.LINES.all(func(id):return not game.inventory.complete(id)))
 	check("Existing unit flights and authored purchase cues executed",launched>0 and game.events.any(func(e):return e.event=="spend_meat") and game.events.filter(func(e):return e.event=="purchase").size()==CAMPAIGN_ORDER.size())
