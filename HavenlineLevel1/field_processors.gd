@@ -141,8 +141,9 @@ static func reveal(machine: Node3D) -> void:
 		lift.chain().tween_callback(beam.queue_free)
 
 func input_position(kind: String) -> Vector3:
-	if world and world.settlement_loop and world.settlement_loop.conveyors:
-		var network = world.settlement_loop.conveyors.network
+	var settlement = world.get("settlement_loop") if world else null
+	if settlement and settlement.conveyors:
+		var network = settlement.conveyors.network
 		if network and network.uses_catalog_tracks() and network.routes.has(kind):
 			# Both the delivery animation and the machine handoff use the
 			# installed port, including after a legal relocation.

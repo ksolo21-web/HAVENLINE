@@ -44,6 +44,8 @@ var graph_walls: Array[Dictionary] = []
 var graph := AStar2D.new()
 var route_radius := -1.
 var route_stage := -1
+var route_gates := -1
+var route_graphs := {}
 var route_revision := 0
 var access_cache := {}
 
@@ -589,6 +591,7 @@ func obstacles() -> Array[Rect2]:
 func _invalidate_routes() -> void:
 	route_revision += 1
 	access_cache.clear()
+	route_graphs.clear()
 	route_radius = -1.
 
 static func corners(rect:Rect2) -> PackedVector2Array:
@@ -629,11 +632,10 @@ func _clear(a:Vector2,b:Vector2) -> bool:
 	return _open_leaves_clear(a, b)
 
 func _prepare_graph(radius:float) -> void:
-	graph.clear()
-	graph_rects.clear()
-	graph_walls.clear()
+	graph = AStar2D.new()
+	graph_rects = []
+	graph_walls = []
 	route_radius = radius
-	route_stage = world.inventory.build_order.size()
 	var fence: PackedVector2Array = world.field_env.camp_fence
 	var floor := bounds().grow(-.07-radius)
 	for solid in obstacles(): graph_rects.append(solid.grow(radius+.05))
@@ -674,7 +676,29 @@ func walking_path(from:Vector3, to:Vector3, radius:=.26) -> PackedVector2Array:
 	var a := xz(from)
 	var b := xz(to)
 	if not world or not world.camp_active or not bounds().grow(.55).has_point(a) or not bounds().grow(.55).has_point(b):return PackedVector2Array([a,b])
-	if radius!=route_radius or route_stage!=world.inventory.build_order.size(): _prepare_graph(radius)
+	var gate_mask := 0
+	for index in world.gates.size():
+		var gate = world.gates[index]
+		if gate.active and not gate.breached: gate_mask |= 1 << index
+	var stage: int = world.inventory.build_order.size()
+	if stage != route_stage or gate_mask != route_gates:
+		route_graphs.clear()
+		route_radius = -1.0
+		route_stage = stage
+		route_gates = gate_mask
+	if radius != route_radius:
+		if route_graphs.has(radius):
+			var cached: Array = route_graphs[radius]
+			graph = cached[0]
+			graph_rects = cached[1]
+			graph_walls = cached[2]
+			route_radius = radius
+		else:
+			# Players and workers query the same floor with different capsule
+			# sizes. Keep their exact visibility graphs until the floor changes.
+			if route_graphs.size() >= 4: route_graphs.clear()
+			_prepare_graph(radius)
+			route_graphs[radius] = [graph,graph_rects,graph_walls]
 	if _clear(a,b):return PackedVector2Array([a,b])
 	var start := graph.get_available_point_id()
 	graph.add_point(start,a)
