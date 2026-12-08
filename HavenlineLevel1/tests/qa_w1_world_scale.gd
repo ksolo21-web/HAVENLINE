@@ -65,8 +65,11 @@ func run() -> void:
 	placements.sort()
 	# The complete sorted opening placement receipt at base 8d5a1152, world-scale
 	# artifact 16052676713. Includes source id, root, variant and height.
+	# Re-registered for the 3.0 m storehouse-to-gate gap: the south gate and
+	# wood-a moved 1.6 m south, so the 52 south rows follow wood-a by +1.6 m in z.
+	# Every other placement, variant and height is byte-identical to 83547f48.
 	check("opening forest matches all 228 registered baseline placements",
-		"\n".join(placements).sha256_text() == "83547f4865259a54cf760d4a16bb18fb39c6fe5a65b43d8a385323910352c082")
+		"\n".join(placements).sha256_text() == "1a8e09d1d6f73c651cc4ec25aadd691890be58d866d0e6e71060a5ce8173e4d5")
 	check("uniform scale on every forest placement", uniform)
 	check("every forest tree tip stays within 4.60–5.40 m", not heights.is_empty()
 		and heights.min() >= 4.599 and heights.max() <= 5.401 and heights.max() - heights.min() >= 0.65)
