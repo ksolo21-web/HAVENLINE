@@ -3,7 +3,7 @@ extends RefCounted
 ## the owl alongside their survivor keep that entitlement without new spending.
 const OWL_PLOT := "owl_roost"
 const OWL_MEAT := 6
-const ROOST_AT := Vector3(3.15,0,8.15)
+const ROOST_AT := Vector3(3.15,0,9.75)
 const SURVIVOR_HP := 18
 const OWL_HP := 12
 const SURVIVOR_REPLACEMENT_WOOD := 8
