@@ -223,7 +223,7 @@ func _fixed_clearance(counter_at := Vector2.INF, moving := "") -> Array[Rect2]:
 		Catalog.lane_rect(plan(), counter_at if counter_at.is_finite() else center(COUNTER)),
 	]
 	if world.inventory.complete(Rules.GARAGE):
-		list.append(world.snow_truck.garage_footprint(world.field_env.south_gate_z()))
+		list.append(world.snow_truck.garage_footprint(Catalog.palisade_z(plan())))
 	for id:String in world.offer_floors:
 		if id in [Rules.GARAGE,Rules.TRUCK] or world.inventory.complete(id): continue
 		if moving == Rules.STORAGE[0] and id in Rules.STORAGE: continue
@@ -280,7 +280,7 @@ func place_vehicle_offers() -> void:
 	var occupied := _fixed_clearance()
 	var solids:=obstacles()
 	if world.inventory.complete(Rules.GARAGE):
-		solids.append(world.snow_truck.garage_footprint(world.field_env.south_gate_z()))
+		solids.append(world.snow_truck.garage_footprint(Catalog.palisade_z(plan())))
 	var reached:=_vehicle_walkable_floor(floor,solids)
 	for building_id: String in NAMES:
 		var at := center(building_id)
@@ -288,7 +288,7 @@ func place_vehicle_offers() -> void:
 		occupied.append_array(service_areas(building_id,at))
 	# 0.10.8 (spec e.8): the built garage and its door court are never a plot site.
 	if world.inventory.complete(Rules.GARAGE):
-		occupied.append(world.snow_truck.garage_footprint(world.field_env.south_gate_z()).grow(preload("res://field_progression.gd").VEHICLE_PLOT_GARAGE_MARGIN))
+		occupied.append(world.snow_truck.garage_footprint(Catalog.palisade_z(plan())).grow(preload("res://field_progression.gd").VEHICLE_PLOT_GARAGE_MARGIN))
 	for id in [Rules.GARAGE,Rules.TRUCK]:
 		if not world.inventory.offer_open(id): continue
 		var mark: Node3D = world.offer_floors[id]
