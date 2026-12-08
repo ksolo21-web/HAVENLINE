@@ -3,8 +3,8 @@ extends SceneTree
 const Catalog := preload("res://field_camp_catalog.gd")
 const Session := preload("res://tests/lifecycle_test_profile.gd")
 const EXPECTED_AREAS := {
-	1: 121.2, 2: 146.0, 3: 158.2, 4: 163.4, 5: 163.4, 6: 172.2, 7: 227.1,
-	8: 449.9, 9: 665.4, 10: 878.6, 11: 909.2, 12: 952.0, 20: 1056.4, 27: 1160.5, 30: 1229.4, 50: 1370.4,
+	1: 120.1, 2: 144.9, 3: 157.0, 4: 162.3, 5: 162.3, 6: 171.1, 7: 226.0,
+	8: 439.9, 9: 653.4, 10: 865.0, 11: 895.6, 12: 938.4, 20: 1041.2, 27: 1144.5, 30: 1212.7, 50: 1351.8,
 }
 const EXPECTED_SPANS := {1: 8.0, 8: 14.04, 9: 16.74, 10: 18.0}
 const BELT_CONNECTIONS := {
@@ -156,7 +156,8 @@ func run() -> void:
 			expect(not Catalog.inside(Catalog.polygon(outline), wood), "L%d wood-a must be outside the apron" % level)
 		if level in [1, 7, 8, 9, 10, 11, 12, 20, 27, 30, 50]:
 			summary[level] = {"area": extent, "lap": lap, "belt": belt, "span": Catalog.play_span(plan)}
-	expect(Catalog.plan(1).fence.size() == 23, "L1 authored vertex count")
+	# 23 authored vertices plus the two corners of the south gate bulge.
+	expect(Catalog.plan(1).fence.size() == 25, "L1 authored vertex count")
 	expect(Catalog.bounds(Catalog.polygon(Catalog.plan(1).fence)).size.is_equal_approx(Vector2(13.3, 15.3)),
 		"L1 authored 13.3 by 15.3 envelope")
 	expect(Catalog.LOCKED_COPY == "resources, or Gems" and "$" not in Catalog.LOCKED_COPY, "Locked pad copy")
