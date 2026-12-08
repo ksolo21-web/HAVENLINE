@@ -49,6 +49,7 @@ jobs:
           cp HavenlineLevel1/field_wait_trace.gd reference/HavenlineLevel1/
           cp "$d/diagnostic_waits.gd" reference/HavenlineLevel1/tests/
           for project in reference/HavenlineLevel1 HavenlineLevel1; do
+            python3 "$PWD/HavenlineLevel1/tools/hydrate_assets.py" --w1-art-only "$project"
             python3 "$project/tools/hydrate_assets.py"
             godot --headless --path "$project" --editor --import --quit
           done
