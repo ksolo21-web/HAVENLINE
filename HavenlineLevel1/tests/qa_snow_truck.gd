@@ -39,6 +39,16 @@ func _key() -> void:
 	root.push_input(event,true)
 	await physics_frame
 
+func _walk_gate_layout() -> Dictionary:
+	var layout := {}
+	for gate in field.gates:
+		layout[gate.gate_id] = [gate.global_transform, gate.active]
+	return layout
+
+func _outside_camp() -> bool:
+	return not field.field_env.is_inside_camp(truck.body.global_position) and truck._hull_inside(
+		func(point: Vector3) -> bool: return not field.field_env.is_inside_camp(point))
+
 func _blade_checks() -> void:
 	var center: float = truck.BLADE_DEPTH
 	var pine_at: Vector3 = truck.body.to_global(Vector3(0.,0.,center-.86))
@@ -64,17 +74,23 @@ func _blade_checks() -> void:
 	field.encounters._remove(wolf)
 
 func _gate_escape() -> void:
-	var gate: Node3D = field.gates[0]
-	truck.body.position = gate.to_global(Vector3(1.14,0.,-3.5))
-	truck.body.rotation.y = gate.rotation.y + PI
+	# The south gate is beside the garage and its parking-assist approach.
+	# Use the earned east gate to exercise unassisted fence contact and retreat.
+	var gate = field.gates.filter(func(candidate): return candidate.gate_id == "gate-east").front()
+	var outward: Vector3 = gate.global_basis.z
+	if field.field_env.is_inside_camp(gate.global_position + outward): outward = -outward
+	var inward := -outward
+	var start: Vector3 = gate.global_position + gate.global_basis.x * 1.14 + outward * 3.5
+	truck.body.global_position = start
+	truck.body.rotation.y = atan2(-inward.x, -inward.z)
 	truck.drive_speed = 0.
-	var inward := gate.global_basis.z
+	_assert("gate approach starts with the full truck hull outside camp",gate.active and _outside_camp())
 	await _hold(inward,65)
-	var corner: Vector3 = gate.to_local(truck.body.position)
-	await _hold(-inward,45)
-	var cleared: Vector3 = gate.to_local(truck.body.position)
-	_assert("returns steering control after contacting a gate corner",cleared.z < corner.z - 1.1)
-	_assert("vehicle cannot shortcut through the pedestrian gate corner",corner.z < -.15)
+	var corner: float = (truck.body.global_position - gate.global_position).dot(outward)
+	_assert("vehicle approaches but cannot shortcut through the pedestrian gate corner",corner > .15 and corner < 3.2)
+	await _hold(outward,45)
+	var retreat: float = (truck.body.global_position - gate.global_position).dot(outward)
+	_assert("returns steering control after contacting a gate corner",retreat > corner + 1.1)
 	truck.body.position = truck.garage.to_global(Vector3(0,0,-4.8))
 	truck.body.rotation.y = truck.garage.rotation.y
 	truck.drive_speed = 0.
@@ -146,6 +162,7 @@ func run() -> void:
 	_assert("legacy camp boots with both pre-L27 vehicles removed",not field.persist_blocked
 		and field.inventory.build_order == legacy.slice(0, 6) and not field.inventory.complete(Garage)
 		and not field.inventory.complete(Truck) and not truck.garage.visible and not truck.body.visible)
+	_assert("a locked hidden truck does not enter physics pairs", truck.body.collision_layer == 0 and truck.body.collision_mask == 0)
 	_assert("legacy tender is still accounted for without returning it to stock",
 		field.inventory.carried.wood == 0 and field.inventory.carried.stone == 0
 		and field.inventory.settlement.retired_vehicle.tender == {"wood":42,"stone":28})
@@ -241,6 +258,8 @@ func run() -> void:
 		and field.inventory.offer_open(Garage))
 	field.set_physics_process(false)
 	field.carry.set_physics_process(false)
+	var pedestrian_gates := _walk_gate_layout()
+	var intact_wall_count: int = field.layout.walls_xz.size()
 	await pad_purchase(Garage)
 	var price: Node3D = field.offer_floors[Truck].price
 	_assert("the truck pad displays its fuel and rubber prices",
@@ -250,27 +269,36 @@ func run() -> void:
 		field.inventory.complete(Garage) and field.inventory.complete(Truck)
 		and field.inventory.paid[Garage] == GARAGE_BILL and field.inventory.paid[Truck] == TRUCK_BILL)
 	_assert("canonical Level 27 full ownership survives reload",read_campaign(field.inventory.snapshot()) != null)
+	var later: Dictionary = field.inventory.snapshot()
+	var later_level := later.duplicate(true)
+	later_level.settlement.level = 28
+	var reopened := read_campaign(later_level)
+	_assert("a valid later save keeps the registry vehicle ownership",reopened != null and reopened.complete(Garage) and reopened.complete(Truck))
 	if "--pack-owner-fixture" in OS.get_cmdline_user_args():
-		var owner := field.inventory.snapshot() as Dictionary
+		# The offline export checks boot from this earned save. Vehicle
+		# handling and salvage remain covered by the normal suite.
+		var owner := later.duplicate(true)
 		owner.settlement.vehicle.hp = 40
 		var fixture := FileAccess.open(field.field_save.directory.path_join("pack-owner.json"), FileAccess.WRITE)
 		_assert("write the earned owner fixture for the offline pack boot", fixture != null and read_campaign(owner) != null)
 		if fixture:
 			fixture.store_string(JSON.stringify(owner))
 			fixture.close()
-	var later: Dictionary = field.inventory.snapshot()
-	later.settlement.level = 28
-	var reopened := read_campaign(later)
-	_assert("a valid later save keeps the registry vehicle ownership",reopened != null and reopened.complete(Garage) and reopened.complete(Truck))
+		await _close_field()
+		print("SNOW_TRUCK_NATIVE ", JSON.stringify({"checks": checks}))
+		quit(0 if checks.values().all(func(p): return p) else 1)
+		return
 	field.set_physics_process(true)
 	field.carry.set_physics_process(true)
 	var actor_shape: CapsuleShape3D = field.actor_collider.shape
 	_assert("truck dismount probes use the full live actor capsule",
 		is_equal_approx(actor_shape.height, 1.90) and truck.eject_probe.shape == actor_shape)
 	_assert("the garage and truck retain their distinct paid receipts",field.inventory.complete("snow_garage") and field.inventory.complete("snow_truck"))
-	_assert("garage replaces a fence section and keeps both walk gates",field.layout.walls_xz.size()==7 and field.gates.size()==2 and truck.garage.visible)
+	_assert("earned garage splits one wall span and preserves every pedestrian gate",
+		field.layout.walls_xz.size() == intact_wall_count + 1 and _walk_gate_layout() == pedestrian_gates and truck.garage.visible)
 	for count in 5:await physics_frame
 	_assert("durable owned truck starts at full health",truck.state().purchases==1 and truck.state().hp==truck.MAX_HP and not field.persist_blocked)
+	_assert("owning the truck restores its full driving mask", truck.body.collision_mask == truck.collision_probe.collision_mask and truck.body.collision_mask != 0)
 	_assert("whole new truck is parked in the bay",truck.parked())
 	field.actor.global_position = truck.body.position + Vector3(0,0,-1.9)
 	await physics_frame
@@ -278,7 +306,7 @@ func run() -> void:
 	_assert("mounted using player input",truck.mounted)
 	await _hold(Vector3.BACK,100)
 	print("SNOW TRUCK OUT ",truck.body.position, " door=",truck.opening, " hp=",truck.state().hp)
-	_assert("normal thumbstick drives out through garage",truck.body.position.z>8. and not field.field_env.is_inside_camp(truck.body.position))
+	_assert("normal thumbstick drives the full truck hull out through the garage",_outside_camp())
 	var tire_prints := 0
 	for chunk in field.tracks.chunks.values():
 		for mark in chunk.marks:
@@ -329,6 +357,7 @@ func run() -> void:
 	var stock_stone: int=field.inventory.carried.stone
 	truck.receive_damage(truck.MAX_HP)
 	_assert("interior wreck retains salvage",truck.state().wreck=="inside" and truck.state().salvage.get("stone",0)==1)
+	_assert("a wreck does not enter physics pairs", truck.body.collision_layer == 0 and truck.body.collision_mask == 0)
 	field.actor.global_position=truck.body.position+Vector3(0,0,-1.83)
 	await physics_frame
 	await _key()
@@ -343,7 +372,7 @@ func run() -> void:
 	await _key()
 	_assert("can drive the replacement truck",truck.mounted)
 	await _hold(Vector3.BACK,104)
-	_assert("replacement is completely outside camp",truck.body.position.z > 8.)
+	_assert("replacement is completely outside camp",_outside_camp())
 	await _gate_escape()
 	_assert("replacement takes cargo before wreck",field.inventory.vehicle_collect("truck-native-lost","coal"))
 	var fatal_contact := false

@@ -122,16 +122,18 @@ func safety(gate) -> void:
 func check_field_gate_art(earned: bool) -> void:
 	for gate in game.gates:
 		check(gate._leaf_bodies.size() == 2, gate.gate_id + " has two moving leaves")
+		var available: bool = earned and game.field_env.Catalog.gate_position(game.field_env.camp_plan(), gate.gate_id).is_finite() and (gate.gate_id != "gate-east" or game.field_env.camp_layout_level >= 11)
+		check(gate.active == available, gate.gate_id + " follows the authored opening")
 		for leaf: AnimatableBody3D in gate._leaf_bodies:
 			var panels := 0
 			for child in leaf.get_children():
 				if not child is MeshInstance3D or not child.mesh: continue
-				if child.mesh.resource_path == "res://assets/field_camp/opening_gate_leaf.obj":
-					check(not child.visible, gate.gate_id + " technical panel stays hidden behind field art")
+				check(child.mesh.resource_path != "res://assets/field_camp/opening_gate_leaf.obj",
+					gate.gate_id + " never instantiates the technical preview panel")
 				if child.mesh.resource_path == "res://assets/field_camp/snowbound_gate_leaf.obj":
 					panels += 1
-					check(child.is_visible_in_tree() == earned, gate.gate_id + " authored panel follows earned visibility")
-			check(panels == 1 and (leaf.collision_layer != 0) == earned, gate.gate_id + " panel and collision share a moving leaf")
+					check(child.is_visible_in_tree() == available, gate.gate_id + " authored panel follows earned visibility")
+			check(panels == 1 and (leaf.collision_layer != 0) == available, gate.gate_id + " panel and collision share a moving leaf")
 
 func run() -> void:
 	var guard:=preload("res://opening_save.gd").new()
@@ -160,9 +162,17 @@ func run() -> void:
 			for id in ["storage_wood","storage_stone","storage_meat","expansion_2"]: pay(id)
 		check(game.field_env.perimeter_stage==stage,"earned perimeter "+str(stage))
 		for gate in game.gates:
+			if not gate.active: continue
 			for side:float in [-1.,1.]:
 				await cross(gate,stage,side,false)
 				await cross(gate,stage,side,true)
+	# The east gate first becomes a real opening on the L11 fence.
+	game.inventory.settlement.level = 11
+	game._sync_camp_plan(false)
+	check_field_gate_art(true)
+	for side:float in [-1.,1.]:
+		await cross(game.gates[1],11,side,false)
+		await cross(game.gates[1],11,side,true)
 	await safety(game.gates[0])
 	print("AUTO_GATES ",JSON.stringify({"assertions":assertions,"crossings":crossings,"failures":failures,"pass":failures.is_empty()}))
 	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self,game)

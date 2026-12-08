@@ -41,7 +41,7 @@ func trace_route(from: Vector2, paid: bool) -> bool:
 
 func walk_gate(which: int) -> bool:
 	var gate: Node3D = field.gates[which]
-	var outward := Vector3.BACK if which==0 else Vector3.RIGHT
+	var outward := gate.global_basis.z.normalized()
 	place(gate.global_position+outward*3.05)
 	for i in 180:
 		compass.refresh()
@@ -122,9 +122,9 @@ func run() -> void:
 	field.reveal_countdown = -1.
 	for stage in [1,2,3]:
 		field.field_env.set_perimeter(stage,false)
-		for i in 2:
+		for i in [0,2]:
 			var gate: Node3D = field.gates[i]
-			var outward := Vector3.BACK if i==0 else Vector3.RIGHT
+			var outward := gate.global_basis.z.normalized()
 			place(gate.global_position+outward*5.)
 			verify("stage %d gate %d current position and distance"%[stage,i],compass.visible and compass.route.gate_index==i and absf(compass.route.distance-5.)<.1)
 			sample("stage-%d-gate-%d"%[stage,i])
@@ -135,14 +135,14 @@ func run() -> void:
 	place(Vector3(0,0,14))
 	field.gates[0].set_earned(false)
 	compass.refresh()
-	verify("disabled gate reroutes to remaining real entrance",compass.visible and compass.route.gate_index==1)
-	field.gates[1].set_earned(false)
+	verify("disabled gate reroutes to remaining real entrance",compass.visible and compass.route.gate_index==2)
+	field.gates[2].set_earned(false)
 	compass.refresh()
 	verify("no offered gate with both entrances unavailable",not compass.visible)
 	field.gates[0].set_earned(true)
-	field.gates[1].set_earned(true)
+	field.gates[2].set_earned(true)
 	field.field_env.set_perimeter(1,false)
-	for i in 2:
+	for i in [0,2]:
 		verify("following displayed heading opens and enters physical gate %d"%i,await walk_gate(i))
 	field.set_physics_process(false)
 	place(Vector3(0,0,0))

@@ -74,7 +74,8 @@ func opposing_cross(gate, worker_side: float) -> void:
 		if player_clear and reached: break
 	var label := "%s opposing loaded worker from %s" % [gate.gate_id,"outside" if worker_side > 0. else "inside"]
 	check(yielded and player_clear and reached and min_separation > .55 and conservation == game.inventory.settlement.worker_load,label)
-	transits.append({"test":label,"player_clear":player_clear,"worker_clear":reached,"worker_yielded":yielded,"min_spacing_m":min_separation,"ticks":ticks,"cargo":conservation})
+	transits.append({"test":label,"player_clear":player_clear,"worker_clear":reached,"worker_yielded":yielded,"min_spacing_m":min_separation,"ticks":ticks,"cargo":conservation,
+		"worker_finish":str(gate.to_local(worker.actor.global_position)),"player_finish":str(gate.to_local(game.actor.global_position)),"gate_angle":gate.angle})
 
 func load_worker() -> void:
 	for material in ["wood","stone","meat"]:
@@ -84,17 +85,22 @@ func load_worker() -> void:
 	worker._sync_pack()
 
 func reopen_wall_positions() -> void:
-	var court: Vector4 = game.field_env.COURTS[2]
-	var prior_clearance := .56
-	var sides := [Vector3(-5.8,0,court.w),Vector3(court.z,0,-4.8),Vector3(court.x,0,-2.8),Vector3(-6.8,0,court.y)]
-	var directions := [Vector3.BACK,Vector3.RIGHT,Vector3.LEFT,Vector3.FORWARD]
-	for i in sides.size():
+	for group in ["fence-south-west", "fence-east-south", "fence-west", "fence-north"]:
+		var rows: Array[int] = game.field_env.wall_rows(group)
+		check(not rows.is_empty(), "authored wall run for " + group)
+		if rows.is_empty(): continue
+		var wall: Array = game.layout.walls_xz[rows[0]]
+		for i in rows:
+			if game.layout.walls_xz[i][2] > wall[2]: wall = game.layout.walls_xz[i]
+		var point := Vector3(wall[0], 0., wall[1])
+		var outward := Basis(Vector3.UP, wall[4]).z
+		if game.field_env.is_inside_camp(point + outward * .56): outward = -outward
 		for side in [-1.,1.]:
-			var legacy: Vector3 = sides[i] + directions[i]*prior_clearance*side
+			var legacy: Vector3 = point + outward * .56 * side
 			game.lifecycle._restore_actor({"x":legacy.x,"z":legacy.z,"hp":17})
 			var restored: Vector3 = game.actor.global_position
 			check(game.field_env.travel_clear(restored,restored,float(game.layout.actor_radius)) and game.field_env.is_inside_camp(restored) == (side < 0.) and game.player_hp == 17,
-				"legacy save beside wall %d recovers to its own side %s" % [i,side])
+				"legacy save beside %s recovers to its own side %s" % [group,side])
 
 func run() -> void:
 	game = load("res://field_opening.tscn").instantiate()
@@ -106,6 +112,14 @@ func run() -> void:
 	setup_camp()
 	for wolf in game.enemies.duplicate(): game.encounters._remove(wolf)
 	place_player(FAR)
+	var east = game.gates[1]
+	check(not east.active and not east.visible, "authored east gate is unearned in the starter camp")
+	# At the earliest authored east entrance, all three openings also have
+	# room to complete a full-depth transit beyond their leaves.
+	game.inventory.settlement.level = 11
+	game._sync_camp_plan(false)
+	check(game.field_env.camp_layout_level == 11 and east.active, "east gate first opens on the L11 polygon")
+	for i in 3: await physics_frame
 	for loaded in [false,true]:
 		if loaded: load_worker()
 		for gate in game.gates:
@@ -113,6 +127,8 @@ func run() -> void:
 	for gate in game.gates:
 		for side in [1.,-1.]: await opposing_cross(gate,side)
 	reopen_wall_positions()
+	game.inventory.settlement.level = 1
+	game._sync_camp_plan(false)
 	var recovered = game.Inventory.new()
 	check(recovered.configure(game.inventory.configured_costs) and recovered.restore(game.inventory.snapshot()),"congestion preserves the live mixed cargo ledger")
 	print("CAMP_GATE_ROUTES ",JSON.stringify({"checks":checks,"errors":errors,"transits":transits}))

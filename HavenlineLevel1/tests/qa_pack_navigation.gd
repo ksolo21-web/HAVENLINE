@@ -88,7 +88,22 @@ func run() -> void:
 		world.inventory.payment("center_hearth","wood",false)
 	world._finish_purchase("center_hearth")
 	world._apply_hearth(true,false)
-	cross("paid_camp_perimeter",Vector3(-6.8,0,0),Vector3(6.8,0,.18),false)
+	# A short cross-section through the actual polygon keeps both actors
+	# outside, stays within notice range, and still forces a camp detour.
+	var outline: PackedVector2Array = world.field_env.camp_fence
+	var camp_xs: Array[float] = []
+	const CAMP_SECTION_Z := -.15
+	for i in outline.size():
+		var a := outline[i]
+		var b := outline[(i + 1) % outline.size()]
+		if (a.y > CAMP_SECTION_Z) == (b.y > CAMP_SECTION_Z): continue
+		camp_xs.append(lerpf(a.x, b.x, (CAMP_SECTION_Z - a.y) / (b.y - a.y)))
+	camp_xs.sort()
+	if camp_xs.size() < 2:
+		push_error("Expected a real authored camp cross-section")
+		quit(1)
+		return
+	cross("paid_camp_perimeter", Vector3(camp_xs.front() - 2.0,0,CAMP_SECTION_Z), Vector3(camp_xs.back() + .95,0,CAMP_SECTION_Z),false)
 	print("PACK_NAV ",JSON.stringify({"passed":not checks.values().has(false),"checks":checks,"observations":measurements}))
 	await Session.drain_field_audio(self,world)
 	world.queue_free()

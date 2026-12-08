@@ -25,6 +25,8 @@ func run() -> void:
 		Session.remove_owned(path)
 		quit(status)
 		return
+	if not preload("res://tests/qa_workshop_profile.gd").install_legacy_start(OS.get_cmdline_user_args(), []):
+		quit(2); return
 	game = load("res://field_opening.tscn").instantiate()
 	root.add_child(game)
 	current_scene = game

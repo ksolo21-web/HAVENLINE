@@ -117,7 +117,8 @@ func run() -> void:
 		check("pickup preserves all existing receipts",before==ledger.paid)
 		if not ledger.complete("storage_stone"):
 			check("starter alone cannot bank ore",Inventory.MINERALS.all(func(k):return not world.carry.deposit_storage(k)))
-			world.actor.global_position=world.depot.upgrade_mark.global_position+Vector3(0,0,.60)
+			world.actor.global_position=world.depot.upgrade_approach()
+			check("tracked approach reaches the upgrade", world.depot.on_upgrade_side(world.actor.global_position))
 			var attempts := 0
 			for raw: String in ledger.remaining("storage_stone"):
 				var remaining:int = ledger.remaining("storage_stone")[raw]
@@ -127,6 +128,7 @@ func run() -> void:
 			for n in attempts:
 				check("ordinary reinforced payment "+str(n),world.carry.contribute("storage_stone"))
 				world.carry.advance(.4)
+		world.actor.global_position = world.depot.apron.global_position
 		var shelves := []
 		for kind: String in SAMPLES:
 			for i in int(SAMPLES[kind])-1:

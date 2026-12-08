@@ -3,11 +3,21 @@ extends Node3D
 const Human = preload("res://field_human.gd")
 const Crew = preload("res://field_crew.gd")
 const Wildlife = preload("res://field_wildlife.gd")
-const RESCUE := Vector3(-5.10,0,9.90)
-const PINE := Vector2(-3.60,9.10)
+const RESCUE_OFFSET := Vector3(-5.10, 0, 2.60)
+const PINE_OFFSET := Vector2(-3.60, 1.80)
 # A three-quarter flank keeps both gloves and the contact side of the trunk visible.
-const STANCE := Vector3(-4.34,0,9.04)
-const PINE_APPROACH := Vector3(-3.17,0,10.24)
+const STANCE_OFFSET := Vector3(-4.34, 0, 1.74)
+const PINE_APPROACH_OFFSET := Vector3(-3.17, 0, 2.94)
+var harvest_base := Vector3.ZERO
+var RESCUE: Vector3:
+	get: return harvest_base + RESCUE_OFFSET
+
+func update_harvest_sites(wood: Vector2) -> void:
+	harvest_base = Vector3(wood.x, 0.0, wood.y)
+	if is_instance_valid(tree) and tree.phase != "falling":
+		tree.position = harvest_base + Vector3(PINE_OFFSET.x, 0.0, PINE_OFFSET.y)
+	if is_instance_valid(actor) and world and not world.inventory.settlement.rescued:
+		actor.position = RESCUE
 const READY := Vector3(-2.7,0,1.72)
 # Workers have their own travel pace in world metres per second.
 const EMPTY_SPEED := 3.6
@@ -79,6 +89,10 @@ var unload_lane := Vector3.ZERO
 var next_packet := 0
 var dispatch_count := 0
 var outdoor_route = preload("res://field_home_route.gd").new()
+var walking_aisles: RefCounted
+var walking_destination := Vector3.INF
+var walking_origin := Vector3.INF
+var walking_waypoint := Vector3.INF
 const PICKUP_REACH := 1.22
 # Check for waiting camp work after a bounded field circuit.
 const FIELD_SHIFT_SECONDS := 38.
@@ -113,7 +127,7 @@ func setup(host: Node3D) -> void:
 	world = host
 	actor = Human.new()
 	actor.name = "RescuedForester"
-	actor.position = RESCUE
+	update_harvest_sites(world.field_env.wood_a_position())
 	actor.rotation.y = -.50
 	actor.configure("survivor_male_01")
 	actor.add_to_group("snow_track_survivors")
@@ -142,7 +156,7 @@ func setup(host: Node3D) -> void:
 	var journal: Dictionary = world.inventory.settlement
 	camp_cursor = posmod(int(journal.served)+int(journal.processed_wood)+int(journal.processed_stone),CAMP_DUTIES.size())
 	field_cursor = posmod(int(journal.worker_deliveries),FIELD_DUTIES.size())
-	tree = world.add_resource_source("survivor-work-pine","wood",PINE,1)
+	tree = world.add_resource_source("survivor-work-pine","wood",PINE_OFFSET + Vector2(harvest_base.x, harvest_base.z),1)
 	if journal.rescued and not Crew.survivor_alive(journal):
 		phase = "fallen"
 		actor.hide()
@@ -155,7 +169,7 @@ func setup(host: Node3D) -> void:
 		actor.position = _shelf_apron()
 		_begin_supply_run(world.inventory.settlement.worker_supply)
 	elif not world.inventory.settlement.worker_carry_token.is_empty():
-		actor.position = STANCE
+		actor.position = (harvest_base + STANCE_OFFSET)
 		_begin_inbound(true)
 	elif _has_finished_goods() or _worker_cash()>0:
 		actor.position = READY
@@ -294,18 +308,30 @@ func _probe_repair() -> Vector3:
 		if ok: return at
 	return Vector3.INF
 
+func _assistance_candidates() -> Array:
+	var book = world.inventory
+	var candidates := [world.Progress.next_build(book)]
+	var selected: String = world.settlement_loop.conveyors.menu.selected
+	if selected in world.Progress.LINES and book.offer_open(selected):
+		candidates.erase(selected)
+		candidates.push_front(selected)
+	for id: String in book.paid:
+		if not candidates.has(id): candidates.append(id)
+	return candidates
+
 func _probe_assistance() -> bool:
 	var book = world.inventory
 	if not book.settlement.rescued: return false
-	var candidates := [world.Progress.next_build(book)]
-	for id: String in book.paid:
-		if id != candidates[0]: candidates.append(id)
+	var candidates := _assistance_candidates()
 	for id: String in candidates:
 		if not book.offer_open(id) or not _plot_authorized(id): continue
 		if id in ["snow_garage","snow_truck"]: continue
 		var pad: Node3D = world.carry.receivers.get(id)
 		if not pad or not pad.is_visible_in_tree(): continue
 		for kind: String in book.remaining(id):
+			# Probe the same raw pack kinds as _prepare_assistance; refined
+			# plot ingredients have no worker_load entries.
+			if not book.settlement.worker_load.has(kind): continue
 			var due := _still_due(id,kind)
 			var carried := int(book.settlement.worker_load[kind])
 			var amount := mini(maxi(0,due-carried),world.carry.available_on_shelf(kind)) if book.storage_open(kind) else 0
@@ -429,10 +455,39 @@ func _service_apron(kind: String, ordinary: Vector3) -> Vector3:
 	return Vector3(ordinary.x,0,ordinary.z)
 
 func _shelf_apron() -> Vector3:
-	return _service_apron("store",world.depot.apron.global_position)
+	var apron := _service_apron("store", world.depot.apron.global_position)
+	if not apron.is_finite(): return apron
+	var gate = world.gates[0]
+	var local: Vector3 = gate.to_local(apron)
+	if not _paid_walkways() and gate.active and absf(local.x) < gate.half_span and local.z < 0.0 and local.z >= -gate.leaf_length:
+		# The loading mat shares the gate throat in the compact camp.
+		# Use a shoulder to start the next trip clear of the open leaves.
+		var wall: Rect2 = world.depot.FOOTPRINT
+		for side in [wall.position.x - FOOT_RADIUS - 0.11, wall.end.x + FOOT_RADIUS + 0.11]:
+			var shoulder: Vector3 = world.depot.house.to_global(Vector3(side, 0.0, wall.end.y + 0.44))
+			if world.field_env.is_inside_camp(shoulder) and world.depot.at_loading_area(shoulder) and _travel_clear(shoulder, shoulder, FOOT_RADIUS):
+				return shoulder
+	if not _travel_clear(apron, apron, FOOT_RADIUS):
+		var toward: Vector3 = world.depot.house.global_position - apron
+		toward.y = 0.0
+		for step in range(1, 16):
+			var landing := apron + toward.normalized() * (step * 0.02)
+			if _travel_clear(landing, landing, FOOT_RADIUS):
+				return landing
+	return apron
 
 func _cooked_apron() -> Vector3:
-	return _service_apron("cooker_output",world.lakeshore.output_apron_position())
+	var network = _paid_walkways()
+	if network: return network.accessible_service("cooker_output")
+	var landing: Vector3 = world.lakeshore.output_apron_position()
+	var toward: Vector3 = world.lakeshore.guard.global_position - landing
+	toward.y = 0.
+	# Walk completion permits a 15 mm residual. Leave room inside the
+	# transaction reach so an oblique approach can collect the cooked lot.
+	var inside_reach := landing + toward.normalized() * 0.04
+	if world.lakeshore.at_output(inside_reach) and _travel_clear(inside_reach, inside_reach, FOOT_RADIUS):
+		return inside_reach
+	return Vector3(landing.x, 0., landing.z)
 
 func _counter_apron() -> Vector3:
 	return _service_apron("counter",world.counter.service_point.global_position)
@@ -441,7 +496,28 @@ func _supply_apron(kind: String) -> Vector3:
 	var ordinary: Vector3 = world.lakeshore.apron_position() if kind == "meat" else world.processors.apron_position(kind)
 	# A worker can also carry building tender to a machine's unbuilt plot.
 	if not world.inventory.is_machine_owned(kind): return ordinary
-	return _service_apron(kind,ordinary)
+	var network = _paid_walkways()
+	if network: return network.accessible_service(kind)
+	if world.field_env.is_inside_camp(ordinary) and _travel_clear(ordinary, ordinary, FOOT_RADIUS): return ordinary
+	var layout = world.camp_layout
+	# Saved cargo resumes during settlement setup. The first supply tick resolves
+	# its destination after the camp has restored its paid building positions.
+	if not is_instance_valid(layout): return Vector3.INF
+	var offer: String = world.Progress.MACHINES[kind]
+	var run: Rect2 = layout.footprint(offer, layout.center(offer)).grow(FOOT_RADIUS + 0.10)
+	var center := run.get_center()
+	var best := Vector3.INF
+	var nearest := INF
+	for side in [Vector2(run.position.x, center.y), Vector2(run.end.x, center.y),
+			Vector2(center.x, run.position.y), Vector2(center.x, run.end.y)]:
+		var at := Vector3(side.x, 0.0, side.y)
+		if not world.field_env.is_inside_camp(at) or not _travel_clear(at, at, FOOT_RADIUS): continue
+		var recognized: bool = world.lakeshore.at_cooker(at) if kind == "meat" else world.processors.at_station(at) == kind
+		var distance := ordinary.distance_squared_to(at)
+		if recognized and distance < nearest:
+			nearest = distance
+			best = at
+	return best
 
 func _available_surplus(kind: String) -> int:
 	var stock: int = world.carry.available_on_shelf(kind)
@@ -675,7 +751,9 @@ func _advance_supply(dt: float) -> void:
 					_sync_pack()
 					_start_field_job()
 		"supply_back":
-			if _walk_route(dt,false): _leave_shelf()
+			var destination := _shelf_apron() if world.inventory.storage_open("wood") else READY
+			if _walk_route(dt,false) and actor.global_position.distance_to(destination) < .20:
+				_leave_shelf()
 
 func _travel_clear(start: Vector3, end: Vector3, radius: float) -> bool:
 	return world.field_env.travel_clear(start,end,radius)
@@ -722,6 +800,26 @@ func _yield_at_gate(from: Vector3, to: Vector3) -> Vector3:
 		return gate.to_global(turnout)
 	return Vector3.INF
 
+
+func _conveyor_waypoint(network, before: Vector3, destination: Vector3) -> Vector3:
+	if is_instance_valid(walking_aisles) and walking_aisles == network.aisles \
+			and walking_destination.is_equal_approx(destination) and walking_waypoint.is_finite() \
+			and before.distance_squared_to(walking_waypoint) > .12 * .12:
+		# The last search already cleared this length of aisle. Walking down
+		# the same segment does not require another grid search as each cell
+		# rolls underfoot. A rebuild, detour or blocked stride drops the cache.
+		var from := Vector2(walking_origin.x,walking_origin.z)
+		var target := Vector2(walking_waypoint.x,walking_waypoint.z)
+		var feet := Vector2(before.x,before.z)
+		if from.distance_squared_to(target) > .001 \
+				and Geometry2D.get_closest_point_to_segment(feet,from,target).distance_squared_to(feet) < .025 * .025:
+			return walking_waypoint
+	walking_aisles = network.aisles
+	walking_origin = before
+	walking_destination = destination
+	walking_waypoint = network.walker_waypoint(before,destination)
+	return walking_waypoint
+
 func _walk(destination: Vector3, dt: float, carrying := false) -> bool:
 	var before := actor.global_position
 	if not destination.is_finite():
@@ -736,7 +834,7 @@ func _walk(destination: Vector3, dt: float, carrying := false) -> bool:
 		waypoint = turnout
 	elif world.camp_active and world.field_env.is_inside_camp(before) and world.field_env.is_inside_camp(destination) and world.camp_layout:
 		if network:
-			waypoint = network.walker_waypoint(before,destination)
+			waypoint = _conveyor_waypoint(network,before,destination)
 			if not waypoint.is_finite(): waypoint = before
 		else:
 			waypoint = world.camp_layout.next_waypoint(before,destination,FOOT_RADIUS)
@@ -761,6 +859,7 @@ func _walk(destination: Vector3, dt: float, carrying := false) -> bool:
 	var next := before.move_toward(waypoint,travel_speed*dt)
 	var inside_step: bool = network != null and world.field_env.is_inside_camp(before) and world.field_env.is_inside_camp(next)
 	if not _travel_clear(before,next,FOOT_RADIUS) or (inside_step and not network.pedestrian_clear(before,next,FOOT_RADIUS)):
+		walking_aisles = null
 		travel_speed = 0.
 		actor.pose("idle",step_cycle)
 		return false
@@ -1010,9 +1109,16 @@ func _advance_tasks(dt: float) -> void:
 		return
 	if not restored_service.is_empty():
 		var network = _paid_walkways()
-		if network:
-			var floor_point: Vector3 = network.accessible_service(restored_service)
-			if floor_point.is_finite(): actor.global_position = floor_point
+		var floor_point: Vector3
+		if network: floor_point = network.accessible_service(restored_service)
+		elif restored_service == "cooker_output":
+			floor_point = _cooked_apron()
+			# Restore uses the rebuilt camp, not the constructor's vanilla
+			# cooker position. Either working side can resume a meal delivery.
+			if not floor_point.is_finite() or not world.lakeshore.at_output(floor_point) or not _travel_clear(floor_point, floor_point, FOOT_RADIUS):
+				floor_point = _supply_apron("meat")
+		else: floor_point = _shelf_apron()
+		if floor_point.is_finite(): actor.global_position = floor_point
 		restored_service = ""
 	var journal: Dictionary = world.inventory.settlement
 	if phase in ["to_tree","work_ready","chopping","falling","pickup","foraging","mining_approach","mining","hunt_approach","hunt_strike","hunt_pickup"]:
@@ -1024,7 +1130,7 @@ func _advance_tasks(dt: float) -> void:
 		var door := _shelf_apron()
 		if phase == "bin_delivery": door = _shared_unload_position(door)
 		if not route.is_empty(): route[-1] = door
-		elif actor.global_position.distance_to(door) > .20: route.assign([door])
+		elif actor.global_position.distance_to(door) > .20: route = _camp_route(actor.global_position, door)
 	match phase:
 		"waiting_rescue":
 			step_cycle=fposmod(step_cycle+dt*.45,1)
@@ -1096,7 +1202,9 @@ func _advance_tasks(dt: float) -> void:
 		"assist_plot":
 			_deliver_to_plot(dt)
 		"supply_pickup":
-			if _walk_route(dt,false): _leave_shelf()
+			var destination := _shelf_apron() if world.inventory.storage_open("wood") else READY
+			if _walk_route(dt,false) and actor.global_position.distance_to(destination) < .20:
+				_leave_shelf()
 		"supply_out","supply_unload","supply_return","supply_back":
 			_advance_supply(dt)
 		"to_tree":
@@ -1275,7 +1383,8 @@ func _go_to_counter() -> void:
 	phase = "meal_serve"
 
 func _return_to_shelf() -> void:
-	route.assign([_shelf_apron() if world.inventory.storage_open("wood") else READY])
+	var door := _shelf_apron() if world.inventory.storage_open("wood") else READY
+	route = _camp_route(actor.global_position, door)
 	phase = "supply_pickup"
 
 func _rack_from(kind: String) -> Vector3:
@@ -1322,8 +1431,8 @@ func _dispatch_field_route(outdoors: Array[Vector3]) -> bool:
 	if _in_work_area(origin):
 		route = outdoors.duplicate()
 	else:
-		var preserve_pine_approach := PINE_APPROACH in outdoors
-		route = _camp_route(origin,PINE_APPROACH if preserve_pine_approach else outdoors[-1])
+		var preserve_pine_approach := (harvest_base + PINE_APPROACH_OFFSET) in outdoors
+		route = _camp_route(origin,(harvest_base + PINE_APPROACH_OFFSET) if preserve_pine_approach else outdoors[-1])
 		if preserve_pine_approach and not route.is_empty(): route.append(outdoors[-1])
 	return not route.is_empty()
 
@@ -1478,11 +1587,11 @@ func _choose_tree(origin: Vector3, look_beyond_live := true) -> bool:
 		if score>=best: continue
 		var proposed: Array[Vector3]=[]
 		var outward: Vector3=pine.global_position.direction_to(origin)
-		var practice_stance: Vector3 = STANCE if core_motion else pine.global_position + pine.global_position.direction_to(STANCE) * .936
+		var practice_stance: Vector3 = (harvest_base + STANCE_OFFSET) if core_motion else pine.global_position + pine.global_position.direction_to((harvest_base + STANCE_OFFSET)) * .936
 		if id=="survivor-work-pine" and _work_face(pine,practice_stance,false).is_finite():
 			proposed=_outdoor_path(origin,practice_stance)
-			if first and not proposed.is_empty() and _clear_outdoor_leg(Vector2(PINE_APPROACH.x,PINE_APPROACH.z),Vector2(practice_stance.x,practice_stance.z)):
-				var visible_path := _outdoor_path(origin,PINE_APPROACH)
+			if first and not proposed.is_empty() and _clear_outdoor_leg(Vector2(harvest_base.x + PINE_APPROACH_OFFSET.x, harvest_base.z + PINE_APPROACH_OFFSET.z),Vector2(practice_stance.x,practice_stance.z)):
+				var visible_path := _outdoor_path(origin,harvest_base + PINE_APPROACH_OFFSET)
 				if not visible_path.is_empty():
 					proposed=visible_path
 					proposed.append(practice_stance)
@@ -1787,9 +1896,7 @@ func _prepare_assistance(use_shelf := true) -> bool:
 	if not book.settlement.rescued: return false
 	# Prefer the published next offer, including partially funded contracts.
 	# Other visible projects may progress when the next one needs unavailable stock.
-	var candidates := [world.Progress.next_build(book)]
-	for id: String in book.paid:
-		if id != candidates[0]: candidates.append(id)
+	var candidates := _assistance_candidates()
 	for id: String in candidates:
 		if not book.offer_open(id): continue
 		if not _plot_authorized(id): continue
@@ -1815,7 +1922,7 @@ func _prepare_assistance(use_shelf := true) -> bool:
 		if not world.settlement_loop.commit_receipt("worker_pickup",actor.position): return true
 		for kind: String in picked_up:
 			_draw_shelf_pickup(kind,picked_up[kind])
-		route.assign([pad.global_position])
+		route.clear()
 		phase = "assist_plot"
 		waiting = 0.
 		return true
@@ -1837,8 +1944,9 @@ func _deliver_to_plot(dt: float) -> void:
 	var stance: Vector3 = pad.global_position
 	if assisted_plot in world.Progress.MACHINES.values():
 		stance = _supply_apron(world.Progress.MACHINES.find_key(assisted_plot))
-	route.assign([stance])
-	if not _walk_route(dt,true) or not _travel_clear(actor.position,pad.global_position,.035):
+	if route.is_empty() or not route[-1].is_equal_approx(stance):
+		route = _camp_route(actor.global_position, stance)
+	if route.is_empty() or not _walk_route(dt,true) or not _travel_clear(actor.position,pad.global_position,.035):
 		_pause_plot_transfer()
 		return
 	if not is_instance_valid(transfer_mesh):
@@ -1908,7 +2016,8 @@ func advance_hauler(dt: float) -> void:
 	var crew: Dictionary = world.inventory.settlement.campaign.crew2
 	if int(crew.hp) == 0: return
 	if crew.job == "deliver":
-		if _walk(_shelf_apron(),dt,true): deliver_hauler_receipt(crew.carry_token)
+		if world.depot.at_loading_area(actor.global_position) or _walk(_shelf_apron(),dt,true):
+			deliver_hauler_receipt(crew.carry_token)
 		return
 	var best := INF
 	var choice := ""
@@ -1940,7 +2049,7 @@ func deliver_hauler_receipt(token: String) -> bool:
 	var crew: Dictionary = world.inventory.settlement.campaign.crew2
 	if not world.settlement_loop.can_transact() or crew.hp <= 0 or crew.job != "deliver": return false
 	if token.is_empty() or crew.carry_token != token or token in crew.receipts or world.inventory.collected.has(token): return false
-	if actor.global_position.distance_to(_shelf_apron()) > 0.23: return false
+	if not world.depot.at_loading_area(actor.global_position) and actor.global_position.distance_to(_shelf_apron()) > 0.23: return false
 	world.inventory.collected[token] = "wood"
 	world.inventory.stored.wood += 1
 	crew.receipts.append(token)

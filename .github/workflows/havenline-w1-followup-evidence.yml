@@ -1,5 +1,6 @@
 name: Havenline World 1 diagnostic evidence
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'HavenlineLevel1/**'
@@ -15,7 +16,7 @@ jobs:
       - &checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           sparse-checkout: |
             HavenlineLevel1
@@ -49,6 +50,7 @@ jobs:
           cp HavenlineLevel1/field_wait_trace.gd reference/HavenlineLevel1/
           cp "$d/diagnostic_waits.gd" reference/HavenlineLevel1/tests/
           for project in reference/HavenlineLevel1 HavenlineLevel1; do
+            python3 "$PWD/HavenlineLevel1/tools/hydrate_assets.py" --w1-art-only "$project"
             python3 "$project/tools/hydrate_assets.py"
             godot --headless --path "$project" --editor --import --quit
           done

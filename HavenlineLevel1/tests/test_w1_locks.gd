@@ -10,7 +10,7 @@ func check(ok: bool, label: String) -> void:
 func _initialize() -> void:
 	var locks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/locks.json"))
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
-	check(locks == {"storehouse_door_m":2.12,"actor_height_m":1.90,"tool_scale":0.50,"tool_length_m":0.95}, "Authored physical locks")
+	check(locks == {"storehouse_door_m":2.12,"actor_height_m":1.90,"survivor_height_m":1.90,"tool_scale":0.50,"tool_length_m":0.95}, "Authored physical locks")
 	check(is_equal_approx(layout.actor_height,locks.actor_height_m), "C1 swap sets the live actor height to 1.90 m")
 	check(is_equal_approx(Orbit.TOOL_SCALE,locks.tool_scale), "C1 swap uses the uniform visual orbit tool scale")
 	var active_kit := FileAccess.get_file_as_string("res://character_kit.gd")

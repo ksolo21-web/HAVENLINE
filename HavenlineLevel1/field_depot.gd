@@ -3,18 +3,27 @@ extends Node3D
 const House = preload("res://field_storage_house.gd")
 const Rules = preload("res://field_progression.gd")
 const Offer = preload("res://field_offer_floor.gd")
-const SITE := Vector3(-3.05,0,-3.45)
-const APRON := Vector3(-3.05,0,-1.18)
+const LOCAL_SITE := Vector3(-3.05,0,-3.45)
+const LOCAL_APRON := Vector3(-3.05,0,-1.18)
 const BALANCE_PIXEL_SIZE := .0046
 const Reach = preload("res://field_reach.gd")
 # Outer faces of the authored storehouse walls, in its local floor plane.
 const FOOTPRINT := Rect2(-1.63,-1.17,3.26,2.35)
-const UPGRADE_AT := Vector3(-2.18,0,.65)
+const LOCAL_UPGRADE := Vector3(-2.18,0,.65)
+const STARTER_SHELL_OFFSET := Vector3(0.0, 0.0, -0.65)
+const CAMPAIGN_UPGRADE_OFFSET := Vector3(2.10, 0.0, 1.90)
 var house
 var refinery: Node3D
 var refinery_lamp: StandardMaterial3D
 var apron: Node3D
 var upgrade_mark: Node3D
+# World-space service points follow the storehouse when its authored slot changes.
+var SITE: Vector3:
+	get: return house.global_position
+var APRON: Vector3:
+	get: return apron.global_position
+var UPGRADE_AT: Vector3:
+	get: return upgrade_mark.global_position
 var paused_on_upgrade := false
 var shelves := Node3D.new()
 var bins := {}
@@ -33,7 +42,7 @@ func install(host) -> void:
 	house = House.new()
 	house.name = "NorthwestStorehouse"
 	add_child(house)
-	house.position = SITE
+	house.position = LOCAL_SITE
 	house.configure(world.actor)
 	_mount_refinery()
 	house.door_motion.connect(func(opening:bool, at:Vector3):
@@ -53,15 +62,26 @@ func install(host) -> void:
 		labels[kind] = label
 	apron = Offer.new()
 	add_child(apron)
-	apron.install(world.field_env,Rules.STORAGE[0],APRON)
+	apron.install(world.field_env,Rules.STORAGE[0],LOCAL_APRON)
 	apron.name = "StorehouseApron"
 	upgrade_mark = Offer.new()
 	add_child(upgrade_mark)
-	upgrade_mark.install(world.field_env,"storage_stone",UPGRADE_AT)
+	upgrade_mark.install(world.field_env,"storage_stone",upgrade_anchor())
 	upgrade_mark.name = "StorehouseUpgradePlot"
 	for id: String in Rules.STORAGE:
 		world.carry.define_receiver(id,apron if id == Rules.STORAGE[0] else upgrade_mark)
 	world.carry.set_storage_layout(landing_position)
+
+func upgrade_anchor() -> Vector3:
+	return LOCAL_SITE + CAMPAIGN_UPGRADE_OFFSET if world.inventory.campaign else LOCAL_UPGRADE
+
+func upgrade_approach() -> Vector3:
+	var pad := upgrade_mark.global_position
+	# Approach the compact yard's upgrade pad from inside the palisade.
+	var inward := upgrade_mark.to_global(Vector3.FORWARD * 0.60)
+	if world.field_env.is_inside_camp(inward) and world.field_env.travel_clear(inward, pad, 0.20):
+		return inward
+	return pad
 
 func landing_position(kind: String, index: int) -> Vector3:
 	var size: Vector3 = world.FieldArt.unit_extents(kind)
@@ -117,6 +137,8 @@ func target_at(at: Vector3) -> String:
 func refresh(active: bool) -> void:
 	var ledger = world.inventory
 	var tier: int = Rules.house_tier(ledger) if active else 0
+	var slot: Dictionary = world.field_env.Catalog.slot(world.field_env.camp_plan(), "storage_wood") if tier > 0 and world.field_env.camp_layout_level >= 10 else {}
+	house.use_tier_two(house.TierTwo.is_t2_slot(slot))
 	house.update_state(tier, ledger.stored)
 	offer = Rules.next_storage(ledger) if active else ""
 	apron.visible = active and ledger.complete(Rules.FIRST)

@@ -74,6 +74,19 @@ func run() -> void:
 	if not await CompletionSession.wait_for_continue(self, field):
 		trace_errors.append("level-2: Continue not ready")
 	await window("level-2")
+	# The authored Level 2 quarry now requires the East Wing purchase.
+	# Earn and reveal that prerequisite before measuring the quarry flip.
+	if field.inventory.quarry_requires_east_wing():
+		var east: String = field.CampCatalog.PLOT_RECEIPTS[2]
+		if not Fixtures.fund_legacy(field.inventory, [east]):
+			trace_errors.append(east)
+		else:
+			field._finish_player_purchase(east)
+			for frame in 360:
+				if field.field_env.camp_layout_level == 2 and not field.showing_plot: break
+				await process_frame
+			if field.field_env.camp_layout_level != 2 or field.showing_plot:
+				trace_errors.append("East Wing not ready before quarry")
 	await window("quarry_drill")
 	var captured := {}
 	finish_trace(captured)

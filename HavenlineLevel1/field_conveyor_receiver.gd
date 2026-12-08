@@ -23,21 +23,15 @@ func along(at:Vector3) -> float:
 func inset(at:Vector3) -> bool:
 	return along(at)>=.04 and along(at)<=LENGTH+.001 and absf(at.z-origin.z)<=WIDTH*.5+.01
 
-func position_for(world,direction:Vector3,offset:float=.40) -> bool:
-	flow=direction
-	origin=world.counter.global_position+flow*offset+Vector3.BACK*SERVICE_INSET
-	var a:=point(0.,0.,-WIDTH*.5)
-	var b:=point(LENGTH,0.,WIDTH*.5)
-	shell=Rect2(Vector2(a.x,a.z),Vector2.ZERO).expand(Vector2(b.x,b.z)).abs()
-	var layout=world.camp_layout
-	if not layout.bounds().grow(-.38).encloses(shell):return false
-	for id:String in layout.NAMES:
-		if not layout.owned(id):continue
-		if layout.footprint(id,layout.center(id)).grow(.18).intersects(shell):return false
-		if id=="north_counter":continue
-		for work:Rect2 in layout.service_areas(id,layout.center(id)):
-			if work.grow(.25).intersects(shell):return false
-	return true
+func position_for(world,direction:Vector3,_offset:float=.40) -> bool:
+	flow = direction
+	var layout = world.camp_layout
+	var row: Dictionary = layout.Catalog.slot(layout.plan(), "logistics.meal_receiver")
+	if row.is_empty(): return false
+	var center: Vector2 = layout.Catalog.point(row.xz)
+	origin = Vector3(center.x, 0.0, center.y) - flow * LENGTH * 0.5
+	shell = Rect2(center - Vector2(LENGTH, WIDTH) * 0.5, Vector2(LENGTH, WIDTH))
+	return layout.fits(shell, 0.38)
 
 func inlet(lane:String) -> Vector3:
 	return point(0.,.89,INLET_SEPARATION if lane=="meal" else -INLET_SEPARATION)

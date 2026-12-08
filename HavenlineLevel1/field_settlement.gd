@@ -14,6 +14,8 @@ const REFINERY_EMPTY := {"batches":0, "seconds":0.0}
 const HOPPER_CAPACITY := 4
 const ROAST_RACK_CAPACITY := 4
 const COUNTER_RACK_CAPACITY := 2
+const FISH_MEAL := "fish_meal"
+const FISH_MEAL_EMPTY := {"ready": 0, "on_belt": false, "counter": [], "sold": 0}
 const LINE_EMPTY := Logistics.TRANSIT
 const LINE_CLOCK := Logistics.CLOCK
 const CYCLE_SECONDS := Kinds.CYCLE_SECONDS
@@ -160,12 +162,51 @@ static func waiting_meals(state: Dictionary) -> int:
 	return Logistics.rack(state,"meat")
 
 
+static func fish_meals(state: Dictionary) -> Dictionary:
+	return state.get_or_add(FISH_MEAL, FISH_MEAL_EMPTY.duplicate(true))
+
+
+static func waiting_roasts(state: Dictionary) -> int:
+	return waiting_meals(state) - int(state.get(FISH_MEAL, {}).get("ready", 0))
+
+
+static func cooked_fish_meals(state: Dictionary) -> int:
+	var fish: Dictionary = state.get(FISH_MEAL, {})
+	if fish.is_empty(): return 0
+	return int(fish.ready) + int(fish.on_belt) + fish.counter.size() + int(fish.sold)
+
+
+static func sell_fish_meals(state: Dictionary) -> void:
+	if not state.has(FISH_MEAL): return
+	var meals: Dictionary = state[FISH_MEAL]
+	var sold: int = state.market.sold.meal
+	while not meals.counter.is_empty() and int(meals.counter[0]) < sold:
+		meals.counter.pop_front()
+		meals.sold += 1
+
+
+static func _valid_fish_meals(state: Dictionary) -> bool:
+	var fish: Variant = state[FISH_MEAL]
+	if state.level < 11 or not fish is Dictionary or fish.size() != FISH_MEAL_EMPTY.size() or not fish.has_all(FISH_MEAL_EMPTY.keys()):
+		return false
+	if not _count(fish.ready) or fish.ready > waiting_meals(state) or not _count(fish.sold) or fish.sold > state.market.sold.meal:
+		return false
+	if not fish.on_belt is bool or (fish.on_belt and state.line_load.meal != 1) or not fish.counter is Array:
+		return false
+	var prior := int(state.market.sold.meal) - 1
+	var limit := int(state.market.sold.meal) + int(state.counter_stock)
+	for slot in fish.counter:
+		if not _count(slot) or slot <= prior or slot >= limit: return false
+		prior = int(slot)
+	return cooked_fish_meals(state) <= int(state.cooked)
+
+
 static func is_wood_drop(token: String) -> bool:
 	var suffix := token.trim_prefix("wood-")
 	return token.begins_with("wood-") and suffix.is_valid_int() and suffix.to_int() > 0 and suffix == str(suffix.to_int())
 
 static func valid(state: Variant, paid_order: Array, credits: Dictionary, survivor_cost: int, version: int, legacy_level2 := false) -> bool:
-	if not state is Dictionary or not state.has_all(EMPTY.keys()) or state.size() != EMPTY.size() + int(state.has("campaign")) + int(state.has(RETIRED_VEHICLE)):
+	if not state is Dictionary or not state.has_all(EMPTY.keys()) or state.size() != EMPTY.size() + int(state.has("campaign")) + int(state.has(RETIRED_VEHICLE)) + int(state.has(FISH_MEAL)):
 		return false
 	if state.has(RETIRED_VEHICLE) and (version < 18 or not _retired_vehicle_valid(state[RETIRED_VEHICLE])): return false
 	var refinery: Variant = state.refinery
@@ -208,6 +249,7 @@ static func valid(state: Variant, paid_order: Array, credits: Dictionary, surviv
 		if not (kind in WORKER_LOAD or kind in Logistics.STORE or kind=="money") or not _count(state.withdrawn[kind]): return false
 	if not Logistics.valid(state,paid_order): return false
 	if state.counter_stock>0 and not "expansion_2" in paid_order:return false
+	if state.has(FISH_MEAL) and (version < 18 or "meal_conveyor" not in paid_order or not _valid_fish_meals(state)): return false
 	var max_level := 2 if version < 18 else WORLD_ONE_SAVE_LEVELS
 	if state.level < 1 or state.level > max_level or waiting_meals(state) < 0 or waiting_meals(state) > ROAST_RACK_CAPACITY:
 		return false

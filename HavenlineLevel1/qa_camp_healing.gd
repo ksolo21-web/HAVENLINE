@@ -7,7 +7,9 @@ var checks := {}
 var gates_crossed := {}
 
 func _initialize() -> void:
-	if not Profiles.isolated(self,SCRIPT_PATH): run.call_deferred()
+	if "--expanded-heal" in OS.get_cmdline_user_args():
+		call_deferred("expanded")
+	elif not Profiles.isolated(self,SCRIPT_PATH): run.call_deferred()
 
 func check(label: String, success: bool) -> void:
 	checks[label] = success
@@ -85,7 +87,7 @@ func run() -> void:
 		world.inventory.payment(world.HEARTH_OFFER,"wood",false)
 	world._apply_hearth(true,false)
 	await gate_return(0,Vector3.BACK)
-	await gate_return(1,Vector3.RIGHT)
+	await gate_return(2,Vector3.LEFT)
 	world.set_physics_process(false)
 	world.actor.position=Vector3(1.72,0,1.8)
 	world.camp_heal_elapsed=0.
@@ -111,12 +113,12 @@ func run() -> void:
 	world._advance_camp_heal(.2)
 	check("leaving_cancels_partial_pulse",world.player_hp==19 and is_equal_approx(world.camp_heal_elapsed,.2))
 	var snow_save: Dictionary = disk.player.duplicate()
-	var east: float = world.layout.camp_rect_xz[2]
-	snow_save.x = east+.05
-	snow_save.z = 0.0
+	var south: Vector3 = world.gates[0].global_position
+	snow_save.x = south.x
+	snow_save.z = south.z + .05
 	world.lifecycle._restore_actor(snow_save)
 	world._advance_camp_heal(2.)
-	check("just_outside_closed_gate_restore_stays_on_snow",world.actor.position.x>east+world.layout.actor_radius and world.player_hp==16 and world.camp_heal_elapsed==0.)
+	check("just_outside_closed_gate_restore_stays_on_snow",world.actor.position.z>south.z+world.layout.actor_radius and world.player_hp==16 and world.camp_heal_elapsed==0.)
 	var legacy:Dictionary=disk.player.duplicate()
 	legacy.erase("camp_heal_elapsed")
 	legacy.hp=2
@@ -140,7 +142,19 @@ func run() -> void:
 	check("downed_save_waits_for_respawn",world.player_hp==0 and world.reset_time>0)
 	world._physics_process(1.06)
 	check("existing_respawn_remains_full_hp",world.player_hp==world.MAX_HP and world.player_invulnerability>1.9 and world.camp_heal_elapsed==0.)
-	world.field_env.set_perimeter(3,false)
+	var directory := Profiles.make_directory()
+	check("expanded_camp_checkpoint", Profiles.child(SCRIPT_PATH,directory,"--expanded-heal") == 0)
+	Profiles.remove_owned(directory)
+	await finish()
+
+func expanded() -> void:
+	if not preload("res://tests/qa_workshop_profile.gd").install_earned_start(OS.get_cmdline_user_args(),3):
+		quit(2)
+		return
+	world = load("res://field_opening.tscn").instantiate()
+	root.add_child(world)
+	for frame in 5: await physics_frame
+	world.set_physics_process(false)
 	world.actor.position=Vector3(8.1,0,2.1)
 	world.player_hp=22
 	world._advance_camp_heal(1.)
@@ -149,6 +163,9 @@ func run() -> void:
 	var before_failure:int=world.events.size()
 	world._advance_camp_heal(1.)
 	check("failed_checkpoint_grants_no_hp_or_feedback",world.persist_blocked and world.player_hp==25 and world.events.size()==before_failure and read_player_save().player.hp==25)
+	await finish()
+
+func finish() -> void:
 	print(JSON.stringify({"suite":"camp_healing","checks":checks,"gate_crossings":gates_crossed}))
 	await Profiles.drain_field_audio(self,world)
 	quit(1 if checks.values().has(false) else 0)

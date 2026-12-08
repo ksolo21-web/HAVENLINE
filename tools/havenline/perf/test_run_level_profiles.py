@@ -57,6 +57,19 @@ class ProfileComparison(unittest.TestCase):
             perf.engine_run([sys.executable, "-c", "print('ERROR: failure'); print('PERF_LEVELS [1]')"],
                             Path(directory), "PERF_LEVELS ", 5)
 
+    def test_route_failure_reports_only_known_check_names(self):
+        row = sample(level=2)
+        row["route"]["payment"] = False
+        row["route"]["counter"] = "locked at this start"
+        row["route"]["private-save-value"] = False
+        del row["route"]["mine"]
+        program = f"print({('PERF_SAMPLE ' + json.dumps(row))!r}); raise SystemExit(1)"
+        with tempfile.TemporaryDirectory() as directory, self.assertRaises(ValueError) as caught:
+            perf.engine_run([sys.executable, "-c", program], Path(directory), "PERF_SAMPLE ", 5)
+        self.assertIn("missing or false route checks: mine, payment", str(caught.exception))
+        self.assertNotIn("private-save-value", str(caught.exception))
+        self.assertNotIn("locked at this start", str(caught.exception))
+
     def test_diagnostics_report_safe_fingerprints_and_phase_without_raw_text(self):
         log = ("ERROR: Wrong type of RID raw-private-value\n"
                "   at: action (/private/directory/mesh_storage.cpp:19)\n"

@@ -201,6 +201,21 @@ func run() -> void:
 	backend.confirmation = {"status":"rejected"}
 	world.settlement_loop.check_completion()
 	check(sequence.rejected and not hud.level_continue.visible and not world.enter_next_level(), "rejected confirm disables admission")
+	completed(1)
+	sequence.backend = Grants.new()
+	const LOCAL_SETTING := "havenline/build/allow_local_continue"
+	ProjectSettings.set_setting(LOCAL_SETTING,true)
+	world.settlement_loop.check_completion()
+	await tick(3.7)
+	check(sequence.local_continue and not sequence.confirmed and hud.complete_caption.text == sequence.SYNC_COPY,
+		"The disconnected test build explains the pending cache and continues locally")
+	check(not hud.complete_rewards.visible and not hud.complete_teaser.visible and sequence.grants.is_empty(),
+		"Offline continuation presents no unconfirmed cache or teaser")
+	var pending_hash: String = sequence.request.exit_receipt_hash
+	check(world.enter_next_level() and world.inventory.settlement.level == 2, "Offline test Continue opens the next playable level")
+	var offline_record: Dictionary = world._capture_save().state.world.get(sequence.PENDING_REWARDS,{})
+	check(offline_record.get("1",{}).get("exit_receipt_hash") == pending_hash, "The actual save snapshot retains the pending reward request")
+	ProjectSettings.set_setting(LOCAL_SETTING,null)
 	sequence.clear()
 	await Session.drain_field_audio(self, world)
 	world.queue_free()

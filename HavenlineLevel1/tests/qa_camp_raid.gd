@@ -56,7 +56,7 @@ func _repair_site(id: String, total_spent: Dictionary) -> void:
 	for kind: String in bill:
 		total_spent[kind] = int(total_spent.get(kind, 0)) + int(bill[kind])
 		for i in bill[kind]:
-			field.inventory.collect("raid-repair-" + id + "-" + kind + "-" + str(i), kind)
+			field.inventory.collect("raid-repair-" + id + "-" + kind + "-" + str(total_spent[kind]) + "-" + str(i), kind)
 	field.actor.global_position = raid.sites.repair_position(id)
 	check("paid repair of " + id, raid.sites.repair(id))
 
@@ -86,9 +86,10 @@ func _crew_target_order() -> void:
 
 func _repeat_raid_fence(total_spent: Dictionary) -> void:
 	var raid = field.encounters.raids
-	for id: String in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
+	for id: String in ["L2_project_1", "camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
 		_fund(id)
 	field._inventory_changed()
+	field._sync_camp_plan(false)
 	for at: Vector3 in [Vector3(-45.,0.,-42.), Vector3(-42.,0.,42.), Vector3(-47.,0.,-.6), Vector3(-39.,0.,-11.)]:
 		field.actor.global_position = at
 		if raid._pick_entrance().begins_with("fence-"):
@@ -104,8 +105,10 @@ func _repeat_raid_fence(total_spent: Dictionary) -> void:
 	var port: Node3D = raid.sites.gate(id)
 	var cross: Vector3 = raid.sites.outside_normal(port) * 1.35
 	var at := port.global_position
-	var row: int = raid.sites.FENCE_IDS.find(id)
-	check("intact fence rejects travel across its collision before the raid", not field.field_env.travel_clear(at - cross, at + cross, .18) and field.camp_colliders[row].collision_layer == 1)
+	var rows: Array = field.field_env.wall_rows(id)
+	var wall_layer := func(layer: int):
+		return not rows.is_empty() and rows.all(func(i): return field.field_env.polygon_walls[i].collision_layer == layer)
+	check("intact fence rejects travel across its collision before the raid", not field.field_env.travel_clear(at - cross, at + cross, .18) and wall_layer.call(1))
 	var breach_tick := -1
 	for tick in 2300:
 		field.encounters.advance(1.0 / 60.)
@@ -114,7 +117,7 @@ func _repeat_raid_fence(total_spent: Dictionary) -> void:
 			break
 	print("RAID_REPEAT entrance=", id, " breach=", breach_tick)
 	check("authored bite eventually breaks the warned fence", breach_tick >= 0)
-	check("breached fence opens both physical and analytical collision", field.field_env.travel_clear(at - cross, at + cross, .18) and field.camp_colliders[row].collision_layer == 0)
+	check("breached fence opens both physical and analytical collision", field.field_env.travel_clear(at - cross, at + cross, .18) and wall_layer.call(0))
 	var inside := false
 	for tick in 1100:
 		field.encounters.advance(1.0 / 60.)
@@ -132,7 +135,7 @@ func _repeat_raid_fence(total_spent: Dictionary) -> void:
 	field.encounters.advance(.016)
 	for site: String in [id, "cooker", "saw", "drill", "tower"]:
 		_repair_site(site, total_spent)
-	check("rebuilt fence closes both physical and analytical collision", not field.field_env.travel_clear(at - cross, at + cross, .18) and field.camp_colliders[row].collision_layer == 1)
+	check("rebuilt fence closes both physical and analytical collision", not field.field_env.travel_clear(at - cross, at + cross, .18) and wall_layer.call(1))
 	check("rebuilding restores each paid machine", field.lakeshore.available and field.processors.available and not field.encounters.is_structure_down("tower"))
 
 func run() -> void:
@@ -208,6 +211,8 @@ func run() -> void:
 	for site_id: String in [id, "furnace"]:
 		_repair_site(site_id, total_spent)
 	check("hearth lights and gate collides once repaired", field.field_env.hearth_fire.fired and not entrance.breached and entrance._leaf_bodies.all(func(body: Node3D): return body.collision_layer == 1))
+	for damaged: String in raid.clock.condition.keys():
+		if not raid.clock.repair_bill(damaged).is_empty(): _repair_site(damaged, total_spent)
 	_crew_target_order()
 	_repeat_raid_fence(total_spent)
 	check("repair accounting includes every used unit", raid.clock.spend == total_spent)

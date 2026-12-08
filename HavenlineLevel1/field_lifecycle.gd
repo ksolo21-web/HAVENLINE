@@ -121,6 +121,8 @@ func snapshot() -> Dictionary:
 		"navigation": world.world_map.data.save_state() if world.world_map else {}, 
 		"layout": world.camp_layout.snapshot() if world.camp_layout else {}, "player": player, "cooling": cooling.duplicate(), "partial": partial.duplicate(), "drops": ground, "serial": world.drop_id, "pack": world.encounters.snapshot()}
 	state["oil_site"] = world.fuel_salvage.snapshot()
+	var catch_state: Dictionary = world.shore_catch.snapshot()
+	if not catch_state.is_empty(): state[world.shore_catch.KEY] = catch_state
 	if not falling_timber.is_empty():
 		var falls: = falling_timber.duplicate(true)
 		for id: String in falls:
@@ -137,11 +139,9 @@ func _closed_boundary_clearance() -> float:
 
 func _near_closed_boundary(p: Vector3) -> bool:
 	if not world.camp_active: return false
-	var r: Array = world.layout.camp_rect_xz
-	var pad: = _closed_boundary_clearance()
-	var along_x: bool = p.x >= r[0] - pad and p.x <= r[2] + pad
-	var along_z: bool = p.z >= r[1] - pad and p.z <= r[3] + pad
-	return (along_x and minf(absf(p.z - r[1]), absf(p.z - r[3])) < pad) or (along_z and minf(absf(p.x - r[0]), absf(p.x - r[2])) < pad)
+	var point := Vector2(p.x, p.z)
+	var near: Vector2 = world.field_env.Catalog.nearest_edge(world.field_env.camp_fence, point)
+	return point.distance_to(near) < _closed_boundary_clearance()
 
 func safe_start() -> Vector3:
 	if world.inventory.complete(world.HEARTH_OFFER):
@@ -158,20 +158,8 @@ func _restore_actor(state: Variant, version: int = VERSION) -> void :
 		if absf(candidate.x) <= limit and absf(candidate.z) <= limit:
 			if not _near_closed_boundary(candidate):
 				pos = candidate
-			elif not world.field_env.is_inside_camp(candidate):
-
-
-				var bounds: Array = world.layout.camp_rect_xz
-				var clear: = _closed_boundary_clearance()
-				pos = candidate
-				if pos.x < bounds[0]: pos.x = minf(pos.x, bounds[0] - clear)
-				if pos.x > bounds[2]: pos.x = maxf(pos.x, bounds[2] + clear)
-				if pos.z > bounds[3]: pos.z = maxf(pos.z, bounds[3] + clear)
-				if pos.z < bounds[1]:
-
-					if world.field_env.perimeter_stage == 3 and absf(pos.x - world.field_env.counter_center_x) < world.field_env.CounterLayout.HALF_BAY + clear:
-						clear += 0.9
-					pos.z = minf(pos.z, bounds[1] - clear)
+			else:
+				pos = world.field_env.safe_drop_origin(candidate, _closed_boundary_clearance())
 	if world.camp_active:
 		pos = world.field_env.clear_hearth_footprint(pos)
 	if world.counter and world.counter.active:
@@ -243,6 +231,7 @@ func restore(data: Dictionary) -> bool:
 		if _saved_source_kind(id, loaded.get(id)) not in ["", "wood"] or not _valid_fall(falls[id]): return false
 	var fuel: Variant = data.get("oil_site", data.get("fuel_salvage", {}))
 	if not world.fuel_salvage.valid_state(fuel): return false
+	if not world.shore_catch.restore(data.get(world.shore_catch.KEY, {})): return false
 	if not world.encounters.restore(data.pack): return false
 	world.fuel_salvage.restore(fuel)
 	world.river.flow_time = float(river_time)

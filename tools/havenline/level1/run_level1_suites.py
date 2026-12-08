@@ -50,14 +50,19 @@ class Scenario:
 GATE_SEEDS = (1, 2, 3, 7, 11, 17, 23, 31, 37, 47, 59, 71, 89, 101, 127, 149,
               173, 197, 223, 251, 259, 277, 307, 337, 367, 397, 431, 463, 499, 2001, 2237, 2500)
 
+GATE_CORNER_SUITE = "tests/qa_gate_corner_controls.gd"
+
 SCENARIOS = {
-    "tests/qa_gate_corner_controls.gd": [Scenario((f"--seed={seed}",)) for seed in GATE_SEEDS],
+    GATE_CORNER_SUITE: [Scenario((f"--seed={seed}",)) for seed in GATE_SEEDS],
     "qa_field_auto_gates.gd": [Scenario()],
     "qa_field_survivor.gd": [Scenario()],
     "qa_field_purchase_scene.gd": [Scenario(("", "--native-resume-final"), marked=False),
                                    Scenario(("--house-partial-write", "--house-partial-read"), marked=False)],
     "tests/qa_build_offer_route.gd": [Scenario(("--plot6-start", "--plot6-resume", "--plot6-end"))],
-    "tests/qa_camp_layout.gd": [Scenario(("", "--layout-cold")), Scenario(("--layout-tier",))],
+    "tests/qa_camp_layout.gd": [
+        Scenario(("", "--layout-cold")), Scenario(("--layout-tier",)),
+        Scenario(("--layout-l2", "--layout-cold-l2")),
+    ],
     "tests/qa_connected_camp_lines.gd": [
         Scenario(("--connection=graph",), FLYING),
         Scenario(("--connection=pressure",), SETTLED),
@@ -156,7 +161,19 @@ def discover(project):
     return entries, excluded
 
 
+def suite_scenarios(path, shard=(1, 1)):
+    scenarios = SCENARIOS.get(path, [Scenario(marked=False)])
+    if path != GATE_CORNER_SUITE:
+        return scenarios
+    index, count = shard
+    # Split the existing 32 profiles, not the cases or assertions within
+    # each profile. Independent jobs emit their own logs and grade every seed.
+    return [scenario for i, scenario in enumerate(scenarios) if i % count == index - 1]
+
+
 def shard_member(path, shard):
+    if path == GATE_CORNER_SUITE:
+        return bool(suite_scenarios(path, shard))
     index, count = shard
     slot = int.from_bytes(hashlib.sha256(path.encode()).digest()[:8], "big") % count
     return slot == index - 1
@@ -301,7 +318,7 @@ def matches_quarantine(entry, phase, detail, code, log):
     return True
 
 
-def run_suite(project, path, godot, output, entry):
+def run_suite(project, path, godot, output, entry, shard=(1, 1)):
     if entry.get("status") == "retired_preview":
         return Result(path, "SKIPPED", "SKIPPED", entry["reason"], None, 0.0, "", False)
     log = output / (path + ".log")
@@ -314,7 +331,7 @@ def run_suite(project, path, godot, output, entry):
     timeout_override = entry.get("status") == "timeout_override"
     unexpected_failure = False
     watch_parser = expected_fail and entry.get("diagnostic", "").startswith("SCRIPT ERROR: Parse Error:")
-    for scenario in SCENARIOS.get(path, [Scenario(marked=False)]):
+    for scenario in suite_scenarios(path, shard):
         with tempfile.TemporaryDirectory(prefix="havenline-l1-v3-suite-", dir="/tmp") as directory:
             private = Path(directory)
             env = isolated_environment(private)
@@ -418,7 +435,7 @@ def main(argv=None):
     results = []
     print(f"{'status':13} {'seconds':>8}  suite", flush=True)
     for path in selected:
-        row = run_suite(project, path, godot, args.out, manifest.get(path, {}))
+        row = run_suite(project, path, godot, args.out, manifest.get(path, {}), args.shard)
         results.append(row)
         marker = " (unexpected)" if row.unexpected else ""
         print(f"{row.status:13} {row.seconds:8.2f}  {row.path}{marker}", flush=True)

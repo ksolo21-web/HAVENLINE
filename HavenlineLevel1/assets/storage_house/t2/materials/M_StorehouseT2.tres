@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cuwjpk65x04v2"]
+
+[ext_resource type="Texture2D" uid="uid://8p5qva1un85p" path="res://assets/storage_house/t2/shared/t2_albedo_1k.png" id="1_2l3hk"]
+[ext_resource type="Texture2D" uid="uid://dh4a7nyt3eyac" path="res://assets/storage_house/t2/shared/t2_orm_1k.png" id="2_sfhvw"]
+[ext_resource type="Texture2D" uid="uid://cdbgnctta0ta6" path="res://assets/storage_house/t2/shared/t2_normal_1k.png" id="3_rjerf"]
+
+[resource]
+resource_name = "M_StorehouseT2"
+cull_mode = 2
+albedo_texture = ExtResource("1_2l3hk")
+metallic = 1.0
+metallic_texture = ExtResource("2_sfhvw")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_sfhvw")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_rjerf")
+metadata/_gltf_primary_texture_coord = 0

@@ -2,6 +2,7 @@ extends Node3D
 ## Goods on the machine remain in the station's own space throughout the cycle.
 ## The settlement journal exclusively owns quantities, pickup, and payments.
 const Art = preload("res://field_art.gd")
+const Kit = preload("res://field_station_kit.gd")
 const FINISHED := {"wood": "planks", "stone": "blocks", "meat": "meal"}
 
 # Visible mouths of the saw blade, drill bit, and cooker chamber.
@@ -23,6 +24,7 @@ var inlets := {}
 var outlets := {}
 var rollers: Array[Node] = []
 var saw_log: Node3D
+var fish_input: Node3D
 var meal_rack := Node3D.new()
 var raw_tray := Node3D.new()
 var shown_raw := -1
@@ -105,8 +107,16 @@ func _landing(kind: String) -> Vector3:
 	return result + Vector3(0, floori(count / 2.0) * .235, (count % 2 - .5) * .33)
 
 
-func show_cycle(kind: String, fraction: float) -> void:
+func show_cycle(kind: String, fraction: float, fish_recipe := false) -> void:
 	var raw: Node3D = raw_goods[kind]
+	if kind == "meat":
+		if fish_recipe:
+			if not is_instance_valid(fish_input):
+				fish_input = _mount(raw.get_parent(), Kit.instantiate("fish"), "MovingFish")
+			raw.hide()
+			raw = fish_input
+		elif is_instance_valid(fish_input):
+			fish_input.hide()
 	var product: Node3D = finished_goods[kind]
 	raw.visible = fraction >= 0.0 and fraction < .42
 	product.visible = fraction >= .59 and fraction <= 1.0
@@ -119,7 +129,7 @@ func show_cycle(kind: String, fraction: float) -> void:
 		# One cut leaves the queue for the current cooking cycle. The remaining
 		# paid cuts stay visibly stacked in the separate raw bin.
 		var waiting: int = world.inventory.settlement.hoppers.meat
-		set_raw_stock(maxi(0, waiting - (1 if fraction >= 0. else 0)))
+		set_raw_stock(maxi(0, waiting - (1 if fraction >= 0.0 and not fish_recipe else 0)))
 	if fraction < 0.0:
 		return
 	if kind == "meat":

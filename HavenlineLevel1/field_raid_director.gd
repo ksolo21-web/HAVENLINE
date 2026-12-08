@@ -17,7 +17,7 @@ const MAX_HP := {
 }
 const PHASES := ["quiet", "warning", "attack"]
 const CONSUMED_KINDS := ["wood", "stone", "metal"]
-const ENTRANCES := ["gate-south", "gate-east", "fence-east-north", "fence-east-south"]
+const ENTRANCES := ["gate-south", "gate-east", "fence-east-north", "fence-east-south", "fence-north"]
 
 var phase := "quiet"
 var seconds_left := FIRST_WARNING_AFTER

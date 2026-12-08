@@ -120,6 +120,8 @@ func survey(paths: Dictionary) -> void :
 				carriage_index[key].append([p, direction(b - a).z])
 
 func _pier_width(at: Vector3, tangent: Vector3) -> float:
+	# Leave the raised pedestrian span open between the supported ramps.
+	if at.y >= Fittings.WALK_UNDER_RAIL_Y: return 0.0
 	var key: = Vector2i(floori(at.x / 0.65), floori(at.z / 0.65))
 	var wide: = 1.0
 	for x in range(-1, 2):

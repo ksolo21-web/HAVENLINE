@@ -67,6 +67,14 @@ func _service(id: String, fallback: Vector3) -> Vector3:
 	var aisles = _aisles()
 	return aisles.services.get(id, fallback) if aisles else fallback
 
+func _gate_name(gate: Node3D) -> String:
+	return {"gate-south": "South gate", "gate-east": "East gate",
+		"gate-west-civilian": "Civilian gate"}.get(gate.get("gate_id"), "Camp gate")
+
+func _gate_outward(gate: Node3D) -> Vector3:
+	var direction := gate.global_basis.z
+	return -direction if world.field_env.is_inside_camp(gate.global_position + direction) else direction
+
 func _camp() -> void :
 	var env = world.field_env
 	var book = world.inventory
@@ -77,12 +85,11 @@ func _camp() -> void :
 		_put("offer:" + Progress.HEARTH, "Hearth plot", "Build", env.buy_anchor.global_position)
 	for i in world.gates.size():
 		var gate = world.gates[i]
-		if env.perimeter_stage > 0:
-			var outward: = Vector3.BACK if i == 0 else Vector3.RIGHT
-			var at: Vector3 = gate.global_position
-			var approach: = at + outward * 1.35
-			if env.is_inside_camp(feet()): approach = at - outward * 1.35
-			_put("gate:%d" % i, ["South gate", "East gate"][i], "Camp", at, "" if gate.active or gate.breached else "Locked", approach)
+		if env.perimeter_stage <= 0 or not (gate.active or gate.breached): continue
+		var at: Vector3 = gate.global_position
+		var outward := _gate_outward(gate)
+		var approach := at + outward * (1.35 if not env.is_inside_camp(feet()) else -1.35)
+		_put("gate:%d" % i, _gate_name(gate), "Camp", at, "", approach)
 	if world.camp_active:
 		_put("store", "Storehouse" if world.depot.house.tier > 0 else "Storehouse plot", "Camp", 
 			world.depot.house.global_position, "" if world.depot.house.tier > 0 else "Locked", _service("store", world.depot.apron.global_position))
@@ -228,7 +235,7 @@ func _path(from: Vector3, to: Vector3) -> Dictionary:
 		var gate = world.gates[i]
 		if not gate.active and not gate.breached: continue
 		var at: Vector3 = gate.global_position
-		var direction: = Vector3.BACK if i == 0 else Vector3.RIGHT
+		var direction := _gate_outward(gate)
 		var inside: = at - direction * 1.15
 		var outside: = at + direction * 1.3
 		var outside_route: = _outside(outside, to) if in_camp else _outside(from, outside)
@@ -239,7 +246,7 @@ func _path(from: Vector3, to: Vector3) -> Dictionary:
 		var staging: = inside if in_camp else outside
 		var across: = outside if in_camp else inside
 		var near: = from.distance_to(staging) < 0.85
-		var gate_name: String = ["South gate", "East gate"][i]
+		var gate_name := _gate_name(gate)
 		if near and _safe_segment(from, across): first = across
 		var length: = from.distance_to(staging) + staging.distance_to(across) + across.distance_to(to)
 		if best.is_empty() or length < best.distance:
