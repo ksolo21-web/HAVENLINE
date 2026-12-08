@@ -5,6 +5,8 @@ const Wolf = preload("res://field_enemy.gd")
 const Clock = preload("res://field_raid_director.gd")
 const Sites = preload("res://field_raid_sites.gd")
 const Pressure = preload("res://field_camp_pressure.gd")
+const Pilfer = preload("res://field_pilfer.gd")
+const Progress = preload("res://field_progression.gd")
 const WAVE_LIMIT := 3
 ## Spec §2 surge unit cap is 4 × max_alive (32 at L50). Saves may restore that many.
 const PRESSURE_LIVE_CAP := 32
@@ -25,6 +27,8 @@ var clock := Clock.new()
 var sites := Sites.new()
 ## Spec §2 continuous scheduler. Replaces the legacy timed wave as the spawn source.
 var pressure := Pressure.new()
+## Spec §2a. Camp-seconds until another successful theft is allowed.
+var pilfer_cooldown := 0.0
 var checkpoint_in := 15.
 var sync_paid_layout := false
 
@@ -213,6 +217,7 @@ func _apply_phase(step: Dictionary) -> void:
 		clock.phase = "quiet"
 		clock.seconds_left = pressure.hold_s
 		clock.entrance = ""
+		clock.breaches_during_attack = false
 		world._event("raid_repelled", world.actor.position, "victory")
 		world._checkpoint_lifecycle()
 
@@ -246,15 +251,150 @@ func _retired(wolf: Wolf, delta: float) -> bool:
 	wolf.gate_away = 0.0
 	return false
 
+func _reserve_bill() -> Dictionary:
+	var next_id := Progress.next_build(world.inventory)
+	if next_id.is_empty():
+		return {}
+	return world.inventory.remaining(next_id)
+
+func _resolve_pilfer(wolf: Wolf) -> void:
+	# Spec §2a. A foiled grab still runs off with an empty sack.
+	var bill := _reserve_bill()
+	var stored: Dictionary = world.inventory.stored
+	var plan := Pilfer.choose(int(world.inventory.settlement.level), int(stored.get("wood", 0)), int(stored.get("stone", 0)),
+		int(bill.get("wood", 0)), int(bill.get("stone", 0)), pilfer_cooldown, Progress.house_tier(world.inventory))
+	if plan.foiled:
+		wolf.loot_kind = ""
+		wolf.loot_amount = 0
+		wolf.finish_grab(false)
+		return
+	var kind := String(plan.kind)
+	var amount := int(plan.amount)
+	stored[kind] = maxi(0, int(stored.get(kind, 0)) - amount)
+	wolf.loot_kind = kind
+	wolf.loot_amount = amount
+	wolf.finish_grab(true)
+	pilfer_cooldown = Pilfer.COOLDOWN_S
+	if world.has_method("_combat_number"):
+		world._combat_number(wolf.global_position + Vector3.UP * 2.0, "−%d %s" % [amount, kind], Color("#ffbc7c"))
+
+func _refund_pilfer(wolf: Wolf) -> void:
+	if wolf.loot_amount <= 0 or not wolf.loot_kind in Pilfer.KINDS:
+		return
+	var kind := wolf.loot_kind
+	var amount := wolf.loot_amount
+	var stored: Dictionary = world.inventory.stored
+	stored[kind] = int(stored.get(kind, 0)) + amount
+	wolf.loot_kind = ""
+	wolf.loot_amount = 0
+	if world.has_method("_combat_number"):
+		world._combat_number(wolf.global_position + Vector3.UP * 2.0, "+%d %s recovered" % [amount, kind], Color("#83f4b1"))
+
+func _step_pilfer(wolf: Wolf, delta: float) -> bool:
+	if wolf.pressure_type != "pilferer":
+		return false
+	if wolf.state == "grab":
+		wolf.timer = maxf(0.0, wolf.timer - delta)
+		if wolf.timer <= 0.0:
+			_resolve_pilfer(wolf)
+		return true
+	if wolf.state == "flee":
+		var door := _door(wolf)
+		if wolf.loot_amount > 0 and is_instance_valid(door) and wolf.global_position.distance_to(door.global_position) >= Pilfer.LOST_M:
+			# Spec §2a: 28 m out and the sack is gone.
+			wolf.loot_kind = ""
+			wolf.loot_amount = 0
+			wolf.set_loot_loaded(false)
+			encounters._remove(wolf)
+			return true
+		var course := wolf.home - wolf.global_position
+		course.y = 0.0
+		var step := wolf.chase_speed() * Pilfer.FLEE_SCALE * delta
+		if course.length() <= maxf(step, 0.2):
+			wolf.global_position = Vector3(wolf.home.x, wolf.global_position.y, wolf.home.z)
+		elif course.length_squared() > 0.0001:
+			wolf.global_position += course.normalized() * step
+			wolf.look_at(wolf.global_position + course, Vector3.UP)
+		if wolf.animator:
+			wolf.animator.speed_scale = Pilfer.FLEE_SCALE
+			if wolf.animator.current_animation != "Run":
+				wolf.animator.play("Run")
+		return true
+	var door := _door(wolf)
+	if is_instance_valid(door) and wolf.state in ["stalk", "guard"] and wolf.global_position.distance_to(door.global_position) <= 2.4:
+		if wolf.animator and wolf.animator.has_animation("Grab"):
+			wolf.grab_loot()
+			return true
+	return false
+
+## Used by the World 1 frame profile. Steps the live scheduler until one pressure
+## enemy actually exists. The caller has already moved the player off the spawn ring.
+func drive_profile_spawn() -> bool:
+	if not world.inventory.has_method("complete") or not world.inventory.complete("watchtower"):
+		return false
+	if not pressure.armed:
+		pressure.rng.seed = encounters.rng.seed
+		advance(0.25)
+	if not pressure.armed or _pressure_targets().is_empty():
+		return false
+	var before := 0
+	for enemy in world.enemies:
+		if enemy.raid_member and enemy.hp > 0 and not enemy.pressure_type.is_empty():
+			before += 1
+	pressure.hold_s = 0.0
+	pressure.surge_pending = false
+	pressure.group_s = 0.0
+	pressure.group = {}
+	for _tick in 80:
+		advance(0.25)
+		var live := 0
+		for enemy in world.enemies:
+			if enemy.raid_member and enemy.hp > 0 and not enemy.pressure_type.is_empty():
+				live += 1
+		if live > before:
+			return true
+	return false
+
+func pilfer_flight_rows() -> Array:
+	var rows := []
+	for wolf in world.enemies:
+		if wolf.pressure_type != "pilferer" or wolf.hp <= 0:
+			continue
+		rows.append([wolf.spawn_id, wolf.hp, wolf.position.x, wolf.position.z, wolf.home.x, wolf.home.z, wolf.loot_kind, wolf.loot_amount, wolf.state])
+	return rows
+
+func restore_pilfer(cooldown: float, rows: Array) -> void:
+	pilfer_cooldown = cooldown
+	for row in rows:
+		var at := Vector3(float(row[2]), 0.0, float(row[3]))
+		var home := Vector3(float(row[4]), 0.0, float(row[5]))
+		encounters.serial = maxi(encounters.serial, int(row[0]))
+		var wolf: Wolf = encounters._add(at, false, int(row[0]), home, true, "pilferer")
+		wolf.hp = int(row[1])
+		wolf.loot_kind = String(row[6]) if String(row[6]) in Pilfer.KINDS else ""
+		wolf.loot_amount = int(row[7]) if wolf.loot_kind != "" else 0
+		wolf.set_loot_loaded(wolf.loot_amount > 0)
+		var mode := String(row[8])
+		if mode == "grab" and wolf.animator and wolf.animator.has_animation("Grab"):
+			wolf.grab_loot()
+		elif mode == "flee":
+			wolf.finish_grab(wolf.loot_amount > 0)
+		wolf._refresh_health()
+
 func _advance_members(delta: float) -> bool:
 	var danger := false
 	for wolf in world.enemies.duplicate():
 		if not wolf.raid_member:
 			continue
 		if wolf.hp <= 0:
+			if wolf.pressure_type == "pilferer":
+				_refund_pilfer(wolf)
 			wolf.advance(delta)
 			if not wolf.visible:
 				encounters._remove(wolf)
+			continue
+		if wolf.pressure_type == "pilferer" and _step_pilfer(wolf, delta):
+			danger = true
 			continue
 		if _retired(wolf, delta):
 			encounters._remove(wolf)
@@ -282,6 +422,7 @@ func advance(delta: float) -> bool:
 		tower_built = bool(world.inventory.complete("watchtower"))
 	# Spec §2: pressure runs continuously once the L2 watchtower is built.
 	if tower_built:
+		pilfer_cooldown = maxf(0.0, pilfer_cooldown - delta)
 		# Spec §1 R3: a paused tree does not advance the scheduler.
 		pressure.session_open = world.get_tree() == null or not world.get_tree().paused
 		if not pressure.armed:

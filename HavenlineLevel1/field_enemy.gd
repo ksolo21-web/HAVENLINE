@@ -120,6 +120,10 @@ var sack_empty: Node3D
 var sack_loaded: Node3D
 var carrying_loot := false
 var gate_away := 0.0
+## Spec §2a. Kept apart from the sack mesh so a death pose can hide the sack
+## and the raid loop can still refund the units.
+var loot_kind := ""
+var loot_amount := 0
 
 func _native_pressure_body() -> bool:
 	return _pressure_kind.has("model_scale")
