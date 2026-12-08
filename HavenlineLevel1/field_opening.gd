@@ -1442,6 +1442,18 @@ func _capture_save() -> Dictionary:
 		if ordinal == 3: state.world[FieldTutorial.FINISHED_KEY] = true
 	return {"costs": inventory.configured_costs.duplicate(true), "state": state}
 
+func _retry_save() -> void:
+	if not persist_blocked: return
+	var retry_store := FieldSave.new()
+	if not retry_store.configure(OS.get_cmdline_user_args()):
+		return
+	var verified := Inventory.new()
+	if not verified.configure(inventory.configured_costs): return
+	var result := retry_store.load_into(verified)
+	if result != OK and result != ERR_FILE_NOT_FOUND: return
+	if retry_store.write_access_available():
+		super()
+
 func _save_outcome(outcome: Dictionary) -> void :
 	if outcome.is_empty(): return
 	var result: int = outcome.result
@@ -1911,6 +1923,8 @@ func _refresh_hud_field(danger: bool) -> void :
 		if not special.is_empty(): hint = special
 		if not camp_active and inventory.world_transform.perimeter_stage() == 1:
 			hint = "Raising the hearth…"
+	if persist_blocked and not opening_hud.objective_message.is_empty():
+		hint = opening_hud.objective_message
 	var attacking: = danger and enemies.any( func(wolf):
 		return is_instance_valid(wolf) and wolf.hp > 0 and wolf.aim_role == "player" and wolf.state in ["windup", "lunge"])
 	opening_hud.set_threat(danger and not persist_blocked and reset_time <= 0, attacking)

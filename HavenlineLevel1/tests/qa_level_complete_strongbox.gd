@@ -83,11 +83,14 @@ func run() -> void:
 		check(hud.chapter_detail.text == "Camp  ·  Level %d" % level, "HUD reports level %d" % level)
 	hud.field_status(world.inventory.carried, "Return to the hearth.")
 	var original: String = hud.objective_message
-	hud.set_save_error("Field save directory unavailable.")
+	world.persist_blocked = true
+	world.persist_error = "Field save directory unavailable."
+	world._refresh_hud_field(false)
 	check(hud.save_banner.visible and hud.save_retry.visible and hud.save_retry.text == "Retry",
 		"Save errors expose the separate Retry control")
 	check(hud.objective_message == original, "Save errors leave the objective text intact")
-	hud.set_save_error("")
+	world.persist_blocked = false
+	world._refresh_hud_field(false)
 	check(not hud.save_banner.visible, "Recovered saves hide the banner")
 	print("STRONGBOX checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)
