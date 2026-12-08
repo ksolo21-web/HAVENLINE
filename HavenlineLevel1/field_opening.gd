@@ -1,4 +1,4 @@
-extends "res://orbit_opening.gd"
+extends "res://field_orbit_scene.gd"
 
 const Progress = preload("res://field_progression.gd")
 const OfferFloor = preload("res://field_offer_floor.gd")
@@ -264,10 +264,6 @@ func _slide_field_actor() -> void:
 				if not existing.has(bank): actor.remove_collision_exception_with(bank)
 			return
 	actor.move_and_slide()
-
-func install_opening_hearth_visual(_vessel_root: Node3D) -> void :
-
-	pass
 
 const CAPTURE_FLAG := "--l1-capture"
 
@@ -1102,6 +1098,18 @@ func step_technical_gates(dt: float) -> void :
 		if is_instance_valid(owl) and owl.gate_request == gate: bird = owl.global_position
 		var side_feet := bystanders
 		if gate.gate_id == "gate-west-civilian":
+			# Customers follow the analytic leaf sweep. Keep the same solid
+			# geometry during queue-only swings, and publish platform motion
+			# whenever a physics-driven actor is near the opening.
+			const CONTACT_RADIUS_SQUARED := 16.0
+			var center: Vector3 = gate.global_position
+			var physical_near := center.distance_squared_to(actor.global_position) <= CONTACT_RADIUS_SQUARED
+			physical_near = physical_near or center.distance_squared_to(helper) <= CONTACT_RADIUS_SQUARED
+			if is_instance_valid(snow_truck.body) and snow_truck.body.collision_layer != 0:
+				physical_near = physical_near or center.distance_squared_to(snow_truck.body.global_position) <= CONTACT_RADIUS_SQUARED
+			for feet: Vector4 in bystanders:
+				physical_near = physical_near or center.distance_squared_to(Vector3(feet.x,feet.y,feet.z)) <= CONTACT_RADIUS_SQUARED
+			gate.set_passive_leaf_motion(not physical_near)
 			side_feet = counter.gate_visitors()
 			if not side_feet.is_empty():
 				var guest: Vector4 = side_feet[0]
@@ -1431,10 +1439,13 @@ func _capture_save() -> Dictionary:
 		var tutorial_finished: bool = inventory.world_state.get(FieldTutorial.FINISHED_KEY, false) == true
 		var seen: Dictionary = inventory.world_state.get("level_complete_seen", {})
 		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
+		var pending_key: String = settlement_loop.completion.PENDING_REWARDS
+		var pending_rewards: Variant = inventory.world_state.get(pending_key, {})
 		inventory.world_state = lifecycle.snapshot()
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
+		if pending_rewards is Dictionary and not pending_rewards.is_empty(): inventory.world_state[pending_key] = pending_rewards
 	var state := inventory.snapshot().duplicate(true)
 	if settlement_loop and settlement_loop.completion.save_level > 0:
 		var ordinal: int = settlement_loop.completion.save_level
@@ -1997,7 +2008,7 @@ func _rebuild_campaign_pads() -> void:
 		settlement_loop.completion.layout_changed()
 
 func campaign_stage(ordinal: int) -> Dictionary:
-	var stage := {"ordinal": ordinal, "root": Node3D.new(), "ids": [], "marks": {}, "assets": {}}
+	var stage := {"ordinal": ordinal, "root": Node3D.new(), "ids": [], "marks": {}, "pieces": {}, "waiting": {}, "assets": {}}
 	stage.root.name = "PreparedCampaign"
 	stage.root.hide()
 	field_env.add_child(stage.root)
@@ -2013,12 +2024,19 @@ func _stage_campaign_pad(stage: Dictionary, id: String) -> bool:
 	stage.root.add_child(mark)
 	var row := Progress.Levels.offer_definition(id)
 	mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
+	var offer: Dictionary = CampCatalog.plan(stage.ordinal).projects[row.id]
+	var at := CampCatalog.point(offer.xz)
+	if not inventory.complete(id): at = _campaign_payment_position(at)
+	mark.position = Vector3(at.x, 0.0, at.y)
+	mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
+	if inventory.complete(id) and not showing_plot and pending_plot_extent == 0:
+		stage.pieces[id] = _make_campaign_piece(id, mark, stage.waiting, stage.assets)
 	stage.marks[id] = mark
 	return true
 
 func publish_campaign_stage(stage: Dictionary) -> void:
 	campaign_layout_level = stage.ordinal
-	campaign_art_waiting.clear()
+	campaign_art_waiting = stage.waiting
 	for id: String in campaign_pending:
 		if not offer_floors.has(id): continue
 		carry.receivers.erase(id)
@@ -2028,19 +2046,15 @@ func publish_campaign_stage(stage: Dictionary) -> void:
 		old.hide()
 		old.queue_free()
 	_sync_core_pads()
-	var projects: Dictionary = CampCatalog.plan(campaign_layout_level).projects
 	for id: String in stage.marks:
-		var offer: Dictionary = projects[Progress.Levels.offer_definition(id).id]
-		var at := CampCatalog.point(offer.xz)
-		if not inventory.complete(id): at = _campaign_payment_position(at)
 		var mark: Node3D = stage.marks[id]
 		mark.reparent(field_env, false)
-		mark.position = Vector3(at.x, 0.0, at.y)
-		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		offer_floors[id] = mark
 		carry.define_receiver(id, mark)
 		mark.set_due(inventory, id, inventory.offer_open(id))
-		if inventory.complete(id) and not showing_plot and pending_plot_extent == 0: _present_paid_project(id, stage.assets)
+		if stage.pieces.has(id):
+			campaign_pieces[id] = stage.pieces[id]
+			mark.show()
 	stage.root.queue_free()
 
 func _present_paid_project(id: String, prepared := {}) -> void:

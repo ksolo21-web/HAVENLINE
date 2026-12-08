@@ -474,6 +474,7 @@ func serve(order: int) -> bool:
 
 func enter_next_level() -> bool:
 	if not _simulation_active() or not ready(): return false
+	check_completion()
 	return completion.press()
 
 func next_journal(ordinal: int) -> Dictionary:

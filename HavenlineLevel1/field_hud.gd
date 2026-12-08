@@ -1,4 +1,4 @@
-extends "res://orbit_hud.gd"
+extends "res://field_orbit_hud.gd"
 
 signal layout_finished
 

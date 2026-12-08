@@ -57,6 +57,7 @@ var wall_revision: = 0
 var palisades: MultiMeshInstance3D
 var palisade_root: Node3D
 var palisade_chunks: Array[MultiMeshInstance3D] = []
+var palisade_shadow_chunks: Array[MultiMeshInstance3D] = []
 # Each authored panel remains indexed by row for reveal/breach updates.
 var panel_draw_slots: Array[Vector2i] = []
 const PALISADE_CHUNK_METRES := 5.2
@@ -169,9 +170,6 @@ func install(host: Node3D) -> void :
 	locked_plots = Node3D.new()
 	locked_plots.name = "LockedExpansionPlots"
 	add_child(locked_plots)
-	world.camp_built.get_node("CampOnlySurface").hide()
-	for child in world.camp_built.get_children():
-		if "technical-marker" in str(child.name): child.hide()
 	install_walls()
 	install_hearth()
 	install_woods.call_deferred()
@@ -210,6 +208,7 @@ func donor_mesh(source: Mesh) -> MeshInstance3D:
 
 # A panel keeps its authored four surface colors in a single MultiMesh draw.
 static var batched_panel: ArrayMesh
+static var panel_shadow: ArrayMesh
 
 func _batched_panel_mesh() -> ArrayMesh:
 	if batched_panel: return batched_panel
@@ -260,6 +259,14 @@ func _batched_panel_mesh() -> ArrayMesh:
 	imported.add_surface(Mesh.PRIMITIVE_TRIANGLES, out, [], {}, material)
 	imported.generate_lods(25.0, 60.0, [])
 	batched_panel = imported.get_mesh()
+	# The visible mesh keeps all donor triangles. A simplified donor
+	# silhouette casts the shadow from the same regional transforms.
+	var shadow_arrays := out.duplicate()
+	var last_lod := imported.get_surface_lod_count(0) - 1
+	if last_lod >= 0:
+		shadow_arrays[Mesh.ARRAY_INDEX] = imported.get_surface_lod_indices(0, last_lod)
+	panel_shadow = ArrayMesh.new()
+	panel_shadow.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, shadow_arrays)
 	return batched_panel
 
 func _make_palisade_chunk() -> MultiMeshInstance3D:
@@ -268,8 +275,17 @@ func _make_palisade_chunk() -> MultiMeshInstance3D:
 	instances.transform_format = MultiMesh.TRANSFORM_3D
 	instances.mesh = _batched_panel_mesh()
 	chunk.multimesh = instances
+	chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	palisade_root.add_child(chunk)
 	palisade_chunks.append(chunk)
+	var shadow := MultiMeshInstance3D.new()
+	var shadow_instances := MultiMesh.new()
+	shadow_instances.transform_format = MultiMesh.TRANSFORM_3D
+	shadow_instances.mesh = panel_shadow
+	shadow.multimesh = shadow_instances
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	chunk.add_child(shadow)
+	palisade_shadow_chunks.append(shadow)
 	return chunk
 
 
@@ -278,12 +294,6 @@ func install_walls() -> void :
 	palisade_root.name = "SnowboundPalisades"
 	world.camp_built.add_child(palisade_root)
 	palisades = _make_palisade_chunk()
-	for i in world.layout.walls_xz.size():
-		var old: StaticBody3D = world.camp_colliders.pop_front()
-		old.collision_layer = 0
-		old.collision_mask = 0
-		old.hide()
-		old.queue_free()
 	var civilian := preload("res://technical_gate.gd").new()
 	world.camp_built.add_child(civilian)
 	civilian.rotation.y = -PI * 0.5
@@ -293,8 +303,6 @@ func install_walls() -> void :
 		gate.hinge_moved.connect( func(_angle: float): wall_revision += 1)
 		for i in 2:
 			var leaf: AnimatableBody3D = gate._leaf_bodies[i]
-			for child in leaf.get_children():
-				if child is MeshInstance3D: child.hide()
 			var vis: = donor_mesh(DOOR)
 			leaf.add_child(vis)
 			gate_art.append(vis)
@@ -367,6 +375,7 @@ func set_wall_breached(index: int, broken: bool) -> void:
 		var transform := palisade_transforms[panel_index]
 		transform.origin.y = -16.0 if broken else 0.0
 		palisade_chunks[draw_slot.x].multimesh.set_instance_transform(draw_slot.y, transform)
+		palisade_shadow_chunks[draw_slot.x].multimesh.set_instance_transform(draw_slot.y, transform)
 
 
 func travel_clear(from: Vector3, to: Vector3, radius: = 0.0) -> bool:
@@ -639,12 +648,16 @@ func _refresh_palisade_chunks() -> void:
 	for i in indices.size():
 		var chunk := palisade_chunks[i] if i < palisade_chunks.size() else _make_palisade_chunk()
 		var row := indices[i]
+		var shadow := palisade_shadow_chunks[i].multimesh
 		chunk.multimesh.instance_count = row.size()
+		shadow.instance_count = row.size()
 		for j in row.size():
 			chunk.multimesh.set_instance_transform(j, palisade_transforms[row[j]])
+			shadow.set_instance_transform(j, palisade_transforms[row[j]])
 		chunk.show()
 	for i in range(indices.size(), palisade_chunks.size()):
 		palisade_chunks[i].multimesh.instance_count = 0
+		palisade_shadow_chunks[i].multimesh.instance_count = 0
 		palisade_chunks[i].hide()
 
 func _floor_mesh(outlines: Array[PackedVector2Array]) -> ArrayMesh:
@@ -783,7 +796,7 @@ func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 
 
 func install_hearth() -> void :
-	var base: Node3D = world.camp_built.get_node("CenteredHearth_StudioTrialOnly")
+	var base: Node3D = world.camp_built.get_node("CenteredHearth")
 	for child in base.get_children():
 		if not child is StaticBody3D: child.hide()
 	const HEARTH_SCALE: = 0.76

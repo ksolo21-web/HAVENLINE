@@ -152,7 +152,12 @@ func run() -> void:
 		quit(1 if checks.values().has(false) else 0)
 		return
 	check("Actual game fresh save",not game.persist_blocked and game.inventory.build_order.is_empty())
-	check("Fresh court has physical snow and no paid camp floor",game.get_node("SnowGround_NoPaintedPaths") is StaticBody3D and not game.camp_built.visible and game.camp_built.get_node("CampOnlySurface").find_children("*","CollisionObject3D",true,false).is_empty())
+	var floor := game.camp_built.get_node_or_null("AuthoredCampFloor") as MeshInstance3D
+	check("Fresh court has physical snow and no paid camp floor",
+		game.get_node("SnowGround_NoPaintedPaths") is StaticBody3D and not game.camp_built.visible
+		and floor != null and not floor.is_visible_in_tree()
+		and floor.find_children("*","CollisionObject3D",true,false).is_empty()
+		and not game.camp_built.has_node("CampOnlySurface"))
 	check_loose_wood()
 	for kind in ["wood","stone","meat"]:
 		var budget := 3

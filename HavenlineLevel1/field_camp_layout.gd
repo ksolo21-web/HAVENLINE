@@ -44,6 +44,8 @@ var graph_walls: Array[Dictionary] = []
 var graph := AStar2D.new()
 var route_radius := -1.
 var route_stage := -1
+var route_gates := -1
+var route_graphs := {}
 var route_revision := 0
 var access_cache := {}
 
@@ -181,19 +183,39 @@ func service_areas(id:String, at:Vector2) -> Array[Rect2]:
 		"north_counter":
 			result.append(Rect2(at+Vector2(-.70,.955),Vector2(1.40,1.03)))
 		"storage_wood":
-			var delta := at-xz(world.depot.LOCAL_SITE)
 			for mark in [world.depot.apron,world.depot.upgrade_mark]:
 				if mark==world.depot.upgrade_mark and Rules.next_storage(world.inventory).is_empty(): continue
-				var p:Vector2 = xz(mark.position)
-				result.append(_plot_rect(mark,delta+p))
+				var center := at + xz(_warehouse_service_offset(at, mark == world.depot.upgrade_mark))
+				if at.is_equal_approx(original[id]):
+					result.append(_plot_rect(mark,center))
+				else:
+					# The moved loading point needs a clear standing area.
+					# The painted pad extends beyond the input surface.
+					var radius := float(world.layout.actor_radius) + .12
+					result.append(Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0))
 	return result
+
+func _warehouse_service_offset(at: Vector2, upgrade: bool) -> Vector3:
+	var depot = world.depot
+	var base: Vector3 = depot.upgrade_anchor() if upgrade else depot.LOCAL_APRON
+	var offset: Vector3 = base - depot.LOCAL_SITE
+	if world.field_env.camp_layout_level == 1:
+		offset -= depot.STARTER_SHELL_OFFSET
+		if not at.is_equal_approx(original[Rules.STORAGE[0]]):
+			# The catalog reserves a full default delivery yard. At a
+			# relocated house, serve the door and its adjacent wall instead
+			# of extending both receivers into the gate approach.
+			offset.z = 1.10 if upgrade else 1.76
+			if upgrade and at.x < original[Rules.STORAGE[0]].x - .25:
+				offset.x = -offset.x
+	return offset
 
 func _plot_rect(mark:Node3D, at:Vector2) -> Rect2:
 	var edges: MeshInstance3D = mark.get_node("Brackets")
 	var box := Transform3D(mark.global_basis * edges.transform.basis,Vector3.ZERO) * edges.get_aabb()
 	return Rect2(at+Vector2(box.position.x,box.position.z),Vector2(box.size.x,box.size.z))
 
-func _fixed_clearance(counter_at := Vector2.INF) -> Array[Rect2]:
+func _fixed_clearance(counter_at := Vector2.INF, moving := "") -> Array[Rect2]:
 	var gate_z: float = world.field_env.south_gate_z()
 	var gap := float(Catalog.data.door_clear) * 0.5
 	var list: Array[Rect2] = [
@@ -204,6 +226,7 @@ func _fixed_clearance(counter_at := Vector2.INF) -> Array[Rect2]:
 		list.append(world.snow_truck.garage_footprint(world.field_env.south_gate_z()))
 	for id:String in world.offer_floors:
 		if id in [Rules.GARAGE,Rules.TRUCK] or world.inventory.complete(id): continue
+		if moving == Rules.STORAGE[0] and id in Rules.STORAGE: continue
 		var plot:Node3D = world.offer_floors[id]
 		list.append(_plot_rect(plot,xz(plot.global_position)))
 	return list
@@ -362,7 +385,7 @@ func reason(id:String, at:Vector2, proposed:Dictionary = {}, people:=true) -> St
 			if _intersects(their_body,other==Rules.HEARTH,use,.08): return "lane"
 		for other_use:Rect2 in service_areas(other,other_at):
 			if _intersects(body,id==Rules.HEARTH,other_use,.08): return "lane"
-	for blocked:Rect2 in _fixed_clearance(counter_at):
+	for blocked:Rect2 in _fixed_clearance(counter_at, id):
 		if id == COUNTER and blocked == counter_lane:
 			# The two surfaces abut; customer and service clearance remain separate.
 			if body.intersects(blocked.grow(-.005)): return "customer_lane"
@@ -420,6 +443,7 @@ func _can_reach_working_sides(moving:String, at:Vector2, proposed:Dictionary) ->
 	var open_pads: Array[Node3D] = []
 	for offer:String in world.offer_floors:
 		if offer in [Rules.GARAGE,Rules.TRUCK]: continue
+		if moving == Rules.STORAGE[0] and offer in Rules.STORAGE: continue
 		var mark: Node3D = world.offer_floors[offer]
 		var pad := xz(mark.global_position)
 		# A concave pocket can fall in the AABB while being outside the
@@ -483,9 +507,9 @@ func _apply(id:String, at:Vector2) -> void:
 		"storage_wood":
 			var depot = world.depot
 			depot.position = on_ground(at - xz(depot.LOCAL_SITE))
-			var offset: Vector3 = depot.STARTER_SHELL_OFFSET if world.field_env.camp_layout_level == 1 else Vector3.ZERO
-			depot.apron.position = depot.LOCAL_APRON - offset + Vector3.UP * depot.apron.position.y
-			depot.upgrade_mark.position = depot.upgrade_anchor() - offset + Vector3.UP * depot.upgrade_mark.position.y
+			depot.apron.position = depot.LOCAL_SITE + _warehouse_service_offset(at, false) + Vector3.UP * depot.apron.position.y
+			depot.upgrade_mark.position = depot.LOCAL_SITE + _warehouse_service_offset(at, true) + Vector3.UP * depot.upgrade_mark.position.y
+			world.Reach.forget(depot.upgrade_mark)
 		"camp_cooker": world.lakeshore.move_cooker(on_ground(at))
 		"north_counter": world.counter.move_to_civilian_lane(at)
 		_: node.global_position = Vector3(at.x,node.global_position.y,at.y)
@@ -567,6 +591,7 @@ func obstacles() -> Array[Rect2]:
 func _invalidate_routes() -> void:
 	route_revision += 1
 	access_cache.clear()
+	route_graphs.clear()
 	route_radius = -1.
 
 static func corners(rect:Rect2) -> PackedVector2Array:
@@ -607,11 +632,10 @@ func _clear(a:Vector2,b:Vector2) -> bool:
 	return _open_leaves_clear(a, b)
 
 func _prepare_graph(radius:float) -> void:
-	graph.clear()
-	graph_rects.clear()
-	graph_walls.clear()
+	graph = AStar2D.new()
+	graph_rects = []
+	graph_walls = []
 	route_radius = radius
-	route_stage = world.inventory.build_order.size()
 	var fence: PackedVector2Array = world.field_env.camp_fence
 	var floor := bounds().grow(-.07-radius)
 	for solid in obstacles(): graph_rects.append(solid.grow(radius+.05))
@@ -652,7 +676,29 @@ func walking_path(from:Vector3, to:Vector3, radius:=.26) -> PackedVector2Array:
 	var a := xz(from)
 	var b := xz(to)
 	if not world or not world.camp_active or not bounds().grow(.55).has_point(a) or not bounds().grow(.55).has_point(b):return PackedVector2Array([a,b])
-	if radius!=route_radius or route_stage!=world.inventory.build_order.size(): _prepare_graph(radius)
+	var gate_mask := 0
+	for index in world.gates.size():
+		var gate = world.gates[index]
+		if gate.active and not gate.breached: gate_mask |= 1 << index
+	var stage: int = world.inventory.build_order.size()
+	if stage != route_stage or gate_mask != route_gates:
+		route_graphs.clear()
+		route_radius = -1.0
+		route_stage = stage
+		route_gates = gate_mask
+	if radius != route_radius:
+		if route_graphs.has(radius):
+			var cached: Array = route_graphs[radius]
+			graph = cached[0]
+			graph_rects = cached[1]
+			graph_walls = cached[2]
+			route_radius = radius
+		else:
+			# Players and workers query the same floor with different capsule
+			# sizes. Keep their exact visibility graphs until the floor changes.
+			if route_graphs.size() >= 4: route_graphs.clear()
+			_prepare_graph(radius)
+			route_graphs[radius] = [graph,graph_rects,graph_walls]
 	if _clear(a,b):return PackedVector2Array([a,b])
 	var start := graph.get_available_point_id()
 	graph.add_point(start,a)
@@ -737,7 +783,7 @@ func close() -> void:
 	world.clear_touch()
 	overlay.sync()
 
-func select(at:Vector2) -> bool:
+func building_at_screen(at: Vector2) -> String:
 	var ray := map_camera.project_ray_origin(at)
 	var dir := map_camera.project_ray_normal(at)
 	var picked := ""
@@ -750,6 +796,10 @@ func select(at:Vector2) -> bool:
 		if hit!=null and ray.distance_squared_to(hit)<nearest:
 			picked = id
 			nearest = ray.distance_squared_to(hit)
+	return picked
+
+func select(at: Vector2) -> bool:
+	var picked := building_at_screen(at)
 	if picked.is_empty(): return false
 	chosen = picked
 	_prepare_ghost()

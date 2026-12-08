@@ -2,7 +2,6 @@ extends Node3D
 ## One independent, conservative double-leaf technical gate; never grants progress.
 signal hinge_moved(radians: float)
 
-const LEAF_ART := preload("res://assets/field_camp/opening_gate_leaf.obj")
 const HALF_SPAN := 1.20
 const LEAF_LENGTH := 1.18
 const LEAF_DEPTH := 0.14
@@ -23,11 +22,12 @@ var breached := false
 var target_open := false
 var angle := 0.0
 var holding_for_occupancy := false
+var _passive_leaf_motion := false
 var exterior_return_depth := 0.0
 var _leaf_bodies: Array[AnimatableBody3D] = []
 var _pivots: Array[Node3D] = []
 
-func build(id: String, clear_span := 2.0 * HALF_SPAN) -> void:
+func build(id: String, clear_span := 2.0 * HALF_SPAN, preview_leaf: Mesh = null) -> void:
 	half_span = clear_span * 0.5
 	leaf_length = half_span - (HALF_SPAN - LEAF_LENGTH)
 	gate_id = id
@@ -50,11 +50,13 @@ func build(id: String, clear_span := 2.0 * HALF_SPAN) -> void:
 		box.size = Vector3(leaf_length, LEAF_HEIGHT, LEAF_DEPTH)
 		shape.shape = box
 		body.add_child(shape)
-		var mesh := MeshInstance3D.new()
-		mesh.mesh = LEAF_ART
-		mesh.scale = box.size/LEAF_ART.get_aabb().size
-		mesh.position = -LEAF_ART.get_aabb().get_center()*mesh.scale
-		body.add_child(mesh)
+		if preview_leaf:
+			var mesh := MeshInstance3D.new()
+			var bounds := preview_leaf.get_aabb()
+			mesh.mesh = preview_leaf
+			mesh.scale = box.size / bounds.size
+			mesh.position = -bounds.get_center() * mesh.scale
+			body.add_child(mesh)
 	visible = false
 
 func set_earned(earned: bool) -> void:
@@ -86,6 +88,13 @@ func set_breached(value: bool) -> void:
 	for body in _leaf_bodies:
 		body.collision_layer = 1 if active and not breached else 0
 		body.visible = not breached
+
+func set_passive_leaf_motion(passive: bool) -> void:
+	if _passive_leaf_motion == passive: return
+	_passive_leaf_motion = passive
+	var mode := PhysicsServer3D.BODY_MODE_STATIC if passive else PhysicsServer3D.BODY_MODE_KINEMATIC
+	for body in _leaf_bodies:
+		PhysicsServer3D.body_set_mode(body.get_rid(), mode)
 
 func interaction_in_range(feet: Vector3) -> bool:
 	return active and not breached and global_position.distance_to(feet) <= INTERACTION_RANGE

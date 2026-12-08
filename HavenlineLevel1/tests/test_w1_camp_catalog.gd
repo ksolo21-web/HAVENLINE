@@ -114,6 +114,13 @@ func run() -> void:
 	var prior_area := 0.0
 	for level in range(1, 51):
 		var plan := Catalog.plan(level)
+		if level >= 10:
+			var se := Catalog.slot(plan, "defense.tower_se")
+			expect(Catalog.point(se.xz).is_equal_approx(Vector2(11.50,12.48) if level < 40 else Vector2(11.15,13.05)),
+				"L%d approved southeast tower position" % level)
+		if level >= 11:
+			var east := Catalog.slot(plan, "defense.tower_east_free")
+			expect(Catalog.point(east.xz).is_equal_approx(Vector2(16.40,11.50)), "L%d approved east tower position" % level)
 		var fence := Catalog.polygon(plan.fence)
 		var extent := area(fence)
 		var caps := Catalog.caps(level)
@@ -161,6 +168,8 @@ func run() -> void:
 	world._apply_hearth(true, false)
 	expect(environment.is_inside_camp(Vector3(0.8, 0.0, -0.3)), "Hearth is inside the authored fence")
 	expect(not environment.is_inside_camp(Vector3(5.0, 0.0, -5.0)), "AABB corner stays outside the irregular fence")
+	expect(world.layout.camp_rect_xz != [-5,-4,5,4] and environment.camp_fence == Catalog.polygon(Catalog.plan(1).fence),
+		"L1 live camp uses the authored polygon and its derived broad-phase bounds")
 	expect(is_equal_approx(world.camera.size, 8.0), "Playable L1 camera uses the plan")
 	expect(environment.locked_plots.get_child_count() >= 3, "Visible locked neighbor labels")
 	expect(not environment.travel_clear(Vector3(4.0, 0.0, 4.0), Vector3(4.0, 0.0, 7.0), 0.3),

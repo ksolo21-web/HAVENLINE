@@ -128,8 +128,8 @@ func check_field_gate_art(earned: bool) -> void:
 			var panels := 0
 			for child in leaf.get_children():
 				if not child is MeshInstance3D or not child.mesh: continue
-				if child.mesh.resource_path == "res://assets/field_camp/opening_gate_leaf.obj":
-					check(not child.visible, gate.gate_id + " technical panel stays hidden behind field art")
+				check(child.mesh.resource_path != "res://assets/field_camp/opening_gate_leaf.obj",
+					gate.gate_id + " never instantiates the technical preview panel")
 				if child.mesh.resource_path == "res://assets/field_camp/snowbound_gate_leaf.obj":
 					panels += 1
 					check(child.is_visible_in_tree() == available, gate.gate_id + " authored panel follows earned visibility")

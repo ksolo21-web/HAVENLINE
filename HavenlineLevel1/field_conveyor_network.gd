@@ -388,7 +388,17 @@ func _food_shuttle(occupied: Array[PackedVector2Array], moving: String, delta: V
 		for p in section:
 			var foot := Vector3(p.x, .58, p.y)
 			if food.is_empty() or foot != food[-1]: food.append(foot)
+	# On the established hall, the reversible line separates the entire
+	# south-gate approach from the east courtyard. Lift the shared straight
+	# span over the public aisle without moving its docks or its plan axis.
+	if dock.y - intake.y >= 9.0:
+		var middle := (dock.y + intake.y) * 0.5
+		food = PackedVector3Array([
+			food[0], food[1], Vector3(spine_x, Geometry.Fittings.PUBLIC_AISLE_SPAN_Y, middle + 1.25),
+			Vector3(spine_x, Geometry.Fittings.PUBLIC_AISLE_SPAN_Y, middle - 1.25), food[-2], food[-1],
+		])
 	return food
+
 
 func relocation_reason(id: String, at: Vector2) -> String:
 	var delta: Vector2 = at - world.camp_layout.center(id)

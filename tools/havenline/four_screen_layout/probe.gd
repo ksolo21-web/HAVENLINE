@@ -409,6 +409,16 @@ func run() -> void:
 		await settle()
 		check("text_overflow",hud.camp_dock.sheet.is_visible_in_tree() and hud.camp_dock.tab==tab,tab)
 		inspect(tab)
+		if tab == "Accessibility":
+			check("text_overflow",hud.camp_dock.subtitle.text == "build dev","unstamped build")
+			ProjectSettings.set_setting("havenline/build/commit", "9edf6b5")
+			ProjectSettings.set_setting("havenline/build/date", "2026-12-08")
+			hud.camp_dock.refresh()
+			await settle()
+			check("text_overflow",hud.camp_dock.subtitle.text == "build 9edf6b5 · 2026-12-08","stamped build")
+			inspect("stamped-build")
+			ProjectSettings.clear("havenline/build/commit")
+			ProjectSettings.clear("havenline/build/date")
 		hud.camp_dock.dismiss(false)
 	await completion_layout()
 	# Isolate input/resize from unrelated simulation clocks while rendering stays live.

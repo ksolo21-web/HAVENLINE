@@ -1,5 +1,6 @@
 extends SceneTree
 const Gate = preload("res://technical_gate.gd")
+const PreviewLeaf := preload("res://assets/field_camp/opening_gate_leaf.obj")
 var failures := 0
 
 func check(ok: bool, desc: String) -> void:
@@ -18,8 +19,8 @@ func run() -> void:
 	south.position = Vector3(0, 0, 4)
 	east.position = Vector3(5, 0, 0)
 	east.rotation_degrees.y = 90
-	south.build("gate-south")
-	east.build("gate-east")
+	south.build("gate-south", 2.0 * Gate.HALF_SPAN, PreviewLeaf)
+	east.build("gate-east", 2.0 * Gate.HALF_SPAN, PreviewLeaf)
 	var south_safe := Vector3(0, 0, 5.3)
 	check(not south.request_toggle(south_safe), "unearned gate inert")
 	south.set_earned(true)

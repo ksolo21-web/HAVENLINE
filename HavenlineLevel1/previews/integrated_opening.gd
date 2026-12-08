@@ -177,7 +177,7 @@ func setup_camp() -> void:
 		camp_built.add_child(mechanism)
 		mechanism.position = at
 		mechanism.rotation_degrees.y = 0.0 if gate.orientation == "x" else 90.0
-		mechanism.build(String(gate.id))
+		mechanism.build(String(gate.id), 2.0 * Gate.HALF_SPAN, preload("res://assets/field_camp/opening_gate_leaf.obj"))
 		gates.append(mechanism)
 		var axis := mechanism.basis.x
 		for side in [-1, 1]:

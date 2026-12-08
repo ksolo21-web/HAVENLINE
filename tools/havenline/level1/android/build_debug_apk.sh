@@ -6,6 +6,7 @@ if [[ ${1:-} != --isolated ]]; then
   : "${RUNNER_TEMP:?set a private temporary build directory}" "${JAVA_HOME:?Java 17 required}" "${ANDROID_HOME:?Android SDK required}"
   exec env -i PATH="$PATH" HOME="$HOME" RUNNER_TEMP="$RUNNER_TEMP" JAVA_HOME="$JAVA_HOME" \
     ANDROID_HOME="$ANDROID_HOME" GITHUB_RUN_NUMBER="${GITHUB_RUN_NUMBER:-1}" \
+    HAVENLINE_PR_HEAD_SHA="${HAVENLINE_PR_HEAD_SHA:-}" \
     bash "$0" --isolated
 fi
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -31,7 +32,11 @@ templates="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/4.7.2.sta
 export HOME="$scratch/home" XDG_CONFIG_HOME="$scratch/config" XDG_DATA_HOME="$scratch/data" XDG_CACHE_HOME="$scratch/cache"
 mkdir -p "$HOME" "$XDG_DATA_HOME/godot/export_templates"
 ln -s "$templates" "$XDG_DATA_HOME/godot/export_templates/4.7.2.stable"
-sha=$(git rev-parse HEAD)
+source_sha=$(git rev-parse HEAD)
+sha=${HAVENLINE_PR_HEAD_SHA:-$source_sha}
+[[ $sha =~ ^[a-f0-9]{40}$ ]]
+git merge-base --is-ancestor "$sha" "$source_sha"
+build_date=$(date -u +%F)
 [[ $GITHUB_RUN_NUMBER =~ ^[1-9][0-9]*$ ]]
 grep -Fxq 'run/main_scene="res://field_opening.tscn"' "$project/project.godot"
 python3 "$support/grant_export.py" --debug-preset "$support/export_presets.cfg" \
@@ -43,10 +48,11 @@ godot_bin=$(command -v godot)
 # privately and preserve its authored scenes as text. Only this editor/export
 # setting changes in the staged copy; the actual checkout stays untouched.
 mkdir "$scratch/source"
-git archive "$sha" "$project" | tar -xf - -C "$scratch/source"
+git archive "$source_sha" "$project" | tar -xf - -C "$scratch/source"
 cd "$scratch/source"
 cp "$preset" "$project/export_presets.cfg"
 printf '\n[editor]\nexport/convert_text_resources_to_binary=false\n' >> "$project/project.godot"
+printf '\n[havenline]\nbuild/commit="%s"\nbuild/date="%s"\nbuild/allow_local_continue=true\n' "${sha:0:7}" "$build_date" >> "$project/project.godot"
 python3 "$project/tools/hydrate_assets.py"
 run_engine() {
   local step=$1 limit=10m
@@ -105,7 +111,7 @@ cp "$support/smoke_close.tscn" "$scratch/smoke_close.tscn"
 printf '%s\n' '[autoload]' 'SmokeClose="res://smoke_close.tscn"' > "$scratch/override.cfg"
 (cd "$scratch" && run_engine boot --main-pack "$scratch/review.pck" --fixed-fps 60)
 python3 "$support/verify_level1_apk.py" "$out/level1.apk" --project "$project" \
-  --tools "$ANDROID_HOME/build-tools/35.0.1" --cert "$scratch/debug.der" --sha "$sha" --code "$GITHUB_RUN_NUMBER" \
+  --tools "$ANDROID_HOME/build-tools/35.0.1" --cert "$scratch/debug.der" --sha "$sha" --build-date "$build_date" --code "$GITHUB_RUN_NUMBER" \
   --report "$out/reports/apk-report.json" | tee "$out/reports/verify.log"
 python3 - "$out/reports/apk-report.json" "$elapsed" "$scratch/review.pck" <<'PY'
 import json, subprocess, sys

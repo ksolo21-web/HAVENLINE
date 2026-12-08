@@ -59,7 +59,10 @@ SCENARIOS = {
     "qa_field_purchase_scene.gd": [Scenario(("", "--native-resume-final"), marked=False),
                                    Scenario(("--house-partial-write", "--house-partial-read"), marked=False)],
     "tests/qa_build_offer_route.gd": [Scenario(("--plot6-start", "--plot6-resume", "--plot6-end"))],
-    "tests/qa_camp_layout.gd": [Scenario(("", "--layout-cold")), Scenario(("--layout-tier",))],
+    "tests/qa_camp_layout.gd": [
+        Scenario(("", "--layout-cold")), Scenario(("--layout-tier",)),
+        Scenario(("--layout-l2", "--layout-cold-l2")),
+    ],
     "tests/qa_connected_camp_lines.gd": [
         Scenario(("--connection=graph",), FLYING),
         Scenario(("--connection=pressure",), SETTLED),
