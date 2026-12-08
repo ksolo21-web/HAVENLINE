@@ -4,6 +4,7 @@ const Finish = preload("res://field_finishes.gd")
 signal player_hit(damage: int)
 signal damaged(amount: int)
 signal defeated(at: Vector3)
+const Pressure := preload("res://field_camp_pressure.gd")
 const Art = preload("res://field_art.gd")
 const MAX_HEALTH: = 3
 const BOSS_HEALTH: = 8
@@ -13,15 +14,36 @@ var is_boss: = false
 var spawn_id: = 0
 var raid_member: = false
 var aim_role: = "player"
+var pressure_type := ""
+var pressure_target := ""
+var _pressure_kind := {}
+
+# Configure before adding to the tree. A pool can reuse one visual per type.
+func set_pressure_type(id: String) -> bool:
+	if visual or not Pressure.data.enemy_types.has(id): return false
+	pressure_type = id
+	_pressure_kind = Pressure.data.enemy_types[id]
+	raid_member = true
+	is_boss = id == "alpha_wolf"
+	return true
+
+func chase_speed() -> float:
+	return _pressure_kind.get("speed", CHASE_SPEED)
+
+func site_damage() -> int:
+	return _pressure_kind.get("site_dmg", 0)
+
+func player_damage() -> int:
+	return _pressure_kind.get("player_dmg", BOSS_BITE_DAMAGE if is_boss else BITE_DAMAGE)
 
 func size_factor() -> float:
-	return 1.58 if is_boss else 1.0
+	return float(_pressure_kind.stand_in.scale) if not _pressure_kind.is_empty() else (1.58 if is_boss else 1.0)
 
 func sanctuary_margin() -> float:
 	return 1.25 * size_factor()
 
 func max_hp() -> int:
-	return BOSS_HEALTH if is_boss else MAX_HEALTH
+	return _pressure_kind.get("hp", BOSS_HEALTH if is_boss else MAX_HEALTH)
 
 const WALK_SPEED: = 1.35
 const CHASE_SPEED: = 3.65
@@ -38,13 +60,13 @@ const JAW_CONTACT: = 0.17
 const ALPHA_BITE_DURATION: = 0.32
 
 func _brace_duration() -> float:
-	return 0.45 if is_boss else 0.3
+	return float(_pressure_kind.tell_f) / 60.0 if not _pressure_kind.is_empty() else (0.45 if is_boss else 0.3)
 
 func _bite_duration() -> float:
 	return ALPHA_BITE_DURATION if is_boss else BITE_DURATION
 
 func _recovery_duration() -> float:
-	return 0.91 if is_boss else 0.76
+	return float(_pressure_kind.cycle_s) - _brace_duration() - _bite_duration() if not _pressure_kind.is_empty() else (0.91 if is_boss else 0.76)
 var hp: = MAX_HEALTH
 var state: = "guard"
 var last_turn: = -1
@@ -130,6 +152,15 @@ func _setup_visual() -> void :
 			if animator.has_animation(clip):
 				animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	if surface:
+		if not _pressure_kind.is_empty():
+			var tint := Color(_pressure_kind.stand_in.tint)
+			if tint != Color.WHITE:
+				for i in surface.mesh.get_surface_count():
+					var paint := surface.get_active_material(i) as BaseMaterial3D
+					if paint == null: continue
+					var tinted := paint.duplicate() as BaseMaterial3D
+					tinted.albedo_color *= tint
+					surface.set_surface_override_material(i, tinted)
 		if not _surface_cache.has(surface.mesh): _surface_cache[surface.mesh] = surface.mesh.generate_triangle_mesh()
 		hit_surface = _surface_cache[surface.mesh]
 	health_bar = Sprite3D.new()
@@ -216,7 +247,7 @@ func contact_segment(a: Vector3, b: Vector3, _radius: float = 0.0) -> bool:
 
 func _play(clip: String) -> void :
 	if animator and animator.has_animation(clip):
-		animator.speed_scale = CHASE_SPEED / WALK_SPEED if clip == "Walk" and state == "stalk" else 1.0
+		animator.speed_scale = chase_speed() / WALK_SPEED if clip == "Walk" and state == "stalk" else 1.0
 		if animator.current_animation != clip:
 			animator.play(clip, 0.1)
 
@@ -317,7 +348,7 @@ func _walk_to(goal: Vector3, dt: float, sweep: Callable, steer: Callable) -> voi
 	var way: Vector3 = steer.call(self, goal) if steer.is_valid() else goal - global_position
 	if way.length_squared() > 0.0001:
 		_face(way, dt)
-		var pace := CHASE_SPEED if state == "return" and global_position.distance_squared_to(home) > 7.0 * 7.0 else WALK_SPEED
+		var pace := chase_speed() if state == "return" and global_position.distance_squared_to(home) > 7.0 * 7.0 else WALK_SPEED
 		_pursue(way.normalized(), minf(way.length(), dt * pace), sweep)
 	_play("Walk")
 
@@ -440,7 +471,7 @@ func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed:
 		if absf(flank_sign) < 0.1:
 			flank_sign = signf(lateral) if absf(lateral) > 0.06 else (1.0 if get_index() % 2 == 0 else -1.0)
 		var shoulder: = 1.25 if in_passage else 0.85
-		var pace: = CHASE_SPEED if in_passage else 2.2
+		var pace: = chase_speed() if in_passage else 2.2
 		if lateral * flank_sign < shoulder:
 			_move(right * flank_sign, minf(pace * dt, shoulder - lateral * flank_sign), sweep_allowed)
 	elif space.length() > 3.0:
@@ -476,7 +507,7 @@ func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed:
 			var crosses_contact: = elapsed >= contact_at and elapsed - dt < contact_at
 			if crosses_contact and not bite_landed and player_exposed and remaining.length() <= BITE_RANGE + reach_bonus and (remaining.length_squared() < 0.01 or remaining.normalized().dot(attack_direction) > 0.55):
 				bite_landed = true
-				player_hit.emit(BOSS_BITE_DAMAGE if is_boss else BITE_DAMAGE)
+				if player_damage() > 0: player_hit.emit(player_damage())
 			if timer <= 0.0:
 				state = "recover"
 				timer = _recovery_duration()
@@ -499,7 +530,7 @@ func advance(delta: float, sweep_allowed: Callable = Callable(), player_exposed:
 					var course: Vector3 = steer.call(self, intercept) if steer.is_valid() else intercept - global_position
 					if course.length_squared() > 0.002:
 						_face(course, dt)
-						_pursue(course.normalized(), minf(course.length(), CHASE_SPEED * dt), sweep_allowed)
+						_pursue(course.normalized(), minf(course.length(), chase_speed() * dt), sweep_allowed)
 					_play("Walk")
 			else:
 				_watch_ground(dt, sweep_allowed, steer)

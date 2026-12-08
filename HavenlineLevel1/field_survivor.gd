@@ -101,6 +101,8 @@ var health_label: Label3D
 const GATE_LANDING := 2.55
 const UNLOAD_WEST := Vector3(-1.38, 0, 1.34)
 const UNLOAD_EAST := Vector3(1.88, 0, .65)
+const SURVIVOR_MESH_HEIGHT_M := 1.5
+static var survivor_height_m: float = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/locks.json")).survivor_height_m
 const RAW_RULES = preload("res://field_settlement.gd")
 
 func make_customer(id: String) -> Node3D:
@@ -116,6 +118,7 @@ func setup(host: Node3D) -> void:
 	actor.position = RESCUE
 	actor.rotation.y = -.50
 	actor.configure("survivor_male_01")
+	actor.scale = Vector3.ONE * (survivor_height_m / SURVIVOR_MESH_HEIGHT_M)
 	actor.add_to_group("snow_track_survivors")
 	add_child(actor)
 	health_label = Label3D.new()
@@ -1897,6 +1900,7 @@ func setup_hauler(host: Node3D) -> void:
 	actor = Human.new()
 	actor.name = "CampHauler"
 	actor.configure("survivor_male_01")
+	actor.scale = Vector3.ONE * (survivor_height_m / SURVIVOR_MESH_HEIGHT_M)
 	actor.add_to_group("snow_track_survivors")
 	add_child(actor)
 	actor.global_position = world.depot.apron.global_position
