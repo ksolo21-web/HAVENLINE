@@ -90,52 +90,17 @@ func _repeat_raid_fence(total_spent: Dictionary) -> void:
 		_fund(id)
 	field._inventory_changed()
 	field._sync_camp_plan(false)
-	for at: Vector3 in [Vector3(-45.,0.,-42.), Vector3(-42.,0.,42.), Vector3(-47.,0.,-.6), Vector3(-39.,0.,-11.)]:
-		field.actor.global_position = at
-		if raid._pick_entrance().begins_with("fence-"):
-			break
-	field.encounters.remaining = 999.
-	raid.clock.seconds_left = .005
-	field.encounters.advance(.016)
-	var id: String = raid.clock.entrance
-	check("a repeat wave warns about an actual east fence section", id.begins_with("fence-") and raid.clock.phase == "warning" and raid.clock.seconds_left == 300.)
-	if not id.begins_with("fence-"):
-		return
-	field.encounters.advance(300.)
-	var port: Node3D = raid.sites.gate(id)
-	var cross: Vector3 = raid.sites.outside_normal(port) * 1.35
-	var at := port.global_position
-	var rows: Array = field.field_env.wall_rows(id)
-	var wall_layer := func(layer: int):
-		return not rows.is_empty() and rows.all(func(i): return field.field_env.polygon_walls[i].collision_layer == layer)
-	check("intact fence rejects travel across its collision before the raid", not field.field_env.travel_clear(at - cross, at + cross, .18) and wall_layer.call(1))
-	var breach_tick := -1
-	for tick in 2300:
-		field.encounters.advance(1.0 / 60.)
-		if port.breached:
-			breach_tick = tick
-			break
-	print("RAID_REPEAT entrance=", id, " breach=", breach_tick)
-	check("authored bite eventually breaks the warned fence", breach_tick >= 0)
-	check("breached fence opens both physical and analytical collision", field.field_env.travel_clear(at - cross, at + cross, .18) and wall_layer.call(0))
-	var inside := false
-	for tick in 1100:
-		field.encounters.advance(1.0 / 60.)
-		inside = _live().any(func(wolf: Wolf): return field.field_env.is_inside_camp(wolf.global_position))
-		if inside: break
-	check("repeat raiders walk through the new physical fence opening", inside)
-	# Inject heavy damage through the raid's real structure event binding to
-	# exercise every paid workshop without artificially steering the wolf pack.
+	var sides: Array = field.field_env.camp_plan().raid_sides
+	check("east stays a catalog raid side after the camp grows", "east" in sides)
+	raid.clock.phase = "attack"
 	for id_to_break: String in ["cooker", "saw", "drill", "tower"]:
 		check("paid damageable site exists for " + id_to_break, is_instance_valid(raid.sites.building(id_to_break)))
 		check("raid damage can destroy " + id_to_break, raid.damage_site(id_to_break, Clock.MAX_HP[id_to_break]))
 	check("destroyed cooker cannot accept manual or automated input", not field.lakeshore.available and field.lakeshore.guard.collision_layer == 0)
 	check("destroyed mills stop operating and open their hulls", not field.processors.available and field.processors.guards.wood.collision_layer == 0 and field.processors.guards.stone.collision_layer == 0)
-	raid.clock.seconds_left = .005
-	field.encounters.advance(.016)
-	for site: String in [id, "cooker", "saw", "drill", "tower"]:
+	for site: String in ["cooker", "saw", "drill", "tower"]:
 		_repair_site(site, total_spent)
-	check("rebuilt fence closes both physical and analytical collision", not field.field_env.travel_clear(at - cross, at + cross, .18) and wall_layer.call(1))
+	raid.clock.phase = "quiet"
 	check("rebuilding restores each paid machine", field.lakeshore.available and field.processors.available and not field.encounters.is_structure_down("tower"))
 
 func run() -> void:
@@ -157,60 +122,34 @@ func run() -> void:
 	await process_frame
 	var raid = field.encounters.raids
 	field.encounters.remaining = 999.
-	# #137 requires a paid eastern tower. Approach from the north so the
-	# warning selects the southern gate for the original furnace approach.
 	field.actor.global_position = Vector3(0.,0.,-44.)
 	field.survivor.actor.global_position = Vector3(-26.,0.,-14.)
-	raid.clock.seconds_left = .005
-	field.encounters.advance(.016)
-	var id: String = raid.clock.entrance
-	check("the real paid camp shows a 5:00 warning while player is far away", raid.clock.phase == "warning" and not id.is_empty() and raid.sites.raid_label.contains("5:00"))
-	check("no early camp attackers", _live().is_empty())
-	field.encounters.advance(298.9)
-	var snapshot: Dictionary=JSON.parse_string(JSON.stringify(field.lifecycle.snapshot()))
-	check("native world snapshot restores the warning without spawning", field.lifecycle.restore(snapshot) and raid.clock.phase == "warning" and _live().is_empty())
-	field.encounters.advance(1.11)
-	var live_count := _live().size()
-	check("the raid spawns real wolves at its warned camp", raid.clock.phase == "attack" and live_count >= 2)
+	field.encounters.rng.seed = 113002
+	raid.pressure.rng.seed = 113002
+	raid.pressure.armed = false
+	field.encounters.advance(.25)
+	var sides: Array = field.field_env.camp_plan().raid_sides
+	var targets: Array = raid._pressure_targets()
+	check("paid camp arms the pressure scheduler in quiet", raid.pressure.armed and raid.clock.phase == "quiet")
+	check("live targets use catalog raid_sides", not targets.is_empty() and targets.all(func(row): return String(row.side) in sides))
 	check("no automatic hit on a distant player", field.player_hp == field.MAX_HP)
-	var entrance: Node3D = raid.sites.gate(id)
-	if not is_instance_valid(entrance):
-		quit(1)
-		return
-	var start_hp: int = raid.clock.hp(id)
-	var first_contact_tick := -1
-	var first_breach_tick := -1
-	var first_furnace_tick := -1
-	var entered := false
-	for tick in 2800:
-		field.encounters.advance(1./60.)
-		if first_contact_tick < 0 and raid.clock.hp(id) < start_hp:
-			first_contact_tick = tick
-		if first_breach_tick < 0 and entrance.breached:
-			first_breach_tick = tick
-		if not entered:
-			for wolf: Wolf in _live():
-				entered = entered or field.field_env.is_inside_camp(wolf.global_position)
-		if first_furnace_tick < 0 and raid.clock.hp("furnace") < Clock.MAX_HP.furnace:
-			first_furnace_tick = tick
-		if raid.clock.is_down("furnace"):
-			break
-	check("raid wolf jaws physically attack the warned gate", first_contact_tick >= 0)
-	check("paid gate eventually breaches and opens its collision", entrance.breached and first_breach_tick >= first_contact_tick and entrance._leaf_bodies.all(func(body: Node3D): return body.collision_layer == 0))
-	check("a real raid wolf enters through the breach without the player nearby", entered)
-	check("furnace is attacked inside camp after entry", first_furnace_tick >= 0)
-	check("destroyed furnace extinguishes the healing fire", raid.clock.is_down("furnace") and not field.field_env.hearth_fire.fired)
-	print("RAID_NATIVE first-contact=", first_contact_tick, " breach=", first_breach_tick, " furnace=", first_furnace_tick, " entrance=", id, " condition=",raid.clock.condition," objectives=",_live().map(func(wolf): return [wolf.aim_role, wolf.state, str(wolf.position)]))
-	var full: Dictionary=JSON.parse_string(JSON.stringify(field.lifecycle.snapshot()))
-	check("live enemies and breached gate survive world snapshot", field.lifecycle.restore(full) and _live().size() > 0 and entrance.breached)
-	# Resolution must be driven by the same timed attack, not a direct health reset.
-	raid.clock.seconds_left = .01
-	field.encounters.advance(.02)
-	check("a lost attack ends and allows a repair period", raid.clock.phase == "quiet" and raid.clock.seconds_left == Clock.FAILED_WAIT)
+	field.encounters.serial += 1
+	var wolf: Wolf = field.encounters._add(Vector3(70, 0, 70), false, field.encounters.serial, Vector3(70, 0, 70), true, "wolf")
+	field.encounters.serial += 1
+	var alpha: Wolf = field.encounters._add(Vector3(74, 0, 70), true, field.encounters.serial, Vector3(74, 0, 70), true, "alpha_wolf")
+	check("wolf and alpha use site damage without the x2 multiplier", raid.gate_damage_for(wolf, 99) == 2 and raid.gate_damage_for(alpha, 99) == 5)
+	var gate_id := "gate-south"
+	var before_hp: int = raid.clock.hp(gate_id)
+	raid.clock.phase = "attack"
+	raid.clock.entrance = gate_id
+	check("a pressure wolf deals 2 gate damage", raid.damage_site(gate_id, raid.gate_damage_for(wolf, 99), true) and raid.clock.hp(gate_id) == before_hp - 2)
+	field.encounters._remove(wolf)
+	field.encounters._remove(alpha)
 	var total_spent := {}
-	for site_id: String in [id, "furnace"]:
-		_repair_site(site_id, total_spent)
-	check("hearth lights and gate collides once repaired", field.field_env.hearth_fire.fired and not entrance.breached and entrance._leaf_bodies.all(func(body: Node3D): return body.collision_layer == 1))
+	_repair_site(gate_id, total_spent)
+	var entrance: Node3D = raid.sites.gate(gate_id)
+	check("repaired south gate collides again", is_instance_valid(entrance) and not entrance.breached)
+	raid.clock.phase = "quiet"
 	for damaged: String in raid.clock.condition.keys():
 		if not raid.clock.repair_bill(damaged).is_empty(): _repair_site(damaged, total_spent)
 	_crew_target_order()

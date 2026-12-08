@@ -1,6 +1,9 @@
 extends RefCounted
 const Wolf = preload("res://field_enemy.gd")
 const PackRoute = preload("res://field_pack_route.gd")
+# Spec §2 / §11: raids.advance drives the camp-pressure scheduler. The clock on
+# this object still reports quiet/warning/attack for HUD consumers. RaidClock
+# remains the phase, HP and repair ledger.
 const RaidWave = preload("res://field_raid_wave.gd")
 const RaidClock = preload("res://field_raid_director.gd")
 var raids := RaidWave.new()
@@ -322,7 +325,7 @@ func restore(p: Dictionary) -> bool:
 		if (not v is int and not v is float) or not is_finite(float(v)) or v<0: return false
 	if p.remaining>86400 or p.serial!=int(p.serial) or p.wave!=int(p.wave): return false
 	var active_raid: Variant = p.get("raid_live", [])
-	if not active_raid is Array or active_raid.size() > RaidWave.WAVE_LIMIT: return false
+	if not active_raid is Array or active_raid.size() > maxi(RaidWave.WAVE_LIMIT, RaidWave.PRESSURE_LIVE_CAP): return false
 	var verified := RaidClock.new()
 	if not verified.restore(p.get("raid")) or (not active_raid.is_empty() and verified.phase != "attack"): return false
 	if verified.phase != "quiet" and world.field_env.perimeter_stage < 3: return false
