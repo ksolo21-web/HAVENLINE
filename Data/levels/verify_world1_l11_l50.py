@@ -7,6 +7,8 @@ The ca21ddd3 generation pin remains frozen; the published CSV reconciliation
 is separately pinned to 8f9149b7. This validates authored data, not Godot
 gameplay or device performance.
 """
+from completion_presentation import cards, early_source_bytes
+
 import argparse
 import csv
 import hashlib
@@ -235,15 +237,23 @@ def validate(folder, results):
 
     def pin119():
         for name, digest in expected["pr119_files_sha256"].items():
-            demand(sha((repo / name).read_bytes()) == digest, f"changed PR119 file: {name}")
-        return "4/4 files byte-for-byte at cf506113"
+            payload = early_source_bytes(repo / name) if name.endswith("world1_l01_l10.json") else (repo / name).read_bytes()
+            demand(sha(payload) == digest, f"changed PR119 file: {name}")
+        return "4/4 source byte hashes at cf506113; approved presentation edits verified separately"
     results.check("PIN119", pin119)
 
     def schema():
         exact(sorted(candidate), sorted(TOP_KEYS), "top-level fields")
         exact(sorted(rules), sorted(RULE_KEYS), "rule fields")
+        approved = cards()
         for level in levels:
+            card = approved.get(str(level["local_level"]), {})
             keys = LEVEL_KEYS | ({"exit"} if level["local_level"] == 50 else set())
+            if "teaser" in card:
+                keys = keys | {"teaser"}
+                exact(level.get("teaser"), card["teaser"], "approved Read beat preview")
+            if "goal" in card:
+                exact(level.get("goal"), card["goal"], "approved card title")
             exact(sorted(level), sorted(keys), f"L{level['local_level']} fields")
             exact(sorted(level["start_state"]), sorted(STATE_KEYS), "start-state fields")
             exact(sorted(level["end_state"]), sorted(STATE_KEYS), "end-state fields")

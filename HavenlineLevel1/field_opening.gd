@@ -1130,7 +1130,7 @@ func _physics_process(dt: float) -> void :
 	gait_motor.clear_hit_pose(hero_model)
 	simulation_time += dt
 	_service_saves()
-	settlement_loop.check_completion()
+	if reset_time > 0: settlement_loop.check_completion()
 	settlement_loop.completion.advance(dt)
 	_check_egress(dt)
 	if not persist_blocked: lifecycle.advance(dt)
@@ -1419,8 +1419,8 @@ func _capture_save() -> Dictionary:
 		var seen: Dictionary = inventory.world_state.get("level_complete_seen", {})
 		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
 		inventory.world_state = lifecycle.snapshot()
-		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
+		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
 	var state := inventory.snapshot().duplicate(true)
 	if settlement_loop and settlement_loop.completion.save_level > 0:
@@ -1444,6 +1444,7 @@ func _save_outcome(outcome: Dictionary) -> void :
 		carry.cancel_transfers()
 		if settlement_loop and settlement_loop.completion.active(): settlement_loop.completion.clear()
 		persist_error = "Field progress paused. Save error %d." % result
+		if settlement_loop and settlement_loop.completion.active(): settlement_loop.completion.clear()
 		_refresh_field()
 	else:
 		last_good = outcome.state
@@ -1966,6 +1967,8 @@ func _rebuild_campaign_pads() -> void:
 	var stage := campaign_stage(int(inventory.settlement.level))
 	for id: String in stage.ids: _stage_campaign_pad(stage, id)
 	publish_campaign_stage(stage)
+	if settlement_loop and settlement_loop.completion:
+		settlement_loop.completion.layout_changed()
 
 func campaign_stage(ordinal: int) -> Dictionary:
 	var stage := {"ordinal": ordinal, "root": Node3D.new(), "ids": [], "marks": {}, "assets": {}}
@@ -2018,21 +2021,22 @@ func _present_paid_project(id: String, prepared := {}) -> void:
 	var mark: Node3D = offer_floors[id]
 	mark.show()
 	if campaign_pieces.has(id): return
+	campaign_pieces[id] = _make_campaign_piece(id, mark, campaign_art_waiting, prepared)
+
+func _make_campaign_piece(id: String, mark: Node3D, waiting: Dictionary, prepared: Dictionary) -> Node3D:
 	var row := Progress.Levels.offer_definition(id)
 	var assets: Array = row.get("station_kit", [])
 	if assets.is_empty():
 		mark.price.hide()
 		mark.set_fill(1.0)
-		campaign_pieces[id] = mark
-		return
+		return mark
 	if assets.any(func(asset): return asset != "pad_stock" and not ResourceLoader.exists(String(campaign_art[asset]))):
 		# Keep the real payment marker and receipt available while Play supplies
 		# the optional finished asset. The final mesh fits inside this pad.
 		mark.price.hide()
 		mark.set_fill(1.0)
-		campaign_pieces[id] = mark
-		campaign_art_waiting[id] = true
-		return
+		waiting[id] = true
+		return mark
 	var piece := Node3D.new()
 	piece.name = row.visible_piece.id
 	mark.add_child(piece)
@@ -2045,7 +2049,8 @@ func _present_paid_project(id: String, prepared := {}) -> void:
 	for asset: String in assets:
 		if asset == "pad_stock": continue
 		var packed: PackedScene = prepared.get(asset)
-		if packed == null: packed = load(String(campaign_art[asset])) as PackedScene
+		if packed == null:
+			packed = load(String(campaign_art[asset])) as PackedScene
 		var model := packed.instantiate() as Node3D
 		var boxes: Array[AABB] = []
 		FieldArt._bounds(model, Transform3D.IDENTITY, boxes)
@@ -2062,4 +2067,4 @@ func _present_paid_project(id: String, prepared := {}) -> void:
 		piece.add_child(model)
 	for child: Node3D in mark.get_children():
 		if child != piece: child.hide()
-	campaign_pieces[id] = piece
+	return piece
