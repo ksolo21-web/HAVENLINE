@@ -5,6 +5,8 @@ This does not recalibrate the economy or modify L1–10. Fetch the pinned source
 commit before running, or pass --source-dir containing its five exact files.
 --check is read-only and exits nonzero for a changed source or generated output.
 """
+from completion_presentation import apply_card, cards, early_source_bytes
+
 import argparse
 import copy
 import csv
@@ -212,8 +214,10 @@ def rules_from_source(inputs):
 def generate(source_dir=None):
     blobs, module, inputs, model, rows = load_source(source_dir)
     for name, expected in EARLY_HASHES.items():
-        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected:
+        payload = early_source_bytes(ROOT / name) if name.endswith("world1_l01_l10.json") else (ROOT / name).read_bytes()
+        if hashlib.sha256(payload).hexdigest() != expected:
             raise ValueError(f"PR #119 identity failed: {name}")
+    presentation = cards()
     early = json.loads((HERE / "world1_l01_l10.json").read_bytes())
     units = copy.deepcopy(early["units"])
     for kind in module.DISPLAY:
@@ -297,6 +301,7 @@ def generate(source_dir=None):
             level["prerequisites"].append("Reachable acquisition and producer input routes before a mandatory use: " + ", ".join(material_unlocks))
         if L == 50:
             level["exit"] = "Record the World 1 milestone once; retain the playable camp, current demands and current raids."
+        apply_card(level, presentation.get(str(L), {}))
         levels.append(level)
         previous = end
     data = {

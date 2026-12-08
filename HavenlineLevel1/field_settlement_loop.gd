@@ -6,6 +6,7 @@ const Progress = preload("res://field_progression.gd")
 const Shore = preload("res://field_lakeshore.gd")
 const Counter = preload("res://field_counter.gd")
 const Survivor = preload("res://field_survivor.gd")
+const Completion = preload("res://field_level_complete.gd")
 const Transfers = preload("res://field_production_transfer.gd")
 const COOK_SECONDS: float = Rules.CYCLE_SECONDS.meat
 var world
@@ -26,12 +27,17 @@ const CONTINUE_DELAY := 0.35
 const TAP_SLOP := 7.0 # Same canvas-space tolerance as the camp map.
 const MOUSE_POINTER := -2
 var finger := -1
+var completion: Completion
 var press_origin := Vector2.ZERO
 var tap_eligible := false
 var visible_since := INF
 
 func install(host: Node3D) -> void:
 	world = host
+	completion = Completion.new()
+	add_child(completion)
+	completion.install(self)
+	world.opening_hud.level_continue.visibility_changed.connect(_track_continue_visibility)
 	world.lakeshore = Shore.new()
 	add_child(world.lakeshore)
 	world.lakeshore.setup(world)
@@ -62,7 +68,6 @@ func install(host: Node3D) -> void:
 	exchange.setup(world)
 	world.counter.set_active(world.inventory.complete(Progress.SECOND), int(world.inventory.settlement.served))
 	sync()
-	announced_finish = ready()
 	_present_production(0.)
 
 func make_customer(choice: String) -> Node3D:
@@ -81,22 +86,13 @@ func ready() -> bool:
 	return Rules.current_exit_met(world.inventory.settlement, world.inventory.build_order)
 
 func can_transact() -> bool:
-	return _simulation_active() and world.reset_time <= 0
+	return _simulation_active() and world.reset_time <= 0 and completion.save_level == 0
 
 func _simulation_active() -> bool:
 	return world.field_ready and not world.persist_blocked and not world.closing
 
 func sync() -> void:
 	var journal: Dictionary = world.inventory.settlement
-	var button: Button = world.opening_hud.level_continue
-	var show_continue := ready() and not bool(world.persist_blocked)
-	if not show_continue:
-		visible_since = INF
-		tap_eligible = false
-	elif not is_finite(visible_since):
-		visible_since = world.simulation_time
-	button.visible = show_continue
-	button.text = "Continue to Level %d" % (int(journal.level) + 1)
 	world.opening_hud.settlement_status(journal,0)
 	world.opening_hud.reflow()
 
@@ -129,19 +125,16 @@ func advance(dt: float, present_on_display := false) -> void:
 		world.counter.advance(dt)
 	world.counter.show_cash(world.inventory.till_balance())
 	world.counter.show_goods(world.inventory.settlement)
-	if ready() and not announced_finish:
-		announced_finish = true
-		world._event("level_complete",world.actor.global_position)
-	sync_if_needed()
+	check_completion()
 	if not works.active.is_empty():
 		for flight in world.carry.flights:
 			if flight.to == "work:"+works.active: progress = maxf(progress,flight.t)
 	world.opening_hud.settlement_status(world.inventory.settlement,progress)
 
-func sync_if_needed() -> void:
-	var journal: Dictionary = world.inventory.settlement
-	if world.opening_hud.level_continue.visible != (ready() and not world.persist_blocked):
-		sync()
+func check_completion() -> void:
+	if not announced_finish and _simulation_active() and ready():
+		announced_finish = true
+		completion.begin()
 
 func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
 	world._inventory_changed()
@@ -469,26 +462,44 @@ func serve(order: int) -> bool:
 	return commit_receipt("meal_served",world.counter.payment_rest.global_position)
 
 func enter_next_level() -> bool:
-	if not can_transact() or not ready(): return false
-	var journal: Dictionary = world.inventory.settlement
-	journal.level += 1
+	if not _simulation_active() or not ready(): return false
+	return completion.press()
+
+func next_journal(ordinal: int) -> Dictionary:
+	var journal: Dictionary = world.inventory.settlement.duplicate(true)
+	journal.level = ordinal
 	if not journal.has("campaign"): journal.campaign = Rules.CAMPAIGN.duplicate(true)
 	journal.campaign.start_served = int(journal.served)
 	var level := Rules.Levels.current(journal)
 	journal.campaign.next_order_in = level.demand_arrival_s() if level != null else 0.0
 	journal.market.order = {}
+	return journal
+
+func publish_next_level(ordinal: int, prepared) -> void:
+	var journal: Dictionary = world.last_good.settlement.duplicate(true) if world.persist_requested else next_journal(ordinal)
+	world.inventory.settlement = journal
 	world.counter.set_active(false, int(journal.served))
 	world.counter.set_active(true, int(journal.served))
 	announced_finish = false
-	world.opening_hud.level_continue.text = "Continue to Level %d" % (int(journal.level) + 1)
-	if int(journal.level) == 3: world.tutorial.complete_at_level_three()
-	return commit_receipt("next_level",world.actor.global_position)
+	prepared.publish()
+	if ordinal == 3: world.tutorial.complete_at_level_three()
+	world._refresh_field()
+	sync()
+	world.carry.sync(true)
+	world._event("next_level", world.actor.global_position)
+
+func _track_continue_visibility() -> void:
+	if world.opening_hud.level_continue.is_visible_in_tree():
+		visible_since = world.simulation_time
+	else:
+		visible_since = INF
+		tap_eligible = false
 
 func handle_input(event: InputEvent) -> bool:
-	if conveyors and conveyors.menu.handle(event):return true
-	if can_transact():exchange.observe_stock_pointer(event)
+	if conveyors and conveyors.menu.handle(event): return true
+	if can_transact(): exchange.observe_stock_pointer(event)
 	var button: Button = world.opening_hud.level_continue
-	var armed: bool = button.is_visible_in_tree() and world.simulation_time - visible_since >= CONTINUE_DELAY
+	var armed: bool = button.is_visible_in_tree() and not button.disabled and world.simulation_time - visible_since >= CONTINUE_DELAY
 	if event is InputEventKey:
 		if armed and event.pressed and not event.echo and event.physical_keycode == KEY_ENTER:
 			enter_next_level()
@@ -514,7 +525,7 @@ func handle_input(event: InputEvent) -> bool:
 			if confirm: enter_next_level()
 		return true
 	if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed and not event.canceled:
-		if button.is_visible_in_tree() and rect.has_point(event.position):
+		if button.is_visible_in_tree() and rect.has_point(event.position) and pointer != world.touch_id:
 			finger = pointer
 			press_origin = event.position
 			tap_eligible = armed
@@ -539,7 +550,10 @@ func hint(previous: String, danger: bool) -> String:
 	var journal: Dictionary = world.inventory.settlement
 	if journal.level > Progress.WORLD_ONE_PLAYABLE_LEVELS:
 		return "Level %d pending · The camp is open." % int(journal.level)
-	if ready(): return "Level %d complete · Continue to Level %d." % [int(journal.level), int(journal.level)+1]
+	if ready():
+		if completion.active() and completion._ready_to_accept():
+			return "Level %d complete · Continue to Level %d." % [int(journal.level), int(journal.level)+1]
+		return "Level %d complete." % int(journal.level)
 	if works.owl_plot.visible and world.Reach.plot_distance(works.owl_plot,world.actor.position) <= world.Reach.NEAR:
 		return "Owl roost · %d meat left" % Progress.units(works.Crew.owl_due(journal))
 	if works.plot.visible and world.actor.position.distance_to(works.PLOT_AT) < 2.0:
