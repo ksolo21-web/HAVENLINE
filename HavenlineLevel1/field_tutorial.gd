@@ -4,7 +4,7 @@ const FINISHED_KEY := "tutorial_finished"
 const HIGHLIGHT = preload("res://assets/field_ui/upgrade_glint.svg")
 const Settlement = preload("res://field_settlement.gd")
 const CAMP_OFFERS := ["expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2", "camp_cooker"]
-const LEVEL_TWO_OFFERS := ["L2_project_1", "quarry_drill", "watchtower"]
+const LEVEL_TWO_OFFERS := ["L2_project_1", "quarry_drill", "watchtower", "L2_project_2"]
 const PROMPTS := {
 	"move": "Drag the movement stick to walk.",
 	"tree": "Approach the pine, chop it, and collect the wood.",
@@ -117,17 +117,18 @@ func refresh() -> void:
 		_present("")
 		return
 	if journal.level == 2:
+		var ready: bool = world.settlement_loop.ready()
 		for id: String in LEVEL_TWO_OFFERS:
+			if id == "L2_project_2" and not ready:
+				var pad: Node3D = world.encounters.raids.sites.repair_pad
+				if is_instance_valid(pad) and pad.is_visible_in_tree():
+					_present("repair", pad)
+					return
 			if not world.inventory.complete(id):
 				_offer(id)
 				return
-		var pad: Node3D = world.encounters.raids.sites.repair_pad
-		if world.settlement_loop.ready():
+		if ready:
 			_present_continue("L2_continue", hud.level_continue)
-		elif is_instance_valid(pad) and pad.is_visible_in_tree():
-			_present("repair", pad)
-		elif not world.inventory.complete("L2_project_2"):
-			_offer("L2_project_2")
 		else:
 			_present("L2_serve", world.counter.service_point)
 		return
