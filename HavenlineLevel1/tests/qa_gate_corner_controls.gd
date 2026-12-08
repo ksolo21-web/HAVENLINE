@@ -51,10 +51,42 @@ func scout_start(g, side: float, start_x: float, nominal: float) -> float:
 			if not structure_hit: return setback
 	return -1.0
 
+# The rescued forester's own trips use the same gates. While he stands in a
+# passage, field_opening._keep_gate_travelers_apart() holds the player at
+# previous_dry_position (0.71 m separation). Measured after the 3.0 m south
+# gate move (seed 89, phase 6, East, held-diagonal): he paused at gate-local
+# (-0.42, -0.30) for 0.8 s and held the player at (-0.53, -1.00) for 70 of the
+# 132 ticks, so the approach stopped 2.61 m in, short of the 4.05 m crossing.
+# That is the worker-yield rule, not a gate control. Let a transit already in
+# the probed passage clear before the approach, and do not charge ticks spent
+# yielding to him against the 132-tick unobstructed budget.
+const WORKER_SEPARATION := 0.71
+const WORKER_WAIT_LIMIT := 240
+const WORKER_YIELD_LIMIT := 240
+
+func worker_in_passage(g = null) -> bool:
+	if not field.survivor or not is_instance_valid(field.survivor.actor) or not field.survivor.can_defend(): return false
+	var worker: Vector3 = field.survivor.actor.global_position
+	for gate in field.gates:
+		if not gate.active or (g != null and gate != g): continue
+		var at: Vector3 = gate.to_local(worker)
+		var margin := WORKER_SEPARATION if g != null else 0.0
+		if absf(at.x) <= gate.HALF_SPAN + margin and absf(at.z) <= gate.APPROACH_DEPTH: return true
+	return false
+
+func yielding_to_worker() -> bool:
+	if not worker_in_passage(): return false
+	var gap: Vector3 = (field.actor.global_position - field.survivor.actor.global_position).slide(Vector3.UP)
+	return gap.length() <= WORKER_SEPARATION + .02
+
 func travel(stage:int, g, side:float,sign_x:float, spec:Array, filmmable:bool)->void:
 	steer(Vector2.ZERO)
 	# Each independent approach starts with healthy feet and a neutral release.
 	for i in 18: await physics_frame
+	var worker_wait := 0
+	while worker_wait < WORKER_WAIT_LIMIT and worker_in_passage(g):
+		await physics_frame
+		worker_wait += 1
 	field.player_hp=field.MAX_HP
 	var far:=Vector3(50,0,48)
 	var visitors: Array[Vector4] = []
@@ -108,7 +140,10 @@ func travel(stage:int, g, side:float,sign_x:float, spec:Array, filmmable:bool)->
 	if inspect:
 		if OS.get_environment("HL_GATE_PINCH")=="1":field.set_zoom_ratio(2)
 		shot_num=0
-	for i in 132:
+	var worker_yield:=0
+	var i:=-1
+	while i+1 < 132+worker_yield:
+		i+=1
 		steer(u)
 		var last_pos:Vector3=field.actor.position
 		await physics_frame
@@ -120,7 +155,9 @@ func travel(stage:int, g, side:float,sign_x:float, spec:Array, filmmable:bool)->
 		peak_step=maxf(peak_step,field.actor.position.distance_to(last_pos))
 		reset_seen=reset_seen or field.reset_time>0.
 		if not field.field_env.travel_clear(last_pos,field.actor.position,0.): solid_crossings+=1
-		if field.actor.position.distance_squared_to(last_pos)<.00004:
+		if field.actor.position.distance_squared_to(last_pos)<.00004 and worker_yield<WORKER_YIELD_LIMIT and yielding_to_worker():
+			worker_yield+=1
+		elif field.actor.position.distance_squared_to(last_pos)<.00004:
 			still+=1
 			if still>3:
 				for c in field.actor.get_slide_collision_count():
@@ -135,7 +172,7 @@ func travel(stage:int, g, side:float,sign_x:float, spec:Array, filmmable:bool)->
 		if l.z*side<=-1.65:
 			crossed=true;break
 	steer(Vector2.ZERO)
-	samples.append({"stage":stage,"gate":g.gate_id,"from":int(side),"sign":int(sign_x),"style":spec[3],"setback":snappedf(distance,.01),"nominal_setback":nominal,"start_lateral":snappedf(startx,.01),"nominal_lateral":nominal_lateral,"aim_lateral":snappedf(target_lateral,.01),"crossed":crossed,"ticks":tick_index+1,"advance":snappedf(progress,.01),"still":max_still,"held":max_hold,"peak_step":snappedf(peak_step,.001),"seam_step":snappedf(seam_step,.001),"solid_crossings":solid_crossings,"reset_seen":reset_seen,"stationary_obstacles":stationary_obstacles.keys(),"lateral_at_plane":snappedf(first.x,.01) if first.is_finite() else null,"end":str(g.to_local(field.actor.position))})
+	samples.append({"stage":stage,"gate":g.gate_id,"from":int(side),"sign":int(sign_x),"style":spec[3],"setback":snappedf(distance,.01),"nominal_setback":nominal,"start_lateral":snappedf(startx,.01),"nominal_lateral":nominal_lateral,"aim_lateral":snappedf(target_lateral,.01),"crossed":crossed,"ticks":tick_index+1,"advance":snappedf(progress,.01),"still":max_still,"held":max_hold,"peak_step":snappedf(peak_step,.001),"seam_step":snappedf(seam_step,.001),"solid_crossings":solid_crossings,"worker_wait":worker_wait,"worker_yield":worker_yield,"reset_seen":reset_seen,"stationary_obstacles":stationary_obstacles.keys(),"lateral_at_plane":snappedf(first.x,.01) if first.is_finite() else null,"end":str(g.to_local(field.actor.position))})
 
 func load_cargo() -> void:
 	if OS.get_environment("HL_GATE_LOADED") != "1": return
