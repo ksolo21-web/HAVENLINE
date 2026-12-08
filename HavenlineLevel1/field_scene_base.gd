@@ -212,9 +212,8 @@ func setup_exterior_conifers() -> void:
 		var native := ResourceTreeScript.native_shape(scene, pine)
 		pine.scale = Vector3.ONE * (ResourceTreeScript.height_at(hash(row.id)) / native.y)
 
-func install_opening_hearth_visual(vessel_root: Node3D) -> void:
-	var studio_hearth := load("res://assets/studio/hearth_trial_02.glb") as PackedScene
-	model(studio_hearth, vessel_root, 1.8)
+func install_opening_hearth_visual(_vessel_root: Node3D) -> void:
+	pass
 
 func gate_clear_span() -> float:
 	return 2.0 * Gate.HALF_SPAN

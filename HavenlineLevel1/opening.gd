@@ -11,6 +11,13 @@ func create_opening_hud() -> OpeningHUD:
 func hearth_node_name() -> String:
 	return "CenteredHearth_StudioTrialOnly"
 
+func install_opening_hearth_visual(vessel_root: Node3D) -> void:
+	install_trial_hearth(self, vessel_root)
+
+static func install_trial_hearth(host, vessel_root: Node3D) -> void:
+	var hearth := load("res://assets/studio/hearth_trial_02.glb") as PackedScene
+	host.model(hearth, vessel_root, 1.8)
+
 func setup_trial_camp_ground() -> void:
 	install_trial_camp_ground(self)
 

@@ -265,10 +265,6 @@ func _slide_field_actor() -> void:
 			return
 	actor.move_and_slide()
 
-func install_opening_hearth_visual(_vessel_root: Node3D) -> void :
-
-	pass
-
 func _ready() -> void :
 	gait_motor.slide_body = _slide_field_actor
 	graphics.field_presets = true

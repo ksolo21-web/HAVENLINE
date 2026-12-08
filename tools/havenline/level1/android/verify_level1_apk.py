@@ -43,6 +43,10 @@ LEGACY_PATHS = (
     "assets/field_camp/opening_gate_leaf.obj",
     "assets/field_camp/gate_post.obj",
     "assets/field_camp/opening_wood_grain.png",
+    "assets/studio/hearth_trial_02.glb",
+    "assets/studio/hearth_trial_02_0.jpg",
+    "assets/studio/hearth_trial_02_1.jpg",
+    "assets/studio/hearth_trial_02_2.jpg",
     "assets/characters/Character1.glb",
     "assets/characters/Character1Fresh.glb",
     "assets/characters/Character1Fresh_Image_0.png",
@@ -98,7 +102,7 @@ def check_world1_contents(names):
     root_paths = {name.lower() for name in names}
     imported = {PurePosixPath(name).name: name for name in root_paths
                 if name.startswith("assets/.godot/imported/")}
-    legacy = {name for name in root_paths if name.startswith("assets/previews/")}
+    legacy = {name for name in root_paths if name.startswith(("assets/previews/", "assets/assets/studio/parts/"))}
     for source in LEGACY_PATHS:
         path = "assets/" + source.lower()
         variants = {path, *(path + suffix for suffix in (".uid", ".import", ".remap"))}

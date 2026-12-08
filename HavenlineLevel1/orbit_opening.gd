@@ -18,5 +18,8 @@ func setup_trial_gate_markers(gate: Dictionary, at: Vector3) -> void:
 func hearth_node_name() -> String:
 	return "CenteredHearth_StudioTrialOnly"
 
+func install_opening_hearth_visual(vessel_root: Node3D) -> void:
+	LegacyOpening.install_trial_hearth(self, vessel_root)
+
 func initial_gather_prompt() -> String:
 	return "Approach a resource to gather."
