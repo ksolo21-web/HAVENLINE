@@ -368,6 +368,9 @@ static func _fit_arm(actor: Node3D, side: String, palm: Vector3, hand_basis: Bas
 	var reach := palm-shoulder
 	var distance := clampf(reach.length(),.03,upper.length()+lower.length()-.001)
 	var axis := reach.normalized()
+	# A8: past full reach the palm must stop on the arm's reach sphere instead
+	# of stretching the forearm to a haft grip it cannot touch.
+	palm = shoulder+axis*distance
 	var along := (upper.length_squared()-lower.length_squared()+distance*distance)/(2.0*distance)
 	var sign_ := 1.0 if side=="L" else -1.0
 	var pole := Vector3(.94 * sign_, -.57, .20).slide(axis).normalized().rotated(axis, swivel)
