@@ -49,8 +49,6 @@ func point(csv: Array, height := 0.0) -> Vector3:
 	return Vector3(float(csv[0]), height, float(csv[1]))
 
 const SNOW_SURFACE := preload("res://assets/field_finishes/snow_surface.tres")
-const TRIAL_FENCE := preload("res://assets/field_camp/opening_fence_panel.obj")
-const TRIAL_POST := preload("res://assets/field_camp/gate_post.obj")
 
 func floor_at(parent: Node3D, dims: Vector3, at: Vector3, color: Color, solid := false) -> Node3D:
 	var body: Node3D = StaticBody3D.new() if solid else Node3D.new()
@@ -71,21 +69,6 @@ func _add_collision(body: Node3D, dims: Vector3) -> void:
 	box.size = dims
 	collision.shape = box
 	body.add_child(collision)
-
-func _install_fence_block(dims: Vector3, at: Vector3) -> StaticBody3D:
-	var wall := StaticBody3D.new()
-	camp_built.add_child(wall)
-	wall.position = at
-	wall.add_child(_fit_boundary(TRIAL_FENCE,dims))
-	_add_collision(wall,dims)
-	return wall
-
-func _fit_boundary(mesh: Mesh, dims: Vector3) -> MeshInstance3D:
-	var piece := MeshInstance3D.new()
-	piece.mesh = mesh
-	piece.scale = dims/mesh.get_aabb().size
-	piece.position = -mesh.get_aabb().get_center()*piece.scale
-	return piece
 
 func meshes(node: Node, out: Array[MeshInstance3D]) -> void:
 	if node is MeshInstance3D and node.mesh:
@@ -239,6 +222,12 @@ func gate_clear_span() -> float:
 func setup_trial_camp_ground() -> void:
 	pass
 
+func trial_gate_leaf() -> Mesh:
+	return null
+
+func setup_trial_gate_markers(_gate: Dictionary, _at: Vector3) -> void:
+	pass
+
 func hearth_node_name() -> String:
 	return "CenteredHearth"
 
@@ -250,17 +239,9 @@ func setup_camp() -> void:
 		camp_built.add_child(mechanism)
 		mechanism.position = at
 		mechanism.rotation_degrees.y = 0.0 if gate.orientation == "x" else 90.0
-		mechanism.build(String(gate.id), gate_clear_span())
+		mechanism.build(String(gate.id), gate_clear_span(), trial_gate_leaf())
 		gates.append(mechanism)
-		var axis := Vector3.RIGHT if gate.orientation == "x" else Vector3.BACK
-		for side in [-1, 1]:
-			var marker_at := at + axis * float(gate.clear_span) * .52 * float(side)
-			marker_at.y = .72
-			var marker := Node3D.new()
-			marker.name = "%s-technical-marker-%d" % [gate.id, side]
-			camp_built.add_child(marker)
-			marker.position = marker_at
-			marker.add_child(_fit_boundary(TRIAL_POST,Vector3(.20,1.44,.20)))
+		setup_trial_gate_markers(gate, at)
 	var vessel_root := Node3D.new()
 	vessel_root.name = hearth_node_name()
 	camp_built.add_child(vessel_root)

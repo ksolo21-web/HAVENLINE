@@ -9,6 +9,12 @@ func create_opening_hud() -> OpeningHUD:
 func setup_trial_camp_ground() -> void:
 	LegacyOpening.install_trial_camp_ground(self)
 
+func trial_gate_leaf() -> Mesh:
+	return LegacyOpening.TRIAL_LEAF
+
+func setup_trial_gate_markers(gate: Dictionary, at: Vector3) -> void:
+	LegacyOpening.install_trial_gate_markers(self, gate, at)
+
 func hearth_node_name() -> String:
 	return "CenteredHearth_StudioTrialOnly"
 

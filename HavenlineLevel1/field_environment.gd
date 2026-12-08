@@ -170,8 +170,6 @@ func install(host: Node3D) -> void :
 	locked_plots = Node3D.new()
 	locked_plots.name = "LockedExpansionPlots"
 	add_child(locked_plots)
-	for child in world.camp_built.get_children():
-		if "technical-marker" in str(child.name): child.hide()
 	install_walls()
 	install_hearth()
 	install_woods.call_deferred()
@@ -305,8 +303,6 @@ func install_walls() -> void :
 		gate.hinge_moved.connect( func(_angle: float): wall_revision += 1)
 		for i in 2:
 			var leaf: AnimatableBody3D = gate._leaf_bodies[i]
-			for child in leaf.get_children():
-				if child is MeshInstance3D: child.hide()
 			var vis: = donor_mesh(DOOR)
 			leaf.add_child(vis)
 			gate_art.append(vis)

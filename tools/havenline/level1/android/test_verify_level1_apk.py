@@ -68,6 +68,7 @@ class PackageTest(unittest.TestCase):
         for path in ("assets/previews/manual_cast_input_preview.tscn", "assets/orbit_opening.gdc",
                      "assets/river_geometry.gd", "assets/levels/data/world1_l01_l10.json",
                      "assets/.godot/imported/Character1.glb-0123456789.scn",
+                     "assets/.godot/imported/opening_gate_leaf.obj-0123456789.mesh",
                      "assets/.godot/imported/character1_portrait.png-0123456789.ctex"):
             with self.subTest(path=path):
                 self.files[path] = b"old resource"
