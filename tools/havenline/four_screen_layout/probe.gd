@@ -110,7 +110,7 @@ func inspect(state: String) -> void:
 			if wrapped:
 				fits = c.get_line_count() <= c.get_visible_line_count()
 			else:
-				var dims := font.get_multiline_string_size(text_value,HORIZONTAL_ALIGNMENT_LEFT,-1,points)
+				var dims: Vector2 = font.get_multiline_string_size(text_value,HORIZONTAL_ALIGNMENT_LEFT,-1,points)
 				fits = text_value.is_empty() or (dims.x <= content.x+0.01 and dims.y <= content.y+0.01)
 		if c == hud.ticket and not c.fallback:
 			fits = c.text_width(c.heading,c.CAPTION_SIZE)+c.PAD+c.art_width() <= c.size.x and c.content_height(c.size.x) <= c.size.y
@@ -170,6 +170,13 @@ func plot_costs() -> void:
 
 func project_pad_part(part: GeometryInstance3D, camera: Camera3D, pixels: Vector2) -> Rect2:
 	var frame := part.get_aabb()
+	if part is Label3D and frame.size.is_zero_approx() and not part.text.is_empty():
+		# Label3D constructs its mesh on a deferred update. Read the native
+		# font metrics when the fixture hasn't had a render frame yet.
+		var font: Font = part.font if part.font else ThemeDB.fallback_font
+		var dims: Vector2 = font.get_multiline_string_size(part.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+			part.font_size) * part.pixel_size
+		frame = AABB(Vector3(-dims.x * .5, -dims.y * .5, 0), Vector3(dims.x, dims.y, 0))
 	var placement := part.global_transform
 	if part is Label3D and part.billboard == BaseMaterial3D.BILLBOARD_ENABLED:
 		placement.basis = camera.global_basis.scaled(part.global_basis.get_scale())
@@ -187,6 +194,9 @@ func plot_pads() -> void:
 	var prior := camera.global_transform
 	var prior_span := camera.size
 	var prior_level: int = field.field_env.camp_layout_level
+	var prior_journal: int = field.inventory.settlement.level
+	var ticking: bool = field.is_physics_processing()
+	field.set_physics_process(false)
 	var prior_fence: PackedVector2Array = field.field_env.camp_fence
 	var viewport := root.get_visible_rect()
 	var pixels := Vector2(root.size) / viewport.size
@@ -198,11 +208,12 @@ func plot_pads() -> void:
 	for level in range(1, 11):
 		var definition := Levels.by_ordinal(level)
 		var plan := Catalog.plan(level)
+		field.inventory.settlement.level = level
 		field.field_env.camp_layout_level = level
 		field.field_env.camp_fence = Catalog.polygon(plan.fence)
 		field.field_env._sync_locked_plots(plan)
-		var spans := Catalog.bounds(field.field_env.camp_fence).size
-		camera.size = clampf(maxf(spans.x, spans.y) * .45, 8.0, 18.0)
+		camera.size = Catalog.play_span(plan)
+		var witnesses := []
 		for id: String in definition.offers():
 			var row := definition.offer_definition(id)
 			var key := definition.purchase_key(id)
@@ -221,6 +232,14 @@ func plot_pads() -> void:
 			mark.show()
 			field.field_env.show_costs(mark.price, row.bill)
 			if mark.dual_price: mark.dual_price.show()
+			witnesses.append({"mark": mark, "at": at, "id": id, "key": key})
+		# Label3D constructs its geometry on a deferred update.
+		await process_frame
+		for witness: Dictionary in witnesses:
+			var mark: Node3D = witness.mark
+			var at: Vector2 = witness.at
+			var id: String = witness.id
+			var key: String = witness.key
 			camera.global_transform = prior
 			var ray := camera.project_ray_origin(safe_canvas.get_center())
 			var aim := camera.project_ray_normal(safe_canvas.get_center())
@@ -263,6 +282,8 @@ func plot_pads() -> void:
 				"pairs": pairs, "failures": failures})
 			check("plot_pads", failures == 0, "L%d/%s" % [level, id])
 			mark.free()
+	field.inventory.settlement.level = prior_journal
+	field.set_physics_process(ticking)
 	field.field_env.camp_layout_level = prior_level
 	field.field_env.camp_fence = prior_fence
 	field.field_env._sync_locked_plots(Catalog.plan(prior_level))
@@ -341,6 +362,12 @@ func completion_layout() -> void:
 	inspect("level-complete-retry")
 	hud.present_level_complete("", "", "", "", false)
 
+func write_probe_report() -> void:
+	report["checks"] = checks
+	var file := FileAccess.open(output + "/layout.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(report, "  "))
+	file.close()
+
 func run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--screen="):device=a.trim_prefix("--screen=")
@@ -352,6 +379,15 @@ func run() -> void:
 	hud.display_metrics = SimulatedDisplay.new()
 	apply_metrics(device)
 	hud.reflow()
+	if "--pads-only" in OS.get_cmdline_user_args():
+		field.set_physics_process(false)
+		root.size = Vector2i(specs[device].size[0], specs[device].size[1])
+		await process_frame
+		await process_frame
+		await plot_pads()
+		write_probe_report()
+		quit(int(not checks.plot_pads))
+		return
 	await settle()
 	check("safe_area",root.size==Vector2i(specs[device].size[0],specs[device].size[1]),"official viewport")
 	if specs[device].has("font_scale"):
@@ -359,7 +395,7 @@ func run() -> void:
 	inspect("opening")
 	for level in [1, 10]: check_camp_fit(level)
 	plot_costs()
-	plot_pads()
+	await plot_pads()
 	var image := root.get_texture().get_image()
 	check("safe_area",image.get_size()==root.size and image.save_png(output+"/opening.png")==OK,"native capture")
 	hud.show_event_caption("Purchase complete", "", false, false)

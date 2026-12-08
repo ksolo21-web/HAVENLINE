@@ -687,7 +687,7 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 		label.outline_size = 5
 		label.modulate = Color("#f8e6c4")
 		locked_plots.add_child(label)
-		label.position = Vector3(plot_center.x, 0.38, plot_center.y)
+		label.position = Vector3(plot_center.x, 1.05 if plot.id == "crew_alcove" else 0.38, plot_center.y)
 	if drawn:
 		lines.surface_end()
 		var overlay := MeshInstance3D.new()

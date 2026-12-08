@@ -37,26 +37,28 @@ static func reflow(row: Node3D) -> void:
 	if count == 0:
 		return
 	var limit: float = row.get_meta(&"content_width", INF)
+	var pair_gap := 0.22 if is_finite(limit) else GAP
+	var between := 0.24 if is_finite(limit) else PAIR_GAP
 	var per_line := ceili(count / 2.0) if count >= 4 and is_finite(limit) else count
 	for first in range(0, count, per_line):
 		var last := mini(count, first + per_line)
 		var icon_sizes: PackedFloat32Array = []
 		var amount_sizes: PackedFloat32Array = []
-		var spacing := PAIR_GAP * float(last - first - 1) + GAP * float(last - first)
+		var spacing := between * float(last - first - 1) + pair_gap * float(last - first)
 		var content := 0.0
 		for i in range(first, last):
 			var icon := icons[i]
 			var amount := numbers[i]
 			if is_finite(limit):
 				# Restore the default before measuring each new bill.
-				icon.pixel_size = 0.0035
+				icon.pixel_size = 0.0030
 				amount.pixel_size = 0.0068
 			icon_sizes.append(icon_width(icon))
 			amount_sizes.append(text_width(amount))
 			content += icon_sizes[-1] + amount_sizes[-1]
 		var fit := minf(1.0, maxf(0.001, limit - spacing) / maxf(0.001, content))
 		var cursor := -(spacing + content * fit) * 0.5
-		var z := -0.25 if per_line < count and first == 0 else (0.25 if per_line < count else 0.0)
+		var z := -0.28 if per_line < count and first == 0 else (0.28 if per_line < count else 0.0)
 		for i in range(first, last):
 			var number := numbers[i]
 			var icon := icons[i]
@@ -67,7 +69,7 @@ static func reflow(row: Node3D) -> void:
 				icon.pixel_size *= fit
 				number.pixel_size *= fit
 			icon.position.x = cursor + icon_w * 0.5
-			number.position.x = cursor + icon_w + GAP + text_w * 0.5
+			number.position.x = cursor + icon_w + pair_gap + text_w * 0.5
 			icon.position.z = z
 			number.position.z = z
-			cursor += icon_w + text_w + GAP + PAIR_GAP
+			cursor += icon_w + text_w + pair_gap + between

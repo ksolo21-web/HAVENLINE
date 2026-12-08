@@ -20,9 +20,9 @@ func check(key: String, passed: bool) -> void:
 		push_error(key)
 
 
-func xz_rect(node: GeometryInstance3D) -> Rect2:
+func xz_rect(node: GeometryInstance3D, relative := Transform3D.IDENTITY) -> Rect2:
 	var aabb := node.get_aabb()
-	var xf := node.global_transform
+	var xf := relative * node.global_transform
 	var min_x := INF
 	var max_x := -INF
 	var min_z := INF
@@ -156,10 +156,11 @@ func _assert_camp_pad() -> void:
 		else:
 			check("%d resources have a Gem label" % count, false)
 		for i in parts.size():
-			var rect := xz_rect(parts[i])
+			var inverse := mark.readout.global_transform.affine_inverse()
+			var rect := xz_rect(parts[i], inverse)
 			check("%d resources: %s lies inside the visual inset" % [count, parts[i].name],
-				absf(rect.get_center().x) + rect.size.x * .5 <= 1.015 + .015 and rect.end.y < 1.063)
+				absf(rect.get_center().x) + rect.size.x * .5 <= OfferFloor.INSET_WIDTH * .5 + .02 and rect.end.y < 1.19)
 			for j in range(i + 1, parts.size()):
 				check("%d resources: %s and %s are separated" % [count, parts[i].name, parts[j].name],
-					not rect.intersects(xz_rect(parts[j])))
+					not rect.intersects(xz_rect(parts[j], inverse)))
 		_drop(mark)

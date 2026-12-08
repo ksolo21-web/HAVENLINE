@@ -5,7 +5,9 @@ const StationPad = preload("res://field_station_pad.gd")
 const ClassB := preload("res://field_class_b_plots.gd")
 const PlotCost := preload("res://plot_cost_label.gd")
 const INSET_WIDTH := 2.03 / 0.86
+const View := preload("res://opening.gd")
 const Catalog := preload("res://field_camp_catalog.gd")
+var readout: Node3D
 var title: Label3D
 var icon: Sprite3D
 var price: Node3D
@@ -41,7 +43,11 @@ func install_custom(environment, id:String, at:Vector3, caption:String, kinds:Ar
 				mesh.material_override = corners
 				corners.set_shader_parameter("pigment",StationPad.bracket_color(false))
 	_set_platform(id)
-	title = environment.flat_label(self, Vector3(0, StationPad.FACE_Y + .008, -.80), .0061)
+	readout = Node3D.new()
+	readout.name = "Readout"
+	readout.rotation.y = atan2(View.AUTHORED_CAMERA_OFFSET.x, View.AUTHORED_CAMERA_OFFSET.z)
+	add_child(readout)
+	title = environment.flat_label(readout, Vector3(0, StationPad.FACE_Y + .008, -.80), .0061)
 	title.name = "Title"
 	_set_title(caption)
 	title.modulate = Color.WHITE
@@ -92,7 +98,7 @@ func change_project(id: String, ledger) -> void:
 	shown_id = id
 	_set_title(Progress.TITLES[id])
 	_set_platform(id)
-	remove_child(price)
+	readout.remove_child(price)
 	price.queue_free()
 	_set_price_row(ledger.costs[id].keys())
 	_install_dual_price(id)
@@ -103,7 +109,7 @@ func _set_title(caption: String) -> void:
 	title.pixel_size *= minf(1.0, INSET_WIDTH / maxf(.001, PlotCost.text_width(title)))
 
 func _set_price_row(kinds: Array) -> void:
-	price = floor_art.cost_row(self, kinds, .67)
+	price = floor_art.cost_row(readout, kinds, .63)
 	price.name = "Prices"
 	price.position.y += StationPad.FACE_Y
 	price.set_meta(&"content_width", INSET_WIDTH)
@@ -114,7 +120,7 @@ func _install_dual_price(id: String) -> void:
 		dual_price.hide()
 		return
 	if ClassB.by_receipt(id).is_empty(): return
-	dual_price = floor_art.flat_label(self, Vector3(0, StationPad.FACE_Y + .008, .03), .0045)
+	dual_price = floor_art.flat_label(readout, Vector3(0, StationPad.FACE_Y + .008, -.12), .0045)
 	dual_price.name = "DualPrice"
 	dual_price.text = Catalog.LOCKED_COPY
 	dual_price.pixel_size *= minf(1.0, INSET_WIDTH / maxf(.001, PlotCost.text_width(dual_price)))
