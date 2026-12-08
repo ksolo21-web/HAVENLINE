@@ -170,15 +170,16 @@ func plot_costs() -> void:
 
 func project_pad_part(part: GeometryInstance3D, camera: Camera3D, pixels: Vector2) -> Rect2:
 	var frame := part.get_aabb()
-	if part is Label3D and frame.size.is_zero_approx() and not part.text.is_empty():
-		# Label3D constructs its mesh on a deferred update. Read the native
-		# font metrics when the fixture hasn't had a render frame yet.
+	var billboard := part is Label3D and part.billboard == BaseMaterial3D.BILLBOARD_ENABLED
+	if part is Label3D and (billboard or frame.size.is_zero_approx()) and not part.text.is_empty():
+		# A billboard's culling bounds cover every camera orientation.
+		# Reconstruct its visible planar quad from the same font and scale.
 		var font: Font = part.font if part.font else ThemeDB.fallback_font
 		var dims: Vector2 = font.get_multiline_string_size(part.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
 			part.font_size) * part.pixel_size
 		frame = AABB(Vector3(-dims.x * .5, -dims.y * .5, 0), Vector3(dims.x, dims.y, 0))
 	var placement := part.global_transform
-	if part is Label3D and part.billboard == BaseMaterial3D.BILLBOARD_ENABLED:
+	if billboard:
 		placement.basis = camera.global_basis.scaled(part.global_basis.get_scale())
 	var result := Rect2(camera.unproject_position(placement * frame.position) * pixels, Vector2.ZERO)
 	for corner in 8:
@@ -290,6 +291,7 @@ func plot_pads() -> void:
 	camera.global_transform = prior
 	camera.size = prior_span
 	report.plot_pads = rows
+	report.pad_projection_revision = 2
 	check("plot_pads", rows.size() == 43, "43 offer rows including two locked L27 vehicles")
 
 func down(id: int, pos: Vector2) -> void:
