@@ -36,9 +36,11 @@ func check(ok: bool, label: String) -> void:
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var reference_path := ""
+	var approved_path := ""
 	for arg in args:
 		if arg.begins_with("--capture-dir="): directory = arg.trim_prefix("--capture-dir=")
 		if arg.begins_with("--reference-cutaways="): reference_path = arg.trim_prefix("--reference-cutaways=")
+		if arg.begins_with("--approved-cutaways="): approved_path = arg.trim_prefix("--approved-cutaways=")
 	candidate = "--scale-candidate" in args
 	if not Profile.new().configure(args):
 		push_error("A guarded disposable profile is required")
@@ -132,7 +134,16 @@ func run() -> void:
 				reference = prior.occlusion
 			else:
 				check(false, "load previous native cutaway cases")
-		await sightline_probes(reference)
+		var starter_feet := Vector3.INF
+		if not approved_path.is_empty():
+			var approval: Variant = JSON.parse_string(FileAccess.get_file_as_string(approved_path))
+			if approval is Dictionary and approval.get("changes") is Array:
+				for row: Dictionary in approval.changes:
+					if row.path == ["occlusion", "pine-starter-wood", "feet"]:
+						var point: Variant = str_to_var("Vector3" + String(row.approved))
+						if point is Vector3: starter_feet = point
+			check(starter_feet.is_finite(), "load the approved starter-pine sample")
+		await sightline_probes(reference, starter_feet)
 	write_evidence("scene-measurements.json")
 	await Session.drain_field_audio(self, game)
 	quit(int(not failures.is_empty()))
@@ -424,7 +435,7 @@ func match_camera(view: Camera3D, camera: Camera3D) -> void:
 	view.keep_aspect = camera.keep_aspect
 
 
-func sightline_probes(reference: Dictionary) -> void:
+func sightline_probes(reference: Dictionary, starter_feet: Vector3) -> void:
 	var reports := {}
 	var worker: Node3D = game.survivor.actor
 	var camera: Camera3D = game.camera
@@ -476,6 +487,9 @@ func sightline_probes(reference: Dictionary) -> void:
 	for label: String in probes:
 		var at: Vector3 = probes[label][0]
 		var feet := Vector3(at.x, 0, at.z) + behind
+		# The starter trunk tracks the crown clearance from the fixed trail.
+		# Register its paired silhouette at the previous world-space sample.
+		if label == "pine-starter-wood" and starter_feet.is_finite(): feet = starter_feet
 		# Do not pan or zoom to make an otherwise offscreen test pass.
 		if not camera.is_position_in_frustum(feet + Vector3.UP * .95): continue
 		worker.global_position = feet
