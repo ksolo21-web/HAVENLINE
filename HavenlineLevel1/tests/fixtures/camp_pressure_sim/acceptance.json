@@ -1,0 +1,15 @@
+{
+  "seeds_per_outcome_cell": 200,
+  "default_window_s": 900,
+  "outcome": {
+    "CP1": {"level": 10, "contact": 0.075, "max_breach_percent": 2, "min_breach_s": 600, "min_median_hp_percent": 55, "min_p10_hp_percent": 30},
+    "CP2": {"level": 10, "contact": 0.18, "max_breach_percent": 1, "min_median_hp_percent": 60},
+    "CP3": {"level": 10, "contact": 0.075, "window_s": 1200, "max_breach_percent": 3, "min_median_hp_percent": 45},
+    "CP4": {"levels": [6, 9, 10], "contact": 0.075, "max_median_hp_percent": 95},
+    "CP5": {"level": 10, "contact": 0.075, "surges": false, "max_breach_percent": 0, "min_median_hp_percent": 65},
+    "CP6": {"levels": [5, 6, 9, 10], "window_s": 240, "surge_at_s": 30, "max_breach_percent": 0, "min_hp_percent": 60},
+    "CP8": {"levels": [2, 3, 4, 5], "contacts": [0.075, 0.18], "max_breach_percent": 0}
+  },
+  "pool_draws_per_level": 10000,
+  "pool_share_slack_points": 1.5
+}
