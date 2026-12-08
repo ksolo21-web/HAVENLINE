@@ -40,8 +40,6 @@ func build(id: String, clear_span := 2.0 * HALF_SPAN) -> void:
 		_pivots.append(pivot)
 		var body := AnimatableBody3D.new()
 		body.sync_to_physics = false
-		body.disable_mode = CollisionObject3D.DISABLE_MODE_REMOVE
-		body.process_mode = Node.PROCESS_MODE_DISABLED
 		body.collision_layer = 0
 		body.collision_mask = 0
 		pivot.add_child(body)
@@ -71,7 +69,9 @@ func set_earned(earned: bool) -> void:
 	angle = 0.0
 	_update_hinges()
 	visible = earned
-	_sync_leaf_collision()
+	for body in _leaf_bodies:
+		body.collision_layer = 1 if earned and not breached else 0
+		body.visible = not breached
 
 func set_breached(value: bool) -> void:
 	if breached == value:
@@ -83,14 +83,8 @@ func set_breached(value: bool) -> void:
 	# Repaired leaves start open so a repair cannot close on actors in the gap.
 	angle = PI * .5
 	_update_hinges()
-	_sync_leaf_collision()
-
-func _sync_leaf_collision() -> void:
-	var solid := active and not breached
 	for body in _leaf_bodies:
-		# Inactive leaves have no collision or platform motion to publish.
-		body.collision_layer = 1 if solid else 0
-		body.process_mode = Node.PROCESS_MODE_INHERIT if solid else Node.PROCESS_MODE_DISABLED
+		body.collision_layer = 1 if active and not breached else 0
 		body.visible = not breached
 
 func interaction_in_range(feet: Vector3) -> bool:
