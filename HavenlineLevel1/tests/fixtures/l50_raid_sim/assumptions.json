@@ -1,0 +1,132 @@
+{
+  "inputs": {
+    "arrival": {
+      "reason": "Side and roster index each contribute a fixed delay. Advance straight inward from 0.90 m, east along the line from SE to the east gate (also the assumed outward gate normal for the aperture); south and north along Z. Hold at gate on arrival. Use the Appendix B7 east proxy on each side. No lane offsets were supplied.",
+      "source": "MISSING. Speed borrowed from field_enemy.gd:27",
+      "value": {
+        "approach_m": 0.9,
+        "side_stagger_ms": 500,
+        "spawn_stagger_ms": 500,
+        "speed_m_per_s": 3.65
+      }
+    },
+    "attacks": {
+      "reason": "Round wind-up up to the next 50 ms tick, repeat the first listed cycle from first strike. Resolve flight impacts, then towers, then player, then strikes in a tick. Site strikes target the assigned gate. Bodies never reroute.",
+      "source": "MISSING",
+      "value": {
+        "dispatch": "first listed attack only",
+        "frames_per_second": 60
+      }
+    },
+    "bolt_damage": {
+      "reason": "Use the two observed values with a frontal shield on all approaches as the simplest explicit dispatch. Priority uses damage for that candidate and the tie goes to the earlier roster entry.",
+      "source": "MISSING dispatch. Appendix B8",
+      "value": {
+        "frontal_shield": 2,
+        "ordinary": 4
+      }
+    },
+    "breach": {
+      "reason": "Apply every same-tick strike before classifying HP and overshoot. A timed-out wave or chain ends on the inclusive 105 s limit. Later waves are absent and reported as missing observations.",
+      "source": "MISSING termination policy. Appendix B shows shorter breached runs",
+      "value": "Stop the run at the first breach"
+    },
+    "chain_level": {
+      "reason": "Run overdue chain on L50 geometry with all three towers, L50 starting HP and L50 cadence throughout. MR labels choose only the roster. Recovered orders with early north force that side as audit tickets, since they conflict with launch availability.",
+      "source": "Appendix B2 and B3, no supported inference that early north was a legal gameplay choice",
+      "value": 50
+    },
+    "clock": {
+      "reason": "Fixed (not random) rounded service gap. Ready at the first tick at or after the previous shot plus 1389 ms. Keep absolute ready time across waves. The 1.00 s raw interval governs the turn-back SLA, not the proxy. Assume alignment is instantaneous, as in Appendix A.",
+      "source": "MISSING availability process and starting phase. Appendix D tick and remainder evidence",
+      "value": {
+        "effective_gap_ms": 1389,
+        "initial_ready_ms": 0,
+        "tick_ms": 50
+      }
+    },
+    "contact_slots": {
+      "reason": "First two living arrivals at the site can attack. Waiters promote immediately and begin their own wind-up then. Stable roster order breaks same-tick ties.",
+      "source": "MISSING. Appendix B7 pins only the slot count",
+      "value": 2
+    },
+    "earlier_acquisition": {
+      "reason": "Skip comparator because the 0.50 s advance could apply to several different events.",
+      "source": "MISSING",
+      "value": null
+    },
+    "east_tower_shape": {
+      "reason": "Use supplied axis-aligned proxy and symmetric 0.08 m padding.",
+      "source": "MISSING exact L50 collision geometry and orientation",
+      "value": "3.31 m square, 3.60 m tall proxy"
+    },
+    "eta": {
+      "reason": "Scheduled is the first model reach tick on the known approach. Geometric is floor of radial distance still needed at 3.65 m/s, starting at the known spawn time for queued bodies. Reserve against the effective ready tick after the proposed help shot. Forecast is exact for the no-reroute synthetic model; missing side or arrival data fails closed.",
+      "source": "Appendix B6. The original ETA implementation did not survive",
+      "value": "Scheduled reach entry or geometric bound"
+    },
+    "flight": {
+      "reason": "Use 13 m/s, 2 s maximum age, and actual segment travel in 50 ms samples. Destroy when the target is dead. Keep gate and target ID in event receipts.",
+      "source": "field_defense_tower.gd:89-106, arrival within squared 0.003 m\u00b2",
+      "value": "First movement on launch tick, then track the immutable target ID"
+    },
+    "geometry_bands": {
+      "reason": "The printed gate-centre distances do not determine unique earlier gate poses, and the only gate positions supplied are at L50. Close the supplied fence from last to first. Form oriented 0.32 m rectangular spans. Project the east gate centre to its nearest segment and remove a centred 2.12 m opening on that span. Padding expands the solids, including gate jambs. Margin is ray altitude above fence top across the covered planar interval, infinity/no intersection is not a finite witness.",
+      "source": "MISSING L11 anchors, pre-L50 fences, and east gate segment identification",
+      "value": "Reuse supplied L50 fence and L12-L50 anchors for earlier bands, including L11"
+    },
+    "holdout": {
+      "reason": "Do not reconstruct orders or draw order. Use local PCG32-style 32-bit integer generator with one independent derived stream per seed/ticket/draw. Seeded panel uses poor contact, V0 help on, assumed clear, at-shot.",
+      "source": "MISSING",
+      "value": null
+    },
+    "kiln": {
+      "reason": "No fabricated height. Screen any candidate whose arm footprint or firing ray overlaps kiln plan; mark its vertical gap unknown. Geometry combat records an intersecting kiln plan as uncertain and holds the help shot there. Shop yard footprint/height also missing and omitted.",
+      "source": "MISSING",
+      "value": null
+    },
+    "mr10_to_mr40_rosters": {
+      "reason": "Use the first N spawns in the Appendix B8 order, expanding counts before truncation.",
+      "source": "MISSING",
+      "value": [
+        2,
+        4,
+        6,
+        8
+      ]
+    },
+    "muzzle": {
+      "reason": "Measured LoadedQuarrel at the exact base GLB rest transforms in Godot 4.7.2 with GLTFDocument. Apply deck scale 1.18 on X/Z, Turntable PI/2 yaw, BowStock local +0.29 Z. Use the yawed local muzzle for help, rotate its horizontal offset toward the own gate for own shots. Reach for ordinary tower shots uses the firing origin. The arm additionally requires SE ground-base and head reach.",
+      "source": "MISSING design muzzle. Measured camp_ballista.glb SHA-256 69fa17b31a51bf7536a617c31c9610f4a5fc7c1cf10f9fa62c074e040a9e1244; field_tower_art.gd:25-38,100-101",
+      "value": {
+        "rest_offset_xyz_m": [
+          1.26674,
+          2.163808,
+          0
+        ]
+      }
+    },
+    "partition": {
+      "reason": "No threat partition function or lane weights survived. Preserve roster and ticket order.",
+      "source": "MISSING",
+      "value": "Round robin over the ordered ticket"
+    },
+    "player": {
+      "reason": "Use one contact at the current gate per period. Start at the first gate of the first wave. Stay while a living body remains at that gate, otherwise choose the nearest occupied gate in plan (ticket order breaks ties) and walk there. Move only for spawned bodies. All model enemies are assigned to sites, so the actor pool is recorded but never debited. No axe damage while travelling. Expected contact damage is 0.075 or 0.18 HP per attempt.",
+      "source": "MISSING. Damage borrowed from field_progression.gd:36. Starting pool from Appendix D",
+      "value": {
+        "actor_damage": false,
+        "contact_period_ms": 350,
+        "damage_per_contact": 1,
+        "movement_m_per_s": 3.65,
+        "starting_pool_hp": 54
+      }
+    },
+    "starting_gate_hp": {
+      "reason": "Treat the observed starting HP as an input without deriving or adding the free buffer a second time.",
+      "source": "MISSING derivation. Receipt B2 pins 108",
+      "value": 108
+    }
+  },
+  "status": "PRE_REGISTERED"
+}
