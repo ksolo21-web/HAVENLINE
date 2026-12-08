@@ -196,7 +196,7 @@ def load_manifest(path, suites):
     for suite, entry in entries.items():
         if suite not in suites:
             raise ValueError(f"manifest entry has no runnable suite: {suite}")
-        if entry.get("status") not in ("expected_fail", "timeout_override", "retired_preview"):
+        if entry.get("status") not in ("expected_fail", "timeout_override", "retired_preview", "required"):
             raise ValueError(f"invalid manifest status for {suite}")
         if not isinstance(entry.get("reason"), str) or not entry["reason"].strip():
             raise ValueError(f"missing reason for {suite}")

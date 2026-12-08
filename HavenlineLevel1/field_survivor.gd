@@ -115,12 +115,10 @@ var health_label: Label3D
 const GATE_LANDING := 2.55
 const UNLOAD_WEST := Vector3(-1.38, 0, 1.34)
 const UNLOAD_EAST := Vector3(1.88, 0, .65)
-const SURVIVOR_MESH_HEIGHT_M := 1.5
-static var survivor_height_m: float = JSON.parse_string(FileAccess.get_file_as_string("res://levels/data/locks.json")).survivor_height_m
 const RAW_RULES = preload("res://field_settlement.gd")
 
 func make_customer(id: String) -> Node3D:
-	if id not in ["customer_male_01","customer_female_01"]: return null
+	if id not in ["cust_bald_m", "cust_brown_f", "cust_bun_f"]: return null
 	var person := Human.new()
 	person.configure(id)
 	return person
@@ -131,13 +129,12 @@ func setup(host: Node3D) -> void:
 	actor.name = "RescuedForester"
 	update_harvest_sites(world.field_env.wood_a_position())
 	actor.rotation.y = -.50
-	actor.configure("survivor_male_01")
-	actor.scale = Vector3.ONE * (survivor_height_m / SURVIVOR_MESH_HEIGHT_M)
+	actor.configure("crew_forester_m")
 	actor.add_to_group("snow_track_survivors")
 	add_child(actor)
 	health_label = Label3D.new()
 	health_label.name = "SurvivorHealth"
-	health_label.position.y = 1.9
+	health_label.position.y = 2.15
 	health_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	health_label.font_size = 29
 	health_label.pixel_size = .007
@@ -151,7 +148,7 @@ func setup(host: Node3D) -> void:
 	add_child(pack)
 	# B at 8 s: the top of the carried food stands roughly 2.3 worker heights.
 	# The full six balances stay in worker_load independent of representative meshes.
-	pack.visual_top = 1.50*2.30/.80
+	pack.visual_top = 1.90*2.30/.80
 	pack.fit_to_viewport = false
 	pack.setup(pack_view,actor,world.FieldArt.make)
 	pack.rack.scale = Vector3.ONE
@@ -2007,8 +2004,7 @@ func setup_hauler(host: Node3D) -> void:
 	worker_id = crew.id
 	actor = Human.new()
 	actor.name = "CampHauler"
-	actor.configure("survivor_male_01")
-	actor.scale = Vector3.ONE * (survivor_height_m / SURVIVOR_MESH_HEIGHT_M)
+	actor.configure("crew_hauler_f")
 	actor.add_to_group("snow_track_survivors")
 	add_child(actor)
 	actor.global_position = world.depot.apron.global_position

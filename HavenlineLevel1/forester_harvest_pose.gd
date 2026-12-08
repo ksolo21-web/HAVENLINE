@@ -306,7 +306,7 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 	var middle: Vector3 = poses[i][0].cubic_interpolate(poses[i + 1][0], poses[left][0], poses[right][0], t)
 	var spin := Basis(poses[i][1].spherical_cubic_interpolate(poses[i + 1][1], poses[left][1], poses[right][1], t))
 	var release_offset := Vector3(0., -.06, .035) if mining else Vector3(.045, -.018, .065)
-	middle += release_offset * smoothstep(.28, .49, p) * (1. - smoothstep(.75, .94, p))
+	middle = (middle + release_offset * smoothstep(.28, .49, p) * (1. - smoothstep(.75, .94, p))) * actor.WORK_SPACE_SCALE
 	var tool_basis := spin.scaled(Vector3.ONE*size)
 	var rig_scale: float = actor.rig_length_scale()
 	# Keep both hands within bone reach by moving the whole held tool, so one

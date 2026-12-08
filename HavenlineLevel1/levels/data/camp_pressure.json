@@ -268,11 +268,11 @@
       "height": 1.05,
       "max_per_group": 1,
       "max_alive_type": 1,
-      "model_path": "res://assets/field/hostile_wolf.glb",
+      "model_path": "res://assets/field/alpha_wolf.glb",
       "stand_in": {
         "tint": "#ffffff",
         "scale": 1.58,
-        "status": "TEMPORARY"
+        "status": "AUTHORED"
       },
       "player_dmg": 4
     },
@@ -292,14 +292,18 @@
       "speed": 2.6,
       "tp": 1.4,
       "height": 1.13,
-      "model_path": "res://assets/field/hostile_wolf.glb",
+      "model_path": "res://assets/field/raider.glb",
       "stand_in": {
-        "tint": "#997960",
+        "tint": "#ffffff",
         "scale": 1.42,
-        "status": "TEMPORARY"
+        "status": "AUTHORED"
       },
       "player_dmg": 3,
-      "player_dmg_note": "PLACEHOLDER: uses the site damage until player-facing damage is approved."
+      "player_dmg_note": "PLACEHOLDER: uses the site damage until player-facing damage is approved.",
+      "model_scale": 1.0,
+      "health_y_m": 2.1,
+      "death_hide_s": 2.4,
+      "attack_impact_fraction": 0.82
     },
     "polar_bear": {
       "unlock": 9,
@@ -312,14 +316,18 @@
       "speed": 2.7,
       "tp": 3.2,
       "height": 1.2,
-      "model_path": "res://assets/field/hostile_wolf.glb",
+      "model_path": "res://assets/field/polar_bear.glb",
       "stand_in": {
-        "tint": "#e7eef4",
+        "tint": "#ffffff",
         "scale": 1.67,
-        "status": "TEMPORARY"
+        "status": "AUTHORED"
       },
       "player_dmg": 4,
-      "player_dmg_note": "PLACEHOLDER: uses the site damage until player-facing damage is approved."
+      "player_dmg_note": "PLACEHOLDER: uses the site damage until player-facing damage is approved.",
+      "model_scale": 1.35,
+      "health_y_m": 2.1,
+      "death_hide_s": 1.47,
+      "attack_impact_fraction": 0.55
     },
     "pilferer": {
       "unlock": 9,
@@ -332,16 +340,22 @@
       "speed": 2.75,
       "tp": 0.6,
       "height": 1.0,
-      "model_path": "res://assets/field/hostile_wolf.glb",
+      "model_path": "res://assets/field/pilferer.glb",
       "stand_in": {
-        "tint": "#5e6273",
+        "tint": "#ffffff",
         "scale": 0.85,
-        "status": "TEMPORARY"
+        "status": "AUTHORED"
       },
       "player_dmg": 0,
       "player_dmg_note": "PLACEHOLDER: uses the site damage until player-facing damage is approved.",
       "steal": false,
-      "note": "TODO(pilferer-steal): spec leaves this undecided; needs Kaleb."
+      "note": "Loaded and empty visuals are driven by loot outcomes. The live theft transaction is pending pressure routing.",
+      "model_scale": 1.0,
+      "health_y_m": 2.1,
+      "death_hide_s": 3.7,
+      "sack_path": "res://assets/field/pilferer_sacks.glb",
+      "sack_scale": 0.85,
+      "flee_speed_scale": 0.85
     }
   }
 }

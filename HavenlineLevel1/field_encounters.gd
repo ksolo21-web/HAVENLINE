@@ -154,11 +154,13 @@ func anchor_for(pos: Vector3) -> Vector3:
 	var offset := Vector3(-8.8 if pos.x+8.8>limit else 8.8,0,-1.8 if pos.z>0 else 1.8)
 	return Vector3(clampf(pos.x+offset.x,-limit,limit),0,clampf(pos.z+offset.z,-limit,limit))
 
-func _add(p: Vector3, boss: bool, id: int, home: Vector3, member := false) -> Wolf:
+func _add(p: Vector3, boss: bool, id: int, home: Vector3, member := false, pressure_type := "") -> Wolf:
 	var wolf := Wolf.new()
 	wolf.name = ("AlphaWolf" if boss else "RidgeWolf")+str(id)
 	wolf.is_boss=boss
 	wolf.raid_member=member
+	if not pressure_type.is_empty():
+		wolf.set_pressure_type(pressure_type)
 	wolf.spawn_id=id
 	wolf.position=p
 	world.add_child(wolf)
