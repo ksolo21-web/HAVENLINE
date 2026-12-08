@@ -306,7 +306,7 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 	var middle: Vector3 = poses[i][0].cubic_interpolate(poses[i + 1][0], poses[left][0], poses[right][0], t)
 	var spin := Basis(poses[i][1].spherical_cubic_interpolate(poses[i + 1][1], poses[left][1], poses[right][1], t))
 	var release_offset := Vector3(0., -.06, .035) if mining else Vector3(.045, -.018, .065)
-	middle += release_offset * smoothstep(.28, .49, p) * (1. - smoothstep(.75, .94, p))
+	middle = (middle + release_offset * smoothstep(.28, .49, p) * (1. - smoothstep(.75, .94, p))) * actor.WORK_SPACE_SCALE
 	var tool_basis := spin.scaled(Vector3.ONE*size)
 	var rig_scale: float = actor.rig_length_scale()
 	# Keep both hands within bone reach by moving the whole held tool, so one
@@ -329,7 +329,10 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 	# Retarget the contact beat; the approach and recovery retain their authored arc.
 	if actor.work_strike_point.is_finite():
 		var tip := preload("res://forester_work_swing.gd").PICK_TIP if mining else preload("res://forester_work_swing.gd").AXE_EDGE
-		var contact: Vector3 = actor.to_local(actor.work_strike_point) - tool_basis * (tip - grip_mid)
+		var target: Vector3 = actor.to_local(actor.work_strike_point)
+		# Carry the point across the rock face so a discrete sweep intersects it.
+		if mining: target += Vector3(target.x, 0.0, target.z).normalized() * .015
+		var contact := target - tool_basis * (tip - grip_mid)
 		var weight := smoothstep(.32,.61,p) * (1. - smoothstep(.61,.87,p))
 		middle = middle.lerp(contact,weight)
 	tool.transform = Transform3D(tool_basis, middle - tool_basis * grip_mid)

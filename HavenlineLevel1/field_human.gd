@@ -1,18 +1,18 @@
 extends Node3D
-## The forester wears the survivor rig; customer models use their own turnarounds.
+## Settlement bodies share the authored 1.90 m skeleton.
 const PORTRAITS := {
-	"survivor_male_01": preload("res://assets/settlement_people/survivor_male_01.glb"),
-	"customer_female_01": preload("res://assets/settlement_people/customer_female_01.glb"),
-	"customer_male_01": preload("res://assets/settlement_people/customer_male_01.glb")
+	"crew_forester_m": preload("res://assets/settlement_people/crew_forester_m.glb"),
+	"crew_hauler_f": preload("res://assets/settlement_people/crew_hauler_f.glb"),
+	"crew_ballista_m": preload("res://assets/settlement_people/crew_ballista_m.glb"),
+	"cust_bald_m": preload("res://assets/settlement_people/cust_bald_m.glb"),
+	"cust_brown_f": preload("res://assets/settlement_people/cust_brown_f.glb"),
+	"cust_bun_f": preload("res://assets/settlement_people/cust_bun_f.glb"),
 }
-# The authored forester mesh has a 1.50 m standing height at import.
-const FORESTER_HEIGHT_M := 1.90
-const FORESTER_SOURCE_HEIGHT_M := 1.50
+const WORK_SPACE_SCALE := 1.90 / 1.50
 const CHOP_SECONDS := 1.55
 const EQUIP_SECONDS := .54
 const STOW_SECONDS := .48
 const PARKED_TOOL := Basis(Vector3.FORWARD, Vector3.LEFT, Vector3.UP)
-const RESTING_GLOVE := Basis(Vector3.LEFT, Vector3.DOWN, Vector3.BACK)
 const RESTING_SLEEVE := .27
 const ApprovedTools := preload("res://weapon_orbit.gd")
 const ToolStaging := preload("res://forester_tool_staging.gd")
@@ -41,32 +41,16 @@ func configure(id: String) -> void:
 	if not PORTRAITS.has(id) or skeleton: return
 	identity = id
 	var model: Node3D = PORTRAITS[id].instantiate()
-	if id == "survivor_male_01":
-		model.scale *= FORESTER_HEIGHT_M / FORESTER_SOURCE_HEIGHT_M
 	add_child(model)
 	body_model = model
 	skeleton = model.find_children("*","Skeleton3D",true,false)[0]
 	var surface: MeshInstance3D = model.find_children("*","MeshInstance3D",true,false)[0]
-	for index in surface.mesh.get_surface_count():
-		var original: BaseMaterial3D = surface.mesh.surface_get_material(index)
-		if original.resource_name == "Turnaround head":
-			var head := ShaderMaterial.new()
-			head.shader = preload("res://assets/settlement_people/head_view.gdshader")
-			head.set_shader_parameter("studio",original.albedo_texture)
-			var calibration := PackedVector4Array()
-			for row in JSON.parse_string(FileAccess.get_file_as_string("res://assets/settlement_people/"+id+".projection.json")):
-				calibration.append(Vector4(row[0],row[1],row[2],row[3]))
-			head.set_shader_parameter("projection",calibration)
-			surface.set_surface_override_material(index,head)
-		else:
-			var wardrobe := original.duplicate() as BaseMaterial3D
-			wardrobe.vertex_color_use_as_albedo = false
-			surface.set_surface_override_material(index,wardrobe)
 	for i in skeleton.get_bone_count():
 		bones[String(skeleton.get_bone_name(i))] = i
-	if id == "survivor_male_01":
+	if id.begins_with("crew_"):
 		forester_gait=preload("res://forester_gait.gd").new()
 		forester_gait.bind(skeleton)
+		forester_gait.calibrate_soles(surface)
 		forester_gait.tread.bind(surface,skeleton)
 		tool = ApprovedTools.AXE.instantiate()
 		add_child(tool)
@@ -76,7 +60,7 @@ func configure(id: String) -> void:
 		mining_tool.hide()
 		bundle = preload("res://field_art.gd").make("wood")
 		add_child(bundle)
-		bundle.position = Vector3(0,.58,.235)
+		bundle.position = Vector3(0,.735,.30)
 		bundle.hide()
 	pose("idle",0)
 
@@ -123,7 +107,7 @@ func _bend(bone: String, x: float, y: float = 0, z: float = 0) -> void:
 func _relax_right_glove(weight: float) -> void:
 	var right: int = bones["Palm.R"]
 	var hand := skeleton.get_bone_global_pose(right)
-	hand.basis = hand.basis.orthonormalized().slerp(RESTING_GLOVE, weight)
+	hand.basis = hand.basis.orthonormalized().slerp(Basis.IDENTITY, weight)
 	skeleton.set_bone_global_pose(right, hand)
 
 func _harvest_bone_poses() -> Array[Transform3D]:
@@ -156,6 +140,7 @@ func change_harvesting_grip(mining: bool, drawing: bool, amount: float) -> void:
 	# the shaft, and eases into its grip while the tool is still parked.
 	var grip_pose := ToolStaging.at(stage, mining, drawing)
 	var tool_transform: Transform3D = grip_pose[0]
+	tool_transform.origin *= WORK_SPACE_SCALE
 	var gear_axis := tool_transform.basis.orthonormalized()
 	var turn: Vector3 = grip_pose[2]
 	var anchor: Vector3 = grip_pose[1]
@@ -256,7 +241,7 @@ func _hold_bundle() -> void:
 		var shoulder := skeleton.get_bone_global_pose(arm).origin
 		var upper := skeleton.get_bone_rest(forearm).origin
 		var lower := skeleton.get_bone_rest(hand).origin
-		var palm := actor_point_to_rig(Vector3(sign_x*.206,.650,.231))
+		var palm := actor_point_to_rig(Vector3(sign_x*.235,.823,.293))
 		var reach := palm-shoulder
 		var distance := clampf(reach.length(),.001,upper.length()+lower.length()-.001)
 		var axis := reach.normalized()

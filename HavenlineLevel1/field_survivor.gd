@@ -118,7 +118,7 @@ const UNLOAD_EAST := Vector3(1.88, 0, .65)
 const RAW_RULES = preload("res://field_settlement.gd")
 
 func make_customer(id: String) -> Node3D:
-	if id not in ["customer_male_01","customer_female_01"]: return null
+	if id not in ["cust_bald_m", "cust_brown_f", "cust_bun_f"]: return null
 	var person := Human.new()
 	person.configure(id)
 	return person
@@ -129,12 +129,12 @@ func setup(host: Node3D) -> void:
 	actor.name = "RescuedForester"
 	update_harvest_sites(world.field_env.wood_a_position())
 	actor.rotation.y = -.50
-	actor.configure("survivor_male_01")
+	actor.configure("crew_forester_m")
 	actor.add_to_group("snow_track_survivors")
 	add_child(actor)
 	health_label = Label3D.new()
 	health_label.name = "SurvivorHealth"
-	health_label.position.y = 1.9
+	health_label.position.y = 2.15
 	health_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	health_label.font_size = 29
 	health_label.pixel_size = .007
@@ -148,7 +148,7 @@ func setup(host: Node3D) -> void:
 	add_child(pack)
 	# B at 8 s: the top of the carried food stands roughly 2.3 worker heights.
 	# The full six balances stay in worker_load independent of representative meshes.
-	pack.visual_top = 1.50*2.30/.80
+	pack.visual_top = 1.90*2.30/.80
 	pack.fit_to_viewport = false
 	pack.setup(pack_view,actor,world.FieldArt.make)
 	pack.rack.scale = Vector3.ONE
@@ -1568,8 +1568,13 @@ func _swept_contact(site: Node3D, before: PackedVector3Array, after: PackedVecto
 	var surface: MeshInstance3D=world.surfaces[site][0]
 	var faces: TriangleMesh=world.surfaces[site][1]
 	for i in mini(before.size(),after.size()):
-		var impact := faces.intersect_segment(surface.to_local(before[i]),surface.to_local(after[i]))
-		if impact.is_empty(): continue
+		var start := surface.to_local(before[i])
+		var step := surface.to_local(after[i]) - start
+		var length := step.length()
+		if length == 0.0: continue
+		# Normalize the ray for short animated steps and bound it to the sweep.
+		var impact := faces.intersect_ray(start, step / length)
+		if impact.is_empty() or start.distance_squared_to(impact.position) > length * length: continue
 		var hit := surface.to_global(impact.position)
 		if _travel_clear(actor.global_position,hit,.035): return {"position":hit,"direction":after[i]-before[i]}
 	return {}
@@ -2004,7 +2009,7 @@ func setup_hauler(host: Node3D) -> void:
 	worker_id = crew.id
 	actor = Human.new()
 	actor.name = "CampHauler"
-	actor.configure("survivor_male_01")
+	actor.configure("crew_hauler_f")
 	actor.add_to_group("snow_track_survivors")
 	add_child(actor)
 	actor.global_position = world.depot.apron.global_position

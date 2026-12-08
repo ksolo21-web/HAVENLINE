@@ -1,0 +1,361 @@
+{
+  "schema": "havenline.camp_pressure/1",
+  "source": "havenline.camp_pressure_spec/3",
+  "max_tick_s": 0.25,
+  "max_level": 10,
+  "levels": {
+    "1": {
+      "enabled": false,
+      "sides": [
+        "south"
+      ],
+      "field_cap": 4
+    },
+    "2": {
+      "enabled": true,
+      "sides": [
+        "south",
+        "east"
+      ],
+      "interval_s": 120,
+      "group_tp": 1.0,
+      "max_alive": 2
+    },
+    "3": {
+      "enabled": true,
+      "sides": [
+        "south",
+        "east"
+      ],
+      "interval_s": 100.0,
+      "group_tp": 1.2,
+      "max_alive": 2
+    },
+    "4": {
+      "enabled": true,
+      "sides": [
+        "south",
+        "east"
+      ],
+      "interval_s": 80.0,
+      "group_tp": 1.4,
+      "max_alive": 3
+    },
+    "5": {
+      "enabled": true,
+      "sides": [
+        "south",
+        "east"
+      ],
+      "interval_s": 80.0,
+      "group_tp": 1.7,
+      "max_alive": 3
+    },
+    "6": {
+      "enabled": true,
+      "sides": [
+        "south",
+        "east"
+      ],
+      "interval_s": 80.0,
+      "group_tp": 2.0,
+      "max_alive": 3
+    },
+    "7": {
+      "enabled": true,
+      "sides": [
+        "south",
+        "east"
+      ],
+      "interval_s": 83.3,
+      "group_tp": 2.13,
+      "max_alive": 3
+    },
+    "8": {
+      "enabled": true,
+      "sides": [
+        "south",
+        "east"
+      ],
+      "interval_s": 86.7,
+      "group_tp": 2.27,
+      "max_alive": 4
+    },
+    "9": {
+      "enabled": true,
+      "sides": [
+        "south",
+        "east"
+      ],
+      "interval_s": 90.0,
+      "group_tp": 2.4,
+      "max_alive": 4
+    },
+    "10": {
+      "enabled": true,
+      "sides": [
+        "south",
+        "east"
+      ],
+      "interval_s": 90.0,
+      "group_tp": 2.6,
+      "max_alive": 4
+    }
+  },
+  "group": {
+    "jitter": [
+      0.7,
+      1.3
+    ],
+    "first_pick_overdraft_tp": 1.5
+  },
+  "rhythm": {
+    "calm_s": 120,
+    "busy_s": 60,
+    "calm_rate": 0.5,
+    "busy_rate": 1.8,
+    "start": "calm",
+    "first_group": "after_jittered_interval"
+  },
+  "surge": {
+    "warning_s": 20,
+    "gate_pick": "best_covered",
+    "calm_after_s": 60,
+    "from_level": 5,
+    "hold_groups_during": true,
+    "tp_mult": 4,
+    "cap_mult": 4,
+    "every_s": 300,
+    "bands": [
+      {
+        "from": 5,
+        "to": 14,
+        "set": {
+          "stagger_s": 5
+        }
+      },
+      {
+        "from": 15,
+        "to": 24,
+        "set": {
+          "stagger_s": 3
+        }
+      },
+      {
+        "from": 25,
+        "to": 50,
+        "set": {
+          "stagger_s": 2
+        }
+      }
+    ],
+    "jitter": [
+      0.85,
+      1.15
+    ],
+    "boss_cap": 1
+  },
+  "placement": {
+    "ring_m": [
+      22,
+      28
+    ],
+    "jitter_deg": 12,
+    "lane_offset_deg": {
+      "east": -30,
+      "south": -45
+    },
+    "min_player_gap_m": 26,
+    "separation_m": 6,
+    "max_attempts": 6,
+    "defer_s": 2
+  },
+  "retire": {
+    "range_m": 32,
+    "time_s": 10
+  },
+  "gate_hp": {
+    "1": 26,
+    "10": 26,
+    "11": 50,
+    "20": 62,
+    "30": 77,
+    "40": 90,
+    "50": 108
+  },
+  "fence_hp": 30,
+  "contact_slots": 2,
+  "towers": [
+    {
+      "tier": 1,
+      "pacing_cap": 14,
+      "radius_m": 13.0,
+      "firing_point_m": 3.4,
+      "bolt_damage": 3,
+      "interval_s": 1.65
+    },
+    {
+      "tier": 2,
+      "pacing_cap": 24,
+      "radius_m": 14.5,
+      "firing_point_m": 3.8,
+      "bolt_damage": 3,
+      "interval_s": 1.45
+    },
+    {
+      "tier": 3,
+      "pacing_cap": 34,
+      "radius_m": 16.0,
+      "firing_point_m": 4.2,
+      "bolt_damage": 4,
+      "interval_s": 1.35
+    },
+    {
+      "tier": 4,
+      "pacing_cap": 44,
+      "radius_m": 17.5,
+      "firing_point_m": 4.6,
+      "bolt_damage": 4,
+      "interval_s": 1.2
+    },
+    {
+      "tier": 5,
+      "pacing_cap": 50,
+      "radius_m": 19.0,
+      "firing_point_m": 5.0,
+      "bolt_damage": 4,
+      "interval_s": 1.0
+    }
+  ],
+  "chapter_10_range_bonus_m": 0.5,
+  "harness_availability": 0.72,
+  "future_rifleman_site_dmg": 1,
+  "enemy_types": {
+    "wolf": {
+      "unlock": 1,
+      "weight": 10,
+      "ramp_levels": 1,
+      "fade": [
+        10,
+        40,
+        0.25
+      ],
+      "hp": 3,
+      "site_dmg": 2,
+      "cycle_s": 1.32,
+      "tell_f": 9,
+      "speed": 3.65,
+      "tp": 1.0,
+      "height": 0.72,
+      "model_path": "res://assets/field/hostile_wolf.glb",
+      "stand_in": {
+        "tint": "#ffffff",
+        "scale": 1.0,
+        "status": "AUTHORED"
+      },
+      "player_dmg": 2
+    },
+    "alpha_wolf": {
+      "unlock": 2,
+      "weight": 2,
+      "ramp_levels": 3,
+      "hp": 8,
+      "site_dmg": 5,
+      "cycle_s": 1.7,
+      "tell_f": 14,
+      "speed": 3.65,
+      "tp": 2.4,
+      "height": 1.05,
+      "max_per_group": 1,
+      "max_alive_type": 1,
+      "model_path": "res://assets/field/alpha_wolf.glb",
+      "stand_in": {
+        "tint": "#ffffff",
+        "scale": 1.58,
+        "status": "AUTHORED"
+      },
+      "player_dmg": 4
+    },
+    "raider": {
+      "unlock": 4,
+      "weight": 6,
+      "ramp_levels": 3,
+      "fade": [
+        30,
+        50,
+        0.5
+      ],
+      "hp": 4,
+      "site_dmg": 3,
+      "cycle_s": 1.8,
+      "tell_f": 10,
+      "speed": 2.6,
+      "tp": 1.4,
+      "height": 1.13,
+      "model_path": "res://assets/field/raider.glb",
+      "stand_in": {
+        "tint": "#ffffff",
+        "scale": 1.42,
+        "status": "AUTHORED"
+      },
+      "player_dmg": 3,
+      "player_dmg_note": "PLACEHOLDER: uses the site damage until player-facing damage is approved.",
+      "model_scale": 1.0,
+      "health_y_m": 2.1,
+      "death_hide_s": 2.4,
+      "attack_impact_fraction": 0.82
+    },
+    "polar_bear": {
+      "unlock": 9,
+      "weight": 1.0,
+      "ramp_levels": 3,
+      "hp": 10,
+      "site_dmg": 4,
+      "cycle_s": 2.2,
+      "tell_f": 14,
+      "speed": 2.7,
+      "tp": 3.2,
+      "height": 1.2,
+      "model_path": "res://assets/field/polar_bear.glb",
+      "stand_in": {
+        "tint": "#ffffff",
+        "scale": 1.67,
+        "status": "AUTHORED"
+      },
+      "player_dmg": 4,
+      "player_dmg_note": "PLACEHOLDER: uses the site damage until player-facing damage is approved.",
+      "model_scale": 1.35,
+      "health_y_m": 2.1,
+      "death_hide_s": 1.47,
+      "attack_impact_fraction": 0.55
+    },
+    "pilferer": {
+      "unlock": 9,
+      "weight": 1.0,
+      "ramp_levels": 2,
+      "hp": 2,
+      "site_dmg": 0,
+      "cycle_s": 1.6,
+      "tell_f": 8,
+      "speed": 2.75,
+      "tp": 0.6,
+      "height": 1.0,
+      "model_path": "res://assets/field/pilferer.glb",
+      "stand_in": {
+        "tint": "#ffffff",
+        "scale": 0.85,
+        "status": "AUTHORED"
+      },
+      "player_dmg": 0,
+      "player_dmg_note": "PLACEHOLDER: uses the site damage until player-facing damage is approved.",
+      "steal": false,
+      "note": "Loaded and empty visuals are driven by loot outcomes. The live theft transaction is pending pressure routing.",
+      "model_scale": 1.0,
+      "health_y_m": 2.1,
+      "death_hide_s": 3.7,
+      "sack_path": "res://assets/field/pilferer_sacks.glb",
+      "sack_scale": 0.85,
+      "flee_speed_scale": 0.85
+    }
+  }
+}

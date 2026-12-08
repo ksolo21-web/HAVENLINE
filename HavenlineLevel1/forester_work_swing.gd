@@ -39,9 +39,10 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool, impac
 	var size := .54 if mining else .48
 	var striking_tip := PICK_TIP if mining else AXE_EDGE
 	var at_impact := impact-_basis(shafts[4],cuts[4])*((striking_tip-grip_mid)*size)
-	var home := PICK_HOME if mining else AXE_HOME
-	var raised := Vector3(-.060,.93,.36) if mining else Vector3(.132,.748,.34)
-	var positions := [home,home.lerp(raised,.50),raised,raised.lerp(at_impact,.44),at_impact,at_impact+Vector3(-.025,-.042,-.031),home.lerp(at_impact,.27),home]
+	var work_scale: float = actor.WORK_SPACE_SCALE
+	var home := (PICK_HOME if mining else AXE_HOME) * work_scale
+	var raised := (Vector3(-.060,.93,.36) if mining else Vector3(.132,.748,.34)) * work_scale
+	var positions := [home,home.lerp(raised,.50),raised,raised.lerp(at_impact,.44),at_impact,at_impact+Vector3(-.025,-.042,-.031) * work_scale,home.lerp(at_impact,.27),home]
 	var i := 0
 	while i+2<TIMES.size() and p>TIMES[i+1]: i+=1
 	var t := (p-float(TIMES[i]))/float(TIMES[i+1]-TIMES[i])
@@ -58,7 +59,7 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool, impac
 		# Open to the side as the blade comes out, keeping the rear half of the
 		# axe head outside the forester's face during the return stroke.
 		var withdraw := smoothstep(.57,.64,p)*(1.0-smoothstep(.76,.90,p))
-		middle+=Vector3(.145,-.044,.028)*withdraw
+		middle+=Vector3(.145,-.044,.028)*withdraw*work_scale
 	var spin := _basis(shafts[i],cuts[i]).slerp(_basis(shafts[i+1],cuts[i+1]),t)
 	var tool_basis := spin.scaled(Vector3.ONE*size)
 	var rig_scale: float = actor.rig_length_scale()

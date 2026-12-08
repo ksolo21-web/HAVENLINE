@@ -66,7 +66,7 @@ func set_build_progress(value: float) -> void:
 		crew = Defender.new()
 		crew.name = "BallistaOperator"
 		crew.position = Vector3(0.,.016,-.85)
-		crew.scale = Vector3.ONE*.90
+		crew.scale = Vector3.ONE
 		swivel.add_child(crew)
 		var sightline := ShaderMaterial.new()
 		sightline.shader = GUARD_SIGHTLINE

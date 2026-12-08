@@ -2,12 +2,8 @@ extends Node3D
 ## Only a paid tower fires. Flight resolves against the same living enemy it targeted.
 const EAST_SITE := Vector3(8.1,0,-2.4)
 const FOOTPRINT := Rect2(-.98,-.98,1.96,2.04)
-const REACH := 13.0
-const Tuning = preload("res://field_progression.gd")
-# 0.10.8: Kaleb 2026-11-30 08:50 ET, 3 damage every 1.65 s (wolf 1 bolt, boss 3).
-const RELOAD := Tuning.TOWER_RELOAD_SECONDS
+const Pressure := preload("res://field_camp_pressure.gd")
 const BOLT_SPEED := 13.0
-const BOLT_DAMAGE := Tuning.TOWER_BOLT_DAMAGE
 var world: Node3D
 var guard := StaticBody3D.new()
 var art: Node3D
@@ -15,10 +11,12 @@ var active := false
 var presented := false
 var raising := 1.0
 var reload := .45
+var last_campaign_level := 1
 var flights: Array[Dictionary] = []
 
 func setup(host: Node3D) -> void:
 	world=host
+	last_campaign_level = int(world.inventory.settlement.level)
 	position=EAST_SITE
 	var shape := CollisionShape3D.new()
 	var base := BoxShape3D.new()
@@ -36,17 +34,30 @@ func setup(host: Node3D) -> void:
 		add_child(art)
 		art.hide()
 
-func nearest() -> Node3D:
+func body_anchor(hostile: Node3D) -> Vector3:
+	return hostile.global_position + Vector3.UP * .72 * hostile.size_factor()
+
+func nearest(stats: Dictionary = {}) -> Node3D:
+	if stats.is_empty(): stats = Pressure.tower_stats(1, int(world.inventory.settlement.level))
+	var point := global_position + Vector3.UP * float(stats.firing_point_m)
+	var reach_squared := float(stats.radius_m) * float(stats.radius_m)
 	var best: Node3D
-	var distance := REACH*REACH
-	for wolf in world.enemies:
-		if wolf.hp<=0 or not wolf.active or not wolf.visible or wolf.position.x<position.x-.25: continue
-		if not world.encounters.outside(wolf.position,wolf.sanctuary_margin()): continue
-		var d := position.distance_squared_to(wolf.position)
-		if d<distance: best=wolf; distance=d
+	var distance := INF
+	for enemy in world.enemies:
+		if not is_instance_valid(enemy) or enemy.hp <= 0 or not enemy.active or not enemy.visible: continue
+		var next := Pressure.target_distance(point, body_anchor(enemy), reach_squared)
+		if next == INF: continue
+		if next < distance or (next == distance and enemy.spawn_id < best.spawn_id):
+			best = enemy
+			distance = next
 	return best
 
 func advance(dt: float, paid: bool) -> void:
+	var level := int(world.inventory.settlement.level)
+	if paid and last_campaign_level < 10 and level >= 10:
+		var reach: float = Pressure.tower_stats(1, level).radius_m
+		world.opening_hud.show_event_caption("Watchtower range increased to %.1f m" % reach)
+	last_campaign_level = level
 	paid = paid and not world.encounters.is_structure_down("tower")
 	if active!=paid:
 		active=paid
@@ -76,9 +87,10 @@ func advance(dt: float, paid: bool) -> void:
 		art.set_build_progress(raising)
 		return
 	reload=maxf(0.0,reload-dt)
-	var target := nearest()
+	var stats := Pressure.tower_stats(1, level)
+	var target := nearest(stats)
 	if is_instance_valid(target):
-		var aim: Vector3=target.position+Vector3.UP*.72*target.size_factor()
+		var aim: Vector3=body_anchor(target)
 		var aligned: bool = art.aim_at_world(aim,dt)
 		if aligned and reload<=0.0:
 			var model: Node3D = art.projectile()
@@ -86,14 +98,14 @@ func advance(dt: float, paid: bool) -> void:
 				world.add_child(model)
 				model.global_transform=art.bolt.global_transform
 				art.fire(aim)
-				flights.append({"mesh":model,"target":weakref(target),"at":aim,"life":2.0})
+				flights.append({"mesh":model,"target":weakref(target),"spawn_id":target.spawn_id,"damage":int(stats.bolt_damage),"at":aim,"life":2.0})
 				world._event("tower_fire",model.global_position)
-				reload=RELOAD
+				reload = float(stats.interval_s)
 	for i in range(flights.size()-1,-1,-1):
 		var f: Dictionary=flights[i]
 		var target_node = f.target.get_ref()
-		var alive: bool=is_instance_valid(target_node) and target_node.active and target_node.hp>0
-		if alive: f.at=target_node.position+Vector3.UP*.72*target_node.size_factor()
+		var alive: bool=is_instance_valid(target_node) and target_node.active and target_node.hp>0 and target_node.spawn_id == f.spawn_id
+		if alive: f.at=body_anchor(target_node)
 		var model: Node3D=f.mesh
 		if model.global_position.distance_squared_to(f.at)>.001:
 			model.look_at(f.at,Vector3.UP,true)
@@ -103,7 +115,7 @@ func advance(dt: float, paid: bool) -> void:
 		if not arrived and f.life>0: continue
 		model.queue_free()
 		flights.remove_at(i)
-		if arrived and alive and world.encounters.outside(target_node.position,target_node.sanctuary_margin()) and target_node.receive_hit(BOLT_DAMAGE,global_position):
+		if arrived and alive and target_node.receive_hit(f.damage,global_position):
 			var spark: Sprite3D = art.impact()
 			world.add_child(spark)
 			spark.global_position = _visible_contact(target_node,f.at)

@@ -1,5 +1,6 @@
 extends SceneTree
 ## Exercise the exposed weapon, its crew, and the actual flight/damage path.
+const Pressure := preload("res://field_camp_pressure.gd")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 const DT := 1.0/60.0
 var checks := {}
@@ -14,12 +15,35 @@ func run() -> void:
 	current_scene = game
 	for i in 5:await physics_frame
 	game.set_physics_process(false)
+	var journal: Dictionary = game.inventory.settlement
+	var prior_campaign: Variant = journal.get("campaign")
+	journal.campaign = game.settlement_loop.Rules.CAMPAIGN.duplicate(true)
+	journal.campaign.crew2 = game.settlement_loop.Rules.SECOND_CREW.duplicate(true)
+	var hauler = load("res://field_survivor.gd").new()
+	game.add_child(hauler)
+	hauler.setup_hauler(game)
+	for worker in [game.survivor.actor, hauler.actor]:
+		var body: MeshInstance3D = worker.body_model.find_children("*", "MeshInstance3D", true, false)[0]
+		var height: float = (body.global_transform * body.get_aabb()).size.y
+		observations[str(worker.name) + "_height_m"] = height
+		checks[str(worker.name) + " body measures 1.90 m"] = absf(height - 1.90) <= .01
+	hauler.queue_free()
+	if prior_campaign == null:
+		journal.erase("campaign")
+	else:
+		journal.campaign = prior_campaign
 	var tower = game.defense_tower
 	var art = tower.art
 	for enemy in game.enemies:enemy.active = false
 	tower.advance(DT,false)
 	var at:Vector3 = tower.global_position+Vector3(6.8,0.,4.1)
 	var wolf = game.encounters._add(at,false,998,at)
+	var west: Vector3 = tower.global_position + Vector3(-3.0, 0.0, 0.0)
+	var first = game.encounters._add(west, false, 997, west)
+	var tied = game.encounters._add(west, false, 996, west)
+	checks["Selects the nearest west-side hostile and breaks ties by spawn ID"] = tower.nearest() == tied
+	first.active = false
+	tied.active = false
 	for i in 120:tower.advance(DT,false)
 	checks["No visible station, operator or fire before payment"] = not art.visible and tower.flights.is_empty() and wolf.hp==wolf.max_hp()
 	tower.advance(DT,true)
@@ -51,7 +75,7 @@ func run() -> void:
 	tower.advance(DT,true)
 	checks["Bolt travels toward the live target before damage"] = wolf.hp==initial_hp and tower.flights[0].mesh.global_position.distance_to(launch)>.15
 	for i in 39:tower.advance(DT,true)
-	checks["Real hit, contact flash and no duplicate damage"] = wolf.hp==maxi(0,initial_hp-tower.BOLT_DAMAGE) and game.find_child("BallistaImpact",false,false) != null and tower.flights.is_empty()
+	checks["Real hit, contact flash and no duplicate damage"] = wolf.hp==maxi(0,initial_hp - int(Pressure.tower_stats(1, 1).bolt_damage)) and game.find_child("BallistaImpact",false,false) != null and tower.flights.is_empty()
 	var hand_working:Vector3 = art.crew.rig.get_bone_global_pose(art.crew.bones["Palm.R"]).origin
 	observations["winding_hand_travel_m"]=hand_working.distance_to(hand_at_rest)
 	checks["Crew works the stock while the next bolt loads"] = hand_working.distance_to(hand_at_rest)>.035 and not art.bolt.visible
@@ -93,6 +117,14 @@ func run() -> void:
 	checks["Both feet stay on the turning tread for a full revolution"] = supported
 	observations["max_glove_to_handle_across_traverse_m"] = max_error
 	checks["Both gloves follow the modeled controls while turning"] = max_error<.025
+	journal = game.inventory.settlement
+	journal.level = 9
+	tower.advance(0.0, true)
+	journal.level = 10
+	tower.advance(0.0, true)
+	var notice: Label = game.opening_hud.event_caption
+	checks["L10 presents the automatic range upgrade"] = notice != null and notice.text.contains("13.5 m")
+	journal.level = 1
 	print("STAFFED_BALLISTA ",JSON.stringify({"checks":checks,"observed":observations}))
 	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self,game)
 	game.queue_free()
