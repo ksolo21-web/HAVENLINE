@@ -1093,6 +1093,18 @@ func step_technical_gates(dt: float) -> void :
 		if is_instance_valid(owl) and owl.gate_request == gate: bird = owl.global_position
 		var side_feet := bystanders
 		if gate.gate_id == "gate-west-civilian":
+			# Customers follow the analytic leaf sweep. Keep the same solid
+			# geometry during queue-only swings, and publish platform motion
+			# whenever a physics-driven actor is near the opening.
+			const CONTACT_RADIUS_SQUARED := 16.0
+			var center: Vector3 = gate.global_position
+			var physical_near := center.distance_squared_to(actor.global_position) <= CONTACT_RADIUS_SQUARED
+			physical_near = physical_near or center.distance_squared_to(helper) <= CONTACT_RADIUS_SQUARED
+			if is_instance_valid(snow_truck.body) and snow_truck.body.collision_layer != 0:
+				physical_near = physical_near or center.distance_squared_to(snow_truck.body.global_position) <= CONTACT_RADIUS_SQUARED
+			for feet: Vector4 in bystanders:
+				physical_near = physical_near or center.distance_squared_to(Vector3(feet.x,feet.y,feet.z)) <= CONTACT_RADIUS_SQUARED
+			gate.set_passive_leaf_motion(not physical_near)
 			side_feet = counter.gate_visitors()
 			if not side_feet.is_empty():
 				var guest: Vector4 = side_feet[0]

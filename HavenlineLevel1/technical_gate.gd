@@ -23,6 +23,7 @@ var breached := false
 var target_open := false
 var angle := 0.0
 var holding_for_occupancy := false
+var _passive_leaf_motion := false
 var exterior_return_depth := 0.0
 var _leaf_bodies: Array[AnimatableBody3D] = []
 var _pivots: Array[Node3D] = []
@@ -86,6 +87,13 @@ func set_breached(value: bool) -> void:
 	for body in _leaf_bodies:
 		body.collision_layer = 1 if active and not breached else 0
 		body.visible = not breached
+
+func set_passive_leaf_motion(passive: bool) -> void:
+	if _passive_leaf_motion == passive: return
+	_passive_leaf_motion = passive
+	var mode := PhysicsServer3D.BODY_MODE_STATIC if passive else PhysicsServer3D.BODY_MODE_KINEMATIC
+	for body in _leaf_bodies:
+		PhysicsServer3D.body_set_mode(body.get_rid(), mode)
 
 func interaction_in_range(feet: Vector3) -> bool:
 	return active and not breached and global_position.distance_to(feet) <= INTERACTION_RANGE
