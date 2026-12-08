@@ -3,7 +3,7 @@ extends RefCounted
 ## of assuming the camp still has a clear north-to-south axis. No mock purchases.
 const Reach=preload("res://field_reach.gd")
 
-static func approach(field, id: String, site: Node3D, final_solid := Rect2(), test_visible_neighbours := true, parcel_radius := 0.1) -> Dictionary:
+static func approach(field, id: String, site: Node3D, final_solid := Rect2(), test_visible_neighbours := true, parcel_radius := 0.1, required_side := Vector2.ZERO) -> Dictionary:
 	var bounds := Reach.approach_bounds(site)
 	var r: float = field.layout.actor_radius
 	var network = field.settlement_loop.conveyors.network
@@ -11,6 +11,7 @@ static func approach(field, id: String, site: Node3D, final_solid := Rect2(), te
 	var near := INF
 	var result := {}
 	for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		if not required_side.is_zero_approx() and not dir.is_equal_approx(required_side): continue
 		var perpendicular := dir.orthogonal()
 		for along in [0.0, -0.35, 0.35, -0.80, 0.80]:
 			var edge := bounds.get_center() + dir * bounds.size * 0.5 + perpendicular * bounds.size * float(along)

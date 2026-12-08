@@ -270,11 +270,31 @@ func exercise_raid() -> void:
 				route.raid = false
 				return
 		field._finish_player_purchase("watchtower")
-	stage(field.gates[0].global_position + Vector3(0,0,35))
+	var gate_origin: Vector3 = field.gates[0].global_position
+	stage(gate_origin + Vector3(0,0,35))
+	# Keep the original viewpoint when the real director can use it. In the
+	# compact camp this viewpoint can occupy the only commissioned raid side.
+	# Try dry scouting spots instead of changing spawn distances or forcing a wave.
+	if raids.clock.phase == "quiet" and (not raids._camp_unattended() or raids._pick_entrance().is_empty()):
+		var found := false
+		for offset: Vector3 in [Vector3(-35,0,0), Vector3(35,0,0), Vector3(0,0,-45), Vector3(-35,0,20)]:
+			var at: Vector3 = gate_origin + offset
+			if not field.field_env.travel_clear(at,at,field.layout.actor_radius): continue
+			stage(at)
+			if raids._camp_unattended() and not raids._pick_entrance().is_empty():
+				found = true
+				break
+		if not found:
+			route.raid = false
+			return
+	var already_attacking: bool = raids.clock.phase == "attack"
+	var started_before: int = raids.clock.raids_started
 	# Move the saved clock through warning and attack without a 25-minute idle render.
 	if raids.clock.phase == "quiet": raids.advance(raids.clock.seconds_left + STEP)
 	if raids.clock.phase == "warning": raids.advance(raids.clock.seconds_left + STEP)
-	route.raid = raids.clock.phase == "attack" and field.enemies.any(func(e): return e.raid_member)
+	var raiders: int = field.enemies.filter(func(e): return e.raid_member and e.hp > 0).size()
+	route.raid = raids.clock.phase == "attack" and (raiders > 0 if already_attacking
+		else raids.clock.raids_started == started_before + 1 and raiders >= raids.WAVE_LIMIT)
 
 # The paid L1 fixture already contains three moving loads. Observe a subsequent
 # dispatch debit and the progress of that specific flight, not just a loaded belt.
@@ -311,7 +331,11 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 		"customer_order":order_id, "customer_travel_m":0.0, "served_before":served_before,
 		"moving_flight_draws":0, "active_queue_draws":0
 	}
-	var tracking_dispatch := false
+	# A raw lane can complete a short trip between sampled frames. Keep
+	# evidence for each newly debited flight independently rather than
+	# letting the first debit suppress a later, visible flight.
+	var observed_flights := {}
+	var chosen_flight: Dictionary = {}
 	start_trace()
 	var previous := Time.get_ticks_usec()
 	for frame in DRAWN_FRAMES:
@@ -325,17 +349,18 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 			var in_flight: Dictionary = journal.line_load.duplicate()
 			loop.advance_unattended(.1)
 			for lane in ["wood","stone","meat"]:
-				if proof.lane.is_empty() and in_flight[lane]==0 and journal.line_load[lane]==1 and int(stock[lane])-int(book.stored[lane])==1:
-					proof.lane=lane
-					proof.stock_before=int(stock[lane])
-					proof.stock_after=int(book.stored[lane])
-					tracking_dispatch=true
-				if lane==proof.lane and tracking_dispatch:
-					var progress := float(journal.line_progress[lane])
-					if journal.line_load[lane]==0 or progress < float(proof.flight_progress):
-						tracking_dispatch=false
+				var progress := float(journal.line_progress[lane])
+				if observed_flights.has(lane):
+					var existing: Dictionary = observed_flights[lane]
+					if journal.line_load[lane] == 0 or progress < float(existing.flight_progress):
+						observed_flights.erase(lane)
 					else:
-						proof.flight_progress=progress
+						existing.flight_progress = progress
+				if in_flight[lane] == 0 and journal.line_load[lane] == 1 and int(stock[lane]) - int(book.stored[lane]) == 1:
+					observed_flights[lane] = {
+						"lane": lane, "stock_before": int(stock[lane]), "stock_after": int(book.stored[lane]),
+						"flight_progress": progress, "moving_flight_draws": 0, "last_draw_progress": 0.0,
+					}
 			# Fixed-step proof must advance normal gate automation alongside
 			# its customers; actual rendered frames alone only advance 0.27 s.
 			# The new west route waits for the leaves to clear before entering.
@@ -346,8 +371,22 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 		await RenderingServer.frame_post_draw
 		trace.record(frame, "camera" if frame == 5 else "paid-camp")
 		if not counter.queue.is_empty(): proof.active_queue_draws+=1
-		if tracking_dispatch and journal.line_load[proof.lane]==1 and float(journal.line_progress[proof.lane])>0.0:
-			proof.moving_flight_draws+=1
+		for lane: String in observed_flights.keys():
+			var flight: Dictionary = observed_flights[lane]
+			var progress := float(journal.line_progress[lane])
+			if journal.line_load[lane] == 0 or progress < float(flight.flight_progress):
+				observed_flights.erase(lane)
+				continue
+			var cargo: Node3D = belts.goods.get(lane)
+			if not is_instance_valid(cargo) or not cargo.is_visible_in_tree() or not field.camera.is_position_in_frustum(cargo.global_position):
+				continue
+			if progress <= float(flight.last_draw_progress) or progress >= 1.0:
+				continue
+			flight.flight_progress = progress
+			flight.last_draw_progress = progress
+			flight.moving_flight_draws += 1
+			if chosen_flight.is_empty() or int(flight.moving_flight_draws) > int(chosen_flight.moving_flight_draws):
+				chosen_flight = flight.duplicate()
 		var now := Time.get_ticks_usec()
 		intervals.append(float(now-previous)/1000.0)
 		previous=now
@@ -355,6 +394,9 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 			var value := Performance.get_monitor(MONITORS[metric])
 			if metric in ["process_ms","physics_process_ms"]: value*=1000.0
 			peaks[metric]=maxf(peaks.get(metric,0.0),value)
+	if not chosen_flight.is_empty():
+		for key in ["lane", "stock_before", "stock_after", "flight_progress", "moving_flight_draws"]:
+			proof[key] = chosen_flight[key]
 	proof.served_after=int(journal.served)
 	proof.camera_travel_m=camera_start.distance_to(field.camera.global_position)
 	proof.camera_zoom_before=size_before

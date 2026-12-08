@@ -68,6 +68,7 @@ ERROR_CLASSES = (
     ("parse", r"parse error"),
 )
 STACK_SITE = re.compile(r"(?:[/\(])([a-z][a-z0-9_]{0,64}\.(?:gd|cpp|c|hpp|h)):(\d{1,6})\)")
+OPENING_RECEIPTS = ("walk", "chop", "mine", "carry", "payment", "camera", "counter", "conveyor", "raid")
 
 
 def engine_diagnostics(output, prefix):
@@ -109,9 +110,21 @@ def engine_run(command, home, prefix, timeout):
             proc.communicate()
             raise ValueError(f"Godot exceeded the {timeout}-second deadline") from None
     errors, detail = engine_diagnostics(output, prefix)
-    require(proc.returncode == 0 and not errors,
-            f"Godot exit {proc.returncode}, {errors} engine errors" + (": " + detail if detail else ""))
     records = [line[len(prefix):] for line in output.splitlines() if line.startswith(prefix)]
+    failed_receipts = ""
+    if (proc.returncode != 0 or errors) and prefix == "PERF_SAMPLE " and len(records) == 1:
+        try:
+            sample = json.loads(records[0])
+        except (ValueError, RecursionError):
+            sample = None
+        if isinstance(sample, dict) and isinstance(sample.get("route"), dict):
+            route = sample["route"]
+            keys = ("camera", "counter", "conveyor") if sample.get("scenario") == "paid-camp" else OPENING_RECEIPTS
+            rejected = [key for key in keys if key not in route or route[key] is False]
+            if rejected:
+                failed_receipts = "; missing or false route checks: " + ", ".join(rejected)
+    require(proc.returncode == 0 and not errors,
+            f"Godot exit {proc.returncode}, {errors} engine errors" + (": " + detail if detail else "") + failed_receipts)
     require(len(records) == 1, f"expected exactly one {prefix.strip()} record")
     return json.loads(records[0])
 
