@@ -14,8 +14,10 @@ var grid:= AStarGrid2D.new()
 var boundary:= Rect2()
 var rail_segments: Array = []
 var rail_cells: Dictionary = {}
+var indexed_rails: Dictionary = {}
 var buildings: Array[Rect2] = []
 var fence_panels: Array[Rect2] = []
+var fence_cells: Dictionary = {}
 var hearth:= Rect2()
 var stock_machine:= Rect2()
 var services: Dictionary = {}
@@ -46,7 +48,16 @@ func install(host, routes: Dictionary, gauge, serving_guides: Array[PackedVector
 	for row: Array in world.layout.walls_xz:
 		var size := Vector2(row[2], row[3])
 		var transform := Transform2D(-float(row[4]), Vector2(row[0], row[1]))
-		fence_panels.append(transform * Rect2(-size * 0.5, size))
+		var panel := transform * Rect2(-size * 0.5, size)
+		fence_panels.append(panel)
+		var area := panel.grow(SOLE)
+		var first := _bucket(area.position)
+		var last := _bucket(area.end)
+		for x in range(first.x,last.x + 1):
+			for y in range(first.y,last.y + 1):
+				var cell := Vector2i(x,y)
+				if not fence_cells.has(cell): fence_cells[cell] = []
+				fence_cells[cell].append(panel)
 	hearth = world.camp_layout.footprint("center_hearth", world.camp_layout.center("center_hearth"))
 	buildings.erase(hearth)
 	if gauge.receiver:
@@ -330,11 +341,17 @@ func route_out_ok(at: Vector3, radius: float) -> bool:
 func _index_rail(a: Vector3, b: Vector3, half_width: float) -> void :
 	var first:= Walk.flat(a)
 	var second:= Walk.flat(b)
+	var record := [first, second, half_width]
+	rail_segments.append(record)
+	# Legacy forward and return lanes share portions of the same physical
+	# track. Each clearance probe needs only one copy of an identical rail.
+	var ascending := first.x < second.x or (first.x == second.x and first.y <= second.y)
+	var rail_key := [first, second, half_width] if ascending else [second, first, half_width]
+	if indexed_rails.has(rail_key): return
+	indexed_rails[rail_key] = true
 	var reach:= Vector2.ONE * (half_width + 0.66)
 	var low:= _bucket(first.min(second) - reach)
 	var high:= _bucket(first.max(second) + reach)
-	var record:= [first, second, half_width]
-	rail_segments.append(record)
 	for x in range(low.x, high.x + 1):
 		for z in range(low.y, high.y + 1):
 			var key:= Vector2i(x, z)
@@ -343,7 +360,7 @@ func _index_rail(a: Vector3, b: Vector3, half_width: float) -> void :
 			rail_cells[key].append(record)
 
 func _body_clear(p: Vector2, margin:= 0.323) -> bool:
-	for panel: Rect2 in fence_panels:
+	for panel: Rect2 in fence_cells.get(_bucket(p), []):
 		if panel.grow(minf(margin, SOLE)).has_point(p): return false
 	if p.distance_squared_to(hearth.get_center()) < pow(hearth.size.x * 0.5 + margin, 2): return false
 	for box: Rect2 in buildings:

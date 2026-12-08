@@ -89,6 +89,10 @@ var unload_lane := Vector3.ZERO
 var next_packet := 0
 var dispatch_count := 0
 var outdoor_route = preload("res://field_home_route.gd").new()
+var walking_aisles: RefCounted
+var walking_destination := Vector3.INF
+var walking_origin := Vector3.INF
+var walking_waypoint := Vector3.INF
 const PICKUP_REACH := 1.22
 # Check for waiting camp work after a bounded field circuit.
 const FIELD_SHIFT_SECONDS := 38.
@@ -796,6 +800,26 @@ func _yield_at_gate(from: Vector3, to: Vector3) -> Vector3:
 		return gate.to_global(turnout)
 	return Vector3.INF
 
+
+func _conveyor_waypoint(network, before: Vector3, destination: Vector3) -> Vector3:
+	if is_instance_valid(walking_aisles) and walking_aisles == network.aisles \
+			and walking_destination.is_equal_approx(destination) and walking_waypoint.is_finite() \
+			and before.distance_squared_to(walking_waypoint) > .12 * .12:
+		# The last search already cleared this length of aisle. Walking down
+		# the same segment does not require another grid search as each cell
+		# rolls underfoot. A rebuild, detour or blocked stride drops the cache.
+		var from := Vector2(walking_origin.x,walking_origin.z)
+		var target := Vector2(walking_waypoint.x,walking_waypoint.z)
+		var feet := Vector2(before.x,before.z)
+		if from.distance_squared_to(target) > .001 \
+				and Geometry2D.get_closest_point_to_segment(feet,from,target).distance_squared_to(feet) < .025 * .025:
+			return walking_waypoint
+	walking_aisles = network.aisles
+	walking_origin = before
+	walking_destination = destination
+	walking_waypoint = network.walker_waypoint(before,destination)
+	return walking_waypoint
+
 func _walk(destination: Vector3, dt: float, carrying := false) -> bool:
 	var before := actor.global_position
 	if not destination.is_finite():
@@ -810,7 +834,7 @@ func _walk(destination: Vector3, dt: float, carrying := false) -> bool:
 		waypoint = turnout
 	elif world.camp_active and world.field_env.is_inside_camp(before) and world.field_env.is_inside_camp(destination) and world.camp_layout:
 		if network:
-			waypoint = network.walker_waypoint(before,destination)
+			waypoint = _conveyor_waypoint(network,before,destination)
 			if not waypoint.is_finite(): waypoint = before
 		else:
 			waypoint = world.camp_layout.next_waypoint(before,destination,FOOT_RADIUS)
@@ -835,6 +859,7 @@ func _walk(destination: Vector3, dt: float, carrying := false) -> bool:
 	var next := before.move_toward(waypoint,travel_speed*dt)
 	var inside_step: bool = network != null and world.field_env.is_inside_camp(before) and world.field_env.is_inside_camp(next)
 	if not _travel_clear(before,next,FOOT_RADIUS) or (inside_step and not network.pedestrian_clear(before,next,FOOT_RADIUS)):
+		walking_aisles = null
 		travel_speed = 0.
 		actor.pose("idle",step_cycle)
 		return false
