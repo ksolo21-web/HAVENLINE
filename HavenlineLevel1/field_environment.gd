@@ -839,14 +839,19 @@ func _bank_snow_fill() -> ImageTexture:
 		bank_snow_fill = ImageTexture.create_from_image(image)
 	return bank_snow_fill
 
-func canopy_ink(material: Material) -> Material:
-	if not material is BaseMaterial3D or material.has_meta(&"snow_pine_tinted") or material.resource_name.to_lower() not in ["crown", "lip"]:
-		return material
-	# These imported pines already carry their authored snow and needle color.
+static func _is_pbr_pine(material: Material) -> bool:
+	if material == null: return false
 	var path := material.resource_path
-	if material.has_meta(&"havenline_pbr_pine") or (
-			path.begins_with("res://assets/reference_forest/")
-			and ("bank_pine_" in path or "/pine_" in path or "forester_work_pine" in path)):
+	return material.has_meta(&"havenline_pbr_pine") or (
+		path.begins_with("res://assets/reference_forest/")
+		and ("bank_pine_" in path or "/pine_" in path or "forester_work_pine" in path))
+
+func canopy_ink(material: Material, imported_material: Material = null) -> Material:
+	# The graphics preset may have cloned a material and cleared its path.
+	# Its originating mesh surface still identifies the authored PBR asset.
+	if _is_pbr_pine(material) or _is_pbr_pine(imported_material):
+		return material
+	if not material is BaseMaterial3D or material.has_meta(&"snow_pine_tinted") or material.resource_name.to_lower() not in ["crown", "lip"]:
 		return material
 	if not canopy_materials.has(material):
 		var shaded: = material.duplicate() as BaseMaterial3D
@@ -937,7 +942,7 @@ func tint_canopy(node: Node3D) -> void :
 	for part in parts:
 		for i in part.mesh.get_surface_count():
 			var material: = part.get_active_material(i)
-			var shaded: = canopy_ink(material)
+			var shaded := canopy_ink(material, part.mesh.surface_get_material(i))
 			if material != shaded: part.set_surface_override_material(i, shaded)
 
 func install_woods() -> void :
