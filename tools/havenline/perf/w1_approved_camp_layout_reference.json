@@ -1849,6 +1849,19 @@
     {
       "ruling": "2026-12-08 owner ruling: south gate +1.6 m z for the 3.0 m storehouse gap (e3babb64); camp palisade otherwise on its line (9dfe307f); S1 re-pairing of registered pine sightline samples with their moved trees (Warden gate 2026-12-09)",
       "changes": 7
+    },
+    {
+      "ruling": "Kaleb 2026-12-09: retired, approved south-gate move pushed trunk out of frozen camera frame",
+      "retired_cutaway_cases": [
+        "pine-pine--10800-10400"
+      ]
+    }
+  ],
+  "retired_cutaway_cases": [
+    {
+      "label": "pine-pine--10800-10400",
+      "ruling": "Kaleb 2026-12-09: retired, approved south-gate move pushed trunk out of frozen camera frame",
+      "proof": "tree (-10.80, 10.40) -> (-10.80, 12.00), +1.6 z via shift_south_rows; the moved trunk stands past the left edge of the frozen opening frame (camera-local x -12.26 against the 11.56 limit), so no worker sample behind it is on screen, and the camera may not pan or zoom"
     }
   ]
 }

@@ -156,8 +156,9 @@ func run() -> void:
 						var point: Variant = str_to_var("Vector3" + String(row.approved))
 						if point is Vector3: registered_feet[String(path[1])] = point
 			check(registered_feet.get("pine-starter-wood", Vector3.INF).is_finite(), "load the approved starter-pine sample")
-		await sightline_probes(reference, registered_feet)
+		await sightline_probes(reference, registered_feet, retired_cases(approved_path))
 	write_evidence("scene-measurements.json")
+
 	await Session.drain_field_audio(self, game)
 	quit(int(not failures.is_empty()))
 
@@ -437,6 +438,18 @@ func add_pine_counter(view: SubViewport, node: GeometryInstance3D, counter: Shad
 	copy.global_transform = node.global_transform
 
 
+## Close-range cases retired by a recorded ruling in the approved reference
+## ("retired_cutaway_cases"). A retired case is not probed and not reported.
+func retired_cases(approved_path: String) -> Array:
+	var retired := []
+	if approved_path.is_empty(): return retired
+	var approval: Variant = JSON.parse_string(FileAccess.get_file_as_string(approved_path))
+	if approval is Dictionary and approval.get("retired_cutaway_cases") is Array:
+		for row: Dictionary in approval.retired_cutaway_cases:
+			if row.get("label") is String: retired.append(String(row.label))
+	return retired
+
+
 func match_camera(view: Camera3D, camera: Camera3D) -> void:
 	view.global_transform = camera.global_transform
 	view.projection = camera.projection
@@ -448,7 +461,7 @@ func match_camera(view: Camera3D, camera: Camera3D) -> void:
 	view.keep_aspect = camera.keep_aspect
 
 
-func sightline_probes(reference: Dictionary, registered_feet: Dictionary) -> void:
+func sightline_probes(reference: Dictionary, registered_feet: Dictionary, retired := []) -> void:
 	var reports := {}
 	var worker: Node3D = game.survivor.actor
 	var camera: Camera3D = game.camera
@@ -474,12 +487,15 @@ func sightline_probes(reference: Dictionary, registered_feet: Dictionary) -> voi
 		if row.get("occupied", false) or not game.is_source_available(row.id): continue
 		var at: Vector3 = row.transform.origin
 		var label := "pine-" + String(row.id).replace("@", "-").replace(",", "-")
+		if retired.has(label): continue
 		if registered_feet.has(label) or camera.is_position_in_frustum(at + behind + Vector3.UP * 0.95):
 			probes[label] = [at, row]
 	for tree: Node3D in game.trees:
 		if not is_instance_valid(tree) or not tree.is_visible_in_tree() or tree.phase != "rooted": continue
 		if not game.forest.records.any(func(row: Dictionary) -> bool: return row.live == tree):
-			probes["pine-" + str(tree.get_meta("field_source_id", tree.name)).replace("@", "-").replace(",", "-")] = [tree.global_position, {}]
+			var tree_label := "pine-" + str(tree.get_meta("field_source_id", tree.name)).replace("@", "-").replace(",", "-")
+			if retired.has(tree_label): continue
+			probes[tree_label] = [tree.global_position, {}]
 	var fence: MultiMeshInstance3D = game.field_env.palisades
 	for i in fence.multimesh.instance_count:
 		var at := fence.global_transform * fence.multimesh.get_instance_transform(i).origin
@@ -519,12 +535,6 @@ func sightline_probes(reference: Dictionary, registered_feet: Dictionary) -> voi
 					feet = slid
 					sample = "slid-behind-trunk"
 					break
-			if sample == "behind-trunk":
-				# No on-screen sample behind this trunk (it stands past the
-				# frame edge). Fall back to the registered previous sample and
-				# say so in the evidence.
-				feet = registered_feet[label]
-				sample = "registered-previous-feet"
 		# Do not pan or zoom to make an otherwise offscreen test pass.
 		if not camera.is_position_in_frustum(feet + Vector3.UP * .95): continue
 		worker.global_position = feet
@@ -542,7 +552,9 @@ func sightline_probes(reference: Dictionary, registered_feet: Dictionary) -> voi
 		reports[label]["sample"] = sample
 	worker.global_position = left
 	overlay.show()
+	for label: String in retired: reports.erase(label)
 	evidence["occlusion"] = reports
+	evidence["retired_cutaway_cases"] = retired
 	if candidate:
 		for prefix in ["pine-", "palisade-"]:
 			check(reports.keys().any(func(label: String) -> bool:
