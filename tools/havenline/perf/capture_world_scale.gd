@@ -134,16 +134,28 @@ func run() -> void:
 				reference = prior.occlusion
 			else:
 				check(false, "load previous native cutaway cases")
-		var starter_feet := Vector3.INF
+		# Registered close-range pine cases are paired at their registered
+		# world-space worker sample: the previous capture's feet, overlaid in
+		# order by the approved reference. A tree carried by an approved camp
+		# move keeps the same camera-space sample, so the paired silhouette
+		# still measures the cutaway through that tree from the fixed opening
+		# camera, and every registered case runs without panning.
+		var registered_feet := {}
+		for label: String in reference:
+			if label.begins_with("pine-") and reference[label].get("nearby", false):
+				var point: Variant = str_to_var("Vector3" + String(reference[label].feet))
+				check(point is Vector3, "load the registered sample for " + label)
+				if point is Vector3: registered_feet[label] = point
 		if not approved_path.is_empty():
 			var approval: Variant = JSON.parse_string(FileAccess.get_file_as_string(approved_path))
 			if approval is Dictionary and approval.get("changes") is Array:
 				for row: Dictionary in approval.changes:
-					if row.path == ["occlusion", "pine-starter-wood", "feet"]:
+					var path: Array = row.path
+					if path.size() == 3 and path[0] == "occlusion" and String(path[1]).begins_with("pine-") and path[2] == "feet":
 						var point: Variant = str_to_var("Vector3" + String(row.approved))
-						if point is Vector3: starter_feet = point
-			check(starter_feet.is_finite(), "load the approved starter-pine sample")
-		await sightline_probes(reference, starter_feet)
+						if point is Vector3: registered_feet[String(path[1])] = point
+			check(registered_feet.get("pine-starter-wood", Vector3.INF).is_finite(), "load the approved starter-pine sample")
+		await sightline_probes(reference, registered_feet)
 	write_evidence("scene-measurements.json")
 	await Session.drain_field_audio(self, game)
 	quit(int(not failures.is_empty()))
@@ -435,7 +447,7 @@ func match_camera(view: Camera3D, camera: Camera3D) -> void:
 	view.keep_aspect = camera.keep_aspect
 
 
-func sightline_probes(reference: Dictionary, starter_feet: Vector3) -> void:
+func sightline_probes(reference: Dictionary, registered_feet: Dictionary) -> void:
 	var reports := {}
 	var worker: Node3D = game.survivor.actor
 	var camera: Camera3D = game.camera
@@ -460,8 +472,9 @@ func sightline_probes(reference: Dictionary, starter_feet: Vector3) -> void:
 	for row: Dictionary in game.forest.records:
 		if row.get("occupied", false) or not game.is_source_available(row.id): continue
 		var at: Vector3 = row.transform.origin
-		if camera.is_position_in_frustum(at + behind + Vector3.UP * 0.95):
-			probes["pine-" + String(row.id).replace("@", "-").replace(",", "-")] = [at, row]
+		var label := "pine-" + String(row.id).replace("@", "-").replace(",", "-")
+		if registered_feet.has(label) or camera.is_position_in_frustum(at + behind + Vector3.UP * 0.95):
+			probes[label] = [at, row]
 	for tree: Node3D in game.trees:
 		if not is_instance_valid(tree) or not tree.is_visible_in_tree() or tree.phase != "rooted": continue
 		if not game.forest.records.any(func(row: Dictionary) -> bool: return row.live == tree):
@@ -487,9 +500,10 @@ func sightline_probes(reference: Dictionary, starter_feet: Vector3) -> void:
 	for label: String in probes:
 		var at: Vector3 = probes[label][0]
 		var feet := Vector3(at.x, 0, at.z) + behind
-		# The starter trunk tracks the crown clearance from the fixed trail.
-		# Register its paired silhouette at the previous world-space sample.
-		if label == "pine-starter-wood" and starter_feet.is_finite(): feet = starter_feet
+		# The starter trunk tracks the crown clearance from the fixed trail, and
+		# the south rows follow wood-a. Register each paired silhouette at its
+		# registered world-space sample (see run()).
+		if registered_feet.has(label): feet = registered_feet[label]
 		# Do not pan or zoom to make an otherwise offscreen test pass.
 		if not camera.is_position_in_frustum(feet + Vector3.UP * .95): continue
 		worker.global_position = feet
@@ -500,7 +514,7 @@ func sightline_probes(reference: Dictionary, starter_feet: Vector3) -> void:
 		game.survivor.tree = row.get("live", worksite)
 		if not is_instance_valid(game.survivor.tree): game.survivor.tree = worksite
 		var root_xz := Vector2(at.x, at.z)
-		var nearby := label.begins_with("reference-") \
+		var nearby := label.begins_with("reference-") or registered_feet.has(label) \
 			or root_xz.distance_to(root_xz.clamp(yard.position, yard.end)) <= CAMP_WORK_RING_M
 		reports[label] = await measure_worker(label, worker, nearby)
 		reports[label]["site_xz"] = [at.x, at.z]
