@@ -230,11 +230,29 @@ jobs:
               failures.append("Indexed trunk footprint growth exceeded its limit")
           nearby = {label for label, item in visibility.items() if item["nearby"]}
           previous_nearby = {label for label, item in previous_visibility.items() if item["nearby"]}
+          # Cases retired by a recorded ruling in the approved reference. The
+          # expected count follows from the registry: 31 minus the retirements.
+          retired = set()
+          for row in approval.get("retired_cutaway_cases", []):
+              label = row.get("label")
+              if label not in previous_nearby:
+                  raise SystemExit(f"Retired close-range cutaway case {label} is not a registered previous case")
+              if not row.get("ruling"):
+                  raise SystemExit(f"Retired close-range cutaway case {label} has no recorded ruling")
+              retired.add(label)
           registered_names = {label: "reference-" + label if label.startswith("palisade-") else label
-                              for label in previous_nearby}
+                              for label in previous_nearby - retired}
           registered = set(registered_names.values())
-          if len(previous_nearby) != 31 or not registered <= visibility.keys():
-              failures.append("The 31 existing close-range cutaway cases did not all run")
+          expected_cases = 31 - len(retired)
+          if len(previous_nearby) != 31 or len(registered) != expected_cases or not registered <= visibility.keys():
+              if retired:
+                  failures.append(f"The {expected_cases} registered close-range cutaway cases "
+                                  f"(31 minus {len(retired)} retired by ruling) did not all run")
+              else:
+                  failures.append("The 31 existing close-range cutaway cases did not all run")
+          for label in sorted(retired):
+              if label in visibility:
+                  failures.append(f"{label} is retired by ruling but was measured")
           for label, paired in registered_names.items():
               if paired not in visibility:
                   continue

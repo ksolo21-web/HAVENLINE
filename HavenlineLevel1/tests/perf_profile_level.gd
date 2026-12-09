@@ -270,16 +270,41 @@ func exercise_raid() -> void:
 				route.raid = false
 				return
 		field._finish_player_purchase("watchtower")
+	# The software-GL job runs this script against the comparison checkout as
+	# well as this one. That checkout still uses the timed director.
+	if raids.has_method("drive_profile_spawn"):
+		# Spec §2: the live route is the pressure scheduler. Stand far enough
+		# from the gate ring that a real spawn clears the player and the camera,
+		# then bring the next group due and step the same advance() the camp uses.
+		# Step the scheduler from outside the gate ring, then put the player and
+		# camera back before the physics step. Leaving them at the far point
+		# sweeps the body across the camp for one broadphase pass and, a few
+		# frames later, rebuilds the landscape chunk under the new feet.
+		var parked_actor: Vector3 = field.actor.global_position
+		var parked_camera: Vector3 = field.camera.global_position
+		var parked_dry: Vector3 = field.previous_dry_position
+		var away := Vector3(140, 0, 140)
+		stage(away)
+		field.camera.global_position = away + Vector3(0, 12, 8)
+		field.camera.force_update_transform()
+		field.encounters.rng.seed = 30841
+		route.raid = raids.drive_profile_spawn()
+		stage(parked_actor)
+		field.camera.global_position = parked_camera
+		field.camera.force_update_transform()
+		field.previous_dry_position = parked_dry
+		return
 	var gate_origin: Vector3 = field.gates[0].global_position
-	stage(gate_origin + Vector3(0,0,35))
+	stage(gate_origin + Vector3(0, 0, 35))
 	# Keep the original viewpoint when the real director can use it. In the
 	# compact camp this viewpoint can occupy the only commissioned raid side.
 	# Try dry scouting spots instead of changing spawn distances or forcing a wave.
 	if raids.clock.phase == "quiet" and (not raids._camp_unattended() or raids._pick_entrance().is_empty()):
 		var found := false
-		for offset: Vector3 in [Vector3(-35,0,0), Vector3(35,0,0), Vector3(0,0,-45), Vector3(-35,0,20)]:
+		for offset: Vector3 in [Vector3(-35, 0, 0), Vector3(35, 0, 0), Vector3(0, 0, -45), Vector3(-35, 0, 20)]:
 			var at: Vector3 = gate_origin + offset
-			if not field.field_env.travel_clear(at,at,field.layout.actor_radius): continue
+			if not field.field_env.travel_clear(at, at, field.layout.actor_radius):
+				continue
 			stage(at)
 			if raids._camp_unattended() and not raids._pick_entrance().is_empty():
 				found = true
@@ -290,8 +315,10 @@ func exercise_raid() -> void:
 	var already_attacking: bool = raids.clock.phase == "attack"
 	var started_before: int = raids.clock.raids_started
 	# Move the saved clock through warning and attack without a 25-minute idle render.
-	if raids.clock.phase == "quiet": raids.advance(raids.clock.seconds_left + STEP)
-	if raids.clock.phase == "warning": raids.advance(raids.clock.seconds_left + STEP)
+	if raids.clock.phase == "quiet":
+		raids.advance(raids.clock.seconds_left + STEP)
+	if raids.clock.phase == "warning":
+		raids.advance(raids.clock.seconds_left + STEP)
 	var raiders: int = field.enemies.filter(func(e): return e.raid_member and e.hp > 0).size()
 	route.raid = raids.clock.phase == "attack" and (raiders > 0 if already_attacking
 		else raids.clock.raids_started == started_before + 1 and raiders >= raids.WAVE_LIMIT)

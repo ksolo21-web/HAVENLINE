@@ -7,6 +7,7 @@ const MineKinds := preload("res://mining_resources.gd").KINDS
 const EXPECTED_YIELDS := {"stone": 6, "slate": 7, "metal": 8, "coal": 9}
 const FAR := Vector3(79,0,68)
 const SIDE := Vector3(.707107,0,-.707107)
+const ENCOUNTER_SEED := 113001
 
 var world
 var checks := {}
@@ -22,6 +23,27 @@ func _initialize() -> void:
 func open_scene() -> void:
 	world=load("res://field_opening.tscn").instantiate()
 	root.add_child(world)
+	# A fresh field randomizes its encounter RNG and launches the opening pack
+	# from it during _ready (the camp-pressure scheduler copies that seed when it
+	# arms). Retire that unseeded pack and relaunch it from a pinned seed, as
+	# capture_world_scale.gd does. A reopened field restores the saved pack and
+	# RNG state, so every run meets the same wolves.
+	seed(ENCOUNTER_SEED)
+	if world.inventory.world_state.is_empty():
+		for wolf in world.enemies.duplicate():
+			if wolf.raid_member: continue
+			world.encounters._remove(wolf)
+			# _remove() frees the wolf at frame end. Detach it now so the relaunched
+			# pack takes the same RidgeWolfN names on every run.
+			wolf.get_parent().remove_child(wolf)
+		# Rewind the producer's counters to their declared start values, which
+		# setup() leaves untouched, so serials and boss rolls match on every run.
+		world.encounters.wave = 0
+		world.encounters.serial = 0
+		world.encounters.boss_rolls = 0
+		world.encounters.last_roll = false
+		world.encounters.rng.seed=ENCOUNTER_SEED
+		world.encounters.launch(false)
 
 func reload_scene() -> void:
 	world._persist_world()

@@ -4,7 +4,10 @@ const Session = preload("res://tests/lifecycle_test_profile.gd")
 const Lifecycle = preload("res://field_lifecycle.gd")
 const Scene = preload("res://field_opening.tscn")
 const OVERFLOW := 1.0e300
-const FIXTURE_SHA256 := "97fc7df537e7d9b3a7d48738a9dc0958809705454bc6fc86a07fa6985090ea34"
+# Re-registered for the 3.0 m storehouse-to-gate gap: the only byte change in
+# the base snapshot is navigation.resources.wood:-1:1 z 9.10 -> 10.70 (wood-a
+# followed the south gate 1.6 m south). Was 97fc7df5...ea34.
+const FIXTURE_SHA256 := "2c970722cbe0471b13cd6dd340136fce689a5826726b1f47616d6aa965af229c"
 
 var world
 var base: Dictionary

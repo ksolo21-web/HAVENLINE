@@ -66,8 +66,12 @@ func hp(id: String) -> int:
 func is_down(id: String) -> bool:
 	return MAX_HP.has(id) and hp(id) == 0
 
-func damage(id: String, amount: int) -> bool:
-	if phase != "attack" or not MAX_HP.has(id) or amount <= 0 or hp(id) <= 0:
+func damage(id: String, amount: int, from_pressure := false) -> bool:
+	# Spec §2: pressure gate hits land during quiet and attack. The warning deals none.
+	# Legacy callers (no from_pressure) still require the attack phase.
+	if phase == "warning" or (not from_pressure and phase != "attack"):
+		return false
+	if not MAX_HP.has(id) or amount <= 0 or hp(id) <= 0:
 		return false
 	condition[id] = maxi(0, hp(id) - amount)
 	if condition[id] == 0:

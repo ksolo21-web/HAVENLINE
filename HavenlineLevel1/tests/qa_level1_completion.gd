@@ -122,6 +122,30 @@ func finish() -> void:
 	print("SETTLEMENT_QA ",JSON.stringify({"phase":stage,"checks":checks,"failures":failures,"observed":observed}))
 	quit(0 if failures.is_empty() else 1)
 
+# A fresh field randomizes its encounter RNG and launches the opening pack
+# from it during _ready. The live camp-pressure scheduler copies that seed when
+# it arms. Before the first physics frame, retire that unseeded pack and
+# relaunch it from a pinned seed, as capture_world_scale.gd does. A restored
+# field already carries the saved pack and RNG state from the previous mode.
+const ENCOUNTER_SEED := 113001
+func pin_encounters(field) -> void:
+	seed(ENCOUNTER_SEED)
+	if field == null or not field.inventory.world_state.is_empty(): return
+	for wolf in field.enemies.duplicate():
+		if wolf.raid_member: continue
+		field.encounters._remove(wolf)
+		# _remove() frees the wolf at frame end. Detach it now so the relaunched
+		# pack takes the same RidgeWolfN names on every run.
+		wolf.get_parent().remove_child(wolf)
+	# Rewind the producer's counters to their declared start values, which
+	# setup() leaves untouched, so serials and boss rolls match on every run.
+	field.encounters.wave = 0
+	field.encounters.serial = 0
+	field.encounters.boss_rolls = 0
+	field.encounters.last_roll = false
+	field.encounters.rng.seed = ENCOUNTER_SEED
+	field.encounters.launch(false)
+
 func place(at: Vector3) -> void:
 	game.actor.position = at
 	game.actor.velocity = Vector3.ZERO
@@ -366,18 +390,27 @@ func machines_and_owl() -> void:
 	# Take the encounter away from the paid tower. Keep the enemies, serials, and
 	# life-cycle settings from the ordinary wave producer.
 	place(Vector3(55,0,12))
-	await wait_for(func():return game.owl.global_position.distance_to(game.actor.global_position)<4.,900)
-	# A defeated wolf stays in the scene until its fall animation ends.
-	# Select a live target even if the previous wave is still fading out.
-	if not game.enemies.any(func(wolf): return wolf.active and wolf.hp > 0):
-		game.encounters.rng.seed=8173
-		game.encounters.launch()
-	var spawned: bool = await wait_for(func(): return game.enemies.any(func(wolf): return wolf.active and wolf.hp > 0),1800)
+	check("companion joins the player at the remote site",await wait_for(func():return game.owl.global_position.distance_to(game.actor.global_position)<4.,900))
+	# Ambient wolves from earlier ordinary waves roam the camp edge within the
+	# tower's reach, and a live one used to become the owl's target. Retire
+	# them the way the wave producer does, then launch the seeded pack at the
+	# remote site. The owl's target is always a fresh wolf from that pack, and
+	# raid members stay with the live scheduler.
+	for wolf in game.enemies.duplicate():
+		if not wolf.raid_member: game.encounters._remove(wolf)
+	var ambient: Array = game.enemies.duplicate()
+	game.encounters.rng.seed=8173
+	game.encounters.launch()
+	var fresh := func() -> Array: return game.enemies.filter(func(wolf): return wolf not in ambient and wolf.active and wolf.hp > 0)
+	var spawned: bool = await wait_for(func(): return not fresh.call().is_empty(),1800)
 	check("physical wolf spawned for owl contact",spawned)
 	if not spawned: return
-	var foe = game.enemies.filter(func(wolf): return wolf.active and wolf.hp > 0).front()
+	var foe = fresh.call().front()
 	var start_hits: int=ledger.settlement.owl_hits
-	place(foe.global_position + Vector3(0,0,5.0))
+	# Stay beside the hovering owl. Teleporting the player 5 m from a wolf
+	# 26-31 m away left the owl behind, and the player's orbit often killed
+	# the wolf before the owl arrived. The owl now meets the pack it was
+	# launched against as the pack closes on the player.
 	check("remote owl callback cannot manufacture a hit",not game.owl_contact(foe,game.actor.global_position+Vector3(35,0,0)))
 	check("live hovering companion earns an actual contact receipt",await wait_for(func():return ledger.settlement.owl_hits>start_hits,1800))
 	check("owl hit saved with both production outputs",read_disk().settlement.owl_hits>start_hits and read_disk().settlement.processed_wood==1 and read_disk().settlement.processed_stone==1)
@@ -627,6 +660,7 @@ func run() -> void:
 		return
 	await scene_changed
 	game=current_scene
+	pin_encounters(game)
 	if stage in ["cook-interrupted","cook","pickup-roast","interrupted","serve","machines-and-owl","handoff-interrupted","handoff","second-launch","layout",
 			"campaign-saw", "campaign-handoff", "campaign-reopen"]:
 		park_worker_for_player_supply_test()

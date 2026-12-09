@@ -96,7 +96,7 @@ func _install_when_available() -> void:
 	garage.name = "FenceLineGarage"
 	add_child(garage)
 	garage.rotation.y = PI
-	garage.position = Vector3(GARAGE_X,0,world.field_env.Catalog.plan(27).south_gate_z)
+	garage.position = Vector3(GARAGE_X,0,world.field_env.Catalog.palisade_z(world.field_env.Catalog.plan(27)))
 	door = _wall(Vector3(0,1.12,0),Vector3(HALF_DOOR*2.0,2.24,.20))
 	_wall(Vector3(-1.61,1.12,2.60),Vector3(.27,2.24,5.20))
 	_wall(Vector3(1.61,1.12,2.60),Vector3(.27,2.24,5.20))
@@ -227,7 +227,7 @@ func garage_footprint(boundary:float) -> Rect2:
 
 func can_build() -> bool:
 	if not world.camp_layout:return false
-	var footprint := garage_footprint(world.field_env.Catalog.plan(27).south_gate_z).grow(.12)
+	var footprint := garage_footprint(world.field_env.Catalog.palisade_z(world.field_env.Catalog.plan(27))).grow(.12)
 	for id in world.camp_layout.NAMES:
 		if not world.camp_layout.owned(id):continue
 		var at:Vector2 = world.camp_layout.center(id)
