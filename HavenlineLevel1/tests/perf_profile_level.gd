@@ -276,12 +276,23 @@ func exercise_raid() -> void:
 		# Spec §2: the live route is the pressure scheduler. Stand far enough
 		# from the gate ring that a real spawn clears the player and the camera,
 		# then bring the next group due and step the same advance() the camp uses.
+		# Step the scheduler from outside the gate ring, then put the player and
+		# camera back before the physics step. Leaving them at the far point
+		# sweeps the body across the camp for one broadphase pass and, a few
+		# frames later, rebuilds the landscape chunk under the new feet.
+		var parked_actor: Vector3 = field.actor.global_position
+		var parked_camera: Vector3 = field.camera.global_position
+		var parked_dry: Vector3 = field.previous_dry_position
 		var away := Vector3(140, 0, 140)
 		stage(away)
 		field.camera.global_position = away + Vector3(0, 12, 8)
 		field.camera.force_update_transform()
 		field.encounters.rng.seed = 30841
 		route.raid = raids.drive_profile_spawn()
+		stage(parked_actor)
+		field.camera.global_position = parked_camera
+		field.camera.force_update_transform()
+		field.previous_dry_position = parked_dry
 		return
 	var gate_origin: Vector3 = field.gates[0].global_position
 	stage(gate_origin + Vector3(0, 0, 35))
