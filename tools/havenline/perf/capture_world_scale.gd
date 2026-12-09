@@ -8,6 +8,8 @@ const WorkshopProfile = preload("res://tests/qa_workshop_profile.gd")
 const Quality = preload("res://orbit_visual_quality.gd")
 const SUBJECT_LAYER := 1 << 15
 const CAMP_WORK_RING_M := 8.0
+const SLIDE_STEP_M := 0.1
+const SLIDE_STEPS := 10
 # The focus in b21dad0b's opening receipt. Keep the shipping camera basis,
 # zoom and aspect while registering the old and new disposable captures.
 const OPENING_FOCUS := Vector3(-0.689, 0.0, 5.059)
@@ -134,12 +136,11 @@ func run() -> void:
 				reference = prior.occlusion
 			else:
 				check(false, "load previous native cutaway cases")
-		# Registered close-range pine cases are paired at their registered
-		# world-space worker sample: the previous capture's feet, overlaid in
-		# order by the approved reference. A tree carried by an approved camp
-		# move keeps the same camera-space sample, so the paired silhouette
-		# still measures the cutaway through that tree from the fixed opening
-		# camera, and every registered case runs without panning.
+		# registered_feet holds each close-range pine case's previous world-space
+		# sample (the previous capture's feet, overlaid in order by the approved
+		# reference). The starter trunk is paired there. For any other registered
+		# case it is only the last resort in sightline_probes(), which samples
+		# the worker behind the tree's current position.
 		var registered_feet := {}
 		for label: String in reference:
 			if label.begins_with("pine-") and reference[label].get("nearby", false):
@@ -500,10 +501,30 @@ func sightline_probes(reference: Dictionary, registered_feet: Dictionary) -> voi
 	for label: String in probes:
 		var at: Vector3 = probes[label][0]
 		var feet := Vector3(at.x, 0, at.z) + behind
-		# The starter trunk tracks the crown clearance from the fixed trail, and
-		# the south rows follow wood-a. Register each paired silhouette at its
-		# registered world-space sample (see run()).
-		if registered_feet.has(label): feet = registered_feet[label]
+		var sample := "behind-trunk"
+		if label == "pine-starter-wood" and registered_feet.has(label):
+			# The starter trunk tracks the crown clearance from the fixed trail.
+			# Register its paired silhouette at the approved world-space sample.
+			feet = registered_feet[label]
+			sample = "registered-previous-feet"
+		elif registered_feet.has(label) and not camera.is_position_in_frustum(feet + Vector3.UP * .95):
+			# An approved move (the 3.0 m gate gap moves the south rows with
+			# wood-a) can carry a registered tree toward the frame edge. Keep the
+			# worker directly behind the trunk on the same sightline and slide
+			# it away from the camera in 0.1 m steps until the sample is on
+			# screen. The camera stays fixed: no pan, zoom or reframing.
+			for step in range(1, SLIDE_STEPS + 1):
+				var slid := Vector3(at.x, 0, at.z) + behind * (1.0 + SLIDE_STEP_M * step)
+				if camera.is_position_in_frustum(slid + Vector3.UP * .95):
+					feet = slid
+					sample = "slid-behind-trunk"
+					break
+			if sample == "behind-trunk":
+				# No on-screen sample behind this trunk (it stands past the
+				# frame edge). Fall back to the registered previous sample and
+				# say so in the evidence.
+				feet = registered_feet[label]
+				sample = "registered-previous-feet"
 		# Do not pan or zoom to make an otherwise offscreen test pass.
 		if not camera.is_position_in_frustum(feet + Vector3.UP * .95): continue
 		worker.global_position = feet
@@ -518,6 +539,7 @@ func sightline_probes(reference: Dictionary, registered_feet: Dictionary) -> voi
 			or root_xz.distance_to(root_xz.clamp(yard.position, yard.end)) <= CAMP_WORK_RING_M
 		reports[label] = await measure_worker(label, worker, nearby)
 		reports[label]["site_xz"] = [at.x, at.z]
+		reports[label]["sample"] = sample
 	worker.global_position = left
 	overlay.show()
 	evidence["occlusion"] = reports
