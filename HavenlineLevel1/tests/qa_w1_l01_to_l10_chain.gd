@@ -142,7 +142,7 @@ func enter_field() -> void:
 	# Drive deferred lane rebuilds with the same fixed simulation clock as the
 	# calls to advance(). The scenario suppresses automatic physics callbacks.
 	game.settlement_loop.conveyors.frame_clock = func() -> int: return roundi(simulated / DT)
-	require(not game.persist_blocked,"live slot opened")
+	require(not game.persist_blocked,"live slot opened: %s" % game.persist_error)
 
 
 func place(at: Vector3) -> void:
@@ -616,20 +616,27 @@ func check_raid() -> void:
 		return
 	require(game.inventory.complete("watchtower"),"watchtower complete before armed fixture")
 	if level==2:require(is_equal_approx(clock.seconds_left,1200.),"new tower grants first quiet interval")
+	# Spec §2 / §11: the live loop is the pressure scheduler, not the 300 s legacy warning.
 	game.encounters.rng.seed=int(spec.raid.test_fixture.seed)
-	clock.seconds_left=float(spec.raid.test_fixture.force_warning_at_s)
-	raid.advance(119.)
-	require(clock.phase=="quiet" and is_equal_approx(clock.seconds_left,1.),"quiet through second 119")
-	raid.advance(1.)
-	require(clock.phase=="warning" and is_equal_approx(clock.seconds_left,300.),"warning at second 120")
-	var hp:Dictionary=clock.condition.duplicate(true)
-	raid.advance(299.)
-	require(clock.phase=="warning" and clock.condition==hp,"no damage throughout warning")
+	raid.pressure.rng.seed=game.encounters.rng.seed
+	raid.pressure.armed=false
+	var sides:Array=game.field_env.camp_plan().raid_sides
+	require(not sides.is_empty(),"catalog publishes raid_sides")
+	raid.advance(0.25)
+	require(raid.pressure.armed and clock.phase=="quiet","built watchtower arms continuous pressure without a legacy warning")
+	var targets:Array=raid._pressure_targets()
+	require(not targets.is_empty() and targets.all(func(row):return String(row.side) in sides),"spawns only use catalog raid_sides")
 	require(raid.hp("gate-east")==26 and raid.hp("gate-south")==26,"both gates have 26 HP")
-	raid.advance(1.)
-	var members=game.enemies.filter(func(wolf):return wolf.raid_member)
-	require(clock.phase=="attack" and members.size()==3 and members.filter(func(wolf):return wolf.is_boss).size()==1,"three raiders including one alpha launch at second 420")
+	game.encounters.serial+=1
+	var wolf=game.encounters._add(Vector3(80,0,80),false,game.encounters.serial,Vector3(80,0,80),true,"wolf")
+	game.encounters.serial+=1
+	var alpha=game.encounters._add(Vector3(84,0,80),true,game.encounters.serial,Vector3(84,0,80),true,"alpha_wolf")
+	require(raid.gate_damage_for(wolf,99)==2 and raid.gate_damage_for(alpha,99)==5,"wolf 2 and alpha 5 gate damage, no x2 multiplier")
+	game.encounters._remove(wolf)
+	game.encounters._remove(alpha)
 	if level==2:
+		clock.phase="attack"
+		clock.entrance="gate-south"
 		for missing in [3,6]:
 			require(raid.damage_site("drill",missing),"raid damaged operating quarry drill")
 			var fraction:=float(missing)/30.0
@@ -647,9 +654,14 @@ func check_raid() -> void:
 		place(raid.sites.repair_position("cooker"))
 		require(raid.sites.repair("cooker") and raid.hp("cooker")==28,"paid repair restores cooker")
 		require(stock("wood")==start_wood-12 and stock("stone")==start_stone-8,"rebuild debits exact inputs")
-	raid.advance(105.)
-	require(clock.phase=="quiet" and clock.seconds_left>=2100. and clock.seconds_left<=3000.,"next quiet gap is in [2100,3000]")
-	simulated+=525.
+		clock.phase="quiet"
+		clock.entrance=""
+		clock.breaches_during_attack=false
+	for enemy in game.enemies.duplicate():
+		if enemy.raid_member:game.encounters._remove(enemy)
+	clock.phase="quiet"
+	clock.entrance=""
+	clock.breaches_during_attack=false
 
 func check_pieces() -> void:
 	for item: Dictionary in spec["items"]:

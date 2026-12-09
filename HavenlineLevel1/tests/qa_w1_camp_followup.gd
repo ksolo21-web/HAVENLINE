@@ -138,7 +138,9 @@ func class_b_checkout() -> void:
 		for index in 2:
 			var name: String = matrix[ordinal][index]
 			var receipt_id: String = ClassB.by_id(name).receipt_id
-			var label: Label3D = world.offer_floors[receipt_id].get_node_or_null("DualPrice")
+			# 67c8f4f3 moved the copy onto the pad's camera-facing readout, so the
+			# label is a descendant of the offer floor, not a direct child.
+			var label := world.offer_floors[receipt_id].find_child("DualPrice", true, false) as Label3D
 			check(label != null and label.visible and label.text == "resources, or Gems", name + " shows its actual physical dual-price label")
 			backend.quoted_gems = 4 if index == 0 else 5
 			purchase.request_quote(name)

@@ -1,6 +1,9 @@
 extends RefCounted
 const Wolf = preload("res://field_enemy.gd")
 const PackRoute = preload("res://field_pack_route.gd")
+# Spec §2 / §11: raids.advance drives the camp-pressure scheduler. The clock on
+# this object still reports quiet/warning/attack for HUD consumers. RaidClock
+# remains the phase, HP and repair ledger.
 const RaidWave = preload("res://field_raid_wave.gd")
 const RaidClock = preload("res://field_raid_director.gd")
 var raids := RaidWave.new()
@@ -311,9 +314,23 @@ func snapshot() -> Dictionary:
 	var active_raid := []
 	for wolf in world.enemies:
 		if wolf.hp<=0: continue
+		if wolf.pressure_type == "pilferer":
+			continue
+		# Quiet pressure groups are not the legacy attack roster. Saving them
+		# in raid_live makes a quiet camp fail to restore.
+		if wolf.raid_member and raids.clock.phase != "attack":
+			continue
 		var row := [wolf.spawn_id,wolf.is_boss,wolf.hp,wolf.position.x,wolf.position.z,wolf.home.x,wolf.home.z]
 		(active_raid if wolf.raid_member else list).append(row)
-	return {"remaining":remaining,"wave":wave,"serial":serial,"rng":str(rng.state),"live":list,"raid":raids.clock.snapshot(),"raid_live":active_raid}
+	# Spec §2a. Omit the keys when nothing is stolen so an idle camp snapshot
+	# stays byte-identical for the lifecycle fixture.
+	var result := {"remaining":remaining,"wave":wave,"serial":serial,"rng":str(rng.state),"live":list,"raid":raids.clock.snapshot(),"raid_live":active_raid}
+	if raids.pilfer_cooldown > 0.0:
+		result.pilfer_cooldown = raids.pilfer_cooldown
+	var flight := raids.pilfer_flight_rows()
+	if not flight.is_empty():
+		result.pilfer_flight = flight
+	return result
 
 func restore(p: Dictionary) -> bool:
 	if not p.get("live") is Array or p.live.size()>LIVE_CAP or not p.get("rng") is String or not p.rng.is_valid_int(): return false
@@ -322,10 +339,22 @@ func restore(p: Dictionary) -> bool:
 		if (not v is int and not v is float) or not is_finite(float(v)) or v<0: return false
 	if p.remaining>86400 or p.serial!=int(p.serial) or p.wave!=int(p.wave): return false
 	var active_raid: Variant = p.get("raid_live", [])
-	if not active_raid is Array or active_raid.size() > RaidWave.WAVE_LIMIT: return false
+	if not active_raid is Array or active_raid.size() > maxi(RaidWave.WAVE_LIMIT, RaidWave.PRESSURE_LIVE_CAP): return false
 	var verified := RaidClock.new()
 	if not verified.restore(p.get("raid")) or (not active_raid.is_empty() and verified.phase != "attack"): return false
 	if verified.phase != "quiet" and world.field_env.perimeter_stage < 3: return false
+	var flight: Variant = p.get("pilfer_flight", [])
+	var cooldown: Variant = p.get("pilfer_cooldown", 0)
+	if not flight is Array or flight.size() > RaidWave.PRESSURE_LIVE_CAP: return false
+	if not (cooldown is int or cooldown is float) or not is_finite(float(cooldown)) or float(cooldown) < 0.0 or float(cooldown) > 86400.0: return false
+	for row in flight:
+		if not row is Array or row.size() != 9: return false
+		for i in [0, 1, 2, 3, 4, 5]:
+			if (not row[i] is float and not row[i] is int) or not is_finite(float(row[i])): return false
+		if int(row[0]) < 1 or int(row[0]) > int(p.serial) or int(row[1]) < 1 or int(row[1]) > 2: return false
+		if int(row[7]) < 0 or int(row[7]) > 5: return false
+		if not String(row[6]) in ["", "wood", "stone"] or not String(row[8]) in ["stalk", "guard", "grab", "flee"]: return false
+		if (String(row[6]) == "") != (int(row[7]) == 0): return false
 	var ids := {}
 	for row in p.live + active_raid:
 		if not row is Array or row.size()!=7 or not row[1] is bool: return false
@@ -333,6 +362,9 @@ func restore(p: Dictionary) -> bool:
 			if (not row[i] is float and not row[i] is int) or not is_finite(float(row[i])): return false
 		if row[0]!=int(row[0]) or row[0]<1 or row[0]>p.serial or ids.has(int(row[0])) or row[2]!=int(row[2]) or row[2]<1 or row[2]>(Wolf.BOSS_HEALTH if row[1] else Wolf.MAX_HEALTH): return false
 		ids[int(row[0])]=true
+	for row in flight:
+		if ids.has(int(row[0])): return false
+		ids[int(row[0])] = true
 	for wolf in world.enemies.duplicate(): _remove(wolf)
 	raids.clock.restore(p.get("raid"))
 	raids.sync_paid_layout = not raids.clock.condition.is_empty() and not world.camp_layout
@@ -357,6 +389,7 @@ func restore(p: Dictionary) -> bool:
 		var wolf := _add(at,row[1],int(row[0]),home,true)
 		wolf.hp=int(row[2])
 		wolf._refresh_health()
+	raids.restore_pilfer(float(cooldown), flight)
 	raids.reconcile_perimeter()
 	if not world.enemies.is_empty(): world.enemy=world.enemies.front()
 	remaining=p.remaining

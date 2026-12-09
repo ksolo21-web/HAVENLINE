@@ -25,12 +25,14 @@ func run() -> void:
 	var boot_ms := (Time.get_ticks_usec() - start) / 1000.0
 	Observations.phase = "first_gameplay"
 	var gameplay := await draw_interval()
-	# First visible warning from the actual L09 director. Its first draw follows
-	# the cache challenge captured during initial viewport priming.
+	# First visible warning from the L09 pressure scheduler. The legacy quiet
+	# clock jump never reaches the surge: advance() only consumes one 0.25 s
+	# tick. Step until the 20 s surge warning is actually up (spec §2).
 	var raids = field.encounters.raids
 	stage(field.gates[0].global_position + Vector3(0,0,35))
-	if raids.clock.phase == "quiet": raids.advance(raids.clock.seconds_left + STEP)
-	raids.sites.update_notice(0)
+	if not raids.has_method("drive_profile_warning") or not raids.drive_profile_warning():
+		stop("Missing first raid warning")
+		return
 	var message: String = raids.sites.raid_label
 	if not message.begins_with("Raid ·"):
 		stop("Missing first raid warning")

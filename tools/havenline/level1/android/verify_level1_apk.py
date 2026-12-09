@@ -59,11 +59,25 @@ LEGACY_PATHS = (
     "assets/settlement_people/expedition_owl_strike.glb",
     "assets/settlement_people/expedition_owl_OwlEightViewPlumage.jpg",
     "assets/field_ui/character1_portrait.png",
+    # Old art kept in git but excluded by export_presets.cfg (no game code loads it):
+    # the generic camp portrait (field_hud uses c1_coatA190 plus camp_portrait_c2..c4),
+    # the field icon, the customer turnarounds, the survivor forester sheets, and the
+    # pre-Loom settlement bodies replaced by assets/settlement_people/crew_*/cust_*.
+    "assets/field_ui/camp_portrait.png",
+    "assets/field/field_icon.png",
+    "assets/settlement_people/customer_female_01_customer_female_01_turnaround.jpg",
+    "assets/settlement_people/customer_male_01_customer_male_01_turnaround.jpg",
+    "assets/settlement_people/survivor_male_01_forester_leather.png",
+    "assets/settlement_people/survivor_male_01_forester_paint.png",
+    "assets/settlement_people/survivor_male_01_forester_surface.png",
+    "assets/settlement_people/survivor_male_01.glb",
+    "assets/settlement_people/survivor_male_01.provenance.json",
+    "assets/settlement_people/customer_female_01.glb",
+    "assets/settlement_people/customer_male_01.glb",
 )
 LIVE_IMPORTS = {
     "Character1CoatA190.glb": ".scn",
     "expedition_owl_authored.glb": ".scn",
-    "camp_portrait.png": ".ctex",
     "c1_coatA190_portrait.png": ".ctex",
     "camp_portrait_c2.png": ".ctex",
     "camp_portrait_c3.png": ".ctex",

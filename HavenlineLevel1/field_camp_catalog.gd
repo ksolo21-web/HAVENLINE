@@ -2,6 +2,10 @@ extends RefCounted
 ## Authored World 1 plan in metres. The XZ fence is the authority for occupancy.
 const PATH := "res://levels/data/world1_camp_catalog.json"
 const LOCKED_COPY := "resources, or Gems"
+# The 3.0 m storehouse-to-gate gap moved every south gate 1.6 m south into a
+# rectangular bulge; the rest of the south palisade stayed on its old line.
+# Fixtures built into that line (the snow garage) use palisade_z(), not the gate.
+const SOUTH_GATE_RECESS := 1.6
 static var data: Dictionary = {}
 
 
@@ -171,3 +175,7 @@ static func caps(level: int) -> Vector2:
 	_init_data()
 	var band := 0 if level <= 10 else (1 if level <= 30 else 2)
 	return Vector2(float(data.laps[band]), float(data.belt_totals[band]))
+
+
+static func palisade_z(layout: Dictionary) -> float:
+	return float(layout.south_gate_z) - SOUTH_GATE_RECESS

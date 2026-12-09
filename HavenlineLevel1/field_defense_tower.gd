@@ -5,7 +5,7 @@ const FOOTPRINT := Rect2(-.98,-.98,1.96,2.04)
 const Pressure := preload("res://field_camp_pressure.gd")
 const BOLT_SPEED := 13.0
 var world: Node3D
-var guard := StaticBody3D.new()
+var guard: StaticBody3D
 var art: Node3D
 var active := false
 var presented := false
@@ -18,6 +18,9 @@ func setup(host: Node3D) -> void:
 	world=host
 	last_campaign_level = int(world.inventory.settlement.level)
 	position=EAST_SITE
+	# The footing body allocates its physics RID in the constructor. Create it
+	# here, where it is parented, so a tower that is only queried never leaks it.
+	guard = StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var base := BoxShape3D.new()
 	base.size = Vector3(FOOTPRINT.size.x,1.75,FOOTPRINT.size.y)
@@ -34,11 +37,21 @@ func setup(host: Node3D) -> void:
 		add_child(art)
 		art.hide()
 
+## Built watchtower tier. 0 in the ledger means the paid tower is tier 1 (spec §1 R4).
+## L10's +0.5 m is applied in tower_stats, not by bumping the tier (spec §1 A7 / Q3).
+static func tier_from(recorded: int) -> int:
+	if recorded > 0:
+		return clampi(recorded, 1, Pressure.data.towers.size())
+	return 1
+
+func tier() -> int:
+	return tier_from(int(world.inventory.settlement.get("tower_level", 0)))
+
 func body_anchor(hostile: Node3D) -> Vector3:
 	return hostile.global_position + Vector3.UP * .72 * hostile.size_factor()
 
 func nearest(stats: Dictionary = {}) -> Node3D:
-	if stats.is_empty(): stats = Pressure.tower_stats(1, int(world.inventory.settlement.level))
+	if stats.is_empty(): stats = Pressure.tower_stats(tier(), int(world.inventory.settlement.level))
 	var point := global_position + Vector3.UP * float(stats.firing_point_m)
 	var reach_squared := float(stats.radius_m) * float(stats.radius_m)
 	var best: Node3D
@@ -55,7 +68,7 @@ func nearest(stats: Dictionary = {}) -> Node3D:
 func advance(dt: float, paid: bool) -> void:
 	var level := int(world.inventory.settlement.level)
 	if paid and last_campaign_level < 10 and level >= 10:
-		var reach: float = Pressure.tower_stats(1, level).radius_m
+		var reach: float = Pressure.tower_stats(tier(), level).radius_m
 		world.opening_hud.show_event_caption("Watchtower range increased to %.1f m" % reach)
 	last_campaign_level = level
 	paid = paid and not world.encounters.is_structure_down("tower")
@@ -87,7 +100,8 @@ func advance(dt: float, paid: bool) -> void:
 		art.set_build_progress(raising)
 		return
 	reload=maxf(0.0,reload-dt)
-	var stats := Pressure.tower_stats(1, level)
+	# Spec §7 / Q3: radius follows the built tier (13 / 14.5 / 16 / 17.5 / 19), plus the L10 tier-1 bonus.
+	var stats := Pressure.tower_stats(tier(), level)
 	var target := nearest(stats)
 	if is_instance_valid(target):
 		var aim: Vector3=body_anchor(target)
