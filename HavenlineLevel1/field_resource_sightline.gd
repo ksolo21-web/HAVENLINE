@@ -129,6 +129,7 @@ func _settlement_observers(world: Node3D) -> PackedVector3Array:
 func _combatants(world: Node3D) -> Array[Node3D]:
 	var feet: Vector3 = world.actor.global_position
 	var nearby: Array[Node3D] = []
+	if world.enemies.is_empty(): return nearby
 	var distances := PackedFloat32Array()
 	var tower_targets := {}
 	for shot: Dictionary in world.defense_tower.flights:
@@ -170,6 +171,7 @@ func observers(world: Node3D) -> PackedVector3Array:
 
 func _update_combat(world: Node3D, delta: float) -> PackedVector3Array:
 	var combatants := _combatants(world)
+	if combatants.is_empty() and combat_rims == Vector4.ZERO: return PackedVector3Array()
 	var wanted := {}
 	var newcomers: Array[int] = []
 	for combatant in combatants:

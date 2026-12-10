@@ -52,9 +52,15 @@ bool covers_resource_sightline(vec3 pass_direction, vec2 pixel) {
 	if (field_survivor_a.w > 0.5) radius_squared = min(radius_squared, field_sightline_offset_sq(world_position, field_survivor_a.xyz, eye));
 	if (field_survivor_b.w > 0.5) radius_squared = min(radius_squared, field_sightline_offset_sq(world_position, field_survivor_b.xyz, eye));
 	float clear = 1.0 - smoothstep(0.60 * 0.60, 0.66 * 0.66, radius_squared);
+	// A fully open aperture already discards this fragment at every dither
+	// value. Avoid testing the rest of the observers for the same pixel.
+	if (clear >= 1.0) return true;
 	clear = max(clear, combat_clearance(field_combat_a, eye, field_combat_rims.x));
+	if (clear >= 1.0) return true;
 	clear = max(clear, combat_clearance(field_combat_b, eye, field_combat_rims.y));
+	if (clear >= 1.0) return true;
 	clear = max(clear, combat_clearance(field_combat_c, eye, field_combat_rims.z));
+	if (clear >= 1.0) return true;
 	clear = max(clear, combat_clearance(field_combat_d, eye, field_combat_rims.w));
 	if (clear <= 0.0) return false;
 	float dither = fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))));
