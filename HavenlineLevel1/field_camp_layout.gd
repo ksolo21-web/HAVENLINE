@@ -186,6 +186,8 @@ func service_areas(id:String, at:Vector2) -> Array[Rect2]:
 			for mark in [world.depot.apron,world.depot.upgrade_mark]:
 				if mark==world.depot.upgrade_mark and Rules.next_storage(world.inventory).is_empty(): continue
 				var center := at + xz(_warehouse_service_offset(at, mark == world.depot.upgrade_mark))
+				if at.is_equal_approx(self.center(id)):
+					center = xz(mark.global_position)
 				if at.is_equal_approx(original[id]):
 					result.append(_plot_rect(mark,center))
 				else:
@@ -214,6 +216,67 @@ func _plot_rect(mark:Node3D, at:Vector2) -> Rect2:
 	var edges: MeshInstance3D = mark.get_node("Brackets")
 	var box := Transform3D(mark.global_basis * edges.transform.basis,Vector3.ZERO) * edges.get_aabb()
 	return Rect2(at+Vector2(box.position.x,box.position.z),Vector2(box.size.x,box.size.z))
+
+func payment_pad_bounds(mark: Node3D) -> Rect2:
+	var result := Rect2()
+	for part: String in ["Platform", "Brackets", "Gray"]:
+		var mesh := mark.get_node_or_null(part) as MeshInstance3D
+		if not mesh or not mesh.mesh: continue
+		var flat := Transform3D(mark.global_basis, Vector3.ZERO) * mesh.transform * mesh.get_aabb()
+		var rect := Rect2(xz(flat.position), xz(flat.size))
+		result = result.merge(rect) if result.has_area() else rect
+	return result
+
+func payment_gate_bounds() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for gate in world.gates:
+		var at := Catalog.gate_position(plan(), gate.gate_id)
+		if not at.is_finite() or (gate.gate_id == "gate-east" and world.field_env.camp_layout_level < 11):
+			continue
+		var half_width: float = gate.half_span + gate.LEAF_DEPTH * 0.5 + gate.SAFETY_MARGIN
+		var depth: float = gate.leaf_length + gate.LEAF_DEPTH * 0.5 + gate.SAFETY_MARGIN
+		# The automatic leaves may swing toward either side of the fence.
+		var clearance := Vector2(half_width, depth)
+		if absf(gate.basis.z.x) > absf(gate.basis.z.z):
+			clearance = Vector2(depth, half_width)
+		result.append(Rect2(at - clearance, 2.0 * clearance))
+	return result
+
+func payment_pad_fits(at: Vector2, local: Rect2, gates: Array[Rect2]) -> bool:
+	var rect := Rect2(at + local.position, local.size)
+	if not fits(rect, CLEARANCE): return false
+	for sweep in gates:
+		if sweep.intersects(rect.grow(CLEARANCE)): return false
+	return true
+
+var payment_positions := {}
+
+func payment_pad_position(mark: Node3D, preferred: Vector2) -> Vector2:
+	var local := payment_pad_bounds(mark)
+	var key := [world.field_env.camp_layout_level, local, preferred]
+	if payment_positions.has(key): return payment_positions[key]
+	var gates := payment_gate_bounds()
+	if payment_pad_fits(preferred, local, gates):
+		payment_positions[key] = preferred
+		return preferred
+	# This runs on pad construction and fence changes. Search the same
+	# 0.25 m spacing used by the building placement UI.
+	var floor := bounds()
+	var lo := Vector2i(((floor.position - local.position - preferred) * 4.0).ceil())
+	var hi := Vector2i(((floor.end - local.end - preferred) * 4.0).floor())
+	var best := Vector2.INF
+	var score := INF
+	for x in range(lo.x, hi.x + 1):
+		for z in range(lo.y, hi.y + 1):
+			var offset := Vector2(x, z) * 0.25
+			var distance := offset.length_squared()
+			if distance >= score: continue
+			var at := preferred + offset
+			if payment_pad_fits(at, local, gates):
+				best = at
+				score = distance
+	payment_positions[key] = best
+	return best
 
 func _fixed_clearance(counter_at := Vector2.INF, moving := "") -> Array[Rect2]:
 	var gate_z: float = world.field_env.south_gate_z()
@@ -509,7 +572,12 @@ func _apply(id:String, at:Vector2) -> void:
 			depot.position = on_ground(at - xz(depot.LOCAL_SITE))
 			depot.apron.position = depot.LOCAL_SITE + _warehouse_service_offset(at, false) + Vector3.UP * depot.apron.position.y
 			depot.upgrade_mark.position = depot.LOCAL_SITE + _warehouse_service_offset(at, true) + Vector3.UP * depot.upgrade_mark.position.y
-			world.Reach.forget(depot.upgrade_mark)
+			for mark: Node3D in [depot.apron, depot.upgrade_mark]:
+				if world.inventory.campaign and world.field_env.camp_layout_level <= Rules.WORLD_ONE_PLAYABLE_LEVELS:
+					var at_floor := payment_pad_position(mark, xz(mark.global_position))
+					if at_floor.is_finite():
+						mark.global_position = Vector3(at_floor.x, mark.global_position.y, at_floor.y)
+				world.Reach.forget(mark)
 		"camp_cooker": world.lakeshore.move_cooker(on_ground(at))
 		"north_counter": world.counter.move_to_civilian_lane(at)
 		_: node.global_position = Vector3(at.x,node.global_position.y,at.y)

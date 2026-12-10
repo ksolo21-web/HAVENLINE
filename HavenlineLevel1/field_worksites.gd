@@ -3,9 +3,11 @@ extends Node3D
 ## Only the handoff requires the carrier's presence. Machines own the unit once it lands.
 const Crew = preload("res://field_crew.gd")
 const FloorOffer = preload("res://field_offer_floor.gd")
-const PLOT_AT := Vector3(-5.5,0,10.9)
+const ORIGINAL_RESCUE_PAD := Vector3(-5.5,0,10.9)
 var world
 var plot
+var PLOT_AT: Vector3:
+	get: return plot.global_position if is_instance_valid(plot) else ORIGINAL_RESCUE_PAD
 var active := ""
 var nearer_plot := false
 var manual_machine := ""
@@ -19,8 +21,15 @@ func setup(host) -> void:
 	world.carry.worksite_goal = _goal
 	plot = FloorOffer.new()
 	add_child(plot)
-	plot.install_custom(world.field_env,"survivor_plot",PLOT_AT,"Rescue survivor",["wood"])
+	plot.install_custom(world.field_env,"survivor_plot",ORIGINAL_RESCUE_PAD,"Rescue survivor",["wood"])
 	refresh()
+
+func place_rescue_pad() -> void:
+	var preferred := Vector2(ORIGINAL_RESCUE_PAD.x, ORIGINAL_RESCUE_PAD.z)
+	var at: Vector2 = world.camp_layout.payment_pad_position(plot, preferred)
+	if not at.is_finite(): return
+	plot.global_position = Vector3(at.x, plot.global_position.y, at.y)
+	world.Reach.forget(plot)
 
 func refresh() -> void:
 	var journal: Dictionary = world.inventory.settlement

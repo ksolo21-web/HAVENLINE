@@ -1,6 +1,6 @@
 extends SceneTree
 ## Captured from ba312608c before the loader existed. Never regenerate on the candidate.
-## PR #179 updates only the two expansion anchors per Kaleb's ruling on pads sticking out of the gate.
+## PRs #179 and #180 update only the two expansion anchors per Kaleb's ruling on pads sticking out of the gate.
 const Progress = preload("res://field_progression.gd")
 const Inventory = preload("res://field_inventory.gd")
 const FIXTURE := "res://tests/fixtures/l1_progression_frozen.json"

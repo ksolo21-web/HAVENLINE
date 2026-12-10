@@ -1828,6 +1828,8 @@ func _sync_shore_dressing() -> void:
 
 func _sync_core_pads(layout_level := 0) -> void:
 	if not camp_layout: return
+	if settlement_loop and settlement_loop.works:
+		settlement_loop.works.place_rescue_pad()
 	var pad_level := layout_level if layout_level > 0 else campaign_layout_level
 	for id: String in [Progress.FIRST, Progress.SECOND, Progress.AXES] + Progress.ADDITIONAL_AXES:
 		var mark: Node3D = offer_floors.get(id)
@@ -1838,7 +1840,7 @@ func _sync_core_pads(layout_level := 0) -> void:
 		if inventory.campaign and id not in [Progress.FIRST, Progress.SECOND]:
 			# Shelf-funded upgrades need a clear path from the storehouse.
 			preferred = CampCatalog.point(CampCatalog.data.orbit_upgrade_xz)
-		var at := _campaign_payment_position(preferred)
+		var at := _campaign_payment_position(mark, preferred)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
@@ -1859,12 +1861,15 @@ func _sync_core_pads(layout_level := 0) -> void:
 			# Use the walk gap by the storehouse, clear of the south palisade.
 			approach = Vector2(-size.x * 0.5 - 0.75, 0.30)
 		var at := CampCatalog.point(slot.xz) + approach
-		at = _campaign_payment_position(at)
+		at = _campaign_payment_position(mark, at)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
 
-func _campaign_payment_position(at: Vector2) -> Vector2:
+func _campaign_payment_position(mark: Node3D, at: Vector2) -> Vector2:
+	if inventory.campaign and field_env.camp_layout_level <= Progress.WORLD_ONE_PLAYABLE_LEVELS:
+		var inside: Vector2 = camp_layout.payment_pad_position(mark, at)
+		if inside.is_finite(): return inside
 	if camp_layout.inside(at): return at
 	var edge := CampCatalog.nearest_edge(field_env.camp_fence, at)
 	# Keep the player and a carried parcel clear of the wall during a payment.
@@ -2042,7 +2047,7 @@ func _stage_campaign_pad(stage: Dictionary, id: String) -> bool:
 	mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
 	var offer: Dictionary = CampCatalog.plan(stage.ordinal).projects[row.id]
 	var at := CampCatalog.point(offer.xz)
-	if not inventory.complete(id): at = _campaign_payment_position(at)
+	if not inventory.complete(id): at = _campaign_payment_position(mark, at)
 	mark.position = Vector3(at.x, 0.0, at.y)
 	mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 	if inventory.complete(id) and not showing_plot and pending_plot_extent == 0:
@@ -2077,6 +2082,13 @@ func _present_paid_project(id: String, prepared := {}) -> void:
 	var mark: Node3D = offer_floors[id]
 	mark.show()
 	if campaign_pieces.has(id): return
+	var projects: Dictionary = CampCatalog.plan(campaign_layout_level).projects
+	var authored: Dictionary = projects.get(Progress.Levels.offer_definition(id).id, {})
+	if not authored.is_empty():
+		var at := CampCatalog.point(authored.xz)
+		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
+		Reach.forget(mark)
 	campaign_pieces[id] = _make_campaign_piece(id, mark, campaign_art_waiting, prepared)
 
 func _make_campaign_piece(id: String, mark: Node3D, waiting: Dictionary, prepared: Dictionary) -> Node3D:
