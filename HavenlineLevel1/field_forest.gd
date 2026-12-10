@@ -254,9 +254,10 @@ func _open_pine(row: Dictionary, cutaway := false) -> void :
 	var tree = world.add_resource_source(row.id, "wood", Vector2(at.origin.x, at.origin.z),
 		row.variant, scene, height, yaw, row.trunk_scale)
 	world.field_env.tint_canopy(tree)
-	if world.field_env.is_backdrop_pine(at.origin):
-		for part: MeshInstance3D in tree.visual_parts:
+	for part: MeshInstance3D in tree.visual_parts:
+		if world.field_env.is_backdrop_pine(at.origin):
 			world.field_env.configure_backdrop_pine(part)
+		part.lod_bias = row.source.lod_bias
 	row.live = tree
 	if tree.global_position.is_equal_approx(at.origin):
 		tree.render_standing_proxy = func(show: bool) -> void: _show_pine(row, show)

@@ -4,6 +4,7 @@ extends SceneTree
 const Scene = preload("res://field_opening.tscn")
 const Store = preload("res://field_save.gd")
 const CompletionSession = preload("res://tests/support/level_complete_session.gd")
+const Grants := preload("res://field_level_complete_grants.gd")
 const Session = preload("res://tests/lifecycle_test_profile.gd")
 const PLAN := "res://levels/data/world1_l01_l10.json"
 const DT := 1.0 / 60.0
@@ -134,11 +135,12 @@ func enter_field() -> void:
 	Session.prepare_headless_fields(self)
 	game = Scene.instantiate()
 	root.add_child(game)
-	preload("res://tests/support/level_complete_session.gd").inject(game)
 	Session._prime_headless_models(game.get_instance_id())
 	game.set_physics_process(false)
 	game.carry.set_physics_process(false)
-	CompletionSession.inject(game)
+	var sequence = game.settlement_loop.completion
+	require(sequence.backend.get_script() == Grants and not sequence.backend.is_test()
+		and not ProjectSettings.get_setting("havenline/build/allow_local_continue", false), "playthrough uses the default offline transport")
 	# Drive deferred lane rebuilds with the same fixed simulation clock as the
 	# calls to advance(). The scenario suppresses automatic physics callbacks.
 	game.settlement_loop.conveyors.frame_clock = func() -> int: return roundi(simulated / DT)
@@ -773,11 +775,19 @@ func play(stage: String) -> void:
 	require(wire(totals)==spec.bill_bundles,"observed pad debits match the published bill")
 	require(simulated<=float(spec.minutes.max_allowed)*60.0,"level completed within simulated time budget")
 	var raid_clock:Dictionary=game.encounters.raids.clock.snapshot()
-	require(await CompletionSession.wait_for_continue(self, game),"confirmed level exit is ready")
+	if not require(await CompletionSession.wait_for_continue(self, game),"offline level exit is ready"): return
+	var sequence = game.settlement_loop.completion
+	require(sequence.local_continue and sequence.grants.is_empty() and sequence.retry.is_empty(), "no transport wait or unconfirmed reward")
+	require(book.settlement.owl_hits == 0 and not game.owl.Crew.ever_owned_owl(book.settlement), "campaign completes without owl ownership or combat")
+	var exit_hash: String = sequence.request.exit_receipt_hash
 	check_pieces()
 	require(game.enter_next_level(),"earned level exit")
 	game.flush_saves()
 	require(book.settlement.level==level+1 and not game.enter_next_level(),"exit cannot be claimed again")
+	var pending: Dictionary = disk_state().get("world", {}).get(sequence.PENDING_REWARDS, {})
+	require(pending.get(str(level), {}).get("exit_receipt_hash") == exit_hash, "the cold ledger retains this level's pending reward")
+	for previous in range(first_level(), level):
+		require(pending.has(str(previous)), "the cold ledger retains pending rewards for earlier exits")
 	require(game.encounters.raids.clock.snapshot()==raid_clock,"transition preserves raid clock")
 	require(int(book.vehicle_state().purchases) == 0 and not book.complete("snow_truck"),"no campaign truck")
 	record_checkpoint("earned-start-%02d.json"%(level+1))

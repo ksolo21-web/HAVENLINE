@@ -201,10 +201,31 @@ func run() -> void:
 	backend.confirmation = {"status":"rejected"}
 	world.settlement_loop.check_completion()
 	check(sequence.rejected and not hud.level_continue.visible and not world.enter_next_level(), "rejected confirm disables admission")
+	await tick(8.1)
+	check(sequence.rejected and not hud.level_continue_offline.visible and hud.complete_caption.text.contains("was rejected"),
+		"rejection never turns into a transport fallback")
 	completed(1)
-	sequence.backend = Grants.new()
-	const LOCAL_SETTING := "havenline/build/allow_local_continue"
-	ProjectSettings.set_setting(LOCAL_SETTING,true)
+	backend.confirmation = {"status":"ok", "grants":[]}
+	backend.admission = {"status":"rejected", "error":"transport_unavailable"}
+	world.settlement_loop.check_completion()
+	await tick(3.7)
+	check(world.enter_next_level() and sequence.rejected and not sequence.local_continue and not world.enter_next_level(),
+		"explicit admission rejection takes priority over a transport detail")
+	completed(1)
+	backend.confirmation = {"status":"retry"}
+	world.settlement_loop.check_completion()
+	await tick(3.7)
+	check(hud.level_continue.text == "Retry" and hud.level_continue_offline.visible and sequence.press_offline(),
+		"a connected error offers both retry and local continuation")
+	check(world.inventory.settlement.level == 2 and sequence.grants.is_empty(), "connected fallback grants no unconfirmed cache")
+	completed(1)
+	backend.confirmation = {"status":"ok", "grants":[]}
+	backend.admission = {"status":"pending", "error":"transport_unavailable"}
+	world.settlement_loop.check_completion()
+	await tick(3.7)
+	check(world.enter_next_level() and world.inventory.settlement.level == 2, "losing transport on admission saves the local exit")
+	completed(1)
+	sequence.backend = Grants.create()
 	world.settlement_loop.check_completion()
 	await tick(3.7)
 	check(sequence.local_continue and not sequence.confirmed and hud.complete_caption.text == sequence.SYNC_COPY,
@@ -215,7 +236,6 @@ func run() -> void:
 	check(world.enter_next_level() and world.inventory.settlement.level == 2, "Offline test Continue opens the next playable level")
 	var offline_record: Dictionary = world._capture_save().state.world.get(sequence.PENDING_REWARDS,{})
 	check(offline_record.get("1",{}).get("exit_receipt_hash") == pending_hash, "The actual save snapshot retains the pending reward request")
-	ProjectSettings.set_setting(LOCAL_SETTING,null)
 	sequence.clear()
 	await Session.drain_field_audio(self, world)
 	world.queue_free()

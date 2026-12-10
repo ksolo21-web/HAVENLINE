@@ -133,6 +133,9 @@ func _refresh_destination() -> void :
 			var angle: = (camera.unproject_position(target) - camera.unproject_position(data.feet())).angle()
 			var short_name: = str(guide.name)
 			if guide.get("waiting", false): short_name = str(guide.via)
+			if short_name.strip_edges().is_empty():
+				hide()
+				return
 			label.text = "%s · ~%d m" % [short_name, maxi(1, roundi(guide.distance))]
 			label.accessibility_name = "%s, %s on screen" % [label.text, OCTANTS[posmod(roundi(angle / (PI / 4.0)), 8)]]
 			needle.rotation = angle
@@ -161,6 +164,10 @@ func _refresh_destination() -> void :
 		return
 	var selected: Vector3 = hud.camp_dock.tracked_point()
 	if selected.is_finite():
+		var caption: String = hud.camp_dock.tracking_name.strip_edges()
+		if caption.is_empty():
+			hide()
+			return
 		if feet.distance_to(selected) < 1.65:
 			hud.camp_dock.tracking = ""
 		else:
@@ -185,7 +192,6 @@ func _refresh_destination() -> void :
 				aim_at = world.camp_layout.next_waypoint(feet, selected)
 			var bearing: Vector2 = world.camera.unproject_position(aim_at) - world.camera.unproject_position(feet)
 			needle.rotation = bearing.angle()
-			var caption: String = hud.camp_dock.tracking_name
 			label.text = "%s  %d m" % [caption, roundi(distance)]
 			size.x = maxf(route_width, ceilf(TYPE.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TYPE_SIZE).x) + LABEL_LEFT + LABEL_RIGHT)
 			label.size.x = size.x - LABEL_LEFT - LABEL_RIGHT
@@ -294,6 +300,9 @@ func show_cargo_choice() -> void :
 	cargo_choice_shown = true
 
 func _point_to(feet: Vector3, aim: Vector3, distance: float, next_name: String, direction_name: = "") -> void :
+	if next_name.strip_edges().is_empty():
+		hide()
+		return
 	var camera: Camera3D = world.camera
 	var angle: = (camera.unproject_position(aim) - camera.unproject_position(feet)).angle()
 	if absf(angle_difference(needle.rotation, angle)) > 0.003: needle.rotation = angle

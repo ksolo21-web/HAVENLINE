@@ -352,6 +352,8 @@ func completion_layout() -> void:
 	inspect("level-complete")
 	var vessel := window_rect(hud.level_complete_panel)
 	var button := window_rect(hud.level_continue)
+	check("safe_area", hud.level_complete_panel.visible, "level-complete/confirmed rewards remain visible")
+	check_completion_clearance("confirmed-grant")
 	check("safe_area",not vessel.intersects(window_rect(hud.plate)), "level-complete/vessel clears health")
 	check("safe_area",not vessel.intersects(window_rect(hud.camp_dock.nav)), "level-complete/vessel clears dock")
 	check("safe_area",not vessel.intersects(button), "level-complete/vessel clears Continue")
@@ -362,7 +364,29 @@ func completion_layout() -> void:
 	hud.present_level_complete("Couldn’t confirm the camp record.", "", NOTICE, "Retry", true)
 	await settle()
 	inspect("level-complete-retry")
+	var scale: float = hud.display_metrics.font_scale
+	for font_scale in [scale, maxf(scale, 1.3)]:
+		hud.display_metrics.font_scale = font_scale
+		hud.apply_display_fonts()
+		hud.present_level_complete("Rewards will sync when the server is connected.", "", "", "Continue to Level 2", true)
+		await settle()
+		check_completion_clearance("offline-%.1f" % font_scale)
+		hud.present_level_complete("Couldn’t confirm the camp record.", "", "", "Retry", true, "", true)
+		await settle()
+		check_completion_clearance("connected-retry-%.1f" % font_scale)
+		check("safe_area", not window_rect(hud.level_continue_offline).intersects(window_rect(hud.level_continue)), "separate retry and offline actions")
+	hud.display_metrics.font_scale = scale
+	hud.apply_display_fonts()
 	hud.present_level_complete("", "", "", "", false)
+
+func check_completion_clearance(state: String) -> void:
+	var ratio := Vector2(root.size) / root.get_visible_rect().size
+	var rail := Rect2(hud.counts_area.position * ratio, hud.counts_area.size * ratio)
+	for control: Control in [hud.level_complete_panel, hud.level_continue, hud.level_continue_offline]:
+		if control.is_visible_in_tree():
+			check("safe_area", not window_rect(control).intersects(rail), state + " resource rail " + str(control.name))
+	if hud.level_complete_panel.is_visible_in_tree():
+		check("safe_area", not window_rect(hud.level_complete_panel).intersects(window_rect(hud.level_continue)), state + " caption clears Continue")
 
 func write_probe_report() -> void:
 	report["checks"] = checks

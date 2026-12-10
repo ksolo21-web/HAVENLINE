@@ -2,6 +2,7 @@ extends RefCounted
 ## Live harvest meshes retain their original material overrides whenever they
 ## leave the character's sightline. Distant grove MultiMeshes stay batched.
 const CUTAWAY := preload("res://assets/field_world/resource_sightline.gdshader")
+const COMBAT_APERTURES := [&"field_combat_a", &"field_combat_b", &"field_combat_c", &"field_combat_d"]
 var material_variants := {}
 var cutaway_shaders := {}
 # Bit zero belongs to the falling crown. Each other bit controls one surface.
@@ -15,6 +16,12 @@ var last_feet := Vector3.INF
 var last_eye := Vector3.INF
 var last_ultra := true
 var last_survivors := PackedVector3Array()
+var last_combat := PackedVector3Array()
+
+static func _channel_weights(channel: int) -> Vector4:
+	const WEIGHTS := [Vector4(1, 0, 0, 0), Vector4(0, 1, 0, 0), Vector4(0, 0, 1, 0),
+		Vector4(0, 0, 0, 1), Vector4(1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0, 0)]
+	return WEIGHTS[channel]
 
 func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 	if not material_variants.has(source):
@@ -40,6 +47,13 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		paint.set_shader_parameter("vertex_paint", source.vertex_color_use_as_albedo)
 		paint.set_shader_parameter("roughness", source.roughness)
 		paint.set_shader_parameter("metalness", source.metallic)
+		paint.set_shader_parameter("has_roughness_map", source.roughness_texture != null)
+		paint.set_shader_parameter("has_metalness_map", source.metallic_texture != null)
+		paint.set_shader_parameter("roughness_map", source.roughness_texture)
+		paint.set_shader_parameter("metalness_map", source.metallic_texture)
+		paint.set_shader_parameter("packed_surface_map", source.roughness_texture == source.metallic_texture)
+		paint.set_shader_parameter("roughness_channel", _channel_weights(source.roughness_texture_channel))
+		paint.set_shader_parameter("metalness_channel", _channel_weights(source.metallic_texture_channel))
 		paint.set_shader_parameter("specular", source.metallic_specular)
 		paint.set_shader_parameter("has_relief", source.normal_enabled)
 		paint.set_shader_parameter("relief", source.normal_texture)
@@ -97,13 +111,37 @@ func warm_bank_crown(world: Node3D, mesh: Mesh) -> Array[Array]:
 	return []
 
 
-func observers(world: Node3D) -> PackedVector3Array:
+func _settlement_observers(world: Node3D) -> PackedVector3Array:
 	var positions := PackedVector3Array([world.actor.global_position])
 	for survivor in world.get_tree().get_nodes_in_group("snow_track_survivors"):
 		if not survivor.is_visible_in_tree(): continue
 		var at: Vector3 = survivor.global_position
 		if world.camera.is_position_in_frustum(at + Vector3.UP * 0.95):
 			positions.append(at)
+	return positions
+
+func combat_observers(world: Node3D) -> PackedVector3Array:
+	var feet: Vector3 = world.actor.global_position
+	var nearby := PackedVector3Array()
+	var distances := PackedFloat32Array()
+	for enemy in world.enemies:
+		if not is_instance_valid(enemy) or not enemy.can_receive_swirl(): continue
+		var at: Vector3 = enemy.global_position
+		var reach: float = enemy.STRIKE_START + (0.54 if enemy.is_boss else 0.0) + 0.025
+		var distance := feet.distance_squared_to(at)
+		if distance > reach * reach: continue
+		var index := distances.bsearch(distance)
+		if index >= COMBAT_APERTURES.size(): continue
+		distances.insert(index, distance)
+		nearby.insert(index, at)
+		if nearby.size() > COMBAT_APERTURES.size():
+			distances.resize(COMBAT_APERTURES.size())
+			nearby.resize(COMBAT_APERTURES.size())
+	return nearby
+
+func observers(world: Node3D) -> PackedVector3Array:
+	var positions := _settlement_observers(world)
+	positions.append_array(combat_observers(world))
 	return positions
 
 func _near_sightline(bounds: AABB, feet: Vector3, ray: Vector3) -> bool:
@@ -180,7 +218,7 @@ func update(world: Node3D) -> void:
 	if eye != last_eye:
 		RenderingServer.global_shader_parameter_set("field_player_eye", eye)
 		last_eye = eye
-	var positions := observers(world)
+	var positions := _settlement_observers(world)
 	var survivors := positions.slice(1)
 	if survivors != last_survivors:
 		last_survivors = survivors
@@ -190,6 +228,16 @@ func update(world: Node3D) -> void:
 				var at := survivors[i]
 				value = Vector4(at.x, at.y, at.z, 1.0)
 			RenderingServer.global_shader_parameter_set("field_survivor_a" if i == 0 else "field_survivor_b", value)
+	var combat := combat_observers(world)
+	if combat != last_combat:
+		last_combat = combat
+		for i in COMBAT_APERTURES.size():
+			var value := Vector4.ZERO
+			if i < combat.size():
+				var at := combat[i]
+				value = Vector4(at.x, at.y, at.z, 1.0)
+			RenderingServer.global_shader_parameter_set(COMBAT_APERTURES[i], value)
+	positions.append_array(combat)
 	if world.graphics.ultra != last_ultra:
 		last_ultra = world.graphics.ultra
 		for source: BaseMaterial3D in material_variants:

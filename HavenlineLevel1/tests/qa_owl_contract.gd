@@ -1,6 +1,6 @@
 extends "res://tests/field_route.gd"
-## A separate meat contract survives the same filesystem restart as a paid
-## survivor. The archived pre-roost slot contains a rescued, working forester.
+## Archived partial and owned owl receipts survive a cold load. The former
+## purchase site cannot take remaining tender.
 const Session=preload("res://tests/lifecycle_test_profile.gd")
 const Save=preload("res://field_save.gd")
 const Crew=preload("res://field_crew.gd")
@@ -55,32 +55,26 @@ func run()->void:
    for i in inv.costs.center_hearth.wood:
     inv.collect("contract-hearth-%s"%i,"wood");inv.payment("center_hearth","wood",false)
    field._finish_purchase("center_hearth");field._apply_hearth(true,false)
-   for i in 3:inv.collect("contract-meat-%s"%i,"meat")
-   field.carry.sync(true)
-   field.actor.position=field.gates[0].position-Vector3(0,0,1.5)
-   for point in [field.gates[0].position+Vector3(0,0,2.3),Crew.ROOST_AT]:
-    for i in 330:
-     if move_to([point.x,point.z],.32):break
-     await physics_frame
-   steer(Vector2.ZERO)
-   for i in 65:await physics_frame
-   check("walked_through_south_gate_to_separate_roost",field.actor.position.distance_to(Crew.ROOST_AT)<.6 and not field.field_env.is_inside_camp(field.actor.position))
-   check("partial_tender_left_no_unearned_owl",j.owl_meat==3 and not Crew.owns_owl(j) and works.owl_plot.visible and not field.owl.visible and not j.survivor_paid)
+   # Reproduce a v18 slot with payments made before the purchase was retired.
+   check("archived_partial_receipts",preload("res://tests/qa_workshop_profile.gd").install_owl_receipts(inv,3))
+   check("partial_tender_left_no_unearned_owl",j.owl_meat==3 and not Crew.owns_owl(j) and works.get("owl_plot")==null and not field.owl.visible and not j.survivor_paid)
   "reopen":
-   check("three_paid_receipts_reopen",j.owl_meat==3 and Crew.owl_due(j)==3 and not j.survivor_paid)
+   check("three_paid_receipts_reopen",j.owl_meat==3 and not j.survivor_paid)
    for i in 3:inv.collect("contract-extra-%s"%i,"meat")
    field.carry.sync(true)
-   field.actor.position=Crew.ROOST_AT
+   field.actor.position=Vector3(3.15,0,9.75)
    for i in 100:await physics_frame
-   check("only_three_more_meat_spent",inv.carried.meat==0 and j.owl_meat==6)
-   check("paid_owl_independent_of_rescue",Crew.owns_owl(j) and field.owl.visible and not j.survivor_paid and works.plot.visible and not works.owl_plot.visible)
+   check("former_roost_cannot_accept_remaining_meat",inv.carried.meat==3 and j.owl_meat==3 and works.get("owl_plot")==null)
+   check("archived_full_receipts",preload("res://tests/qa_workshop_profile.gd").install_owl_receipts(inv,3))
+   field.owl.advance(.01)
+   check("paid_owl_independent_of_rescue",Crew.owns_owl(j) and field.owl.visible and not j.survivor_paid and works.plot.visible)
   "owned":
    field.owl.advance(.01)
    check("owl_ownership_survives_relaunch",Crew.owns_owl(j) and field.owl.visible and not j.owl_legacy and j.owl_meat==6 and not j.survivor_paid)
   "legacy":
    var original=JSON.parse_string(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/legacy_rescued_worker.json")).payload)
    field.owl.advance(.01)
-   check("genuine_version9_paid_bundle_grandfathered",original.version==9 and original.settlement.survivor_paid and j.owl_legacy and Crew.owns_owl(j) and j.owl_meat==0 and not works.owl_plot.visible and field.owl.visible)
+   check("genuine_version9_paid_bundle_grandfathered",original.version==9 and original.settlement.survivor_paid and j.owl_legacy and Crew.owns_owl(j) and j.owl_meat==0 and works.get("owl_plot")==null and field.owl.visible)
    check("legacy_earnings_unchanged",archived_cash(original)==archived_cash(JSON.parse_string(JSON.stringify(inv.snapshot()))))
  field._persist_world()
  check("all_transactions_persist",not field.persist_blocked)

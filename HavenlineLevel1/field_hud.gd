@@ -78,6 +78,7 @@ var group_rule: = ColorRect.new()
 var objective: = Panel.new()
 var ticket: = ObjectiveTicket.new()
 var tutorial_prompt := Label.new()
+var objective_activity := Label.new()
 var tutorial_skip := Button.new()
 var thumbstick: = MovementStick.new()
 var row: HBoxContainer
@@ -88,11 +89,13 @@ var pulses: = {}
 var health_bar: = ProgressBar.new()
 var health_trail: = ProgressBar.new()
 var level_continue: Button
+var level_continue_offline: Button
 var level_complete_panel: Panel
 var level_complete_compact := false
 var complete_caption: Label
 var complete_teaser: Label
 var complete_rewards: Label
+var complete_reward_copy := ""
 var complete_test_label: Label
 var chapter: Label
 const GOODS = {"cash": 8, "planks": 9, "blocks": 10, "meals": 11}
@@ -156,6 +159,7 @@ func apply_aurora(mode: String) -> void :
 	for label in [chapter_detail, objective_caption]:
 		label.add_theme_color_override("font_color", aurora.muted)
 	tutorial_prompt.add_theme_color_override("font_color", aurora.ink)
+	objective_activity.add_theme_color_override("font_color", aurora.ink)
 	Aurora.button(tutorial_skip, aurora)
 	accent.color = aurora.accent
 	group_rule.color = aurora.edge
@@ -239,7 +243,7 @@ func _scale_display_font(control: Control) -> void:
 	control.set_meta(&"display_scaled_points", scaled)
 	if current != scaled:
 		control.add_theme_font_size_override("font_size", scaled)
-		if control in [chapter, chapter_detail, level_continue]: reflow.call_deferred()
+		if control in [chapter, chapter_detail, level_continue, level_continue_offline]: reflow.call_deferred()
 
 func _process(delta: float) -> void:
 	if not OS.has_feature("mobile"): return
@@ -362,10 +366,11 @@ func _place_event_caption() -> void :
 		var panel: Rect2 = camp_dock.sheet.get_rect()
 		if Rect2(spot, event_caption.size).intersects(panel):
 			spot.y = maxf(safe.position.y, panel.position.y - event_caption.size.y - 10.0)
-	if is_instance_valid(level_continue) and level_continue.visible:
-		var action_rect := level_continue.get_rect()
-		if Rect2(spot, event_caption.size).intersects(action_rect):
-			spot.y = maxf(safe.position.y, action_rect.position.y - event_caption.size.y - 8.0)
+	for action_button in [level_continue, level_continue_offline]:
+		if is_instance_valid(action_button) and action_button.visible:
+			var action_rect: Rect2 = action_button.get_rect()
+			if Rect2(spot, event_caption.size).intersects(action_rect):
+				spot.y = maxf(safe.position.y, action_rect.position.y - event_caption.size.y - 8.0)
 	if counter_objective_relocated and Rect2(spot, event_caption.size).intersects(objective.get_rect()):
 		spot.y = maxf(safe.position.y, objective.position.y - event_caption.size.y - 8.0)
 	event_caption.position = spot
@@ -557,6 +562,11 @@ func _ready() -> void :
 	tutorial_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	objective.add_child(tutorial_prompt)
 	tutorial_prompt.hide()
+	_type(objective_activity, 18, INK)
+	objective_activity.name = "ObjectiveActivity"
+	objective_activity.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	objective.add_child(objective_activity)
+	objective_activity.hide()
 	tutorial_skip.name = "SkipTutorial"
 	tutorial_skip.text = "Skip"
 	tutorial_skip.accessibility_name = "Skip tutorial"
@@ -609,6 +619,11 @@ func _ready() -> void :
 	level_continue.text = "Continue to Level 2"
 	_action(level_continue, Color("#94551e"), AMBER, Color("#fff0cd"))
 	level_continue.hide()
+	level_continue_offline = _button()
+	level_continue_offline.name = "ContinueOffline"
+	level_continue_offline.text = "Continue offline"
+	_action(level_continue_offline, Color("#94551e"), AMBER, Color("#fff0cd"))
+	level_continue_offline.hide()
 	level_complete_panel = Panel.new()
 	level_complete_panel.name = "LevelCompleteVessel"
 	level_complete_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -630,13 +645,15 @@ func _complete_line(id: String, points: int) -> Label:
 	line.reparent(level_complete_panel, false)
 	return line
 
-func present_level_complete(status: String, items: String, test_label: String, action: String, enabled: bool, teaser := "") -> void:
-	if complete_teaser.text == teaser and complete_caption.text == status and complete_rewards.text == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled:
+func present_level_complete(status: String, items: String, test_label: String, action: String, enabled: bool, teaser := "", allow_offline := false) -> void:
+	if complete_teaser.text == teaser and complete_caption.text == status and complete_reward_copy == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled and level_continue_offline.visible == allow_offline:
 		return
 	complete_caption.text = status
 	complete_teaser.text = teaser
 	complete_teaser.visible = not teaser.is_empty()
+	complete_reward_copy = items
 	complete_rewards.text = items
+	complete_rewards.accessibility_name = items
 	complete_test_label.text = test_label
 	complete_caption.visible = not status.is_empty()
 	complete_rewards.visible = not items.is_empty()
@@ -644,6 +661,7 @@ func present_level_complete(status: String, items: String, test_label: String, a
 	level_complete_panel.visible = not (status.is_empty() and items.is_empty() and test_label.is_empty())
 	level_continue.visible = not action.is_empty()
 	level_continue.disabled = not enabled
+	level_continue_offline.visible = allow_offline
 	if not action.is_empty(): level_continue.text = action
 	reflow()
 
@@ -660,33 +678,85 @@ func _place_level_complete(safe: Rect2) -> void:
 	level_continue.position = Vector2(
 		pane.get_center().x - level_continue.size.x * 0.5,
 		maxf(pane.position.y, button_bottom - level_continue.size.y))
-	if not level_complete_panel.visible: return
+	if level_continue_offline.visible:
+		var offline_font := level_continue_offline.get_theme_font("font")
+		var offline_width := offline_font.get_string_size(level_continue_offline.text, HORIZONTAL_ALIGNMENT_LEFT, -1, level_continue_offline.get_theme_font_size("font_size")).x + 24.0
+		level_continue_offline.size = Vector2(minf(pane.size.x, maxf(touch, offline_width)), level_continue.size.y)
+		level_continue_offline.position = Vector2(pane.get_center().x - level_continue_offline.size.x * 0.5, level_continue.position.y - level_continue_offline.size.y - 8.0)
+		if level_continue.size.x + level_continue_offline.size.x + 8.0 <= pane.size.x:
+			level_continue.position.x = pane.position.x
+			level_continue_offline.position = Vector2(pane.end.x - level_continue_offline.size.x, level_continue.position.y)
+	var has_caption := [complete_caption, complete_rewards, complete_teaser, complete_test_label].any(func(label): return label.visible and not label.text.is_empty())
+	level_complete_panel.visible = has_caption
+	if not has_caption: return
+	level_complete_panel.scale = Vector2.ONE
 	var panel_width := minf(382.0, pane.size.x)
-	var offset := 10.0
-	for label: Label in [complete_caption, complete_rewards, complete_teaser, complete_test_label]:
-		if not label.visible: continue
-		label.size.x = panel_width - 24.0
-		var height := label.get_minimum_size().y
-		label.size.y = height
-		label.position = Vector2(12.0, offset)
-		offset += height + 7.0
-	level_complete_panel.size = Vector2(panel_width, maxf(touch, offset + 3.0))
+	complete_rewards.text = complete_reward_copy
+	_measure_completion_caption(panel_width, touch)
 	var panel_x := pane.end.x - panel_width
 	var column := Rect2(panel_x, pane.position.y, panel_width, pane.size.y)
-	var panel_top := pane.position.y
+	var resource_clear := maxf(pane.position.y, counts_area.end.y + 8.0)
+	var panel_top := resource_clear
 	var obstacles := [plate, objective, event_caption]
 	var host = camp_dock.world
-	if host and host.encounters: obstacles.append(host.encounters.raids.sites.notice)
+	if host and host.get("encounters"): obstacles.append(host.encounters.raids.sites.notice)
 	for obstacle in obstacles:
 		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(column):
 			panel_top = maxf(panel_top, obstacle.get_global_rect().end.y + 10.0)
-	level_complete_panel.position = Vector2(panel_x, minf(panel_top, pane.end.y - dock_height - level_complete_panel.size.y - 10.0))
+	var panel_bottom := pane.end.y - dock_height - 10.0
+	if level_continue_offline.visible:
+		panel_bottom = minf(panel_bottom, minf(level_continue.position.y, level_continue_offline.position.y) - 8.0)
+	elif level_continue.visible and pane.size.x < panel_width + level_continue.size.x + 10.0:
+		panel_bottom = minf(panel_bottom, level_continue.position.y - 8.0)
+	var latest_top := panel_bottom - level_complete_panel.size.y
+	if latest_top < resource_clear:
+		if _place_caption_above_fold(safe, touch, obstacles): return
+		level_complete_panel.hide()
+		return
+	level_complete_panel.position = Vector2(panel_x, minf(panel_top, latest_top))
 
 	if level_continue.visible and level_complete_panel.get_rect().grow(8.0).intersects(level_continue.get_rect()):
 		if pane.size.x >= panel_width + level_continue.size.x + 10.0:
 			level_continue.position.x = pane.position.x
 		else:
 			level_continue.position.y = minf(level_complete_panel.get_rect().end.y + 8.0, pane.end.y - dock_height - level_continue.size.y - 10.0)
+
+func _measure_completion_caption(width: float, touch: float) -> void:
+	var offset := 10.0
+	for label: Label in [complete_caption, complete_rewards, complete_teaser, complete_test_label]:
+		if not label.visible: continue
+		label.size.x = width - 24.0
+		var height := label.get_minimum_size().y
+		label.size.y = height
+		label.position = Vector2(12.0, offset)
+		offset += height + 7.0
+	level_complete_panel.size = Vector2(width, maxf(touch, offset + 3.0))
+
+func _place_caption_above_fold(safe: Rect2, touch: float, obstacles: Array) -> bool:
+	var band := _fold_band()
+	if not band.intersects(safe) or band.size.x <= band.size.y: return false
+	var top := maxf(safe.position.y, counts_area.end.y + 8.0)
+	var bottom := floorf(band.position.y) - 4.0
+	# Leave the objective on the left when the lower pane only fits the actions.
+	var left := safe.position.x
+	if objective.visible and objective.position.y < bottom:
+		left = objective.get_rect().end.x + 10.0
+	var width := minf(382.0, safe.end.x - left)
+	if width < 240.0 or bottom <= top: return false
+	complete_rewards.text = complete_reward_copy.replace("\n", " · ")
+	_measure_completion_caption(width, touch)
+	var x := safe.end.x - width
+	var region := Rect2(x, top, width, bottom - top)
+	for obstacle in obstacles:
+		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(region):
+			top = maxf(top, obstacle.get_global_rect().end.y + 8.0)
+	var factor := minf(1.0, (bottom - top) / level_complete_panel.size.y)
+	# At large type, reclaim space from the enlarged caption before hiding it.
+	# The legibility floor is its ordinary 100% size. The controls stay full size.
+	if factor < 1.0 / maxf(1.0, display_metrics.font_scale): return false
+	level_complete_panel.scale = Vector2.ONE * factor
+	level_complete_panel.position = Vector2(safe.end.x - width * factor, top)
+	return true
 
 
 func set_health(amount: int, maximum: int) -> void :
@@ -774,7 +844,7 @@ func set_tutorial_prompt(message: String, announce: bool) -> void:
 	tutorial_skip.visible = tutorial_prompt.visible
 	reflow()
 
-func field_status(counts: Dictionary, message: String) -> void :
+func field_status(counts: Dictionary, message: String, activity := "", offer := "") -> void :
 	var changed: = false
 	for kind: String in numbers:
 		var amount: Label = numbers[kind]
@@ -806,21 +876,21 @@ func field_status(counts: Dictionary, message: String) -> void :
 	if objective_message != message:
 		objective_message = message
 		ticket.set_message(message, objective_icons)
-		var id = Ledger.Progress.TITLES.find_key(ticket.heading)
-		var world = get_parent().get_parent()
-		var fraction: = 0.0
-		if id != null and world.inventory.costs.has(id) and world.inventory.offer_open(id):
-			var total: = 0
-			var paid: = 0
-			for kind in world.inventory.costs[id]:
-				total += int(world.inventory.costs[id][kind])
-				paid += int(world.inventory.paid[id][kind])
-			fraction = float(paid) / maxi(1, total)
+		_objective_copy()
+		prompt.visible = ticket.fallback
+		changed = true
+	var id: Variant = Ledger.Progress.TITLES.find_key(ticket.heading) if offer.is_empty() else offer
+	var world = get_parent().get_parent()
+	var fraction: float = world.inventory.payment_fraction(id) if id is String else 0.0
+	if not is_equal_approx(fraction, payment_track.value):
 		payment_track.value = fraction
 		payment_track.visible = fraction > 0.0
 		payment_track.accessibility_name = "%d percent paid" % roundi(fraction * 100)
-		_objective_copy()
-		prompt.visible = ticket.fallback
+		changed = true
+	if objective_activity.text != activity:
+		objective_activity.text = activity
+		objective_activity.accessibility_name = activity
+		objective_activity.visible = not activity.is_empty()
 		changed = true
 	if changed: reflow()
 
@@ -1070,6 +1140,10 @@ func reflow() -> void :
 		tutorial_skip.position = Vector2(card_width - skip_width, card_height + 4.0)
 		tutorial_skip.size = Vector2(skip_width, row_height)
 		card_height += row_height + 9.0
+	if objective_activity.visible:
+		objective_activity.position = Vector2(19.0, card_height)
+		objective_activity.size = Vector2(card_width - 31.0, objective_activity.get_minimum_size().y)
+		card_height += objective_activity.size.y + 6.0
 	objective.size = Vector2(card_width + 10.0, card_height)
 	objective.position = Vector2(top.x, objective_y)
 	counter_objective_relocated = false

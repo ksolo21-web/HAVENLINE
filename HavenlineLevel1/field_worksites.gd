@@ -6,8 +6,6 @@ const FloorOffer = preload("res://field_offer_floor.gd")
 const PLOT_AT := Vector3(-5.5,0,10.9)
 var world
 var plot
-var owl_plot
-var last_owl_paid := -1
 var active := ""
 var nearer_plot := false
 var manual_machine := ""
@@ -22,26 +20,13 @@ func setup(host) -> void:
 	plot = FloorOffer.new()
 	add_child(plot)
 	plot.install_custom(world.field_env,"survivor_plot",PLOT_AT,"Rescue survivor",["wood"])
-	owl_plot=FloorOffer.new()
-	add_child(owl_plot)
-	owl_plot.install_custom(world.field_env,Crew.OWL_PLOT,Crew.ROOST_AT,"Befriend owl",["meat"])
 	refresh()
 
 func refresh() -> void:
 	var journal: Dictionary = world.inventory.settlement
 	var survivor_due := Crew.survivor_due(journal,world.inventory.survivor_cost)
-	var owl_due := Crew.owl_due(journal)
 	plot.visible = world.camp_active and survivor_due > 0
-	# World 1 campaign pets are Level Cache rewards.
-	var legacy_contract: bool = not world.inventory.campaign or world.inventory.legacy_owl_contract or journal.owl_meat > 0 or journal.owl_legacy
-	owl_plot.visible = world.camp_active and legacy_contract and owl_due > 0
 	plot.title.text = "Hire survivor again" if journal.rescued else "Rescue survivor"
-	owl_plot.title.text = "Befriend another owl" if Crew.ever_owned_owl(journal) and owl_due > 0 else "Befriend owl"
-	var owl_paid:=Crew.OWL_MEAT-owl_due
-	if last_owl_paid!=owl_paid:
-		last_owl_paid=owl_paid
-		world.field_env.show_costs(owl_plot.price,{"meat":Crew.OWL_MEAT-owl_paid})
-		owl_plot.set_fill(float(owl_paid)/Crew.OWL_MEAT)
 	var bill := Crew.survivor_bill(journal,world.inventory.survivor_cost)
 	if last_paid != survivor_due:
 		last_paid = survivor_due
@@ -77,8 +62,6 @@ func _site() -> String:
 	var here: Vector3 = world.actor.global_position
 	if plot.visible and world.Reach.payment_distance(plot,here,world.layout.actor_radius) <= world.Reach.NEAR:
 		return "survivor_plot"
-	if owl_plot.visible and world.Reach.payment_distance(owl_plot,here,world.layout.actor_radius)<=world.Reach.NEAR:
-		return Crew.OWL_PLOT
 	if not world.inventory.complete(world.Progress.SECOND) or not world.field_env.is_inside_camp(here): return ""
 	if not manual_machine.is_empty() and machine_distance(manual_machine,here)<=world.Reach.NEAR:
 		if world.carry.available_to_station(manual_machine)>0 or world.carry.incoming(manual_machine,manual_machine)>0:return manual_machine
@@ -111,17 +94,14 @@ func handoff_distance(at: Vector3) -> float:
 	var kind := _raw(site)
 	if demand(site,kind) <= 0 or (world.carry.available_to_station(kind) == 0 and world.carry.incoming(site,kind) == 0): return INF
 	if site == "survivor_plot": return world.Reach.payment_distance(plot,at,world.layout.actor_radius)
-	if site == Crew.OWL_PLOT: return world.Reach.payment_distance(owl_plot,at,world.layout.actor_radius)
 	var rect: Rect2 = world.lakeshore._footprint(0.) if site == "meat" else world.processors._rect(site,0.)
 	return world.Reach.distance_to_rect(Vector2(at.x,at.z),rect)
 
 func _raw(site: String) -> String:
-	if site == Crew.OWL_PLOT:return "meat"
 	return "wood" if site == "survivor_plot" else site
 
 func _goal(site: String) -> Vector3:
 	if site == "survivor_plot": return plot.global_position + Vector3.UP*.12
-	if site == Crew.OWL_PLOT: return owl_plot.global_position + Vector3.UP*.12
 	if site == "meat": return world.lakeshore.cooker_input.global_position
 	return world.processors.input_position(site)
 
@@ -133,7 +113,6 @@ func demand(site: String, kind: String) -> int:
 	if kind != _raw(site) or not world.settlement_loop.can_transact() or site != _site(): return 0
 	var journal: Dictionary = world.inventory.settlement
 	if site == "survivor_plot": return Crew.survivor_due(journal,world.inventory.survivor_cost)
-	if site == Crew.OWL_PLOT:return Crew.owl_due(journal)
 	if world.encounters.is_machine_down(kind): return 0
 	return world.settlement_loop.Rules.HOPPER_CAPACITY - int(journal.hoppers[kind]) - int(journal.line_load[kind])
 
@@ -165,16 +144,11 @@ func receive(site: String, kind: String, amount: int) -> bool:
 	if site == "survivor_plot":
 		Crew.fund_survivor(journal,amount,world.inventory.survivor_cost)
 		if Crew.survivor_due(journal,world.inventory.survivor_cost)==0: cue="purchase"
-	elif site == Crew.OWL_PLOT:
-		Crew.fund_owl(journal,amount)
-		cue="purchase" if Crew.owns_owl(journal) else cue
 	else:
 		journal.hoppers[kind] += amount
 	var target := _goal(site)
 	var saved: bool = world.settlement_loop.commit_receipt(cue,target)
 	if saved:
 		world.present_character_contact(&"build" if cue == "purchase" else &"deposit", target)
-	if saved and site == Crew.OWL_PLOT and Crew.owns_owl(journal):
-		world._event("owl_equip",target)
 	refresh()
 	return saved

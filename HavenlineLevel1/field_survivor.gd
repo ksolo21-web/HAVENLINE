@@ -2,6 +2,7 @@ extends Node3D
 
 const Human = preload("res://field_human.gd")
 const Crew = preload("res://field_crew.gd")
+const Progress = preload("res://field_progression.gd")
 const Wildlife = preload("res://field_wildlife.gd")
 const RESCUE_OFFSET := Vector3(-5.10, 0, 2.60)
 const PINE_OFFSET := Vector2(-3.60, 1.80)
@@ -1283,6 +1284,8 @@ func _advance_tasks(dt: float) -> void:
 func _begin_swing() -> void:
 	var aim := _work_face(tree,actor.global_position,false)
 	if not aim.is_finite():
+		failed_swings += 1
+		if _reposition_for_swing(): return
 		_defer_source(tree)
 		_go_home_bulk()
 		return
@@ -1327,7 +1330,7 @@ func _step_swing(dt: float) -> void:
 		if not contact.is_empty():
 			var hit: Vector3 = contact.position
 			world.tree_input_sequence=maxi(world.tree_input_sequence,tree.last_sequence)+1
-			swing_landed = tree.strike(tree.TREE_ID,world.tree_input_sequence,actor.global_position,actor.global_basis.z,contact.direction,hit,true)
+			swing_landed = tree.strike(tree.TREE_ID,world.tree_input_sequence,actor.global_position,actor.global_basis.z,contact.direction,hit,true,Progress.axe_strike_strength(Progress.AXE_LADDER_START))
 			if swing_landed:
 				contacts+=1
 				contact_position=hit
@@ -1339,7 +1342,8 @@ func _step_swing(dt: float) -> void:
 	if swing_time >= Human.CHOP_SECONDS:
 		actor.work_strike_point=Vector3.INF
 		failed_swings=0 if swing_landed else failed_swings+1
-		if failed_swings>=2:
+		if failed_swings > 0 and _reposition_for_swing(): return
+		if failed_swings >= 3:
 			_defer_source(tree)
 			_go_home_bulk()
 			return
@@ -1349,6 +1353,23 @@ func _step_swing(dt: float) -> void:
 			previous_tree=String(tree.get_meta("field_source_id"))
 			waiting=0.0
 			phase="falling"
+
+func _reposition_for_swing() -> bool:
+	if failed_swings >= 3 or not _working_tree(): return false
+	var from := actor.global_position
+	var radial: Vector3 = (from - tree.global_position).slide(Vector3.UP).normalized()
+	if radial.is_zero_approx(): radial = -actor.global_basis.z
+	var direction := 1.0 if failed_swings == 1 else -1.0
+	for angle: float in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
+		var stance: Vector3 = tree.global_position + radial.rotated(Vector3.UP, angle * direction) * (0.72 if core_motion else 0.936)
+		if not _in_work_area(stance) or not _work_face(tree, stance, false).is_finite(): continue
+		var path := _outdoor_path(from, stance)
+		if path.is_empty(): continue
+		route = path
+		actor.work_strike_point = Vector3.INF
+		phase = "to_tree"
+		return true
+	return false
 
 func _nearest_new_bundle() -> String:
 	var selected := ""

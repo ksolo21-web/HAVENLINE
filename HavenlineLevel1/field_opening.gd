@@ -718,7 +718,8 @@ func _step_gather_stroke(dt: float) -> void:
 
 func _land_gather_stroke(body: Node3D) -> Vector3:
 	var at := _gather_surface(body)
-	if not at.is_finite() or not _verified_resource_contact(body, actor.global_position, at):
+	var strength := Progress.axe_strike_strength(inventory.equipped_axes())
+	if not at.is_finite() or not _verified_resource_contact(body, actor.global_position, at, strength):
 		return Vector3.INF
 	# Retain the accepted point and travel used by the source's chip and
 	# recoil effects, just as the orbit path does for a swept contact.
@@ -748,6 +749,8 @@ func accept_contact(body: Node3D) -> bool:
 	if surfaces.has(body) and character_kit.hit_geometry == surfaces[body][0] and character_kit.hit_position.is_finite():
 		impact = character_kit.hit_position
 	var landed: = false
+	var axes: int = inventory.equipped_axes()
+	var strength := Progress.axe_strike_strength(axes)
 	if body in trees:
 		tree_input_sequence += 1
 		var geometry: MeshInstance3D = surfaces[body][0]
@@ -755,10 +758,12 @@ func accept_contact(body: Node3D) -> bool:
 		var travel: Vector3 = character_kit.hit_travel if matched else Vector3.ZERO
 		var at: Vector3 = character_kit.hit_position if matched else Vector3.INF
 		character_kit.hit_geometry = null
-		landed = body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, body.global_position - actor.global_position, travel, at, matched)
-	elif body in rocks and body != resource_rock:
+		landed = body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, body.global_position - actor.global_position, travel, at, matched, strength)
+	elif body in rocks:
 		rock_input_sequence += 1
-		landed = body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.position, body.position - actor.position, character_kit.hit_geometry == surfaces[body][0])
+		landed = body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.global_position, body.global_position - actor.global_position, character_kit.hit_geometry == surfaces[body][0], strength)
+	elif body is FieldEnemy:
+		landed = body.take_swirl_hit(character_kit.turn_id, Progress.axe_hit_damage(axes))
 	else:
 		landed = super (body)
 	if not landed:
@@ -1528,6 +1533,11 @@ func _finish_purchase(id: String, player_contact: = false) -> void :
 			snow_truck.restore_scene()
 		elif id.begins_with("storage_"):
 			depot.pause_purchase(actor.position, anchor)
+			if inventory.offer_open(Progress.SECOND):
+				var expansion: Node3D = carry.receivers[Progress.SECOND]
+				if Reach.payment_distance(expansion, actor.global_position, layout.actor_radius) <= Reach.NEAR:
+					# Opening a nearby offer must not turn the same stop into a second purchase.
+					exit_required[Progress.SECOND] = true
 		elif id == UPGRADE_OFFER or id in Progress.ADDITIONAL_AXES:
 			character_kit.set_count(inventory.equipped_axes())
 			_upgrade_sparks()
@@ -1905,11 +1915,14 @@ func _sync_reach_footprints() -> void :
 func _refresh_hud_field(danger: bool) -> void :
 	opening_hud.set_health(player_hp, MAX_HP)
 	var hint: = ""
+	var activity := ""
+	var offer := ""
 	opening_hud.set_save_error(persist_error if persist_blocked else "")
 	if playground_reset_time > 0.0: hint = Progress.PLAYGROUND_RESET_NOTICE
 	elif reset_time > 0: hint = "Returning to camp…" if camp_active else "Returning to the hearth plot…"
 	else:
 		if not next_project.is_empty():
+			offer = next_project
 			hint = build_hint(next_project)
 		else:
 			hint = "All camp purchases complete."
@@ -1917,46 +1930,49 @@ func _refresh_hud_field(danger: bool) -> void :
 			if id in Progress.STORAGE or not inventory.offer_open(id): continue
 			var anchor: Node3D = carry.receivers.get(id)
 			if is_instance_valid(anchor) and anchor.is_visible_in_tree() and Reach.plot_distance(anchor, actor.position) <= Reach.NEAR:
+				offer = id
 				hint = build_hint(id)
 		if depot.apron.visible and (depot.at_apron(actor.position) or depot.at_loading_area(actor.position) or (depot.upgrade_mark.visible and depot.on_upgrade_side(actor.position))): hint = depot.hint()
 	if settlement_loop and not persist_blocked and reset_time <= 0:
 		hint = settlement_loop.hint(hint, false)
-		var focus: = context.feedback(self)
-		if not focus.is_empty(): hint = focus
+		activity = context.feedback(self)
 		if not danger and settlement_loop.exchange and depot.at_loading_area(actor.global_position):
 			var receipt: String = settlement_loop.exchange.storage_receipt()
-			if not receipt.is_empty(): hint = receipt
+			if not receipt.is_empty(): activity = receipt
 			var raw_receipt: String = depot.delivery_feedback()
-			if not raw_receipt.is_empty(): hint = raw_receipt
+			if not raw_receipt.is_empty(): activity = raw_receipt
 		var oil_hint: String = depot.refinery_hint(actor.global_position)
-		if not danger and focus.is_empty() and not oil_hint.is_empty(): hint = oil_hint
+		if not danger and activity.is_empty() and not oil_hint.is_empty(): activity = oil_hint
 		var special: String = roster_action.feedback()
-		if not special.is_empty(): hint = special
+		if not special.is_empty(): activity = special
 		if not camp_active and inventory.world_transform.perimeter_stage() == 1:
 			hint = "Raising the hearth…"
+		if is_instance_valid(tutorial) and tutorial.is_inside_tree():
+			tutorial.planned_hint = hint
+			tutorial.refresh()
+			hint = tutorial.objective_message(hint)
+			if not tutorial.active_step.is_empty(): offer = tutorial.active_step
 	if persist_blocked and not opening_hud.objective_message.is_empty():
 		hint = opening_hud.objective_message
 	var attacking: = danger and enemies.any( func(wolf):
 		return is_instance_valid(wolf) and wolf.hp > 0 and wolf.aim_role == "player" and wolf.state in ["windup", "lunge"])
 	opening_hud.set_threat(danger and not persist_blocked and reset_time <= 0, attacking)
-	var notice: = str(inventory.carried.values()) + hint
+	if not inventory.costs.has(offer) or not hint.begins_with(Progress.offer_title(offer)): offer = ""
+	var carried: Dictionary = carry.carried_raw()
+	var notice := str([carried.values(), hint, activity, offer])
 	if notice == last_notice: return
 	last_notice = notice
-	opening_hud.field_status(inventory.carried, hint)
+	opening_hud.field_status(carried, hint, activity if activity != hint else "", offer)
 
-func build_hint(id: String) -> String:
-	var title: String = Progress.TITLES.get(id, Progress.Levels.offer_definition(id).get("title","Camp works"))
-	if id == CampCatalog.PLOT_RECEIPTS[2] and inventory.quarry_requires_east_wing():
-		title = "East wing · Unlocks the quarry drill"
+func build_hint(id: String, anchor: Node3D = null) -> String:
+	var title := Progress.offer_title(id)
 	if id in [Progress.GARAGE, Progress.TRUCK] and not snow_truck.initialized:
 		return "Snow vehicle assets are being prepared."
 	if id == Progress.GARAGE and not snow_truck.can_build(): return "Clear the garage site in Camp Layout."
-	var due: = inventory.remaining(id)
-	if id in inventory.Transform.OFFERS and inventory.offer_open(id):
-		var offer: = inventory.world_transform.preview(id, inventory.paid[id], inventory.build_order)
-		due = offer.shortfalls
-	var price: = Progress.price_text(due)
-	var target: Node3D = carry.receivers[id]
+	var price := Progress.price_text(inventory.remaining(id))
+	if price.is_empty(): return title
+	var target: Node3D = anchor if is_instance_valid(anchor) else carry.receivers.get(id)
+	if not is_instance_valid(target): return "%s · %s" % [title, price]
 	var range_m: = actor.global_position.distance_to(target.global_position)
 	if range_m < 1.5: return "%s · %s" % [title, price]
 	var screen: = camera.unproject_position(target.global_position) - camera.unproject_position(actor.global_position)

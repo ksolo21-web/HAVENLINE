@@ -142,6 +142,8 @@ func _exit_tree() -> void :
 	RenderingServer.global_shader_parameter_set("field_player_eye", Vector3.ZERO)
 	RenderingServer.global_shader_parameter_set("field_survivor_a", Vector4.ZERO)
 	RenderingServer.global_shader_parameter_set("field_survivor_b", Vector4.ZERO)
+	for aperture: StringName in resource_sightline.COMBAT_APERTURES:
+		RenderingServer.global_shader_parameter_set(aperture, Vector4.ZERO)
 
 func receiver_position(kind: String) -> Vector2:
 	if kind == "upgrade": return UPGRADE
@@ -1153,7 +1155,6 @@ func install_woods() -> void :
 				grove.set_meta("tree_mesh_pose", part.transform)
 				if is_backdrop:
 					configure_backdrop_pine(grove)
-					grove.lod_bias = BACKDROP_LOD_BIAS
 				parent.add_child(grove)
 				if depth_mesh:
 					var depth := PineDepth.add_to(grove, depth_mesh)
@@ -1200,6 +1201,7 @@ func is_backdrop_pine(at: Vector3) -> bool:
 
 func configure_backdrop_pine(part: GeometryInstance3D) -> void:
 	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.lod_bias = BACKDROP_LOD_BIAS
 
 
 func flat_label(parent: Node3D, at: Vector3, px: float) -> Label3D:
@@ -1252,7 +1254,7 @@ func show_costs(row: Node3D, due: Dictionary) -> void :
 	for kind in due:
 		var number: = row.get_node_or_null(NodePath(kind)) as Label3D
 		if number:
-			var units: int = int(due[kind]) if Progress.Kinds.form(kind) in ["piece", "unit"] else Progress.units(due[kind])
+			var units := Progress.price_units(kind, int(due[kind]))
 			number.text = str(units) if preload("res://field_hud.gd").MATERIAL_ICONS.has(kind) or kind in ["planks", "blocks"] else "%d %s" % [units, Progress.Kinds.label(kind).to_lower()]
 	PlotCostLabel.reflow(row)
 

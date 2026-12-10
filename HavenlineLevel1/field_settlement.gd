@@ -333,7 +333,7 @@ static func legacy_ready_to_continue(state: Dictionary, paid_order: Array) -> bo
 # Previous trials could already have reached Level 2 with the original eight
 # purchases. Preserve that earned level when those saves reopen.
 static func _original_receipts(state: Dictionary, paid_order: Array) -> bool:
-	return state.rescued and state.worker_deliveries > 0 and state.served > 0 and state.processed_wood > 0 and state.processed_stone > 0 and state.owl_hits > 0 and ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","watchtower","orbit_upgrade"].all(func(id): return id in paid_order)
+	return state.rescued and state.worker_deliveries > 0 and state.served > 0 and state.processed_wood > 0 and state.processed_stone > 0 and ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","watchtower","orbit_upgrade"].all(func(id): return id in paid_order)
 
 
 static func valid_second_crew(crew: Variant, paid: Array, credits: Dictionary, first_receipts: Array) -> bool:

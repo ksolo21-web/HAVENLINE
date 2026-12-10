@@ -216,6 +216,10 @@ func toggle(key: String) -> void :
 
 func _entry(label: String, id: String) -> Array: return [label, id]
 
+func offer_copy(id: String) -> String:
+	var price := P.price_text(world.inventory.remaining(id))
+	return P.offer_title(id) if price.is_empty() else P.offer_title(id) + "  ·  " + price
+
 func _plot_options(list: Array) -> void:
 	for plot: Dictionary in world.plot_purchase.offers():
 		var label: String = world.plot_purchase.Plots.title(plot.offer_id)
@@ -227,8 +231,9 @@ func _raw_balance_lines(book, balances: Dictionary, width: = INF) -> PackedStrin
 	var counts: = PackedStringArray()
 	var point_size: = subtitle.get_theme_font_size("font_size")
 	for kind: String in book.KINDS:
-		if kind not in book.ORIGINAL_KINDS and int(balances[kind]) == 0: continue
-		var entry: = "%d %s" % [book.display_units(kind, balances[kind]), str(book.TITLES[kind]).to_lower()]
+		var amount := int(balances.get(kind, 0))
+		if kind not in book.ORIGINAL_KINDS and amount == 0: continue
+		var entry: = "%d %s" % [book.display_units(kind, amount), str(book.TITLES[kind]).to_lower()]
 		var row: = "   ·   ".join(counts) + "   ·   " + entry
 		if not counts.is_empty() and (counts.size() == 3 or TYPE.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, point_size).x > width):
 			lines.append("   ·   ".join(counts))
@@ -247,10 +252,15 @@ func refresh() -> void :
 		"Pack":
 			title.text = "Carried resources"
 			var available_width: = minf(465.0, hud._safe_rect().size.x - 8.0) - 40.0
-			var lines: = _raw_balance_lines(book, book.carried, available_width)
+			var lines: = _raw_balance_lines(book, world.carry.carried_raw(), available_width)
 			var hand: Dictionary = book.hand_goods()
 			lines.append("%d planks   ·   %d blocks" % [hand.planks, hand.blocks])
 			lines.append("%d cooked meat   ·   $%d" % [hand.meal, hand.money])
+			lines.append("Axe damage %d" % P.axe_hit_damage(book.equipped_axes()))
+			var truck: Dictionary = world.snow_truck.visible_cargo()
+			if not truck.is_empty():
+				lines.append("Truck cargo")
+				lines.append_array(_raw_balance_lines(book, truck, available_width))
 			var compass = hud.get_node_or_null("HomeCompass")
 			if compass and compass.can_offer_cargo_choice(): lines.append(compass.CARGO_CHOICE)
 			description = "\n".join(lines)
@@ -291,7 +301,7 @@ func refresh() -> void :
 			if book.complete(P.SECOND):
 				list.append(_entry("Workshops", "workshops"))
 				for id in [P.GARAGE, P.TRUCK]:
-					if book.offer_open(id): list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+					if book.offer_open(id): list.append(_entry(offer_copy(id), id))
 			if not world.player_wardrobe.CHARACTERS.is_empty():
 				list.append(_entry("Choose character", "character_open"))
 		"Gems":
@@ -314,7 +324,7 @@ func refresh() -> void :
 				if book.is_machine_owned(raw): list.append(_entry(WORKSHOPS[raw][0], "workshop:" + raw))
 				elif book.offer_open(P.MACHINES[raw]):
 					var id: String = P.MACHINES[raw]
-					list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+					list.append(_entry(offer_copy(id), id))
 		"Workshop":
 			var names: Array = WORKSHOPS[workshop_kind]
 			title.text = names[0]
@@ -375,33 +385,28 @@ func refresh() -> void :
 			else:
 				description = "Found the camp to open the rescue plot."
 				list.append(_entry("Find the hearth plot", "home"))
-			if world.camp_active:
-				if Crew.owns_owl(journal):
-					description += "\nOwl companion · " + str(journal.owl_hits) + " hits"
-				else:
-					list.append(_entry("Owl roost  ·  %d meat" % P.units(Crew.owl_due(journal)), Crew.OWL_PLOT))
+			if world.camp_active and Crew.owns_owl(journal):
+				description += "\nOwl companion · " + str(journal.owl_hits) + " hits"
 		"Build":
 			title.text = "Build"
 			description = ""
 			for id: String in [P.GARAGE, P.TRUCK]:
 				if book.offer_open(id):
-					list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+					list.append(_entry(offer_copy(id), id))
 			if not list.is_empty(): description = "Stand by the vehicle plot to pay from your pack or storehouse."
 			for id: String in book.costs:
 				if not book.offer_open(id): continue
 				if id in P.STORAGE and id != P.next_storage(book): continue
 				if id in P.LINES or id in P.ADDITIONAL_AXES or id in [P.GARAGE, P.TRUCK]: continue
-				list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+				list.append(_entry(offer_copy(id), id))
 				if list.size() >= 3: break
 			if world.camp_active and not journal.survivor_paid and list.size() < 3:
 				list.append(_entry("Rescue survivor  ·  " + str(P.units(maxi(0, int(book.survivor_cost) - int(journal.survivor_wood)))) + " wood", "rescue"))
-			if world.camp_active and not Crew.owns_owl(journal) and list.size() < 3:
-				list.append(_entry("Owl roost  ·  %d meat" % P.units(Crew.owl_due(journal)), Crew.OWL_PLOT))
 			var inside: bool = world.camp_active and world.field_env.is_inside_camp(world.actor.global_position)
 			if inside:
 				for id: String in P.ADDITIONAL_AXES:
 					if book.offer_open(id):
-						list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+						list.append(_entry(offer_copy(id), id))
 				for line: String in P.LINES:
 					if book.offer_open(line): list.append(_entry(P.TITLES[line] + "  ·  " + P.price_text(book.remaining(line)), line))
 			if world.camp_active: list.append(_entry("Move equipment", "move"))
@@ -575,13 +580,13 @@ func choose(id: String) -> void :
 		var automation = world.settlement_loop.conveyors.menu
 		if automation.selected != id: automation.select(id)
 	var update_orbit_plot: = id in P.ADDITIONAL_AXES or tracking in P.ADDITIONAL_AXES
-	tracking = id
-	if update_orbit_plot: world._refresh_field()
-	tracking_name = {"home": "Camp", "depot": "Storehouse", "worker": "Survivor", "rescue": "Rescue plot", "fish_rack": "Fishing rack", "fish_crate": "Catch crate", Crew.OWL_PLOT: "Owl roost"}.get(id, P.TITLES.get(id, "Camp"))
+	tracking_name = {"home": "Camp", "depot": "Storehouse", "worker": "Survivor", "rescue": "Rescue plot", "fish_rack": "Fishing rack", "fish_crate": "Catch crate"}.get(id, P.TITLES.get(id, "Camp"))
 	if id.begins_with("machine_"):
 		var raw: = id.get_slice(":", 1)
 		tracking_name = WORKSHOPS[raw][0] + (" input" if id.begins_with("machine_input:") else " output")
 	if not world.camp_active and id == "home": tracking_name = "Camp plot"
+	tracking = id
+	if update_orbit_plot: world._refresh_field()
 	if world.has_method("_refresh_hud_field"): world._refresh_hud_field(false)
 
 func tracked_point() -> Vector3:
@@ -600,11 +605,6 @@ func tracked_point() -> Vector3:
 		"depot": return world.depot.apron.global_position
 		"worker": return world.survivor.actor.global_position
 		"rescue": return world.settlement_loop.works.plot.global_position
-		Crew.OWL_PLOT:
-			if Crew.owns_owl(world.inventory.settlement):
-				tracking = ""
-				return Vector3.INF
-			return world.settlement_loop.works.owl_plot.global_position
 	if not world.inventory.offer_open(tracking):
 		tracking = ""
 		return Vector3.INF

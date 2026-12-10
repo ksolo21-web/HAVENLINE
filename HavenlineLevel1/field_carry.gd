@@ -437,15 +437,22 @@ func _place(position_id: String, kind: String, n: int) -> Vector3:
 	if position_id.begins_with("work:"): return worksite_goal.call(position_id.trim_prefix("work:"))
 	return (receivers[position_id] as Node3D).global_position + Vector3.UP * 0.1
 
+func carried_raw() -> Dictionary:
+	var counts := inventory.carried.duplicate()
+	# Pickups enter the ledger before the visual arrives. Departures leave
+	# the visible pack at launch, with the debit committed when they land.
+	for flight in flights:
+		if flight.from == HAND and counts.has(flight.kind):
+			counts[flight.kind] = maxi(0, int(counts[flight.kind]) - int(flight.units))
+	return counts
+
 func sync(_animate: = false) -> void :
 	if not inventory or not rack:
 		return
 	var loaded: = false
 	var seated: = {}
-	var counts: = {}
+	var counts := carried_raw()
 	for kind: String in Inventory.KINDS:
-		counts[kind] = _available(kind, HAND) + _outstanding(kind, HAND, false)
-
 		if counts[kind] > 0 and not measured.has(kind):
 			var unit: = _piece(kind)
 			if unit:

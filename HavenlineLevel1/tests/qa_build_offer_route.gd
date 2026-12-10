@@ -175,6 +175,9 @@ func purchase(id: String, should_finish := true) -> void:
  var reached:bool
  if id in field.Progress.MACHINES.values():
   reached=await walk_machine_plot(id)
+ elif id == "expansion_2" and field.field_env.is_inside_camp(point_for(id)):
+  var goal := point_for(id)
+  reached=await walk_capsule_legs(goal, capsule_path(goal))
  elif id == "orbit_upgrade":
   reached=await touch_plot(point_for(id), .42, field.carry.receivers[id])
  else:
@@ -261,7 +264,8 @@ func finish_build() -> void:
  await touch_plot(upgrade_departure())
  await purchase("storage_meat")
  verify("Completed advanced house retires its upgrade floor",not field.depot.upgrade_mark.is_visible_in_tree() and inv.stored.meat>=0)
- await touch_plot(Vector3(-1.86,0,-1.18))
+ if not field.field_env.is_inside_camp(point_for("expansion_2")):
+  await touch_plot(Vector3(-1.86,0,-1.18))
  for id in BUILD_ORDER.slice(5):
   verify_marker(id)
   await purchase(id)

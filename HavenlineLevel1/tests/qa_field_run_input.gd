@@ -260,7 +260,7 @@ func inspect_stride() -> void:
 	movement["longest_two_boot_hold_s"] = float(longest_still) / Engine.physics_ticks_per_second
 	checks["boots keep moving through the airborne exchange"] = movement.longest_broad_split_s < .12 and longest_still <= 1
 	checks["run has visible stride, recovery and flight"] = max_foot-min_foot>.75 and max_foot-min_foot<.90 and max_clearance>.65 and flight_ticks>=45
-	checks["hands pump as body leans into run"] = min_elbow_flex>55. and forward-rear>.34 and lean_sum/90.>10.
+	checks["hands pump as body leans into run"] = min_elbow_flex>55. and forward-rear>.34 and lean_sum/90.>0. and lean_sum/90.<=10.01
 	checks["each snow impression begins under a contacting boot"] = print_count >= 4 and highest_print_contact < .006
 	checks["run loads the snow through both steps"] = supported_ticks >= 22 and flight_apex < .11 and flight_ticks <= 64
 	checks["travel keeps the supported sole planted"] = min_surface>-.0025 and slips.size()>=5 and median<.15

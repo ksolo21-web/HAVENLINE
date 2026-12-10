@@ -155,9 +155,17 @@ Expected first job in practice: the rescue point `RESCUE (-5.10, 0, 9.90)` (:6) 
   - It returns **10** whenever `legacy_full_orbit` is true (:256).
   - That flag is set for any save older than v15 that had `orbit_upgrade` paid (:581, :587).
 - Debug path: `KEY_U` toggles 1↔10 (L1/orbit_opening.gd:125-126, `set_upgraded` → `MAX_TOOLS`, FB/weapon_orbit.gd:110-111).
-- What an axe does: an axe is **not** damage. Each tool is a spoke on the orbit. A target takes **at most 1 hit per lap** (`hit_this_turn`, L1/orbit_opening.gd:234-241; FB/weapon_orbit.gd:305-309), and each hit is 1 damage or 1 strike (L1/field_enemy.gd:257; L1/orbit_opening.gd:189).
+- Each tool is a spoke on the orbit. A target takes **at most 1 hit per lap** (`hit_this_turn`, L1/orbit_opening.gd:234-241; FB/weapon_orbit.gd:305-309). Kaleb's 2026-12-09 phone playtest changed the original one-damage rule. The player now deals the damage and strike strength below on each contact. The original lap timings and price history remain in the ladder below.
   - More axes speed up the lap: `PERIOD .89` s at 1 tool, down to `MAX_TOOLS_PERIOD .60` s at `MAX_TOOLS 10` (FB/weapon_orbit.gd:10-12, :113-122).
   - More axes also cover more of the circle, so the first hit lands sooner and several targets get hit per lap.
+
+| Equipped axes | Enemy damage per hit | Tree or rock strikes per contact |
+|---:|---:|---:|
+| 1 | 1 | 1 |
+| 3 | 2 | 1 |
+| 5 | 3 | 2 |
+| 7 | 4 | 2 |
+| 9 | 5 | 3 |
 
 ### FINAL ladder (decided 2026-11-30 08:50 ET; prices are **PROPOSED**)
 
@@ -221,7 +229,7 @@ The fixture is now a current `SAVE_VERSION` 17 snapshot with `orbit_upgrade` and
 
 ### Trees and rocks: see U1
 - Tree HP: 3 strikes (CO/resource_tree.gd:102,110). Rock HP: 3 strikes (CO/resource_rock.gd:87,90).
-- The truck does 3, so it fells or breaks in one contact. Characters do 1 strike per lap.
+- The truck does 3, so it fells or breaks in one contact. The player reaches that strike strength with nine axes.
 - **Acceptance test:**
   - Drive at ≥6 m/s across 5 trees and 3 rocks, outside camp, hitting them dead-centre and at the ±1.0 m chassis corners. Every target is felled or broken on its first contact.
   - The truck's speed never drops below 80 % of its entry speed in the 0.5 s after contact.
@@ -233,15 +241,14 @@ The truck **can** hit enemies: wolves and bosses through `truck_contact` → `re
 
 | Damage source | Tree (3 strikes) | Rock (3 strikes) | Wolf (3 HP) | Boss (8 HP) | Repeat rate on one target | Citation |
 |---|---|---|---|---|---|---|
-| Player, orbit axe or pickaxe (any count, 1–9) | 1 strike, so 3 hits | 1, so 3 hits | 1, so 3 hits | 1, so 8 hits | at most 1 per lap per target (0.89 s → 0.623 s lap). Trees and rocks also have a 0.32 s cooldown | L1/orbit_opening.gd:184-189, :234-241; L1/field_enemy.gd:252-257; CO/resource_tree.gd:11; CO/resource_rock.gd:9 |
+| Player axe or pickaxe (1–9 axes) | 1–3 strikes | 1–3 strikes | 1–5 damage, capped by remaining HP | 1–5 damage | Orbit contacts stay at most once per lap per target (0.89 s to 0.623 s). Handheld tools still require a valid contact. | `field_progression.gd`, `field_opening.gd` |
 | Roster lead (character 5) resource action | 1 strike | 1 strike | not found in source* | not found in source* | — | CO/field_opening.gd:564-565 |
 | Survivor (swing, mine, defend) | 1 strike | 1 strike | 1 | 1 | per swing | FB/field_survivor.gd:1045, :1552, :732 |
 | Owl | — | — | 1 | 1 | per contact | CO/field_opening.gd:1349 |
 | *Guard tower (a structure, not a character)* | — | — | 3, so 1 bolt | 3, so 3 bolts | 1.65 s | CU/field_defense_tower.gd:6-8, :104 (FINAL values) |
 | **Truck blades** | **3, felled in 1 contact** | **3, broken in 1 contact** | **6, so 1 hit** | **6, so 2 hits** | 0.28 s; bosses 0.90 s (**PROPOSED**) | CO/field_opening.gd:570-571; CO/field_snow_truck.gd:7, :25 |
 
-- Per hit, the truck does **3×** the best character against trees and rocks, and **6×** against wolves and bosses.
-- The truck's repeat rate is also the fastest. Even against a boss, 6 damage per 0.90 s beats a fully upgraded player's 1 per 0.623 s, which is 6.7 versus 1.6 per second.
+- The blade still deals 6 damage per enemy hit, above the maximum character hit of 5. Its boss cooldown is still 0.90 s.
 - \*`field_roster_action.gd` is preloaded (CO/field_opening.gd:73) but not present on 7b6d3c82. If its enemy damage exceeds 1, Forge must keep `BLADE_DAMAGE` above it. **Rule: `BLADE_DAMAGE` > the maximum character hit damage, always.**
 
 ### Wolves, bosses and stags

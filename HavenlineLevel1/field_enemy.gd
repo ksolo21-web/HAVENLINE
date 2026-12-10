@@ -408,10 +408,10 @@ func contact_mesh() -> MeshInstance3D:
 func can_receive_swirl() -> bool:
 	return active and configured and hp > 0 and is_visible_in_tree() and is_instance_valid(surface)
 
-func take_swirl_hit(turn: int) -> bool:
+func take_swirl_hit(turn: int, amount: int = 1) -> bool:
 	if turn <= last_turn or not can_receive_swirl(): return false
 	last_turn = turn
-	return receive_hit()
+	return receive_hit(amount)
 
 func receive_hit(amount: int = 1, impact: Vector3 = Vector3.ZERO, interrupt_windup: = false) -> bool:
 	if amount <= 0 or not can_receive_swirl(): return false
