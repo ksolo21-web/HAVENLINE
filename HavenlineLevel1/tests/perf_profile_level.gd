@@ -105,6 +105,9 @@ class FrameTrace extends RefCounted:
 			"process_ms":(now-process_start)/1000.,
 			"engine_physics_monitor_ms":Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.,
 			"engine_process_monitor_ms":Performance.get_monitor(Performance.TIME_PROCESS)*1000.,
+			"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+			"camera_x":field.camera.global_position.x, "camera_z":field.camera.global_position.z, "camera_span":field.camera.size,
 			"active_bodies":Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS),
 			"collision_pairs":Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS),
 			"area_overlaps":overlaps, "area_enter_events":area_events,
@@ -215,9 +218,17 @@ func position_for_payment() -> void:
 	payment_before = book.paid[offer][unit]
 	route.carry = field.carry.pickup("perf-" + unit, unit, field.actor.position)
 	# Exercise the ordinary receiver, including its dwell, flight and landing.
+	var receiver_us := 0
+	var carry_us := 0
 	for tick in 95:
+		var start := Time.get_ticks_usec()
 		field._step_receivers()
+		var handed_off := Time.get_ticks_usec()
 		field.carry.advance(STEP)
+		receiver_us += handed_off - start
+		carry_us += Time.get_ticks_usec() - handed_off
+	trace.waits.append({"site":"payment.receiver_95_steps","elapsed_ms":receiver_us / 1000.0})
+	trace.waits.append({"site":"payment.carry_95_steps","elapsed_ms":carry_us / 1000.0})
 	route.payment = book.paid[offer][unit] > payment_before
 
 func settle_harvest_points() -> void:
