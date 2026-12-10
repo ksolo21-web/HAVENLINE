@@ -95,6 +95,7 @@ var level_complete_compact := false
 var complete_caption: Label
 var complete_teaser: Label
 var complete_rewards: Label
+var complete_reward_copy := ""
 var complete_test_label: Label
 var chapter: Label
 const GOODS = {"cash": 8, "planks": 9, "blocks": 10, "meals": 11}
@@ -645,12 +646,14 @@ func _complete_line(id: String, points: int) -> Label:
 	return line
 
 func present_level_complete(status: String, items: String, test_label: String, action: String, enabled: bool, teaser := "", allow_offline := false) -> void:
-	if complete_teaser.text == teaser and complete_caption.text == status and complete_rewards.text == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled and level_continue_offline.visible == allow_offline:
+	if complete_teaser.text == teaser and complete_caption.text == status and complete_reward_copy == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled and level_continue_offline.visible == allow_offline:
 		return
 	complete_caption.text = status
 	complete_teaser.text = teaser
 	complete_teaser.visible = not teaser.is_empty()
+	complete_reward_copy = items
 	complete_rewards.text = items
+	complete_rewards.accessibility_name = items
 	complete_test_label.text = test_label
 	complete_caption.visible = not status.is_empty()
 	complete_rewards.visible = not items.is_empty()
@@ -687,15 +690,8 @@ func _place_level_complete(safe: Rect2) -> void:
 	level_complete_panel.visible = has_caption
 	if not has_caption: return
 	var panel_width := minf(382.0, pane.size.x)
-	var offset := 10.0
-	for label: Label in [complete_caption, complete_rewards, complete_teaser, complete_test_label]:
-		if not label.visible: continue
-		label.size.x = panel_width - 24.0
-		var height := label.get_minimum_size().y
-		label.size.y = height
-		label.position = Vector2(12.0, offset)
-		offset += height + 7.0
-	level_complete_panel.size = Vector2(panel_width, maxf(touch, offset + 3.0))
+	complete_rewards.text = complete_reward_copy
+	_measure_completion_caption(panel_width, touch)
 	var panel_x := pane.end.x - panel_width
 	var column := Rect2(panel_x, pane.position.y, panel_width, pane.size.y)
 	var resource_clear := maxf(pane.position.y, counts_area.end.y + 8.0)
@@ -713,6 +709,7 @@ func _place_level_complete(safe: Rect2) -> void:
 		panel_bottom = minf(panel_bottom, level_continue.position.y - 8.0)
 	var latest_top := panel_bottom - level_complete_panel.size.y
 	if latest_top < resource_clear:
+		if _place_caption_above_fold(safe, touch, obstacles): return
 		level_complete_panel.hide()
 		return
 	level_complete_panel.position = Vector2(panel_x, minf(panel_top, latest_top))
@@ -722,6 +719,39 @@ func _place_level_complete(safe: Rect2) -> void:
 			level_continue.position.x = pane.position.x
 		else:
 			level_continue.position.y = minf(level_complete_panel.get_rect().end.y + 8.0, pane.end.y - dock_height - level_continue.size.y - 10.0)
+
+func _measure_completion_caption(width: float, touch: float) -> void:
+	var offset := 10.0
+	for label: Label in [complete_caption, complete_rewards, complete_teaser, complete_test_label]:
+		if not label.visible: continue
+		label.size.x = width - 24.0
+		var height := label.get_minimum_size().y
+		label.size.y = height
+		label.position = Vector2(12.0, offset)
+		offset += height + 7.0
+	level_complete_panel.size = Vector2(width, maxf(touch, offset + 3.0))
+
+func _place_caption_above_fold(safe: Rect2, touch: float, obstacles: Array) -> bool:
+	var band := _fold_band()
+	if not band.intersects(safe) or band.size.x <= band.size.y: return false
+	var top := maxf(safe.position.y, counts_area.end.y + 8.0)
+	var bottom := floorf(band.position.y) - 4.0
+	# Leave the objective on the left when the lower pane only fits the actions.
+	var left := safe.position.x
+	if objective.visible and objective.position.y < bottom:
+		left = objective.get_rect().end.x + 10.0
+	var width := minf(382.0, safe.end.x - left)
+	if width < 240.0 or bottom <= top: return false
+	complete_rewards.text = complete_reward_copy.replace("\n", " · ")
+	_measure_completion_caption(width, touch)
+	var x := safe.end.x - width
+	var region := Rect2(x, top, width, bottom - top)
+	for obstacle in obstacles:
+		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(region):
+			top = maxf(top, obstacle.get_global_rect().end.y + 8.0)
+	if top + level_complete_panel.size.y > bottom: return false
+	level_complete_panel.position = Vector2(x, top)
+	return true
 
 
 func set_health(amount: int, maximum: int) -> void :
