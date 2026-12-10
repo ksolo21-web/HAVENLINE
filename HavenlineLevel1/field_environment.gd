@@ -555,6 +555,12 @@ func _bank_snow_fill() -> ImageTexture:
 func canopy_ink(material: Material) -> Material:
 	if not material is BaseMaterial3D or material.has_meta(&"snow_pine_tinted") or material.resource_name.to_lower() not in ["crown", "lip"]:
 		return material
+	# These imported pines already carry their authored snow and needle color.
+	var path := material.resource_path
+	if material.has_meta(&"havenline_pbr_pine") or (
+			path.begins_with("res://assets/reference_forest/")
+			and ("bank_pine_" in path or "/pine_" in path or "forester_work_pine" in path)):
+		return material
 	if not canopy_materials.has(material):
 		var shaded: = material.duplicate() as BaseMaterial3D
 		# Use the painted snow tier shading while the crowns cast shadows.
