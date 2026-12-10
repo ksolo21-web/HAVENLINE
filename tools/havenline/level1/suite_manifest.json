@@ -1,5 +1,11 @@
 {
   "entries": {
+    "tests/qa_combat_sightline.gd": {
+      "status": "required",
+      "reason": "Nearby wolves and alphas promote foreground pines and activate camera cutaways at both zoom limits.",
+      "owner_pr": 179,
+      "added_date": "2026-12-09"
+    },
     "tests/qa_pine_live_presentation.gd": {
       "status": "required",
       "reason": "Pine proxy and live bounds and LOD selection match, and cutaway paint retains imported PBR maps.",

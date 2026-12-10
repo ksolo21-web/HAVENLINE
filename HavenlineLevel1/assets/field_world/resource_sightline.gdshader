@@ -1,6 +1,10 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 #include "res://assets/field_world/character_sightline.gdshaderinc"
+global uniform vec4 field_combat_a;
+global uniform vec4 field_combat_b;
+global uniform vec4 field_combat_c;
+global uniform vec4 field_combat_d;
 
 uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D paint_ultra : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -32,8 +36,28 @@ void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+float include_combat_aperture(float radius_squared, vec4 observer, vec3 eye) {
+	return observer.w > 0.5 ? min(radius_squared, field_sightline_offset_sq(world_position, observer.xyz, eye)) : radius_squared;
+}
+
+bool covers_resource_sightline(vec3 pass_direction, vec2 pixel) {
+	vec3 eye = field_player_eye;
+	if (dot(eye, pass_direction) < 0.999) return false;
+	float radius_squared = field_sightline_offset_sq(world_position, field_player_feet, eye);
+	if (field_survivor_a.w > 0.5) radius_squared = min(radius_squared, field_sightline_offset_sq(world_position, field_survivor_a.xyz, eye));
+	if (field_survivor_b.w > 0.5) radius_squared = min(radius_squared, field_sightline_offset_sq(world_position, field_survivor_b.xyz, eye));
+	radius_squared = include_combat_aperture(radius_squared, field_combat_a, eye);
+	radius_squared = include_combat_aperture(radius_squared, field_combat_b, eye);
+	radius_squared = include_combat_aperture(radius_squared, field_combat_c, eye);
+	radius_squared = include_combat_aperture(radius_squared, field_combat_d, eye);
+	if (radius_squared >= 0.66 * 0.66) return false;
+	float rim = smoothstep(0.60 * 0.60, 0.66 * 0.66, radius_squared);
+	float dither = fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))));
+	return dither >= rim;
+}
+
 void fragment() {
-	if (covers_field_actor(world_position, FRAGCOORD.xy, INV_VIEW_MATRIX[2].xyz)) {
+	if (covers_resource_sightline(INV_VIEW_MATRIX[2].xyz, FRAGCOORD.xy)) {
 		discard;
 	}
 	vec3 albedo = ultra_filter ? texture(paint_ultra, UV).rgb : texture(paint, UV).rgb;

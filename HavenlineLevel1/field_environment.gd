@@ -142,6 +142,8 @@ func _exit_tree() -> void :
 	RenderingServer.global_shader_parameter_set("field_player_eye", Vector3.ZERO)
 	RenderingServer.global_shader_parameter_set("field_survivor_a", Vector4.ZERO)
 	RenderingServer.global_shader_parameter_set("field_survivor_b", Vector4.ZERO)
+	for aperture: StringName in resource_sightline.COMBAT_APERTURES:
+		RenderingServer.global_shader_parameter_set(aperture, Vector4.ZERO)
 
 func receiver_position(kind: String) -> Vector2:
 	if kind == "upgrade": return UPGRADE
