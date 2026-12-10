@@ -142,6 +142,14 @@ func change_harvesting_grip(mining: bool, drawing: bool, amount: float) -> void:
 	var grip_pose := ToolStaging.at(stage, mining, drawing)
 	var tool_transform: Transform3D = grip_pose[0]
 	tool_transform.origin *= WORK_SPACE_SCALE
+	if not mining and work_strike_point.is_finite():
+		# Keep the drawn axe behind the trunk face until the strike starts.
+		var bark := to_local(work_strike_point).slide(Vector3.UP)
+		var direction := bark.normalized()
+		var edge := -INF
+		for vertex: Vector3 in ToolContacts.AXE:
+			edge = maxf(edge, (tool_transform * vertex).dot(direction))
+		tool_transform.origin -= direction * maxf(0.0, edge - bark.length() + .06)
 	var gear_axis := tool_transform.basis.orthonormalized()
 	var turn: Vector3 = grip_pose[2]
 	var anchor: Vector3 = grip_pose[1]

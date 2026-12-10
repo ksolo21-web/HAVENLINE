@@ -1,6 +1,6 @@
 extends RefCounted
 
-const AXE_HEADING := -.18
+const AXE_HEADING := -.08
 const PICK_HEADING := -.48
 ## Two rigged palms follow the same physical shaft from wind-up through recoil.
 const AXE_GRIPS := [Vector3(.24, -.06, 0.), Vector3(.44, -.67, 0.)]
@@ -333,8 +333,16 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		var target: Vector3 = actor.to_local(actor.work_strike_point)
 		# Finish just beyond the measured surface so a discrete sweep crosses it.
 		target += Vector3(target.x, 0.0, target.z).normalized() * (.015 if mining else .025)
-		var contact := target - tool_basis * (tip - grip_mid)
 		var weight := smoothstep(.32,.61,p) * (1. - smoothstep(.61,.87,p))
+		if not mining and weight > 0.0:
+			# Aim the blade by turning the haft around the held midpoint.
+			# This preserves arm reach when the measured bark lies ahead of
+			# the original side-on swing.
+			var edge_offset := tool_basis * (tip - grip_mid)
+			var aim := Quaternion(edge_offset.normalized(), middle.direction_to(target))
+			spin = Basis(Quaternion.IDENTITY.slerp(aim, weight)) * spin
+			tool_basis = spin.scaled(Vector3.ONE * size)
+		var contact := target - tool_basis * (tip - grip_mid)
 		middle = middle.lerp(contact,weight)
 	tool.transform = Transform3D(tool_basis, middle - tool_basis * grip_mid)
 	var arm_times := PICK_HAND_TIMES if mining else AXE_HAND_TIMES
@@ -344,6 +352,9 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		arm_index += 1
 	var arm_progress := inverse_lerp(arm_times[arm_index], arm_times[arm_index + 1], p)
 	var arms: Vector4 = arm_keys[arm_index].lerp(arm_keys[arm_index + 1], arm_progress)
+	var wrists: Array[Vector3] = []
+	var glove_poses: Array[Basis] = []
+	var swivels := PackedFloat32Array()
 	for side_index in 2:
 		var side := "L" if side_index == 0 else "R"
 		var side_sign := 1.0 if side_index == 0 else -1.0
@@ -359,7 +370,29 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 			grip.y += joint.z
 		glove *= Basis(Vector3.RIGHT, rotation.y)
 		var wrist: Vector3 = actor.actor_point_to_rig(tool.transform * grip) - glove * anchor
-		_fit_arm(actor, side, wrist, glove, rotation.x)
+		wrists.append(wrist)
+		glove_poses.append(glove)
+		swivels.append(rotation.x)
+	var adjustment := Vector3.ZERO
+	if not mining and actor.work_strike_point.is_finite():
+		# The retargeted shaft and both glove offsets must fit at the same time.
+		# Rebase the whole tool instead of stretching either arm off the haft.
+		var shoulders: Array[Vector3] = []
+		var reaches := PackedFloat32Array()
+		for side in ["L", "R"]:
+			shoulders.append(rig.get_bone_global_pose(actor.bones["UpperArm." + side]).origin)
+			var upper := rig.get_bone_rest(actor.bones["Forearm." + side]).origin.length()
+			var lower := rig.get_bone_rest(actor.bones["Palm." + side]).origin.length()
+			reaches.append(upper + lower - .0015)
+		for _correction in 4:
+			for hand_index in 2:
+				var reach := wrists[hand_index] + adjustment - shoulders[hand_index]
+				adjustment += reach.limit_length(reaches[hand_index]) - reach
+		var body_adjustment: Vector3 = actor.rig_point_to_actor(adjustment) - actor.rig_point_to_actor(Vector3.ZERO)
+		tool.position += body_adjustment
+	for hand_index in 2:
+		_fit_arm(actor, "L" if hand_index == 0 else "R", wrists[hand_index] + adjustment,
+			glove_poses[hand_index], swivels[hand_index])
 
 static func _fit_arm(actor: Node3D, side: String, palm: Vector3, hand_basis: Basis, swivel: float) -> void:
 	var rig: Skeleton3D = actor.skeleton

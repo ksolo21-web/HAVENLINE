@@ -26,6 +26,7 @@ const LADEN_SPEED := 2.8
 const ACCELERATION := 7.2
 const BRAKING := 10.0
 const FOOT_RADIUS := .25
+const FORESTER_AXE_STANDOFF := .66
 const SUPPLIES := ["wood","stone","meat"]
 var world
 var worker_id := "forester"
@@ -1365,7 +1366,7 @@ func _reposition_for_swing() -> bool:
 	if radial.is_zero_approx(): radial = -actor.global_basis.z
 	var direction := 1.0 if failed_swings == 1 else -1.0
 	for angle: float in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
-		var stance: Vector3 = tree.global_position + radial.rotated(Vector3.UP, angle * direction) * (0.72 if core_motion else 0.936)
+		var stance: Vector3 = tree.global_position + radial.rotated(Vector3.UP, angle * direction) * (.72 if core_motion else FORESTER_AXE_STANDOFF)
 		if not _in_work_area(stance) or not _work_face(tree, stance, false).is_finite(): continue
 		var path := _outdoor_path(from, stance)
 		if path.is_empty(): continue
@@ -1617,7 +1618,7 @@ func _choose_tree(origin: Vector3, look_beyond_live := true) -> bool:
 		if score>=best: continue
 		var proposed: Array[Vector3]=[]
 		var outward: Vector3=pine.global_position.direction_to(origin)
-		var practice_stance: Vector3 = (harvest_base + STANCE_OFFSET) if core_motion else pine.global_position + pine.global_position.direction_to((harvest_base + STANCE_OFFSET)) * .936
+		var practice_stance: Vector3 = (harvest_base + STANCE_OFFSET) if core_motion else pine.global_position + pine.global_position.direction_to((harvest_base + STANCE_OFFSET)) * FORESTER_AXE_STANDOFF
 		if id=="survivor-work-pine" and _work_face(pine,practice_stance,false).is_finite():
 			proposed=_outdoor_path(origin,practice_stance)
 			if first and not proposed.is_empty() and _clear_outdoor_leg(Vector2(harvest_base.x + PINE_APPROACH_OFFSET.x, harvest_base.z + PINE_APPROACH_OFFSET.z),Vector2(practice_stance.x,practice_stance.z)):
@@ -1627,7 +1628,7 @@ func _choose_tree(origin: Vector3, look_beyond_live := true) -> bool:
 					proposed.append(practice_stance)
 		if proposed.is_empty():
 			for octant:int in [0,1,-1,2,-2,3,-3,4]:
-				var stance: Vector3=pine.global_position+outward.rotated(Vector3.UP,octant*PI/4.0)*(.72 if core_motion else .936)
+				var stance: Vector3=pine.global_position+outward.rotated(Vector3.UP,octant*PI/4.0)*(.72 if core_motion else FORESTER_AXE_STANDOFF)
 				if not _in_work_area(stance) or not _work_face(pine,stance,false).is_finite(): continue
 				proposed=_outdoor_path(origin,stance)
 				if not proposed.is_empty(): break
