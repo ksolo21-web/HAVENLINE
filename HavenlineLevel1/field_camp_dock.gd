@@ -256,6 +256,7 @@ func refresh() -> void :
 			var hand: Dictionary = book.hand_goods()
 			lines.append("%d planks   ·   %d blocks" % [hand.planks, hand.blocks])
 			lines.append("%d cooked meat   ·   $%d" % [hand.meal, hand.money])
+			lines.append("Axe damage %d" % P.axe_hit_damage(book.equipped_axes()))
 			var truck: Dictionary = world.snow_truck.visible_cargo()
 			if not truck.is_empty():
 				lines.append("Truck cargo")

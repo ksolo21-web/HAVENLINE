@@ -32,10 +32,17 @@ const TRUCK_BLADE_HALF_SPAN := 1.18
 const TRUCK_BLADE_DAMAGE := 6
 const TRUCK_BLADE_BOSS_HIT_INTERVAL := 0.9
 const TRUCK_BLADE_HIT_INTERVAL := 0.28
-## Character hits (player, companion) for the "truck clearly stronger" check.
+## Damage from an unupgraded character hit.
 const CHARACTER_HIT_DAMAGE := 1
-## Compass name for the same rule: BLADE_DAMAGE must stay above it.
-const MAX_CHARACTER_HIT := CHARACTER_HIT_DAMAGE
+## Keep truck blade damage above every axe rung.
+const MAX_CHARACTER_HIT := 5
+
+static func axe_hit_damage(axe_count: int) -> int:
+	var rung := floori(float(clampi(axe_count, AXE_LADDER_START, AXE_LADDER_MAX) - AXE_LADDER_START) / AXE_LADDER_STEP)
+	return mini(CHARACTER_HIT_DAMAGE + rung, MAX_CHARACTER_HIT)
+
+static func axe_strike_strength(axe_count: int) -> int:
+	return ceili(axe_hit_damage(axe_count) / 2.0)
 
 # --- Guard tower (Kaleb: 3 damage every 1.65 s) ---------------------------
 const TOWER_BOLT_DAMAGE := 3

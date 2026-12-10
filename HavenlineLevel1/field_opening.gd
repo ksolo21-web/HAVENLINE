@@ -718,7 +718,8 @@ func _step_gather_stroke(dt: float) -> void:
 
 func _land_gather_stroke(body: Node3D) -> Vector3:
 	var at := _gather_surface(body)
-	if not at.is_finite() or not _verified_resource_contact(body, actor.global_position, at):
+	var strength := Progress.axe_strike_strength(inventory.equipped_axes())
+	if not at.is_finite() or not _verified_resource_contact(body, actor.global_position, at, strength):
 		return Vector3.INF
 	# Retain the accepted point and travel used by the source's chip and
 	# recoil effects, just as the orbit path does for a swept contact.
@@ -748,6 +749,8 @@ func accept_contact(body: Node3D) -> bool:
 	if surfaces.has(body) and character_kit.hit_geometry == surfaces[body][0] and character_kit.hit_position.is_finite():
 		impact = character_kit.hit_position
 	var landed: = false
+	var axes: int = inventory.equipped_axes()
+	var strength := Progress.axe_strike_strength(axes)
 	if body in trees:
 		tree_input_sequence += 1
 		var geometry: MeshInstance3D = surfaces[body][0]
@@ -755,10 +758,12 @@ func accept_contact(body: Node3D) -> bool:
 		var travel: Vector3 = character_kit.hit_travel if matched else Vector3.ZERO
 		var at: Vector3 = character_kit.hit_position if matched else Vector3.INF
 		character_kit.hit_geometry = null
-		landed = body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, body.global_position - actor.global_position, travel, at, matched)
-	elif body in rocks and body != resource_rock:
+		landed = body.strike(ResourceTreeScript.TREE_ID, tree_input_sequence, actor.global_position, body.global_position - actor.global_position, travel, at, matched, strength)
+	elif body in rocks:
 		rock_input_sequence += 1
-		landed = body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.position, body.position - actor.position, character_kit.hit_geometry == surfaces[body][0])
+		landed = body.strike(ResourceRockScript.ROCK_ID, rock_input_sequence, actor.global_position, body.global_position - actor.global_position, character_kit.hit_geometry == surfaces[body][0], strength)
+	elif body is FieldEnemy:
+		landed = body.take_swirl_hit(character_kit.turn_id, Progress.axe_hit_damage(axes))
 	else:
 		landed = super (body)
 	if not landed:
