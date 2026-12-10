@@ -15,7 +15,7 @@ const HALF_DEPTH: = 0.955
 const GUARD_HEIGHT: = 2.4
 const CUSTOMER_Z := 0.955
 const CampCatalog := preload("res://field_camp_catalog.gd")
-const CAPACITY := 8
+const CAPACITY := 6
 const SPACING := 0.85
 const CIVILIAN_GATE_LANDING := 1.55
 const APPROACH_SPEED: = 1.65
@@ -228,7 +228,7 @@ func _order_request(visitor: Node3D) -> Node3D:
 
 func _admit() -> void :
 
-	if queue.size() >= CAPACITY:
+	if queue.size() + leaving.size() >= CAPACITY:
 		return
 	var entrance := to_local(civilian_gate_position() + Vector3.LEFT * CIVILIAN_GATE_LANDING)
 	for other: Dictionary in queue:

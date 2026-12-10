@@ -180,7 +180,7 @@ func run() -> void:
 	expect(environment.locked_plots.get_child_count() >= 3, "Visible locked neighbor labels")
 	expect(not environment.travel_clear(Vector3(4.0, 0.0, 4.0), Vector3(4.0, 0.0, 7.0), 0.3),
 		"Angled palisade blocks travel")
-	expect(world.counter.CAPACITY == 8, "Civilian queue reserves eight slots")
+	expect(world.counter.CAPACITY == 6, "At most six customers are visible, including departures")
 	expect(environment.palisades.multimesh.mesh.get_surface_count() == 1,
 		"Palisade is one batched material")
 	var mesh: ArrayMesh = environment.palisades.multimesh.mesh
