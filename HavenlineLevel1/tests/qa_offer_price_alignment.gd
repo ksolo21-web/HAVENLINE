@@ -27,7 +27,7 @@ func run() -> void:
 		for key: String in level.offers():
 			var id: String = level.purchase_key(key)
 			var definition: Dictionary = level.offer_definition(key)
-			if not book.costs.has(id): continue
+			if not book.costs.has(id) or id in [world.Progress.GARAGE, world.Progress.TRUCK]: continue
 			var mark := Floor.new()
 			world.field_env.add_child(mark)
 			mark.install_custom(world.field_env, id, world.actor.global_position, definition.title, book.costs[id].keys())

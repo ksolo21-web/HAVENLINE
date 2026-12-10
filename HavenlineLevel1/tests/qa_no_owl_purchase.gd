@@ -24,6 +24,8 @@ func inspect(world, source: String) -> void:
 	for tab: String in ["Build", "Survivors"]:
 		dock.toggle(tab)
 		check(not dock.commands.any(func(row): return row[1] == "owl_roost"), source + " no " + tab + " roost row")
+		if source == "v18" and tab == "Build":
+			check(dock.commands.any(func(row): return row[1] == "L2_project_1"), "L2 Build rows are live before checking owl absence")
 		dock.dismiss(false)
 	world.world_map.data.refresh()
 	check(not world.world_map.data.markers.has("owl-roost"), source + " no roost marker")

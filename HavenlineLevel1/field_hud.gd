@@ -683,7 +683,7 @@ func _place_level_complete(safe: Rect2) -> void:
 		if level_continue.size.x + level_continue_offline.size.x + 8.0 <= pane.size.x:
 			level_continue.position.x = pane.position.x
 			level_continue_offline.position = Vector2(pane.end.x - level_continue_offline.size.x, level_continue.position.y)
-	var has_caption := [complete_caption, complete_rewards, complete_teaser, complete_test_label].any(func(label): return label.visible)
+	var has_caption := [complete_caption, complete_rewards, complete_teaser, complete_test_label].any(func(label): return label.visible and not label.text.is_empty())
 	level_complete_panel.visible = has_caption
 	if not has_caption: return
 	var panel_width := minf(382.0, pane.size.x)
@@ -702,7 +702,7 @@ func _place_level_complete(safe: Rect2) -> void:
 	var panel_top := resource_clear
 	var obstacles := [plate, objective, event_caption]
 	var host = camp_dock.world
-	if host and host.encounters: obstacles.append(host.encounters.raids.sites.notice)
+	if host and host.get("encounters"): obstacles.append(host.encounters.raids.sites.notice)
 	for obstacle in obstacles:
 		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(column):
 			panel_top = maxf(panel_top, obstacle.get_global_rect().end.y + 10.0)

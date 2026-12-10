@@ -57,6 +57,7 @@ func run() -> void:
   field.inventory.payment("center_hearth","wood",false)
  field._finish_purchase("center_hearth")
  field._apply_hearth(true,false)
+ field.actor.position=Vector3(3.15,0.0,9.75)
  var old_receipts := preload("res://tests/qa_workshop_profile.gd").install_owl_receipts(field.inventory, field.owl.Crew.OWL_MEAT)
  for j in 140:await physics_frame
  checks["prior_receipts_restore_owl"]=old_receipts and not field.inventory.settlement.survivor_paid and field.owl.Crew.owns_owl(field.inventory.settlement) and field.owl.visible and field.inventory.carried.meat==0 and field.settlement_loop.works.get("owl_plot")==null
