@@ -271,6 +271,7 @@ static func capture_run_requires_save(args: PackedStringArray, write_movie_path:
 	return CAPTURE_FLAG in args or not write_movie_path.is_empty()
 
 func _ready() -> void :
+	inventory.l2_tender_presented = _l2_tender_presented
 	gait_motor.slide_body = _slide_field_actor
 	graphics.field_presets = true
 	super ()
@@ -1151,6 +1152,7 @@ func _physics_process(dt: float) -> void :
 			campaign_art_waiting.erase(id)
 			campaign_pieces.erase(id)
 			_present_paid_project(id)
+		_publish_l2_tender()
 	character_motion.clear_pose()
 	fuel_salvage.clear_pose()
 	gait_motor.clear_hit_pose(hero_model)
@@ -1890,7 +1892,6 @@ func _refresh_field() -> void :
 	if pending_plot_extent > 0 or showing_plot: return
 	if processors: processors.refresh_ownership()
 	if lakeshore: lakeshore.refresh_ownership()
-	next_project = Progress.next_build(inventory)
 	depot.refresh(camp_active)
 	field_env.set_payment(inventory.remaining(HEARTH_OFFER))
 	field_env.upgrade_anchor.hide()
@@ -1902,6 +1903,8 @@ func _refresh_field() -> void :
 			chosen = opening_hud.camp_dock.tracking == id or inventory.paid[id].values().any( func(value): return value > 0)
 		offer_floors[id].set_due(inventory, id, camp_active and chosen and inventory.offer_open(id))
 		if id in campaign_pending and inventory.complete(id): _present_paid_project(id)
+	_publish_l2_tender()
+	next_project = Progress.next_build(inventory)
 	last_notice = ""
 	_sync_reach_footprints()
 	_refresh_hud_field(current_music == "threat")
@@ -2049,7 +2052,36 @@ func campaign_stage(ordinal: int) -> Dictionary:
 			stage.ids.append(id)
 	return stage
 
-func _stage_campaign_pad(stage: Dictionary, id: String) -> bool:
+func _l2_wing_presented(pieces: Dictionary, marks: Dictionary) -> bool:
+	if field_env.camp_layout_level < 2 or showing_plot or pending_plot_extent > 0: return false
+	var east_wing: String = CampCatalog.PLOT_RECEIPTS[2]
+	var completed: Node3D = pieces.get(east_wing)
+	return is_instance_valid(completed) and completed != marks.get(east_wing)
+
+func _l2_tender_presented() -> bool:
+	return offer_floors.has(Inventory.L2_SECOND_TENDER)
+
+func _publish_l2_tender() -> void:
+	var id := Inventory.L2_SECOND_TENDER
+	if campaign_layout_level != 2 or _l2_tender_presented() or not _l2_wing_presented(campaign_pieces, offer_floors): return
+	var stage := campaign_stage(2)
+	# Reserve the actual open pad decks as well as the service and structure
+	# footprints when installing this additional tender into a live camp.
+	for other: String in offer_floors:
+		if other not in campaign_pending or not inventory.offer_open(other): continue
+		var mark: Node3D = offer_floors[other]
+		var occupied: Rect2 = camp_layout.payment_pad_bounds(mark)
+		occupied.position += camp_layout.xz(mark.global_position)
+		stage.reserved.append(occupied)
+	_stage_campaign_pad(stage, id, true)
+	if stage.marks.has(id):
+		_publish_campaign_pad(stage, id)
+		campaign_art_waiting.merge(stage.waiting, true)
+	stage.root.queue_free()
+
+func _stage_campaign_pad(stage: Dictionary, id: String, live := false) -> bool:
+	if id == Inventory.L2_SECOND_TENDER and not live and not _l2_wing_presented(stage.pieces, stage.marks):
+		return true
 	var mark := OfferFloor.new()
 	stage.root.add_child(mark)
 	var row := Progress.Levels.offer_definition(id)
@@ -2090,15 +2122,18 @@ func publish_campaign_stage(stage: Dictionary) -> void:
 		old.queue_free()
 	_sync_core_pads()
 	for id: String in stage.marks:
-		var mark: Node3D = stage.marks[id]
-		mark.reparent(field_env, false)
-		offer_floors[id] = mark
-		carry.define_receiver(id, mark)
-		mark.set_due(inventory, id, inventory.offer_open(id))
-		if stage.pieces.has(id):
-			campaign_pieces[id] = stage.pieces[id]
-			mark.show()
+		_publish_campaign_pad(stage, id)
 	stage.root.queue_free()
+
+func _publish_campaign_pad(stage: Dictionary, id: String) -> void:
+	var mark: Node3D = stage.marks[id]
+	mark.reparent(field_env, false)
+	offer_floors[id] = mark
+	carry.define_receiver(id, mark)
+	mark.set_due(inventory, id, inventory.offer_open(id))
+	if stage.pieces.has(id):
+		campaign_pieces[id] = stage.pieces[id]
+		mark.show()
 
 func _present_paid_project(id: String, prepared := {}) -> void:
 	var mark: Node3D = offer_floors[id]
