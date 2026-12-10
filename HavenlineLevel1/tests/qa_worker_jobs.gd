@@ -293,7 +293,7 @@ func test_relocation() -> void:
 		var last_meal: int = journal.worker_meal
 		tick(1./60.)
 		if not moved.has("storage_wood") and worker.phase in ["carrying","bulk_return"] and (journal.worker_load.wood > 0 or not journal.worker_carry_token.is_empty()):
-			var at := Vector2(-3.25,2.25)
+			var at := Vector2(-1.75,4.25)
 			var old: Vector2 = game.camp_layout.center("storage_wood")
 			moved.storage_wood = at.is_finite() and game.camp_layout.relocate("storage_wood",at) and game.camp_layout.center("storage_wood").distance_to(old)>1.
 			wood_before = book.stored.wood

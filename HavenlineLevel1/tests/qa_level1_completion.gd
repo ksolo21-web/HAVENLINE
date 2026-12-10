@@ -195,14 +195,14 @@ func plot_partial(purchases: Array) -> void:
 	check("remote cook and remote sale rejected",not game.cook_meal() and not game.serve_meal(1))
 	place(Vector3(-5.1,0,9.9))
 	check("unpaid plot cannot recruit even alongside the survivor",not game.rescue_survivor())
-	place(Vector3(-5.5,0,10.9))
+	place(game.settlement_loop.works.plot.global_position)
 	check("first wood arrives as a separate survivor-plot receipt",await wait_for(func():return ledger.settlement.survivor_wood==1,180))
 	check("partial payment consumes one wood and keeps the survivor waiting",ledger.carried.wood==10 and not ledger.settlement.survivor_paid and not ledger.settlement.rescued)
 
 func claim() -> void:
 	var ledger=game.inventory
 	check("partial survivor payment resumed before the second wood",ledger.settlement.survivor_wood==1 and ledger.carried.wood==10)
-	place(Vector3(-5.5,0,10.9))
+	place(game.settlement_loop.works.plot.global_position)
 	check("remaining wood completes the single survivor purchase",await wait_for(func():return ledger.settlement.survivor_paid,300))
 	check("purchase consumed exactly the displayed raw amount",ledger.carried.wood==3 and ledger.settlement.survivor_wood==ledger.survivor_cost)
 	place(Vector3(-5.1,0,9.9))
