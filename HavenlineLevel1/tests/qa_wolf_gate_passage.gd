@@ -1,6 +1,7 @@
 extends "res://tests/qa_gate_corner_controls.gd"
 
 const TEST := "res://tests/qa_wolf_gate_passage.gd"
+const Progress := preload("res://field_progression.gd")
 var checks := {}
 var witnessed_bites := 0
 var previously_healthy := 0
@@ -30,6 +31,15 @@ func run() -> void:
 			push_error("Wolf gate fixture needs the commissioned East gate")
 			quit(1)
 			return
+		# The earned L10 fixture has seven axes. The approved damage ladder
+		# lets two of its 4-damage hits kill this 8 HP hunter before a bite.
+		# Keep the pursuit fixture live with the preceding paid rung.
+		var upgrade: String = Progress.ADDITIONAL_AXES[1]
+		for kind: String in field.inventory.paid[upgrade]:
+			field.inventory.paid[upgrade][kind] = 0
+		field.inventory.build_order.erase(upgrade)
+		field.character_kit.set_count(field.inventory.equipped_axes())
+		checks["the runner uses the five-axe loadout"] = field.inventory.equipped_axes() == 5
 	var gate = field.gates[1 if want_east else 0]
 	# The square alpha footprint now needs its corners clear. At 2.10 m
 	# encounter restore silently discarded the alpha, leaving a regular wolf.

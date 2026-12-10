@@ -65,12 +65,12 @@ func run() -> void:
 	for tick in 1660:
 		world.step_technical_gates(1.0 / 60.0)
 		counter.advance(1.0 / 60.0)
-		if counter.queue.size() == 8 and counter.front_ready(1):
+		if counter.queue.size() == counter.CAPACITY and counter.front_ready(1):
 			var last: Node3D = counter.queue.back().body
-			if last.global_position.distance_to(counter.to_global(counter._slot(7))) < .04:
+			if last.global_position.distance_to(counter.to_global(counter._slot(counter.CAPACITY - 1))) < .04:
 				break
 	expect(counter.front_ready(1), "real customer enters the unchanged west gate and reaches the alternate counter")
-	expect(counter.queue.size() == 8, "all eight guests can join the alternate lane")
+	expect(counter.queue.size() == counter.CAPACITY, "all six guests can join the alternate lane")
 	for i in counter.queue.size():
 		var guest: Node3D = counter.queue[i].body
 		expect(guest.global_position.distance_to(counter.to_global(counter._slot(i))) < .04,

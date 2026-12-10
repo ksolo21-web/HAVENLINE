@@ -5,7 +5,11 @@ const CompletionSession := preload("res://tests/support/level_complete_session.g
 
 class TestCompletion extends "res://field_level_complete.gd":
 	# Keep the real ceremony copy; only readiness is fixed for these input cases.
-	func _ready_to_accept() -> bool: return confirmed
+	var offline_presses := 0
+	func _ready_to_accept(_accept_transport_retry := false) -> bool: return confirmed
+	func press_offline() -> bool:
+		offline_presses += 1
+		return true
 
 class TestLoop extends "res://field_settlement_loop.gd":
 	var earned := true
@@ -26,11 +30,13 @@ class TestLoop extends "res://field_settlement_loop.gd":
 
 class Hud extends Control:
 	var level_continue := Button.new()
+	var level_continue_offline := Button.new()
 	var level_complete_compact := false
-	func present_level_complete(_status, _items, _test_label, action: String, enabled: bool, _teaser) -> void:
+	func present_level_complete(_status, _items, _test_label, action: String, enabled: bool, _teaser, show_offline: bool) -> void:
 		level_continue.text = action
 		level_continue.disabled = not enabled
 		level_continue.visible = not action.is_empty()
+		level_continue_offline.visible = show_offline
 	func settlement_status(_journal, _progress): pass
 	func reflow(): pass
 
@@ -71,8 +77,12 @@ func _initialize() -> void:
 func run() -> void:
 	root.add_child(hud)
 	hud.add_child(hud.level_continue)
+	hud.add_child(hud.level_continue_offline)
 	hud.level_continue.size = Vector2(190, 90)
+	hud.level_continue_offline.position = Vector2(240, 0)
+	hud.level_continue_offline.size = hud.level_continue.size
 	hud.level_continue.hide()
+	hud.level_continue_offline.hide()
 	root.add_child(loop)
 	loop.world = {"inventory":{"settlement":{"level":1}}, "opening_hud":hud,
 		"simulation_time":0.0, "persist_blocked":false, "touch_id":-1}
@@ -122,6 +132,13 @@ func run() -> void:
 	touch(inside, false)
 	touch(inside, false)
 	check("intentional tap enters exactly once", loop.entries == 1)
+	reset()
+	loop.world.simulation_time += 0.5
+	hud.level_continue_offline.show()
+	touch(inside, true)
+	touch(inside, false)
+	check("the visible offline action leaves the normal Continue tap with Continue",
+		loop.entries == 1 and loop.completion.offline_presses == 0)
 	print("Continue input: %d/%d" % [count-failures,count])
 	loop.free()
 	hud.free()
