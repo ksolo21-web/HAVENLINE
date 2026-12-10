@@ -332,7 +332,7 @@ func _step_visitor(entry: Dictionary, target: Vector3, dt: float) -> bool:
 	if entry.has("food"):
 		for i in entry.food.size():
 			var food: Node3D = entry.food[i]
-			food.global_position = _guest_palm(entry, "right") + visitor.global_basis * Vector3( - 0.15, 0.01 + float(food.get_meta("buyer_stack", 0.0)), 0.04)
+			food.global_position = _buyer_food_position(entry, food)
 	return visitor.position.is_equal_approx(target)
 
 func _walk_queue(dt: float) -> void :
@@ -446,8 +446,16 @@ func _board_stock(kind: String, slot: int) -> Vector3:
 func _guest_palm(entry: Dictionary, side: String) -> Vector3:
 	var palm: = entry[side] as BoneAttachment3D
 	if palm:
-		return palm.global_position
+		var rig := palm.get_parent() as Skeleton3D
+		var bone := palm.get_bone_idx()
+		if rig and bone >= 0:
+			rig.force_update_all_bone_transforms()
+			return rig.to_global(rig.get_bone_global_pose(bone).origin)
 	return (entry.body as Node3D).to_global(Vector3( - 0.25 if side == "right" else 0.25, 0.86, 0.24))
+
+func _buyer_food_position(entry: Dictionary, food: Node3D) -> Vector3:
+	var rise := 0.01 + float(food.get_meta("buyer_stack", 0.0))
+	return _guest_palm(entry, "right") + Vector3.UP * rise
 
 static func _arc(a: Vector3, b: Vector3, t: float, lift: float) -> Vector3:
 	var u: = clampf(t, 0, 1)
@@ -520,7 +528,7 @@ func _serve(dt: float) -> void :
 		var visual: Dictionary = sale_goods[i]
 		var piece: Node3D = visual.item
 		piece.show()
-		var destination: = _guest_palm(buyer, "right") + body.global_basis * Vector3( - 0.15, 0.01 + float(piece.get_meta("buyer_stack", 0.0)), 0.04)
+		var destination := _buyer_food_position(buyer, piece)
 		var stock: Vector3 = visual.source
 		var reach: = (t - 0.12 - i * 0.065) / 0.49
 		if not exterior_route.is_empty():

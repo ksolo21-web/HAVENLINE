@@ -83,6 +83,7 @@ func run() -> void:
 	var till_before: int = book.till_balance()
 	var stocked_inside := false
 	var saw_served_guest := false
+	var paid_meal_in_hand := false
 	for tick_index in 3600:
 		var meal_before: int = book.settlement.worker_meal
 		var worker_at: Vector3 = worker.actor.global_position
@@ -91,10 +92,15 @@ func run() -> void:
 		if book.settlement.worker_meal < meal_before:
 			stocked_inside = stocked_inside or (game.counter.at_service(worker_at) and game.field_env.is_inside_camp(worker_at))
 		for guest: Dictionary in game.counter.leaving:
-			saw_served_guest = saw_served_guest or not guest.get("food", []).is_empty()
+			if guest.get("food", []).is_empty(): continue
+			saw_served_guest = true
+			var rig: Skeleton3D = guest.body.skeleton
+			var hand := rig.to_global(rig.get_bone_global_pose(rig.find_bone("Palm.R")).origin)
+			paid_meal_in_hand = paid_meal_in_hand or hand.distance_to(guest.food[0].global_position) <= 0.06
 		if stocked_inside and saw_served_guest: break
 	check(stocked_inside and saw_served_guest and book.till_balance() > till_before,
 		"a survivor restocks inside and the exterior buyer departs with a paid meal")
+	check(paid_meal_in_hand, "the delivered meal arrives at the solved glove instead of hovering beside it")
 	check(inside_frames == 0 and gate_frames == 0, "the paid visit also clears the fence and the gate sweep")
 	game.counter.freeze_order = func(_id: int) -> Dictionary: return {}
 	# Materialize each fence through the same earned plot and wall builders.
