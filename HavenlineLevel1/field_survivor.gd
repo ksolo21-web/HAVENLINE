@@ -1218,7 +1218,10 @@ func _advance_tasks(dt: float) -> void:
 			if not _working_tree():
 				_go_home_bulk()
 			elif tree.cooldown <= 0.:
-				if not core_motion and actor.forester_gait.turn_towards(actor, _harvest_heading(tree, false), dt, true): return
+				var heading := _harvest_heading(tree, false)
+				if not core_motion and actor.forester_gait.turn_towards(actor, heading, dt, true): return
+				actor.rotation.y = rotate_toward(actor.rotation.y, heading, 3.5 * dt)
+				if absf(angle_difference(actor.rotation.y, heading)) > 0.01: return
 				drop_floor = world.drop_id
 				_begin_swing()
 		"chopping":
@@ -1330,7 +1333,8 @@ func _step_swing(dt: float) -> void:
 		if not contact.is_empty():
 			var hit: Vector3 = contact.position
 			world.tree_input_sequence=maxi(world.tree_input_sequence,tree.last_sequence)+1
-			swing_landed = tree.strike(tree.TREE_ID,world.tree_input_sequence,actor.global_position,actor.global_basis.z,contact.direction,hit,true,Progress.axe_strike_strength(Progress.AXE_LADDER_START))
+			var strength := Progress.axe_strike_strength(world.inventory.equipped_axes())
+			swing_landed = tree.strike(tree.TREE_ID,world.tree_input_sequence,actor.global_position,actor.global_basis.z,contact.direction,hit,true,strength)
 			if swing_landed:
 				contacts+=1
 				contact_position=hit
@@ -1859,7 +1863,8 @@ func _step_mining(dt: float) -> void:
 		var contact:=_swept_contact(assigned_bank,before,actor.blade_points())
 		if not contact.is_empty():
 			world.rock_input_sequence=maxi(world.rock_input_sequence,assigned_bank.last_sequence)+1
-			bank_hit=assigned_bank.strike(assigned_bank.ROCK_ID,world.rock_input_sequence,actor.global_position,actor.global_basis.z,true)
+			var strength := Progress.axe_strike_strength(world.inventory.equipped_axes())
+			bank_hit=assigned_bank.strike(assigned_bank.ROCK_ID,world.rock_input_sequence,actor.global_position,actor.global_basis.z,true,strength)
 			if bank_hit:
 				var kind: String=assigned_bank.get_meta("resource_kind")
 				world.lifecycle.record_strike(assigned_bank)
