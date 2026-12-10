@@ -81,9 +81,10 @@ func travel_pose(phase: float, pace: float, loaded: bool) -> void:
 	var stride := cos(u)
 	var run := smoothstep(.85,5.8,pace)
 	var power := smoothstep(0.,.8,pace)
-	var forward := (lerpf(.05,.16,run) + (.075 if loaded else 0.)) * power
+	var forward := (lerpf(.008,.016,run) + (.005 if loaded else 0.)) * power
 	_bend("Pelvis",forward*.4,-.105*stride*power,.017*sin(u)*power)
 	_bend("Chest",forward,.15*stride*power,-.025*sin(u)*power)
+	_keep_chest_above_hips()
 	_bend("Head",-forward*.57,-.055*stride*power)
 	for side in ["L","R"]:
 		var sign_x := 1. if side == "L" else -1.
@@ -192,7 +193,8 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 	if mode == "receive":
 		var reach := sin(clampf(phase,0.,1.)*PI)
 		skeleton.position = Vector3.ZERO
-		_bend("Chest",0.0 if identity.begins_with("cust_") else .095*reach)
+		_bend("Chest",0.0 if identity.begins_with("cust_") else .0175*reach)
+		_keep_chest_above_hips()
 		_bend("Head",.165*reach)
 		for side in ["L","R"]:
 			var sign_x := 1. if side == "L" else -1.
@@ -207,7 +209,8 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 	skeleton.position = Vector3(.013*sway,lift,0)
 	var guest := identity.begins_with("cust_")
 	_bend("Pelvis",.012,-.095*stride,.025*sway)
-	_bend("Chest",0.0 if guest else .025+.013*cos(angle),.16*stride,-.035*sway)
+	_bend("Chest",0.0 if guest else .010+.008*cos(angle),.16*stride,-.035*sway)
+	_keep_chest_above_hips()
 	_bend("Head",-.02,-.055*stride,.018*sway)
 	for side in ["L","R"]:
 		var sign_x := 1. if side == "L" else -1.
@@ -254,6 +257,28 @@ func _hold_bundle() -> void:
 		skeleton.set_bone_global_pose(arm,Transform3D(arm_basis,shoulder))
 		skeleton.set_bone_global_pose(forearm,Transform3D(fore_basis,elbow))
 		skeleton.set_bone_global_pose(hand,Transform3D(fore_basis,palm))
+
+func _keep_chest_above_hips() -> void:
+	if not is_inside_tree(): return
+	var hips: int = bones.get("Pelvis", -1)
+	var chest: int = bones.get("Chest", -1)
+	if hips < 0 or chest < 0: return
+	# The imported bodies have different rest offsets along the torso. Align
+	# the chest pivot while preserving its authored shoulder rotations and
+	# the leg chain driven by the pelvis.
+	skeleton.set_bone_pose_position(chest, skeleton.get_bone_rest(chest).origin)
+	var low := skeleton.to_global(skeleton.get_bone_global_pose(hips).origin)
+	var pose := skeleton.get_bone_global_pose(chest)
+	var direction := skeleton.to_global(pose.origin) - low
+	var up := maxf(0.001, direction.y)
+	var span := up * tan(deg_to_rad(1.95))
+	var forward := global_basis.z.slide(Vector3.UP).normalized()
+	var right := Vector3.UP.cross(forward)
+	var pivot := low + Vector3.UP * up
+	pivot += forward * clampf(direction.dot(forward), -span, span)
+	pivot += right * clampf(direction.dot(right), -span, span)
+	pose.origin = skeleton.to_local(pivot)
+	skeleton.set_bone_global_pose(chest, pose)
 
 func blade_points() -> PackedVector3Array:
 	var result := PackedVector3Array()

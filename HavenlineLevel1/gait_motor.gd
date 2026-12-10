@@ -915,8 +915,8 @@ func _settle_support() -> void:
 		var neck := skeleton.get_bone_global_pose(neck_index)
 		neck.basis = Basis(right, -field_pitch * .60) * Basis(forward, field_turn_lean * .50) * neck.basis
 		preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton, neck_index, neck.basis)
-	if not work_pose_active() and special.is_empty():
-		_limit_travel_pitch()
+	if not work_pose_active():
+		_limit_travel_torso()
 	if field_arm_weight > .001:
 		var axes: Basis = skeleton.global_basis.inverse() * contact_world.actor.global_basis
 		var up := axes.y.normalized()
@@ -1130,7 +1130,7 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 	if top_speed == MAX_SPEED:
 		var steer_rate := angle_difference(body.rotation.y, next_heading) / maxf(dt, .00001)
 		var leaning_into_run := run_redirect_rate > 0.0
-		var lean_limit := run_redirect_lean if leaning_into_run else 5.0
+		var lean_limit := minf(run_redirect_lean, 0.7) if leaning_into_run else 0.45
 		var lean_reference := RUN_REDIRECT_RATE if leaning_into_run else redirect_rate
 		var lean_target := deg_to_rad(lean_limit) * clampf(steer_rate / lean_reference, -1.0, 1.0) * smoothstep(1.4, 5.0, speed)
 		field_turn_lean = lerpf(field_turn_lean, lean_target, 1. - exp(-15. * dt))
@@ -1146,28 +1146,34 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		# Balance the rack over the boots. The chest accepts acceleration and
 		# releases it at a stop while the head continues looking down the trail.
 		var acceleration_ratio := clampf((actual_speed-last_travel_speed) / (dt*acceleration), -1., 1.)
-		var load_pitch := deg_to_rad(2.0) * pack_load * smoothstep(.10, 3.1, actual_speed)
-		# Keep the authored forward run line with the narrower arm envelope.
-		var run_pitch := deg_to_rad(.8) * smoothstep(3.2, 6.0, actual_speed)
-		var push_pitch := deg_to_rad(2.0) * acceleration_ratio
+		var load_pitch := deg_to_rad(0.24) * pack_load * smoothstep(.10, 3.1, actual_speed)
+		var run_pitch := deg_to_rad(0.40) * smoothstep(3.2, 6.0, actual_speed)
+		var push_pitch := deg_to_rad(0.16) * acceleration_ratio
 		field_pitch = lerpf(field_pitch, run_pitch + load_pitch + push_pitch, 1.-exp(-11.*dt))
 		field_arm_weight = lerpf(field_arm_weight, smoothstep(.3, 3.2, actual_speed), 1.-exp(-13.*dt))
 	last_travel_speed = actual_speed
 	return actual_speed
 
-func _limit_travel_pitch() -> void:
+func _limit_travel_torso() -> void:
 	if chest_index < 0: return
 	var basis := skeleton.global_basis.orthonormalized()
-	var actor_basis: Basis = contact_world.actor.global_basis.orthonormalized()
+	var forward: Vector3 = contact_world.actor.global_basis.z.slide(Vector3.UP).normalized()
+	if forward.is_zero_approx(): return
+	var right := Vector3.UP.cross(forward)
 	var pelvis := skeleton.get_bone_global_pose(pelvis_index).origin
 	var chest := skeleton.get_bone_global_pose(chest_index).origin
 	var torso := basis * (chest - pelvis)
-	var pitch := atan2(torso.dot(actor_basis.z), torso.dot(Vector3.UP))
-	var limit := deg_to_rad(lerpf(6.0, 10.0, smoothstep(.15, 4.6, last_travel_speed)))
-	var correction := clampf(pitch, -limit, limit) - pitch
-	if absf(correction) <= .00001: return
-	# Rotate the upper chain around the pelvis without moving the grounded legs.
-	var rotation := Basis(basis.inverse() * actor_basis.x, correction)
+	if torso.length_squared() < 0.000001: return
+	var height := maxf(torso.y, 0.001)
+	var max_offset := height * tan(deg_to_rad(1.95))
+	var upright := Vector3.UP * height
+	upright += forward * clampf(torso.dot(forward), -max_offset, max_offset)
+	upright += right * clampf(torso.dot(right), -max_offset, max_offset)
+	if torso.is_equal_approx(upright): return
+	# Correct the imported upper-chain motion around the pelvis. The support
+	# motor still owns the hips and boot locks, including starts and turns.
+	var local := basis.inverse()
+	var rotation := Basis(Quaternion((local * torso).normalized(), (local * upright).normalized()))
 	var spine := skeleton.get_bone_global_pose(spine_index)
 	spine.origin = pelvis + rotation * (spine.origin - pelvis)
 	spine.basis = rotation * spine.basis

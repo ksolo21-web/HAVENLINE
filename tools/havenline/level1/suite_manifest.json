@@ -1,5 +1,11 @@
 {
   "entries": {
+    "tests/qa_upright_travel.gd": {
+      "status": "required",
+      "reason": "Playable and native settlement rigs remain within two degrees on the pelvis-to-chest axis over loaded gait, turns, and starts and stops.",
+      "owner_pr": 180,
+      "added_date": "2026-12-10"
+    },
     "tests/qa_worker_paid_axe_contacts.gd": {
       "status": "required",
       "reason": "Survivor axe and pick contacts use the paid player rung and land in the authored contact window with a planted root.",

@@ -363,7 +363,8 @@ func inspect_turn_and_brake() -> void:
 	movement["turn_and_brake_minimum_sole_m"] = lowest_sole
 	movement["minimum_quarter_turn_speed_m_s"] = min_turn_speed
 	movement["maximum_quarter_turn_lean_deg"] = rad_to_deg(peak_bank)
-	checks["body leans into a moving turn and retains running speed"] = min_turn_speed > 4. and peak_bank > deg_to_rad(2.) and peak_bank < deg_to_rad(7.)
+	# Kaleb's Dec 10 upright ruling replaces the old 2–7 degree bank.
+	checks["body stays upright through a moving turn and retains running speed"] = min_turn_speed > 4. and peak_bank > 0.0 and peak_bank <= deg_to_rad(2.0)
 	checks["both boots stay within their measured pitch through quarter turns"] = turns_clear
 	checks["both boots settle above the snow at multiple release phases"] = stops_clear and lowest_sole > -.0025
 
