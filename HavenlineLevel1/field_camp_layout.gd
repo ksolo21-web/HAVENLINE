@@ -343,6 +343,7 @@ func _l2_tender_reflow(moving: String, at: Vector2, proposed: Dictionary) -> Vec
 	changing.append(placement_footprint(moving, at))
 	if not changing.any(func(rect: Rect2): return rect.intersects(deck)): return Vector3.INF
 	if world.carry.flights.any(func(flight): return flight.to == id): return Vector3.INF
+	if world.survivor.transferring_to_plot(id): return Vector3.INF
 	var key := [moving, at, proposed.hash(), mark.global_transform, world.inventory.build_order.size()]
 	if tender_reflow_cache.has(key): return tender_reflow_cache[key]
 	var occupied: Array[Rect2] = changing
@@ -855,16 +856,21 @@ func _public_route_goal(from: Vector2, at: Vector2) -> Vector2:
 		var sides := corners(rect.grow(0.035))
 		var best := Vector2.INF
 		var distance := INF
+		var detour := Vector2.INF
+		var detour_distance := INF
 		for i in 4:
 			for along: float in [0.25, 0.5, 0.75]:
 				var candidate := sides[i].lerp(sides[(i + 1) % 4], along)
 				var gap := at.distance_squared_to(candidate)
-				if gap >= distance or not inside(candidate) or not _clear(from, candidate): continue
+				if not inside(candidate): continue
 				if graph_rects.any(func(blocked: Rect2): return blocked.has_point(candidate)): continue
-				if not world.field_env.travel_clear(on_ground(from), on_ground(candidate), route_radius): continue
-				best = candidate
-				distance = gap
-		return best
+				if gap < detour_distance and _clear(candidate, candidate):
+					detour = candidate
+					detour_distance = gap
+				if gap < distance and _clear(from, candidate) and world.field_env.travel_clear(on_ground(from), on_ground(candidate), route_radius):
+					best = candidate
+					distance = gap
+		return best if best.is_finite() else detour
 	return at
 
 func walking_path(from:Vector3, to:Vector3, radius:=.26, public_goal := false) -> PackedVector2Array:

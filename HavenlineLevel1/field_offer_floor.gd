@@ -45,8 +45,8 @@ func install_custom(environment, id:String, at:Vector3, caption:String, kinds:Ar
 	_set_platform(id)
 	readout = Node3D.new()
 	readout.name = "Readout"
-	readout.rotation.y = atan2(View.AUTHORED_CAMERA_OFFSET.x, View.AUTHORED_CAMERA_OFFSET.z)
 	add_child(readout)
+	set_deck_yaw(rotation.y)
 	title = environment.flat_label(readout, Vector3(0, StationPad.FACE_Y + .008, -.80), .0061)
 	title.name = "Title"
 	_set_title(caption)
@@ -54,6 +54,12 @@ func install_custom(environment, id:String, at:Vector3, caption:String, kinds:Ar
 	_set_price_row(kinds)
 	_install_dual_price(id)
 	hide()
+
+func set_deck_yaw(yaw: float) -> void:
+	rotation.y = yaw
+	# Keep the prices and title aligned with the camera when the same
+	# physical deck is turned to fit a narrower payment space.
+	readout.rotation.y = atan2(View.AUTHORED_CAMERA_OFFSET.x, View.AUTHORED_CAMERA_OFFSET.z) - yaw
 
 func _set_platform(id: String) -> void:
 	var role := "build"

@@ -1844,6 +1844,7 @@ func _sync_core_pads(layout_level := 0) -> void:
 			preferred = CampCatalog.point(CampCatalog.data.orbit_upgrade_xz)
 		var at := _campaign_payment_position(mark, preferred)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		mark.set_deck_yaw(0.0)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
 	for id in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
@@ -1872,6 +1873,7 @@ func _sync_core_pads(layout_level := 0) -> void:
 		else:
 			at = _campaign_payment_position(mark, at)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		mark.set_deck_yaw(0.0)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
 
@@ -2097,7 +2099,7 @@ func _stage_campaign_pad(stage: Dictionary, id: String, live := false) -> bool:
 				var tender: Vector3 = camp_layout.fit_l2_tender(mark, at, stage.reserved)
 				if tender.is_finite():
 					with_clearance = Vector2(tender.x, tender.z)
-					mark.rotation.y = tender.y
+					mark.set_deck_yaw(tender.y)
 			else:
 				with_clearance = camp_layout.payment_pad_position(mark, at, stage.reserved)
 			if with_clearance.is_finite():
@@ -2151,6 +2153,7 @@ func _present_paid_project(id: String, prepared := {}) -> void:
 	if not authored.is_empty():
 		var at := CampCatalog.point(authored.xz)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		mark.set_deck_yaw(0.0)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
 	campaign_pieces[id] = _make_campaign_piece(id, mark, campaign_art_waiting, prepared)
