@@ -1,5 +1,11 @@
 {
   "entries": {
+    "tests/qa_expansion_pad_bounds.gd": {
+      "status": "required",
+      "reason": "Both early expansion decks use measured whole-pad fence and approach clearance.",
+      "owner_pr": 179,
+      "added_date": "2026-12-09"
+    },
     "tests/qa_survivor_tree_recovery.gd": {
       "status": "required",
       "reason": "Survivor chopping completes at the authored cadence and replants on the same tree after a miss.",
