@@ -67,6 +67,7 @@ var desired_touchdown := 0.05
 var sampled_scales: Dictionary = {}
 var pelvis_index := -1
 var spine_index := -1
+var chest_index := -1
 var neck_index := -1
 var field_turn_lean := 0.0
 var field_pitch := 0.0
@@ -695,6 +696,7 @@ func _bind_soles(world: Node3D, visual: Node3D = null) -> void:
 		neutral_toes = [_toe_relative(0), _toe_relative(1)]
 		pelvis_index = skeleton.find_bone("Pelvis")
 		spine_index = skeleton.find_bone("Spine")
+		chest_index = skeleton.find_bone("Chest")
 		neck_index = skeleton.find_bone("Neck")
 		for bone_name: String in ["Spine", "Chest", "Neck", "Head"]:
 			var bone := skeleton.find_bone(bone_name)
@@ -913,6 +915,8 @@ func _settle_support() -> void:
 		var neck := skeleton.get_bone_global_pose(neck_index)
 		neck.basis = Basis(right, -field_pitch * .60) * Basis(forward, field_turn_lean * .50) * neck.basis
 		preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton, neck_index, neck.basis)
+	if not work_pose_active() and special.is_empty():
+		_limit_travel_pitch()
 	if field_arm_weight > .001:
 		var axes: Basis = skeleton.global_basis.inverse() * contact_world.actor.global_basis
 		var up := axes.y.normalized()
@@ -1142,11 +1146,29 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		# Balance the rack over the boots. The chest accepts acceleration and
 		# releases it at a stop while the head continues looking down the trail.
 		var acceleration_ratio := clampf((actual_speed-last_travel_speed) / (dt*acceleration), -1., 1.)
-		var load_pitch := deg_to_rad(7.0) * pack_load * smoothstep(.10, 3.1, actual_speed)
+		var load_pitch := deg_to_rad(2.0) * pack_load * smoothstep(.10, 3.1, actual_speed)
 		# Keep the authored forward run line with the narrower arm envelope.
 		var run_pitch := deg_to_rad(.8) * smoothstep(3.2, 6.0, actual_speed)
-		var push_pitch := deg_to_rad(4.0) * acceleration_ratio
+		var push_pitch := deg_to_rad(2.0) * acceleration_ratio
 		field_pitch = lerpf(field_pitch, run_pitch + load_pitch + push_pitch, 1.-exp(-11.*dt))
 		field_arm_weight = lerpf(field_arm_weight, smoothstep(.3, 3.2, actual_speed), 1.-exp(-13.*dt))
 	last_travel_speed = actual_speed
 	return actual_speed
+
+func _limit_travel_pitch() -> void:
+	if chest_index < 0: return
+	var basis := skeleton.global_basis.orthonormalized()
+	var actor_basis: Basis = contact_world.actor.global_basis.orthonormalized()
+	var pelvis := skeleton.get_bone_global_pose(pelvis_index).origin
+	var chest := skeleton.get_bone_global_pose(chest_index).origin
+	var torso := basis * (chest - pelvis)
+	var pitch := atan2(torso.dot(actor_basis.z), torso.dot(Vector3.UP))
+	var limit := deg_to_rad(lerpf(6.0, 10.0, smoothstep(.15, 4.6, last_travel_speed)))
+	var correction := clampf(pitch, -limit, limit) - pitch
+	if absf(correction) <= .00001: return
+	# Rotate the upper chain around the pelvis without moving the grounded legs.
+	var rotation := Basis(basis.inverse() * actor_basis.x, correction)
+	var spine := skeleton.get_bone_global_pose(spine_index)
+	spine.origin = pelvis + rotation * (spine.origin - pelvis)
+	spine.basis = rotation * spine.basis
+	skeleton.set_bone_global_pose(spine_index, spine)
