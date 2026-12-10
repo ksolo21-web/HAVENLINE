@@ -14,6 +14,13 @@ uniform bool has_emission_map;
 uniform bool multiply_emission;
 uniform float roughness = 1.0;
 uniform float metalness;
+uniform sampler2D roughness_map : filter_linear_mipmap, repeat_enable;
+uniform sampler2D metalness_map : filter_linear_mipmap, repeat_enable;
+uniform bool has_roughness_map;
+uniform bool has_metalness_map;
+uniform bool packed_surface_map;
+uniform vec4 roughness_channel;
+uniform vec4 metalness_channel;
 uniform float specular = 0.5;
 uniform float relief_depth = 1.0;
 uniform bool has_relief;
@@ -33,6 +40,16 @@ void fragment() {
 	ALBEDO = albedo * tint.rgb * (vertex_paint ? COLOR.rgb : vec3(1.0));
 	ROUGHNESS = roughness;
 	METALLIC = metalness;
+	if (has_roughness_map) {
+		vec4 surface_map = texture(roughness_map, UV);
+		ROUGHNESS *= dot(surface_map, roughness_channel);
+		if (packed_surface_map) {
+			METALLIC *= dot(surface_map, metalness_channel);
+		}
+	}
+	if (has_metalness_map && !packed_surface_map) {
+		METALLIC *= dot(texture(metalness_map, UV), metalness_channel);
+	}
 	SPECULAR = specular;
 	vec3 fill = emission.rgb;
 	if (has_emission_map) {

@@ -16,6 +16,11 @@ var last_eye := Vector3.INF
 var last_ultra := true
 var last_survivors := PackedVector3Array()
 
+static func _channel_weights(channel: int) -> Vector4:
+	const WEIGHTS := [Vector4(1, 0, 0, 0), Vector4(0, 1, 0, 0), Vector4(0, 0, 1, 0),
+		Vector4(0, 0, 0, 1), Vector4(1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0, 0)]
+	return WEIGHTS[channel]
+
 func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 	if not material_variants.has(source):
 		var paint := ShaderMaterial.new()
@@ -40,6 +45,13 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		paint.set_shader_parameter("vertex_paint", source.vertex_color_use_as_albedo)
 		paint.set_shader_parameter("roughness", source.roughness)
 		paint.set_shader_parameter("metalness", source.metallic)
+		paint.set_shader_parameter("has_roughness_map", source.roughness_texture != null)
+		paint.set_shader_parameter("has_metalness_map", source.metallic_texture != null)
+		paint.set_shader_parameter("roughness_map", source.roughness_texture)
+		paint.set_shader_parameter("metalness_map", source.metallic_texture)
+		paint.set_shader_parameter("packed_surface_map", source.roughness_texture == source.metallic_texture)
+		paint.set_shader_parameter("roughness_channel", _channel_weights(source.roughness_texture_channel))
+		paint.set_shader_parameter("metalness_channel", _channel_weights(source.metallic_texture_channel))
 		paint.set_shader_parameter("specular", source.metallic_specular)
 		paint.set_shader_parameter("has_relief", source.normal_enabled)
 		paint.set_shader_parameter("relief", source.normal_texture)

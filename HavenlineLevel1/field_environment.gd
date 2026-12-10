@@ -1153,7 +1153,6 @@ func install_woods() -> void :
 				grove.set_meta("tree_mesh_pose", part.transform)
 				if is_backdrop:
 					configure_backdrop_pine(grove)
-					grove.lod_bias = BACKDROP_LOD_BIAS
 				parent.add_child(grove)
 				if depth_mesh:
 					var depth := PineDepth.add_to(grove, depth_mesh)
@@ -1200,6 +1199,7 @@ func is_backdrop_pine(at: Vector3) -> bool:
 
 func configure_backdrop_pine(part: GeometryInstance3D) -> void:
 	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.lod_bias = BACKDROP_LOD_BIAS
 
 
 func flat_label(parent: Node3D, at: Vector3, px: float) -> Label3D:
