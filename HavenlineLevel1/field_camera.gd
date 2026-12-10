@@ -9,9 +9,17 @@ const MAX_LEAD_METRES: = 2.1
 const FOLLOW_SPEED_LIMIT: = 10.5
 const DISCONTINUITY_METRES: = 4.5
 const TARGET_RANGE: = 6.8
+const MIN_SUBJECT_DEPTH := 3.0
 
 var previous_feet: = Vector3.INF
 var travel: = Vector3.ZERO
+var last_camera_position := Vector3.INF
+var warned_invalid_view := false
+
+func _warn_view() -> void:
+	if warned_invalid_view: return
+	warned_invalid_view = true
+	push_warning("The field camera ignored an invalid follow view.")
 
 static func view_span(short_span: float, size: Vector2) -> Vector2:
 	if not size.is_finite() or size.x <= 0.0 or size.y <= 0.0: return Vector2.ONE * short_span
@@ -213,7 +221,9 @@ func update(world, dt: float) -> void :
 	var feet: Vector3 = world.actor.global_position
 	var camera: Camera3D = world.camera
 	var canvas: = camera.get_viewport().get_visible_rect()
-	if not feet.is_finite() or not is_finite(dt) or dt <= 0.0 or not canvas.has_area() or not canvas.size.is_finite() or not is_finite(camera.size) or camera.size <= 0.0: return
+	if not feet.is_finite() or not is_finite(dt) or dt <= 0.0 or not canvas.has_area() or not canvas.size.is_finite() or not is_finite(camera.size) or camera.size <= 0.0:
+		_warn_view()
+		return
 	var basis: = camera.global_basis
 	var ground_up: = basis.y.slide(Vector3.UP)
 	if ground_up.length_squared() < 0.01: return
@@ -225,7 +235,7 @@ func update(world, dt: float) -> void :
 	var inset: = minf(canvas.size.x, canvas.size.y) * 0.027
 	var view: = _screen_rect(hud._safe_rect().intersection(canvas).grow( - inset), canvas, span)
 	var warp: = not previous_feet.is_finite() or feet.distance_squared_to(previous_feet) > DISCONTINUITY_METRES * DISCONTINUITY_METRES
-	var measured: = Vector3.ZERO if warp else ((feet - previous_feet).slide(Vector3.UP) / dt).limit_length(8.0)
+	var measured: = Vector3.ZERO if warp else ((feet - previous_feet).slide(Vector3.UP) / maxf(dt, 0.0001)).limit_length(8.0)
 	var time: = minf(dt, 0.1)
 	travel = Vector3.ZERO if warp else travel.lerp(measured, 1.0 - exp( - VELOCITY_RATE * time))
 	previous_feet = feet
@@ -248,4 +258,11 @@ func update(world, dt: float) -> void :
 	var permitted: = _limits(lead, view)
 	if permitted.has_area(): shift = shift.clamp(permitted.position, permitted.end)
 	var next: = base + basis.x * shift.x - ground_up * (shift.y / ground_up.length_squared())
-	camera.global_position = next if warp else camera.global_position.move_toward(next, FOLLOW_SPEED_LIMIT * time)
+	if not next.is_finite():
+		_warn_view()
+		if last_camera_position.is_finite(): camera.global_position = last_camera_position
+		return
+	var depth := (next - feet).dot(basis.z)
+	next += basis.z * maxf(0.0, MIN_SUBJECT_DEPTH - depth)
+	camera.global_position = next if warp or not camera.global_position.is_finite() else camera.global_position.move_toward(next, FOLLOW_SPEED_LIMIT * time)
+	last_camera_position = camera.global_position

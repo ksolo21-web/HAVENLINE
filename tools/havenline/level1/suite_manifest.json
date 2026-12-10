@@ -1,5 +1,11 @@
 {
   "entries": {
+    "tests/qa_field_zoom_continuity.gd": {
+      "status": "required",
+      "reason": "A held zoom preserves the world span on camp reveal, and resize, pinch and teleport keep the camera and projected scale bounded.",
+      "owner_pr": 180,
+      "added_date": "2026-12-10"
+    },
     "tests/qa_stock_label_anchors.gd": {
       "status": "required",
       "reason": "Station-local bay labels remain fixed during motion and project separately from stock labels and essential HUD at the four screen sizes.",

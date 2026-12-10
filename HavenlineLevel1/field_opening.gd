@@ -1707,8 +1707,8 @@ func _clear_paid_machine_site() -> void :
 		return
 
 func _sync_play_camera() -> void:
-	trial_camera.play_span = CampCatalog.play_span(field_env.camp_plan()) if camp_active else trial_camera.NORMAL_SPAN
-	trial_camera.set_ratio(camera, trial_camera.zoom_ratio)
+	var span: float = CampCatalog.play_span(field_env.camp_plan()) if camp_active else trial_camera.NORMAL_SPAN
+	trial_camera.set_play_span(camera, span)
 
 func _sync_camp_plan(animate: bool) -> void:
 	if not camp_layout: return
