@@ -65,6 +65,16 @@
       "reason": "The experimental cast adapter, aim fixture and preview event receipts are retired.",
       "owner_pr": 132,
       "added_date": "2026-12-02"
+    },
+    "tests/qa_l50_raid_sim.gd": {
+      "status": "expected_fail",
+      "category": "E",
+      "phase": "default",
+      "diagnostic": "ERROR: L50 archived combat or geometry calibration mismatch",
+      "reason": "The preregistered standalone model disagrees with the archived L50 combat and geometry receipts. This exact diagnostic follows the independent policy, flight, determinism, naming and schema checks.",
+      "owner_pr": 169,
+      "added_date": "2026-12-08",
+      "timeout_seconds": 120
     }
   }
 }
