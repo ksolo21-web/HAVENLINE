@@ -30,6 +30,7 @@ var finger := -1
 var completion: Completion
 var press_origin := Vector2.ZERO
 var tap_eligible := false
+var offline_press := false
 var visible_since := INF
 
 func install(host: Node3D) -> void:
@@ -38,6 +39,7 @@ func install(host: Node3D) -> void:
 	add_child(completion)
 	completion.install(self)
 	world.opening_hud.level_continue.visibility_changed.connect(_track_continue_visibility)
+	world.opening_hud.level_continue_offline.pressed.connect(func(): completion.press_offline())
 	world.lakeshore = Shore.new()
 	add_child(world.lakeshore)
 	world.lakeshore.setup(world)
@@ -514,7 +516,8 @@ func handle_input(event: InputEvent) -> bool:
 	var armed: bool = button.is_visible_in_tree() and not button.disabled and world.simulation_time - visible_since >= CONTINUE_DELAY
 	if event is InputEventKey:
 		if armed and event.pressed and not event.echo and event.physical_keycode == KEY_ENTER:
-			enter_next_level()
+			if world.opening_hud.level_continue_offline.visible: completion.press_offline()
+			else: enter_next_level()
 			return true
 		return false
 	if event.device == InputEvent.DEVICE_ID_EMULATION: return false
@@ -525,7 +528,11 @@ func handle_input(event: InputEvent) -> bool:
 		if event.button_index != MOUSE_BUTTON_LEFT: return false
 	elif not event is InputEventMouseMotion:
 		return false
-	var rect := button.get_global_rect()
+	var offline: Button = world.opening_hud.level_continue_offline
+	var offline_armed := offline.visible and armed
+	if finger == -1:
+		offline_press = offline_armed and offline.get_global_rect().has_point(event.position)
+	var rect := offline.get_global_rect() if offline_press else button.get_global_rect()
 	if finger != -1:
 		if pointer != finger: return false
 		if event.position.distance_to(press_origin) > TAP_SLOP or not rect.has_point(event.position):
@@ -534,7 +541,9 @@ func handle_input(event: InputEvent) -> bool:
 			finger = -1
 			var confirm: bool = armed and tap_eligible and not event.canceled
 			tap_eligible = false
-			if confirm: enter_next_level()
+			if confirm:
+				if offline_press and offline_armed: completion.press_offline()
+				elif not offline_press: enter_next_level()
 		return true
 	if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed and not event.canceled:
 		if button.is_visible_in_tree() and rect.has_point(event.position) and pointer != world.touch_id:

@@ -109,8 +109,10 @@ func _request_admission() -> void:
 	if not local_continue:
 		_start_request("admit_next_level")
 		return
-	# The ready local exit remains playable in the test build. Save the
-	# pending request alongside the transition without granting any cache.
+	_admit_locally()
+
+func _admit_locally() -> void:
+	# Save the pending request alongside the transition without granting any cache.
 	var previous: Variant = world.inventory.world_state.get(PENDING_REWARDS)
 	var journal: Dictionary = previous.duplicate(true) if previous is Dictionary else {}
 	journal[str(int(request.level))] = {"exit_receipt_hash":request.exit_receipt_hash,"client_revision":request.client_revision}
@@ -124,13 +126,19 @@ func _poll() -> void:
 	var result: Dictionary
 	if action == "level_complete": result = backend.confirm_level_complete(data)
 	else: result = backend.admit_next_level(data)
-	if action == "level_complete" and result.get("error") == "transport_unavailable" \
-			and OS.is_debug_build() and ProjectSettings.get_setting("havenline/build/allow_local_continue", false):
+	var status := String(result.get("status", "ok" if result.get("ok", false) else "pending"))
+	if status == "rejected":
+		pending_action = ""
+		rejected = true
+		return
+	# The transport result is the policy seam for both release and debug.
+	if status != "ok" and result.get("error") == "transport_unavailable":
 		pending_action = ""
 		local_continue = true
-		confirmed_age = 0.0
+		if action == "level_complete": confirmed_age = 0.0
+		else: _admit_locally()
 		return
-	match String(result.get("status", "ok" if result.get("ok", false) else "pending")):
+	match status:
 		"ok":
 			pending_action = ""
 			if action == "level_complete":
@@ -147,10 +155,6 @@ func _poll() -> void:
 				_save_next_level()
 			else:
 				retry = action
-		"rejected":
-			pending_action = ""
-			if action == "level_complete": rejected = true
-			else: retry = action
 		"retry":
 			pending_action = ""
 			retry = action
@@ -215,15 +219,24 @@ func advance(dt: float) -> void:
 func _show_grants() -> bool:
 	return not compact and confirmed and elapsed >= (0.0 if skip else 1.0)
 
-func _ready_to_accept() -> bool:
+func _ready_to_accept(accept_transport_retry := false) -> bool:
 	var read_at := duration() if compact or skip else (3.20 if milestone() else 2.40)
-	return _presentable_completion() and not rejected and save_level == 0 and pending_action.is_empty() and prepare != null and prepare.ready() and elapsed + 0.00001 >= read_at
+	return (_presentable_completion() or accept_transport_retry) and not rejected and save_level == 0 and pending_action.is_empty() and prepare != null and prepare.ready() and elapsed + 0.00001 >= read_at
 
 func can_admit() -> bool:
 	return _ready_to_accept() and elapsed + 0.00001 >= duration() and world.pending_plot_extent == 0 and not world.showing_plot
 
+func can_continue_offline() -> bool:
+	return not retry.is_empty() and _ready_to_accept(true)
+
+func press_offline() -> bool:
+	if not active() or world.persist_blocked or not can_continue_offline(): return false
+	local_continue = true
+	retry = ""
+	return press()
+
 func press() -> bool:
-	if not active() or world.persist_blocked or continue_requested or save_level > 0: return false
+	if not active() or world.persist_blocked or rejected or continue_requested or save_level > 0: return false
 	if retry == "level_complete":
 		_start_request(retry)
 	elif prepare != null and prepare.failed:
@@ -274,7 +287,7 @@ func _present() -> void:
 		copy = "Couldn’t open the next level."
 		action = "Retry"
 	elif local_continue:
-		copy = SYNC_COPY
+		if elapsed < maxf(4.8, duration() + 0.5): copy = SYNC_COPY
 	elif compact:
 		copy = "Level %d complete" % int(request.level)
 	elif not confirmed or (elapsed >= 0.4 and not show_items):
@@ -290,7 +303,7 @@ func _present() -> void:
 	if action.is_empty() and _presentable_completion() and not rejected and save_level == 0:
 		action = "Continue" if compact or int(request.level) == 50 else "Continue to Level %d" % (int(request.level) + 1)
 	world.opening_hud.level_complete_compact = compact
-	world.opening_hud.present_level_complete(copy, _summary() if show_items else "", TEST_LABEL if backend.is_test() else "", action, (_ready_to_accept() and not continue_requested) or retry == "level_complete" or (_presentable_completion() and prepare.failed), _teaser())
+	world.opening_hud.present_level_complete(copy, _summary() if show_items else "", TEST_LABEL if backend.is_test() else "", action, (_ready_to_accept() and not continue_requested) or retry == "level_complete" or (_presentable_completion() and prepare.failed), _teaser(), can_continue_offline())
 
 func published(ordinal: int) -> void:
 	if ordinal != save_level or ordinal == 0: return

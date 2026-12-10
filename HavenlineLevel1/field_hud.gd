@@ -88,6 +88,7 @@ var pulses: = {}
 var health_bar: = ProgressBar.new()
 var health_trail: = ProgressBar.new()
 var level_continue: Button
+var level_continue_offline: Button
 var level_complete_panel: Panel
 var level_complete_compact := false
 var complete_caption: Label
@@ -239,7 +240,7 @@ func _scale_display_font(control: Control) -> void:
 	control.set_meta(&"display_scaled_points", scaled)
 	if current != scaled:
 		control.add_theme_font_size_override("font_size", scaled)
-		if control in [chapter, chapter_detail, level_continue]: reflow.call_deferred()
+		if control in [chapter, chapter_detail, level_continue, level_continue_offline]: reflow.call_deferred()
 
 func _process(delta: float) -> void:
 	if not OS.has_feature("mobile"): return
@@ -362,10 +363,11 @@ func _place_event_caption() -> void :
 		var panel: Rect2 = camp_dock.sheet.get_rect()
 		if Rect2(spot, event_caption.size).intersects(panel):
 			spot.y = maxf(safe.position.y, panel.position.y - event_caption.size.y - 10.0)
-	if is_instance_valid(level_continue) and level_continue.visible:
-		var action_rect := level_continue.get_rect()
-		if Rect2(spot, event_caption.size).intersects(action_rect):
-			spot.y = maxf(safe.position.y, action_rect.position.y - event_caption.size.y - 8.0)
+	for action_button in [level_continue, level_continue_offline]:
+		if is_instance_valid(action_button) and action_button.visible:
+			var action_rect: Rect2 = action_button.get_rect()
+			if Rect2(spot, event_caption.size).intersects(action_rect):
+				spot.y = maxf(safe.position.y, action_rect.position.y - event_caption.size.y - 8.0)
 	if counter_objective_relocated and Rect2(spot, event_caption.size).intersects(objective.get_rect()):
 		spot.y = maxf(safe.position.y, objective.position.y - event_caption.size.y - 8.0)
 	event_caption.position = spot
@@ -609,6 +611,11 @@ func _ready() -> void :
 	level_continue.text = "Continue to Level 2"
 	_action(level_continue, Color("#94551e"), AMBER, Color("#fff0cd"))
 	level_continue.hide()
+	level_continue_offline = _button()
+	level_continue_offline.name = "ContinueOffline"
+	level_continue_offline.text = "Continue offline"
+	_action(level_continue_offline, Color("#94551e"), AMBER, Color("#fff0cd"))
+	level_continue_offline.hide()
 	level_complete_panel = Panel.new()
 	level_complete_panel.name = "LevelCompleteVessel"
 	level_complete_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -630,8 +637,8 @@ func _complete_line(id: String, points: int) -> Label:
 	line.reparent(level_complete_panel, false)
 	return line
 
-func present_level_complete(status: String, items: String, test_label: String, action: String, enabled: bool, teaser := "") -> void:
-	if complete_teaser.text == teaser and complete_caption.text == status and complete_rewards.text == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled:
+func present_level_complete(status: String, items: String, test_label: String, action: String, enabled: bool, teaser := "", allow_offline := false) -> void:
+	if complete_teaser.text == teaser and complete_caption.text == status and complete_rewards.text == items and complete_test_label.text == test_label and level_continue.visible == not action.is_empty() and (action.is_empty() or level_continue.text == action) and level_continue.disabled == not enabled and level_continue_offline.visible == allow_offline:
 		return
 	complete_caption.text = status
 	complete_teaser.text = teaser
@@ -644,6 +651,7 @@ func present_level_complete(status: String, items: String, test_label: String, a
 	level_complete_panel.visible = not (status.is_empty() and items.is_empty() and test_label.is_empty())
 	level_continue.visible = not action.is_empty()
 	level_continue.disabled = not enabled
+	level_continue_offline.visible = allow_offline
 	if not action.is_empty(): level_continue.text = action
 	reflow()
 
@@ -660,7 +668,17 @@ func _place_level_complete(safe: Rect2) -> void:
 	level_continue.position = Vector2(
 		pane.get_center().x - level_continue.size.x * 0.5,
 		maxf(pane.position.y, button_bottom - level_continue.size.y))
-	if not level_complete_panel.visible: return
+	if level_continue_offline.visible:
+		var offline_font := level_continue_offline.get_theme_font("font")
+		var offline_width := offline_font.get_string_size(level_continue_offline.text, HORIZONTAL_ALIGNMENT_LEFT, -1, level_continue_offline.get_theme_font_size("font_size")).x + 24.0
+		level_continue_offline.size = Vector2(minf(pane.size.x, maxf(touch, offline_width)), level_continue.size.y)
+		level_continue_offline.position = Vector2(pane.get_center().x - level_continue_offline.size.x * 0.5, level_continue.position.y - level_continue_offline.size.y - 8.0)
+		if level_continue.size.x + level_continue_offline.size.x + 8.0 <= pane.size.x:
+			level_continue.position.x = pane.position.x
+			level_continue_offline.position = Vector2(pane.end.x - level_continue_offline.size.x, level_continue.position.y)
+	var has_caption := [complete_caption, complete_rewards, complete_teaser, complete_test_label].any(func(label): return label.visible)
+	level_complete_panel.visible = has_caption
+	if not has_caption: return
 	var panel_width := minf(382.0, pane.size.x)
 	var offset := 10.0
 	for label: Label in [complete_caption, complete_rewards, complete_teaser, complete_test_label]:
@@ -673,14 +691,24 @@ func _place_level_complete(safe: Rect2) -> void:
 	level_complete_panel.size = Vector2(panel_width, maxf(touch, offset + 3.0))
 	var panel_x := pane.end.x - panel_width
 	var column := Rect2(panel_x, pane.position.y, panel_width, pane.size.y)
-	var panel_top := pane.position.y
+	var resource_clear := maxf(pane.position.y, counts_area.end.y + 8.0)
+	var panel_top := resource_clear
 	var obstacles := [plate, objective, event_caption]
 	var host = camp_dock.world
 	if host and host.encounters: obstacles.append(host.encounters.raids.sites.notice)
 	for obstacle in obstacles:
 		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(column):
 			panel_top = maxf(panel_top, obstacle.get_global_rect().end.y + 10.0)
-	level_complete_panel.position = Vector2(panel_x, minf(panel_top, pane.end.y - dock_height - level_complete_panel.size.y - 10.0))
+	var panel_bottom := pane.end.y - dock_height - 10.0
+	if level_continue_offline.visible:
+		panel_bottom = minf(panel_bottom, minf(level_continue.position.y, level_continue_offline.position.y) - 8.0)
+	elif level_continue.visible and pane.size.x < panel_width + level_continue.size.x + 10.0:
+		panel_bottom = minf(panel_bottom, level_continue.position.y - 8.0)
+	var latest_top := panel_bottom - level_complete_panel.size.y
+	if latest_top < resource_clear:
+		level_complete_panel.hide()
+		return
+	level_complete_panel.position = Vector2(panel_x, minf(panel_top, latest_top))
 
 	if level_continue.visible and level_complete_panel.get_rect().grow(8.0).intersects(level_continue.get_rect()):
 		if pane.size.x >= panel_width + level_continue.size.x + 10.0:
