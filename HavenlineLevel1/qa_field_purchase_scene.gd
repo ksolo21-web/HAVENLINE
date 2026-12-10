@@ -205,8 +205,9 @@ func run() -> void:
 		retired_corners.all(func(at): return game.depot.target_at(at).is_empty()))
 	check("Original corner pads cannot accept payments or stock",game.find_children("*StoragePlot","",true,false).is_empty() and game.carry.receivers.storage_wood==game.depot.apron and game.carry.receivers.storage_stone==game.depot.upgrade_mark and game.carry.receivers.storage_meat==game.depot.upgrade_mark)
 	check("Second expansion is the next build",game.offer_floors[Rules.SECOND].is_visible_in_tree() and not game.offer_floors[Rules.TOWER].is_visible_in_tree())
-	# Shelf flights cannot cross the closed palisade. Withdraw through the
-	# normal exchange at each visible shelf, then spend from the pack.
+	check("Storehouse tender never cascades into the new expansion",game.inventory.remaining(Rules.SECOND)==game.inventory.costs[Rules.SECOND])
+	# Withdraw through the normal exchange at each visible shelf, then pay
+	# at the expansion on a separate visit.
 	var exchange = game.settlement_loop.exchange
 	for kind: String in ["wood","stone","meat"]:
 		game.actor.global_position = exchange.pickup_position(kind)

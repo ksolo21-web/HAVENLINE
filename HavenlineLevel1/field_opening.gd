@@ -1533,6 +1533,11 @@ func _finish_purchase(id: String, player_contact: = false) -> void :
 			snow_truck.restore_scene()
 		elif id.begins_with("storage_"):
 			depot.pause_purchase(actor.position, anchor)
+			if inventory.offer_open(Progress.SECOND):
+				var expansion: Node3D = carry.receivers[Progress.SECOND]
+				if Reach.payment_distance(expansion, actor.global_position, layout.actor_radius) <= Reach.NEAR:
+					# Opening a nearby offer must not turn the same stop into a second purchase.
+					exit_required[Progress.SECOND] = true
 		elif id == UPGRADE_OFFER or id in Progress.ADDITIONAL_AXES:
 			character_kit.set_count(inventory.equipped_axes())
 			_upgrade_sparks()
