@@ -63,6 +63,13 @@ func run() -> void:
 	game = load("res://field_opening.tscn").instantiate()
 	root.add_child(game)
 	current_scene = game
+	if "--combat-cutaway-only" in args:
+		game.set_physics_process(false)
+		await combat_sightline_probe()
+		write_evidence("combat-cutaway.json")
+		await Session.drain_field_audio(self, game)
+		quit(int(not failures.is_empty()))
+		return
 	# Reproduce the profiler encounter on both revisions. Older reference
 	# builds also used this pack when reserving grove positions.
 	for wolf in game.enemies.duplicate(): game.encounters._remove(wolf)
@@ -84,12 +91,6 @@ func run() -> void:
 	evidence["forest_placements"] = forest_placements()
 	if "--pine-presets" in args:
 		await capture_pine_presets()
-		await Session.drain_field_audio(self, game)
-		quit(int(not failures.is_empty()))
-		return
-	if "--combat-cutaway-only" in args:
-		await combat_sightline_probe()
-		write_evidence("combat-cutaway.json")
 		await Session.drain_field_audio(self, game)
 		quit(int(not failures.is_empty()))
 		return
