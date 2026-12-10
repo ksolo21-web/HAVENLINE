@@ -63,6 +63,7 @@ func _process(_dt:float)->void:
 func select(id:String)->void:
 	selected="" if selected==id else id
 	expanded=false
+	if not selected.is_empty(): world.camp_layout.place_conveyor_offer(selected)
 	world._refresh_field()
 
 func handle(event:InputEvent)->bool:

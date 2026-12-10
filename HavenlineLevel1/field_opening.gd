@@ -1860,6 +1860,9 @@ func _sync_core_pads(layout_level := 0) -> void:
 		if id == "saw_bench" and pad_level < 7:
 			# Use the walk gap by the storehouse, clear of the south palisade.
 			approach = Vector2(-size.x * 0.5 - 0.75, 0.30)
+		elif id == "quarry_drill" and field_env.camp_layout_level == 2:
+			# Expose the east payment edge between the new drill and the wall.
+			approach.x = .75
 		var at := CampCatalog.point(slot.xz) + approach
 		if id == "watchtower" and inventory.campaign and field_env.camp_layout_level == 1:
 			var clear_at: Vector2 = camp_layout.payment_pad_position(mark, at, camp_layout.obstacles())
@@ -2054,6 +2057,8 @@ func _stage_campaign_pad(stage: Dictionary, id: String) -> bool:
 	var offer: Dictionary = CampCatalog.plan(stage.ordinal).projects[row.id]
 	var at := CampCatalog.point(offer.xz)
 	if not inventory.complete(id):
+		if field_env.camp_layout_level < stage.ordinal:
+			at = CampCatalog.point(offer.get("tender_before_expansion_xz", offer.xz))
 		if stage.ordinal <= Progress.WORLD_ONE_PLAYABLE_LEVELS:
 			var with_clearance: Vector2 = camp_layout.payment_pad_position(mark, at, stage.reserved)
 			if with_clearance.is_finite():

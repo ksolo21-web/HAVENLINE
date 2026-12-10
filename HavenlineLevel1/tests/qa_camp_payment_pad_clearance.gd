@@ -9,6 +9,7 @@ const TEST := "res://tests/qa_camp_payment_pad_clearance.gd"
 var world
 var failures: Array[String] = []
 var checked := 0
+var selected_conveyors := {}
 
 func _initialize() -> void:
 	if not Session.isolated(self, TEST): run.call_deferred()
@@ -103,8 +104,16 @@ func run() -> void:
 				var mark: Node3D = world.offer_floors[id]
 				if mark.visible and not book.complete(id):
 					_inspect(phase + " " + id, mark, floor, reachable, sweeps)
+			for id: String in world.Progress.LINES:
+				if not book.offer_open(id): continue
+				var menu = world.settlement_loop.conveyors.menu
+				menu.select(id)
+				var line: Node3D = world.offer_floors[id]
+				selected_conveyors[phase + " " + id] = [line.position.x, line.position.z]
+				_inspect(phase + " selected " + id, line, floor, reachable, sweeps)
+				menu.select(id)
 			await process_frame
-	print("CAMP_PAYMENT_PAD_CLEARANCE ", JSON.stringify({"checked": checked, "failures": failures}))
+	print("CAMP_PAYMENT_PAD_CLEARANCE ", JSON.stringify({"checked": checked, "selected_conveyors": selected_conveyors, "failures": failures}))
 	await Session.drain_field_audio(self, world)
 	world.queue_free()
 	await process_frame

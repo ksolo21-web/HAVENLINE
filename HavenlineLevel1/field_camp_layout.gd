@@ -207,13 +207,12 @@ func _warehouse_service_offset(at: Vector2, upgrade: bool) -> Vector3:
 			# Offset the tender from the storehouse wall as well as the
 			# southern sweep, so the capsule can reach its marked deck.
 			offset = Vector3(-3.40, 0.0, -1.525)
-		if not at.is_equal_approx(original[Rules.STORAGE[0]]):
-			# The catalog reserves a full default delivery yard. At a
-			# relocated house, serve the door and its adjacent wall instead
-			# of extending both receivers into the gate approach.
-			offset.z = 1.10 if upgrade else 1.76
-			if upgrade and at.x < original[Rules.STORAGE[0]].x - .25:
-				offset.x = -offset.x
+	if world.field_env.camp_layout_level <= 2 and not at.is_equal_approx(original[Rules.STORAGE[0]]):
+		# The compact yards need the relocated receivers at the door and
+		# adjoining wall, outside the approach to their unchanged gate.
+		offset.z = 1.10 if upgrade else 1.76
+		if upgrade and at.x < original[Rules.STORAGE[0]].x - .25:
+			offset.x = -offset.x
 	return offset
 
 func _plot_rect(mark:Node3D, at:Vector2) -> Rect2:
@@ -256,13 +255,14 @@ func payment_pad_fits(at: Vector2, local: Rect2, reserved: Array[Rect2]) -> bool
 
 var payment_positions := {}
 
-func payment_pad_position(mark: Node3D, preferred: Vector2, occupied: Array[Rect2] = []) -> Vector2:
+func payment_pad_position(mark: Node3D, preferred: Vector2, occupied: Array[Rect2] = [], reachable := Callable()) -> Vector2:
 	var local := payment_pad_bounds(mark)
 	var key := [world.field_env.camp_layout_level, local, preferred]
-	if occupied.is_empty() and payment_positions.has(key): return payment_positions[key]
+	var cacheable := occupied.is_empty() and not reachable.is_valid()
+	if cacheable and payment_positions.has(key): return payment_positions[key]
 	var reserved := payment_gate_bounds() + occupied
-	if payment_pad_fits(preferred, local, reserved):
-		if occupied.is_empty(): payment_positions[key] = preferred
+	if payment_pad_fits(preferred, local, reserved) and (not reachable.is_valid() or reachable.call(preferred)):
+		if cacheable: payment_positions[key] = preferred
 		return preferred
 	# This runs on pad construction and fence changes. Search the same
 	# 0.25 m spacing used by the building placement UI.
@@ -277,11 +277,41 @@ func payment_pad_position(mark: Node3D, preferred: Vector2, occupied: Array[Rect
 			var distance := offset.length_squared()
 			if distance >= score: continue
 			var at := preferred + offset
-			if payment_pad_fits(at, local, reserved):
+			if payment_pad_fits(at, local, reserved) and (not reachable.is_valid() or reachable.call(at)):
 				best = at
 				score = distance
-	if occupied.is_empty(): payment_positions[key] = best
+	if cacheable: payment_positions[key] = best
 	return best
+
+func place_conveyor_offer(id: String) -> void:
+	if not world.inventory.offer_open(id): return
+	var mark: Node3D = world.offer_floors[id]
+	var radius: float = world.layout.actor_radius
+	var floor := bounds().grow(-radius - .18)
+	var solids := obstacles()
+	var aisles = world.settlement_loop.conveyors.network.aisles
+	var standing := PackedVector2Array()
+	if aisles:
+		for cell: Vector2i in aisles.public_cells:
+			var at: Vector2 = aisles._at(cell)
+			if aisles.disc_clear(at, radius): standing.append(at)
+	else:
+		for cell: Vector2i in _vehicle_walkable_floor(floor, solids):
+			standing.append(floor.position + Vector2(cell) * VEHICLE_WALK_STEP)
+	var approach := payment_pad_bounds(mark).grow(.40)
+	var apron: Vector3 = world.depot.apron.global_position
+	var worker_radius: float = world.survivor.FOOT_RADIUS
+	var reachable := func(at: Vector2) -> bool:
+		var zone := Rect2(at + approach.position, approach.size)
+		for feet: Vector2 in standing:
+			if zone.has_point(feet) and world.field_env.travel_clear(on_ground(feet), on_ground(at), .10):
+				return aisles != null or not walking_path(apron, on_ground(at), worker_radius).is_empty()
+		return false
+	var at := payment_pad_position(mark, Rules.POSITIONS[id], solids, reachable)
+	if not at.is_finite(): return
+	mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+	mark.set_meta(&"outside_camp_payment", false)
+	world.Reach.forget(mark)
 
 func campaign_pad_reservations() -> Array[Rect2]:
 	var result: Array[Rect2] = []
