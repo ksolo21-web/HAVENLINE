@@ -56,8 +56,6 @@ func install(host) -> void:
 		bins[kind] = bin
 		world.carry.define_storage(kind,bin)
 		var label: Label3D = world.field_env.flat_label(bin,Vector3.ZERO,BALANCE_PIXEL_SIZE)
-		label.rotation = Vector3.ZERO
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.global_position = house.bay_label_position(kind)
 		labels[kind] = label
 	apron = Offer.new()

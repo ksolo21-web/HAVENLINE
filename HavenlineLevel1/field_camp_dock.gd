@@ -580,13 +580,13 @@ func choose(id: String) -> void :
 		var automation = world.settlement_loop.conveyors.menu
 		if automation.selected != id: automation.select(id)
 	var update_orbit_plot: = id in P.ADDITIONAL_AXES or tracking in P.ADDITIONAL_AXES
-	tracking = id
-	if update_orbit_plot: world._refresh_field()
 	tracking_name = {"home": "Camp", "depot": "Storehouse", "worker": "Survivor", "rescue": "Rescue plot", "fish_rack": "Fishing rack", "fish_crate": "Catch crate"}.get(id, P.TITLES.get(id, "Camp"))
 	if id.begins_with("machine_"):
 		var raw: = id.get_slice(":", 1)
 		tracking_name = WORKSHOPS[raw][0] + (" input" if id.begins_with("machine_input:") else " output")
 	if not world.camp_active and id == "home": tracking_name = "Camp plot"
+	tracking = id
+	if update_orbit_plot: world._refresh_field()
 	if world.has_method("_refresh_hud_field"): world._refresh_hud_field(false)
 
 func tracked_point() -> Vector3:
