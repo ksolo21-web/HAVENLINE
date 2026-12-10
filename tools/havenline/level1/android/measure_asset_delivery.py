@@ -10,9 +10,13 @@ import secrets
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 
-from asset_delivery import read_sparse
+if __package__:
+    from .asset_delivery import read_sparse
+else:
+    from asset_delivery import read_sparse
 
 MODULES = ("base", "field_core", "expanded_camp", "snow_vehicles")
 AUDIT = dict(zip(MODULES, (111_656_935, 133_849_583, 28_175_167, 22_598_198)))
@@ -105,6 +109,15 @@ def verify_install_time(archive):
     return {"resource_count": len(resources), "resource_bytes": sum(len(unit.data) for unit in resources.values())}
 
 
+def release_permissions(manifest_xml):
+    manifest = ET.fromstring(manifest_xml)
+    name = "{http://schemas.android.com/apk/res/android}name"
+    permissions = sorted({elem.attrib[name] for elem in manifest if elem.tag.startswith("uses-permission")})
+    if "android.permission.INTERNET" in permissions:
+        raise ValueError("The World 1 release manifest requests INTERNET")
+    return permissions
+
+
 def generate_key(java, key, password):
     capture("Disposable signing key", [str(java / "keytool"), "-genkeypair", "-storetype", "PKCS12",
             "-keystore", str(key), "-storepass:file", str(password), "-alias", "review", "-keyalg", "RSA",
@@ -143,6 +156,7 @@ def main():
     capture("Private AAB signing", [str(java / "jarsigner"), "-keystore", str(key), "-storepass:file", str(password),
             "-signedjar", str(bundle), str(unsigned), "review"])
     capture("AAB validation", [*bundletool, "validate", f"--bundle={bundle}"])
+    permissions = release_permissions(capture("Release base manifest", [*bundletool, "dump", "manifest", f"--bundle={bundle}", "--module=base"]))
     query = build_apks(bundletool, bundle, apks, spec, key, password)
 
     sizes = {name: {"aab_payload_bytes": 0, "aab_compressed_bytes": 0, "audit_proxy_bytes": AUDIT[name]} for name in MODULES}
@@ -184,6 +198,7 @@ def main():
         sizes[name]["bundletool_download_bytes"] = estimates[name]
     signed_bytes = bundle.stat().st_size
     payload = {"commit": sha, "device": ABI_SPEC, "base_download_cap_bytes": CAP, "modules": sizes,
+               "release_permissions": permissions,
                "signed_aab_file_bytes": signed_bytes,
                "bundletool_install_time_download_bytes": install,
                "base_below_download_cap": max(base["max"], repeat_base["max"]) < CAP,
