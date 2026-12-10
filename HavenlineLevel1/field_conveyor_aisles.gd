@@ -541,6 +541,21 @@ func _live_floor(p: Vector2, radius: float) -> bool:
 	var at:= Vector3(p.x, 0.0, p.y)
 	return world.field_env.travel_clear(at, at, radius)
 
+# Construction can enclose the last floor cell near a loading apron.
+# Look for a real public landing before using the field's legacy seed pose.
+func _nearest_public_cell(feet: Vector2, radius: float) -> Vector2i:
+	var nearest := Vector2i(-999, -999)
+	var best := INF
+	for cell: Vector2i in public_cells:
+		var point := _at(cell)
+		var distance := feet.distance_squared_to(point)
+		if distance >= best: continue
+		if not _body_clear(point, radius) or not disc_clear(point, radius) or not _live_floor(point, radius): continue
+		if not world.field_env.is_inside_camp(Vector3(point.x, 0.0, point.y)): continue
+		nearest = cell
+		best = distance
+	return nearest
+
 func resume_position(at: Vector3, radius: float) -> Vector3:
 	var feet:= Walk.flat(at)
 
@@ -565,6 +580,7 @@ func resume_position(at: Vector3, radius: float) -> Vector3:
 		if public_cells.has(cell) and _step_clear(feet, _at(cell)):
 			return at
 	if not public_cells.has(cell):
-		return world.lifecycle.safe_start()
+		cell = _nearest_public_cell(feet, radius)
+		if not public_cells.has(cell): return world.lifecycle.safe_start()
 	var point:= _at(cell)
 	return Vector3(point.x, at.y, point.y)
