@@ -258,7 +258,16 @@ func live() -> void:
 	log_entries.append(layout.snapshot())
 
 func level_two() -> void:
-	for id in ["L2_project_1","L2_project_2","quarry_drill","watchtower"]: open_site(id)
+	open_site("L2_project_1")
+	# Wait for the commissioned East wing to publish the second tender.
+	var second_tender: String = field.inventory.L2_SECOND_TENDER
+	for tick in 120:
+		if field.carry.receivers.has(second_tender): break
+		await physics_frame
+	var second_ready: bool = field.carry.receivers.has(second_tender) and field.inventory.offer_open(second_tender)
+	verify("The completed East wing offers the second works tender", second_ready)
+	if not second_ready: return
+	for id in [second_tender,"quarry_drill","watchtower"]: open_site(id)
 	verify("Drill and tower have their paid works receipts after Level 2 admission",
 		field.inventory.settlement.level == 2 and field.inventory.complete("quarry_drill") and field.inventory.complete("watchtower"))
 	field.actor.global_position = Vector3(0,0,field.field_env.south_gate_z()+1.10)
