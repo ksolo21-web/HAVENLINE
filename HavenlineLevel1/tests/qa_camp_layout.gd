@@ -205,8 +205,8 @@ func live() -> void:
 		translated=true
 		for i in before.size():
 			if id == "north_counter" and i == 1:
-				var lane: Dictionary = layout.plan().counter_alternates[0].lane
-				translated = translated and after[i].distance_to(Vector3(lane.x, before[i].y, lane.z)) < .001
+				var front: Vector2 = layout.Catalog.point(layout.Catalog.exterior_counter_service(1, row[1]).front)
+				translated = translated and after[i].distance_to(Vector3(front.x, before[i].y, front.y)) < .001
 			elif id == "storage_wood" and i < 2:
 				var expected: Vector3 = layout.on_ground(row[1]) + layout._warehouse_service_offset(row[1], i == 1)
 				expected.y = before[i].y
@@ -216,11 +216,13 @@ func live() -> void:
 		verify(id+" inputs, outputs and guard follow",translated)
 	await photograph("05-paid-equipment-and-counter-rearranged")
 	await click(layout.overlay.done.get_global_rect().get_center())
-	var lane: Dictionary = layout.plan().counter_alternates[0].lane
+	var front: Vector2 = layout.Catalog.point(layout.Catalog.exterior_counter_service(1, COUNTER_DESTINATION).front)
 	var customer: Vector3 = field.counter.customer_point.global_position
-	verify("Service point and queue meet across the relocated west counter bay",
+	verify("Relocated west counter keeps the worker inside and buyers outside",
 		field.counter.at_service(field.counter.service_point.global_position)
-		and Vector2(customer.x,customer.z).is_equal_approx(Vector2(lane.x,lane.z))
+		and field.field_env.is_inside_camp(field.counter.service_point.global_position)
+		and not field.field_env.is_inside_camp(customer)
+		and Vector2(customer.x,customer.z).is_equal_approx(front)
 		and is_equal_approx(field.field_env.counter_center_x,COUNTER_DESTINATION.x))
 	verify("Storehouse at new position accepts side loading",field.depot.at_loading_area(field.depot.apron.global_position))
 	# Use the relocated doors, and serve an actual waiting customer at the new north-wall slot.

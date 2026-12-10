@@ -1861,7 +1861,11 @@ func _sync_core_pads(layout_level := 0) -> void:
 			# Use the walk gap by the storehouse, clear of the south palisade.
 			approach = Vector2(-size.x * 0.5 - 0.75, 0.30)
 		var at := CampCatalog.point(slot.xz) + approach
-		at = _campaign_payment_position(mark, at)
+		if id == "watchtower" and inventory.campaign and field_env.camp_layout_level == 1:
+			var clear_at: Vector2 = camp_layout.payment_pad_position(mark, at, camp_layout.obstacles())
+			at = clear_at if clear_at.is_finite() else _campaign_payment_position(mark, at)
+		else:
+			at = _campaign_payment_position(mark, at)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
@@ -2029,11 +2033,13 @@ func _rebuild_campaign_pads() -> void:
 		settlement_loop.completion.layout_changed()
 
 func campaign_stage(ordinal: int) -> Dictionary:
-	var stage := {"ordinal": ordinal, "root": Node3D.new(), "ids": [], "marks": {}, "pieces": {}, "waiting": {}, "assets": {}}
+	var stage := {"ordinal": ordinal, "root": Node3D.new(), "ids": [], "marks": {}, "pieces": {}, "waiting": {}, "assets": {},
+		"reserved": []}
 	stage.root.name = "PreparedCampaign"
 	stage.root.hide()
 	field_env.add_child(stage.root)
 	if ordinal < 2 or camp_layout == null: return stage
+	stage.reserved = camp_layout.campaign_pad_reservations()
 	var projects: Dictionary = CampCatalog.plan(ordinal).projects
 	for id: String in campaign_pending:
 		if projects.has(Progress.Levels.offer_definition(id).id) and inventory.costs.has(id) and Progress.Levels.offer_available(id, ordinal):
@@ -2047,7 +2053,18 @@ func _stage_campaign_pad(stage: Dictionary, id: String) -> bool:
 	mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
 	var offer: Dictionary = CampCatalog.plan(stage.ordinal).projects[row.id]
 	var at := CampCatalog.point(offer.xz)
-	if not inventory.complete(id): at = _campaign_payment_position(mark, at)
+	if not inventory.complete(id):
+		if stage.ordinal <= Progress.WORLD_ONE_PLAYABLE_LEVELS:
+			var with_clearance: Vector2 = camp_layout.payment_pad_position(mark, at, stage.reserved)
+			if with_clearance.is_finite():
+				at = with_clearance
+			else:
+				at = _campaign_payment_position(mark, at)
+			var occupied: Rect2 = camp_layout.payment_pad_bounds(mark)
+			occupied.position += at
+			stage.reserved.append(occupied)
+		else:
+			at = _campaign_payment_position(mark, at)
 	mark.position = Vector3(at.x, 0.0, at.y)
 	mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 	if inventory.complete(id) and not showing_plot and pending_plot_extent == 0:

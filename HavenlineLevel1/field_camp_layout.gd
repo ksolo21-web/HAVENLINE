@@ -246,22 +246,23 @@ func payment_gate_bounds() -> Array[Rect2]:
 		result.append(Rect2(at - clearance, 2.0 * clearance))
 	return result
 
-func payment_pad_fits(at: Vector2, local: Rect2, gates: Array[Rect2]) -> bool:
+func payment_pad_fits(at: Vector2, local: Rect2, reserved: Array[Rect2]) -> bool:
 	var rect := Rect2(at + local.position, local.size)
 	if not fits(rect, CLEARANCE): return false
-	for sweep in gates:
-		if sweep.intersects(rect.grow(CLEARANCE)): return false
+	var cleared := rect.grow(CLEARANCE)
+	for other in reserved:
+		if other.intersects(cleared): return false
 	return true
 
 var payment_positions := {}
 
-func payment_pad_position(mark: Node3D, preferred: Vector2) -> Vector2:
+func payment_pad_position(mark: Node3D, preferred: Vector2, occupied: Array[Rect2] = []) -> Vector2:
 	var local := payment_pad_bounds(mark)
 	var key := [world.field_env.camp_layout_level, local, preferred]
-	if payment_positions.has(key): return payment_positions[key]
-	var gates := payment_gate_bounds()
-	if payment_pad_fits(preferred, local, gates):
-		payment_positions[key] = preferred
+	if occupied.is_empty() and payment_positions.has(key): return payment_positions[key]
+	var reserved := payment_gate_bounds() + occupied
+	if payment_pad_fits(preferred, local, reserved):
+		if occupied.is_empty(): payment_positions[key] = preferred
 		return preferred
 	# This runs on pad construction and fence changes. Search the same
 	# 0.25 m spacing used by the building placement UI.
@@ -276,11 +277,27 @@ func payment_pad_position(mark: Node3D, preferred: Vector2) -> Vector2:
 			var distance := offset.length_squared()
 			if distance >= score: continue
 			var at := preferred + offset
-			if payment_pad_fits(at, local, gates):
+			if payment_pad_fits(at, local, reserved):
 				best = at
 				score = distance
-	payment_positions[key] = best
+	if occupied.is_empty(): payment_positions[key] = best
 	return best
+
+func campaign_pad_reservations() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for id: String in NAMES:
+		if not owned(id): continue
+		var at := center(id)
+		result.append(placement_footprint(id, at))
+		result.append_array(service_areas(id, at))
+	for id: String in world.offer_floors:
+		if id in world.campaign_pending or not world.inventory.offer_open(id): continue
+		var mark: Node3D = world.offer_floors[id]
+		if not mark.visible: continue
+		var box := payment_pad_bounds(mark)
+		box.position += xz(mark.global_position)
+		result.append(box)
+	return result
 
 func _fixed_clearance(counter_at := Vector2.INF, moving := "") -> Array[Rect2]:
 	var gate_z: float = world.field_env.south_gate_z()
