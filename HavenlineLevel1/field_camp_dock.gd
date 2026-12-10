@@ -227,8 +227,9 @@ func _raw_balance_lines(book, balances: Dictionary, width: = INF) -> PackedStrin
 	var counts: = PackedStringArray()
 	var point_size: = subtitle.get_theme_font_size("font_size")
 	for kind: String in book.KINDS:
-		if kind not in book.ORIGINAL_KINDS and int(balances[kind]) == 0: continue
-		var entry: = "%d %s" % [book.display_units(kind, balances[kind]), str(book.TITLES[kind]).to_lower()]
+		var amount := int(balances.get(kind, 0))
+		if kind not in book.ORIGINAL_KINDS and amount == 0: continue
+		var entry: = "%d %s" % [book.display_units(kind, amount), str(book.TITLES[kind]).to_lower()]
 		var row: = "   ·   ".join(counts) + "   ·   " + entry
 		if not counts.is_empty() and (counts.size() == 3 or TYPE.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, point_size).x > width):
 			lines.append("   ·   ".join(counts))
@@ -247,10 +248,14 @@ func refresh() -> void :
 		"Pack":
 			title.text = "Carried resources"
 			var available_width: = minf(465.0, hud._safe_rect().size.x - 8.0) - 40.0
-			var lines: = _raw_balance_lines(book, book.carried, available_width)
+			var lines: = _raw_balance_lines(book, world.carry.carried_raw(), available_width)
 			var hand: Dictionary = book.hand_goods()
 			lines.append("%d planks   ·   %d blocks" % [hand.planks, hand.blocks])
 			lines.append("%d cooked meat   ·   $%d" % [hand.meal, hand.money])
+			var truck: Dictionary = world.snow_truck.visible_cargo()
+			if not truck.is_empty():
+				lines.append("Truck cargo")
+				lines.append_array(_raw_balance_lines(book, truck, available_width))
 			var compass = hud.get_node_or_null("HomeCompass")
 			if compass and compass.can_offer_cargo_choice(): lines.append(compass.CARGO_CHOICE)
 			description = "\n".join(lines)

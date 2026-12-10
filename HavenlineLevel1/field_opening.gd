@@ -1939,10 +1939,11 @@ func _refresh_hud_field(danger: bool) -> void :
 	var attacking: = danger and enemies.any( func(wolf):
 		return is_instance_valid(wolf) and wolf.hp > 0 and wolf.aim_role == "player" and wolf.state in ["windup", "lunge"])
 	opening_hud.set_threat(danger and not persist_blocked and reset_time <= 0, attacking)
-	var notice: = str(inventory.carried.values()) + hint
+	var carried: Dictionary = carry.carried_raw()
+	var notice := str(carried.values()) + hint
 	if notice == last_notice: return
 	last_notice = notice
-	opening_hud.field_status(inventory.carried, hint)
+	opening_hud.field_status(carried, hint)
 
 func build_hint(id: String) -> String:
 	var title: String = Progress.TITLES.get(id, Progress.Levels.offer_definition(id).get("title","Camp works"))

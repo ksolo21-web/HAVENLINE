@@ -219,6 +219,9 @@ func state() -> Dictionary:
 		return world.inventory.vehicle_state()
 	return {}
 
+func visible_cargo() -> Dictionary:
+	return state().get("cargo", {}) if mounted or (initialized and parked()) else {}
+
 func owned() -> bool:
 	return world.inventory.complete(Progress.TRUCK)
 
@@ -404,11 +407,13 @@ func load_player_goods() -> void:
 	if state().get("wreck","")!="":return
 	var did_load := false
 	for kind in world.inventory.KINDS:
-		did_load = world.inventory.vehicle_load_from_player(kind,int(world.inventory.carried.get(kind,0))) or did_load
+		did_load = world.inventory.vehicle_load_from_player(kind,world.carry.available_to_station(kind)) or did_load
 	for kind in ["planks","blocks","meal","money"]:
 		var goods: Dictionary = world.inventory.hand_goods()
 		did_load = world.inventory.vehicle_load_from_player(kind,int(goods.get(kind,0))) or did_load
-	if did_load and _commit(): world._event("truck_load",body.position,"pickup_full")
+	if did_load:
+		world.carry.sync(true)
+		if _commit(): world._event("truck_load",body.position,"pickup_full")
 
 func _hull_inside(test: Callable) -> bool:
 	for x in [-HALF_WIDTH,HALF_WIDTH]:
@@ -1168,7 +1173,7 @@ func step(dt:float) -> void:
 		var amount := int(cargo[kind])
 		cargo_size += world.inventory.display_units(kind, amount) if kind in world.inventory.KINDS else amount
 	status.text = "Snow truck  ·  %d HP  ·  %s aboard" % [int(v.get("hp",0)),str(cargo_size)]
-	if stationary and not cargo.is_empty() and world.depot.house.tier<3: status.text = "Cargo held · Warehouse unavailable"
+	if stationary and not cargo.is_empty() and world.depot.house.tier<3: status.text = "Truck cargo · %s aboard · Warehouse unavailable" % str(cargo_size)
 	if recovering: status.text = "Wreck · Cargo recoverable"
 	elif not wreck.is_empty(): status.text = "Truck lost · Rebuy at garage"
 	health.value = int(v.get("hp",0))
