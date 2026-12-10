@@ -6,6 +6,22 @@ const STEP := 1.0 / 60.0
 const STRENGTHS := [1, 1, 2, 2, 3]
 
 var observations_by_rung := []
+var planted_boots := PackedVector3Array()
+
+func _measure_work_pose(sample: Dictionary) -> void:
+	var actor: Node3D = worker.actor
+	var rig: Skeleton3D = actor.skeleton
+	var hips := rig.get_bone_global_pose(actor.bones.Pelvis).origin
+	var chest := rig.get_bone_global_pose(actor.bones.Chest).origin
+	var axis := actor.global_basis.inverse() * (rig.global_basis * (chest - hips))
+	sample.pitch_deg = maxf(sample.get("pitch_deg", 0.0), absf(rad_to_deg(atan2(axis.z, axis.y))))
+	sample.roll_deg = maxf(sample.get("roll_deg", 0.0), absf(rad_to_deg(atan2(axis.x, axis.y))))
+	var boots := PackedVector3Array()
+	for side: String in ["L", "R"]:
+		boots.append(rig.to_global(rig.get_bone_global_pose(actor.bones["Foot." + side]).origin))
+	if planted_boots.is_empty(): planted_boots = boots
+	for side in boots.size():
+		sample.boot_drift_m = maxf(sample.get("boot_drift_m", 0.0), boots[side].distance_to(planted_boots[side]))
 
 func _initialize() -> void:
 	if not Session.isolated(self, TEST): run.call_deferred()
@@ -17,6 +33,8 @@ func _first_contact(source: Node3D, kind: String, angle: float) -> Dictionary:
 	worker.actor.pose("idle", 0.0)
 	worker.actor.work_strike_point = Vector3.INF
 	worker.failed_swings = 0
+	planted_boots.clear()
+	var sample := {}
 	if mining:
 		worker.assigned_bank = source
 		worker._begin_mining()
@@ -31,6 +49,7 @@ func _first_contact(source: Node3D, kind: String, angle: float) -> Dictionary:
 		else:
 			if worker.phase != "chopping": break
 			worker._step_swing(STEP)
+			if worker.swing_time >= 0.0: _measure_work_pose(sample)
 		travel = maxf(travel, worker.actor.global_position.distance_to(at))
 		if source.strikes == 0: continue
 		var contact_time: float = worker.bank_swing if mining else worker.swing_time
@@ -38,7 +57,8 @@ func _first_contact(source: Node3D, kind: String, angle: float) -> Dictionary:
 		if not mining:
 			var contact: Vector3 = worker.contact_position - worker.actor.global_position
 			facing_error = rad_to_deg(worker.actor.global_basis.z.angle_to(contact.slide(Vector3.UP)))
-		return {"strength": source.strikes, "contact_s": contact_time, "root_drift_m": travel, "facing_error_deg": facing_error}
+		sample.merge({"strength": source.strikes, "contact_s": contact_time, "root_drift_m": travel, "facing_error_deg": facing_error})
+		return sample
 	return {"strength": 0, "contact_s": -1.0, "root_drift_m": travel, "facing_error_deg": 180.0}
 
 func run() -> void:
@@ -74,7 +94,26 @@ func run() -> void:
 			check(sample.strength == STRENGTHS[rung], id + " applies the paid strength to real geometry")
 			check(sample.contact_s >= 0.53 and sample.contact_s <= 1.14, id + " hits inside the authored contact window")
 			check(sample.root_drift_m <= 0.03, id + " roots stay planted through contact")
-			if kind == "wood" and sample.strength > 0: tree_hits += 1
+			if kind == "wood" and sample.strength > 0:
+				tree_hits += 1
+				check(sample.facing_error_deg <= 15.0, id + " faces the real contact point")
+				var previous: int = worker.contacts
+				var feet: Vector3 = worker.actor.global_position
+				var fell := false
+				for tick in 310:
+					if source.phase != "rooted":
+						fell = true
+						break
+					if worker.phase != "chopping": break
+					source.advance(STEP, feet, float(game.layout.actor_radius))
+					worker._step_swing(STEP)
+					_measure_work_pose(sample)
+					sample.root_drift_m = maxf(sample.root_drift_m, feet.distance_to(worker.actor.global_position))
+				sample.swings = worker.contacts - previous + 1
+				check(fell and sample.swings == ceili(3.0 / STRENGTHS[rung]), id + " falls without an abandoned or extra swing")
+				check(sample.root_drift_m <= .03, id + " roots stay planted until the tree falls")
+				check(sample.boot_drift_m <= .03, id + " both boots stay planted until the tree falls")
+				check(maxf(sample.pitch_deg, sample.roll_deg) <= 2.0, id + " keeps the torso upright during the swing")
 			game.unload_resource_source(id)
 			await process_frame
 	check(tree_hits == 5, "All five trunks take a swept contact at five bearings")

@@ -1,6 +1,6 @@
 extends RefCounted
 
-const AXE_HEADING := -.70
+const AXE_HEADING := -.18
 const PICK_HEADING := -.48
 ## Two rigged palms follow the same physical shaft from wind-up through recoil.
 const AXE_GRIPS := [Vector3(.24, -.06, 0.), Vector3(.44, -.67, 0.)]
@@ -292,6 +292,7 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 	actor._bend("Pelvis",.02+.065*pressure,-.045*coil+.038*pressure)
 	actor._bend("Chest",.060+.14*pressure-.09*coil,-.095*coil+.065*pressure,-.045*coil)
 	actor._bend("Head",.06-.15*pressure+.04*coil,.17*coil-.14*pressure)
+	actor._keep_chest_above_hips()
 	actor.forester_gait.update(phase,false)
 	var poses := PICK_POSES if mining else AXE_POSES
 	var grips := PICK_GRIPS if mining else AXE_GRIPS
@@ -330,8 +331,8 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 	if actor.work_strike_point.is_finite():
 		var tip := preload("res://forester_work_swing.gd").PICK_TIP if mining else preload("res://forester_work_swing.gd").AXE_EDGE
 		var target: Vector3 = actor.to_local(actor.work_strike_point)
-		# Carry the point across the rock face so a discrete sweep intersects it.
-		if mining: target += Vector3(target.x, 0.0, target.z).normalized() * .015
+		# Finish just beyond the measured surface so a discrete sweep crosses it.
+		target += Vector3(target.x, 0.0, target.z).normalized() * (.015 if mining else .025)
 		var contact := target - tool_basis * (tip - grip_mid)
 		var weight := smoothstep(.32,.61,p) * (1. - smoothstep(.61,.87,p))
 		middle = middle.lerp(contact,weight)
