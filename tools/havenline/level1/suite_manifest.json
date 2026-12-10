@@ -1,5 +1,11 @@
 {
   "entries": {
+    "tests/qa_stock_label_anchors.gd": {
+      "status": "required",
+      "reason": "Station-local bay labels remain fixed during motion and project separately from stock labels and essential HUD at the four screen sizes.",
+      "owner_pr": 180,
+      "added_date": "2026-12-10"
+    },
     "tests/qa_engaged_combat_cutaway.gd": {
       "status": "required",
       "reason": "Worker, gate, truck and tower engagements drive a bounded, monotonic canopy-aperture fade.",

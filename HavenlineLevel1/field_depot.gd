@@ -47,7 +47,8 @@ func install(host) -> void:
 	_mount_refinery()
 	house.door_motion.connect(func(opening:bool, at:Vector3):
 		world._event("gate" if opening else "gate_latch",at))
-	add_child(shelves)
+	shelves.name = "StockBayContents"
+	house.add_child(shelves)
 	for kind: String in world.Inventory.KINDS:
 		var bin := Node3D.new()
 		bin.name = kind.capitalize()+"Shelf"

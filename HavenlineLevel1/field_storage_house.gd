@@ -251,4 +251,7 @@ func bay_position(kind:String) ->Vector3:
 	return to_global(BAYS.get(kind,Vector3.ZERO))
 
 func bay_label_position(kind:String) ->Vector3:
-	return to_global(LABELS.get(kind,Vector3.ZERO))
+	var front: Vector3 = LABELS.get(kind, Vector3.ZERO)
+	var deck: Vector3 = BAYS.get(kind, Vector3.ZERO)
+	front.y = deck.y + 0.008
+	return to_global(front)
