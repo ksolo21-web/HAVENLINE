@@ -352,6 +352,8 @@ func completion_layout() -> void:
 	inspect("level-complete")
 	var vessel := window_rect(hud.level_complete_panel)
 	var button := window_rect(hud.level_continue)
+	check("safe_area", hud.level_complete_panel.visible, "level-complete/confirmed rewards remain visible")
+	check_completion_clearance("confirmed-grant")
 	check("safe_area",not vessel.intersects(window_rect(hud.plate)), "level-complete/vessel clears health")
 	check("safe_area",not vessel.intersects(window_rect(hud.camp_dock.nav)), "level-complete/vessel clears dock")
 	check("safe_area",not vessel.intersects(button), "level-complete/vessel clears Continue")

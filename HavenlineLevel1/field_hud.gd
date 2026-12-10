@@ -689,6 +689,7 @@ func _place_level_complete(safe: Rect2) -> void:
 	var has_caption := [complete_caption, complete_rewards, complete_teaser, complete_test_label].any(func(label): return label.visible and not label.text.is_empty())
 	level_complete_panel.visible = has_caption
 	if not has_caption: return
+	level_complete_panel.scale = Vector2.ONE
 	var panel_width := minf(382.0, pane.size.x)
 	complete_rewards.text = complete_reward_copy
 	_measure_completion_caption(panel_width, touch)
@@ -749,8 +750,12 @@ func _place_caption_above_fold(safe: Rect2, touch: float, obstacles: Array) -> b
 	for obstacle in obstacles:
 		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(region):
 			top = maxf(top, obstacle.get_global_rect().end.y + 8.0)
-	if top + level_complete_panel.size.y > bottom: return false
-	level_complete_panel.position = Vector2(x, top)
+	var factor := minf(1.0, (bottom - top) / level_complete_panel.size.y)
+	# At large type, reclaim space from the enlarged caption before hiding it.
+	# The legibility floor is its ordinary 100% size. The controls stay full size.
+	if factor < 1.0 / maxf(1.0, display_metrics.font_scale): return false
+	level_complete_panel.scale = Vector2.ONE * factor
+	level_complete_panel.position = Vector2(safe.end.x - width * factor, top)
 	return true
 
 
