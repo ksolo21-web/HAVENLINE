@@ -33,7 +33,13 @@ func window_rect(c: Control) -> Rect2:
 	return Rect2(r.position*ratio,r.size*ratio)
 
 func settle() -> void:
-	for i in 3: await RenderingServer.frame_post_draw
+	# Keep the three layout and input frames, without rasterizing states
+	# that are only inspected through transforms and control bounds.
+	for i in 3: await process_frame
+
+func capture() -> Image:
+	RenderingServer.force_draw(false)
+	return root.get_texture().get_image()
 
 func inspect(state: String) -> void:
 	var vp := Rect2(Vector2.ZERO,Vector2(root.size))
@@ -395,6 +401,8 @@ func write_probe_report() -> void:
 	file.close()
 
 func run() -> void:
+	RenderingServer.render_loop_enabled = false
+	var started := Time.get_ticks_msec()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--screen="):device=a.trim_prefix("--screen=")
 		if a.begins_with("--output="):output=a.trim_prefix("--output=")
@@ -422,7 +430,8 @@ func run() -> void:
 	for level in [1, 10]: check_camp_fit(level)
 	plot_costs()
 	await plot_pads()
-	var image := root.get_texture().get_image()
+	report.pad_projection_ms = Time.get_ticks_msec() - started
+	var image := capture()
 	check("safe_area",image.get_size()==root.size and image.save_png(output+"/opening.png")==OK,"native capture")
 	hud.show_event_caption("Purchase complete", "", false, false)
 	await settle()
@@ -458,14 +467,14 @@ func run() -> void:
 		await settle()
 		var state := "level-complete-" + ("right" if right_stick else "left")
 		inspect(state)
-		var complete_view := root.get_texture().get_image()
+		var complete_view := capture()
 		check("safe_area", complete_view.save_png(output+"/"+state+".png") == OK, state+"/capture")
 		var button: Rect2 = hud.level_continue.get_global_rect()
 		check("safe_area",hud.event_caption.is_visible_in_tree() and not button.intersects(hud.event_caption.get_global_rect()),state+"/caption clearance")
 		hud.hide_event_caption()
 		await settle()
 		inspect(state+"-caption-cleared")
-		check("safe_area", root.get_texture().get_image().save_png(output+"/"+state+"-caption-cleared.png") == OK,state+"/clear capture")
+		check("safe_area", capture().save_png(output+"/"+state+"-caption-cleared.png") == OK,state+"/clear capture")
 		var stick = hud.thumbstick
 		var radius: float = stick.EDGE_MARGIN * stick.scale.x
 		var stick_rect := Rect2(stick.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
@@ -483,6 +492,7 @@ func run() -> void:
 	report["checks"]=checks
 	report["device"]=device
 	report["renderer"]=RenderingServer.get_video_adapter_name()
+	report["probe_ms"] = Time.get_ticks_msec() - started
 	var f:=FileAccess.open(output+"/layout.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify(report,"  "))
 	f.close()
