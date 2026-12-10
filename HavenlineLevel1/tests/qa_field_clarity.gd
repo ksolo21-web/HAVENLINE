@@ -51,7 +51,7 @@ func run() -> void:
 		for i in 10:field.context.tick(field,1./60.)
 		field._refresh_hud_field(false)
 		var action:="Chop wood" if material=="wood" else "Mine "+String(field.inventory.TITLES[material]).to_lower()
-		check("typed "+material, field.context.selected()==mesh_id and field.context.feedback(field)==action and hud.prompt.text==action and hud.objective.accessibility_name==action)
+		check("typed "+material, field.context.selected()==mesh_id and field.context.feedback(field)==action and hud.objective_activity.text==action and hud.objective_activity.accessibility_name==action and hud.objective.accessibility_name!=action)
 		n+=1
 	field.context.descriptor={"kind":"gather","id":"clarity_source_removed","state":"active"}
 	check("unregistered focus cannot name another source",field.context.feedback(field).is_empty())
@@ -220,7 +220,7 @@ func run() -> void:
 	position_at(selected_stone.global_position+Vector3(0,0,.72))
 	for i in 10:field.context.tick(field,1./60.)
 	field._refresh_hud_field(false)
-	check("active starter bank names its actual material",hud.prompt.text=="Mine stone")
+	check("active starter bank names its actual material",hud.objective_activity.text=="Mine stone" and hud.objective_activity.accessibility_name=="Mine stone")
 	await shot("mining-stone")
 	position_at(exterior)
 	field._refresh_hud_field(false)

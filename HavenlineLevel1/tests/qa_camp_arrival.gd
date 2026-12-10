@@ -147,7 +147,7 @@ func landed_feedback()->void:
 	exchange.stored_receipt="Stored · 2 planks"
 	exchange.stored_notice_left=1.
 	field._refresh_hud_field(false)
-	verify("a processed-only receipt remains independent of the previous raw stop",hud.objective_message==exchange.stored_receipt)
+	verify("a processed-only receipt remains independent of the previous raw stop",hud.objective_activity.text==exchange.stored_receipt and hud.objective_activity.accessibility_name==exchange.stored_receipt)
 
 
 func run()->void:

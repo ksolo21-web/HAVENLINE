@@ -113,6 +113,8 @@ func handle_touch(event: InputEvent) -> bool:
 	ask_to_skip()
 	return true
 
+var planned_hint := ""
+
 func refresh() -> void:
 	var hud = world.opening_hud
 	if finished() or world.persist_blocked or world.closing or world.reset_time > 0.0 or world.player_hp <= 0 or world.world_map.expanded or world.camp_layout.active or not hud.camp_dock.tab.is_empty():
@@ -153,6 +155,9 @@ func _level_one(journal: Dictionary) -> void:
 		if not book.complete(id):
 			_offer(id)
 			return
+	if not journal.survivor_paid and planned_hint.begins_with("Rescue survivor"):
+		_present("survivor_plot", world.settlement_loop.works.plot)
+		return
 	if journal.served == 0:
 		if journal.held_meal > 0 or journal.counter_stock > 0 or journal.worker_meal > 0:
 			_present("serve", world.counter.service_point)
@@ -202,6 +207,7 @@ func _offer(id: String) -> void:
 
 func objective_message(default_message: String) -> String:
 	if active_step.is_empty(): return default_message
+	if active_step == "survivor_plot" and default_message.begins_with("Rescue survivor"): return default_message
 	if world.inventory.costs.has(active_step):
 		return world.build_hint(active_step, target as Node3D)
 	return HEADINGS.get(active_step, default_message)

@@ -1943,6 +1943,7 @@ func _refresh_hud_field(danger: bool) -> void :
 		if not camp_active and inventory.world_transform.perimeter_stage() == 1:
 			hint = "Raising the hearth…"
 		if is_instance_valid(tutorial) and tutorial.is_inside_tree():
+			tutorial.planned_hint = hint
 			tutorial.refresh()
 			hint = tutorial.objective_message(hint)
 			if not tutorial.active_step.is_empty(): offer = tutorial.active_step
