@@ -117,12 +117,18 @@ static func stage(ledger) -> int:
 	if ledger.complete(FIRST): return 2
 	return 1 if ledger.complete(HEARTH) else 0
 
+static func offer_title(id: String) -> String:
+	return TITLES.get(id, Levels.offer_definition(id).get("title", "Camp works"))
+
+static func price_units(kind: String, quantity: int) -> int:
+	return quantity if Kinds.form(kind) in ["piece", "unit"] else units(quantity)
+
 static func price_text(remaining: Dictionary) -> String:
 	var words := PackedStringArray()
 	for kind in Kinds.PRICE_KINDS:
 		var quantity := int(remaining.get(kind,0))
 		if quantity<=0:continue
-		var displayed:int = quantity if Kinds.form(kind) in ["piece", "unit"] else units(quantity)
+		var displayed := price_units(kind, quantity)
 		words.append("%d %s" % [displayed, Kinds.attr(kind, "price_word")])
 	return " · ".join(words)
 

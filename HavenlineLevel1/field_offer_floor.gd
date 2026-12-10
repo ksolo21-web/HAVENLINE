@@ -22,7 +22,7 @@ var payment_focus := false
 var worker_payment_focus := false
 
 func install(environment, id: String, at: Vector3) -> void:
-	install_custom(environment,id,at,Progress.TITLES[id],Progress.Levels.campaign_offers()[id].keys())
+	install_custom(environment,id,at,Progress.offer_title(id),Progress.Levels.campaign_offers()[id].keys())
 	_install_glyph(id)
 
 func install_custom(environment, id:String, at:Vector3, caption:String, kinds:Array) -> void:
@@ -96,7 +96,7 @@ func _install_glyph(id: String) -> void:
 func change_project(id: String, ledger) -> void:
 	if id == shown_id: return
 	shown_id = id
-	_set_title(Progress.TITLES[id])
+	_set_title(Progress.offer_title(id))
 	_set_platform(id)
 	readout.remove_child(price)
 	price.queue_free()
@@ -132,12 +132,7 @@ func set_due(ledger, id: String, active: bool) -> void:
 	if not active: return
 	var due: Dictionary = ledger.remaining(id)
 	floor_art.show_costs(price,due)
-	var total := 0
-	var left := 0
-	for kind in due:
-		total += int(ledger.costs[id][kind])
-		left += int(due[kind])
-	set_fill(1.-float(left)/maxi(total,1))
+	set_fill(ledger.payment_fraction(id))
 
 func set_fill(fraction: float) -> void:
 	ink.set_shader_parameter("paid",fraction)

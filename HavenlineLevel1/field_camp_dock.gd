@@ -216,6 +216,10 @@ func toggle(key: String) -> void :
 
 func _entry(label: String, id: String) -> Array: return [label, id]
 
+func offer_copy(id: String) -> String:
+	var price := P.price_text(world.inventory.remaining(id))
+	return P.offer_title(id) if price.is_empty() else P.offer_title(id) + "  ·  " + price
+
 func _plot_options(list: Array) -> void:
 	for plot: Dictionary in world.plot_purchase.offers():
 		var label: String = world.plot_purchase.Plots.title(plot.offer_id)
@@ -296,7 +300,7 @@ func refresh() -> void :
 			if book.complete(P.SECOND):
 				list.append(_entry("Workshops", "workshops"))
 				for id in [P.GARAGE, P.TRUCK]:
-					if book.offer_open(id): list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+					if book.offer_open(id): list.append(_entry(offer_copy(id), id))
 			if not world.player_wardrobe.CHARACTERS.is_empty():
 				list.append(_entry("Choose character", "character_open"))
 		"Gems":
@@ -319,7 +323,7 @@ func refresh() -> void :
 				if book.is_machine_owned(raw): list.append(_entry(WORKSHOPS[raw][0], "workshop:" + raw))
 				elif book.offer_open(P.MACHINES[raw]):
 					var id: String = P.MACHINES[raw]
-					list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+					list.append(_entry(offer_copy(id), id))
 		"Workshop":
 			var names: Array = WORKSHOPS[workshop_kind]
 			title.text = names[0]
@@ -387,13 +391,13 @@ func refresh() -> void :
 			description = ""
 			for id: String in [P.GARAGE, P.TRUCK]:
 				if book.offer_open(id):
-					list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+					list.append(_entry(offer_copy(id), id))
 			if not list.is_empty(): description = "Stand by the vehicle plot to pay from your pack or storehouse."
 			for id: String in book.costs:
 				if not book.offer_open(id): continue
 				if id in P.STORAGE and id != P.next_storage(book): continue
 				if id in P.LINES or id in P.ADDITIONAL_AXES or id in [P.GARAGE, P.TRUCK]: continue
-				list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+				list.append(_entry(offer_copy(id), id))
 				if list.size() >= 3: break
 			if world.camp_active and not journal.survivor_paid and list.size() < 3:
 				list.append(_entry("Rescue survivor  ·  " + str(P.units(maxi(0, int(book.survivor_cost) - int(journal.survivor_wood)))) + " wood", "rescue"))
@@ -401,7 +405,7 @@ func refresh() -> void :
 			if inside:
 				for id: String in P.ADDITIONAL_AXES:
 					if book.offer_open(id):
-						list.append(_entry(P.TITLES[id] + "  ·  " + P.price_text(book.remaining(id)), id))
+						list.append(_entry(offer_copy(id), id))
 				for line: String in P.LINES:
 					if book.offer_open(line): list.append(_entry(P.TITLES[line] + "  ·  " + P.price_text(book.remaining(line)), line))
 			if world.camp_active: list.append(_entry("Move equipment", "move"))

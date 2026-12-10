@@ -809,7 +809,7 @@ func set_tutorial_prompt(message: String, announce: bool) -> void:
 	tutorial_skip.visible = tutorial_prompt.visible
 	reflow()
 
-func field_status(counts: Dictionary, message: String, activity := "") -> void :
+func field_status(counts: Dictionary, message: String, activity := "", offer := "") -> void :
 	var changed: = false
 	for kind: String in numbers:
 		var amount: Label = numbers[kind]
@@ -841,21 +841,16 @@ func field_status(counts: Dictionary, message: String, activity := "") -> void :
 	if objective_message != message:
 		objective_message = message
 		ticket.set_message(message, objective_icons)
-		var id = Ledger.Progress.TITLES.find_key(ticket.heading)
-		var world = get_parent().get_parent()
-		var fraction: = 0.0
-		if id != null and world.inventory.costs.has(id) and world.inventory.offer_open(id):
-			var total: = 0
-			var paid: = 0
-			for kind in world.inventory.costs[id]:
-				total += int(world.inventory.costs[id][kind])
-				paid += int(world.inventory.paid[id][kind])
-			fraction = float(paid) / maxi(1, total)
+		_objective_copy()
+		prompt.visible = ticket.fallback
+		changed = true
+	var id: Variant = Ledger.Progress.TITLES.find_key(ticket.heading) if offer.is_empty() else offer
+	var world = get_parent().get_parent()
+	var fraction: float = world.inventory.payment_fraction(id) if id is String else 0.0
+	if not is_equal_approx(fraction, payment_track.value):
 		payment_track.value = fraction
 		payment_track.visible = fraction > 0.0
 		payment_track.accessibility_name = "%d percent paid" % roundi(fraction * 100)
-		_objective_copy()
-		prompt.visible = ticket.fallback
 		changed = true
 	if objective_activity.text != activity:
 		objective_activity.text = activity

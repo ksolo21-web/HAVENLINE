@@ -1,5 +1,41 @@
 {
   "entries": {
+    "tests/qa_offer_price_alignment.gd": {
+      "status": "required",
+      "reason": "Rendered L1\u2013L10 pad and HUD prices and progress share ledger balances.",
+      "owner_pr": 179,
+      "added_date": "2026-12-09"
+    },
+    "tests/qa_objective_alignment.gd": {
+      "status": "required",
+      "reason": "L1 and L2 objective heading, tutorial target and action feedback remain distinct.",
+      "owner_pr": 179,
+      "added_date": "2026-12-09"
+    },
+    "tests/qa_carried_cargo_hud.gd": {
+      "status": "required",
+      "reason": "Shared raw pack presentation through pickup, deposit and separately displayed truck cargo.",
+      "owner_pr": 179,
+      "added_date": "2026-12-09"
+    },
+    "tests/qa_w1_l01_to_l10_chain.gd": {
+      "status": "required",
+      "reason": "All ten earned levels admit through the shipping offline backend across game restarts.",
+      "owner_pr": 179,
+      "added_date": "2026-12-09"
+    },
+    "tests/qa_no_owl_purchase.gd": {
+      "status": "required",
+      "reason": "Fresh and v18 profiles expose no owl tender and keep owl-free campaign exits.",
+      "owner_pr": 179,
+      "added_date": "2026-12-09"
+    },
+    "tests/qa_offline_level_complete.gd": {
+      "status": "required",
+      "reason": "Default shipping transport progresses levels and journals pending rewards without a debug flag.",
+      "owner_pr": 179,
+      "added_date": "2026-12-09"
+    },
     "tests/qa_camp_pressure_sim.gd": {
       "status": "required",
       "reason": "Camp pressure weighted pool, placement, cap and seeded replay invariants.",

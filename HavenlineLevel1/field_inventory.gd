@@ -339,6 +339,14 @@ func complete(id: String) -> bool:
 			return false
 	return true
 
+func payment_fraction(id: String) -> float:
+	var total := 0
+	for amount: int in costs.get(id, {}).values(): total += amount
+	if total == 0: return 0.0
+	var left := 0
+	for amount: int in remaining(id).values(): left += amount
+	return 1.0 - float(left) / float(total)
+
 func snapshot() -> Dictionary:
 	var state: = {"version": 1, "collected": collected.duplicate(), "carried": carried.duplicate(), "stored": stored.duplicate(), "paid": paid.duplicate(true)}
 	for stock: Dictionary in [state.carried, state.stored]:

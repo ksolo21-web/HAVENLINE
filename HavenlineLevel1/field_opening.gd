@@ -1906,11 +1906,13 @@ func _refresh_hud_field(danger: bool) -> void :
 	opening_hud.set_health(player_hp, MAX_HP)
 	var hint: = ""
 	var activity := ""
+	var offer := ""
 	opening_hud.set_save_error(persist_error if persist_blocked else "")
 	if playground_reset_time > 0.0: hint = Progress.PLAYGROUND_RESET_NOTICE
 	elif reset_time > 0: hint = "Returning to camp…" if camp_active else "Returning to the hearth plot…"
 	else:
 		if not next_project.is_empty():
+			offer = next_project
 			hint = build_hint(next_project)
 		else:
 			hint = "All camp purchases complete."
@@ -1918,6 +1920,7 @@ func _refresh_hud_field(danger: bool) -> void :
 			if id in Progress.STORAGE or not inventory.offer_open(id): continue
 			var anchor: Node3D = carry.receivers.get(id)
 			if is_instance_valid(anchor) and anchor.is_visible_in_tree() and Reach.plot_distance(anchor, actor.position) <= Reach.NEAR:
+				offer = id
 				hint = build_hint(id)
 		if depot.apron.visible and (depot.at_apron(actor.position) or depot.at_loading_area(actor.position) or (depot.upgrade_mark.visible and depot.on_upgrade_side(actor.position))): hint = depot.hint()
 	if settlement_loop and not persist_blocked and reset_time <= 0:
@@ -1937,29 +1940,26 @@ func _refresh_hud_field(danger: bool) -> void :
 		if is_instance_valid(tutorial):
 			tutorial.refresh()
 			hint = tutorial.objective_message(hint)
+			if not tutorial.active_step.is_empty(): offer = tutorial.active_step
 	if persist_blocked and not opening_hud.objective_message.is_empty():
 		hint = opening_hud.objective_message
 	var attacking: = danger and enemies.any( func(wolf):
 		return is_instance_valid(wolf) and wolf.hp > 0 and wolf.aim_role == "player" and wolf.state in ["windup", "lunge"])
 	opening_hud.set_threat(danger and not persist_blocked and reset_time <= 0, attacking)
+	if not inventory.costs.has(offer) or not hint.begins_with(Progress.offer_title(offer)): offer = ""
 	var carried: Dictionary = carry.carried_raw()
-	var notice := str([carried.values(), hint, activity])
+	var notice := str([carried.values(), hint, activity, offer])
 	if notice == last_notice: return
 	last_notice = notice
-	opening_hud.field_status(carried, hint, activity if activity != hint else "")
+	opening_hud.field_status(carried, hint, activity if activity != hint else "", offer)
 
 func build_hint(id: String, anchor: Node3D = null) -> String:
-	var title: String = Progress.TITLES.get(id, Progress.Levels.offer_definition(id).get("title","Camp works"))
-	if id == CampCatalog.PLOT_RECEIPTS[2] and inventory.quarry_requires_east_wing():
-		title = "East wing · Unlocks the quarry drill"
+	var title := Progress.offer_title(id)
 	if id in [Progress.GARAGE, Progress.TRUCK] and not snow_truck.initialized:
 		return "Snow vehicle assets are being prepared."
 	if id == Progress.GARAGE and not snow_truck.can_build(): return "Clear the garage site in Camp Layout."
-	var due: = inventory.remaining(id)
-	if id in inventory.Transform.OFFERS and inventory.offer_open(id):
-		var offer: = inventory.world_transform.preview(id, inventory.paid[id], inventory.build_order)
-		due = offer.shortfalls
-	var price: = Progress.price_text(due)
+	var price := Progress.price_text(inventory.remaining(id))
+	if price.is_empty(): return title
 	var target: Node3D = anchor if is_instance_valid(anchor) else carry.receivers.get(id)
 	if not is_instance_valid(target): return "%s · %s" % [title, price]
 	var range_m: = actor.global_position.distance_to(target.global_position)

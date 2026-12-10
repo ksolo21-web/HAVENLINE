@@ -1252,7 +1252,7 @@ func show_costs(row: Node3D, due: Dictionary) -> void :
 	for kind in due:
 		var number: = row.get_node_or_null(NodePath(kind)) as Label3D
 		if number:
-			var units: int = int(due[kind]) if Progress.Kinds.form(kind) in ["piece", "unit"] else Progress.units(due[kind])
+			var units := Progress.price_units(kind, int(due[kind]))
 			number.text = str(units) if preload("res://field_hud.gd").MATERIAL_ICONS.has(kind) or kind in ["planks", "blocks"] else "%d %s" % [units, Progress.Kinds.label(kind).to_lower()]
 	PlotCostLabel.reflow(row)
 
