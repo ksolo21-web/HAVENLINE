@@ -139,6 +139,7 @@ func move_to_civilian_lane(at: Vector2) -> void:
 	var plan: Dictionary = world.field_env.camp_plan()
 	var lane := CampCatalog.counter_lane(world.field_env.camp_plan(), at)
 	customer_point.position = Vector3(float(lane.x) - at.x, 0.0, CUSTOMER_Z)
+	service_point.position = Vector3(0.0, 0.0, 1.54)
 	var route := CampCatalog.exterior_counter_service(maxi(1, world.field_env.camp_layout_level), at)
 	var changed := exterior_route != route
 	exterior_route = route
@@ -153,6 +154,10 @@ func move_to_civilian_lane(at: Vector2) -> void:
 		queue_axis = customer_point.position.direction_to(outside_arrival)
 		sill = CampCatalog.west_fence_at(plan, front.y)
 		_place_hatch_shelf(sill)
+		# Stand on the camp side of the actual handoff, with enough room to
+		# walk between the counter end and the western palisade.
+		var stance := Vector3(sill.x + 0.75, 0.0, sill.y + 0.75)
+		if at_service(stance): service_point.global_position = stance
 	elif is_instance_valid(hatch_shelf):
 		hatch_shelf.hide()
 	world.field_env.set_counter_hatch(sill if active else Vector2.INF)
@@ -185,6 +190,11 @@ func _place_hatch_shelf(sill: Vector2) -> void:
 		add_child(hatch_shelf)
 	hatch_shelf.global_position = Vector3(sill.x - 0.08, HATCH_TOP - 0.10, sill.y)
 	hatch_shelf.show()
+
+func transfer_focus() -> Vector3:
+	if not exterior_route.is_empty() and is_instance_valid(hatch_shelf):
+		return hatch_shelf.global_position + Vector3.UP * 0.10
+	return food_rest.global_position
 
 func queue_capacity() -> int:
 	return CAPACITY if exterior_route.is_empty() else int(exterior_route.slots)

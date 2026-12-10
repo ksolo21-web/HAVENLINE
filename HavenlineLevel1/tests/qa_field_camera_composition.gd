@@ -101,7 +101,7 @@ func run() -> void:
 		if queue_settled: break
 	checks["ordinary camp purchases expose a live three-customer queue"] = field.counter.active and field.counter.queue.size()==3
 	checks["three admitted guests reach their live queue slots"] = queue_settled
-	var queue := PackedVector3Array([field.counter.food_rest.global_position])
+	var queue := PackedVector3Array([field.counter.transfer_focus()])
 	for visitor in field.counter.queue:
 		queue.append(visitor.body.global_position+Vector3.UP*1.52)
 	var service: Vector3 = field.counter.service_point.global_position+Vector3(.79,0,.48)

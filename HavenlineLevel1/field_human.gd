@@ -266,19 +266,18 @@ func _keep_chest_above_hips() -> void:
 	# The imported bodies have different rest offsets along the torso. Align
 	# the chest pivot while preserving its authored shoulder rotations and
 	# the leg chain driven by the pelvis.
-	skeleton.set_bone_pose_position(chest, skeleton.get_bone_rest(chest).origin)
-	var low := skeleton.to_global(skeleton.get_bone_global_pose(hips).origin)
-	var pose := skeleton.get_bone_global_pose(chest)
-	var direction := skeleton.to_global(pose.origin) - low
+	var pelvis_axes := skeleton.global_basis * Basis(skeleton.get_bone_pose_rotation(hips))
+	var direction := pelvis_axes * skeleton.get_bone_rest(chest).origin
 	var up := maxf(0.001, direction.y)
 	var span := up * tan(deg_to_rad(1.95))
 	var forward := global_basis.z.slide(Vector3.UP).normalized()
 	var right := Vector3.UP.cross(forward)
-	var pivot := low + Vector3.UP * up
+	var pivot := Vector3.UP * up
 	pivot += forward * clampf(direction.dot(forward), -span, span)
 	pivot += right * clampf(direction.dot(right), -span, span)
-	pose.origin = skeleton.to_local(pivot)
-	skeleton.set_bone_global_pose(chest, pose)
+	var offset := pelvis_axes.inverse() * pivot
+	if not skeleton.get_bone_pose_position(chest).is_equal_approx(offset):
+		skeleton.set_bone_pose_position(chest, offset)
 
 func blade_points() -> PackedVector3Array:
 	var result := PackedVector3Array()

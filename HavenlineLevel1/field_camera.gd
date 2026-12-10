@@ -74,7 +74,7 @@ func _counter_closeup(counter, feet: Vector3, basis: Basis) -> Array[Rect2]:
 		if is_instance_valid(order) and order.visible:
 			points.append(_box(order.global_position, feet, basis, margin))
 			break
-	points.append(_box(counter.food_rest.global_position, feet, basis, margin))
+	points.append(_box(counter.transfer_focus(), feet, basis, margin))
 	for index in mini(3, counter.queue.size()):
 		var guest: Node3D = counter.queue[index].body
 		if is_instance_valid(guest):
@@ -82,15 +82,17 @@ func _counter_closeup(counter, feet: Vector3, basis: Basis) -> Array[Rect2]:
 	return points
 
 func _context(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
+	var counter = world.counter
+	if counter.active and counter.sale_order != 0 and counter.at_service(feet):
+		return _counter_closeup(counter, feet, basis)
 	var tracked: Vector3 = world.opening_hud.camp_dock.tracked_point()
 	if tracked.is_finite() and feet.distance_to(tracked) <= TARGET_RANGE:
 		return [_box(tracked, feet, basis, Vector2(0.52, 0.35))]
-	var counter = world.counter
 	if counter.active and not counter.queue.is_empty() and world.field_env.is_inside_camp(feet):
 		if feet.distance_to(counter.service_point.global_position) <= 3.8 or counter.at_service(feet):
 			if world.opening_hud.counter_objective_relocated:
 				return _counter_closeup(counter, feet, basis)
-			var result: Array[Rect2] = [_box(counter.food_rest.global_position, feet, basis, Vector2(0.48, 0.26))]
+			var result: Array[Rect2] = [_box(counter.transfer_focus(), feet, basis, Vector2(0.48, 0.26))]
 			var waiting: Array[Rect2] = []
 			for item in counter.queue:
 				var customer: Node3D = item.body

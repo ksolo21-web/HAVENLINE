@@ -2,7 +2,7 @@ extends "res://tests/qa_storage_stream.gd"
 
 const COOKER := "camp_cooker"
 const COOKER_DESTINATION := Vector2(-2.0,-.75)
-const SAW_DESTINATION := Vector2(5.25,2.5)
+const SAW_DESTINATION := Vector2(3.75,4.0)
 const COUNTER_DESTINATION := Vector2(-3.85,-3.80)
 const WAREHOUSE_DESTINATION := Vector2(-1.5,2.25)
 const TIER_DESTINATION := Vector2(-3.25,2.25)
@@ -204,7 +204,9 @@ func live() -> void:
 		after=outlet_markers(id)
 		translated=true
 		for i in before.size():
-			if id == "north_counter" and i == 1:
+			if id == "north_counter" and i == 0:
+				translated = translated and field.counter.at_service(after[i]) and field.field_env.is_inside_camp(after[i])
+			elif id == "north_counter" and i == 1:
 				var front: Vector2 = layout.Catalog.point(layout.Catalog.exterior_counter_service(1, row[1]).front)
 				translated = translated and after[i].distance_to(Vector3(front.x, before[i].y, front.y)) < .001
 			elif id == "storage_wood" and i < 2:
