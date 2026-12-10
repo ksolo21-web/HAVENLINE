@@ -1,9 +1,6 @@
 extends RefCounted
-## The owl roost has its own tender and ownership. Earlier saves that earned
-## the owl alongside their survivor keep that entitlement without new spending.
-const OWL_PLOT := "owl_roost"
+## Earlier saves retain earned owl ownership and their historical meat ledger.
 const OWL_MEAT := 6
-const ROOST_AT := Vector3(3.15,0,9.75)
 const SURVIVOR_HP := 18
 const OWL_HP := 12
 const SURVIVOR_REPLACEMENT_WOOD := 8
@@ -13,11 +10,6 @@ static func owns_owl(journal:Dictionary) -> bool:
 
 static func ever_owned_owl(journal: Dictionary) -> bool:
 	return journal.get("owl_legacy",false)==true or journal.get("owl_meat",0)==OWL_MEAT
-
-static func owl_due(journal:Dictionary) -> int:
-	if owns_owl(journal): return 0
-	var key := "owl_replacement_meat" if ever_owned_owl(journal) else "owl_meat"
-	return OWL_MEAT-int(journal.get(key,0))
 
 static func survivor_alive(journal: Dictionary) -> bool:
 	return journal.get("rescued",false) and int(journal.get("survivor_hp",SURVIVOR_HP)) > 0
@@ -30,16 +22,6 @@ static func survivor_due(journal: Dictionary, original: int) -> int:
 		if survivor_alive(journal): return 0
 		return SURVIVOR_REPLACEMENT_WOOD-int(journal.get("survivor_replacement_wood",0))
 	return original-int(journal.get("survivor_wood",0))
-
-static func fund_owl(journal: Dictionary, amount: int) -> void:
-	if not ever_owned_owl(journal):
-		journal.owl_meat += amount
-		return
-	journal.owl_replacement_meat += amount
-	if journal.owl_replacement_meat == OWL_MEAT:
-		journal.owl_replacement_meat = 0
-		journal.owl_replacements += 1
-		journal.owl_hp = OWL_HP
 
 static func fund_survivor(journal: Dictionary, amount: int, original: int) -> void:
 	if not journal.rescued:

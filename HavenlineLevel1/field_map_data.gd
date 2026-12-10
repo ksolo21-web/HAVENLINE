@@ -128,8 +128,6 @@ func _camp() -> void :
 			if plot.visible: _put("rescue", "Rescue plot", "Crew", plot.global_position)
 	if world.owl.is_visible_in_tree() and world.owl.state not in ["locked", "recalled"]:
 		_put("owl", "Expedition owl", "Crew", world.owl.global_position, "Down" if world.owl.state == "fallen" else "")
-	elif world.settlement_loop.works.owl_plot.visible:
-		_put("owl-roost", "Owl roost", "Build", world.settlement_loop.works.owl_plot.global_position)
 
 func refresh(discover: = false) -> void :
 	if not world.field_ready: return

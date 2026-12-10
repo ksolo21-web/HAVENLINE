@@ -1,6 +1,6 @@
 extends "res://tests/qa_worker_jobs.gd"
 ## Exercise live enemy contact, registered original companions, the existing
-## worksite approaches and normal paid replacements in a disposable camp.
+## survivor replacement and legacy owl ownership in a disposable camp.
 
 const HERE := "res://tests/qa_companion_replacement.gd"
 const Crew = preload("res://field_crew.gd")
@@ -35,7 +35,7 @@ func run() -> void:
 	game.set_process(false)
 	worker = game.survivor
 	setup_camp()
-	_fund_pad(Crew.ROOST_AT,"meat",Crew.OWL_MEAT,"owl-first")
+	check(preload("res://tests/qa_workshop_profile.gd").install_owl_receipts(game.inventory,Crew.OWL_MEAT),"load the prior owl receipts")
 	var journal: Dictionary = game.inventory.settlement
 	check(Crew.owns_owl(journal) and Crew.survivor_alive(journal),"the two original selections are live")
 	var clearing := Vector3(4.0,0.0,11.1)
@@ -58,14 +58,15 @@ func run() -> void:
 	bird.show()
 	bird.global_position = clearing+Vector3(0.0,.62,.38)
 	check(bird.apply_enemy_contact(wolf,20) and journal.owl_hp==0,"low and reachable owl can suffer lethal contact")
-	check(not Crew.owns_owl(journal) and Crew.ever_owned_owl(journal),"original paid history is preserved when the roost reopens")
+	check(not Crew.owns_owl(journal) and Crew.ever_owned_owl(journal),"original paid history is preserved after the owl falls")
 	check(_stable_save(),"both casualties persist without cloned balances")
 	_fund_pad(game.settlement_loop.works.PLOT_AT,"wood",Crew.SURVIVOR_REPLACEMENT_WOOD,"survivor-return")
-	_fund_pad(Crew.ROOST_AT,"meat",Crew.OWL_MEAT,"owl-return")
+	game.actor.global_position = Vector3(3.15,0,9.75)
+	check(game.settlement_loop.works.demand("owl_roost","meat") == 0,"the former roost cannot sell an owl replacement")
 	worker.advance(1.0/60.0)
 	bird.advance(1.0/60.0)
 	check(journal.survivor_replacements==1 and journal.survivor_hp==Crew.SURVIVOR_HP and worker.actor.is_visible_in_tree(),"the separate paid survivor replacement returns at full health")
-	check(journal.owl_replacements==1 and journal.owl_hp==Crew.OWL_HP and bird.visible,"the separate paid owl replacement returns at full health")
+	check(journal.owl_replacements==0 and journal.owl_hp==0,"the fallen owl cannot be replaced by a purchase")
 	check(_stable_save(),"committed replacement costs and active actors restore")
 	print("COMPANION_REPLACEMENTS ",JSON.stringify({"checks":checks,"errors":errors,"survivor_hp":journal.survivor_hp,"owl_hp":journal.owl_hp,"survivor_replacements":journal.survivor_replacements,"owl_replacements":journal.owl_replacements}))
 	await Session.drain_field_audio(self,game)

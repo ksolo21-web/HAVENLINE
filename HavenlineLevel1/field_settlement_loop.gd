@@ -575,8 +575,6 @@ func hint(previous: String, danger: bool) -> String:
 		if completion.active() and completion._ready_to_accept():
 			return "Level %d complete · Continue to Level %d." % [int(journal.level), int(journal.level)+1]
 		return "Level %d complete." % int(journal.level)
-	if works.owl_plot.visible and world.Reach.plot_distance(works.owl_plot,world.actor.position) <= world.Reach.NEAR:
-		return "Owl roost · %d meat left" % Progress.units(works.Crew.owl_due(journal))
 	if works.plot.visible and world.actor.position.distance_to(works.PLOT_AT) < 2.0:
 		return "Rescue survivor  ·  %d wood left" % Progress.units(world.inventory.survivor_cost - int(journal.survivor_wood))
 	if world.depot.apron.visible and (world.depot.at_apron(world.actor.position) or world.depot.at_loading_area(world.actor.position) or (world.depot.upgrade_mark.visible and world.depot.on_upgrade_side(world.actor.position))): return previous
@@ -624,11 +622,6 @@ func hint(previous: String, danger: bool) -> String:
 		var automatic:bool = conveyors.line_live("stone")
 		hint_ = "Deliver stone to the storehouse for the drill." if automatic else "Take stone to the drill inside the north fence."
 		if world.inventory.carried.stone > 0: target = world.depot.apron.global_position if automatic else world.processors.APRONS.stone
-	elif not works.Crew.owns_owl(journal):
-		hint_ = "Befriend the owl · %d meat at the roost" % Progress.units(works.Crew.owl_due(journal))
-		target = works.owl_plot.global_position
-	elif journal.owl_hits == 0:
-		hint_ = "Meet a wolf outside camp with your owl."
 	elif journal.worker_deliveries == 0:
 		hint_ = "Let the survivor deliver wood to the storehouse."
 	else:

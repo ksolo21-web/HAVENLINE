@@ -149,8 +149,6 @@ func _preview_plot(world) -> void :
 			plot = world.carry.receivers.get(id.trim_prefix("pad:"))
 		elif id == "work:survivor_plot":
 			plot = world.settlement_loop.works.plot
-		elif id == "work:owl_roost":
-			plot = world.settlement_loop.works.owl_plot
 	_set_plot_focus(plot, hearth)
 
 func _set_plot_focus(plot: Node3D, hearth: Node3D) -> void :
@@ -273,7 +271,7 @@ func feedback(world) -> String:
 		return world.build_hint(plot) if state != "blocked_movement" else "Stop beside the plot to build"
 	if id.begins_with("work:"):
 		var work: = id.trim_prefix("work:")
-		activity = {"wood": "Use the saw", "stone": "Use the drill", "meat": "Use the cooker", "survivor_plot": "Fund the rescue"}.get(work, "Fund the roost")
+		activity = {"wood": "Use the saw", "stone": "Use the drill", "meat": "Use the cooker", "survivor_plot": "Fund the rescue"}.get(work, "")
 	elif id == "shelf": activity = "Collect from the shelf"
 	elif kind == "enemy": return "Defending"
 	elif id == world.fuel_salvage.ID: activity = "Extract crude oil"

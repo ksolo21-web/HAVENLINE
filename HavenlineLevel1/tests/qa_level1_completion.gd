@@ -371,7 +371,7 @@ func campaign_saw() -> void:
 	check("saw finishes while the player is away", await wait_for(func(): return ledger.settlement.processed_wood == 1, 180))
 	check("one plank and its consumed input were saved", ledger.settlement.hoppers.wood == 0 and read_disk().settlement.processed_wood == 1)
 
-func machines_and_owl() -> void:
+func machines_without_owl() -> void:
 	var ledger=game.inventory
 	check("a sale alone leaves the new production objectives open",not game.enter_next_level() and not game.opening_hud.level_continue.is_visible_in_tree())
 	for kind: String in ["wood", "stone"]:
@@ -381,42 +381,12 @@ func machines_and_owl() -> void:
 	check("each completion consumes its own hopper input and saves its own product",ledger.settlement.hoppers.wood==0 and ledger.settlement.hoppers.stone==0 and read_disk().settlement.processed_wood==1 and read_disk().settlement.processed_stone==1)
 	for tick in 150: await physics_frame
 	check("empty hoppers cannot make a second batch",ledger.settlement.processed_wood==1 and ledger.settlement.processed_stone==1 and ledger.settlement.hoppers.wood==0 and ledger.settlement.hoppers.stone==0)
-	# A fresh survivor contract no longer includes the independent pet.
-	check("worker purchase leaves the owl roost available",not game.owl.Crew.owns_owl(ledger.settlement) and game.settlement_loop.works.owl_plot.visible)
-	for i in game.owl.Crew.OWL_MEAT:ledger.collect("owl-companion-fee-"+str(i),"meat")
-	game.carry.sync(true)
-	place(game.owl.Crew.ROOST_AT)
-	check("roost receives its own tender and unlocks the companion",await wait_for(func():return game.owl.Crew.owns_owl(ledger.settlement),180))
-	# Take the encounter away from the paid tower. Keep the enemies, serials, and
-	# life-cycle settings from the ordinary wave producer.
-	place(Vector3(55,0,12))
-	check("companion joins the player at the remote site",await wait_for(func():return game.owl.global_position.distance_to(game.actor.global_position)<4.,900))
-	# Ambient wolves from earlier ordinary waves roam the camp edge within the
-	# tower's reach, and a live one used to become the owl's target. Retire
-	# them the way the wave producer does, then launch the seeded pack at the
-	# remote site. The owl's target is always a fresh wolf from that pack, and
-	# raid members stay with the live scheduler.
-	for wolf in game.enemies.duplicate():
-		if not wolf.raid_member: game.encounters._remove(wolf)
-	var ambient: Array = game.enemies.duplicate()
-	game.encounters.rng.seed=8173
-	game.encounters.launch()
-	var fresh := func() -> Array: return game.enemies.filter(func(wolf): return wolf not in ambient and wolf.active and wolf.hp > 0)
-	var spawned: bool = await wait_for(func(): return not fresh.call().is_empty(),1800)
-	check("physical wolf spawned for owl contact",spawned)
-	if not spawned: return
-	var foe = fresh.call().front()
-	var start_hits: int=ledger.settlement.owl_hits
-	# Stay beside the hovering owl. Teleporting the player 5 m from a wolf
-	# 26-31 m away left the owl behind, and the player's orbit often killed
-	# the wolf before the owl arrived. The owl now meets the pack it was
-	# launched against as the pack closes on the player.
-	check("remote owl callback cannot manufacture a hit",not game.owl_contact(foe,game.actor.global_position+Vector3(35,0,0)))
-	check("live hovering companion earns an actual contact receipt",await wait_for(func():return ledger.settlement.owl_hits>start_hits,1800))
-	check("owl hit saved with both production outputs",read_disk().settlement.owl_hits>start_hits and read_disk().settlement.processed_wood==1 and read_disk().settlement.processed_stone==1)
-	observed["owl_hits_before"]=start_hits
-	observed["owl_hits_after"]=ledger.settlement.owl_hits
-	observed["last_owl_contact"]=game.events.filter(func(e):return e.event=="owl_hit").back() if ledger.settlement.owl_hits>start_hits else {}
+	check("the former owl contract cannot accept a payment",
+		game.settlement_loop.works.get("owl_plot") == null
+		and game.settlement_loop.works.demand("owl_roost", "meat") == 0)
+	check("L1 is earned without an owl",
+		ledger.settlement.owl_hits == 0 and not game.owl.Crew.owns_owl(ledger.settlement)
+		and game.settlement_loop.ready())
 
 func handoff(interrupted: bool) -> void:
 	if interrupted:
@@ -487,7 +457,7 @@ func second_launch() -> void:
 		and game.camp_layout.snapshot().get("watchtower") == {"slot":"defense.tower_se"})
 	check("eight prior purchases and the banked delivery survived",ledger.build_order==ORDER + EQUIPMENT and ledger.settlement.worker_receipts.size()>=1)
 	check("served receipt unchanged on cold launch",ledger.settlement.served==1 and ledger.settlement.cooked==1)
-	check("both processed balances and companion contact persisted",ledger.settlement.processed_wood==1 and ledger.settlement.processed_stone==1 and ledger.settlement.owl_hits>0 and ledger.settlement.survivor_paid)
+	check("both processed balances and the owl-free exit persisted",ledger.settlement.processed_wood==1 and ledger.settlement.processed_stone==1 and ledger.settlement.owl_hits==0 and ledger.settlement.survivor_paid)
 	check("historical preview receipts remain valid in v18",
 		Settlement.valid(ledger.settlement, ORDER, ledger.collected, ledger.survivor_cost, 18, true))
 	check("a campaign save cannot use historical preview receipts without the preview marker",
@@ -682,7 +652,7 @@ func run() -> void:
 			"pickup-roast": await pickup_roast()
 			"interrupted": process_counter(true)
 			"serve": process_counter(false)
-			"machines-and-owl": await machines_and_owl()
+			"machines-and-owl": await machines_without_owl()
 			"campaign-saw": await campaign_saw()
 			"handoff-interrupted": await handoff(true)
 			"handoff": await handoff(false)

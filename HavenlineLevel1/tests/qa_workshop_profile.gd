@@ -2,6 +2,15 @@ extends RefCounted
 
 const Store = preload("res://field_save.gd")
 
+## Seed the ledger entries that an existing owl owner paid in earlier builds.
+static func install_owl_receipts(inventory: Store.Inventory, count: int) -> bool:
+	var paid: int = inventory.settlement.owl_meat
+	for index in range(paid, paid + count):
+		if not inventory.collect("archived-owl-meat-%d" % index, "meat"): return false
+		inventory.carried.meat -= 1
+		inventory.settlement.owl_meat += 1
+	return true
+
 ## Materialize an archived workshop as a current-format scene fixture. Normal
 ## gameplay deliberately resets pre-v17 disk saves, while the ledger still
 ## supports historical snapshots (field_inventory.gd:17-22).

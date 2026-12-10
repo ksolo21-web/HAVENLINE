@@ -375,11 +375,8 @@ func refresh() -> void :
 			else:
 				description = "Found the camp to open the rescue plot."
 				list.append(_entry("Find the hearth plot", "home"))
-			if world.camp_active:
-				if Crew.owns_owl(journal):
-					description += "\nOwl companion · " + str(journal.owl_hits) + " hits"
-				else:
-					list.append(_entry("Owl roost  ·  %d meat" % P.units(Crew.owl_due(journal)), Crew.OWL_PLOT))
+			if world.camp_active and Crew.owns_owl(journal):
+				description += "\nOwl companion · " + str(journal.owl_hits) + " hits"
 		"Build":
 			title.text = "Build"
 			description = ""
@@ -395,8 +392,6 @@ func refresh() -> void :
 				if list.size() >= 3: break
 			if world.camp_active and not journal.survivor_paid and list.size() < 3:
 				list.append(_entry("Rescue survivor  ·  " + str(P.units(maxi(0, int(book.survivor_cost) - int(journal.survivor_wood)))) + " wood", "rescue"))
-			if world.camp_active and not Crew.owns_owl(journal) and list.size() < 3:
-				list.append(_entry("Owl roost  ·  %d meat" % P.units(Crew.owl_due(journal)), Crew.OWL_PLOT))
 			var inside: bool = world.camp_active and world.field_env.is_inside_camp(world.actor.global_position)
 			if inside:
 				for id: String in P.ADDITIONAL_AXES:
@@ -577,7 +572,7 @@ func choose(id: String) -> void :
 	var update_orbit_plot: = id in P.ADDITIONAL_AXES or tracking in P.ADDITIONAL_AXES
 	tracking = id
 	if update_orbit_plot: world._refresh_field()
-	tracking_name = {"home": "Camp", "depot": "Storehouse", "worker": "Survivor", "rescue": "Rescue plot", "fish_rack": "Fishing rack", "fish_crate": "Catch crate", Crew.OWL_PLOT: "Owl roost"}.get(id, P.TITLES.get(id, "Camp"))
+	tracking_name = {"home": "Camp", "depot": "Storehouse", "worker": "Survivor", "rescue": "Rescue plot", "fish_rack": "Fishing rack", "fish_crate": "Catch crate"}.get(id, P.TITLES.get(id, "Camp"))
 	if id.begins_with("machine_"):
 		var raw: = id.get_slice(":", 1)
 		tracking_name = WORKSHOPS[raw][0] + (" input" if id.begins_with("machine_input:") else " output")
@@ -600,11 +595,6 @@ func tracked_point() -> Vector3:
 		"depot": return world.depot.apron.global_position
 		"worker": return world.survivor.actor.global_position
 		"rescue": return world.settlement_loop.works.plot.global_position
-		Crew.OWL_PLOT:
-			if Crew.owns_owl(world.inventory.settlement):
-				tracking = ""
-				return Vector3.INF
-			return world.settlement_loop.works.owl_plot.global_position
 	if not world.inventory.offer_open(tracking):
 		tracking = ""
 		return Vector3.INF

@@ -57,12 +57,10 @@ func run() -> void:
   field.inventory.payment("center_hearth","wood",false)
  field._finish_purchase("center_hearth")
  field._apply_hearth(true,false)
- field.actor.position=field.owl.Crew.ROOST_AT
- for j in field.owl.Crew.OWL_MEAT:field.inventory.collect("owl-fee-"+str(j),"meat")
- field.carry.sync(true)
+ var old_receipts := preload("res://tests/qa_workshop_profile.gd").install_owl_receipts(field.inventory, field.owl.Crew.OWL_MEAT)
  for j in 140:await physics_frame
- checks["purchase_unlocks_owl"]=not field.inventory.settlement.survivor_paid and field.owl.Crew.owns_owl(field.inventory.settlement) and field.owl.visible and field.inventory.carried.meat==0 and not field.settlement_loop.works.owl_plot.visible
- if not checks.purchase_unlocks_owl: print("FAILED_UNLOCK ",field.inventory.settlement);quit(2);return
+ checks["prior_receipts_restore_owl"]=old_receipts and not field.inventory.settlement.survivor_paid and field.owl.Crew.owns_owl(field.inventory.settlement) and field.owl.visible and field.inventory.carried.meat==0 and field.settlement_loop.works.get("owl_plot")==null
+ if not checks.prior_receipts_restore_owl: print("FAILED_UNLOCK ",field.inventory.settlement);quit(2);return
  for w in field.enemies.duplicate(): field.encounters._remove(w)
  # East does not unlock until L11; this is the live early civilian opening.
  var gate:Node3D=field.gates[2]
