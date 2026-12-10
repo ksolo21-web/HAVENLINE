@@ -78,6 +78,7 @@ var group_rule: = ColorRect.new()
 var objective: = Panel.new()
 var ticket: = ObjectiveTicket.new()
 var tutorial_prompt := Label.new()
+var objective_activity := Label.new()
 var tutorial_skip := Button.new()
 var thumbstick: = MovementStick.new()
 var row: HBoxContainer
@@ -157,6 +158,7 @@ func apply_aurora(mode: String) -> void :
 	for label in [chapter_detail, objective_caption]:
 		label.add_theme_color_override("font_color", aurora.muted)
 	tutorial_prompt.add_theme_color_override("font_color", aurora.ink)
+	objective_activity.add_theme_color_override("font_color", aurora.ink)
 	Aurora.button(tutorial_skip, aurora)
 	accent.color = aurora.accent
 	group_rule.color = aurora.edge
@@ -559,6 +561,11 @@ func _ready() -> void :
 	tutorial_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	objective.add_child(tutorial_prompt)
 	tutorial_prompt.hide()
+	_type(objective_activity, 18, INK)
+	objective_activity.name = "ObjectiveActivity"
+	objective_activity.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	objective.add_child(objective_activity)
+	objective_activity.hide()
 	tutorial_skip.name = "SkipTutorial"
 	tutorial_skip.text = "Skip"
 	tutorial_skip.accessibility_name = "Skip tutorial"
@@ -802,7 +809,7 @@ func set_tutorial_prompt(message: String, announce: bool) -> void:
 	tutorial_skip.visible = tutorial_prompt.visible
 	reflow()
 
-func field_status(counts: Dictionary, message: String) -> void :
+func field_status(counts: Dictionary, message: String, activity := "") -> void :
 	var changed: = false
 	for kind: String in numbers:
 		var amount: Label = numbers[kind]
@@ -849,6 +856,11 @@ func field_status(counts: Dictionary, message: String) -> void :
 		payment_track.accessibility_name = "%d percent paid" % roundi(fraction * 100)
 		_objective_copy()
 		prompt.visible = ticket.fallback
+		changed = true
+	if objective_activity.text != activity:
+		objective_activity.text = activity
+		objective_activity.accessibility_name = activity
+		objective_activity.visible = not activity.is_empty()
 		changed = true
 	if changed: reflow()
 
@@ -1098,6 +1110,10 @@ func reflow() -> void :
 		tutorial_skip.position = Vector2(card_width - skip_width, card_height + 4.0)
 		tutorial_skip.size = Vector2(skip_width, row_height)
 		card_height += row_height + 9.0
+	if objective_activity.visible:
+		objective_activity.position = Vector2(19.0, card_height)
+		objective_activity.size = Vector2(card_width - 31.0, objective_activity.get_minimum_size().y)
+		card_height += objective_activity.size.y + 6.0
 	objective.size = Vector2(card_width + 10.0, card_height)
 	objective.position = Vector2(top.x, objective_y)
 	counter_objective_relocated = false

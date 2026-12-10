@@ -5,6 +5,12 @@ const HIGHLIGHT = preload("res://assets/field_ui/upgrade_glint.svg")
 const Settlement = preload("res://field_settlement.gd")
 const CAMP_OFFERS := ["expansion_1", "storage_wood", "storage_stone", "storage_meat", "expansion_2", "camp_cooker"]
 const LEVEL_TWO_OFFERS := ["L2_project_1", "quarry_drill", "watchtower", "L2_project_2"]
+const HEADINGS := {
+	"move": "Learn the controls", "tree": "Gather firewood", "cook": "Prepare a meal",
+	"serve": "Serve the counter", "survivor_plot": "Fund the rescue", "rescue": "Rescue the survivor",
+	"plank": "Mill a plank", "delivery": "Receive a wood delivery", "repair": "Repair the camp",
+	"L2_serve": "Complete the Level 2 orders", "continue": "Level 1 complete", "L2_continue": "Level 2 complete",
+}
 const PROMPTS := {
 	"move": "Drag the movement stick to walk.",
 	"tree": "Approach the pine, chop it, and collect the wood.",
@@ -193,6 +199,12 @@ func _offer(id: String) -> void:
 	if id == "storage_wood": anchor = world.depot.apron
 	elif id in ["storage_stone", "storage_meat"]: anchor = world.depot.upgrade_mark
 	_present(id, anchor)
+
+func objective_message(default_message: String) -> String:
+	if active_step.is_empty(): return default_message
+	if world.inventory.costs.has(active_step):
+		return world.build_hint(active_step, target as Node3D)
+	return HEADINGS.get(active_step, default_message)
 
 func _present(step: String, node: Node = null) -> void:
 	var hud = world.opening_hud
