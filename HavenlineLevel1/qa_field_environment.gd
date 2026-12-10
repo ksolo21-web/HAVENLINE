@@ -89,7 +89,13 @@ func run() -> void:
 	world.carry.advance(.35)
 	var displayed: Node3D = world.carry.pieces["storage/wood"][0]
 	checks["earned display lands at the same shelf size position and count"] = world.inventory.stored.wood==1 and displayed.get_parent()==world.depot.bins.wood and displayed.global_position.is_equal_approx(deposit.mesh.global_position) and displayed.scale.is_equal_approx(deposit.mesh.scale) and world.depot.labels.wood.text=="10"
-	checks["closed palisade blocks direct payment from the shelf to the exterior expansion"] = not world.carry.contribute("expansion_2") and world.inventory.stored.wood == 1 and world.inventory.paid.expansion_2.wood == 0
+	var expansion: Node3D = world.carry.receivers.expansion_2
+	var inside: Vector3 = expansion.global_position
+	checks["east expansion now tenders from inside the palisade"] = camp.is_inside_camp(inside)
+	# Keep the genuine through-wall rejection at the former exterior location.
+	expansion.global_position = Vector3(3.494194, inside.y, -2.13871)
+	checks["closed palisade blocks direct payment from the shelf to an exterior receiver"] = not world.carry.contribute("expansion_2") and world.inventory.stored.wood == 1 and world.inventory.paid.expansion_2.wood == 0
+	expansion.global_position = inside
 	var exchange = world.settlement_loop.exchange
 	world.actor.position = exchange.pickup_position("wood")
 	var withdrew: bool = exchange.withdraw("wood")
