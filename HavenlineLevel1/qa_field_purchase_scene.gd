@@ -192,7 +192,7 @@ func run() -> void:
 		var paid_stock: Dictionary = game.inventory.stored.duplicate()
 		approach(id,160,Vector3(-.55,0,0))
 		check(id+" crossing the apron still requires leaving",game.inventory.build_order==order and game.depot.visit=="done")
-		game.actor.position=Vector3(2,0,3)
+		game.actor.position=Vector3.ZERO
 		game._step_receivers()
 		game.inventory.collect("fresh-load-"+kind,kind)
 		stand(game.depot.APRON + Vector3(-.55,0,0),420)

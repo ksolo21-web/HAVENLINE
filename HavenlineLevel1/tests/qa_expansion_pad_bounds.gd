@@ -31,6 +31,9 @@ func run() -> void:
 				failures.append("%s L%d obstructs a gate or queue approach" % [id, level])
 		if pad.has_meta(&"outside_camp_payment") and pad.get_meta(&"outside_camp_payment"):
 			failures.append(id + " has an exterior tender point")
+		var axes_pad: Node3D = world.offer_floors[world.Progress.AXES]
+		if world.Reach.payment_distance(axes_pad, pad.global_position, world.layout.actor_radius) <= world.Reach.NEAR:
+			failures.append(id + " can immediately tender the next axe upgrade from the same standing point")
 	print("EXPANSION_PAD_BOUNDS ", JSON.stringify(failures))
 	await Session.drain_field_audio(self, world)
 	world.queue_free()
