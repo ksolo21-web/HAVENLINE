@@ -78,7 +78,8 @@ def earned_owner_fixture(private):
 
 def verify_boots(private, reports):
     owner = earned_owner_fixture(private)
-    cases = (("offline", []), ("retired-owner", ["--legacy-owner"]),
+    level_one_exit = private / "source" / "HavenlineLevel1" / "tests" / "fixtures" / "w1_l02_start_v18.json"
+    cases = (("offline", [f"--level-one-exit={level_one_exit}"]), ("retired-owner", ["--legacy-owner"]),
              ("saved-owner", [f"--owner-snapshot={owner}"]))
     for tag, options in cases:
         with tempfile.TemporaryDirectory(prefix="havenline-l1-v3-pad-", dir="/tmp") as profile:
