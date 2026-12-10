@@ -791,7 +791,27 @@ func _prepare_graph(radius:float) -> void:
 		for j in i:
 			if _clear(graph.get_point_position(i),graph.get_point_position(j)): graph.connect_points(i,j)
 
-func walking_path(from:Vector3, to:Vector3, radius:=.26) -> PackedVector2Array:
+# A target can end inside a newly built structure. Use a reachable point
+# along the occupied footprint so public routes do not lead into its collider.
+func _public_route_goal(from: Vector2, at: Vector2) -> Vector2:
+	for rect: Rect2 in graph_rects:
+		if not rect.grow(-route_radius - 0.05).has_point(at): continue
+		var sides := corners(rect.grow(0.035))
+		var best := Vector2.INF
+		var distance := INF
+		for i in 4:
+			for along: float in [0.25, 0.5, 0.75]:
+				var candidate := sides[i].lerp(sides[(i + 1) % 4], along)
+				var gap := at.distance_squared_to(candidate)
+				if gap >= distance or not inside(candidate) or not _clear(from, candidate): continue
+				if graph_rects.any(func(blocked: Rect2): return blocked.has_point(candidate)): continue
+				if not world.field_env.travel_clear(on_ground(from), on_ground(candidate), route_radius): continue
+				best = candidate
+				distance = gap
+		return best
+	return at
+
+func walking_path(from:Vector3, to:Vector3, radius:=.26, public_goal := false) -> PackedVector2Array:
 	var a := xz(from)
 	var b := xz(to)
 	if not world or not world.camp_active or not bounds().grow(.55).has_point(a) or not bounds().grow(.55).has_point(b):return PackedVector2Array([a,b])
@@ -818,6 +838,9 @@ func walking_path(from:Vector3, to:Vector3, radius:=.26) -> PackedVector2Array:
 			if route_graphs.size() >= 4: route_graphs.clear()
 			_prepare_graph(radius)
 			route_graphs[radius] = [graph,graph_rects,graph_walls]
+	if public_goal:
+		b = _public_route_goal(a,b)
+		if not b.is_finite(): return PackedVector2Array()
 	if _clear(a,b):return PackedVector2Array([a,b])
 	var start := graph.get_available_point_id()
 	graph.add_point(start,a)
@@ -834,7 +857,7 @@ func walking_path(from:Vector3, to:Vector3, radius:=.26) -> PackedVector2Array:
 	return path
 
 func next_waypoint(from:Vector3, to:Vector3, radius:=.26) -> Vector3:
-	var path:=walking_path(from,to,radius)
+	var path:=walking_path(from,to,radius,true)
 	return Vector3(path[1].x,to.y,path[1].y) if path.size()>=2 else from
 
 func _fit_map() -> void:
