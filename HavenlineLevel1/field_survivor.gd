@@ -330,13 +330,14 @@ func _probe_assistance() -> bool:
 		if id in ["snow_garage","snow_truck"]: continue
 		var pad: Node3D = world.carry.receivers.get(id)
 		if not pad or not pad.is_visible_in_tree(): continue
+		if not _assistance_route_available(_assistance_stance(id, pad)): continue
 		for kind: String in book.remaining(id):
 			# Probe the same raw pack kinds as _prepare_assistance; refined
 			# plot ingredients have no worker_load entries.
 			if not book.settlement.worker_load.has(kind): continue
 			var due := _still_due(id,kind)
 			var carried := int(book.settlement.worker_load[kind])
-			var amount := mini(maxi(0,due-carried),world.carry.available_on_shelf(kind)) if book.storage_open(kind) else 0
+			var amount := mini(maxi(0,due-carried),_available_plot_stock(kind)) if book.storage_open(kind) else 0
 			if due > 0 and amount+carried > 0: return true
 	return false
 
@@ -459,6 +460,20 @@ func _service_apron(kind: String, ordinary: Vector3) -> Vector3:
 func _shelf_apron() -> Vector3:
 	var apron := _service_apron("store", world.depot.apron.global_position)
 	if not apron.is_finite(): return apron
+	var layout = world.camp_layout
+	if not _paid_walkways() and is_instance_valid(layout) and world.field_env.camp_layout_level <= 2:
+		var center: Vector2 = layout.center("storage_wood")
+		var original: Vector2 = layout.original["storage_wood"]
+		if not center.is_equal_approx(original):
+			# A moved compact storehouse can put the front apron behind the
+			# south gate leaf. Work the side that faces the public courtyard.
+			var body: Rect2 = layout.footprint("storage_wood", center)
+			for side: float in [signf(original.x - center.x), -signf(original.x - center.x)]:
+				if is_zero_approx(side): side = 1.0
+				var edge := body.end.x if side > 0.0 else body.position.x
+				var landing := Vector3(edge + side * (FOOT_RADIUS + .08), 0, body.end.y + 0.38)
+				if world.field_env.is_inside_camp(landing) and world.depot.at_loading_area(landing) and _travel_clear(landing, landing, FOOT_RADIUS):
+					return landing
 	var gate = world.gates[0]
 	var local: Vector3 = gate.to_local(apron)
 	if not _paid_walkways() and gate.active and absf(local.x) < gate.half_span and local.z < 0.0 and local.z >= -gate.leaf_length:
@@ -1923,6 +1938,32 @@ func _unload_stream(dt: float) -> void:
 func _still_due(id: String, kind: String) -> int:
 	return maxi(0,int(world.inventory.remaining(id).get(kind,0))-world.carry._outstanding(kind,id,false))
 
+func _assistance_stance(id: String, pad: Node3D) -> Vector3:
+	if id in world.Progress.MACHINES.values():
+		return _supply_apron(world.Progress.MACHINES.find_key(id))
+	return pad.global_position
+
+func _assistance_route_available(stance: Vector3) -> bool:
+	if not stance.is_finite(): return false
+	var from := actor.global_position
+	if not world.field_env.is_inside_camp(from) or not world.field_env.is_inside_camp(stance):
+		return not _camp_route(from, stance).is_empty()
+	var network = _paid_walkways()
+	if network: return network.aisles.route_out_ok(stance, FOOT_RADIUS)
+	var path: PackedVector2Array = world.camp_layout.walking_path(from, stance, FOOT_RADIUS)
+	return not path.is_empty() and path[-1].is_equal_approx(Vector2(stance.x, stance.z))
+
+func _available_plot_stock(kind: String) -> int:
+	var stock: int = world.carry.available_on_shelf(kind)
+	if kind != "meat" or not world.counter.active or not world.inventory.is_machine_owned("meat"): return stock
+	var journal: Dictionary = world.inventory.settlement
+	var level: Variant = world.Progress.Levels.current(journal)
+	var index := int(journal.served) - int(journal.campaign.start_served)
+	if not world.inventory.campaign or level == null or index < 0 or index >= level.customer_demands(): return stock
+	var ready: int = journal.counter_stock + journal.worker_meal + journal.product_store.meal + RAW_RULES.waiting_meals(journal)
+	var outstanding := maxi(0, int(level.order_sizes_frozen()[index]) - ready - int(journal.hoppers.meat))
+	return maxi(0, stock - outstanding)
+
 func _prepare_assistance(use_shelf := true) -> bool:
 	var book = world.inventory
 	if not book.settlement.rescued: return false
@@ -1935,6 +1976,8 @@ func _prepare_assistance(use_shelf := true) -> bool:
 		if id in ["snow_garage","snow_truck"]: continue # Vehicle purchase is an explicit player project.
 		var pad: Node3D = world.carry.receivers.get(id)
 		if not pad or not pad.is_visible_in_tree(): continue
+		var stance := _assistance_stance(id, pad)
+		if not _assistance_route_available(stance): continue
 		var loaded := false
 		var picked_up := {}
 		for kind: String in book.remaining(id):
@@ -1943,7 +1986,7 @@ func _prepare_assistance(use_shelf := true) -> bool:
 			var carried := int(book.settlement.worker_load[kind])
 			var amount := 0
 			if use_shelf and book.storage_open(kind):
-				amount = mini(maxi(0,due-carried),world.carry.available_on_shelf(kind))
+				amount = mini(maxi(0,due-carried), _available_plot_stock(kind))
 			book.stored[kind] -= amount
 			book.settlement.worker_load[kind] += amount
 			if amount > 0: picked_up[kind] = amount
@@ -1973,10 +2016,11 @@ func _deliver_to_plot(dt: float) -> void:
 		_stop_plot_work()
 		return
 	var pad: Node3D = world.carry.receivers[assisted_plot]
-	var stance: Vector3 = pad.global_position
-	if assisted_plot in world.Progress.MACHINES.values():
-		stance = _supply_apron(world.Progress.MACHINES.find_key(assisted_plot))
+	var stance := _assistance_stance(assisted_plot, pad)
 	if route.is_empty() or not route[-1].is_equal_approx(stance):
+		if not _assistance_route_available(stance):
+			_stop_plot_work()
+			return
 		route = _camp_route(actor.global_position, stance)
 	if route.is_empty() or not _walk_route(dt,true) or not _travel_clear(actor.position,pad.global_position,.035):
 		_pause_plot_transfer()

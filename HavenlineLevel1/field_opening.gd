@@ -2092,7 +2092,14 @@ func _stage_campaign_pad(stage: Dictionary, id: String, live := false) -> bool:
 		if field_env.camp_layout_level < stage.ordinal:
 			at = CampCatalog.point(offer.get("tender_before_expansion_xz", offer.xz))
 		if stage.ordinal <= Progress.WORLD_ONE_PLAYABLE_LEVELS:
-			var with_clearance: Vector2 = camp_layout.payment_pad_position(mark, at, stage.reserved)
+			var with_clearance := Vector2.INF
+			if id == Inventory.L2_SECOND_TENDER:
+				var tender: Vector3 = camp_layout.fit_l2_tender(mark, at, stage.reserved)
+				if tender.is_finite():
+					with_clearance = Vector2(tender.x, tender.z)
+					mark.rotation.y = tender.y
+			else:
+				with_clearance = camp_layout.payment_pad_position(mark, at, stage.reserved)
 			if with_clearance.is_finite():
 				at = with_clearance
 			else:
