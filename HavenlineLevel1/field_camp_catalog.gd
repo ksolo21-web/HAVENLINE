@@ -127,6 +127,29 @@ static func counter_lane(layout: Dictionary = {}, at := Vector2.INF) -> Dictiona
 	return lane.merged(alternate.lane, true) if not alternate.is_empty() else lane
 
 
+static func exterior_counter_service(level: int, at: Vector2) -> Dictionary:
+	var layout := plan(level)
+	var alternate := counter_site(layout, at)
+	var site: String = alternate.get("id", "")
+	for route: Dictionary in data.exterior_counter_service:
+		if level >= int(route.levels.front()) and level <= int(route.levels.back()) and route.get("slot", "") == site:
+			return route
+	return {}
+
+
+static func west_fence_at(layout: Dictionary, z: float) -> Vector2:
+	var fence := polygon(layout.fence)
+	var extent := bounds(fence)
+	var west := Vector2(extent.position.x - 1.0, z)
+	var east := Vector2(extent.end.x + 1.0, z)
+	var result := Vector2.INF
+	for i in fence.size():
+		var hit = Geometry2D.segment_intersects_segment(west, east, fence[i], fence[(i + 1) % fence.size()])
+		if hit is Vector2 and hit.x < result.x:
+			result = hit
+	return result
+
+
 static func lane_rect(layout: Dictionary = {}, at := Vector2.INF) -> Rect2:
 	var lane := counter_lane(layout, at)
 	return Rect2(float(lane.x) - 0.5 * float(lane.width), float(lane.z), float(lane.width),

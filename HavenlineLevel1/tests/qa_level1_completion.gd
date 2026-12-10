@@ -329,7 +329,7 @@ func process_counter(interrupted: bool) -> void:
 		game.step_technical_gates(1./60.)
 		game.counter.advance(1./60.)
 		if game.counter.front_ready(1): break
-	check("actual first customer walks through the civilian gate to the counter",game.counter.front_ready(1))
+	check("actual first customer walks up to the exterior counter",game.counter.front_ready(1))
 	place(game.counter.customer_point.global_position)
 	check("waiting customer cannot be served from the wrong side",not game.serve_meal(1) and ledger.settlement.served==0)
 	place(game.counter.service_point.global_position)
@@ -531,12 +531,12 @@ func inspect_camp_approaches() -> void:
 		if gate.active: goals[gate.gate_id] = gate.global_position + gate_inward[gate.gate_id] * 1.6
 	for key: String in goals:
 		check(key+" is inside the safe camp",game.field_env.is_inside_camp(goals[key]) and not game.orbit_permitted_at(goals[key]))
-	var entrance: Vector3 = game.counter.civilian_gate_position() + Vector3.LEFT * game.counter.CIVILIAN_GATE_LANDING
-	check("customers approach from outside the west gate", not game.field_env.is_inside_camp(entrance))
+	var entrance: Vector3 = game.counter.to_global(game.counter.arrival_position())
+	check("customers approach from outside the west palisade", not game.field_env.is_inside_camp(entrance))
 	for index in game.counter.CAPACITY:
 		var slot: Vector3 = game.counter.to_global(game.counter._slot(index))
-		check("civilian queue slot %d is inside the west lane" % index,
-			game.field_env.is_inside_camp(slot) and is_equal_approx(slot.x, float(game.field_env.Catalog.data.lane.x)))
+		check("civilian queue slot %d is outside and aligned along the west lane" % index,
+			not game.field_env.is_inside_camp(slot) and is_equal_approx(slot.x, game.counter.customer_point.global_position.x))
 	check("the retired shore sites have no loading actions",not game.lakeshore.at_cooker(Vector3(-19.65,0,16.65)) and game.processors.at_station(Vector3(-15.19,0,21.2)).is_empty() and game.processors.at_station(Vector3(-18.57,0,25.55)).is_empty())
 	# The former rectangular-court flood fill required a 0.96 m capsule at
 	# legacy machine marker centers. World 1 uses authored slots and narrower

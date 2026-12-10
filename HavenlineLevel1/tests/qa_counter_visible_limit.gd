@@ -14,7 +14,7 @@ func run() -> void:
 	world.set_physics_process(false)
 	var counter = world.counter
 	counter.set_active(true, 0)
-	var entrance: Vector3 = counter.to_local(counter.civilian_gate_position() + Vector3.LEFT * counter.CIVILIAN_GATE_LANDING)
+	var entrance: Vector3 = counter.arrival_position()
 	for rank in 6:
 		counter._admit()
 		counter.queue[-1].body.position = entrance + Vector3.RIGHT * (rank + 1) * counter.SPACING * 1.1

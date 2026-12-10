@@ -44,6 +44,8 @@ var locked_plots: Node3D
 var plot_ink := StandardMaterial3D.new()
 const FENCE_DEPTH: = 0.6
 const PALISADE_HEIGHT := 2.10
+const COUNTER_HATCH_WIDTH := 1.40
+const COUNTER_HATCH_SILL := 0.98
 const GATE_POST_HEIGHT := 2.20
 const ORIGINAL_BANK_TRUNK_SCALE := 1.05
 # Keep full-detail shadows on the yard ring. Background groves retain their
@@ -51,6 +53,7 @@ const ORIGINAL_BANK_TRUNK_SCALE := 1.05
 const YARD_SHADOW_BOUNDS := Rect2(-14.6, -13.6, 29.2, 25.0)
 const BACKDROP_LOD_BIAS := .6
 var counter_center_x: = CounterLayout.CENTER_X
+var counter_hatch := Vector2.INF
 var perimeter_stage: = -1
 var wall_query_bounds := PackedVector4Array()
 var wall_revision: = 0
@@ -593,6 +596,21 @@ func _wall_runs(gaps: Array[Vector2], garage_exit: Vector2) -> Array:
 			start = maxf(start, opening.y)
 	return rows
 
+func set_counter_hatch(at: Vector2) -> void:
+	if counter_hatch == at: return
+	counter_hatch = at
+	if not polygon_walls.is_empty():
+		_rebuild_walls(world.layout.walls_xz)
+
+func _append_wall_art(transforms: Array[Transform3D], along: Basis, center: Vector3,
+		span: float, height: float) -> void:
+	if span <= 0.001: return
+	var count := maxi(1, roundi(span / 2.6))
+	var shape := along.scaled_local(Vector3(span / (count * 2.6), height / PANEL.get_aabb().end.y, 1.0))
+	for j in count:
+		var offset := span * ((j + 0.5) / count - 0.5)
+		transforms.append(Transform3D(shape, center + along.x * offset))
+
 func _rebuild_walls(rows: Array) -> void:
 	var transforms: Array[Transform3D] = []
 	panel_ranges.clear()
@@ -612,15 +630,21 @@ func _rebuild_walls(rows: Array) -> void:
 		body.position = Vector3(row[0], PALISADE_HEIGHT * 0.5, row[1])
 		body.rotation.y = row[4]
 		(body.get_child(0).shape as BoxShape3D).size = Vector3(row[2], PALISADE_HEIGHT, row[3])
-		var count := maxi(1, roundi(float(row[2]) / 2.6))
-		panel_ranges.append(Vector2i(count, transforms.size()))
-		for j in count:
-			var axis := Basis(Vector3.UP, row[4])
-			var center := body.position + axis.x * (float(row[2]) * ((j + 0.5) / count - 0.5))
-			axis.x *= float(row[2]) / (count * 2.6)
-			axis.y *= PALISADE_HEIGHT / PANEL.get_aabb().end.y
-			center.y = 0.0
-			transforms.append(Transform3D(axis, center))
+		var first := transforms.size()
+		var along := Basis(Vector3.UP, row[4])
+		var center := Vector3(row[0], 0.0, row[1])
+		var local := along.inverse() * (Vector3(counter_hatch.x, 0.0, counter_hatch.y) - center) if counter_hatch.is_finite() else Vector3.INF
+		var half_hatch := COUNTER_HATCH_WIDTH * 0.5
+		var half_wall := float(row[2]) * 0.5
+		if absf(local.z) < 0.005 and absf(local.x) + half_hatch <= half_wall:
+			var left := local.x - half_hatch + half_wall
+			var right := half_wall - local.x - half_hatch
+			_append_wall_art(transforms, along, center + along.x * (left * 0.5 - half_wall), left, PALISADE_HEIGHT)
+			_append_wall_art(transforms, along, center + along.x * local.x, COUNTER_HATCH_WIDTH, COUNTER_HATCH_SILL)
+			_append_wall_art(transforms, along, center + along.x * (half_wall - right * 0.5), right, PALISADE_HEIGHT)
+		else:
+			_append_wall_art(transforms, along, center, float(row[2]), PALISADE_HEIGHT)
+		panel_ranges.append(Vector2i(transforms.size() - first, first))
 	for i in range(rows.size(), polygon_walls.size()):
 		polygon_walls[i].collision_layer = 0
 	palisade_transforms = transforms

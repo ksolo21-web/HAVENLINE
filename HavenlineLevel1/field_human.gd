@@ -192,7 +192,7 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 	if mode == "receive":
 		var reach := sin(clampf(phase,0.,1.)*PI)
 		skeleton.position = Vector3.ZERO
-		_bend("Chest",.095*reach)
+		_bend("Chest",0.0 if identity.begins_with("cust_") else .095*reach)
 		_bend("Head",.165*reach)
 		for side in ["L","R"]:
 			var sign_x := 1. if side == "L" else -1.
@@ -205,8 +205,9 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 	var sway := cos(angle) if moving else 0.
 	var lift := .018*(1.-cos(angle*2.)) if moving else .006*sin(angle)
 	skeleton.position = Vector3(.013*sway,lift,0)
+	var guest := identity.begins_with("cust_")
 	_bend("Pelvis",.012,-.095*stride,.025*sway)
-	_bend("Chest",.025+.013*cos(angle),.16*stride,-.035*sway)
+	_bend("Chest",0.0 if guest else .025+.013*cos(angle),.16*stride,-.035*sway)
 	_bend("Head",-.02,-.055*stride,.018*sway)
 	for side in ["L","R"]:
 		var sign_x := 1. if side == "L" else -1.

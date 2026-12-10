@@ -50,9 +50,9 @@ func run() -> void:
 	expect(layout.center("north_counter").is_equal_approx(DEFAULT), "default counter is unchanged")
 	expect(counter.active, "the original purchase still enables the counter")
 	var lane := Catalog.lane_rect(layout.plan(), ALTERNATE)
-	expect(is_equal_approx(lane.size.x, 1.40) and is_equal_approx(lane.size.y, 5.95), "alternate retains the original queue width and length")
+	expect(is_equal_approx(lane.size.x, 1.40) and is_equal_approx(lane.size.y, 5.95), "alternate retains the original interior service corridor")
 	expect(layout.fits(lane) and layout.fits(layout.footprint("north_counter", ALTERNATE), .05),
-		"alternate lane and counter fit the unmodified L1 fence")
+		"alternate service corridor and counter fit the unmodified L1 fence")
 	park(world, Vector3(3.0, 0, 3.0))
 	var reason: String = layout.reason("north_counter", ALTERNATE)
 	expect(reason.is_empty(), "authored alternate placement is accepted: " + reason)
@@ -69,7 +69,8 @@ func run() -> void:
 			var last: Node3D = counter.queue.back().body
 			if last.global_position.distance_to(counter.to_global(counter._slot(counter.CAPACITY - 1))) < .04:
 				break
-	expect(counter.front_ready(1), "real customer enters the unchanged west gate and reaches the alternate counter")
+	expect(counter.front_ready(1) and not layout.fits(Rect2(Catalog.point(counter.exterior_route.front), Vector2(0.1, 0.1))),
+		"real customer walks up to the exterior alternate counter")
 	expect(counter.queue.size() == counter.CAPACITY, "all six guests can join the alternate lane")
 	for i in counter.queue.size():
 		var guest: Node3D = counter.queue[i].body
