@@ -17,7 +17,6 @@ const CAPTIONED := {
 	"purchase": "Purchase complete",
 	"survivor_rescued": "A survivor joins you",
 	"survivor_fallen": "Your survivor falls",
-	"owl_equip": "An owl joins you",
 	"owl_fallen": "Your owl falls",
 	"truck_wreck": "The truck breaks down",
 	"truck_repair": "The truck is repaired",
