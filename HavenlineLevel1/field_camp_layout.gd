@@ -203,6 +203,10 @@ func _warehouse_service_offset(at: Vector2, upgrade: bool) -> Vector3:
 	var offset: Vector3 = base - depot.LOCAL_SITE
 	if world.field_env.camp_layout_level == 1:
 		offset -= depot.STARTER_SHELL_OFFSET
+		if upgrade and world.inventory.campaign and at.is_equal_approx(original[Rules.STORAGE[0]]):
+			# Offset the tender from the storehouse wall as well as the
+			# southern sweep, so the capsule can reach its marked deck.
+			offset = Vector3(-3.40, 0.0, -1.525)
 		if not at.is_equal_approx(original[Rules.STORAGE[0]]):
 			# The catalog reserves a full default delivery yard. At a
 			# relocated house, serve the door and its adjacent wall instead
@@ -573,7 +577,7 @@ func _apply(id:String, at:Vector2) -> void:
 			depot.apron.position = depot.LOCAL_SITE + _warehouse_service_offset(at, false) + Vector3.UP * depot.apron.position.y
 			depot.upgrade_mark.position = depot.LOCAL_SITE + _warehouse_service_offset(at, true) + Vector3.UP * depot.upgrade_mark.position.y
 			for mark: Node3D in [depot.apron, depot.upgrade_mark]:
-				if world.inventory.campaign and world.field_env.camp_layout_level <= Rules.WORLD_ONE_PLAYABLE_LEVELS:
+				if world.inventory.campaign and at.is_equal_approx(original[id]) and world.field_env.camp_layout_level <= Rules.WORLD_ONE_PLAYABLE_LEVELS:
 					var at_floor := payment_pad_position(mark, xz(mark.global_position))
 					if at_floor.is_finite():
 						mark.global_position = Vector3(at_floor.x, mark.global_position.y, at_floor.y)
