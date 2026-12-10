@@ -36,8 +36,10 @@ void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
-float include_combat_aperture(float radius_squared, vec4 observer, vec3 eye) {
-	return observer.w > 0.5 ? min(radius_squared, field_sightline_offset_sq(world_position, observer.xyz, eye)) : radius_squared;
+float combat_clearance(vec4 observer, vec3 eye) {
+	if (observer.w <= 0.0) return 0.0;
+	float extent = field_sightline_offset_sq(world_position, observer.xyz, eye);
+	return (1.0 - smoothstep(0.80 * 0.80, 0.94 * 0.94, extent)) * observer.w;
 }
 
 bool covers_resource_sightline(vec3 pass_direction, vec2 pixel) {
@@ -46,14 +48,14 @@ bool covers_resource_sightline(vec3 pass_direction, vec2 pixel) {
 	float radius_squared = field_sightline_offset_sq(world_position, field_player_feet, eye);
 	if (field_survivor_a.w > 0.5) radius_squared = min(radius_squared, field_sightline_offset_sq(world_position, field_survivor_a.xyz, eye));
 	if (field_survivor_b.w > 0.5) radius_squared = min(radius_squared, field_sightline_offset_sq(world_position, field_survivor_b.xyz, eye));
-	radius_squared = include_combat_aperture(radius_squared, field_combat_a, eye);
-	radius_squared = include_combat_aperture(radius_squared, field_combat_b, eye);
-	radius_squared = include_combat_aperture(radius_squared, field_combat_c, eye);
-	radius_squared = include_combat_aperture(radius_squared, field_combat_d, eye);
-	if (radius_squared >= 0.66 * 0.66) return false;
-	float rim = smoothstep(0.60 * 0.60, 0.66 * 0.66, radius_squared);
+	float clear = 1.0 - smoothstep(0.60 * 0.60, 0.66 * 0.66, radius_squared);
+	clear = max(clear, combat_clearance(field_combat_a, eye));
+	clear = max(clear, combat_clearance(field_combat_b, eye));
+	clear = max(clear, combat_clearance(field_combat_c, eye));
+	clear = max(clear, combat_clearance(field_combat_d, eye));
+	if (clear <= 0.0) return false;
 	float dither = fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))));
-	return dither >= rim;
+	return dither >= 1.0 - clear;
 }
 
 void fragment() {

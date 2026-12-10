@@ -136,10 +136,10 @@ var coal_glow: OmniLight3D
 var hearth_stones: Array[MeshInstance3D] = []
 var ignition: = ShaderMaterial.new()
 
-func _process(_delta: float) -> void :
+func _process(delta: float) -> void :
 	if world and world.camera and world.actor:
 		world.forest.update_render_window(world.camera)
-		resource_sightline.update(world)
+		resource_sightline.update(world, delta)
 
 func _exit_tree() -> void :
 	RenderingServer.global_shader_parameter_set("field_player_eye", Vector3.ZERO)

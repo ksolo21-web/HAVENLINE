@@ -16,7 +16,9 @@ var last_feet := Vector3.INF
 var last_eye := Vector3.INF
 var last_ultra := true
 var last_survivors := PackedVector3Array()
-var last_combat := PackedVector3Array()
+var combat_slots: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
+var combat_ids: Array[int] = [0, 0, 0, 0]
+const COMBAT_FADE_SECONDS := 0.22
 
 static func _channel_weights(channel: int) -> Vector4:
 	const WEIGHTS := [Vector4(1, 0, 0, 0), Vector4(0, 1, 0, 0), Vector4(0, 0, 1, 0),
@@ -120,28 +122,75 @@ func _settlement_observers(world: Node3D) -> PackedVector3Array:
 			positions.append(at)
 	return positions
 
-func combat_observers(world: Node3D) -> PackedVector3Array:
+func _combatants(world: Node3D) -> Array[Node3D]:
 	var feet: Vector3 = world.actor.global_position
-	var nearby := PackedVector3Array()
+	var nearby: Array[Node3D] = []
 	var distances := PackedFloat32Array()
+	var tower_targets := {}
+	for shot: Dictionary in world.defense_tower.flights:
+		var target: Node3D = shot.target.get_ref()
+		if is_instance_valid(target): tower_targets[target.get_instance_id()] = true
 	for enemy in world.enemies:
 		if not is_instance_valid(enemy) or not enemy.can_receive_swirl(): continue
 		var at: Vector3 = enemy.global_position
 		var reach: float = enemy.STRIKE_START + (0.54 if enemy.is_boss else 0.0) + 0.025
 		var distance := feet.distance_squared_to(at)
-		if distance > reach * reach: continue
+		var involved := distance <= reach * reach or tower_targets.has(enemy.get_instance_id())
+		involved = involved or (world.snow_truck.mounted and world.snow_truck.blade_hits.has(enemy.get_instance_id()))
+		if not involved and enemy.aim_role != "player" and is_instance_valid(enemy.target):
+			var defender: bool = enemy.aim_role == "survivor" or String(enemy.aim_role).begins_with("gate-")
+			involved = defender and at.distance_squared_to(enemy._target_point()) <= reach * reach
+		if not involved: continue
 		var index := distances.bsearch(distance)
 		if index >= COMBAT_APERTURES.size(): continue
 		distances.insert(index, distance)
-		nearby.insert(index, at)
+		nearby.insert(index, enemy)
 		if nearby.size() > COMBAT_APERTURES.size():
 			distances.resize(COMBAT_APERTURES.size())
 			nearby.resize(COMBAT_APERTURES.size())
 	return nearby
 
+func combat_observers(world: Node3D) -> PackedVector3Array:
+	var positions := PackedVector3Array()
+	for enemy in _combatants(world): positions.append(enemy.global_position)
+	return positions
+
 func observers(world: Node3D) -> PackedVector3Array:
 	var positions := _settlement_observers(world)
 	positions.append_array(combat_observers(world))
+	for slot in combat_slots:
+		if slot.w <= 0.0: continue
+		var at := Vector3(slot.x, slot.y, slot.z)
+		if not positions.has(at): positions.append(at)
+	return positions
+
+func _update_combat(world: Node3D, delta: float) -> PackedVector3Array:
+	var combatants := _combatants(world)
+	var wanted := {}
+	var newcomers: Array[int] = []
+	for combatant in combatants:
+		var id := combatant.get_instance_id()
+		wanted[id] = combatant.global_position
+		if id not in combat_ids: newcomers.append(id)
+	var step := clampf(delta / COMBAT_FADE_SECONDS, 0.0, 1.0)
+	var positions := PackedVector3Array()
+	for i in combat_ids.size():
+		var id := combat_ids[i]
+		var old := combat_slots[i]
+		var at: Vector3 = wanted.get(id, Vector3(old.x, old.y, old.z))
+		var opacity := move_toward(old.w, 1.0 if wanted.has(id) else 0.0, step)
+		if opacity == 0.0:
+			id = 0
+			if not newcomers.is_empty():
+				id = newcomers.pop_front()
+				at = wanted[id]
+				opacity = step
+		var aperture := Vector4(at.x, at.y, at.z, opacity)
+		if old != aperture:
+			RenderingServer.global_shader_parameter_set(COMBAT_APERTURES[i], aperture)
+		combat_ids[i] = id
+		combat_slots[i] = aperture
+		if opacity > 0.0: positions.append(at)
 	return positions
 
 func _near_sightline(bounds: AABB, feet: Vector3, ray: Vector3) -> bool:
@@ -169,7 +218,7 @@ func _material_bounds(mesh: Mesh) -> Array[AABB]:
 func _projects_into_actor(box: AABB, feet: Vector3, eye: Vector3, right: Vector3, up: Vector3) -> bool:
 	# A conservative orthographic rectangle for the projected capsule in
 	# character_sightline.gdshaderinc, including its entire dithered rim.
-	const RIM := .66
+	const RIM := .94
 	var relative := box.get_center() - (feet + Vector3.UP * .16)
 	var half := box.size * .5
 	if absf(relative.dot(right)) > right.abs().dot(half) + RIM: return false
@@ -189,7 +238,7 @@ func _sightline_surfaces(part: MeshInstance3D, positions: PackedVector3Array, ey
 	var candidates := PackedVector3Array()
 	for observer in positions:
 		if pose.origin.distance_squared_to(observer) > 144.0: continue
-		if not bounds.has_volume(): bounds = (pose * part.get_aabb()).grow(.70)
+		if not bounds.has_volume(): bounds = (pose * part.get_aabb()).grow(.94)
 		if _near_sightline(bounds, observer, ray): candidates.append(observer)
 	if candidates.is_empty(): return 0
 	var right := Vector3(eye.z, 0.0, -eye.x).normalized()
@@ -209,7 +258,7 @@ func _restore(part: MeshInstance3D, overrides: Array) -> void:
 	for i in overrides.size():
 		part.set_surface_override_material(i, overrides[i])
 
-func update(world: Node3D) -> void:
+func update(world: Node3D, delta := 1.0 / 60.0) -> void:
 	var feet: Vector3 = world.actor.global_position
 	var eye: Vector3 = world.camera.global_basis.z.normalized()
 	if feet != last_feet:
@@ -228,16 +277,7 @@ func update(world: Node3D) -> void:
 				var at := survivors[i]
 				value = Vector4(at.x, at.y, at.z, 1.0)
 			RenderingServer.global_shader_parameter_set("field_survivor_a" if i == 0 else "field_survivor_b", value)
-	var combat := combat_observers(world)
-	if combat != last_combat:
-		last_combat = combat
-		for i in COMBAT_APERTURES.size():
-			var value := Vector4.ZERO
-			if i < combat.size():
-				var at := combat[i]
-				value = Vector4(at.x, at.y, at.z, 1.0)
-			RenderingServer.global_shader_parameter_set(COMBAT_APERTURES[i], value)
-	positions.append_array(combat)
+	positions.append_array(_update_combat(world, delta))
 	if world.graphics.ultra != last_ultra:
 		last_ultra = world.graphics.ultra
 		for source: BaseMaterial3D in material_variants:
