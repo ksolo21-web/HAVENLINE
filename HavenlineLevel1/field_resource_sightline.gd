@@ -18,7 +18,11 @@ var last_ultra := true
 var last_survivors := PackedVector3Array()
 var combat_slots: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
 var combat_ids: Array[int] = [0, 0, 0, 0]
+var combat_rims := Vector4.ZERO
 const COMBAT_FADE_SECONDS := 0.22
+const CHARACTER_RIM := .66
+const WOLF_RIM := 1.15
+const ALPHA_RIM := 1.78
 
 static func _channel_weights(channel: int) -> Vector4:
 	const WEIGHTS := [Vector4(1, 0, 0, 0), Vector4(0, 1, 0, 0), Vector4(0, 0, 1, 0),
@@ -170,27 +174,36 @@ func _update_combat(world: Node3D, delta: float) -> PackedVector3Array:
 	var newcomers: Array[int] = []
 	for combatant in combatants:
 		var id := combatant.get_instance_id()
-		wanted[id] = combatant.global_position
+		wanted[id] = combatant
 		if id not in combat_ids: newcomers.append(id)
 	var step := clampf(delta / COMBAT_FADE_SECONDS, 0.0, 1.0)
 	var positions := PackedVector3Array()
+	var rims := combat_rims
 	for i in combat_ids.size():
 		var id := combat_ids[i]
 		var old := combat_slots[i]
-		var at: Vector3 = wanted.get(id, Vector3(old.x, old.y, old.z))
 		var opacity := move_toward(old.w, 1.0 if wanted.has(id) else 0.0, step)
 		if opacity == 0.0:
 			id = 0
 			if not newcomers.is_empty():
 				id = newcomers.pop_front()
-				at = wanted[id]
 				opacity = step
+		var at := Vector3(old.x, old.y, old.z)
+		if wanted.has(id):
+			var enemy = wanted[id]
+			at = enemy.global_position
+			rims[i] = ALPHA_RIM if enemy.is_boss else WOLF_RIM
+		elif id == 0:
+			rims[i] = 0.0
 		var aperture := Vector4(at.x, at.y, at.z, opacity)
 		if old != aperture:
 			RenderingServer.global_shader_parameter_set(COMBAT_APERTURES[i], aperture)
 		combat_ids[i] = id
 		combat_slots[i] = aperture
 		if opacity > 0.0: positions.append(at)
+	if rims != combat_rims:
+		combat_rims = rims
+		RenderingServer.global_shader_parameter_set(&"field_combat_rims", rims)
 	return positions
 
 func _near_sightline(bounds: AABB, feet: Vector3, ray: Vector3) -> bool:
@@ -215,22 +228,21 @@ func _material_bounds(mesh: Mesh) -> Array[AABB]:
 	return surface_bounds[mesh]
 
 
-func _projects_into_actor(box: AABB, feet: Vector3, eye: Vector3, right: Vector3, up: Vector3) -> bool:
+func _projects_into_actor(box: AABB, feet: Vector3, eye: Vector3, right: Vector3, up: Vector3, rim: float) -> bool:
 	# A conservative orthographic rectangle for the projected capsule in
 	# character_sightline.gdshaderinc, including its entire dithered rim.
-	const RIM := .94
 	var relative := box.get_center() - (feet + Vector3.UP * .16)
 	var half := box.size * .5
-	if absf(relative.dot(right)) > right.abs().dot(half) + RIM: return false
+	if absf(relative.dot(right)) > right.abs().dot(half) + rim: return false
 	var vertical := relative.dot(up)
-	var vertical_extent := up.abs().dot(half) + RIM
+	var vertical_extent := up.abs().dot(half) + rim
 	if vertical < -vertical_extent or vertical > 1.58 * up.y + vertical_extent: return false
 	var depth := relative.dot(eye)
 	var depth_extent := eye.abs().dot(half)
 	return depth + depth_extent > 0.0 and depth - depth_extent <= 9.0
 
 
-func _sightline_surfaces(part: MeshInstance3D, positions: PackedVector3Array, eye: Vector3) -> int:
+func _sightline_surfaces(part: MeshInstance3D, positions: PackedVector3Array, eye: Vector3, rim: float) -> int:
 	if part.mesh == null or not part.is_visible_in_tree(): return 0
 	var pose := part.global_transform
 	var bounds := AABB()
@@ -238,7 +250,7 @@ func _sightline_surfaces(part: MeshInstance3D, positions: PackedVector3Array, ey
 	var candidates := PackedVector3Array()
 	for observer in positions:
 		if pose.origin.distance_squared_to(observer) > 144.0: continue
-		if not bounds.has_volume(): bounds = (pose * part.get_aabb()).grow(.94)
+		if not bounds.has_volume(): bounds = (pose * part.get_aabb()).grow(rim)
 		if _near_sightline(bounds, observer, ray): candidates.append(observer)
 	if candidates.is_empty(): return 0
 	var right := Vector3(eye.z, 0.0, -eye.x).normalized()
@@ -248,7 +260,7 @@ func _sightline_surfaces(part: MeshInstance3D, positions: PackedVector3Array, ey
 	for i in boxes.size():
 		var surface_box := (pose * boxes[i]).grow(.001)
 		for observer in candidates:
-			if _projects_into_actor(surface_box, observer, eye, right, up):
+			if _projects_into_actor(surface_box, observer, eye, right, up, rim):
 				mask |= FIRST_SIGHTLINE_SURFACE << i
 				break
 	return mask
@@ -278,6 +290,7 @@ func update(world: Node3D, delta := 1.0 / 60.0) -> void:
 				value = Vector4(at.x, at.y, at.z, 1.0)
 			RenderingServer.global_shader_parameter_set("field_survivor_a" if i == 0 else "field_survivor_b", value)
 	positions.append_array(_update_combat(world, delta))
+	var rim := maxf(CHARACTER_RIM, maxf(maxf(combat_rims.x, combat_rims.y), maxf(combat_rims.z, combat_rims.w)))
 	if world.graphics.ultra != last_ultra:
 		last_ultra = world.graphics.ultra
 		for source: BaseMaterial3D in material_variants:
@@ -289,7 +302,7 @@ func update(world: Node3D, delta := 1.0 / 60.0) -> void:
 		var parts: Array = source.visual_parts if is_pine else [world.surfaces[source][0]]
 		var falling: bool = is_pine and source.phase in ["falling", "ready_to_credit"]
 		for part: MeshInstance3D in parts:
-			var mode := _sightline_surfaces(part, positions, eye)
+			var mode := _sightline_surfaces(part, positions, eye, rim)
 			if falling and part.is_visible_in_tree(): mode |= FALLING_CROWN
 			_apply_mode(world, part, mode)
 	# Streamed-out sources can disappear between two render frames.

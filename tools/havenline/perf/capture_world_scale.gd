@@ -87,6 +87,12 @@ func run() -> void:
 		await Session.drain_field_audio(self, game)
 		quit(int(not failures.is_empty()))
 		return
+	if "--combat-cutaway-only" in args:
+		await combat_sightline_probe()
+		write_evidence("combat-cutaway.json")
+		await Session.drain_field_audio(self, game)
+		quit(int(not failures.is_empty()))
+		return
 	await save_image("opening")
 	evidence["opening_draw_calls"] = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	if "--measure-overdraw" in args:
@@ -568,7 +574,62 @@ func rendered_frame() -> Image:
 	return root.get_texture().get_image()
 
 
-func measure_worker(label: String, worker: Node3D, nearby := true) -> Dictionary:
+func combat_sightline_probe() -> void:
+	game.field_env.set_process(false)
+	game.carry.set_physics_process(false)
+	while not game.get_node("BootWarmup").finished: await process_frame
+	game.opening_hud.get_parent().hide()
+	for ordinary in game.enemies.duplicate(): game.encounters._remove(ordinary)
+	var row: Dictionary = {}
+	for record: Dictionary in game.forest.records:
+		if record.id == "grove@-6430,20270":
+			row = record
+			break
+	check(not row.is_empty(), "The registered combat pine is present")
+	if row.is_empty(): return
+	for player: AnimationPlayer in game.hero_model.find_children("*", "AnimationPlayer", true, false):
+		player.pause()
+	for blend: AnimationTree in game.hero_model.find_children("*", "AnimationTree", true, false):
+		blend.active = false
+	var camera: Camera3D = game.camera
+	var center: Vector3 = row.transform.origin
+	var base_eye: Vector3 = game.camera_follow_offset.normalized()
+	var reports := {}
+	for angle: float in [0.0, -.38, .38]:
+		var eye := base_eye.rotated(Vector3.UP, angle)
+		var right := Vector3(eye.z, 0.0, -eye.x).normalized()
+		var behind := center - eye.slide(Vector3.UP).normalized() * 1.9
+		for enemy_type: String in ["wolf", "alpha_wolf"]:
+			var alpha := enemy_type == "alpha_wolf"
+			var hostile_feet := behind - right * (1.12 if alpha else .65)
+			var player_feet := behind + right * (1.05 if alpha else .95)
+			game.actor.global_position = player_feet
+			var facing := hostile_feet - player_feet
+			game.actor.rotation.y = atan2(facing.x, facing.z)
+			var enemy = game.encounters._add(hostile_feet, alpha, 9000, hostile_feet, false, enemy_type)
+			enemy.rotation.y = atan2(-facing.x, -facing.z)
+			enemy.animator.seek(.21, true)
+			enemy.animator.pause()
+			var focus := (player_feet + hostile_feet) * .5 + Vector3.UP * .65
+			camera.global_position = focus + eye * game.camera_follow_offset.length()
+			camera.look_at(focus)
+			game.forest.advance(.25)
+			game.forest.update_render_window(camera)
+			for tick in 15: game.field_env.resource_sightline.update(game)
+			var label := "%s-angle-%.2f" % [enemy_type, angle]
+			check(is_instance_valid(row.live) and not row.proxy_visible, label + " promotes the obstructing pine")
+			var player := await measure_worker(label + "-player", game.hero_model, false, false)
+			var hostile := await measure_worker(label + "-hostile", enemy.visual, false, false)
+			for result: Dictionary in [player, hostile]:
+				check(result.without_cutaway_fraction <= .10, label + " needs a cutaway")
+				check(result.visible_fraction >= .75, label + " reveals at least 75% of both actors")
+			reports[label] = {"player": player, "hostile": hostile}
+			game.encounters._remove(enemy)
+			await process_frame
+	evidence["combat_cutaway"] = reports
+
+
+func measure_worker(label: String, worker: Node3D, nearby := true, save_images := true) -> Dictionary:
 	var geometry: Array[MeshInstance3D] = []
 	var originals := []
 	for part: MeshInstance3D in worker.find_children("*", "MeshInstance3D", true, false):
@@ -623,7 +684,7 @@ func measure_worker(label: String, worker: Node3D, nearby := true) -> Dictionary
 	var fraction := float(visible) / maxi(full, 1)
 	check(full >= 200, label + " has a measurable native silhouette")
 	if candidate and nearby: check(fraction >= .50, label + " retains at least half the normal rendered silhouette")
-	if full > 0:
+	if save_images and full > 0:
 		crop = crop.grow(36).intersection(Rect2i(Vector2i.ZERO, normal.get_size()))
 		check(normal.get_region(crop).save_png(directory.path_join(label + ".png")) == OK, "save " + label)
 		check(covered.get_region(crop).save_png(directory.path_join(label + "-no-cutaway.png")) == OK,
