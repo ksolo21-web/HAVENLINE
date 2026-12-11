@@ -110,11 +110,12 @@ def verify_install_time(archive):
     return {"resource_count": len(resources), "resource_bytes": sum(len(unit.data) for unit in resources.values())}
 
 
-def release_permissions(manifest_xml):
+def release_permissions(manifest_xml, allow_internet=False):
+    """INTERNET is refused unless the build opted into the OAuth scaffolding."""
     manifest = ET.fromstring(manifest_xml)
     name = "{http://schemas.android.com/apk/res/android}name"
     permissions = sorted({elem.attrib[name] for elem in manifest if elem.tag.startswith("uses-permission")})
-    if "android.permission.INTERNET" in permissions:
+    if "android.permission.INTERNET" in permissions and not allow_internet:
         raise ValueError("The World 1 release manifest requests INTERNET")
     return permissions
 
@@ -157,7 +158,8 @@ def main():
     capture("Private AAB signing", [str(java / "jarsigner"), "-keystore", str(key), "-storepass:file", str(password),
             "-signedjar", str(bundle), str(unsigned), "review"])
     capture("AAB validation", [*bundletool, "validate", f"--bundle={bundle}"])
-    permissions = release_permissions(capture("Release base manifest", [*bundletool, "dump", "manifest", f"--bundle={bundle}", "--module=base"]))
+    permissions = release_permissions(capture("Release base manifest", [*bundletool, "dump", "manifest", f"--bundle={bundle}", "--module=base"]),
+                                      allow_internet=bool(os.environ.get("HAVENLINE_REDIRECT_URI", "").strip()))
     query = build_apks(bundletool, bundle, apks, spec, key, password)
 
     sizes = {name: {"aab_payload_bytes": 0, "aab_compressed_bytes": 0, "audit_proxy_bytes": AUDIT[name]} for name in MODULES}

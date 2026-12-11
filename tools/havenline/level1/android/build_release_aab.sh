@@ -6,7 +6,10 @@ if [[ ${1:-} != --isolated ]]; then
   templates=${PAD_TEMPLATE_DIR:-"${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/4.7.2.stable"}
   exec env -i PATH="$PATH" LANG=C.UTF-8 LC_ALL=C.UTF-8 RUNNER_TEMP="$RUNNER_TEMP" JAVA_HOME="$JAVA_HOME" ANDROID_HOME="$ANDROID_HOME" \
     PAD_TEMPLATE_DIR="$templates" BUNDLETOOL_JAR="$BUNDLETOOL_JAR" HTTPS_PROXY="${HTTPS_PROXY:-}" \
-    HTTP_PROXY="${HTTP_PROXY:-}" NO_PROXY="${NO_PROXY:-}" bash "$0" --isolated
+    HTTP_PROXY="${HTTP_PROXY:-}" NO_PROXY="${NO_PROXY:-}" \
+    HAVENLINE_SUPABASE_URL="${HAVENLINE_SUPABASE_URL:-}" HAVENLINE_ANON_KEY="${HAVENLINE_ANON_KEY:-}" \
+    HAVENLINE_REDIRECT_URI="${HAVENLINE_REDIRECT_URI:-}" HAVENLINE_GOOGLE_LINK_ENABLED="${HAVENLINE_GOOGLE_LINK_ENABLED:-}" \
+    bash "$0" --isolated
 fi
 export PATH="$JAVA_HOME/bin:$PATH"
 [[ $(java --version) =~ ^(openjdk|java)[[:space:]]17[.] ]] || { echo 'Java 17 is required.' >&2; exit 1; }
