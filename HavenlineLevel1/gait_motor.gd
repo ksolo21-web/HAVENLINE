@@ -84,6 +84,12 @@ const UPPER_SCALE_TOLERANCE := 0.02
 # a light natural yaw counter-sway; pitch and roll stay near upright. Work and
 # handoff poses keep the authored lean into a strike, but never a stoop.
 const TRAVEL_CHEST_LIMITS := Vector3(3.5, 8.0, 3.5)
+# Forward pitch allowance while travelling (degrees). A runner leans slightly
+# into the run; qa_field_run_input needs the Neck-Pelvis line ahead of the
+# hips (base +1.37 deg). Backward pitch keeps the tight TRAVEL_CHEST_LIMITS.x.
+const TRAVEL_FORWARD_PITCH := 8.0
+const TRAVEL_LEAN_FULL_SPEED := 3.2
+const RUN_TORSO_FORWARD := 1.0
 const WORK_CHEST_LIMITS := Vector3(12.0, 14.0, 4.0)
 # Share of the remaining chest pitch and roll that the clavicles take back,
 # so the shoulder line stays level and the collar does not hunch forward.
@@ -932,7 +938,7 @@ func _settle_support() -> void:
 		preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton, neck_index, neck.basis)
 	if not work_pose_active():
 		_limit_travel_torso()
-		last_chest_attitude = limit_chest_attitude(skeleton, contact_world.actor, chest_index, clavicles, TRAVEL_CHEST_LIMITS)
+		last_chest_attitude = limit_chest_attitude(skeleton, contact_world.actor, chest_index, clavicles, TRAVEL_CHEST_LIMITS, travel_forward_pitch())
 	if field_arm_weight > .001:
 		var axes: Basis = skeleton.global_basis.inverse() * contact_world.actor.global_basis
 		var up := axes.y.normalized()
@@ -1020,7 +1026,7 @@ func _settle_support() -> void:
 	# Stance, brake and grade solves can re-seat the pelvis after the arms.
 	# Re-check the chest so the final travel pose keeps the same limits.
 	if not work_pose_active():
-		limit_chest_attitude(skeleton, contact_world.actor, chest_index, [], TRAVEL_CHEST_LIMITS)
+		limit_chest_attitude(skeleton, contact_world.actor, chest_index, [], TRAVEL_CHEST_LIMITS, travel_forward_pitch())
 	if lock_brake_after_settle:
 		_lock_brake_stance()
 
@@ -1187,7 +1193,14 @@ func _limit_travel_torso() -> void:
 	var height := maxf(torso.y, 0.001)
 	var max_offset := height * tan(deg_to_rad(1.95))
 	var upright := Vector3.UP * height
+	# While running, let the chest sit slightly ahead of the hips (within the
+	# 1.95 deg axis limit) so the Neck-Pelvis line keeps a small forward lean
+	# without a hunched chest rotation.
+	var run_lean := max_offset * RUN_TORSO_FORWARD * smoothstep(.3, TRAVEL_LEAN_FULL_SPEED, absf(last_travel_speed))
 	upright += forward * clampf(torso.dot(forward), -max_offset, max_offset)
+	# Only lift the chest forward to the run lean; never pull it back.
+	if run_lean > 0.0 and upright.dot(forward) < run_lean:
+		upright += forward * (run_lean - upright.dot(forward))
 	upright += right * clampf(torso.dot(right), -max_offset, max_offset)
 	if torso.is_equal_approx(upright): return
 	# Correct the imported upper-chain motion around the pelvis. The support
@@ -1211,14 +1224,22 @@ static func chest_attitude(rig: Skeleton3D, actor: Node3D, chest: int) -> Vector
 	var euler := delta.orthonormalized().get_euler(EULER_ORDER_YXZ)
 	return Vector3(rad_to_deg(euler.x), rad_to_deg(euler.y), rad_to_deg(euler.z))
 
+## Travel limits with a forward-pitch ceiling that grows from the upright
+## limit at a stand to TRAVEL_FORWARD_PITCH at a run.
+func travel_forward_pitch() -> float:
+	return lerpf(TRAVEL_CHEST_LIMITS.x, TRAVEL_FORWARD_PITCH, smoothstep(.3, TRAVEL_LEAN_FULL_SPEED, absf(last_travel_speed)))
+
 ## Clamp the Chest swing (pitch, roll) and twist (yaw) after clips, bends and
 ## the travel lean, then let the clavicles take back part of what remains so
 ## the shoulders stay level. Rotation-only writes: no scale or shear can leak
 ## into Chest, Neck or Head. Returns the attitude before the clamp (degrees).
-static func limit_chest_attitude(rig: Skeleton3D, actor: Node3D, chest: int, clavicle_bones: Array[int], limits: Vector3) -> Vector3:
+static func limit_chest_attitude(rig: Skeleton3D, actor: Node3D, chest: int, clavicle_bones: Array[int], limits: Vector3, forward_pitch := -1.0) -> Vector3:
 	if rig == null or actor == null or chest < 0: return Vector3.ZERO
 	var measured := chest_attitude(rig, actor, chest)
-	var clamped := Vector3(clampf(measured.x, -limits.x, limits.x), clampf(measured.y, -limits.y, limits.y), clampf(measured.z, -limits.z, limits.z))
+	# limits.x bounds backward pitch; forward_pitch, when >= 0, is a separate
+	# forward-pitch ceiling (travel passes its speed-based run lean allowance).
+	var forward_limit := forward_pitch if forward_pitch >= 0.0 else limits.x
+	var clamped := Vector3(clampf(measured.x, -limits.x, forward_limit), clampf(measured.y, -limits.y, limits.y), clampf(measured.z, -limits.z, limits.z))
 	var axes := (rig.global_basis.orthonormalized().inverse() * actor.global_basis.orthonormalized()).orthonormalized()
 	if not measured.is_equal_approx(clamped):
 		var wanted := Basis.from_euler(clamped * (PI / 180.0), EULER_ORDER_YXZ)
