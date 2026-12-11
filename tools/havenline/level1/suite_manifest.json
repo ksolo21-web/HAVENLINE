@@ -1,5 +1,11 @@
 {
   "entries": {
+    "tests/qa_l7_meal_tender.gd": {
+      "status": "required",
+      "reason": "The first L7 works receipt offers the clear meal tender inside extent 6, with connected player and survivor payment stances.",
+      "owner_pr": 180,
+      "added_date": "2026-12-11"
+    },
     "tests/qa_field_payment_refresh.gd": {
       "status": "required",
       "reason": "A batch of payment receipts updates the ledger immediately and refreshes its presentation only once before drawing.",

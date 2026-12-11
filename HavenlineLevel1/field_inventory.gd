@@ -291,6 +291,10 @@ func offer_open(id: String) -> bool:
 	if not staged: return true
 	if campaign and not Progress.Levels.offer_available(id, int(settlement.level)): return false
 	if id == Progress.MACHINES.stone and quarry_requires_east_wing(): return false
+	# Sequence new L7 purchases while accepting v18 receipts in their
+	# historical order. The first works order does not open the fence.
+	if campaign and id == Progress.FOOD_LINE and int(settlement.level) == 7 and not complete("L7_project_1"):
+		return false
 	if campaign and id == L2_SECOND_TENDER:
 		# A new payment requires the East wing. Historical v18 receipts
 		# can still restore in the order in which they were originally paid.

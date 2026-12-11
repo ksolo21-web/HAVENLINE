@@ -119,6 +119,10 @@ func check_offsite_purchase() -> void:
 		if book.paid[plot].wood>paid_before.wood or game.persist_blocked: break
 	check(not game.persist_blocked and book.paid[plot].wood>paid_before.wood and book.paid[plot].planks==paid_before.planks and book.paid[plot].blocks==paid_before.blocks,"worker funded the mixed campaign pad from actual raw stock")
 	check(not book.complete(line_id) and book.paid[line_id].values().all(func(amount):return amount==0),"unselected conveyor spent nothing")
+	check(not book.offer_open(line_id), "Partial first works payments leave the meal tender closed")
+	check(WorkshopProfile.complete_l7_first_works(book), "First works has balanced construction receipts")
+	game._finish_purchase(plot)
+	check(book.offer_open(line_id) and game.field_env.camp_layout_level == 6, "The first works receipt opens the tender before the fence")
 	stock("wood",12,"chosen-line")
 	stock("stone",8,"chosen-line")
 	game.opening_hud.camp_dock.choose(line_id)

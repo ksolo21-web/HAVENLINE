@@ -61,6 +61,7 @@ func _process(_dt:float)->void:
 		button.position=Vector2(safe.end.x-width,y)
 
 func select(id:String)->void:
+	if id in P.LINES and selected != id and not world.inventory.offer_open(id): return
 	selected="" if selected==id else id
 	expanded=false
 	if not selected.is_empty(): world.camp_layout.place_conveyor_offer(selected)
