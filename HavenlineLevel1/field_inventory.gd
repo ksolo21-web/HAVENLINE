@@ -629,6 +629,20 @@ func restore(data: Variant) -> bool:
 				if not former.has(id): return false
 				contracts.append(id)
 				restored_costs[id] = former[id]
+		# The 2026-12-11 demand shift lowered wood and raised stone or meat.
+		# A receipt that matches the previous full bill still owns the plot.
+		for id: String in Progress.PREVIOUS_L1_BILLS:
+			if not restored_costs.has(id): continue
+			var earlier_bill: Dictionary = Progress.PREVIOUS_L1_BILLS[id]
+			var tender: Variant = incoming.get(id)
+			if not tender is Dictionary or tender.size() != earlier_bill.size(): continue
+			var unchanged := true
+			for kind: String in earlier_bill:
+				if int(tender.get(kind, -1)) != int(earlier_bill[kind]):
+					unchanged = false
+					break
+			if unchanged:
+				restored_costs[id] = earlier_bill.duplicate()
 		if historical_garage and not _restore_garage_contract(incoming, restored_costs, version): return false
 		if (not campaign or locked_vehicles) and not _restore_truck_contract(incoming, restored_costs, truck_quote, order, version, pack, balances): return false
 		if has_settlement and data.get("settlement") is Dictionary and _natural(data.settlement.get("survivor_wood")) and data.settlement.survivor_wood > 0:
