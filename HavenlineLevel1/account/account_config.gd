@@ -30,9 +30,15 @@ var redirect_uri := ""
 ## by the hosted PKCE flow and is never required here.
 var google_client_id := ""
 var google_link_enabled := false
-## When true the local transaction nonce rides in the return-to-app URI as
-## `state`. Leave false unless the exact URI with that query is allowlisted.
-var bind_state_in_redirect := false
+## OAuth `state` binding, ON by default. The local transaction nonce rides in
+## the return-to-app URI as `state`, and a callback is accepted only when it
+## returns that same nonce. Because the nonce is appended as a query, the
+## Supabase Redirect URLs entry must also cover `<redirect_uri>?state=*`
+## (or `<redirect_uri>**`) before Google linking is enabled.
+## Explicit opt-out for backwards compatibility only: set
+## `bind_state_in_redirect=false` when the allowlist cannot carry the query.
+## With the opt-out, callbacks are not checked against the nonce.
+var bind_state_in_redirect := true
 var refused := ""
 
 static func load_config(overrides := {}) -> RefCounted:
@@ -62,7 +68,7 @@ func apply(values: Dictionary) -> void:
 	redirect_uri = String(values.get("redirect_uri", "")).strip_edges()
 	google_client_id = String(values.get("google_client_id", "")).strip_edges()
 	google_link_enabled = _truthy(values.get("google_link_enabled", false))
-	bind_state_in_redirect = _truthy(values.get("bind_state_in_redirect", false))
+	bind_state_in_redirect = _truthy(values.get("bind_state_in_redirect", true))
 	refused = ""
 	if is_secret_key(anon_key):
 		# A server credential must never ship. Drop it and stay offline.

@@ -306,7 +306,10 @@ func handle_callback(uri: String, done: Callable) -> void:
 		done.call({"result": "ignored", "reason": "no_pending_flow"})
 		return
 	var params: Dictionary = parsed.params
-	if config.bind_state_in_redirect and params.get("state", "") != flow.state:
+	# Default config requires the callback to echo this transaction's nonce.
+	# A missing or mismatched `state` is ignored and the real flow is kept, so
+	# a forged return cannot consume or cancel the pending transaction.
+	if config.bind_state_in_redirect and (String(flow.get("state", "")).is_empty() or String(params.get("state", "")) != String(flow.state)):
 		done.call({"result": "ignored", "reason": "state_mismatch"})
 		return
 	var current := flow.duplicate(true)
