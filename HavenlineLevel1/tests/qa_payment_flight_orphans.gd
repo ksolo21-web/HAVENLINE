@@ -2,6 +2,7 @@ extends "res://tests/perf_profile_level.gd"
 
 const Lifecycle := preload("res://tests/lifecycle_test_profile.gd")
 const Store := preload("res://field_save.gd")
+const Carry := preload("res://field_carry.gd")
 const TEST := "res://tests/qa_payment_flight_orphans.gd"
 const REVIEWED_BASE := {2: 109, 4: 109, 10: 101}
 
@@ -9,10 +10,25 @@ func _initialize() -> void:
 	Lifecycle.prepare_headless_fields(self)
 	run.call_deferred()
 
+func checks_reserve() -> bool:
+	var carry := Carry.new()
+	carry.add_child(carry.finished_goods)
+	for _index in Carry.PICKUP_PIECES_PER_KIND:
+		carry._release_flight("wood", Node3D.new())
+	var overflow := Node3D.new()
+	carry.add_child(overflow)
+	carry._release_flight("wood", overflow)
+	var first := carry._take_flight("wood")
+	var passed: bool = not is_instance_valid(overflow) and first.get_parent() == carry \
+		and carry.spare_flights.wood.size() == Carry.PICKUP_PIECES_PER_KIND - 1
+	carry.free()
+	return passed
+
 func run() -> void:
 	ordinal = int(argument("--ordinal"))
 	if ordinal == 0:
-		var failed := false
+		var failed := not checks_reserve()
+		if failed: push_error("Carry must retire excess flight meshes as they land and reuse the usual spares")
 		for level: int in REVIEWED_BASE:
 			var directory := Lifecycle.make_directory()
 			if directory.is_empty():

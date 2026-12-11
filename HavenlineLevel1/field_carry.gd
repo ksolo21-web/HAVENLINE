@@ -374,19 +374,18 @@ func _take_flight(kind: String) -> Node3D:
 	return _piece(kind)
 
 func _release_flight(kind: String, unit: Node3D) -> void :
-	unit.hide()
 	if not spare_flights.has(kind):
 		spare_flights[kind] = []
 	var spare: Array = spare_flights[kind]
-	if spare.size() < PICKUP_PIECES_PER_KIND:
-		if unit.get_parent() == null:
-			add_child(unit)
-		spare.append(unit)
-	else:
-		# The carry node already keeps reusable flights for the next pickup.
-		# A bulk payment must not leave all of its extra meshes in the shared
-		# art pool after the delivery has landed.
-		unit.queue_free()
+	if spare.size() >= PICKUP_PIECES_PER_KIND:
+		# These are visual-only models. Release them when their flight ends so
+		# a bulk delivery cannot leave a second cleanup batch for the tree.
+		unit.free()
+		return
+	unit.hide()
+	if unit.get_parent() == null:
+		add_child(unit)
+	spare.append(unit)
 
 func _piece(kind: String) -> Node3D:
 	var node: Node3D = factory.call(kind, float(FieldArt.WIDTHS[kind]))
