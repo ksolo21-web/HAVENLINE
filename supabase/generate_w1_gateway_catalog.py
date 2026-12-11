@@ -98,27 +98,11 @@ def generate():
     return "\n".join(lines)
 
 
-def catalog_sql(text):
-    """Compare inserted rows, not the historical source-hash header.
-
-    The applied seed stays immutable. A later migration owns the L1 bill
-    correction, which changes Data/levels/world1_l01_l10.json without changing
-    any Class B INSERT row.
-    """
-    kept = []
-    for line in text.splitlines():
-        parts = line.split()
-        if len(parts) == 3 and parts[0] == "--" and len(parts[1]) == 64 and all(c in "0123456789abcdef" for c in parts[1]):
-            continue
-        kept.append(line)
-    return "\n".join(kept) + "\n"
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     if parser.parse_args().check:
-        if catalog_sql(MIGRATION.read_text()) != catalog_sql(generate()):
+        if MIGRATION.read_text() != generate():
             parser.exit(1, "World 1 SQL catalog differs from the checked-in sources.\n")
     else:
         MIGRATION.write_text(generate())

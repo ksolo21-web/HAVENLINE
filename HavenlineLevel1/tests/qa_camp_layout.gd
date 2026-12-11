@@ -319,8 +319,8 @@ func upgrade() -> void:
 	await place_at("storage_wood",TIER_DESTINATION)
 	await tap(layout.overlay.done.get_global_rect().get_center())
 	var new_mark:Vector3=field.depot.upgrade_mark.global_position
-	supply("wood",8)
-	supply("stone",6)
+	supply("wood",2)
+	supply("stone",12)
 	field.carry.sync()
 	camera=field.camera
 	field.actor.global_position=new_mark+Vector3(0,0,.80)
