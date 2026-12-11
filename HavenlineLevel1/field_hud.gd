@@ -69,6 +69,8 @@ class Supply extends Control:
 var portrait: = TextureRect.new()
 var camp_dock = preload("res://field_camp_dock.gd").new()
 var chapter_detail: = Label.new()
+var pack_notice: Label
+var health_cue: Label
 var objective_caption: = Label.new()
 var accent: = ColorRect.new()
 var rail_backs: Array[Panel] = []
@@ -317,20 +319,21 @@ func show_pack_landing(kind: String, bundles: int) -> void :
 	var points: = 17
 	while points > 14 and TYPE.get_string_size(fit, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > width: points -= 1
 	if TYPE.get_string_size(fit, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > width: fit = "Pack +%d types" % parts.size() if parts.size() > 1 else "Pack received " + str(Ledger.TITLES[kind]).to_lower()
-	chapter_detail.add_theme_font_size_override("font_size", points)
-	chapter_detail.text = fit
-	chapter_detail.accessibility_name = spoken
-	chapter_detail.size = chapter_detail.get_minimum_size()
+	# The level title stays in the header. The delta is a separate notice.
+	pack_notice.text = fit
+	pack_notice.accessibility_name = spoken
+	pack_notice.size = pack_notice.get_minimum_size()
+	pack_notice.show()
+	reflow()
 	arrival_timer = create_tween()
 	arrival_timer.tween_interval(1.35)
 	arrival_timer.tween_callback(_finish_pack_landing)
 
 func _finish_pack_landing() -> void :
 	recent_pickups.clear()
-	chapter_detail.add_theme_font_size_override("font_size", 17)
-	chapter_detail.text = "Camp  ·  Level %d" % maxi(1, shown_level)
-	chapter_detail.accessibility_name = chapter_detail.text
-	chapter_detail.size = chapter_detail.get_minimum_size()
+	if pack_notice:
+		pack_notice.hide()
+	reflow()
 
 func _place_event_caption() -> void :
 	if not event_caption or not event_caption.visible: return
@@ -510,7 +513,15 @@ func _ready() -> void :
 	chapter_detail.text = "Camp  ·  Level %d" % maxi(1, shown_level)
 	chapter_detail.accessibility_live = AccessibilityServer.LIVE_POLITE
 	add_child(chapter_detail)
+	pack_notice = _label(17, INK)
+	pack_notice.name = "PackNotice"
+	pack_notice.hide()
 	health_text = _label(15, INK)
+	health_cue = _label(15, Color("#8c222a"))
+	health_cue.name = "HealthCue"
+	health_cue.text = "Return to the hearth to heal"
+	health_cue.accessibility_name = health_cue.text
+	health_cue.hide()
 	threat_text = _label(16, Color("#ffbd9f"))
 	threat_text.text = "Wolves nearby"
 	threat_text.accessibility_name = threat_text.text
@@ -570,7 +581,7 @@ func _ready() -> void :
 	objective.add_child(objective_activity)
 	objective_activity.hide()
 	tutorial_skip.name = "SkipTutorial"
-	tutorial_skip.text = "Skip"
+	tutorial_skip.text = "Skip tutorial"
 	tutorial_skip.accessibility_name = "Skip tutorial"
 	tutorial_skip.add_theme_font_override("font", TYPE)
 	tutorial_skip.add_theme_font_size_override("font_size", 22)
@@ -667,7 +678,35 @@ func present_level_complete(status: String, items: String, test_label: String, a
 	if not action.is_empty(): level_continue.text = action
 	reflow()
 
+func _sheet_open() -> bool:
+	return is_instance_valid(camp_dock) and camp_dock.sheet.visible
+
+func _completion_obstacles() -> Array:
+	var obstacles: Array = [plate, objective, event_caption]
+	var map_node: Node = get_node_or_null("WorldMap")
+	if map_node:
+		var mini: Control = map_node.get("mini")
+		if is_instance_valid(mini) and mini.visible:
+			obstacles.append(mini)
+		var modal: Control = map_node.get("modal")
+		if map_node.get("expanded") and is_instance_valid(modal) and modal.visible:
+			obstacles.append(modal)
+	var compass := get_node_or_null("HomeCompass") as Control
+	if is_instance_valid(compass) and compass.visible:
+		obstacles.append(compass)
+	if _sheet_open():
+		obstacles.append(camp_dock.sheet)
+	var host = camp_dock.world if is_instance_valid(camp_dock) else null
+	if host and host.get("encounters"):
+		obstacles.append(host.encounters.raids.sites.notice)
+	return obstacles
+
 func _place_level_complete(safe: Rect2) -> void:
+	# A carried-resources sheet owns the lower screen. Continue/Retry must not
+	# draw across "Storage details".
+	if _sheet_open():
+		level_continue.hide()
+		level_continue_offline.hide()
 	var stick_on_right: bool = is_instance_valid(thumbstick.world) and "access" in thumbstick.world and thumbstick.world.access.values.right_stick
 	var pane := dock_pane(hud_pane(safe, not stick_on_right))
 	var touch := min_touch_canvas()
@@ -699,9 +738,7 @@ func _place_level_complete(safe: Rect2) -> void:
 	var column := Rect2(panel_x, pane.position.y, panel_width, pane.size.y)
 	var resource_clear := maxf(pane.position.y, counts_area.end.y + 8.0)
 	var panel_top := resource_clear
-	var obstacles := [plate, objective, event_caption]
-	var host = camp_dock.world
-	if host and host.get("encounters"): obstacles.append(host.encounters.raids.sites.notice)
+	var obstacles := _completion_obstacles()
 	for obstacle in obstacles:
 		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(column):
 			panel_top = maxf(panel_top, obstacle.get_global_rect().end.y + 10.0)
@@ -712,7 +749,7 @@ func _place_level_complete(safe: Rect2) -> void:
 		panel_bottom = minf(panel_bottom, level_continue.position.y - 8.0)
 	var latest_top := panel_bottom - level_complete_panel.size.y
 	if latest_top < resource_clear:
-		if _place_caption_above_fold(safe, touch, obstacles): return
+		if _place_caption_above_fold(safe, touch, _completion_obstacles()): return
 		level_complete_panel.hide()
 		return
 	level_complete_panel.position = Vector2(panel_x, minf(panel_top, latest_top))
@@ -768,6 +805,11 @@ func set_health(amount: int, maximum: int) -> void :
 	hp_capacity = maximum
 	health_text.text = "%d / %d" % [amount, maximum]
 	health_bar.accessibility_name = "Health %d of %d" % [amount, maximum]
+	# 20/30 is the low-health example: at or under two thirds, and still alive.
+	var low := amount > 0 and amount * 3 <= maximum * 2
+	if health_cue:
+		health_cue.visible = low
+		health_cue.accessibility_name = "Health %d of %d. Return to the hearth to heal" % [amount, maximum] if low else ""
 	for bar in [health_bar, health_trail]: bar.max_value = maximum
 	if health_tween: health_tween.kill()
 	health_bar.value = amount
@@ -908,9 +950,8 @@ func settlement_status(journal: Dictionary, activity: float) -> void :
 	shown_level = int(journal.level)
 	var heading := "Camp  ·  Level %d" % maxi(1, shown_level)
 	var quantity: = {"cash": totals[0], "planks": totals[1], "blocks": totals[2], "meals": totals[3]}
-	if recent_pickups.is_empty():
-		chapter_detail.text = heading
-		chapter_detail.accessibility_name = heading
+	chapter_detail.text = heading
+	chapter_detail.accessibility_name = heading
 	stock_row.visible = totals.max() > 0
 	for kind: String in quantity:
 		var amount: int = quantity[kind]
@@ -1034,7 +1075,15 @@ func reflow() -> void :
 	chapter.size = chapter.get_minimum_size()
 	chapter_detail.position = top + Vector2(79, detail_y)
 	chapter_detail.size = chapter_detail.get_minimum_size()
+	if pack_notice and pack_notice.visible:
+		pack_notice.position = Vector2(top.x + 79.0, plate.position.y + plate.size.y + 4.0)
+		pack_notice.size = pack_notice.get_minimum_size()
+		if chapter_detail.get_global_rect().intersects(pack_notice.get_global_rect()):
+			pack_notice.position.y = chapter_detail.get_global_rect().end.y + 4.0
 	health_text.position = top + Vector2(hero_width - 62.0, health_y)
+	if health_cue and health_cue.visible:
+		health_cue.position = health_text.position + Vector2(0.0, health_text.get_minimum_size().y + 2.0)
+		health_cue.size = health_cue.get_minimum_size()
 	health_text.size = health_text.get_minimum_size()
 	for bar in [health_trail, health_bar]:
 		bar.position = top + Vector2(79, health_y + 11.0)

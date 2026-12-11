@@ -216,7 +216,7 @@ func verify_marker(id:String) -> void:
 func fresh_partial() -> void:
  var inv=field.inventory
  verify("New profile offers only the hearth",field.next_project=="center_hearth" and not field.depot.apron.visible and not field.depot.upgrade_mark.visible)
- for match_ in [["wood",47],["stone",8],["meat",3]]: supply(match_[0],match_[1])
+ for match_ in [["wood",37],["stone",14],["meat",3]]: supply(match_[0],match_[1])
  field.carry.sync()
  for id in BUILD_ORDER.slice(0,3):
   verify_marker(id)
@@ -227,12 +227,12 @@ func fresh_partial() -> void:
  # carried stone. Timber in the storehouse remains tender for this plot.
  await touch_plot(field.depot.SITE+Vector3(0,0,.48),.22)
  for i in 64: await physics_frame
- verify("House loading leaves its upgrade balances available", inv.stored.wood==5 and inv.stored.meat==3 and inv.carried.stone==2 and inv.paid.storage_stone=={"wood":0,"stone":0})
+ verify("House loading leaves its upgrade balances available", inv.stored.wood==1 and inv.stored.meat==3 and inv.carried.stone==2 and inv.paid.storage_stone=={"wood":0,"stone":0})
  await touch_plot(field.depot.APRON+Vector3(0,0,-.16),.20)
  var departure := upgrade_departure()
  await walk_capsule_legs(departure, capsule_path(departure))
  await purchase("storage_stone",false)
- verify("Partial payment correctly combines stored timber with carried stone",inv.paid.storage_stone=={"wood":5,"stone":2} and inv.stored.wood==0 and inv.carried.stone==0 and inv.stored.meat==3)
+ verify("Partial payment correctly combines stored timber with carried stone",inv.paid.storage_stone=={"wood":1,"stone":2} and inv.stored.wood==0 and inv.carried.stone==0 and inv.stored.meat==3)
  verify_marker("storage_stone")
  field._persist_world()
 
@@ -252,14 +252,14 @@ func leave_purchase_context() -> bool:
 
 func finish_build() -> void:
  var inv=field.inventory
- verify("Restored partial is the next visible plot",field.next_project=="storage_stone" and field.depot.offer=="storage_stone" and inv.paid.storage_stone=={"wood":5,"stone":2})
+ verify("Restored partial is the next visible plot",field.next_project=="storage_stone" and field.depot.offer=="storage_stone" and inv.paid.storage_stone=={"wood":1,"stone":2})
  verify_marker("storage_stone")
- for row in [["wood",73],["stone",56],["meat",6]]: supply(row[0],row[1])
+ for row in [["wood",73],["stone",56],["meat",9]]: supply(row[0],row[1])
  # Accounts created by the previous process intentionally have overlapping
  # fixture sequence IDs; use distinct per-process ID ranges before supplying.
  field.carry.sync()
  for i in 44: await physics_frame
- verify("Cold resume on a plot cannot spend until a new visit",inv.paid.storage_stone=={"wood":5,"stone":2})
+ verify("Cold resume on a plot cannot spend until a new visit",inv.paid.storage_stone=={"wood":1,"stone":2})
  await touch_plot(upgrade_departure())
  await purchase("storage_stone")
  verify_marker("storage_meat")

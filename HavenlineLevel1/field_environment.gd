@@ -717,22 +717,39 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 				lines.surface_add_vertex(Vector3(a.x, 0.023, a.y))
 				lines.surface_add_vertex(Vector3(b.x, 0.023, b.y))
 		var plot_center := Catalog.bounds(outside[0]).get_center()
+		var spot := locked_label_spot(plot_center, Catalog.bounds(camp_fence))
 		var label := Label3D.new()
 		label.name = plot.id
 		label.text = "🔒 %s\n%s" % [plot.title, Catalog.LOCKED_COPY]
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.fixed_size = true
+		label.no_depth_test = true
+		label.render_priority = 1
 		label.font_size = 28
-		label.pixel_size = 0.008
-		label.outline_size = 5
+		label.pixel_size = 0.005
+		label.outline_size = 8
+		label.outline_modulate = Color(0.05, 0.08, 0.1, 0.9)
 		label.modulate = Color("#f8e6c4")
 		locked_plots.add_child(label)
-		label.position = Vector3(plot_center.x, 1.05 if plot.id == "crew_alcove" else 0.38, plot_center.y)
+		label.position = Vector3(spot.x, 1.35 if plot.id == "crew_alcove" else 1.15, spot.y)
 	if drawn:
 		lines.surface_end()
 		var overlay := MeshInstance3D.new()
 		overlay.mesh = lines
 		overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		locked_plots.add_child(overlay)
+
+## Pull a locked-plot caption toward the camp interior and keep it inside the
+## fence, so the billboard does not sit on the screen edge or in the trees.
+static func locked_label_spot(plot_center: Vector2, camp: Rect2) -> Vector2:
+	var inward := camp.get_center() - plot_center
+	var spot := plot_center
+	if inward.length() > 0.2:
+		spot += inward.normalized() * minf(2.4, inward.length() * 0.5)
+	var inner := camp.grow(-1.15)
+	if inner.has_area() and inner.size.x > 0.4 and inner.size.y > 0.4:
+		spot = spot.clamp(inner.position + Vector2(0.05, 0.05), inner.end - Vector2(0.05, 0.05))
+	return spot
 
 func _move_harvest(plan: Dictionary) -> void:
 	var wood := Catalog.point(plan.wood_a)
