@@ -79,6 +79,17 @@ const IDLE_GLOVE_WIDTH := 0.55
 const RUN_GLOVE_WIDTH := 0.62
 const RUN_ARM_FLOOR_DEGREES := 14.0
 const UPPER_SCALE_TOLERANCE := 0.02
+# Chest attitude relative to the actor, in degrees: pitch (forward/back),
+# yaw (counter-sway twist about the spine) and roll (side bend). Travel keeps
+# a light natural yaw counter-sway; pitch and roll stay near upright. Work and
+# handoff poses keep the authored lean into a strike, but never a stoop.
+const TRAVEL_CHEST_LIMITS := Vector3(3.5, 8.0, 3.5)
+const WORK_CHEST_LIMITS := Vector3(12.0, 14.0, 4.0)
+# Share of the remaining chest pitch and roll that the clavicles take back,
+# so the shoulder line stays level and the collar does not hunch forward.
+const CLAVICLE_COMPENSATION := 0.55
+var clavicles: Array[int] = []
+var last_chest_attitude := Vector3.ZERO
 var scale_recoveries := 0
 var guarded_upper_bones: Array[int] = []
 var arm_pose_owners: Array[WeakRef] = []
@@ -698,6 +709,10 @@ func _bind_soles(world: Node3D, visual: Node3D = null) -> void:
 		spine_index = skeleton.find_bone("Spine")
 		chest_index = skeleton.find_bone("Chest")
 		neck_index = skeleton.find_bone("Neck")
+		clavicles.clear()
+		for side: String in [".L", ".R"]:
+			var clavicle := skeleton.find_bone("Clavicle" + side)
+			if clavicle >= 0: clavicles.append(clavicle)
 		for bone_name: String in ["Spine", "Chest", "Neck", "Head"]:
 			var bone := skeleton.find_bone(bone_name)
 			if bone >= 0: guarded_upper_bones.append(bone)
@@ -917,6 +932,7 @@ func _settle_support() -> void:
 		preload("res://field_glove_clearance.gd").set_joint_rotation(skeleton, neck_index, neck.basis)
 	if not work_pose_active():
 		_limit_travel_torso()
+		last_chest_attitude = limit_chest_attitude(skeleton, contact_world.actor, chest_index, clavicles, TRAVEL_CHEST_LIMITS)
 	if field_arm_weight > .001:
 		var axes: Basis = skeleton.global_basis.inverse() * contact_world.actor.global_basis
 		var up := axes.y.normalized()
@@ -1001,6 +1017,10 @@ func _settle_support() -> void:
 			elif lifted[side] and heights[side] <= ground + .008:
 				lifted[side] = false
 				support_step_serial += 1
+	# Stance, brake and grade solves can re-seat the pelvis after the arms.
+	# Re-check the chest so the final travel pose keeps the same limits.
+	if not work_pose_active():
+		limit_chest_attitude(skeleton, contact_world.actor, chest_index, [], TRAVEL_CHEST_LIMITS)
 	if lock_brake_after_settle:
 		_lock_brake_stance()
 
@@ -1178,3 +1198,39 @@ func _limit_travel_torso() -> void:
 	spine.origin = pelvis + rotation * (spine.origin - pelvis)
 	spine.basis = rotation * spine.basis
 	skeleton.set_bone_global_pose(spine_index, spine)
+
+
+## Measure the Chest bone's attitude against its rest, in the actor's frame.
+## Returns Vector3(pitch, yaw, roll) in degrees (YXZ order, Y up, Z forward).
+static func chest_attitude(rig: Skeleton3D, actor: Node3D, chest: int) -> Vector3:
+	if rig == null or actor == null or chest < 0: return Vector3.ZERO
+	var axes := (rig.global_basis.orthonormalized().inverse() * actor.global_basis.orthonormalized()).orthonormalized()
+	var pose := rig.get_bone_global_pose(chest).basis.orthonormalized()
+	var rest := rig.get_bone_global_rest(chest).basis.orthonormalized()
+	var delta := axes.inverse() * (pose * rest.inverse()) * axes
+	var euler := delta.orthonormalized().get_euler(EULER_ORDER_YXZ)
+	return Vector3(rad_to_deg(euler.x), rad_to_deg(euler.y), rad_to_deg(euler.z))
+
+## Clamp the Chest swing (pitch, roll) and twist (yaw) after clips, bends and
+## the travel lean, then let the clavicles take back part of what remains so
+## the shoulders stay level. Rotation-only writes: no scale or shear can leak
+## into Chest, Neck or Head. Returns the attitude before the clamp (degrees).
+static func limit_chest_attitude(rig: Skeleton3D, actor: Node3D, chest: int, clavicle_bones: Array[int], limits: Vector3) -> Vector3:
+	if rig == null or actor == null or chest < 0: return Vector3.ZERO
+	var measured := chest_attitude(rig, actor, chest)
+	var clamped := Vector3(clampf(measured.x, -limits.x, limits.x), clampf(measured.y, -limits.y, limits.y), clampf(measured.z, -limits.z, limits.z))
+	var axes := (rig.global_basis.orthonormalized().inverse() * actor.global_basis.orthonormalized()).orthonormalized()
+	if not measured.is_equal_approx(clamped):
+		var wanted := Basis.from_euler(clamped * (PI / 180.0), EULER_ORDER_YXZ)
+		var current := Basis.from_euler(measured * (PI / 180.0), EULER_ORDER_YXZ)
+		var correction := axes * (wanted * current.inverse()) * axes.inverse()
+		var pose := rig.get_bone_global_pose(chest)
+		preload("res://field_glove_clearance.gd").set_joint_rotation(rig, chest, correction * pose.basis.orthonormalized())
+	if clavicle_bones.is_empty(): return measured
+	# Counter the residual side bend and forward hunch at the collar.
+	var level := Basis(axes.z.normalized(), -deg_to_rad(clamped.z) * CLAVICLE_COMPENSATION)
+	level = Basis(axes.x.normalized(), -deg_to_rad(clamped.x) * CLAVICLE_COMPENSATION * .5) * level
+	for clavicle in clavicle_bones:
+		var collar := rig.get_bone_global_pose(clavicle)
+		preload("res://field_glove_clearance.gd").set_joint_rotation(rig, clavicle, level * collar.basis.orthonormalized())
+	return measured
