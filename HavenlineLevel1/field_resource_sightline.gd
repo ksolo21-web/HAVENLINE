@@ -89,6 +89,12 @@ func _cutaway(source: BaseMaterial3D) -> ShaderMaterial:
 		if emission_map != null:
 			paint.set_shader_parameter("emission_map", emission_map)
 			paint.set_shader_parameter("multiply_emission", source.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY)
+		paint.set_shader_parameter("needle_underside", source.resource_name.to_lower() in ["crown", "lip"])
+		paint.set_shader_parameter("triplanar", source.uv1_triplanar)
+		if source.uv1_triplanar:
+			paint.set_shader_parameter("triplanar_scale", source.uv1_scale)
+			paint.set_shader_parameter("triplanar_offset", source.uv1_offset)
+			paint.set_shader_parameter("triplanar_sharpness", source.uv1_triplanar_sharpness)
 		material_variants[source] = paint
 	return material_variants[source]
 

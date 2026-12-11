@@ -64,6 +64,7 @@ static func make(kind: String, width: float = 0.0) -> Node3D:
 			return null
 		source_scenes[kind] = scene
 	var model := (source_scenes[kind] as PackedScene).instantiate() as Node3D
+	if FINISHES.has(kind): _finish(model, kind)
 	if not source_bounds.has(kind):
 		var boxes: Array[AABB] = []
 		_bounds(model, Transform3D.IDENTITY, boxes)
@@ -85,6 +86,22 @@ static func make(kind: String, width: float = 0.0) -> Node3D:
 	normalization.scale = Vector3.ONE * scale_factor
 	normalization.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * scale_factor
 	return anchor
+
+
+# Lit PBR finishes for props whose imported paint reads as a flat block at
+# the gameplay camera. The mesh is unchanged; only its surface is replaced.
+const FINISHES := {"money": "res://assets/customer_counter/banded_notes.gdshader"}
+static var finish_materials := {}
+
+static func _finish(model: Node, kind: String) -> void:
+	if not finish_materials.has(kind):
+		var paint := ShaderMaterial.new()
+		paint.shader = load(String(FINISHES[kind]))
+		finish_materials[kind] = paint
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false) + ([model] if model is MeshInstance3D else []):
+		if part.mesh == null: continue
+		for i in part.mesh.get_surface_count():
+			part.set_surface_override_material(i, finish_materials[kind])
 
 
 # 0.10.8: reuse loose drop and transfer-piece models instead of
