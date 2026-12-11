@@ -1192,7 +1192,7 @@ func _layout_objective_card(width: float, compact := false) -> void:
 		tutorial_prompt.position = Vector2(19.0, card.ticket_bottom + 4.0)
 		tutorial_prompt.size.y = card.body_height - 9.0
 		tutorial_skip.position = Vector2(width - card.skip_width, 4.0 if compact else card.ticket_bottom + 4.0)
-		tutorial_skip.size = Vector2(card.skip_width, min_touch_canvas() if compact else card.body_height - 9.0)
+		tutorial_skip.size = Vector2(card.skip_width, min_touch_canvas())
 	if objective_activity.visible:
 		objective_activity.position = Vector2(19.0, card.ticket_bottom + card.body_height)
 		objective_activity.size = Vector2(width - 31.0, objective_activity.get_minimum_size().y)
