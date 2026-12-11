@@ -300,6 +300,9 @@ func place_conveyor_offer(id: String) -> void:
 			solids = campaign_pad_reservations(id)
 			var gauge = world.settlement_loop.conveyors.network.gauge
 			if gauge and gauge.receiver: solids.append(gauge.receiver.shell)
+			if aisles:
+				for rail: Array in aisles.rail_segments:
+					solids.append(Rect2(rail[0], Vector2.ZERO).expand(rail[1]).grow(rail[2]))
 	var standing := PackedVector2Array()
 	if aisles:
 		for cell: Vector2i in aisles.public_cells:

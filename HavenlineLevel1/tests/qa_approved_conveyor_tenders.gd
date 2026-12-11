@@ -57,6 +57,8 @@ func verify_tender() -> void:
 	expect(ground(mark.global_position).is_equal_approx(Vector2(0.25, -7.60)),
 		"The unpaid supply deck is at the approved L9 position")
 	var deck := footprint(mark)
+	expect(Catalog.fits_rect(world.field_env.camp_fence, deck.grow(Layout.CLEARANCE)),
+		"The complete supply deck clears the pending palisade")
 	for region in _regions():
 		if region.name == SUPPLY: continue
 		checked += 1
@@ -67,6 +69,10 @@ func verify_tender() -> void:
 	if aisles == null:
 		failures.append("L9 has the operating meal network")
 		return
+	for rail: Array in aisles.rail_segments:
+		var rail_bounds := Rect2(rail[0], Vector2.ZERO).expand(rail[1]).grow(rail[2])
+		checked += 1
+		expect(_clearance(deck, rail_bounds) >= Layout.CLEARANCE, "Supply clears live meal belt rails")
 	var radius: float = world.layout.actor_radius
 	var player_stance := false
 	for cell: Vector2i in aisles.public_cells:
