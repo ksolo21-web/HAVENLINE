@@ -717,7 +717,7 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 				lines.surface_add_vertex(Vector3(a.x, 0.023, a.y))
 				lines.surface_add_vertex(Vector3(b.x, 0.023, b.y))
 		var plot_center := Catalog.bounds(outside[0]).get_center()
-		var spot := locked_label_spot(plot_center, Catalog.bounds(camp_fence))
+		var spot := locked_label_spot(plot_center, Catalog.bounds(camp_fence), _pad_points(plan))
 		var label := Label3D.new()
 		label.name = plot.id
 		label.text = "🔒 %s\n%s" % [plot.title, Catalog.LOCKED_COPY]
@@ -739,17 +739,52 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 		overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		locked_plots.add_child(overlay)
 
-## Pull a locked-plot caption toward the camp interior and keep it inside the
-## fence, so the billboard does not sit on the screen edge or in the trees.
-static func locked_label_spot(plot_center: Vector2, camp: Rect2) -> Vector2:
-	var inward := camp.get_center() - plot_center
-	var spot := plot_center
-	if inward.length() > 0.2:
-		spot += inward.normalized() * minf(2.4, inward.length() * 0.5)
+## Keep a locked-plot caption inside the fence, clear of the trees, and clear
+## of every payment pad. A short inward step handles the screen edge; nearby
+## pads then push the caption along the inset.
+static func locked_label_spot(plot_center: Vector2, camp: Rect2, pads: PackedVector2Array = PackedVector2Array()) -> Vector2:
 	var inner := camp.grow(-1.15)
-	if inner.has_area() and inner.size.x > 0.4 and inner.size.y > 0.4:
-		spot = spot.clamp(inner.position + Vector2(0.05, 0.05), inner.end - Vector2(0.05, 0.05))
+	var spot := plot_center
+	var inward := camp.get_center() - plot_center
+	if inward.length() > 0.2:
+		spot += inward.normalized() * minf(0.8, inward.length() * 0.25)
+	if _inset_open(inner):
+		spot = _clamp_to_inset(spot, inner)
+	const CLEARANCE := 3.2
+	for _step in 8:
+		var push := Vector2.ZERO
+		for pad in pads:
+			var away := spot - pad
+			var distance := away.length()
+			if distance < 0.05:
+				away = Vector2.RIGHT
+				distance = 0.05
+			if distance < CLEARANCE:
+				push += away.normalized() * (CLEARANCE - distance)
+		if push.length() < 0.04:
+			break
+		spot += push
+		if _inset_open(inner):
+			spot = _clamp_to_inset(spot, inner)
 	return spot
+
+static func _inset_open(inner: Rect2) -> bool:
+	return inner.has_area() and inner.size.x > 0.4 and inner.size.y > 0.4
+
+static func _clamp_to_inset(spot: Vector2, inner: Rect2) -> Vector2:
+	var margin := Vector2(0.05, 0.05)
+	return spot.clamp(inner.position + margin, inner.end - margin)
+
+func _pad_points(plan: Dictionary) -> PackedVector2Array:
+	var pads := PackedVector2Array()
+	for id in plan.get("projects", {}):
+		var project: Dictionary = plan.projects[id]
+		if project.has("xz"):
+			pads.append(Catalog.point(project.xz))
+	for row: Dictionary in plan.get("slots", []):
+		if row.has("xz"):
+			pads.append(Catalog.point(row.xz))
+	return pads
 
 func _move_harvest(plan: Dictionary) -> void:
 	var wood := Catalog.point(plan.wood_a)
