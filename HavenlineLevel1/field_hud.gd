@@ -569,6 +569,7 @@ func _ready() -> void :
 	objective.add_child(ticket)
 	_type(objective_caption, 17, Color("#59505a"))
 	objective_caption.text = "CAMP OBJECTIVE"
+	objective_caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	objective.add_child(objective_caption)
 	_type(tutorial_prompt, 23, INK)
 	tutorial_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -584,10 +585,7 @@ func _ready() -> void :
 	tutorial_skip.text = "Skip tutorial"
 	tutorial_skip.accessibility_name = "Skip tutorial"
 	tutorial_skip.add_theme_font_override("font", TYPE)
-	# 22px makes this label wider than the Fold7 inner header, so the hint
-	# wraps and the card stays over the counter hatch. 16px keeps the words
-	# on the button and the card short enough to clear that hatch.
-	tutorial_skip.add_theme_font_size_override("font_size", 16)
+	tutorial_skip.add_theme_font_size_override("font_size", 22)
 	objective.add_child(tutorial_skip)
 	tutorial_skip.hide()
 	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1175,7 +1173,10 @@ func reflow() -> void :
 		card_width = minf(card_width, maxf(300.0, minimum_width))
 	var notice_offset := 31.0 if nearby_threat or damage_text.visible else 0.0
 	var objective_y := maxf(top.y + 89.0 + extra_height + notice_offset, resource_end + 6.0)
-	_layout_objective_card(card_width)
+	# A wide Skip tutorial button beside the hint adds a wrap line and the
+	# card stays over the counter hatch. Park that button in the header so
+	# the hint keeps the full card width.
+	_layout_objective_card(card_width, _skip_in_header())
 	_move_objective(Vector2(top.x, objective_y))
 	objective_home = objective.get_rect()
 	counter_objective_relocated = false
@@ -1211,6 +1212,9 @@ func _move_objective(at: Vector2) -> void:
 	objective.position = at
 	prompt.position += translation
 	payment_track.position += translation
+
+func _skip_in_header() -> bool:
+	return tutorial_prompt.visible and tutorial_skip.get_minimum_size().x > min_touch_canvas() + 1.0
 
 func _card_dimensions(width: float, compact: bool) -> Dictionary:
 	var content: float = ticket.content_height(width)
@@ -1303,7 +1307,9 @@ func place_tutorial_card(subjects: Array[Rect2]) -> bool:
 	for space in _card_pockets(safe, reserved, Vector2(minimum_width + 10.0, 75.0)):
 		var width := minf(objective_home.size.x - 10.0, floorf(space.size.x - 10.0))
 		for use_header: bool in [false, true]:
-			if use_header and width < caption_width + skip_width: continue
+			# The header can ellipsize the caption. Reject it only when the
+			# Skip button itself cannot sit in the row.
+			if use_header and width < skip_width + 48.0: continue
 			var key := Vector2(width, float(use_header))
 			if not measured.has(key): measured[key] = _card_dimensions(width, use_header).height
 			var size := Vector2(width + 10.0, measured[key])
