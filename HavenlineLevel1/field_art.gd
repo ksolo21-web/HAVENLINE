@@ -314,14 +314,23 @@ class Warmup extends Node3D:
 			var offset: Vector3 = world.camera_follow_offset
 			views.append(world.resource_tree.global_position + offset)
 			views.append(world.resource_rock.global_position + offset)
-			var pad: Node3D = world.carry.receivers.get(world.next_project)
-			if is_instance_valid(pad) and pad.visible:
-				views.append(pad.global_position + offset)
+			var pad := _first_payment_view()
+			if pad: views.append(pad.global_position + offset)
 		for at in views:
 			eye.global_position = at
 			probe.render_target_update_mode = SubViewport.UPDATE_ONCE
 			await RenderingServer.frame_post_draw
 		probe.queue_free()
+
+	func _first_payment_view() -> Node3D:
+		var pad: Node3D = world.carry.receivers.get(world.next_project)
+		if is_instance_valid(pad) and pad.is_visible_in_tree(): return pad
+		# Earned campaign starts can have finished every starter offer.
+		for id: String in world.campaign_pending:
+			if not world.inventory.offer_open(id): continue
+			pad = world.carry.receivers.get(id)
+			if is_instance_valid(pad) and pad.is_visible_in_tree(): return pad
+		return null
 
 	func _queue_instance_samples() -> void:
 		var network = world.settlement_loop.conveyors.network
@@ -351,7 +360,7 @@ class Warmup extends Node3D:
 			var path: String = queue.pop_front()
 			return _show_loaded_art(path, ResourceLoader.load(path), camera)
 		if pending.is_empty():
-			if queue.is_empty(): return false
+			if queue.is_empty() or not background_load_allowed(): return false
 			var path: String = queue.pop_front()
 			var start := Time.get_ticks_usec()
 			var result := ResourceLoader.load_threaded_request(path, "", false)
@@ -370,6 +379,15 @@ class Warmup extends Node3D:
 		pending.pop_front()
 		ready_frame = -1
 		return _show_loaded_art(path, _get_requested_art(path), camera)
+
+	# Even a threaded request can publish texture data on a following
+	# physics frame. Finish any existing ticket and start optional loads
+	# when the camp is clear and no one is handing off a payment.
+	func background_load_allowed() -> bool:
+		if world.hud_danger or world.showing_plot or world._transfer_in_flight(): return false
+		for enemy in world.enemies:
+			if enemy.raid_member and enemy.hp > 0: return false
+		return true
 
 	func _get_requested_art(path: String) -> Resource:
 		var start := Time.get_ticks_usec()
