@@ -156,17 +156,16 @@ func run() -> void:
 			if not house.is_ancestor_of(label) or label.global_position.distance_to(face) > 0.01 \
 					or not label.global_basis.z.normalized().is_equal_approx(house.global_basis * surface_normal):
 				failures.append("L%d %s is on a stationary bay surface" % [level, kind])
-			if not t2:
-				var surface: String = {"stone": "Shelves", "meat": "Shelves", "coal": "Shelves",
-					"slate": "Shelves", "metal": "Headers", "fuel": "Shelves"}.get(kind, "")
-				if not surface.is_empty():
-					var distance := mount_depth(label, house.parts[surface])
-					if absf(distance - 0.008) > 0.001:
-						failures.append("%s is %.4f m from the actual %s face" % [kind, distance, surface])
-				else:
-					var bay: Vector3 = house.bay_position(kind)
-					if absf(face.y - bay.y - 0.008) > 0.001:
-						failures.append("%s changed its stationary original deck height" % kind)
+			var surface: String = "" if t2 else {"stone": "Shelves", "meat": "Shelves", "coal": "Shelves",
+				"slate": "Shelves", "metal": "Headers", "fuel": "Shelves"}.get(kind, "")
+			if surface.is_empty():
+				var bay: Vector3 = house.bay_position(kind)
+				if absf(face.y - bay.y - 0.008) > 0.001:
+					failures.append("%s changed its stationary original deck height" % kind)
+			else:
+				var distance := mount_depth(label, house.parts[surface])
+				if absf(distance - 0.008) > 0.001:
+					failures.append("%s is %.4f m from the actual %s face" % [kind, distance, surface])
 			positions[kind] = label.global_position
 		for frame in 300:
 			var orbit := float(frame) * 0.032
