@@ -384,6 +384,7 @@ class Warmup extends Node3D:
 	# physics frame. Finish any existing ticket and start optional loads
 	# when the camp is clear and no one is handing off a payment.
 	func background_load_allowed() -> bool:
+		if not is_instance_valid(world): return true
 		if world.hud_danger or world.showing_plot or world._transfer_in_flight(): return false
 		for enemy in world.enemies:
 			if enemy.raid_member and enemy.hp > 0: return false

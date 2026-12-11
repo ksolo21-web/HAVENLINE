@@ -14,11 +14,12 @@ class Host:
 func _initialize() -> void:
 	var warmup := Art.Warmup.new()
 	var world := Host.new()
-	warmup.world = world
 	var failures: Array[String] = []
 	if not warmup.has_method("background_load_allowed"):
 		failures.append("Optional threaded art has no gameplay guard")
 	else:
+		if not warmup.background_load_allowed(): failures.append("A standalone warmup can stream its queue without a camp")
+		warmup.world = world
 		if not warmup.background_load_allowed(): failures.append("The quiet camp warms its art")
 		world.enemies = [{"raid_member": false, "hp": 12}]
 		if not warmup.background_load_allowed(): failures.append("An ambient wolf does not stop quiet camp warming")
