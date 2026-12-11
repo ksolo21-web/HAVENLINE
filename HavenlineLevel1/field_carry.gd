@@ -383,8 +383,10 @@ func _release_flight(kind: String, unit: Node3D) -> void :
 			add_child(unit)
 		spare.append(unit)
 	else:
-		# 0.10.8: overflow returns to the shared FieldArt pool.
-		FieldArt.give(unit)
+		# The carry node already keeps reusable flights for the next pickup.
+		# A bulk payment must not leave all of its extra meshes in the shared
+		# art pool after the delivery has landed.
+		unit.queue_free()
 
 func _piece(kind: String) -> Node3D:
 	var node: Node3D = factory.call(kind, float(FieldArt.WIDTHS[kind]))
