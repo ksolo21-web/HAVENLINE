@@ -285,24 +285,42 @@ class Warmup extends Node3D:
 		var field_eye: Camera3D = world.camera
 		var probe := SubViewport.new()
 		probe.name = "FieldVisibilityWarmView"
-		probe.size = VARIANT_VIEW_SIZE
+		var extent := main_view.get_visible_rect().size
+		var scale := float(VARIANT_VIEW_SIZE.x) / maxf(1.0, minf(extent.x, extent.y))
+		probe.size = Vector2i(extent * scale).max(VARIANT_VIEW_SIZE)
 		probe.world_3d = main_view.find_world_3d()
 		probe.msaa_3d = main_view.msaa_3d
 		probe.canvas_cull_mask = 0
 		probe.mesh_lod_threshold = main_view.mesh_lod_threshold
-		probe.render_target_update_mode = SubViewport.UPDATE_ONCE
+		probe.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		add_child(probe)
 		var eye := Camera3D.new()
 		eye.projection = field_eye.projection
+		eye.keep_aspect = field_eye.keep_aspect
+		eye.cull_mask = field_eye.cull_mask
 		eye.near = field_eye.near
 		eye.far = field_eye.far
-		eye.size = 2.0 * field_eye.size
+		eye.size = field_eye.size
 		eye.h_offset = field_eye.h_offset
 		eye.v_offset = field_eye.v_offset
 		probe.add_child(eye)
 		eye.global_transform = field_eye.global_transform
 		eye.make_current()
-		await RenderingServer.frame_post_draw
+		# A wide view of the spawn does not submit the same lit materials
+		# as the close harvest and payment views. Warm those approaches
+		# independently without steering the player or the gameplay camera.
+		var views: Array[Vector3] = [field_eye.global_position]
+		if world.camp_active:
+			var offset: Vector3 = world.camera_follow_offset
+			views.append(world.resource_tree.global_position + offset)
+			views.append(world.resource_rock.global_position + offset)
+			var pad: Node3D = world.carry.receivers.get(world.next_project)
+			if is_instance_valid(pad) and pad.visible:
+				views.append(pad.global_position + offset)
+		for at in views:
+			eye.global_position = at
+			probe.render_target_update_mode = SubViewport.UPDATE_ONCE
+			await RenderingServer.frame_post_draw
 		probe.queue_free()
 
 	func _queue_instance_samples() -> void:
