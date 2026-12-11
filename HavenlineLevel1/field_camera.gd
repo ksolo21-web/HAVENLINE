@@ -81,6 +81,16 @@ func _counter_closeup(counter, feet: Vector3, basis: Basis) -> Array[Rect2]:
 			points.append(_box(guest.global_position + Vector3.UP * 1.52, feet, basis, margin))
 	return points
 
+func _wolf_subjects(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
+	var bodies: Array[Rect2] = []
+	for enemy in world.enemies:
+		if not is_instance_valid(enemy) or enemy.hp <= 0: continue
+		if feet.distance_to(enemy.global_position) > 8.0: continue
+		var low := _box(enemy.global_position + Vector3.UP * 0.2, feet, basis, Vector2(0.55, 0.22))
+		var high := _box(enemy.global_position + Vector3.UP * 0.85, feet, basis, Vector2(0.48, 0.24))
+		bodies.append(low.merge(high))
+	return bodies
+
 func _context(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
 	var counter = world.counter
 	if counter.active and counter.sale_order != 0 and counter.at_service(feet):
@@ -250,10 +260,15 @@ func update(world, dt: float) -> void :
 	var subjects: Array[Rect2] = [lead]
 	var context: = _airborne_context(world, feet, basis)
 	context.append_array(_context(world, feet, basis))
+	var wolves := _wolf_subjects(world, feet, basis)
 	if not context.is_empty():
 		wish += (context[0].get_center() * 0.23).limit_length(camera.size * 0.17)
 	subjects.append_array(context)
-	var desired: = _compose(subjects, view, _panel_rects(hud, canvas, span), wish)
+	subjects.append_array(wolves)
+	var panels := _panel_rects(hud, canvas, span)
+	if not wolves.is_empty() and is_instance_valid(hud.thumbstick) and hud.thumbstick.visible:
+		panels.append(_screen_rect(hud.thumbstick.get_global_rect().grow(10.0), canvas, span))
+	var desired: = _compose(subjects, view, panels, wish)
 	var base: Vector3 = feet + world.camera_follow_offset
 	var from: = screen_offset(camera.global_position - base, basis)
 	var shift: = desired if warp or not from.is_finite() else from.lerp(desired, 1.0 - exp( - FOLLOW_RATE * time))
