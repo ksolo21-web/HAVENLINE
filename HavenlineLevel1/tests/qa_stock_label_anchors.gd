@@ -140,7 +140,7 @@ func run() -> void:
 		world._sync_camp_plan(false)
 		var house: Node3D = world.depot.house
 		world.actor.global_position = house.to_global(Vector3(0.0, 0.0, 0.2))
-		for kind in ["wood", "stone", "meat"]: book.stored[kind] = 103
+		for kind in book.KINDS: book.stored[kind] = 103
 		world.depot.refresh(true)
 		house.inside_view = true
 		world.depot._update_interior()

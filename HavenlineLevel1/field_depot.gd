@@ -6,6 +6,9 @@ const Offer = preload("res://field_offer_floor.gd")
 const LOCAL_SITE := Vector3(-3.05,0,-3.45)
 const LOCAL_APRON := Vector3(-3.05,0,-1.18)
 const BALANCE_PIXEL_SIZE := .0046
+# The mineral and fuel fascia has room for the width of one outlined digit.
+# Narrow long totals across that face while preserving the character height.
+const COMPACT_BALANCE_WIDTH := .207
 const Reach = preload("res://field_reach.gd")
 # Outer faces of the authored storehouse walls, in its local floor plane.
 const FOOTPRINT := Rect2(-1.63,-1.17,3.26,2.35)
@@ -158,8 +161,15 @@ func refresh(active: bool) -> void:
 		bins[kind].visible = active and ledger.storage_open(kind)
 		var label: Label3D = labels[kind]
 		if mount_changed: label.global_transform = house.bay_label_mount(kind)
-		label.text = shelf_quantity(ledger.display_units(kind,ledger.stored[kind]))
-		label.pixel_size = BALANCE_PIXEL_SIZE * minf(1.0, 3.25 / label.text.length())
+		var amount := shelf_quantity(ledger.display_units(kind, ledger.stored[kind]))
+		if not mount_changed and label.text == amount: continue
+		label.text = amount
+		label.pixel_size = BALANCE_PIXEL_SIZE * minf(1.0, 3.25 / amount.length())
+		if kind not in house.Kinds.ORIGINAL_KINDS:
+			var font := label.font if label.font else ThemeDB.fallback_font
+			var width := font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
+			width = (width + 2.0 * label.outline_size) * label.pixel_size
+			label.scale.x = minf(1.0, COMPACT_BALANCE_WIDTH / maxf(0.001, width))
 	_update_interior()
 
 func _process(_dt:float) -> void:
