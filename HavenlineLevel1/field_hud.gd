@@ -584,7 +584,10 @@ func _ready() -> void :
 	tutorial_skip.text = "Skip tutorial"
 	tutorial_skip.accessibility_name = "Skip tutorial"
 	tutorial_skip.add_theme_font_override("font", TYPE)
-	tutorial_skip.add_theme_font_size_override("font_size", 22)
+	# 22px makes this label wider than the Fold7 inner header, so the hint
+	# wraps and the card stays over the counter hatch. 16px keeps the words
+	# on the button and the card short enough to clear that hatch.
+	tutorial_skip.add_theme_font_size_override("font_size", 16)
 	objective.add_child(tutorial_skip)
 	tutorial_skip.hide()
 	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
