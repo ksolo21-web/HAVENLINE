@@ -156,7 +156,8 @@ static func _panel_rects(hud, canvas: Rect2, span: Vector2) -> Array[Rect2]:
 	var result: Array[Rect2] = [_screen_rect(hud.counts_area.grow(7.0), canvas, span)]
 	for control in controls:
 		if is_instance_valid(control) and control.visible:
-			result.append(_screen_rect(control.get_global_rect().grow(7.0), canvas, span))
+			var rect: Rect2 = hud.objective_home if control == hud.objective and hud.tutorial_prompt.visible else control.get_global_rect()
+			result.append(_screen_rect(rect.grow(7.0), canvas, span))
 	if is_instance_valid(hud.quality) and hud.quality.visible:
 		result.append(_screen_rect(quality_plate(hud.quality), canvas, span))
 	return result
@@ -219,6 +220,47 @@ static func _compose(subjects: Array[Rect2], view: Rect2, panels: Array[Rect2], 
 				closest = distance
 	return best
 
+static func project_bounds(camera: Camera3D, bounds: AABB) -> Rect2:
+	var low := Vector2.INF
+	var high := -Vector2.INF
+	for i in 8:
+		var at := bounds.get_endpoint(i)
+		if camera.is_position_behind(at): continue
+		var pixel := camera.unproject_position(at)
+		low = low.min(pixel)
+		high = high.max(pixel)
+	return Rect2(low, high - low) if low.is_finite() else Rect2()
+
+func tutorial_subjects(world, objective_only := false) -> Array[Rect2]:
+	var feet: Vector3 = world.actor.global_position
+	var camera: Camera3D = world.camera
+	var bounds: Array[AABB] = [AABB(feet - Vector3(0.36, 0.0, 0.36), Vector3(0.72, world.layout.actor_height, 0.72))]
+	var camp = world.camp_layout
+	var objective: String = world.opening_hud.objective_offer
+	var step: String = world.tutorial.active_step
+	for station in ["camp_cooker", "saw_bench", "quarry_drill"]:
+		if not camp.owned(station): continue
+		if objective_only and station != "camp_cooker" and station != objective \
+				and not (step == "plank" and station == "saw_bench"): continue
+		var footprint: Rect2 = camp.placement_footprint(station, camp.center(station))
+		bounds.append(AABB(Vector3(footprint.position.x, 0.0, footprint.position.y),
+			Vector3(footprint.size.x, camp.HEIGHT[station], footprint.size.y)))
+	var shelf: Node3D = world.counter.hatch_shelf
+	if world.counter.active and is_instance_valid(shelf) and shelf.is_visible_in_tree() \
+			and (not objective_only or step in ["serve", "L2_serve"]):
+		bounds.append(AABB(shelf.global_position - Vector3(0.44, 0.12, 0.70), Vector3(0.88, 0.44, 1.40)))
+	var tender: Node3D = world.carry.receivers.get(world.opening_hud.objective_offer)
+	if is_instance_valid(tender) and tender.is_visible_in_tree() and tender.has_node("Brackets"):
+		var platform := tender.get_node("Brackets") as MeshInstance3D
+		bounds.append(platform.global_transform * platform.get_aabb())
+	var result: Array[Rect2] = []
+	var viewport := camera.get_viewport().get_visible_rect()
+	for subject in bounds:
+		var pixels := project_bounds(camera, subject)
+		if pixels.intersects(viewport): result.append(pixels)
+	return result
+
+
 func update(world, dt: float) -> void :
 	var feet: Vector3 = world.actor.global_position
 	var camera: Camera3D = world.camera
@@ -268,3 +310,6 @@ func update(world, dt: float) -> void :
 	next += basis.z * maxf(0.0, MIN_SUBJECT_DEPTH - depth)
 	camera.global_position = next if warp or not camera.global_position.is_finite() else camera.global_position.move_toward(next, FOLLOW_SPEED_LIMIT * time)
 	last_camera_position = camera.global_position
+	if hud.tutorial_prompt.visible and world.camp_active:
+		if not hud.place_tutorial_card(tutorial_subjects(world)):
+			hud.place_tutorial_card(tutorial_subjects(world, true))
