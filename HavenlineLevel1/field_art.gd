@@ -309,18 +309,20 @@ class Warmup extends Node3D:
 		# A wide view of the spawn does not submit the same lit materials
 		# as the close harvest and payment views. Warm those approaches
 		# independently without steering the player or the gameplay camera.
-		var views: Array[Vector3] = [field_eye.global_position]
-		if world.camp_active:
-			var offset: Vector3 = world.camera_follow_offset
-			views.append(world.resource_tree.global_position + offset)
-			views.append(world.resource_rock.global_position + offset)
-			var pad := _first_payment_view()
-			if pad: views.append(pad.global_position + offset)
-		for at in views:
+		for at in _visibility_warm_origins(field_eye.global_position):
 			eye.global_position = at
 			probe.render_target_update_mode = SubViewport.UPDATE_ONCE
 			await RenderingServer.frame_post_draw
 		probe.queue_free()
+
+	func _visibility_warm_origins(spawn: Vector3) -> Array[Vector3]:
+		var offset: Vector3 = world.camera_follow_offset
+		var views: Array[Vector3] = [spawn, world.resource_tree.global_position + offset,
+			world.resource_rock.global_position + offset]
+		if world.camp_active:
+			var pad := _first_payment_view()
+			if pad: views.append(pad.global_position + offset)
+		return views
 
 	func _first_payment_view() -> Node3D:
 		var pad: Node3D = world.carry.receivers.get(world.next_project)

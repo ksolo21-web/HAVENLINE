@@ -3,6 +3,10 @@ extends SceneTree
 const Art := preload("res://field_art.gd")
 
 class Host:
+	var camp_active := false
+	var camera_follow_offset := Vector3(4, 5, 6)
+	var resource_tree: Node3D
+	var resource_rock: Node3D
 	var hud_danger := false
 	var showing_plot := false
 	var payment_in_flight := false
@@ -12,6 +16,9 @@ class Host:
 		return payment_in_flight
 
 func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
 	var warmup := Art.Warmup.new()
 	var world := Host.new()
 	var failures: Array[String] = []
@@ -37,6 +44,18 @@ func _initialize() -> void:
 		if warmup.background_load_allowed(): failures.append("No new optional request during immediate danger")
 		world.hud_danger = false
 		if not warmup.background_load_allowed(): failures.append("The queue resumes after the camp settles")
+	world.resource_tree = Node3D.new()
+	world.resource_rock = Node3D.new()
+	world.resource_tree.position = Vector3(1, 0, 10)
+	world.resource_rock.position = Vector3(-1, 0, 12)
+	root.add_child(world.resource_tree)
+	root.add_child(world.resource_rock)
+	var spawn := Vector3(3, 5, 9)
+	var expected: Array[Vector3] = [spawn, Vector3(5, 5, 16), Vector3(3, 5, 18)]
+	if not warmup.has_method("_visibility_warm_origins") or warmup.call("_visibility_warm_origins", spawn) != expected:
+		failures.append("The opening warms the chop and mine views before the camp is active")
+	world.resource_tree.free()
+	world.resource_rock.free()
 	warmup.free()
 	print("FIELD_ART_BACKGROUND ", JSON.stringify({"failures": failures}))
 	quit(int(not failures.is_empty()))
