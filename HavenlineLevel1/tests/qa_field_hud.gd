@@ -20,6 +20,48 @@ func _initialize() -> void:
 	run.call_deferred()
 
 
+class MapStub:
+	extends Node
+	var mini: Control
+	var modal: Control
+	var expanded := false
+	func reflow() -> void:
+		pass
+
+
+func _playtest_0111(hud) -> void:
+	check("skip control says Skip tutorial", hud.tutorial_skip.text == "Skip tutorial")
+	var level_before: String = hud.chapter_detail.text
+	hud.shown_level = 1
+	hud.show_pack_landing("stone", 6)
+	check("pack delta does not replace the level header", hud.chapter_detail.text == level_before and hud.chapter_detail.text.begins_with("Camp"))
+	check("pack delta is its own notice", hud.pack_notice.visible and hud.pack_notice.text.contains("stone") and not hud.pack_notice.get_global_rect().intersects(hud.chapter_detail.get_global_rect()))
+	hud.set_health(20, 30)
+	check("20 of 30 shows the hearth cue", hud.health_cue.visible and hud.health_cue.text == "Return to the hearth to heal")
+	hud.set_health(21, 30)
+	check("health above two thirds hides the cue", not hud.health_cue.visible)
+	hud.present_level_complete("Couldn’t confirm the camp record.", "", "", "Retry", true)
+	var map := MapStub.new()
+	map.name = "WorldMap"
+	var mini := Control.new()
+	mini.size = Vector2(140, 88)
+	mini.position = hud.level_complete_panel.position
+	map.mini = mini
+	hud.add_child(map)
+	hud.add_child(mini)
+	mini.show()
+	hud.reflow()
+	check("level banner does not cover the map", hud.level_complete_panel.visible and not hud.level_complete_panel.get_global_rect().intersects(mini.get_global_rect()))
+	hud.camp_dock.sheet.show()
+	hud.camp_dock.sheet.position = hud.level_continue.position
+	hud.camp_dock.sheet.size = Vector2(280, 120)
+	hud.reflow()
+	check("an open sheet hides Retry", not hud.level_continue.visible)
+	hud.camp_dock.sheet.hide()
+	hud.present_level_complete("Couldn’t confirm the camp record.", "", "", "Retry", true)
+	check("closing the sheet restores Retry", hud.level_continue.visible and hud.level_continue.text == "Retry")
+
+
 func check(key: String, passed: bool) -> void:
 	checks[key] = passed
 	if not passed:
@@ -182,7 +224,9 @@ func run() -> void:
 	check(
 		"worker and player-held meals stay off the tray count", Rules.waiting_meals(balances) == 1
 	)
+	_playtest_0111(hud)
 	print("FIELD_HUD ", JSON.stringify(checks))
+	if hud.arrival_timer: hud.arrival_timer.kill()
 	host.queue_free()
 	await process_frame
 	quit(int(checks.values().has(false)))

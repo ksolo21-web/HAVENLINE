@@ -564,6 +564,16 @@ const BLOCKED_BELT := {
 	"stored_meal":"Move the storehouse or counter to reconnect meal service."
 }
 
+func _wolves_remain() -> bool:
+	return world.enemies.any(func(wolf): return is_instance_valid(wolf) and wolf.hp > 0)
+
+static func level_exit_hint(level: int, wolves: bool, can_continue: bool) -> String:
+	if can_continue:
+		return "Level %d complete · Continue to Level %d." % [level, level + 1]
+	if wolves:
+		return "Level %d complete. Defeat the wolves, then continue." % level
+	return "Level %d complete." % level
+
 func hint(previous: String, danger: bool) -> String:
 	if conveyors and not conveyors.menu.selected.is_empty() and world.inventory.offer_open(conveyors.menu.selected):return world.build_hint(conveyors.menu.selected)
 	if conveyors and not conveyors.blocked_lane.is_empty() and world.field_env.is_inside_camp(world.actor.global_position):
@@ -572,9 +582,7 @@ func hint(previous: String, danger: bool) -> String:
 	if journal.level > Progress.WORLD_ONE_PLAYABLE_LEVELS:
 		return "Level %d pending · The camp is open." % int(journal.level)
 	if ready():
-		if completion.active() and completion._ready_to_accept():
-			return "Level %d complete · Continue to Level %d." % [int(journal.level), int(journal.level)+1]
-		return "Level %d complete." % int(journal.level)
+		return level_exit_hint(int(journal.level), _wolves_remain(), completion.active() and completion._ready_to_accept())
 	if works.plot.visible and world.actor.position.distance_to(works.PLOT_AT) < 2.0:
 		return "Rescue survivor  ·  %d wood left" % Progress.units(world.inventory.survivor_cost - int(journal.survivor_wood))
 	if world.depot.apron.visible and (world.depot.at_apron(world.actor.position) or world.depot.at_loading_area(world.actor.position) or (world.depot.upgrade_mark.visible and world.depot.on_upgrade_side(world.actor.position))): return previous
