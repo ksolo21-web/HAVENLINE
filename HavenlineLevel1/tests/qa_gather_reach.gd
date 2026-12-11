@@ -21,7 +21,7 @@ func put(feet:Vector3) -> void:
 	field.camera.force_update_transform()
 
 func labels() -> Array:
-	return [field.context.feedback(field),field.opening_hud.objective.accessibility_name]
+	return [field.context.feedback(field),field.opening_hud.objective_activity.accessibility_name]
 
 func source_test(id:String, material:String, direction:Vector2, ground:Vector2) -> void:
 	var source:Node3D=field.add_resource_source(id,material,ground)
@@ -142,6 +142,8 @@ func run() -> void:
 	for wolf in field.enemies.duplicate():field.encounters._remove(wolf)
 	field.encounters.remaining=600.
 	await source_test("edge-pine","wood",Vector2(.94,.33),Vector2(34.03,33.6))
+	check("the objective still names the current step after gathering feedback",
+		field.opening_hud.objective.accessibility_name == "Gather firewood")
 	field.unload_resource_source("edge-pine")
 	await physics_frame
 	await source_test("edge-stone-east","stone",Vector2(.94,.33),Vector2(34.03,33.6))

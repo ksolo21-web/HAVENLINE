@@ -23,6 +23,25 @@ static func fund_legacy(inventory: Store.Inventory, purchases: Array) -> bool:
 			if due>0 and not inventory.payment(id,kind,false,due): return false
 	return true
 
+## Fund the L7 prerequisite without changing existing stock or moving the
+## player. Processed fixture goods still have raw source and production receipts.
+static func complete_l7_first_works(inventory: Store.Inventory) -> bool:
+	const OFFER := "L7_project_1"
+	const INPUTS := {"planks": "wood", "blocks": "stone"}
+	var due := inventory.remaining(OFFER)
+	for kind: String in due:
+		var count: int = due[kind]
+		if count == 0: continue
+		var raw: String = INPUTS.get(kind, kind)
+		for unit in count:
+			if not inventory.collect("fixture-l7-first-works-%s-%d" % [kind, unit], raw): return false
+		if raw != kind:
+			inventory.carried[raw] -= count
+			inventory.settlement["processed_" + raw] += count
+			inventory.settlement.hand_products[kind] += count
+		if not inventory.payment(OFFER, kind, false, count): return false
+	return inventory.complete(OFFER)
+
 static func install_legacy_start(args: PackedStringArray, purchases: Array) -> bool:
 	var store := Store.new()
 	var book := Store.Inventory.new()

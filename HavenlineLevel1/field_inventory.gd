@@ -284,13 +284,22 @@ func quarry_requires_east_wing() -> bool:
 	return campaign and int(settlement.level) == 2 and not complete(Progress.MACHINES.stone) \
 		and not complete(CampCatalog.PLOT_RECEIPTS[2])
 
+var l2_tender_presented := Callable()
+
 func offer_open(id: String) -> bool:
 	if not costs.has(id) or complete(id): return false
 	if not staged: return true
-
-
 	if campaign and not Progress.Levels.offer_available(id, int(settlement.level)): return false
 	if id == Progress.MACHINES.stone and quarry_requires_east_wing(): return false
+	# Sequence new L7 purchases while accepting v18 receipts in their
+	# historical order. The first works order does not open the fence.
+	if campaign and id == Progress.FOOD_LINE and int(settlement.level) == 7 and not complete("L7_project_1"):
+		return false
+	if campaign and id == L2_SECOND_TENDER:
+		# A new payment requires the East wing. Historical v18 receipts
+		# can still restore in the order in which they were originally paid.
+		if not complete(CampCatalog.PLOT_RECEIPTS[2]): return false
+		if l2_tender_presented.is_valid() and not l2_tender_presented.call(): return false
 	if id in Progress.STORAGE and Progress.next_storage(self) != id: return false
 	for predecessor in _prerequisites(id):
 		if not complete(predecessor): return false
@@ -301,6 +310,7 @@ func _prerequisites(id: String) -> Array:
 		return Progress.Levels.campaign_prerequisites()[id]
 	return Progress.PREREQUISITES[id]
 
+const L2_SECOND_TENDER := "L2_project_2"
 const CampCatalog := preload("res://field_camp_catalog.gd")
 const ClassBPlots := preload("res://field_class_b_plots.gd")
 const GEM_PLOTS := "confirmed_gem_plots"

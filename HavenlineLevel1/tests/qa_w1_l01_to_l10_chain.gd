@@ -337,7 +337,11 @@ func pay(item: Dictionary, partial := false) -> void:
 		game.opening_hud.camp_dock.choose(id)
 	var due: Dictionary=item.bill
 	var previous:=paid(id)
+	var pending_tender := {}
+	for kind: String in due:
+		pending_tender[kind] = game.carry._outstanding(kind, id, false)
 	var consumed: Dictionary={}
+	var paid_when_stock_measured: Dictionary={}
 	var expected:Dictionary={}
 	for kind: String in due:
 		var count := int(due[kind])-int(previous.get(kind,0))
@@ -351,6 +355,7 @@ func pay(item: Dictionary, partial := false) -> void:
 	for kind: String in due:
 		if kind in RAW: collect(kind,maxi(0,int(expected[kind])-int(previous.get(kind,0))-stock(kind)))
 		consumed[kind]=stock(kind)
+		paid_when_stock_measured[kind]=int(paid(id).get(kind,0))
 		if kind in RAW and int(expected[kind])-int(previous.get(kind,0)) > int(game.inventory.carried[kind]):
 			if not carry_to_plot and not shelf_route_blocked(id,kind,int(game.inventory.stored[kind])-1): continue
 			var exchange = game.settlement_loop.exchange
@@ -381,7 +386,12 @@ func pay(item: Dictionary, partial := false) -> void:
 	if not require(bill_paid(id,expected),"%s paid exactly %s (observed %s)"%[id,expected,paid(id)]):return
 	for kind: String in due:
 		var delta := int(expected[kind])-int(previous.get(kind,0))
-		require(consumed[kind]-stock(kind)==delta,"%s debits precisely %s %s"%[id,delta,kind])
+		# Gathering advances the visible carry flights. A previously dispatched
+		# parcel that lands during preparation is already absent from that stock sample.
+		var prepared_debit := int(paid_when_stock_measured[kind]) - int(previous.get(kind,0))
+		require(prepared_debit >= 0 and prepared_debit <= int(pending_tender[kind]),
+			"%s preparation landed %s of %s dispatched %s" % [id, prepared_debit, pending_tender[kind], kind])
+		require(consumed[kind]-stock(kind)+prepared_debit==delta,"%s debits precisely %s %s"%[id,delta,kind])
 		totals[kind]=int(totals.get(kind,0))+delta
 	if partial: return
 	require(game.inventory.settlement.survivor_paid if id=="survivor_plot" else game.inventory.complete(id),"purchased "+id)

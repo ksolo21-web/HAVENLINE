@@ -203,15 +203,22 @@ func _candidates(world, feet: Vector3, rows: Array) -> void :
 		var distance: float = world.Reach.payment_distance(anchor, feet, world.layout.actor_radius) if upgrade else world.depot.loading_distance(feet)
 		if (can_unload(world) if selling else _bill_available(world, depot_target)):
 			_add(rows, "deposit" if selling else "build", "pad:" + depot_target, _edge(feet, anchor.global_position, distance), NEAR, 0.0 if selling else _progress(world, depot_target), SINK_STORE_PRIORITY if selling else 0)
-	for id: String in world.inventory.costs:
-		if id in world.Progress.STORAGE or ( not world.exit_required.has(id) and not world.inventory.offer_open(id)): continue
-		if (id in world.Progress.LINES or id in world.Progress.ADDITIONAL_AXES) and not world.offer_floors[id].visible: continue
+	# Only registered receivers can accept a flight. Check reach before
+	# expanding the bill or prerequisites of an offer elsewhere in camp.
+	for id: String in world.carry.receivers:
+		if id in world.Progress.STORAGE or not world.inventory.costs.has(id): continue
 		var anchor: Node3D = world.carry.receivers[id]
+		if not is_instance_valid(anchor): continue
+		if (id in world.Progress.LINES or id in world.Progress.ADDITIONAL_AXES) and not anchor.visible: continue
+		var exit_pending: bool = world.exit_required.has(id)
+		if not exit_pending and not anchor.is_visible_in_tree(): continue
 		var distance: float = world.Reach.payment_distance(anchor, feet, world.layout.actor_radius)
 		if distance > NEAR:
-			world.exit_required.erase(id)
+			if exit_pending: world.exit_required.erase(id)
 			if distance > NEAR + Director.RELEASE_MARGIN or director.current_identity != "build:pad:" + id: continue
-		if world.exit_required.has(id): continue
+		elif exit_pending:
+			continue
+		if not world.inventory.offer_open(id): continue
 		if world.camp_active:
 			var outside_pad: bool = (not world.field_env.is_inside_camp(anchor.global_position)
 				if id in world.Progress.LINES else anchor.get_meta(&"outside_camp_payment", false))

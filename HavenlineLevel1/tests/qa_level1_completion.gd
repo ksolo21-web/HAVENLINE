@@ -195,14 +195,14 @@ func plot_partial(purchases: Array) -> void:
 	check("remote cook and remote sale rejected",not game.cook_meal() and not game.serve_meal(1))
 	place(Vector3(-5.1,0,9.9))
 	check("unpaid plot cannot recruit even alongside the survivor",not game.rescue_survivor())
-	place(Vector3(-5.5,0,10.9))
+	place(game.settlement_loop.works.plot.global_position)
 	check("first wood arrives as a separate survivor-plot receipt",await wait_for(func():return ledger.settlement.survivor_wood==1,180))
 	check("partial payment consumes one wood and keeps the survivor waiting",ledger.carried.wood==10 and not ledger.settlement.survivor_paid and not ledger.settlement.rescued)
 
 func claim() -> void:
 	var ledger=game.inventory
 	check("partial survivor payment resumed before the second wood",ledger.settlement.survivor_wood==1 and ledger.carried.wood==10)
-	place(Vector3(-5.5,0,10.9))
+	place(game.settlement_loop.works.plot.global_position)
 	check("remaining wood completes the single survivor purchase",await wait_for(func():return ledger.settlement.survivor_paid,300))
 	check("purchase consumed exactly the displayed raw amount",ledger.carried.wood==3 and ledger.settlement.survivor_wood==ledger.survivor_cost)
 	place(Vector3(-5.1,0,9.9))
@@ -329,7 +329,7 @@ func process_counter(interrupted: bool) -> void:
 		game.step_technical_gates(1./60.)
 		game.counter.advance(1./60.)
 		if game.counter.front_ready(1): break
-	check("actual first customer walks through the civilian gate to the counter",game.counter.front_ready(1))
+	check("actual first customer walks up to the exterior counter",game.counter.front_ready(1))
 	place(game.counter.customer_point.global_position)
 	check("waiting customer cannot be served from the wrong side",not game.serve_meal(1) and ledger.settlement.served==0)
 	place(game.counter.service_point.global_position)
@@ -531,12 +531,12 @@ func inspect_camp_approaches() -> void:
 		if gate.active: goals[gate.gate_id] = gate.global_position + gate_inward[gate.gate_id] * 1.6
 	for key: String in goals:
 		check(key+" is inside the safe camp",game.field_env.is_inside_camp(goals[key]) and not game.orbit_permitted_at(goals[key]))
-	var entrance: Vector3 = game.counter.civilian_gate_position() + Vector3.LEFT * game.counter.CIVILIAN_GATE_LANDING
-	check("customers approach from outside the west gate", not game.field_env.is_inside_camp(entrance))
+	var entrance: Vector3 = game.counter.to_global(game.counter.arrival_position())
+	check("customers approach from outside the west palisade", not game.field_env.is_inside_camp(entrance))
 	for index in game.counter.CAPACITY:
 		var slot: Vector3 = game.counter.to_global(game.counter._slot(index))
-		check("civilian queue slot %d is inside the west lane" % index,
-			game.field_env.is_inside_camp(slot) and is_equal_approx(slot.x, float(game.field_env.Catalog.data.lane.x)))
+		check("civilian queue slot %d is outside and aligned along the west lane" % index,
+			not game.field_env.is_inside_camp(slot) and is_equal_approx(slot.x, game.counter.customer_point.global_position.x))
 	check("the retired shore sites have no loading actions",not game.lakeshore.at_cooker(Vector3(-19.65,0,16.65)) and game.processors.at_station(Vector3(-15.19,0,21.2)).is_empty() and game.processors.at_station(Vector3(-18.57,0,25.55)).is_empty())
 	# The former rectangular-court flood fill required a 0.96 m capsule at
 	# legacy machine marker centers. World 1 uses authored slots and narrower

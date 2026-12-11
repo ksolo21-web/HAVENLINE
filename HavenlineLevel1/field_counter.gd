@@ -21,6 +21,9 @@ const CIVILIAN_GATE_LANDING := 1.55
 const APPROACH_SPEED: = 1.65
 const FOOD_TO_BOARD: = 0.36
 const EXCHANGE_TIME: = 0.88
+const HATCH_TOP := 1.08
+const CASH_ARRIVAL := 0.48
+const HATCH_CASH_ARRIVAL := 0.72
 
 var world
 var model: Node3D
@@ -47,6 +50,11 @@ var cash: Node3D
 var cash_pile: Array[Node3D] = []
 var public_piles: = {}
 var guard: = StaticBody3D.new()
+var exterior_route := {}
+var queue_axis := Vector3.BACK
+var outside_arrival := Vector3.ZERO
+var outside_exit := Vector3.ZERO
+var hatch_shelf: Node3D
 
 func setup(host, visitor_factory: Callable, sale_callback: Callable, order_callback: = Callable()) -> void :
 	world = host
@@ -62,7 +70,7 @@ func setup(host, visitor_factory: Callable, sale_callback: Callable, order_callb
 		cap.position = Vector3(x, 0, 0)
 		add_child(cap)
 	_add_marker(service_point, "WorkerInside", Vector3(0, 0, 1.54))
-	_add_marker(customer_point, "CustomerInside", Vector3(0, 0, CUSTOMER_Z))
+	_add_marker(customer_point, "CustomerService", Vector3(0, 0, CUSTOMER_Z))
 
 	_add_marker(food_rest, "MealOnBoard", Vector3(0, 1.08, 0))
 	_add_marker(payment_rest, "NotesOnBoard", Vector3(1.16, 1.085, - 0.1))
@@ -110,9 +118,11 @@ func set_active(enabled: bool, last_served: int) -> void :
 		return
 	for group: Array in [queue, leaving]:
 		for visitor: Dictionary in group:
+			visitor.body.hide()
 			visitor.body.queue_free()
 		group.clear()
 	_clear_presentations()
+	world.field_env.set_counter_hatch(Vector2.INF)
 
 
 
@@ -126,11 +136,73 @@ func move_to_civilian_lane(at: Vector2) -> void:
 			if is_instance_valid(guest):
 				saved_feet[guest] = guest.global_position
 	global_position = Vector3(at.x, 0.0, at.y)
+	var plan: Dictionary = world.field_env.camp_plan()
 	var lane := CampCatalog.counter_lane(world.field_env.camp_plan(), at)
-	customer_point.position.x = float(lane.x) - at.x
-	for guest: Node3D in saved_feet:
-		guest.global_position = saved_feet[guest]
+	customer_point.position = Vector3(float(lane.x) - at.x, 0.0, CUSTOMER_Z)
+	service_point.position = Vector3(0.0, 0.0, 1.54)
+	var route := CampCatalog.exterior_counter_service(maxi(1, world.field_env.camp_layout_level), at)
+	var changed := exterior_route != route
+	exterior_route = route
+	var sill := Vector2.INF
+	if not route.is_empty():
+		var front := CampCatalog.point(route.front)
+		customer_point.global_position = Vector3(front.x, 0.0, front.y)
+		var entry := CampCatalog.point(route.enter)
+		var exit := CampCatalog.point(route.exit)
+		outside_arrival = to_local(Vector3(entry.x, 0.0, entry.y))
+		outside_exit = to_local(Vector3(exit.x, 0.0, exit.y))
+		queue_axis = customer_point.position.direction_to(outside_arrival)
+		sill = CampCatalog.west_fence_at(plan, front.y)
+		_place_hatch_shelf(sill)
+		# Stand on the camp side of the actual handoff, with enough room to
+		# walk between the counter end and the western palisade.
+		var stance := Vector3(sill.x + 0.75, 0.0, sill.y + 0.75)
+		if at_service(stance): service_point.global_position = stance
+	elif is_instance_valid(hatch_shelf):
+		hatch_shelf.hide()
+	world.field_env.set_counter_hatch(sill if active else Vector2.INF)
+	if changed:
+		# Fence growth can claim the old lane. Commit the new route and
+		# visitor positions in the same tick as the new camp polygon.
+		while queue.size() > queue_capacity():
+			var tail: Dictionary = queue.pop_back()
+			next_order = int(tail.order)
+			tail.body.hide()
+			tail.body.queue_free()
+		for i in queue.size():
+			queue[i].body.position = _slot(i) if not route.is_empty() else arrival_position()
+			queue[i].entering = route.is_empty()
+		for visitor in leaving:
+			visitor.body.hide()
+			visitor.body.queue_free()
+		leaving.clear()
+	else:
+		for guest: Node3D in saved_feet:
+			guest.global_position = saved_feet[guest]
 	world.field_env.counter_center_x = at.x
+
+func _place_hatch_shelf(sill: Vector2) -> void:
+	if not is_instance_valid(hatch_shelf):
+		hatch_shelf = Art.make("planks")
+		hatch_shelf.name = "PalisadeServiceShelf"
+		var size := Art.unit_extents("planks")
+		hatch_shelf.scale = Vector3(0.88, 0.10, 1.40) / size
+		add_child(hatch_shelf)
+	hatch_shelf.global_position = Vector3(sill.x - 0.08, HATCH_TOP - 0.10, sill.y)
+	hatch_shelf.show()
+
+func transfer_focus() -> Vector3:
+	if not exterior_route.is_empty() and is_instance_valid(hatch_shelf):
+		return hatch_shelf.global_position + Vector3.UP * 0.10
+	return food_rest.global_position
+
+func queue_capacity() -> int:
+	return CAPACITY if exterior_route.is_empty() else int(exterior_route.slots)
+
+func arrival_position() -> Vector3:
+	if exterior_route.is_empty():
+		return to_local(civilian_gate_position() + Vector3.LEFT * CIVILIAN_GATE_LANDING)
+	return outside_arrival
 
 func civilian_gate_position() -> Vector3:
 	var at := CampCatalog.gate_position(world.field_env.camp_plan(), "gate-west-civilian")
@@ -138,6 +210,7 @@ func civilian_gate_position() -> Vector3:
 
 func gate_visitors() -> Array[Vector4]:
 	var feet: Array[Vector4] = []
+	if not exterior_route.is_empty(): return feet
 	for group in [queue, leaving]:
 		for entry: Dictionary in group:
 			var at: Vector3 = entry.body.global_position
@@ -195,7 +268,8 @@ func awaiting_payment(order: int) -> bool:
 	return order == sale_order and not sale_committed and sale_elapsed >= FOOD_TO_BOARD and front_ready(order)
 
 func _slot(i: int) -> Vector3:
-	return customer_point.position + Vector3(0, 0, i * SPACING)
+	var direction := Vector3.BACK if exterior_route.is_empty() else queue_axis
+	return customer_point.position + direction * (i * SPACING)
 
 func _order_request(visitor: Node3D) -> Node3D:
 	var card: = Node3D.new()
@@ -228,9 +302,9 @@ func _order_request(visitor: Node3D) -> Node3D:
 
 func _admit() -> void :
 
-	if queue.size() + leaving.size() >= CAPACITY:
+	if queue.size() + leaving.size() >= queue_capacity():
 		return
-	var entrance := to_local(civilian_gate_position() + Vector3.LEFT * CIVILIAN_GATE_LANDING)
+	var entrance := arrival_position()
 	for other: Dictionary in queue:
 		if (other.body as Node3D).position.distance_to(entrance) < SPACING:
 			return
@@ -243,7 +317,7 @@ func _admit() -> void :
 	visitor.position = entrance
 	add_child(visitor)
 	queue.append({"order": next_order, "body": visitor, "phase": 0.0, "request": _order_request(visitor), 
-		"right": _attach_to_palm(visitor, "Palm.R"), "left": _attach_to_palm(visitor, "Palm.L"), "entering": true})
+		"right": _attach_to_palm(visitor, "Palm.R"), "left": _attach_to_palm(visitor, "Palm.L"), "entering": exterior_route.is_empty()})
 	next_order += 1
 
 func _step_visitor(entry: Dictionary, target: Vector3, dt: float) -> bool:
@@ -258,7 +332,8 @@ func _step_visitor(entry: Dictionary, target: Vector3, dt: float) -> bool:
 		visitor.rotation.y = lerp_angle(visitor.rotation.y, atan2(step.x, step.z), clampf(dt * 13.0, 0, 1))
 		entry.phase = fposmod(float(entry.phase) + step.length() / 1.4, 1.0)
 	else:
-		visitor.rotation.y = lerp_angle(visitor.rotation.y, 0.0, clampf(dt * 9.0, 0, 1))
+		var facing := 0.0 if exterior_route.is_empty() else PI * 0.5
+		visitor.rotation.y = lerp_angle(visitor.rotation.y, facing, clampf(dt * 9.0, 0, 1))
 	if visitor.has_method("pose"):
 		if not moving and int(entry.order) == sale_order:
 			visitor.pose("receive", clampf(sale_elapsed / (FOOD_TO_BOARD + EXCHANGE_TIME), 0, 1))
@@ -267,15 +342,20 @@ func _step_visitor(entry: Dictionary, target: Vector3, dt: float) -> bool:
 	if entry.has("food"):
 		for i in entry.food.size():
 			var food: Node3D = entry.food[i]
-			food.global_position = _guest_palm(entry, "right") + visitor.global_basis * Vector3( - 0.15, 0.01 + float(food.get_meta("buyer_stack", 0.0)), 0.04)
+			food.global_position = _buyer_food_position(entry, food)
 	return visitor.position.is_equal_approx(target)
 
 func _walk_queue(dt: float) -> void :
+	var encounters = world.get("encounters")
+	var evacuating: bool = not exterior_route.is_empty() and encounters != null and encounters.raids.clock.phase in ["warning", "attack"]
 	arrival_clock -= dt
-	if arrival_clock <= 0:
+	if arrival_clock <= 0 and not evacuating:
 		_admit()
 		arrival_clock = 1.4
 	queue_clock += dt
+	if not exterior_route.is_empty():
+		_walk_exterior_queue(dt, evacuating)
+		return
 	var gate_open: bool = world.field_env.perimeter_stage < 1
 	if not gate_open:
 		for gate in world.gates:
@@ -305,6 +385,36 @@ func _walk_queue(dt: float) -> void :
 			if entry.leg == 0:
 				entry.leg = 1
 			else:
+				entry.body.queue_free()
+				leaving.remove_at(i)
+
+func _walk_exterior_queue(dt: float, evacuating: bool) -> void:
+	if evacuating and sale_order == 0 and not queue.is_empty():
+		next_order = int(queue[0].order)
+		for entry in queue:
+			entry.request.hide()
+			entry.leg = 0
+			leaving.append(entry)
+		queue.clear()
+	for i in queue.size():
+		var entry := queue[i]
+		entry.request.visible = i == 0 and not sale_committed
+		var offset := i * SPACING
+		if i > 0:
+			var ahead: Vector3 = queue[i - 1].body.position - customer_point.position
+			offset = maxf(offset, ahead.dot(queue_axis) + SPACING)
+		var target := customer_point.position + queue_axis * offset
+		_step_visitor(entry, target, dt)
+	for i in range(leaving.size() - 1, -1, -1):
+		var entry := leaving[i]
+		if not entry.has("turn"):
+			entry.turn = entry.body.position + outside_exit - outside_arrival
+		var target: Vector3 = entry.turn if entry.leg == 0 else outside_exit
+		if _step_visitor(entry, target, dt):
+			if entry.leg == 0:
+				entry.leg = 1
+			else:
+				entry.body.hide()
 				entry.body.queue_free()
 				leaving.remove_at(i)
 
@@ -346,12 +456,25 @@ func _board_stock(kind: String, slot: int) -> Vector3:
 func _guest_palm(entry: Dictionary, side: String) -> Vector3:
 	var palm: = entry[side] as BoneAttachment3D
 	if palm:
-		return palm.global_position
+		var rig := palm.get_parent() as Skeleton3D
+		var bone := palm.get_bone_idx()
+		if rig and bone >= 0:
+			rig.force_update_all_bone_transforms()
+			return rig.to_global(rig.get_bone_global_pose(bone).origin)
 	return (entry.body as Node3D).to_global(Vector3( - 0.25 if side == "right" else 0.25, 0.86, 0.24))
+
+func _buyer_food_position(entry: Dictionary, food: Node3D) -> Vector3:
+	var rise := 0.01 + float(food.get_meta("buyer_stack", 0.0))
+	return _guest_palm(entry, "right") + Vector3.UP * rise
 
 static func _arc(a: Vector3, b: Vector3, t: float, lift: float) -> Vector3:
 	var u: = clampf(t, 0, 1)
 	return a.lerp(b, smoothstep(0, 1, u)) + Vector3.UP * (4.0 * u * (1.0 - u) * lift)
+
+func _through_hatch(origin: Vector3, sill: Vector3, target: Vector3, progress: float) -> Vector3:
+	if progress < 0.60:
+		return _arc(origin, sill, progress / 0.60, 0.22)
+	return _arc(sill, target, (progress - 0.60) / 0.40, 0.12)
 
 func _show_order(card: Node3D, order: Dictionary) -> void :
 	if order.is_empty():
@@ -415,18 +538,26 @@ func _serve(dt: float) -> void :
 		var visual: Dictionary = sale_goods[i]
 		var piece: Node3D = visual.item
 		piece.show()
-		var destination: = _guest_palm(buyer, "right") + body.global_basis * Vector3( - 0.15, 0.01 + float(piece.get_meta("buyer_stack", 0.0)), 0.04)
+		var destination := _buyer_food_position(buyer, piece)
 		var stock: Vector3 = visual.source
 		var reach: = (t - 0.12 - i * 0.065) / 0.49
-		if visual.staged:
-
+		if not exterior_route.is_empty():
+			var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, 0.27)
+			piece.global_position = _through_hatch(stock, sill, destination, reach)
+		elif visual.staged:
 			reach = (t - 0.08 - i * 0.3) / 0.52
 			piece.global_position = _arc(stock, destination, reach, 0.16)
 		else:
 			piece.global_position = _arc(stock, destination, reach, 0.23)
 		piece.global_rotation.y = lerp_angle(piece.global_rotation.y, body.global_rotation.y, clampf(10.0 * dt, 0, 1))
-	cash.global_position = _arc(_guest_palm(buyer, "left"), payment_rest.global_position, t / 0.48, 0.27)
-	cash.visible = t < 0.48
+	var cash_arrival := CASH_ARRIVAL if exterior_route.is_empty() else HATCH_CASH_ARRIVAL
+	var hand := _guest_palm(buyer, "left")
+	if exterior_route.is_empty():
+		cash.global_position = _arc(hand, payment_rest.global_position, t / cash_arrival, 0.27)
+	else:
+		var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, -0.27)
+		cash.global_position = _through_hatch(hand, sill, payment_rest.global_position, t / cash_arrival)
+	cash.visible = t < cash_arrival
 	if t < 1.0: return
 	var receipt: = sale_order
 	queue.pop_front()
@@ -444,7 +575,8 @@ func _serve(dt: float) -> void :
 
 func cash_in_exchange() -> int:
 	if sale_order == 0 or not sale_committed: return 0
-	return paid_amount if (sale_elapsed - FOOD_TO_BOARD) / EXCHANGE_TIME < 0.48 else 0
+	var cash_arrival := CASH_ARRIVAL if exterior_route.is_empty() else HATCH_CASH_ARRIVAL
+	return paid_amount if (sale_elapsed - FOOD_TO_BOARD) / EXCHANGE_TIME < cash_arrival else 0
 
 func show_cash(balance: int) -> void :
 	var visible_count: = clampi(balance - cash_in_exchange(), 0, 2) if active else 0

@@ -12,6 +12,16 @@ const Kinds := preload("res://field_resource_kinds.gd")
 const BAYS := Kinds.BAYS
 # Keep balances above each bay header, clear of the stock, rims and sliding leaves.
 const LABELS := Kinds.LABELS
+# Coordinates are on the original shelf fascias, divider sides or
+# header caps. The wider T2 shell keeps its existing inset readouts.
+const BAY_BALANCE_FACES := {
+	"stone": [Vector3(-1.1570, 0.7530, -0.1259), Vector3.UP],
+	"meat": [Vector3(0.3060, 0.8156, -0.6765), Vector3.BACK],
+	"coal": [Vector3(0.9435, 0.9777, 1.1064), Vector3.RIGHT],
+	"slate": [Vector3(-0.8605, 0.8278, -0.3478), Vector3.RIGHT],
+	"metal": [Vector3(0.9355, 1.4217, -0.7799), Vector3.RIGHT],
+	"fuel": [Vector3(0.9255, 0.7458, 0.7690), Vector3.RIGHT],
+}
 const ROOF := ["Roof","Gables","Signs"]
 const CUTAWAY := ["Track","RightWall","Facade","DoorLeft","DoorRight","WholeRightPost"]
 const TIERS := ["starter","reinforced","advanced"]
@@ -250,5 +260,16 @@ func is_interior_visible() -> bool:
 func bay_position(kind:String) ->Vector3:
 	return to_global(BAYS.get(kind,Vector3.ZERO))
 
-func bay_label_position(kind:String) ->Vector3:
-	return to_global(LABELS.get(kind,Vector3.ZERO))
+func bay_label_position(kind: String) -> Vector3:
+	return bay_label_mount(kind).origin
+
+func bay_label_mount(kind: String) -> Transform3D:
+	var at: Vector3 = LABELS.get(kind, Vector3.ZERO)
+	var deck: Vector3 = BAYS.get(kind, Vector3.ZERO)
+	at.y = deck.y + 0.008
+	var surface := Vector3.UP
+	if BAY_BALANCE_FACES.has(kind) and (not tier_two or not tier_two.visible):
+		at = BAY_BALANCE_FACES[kind][0]
+		surface = BAY_BALANCE_FACES[kind][1]
+	var orient := Basis(Vector3.RIGHT, -PI * 0.5) if surface == Vector3.UP else Basis.looking_at(-surface)
+	return global_transform * Transform3D(orient, at)

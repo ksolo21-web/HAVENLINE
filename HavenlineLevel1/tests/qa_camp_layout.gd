@@ -2,7 +2,7 @@ extends "res://tests/qa_storage_stream.gd"
 
 const COOKER := "camp_cooker"
 const COOKER_DESTINATION := Vector2(-2.0,-.75)
-const SAW_DESTINATION := Vector2(5.25,2.5)
+const SAW_DESTINATION := Vector2(3.75,4.0)
 const COUNTER_DESTINATION := Vector2(-3.85,-3.80)
 const WAREHOUSE_DESTINATION := Vector2(-1.5,2.25)
 const TIER_DESTINATION := Vector2(-3.25,2.25)
@@ -204,9 +204,11 @@ func live() -> void:
 		after=outlet_markers(id)
 		translated=true
 		for i in before.size():
-			if id == "north_counter" and i == 1:
-				var lane: Dictionary = layout.plan().counter_alternates[0].lane
-				translated = translated and after[i].distance_to(Vector3(lane.x, before[i].y, lane.z)) < .001
+			if id == "north_counter" and i == 0:
+				translated = translated and field.counter.at_service(after[i]) and field.field_env.is_inside_camp(after[i])
+			elif id == "north_counter" and i == 1:
+				var front: Vector2 = layout.Catalog.point(layout.Catalog.exterior_counter_service(1, row[1]).front)
+				translated = translated and after[i].distance_to(Vector3(front.x, before[i].y, front.y)) < .001
 			elif id == "storage_wood" and i < 2:
 				var expected: Vector3 = layout.on_ground(row[1]) + layout._warehouse_service_offset(row[1], i == 1)
 				expected.y = before[i].y
@@ -216,11 +218,13 @@ func live() -> void:
 		verify(id+" inputs, outputs and guard follow",translated)
 	await photograph("05-paid-equipment-and-counter-rearranged")
 	await click(layout.overlay.done.get_global_rect().get_center())
-	var lane: Dictionary = layout.plan().counter_alternates[0].lane
+	var front: Vector2 = layout.Catalog.point(layout.Catalog.exterior_counter_service(1, COUNTER_DESTINATION).front)
 	var customer: Vector3 = field.counter.customer_point.global_position
-	verify("Service point and queue meet across the relocated west counter bay",
+	verify("Relocated west counter keeps the worker inside and buyers outside",
 		field.counter.at_service(field.counter.service_point.global_position)
-		and Vector2(customer.x,customer.z).is_equal_approx(Vector2(lane.x,lane.z))
+		and field.field_env.is_inside_camp(field.counter.service_point.global_position)
+		and not field.field_env.is_inside_camp(customer)
+		and Vector2(customer.x,customer.z).is_equal_approx(front)
 		and is_equal_approx(field.field_env.counter_center_x,COUNTER_DESTINATION.x))
 	verify("Storehouse at new position accepts side loading",field.depot.at_loading_area(field.depot.apron.global_position))
 	# Use the relocated doors, and serve an actual waiting customer at the new north-wall slot.
@@ -254,7 +258,16 @@ func live() -> void:
 	log_entries.append(layout.snapshot())
 
 func level_two() -> void:
-	for id in ["L2_project_1","L2_project_2","quarry_drill","watchtower"]: open_site(id)
+	open_site("L2_project_1")
+	# Wait for the commissioned East wing to publish the second tender.
+	var second_tender: String = field.inventory.L2_SECOND_TENDER
+	for tick in 120:
+		if field.carry.receivers.has(second_tender): break
+		await physics_frame
+	var second_ready: bool = field.carry.receivers.has(second_tender) and field.inventory.offer_open(second_tender)
+	verify("The completed East wing offers the second works tender", second_ready)
+	if not second_ready: return
+	for id in [second_tender,"quarry_drill","watchtower"]: open_site(id)
 	verify("Drill and tower have their paid works receipts after Level 2 admission",
 		field.inventory.settlement.level == 2 and field.inventory.complete("quarry_drill") and field.inventory.complete("watchtower"))
 	field.actor.global_position = Vector3(0,0,field.field_env.south_gate_z()+1.10)

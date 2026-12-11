@@ -9,9 +9,17 @@ const MAX_LEAD_METRES: = 2.1
 const FOLLOW_SPEED_LIMIT: = 10.5
 const DISCONTINUITY_METRES: = 4.5
 const TARGET_RANGE: = 6.8
+const MIN_SUBJECT_DEPTH := 3.0
 
 var previous_feet: = Vector3.INF
 var travel: = Vector3.ZERO
+var last_camera_position := Vector3.INF
+var warned_invalid_view := false
+
+func _warn_view() -> void:
+	if warned_invalid_view: return
+	warned_invalid_view = true
+	push_warning("The field camera ignored an invalid follow view.")
 
 static func view_span(short_span: float, size: Vector2) -> Vector2:
 	if not size.is_finite() or size.x <= 0.0 or size.y <= 0.0: return Vector2.ONE * short_span
@@ -66,7 +74,7 @@ func _counter_closeup(counter, feet: Vector3, basis: Basis) -> Array[Rect2]:
 		if is_instance_valid(order) and order.visible:
 			points.append(_box(order.global_position, feet, basis, margin))
 			break
-	points.append(_box(counter.food_rest.global_position, feet, basis, margin))
+	points.append(_box(counter.transfer_focus(), feet, basis, margin))
 	for index in mini(3, counter.queue.size()):
 		var guest: Node3D = counter.queue[index].body
 		if is_instance_valid(guest):
@@ -74,15 +82,17 @@ func _counter_closeup(counter, feet: Vector3, basis: Basis) -> Array[Rect2]:
 	return points
 
 func _context(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
+	var counter = world.counter
+	if counter.active and counter.sale_order != 0 and counter.at_service(feet):
+		return _counter_closeup(counter, feet, basis)
 	var tracked: Vector3 = world.opening_hud.camp_dock.tracked_point()
 	if tracked.is_finite() and feet.distance_to(tracked) <= TARGET_RANGE:
 		return [_box(tracked, feet, basis, Vector2(0.52, 0.35))]
-	var counter = world.counter
 	if counter.active and not counter.queue.is_empty() and world.field_env.is_inside_camp(feet):
 		if feet.distance_to(counter.service_point.global_position) <= 3.8 or counter.at_service(feet):
 			if world.opening_hud.counter_objective_relocated:
 				return _counter_closeup(counter, feet, basis)
-			var result: Array[Rect2] = [_box(counter.food_rest.global_position, feet, basis, Vector2(0.48, 0.26))]
+			var result: Array[Rect2] = [_box(counter.transfer_focus(), feet, basis, Vector2(0.48, 0.26))]
 			var waiting: Array[Rect2] = []
 			for item in counter.queue:
 				var customer: Node3D = item.body
@@ -146,7 +156,8 @@ static func _panel_rects(hud, canvas: Rect2, span: Vector2) -> Array[Rect2]:
 	var result: Array[Rect2] = [_screen_rect(hud.counts_area.grow(7.0), canvas, span)]
 	for control in controls:
 		if is_instance_valid(control) and control.visible:
-			result.append(_screen_rect(control.get_global_rect().grow(7.0), canvas, span))
+			var rect: Rect2 = hud.objective_home if control == hud.objective and hud.tutorial_prompt.visible else control.get_global_rect()
+			result.append(_screen_rect(rect.grow(7.0), canvas, span))
 	if is_instance_valid(hud.quality) and hud.quality.visible:
 		result.append(_screen_rect(quality_plate(hud.quality), canvas, span))
 	return result
@@ -209,11 +220,54 @@ static func _compose(subjects: Array[Rect2], view: Rect2, panels: Array[Rect2], 
 				closest = distance
 	return best
 
+static func project_bounds(camera: Camera3D, bounds: AABB) -> Rect2:
+	var low := Vector2.INF
+	var high := -Vector2.INF
+	for i in 8:
+		var at := bounds.get_endpoint(i)
+		if camera.is_position_behind(at): continue
+		var pixel := camera.unproject_position(at)
+		low = low.min(pixel)
+		high = high.max(pixel)
+	return Rect2(low, high - low) if low.is_finite() else Rect2()
+
+func tutorial_subjects(world, objective_only := false) -> Array[Rect2]:
+	var feet: Vector3 = world.actor.global_position
+	var camera: Camera3D = world.camera
+	var bounds: Array[AABB] = [AABB(feet - Vector3(0.36, 0.0, 0.36), Vector3(0.72, world.layout.actor_height, 0.72))]
+	var camp = world.camp_layout
+	var objective: String = world.opening_hud.objective_offer
+	var step: String = world.tutorial.active_step
+	for station in ["camp_cooker", "saw_bench", "quarry_drill"]:
+		if not camp.owned(station): continue
+		if objective_only and station != "camp_cooker" and station != objective \
+				and not (step == "plank" and station == "saw_bench"): continue
+		var footprint: Rect2 = camp.placement_footprint(station, camp.center(station))
+		bounds.append(AABB(Vector3(footprint.position.x, 0.0, footprint.position.y),
+			Vector3(footprint.size.x, camp.HEIGHT[station], footprint.size.y)))
+	var shelf: Node3D = world.counter.hatch_shelf
+	if world.counter.active and is_instance_valid(shelf) and shelf.is_visible_in_tree() \
+			and (not objective_only or step in ["serve", "L2_serve"]):
+		bounds.append(AABB(shelf.global_position - Vector3(0.44, 0.12, 0.70), Vector3(0.88, 0.44, 1.40)))
+	var tender: Node3D = world.carry.receivers.get(world.opening_hud.objective_offer)
+	if is_instance_valid(tender) and tender.is_visible_in_tree() and tender.has_node("Brackets"):
+		var platform := tender.get_node("Brackets") as MeshInstance3D
+		bounds.append(platform.global_transform * platform.get_aabb())
+	var result: Array[Rect2] = []
+	var viewport := camera.get_viewport().get_visible_rect()
+	for subject in bounds:
+		var pixels := project_bounds(camera, subject)
+		if pixels.intersects(viewport): result.append(pixels)
+	return result
+
+
 func update(world, dt: float) -> void :
 	var feet: Vector3 = world.actor.global_position
 	var camera: Camera3D = world.camera
 	var canvas: = camera.get_viewport().get_visible_rect()
-	if not feet.is_finite() or not is_finite(dt) or dt <= 0.0 or not canvas.has_area() or not canvas.size.is_finite() or not is_finite(camera.size) or camera.size <= 0.0: return
+	if not feet.is_finite() or not is_finite(dt) or dt <= 0.0 or not canvas.has_area() or not canvas.size.is_finite() or not is_finite(camera.size) or camera.size <= 0.0:
+		_warn_view()
+		return
 	var basis: = camera.global_basis
 	var ground_up: = basis.y.slide(Vector3.UP)
 	if ground_up.length_squared() < 0.01: return
@@ -225,7 +279,7 @@ func update(world, dt: float) -> void :
 	var inset: = minf(canvas.size.x, canvas.size.y) * 0.027
 	var view: = _screen_rect(hud._safe_rect().intersection(canvas).grow( - inset), canvas, span)
 	var warp: = not previous_feet.is_finite() or feet.distance_squared_to(previous_feet) > DISCONTINUITY_METRES * DISCONTINUITY_METRES
-	var measured: = Vector3.ZERO if warp else ((feet - previous_feet).slide(Vector3.UP) / dt).limit_length(8.0)
+	var measured: = Vector3.ZERO if warp else ((feet - previous_feet).slide(Vector3.UP) / maxf(dt, 0.0001)).limit_length(8.0)
 	var time: = minf(dt, 0.1)
 	travel = Vector3.ZERO if warp else travel.lerp(measured, 1.0 - exp( - VELOCITY_RATE * time))
 	previous_feet = feet
@@ -248,4 +302,14 @@ func update(world, dt: float) -> void :
 	var permitted: = _limits(lead, view)
 	if permitted.has_area(): shift = shift.clamp(permitted.position, permitted.end)
 	var next: = base + basis.x * shift.x - ground_up * (shift.y / ground_up.length_squared())
-	camera.global_position = next if warp else camera.global_position.move_toward(next, FOLLOW_SPEED_LIMIT * time)
+	if not next.is_finite():
+		_warn_view()
+		if last_camera_position.is_finite(): camera.global_position = last_camera_position
+		return
+	var depth := (next - feet).dot(basis.z)
+	next += basis.z * maxf(0.0, MIN_SUBJECT_DEPTH - depth)
+	camera.global_position = next if warp or not camera.global_position.is_finite() else camera.global_position.move_toward(next, FOLLOW_SPEED_LIMIT * time)
+	last_camera_position = camera.global_position
+	if hud.tutorial_prompt.visible and world.camp_active:
+		if not hud.place_tutorial_card(tutorial_subjects(world)):
+			hud.place_tutorial_card(tutorial_subjects(world, true))

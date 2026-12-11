@@ -285,25 +285,54 @@ class Warmup extends Node3D:
 		var field_eye: Camera3D = world.camera
 		var probe := SubViewport.new()
 		probe.name = "FieldVisibilityWarmView"
-		probe.size = VARIANT_VIEW_SIZE
+		var extent := main_view.get_visible_rect().size
+		var scale := float(VARIANT_VIEW_SIZE.x) / maxf(1.0, minf(extent.x, extent.y))
+		probe.size = Vector2i(extent * scale).max(VARIANT_VIEW_SIZE)
 		probe.world_3d = main_view.find_world_3d()
 		probe.msaa_3d = main_view.msaa_3d
 		probe.canvas_cull_mask = 0
 		probe.mesh_lod_threshold = main_view.mesh_lod_threshold
-		probe.render_target_update_mode = SubViewport.UPDATE_ONCE
+		probe.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		add_child(probe)
 		var eye := Camera3D.new()
 		eye.projection = field_eye.projection
+		eye.keep_aspect = field_eye.keep_aspect
+		eye.cull_mask = field_eye.cull_mask
 		eye.near = field_eye.near
 		eye.far = field_eye.far
-		eye.size = 2.0 * field_eye.size
+		eye.size = field_eye.size
 		eye.h_offset = field_eye.h_offset
 		eye.v_offset = field_eye.v_offset
 		probe.add_child(eye)
 		eye.global_transform = field_eye.global_transform
 		eye.make_current()
-		await RenderingServer.frame_post_draw
+		# A wide view of the spawn does not submit the same lit materials
+		# as the close harvest and payment views. Warm those approaches
+		# independently without steering the player or the gameplay camera.
+		for at in _visibility_warm_origins(field_eye.global_position):
+			eye.global_position = at
+			probe.render_target_update_mode = SubViewport.UPDATE_ONCE
+			await RenderingServer.frame_post_draw
 		probe.queue_free()
+
+	func _visibility_warm_origins(spawn: Vector3) -> Array[Vector3]:
+		var offset: Vector3 = world.camera_follow_offset
+		var views: Array[Vector3] = [spawn, world.resource_tree.global_position + offset,
+			world.resource_rock.global_position + offset]
+		if world.camp_active:
+			var pad := _first_payment_view()
+			if pad: views.append(pad.global_position + offset)
+		return views
+
+	func _first_payment_view() -> Node3D:
+		var pad: Node3D = world.carry.receivers.get(world.next_project)
+		if is_instance_valid(pad) and pad.is_visible_in_tree(): return pad
+		# Earned campaign starts can have finished every starter offer.
+		for id: String in world.campaign_pending:
+			if not world.inventory.offer_open(id): continue
+			pad = world.carry.receivers.get(id)
+			if is_instance_valid(pad) and pad.is_visible_in_tree(): return pad
+		return null
 
 	func _queue_instance_samples() -> void:
 		var network = world.settlement_loop.conveyors.network
@@ -333,7 +362,7 @@ class Warmup extends Node3D:
 			var path: String = queue.pop_front()
 			return _show_loaded_art(path, ResourceLoader.load(path), camera)
 		if pending.is_empty():
-			if queue.is_empty(): return false
+			if queue.is_empty() or not background_load_allowed(): return false
 			var path: String = queue.pop_front()
 			var start := Time.get_ticks_usec()
 			var result := ResourceLoader.load_threaded_request(path, "", false)
@@ -352,6 +381,16 @@ class Warmup extends Node3D:
 		pending.pop_front()
 		ready_frame = -1
 		return _show_loaded_art(path, _get_requested_art(path), camera)
+
+	# Even a threaded request can publish texture data on a following
+	# physics frame. Finish any existing ticket and start optional loads
+	# when the camp is clear and no one is handing off a payment.
+	func background_load_allowed() -> bool:
+		if not is_instance_valid(world): return true
+		if world.hud_danger or world.showing_plot or world._transfer_in_flight(): return false
+		for enemy in world.enemies:
+			if enemy.raid_member and enemy.hp > 0: return false
+		return true
 
 	func _get_requested_art(path: String) -> Resource:
 		var start := Time.get_ticks_usec()

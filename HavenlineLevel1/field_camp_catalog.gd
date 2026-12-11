@@ -23,6 +23,13 @@ static func point(values: Array) -> Vector2:
 	return Vector2(float(values[0]), float(values[1]))
 
 
+static func conveyor_tender(id: String, level: int, extent: int) -> Vector2:
+	_init_data()
+	var tender: Dictionary = data.conveyor_tenders.get(id, {})
+	if tender.is_empty() or tender.level != level or tender.extent != extent: return Vector2.INF
+	return point(tender.xz)
+
+
 static func polygon(values: Array) -> PackedVector2Array:
 	var result := PackedVector2Array()
 	for value: Array in values:
@@ -125,6 +132,29 @@ static func counter_lane(layout: Dictionary = {}, at := Vector2.INF) -> Dictiona
 	var lane: Dictionary = data.lane
 	var alternate := counter_site(layout, at)
 	return lane.merged(alternate.lane, true) if not alternate.is_empty() else lane
+
+
+static func exterior_counter_service(level: int, at: Vector2) -> Dictionary:
+	var layout := plan(level)
+	var alternate := counter_site(layout, at)
+	var site: String = alternate.get("id", "")
+	for route: Dictionary in data.exterior_counter_service:
+		if level >= int(route.levels.front()) and level <= int(route.levels.back()) and route.get("slot", "") == site:
+			return route
+	return {}
+
+
+static func west_fence_at(layout: Dictionary, z: float) -> Vector2:
+	var fence := polygon(layout.fence)
+	var extent := bounds(fence)
+	var west := Vector2(extent.position.x - 1.0, z)
+	var east := Vector2(extent.end.x + 1.0, z)
+	var result := Vector2.INF
+	for i in fence.size():
+		var hit = Geometry2D.segment_intersects_segment(west, east, fence[i], fence[(i + 1) % fence.size()])
+		if hit is Vector2 and hit.x < result.x:
+			result = hit
+	return result
 
 
 static func lane_rect(layout: Dictionary = {}, at := Vector2.INF) -> Rect2:

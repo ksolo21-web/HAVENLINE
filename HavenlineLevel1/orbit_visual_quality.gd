@@ -28,6 +28,9 @@ const FIELD_SHADOW_MODE := DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 const FIELD_SHADOW_SPLIT_1 := .5
 ## Directional shadow max distance per preset (Ultra, High, Low), field and orbit trial.
 const SHADOW_MAX_DISTANCE := [36., 30., 22.]
+# At the field's orthographic distance, allow the imported index LODs to
+# replace subpixel detail sooner on Low while preserving the native render.
+const FIELD_LOW_LOD_THRESHOLD := 2.5
 
 func install(world: Node3D, hud: Control) -> void:
 	scene = world
@@ -97,7 +100,7 @@ func preset_name() -> String:
 func set_preset(next: Preset) -> void:
 	preset = next
 	ultra = preset == Preset.ULTRA
-	get_viewport().mesh_lod_threshold = [.5, 1.0, 1.5][preset]
+	get_viewport().mesh_lod_threshold = FIELD_LOW_LOD_THRESHOLD if field_presets and preset == Preset.LOW else [.5, 1.0, 1.5][preset]
 	for light: DirectionalLight3D in lights:
 		light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if preset == Preset.LOW else (FIELD_SHADOW_MODE if field_presets else shadow_modes[light])
 		if field_presets and preset != Preset.LOW: light.directional_shadow_split_1 = FIELD_SHADOW_SPLIT_1

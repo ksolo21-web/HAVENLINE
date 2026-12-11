@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from time import monotonic
 
 here = Path(__file__).resolve().parent
 project, cell = Path(sys.argv[1]).resolve(), sys.argv[2]
@@ -35,10 +36,12 @@ with TemporaryDirectory(prefix="havenline-l1-v3-four-screen-") as private:
             "--path", str(project), "--script", "res://four_screen_probe/probe.gd", "--",
             "--l1-disposable-profile="+private, "--screen="+cell, "--output="+str(out)]
     with (out / "engine.log").open("w") as log:
+        started = monotonic()
         code = subprocess.run(args,cwd=profile,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=480).returncode
+    seconds = round(monotonic() - started, 2)
     errors = any(line.startswith(("ERROR:", "SCRIPT ERROR:")) for line in (out/"engine.log").read_text().splitlines())
     if not (out/"layout.json").exists():
         sys.exit(f"{cell} produced no layout.json (engine exit {code}). See engine.log.")
     report = json.loads((out/"layout.json").read_text())
-    print(cell, report["checks"], "assertion failures", len(report["failures"]))
+    print(cell, report["checks"], "assertion failures", len(report["failures"]), "seconds", seconds)
     sys.exit(int(bool(code or errors or not all(report["checks"].values()))))

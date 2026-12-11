@@ -175,7 +175,9 @@ func purchase(id: String, should_finish := true) -> void:
  var reached:bool
  if id in field.Progress.MACHINES.values():
   reached=await walk_machine_plot(id)
- elif id == "expansion_2" and field.field_env.is_inside_camp(point_for(id)):
+ elif id in ["expansion_2", "storage_stone", "storage_meat"] and field.field_env.is_inside_camp(point_for(id)):
+  # The separate west tender needs a route around the storehouse shell.
+  # Keep the same physical capsule and 360-tick walk budget.
   var goal := point_for(id)
   reached=await walk_capsule_legs(goal, capsule_path(goal))
  elif id == "orbit_upgrade":
@@ -227,7 +229,8 @@ func fresh_partial() -> void:
  for i in 64: await physics_frame
  verify("House loading leaves its upgrade balances available", inv.stored.wood==5 and inv.stored.meat==3 and inv.carried.stone==2 and inv.paid.storage_stone=={"wood":0,"stone":0})
  await touch_plot(field.depot.APRON+Vector3(0,0,-.16),.20)
- await touch_plot(upgrade_departure())
+ var departure := upgrade_departure()
+ await walk_capsule_legs(departure, capsule_path(departure))
  await purchase("storage_stone",false)
  verify("Partial payment correctly combines stored timber with carried stone",inv.paid.storage_stone=={"wood":5,"stone":2} and inv.stored.wood==0 and inv.carried.stone==0 and inv.stored.meat==3)
  verify_marker("storage_stone")

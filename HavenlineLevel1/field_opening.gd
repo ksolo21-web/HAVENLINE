@@ -127,6 +127,7 @@ var camp_active: = false
 var reveal_countdown: = -1.0
 var boot_warmup: FieldArt.Warmup
 var hud_refresh_pending := false
+var field_refresh_pending := false
 var hud_danger := false
 var flash: ColorRect
 var player_wardrobe = preload("res://field_player_wardrobe.gd").new()
@@ -271,6 +272,7 @@ static func capture_run_requires_save(args: PackedStringArray, write_movie_path:
 	return CAPTURE_FLAG in args or not write_movie_path.is_empty()
 
 func _ready() -> void :
+	inventory.l2_tender_presented = _l2_tender_presented
 	gait_motor.slide_body = _slide_field_actor
 	graphics.field_presets = true
 	super ()
@@ -1139,7 +1141,9 @@ func toggle_nearest_gate() -> void :
 	pass
 
 func _process(_dt: float) -> void:
-	if hud_refresh_pending and not closing:
+	if closing: return
+	if field_refresh_pending: _refresh_field()
+	if hud_refresh_pending:
 		hud_refresh_pending = false
 		_refresh_hud_field(hud_danger)
 
@@ -1151,6 +1155,7 @@ func _physics_process(dt: float) -> void :
 			campaign_art_waiting.erase(id)
 			campaign_pieces.erase(id)
 			_present_paid_project(id)
+		_publish_l2_tender()
 	character_motion.clear_pose()
 	fuel_salvage.clear_pose()
 	gait_motor.clear_hit_pose(hero_model)
@@ -1432,7 +1437,12 @@ func _inventory_changed() -> void :
 			save_scheduler.request()
 			if not is_physics_processing():
 				flush_saves()
-	_refresh_field()
+	# Parcel landings may arrive together. Render one field refresh with
+	# their latest balances, while purchases still install synchronously.
+	if is_physics_processing():
+		field_refresh_pending = true
+	else:
+		_refresh_field()
 
 func _apply_crowd_ranges() -> void :
 	for group: Array in [rocks, trees]:
@@ -1451,7 +1461,9 @@ func _capture_save() -> Dictionary:
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
 		if pending_rewards is Dictionary and not pending_rewards.is_empty(): inventory.world_state[pending_key] = pending_rewards
-	var state := inventory.snapshot().duplicate(true)
+	# snapshot() already owns its dictionaries and arrays. Copying the
+	# entire receipt history again here delays the landing physics frame.
+	var state := inventory.snapshot()
 	if settlement_loop and settlement_loop.completion.save_level > 0:
 		var ordinal: int = settlement_loop.completion.save_level
 		state.settlement = settlement_loop.next_journal(ordinal)
@@ -1707,8 +1719,8 @@ func _clear_paid_machine_site() -> void :
 		return
 
 func _sync_play_camera() -> void:
-	trial_camera.play_span = CampCatalog.play_span(field_env.camp_plan()) if camp_active else trial_camera.NORMAL_SPAN
-	trial_camera.set_ratio(camera, trial_camera.zoom_ratio)
+	var span: float = CampCatalog.play_span(field_env.camp_plan()) if camp_active else trial_camera.NORMAL_SPAN
+	trial_camera.set_play_span(camera, span)
 
 func _sync_camp_plan(animate: bool) -> void:
 	if not camp_layout: return
@@ -1828,6 +1840,8 @@ func _sync_shore_dressing() -> void:
 
 func _sync_core_pads(layout_level := 0) -> void:
 	if not camp_layout: return
+	if settlement_loop and settlement_loop.works:
+		settlement_loop.works.place_rescue_pad()
 	var pad_level := layout_level if layout_level > 0 else campaign_layout_level
 	for id: String in [Progress.FIRST, Progress.SECOND, Progress.AXES] + Progress.ADDITIONAL_AXES:
 		var mark: Node3D = offer_floors.get(id)
@@ -1838,8 +1852,9 @@ func _sync_core_pads(layout_level := 0) -> void:
 		if inventory.campaign and id not in [Progress.FIRST, Progress.SECOND]:
 			# Shelf-funded upgrades need a clear path from the storehouse.
 			preferred = CampCatalog.point(CampCatalog.data.orbit_upgrade_xz)
-		var at := _campaign_payment_position(preferred)
+		var at := _campaign_payment_position(mark, preferred)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		mark.set_deck_yaw(0.0)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
 	for id in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:
@@ -1858,19 +1873,31 @@ func _sync_core_pads(layout_level := 0) -> void:
 		if id == "saw_bench" and pad_level < 7:
 			# Use the walk gap by the storehouse, clear of the south palisade.
 			approach = Vector2(-size.x * 0.5 - 0.75, 0.30)
+		elif id == "quarry_drill" and field_env.camp_layout_level == 2:
+			# Expose the east payment edge between the new drill and the wall.
+			approach.x = .75
 		var at := CampCatalog.point(slot.xz) + approach
-		at = _campaign_payment_position(at)
+		if id == "watchtower" and inventory.campaign and field_env.camp_layout_level == 1:
+			var clear_at: Vector2 = camp_layout.payment_pad_position(mark, at, camp_layout.obstacles())
+			at = clear_at if clear_at.is_finite() else _campaign_payment_position(mark, at)
+		else:
+			at = _campaign_payment_position(mark, at)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		mark.set_deck_yaw(0.0)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
 
-func _campaign_payment_position(at: Vector2) -> Vector2:
+func _campaign_payment_position(mark: Node3D, at: Vector2) -> Vector2:
+	if inventory.campaign and field_env.camp_layout_level <= Progress.WORLD_ONE_PLAYABLE_LEVELS:
+		var inside: Vector2 = camp_layout.payment_pad_position(mark, at)
+		if inside.is_finite(): return inside
 	if camp_layout.inside(at): return at
 	var edge := CampCatalog.nearest_edge(field_env.camp_fence, at)
 	# Keep the player and a carried parcel clear of the wall during a payment.
 	return edge + edge.direction_to(at) * 1.25 if edge.distance_to(at) < 1.25 else at
 
 func _refresh_field() -> void :
+	field_refresh_pending = false
 	if field_ready and not showing_plot and CampCatalog.extent_level(inventory) != field_env.camp_layout_level:
 		_request_plot_extent()
 	if field_ready and not campaign_pending.is_empty() and campaign_layout_level != int(inventory.settlement.level):
@@ -1878,7 +1905,6 @@ func _refresh_field() -> void :
 	if pending_plot_extent > 0 or showing_plot: return
 	if processors: processors.refresh_ownership()
 	if lakeshore: lakeshore.refresh_ownership()
-	next_project = Progress.next_build(inventory)
 	depot.refresh(camp_active)
 	field_env.set_payment(inventory.remaining(HEARTH_OFFER))
 	field_env.upgrade_anchor.hide()
@@ -1890,8 +1916,11 @@ func _refresh_field() -> void :
 			chosen = opening_hud.camp_dock.tracking == id or inventory.paid[id].values().any( func(value): return value > 0)
 		offer_floors[id].set_due(inventory, id, camp_active and chosen and inventory.offer_open(id))
 		if id in campaign_pending and inventory.complete(id): _present_paid_project(id)
+	_publish_l2_tender()
+	next_project = Progress.next_build(inventory)
 	last_notice = ""
 	_sync_reach_footprints()
+	hud_refresh_pending = false
 	_refresh_hud_field(current_music == "threat")
 
 ## Warden issue 3 (0.10.8): a built machine's plot accepts payment/deposits
@@ -2024,25 +2053,76 @@ func _rebuild_campaign_pads() -> void:
 		settlement_loop.completion.layout_changed()
 
 func campaign_stage(ordinal: int) -> Dictionary:
-	var stage := {"ordinal": ordinal, "root": Node3D.new(), "ids": [], "marks": {}, "pieces": {}, "waiting": {}, "assets": {}}
+	var stage := {"ordinal": ordinal, "root": Node3D.new(), "ids": [], "marks": {}, "pieces": {}, "waiting": {}, "assets": {},
+		"reserved": []}
 	stage.root.name = "PreparedCampaign"
 	stage.root.hide()
 	field_env.add_child(stage.root)
 	if ordinal < 2 or camp_layout == null: return stage
+	stage.reserved = camp_layout.campaign_pad_reservations()
 	var projects: Dictionary = CampCatalog.plan(ordinal).projects
 	for id: String in campaign_pending:
 		if projects.has(Progress.Levels.offer_definition(id).id) and inventory.costs.has(id) and Progress.Levels.offer_available(id, ordinal):
 			stage.ids.append(id)
 	return stage
 
-func _stage_campaign_pad(stage: Dictionary, id: String) -> bool:
+func _l2_wing_presented(pieces: Dictionary, marks: Dictionary) -> bool:
+	if field_env.camp_layout_level < 2 or showing_plot or pending_plot_extent > 0: return false
+	var east_wing: String = CampCatalog.PLOT_RECEIPTS[2]
+	var completed: Node3D = pieces.get(east_wing)
+	return is_instance_valid(completed) and completed != marks.get(east_wing)
+
+func _l2_tender_presented() -> bool:
+	return offer_floors.has(Inventory.L2_SECOND_TENDER)
+
+func _publish_l2_tender() -> void:
+	var id := Inventory.L2_SECOND_TENDER
+	if campaign_layout_level != 2 or _l2_tender_presented() or not _l2_wing_presented(campaign_pieces, offer_floors): return
+	var stage := campaign_stage(2)
+	# Reserve the actual open pad decks as well as the service and structure
+	# footprints when installing this additional tender into a live camp.
+	for other: String in offer_floors:
+		if other not in campaign_pending or not inventory.offer_open(other): continue
+		var mark: Node3D = offer_floors[other]
+		var occupied: Rect2 = camp_layout.payment_pad_bounds(mark)
+		occupied.position += camp_layout.xz(mark.global_position)
+		stage.reserved.append(occupied)
+	_stage_campaign_pad(stage, id, true)
+	if stage.marks.has(id):
+		_publish_campaign_pad(stage, id)
+		campaign_art_waiting.merge(stage.waiting, true)
+	stage.root.queue_free()
+
+func _stage_campaign_pad(stage: Dictionary, id: String, live := false) -> bool:
+	if id == Inventory.L2_SECOND_TENDER and not live and not _l2_wing_presented(stage.pieces, stage.marks):
+		return true
 	var mark := OfferFloor.new()
 	stage.root.add_child(mark)
 	var row := Progress.Levels.offer_definition(id)
 	mark.install_custom(field_env, id, Vector3.ZERO, row.title, row.bill.keys())
 	var offer: Dictionary = CampCatalog.plan(stage.ordinal).projects[row.id]
 	var at := CampCatalog.point(offer.xz)
-	if not inventory.complete(id): at = _campaign_payment_position(at)
+	if not inventory.complete(id):
+		if field_env.camp_layout_level < stage.ordinal:
+			at = CampCatalog.point(offer.get("tender_before_expansion_xz", offer.xz))
+		if stage.ordinal <= Progress.WORLD_ONE_PLAYABLE_LEVELS:
+			var with_clearance := Vector2.INF
+			if id == Inventory.L2_SECOND_TENDER:
+				var tender: Vector3 = camp_layout.fit_l2_tender(mark, at, stage.reserved)
+				if tender.is_finite():
+					with_clearance = Vector2(tender.x, tender.z)
+					mark.set_deck_yaw(tender.y)
+			else:
+				with_clearance = camp_layout.payment_pad_position(mark, at, stage.reserved)
+			if with_clearance.is_finite():
+				at = with_clearance
+			else:
+				at = _campaign_payment_position(mark, at)
+			var occupied: Rect2 = camp_layout.payment_pad_bounds(mark)
+			occupied.position += at
+			stage.reserved.append(occupied)
+		else:
+			at = _campaign_payment_position(mark, at)
 	mark.position = Vector3(at.x, 0.0, at.y)
 	mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 	if inventory.complete(id) and not showing_plot and pending_plot_extent == 0:
@@ -2063,20 +2143,31 @@ func publish_campaign_stage(stage: Dictionary) -> void:
 		old.queue_free()
 	_sync_core_pads()
 	for id: String in stage.marks:
-		var mark: Node3D = stage.marks[id]
-		mark.reparent(field_env, false)
-		offer_floors[id] = mark
-		carry.define_receiver(id, mark)
-		mark.set_due(inventory, id, inventory.offer_open(id))
-		if stage.pieces.has(id):
-			campaign_pieces[id] = stage.pieces[id]
-			mark.show()
+		_publish_campaign_pad(stage, id)
 	stage.root.queue_free()
+
+func _publish_campaign_pad(stage: Dictionary, id: String) -> void:
+	var mark: Node3D = stage.marks[id]
+	mark.reparent(field_env, false)
+	offer_floors[id] = mark
+	carry.define_receiver(id, mark)
+	mark.set_due(inventory, id, inventory.offer_open(id))
+	if stage.pieces.has(id):
+		campaign_pieces[id] = stage.pieces[id]
+		mark.show()
 
 func _present_paid_project(id: String, prepared := {}) -> void:
 	var mark: Node3D = offer_floors[id]
 	mark.show()
 	if campaign_pieces.has(id): return
+	var projects: Dictionary = CampCatalog.plan(campaign_layout_level).projects
+	var authored: Dictionary = projects.get(Progress.Levels.offer_definition(id).id, {})
+	if not authored.is_empty():
+		var at := CampCatalog.point(authored.xz)
+		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
+		mark.set_deck_yaw(0.0)
+		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
+		Reach.forget(mark)
 	campaign_pieces[id] = _make_campaign_piece(id, mark, campaign_art_waiting, prepared)
 
 func _make_campaign_piece(id: String, mark: Node3D, waiting: Dictionary, prepared: Dictionary) -> Node3D:

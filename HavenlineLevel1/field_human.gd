@@ -81,9 +81,10 @@ func travel_pose(phase: float, pace: float, loaded: bool) -> void:
 	var stride := cos(u)
 	var run := smoothstep(.85,5.8,pace)
 	var power := smoothstep(0.,.8,pace)
-	var forward := (lerpf(.05,.16,run) + (.075 if loaded else 0.)) * power
+	var forward := (lerpf(.008,.016,run) + (.005 if loaded else 0.)) * power
 	_bend("Pelvis",forward*.4,-.105*stride*power,.017*sin(u)*power)
 	_bend("Chest",forward,.15*stride*power,-.025*sin(u)*power)
+	_keep_chest_above_hips()
 	_bend("Head",-forward*.57,-.055*stride*power)
 	for side in ["L","R"]:
 		var sign_x := 1. if side == "L" else -1.
@@ -141,6 +142,14 @@ func change_harvesting_grip(mining: bool, drawing: bool, amount: float) -> void:
 	var grip_pose := ToolStaging.at(stage, mining, drawing)
 	var tool_transform: Transform3D = grip_pose[0]
 	tool_transform.origin *= WORK_SPACE_SCALE
+	if not mining and work_strike_point.is_finite():
+		# Keep the drawn axe behind the trunk face until the strike starts.
+		var bark := to_local(work_strike_point).slide(Vector3.UP)
+		var direction := bark.normalized()
+		var edge := -INF
+		for vertex: Vector3 in ToolContacts.AXE:
+			edge = maxf(edge, (tool_transform * vertex).dot(direction))
+		tool_transform.origin -= direction * maxf(0.0, edge - bark.length() + .06)
 	var gear_axis := tool_transform.basis.orthonormalized()
 	var turn: Vector3 = grip_pose[2]
 	var anchor: Vector3 = grip_pose[1]
@@ -192,7 +201,8 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 	if mode == "receive":
 		var reach := sin(clampf(phase,0.,1.)*PI)
 		skeleton.position = Vector3.ZERO
-		_bend("Chest",.095*reach)
+		_bend("Chest",0.0 if identity.begins_with("cust_") else .0175*reach)
+		_keep_chest_above_hips()
 		_bend("Head",.165*reach)
 		for side in ["L","R"]:
 			var sign_x := 1. if side == "L" else -1.
@@ -205,8 +215,10 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 	var sway := cos(angle) if moving else 0.
 	var lift := .018*(1.-cos(angle*2.)) if moving else .006*sin(angle)
 	skeleton.position = Vector3(.013*sway,lift,0)
+	var guest := identity.begins_with("cust_")
 	_bend("Pelvis",.012,-.095*stride,.025*sway)
-	_bend("Chest",.025+.013*cos(angle),.16*stride,-.035*sway)
+	_bend("Chest",0.0 if guest else .010+.008*cos(angle),.16*stride,-.035*sway)
+	_keep_chest_above_hips()
 	_bend("Head",-.02,-.055*stride,.018*sway)
 	for side in ["L","R"]:
 		var sign_x := 1. if side == "L" else -1.
@@ -253,6 +265,27 @@ func _hold_bundle() -> void:
 		skeleton.set_bone_global_pose(arm,Transform3D(arm_basis,shoulder))
 		skeleton.set_bone_global_pose(forearm,Transform3D(fore_basis,elbow))
 		skeleton.set_bone_global_pose(hand,Transform3D(fore_basis,palm))
+
+func _keep_chest_above_hips() -> void:
+	if not is_inside_tree(): return
+	var hips: int = bones.get("Pelvis", -1)
+	var chest: int = bones.get("Chest", -1)
+	if hips < 0 or chest < 0: return
+	# The imported bodies have different rest offsets along the torso. Align
+	# the chest pivot while preserving its authored shoulder rotations and
+	# the leg chain driven by the pelvis.
+	var pelvis_axes := skeleton.global_basis * Basis(skeleton.get_bone_pose_rotation(hips))
+	var direction := pelvis_axes * skeleton.get_bone_rest(chest).origin
+	var up := maxf(0.001, direction.y)
+	var span := up * tan(deg_to_rad(1.95))
+	var forward := global_basis.z.slide(Vector3.UP).normalized()
+	var right := Vector3.UP.cross(forward)
+	var pivot := Vector3.UP * up
+	pivot += forward * clampf(direction.dot(forward), -span, span)
+	pivot += right * clampf(direction.dot(right), -span, span)
+	var offset := pelvis_axes.inverse() * pivot
+	if not skeleton.get_bone_pose_position(chest).is_equal_approx(offset):
+		skeleton.set_bone_pose_position(chest, offset)
 
 func blade_points() -> PackedVector3Array:
 	var result := PackedVector3Array()

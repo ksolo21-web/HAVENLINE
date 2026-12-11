@@ -122,6 +122,8 @@ var shown_hp: = -1
 var hp_capacity: = -1
 var nearby_threat: = false
 var objective_message: = ""
+var objective_offer := ""
+var objective_home := Rect2()
 var counter_camera_focus := false
 var counter_objective_relocated := false
 var shown_balances: Array[int] = []
@@ -845,6 +847,7 @@ func set_tutorial_prompt(message: String, announce: bool) -> void:
 	reflow()
 
 func field_status(counts: Dictionary, message: String, activity := "", offer := "") -> void :
+	objective_offer = offer
 	var changed: = false
 	for kind: String in numbers:
 		var amount: Label = numbers[kind]
@@ -1118,34 +1121,11 @@ func reflow() -> void :
 		var upgrade: float = ticket.text_width("Next · " + ticket.next_upgrade, 19) if not ticket.next_upgrade.is_empty() else 0.0
 		var minimum_width: float = ticket.art_width() + ticket.PAD * 2.0 + maxf(header + 5.0, upgrade)
 		card_width = minf(card_width, maxf(300.0, minimum_width))
-	var card_height: = ticket.content_height(card_width)
-	if ticket.fallback:
-		prompt.size = Vector2(card_width - 30.0, 0)
-		prompt.size.y = prompt.get_minimum_size().y
-		card_height = maxf(48.0, prompt.size.y + 20.0)
-	if payment_track.visible: card_height += 6.0
-	var notice_offset: = 31.0 if nearby_threat or damage_text.visible else 0.0
-	var objective_y: = top.y + 89.0 + extra_height + notice_offset
-	var base_height: = card_height
-	card_height += 27.0
-	objective_y = maxf(objective_y, resource_end + 6.0)
-	var regular_height := card_height
-	if tutorial_prompt.visible:
-		var skip_width := maxf(tutorial_skip.get_minimum_size().x, min_touch_canvas())
-		var line_width := maxf(1.0, card_width - skip_width - 31.0)
-		tutorial_prompt.size = Vector2(line_width, 0)
-		var row_height := maxf(tutorial_prompt.get_minimum_size().y + 6.0, min_touch_canvas())
-		tutorial_prompt.position = Vector2(19.0, card_height + 4.0)
-		tutorial_prompt.size.y = row_height
-		tutorial_skip.position = Vector2(card_width - skip_width, card_height + 4.0)
-		tutorial_skip.size = Vector2(skip_width, row_height)
-		card_height += row_height + 9.0
-	if objective_activity.visible:
-		objective_activity.position = Vector2(19.0, card_height)
-		objective_activity.size = Vector2(card_width - 31.0, objective_activity.get_minimum_size().y)
-		card_height += objective_activity.size.y + 6.0
-	objective.size = Vector2(card_width + 10.0, card_height)
-	objective.position = Vector2(top.x, objective_y)
+	var notice_offset := 31.0 if nearby_threat or damage_text.visible else 0.0
+	var objective_y := maxf(top.y + 89.0 + extra_height + notice_offset, resource_end + 6.0)
+	_layout_objective_card(card_width)
+	_move_objective(Vector2(top.x, objective_y))
+	objective_home = objective.get_rect()
 	counter_objective_relocated = false
 	if park_counter:
 		# Park the full ticket just inboard of the movement stick while
@@ -1160,18 +1140,9 @@ func reflow() -> void :
 			pane = hud_pane(dock_pane_rect, true)
 			corner.x = pane.end.x - objective.size.x
 		if corner.y >= objective_y and pane.encloses(Rect2(corner, objective.size)):
-			objective.position = corner
+			_move_objective(corner)
+			objective_home = objective.get_rect()
 			counter_objective_relocated = true
-	objective_caption.position = Vector2(18, 5)
-	objective_caption.size = Vector2(card_width - 28, 23)
-	accent.position = Vector2(5, 9)
-	accent.size = Vector2(4, card_height - 18.0)
-	ticket.position = Vector2(7, 25)
-	ticket.size = Vector2(card_width, base_height - (6.0 if payment_track.visible else 0.0))
-	ticket.queue_redraw()
-	prompt.position = objective.position + Vector2(19.0, 30.0)
-	payment_track.position = objective.position + Vector2(15.0, regular_height - 8.0)
-	payment_track.size = Vector2(card_width - 24.0, 4.0)
 	gate.position = Vector2(top.x, objective_y + objective.size.y + 56.0)
 	gate.size = Vector2(200, 54)
 	tree.position = gate.position + Vector2(0, 60)
@@ -1182,6 +1153,126 @@ func reflow() -> void :
 	if is_instance_valid(camp_dock): camp_dock.reflow()
 	else: _place_event_caption()
 	layout_finished.emit()
+
+func _move_objective(at: Vector2) -> void:
+	var translation := at - objective.position
+	objective.position = at
+	prompt.position += translation
+	payment_track.position += translation
+
+func _card_dimensions(width: float, compact: bool) -> Dictionary:
+	var content: float = ticket.content_height(width)
+	if ticket.fallback:
+		prompt.size.x = width - 30.0
+		content = maxf(48.0, prompt.get_minimum_size().y + 20.0)
+	var skip_width := maxf(tutorial_skip.get_minimum_size().x, min_touch_canvas()) if tutorial_prompt.visible else 0.0
+	var top := maxf(27.0, min_touch_canvas() + 6.0) if compact else 27.0
+	var ticket_bottom := top + content + (6.0 if payment_track.visible else 0.0)
+	var body_height := 0.0
+	if tutorial_prompt.visible:
+		tutorial_prompt.size.x = width - 31.0 - (0.0 if compact else skip_width)
+		body_height = maxf(tutorial_prompt.get_minimum_size().y + 6.0, 0.0 if compact else min_touch_canvas()) + 9.0
+	var activity_height := objective_activity.get_minimum_size().y + 6.0 if objective_activity.visible else 0.0
+	return {"top": top, "content": content, "ticket_bottom": ticket_bottom, "skip_width": skip_width,
+		"body_height": body_height, "height": ticket_bottom + body_height + activity_height}
+
+func _layout_objective_card(width: float, compact := false) -> void:
+	var card := _card_dimensions(width, compact)
+	objective.size = Vector2(width + 10.0, card.height)
+	objective_caption.position = Vector2(18, 5)
+	objective_caption.size = Vector2(width - 28.0 - (card.skip_width if compact else 0.0), 23)
+	ticket.position = Vector2(7, card.top - 2.0)
+	ticket.size = Vector2(width, card.content)
+	ticket.queue_redraw()
+	prompt.position = objective.position + Vector2(19.0, card.top + 3.0)
+	if ticket.fallback: prompt.size.y = prompt.get_minimum_size().y
+	payment_track.position = objective.position + Vector2(15.0, card.ticket_bottom - 8.0)
+	payment_track.size = Vector2(width - 24.0, 4.0)
+	if tutorial_prompt.visible:
+		tutorial_prompt.position = Vector2(19.0, card.ticket_bottom + 4.0)
+		tutorial_prompt.size.y = card.body_height - 9.0
+		tutorial_skip.position = Vector2(width - card.skip_width, 4.0 if compact else card.ticket_bottom + 4.0)
+		tutorial_skip.size = Vector2(card.skip_width, min_touch_canvas())
+	if objective_activity.visible:
+		objective_activity.position = Vector2(19.0, card.ticket_bottom + card.body_height)
+		objective_activity.size = Vector2(width - 31.0, objective_activity.get_minimum_size().y)
+	accent.position = Vector2(5, 9)
+	accent.size = Vector2(4, card.height - 18.0)
+
+# Subtract the projected models and HUD controls from the safe canvas. Keep
+# rectangular pockets so the same text can wrap to the space available.
+static func _card_pockets(safe: Rect2, blocked: Array[Rect2], minimum: Vector2) -> Array[Rect2]:
+	var pockets: Array[Rect2] = [safe]
+	for obstacle in blocked:
+		var next: Array[Rect2] = []
+		for area in pockets:
+			var hit := area.intersection(obstacle)
+			if not hit.has_area():
+				next.append(area)
+				continue
+			for remainder: Rect2 in [
+				Rect2(area.position, Vector2(hit.position.x - area.position.x, area.size.y)),
+				Rect2(Vector2(hit.end.x, area.position.y), Vector2(area.end.x - hit.end.x, area.size.y)),
+				Rect2(area.position, Vector2(area.size.x, hit.position.y - area.position.y)),
+				Rect2(Vector2(area.position.x, hit.end.y), Vector2(area.size.x, area.end.y - hit.end.y))
+			]:
+				if remainder.size.x >= minimum.x and remainder.size.y >= minimum.y: next.append(remainder)
+		pockets = []
+		for area in next:
+			if pockets.any(func(other: Rect2): return other.encloses(area)): continue
+			pockets = pockets.filter(func(other: Rect2): return not area.encloses(other))
+			pockets.append(area)
+	return pockets
+
+func place_tutorial_card(subjects: Array[Rect2]) -> bool:
+	if not tutorial_prompt.visible or counter_objective_relocated or not objective.visible or not camp_dock.tab.is_empty(): return true
+	var safe := _safe_rect()
+	var reserved: Array[Rect2] = [counts_area.grow(4.0), plate.get_global_rect().grow(4.0), _fold_band()]
+	for control: Control in [camp_dock.nav, camp_dock.build, event_caption,
+			level_complete_panel, level_continue, level_continue_offline, get_node_or_null("HomeCompass"), quality]:
+		if is_instance_valid(control) and control.is_visible_in_tree():
+			reserved.append(control.get_global_rect().grow(4.0))
+	if thumbstick.is_visible_in_tree():
+		var radius: float = thumbstick.EDGE_MARGIN * thumbstick.scale.x
+		reserved.append(Rect2(thumbstick.global_position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0))
+	for subject in subjects: reserved.append(subject.grow(3.0))
+	var current := objective.get_rect()
+	if safe.encloses(current) and not reserved.any(func(box: Rect2): return current.intersects(box)): return true
+
+	var skip_width := maxf(tutorial_skip.get_minimum_size().x, min_touch_canvas())
+	var caption_width := objective_caption.get_minimum_size().x + 32.0
+	var heading_width: float = ticket.art_width() + ticket.text_width(ticket.heading, ticket.CAPTION_SIZE) + 2.0 * ticket.PAD
+	var minimum_width := maxf(maxf(180.0, caption_width), 0.0 if ticket.fallback else heading_width)
+	var best := Vector2.INF
+	var best_width := 0.0
+	var compact := false
+	var score := INF
+	var measured := {}
+	for space in _card_pockets(safe, reserved, Vector2(minimum_width + 10.0, 75.0)):
+		var width := minf(objective_home.size.x - 10.0, floorf(space.size.x - 10.0))
+		for use_header: bool in [false, true]:
+			if use_header and width < caption_width + skip_width: continue
+			var key := Vector2(width, float(use_header))
+			if not measured.has(key): measured[key] = _card_dimensions(width, use_header).height
+			var size := Vector2(width + 10.0, measured[key])
+			if size.y > space.size.y: continue
+			var at := objective_home.position.clamp(space.position, space.end - size)
+			var movement := at.distance_squared_to(objective_home.position)
+			if movement >= score: continue
+			best = at
+			best_width = width
+			compact = use_header
+			score = movement
+	if best.is_finite():
+		_layout_objective_card(best_width, compact)
+		_move_objective(best)
+		return true
+	else:
+		# Measuring alternate wraps updates the label's Control width.
+		# Restore its current dimensions when the view has no open pocket.
+		var current_compact := tutorial_skip.position.y == 4.0
+		_layout_objective_card(current.size.x - 10.0, current_compact)
+		return false
 
 func _save_banner_bounds() -> Rect2:
 	return hud_pane(_safe_rect(), true)

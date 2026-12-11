@@ -6,9 +6,18 @@ import unittest
 from unittest.mock import patch
 
 from android import asset_delivery as pad
+from android.measure_asset_delivery import release_permissions
 
 
 class AssetDeliveryTests(unittest.TestCase):
+    def test_release_manifest_rejects_internet_permission(self):
+        manifest = '<manifest xmlns:android="http://schemas.android.com/apk/res/android">{}</manifest>'
+        vibration = '<uses-permission android:name="android.permission.VIBRATE"/>'
+        self.assertEqual(release_permissions(manifest.format(vibration)), ["android.permission.VIBRATE"])
+        internet = '<uses-permission-sdk-23 android:name="android.permission.INTERNET"/>'
+        with self.assertRaisesRegex(ValueError, "requests INTERNET"):
+            release_permissions(manifest.format(vibration + internet))
+
     def test_production_aliases_match_the_audited_imports(self):
         expected = {
             "straight_Meshy_straight.jpg": (("corner_Meshy_straight.jpg",),

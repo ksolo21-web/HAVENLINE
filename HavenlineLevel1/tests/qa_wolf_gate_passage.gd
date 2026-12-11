@@ -1,10 +1,12 @@
 extends "res://tests/qa_gate_corner_controls.gd"
 
 const TEST := "res://tests/qa_wolf_gate_passage.gd"
+const Progress := preload("res://field_progression.gd")
 var checks := {}
 var witnessed_bites := 0
 var previously_healthy := 0
 var bite_cost := 0
+var expect_early_kill := false
 
 func _initialize() -> void:
 	if not Profile.isolated(self, TEST):
@@ -23,13 +25,25 @@ func run() -> void:
 		pay(id)
 	for tick in 6:
 		await physics_frame
-	var want_east := OS.get_environment("HAVENLINE_THREAT_GATE") != "south"
+	var want_east := expect_early_kill or OS.get_environment("HAVENLINE_THREAT_GATE") != "south"
 	if want_east:
 		var ready := await start_level_eleven(1)
 		if not ready:
 			push_error("Wolf gate fixture needs the commissioned East gate")
 			quit(1)
 			return
+		# The earned L10 fixture has seven axes. The approved damage ladder
+		# lets two of its 4-damage hits kill this 8 HP hunter before a bite.
+		# Keep the pursuit fixture live with the preceding paid rung.
+		if expect_early_kill:
+			checks["the runner uses the seven-axe loadout"] = field.inventory.equipped_axes() == 7
+		else:
+			var upgrade: String = Progress.ADDITIONAL_AXES[1]
+			for kind: String in field.inventory.paid[upgrade]:
+				field.inventory.paid[upgrade][kind] = 0
+			field.inventory.build_order.erase(upgrade)
+			field.character_kit.set_count(field.inventory.equipped_axes())
+			checks["the runner uses the five-axe loadout"] = field.inventory.equipped_axes() == 5
 	var gate = field.gates[1 if want_east else 0]
 	# The square alpha footprint now needs its corners clear. At 2.10 m
 	# encounter restore silently discarded the alpha, leaving a regular wolf.
@@ -122,14 +136,19 @@ func run() -> void:
 			exited_well = true
 			ticks_to_far = tick+1
 			exception_at_exit = is_instance_valid(hunter) and field.actor.get_collision_exceptions().has(hunter.body)
+		if expect_early_kill and (not is_instance_valid(hunter) or hunter.hp <= 0):
+			break
 		if exited_well and witnessed_bites and field.player_hp < field.MAX_HP:
 			break
 	steer(Vector2.ZERO)
-	checks["runner passes the parked live torso into the field"] = yielded and exited_well and ticks_to_far < 95
-	checks["open gateway stays traversable at run speed"] = max_still < 12 and peak_step < .24 and nearest < 2.35
-	checks["runner and wolf respect solid fence and safe camp"] = healthy_in_camp and not hunter_crossed_fence and solid_crossings == 0
-	checks["open-field torso regains normal collision"] = exited_well and not exception_at_exit
-	checks["same live hunter can pursue and damage the runner"] = witnessed_bites > 0 and bite_cost >= preload("res://field_enemy.gd").BOSS_BITE_DAMAGE and hp_at_first_bite < field.MAX_HP and not field.field_env.is_inside_camp(bite_position)
+	if expect_early_kill:
+		checks["seven paid axes kill the same live alpha before its first bite"] = witnessed_bites == 0 and (not is_instance_valid(hunter) or hunter.hp <= 0)
+	else:
+		checks["runner passes the parked live torso into the field"] = yielded and exited_well and ticks_to_far < 95
+		checks["open gateway stays traversable at run speed"] = max_still < 12 and peak_step < .24 and nearest < 2.35
+		checks["runner and wolf respect solid fence and safe camp"] = healthy_in_camp and not hunter_crossed_fence and solid_crossings == 0
+		checks["open-field torso regains normal collision"] = exited_well and not exception_at_exit
+		checks["same live hunter can pursue and damage the runner"] = witnessed_bites > 0 and bite_cost >= preload("res://field_enemy.gd").BOSS_BITE_DAMAGE and hp_at_first_bite < field.MAX_HP and not field.field_env.is_inside_camp(bite_position)
 	print("LIVE_GATE_HUNTER ",JSON.stringify({"gate":gate.gate_id,"checks":checks,"metrics":{"ticks_to_5_2m":ticks_to_far,"maximum_still_ticks":max_still,"maximum_step_m":peak_step,"nearest_m":nearest,"solid_crossings":solid_crossings,"wolf_bites":witnessed_bites,"hp_lost_to_this_wolf":bite_cost,"hp_after_first_bite":hp_at_first_bite,"max_hp":field.MAX_HP,"wolves":field.enemies.size()}}))
 	field.set_physics_process(false)
 	field.carry.set_physics_process(false)

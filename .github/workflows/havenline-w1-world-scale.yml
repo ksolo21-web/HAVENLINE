@@ -141,6 +141,21 @@ jobs:
                   "--l1-disposable-profile=$profile" "--capture-dir=$dest" --pine-presets > "$dest/capture.log" 2>&1 || { cat "$dest/capture.log"; exit 1; }
             done
           done
+      - name: Measure visible player, wolf and alpha silhouettes behind a pine
+        run: |
+          set -euo pipefail
+          profile=$(mktemp -d /tmp/havenline-l1-v3-combat-XXXXXXXX)
+          echo 'HAVENLINE-ALFRED-V3-DISPOSABLE' > "$profile/L1-DISPOSABLE"
+          dest="$PWD/scale-evidence/candidate/combat-cutaway"
+          mkdir -p "$dest"
+          env -i "PATH=$PATH" "HOME=$profile" "XDG_CONFIG_HOME=$profile/config" \
+            "XDG_DATA_HOME=$profile/data" "XDG_CACHE_HOME=$profile/cache" \
+            LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 xvfb-run -a --server-args="-screen 0 948x1048x24" \
+            godot --rendering-method gl_compatibility --windowed --resolution 948x1048 --fixed-fps 60 \
+              --audio-driver Dummy --path "$PWD/candidate/HavenlineLevel1" \
+              --script "$PWD/candidate/tools/havenline/perf/capture_world_scale.gd" -- \
+              "--l1-disposable-profile=$profile" "--capture-dir=$dest" --combat-cutaway-only > "$dest/capture.log" 2>&1 \
+              || { cat "$dest/capture.log"; exit 1; }
       - name: Verify the protected doorway on its approved revision
         run: |
           set -euo pipefail

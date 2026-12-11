@@ -26,6 +26,7 @@ const LADEN_SPEED := 2.8
 const ACCELERATION := 7.2
 const BRAKING := 10.0
 const FOOT_RADIUS := .25
+const FORESTER_AXE_STANDOFF := .66
 const SUPPLIES := ["wood","stone","meat"]
 var world
 var worker_id := "forester"
@@ -329,13 +330,14 @@ func _probe_assistance() -> bool:
 		if id in ["snow_garage","snow_truck"]: continue
 		var pad: Node3D = world.carry.receivers.get(id)
 		if not pad or not pad.is_visible_in_tree(): continue
+		if not _assistance_route_available(id, _assistance_stance(id, pad)): continue
 		for kind: String in book.remaining(id):
 			# Probe the same raw pack kinds as _prepare_assistance; refined
 			# plot ingredients have no worker_load entries.
 			if not book.settlement.worker_load.has(kind): continue
 			var due := _still_due(id,kind)
 			var carried := int(book.settlement.worker_load[kind])
-			var amount := mini(maxi(0,due-carried),world.carry.available_on_shelf(kind)) if book.storage_open(kind) else 0
+			var amount := mini(maxi(0,due-carried),_available_plot_stock(id, kind)) if book.storage_open(kind) else 0
 			if due > 0 and amount+carried > 0: return true
 	return false
 
@@ -458,6 +460,23 @@ func _service_apron(kind: String, ordinary: Vector3) -> Vector3:
 func _shelf_apron() -> Vector3:
 	var apron := _service_apron("store", world.depot.apron.global_position)
 	if not apron.is_finite(): return apron
+	var layout = world.camp_layout
+	if not _paid_walkways() and is_instance_valid(layout) and world.field_env.camp_layout_level <= 2:
+		var center: Vector2 = layout.center("storage_wood")
+		var original: Vector2 = layout.original["storage_wood"]
+		if not center.is_equal_approx(original):
+			# A moved compact storehouse can put the front apron behind the
+			# south gate leaf. Work the side that faces the public courtyard.
+			var body: Rect2 = layout.footprint("storage_wood", center)
+			var obstacles: Array[Rect2] = layout.obstacles()
+			for side: float in [signf(original.x - center.x), -signf(original.x - center.x)]:
+				if is_zero_approx(side): side = 1.0
+				var edge := body.end.x if side > 0.0 else body.position.x
+				var landing := Vector3(edge + side * (FOOT_RADIUS + .08), 0, body.end.y + 0.38)
+				var feet := Vector2(landing.x, landing.z)
+				if obstacles.any(func(rect: Rect2): return rect.grow(FOOT_RADIUS + 0.04).has_point(feet)): continue
+				if world.field_env.is_inside_camp(landing) and world.depot.at_loading_area(landing) and _travel_clear(landing, landing, FOOT_RADIUS):
+					return landing
 	var gate = world.gates[0]
 	var local: Vector3 = gate.to_local(apron)
 	if not _paid_walkways() and gate.active and absf(local.x) < gate.half_span and local.z < 0.0 and local.z >= -gate.leaf_length:
@@ -1218,7 +1237,10 @@ func _advance_tasks(dt: float) -> void:
 			if not _working_tree():
 				_go_home_bulk()
 			elif tree.cooldown <= 0.:
-				if not core_motion and actor.forester_gait.turn_towards(actor, _harvest_heading(tree, false), dt, true): return
+				var heading := _harvest_heading(tree, false)
+				if not core_motion and actor.forester_gait.turn_towards(actor, heading, dt, true): return
+				actor.rotation.y = rotate_toward(actor.rotation.y, heading, 3.5 * dt)
+				if absf(angle_difference(actor.rotation.y, heading)) > 0.01: return
 				drop_floor = world.drop_id
 				_begin_swing()
 		"chopping":
@@ -1330,7 +1352,8 @@ func _step_swing(dt: float) -> void:
 		if not contact.is_empty():
 			var hit: Vector3 = contact.position
 			world.tree_input_sequence=maxi(world.tree_input_sequence,tree.last_sequence)+1
-			swing_landed = tree.strike(tree.TREE_ID,world.tree_input_sequence,actor.global_position,actor.global_basis.z,contact.direction,hit,true,Progress.axe_strike_strength(Progress.AXE_LADDER_START))
+			var strength := Progress.axe_strike_strength(world.inventory.equipped_axes())
+			swing_landed = tree.strike(tree.TREE_ID,world.tree_input_sequence,actor.global_position,actor.global_basis.z,contact.direction,hit,true,strength)
 			if swing_landed:
 				contacts+=1
 				contact_position=hit
@@ -1361,7 +1384,7 @@ func _reposition_for_swing() -> bool:
 	if radial.is_zero_approx(): radial = -actor.global_basis.z
 	var direction := 1.0 if failed_swings == 1 else -1.0
 	for angle: float in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
-		var stance: Vector3 = tree.global_position + radial.rotated(Vector3.UP, angle * direction) * (0.72 if core_motion else 0.936)
+		var stance: Vector3 = tree.global_position + radial.rotated(Vector3.UP, angle * direction) * (.72 if core_motion else FORESTER_AXE_STANDOFF)
 		if not _in_work_area(stance) or not _work_face(tree, stance, false).is_finite(): continue
 		var path := _outdoor_path(from, stance)
 		if path.is_empty(): continue
@@ -1613,7 +1636,7 @@ func _choose_tree(origin: Vector3, look_beyond_live := true) -> bool:
 		if score>=best: continue
 		var proposed: Array[Vector3]=[]
 		var outward: Vector3=pine.global_position.direction_to(origin)
-		var practice_stance: Vector3 = (harvest_base + STANCE_OFFSET) if core_motion else pine.global_position + pine.global_position.direction_to((harvest_base + STANCE_OFFSET)) * .936
+		var practice_stance: Vector3 = (harvest_base + STANCE_OFFSET) if core_motion else pine.global_position + pine.global_position.direction_to((harvest_base + STANCE_OFFSET)) * FORESTER_AXE_STANDOFF
 		if id=="survivor-work-pine" and _work_face(pine,practice_stance,false).is_finite():
 			proposed=_outdoor_path(origin,practice_stance)
 			if first and not proposed.is_empty() and _clear_outdoor_leg(Vector2(harvest_base.x + PINE_APPROACH_OFFSET.x, harvest_base.z + PINE_APPROACH_OFFSET.z),Vector2(practice_stance.x,practice_stance.z)):
@@ -1623,7 +1646,7 @@ func _choose_tree(origin: Vector3, look_beyond_live := true) -> bool:
 					proposed.append(practice_stance)
 		if proposed.is_empty():
 			for octant:int in [0,1,-1,2,-2,3,-3,4]:
-				var stance: Vector3=pine.global_position+outward.rotated(Vector3.UP,octant*PI/4.0)*(.72 if core_motion else .936)
+				var stance: Vector3=pine.global_position+outward.rotated(Vector3.UP,octant*PI/4.0)*(.72 if core_motion else FORESTER_AXE_STANDOFF)
 				if not _in_work_area(stance) or not _work_face(pine,stance,false).is_finite(): continue
 				proposed=_outdoor_path(origin,stance)
 				if not proposed.is_empty(): break
@@ -1859,7 +1882,8 @@ func _step_mining(dt: float) -> void:
 		var contact:=_swept_contact(assigned_bank,before,actor.blade_points())
 		if not contact.is_empty():
 			world.rock_input_sequence=maxi(world.rock_input_sequence,assigned_bank.last_sequence)+1
-			bank_hit=assigned_bank.strike(assigned_bank.ROCK_ID,world.rock_input_sequence,actor.global_position,actor.global_basis.z,true)
+			var strength := Progress.axe_strike_strength(world.inventory.equipped_axes())
+			bank_hit=assigned_bank.strike(assigned_bank.ROCK_ID,world.rock_input_sequence,actor.global_position,actor.global_basis.z,true,strength)
 			if bank_hit:
 				var kind: String=assigned_bank.get_meta("resource_kind")
 				world.lifecycle.record_strike(assigned_bank)
@@ -1917,6 +1941,33 @@ func _unload_stream(dt: float) -> void:
 func _still_due(id: String, kind: String) -> int:
 	return maxi(0,int(world.inventory.remaining(id).get(kind,0))-world.carry._outstanding(kind,id,false))
 
+func _assistance_stance(id: String, pad: Node3D) -> Vector3:
+	if id in world.Progress.MACHINES.values():
+		return _supply_apron(world.Progress.MACHINES.find_key(id))
+	return pad.global_position
+
+func _assistance_route_available(id: String, stance: Vector3) -> bool:
+	if id != world.inventory.L2_SECOND_TENDER: return true
+	if not stance.is_finite(): return false
+	var from := actor.global_position
+	if not world.field_env.is_inside_camp(from) or not world.field_env.is_inside_camp(stance):
+		return not _camp_route(from, stance).is_empty()
+	var network = _paid_walkways()
+	if network: return network.aisles.route_out_ok(stance, FOOT_RADIUS)
+	var path: PackedVector2Array = world.camp_layout.walking_path(from, stance, FOOT_RADIUS)
+	return not path.is_empty() and path[-1].is_equal_approx(Vector2(stance.x, stance.z))
+
+func _available_plot_stock(id: String, kind: String) -> int:
+	var stock: int = world.carry.available_on_shelf(kind)
+	if id != world.inventory.L2_SECOND_TENDER or kind != "meat" or not world.counter.active or not world.inventory.is_machine_owned("meat"): return stock
+	var journal: Dictionary = world.inventory.settlement
+	var level: Variant = world.Progress.Levels.current(journal)
+	var index := int(journal.served) - int(journal.campaign.start_served)
+	if not world.inventory.campaign or level == null or index < 0 or index >= level.customer_demands(): return stock
+	var ready: int = journal.counter_stock + journal.worker_meal + journal.product_store.meal + RAW_RULES.waiting_meals(journal)
+	var outstanding := maxi(0, int(level.order_sizes_frozen()[index]) - ready - int(journal.hoppers.meat))
+	return maxi(0, stock - outstanding)
+
 func _prepare_assistance(use_shelf := true) -> bool:
 	var book = world.inventory
 	if not book.settlement.rescued: return false
@@ -1929,6 +1980,8 @@ func _prepare_assistance(use_shelf := true) -> bool:
 		if id in ["snow_garage","snow_truck"]: continue # Vehicle purchase is an explicit player project.
 		var pad: Node3D = world.carry.receivers.get(id)
 		if not pad or not pad.is_visible_in_tree(): continue
+		var stance := _assistance_stance(id, pad)
+		if not _assistance_route_available(id, stance): continue
 		var loaded := false
 		var picked_up := {}
 		for kind: String in book.remaining(id):
@@ -1937,7 +1990,7 @@ func _prepare_assistance(use_shelf := true) -> bool:
 			var carried := int(book.settlement.worker_load[kind])
 			var amount := 0
 			if use_shelf and book.storage_open(kind):
-				amount = mini(maxi(0,due-carried),world.carry.available_on_shelf(kind))
+				amount = mini(maxi(0,due-carried), _available_plot_stock(id, kind))
 			book.stored[kind] -= amount
 			book.settlement.worker_load[kind] += amount
 			if amount > 0: picked_up[kind] = amount
@@ -1967,10 +2020,11 @@ func _deliver_to_plot(dt: float) -> void:
 		_stop_plot_work()
 		return
 	var pad: Node3D = world.carry.receivers[assisted_plot]
-	var stance: Vector3 = pad.global_position
-	if assisted_plot in world.Progress.MACHINES.values():
-		stance = _supply_apron(world.Progress.MACHINES.find_key(assisted_plot))
+	var stance := _assistance_stance(assisted_plot, pad)
 	if route.is_empty() or not route[-1].is_equal_approx(stance):
+		if not _assistance_route_available(assisted_plot, stance):
+			_stop_plot_work()
+			return
 		route = _camp_route(actor.global_position, stance)
 	if route.is_empty() or not _walk_route(dt,true) or not _travel_clear(actor.position,pad.global_position,.035):
 		_pause_plot_transfer()
@@ -2005,6 +2059,9 @@ func _deliver_to_plot(dt: float) -> void:
 	transfer_mesh.queue_free()
 	transfer_mesh = null
 	spend_kind = ""
+
+func transferring_to_plot(id: String) -> bool:
+	return assisted_plot == id and is_instance_valid(transfer_mesh)
 
 func _pause_plot_transfer() -> void:
 	var pad: Node3D = world.carry.receivers.get(assisted_plot)

@@ -79,7 +79,8 @@ func walk_into_plot(kind: String, id: String) -> void:
  if kind=="wood":aisle.z=-5.58
  if kind=="stone":aisle=path.start
  for i in 30:
-  move_to([aisle.x,aisle.z],.15)
+  var next:Vector3=field.camp_layout.next_waypoint(field.actor.position,aisle,field.layout.actor_radius) if kind=="stone" else aisle
+  move_to([next.x,next.z],.15)
   await tick_once()
   if start.distance_to(field.actor.position)>.55:break
  steer(Vector2.ZERO)

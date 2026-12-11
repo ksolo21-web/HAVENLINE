@@ -6,6 +6,9 @@ const Offer = preload("res://field_offer_floor.gd")
 const LOCAL_SITE := Vector3(-3.05,0,-3.45)
 const LOCAL_APRON := Vector3(-3.05,0,-1.18)
 const BALANCE_PIXEL_SIZE := .0046
+# The mineral and fuel fascia has room for the width of one outlined digit.
+# Narrow long totals across that face while preserving the character height.
+const COMPACT_BALANCE_WIDTH := .207
 const Reach = preload("res://field_reach.gd")
 # Outer faces of the authored storehouse walls, in its local floor plane.
 const FOOTPRINT := Rect2(-1.63,-1.17,3.26,2.35)
@@ -28,6 +31,7 @@ var paused_on_upgrade := false
 var shelves := Node3D.new()
 var bins := {}
 var labels := {}
+var t2_balance_mounts := false
 # Raw landing deltas belong to this stop, distinct from the lifetime stock displayed by hint().
 var delivery_units:Dictionary={}
 var last_delivery:=-INF
@@ -47,7 +51,8 @@ func install(host) -> void:
 	_mount_refinery()
 	house.door_motion.connect(func(opening:bool, at:Vector3):
 		world._event("gate" if opening else "gate_latch",at))
-	add_child(shelves)
+	shelves.name = "StockBayContents"
+	house.add_child(shelves)
 	for kind: String in world.Inventory.KINDS:
 		var bin := Node3D.new()
 		bin.name = kind.capitalize()+"Shelf"
@@ -56,7 +61,7 @@ func install(host) -> void:
 		bins[kind] = bin
 		world.carry.define_storage(kind,bin)
 		var label: Label3D = world.field_env.flat_label(bin,Vector3.ZERO,BALANCE_PIXEL_SIZE)
-		label.global_position = house.bay_label_position(kind)
+		label.global_transform = house.bay_label_mount(kind)
 		labels[kind] = label
 	apron = Offer.new()
 	add_child(apron)
@@ -136,7 +141,10 @@ func refresh(active: bool) -> void:
 	var ledger = world.inventory
 	var tier: int = Rules.house_tier(ledger) if active else 0
 	var slot: Dictionary = world.field_env.Catalog.slot(world.field_env.camp_plan(), "storage_wood") if tier > 0 and world.field_env.camp_layout_level >= 10 else {}
-	house.use_tier_two(house.TierTwo.is_t2_slot(slot))
+	var tier_two: bool = house.TierTwo.is_t2_slot(slot)
+	var mount_changed := tier_two != t2_balance_mounts
+	house.use_tier_two(tier_two)
+	t2_balance_mounts = tier_two
 	house.update_state(tier, ledger.stored)
 	offer = Rules.next_storage(ledger) if active else ""
 	apron.visible = active and ledger.complete(Rules.FIRST)
@@ -152,8 +160,16 @@ func refresh(active: bool) -> void:
 	for kind: String in bins:
 		bins[kind].visible = active and ledger.storage_open(kind)
 		var label: Label3D = labels[kind]
-		label.text = shelf_quantity(ledger.display_units(kind,ledger.stored[kind]))
-		label.pixel_size = BALANCE_PIXEL_SIZE * minf(1.0, 3.25 / label.text.length())
+		if mount_changed: label.global_transform = house.bay_label_mount(kind)
+		var amount := shelf_quantity(ledger.display_units(kind, ledger.stored[kind]))
+		if not mount_changed and label.text == amount: continue
+		label.text = amount
+		label.pixel_size = BALANCE_PIXEL_SIZE * minf(1.0, 3.25 / amount.length())
+		if kind not in house.Kinds.ORIGINAL_KINDS:
+			var font := label.font if label.font else ThemeDB.fallback_font
+			var width := font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
+			width = (width + 2.0 * label.outline_size) * label.pixel_size
+			label.scale.x = minf(1.0, COMPACT_BALANCE_WIDTH / maxf(0.001, width))
 	_update_interior()
 
 func _process(_dt:float) -> void:
