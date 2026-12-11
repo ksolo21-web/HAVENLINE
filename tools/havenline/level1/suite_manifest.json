@@ -1,5 +1,11 @@
 {
   "entries": {
+    "tests/qa_approved_conveyor_tenders.gd": {
+      "status": "required",
+      "reason": "The approved L9 tender clears live fixtures, has connected player and worker payment stances, and still opens its expansion.",
+      "owner_pr": 180,
+      "added_date": "2026-12-11"
+    },
     "tests/qa_l2_tender_sequence.gd": {
       "status": "required",
       "reason": "L2's second tender is absent before and during the East wing, then accepts payment and preserves its receipts across cold loads.",

@@ -23,6 +23,13 @@ static func point(values: Array) -> Vector2:
 	return Vector2(float(values[0]), float(values[1]))
 
 
+static func conveyor_tender(id: String, level: int, extent: int) -> Vector2:
+	_init_data()
+	var tender: Dictionary = data.conveyor_tenders.get(id, {})
+	if tender.is_empty() or tender.level != level or tender.extent != extent: return Vector2.INF
+	return point(tender.xz)
+
+
 static func polygon(values: Array) -> PackedVector2Array:
 	var result := PackedVector2Array()
 	for value: Array in values:

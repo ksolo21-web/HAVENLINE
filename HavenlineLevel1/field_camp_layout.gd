@@ -291,6 +291,15 @@ func place_conveyor_offer(id: String) -> void:
 	var floor := bounds().grow(-radius - .18)
 	var solids := obstacles()
 	var aisles = world.settlement_loop.conveyors.network.aisles
+	var preferred: Vector2 = Rules.POSITIONS[id]
+	if world.inventory.campaign:
+		var authored := Catalog.conveyor_tender(id, world.inventory.settlement.level, world.field_env.camp_layout_level)
+		if authored.is_finite():
+			preferred = authored
+			# Keep the unpaid deck out of existing serving and payment space.
+			solids = campaign_pad_reservations(id)
+			var gauge = world.settlement_loop.conveyors.network.gauge
+			if gauge and gauge.receiver: solids.append(gauge.receiver.shell)
 	var standing := PackedVector2Array()
 	if aisles:
 		for cell: Vector2i in aisles.public_cells:
@@ -308,13 +317,13 @@ func place_conveyor_offer(id: String) -> void:
 			if zone.has_point(feet) and world.field_env.travel_clear(on_ground(feet), on_ground(at), .10):
 				return aisles != null or not walking_path(apron, on_ground(at), worker_radius).is_empty()
 		return false
-	var at := payment_pad_position(mark, Rules.POSITIONS[id], solids, reachable)
+	var at := payment_pad_position(mark, preferred, solids, reachable)
 	if not at.is_finite(): return
 	mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
 	mark.set_meta(&"outside_camp_payment", false)
 	world.Reach.forget(mark)
 
-func campaign_pad_reservations() -> Array[Rect2]:
+func campaign_pad_reservations(exclude_offer := "") -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	for id: String in NAMES:
 		if not owned(id): continue
@@ -322,7 +331,7 @@ func campaign_pad_reservations() -> Array[Rect2]:
 		result.append(placement_footprint(id, at))
 		result.append_array(service_areas(id, at))
 	for id: String in world.offer_floors:
-		if id in world.campaign_pending or not world.inventory.offer_open(id): continue
+		if id == exclude_offer or id in world.campaign_pending or not world.inventory.offer_open(id): continue
 		var mark: Node3D = world.offer_floors[id]
 		if not mark.visible: continue
 		var box := payment_pad_bounds(mark)
