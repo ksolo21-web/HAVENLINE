@@ -127,6 +127,7 @@ var camp_active: = false
 var reveal_countdown: = -1.0
 var boot_warmup: FieldArt.Warmup
 var hud_refresh_pending := false
+var field_refresh_pending := false
 var hud_danger := false
 var flash: ColorRect
 var player_wardrobe = preload("res://field_player_wardrobe.gd").new()
@@ -1140,7 +1141,9 @@ func toggle_nearest_gate() -> void :
 	pass
 
 func _process(_dt: float) -> void:
-	if hud_refresh_pending and not closing:
+	if closing: return
+	if field_refresh_pending: _refresh_field()
+	if hud_refresh_pending:
 		hud_refresh_pending = false
 		_refresh_hud_field(hud_danger)
 
@@ -1434,7 +1437,12 @@ func _inventory_changed() -> void :
 			save_scheduler.request()
 			if not is_physics_processing():
 				flush_saves()
-	_refresh_field()
+	# Parcel landings may arrive together. Render one field refresh with
+	# their latest balances, while purchases still install synchronously.
+	if is_physics_processing():
+		field_refresh_pending = true
+	else:
+		_refresh_field()
 
 func _apply_crowd_ranges() -> void :
 	for group: Array in [rocks, trees]:
@@ -1889,6 +1897,7 @@ func _campaign_payment_position(mark: Node3D, at: Vector2) -> Vector2:
 	return edge + edge.direction_to(at) * 1.25 if edge.distance_to(at) < 1.25 else at
 
 func _refresh_field() -> void :
+	field_refresh_pending = false
 	if field_ready and not showing_plot and CampCatalog.extent_level(inventory) != field_env.camp_layout_level:
 		_request_plot_extent()
 	if field_ready and not campaign_pending.is_empty() and campaign_layout_level != int(inventory.settlement.level):
@@ -1911,6 +1920,7 @@ func _refresh_field() -> void :
 	next_project = Progress.next_build(inventory)
 	last_notice = ""
 	_sync_reach_footprints()
+	hud_refresh_pending = false
 	_refresh_hud_field(current_music == "threat")
 
 ## Warden issue 3 (0.10.8): a built machine's plot accepts payment/deposits
