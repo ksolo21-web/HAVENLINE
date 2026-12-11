@@ -28,11 +28,25 @@ func args() -> PackedStringArray:
 	return PackedStringArray([Profile.FLAG + profile])
 
 func capture(book: Store.Inventory) -> Dictionary:
-	return {"costs": book.configured_costs.duplicate(true), "state": book.snapshot().duplicate(true)}
+	return {"costs": book.configured_costs.duplicate(true), "state": book.snapshot()}
 
 func envelope(book: Store.Inventory) -> String:
 	var payload := JSON.stringify(book.snapshot())
 	return JSON.stringify({"format": 1, "sha256": payload.sha256_text(), "payload": payload})
+
+func snapshot_ownership() -> void:
+	var book := Store.Inventory.new()
+	check(book.configure(Store.Progress.Levels.campaign_offers()), "campaign snapshot ledger configured")
+	book.collect("snapshot-wood", "wood")
+	book.world_state["test"] = {"entries": [1]}
+	var captured := capture(book)
+	var exact := JSON.stringify(captured.state)
+	book.collect("snapshot-later", "wood")
+	book.paid.center_hearth.wood += 1
+	book.legacy_prices.append("storage_wood")
+	book.world_state.test.entries.append(2)
+	book.settlement.worker_load.wood += 1
+	check(JSON.stringify(captured.state) == exact, "a single capture owns the journal, receipts and nested world arrays")
 
 func first_publish() -> void:
 	var store := Store.new()
@@ -145,6 +159,7 @@ func run() -> void:
 	profile = Session.make_directory()
 	if OS.is_debug_build():
 		first_publish()
+	snapshot_ownership()
 	stress()
 	Session.remove_owned(profile)
 	print("FIELD_SAVE_THREADS ", JSON.stringify({"iterations": ITERATIONS, "seed": SEED, "failures": failures}))

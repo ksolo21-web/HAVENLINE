@@ -1453,7 +1453,9 @@ func _capture_save() -> Dictionary:
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
 		if pending_rewards is Dictionary and not pending_rewards.is_empty(): inventory.world_state[pending_key] = pending_rewards
-	var state := inventory.snapshot().duplicate(true)
+	# snapshot() already owns its dictionaries and arrays. Copying the
+	# entire receipt history again here delays the landing physics frame.
+	var state := inventory.snapshot()
 	if settlement_loop and settlement_loop.completion.save_level > 0:
 		var ordinal: int = settlement_loop.completion.save_level
 		state.settlement = settlement_loop.next_journal(ordinal)
