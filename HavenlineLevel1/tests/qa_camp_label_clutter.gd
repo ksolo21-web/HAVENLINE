@@ -24,9 +24,13 @@ func run() -> void:
 	var on_bay := true
 	for kind: String in world.depot.labels:
 		var label: Label3D = world.depot.labels[kind]
+		var surface: Vector3 = {
+			"meat": Vector3.BACK, "coal": Vector3.RIGHT, "slate": Vector3.RIGHT,
+			"metal": Vector3.RIGHT, "fuel": Vector3.RIGHT
+		}.get(kind, Vector3.UP)
 		on_bay = (on_bay and label.billboard == BaseMaterial3D.BILLBOARD_DISABLED
 			and label.global_position.is_equal_approx(world.depot.house.bay_label_position(kind))
-			and label.global_basis.z.normalized().is_equal_approx(Vector3.UP))
+			and label.global_basis.z.normalized().is_equal_approx(surface))
 	print("CAMP_LABEL_CLUTTER ", JSON.stringify({"empty_hidden": empty_hidden, "named_visible": named_visible, "stock_on_bay": on_bay}))
 	await Session.drain_field_audio(self, world)
 	world.queue_free()

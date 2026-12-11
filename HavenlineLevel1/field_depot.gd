@@ -28,6 +28,7 @@ var paused_on_upgrade := false
 var shelves := Node3D.new()
 var bins := {}
 var labels := {}
+var t2_balance_mounts := false
 # Raw landing deltas belong to this stop, distinct from the lifetime stock displayed by hint().
 var delivery_units:Dictionary={}
 var last_delivery:=-INF
@@ -57,7 +58,7 @@ func install(host) -> void:
 		bins[kind] = bin
 		world.carry.define_storage(kind,bin)
 		var label: Label3D = world.field_env.flat_label(bin,Vector3.ZERO,BALANCE_PIXEL_SIZE)
-		label.global_position = house.bay_label_position(kind)
+		label.global_transform = house.bay_label_mount(kind)
 		labels[kind] = label
 	apron = Offer.new()
 	add_child(apron)
@@ -137,7 +138,10 @@ func refresh(active: bool) -> void:
 	var ledger = world.inventory
 	var tier: int = Rules.house_tier(ledger) if active else 0
 	var slot: Dictionary = world.field_env.Catalog.slot(world.field_env.camp_plan(), "storage_wood") if tier > 0 and world.field_env.camp_layout_level >= 10 else {}
-	house.use_tier_two(house.TierTwo.is_t2_slot(slot))
+	var tier_two: bool = house.TierTwo.is_t2_slot(slot)
+	var mount_changed := tier_two != t2_balance_mounts
+	house.use_tier_two(tier_two)
+	t2_balance_mounts = tier_two
 	house.update_state(tier, ledger.stored)
 	offer = Rules.next_storage(ledger) if active else ""
 	apron.visible = active and ledger.complete(Rules.FIRST)
@@ -153,6 +157,7 @@ func refresh(active: bool) -> void:
 	for kind: String in bins:
 		bins[kind].visible = active and ledger.storage_open(kind)
 		var label: Label3D = labels[kind]
+		if mount_changed: label.global_transform = house.bay_label_mount(kind)
 		label.text = shelf_quantity(ledger.display_units(kind,ledger.stored[kind]))
 		label.pixel_size = BALANCE_PIXEL_SIZE * minf(1.0, 3.25 / label.text.length())
 	_update_interior()
