@@ -219,6 +219,15 @@ func _clear_pose(center: Vector3, radial: Vector3) -> Transform3D:
 		if not corrected: break
 	return pose_at
 
+func _lift_clear_of_snow(node: Node3D) -> void:
+	if not model_boxes.has(equipped) or not is_instance_valid(actor): return
+	var box: AABB = model_boxes[equipped]
+	if not box.has_volume(): return
+	var world_box := node.global_transform * box
+	var floor_y := actor.global_position.y + 0.12
+	if world_box.position.y < floor_y:
+		node.global_position.y += floor_y - world_box.position.y
+
 func _exposed(point: Vector3) -> bool:
 	return not perimeter or safe_planes.is_empty() or perimeter.travel_clear(actor.global_position,point,0.)
 
@@ -259,6 +268,7 @@ func pose(origin := Vector3.INF) -> void:
 		var radial := offset(phase)
 		var node: Node3D = s[equipped]
 		node.global_transform = _orbit_pose(center,radial,i)
+		_lift_clear_of_snow(node)
 		s.after = node.global_transform
 		if i == 0:
 			current_tip = node.to_global(distal)

@@ -34,6 +34,7 @@ static func ledger_offers(definition: LevelDef) -> Dictionary:
 
 static func build_offer_index(definitions: Array[LevelDef]) -> Dictionary:
 	var index := {"offers": {}, "prerequisites": {}, "unlocks": {}, "rows": {}}
+	var axes: Array = load("res://field_progression.gd").ADDITIONAL_AXES
 	for definition: LevelDef in definitions:
 		var bills := ledger_offers(definition)
 		for id: String in bills:
@@ -42,7 +43,10 @@ static func build_offer_index(definitions: Array[LevelDef]) -> Dictionary:
 			var required: Array = definition.prerequisites()[id].map(definition.purchase_key)
 			required.make_read_only()
 			index.prerequisites[key] = required
-			index.unlocks[key] = definition.ordinal()
+			var unlock := definition.ordinal()
+			if id in axes:
+				unlock = maxi(unlock, definition.unlock_level(id))
+			index.unlocks[key] = unlock
 			index.rows[key] = definition.offer_definition(id)
 	for id: String in VEHICLE_BILLS:
 		index.unlocks[id] = VEHICLE_UNLOCK_LEVEL

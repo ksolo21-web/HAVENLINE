@@ -5,7 +5,7 @@ const Settlement = preload("res://field_settlement.gd")
 const Clock = preload("res://field_raid_director.gd")
 const Materials := ["wood", "stone", "meat", "planks", "blocks"]
 const Bills := [
-	[106,42,9,0,0], [93,77,22,0,0], [95,73,30,0,0], [94,84,34,2,2], [111,83,34,6,4],
+	[85,60,12,0,0], [93,77,22,0,0], [95,73,30,0,0], [94,84,34,2,2], [111,83,34,6,4],
 	[123,88,38,9,6], [131,98,40,13,9], [120,103,46,17,11], [134,101,41,20,14], [158,115,40,24,16]
 ]
 var failures := 0
@@ -109,6 +109,26 @@ func _initialize() -> void:
 			for k in Materials.size(): bill[k] += int(runtime.get(Materials[k],0))
 			if item.has("visible_piece"): check(level.offer_definition(id).visible_piece == item.visible_piece, "Visible piece differs: " + id)
 		check(bill == Bills[i], "Incorrect stored bundle bill for level %d" % (i+1))
+		if i == 0:
+			var pads: Array = level.exit_conditions().paid
+			var pad := [0, 0, 0]
+			for id in pads:
+				var offer: Dictionary = level.offers()[id]
+				pad[0] += int(offer.get("wood", 0))
+				pad[1] += int(offer.get("stone", 0))
+				pad[2] += int(offer.get("meat", 0))
+			var yields := preload("res://field_harvest_yields.gd")
+			var progress := preload("res://field_progression.gd")
+			var strengths := [
+				progress.axe_strike_strength(1), progress.axe_strike_strength(3),
+				progress.axe_strike_strength(5), progress.axe_strike_strength(7),
+				progress.axe_strike_strength(9),
+			]
+			check(pads.size() == 9 and pad == [77, 60, 12], "Nine L1 exit pads sum wood 77, stone 60, meat 12")
+			check(pad[0] + progress.SURVIVOR_BUNDLES == bill[0], "Survivor wood brings the exit pads to the L1 wood bill")
+			check(29 * int(yields.DEPOSITS.wood) >= bill[0] and 10 * int(yields.DEPOSITS.stone) >= bill[1] and 6 * int(yields.WOLF) >= bill[2], "29 trees, 10 rocks, and 6 wolves cover the L1 bill")
+			check(level.offers().orbit_upgrade == {"stone": 6, "meat": 4} and progress.units(6) == 60 and progress.units(4) == 40, "Extra axes stay 60 stone and 40 meat")
+			check(strengths == [1, 1, 2, 2, 3], "Axe strike strength stays 1, 1, 2, 2, 3")
 		check(level.start_state() == planned.start_state and level.end_state() == planned.end_state, "Start/end state for level %d" % (i+1))
 		check(level.order_sizes_frozen() == planned.order_sizes_frozen.map(func(n): return int(n)) and level.customer_demands() == planned.customer_demands, "Customer sequence for level %d" % (i+1))
 		if i > 0:

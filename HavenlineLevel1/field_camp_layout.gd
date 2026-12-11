@@ -697,12 +697,36 @@ func _apply(id:String, at:Vector2) -> void:
 					if at_floor.is_finite():
 						mark.global_position = Vector3(at_floor.x, mark.global_position.y, at_floor.y)
 				world.Reach.forget(mark)
+			# The relocated yard already steps the gold upgrade deck off the
+			# south gate. The first layout has to do the same, or the deck
+			# sits in the palisade notch as a stray sparkle.
+			_clear_south_notch(depot.upgrade_mark)
 		"camp_cooker": world.lakeshore.move_cooker(on_ground(at))
 		"north_counter": world.counter.move_to_civilian_lane(at)
 		_: node.global_position = Vector3(at.x,node.global_position.y,at.y)
 	if id == "center_hearth": world.layout.furnace_xz = [at.x, at.y]
 	if at.is_equal_approx(original[id]): positions.erase(id)
 	else: positions[id]=at
+
+func _clear_south_notch(mark: Node3D) -> void:
+	if not is_instance_valid(mark): return
+	var gate_at := Catalog.gate_position(plan(), "gate-south")
+	if not gate_at.is_finite(): return
+	var pad := xz(mark.global_position)
+	var deck := payment_pad_bounds(mark)
+	var rect := Rect2(pad + deck.position, deck.size) if deck.has_area() else Rect2(pad, Vector2.ZERO)
+	var on_notch := absf(pad.y - gate_at.y) < 1.35 and absf(pad.x - gate_at.x) < 3.2
+	if not on_notch:
+		for sweep in payment_gate_bounds():
+			if rect.grow(CLEARANCE).intersects(sweep) and absf(sweep.get_center().y - gate_at.y) < 2.0:
+				on_notch = true
+				break
+	if not on_notch: return
+	var inward := pad + Vector2(0.0, -1.8)
+	var cleared := payment_pad_position(mark, inward)
+	if not cleared.is_finite(): return
+	mark.global_position = Vector3(cleared.x, mark.global_position.y, cleared.y)
+	world.Reach.forget(mark)
 
 func relocate(id:String, at:Vector2) -> bool:
 	if world.persist_blocked or not owned(id) or not at.is_finite(): return false

@@ -3,8 +3,8 @@
 -- L01 uses the pinned F23 rule, L02–L10 the playable LevelDefs, and L11–L50 the pinned draft model.
 -- f74f678371eaf1c80f83bfe7238f5309b43d1c1775a7c042f46f8b4facdcadbc  HavenlineLevel1/tests/data/w1_level_complete_grants.json
 -- d6b7284c3ab36507c74824bfc98765f86225fb957581cbdaaadc02a41bb1002a  HavenlineLevel1/levels/data/w1_class_b_plots.json
--- 8577d61a680c1313d760f74116caf4df38ae391c2a67184ebbd872041b236ee9  Data/levels/world1_l01_l10.json
--- b710ffba1a3f56eb2862916efc5ab501dd7b05e2a9dc26c6696b760db2fc8495  Data/levels/world1_l11_l50.json
+-- 803e69df43e3277a4901dd0d2926963b6e7a8f51c2bac6f29da4b025b6744364  Data/levels/world1_l01_l10.json
+-- c4c82eee650fed25fbcc3e4a0af9e65a00ac542df873804208b93e4ceff44a3b  Data/levels/world1_l11_l50.json
 -- 211c5d6818db23177fbdedfc53cf90a66a066e5d9a63678ed905205e2f822848  HavenlineLevel1/levels/data/w1_l02.json
 -- 2463286b27a070fbfe000fcd86f12fd7a24ffcfdd883e30df3bc98a92be2f9cd  HavenlineLevel1/levels/data/w1_l03.json
 -- 727d9a992e9f538df704da059c70b8006c09f2aae9e7d73e4f2077425139c36f  HavenlineLevel1/levels/data/w1_l04.json
