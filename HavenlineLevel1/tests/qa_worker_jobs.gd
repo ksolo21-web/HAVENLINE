@@ -211,6 +211,8 @@ func test_stored_meal() -> void:
 	var b=game.inventory
 	var j:Dictionary=b.settlement
 	var belt=game.settlement_loop.conveyors
+	check(WorkshopProfile.complete_l7_first_works(b), "The first works receipt opens the meal tender")
+	game._finish_purchase("L7_project_1")
 	# #137's earned start keeps old roasts at the station and counter. Stage
 	# those extras in the player's pack to isolate the two new porter portions.
 	var reserved: int = game.settlement_loop.Rules.waiting_meals(j) + int(j.counter_stock)-3

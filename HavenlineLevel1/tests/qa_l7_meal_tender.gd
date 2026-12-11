@@ -60,15 +60,13 @@ func run() -> void:
 	expect(book.payment(FIRST_WORKS, "wood", false), "The works order accepts a partial payment")
 	world._refresh_field()
 	expect_locked(mark)
-	for kind: String in book.Settlement.HAND_PRODUCTS:
-		var due: int = book.remaining(FIRST_WORKS).get(kind, 0)
-		if due <= 0: continue
-		book.settlement.hand_products[kind] += due
-		expect(book.payment(FIRST_WORKS, kind, false, due), "The first works order accepts " + kind)
-	expect(Workshop.fund_legacy(book, [FIRST_WORKS]) and book.complete(FIRST_WORKS), "The first works receipt lands")
+	expect(Workshop.complete_l7_first_works(book), "The first works receipt lands")
 	world._finish_purchase(FIRST_WORKS)
 	expect(book.offer_open(MEAL) and world.field_env.camp_layout_level == 6,
 		"The receipt opens the meal tender while the fence is still at extent 6")
+	var restored = world.Inventory.new()
+	expect(restored.configure(book.configured_costs) and restored.restore(book.snapshot()) and restored.offer_open(MEAL),
+		"A v18 reload retains the first works receipt and the unlocked meal offer")
 	menu.select(MEAL)
 	expect(menu.selected == MEAL and mark.is_visible_in_tree(), "The unlocked meal tender can be selected")
 	verify_tender(mark)
