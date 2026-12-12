@@ -65,10 +65,8 @@ func setup(host, visitor_factory: Callable, sale_callback: Callable, order_callb
 	model.name = "NorthSelfServiceCounter"
 	add_child(model)
 
-	for x: float in [-1.7025, 1.71076]:
-		var cap: MeshInstance3D = host.field_env.donor_mesh(host.field_env.POST)
-		cap.position = Vector3(x, 0, 0)
-		add_child(cap)
+	# The fence-line counter carries its own fence-tie end posts (x = -1.825, z = +/-0.955),
+	# so the donor gate posts are no longer stacked on its ends.
 	_add_marker(service_point, "WorkerInside", Vector3(0, 0, 1.54))
 	_add_marker(customer_point, "CustomerService", Vector3(0, 0, CUSTOMER_Z))
 

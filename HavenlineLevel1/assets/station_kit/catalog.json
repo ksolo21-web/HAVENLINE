@@ -52,7 +52,7 @@
     {
       "approach_width": 0.78,
       "asset": "res://assets/customer_counter/self_service_counter.glb",
-      "fit": "north fence socket",
+      "fit": "west fence-line section (serving front -X)",
       "footprint": [
         -1.82500004768372,
         -0.954999983310699,
@@ -61,22 +61,22 @@
       ],
       "geometry_bounds": {
         "maximum": [
-          1.715,
-          1.08,
-          0.5805
+          1.839,
+          2.5635,
+          1.1378
         ],
         "minimum": [
-          -1.715,
-          -0.005,
-          -0.5805
+          -2.39,
+          -0.03,
+          -1.1901
         ]
       },
       "id": "service_counter",
       "materials": [
-        "res://assets/customer_counter/self_service_counter.glb::StandardMaterial3D_wvn2c/SourcePlateTimberAndRegister/StandardMaterial3D"
+        "res://assets/customer_counter/self_service_counter.glb::StandardMaterial3D_wvn2c/ServiceCounterPBR/StandardMaterial3D"
       ],
       "next_use": "customer pickup and independent cash pile",
-      "sha256": "59ee4bda69668ae681304094e01a3639b6734f3a5741519e3aa7fdf5d550c04f",
+      "sha256": "61f619ac5beaf3466e626462ebed9a15e1b0aef28435451b845674ce352f70a3",
       "sockets": {
         "CustomerOutside": [
           0.0,
@@ -100,7 +100,7 @@
         ]
       },
       "surfaces": 1,
-      "triangles": 3300
+      "triangles": 8150
     },
     {
       "approach_width": 0.78,
