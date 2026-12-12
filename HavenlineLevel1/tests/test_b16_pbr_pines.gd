@@ -24,12 +24,25 @@ func _initialize() -> void:
 		run.call_deferred()
 
 
+const FROST := &"havenline_frost_blue_needles"
+
+## The frost-blue foliage pass swaps only the shared pine albedo atlas for its
+## recoloured copy (same size, marked on the material). Everything else about
+## the authored PBR paint must stay untouched.
 func paint_values(material: BaseMaterial3D) -> Array:
 	return [
-		material.albedo_color, material.albedo_texture, material.normal_texture,
+		material.albedo_color, material.normal_texture,
 		material.roughness_texture, material.metallic_texture, material.ao_texture,
 		material.emission_texture, material.emission_enabled,
 	]
+
+func albedo_matches(paint: BaseMaterial3D, expected: BaseMaterial3D) -> bool:
+	if paint.albedo_texture == expected.albedo_texture:
+		return true
+	# Frost-blue pass: the recoloured copy of the same atlas, same dimensions.
+	return paint.has_meta(FROST) and paint.albedo_texture is ImageTexture \
+			and expected.albedo_texture != null \
+			and paint.albedo_texture.get_size() == expected.albedo_texture.get_size()
 
 
 func expect(condition: bool, message: String) -> void:
@@ -43,7 +56,8 @@ func check_paint(material: Material, expected: Array, context: String) -> void:
 	if paint == null:
 		return
 	expect(paint == expected[0], context + " replaced its imported material")
-	expect(paint_values(paint) == expected[1], context + " changed its albedo, textures or emission")
+	expect(paint_values(paint) == expected[1] and albedo_matches(paint, expected[0]),
+		context + " changed its albedo, textures or emission")
 	expect(not paint.has_meta(&"snow_pine_tinted"), context + " gained legacy snow-tint metadata")
 
 
@@ -101,6 +115,12 @@ func run() -> void:
 	expect(seen.size() == GROVE_VARIANTS, "install_woods must render all six grove variants")
 
 	for index in PINES.size():
+		for surface in [CROWN_SURFACE, LIP_SURFACE]:
+			var frosted := meshes[index].get_active_material(surface) as BaseMaterial3D
+			var source_paint: BaseMaterial3D = original[index][surface][0]
+			expect(frosted.has_meta(FROST) and frosted.albedo_texture is ImageTexture
+					and frosted.albedo_texture.get_size() == source_paint.albedo_texture.get_size(),
+				PINES[index].resource_path + " canopy must carry the frost-blue recoloured albedo")
 		environment.tint_canopy(specimens[index])
 		for surface in [CROWN_SURFACE, LIP_SURFACE]:
 			check_paint(meshes[index].get_active_material(surface), original[index][surface],
