@@ -102,7 +102,10 @@ func _context(world, feet: Vector3, basis: Basis) -> Array[Rect2]:
 		if feet.distance_to(counter.service_point.global_position) <= 3.8 or counter.at_service(feet):
 			if world.opening_hud.counter_objective_relocated:
 				return _counter_closeup(counter, feet, basis)
-			var result: Array[Rect2] = [_box(counter.transfer_focus(), feet, basis, Vector2(0.48, 0.26))]
+			# The fence separates the guest from the worker. Preserve the handoff
+			# and faces before fitting the full bodies on opposite sides of it.
+			var result := _counter_closeup(counter, feet, basis)
+			result.append(_box(counter.transfer_focus(), feet, basis, Vector2(0.48, 0.26)))
 			var waiting: Array[Rect2] = []
 			for item in counter.queue:
 				var customer: Node3D = item.body
@@ -248,13 +251,20 @@ func tutorial_subjects(world, objective_only := false) -> Array[Rect2]:
 	var camp = world.camp_layout
 	var objective: String = world.opening_hud.objective_offer
 	var step: String = world.tutorial.active_step
-	for station in ["camp_cooker", "saw_bench", "quarry_drill"]:
+	for station in ["camp_cooker", "saw_bench", "quarry_drill", "storage_wood", "north_counter"]:
 		if not camp.owned(station): continue
 		if objective_only and station != "camp_cooker" and station != objective \
 				and not (step == "plank" and station == "saw_bench"): continue
 		var footprint: Rect2 = camp.placement_footprint(station, camp.center(station))
 		bounds.append(AABB(Vector3(footprint.position.x, 0.0, footprint.position.y),
-			Vector3(footprint.size.x, camp.HEIGHT[station], footprint.size.y)))
+			Vector3(footprint.size.x, world.counter.GUARD_HEIGHT if station == "north_counter" else camp.building_height(station), footprint.size.y)))
+	# The card may move after camera composition. Keep its new pocket off
+	# the exterior line too, especially on the nearly square inner display.
+	if world.counter.active and world.counter.at_service(feet):
+		for index in mini(3, world.counter.queue.size()):
+			var guest: Node3D = world.counter.queue[index].body
+			if is_instance_valid(guest):
+				bounds.append(AABB(guest.global_position + Vector3(-0.32, 1.2, -0.32), Vector3(0.64, 0.7, 0.64)))
 	var shelf: Node3D = world.counter.hatch_shelf
 	if world.counter.active and is_instance_valid(shelf) and shelf.is_visible_in_tree() \
 			and (not objective_only or step in ["serve", "L2_serve"]):

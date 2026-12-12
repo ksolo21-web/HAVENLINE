@@ -89,12 +89,45 @@ func fence_with_gems() -> void:
 	world._sync_camp_plan(false)
 	check(world.camp_layout.placement_footprint("storage_wood", Vector2.ZERO).size == Vector2(5.0, 4.5), "L10 reserves the chapter storehouse footprint")
 
+func core_access() -> void:
+	var layout = world.camp_layout
+	var floor: Rect2 = layout.bounds().grow(-0.5)
+	var solids: Array[Rect2] = layout.obstacles()
+	var volumes := {}
+	for slot: Dictionary in Catalog.plan(10).slots:
+		if slot.offer.is_empty(): continue
+		var size := Catalog.point(slot.size)
+		var rect := Rect2(Catalog.point(slot.xz) - size * 0.5, size)
+		solids.append(rect)
+		var height := float(layout.HEIGHT.get(slot.offer, 1.0))
+		volumes[slot.offer] = AABB(Vector3(rect.position.x, 0, rect.position.y), Vector3(size.x, height, size.y))
+	for pad in [["rescue", -4.2, 7.4, 2.614, 2.158], ["axes", -8.2, 4.7, 2.158, 2.614]]:
+		var size := Vector3(pad[3], 0.10, pad[4])
+		volumes[pad[0]] = AABB(Vector3(pad[1], 0.05, pad[2]) - size * 0.5, size)
+	var reached: Dictionary = layout._vehicle_walkable_floor(floor, solids)
+	check(world.layout.actor_radius + 0.045 >= 0.33, "South approach flood reserves a 0.66 m diameter")
+	for id: String in volumes:
+		var box: AABB = volumes[id]
+		var at := box.get_center()
+		for other: String in volumes:
+			if id == other: continue
+			var block: AABB = volumes[other]
+			check(block.intersects_segment(at, at + Vector3(7,11,11)) == null, id + " center obscured by " + other)
+		var zone := Rect2(Vector2(box.position.x,box.position.z), Vector2(box.size.x,box.size.z))
+		var near := INF
+		for cell: Vector2i in reached:
+			var p: Vector2 = floor.position + Vector2(cell) * layout.VEHICLE_WALK_STEP
+			near = minf(near, p.distance_to(p.clamp(zone.position, zone.end)))
+		check(near <= 0.85, "South gate route to %s ends %.3f m from footprint" % [id, near])
+
+
 func t2_supply() -> void:
 	check(is_equal_approx(world.camp_layout.building_height("storage_wood"), 5.09), "T2 uses its authored pick height")
 	var network = world.settlement_loop.conveyors.network
 	var lanes := ["meat", "meal", "wood", "planks", "stone", "blocks"]
 	var installed: Dictionary = network._catalog_plan(lanes)
 	var routes: Dictionary = network.rebuild(lanes)
+	core_access()
 	check(installed.reasons.is_empty() and installed.physical.size() == 4,
 		"L10 fits all four physical belts without obstructions or crossings")
 	var total := 0.0

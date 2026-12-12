@@ -3,9 +3,9 @@ extends "res://tests/field_route.gd"
 const Session := preload("res://tests/lifecycle_test_profile.gd")
 const CameraPolicy := preload("res://field_camera.gd")
 const TEST := "res://tests/qa_field_camera_composition.gd"
-# The paid Level 1 camp is authored at 8 m. Do not take this expected
+# The paid Level 1 camp is authored at 10.62 m. Do not take this expected
 # value from the live camera; the test still detects scale regressions.
-const PAID_L1_SPAN := 8.0
+const PAID_L1_SPAN := 10.62 # (22 m core + 1.6 m south recess) × 0.45
 const DISPLAYS := [Vector2i(360,840),Vector2i(492,546),Vector2i(896,672),Vector2i(960,540),
 	Vector2i(1000,450),Vector2i(960,600),Vector2i(840,360),Vector2i(546,492)]
 var checks := {}
@@ -84,7 +84,7 @@ func run() -> void:
 	for id in ["center_hearth","expansion_1","storage_wood","storage_stone","storage_meat","expansion_2","camp_cooker"]: pay(id)
 	field.reveal_countdown = -1.0
 	field._apply_hearth(true,false)
-	checks["paid Level 1 uses its fixed authored 8 m span"] = is_equal_approx(camera.size, PAID_L1_SPAN)
+	checks["paid Level 1 uses its fixed authored 10.62 m span"] = is_equal_approx(camera.size, PAID_L1_SPAN)
 	field.settlement_loop.advance(1.0/60.0)
 	# Stage the same three guests by ordinary admission, then let them walk the
 	# longer authored route before freezing their poses for camera measurements.
@@ -104,7 +104,7 @@ func run() -> void:
 	var queue := PackedVector3Array([field.counter.transfer_focus()])
 	for visitor in field.counter.queue:
 		queue.append(visitor.body.global_position+Vector3.UP*1.52)
-	var service: Vector3 = field.counter.service_point.global_position+Vector3(.79,0,.48)
+	var service: Vector3 = field.counter.service_point.global_position
 	checks["queue framing is tested from the real service zone"] = field.counter.at_service(service)
 	var first_order: Node3D = field.counter.queue[0].request if not field.counter.queue.is_empty() else null
 	for screen in DISPLAYS:
