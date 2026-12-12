@@ -575,6 +575,7 @@ func _ready() -> void :
 	_type(tutorial_prompt, 23, INK)
 	tutorial_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tutorial_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tutorial_prompt.custom_minimum_size.x = 140.0
 	objective.add_child(tutorial_prompt)
 	tutorial_prompt.hide()
 	_type(objective_activity, 18, INK)
@@ -1218,9 +1219,11 @@ func _caption_fits_header(width: float, skip_width: float) -> bool:
 	return width >= objective_caption.get_minimum_size().x + 28.0 + skip_width
 
 func _default_skip_layout(width: float) -> TutorialSkip:
-	if not tutorial_prompt.visible or tutorial_skip.get_minimum_size().x <= min_touch_canvas() + 1.0:
+	var skip_width := _skip_width()
+	var beside_hint := not tutorial_prompt.visible or (width >= skip_width + 150.0 and tutorial_skip.get_minimum_size().x <= min_touch_canvas() + 1.0)
+	if beside_hint:
 		return TutorialSkip.BESIDE_HINT
-	if _caption_fits_header(width, _skip_width()): return TutorialSkip.BESIDE_CAPTION
+	if _caption_fits_header(width, skip_width): return TutorialSkip.BESIDE_CAPTION
 	return TutorialSkip.BELOW_CAPTION
 
 func _card_dimensions(width: float, skip_layout: TutorialSkip) -> Dictionary:
@@ -1326,6 +1329,7 @@ func place_tutorial_card(subjects: Array[Rect2]) -> bool:
 	for space in _card_pockets(safe, reserved, Vector2(minimum_width + 10.0, 75.0)):
 		var width := minf(objective_home.size.x - 10.0, floorf(space.size.x - 10.0))
 		for skip_layout: TutorialSkip in [TutorialSkip.BESIDE_HINT, TutorialSkip.BESIDE_CAPTION, TutorialSkip.BELOW_CAPTION]:
+			if skip_layout == TutorialSkip.BESIDE_HINT and width < skip_width + 150.0: continue
 			if skip_layout == TutorialSkip.BESIDE_CAPTION and not _caption_fits_header(width, skip_width): continue
 			if width < skip_width + 48.0: continue
 			var key := Vector2(width, float(skip_layout))

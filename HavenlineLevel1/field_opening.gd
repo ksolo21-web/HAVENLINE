@@ -215,10 +215,6 @@ func move_actor(input: Vector2, dt: float) -> float:
 		heading = Vector2(wish.dot(right), wish.dot(near))
 
 
-	if depot and depot.house and depot.house.tier > 0:
-		var local: Vector3 = depot.house.to_local(actor.global_position)
-		if absf(local.x) < 0.9 and local.z >= - 0.42 and local.z <= 2.55:
-			heading *= lerpf(0.18, 0.28, input.length())
 	var carried_units: = 0
 	for count: int in inventory.carried.values():
 		carried_units += count
@@ -644,6 +640,12 @@ func _site_starter_quarry() -> void :
 		resource_rock.position = Vector3(-2.3, 0.0, field_env.wood_a_position().y + 4.45)
 
 func selected_tool() -> String:
+	var gathering: Node3D = character_motion.gather_target
+	if is_instance_valid(gathering):
+		return "pickaxe" if gathering is ResourceRockScript else "axe"
+	# The gather scan takes a reachable quarry before a nearby pine.
+	if quarry_in_reach():
+		return "pickaxe"
 	return "axe"
 
 func swirl_candidates() -> Variant:
@@ -746,7 +748,7 @@ func quarry_in_reach() -> bool:
 func accept_contact(body: Node3D) -> bool:
 	if not field_ready or persist_blocked or reset_time > 0:
 		return false
-	if character_kit.equipped != "axe": return false
+	if character_kit.equipped not in ["axe", "pickaxe"]: return false
 	var impact: = body.global_position
 	if surfaces.has(body) and character_kit.hit_geometry == surfaces[body][0] and character_kit.hit_position.is_finite():
 		impact = character_kit.hit_position
@@ -2176,6 +2178,16 @@ func _make_campaign_piece(id: String, mark: Node3D, waiting: Dictionary, prepare
 	if assets.is_empty():
 		mark.price.hide()
 		mark.set_fill(1.0)
+		var piece_id := str(row.get("visible_piece", {}).get("id", ""))
+		if piece_id == "log_stack_storehouse":
+			# The east-wing works used to leave a stacked log pile beside the
+			# quarry drill. Wood lives in the storehouse, so the completed
+			# marker stays empty and the later tender can still tell it apart
+			# from the payment pad.
+			var bare := Node3D.new()
+			bare.name = piece_id
+			mark.add_child(bare)
+			return bare
 		return mark
 	if assets.any(func(asset): return asset != "pad_stock" and not ResourceLoader.exists(String(campaign_art[asset]))):
 		# Keep the real payment marker and receipt available while Play supplies

@@ -172,6 +172,8 @@ func change_harvesting_grip(mining: bool, drawing: bool, amount: float) -> void:
 		skeleton.set_bone_pose(joint, ordinary[i].interpolate_with(skeleton.get_bone_pose(joint), grasp_weight))
 	held.transform = tool_transform
 	held.visible = amount >= stage_edge if drawing else amount < stage_edge
+	if tool and tool != held: tool.visible = false
+	if mining_tool and mining_tool != held: mining_tool.visible = false
 	if amount >= 1.:
 		pose(action if drawing else "idle", 0., drawing)
 
@@ -182,9 +184,9 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 	if action != mode:
 		skeleton.reset_bone_poses()
 		mode = action
-		if tool: tool.visible = mode == "chop"
-		if mining_tool: mining_tool.visible = mode == "mine"
-		if bundle: bundle.visible = mode == "carry"
+	if tool: tool.visible = mode == "chop"
+	if mining_tool: mining_tool.visible = mode == "mine"
+	if bundle: bundle.visible = mode == "carry"
 	var angle := fposmod(phase,1.0)*TAU
 	if mode in ["chop","mine"]:
 		if not forester_gait: return
