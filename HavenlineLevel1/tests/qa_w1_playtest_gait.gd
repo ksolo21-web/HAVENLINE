@@ -132,9 +132,18 @@ func brake(field) -> Dictionary:
 	var stop_anchor := Vector3.ZERO
 	var held_treads := PackedInt32Array([-1, -1])
 	var held_anchors := PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
+	# The braked stance is held for BRAKE_SETTLE_S, then eased back into the
+	# standing idle over BRAKE_RELEASE_S (gait_motor.gd). Hold-window metrics
+	# (settle, travel, planted creep) only cover the hold; the release is
+	# deliberate foot travel and is checked in qa_upright_travel.gd instead.
+	var released := false
 	for tick in 90:
 		await drive(field, Vector2.ZERO)
 		var boots: Array[Transform3D] = [motor._boot_world(0), motor._boot_world(1)]
+		if "brake_hold_time" in motor and motor.brake_hold_time > motor.BRAKE_SETTLE_S: released = true
+		if released:
+			last_positions = boots
+			continue
 		if stop_tick >= 0:
 			for side in 2:
 				var delta := last_positions[side].origin.distance_to(boots[side].origin)

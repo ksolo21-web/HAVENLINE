@@ -56,11 +56,44 @@ func _record(label: String, value: Vector2) -> void:
 	if value.x > MAX_TILT or value.y > MAX_TILT:
 		failures.append(label)
 
+# Leg bones whose local rotation must return to the idle stance once the
+# character has stopped (Warden's post-stop idle check).
+const LEG_BONES := ["Thigh.L", "Shin.L", "Foot.L", "Toe.L", "Thigh.R", "Shin.R", "Foot.R", "Toe.R"]
+const POST_STOP_S := 0.6
+const IDLE_LEG_TOLERANCE_DEG := 2.0
+var idle_legs := {}
+var post_stop := {}
+
+func _legs(rig: Skeleton3D) -> Dictionary:
+	var legs := {}
+	for bone_name: String in LEG_BONES:
+		legs[bone_name] = rig.get_bone_pose_rotation(rig.find_bone(bone_name))
+	return legs
+
+# Largest angle (degrees) between a leg bone and its idle-stance rotation.
+func _leg_delta(rig: Skeleton3D, reference: Dictionary) -> float:
+	var worst := 0.0
+	for bone_name: String in reference:
+		var now: Quaternion = rig.get_bone_pose_rotation(rig.find_bone(bone_name))
+		worst = maxf(worst, rad_to_deg((reference[bone_name] as Quaternion).angle_to(now)))
+	return worst
+
 var chest_peak := Vector3.ZERO
 var chest_signed_peak := Vector3.ZERO
 var chest_back_peak := 0.0
 
-func _drive(n: int, effort: float, load: float) -> Vector2:
+# Warden's post-stop idle check: POST_STOP_S after the capsule comes to rest
+# the held brake stance is gone and every leg bone is back at idle.
+func _record_post_stop(label: String) -> void:
+	var motor = field.gait_motor
+	var delta := _leg_delta(motor.skeleton, idle_legs)
+	post_stop[label] = {"brake_stance_bones": motor.brake_stance.size(), "leg_delta_deg": snappedf(delta, .01)}
+	if not motor.brake_stance.is_empty() or delta > IDLE_LEG_TOLERANCE_DEG:
+		failures.append(label + " idle stance")
+
+func _drive(n: int, effort: float, load: float, label := "") -> Vector2:
+	var probe_stop := not label.is_empty()
+	var stop_tick := -1
 	var value := Vector2.ZERO
 	chest_peak = Vector3.ZERO
 	chest_signed_peak = Vector3(-INF, 0.0, 0.0)
@@ -71,12 +104,51 @@ func _drive(n: int, effort: float, load: float) -> Vector2:
 		field.gait_motor.step(field, steer, DT, load)
 		field._step_character(DT, field.gait_motor.last_travel_speed)
 		await physics_frame
+		if probe_stop:
+			if stop_tick < 0 and tick > 0 and field.actor.velocity.length_squared() < .000001: stop_tick = tick
+			if stop_tick >= 0 and tick == stop_tick + roundi(POST_STOP_S / DT):
+				_record_post_stop(label)
 		value = value.max(_axis(field.gait_motor.skeleton, field.actor))
 		var signed := _signed_chest(field.gait_motor.skeleton, field.actor)
 		chest_peak = chest_peak.max(signed.abs())
 		chest_signed_peak.x = maxf(chest_signed_peak.x, signed.x)
 		chest_back_peak = maxf(chest_back_peak, -signed.x)
 	return value
+
+# Run, stop, start chopping while the braked stance is still held (it must
+# release at once), finish the chop, then expect the idle stance back.
+func _check_post_chop_idle() -> void:
+	var motor = field.gait_motor
+	var motion: RefCounted = field.character_motion
+	await _drive(120, 1.0, 0.0)
+	var hold_ticks := 0
+	var held_through_chop := false
+	var stopped := false
+	for tick in 60:
+		field.gait_motor.step(field, Vector2.ZERO, DT, 0.0)
+		field._step_character(DT, motor.last_travel_speed)
+		await physics_frame
+		stopped = stopped or field.actor.velocity.length_squared() < .000001
+		if stopped and not motor.brake_stance.is_empty(): hold_ticks += 1
+		if hold_ticks >= 2: break
+	if hold_ticks < 2: failures.append("chop after run never reached the braked stance")
+	var target: Vector3 = field.actor.global_position + field.actor.global_basis.z * .8 + Vector3.UP * .9
+	var clip_ticks := ceili(float(Motion.CLIPS[&"chop"][0]) / DT) + 2
+	for tick in clip_ticks:
+		motion.clear_pose()
+		motor.step(field, Vector2.ZERO, DT, 0.0)
+		field._step_character(DT, motor.last_travel_speed)
+		motion.contact(&"chop", target, tick == 0)
+		motion.advance(DT, motor.last_travel_speed, false)
+		await physics_frame
+		held_through_chop = held_through_chop or (tick >= 3 and not motor.brake_stance.is_empty())
+	if held_through_chop: failures.append("braked stance held through the chop")
+	motion.cancel()
+	for tick in roundi(POST_STOP_S / DT):
+		motor.step(field, Vector2.ZERO, DT, 0.0)
+		field._step_character(DT, motor.last_travel_speed)
+		await physics_frame
+	_record_post_stop("chop stop")
 
 func run() -> void:
 	field = load("res://field_opening.tscn").instantiate()
@@ -95,12 +167,14 @@ func run() -> void:
 	field.actor.rotation.y = atan2(axis.x, axis.z)
 	_record("idle with cargo", await _drive(60, 0.0, 1.0))
 	_record_travel_chest("idle with cargo")
+	idle_legs = _legs(field.gait_motor.skeleton)
 	_record("ten second walk with cargo", await _drive(600, 0.35, 1.0))
 	_record_travel_chest("ten second walk with cargo")
 	_record("ten second run and turns with cargo", await _drive(600, 1.0, 1.0))
 	_record_travel_chest("ten second run and turns with cargo")
-	_record("braking with cargo", await _drive(90, 0.0, 1.0))
+	_record("braking with cargo", await _drive(90, 0.0, 1.0, "run stop"))
 	_record_travel_chest("braking with cargo")
+	await _check_post_chop_idle()
 	# Character 1 work and handoff poses, sampled across every authored clip.
 	var motion: RefCounted = field.character_motion
 	for key: StringName in Motion.CLIPS:
@@ -149,7 +223,7 @@ func run() -> void:
 		_record(id, tilt)
 		_record_chest(id + " queue and handoff", attitude, QUEUE_CHEST)
 		customer.queue_free()
-	print("UPRIGHT_TRAVEL ", JSON.stringify({"max_pitch_roll_deg": measurements, "chest_pitch_yaw_roll_deg": chest_measurements, "failures": Array(failures)}))
+	print("UPRIGHT_TRAVEL ", JSON.stringify({"post_stop_idle": post_stop, "max_pitch_roll_deg": measurements, "chest_pitch_yaw_roll_deg": chest_measurements, "failures": Array(failures)}))
 	await Session.drain_field_audio(self, field)
 	field.queue_free()
 	await process_frame
