@@ -722,11 +722,8 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 		label.name = plot.id
 		label.text = "🔒 %s\n%s" % [plot.title, Catalog.LOCKED_COPY]
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.fixed_size = true
-		label.no_depth_test = true
-		label.render_priority = 1
-		label.font_size = 28
-		label.pixel_size = 0.005
+		label.font_size = 22
+		label.pixel_size = 0.0075
 		label.outline_size = 8
 		label.outline_modulate = Color(0.05, 0.08, 0.1, 0.9)
 		label.modulate = Color("#f8e6c4")

@@ -215,10 +215,6 @@ func move_actor(input: Vector2, dt: float) -> float:
 		heading = Vector2(wish.dot(right), wish.dot(near))
 
 
-	if depot and depot.house and depot.house.tier > 0:
-		var local: Vector3 = depot.house.to_local(actor.global_position)
-		if absf(local.x) < 0.9 and local.z >= - 0.42 and local.z <= 2.55:
-			heading *= lerpf(0.18, 0.28, input.length())
 	var carried_units: = 0
 	for count: int in inventory.carried.values():
 		carried_units += count

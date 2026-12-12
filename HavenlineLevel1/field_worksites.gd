@@ -97,11 +97,16 @@ func _site() -> String:
 			best_distance = distance
 	return best
 
+func _supply_ready(site: String, kind: String) -> bool:
+	if world.carry.available_to_station(kind) > 0 or world.carry.incoming(site, kind) > 0:
+		return true
+	return site == "survivor_plot" and world.carry.available_on_shelf(kind) > 0
+
 func handoff_distance(at: Vector3) -> float:
 	var site := _site()
 	if site.is_empty(): return INF
 	var kind := _raw(site)
-	if demand(site,kind) <= 0 or (world.carry.available_to_station(kind) == 0 and world.carry.incoming(site,kind) == 0): return INF
+	if demand(site,kind) <= 0 or not _supply_ready(site, kind): return INF
 	if site == "survivor_plot": return world.Reach.payment_distance(plot,at,world.layout.actor_radius)
 	var rect: Rect2 = world.lakeshore._footprint(0.) if site == "meat" else world.processors._rect(site,0.)
 	return world.Reach.distance_to_rect(Vector2(at.x,at.z),rect)
@@ -138,17 +143,21 @@ func advance(_dt: float, selected: Variant = null) -> void:
 	if active != site: cancel()
 	if site.is_empty() or not world.settlement_loop.can_transact(): return
 	var kind := _raw(site)
-	if demand(site,kind) <= 0 or (world.carry.available_to_station(kind) == 0 and world.carry.incoming(site,kind) == 0):
+	if demand(site,kind) <= 0 or not _supply_ready(site, kind):
 		cancel()
 		return
 	active = site
 	world.carry.visit("work:"+site)
 
 func receive(site: String, kind: String, amount: int) -> bool:
-	if active != site or amount <= 0 or amount > demand(site,kind) or world.inventory.carried[kind] < amount: return false
+	if active != site or amount <= 0 or amount > demand(site,kind): return false
+	var landing: Dictionary = world.carry._landing_at_worksite
+	var from_storage: bool = str(landing.get("from", "")) == world.carry.STOCK
+	var purse: Dictionary = world.inventory.stored if from_storage else world.inventory.carried
+	if int(purse.get(kind, 0)) < amount: return false
 	if not world.carry.take_worksite_receipt(site,kind,amount): return false
 	var journal: Dictionary = world.inventory.settlement
-	world.inventory.carried[kind] -= amount
+	purse[kind] = int(purse[kind]) - amount
 	var cue := "spend_"+kind
 	if site == "survivor_plot":
 		Crew.fund_survivor(journal,amount,world.inventory.survivor_cost)

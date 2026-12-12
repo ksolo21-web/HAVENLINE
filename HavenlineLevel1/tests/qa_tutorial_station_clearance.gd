@@ -111,6 +111,10 @@ func verify(screen: String, font: float, camera: Camera3D, hud) -> void:
 		var body: Rect2 = hud.tutorial_prompt.get_global_rect()
 		var skip: Rect2 = hud.tutorial_skip.get_global_rect()
 		var hinge: Rect2 = hud._fold_band()
+		var font_height: float = hud.tutorial_prompt.get_theme_font("font").get_height(hud.tutorial_prompt.get_theme_font_size("font_size"))
+		var prompt_lines := ceili(body.size.y / maxf(1.0, font_height))
+		if body.size.x < 120.0 or prompt_lines > 4:
+			failures.append("%s %.1f prompt is %d px by %d lines" % [screen, font, int(body.size.x), prompt_lines])
 		if not hud.tutorial_prompt.visible or hud.tutorial_prompt.text.is_empty() \
 				or body.size.y < hud.tutorial_prompt.get_minimum_size().y \
 				or not card.encloses(body) or not card.encloses(skip) \

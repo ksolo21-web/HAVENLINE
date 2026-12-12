@@ -902,11 +902,12 @@ func _plan_visit(dest: String) -> void :
 			due = maxi(0, int(needs.get(kind, 0)) - _outstanding(kind, dest, false))
 		var from_hand: = mini(available, due)
 		var from_shelf := 0
-		if not work and dest != STOCK and _can_send_from_shelf(kind):
+		var shelf_funded := (not work and dest != STOCK) or dest == "work:survivor_plot"
+		if shelf_funded and _can_send_from_shelf(kind):
 			from_shelf = mini(due - from_hand, _available(kind, STOCK))
 		var hand_pieces := from_hand
 		var shelf_pieces := from_shelf
-		if not work and dest != STOCK and kind != "rubber":
+		if shelf_funded and kind != "rubber":
 			# Keep pack and shelf debits separate and fit their models in the reusable pool.
 			hand_pieces = mini(from_hand, PICKUP_PIECES_PER_KIND - mini(from_shelf, 1))
 			shelf_pieces = mini(from_shelf, PICKUP_PIECES_PER_KIND - hand_pieces)
