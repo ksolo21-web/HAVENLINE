@@ -48,8 +48,7 @@ var locked_plots: Node3D
 var plot_ink := StandardMaterial3D.new()
 const FENCE_DEPTH: = 0.6
 const PALISADE_HEIGHT := 2.10
-const COUNTER_HATCH_WIDTH := 1.40
-const COUNTER_HATCH_SILL := 0.98
+const COUNTER_HATCH_WIDTH := 3.54
 const GATE_POST_HEIGHT := 2.20
 const ORIGINAL_BANK_TRUNK_SCALE := 1.05
 # Keep full-detail shadows on the yard ring. Background groves retain their
@@ -489,6 +488,7 @@ func _intersects_box(a: Vector2, b: Vector2, low: Vector2, high: Vector2) -> boo
 func occupies_camp_ground(pos: Vector3, crown_radius: = 0.17) -> bool:
 	if perimeter_stage < 1: return false
 	var p := Vector2(pos.x, pos.z)
+	if Catalog.lane_rect().grow(crown_radius).has_point(p): return true
 	if Catalog.inside(camp_fence, p) or p.distance_to(Catalog.nearest_edge(camp_fence, p)) <= crown_radius + 0.19:
 		return true
 	for outline: Array in camp_plan().apron:
@@ -584,6 +584,10 @@ func _wall_runs(gaps: Array[Vector2], garage_exit: Vector2) -> Array:
 		if Catalog.inside(camp_fence, midpoint + outward * 0.1): outward = -outward
 		var length := a.distance_to(b)
 		var openings: Array[Vector2] = []
+		if counter_hatch.is_finite() and Geometry2D.get_closest_point_to_segment(counter_hatch, a, b).is_equal_approx(counter_hatch):
+			var center := a.distance_to(counter_hatch)
+			var half_span := COUNTER_HATCH_WIDTH * 0.5
+			openings.append(Vector2(center - half_span, center + half_span))
 		for gap in gaps:
 			var nearest := Geometry2D.get_closest_point_to_segment(gap, a, b)
 			if not nearest.is_equal_approx(gap): continue
@@ -610,7 +614,7 @@ func set_counter_hatch(at: Vector2) -> void:
 	if counter_hatch == at: return
 	counter_hatch = at
 	if not polygon_walls.is_empty():
-		_rebuild_walls(world.layout.walls_xz)
+		set_perimeter(perimeter_stage, false, true)
 
 func _append_wall_art(transforms: Array[Transform3D], along: Basis, center: Vector3,
 		span: float, height: float) -> void:
@@ -643,17 +647,7 @@ func _rebuild_walls(rows: Array) -> void:
 		var first := transforms.size()
 		var along := Basis(Vector3.UP, row[4])
 		var center := Vector3(row[0], 0.0, row[1])
-		var local := along.inverse() * (Vector3(counter_hatch.x, 0.0, counter_hatch.y) - center) if counter_hatch.is_finite() else Vector3.INF
-		var half_hatch := COUNTER_HATCH_WIDTH * 0.5
-		var half_wall := float(row[2]) * 0.5
-		if absf(local.z) < 0.005 and absf(local.x) + half_hatch <= half_wall:
-			var left := local.x - half_hatch + half_wall
-			var right := half_wall - local.x - half_hatch
-			_append_wall_art(transforms, along, center + along.x * (left * 0.5 - half_wall), left, PALISADE_HEIGHT)
-			_append_wall_art(transforms, along, center + along.x * local.x, COUNTER_HATCH_WIDTH, COUNTER_HATCH_SILL)
-			_append_wall_art(transforms, along, center + along.x * (half_wall - right * 0.5), right, PALISADE_HEIGHT)
-		else:
-			_append_wall_art(transforms, along, center, float(row[2]), PALISADE_HEIGHT)
+		_append_wall_art(transforms, along, center, float(row[2]), PALISADE_HEIGHT)
 		panel_ranges.append(Vector2i(transforms.size() - first, first))
 	for i in range(rows.size(), polygon_walls.size()):
 		polygon_walls[i].collision_layer = 0
@@ -727,7 +721,7 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 				lines.surface_add_vertex(Vector3(a.x, 0.023, a.y))
 				lines.surface_add_vertex(Vector3(b.x, 0.023, b.y))
 		var plot_center := Catalog.bounds(outside[0]).get_center()
-		var spot := locked_label_spot(plot_center, Catalog.bounds(camp_fence), _pad_points(plan))
+		var spot := locked_label_spot(plot_center, Catalog.bounds(outline), _pad_points(plan))
 		var label := Label3D.new()
 		label.name = plot.id
 		label.text = "🔒 %s\n%s" % [plot.title, Catalog.LOCKED_COPY]
@@ -736,7 +730,7 @@ func _sync_locked_plots(plan: Dictionary) -> void:
 		label.no_depth_test = true
 		label.render_priority = 1
 		label.font_size = 28
-		label.pixel_size = 0.005
+		label.pixel_size = 0.00135
 		label.outline_size = 8
 		label.outline_modulate = Color(0.05, 0.08, 0.1, 0.9)
 		label.modulate = Color("#f8e6c4")

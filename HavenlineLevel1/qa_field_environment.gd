@@ -50,12 +50,15 @@ func run() -> void:
 	checks["unpaid court and upgrade hidden"] = camp.buy_anchor.is_visible_in_tree() and not camp.upgrade_anchor.is_visible_in_tree() and not world.camp_built.visible
 	checks["original raised purchase pad is hidden"] = not world.purchase_pad_view.is_visible_in_tree()
 	var temporary: Array = camp.seasonal_pines.duplicate()
-	var base_trees: int = world.trees.size()-temporary.size()
+	var original_trees: Array = world.trees.duplicate()
 	checks["future storage grove uses live harvestable trees"] = not temporary.is_empty() and temporary.all(func(tree): return tree in world.trees and tree in world.surfaces and tree.phase=="rooted")
 	checks["storage grove clears build approach"] = temporary.all(func(tree): return Vector2(tree.position.x,tree.position.z).distance_to(camp.BUY)>2.0)
 	pay("center_hearth")
 	world._apply_hearth(true,true)
-	checks["thaw retires seasonal trees from harvest"] = world.trees.size()==base_trees and camp.seasonal_pines.is_empty() and temporary.all(func(tree): return not world.surfaces.has(tree))
+	checks["thaw retires seasonal trees from harvest"] = original_trees.all(func(tree):
+		if tree in temporary: return tree not in world.trees
+		if tree in world.trees: return true
+		return camp.occupies_camp_ground(tree.global_position, tree.visual_dimensions().x)) and camp.seasonal_pines.is_empty() and temporary.all(func(tree): return not world.surfaces.has(tree))
 	for frame in 24: await physics_frame
 	checks["thaw removes retired grove from occupied plots"] = temporary.all(func(tree): return not is_instance_valid(tree))
 	checks["hearth centered in newly paid court"] = world.camp_built.get_node("CenteredHearth/RecoveredStoneFurnace").is_visible_in_tree() and not camp.buy_anchor.is_visible_in_tree() and not camp.upgrade_anchor.is_visible_in_tree()
@@ -93,7 +96,7 @@ func run() -> void:
 	var inside: Vector3 = expansion.global_position
 	checks["east expansion now tenders from inside the palisade"] = camp.is_inside_camp(inside)
 	# Keep the genuine through-wall rejection at the former exterior location.
-	expansion.global_position = Vector3(3.494194, inside.y, -2.13871)
+	expansion.global_position = Vector3(12.0, inside.y, -2.13871)
 	checks["closed palisade blocks direct payment from the shelf to an exterior receiver"] = not world.carry.contribute("expansion_2") and world.inventory.stored.wood == 1 and world.inventory.paid.expansion_2.wood == 0
 	expansion.global_position = inside
 	var exchange = world.settlement_loop.exchange

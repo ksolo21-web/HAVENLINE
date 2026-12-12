@@ -54,10 +54,10 @@
       "asset": "res://assets/customer_counter/self_service_counter.glb",
       "fit": "west fence-line section (3.65 m along Z, serving front -X)",
       "footprint": [
-        -1.82500004768372,
-        -0.954999983310699,
-        3.65000009536743,
-        1.9099999666214
+        -0.955,
+        -1.825,
+        1.91,
+        3.65
       ],
       "geometry_bounds": {
         "maximum": [
@@ -79,9 +79,9 @@
       "sha256": "28911fedf08ea17ee0d0d8508bbe646b51a06dcf385447fec8dab585318c9127",
       "sockets": {
         "CustomerOutside": [
-          0.0,
-          0.0,
-          -1.6
+          -1.4,
+          0,
+          1.825
         ],
         "MealOnBoard": [
           0.0,
@@ -89,14 +89,14 @@
           0.0
         ],
         "NotesOnBoard": [
-          1.16,
+          0.1,
           1.085,
-          -0.1
+          -1.16
         ],
         "WorkerInside": [
-          0.0,
-          0.0,
-          1.54
+          1.54,
+          0,
+          2
         ]
       },
       "surfaces": 1,

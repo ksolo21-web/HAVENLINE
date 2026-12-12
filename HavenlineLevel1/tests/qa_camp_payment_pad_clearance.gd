@@ -96,6 +96,14 @@ func run() -> void:
 			var sweeps := gate_sweeps()
 			if level == 1 and not purchased and not world.settlement_loop.works.plot.visible:
 				failures.append("the funded hearth shows the unpaid rescue pad")
+			if level == 1:
+				for entry in [[world.settlement_loop.works.plot, Vector2(-4.2,7.4)], [world.offer_floors[world.Progress.AXES], Vector2(-8.2,4.7)]]:
+					var deck := footprint(entry[0])
+					if not ground(entry[0].global_position).is_equal_approx(entry[1]) or not Rect2(-11,-11,22,22).encloses(deck.grow(1.5)):
+						failures.append(phase + " incorrect square pad position or margin " + str(deck))
+					print("SQUARE_PAD ",entry[0].name," ",deck)
+				if not ground(world.depot.apron.global_position).is_equal_approx(Vector2(-6.6,-4.2)):
+					failures.append("unload mat must be at (-6.6,-4.2)")
 			_inspect(phase + " rescue", world.settlement_loop.works.plot, floor, reachable, sweeps)
 			for mark: Node3D in [world.depot.apron, world.depot.upgrade_mark]:
 				if mark.visible:

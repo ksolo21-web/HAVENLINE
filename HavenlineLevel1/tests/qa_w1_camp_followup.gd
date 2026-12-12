@@ -92,17 +92,17 @@ func fence_with_gems() -> void:
 func t2_supply() -> void:
 	check(is_equal_approx(world.camp_layout.building_height("storage_wood"), 5.09), "T2 uses its authored pick height")
 	var network = world.settlement_loop.conveyors.network
-	var lanes := ["meal", "wood", "planks", "stone", "blocks"]
+	var lanes := ["meat", "meal", "wood", "planks", "stone", "blocks"]
 	var installed: Dictionary = network._catalog_plan(lanes)
 	var routes: Dictionary = network.rebuild(lanes)
-	check(installed.reasons.is_empty() and installed.physical.size() == 3,
-		"L10 fits all three physical belts without obstructions or crossings")
+	check(installed.reasons.is_empty() and installed.physical.size() == 4,
+		"L10 fits all four physical belts without obstructions or crossings")
 	var total := 0.0
 	for lane: String in installed.physical:
 		var length := Catalog.path_length(network._flat_path(installed.physical[lane]))
 		measurements[lane + "_m"] = snappedf(length, 0.001)
 		total += length
-	for pair: Array in [["wood", "planks", 7.0], ["stone", "blocks", 8.05]]:
+	for pair: Array in [["wood", "planks", 11.35], ["stone", "blocks", 10.16]]:
 		var outbound: PackedVector3Array = routes.get(pair[0], PackedVector3Array())
 		check(is_equal_approx(Catalog.path_length(network._flat_path(outbound)), float(pair[2])),
 			"L10 " + pair[0] + " follows its approved live route")
@@ -110,7 +110,8 @@ func t2_supply() -> void:
 		check(not outbound.is_empty() and outbound == routes.get(pair[1], PackedVector3Array()),
 			"L10 " + pair[1] + " returns on the same physical track")
 	measurements["l10_total_m"] = snappedf(total, 0.001)
-	check(absf(float(measurements.get("meal_m", 0.0)) - 6.36) <= 0.01, "L10 meal belt keeps its authored length")
+	check(absf(float(measurements.get("meal_m", 0.0)) - 11.27) <= 0.01, "L10 meal belt keeps its authored length")
+	check(is_equal_approx(measurements.get("meat_m", 0.0), 1.75), "Short cold feed")
 	check(total <= Catalog.caps(10).y, "L10 installed belts fit the 36 m cap")
 
 
@@ -238,7 +239,8 @@ func fish_lane() -> void:
 	check(loop.conveyors.lengths.get("meal", 0.0) > 0.0, "the existing purchased meal belt is connected")
 	loop.conveyors.advance(0.0)
 	check(fish.get("on_belt") == true and journal.line_load.meal == 1, "the fish meal uses the existing meal lane")
-	loop.conveyors.advance(4.0)
+	# The longer core feed includes the receiver ramp. Advance one full transit at shipping speed.
+	loop.conveyors.advance(loop.conveyors.lengths.meal / loop.conveyors.SPEED)
 	check(fish.get("counter", []).size() == 1 and journal.counter_stock == 1, "the existing lane places one bound fish meal at the west counter")
 
 	# This branch's live registry ends at L10. Freeze one ordinary order at

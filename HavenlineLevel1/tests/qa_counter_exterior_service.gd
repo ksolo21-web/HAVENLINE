@@ -54,7 +54,7 @@ func _route(level: int, at: Vector2) -> void:
 		counter.advance(STEP)
 		_sample(fence)
 	check(counter.front_ready(1), label + " admissions reach the actual counter head")
-	check(counter.queue.size() == (6 if level < 8 else 4), label + " all authored queue positions fill")
+	check(counter.queue.size() == 6, label + " all authored queue positions fill")
 	game.encounters.raids.clock.phase = "warning"
 	var saw_departure := false
 	for tick in 400:
@@ -126,8 +126,8 @@ func run() -> void:
 			var previous_inside := inside_frames
 			game.counter.move_to_civilian_lane(Catalog.point(Catalog.slot(plan, "north_counter").xz))
 			_sample(game.field_env.camp_fence)
-			check(game.counter.queue.size() == 4 and game.counter.next_order == 5 and inside_frames == previous_inside,
-				"shore growth immediately publishes a valid four-body lane and retains the next waiting order")
+			check(game.counter.queue.size() == 6 and game.counter.next_order == 7 and inside_frames == previous_inside,
+				"shore growth immediately publishes a valid six-body lane and retains the next waiting order")
 		_route(level, Catalog.point(Catalog.slot(plan, "north_counter").xz))
 		for alternate: Dictionary in plan.get("counter_alternates", []):
 			_route(level, Catalog.point(alternate.xz))

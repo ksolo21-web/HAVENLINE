@@ -688,7 +688,7 @@ func check_level_two_works(complete: bool) -> void:
 	var visible_stacks := stacks.filter(func(node): return node.is_visible_in_tree())
 	if complete:
 		require(bill_paid(ID, spec.items[0].bill), "Level 2 keeps the exact completed works receipt")
-		require(visible_stacks.size()==1, "Level 2 shows exactly one completed log stack")
+		require(visible_stacks.is_empty() and game.campaign_pieces.get(ID) == game.depot.house, "Level 2 uses the existing storehouse without a duplicate log pile")
 	else:
 		require(is_instance_valid(pad) and pad.is_visible_in_tree() and game.carry.receivers.get(ID)==pad,
 			"first Level 2 build pad is visible and receives payments")
