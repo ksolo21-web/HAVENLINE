@@ -226,6 +226,9 @@ func _plot_options(list: Array) -> void:
 		list.append(_entry(label + "  ·  " + world.CampCatalog.LOCKED_COPY, "plot_gems:" + str(plot.offer_id)))
 
 
+static func counted_goods(amount: int, one: String, many: String) -> String:
+	return "%d %s" % [amount, one if amount == 1 else many]
+
 func _raw_balance_lines(book, balances: Dictionary, width: = INF) -> PackedStringArray:
 	var lines: = PackedStringArray()
 	var counts: = PackedStringArray()
@@ -254,8 +257,12 @@ func refresh() -> void :
 			var available_width: = minf(465.0, hud._safe_rect().size.x - 8.0) - 40.0
 			var lines: = _raw_balance_lines(book, world.carry.carried_raw(), available_width)
 			var hand: Dictionary = book.hand_goods()
-			lines.append("%d planks   ·   %d blocks" % [hand.planks, hand.blocks])
-			lines.append("%d cooked meat   ·   $%d" % [hand.meal, hand.money])
+			lines.append("%s   ·   %s" % [counted_goods(hand.planks, "plank", "planks"), counted_goods(hand.blocks, "block", "blocks")])
+			# No currency symbol. A zero balance is omitted so the sheet never reads as a store price.
+			var meal_line := "%d cooked meat" % hand.meal
+			if int(hand.money) != 0:
+				meal_line += "   ·   %d marks" % int(hand.money)
+			lines.append(meal_line)
 			lines.append("Axe damage %d" % P.axe_hit_damage(book.equipped_axes()))
 			var truck: Dictionary = world.snow_truck.visible_cargo()
 			if not truck.is_empty():

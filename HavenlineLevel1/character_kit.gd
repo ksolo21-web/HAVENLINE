@@ -124,6 +124,7 @@ func _place(sheathed: bool) -> void:
 	tool.global_position = hands_mid - axis * grip_mid * scale + side * 0.08
 	tool.global_basis = _basis_y(axis)
 	tool.scale = Vector3.ONE * scale
+	_lift_clear_of_snow(tool)
 	tool.show()
 
 func _stick(tool: Node3D, xform: Transform3D, length: float) -> void:
@@ -134,6 +135,30 @@ func _stick(tool: Node3D, xform: Transform3D, length: float) -> void:
 		up = Vector3.UP
 	tool.global_basis = _basis_y(up)
 	tool.scale = Vector3.ONE * (length / 0.70)
+	_lift_clear_of_snow(tool)
+
+func _lift_clear_of_snow(tool: Node3D) -> void:
+	# A shaft that follows a low or sideways bone leaves only the head above
+	# the snow. Raise the whole mesh so the haft is visible with the head.
+	if not is_instance_valid(_actor): return
+	var box := _mesh_bounds(tool)
+	if not box.has_volume(): return
+	var world_box := tool.global_transform * box
+	var floor_y := _actor.global_position.y + 0.12
+	if world_box.position.y < floor_y:
+		tool.global_position.y += floor_y - world_box.position.y
+
+func _mesh_bounds(tool: Node3D) -> AABB:
+	var combined := AABB()
+	var first := true
+	var parts := tool.find_children("*", "MeshInstance3D", true, false)
+	if tool is MeshInstance3D: parts.append(tool)
+	for part: MeshInstance3D in parts:
+		var local := tool.global_transform.affine_inverse() * part.global_transform
+		var box := local * part.get_aabb()
+		combined = box if first else combined.merge(box)
+		first = false
+	return combined
 
 func _basis_y(y_axis: Vector3) -> Basis:
 	var x_axis := y_axis.cross(Vector3.FORWARD)

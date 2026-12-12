@@ -69,6 +69,8 @@ class Supply extends Control:
 var portrait: = TextureRect.new()
 var camp_dock = preload("res://field_camp_dock.gd").new()
 var chapter_detail: = Label.new()
+var pack_notice: Label
+var health_cue: Label
 var objective_caption: = Label.new()
 var accent: = ColorRect.new()
 var rail_backs: Array[Panel] = []
@@ -124,6 +126,8 @@ var nearby_threat: = false
 var objective_message: = ""
 var objective_offer := ""
 var objective_home := Rect2()
+enum TutorialSkip { BESIDE_HINT, BESIDE_CAPTION, BELOW_CAPTION }
+var objective_skip_layout := TutorialSkip.BESIDE_HINT
 var counter_camera_focus := false
 var counter_objective_relocated := false
 var shown_balances: Array[int] = []
@@ -317,20 +321,21 @@ func show_pack_landing(kind: String, bundles: int) -> void :
 	var points: = 17
 	while points > 14 and TYPE.get_string_size(fit, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > width: points -= 1
 	if TYPE.get_string_size(fit, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > width: fit = "Pack +%d types" % parts.size() if parts.size() > 1 else "Pack received " + str(Ledger.TITLES[kind]).to_lower()
-	chapter_detail.add_theme_font_size_override("font_size", points)
-	chapter_detail.text = fit
-	chapter_detail.accessibility_name = spoken
-	chapter_detail.size = chapter_detail.get_minimum_size()
+	# The level title stays in the header. The delta is a separate notice.
+	pack_notice.text = fit
+	pack_notice.accessibility_name = spoken
+	pack_notice.size = pack_notice.get_minimum_size()
+	pack_notice.show()
+	reflow()
 	arrival_timer = create_tween()
 	arrival_timer.tween_interval(1.35)
 	arrival_timer.tween_callback(_finish_pack_landing)
 
 func _finish_pack_landing() -> void :
 	recent_pickups.clear()
-	chapter_detail.add_theme_font_size_override("font_size", 17)
-	chapter_detail.text = "Camp  ·  Level %d" % maxi(1, shown_level)
-	chapter_detail.accessibility_name = chapter_detail.text
-	chapter_detail.size = chapter_detail.get_minimum_size()
+	if pack_notice:
+		pack_notice.hide()
+	reflow()
 
 func _place_event_caption() -> void :
 	if not event_caption or not event_caption.visible: return
@@ -510,7 +515,15 @@ func _ready() -> void :
 	chapter_detail.text = "Camp  ·  Level %d" % maxi(1, shown_level)
 	chapter_detail.accessibility_live = AccessibilityServer.LIVE_POLITE
 	add_child(chapter_detail)
+	pack_notice = _label(17, INK)
+	pack_notice.name = "PackNotice"
+	pack_notice.hide()
 	health_text = _label(15, INK)
+	health_cue = _label(15, Color("#8c222a"))
+	health_cue.name = "HealthCue"
+	health_cue.text = "Return to the hearth to heal"
+	health_cue.accessibility_name = health_cue.text
+	health_cue.hide()
 	threat_text = _label(16, Color("#ffbd9f"))
 	threat_text.text = "Wolves nearby"
 	threat_text.accessibility_name = threat_text.text
@@ -570,7 +583,7 @@ func _ready() -> void :
 	objective.add_child(objective_activity)
 	objective_activity.hide()
 	tutorial_skip.name = "SkipTutorial"
-	tutorial_skip.text = "Skip"
+	tutorial_skip.text = "Skip tutorial"
 	tutorial_skip.accessibility_name = "Skip tutorial"
 	tutorial_skip.add_theme_font_override("font", TYPE)
 	tutorial_skip.add_theme_font_size_override("font_size", 22)
@@ -667,7 +680,35 @@ func present_level_complete(status: String, items: String, test_label: String, a
 	if not action.is_empty(): level_continue.text = action
 	reflow()
 
+func _sheet_open() -> bool:
+	return is_instance_valid(camp_dock) and camp_dock.sheet.visible
+
+func _completion_obstacles() -> Array:
+	var obstacles: Array = [plate, objective, event_caption]
+	var map_node: Node = get_node_or_null("WorldMap")
+	if map_node:
+		var mini: Control = map_node.get("mini")
+		if is_instance_valid(mini) and mini.visible:
+			obstacles.append(mini)
+		var modal: Control = map_node.get("modal")
+		if map_node.get("expanded") and is_instance_valid(modal) and modal.visible:
+			obstacles.append(modal)
+	var compass := get_node_or_null("HomeCompass") as Control
+	if is_instance_valid(compass) and compass.visible:
+		obstacles.append(compass)
+	if _sheet_open():
+		obstacles.append(camp_dock.sheet)
+	var host = camp_dock.world if is_instance_valid(camp_dock) else null
+	if host and host.get("encounters"):
+		obstacles.append(host.encounters.raids.sites.notice)
+	return obstacles
+
 func _place_level_complete(safe: Rect2) -> void:
+	# A carried-resources sheet owns the lower screen. Continue/Retry must not
+	# draw across "Storage details".
+	if _sheet_open():
+		level_continue.hide()
+		level_continue_offline.hide()
 	var stick_on_right: bool = is_instance_valid(thumbstick.world) and "access" in thumbstick.world and thumbstick.world.access.values.right_stick
 	var pane := dock_pane(hud_pane(safe, not stick_on_right))
 	var touch := min_touch_canvas()
@@ -699,9 +740,7 @@ func _place_level_complete(safe: Rect2) -> void:
 	var column := Rect2(panel_x, pane.position.y, panel_width, pane.size.y)
 	var resource_clear := maxf(pane.position.y, counts_area.end.y + 8.0)
 	var panel_top := resource_clear
-	var obstacles := [plate, objective, event_caption]
-	var host = camp_dock.world
-	if host and host.get("encounters"): obstacles.append(host.encounters.raids.sites.notice)
+	var obstacles := _completion_obstacles()
 	for obstacle in obstacles:
 		if is_instance_valid(obstacle) and obstacle.visible and obstacle.get_global_rect().intersects(column):
 			panel_top = maxf(panel_top, obstacle.get_global_rect().end.y + 10.0)
@@ -712,7 +751,7 @@ func _place_level_complete(safe: Rect2) -> void:
 		panel_bottom = minf(panel_bottom, level_continue.position.y - 8.0)
 	var latest_top := panel_bottom - level_complete_panel.size.y
 	if latest_top < resource_clear:
-		if _place_caption_above_fold(safe, touch, obstacles): return
+		if _place_caption_above_fold(safe, touch, _completion_obstacles()): return
 		level_complete_panel.hide()
 		return
 	level_complete_panel.position = Vector2(panel_x, minf(panel_top, latest_top))
@@ -768,6 +807,11 @@ func set_health(amount: int, maximum: int) -> void :
 	hp_capacity = maximum
 	health_text.text = "%d / %d" % [amount, maximum]
 	health_bar.accessibility_name = "Health %d of %d" % [amount, maximum]
+	# 20/30 is the low-health example: at or under two thirds, and still alive.
+	var low := amount > 0 and amount * 3 <= maximum * 2
+	if health_cue:
+		health_cue.visible = low
+		health_cue.accessibility_name = "Health %d of %d. Return to the hearth to heal" % [amount, maximum] if low else ""
 	for bar in [health_bar, health_trail]: bar.max_value = maximum
 	if health_tween: health_tween.kill()
 	health_bar.value = amount
@@ -908,9 +952,8 @@ func settlement_status(journal: Dictionary, activity: float) -> void :
 	shown_level = int(journal.level)
 	var heading := "Camp  ·  Level %d" % maxi(1, shown_level)
 	var quantity: = {"cash": totals[0], "planks": totals[1], "blocks": totals[2], "meals": totals[3]}
-	if recent_pickups.is_empty():
-		chapter_detail.text = heading
-		chapter_detail.accessibility_name = heading
+	chapter_detail.text = heading
+	chapter_detail.accessibility_name = heading
 	stock_row.visible = totals.max() > 0
 	for kind: String in quantity:
 		var amount: int = quantity[kind]
@@ -1034,7 +1077,15 @@ func reflow() -> void :
 	chapter.size = chapter.get_minimum_size()
 	chapter_detail.position = top + Vector2(79, detail_y)
 	chapter_detail.size = chapter_detail.get_minimum_size()
+	if pack_notice and pack_notice.visible:
+		pack_notice.position = Vector2(top.x + 79.0, plate.position.y + plate.size.y + 4.0)
+		pack_notice.size = pack_notice.get_minimum_size()
+		if chapter_detail.get_global_rect().intersects(pack_notice.get_global_rect()):
+			pack_notice.position.y = chapter_detail.get_global_rect().end.y + 4.0
 	health_text.position = top + Vector2(hero_width - 62.0, health_y)
+	if health_cue and health_cue.visible:
+		health_cue.position = health_text.position + Vector2(0.0, health_text.get_minimum_size().y + 2.0)
+		health_cue.size = health_cue.get_minimum_size()
 	health_text.size = health_text.get_minimum_size()
 	for bar in [health_trail, health_bar]:
 		bar.position = top + Vector2(79, health_y + 11.0)
@@ -1123,7 +1174,7 @@ func reflow() -> void :
 		card_width = minf(card_width, maxf(300.0, minimum_width))
 	var notice_offset := 31.0 if nearby_threat or damage_text.visible else 0.0
 	var objective_y := maxf(top.y + 89.0 + extra_height + notice_offset, resource_end + 6.0)
-	_layout_objective_card(card_width)
+	_layout_objective_card(card_width, _default_skip_layout(card_width))
 	_move_objective(Vector2(top.x, objective_y))
 	objective_home = objective.get_rect()
 	counter_objective_relocated = false
@@ -1160,27 +1211,51 @@ func _move_objective(at: Vector2) -> void:
 	prompt.position += translation
 	payment_track.position += translation
 
-func _card_dimensions(width: float, compact: bool) -> Dictionary:
+func _skip_width() -> float:
+	return maxf(tutorial_skip.get_minimum_size().x, min_touch_canvas()) if tutorial_prompt.visible else 0.0
+
+func _caption_fits_header(width: float, skip_width: float) -> bool:
+	return width >= objective_caption.get_minimum_size().x + 28.0 + skip_width
+
+func _default_skip_layout(width: float) -> TutorialSkip:
+	if not tutorial_prompt.visible or tutorial_skip.get_minimum_size().x <= min_touch_canvas() + 1.0:
+		return TutorialSkip.BESIDE_HINT
+	if _caption_fits_header(width, _skip_width()): return TutorialSkip.BESIDE_CAPTION
+	return TutorialSkip.BELOW_CAPTION
+
+func _card_dimensions(width: float, skip_layout: TutorialSkip) -> Dictionary:
 	var content: float = ticket.content_height(width)
 	if ticket.fallback:
 		prompt.size.x = width - 30.0
 		content = maxf(48.0, prompt.get_minimum_size().y + 20.0)
-	var skip_width := maxf(tutorial_skip.get_minimum_size().x, min_touch_canvas()) if tutorial_prompt.visible else 0.0
-	var top := maxf(27.0, min_touch_canvas() + 6.0) if compact else 27.0
+	var skip_width := _skip_width()
+	var caption_height := maxf(23.0, objective_caption.get_minimum_size().y)
+	var top := caption_height + 4.0
+	var skip_y := 4.0
+	if skip_layout == TutorialSkip.BESIDE_CAPTION:
+		top = maxf(top, min_touch_canvas() + 6.0)
+	elif skip_layout == TutorialSkip.BELOW_CAPTION:
+		skip_y = 8.0 + caption_height
+		top = skip_y + min_touch_canvas() + 2.0
 	var ticket_bottom := top + content + (6.0 if payment_track.visible else 0.0)
 	var body_height := 0.0
 	if tutorial_prompt.visible:
-		tutorial_prompt.size.x = width - 31.0 - (0.0 if compact else skip_width)
-		body_height = maxf(tutorial_prompt.get_minimum_size().y + 6.0, 0.0 if compact else min_touch_canvas()) + 9.0
+		var inline := skip_layout == TutorialSkip.BESIDE_HINT
+		tutorial_prompt.size.x = width - 31.0 - (skip_width if inline else 0.0)
+		body_height = maxf(tutorial_prompt.get_minimum_size().y + 6.0, min_touch_canvas() if inline else 0.0) + 9.0
+		if inline: skip_y = ticket_bottom + 4.0
 	var activity_height := objective_activity.get_minimum_size().y + 6.0 if objective_activity.visible else 0.0
 	return {"top": top, "content": content, "ticket_bottom": ticket_bottom, "skip_width": skip_width,
+		"skip_y": skip_y, "caption_height": caption_height,
 		"body_height": body_height, "height": ticket_bottom + body_height + activity_height}
 
-func _layout_objective_card(width: float, compact := false) -> void:
-	var card := _card_dimensions(width, compact)
+func _layout_objective_card(width: float, skip_layout: TutorialSkip) -> void:
+	objective_skip_layout = skip_layout
+	var card := _card_dimensions(width, skip_layout)
 	objective.size = Vector2(width + 10.0, card.height)
 	objective_caption.position = Vector2(18, 5)
-	objective_caption.size = Vector2(width - 28.0 - (card.skip_width if compact else 0.0), 23)
+	var caption_width := width - 28.0 - (float(card.skip_width) if skip_layout == TutorialSkip.BESIDE_CAPTION else 0.0)
+	objective_caption.size = Vector2(caption_width, card.caption_height)
 	ticket.position = Vector2(7, card.top - 2.0)
 	ticket.size = Vector2(width, card.content)
 	ticket.queue_redraw()
@@ -1191,7 +1266,7 @@ func _layout_objective_card(width: float, compact := false) -> void:
 	if tutorial_prompt.visible:
 		tutorial_prompt.position = Vector2(19.0, card.ticket_bottom + 4.0)
 		tutorial_prompt.size.y = card.body_height - 9.0
-		tutorial_skip.position = Vector2(width - card.skip_width, 4.0 if compact else card.ticket_bottom + 4.0)
+		tutorial_skip.position = Vector2(width - card.skip_width, card.skip_y)
 		tutorial_skip.size = Vector2(card.skip_width, min_touch_canvas())
 	if objective_activity.visible:
 		objective_activity.position = Vector2(19.0, card.ticket_bottom + card.body_height)
@@ -1239,21 +1314,22 @@ func place_tutorial_card(subjects: Array[Rect2]) -> bool:
 	var current := objective.get_rect()
 	if safe.encloses(current) and not reserved.any(func(box: Rect2): return current.intersects(box)): return true
 
-	var skip_width := maxf(tutorial_skip.get_minimum_size().x, min_touch_canvas())
+	var skip_width := _skip_width()
 	var caption_width := objective_caption.get_minimum_size().x + 32.0
 	var heading_width: float = ticket.art_width() + ticket.text_width(ticket.heading, ticket.CAPTION_SIZE) + 2.0 * ticket.PAD
 	var minimum_width := maxf(maxf(180.0, caption_width), 0.0 if ticket.fallback else heading_width)
 	var best := Vector2.INF
 	var best_width := 0.0
-	var compact := false
+	var best_layout := TutorialSkip.BESIDE_HINT
 	var score := INF
 	var measured := {}
 	for space in _card_pockets(safe, reserved, Vector2(minimum_width + 10.0, 75.0)):
 		var width := minf(objective_home.size.x - 10.0, floorf(space.size.x - 10.0))
-		for use_header: bool in [false, true]:
-			if use_header and width < caption_width + skip_width: continue
-			var key := Vector2(width, float(use_header))
-			if not measured.has(key): measured[key] = _card_dimensions(width, use_header).height
+		for skip_layout: TutorialSkip in [TutorialSkip.BESIDE_HINT, TutorialSkip.BESIDE_CAPTION, TutorialSkip.BELOW_CAPTION]:
+			if skip_layout == TutorialSkip.BESIDE_CAPTION and not _caption_fits_header(width, skip_width): continue
+			if width < skip_width + 48.0: continue
+			var key := Vector2(width, float(skip_layout))
+			if not measured.has(key): measured[key] = _card_dimensions(width, skip_layout).height
 			var size := Vector2(width + 10.0, measured[key])
 			if size.y > space.size.y: continue
 			var at := objective_home.position.clamp(space.position, space.end - size)
@@ -1261,17 +1337,16 @@ func place_tutorial_card(subjects: Array[Rect2]) -> bool:
 			if movement >= score: continue
 			best = at
 			best_width = width
-			compact = use_header
+			best_layout = skip_layout
 			score = movement
 	if best.is_finite():
-		_layout_objective_card(best_width, compact)
+		_layout_objective_card(best_width, best_layout)
 		_move_objective(best)
 		return true
 	else:
 		# Measuring alternate wraps updates the label's Control width.
 		# Restore its current dimensions when the view has no open pocket.
-		var current_compact := tutorial_skip.position.y == 4.0
-		_layout_objective_card(current.size.x - 10.0, current_compact)
+		_layout_objective_card(current.size.x - 10.0, objective_skip_layout)
 		return false
 
 func _save_banner_bounds() -> Rect2:

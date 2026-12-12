@@ -87,6 +87,7 @@ var visit_started: = 0.0
 var scheduled: Array[Dictionary] = []
 var next_piece: = 0
 var release_group: = 1
+var payment_release_window := 0.0
 var worksite_demand: Callable
 var worksite_land: Callable
 var _landing_at_worksite: = {}
@@ -373,18 +374,28 @@ func _take_flight(kind: String) -> Node3D:
 		return spare.pop_back() as Node3D
 	return _piece(kind)
 
+func _payment_at_capacity(kind: String) -> bool:
+	if kind == "rubber": return false
+	var active := 0
+	for flight in flights:
+		if flight.kind != kind: continue
+		active += 1
+		if active == PICKUP_PIECES_PER_KIND: return true
+	return false
+
 func _release_flight(kind: String, unit: Node3D) -> void :
-	unit.hide()
 	if not spare_flights.has(kind):
 		spare_flights[kind] = []
 	var spare: Array = spare_flights[kind]
-	if spare.size() < PICKUP_PIECES_PER_KIND:
-		if unit.get_parent() == null:
-			add_child(unit)
-		spare.append(unit)
-	else:
-		# 0.10.8: overflow returns to the shared FieldArt pool.
-		FieldArt.give(unit)
+	if spare.size() >= PICKUP_PIECES_PER_KIND:
+		# These are visual-only models. Release them when their flight ends so
+		# a bulk delivery cannot leave a second cleanup batch for the tree.
+		unit.free()
+		return
+	unit.hide()
+	if unit.get_parent() == null:
+		add_child(unit)
+	spare.append(unit)
 
 func _piece(kind: String) -> Node3D:
 	var node: Node3D = factory.call(kind, float(FieldArt.WIDTHS[kind]))
@@ -588,7 +599,7 @@ func contribute(id: String) -> bool:
 		return false
 	var needs: = inventory.remaining(id)
 	for kind: String in Inventory.PAYMENT_KINDS + inventory.Settlement.HAND_PRODUCTS.keys():
-		if needs.get(kind, 0) <= _outstanding(kind, id, false):
+		if needs.get(kind, 0) <= _outstanding(kind, id, false) or _payment_at_capacity(kind):
 			continue
 		for origin: String in [HAND, STOCK]:
 			if origin == STOCK and not _can_send_from_shelf(kind):
@@ -821,12 +832,12 @@ func visit(dest: String) -> void :
 	if next_piece >= scheduled.size():
 		_plan_visit(dest)
 	var interval: = _release_interval(dest)
+	var payment := dest != STOCK and not dest.begins_with("work:")
 	while next_piece < scheduled.size():
 		if _departure_room() <= 0: break
 		var wave: = floori(float(next_piece) / release_group)
 		if clock - visit_started + 1e-05 < wave * interval: break
 		var row: = scheduled[next_piece]
-		next_piece += 1
 		var qty: = mini(int(row.units), _available(row.kind, row.source))
 		if dest == STOCK:
 			qty = mini(qty, _available(row.kind, HAND) - int(storage_protected.get(row.kind, 0)))
@@ -834,6 +845,8 @@ func visit(dest: String) -> void :
 			qty = mini(qty, int(worksite_demand.call(dest.trim_prefix("work:"), row.kind)) - _outstanding(row.kind, dest, false))
 		elif dest != STOCK:
 			qty = mini(qty, int(inventory.remaining(dest).get(row.kind, 0)) - _outstanding(row.kind, dest, false)) if inventory.offer_open(dest) else 0
+		if payment and qty > 0 and _payment_at_capacity(row.kind): break
+		next_piece += 1
 		if qty <= 0: continue
 		var index: = int(inventory.stored[row.kind]) + _outstanding(row.kind, STOCK, false) if dest == STOCK else 0
 		_send(row.kind, row.source, dest, index, qty)
@@ -844,6 +857,8 @@ func _last_release_wave() -> int:
 func _release_interval(dest: String) -> float:
 	if dest in ["work:wood", "work:stone", "work:meat"]:
 		return HOPPER_SPACING
+	if payment_release_window > 0.0:
+		return payment_release_window / maxi(1, _last_release_wave())
 	var window: = RELEASE_WINDOW if dest == STOCK else PLOT_RELEASE
 	var interval: = window / maxi(1, _last_release_wave())
 	return minf(0.1, interval) if release_group == 1 else interval
@@ -866,6 +881,7 @@ func _plan_visit(dest: String) -> void :
 	scheduled.clear()
 	next_piece = 0
 	release_group = 1
+	payment_release_window = 0.0
 	visit_started = clock
 	var rows: Array[Dictionary] = []
 	var total: = 0
@@ -885,12 +901,18 @@ func _plan_visit(dest: String) -> void :
 		else:
 			due = maxi(0, int(needs.get(kind, 0)) - _outstanding(kind, dest, false))
 		var from_hand: = mini(available, due)
-		if from_hand > 0: rows.append({"kind": kind, "source": HAND, "units": from_hand})
-		total += from_hand
-		if work or dest == STOCK or not _can_send_from_shelf(kind): continue
-		var from_shelf: = mini(due - from_hand, _available(kind, STOCK))
-		if from_shelf > 0: rows.append({"kind": kind, "source": STOCK, "units": from_shelf})
-		total += from_shelf
+		var from_shelf := 0
+		if not work and dest != STOCK and _can_send_from_shelf(kind):
+			from_shelf = mini(due - from_hand, _available(kind, STOCK))
+		var hand_pieces := from_hand
+		var shelf_pieces := from_shelf
+		if not work and dest != STOCK and kind != "rubber":
+			# Keep pack and shelf debits separate and fit their models in the reusable pool.
+			hand_pieces = mini(from_hand, PICKUP_PIECES_PER_KIND - mini(from_shelf, 1))
+			shelf_pieces = mini(from_shelf, PICKUP_PIECES_PER_KIND - hand_pieces)
+		if from_hand > 0: rows.append({"kind": kind, "source": HAND, "units": from_hand, "pieces": hand_pieces})
+		if from_shelf > 0: rows.append({"kind": kind, "source": STOCK, "units": from_shelf, "pieces": shelf_pieces})
+		total += from_hand + from_shelf
 	if total == 0: return
 
 
@@ -906,8 +928,12 @@ func _plan_visit(dest: String) -> void :
 	var remaining: = total
 	while remaining > 0:
 		for row in rows:
-			var amount: = mini(row.units, group)
-			if amount == 0: continue
+			if row.units == 0: continue
+			var amount := mini(row.units, maxi(group, ceili(float(row.units) / int(row.pieces))))
 			scheduled.append({"kind": row.kind, "source": row.source, "units": amount})
 			row.units -= amount
+			row.pieces -= 1
 			remaining -= amount
+	if not work and dest != STOCK and scheduled.size() < total:
+		# Preserve the original first release and total stream window for grouped payments.
+		payment_release_window = minf(PLOT_RELEASE, 0.1 * (total - 1))

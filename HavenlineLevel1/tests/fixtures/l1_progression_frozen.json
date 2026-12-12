@@ -16,23 +16,23 @@
       "wood": 20
     },
     "expansion_1": {
-      "wood": 12,
-      "stone": 6
+      "wood": 6,
+      "stone": 12
     },
     "storage_wood": {
       "wood": 10
     },
     "storage_stone": {
-      "wood": 8,
-      "stone": 6
+      "wood": 2,
+      "stone": 12
     },
     "storage_meat": {
-      "wood": 7,
-      "meat": 5
+      "wood": 4,
+      "meat": 8
     },
     "expansion_2": {
-      "wood": 15,
-      "stone": 10
+      "wood": 9,
+      "stone": 16
     },
     "camp_cooker": {
       "wood": 12,
@@ -294,7 +294,7 @@
       "house_tier": 0,
       "next_storage": "storage_wood",
       "next_build": "storage_wood",
-      "snapshot_sha256": "3c2f8918c793314164b6556feeb2cfd0a8877a9d286f31d35a470d0d86902001"
+      "snapshot_sha256": "800fc0e893d6b09d12a7f7383385ef6980986f0e4d2bf67026f4c0609f2f233d"
     },
     {
       "purchase": "storage_wood",
@@ -302,7 +302,7 @@
       "house_tier": 1,
       "next_storage": "storage_stone",
       "next_build": "storage_stone",
-      "snapshot_sha256": "284d0472ffb6b60193d38312c5d4ba9f7d89836bbbf4c027b20284a57896252b"
+      "snapshot_sha256": "bfab88efc3aea3cb2ad7958cc21397e3e0852378a724676be95eda32bd6fe769"
     },
     {
       "purchase": "storage_stone",
@@ -310,7 +310,7 @@
       "house_tier": 2,
       "next_storage": "storage_meat",
       "next_build": "storage_meat",
-      "snapshot_sha256": "ef62b694e07dcccdd07ad3b7081a9619031fa649e61b6b78e0fefa809b69dbab"
+      "snapshot_sha256": "27286575a460597e16f97fb30eced1b41139b4b38cf9b446144409e988501a71"
     },
     {
       "purchase": "storage_meat",
@@ -318,7 +318,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "expansion_2",
-      "snapshot_sha256": "60191f47b64395c4b730ab9ea49c70a4c9d80b1cb5f8c011ec57d5169f88f675"
+      "snapshot_sha256": "c247b6e5cff344713d70b17ba4a7638d23abbebc719ee72ca087ff6d8fc11cc5"
     },
     {
       "purchase": "expansion_2",
@@ -326,7 +326,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "camp_cooker",
-      "snapshot_sha256": "843fd90b6f1b4673ee2f06e7ffd0a8ade3c3a368d8439ac4e3065f03fcb44624"
+      "snapshot_sha256": "d00ba052e4b084e62e6c53de8bdced4213795ba55585d4649d6a19a328a1f85d"
     },
     {
       "purchase": "watchtower",
@@ -334,7 +334,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "camp_cooker",
-      "snapshot_sha256": "9518339bc3984069c1d21b190a22f2ff0dc1773424174596193f7b1213e149f5"
+      "snapshot_sha256": "ed75651bc7996dd7eb4bdb9ae3fd0761b376f8ef97b6f1f06279ab074c72ed2e"
     },
     {
       "purchase": "orbit_upgrade",
@@ -342,7 +342,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "camp_cooker",
-      "snapshot_sha256": "55eb66290278ba6118eb979d5a0c8efeca83a5c9b47a3e57aa0381a14ea7e07d"
+      "snapshot_sha256": "c214970a7cdaf82ee47e4886cf644c2f473f04e35a7c96279f5d763a5ac78d80"
     },
     {
       "purchase": "camp_cooker",
@@ -350,7 +350,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "saw_bench",
-      "snapshot_sha256": "b10e6be18fdeb9be2d9a47cff4eb17746500e085e3ee52d03e2a2b9915eb8cb3"
+      "snapshot_sha256": "324a634dec09df72a1d07b5acf7618ba95f99510a42d2f150e523a512b6ed6fa"
     },
     {
       "purchase": "saw_bench",
@@ -358,7 +358,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "quarry_drill",
-      "snapshot_sha256": "24e2b20695dc069abad584fa7a4fd5556f030107b840b3b261864e3d6085f455"
+      "snapshot_sha256": "32c63461c1e67ef4525e9deeceebfc2c5590c1c2702a089ca158947669839145"
     },
     {
       "purchase": "quarry_drill",
@@ -366,7 +366,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "snow_garage",
-      "snapshot_sha256": "87a55986114a9983174b30044e4ea69c1c8b1d0ae8aa433761fdab1c61279304"
+      "snapshot_sha256": "65ecdfcce72398dc82cbaabdad5ca7d48e4248eccdc783b8a42eccc754da865f"
     },
     {
       "purchase": "meal_conveyor",
@@ -374,7 +374,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "snow_garage",
-      "snapshot_sha256": "c12089072e13f235e504372a938e301f88ee1b8a4f37a513baa648674be3b71c"
+      "snapshot_sha256": "4d791b36c67d0783bd7eb0a2da61936e546530e9156bf3b0293d1f75ecfc370c"
     },
     {
       "purchase": "supply_conveyors",
@@ -382,7 +382,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "snow_garage",
-      "snapshot_sha256": "86e2798d6fe5ad7cfe38a82ebd3b4e8b8f7a6b048a32b6433679a43c41093c06"
+      "snapshot_sha256": "2370231313c721af6415f9625804818d75b8710a2692b5b1ff44885c88a23c28"
     },
     {
       "purchase": "orbit_upgrade_5",
@@ -390,7 +390,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "snow_garage",
-      "snapshot_sha256": "482da8563566e76c9c0d91c4551ff37486bbd182b73541fe9efa0b4dc8ba65e3"
+      "snapshot_sha256": "afd8557b04ac7dc3bf0470ee33a8cc32483fccf58ff0b6d517f37581fe8ee162"
     },
     {
       "purchase": "orbit_upgrade_7",
@@ -398,7 +398,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "snow_garage",
-      "snapshot_sha256": "874dd26b5f4167b507dbb6bacea154973107074e5d9eec07e7372e5e295643a6"
+      "snapshot_sha256": "9a7a538fefe6b931439efd18a462f6427db6ccdee6e4266e5a5b1443f23d15eb"
     },
     {
       "purchase": "orbit_upgrade_9",
@@ -406,7 +406,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "snow_garage",
-      "snapshot_sha256": "a27171ff7e2c336d79d1a440dbdc1a3c2f1ec764f377cd74b0614200452fde9d"
+      "snapshot_sha256": "1f5a5daa368c142fe7a6bf13280d77017425602c4af157d05f6dbd81230ac20b"
     },
     {
       "purchase": "snow_garage",
@@ -414,7 +414,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "snow_truck",
-      "snapshot_sha256": "dd62e099337c3c06dc07ef6ba61014a919460e6363861c207f0eb69842d220ac"
+      "snapshot_sha256": "9c81ddbd5813b4fb580967b4154e8b8320d2c2d8e68f139dbc0bacc881369b87"
     },
     {
       "purchase": "snow_truck",
@@ -422,7 +422,7 @@
       "house_tier": 3,
       "next_storage": "",
       "next_build": "",
-      "snapshot_sha256": "61d960d7c77855559bec2c9c934a1599d2c5c3ae45492a74c376867975d4ee9a"
+      "snapshot_sha256": "05d14769c5e01c531c21b880c121b3fcd3df23f1da309085fe5e405210c45a3c"
     }
   ]
 }

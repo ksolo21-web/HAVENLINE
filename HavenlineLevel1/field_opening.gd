@@ -1658,7 +1658,7 @@ func _can_fund_vehicle_offer(id: String) -> bool:
 	for kind: String in bill:
 		if int(bill[kind]) <= 0: continue
 		if int(inventory.carried.get(kind, 0)) > 0: return true
-		if inventory.storage_open(kind) and int(inventory.stored[kind]) > 0: return true
+		if inventory.storage_open(kind) and int(inventory.stored.get(kind, 0)) > 0: return true
 	return false
 
 # 0.10.8 (item 3): a player pushing the stick without moving for

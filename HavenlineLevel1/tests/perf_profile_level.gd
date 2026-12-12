@@ -6,6 +6,7 @@ const Profile = preload("res://opening_save.gd")
 const Quality = preload("res://orbit_visual_quality.gd")
 const STEP := 1.0 / 60.0
 const FRAMES := 60
+const OPENING_PAYMENT_FRAME := 24
 const MONITORS := {
 	"draw_calls": Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME,
 	"primitives": Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME,
@@ -461,6 +462,32 @@ func paid_camp(preset_index: int, fixed_seed: int, source_version: int) -> void:
 	await preload("res://tests/lifecycle_test_profile.gd").drain_field_audio(self,field)
 	field.get_window().close_requested.emit()
 
+func step_opening_frame(frame: int, previous_mine: float, camera_start: Vector3) -> void:
+	match frame:
+		0: steer(true)
+		8:
+			steer(false)
+			route.walk = first_position.distance_to(field.actor.global_position) > .02
+			var tree = field.resource_tree
+			stage(tree.global_position + Vector3.RIGHT * 1.25)
+			route.chop = tree.strike(tree.TREE_ID, tree.last_sequence+1, field.actor.global_position, Vector3.LEFT)
+		16:
+			var rock = field.resource_rock
+			stage(rock.global_position + Vector3.RIGHT * 1.25)
+			var scheduled_mine: bool = rock.strike(rock.ROCK_ID, rock.last_sequence+1, field.actor.global_position, Vector3.LEFT)
+			# The live orbit may have already mined this bank during the
+			# measured approach, putting this follow-up strike on cooldown.
+			var recorded_mine: bool = rock.get_meta(field.context.LAST_GATHER_HIT, -INF) > previous_mine
+			route.mine = scheduled_mine or recorded_mine
+		OPENING_PAYMENT_FRAME: position_for_payment()
+		32: stock_automation()
+		40: exercise_raid()
+		48:
+			var old_size: float = field.camera.size
+			field.set_zoom_ratio(1.5)
+			route.camera = (camera_start.distance_to(field.camera.global_position) > .02
+				and not is_equal_approx(old_size, field.camera.size))
+
 func run() -> void:
 	if "--list-levels" in OS.get_cmdline_user_args():
 		var levels := []
@@ -516,30 +543,7 @@ func run() -> void:
 	start_trace()
 	var previous := Time.get_ticks_usec()
 	for frame in FRAMES:
-		match frame:
-			0: steer(true)
-			8:
-				steer(false)
-				route.walk = first_position.distance_to(field.actor.global_position) > .02
-				var tree = field.resource_tree
-				stage(tree.global_position + Vector3.RIGHT * 1.25)
-				route.chop = tree.strike(tree.TREE_ID, tree.last_sequence+1, field.actor.global_position, Vector3.LEFT)
-			16:
-				var rock = field.resource_rock
-				stage(rock.global_position + Vector3.RIGHT * 1.25)
-				var scheduled_mine: bool = rock.strike(rock.ROCK_ID, rock.last_sequence+1, field.actor.global_position, Vector3.LEFT)
-				# The live orbit may have already mined this bank during the
-				# measured approach, putting this follow-up strike on cooldown.
-				var recorded_mine: bool = rock.get_meta(field.context.LAST_GATHER_HIT, -INF) > previous_mine
-				route.mine = scheduled_mine or recorded_mine
-			24: position_for_payment()
-			32: stock_automation()
-			40: exercise_raid()
-			48:
-				var old_size: float = field.camera.size
-				field.set_zoom_ratio(1.5)
-				route.camera = (camera_start.distance_to(field.camera.global_position) > .02
-					and not is_equal_approx(old_size, field.camera.size))
+		step_opening_frame(frame, previous_mine, camera_start)
 		await RenderingServer.frame_post_draw
 		trace.record(frame, {0:"walk",8:"chop",16:"mine",24:"payment",32:"automation",40:"raid",48:"zoom"}.get(frame, "advance"))
 		var now := Time.get_ticks_usec()
