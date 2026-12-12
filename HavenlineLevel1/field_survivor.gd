@@ -26,7 +26,7 @@ const LADEN_SPEED := 2.8
 const ACCELERATION := 7.2
 const BRAKING := 10.0
 const FOOT_RADIUS := .25
-const FORESTER_AXE_STANDOFF := .66
+const FORESTER_AXE_STANDOFF := .86
 const SUPPLIES := ["wood","stone","meat"]
 var world
 var worker_id := "forester"
@@ -1600,7 +1600,9 @@ func _work_face(site: Node3D, feet: Vector3, mining: bool) -> Vector3:
 		var pose = Human.HarvestPose
 		var grips: Array = pose.PICK_GRIPS if mining else pose.AXE_GRIPS
 		var tip: Vector3 = Human.WorkSwing.PICK_TIP if mining else Human.WorkSwing.AXE_EDGE
-		profile.tool_reach = minf(tip.distance_to(grips[0]),tip.distance_to(grips[1])) * (.50 if mining else .45)
+		profile.tool_reach = minf(tip.distance_to(grips[0]),tip.distance_to(grips[1])) * .80
+		# Strike a chest-high bite of trunk rather than a shoulder-high one so the swing ends with the arms extended.
+		if not mining: profile.strike_drop = .60
 	var toward := feet.direction_to(site.global_position).slide(Vector3.UP).normalized()
 	var hit: Dictionary = solver.solve(profile,feet,toward,{
 		"faces":world.surfaces[site][1], "bounds":geometry.get_aabb(), "transform":geometry.global_transform
