@@ -2,7 +2,7 @@ extends "res://tests/qa_worker_jobs.gd"
 
 const TEST := "res://tests/qa_worker_paid_axe_contacts.gd"
 const Progress := preload("res://field_progression.gd")
-const Harvest := preload("res://forester_harvest_pose.gd")
+const Baked := preload("res://forester_baked_swing.gd")
 const STEP := 1.0 / 60.0
 const STRENGTHS := [1, 1, 2, 2, 3]
 
@@ -23,18 +23,8 @@ func _measure_work_pose(sample: Dictionary) -> void:
 	if planted_boots.is_empty(): planted_boots = boots
 	for side in boots.size():
 		sample.boot_drift_m = maxf(sample.get("boot_drift_m", 0.0), boots[side].distance_to(planted_boots[side]))
-	var beat := Harvest._axe_phase(clampf(worker.swing_time / actor.CHOP_SECONDS, 0.0, 1.0))
-	for side_index in 2:
-		var side := "L" if side_index == 0 else "R"
-		var grip: Vector3 = Harvest.AXE_GRIPS[side_index]
-		var socket: Vector3 = Harvest.AXE_GLOVES[side_index]
-		if side_index == 1:
-			var rear := Harvest._rear_grasp(beat, false)
-			socket = rear[0]
-			grip.y += rear[1].z
-		var glove := rig.to_global(rig.get_bone_global_pose(actor.bones["Palm." + side]) * socket)
-		var target: Vector3 = actor.tool.to_global(grip)
-		sample.grip_gap_m = maxf(sample.get("grip_gap_m", 0.0), glove.distance_to(target))
+	# Both gloved fists stay on their haft points through the baked swing.
+	sample.grip_gap_m = maxf(sample.get("grip_gap_m", 0.0), Baked.grip_error(actor, false))
 
 func _initialize() -> void:
 	if not Session.isolated(self, TEST): run.call_deferred()

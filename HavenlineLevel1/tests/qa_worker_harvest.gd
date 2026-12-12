@@ -1,5 +1,6 @@
 extends "res://tests/qa_worker_jobs.gd"
 ## The real worker works unassisted in the published opening snowfield.
+const BakedSwing := preload("res://forester_baked_swing.gd")
 const HERE := "res://tests/qa_worker_harvest.gd"
 const WorkSwing := preload("res://forester_work_swing.gd")
 const ApprovedTools := preload("res://weapon_orbit.gd")
@@ -102,13 +103,8 @@ func _inspect_motion(name_: String, site: Node3D, phase: float, mining: bool) ->
 	var recording_phase: Array=motion[name_]
 	if recording_phase.size()>=SAMPLE_PHASES.size() or phase<SAMPLE_PHASES[recording_phase.size()]: return
 	var tool: Node3D=worker.actor.mining_tool if mining else worker.actor.tool
-	var grips: Array=WorkSwing.PICK_GRIPS if mining else WorkSwing.AXE_GRIPS
-	var rig: Skeleton3D=worker.actor.skeleton
-	var grip_distance := 0.0
-	for side_index in 2:
-		var name_bone := "Palm.L" if side_index==0 else "Palm.R"
-		var hand := rig.to_global(rig.get_bone_global_pose(rig.find_bone(name_bone)).origin)
-		grip_distance=maxf(grip_distance,hand.distance_to(tool.to_global(grips[side_index])))
+	# Both gloved fists against their haft points on the baked clip.
+	var grip_distance: float = BakedSwing.grip_error(worker.actor, mining)
 	var boots: PackedVector3Array=worker.actor.forester_gait.tread.points()
 	var low := INF
 	for boot: Vector3 in boots: low=minf(low,boot.y)

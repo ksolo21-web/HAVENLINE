@@ -17,6 +17,7 @@ const RESTING_SLEEVE := .27
 const ApprovedTools := preload("res://weapon_orbit.gd")
 const ToolStaging := preload("res://forester_tool_staging.gd")
 const HarvestPose := preload("res://forester_harvest_pose.gd")
+const BakedSwing := preload("res://forester_baked_swing.gd")
 const WorkSwing := preload("res://forester_work_swing.gd")
 const ToolContacts := preload("res://orbit_head_contacts.gd")
 var skeleton: Skeleton3D
@@ -191,7 +192,7 @@ func pose(action: String, phase: float, harvesting := false) -> void:
 		var mining := mode == "mine"
 		var held := mining_tool if mining else tool
 		if harvesting and not tool_pose.is_valid():
-			HarvestPose.drive(self, held, phase, mining)
+			BakedSwing.drive(self, held, phase, mining)
 		else:
 			if not work_strike_point.is_finite(): return
 			var target := to_local(work_strike_point)

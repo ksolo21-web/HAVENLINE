@@ -1584,7 +1584,7 @@ func _face_site(site: Node3D) -> void:
 
 func _harvest_heading(site: Node3D, mining: bool) -> float:
 	var toward := site.global_position - actor.global_position
-	var offset := Human.HarvestPose.PICK_HEADING if mining else Human.HarvestPose.AXE_HEADING
+	var offset := Human.BakedSwing.PICK_HEADING if mining else Human.BakedSwing.AXE_HEADING
 	if core_motion:
 		offset = -.74 if mining else -.14
 	return atan2(toward.x, toward.z) + offset
