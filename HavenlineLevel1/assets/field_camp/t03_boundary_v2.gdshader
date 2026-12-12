@@ -17,6 +17,13 @@ uniform vec4 iron_tint : source_color=vec4(0.20,0.21,0.24,1.0);
 // Loom 2026-12-12: weathered bark relief and how strongly the golden reference grain tints timber.
 uniform float bark_strength=0.0;
 uniform float grain_mix=1.0;
+// Loom 2026-12-12: textured PBR panel (Meshy palisade) instead of the vertex palette.
+uniform bool use_maps=false;
+uniform sampler2D albedo_map : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D orm_map : hint_default_white, filter_linear_mipmap, repeat_disable;
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap, repeat_disable;
+uniform sampler2D emission_map : source_color, hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform float fill_strength=1.0;
 uniform sampler2D reference_grain : source_color, filter_linear_mipmap, repeat_enable;
 varying vec3 world_position;
 float h(vec3 q){q=fract(q*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -33,6 +40,14 @@ void fragment(){
     bool grain_enabled=use_reference_grain;
     float rough=roughness_value;
     float metal=metallic_value;
+    if(use_maps){
+        vec3 orm=texture(orm_map,UV).rgb;
+        ALBEDO=texture(albedo_map,UV).rgb;
+        ROUGHNESS=orm.g;
+        METALLIC=orm.b*.6;
+        NORMAL_MAP=texture(normal_map,UV).rgb;
+        EMISSION=texture(emission_map,UV).rgb*fill_strength;
+    } else {
     if(vertex_palette){
         int surface=int(round(UV2.x));
         grain_enabled=surface==0;
@@ -60,4 +75,5 @@ void fragment(){
     ROUGHNESS=rough;
     METALLIC=metal;
     EMISSION=emission+bounce*(albedo*vec3(.85,.59,.41)+vec3(.11,.055,.025));
+    }
 }

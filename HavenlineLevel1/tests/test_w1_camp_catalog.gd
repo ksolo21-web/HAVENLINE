@@ -190,7 +190,7 @@ func run() -> void:
 		panel_count += chunk.multimesh.instance_count
 	expect(panel_count == environment.palisade_transforms.size() and environment.palisade_chunks.size() > 1,
 		"Each authored panel is represented exactly once in a bounded regional batch")
-	expect(mesh.surface_get_array_index_len(0) == 9978 * 3,  # Loom 2026-12-12 PBR palisade v3 (was 14680)
+	expect(mesh.surface_get_array_index_len(0) == 9000 * 3,  # Loom 2026-12-12 Meshy frontier palisade (was 14680)
 		"Near camera palisade retains all donor triangles")
 
 	inventory.settlement.level = 2

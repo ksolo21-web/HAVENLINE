@@ -21,6 +21,10 @@ const StationPad: = preload("res://field_station_pad.gd")
 const SNOW: = preload("res://assets/field_camp/field_snow.gdshader")
 const TIMBER: = preload("res://assets/field_camp/t03_boundary_v2.gdshader")
 const GRAIN: = preload("res://assets/field_camp/golden_timber_grain.png")
+const PALISADE_ALBEDO: = preload("res://assets/field_camp/frontier_palisade_albedo.jpg")
+const PALISADE_ORM: = preload("res://assets/field_camp/frontier_palisade_orm.jpg")
+const PALISADE_NORMAL: = preload("res://assets/field_camp/frontier_palisade_normal.jpg")
+const PALISADE_FILL: = preload("res://assets/field_camp/frontier_palisade_emission.jpg")
 var world
 var buy_anchor: = Node3D.new()
 var upgrade_anchor: = Node3D.new()
@@ -192,12 +196,12 @@ func donor_mesh(source: Mesh) -> MeshInstance3D:
 		if not palette.has(code):
 			var ink: = ShaderMaterial.new()
 			ink.shader = TIMBER
-			var colors: = {"timber_dark": "af7740", "iron": "343640", "brass": "c69655", "snow": "e8f2f6", "blue": "455966", "rope": "efd0a1", "timber": "ffffff"}
+			var colors: = {"timber_dark": "6e5140", "iron": "343640", "brass": "c69655", "snow": "e8f2f6", "blue": "455966", "rope": "d9bb8a", "timber": "b39a8a"}
 			ink.set_shader_parameter("base_color", Color(colors.get(code, "85614a")))
 			ink.set_shader_parameter("detail_strength", 0.012)
 			if code in ["timber", "timber_dark"]:
-				ink.set_shader_parameter("ground_bounce", 0.43)
-				ink.set_shader_parameter("emission_color", Vector3(0.048, 0.033, 0.017))
+				ink.set_shader_parameter("ground_bounce", 0.26)
+				ink.set_shader_parameter("emission_color", Vector3(0.040, 0.030, 0.022))
 			if code == "snow":
 				ink.set_shader_parameter("emission_color", Vector3(0.16, 0.188, 0.218))
 			elif code == "rope":
@@ -207,6 +211,8 @@ func donor_mesh(source: Mesh) -> MeshInstance3D:
 			if code == "timber":
 				ink.set_shader_parameter("use_reference_grain", true)
 				ink.set_shader_parameter("reference_grain", GRAIN)
+				# Weathered brown to sit with the Meshy palisade (was the golden grain at full strength).
+				ink.set_shader_parameter("grain_mix", 0.45)
 			palette[code] = ink
 		vis.set_surface_override_material(i, palette[code])
 	return vis
@@ -251,17 +257,17 @@ func _batched_panel_mesh() -> ArrayMesh:
 	var material := ShaderMaterial.new()
 	material.shader = TIMBER
 	material.set_shader_parameter("vertex_palette", true)
-	material.set_shader_parameter("dark_timber_tint", Color("#9a6a42"))
-	material.set_shader_parameter("snow_tint", Color("#eef5fa"))
-	material.set_shader_parameter("rope_tint", Color("#d9bb8a"))
-	material.set_shader_parameter("iron_tint", Color("#3a3c44"))
-	material.set_shader_parameter("grain_mix", 0.5)
-	material.set_shader_parameter("bark_strength", 0.85)
-	material.set_shader_parameter("roughness_value", 0.88)
-	material.set_shader_parameter("detail_strength", 0.012)
-	material.set_shader_parameter("ground_bounce", 0.26)
-	material.set_shader_parameter("emission_color", Vector3(0.040, 0.030, 0.020))
-	material.set_shader_parameter("reference_grain", GRAIN)
+	# Meshy frontier palisade: one textured PBR surface (albedo, ORM, normal, ambient fill).
+	material.set_shader_parameter("use_maps", true)
+	material.set_shader_parameter("albedo_map", PALISADE_ALBEDO)
+	material.set_shader_parameter("orm_map", PALISADE_ORM)
+	material.set_shader_parameter("normal_map", PALISADE_NORMAL)
+	material.set_shader_parameter("emission_map", PALISADE_FILL)
+	# The shader's normal map needs tangents; the OBJ arrays carry none.
+	var tangent_tool := SurfaceTool.new()
+	tangent_tool.create_from_arrays(out)
+	tangent_tool.generate_tangents()
+	out = tangent_tool.commit_to_arrays()
 	# Use the same authored positions, normals, UVs, palette and material.
 	# Keep the full mesh when close; a distant panel can use fewer triangles.
 	var imported := ImporterMesh.new()
