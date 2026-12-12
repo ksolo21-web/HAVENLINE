@@ -1861,9 +1861,11 @@ func _sync_core_pads(layout_level := 0) -> void:
 		if inventory.campaign and id not in [Progress.FIRST, Progress.SECOND]:
 			# Shelf-funded upgrades need a clear path from the storehouse.
 			preferred = CampCatalog.point(CampCatalog.data.orbit_upgrade_xz)
+		# The axe deck is 2.613 m wide. Turn its narrow edge toward the west wall.
+		var yaw := 0.0 if id in [Progress.FIRST, Progress.SECOND] else PI * .5
+		mark.set_deck_yaw(yaw)
 		var at := _campaign_payment_position(mark, preferred)
 		mark.global_position = Vector3(at.x, mark.global_position.y, at.y)
-		mark.set_deck_yaw(0.0)
 		mark.set_meta(&"outside_camp_payment", not camp_layout.inside(at))
 		Reach.forget(mark)
 	for id in ["camp_cooker", "saw_bench", "quarry_drill", "watchtower"]:

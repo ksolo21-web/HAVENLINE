@@ -7,7 +7,7 @@ const COUNTER_DESTINATION := Vector2(-11,.55)
 const WAREHOUSE_DESTINATION := Vector2(-5.5,-6.0)
 const TIER_DESTINATION := Vector2(-5.75,-6.0)
 const HEARTH_DESTINATION := Vector2(-4.50,4.0)
-const DRILL_DESTINATION := Vector2(6.5,-3.0)
+const DRILL_DESTINATION := Vector2(5.0,-2.0)
 const TOWER_DESTINATION := Vector2(6.5,5.0)
 var layout
 var log_entries: Array = []

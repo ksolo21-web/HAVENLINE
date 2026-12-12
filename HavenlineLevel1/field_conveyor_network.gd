@@ -320,11 +320,16 @@ func _catalog_plan(live: Array, moving := "", delta := Vector2.ZERO) -> Dictiona
 		axis[-1] += to_delta
 		if lane == "meal":
 			var machine := Receiver.new()
-			if not machine.position_for(world, Vector3.LEFT):
+			var shift := _moved_guide_end(plan, "north_counter", moving, delta)
+			if not machine.position_for(world, Vector3.LEFT, .40, shift):
 				reasons[lane] = "belt_gap"
 				continue
 			kitchen_receiver = machine
+			# Keep the receiver flush when the counter changes bays. Each
+			# metre of extra vertical travel replaces two half-metre returns.
+			axis[1].x -= shift.y * .5
 			axis[-1] = Planner.xz(machine.inlet(lane))
+			axis[2] = Vector2(axis[1].x,axis[-1].y)
 		var reason := _path_reason(axis, axes, lane == "meat")
 		var clearance := float(Catalog.data.belt.gap)
 		if reason.is_empty():

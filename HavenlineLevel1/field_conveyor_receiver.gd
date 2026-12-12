@@ -23,12 +23,12 @@ func along(at:Vector3) -> float:
 func inset(at:Vector3) -> bool:
 	return along(at)>=.04 and along(at)<=LENGTH+.001 and absf(at.z-origin.z)<=WIDTH*.5+.01
 
-func position_for(world,direction:Vector3,_offset:float=.40) -> bool:
+func position_for(world,direction:Vector3,_offset:float=.40, shift := Vector2.ZERO) -> bool:
 	flow = direction
 	var layout = world.camp_layout
 	var row: Dictionary = layout.Catalog.slot(layout.plan(), "logistics.meal_receiver")
 	if row.is_empty(): return false
-	var center: Vector2 = layout.Catalog.point(row.xz)
+	var center: Vector2 = layout.Catalog.point(row.xz) + shift
 	origin = Vector3(center.x, 0.0, center.y) - flow * LENGTH * 0.5
 	shell = Rect2(center - Vector2(LENGTH, WIDTH) * 0.5, Vector2(LENGTH, WIDTH))
 	return layout.fits(shell, 0.38)
