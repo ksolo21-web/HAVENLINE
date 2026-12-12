@@ -213,8 +213,14 @@ func move_actor(input: Vector2, dt: float) -> float:
 			wish = gate.passage_heading(actor.global_position, wish)
 		encounters.prepare_gate_passage()
 		heading = Vector2(wish.dot(right), wish.dot(near))
-
-
+	if depot and depot.house and depot.house.tier > 0 and heading.length_squared() > 0.0001 and actor is CharacterBody3D:
+		var local: Vector3 = depot.house.to_local(actor.global_position)
+		if absf(local.x) < 0.9 and local.z >= -0.42 and local.z <= 2.55:
+			var right_axis: Vector3 = camera.global_basis.x
+			var near_axis: Vector3 = right_axis.cross(Vector3.UP)
+			var step: Vector3 = right_axis * heading.x + near_axis * heading.y
+			if step.length_squared() > 0.0001 and (actor as CharacterBody3D).test_move(actor.global_transform, step.normalized() * 1.2):
+				heading = heading.limit_length(0.25)
 	var carried_units: = 0
 	for count: int in inventory.carried.values():
 		carried_units += count
@@ -640,12 +646,6 @@ func _site_starter_quarry() -> void :
 		resource_rock.position = Vector3(-2.3, 0.0, field_env.wood_a_position().y + 4.45)
 
 func selected_tool() -> String:
-	var gathering: Node3D = character_motion.gather_target
-	if is_instance_valid(gathering):
-		return "pickaxe" if gathering is ResourceRockScript else "axe"
-	# The gather scan takes a reachable quarry before a nearby pine.
-	if quarry_in_reach():
-		return "pickaxe"
 	return "axe"
 
 func swirl_candidates() -> Variant:
@@ -665,6 +665,11 @@ func _step_character(dt: float, speed: float) -> void :
 	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
 	super (dt, speed)
 	_step_gather_stroke(dt)
+	# The orbit keeps the axe contact that mining and door clearance were
+	# tuned for. The visible mesh follows the gather target.
+	var gathering: Node3D = character_motion.gather_target
+	character_kit.display_tool = "pickaxe" if is_instance_valid(gathering) and gathering is ResourceRockScript else "axe"
+	character_kit.show_tools()
 
 func _gather_surface(body: Node3D) -> Vector3:
 	if not reachable(body): return Vector3.INF
@@ -748,7 +753,7 @@ func quarry_in_reach() -> bool:
 func accept_contact(body: Node3D) -> bool:
 	if not field_ready or persist_blocked or reset_time > 0:
 		return false
-	if character_kit.equipped not in ["axe", "pickaxe"]: return false
+	if character_kit.equipped != "axe": return false
 	var impact: = body.global_position
 	if surfaces.has(body) and character_kit.hit_geometry == surfaces[body][0] and character_kit.hit_position.is_finite():
 		impact = character_kit.hit_position

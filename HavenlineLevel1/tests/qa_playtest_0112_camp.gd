@@ -16,7 +16,7 @@ func _tool_visible(person: Node3D, mining: bool) -> bool:
 func run() -> void:
 	var definition = Levels.load_level("w1_l02.json")
 	var works: Dictionary = definition.offer_definition("L2_project_1")
-	verify("the Level 2 works order no longer requests a log pile", works.station_kit.is_empty() and works.visible_piece.art == "")
+	verify("the Level 2 works order no longer builds a log pile", works.station_kit.is_empty())
 	field = Scene.instantiate()
 	root.add_child(field)
 	await physics_frame
@@ -33,23 +33,25 @@ func run() -> void:
 	verify("the completed east-wing works leave no log pile", stacks.size() == 1 and meshes.is_empty())
 	verify("the storehouse and saw bench offers remain", book.costs.has("storage_wood") and book.costs.has("saw_bench"))
 	field.actor.global_position = field.resource_rock.global_position + Vector3(1.1, 0, 0)
-	field._step_character(1.0 / 60.0, 0.0)
+	for _frame in 3:
+		field._step_character(1.0 / 60.0, 0.0)
 	var kit = field.character_kit
 	var pick_shown := false
 	var axe_shown := false
 	for slot: Dictionary in kit.slots:
 		pick_shown = pick_shown or slot.pickaxe.visible
 		axe_shown = axe_shown or slot.axe.visible
-	verify("the player equips the pickaxe at a rock", kit.equipped == "pickaxe" and pick_shown and not axe_shown)
+	verify("the player shows the pickaxe while mining a rock", kit.display_tool == "pickaxe" and pick_shown and not axe_shown)
 	field.character_motion.cancel()
 	field.actor.global_position = field.resource_tree.global_position + Vector3(1.1, 0, 0)
-	field._step_character(1.0 / 60.0, 0.0)
+	for _frame in 3:
+		field._step_character(1.0 / 60.0, 0.0)
 	pick_shown = false
 	axe_shown = false
 	for slot: Dictionary in kit.slots:
 		pick_shown = pick_shown or slot.pickaxe.visible
 		axe_shown = axe_shown or slot.axe.visible
-	verify("the player equips the axe at a tree", kit.equipped == "axe" and axe_shown and not pick_shown)
+	verify("the player shows the axe while chopping a tree", kit.display_tool == "axe" and axe_shown and not pick_shown)
 	var person: Node3D = field.survivor.actor
 	person.work_strike_point = person.global_position + Vector3(0, 0.8, 1.2)
 	person.change_harvesting_grip(true, true, 1.0)

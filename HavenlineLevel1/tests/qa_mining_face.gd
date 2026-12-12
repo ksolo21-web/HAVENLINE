@@ -45,7 +45,7 @@ func step_mine() -> void:
 	if mine.strikes != previous and mine.strikes in [1,2]:
 		var tag := "contact-"+str(mine.strikes)
 		var kit = field.character_kit
-		all_strikes_use_orbiting_axes = all_strikes_use_orbiting_axes and kit.active and kit.equipped == "pickaxe"
+		all_strikes_use_orbiting_axes = all_strikes_use_orbiting_axes and kit.active and kit.display_tool == "pickaxe"
 		for slot: Dictionary in kit.slots:
 			all_strikes_use_orbiting_axes = all_strikes_use_orbiting_axes and not slot.axe.visible
 		milestones[tag] = clock
