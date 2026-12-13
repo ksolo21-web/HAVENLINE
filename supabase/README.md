@@ -72,3 +72,25 @@ contention, server-side verification, reward mappings and one-time admission.
 These are contract tests. The live ledger and verified progression adapters,
 data import and native session transport require separate integration
 verification.
+
+### Linked account inventory replicas and erasure
+
+The optional W1 Edge gateway accepts three additional actions for a verified,
+non-anonymous Google identity. The bearer subject must equal account_id.
+The Auth service key stays on the server. The feature remains off in unconfigured builds.
+
+* read_replica returns revision 0 if absent, otherwise a revision, checksum, schema_version and payload.
+* write_replica accepts the last observed revision, an exact UTF-8 inventory snapshot
+  string (version 18, up to 1 MiB) and its lowercase SHA-256. A 409 returns the
+  winning revision and checksum. Re-read before resolving a conflict. Never retry
+  with a new revision implicitly. This is untrusted backup data, separate from
+  verified progression, receipts, purchases and the active world save.
+* delete_account requires explicit confirmation equal to DELETE. The gateway checks
+  the cleanup trigger before calling Auth Admin for a hard delete. Deleting the
+  Auth row removes the replica by FK and clears W1 and player rows transactionally.
+  A successful reply includes a correlation receipt, not an additional retained
+  user record. The client signs out. Device-local play remains available.
+
+Before a release, verify the complete upstream player FK graph, any Storage
+object ownership, retention requirements and the public deletion request page
+in staging. Disposable fixtures cannot certify production cleanup or store compliance.

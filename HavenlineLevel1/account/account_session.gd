@@ -49,7 +49,13 @@ static var _shared: RefCounted
 static func shared() -> RefCounted:
 	if _shared == null:
 		_shared = new(Config.load_config(), preload("res://account/account_http_godot.gd").new(), Store.new())
+		_shared.configure_replica()
 	return _shared
+
+func configure_replica() -> void:
+	if not config.can_link(): return
+	replica_adapter = preload("res://account/account_replica_gateway.gd").new(self)
+	deletion_adapter = replica_adapter.erase
 
 static func reset_shared(value: RefCounted = null) -> void:
 	_shared = value
@@ -480,7 +486,6 @@ func resume_guest(done: Callable) -> void:
 	signed_out = false
 	bootstrap(done)
 
-# The checked-in W1 gateway only supports plots and level completion.
 # Require an explicit authenticated adapter and a durable receipt.
 var deletion_adapter: Callable
 
@@ -498,7 +503,11 @@ func request_deletion(confirmed: bool, done: Callable) -> void:
 			done.call({"result":"unavailable"})
 			return
 		deletion_adapter.call(owner, func(reply: Dictionary):
-			if epoch != generation or reply.get("owner") != owner or reply.get("status") != "accepted" or not reply.get("receipt") is String or reply.receipt.is_empty():
+			if epoch != generation or reply.get("owner") != owner or reply.get("status") not in ["accepted","deleted"] or not reply.get("receipt") is String or reply.receipt.is_empty():
 				done.call({"result":"unconfirmed"})
+				return
+			if reply.status == "deleted":
+				var result := sign_out()
+				done.call({"result":"deleted" if result.result == "signed_out" else "deleted_cleanup_failed", "receipt":reply.receipt})
 				return
 			done.call({"result":"requested", "receipt":reply.receipt})))

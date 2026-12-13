@@ -295,17 +295,17 @@ func refresh() -> void :
 				if account.replica_adapter != null:
 					list.append(_entry("Sync progress", "account_sync"))
 				list.append(_entry("Sign out", "account_out"))
-				list.append(_entry("Request account deletion", "account_delete"))
+				list.append(_entry("Delete online account", "account_delete"))
 			elif account.signed_out:
 				list.append(_entry("Play as guest", "account_guest"))
 			else:
 				list.append(_entry("Link Google", "account_link"))
 			list.append(_entry("Back", "accessibility"))
 		"Delete account":
-			title.text = "Request account deletion?"
-			description = "This requests permanent removal of the online account and its cloud progress."
+			title.text = "Delete online account?"
+			description = "Permanently delete the online account and cloud progress. Local progress stays on this device."
 			list.append(_entry("Cancel", "account"))
-			list.append(_entry("Confirm request", "account_confirm"))
+			list.append(_entry("Delete permanently", "account_confirm"))
 		"Tutorial skip":
 			title.text = "Skip tutorial?"
 			description = "You can replay tips in Accessibility."
@@ -513,7 +513,7 @@ func _sync_progress() -> void:
 	replica.sync(world.inventory, _account_reply)
 
 func _account_reply(reply: Dictionary) -> void:
-	account_notice = {"synced":"Progress synced.", "conflict":"Both saves kept. Choose which to restore before syncing.", "restore_ready":"Cloud progress saved separately on this device.", "signed_out":"Signed out on this device.", "linked":"Google linked.", "opened":"Finish in your browser.", "requested":"Deletion request received.", "ready":"Guest session ready.", "unsupported":"Deletion requests are unavailable. No request was sent."}.get(reply.result, "Could not finish. Local progress is unchanged.")
+	account_notice = {"deleted":"Online account and cloud progress deleted.", "deleted_cleanup_failed":"Account deleted. Clear app data to remove stored credentials.", "synced":"Progress synced.", "conflict":"Both saves kept. Choose which to restore before syncing.", "restore_ready":"Cloud progress saved separately on this device.", "signed_out":"Signed out on this device.", "linked":"Google linked.", "opened":"Finish in your browser.", "requested":"Deletion request received.", "ready":"Guest session ready.", "unsupported":"Deletion requests are unavailable. No request was sent."}.get(reply.result, "Could not finish. Local progress is unchanged.")
 	if tab == "Account": refresh()
 	if reply.result == "linked": _sync_progress()
 

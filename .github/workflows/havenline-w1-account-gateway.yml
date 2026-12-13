@@ -66,3 +66,4 @@ jobs:
           PGDATABASE=w1_catalog_fixture psql -X -v ON_ERROR_STOP=1 -f supabase/tests/w1_catalog_seed.sql
           createdb w1_verified_fixture
           PGDATABASE=w1_verified_fixture psql -X -v ON_ERROR_STOP=1 -f supabase/tests/w1_verified_authority.sql
+          PGDATABASE=w1_verified_fixture psql -X -v ON_ERROR_STOP=1 -f supabase/tests/w1_replica.sql

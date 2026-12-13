@@ -84,6 +84,11 @@ func sync(book, done: Callable) -> void:
 				_finish(done, "invalid_remote")
 				return
 			gateway.compare_exchange(owner, revision, local, func(reply: Dictionary):
+				if epoch == session.generation and reply.get("owner") == owner and reply.get("status") == "conflict" and _revision(reply) > revision:
+					# Next sync stages the winning remote. Never retry
+					# a contested upload against a blindly advanced revision.
+					_finish(done, "conflict")
+					return
 				if epoch != session.generation or reply.get("owner") != owner or reply.get("status") != "ok" or reply.get("checksum") != local.checksum or _revision(reply) <= revision:
 					_finish(done, "retry")
 					return
