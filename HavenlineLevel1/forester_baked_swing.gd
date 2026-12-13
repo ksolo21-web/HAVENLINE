@@ -24,12 +24,12 @@ static var _contact := {}
 static func contact(mining: bool) -> float:
 	return float(clip(mining).get_meta("contact"))
 
-## Straight distance from the chest pivot to the blade at the contact beat in
-## the baked clip (rig metres), plus the short planted-boot lunge the runtime may
-## add; the work-face solver budgets reach from it.
+## Planar distance from the boots to the blade at the contact beat in the baked
+## clip (rig metres), plus the short planted-boot lunge the runtime may add; the
+## work-face solver budgets reach from it.
 static func reach(mining: bool) -> float:
-	var anim := clip(mining)
-	return (anim.get_meta("strike_tip") as Vector3).distance_to(anim.get_meta("strike_chest") as Vector3) + LUNGE_LIMIT * .5
+	var tip: Vector3 = clip(mining).get_meta("strike_tip")
+	return Vector2(tip.x, tip.z).length() + LUNGE_LIMIT * .5
 
 ## Height of the blade above the boots at the contact beat.
 static func strike_height(mining: bool) -> float:

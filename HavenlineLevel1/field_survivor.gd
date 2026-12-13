@@ -26,7 +26,7 @@ const LADEN_SPEED := 2.8
 const ACCELERATION := 7.2
 const BRAKING := 10.0
 const FOOT_RADIUS := .25
-const FORESTER_AXE_STANDOFF := 1.06
+const FORESTER_AXE_STANDOFF := 1.28
 const SUPPLIES := ["wood","stone","meat"]
 var world
 var worker_id := "forester"
@@ -1598,9 +1598,11 @@ func _work_face(site: Node3D, feet: Vector3, mining: bool) -> Vector3:
 	if not is_instance_valid(core_motion):
 		# The forester carries a different shaft/grip assembly from the companion.
 		# The baked Mixamo swing sets the reach: shoulder to blade at the contact beat.
-		profile.tool_reach = maxf(Human.BakedSwing.reach(mining) * .97 - float(profile.arm) * .90, .20)
+		var shoulder_at := maxf(Human.BakedSwing.strike_height(mining), float(profile.shoulder) - float(profile.hip) * .15)
+		var baked_reach := Vector2(Human.BakedSwing.reach(mining), shoulder_at - Human.BakedSwing.strike_height(mining)).length()
+		profile.tool_reach = maxf(baked_reach - float(profile.arm) * .90, .20)
 		# Strike where the baked blade actually lands, a chest-high bite of trunk, so the arms are extended at contact.
-		if not mining: profile.strike_drop = maxf((float(profile.shoulder) - Human.BakedSwing.strike_height(false)) / float(profile.arm), .10)
+		profile.strike_drop = maxf((float(profile.shoulder) - Human.BakedSwing.strike_height(mining)) / float(profile.arm), .10)
 	var toward := feet.direction_to(site.global_position).slide(Vector3.UP).normalized()
 	var hit: Dictionary = solver.solve(profile,feet,toward,{
 		"faces":world.surfaces[site][1], "bounds":geometry.get_aabb(), "transform":geometry.global_transform
