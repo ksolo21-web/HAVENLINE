@@ -37,6 +37,9 @@ var pending_restore := {}
 var last_error := ""
 var _loaded := false
 var _busy := false
+var replica_adapter
+var generation := 0
+var signed_out := false
 var _waiters: Array[Callable] = []
 
 static var _shared: RefCounted
@@ -63,6 +66,9 @@ func _load() -> void:
 	_loaded = true
 	if not config.is_configured(): return
 	session = store.load_session()
+	if session.get("signed_out") == true:
+		session = {}
+		signed_out = true
 	flow = store.load_flow()
 
 func state() -> String:
@@ -113,6 +119,7 @@ func _session_from(body: Variant) -> Dictionary:
 	if not body is Dictionary: return {}
 	var user: Variant = body.get("user")
 	if not body.get("access_token") is String or not body.get("refresh_token") is String or not user is Dictionary: return {}
+	if body.access_token.strip_edges().is_empty() or body.refresh_token.strip_edges().is_empty(): return {}
 	var id := String(user.get("id", ""))
 	if RegEx.create_from_string(UUID).search(id) == null: return {}
 	var expires := int(body.get("expires_at", 0))
@@ -127,10 +134,12 @@ static func _error_code(reply: Dictionary) -> String:
 			if body.get(key) is String and not String(body[key]).is_empty(): return body[key]
 	return ""
 
-func _store_session(next: Dictionary) -> void:
+func _store_session(next: Dictionary) -> bool:
+	if not store.save_session(next): return false
 	session = next
-	store.save_session(session)
+	signed_out = false
 	changed.emit(state())
+	return true
 
 # --- bootstrap and refresh ----------------------------------------------------
 
@@ -139,6 +148,9 @@ func bootstrap(done: Callable = Callable()) -> void:
 		_finish(done, {"result": "offline_unconfigured"})
 		return
 	_load()
+	if signed_out:
+		_finish(done, {"result": "signed_out"})
+		return
 	if fresh():
 		_finish(done, {"result": "ready", "state": state()})
 		return
@@ -161,7 +173,7 @@ func _finish(done: Callable, outcome: Dictionary) -> void:
 	if done.is_valid(): done.call(outcome)
 
 func _sign_in_anonymously(done: Callable) -> void:
-	http.send(HTTPClient.METHOD_POST, config.auth_url("/signup"), headers(), JSON.stringify({"data": {}}), func(reply: Dictionary):
+	_send(HTTPClient.METHOD_POST, config.auth_url("/signup"), headers(), JSON.stringify({"data": {}}), func(reply: Dictionary):
 		if not reply.get("transport_ok", false):
 			done.call({"result": "unavailable", "error": String(reply.get("error", "network_unavailable"))})
 			return
@@ -169,12 +181,14 @@ func _sign_in_anonymously(done: Callable) -> void:
 		if next.is_empty():
 			done.call({"result": "unavailable", "error": "anonymous_sign_in_failed", "code": int(reply.code)})
 			return
-		_store_session(next)
+		if not _store_session(next):
+			done.call({"result":"unavailable", "error":"storage_failed"})
+			return
 		done.call({"result": "ready", "state": state(), "created_guest": true}))
 
 func _refresh(done: Callable) -> void:
 	var body := JSON.stringify({"refresh_token": session.refresh_token})
-	http.send(HTTPClient.METHOD_POST, config.auth_url("/token?grant_type=refresh_token"), headers(), body, func(reply: Dictionary):
+	_send(HTTPClient.METHOD_POST, config.auth_url("/token?grant_type=refresh_token"), headers(), body, func(reply: Dictionary):
 		if not reply.get("transport_ok", false):
 			done.call({"result": "unavailable", "error": String(reply.get("error", "network_unavailable"))})
 			return
@@ -186,7 +200,9 @@ func _refresh(done: Callable) -> void:
 		if next.user_id != session.user_id:
 			done.call({"result": "session_invalid", "error": "identity_changed"})
 			return
-		_store_session(next)
+		if not _store_session(next):
+			done.call({"result":"unavailable", "error":"storage_failed"})
+			return
 		done.call({"result": "ready", "state": state(), "refreshed": true}))
 
 ## Forces a refresh after a 401 from the gateway, even if the clock says the
@@ -199,7 +215,7 @@ func force_refresh(done: Callable) -> void:
 	bootstrap(done)
 
 func _get_user(token: String, done: Callable) -> void:
-	http.send(HTTPClient.METHOD_GET, config.auth_url("/user"), headers(token), "", func(reply: Dictionary):
+	_send(HTTPClient.METHOD_GET, config.auth_url("/user"), headers(token), "", func(reply: Dictionary):
 		var body: Variant = Http.json_body(reply)
 		if int(reply.get("code", 0)) == 200 and body is Dictionary and body.get("id") is String:
 			done.call({"result": "ok", "user": body})
@@ -242,7 +258,7 @@ func begin_link_google(done: Callable, diagnostics := {}) -> void:
 	if not store.linking_allowed():
 		done.call({"result": "unavailable", "error": "secure_store_required"})
 		return
-	if _busy or _flow_open():
+	if _busy or _flow_open() or not pending_restore.is_empty():
 		done.call({"result": "busy", "error": "flow_pending" if _flow_open() else "busy"})
 		return
 	if state() == "linked_google":
@@ -255,7 +271,7 @@ func begin_link_google(done: Callable, diagnostics := {}) -> void:
 		var next := _new_flow("link", diagnostics)
 		var query := Pkce.encode_query({"provider": "google", "redirect_to": _redirect_to(next.state),
 			"skip_http_redirect": "true", "code_challenge": Pkce.challenge(next.verifier), "code_challenge_method": "s256"})
-		http.send(HTTPClient.METHOD_GET, config.auth_url("/user/identities/authorize?" + query), headers(access_token()), "", func(reply: Dictionary):
+		_send(HTTPClient.METHOD_GET, config.auth_url("/user/identities/authorize?" + query), headers(access_token()), "", func(reply: Dictionary):
 			var body: Variant = Http.json_body(reply)
 			var url := String(body.get("url", "")) if body is Dictionary else ""
 			if int(reply.get("code", 0)) != 200 or not _consent_url_ok(url):
@@ -265,8 +281,10 @@ func begin_link_google(done: Callable, diagnostics := {}) -> void:
 				else:
 					done.call({"result": "unavailable", "error": code if not code.is_empty() else String(reply.get("error", "link_start_failed"))})
 				return
+			if not store.save_flow(next):
+				done.call({"result":"unavailable", "error":"storage_failed"})
+				return
 			flow = next
-			store.save_flow(flow)
 			opener.call(url)
 			done.call({"result": "opened", "kind": "link"})))
 
@@ -275,14 +293,19 @@ func begin_continue_with_google(done: Callable) -> void:
 	if not config.is_configured() or config.redirect_uri.is_empty() or not config.google_link_enabled:
 		done.call({"result": "unavailable", "error": "link_not_configured"})
 		return
-	if _busy or _flow_open():
+	if _busy or _flow_open() or not pending_restore.is_empty():
 		done.call({"result": "busy", "error": "flow_pending" if _flow_open() else "busy"})
+		return
+	if not store.linking_allowed():
+		done.call({"result":"unavailable", "error":"secure_store_required"})
 		return
 	var next := _new_flow("restore", {})
 	var query := Pkce.encode_query({"provider": "google", "redirect_to": _redirect_to(next.state),
 		"code_challenge": Pkce.challenge(next.verifier), "code_challenge_method": "s256"})
+	if not store.save_flow(next):
+		done.call({"result":"unavailable", "error":"storage_failed"})
+		return
 	flow = next
-	store.save_flow(flow)
 	opener.call(config.auth_url("/authorize?" + query))
 	done.call({"result": "opened", "kind": "restore"})
 
@@ -331,7 +354,7 @@ func handle_callback(uri: String, done: Callable) -> void:
 		done.call({"result": "failed", "error": "invalid_callback", "state": state()})
 		return
 	var body := JSON.stringify({"auth_code": code, "code_verifier": current.verifier})
-	http.send(HTTPClient.METHOD_POST, config.auth_url("/token?grant_type=pkce"), headers(), body, func(reply: Dictionary):
+	_send(HTTPClient.METHOD_POST, config.auth_url("/token?grant_type=pkce"), headers(), body, func(reply: Dictionary):
 		if not reply.get("transport_ok", false):
 			if current.kind == "link": _recover_link(current, done)
 			else: done.call({"result": "interrupted", "state": state(), "guest_preserved": not session.is_empty()})
@@ -347,6 +370,9 @@ func handle_callback(uri: String, done: Callable) -> void:
 				done.call({"result": "interrupted", "error": "user_unverified", "state": state()})
 				return
 			var user: Dictionary = verified.user
+			if user.id != candidate.user_id or "google" not in providers_of(user):
+				done.call({"result":"interrupted", "error":"user_unverified"})
+				return
 			candidate.providers = providers_of(user)
 			if current.kind == "link": _finish_link(current, candidate, user, done)
 			else: _finish_restore(candidate, user, done)))
@@ -359,7 +385,9 @@ func _finish_link(current: Dictionary, candidate: Dictionary, user: Dictionary, 
 	if not ("google" in candidate.providers):
 		done.call({"result": "interrupted", "error": "link_unconfirmed", "state": state()})
 		return
-	_store_session(candidate)
+	if not _store_session(candidate):
+		done.call({"result":"unavailable", "error":"storage_failed"})
+		return
 	done.call({"result": "linked", "state": state(), "user_id_preserved": true, "diagnostics": current.get("diagnostics", {})})
 
 ## Lost response during exchange: refresh and re-read the same guest account
@@ -375,7 +403,9 @@ func _recover_link(current: Dictionary, done: Callable) -> void:
 				var next := session.duplicate(true)
 				next.providers = providers_of(user)
 				next.is_anonymous = false
-				_store_session(next)
+				if not _store_session(next):
+					done.call({"result":"unavailable", "error":"storage_failed"})
+					return
 				done.call({"result": "linked", "state": state(), "user_id_preserved": true, "recovered": true})
 			else:
 				done.call({"result": "interrupted", "state": state(), "guest_preserved": not session.is_empty()})))
@@ -394,7 +424,9 @@ static func linked_guest(user: Dictionary) -> bool:
 
 func _finish_restore(candidate: Dictionary, user: Dictionary, done: Callable) -> void:
 	if not session.is_empty() and candidate.user_id == session.user_id:
-		_store_session(candidate)
+		if not _store_session(candidate):
+			done.call({"result":"unavailable", "error":"storage_failed"})
+			return
 		done.call({"result": "already_this_account", "state": state()})
 		return
 	if not linked_guest(user):
@@ -408,13 +440,65 @@ func _finish_restore(candidate: Dictionary, user: Dictionary, done: Callable) ->
 ## its own encrypted slot; it is not signed out or deleted.
 func commit_restore() -> Dictionary:
 	if pending_restore.is_empty(): return {"result": "no_pending_restore"}
-	if not session.is_empty(): store.save_previous(session)
+	if not session.is_empty() and not store.save_previous(session): return {"result":"storage_failed"}
 	var next := pending_restore
+	if not _store_session(next): return {"result":"storage_failed"}
 	pending_restore = {}
-	_store_session(next)
+	generation += 1
 	return {"result": "switched", "state": state()}
 
 func discard_restore() -> Dictionary:
 	var had := not pending_restore.is_empty()
 	pending_restore = {}
 	return {"result": "discarded" if had else "no_pending_restore", "state": state()}
+
+# A response from a prior account must never recreate a signed-out session.
+func _send(method: int, url: String, fields: PackedStringArray, body: String, callback: Callable) -> void:
+	var epoch := generation
+	http.send(method, url, fields, body, func(reply: Dictionary):
+		if epoch == generation: callback.call(reply))
+
+func sign_out() -> Dictionary:
+	_load()
+	var token := access_token()
+	if not store.save_session({"signed_out":true}):
+		return {"result":"storage_failed"}
+	generation += 1
+	signed_out = true
+	session = {}
+	pending_restore = {}
+	_clear_flow()
+	store.clear_previous()
+	_settle({"result":"signed_out"})
+	changed.emit(state())
+	if not token.is_empty() and config.is_configured():
+		http.send(HTTPClient.METHOD_POST, config.auth_url("/logout?scope=local"), headers(token), "", func(_reply: Dictionary): pass)
+	return {"result":"signed_out"}
+
+func resume_guest(done: Callable) -> void:
+	_load()
+	signed_out = false
+	bootstrap(done)
+
+# The checked-in W1 gateway only supports plots and level completion.
+# Require an explicit authenticated adapter and a durable receipt.
+var deletion_adapter: Callable
+
+func request_deletion(confirmed: bool, done: Callable) -> void:
+	if not confirmed or state() != "linked_google":
+		done.call({"result":"confirmation_required"})
+		return
+	if not deletion_adapter.is_valid():
+		done.call({"result":"unsupported"})
+		return
+	var owner := user_id()
+	var epoch := generation
+	bootstrap(func(auth: Dictionary):
+		if auth.result != "ready" or generation != epoch or owner != user_id():
+			done.call({"result":"unavailable"})
+			return
+		deletion_adapter.call(owner, func(reply: Dictionary):
+			if epoch != generation or reply.get("owner") != owner or reply.get("status") != "accepted" or not reply.get("receipt") is String or reply.receipt.is_empty():
+				done.call({"result":"unconfirmed"})
+				return
+			done.call({"result":"requested", "receipt":reply.receipt})))

@@ -86,6 +86,7 @@ func guest_session(mock) -> RefCounted:
 	return session
 
 func run() -> void:
+	test_account_lifecycle()
 	test_config()
 	test_pkce()
 	test_store()
@@ -403,3 +404,56 @@ func test_factory_offline_default() -> void:
 	var client = Grants.create()
 	check(client.get_script() == preload("res://account/account_gateway_client.gd"), "configured factory returns gateway client")
 	Session.reset_shared()
+
+class ReplicaGateway:
+	var remote := {"owner":GUEST, "revision":0, "status":"ok"}
+	var writes := 0
+	func read(_owner, done):
+		done.call(remote.duplicate(true))
+	func compare_exchange(owner, version, data, done):
+		if remote.revision != version or owner != remote.owner:
+			done.call({"status":"conflict"})
+			return
+		writes += 1
+		remote.merge(data, true)
+		remote.revision += 1
+		done.call(remote)
+
+func test_account_lifecycle() -> void:
+	var mock := Mock.new()
+	var account = make(mock)
+	mock.route("POST /auth/v1/signup", token(linked_user(), "test-access", "test-refresh"))
+	check(result_of(account.bootstrap).result == "ready", "mock linked account")
+	check(not Pkce.parse_callback(REDIRECT + "?state=x&%73tate=y", REDIRECT).ok, "duplicate URL fields refused")
+	check(not Pkce.parse_callback(REDIRECT + "?code=a#code=b", REDIRECT).ok, "ambiguous fragment refused")
+	var source = preload("res://field_save.gd")
+	var book = source.Inventory.new()
+	check(book.configure(source.Progress.Levels.campaign_offers()), "configure offline save")
+	var gateway := ReplicaGateway.new()
+	var replica = preload("res://account/account_replica.gd").new(account, gateway)
+	var submit := func(done): replica.sync(book, done)
+	check(result_of(submit).result == "synced" and gateway.writes == 1, "guest progress seeded once")
+	check(result_of(submit).result == "synced" and gateway.writes == 1, "same revision no upload")
+	var old := gateway.remote.duplicate(true)
+	book.collect("offline-wood", "wood")
+	check(result_of(submit).result == "synced" and gateway.writes == 2, "newer local uploaded")
+	gateway.remote = old
+	check(result_of(submit).result == "stale_remote", "server rollback refused")
+	gateway.remote.revision = 3
+	check(result_of(submit).result == "restore_ready", "newer remote staged without overwriting")
+	book.collect("second-wood", "wood")
+	var before := JSON.stringify(book.snapshot())
+	check(result_of(submit).result == "conflict" and gateway.writes == 2, "concurrent changes preserve both")
+	gateway.remote.payload += " "
+	check(result_of(submit).result == "invalid_remote" and before == JSON.stringify(book.snapshot()), "corrupt remote refused")
+	check(result_of(func(done): account.request_deletion(true, done)).result == "unsupported", "no invented gateway action")
+	account.deletion_adapter = func(owner, done): done.call({"owner":owner, "status":"accepted", "receipt":"test-only"})
+	check(result_of(func(done): account.request_deletion(false, done)).result == "confirmation_required", "confirmation mandatory")
+	check(result_of(func(done): account.request_deletion(true, done)).result == "requested", "accepted deletion receipt")
+	mock.deferred = true
+	mock.route("POST /auth/v1/token", token(linked_user(), "stale", "stale"))
+	account.force_refresh(func(_reply): pass)
+	check(account.sign_out().result == "signed_out", "local logout")
+	mock.flush()
+	check(account.user_id().is_empty() and make(mock, config(), account.store).state() == "signed_out", "late refresh cannot revive session")
+	check(result_of(account.bootstrap).result == "signed_out" and result_of(submit).result == "offline", "no replacement identity after sign out")

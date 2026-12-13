@@ -64,7 +64,7 @@ func _call(action: String, request: Dictionary) -> Dictionary:
 	for stale in _jobs.keys():
 		var job: Dictionary = _jobs[stale]
 		if now - int(job.at) > (RESULT_TTL if job.done else IN_FLIGHT_TTL): _jobs.erase(stale)
-	var key := action + "|" + JSON.stringify(request, "", true)
+	var key := str(session.generation) + "|" + action + "|" + JSON.stringify(request, "", true)
 	if _jobs.has(key):
 		var job: Dictionary = _jobs[key]
 		if not job.done: return {"status": "pending", "ok": false, "error": "in_flight"}
@@ -97,6 +97,7 @@ func envelope(action: String, request: Dictionary) -> Dictionary:
 	return body
 
 func _post(key: String, action: String, request: Dictionary, retried: bool) -> void:
+	if not key.begins_with(str(session.generation) + "|"): return
 	var account := String(request.get("account_id", ""))
 	if not account.is_empty() and account != session.user_id():
 		# Identity is uncertain; suspend writes rather than post another account.
@@ -104,6 +105,7 @@ func _post(key: String, action: String, request: Dictionary, retried: bool) -> v
 		return
 	var body := JSON.stringify(envelope(action, request))
 	session.http.send(HTTPClient.METHOD_POST, session.config.gateway_url(), session.headers(session.access_token()), body, func(reply: Dictionary):
+		if not key.begins_with(str(session.generation) + "|"): return
 		if not reply.get("transport_ok", false):
 			_complete(key, action, retry(String(reply.get("error", "network_unavailable"))))
 			return

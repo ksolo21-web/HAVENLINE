@@ -1,6 +1,9 @@
 extends Control
 
 
+const Account = preload("res://account/account_session.gd")
+var account_notice := ""
+var replica
 const P = preload("res://field_progression.gd")
 const Crew = preload("res://field_crew.gd")
 const Aurora = preload("res://field_aurora.gd")
@@ -283,6 +286,26 @@ func refresh() -> void :
 			list.append(_entry("Joystick side  ·  " + ("Right" if world.access.values.right_stick else "Left"), "access:right_stick"))
 			list.append(_entry("Appearance  ·  " + world.access.appearance, "appearance"))
 			list.append(_entry("Replay tips", "tutorial_replay"))
+			if Account.shared().config.can_link(): list.append(_entry("Account", "account"))
+		"Account":
+			title.text = "Account"
+			var account = Account.shared()
+			description = account_notice
+			if account.state() == "linked_google":
+				if account.replica_adapter != null:
+					list.append(_entry("Sync progress", "account_sync"))
+				list.append(_entry("Sign out", "account_out"))
+				list.append(_entry("Request account deletion", "account_delete"))
+			elif account.signed_out:
+				list.append(_entry("Play as guest", "account_guest"))
+			else:
+				list.append(_entry("Link Google", "account_link"))
+			list.append(_entry("Back", "accessibility"))
+		"Delete account":
+			title.text = "Request account deletion?"
+			description = "This requests permanent removal of the online account and its cloud progress."
+			list.append(_entry("Cancel", "account"))
+			list.append(_entry("Confirm request", "account_confirm"))
 		"Tutorial skip":
 			title.text = "Skip tutorial?"
 			description = "You can replay tips in Accessibility."
@@ -482,7 +505,35 @@ func refresh() -> void :
 			row.focus_neighbor_bottom = row.focus_next
 		focus_row.grab_focus()
 
+func _sync_progress() -> void:
+	var account = Account.shared()
+	if account.replica_adapter == null or account.state() != "linked_google": return
+	if not replica:
+		replica = preload("res://account/account_replica.gd").new(account,account.replica_adapter)
+	replica.sync(world.inventory, _account_reply)
+
+func _account_reply(reply: Dictionary) -> void:
+	account_notice = {"synced":"Progress synced.", "conflict":"Both saves kept. Choose which to restore before syncing.", "restore_ready":"Cloud progress saved separately on this device.", "signed_out":"Signed out on this device.", "linked":"Google linked.", "opened":"Finish in your browser.", "requested":"Deletion request received.", "ready":"Guest session ready.", "unsupported":"Deletion requests are unavailable. No request was sent."}.get(reply.result, "Could not finish. Local progress is unchanged.")
+	if tab == "Account": refresh()
+	if reply.result == "linked": _sync_progress()
+
 func choose(id: String) -> void :
+	if id == "account" or id.begins_with("account_"):
+		var account = Account.shared()
+		if not account.config.can_link(): return
+		if not account.flow_finished.is_connected(_account_reply): account.flow_finished.connect(_account_reply)
+		match id:
+			"account": toggle("Account")
+			"account_link": account.begin_link_google(_account_reply)
+			"account_sync": _sync_progress()
+			"account_guest": account.resume_guest(_account_reply)
+			"account_out": _account_reply(account.sign_out())
+			"account_delete": toggle("Delete account")
+			"account_confirm":
+				if tab != "Delete account": return
+				toggle("Account")
+				account.request_deletion(true, _account_reply)
+		return
 	if id.begins_with("plot_gems:"):
 		world.plot_purchase.request_quote(id.get_slice(":", 1))
 		toggle("Gems")
