@@ -1,14 +1,16 @@
 extends RefCounted
 
 ## Survivor chop and overhead mine, played from baked skeletal clips.
-## The clips were keyed and IK-baked in Blender on the crew_forester_m rig
-## (source: survivor_work_clips.blend): both gloves are solved onto the haft
-## and the tool rides rigidly in the right palm, so the grip cannot slip.
+## The clips are Mixamo motion capture ("Standing Melee Attack Horizontal" and
+## "Standing Melee Attack Downward") retargeted in Blender onto the
+## crew_forester_m rig: body, hips and legs follow the mocap, the planted boots
+## stay on the ground, hip travel is locked to the actor, and both gloves are
+## IK-solved onto the haft with the tool rigid in the right palm, so the grip
+## cannot slip. Each clip carries its contact phase as animation metadata.
 ## At runtime the only adjustment is a chest turn that aims the baked contact
 ## beat at the measured bark or rock face; arms and tool ride on the chest.
 
 const CLIPS := preload("res://assets/settlement_people/survivor_work_clips.res")
-const CONTACT := .615
 const AIM_LIMIT := .70
 const RIGHT_FIST := Vector3(0., -1., 0.)
 const LUNGE_LIMIT := .16
@@ -17,6 +19,21 @@ const AXE_HEADING := 0.0
 const PICK_HEADING := 0.0
 
 static var _contact := {}
+
+## Phase (0..1 of the clip) at which the blade meets the work face.
+static func contact(mining: bool) -> float:
+	return float(clip(mining).get_meta("contact"))
+
+## Straight distance from the chest pivot to the blade at the contact beat in
+## the baked clip (rig metres), plus the short planted-boot lunge the runtime may
+## add; the work-face solver budgets reach from it.
+static func reach(mining: bool) -> float:
+	var anim := clip(mining)
+	return (anim.get_meta("strike_tip") as Vector3).distance_to(anim.get_meta("strike_chest") as Vector3) + LUNGE_LIMIT * .5
+
+## Height of the blade above the boots at the contact beat.
+static func strike_height(mining: bool) -> float:
+	return (clip(mining).get_meta("strike_tip") as Vector3).y
 
 static func clip(mining: bool) -> Animation:
 	return CLIPS.get_animation(&"survivor_mine" if mining else &"survivor_chop")
@@ -49,7 +66,7 @@ static func _contact_pose(actor: Node3D, mining: bool) -> Array:
 	var key := "%d:%s" % [rig.get_instance_id(), mining]
 	if not _contact.has(key):
 		var anim := clip(mining)
-		_apply(actor, anim, CONTACT * anim.length)
+		_apply(actor, anim, contact(mining) * anim.length)
 		var palm := rig.get_bone_global_pose(actor.bones["Palm.R"])
 		var tip: Vector3 = palm * (anim.get_meta("tool_in_palm") as Transform3D) * (preload("res://weapon_orbit.gd").PICK_TIP if mining else preload("res://weapon_orbit.gd").AXE_EDGE)
 		_contact[key] = [rig.get_bone_global_pose(actor.bones.Chest).origin, tip]
@@ -79,9 +96,10 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		var angle := turn.get_angle()
 		if angle > AIM_LIMIT: turn = Quaternion.IDENTITY.slerp(turn, AIM_LIMIT / angle)
 		var p := clampf(phase, 0., 1.)
-		var weight := smoothstep(.18, .52, p) * (1. - smoothstep(.70, .97, p))
+		var c := contact(mining)
+		var weight := smoothstep(c - .42, c - .08, p) * (1. - smoothstep(c + .06, minf(c + .30, 1.), p))
 		aim = Quaternion.IDENTITY.slerp(turn, weight)
-		lunge *= smoothstep(.40, .60, p) * (1. - smoothstep(.72, .97, p))
+		lunge *= smoothstep(c - .22, c - .02, p) * (1. - smoothstep(c + .10, minf(c + .30, 1.), p))
 	rig.position = Vector3.ZERO
 	_apply(actor, anim, clampf(phase, 0., 1.) * anim.length)
 	actor._keep_chest_above_hips()

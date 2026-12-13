@@ -31,7 +31,7 @@ func _initialize() -> void:
 
 func _first_contact(source: Node3D, kind: String, angle: float) -> Dictionary:
 	var mining := kind == "stone"
-	var at := source.global_position + Vector3.BACK.rotated(Vector3.UP, angle) * (0.88 if mining else 0.66)
+	var at := source.global_position + Vector3.BACK.rotated(Vector3.UP, angle) * (0.88 if mining else float(worker.FORESTER_AXE_STANDOFF))
 	worker.actor.global_position = at
 	worker.actor.pose("idle", 0.0)
 	worker.actor.work_strike_point = Vector3.INF
