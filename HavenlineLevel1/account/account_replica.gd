@@ -13,6 +13,14 @@ static func packet(state: Dictionary) -> Dictionary:
 	var payload := JSON.stringify(state, "", true, true)
 	return {"payload":payload, "checksum":payload.sha256_text()}
 
+# JSON transports can decode integer revisions as floats. Neither coerce a
+# malformed value to revision zero nor round an unsafe compare-exchange key.
+static func _revision(reply: Dictionary) -> int:
+	var value = reply.get("revision")
+	if not (value is int or value is float): return -1
+	if not is_finite(float(value)) or value < 0 or value > 9007199254740991 or int(value) != value: return -1
+	return int(value)
+
 func _record(owner: String, kind: String) -> String:
 	return owner.sha256_text() + "-" + kind + ".bin"
 
@@ -45,7 +53,10 @@ func sync(book, done: Callable) -> void:
 			if epoch != session.generation or remote.get("owner") != owner or remote.get("status") != "ok":
 				_finish(done, "offline")
 				return
-			var revision := int(remote.get("revision", -1))
+			var revision := _revision(remote)
+			if revision < 0 or (revision > 0 and not remote.get("payload") is String):
+				_finish(done, "invalid_remote")
+				return
 			var previous := int(base.get("revision", 0))
 			if revision < previous or (revision == previous and previous > 0 and base.checksum != remote.get("checksum")):
 				_finish(done, "stale_remote")
@@ -69,11 +80,11 @@ func sync(book, done: Callable) -> void:
 					var unchanged: bool = base.get("checksum") == packet(book.snapshot()).checksum
 					_finish(done, "restore_ready" if unchanged else "conflict")
 					return
-			elif remote.has("payload"):
+			elif remote.has("payload") or remote.has("checksum"):
 				_finish(done, "invalid_remote")
 				return
 			gateway.compare_exchange(owner, revision, local, func(reply: Dictionary):
-				if epoch != session.generation or reply.get("owner") != owner or reply.get("status") != "ok" or reply.get("checksum") != local.checksum or int(reply.get("revision", 0)) <= revision:
+				if epoch != session.generation or reply.get("owner") != owner or reply.get("status") != "ok" or reply.get("checksum") != local.checksum or _revision(reply) <= revision:
 					_finish(done, "retry")
 					return
 				_ack(owner, int(reply.revision), local.checksum, done))))

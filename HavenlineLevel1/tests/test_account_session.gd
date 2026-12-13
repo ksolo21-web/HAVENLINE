@@ -444,6 +444,14 @@ func test_account_lifecycle() -> void:
 	book.collect("second-wood", "wood")
 	var before := JSON.stringify(book.snapshot())
 	check(result_of(submit).result == "conflict" and gateway.writes == 2, "concurrent changes preserve both")
+	for invalid in [null, "0", -1, 3.5, 9007199254740992]:
+		gateway.remote.revision = invalid
+		check(result_of(submit).result == "invalid_remote" and gateway.writes == 2, "malformed revision cannot authorize a write")
+	gateway.remote.revision = 3.0
+	var payload: String = gateway.remote.payload
+	gateway.remote.payload = {}
+	check(result_of(submit).result == "invalid_remote" and gateway.writes == 2, "unexpected payload type fails closed")
+	gateway.remote.payload = payload
 	gateway.remote.payload += " "
 	check(result_of(submit).result == "invalid_remote" and before == JSON.stringify(book.snapshot()), "corrupt remote refused")
 	check(result_of(func(done): account.request_deletion(true, done)).result == "unsupported", "no invented gateway action")
