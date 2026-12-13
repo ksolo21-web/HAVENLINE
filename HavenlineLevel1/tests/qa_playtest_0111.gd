@@ -56,7 +56,8 @@ func _copy_and_costs() -> void:
 	var title_left := pad.x + shift - half
 	var title_right := pad.x + shift + half
 	var deck_right := pad.x + Floor.INSET_WIDTH * scale * 0.5
-	check("Equip extra axes starts clear of the storehouse", title_left >= house_rect.end.x - 0.05)
+	check("Equip extra axes starts clear of the storehouse", title_left >= house_rect.end.x - 0.05
+		or pad.y - Floor.INSET_WIDTH * scale * 0.5 >= house_rect.end.y)
 	check("Equip extra axes stays on its deck", title_right <= deck_right + 0.02)
 	check("pad prices keep the ticket vocabulary", Progress.price_text({"planks": 1}) == "1 planks")
 	check("no Fund wording remains in tutorial prompts", not _joined(Tutorial.PROMPTS).contains("Fund ") and not _joined(Tutorial.HEADINGS).contains("Fund "))

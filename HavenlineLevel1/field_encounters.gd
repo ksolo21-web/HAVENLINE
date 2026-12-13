@@ -34,7 +34,16 @@ func setup(host: Node3D) -> void:
 func _reconcile_perimeter() -> void:
 	raids.reconcile_perimeter()
 	for wolf in world.enemies.duplicate():
-		if not wolf.raid_member and not outside(wolf.position, wolf.sanctuary_margin()):
+		if wolf.raid_member: continue
+		# Expansion floors extend beyond the square sanctuary. Retire wildlife
+		# caught on the new floor without extending the movement barrier.
+		var on_floor := false
+		for outline: Array in world.field_env.camp_plan().apron:
+			if Geometry2D.is_point_in_polygon(Vector2(wolf.position.x, wolf.position.z),
+					preload("res://field_camp_catalog.gd").polygon(outline)):
+				on_floor = true
+				break
+		if on_floor or not outside(wolf.position, wolf.sanctuary_margin()):
 			_remove(wolf)
 
 func allows_inside_contact(wolf: Node3D, at: Vector3) -> bool:

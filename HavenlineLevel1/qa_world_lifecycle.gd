@@ -20,7 +20,7 @@ func run() -> void:
 	for wolf in f.enemies: all_initial_registered=all_initial_registered and f.tracks.living.has(wolf)
 	check("initial_wolves_have_track_registration",not f.enemies.is_empty() and all_initial_registered)
 	f.field_env.set_perimeter(2,false)
-	var annex := Vector3(9.5,0,3.5)
+	var annex := Vector3(13.0,0,3.5)
 	check("future_east_wing_starts_outside", not f.field_env.is_inside_camp(annex))
 	var boundary_wolf=e._add(annex,false,100000,Vector3(12,0,3.5))
 	f.inventory.settlement.level = 3

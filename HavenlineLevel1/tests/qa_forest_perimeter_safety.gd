@@ -101,13 +101,20 @@ func test_stage(stage:int) -> void:
 func test_unreserved_cooling_pine() -> void:
 	# Exercise a real reservation/unreservation across the authored north growth.
 	# Use a stationary row so the separate moving south harvest edge is irrelevant.
-	var fence := Catalog.polygon(Catalog.plan(11).fence)
+	var wings: Array = Catalog.plan(11).apron
 	var target := {}
 	for row: Dictionary in world.forest.records:
 		var origin: Vector3 = row.transform.origin
-		if not row.get("occupied", false) and origin.z < 0.0 and Catalog.inside(fence, Vector2(origin.x, origin.z)):
-			target = row
-			break
+		if row.get("occupied", false) or origin.z >= 0.0: continue
+		var size: Vector2 = world.field_env.pine_shapes[row.variant]
+		var radius: float = (size.x + 0.18 * size.y) * row.transform.basis.get_scale().abs().x
+		for outline: Array in wings:
+			var p := Vector2(origin.x, origin.z)
+			var wing := Catalog.polygon(outline)
+			if Catalog.inside(wing, p) or p.distance_to(Catalog.nearest_edge(wing, p)) <= radius + 0.19:
+				target = row
+				break
+		if not target.is_empty(): break
 	expect(not target.is_empty(),"growth fixture starts with a free pine")
 	if target.is_empty(): return
 	var id: String = target.id
@@ -157,6 +164,12 @@ func run()->void:
 	world.field_env.set_perimeter(3, false)
 	world._rebuild_campaign_pads()
 	# Exercise the full planar fall envelope at the closest rooted timber source.
+	# Include streamed pines, since the permanent timber row moved south.
+	for row: Dictionary in world.forest.records:
+		if row.get("occupied", false) or is_instance_valid(row.live): continue
+		var shape: Vector2 = world.field_env.pine_shapes[row.variant]
+		if crown_clearance(row.transform.origin, shape.x * row.transform.basis.get_scale().x) < 2.0:
+			world.forest._open_pine(row)
 	var tree: Node3D
 	var clearance := INF
 	for stem: Node3D in world.trees:
