@@ -97,7 +97,8 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		if angle > AIM_LIMIT: turn = Quaternion.IDENTITY.slerp(turn, AIM_LIMIT / angle)
 		var p := clampf(phase, 0., 1.)
 		var c := contact(mining)
-		var weight := smoothstep(c - .42, c - .08, p) * (1. - smoothstep(c + .06, minf(c + .30, 1.), p))
+		# The chop winds up over the right shoulder unaimed; the aim turn only lands on the downswing.
+		var weight := (smoothstep(c - .42, c - .08, p) if mining else smoothstep(c - .16, c - .04, p)) * (1. - smoothstep(c + .06, minf(c + .30, 1.), p))
 		aim = Quaternion.IDENTITY.slerp(turn, weight)
 		lunge *= smoothstep(c - .22, c - .02, p) * (1. - smoothstep(c + .10, minf(c + .30, 1.), p))
 	rig.position = Vector3.ZERO

@@ -26,7 +26,7 @@ const LADEN_SPEED := 2.8
 const ACCELERATION := 7.2
 const BRAKING := 10.0
 const FOOT_RADIUS := .25
-const FORESTER_AXE_STANDOFF := 1.28
+const FORESTER_AXE_STANDOFF := 1.00
 const SUPPLIES := ["wood","stone","meat"]
 var world
 var worker_id := "forester"
