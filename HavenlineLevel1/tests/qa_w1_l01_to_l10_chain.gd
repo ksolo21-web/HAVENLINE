@@ -73,6 +73,20 @@ func remove_cache(path: String) -> void:
 		else:remove_cache(path.path_join(subdir))
 	DirAccess.remove_absolute(path)
 
+func start_phase(ordinal: int, step: String, wait: bool) -> Dictionary:
+	var output: Array = []
+	var command := PackedStringArray(["--headless","--fixed-fps","60","--audio-driver","Dummy","--path",ProjectSettings.globalize_path("res://"),"--script",get_script().resource_path,"--",Store.Profile.FLAG+directory,STEP+"%d,%s"%[ordinal,step]])
+	# This fresh process is already opening the previous level's earned
+	# checkpoint. Verify it before touching the next level's first pad.
+	if step=="partial" and ordinal>first_level(): command.append(VERIFY_PRIOR)
+	var process_args := PackedStringArray(["-i", "PATH=/usr/local/bin:/usr/bin:/bin", "HOME=" + directory, "XDG_CONFIG_HOME=" + directory.path_join("config"), "XDG_DATA_HOME=" + directory.path_join("data"), "XDG_CACHE_HOME=" + directory.path_join("cache"), OS.get_executable_path()])
+	process_args.append_array(command)
+	var signal_path := directory.path_join("start-%d-%s" % [ordinal, step])
+	if wait: process_args.append("--await-turn")
+	var thread := Thread.new()
+	thread.start(func(): return OS.execute("/usr/bin/env", process_args, output, true))
+	return {"thread":thread, "output":output, "signal_path":signal_path}
+
 func isolated_run() -> void:
 	# This legitimate timer rounds differently if the live side takes an
 	# extra full-precision JSON round trip before the native write comparison.
@@ -100,26 +114,34 @@ func isolated_run() -> void:
 			if owned: cleanup_owned_run()
 			quit(2)
 			return
+	var pending := {}
 	var count := 0
 	var started := Time.get_ticks_msec()
 	for ordinal in range(first_level(),last_level()+1):
 		level_started = Time.get_ticks_msec()
 		var steps := ["partial","finish","verify"] if ordinal==last_level() else ["partial","finish"]
 		for step in steps:
-			var output: Array = []
-			var command := PackedStringArray(["--headless","--fixed-fps","60","--audio-driver","Dummy","--path",ProjectSettings.globalize_path("res://"),"--script",get_script().resource_path,"--",Store.Profile.FLAG+directory,STEP+"%d,%s"%[ordinal,step]])
-			# This fresh process is already opening the previous level's earned
-			# checkpoint. Verify it before touching the next level's first pad.
-			if step=="partial" and ordinal>first_level(): command.append(VERIFY_PRIOR)
-			var process_args := PackedStringArray(["-i", "PATH=/usr/local/bin:/usr/bin:/bin", "HOME=" + directory, "XDG_CONFIG_HOME=" + directory.path_join("config"), "XDG_DATA_HOME=" + directory.path_join("data"), "XDG_CACHE_HOME=" + directory.path_join("cache"), OS.get_executable_path()])
-			process_args.append_array(command)
-			var result := OS.execute("/usr/bin/env", process_args, output, true)
+			# Overlap only engine startup and resource loading. The next child
+			# cannot read the slot until the previous engine exits successfully.
+			var current := pending
+			if current.is_empty(): current = start_phase(ordinal, step, false)
+			else: write_text(current.signal_path, "ready")
+			pending = {}
+			if step == "partial":
+				pending = start_phase(ordinal, "finish", true)
+			elif step == "finish":
+				pending = start_phase(ordinal + 1, "partial", true) if ordinal < last_level() else start_phase(ordinal, "verify", true)
+			var result: int = current.thread.wait_to_finish()
+			var output: Array = current.output
 			var diagnostic:=false
 			for chunk in output:
 				print(str(chunk).strip_edges())
 				for line in str(chunk).split("\n"):
 					if line.begins_with("ERROR:") or line.begins_with("SCRIPT ERROR") or line.begins_with("Parse Error"): diagnostic=true
 			if result != 0 or diagnostic:
+				if not pending.is_empty():
+					write_text(pending.signal_path, "abort")
+					pending.thread.wait_to_finish()
 				if owned: cleanup_owned_run()
 				quit(1)
 				return
@@ -822,6 +844,17 @@ func run() -> void:
 	if not guard.configure(args) or level<first_level() or level>last_level() or phase not in ["partial","finish","verify"]:
 		quit(2)
 		return
+	if "--await-turn" in args:
+		var signal_path := directory.path_join("start-%d-%s" % [level, phase])
+		var message := ""
+		var deadline := Time.get_ticks_msec() + 240000
+		while message.is_empty() and Time.get_ticks_msec() < deadline:
+			if FileAccess.file_exists(signal_path): message = FileAccess.get_file_as_string(signal_path)
+			if message.is_empty(): OS.delay_msec(20)
+		if message != "ready":
+			quit(2)
+			return
+		DirAccess.remove_absolute(signal_path)
 	plan=json_at(PLAN)
 	spec=plan.levels[level-1]
 	if phase=="partial" and VERIFY_PRIOR in args and level>first_level():
