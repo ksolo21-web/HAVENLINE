@@ -14,6 +14,7 @@ const CLIPS := preload("res://assets/settlement_people/survivor_work_clips.res")
 const AIM_LIMIT := .70
 const RIGHT_FIST := Vector3(0., -1., 0.)
 const LUNGE_LIMIT := .16
+const CHOP_EMBED_BACK := .095
 ## Facing offsets for the baked swings: both strike straight ahead.
 const AXE_HEADING := 0.0
 const PICK_HEADING := 0.0
@@ -103,6 +104,16 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		lunge *= smoothstep(c - .22, c - .02, p) * (1. - smoothstep(c + .10, minf(c + .30, 1.), p))
 	rig.position = Vector3.ZERO
 	_apply(actor, anim, clampf(phase, 0., 1.) * anim.length)
+	actor._keep_chest_above_hips()
+	# Chop: the baked follow-through is cut at the contact pose; after the lodged beat the
+	# upper body eases back off the trunk so the blade comes out the side it entered.
+	if not mining and actor.work_strike_point.is_finite():
+		var pc := clampf(phase, 0., 1.)
+		var cc := contact(false)
+		var ease := smoothstep(cc - .10, cc - .01, pc) * (1. - smoothstep(cc + .26, minf(cc + .40, 1.), pc))
+		if ease > 0.:
+			var away: Vector3 = actor.actor_point_to_rig(actor.to_local(actor.work_strike_point)).slide(Vector3.UP).normalized()
+			_lunge(actor, -away * (CHOP_EMBED_BACK * ease))
 	actor._keep_chest_above_hips()
 	if not lunge.is_zero_approx(): _lunge(actor, lunge)
 	if aim != Quaternion.IDENTITY:
