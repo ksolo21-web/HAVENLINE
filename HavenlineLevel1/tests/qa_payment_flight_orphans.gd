@@ -89,10 +89,19 @@ func run() -> void:
 			count = sample
 			at_peak = frame
 	var paid: bool = route.get("payment", false)
-	var passed: bool = paid and count <= REVIEWED_BASE[ordinal]
+	# A reusable model is still scene-owned while parked. Audit ownership
+	# independently of the historical ceiling for unrelated engine nodes.
+	var art := preload("res://field_art.gd")
+	var parked := 0
+	var owned := true
+	for bucket in art.pool.values():
+		for item in bucket:
+			parked += 1
+			owned = owned and is_instance_valid(item) and item.is_inside_tree() and not item.is_visible_in_tree()
+	var passed: bool = paid and count <= REVIEWED_BASE[ordinal] and owned and parked > 0
 	print("PAYMENT_FLIGHT_ORPHANS ", JSON.stringify({"level": ordinal, "orphan_nodes": count,
-		"limit": REVIEWED_BASE[ordinal], "frame": at_peak, "payment": paid, "passed": passed}))
+		"parked": parked, "limit": REVIEWED_BASE[ordinal], "frame": at_peak, "payment": paid, "passed": passed}))
 	field.set_physics_process(false)
 	await Lifecycle.drain_field_audio(self, field)
 	field.free()
-	quit(int(not passed))
+	quit(int(not passed or not art.pool.is_empty()))

@@ -141,7 +141,11 @@ func check_completion() -> void:
 
 func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
 	world._inventory_changed()
-	sync()
+	# A belt receipt can land alongside several other receipts in one tick.
+	# The HUD already reflows on changed balances; avoid a second unconditional
+	# layout and avoid clearing the running workshop indicator mid-tick.
+	if not Engine.is_in_physics_frame():
+		world.opening_hud.settlement_status(world.inventory.settlement, 0)
 	if world.persist_blocked:
 		exchange.cancel_visuals()
 		return false
