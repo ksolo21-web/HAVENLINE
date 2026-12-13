@@ -105,7 +105,12 @@ func storage_port(kind: String, inbound: bool) -> Vector3:
 
 
 func local_transfer(lane: String) -> PackedVector3Array:
-	if uses_catalog_tracks(): return PackedVector3Array()
+	if uses_catalog_tracks():
+		if lane in ["wood","stone"] and routes.has(lane) and not routes[lane].is_empty():
+			var shell = world.depot.house.tier_two
+			if shell and shell.visible:
+				return shell.feed_guide(lane, routes[lane][0])
+		return PackedVector3Array()
 	var house: Vector3 = world.depot.house.global_position
 	var cooked:= Vector3(0.04, 0.98, - 0.92) + house
 	var inside:= PackedVector3Array()
