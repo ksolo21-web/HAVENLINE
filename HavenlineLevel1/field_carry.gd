@@ -907,7 +907,7 @@ func _plan_visit(dest: String) -> void :
 			from_shelf = mini(due - from_hand, _available(kind, STOCK))
 		var hand_pieces := from_hand
 		var shelf_pieces := from_shelf
-		if from_shelf > 0 and kind != "rubber":
+		if shelf_funded and kind != "rubber" and (dest != "work:survivor_plot" or from_shelf > 0):
 			# Keep pack and shelf debits separate and fit their models in the reusable pool.
 			hand_pieces = mini(from_hand, PICKUP_PIECES_PER_KIND - mini(from_shelf, 1))
 			shelf_pieces = mini(from_shelf, PICKUP_PIECES_PER_KIND - hand_pieces)
