@@ -6,7 +6,7 @@ OUT=sys.argv[sys.argv.index('--')+1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 H=5.09
 # tiers: (base_z, apex_z, R, petals, band)  band 0 top ... 2 bottom
-TIERS=[(2.80,5.09,0.88,10,0),(1.65,3.65,1.34,13,1),(0.55,2.40,1.78,15,2)]
+TIERS=[(3.05,5.09,0.9,11,0),(1.85,3.55,1.4,14,1),(0.6,2.25,1.82,16,2)]
 bm=bmesh.new()
 uvl=bm.loops.layers.uv.new('UVMap')
 def addv(p): return bm.verts.new(p)
@@ -22,8 +22,8 @@ def uvc(band,i,c,k,N):
     v0=1.0-band*0.25; v=v0-0.25*(k/NR)
     return (u,v)
 def P(a,r,z): return Vector((r*math.cos(a),r*math.sin(a),z))
-rows=[(0.0,1.0),(0.30,0.66),(0.58,0.38),(0.82,0.17),(1.0,0.0)]
-GAP=[0,0,0.012,0.05,0.10]
+rows=[(0.0,1.0),(0.40,0.70),(0.72,0.38),(0.90,0.15),(1.0,0.0)]
+GAP=[0,0,0.02,0.07,0.12]
 for (zb,za,R,N,band) in TIERS:
     h=za-zb
     dth=2*math.pi/N
@@ -88,16 +88,16 @@ W=512
 img=bpy.data.images.new('pine_pale_albedo_512',W,W)
 yy,xx=np.mgrid[0:W,0:W]; v=yy/(W-1); u=xx/(W-1)
 px=np.zeros((W,W,4),np.float32); px[...,3]=1
-tops=[(0.60,0.80,0.99),(0.48,0.70,0.96),(0.36,0.58,0.92)]  # band top colors
+tops=[(0.80,0.91,1.0),(0.70,0.85,0.99),(0.60,0.78,0.97)]  # band top colors
 rng=np.random.default_rng(3)
 for b in range(3):
     v1=1-b*0.25; v0=v1-0.25
     m=(v<=v1)&(v>v0)
     t=((v1-v)/0.25).clip(0,1)[...,None]
-    top=np.array(tops[b]); bot=top*np.array([0.78,0.84,0.96])
+    top=np.array(tops[b]); bot=top*np.array([0.84,0.89,0.97])
     col=top*(1-t)+bot*t
     # petal variation
-    N=[10,13,15][b]
+    N=[11,14,16][b]
     pid=np.minimum(np.floor(u*N),N-1); rr=np.random.default_rng(100+b).uniform(0.94,1.05,N)
     col=col*rr[pid.astype(int)][...,None]
     # slight painterly noise
