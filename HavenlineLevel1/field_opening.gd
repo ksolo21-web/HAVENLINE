@@ -1,6 +1,8 @@
 extends "res://field_orbit_scene.gd"
 
 const Progress = preload("res://field_progression.gd")
+## Survivor work pine (Meshy squat p2, authored 3.8 m wide x 4.61 m tall, scale 1.0). Height stays inside the locked 4.60-5.40 m live-tree range (qa_w1_world_scale) while the 3.8 m crown keeps the near-wall fall fixture valid (qa_forest_perimeter_safety).
+const WORK_PINE_HEIGHT := 4.61
 const OfferFloor = preload("res://field_offer_floor.gd")
 const Inventory = preload("res://field_inventory.gd")
 const Carry = preload("res://field_carry.gd")
@@ -520,7 +522,7 @@ func _add_pine(at: Vector2, variant: = 0, source_id: = "", scene: PackedScene = 
 	if source_id.is_empty(): source_id = "pine@%d,%d" % [roundi(at.x * 1000), roundi(at.y * 1000)]
 	if height <= 0.0: height = ResourceTreeScript.height_at(hash(source_id))
 	if source_id == "survivor-work-pine":
-		tree.build(preload("res://assets/reference_forest/forester_work_pine.glb"), true, height, false)
+		tree.build(preload("res://assets/reference_forest/forester_work_pine_meshy_p2_final.glb"), true, WORK_PINE_HEIGHT, false)
 		tree.fall_reach = 3.56
 	else:
 		tree.build(scene if scene else CONIFERS[variant], true, height, false)
