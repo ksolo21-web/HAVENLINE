@@ -15,7 +15,7 @@ const AIM_LIMIT := .70
 const RIGHT_FIST := Vector3(0., -1., 0.)
 const LUNGE_LIMIT := .16
 ## Chop finish offset from the bark along the reach (edge corner; the wider blade cheek bites ~3 cm).
-const CHOP_BITE := -.05
+const CHOP_BITE := .03
 ## Facing offsets for the baked swings: both strike straight ahead.
 const AXE_HEADING := 0.0
 const PICK_HEADING := 0.0
@@ -102,9 +102,10 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		var p := clampf(phase, 0., 1.)
 		var c := contact(mining)
 		# The chop winds up over the right shoulder unaimed; the aim turn only lands on the downswing.
-		var weight := (smoothstep(c - .42, c - .08, p) if mining else smoothstep(c - .16, c - .04, p)) * (1. - smoothstep(c + .06, minf(c + .30, 1.), p))
+		# The chop lets go of the aim and lunge right after the lodged beat so the pull-free path stays the baked one (clear of the trunk).
+		var weight := (smoothstep(c - .42, c - .08, p) * (1. - smoothstep(c + .06, minf(c + .30, 1.), p))) if mining else (smoothstep(c - .16, c - .04, p) * (1. - smoothstep(c + .07, minf(c + .11, 1.), p)))
 		aim = Quaternion.IDENTITY.slerp(turn, weight)
-		lunge *= smoothstep(c - .22, c - .02, p) * (1. - smoothstep(c + .10, minf(c + .30, 1.), p))
+		lunge *= smoothstep(c - .22, c - .02, p) * ((1. - smoothstep(c + .10, minf(c + .30, 1.), p)) if mining else (1. - smoothstep(c + .07, minf(c + .11, 1.), p)))
 	rig.position = Vector3.ZERO
 	_apply(actor, anim, clampf(phase, 0., 1.) * anim.length)
 	actor._keep_chest_above_hips()
@@ -156,4 +157,12 @@ static func grip_error(actor: Node3D, mining: bool) -> float:
 	var left := rig.get_bone_global_pose(actor.bones["Palm.L"])
 	var right_haft := held * ((anim.get_meta("tool_in_palm") as Transform3D).affine_inverse() * (RIGHT_FIST * reach))
 	var left_haft := held * (anim.get_meta("left_grip") as Vector3)
+	if anim.has_meta("left_grip_near"):
+		var near: Vector3 = anim.get_meta("left_grip_near")
+		var far: Vector3 = anim.get_meta("left_grip_far")
+		# Use the nearest point on the allowed slide segment (near..far) so a top hand that travels is not a grip failure.
+		var axis := (far - near).normalized()
+		var fist_actor: Vector3 = to_actor * (left * (RIGHT_FIST * reach))
+		var along: float = clampf((held.affine_inverse() * fist_actor - near).dot(axis), 0., near.distance_to(far))
+		left_haft = held * (near + axis * along)
 	return maxf((to_actor * (right * (RIGHT_FIST * reach))).distance_to(right_haft), (to_actor * (left * (RIGHT_FIST * reach))).distance_to(left_haft))
