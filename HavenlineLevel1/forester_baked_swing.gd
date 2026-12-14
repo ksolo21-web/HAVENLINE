@@ -14,7 +14,8 @@ const CLIPS := preload("res://assets/settlement_people/survivor_work_clips.res")
 const AIM_LIMIT := .70
 const RIGHT_FIST := Vector3(0., -1., 0.)
 const LUNGE_LIMIT := .16
-const CHOP_EMBED_BACK := .095
+## Chop finish offset from the bark along the reach (edge corner; the wider blade cheek bites ~3 cm).
+const CHOP_BITE := -.05
 ## Facing offsets for the baked swings: both strike straight ahead.
 const AXE_HEADING := 0.0
 const PICK_HEADING := 0.0
@@ -83,11 +84,13 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		var chest_at: Vector3 = baked[0]
 		var tip_at: Vector3 = baked[1]
 		var target: Vector3 = actor.actor_point_to_rig(actor.to_local(actor.work_strike_point))
-		# Finish just beyond the measured surface so the swept blade crosses it.
-		target += Vector3(target.x, 0., target.z).normalized() * (.015 if mining else .025)
+		# Finish just beyond the measured surface so the swept blade crosses it. The chop
+		# aims the edge corner just shy of the bark: the wider blade middle then bites
+		# a few centimetres and stays lodged instead of cutting through.
+		target += Vector3(target.x, 0., target.z).normalized() * (.015 if mining else CHOP_BITE)
 		# A face beyond the baked reach gets a short weight shift over the
 		# front boot; both boots stay planted and the legs re-solve.
-		var short := (target - chest_at).length() - (tip_at - chest_at).length() + .03
+		var short := (target - chest_at).length() - (tip_at - chest_at).length() + (.03 if mining else 0.)
 		var ahead := Vector3(target.x - chest_at.x, 0., target.z - chest_at.z).normalized()
 		if short > 0.: lunge = ahead * minf(short, LUNGE_LIMIT)
 		var pivot: Vector3 = chest_at + lunge
@@ -104,16 +107,6 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		lunge *= smoothstep(c - .22, c - .02, p) * (1. - smoothstep(c + .10, minf(c + .30, 1.), p))
 	rig.position = Vector3.ZERO
 	_apply(actor, anim, clampf(phase, 0., 1.) * anim.length)
-	actor._keep_chest_above_hips()
-	# Chop: the baked follow-through is cut at the contact pose; after the lodged beat the
-	# upper body eases back off the trunk so the blade comes out the side it entered.
-	if not mining and actor.work_strike_point.is_finite():
-		var pc := clampf(phase, 0., 1.)
-		var cc := contact(false)
-		var ease := smoothstep(cc - .10, cc - .01, pc) * (1. - smoothstep(cc + .26, minf(cc + .40, 1.), pc))
-		if ease > 0.:
-			var away: Vector3 = actor.actor_point_to_rig(actor.to_local(actor.work_strike_point)).slide(Vector3.UP).normalized()
-			_lunge(actor, -away * (CHOP_EMBED_BACK * ease))
 	actor._keep_chest_above_hips()
 	if not lunge.is_zero_approx(): _lunge(actor, lunge)
 	if aim != Quaternion.IDENTITY:
