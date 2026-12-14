@@ -41,6 +41,9 @@ var replica_adapter
 var generation := 0
 var signed_out := false
 var _waiters: Array[Callable] = []
+## Owner whose server account was found gone after a delete attempt. Lets the
+## retried request_deletion report completion once the local cleanup ran.
+var _gone_owner := ""
 
 static var _shared: RefCounted
 
@@ -170,6 +173,7 @@ func bootstrap(done: Callable = Callable()) -> void:
 
 func _settle(outcome: Dictionary) -> void:
 	_busy = false
+	if outcome.get("account_gone", false): outcome = _drop_deleted_account(outcome)
 	last_error = String(outcome.get("error", ""))
 	var waiting := _waiters.duplicate()
 	_waiters.clear()
@@ -201,7 +205,11 @@ func _refresh(done: Callable) -> void:
 		var next := _session_from(Http.json_body(reply)) if int(reply.code) == 200 else {}
 		if next.is_empty():
 			# Never mint a replacement guest here: that would fork the save.
-			done.call({"result": "session_invalid", "error": "refresh_rejected", "code": int(reply.code)})
+			var rejected := {"result": "session_invalid", "error": "refresh_rejected", "code": int(reply.code)}
+			# Only a definitive "no such user or session" after a delete attempt
+			# counts. Timeouts, 5xx and rate limits stay retryable.
+			if _account_gone(reply) and _deletion_armed(): rejected.account_gone = true
+			done.call(rejected)
 			return
 		if next.user_id != session.user_id:
 			done.call({"result": "session_invalid", "error": "identity_changed"})
@@ -210,6 +218,36 @@ func _refresh(done: Callable) -> void:
 			done.call({"result":"unavailable", "error":"storage_failed"})
 			return
 		done.call({"result": "ready", "state": state(), "refreshed": true}))
+
+## Auth answered that the user or its refresh session no longer exists.
+static func _account_gone(reply: Dictionary) -> bool:
+	var code := int(reply.get("code", 0))
+	if code == 404 or code == 410: return true
+	if code in [400, 401, 403, 422]:
+		return _error_code(reply) in ["user_not_found", "invalid_grant", "refresh_token_not_found", "session_not_found"]
+	return false
+
+func _deletion_armed() -> bool:
+	var owner := user_id()
+	return not owner.is_empty() and store.deletion_pending() == owner
+
+## The server deleted the account but its reply never arrived. Finish the local
+## half exactly like a confirmed deletion: tokens and session gone, guest mode.
+func _drop_deleted_account(outcome: Dictionary) -> Dictionary:
+	var owner := user_id()
+	var kept := outcome.duplicate()
+	kept.erase("account_gone")
+	if not store.save_session({"signed_out":true}): return kept
+	generation += 1
+	signed_out = true
+	session = {}
+	pending_restore = {}
+	_clear_flow()
+	store.clear_previous()
+	store.clear_deletion()
+	_gone_owner = owner
+	changed.emit(state())
+	return {"result":"signed_out", "account_deleted":true}
 
 ## Forces a refresh after a 401 from the gateway, even if the clock says the
 ## token is fresh.
@@ -475,6 +513,7 @@ func sign_out() -> Dictionary:
 	pending_restore = {}
 	_clear_flow()
 	store.clear_previous()
+	store.clear_deletion()
 	_settle({"result":"signed_out"})
 	changed.emit(state())
 	if not token.is_empty() and config.is_configured():
@@ -489,6 +528,9 @@ func resume_guest(done: Callable) -> void:
 # Require an explicit authenticated adapter and a durable receipt.
 var deletion_adapter: Callable
 
+func _already_deleted() -> Dictionary:
+	return {"result":"deleted", "receipt":"", "already_gone":true}
+
 func request_deletion(confirmed: bool, done: Callable) -> void:
 	if not confirmed or state() != "linked_google":
 		done.call({"result":"confirmation_required"})
@@ -498,11 +540,25 @@ func request_deletion(confirmed: bool, done: Callable) -> void:
 		return
 	var owner := user_id()
 	var epoch := generation
+	_gone_owner = ""
 	bootstrap(func(auth: Dictionary):
+		if auth.get("account_deleted", false):
+			_gone_owner = ""
+			done.call(_already_deleted())
+			return
 		if auth.result != "ready" or generation != epoch or owner != user_id():
 			done.call({"result":"unavailable"})
 			return
+		# Remember that a request left this device: if its reply is lost the
+		# server may have deleted the account already (next refresh will tell).
+		if not store.mark_deletion(owner):
+			done.call({"result":"unavailable"})
+			return
 		deletion_adapter.call(owner, func(reply: Dictionary):
+			if _gone_owner == owner:
+				_gone_owner = ""
+				done.call(_already_deleted())
+				return
 			if epoch != generation or reply.get("owner") != owner or reply.get("status") not in ["accepted","deleted"] or not reply.get("receipt") is String or reply.receipt.is_empty():
 				done.call({"result":"unconfirmed"})
 				return

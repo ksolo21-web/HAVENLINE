@@ -88,6 +88,7 @@ func guest_session(mock) -> RefCounted:
 func run() -> void:
 	test_account_lifecycle()
 	test_replica_http()
+	test_deletion_lost_reply()
 	test_config()
 	test_pkce()
 	test_store()
@@ -105,6 +106,72 @@ func _remove(dir: String) -> void:
 	if not DirAccess.dir_exists_absolute(dir): return
 	for name in DirAccess.get_files_at(dir): DirAccess.remove_absolute(dir.path_join(name))
 	DirAccess.remove_absolute(dir)
+
+const GATEWAY := "POST /functions/v1/w1-account-gateway"
+const REFRESH := "POST /auth/v1/token"
+
+func linked_replica_account(mock) -> RefCounted:
+	var account = make(mock)
+	account.configure_replica()
+	mock.route("POST /auth/v1/signup", token(linked_user(), "test-access", "test-refresh"))
+	check(result_of(account.bootstrap).result == "ready" and account.state() == "linked_google", "linked account for deletion case")
+	return account
+
+# B2 (Warden PR #193): the server may delete the account and lose the reply.
+func test_deletion_lost_reply() -> void:
+	var delete := func(account) -> Dictionary: return result_of(func(done): account.request_deletion(true, done))
+	var unauthorized := Mock.ok(401, {"error":"unauthorized"})
+	# Lost reply, then the server says the user is gone: finish the local half.
+	var mock := Mock.new()
+	var account = linked_replica_account(mock)
+	mock.route(GATEWAY, Mock.down())
+	check(delete.call(account).result == "unconfirmed" and account.state() == "linked_google" and account.store.deletion_pending() == GUEST, "lost delete reply keeps session and arms cleanup")
+	mock.routes.erase(GATEWAY)
+	mock.route(GATEWAY, unauthorized)
+	mock.route(REFRESH, Mock.ok(400, {"error":"invalid_grant", "error_description":"Invalid Refresh Token: Refresh Token Not Found"}))
+	var done: Dictionary = delete.call(account)
+	check(done.result == "deleted" and done.get("already_gone") == true, "retry after server-side delete reports deleted")
+	check(account.state() == "signed_out" and account.user_id().is_empty() and account.access_token().is_empty() and account.session.is_empty(), "dead session cleared in memory")
+	check(account.store.load_session() == {"signed_out":true} and account.store.deletion_pending().is_empty() and not account.store.plaintext_contains("test-refresh"), "stored tokens and marker cleared")
+	check(make(mock, config(), account.store).state() == "signed_out", "restart stays signed out")
+	# Not-found variants and the plain next-refresh path (token expired, no retry request).
+	for failure in [Mock.ok(404, {"error":"not_found"}), Mock.ok(410, "gone"), Mock.ok(403, {"error_code":"user_not_found", "msg":"User from sub claim in JWT does not exist"}), Mock.ok(400, {"error_code":"refresh_token_not_found"})]:
+		var m2 := Mock.new()
+		var a2 = linked_replica_account(m2)
+		m2.route(GATEWAY, Mock.down())
+		check(delete.call(a2).result == "unconfirmed", "variant: lost reply")
+		clock.now += 7200
+		m2.route(REFRESH, failure)
+		var boot := result_of(a2.bootstrap)
+		check(boot.result == "signed_out" and boot.get("account_deleted") == true and a2.state() == "signed_out" and a2.store.load_session() == {"signed_out":true}, "variant: next refresh clears dead session")
+		clock.now -= 7200
+	# Transient failures never clear a session, even with a delete attempt armed.
+	var m3 := Mock.new()
+	var a3 = linked_replica_account(m3)
+	m3.route(GATEWAY, Mock.down())
+	check(delete.call(a3).result == "unconfirmed", "transient: lost reply")
+	m3.routes.erase(GATEWAY)
+	m3.route(GATEWAY, unauthorized)
+	for transient in [Mock.down("timeout"), Mock.ok(500, {"error":"server_error"}), Mock.ok(503, "unavailable"), Mock.ok(429, {"error":"over_request_rate_limit"}), Mock.ok(200, "not json")]:
+		m3.routes.erase(REFRESH)
+		m3.route(REFRESH, transient)
+		check(delete.call(a3).result in ["unconfirmed", "unavailable"] and a3.state() == "linked_google" and a3.user_id() == GUEST and a3.store.load_session().get("refresh_token") == "test-refresh" and a3.store.deletion_pending() == GUEST, "transient failure keeps session and retries")
+	m3.routes.erase(REFRESH)
+	m3.route(REFRESH, Mock.ok(400, {"error":"invalid_grant"}))
+	check(delete.call(a3).result == "deleted" and a3.state() == "signed_out", "retry after transient errors still completes")
+	# No delete attempt: a rejected refresh alone is not proof the account is gone.
+	var m4 := Mock.new()
+	var a4 = linked_replica_account(m4)
+	clock.now += 7200
+	m4.route(REFRESH, Mock.ok(400, {"error":"invalid_grant"}))
+	var plain := result_of(a4.bootstrap)
+	clock.now -= 7200
+	check(plain.result == "session_invalid" and a4.state() == "linked_google" and a4.store.load_session().get("refresh_token") == "test-refresh", "refresh rejection without a delete attempt keeps session")
+	# Confirmed deletion also leaves no marker.
+	var m5 := Mock.new()
+	var a5 = linked_replica_account(m5)
+	m5.route(GATEWAY, Mock.ok(200, {"owner":GUEST, "receipt":"r1", "status":"deleted"}))
+	check(delete.call(a5).result == "deleted" and a5.store.deletion_pending().is_empty() and a5.state() == "signed_out", "confirmed deletion clears marker")
 
 func test_config() -> void:
 	var empty = Config.load_config({})
