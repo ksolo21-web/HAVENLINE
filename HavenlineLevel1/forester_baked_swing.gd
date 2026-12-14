@@ -70,7 +70,7 @@ static func _contact_pose(actor: Node3D, mining: bool) -> Array:
 		var anim := clip(mining)
 		_apply(actor, anim, contact(mining) * anim.length)
 		var palm := rig.get_bone_global_pose(actor.bones["Palm.R"])
-		var tip: Vector3 = palm * (anim.get_meta("tool_in_palm") as Transform3D) * (preload("res://weapon_orbit.gd").PICK_TIP if mining else preload("res://weapon_orbit.gd").AXE_EDGE)
+		var tip: Vector3 = palm * (anim.get_meta("tool_in_palm") as Transform3D) * (preload("res://survivor_tools.gd").PICK_TIP if mining else preload("res://survivor_tools.gd").AXE_EDGE)
 		_contact[key] = [rig.get_bone_global_pose(actor.bones.Chest).origin, tip]
 	return _contact[key]
 

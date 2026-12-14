@@ -3,8 +3,8 @@ extends RefCounted
 const AXE_HEADING := -.08
 const PICK_HEADING := -.48
 ## Two rigged palms follow the same physical shaft from wind-up through recoil.
-const AXE_GRIPS := [Vector3(.24, -.06, 0.), Vector3(.44, -.67, 0.)]
-const PICK_GRIPS := [Vector3(.209, .17, 0.), Vector3(.220, -.46, 0.)]
+const AXE_GRIPS := [Vector3(0.095345, -0.141783, 0.008165), Vector3(0.404806, -0.689881, 0.000778)] # projected onto the survivor tool haft
+const PICK_GRIPS := [Vector3(-0.133493, 0.002490, 0.003217), Vector3(0.116508, -0.507983, 0.038783)] # projected onto the survivor tool haft
 const AXE_GLOVES := [Vector3(-.018, -.037, -.033), Vector3(.036, .035, .024)]
 const PICK_GLOVES := [Vector3(-.020, -.037, -.030), Vector3(.032, .033, .025)]
 ## Left elbow, left glove roll, right elbow and right glove roll per key.

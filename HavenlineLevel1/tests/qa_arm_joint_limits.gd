@@ -7,7 +7,7 @@ extends SceneTree
 ## LOOM_CLIPS overrides the clip library path (used to audit older bakes).
 ## survivor_mine is audited (worst values reported) but not yet enforced: its Mixamo retarget keeps the
 ## pick path Kaleb approved and cannot pass these limits without changing that swing. Set
-## LOOM_ENFORCE_MINE=1 to make mine failures fail the run.
+## Both clips are enforced (the mine was re-solved on the survivor pick); LOOM_AUDIT_MINE=1 reports mine failures without failing.
 const LIMITS := {"pron": 90., "bone_twist": 90., "elbow_min": 0., "elbow_max": 150., "flex": 70., "dev": 30., "ua_twist": 90.}
 const FWD := Vector3(0, 0, 1)
 
@@ -88,7 +88,7 @@ func _run() -> void:
 			worst[key] = [snappedf(val, .1), worst[key][1]]
 			if bad:
 				var line := "%s %s=%.1f@f%d" % [clip, key, val, worst[key][1]]
-				if clip == "survivor_mine" and OS.get_environment("LOOM_ENFORCE_MINE") != "1": audit.append(line)
+				if clip == "survivor_mine" and OS.get_environment("LOOM_AUDIT_MINE") == "1": audit.append(line)
 				else: failures.append(line)
 		report[clip] = worst
 	print("ARM_LIMITS ", JSON.stringify({"clips": path, "worst_deg_frame": report, "failures": failures, "mine_audit_not_enforced": audit}))

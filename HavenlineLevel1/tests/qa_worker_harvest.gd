@@ -4,6 +4,7 @@ const BakedSwing := preload("res://forester_baked_swing.gd")
 const HERE := "res://tests/qa_worker_harvest.gd"
 const WorkSwing := preload("res://forester_work_swing.gd")
 const ApprovedTools := preload("res://weapon_orbit.gd")
+const SurvivorTools := preload("res://survivor_tools.gd")
 const SAMPLE_PHASES := [.03,.16,.26,.35,.46,.55,.62,.70,.79,.89,.98]
 var view_path := OS.get_environment("HAVENLINE_HARVEST_VIEW")
 var motion: Dictionary = {}
@@ -25,7 +26,7 @@ func run() -> void:
 	worker=game.survivor
 	setup_camp()
 	var tools := {"axe":worker.actor.tool.scene_file_path,"pickaxe":worker.actor.mining_tool.scene_file_path}
-	check(tools.axe==ApprovedTools.AXE.resource_path and tools.pickaxe==ApprovedTools.PICK.resource_path,"hired survivor holds the same approved Meshy meshes as the player")
+	check(tools.axe==SurvivorTools.AXE.resource_path and tools.pickaxe==SurvivorTools.PICK.resource_path and tools.axe!=ApprovedTools.AXE.resource_path,"hired survivor holds the survivor-sized axe and pickaxe (the player keeps the approved Meshy tools)")
 	game.actor.position=Vector3(-3.1,0,-3.9)
 	var player: Vector3 = game.actor.global_position
 	var pack_before: Dictionary = game.inventory.carried.duplicate()

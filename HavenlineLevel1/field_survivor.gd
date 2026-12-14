@@ -204,6 +204,7 @@ func set_core_appearance(enabled: bool) -> bool:
 		actor.body_model.hide()
 	else:
 		actor.tool_pose = Callable()
+		actor.use_player_tools(false)
 		core_motion.hide()
 		core_motion.queue_free()
 		core_motion = null
