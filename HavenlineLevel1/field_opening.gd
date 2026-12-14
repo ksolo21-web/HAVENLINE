@@ -14,6 +14,7 @@ var access: = preload("res://field_accessibility.gd").new()
 const FieldSave = preload("res://field_save.gd")
 const FieldTutorial = preload("res://field_tutorial.gd")
 const SaveScheduler = FieldSave.SaveScheduler
+const WingPorts = preload("res://field_wing_ports.gd")
 const Tuning = preload("res://field_progression.gd")
 
 const HEARTH_OFFER: = "center_hearth"
@@ -1465,11 +1466,13 @@ func _capture_save() -> Dictionary:
 		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
 		var pending_key: String = settlement_loop.completion.PENDING_REWARDS
 		var pending_rewards: Variant = inventory.world_state.get(pending_key, {})
+		var bought_wings: Variant = inventory.world_state.get(WingPorts.SAVE_KEY, [])
 		inventory.world_state = lifecycle.snapshot()
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
 		if pending_rewards is Dictionary and not pending_rewards.is_empty(): inventory.world_state[pending_key] = pending_rewards
+		if bought_wings is Array and not bought_wings.is_empty(): inventory.world_state[WingPorts.SAVE_KEY] = bought_wings.duplicate()
 	# snapshot() already owns its dictionaries and arrays. Copying the
 	# entire receipt history again here delays the landing physics frame.
 	var state := inventory.snapshot()

@@ -8,6 +8,9 @@ const WALK := 0.66
 const HALF_RAIL := 0.25
 const TARGETS := {"PW":"storage_wood","PN":"storage_wood","PE":"quarry_drill","PS":"meal_conveyor"}
 const GOODS := {"PW":"meat","PN":"wood","PE":"stone","PS":"meal"}
+## Inventory world_state key listing wing definitions the player attached.
+## Additive: saves without it restore with no bought wings.
+const SAVE_KEY := "wing_ports"
 var definitions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 var active := {}
 
@@ -93,6 +96,13 @@ func attach(key: String, level: int) -> String:
 	var error := reason(row, Catalog.plan(level))
 	if error.is_empty(): active[row.port] = row.duplicate(true)
 	return error
+
+## Re-attach previously bought wings after unlock() (load, level change).
+func restore_bought(bought: Variant, level: int) -> void:
+	if level < 11 or not bought is Array: return
+	for key: Variant in bought:
+		if key is String and definitions.has(key) and not active.has(definitions[key].port):
+			attach(key, level)
 
 func unlock(level: int) -> void:
 	if level < 11:

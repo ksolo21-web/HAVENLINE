@@ -818,8 +818,14 @@ func attach_wing(key: String) -> String:
 	if not wing_ports: return "locked"
 	var error: String = wing_ports.attach(key, camp_layout_level)
 	if not error.is_empty(): return error
+	# Persist the purchase; unlock() only re-creates automatic wings.
+	var bought: Array = world.inventory.world_state.get(wing_ports.SAVE_KEY, []).duplicate()
+	if key not in bought:
+		bought.append(key)
+		world.inventory.world_state[wing_ports.SAVE_KEY] = bought
 	set_perimeter(perimeter_stage, false, true)
 	world.camp_layout.layout_changed.emit()
+	if world.has_method("_persist_world"): world._persist_world()
 	return ""
 
 func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
@@ -832,6 +838,7 @@ func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 	if level >= 11:
 		if not wing_ports: wing_ports = preload("res://field_wing_ports.gd").new()
 		wing_ports.unlock(level)
+		wing_ports.restore_bought(world.inventory.world_state.get(wing_ports.SAVE_KEY, []), level)
 	else:
 		wing_ports = null
 	wall_revision += 1
