@@ -5,7 +5,7 @@ extends RefCounted
 ## authored in Blender on the crew_forester_m rig from the Whiteout-style swing spec:
 ## the tool head is held in its swing plane through the strike, the planted boots
 ## stay on the ground, hip travel is locked to the actor, and both gloves are
-## ## IK-solved onto the haft with the tool rigid in the right palm, so the grip
+## IK-solved onto the haft with the tool rigid in the right palm, so the grip
 ## cannot slip. Each clip carries its contact phase as animation metadata.
 ## At runtime the only adjustment is a chest turn that aims the baked contact
 ## beat at the measured bark or rock face; arms and tool ride on the chest.
