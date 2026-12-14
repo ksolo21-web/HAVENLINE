@@ -5,11 +5,11 @@ random.seed(7)
 OUT=sys.argv[sys.argv.index('--')+1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 # (top_z, hem_base_z, R, lobes, band, is_cone)
-TIERS=[(5.09,3.60,0.72,6,0,True),(3.80,2.45,0.96,7,1,False),(2.70,1.25,1.10,8,2,False)]
-NCL=5; NR=5
-CONE=[(0,1),(0.20,0.78),(0.45,0.55),(0.72,0.33),(0.92,0.14),(1.0,0.0)]
-DOME=[(0.50,1.0),(0.82,0.88),(1.0,0.66),(0.99,0.42),(1.0,0.18),(1.14,0.0)]
-WT=[0,0,0.10,0.30,0.65,1.0]
+TIERS=[(5.09,3.60,0.72,6,0,True),(3.80,2.45,0.96,7,1,False),(2.70,1.25,1.08,8,2,False)]
+NCL=4; NR=5
+CONE=[(0,1),(0.18,0.80),(0.40,0.58),(0.66,0.36),(0.90,0.16),(1.06,0.0)]
+DOME=[(0.38,1.0),(0.58,0.84),(0.78,0.60),(0.92,0.38),(1.02,0.18),(1.16,0.0)]
+WT=[0,0,0.04,0.20,0.55,1.0]
 bm=bmesh.new(); uvl=bm.loops.layers.uv.new('UVMap')
 def tri(vs,uvs,mat=0):
     try: f=bm.faces.new(vs)
@@ -26,11 +26,13 @@ for (zt,zh,R,N,band,cone) in TIERS:
         rf,zf=prof[k]; row=[]
         for j in range(M):
             L=j//NCL; t=(j%NCL)/NCL
-            lob=math.sin(math.pi*t)**0.6
-            notch=0.26*h*lobe_d[L]*(1-lob)
+            # pointed flap: tip at t=0.5 (down), sharp V notch at the lobe boundary t=0
+            d=abs(t-0.5)*2.0
+            lob=(1.0-d)**1.5
+            notch=(0.46 if not cone else 0.32)*h*lobe_d[L]*(1-lob)
             jag=random.uniform(-0.035,0.035)*h if k==NR else 0
             z=zh+zf*h+WT[k]*(notch+jag)
-            r=R*rf*(1+WT[k]*0.07*(lobe_r[L]-1+lob*0.9))
+            r=R*rf*(1+WT[k]*(0.06*(lob-0.4)+0.05*(lobe_r[L]-1)))
             if cone and k==0: r=0
             a=rot+2*math.pi*j/M
             row.append(bm.verts.new((r*math.cos(a),r*math.sin(a),z)))
@@ -62,21 +64,21 @@ W=512
 img=bpy.data.images.new('pine_pale_albedo_512',W,W)
 yy,xx=np.mgrid[0:W,0:W]; v=yy/(W-1); u=xx/(W-1)
 px=np.zeros((W,W,4),np.float32); px[...,3]=1
-tops=[(0.80,0.91,1.0),(0.70,0.85,1.0),(0.60,0.78,0.99)]
+tops=[(0.74,0.90,1.0),(0.62,0.83,1.0),(0.52,0.76,1.0)]
 rng=np.random.default_rng(3)
 Ns=[6,7,8]
 for b in range(3):
     v1=1-b*0.25; v0=v1-0.25
     m=(v<=v1)&(v>v0)
     s=((v1-v)/0.25).clip(0,1)[...,None]
-    top=np.array(tops[b]); bot=top*np.array([0.82,0.88,0.96])
+    top=np.array(tops[b]); bot=top*np.array([0.88,0.93,1.0])*1.0
     col=top*(1-s)+bot*s
     N=Ns[b]
     pid=np.minimum(np.floor(u*N),N-1).astype(int); rr=np.random.default_rng(100+b).uniform(0.96,1.04,N)
     col=col*rr[pid][...,None]
     col=col*(1+0.02*rng.standard_normal((W,W,1)))
     if b>0:
-        ao=np.clip(s/0.20,0,1)*0.34+0.66; col=col*ao
+        ao=np.clip(s/0.16,0,1)*0.26+0.74; col=col*ao
     fu=(u*N)%1.0; se=np.clip(np.minimum(fu,1-fu)/0.12,0,1)[...,None]
     hemw=np.clip((s-0.45)/0.4,0,1)
     col=col*(1-(1-se)*0.14*hemw)
