@@ -1,11 +1,11 @@
 extends RefCounted
 
 ## Survivor chop and overhead mine, played from baked skeletal clips.
-## The clips are Mixamo motion capture ("Standing Melee Attack Horizontal" and
-## "Standing Melee Attack Downward") retargeted in Blender onto the
-## crew_forester_m rig: body, hips and legs follow the mocap, the planted boots
+## v7: the clips are hand-keyed poses (wind-up, top, strike, lodged hold, recovery)
+## authored in Blender on the crew_forester_m rig from the Whiteout-style swing spec:
+## the tool head is held in its swing plane through the strike, the planted boots
 ## stay on the ground, hip travel is locked to the actor, and both gloves are
-## IK-solved onto the haft with the tool rigid in the right palm, so the grip
+## ## IK-solved onto the haft with the tool rigid in the right palm, so the grip
 ## cannot slip. Each clip carries its contact phase as animation metadata.
 ## At runtime the only adjustment is a chest turn that aims the baked contact
 ## beat at the measured bark or rock face; arms and tool ride on the chest.
@@ -16,6 +16,11 @@ const RIGHT_FIST := Vector3(0., -1., 0.)
 const LUNGE_LIMIT := .16
 ## Chop finish offset from the bark along the reach (edge corner; the wider blade cheek bites ~3 cm).
 const CHOP_BITE := .03
+## v7 chop: the bit lands square on the trunk's right flank (bark normal this far round from the
+## facing line), so the edge travels into the wood instead of glancing along the front of it.
+const CHOP_FLANK_DEG := 70.0
+## Trunk radius assumed for the flank strike point when only the bark face point is known.
+const BARK_R := .124
 ## Facing offsets for the baked swings: both strike straight ahead.
 const AXE_HEADING := 0.0
 const PICK_HEADING := 0.0
@@ -31,7 +36,8 @@ static func contact(mining: bool) -> float:
 ## work-face solver budgets reach from it.
 static func reach(mining: bool) -> float:
 	var tip: Vector3 = clip(mining).get_meta("strike_tip")
-	return Vector2(tip.x, tip.z).length() + LUNGE_LIMIT * .5
+	var flank := 0. if mining else BARK_R * (1. - cos(deg_to_rad(CHOP_FLANK_DEG)))
+	return Vector2(tip.x, tip.z).length() - flank + LUNGE_LIMIT * .5
 
 ## Height of the blade above the boots at the contact beat.
 static func strike_height(mining: bool) -> float:
@@ -87,7 +93,15 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		# Finish just beyond the measured surface so the swept blade crosses it. The chop
 		# aims the edge corner just shy of the bark: the wider blade middle then bites
 		# a few centimetres and stays lodged instead of cutting through.
-		target += Vector3(target.x, 0., target.z).normalized() * (.015 if mining else CHOP_BITE)
+		if mining:
+			target += Vector3(target.x, 0., target.z).normalized() * .015
+		else:
+			# Move the aim from the bark face point round to the right flank, then bite along the
+			# flank's inward normal so the edge enters square to the bark.
+			var inward := Vector3(target.x, 0., target.z).normalized()
+			var centre := target + inward * BARK_R
+			var outward := Basis(Vector3.UP, deg_to_rad(CHOP_FLANK_DEG)) * (-inward)
+			target = centre + outward * (BARK_R - CHOP_BITE)
 		# A face beyond the baked reach gets a short weight shift over the
 		# front boot; both boots stay planted and the legs re-solve.
 		var short := (target - chest_at).length() - (tip_at - chest_at).length() + (.03 if mining else 0.)
@@ -103,9 +117,10 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		var c := contact(mining)
 		# The chop winds up over the right shoulder unaimed; the aim turn only lands on the downswing.
 		# The chop lets go of the aim and lunge right after the lodged beat so the pull-free path stays the baked one (clear of the trunk).
-		var weight := (smoothstep(c - .42, c - .08, p) * (1. - smoothstep(c + .06, minf(c + .30, 1.), p))) if mining else (smoothstep(c - .16, c - .04, p) * (1. - smoothstep(c + .07, minf(c + .11, 1.), p)))
+		# v7: both clips hold the head lodged after contact (chop to ~c+.20, mine to ~c+.27), so the aim is kept through the hold.
+		var weight := (smoothstep(c - .42, c - .08, p) * (1. - smoothstep(c + .28, minf(c + .42, 1.), p))) if mining else (smoothstep(c - .16, c - .04, p) * (1. - smoothstep(c + .20, minf(c + .28, 1.), p)))
 		aim = Quaternion.IDENTITY.slerp(turn, weight)
-		lunge *= smoothstep(c - .22, c - .02, p) * ((1. - smoothstep(c + .10, minf(c + .30, 1.), p)) if mining else (1. - smoothstep(c + .07, minf(c + .11, 1.), p)))
+		lunge *= smoothstep(c - .22, c - .02, p) * ((1. - smoothstep(c + .28, minf(c + .42, 1.), p)) if mining else (1. - smoothstep(c + .20, minf(c + .28, 1.), p)))
 	rig.position = Vector3.ZERO
 	_apply(actor, anim, clampf(phase, 0., 1.) * anim.length)
 	actor._keep_chest_above_hips()

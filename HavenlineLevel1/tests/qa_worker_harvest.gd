@@ -60,7 +60,7 @@ func run() -> void:
 				var name_: String=site.get_meta("field_source_id","")
 				if mining: bank_last=name_
 				else: wood_last=name_
-				await _inspect_motion("Mine" if mining else "Chop",site,float(worker.bank_swing if mining else worker.swing_time)/worker.Human.CHOP_SECONDS,mining)
+				await _inspect_motion("Mine" if mining else "Chop",site,float(worker.bank_swing if mining else worker.swing_time)/(worker.Human.MINE_SECONDS if mining else worker.Human.CHOP_SECONDS),mining)
 		for i in range(cursor,game.events.size()):
 			var event: Dictionary=game.events[i]
 			match event.event:

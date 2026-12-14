@@ -53,7 +53,7 @@ func _first_contact(source: Node3D, kind: String, angle: float) -> Dictionary:
 			if worker.phase != "chopping": break
 			var before: PackedVector3Array = worker.actor.blade_points() if worker.actor.tool.visible else PackedVector3Array()
 			worker._step_swing(STEP)
-			if worker.swing_time < .53 and worker.actor.tool.visible and not before.is_empty():
+			if worker.swing_time < worker.Human.CHOP_HIT_FROM and worker.actor.tool.visible and not before.is_empty():
 				if not worker._swept_contact(source, before, worker.actor.blade_points()).is_empty():
 					sample.early_blade_contact = true
 			if worker.swing_time >= 0.0: _measure_work_pose(sample)
@@ -99,7 +99,7 @@ func run() -> void:
 			sample["kind"] = kind
 			observations_by_rung.append(sample)
 			check(sample.strength == STRENGTHS[rung], id + " applies the paid strength to real geometry")
-			check(sample.contact_s >= 0.53 and sample.contact_s <= 1.14, id + " hits inside the authored contact window")
+			check(sample.contact_s >= worker.Human.CHOP_HIT_FROM and sample.contact_s <= worker.Human.CHOP_HIT_TO, id + " hits inside the authored contact window")
 			check(sample.root_drift_m <= 0.03, id + " roots stay planted through contact")
 			if kind == "wood" and sample.strength > 0:
 				tree_hits += 1

@@ -9,7 +9,13 @@ const PORTRAITS := {
 	"cust_bun_f": preload("res://assets/settlement_people/cust_bun_f.glb"),
 }
 const WORK_SPACE_SCALE := 1.90 / 1.50
-const CHOP_SECONDS := 1.55
+const CHOP_SECONDS := 1.0
+## v7 hand-keyed clips: chop loop 1.0 s (contact 0.50 s, lodged to 0.70 s), mine loop 1.1 s (contact 0.53 s, lodged to 0.83 s).
+const MINE_SECONDS := 1.1
+const CHOP_HIT_FROM := .40
+const CHOP_HIT_TO := .75
+const MINE_HIT_FROM := .43
+const MINE_HIT_TO := .85
 const EQUIP_SECONDS := .54
 const STOW_SECONDS := .48
 const PARKED_TOOL := Basis(Vector3.FORWARD, Vector3.LEFT, Vector3.UP)
