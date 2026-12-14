@@ -2,6 +2,7 @@ extends Control
 
 
 const Account = preload("res://account/account_session.gd")
+const Replica = preload("res://account/account_replica.gd")
 var account_notice := ""
 var replica
 const P = preload("res://field_progression.gd")
@@ -291,16 +292,9 @@ func refresh() -> void :
 			title.text = "Account"
 			var account = Account.shared()
 			description = account_notice
-			if account.state() == "linked_google":
-				if account.replica_adapter != null:
-					list.append(_entry("Sync progress", "account_sync"))
-				list.append(_entry("Sign out", "account_out"))
-				list.append(_entry("Delete online account", "account_delete"))
-			elif account.signed_out:
-				list.append(_entry("Play as guest", "account_guest"))
-			else:
-				list.append(_entry("Link Google", "account_link"))
-			list.append(_entry("Back", "accessibility"))
+			if description.is_empty() and _cloud_choice_pending(account):
+				description = "Cloud progress found. Restore it, or keep this device."
+			list.append_array(_account_entries(account))
 		"Delete account":
 			title.text = "Delete online account?"
 			description = "Permanently delete the online account and cloud progress. Local progress stays on this device."
@@ -505,15 +499,58 @@ func refresh() -> void :
 			row.focus_neighbor_bottom = row.focus_next
 		focus_row.grab_focus()
 
+func _account_entries(account) -> Array:
+	var rows: Array = []
+	if account.state() == "linked_google":
+		if account.replica_adapter != null:
+			if _cloud_choice_pending(account):
+				rows.append(_entry("Restore cloud progress", "account_restore_cloud"))
+				rows.append(_entry("Keep this device", "account_keep_device"))
+			else:
+				rows.append(_entry("Sync progress", "account_sync"))
+		rows.append(_entry("Sign out", "account_out"))
+		rows.append(_entry("Delete online account", "account_delete"))
+	elif account.signed_out:
+		rows.append(_entry("Play as guest", "account_guest"))
+	else:
+		rows.append(_entry("Link Google", "account_link"))
+	rows.append(_entry("Back", "accessibility"))
+	return rows
+
+func _replica():
+	var account = Account.shared()
+	if not replica and account.replica_adapter != null:
+		replica = Replica.new(account, account.replica_adapter)
+	return replica
+
+## A cloud copy was staged and the player has not chosen yet.
+func _cloud_choice_pending(account) -> bool:
+	return account.state() == "linked_google" and _replica() != null and _replica().pending_choice(account.user_id()) > 0
+
 func _sync_progress() -> void:
 	var account = Account.shared()
 	if account.replica_adapter == null or account.state() != "linked_google": return
-	if not replica:
-		replica = preload("res://account/account_replica.gd").new(account,account.replica_adapter)
-	replica.sync(world.inventory, _account_reply)
+	_replica().sync(world.inventory, _account_reply)
+
+func _resolve_cloud(choice: String) -> void:
+	var account = Account.shared()
+	if account.state() != "linked_google" or _replica() == null: return
+	_replica().resolve(world.inventory, choice, _apply_cloud_state, _account_reply)
+
+## Writes the verified cloud state through the normal save and migration path
+## and reloads the camp from it. The running scene holds the old state, so its
+## autosave is switched off first.
+func _apply_cloud_state(state: Dictionary) -> bool:
+	if not world.persist_requested or world.persist_blocked: return false
+	if world.has_method("flush_saves"): world.flush_saves()
+	if not Replica.commit_to_save(world.field_save, world.inventory.configured_costs, state): return false
+	world.persist_requested = false
+	var tree = world.get_tree()
+	if tree != null and tree.current_scene != null: tree.reload_current_scene.call_deferred()
+	return true
 
 func _account_reply(reply: Dictionary) -> void:
-	account_notice = {"deleted":"Online account and cloud progress deleted.", "deleted_cleanup_failed":"Account deleted. Clear app data to remove stored credentials.", "synced":"Progress synced.", "conflict":"Both saves kept. Choose which to restore before syncing.", "restore_ready":"Cloud progress saved separately on this device.", "signed_out":"Signed out on this device.", "linked":"Google linked.", "opened":"Finish in your browser.", "requested":"Deletion request received.", "ready":"Guest session ready.", "unsupported":"Deletion requests are unavailable. No request was sent."}.get(reply.result, "Could not finish. Local progress is unchanged.")
+	account_notice = {"deleted":"Online account and cloud progress deleted.", "deleted_cleanup_failed":"Account deleted. Clear app data to remove stored credentials.", "synced":"Progress synced.", "conflict":"Cloud and this device differ. Choose which to keep.", "restore_ready":"Cloud progress found. Choose which to keep.", "restored":"Cloud progress restored.", "kept_device":"Keeping this device. Next sync replaces the cloud copy.", "stale_remote":"Cloud progress changed. Sync again to choose.", "invalid_staged":"Cloud copy could not be verified. Sync again.", "restore_failed":"Could not restore. Local progress is unchanged.", "signed_out":"Signed out on this device.", "linked":"Google linked.", "opened":"Finish in your browser.", "requested":"Deletion request received.", "ready":"Guest session ready.", "unsupported":"Deletion requests are unavailable. No request was sent."}.get(reply.result, "Could not finish. Local progress is unchanged.")
 	if tab == "Account": refresh()
 	if reply.result == "linked": _sync_progress()
 
@@ -526,6 +563,8 @@ func choose(id: String) -> void :
 			"account": toggle("Account")
 			"account_link": account.begin_link_google(_account_reply)
 			"account_sync": _sync_progress()
+			"account_restore_cloud": _resolve_cloud(Replica.CLOUD)
+			"account_keep_device": _resolve_cloud(Replica.KEEP_DEVICE)
 			"account_guest": account.resume_guest(_account_reply)
 			"account_out": _account_reply(account.sign_out())
 			"account_delete": toggle("Delete account")
