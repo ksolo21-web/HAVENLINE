@@ -9,6 +9,8 @@ const BONES := [
 	"UpperArm.L", "Forearm.L", "Palm.L", "UpperArm.R", "Forearm.R", "Palm.R",
 	"Thigh.L", "Shin.L", "Foot.L", "Toe.L", "Thigh.R", "Shin.R", "Foot.R", "Toe.R",
 ]
+## The survivor body (crew_forester_m) also carries the v8 shoulder bones between Chest and UpperArm.
+const FORESTER_EXTRA := ["Clavicle.L", "Clavicle.R"]
 var failures: Array[String] = []
 var measured := {}
 
@@ -32,8 +34,9 @@ func inspect_raw(id: String, model: Node3D) -> void:
 	var raw := bounds(model, model.global_transform.affine_inverse())
 	check(absf(raw.size.y - 1.90) < .01 and absf(raw.position.y) < .01, id + " stands 1.90 m with boots at zero")
 	var rig := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	check(rig.get_bone_count() == BONES.size(), id + " rig bone count")
-	for bone in BONES:
+	var expected: Array = BONES + (FORESTER_EXTRA if id == "crew_forester_m" else [])
+	check(rig.get_bone_count() == expected.size(), id + " rig bone count")
+	for bone in expected:
 		var slot := rig.find_bone(bone)
 		check(slot >= 0 and rig.get_bone_rest(slot).basis.is_equal_approx(Basis.IDENTITY), id + " " + bone)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
