@@ -6,6 +6,8 @@ const Progress = preload("res://field_progression.gd")
 const Tutorial = preload("res://field_tutorial.gd")
 const Sight = preload("res://field_resource_sightline.gd")
 const Env = preload("res://field_environment.gd")
+const Floor = preload("res://field_offer_floor.gd")
+const Catalog = preload("res://field_camp_catalog.gd")
 const Loop = preload("res://field_settlement_loop.gd")
 
 var checks := {}
@@ -40,6 +42,22 @@ func _copy_and_costs() -> void:
 	var storehouse := Progress.price_text({"wood": 10})
 	check("expand camp publishes 60 wood and 120 stone", expand == "60 wood · 120 stone")
 	check("storehouse publishes 100 wood", storehouse == "100 wood")
+	var house: Dictionary = {}
+	for row: Dictionary in Catalog.plan(1).slots:
+		if row.offer == "storage_wood":
+			house = row
+	var house_center := Catalog.point(house.xz)
+	var house_size := Catalog.point(house.size)
+	var house_rect := Rect2(house_center - house_size * 0.5, house_size)
+	var pad := Catalog.point(Catalog.data.orbit_upgrade_xz)
+	var scale := 0.86
+	var shift := Floor.axe_title_shift() * scale
+	var half := Floor.AXE_TITLE_WIDTH * scale * 0.5
+	var title_left := pad.x + shift - half
+	var title_right := pad.x + shift + half
+	var deck_right := pad.x + Floor.INSET_WIDTH * scale * 0.5
+	check("Equip extra axes starts clear of the storehouse", title_left >= house_rect.end.x - 0.05)
+	check("Equip extra axes stays on its deck", title_right <= deck_right + 0.02)
 	check("pad prices keep the ticket vocabulary", Progress.price_text({"planks": 1}) == "1 planks")
 	check("no Fund wording remains in tutorial prompts", not _joined(Tutorial.PROMPTS).contains("Fund ") and not _joined(Tutorial.HEADINGS).contains("Fund "))
 	check("level complete names the wolves", Loop.level_exit_hint(1, true, false) == "Level 1 complete. Defeat the wolves, then continue.")

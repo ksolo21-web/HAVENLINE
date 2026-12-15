@@ -9,6 +9,10 @@ const Motion := preload("res://field_character_motion.gd")
 # actor frame. Travel and queue poses stay upright with a light yaw counter-
 # sway; work and handoff poses keep a bounded lean and never stoop or twist.
 const TRAVEL_CHEST := Vector3(3.6, 8.1, 3.6)
+# Running keeps a subtle forward lean into the run (qa_field_run_input needs
+# the Neck-Pelvis line ahead of the hips), capped well below the old 14-22 deg
+# hunch. Stored as the most backward (min) and most forward (max) pitch.
+const TRAVEL_FORWARD_CHEST := 8.6
 const QUEUE_CHEST := Vector3(3.6, 10.0, 3.6)
 const WORK_CHEST := Vector3(12.1, 14.1, 4.1)
 
@@ -32,6 +36,16 @@ func _chest(rig: Skeleton3D, actor: Node3D) -> Vector3:
 	rig.force_update_all_bone_transforms()
 	return GaitMotor.chest_attitude(rig, actor, rig.find_bone("Chest")).abs()
 
+func _signed_chest(rig: Skeleton3D, actor: Node3D) -> Vector3:
+	rig.force_update_all_bone_transforms()
+	return GaitMotor.chest_attitude(rig, actor, rig.find_bone("Chest"))
+
+func _record_travel_chest(label: String) -> void:
+	chest_measurements[label] = [snappedf(chest_peak.x, .01), snappedf(chest_peak.y, .01), snappedf(chest_peak.z, .01)]
+	chest_measurements[label + " (backward, forward pitch)"] = [snappedf(chest_back_peak, .01), snappedf(chest_signed_peak.x, .01)]
+	if chest_back_peak > TRAVEL_CHEST.x or chest_signed_peak.x > TRAVEL_FORWARD_CHEST or chest_peak.y > TRAVEL_CHEST.y or chest_peak.z > TRAVEL_CHEST.z:
+		failures.append(label + " chest attitude")
+
 func _record_chest(label: String, value: Vector3, limits: Vector3) -> void:
 	chest_measurements[label] = [snappedf(value.x, .01), snappedf(value.y, .01), snappedf(value.z, .01)]
 	if value.x > limits.x or value.y > limits.y or value.z > limits.z:
@@ -43,10 +57,14 @@ func _record(label: String, value: Vector2) -> void:
 		failures.append(label)
 
 var chest_peak := Vector3.ZERO
+var chest_signed_peak := Vector3.ZERO
+var chest_back_peak := 0.0
 
 func _drive(n: int, effort: float, load: float) -> Vector2:
 	var value := Vector2.ZERO
 	chest_peak = Vector3.ZERO
+	chest_signed_peak = Vector3(-INF, 0.0, 0.0)
+	chest_back_peak = 0.0
 	var directions := [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]
 	for tick in n:
 		var steer: Vector2 = directions[floori(float(tick) / 150.0) % directions.size()] * effort
@@ -54,7 +72,10 @@ func _drive(n: int, effort: float, load: float) -> Vector2:
 		field._step_character(DT, field.gait_motor.last_travel_speed)
 		await physics_frame
 		value = value.max(_axis(field.gait_motor.skeleton, field.actor))
-		chest_peak = chest_peak.max(_chest(field.gait_motor.skeleton, field.actor))
+		var signed := _signed_chest(field.gait_motor.skeleton, field.actor)
+		chest_peak = chest_peak.max(signed.abs())
+		chest_signed_peak.x = maxf(chest_signed_peak.x, signed.x)
+		chest_back_peak = maxf(chest_back_peak, -signed.x)
 	return value
 
 func run() -> void:
@@ -73,13 +94,13 @@ func run() -> void:
 	var axis: Vector3 = field.camera.global_basis.x
 	field.actor.rotation.y = atan2(axis.x, axis.z)
 	_record("idle with cargo", await _drive(60, 0.0, 1.0))
-	_record_chest("idle with cargo", chest_peak, TRAVEL_CHEST)
+	_record_travel_chest("idle with cargo")
 	_record("ten second walk with cargo", await _drive(600, 0.35, 1.0))
-	_record_chest("ten second walk with cargo", chest_peak, TRAVEL_CHEST)
+	_record_travel_chest("ten second walk with cargo")
 	_record("ten second run and turns with cargo", await _drive(600, 1.0, 1.0))
-	_record_chest("ten second run and turns with cargo", chest_peak, TRAVEL_CHEST)
+	_record_travel_chest("ten second run and turns with cargo")
 	_record("braking with cargo", await _drive(90, 0.0, 1.0))
-	_record_chest("braking with cargo", chest_peak, TRAVEL_CHEST)
+	_record_travel_chest("braking with cargo")
 	# Character 1 work and handoff poses, sampled across every authored clip.
 	var motion: RefCounted = field.character_motion
 	for key: StringName in Motion.CLIPS:
