@@ -5,6 +5,9 @@ const StationPad = preload("res://field_station_pad.gd")
 const ClassB := preload("res://field_class_b_plots.gd")
 const PlotCost := preload("res://plot_cost_label.gd")
 const INSET_WIDTH := 2.03 / 0.86
+## The storehouse wall covers the west side of the axe deck. Keep the title
+## in the clear eastern portion so "Equip extra axes" is not cut to "ip extra axes".
+const AXE_TITLE_WIDTH := 1.35
 const View := preload("res://field_scene_base.gd")
 const Catalog := preload("res://field_camp_catalog.gd")
 var readout: Node3D
@@ -49,7 +52,7 @@ func install_custom(environment, id:String, at:Vector3, caption:String, kinds:Ar
 	set_deck_yaw(rotation.y)
 	title = environment.flat_label(readout, Vector3(0, StationPad.FACE_Y + .008, -.80), .0061)
 	title.name = "Title"
-	_set_title(caption)
+	_set_title(caption, id)
 	title.modulate = Color.WHITE
 	_set_price_row(kinds)
 	_install_dual_price(id)
@@ -102,17 +105,22 @@ func _install_glyph(id: String) -> void:
 func change_project(id: String, ledger) -> void:
 	if id == shown_id: return
 	shown_id = id
-	_set_title(Progress.offer_title(id))
+	_set_title(Progress.offer_title(id), id)
 	_set_platform(id)
 	readout.remove_child(price)
 	price.queue_free()
 	_set_price_row(ledger.costs[id].keys())
 	_install_dual_price(id)
 
-func _set_title(caption: String) -> void:
+static func axe_title_shift() -> float:
+	return (INSET_WIDTH - AXE_TITLE_WIDTH) * 0.5
+
+func _set_title(caption: String, id := "") -> void:
 	title.text = caption.trim_suffix(" (level-up pad)")
+	title.position.x = axe_title_shift() if id == Progress.AXES else 0.0
 	title.pixel_size = .0061
-	title.pixel_size *= minf(1.0, INSET_WIDTH / maxf(.001, PlotCost.text_width(title)))
+	var limit := AXE_TITLE_WIDTH if id == Progress.AXES else INSET_WIDTH
+	title.pixel_size *= minf(1.0, limit / maxf(.001, PlotCost.text_width(title)))
 
 func _set_price_row(kinds: Array) -> void:
 	price = floor_art.cost_row(readout, kinds, .63)
