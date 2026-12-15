@@ -17,6 +17,7 @@ const SESSION_FILE := "session.bin"
 const FLOW_FILE := "flow.bin"
 const SALT_FILE := "salt.bin"
 const PREVIOUS_FILE := "previous_session.bin"
+const DELETION_FILE := "deletion_attempt.bin"
 const FORMAT := 1
 
 var directory := "user://account"
@@ -130,6 +131,17 @@ func load_previous() -> Dictionary:
 
 func clear_previous() -> void:
 	_erase(PREVIOUS_FILE)
+
+## A delete request left this device for `user_id`. If its reply was lost the
+## server may already have removed the account (see AccountSession).
+func mark_deletion(user_id: String) -> bool:
+	return _write(DELETION_FILE, {"user_id": user_id})
+
+func deletion_pending() -> String:
+	return String(_read(DELETION_FILE).get("user_id", ""))
+
+func clear_deletion() -> void:
+	_erase(DELETION_FILE)
 
 func plaintext_contains(needle: String) -> bool:
 	for name in [SESSION_FILE, FLOW_FILE, PREVIOUS_FILE]:

@@ -86,6 +86,9 @@ func guest_session(mock) -> RefCounted:
 	return session
 
 func run() -> void:
+	test_account_lifecycle()
+	test_replica_http()
+	test_deletion_lost_reply()
 	test_config()
 	test_pkce()
 	test_store()
@@ -103,6 +106,72 @@ func _remove(dir: String) -> void:
 	if not DirAccess.dir_exists_absolute(dir): return
 	for name in DirAccess.get_files_at(dir): DirAccess.remove_absolute(dir.path_join(name))
 	DirAccess.remove_absolute(dir)
+
+const GATEWAY := "POST /functions/v1/w1-account-gateway"
+const REFRESH := "POST /auth/v1/token"
+
+func linked_replica_account(mock) -> RefCounted:
+	var account = make(mock)
+	account.configure_replica()
+	mock.route("POST /auth/v1/signup", token(linked_user(), "test-access", "test-refresh"))
+	check(result_of(account.bootstrap).result == "ready" and account.state() == "linked_google", "linked account for deletion case")
+	return account
+
+# B2 (Warden PR #193): the server may delete the account and lose the reply.
+func test_deletion_lost_reply() -> void:
+	var delete := func(account) -> Dictionary: return result_of(func(done): account.request_deletion(true, done))
+	var unauthorized := Mock.ok(401, {"error":"unauthorized"})
+	# Lost reply, then the server says the user is gone: finish the local half.
+	var mock := Mock.new()
+	var account = linked_replica_account(mock)
+	mock.route(GATEWAY, Mock.down())
+	check(delete.call(account).result == "unconfirmed" and account.state() == "linked_google" and account.store.deletion_pending() == GUEST, "lost delete reply keeps session and arms cleanup")
+	mock.routes.erase(GATEWAY)
+	mock.route(GATEWAY, unauthorized)
+	mock.route(REFRESH, Mock.ok(400, {"error":"invalid_grant", "error_description":"Invalid Refresh Token: Refresh Token Not Found"}))
+	var done: Dictionary = delete.call(account)
+	check(done.result == "deleted" and done.get("already_gone") == true, "retry after server-side delete reports deleted")
+	check(account.state() == "signed_out" and account.user_id().is_empty() and account.access_token().is_empty() and account.session.is_empty(), "dead session cleared in memory")
+	check(account.store.load_session() == {"signed_out":true} and account.store.deletion_pending().is_empty() and not account.store.plaintext_contains("test-refresh"), "stored tokens and marker cleared")
+	check(make(mock, config(), account.store).state() == "signed_out", "restart stays signed out")
+	# Not-found variants and the plain next-refresh path (token expired, no retry request).
+	for failure in [Mock.ok(404, {"error":"not_found"}), Mock.ok(410, "gone"), Mock.ok(403, {"error_code":"user_not_found", "msg":"User from sub claim in JWT does not exist"}), Mock.ok(400, {"error_code":"refresh_token_not_found"})]:
+		var m2 := Mock.new()
+		var a2 = linked_replica_account(m2)
+		m2.route(GATEWAY, Mock.down())
+		check(delete.call(a2).result == "unconfirmed", "variant: lost reply")
+		clock.now += 7200
+		m2.route(REFRESH, failure)
+		var boot := result_of(a2.bootstrap)
+		check(boot.result == "signed_out" and boot.get("account_deleted") == true and a2.state() == "signed_out" and a2.store.load_session() == {"signed_out":true}, "variant: next refresh clears dead session")
+		clock.now -= 7200
+	# Transient failures never clear a session, even with a delete attempt armed.
+	var m3 := Mock.new()
+	var a3 = linked_replica_account(m3)
+	m3.route(GATEWAY, Mock.down())
+	check(delete.call(a3).result == "unconfirmed", "transient: lost reply")
+	m3.routes.erase(GATEWAY)
+	m3.route(GATEWAY, unauthorized)
+	for transient in [Mock.down("timeout"), Mock.ok(500, {"error":"server_error"}), Mock.ok(503, "unavailable"), Mock.ok(429, {"error":"over_request_rate_limit"}), Mock.ok(200, "not json")]:
+		m3.routes.erase(REFRESH)
+		m3.route(REFRESH, transient)
+		check(delete.call(a3).result in ["unconfirmed", "unavailable"] and a3.state() == "linked_google" and a3.user_id() == GUEST and a3.store.load_session().get("refresh_token") == "test-refresh" and a3.store.deletion_pending() == GUEST, "transient failure keeps session and retries")
+	m3.routes.erase(REFRESH)
+	m3.route(REFRESH, Mock.ok(400, {"error":"invalid_grant"}))
+	check(delete.call(a3).result == "deleted" and a3.state() == "signed_out", "retry after transient errors still completes")
+	# No delete attempt: a rejected refresh alone is not proof the account is gone.
+	var m4 := Mock.new()
+	var a4 = linked_replica_account(m4)
+	clock.now += 7200
+	m4.route(REFRESH, Mock.ok(400, {"error":"invalid_grant"}))
+	var plain := result_of(a4.bootstrap)
+	clock.now -= 7200
+	check(plain.result == "session_invalid" and a4.state() == "linked_google" and a4.store.load_session().get("refresh_token") == "test-refresh", "refresh rejection without a delete attempt keeps session")
+	# Confirmed deletion also leaves no marker.
+	var m5 := Mock.new()
+	var a5 = linked_replica_account(m5)
+	m5.route(GATEWAY, Mock.ok(200, {"owner":GUEST, "receipt":"r1", "status":"deleted"}))
+	check(delete.call(a5).result == "deleted" and a5.store.deletion_pending().is_empty() and a5.state() == "signed_out", "confirmed deletion clears marker")
 
 func test_config() -> void:
 	var empty = Config.load_config({})
@@ -403,3 +472,100 @@ func test_factory_offline_default() -> void:
 	var client = Grants.create()
 	check(client.get_script() == preload("res://account/account_gateway_client.gd"), "configured factory returns gateway client")
 	Session.reset_shared()
+
+class ReplicaGateway:
+	var remote := {"owner":GUEST, "revision":0, "status":"ok"}
+	var writes := 0
+	func read(_owner, done):
+		done.call(remote.duplicate(true))
+	func compare_exchange(owner, version, data, done):
+		if remote.revision != version or owner != remote.owner:
+			done.call({"status":"conflict"})
+			return
+		writes += 1
+		remote.merge(data, true)
+		remote.revision += 1
+		done.call(remote)
+
+func test_account_lifecycle() -> void:
+	var mock := Mock.new()
+	var account = make(mock)
+	mock.route("POST /auth/v1/signup", token(linked_user(), "test-access", "test-refresh"))
+	check(result_of(account.bootstrap).result == "ready", "mock linked account")
+	check(not Pkce.parse_callback(REDIRECT + "?state=x&%73tate=y", REDIRECT).ok, "duplicate URL fields refused")
+	check(not Pkce.parse_callback(REDIRECT + "?code=a#code=b", REDIRECT).ok, "ambiguous fragment refused")
+	var source = preload("res://field_save.gd")
+	var book = source.Inventory.new()
+	check(book.configure(source.Progress.Levels.campaign_offers()), "configure offline save")
+	var gateway := ReplicaGateway.new()
+	var replica = preload("res://account/account_replica.gd").new(account, gateway)
+	var submit := func(done): replica.sync(book, done)
+	check(result_of(submit).result == "synced" and gateway.writes == 1, "guest progress seeded once")
+	check(result_of(submit).result == "synced" and gateway.writes == 1, "same revision no upload")
+	var old := gateway.remote.duplicate(true)
+	book.collect("offline-wood", "wood")
+	check(result_of(submit).result == "synced" and gateway.writes == 2, "newer local uploaded")
+	gateway.remote = old
+	check(result_of(submit).result == "stale_remote", "server rollback refused")
+	gateway.remote.revision = 3
+	check(result_of(submit).result == "restore_ready", "newer remote staged without overwriting")
+	book.collect("second-wood", "wood")
+	var before := JSON.stringify(book.snapshot())
+	check(result_of(submit).result == "conflict" and gateway.writes == 2, "concurrent changes preserve both")
+	for invalid in [null, "0", -1, 3.5, 9007199254740992]:
+		gateway.remote.revision = invalid
+		check(result_of(submit).result == "invalid_remote" and gateway.writes == 2, "malformed revision cannot authorize a write")
+	gateway.remote.revision = 3.0
+	var payload: String = gateway.remote.payload
+	gateway.remote.payload = {}
+	check(result_of(submit).result == "invalid_remote" and gateway.writes == 2, "unexpected payload type fails closed")
+	gateway.remote.payload = payload
+	gateway.remote.payload += " "
+	check(result_of(submit).result == "invalid_remote" and before == JSON.stringify(book.snapshot()), "corrupt remote refused")
+	check(result_of(func(done): account.request_deletion(true, done)).result == "unsupported", "no invented gateway action")
+	account.deletion_adapter = func(owner, done): done.call({"owner":owner, "status":"accepted", "receipt":"test-only"})
+	check(result_of(func(done): account.request_deletion(false, done)).result == "confirmation_required", "confirmation mandatory")
+	check(result_of(func(done): account.request_deletion(true, done)).result == "requested", "accepted deletion receipt")
+	mock.deferred = true
+	mock.route("POST /auth/v1/token", token(linked_user(), "stale", "stale"))
+	account.force_refresh(func(_reply): pass)
+	check(account.sign_out().result == "signed_out", "local logout")
+	mock.flush()
+	check(account.user_id().is_empty() and make(mock, config(), account.store).state() == "signed_out", "late refresh cannot revive session")
+	check(result_of(account.bootstrap).result == "signed_out" and result_of(submit).result == "offline", "no replacement identity after sign out")
+
+func test_replica_http() -> void:
+	var mock := Mock.new()
+	var account = make(mock)
+	account.configure_replica()
+	mock.route("POST /auth/v1/signup", token(linked_user(), "test-access", "test-refresh"))
+	check(result_of(account.bootstrap).result == "ready", "linked replica transport")
+	var key := "POST /functions/v1/w1-account-gateway"
+	var book = preload("res://field_inventory.gd").new()
+	book.configure(preload("res://field_progression.gd").Levels.campaign_offers())
+	var replica = preload("res://account/account_replica.gd").new(account, account.replica_adapter)
+	var submit := func(done): replica.sync(book, done)
+	var packet: Dictionary = replica.packet(book.snapshot())
+	mock.route(key, Mock.ok(200, {"status":"ok","owner":GUEST,"revision":0}))
+	mock.route(key, Mock.ok(200, {"status":"ok","owner":GUEST,"revision":1,"checksum":packet.checksum}))
+	check(result_of(submit).result == "synced", "first HTTP sync")
+	var write: Dictionary = JSON.parse_string(mock.calls.back().body)
+	check(write.action == "write_replica" and write.revision == 0 and write.account_id == GUEST and write.payload == packet.payload, "exact CAS envelope")
+	book.collect("http-wood","wood")
+	mock.routes.erase(key)
+	packet.merge({"status":"ok","owner":GUEST,"revision":1})
+	mock.route(key,Mock.ok(200,packet))
+	mock.route(key,Mock.ok(409,{"status":"conflict","owner":GUEST,"revision":2}))
+	check(result_of(submit).result == "conflict", "HTTP conflict preserves local")
+	mock.routes.erase(key)
+	packet.revision = 2
+	mock.route(key,Mock.ok(200,packet))
+	check(result_of(submit).result == "conflict" and book.collected.has("http-wood"), "download staged alongside current inventory")
+	mock.routes.erase(key)
+	mock.route(key,Mock.down())
+	var remove := func(done): account.request_deletion(true,done)
+	check(result_of(remove).result == "unconfirmed" and account.state() == "linked_google", "no false success offline")
+	mock.routes.erase(key)
+	mock.route(key,Mock.ok(200,{"owner":GUEST,"receipt":"mock-receipt","status":"deleted"}))
+	check(result_of(remove).result == "deleted" and account.state() == "signed_out", "confirmed deletion signs out")
+	check(result_of(submit).result == "offline", "deleted account cannot sync")
