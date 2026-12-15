@@ -117,9 +117,10 @@ static func axe_title_shift() -> float:
 
 func _set_title(caption: String, id := "") -> void:
 	title.text = caption.trim_suffix(" (level-up pad)")
-	title.position.x = axe_title_shift() if id == Progress.AXES else 0.0
+	var axe_title := id == Progress.AXES or id in Progress.ADDITIONAL_AXES
+	title.position.x = axe_title_shift() if axe_title else 0.0
 	title.pixel_size = .0061
-	var limit := AXE_TITLE_WIDTH if id == Progress.AXES else INSET_WIDTH
+	var limit := AXE_TITLE_WIDTH if axe_title else INSET_WIDTH
 	title.pixel_size *= minf(1.0, limit / maxf(.001, PlotCost.text_width(title)))
 
 func _set_price_row(kinds: Array) -> void:

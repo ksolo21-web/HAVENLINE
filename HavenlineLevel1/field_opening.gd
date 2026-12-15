@@ -215,12 +215,14 @@ func move_actor(input: Vector2, dt: float) -> float:
 			wish = gate.passage_heading(actor.global_position, wish)
 		encounters.prepare_gate_passage()
 		heading = Vector2(wish.dot(right), wish.dot(near))
-
-
-	if depot and depot.house and depot.house.tier > 0:
+	if depot and depot.house and depot.house.tier > 0 and heading.length_squared() > 0.0001 and actor is CharacterBody3D:
 		var local: Vector3 = depot.house.to_local(actor.global_position)
-		if absf(local.x) < 0.9 and local.z >= - 0.42 and local.z <= 2.55:
-			heading *= lerpf(0.18, 0.28, input.length())
+		if absf(local.x) < 0.9 and local.z >= -0.42 and local.z <= 2.55:
+			var right_axis: Vector3 = camera.global_basis.x
+			var near_axis: Vector3 = right_axis.cross(Vector3.UP)
+			var step: Vector3 = right_axis * heading.x + near_axis * heading.y
+			if step.length_squared() > 0.0001 and (actor as CharacterBody3D).test_move(actor.global_transform, step.normalized() * 1.2):
+				heading = heading.limit_length(0.25)
 	var carried_units: = 0
 	for count: int in inventory.carried.values():
 		carried_units += count
@@ -665,6 +667,11 @@ func _step_character(dt: float, speed: float) -> void :
 	character_kit.axe_ground_pass = orbit_permitted_at(actor.global_position) and quarry_in_reach()
 	super (dt, speed)
 	_step_gather_stroke(dt)
+	# The orbit keeps the axe contact that mining and door clearance were
+	# tuned for. The visible mesh follows the gather target.
+	var gathering: Node3D = character_motion.gather_target
+	character_kit.display_tool = "pickaxe" if is_instance_valid(gathering) and gathering is ResourceRockScript else "axe"
+	character_kit.show_tools()
 
 func _gather_surface(body: Node3D) -> Vector3:
 	if not reachable(body): return Vector3.INF
@@ -2178,6 +2185,16 @@ func _make_campaign_piece(id: String, mark: Node3D, waiting: Dictionary, prepare
 	if assets.is_empty():
 		mark.price.hide()
 		mark.set_fill(1.0)
+		var piece_id := str(row.get("visible_piece", {}).get("id", ""))
+		if piece_id == "log_stack_storehouse":
+			# The east-wing works used to leave a stacked log pile beside the
+			# quarry drill. Wood lives in the storehouse, so the completed
+			# marker stays empty and the later tender can still tell it apart
+			# from the payment pad.
+			var bare := Node3D.new()
+			bare.name = piece_id
+			mark.add_child(bare)
+			return bare
 		return mark
 	if assets.any(func(asset): return asset != "pad_stock" and not ResourceLoader.exists(String(campaign_art[asset]))):
 		# Keep the real payment marker and receipt available while Play supplies

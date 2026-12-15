@@ -48,6 +48,7 @@ var count := 1
 var reach_scale := 1.0
 var active := false
 var equipped := ""
+var display_tool := ""
 var elapsed := 0.0
 var duration := PERIOD
 var turn_id := 0
@@ -127,10 +128,11 @@ func _measure_contacts(tool: Node3D, anchors: Array, distal: Vector3, edge: Vect
 	return {"edge":actual_edge, "outer":actual_outer, "head":measured}
 
 func show_tools() -> void:
+	var visual := display_tool if display_tool == "axe" or display_tool == "pickaxe" else equipped
 	for i in slots.size():
 		var show_slot: bool = active and i<count and slots[i].clear
-		slots[i].axe.visible = show_slot and equipped=="axe"
-		slots[i].pickaxe.visible = show_slot and equipped=="pickaxe"
+		slots[i].axe.visible = show_slot and visual=="axe"
+		slots[i].pickaxe.visible = show_slot and visual=="pickaxe"
 		slots[i].trail.visible = show_slot
 
 func rest() -> void:
