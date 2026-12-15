@@ -34,6 +34,11 @@ W1_ART = (
     "assets/app_icon/monochrome_432x432_alt_firebox_cutout.png",
 )
 W1_MODELS_REF = "3aa8918327ba8937173018691a57061415bd4759"
+# Software-GL profiles hydrate the PR base and pre-scale checkouts with THIS
+# script (--w1-art-only). Those checkouts still carry the pre-v8 forester
+# pointer, so fall back to the older pinned revision when the pointer's digest
+# does not match the primary revision. The digest/size check itself is unchanged.
+W1_MODELS_FALLBACK_REFS = ("d4cc9546a6b3d71e6e5fbf81117e8e2c3466bfcf",)
 W1_MODELS = (
     "assets/settlement_people/crew_forester_m.glb",
     "assets/settlement_people/crew_hauler_f.glb",
@@ -71,10 +76,18 @@ def _hydrate_lfs(project, revision, assets):
         size = int(size_bytes)
         if not 0 < size <= 16 * 1024 * 1024:
             raise SystemExit(f"Invalid LFS byte count: {relative}")
-        url = f"https://media.githubusercontent.com/media/ksolo21-web/HAVENLINE/{revision}/HavenlineLevel1/{relative}"
-        with urlopen(url, timeout=30) as response:
-            payload = response.read(size + 1)
-        if len(payload) != size or hashlib.sha256(payload).hexdigest().encode("ascii") != digest:
+        candidates = [revision]
+        if revision == W1_MODELS_REF:
+            candidates += [r for r in W1_MODELS_FALLBACK_REFS if r != revision]
+        payload = None
+        for candidate in candidates:
+            url = f"https://media.githubusercontent.com/media/ksolo21-web/HAVENLINE/{candidate}/HavenlineLevel1/{relative}"
+            with urlopen(url, timeout=30) as response:
+                fetched = response.read(size + 1)
+            if len(fetched) == size and hashlib.sha256(fetched).hexdigest().encode("ascii") == digest:
+                payload = fetched
+                break
+        if payload is None:
             raise SystemExit(f"LFS object does not match its pointer: {relative}")
         fd, tmp_name = tempfile.mkstemp(prefix=".w1-art-", dir=target.parent)
         temporary = Path(tmp_name)
