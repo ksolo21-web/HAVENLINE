@@ -1,8 +1,9 @@
 extends RefCounted
 ## Two rigged palms follow the same physical shaft from wind-up through recoil.
 const ApprovedTools := preload("res://weapon_orbit.gd")
-const AXE_EDGE := ApprovedTools.AXE_EDGE
-const PICK_TIP := ApprovedTools.PICK_TIP
+## Survivor tools put their strike points at the same model-space spots (survivor_tools.gd).
+const AXE_EDGE := preload("res://survivor_tools.gd").AXE_EDGE
+const PICK_TIP := preload("res://survivor_tools.gd").PICK_TIP
 const AXE_GRIPS := [Vector3(.397,-.18,0),Vector3(.484,-.54,0)]
 const PICK_GRIPS := [Vector3(.208,.075,0),Vector3(.177,-.31,0)]
 const TIMES := [0.0,.16,.35,.48,.61,.73,.86,1.0]

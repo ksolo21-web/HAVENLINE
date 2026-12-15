@@ -22,6 +22,8 @@ var pivot_support := -1
 
 func bind(world: Node3D, worker: Node3D) -> bool:
 	actor = worker
+	# The Character 1 companion is the player's character, so it keeps the player's approved tools.
+	if actor.has_method("use_player_tools"): actor.use_player_tools(true)
 	model = world.model(Character, self, float(world.layout.actor_height))
 	if not locomotion.bind(model): return false
 	locomotion.use_field_run()

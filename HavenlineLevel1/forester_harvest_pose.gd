@@ -3,49 +3,10 @@ extends RefCounted
 const AXE_HEADING := -.08
 const PICK_HEADING := -.48
 ## Two rigged palms follow the same physical shaft from wind-up through recoil.
-const AXE_GRIPS := [Vector3(.24, -.06, 0.), Vector3(.44, -.67, 0.)]
-const PICK_GRIPS := [Vector3(.209, .17, 0.), Vector3(.220, -.46, 0.)]
+const AXE_GRIPS := [Vector3(0.095345, -0.141783, 0.008165), Vector3(0.404806, -0.689881, 0.000778)] # projected onto the survivor tool haft
+const PICK_GRIPS := [Vector3(-0.133493, 0.002490, 0.003217), Vector3(0.116508, -0.507983, 0.038783)] # projected onto the survivor tool haft
 const AXE_GLOVES := [Vector3(-.018, -.037, -.033), Vector3(.036, .035, .024)]
 const PICK_GLOVES := [Vector3(-.020, -.037, -.030), Vector3(.032, .033, .025)]
-# Normalized guard, wind-up, delivery and withdrawal beats.
-const TIMES := [0., .16, .32, .47, .61, .74, .87, 1.]
-const AXE_POSES := [
-	[Vector3(0.014755, 0.859024, 0.416215),
-		Quaternion(0.559488, 0.784847, -0.201213, 0.174646)],
-	[Vector3(-0.003980, 0.863891, 0.409303),
-		Quaternion(0.582497, 0.783918, -0.145208, 0.158380)],
-	[Vector3(-0.027703, 0.875235, 0.401261),
-		Quaternion(0.592762, 0.771188, -0.131406, 0.191400)],
-	[Vector3(-0.029520, 0.830860, 0.413587),
-		Quaternion(0.347630, 0.910504, -0.126525, 0.184735)],
-	[Vector3(-0.004495, 0.729415, 0.484431),
-		Quaternion(0.313983, 0.915484, -0.133633, 0.213181)],
-	[Vector3(0.003196, 0.762223, 0.484664),
-		Quaternion(0.389957, 0.856708, -0.213668, 0.261401)],
-	[Vector3(0.026494, 0.842492, 0.432797),
-		Quaternion(0.562810, 0.803249, -0.154139, 0.119484)],
-	[Vector3(0.014755, 0.859024, 0.416215),
-		Quaternion(0.559488, 0.784847, -0.201213, 0.174646)],
-]
-const PICK_POSES := [
-	[Vector3(0.016618, 0.840650, 0.415403),
-		Quaternion(0.618397, 0.785398, 0.010774, 0.024862)],
-	[Vector3(-0.002416, 0.856503, 0.409364),
-		Quaternion(0.619253, 0.783481, 0.021971, 0.046922)],
-	[Vector3(-0.025960, 0.871697, 0.401616),
-		Quaternion(0.626095, 0.773851, 0.027969, 0.091524)],
-	[Vector3(0.036659, 0.925035, 0.421084),
-		Quaternion(0.532463, 0.838278, -0.058597, 0.101685)],
-	[Vector3(0.077128, 0.886497, 0.487574),
-		Quaternion(0.557563, 0.812159, -0.132543, 0.109338)],
-	[Vector3(0.070453, 0.866223, 0.495879),
-		Quaternion(0.552249, 0.815170, -0.115941, 0.130676)],
-	[Vector3(0.029387, 0.836623, 0.432820),
-		Quaternion(0.604779, 0.796346, 0.002917, 0.008237)],
-	[Vector3(0.016618, 0.840650, 0.415403),
-		Quaternion(0.618397, 0.785398, 0.010774, 0.024862)],
-]
-
 ## Left elbow, left glove roll, right elbow and right glove roll per key.
 const AXE_HAND_TIMES := [0.0000000, 0.0967742, 0.1827957, 0.2795699, 0.3763441, 0.4731183, 0.5698925, 0.6559140, 0.7526882, 0.8279570, 0.8602151, 0.8924731, 0.9462366, 1.0000000]
 const AXE_HANDS := [
@@ -278,38 +239,101 @@ static func _axe_phase(progress: float) -> float:
 	var finish: Vector2 = AXE_TIMING[index + 1]
 	return lerpf(start.y, finish.y, inverse_lerp(start.x, finish.x, progress))
 
+# Swing key table. Each key is [hand midpoint in actor metres, tool shaft, blade
+# direction]; the guard keys reuse the staged pose so the equip hand-off is exact.
+# Key times follow _swing_clock(): guard, gather, apex, downswing, contact,
+# rebound, relax, guard. The contact key is retargeted onto the measured surface.
+const AXE_GUARD_HAND := Vector3(.018690, 1.088097, .527206)
+const AXE_GUARD_QUAT := Quaternion(0.559488, 0.784847, -0.201213, 0.174646)
+const PICK_GUARD_HAND := Vector3(.021050, 1.064823, .526177)
+const PICK_GUARD_QUAT := Quaternion(0.618397, 0.785398, 0.010774, 0.024862)
+const AXE_SWING := [
+	[Vector3(.0187, 1.0881, .5272), Vector3.ZERO, Vector3.ZERO],
+	[Vector3(-.16, 1.40, .14), Vector3(.10, .90, -.40), Vector3(.40, -.10, .90)],
+	[Vector3(-.36, 1.70, -.12), Vector3(-.22, .62, -.74), Vector3(.45, .15, .88)],
+	[Vector3(-.20, 1.40, .36), Vector3(.30, .88, .10), Vector3(.40, -.40, .82)],
+	[Vector3(-.0125, 1.1695, .7727), Vector3(.80, .55, .05), Vector3(.35, -.25, .90)],
+	[Vector3(.02, 1.12, .73), Vector3(.84, .50, .00), Vector3(.30, -.35, .88)],
+	[Vector3(.03, 1.08, .62), Vector3(.94, .32, -.11), Vector3(.34, -.87, .37)],
+	[Vector3(.0187, 1.0881, .5272), Vector3.ZERO, Vector3.ZERO],
+]
+const PICK_SWING := [
+	[Vector3(.0211, 1.0648, .5262), Vector3.ZERO, Vector3.ZERO],
+	[Vector3(-.02, 1.62, .02), Vector3(.95, -.03, .20), Vector3(-.05, .80, -.60)],
+	[Vector3(-.03, 1.95, -.11), Vector3(.90, -.03, .43), Vector3(-.07, .72, -.69)],
+	[Vector3(-.02, 1.66, .20), Vector3(.90, .10, .30), Vector3(.10, .70, -.60)],
+	[Vector3(.0962, 1.4194, .7955), Vector3(.55, .60, .58), Vector3(.40, -.68, .62)],
+	[Vector3(.10, 1.38, .76), Vector3(.60, .55, .55), Vector3(.40, -.70, .60)],
+	[Vector3(.05, 1.18, .62), Vector3(.96, .25, .10), Vector3(.30, -.95, .10)],
+	[Vector3(.0211, 1.0648, .5262), Vector3.ZERO, Vector3.ZERO],
+]
+const RELEASE_HIT_STOP := .025
+
+# Swing clock in key space (0..7). A slow gathered wind-up settles at the apex,
+# the strike accelerates into contact, holds a few frames on the target, bounces
+# back and relaxes into the guard.
+static func _swing_clock(e: float) -> float:
+	if e < .36: return 2. * smoothstep(0., 1., e / .36)
+	if e < .44: return 2. + .06 * (e - .36) / .08
+	if e < .615:
+		var s := (e - .44) / .175
+		return 2.06 + 1.94 * s * s
+	if e < .615 + RELEASE_HIT_STOP: return 4.
+	if e < .72:
+		var s := (e - .64) / .08
+		return 4. + (1. - (1. - s) * (1. - s))
+	return 5. + 2. * smoothstep(0., 1., (e - .72) / .28)
+
+static func _blade_basis(shaft: Vector3, direction: Vector3) -> Basis:
+	var y := shaft.normalized()
+	var x := -direction.slide(y).normalized()
+	return Basis(x, y, x.cross(y))
+
+static func _swing_quats(mining: bool) -> Array[Quaternion]:
+	var keys: Array = PICK_SWING if mining else AXE_SWING
+	var result: Array[Quaternion] = []
+	for i in keys.size():
+		var q := Quaternion(_blade_basis(keys[i][1], keys[i][2]).orthonormalized()) if i > 0 and i < keys.size() - 1 else (PICK_GUARD_QUAT if mining else AXE_GUARD_QUAT).normalized()
+		if not result.is_empty() and q.dot(result.back()) < 0.: q = -q
+		result.append(q)
+	return result
+
 static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> void:
 	var elapsed := clampf(phase, 0., 1.)
 	var p := elapsed if mining else _axe_phase(elapsed)
-	var pressure := smoothstep(.35,.63,p)*(1.0-smoothstep(.67,.94,p))
-	var coil := smoothstep(.01,.31,p)*(1.0-smoothstep(.36,.56,p))
-	var released_weight := smoothstep(.45,.59,p)*(1.0-smoothstep(.75,.91,p))
-	var rig: Skeleton3D=actor.skeleton
-	var pelvis: int=actor.bones.Pelvis
-	# Give the working shaft space by shifting weight onto the rear heel.
-	# The leg solver seats both soles after this small hip translation.
-	rig.set_bone_pose_position(pelvis,rig.get_bone_rest(pelvis).origin+Vector3(0.,-.025*released_weight,.022+.046*released_weight))
-	actor._bend("Pelvis",.02+.065*pressure,-.045*coil+.038*pressure)
-	actor._bend("Chest",.060+.14*pressure-.09*coil,-.095*coil+.065*pressure,-.045*coil)
-	actor._bend("Head",.06-.15*pressure+.04*coil,.17*coil-.14*pressure)
+	# Body drivers on the swing clock: gather (coil back and load the rear leg),
+	# strike (hips and shoulders unwind, crunch forward, weight drops over the
+	# front foot) and the rebound that follows the contact beat.
+	var gather := smoothstep(.0, .36, elapsed) * (1. - smoothstep(.42, .60, elapsed))
+	var strike := smoothstep(.42, .615, elapsed) * (1. - smoothstep(.66, .90, elapsed))
+	var crunch := strike * (1. - .35 * smoothstep(.64, .72, elapsed))
+	var rig: Skeleton3D = actor.skeleton
+	var pelvis: int = actor.bones.Pelvis
+	var drop := .03 + .028 * gather + .055 * crunch
+	var shift := -.060 * gather + .075 * crunch
+	rig.set_bone_pose_position(pelvis, rig.get_bone_rest(pelvis).origin + Vector3(0., -drop, shift))
+	actor._bend("Pelvis", .03 + .10 * crunch - .03 * gather, -.20 * gather + .10 * strike, .02 * gather - .02 * strike)
+	actor._bend("Chest", .04 - (.10 if mining else .07) * gather + (.30 if mining else .22) * crunch, -.40 * gather + .20 * strike, -.09 * gather + .07 * strike)
+	actor._bend("Head", .06 - .05 * gather - .10 * crunch, .30 * gather - .18 * strike)
 	actor._keep_chest_above_hips()
-	actor.forester_gait.update(phase,false)
-	var poses := PICK_POSES if mining else AXE_POSES
+	actor.forester_gait.update(phase, false, 1.8, 1., 1.)
 	var grips := PICK_GRIPS if mining else AXE_GRIPS
 	var gloves := PICK_GLOVES if mining else AXE_GLOVES
 	var grip_mid: Vector3 = (grips[0] + grips[1]) * .5
 	var size := .50 if mining else .45
-	var i := 0
-	while i + 2 < TIMES.size() and p > TIMES[i + 1]: i += 1
-	var t := inverse_lerp(TIMES[i], TIMES[i + 1], p)
+	var keys: Array = PICK_SWING if mining else AXE_SWING
+	var quats := _swing_quats(mining)
+	var u := _swing_clock(elapsed)
+	var i := clampi(int(floorf(u)), 0, keys.size() - 2)
+	var t := u - float(i)
 	var left: int = maxi(i - 1, 0)
-	var right: int = mini(i + 2, poses.size() - 1)
-	var middle: Vector3 = poses[i][0].cubic_interpolate(poses[i + 1][0], poses[left][0], poses[right][0], t)
-	var spin := Basis(poses[i][1].spherical_cubic_interpolate(poses[i + 1][1], poses[left][1], poses[right][1], t))
-	var release_offset := Vector3(0., -.06, .035) if mining else Vector3(.045, -.018, .065)
-	middle = (middle + release_offset * smoothstep(.28, .49, p) * (1. - smoothstep(.75, .94, p))) * actor.WORK_SPACE_SCALE
-	var tool_basis := spin.scaled(Vector3.ONE*size)
+	var right: int = mini(i + 2, keys.size() - 1)
+	var middle: Vector3 = keys[i][0].cubic_interpolate(keys[i + 1][0], keys[left][0], keys[right][0], t)
+	var spin := Basis(quats[i].spherical_cubic_interpolate(quats[i + 1], quats[left], quats[right], t))
+	var tool_basis := spin.scaled(Vector3.ONE * size)
 	var rig_scale: float = actor.rig_length_scale()
+	# The raised hands may travel behind the shoulder plane while the arc passes overhead.
+	var overhead := smoothstep(.08, .30, elapsed) * (1. - smoothstep(.44, .56, elapsed))
 	# Keep both hands within bone reach by moving the whole held tool, so one
 	# glove cannot silently slip away from the shaft when the other is extended.
 	for _correction in 4:
@@ -319,7 +343,7 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 			var shoulder: Vector3 = actor.rig_point_to_actor(rig.get_bone_global_pose(actor.bones["UpperArm."+side]).origin)
 			var separation := wrist - shoulder
 			var side_clearance := Vector2(separation.x,separation.y).length()
-			var front_limit := lerpf(.13,-.23,smoothstep(.045,.21,side_clearance))
+			var front_limit := lerpf(.13,-.23,smoothstep(.045,.21,side_clearance)) - .30 * overhead
 			var front_offset := maxf(0.,front_limit-separation.z)
 			middle.z+=front_offset
 			separation.z+=front_offset
@@ -333,7 +357,7 @@ static func drive(actor: Node3D, tool: Node3D, phase: float, mining: bool) -> vo
 		var target: Vector3 = actor.to_local(actor.work_strike_point)
 		# Finish just beyond the measured surface so a discrete sweep crosses it.
 		target += Vector3(target.x, 0.0, target.z).normalized() * (.015 if mining else .025)
-		var weight := smoothstep(.32,.61,p) * (1. - smoothstep(.61,.87,p))
+		var weight := smoothstep(.44, .615, elapsed) * (1. - smoothstep(.615 + RELEASE_HIT_STOP, .84, elapsed))
 		if not mining and weight > 0.0:
 			# Aim the blade by turning the haft around the held midpoint.
 			# This preserves arm reach when the measured bark lies ahead of
