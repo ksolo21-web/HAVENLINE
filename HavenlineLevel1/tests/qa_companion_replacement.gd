@@ -38,7 +38,7 @@ func run() -> void:
 	check(preload("res://tests/qa_workshop_profile.gd").install_owl_receipts(game.inventory,Crew.OWL_MEAT),"load the prior owl receipts")
 	var journal: Dictionary = game.inventory.settlement
 	check(Crew.owns_owl(journal) and Crew.survivor_alive(journal),"the two original selections are live")
-	var clearing := Vector3(4.0,0.0,11.1)
+	var clearing := Vector3(4.0,0.0,15.1)
 	worker.actor.global_position = clearing
 	worker.actor.rotation.y = 0.0
 	game.actor.global_position = Vector3(1.5,0.0,0.1)

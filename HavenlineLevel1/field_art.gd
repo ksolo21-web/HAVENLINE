@@ -109,6 +109,15 @@ static func _finish(model: Node, kind: String) -> void:
 const POOL_LIMIT_PER_KEY := 48
 const POOL_KEY := &"field_art_pool_key"
 static var pool := {}
+static var parking: Node3D
+
+static func mount_pool(host: Node) -> void:
+	parking = Node3D.new()
+	parking.name = "IdleFieldModels"
+	parking.hide()
+	parking.process_mode = Node.PROCESS_MODE_DISABLED
+	host.add_child(parking)
+
 static var pool_made := 0
 static var pool_reused := 0
 
@@ -118,6 +127,7 @@ static func take(kind: String, width: float = 0.0) -> Node3D:
 	while not spare.is_empty():
 		var reused := spare.pop_back() as Node3D
 		if is_instance_valid(reused):
+			if reused.get_parent(): reused.get_parent().remove_child(reused)
 			reused.transform = Transform3D.IDENTITY
 			reused.visible = true
 			pool_reused += 1
@@ -143,6 +153,10 @@ static func give(node: Node3D) -> void:
 		return
 	if node.get_parent(): node.get_parent().remove_child(node)
 	node.visible = false
+	if not is_instance_valid(parking) or not parking.is_inside_tree():
+		node.free()
+		return
+	parking.add_child(node)
 	spare.append(node)
 
 # Crowd culling for loose art (see the Warmup class below); presets untouched.
@@ -158,6 +172,7 @@ static func drain_pool() -> void:
 		for node in pool[key]:
 			if is_instance_valid(node): node.free()
 	pool.clear()
+	parking = null
 
 static var drum_parts: Array[CylinderMesh] = []
 
@@ -216,7 +231,9 @@ class Warmup extends Node3D:
 	const BACKGROUND_WARM_CAMERA_TRAVEL := 0.04
 	const CROWD_VISIBILITY_END := 48.0
 	const CROWD_VISIBILITY_MARGIN := 4.0
-	const POOL_PRIME_PER_KIND := 8
+	# One shader sample and one ready spare. Returning the same spare
+	# inside the old eight-pass loop only checked it out six more times.
+	const POOL_PRIME_PER_KIND := 2
 
 	var world
 	var queue: Array[String] = []
@@ -275,6 +292,7 @@ class Warmup extends Node3D:
 	func install(field) -> void:
 		world = field
 		name = "BootWarmup"
+		_art().mount_pool(field)
 		if world.camp_active:
 			start_camp_art()
 		if DisplayServer.get_name() != "headless":

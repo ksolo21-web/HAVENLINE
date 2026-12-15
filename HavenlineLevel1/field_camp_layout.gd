@@ -366,6 +366,16 @@ func fit_l2_tender(mark: Node3D, preferred: Vector2, occupied: Array[Rect2]) -> 
 			return Vector3(position.x, yaw, position.y)
 	return Vector3.INF
 
+## Where an offered conveyor tender will stand once it is shown, without
+## moving the hidden pad. Mirrors place_conveyor_offer: the authored campaign
+## tender when one exists, otherwise the placement search from its position.
+func _hidden_tender_position(id: String, mark: Node3D) -> Vector2:
+	var preferred: Vector2 = Rules.POSITIONS[id]
+	if world.inventory.campaign:
+		var authored := Catalog.conveyor_tender(id, world.inventory.settlement.level, world.field_env.camp_layout_level)
+		if authored.is_finite(): return authored
+	return xz(mark.global_position) if preferred.is_equal_approx(xz(mark.global_position)) else preferred
+
 func _fixed_clearance(counter_at := Vector2.INF, moving := "", tender_at := Vector3.INF) -> Array[Rect2]:
 	var gate_z: float = world.field_env.south_gate_z()
 	var gap := float(Catalog.data.door_clear) * 0.5
@@ -381,6 +391,15 @@ func _fixed_clearance(counter_at := Vector2.INF, moving := "", tender_at := Vect
 		if moving == Rules.STORAGE[0] and id in Rules.STORAGE: continue
 		var plot:Node3D = world.offer_floors[id]
 		var at := xz(plot.global_position)
+		if id in Rules.LINES and not plot.visible:
+			# A conveyor tender is only placed (place_conveyor_offer) when it is
+			# selected, so a hidden one still sits at a stale authored spot that
+			# can lie inside a machine slot (Warden PR #191 F1).
+			if not world.inventory.offer_open(id): continue
+			# Offered but not yet shown: reserve where it will appear.
+			var tender := _hidden_tender_position(id, plot)
+			if not tender.is_finite(): continue
+			at = tender
 		if id == world.inventory.L2_SECOND_TENDER and tender_at.is_finite():
 			var local := _plot_rect(plot, Vector2.ZERO)
 			list.append(Transform2D(plot.global_rotation.y - tender_at.y, xz(tender_at)) * local)

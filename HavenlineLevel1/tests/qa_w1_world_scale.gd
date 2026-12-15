@@ -59,6 +59,11 @@ func run() -> void:
 		var size: Vector3 = at.basis.get_scale()
 		uniform = uniform and size.is_equal_approx(Vector3.ONE * size.y)
 		var height: float = game.field_env.pine_shapes[row.variant].y * size.y
+		# Undo only the approved square-core translation to compare the
+		# original receipt. Independently require the full 7.10 m shift.
+		if absf(at.origin.x) <= 17.0 and at.origin.z >= 12.0:
+			check("south row follows square wood-a " + str(row.id), is_equal_approx(float(row.get("south_shift", 0.0)), 7.10))
+			at.origin.z -= 5.50
 		placements.append("%s %s variant %d %.3f m" % [row.id, str(at.origin), row.variant, height])
 		heights.append(height)
 		ratios.append(projected_height(camera, at.origin, height) / projected_height(camera, at.origin, collider.height))
@@ -98,9 +103,9 @@ func run() -> void:
 	check("the paid hearth reveals the starter camp", game.camp_active)
 	var reveal: Tween = game.field_env.reveal_tween
 	if reveal and reveal.is_running(): await reveal.finished
-	check("the revealed starter camp uses its 8 m play span", is_equal_approx(camera.size, 8.0))
+	check("the revealed starter camp uses its 10.62 m play span", is_equal_approx(camera.size, 10.62))
 	game.set_zoom_ratio(2.0)
-	check("the revealed starter camp keeps an exact 2× zoom", is_equal_approx(camera.size, 4.0))
+	check("the revealed starter camp keeps an exact 2× zoom", is_equal_approx(camera.size, 5.31))
 	game.set_zoom_ratio(1.0)
 	var panels: MultiMesh = game.field_env.palisades.multimesh
 	var top: float = game.field_env.palisade_transforms[0].basis.y.length() * panels.mesh.get_aabb().end.y

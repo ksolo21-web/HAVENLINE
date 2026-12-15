@@ -76,6 +76,13 @@ func run() -> void:
 		witnessed_bites += 1
 		bite_cost += maxi(0, previously_healthy - int(field.player_hp)))
 	checks["hunter starts legally outside sanctuary"] = field.encounters.outside(hunter_at,hunter.sanctuary_margin()) and hunter.global_position.is_equal_approx(hunter_at)
+	if want_east:
+		# Both square towers now cover the east exit. Use a raid-damaged
+		# tower site for both loadouts so only the runner can kill the
+		# hunter. Otherwise two bolts plus a single axe hit end pursuit.
+		var raid = field.encounters.raids
+		checks["east pursuit starts with the tower site down"] = raid.damage_site(
+				"tower", raid.clock.hp("tower"), true) and raid.clock.is_down("tower")
 	var start: Vector3 = gate.to_global(Vector3(0,0,-2.6))
 	field.actor.global_position = start
 	field.previous_dry_position = start

@@ -70,8 +70,8 @@ func setup(host, visitor_factory: Callable, sale_callback: Callable, order_callb
 	_add_marker(service_point, "WorkerInside", Vector3(1.54, 0, 2.0))
 	_add_marker(customer_point, "CustomerOutside", Vector3(0, 0, CUSTOMER_Z))
 
-	_add_marker(food_rest, "MealOnBoard", Vector3(0, 1.08, 0))
-	_add_marker(payment_rest, "NotesOnBoard", Vector3(0.1, 1.085, -1.16))
+	_add_marker(food_rest, "MealOnBoard", Vector3(0.2, 1.08, 1.23))
+	_add_marker(payment_rest, "NotesOnBoard", Vector3(0.50, 1.085, -1.16))
 	var shape: = CollisionShape3D.new()
 	var box: = BoxShape3D.new()
 	box.size = Vector3(HALF_BAY * 2.0, GUARD_HEIGHT, HALF_DEPTH * 2.0)
@@ -180,7 +180,7 @@ func _place_hatch_shelf(sill: Vector2) -> void:
 		hatch_shelf = Marker3D.new()
 		hatch_shelf.name = "CounterDeckHandoff"
 		add_child(hatch_shelf)
-	hatch_shelf.global_position = Vector3(sill.x - 0.65, HATCH_TOP - 0.10, sill.y + 1.05)
+	hatch_shelf.global_position = Vector3(sill.x - 0.75, HATCH_TOP - 0.10, sill.y + 1.25)
 	hatch_shelf.show()
 
 func transfer_focus() -> Vector3:
@@ -534,7 +534,7 @@ func _serve(dt: float) -> void :
 		var stock: Vector3 = visual.source
 		var reach: = (t - 0.12 - i * 0.065) / 0.49
 		if not exterior_route.is_empty():
-			var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, 0.27)
+			var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, 0.05)
 			piece.global_position = _through_hatch(stock, sill, destination, reach)
 		elif visual.staged:
 			reach = (t - 0.08 - i * 0.3) / 0.52
@@ -547,7 +547,7 @@ func _serve(dt: float) -> void :
 	if exterior_route.is_empty():
 		cash.global_position = _arc(hand, payment_rest.global_position, t / cash_arrival, 0.27)
 	else:
-		var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, -0.27)
+		var sill := hatch_shelf.global_position + Vector3(0.0, 0.10, -0.05)
 		cash.global_position = _through_hatch(hand, sill, payment_rest.global_position, t / cash_arrival)
 	cash.visible = t < cash_arrival
 	if t < 1.0: return

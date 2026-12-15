@@ -199,6 +199,16 @@ func cold_cash()->void:
 	await enter()
 	var at:Vector3=exchange.pickup_position("wood")
 	check("live connected timber rack can be approached on foot",await walk_stop(at))
+	# Verify the split immediately, then follow the reserved load across the
+	# 11.35 m square saw run. The player reaches the shelf before the saw.
+	var held: int = bank.carried.wood
+	check("withdrawal excludes the live saw reservation",held > 0 and held < 18 and j.withdrawn.get("wood",0)==held and (j.line_load.wood>0 or j.hoppers.wood>0 or j.processed_wood>finished_before))
+	var belts = field.settlement_loop.conveyors
+	var cycle: float = belts.lengths.wood / belts.SPEED + field.inventory.Settlement.CYCLE_SECONDS.wood
+	for frame in ceili(60.0 * cycle):
+		if j.processed_wood > finished_before: break
+		await physics_frame
+	check("saw completion preserves the player's exact withdrawal",bank.carried.wood == held)
 	check("player and autonomous saw receive disjoint parts of the same real load",j.withdrawn.get("wood",0)==bank.carried.wood and bank.carried.wood>0 and bank.carried.wood<18 and j.processed_wood>finished_before)
 
 func run()->void:
