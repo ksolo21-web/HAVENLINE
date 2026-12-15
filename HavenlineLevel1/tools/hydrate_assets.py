@@ -33,7 +33,7 @@ W1_ART = (
     "assets/app_icon/main_192x192.png",
     "assets/app_icon/monochrome_432x432_alt_firebox_cutout.png",
 )
-W1_MODELS_REF = "d4cc9546a6b3d71e6e5fbf81117e8e2c3466bfcf"
+W1_MODELS_REF = "3aa8918327ba8937173018691a57061415bd4759"
 W1_MODELS = (
     "assets/settlement_people/crew_forester_m.glb",
     "assets/settlement_people/crew_hauler_f.glb",
