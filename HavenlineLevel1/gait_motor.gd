@@ -95,7 +95,7 @@ const TRAVEL_CHEST_LIMITS := Vector3(3.5, 8.0, 3.5)
 const TRAVEL_FORWARD_PITCH := 8.0
 const TRAVEL_LEAN_FULL_SPEED := 3.2
 const RUN_TORSO_FORWARD := 1.0
-const WORK_CHEST_LIMITS := Vector3(12.0, 14.0, 4.0)
+const WORK_CHEST_LIMITS := Vector3(6.0, 14.0, 4.0)
 # Share of the remaining chest pitch and roll that the clavicles take back,
 # so the shoulder line stays level and the collar does not hunch forward.
 const CLAVICLE_COMPENSATION := 0.55
