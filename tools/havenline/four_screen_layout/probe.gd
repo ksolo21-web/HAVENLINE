@@ -272,8 +272,12 @@ func plot_pads() -> void:
 			for locked in field.field_env.locked_plots.get_children():
 				if not locked is Label3D: continue
 				var rect := project_pad_part(locked, camera, pixels)
+				var in_window := rect.has_area() and window.encloses(rect)
+				var height_ok := rect.size.y <= window.size.y * 0.06
+				var world_scaled: bool = not locked.fixed_size
 				names["locked/" + str(locked.name)] = rect
-				content["locked/" + str(locked.name)] = {"rect": pad_measure(rect, dp), "in_window": window.encloses(rect)}
+				content["locked/" + str(locked.name)] = {"rect": pad_measure(rect, dp), "in_window": in_window, "height_ok": height_ok, "world_scaled": world_scaled}
+				failures += int(not world_scaled)
 			var pairs := []
 			var names_array := names.keys()
 			for first in names_array.size():
@@ -289,6 +293,19 @@ func plot_pads() -> void:
 				"pairs": pairs, "failures": failures})
 			check("plot_pads", failures == 0, "L%d/%s" % [level, id])
 			mark.free()
+		for locked in field.field_env.locked_plots.get_children():
+			if not locked is Label3D: continue
+			var world_scaled: bool = not locked.fixed_size
+			camera.global_transform = prior
+			var spot: Vector3 = locked.global_position
+			var label_ray := camera.project_ray_origin(safe_canvas.get_center())
+			var label_aim := camera.project_ray_normal(safe_canvas.get_center())
+			var label_plane := label_ray - label_aim * (label_ray.y / label_aim.y)
+			camera.global_position += Vector3(spot.x, 0.0, spot.z) - label_plane
+			var label_rect := project_pad_part(locked, camera, pixels)
+			var label_in_window := label_rect.has_area() and window.encloses(label_rect)
+			var label_height_ok := label_rect.size.y <= window.size.y * 0.06
+			check("plot_pads", label_in_window and label_height_ok and world_scaled, "L%d/locked/%s" % [level, locked.name])
 	field.inventory.settlement.level = prior_journal
 	field.set_physics_process(ticking)
 	field.field_env.camp_layout_level = prior_level

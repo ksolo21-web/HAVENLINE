@@ -37,7 +37,9 @@ static func parse_params(text: String) -> Dictionary:
 		var at := pair.find("=")
 		var key := pair if at < 0 else pair.substr(0, at)
 		var value := "" if at < 0 else pair.substr(at + 1)
-		out[key.replace("+", " ").uri_decode()] = value.replace("+", " ").uri_decode()
+		key = key.replace("+", " ").uri_decode()
+		if out.has(key): return {"_ambiguous": true}
+		out[key] = value.replace("+", " ").uri_decode()
 	return out
 
 ## Accepts a callback only on the exact configured route. Returns
@@ -57,6 +59,8 @@ static func parse_callback(uri: String, redirect_uri: String) -> Dictionary:
 	if tail.begins_with("?"): query = tail.substr(1)
 	var params := parse_params(query)
 	var extra := parse_params(fragment)
+	if params.has("_ambiguous") or extra.has("_ambiguous"): return {"ok": false}
 	for key in extra:
-		if not params.has(key): params[key] = extra[key]
+		if params.has(key): return {"ok": false}
+		params[key] = extra[key]
 	return {"ok": true, "params": params}

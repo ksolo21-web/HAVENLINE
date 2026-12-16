@@ -2,6 +2,11 @@ extends RefCounted
 
 const PREVIEW_TOP_SPEED := 2.80
 const MAX_SPEED := 6.25
+const BRAKE_SETTLE_S := 0.12
+const BRAKE_RELEASE_S := 0.15
+# Run stop: the second boot reaches the stopping point instead of trailing.
+const BRAKE_SWING_REACH := 0.90
+const BRAKE_SWING_EASE := 4.0
 const DEAD_ZONE := 0.035
 const MOVING_TURN := 5.9
 const PIVOT_TURN := 10.8
@@ -55,7 +60,15 @@ var field_run_brake := false
 var brake_stance := {}
 var brake_stance_origin := Vector3.INF
 var brake_stance_yaw := 0.0
+# Seconds the braked stance has been held with the body stopped. After a
+# short settle beat the held legs ease back into the sampled idle pose.
+var brake_hold_time := 0.0
 var lock_brake_after_settle := false
+# The travel torso limit moves the Spine origin. No locomotion clip keys that
+# position, so the mixer never restores it and the run offset would persist
+# into idle. The brake release eases it back to the rest origin.
+var brake_spine_position := Vector3.INF
+var spine_position_keyed := -1
 var neutral_ankles: Array[Transform3D] = []
 var boot_from: Array[Transform3D] = []
 var toe_from: Array[Transform3D] = []
@@ -90,7 +103,7 @@ const TRAVEL_CHEST_LIMITS := Vector3(3.5, 8.0, 3.5)
 const TRAVEL_FORWARD_PITCH := 8.0
 const TRAVEL_LEAN_FULL_SPEED := 3.2
 const RUN_TORSO_FORWARD := 1.0
-const WORK_CHEST_LIMITS := Vector3(12.0, 14.0, 4.0)
+const WORK_CHEST_LIMITS := Vector3(6.0, 14.0, 4.0)
 # Share of the remaining chest pitch and roll that the clavicles take back,
 # so the shoulder line stays level and the collar does not hunch forward.
 const CLAVICLE_COMPENSATION := 0.55
@@ -105,6 +118,17 @@ func track_work_pose(owner: RefCounted) -> void:
 		if not is_instance_valid(tracked): arm_pose_owners.remove_at(i)
 		elif tracked == owner: return
 	arm_pose_owners.append(weakref(owner))
+
+# True while a work clip (chop, mine, build...) owns the arms, even on the
+# ticks where its pose has been cleared and not yet re-applied: the mixer runs
+# between clear_pose and the next advance.
+func work_action_active() -> bool:
+	for reference in arm_pose_owners:
+		var owner = reference.get_ref()
+		if not is_instance_valid(owner): continue
+		if not owner.original_rotations.is_empty(): return true
+		if "visual_weight" in owner and owner.visual_weight > .001: return true
+	return false
 
 func work_pose_active() -> bool:
 	for reference in arm_pose_owners:
@@ -487,6 +511,12 @@ func _play_steps(dt: float) -> void:
 	var last_beat := releasing or beat >= (turn_beats - 1 if special == "turn" else 1)
 	var t := clampf(beat_time / beat_duration, 0.0, 1.0)
 	var u := smoothstep(0.0, 1.0, t)
+	if finish_run_brake:
+		# Plant the stopping boot early. A slow, centered swing leaves both
+		# boots trailing the decelerating body and reads as a forward pitch.
+		# Count this tick so the boot already leaves on the first braking frame.
+		t = clampf((beat_time + dt) / beat_duration, 0.0, 1.0)
+		u = 1.0 - pow(1.0 - t, BRAKE_SWING_EASE)
 	if special == "turn":
 		# Accelerate into lift-off and brake into touchdown while maintaining
 		# an even speed through the airborne middle of the step.
@@ -535,7 +565,7 @@ func _play_steps(dt: float) -> void:
 		to = latest
 	if finish_run_brake:
 		var swing_delta := (to.origin - from.origin).slide(Vector3.UP)
-		to.origin = from.origin + swing_delta.limit_length(.26) + Vector3.UP * (to.origin.y - from.origin.y)
+		to.origin = from.origin + swing_delta.limit_length(BRAKE_SWING_REACH) + Vector3.UP * (to.origin.y - from.origin.y)
 	var moving := from.interpolate_with(to, u)
 	moving.origin.y += (.035 if finish_run_brake else .090) * sin(PI * t)
 	var yaw: float = contact_world.actor.rotation.y
@@ -605,8 +635,57 @@ func _play_steps(dt: float) -> void:
 	_brief_targets()
 
 
+func _clear_brake_stance() -> void:
+	brake_stance.clear()
+	brake_hold_time = 0.0
+	brake_spine_position = Vector3.INF
+
+# True when some locomotion clip animates the Spine origin, so the mixer
+# already writes it every frame.
+func _spine_position_animated() -> bool:
+	if spine_position_keyed < 0:
+		spine_position_keyed = 0
+		var spine_name := skeleton.get_bone_name(spine_index)
+		for clip_name: StringName in gait_tree.get_animation_list():
+			var clip := gait_tree.get_animation(clip_name)
+			for track in clip.get_track_count():
+				if clip.track_get_type(track) == Animation.TYPE_POSITION_3D and String(clip.track_get_path(track).get_concatenated_subnames()) == spine_name:
+					spine_position_keyed = 1
+	return spine_position_keyed == 1
+
+# Blend the held brake legs into the pose the mixer is sampling for idle, then
+# drop the hold so the normal contact solve takes over. Returns true once the
+# release has finished.
+func _release_brake_stance(dt: float) -> bool:
+	brake_hold_time += dt
+	var weight := smoothstep(BRAKE_SETTLE_S, BRAKE_SETTLE_S + BRAKE_RELEASE_S, brake_hold_time)
+	for bone: int in brake_stance:
+		var held: Array = brake_stance[bone]
+		# The mixer has already written this frame's idle sample into the bone.
+		var idle_position := skeleton.get_bone_pose_position(bone)
+		var idle_rotation := skeleton.get_bone_pose_rotation(bone)
+		var idle_scale := skeleton.get_bone_pose_scale(bone)
+		skeleton.set_bone_pose_position(bone, (held[0] as Vector3).lerp(idle_position, weight))
+		skeleton.set_bone_pose_rotation(bone, (held[1] as Quaternion).slerp(idle_rotation, weight))
+		skeleton.set_bone_pose_scale(bone, (held[2] as Vector3).lerp(idle_scale, weight))
+	if spine_index >= 0 and brake_spine_position.is_finite() and not _spine_position_animated():
+		var rest := skeleton.get_bone_rest(spine_index).origin
+		skeleton.set_bone_pose_position(spine_index, brake_spine_position.lerp(rest, weight))
+	# Blending two grounded poses can still dip a sole under the snow.
+	var heights := _heights()
+	for side in 2:
+		var lift: float = contact_world.actor.global_position.y - heights[side] + .0002
+		if lift > .0005:
+			_adjust_leg(leg_chains[side], Vector3.UP * lift, 0.0)
+	if weight < 1.0: return false
+	_clear_brake_stance()
+	# Let the contact solve pick fresh tread vertices from the idle pose.
+	stance_vertices.fill(-1)
+	return true
+
 func _lock_brake_stance() -> void:
 	lock_brake_after_settle = false
+	brake_hold_time = 0.0
 	brake_stance_origin = contact_world.actor.global_position
 	brake_stance_yaw = contact_world.actor.rotation.y
 	var joints: Array = [pelvis_index]
@@ -615,6 +694,8 @@ func _lock_brake_stance() -> void:
 	for bone: int in joints:
 		brake_stance[bone] = [skeleton.get_bone_pose_position(bone),
 			skeleton.get_bone_pose_rotation(bone), skeleton.get_bone_pose_scale(bone)]
+	if spine_index >= 0:
+		brake_spine_position = skeleton.get_bone_pose_position(spine_index)
 
 func _release_last_foot(dt: float) -> void:
 	var live := _boot_world(bridge_side)
@@ -976,14 +1057,15 @@ func _settle_support() -> void:
 			sampled_scales[bone] = skeleton.get_bone_pose_scale(bone)
 	var dt := 1.0 / Engine.physics_ticks_per_second
 	var protected_step := procedural_steps_active
+	if not brake_stance.is_empty() and work_action_active():
+		# Chopping or working after a stop must not keep the stride legs.
+		_clear_brake_stance()
+		stance_vertices.fill(-1)
 	if not brake_stance.is_empty():
 		# The mixer keeps sampling idle after touchdown. Preserve the loaded
-		# leg poses until the capsule moves, rather than re-solving held feet.
-		for bone: int in brake_stance:
-			var pose: Array = brake_stance[bone]
-			skeleton.set_bone_pose_position(bone, pose[0])
-			skeleton.set_bone_pose_rotation(bone, pose[1])
-			skeleton.set_bone_pose_scale(bone, pose[2])
+		# leg poses through a short settle beat, then ease them back into the
+		# idle stance, unless the capsule moves first (see step).
+		_release_brake_stance(dt)
 	elif authored_flat:
 		_settle_authored_contacts()
 	elif not special.is_empty():
@@ -1050,7 +1132,7 @@ func step(world: Node3D, input: Vector2, dt: float, pack_load := 0.0, surface_gr
 		or absf(angle_difference(brake_stance_yaw, body.rotation.y)) > .001
 		or not ground_grade.is_zero_approx()
 	):
-		brake_stance.clear()
+		_clear_brake_stance()
 	if requested > 0.0:
 		var view_right: Vector3 = world.camera.global_basis.x
 		var view_near: Vector3 = view_right.cross(Vector3.UP)

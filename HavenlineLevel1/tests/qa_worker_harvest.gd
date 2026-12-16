@@ -1,8 +1,10 @@
 extends "res://tests/qa_worker_jobs.gd"
 ## The real worker works unassisted in the published opening snowfield.
+const BakedSwing := preload("res://forester_baked_swing.gd")
 const HERE := "res://tests/qa_worker_harvest.gd"
 const WorkSwing := preload("res://forester_work_swing.gd")
 const ApprovedTools := preload("res://weapon_orbit.gd")
+const SurvivorTools := preload("res://survivor_tools.gd")
 const SAMPLE_PHASES := [.03,.16,.26,.35,.46,.55,.62,.70,.79,.89,.98]
 var view_path := OS.get_environment("HAVENLINE_HARVEST_VIEW")
 var motion: Dictionary = {}
@@ -24,7 +26,7 @@ func run() -> void:
 	worker=game.survivor
 	setup_camp()
 	var tools := {"axe":worker.actor.tool.scene_file_path,"pickaxe":worker.actor.mining_tool.scene_file_path}
-	check(tools.axe==ApprovedTools.AXE.resource_path and tools.pickaxe==ApprovedTools.PICK.resource_path,"hired survivor holds the same approved Meshy meshes as the player")
+	check(tools.axe==SurvivorTools.AXE.resource_path and tools.pickaxe==SurvivorTools.PICK.resource_path and tools.axe!=ApprovedTools.AXE.resource_path,"hired survivor holds the survivor-sized axe and pickaxe (the player keeps the approved Meshy tools)")
 	game.actor.position=Vector3(-3.1,0,-3.9)
 	var player: Vector3 = game.actor.global_position
 	var pack_before: Dictionary = game.inventory.carried.duplicate()
@@ -58,7 +60,7 @@ func run() -> void:
 				var name_: String=site.get_meta("field_source_id","")
 				if mining: bank_last=name_
 				else: wood_last=name_
-				await _inspect_motion("Mine" if mining else "Chop",site,float(worker.bank_swing if mining else worker.swing_time)/worker.Human.CHOP_SECONDS,mining)
+				await _inspect_motion("Mine" if mining else "Chop",site,float(worker.bank_swing if mining else worker.swing_time)/(worker.Human.MINE_SECONDS if mining else worker.Human.CHOP_SECONDS),mining)
 		for i in range(cursor,game.events.size()):
 			var event: Dictionary=game.events[i]
 			match event.event:
@@ -102,13 +104,8 @@ func _inspect_motion(name_: String, site: Node3D, phase: float, mining: bool) ->
 	var recording_phase: Array=motion[name_]
 	if recording_phase.size()>=SAMPLE_PHASES.size() or phase<SAMPLE_PHASES[recording_phase.size()]: return
 	var tool: Node3D=worker.actor.mining_tool if mining else worker.actor.tool
-	var grips: Array=WorkSwing.PICK_GRIPS if mining else WorkSwing.AXE_GRIPS
-	var rig: Skeleton3D=worker.actor.skeleton
-	var grip_distance := 0.0
-	for side_index in 2:
-		var name_bone := "Palm.L" if side_index==0 else "Palm.R"
-		var hand := rig.to_global(rig.get_bone_global_pose(rig.find_bone(name_bone)).origin)
-		grip_distance=maxf(grip_distance,hand.distance_to(tool.to_global(grips[side_index])))
+	# Both gloved fists against their haft points on the baked clip.
+	var grip_distance: float = BakedSwing.grip_error(worker.actor, mining)
 	var boots: PackedVector3Array=worker.actor.forester_gait.tread.points()
 	var low := INF
 	for boot: Vector3 in boots: low=minf(low,boot.y)
