@@ -25,6 +25,7 @@ const MATERIAL_ICONS: = {
 	"metal": preload("res://assets/field_ui/metal.png"), 
 }
 const NAVY: = Color("#15314a")
+const HEALTH_CUE_INSET := 10.0
 const ICE: = Color("#7396a9")
 const AMBER: = Color("#ffcb76")
 const WHITE: = Color("#f5f6ed")
@@ -811,8 +812,10 @@ func set_health(amount: int, maximum: int) -> void :
 	# 20/30 is the low-health example: at or under two thirds, and still alive.
 	var low := amount > 0 and amount * 3 <= maximum * 2
 	if health_cue:
+		var cue_changed: = health_cue.visible != low
 		health_cue.visible = low
 		health_cue.accessibility_name = "Health %d of %d. Return to the hearth to heal" % [amount, maximum] if low else ""
+		if cue_changed: reflow()
 	for bar in [health_bar, health_trail]: bar.max_value = maximum
 	if health_tween: health_tween.kill()
 	health_bar.value = amount
@@ -1070,6 +1073,15 @@ func reflow() -> void :
 		detail_y = maxf(detail_y, chapter.get_minimum_size().y + 3.0)
 		health_y = maxf(health_y, detail_y + chapter_detail.get_minimum_size().y + 2.0)
 		extra_height = maxf(0.0, health_y + health_text.get_minimum_size().y + 4.0 - 78.0)
+	# The low-health cue gets its own row inside the plate, under the portrait and
+	# the x / 30 counter, so it never hangs off the plate or reaches the cards below.
+	var cue_size := Vector2.ZERO
+	var cue_y := 0.0
+	if health_cue and health_cue.visible:
+		cue_size = health_cue.get_minimum_size()
+		hero_width = maxf(hero_width, cue_size.x + 2.0 * HEALTH_CUE_INSET)
+		cue_y = maxf(72.0, health_y + health_text.get_minimum_size().y) + 5.0
+		extra_height = maxf(extra_height, cue_y + cue_size.y + 5.0 - 78.0)
 	plate.position = top
 	plate.size = Vector2(hero_width, 78.0 + extra_height)
 	portrait.position = top + Vector2(5, 5)
@@ -1085,8 +1097,8 @@ func reflow() -> void :
 			pack_notice.position.y = chapter_detail.get_global_rect().end.y + 4.0
 	health_text.position = top + Vector2(hero_width - 62.0, health_y)
 	if health_cue and health_cue.visible:
-		health_cue.position = health_text.position + Vector2(0.0, health_text.get_minimum_size().y + 2.0)
-		health_cue.size = health_cue.get_minimum_size()
+		health_cue.position = top + Vector2(HEALTH_CUE_INSET, cue_y)
+		health_cue.size = cue_size
 	health_text.size = health_text.get_minimum_size()
 	for bar in [health_trail, health_bar]:
 		bar.position = top + Vector2(79, health_y + 11.0)
