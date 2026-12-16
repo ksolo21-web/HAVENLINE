@@ -56,6 +56,7 @@ const ORIGINAL_BANK_TRUNK_SCALE := 1.05
 const YARD_SHADOW_BOUNDS := Rect2(-14.6, -13.6, 29.2, 25.0)
 const BACKDROP_LOD_BIAS := .6
 var counter_center_x: = CounterLayout.CENTER_X
+var wing_ports
 var counter_hatch := Vector2.INF
 var perimeter_stage: = -1
 var wall_query_bounds := PackedVector4Array()
@@ -585,6 +586,12 @@ func _wall_runs(gaps: Array[Vector2], garage_exit: Vector2) -> Array:
 		if Catalog.inside(camp_fence, midpoint + outward * 0.1): outward = -outward
 		var length := a.distance_to(b)
 		var openings: Array[Vector2] = []
+		if wing_ports:
+			for port in wing_ports.active:
+				var socket := Catalog.point(Catalog.data.trunk_ports[port][0])
+				if not Geometry2D.get_closest_point_to_segment(socket,a,b).is_equal_approx(socket): continue
+				var at := a.distance_to(socket)
+				openings.append(Vector2(at-wing_ports.HALF_OPENING, at+wing_ports.HALF_OPENING))
 		if counter_hatch.is_finite() and Geometry2D.get_closest_point_to_segment(counter_hatch, a, b).is_equal_approx(counter_hatch):
 			var center := a.distance_to(counter_hatch)
 			var half_span := COUNTER_HATCH_WIDTH * 0.5
@@ -829,6 +836,20 @@ func _move_harvest(plan: Dictionary) -> void:
 			var fraction: float = tree.falling_clock / tree.FALL_SECONDS
 			tree._pose(tree.FALL_MAX * fraction * fraction)
 
+func attach_wing(key: String) -> String:
+	if not wing_ports: return "locked"
+	var error: String = wing_ports.attach(key, camp_layout_level)
+	if not error.is_empty(): return error
+	# Persist the purchase; unlock() only re-creates automatic wings.
+	var bought: Array = world.inventory.world_state.get(wing_ports.SAVE_KEY, []).duplicate()
+	if key not in bought:
+		bought.append(key)
+		world.inventory.world_state[wing_ports.SAVE_KEY] = bought
+	set_perimeter(perimeter_stage, false, true)
+	world.camp_layout.layout_changed.emit()
+	if world.has_method("_persist_world"): world._persist_world()
+	return ""
+
 func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 	var level := Catalog.extent_level(world.inventory)
 	if stage == perimeter_stage and level == camp_layout_level and not refresh_wall: return
@@ -836,6 +857,12 @@ func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 	var grew := level > camp_layout_level or stage > previous
 	perimeter_stage = stage
 	camp_layout_level = level
+	if level >= 11:
+		if not wing_ports: wing_ports = preload("res://field_wing_ports.gd").new()
+		wing_ports.unlock(level)
+		wing_ports.restore_bought(world.inventory.world_state.get(wing_ports.SAVE_KEY, []), level)
+	else:
+		wing_ports = null
 	wall_revision += 1
 	var plan := camp_plan()
 	camp_fence = Catalog.polygon(plan.fence)
@@ -876,6 +903,16 @@ func set_perimeter(stage: int, animate: bool, refresh_wall := false) -> void:
 	var outlines: Array[PackedVector2Array] = [camp_fence]
 	for outline: Array in plan.apron:
 		outlines.append(Catalog.polygon(outline))
+	if wing_ports:
+		for row: Dictionary in wing_ports.active.values():
+			var rect: Rect2 = wing_ports.footprint(row)
+			# Most annexes already have an apron. Only tessellate missing floor.
+			var parts: Array[PackedVector2Array] = [PackedVector2Array([rect.position,Vector2(rect.end.x,rect.position.y),rect.end,Vector2(rect.position.x,rect.end.y)])]
+			for outline in outlines:
+				var rest: Array[PackedVector2Array] = []
+				for part in parts: rest.append_array(Geometry2D.clip_polygons(part, outline))
+				parts = rest
+			outlines.append_array(parts)
 	packed_floor.mesh = _floor_mesh(outlines)
 	packed_floor.visible = stage > 0
 	_sync_locked_plots(plan)

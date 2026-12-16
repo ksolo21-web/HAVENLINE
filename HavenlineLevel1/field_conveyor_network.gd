@@ -24,6 +24,7 @@ const COLD_DOCK_Z:= 0.28
 const UTILITY_IN_Z:= 0.06
 const UTILITY_OUT_Z:= - 0.67
 var art
+var wing_tracks := {}
 var routes: Dictionary = {}
 var route_signature: String = ""
 var crossings
@@ -363,6 +364,14 @@ func relocation_reason(id: String, at: Vector2) -> String:
 	if uses_catalog_tracks():
 		var active: Array[String] = []
 		var plan: Dictionary = world.camp_layout.plan()
+		var ports = world.field_env.wing_ports
+		if ports and not delta.is_zero_approx():
+			var moving_body: Rect2 = world.camp_layout.placement_footprint(id, at)
+			for row: Dictionary in ports.active.values():
+				if row.sink == id or (id == "north_counter" and row.sink == "meal_conveyor"): return "belt_gap"
+				var axis: PackedVector2Array = ports.axis(row)
+				for i in range(1,axis.size()):
+					if ports.touches(axis[i-1],axis[i],moving_body.grow(ports.WALK + ports.HALF_RAIL)): return "belt_gap"
 		if plan.spine.has("catch"):
 			var catch_axis := Catalog.polygon(plan.spine.catch)
 			var body: Rect2 = world.camp_layout.placement_footprint(id, at)
@@ -453,6 +462,7 @@ func _signature(lanes: Array) -> String:
 	var fields: Array = [ids, world.field_env.camp_layout_level, world.camp_layout.bounds(), world.counter.active]
 	for id: String in world.camp_layout.NAMES:
 		if world.camp_layout.owned(id): fields.append([id, world.camp_layout.center(id)])
+	if world.field_env.wing_ports: fields.append(world.field_env.wing_ports.active.keys())
 	return str(fields)
 
 func rebuild(live_lanes: Array) -> Dictionary:
@@ -463,6 +473,7 @@ func rebuild(live_lanes: Array) -> Dictionary:
 		remove_child(child)
 		child.queue_free()
 	routes = {}
+	wing_tracks = {}
 	lifts.clear()
 	var previous_feed:= counter_feed
 	receiver = null
@@ -513,7 +524,12 @@ func rebuild(live_lanes: Array) -> Dictionary:
 		installed = routes
 	gauge = preload("res://field_conveyor_gauge.gd").new()
 	gauge.receiver = receiver
-	gauge.setup(world, routes, counter_buffer_position(0))
+	var layout_routes := routes
+	if world.field_env.wing_ports:
+		wing_tracks = world.field_env.wing_ports.tracks()
+		layout_routes = routes.duplicate()
+		layout_routes.merge(wing_tracks)
+	gauge.setup(world, layout_routes, counter_buffer_position(0))
 	art.gauge = gauge
 	art.fitted.gauge = gauge
 	aisles = Aisles.new()
@@ -523,8 +539,17 @@ func rebuild(live_lanes: Array) -> Dictionary:
 		counter_feed.install(self)
 		counter_feed.retain_if_unchanged(previous_feed)
 		serving_guides = counter_feed.guide_paths()
-	aisles.install(world, installed, gauge, serving_guides)
-	art.survey(installed)
+	var rails := installed
+	if not wing_tracks.is_empty():
+		rails = installed.duplicate()
+		rails.merge(wing_tracks)
+	aisles.install(world, rails, gauge, serving_guides)
+	art.survey(rails)
+	for port in wing_tracks:
+		var branch: PackedVector3Array = wing_tracks[port]
+		art.track(branch)
+		art.socket(branch[0],branch[0]-branch[1])
+		art.socket(branch[-1],branch[-1]-branch[-2])
 	var modeled_ports: Dictionary = {}
 	for lane: String in installed:
 		var path: PackedVector3Array = installed[lane]

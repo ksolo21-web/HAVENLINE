@@ -1,5 +1,7 @@
 {
   "entries": {
+    "tests/qa_wing_ports.gd": {"status":"required","reason":"L11 wing sockets, clearance, real deliveries and unlock guards.","owner_pr":192,"added_date":"2026-12-13"},
+    "tests/qa_wing_save_reload.gd": {"status":"required","reason":"A bought L11 wing survives a save and a fresh-process reload.","owner_pr":192,"added_date":"2026-12-14"},
     "tests/qa_payment_flight_orphans.gd": {
       "status": "required",
       "reason": "The L2, L4 and L10 opening payment routes keep detached nodes at or below the reviewed base counts after the frame deletion queue flushes.",

@@ -20,6 +20,7 @@ var lengths:Dictionary={}
 var shelf_items:Dictionary={}
 var purchase_count:=-1
 var counter_was_open:=false
+var wing_flights := {}
 var blocked_lane:String=""
 var network
 # Warden issue 7 (0.10.8): a purchase is detected on its own frame (building spawn,
@@ -111,6 +112,10 @@ func refresh_paths()->void:
 		if line_live(lane):live.append(lane)
 	var previous_aisles = network.aisles
 	var physical:Dictionary=network.rebuild(live)
+	for port in wing_flights.keys():
+		if not network.wing_tracks.has(port):
+			wing_flights[port].model.queue_free()
+			wing_flights.erase(port)
 	if world.field_ready and network.aisles and previous_aisles != network.aisles:
 		# The last payment can install a bench or rail under the person paying.
 		# Check only on an actual rebuild; retain the live joystick gesture.
@@ -284,6 +289,7 @@ func advance(dt:float)->void:
 		present() # Show hand-delivered dishes and warehouse products before automation.
 		return
 	refresh_paths()
+	if not wing_flights.is_empty(): advance_wings(dt)
 	var cursor:int=world.inventory.settlement.dispatch_cursor
 	for i in LANES.size():
 		var lane:String=LANES[(cursor+i)%LANES.size()]
@@ -325,3 +331,56 @@ func present()->void:
 		var incoming: int = world.settlement_loop.exchange.incoming_at("shelf",product)
 		var landed := int(j.product_store[product])-incoming
 		for i in bay.get_child_count():bay.get_child(i).visible=i<landed
+
+# The source retains ownership until arrival. Cancelling or loading mid-flight
+# loses no bundle and never creates an extra v18 ledger entry.
+func offer_wing(port: String) -> bool:
+	if not network.wing_tracks.has(port) or wing_flights.has(port) or world.persist_blocked: return false
+	var row: Dictionary = world.field_env.wing_ports.active[port]
+	var book = world.inventory
+	if row.kind == "meal":
+		if book.settlement.held_meal < 1: return false
+	elif book.carried.get(row.kind,0) < 1: return false
+	var item: Node3D = Art.make(row.kind)
+	add_child(item)
+	item.global_position = network.wing_tracks[port][0] + Vector3.UP * 0.12
+	wing_flights[port] = {"model":item,"distance":0.0,"kind":row.kind}
+	return true
+
+func advance_wings(dt: float) -> void:
+	if dt <= 0 or world.persist_blocked: return
+	for port in wing_flights.keys():
+		var flight: Dictionary = wing_flights[port]
+		var path: PackedVector3Array = network.wing_tracks[port]
+		flight.distance += SPEED * dt
+		var remaining: float = flight.distance
+		for i in range(1,path.size()):
+			var length := path[i-1].distance_to(path[i])
+			if remaining < length:
+				flight.model.global_position = path[i-1].lerp(path[i],remaining/length) + Vector3.UP * 0.12
+				break
+			remaining -= length
+			if i != path.size()-1: continue
+			flight.model.global_position = path[-1] + Vector3.UP * 0.12
+			var book = world.inventory
+			var j: Dictionary = book.settlement
+			var moved := false
+			if flight.kind == "meal":
+				if j.counter_stock >= buffer_capacity(): break
+				if j.held_meal > 0:
+					j.held_meal -= 1
+					Market.add_to_counter(j,"meal",1)
+					moved = true
+			elif flight.kind == "stone":
+				if j.hoppers.stone >= Rules.HOPPER_CAPACITY or world.encounters.is_machine_down("stone"): break
+				if book.carried.stone > 0:
+					book.carried.stone -= 1
+					j.hoppers.stone += 1
+					moved = true
+			else:
+				moved = book.deposit(flight.kind)
+			wing_flights.erase(port)
+			flight.model.queue_free()
+			if moved:
+				loop.commit_receipt("conveyor_delivery",path[-1],"carry")
+				if world.persist_blocked: return
