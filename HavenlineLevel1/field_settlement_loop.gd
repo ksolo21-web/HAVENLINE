@@ -140,6 +140,13 @@ func check_completion() -> void:
 		completion.begin()
 
 func commit_receipt(cue: String, at: Vector3, audio_id := "") -> bool:
+	if world.inventory.has_method("mission_event"):
+		match cue:
+			"meal_served": world.inventory.mission_event("order")
+			"survivor_rescued": world.inventory.mission_event("crew")
+			"meal_ready","process_done":
+				world.inventory.mission_event("craft")
+				world.inventory.mission_event("meal" if cue == "meal_ready" else "planks" if audio_id == "plank_out" else "blocks")
 	world._inventory_changed()
 	sync()
 	if world.persist_blocked:

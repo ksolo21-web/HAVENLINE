@@ -1,0 +1,1901 @@
+{
+  "status": "Proposed tuning. Only approved level rows are active.",
+  "cap": 125,
+  "calendar": 30,
+  "future_ladder_reserve": 8,
+  "chapters": [
+    {
+      "end": 10,
+      "name": "First Hearth"
+    },
+    {
+      "end": 20,
+      "name": "Smoke and Timber"
+    },
+    {
+      "end": 30,
+      "name": "The Long Road"
+    },
+    {
+      "end": 40,
+      "name": "Iron and Ember"
+    },
+    {
+      "end": 50,
+      "name": "The Signal"
+    }
+  ],
+  "levels": {
+    "1": {
+      "status": "approved",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l1-1",
+          "kind": "title",
+          "label": "Hearthkeeper",
+          "qty": 1
+        }
+      ],
+      "goal": "Light the hearth and build the working camp"
+    },
+    "2": {
+      "status": "approved",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l2-1",
+          "kind": "profile_badge",
+          "label": "Lookout",
+          "qty": 1
+        }
+      ],
+      "goal": "Raise the watchtower and drill stone"
+    },
+    "3": {
+      "status": "approved",
+      "class": "pet_dog",
+      "grants": [
+        {
+          "id": "pet_dog",
+          "kind": "pet",
+          "label": "Dog",
+          "qty": 1,
+          "species": "dog"
+        },
+        {
+          "id": "w1-l3-1",
+          "kind": "decor",
+          "label": "Camp pennant",
+          "qty": 1
+        }
+      ],
+      "goal": "Stock the camp"
+    },
+    "4": {
+      "status": "approved",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l4-1",
+          "kind": "cosmetic",
+          "label": "Axe skin",
+          "qty": 1
+        }
+      ],
+      "goal": "Cut the first planks"
+    },
+    "5": {
+      "status": "approved",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l5-1",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 2,
+          "minutes": 5
+        },
+        {
+          "id": "w1-l5-2",
+          "kind": "decor",
+          "label": "Lantern decor",
+          "qty": 1
+        }
+      ],
+      "goal": "Shore up the camp"
+    },
+    "6": {
+      "status": "approved",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l6-1",
+          "kind": "cosmetic",
+          "label": "Crew outfit accent",
+          "qty": 1
+        }
+      ],
+      "goal": "A second survivor joins the crew"
+    },
+    "7": {
+      "status": "approved",
+      "class": "pet_owl",
+      "grants": [
+        {
+          "id": "pet_owl",
+          "kind": "pet",
+          "label": "Owl",
+          "qty": 1,
+          "species": "owl"
+        },
+        {
+          "id": "w1-l7-1",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        },
+        {
+          "id": "w1-l7-2",
+          "kind": "title",
+          "label": "Belt Boss",
+          "qty": 1
+        }
+      ],
+      "goal": "Automate meal service"
+    },
+    "8": {
+      "status": "approved",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l8-1",
+          "kind": "cosmetic",
+          "label": "Gate trim",
+          "qty": 1
+        }
+      ],
+      "goal": "Seven axes"
+    },
+    "9": {
+      "status": "approved",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l9-1",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        },
+        {
+          "id": "w1-l9-2",
+          "kind": "cosmetic",
+          "label": "Storehouse livery",
+          "qty": 1
+        }
+      ],
+      "goal": "Connect storehouse supply"
+    },
+    "10": {
+      "status": "approved",
+      "class": "chapter_chest",
+      "grants": [
+        {
+          "id": "w1-l10-1",
+          "kind": "skip_token",
+          "label": "30-min token",
+          "qty": 1,
+          "minutes": 30
+        },
+        {
+          "id": "w1-l10-2",
+          "kind": "gems",
+          "label": "Gems",
+          "qty": 3
+        },
+        {
+          "id": "w1-l10-3",
+          "kind": "title",
+          "label": "Hearthkeeper II",
+          "qty": 1
+        },
+        {
+          "id": "w1-l10-4",
+          "kind": "decor",
+          "label": "Camp banner",
+          "qty": 1
+        },
+        {
+          "id": "first_hearth_furnishings",
+          "kind": "cosmetic",
+          "qty": 1,
+          "label": "First Hearth furnishings set"
+        }
+      ],
+      "goal": "Fuel depot and Storehouse Tier 2"
+    },
+    "11": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l11-1",
+          "kind": "skip_token",
+          "label": "30-min token",
+          "qty": 1,
+          "minutes": 30
+        },
+        {
+          "id": "w1-l11-2",
+          "kind": "field_guide",
+          "label": "Field Guide: jerky",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete smokehouse"
+    },
+    "12": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l12-1",
+          "kind": "cosmetic",
+          "label": "Mill livery",
+          "qty": 1
+        },
+        {
+          "id": "w1-l12-2",
+          "kind": "field_guide",
+          "label": "Field Guide: mill",
+          "qty": 1
+        }
+      ],
+      "goal": "Build the Feed Mill"
+    },
+    "13": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l13-1",
+          "kind": "cosmetic",
+          "label": "Fence post cosmetic",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete fence_segment_1"
+    },
+    "14": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l14-1",
+          "kind": "cosmetic",
+          "label": "Crew outfit accent",
+          "qty": 1
+        },
+        {
+          "id": "w1-l14-2",
+          "kind": "field_guide",
+          "label": "Field Guide: elk",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete customer_lane_2"
+    },
+    "15": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l15-1",
+          "kind": "title",
+          "label": "Watch Captain",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete tower_tier_2_fittings"
+    },
+    "16": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l16-1",
+          "kind": "decor",
+          "label": "Rack decor",
+          "qty": 1
+        },
+        {
+          "id": "w1-l16-2",
+          "kind": "field_guide",
+          "label": "Field Guide: boar",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete smokehouse_racks"
+    },
+    "17": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l17-1",
+          "kind": "cosmetic",
+          "label": "Fence post cosmetic",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete fence_segment_2"
+    },
+    "18": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l18-1",
+          "kind": "cosmetic",
+          "label": "Gate trim",
+          "qty": 1
+        }
+      ],
+      "goal": "Bar the winter gate"
+    },
+    "19": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l19-1",
+          "kind": "cosmetic",
+          "label": "Mill livery",
+          "qty": 1
+        },
+        {
+          "id": "w1-l19-2",
+          "kind": "skip_token",
+          "label": "30-min token",
+          "qty": 1,
+          "minutes": 30
+        }
+      ],
+      "goal": "Build the Parallel Sawmill"
+    },
+    "20": {
+      "status": "pending",
+      "class": "chapter_chest",
+      "grants": [
+        {
+          "id": "w1-l20-1",
+          "kind": "skip_token",
+          "label": "30-min token",
+          "qty": 2,
+          "minutes": 30
+        },
+        {
+          "id": "w1-l20-2",
+          "kind": "gems",
+          "label": "Gems",
+          "qty": 3
+        },
+        {
+          "id": "w1-l20-3",
+          "kind": "decor",
+          "label": "Smokehouse Row decor set",
+          "qty": 1
+        },
+        {
+          "id": "w1-l20-4",
+          "kind": "cosmetic",
+          "label": "Dog-coat cosmetic",
+          "qty": 1
+        }
+      ],
+      "goal": "Raise Storehouse Tier 3"
+    },
+    "21": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l21-1",
+          "kind": "title",
+          "label": "Cellar Keeper",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete storehouse_upgrade"
+    },
+    "22": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l22-1",
+          "kind": "cosmetic",
+          "label": "Crew outfit accent",
+          "qty": 1
+        },
+        {
+          "id": "w1-l22-2",
+          "kind": "field_guide",
+          "label": "Field Guide: rifleman",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete survivor_4_cabin, fence_segment_3"
+    },
+    "23": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l23-1",
+          "kind": "cosmetic",
+          "label": "Wagon paint",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete caravan_post"
+    },
+    "24": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l24-1",
+          "kind": "decor",
+          "label": "Greenhouse decor",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete greenhouse, workshop_tier_2"
+    },
+    "25": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l25-1",
+          "kind": "title",
+          "label": "Tower Warden",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete tower_tier_3_fittings"
+    },
+    "26": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l26-1",
+          "kind": "decor",
+          "label": "Decor piece",
+          "qty": 1
+        },
+        {
+          "id": "w1-l26-2",
+          "kind": "field_guide",
+          "label": "Field Guide: frostbeast",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete greenhouse_beds_2"
+    },
+    "27": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l27-1",
+          "kind": "journal",
+          "label": "Truck journal",
+          "qty": 1
+        },
+        {
+          "id": "w1-l27-2",
+          "kind": "cosmetic",
+          "label": "Truck paint",
+          "qty": 1
+        },
+        {
+          "id": "w1-l27-3",
+          "kind": "skip_token",
+          "label": "30-min token",
+          "qty": 1,
+          "minutes": 30
+        },
+        {
+          "id": "w1-l27-4",
+          "kind": "field_guide",
+          "label": "Field Guide: sapper",
+          "qty": 1
+        }
+      ],
+      "goal": "The garage and the truck"
+    },
+    "28": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l28-1",
+          "kind": "cosmetic",
+          "label": "Gate trim",
+          "qty": 1
+        },
+        {
+          "id": "w1-l28-2",
+          "kind": "field_guide",
+          "label": "Field Guide: leader",
+          "qty": 1
+        }
+      ],
+      "goal": "Bar the gate, tier 2"
+    },
+    "29": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l29-1",
+          "kind": "decor",
+          "label": "Decor piece",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete workshop_yard"
+    },
+    "30": {
+      "status": "pending",
+      "class": "chapter_chest",
+      "grants": [
+        {
+          "id": "w1-l30-1",
+          "kind": "skip_token",
+          "label": "4-hour token",
+          "qty": 1,
+          "minutes": 240
+        },
+        {
+          "id": "w1-l30-2",
+          "kind": "gems",
+          "label": "Gems",
+          "qty": 3
+        },
+        {
+          "id": "w1-l30-3",
+          "kind": "cosmetic",
+          "label": "Truck paint",
+          "qty": 1
+        },
+        {
+          "id": "w1-l30-4",
+          "kind": "cosmetic",
+          "label": "Crew outfit set",
+          "qty": 1
+        },
+        {
+          "id": "long_road_trail_kit",
+          "kind": "cosmetic",
+          "qty": 1,
+          "label": "Long Road trail kit"
+        }
+      ],
+      "goal": "Raise Storehouse Tier 4"
+    },
+    "31": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l31-1",
+          "kind": "title",
+          "label": "Smelter Hand",
+          "qty": 1
+        },
+        {
+          "id": "w1-l31-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete smelter"
+    },
+    "32": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l32-1",
+          "kind": "decor",
+          "label": "Kiln decor",
+          "qty": 1
+        },
+        {
+          "id": "w1-l32-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        },
+        {
+          "id": "w1-l32-3",
+          "kind": "field_guide",
+          "label": "Field Guide: snow beast",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete coal_kiln"
+    },
+    "33": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l33-1",
+          "kind": "cosmetic",
+          "label": "Crew outfit accent",
+          "qty": 1
+        },
+        {
+          "id": "w1-l33-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete crew_cabin_1"
+    },
+    "34": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l34-1",
+          "kind": "decor",
+          "label": "Decor piece",
+          "qty": 1
+        },
+        {
+          "id": "w1-l34-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "The Metal Yard"
+    },
+    "35": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l35-1",
+          "kind": "title",
+          "label": "Iron Watch",
+          "qty": 1
+        },
+        {
+          "id": "w1-l35-2",
+          "kind": "skip_token",
+          "label": "30-min token",
+          "qty": 1,
+          "minutes": 30
+        }
+      ],
+      "goal": "Complete tower_tier_4_fittings"
+    },
+    "36": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l36-1",
+          "kind": "decor",
+          "label": "Kiln decor",
+          "qty": 1
+        },
+        {
+          "id": "w1-l36-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete coal_kiln_2"
+    },
+    "37": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l37-1",
+          "kind": "decor",
+          "label": "Decor piece",
+          "qty": 1
+        },
+        {
+          "id": "w1-l37-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "The sort yard"
+    },
+    "38": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l38-1",
+          "kind": "cosmetic",
+          "label": "Crew group frame",
+          "qty": 1
+        },
+        {
+          "id": "w1-l38-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete gate_visual_tier_3"
+    },
+    "39": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l39-1",
+          "kind": "cosmetic",
+          "label": "Crew outfit accent",
+          "qty": 1
+        },
+        {
+          "id": "w1-l39-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete crew_cabin_2"
+    },
+    "40": {
+      "status": "pending",
+      "class": "chapter_chest",
+      "grants": [
+        {
+          "id": "w1-l40-1",
+          "kind": "skip_token",
+          "label": "60-min token",
+          "qty": 2,
+          "minutes": 60
+        },
+        {
+          "id": "w1-l40-2",
+          "kind": "gems",
+          "label": "Gems",
+          "qty": 3
+        },
+        {
+          "id": "w1-l40-3",
+          "kind": "cosmetic",
+          "label": "Outfit set for Characters 1–4",
+          "qty": 1
+        },
+        {
+          "id": "w1-l40-4",
+          "kind": "decor",
+          "label": "Iron theme decor set",
+          "qty": 1
+        }
+      ],
+      "goal": "Raise Storehouse Tier 5, Logistics Hall"
+    },
+    "41": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l41-1",
+          "kind": "title",
+          "label": "Framer",
+          "qty": 1
+        },
+        {
+          "id": "w1-l41-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete frame_workbench"
+    },
+    "42": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l42-1",
+          "kind": "cosmetic",
+          "label": "Wall trim",
+          "qty": 1
+        },
+        {
+          "id": "w1-l42-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete wall_segment_1"
+    },
+    "43": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l43-1",
+          "kind": "skip_token",
+          "label": "30-min token",
+          "qty": 1,
+          "minutes": 30
+        },
+        {
+          "id": "w1-l43-2",
+          "kind": "field_guide",
+          "label": "Field Guide: radio",
+          "qty": 1
+        }
+      ],
+      "goal": "Complete radio_tower_base"
+    },
+    "44": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l44-1",
+          "kind": "cosmetic",
+          "label": "Wall trim",
+          "qty": 1
+        },
+        {
+          "id": "w1-l44-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete wall_segment_2"
+    },
+    "45": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l45-1",
+          "kind": "title",
+          "label": "Tower Sovereign",
+          "qty": 1
+        },
+        {
+          "id": "w1-l45-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete tower_tier_5_fittings"
+    },
+    "46": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l46-1",
+          "kind": "decor",
+          "label": "Board decor",
+          "qty": 1
+        },
+        {
+          "id": "w1-l46-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete contract_board"
+    },
+    "47": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l47-1",
+          "kind": "cosmetic",
+          "label": "Mast lamp",
+          "qty": 1
+        },
+        {
+          "id": "w1-l47-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete radio_tower_mast"
+    },
+    "48": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l48-1",
+          "kind": "cosmetic",
+          "label": "Gate trim",
+          "qty": 1
+        },
+        {
+          "id": "w1-l48-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Light the gate lamp"
+    },
+    "49": {
+      "status": "pending",
+      "class": "ordinary",
+      "grants": [
+        {
+          "id": "w1-l49-1",
+          "kind": "cosmetic",
+          "label": "Spike-wall cosmetic",
+          "qty": 1
+        },
+        {
+          "id": "w1-l49-2",
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ],
+      "goal": "Complete wall_segment_3"
+    },
+    "50": {
+      "status": "pending",
+      "class": "pet_token",
+      "grants": [
+        {
+          "id": "w1-l50-1",
+          "kind": "skip_token",
+          "label": "4-hour token",
+          "qty": 1,
+          "minutes": 240
+        },
+        {
+          "id": "w1-l50-2",
+          "kind": "gems",
+          "label": "Gems",
+          "qty": 3
+        },
+        {
+          "id": "w1-l50-3",
+          "kind": "title",
+          "label": "Signal Keeper",
+          "qty": 1
+        },
+        {
+          "id": "w1-l50-4",
+          "kind": "decor",
+          "label": "Signal Fire camp theme",
+          "qty": 1
+        },
+        {
+          "id": "w1-l50-5",
+          "kind": "pet_token",
+          "label": "Later-world pet token",
+          "qty": 1,
+          "world_one_redeemable": false,
+          "detail": "Redeemable when that world opens. It does nothing in World 1."
+        }
+      ],
+      "goal": "Complete radio_tower_signal"
+    }
+  },
+  "sets": {
+    "2": {
+      "name": "Raise the watchtower and drill stone",
+      "pads": [
+        "L2_project_1",
+        "L2_project_2"
+      ],
+      "rewards": [
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        },
+        {
+          "kind": "journal",
+          "label": "Raise the watchtower and drill stone",
+          "qty": 1
+        }
+      ]
+    },
+    "3": {
+      "name": "Stock the camp",
+      "pads": [
+        "L3_project_1",
+        "L3_project_2"
+      ],
+      "rewards": [
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        },
+        {
+          "kind": "journal",
+          "label": "Stock the camp",
+          "qty": 1
+        }
+      ]
+    },
+    "4": {
+      "name": "Cut the first planks",
+      "pads": [
+        "L4_project_1",
+        "L4_project_2"
+      ],
+      "rewards": [
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        },
+        {
+          "kind": "journal",
+          "label": "Cut the first planks",
+          "qty": 1
+        }
+      ]
+    },
+    "5": {
+      "name": "Shore up the camp",
+      "pads": [
+        "L5_project_1",
+        "L5_project_2"
+      ],
+      "rewards": [
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        },
+        {
+          "kind": "journal",
+          "label": "Shore up the camp",
+          "qty": 1
+        }
+      ]
+    },
+    "6": {
+      "name": "A second survivor joins the crew",
+      "pads": [
+        "L6_project_1",
+        "L6_project_2"
+      ],
+      "rewards": [
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        },
+        {
+          "kind": "journal",
+          "label": "A second survivor joins the crew",
+          "qty": 1
+        }
+      ]
+    },
+    "7": {
+      "name": "Automate meal service",
+      "pads": [
+        "L7_project_1",
+        "L7_project_2"
+      ],
+      "rewards": [
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        },
+        {
+          "kind": "journal",
+          "label": "Automate meal service",
+          "qty": 1
+        }
+      ]
+    },
+    "8": {
+      "name": "Seven axes",
+      "pads": [
+        "L8_project_1",
+        "L8_project_2"
+      ],
+      "rewards": [
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        },
+        {
+          "kind": "journal",
+          "label": "Seven axes",
+          "qty": 1
+        }
+      ]
+    },
+    "9": {
+      "name": "Connect storehouse supply",
+      "pads": [
+        "L9_project_1",
+        "L9_project_2"
+      ],
+      "rewards": [
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        },
+        {
+          "kind": "journal",
+          "label": "Connect storehouse supply",
+          "qty": 1
+        }
+      ]
+    },
+    "10": {
+      "name": "Fuel depot and Storehouse Tier 2",
+      "pads": [
+        "L10_project_1",
+        "L10_project_2"
+      ],
+      "rewards": [
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        },
+        {
+          "kind": "journal",
+          "label": "Fuel depot and Storehouse Tier 2",
+          "qty": 1
+        }
+      ]
+    }
+  },
+  "initial_segments": 1,
+  "renown": {
+    "pad": 1,
+    "level": 10,
+    "chapter": 50
+  },
+  "nodes": [
+    {
+      "at": 45,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 1",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 90,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 2",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 135,
+      "rewards": [
+        {
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ]
+    },
+    {
+      "at": 180,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 4",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 225,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 5",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 270,
+      "rewards": [
+        {
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ]
+    },
+    {
+      "at": 315,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 7",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 360,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 8",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 405,
+      "rewards": [
+        {
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ]
+    },
+    {
+      "at": 450,
+      "rewards": [
+        {
+          "kind": "title",
+          "label": "First Hearth",
+          "qty": 1
+        },
+        {
+          "kind": "gems",
+          "label": "Gems",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "at": 495,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 11",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 540,
+      "rewards": [
+        {
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ]
+    },
+    {
+      "at": 585,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 13",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 630,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 14",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 675,
+      "rewards": [
+        {
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ]
+    },
+    {
+      "at": 720,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 16",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 765,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 17",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 810,
+      "rewards": [
+        {
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ]
+    },
+    {
+      "at": 855,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 19",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 900,
+      "rewards": [
+        {
+          "kind": "title",
+          "label": "The Long Road",
+          "qty": 1
+        },
+        {
+          "kind": "gems",
+          "label": "Gems",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "at": 945,
+      "rewards": [
+        {
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ]
+    },
+    {
+      "at": 990,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 22",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 1035,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 23",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 1080,
+      "rewards": [
+        {
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ]
+    },
+    {
+      "at": 1125,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 25",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 1170,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 26",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 1215,
+      "rewards": [
+        {
+          "kind": "skip_token",
+          "label": "5-min token",
+          "qty": 1,
+          "minutes": 5
+        }
+      ]
+    },
+    {
+      "at": 1260,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 28",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 1305,
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "Renown 29",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "at": 1350,
+      "rewards": [
+        {
+          "kind": "title",
+          "label": "The Signal",
+          "qty": 1
+        },
+        {
+          "kind": "gems",
+          "label": "Gems",
+          "qty": 5
+        }
+      ]
+    }
+  ],
+  "ladders": {
+    "order": {
+      "name": "Open Counter",
+      "steps": [
+        1,
+        25,
+        100,
+        250,
+        500
+      ]
+    },
+    "raid": {
+      "name": "Hold the Line",
+      "steps": [
+        1,
+        5,
+        15,
+        40,
+        75
+      ]
+    },
+    "intact": {
+      "name": "Not a Scratch",
+      "steps": [
+        1,
+        3,
+        10,
+        20,
+        40
+      ]
+    },
+    "crew": {
+      "name": "Full Crew",
+      "steps": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ]
+    },
+    "pad": {
+      "name": "Camp Builder",
+      "steps": [
+        10,
+        50,
+        200,
+        500,
+        900
+      ]
+    },
+    "upgrade": {
+      "name": "Always Improving",
+      "steps": [
+        1,
+        3,
+        5,
+        10,
+        20
+      ]
+    },
+    "craft": {
+      "name": "Workshop Hands",
+      "steps": [
+        1,
+        10,
+        50,
+        100,
+        250
+      ]
+    },
+    "pet_assist": {
+      "name": "Best Friends",
+      "steps": [
+        1,
+        5,
+        20,
+        50,
+        100
+      ]
+    },
+    "elite": {
+      "name": "Alpha Hunter",
+      "steps": [
+        1,
+        3,
+        5,
+        10,
+        25
+      ]
+    },
+    "field_guide": {
+      "name": "Field Guide",
+      "steps": [
+        1,
+        3,
+        5,
+        10,
+        20
+      ]
+    }
+  },
+  "tiers": [
+    [
+      {
+        "kind": "journal",
+        "label": "{name}",
+        "qty": 1
+      },
+      {
+        "kind": "profile_badge",
+        "label": "{name}",
+        "qty": 1
+      },
+      {
+        "kind": "renown",
+        "label": "Renown",
+        "qty": 5
+      }
+    ],
+    [
+      {
+        "kind": "skip_token",
+        "label": "5-min token",
+        "qty": 1,
+        "minutes": 5
+      },
+      {
+        "kind": "renown",
+        "label": "Renown",
+        "qty": 10
+      }
+    ],
+    [
+      {
+        "kind": "cosmetic",
+        "label": "{name} III",
+        "qty": 1
+      },
+      {
+        "kind": "renown",
+        "label": "Renown",
+        "qty": 15
+      }
+    ],
+    [
+      {
+        "kind": "skip_token",
+        "label": "30-min token",
+        "qty": 1,
+        "minutes": 30
+      },
+      {
+        "kind": "renown",
+        "label": "Renown",
+        "qty": 20
+      }
+    ],
+    [
+      {
+        "kind": "title",
+        "label": "{name} V",
+        "qty": 1
+      },
+      {
+        "kind": "cosmetic",
+        "label": "{name} V",
+        "qty": 1
+      },
+      {
+        "kind": "gems",
+        "label": "Gems",
+        "qty": 2
+      },
+      {
+        "kind": "renown",
+        "label": "Renown",
+        "qty": 30
+      }
+    ]
+  ],
+  "firsts": {
+    "center_hearth": {
+      "name": "First Spark",
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "First Spark",
+          "qty": 1
+        },
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        }
+      ]
+    },
+    "meal": {
+      "name": "First Meal",
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "First Meal",
+          "qty": 1
+        },
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        }
+      ]
+    },
+    "crew": {
+      "name": "First Rescue",
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "First Rescue",
+          "qty": 1
+        },
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        }
+      ]
+    },
+    "planks": {
+      "name": "First Plank",
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "First Plank",
+          "qty": 1
+        },
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        }
+      ]
+    },
+    "raid": {
+      "name": "First Raid Held",
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "First Raid Held",
+          "qty": 1
+        },
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        }
+      ]
+    },
+    "blocks": {
+      "name": "First Block",
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "First Block",
+          "qty": 1
+        },
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        }
+      ]
+    },
+    "meal_conveyor": {
+      "name": "First Belt",
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "First Belt",
+          "qty": 1
+        },
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        }
+      ]
+    },
+    "supply_conveyors": {
+      "name": "First Supply Line",
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "First Supply Line",
+          "qty": 1
+        },
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        }
+      ]
+    },
+    "elite": {
+      "name": "First Elite Down",
+      "rewards": [
+        {
+          "kind": "journal",
+          "label": "First Elite Down",
+          "qty": 1
+        },
+        {
+          "kind": "renown",
+          "label": "Renown",
+          "qty": 5
+        }
+      ]
+    }
+  },
+  "pet_start": 3,
+  "token_minutes": [
+    5,
+    30,
+    60,
+    240
+  ],
+  "weekly": {
+    "unlock": 5,
+    "weeks": 17,
+    "rewards": [
+      {
+        "kind": "renown",
+        "label": "Renown",
+        "qty": 15
+      }
+    ],
+    "cache": [
+      {
+        "kind": "skip_token",
+        "label": "5-min token",
+        "qty": 1,
+        "minutes": 5
+      },
+      {
+        "kind": "gems",
+        "label": "Gems",
+        "qty": 2
+      }
+    ],
+    "cards": [
+      {
+        "event": "intact",
+        "label": "Defend a raid without losing a structure"
+      },
+      {
+        "event": "order",
+        "label": "Deliver an order while the hearth is lit",
+        "requires": "center_hearth"
+      },
+      {
+        "event": "craft",
+        "label": "Craft while the watchtower stands",
+        "requires": "watchtower"
+      }
+    ]
+  }
+}

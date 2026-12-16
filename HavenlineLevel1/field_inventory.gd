@@ -14,6 +14,20 @@ var legacy_axes: = false
 var legacy_owl_contract := false
 var legacy_level2: = false
 var world_state: = {}
+const Missions = preload("res://mission_book.gd")
+signal mission_completed(goal: String)
+
+func mission_book() -> Missions:
+	# Each inventory belongs to one local/cloud replica. Do not key by session
+	# token, which rotates on reconnect and account linking.
+	var ledger := Missions.new(world_state)
+	ledger.mission_completed.connect(mission_completed.emit)
+	return ledger
+
+func mission_event(event: String, context := {}) -> void:
+	context.standing = build_order
+	mission_book().record(event,int(settlement.level),context)
+
 var world_transform: Transform
 
 ## 17 (0.10.8): axe ladder 1-3-5-7-9, no orbit_upgrade_10; legacy_full_orbit is
@@ -238,6 +252,10 @@ func _pay_from(stock: Dictionary, id: String, kind: String, amount: int) -> bool
 		return false
 	if staged and complete(id):
 		build_order.append(id)
+		if campaign:
+			mission_event("pad", {"id":id})
+			if id.ends_with("/survivor_recruit"): mission_event("crew")
+			if "upgrade" in id or "_tier_" in id: mission_event("upgrade")
 		if id == Progress.GARAGE:
 			settlement.truck_quote = _truck_quote_at_garage(build_order)
 			if not campaign: _apply_truck_quote(costs, settlement.truck_quote)

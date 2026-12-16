@@ -999,7 +999,9 @@ func _refuse_pickup(drop: Dictionary, reason := "wall") -> void :
 func _wolf_defeated(at: Vector3, wolf: FieldEnemy) -> void :
 	_event("defeat", at)
 	_event("meat", at)
-	if wolf.is_boss: _event("boss_defeat", at)
+	if wolf.is_boss:
+		inventory.mission_event("elite")
+		_event("boss_defeat", at)
 	_make_drops("meat", at, HarvestYields.ALPHA_WOLF if wolf.is_boss else HarvestYields.WOLF)
 	_checkpoint_lifecycle()
 
@@ -1465,7 +1467,9 @@ func _capture_save() -> Dictionary:
 		var gem_plots: Dictionary = inventory.world_state.get(Inventory.GEM_PLOTS, {})
 		var pending_key: String = settlement_loop.completion.PENDING_REWARDS
 		var pending_rewards: Variant = inventory.world_state.get(pending_key, {})
+		var missions: Dictionary = inventory.world_state.get("missions", {})
 		inventory.world_state = lifecycle.snapshot()
+		if not missions.is_empty(): inventory.world_state["missions"] = missions
 		if not seen.is_empty(): inventory.world_state.level_complete_seen = seen
 		if tutorial_finished: inventory.world_state[FieldTutorial.FINISHED_KEY] = true
 		if not gem_plots.is_empty(): inventory.world_state[Inventory.GEM_PLOTS] = gem_plots
