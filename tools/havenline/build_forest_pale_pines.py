@@ -68,8 +68,27 @@ def build(name):
         nt.links.new(ni.outputs['Color'],nm.inputs['Color']); nt.links.new(nm.outputs['Normal'],bsdf.inputs['Normal'])
         bsdf.inputs['Metallic'].default_value=0.0; bsdf.inputs['Roughness'].default_value=0.9
     trunk.use_backface_culling=True
+    # The trunk material carried no normal map (the base trunks used pine_normal_1k), and
+    # tools/havenline/perf/diagnostics/pine_audit.gd calls get_image() on it. Reuse the flat
+    # normal already embedded for crown/lip: 4x4, constant, no new texture file.
+    trunk_bsdf=trunk.node_tree.nodes['Principled BSDF']
+    tnm=trunk.node_tree.nodes.new('ShaderNodeNormalMap'); tni=trunk.node_tree.nodes.new('ShaderNodeTexImage'); tni.image=flat
+    trunk.node_tree.links.new(tni.outputs['Color'],tnm.inputs['Color']); trunk.node_tree.links.new(tnm.outputs['Normal'],trunk_bsdf.inputs['Normal'])
     ob.name=name; me.name=name
     dm=ob.modifiers.new('decimate','DECIMATE'); dm.decimate_type='COLLAPSE'; dm.ratio=RATIO; dm.use_collapse_triangulate=True
+    # Buried root skirt: the old pines reached 0.18 native units below y=0, which kept the
+    # trunk buried on the river-bank slope. The p2 mesh ends at y=0, so extend the trunk
+    # bottom straight down by 0.18 scaled by new/old native height (the game scales each
+    # pine by old/new native height, so the buried depth in world units matches the old pine).
+    bpy.ops.object.modifier_apply(modifier='decimate')
+    old_top={'pine_1':3.06,'pine_2':2.856,'pine_3':3.264,'bank_pine_1':3.06,'bank_pine_2':2.856,'bank_pine_3':3.264}[name]
+    bm=bmesh.new(); bm.from_mesh(me)
+    zmin=min(v.co.z for v in bm.verts)
+    bottom=[v for v in bm.verts if v.co.z<zmin+0.005]
+    depth=0.18*max(v.co.z for v in bm.verts)/old_top
+    for v in bottom: v.co.z-=depth
+    bm.to_mesh(me); bm.free()
+    print('SKIRT',name,len(bottom),round(depth,4))
     bpy.ops.export_scene.gltf(filepath=OUT+'/'+name+'.glb',export_format='GLB',export_yup=True,export_apply=True,
         export_image_format='AUTO',export_tangents=True,export_cameras=False,export_lights=False,export_extras=False,export_animations=False)
     dg=bpy.context.evaluated_depsgraph_get(); me=ob.evaluated_get(dg).to_mesh()
