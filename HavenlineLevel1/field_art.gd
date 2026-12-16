@@ -254,6 +254,10 @@ class Warmup extends Node3D:
 	var pine_queue: Array[PackedScene] = []
 	var pine_jobs: Array[Array] = []
 	var pine_jobs_seen := {}
+	# Set from install until the deferred pine list exists, so boot cannot
+	# report finished before the pine warms were even queued.
+	var pines_pending := false
+	var main_views_pending := false
 	const PINE_JOBS_PER_FRAME := 6
 	var customer_queue: Array[String] = []
 	# Warden issue 7 (0.10.8): machine and conveyor models stay resident after
@@ -309,6 +313,8 @@ class Warmup extends Node3D:
 				if world.counter.active:
 					customer_queue.assign(world.counter.CUSTOMER_PORTRAITS)
 				_queue_instance_samples.call_deferred()
+				pines_pending = true
+				main_views_pending = true
 				_queue_pine_samples.call_deferred()
 				_warm_field_visibility.call_deferred()
 
@@ -358,6 +364,46 @@ class Warmup extends Node3D:
 			probe.render_target_update_mode = SubViewport.UPDATE_ONCE
 			await RenderingServer.frame_post_draw
 		probe.queue_free()
+		await _warm_main_views()
+
+	# The private probe above still left the first full-size harvest and
+	# payment views compiling on Mesa/llvmpipe (frame 8 of the opening route).
+	# Draw each of those views once through the live camera, one frame each,
+	# under an opaque boot cover, then hand the camera back unchanged.
+	func _warm_main_views() -> void:
+		var camera: Camera3D = world.camera
+		if not is_instance_valid(camera) or not is_instance_valid(world.actor):
+			main_views_pending = false
+			return
+		var cover := CanvasLayer.new()
+		cover.name = "BootWarmCover"
+		cover.layer = 128
+		var fill := ColorRect.new()
+		fill.color = ProjectSettings.get_setting("application/boot_splash/bg_color", Color.BLACK)
+		fill.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cover.add_child(fill)
+		add_child(cover)
+		# Move the camera node itself so the forest render window and the
+		# shadow fit follow it; the follow lerp only eases it back a little.
+		var home := camera.global_transform
+		for focus: Vector3 in _main_view_focuses():
+			if not is_instance_valid(camera) or not is_instance_valid(world.actor): break
+			camera.global_position = home.origin + focus - world.actor.global_position
+			await RenderingServer.frame_post_draw
+		if is_instance_valid(camera):
+			camera.global_transform = home
+		# One covered frame at home so the reveal never shows the camera settle.
+		await RenderingServer.frame_post_draw
+		cover.queue_free()
+		main_views_pending = false
+
+	func _main_view_focuses() -> Array[Vector3]:
+		var focuses: Array[Vector3] = [world.resource_tree.global_position, world.resource_rock.global_position]
+		if world.camp_active:
+			var pad := _first_payment_view()
+			if pad: focuses.append(pad.global_position)
+		return focuses
 
 	func _visibility_warm_origins(spawn: Vector3) -> Array[Vector3]:
 		var offset: Vector3 = world.camera_follow_offset
@@ -409,6 +455,7 @@ class Warmup extends Node3D:
 			if scene and not seen.has(scene):
 				seen[scene] = true
 				pine_queue.append(scene)
+		pines_pending = false
 
 	func _warm_live_pine(scene: PackedScene, camera: Camera3D) -> void:
 		var tree := scene.instantiate() as Node3D
@@ -560,18 +607,26 @@ class Warmup extends Node3D:
 			_warm_next(camera)
 		if queue.is_empty() and pending.is_empty() and warmed.size() >= PATHS.size():
 			if not camp_art_started:
-				if showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty() \
-						and pine_queue.is_empty() and pine_jobs.is_empty():
-					finished = true
-					set_process(false)
+				if _queues_drained(): _finish()
 			elif not variants_started:
-				if showing.is_empty(): _start_variants()
+				if _queues_drained(): _start_variants()
 			elif not variant_queue.is_empty() or not low_queue.is_empty():
 				_show_variants(camera)
-			elif showing.is_empty():
+			elif _queues_drained():
 				_stop_low_view()
-				finished = true
-				set_process(false)
+				_finish()
+
+	## Every boot warm queue is empty and nothing is still on screen. Warm jobs
+	## are finite and the critical ones drain each frame, so this always arrives.
+	func _queues_drained() -> bool:
+		return showing.is_empty() and cutaway_queue.is_empty() and instance_queue.is_empty() \
+			and customer_queue.is_empty() and pine_queue.is_empty() and pine_jobs.is_empty() \
+			and not pines_pending and not main_views_pending
+
+	func _finish() -> void:
+		assert(_queues_drained(), "BootWarmup finished with warm jobs still queued")
+		finished = true
+		set_process(false)
 
 	## Loom issue 4: compile the rock-break dust and chip materials behind the
 	## loading screen on one hidden quad each.
